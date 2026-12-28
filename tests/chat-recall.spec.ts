@@ -1,5 +1,6 @@
 import type { ChatPolicyView, ConversationView, Mention } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
 
 /*
@@ -81,7 +82,9 @@ async function expectNoHorizontalOverflow(page: Page, label: string) {
     scrollWidth: document.documentElement.scrollWidth,
     innerWidth: window.innerWidth,
   }));
-  console.log(`[chat-recall] overflow check (${label}): scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth}`);
+  console.log(
+    `[chat-recall] overflow check (${label}): scrollWidth=${metrics.scrollWidth}, innerWidth=${metrics.innerWidth}`,
+  );
   expect(metrics.scrollWidth, `${label}: horizontal overflow detected`).toBeLessThanOrEqual(metrics.innerWidth + 1);
 }
 
@@ -184,10 +187,12 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
         (await call<{ messages: Message[] }>(ada, "chat.message.list", { conversation: primary.id })).messages.find(
           (entry) => entry.text === text,
         );
-      await expect.poll(() => findMessage(originalText)).toMatchObject({
-        text: originalText,
-        mentions: [{ ref: personRef(ids.grace, primary.id), start: 3, length: "@Grace Hopper".length }],
-      });
+      await expect
+        .poll(() => findMessage(originalText))
+        .toMatchObject({
+          text: originalText,
+          mentions: [{ ref: personRef(ids.grace, primary.id), start: 3, length: "@Grace Hopper".length }],
+        });
       const sent = (await findMessage(originalText))!;
 
       const threadReplyText = `Thread reply survives recall ${Date.now()}`;
@@ -253,10 +258,12 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
       await box.press("Enter");
 
       await expect(message(timeline(ada), resentText)).toBeVisible();
-      await expect.poll(() => findMessage(resentText)).toMatchObject({
-        text: resentText,
-        mentions: [{ ref: personRef(ids.grace, primary.id), start: 3, length: "@Grace Hopper".length }],
-      });
+      await expect
+        .poll(() => findMessage(resentText))
+        .toMatchObject({
+          text: resentText,
+          mentions: [{ ref: personRef(ids.grace, primary.id), start: 3, length: "@Grace Hopper".length }],
+        });
       const resent = (await findMessage(resentText))!;
       expect(resent.id).not.toBe(sent.id);
     } finally {
@@ -265,7 +272,9 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
     }
   });
 
-  test("Acceptance #4: Re-edit clears when leaving conversation and disappears automatically after re-edit timer expires", async ({ browser }) => {
+  test("Acceptance #4: Re-edit clears when leaving conversation and disappears automatically after re-edit timer expires", async ({
+    browser,
+  }) => {
     test.setTimeout(180_000);
     const [hedy, ada] = accounts;
     const spaces: string[] = [];
@@ -340,7 +349,9 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
     }
   });
 
-  test("Acceptance #3: Recall disables after window for a regular member while space manager removes it with moderation notice", async ({ browser }) => {
+  test("Acceptance #3: Recall disables after window for a regular member while space manager removes it with moderation notice", async ({
+    browser,
+  }) => {
     test.setTimeout(180_000);
     const [hedy, ada] = accounts;
     let spaceId: string | undefined;
@@ -400,8 +411,12 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
       await expect(managerRemoveBtn).toBeEnabled();
       await managerRemoveBtn.click();
 
-      await expect(adaRow.locator(".ch-removed.ch-recalled")).toContainText("A manager removed a message from Grace Hopper");
-      await expect(trackedGraceRow.locator(".ch-removed.ch-recalled")).toContainText("A manager removed a message from Grace Hopper");
+      await expect(adaRow.locator(".ch-removed.ch-recalled")).toContainText(
+        "A manager removed a message from Grace Hopper",
+      );
+      await expect(trackedGraceRow.locator(".ch-removed.ch-recalled")).toContainText(
+        "A manager removed a message from Grace Hopper",
+      );
     } finally {
       await clockGrace?.close().catch(() => {});
       if (spaceId) await call(ada, "chat.conversation.delete", { conversation: spaceId }).catch(() => {});
@@ -425,9 +440,13 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
       await expect(groupEn).toBeVisible();
       await expect(groupEn).toContainText("Taking back messages");
       await expect(groupEn).toContainText("Remove (like Google Chat)");
-      await expect(groupEn).toContainText("Authors can remove their own messages at any time. Others see 'Message removed'.");
+      await expect(groupEn).toContainText(
+        "Authors can remove their own messages at any time. Others see 'Message removed'.",
+      );
       await expect(groupEn).toContainText("Recall (like WeChat, Feishu, DingTalk)");
-      await expect(groupEn).toContainText("Authors can recall within a time limit. Everyone sees who recalled a message. After the limit, messages stay.");
+      await expect(groupEn).toContainText(
+        "Authors can recall within a time limit. Everyone sees who recalled a message. After the limit, messages stay.",
+      );
       await expect(groupEn).toContainText("Managers of a space can still remove any message at any time.");
 
       const helpEn = groupEn.locator(".ch-takeback-help");
@@ -473,7 +492,9 @@ test.describe("Chat message recall (CHAT-112 to CHAT-117)", () => {
       await expect(groupZh).toContainText("移除（类似 Google Chat）");
       await expect(groupZh).toContainText("作者可随时移除自己的消息，其他人会看到“消息已移除”。");
       await expect(groupZh).toContainText("撤回（类似微信、飞书、钉钉）");
-      await expect(groupZh).toContainText("作者可在时限内撤回消息，所有人都会看到是谁撤回了消息。超过时限后消息将保留。");
+      await expect(groupZh).toContainText(
+        "作者可在时限内撤回消息，所有人都会看到是谁撤回了消息。超过时限后消息将保留。",
+      );
       await expect(groupZh).toContainText("聊天室管理员仍可随时移除任何消息。");
 
       const helpZh = groupZh.locator(".ch-takeback-help");

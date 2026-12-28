@@ -1,4 +1,5 @@
-import { actionOfSource, type TrackSource } from "@open-workspace/core/call";
+import { actionOfSource } from "@open-workspace/core/call";
+import type { TrackSource } from "@open-workspace/core/call";
 import type { DeviceProblem } from "./devices.ts";
 import type { ReplaceMicrophone } from "./noise.ts";
 import type { CallMedia } from "./session.ts";
@@ -31,11 +32,23 @@ import type { CallMedia } from "./session.ts";
 
 export type LocalSource = "microphone" | "camera" | "screen";
 /** Which devices to open: what was chosen before joining, and on a phone which way the camera faces. */
-export interface LocalChoice { microphone?: string; camera?: string; speaker?: string; facing?: "user" | "environment" }
+export interface LocalChoice {
+  microphone?: string;
+  camera?: string;
+  speaker?: string;
+  facing?: "user" | "environment";
+}
 /** What the browser gave: the tracks by what they are, or why there are none. Neither: the person changed their mind. */
-export interface Captured { tracks: Partial<Record<TrackSource, MediaStreamTrack>>; problem?: DeviceProblem }
+export interface Captured {
+  tracks: Partial<Record<TrackSource, MediaStreamTrack>>;
+  problem?: DeviceProblem;
+}
 /** Why something did not work: a message of the page by its id, or the server's own words. */
-export interface LocalProblem { source: LocalSource; id?: string; text?: string }
+export interface LocalProblem {
+  source: LocalSource;
+  id?: string;
+  text?: string;
+}
 
 export interface LocalMediaState {
   /** `muted`: open, and nothing of it is sent. */
@@ -89,8 +102,8 @@ export interface LocalMedia {
 }
 
 /** The tracks a control stands for: a shared screen may come with its sound. */
-const sourcesOf = (source: LocalSource): TrackSource[] => source === "screen" ? ["screen", "screen-audio"] : [source];
-const controlOf = (source: TrackSource): LocalSource => source === "screen-audio" ? "screen" : source;
+const sourcesOf = (source: LocalSource): TrackSource[] => (source === "screen" ? ["screen", "screen-audio"] : [source]);
+const controlOf = (source: TrackSource): LocalSource => (source === "screen-audio" ? "screen" : source);
 
 function problemOf(source: LocalSource, error: unknown): LocalProblem {
   // A refusal carries the server's code and reason (signaling.ts); anything else is the browser's engine failing.
@@ -125,7 +138,10 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
   let choice: LocalChoice = {};
   let problem: LocalProblem | undefined;
   let snapshot: LocalMediaState | undefined;
-  const changed = () => { snapshot = undefined; for (const listener of [...listeners]) listener(); };
+  const changed = () => {
+    snapshot = undefined;
+    for (const listener of Array.from(listeners)) listener();
+  };
 
   /** Stops capturing what a control stands for. */
   function release(source: LocalSource) {
@@ -136,20 +152,28 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
       unwatch.get(track)?.();
       unwatch.delete(track);
       tracks.delete(key);
-      try { track.stop(); } catch { /* Ended already. */ }
+      try {
+        track.stop();
+      } catch {
+        /* Ended already. */
+      }
     }
     if (source !== "screen") suspended.delete(source);
     if (source === "microphone") muted = false;
   }
-  const releaseAll = () => { for (const source of ["microphone", "camera", "screen"] as const) release(source); };
+  const releaseAll = () => {
+    for (const source of ["microphone", "camera", "screen"] as const) release(source);
+  };
 
   /** Whether a source is to be sent as paused: muted by the person, or suspended by the browser. */
-  const paused = (source: TrackSource) => (source === "microphone" && muted) || ((source === "microphone" || source === "camera") && suspended.has(source));
+  const paused = (source: TrackSource) =>
+    (source === "microphone" && muted) || ((source === "microphone" || source === "camera") && suspended.has(source));
   /** Brings what the session sends in line with that. */
   async function settle(source: "microphone" | "camera", using = session) {
     const sent = using?.state().local[source];
     if (!using || !sent || sent.paused === paused(source)) return;
-    if (paused(source)) await using.pause(source); else await using.resume(source);
+    if (paused(source)) await using.pause(source);
+    else await using.resume(source);
   }
 
   function watch(key: TrackSource, track: MediaStreamTrack) {
@@ -158,19 +182,28 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
       if (tracks.get(key) !== track) return;
       // The device was unplugged, or the browser's own bar stopped the share: its producer is closed (RTC-011).
       const using = session;
-      if (key === "screen-audio") { unwatch.get(track)?.(); unwatch.delete(track); tracks.delete(key); }
-      else {
+      if (key === "screen-audio") {
+        unwatch.get(track)?.();
+        unwatch.delete(track);
+        tracks.delete(key);
+      } else {
         release(source);
-        if (source !== "screen") problem = { source, id: source === "camera" ? "meet.camera.ended" : "meet.microphone.ended" };
+        if (source !== "screen")
+          problem = { source, id: source === "camera" ? "meet.camera.ended" : "meet.microphone.ended" };
       }
       changed();
-      for (const gone of key === "screen-audio" ? [key] : sourcesOf(source)) void using?.unpublish(gone).catch(() => undefined);
+      for (const gone of key === "screen-audio" ? [key] : sourcesOf(source))
+        void using?.unpublish(gone).catch(() => undefined);
     };
     const suspend = (event: Event) => {
       if (tracks.get(key) !== track || (key !== "microphone" && key !== "camera")) return;
-      if (event.type === "mute") suspended.add(key); else suspended.delete(key);
+      if (event.type === "mute") suspended.add(key);
+      else suspended.delete(key);
       changed();
-      void settle(key).catch((error: unknown) => { problem = problemOf(key, error); changed(); });
+      void settle(key).catch((error: unknown) => {
+        problem = problemOf(key, error);
+        changed();
+      });
     };
     track.addEventListener("ended", ended);
     track.addEventListener("mute", suspend);
@@ -185,14 +218,19 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
   /** Opens a device or a screen and publishes it. Whatever does not get published is closed again. */
   async function turnOn(source: LocalSource, using: CallMedia) {
     const captured = await options.capture(source, choice);
-    const mine = sourcesOf(source).flatMap((key) => captured.tracks[key] ? [[key, captured.tracks[key]] as const] : []);
+    const mine = sourcesOf(source).flatMap((key) =>
+      captured.tracks[key] ? [[key, captured.tracks[key]] as const] : [],
+    );
     // The call went on without this meanwhile: what was opened for it is closed.
     if (session !== using || !captured.tracks[source]) {
       for (const [, track] of mine) track.stop();
       if (session === using && captured.problem) problem = { source, id: `meet.device.${captured.problem}` };
       return;
     }
-    for (const [key, track] of mine) { tracks.set(key, track); watch(key, track); }
+    for (const [key, track] of mine) {
+      tracks.set(key, track);
+      watch(key, track);
+    }
     try {
       const sent = output(source, tracks.get(source)!);
       changed();
@@ -203,10 +241,14 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
     }
     // A screen's sound goes with it where the browser gave one and the call takes it; the screen is shared either way.
     const sound = source === "screen" ? tracks.get("screen-audio") : undefined;
-    if (sound) await using.publish("screen-audio", sound).catch(() => {
-      if (tracks.get("screen-audio") !== sound) return;
-      unwatch.get(sound)?.(); unwatch.delete(sound); tracks.delete("screen-audio"); sound.stop();
-    });
+    if (sound)
+      await using.publish("screen-audio", sound).catch(() => {
+        if (tracks.get("screen-audio") !== sound) return;
+        unwatch.get(sound)?.();
+        unwatch.delete(sound);
+        tracks.delete("screen-audio");
+        sound.stop();
+      });
   }
   async function turnOff(source: LocalSource, using: CallMedia) {
     const sent = sourcesOf(source).filter((key) => tracks.has(key));
@@ -230,7 +272,10 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
     for (const key of Object.keys(merged) as (keyof LocalChoice)[]) if (merged[key] === undefined) delete merged[key];
     const captured = await options.capture(source, merged);
     const next = captured.tracks[source];
-    if (session !== using || tracks.get(source) !== before) { next?.stop(); return; }
+    if (session !== using || tracks.get(source) !== before) {
+      next?.stop();
+      return;
+    }
     if (!next) {
       // The chosen device could not be opened, and the one before is closed: the source is off, and the page says why.
       tracks.delete(source);
@@ -263,7 +308,11 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
     busy.add(source);
     problem = undefined;
     changed();
-    try { await work(using); } catch (error) { problem = problemOf(source, error); }
+    try {
+      await work(using);
+    } catch (error) {
+      problem = problemOf(source, error);
+    }
     busy.delete(source);
     changed();
   }
@@ -276,13 +325,22 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
     // What stopped without this person's asking is no longer captured either (RTC-012).
     for (const key of ["microphone", "camera", "screen", "screen-audio"] as const) {
       const reason = state.stopped[key];
-      if (!reason) { delete acted[key]; continue; }
+      if (!reason) {
+        delete acted[key];
+        continue;
+      }
       if (acted[key] === reason) continue;
       acted[key] = reason;
-      if (tracks.has(key)) { release(controlOf(key)); released = true; }
+      if (tracks.has(key)) {
+        release(controlOf(key));
+        released = true;
+      }
     }
     // Nothing is sent any more: nothing is captured any more.
-    if (state.phase === "ended" && tracks.size) { releaseAll(); released = true; }
+    if (state.phase === "ended" && tracks.size) {
+      releaseAll();
+      released = true;
+    }
     if (released) changed();
     // Joining with a device turned on opens it once the media is live, where the call lets this person publish it.
     if (state.phase === "live" && wanted.length) {
@@ -301,15 +359,29 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
         microphone: !tracks.has("microphone") ? "off" : muted ? "muted" : "on",
         camera: tracks.has("camera") ? "on" : "off",
         screen: tracks.has("screen") ? "on" : "off",
-        busy: [...busy], suspended: [...suspended],
-        tracks: { ...(tracks.has("microphone") ? { microphone: tracks.get("microphone") } : {}), ...(tracks.has("camera") ? { camera: effect?.track ?? tracks.get("camera") } : {}), ...(tracks.has("screen") ? { screen: tracks.get("screen") } : {}) },
+        busy: [...busy],
+        suspended: [...suspended],
+        tracks: {
+          ...(tracks.has("microphone") ? { microphone: tracks.get("microphone") } : {}),
+          ...(tracks.has("camera") ? { camera: effect?.track ?? tracks.get("camera") } : {}),
+          ...(tracks.has("screen") ? { screen: tracks.get("screen") } : {}),
+        },
         ...(choice.facing ? { facing: choice.facing } : {}),
-        chosen: { ...(choice.microphone ? { microphone: choice.microphone } : {}), ...(choice.camera ? { camera: choice.camera } : {}), ...(choice.speaker ? { speaker: choice.speaker } : {}) },
+        chosen: {
+          ...(choice.microphone ? { microphone: choice.microphone } : {}),
+          ...(choice.camera ? { camera: choice.camera } : {}),
+          ...(choice.speaker ? { speaker: choice.speaker } : {}),
+        },
         ...(problem ? { problem } : {}),
       };
       return snapshot;
     },
-    subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
     attach(next) {
       if (next === session) return;
       unsubscribe?.();
@@ -328,41 +400,52 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
       changed();
       follow();
     },
-    toggle: (source) => act(source, async (using) => {
-      if (!tracks.has(source)) return turnOn(source, using);
-      if (source === "camera") return turnOff(source, using);
-      // Muting takes effect here at once; unmuting only once the server agreed.
-      muted = !muted;
-      changed();
-      try { await settle(source, using); } catch (error) { if (tracks.has(source)) muted = true; throw error; }
-    }),
-    refreshCamera: () => act("camera", async using => {
-      const input = tracks.get("camera");
-      if (!input) return;
-      // Block the original sender until the protected track takes over, including on replacement failure.
-      input.enabled = false;
-      stopEffect();
-      try {
-        const next = output("camera", input);
+    toggle: (source) =>
+      act(source, async (using) => {
+        if (!tracks.has(source)) return turnOn(source, using);
+        if (source === "camera") return turnOff(source, using);
+        // Muting takes effect here at once; unmuting only once the server agreed.
+        muted = !muted;
         changed();
-        await using.replace("camera", next);
-        if (tracks.get("camera") === input) input.enabled = true;
-      } catch (error) {
-        if (tracks.get("camera") === input) await turnOff("camera", using);
-        throw error;
-      }
-    }),
+        try {
+          await settle(source, using);
+        } catch (error) {
+          if (tracks.has(source)) muted = true;
+          throw error;
+        }
+      }),
+    refreshCamera: () =>
+      act("camera", async (using) => {
+        const input = tracks.get("camera");
+        if (!input) return;
+        // Block the original sender until the protected track takes over, including on replacement failure.
+        input.enabled = false;
+        stopEffect();
+        try {
+          const next = output("camera", input);
+          changed();
+          await using.replace("camera", next);
+          if (tracks.get("camera") === input) input.enabled = true;
+        } catch (error) {
+          if (tracks.get("camera") === input) await turnOff("camera", using);
+          throw error;
+        }
+      }),
     async replaceMicrophone(before, open) {
       let installed: MediaStreamTrack | undefined;
-      await act("microphone", async using => {
-        const current = () => session === using && tracks.get("microphone") === before && !!using.state().local.microphone;
+      await act("microphone", async (using) => {
+        const current = () =>
+          session === using && tracks.get("microphone") === before && !!using.state().local.microphone;
         if (!current() || before.readyState === "ended") return;
         unwatch.get(before)?.();
         unwatch.delete(before);
         const enabled = before.enabled;
         before.stop();
         const next = await open(current);
-        if (!current()) { next?.stop(); return; }
+        if (!current()) {
+          next?.stop();
+          return;
+        }
         if (!next) {
           release("microphone");
           await using.unpublish("microphone");
@@ -373,24 +456,46 @@ export function createLocalMedia(options: LocalMediaOptions): LocalMedia {
           await using.replace("microphone", next);
         } catch (error) {
           next.stop();
-          if (current()) { release("microphone"); await using.unpublish("microphone"); }
+          if (current()) {
+            release("microphone");
+            await using.unpublish("microphone");
+          }
           throw error;
         }
-        if (!current()) { next.stop(); return; }
+        if (!current()) {
+          next.stop();
+          return;
+        }
         installed = next;
         tracks.set("microphone", next);
         watch("microphone", next);
-        if (next.muted) suspended.add("microphone"); else suspended.delete("microphone");
+        if (next.muted) suspended.add("microphone");
+        else suspended.delete("microphone");
         await settle("microphone", using);
       });
       return installed;
     },
-    share: () => act("screen", (using) => tracks.has("screen") ? turnOff("screen", using) : turnOn("screen", using)),
-    flip: () => act("camera", (using) => switchTo("camera", { camera: undefined, facing: choice.facing === "environment" ? "user" : "environment" }, using)),
+    share: () => act("screen", (using) => (tracks.has("screen") ? turnOff("screen", using) : turnOn("screen", using))),
+    flip: () =>
+      act("camera", (using) =>
+        switchTo(
+          "camera",
+          { camera: undefined, facing: choice.facing === "environment" ? "user" : "environment" },
+          using,
+        ),
+      ),
     async choose(kind, device) {
-      if (kind === "speaker") { choice = { ...choice, speaker: device }; changed(); return; }
+      if (kind === "speaker") {
+        choice = { ...choice, speaker: device };
+        changed();
+        return;
+      }
       if (choice[kind] === device && !tracks.has(kind)) return;
-      if (!tracks.has(kind)) { choice = { ...choice, [kind]: device }; changed(); return; }
+      if (!tracks.has(kind)) {
+        choice = { ...choice, [kind]: device };
+        changed();
+        return;
+      }
       await act(kind, (using) => switchTo(kind, { [kind]: device }, using));
     },
     stop() {

@@ -1,21 +1,46 @@
 import { randomBytes, randomUUID } from "node:crypto";
-import { request as httpRequest, type IncomingMessage } from "node:http";
-import { WorkspaceError, errorCodes, type ErrorCode } from "@open-workspace/core/errors";
-import {
-  sanitizeFolderName, type DeliveryStatus, type MailAbilities, type MailAttachment, type MailboxAccess, type MailFolder,
-  type MailFolderList, type MailLabel, type MailMessage, type MailMove, type MailPage, type MailProviderState,
-  type MailSearch, type MailStarChange, type MailSummary, type MailThread, type OutgoingDraft, type OutgoingMessage,
-  type ReportedDelivery, type RetainedMailAccess, type SendOutcome,
+import { request as httpRequest } from "node:http";
+import type { IncomingMessage } from "node:http";
+import { WorkspaceError, errorCodes } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
+import { isInstant } from "@open-workspace/intl/time";
+import { sanitizeFolderName } from "@open-workspace/mail-contracts";
+import type {
+  DeliveryStatus,
+  MailAbilities,
+  MailAttachment,
+  MailboxAccess,
+  MailFolder,
+  MailFolderList,
+  MailLabel,
+  MailMessage,
+  MailMove,
+  MailPage,
+  MailProviderState,
+  MailSearch,
+  MailStarChange,
+  MailSummary,
+  MailThread,
+  OutgoingDraft,
+  OutgoingMessage,
+  ReportedDelivery,
+  RetainedMailAccess,
+  SendOutcome,
 } from "@open-workspace/mail-contracts";
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import type { VacationReply, VacationUpdate } from "@open-workspace/mail-contracts/vacation";
-import { isInstant } from "@open-workspace/intl/time";
 import { writeMessage } from "../mime.ts";
-import { hashAppPassword, type MailRepository } from "../repository.ts";
+import { hashAppPassword } from "../repository.ts";
+import type { MailRepository } from "../repository.ts";
 import type { NativeMailConnection } from "../settings.ts";
 import type {
-  OwnMessage, SelfHostedAppPassword, SelfHostedImportInput, SelfHostedInboundInput,
-  SearchMessage, SelfHostedMailBackend, SelfHostedMailboxClient,
+  OwnMessage,
+  SelfHostedAppPassword,
+  SelfHostedImportInput,
+  SelfHostedInboundInput,
+  SearchMessage,
+  SelfHostedMailBackend,
+  SelfHostedMailboxClient,
 } from "./backend.ts";
 
 /*
@@ -148,30 +173,45 @@ function isErrorCode(value: unknown): value is ErrorCode {
 
 function toWorkspaceError(status: number, rawBody: Uint8Array): WorkspaceError {
   if (status === 401) {
-    return unavailable("The native mail server refused the internal bearer secret. Check the secret configuration.", false);
+    return unavailable(
+      "The native mail server refused the internal bearer secret. Check the secret configuration.",
+      false,
+    );
   }
   const text = Buffer.from(rawBody).toString("utf8").trim();
   let parsed: NativeErrorWire | undefined;
   try {
     if (text.startsWith("{")) parsed = JSON.parse(text) as NativeErrorWire;
-  } catch { /* fallback below */ }
-  const code: ErrorCode = parsed && isErrorCode(parsed.code)
-    ? parsed.code
-    : status === 400 ? "invalid_input"
-    : status === 403 ? "forbidden"
-    : status === 404 ? "not_found"
-    : status === 409 ? "conflict"
-    : status === 412 ? "precondition_failed"
-    : status === 429 ? "rate_limited"
-    : status === 501 ? "unsupported"
-    : "unavailable";
+  } catch {
+    /* fallback below */
+  }
+  const code: ErrorCode =
+    parsed && isErrorCode(parsed.code)
+      ? parsed.code
+      : status === 400
+        ? "invalid_input"
+        : status === 403
+          ? "forbidden"
+          : status === 404
+            ? "not_found"
+            : status === 409
+              ? "conflict"
+              : status === 412
+                ? "precondition_failed"
+                : status === 429
+                  ? "rate_limited"
+                  : status === 501
+                    ? "unsupported"
+                    : "unavailable";
   const message = parsed?.message?.trim() || `The native mail server returned status ${status}.`;
   return new WorkspaceError(code, message, {
     ...(typeof parsed?.retryable === "boolean" ? { retryable: parsed.retryable } : {}),
     ...(typeof parsed?.retryAfter === "number" && Number.isSafeInteger(parsed.retryAfter) && parsed.retryAfter >= 0
-      ? { retryAfter: parsed.retryAfter } : {}),
+      ? { retryAfter: parsed.retryAfter }
+      : {}),
     ...(typeof parsed?.detail === "string" || (parsed?.detail && typeof parsed.detail === "object")
-      ? { detail: parsed.detail as string | Record<string, never> } : {}),
+      ? { detail: parsed.detail as string | Record<string, never> }
+      : {}),
   });
 }
 
@@ -220,24 +260,34 @@ function buildArchiveOrInboundRfc5322(input: {
   const crlf = "\r\n";
   const boundaryAlt = `ow-alt-${randomBytes(8).toString("hex")}`;
   const boundaryMix = `ow-mix-${randomBytes(8).toString("hex")}`;
-  const b64 = (bytes: Uint8Array) => (Buffer.from(bytes).toString("base64").match(/.{1,76}/g) ?? [""]).join(crlf);
+  const b64 = (bytes: Uint8Array) =>
+    (
+      Buffer.from(bytes)
+        .toString("base64")
+        .match(/.{1,76}/g) ?? [""]
+    ).join(crlf);
   const extra: string[] = [];
   for (const [k, v] of Object.entries(input.headers ?? {})) {
     if (!/^[A-Za-z][A-Za-z0-9-]{0,63}$/.test(k)) continue;
     const lower = k.toLowerCase();
-    if (["from", "to", "cc", "bcc", "subject", "date", "message-id", "mime-version", "content-type"].includes(lower)) continue;
-    const clean = String(v).replace(/[\r\n\u0000]/g, " ").trim();
+    if (["from", "to", "cc", "bcc", "subject", "date", "message-id", "mime-version", "content-type"].includes(lower))
+      continue;
+    const clean = String(v)
+      .replace(/[\r\n\0]/g, " ")
+      .trim();
     if (clean) extra.push(`${k}: ${clean}`);
   }
   const headers = [
     `From: ${baseDraft.from}`,
     `To: ${baseDraft.to.join(", ")}`,
     ...(baseDraft.cc?.length ? [`Cc: ${baseDraft.cc.join(", ")}`] : []),
-    `Subject: ${input.subject.replace(/[\r\n\u0000]/g, " ")}`,
+    `Subject: ${input.subject.replace(/[\r\n\0]/g, " ")}`,
     `Date: ${date.toUTCString().replace("GMT", "+0000")}`,
     `Message-ID: <${bareId(input.messageId)}>`,
     ...(baseDraft.inReplyTo ? [`In-Reply-To: <${bareId(baseDraft.inReplyTo)}>`] : []),
-    ...(baseDraft.references?.length ? [`References: ${baseDraft.references.map((id) => `<${bareId(id)}>`).join(" ")}`] : []),
+    ...(baseDraft.references?.length
+      ? [`References: ${baseDraft.references.map((id) => `<${bareId(id)}>`).join(" ")}`]
+      : []),
     ...extra,
     "MIME-Version: 1.0",
   ];
@@ -271,19 +321,31 @@ function buildArchiveOrInboundRfc5322(input: {
       b64(file.bytes),
     ].join(crlf);
   });
-  return Buffer.from([
-    ...headers,
-    `Content-Type: multipart/mixed; boundary="${boundaryMix}"`,
-    "",
-    `--${boundaryMix}`,
-    altPart,
-    ...attParts.map((p) => `--${boundaryMix}${crlf}${p}`),
-    `--${boundaryMix}--`,
-    "",
-  ].join(crlf));
+  return Buffer.from(
+    [
+      ...headers,
+      `Content-Type: multipart/mixed; boundary="${boundaryMix}"`,
+      "",
+      `--${boundaryMix}`,
+      altPart,
+      ...attParts.map((p) => `--${boundaryMix}${crlf}${p}`),
+      `--${boundaryMix}--`,
+      "",
+    ].join(crlf),
+  );
 }
 
-function mapVacationReply(address: string, state: { enabled: boolean; subject: string; textBody: string; startAt?: number | null; endAt?: number | null; version: number }): VacationReply {
+function mapVacationReply(
+  address: string,
+  state: {
+    enabled: boolean;
+    subject: string;
+    textBody: string;
+    startAt?: number | null;
+    endAt?: number | null;
+    version: number;
+  },
+): VacationReply {
   return {
     mailbox: address,
     state: String(state.version),
@@ -298,12 +360,20 @@ function mapVacationReply(address: string, state: { enabled: boolean; subject: s
 function validateVacationUpdate(input: VacationUpdate) {
   const message = input.message;
   if (!message) return;
-  if (!input.enabled) throw new WorkspaceError("invalid_input", "End automatic replies without replacing their message.");
+  if (!input.enabled)
+    throw new WorkspaceError("invalid_input", "End automatic replies without replacing their message.");
   if ((message.start && !isInstant(message.start)) || (message.end && !isInstant(message.end))) {
     throw new WorkspaceError("invalid_input", "Choose a valid UTC start and end for the vacation reply.");
   }
-  if (/[\r\n]/.test(message.subject ?? "") || Buffer.byteLength(message.subject ?? "") >= 512 || Buffer.byteLength(message.text ?? "") >= 2048) {
-    throw new WorkspaceError("invalid_input", "The subject must be a single line under 512 bytes and the reply under 2048 bytes.");
+  if (
+    /[\r\n]/.test(message.subject ?? "") ||
+    Buffer.byteLength(message.subject ?? "") >= 512 ||
+    Buffer.byteLength(message.text ?? "") >= 2048
+  ) {
+    throw new WorkspaceError(
+      "invalid_input",
+      "The subject must be a single line under 512 bytes and the reply under 2048 bytes.",
+    );
   }
   if (message.start && message.end && Date.parse(message.start) >= Date.parse(message.end)) {
     throw new WorkspaceError("invalid_input", "The end of the vacation reply must be later than its start.");
@@ -318,7 +388,10 @@ export interface NativeClientOptions {
   now?: () => number;
 }
 
-export function nativeClient(connection: NativeMailConnection, options: NativeClientOptions = {}): SelfHostedMailboxClient & {
+export function nativeClient(
+  connection: NativeMailConnection,
+  options: NativeClientOptions = {},
+): SelfHostedMailboxClient & {
   healthz(): Promise<{ ok: boolean; mode: string; db: string; storage: string; bus: string; schemaVersion: number }>;
 } {
   const workspace = options.workspace ?? "default";
@@ -377,7 +450,8 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
         signal.addEventListener("abort", onAbort, { once: true });
         req.on("error", (err) => {
           signal.removeEventListener("abort", onAbort);
-          if (!signal.aborted) reject(unavailable(`The native mail server at ${base} does not answer: ${err.message}.`));
+          if (!signal.aborted)
+            reject(unavailable(`The native mail server at ${base} does not answer: ${err.message}.`));
         });
         req.on("close", () => signal.removeEventListener("abort", onAbort));
         if (init.body !== undefined) req.write(init.body);
@@ -387,11 +461,8 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
 
     let response: Response;
     try {
-      const bodyInit: string | Uint8Array | undefined = init.body === undefined
-        ? undefined
-        : typeof init.body === "string"
-          ? init.body
-          : Buffer.from(init.body);
+      const bodyInit: string | Uint8Array | undefined =
+        init.body === undefined ? undefined : typeof init.body === "string" ? init.body : Buffer.from(init.body);
       response = await fetcher(`${base}${path}`, {
         method,
         headers,
@@ -403,14 +474,22 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       throw unavailable(`The native mail server at ${base} does not answer: ${(error as Error).message}.`, true);
     }
     const respHeaders: Record<string, string> = {};
-    response.headers.forEach((value, key) => { respHeaders[key.toLowerCase()] = value; });
+    response.headers.forEach((value, key) => {
+      respHeaders[key.toLowerCase()] = value;
+    });
     const bytes = new Uint8Array(await response.arrayBuffer());
     return { status: response.status, headers: respHeaders, bytes };
   }
 
   async function requestJson<T>(
     path: string,
-    init: { method?: string; headers?: Record<string, string>; json?: unknown; body?: Uint8Array | string; signal?: AbortSignal } = {},
+    init: {
+      method?: string;
+      headers?: Record<string, string>;
+      json?: unknown;
+      body?: Uint8Array | string;
+      signal?: AbortSignal;
+    } = {},
   ): Promise<T> {
     const body = init.json !== undefined ? JSON.stringify(init.json) : init.body;
     const headers = init.json !== undefined ? { "content-type": "application/json", ...init.headers } : init.headers;
@@ -454,7 +533,11 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
     return { mailbox: active, mailboxId: active.id };
   }
 
-  async function uploadAttachment(file: { name: string; type: string; bytes: Uint8Array }): Promise<NativeAttachmentRef> {
+  async function uploadAttachment(file: {
+    name: string;
+    type: string;
+    bytes: Uint8Array;
+  }): Promise<NativeAttachmentRef> {
     const res = await requestJson<{ blobId: string; size: number; contentType: string }>("/internal/v1/blobs", {
       method: "POST",
       headers: {
@@ -472,22 +555,34 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
     };
   }
 
-  async function resolveAttachments(items: OutgoingMessage["attachments"] | OutgoingDraft["attachments"]): Promise<NativeAttachmentRef[]> {
+  async function resolveAttachments(
+    items: OutgoingMessage["attachments"] | OutgoingDraft["attachments"],
+  ): Promise<NativeAttachmentRef[]> {
     const result: NativeAttachmentRef[] = [];
     for (const item of items ?? []) {
       if ("bytes" in item) result.push(await uploadAttachment(item));
-      else result.push({ blobId: item.blobId, name: item.name, type: item.type, size: item.size, ...(item.cid ? { cid: item.cid } : {}), ...(item.inline ? { inline: item.inline } : {}) });
+      else
+        result.push({
+          blobId: item.blobId,
+          name: item.name,
+          type: item.type,
+          size: item.size,
+          ...(item.cid ? { cid: item.cid } : {}),
+          ...(item.inline ? { inline: item.inline } : {}),
+        });
     }
     return result;
   }
 
   function mapDetailToMailMessage(detail: NativeMessageDetail, folderRoleById: Map<string, string>): MailMessage {
     const known = new Set<MailFolder>(["inbox", "sent", "drafts", "spam", "trash"]);
-    const folders = [...new Set(
-      (detail.folderIds ?? [])
-        .map((fid) => folderRoleById.get(fid))
-        .filter((role): role is MailFolder => Boolean(role && known.has(role as MailFolder))),
-    )];
+    const folders = [
+      ...new Set(
+        (detail.folderIds ?? [])
+          .map((fid) => folderRoleById.get(fid))
+          .filter((role): role is MailFolder => Boolean(role && known.has(role as MailFolder))),
+      ),
+    ];
     return {
       id: detail.id,
       threadId: detail.threadId,
@@ -502,7 +597,9 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       text: detail.bodyText,
       ...(detail.bodyHtml ? { html: detail.bodyHtml } : {}),
       receivedAt: detail.receivedAt,
-      ...(typeof detail.sentAt === "number" ? { sent: { at: detail.sentAt, ...(detail.sentOffset ? { offset: detail.sentOffset } : {}) } } : {}),
+      ...(typeof detail.sentAt === "number"
+        ? { sent: { at: detail.sentAt, ...(detail.sentOffset ? { offset: detail.sentOffset } : {}) } }
+        : {}),
       ...(detail.languages?.length ? { language: detail.languages } : {}),
       unread: !detail.isSeen,
       starred: detail.isFlagged,
@@ -529,7 +626,9 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       return requestJson("/internal/v1/healthz");
     },
     async domains(): Promise<{ id: string; name: string }[]> {
-      const res = await requestJson<{ domains: NativeDomainRecord[] }>(`/internal/v1/domains?workspaceId=${encodeURIComponent(workspace)}`);
+      const res = await requestJson<{ domains: NativeDomainRecord[] }>(
+        `/internal/v1/domains?workspaceId=${encodeURIComponent(workspace)}`,
+      );
       return (res.domains ?? []).map((d) => ({ id: d.id, name: d.domain.toLowerCase() }));
     },
     async accounts(): Promise<{ id: string; address: string; name: string }[]> {
@@ -556,7 +655,11 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       const existing = await listMailboxRecords({ address: wanted });
       const active = existing.find((m) => m.status === "active");
       if (active) {
-        if (active.kind === "shared") throw new WorkspaceError("conflict", `${wanted} is a shared mailbox on the mail server, not a personal mailbox.`);
+        if (active.kind === "shared")
+          throw new WorkspaceError(
+            "conflict",
+            `${wanted} is a shared mailbox on the mail server, not a personal mailbox.`,
+          );
         return;
       }
       await requestJson("/internal/v1/mailboxes", {
@@ -586,12 +689,16 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       const wanted = address.trim().toLowerCase();
       const domain = (await this.domains()).find((d) => d.name === domainOf(wanted));
       if (!domain) {
-        throw new WorkspaceError("invalid_input", `The mail server does not hold the domain of ${wanted}. Its domains are listed in Admin › Apps › Mail.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `The mail server does not hold the domain of ${wanted}. Its domains are listed in Admin › Apps › Mail.`,
+        );
       }
       const existing = await listMailboxRecords({ address: wanted });
       const active = existing.find((m) => m.status === "active");
       if (active) {
-        if (active.kind !== "shared") throw new WorkspaceError("conflict", `${wanted} is a person's mailbox on the mail server, not a shared one.`);
+        if (active.kind !== "shared")
+          throw new WorkspaceError("conflict", `${wanted} is a person's mailbox on the mail server, not a shared one.`);
         return;
       }
       await requestJson("/internal/v1/mailboxes", {
@@ -604,7 +711,7 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       if (!sharedList.some((m) => m.status === "active")) {
         throw new WorkspaceError("not_found", `The mail server has no shared mailbox ${shared}.`);
       }
-      if (!await this.hasMailbox(member)) {
+      if (!(await this.hasMailbox(member))) {
         throw new WorkspaceError("not_found", `The mail server has no mailbox ${member}.`);
       }
       // Shared mailbox membership & rights are enforced dynamically via AUTHORIZATION + /internal/mail-gateway/v1/auth.
@@ -629,10 +736,13 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
         attachments: input.attachments,
       });
       if (input.folder === "inbox") {
-        const res = await requestJson<{ status: string; messageId?: string; reason?: string }>("/internal/v1/inbound/receive", {
-          method: "POST",
-          json: { workspaceId: workspace, address: wanted, rawBase64: raw.toString("base64") },
-        });
+        const res = await requestJson<{ status: string; messageId?: string; reason?: string }>(
+          "/internal/v1/inbound/receive",
+          {
+            method: "POST",
+            json: { workspaceId: workspace, address: wanted, rawBase64: raw.toString("base64") },
+          },
+        );
         if (res.status === "rejected") {
           throw new WorkspaceError("forbidden", res.reason ?? "Inbound delivery rejected.");
         }
@@ -640,13 +750,19 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
         return { id: messageId, messageId };
       }
       const { mailboxId } = await resolveMailbox({ address: wanted });
-      const res = await requestJson<{ messageId: string; folderId: string }>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/import`, {
-        method: "POST",
-        json: { folderRole: input.folder, rawBytesBase64: raw.toString("base64"), flags: [] },
-      });
+      const res = await requestJson<{ messageId: string; folderId: string }>(
+        `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/import`,
+        {
+          method: "POST",
+          json: { folderRole: input.folder, rawBytesBase64: raw.toString("base64"), flags: [] },
+        },
+      );
       return { id: res.messageId, messageId: res.messageId };
     },
-    async importMessage(address: string, input: SelfHostedImportInput): Promise<{ id: string; folderId: string; targetFolder: string }> {
+    async importMessage(
+      address: string,
+      input: SelfHostedImportInput,
+    ): Promise<{ id: string; folderId: string; targetFolder: string }> {
       const wanted = address.trim().toLowerCase();
       const { mailboxId } = await resolveMailbox({ address: wanted });
       const rawFolder = sanitizeFolderName(input.folder);
@@ -654,50 +770,74 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       let folderRole: "inbox" | "sent" | "drafts" | "archive" | "spam" | "trash" | undefined;
       let targetFolder = rawFolder;
       let folderName: string | undefined;
-      if (lower === "inbox") { folderRole = "inbox"; targetFolder = "INBOX"; }
-      else if (["sent", "sent items", "sent mail", "[gmail]/sent mail"].includes(lower)) { folderRole = "sent"; targetFolder = "Sent"; }
-      else if (["drafts", "[gmail]/drafts"].includes(lower)) { folderRole = "drafts"; targetFolder = "Drafts"; }
-      else if (["trash", "deleted items", "deleted", "bin", "[gmail]/trash"].includes(lower)) { folderRole = "trash"; targetFolder = "Trash"; }
-      else if (["spam", "junk", "junk mail", "junk e-mail", "[gmail]/spam"].includes(lower)) { folderRole = "spam"; targetFolder = "Spam"; }
-      else if (lower === "archive" || lower === "[gmail]/all mail") { folderRole = "archive"; targetFolder = "Archive"; }
-      else { folderName = rawFolder; }
+      if (lower === "inbox") {
+        folderRole = "inbox";
+        targetFolder = "INBOX";
+      } else if (["sent", "sent items", "sent mail", "[gmail]/sent mail"].includes(lower)) {
+        folderRole = "sent";
+        targetFolder = "Sent";
+      } else if (["drafts", "[gmail]/drafts"].includes(lower)) {
+        folderRole = "drafts";
+        targetFolder = "Drafts";
+      } else if (["trash", "deleted items", "deleted", "bin", "[gmail]/trash"].includes(lower)) {
+        folderRole = "trash";
+        targetFolder = "Trash";
+      } else if (["spam", "junk", "junk mail", "junk e-mail", "[gmail]/spam"].includes(lower)) {
+        folderRole = "spam";
+        targetFolder = "Spam";
+      } else if (lower === "archive" || lower === "[gmail]/all mail") {
+        folderRole = "archive";
+        targetFolder = "Archive";
+      } else {
+        folderName = rawFolder;
+      }
 
-      const fromList = input.from.map((a) => a.name ? `${a.name} <${a.email}>` : a.email);
-      const toList = input.to.map((a) => a.name ? `${a.name} <${a.email}>` : a.email);
-      const ccList = (input.cc ?? []).map((a) => a.name ? `${a.name} <${a.email}>` : a.email);
+      const fromList = input.from.map((a) => (a.name ? `${a.name} <${a.email}>` : a.email));
+      const toList = input.to.map((a) => (a.name ? `${a.name} <${a.email}>` : a.email));
+      const ccList = (input.cc ?? []).map((a) => (a.name ? `${a.name} <${a.email}>` : a.email));
       const cleanMsgId = bareId(input.messageId) || `${randomUUID()}@${domainOf(wanted)}`;
-      const raw = input.raw ?? buildArchiveOrInboundRfc5322({
-        from: fromList[0] ?? wanted,
-        to: toList.length ? toList : [wanted],
-        cc: ccList,
-        subject: input.subject,
-        messageId: cleanMsgId,
-        inReplyTo: input.inReplyTo,
-        references: input.references,
-        text: input.text,
-        html: input.html,
-        sentAt: input.sentAt,
-        attachments: input.attachments,
-      });
+      const raw =
+        input.raw ??
+        buildArchiveOrInboundRfc5322({
+          from: fromList[0] ?? wanted,
+          to: toList.length ? toList : [wanted],
+          cc: ccList,
+          subject: input.subject,
+          messageId: cleanMsgId,
+          inReplyTo: input.inReplyTo,
+          references: input.references,
+          text: input.text,
+          html: input.html,
+          sentAt: input.sentAt,
+          attachments: input.attachments,
+        });
       const flags: string[] = [];
       if (input.keywords?.$seen) flags.push("\\Seen");
       if (input.keywords?.$flagged) flags.push("\\Flagged");
       if (input.keywords?.$answered) flags.push("\\Answered");
       if (input.keywords?.$draft) flags.push("\\Draft");
       const receivedMs = input.receivedAt ? Date.parse(input.receivedAt) : Number.NaN;
-      const res = await requestJson<{ messageId: string; folderId: string }>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/import`, {
-        method: "POST",
-        json: {
-          ...(folderRole ? { folderRole } : {}),
-          ...(folderName ? { folderName } : {}),
-          rawBytesBase64: raw.toString("base64"),
-          flags,
-          ...(Number.isFinite(receivedMs) ? { internalDateMs: Math.trunc(receivedMs) } : {}),
+      const res = await requestJson<{ messageId: string; folderId: string }>(
+        `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/import`,
+        {
+          method: "POST",
+          json: {
+            ...(folderRole ? { folderRole } : {}),
+            ...(folderName ? { folderName } : {}),
+            rawBytesBase64: raw.toString("base64"),
+            flags,
+            ...(Number.isFinite(receivedMs) ? { internalDateMs: Math.trunc(receivedMs) } : {}),
+          },
         },
-      });
+      );
       return { id: res.messageId, folderId: res.folderId, targetFolder };
     },
-    async welcomeLocal(address: string, id: string, message: { subject: string; text: string; language: string }, retry = false): Promise<void> {
+    async welcomeLocal(
+      address: string,
+      id: string,
+      message: { subject: string; text: string; language: string },
+      retry = false,
+    ): Promise<void> {
       const wanted = address.trim().toLowerCase();
       const { mailboxId } = await resolveMailbox({ address: wanted });
       await requestJson(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/welcome`, {
@@ -770,13 +910,19 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       }
       const reader = readerList.find((m) => m.status === "active");
       if (!reader) {
-        throw new WorkspaceError("precondition_failed", `The successor has no active mailbox ${readerAddr} on the mail server.`);
+        throw new WorkspaceError(
+          "precondition_failed",
+          `The successor has no active mailbox ${readerAddr} on the mail server.`,
+        );
       }
       const check = await requestJson<{ mailboxId: string; status: string; readable: boolean }>(
         `/internal/v1/mailboxes/${encodeURIComponent(source.id)}/retained-access?via=${encodeURIComponent(readerAddr)}`,
       );
       if (check.status !== "retained" || !check.readable) {
-        throw new WorkspaceError("precondition_failed", "Disable direct authentication and mark the original mailbox as retained before delegating read-only access.");
+        throw new WorkspaceError(
+          "precondition_failed",
+          "Disable direct authentication and mark the original mailbox as retained before delegating read-only access.",
+        );
       }
       return { server: base, account: check.mailboxId, readerAccount: reader.id };
     },
@@ -790,7 +936,9 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       const { mailboxId } = await resolveMailbox({ address: wanted });
       return {
         async get(): Promise<SenderSignature> {
-          const res = await requestJson<{ state: string; text: string }>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/signature`);
+          const res = await requestJson<{ state: string; text: string }>(
+            `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/signature`,
+          );
           return { mailbox: wanted, state: res.state, text: res.text };
         },
         async set(expectedState: string, text: string, authorize: () => Promise<void>): Promise<SenderSignature> {
@@ -798,10 +946,13 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
             throw new WorkspaceError("invalid_input", "The mail server accepts signatures under 2048 UTF-8 bytes.");
           }
           await authorize();
-          const res = await requestJson<{ state: string; text: string }>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/signature`, {
-            method: "PUT",
-            json: { expectedState, text },
-          });
+          const res = await requestJson<{ state: string; text: string }>(
+            `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/signature`,
+            {
+              method: "PUT",
+              json: { expectedState, text },
+            },
+          );
           return { mailbox: wanted, state: res.state, text: res.text };
         },
       };
@@ -811,9 +962,14 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       const { mailboxId } = await resolveMailbox({ address: wanted });
       return {
         async get(): Promise<VacationReply> {
-          const res = await requestJson<{ enabled: boolean; subject: string; textBody: string; startAt?: number | null; endAt?: number | null; version: number }>(
-            `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/vacation`,
-          );
+          const res = await requestJson<{
+            enabled: boolean;
+            subject: string;
+            textBody: string;
+            startAt?: number | null;
+            endAt?: number | null;
+            version: number;
+          }>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/vacation`);
           return mapVacationReply(wanted, res);
         },
         async update(input: VacationUpdate, authorize: () => Promise<void>): Promise<VacationReply> {
@@ -823,22 +979,28 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
             throw new WorkspaceError("conflict", "Vacation settings changed. Read the current settings and try again.");
           }
           await authorize();
-          const res = await requestJson<{ enabled: boolean; subject: string; textBody: string; startAt?: number | null; endAt?: number | null; version: number }>(
-            `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/vacation`,
-            {
-              method: "PUT",
-              json: {
-                enabled: input.enabled,
-                ...(input.message ? {
-                  subject: input.message.subject ?? "",
-                  textBody: input.message.text ?? "",
-                  startAt: input.message.start ? Date.parse(input.message.start) : null,
-                  endAt: input.message.end ? Date.parse(input.message.end) : null,
-                } : {}),
-                expectedVersion,
-              },
+          const res = await requestJson<{
+            enabled: boolean;
+            subject: string;
+            textBody: string;
+            startAt?: number | null;
+            endAt?: number | null;
+            version: number;
+          }>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/vacation`, {
+            method: "PUT",
+            json: {
+              enabled: input.enabled,
+              ...(input.message
+                ? {
+                    subject: input.message.subject ?? "",
+                    textBody: input.message.text ?? "",
+                    startAt: input.message.start ? Date.parse(input.message.start) : null,
+                    endAt: input.message.end ? Date.parse(input.message.end) : null,
+                  }
+                : {}),
+              expectedVersion,
             },
-          );
+          });
           return mapVacationReply(wanted, res);
         },
       };
@@ -846,7 +1008,12 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
     async list(address: string, limit: number): Promise<MailSummary[]> {
       return (await this.search({ address }, { folder: "inbox", limit })).messages;
     },
-    async watchInbox(access: MailboxAccess, signal: AbortSignal, listening: () => void, changed: () => void): Promise<void | "unsupported"> {
+    async watchInbox(
+      access: MailboxAccess,
+      signal: AbortSignal,
+      listening: () => void,
+      changed: () => void,
+    ): Promise<void | "unsupported"> {
       const { mailboxId } = await resolveMailbox(access);
       signal.throwIfAborted();
       const path = `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/events`;
@@ -895,26 +1062,38 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       try {
         if (socketPath) {
           await new Promise<void>((resolve, reject) => {
-            const req = httpRequest({ socketPath, path, method: "GET", headers: baseHeaders({ accept: "text/event-stream" }) }, async (res: IncomingMessage) => {
-              const ct = String(res.headers["content-type"] ?? "").split(";")[0].trim().toLowerCase();
-              if (res.statusCode !== 200 || ct !== "text/event-stream") {
-                res.resume();
-                resolve();
-                return;
-              }
-              activity();
-              listening();
-              try {
-                await feedLines(res);
-                resolve();
-              } catch (err) {
-                if (combined.aborted) resolve();
-                else reject(err);
-              }
-            });
-            const onAbort = () => { req.destroy(); resolve(); };
+            const req = httpRequest(
+              { socketPath, path, method: "GET", headers: baseHeaders({ accept: "text/event-stream" }) },
+              async (res: IncomingMessage) => {
+                const ct = String(res.headers["content-type"] ?? "")
+                  .split(";")[0]
+                  .trim()
+                  .toLowerCase();
+                if (res.statusCode !== 200 || ct !== "text/event-stream") {
+                  res.resume();
+                  resolve();
+                  return;
+                }
+                activity();
+                listening();
+                try {
+                  await feedLines(res);
+                  resolve();
+                } catch (err) {
+                  if (combined.aborted) resolve();
+                  else reject(err);
+                }
+              },
+            );
+            const onAbort = () => {
+              req.destroy();
+              resolve();
+            };
             combined.addEventListener("abort", onAbort, { once: true });
-            req.on("error", (err) => { if (combined.aborted) resolve(); else reject(err); });
+            req.on("error", (err) => {
+              if (combined.aborted) resolve();
+              else reject(err);
+            });
             req.end();
           });
         } else {
@@ -958,9 +1137,10 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       const page = await requestJson<Omit<MailPage, "fileLinkHeaders"> & { fileLinkHeaders?: Record<string, string> }>(
         `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/search?${qs.toString()}`,
       );
-      const fileLinkHeaders = page.fileLinkHeaders && Object.keys(page.fileLinkHeaders).length
-        ? new Map(Object.entries(page.fileLinkHeaders))
-        : undefined;
+      const fileLinkHeaders =
+        page.fileLinkHeaders && Object.keys(page.fileLinkHeaders).length
+          ? new Map(Object.entries(page.fileLinkHeaders))
+          : undefined;
       return {
         messages: page.messages,
         total: page.total,
@@ -971,7 +1151,9 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
     async searchDetails(access, messageIds) {
       const { mailboxId } = await resolveMailbox(access);
       const response = await requestRaw(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/search/details`, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ messageIds }),
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ messageIds }),
       });
       if (response.status === 404 || response.status === 405) return;
       if (response.status !== 200) throw toWorkspaceError(response.status, response.bytes);
@@ -990,7 +1172,9 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       }
       let threadRes: { threadId: string; subject: string; messages: NativeMessageDetail[] };
       try {
-        threadRes = await requestJson(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/threads/${encodeURIComponent(threadId)}`);
+        threadRes = await requestJson(
+          `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/threads/${encodeURIComponent(threadId)}`,
+        );
       } catch (error) {
         if (error instanceof WorkspaceError && error.code === "not_found") return undefined;
         throw error;
@@ -1039,7 +1223,9 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       );
       const standardRoles = new Set<MailFolder>(["inbox", "sent", "drafts", "spam", "trash"]);
       const folderEntries = (res.folders ?? [])
-        .filter((f): f is NativeFolderRecord & { role: MailFolder } => Boolean(f.role && standardRoles.has(f.role as MailFolder)))
+        .filter((f): f is NativeFolderRecord & { role: MailFolder } =>
+          Boolean(f.role && standardRoles.has(f.role as MailFolder)),
+        )
         .map((f) => ({ folder: f.role, total: f.totalCount, unread: f.unreadCount }));
       const labels: MailLabel[] = (res.folders ?? [])
         .filter((f) => !f.role)
@@ -1049,10 +1235,13 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
     },
     async createLabel(access: MailboxAccess, name: string): Promise<MailLabel> {
       const { mailboxId } = await resolveMailbox(access);
-      const created = await requestJson<NativeFolderRecord>(`/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/labels`, {
-        method: "POST",
-        json: { name },
-      });
+      const created = await requestJson<NativeFolderRecord>(
+        `/internal/v1/mailboxes/${encodeURIComponent(mailboxId)}/labels`,
+        {
+          method: "POST",
+          json: { name },
+        },
+      );
       return { id: created.id, name: created.name, total: created.totalCount, unread: created.unreadCount };
     },
     async renameLabel(access: MailboxAccess, label: string, name: string): Promise<MailLabel> {
@@ -1083,7 +1272,11 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
         json: { messageIds: ids, toRole: to },
       });
     },
-    async saveDraft(access: MailboxAccess, draft: OutgoingDraft, replaces?: string): Promise<{ id: string; attachments: MailAttachment[] }> {
+    async saveDraft(
+      access: MailboxAccess,
+      draft: OutgoingDraft,
+      replaces?: string,
+    ): Promise<{ id: string; attachments: MailAttachment[] }> {
       const { mailboxId } = await resolveMailbox(access);
       const attachments = await resolveAttachments(draft.attachments);
       const path = replaces
@@ -1152,8 +1345,11 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
           send: message.send,
           messageId: message.messageId,
           from: message.from,
-          ...(message.visibleRecipients && { visibleTo: message.visibleRecipients.to, visibleCc: message.visibleRecipients.cc }),
-          replyTo: message.headers?.["Reply-To"]?.split(",").map(value => value.trim()) ?? [],
+          ...(message.visibleRecipients && {
+            visibleTo: message.visibleRecipients.to,
+            visibleCc: message.visibleRecipients.cc,
+          }),
+          replyTo: message.headers?.["Reply-To"]?.split(",").map((value) => value.trim()) ?? [],
           to: message.to,
           cc: message.cc ?? [],
           bcc: message.bcc ?? [],
@@ -1169,7 +1365,11 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
         },
       });
     },
-    async delivery(_access: MailboxAccess, submission: string, _envId?: string): Promise<ReportedDelivery[] | undefined> {
+    async delivery(
+      _access: MailboxAccess,
+      submission: string,
+      _envId?: string,
+    ): Promise<ReportedDelivery[] | undefined> {
       const qs = new URLSearchParams({ workspaceId: workspace, sendId: submission });
       const res = await requestJson<{ items: { sendId: string; recipients: ReportedDelivery[]; state: string }[] }>(
         `/internal/v1/delivery?${qs.toString()}`,
@@ -1202,35 +1402,40 @@ export function nativeClient(connection: NativeMailConnection, options: NativeCl
       if (res.status < 200 || res.status >= 300) throw toWorkspaceError(res.status, res.bytes);
       return res.bytes;
     },
-    ...(options.repository ? {
-      appPasswords(userId: string) {
-        const repo = options.repository!;
-        return {
-          async list(): Promise<SelfHostedAppPassword[]> {
-            const rows = await repo.listAppPasswords(workspace, userId);
-            return rows.map((r) => ({
-              id: r.id, name: r.name, prefix: r.prefix, createdAt: r.createdAt,
-              ...(r.lastUsedAt !== undefined ? { lastUsedAt: r.lastUsedAt } : {}),
-            }));
+    ...(options.repository
+      ? {
+          appPasswords(userId: string) {
+            const repo = options.repository!;
+            return {
+              async list(): Promise<SelfHostedAppPassword[]> {
+                const rows = await repo.listAppPasswords(workspace, userId);
+                return rows.map((r) => ({
+                  id: r.id,
+                  name: r.name,
+                  prefix: r.prefix,
+                  createdAt: r.createdAt,
+                  ...(r.lastUsedAt !== undefined ? { lastUsedAt: r.lastUsedAt } : {}),
+                }));
+              },
+              async create(name: string): Promise<SelfHostedAppPassword & { secret: string }> {
+                const prefix = `owap_${randomBytes(4).toString("hex")}`;
+                const secret = `${prefix}_${randomBytes(24).toString("base64url")}`;
+                const secretHash = await hashAppPassword(secret);
+                const id = randomUUID();
+                const createdAt = now();
+                await repo.createAppPassword({ id, workspace, user: userId, name, prefix, secretHash, createdAt });
+                return { id, name, prefix, createdAt, secret };
+              },
+              async revoke(id: string): Promise<void> {
+                await repo.revokeAppPassword(workspace, userId, id, now());
+              },
+              async revokeAll(): Promise<void> {
+                await repo.revokeAllAppPasswords(workspace, userId, now());
+              },
+            };
           },
-          async create(name: string): Promise<SelfHostedAppPassword & { secret: string }> {
-            const prefix = `owap_${randomBytes(4).toString("hex")}`;
-            const secret = `${prefix}_${randomBytes(24).toString("base64url")}`;
-            const secretHash = await hashAppPassword(secret);
-            const id = randomUUID();
-            const createdAt = now();
-            await repo.createAppPassword({ id, workspace, user: userId, name, prefix, secretHash, createdAt });
-            return { id, name, prefix, createdAt, secret };
-          },
-          async revoke(id: string): Promise<void> {
-            await repo.revokeAppPassword(workspace, userId, id, now());
-          },
-          async revokeAll(): Promise<void> {
-            await repo.revokeAllAppPasswords(workspace, userId, now());
-          },
-        };
-      },
-    } : {}),
+        }
+      : {}),
   };
 }
 
@@ -1240,7 +1445,11 @@ export function nativeProvider(
 ): SelfHostedMailBackend & { readonly kind: "native" } {
   async function client(workspace: string) {
     const connection = await connectionOf(workspace);
-    if (!connection) throw new WorkspaceError("not_configured", "The organization has no mail server. An administrator sets one in Admin › Apps › Mail.");
+    if (!connection)
+      throw new WorkspaceError(
+        "not_configured",
+        "The organization has no mail server. An administrator sets one in Admin › Apps › Mail.",
+      );
     if ("reason" in connection) throw new WorkspaceError("not_configured", connection.reason);
     return nativeClient(connection, { ...options, workspace });
   }
@@ -1251,41 +1460,94 @@ export function nativeProvider(
     client,
     async state(workspace): Promise<MailProviderState> {
       const connection = await connectionOf(workspace);
-      if (!connection) return { configured: false, ready: false, reason: "The organization has no mail server. An administrator sets one in Admin › Apps › Mail." };
+      if (!connection)
+        return {
+          configured: false,
+          ready: false,
+          reason: "The organization has no mail server. An administrator sets one in Admin › Apps › Mail.",
+        };
       if ("reason" in connection) return { configured: false, ready: false, reason: connection.reason };
       try {
         const health = await nativeClient(connection, { ...options, workspace }).healthz();
-        if (!health.ok) return { configured: true, ready: false, reason: "The native mail server reported that it is not ready.", server: "Open Workspace Mail" };
+        if (!health.ok)
+          return {
+            configured: true,
+            ready: false,
+            reason: "The native mail server reported that it is not ready.",
+            server: "Open Workspace Mail",
+          };
         return { configured: true, ready: true, server: "Open Workspace Mail" };
       } catch (error) {
         return { configured: true, ready: false, reason: (error as Error).message, server: "Open Workspace Mail" };
       }
     },
-    async list(workspace, mailbox, query) { return (await client(workspace)).list(mailbox, query.limit); },
-    async send(workspace, mailbox, message, sendOptions) { return (await client(workspace)).send(mailbox, message, sendOptions); },
-    async watchInbox(workspace, mailbox, signal, listening, changed) { return (await client(workspace)).watchInbox(mailbox, signal, listening, changed); },
-    async search(workspace, mailbox, query) { return (await client(workspace)).search(mailbox, query); },
-    async thread(workspace, mailbox, id) { return (await client(workspace)).thread(mailbox, id); },
-    async star(workspace, mailbox, id, change) { return (await client(workspace)).star(mailbox, id, change); },
-    async mark(workspace, mailbox, ids, seen) { return (await client(workspace)).mark(mailbox, ids, seen); },
-    async download(workspace, mailbox, attachment) { return (await client(workspace)).download(mailbox, attachment); },
-    async createShared(workspace, address, name) { return (await client(workspace)).createShared(address, name); },
-    async setSharedMember(workspace, shared, member, belongs) { return (await client(workspace)).setSharedMember(shared, member, belongs); },
-    async removeShared(workspace, address) { return (await client(workspace)).removeShared(address); },
-    async hasMailbox(workspace, address) { return (await client(workspace)).hasMailbox(address); },
+    async list(workspace, mailbox, query) {
+      return (await client(workspace)).list(mailbox, query.limit);
+    },
+    async send(workspace, mailbox, message, sendOptions) {
+      return (await client(workspace)).send(mailbox, message, sendOptions);
+    },
+    async watchInbox(workspace, mailbox, signal, listening, changed) {
+      return (await client(workspace)).watchInbox(mailbox, signal, listening, changed);
+    },
+    async search(workspace, mailbox, query) {
+      return (await client(workspace)).search(mailbox, query);
+    },
+    async thread(workspace, mailbox, id) {
+      return (await client(workspace)).thread(mailbox, id);
+    },
+    async star(workspace, mailbox, id, change) {
+      return (await client(workspace)).star(mailbox, id, change);
+    },
+    async mark(workspace, mailbox, ids, seen) {
+      return (await client(workspace)).mark(mailbox, ids, seen);
+    },
+    async download(workspace, mailbox, attachment) {
+      return (await client(workspace)).download(mailbox, attachment);
+    },
+    async createShared(workspace, address, name) {
+      return (await client(workspace)).createShared(address, name);
+    },
+    async setSharedMember(workspace, shared, member, belongs) {
+      return (await client(workspace)).setSharedMember(shared, member, belongs);
+    },
+    async removeShared(workspace, address) {
+      return (await client(workspace)).removeShared(address);
+    },
+    async hasMailbox(workspace, address) {
+      return (await client(workspace)).hasMailbox(address);
+    },
     async original(workspace, mailbox, id) {
       const found = await (await client(workspace)).original(mailbox, id);
       if (!found) throw new WorkspaceError("not_found", `The mailbox ${mailbox.address} has no message ${id}.`);
       return found;
     },
-    async delivery(workspace, mailbox, submission, envId) { return (await client(workspace)).delivery(mailbox, submission, envId); },
-    async folders(workspace, mailbox) { return (await client(workspace)).folders(mailbox); },
-    async createLabel(workspace, mailbox, name) { return (await client(workspace)).createLabel(mailbox, name); },
-    async renameLabel(workspace, mailbox, label, name) { return (await client(workspace)).renameLabel(mailbox, label, name); },
-    async deleteLabel(workspace, mailbox, label) { return (await client(workspace)).deleteLabel(mailbox, label); },
-    async label(workspace, mailbox, messages, add, remove) { return (await client(workspace)).label(mailbox, messages, add, remove); },
-    async move(workspace, mailbox, messages, to) { return (await client(workspace)).move(mailbox, messages, to); },
-    async saveDraft(workspace, mailbox, draft, replaces) { return (await client(workspace)).saveDraft(mailbox, draft, replaces); },
-    async discardDraft(workspace, mailbox, id) { return (await client(workspace)).discardDraft(mailbox, id); },
+    async delivery(workspace, mailbox, submission, envId) {
+      return (await client(workspace)).delivery(mailbox, submission, envId);
+    },
+    async folders(workspace, mailbox) {
+      return (await client(workspace)).folders(mailbox);
+    },
+    async createLabel(workspace, mailbox, name) {
+      return (await client(workspace)).createLabel(mailbox, name);
+    },
+    async renameLabel(workspace, mailbox, label, name) {
+      return (await client(workspace)).renameLabel(mailbox, label, name);
+    },
+    async deleteLabel(workspace, mailbox, label) {
+      return (await client(workspace)).deleteLabel(mailbox, label);
+    },
+    async label(workspace, mailbox, messages, add, remove) {
+      return (await client(workspace)).label(mailbox, messages, add, remove);
+    },
+    async move(workspace, mailbox, messages, to) {
+      return (await client(workspace)).move(mailbox, messages, to);
+    },
+    async saveDraft(workspace, mailbox, draft, replaces) {
+      return (await client(workspace)).saveDraft(mailbox, draft, replaces);
+    },
+    async discardDraft(workspace, mailbox, id) {
+      return (await client(workspace)).discardDraft(mailbox, id);
+    },
   };
 }

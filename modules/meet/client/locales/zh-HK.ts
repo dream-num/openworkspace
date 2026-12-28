@@ -147,7 +147,8 @@ export default {
   "meet.effects.missing": "無法載入此背景。請再試。",
   "meet.effects.colors": "顏色",
   "meet.agent.awaiting": "{name} 聽到你了。你想做甚麼？",
-  "meet.agent.disclosure": "通話中的其他人聽到你說話。聆聽期間，工作區的語音服務會轉錄咪高峰的聲音。只有向代理程式提出的要求會進入私人對話。",
+  "meet.agent.disclosure":
+    "通話中的其他人聽到你說話。聆聽期間，工作區的語音服務會轉錄咪高峰的聲音。只有向代理程式提出的要求會進入私人對話。",
   "meet.agent.tools": "{name} 的私人代理程式工具",
   "meet.agent.stopNow": "停止聆聽",
   "meet.agent.start": "允許 {name} 聆聽我的咪高峰",
@@ -207,7 +208,8 @@ export default {
   "meet.home.viewInvitation": "查看邀請",
   "meet.home.manageSchedule": "管理活動",
   "meet.home.openCalendar": "開啟日曆",
-  "meet.home.callsOff": "你的機構已停用通話。你仍可安排和分享會議。管理員在「管理 › 應用程式」啟用通話前，任何人均無法開始或加入會議。",
+  "meet.home.callsOff":
+    "你的機構已停用通話。你仍可安排和分享會議。管理員在「管理 › 應用程式」啟用通話前，任何人均無法開始或加入會議。",
   "meet.home.nothingToday": "今日沒有預定會議",
   "meet.home.nothingTodayText": "你建立或獲邀參加的會議會在這裏顯示。",
   "meet.home.now": "現在",
@@ -419,7 +421,8 @@ export default {
   "meet.recording.state.ready": "已準備就緒",
   "meet.recording.state.partial": "已儲存部分內容",
   "meet.recording.state.failed": "未儲存",
-  "meet.recording.drive": "錄製內容會儲存至會議主辦人雲端硬碟的「Meet Recordings」資料夾。如在會議預定時間內開始錄製，機構內獲邀的人即可播放。其他人則需要主辦人分享。",
+  "meet.recording.drive":
+    "錄製內容會儲存至會議主辦人雲端硬碟的「Meet Recordings」資料夾。如在會議預定時間內開始錄製，機構內獲邀的人即可播放。其他人則需要主辦人分享。",
   "meet.minutes.edit": "編輯要點",
   "meet.minutes.editText": "要點內容",
   "meet.minutes.save": "儲存變更",
@@ -439,7 +442,8 @@ export default {
   "meet.minutes.openTask": "開啟任務",
   "meet.minutes.proposeTasks": "向負責人建議跟進事項",
   "meet.minutes.evidenceAccess": "分享會議證據",
-  "meet.minutes.evidenceScope": "員工可開啟完整錄製內容、轉錄稿及會議紀錄。移除直接授予的檢視權後，仍會保留其他角色及透過群組或資料夾取得的權限。",
+  "meet.minutes.evidenceScope":
+    "員工可開啟完整錄製內容、轉錄稿及會議紀錄。移除直接授予的檢視權後，仍會保留其他角色及透過群組或資料夾取得的權限。",
   "meet.minutes.evidenceEmployee": "選擇員工",
   "meet.minutes.shareEvidence": "與 {name} 分享",
   "meet.minutes.unshareEvidence": "移除 {name} 的檢視權",
@@ -613,7 +617,8 @@ export default {
   "meet.present.lectureNotice": "代理程式會向所有人朗讀演講者備註或逐頁講解內容。",
   "meet.present.lectureAppoint": "你的代理程式會以共同主持人身分加入，向所有人朗讀演講者備註或逐頁講解。",
   "meet.present.voiceChoice": "允許代理程式聆聽會議，以使用語音控制",
-  "meet.present.voiceHint": "會議音訊會轉為文字。叫出代理程式名稱後，說「開啟Q4 Brief並開始演講」尋找檔案，或說「暫停演講」、「繼續演講」。系統會持續聆聽，直至你在主持人控制項中關閉。",
+  "meet.present.voiceHint":
+    "會議音訊會轉為文字。叫出代理程式名稱後，說「開啟Q4 Brief並開始演講」尋找檔案，或說「暫停演講」、「繼續演講」。系統會持續聆聽，直至你在主持人控制項中關閉。",
   "meet.present.preparingLecture": "正在準備講解…",
   "meet.present.startLecture": "開始 AI 講解",
   "meet.present.pauseLecture": "暫停講解",
@@ -652,7 +657,8 @@ export default {
   "meet.hosting.owner": "{name} · {owner} 的代理程式",
   "meet.hosting.pill": "{name} 正在主持",
   "meet.hosting.title": "主持代理程式",
-  "meet.hosting.explain": "你的工作區代理程式會以共同主持人身分加入，並標示為 AI。關閉此頁面後，代理程式仍會留在會議中。你可隨時接手或停止代理程式。",
+  "meet.hosting.explain":
+    "你的工作區代理程式會以共同主持人身分加入，並標示為 AI。關閉此頁面後，代理程式仍會留在會議中。你可隨時接手或停止代理程式。",
   "meet.hosting.appoint": "讓我的代理程式主持",
   "meet.hosting.hold": "接管",
   "meet.hosting.resume": "繼續",
@@ -661,7 +667,8 @@ export default {
   "meet.hosting.refusal.not_host": "只有會議主持人可指派代理程式，而且只可指派自己的代理程式。",
   "meet.hosting.refusal.not_meeting": "只有會議通話可由代理程式主持。",
   "meet.hosting.refusal.organization": "你的機構不允許代理程式主持會議。管理員可在「管理」中更改這項設定。",
-  "meet.hosting.refusal.no_media": "這個工作區沒有媒體服務，代理程式無法加入通話。管理員可在「管理 › 應用程式 › 通話」中連接服務。",
+  "meet.hosting.refusal.no_media":
+    "這個工作區沒有媒體服務，代理程式無法加入通話。管理員可在「管理 › 應用程式 › 通話」中連接服務。",
   "meet.hosting.refusal.not_installed": "此安裝版本不包含通話代理程式。",
   "meet.hosting.refusal.no_agent": "你還沒有工作區代理程式。請先開啟一次代理程式，再進行指派。",
   "meet.hosting.refusal.agent_paused": "你的代理程式已暫停。請先在「我的代理程式」中恢復運作，再進行指派。",
@@ -883,7 +890,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} 已更新出席追蹤設定",
   "meet.hosting.act.generic": "{agent} 已執行 {capability}",
   "meet.seriesMemory.title": "系列會議記憶",
-  "meet.seriesMemory.intro": "下次會議開始時會回顧決定、未完成的待辦事項、擱置的議題和主持偏好設定。這些資料與個人記憶分開儲存。",
+  "meet.seriesMemory.intro":
+    "下次會議開始時會回顧決定、未完成的待辦事項、擱置的議題和主持偏好設定。這些資料與個人記憶分開儲存。",
   "meet.seriesMemory.empty": "這個系列會議尚無記憶。",
   "meet.seriesMemory.categoryLabel": "類別",
   "meet.seriesMemory.category.decision": "決定",
@@ -995,12 +1003,16 @@ export default {
   "meet.network.code.direct_host": "可連接本機網絡介面。在開放網絡中可直接通話。",
   "meet.network.code.direct_none": "未收集到直接連線的 ICE 候選位址。建議在此網絡使用 TURN 中繼。",
   "meet.network.code.webrtc_unsupported": "此瀏覽器無法使用 WebRTC。",
-  "meet.network.code.relay_gathered_tls443": "已取得 TURN 中繼候選位址，並已備妥 TLS 連接埠 443 中繼，適用於嚴格的公司防火牆。",
+  "meet.network.code.relay_gathered_tls443":
+    "已取得 TURN 中繼候選位址，並已備妥 TLS 連接埠 443 中繼，適用於嚴格的公司防火牆。",
   "meet.network.code.relay_gathered": "已從此瀏覽器取得 TURN 中繼候選位址。",
-  "meet.network.code.relay_tls443_configured": "已設定使用每部裝置專屬憑證的 TURN over TLS（連接埠 443），適用於只開放 443 的代理伺服器。",
-  "meet.network.code.relay_tcp_configured": "已設定透過 TCP 或 TLS 使用 TURN。如代理伺服器只開放 443，請在連接埠 443 新增 turns: 中繼。",
+  "meet.network.code.relay_tls443_configured":
+    "已設定使用每部裝置專屬憑證的 TURN over TLS（連接埠 443），適用於只開放 443 的代理伺服器。",
+  "meet.network.code.relay_tcp_configured":
+    "已設定透過 TCP 或 TLS 使用 TURN。如代理伺服器只開放 443，請在連接埠 443 新增 turns: 中繼。",
   "meet.network.code.relay_udp_only": "TURN 只設定為使用 UDP。封鎖 UDP 的網絡需要在連接埠 443 使用 TCP 或 TLS。",
-  "meet.network.code.relay_misconfigured": "已設定 TURN 位址但未設定共用密鑰。管理員須在「管理 › 應用程式 › 通話」中設定密鑰。",
+  "meet.network.code.relay_misconfigured":
+    "已設定 TURN 位址但未設定共用密鑰。管理員須在「管理 › 應用程式 › 通話」中設定密鑰。",
   "meet.network.code.relay_not_configured": "尚未設定 TURN 中繼。開放網絡可正常通話，封鎖 UDP 的網絡則需要 TURN 中繼。",
   "meet.network.candidates": "在 {durationMs} 毫秒內取得候選位址：本機 {host} 個、NAT {srflx} 個、中繼 {relay} 個。",
   "meet.network.relayOnlyLabel": "只使用中繼（嚴格防火牆／連接埠 443）",
@@ -1036,5 +1048,5 @@ export default {
   "meet.kind.recording.title": "錄製內容",
   "meet.afterMeeting.shareCommenter": "可留言",
   "meet.sound.mute": "靜音會議提示音",
-  "meet.sound.unmute": "開啟會議提示音"
+  "meet.sound.unmute": "開啟會議提示音",
 };

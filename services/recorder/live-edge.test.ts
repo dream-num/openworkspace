@@ -4,12 +4,13 @@ import { createLiveEdge } from "./live-edge.ts";
 
 test("simultaneous listeners share one fetch and an expired part cannot be retrieved", async () => {
   let reads = 0;
-  const edge = createLiveEdge(async name => Buffer.from(name + ++reads));
+  const edge = createLiveEdge(async (name) => Buffer.from(name + ++reads));
   edge.update({ first: 0, end: 2 });
-  for (const name of ["../0.m4s", "00.m4s", "-1.m4s", "2.m4s", "index.m3u8?"]) assert.equal(await edge.read(name), undefined);
+  for (const name of ["../0.m4s", "00.m4s", "-1.m4s", "2.m4s", "index.m3u8?"])
+    assert.equal(await edge.read(name), undefined);
   const answers = await Promise.all(Array.from({ length: 100 }, () => edge.read("0.m4s")));
   assert.equal(reads, 1);
-  assert.ok(answers.every(part => part?.toString() === "0.m4s1"));
+  assert.ok(answers.every((part) => part?.toString() === "0.m4s1"));
   const init = await edge.read("init.mp4");
   const old = await edge.read("index.m3u8");
   edge.update({ first: 1, end: 3 });

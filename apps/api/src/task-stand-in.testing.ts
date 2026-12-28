@@ -8,19 +8,23 @@ import { MENTION_TASK_RECORD, TASK_BEARER } from "@open-workspace/server-core/ta
  * Identity and Automation provide (AP6, step 2b); the real providers are tested by the mention tasks' own tests.
  */
 export function withoutProviders(...ports: Token<unknown>[]) {
-  const keys = new Set(ports.map(port => port.key));
-  return (modules: readonly ServerModule[]): ServerModule[] => modules.map(module => {
-    const provides = module.manifest.provides ?? [];
-    if (!provides.some(entry => keys.has(entry.key))) return module;
-    return {
-      ...module,
-      manifest: { ...module.manifest, provides: provides.filter(entry => !keys.has(entry.key)) },
-      start: (context, services) => module.start(context, {
-        ...services,
-        provide(wanted, service) { if (!keys.has(wanted.key)) services.provide(wanted, service); },
-      }),
-    };
-  });
+  const keys = new Set(ports.map((port) => port.key));
+  return (modules: readonly ServerModule[]): ServerModule[] =>
+    modules.map((module) => {
+      const provides = module.manifest.provides ?? [];
+      if (!provides.some((entry) => keys.has(entry.key))) return module;
+      return {
+        ...module,
+        manifest: { ...module.manifest, provides: provides.filter((entry) => !keys.has(entry.key)) },
+        start: (context, services) =>
+          module.start(context, {
+            ...services,
+            provide(wanted, service) {
+              if (!keys.has(wanted.key)) services.provide(wanted, service);
+            },
+          }),
+      };
+    });
 }
 
 /** The task's bearer and its record, for the tests that stand in for both. */

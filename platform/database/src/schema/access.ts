@@ -1,5 +1,5 @@
-import type { Subject } from "@open-workspace/core/access";
 import type { GrantRow, SettingRow } from "@open-workspace/authorization-server/repository";
+import type { Subject } from "@open-workspace/core/access";
 import type { Part, PartLine } from "@open-workspace/core/parts";
 import { authorizationRevisions } from "./authorization-revisions.ts";
 import type { Migration } from "./migration.ts";
@@ -48,7 +48,8 @@ const tables = (big: string) => `
 `;
 
 // Administrators' values and locks on a resource's settings (W13). The lock is kept as JSON: its reason, who and when.
-const administered = "ALTER TABLE resource_settings ADD COLUMN by_administrator INTEGER; ALTER TABLE resource_settings ADD COLUMN lock_json TEXT;";
+const administered =
+  "ALTER TABLE resource_settings ADD COLUMN by_administrator INTEGER; ALTER TABLE resource_settings ADD COLUMN lock_json TEXT;";
 /*
  * Protected places (EN2, decision 0044): a Team Drive, a folder or a file whose content opens only in approved
  * browsers, with its setting. One row per place; taking protection off removes it.
@@ -68,12 +69,24 @@ const protectedPlaces = (big: string) => `
   );
 `;
 export interface ProtectedPlaceDbRow {
-  resource_type: string; resource_id: string; approvers: string; reverify_hours: number; export_verify: number | boolean; approval_days: number;
-  protected_by: string; protected_at: number | string;
+  resource_type: string;
+  resource_id: string;
+  approvers: string;
+  reverify_hours: number;
+  export_verify: number | boolean;
+  approval_days: number;
+  protected_by: string;
+  protected_at: number | string;
 }
 export const protectedPlaceRow = (row: ProtectedPlaceDbRow) => ({
-  type: row.resource_type, id: row.resource_id, approvers: row.approvers as "administrators" | "managers", reverifyHours: Number(row.reverify_hours),
-  exportVerify: Boolean(Number(row.export_verify)), approvalDays: Number(row.approval_days), by: row.protected_by, at: Number(row.protected_at),
+  type: row.resource_type,
+  id: row.resource_id,
+  approvers: row.approvers as "administrators" | "managers",
+  reverifyHours: Number(row.reverify_hours),
+  exportVerify: Boolean(Number(row.export_verify)),
+  approvalDays: Number(row.approval_days),
+  by: row.protected_by,
+  at: Number(row.protected_at),
 });
 
 /*
@@ -103,18 +116,51 @@ const resourceParts = (big: string) => `
   CREATE INDEX resource_parts_parent ON resource_parts (workspace_id, part_type, parent_id);
 `;
 export interface PartDbRow {
-  part_type: string; id: string; parent_id: string; kind: string; name: string; line_json: string; detail_json: string | null;
-  created_by: string; created_at: number | string; changed_by: string; changed_at: number | string; version: number; removed_at: number | string | null;
+  part_type: string;
+  id: string;
+  parent_id: string;
+  kind: string;
+  name: string;
+  line_json: string;
+  detail_json: string | null;
+  created_by: string;
+  created_at: number | string;
+  changed_by: string;
+  changed_at: number | string;
+  version: number;
+  removed_at: number | string | null;
 }
 export const partRow = (row: PartDbRow): Part => ({
-  type: row.part_type, id: row.id, parent: row.parent_id, kind: row.kind, name: row.name, line: JSON.parse(row.line_json) as PartLine,
+  type: row.part_type,
+  id: row.id,
+  parent: row.parent_id,
+  kind: row.kind,
+  name: row.name,
+  line: JSON.parse(row.line_json) as PartLine,
   ...(row.detail_json ? { detail: JSON.parse(row.detail_json) as Record<string, unknown> } : {}),
-  createdBy: row.created_by, createdAt: Number(row.created_at), changedBy: row.changed_by, changedAt: Number(row.changed_at), version: Number(row.version),
+  createdBy: row.created_by,
+  createdAt: Number(row.created_at),
+  changedBy: row.changed_by,
+  changedAt: Number(row.changed_at),
+  version: Number(row.version),
   ...(row.removed_at !== null && row.removed_at !== undefined ? { removedAt: Number(row.removed_at) } : {}),
 });
 /** A part's columns after its organization, in the order of the table, with the version it is written at. */
-export const partColumns = (part: Part, version: number) => [part.type, part.id, part.parent, part.kind, part.name, JSON.stringify(part.line),
-  part.detail ? JSON.stringify(part.detail) : null, part.createdBy, part.createdAt, part.changedBy, part.changedAt, version, part.removedAt ?? null];
+export const partColumns = (part: Part, version: number) => [
+  part.type,
+  part.id,
+  part.parent,
+  part.kind,
+  part.name,
+  JSON.stringify(part.line),
+  part.detail ? JSON.stringify(part.detail) : null,
+  part.createdBy,
+  part.createdAt,
+  part.changedBy,
+  part.changedAt,
+  version,
+  part.removedAt ?? null,
+];
 
 export const accessMigrations: Migration[] = [
   { id: 10, name: "grants, settings and each person's marks", sqlite: tables("INTEGER"), postgres: tables("BIGINT") },
@@ -126,21 +172,50 @@ export const accessMigrations: Migration[] = [
 
 // "members" names no one in particular; its id is empty, so that the key stays one row.
 export const subjectColumns = (subject: Subject) => [subject.kind, subject.kind === "members" ? "" : subject.id];
-export const subjectOf = (kind: string, id: string): Subject => kind === "members" ? { kind: "members" } : { kind: kind as "user" | "group", id };
+export const subjectOf = (kind: string, id: string): Subject =>
+  kind === "members" ? { kind: "members" } : { kind: kind as "user" | "group", id };
 
-export interface GrantDbRow { resource_type: string; resource_id: string; subject_kind: string; subject_id: string; role: string; granted_by: string; granted_at: number }
+export interface GrantDbRow {
+  resource_type: string;
+  resource_id: string;
+  subject_kind: string;
+  subject_id: string;
+  role: string;
+  granted_by: string;
+  granted_at: number;
+}
 export const grantRow = (row: GrantDbRow): GrantRow => ({
-  type: row.resource_type, resource: row.resource_id, subject: subjectOf(row.subject_kind, row.subject_id), role: row.role as GrantRow["role"],
-  grantedBy: row.granted_by, grantedAt: row.granted_at,
+  type: row.resource_type,
+  resource: row.resource_id,
+  subject: subjectOf(row.subject_kind, row.subject_id),
+  role: row.role as GrantRow["role"],
+  grantedBy: row.granted_by,
+  grantedAt: row.granted_at,
 });
 export interface SettingDbRow {
-  resource_type: string; resource_id: string; key: string; value: string; changed_by: string; changed_at: number; version: number;
-  by_administrator: number | null; lock_json: string | null;
+  resource_type: string;
+  resource_id: string;
+  key: string;
+  value: string;
+  changed_by: string;
+  changed_at: number;
+  version: number;
+  by_administrator: number | null;
+  lock_json: string | null;
 }
 export const settingRow = (row: SettingDbRow): SettingRow => ({
-  type: row.resource_type, resource: row.resource_id, key: row.key as SettingRow["key"], value: row.value as SettingRow["value"],
-  changedBy: row.changed_by, changedAt: Number(row.changed_at), version: row.version,
-  ...(row.by_administrator ? { byAdministrator: true } : {}), ...(row.lock_json ? { lock: JSON.parse(row.lock_json) as NonNullable<SettingRow["lock"]> } : {}),
+  type: row.resource_type,
+  resource: row.resource_id,
+  key: row.key as SettingRow["key"],
+  value: row.value as SettingRow["value"],
+  changedBy: row.changed_by,
+  changedAt: Number(row.changed_at),
+  version: row.version,
+  ...(row.by_administrator ? { byAdministrator: true } : {}),
+  ...(row.lock_json ? { lock: JSON.parse(row.lock_json) as NonNullable<SettingRow["lock"]> } : {}),
 });
 /** What a setting row adds to its value: whether an administrator put it there, and its lock. */
-export const administeredColumns = (setting: Omit<SettingRow, "version">) => [setting.byAdministrator ? 1 : null, setting.lock ? JSON.stringify(setting.lock) : null];
+export const administeredColumns = (setting: Omit<SettingRow, "version">) => [
+  setting.byAdministrator ? 1 : null,
+  setting.lock ? JSON.stringify(setting.lock) : null,
+];

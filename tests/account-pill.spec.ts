@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page, Route } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
 import { expectContrast } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";
@@ -32,10 +33,12 @@ test("local single-person workspace renders a bare circular avatar without a nam
   await expect(menu).toBeVisible();
   const themes = menu.locator(".account-appearance-theme button");
   await expect(themes).toHaveCount(3);
-  const segments = await themes.evaluateAll(buttons => buttons.map(button => button.getBoundingClientRect().width));
+  const segments = await themes.evaluateAll((buttons) => buttons.map((button) => button.getBoundingClientRect().width));
   expect(Math.max(...segments) - Math.min(...segments)).toBeLessThan(1);
   await expect(menu.locator(".account-appearance-palettes")).toHaveCount(0);
-  const original = await menu.locator(".account-appearance-theme button[aria-pressed=true]").getAttribute("data-testid");
+  const original = await menu
+    .locator(".account-appearance-theme button[aria-pressed=true]")
+    .getAttribute("data-testid");
   try {
     for (const theme of ["dark", "light", "system"]) {
       const button = menu.getByTestId("appearance-theme-" + theme);
@@ -72,7 +75,9 @@ test("the account theme switch fits a narrow phone in both packs", async ({ page
       const menu = page.locator(".account-panel");
       const modes = menu.locator(".account-appearance-theme button");
       await expect(modes).toHaveText(["跟随系统", "浅色", "深色"]);
-      expect(await modes.evaluateAll(items => items.every(item => item.scrollWidth <= item.clientWidth))).toBe(true);
+      expect(await modes.evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth))).toBe(
+        true,
+      );
       await expect(menu.getByTestId("appearance-theme-dark")).toBeInViewport({ ratio: 1 });
       await page.keyboard.press("Escape");
     }
@@ -85,14 +90,17 @@ test("only unfinished setup shares the account menu with Settings", async ({ bro
   const accounts = await prepareAccounts(browser);
   const [member] = accounts;
   try {
-    const org = await call<{ id: string }>(member, "organization.organization.create", { name: `First-time setup ${Date.now()}` });
+    const org = await call<{ id: string }>(member, "organization.organization.create", {
+      name: `First-time setup ${Date.now()}`,
+    });
     await workIn(member, org.id);
     await visit(member, "#/files");
     const account = member.getByRole("button", { name: /^Account:/ });
-    const openMenu = () => Promise.all([
-      member.waitForResponse(response => response.url().endsWith("/identity.onboarding.get") && response.ok()),
-      account.click(),
-    ]);
+    const openMenu = () =>
+      Promise.all([
+        member.waitForResponse((response) => response.url().endsWith("/identity.onboarding.get") && response.ok()),
+        account.click(),
+      ]);
     await openMenu();
     const actions = member.getByRole("group", { name: "Quick actions" });
     const setup = actions.getByRole("link", { name: "First-time setup" });
@@ -114,7 +122,9 @@ test("only unfinished setup shares the account menu with Settings", async ({ bro
     await expect(actions.getByRole("link")).toHaveText(["Settings", "MCP / CLI settings"]);
     await expect(panel.getByText("Edit profile")).toHaveCount(0);
     await expect(panel.getByText("Appearance")).toHaveCount(0);
-    await expect(panel.locator('a[href="#/agents"], a[href="#/security"], a[href="#/notifications"], a[href="#/settings"]')).toHaveCount(0);
+    await expect(
+      panel.locator('a[href="#/agents"], a[href="#/security"], a[href="#/notifications"], a[href="#/settings"]'),
+    ).toHaveCount(0);
     const settings = actions.getByRole("link", { name: "Settings", exact: true });
     await settings.hover();
     await expectContrast(settings.locator("span"));
@@ -124,10 +134,14 @@ test("only unfinished setup shares the account menu with Settings", async ({ bro
     const nav = member.getByRole("navigation", { name: "Account settings" });
     await expect(nav.getByRole("link", { name: "Profile and appearance" })).toHaveAttribute("aria-current", "page");
     await expect(nav.getByRole("link", { name: "First-time setup" })).toHaveCount(0);
-    await expect(member.getByRole("region", { name: "Edit profile" }).getByLabel("Display name")).toHaveValue("Hedy Lamarr");
+    await expect(member.getByRole("region", { name: "Edit profile" }).getByLabel("Display name")).toHaveValue(
+      "Hedy Lamarr",
+    );
     const themes = member.locator(".account-appearance-theme button");
     await expect(themes).toHaveCount(3);
-    expect(await themes.evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().top)).size)).toBe(1);
+    expect(
+      await themes.evaluateAll((items) => new Set(items.map((item) => item.getBoundingClientRect().top)).size),
+    ).toBe(1);
   } finally {
     await closeAccounts(accounts);
   }
@@ -140,10 +154,10 @@ test("personal settings wait for profile permissions and retry a failed load on 
     await member.setViewportSize({ width: 390, height: 844 });
     await member.emulateMedia({ colorScheme: "dark" });
     await visit(member, "#/files");
-    await member.route("**/identity.onboarding.get", route => route.abort(), { times: 1 });
-    await member.route("**/identity/profile", route => route.abort(), { times: 1 });
+    await member.route("**/identity.onboarding.get", (route) => route.abort(), { times: 1 });
+    await member.route("**/identity/profile", (route) => route.abort(), { times: 1 });
     await Promise.all([
-      member.waitForEvent("requestfailed", request => request.url().endsWith("/identity.onboarding.get")),
+      member.waitForEvent("requestfailed", (request) => request.url().endsWith("/identity.onboarding.get")),
       member.getByRole("button", { name: /^Account:/ }).click(),
     ]);
     const panel = member.locator(".account-panel");
@@ -168,7 +182,9 @@ test("personal settings wait for profile permissions and retry a failed load on 
   }
 });
 
-test("signed-in account pill, hover tooltip and account panel show organization, role, department and job title", async ({ browser }) => {
+test("signed-in account pill, hover tooltip and account panel show organization, role, department and job title", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const accounts: Page[] = await prepareAccounts(browser, "Ada Lovelace");
   const [hedyPage, adaPage] = accounts;
@@ -235,7 +251,7 @@ test("signed-in account pill, hover tooltip and account panel show organization,
     const panelBox = await adaPage.locator(".popover.account .popover-items").boundingBox();
     expect(panelBox).not.toBeNull();
     expect(panelBox!.y).toBeGreaterThanOrEqual(pillBox!.y + pillBox!.height);
-    expect(Math.abs((panelBox!.x + panelBox!.width) - (pillBox!.x + pillBox!.width))).toBeLessThanOrEqual(16);
+    expect(Math.abs(panelBox!.x + panelBox!.width - (pillBox!.x + pillBox!.width))).toBeLessThanOrEqual(16);
 
     expect(panelBox!.width).toBeLessThanOrEqual(360);
     await expect(adaPage.locator(".account-card").first()).toHaveCSS("border-top-width", "0px");

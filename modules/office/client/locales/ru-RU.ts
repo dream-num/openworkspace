@@ -2,29 +2,39 @@ export default {
   "office.admin.advanced": "Расширенные настройки",
   "office.admin.collaboration.beyond": "Число серверов превышает лимит лицензии. Уменьшите его или обновите лицензию.",
   "office.admin.collaboration.check": "Проверить лицензию",
-  "office.admin.collaboration.hint": "На одном сервере могут работать несколько человек. Включите доступ по локальной сети и передайте её участникам адрес сервера в LAN. localhost и 127.* работают только на вашем устройстве.",
-  "office.admin.collaboration.limit": "Лицензия Univer разрешает {count, plural, one {# узел} few {# узла} many {# узлов} other {# узла}}.",
-  "office.admin.collaboration.localHint": "Для совместной работы в сети сначала получите лицензию для адреса LAN. Затем включите доступ по локальной сети и поделитесь этим адресом.",
-  "office.admin.collaboration.missing": "Ни один сервер совместной работы ещё не прислал отчёт. Проверьте, запущена ли служба совместной работы.",
+  "office.admin.collaboration.hint":
+    "На одном сервере могут работать несколько человек. Включите доступ по локальной сети и передайте её участникам адрес сервера в LAN. localhost и 127.* работают только на вашем устройстве.",
+  "office.admin.collaboration.limit":
+    "Лицензия Univer разрешает {count, plural, one {# узел} few {# узла} many {# узлов} other {# узла}}.",
+  "office.admin.collaboration.localHint":
+    "Для совместной работы в сети сначала получите лицензию для адреса LAN. Затем включите доступ по локальной сети и поделитесь этим адресом.",
+  "office.admin.collaboration.missing":
+    "Ни один сервер совместной работы ещё не прислал отчёт. Проверьте, запущена ли служба совместной работы.",
   "office.admin.collaboration.noLimit": "Лицензия Univer не ограничивает число узлов.",
   "office.admin.collaboration.one": "Одна машина",
-  "office.admin.collaboration.oneHint": "Лицензия на несколько узлов нужна только для нескольких серверов совместной работы.",
-  "office.admin.collaboration.online": "{count, plural, one {# сервер совместной работы в сети} few {# сервера совместной работы в сети} many {# серверов совместной работы в сети} other {# сервера совместной работы в сети}}",
+  "office.admin.collaboration.oneHint":
+    "Лицензия на несколько узлов нужна только для нескольких серверов совместной работы.",
+  "office.admin.collaboration.online":
+    "{count, plural, one {# сервер совместной работы в сети} few {# сервера совместной работы в сети} many {# серверов совместной работы в сети} other {# сервера совместной работы в сети}}",
   "office.admin.collaboration.refused": "Только один сервер",
-  "office.admin.collaboration.refusedHint": "Для синхронизации правок всем нужен один сервер совместной работы. Чтобы использовать больше серверов, загрузите ниже лицензию на несколько узлов.",
+  "office.admin.collaboration.refusedHint":
+    "Для синхронизации правок всем нужен один сервер совместной работы. Чтобы использовать больше серверов, загрузите ниже лицензию на несколько узлов.",
   "office.admin.collaboration.several": "Редактирование на разных серверах",
-  "office.admin.collaboration.severalHint": "Редакторы на разных серверах могут совместно работать над одним документом.",
+  "office.admin.collaboration.severalHint":
+    "Редакторы на разных серверах могут совместно работать над одним документом.",
   "office.admin.collaboration.title": "Серверы совместной работы",
   "office.admin.docMgmt.accentColor": "Основной акцентный цвет",
   "office.admin.docMgmt.accentPlaceholder": "inherit или #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "В архив",
-  "office.admin.docMgmt.brandingLead": "Автоматически применять шрифт, акцентный цвет, текст верхнего колонтитула и тему слайдов организации ко всем новым документам участников.",
+  "office.admin.docMgmt.brandingLead":
+    "Автоматически применять шрифт, акцентный цвет, текст верхнего колонтитула и тему слайдов организации ко всем новым документам участников.",
   "office.admin.docMgmt.brandingSaved": "Настройки фирменного стиля документов сохранены.",
   "office.admin.docMgmt.brandingTitle": "Фирменный стиль документов",
   "office.admin.docMgmt.defaultCategory": "Общие",
   "office.admin.docMgmt.deleteTemplate": "Удалить",
   "office.admin.docMgmt.effectivePreview": "Действующие значения по умолчанию",
-  "office.admin.docMgmt.effectiveSummary": "Шрифт: {font} · Акцент: {color} · Верхний колонтитул: {header} · Тема слайдов: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "Шрифт: {font} · Акцент: {color} · Верхний колонтитул: {header} · Тема слайдов: {theme}",
   "office.admin.docMgmt.enableBranding": "Автоматически применять фирменный стиль документов",
   "office.admin.docMgmt.fontFamily": "Семейство шрифтов по умолчанию",
   "office.admin.docMgmt.headerNone": "Нет",
@@ -35,7 +45,8 @@ export default {
   "office.admin.docMgmt.publishTemplate": "Опубликовать шаблон",
   "office.admin.docMgmt.restoreTemplate": "Опубликовать",
   "office.admin.docMgmt.saveBranding": "Сохранить фирменный стиль по умолчанию",
-  "office.admin.docMgmt.sheetHeaderStyle": "Оформлять заголовки в первой строке и задавать цвет ярлыков листов в новых таблицах",
+  "office.admin.docMgmt.sheetHeaderStyle":
+    "Оформлять заголовки в первой строке и задавать цвет ярлыков листов в новых таблицах",
   "office.admin.docMgmt.slideTheme": "Тема слайдов по умолчанию",
   "office.admin.docMgmt.slideTheme.dark": "Тёмная",
   "office.admin.docMgmt.slideTheme.light": "Светлая",
@@ -60,21 +71,27 @@ export default {
   "office.admin.docMgmt.title": "Библиотека шаблонов",
   "office.admin.docMgmt.useOrgBrand": "Брать значения наследуемых полей из стиля организации (Аккаунт › Бренд)",
   "office.admin.exchange.cluster": "Открыть настройки кластера",
-  "office.admin.exchange.hint": "Если преобразование больших файлов замедляет редактирование, добавьте один выделенный сервер без расхода квоты серверов совместной работы.",
+  "office.admin.exchange.hint":
+    "Если преобразование больших файлов замедляет редактирование, добавьте один выделенный сервер без расхода квоты серверов совместной работы.",
   "office.admin.exchange.license": "Проверить лицензию",
-  "office.admin.exchange.licenseHint": "Сервер преобразования сообщил о проблеме с лицензией. См. подробности в расширенных настройках.",
+  "office.admin.exchange.licenseHint":
+    "Сервер преобразования сообщил о проблеме с лицензией. См. подробности в расширенных настройках.",
   "office.admin.exchange.missing": "Служба не обнаружена",
-  "office.admin.exchange.missingHint": "Проверьте, запущена ли фоновая служба (worker). Импорт и экспорт могут задерживаться.",
+  "office.admin.exchange.missingHint":
+    "Проверьте, запущена ли фоновая служба (worker). Импорт и экспорт могут задерживаться.",
   "office.admin.exchange.offline": "Выделенный сервер недоступен",
-  "office.admin.exchange.offlineHint": "Импорт и экспорт будут ожидать выполнения. Перезапустите сервер или удалите его из кластера, чтобы обработку взяли на себя фоновые службы.",
+  "office.admin.exchange.offlineHint":
+    "Импорт и экспорт будут ожидать выполнения. Перезапустите сервер или удалите его из кластера, чтобы обработку взяли на себя фоновые службы.",
   "office.admin.exchange.online": "Выделенный сервер в сети",
   "office.admin.exchange.onlineHint": "Сервер обрабатывает только импорт и экспорт Office.",
   "office.admin.exchange.settings.name": "Настройки Univer Office",
   "office.admin.exchange.shared": "Фоновая обработка",
-  "office.admin.exchange.sharedHint": "Дополнительный сервер не нужен. Чтобы выделить сервер, создайте в разделе «Кластер» токен подключения для exchange.",
+  "office.admin.exchange.sharedHint":
+    "Дополнительный сервер не нужен. Чтобы выделить сервер, создайте в разделе «Кластер» токен подключения для exchange.",
   "office.admin.exchange.title": "Импорт и экспорт Office",
   "office.admin.exchange.waiting": "Ожидание отчёта о состоянии",
-  "office.admin.exchange.waitingHint": "Служба импорта и экспорта ещё не прислала отчёт. Убедитесь, что выделенный сервер запущен.",
+  "office.admin.exchange.waitingHint":
+    "Служба импорта и экспорта ещё не прислала отчёт. Убедитесь, что выделенный сервер запущен.",
   "office.admin.lead": "Проверьте действующую лицензию и службы редактирования и преобразования файлов.",
   "office.admin.library.actions": "Действия для «{name}»",
   "office.admin.library.active": "Доступные",
@@ -85,8 +102,10 @@ export default {
   "office.admin.library.cancel": "Отмена",
   "office.admin.library.clear": "Снять выбор файла",
   "office.admin.library.confirmDelete": "Удалить этот шаблон навсегда?",
-  "office.admin.library.confirmHide": "Убрать этот шаблон из галереи для аудитории «{audience}»? Существующие файлы не изменятся.",
-  "office.admin.library.confirmRestore": "Восстановить шаблон для аудитории «{audience}»? Остальные ограничения аудитории сохранятся.",
+  "office.admin.library.confirmHide":
+    "Убрать этот шаблон из галереи для аудитории «{audience}»? Существующие файлы не изменятся.",
+  "office.admin.library.confirmRestore":
+    "Восстановить шаблон для аудитории «{audience}»? Остальные ограничения аудитории сохранятся.",
   "office.admin.library.count": "{count, plural, one {# шаблон} few {# шаблона} many {# шаблонов} other {# шаблона}}",
   "office.admin.library.cover.failed": "Ошибка",
   "office.admin.library.cover.queued": "Отрисовка",
@@ -94,7 +113,8 @@ export default {
   "office.admin.library.create": "Создать категорию",
   "office.admin.library.customCategory": "Своя категория",
   "office.admin.library.defaultCategory": "Категория по умолчанию",
-  "office.admin.library.defaultHint": "Чтобы переместить стандартный шаблон, выберите его в другой категории. Снимите выделение, чтобы вернуть его обратно.",
+  "office.admin.library.defaultHint":
+    "Чтобы переместить стандартный шаблон, выберите его в другой категории. Снимите выделение, чтобы вернуть его обратно.",
   "office.admin.library.department": "Отдел",
   "office.admin.library.deployment": "Вся установка",
   "office.admin.library.edit": "Изменить",
@@ -102,11 +122,14 @@ export default {
   "office.admin.library.editTitle": "Изменить шаблон",
   "office.admin.library.empty": "Создайте категорию для отдела перед публикацией шаблонов.",
   "office.admin.library.emptyHint": "Нет доступных шаблонов. Категория видна только в панели администратора.",
-  "office.admin.library.fileHelp": "Выберите один или несколько файлов для редактора. После публикации создание обложек автоматически встанет в очередь.",
+  "office.admin.library.fileHelp":
+    "Выберите один или несколько файлов для редактора. После публикации создание обложек автоматически встанет в очередь.",
   "office.admin.library.fileTitle": "Заголовок для «{name}»",
-  "office.admin.library.help": "Категория определяет редактор и пользователей шаблонов. Например, месячные таблицы можно открыть финансовому отделу. Отключение категории скрывает шаблоны, не меняя существующие файлы.",
+  "office.admin.library.help":
+    "Категория определяет редактор и пользователей шаблонов. Например, месячные таблицы можно открыть финансовому отделу. Отключение категории скрывает шаблоны, не меняя существующие файлы.",
   "office.admin.library.hidden": "Удалённые",
-  "office.admin.library.importFail": "Перед повторной загрузкой проверьте тип файла, редактор и встроенные изображения.",
+  "office.admin.library.importFail":
+    "Перед повторной загрузкой проверьте тип файла, редактор и встроенные изображения.",
   "office.admin.library.inactive": "Удалённые или архивные",
   "office.admin.library.kind": "Целевой редактор",
   "office.admin.library.manage": "Категории шаблонов",
@@ -136,7 +159,8 @@ export default {
   "office.admin.library.restoreTitle": "Восстановить «{name}»?",
   "office.admin.library.restored": "«{name}» восстановлен в этой галерее.",
   "office.admin.library.retire": "Отключить",
-  "office.admin.library.retireHint": "Шаблоны этой категории будут скрыты для аудитории «{audience}». Существующие файлы не изменятся.",
+  "office.admin.library.retireHint":
+    "Шаблоны этой категории будут скрыты для аудитории «{audience}». Существующие файлы не изменятся.",
   "office.admin.library.retireTitle": "Отключить «{name}»?",
   "office.admin.library.retired": "Отключено",
   "office.admin.library.retiredHint": "Категория отключена. Участники не видят эти шаблоны.",
@@ -148,10 +172,12 @@ export default {
   "office.admin.library.selected": "Выбранный файл",
   "office.admin.library.selectedCount": "Выбрано: {count}",
   "office.admin.library.shared": "Общие",
-  "office.admin.library.siteHelp": "Для одного сайта выберите index.html и его ресурсы, для пакета — отдельные автономные файлы HTML без index.html. Связанные медиафайлы Диска и привязки не переносятся.",
+  "office.admin.library.siteHelp":
+    "Для одного сайта выберите index.html и его ресурсы, для пакета — отдельные автономные файлы HTML без index.html. Связанные медиафайлы Диска и привязки не переносятся.",
   "office.admin.library.source": "Идентификатор исходного файла или загрузка",
   "office.admin.library.sources": "Все шаблоны",
-  "office.admin.library.starterHint": "Выберите шаблоны, которые нужно сгруппировать здесь для этой аудитории. Снимите выделение, чтобы вернуть шаблон в обычную категорию. Пустые категории остаются в панели администратора.",
+  "office.admin.library.starterHint":
+    "Выберите шаблоны, которые нужно сгруппировать здесь для этой аудитории. Снимите выделение, чтобы вернуть шаблон в обычную категорию. Пустые категории остаются в панели администратора.",
   "office.admin.library.starters": "Встроенные шаблоны (выбрано: {count})",
   "office.admin.library.success": "Категория шаблона сохранена.",
   "office.admin.library.templates": "Шаблоны",
@@ -178,8 +204,10 @@ export default {
   "office.admin.license.expires": "Бесплатная лицензия истекает {time}.",
   "office.admin.license.expiry": "Срок действия лицензии истекает {time}.",
   "office.admin.license.file": "Файл лицензии Univer (.zip или .json)",
-  "office.admin.license.fileError": "Выберите ZIP-архив Univer (license.txt и licenseKey.txt) или файл JSON с полями license и licenseKey.",
-  "office.admin.license.hint": "Если требуется несколько серверов совместной работы, загрузите файл лицензии от Univer.",
+  "office.admin.license.fileError":
+    "Выберите ZIP-архив Univer (license.txt и licenseKey.txt) или файл JSON с полями license и licenseKey.",
+  "office.admin.license.hint":
+    "Если требуется несколько серверов совместной работы, загрузите файл лицензии от Univer.",
   "office.admin.license.host": "Лицензия под управлением хоста",
   "office.admin.license.hostHint": "Этот сервер использует собственную лицензию. Загрузка файла здесь её не заменит.",
   "office.admin.license.inactive": "Автоматическое лицензирование неактивно. Подробности см. в расширенных настройках.",
@@ -199,11 +227,13 @@ export default {
   "office.admin.license.save": "Проверить и сохранить лицензию",
   "office.admin.license.saved": "Лицензия сохранена. Сервер продолжает использовать собственную лицензию.",
   "office.admin.license.savedLive": "Лицензия проверена и применена. Перезапуск не нужен.",
-  "office.admin.license.savedRestartBus": "Лицензия применена. Перезапустите серверы Office по одному, чтобы включить совместную работу между серверами.",
+  "office.admin.license.savedRestartBus":
+    "Лицензия применена. Перезапустите серверы Office по одному, чтобы включить совместную работу между серверами.",
   "office.admin.license.sdkHint": "Проверьте общее подключение и лицензию каждого сервера совместной работы.",
   "office.admin.license.sdkRefused": "Серверы не синхронизируют правки",
   "office.admin.license.single": "Эта лицензия Univer разрешает один узел. Укажите лицензию на несколько узлов.",
-  "office.admin.license.splitRoles": "Отчёт поступил только от {roles}. Данные об остальных службах сервера не подтверждены.",
+  "office.admin.license.splitRoles":
+    "Отчёт поступил только от {roles}. Данные об остальных службах сервера не подтверждены.",
   "office.admin.license.splitUnknown": "Сервер ещё не указал, какие службы запущены.",
   "office.admin.license.standing": "Полученный статус",
   "office.admin.license.title": "Лицензия сервера Office",
@@ -216,8 +246,10 @@ export default {
   "office.admin.reportedAt": "Состояние обновлено {time}",
   "office.admin.title": "Настройки Univer Office",
   "office.admin.unavailable": "Не удалось проверить службы Office. Проверьте подключение и обновите страницу.",
-  "office.agent.banner": "Вы работаете от имени {app}. Изменения записываются за приложением. В документах с обязательной проверкой они ожидают рассмотрения человеком.",
-  "office.agent.bannerUnnamed": "Вы работаете от имени приложения. Изменения записываются за приложением. В документах с обязательной проверкой они ожидают рассмотрения человеком.",
+  "office.agent.banner":
+    "Вы работаете от имени {app}. Изменения записываются за приложением. В документах с обязательной проверкой они ожидают рассмотрения человеком.",
+  "office.agent.bannerUnnamed":
+    "Вы работаете от имени приложения. Изменения записываются за приложением. В документах с обязательной проверкой они ожидают рассмотрения человеком.",
   "office.altColors.addCustom": "Добавить свой стиль",
   "office.altColors.applyToRange": "Применить к диапазону",
   "office.altColors.color1": "Цвет 1",
@@ -326,7 +358,8 @@ export default {
   "office.comments.unavailableDocument": "Документ больше недоступен.",
   "office.comparison.byHistory": "Изменения сопоставляются по истории правок между этими версиями.",
   "office.comparison.bySnapshot": "Эти версии сравниваются напрямую. Промежуточные правки не показаны.",
-  "office.comparison.draftFormulas": "В черновиках показаны формулы, поскольку при слиянии результаты вычислений могут измениться.",
+  "office.comparison.draftFormulas":
+    "В черновиках показаны формулы, поскольку при слиянии результаты вычислений могут измениться.",
   "office.comparison.latest": "На момент открытия · Редакция {revision}",
   "office.comparison.loading": "Загрузка обеих версий…",
   "office.comparison.method": "Как сравниваются версии",
@@ -362,13 +395,16 @@ export default {
   "office.loadFailure.board": "Не удалось получить доску с сервера рабочего пространства.",
   "office.loadFailure.doc": "Не удалось получить документ с сервера рабочего пространства.",
   "office.loadFailure.pdf": "Не удалось получить PDF с сервера рабочего пространства.",
-  "office.pdf.exportFailedPrint": "Не удалось экспортировать PDF. Попробуйте сохранить файл в формате PDF в окне печати.",
+  "office.pdf.exportFailedPrint":
+    "Не удалось экспортировать PDF. Попробуйте сохранить файл в формате PDF в окне печати.",
   "office.starter.failed": "Не удалось подготовить шаблон. Повторите попытку.",
   "office.sheetAi.emptyPrompt": "ИИ: введите запрос",
-  "office.sheetAi.functionHelp": "Вызовите модель ИИ рабочего пространства из ячейки. Выполните вычисление с помощью ассистента таблиц.",
+  "office.sheetAi.functionHelp":
+    "Вызовите модель ИИ рабочего пространства из ячейки. Выполните вычисление с помощью ассистента таблиц.",
   "office.loadFailure.sheet": "Не удалось получить таблицу с сервера рабочего пространства.",
   "office.loadFailure.slide": "Не удалось получить презентацию с сервера рабочего пространства.",
-  "office.mention.inFormula": "В формуле недопустимы упоминания. Удалите упоминание или введите содержимое ячейки как текст.",
+  "office.mention.inFormula":
+    "В формуле недопустимы упоминания. Удалите упоминание или введите содержимое ячейки как текст.",
   "office.mention.located": "Открыто место упоминания.",
   "office.mention.quiet": "Упоминания без уведомлений",
   "office.mention.quietError": "Синхронизация не удалась. Упоминания в этом редакторе не отправляют уведомлений.",
@@ -382,7 +418,8 @@ export default {
   "office.parts.change": "Защитить или изменить",
   "office.parts.everyone": "Все в организации",
   "office.parts.failed": "Не удалось прочитать или сохранить настройки защиты. Повторите попытку.",
-  "office.parts.hint": "Изменять защищённую часть могут только установивший защиту пользователь, указанные лица и владелец файла. Видеть её могут все, у кого есть доступ к файлу. Чтобы скопировать весь файл, нужен доступ к каждой части.",
+  "office.parts.hint":
+    "Изменять защищённую часть могут только установивший защиту пользователь, указанные лица и владелец файла. Видеть её могут все, у кого есть доступ к файлу. Чтобы скопировать весь файл, нужен доступ к каждой части.",
   "office.parts.kind.base.dashboard": "Панель управления",
   "office.parts.kind.base.field": "Поле",
   "office.parts.kind.base.record": "Запись",
@@ -400,8 +437,10 @@ export default {
   "office.parts.loading": "Загрузка защищённых частей…",
   "office.parts.named": "Кто может изменять",
   "office.parts.namesNobody": "Никто не указан. Вносить изменения может только владелец файла.",
-  "office.parts.none": "В файле нет защищённых частей. Выберите диапазон, лист, абзац, слайд или объект и включите для него защиту.",
-  "office.parts.notYours": "Защиту могут менять только тот, кто её установил, владелец и управляющие файлом. В разделе «Файл › Защищённые части» можно посмотреть, кто вправе изменять часть, и запросить доступ.",
+  "office.parts.none":
+    "В файле нет защищённых частей. Выберите диапазон, лист, абзац, слайд или объект и включите для него защиту.",
+  "office.parts.notYours":
+    "Защиту могут менять только тот, кто её установил, владелец и управляющие файлом. В разделе «Файл › Защищённые части» можно посмотреть, кто вправе изменять часть, и запросить доступ.",
   "office.parts.peopleHint": "Добавленным пользователям также нужны права на редактирование самого файла.",
   "office.parts.protected": "Защищено",
   "office.parts.reach.all": "Все, кто может редактировать файл",
@@ -434,7 +473,8 @@ export default {
   "office.proofread.acceptAll": "Принять все",
   "office.proofread.allResolved": "Все предложения по орфографии и грамматике просмотрены.",
   "office.proofread.applying": "Применение исправлений…",
-  "office.proofread.catalogError": "Не удалось узнать, доступна ли проверка орфографии и грамматики в рабочем пространстве.",
+  "office.proofread.catalogError":
+    "Не удалось узнать, доступна ли проверка орфографии и грамматики в рабочем пространстве.",
   "office.proofread.category.clarity": "Ясность",
   "office.proofread.category.grammar": "Грамматика",
   "office.proofread.category.punctuation": "Пунктуация",
@@ -467,24 +507,32 @@ export default {
   "office.review.confirm": "Подтвердить",
   "office.review.confirmMerge": "Подтвердить объединение",
   "office.review.conflict": "Кто-то изменил настройку. Сейчас показано новое значение.",
-  "office.review.detailsRequired": "Перед подтверждением этого существенного изменения откройте раздел «Проверить изменения».",
+  "office.review.detailsRequired":
+    "Перед подтверждением этого существенного изменения откройте раздел «Проверить изменения».",
   "office.review.discard": "Отменить",
   "office.review.enabled": "Изменения агентов требуют проверки",
   "office.review.excluded": "Исключённые изменения · {count}",
   "office.review.feedback": "Указания по доработке",
-  "office.review.help": "Если включить этот параметр, все правки агентов, приложений и сервисных аккаунтов попадают в рабочее дерево. Человек проверяет и объединяет изменения. Пользователи с правами редактирования по-прежнему правят сам документ.",
+  "office.review.help":
+    "Если включить этот параметр, все правки агентов, приложений и сервисных аккаунтов попадают в рабочее дерево. Человек проверяет и объединяет изменения. Пользователи с правами редактирования по-прежнему правят сам документ.",
   "office.review.join": "Открыть",
-  "office.review.limitOrganization": "В вашей организации недоступны рабочие деревья. Администратор может включить их в разделе «Функции» консоли администратора.",
-  "office.review.limitPdf": "Недоступно. Редактор не создаёт ветки для PDF, поэтому изменения агента нельзя отделить для проверки.",
-  "office.review.limitService": "На этом сервере не запущена служба совместной работы, которая хранит рабочие деревья документов. Изменения агента нельзя сохранить отдельно для проверки.",
+  "office.review.limitOrganization":
+    "В вашей организации недоступны рабочие деревья. Администратор может включить их в разделе «Функции» консоли администратора.",
+  "office.review.limitPdf":
+    "Недоступно. Редактор не создаёт ветки для PDF, поэтому изменения агента нельзя отделить для проверки.",
+  "office.review.limitService":
+    "На этом сервере не запущена служба совместной работы, которая хранит рабочие деревья документов. Изменения агента нельзя сохранить отдельно для проверки.",
   "office.review.loading": "Загрузка настройки…",
-  "office.review.local": "В этом рабочем пространстве нет учётных записей. Программа, подключённая через MCP или командную строку, работает от вашего имени и меняет сам документ без рабочего дерева.",
+  "office.review.local":
+    "В этом рабочем пространстве нет учётных записей. Программа, подключённая через MCP или командную строку, работает от вашего имени и меняет сам документ без рабочего дерева.",
   "office.review.merge": "Объединить",
   "office.review.merged": "Объединил",
   "office.review.noWorktrees": "Агенты ещё не создали рабочих деревьев для этого документа.",
   "office.review.none": "—",
-  "office.review.openHidden": "Рабочее дерево могут открыть только редакторы и рецензенты документа и создавший дерево агент, поскольку в нём есть ещё не объединённые изменения.",
-  "office.review.ownerOnly": "Изменить это может только владелец документа или его управляющий на общем диске. Прав на редактирование недостаточно.",
+  "office.review.openHidden":
+    "Рабочее дерево могут открыть только редакторы и рецензенты документа и создавший дерево агент, поскольку в нём есть ещё не объединённые изменения.",
+  "office.review.ownerOnly":
+    "Изменить это может только владелец документа или его управляющий на общем диске. Прав на редактирование недостаточно.",
   "office.review.reject": "Отклонить",
   "office.review.rejectChangeFor": "Отклонить изменение в {place}",
   "office.review.rejectPrompt": "Удалить черновик? Сохранённый файл не изменится.",
@@ -492,12 +540,16 @@ export default {
   "office.review.review": "Проверить изменения",
   "office.review.reviewAfter": "После объединения",
   "office.review.reviewBack": "К списку",
-  "office.review.reviewBehind": "Документ изменился после начала работы агента. Его правки накладываются на внесённые за это время изменения пользователей. Редактор показывает результат. До слияния сам документ не изменится.",
+  "office.review.reviewBehind":
+    "Документ изменился после начала работы агента. Его правки накладываются на внесённые за это время изменения пользователей. Редактор показывает результат. До слияния сам документ не изменится.",
   "office.review.reviewChanges": "Что изменится при слиянии",
-  "office.review.reviewConflict": "Изменения больше не подходят к текущему документу, поэтому объединять нечего. Попросите агента доработать их или отмените изменения.",
+  "office.review.reviewConflict":
+    "Изменения больше не подходят к текущему документу, поэтому объединять нечего. Попросите агента доработать их или отмените изменения.",
   "office.review.reviewDecision": "Оставить",
-  "office.review.reviewFits": "Изменения совместимы с документом. Редактор показывает результат слияния. До слияния документ не изменится.",
-  "office.review.reviewHidden": "Предварительный результат слияния виден только владельцу, управляющим и рецензентам документа, поскольку в нём есть ещё не объединённые изменения.",
+  "office.review.reviewFits":
+    "Изменения совместимы с документом. Редактор показывает результат слияния. До слияния документ не изменится.",
+  "office.review.reviewHidden":
+    "Предварительный результат слияния виден только владельцу, управляющим и рецензентам документа, поскольку в нём есть ещё не объединённые изменения.",
   "office.review.reviewLoading": "Подготовка предварительного результата слияния документа…",
   "office.review.reviewMerged": "Эти изменения уже объединены.",
   "office.review.reviewMore": "Есть и другие изменения. Редактор показывает их все.",
@@ -505,7 +557,8 @@ export default {
   "office.review.reviewNow": "Сейчас",
   "office.review.reviewPlace": "Где",
   "office.review.reviewResult": "После объединения",
-  "office.review.reviewSame": "В сводке нет изменений ячеек или абзацев. Чтобы увидеть остальные правки, сравните версии.",
+  "office.review.reviewSame":
+    "В сводке нет изменений ячеек или абзацев. Чтобы увидеть остальные правки, сравните версии.",
   "office.review.reviewTitle": "Проверить изменения агента",
   "office.review.reviewWritten": "Автор: {who}",
   "office.review.reviewed": "Проверил",
@@ -523,20 +576,27 @@ export default {
   "office.review.suggestedByContent": "Предложено на основе содержимого",
   "office.review.through": "{name} через {app}",
   "office.review.title": "Изменения агента",
-  "office.review.wholeDraft": "Черновик можно объединить только целиком. Чтобы оставить его часть, запросите изменения.",
+  "office.review.wholeDraft":
+    "Черновик можно объединить только целиком. Чтобы оставить его часть, запросите изменения.",
   "office.review.worktrees": "Рабочие деревья документа",
   "office.review.wrote": "Автор",
   "office.settings.base": "Настройки этой умной таблицы",
   "office.settings.conflict": "Кто-то изменил эти настройки. Закройте и снова откройте окно, чтобы увидеть изменения.",
   "office.settings.contentLanguage": "Язык содержимого",
-  "office.settings.contentLanguageHelp": "Язык текста для проверки орфографии, выбора шрифтов и программ экранного доступа. Настройка общая для всех и не переводит содержимое.",
+  "office.settings.contentLanguageHelp":
+    "Язык текста для проверки орфографии, выбора шрифтов и программ экранного доступа. Настройка общая для всех и не переводит содержимое.",
   "office.settings.dateSystem": "Система дат",
-  "office.settings.dateSystemHelp": "Настройка таблицы сохраняется в файлах Excel. Изменить её здесь нельзя, так как это сдвинуло бы все даты.",
+  "office.settings.dateSystemHelp":
+    "Настройка таблицы сохраняется в файлах Excel. Изменить её здесь нельзя, так как это сдвинуло бы все даты.",
   "office.settings.document": "Настройки этого документа",
-  "office.settings.imported": "Импортировано из CSV в кодировке {encoding}. Разделитель полей: {delimiter}, десятичный разделитель: {decimal}, порядок дат: {dates}.",
-  "office.settings.limitDirection": "Недоступно. Пока Univer не поддерживает отображение текста справа налево, редактор располагает содержимое слева направо.",
-  "office.settings.limitLocale": "Редактор пока не использует этот параметр для названий функций. Пока Univer не начнёт считывать региональные настройки таблицы, названия будут на языке интерфейса каждого пользователя.",
-  "office.settings.limitTimeZone": "Недоступно. Пока Univer не поддерживает часовой пояс таблицы, NOW() и TODAY() используют пояс браузера или сервера, выполняющего вычисления. Часовой пояс таблицы хранится с момента создания.",
+  "office.settings.imported":
+    "Импортировано из CSV в кодировке {encoding}. Разделитель полей: {delimiter}, десятичный разделитель: {decimal}, порядок дат: {dates}.",
+  "office.settings.limitDirection":
+    "Недоступно. Пока Univer не поддерживает отображение текста справа налево, редактор располагает содержимое слева направо.",
+  "office.settings.limitLocale":
+    "Редактор пока не использует этот параметр для названий функций. Пока Univer не начнёт считывать региональные настройки таблицы, названия будут на языке интерфейса каждого пользователя.",
+  "office.settings.limitTimeZone":
+    "Недоступно. Пока Univer не поддерживает часовой пояс таблицы, NOW() и TODAY() используют пояс браузера или сервера, выполняющего вычисления. Часовой пояс таблицы хранится с момента создания.",
   "office.settings.loading": "Загрузка настроек…",
   "office.settings.locale": "Региональные настройки",
   "office.settings.localeHelp": "Регион для формул и дат. Значения, формулы и форматы остаются в сохранённом виде.",
@@ -554,7 +614,8 @@ export default {
   "office.sourceLocationUnavailable": "Исходное расположение недоступно.",
   "office.sourceLocationUnavailable.deleted": "Исходное расположение удалено и недоступно.",
   "office.sourceLocationUnavailable.unreadable": "Исходное расположение больше нельзя прочитать.",
-  "office.sourceLocationUnavailable.versionNotRetained": "Исходное расположение недоступно, так как версия не сохранилась.",
+  "office.sourceLocationUnavailable.versionNotRetained":
+    "Исходное расположение недоступно, так как версия не сохранилась.",
   "office.tablePicker.label": "Вставить таблицу",
   "office.template.base.bookings.name": "Календарь студии",
   "office.template.base.bookings.subtitle": "Бронирования, направления и сроки",
@@ -885,7 +946,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "Пятница",
   "office.template.sheet.todo.cell.3.3": "Нет",
   "office.template.sheet.todo.cell.4.0": "Незавершённые задачи",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"Нет\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"Нет")',
   "office.template.sheet.todo.name": "Список дел",
   "office.template.sheet.todo.subtitle": "Отслеживайте задачи",
   "office.template.sheet.wallet.name": "Расходы за месяц",
@@ -1068,5 +1129,5 @@ export default {
   "office.wordCount.ok": "ОК",
   "office.wordCount.pages": "Страницы",
   "office.wordCount.title": "Статистика слов",
-  "office.wordCount.words": "Слова"
+  "office.wordCount.words": "Слова",
 };

@@ -1,14 +1,19 @@
 export default {
   "models.connections.start": "AI 설정",
   "models.connections.verify": "연결하고 계속",
-  "models.connections.guide": "모델에 짧은 인사말을 요청하고 응답이 있을 때만 연결을 저장합니다. 다음으로 사용 설정할 기능을 선택합니다.",
+  "models.connections.guide":
+    "모델에 짧은 인사말을 요청하고 응답이 있을 때만 연결을 저장합니다. 다음으로 사용 설정할 기능을 선택합니다.",
   "models.connections.startHint": "AI를 설정하여 제공업체를 테스트하고 추천 모델을 검토한 후 기능을 선택하세요.",
-  "models.connections.testHint": "연결을 테스트하여 모델을 불러오세요. 그런 다음 빠른 설정을 열어 모델과 기능을 선택하세요.",
+  "models.connections.testHint":
+    "연결을 테스트하여 모델을 불러오세요. 그런 다음 빠른 설정을 열어 모델과 기능을 선택하세요.",
   "models.tab.advanced": "고급 설정",
-  "models.usage.noPrice": "일부 호출에는 예상 비용이 없습니다. 모델에서 토큰 100만 개당 입력 및 출력 가격을 설정하면 향후 비용을 예상할 수 있습니다.",
+  "models.usage.noPrice":
+    "일부 호출에는 예상 비용이 없습니다. 모델에서 토큰 100만 개당 입력 및 출력 가격을 설정하면 향후 비용을 예상할 수 있습니다.",
   "models.usage.noMatch": "필터와 일치하는 호출이 없습니다.",
-  "models.usage.firstCall": "연결 테스트와 설정 시 인사말은 제외됩니다. AI 기능을 켜고 사용하면 여기에서 호출을 볼 수 있습니다.",
-  "models.setup.suggested": "기본 모델이 질문에 답합니다. 추천 모델을 유지한 채 다음 단계에서 켤 기능을 선택할 수 있습니다.",
+  "models.usage.firstCall":
+    "연결 테스트와 설정 시 인사말은 제외됩니다. AI 기능을 켜고 사용하면 여기에서 호출을 볼 수 있습니다.",
+  "models.setup.suggested":
+    "기본 모델이 질문에 답합니다. 추천 모델을 유지한 채 다음 단계에서 켤 기능을 선택할 수 있습니다.",
   "models.setup.otherRoles": "고급 설정(추가 역할 {count}개 할당됨)",
   "models.setup.chooseMain": "계속하려면 기본 모델을 선택하세요.",
   "models.setup.customize": "직접 기능 선택",
@@ -23,13 +28,15 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "Gemini 3.1 Flash TTS 미리보기",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "지연 시간이 짧고 비용 효율적인 음성 합성",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "스튜디오급 다국어 음성",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "고속 중국어 및 영어 음성 인식 ASR(SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "고속 중국어 및 영어 음성 인식 ASR(SiliconFlow / FunASR)",
   "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "OpenAI 호환 제어형 음성 합성(TTS)",
   "models.admin.preset.openai-compatible.model.kokoro.note": "가중치 공개 Kokoro TTS(Speaches / Kokoro-FastAPI)",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "OpenAI 호환 고음질 음성 합성(TTS)",
   "models.admin.preset.openai-compatible.model.tts-1.note": "OpenAI 호환 표준 음성 합성(TTS)",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "OpenAI 호환 표준 Whisper",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "고속 다국어 Whisper(Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "고속 다국어 Whisper(Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "고정밀 다국어 Whisper",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "빠르고 정확하며 저렴함",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "자연스럽고 조절 가능한 저비용 음성",
@@ -41,7 +48,8 @@ export default {
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo, 풍부한 표현력",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro, 중국어 및 영어",
   "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note": "Gemini 3.1 Flash TTS 미리보기",
-  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note": "Gemini 3.8 Flash-Lite TTS, 짧은 지연 시간",
+  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note":
+    "Gemini 3.8 Flash-Lite TTS, 짧은 지연 시간",
   "models.admin.preset.openrouter.model.google.gemini-3.8-flash-tts.note": "Gemini 3.8 Flash TTS, 다국어 지원",
   "models.admin.preset.openrouter.model.microsoft.mai-voice-2.1-flash.note": "Microsoft MAI-Voice 2.1 Flash",
   "models.admin.preset.openrouter.model.openai.gpt-4o-mini-transcribe.note": "빠르고 정확하며 저렴함",
@@ -66,103 +74,145 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "고정밀 다국어 Whisper",
   "models.admin.use.approvals.design.description": "승인 단계와 필드의 수정안을 제시해 검토를 요청합니다.",
   "models.admin.use.approvals.design.label": "승인 설계 도우미",
-  "models.admin.use.automation.document.description": "흐름 단계의 지시와 이전 단계의 값으로 문서를 작성하고 소유자의 드라이브에 새 파일로 저장합니다.",
+  "models.admin.use.automation.document.description":
+    "흐름 단계의 지시와 이전 단계의 값으로 문서를 작성하고 소유자의 드라이브에 새 파일로 저장합니다.",
   "models.admin.use.automation.document.label": "흐름이 작성한 문서",
-  "models.admin.use.automation.draft.description": "목표와 사용 가능한 카탈로그로 흐름 초안을 만들거나 단계를 추천합니다. 유지할 내용은 사용자가 선택합니다.",
+  "models.admin.use.automation.draft.description":
+    "목표와 사용 가능한 카탈로그로 흐름 초안을 만들거나 단계를 추천합니다. 유지할 내용은 사용자가 선택합니다.",
   "models.admin.use.automation.draft.label": "텍스트로 흐름 만들기",
-  "models.admin.use.automation.research.description": "흐름 소유자가 읽을 수 있는 작업공간 지식의 구절을 바탕으로 단계의 질문에 대한 보고서를 작성합니다.",
+  "models.admin.use.automation.research.description":
+    "흐름 소유자가 읽을 수 있는 작업공간 지식의 구절을 바탕으로 단계의 질문에 대한 보고서를 작성합니다.",
   "models.admin.use.automation.research.label": "흐름 내 조사",
-  "models.admin.use.automation.step.description": "단계 지시와 이메일 본문 등 흐름에서 수집한 자료를 바탕으로 질문하기, 추출, 요약, 분류, 작성, 판단 단계를 수행합니다.",
+  "models.admin.use.automation.step.description":
+    "단계 지시와 이메일 본문 등 흐름에서 수집한 자료를 바탕으로 질문하기, 추출, 요약, 분류, 작성, 판단 단계를 수행합니다.",
   "models.admin.use.automation.step.label": "흐름의 AI 단계",
-  "models.admin.use.calendar.scheduling.description": "참석자의 공통 여유 시간과 근무 시간 및 장소에 따라 적합한 회의 시간대, 회의실, 초안을 추천합니다.",
+  "models.admin.use.calendar.scheduling.description":
+    "참석자의 공통 여유 시간과 근무 시간 및 장소에 따라 적합한 회의 시간대, 회의실, 초안을 추천합니다.",
   "models.admin.use.calendar.scheduling.label": "캘린더 일정 추천",
-  "models.admin.use.chat.catchUp.description": "본인만 볼 수 있도록 스페이스에서 열람 가능한 읽지 않은 메시지를 요약하고 각 요점의 출처 메시지를 표시합니다.",
+  "models.admin.use.chat.catchUp.description":
+    "본인만 볼 수 있도록 스페이스에서 열람 가능한 읽지 않은 메시지를 요약하고 각 요점의 출처 메시지를 표시합니다.",
   "models.admin.use.chat.catchUp.label": "채팅 미확인 메시지 요약",
-  "models.admin.use.chat.spaceAsync.description": "스페이스의 익명 설문 서술형 응답과 일일 스탠드업 보고를 요약합니다. 투표와 설문은 모델 없이도 사용할 수 있습니다.",
+  "models.admin.use.chat.spaceAsync.description":
+    "스페이스의 익명 설문 서술형 응답과 일일 스탠드업 보고를 요약합니다. 투표와 설문은 모델 없이도 사용할 수 있습니다.",
   "models.admin.use.chat.spaceAsync.label": "스페이스 에이전트 설문조사 및 스탠드업",
-  "models.admin.use.chat.spaceSummaries.description": "스페이스 에이전트가 모든 구성원이 읽을 수 있는 메시지로만 일일·주간 요약과 해결된 대화목록의 결론을 작성해 게시합니다. 개인 요약에는 본인의 열람 권한을 적용합니다.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "스페이스 에이전트가 모든 구성원이 읽을 수 있는 메시지로만 일일·주간 요약과 해결된 대화목록의 결론을 작성해 게시합니다. 개인 요약에는 본인의 열람 권한을 적용합니다.",
   "models.admin.use.chat.spaceSummaries.label": "스페이스 에이전트 요약",
-  "models.admin.use.chat.spaceTodos.description": "스페이스 메시지에서 개인이 약속한 일을 찾아 스페이스 에이전트가 해당자에게 할 일을 제안하고 확인을 요청할 수 있게 합니다.",
+  "models.admin.use.chat.spaceTodos.description":
+    "스페이스 메시지에서 개인이 약속한 일을 찾아 스페이스 에이전트가 해당자에게 할 일을 제안하고 확인을 요청할 수 있게 합니다.",
   "models.admin.use.chat.spaceTodos.label": "스페이스 에이전트 할 일",
-  "models.admin.use.chat.voice.description": "말한 내용을 채팅 입력란에 텍스트로 옮깁니다. 스트리밍 지원 시 실시간으로 변환합니다. 텍스트는 일반 메시지로 전송되고 오디오는 저장되지 않습니다.",
+  "models.admin.use.chat.voice.description":
+    "말한 내용을 채팅 입력란에 텍스트로 옮깁니다. 스트리밍 지원 시 실시간으로 변환합니다. 텍스트는 일반 메시지로 전송되고 오디오는 저장되지 않습니다.",
   "models.admin.use.chat.voice.label": "채팅 음성 입력",
-  "models.admin.use.chat.voiceMessage.description": "음성 메시지가 전송되면 백그라운드에서 받아씁니다. 변환된 메시지 텍스트는 열어 보거나 검색할 수 있습니다.",
+  "models.admin.use.chat.voiceMessage.description":
+    "음성 메시지가 전송되면 백그라운드에서 받아씁니다. 변환된 메시지 텍스트는 열어 보거나 검색할 수 있습니다.",
   "models.admin.use.chat.voiceMessage.label": "채팅 음성 메시지 스크립트",
-  "models.admin.use.copilot.autonomous.description": "작업공간 에이전트가 근무 시간 내 일정에 따라 또는 사용자와 관련된 일이 생기면 규칙을 지키며 작업공간 기능으로 사용자를 대신해 자율적으로 작업합니다.",
+  "models.admin.use.copilot.autonomous.description":
+    "작업공간 에이전트가 근무 시간 내 일정에 따라 또는 사용자와 관련된 일이 생기면 규칙을 지키며 작업공간 기능으로 사용자를 대신해 자율적으로 작업합니다.",
   "models.admin.use.copilot.autonomous.label": "워크스페이스 에이전트 자율 실행",
-  "models.admin.use.copilot.callHost.description": "실시간 통화에서 진행 에이전트의 발언을 생성합니다. 모두가 읽을 수 있는 출처와 주최자가 위임한 작업만 사용합니다.",
+  "models.admin.use.copilot.callHost.description":
+    "실시간 통화에서 진행 에이전트의 발언을 생성합니다. 모두가 읽을 수 있는 출처와 주최자가 위임한 작업만 사용합니다.",
   "models.admin.use.copilot.callHost.label": "통화 진행 에이전트",
-  "models.admin.use.copilot.callTurn.description": "통화 중 특정인을 지목하지 않은 발언에 진행 에이전트가 응답해야 하는지 판단하고 진행에 필요한 경우에만 기본 모델을 호출합니다.",
+  "models.admin.use.copilot.callTurn.description":
+    "통화 중 특정인을 지목하지 않은 발언에 진행 에이전트가 응답해야 하는지 판단하고 진행에 필요한 경우에만 기본 모델을 호출합니다.",
   "models.admin.use.copilot.callTurn.label": "통화 진행자 발언 여부 판단",
-  "models.admin.use.copilot.chat.description": "Copilot 패널에서 질문에 답하고 작업공간 기능을 통해 사용자를 대신해 작업하는 도우미입니다.",
+  "models.admin.use.copilot.chat.description":
+    "Copilot 패널에서 질문에 답하고 작업공간 기능을 통해 사용자를 대신해 작업하는 도우미입니다.",
   "models.admin.use.copilot.chat.label": "Copilot 대화",
-  "models.admin.use.copilot.image.description": "Copilot에 입력한 프롬프트에 따라 조직의 표준 이미지 모델로 이미지를 생성하고 편집합니다.",
+  "models.admin.use.copilot.image.description":
+    "Copilot에 입력한 프롬프트에 따라 조직의 표준 이미지 모델로 이미지를 생성하고 편집합니다.",
   "models.admin.use.copilot.image.label": "Copilot 이미지 생성",
-  "models.admin.use.copilot.speech.description": "요청 시 Copilot의 답변을 읽어 줍니다. 도구 호출과 결과를 제외한 답변 텍스트만 전달하며 오디오는 저장하지 않습니다. 모델이 없고 조직이 기기 내 엔진을 허용하면 기기의 음성으로 읽습니다.",
+  "models.admin.use.copilot.speech.description":
+    "요청 시 Copilot의 답변을 읽어 줍니다. 도구 호출과 결과를 제외한 답변 텍스트만 전달하며 오디오는 저장하지 않습니다. 모델이 없고 조직이 기기 내 엔진을 허용하면 기기의 음성으로 읽습니다.",
   "models.admin.use.copilot.speech.label": "Copilot 답변 읽어주기",
-  "models.admin.use.copilot.triage.description": "마지막 확인 이후 사용자와 관련된 변경 사항을 분류하고 에이전트의 조치가 필요한 경우에만 기본 모델을 호출합니다.",
+  "models.admin.use.copilot.triage.description":
+    "마지막 확인 이후 사용자와 관련된 변경 사항을 분류하고 에이전트의 조치가 필요한 경우에만 기본 모델을 호출합니다.",
   "models.admin.use.copilot.triage.label": "작업공간 에이전트의 변경 사항 분류",
-  "models.admin.use.copilot.voice.description": "말한 내용을 Copilot 입력란의 프롬프트로 변환합니다. 스트리밍 지원 시 실시간으로 변환합니다. 텍스트는 사용자 메시지로 전송되며 오디오는 저장되지 않습니다.",
+  "models.admin.use.copilot.voice.description":
+    "말한 내용을 Copilot 입력란의 프롬프트로 변환합니다. 스트리밍 지원 시 실시간으로 변환합니다. 텍스트는 사용자 메시지로 전송되며 오디오는 저장되지 않습니다.",
   "models.admin.use.copilot.voice.label": "Copilot 음성 입력",
-  "models.admin.use.drive.ai.description": "PDF 관련 질문에 페이지 번호를 인용해 답하고 드라이브 파일을 폴더와 라벨로 정리할 방법을 제안합니다.",
+  "models.admin.use.drive.ai.description":
+    "PDF 관련 질문에 페이지 번호를 인용해 답하고 드라이브 파일을 폴더와 라벨로 정리할 방법을 제안합니다.",
   "models.admin.use.drive.ai.label": "드라이브 AI 어시스턴트",
   "models.admin.use.drive.speech.description": "드라이브의 PDF 문서 요약을 음성으로 합성합니다.",
   "models.admin.use.drive.speech.label": "PDF 음성 요약",
-  "models.admin.use.forms.draft.description": "자연어 지시로 섹션, 질문, 선택지, 유효성 검사, 선택적 퀴즈 정답이 포함된 구조화된 양식 초안을 작성합니다.",
+  "models.admin.use.forms.draft.description":
+    "자연어 지시로 섹션, 질문, 선택지, 유효성 검사, 선택적 퀴즈 정답이 포함된 구조화된 양식 초안을 작성합니다.",
   "models.admin.use.forms.draft.label": "설명으로 양식 초안 작성",
   "models.admin.use.forms.suggest.description": "기존 양식에 관련된 추가 질문과 개선 사항을 제안합니다.",
   "models.admin.use.forms.suggest.label": "양식 질문 추천",
   "models.admin.use.forms.summarize.description": "양식 응답을 요약하고 주관식 답변을 주제별로 묶습니다.",
   "models.admin.use.forms.summarize.label": "양식 응답 요약",
-  "models.admin.use.knowledge.answer.description": "사용자가 읽을 수 있는 구절을 바탕으로 질문에 답하고 근거가 된 구절을 제시합니다.",
+  "models.admin.use.knowledge.answer.description":
+    "사용자가 읽을 수 있는 구절을 바탕으로 질문에 답하고 근거가 된 구절을 제시합니다.",
   "models.admin.use.knowledge.answer.label": "지식 기반 답변",
   "models.admin.use.knowledge.embedding.description": "색인된 구절을 의미 검색용 벡터로 표현합니다.",
   "models.admin.use.knowledge.embedding.label": "지식 임베딩",
-  "models.admin.use.knowledge.extract.description": "회의록에서 출처가 명시된 결정과 조치를 찾고 열람 가능한 채팅 메시지에서 이름이 언급된 대상을 파악합니다.",
+  "models.admin.use.knowledge.extract.description":
+    "회의록에서 출처가 명시된 결정과 조치를 찾고 열람 가능한 채팅 메시지에서 이름이 언급된 대상을 파악합니다.",
   "models.admin.use.knowledge.extract.label": "지식 추출",
-  "models.admin.use.mail.assistant.description": "이메일 대화목록을 요약하고 맥락에 맞는 답장을 제안하며 읽을 수 있는 메일에 관한 질문에 답하고 회의 예약 의도를 파악합니다.",
+  "models.admin.use.mail.assistant.description":
+    "이메일 대화목록을 요약하고 맥락에 맞는 답장을 제안하며 읽을 수 있는 메일에 관한 질문에 답하고 회의 예약 의도를 파악합니다.",
   "models.admin.use.mail.assistant.label": "메일 도우미",
-  "models.admin.use.mail.compose.description": "작성자의 지시에 따라 이메일 문구를 제안하고 어조나 길이를 조정하거나 제출한 초안 본문을 교정합니다.",
+  "models.admin.use.mail.compose.description":
+    "작성자의 지시에 따라 이메일 문구를 제안하고 어조나 길이를 조정하거나 제출한 초안 본문을 교정합니다.",
   "models.admin.use.mail.compose.label": "이메일 작성",
-  "models.admin.use.media.background.description": "이미지 편집기에서 사진 배경을 제거하고 투명한 배경에 피사체만 남깁니다.",
+  "models.admin.use.media.background.description":
+    "이미지 편집기에서 사진 배경을 제거하고 투명한 배경에 피사체만 남깁니다.",
   "models.admin.use.media.background.label": "이미지 배경 제거",
   "models.admin.use.media.edit.description": "이미지 편집기에서 사용자 설명에 따라 이미지 전체 또는 일부를 변경합니다.",
   "models.admin.use.media.edit.label": "설명에 따라 이미지 변경",
   "models.admin.use.meet.agentLive.description": "네이티브 오디오 모델로 공개 음성 질문에 답합니다.",
   "models.admin.use.meet.agentLive.label": "회의 실시간 음성 질의응답",
-  "models.admin.use.meet.agentSpeech.description": "회의 진행 에이전트의 음성을 합성해 통화 참여자 모두에게 들려줍니다.",
+  "models.admin.use.meet.agentSpeech.description":
+    "회의 진행 에이전트의 음성을 합성해 통화 참여자 모두에게 들려줍니다.",
   "models.admin.use.meet.agentSpeech.label": "회의 진행 에이전트 음성",
   "models.admin.use.meet.captionTranslation.description": "실시간 자막을 회의 참석자가 요청한 언어로 번역합니다.",
   "models.admin.use.meet.captionTranslation.label": "회의 자막 번역",
-  "models.admin.use.meet.interpretation.description": "번역된 회의 자막을 통역 음성으로 합성해 기능을 켠 청취자에게만 개별적으로 제공합니다.",
+  "models.admin.use.meet.interpretation.description":
+    "번역된 회의 자막을 통역 음성으로 합성해 기능을 켠 청취자에게만 개별적으로 제공합니다.",
   "models.admin.use.meet.interpretation.label": "회의 음성 통역",
-  "models.admin.use.meet.liveInterpretation.description": "발언을 번역해 청취자 본인만 들을 수 있는 오디오로 제공합니다.",
+  "models.admin.use.meet.liveInterpretation.description":
+    "발언을 번역해 청취자 본인만 들을 수 있는 오디오로 제공합니다.",
   "models.admin.use.meet.liveInterpretation.label": "음성 직접 번역",
-  "models.admin.use.minutes.summary.description": "사용 권한이 있는 녹취 구절을 근거로 제시하며 회의록 초안을 작성합니다.",
+  "models.admin.use.minutes.summary.description":
+    "사용 권한이 있는 녹취 구절을 근거로 제시하며 회의록 초안을 작성합니다.",
   "models.admin.use.minutes.summary.label": "회의록",
-  "models.admin.use.models.voiceTidy.description": "조직에서 이 음성 입력의 다듬기 기능을 켜면 전송 전에 군말과 잘못 시작한 말을 빼고 문장 부호를 고칩니다. 말한 내용만 전달하며 새 단어가 추가되지 않은 결과만 사용합니다.",
+  "models.admin.use.models.voiceTidy.description":
+    "조직에서 이 음성 입력의 다듬기 기능을 켜면 전송 전에 군말과 잘못 시작한 말을 빼고 문장 부호를 고칩니다. 말한 내용만 전달하며 새 단어가 추가되지 않은 결과만 사용합니다.",
   "models.admin.use.models.voiceTidy.label": "음성 입력 다듬기",
-  "models.admin.use.modelsfixture.document.description": "문서를 한 문장으로 요약합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
+  "models.admin.use.modelsfixture.document.description":
+    "문서를 한 문장으로 요약합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
   "models.admin.use.modelsfixture.document.label": "문서 요약 테스트",
-  "models.admin.use.modelsfixture.index.description": "텍스트를 벡터로 변환합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
+  "models.admin.use.modelsfixture.index.description":
+    "텍스트를 벡터로 변환합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
   "models.admin.use.modelsfixture.index.label": "테스트 색인",
-  "models.admin.use.modelsfixture.picture.description": "설명에 따라 그림을 그립니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
+  "models.admin.use.modelsfixture.picture.description":
+    "설명에 따라 그림을 그립니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
   "models.admin.use.modelsfixture.picture.label": "이미지 생성 테스트",
-  "models.admin.use.modelsfixture.summary.description": "텍스트를 한 문장으로 요약합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
+  "models.admin.use.modelsfixture.summary.description":
+    "텍스트를 한 문장으로 요약합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
   "models.admin.use.modelsfixture.summary.label": "요약 테스트",
-  "models.admin.use.modelsfixture.voice.description": "말한 내용을 입력란의 텍스트로 변환합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
+  "models.admin.use.modelsfixture.voice.description":
+    "말한 내용을 입력란의 텍스트로 변환합니다. 모델 모듈의 테스트 픽스처에서 선언했습니다.",
   "models.admin.use.modelsfixture.voice.label": "음성 입력 테스트",
-  "models.admin.use.office.draft.description": "사용자의 지시와 지정한 원본 문서로 프레젠테이션 개요를 짜고, 승인된 개요에 따라 각 슬라이드의 본문과 발표자 노트를 작성합니다. 슬라이드를 한 장씩 작성하거나 수정하고 문서 초안 작성, 교정, 축약도 수행합니다.",
+  "models.admin.use.office.draft.description":
+    "사용자의 지시와 지정한 원본 문서로 프레젠테이션 개요를 짜고, 승인된 개요에 따라 각 슬라이드의 본문과 발표자 노트를 작성합니다. 슬라이드를 한 장씩 작성하거나 수정하고 문서 초안 작성, 교정, 축약도 수행합니다.",
   "models.admin.use.office.draft.label": "프레젠테이션 생성",
-  "models.admin.use.office.illustration.description": "사용자의 설명과 필요에 따라 열려 있는 슬라이드나 문서의 맥락을 바탕으로 슬라이드나 문서에 넣을 삽화를 그립니다.",
+  "models.admin.use.office.illustration.description":
+    "사용자의 설명과 필요에 따라 열려 있는 슬라이드나 문서의 맥락을 바탕으로 슬라이드나 문서에 넣을 삽화를 그립니다.",
   "models.admin.use.office.illustration.label": "일러스트 및 이미지",
-  "models.admin.use.office.imageIsolate.description": "이미지에서 주요 피사체를 분리하고 배경을 제거해 문서와 프레젠테이션용 투명 PNG를 만듭니다.",
+  "models.admin.use.office.imageIsolate.description":
+    "이미지에서 주요 피사체를 분리하고 배경을 제거해 문서와 프레젠테이션용 투명 PNG를 만듭니다.",
   "models.admin.use.office.imageIsolate.label": "이미지 피사체 분리",
-  "models.admin.use.office.sheetAi.description": "=AI()의 셀 프롬프트와 범위를 평가하고 수식이 포함된 스프레드시트를 생성하거나 수정하며 편집 가능한 스프레드시트 캔버스를 만듭니다.",
+  "models.admin.use.office.sheetAi.description":
+    "=AI()의 셀 프롬프트와 범위를 평가하고 수식이 포함된 스프레드시트를 생성하거나 수정하며 편집 가능한 스프레드시트 캔버스를 만듭니다.",
   "models.admin.use.office.sheetAi.label": "스프레드시트의 AI",
-  "models.admin.use.office.speech.description": "문서를 섹션별로 읽어 드라이브의 원본 문서 옆에 오디오 파일로 저장하고 슬라이드별 내레이션 대본도 읽습니다.",
+  "models.admin.use.office.speech.description":
+    "문서를 섹션별로 읽어 드라이브의 원본 문서 옆에 오디오 파일로 저장하고 슬라이드별 내레이션 대본도 읽습니다.",
   "models.admin.use.office.speech.label": "문서 읽어주기 및 슬라이드 내레이션",
-  "models.admin.use.projects.brief.description": "독자가 접근할 수 있는 출처만 사용해 진행 상황을 요약하고 프로젝트 보고서 초안을 작성합니다.",
+  "models.admin.use.projects.brief.description":
+    "독자가 접근할 수 있는 출처만 사용해 진행 상황을 요약하고 프로젝트 보고서 초안을 작성합니다.",
   "models.admin.use.projects.brief.label": "프로젝트 요약 및 보고서",
   "models.admin.use.transcription.live.description": "통화 중 각자 마이크로 하는 말을 실시간으로 인식합니다.",
   "models.admin.use.transcription.live.label": "실시간 자막",
@@ -170,7 +220,8 @@ export default {
   "models.admin.use.transcription.speech.label": "회의 녹취",
   "models.admin.use.translation.document.description": "문서, 스프레드시트 또는 프레젠테이션의 텍스트를 번역합니다.",
   "models.admin.use.translation.document.label": "문서 번역",
-  "models.admin.use.translation.message.description": "독자가 요청한 채팅 메시지를 번역합니다. 자동 번역이 켜져 있으면 다른 언어로 된 메시지도 표시할 때 번역합니다.",
+  "models.admin.use.translation.message.description":
+    "독자가 요청한 채팅 메시지를 번역합니다. 자동 번역이 켜져 있으면 다른 언어로 된 메시지도 표시할 때 번역합니다.",
   "models.admin.use.translation.message.label": "메시지 번역",
   "models.app.my-learning.name": "학습에 사용되는 내 작업",
   "models.cancel": "취소",
@@ -189,7 +240,8 @@ export default {
   "models.close": "닫기",
   "models.connections.add": "연결 추가",
   "models.connections.addAction": "추가",
-  "models.connections.addLead": "모델 제공업체, 중계 서비스 또는 자체 모델 서버의 계정을 연결한 다음 연결을 테스트하여 모델을 가져오세요.",
+  "models.connections.addLead":
+    "모델 제공업체, 중계 서비스 또는 자체 모델 서버의 계정을 연결한 다음 연결을 테스트하여 모델을 가져오세요.",
   "models.connections.address": "주소",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "고급 연결 설정",
@@ -205,10 +257,12 @@ export default {
   "models.connections.keyNotSet": "설정되지 않음",
   "models.connections.keySet": "설정됨",
   "models.connections.kind": "서비스 제공업체",
-  "models.connections.lead": "이 워크스페이스에서 호출할 수 있는 모델 제공업체, 중계 서비스 및 자체 모델 서버입니다. 배포 관리자만 추가하거나 변경할 수 있습니다.",
+  "models.connections.lead":
+    "이 워크스페이스에서 호출할 수 있는 모델 제공업체, 중계 서비스 및 자체 모델 서버입니다. 배포 관리자만 추가하거나 변경할 수 있습니다.",
   "models.connections.leaves": "회사 외부로 전송",
   "models.connections.models": "모델(선택사항)",
-  "models.connections.modelsHint": "/v1/models를 제공하지 않는 서버의 경우 모델 ID를 쉼표로 구분해 입력할 수 있습니다. 연결 테스트 시 서버에서 목록을 새로고침합니다.",
+  "models.connections.modelsHint":
+    "/v1/models를 제공하지 않는 서버의 경우 모델 ID를 쉼표로 구분해 입력할 수 있습니다. 연결 테스트 시 서버에서 목록을 새로고침합니다.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "새 API 키",
   "models.connections.none": "아직 연결된 모델 제공업체가 없습니다.",
@@ -216,7 +270,8 @@ export default {
   "models.connections.private": "자체 장비에서 실행",
   "models.connections.region": "지역",
   "models.connections.reload": "연결 새로고침",
-  "models.connections.removeLead": "이 연결의 모델과 키가 삭제됩니다. 해당 모델을 지정한 용도에는 대체 모델이 사용됩니다.",
+  "models.connections.removeLead":
+    "이 연결의 모델과 키가 삭제됩니다. 해당 모델을 지정한 용도에는 대체 모델이 사용됩니다.",
   "models.connections.removeName": "{name} 삭제",
   "models.connections.removeTitle": "{name}을(를) 삭제하시겠습니까?",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -240,7 +295,8 @@ export default {
   "models.disclosure.auditColUse": "모델 용도",
   "models.disclosure.auditEmpty": "아직 이 필터와 일치하는 AI 공개 기록이 없습니다.",
   "models.disclosure.auditHeading": "생성 및 공개 감사",
-  "models.disclosure.auditPrivacyNote": "모델 용도와 콘텐츠 유형별로만 기록합니다. 공개 기록에는 개인 사용자 ID나 이름이 저장되지 않습니다.",
+  "models.disclosure.auditPrivacyNote":
+    "모델 용도와 콘텐츠 유형별로만 기록합니다. 공개 기록에는 개인 사용자 ID나 이름이 저장되지 않습니다.",
   "models.disclosure.auditTotal": "총 기록 수",
   "models.disclosure.colCustomLabel": "맞춤 라벨",
   "models.disclosure.colKind": "콘텐츠 유형",
@@ -253,7 +309,8 @@ export default {
   "models.disclosure.filterContentKind": "콘텐츠 유형으로 필터링",
   "models.disclosure.filterModelUse": "모델 용도로 필터링(예: office.slide.illustrate)",
   "models.disclosure.forbidden": "AI 콘텐츠 공개를 관리하려면 조직 관리자 권한이 필요합니다.",
-  "models.disclosure.implicitHelp": "생성하거나 내보낸 파일에 C2PA JUMBF 콘텐츠 자격 증명과 GB 45438-2025 AIGC 메타데이터를 삽입합니다.",
+  "models.disclosure.implicitHelp":
+    "생성하거나 내보낸 파일에 C2PA JUMBF 콘텐츠 자격 증명과 GB 45438-2025 AIGC 메타데이터를 삽입합니다.",
   "models.disclosure.implicitLabel": "기계 판독용 비가시 메타데이터(C2PA + GB 45438)",
   "models.disclosure.inspectAction": "파일 검사",
   "models.disclosure.inspectDetected": "AI 생성 콘텐츠 포함",
@@ -262,10 +319,12 @@ export default {
   "models.disclosure.inspectModelUse": "모델 용도",
   "models.disclosure.inspectNone": "AI 출처 메타데이터가 감지되지 않음",
   "models.disclosure.inspectorHeading": "파일 출처 검사기",
-  "models.disclosure.inspectorLead": "드라이브 파일 또는 업로드한 파일에 C2PA 콘텐츠 자격 증명, GB 45438-2025 AIGC 메타데이터, IPTC/XMP 출처 정보가 있는지 검사합니다.",
+  "models.disclosure.inspectorLead":
+    "드라이브 파일 또는 업로드한 파일에 C2PA 콘텐츠 자격 증명, GB 45438-2025 AIGC 메타데이터, IPTC/XMP 출처 정보가 있는지 검사합니다.",
   "models.disclosure.inspectStandards": "감지된 표준",
   "models.disclosure.inspectUploadAction": "로컬 파일 검사…",
-  "models.disclosure.interactionHelp": "회의, 채팅, 메일, 승인, 댓글 및 연결된 채팅 플랫폼에서 AI 어시스턴트임을 표시합니다.",
+  "models.disclosure.interactionHelp":
+    "회의, 채팅, 메일, 승인, 댓글 및 연결된 채팅 플랫폼에서 AI 어시스턴트임을 표시합니다.",
   "models.disclosure.interactionLabel": "AI 상호작용 공개",
   "models.disclosure.kind.audio": "오디오 및 음성 요약",
   "models.disclosure.kind.interaction": "AI 상호작용(회의, 채팅, 메일, 플랫폼)",
@@ -273,16 +332,20 @@ export default {
   "models.disclosure.kind.published": "게시된 사이트, 양식 및 공유 링크",
   "models.disclosure.kind.text": "편집기에서 AI가 작성한 텍스트",
   "models.disclosure.labelFor": "{kind} 맞춤 라벨",
-  "models.disclosure.lead": "AI 생성 콘텐츠와 AI 상호작용에 표시할 라벨, C2PA 콘텐츠 자격 증명, 중국 GB 45438-2025 표준의 비가시 메타데이터를 설정합니다.",
+  "models.disclosure.lead":
+    "AI 생성 콘텐츠와 AI 상호작용에 표시할 라벨, C2PA 콘텐츠 자격 증명, 중국 GB 45438-2025 표준의 비가시 메타데이터를 설정합니다.",
   "models.disclosure.loading": "AI 콘텐츠 공개 정책 로드 중…",
   "models.disclosure.lockedByPolicy": "지역 정책으로 잠김",
   "models.disclosure.no": "아니요",
-  "models.disclosure.noModelNotice": "AI 모델이 설정되지 않아 이 작업공간에서는 콘텐츠를 생성하거나 라벨을 붙이지 않습니다. 아래 출처 검사기로 수신 파일의 C2PA 및 GB 45438 표시를 읽을 수 있습니다.",
-  "models.disclosure.noRemovalNote": "Open Workspace에는 AI 라벨 또는 C2PA 및 GB 45438 출처 메타데이터를 삭제하는 옵션이 없습니다.",
+  "models.disclosure.noModelNotice":
+    "AI 모델이 설정되지 않아 이 작업공간에서는 콘텐츠를 생성하거나 라벨을 붙이지 않습니다. 아래 출처 검사기로 수신 파일의 C2PA 및 GB 45438 표시를 읽을 수 있습니다.",
+  "models.disclosure.noRemovalNote":
+    "Open Workspace에는 AI 라벨 또는 C2PA 및 GB 45438 출처 메타데이터를 삭제하는 옵션이 없습니다.",
   "models.disclosure.origin.exported": "내보냄",
   "models.disclosure.origin.generated": "플랫폼에서 생성됨",
   "models.disclosure.origin.uploaded": "외부에서 업로드됨",
-  "models.disclosure.ownViewBoundary": "내 화면에만 적용됩니다. 다른 사람과 공유하거나 다른 사람에게 보낸 콘텐츠에는 항상 조직의 공개 라벨과 C2PA / GB 45438 메타데이터가 유지됩니다.",
+  "models.disclosure.ownViewBoundary":
+    "내 화면에만 적용됩니다. 다른 사람과 공유하거나 다른 사람에게 보낸 콘텐츠에는 항상 조직의 공개 라벨과 C2PA / GB 45438 메타데이터가 유지됩니다.",
   "models.disclosure.ownViewLead": "내 작업공간 화면에서 작은 AI 공개 배지를 숨길지 선택합니다.",
   "models.disclosure.ownViewSaved": "내 화면의 AI 배지 표시 설정을 저장했습니다.",
   "models.disclosure.ownViewTitle": "AI 공개 표시 환경설정",
@@ -295,7 +358,8 @@ export default {
   "models.disclosure.placement.top-right": "오른쪽 위",
   "models.disclosure.placementFor": "{kind} 위치",
   "models.disclosure.policyHeading": "조직 공개 규칙",
-  "models.disclosure.providerCodeHelp": "GB 45438-2025 비가시 메타데이터에 삽입합니다. 개인 사용자 ID나 이름은 절대 포함하지 않습니다.",
+  "models.disclosure.providerCodeHelp":
+    "GB 45438-2025 비가시 메타데이터에 삽입합니다. 개인 사용자 ID나 이름은 절대 포함하지 않습니다.",
   "models.disclosure.providerCodeLabel": "서비스 제공업체 코드(ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "예: OW-CN-0001",
   "models.disclosure.providerCodeRequired": "중국 본토에서 필수",
@@ -321,7 +385,8 @@ export default {
   "models.disclosure.title": "AI 생성 콘텐츠 표시 및 공개",
   "models.disclosure.yes": "예",
   "models.edit": "수정",
-  "models.features.arrived": "{count, plural, other {새 AI 기능 #개({names})를 켤 수 있습니다. 직접 켜기 전까지는 꺼져 있습니다.}}",
+  "models.features.arrived":
+    "{count, plural, other {새 AI 기능 #개({names})를 켤 수 있습니다. 직접 켜기 전까지는 꺼져 있습니다.}}",
   "models.features.calls": "호출 수(30일)",
   "models.features.callsValue": "{count, plural, other {호출 #회}}",
   "models.features.choose": "모델 선택",
@@ -333,7 +398,8 @@ export default {
   "models.features.followRoleUse": "{use}에서 역할을 따르도록 재설정",
   "models.features.followsRole": "{role} 따름",
   "models.features.gotIt": "확인",
-  "models.features.lead": "설치된 모듈의 모든 AI 기능과 모델에 보내는 내용, 실행 시점을 표시합니다. 각 기능은 직접 켜고 모델을 확인할 때까지 꺼져 있습니다.",
+  "models.features.lead":
+    "설치된 모듈의 모든 AI 기능과 모델에 보내는 내용, 실행 시점을 표시합니다. 각 기능은 직접 켜고 모델을 확인할 때까지 꺼져 있습니다.",
   "models.features.manageRoles": "역할 관리",
   "models.features.needsModel": "기능을 켜려면 각 용도에 모델을 지정해야 합니다.",
   "models.features.new": "신규",
@@ -383,7 +449,8 @@ export default {
   "models.feedback.candidateAccepted": "샌드박스 재실행 검사용으로 후보를 수락했습니다.",
   "models.feedback.candidateDismissed": "후보를 무시했습니다.",
   "models.feedback.candidateFilter": "상태",
-  "models.feedback.candidatesLead": "설명이 있는 부정 평가를 개인정보를 보호한 샌드박스 재실행용 회귀 테스트 사례로 제안합니다. 작성자 신원은 표시하지 않으며, 콘텐츠 수집이 켜져 있던 경우에만 출력 발췌문을 표시합니다.",
+  "models.feedback.candidatesLead":
+    "설명이 있는 부정 평가를 개인정보를 보호한 샌드박스 재실행용 회귀 테스트 사례로 제안합니다. 작성자 신원은 표시하지 않으며, 콘텐츠 수집이 켜져 있던 경우에만 출력 발췌문을 표시합니다.",
   "models.feedback.candidateState.accepted": "수락됨",
   "models.feedback.candidateState.dismissed": "무시됨",
   "models.feedback.candidateState.none": "없음",
@@ -426,7 +493,8 @@ export default {
   "models.feedback.questionText": "질문(선택 사항)",
   "models.feedback.refresh": "새로고침",
   "models.feedback.requestCreated": "대상 지정 의견 요청을 시작했습니다.",
-  "models.feedback.requestsLead": "선택한 부서나 그룹에 특정 기능, 작업, 스킬 또는 출시 버전 배포에 관한 짧은 의견을 작업을 막지 않는 방식으로 요청합니다. 플랫폼은 알림을 1인당 하루 1회로 제한하며 회의, 집중 시간, 방해 금지 시간에는 표시하지 않습니다.",
+  "models.feedback.requestsLead":
+    "선택한 부서나 그룹에 특정 기능, 작업, 스킬 또는 출시 버전 배포에 관한 짧은 의견을 작업을 막지 않는 방식으로 요청합니다. 플랫폼은 알림을 1인당 하루 1회로 제한하며 회의, 집중 시간, 방해 금지 시간에는 표시하지 않습니다.",
   "models.feedback.requestStatus.active": "진행 중",
   "models.feedback.requestStatus.ended": "종료됨",
   "models.feedback.requestStatus.stopped": "중지됨",
@@ -434,11 +502,13 @@ export default {
   "models.feedback.requestStopped": "의견 요청을 중지했습니다.",
   "models.feedback.selectDepartment": "부서 선택",
   "models.feedback.selectGroup": "그룹 선택",
-  "models.feedback.statsLead": "작업, 출시 버전, 스킬, 부서, 의견 요청별로 긍정 및 부정 평가 비율과 주요 사유를 집계합니다. 개인정보 보호 최소 인원 미만의 그룹은 자동으로 숨기며 개인 신원은 공개하지 않습니다.",
+  "models.feedback.statsLead":
+    "작업, 출시 버전, 스킬, 부서, 의견 요청별로 긍정 및 부정 평가 비율과 주요 사유를 집계합니다. 개인정보 보호 최소 인원 미만의 그룹은 자동으로 숨기며 개인 신원은 공개하지 않습니다.",
   "models.feedback.statsTitle": "AI 출력 평가 및 사유",
   "models.feedback.stopRequest": "중지",
   "models.feedback.suppressed": "숨김({count, plural, other {#명 미만}})",
-  "models.feedback.suppressedBreakdowns": "작업공간이 개인정보 보호 최소 인원에 도달할 때까지 작업, 출시 버전, 스킬, 부서 및 의견 요청별 세부 내역은 숨겨집니다.",
+  "models.feedback.suppressedBreakdowns":
+    "작업공간이 개인정보 보호 최소 인원에 도달할 때까지 작업, 출시 버전, 스킬, 부서 및 의견 요청별 세부 내역은 숨겨집니다.",
   "models.feedback.tagRelease": "출시 버전: {id}",
   "models.feedback.tagSkill": "스킬: {id}",
   "models.feedback.tagTask": "작업: {id}",
@@ -540,7 +610,8 @@ export default {
   "models.learning.kind.org_style": "조직 스타일 및 템플릿",
   "models.learning.kind.preference_pairs": "선호도 쌍(수정 및 승인)",
   "models.learning.kind.trajectories": "도구 사용 궤적(지도 학습)",
-  "models.learning.lead": "조직 소유 학습 데이터 세트를 관리하고 사람이 검토한 후 TRL 및 Croissant-RAI 형식으로 내보냅니다. 학습한 모델을 나란히 비교 평가하고 부서별로 배포하며 즉시 롤백할 수 있습니다.",
+  "models.learning.lead":
+    "조직 소유 학습 데이터 세트를 관리하고 사람이 검토한 후 TRL 및 Croissant-RAI 형식으로 내보냅니다. 학습한 모델을 나란히 비교 평가하고 부서별로 배포하며 즉시 롤백할 수 있습니다.",
   "models.learning.manageReleases": "출시 버전 열기",
   "models.learning.mode.content": "콘텐츠",
   "models.learning.mode.structure_only": "구조만",
@@ -552,11 +623,13 @@ export default {
   "models.learning.on": "켜짐",
   "models.learning.ontologyVersion": "온톨로지",
   "models.learning.openReviewQueue": "샘플 검토",
-  "models.learning.overviewLead": "조직 및 부서별 확인, 수정, 폐기 비율을 집계합니다. 개인정보 보호 기준 인원보다 작은 그룹은 숨겨집니다.",
+  "models.learning.overviewLead":
+    "조직 및 부서별 확인, 수정, 폐기 비율을 집계합니다. 개인정보 보호 기준 인원보다 작은 그룹은 숨겨집니다.",
   "models.learning.overviewTitle": "학습 주기 개요",
   "models.learning.periodEnd": "기간 종료(UTC)",
   "models.learning.periodStart": "기간 시작(UTC)",
-  "models.learning.policyLead": "기본적으로 구조만 수집하고 프롬프트나 콘텐츠는 저장하지 않습니다. 콘텐츠 수집은 기본적으로 꺼져 있으며 부서와 앱별로 선택해 켭니다.",
+  "models.learning.policyLead":
+    "기본적으로 구조만 수집하고 프롬프트나 콘텐츠는 저장하지 않습니다. 콘텐츠 수집은 기본적으로 꺼져 있으며 부서와 앱별로 선택해 켭니다.",
   "models.learning.policySaved": "수집 정책을 저장했습니다.",
   "models.learning.policyTitle": "수집 정책",
   "models.learning.proposalAccept": "수락하고 초안 작성",
@@ -568,14 +641,17 @@ export default {
   "models.learning.proposalsTitle": "빠른 주기의 스킬 및 흐름 제안",
   "models.learning.readinessCost": "현재 지출: 월 {cost} · 예상 절감액: 월 {saving}",
   "models.learning.readinessKeepFast": "빠른 주기 계속 사용",
-  "models.learning.readinessLead": "소규모 조직은 전문 모델 학습의 비용 대비 효과가 생길 때까지 보통 몇 달간 빠른 주기(스킬, 프롬프트, 흐름)를 사용합니다.",
+  "models.learning.readinessLead":
+    "소규모 조직은 전문 모델 학습의 비용 대비 효과가 생길 때까지 보통 몇 달간 빠른 주기(스킬, 프롬프트, 흐름)를 사용합니다.",
   "models.learning.readinessQuality": "현재 품질 {current}% → 전문 모델 예상 품질 {est}%",
   "models.learning.readinessReady": "학습 준비 완료",
-  "models.learning.readinessSamples": "{confirmed, plural, other {확인된 샘플 #개}} · {pairs, plural, other {선호도 #쌍}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, other {확인된 샘플 #개}} · {pairs, plural, other {선호도 #쌍}}",
   "models.learning.readinessTitle": "작업별 전문 모델 학습 준비 상태",
   "models.learning.recentReleasesTitle": "최근 AI 구성 출시 버전",
   "models.learning.regionalDutiesConfirm": "EU 근로자 대표 협의 및 일본 APPI 직원 고지 의무 이행 확인",
-  "models.learning.regionalDutiesLead": "콘텐츠 수집을 켜기 전에 해당 EU 관할권에서 근로자 대표 또는 노사협의회와 협의하고 일본 APPI에 따른 직원 고지 의무를 이행했는지 확인하세요.",
+  "models.learning.regionalDutiesLead":
+    "콘텐츠 수집을 켜기 전에 해당 EU 관할권에서 근로자 대표 또는 노사협의회와 협의하고 일본 APPI에 따른 직원 고지 의무를 이행했는지 확인하세요.",
   "models.learning.regionalDutiesTitle": "지역별 법적 의무 이행 확인 필요(L.6항)",
   "models.learning.rejectSample": "거부",
   "models.learning.releaseApproved": "출시 버전 내보내기가 승인되었습니다.",
@@ -602,7 +678,8 @@ export default {
   "models.learning.selectRelease": "출시 버전 선택",
   "models.learning.selectUse": "AI 용도 선택",
   "models.learning.startExport": "패키지 내보내기",
-  "models.learning.structureCapture": "구조만 수집(기능 ID, 온톨로지 객체 유형, 결과, 소요 시간만 포함하며 콘텐츠는 제외)",
+  "models.learning.structureCapture":
+    "구조만 수집(기능 ID, 온톨로지 객체 유형, 결과, 소요 시간만 포함하며 콘텐츠는 제외)",
   "models.learning.structureCaptureShort": "구조 수집",
   "models.learning.target.download": "다운로드",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +701,12 @@ export default {
   "models.mine.contentState": "콘텐츠 수집: {state}",
   "models.mine.department": "내 부서: {name}",
   "models.mine.erasedActive": "삭제 적용 중 — 학습 데이터 세트에서 내 작업이 제외됩니다",
-  "models.mine.erasureLead": "학습을 위해 수집된 내 기록의 삭제를 요청합니다. 수집한 원본은 즉시 삭제되고 내보내지 않은 출시 버전은 교체되며 이후 데이터 세트에서 내 기록이 제외됩니다.",
+  "models.mine.erasureLead":
+    "학습을 위해 수집된 내 기록의 삭제를 요청합니다. 수집한 원본은 즉시 삭제되고 내보내지 않은 출시 버전은 교체되며 이후 데이터 세트에서 내 기록이 제외됩니다.",
   "models.mine.erasureReason": "사유(선택 사항)",
   "models.mine.erasureReasonPlaceholder": "삭제 기록에 남길 메모(선택 사항)",
-  "models.mine.erasureRequested": "삭제가 기록되었습니다. {purged, plural, other {수집 원본 #건 삭제됨}}, {affected, plural, other {출시 버전 #개에 영향}}.",
+  "models.mine.erasureRequested":
+    "삭제가 기록되었습니다. {purged, plural, other {수집 원본 #건 삭제됨}}, {affected, plural, other {출시 버전 #개에 영향}}.",
   "models.mine.erasureTitle": "내 학습 데이터 삭제",
   "models.mine.feedbackColNote": "메모",
   "models.mine.feedbackColOutput": "AI 출력",
@@ -636,18 +715,22 @@ export default {
   "models.mine.feedbackDelete": "삭제",
   "models.mine.feedbackDeleted": "모든 데이터 세트에서 의견을 삭제했습니다.",
   "models.mine.feedbackEmpty": "아직 AI 출력에 관한 의견을 제출하지 않았습니다.",
-  "models.mine.feedbackListLead": "AI 출력에 관해 내가 제출한 의견을 검토하거나 삭제하세요. 항목을 삭제하면 모든 학습 및 평가 데이터 세트에서 영구 삭제됩니다.",
+  "models.mine.feedbackListLead":
+    "AI 출력에 관해 내가 제출한 의견을 검토하거나 삭제하세요. 항목을 삭제하면 모든 학습 및 평가 데이터 세트에서 영구 삭제됩니다.",
   "models.mine.feedbackListTitle": "내 AI 의견",
   "models.mine.feedbackPrefsLead": "조직에서 가끔 AI 출력 끝에 인라인 의견 요청을 표시하도록 허용할지 선택합니다.",
   "models.mine.feedbackPrefsSaved": "의견 요청 환경설정을 저장했습니다.",
   "models.mine.feedbackPrefsTitle": "의견 요청 알림",
-  "models.mine.feedbackRequestsHint": "의견 요청을 끄면 대상 지정 알림이 중지되며 AI 출력의 ‘좋음’ 및 ‘나쁨’ 버튼은 알림 없이 계속 사용할 수 있습니다.",
+  "models.mine.feedbackRequestsHint":
+    "의견 요청을 끄면 대상 지정 알림이 중지되며 AI 출력의 ‘좋음’ 및 ‘나쁨’ 버튼은 알림 없이 계속 사용할 수 있습니다.",
   "models.mine.feedbackRequestsToggle": "대상 지정 의견 요청 허용",
   "models.mine.flowDisabledNote": "흐름에 비활성화된 초안으로 저장했습니다. 검토 후 준비가 되면 사용 설정하세요.",
   "models.mine.flowDraftCreated": "흐름 초안이 생성되었습니다",
-  "models.mine.lead": "작업 내용은 개인 평가에 절대 사용되지 않습니다. 부서에 적용되는 수집 설정을 확인하고 수집 거부 옵션을 관리하며 개인 스킬이나 흐름 제안을 검토하세요.",
+  "models.mine.lead":
+    "작업 내용은 개인 평가에 절대 사용되지 않습니다. 부서에 적용되는 수집 설정을 확인하고 수집 거부 옵션을 관리하며 개인 스킬이나 흐름 제안을 검토하세요.",
   "models.mine.noContentApps": "모든 앱에서 콘텐츠 수집이 꺼져 있습니다.",
-  "models.mine.noModelBody": "이 작업공간에 AI 모델이 설정되지 않아 학습 데이터 수집, 제안, 의견 관리가 비활성화되어 있습니다.",
+  "models.mine.noModelBody":
+    "이 작업공간에 AI 모델이 설정되지 않아 학습 데이터 수집, 제안, 의견 관리가 비활성화되어 있습니다.",
   "models.mine.noModelTitle": "설정된 AI 모델 없음",
   "models.mine.noProposals": "대기 중인 개인 스킬이나 흐름 제안이 없습니다.",
   "models.mine.openFlowEditor": "흐름 편집기에서 열기",
@@ -670,7 +753,8 @@ export default {
   "models.models.can": "지원 기능",
   "models.models.connection": "연결",
   "models.models.corrected": "관리자가 설정함",
-  "models.models.editLead": "카탈로그가 잘못되었다면 모델 기능을 수정하고 사용 비용 추정에 필요한 가격을 설정하세요. 연결을 테스트해도 설정은 유지됩니다.",
+  "models.models.editLead":
+    "카탈로그가 잘못되었다면 모델 기능을 수정하고 사용 비용 추정에 필요한 가격을 설정하세요. 연결을 테스트해도 설정은 유지됩니다.",
   "models.models.editName": "{name} 수정",
   "models.models.editTitle": "{name} 수정",
   "models.models.lead": "연결에서 제공하는 모델과 각 모델의 기능입니다. 모델을 사용 중지하면 모든 용도에서 제외됩니다.",
@@ -686,16 +770,21 @@ export default {
   "models.name": "이름",
   "models.network.default": "서버 기본값",
   "models.network.direct": "직접 연결",
-  "models.network.envHint": "서버의 HTTPS_PROXY 또는 HTTP_PROXY를 사용합니다. NO_PROXY에 해당하는 대상에는 직접 연결합니다.",
-  "models.network.help": "OWS 서버의 이 제공업체 연결에만 적용됩니다. 저장 후 테스트하여 모델 목록을 가져오는 데 걸리는 시간을 비교하세요.",
+  "models.network.envHint":
+    "서버의 HTTPS_PROXY 또는 HTTP_PROXY를 사용합니다. NO_PROXY에 해당하는 대상에는 직접 연결합니다.",
+  "models.network.help":
+    "OWS 서버의 이 제공업체 연결에만 적용됩니다. 저장 후 테스트하여 모델 목록을 가져오는 데 걸리는 시간을 비교하세요.",
   "models.network.label": "프록시 설정",
-  "models.network.macHint": "OWS를 실행하는 Mac의 로컬 HTTPS 프록시를 사용합니다. 포트 변경사항은 새 요청에 적용됩니다. 프록시가 중지되면 요청이 실패합니다.",
+  "models.network.macHint":
+    "OWS를 실행하는 Mac의 로컬 HTTPS 프록시를 사용합니다. 포트 변경사항은 새 요청에 적용됩니다. 프록시가 중지되면 요청이 실패합니다.",
   "models.network.macos": "로컬 macOS 프록시 사용",
   "models.network.missing": "경로를 사용할 수 없음 · 다른 경로 선택",
   "models.network.named": "저장된 프록시 선택",
   "models.network.namedHint": "프록시 주소와 사용자 인증 정보는 서버에 저장됩니다. 저장한 다음 연결을 테스트하세요.",
-  "models.network.none": "OWS를 실행하는 Mac에서 로컬 HTTPS 프록시를 사용 설정하고 이 대화상자를 다시 열거나 서버에서 HTTPS_PROXY를 설정하세요.",
-  "models.network.private": "프록시를 사용하려면 공개 HTTPS 연결을 선택하세요. 서버 프록시를 거치지 않으려면 ‘직접 연결’을 선택하세요.",
+  "models.network.none":
+    "OWS를 실행하는 Mac에서 로컬 HTTPS 프록시를 사용 설정하고 이 대화상자를 다시 열거나 서버에서 HTTPS_PROXY를 설정하세요.",
+  "models.network.private":
+    "프록시를 사용하려면 공개 HTTPS 연결을 선택하세요. 서버 프록시를 거치지 않으려면 ‘직접 연결’을 선택하세요.",
   "models.network.profile": "프록시 · {name}",
   "models.network.profileName": "저장된 프록시",
   "models.network.system": "서버 환경 변수의 프록시 사용",
@@ -713,7 +802,8 @@ export default {
   "models.outcome.rate_limited": "요청 속도 제한",
   "models.outcome.timeout": "시간 초과",
   "models.outcome.waited": "대기 시간이 너무 김",
-  "models.policies.agentLimits": "각 에이전트 비용 항목은 자체 한도에 도달하면 중지됩니다. 한도가 있는 항목을 쓰려면 모델 가격을 설정하세요. 자율 작업에는 일일 호출 한도도 적용됩니다.",
+  "models.policies.agentLimits":
+    "각 에이전트 비용 항목은 자체 한도에 도달하면 중지됩니다. 한도가 있는 항목을 쓰려면 모델 가격을 설정하세요. 자율 작업에는 일일 호출 한도도 적용됩니다.",
   "models.policies.allow": "{connection}의 {name} 허용",
   "models.policies.allowance.docStyleImitation": "문서 서식 또는 문체 모방(월별)",
   "models.policies.allowance.driveOrganize": "모델로 드라이브 파일 정리(월별)",
@@ -723,33 +813,41 @@ export default {
   "models.policies.allowance.sheetCanvas": "스프레드시트 캔버스 만들기(월별)",
   "models.policies.allowance.sheetGeneration": "스프레드시트 생성 및 수정(월별)",
   "models.policies.allowances": "AI 사용 한도",
-  "models.policies.allowancesLead": "콘텐츠 생성 기능의 개인별 사용 한도입니다. 기본값은 Google Workspace Business Plus 한도입니다. 매월 또는 매일 시작 시점(UTC)에 횟수가 초기화됩니다. 0으로 설정하면 일시중지합니다.",
+  "models.policies.allowancesLead":
+    "콘텐츠 생성 기능의 개인별 사용 한도입니다. 기본값은 Google Workspace Business Plus 한도입니다. 매월 또는 매일 시작 시점(UTC)에 횟수가 초기화됩니다. 0으로 설정하면 일시중지합니다.",
   "models.policies.allowed": "허용됨",
   "models.policies.budget": "예산",
-  "models.policies.budgetLead": "예산은 UTC 기준으로 매월 계산합니다. 조직 예산 또는 개인 총할당량에 도달하면 백그라운드 작업이 일시중지됩니다. 대화형 작업은 위 설정을 따릅니다.",
+  "models.policies.budgetLead":
+    "예산은 UTC 기준으로 매월 계산합니다. 조직 예산 또는 개인 총할당량에 도달하면 백그라운드 작업이 일시중지됩니다. 대화형 작업은 위 설정을 따릅니다.",
   "models.policies.byMeter": "이번 달 비용 귀속별 내역",
   "models.policies.conversationLimit": "1인당 월 대화(미국 달러)",
   "models.policies.data": "허용된 데이터 전송 대상",
   "models.policies.dataKinds": "사내 서버에 보관",
-  "models.policies.dataLead": "선택한 데이터 유형은 회사 자체 장비에서 비공개로 표시된 연결로만 전송됩니다. 해당 호출은 외부 제공업체로 전환되지 않고 대기하거나 실패 이유를 표시합니다.",
-  "models.policies.diagnosis": "프롬프트와 답변은 어디에도 저장하지 않습니다. 진단을 위한 한시적 보관은 아직 지원되지 않습니다.",
+  "models.policies.dataLead":
+    "선택한 데이터 유형은 회사 자체 장비에서 비공개로 표시된 연결로만 전송됩니다. 해당 호출은 외부 제공업체로 전환되지 않고 대기하거나 실패 이유를 표시합니다.",
+  "models.policies.diagnosis":
+    "프롬프트와 답변은 어디에도 저장하지 않습니다. 진단을 위한 한시적 보관은 아직 지원되지 않습니다.",
   "models.policies.interactive": "예산 한도 도달 시 사용자가 기다리는 작업",
   "models.policies.interactive.refuse": "거부",
   "models.policies.interactive.warn": "경고 후 계속",
-  "models.policies.lead": "조직에서 허용하는 AI 모델, 개인 선택 가능 여부, 사내 서버에만 보관할 데이터, 월별 지출 한도를 정합니다. 각 조직 설정과 출처는 관리 콘솔 › 앱 › 모델에서 확인할 수 있습니다.",
+  "models.policies.lead":
+    "조직에서 허용하는 AI 모델, 개인 선택 가능 여부, 사내 서버에만 보관할 데이터, 월별 지출 한도를 정합니다. 각 조직 설정과 출처는 관리 콘솔 › 앱 › 모델에서 확인할 수 있습니다.",
   "models.policies.limit": "월 예산(미국 달러)",
   "models.policies.limitModels": "아래에서 켠 모델만 허용",
   "models.policies.locked": "배포 환경에서 설정함: {reason}",
   "models.policies.meetingLimit": "회의당 예산(미국 달러)",
   "models.policies.models": "허용된 모델",
-  "models.policies.modelsLead": "각 용도와 대체 모델, 개인 선택에는 여기서 허용한 모델만 쓸 수 있습니다. 모든 모델이 제외된 용도는 제공되지 않으며 이유가 표시됩니다.",
+  "models.policies.modelsLead":
+    "각 용도와 대체 모델, 개인 선택에는 여기서 허용한 모델만 쓸 수 있습니다. 모든 모델이 제외된 용도는 제공되지 않으며 이유가 표시됩니다.",
   "models.policies.no": "허용되지 않음",
   "models.policies.none": "없음",
   "models.policies.ownWorkLimit": "1인당 월 자율 작업(미국 달러)",
   "models.policies.personal": "사용자가 직접 모델 선택",
-  "models.policies.personalLead": "Copilot과 글쓰기 지원에 허용된 모델 중에서 선택합니다. 선택한 모델이 더 이상 허용되지 않으면 조직 모델로 전환하고 사용자에게 알립니다.",
+  "models.policies.personalLead":
+    "Copilot과 글쓰기 지원에 허용된 모델 중에서 선택합니다. 선택한 모델이 더 이상 허용되지 않으면 조직 모델로 전환하고 사용자에게 알립니다.",
   "models.policies.quota": "1인당 월 할당량(미국 달러)",
-  "models.policies.regions": "조직의 데이터 상주 정책(관리 콘솔 › 계정 › 데이터 리전)이 데이터 처리 및 전송 허용 지역을 정합니다. 모델을 호출할 때마다 이 정책을 확인합니다.",
+  "models.policies.regions":
+    "조직의 데이터 상주 정책(관리 콘솔 › 계정 › 데이터 리전)이 데이터 처리 및 전송 허용 지역을 정합니다. 모델을 호출할 때마다 이 정책을 확인합니다.",
   "models.policies.replayLimit": "월 샌드박스 재실행 예산(USD)",
   "models.policies.spaceLimit": "스페이스당 월 예산(미국 달러)",
   "models.policies.spent": "모델 가격 기준 {month} 예상 지출은 {limit} 중 {spent}입니다.",
@@ -761,7 +859,8 @@ export default {
   "models.policies.yes": "허용됨",
   "models.preset.anthropic.description": "Anthropic의 Claude 모델입니다.",
   "models.preset.anthropic.name": "Anthropic",
-  "models.preset.deepl.description": "DeepL API를 통한 기계 번역입니다. Free 계정은 https://api-free.deepl.com/v2 주소를 사용합니다.",
+  "models.preset.deepl.description":
+    "DeepL API를 통한 기계 번역입니다. Free 계정은 https://api-free.deepl.com/v2 주소를 사용합니다.",
   "models.preset.deepl.name": "DeepL",
   "models.preset.deepseek.description": "DeepSeek의 채팅 및 추론 모델입니다.",
   "models.preset.deepseek.name": "DeepSeek",
@@ -769,7 +868,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "xAI의 Grok 모델입니다.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "OpenAI 호환 API를 제공하는 서비스 또는 자체 모델 서버입니다(vLLM, SGLang, Ollama, Xinference 등).",
+  "models.preset.openai-compatible.description":
+    "OpenAI 호환 API를 제공하는 서비스 또는 자체 모델 서버입니다(vLLM, SGLang, Ollama, Xinference 등).",
   "models.preset.openai-compatible.name": "OpenAI 호환 서버",
   "models.preset.openai.description": "OpenAI의 GPT 모델, 임베딩 및 음성 서비스입니다.",
   "models.preset.openai.name": "OpenAI",
@@ -777,7 +877,8 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "Alibaba Cloud Model Studio의 호환 API를 통해 제공되는 Qwen 모델입니다.",
   "models.preset.qwen.name": "Alibaba Qwen(Bailian)",
-  "models.preset.self-hosted.description": "조직에서 운영하는 모델 서버입니다(vLLM, SGLang, Ollama, Xinference 또는 Open Workspace의 로컬 services/llm). 비공개 전용 정책에서도 이 서버에 데이터를 보낼 수 있습니다.",
+  "models.preset.self-hosted.description":
+    "조직에서 운영하는 모델 서버입니다(vLLM, SGLang, Ollama, Xinference 또는 Open Workspace의 로컬 services/llm). 비공개 전용 정책에서도 이 서버에 데이터를 보낼 수 있습니다.",
   "models.preset.self-hosted.name": "자체 호스팅 모델 서버",
   "models.processes.aiBadge": "AI 작업",
   "models.processes.aiopsOutsideErrors": "외부 시스템 오류(AIOps): {count}",
@@ -793,7 +894,8 @@ export default {
   "models.processes.firstPassYield": "1차 통과율",
   "models.processes.hideTraces": "추적 숨기기",
   "models.processes.inspect": "맵 및 지표 확인",
-  "models.processes.lead": "앱 간 업무 프로세스, 성과 지표, SLO 목표를 모니터링하고 프로세스 맵에서 병목과 AI 작업 참여 현황을 확인합니다.",
+  "models.processes.lead":
+    "앱 간 업무 프로세스, 성과 지표, SLO 목표를 모니터링하고 프로세스 맵에서 병목과 AI 작업 참여 현황을 확인합니다.",
   "models.processes.llmopsErrorRate": "AI 오류율(LLMOps): {percent}%({count})",
   "models.processes.mapTitle": "프로세스 맵",
   "models.processes.metricsTitle": "성과 지표",
@@ -825,8 +927,10 @@ export default {
   "models.processes.standards.colSummary": "요약",
   "models.processes.standards.downloadFile": "파일 다운로드",
   "models.processes.standards.exportButton": "프로세스 분석 도구용으로 내보내기",
-  "models.processes.standards.exportCounts": "{events, plural, other {이벤트 #개}} · {objects, plural, other {객체 #개}} · {cases, plural, other {사례 #건}} · {decisions, plural, other {결정 #건}} · {evidence, plural, other {증거 #건}}",
-  "models.processes.standards.exportHint": "외부 프로세스 분석 도구에 사용할 작업공간 활동, 결정, 증거를 다운로드하거나 부분 프로세스 다이어그램을 내보냅니다. 개인 식별자는 기본적으로 비식별 처리됩니다.",
+  "models.processes.standards.exportCounts":
+    "{events, plural, other {이벤트 #개}} · {objects, plural, other {객체 #개}} · {cases, plural, other {사례 #건}} · {decisions, plural, other {결정 #건}} · {evidence, plural, other {증거 #건}}",
+  "models.processes.standards.exportHint":
+    "외부 프로세스 분석 도구에 사용할 작업공간 활동, 결정, 증거를 다운로드하거나 부분 프로세스 다이어그램을 내보냅니다. 개인 식별자는 기본적으로 비식별 처리됩니다.",
   "models.processes.standards.exportReady": "내보내기 준비 완료: {fileName}({bytes, plural, other {#바이트}})",
   "models.processes.standards.exportScopeAll": "모든 작업공간 활동",
   "models.processes.standards.exportScopeLabel": "내보낼 항목",
@@ -843,10 +947,13 @@ export default {
   "models.processes.standards.format.xes": "사례별 이벤트 로그(XES)",
   "models.processes.standards.formatLabel": "파일 형식(고급)",
   "models.processes.standards.importButton": "프로세스 로그 또는 다이어그램 가져오기",
-  "models.processes.standards.importDone": "‘{process}’ 가져오기 완료({cases, plural, other {사례 #건}}, {events, plural, other {이벤트 #개}}, {objects, plural, other {객체 #개}}).",
-  "models.processes.standards.importHint": "다른 도구에서 활동 로그 또는 프로세스 다이어그램을 가져와 카탈로그에 프로세스를 추가하거나 업데이트합니다.",
+  "models.processes.standards.importDone":
+    "‘{process}’ 가져오기 완료({cases, plural, other {사례 #건}}, {events, plural, other {이벤트 #개}}, {objects, plural, other {객체 #개}}).",
+  "models.processes.standards.importHint":
+    "다른 도구에서 활동 로그 또는 프로세스 다이어그램을 가져와 카탈로그에 프로세스를 추가하거나 업데이트합니다.",
   "models.processes.standards.importTitle": "프로세스 로그 또는 다이어그램 가져오기",
-  "models.processes.standards.partialNotice": "다이어그램을 부분적으로 내보냈습니다. 실행 가능한 형식은 여전히 Open Workflow입니다. 생략된 세부정보:",
+  "models.processes.standards.partialNotice":
+    "다이어그램을 부분적으로 내보냈습니다. 실행 가능한 형식은 여전히 Open Workflow입니다. 생략된 세부정보:",
   "models.processes.standards.payloadLabel": "또는 파일 내용 붙여넣기(JSON, XML 또는 Base64로 인코딩된 SQLite)",
   "models.processes.standards.processNameLabel": "프로세스 이름(선택 사항)",
   "models.processes.standards.recentImports": "최근 가져오기",
@@ -857,15 +964,18 @@ export default {
   "models.processes.traceCost": "비용",
   "models.processes.traceDetailTitle": "추적 세부정보",
   "models.processes.traceFallbackUsed": "대체 처리 사용",
-  "models.processes.traceIoWithheld": "이 부서에서 콘텐츠 수집을 사용하지 않아 민감정보를 가린 입출력 요약이 표시되지 않습니다.",
+  "models.processes.traceIoWithheld":
+    "이 부서에서 콘텐츠 수집을 사용하지 않아 민감정보를 가린 입출력 요약이 표시되지 않습니다.",
   "models.processes.traceLatency": "지연 시간",
   "models.processes.traceLatencyValue": "{ms}밀리초",
-  "models.processes.traceMeta": "모델 {model} · 입력 / 출력 토큰: {tokensIn, number} / {tokensOut, number} · {latency, number}밀리초 · {cost}",
+  "models.processes.traceMeta":
+    "모델 {model} · 입력 / 출력 토큰: {tokensIn, number} / {tokensOut, number} · {latency, number}밀리초 · {cost}",
   "models.processes.traceModel": "모델",
   "models.processes.traceOutput": "민감정보를 가린 출력 요약",
   "models.processes.tracePrompt": "민감정보를 가린 프롬프트 요약",
   "models.processes.tracesAllStatuses": "모든 상태",
-  "models.processes.tracesPrivacyHint": "추적 정보는 온톨로지에 따라 가려지고 감사를 받습니다. 개인별 필터링은 사용 중지되었습니다.",
+  "models.processes.tracesPrivacyHint":
+    "추적 정보는 온톨로지에 따라 가려지고 감사를 받습니다. 개인별 필터링은 사용 중지되었습니다.",
   "models.processes.tracesRefresh": "추적 새로고침",
   "models.processes.tracesScope": "추적 범위",
   "models.processes.tracesScopeAll": "모든 프로세스",
@@ -894,7 +1004,8 @@ export default {
   "models.releases.assetSensitivity": "민감도 라벨 ID",
   "models.releases.assetsTitle": "학습된 전문 모델 자산",
   "models.releases.baseline": "기준 출시 버전",
-  "models.releases.budgetPreview": "재실행 예상 예산: {cost}, {total, plural, other {총 #건}}(수집 {captured, number}건, 시뮬레이션 {simulated, number}건). 실제 영향은 없습니다.",
+  "models.releases.budgetPreview":
+    "재실행 예상 예산: {cost}, {total, plural, other {총 #건}}(수집 {captured, number}건, 시뮬레이션 {simulated, number}건). 실제 영향은 없습니다.",
   "models.releases.candidate": "후보 출시 버전",
   "models.releases.checkGuardrails": "안전장치 확인",
   "models.releases.compare": "비교",
@@ -904,13 +1015,16 @@ export default {
   "models.releases.evaluateAb": "A/B 통계적 유의성 확인",
   "models.releases.failingCases": "재실행 실패 사례",
   "models.releases.feedbackDefaultAsker": "AI 출시팀",
-  "models.releases.feedbackOfferLead": "{release} 배포를 시작했습니다. 안전장치를 모니터링하면서 배포 대상 부서에 짧은 의견을 요청하세요.",
+  "models.releases.feedbackOfferLead":
+    "{release} 배포를 시작했습니다. 안전장치를 모니터링하면서 배포 대상 부서에 짧은 의견을 요청하세요.",
   "models.releases.feedbackOfferTitle": "배포 의견 수집",
   "models.releases.feedbackRequestStarted": "배포 대상 부서에 의견 요청을 시작했습니다.",
-  "models.releases.guardrailsBreached": "안전장치 위반: {count, plural, other {배포 #건을 자동으로 롤백하고 P0 알림을 보냈습니다.}}",
+  "models.releases.guardrailsBreached":
+    "안전장치 위반: {count, plural, other {배포 #건을 자동으로 롤백하고 P0 알림을 보냈습니다.}}",
   "models.releases.guardrailsOk": "진행 중인 배포의 모든 안전장치가 정상입니다.",
   "models.releases.keepCurrent": "현재 모델 유지",
-  "models.releases.lead": "조직의 전체 AI 구성(모델 역할, 재정의, 스킬, 프롬프트, 정책)을 버전별로 관리하세요. 격리된 샌드박스에서 각 변경 사항을 재현하고 안전장치나 A/B 테스트로 부서별 배포 후 한 번에 롤백할 수 있습니다.",
+  "models.releases.lead":
+    "조직의 전체 AI 구성(모델 역할, 재정의, 스킬, 프롬프트, 정책)을 버전별로 관리하세요. 격리된 샌드박스에서 각 변경 사항을 재현하고 안전장치나 A/B 테스트로 부서별 배포 후 한 번에 롤백할 수 있습니다.",
   "models.releases.listTitle": "AI 구성 출시 버전",
   "models.releases.maxAttentionP0": "1인당 일일 최대 P0 알림 수",
   "models.releases.maxBadFeedbackPlaceholder": "예: 25",
@@ -945,9 +1059,11 @@ export default {
   "models.releases.proposeTitle": "새 출시 버전 제안",
   "models.releases.registerAsset": "학습된 자산 등록",
   "models.releases.replayBudgetCapNote": "월 재실행 예산: {limit} 중 {spent} 사용({remaining} 남음).",
-  "models.releases.replayFailed": "샌드박스 재실행이 기준을 통과하지 못했습니다({failed, plural, other {#건 성능 저하}}). 승격이 차단되었습니다.",
+  "models.releases.replayFailed":
+    "샌드박스 재실행이 기준을 통과하지 못했습니다({failed, plural, other {#건 성능 저하}}). 승격이 차단되었습니다.",
   "models.releases.replayFailedSummary": "{acc}%(실패, {count, plural, other {#건}})",
-  "models.releases.replayPassed": "샌드박스 재실행 통과(정확도 {acc}%, {intercepted, plural, other {부수 효과 #건 모의 처리}}, 실제 실행 0건).",
+  "models.releases.replayPassed":
+    "샌드박스 재실행 통과(정확도 {acc}%, {intercepted, plural, other {부수 효과 #건 모의 처리}}, 실제 실행 0건).",
   "models.releases.replayPassedSummary": "{acc}%(통과, {count, plural, other {#건}})",
   "models.releases.replayScore": "최근 재실행",
   "models.releases.replayShortFail": "{acc}%(실패)",
@@ -959,7 +1075,8 @@ export default {
   "models.releases.rolloutTitle": "부서별 배포 및 A/B 실험",
   "models.releases.runReplay": "샌드박스 재실행",
   "models.releases.selectRelease": "재실행을 통과한 출시 버전 선택",
-  "models.releases.smallOrgProcessNote": "소규모 조직에서는 실시간 프로세스 지표가 느리게 갱신되고 편차가 클 수 있습니다. 통계적 A/B 분할 테스트 전에 샌드박스 재실행과 안전장치를 적용한 부서별 배포로 확인하세요.",
+  "models.releases.smallOrgProcessNote":
+    "소규모 조직에서는 실시간 프로세스 지표가 느리게 갱신되고 편차가 클 수 있습니다. 통계적 A/B 분할 테스트 전에 샌드박스 재실행과 안전장치를 적용한 부서별 배포로 확인하세요.",
   "models.releases.startFeedbackRequest": "배포 대상 부서에 의견 요청",
   "models.releases.startRollout": "배포 시작",
   "models.releases.status": "상태",
@@ -969,7 +1086,8 @@ export default {
   "models.roles.changeName": "{role} 변경",
   "models.roles.chat": "기본 모델",
   "models.roles.chat.about": "비서 모델로 Copilot, 자율 작업, 글쓰기 지원, 회의록, 흐름, 지식 기반 답변에 사용",
-  "models.roles.editLead": "역할을 변경하면 이 역할을 따르는 활성 기능이 한 번에 업데이트됩니다. 명시적으로 재정의한 모델은 유지됩니다.",
+  "models.roles.editLead":
+    "역할을 변경하면 이 역할을 따르는 활성 기능이 한 번에 업데이트됩니다. 명시적으로 재정의한 모델은 유지됩니다.",
   "models.roles.editTitle": "{role} 변경",
   "models.roles.embedding": "임베딩",
   "models.roles.embedding.about": "지식 검색을 위해 텍스트를 벡터로 변환",
@@ -987,12 +1105,15 @@ export default {
   "models.roles.impactCost": "30일 예상 비용: {current} → {projected}({delta})",
   "models.roles.impactLoading": "영향 계산 중…",
   "models.roles.impactNone": "이 역할을 따르는 활성 기능이 없습니다. 역할을 저장해도 기능이 켜지지 않습니다.",
-  "models.roles.impactNoPrice": "현재 30일 지출은 {current}입니다. 비용 변화를 추정하려면 모델 탭에서 가격을 설정하세요.",
+  "models.roles.impactNoPrice":
+    "현재 30일 지출은 {current}입니다. 비용 변화를 추정하려면 모델 탭에서 가격을 설정하세요.",
   "models.roles.impactOverrides": "{count, plural, other {명시적으로 재정의한 #개 항목은 각 모델을 유지합니다.}}",
   "models.roles.impactTitle": "영향 요약",
-  "models.roles.lead": "역할별 모델을 선택하세요. 별도로 재정의하지 않으면 각 AI 기능은 해당 역할의 모델을 따릅니다. 역할 설정만으로는 어떤 기능도 켜지지 않습니다.",
+  "models.roles.lead":
+    "역할별 모델을 선택하세요. 별도로 재정의하지 않으면 각 AI 기능은 해당 역할의 모델을 따릅니다. 역할 설정만으로는 어떤 기능도 켜지지 않습니다.",
   "models.roles.model": "모델",
-  "models.roles.noConnections": "아직 연결된 모델 제공업체가 없습니다. 먼저 연결을 추가한 다음 역할에 모델을 할당하세요.",
+  "models.roles.noConnections":
+    "아직 연결된 모델 제공업체가 없습니다. 먼저 연결을 추가한 다음 역할에 모델을 할당하세요.",
   "models.roles.noFallback": "없음",
   "models.roles.overrideBy": "설정자: {who}",
   "models.roles.overrideNoReason": "사유 없음",
@@ -1000,8 +1121,10 @@ export default {
   "models.roles.overridesOf": "{role} 재정의 표시",
   "models.roles.reasoningEffortBadge": "추론: {effort}",
   "models.roles.replayFirst": "먼저 재실행",
-  "models.roles.replayFirstFailed": "후보 출시 버전 v{version}이 샌드박스 재실행에 실패했습니다({failed, plural, other {#건 성능 저하}}). 승격하기 전에 아래 실패 사례를 확인하세요.",
-  "models.roles.replayFirstPassed": "후보 출시 버전 v{version}이 샌드박스 재실행을 통과했습니다(정확도 {acc}%, {intercepted, plural, other {부수 효과 #건 모의 처리}}). 아래에서 검토 후 배포하거나 승격하세요.",
+  "models.roles.replayFirstFailed":
+    "후보 출시 버전 v{version}이 샌드박스 재실행에 실패했습니다({failed, plural, other {#건 성능 저하}}). 승격하기 전에 아래 실패 사례를 확인하세요.",
+  "models.roles.replayFirstPassed":
+    "후보 출시 버전 v{version}이 샌드박스 재실행을 통과했습니다(정확도 {acc}%, {intercepted, plural, other {부수 효과 #건 모의 처리}}). 아래에서 검토 후 배포하거나 승격하세요.",
   "models.roles.replaying": "재실행 중…",
   "models.roles.replayReleaseDescription": "{role}을 {model}(으)로 변경하는 후보 출시 버전",
   "models.roles.replayReleaseName": "{role} 업데이트",
@@ -1033,7 +1156,8 @@ export default {
   "models.setup.boundaries.currentEffect": "현재 적용 중: {value}",
   "models.setup.boundaries.inherit": "작업공간 기본값 사용",
   "models.setup.boundaries.locked": "배포 정책에 의해 잠김: {reason}",
-  "models.setup.boundaries.note": "에이전트는 준비하고 제안합니다. 자율 작업은 기본적으로 검토 대기 중인 변경 사항으로 남습니다.",
+  "models.setup.boundaries.note":
+    "에이전트는 준비하고 제안합니다. 자율 작업은 기본적으로 검토 대기 중인 변경 사항으로 남습니다.",
   "models.setup.boundaries.personalSkills.false": "조직 스킬만 허용 — 개인 스킬 사용 중지",
   "models.setup.boundaries.personalSkills.label": "구성원이 만든 개인 스킬",
   "models.setup.boundaries.personalSkills.true": "허용 — 구성원이 개인 스킬을 만들고 사용할 수 있음",
@@ -1045,9 +1169,11 @@ export default {
   "models.setup.confirm": "선택한 기능 켜기",
   "models.setup.confirmMain": "기본 모델 확인",
   "models.setup.connect": "연결",
-  "models.setup.connection.description": "제공업체 키나 로컬 모델이 있나요? 아래에서 연결하세요. 모델이 응답한 후에만 연결이 저장됩니다.",
+  "models.setup.connection.description":
+    "제공업체 키나 로컬 모델이 있나요? 아래에서 연결하세요. 모델이 응답한 후에만 연결이 저장됩니다.",
   "models.setup.connection.meanwhile": "에이전트가 응답할 수 없으며 AI 기능을 사용 설정할 수 없습니다.",
-  "models.setup.connection.optionalNote": "AI 없이도 작업공간을 사용하고 업종별 예시를 살펴볼 수 있습니다. 나중에 도우미를 추가하려면 관리 콘솔 › 앱 › AI 모델 및 정책으로 이동하세요.",
+  "models.setup.connection.optionalNote":
+    "AI 없이도 작업공간을 사용하고 업종별 예시를 살펴볼 수 있습니다. 나중에 도우미를 추가하려면 관리 콘솔 › 앱 › AI 모델 및 정책으로 이동하세요.",
   "models.setup.connection.skip": "지금은 AI 설정 건너뛰기",
   "models.setup.connection.title": "사용 가능한 모델",
   "models.setup.fast": "빠른 모델(선택사항)",
@@ -1059,10 +1185,12 @@ export default {
   "models.setup.features.clear": "지우기",
   "models.setup.features.clearGroup": "{group} 선택 해제",
   "models.setup.features.confirm": "{count, plural, other {기능 #개 켜기}}",
-  "models.setup.features.description": "추천 기능과 전송되는 데이터를 검토하세요. 확인하면 구성원이 사용할 수 있습니다. 마이크는 통화에서 사용하기 전까지 꺼져 있습니다. 추천 기능 모음을 선택하거나 개별 기능을 선택하세요.",
+  "models.setup.features.description":
+    "추천 기능과 전송되는 데이터를 검토하세요. 확인하면 구성원이 사용할 수 있습니다. 마이크는 통화에서 사용하기 전까지 꺼져 있습니다. 추천 기능 모음을 선택하거나 개별 기능을 선택하세요.",
   "models.setup.features.followsRole": "{role} 따름({model})",
   "models.setup.features.groupBackground": "백그라운드 자동 실행 기능",
-  "models.setup.features.groupBackgroundHint": "일정이나 이벤트에 따라 자동 실행됩니다. 미리 선택되지 않으니 켜기 전에 각 기능이 보내는 데이터를 확인하세요.",
+  "models.setup.features.groupBackgroundHint":
+    "일정이나 이벤트에 따라 자동 실행됩니다. 미리 선택되지 않으니 켜기 전에 각 기능이 보내는 데이터를 확인하세요.",
   "models.setup.features.groupOnDemand": "요청 시 실행되는 AI 기능",
   "models.setup.features.groupOnDemandHint": "구성원이나 프로그램이 명시적으로 요청할 때만 실행됩니다.",
   "models.setup.features.itself": "자동으로 실행되며 {sends} 항목을 전송합니다. 미리 선택되지 않습니다.",
@@ -1071,7 +1199,8 @@ export default {
   "models.setup.features.missingRole": "{role} 모델 필요",
   "models.setup.features.model": "{model} 사용",
   "models.setup.features.noModel": "아직 사용 가능한 모델 없음",
-  "models.setup.features.noneReady": "현재 모델에 사용할 수 있는 추가 AI 기능이 아직 없습니다. 계속 진행하고 나중에 관리 콘솔 › 앱 › AI 모델 및 정책에서 기능을 켤 수 있습니다.",
+  "models.setup.features.noneReady":
+    "현재 모델에 사용할 수 있는 추가 AI 기능이 아직 없습니다. 계속 진행하고 나중에 관리 콘솔 › 앱 › AI 모델 및 정책에서 기능을 켤 수 있습니다.",
   "models.setup.features.selectAll": "모두 선택",
   "models.setup.features.selectAllGroup": "{group} 모두 선택",
   "models.setup.features.selectedCount": "사용 가능한 {ready}개 중 {selected}개 선택됨",
@@ -1081,25 +1210,31 @@ export default {
   "models.setup.keyHint": "서버에 암호화하여 보관하며 다시 표시하지 않습니다.",
   "models.setup.keyOptional": "API 키(필요한 경우)",
   "models.setup.later": "나중에",
-  "models.setup.lead": "각 기능이 전송하는 내용을 검토하세요. 추천 기능을 켜거나 직접 선택할 수 있습니다. 백그라운드 기능은 기본적으로 선택되지 않습니다.",
+  "models.setup.lead":
+    "각 기능이 전송하는 내용을 검토하세요. 추천 기능을 켜거나 직접 선택할 수 있습니다. 백그라운드 기능은 기본적으로 선택되지 않습니다.",
   "models.setup.main": "기본 모델",
   "models.setup.mainHint": "Copilot 대화, 글쓰기 지원, 심층 분석 및 회의록 작성에 사용합니다.",
-  "models.setup.mainLead": "{connection}에서 추천한 모델입니다. 기능을 켜면 이 모델을 사용하며, 모델 확인만으로는 어떤 기능도 켜지지 않습니다.",
+  "models.setup.mainLead":
+    "{connection}에서 추천한 모델입니다. 기능을 켜면 이 모델을 사용하며, 모델 확인만으로는 어떤 기능도 켜지지 않습니다.",
   "models.setup.mainTitle": "기본 모델",
-  "models.setup.moreLead": "확인하기 전에 추천 모델을 검토하세요. 관리 콘솔 › 앱 › AI 모델 및 정책에서 모델을 변경하고 대체 모델을 설정할 수 있습니다.",
+  "models.setup.moreLead":
+    "확인하기 전에 추천 모델을 검토하세요. 관리 콘솔 › 앱 › AI 모델 및 정책에서 모델을 변경하고 대체 모델을 설정할 수 있습니다.",
   "models.setup.nextFeatures": "역할 저장 후 계속",
   "models.setup.none": "지금은 없음",
   "models.setup.offer": "연결을 추가해도 AI 기능이 켜지지 않습니다. 빠른 설정에서 켤 기능과 모델을 선택하세요.",
   "models.setup.open": "빠른 설정",
   "models.setup.provider": "서비스 제공업체",
   "models.setup.reasoningEffort": "추론 강도",
-  "models.setup.reasoningEffortHint": "모델이 답변하기 전에 얼마나 깊이 생각할지 정합니다. 나중에 관리 콘솔 › 앱 › AI 모델 및 정책에서 역할별로 변경할 수 있습니다.",
-  "models.setup.recommendations.allowRecording": "모든 조직에서 권한이 있는 호스트가 회의를 녹화할 수 있도록 허용합니다. 이 별도 배포 설정으로 녹화가 자동으로 시작되지는 않습니다.",
+  "models.setup.reasoningEffortHint":
+    "모델이 답변하기 전에 얼마나 깊이 생각할지 정합니다. 나중에 관리 콘솔 › 앱 › AI 모델 및 정책에서 역할별로 변경할 수 있습니다.",
+  "models.setup.recommendations.allowRecording":
+    "모든 조직에서 권한이 있는 호스트가 회의를 녹화할 수 있도록 허용합니다. 이 별도 배포 설정으로 녹화가 자동으로 시작되지는 않습니다.",
   "models.setup.recommendations.data": "이 기능은 {data} 데이터를 {models} 모델에 전송할 수 있습니다.",
   "models.setup.recommendations.done": "추천 기능이 사용 설정되었습니다.",
   "models.setup.recommendations.enable": "추천 기능 사용 설정",
   "models.setup.recommendations.list": "조직에 추천하는 기능: {names}.",
-  "models.setup.recommendations.meetings": "회의 스크립트와 회의록은 요청 시 또는 기존 자동화 정책에 따라 생성할 수 있습니다. 자동 녹화 설정은 변경되지 않습니다.",
+  "models.setup.recommendations.meetings":
+    "회의 스크립트와 회의록은 요청 시 또는 기존 자동화 정책에 따라 생성할 수 있습니다. 자동 녹화 설정은 변경되지 않습니다.",
   "models.setup.rolesLead": "먼저 조직의 역할에 사용할 모델을 선택하세요. 역할을 설정해도 기능이 켜지지 않습니다.",
   "models.setup.scope.deployment": "배포 설정 · 전체 작업공간에 적용",
   "models.setup.scope.organization": "조직 설정 · 모든 구성원에게 적용",
@@ -1107,25 +1242,30 @@ export default {
   "models.setup.speech.connectDedicated": "전용 음성 제공업체 연결",
   "models.setup.speech.continue": "계속",
   "models.setup.speech.customModelId": "맞춤 녹취 모델 ID",
-  "models.setup.speech.customModelIdHint": "제공업체의 /audio/transcriptions 엔드포인트에서 지원하는 녹취 모델 ID를 입력하세요.",
-  "models.setup.speech.description": "음성 입력과 회의 녹음을 텍스트로 변환합니다. 기존 연결에서 모델을 선택하거나 음성 텍스트 변환 전용 제공업체를 연결하세요. 나중에 설정해도 됩니다.",
+  "models.setup.speech.customModelIdHint":
+    "제공업체의 /audio/transcriptions 엔드포인트에서 지원하는 녹취 모델 ID를 입력하세요.",
+  "models.setup.speech.description":
+    "음성 입력과 회의 녹음을 텍스트로 변환합니다. 기존 연결에서 모델을 선택하거나 음성 텍스트 변환 전용 제공업체를 연결하세요. 나중에 설정해도 됩니다.",
   "models.setup.speech.meanwhile": "음성 입력을 사용할 수 없으며 음성 모델이 필요하다는 안내가 표시됩니다.",
   "models.setup.speech.model": "음성 텍스트 변환 모델",
   "models.setup.speech.modelAuto": "제공업체에서 자동 감지",
   "models.setup.speech.modelChoice": "녹취 모델",
-  "models.setup.speech.modelChoiceHint": "제공업체의 내장 모델을 선택하거나 모델 목록에서 자동으로 감지하거나 맞춤 모델 ID를 입력하세요.",
+  "models.setup.speech.modelChoiceHint":
+    "제공업체의 내장 모델을 선택하거나 모델 목록에서 자동으로 감지하거나 맞춤 모델 ID를 입력하세요.",
   "models.setup.speech.modelCustomOption": "맞춤 모델 ID…",
   "models.setup.speech.modelIdPlaceholder": "예: whisper-large-v3-turbo, gpt-4o-mini-transcribe 또는 qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id}(권장) — {note}",
-  "models.setup.speech.none": "현재 연결은 음성 텍스트 변환 모델을 제공하지 않습니다(예: DeepSeek 및 Anthropic은 /audio/transcriptions 미제공). 아래에서 전용 음성 서비스에 연결하거나 나중에 설정하세요.",
+  "models.setup.speech.none":
+    "현재 연결은 음성 텍스트 변환 모델을 제공하지 않습니다(예: DeepSeek 및 Anthropic은 /audio/transcriptions 미제공). 아래에서 전용 음성 서비스에 연결하거나 나중에 설정하세요.",
   "models.setup.speech.probing": "저장 전 0.5초 무음 오디오로 /audio/transcriptions 실제 테스트 중…",
   "models.setup.speech.provider": "음성 텍스트 변환 제공업체",
   "models.setup.speech.testAndConnect": "확인 후 연결",
   "models.setup.speech.testing": "녹취 확인 중…",
   "models.setup.speech.title": "음성 텍스트 변환 모델",
   "models.setup.speech.useExisting": "기존 연결에서 선택",
-  "models.setup.speech.verifiedDetail": "{connection}의 {model}이 실제 녹취 테스트에 {ms}ms 만에 응답했으며 음성 입력과 회의 녹취용으로 설정되었습니다.",
+  "models.setup.speech.verifiedDetail":
+    "{connection}의 {model}이 실제 녹취 테스트에 {ms}ms 만에 응답했으며 음성 입력과 회의 녹취용으로 설정되었습니다.",
   "models.setup.speech.verifiedTitle": "음성 텍스트 변환 모델 확인 완료",
   "models.setup.stepFeatures": "2/2단계: 기능 선택",
   "models.setup.stepRoles": "2단계 중 1단계: 모델 확인",
@@ -1136,14 +1276,17 @@ export default {
   "models.setup.tts.connectOption": "텍스트 음성 변환 제공업체 연결…",
   "models.setup.tts.customModelId": "맞춤 텍스트 음성 변환 모델 ID",
   "models.setup.tts.customModelIdHint": "제공업체에서 지원하는 텍스트 음성 변환 모델 ID를 입력하세요.",
-  "models.setup.tts.description": "선택사항입니다. 소리 내어 읽기, 회의 음성 통역, 에이전트 음성에 사용합니다. 음성 합성을 건너뛰려면 없음을 선택하세요.",
+  "models.setup.tts.description":
+    "선택사항입니다. 소리 내어 읽기, 회의 음성 통역, 에이전트 음성에 사용합니다. 음성 합성을 건너뛰려면 없음을 선택하세요.",
   "models.setup.tts.key": "텍스트 음성 변환 API 키",
   "models.setup.tts.keyOptional": "텍스트 음성 변환 API 키(필요한 경우)",
   "models.setup.tts.model": "소리 내어 읽기 모델",
   "models.setup.tts.modelChoice": "텍스트 음성 변환 모델",
-  "models.setup.tts.modelChoiceHint": "제공업체의 내장 읽기 모델을 선택하거나 모델 목록에서 자동으로 감지하거나 맞춤 모델 ID를 입력하세요.",
+  "models.setup.tts.modelChoiceHint":
+    "제공업체의 내장 읽기 모델을 선택하거나 모델 목록에서 자동으로 감지하거나 맞춤 모델 ID를 입력하세요.",
   "models.setup.tts.modelIdPlaceholder": "예: gpt-4o-mini-tts, gemini-3.8-flash-tts 또는 google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "현재 연결에는 텍스트 음성 변환 모델이 없습니다. OpenAI, Google Gemini, OpenRouter, OpenAI 호환 서버는 소리 내어 읽기를 지원합니다. 지금은 건너뛰거나 위에서 ‘텍스트 음성 변환 제공업체 연결…’을 선택하세요.",
+  "models.setup.tts.noneHint":
+    "현재 연결에는 텍스트 음성 변환 모델이 없습니다. OpenAI, Google Gemini, OpenRouter, OpenAI 호환 서버는 소리 내어 읽기를 지원합니다. 지금은 건너뛰거나 위에서 ‘텍스트 음성 변환 제공업체 연결…’을 선택하세요.",
   "models.setup.tts.noneOption": "없음(지금은 건너뛰기)",
   "models.setup.tts.probing": "저장 전에 실제 텍스트 음성 변환을 간단히 테스트하는 중…",
   "models.setup.tts.provider": "텍스트 음성 변환 제공업체",
@@ -1153,7 +1296,8 @@ export default {
   "models.setup.tts.testAndConnect": "음성 서비스 확인 및 연결",
   "models.setup.tts.testing": "음성 합성 확인 중…",
   "models.setup.tts.title": "소리 내어 읽기(텍스트 음성 변환)",
-  "models.setup.tts.verifiedDetail": "{connection}의 {model}이 실제 음성 합성 테스트에 {ms}ms 만에 응답했으며 소리 내어 읽기용으로 설정되었습니다.",
+  "models.setup.tts.verifiedDetail":
+    "{connection}의 {model}이 실제 음성 합성 테스트에 {ms}ms 만에 응답했으며 소리 내어 읽기용으로 설정되었습니다.",
   "models.setup.tts.verifiedTitle": "소리 내어 읽기 모델 확인 완료",
   "models.state.accepted": "수락됨",
   "models.state.active": "활성",
@@ -1185,7 +1329,8 @@ export default {
   "models.state.unavailable": "사용할 수 없음",
   "models.state.unsupported": "아직 지원되지 않음",
   "models.suiteDisabledTab.action": "기능 모음 열기",
-  "models.suiteDisabledTab.body": "학습 데이터와 출시 버전을 사용하려면 관리 콘솔 › 계정 › 기능 모음에서 AI 운영 및 데이터 세트를 사용 설정하세요.",
+  "models.suiteDisabledTab.body":
+    "학습 데이터와 출시 버전을 사용하려면 관리 콘솔 › 계정 › 기능 모음에서 AI 운영 및 데이터 세트를 사용 설정하세요.",
   "models.tab.connections": "연결",
   "models.tab.features": "기능",
   "models.tab.learning": "학습 데이터",
@@ -1204,7 +1349,8 @@ export default {
   "models.usage.more": "더보기",
   "models.usage.none": "아직 호출된 모델이 없습니다.",
   "models.usage.outcome": "결과",
-  "models.usage.outside": "외부 에이전트는 자체 모델을 사용하므로 조직에 모델 사용료가 부과되지 않습니다. 호출한 작업공간 서비스만 앱별로 표시됩니다.",
+  "models.usage.outside":
+    "외부 에이전트는 자체 모델을 사용하므로 조직에 모델 사용료가 부과되지 않습니다. 호출한 작업공간 서비스만 앱별로 표시됩니다.",
   "models.usage.refresh": "새로고침",
   "models.usage.seconds": "{seconds}초",
   "models.usage.through": "{app} 사용",
@@ -1221,5 +1367,5 @@ export default {
   "models.uses.removeFallback": "대체 모델 {model} 삭제",
   "models.uses.status": "상태",
   "models.uses.turn": "{use}에 AI 사용",
-  "models.uses.use": "용도"
+  "models.uses.use": "용도",
 };

@@ -31,7 +31,7 @@ for (const directory of ["", "services/covers/"]) {
   const manifest = JSON.parse(read(file));
   for (const dependencies of [manifest.dependencies, manifest.devDependencies]) {
     for (const name of Object.keys(dependencies ?? {})) {
-      if (!scopes.some(scope => name.startsWith(scope + "/"))) continue;
+      if (!scopes.some((scope) => name.startsWith(scope + "/"))) continue;
       if (name !== pdf && dependencies[name] !== current) throw new Error("Unexpected SDK pin for " + name);
       dependencies[name] = name === pdf ? binding : version;
     }
@@ -41,10 +41,11 @@ for (const directory of ["", "services/covers/"]) {
   let config = read(workspace);
   if (!directory) {
     const override = "@univer-cli/headless-univer@" + current + ">@univer-cli/univer-render-runtime";
-    if (!config.includes(JSON.stringify(override) + ': "-"')) throw new Error("Review the headless renderer override first.");
+    if (!config.includes(JSON.stringify(override) + ': "-"'))
+      throw new Error("Review the headless renderer override first.");
     config = config.replace(override, override.replace(current, version));
   }
-  const entries = scopes.map(scope => '  "' + scope + '": "' + insiderRegistry + '"');
+  const entries = scopes.map((scope) => '  "' + scope + '": "' + insiderRegistry + '"');
   const registries = "\nregistries:\n" + entries.join("\n") + "\n";
   if (config.endsWith(registries)) config = config.slice(0, -registries.length);
   if (/^registries:/m.test(config)) throw new Error("Review custom registry settings in " + workspace);
@@ -53,7 +54,12 @@ for (const directory of ["", "services/covers/"]) {
   read(directory + "pnpm-lock.yaml");
 }
 
-for (const file of ["platform/core/src/files.ts", "apps/api/src/chat-targets.test.ts", "apps/api/src/office-locale.test.ts", "tests/editors.spec.ts"]) {
+for (const file of [
+  "platform/core/src/files.ts",
+  "apps/api/src/chat-targets.test.ts",
+  "apps/api/src/office-locale.test.ts",
+  "tests/editors.spec.ts",
+]) {
   const source = read(file);
   const pin = JSON.stringify(current);
   if (!source.includes(pin)) throw new Error("Check the SDK version in " + file);
@@ -62,10 +68,13 @@ for (const file of ["platform/core/src/files.ts", "apps/api/src/chat-targets.tes
 
 try {
   for (const [file, source] of changes) writeFileSync(file, source);
-  for (const cwd of [".", "services/covers"]) execSync("pnpm install --lockfile-only --no-frozen-lockfile", { cwd, stdio: "inherit" });
+  for (const cwd of [".", "services/covers"])
+    execSync("pnpm install --lockfile-only --no-frozen-lockfile", { cwd, stdio: "inherit" });
 } catch (error) {
   // A downstream package may still be publishing. Leave both installs at the previous version.
   for (const [file, source] of before) writeFileSync(file, source);
   throw error;
 }
-console.log("Pinned Univer " + version + " and PDF binding " + binding + ". Run pnpm install --frozen-lockfile and pnpm check.");
+console.log(
+  "Pinned Univer " + version + " and PDF binding " + binding + ". Run pnpm install --frozen-lockfile and pnpm check.",
+);

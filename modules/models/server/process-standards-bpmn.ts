@@ -141,7 +141,10 @@ export function parseBpmn2Xml(xml: string): Bpmn2ProcessModel {
 
     if (localTag === "sequenceFlow") {
       if (sequenceFlows.length >= MAX_BPMN_FLOWS) {
-        throw new WorkspaceError("invalid_input", `BPMN 2.0 XML exceeds maximum of ${MAX_BPMN_FLOWS} sequenceFlow elements.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `BPMN 2.0 XML exceeds maximum of ${MAX_BPMN_FLOWS} sequenceFlow elements.`,
+        );
       }
       const attrs = parseXmlAttributes(attrText);
       const id = attrs.id?.trim() || `flow-${sequenceFlows.length + 1}`;
@@ -243,13 +246,14 @@ export function bpmn2ModelToProcessSteps(model: Bpmn2ProcessModel): ProcessStepD
   return ordered.map((node) => ({
     id: node.id,
     name: node.name,
-    app: node.kind === "userTask"
-      ? "human"
-      : node.kind === "serviceTask"
-        ? "service"
-        : node.kind === "exclusiveGateway" || node.kind === "parallelGateway" || node.kind === "inclusiveGateway"
-          ? "gateway"
-          : "bpmn",
+    app:
+      node.kind === "userTask"
+        ? "human"
+        : node.kind === "serviceTask"
+          ? "service"
+          : node.kind === "exclusiveGateway" || node.kind === "parallelGateway" || node.kind === "inclusiveGateway"
+            ? "gateway"
+            : "bpmn",
     ...(node.role ? { role: node.role } : {}),
     transitionsTo: outgoing.get(node.id) ?? [],
   }));
@@ -281,7 +285,10 @@ function extractWorkflowSteps(definition: Record<string, unknown>): FlowStepLike
   return out;
 }
 
-function detectOpenWorkflowOmittedFeatures(definition: Record<string, unknown>, steps: readonly FlowStepLike[]): string[] {
+function detectOpenWorkflowOmittedFeatures(
+  definition: Record<string, unknown>,
+  steps: readonly FlowStepLike[],
+): string[] {
   const omitted = new Set<string>([
     "open_workflow_dsl_native_runtime: Open Workflow DSL 1.0 remains the executable flow format (ADR 0036); this BPMN 2.0 export is a stated-partial documentation and audit view.",
     "capability_input_output_schemas: exact capability argument mappings, output projections, and JSON Schema contracts are omitted.",
@@ -290,19 +297,41 @@ function detectOpenWorkflowOmittedFeatures(definition: Record<string, unknown>, 
 
   const jsonText = JSON.stringify(definition);
   if (jsonText.includes("${")) {
-    omitted.add("expression_evaluation: runtime jq/template expressions (${ ... }) cannot be represented losslessly in BPMN 2.0.");
+    omitted.add(
+      "expression_evaluation: runtime jq/template expressions (${ ... }) cannot be represented losslessly in BPMN 2.0.",
+    );
   }
-  if (definition.schedule !== undefined || (definition.document && typeof definition.document === "object" && "metadata" in definition.document)) {
-    omitted.add("starter_and_schedule_configuration: cron/RRULE DST rules, incoming-webhook HMAC settings, and event filters are omitted.");
+  if (
+    definition.schedule !== undefined ||
+    (definition.document && typeof definition.document === "object" && "metadata" in definition.document)
+  ) {
+    omitted.add(
+      "starter_and_schedule_configuration: cron/RRULE DST rules, incoming-webhook HMAC settings, and event filters are omitted.",
+    );
   }
-  if (definition.timeout !== undefined || steps.some((s) => "timeout" in s.body || "try" in s.body || "catch" in s.body)) {
-    omitted.add("try_catch_retry_and_timeouts: try/catch handlers, retry backoff policies, and step timeouts are omitted.");
+  if (
+    definition.timeout !== undefined ||
+    steps.some((s) => "timeout" in s.body || "try" in s.body || "catch" in s.body)
+  ) {
+    omitted.add(
+      "try_catch_retry_and_timeouts: try/catch handlers, retry backoff policies, and step timeouts are omitted.",
+    );
   }
   if (steps.some((s) => "for" in s.body)) {
-    omitted.add("loop_iteration_bindings: Open Workflow `for` loop collection bindings and per-item variables are omitted.");
+    omitted.add(
+      "loop_iteration_bindings: Open Workflow `for` loop collection bindings and per-item variables are omitted.",
+    );
   }
-  if (steps.some((s) => typeof s.body.call === "string" && (s.body.call.includes("ai") || s.body.call.includes("copilot") || s.body.call.includes("model")))) {
-    omitted.add("ai_model_step_bindings: AI model role routing, task cards, prompts, and guardrail policies are omitted.");
+  if (
+    steps.some(
+      (s) =>
+        typeof s.body.call === "string" &&
+        (s.body.call.includes("ai") || s.body.call.includes("copilot") || s.body.call.includes("model")),
+    )
+  ) {
+    omitted.add(
+      "ai_model_step_bindings: AI model role routing, task cards, prompts, and guardrail policies are omitted.",
+    );
   }
   return [...omitted];
 }
@@ -313,7 +342,12 @@ function classifyWorkflowStepKind(step: FlowStepLike): Bpmn2NodeKind {
   if ("fork" in b) return "parallelGateway";
   if ("wait" in b || "listen" in b) return "userTask";
   const callName = typeof b.call === "string" ? b.call.toLowerCase() : "";
-  if (callName.includes("approval") || callName.includes("review") || callName.includes("ask") || callName.includes("decision")) {
+  if (
+    callName.includes("approval") ||
+    callName.includes("review") ||
+    callName.includes("ask") ||
+    callName.includes("decision")
+  ) {
     return "userTask";
   }
   return "serviceTask";
@@ -359,9 +393,7 @@ export function exportOpenWorkflowToBpmn2(
   const steps = extractWorkflowSteps(definition);
   const omittedFeatures = detectOpenWorkflowOmittedFeatures(definition, steps);
 
-  const nodes: Bpmn2Node[] = [
-    { id: "StartEvent_1", kind: "startEvent", name: "Start" },
-  ];
+  const nodes: Bpmn2Node[] = [{ id: "StartEvent_1", kind: "startEvent", name: "Start" }];
   const flows: Bpmn2SequenceFlow[] = [];
   const stepNodeId = (idx: number, name: string) => `Step_${idx + 1}_${slugifyProcessName(name).replaceAll("-", "_")}`;
   const nameToNodeId = new Map<string, string>();
@@ -398,20 +430,25 @@ export function exportOpenWorkflowToBpmn2(
           const entries = Object.entries(branch as Record<string, unknown>);
           if (!entries.length) continue;
           const [branchName, branchVal] = entries[0]!;
-          const targetName = branchVal && typeof branchVal === "object" && typeof (branchVal as Record<string, unknown>).then === "string"
-            ? String((branchVal as Record<string, unknown>).then)
-            : undefined;
-          const targetId = targetName === "exit" || targetName === "end"
-            ? endId
-            : (targetName && nameToNodeId.get(targetName)) || nextDefault;
+          const targetName =
+            branchVal &&
+            typeof branchVal === "object" &&
+            typeof (branchVal as Record<string, unknown>).then === "string"
+              ? String((branchVal as Record<string, unknown>).then)
+              : undefined;
+          const targetId =
+            targetName === "exit" || targetName === "end"
+              ? endId
+              : (targetName && nameToNodeId.get(targetName)) || nextDefault;
           addFlow(curId, targetId, branchName);
           addedBranch = true;
         }
         if (!addedBranch) addFlow(curId, nextDefault);
       } else if (typeof step.body.then === "string") {
-        const target = step.body.then === "exit" || step.body.then === "end"
-          ? endId
-          : nameToNodeId.get(step.body.then) ?? nextDefault;
+        const target =
+          step.body.then === "exit" || step.body.then === "end"
+            ? endId
+            : (nameToNodeId.get(step.body.then) ?? nextDefault);
         addFlow(curId, target);
       } else {
         addFlow(curId, nextDefault);
@@ -419,7 +456,13 @@ export function exportOpenWorkflowToBpmn2(
     }
   }
 
-  const xml = renderBpmn2Xml(`Process_${slugifyProcessName(flowId)}`, flowName || flowId, nodes, flows, omittedFeatures);
+  const xml = renderBpmn2Xml(
+    `Process_${slugifyProcessName(flowId)}`,
+    flowName || flowId,
+    nodes,
+    flows,
+    omittedFeatures,
+  );
   return {
     xml,
     partial: true,
@@ -445,11 +488,12 @@ export function exportProcessCatalogToBpmn2(process: ProcessCatalogEntry): Bpmn2
   process.steps.forEach((step, idx) => {
     const id = `Task_${idx + 1}_${slugifyProcessName(step.id).replaceAll("-", "_")}`;
     stepNodeIds.set(step.id, id);
-    const kind: Bpmn2NodeKind = step.app === "human" || step.app === "approvals" || step.app === "projects"
-      ? "userTask"
-      : step.app === "gateway"
-        ? "exclusiveGateway"
-        : "serviceTask";
+    const kind: Bpmn2NodeKind =
+      step.app === "human" || step.app === "approvals" || step.app === "projects"
+        ? "userTask"
+        : step.app === "gateway"
+          ? "exclusiveGateway"
+          : "serviceTask";
     nodes.push({ id, kind, name: step.name });
   });
 
@@ -478,9 +522,7 @@ export function exportProcessCatalogToBpmn2(process: ProcessCatalogEntry): Bpmn2
     for (let i = 0; i < process.steps.length; i++) {
       const s = process.steps[i]!;
       const curId = stepNodeIds.get(s.id)!;
-      const validTargets = s.transitionsTo
-        .map((t) => stepNodeIds.get(t))
-        .filter((t): t is string => Boolean(t));
+      const validTargets = s.transitionsTo.map((t) => stepNodeIds.get(t)).filter((t): t is string => Boolean(t));
       if (validTargets.length > 0) {
         for (const targetId of validTargets) addFlow(curId, targetId);
       } else if (i + 1 < process.steps.length && process.steps.every((p) => p.transitionsTo.length === 0)) {
@@ -491,7 +533,13 @@ export function exportProcessCatalogToBpmn2(process: ProcessCatalogEntry): Bpmn2
     }
   }
 
-  const xml = renderBpmn2Xml(`Process_${slugifyProcessName(process.slug)}`, process.name, nodes, flows, omittedFeatures);
+  const xml = renderBpmn2Xml(
+    `Process_${slugifyProcessName(process.slug)}`,
+    process.name,
+    nodes,
+    flows,
+    omittedFeatures,
+  );
   return {
     xml,
     partial: true,

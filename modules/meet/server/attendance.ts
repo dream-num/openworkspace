@@ -7,6 +7,16 @@ function csvCell(value: string) {
 }
 
 export function attendanceCsv(rows: AttendanceRow[]) {
-  const lines = rows.map(row => [row.user, row.name, new Date(row.firstJoinedAt).toISOString(), new Date(row.lastLeftAt).toISOString(), String(row.durationMs)].map(csvCell).join(","));
+  const lines = rows.map((row) =>
+    [
+      row.user,
+      row.name,
+      new Date(row.firstJoinedAt).toISOString(),
+      new Date(row.lastLeftAt).toISOString(),
+      String(row.durationMs),
+    ]
+      .map(csvCell)
+      .join(","),
+  );
   return ["participant_id,name,first_join_utc,last_exit_utc,duration_ms", ...lines].join("\r\n") + "\r\n";
 }

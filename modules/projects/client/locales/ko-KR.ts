@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "새 요청",
   "projects.pulse.linked": "연결된 작업",
   "projects.pulse.structure": "프로젝트 레이아웃 재사용",
-  "projects.pulse.structureHelp": "단계, 필드 정의, 보기 레이아웃, 마일스톤을 복사합니다. 멤버, 파일, 승인, 필터, 댓글, 작업은 원본에 유지됩니다.",
+  "projects.pulse.structureHelp":
+    "단계, 필드 정의, 보기 레이아웃, 마일스톤을 복사합니다. 멤버, 파일, 승인, 필터, 댓글, 작업은 원본에 유지됩니다.",
   "projects.pulse.relative": "마일스톤 종료일 기준 조정",
   "projects.pulse.blank": "빈 상태로 시작",
   "projects.pulse.select": "프로젝트 선택",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "업무",
   "projects.pulse.overlap": "겹치는 작업",
   "projects.pulse.duration": "예정 시간",
-  "projects.pulse.unique": "이 선택 범위에서는 각 작업이 한 번씩만 집계됩니다. 예정 시간에는 일정이 지정되지 않은 업무가 제외됩니다.",
+  "projects.pulse.unique":
+    "이 선택 범위에서는 각 작업이 한 번씩만 집계됩니다. 예정 시간에는 일정이 지정되지 않은 업무가 제외됩니다.",
   "projects.pulse.scope": "이 그룹의 프로젝트",
   "projects.pulse.link": "팀 개요",
-  "projects.pulse.shared": "이 프로젝트와 표시되는 종속 프로젝트가 포함됩니다. 이 링크를 공유해도 기존 권한은 유지됩니다.",
+  "projects.pulse.shared":
+    "이 프로젝트와 표시되는 종속 프로젝트가 포함됩니다. 이 링크를 공유해도 기존 권한은 유지됩니다.",
   "projects.pulse.copy": "링크 복사",
   "projects.pulse.copied": "링크 복사됨",
   "projects.pulse.downstream": "종속 작업",
@@ -64,12 +67,14 @@ export default {
   "projects.work.unsaved": "최신 변경 사항이 있습니다. 다시 시도하기 전에 최신 값을 확인하세요.",
   "projects.work.pasteInvalid": "{row, number}행 {column, number}열을 확인하세요. 변경 사항이 저장되지 않았습니다.",
   "projects.collab.only": "게시된 업데이트만",
-  "projects.collab.teamHint": "그룹 구성원은 프로젝트 편집 권한을 받으며 작업을 배정받을 수 있습니다. 채팅과 이메일은 선택 사항입니다.",
+  "projects.collab.teamHint":
+    "그룹 구성원은 프로젝트 편집 권한을 받으며 작업을 배정받을 수 있습니다. 채팅과 이메일은 선택 사항입니다.",
   "projects.collab.team": "실행 팀",
   "projects.collab.direct": "직접 참여자만",
   "projects.collab.room": "토론 공간",
   "projects.collab.choose": "공간 선택",
-  "projects.collab.accessHint": "작업을 배정할 편집자 그룹을 선택하세요. 연결된 공간을 선택해도 채팅에 구성원이 추가되지는 않습니다.",
+  "projects.collab.accessHint":
+    "작업을 배정할 편집자 그룹을 선택하세요. 연결된 공간을 선택해도 채팅에 구성원이 추가되지는 않습니다.",
   "projects.collab.progress": "프로젝트 진행 상황",
   "projects.collab.facts": "전체 {total}개 중 {done}개 완료 · 미완료 {open}개 · 기한 초과 {late}개",
   "projects.collab.waiting": "선행 작업 대기 중인 항목은 {count}개입니다.",
@@ -84,7 +89,8 @@ export default {
   "projects.collab.auto": "자동 정리 · 나만 볼 수 있음",
   "projects.collab.since": "마지막 공유 이후 {done}개 완료",
   "projects.collab.shared": "공유한 진행 상황",
-  "projects.collab.audience": "프로젝트 열람 권한이 있는 모든 사용자가 작성한 내용을 볼 수 있습니다. 체크한 작업은 대기열에서 제외됩니다. 토론 내용은 채팅에 남습니다.",
+  "projects.collab.audience":
+    "프로젝트 열람 권한이 있는 모든 사용자가 작성한 내용을 볼 수 있습니다. 체크한 작업은 대기열에서 제외됩니다. 토론 내용은 채팅에 남습니다.",
   "projects.collab.assist": "AI로 초안 작성",
   "projects.collab.publish": "확인 후 공유",
   "projects.collab.latest": "최신 업데이트만 표시",
@@ -94,7 +100,8 @@ export default {
   "projects.collab.queued": "프로젝트 책임자에게 검토를 요청했습니다. 아직 게시된 내용은 없습니다.",
   "projects.collab.noRoom": "접근할 수 있는 토론 공간이 없습니다. 이 작업은 검토를 위해 제출할 수 있습니다.",
   "projects.collab.history": "활동 내역",
-  "projects.collab.first": "첫 답글을 작성하면 {room}에 작업 링크가 생성됩니다. 공간의 모든 구성원이 토론 내용을 볼 수 있습니다.",
+  "projects.collab.first":
+    "첫 답글을 작성하면 {room}에 작업 링크가 생성됩니다. 공간의 모든 구성원이 토론 내용을 볼 수 있습니다.",
   "projects.collab.visible": "{room}의 모든 구성원이 답글을 볼 수 있습니다.",
   "projects.updates.compose": "진행 상황 공유",
   "projects.updates.noUpdates": "아직 공유된 진행 상황이 없습니다.",
@@ -119,7 +126,8 @@ export default {
   "projects.updates.flow": "Studio에서 비활성 초안 만들기",
   "projects.updates.weekly": "주간 보고서 작성",
   "projects.updates.suggest": "작업 제안",
-  "projects.updates.sources": "AI가 연결된 그룹 대화, 발췌문 및 선택한 회의 작업을 읽습니다. 추가하기 전에 제목을 확인하세요.",
+  "projects.updates.sources":
+    "AI가 연결된 그룹 대화, 발췌문 및 선택한 회의 작업을 읽습니다. 추가하기 전에 제목을 확인하세요.",
   "projects.updates.minutes": "회의록 링크(선택 사항)",
   "projects.work.personal": "나만",
   "projects.work.pasteError": "붙여넣은 값과 표시된 작업 행 수를 확인하세요.",
@@ -504,7 +512,8 @@ export default {
   "projects.scope.event": "일정 선택",
   "projects.scope.calendar": "전체 캘린더",
   "projects.scope.eventHelp": "일정 하나를 연결합니다. 반복 일정을 선택하면 시리즈 전체가 포함됩니다.",
-  "projects.scope.calendarHelp": "이 캘린더의 현재 및 향후 일정을 표시합니다. 각 사용자는 열 수 있는 일정만 볼 수 있습니다.",
+  "projects.scope.calendarHelp":
+    "이 캘린더의 현재 및 향후 일정을 표시합니다. 각 사용자는 열 수 있는 일정만 볼 수 있습니다.",
   "projects.summary.tasks": "작업 상태",
   "projects.summary.approvals": "승인 대기",
   "projects.summary.activity": "커뮤니케이션",
@@ -524,9 +533,11 @@ export default {
   "projects.summary.channelCount": "연결된 회의 기록 {count, number}개",
   "projects.summary.manageSchedule": "일정 관리",
   "projects.secretary.start": "비서와 계획하기",
-  "projects.secretary.prompt": "프로젝트 시작을 도와주세요. 목표를 물어본 뒤 제가 접근할 수 있는 유사한 보관 프로젝트를 찾으세요. 제목, 참여자, 준비 목록과 유용한 워크플로를 제안하세요. 프로젝트를 만들거나 누군가를 초대하기 전에 제안을 보여 주세요.",
+  "projects.secretary.prompt":
+    "프로젝트 시작을 도와주세요. 목표를 물어본 뒤 제가 접근할 수 있는 유사한 보관 프로젝트를 찾으세요. 제목, 참여자, 준비 목록과 유용한 워크플로를 제안하세요. 프로젝트를 만들거나 누군가를 초대하기 전에 제안을 보여 주세요.",
   "projects.secretary.workflow": "비서에게 질문",
-  "projects.secretary.flowPrompt": "이 프로젝트의 워크플로 계획을 도와주세요. 트리거, 단계 및 수신자를 물어보세요. 참조와 권한을 검토한 후 Studio에서 비활성 초안을 만드세요. 활성화 전에 제가 검토하게 해 주세요.",
+  "projects.secretary.flowPrompt":
+    "이 프로젝트의 워크플로 계획을 도와주세요. 트리거, 단계 및 수신자를 물어보세요. 참조와 권한을 검토한 후 Studio에서 비활성 초안을 만드세요. 활성화 전에 제가 검토하게 해 주세요.",
   "projects.watchTarget": "알림 시점",
   "projects.watchChanges": "{name} 변경 시",
   "projects.watchTime": "지정 시간",
@@ -539,7 +550,8 @@ export default {
   "projects.month.today": "오늘",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "일정 기록",
-  "projects.schedule.scope": "현재 보이는 일정을 연결 시점부터 검토하세요. 날짜 또는 보고서나 승인 요청을 제출한 시간을 선택하세요. 시간은 캘린더에 변경 사항이 기록된 시점입니다. 이 보기는 읽기 전용입니다.",
+  "projects.schedule.scope":
+    "현재 보이는 일정을 연결 시점부터 검토하세요. 날짜 또는 보고서나 승인 요청을 제출한 시간을 선택하세요. 시간은 캘린더에 변경 사항이 기록된 시점입니다. 이 보기는 읽기 전용입니다.",
   "projects.schedule.day": "하루가 끝날 때",
   "projects.schedule.moment": "보고서 또는 승인 요청 제출 시점",
   "projects.schedule.all": "모든 변경 사항",
@@ -548,10 +560,12 @@ export default {
   "projects.schedule.skipped": "건너뜀",
   "projects.schedule.unknown": "당시 일정을 확인할 수 없습니다.",
   "projects.schedule.partial": "일부 변경 사항이 누락되었습니다. 캘린더에서 최신 시간을 확인하세요.",
-  "projects.schedule.unavailable": "읽을 수 있는 기록이 없습니다. 지식 기능이 활성화되어 있을 때 로컬 일정 변경이 기록됩니다.",
+  "projects.schedule.unavailable":
+    "읽을 수 있는 기록이 없습니다. 지식 기능이 활성화되어 있을 때 로컬 일정 변경이 기록됩니다.",
   "projects.workspace.members": "조직의 모든 사용자",
   "projects.workspace.shareManager": "관리자",
-  "projects.workspace.allNotice": "조직 내 모든 사용자가 이 프로젝트를 볼 수 있습니다. 파일, 대화 및 승인 권한은 그대로 유지됩니다.",
+  "projects.workspace.allNotice":
+    "조직 내 모든 사용자가 이 프로젝트를 볼 수 있습니다. 파일, 대화 및 승인 권한은 그대로 유지됩니다.",
   "projects.nav.overview": "개요",
   "projects.nav.communication": "커뮤니케이션",
   "projects.nav.people": "액세스 및 공유",
@@ -619,13 +633,15 @@ export default {
   "projects.head.reviewQuestion": "무엇을 배웠나요?",
   "projects.head.reviewLead": "결과를 원래 목표와 비교하고 차이를 설명한 후 다음에 바꿀 점을 정하세요.",
   "projects.head.fallbackTitle": "템플릿 저장됨",
-  "projects.head.fallback": "AI가 사용 가능한 초안을 만들지 못해 프로젝트 기록으로 템플릿을 저장했습니다. 다시 시도하면 별도 파일이 생성됩니다.",
+  "projects.head.fallback":
+    "AI가 사용 가능한 초안을 만들지 못해 프로젝트 기록으로 템플릿을 저장했습니다. 다시 시도하면 별도 파일이 생성됩니다.",
   "projects.head.retry": "AI로 다시 시도",
   "projects.retro.ai": "AI 지원",
   "projects.retro.template": "템플릿",
   "projects.head.reviewTemplate": "AI가 설정되지 않았습니다. 문서에 내 메모와 접근 가능한 프로젝트 기록이 포함됩니다.",
   "projects.head.archiveTitle": "‘{name}’을 보관처리할까요?",
-  "projects.head.archiveBody": "프로젝트가 읽기 전용이 됩니다. 보관함에서 다시 열 수 있습니다. 연결된 파일과 승인은 원래 앱에 남습니다.",
+  "projects.head.archiveBody":
+    "프로젝트가 읽기 전용이 됩니다. 보관함에서 다시 열 수 있습니다. 연결된 파일과 승인은 원래 앱에 남습니다.",
   "projects.head.archiveCounts": "미완료 작업 {tasks, number}개 · 미해결 사항 {issues, number}건",
   "projects.head.archiveNote": "보관 메모(선택 사항)",
   "projects.head.archiveHint": "성과 또는 종료 사유 기록",
@@ -667,7 +683,8 @@ export default {
   "projects.links.copySuccess": "사용 중지된 초안을 자동화에 연결했습니다.",
   "projects.links.flowHint": "워크플로를 연결해도 현재 트리거와 설정은 유지됩니다. Studio에서 관리하세요.",
   "projects.links.referenceHint": "보관된 프로젝트를 선택해 체크리스트를 확인하세요. 필요한 작업만 만드세요.",
-  "projects.links.relatedHint": "이 프로젝트는 연결된 프로젝트에 의존합니다. 각 일정 및 접근 설정은 독립적으로 유지됩니다.",
+  "projects.links.relatedHint":
+    "이 프로젝트는 연결된 프로젝트에 의존합니다. 각 일정 및 접근 설정은 독립적으로 유지됩니다.",
   "projects.links.historyPeople": "이전 참여자",
   "projects.links.workflows": "재사용 가능한 워크플로",
   "projects.links.off": "이 워크플로는 꺼져 있습니다.",
@@ -704,7 +721,8 @@ export default {
   "projects.approval.stamped": "드라이브 버전 {version} · 승인됨",
   "projects.approval.version": "드라이브 버전 {version}",
   "projects.approval.unmapped": "일치하는 드라이브 버전 없음",
-  "projects.approval.filesHelp": "선택한 버전만 참조합니다. 파일 접근 권한은 변경되지 않습니다. 검토자가 파일을 열 수 있는지 확인하세요.",
+  "projects.approval.filesHelp":
+    "선택한 버전만 참조합니다. 파일 접근 권한은 변경되지 않습니다. 검토자가 파일을 열 수 있는지 확인하세요.",
   "projects.approval.changed": "선택한 출처가 변경되었거나 사용할 수 없습니다. 양식을 다시 열어 선택을 확인하세요.",
   "projects.approval.state.pending": "대기 중",
   "projects.approval.state.returned": "수정 요청으로 반려",
@@ -734,7 +752,8 @@ export default {
   "projects.team.noGroups": "사용 가능한 다른 그룹 없음",
   "projects.team.create": "프로젝트 그룹 만들기",
   "projects.team.name": "그룹 이름",
-  "projects.team.initial": "이 비공개 그룹은 이해관계자 {count, number}명으로 시작합니다. 이후 프로젝트가 변경되어도 구성원은 바뀌지 않습니다.",
+  "projects.team.initial":
+    "이 비공개 그룹은 이해관계자 {count, number}명으로 시작합니다. 이후 프로젝트가 변경되어도 구성원은 바뀌지 않습니다.",
   "projects.team.chat": "채팅 스페이스를 만들고 그룹 구성원 동기화",
   "projects.team.mail": "그룹 이메일 사용",
   "projects.team.address": "그룹 이메일 주소(선택 사항)",
@@ -748,7 +767,8 @@ export default {
   "projects.team.welcome": "{name}에 오신 것을 환영합니다. 이 그룹에서 프로젝트를 논의하고 소식을 공유하세요.",
   "projects.team.restricted": "그룹을 사용할 수 없거나 제한됨",
   "projects.team.members": "구성원 {count, number}명",
-  "projects.team.duplicate": "표시되는 그룹이 이미 이 이름 또는 이메일을 사용합니다. 해당 그룹을 연결하거나 다른 이름과 주소를 선택하세요.",
+  "projects.team.duplicate":
+    "표시되는 그룹이 이미 이 이름 또는 이메일을 사용합니다. 해당 그룹을 연결하거나 다른 이름과 주소를 선택하세요.",
   "projects.team.linkFailed": "{name} 그룹을 만들었습니다. 기존 그룹 연결을 사용해 이 프로젝트에 연결하세요.",
   "projects.team.chatFailed": "그룹을 만들었습니다. 다시 시도하기 전에 그룹 설정에서 채팅 스페이스를 확인하세요.",
   "projects.team.notificationFailed": "그룹을 만들었습니다. 그룹 토론에서 환영 메시지가 게시되었는지 확인하세요.",
@@ -765,7 +785,8 @@ export default {
   "projects.context.choose": "프로젝트 선택",
   "projects.context.change": "프로젝트 변경",
   "projects.communication.saved": "{project}의 커뮤니케이션에 추가했습니다.",
-  "projects.communication.privacy": "여기 보이는 텍스트만 저장합니다. 프로젝트 구성원이 보려면 원본에 대한 접근 권한이 필요합니다. 첨부파일과 다른 메시지는 제외됩니다.",
+  "projects.communication.privacy":
+    "여기 보이는 텍스트만 저장합니다. 프로젝트 구성원이 보려면 원본에 대한 접근 권한이 필요합니다. 첨부파일과 다른 메시지는 제외됩니다.",
   "projects.communication.noText": "텍스트가 있는 메시지나 댓글을 선택하세요.",
   "projects.communication.none": "추가할 수 있는 활성 프로젝트가 없습니다.",
   "projects.communication.browse": "프로젝트로 이동",
@@ -802,7 +823,8 @@ export default {
   "projects.panel.add.reference": "이전 프로젝트 선택",
   "projects.panel.add.flow": "워크플로 연결",
   "projects.panel.empty.progress": "연결된 작업, 캘린더 또는 일정이 없습니다.",
-  "projects.panel.empty.communication": "채팅 메시지, 이메일 단락, 문서 댓글에서 ‘프로젝트에 추가’를 선택해 여기에 인용을 저장하세요.",
+  "projects.panel.empty.communication":
+    "채팅 메시지, 이메일 단락, 문서 댓글에서 ‘프로젝트에 추가’를 선택해 여기에 인용을 저장하세요.",
   "projects.panel.empty.related": "연결된 종속 항목이 없습니다. 각 프로젝트의 일정과 접근 설정은 독립적입니다.",
   "projects.panel.empty.automation": "연결된 워크플로가 없습니다. 연결해도 설정과 트리거는 변경되지 않습니다.",
   "projects.panel.empty.reference": "보관된 프로젝트를 선택해 준비 목록과 재사용 가능한 워크플로를 확인하세요.",
@@ -848,7 +870,8 @@ export default {
   "projects.panel.check.flows": "워크플로 및 트리거 검토",
   "projects.panel.precedent": "이전 수 · {count}",
   "projects.panel.noCopy": "이 수치를 계획에 활용하세요. 사람, 비공개 콘텐츠, 권한은 원래 프로젝트에 남습니다.",
-  "projects.panel.flowCopyNotice": "사본은 비활성 상태로 시작합니다. 활성화하기 전에 Studio에서 모든 단계, 수신자 및 리소스를 확인하세요.",
+  "projects.panel.flowCopyNotice":
+    "사본은 비활성 상태로 시작합니다. 활성화하기 전에 Studio에서 모든 단계, 수신자 및 리소스를 확인하세요.",
   "projects.panel.copyFlow": "비활성 초안으로 복사",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "보관 메모 · {note}",
@@ -995,7 +1018,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "검증된 출처 {count, number}개",
   "projects.workspace.shareButton": "공유",
   "projects.workspace.shareHeading": "프로젝트 공유",
-  "projects.workspace.shareLead": "이 프로젝트에만 액세스 권한이 적용됩니다. 파일, 메시지, 승인 항목에는 각각 기존 권한이 유지됩니다.",
+  "projects.workspace.shareLead":
+    "이 프로젝트에만 액세스 권한이 적용됩니다. 파일, 메시지, 승인 항목에는 각각 기존 권한이 유지됩니다.",
   "projects.workspace.shareTabUser": "사용자",
   "projects.workspace.shareTabGroup": "그룹",
   "projects.workspace.shareTabDepartment": "부서",
@@ -1071,5 +1095,5 @@ export default {
   "projects.desk.tasksLeft": "{count, plural, other {할 일 #개 남음}}",
   "projects.desk.today": "오늘",
   "projects.widget.progress.description": "프로젝트의 진행 정도와 각 현황, 앞으로 3개월의 마일스톤을 보여 줍니다.",
-  "projects.widget.progress.label": "프로젝트"
+  "projects.widget.progress.label": "프로젝트",
 };

@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
 import { actions, menuItem, row, saved, side, startEmpty, tool } from "./support/workspace";
 
@@ -27,9 +28,13 @@ async function checkPhoneImport(page: Page, kind: string) {
   await expect(dialog.getByRole("tab", { name: "Upload" })).toHaveAttribute("aria-selected", "true");
   await expect(dialog.getByRole("button", { name: /^Import as new / })).toBeDisabled();
   if (kind === "sheet") {
-    await dialog.locator('input[type="file"]').setInputFiles({ name: "phone.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Count\nCards,42\n") });
+    await dialog
+      .locator('input[type="file"]')
+      .setInputFiles({ name: "phone.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Count\nCards,42\n") });
     await dialog.getByRole("button", { name: "Import as new spreadsheet" }).tap();
-    await expect(page.getByRole("status").getByRole("button", { name: "Open in new tab" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("status").getByRole("button", { name: "Open in new tab" })).toBeVisible({
+      timeout: 30_000,
+    });
   } else {
     await dialog.getByRole("button", { name: "Cancel" }).tap();
   }
@@ -79,7 +84,9 @@ test("MW2 opens a spreadsheet's version history in Univer's phone interface", as
   expect(errors).toEqual([]);
 });
 
-test("MW2 leaves a document's version history off a phone, where Univer has no mobile part for it", async ({ page }) => {
+test("MW2 leaves a document's version history off a phone, where Univer has no mobile part for it", async ({
+  page,
+}) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/#/doc");
@@ -100,7 +107,10 @@ test("MW2 edits a PDF on a phone and restores its pages after reopening", async 
   await checkPhoneImport(page, "pdf");
   const overview = shell.locator('[data-pdf-page-overview="true"]');
   await expect(overview).toBeVisible();
-  await measure(page, { pdfOverview: overview, pdfPage: overview.getByRole("button", { name: "Page 1", exact: true }) });
+  await measure(page, {
+    pdfOverview: overview,
+    pdfPage: overview.getByRole("button", { name: "Page 1", exact: true }),
+  });
   await overview.getByRole("button", { name: "Page 1", exact: true }).tap();
   await expect(overview).toBeHidden();
   // The PDF's own toolbar is back: its More actions, not the shell's, which holds File › Agent changes on a phone.
@@ -123,7 +133,8 @@ test("MW2 applies PDF editing and printing changes while the phone viewer stays 
   const file = await make(owner, "pdf", "Shared phone PDF");
   try {
     const readerId = (await (await reader.request.get(api("session"))).json()).principal.user.id;
-    const grant = (role: "editor" | "viewer") => call(owner, "drive.access.grant", { id: file, subject: { kind: "user", id: readerId }, role });
+    const grant = (role: "editor" | "viewer") =>
+      call(owner, "drive.access.grant", { id: file, subject: { kind: "user", id: readerId }, role });
     await grant("editor");
     await reader.setViewportSize({ width: 390, height: 844 });
     await visit(reader, `#/file/${file}`);
@@ -144,9 +155,14 @@ test("MW2 applies PDF editing and printing changes while the phone viewer stays 
     await zoom.click();
     await expect(reader.getByText("Print", { exact: true })).toBeVisible();
 
-    const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", { id: file });
+    const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", {
+      id: file,
+    });
     await call(owner, "drive.access.settings.update", {
-      id: file, key: "take_out", value: "editor", expectedVersion: settings.find(setting => setting.key === "take_out")!.version,
+      id: file,
+      key: "take_out",
+      value: "editor",
+      expectedVersion: settings.find((setting) => setting.key === "take_out")!.version,
     });
     await expect(reader.getByText("Fit width", { exact: true })).toBeHidden({ timeout: 30_000 });
     await zoom.click();
@@ -188,8 +204,13 @@ test("a person can ask for the desktop arrangement on a phone", async ({ page })
   await expect.poll(() => page.evaluate(() => localStorage.getItem("open-workspace:form-factor"))).toBeNull();
 });
 
-test("search and the account menu remain reachable without a project switcher in both phone layouts", async ({ page, request }) => {
-  const project = await tool(request, "projects_project_create", { title: "Customer support renewal and contract review" });
+test("search and the account menu remain reachable without a project switcher in both phone layouts", async ({
+  page,
+  request,
+}) => {
+  const project = await tool(request, "projects_project_create", {
+    title: "Customer support renewal and contract review",
+  });
   try {
     await page.goto("/?pack=google#/sheet");
     for (const layout of ["Desktop version", "Mobile version"]) {
@@ -198,10 +219,22 @@ test("search and the account menu remain reachable without a project switcher in
         const menu = page.getByRole("button", { name: "Main menu" });
         const logo = page.getByRole("link", { name: "Sheets home" });
         const search = page.getByRole("search");
-        await expect.poll(async () => {
-          const [button, mark, field] = await Promise.all([menu.boundingBox(), logo.boundingBox(), search.boundingBox()]);
-          return button && mark && field && button.x + button.width <= mark.x && (mark.y + mark.height <= field.y || mark.x + mark.width <= field.x);
-        }).toBe(true);
+        await expect
+          .poll(async () => {
+            const [button, mark, field] = await Promise.all([
+              menu.boundingBox(),
+              logo.boundingBox(),
+              search.boundingBox(),
+            ]);
+            return (
+              button &&
+              mark &&
+              field &&
+              button.x + button.width <= mark.x &&
+              (mark.y + mark.height <= field.y || mark.x + mark.width <= field.x)
+            );
+          })
+          .toBe(true);
         await expect(page.getByRole("button", { name: "Active Project" })).toHaveCount(0);
         await menu.tap();
         const drawer = page.getByRole("navigation", { name: "Main menu" });
@@ -223,25 +256,45 @@ async function measure(page: Page, elements: Record<string, Locator>) {
   const measurements: Record<string, unknown> = {};
   for (const [name, locator] of Object.entries(elements)) {
     await test.info().attach(`phone-${name}.png`, { body: await locator.screenshot(), contentType: "image/png" });
-    measurements[name] = await locator.evaluate(element => {
+    measurements[name] = await locator.evaluate((element) => {
       const { x, y, width, height } = element.getBoundingClientRect();
       const style = getComputedStyle(element);
-      return { x, y, width, height, radius: style.borderRadius, padding: style.padding, color: style.color,
-        background: style.backgroundColor, font: style.fontFamily, fontSize: style.fontSize, lineHeight: style.lineHeight };
+      return {
+        x,
+        y,
+        width,
+        height,
+        radius: style.borderRadius,
+        padding: style.padding,
+        color: style.color,
+        background: style.backgroundColor,
+        font: style.fontFamily,
+        fontSize: style.fontSize,
+        lineHeight: style.lineHeight,
+      };
     });
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize()!.width);
-  await test.info().attach("phone-layout", { body: JSON.stringify(measurements, null, 2), contentType: "application/json" });
+  await test
+    .info()
+    .attach("phone-layout", { body: JSON.stringify(measurements, null, 2), contentType: "application/json" });
 }
 
-test("MW1 Drive searches, creates and opens a folder with one tap, and renames it from the file menu", async ({ page }) => {
+test("MW1 Drive searches, creates and opens a folder with one tap, and renames it from the file menu", async ({
+  page,
+}) => {
   await page.goto("/");
   const menu = page.getByRole("button", { name: "Main menu" });
   const search = page.getByRole("searchbox", { name: "Search in Drive" });
   const create = page.getByRole("button", { name: "New", exact: true });
   const sample = row(page, "Project brief");
   await expect(sample).toBeVisible();
-  await measure(page, { search: page.getByRole("search"), create, row: sample, actions: actions(page, "Project brief") });
+  await measure(page, {
+    search: page.getByRole("search"),
+    create,
+    row: sample,
+    actions: actions(page, "Project brief"),
+  });
   await menu.tap();
   const drawer = page.getByRole("dialog", { name: "Main menu" });
   await expect(drawer).toBeVisible();
@@ -275,7 +328,11 @@ test("MW1 Drive searches, creates and opens a folder with one tap, and renames i
   await expect(row(page, "Renamed by phone")).toBeVisible();
 });
 
-for (const [kind, sample, noun] of [["doc", "Project brief", "document"], ["sheet", "Roadmap", "spreadsheet"], ["slide", "Studio portfolio", "presentation"]]) {
+for (const [kind, sample, noun] of [
+  ["doc", "Project brief", "document"],
+  ["sheet", "Roadmap", "spreadsheet"],
+  ["slide", "Studio portfolio", "presentation"],
+]) {
   test(`MW1 ${kind} home searches a real file and offers its menu, drawer, templates and New`, async ({ page }) => {
     await page.goto(`/#/${kind}`);
     const search = page.getByRole("searchbox", { name: "Search", exact: true });
@@ -288,7 +345,10 @@ for (const [kind, sample, noun] of [["doc", "Project brief", "document"], ["shee
     await search.fill(sample);
     await expect(file).toBeVisible();
     await page.getByRole("button", { name: "Clear search" }).tap();
-    await file.locator("..").getByRole("button", { name: /^Actions for / }).tap();
+    await file
+      .locator("..")
+      .getByRole("button", { name: /^Actions for / })
+      .tap();
     await page.getByRole("button", { name: "Rename", exact: true }).tap();
     await expect(page.getByRole("dialog")).toBeVisible();
     await page.getByRole("button", { name: "Cancel", exact: true }).tap();
@@ -325,7 +385,9 @@ test("MW1 keeps a phone's layout choice across rotation and apart from the deskt
   await expect(page.locator(".ph-list-row").first()).toBeVisible();
 });
 
-test("Docs and Slides switch between review and editing controls as a phone user's role changes", async ({ browser }) => {
+test("Docs and Slides switch between review and editing controls as a phone user's role changes", async ({
+  browser,
+}) => {
   test.setTimeout(150_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [, owner, reader] = accounts;
@@ -336,10 +398,13 @@ test("Docs and Slides switch between review and editing controls as a phone user
     const { principal } = await (await reader.request.get(api("session"))).json();
     for (const kind of ["doc", "slide"]) {
       const { id } = await call<{ id: string }>(owner, "office.document.create", {
-        kind, name: `Phone review ${kind}`, ...(kind === "doc" ? { text: paragraph } : {}),
+        kind,
+        name: `Phone review ${kind}`,
+        ...(kind === "doc" ? { text: paragraph } : {}),
       });
       files.push(id);
-      const grant = (role: string) => call(owner, "drive.access.grant", { id, subject: { kind: "user", id: principal.user.id }, role });
+      const grant = (role: string) =>
+        call(owner, "drive.access.grant", { id, subject: { kind: "user", id: principal.user.id }, role });
       await grant("viewer");
       await visit(reader, `#/file/${id}`);
       await saved(reader);
@@ -352,7 +417,10 @@ test("Docs and Slides switch between review and editing controls as a phone user
       await expect(comment).toBeEnabled();
       if (kind === "doc") {
         await reader.bringToFront();
-        await host.locator("canvas:visible").last().click({ position: { x: 170, y: 85 } });
+        await host
+          .locator("canvas:visible")
+          .last()
+          .click({ position: { x: 170, y: 85 } });
         // Anchor the comment to a word in Docs, as in the desktop collaboration test. Select All can target the page.
         await expect(host.locator("[contenteditable]:focus")).toHaveCount(1);
         for (const _ of paragraph) await reader.keyboard.press("ArrowLeft");
@@ -362,7 +430,9 @@ test("Docs and Slides switch between review and editing controls as a phone user
         await expect(submit).toBeVisible();
         await reader.keyboard.type("Please review from my phone");
         await submit.click();
-        await expect(reader.getByText("Please review from my phone", { exact: true }).filter({ visible: true }).first()).toBeVisible();
+        await expect(
+          reader.getByText("Please review from my phone", { exact: true }).filter({ visible: true }).first(),
+        ).toBeVisible();
       }
       await grant("editor");
       await expect(reader.getByRole("button", { name: "Print", exact: true })).toHaveCount(0);

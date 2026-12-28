@@ -103,7 +103,12 @@ export const calendarCoexistenceMigrations: readonly Migration[] = [
     sqlite: migration711("INTEGER"),
     postgres: migration711("BIGINT"),
   },
-  { id: 836, name: "calendar: member-opted-in Google meeting synchronization identities", sqlite: googleEventLinks, postgres: googleEventLinks },
+  {
+    id: 836,
+    name: "calendar: member-opted-in Google meeting synchronization identities",
+    sqlite: googleEventLinks,
+    postgres: googleEventLinks,
+  },
 ];
 
 export const calendarCoexistenceTables = [
@@ -147,7 +152,9 @@ export function calendarProviderConnectionValues(record: CalendarProviderConnect
   ];
 }
 
-export function calendarProviderConnectionFromRow(row: CalendarProviderConnectionRow): CalendarProviderConnectionRecord {
+export function calendarProviderConnectionFromRow(
+  row: CalendarProviderConnectionRow,
+): CalendarProviderConnectionRecord {
   return {
     id: row.id,
     workspace: row.workspace_id,
@@ -259,10 +266,25 @@ export interface GoogleEventLinkRow {
 }
 
 export function googleEventLinkFromRow(row: GoogleEventLinkRow): GoogleEventLink {
-  return { workspace: row.workspace_id, accountId: row.account_id, eventId: row.event_id, googleId: row.google_id,
-    etag: row.etag, version: row.event_version, cancelRequested: Boolean(row.cancel_requested) };
+  return {
+    workspace: row.workspace_id,
+    accountId: row.account_id,
+    eventId: row.event_id,
+    googleId: row.google_id,
+    etag: row.etag,
+    version: row.event_version,
+    cancelRequested: Boolean(row.cancel_requested),
+  };
 }
 
 export function googleEventLinkValues(link: GoogleEventLink) {
-  return [link.workspace, link.accountId, link.eventId, link.googleId, link.etag, link.version, link.cancelRequested ? 1 : 0];
+  return [
+    link.workspace,
+    link.accountId,
+    link.eventId,
+    link.googleId,
+    link.etag,
+    link.version,
+    link.cancelRequested ? 1 : 0,
+  ];
 }

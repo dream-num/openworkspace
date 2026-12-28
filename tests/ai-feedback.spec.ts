@@ -1,11 +1,20 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Browser, BrowserContext, Page } from "@playwright/test";
 import { configureMinutes } from "../apps/api/src/minutes.testing.ts";
 import { finishedRecording } from "../apps/api/src/transcription.testing.ts";
 import { openWorkspaceDatabase } from "../platform/database/src/open.ts";
-import { api as accountsApi, call as accountsCall, closeAccounts, PAGE as ACCOUNTS_PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import {
+  api as accountsApi,
+  call as accountsCall,
+  closeAccounts,
+  PAGE as ACCOUNTS_PAGE,
+  prepareAccounts,
+  visit,
+  workIn,
+} from "./support/accounts";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run.ts";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
@@ -42,7 +51,9 @@ async function captureShot(page: Page, name: string) {
 
 async function ensureAllHoursWorking(page: Page) {
   const list = await accountsCall<{ id: string; version: number }[]>(page, "calendar.businesscalendar.list", {});
-  const session = await (await page.request.get(accountsApi("session"))).json() as { principal: { user: { id: string } } };
+  const session = (await (await page.request.get(accountsApi("session"))).json()) as {
+    principal: { user: { id: string } };
+  };
   const mine = list.find((c) => c.id === `person:${session.principal.user.id}`);
   await accountsCall(page, "calendar.workinghours.save", {
     expectedVersion: mine?.version ?? 0,
@@ -65,7 +76,12 @@ async function clearCopilotSessions(page: Page) {
 
 const madePassword = () => `${randomBytes(24).toString("base64url")}A1!`;
 
-async function inviteSignedInMember(browser: Browser, admin: Page, email: string, name: string): Promise<{
+async function inviteSignedInMember(
+  browser: Browser,
+  admin: Page,
+  email: string,
+  name: string,
+): Promise<{
   page: Page;
   context: BrowserContext;
   userId: string;
@@ -83,7 +99,9 @@ async function inviteSignedInMember(browser: Browser, admin: Page, email: string
     headers: { origin: ACCOUNTS_PAGE },
   });
   expect(created.ok(), await created.text()).toBe(true);
-  const session = await (await page.request.get(accountsApi("session"))).json() as { principal: { user: { id: string } } };
+  const session = (await (await page.request.get(accountsApi("session"))).json()) as {
+    principal: { user: { id: string } };
+  };
   return { page, context, userId: session.principal.user.id };
 }
 
@@ -97,7 +115,9 @@ const ALL_SEVEN_REASONS = [
   "Other",
 ] as const;
 
-test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & Rollouts, My Learning opt-out/delete, and no-model gating", async ({ browser }) => {
+test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & Rollouts, My Learning opt-out/delete, and no-model gating", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const stub = await startModelStub();
   const accounts = await prepareAccounts(browser);
@@ -146,7 +166,9 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
 
     // Put Ada in a small Sales department (1 member -> strictly < 5 for S.1 suppression check!). Grace stays outside Sales.
     const salesDeptName = `Sales ${stamp}`;
-    const salesDept = await accountsCall<{ id: string }>(hedy, "organization.department.create", { name: salesDeptName });
+    const salesDept = await accountsCall<{ id: string }>(hedy, "organization.department.create", {
+      name: salesDeptName,
+    });
     await accountsCall(hedy, "organization.member.departments.set", {
       userId: salesMember.userId,
       primaryDepartmentId: salesDept.id,
@@ -188,7 +210,9 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     // Verify Level 2 quiet controls render with muted opacity before interaction.
     const firstControls = firstTurn.getByTestId("ai-feedback-controls");
     await expect(firstControls).toBeVisible();
-    const idleOpacity = await firstControls.locator(".ow-fb-row").evaluate((el) => parseFloat(getComputedStyle(el).opacity));
+    const idleOpacity = await firstControls
+      .locator(".ow-fb-row")
+      .evaluate((el) => parseFloat(getComputedStyle(el).opacity));
     expect(idleOpacity).toBeLessThan(0.95);
 
     // Single click on "Good" records immediately, asks nothing more, and displays acknowledgement.
@@ -222,11 +246,21 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     await captureShot(ada, "bp69-level2-copilot-light.png");
 
     // Verify dark mode contrast & layout for quiet controls + Bad chips!
-    await ada.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
-    await expect.poll(async () => badPanel.getByTestId("ai-feedback-note").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(19, 19, 20)");
-    await expect.poll(async () => secondControls.getByTestId("ai-feedback-bad").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(8, 66, 160)");
+    await ada.evaluate(() => {
+      document.documentElement.dataset.theme = "dark";
+    });
+    await expect
+      .poll(async () => badPanel.getByTestId("ai-feedback-note").evaluate((el) => getComputedStyle(el).backgroundColor))
+      .toBe("rgb(19, 19, 20)");
+    await expect
+      .poll(async () =>
+        secondControls.getByTestId("ai-feedback-bad").evaluate((el) => getComputedStyle(el).backgroundColor),
+      )
+      .toBe("rgb(8, 66, 160)");
     await captureShot(ada, "bp69-level2-copilot-dark.png");
-    await ada.evaluate(() => { delete document.documentElement.dataset.theme; });
+    await ada.evaluate(() => {
+      delete document.documentElement.dataset.theme;
+    });
 
     await badPanel.getByTestId("ai-feedback-submit-details").click();
     await expect(badPanel).toBeHidden();
@@ -240,21 +274,17 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     await expect(secondControls.getByTestId("ai-feedback-bad-panel")).toHaveCount(0);
 
     // Verify strictly 2 explicit records (1 good, 1 refined bad with note — zero double-counting!) + 1 implicit copied signal.
-    const adaExplicit = await accountsCall<{ items: { id: string; verdict?: string; reasons: string[]; note?: string }[] }>(
-      ada,
-      "copilot.feedback.list",
-      { includeImplicit: false },
-    );
+    const adaExplicit = await accountsCall<{
+      items: { id: string; verdict?: string; reasons: string[]; note?: string }[];
+    }>(ada, "copilot.feedback.list", { includeImplicit: false });
     expect(adaExplicit.items).toHaveLength(2);
     const savedBad = adaExplicit.items.find((item) => item.verdict === "bad");
     expect(savedBad?.reasons).toEqual(expect.arrayContaining(["inaccurate", "out_of_date"]));
     expect(savedBad?.note).toBe(badNote);
 
-    const adaAll = await accountsCall<{ items: { implicitSignal?: string }[] }>(
-      ada,
-      "copilot.feedback.list",
-      { includeImplicit: true },
-    );
+    const adaAll = await accountsCall<{ items: { implicitSignal?: string }[] }>(ada, "copilot.feedback.list", {
+      includeImplicit: true,
+    });
     expect(adaAll.items.some((item) => item.implicitSignal === "copied")).toBe(true);
 
     // =========================================================================
@@ -327,14 +357,18 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     await expect(relRow).toContainText("Replay passed");
 
     const rolloutCard = releasesRegion.getByRole("region", { name: "Department rollout & A/B experiment" });
-    await rolloutCard.getByRole("combobox", { name: "Choose a replay-passed release" }).selectOption({ label: `v1 · ${relName}` });
+    await rolloutCard
+      .getByRole("combobox", { name: "Choose a replay-passed release" })
+      .selectOption({ label: `v1 · ${relName}` });
     await rolloutCard.getByRole("combobox", { name: "Department" }).selectOption(salesDept.id);
     await rolloutCard.getByTestId("rollout-max-bad-feedback-rate").fill("25");
     await rolloutCard.getByRole("button", { name: "Start rollout" }).click();
     const offerBanner = rolloutCard.getByTestId("rollout-feedback-offer");
     await expect(offerBanner).toBeVisible();
     await offerBanner.getByTestId("rollout-start-feedback-request").click();
-    await expect(releasesRegion.getByRole("status")).toContainText("Targeted feedback request started for the rollout departments.");
+    await expect(releasesRegion.getByRole("status")).toContainText(
+      "Targeted feedback request started for the rollout departments.",
+    );
 
     // Return to Admin Learning and accept the candidate evaluation case for M.4 sandbox replay!
     await visit(hedy, "#/admin/p/models.ai/learning");
@@ -343,7 +377,9 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     const candItem2 = candidatesCard2.locator(".md-fb-candidate", { hasText: badNote });
     await expect(candItem2).toBeVisible();
     await candItem2.getByTestId("feedback-candidate-accept").click();
-    await expect(learningAcceptRegion.getByRole("status")).toContainText("Candidate accepted for sandbox replay checks.");
+    await expect(learningAcceptRegion.getByRole("status")).toContainText(
+      "Candidate accepted for sandbox replay checks.",
+    );
     await candidatesCard2.getByLabel("Status").selectOption("accepted");
     await expect(candidatesCard2.locator(".md-fb-candidate", { hasText: badNote })).toBeVisible();
 
@@ -436,7 +472,9 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
     const adaSide3 = ada.getByRole("complementary", { name: /^Ask / });
     await adaSide3.getByRole("textbox", { name: /^Ask / }).fill("Confirm quiet controls");
     await adaSide3.getByRole("button", { name: "Send", exact: true }).click();
-    await expect(adaSide3.locator(".cp-turn").first()).toContainText("Opted-out member still gets quiet Level 2 controls.");
+    await expect(adaSide3.locator(".cp-turn").first()).toContainText(
+      "Opted-out member still gets quiet Level 2 controls.",
+    );
     await expect(adaSide3.getByTestId("ai-feedback-controls").first()).toBeVisible();
     await expect(adaSide3.getByTestId("ai-feedback-request-bar")).toHaveCount(0);
 
@@ -521,26 +559,45 @@ test("BP69: quiet Level 2 controls, targeted Level 3 requests, Admin Learning & 
   }
 });
 
-test("BP69: quiet Level 2 feedback controls and Level 3 inline banner work on Meeting Minutes summaries", async ({ page }) => {
+test("BP69: quiet Level 2 feedback controls and Level 3 inline banner work on Meeting Minutes summaries", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
-  const server = await freshServer(CORE + ",files,drive,office,exchange,rtc,meet,recording,transcription,minutes,models,copilot", "embedded");
+  const server = await freshServer(
+    CORE + ",files,drive,office,exchange,rtc,meet,recording,transcription,minutes,models,copilot",
+    "embedded",
+  );
   const stub = await startModelStub();
-  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", { directory: server.data, url: server.databaseUrl });
+  const db = await openWorkspaceDatabase(server.databaseUrl ? "postgres" : "sqlite", {
+    directory: server.data,
+    url: server.databaseUrl,
+  });
   try {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect.poll(async () => Boolean((await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id)).toBe(true);
+    await expect
+      .poll(async () =>
+        Boolean(
+          (await (await page.request.get(server.origin + "/workspace-api/session")).json()).principal?.workspace?.id,
+        ),
+      )
+      .toBe(true);
     const { principal } = await (await page.request.get(server.origin + "/workspace-api/session")).json();
     const { id } = await finishedRecording(db, server.blobs, principal.user.id, principal.workspace.id);
     const capture = await db.recordings.get(principal.workspace.id, id);
     expect(capture).toBeTruthy();
-    await db.recordings.atomically((store) => store.put({
-      ...capture!,
-      revision: capture!.revision + 1,
-      startedAt: Date.parse("2026-03-08T07:30:00Z"),
-      originTimeZone: "UTC",
-    }, capture!.revision));
+    await db.recordings.atomically((store) =>
+      store.put(
+        {
+          ...capture!,
+          revision: capture!.revision + 1,
+          startedAt: Date.parse("2026-03-08T07:30:00Z"),
+          originTimeZone: "UTC",
+        },
+        capture!.revision,
+      ),
+    );
 
     const callLocal = async (name: string, data: object = {}) => {
       const result = await page.request.post(server.origin + "/workspace-api/capabilities/" + name, {
@@ -583,22 +640,37 @@ test("BP69: quiet Level 2 feedback controls and Level 3 inline banner work on Me
     await page.request.post(fixture + "script", {
       data: {
         model: "whisper-1",
-        responses: [{
-          transcript: {
-            text: "Approve the Q4 vendor budget tomorrow.",
-            language: "en",
-            duration: 0.12,
-            segments: [{ type: "transcript.text.segment", id: "a", start: 0.01, end: 0.10, speaker: "A", text: "Approve the Q4 vendor budget tomorrow." }],
+        responses: [
+          {
+            transcript: {
+              text: "Approve the Q4 vendor budget tomorrow.",
+              language: "en",
+              duration: 0.12,
+              segments: [
+                {
+                  type: "transcript.text.segment",
+                  id: "a",
+                  start: 0.01,
+                  end: 0.1,
+                  speaker: "A",
+                  text: "Approve the Q4 vendor budget tomorrow.",
+                },
+              ],
+            },
           },
-        }],
+        ],
       },
     });
     await page.request.post(fixture + "script", {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({ items: [{ kind: "decision", text: "Approved Q4 vendor budget", segments: ["mic-1:0"], due: null }] }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              items: [{ kind: "decision", text: "Approved Q4 vendor budget", segments: ["mic-1:0"], due: null }],
+            }),
+          },
+        ],
       },
     });
 

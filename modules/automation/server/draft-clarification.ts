@@ -2,7 +2,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 
 // Stable reasons cross HTTP and MCP. Never echo lookup results, private IDs or generated expressions.
 const guidance = {
-  history: "Give one valid day and one optional knowledge cutoff for a read-only workspace history query. Check current records separately before acting.",
+  history:
+    "Give one valid day and one optional knowledge cutoff for a read-only workspace history query. Check current records separately before acting.",
   effects: "Describe which actions may change data and which results should only be displayed.",
   schedule: "Give a supported daily, weekly or monthly schedule with one valid local time.",
   source: "Specify one published record type with an enabled connection you can access.",
@@ -15,6 +16,8 @@ const guidance = {
 
 export function clarify(reason: keyof typeof guidance, message = guidance[reason]): never {
   throw new WorkspaceError("precondition_failed", message, {
-    detail: { draftNeeds: reason }, hint: guidance[reason], retryable: false,
+    detail: { draftNeeds: reason },
+    hint: guidance[reason],
+    retryable: false,
   });
 }

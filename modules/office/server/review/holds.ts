@@ -4,11 +4,12 @@ import { WORKTREES_OFFERED } from "@open-workspace/core/office-review";
 import {
   PENDING_CHANGES_AUTONOMOUS_SETTING,
   PENDING_CHANGES_OWN_REQUESTS_SETTING,
-  type PendingChangeMode,
 } from "@open-workspace/core/pending-changes";
+import type { PendingChangeMode } from "@open-workspace/core/pending-changes";
 import { agentCall } from "@open-workspace/server-core/agents";
 import { isInOwnConversation, isInQueuedOwnConversation } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { DocumentReview } from "@open-workspace/server-core/document-review";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Tasks } from "@open-workspace/server-core/tasks";
@@ -58,16 +59,23 @@ export function isAutonomousOrAgentCall(context: ExecutionContext): boolean {
 }
 
 /** Whether the organization offers worktrees, by its "Offer worktrees" switch. */
-export const worktreesOffered = (configuration: Pick<ConfigurationService, "value"> | undefined) =>
-  async (workspace: string) => await configuration?.value<boolean>(WORKTREES_OFFERED, placesOf(workspace)) === true;
+export const worktreesOffered =
+  (configuration: Pick<ConfigurationService, "value"> | undefined) => async (workspace: string) =>
+    (await configuration?.value<boolean>(WORKTREES_OFFERED, placesOf(workspace))) === true;
 
 /** The refusal of a held change where the organization offers no worktrees. */
-export const worktreesNotOffered = () => new WorkspaceError("not_enabled",
-  "This organization does not offer worktrees; turn it on or turn off review for the document. Agent changes to this document are reviewed in a worktree, and none can be kept now.",
-  { detail: { resolution: "not_enabled", review: "required" } });
+export const worktreesNotOffered = () =>
+  new WorkspaceError(
+    "not_enabled",
+    "This organization does not offer worktrees; turn it on or turn off review for the document. Agent changes to this document are reviewed in a worktree, and none can be kept now.",
+    { detail: { resolution: "not_enabled", review: "required" } },
+  );
 
 /** Whether an error is the refusal above, for a way in that reads instead of writing. */
-export const isNotOffered = (error: unknown) => error instanceof WorkspaceError && error.code === "not_enabled" && (error.toBody().detail as { review?: string } | undefined)?.review === "required";
+export const isNotOffered = (error: unknown) =>
+  error instanceof WorkspaceError &&
+  error.code === "not_enabled" &&
+  (error.toBody().detail as { review?: string } | undefined)?.review === "required";
 
 export function reviewHolds(
   repository: Pick<ReviewRepository, "review">,
@@ -91,18 +99,22 @@ export function reviewHolds(
 
     // 1. Document strict "Agent changes need review" setting overrides everything (including own requests).
     if (await strictlyHeld(context, file)) {
-      if (offered && !await offered(context.workspace)) throw worktreesNotOffered();
+      if (offered && !(await offered(context.workspace))) throw worktreesNotOffered();
       return true;
     }
 
     // 2. Without organization worktrees enabled (or when configuration is not wired), do not hold non-strict docs.
     if (!configuration) return false;
-    if (offered && !await offered(context.workspace)) return false;
+    if (offered && !(await offered(context.workspace))) return false;
 
     // 3. Initiation-based defaults (Part N.3): verified own conversation on actor's OWN personal doc defaults to direct;
     //    everything else (mention tasks, personal/org flows, another person's document, schedules, routines, outside apps) defaults to pending.
     //    If the copilot pending-changes settings are not declared in this deployment (e.g. copilot is not loaded), do not hold non-strict docs.
-    const readMode = async (key: string, at: ReturnType<typeof placesOf>, fallback: PendingChangeMode): Promise<PendingChangeMode | "unregistered"> => {
+    const readMode = async (
+      key: string,
+      at: ReturnType<typeof placesOf>,
+      fallback: PendingChangeMode,
+    ): Promise<PendingChangeMode | "unregistered"> => {
       try {
         return (await configuration.value<PendingChangeMode>(key, at)) ?? fallback;
       } catch (error) {

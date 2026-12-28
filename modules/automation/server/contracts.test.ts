@@ -1,8 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  checkFlowCreate, checkFlowRun, checkFlowUpdate, flowDslVersion, flowEvents, flowFunctionName, flowOperations, type FlowView,
+  checkFlowCreate,
+  checkFlowRun,
+  checkFlowUpdate,
+  flowDslVersion,
+  flowEvents,
+  flowFunctionName,
+  flowOperations,
 } from "@open-workspace/automation-contracts";
+import type { FlowView } from "@open-workspace/automation-contracts";
 import { contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
 import { inputValidators } from "./schema.ts";
 
@@ -33,61 +40,117 @@ test("Flows schemas accept W7 callers and require a revision for draft writes an
   const owner = { id: "ada", name: "Ada" };
   const kept = { id: "w7", name: "Notes", owner, createdAt: 100, starter, steps: [step], enabled: true };
   const draft: FlowView = {
-    id: "f1", name: "Notes", owner, createdAt: 120, enabled: false, draftRevision: 120,
+    id: "f1",
+    name: "Notes",
+    owner,
+    createdAt: 120,
+    enabled: false,
+    draftRevision: 120,
     definition: {
       document: { dsl: flowDslVersion, namespace: "default", name: "notes", version: "1.0.0" },
       schedule: { on: { one: { with: { type: starter.event, data: starter.where } } } },
-      do: [{ makeNotes: { call: flowFunctionName({ id: step.capability, version: 1 }), with: { name: "${ $workflow.input[0].data.name }" } } }],
+      do: [
+        {
+          makeNotes: {
+            call: flowFunctionName({ id: step.capability, version: 1 }),
+            with: { name: "${ $workflow.input[0].data.name }" },
+          },
+        },
+      ],
     },
   };
   const run = { run: "run1", task: "task1", state: "queued" };
   const registry = createRegistry({ checkOutputs: true });
-  registry.register(Object.values(flowOperations).map((operation) => ({
-    definition: {
-      acts: [{ act: "edit", resource: "automation.flow" }], description: operation.id, ...operation, module: "automation", version: 1,
-      kind: "command", effect: "write", execution: "inline", openWorld: false,
-      channels: ["http", "mcp", "cli"], requires: { scopes: ["write"] }, idempotent: false,
+  registry.register(
+    Object.values(flowOperations).map((operation) => ({
+      definition: {
+        acts: [{ act: "edit", resource: "automation.flow" }],
+        description: operation.id,
+        ...operation,
+        module: "automation",
+        version: 1,
+        kind: "command",
+        effect: "write",
+        execution: "inline",
+        openWorld: false,
+        channels: ["http", "mcp", "cli"],
+        requires: { scopes: ["write"] },
+        idempotent: false,
+      },
+      run(input) {
+        if (operation.id === flowOperations.run.id) {
+          checkFlowRun(input);
+          return run;
+        }
+        if (operation.id === flowOperations.delete.id) return { deleted: input.id };
+        if (operation.id === flowOperations.create.id) checkFlowCreate(input);
+        if (operation.id === flowOperations.update.id) checkFlowUpdate(input);
+        return input.definition ? draft : kept;
+      },
+    })),
+  );
+  const context = contextFor(
+    {
+      user: owner,
+      kind: "person",
+      scopes: ["write"],
+      workspace: { id: "default", name: "Test", role: "member" },
     },
-    run(input) {
-      if (operation.id === flowOperations.run.id) {
-        checkFlowRun(input);
-        return run;
-      }
-      if (operation.id === flowOperations.delete.id) return { deleted: input.id };
-      if (operation.id === flowOperations.create.id) checkFlowCreate(input);
-      if (operation.id === flowOperations.update.id) checkFlowUpdate(input);
-      return input.definition ? draft : kept;
-    },
-  })));
-  const context = contextFor({
-    user: owner, kind: "person", scopes: ["write"],
-    workspace: { id: "default", name: "Test", role: "member" },
-  }, "mcp");
+    "mcp",
+  );
   const call = (id: string, input: unknown) => registry.execute(id, input, context);
   const legacyCreate = { name: kept.name, starter, step };
 
   assert.deepEqual(await call(flowOperations.create.id, legacyCreate), kept);
   assert.deepEqual(await call(flowOperations.update.id, { id: kept.id, enabled: false }), kept);
   assert.deepEqual(await call(flowOperations.create.id, { definition: draft.definition }), draft);
-  assert.deepEqual(await call(flowOperations.update.id, {
-    id: draft.id, definition: draft.definition, expectedRevision: draft.draftRevision,
-  }), draft);
+  assert.deepEqual(
+    await call(flowOperations.update.id, {
+      id: draft.id,
+      definition: draft.definition,
+      expectedRevision: draft.draftRevision,
+    }),
+    draft,
+  );
   assert.deepEqual(await call(flowOperations.delete.id, { id: kept.id }), { deleted: kept.id });
   assert.equal(flowEvents.deleted.type, "automation.flow.deleted");
   assert.deepEqual(flowEvents.deleted.data.required, ["id"]);
   await assert.rejects(call(flowOperations.create.id, { name: kept.name, starter }), { code: "invalid_input" });
-  await assert.rejects(call(flowOperations.create.id, { ...legacyCreate, definition: draft.definition }), { code: "invalid_input" });
-  await assert.rejects(call(flowOperations.update.id, { id: draft.id, definition: draft.definition }), { code: "invalid_input" });
-  await assert.rejects(call(flowOperations.update.id, {
-    id: draft.id, enabled: false, definition: draft.definition, expectedRevision: draft.draftRevision,
-  }), { code: "invalid_input" });
-  await assert.rejects(call(flowOperations.update.id, {
-    id: "", definition: draft.definition, expectedRevision: draft.draftRevision,
-  }), { code: "invalid_input" });
+  await assert.rejects(call(flowOperations.create.id, { ...legacyCreate, definition: draft.definition }), {
+    code: "invalid_input",
+  });
+  await assert.rejects(call(flowOperations.update.id, { id: draft.id, definition: draft.definition }), {
+    code: "invalid_input",
+  });
+  await assert.rejects(
+    call(flowOperations.update.id, {
+      id: draft.id,
+      enabled: false,
+      definition: draft.definition,
+      expectedRevision: draft.draftRevision,
+    }),
+    { code: "invalid_input" },
+  );
+  await assert.rejects(
+    call(flowOperations.update.id, {
+      id: "",
+      definition: draft.definition,
+      expectedRevision: draft.draftRevision,
+    }),
+    { code: "invalid_input" },
+  );
 
   assert.deepEqual(await call(flowOperations.run.id, { id: draft.id, mode: "live" }), run);
-  assert.deepEqual(await call(flowOperations.run.id, { id: draft.id, mode: "test", revision: 0, confirmedTasks: ["/do/0/makeNotes"] }), run);
+  assert.deepEqual(
+    await call(flowOperations.run.id, { id: draft.id, mode: "test", revision: 0, confirmedTasks: ["/do/0/makeNotes"] }),
+    run,
+  );
   await assert.rejects(call(flowOperations.run.id, { id: draft.id, mode: "test" }), { code: "invalid_input" });
-  await assert.rejects(call(flowOperations.run.id, { id: draft.id, mode: "live", revision: 0 }), { code: "invalid_input" });
-  await assert.rejects(call(flowOperations.run.id, { id: draft.id, mode: "live", confirmedTasks: ["/do/0/makeNotes"] }), { code: "invalid_input" });
+  await assert.rejects(call(flowOperations.run.id, { id: draft.id, mode: "live", revision: 0 }), {
+    code: "invalid_input",
+  });
+  await assert.rejects(
+    call(flowOperations.run.id, { id: draft.id, mode: "live", confirmedTasks: ["/do/0/makeNotes"] }),
+    { code: "invalid_input" },
+  );
 });

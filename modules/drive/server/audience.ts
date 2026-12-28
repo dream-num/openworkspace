@@ -16,11 +16,17 @@ import type { FilesRepository } from "./repository.ts";
  * from the file's placement, before anyone present is asked, and a protected file is then no source for the room, which
  * is no approved browser. Drive's files are placed by the authorization service, so that check always comes first.
  */
-export function fileReader(store: Pick<FilesRepository, "catalog">, access: Pick<FilesAccess, "reach">): AudienceReader {
+export function fileReader(
+  store: Pick<FilesRepository, "catalog">,
+  access: Pick<FilesAccess, "reach">,
+): AudienceReader {
   return {
     type: FILE_RESOURCE_TYPE,
     async reads(context, resources) {
-      const mine = (resource: ResourceRef) => resource.type === FILE_RESOURCE_TYPE && resource.workspace === context.workspace && resource.source === undefined;
+      const mine = (resource: ResourceRef) =>
+        resource.type === FILE_RESOURCE_TYPE &&
+        resource.workspace === context.workspace &&
+        resource.source === undefined;
       const ids = [...new Set(resources.filter(mine).map((resource) => resource.id))];
       if (!ids.length) return resources.map(() => false);
       // Every file's real ancestors come with it, so that inherited rights and a trashed folder above it are seen.

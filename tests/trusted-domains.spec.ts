@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * Trusted partner domains (BP18; ADP-040), as an administrator configures them in Admin › Security › Trusted domains
@@ -13,18 +14,27 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "
 const madePassword = () => `${randomBytes(24).toString("base64url")}A1!`;
 
 async function inviteGuest(browser: Browser, hedy: Page, email: string, name: string) {
-  const invited = await call<{ link: string }>(hedy, "organization.invitation.create", { email, role: "guest", link: true });
+  const invited = await call<{ link: string }>(hedy, "organization.invitation.create", {
+    email,
+    role: "guest",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
   const page = await context.newPage();
-  const created = await page.request.post(api("account/create"), { data: { token, name, password: madePassword() }, headers: { origin: PAGE } });
+  const created = await page.request.post(api("account/create"), {
+    data: { token, name, password: madePassword() },
+    headers: { origin: PAGE },
+  });
   expect(created.ok(), await created.text()).toBe(true);
-  const session = await (await page.request.get(api("session"))).json() as { principal: { user: { id: string } } };
+  const session = (await (await page.request.get(api("session"))).json()) as { principal: { user: { id: string } } };
   await context.close();
   return { id: session.principal.user.id, email };
 }
 
-test("an administrator limits sharing and guest invitations to trusted domains, allowing a listed domain and refusing another", async ({ browser }) => {
+test("an administrator limits sharing and guest invitations to trusted domains, allowing a listed domain and refusing another", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -56,7 +66,9 @@ test("an administrator limits sharing and guest invitations to trusted domains, 
     const partnerRow = table.getByRole("row").filter({ hasText: "partner.example" });
     await expect(partnerRow).toContainText("Design partner");
 
-    const only = hedy.getByRole("switch", { name: /Limit external sharing, guest invitations and outside messaging to trusted domains/ });
+    const only = hedy.getByRole("switch", {
+      name: /Limit external sharing, guest invitations and outside messaging to trusted domains/,
+    });
     await expect(only).not.toBeChecked();
     await only.click();
     const sample = hedy.getByRole("textbox", { name: "Test an external domain" });
@@ -114,7 +126,9 @@ test("an administrator limits sharing and guest invitations to trusted domains, 
       data: { id: folder.id, subject: { kind: "user", id: untrustedGuest.id }, role: "viewer" },
     });
     expect(refusedShare.status()).toBe(403);
-    expect((await refusedShare.json() as { message: string }).message).toContain("untrusted.example is not on the trusted domains list");
+    expect(((await refusedShare.json()) as { message: string }).message).toContain(
+      "untrusted.example is not on the trusted domains list",
+    );
 
     // Guest invitations: listed partner domain succeeds, unlisted domain is refused with the reason.
     const okInvite = await hedy.request.post(api("capabilities/organization.invitation.create"), {
@@ -126,7 +140,9 @@ test("an administrator limits sharing and guest invitations to trusted domains, 
       data: { email: `stranger.${stamp}@untrusted.example`, role: "guest", link: true },
     });
     expect(refusedInvite.status()).toBe(403);
-    expect((await refusedInvite.json() as { message: string }).message).toContain("untrusted.example is not on the trusted domains list");
+    expect(((await refusedInvite.json()) as { message: string }).message).toContain(
+      "untrusted.example is not on the trusted domains list",
+    );
 
     // Remove partner.example in the UI and verify it disappears and is now refused.
     await partnerRow.getByRole("button", { name: "Remove" }).click();
@@ -139,7 +155,9 @@ test("an administrator limits sharing and guest invitations to trusted domains, 
       data: { email: `late.${stamp}@partner.example`, role: "guest", link: true },
     });
     expect(refusedAfterRemove.status()).toBe(403);
-    expect((await refusedAfterRemove.json() as { message: string }).message).toContain("partner.example is not on the trusted domains list");
+    expect(((await refusedAfterRemove.json()) as { message: string }).message).toContain(
+      "partner.example is not on the trusted domains list",
+    );
   } finally {
     await closeAccounts(pages);
   }

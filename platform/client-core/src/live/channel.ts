@@ -1,6 +1,16 @@
 import type { ErrorCode } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { LIVE_IDLE_MS, LIVE_REPLY_MS, LIVE_LIMITS, LIVE_PING_SECONDS, LIVE_PROTOCOL, LIVE_ROUTE, LIVE_TYPE_PATTERN, typeMatches, type LiveClientMessage, type LiveFocus, type LiveServerMessage } from "@open-workspace/core/live";
+import {
+  LIVE_IDLE_MS,
+  LIVE_REPLY_MS,
+  LIVE_LIMITS,
+  LIVE_PING_SECONDS,
+  LIVE_PROTOCOL,
+  LIVE_ROUTE,
+  LIVE_TYPE_PATTERN,
+  typeMatches,
+} from "@open-workspace/core/live";
+import type { LiveClientMessage, LiveFocus, LiveServerMessage } from "@open-workspace/core/live";
 
 /*
  * The live channel in the page (K2; platform/core/src/live.ts): one WebSocket to the workspace server, on which the
@@ -14,11 +24,20 @@ import { LIVE_IDLE_MS, LIVE_REPLY_MS, LIVE_LIMITS, LIVE_PING_SECONDS, LIVE_PROTO
  * The page loads this when it first listens (live.ts), so the first script stays small.
  */
 
-interface Listener { types: string[]; onEvent(event: EventEnvelope, view?: unknown): void; onReset?(reason: string): void; covered: boolean }
+interface Listener {
+  types: string[];
+  onEvent(event: EventEnvelope, view?: unknown): void;
+  onReset?(reason: string): void;
+  covered: boolean;
+}
 
 export interface LiveChannel {
   /** Calls `onEvent` with each event of these types, and `onReset` when what it shows should be read again. */
-  listen(types: string[], onEvent: (event: EventEnvelope, view?: unknown) => void, onReset?: (reason: string) => void): () => void;
+  listen(
+    types: string[],
+    onEvent: (event: EventEnvelope, view?: unknown) => void,
+    onReset?: (reason: string) => void,
+  ): () => void;
   /** The foremost reader may request an optional per-device view. */
   focus(view: LiveFocus): () => void;
   /** Closes the channel for good. */
@@ -42,7 +61,8 @@ export interface LiveOptions {
 const REMEMBERED = 500;
 
 export function connectLive(options: LiveOptions = {}): LiveChannel {
-  const url = options.url ?? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}${LIVE_ROUTE}`;
+  const url =
+    options.url ?? `${window.location.protocol === "https:" ? "wss:" : "ws:"}//${window.location.host}${LIVE_ROUTE}`;
   const { first, longest } = options.backoff ?? { first: 1000, longest: 30_000 };
   const listeners = new Set<Listener>();
   let focus: LiveFocus | undefined;
@@ -86,7 +106,7 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
     const pause = Math.min(longest, first * 2 ** Math.min(failures, 16));
     failures++;
     // Spread out, so that clients a restart cut off do not all come back at once.
-    timer = window.setTimeout(connect, pause / 2 + Math.random() * pause / 2);
+    timer = window.setTimeout(connect, pause / 2 + (Math.random() * pause) / 2);
   }
 
   function connect() {
@@ -94,7 +114,12 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
     window.clearTimeout(timer);
     timer = undefined;
     let current: WebSocket;
-    try { current = new WebSocket(url, LIVE_PROTOCOL); } catch { scheduleReconnect(); return; }
+    try {
+      current = new WebSocket(url, LIVE_PROTOCOL);
+    } catch {
+      scheduleReconnect();
+      return;
+    }
     socket = current;
     let openedAt: number | undefined;
     let refused = false;
@@ -118,8 +143,11 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
       if (pending !== undefined) return lost();
       pending = ++sequence;
       watchdog = window.setTimeout(check, LIVE_REPLY_MS);
-      try { send({ type: "ping", sequence }); }
-      catch { lost(); }
+      try {
+        send({ type: "ping", sequence });
+      } catch {
+        lost();
+      }
     }
     function lost() {
       if (!active()) return;
@@ -134,10 +162,16 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
       };
       const currentScope = options.onReset?.();
       if (currentScope === undefined) notify();
-      else void Promise.resolve(currentScope).then((agrees) => {
-        if (agrees) notify();
-        else lastReset = undefined;
-      }, () => { lastReset = undefined; });
+      else
+        void Promise.resolve(currentScope).then(
+          (agrees) => {
+            if (agrees) notify();
+            else lastReset = undefined;
+          },
+          () => {
+            lastReset = undefined;
+          },
+        );
     };
     // Overload can produce the same gap on thousands of open sockets. Refresh the
     // first gap immediately, then combine repeated requests without postponing forever.
@@ -149,12 +183,15 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
         refresh([...listeners], reason);
         return;
       }
-      reloadTimer = window.setTimeout(() => {
-        reloadTimer = undefined;
-        if (!active()) return;
-        lastReset = Date.now();
-        refresh([...listeners], reason);
-      }, longest / 2 + Math.random() * longest / 2);
+      reloadTimer = window.setTimeout(
+        () => {
+          reloadTimer = undefined;
+          if (!active()) return;
+          lastReset = Date.now();
+          refresh([...listeners], reason);
+        },
+        longest / 2 + (Math.random() * longest) / 2,
+      );
     }
     current.onopen = () => {
       if (!active()) return;
@@ -173,7 +210,11 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
     current.onmessage = ({ data }) => {
       if (!active() || !open || typeof data !== "string") return;
       let message: LiveServerMessage;
-      try { message = JSON.parse(data); } catch { return; }
+      try {
+        message = JSON.parse(data);
+      } catch {
+        return;
+      }
       if (!message || typeof message !== "object") return;
       if (message.type === "pong" && message.sequence !== pending) return;
       // A real event or reset also proves the inbound path is alive. An
@@ -182,14 +223,26 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
       pending = undefined;
       if (message.type === "event") {
         const { event } = message;
-        if (event?.specversion !== "1.0" || typeof event.id !== "string" || !event.id || typeof event.type !== "string" ||
-          typeof event.workspace !== "string" || (options.workspace !== undefined && options.workspace !== event.workspace)) return;
+        if (
+          event?.specversion !== "1.0" ||
+          typeof event.id !== "string" ||
+          !event.id ||
+          typeof event.type !== "string" ||
+          typeof event.workspace !== "string" ||
+          (options.workspace !== undefined && options.workspace !== event.workspace)
+        )
+          return;
         if (seen.has(event.id)) return;
         failures = 0;
         seen.add(event.id);
         if (seen.size > REMEMBERED) seen.delete(seen.values().next().value!);
         cursor = event.id;
-        for (const listener of [...listeners]) if (typeMatches(listener.types, event.type)) listener.onEvent(event, focus && focus.type === event.type && focus.subject === event.subject ? message.view : undefined);
+        for (const listener of Array.from(listeners))
+          if (typeMatches(listener.types, event.type))
+            listener.onEvent(
+              event,
+              focus && focus.type === event.type && focus.subject === event.subject ? message.view : undefined,
+            );
       } else if (message.type === "reset" && typeof message.reason === "string") {
         // Read again from here; there is nothing left to resume after.
         cursor = undefined;
@@ -227,11 +280,15 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
       scheduleReconnect();
     }
     current.onclose = disconnected;
-    current.onerror = () => { if (open) lost(); };
+    current.onerror = () => {
+      if (open) lost();
+    };
   }
 
   // Back online, or back in sight, a channel waiting to reconnect does so at once.
-  const now = () => { if (timer !== undefined && document.visibilityState === "visible") connect(); };
+  const now = () => {
+    if (timer !== undefined && document.visibilityState === "visible") connect();
+  };
   window.addEventListener("online", now);
   document.addEventListener("visibilitychange", now);
 
@@ -248,8 +305,11 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
     listen(types, onEvent, onReset) {
       if (closed) return () => {};
       const requested = [...new Set(types)];
-      if (!requested.length || requested.some((type) => !LIVE_TYPE_PATTERN.test(type)) ||
-        new Set([...wanted(), ...requested]).size > LIVE_LIMITS.types) {
+      if (
+        !requested.length ||
+        requested.some((type) => !LIVE_TYPE_PATTERN.test(type)) ||
+        new Set([...wanted(), ...requested]).size > LIVE_LIMITS.types
+      ) {
         throw new Error("The live event types are invalid or exceed the subscription limit.");
       }
       const listener: Listener = { types: requested, onEvent, onReset, covered: false };
@@ -269,7 +329,10 @@ export function connectLive(options: LiveOptions = {}): LiveChannel {
         window.clearTimeout(timer);
         timer = undefined;
         window.clearTimeout(watchdog);
-        if (socket && !retiring) { retiring = true; socket.close(1000); }
+        if (socket && !retiring) {
+          retiring = true;
+          socket.close(1000);
+        }
       };
     },
     close() {

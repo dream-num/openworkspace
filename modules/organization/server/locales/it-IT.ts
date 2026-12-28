@@ -1,11 +1,14 @@
 export default {
   "organization.csv.accounts": "Servizio di provisioning degli account non disponibile.",
-  "organization.csv.admin": "Solo un proprietario dell’organizzazione o un super amministratore può assegnare o modificare il ruolo di amministratore.",
-  "organization.csv.autoGroup": "Il gruppo «{name}» è gestito automaticamente in base all’albero dei reparti e non si può modificare manualmente.",
+  "organization.csv.admin":
+    "Solo un proprietario dell’organizzazione o un super amministratore può assegnare o modificare il ruolo di amministratore.",
+  "organization.csv.autoGroup":
+    "Il gruppo «{name}» è gestito automaticamente in base all’albero dei reparti e non si può modificare manualmente.",
   "organization.csv.changeName": "nome: {before} → {after}",
   "organization.csv.changeRole": "ruolo: {before} → {after}",
   "organization.csv.changeState": "stato: {before} → {after}",
-  "organization.csv.computedGroup": "I membri del gruppo dinamico «{name}» sono determinati automaticamente dalla sua regola e non si possono modificare tramite importazione CSV.",
+  "organization.csv.computedGroup":
+    "I membri del gruppo dinamico «{name}» sono determinati automaticamente dalla sua regola e non si possono modificare tramite importazione CSV.",
   "organization.csv.control": "{label} contiene caratteri di controllo.",
   "organization.csv.cost": "centro di costo: {value}",
   "organization.csv.create": "crea membro ({role})",
@@ -13,29 +16,37 @@ export default {
   "organization.csv.department": "reparto: {value}",
   "organization.csv.depth": "Il percorso del reparto «{path}» supera il massimo di {limit} livelli.",
   "organization.csv.duplicate": "Indirizzo email «{email}» duplicato nel CSV.",
-  "organization.csv.dynamicGroup": "«{name}» è un gruppo dinamico gestito automaticamente dalla sua regola e non può essere modificato manualmente.",
+  "organization.csv.dynamicGroup":
+    "«{name}» è un gruppo dinamico gestito automaticamente dalla sua regola e non può essere modificato manualmente.",
   "organization.csv.email": "Indirizzo email assente o non valido.",
   "organization.csv.employee": "ID dipendente: {value}",
   "organization.csv.empty": "Il contenuto del CSV non può essere vuoto.",
-  "organization.csv.forbidden": "Solo gli amministratori dell’organizzazione possono importare membri in blocco tramite CSV.",
-  "organization.csv.formula": "{label} inizia con un carattere di formula («{character}»), rifiutato per prevenire l’inserimento di formule dannose nel CSV.",
+  "organization.csv.forbidden":
+    "Solo gli amministratori dell’organizzazione possono importare membri in blocco tramite CSV.",
+  "organization.csv.formula":
+    "{label} inizia con un carattere di formula («{character}»), rifiutato per prevenire l’inserimento di formule dannose nel CSV.",
   "organization.csv.groupMissing": "Il gruppo «{name}» non esiste e createGroups è disattivato.",
   "organization.csv.groups": "gruppi: {value}",
   "organization.csv.header": "L’intestazione CSV deve includere la colonna email.",
   "organization.csv.lastOwner": "Non puoi sospendere o declassare l’ultimo proprietario attivo dell’organizzazione.",
   "organization.csv.length": "{label} supera la lunghezza massima di {limit} caratteri.",
   "organization.csv.limit": "Raggiunto il limite di posti dell’organizzazione ({limit} licenze).",
-  "organization.csv.managedGroup": "Il gruppo «{name}» è gestito automaticamente in base all’albero dei reparti e non si può modificare manualmente.",
+  "organization.csv.managedGroup":
+    "Il gruppo «{name}» è gestito automaticamente in base all’albero dei reparti e non si può modificare manualmente.",
   "organization.csv.manager": "responsabile: {value}",
-  "organization.csv.managerInactive": "Il responsabile «{email}» deve essere un membro attivo di questa organizzazione senza ruolo di ospite.",
+  "organization.csv.managerInactive":
+    "Il responsabile «{email}» deve essere un membro attivo di questa organizzazione senza ruolo di ospite.",
   "organization.csv.managerInvalid": "Valore «{email}» di manager_email non valido.",
-  "organization.csv.managerMissing": "Il responsabile «{email}» non è presente in questa organizzazione né nel lotto CSV.",
+  "organization.csv.managerMissing":
+    "Il responsabile «{email}» non è presente in questa organizzazione né nel lotto CSV.",
   "organization.csv.missingDepartment": "Il reparto «{path}» non esiste e createDepartments è disattivato.",
-  "organization.csv.owner": "Solo un proprietario dell’organizzazione può assegnare o modificare il ruolo di proprietario.",
+  "organization.csv.owner":
+    "Solo un proprietario dell’organizzazione può assegnare o modificare il ruolo di proprietario.",
   "organization.csv.path": "Percorso del reparto «{path}» non valido.",
   "organization.csv.role": "Ruolo «{role}» sconosciuto. Valori consentiti: {options}.",
   "organization.csv.roleDepartment": "Il reparto «{path}» per il ruolo dell’organizzazione «{name}» non esiste.",
-  "organization.csv.roleEligibility": "I ruoli dell’organizzazione possono essere assegnati solo ai membri attivi senza ruolo di ospite.",
+  "organization.csv.roleEligibility":
+    "I ruoli dell’organizzazione possono essere assegnati solo ai membri attivi senza ruolo di ospite.",
   "organization.csv.rolePath": "Percorso del reparto «{path}» non valido per il ruolo dell’organizzazione.",
   "organization.csv.roles": "ruoli dell’organizzazione: {value}",
   "organization.csv.roleUnknown": "Ruolo dell’organizzazione «{name}» sconosciuto.",
@@ -52,48 +63,71 @@ export default {
   "organization.csv.value.member": "membro",
   "organization.csv.value.owner": "proprietario",
   "organization.csv.value.suspended": "sospeso",
-  "organization.departmentCsv.add": "Riga {row}: non puoi aggiungere un reparto secondario al di fuori dell’ambito delegato.",
-  "organization.departmentCsv.admin": "Riga {row}: gli amministratori di reparto non possono modificare gli amministratori dell’organizzazione.",
+  "organization.departmentCsv.add":
+    "Riga {row}: non puoi aggiungere un reparto secondario al di fuori dell’ambito delegato.",
+  "organization.departmentCsv.admin":
+    "Riga {row}: gli amministratori di reparto non possono modificare gli amministratori dell’organizzazione.",
   "organization.departmentCsv.archived": "Riga {row}: il codice «{code}» appartiene a un reparto archiviato.",
-  "organization.departmentCsv.broader": "Riga {row}: non puoi spostare «{member}» in un reparto in cui hai privilegi amministrativi più ampi rispetto al reparto attuale del membro.",
+  "organization.departmentCsv.broader":
+    "Riga {row}: non puoi spostare «{member}» in un reparto in cui hai privilegi amministrativi più ampi rispetto al reparto attuale del membro.",
   "organization.departmentCsv.code": "Riga {row}: codice reparto «{code}» non valido.",
   "organization.departmentCsv.cost": "Riga {row}: cost_center supera i {limit} caratteri.",
-  "organization.departmentCsv.create": "Riga {row}: la creazione del reparto «{path}» non rientra nel tuo ambito di amministrazione delegata.",
+  "organization.departmentCsv.create":
+    "Riga {row}: la creazione del reparto «{path}» non rientra nel tuo ambito di amministrazione delegata.",
   "organization.departmentCsv.cycle": "Riga {row}: spostare «{name}» sotto «{path}» creerebbe un ciclo.",
   "organization.departmentCsv.data": "Il file CSV deve contenere una riga di intestazione e almeno una riga di dati.",
-  "organization.departmentCsv.depth": "Riga {row}: il percorso «{path}» supera il limite di {limit} livelli di reparti dell’organizzazione.",
-  "organization.departmentCsv.destination": "Riga {row}: nella destinazione esiste già un reparto chiamato «{name}» allo stesso livello.",
+  "organization.departmentCsv.depth":
+    "Riga {row}: il percorso «{path}» supera il limite di {limit} livelli di reparti dell’organizzazione.",
+  "organization.departmentCsv.destination":
+    "Riga {row}: nella destinazione esiste già un reparto chiamato «{name}» allo stesso livello.",
   "organization.departmentCsv.duplicate": "Riga {row}: un altro reparto dello stesso livello si chiama già «{name}».",
   "organization.departmentCsv.employee": "Riga {row}: employee_id supera i {limit} caratteri.",
-  "organization.departmentCsv.formula": "Riga {row}: la colonna «{column}» inizia con un carattere di formula di foglio di calcolo non consentito.",
-  "organization.departmentCsv.header": "L’intestazione CSV deve includere almeno una di queste colonne: department_path (oppure org_unit_path / primary_department_path), email o user_id.",
+  "organization.departmentCsv.formula":
+    "Riga {row}: la colonna «{column}» inizia con un carattere di formula di foglio di calcolo non consentito.",
+  "organization.departmentCsv.header":
+    "L’intestazione CSV deve includere almeno una di queste colonne: department_path (oppure org_unit_path / primary_department_path), email o user_id.",
   "organization.departmentCsv.inactive": "Riga {row}: «{member}» deve essere un membro attivo senza ruolo di ospite.",
-  "organization.departmentCsv.invalid": "Riga {row}: percorso del reparto «{path}» in formato Google non valido. Usa un formato come /Sales/East.",
-  "organization.departmentCsv.manager": "Riga {row}: responsabile «{manager}» non trovato tra i membri attivi senza ruolo di ospite.",
-  "organization.departmentCsv.memberMove": "Riga {row}: lo spostamento di «{member}» è al di fuori dei reparti che ti sono stati delegati.",
+  "organization.departmentCsv.invalid":
+    "Riga {row}: percorso del reparto «{path}» in formato Google non valido. Usa un formato come /Sales/East.",
+  "organization.departmentCsv.manager":
+    "Riga {row}: responsabile «{manager}» non trovato tra i membri attivi senza ruolo di ospite.",
+  "organization.departmentCsv.memberMove":
+    "Riga {row}: lo spostamento di «{member}» è al di fuori dei reparti che ti sono stati delegati.",
   "organization.departmentCsv.missing": "Riga {row}: membro «{member}» non trovato in questa organizzazione.",
-  "organization.departmentCsv.move": "Riga {row}: lo spostamento del reparto «{name}» non rientra nel tuo ambito di amministrazione delegata.",
-  "organization.departmentCsv.moveDepth": "Riga {row}: lo spostamento di «{name}» supererebbe il limite di {limit} livelli.",
+  "organization.departmentCsv.move":
+    "Riga {row}: lo spostamento del reparto «{name}» non rientra nel tuo ambito di amministrazione delegata.",
+  "organization.departmentCsv.moveDepth":
+    "Riga {row}: lo spostamento di «{name}» supererebbe il limite di {limit} livelli.",
   "organization.departmentCsv.order": "Riga {row}: il valore «{order}» di sort_order deve essere un numero intero.",
-  "organization.departmentCsv.primary": "Riga {row}: non puoi assegnare reparti secondari a «{member}» senza un reparto principale.",
-  "organization.departmentCsv.profile": "Riga {row}: l’aggiornamento del profilo di «{member}» non rientra nei reparti che ti sono stati delegati.",
+  "organization.departmentCsv.primary":
+    "Riga {row}: non puoi assegnare reparti secondari a «{member}» senza un reparto principale.",
+  "organization.departmentCsv.profile":
+    "Riga {row}: l’aggiornamento del profilo di «{member}» non rientra nei reparti che ti sono stati delegati.",
   "organization.departmentCsv.refused": "Importazione CSV rifiutata. Errori di convalida: {count}. {first}",
-  "organization.departmentCsv.remove": "Riga {row}: gli amministratori di reparto non possono rimuovere un membro da tutti i reparti.",
-  "organization.departmentCsv.removeSecondary": "Riga {row}: non puoi rimuovere un reparto secondario al di fuori dell’ambito delegato.",
-  "organization.departmentCsv.repeat": "Riga {row}: il membro «{member}» è già alla riga {previous}. Ha la precedenza l’ultima riga.",
-  "organization.departmentCsv.reportCycle": "Riga {row}: l’assegnazione del responsabile creerebbe un ciclo nella gerarchia di «{member}».",
+  "organization.departmentCsv.remove":
+    "Riga {row}: gli amministratori di reparto non possono rimuovere un membro da tutti i reparti.",
+  "organization.departmentCsv.removeSecondary":
+    "Riga {row}: non puoi rimuovere un reparto secondario al di fuori dell’ambito delegato.",
+  "organization.departmentCsv.repeat":
+    "Riga {row}: il membro «{member}» è già alla riga {previous}. Ha la precedenza l’ultima riga.",
+  "organization.departmentCsv.reportCycle":
+    "Riga {row}: l’assegnazione del responsabile creerebbe un ciclo nella gerarchia di «{member}».",
   "organization.departmentCsv.rows": "Il CSV contiene {rows} righe e supera il limite di {limit}.",
   "organization.departmentCsv.scim": "L’albero dei reparti è gestito dal provisioning SCIM.",
-  "organization.departmentCsv.secondary": "Riga {row}: il reparto secondario «{path}» coincide con quello principale ed è stato ignorato.",
+  "organization.departmentCsv.secondary":
+    "Riga {row}: il reparto secondario «{path}» coincide con quello principale ed è stato ignorato.",
   "organization.departmentCsv.self": "Riga {row}: «{member}» non può essere responsabile di sé.",
   "organization.departmentCsv.size": "I dati CSV superano la dimensione massima consentita di {limit} byte.",
-  "organization.departmentCsv.skipped": "La riga {row} è stata ignorata perché non contiene né un percorso di reparto né un identificativo del membro.",
+  "organization.departmentCsv.skipped":
+    "La riga {row} è stata ignorata perché non contiene né un percorso di reparto né un identificativo del membro.",
   "organization.departmentCsv.taken": "Riga {row}: il codice «{code}» è già utilizzato da un altro reparto.",
   "organization.departmentCsv.title": "Riga {row}: la qualifica supera i {limit} caratteri.",
-  "organization.departmentCsv.update": "Riga {row}: l’aggiornamento del reparto «{name}» non rientra nel tuo ambito di amministrazione delegata.",
+  "organization.departmentCsv.update":
+    "Riga {row}: l’aggiornamento del reparto «{name}» non rientra nel tuo ambito di amministrazione delegata.",
   "organization.groupMail.body": "(messaggio vuoto)",
   "organization.groupMail.subject": "(senza oggetto)",
-  "organization.inviteMail.body": "{name} ti ha invitato a unirti a {organization} su Open Workspace.\n\nApri questo link per partecipare. Puoi usarlo una sola volta, entro il {expiry}:\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} ti ha invitato a unirti a {organization} su Open Workspace.\n\nApri questo link per partecipare. Puoi usarlo una sola volta, entro il {expiry}:\n{link}\n",
   "organization.inviteMail.subject": "{name} ti ha invitato a unirti a {organization}",
   "organization.parse.empty": "Il CSV deve includere un’intestazione e almeno una riga di dati.",
   "organization.parse.quote": "Virgolette impreviste in un campo CSV non racchiuso tra virgolette.",
@@ -108,13 +142,20 @@ export default {
   "organization.roleCsv.rows": "Il CSV contiene {rows} righe e supera il limite di {limit}.",
   "organization.roleCsv.scope": "Ambito «{scope}» non valido. Usa department_only o department_and_below.",
   "organization.roleCsv.size": "Il contenuto del CSV supera la dimensione massima di {limit} byte.",
-  "organization.sod.nested": "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona in {parent} si sovrappone a quello di «{second}» in {place}{suffix}.",
+  "organization.sod.nested":
+    "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona in {parent} si sovrappone a quello di «{second}» in {place}{suffix}.",
   "organization.sod.root": "radice dell’organizzazione (/)",
-  "organization.sod.same": "Conflitto di separazione dei compiti: questa persona non può ricoprire sia «{first}» sia «{second}» in {place}{suffix}.",
-  "organization.sod.wide": "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona a livello di organizzazione si sovrappone a quello di «{second}» in {place}{suffix}.",
-  "organization.refusal.lockedGroup": "Questo gruppo ha ruoli di amministratore. Solo un amministratore con le autorizzazioni di quei ruoli può modificarne i membri.",
-  "organization.refusal.selfEditable": "Le persone possono modificare {attribute, select, title {la propria qualifica} other {la propria sede}}, quindi questo campo non può stabilire chi appartiene a un gruppo. Disattiva prima questa modifica.",
+  "organization.sod.same":
+    "Conflitto di separazione dei compiti: questa persona non può ricoprire sia «{first}» sia «{second}» in {place}{suffix}.",
+  "organization.sod.wide":
+    "Conflitto di separazione dei compiti: l’ambito di «{first}» di questa persona a livello di organizzazione si sovrappone a quello di «{second}» in {place}{suffix}.",
+  "organization.refusal.lockedGroup":
+    "Questo gruppo ha ruoli di amministratore. Solo un amministratore con le autorizzazioni di quei ruoli può modificarne i membri.",
+  "organization.refusal.selfEditable":
+    "Le persone possono modificare {attribute, select, title {la propria qualifica} other {la propria sede}}, quindi questo campo non può stabilire chi appartiene a un gruppo. Disattiva prima questa modifica.",
   "organization.refusal.groupCreation": "Nella tua organizzazione solo gli amministratori possono creare gruppi.",
-  "organization.refusal.alreadyMember": "Questa persona è già nel gruppo. Modifica invece il suo ruolo nell’elenco dei membri.",
-  "organization.refusal.departed": "Questa persona ha lasciato l’organizzazione. Reintegrala prima di apportare modifiche.",
+  "organization.refusal.alreadyMember":
+    "Questa persona è già nel gruppo. Modifica invece il suo ruolo nell’elenco dei membri.",
+  "organization.refusal.departed":
+    "Questa persona ha lasciato l’organizzazione. Reintegrala prima di apportare modifiche.",
 };

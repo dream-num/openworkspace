@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Daten für {name}",
   "sites.dashboard.create": "Beispieltabelle erstellen und verknüpfen",
   "sites.dashboard.retry": "Erstellte Tabelle erneut verknüpfen",
-  "sites.dashboard.growth": "Wählen Sie Tag (YYYY-MM-DD), Kanal, Besuche und Aktivierungen. Verwenden Sie nichtnegative Zahlen. Das Dashboard summiert die Zeilen pro Tag.",
-  "sites.dashboard.revenue": "Wählen Sie Monat (YYYY-MM), Kanal, Umsatz und Erstattungen. Verwenden Sie nichtnegative USD-Beträge. Der monatliche Nettoumsatz entspricht dem Umsatz abzüglich Erstattungen.",
+  "sites.dashboard.growth":
+    "Wählen Sie Tag (YYYY-MM-DD), Kanal, Besuche und Aktivierungen. Verwenden Sie nichtnegative Zahlen. Das Dashboard summiert die Zeilen pro Tag.",
+  "sites.dashboard.revenue":
+    "Wählen Sie Monat (YYYY-MM), Kanal, Umsatz und Erstattungen. Verwenden Sie nichtnegative USD-Beträge. Der monatliche Nettoumsatz entspricht dem Umsatz abzüglich Erstattungen.",
   "sites.dashboard.day": "Tag",
   "sites.dashboard.month": "Monat",
   "sites.dashboard.channel": "Kanal",
@@ -18,27 +20,33 @@ export default {
   "sites.admin.previousPeople": "Vorherige Mitglieder",
   "sites.admin.nextPeople": "Nächste Mitglieder",
   "sites.buildWithAi": "Mit KI erstellen",
-  "sites.buildPrompt": "Hilf mir, eine Website zu erstellen. Frag mich zuerst nach Zielgruppe, Zielen und Seiten. Erstelle dann einen Entwurf, den ich vor der Veröffentlichung ansehen kann.",
+  "sites.buildPrompt":
+    "Hilf mir, eine Website zu erstellen. Frag mich zuerst nach Zielgruppe, Zielen und Seiten. Erstelle dann einen Entwurf, den ich vor der Veröffentlichung ansehen kann.",
   "sites.accept": "Annehmen",
   "sites.addItem": "Eintrag hinzufügen",
-  "sites.addressStays": "Über diese Adresse lässt sich die Website öffnen. Sie bleibt bei erneuter Veröffentlichung gleich.",
+  "sites.addressStays":
+    "Über diese Adresse lässt sich die Website öffnen. Sie bleibt bei erneuter Veröffentlichung gleich.",
   "sites.admin.aGroup": "Gruppe",
   "sites.admin.aPerson": "Person",
   "sites.admin.addGroup": "Gruppe hinzufügen",
   "sites.admin.addPerson": "Person hinzufügen",
   "sites.admin.audience": "Zielgruppe",
-  "sites.admin.audienceHint": "Die veröffentlichte Unternehmensstartseite kann für die ganze Organisation, Gruppen oder einzelne Personen freigegeben werden. Gäste müssen namentlich hinzugefügt werden.",
-  "sites.admin.audienceNone": "Noch niemand. Nur die Veröffentlichenden und die Mitglieder der geteilten Ablage können sie öffnen.",
+  "sites.admin.audienceHint":
+    "Die veröffentlichte Unternehmensstartseite kann für die ganze Organisation, Gruppen oder einzelne Personen freigegeben werden. Gäste müssen namentlich hinzugefügt werden.",
+  "sites.admin.audienceNone":
+    "Noch niemand. Nur die Veröffentlichenden und die Mitglieder der geteilten Ablage können sie öffnen.",
   "sites.admin.change": "Ändern",
   "sites.admin.current": "Aktuelle Unternehmensstartseite",
   "sites.admin.designate": "Festlegen",
   "sites.admin.designateAnother": "Andere Website festlegen",
-  "sites.admin.designateHint": "Die festgelegte Website wird in eine geteilte Ablage verschoben und gehört der Organisation. Der Ersteller behält nur die von Ihnen erteilten Rechte. Name, Logo, Navigation, Zielgruppe, Veröffentlichende und Adresse bleiben erhalten.",
+  "sites.admin.designateHint":
+    "Die festgelegte Website wird in eine geteilte Ablage verschoben und gehört der Organisation. Der Ersteller behält nur die von Ihnen erteilten Rechte. Name, Logo, Navigation, Zielgruppe, Veröffentlichende und Adresse bleiben erhalten.",
   "sites.admin.designateNamed": "„{name}“ festlegen",
   "sites.admin.designatedBy": "Festgelegt von {name}",
   "sites.admin.everyone": "Alle in der Organisation",
   "sites.admin.everyoneHint": "Alle in der Organisation außer Gästen",
-  "sites.admin.fileHint": "Fügen Sie für eine Drive-Datei den Link oder die ID ein. Personen ohne Zugriff sehen den Eintrag nicht.",
+  "sites.admin.fileHint":
+    "Fügen Sie für eine Drive-Datei den Link oder die ID ein. Personen ohne Zugriff sehen den Eintrag nicht.",
   "sites.admin.findSite": "Website nach Namen suchen",
   "sites.admin.inDrive": "In der geteilten Ablage „{drive}“",
   "sites.admin.itemKind": "Zieltyp von Eintrag {number}",
@@ -48,7 +56,8 @@ export default {
   "sites.admin.kind.page": "Seite der Website",
   "sites.admin.kind.url": "Webadresse",
   "sites.admin.label": "Label",
-  "sites.admin.lead": "Die Unternehmensstartseite ist eine Website der Organisation. Der Arbeitsbereich zeigt die veröffentlichte Version unter einer eigenen Adresse mit Ihrem Logo und der Navigation in der Kopfzeile.",
+  "sites.admin.lead":
+    "Die Unternehmensstartseite ist eine Website der Organisation. Der Arbeitsbereich zeigt die veröffentlichte Version unter einer eigenen Adresse mit Ihrem Logo und der Navigation in der Kopfzeile.",
   "sites.admin.leadsTo.file": "Datei in Drive: {value}",
   "sites.admin.leadsTo.page": "Seite: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,14 +65,17 @@ export default {
   "sites.admin.logoHint": "PNG-, JPEG-, WebP- oder GIF-Bild mit höchstens {size} KB.",
   "sites.admin.logoTooLarge": "Dieses Bild ist größer als {size} KB. Wählen Sie ein kleineres.",
   "sites.admin.look": "Name, Logo und Farben",
-  "sites.admin.lookHint": "Diese Elemente erscheinen in der Kopfzeile der Unternehmensstartseite. Die Seiten erhalten Farben und Logo, ihr HTML bleibt unverändert.",
+  "sites.admin.lookHint":
+    "Diese Elemente erscheinen in der Kopfzeile der Unternehmensstartseite. Die Seiten erhalten Farben und Logo, ihr HTML bleibt unverändert.",
   "sites.admin.moveDown": "Eintrag {number} nach unten verschieben",
   "sites.admin.moveUp": "Eintrag {number} nach oben verschieben",
   "sites.admin.name": "Name",
   "sites.admin.navigation": "Navigation",
-  "sites.admin.navigationHint": "Links in der Reihenfolge der Kopfzeile. Änderungen werden sofort sichtbar, ohne die Website erneut zu veröffentlichen.",
+  "sites.admin.navigationHint":
+    "Links in der Reihenfolge der Kopfzeile. Änderungen werden sofort sichtbar, ohne die Website erneut zu veröffentlichen.",
   "sites.admin.noNavigation": "Noch keine Links",
-  "sites.admin.noSites": "Keine Website mit diesem Namen gefunden. Erstellen Sie eine in Websites und legen Sie sie hier fest.",
+  "sites.admin.noSites":
+    "Keine Website mit diesem Namen gefunden. Erstellen Sie eine in Websites und legen Sie sie hier fest.",
   "sites.admin.notDesignated": "Noch keine Unternehmensstartseite",
   "sites.admin.notPublished": "Noch nicht veröffentlicht",
   "sites.admin.open": "Unternehmensstartseite öffnen",
@@ -73,7 +85,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Primärfarbe",
   "sites.admin.publishers": "Veröffentlichende",
-  "sites.admin.publishersHint": "Personen und Gruppen, die Entwürfe ansehen, Versionen veröffentlichen und frühere Veröffentlichungen wiederherstellen können.",
+  "sites.admin.publishersHint":
+    "Personen und Gruppen, die Entwürfe ansehen, Versionen veröffentlichen und frühere Veröffentlichungen wiederherstellen können.",
   "sites.admin.publishersNone": "Noch niemand. Nur die Verwalter der geteilten Ablage können veröffentlichen.",
   "sites.admin.release": "Version {number}, veröffentlicht am {when}",
   "sites.admin.remove": "Entfernen",
@@ -84,8 +97,10 @@ export default {
   "sites.admin.save": "Speichern",
   "sites.admin.site": "Unternehmensstartseite",
   "sites.admin.siteGone": "Nicht mehr vorhandene Website",
-  "sites.admin.siteHint": "Wählen Sie eine in Websites erstellte und im Drive der Organisation gespeicherte Website. Ihre veröffentlichte Version wird zur Unternehmensstartseite. Sie können nach Namen suchen.",
-  "sites.admin.siteUnavailable": "Die Website liegt im Papierkorb oder wurde gelöscht. Stellen Sie sie in Drive wieder her oder legen Sie eine andere fest.",
+  "sites.admin.siteHint":
+    "Wählen Sie eine in Websites erstellte und im Drive der Organisation gespeicherte Website. Ihre veröffentlichte Version wird zur Unternehmensstartseite. Sie können nach Namen suchen.",
+  "sites.admin.siteUnavailable":
+    "Die Website liegt im Papierkorb oder wurde gelöscht. Stellen Sie sie in Drive wieder her oder legen Sie eine andere fest.",
   "sites.admin.sitesFound": "Gefundene Websites",
   "sites.admin.surface": "Hintergrund der Kopfzeile",
   "sites.admin.title": "Websites",
@@ -109,7 +124,8 @@ export default {
   "sites.bound.inForm": "Im Formular",
   "sites.bound.manage": "Daten aus Tabellen",
   "sites.bound.name": "Name auf der Seite",
-  "sites.bound.nameHint": "Mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und Bindestriche verwenden. Die Seite deklariert Liste und Formular unter diesem Namen.",
+  "sites.bound.nameHint":
+    "Mit einem Buchstaben beginnen, nur Kleinbuchstaben, Ziffern und Bindestriche verwenden. Die Seite deklariert Liste und Formular unter diesem Namen.",
   "sites.bound.namedRange": "{name} ({range}), benannter Bereich",
   "sites.bound.noHeaders": "Die erste Zeile ist leer. Sie muss die Spaltenüberschriften enthalten.",
   "sites.bound.none": "Diese Website zeigt keine Tabellendaten an.",
@@ -123,9 +139,11 @@ export default {
   "sites.bound.problem.table": "Die verknüpfte Datentabelle wurde gelöscht. Erstellen Sie die Verknüpfung erneut.",
   "sites.bound.publishAnyway": "Trotzdem veröffentlichen",
   "sites.bound.range": "Bereich",
-  "sites.bound.rangeHint": "Die erste Zeile enthält die Überschriften. Der Bereich wird mit einem Namen gespeichert, damit die Daten auch beim Einfügen von Zeilen darüber im Bereich bleiben.",
+  "sites.bound.rangeHint":
+    "Die erste Zeile enthält die Überschriften. Der Bereich wird mit einem Namen gespeichert, damit die Daten auch beim Einfügen von Zeilen darüber im Bereich bleiben.",
   "sites.bound.readColumns": "Spalten einlesen",
-  "sites.bound.readersNote": "Besucher sehen und ergänzen Daten mit ihren eigenen Tabellenrechten. Die Freigabe der Website gibt die Tabelle nicht frei.",
+  "sites.bound.readersNote":
+    "Besucher sehen und ergänzen Daten mit ihren eigenen Tabellenrechten. Die Freigabe der Website gibt die Tabelle nicht frei.",
   "sites.bound.removeName": "{name} entfernen",
   "sites.bound.role.none": "Nicht im Formular",
   "sites.bound.role.required": "Erforderlich",
@@ -145,20 +163,23 @@ export default {
   "sites.bound.table": "{name} ({range}), Datentabelle",
   "sites.bound.target": "Daten",
   "sites.bound.text.cannotDownload": "Sie dürfen diese Daten nicht herunterladen.",
-  "sites.bound.text.cannotSubmit": "Sie können die Daten ansehen. Um einen Datensatz hinzuzufügen, bitten Sie den Eigentümer der Tabelle um Bearbeitungsrechte.",
+  "sites.bound.text.cannotSubmit":
+    "Sie können die Daten ansehen. Um einen Datensatz hinzuzufügen, bitten Sie den Eigentümer der Tabelle um Bearbeitungsrechte.",
   "sites.bound.text.download": "Herunterladen",
   "sites.bound.text.downloadAll": "Alle Datensätze der Liste als CSV-Datei herunterladen",
   "sites.bound.text.downloaded": "Heruntergeladene Datensätze: {records}",
   "sites.bound.text.empty": "Hier ist noch nichts.",
   "sites.bound.text.next": "Weiter",
-  "sites.bound.text.noAccess": "Sie können die Seite öffnen, aber die Tabelle mit den Daten ist nicht für Sie freigegeben. Bitten Sie den Eigentümer um Zugriff.",
+  "sites.bound.text.noAccess":
+    "Sie können die Seite öffnen, aber die Tabelle mit den Daten ist nicht für Sie freigegeben. Bitten Sie den Eigentümer um Zugriff.",
   "sites.bound.text.previous": "Zurück",
   "sites.bound.text.range": "{from}–{to} von {total}",
   "sites.bound.text.sending": "Wird gesendet…",
   "sites.bound.text.submit": "Senden",
   "sites.bound.text.submitted": "Gespeichert. Ihr Datensatz wurde hinzugefügt.",
   "sites.bound.text.trying": "Wird berechnet…",
-  "sites.bound.text.unavailable": "Dieser Teil der Seite ist nicht verfügbar. Die Bearbeiter der Website müssen ihn erneut mit der Tabelle verknüpfen.",
+  "sites.bound.text.unavailable":
+    "Dieser Teil der Seite ist nicht verfügbar. Die Bearbeiter der Website müssen ihn erneut mit der Tabelle verknüpfen.",
   "sites.bound.text.unsaved": "Nicht gespeichert. So sähe der Datensatz mit diesen Werten aus:",
   "sites.bound.title": "Daten aus einer Tabelle anzeigen",
   "sites.bound.type": "Typ",
@@ -173,16 +194,19 @@ export default {
   "sites.byVia": "{name} über {via}",
   "sites.cancel": "Abbrechen",
   "sites.cannotOpen": "Diese Website lässt sich nicht öffnen",
-  "sites.cannotPublish": "Sie dürfen die Website bearbeiten, aber nicht veröffentlichen. Der Eigentümer kann dies unter Freigeben › Einstellungen für Bearbeiter erlauben.",
+  "sites.cannotPublish":
+    "Sie dürfen die Website bearbeiten, aber nicht veröffentlichen. Der Eigentümer kann dies unter Freigeben › Einstellungen für Bearbeiter erlauben.",
   "sites.changedElsewhere": "Der Entwurf wurde anderswo bearbeitet. Ihre letzte Änderung wurde nicht gespeichert.",
   "sites.company.backToFiles": "Zu Drive",
   "sites.company.navigation": "Unternehmensstartseite",
   "sites.company.needAccess": "Zugriff erforderlich",
-  "sites.company.needAccessHint": "Die Unternehmensstartseite ist für Personen bestimmt, die Ihre Organisationsadministratoren auswählen. Bitten Sie einen davon, Sie hinzuzufügen.",
+  "sites.company.needAccessHint":
+    "Die Unternehmensstartseite ist für Personen bestimmt, die Ihre Organisationsadministratoren auswählen. Bitten Sie einen davon, Sie hinzuzufügen.",
   "sites.company.none": "Noch keine Unternehmensstartseite",
   "sites.company.noneHint": "Ihre Organisationsadministratoren haben noch keine Unternehmensstartseite festgelegt.",
   "sites.company.notPublished": "Noch nichts veröffentlicht",
-  "sites.company.notPublishedHint": "Die Unternehmensstartseite erscheint hier, sobald eine berechtigte Person sie veröffentlicht.",
+  "sites.company.notPublishedHint":
+    "Die Unternehmensstartseite erscheint hier, sobald eine berechtigte Person sie veröffentlicht.",
   "sites.company.setUp": "In der Verwaltung einrichten",
   "sites.copyPublishedLink": "Link zur veröffentlichten Website kopieren",
   "sites.deletePage": "Löschen",
@@ -210,7 +234,8 @@ export default {
   "sites.embedCode": "Einbettungscode",
   "sites.embedCodeHint": "HTML hier einfügen",
   "sites.embedFromWeb": "Aus dem Web einbetten",
-  "sites.emptyDraft": "Dieser Entwurf enthält noch keine Seiten. Fügen Sie eine Seite hinzu oder lassen Sie einen Agenten eine schreiben.",
+  "sites.emptyDraft":
+    "Dieser Entwurf enthält noch keine Seiten. Fügen Sie eine Seite hinzu oder lassen Sie einen Agenten eine schreiben.",
   "sites.exitPreview": "Vorschau beenden",
   "sites.filesCount": "{count, plural, one {# Datei} other {# Dateien}}",
   "sites.hideFromNavigation": "Aus dem Websitemenü entfernen",
@@ -244,8 +269,10 @@ export default {
   "sites.notPublishedYet": "Noch nicht veröffentlicht",
   "sites.notSaved": "Nicht gespeichert",
   "sites.opening": "Wird geöffnet…",
-  "sites.starterPreview": "Vorlagenvorschau. Für die Vorschau von Änderungen, Live-Daten oder die Veröffentlichung muss die Administration WORKSPACE_SITES_ORIGIN festlegen.",
-  "sites.originRequired": "Für Vorschau oder Veröffentlichung bitten Sie die Administration, einen eigenen Hostnamen für Websites einzurichten (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Vorlagenvorschau. Für die Vorschau von Änderungen, Live-Daten oder die Veröffentlichung muss die Administration WORKSPACE_SITES_ORIGIN festlegen.",
+  "sites.originRequired":
+    "Für Vorschau oder Veröffentlichung bitten Sie die Administration, einen eigenen Hostnamen für Websites einzurichten (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Seite",
   "sites.pageActions": "Aktionen für „{page}“",
   "sites.pageLabel": "Seite",
@@ -287,7 +314,8 @@ export default {
   "sites.settingsBanner": "Ankündigungsbanner",
   "sites.settingsBrand": "Darstellung",
   "sites.settingsLanguages": "Sprachen",
-  "sites.languagesHint": "Besucher sehen die Website in der hier gewählten Sprache, sonst in ihrer eigenen, sofern verfügbar, andernfalls in der Standardsprache. Ihre Sprache hat darauf keinen Einfluss.",
+  "sites.languagesHint":
+    "Besucher sehen die Website in der hier gewählten Sprache, sonst in ihrer eigenen, sofern verfügbar, andernfalls in der Standardsprache. Ihre Sprache hat darauf keinen Einfluss.",
   "sites.languagesSupported": "Sprachen der Seiten",
   "sites.languagesDefault": "Standardsprache",
   "sites.languagesRouting": "Seiten in anderen Sprachen",
@@ -309,7 +337,8 @@ export default {
   "sites.share.manage": "Verwalten",
   "sites.share.noPublishedPeople": "Niemand wurde namentlich hinzugefügt.",
   "sites.share.onlyAdded": "Nur hinzugefügte Personen können den Entwurf öffnen",
-  "sites.share.onlyNamed": "{count, plural, =0 {Nur Bearbeiter der Website haben Lesezugriff} one {# hinzugefügte Person oder Gruppe hat Lesezugriff} other {# hinzugefügte Personen oder Gruppen haben Lesezugriff}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Nur Bearbeiter der Website haben Lesezugriff} one {# hinzugefügte Person oder Gruppe hat Lesezugriff} other {# hinzugefügte Personen oder Gruppen haben Lesezugriff}}",
   "sites.share.onlyOwners": "Nur die Eigentümer der Website können dies ändern.",
   "sites.share.organizationEdits": "Alle in dieser Organisation dürfen den Entwurf bearbeiten",
   "sites.share.organizationViews": "Alle in dieser Organisation dürfen die veröffentlichte Website ansehen",
@@ -363,7 +392,8 @@ export default {
   "sites.customDomainHint": "Richten Sie den DNS-CNAME-Eintrag Ihrer Domain auf diesen Arbeitsbereichsserver.",
   "sites.analyticsIdLabel": "Analytics-Mess-ID",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
-  "sites.analyticsHint": "Die integrierte Zählung erfasst Seitenaufrufe automatisch und datenschutzfreundlich ohne Cookies.",
+  "sites.analyticsHint":
+    "Die integrierte Zählung erfasst Seitenaufrufe automatisch und datenschutzfreundlich ohne Cookies.",
   "sites.analyticsTotalViews": "Aufrufe {days, plural, one {am letzten Tag} other {in den letzten # Tagen}}: {count}",
   "sites.analyticsPageViews": "Aufrufe: {count}",
   "sites.banner.region": "Website-Ankündigung",
@@ -415,9 +445,10 @@ export default {
   "sites.template.site.launch.subtitle": "Produkt",
   "sites.admin.sites.settings.name": "Websites",
   "sites.app.company.name": "Unternehmensstartseite",
-  "sites.app.sites.description": "Erstellen Sie eine Website mit einer Vorlage oder KI, bearbeiten Sie sie gemeinsam und prüfen Sie vor der Veröffentlichung die Vorschau.",
+  "sites.app.sites.description":
+    "Erstellen Sie eine Website mit einer Vorlage oder KI, bearbeiten Sie sie gemeinsam und prüfen Sie vor der Veröffentlichung die Vorschau.",
   "sites.app.sites.name": "Websites",
   "sites.kind.site.label": "Website",
   "sites.kind.site.plural": "Websites",
-  "sites.kind.site.title": "Unbenannte Website"
+  "sites.kind.site.title": "Unbenannte Website",
 };

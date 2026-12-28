@@ -1,7 +1,17 @@
 import * as mediasoup from "mediasoup";
 import type { types } from "mediasoup";
 import { watchPrimary } from "./camera-layers.ts";
-import { EngineRefusal, type EngineConsumer, type EngineEntry, type EngineExit, type EngineProducer, type EnginePipe, type EngineRoom, type EngineTransport, type MediaEngine } from "./engine.ts";
+import { EngineRefusal } from "./engine.ts";
+import type {
+  EngineConsumer,
+  EngineEntry,
+  EngineExit,
+  EngineProducer,
+  EnginePipe,
+  EngineRoom,
+  EngineTransport,
+  MediaEngine,
+} from "./engine.ts";
 
 /*
  * The engine on mediasoup (RTC-003, RTC-030 to RTC-033), written against the pinned version's own declarations. A
@@ -37,14 +47,22 @@ export interface MediasoupOptions {
 export const routerCodecs: types.RouterRtpCodecCapability[] = [
   { kind: "audio", mimeType: "audio/opus", clockRate: 48000, channels: 2 },
   { kind: "video", mimeType: "video/VP8", clockRate: 90000 },
-  { kind: "video", mimeType: "video/H264", clockRate: 90000, parameters: { "packetization-mode": 1, "profile-level-id": "42e01f", "level-asymmetry-allowed": 1 } },
+  {
+    kind: "video",
+    mimeType: "video/H264",
+    clockRate: 90000,
+    parameters: { "packetization-mode": 1, "profile-level-id": "42e01f", "level-asymmetry-allowed": 1 },
+  },
 ];
 
 /** mediasoup throws a TypeError or an UnsupportedError for parameters it will not take: the caller's mistake. */
 async function asked<T>(work: () => Promise<T>): Promise<T> {
-  try { return await work(); } catch (error) {
+  try {
+    return await work();
+  } catch (error) {
     const name = (error as Error)?.name;
-    if (error instanceof TypeError || name === "UnsupportedError" || name === "InvalidStateError") throw new EngineRefusal((error as Error).message);
+    if (error instanceof TypeError || name === "UnsupportedError" || name === "InvalidStateError")
+      throw new EngineRefusal((error as Error).message);
     throw error;
   }
 }
@@ -56,7 +74,11 @@ interface NativeRoom extends EngineRoom {
   createTransport(onClose: (reason: string) => void, worker?: number, forward?: Mirror): Promise<EngineTransport>;
 }
 interface NativeEngine extends MediaEngine {
-  createRoom(worker: number, lost: (reason: string) => void, reservePipe?: (worker: number) => () => void): Promise<NativeRoom>;
+  createRoom(
+    worker: number,
+    lost: (reason: string) => void,
+    reservePipe?: (worker: number) => () => void,
+  ): Promise<NativeRoom>;
 }
 
 export function createMediasoupEngine(options: MediasoupOptions): Promise<MediaEngine> {
@@ -65,10 +87,16 @@ export function createMediasoupEngine(options: MediasoupOptions): Promise<MediaE
 
 async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
   const pool: { worker: types.Worker; server?: types.WebRtcServer; lost: Set<(reason: string) => void> }[] = [];
-  const listen = (port?: number): types.TransportListenInfo[] => (["udp", "tcp"] as const).map((protocol) => ({
-    ...(protocol === "udp" && port !== undefined && options.sharedUdpReceiveBytes && { recvBufferSize: options.sharedUdpReceiveBytes }),
-    protocol, ip: options.listenIp, ...(options.announcedAddress ? { announcedAddress: options.announcedAddress } : {}), ...(port !== undefined ? { port } : {}),
-  }));
+  const listen = (port?: number): types.TransportListenInfo[] =>
+    (["udp", "tcp"] as const).map((protocol) => ({
+      ...(protocol === "udp" &&
+        port !== undefined &&
+        options.sharedUdpReceiveBytes && { recvBufferSize: options.sharedUdpReceiveBytes }),
+      protocol,
+      ip: options.listenIp,
+      ...(options.announcedAddress ? { announcedAddress: options.announcedAddress } : {}),
+      ...(port !== undefined ? { port } : {}),
+    }));
   try {
     for (let index = 0; index < options.workers; index++) {
       const worker = await mediasoup.createWorker({
@@ -79,10 +107,11 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
       pool.push(entry);
       worker.on("died", (error) => {
         options.log?.(`A media worker died: ${error.message}`);
-        for (const tell of [...entry.lost]) tell("worker_died");
+        for (const tell of Array.from(entry.lost)) tell("worker_died");
         entry.lost.clear();
       });
-      if (!Array.isArray(options.ports)) entry.server = await worker.createWebRtcServer({ listenInfos: listen(options.ports + index) });
+      if (!Array.isArray(options.ports))
+        entry.server = await worker.createWebRtcServer({ listenInfos: listen(options.ports + index) });
     }
   } catch (error) {
     for (const { worker } of pool) worker.close();
@@ -91,16 +120,26 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
 
   const monitors = new WeakMap<EngineProducer, ReturnType<typeof watchPrimary>>();
   const producerOf = (made: types.Producer): EngineProducer => ({
-    id: made.id, kind: made.kind,
-    pause: () => made.pause(), resume: () => made.resume(), close: () => made.close(),
+    id: made.id,
+    kind: made.kind,
+    pause: () => made.pause(),
+    resume: () => made.resume(),
+    close: () => made.close(),
   });
   const consumerOf = (made: types.Consumer): EngineConsumer => ({
-    id: made.id, kind: made.kind, rtpParameters: made.rtpParameters as EngineConsumer["rtpParameters"],
+    id: made.id,
+    kind: made.kind,
+    rtpParameters: made.rtpParameters as EngineConsumer["rtpParameters"],
     get layers() {
       if (made.type !== "simulcast") return;
-      return { selected: made.currentLayers?.spatialLayer, preferred: made.preferredLayers?.spatialLayer, scores: made.score.producerScores };
+      return {
+        selected: made.currentLayers?.spatialLayer,
+        preferred: made.preferredLayers?.spatialLayer,
+        scores: made.score.producerScores,
+      };
     },
-    resume: () => made.resume(), close: () => made.close(),
+    resume: () => made.resume(),
+    close: () => made.close(),
   });
   function transportOf(made: types.WebRtcTransport, mirror?: Mirror): EngineTransport {
     // The first simulcast camera receives the high layer. Other cameras share the
@@ -112,13 +151,16 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
       iceParameters: made.iceParameters as unknown as EngineTransport["iceParameters"],
       iceCandidates: made.iceCandidates as unknown as EngineTransport["iceCandidates"],
       dtlsParameters: made.dtlsParameters as unknown as EngineTransport["dtlsParameters"],
-      connect: (dtlsParameters) => asked(() => made.connect({ dtlsParameters: dtlsParameters as unknown as types.DtlsParameters })),
-      restartIce: async () => await made.restartIce() as unknown as EngineTransport["iceParameters"],
+      connect: (dtlsParameters) =>
+        asked(() => made.connect({ dtlsParameters: dtlsParameters as unknown as types.DtlsParameters })),
+      restartIce: async () => (await made.restartIce()) as unknown as EngineTransport["iceParameters"],
       async produce({ kind, rtpParameters, paused }) {
         // A gallery opening several tiles at once should not make each viewer trigger another key frame.
         const rtp = rtpParameters as unknown as types.RtpParameters;
         const layered = kind === "video" && (rtp.encodings?.length ?? 0) > 1;
-        const native = await asked(() => made.produce({ kind, rtpParameters: rtp, paused, ...(layered && { keyFrameRequestDelay: 250 }) }));
+        const native = await asked(() =>
+          made.produce({ kind, rtpParameters: rtp, paused, ...(layered && { keyFrameRequestDelay: 250 }) }),
+        );
         const producer = producerOf(native);
         const [low, high] = rtp.encodings ?? [];
         if (layered && rtp.encodings?.length === 2 && low.rid && high.rid) {
@@ -129,7 +171,13 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
       async consume({ producer, rtpCapabilities }) {
         const release = await mirror?.(producer.id);
         try {
-          const consumer = await asked(() => made.consume({ producerId: producer.id, rtpCapabilities: rtpCapabilities as unknown as types.RtpCapabilities, paused: true }));
+          const consumer = await asked(() =>
+            made.consume({
+              producerId: producer.id,
+              rtpCapabilities: rtpCapabilities as unknown as types.RtpCapabilities,
+              paused: true,
+            }),
+          );
           if (release) consumer.observer.once("close", release);
           if (consumer.type === "simulcast" && consumer.kind === "video") {
             cameras.add(consumer);
@@ -151,21 +199,42 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
                 await consumer.setPriority(2);
                 monitors.get(producer)?.(consumer);
               } else await consumer.setPreferredLayers({ spatialLayer: 0 });
-            } catch (error) { consumer.close(); throw error; }
+            } catch (error) {
+              consumer.close();
+              throw error;
+            }
           }
           return consumerOf(consumer);
-        } catch (error) { release?.(); throw error; }
+        } catch (error) {
+          release?.();
+          throw error;
+        }
       },
       close: () => made.close(),
     };
   }
 
   // What browsers are told: the announced address, or the one bound when it is a particular one (RTC-033).
-  const addresses = options.announcedAddress ? [options.announcedAddress] : options.listenIp === "0.0.0.0" || options.listenIp === "::" ? [] : [options.listenIp];
-  const ports = Array.isArray(options.ports) ? { first: options.ports[0], last: options.ports[1] } : { first: options.ports, last: options.ports + pool.length - 1 };
+  const addresses = options.announcedAddress
+    ? [options.announcedAddress]
+    : options.listenIp === "0.0.0.0" || options.listenIp === "::"
+      ? []
+      : [options.listenIp];
+  const ports = Array.isArray(options.ports)
+    ? { first: options.ports[0], last: options.ports[1] }
+    : { first: options.ports, last: options.ports + pool.length - 1 };
   return {
-    name: "mediasoup", version: mediasoup.version, workers: pool.length, available: index => !pool[index].worker.closed,
-    network: { listenIp: options.listenIp, addresses, protocols: ["udp", "tcp"], ports, webRtcServer: !Array.isArray(options.ports) },
+    name: "mediasoup",
+    version: mediasoup.version,
+    workers: pool.length,
+    available: (index) => !pool[index].worker.closed,
+    network: {
+      listenIp: options.listenIp,
+      addresses,
+      protocols: ["udp", "tcp"],
+      ports,
+      webRtcServer: !Array.isArray(options.ports),
+    },
     async createRoom(index, lost, reservePipe = () => () => {}) {
       const entry = pool[index];
       if (!entry || entry.worker.closed) throw new Error("That media worker is gone.");
@@ -179,29 +248,58 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
         const existing = additional.get(worker);
         if (existing) return existing;
         const target = pool[worker];
-        const pending = target.worker.createRouter({ mediaCodecs: routerCodecs }).then(made => {
-          if (closed || target.worker.closed) { made.close(); throw new Error("This room has ended."); }
-          target.lost.add(lost);
-          return made;
-        }).catch(error => { additional.delete(worker); throw error; });
+        const pending = target.worker
+          .createRouter({ mediaCodecs: routerCodecs })
+          .then((made) => {
+            if (closed || target.worker.closed) {
+              made.close();
+              throw new Error("This room has ended.");
+            }
+            target.lost.add(lost);
+            return made;
+          })
+          .catch((error) => {
+            additional.delete(worker);
+            throw error;
+          });
         additional.set(worker, pending);
         return pending;
       }
       async function mirror(id: string, destination: types.Router, secure = false) {
         let sources = mirrors.get(destination);
-        if (!sources) { sources = new Map(); mirrors.set(destination, sources); }
+        if (!sources) {
+          sources = new Map();
+          mirrors.set(destination, sources);
+        }
         let shared = sources.get(id);
         if (!shared) {
           const releaseCapacity = reservePipe(index);
-          const forget = () => { releaseCapacity(); sources.delete(id); };
+          const forget = () => {
+            releaseCapacity();
+            sources.delete(id);
+          };
           // Even loopback UDP can lose packets under load. A missing fragment on this
           // shared hop affects every viewer, before WebRTC can repair downstream loss.
-          const pipe = router.pipeToRouter({ producerId: id, router: destination, keepId: true, listenInfo: { protocol: "udp", ip: "127.0.0.1" }, enableSctp: false, enableSrtp: secure, enableRtx: true })
+          const pipe = router
+            .pipeToRouter({
+              producerId: id,
+              router: destination,
+              keepId: true,
+              listenInfo: { protocol: "udp", ip: "127.0.0.1" },
+              enableSctp: false,
+              enableSrtp: secure,
+              enableRtx: true,
+            })
             .then(({ pipeConsumer }) => {
-              if (!pipeConsumer || pipeConsumer.closed) throw new Error("The source track closed while it was forwarded.");
+              if (!pipeConsumer || pipeConsumer.closed)
+                throw new Error("The source track closed while it was forwarded.");
               pipeConsumer.observer.once("close", forget);
               return pipeConsumer;
-            }).catch(error => { forget(); throw error; });
+            })
+            .catch((error) => {
+              forget();
+              throw error;
+            });
           shared = { pipe, subscribers: 0 };
           sources.set(id, shared);
         }
@@ -216,20 +314,29 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
         };
       }
       const room: NativeRoom = {
-        router, forward: (id, destination) => mirror(id, destination, true),
+        router,
+        forward: (id, destination) => mirror(id, destination, true),
         multipleWorkers: pool.length > 1,
         rtpCapabilities: router.rtpCapabilities as unknown as EngineRoom["rtpCapabilities"],
         async createTransport(onClose, worker = index, forward) {
-          const destination = await receiverRouter(worker), server = pool[worker].server;
-          const made = await destination.createWebRtcTransport(server
-            ? { webRtcServer: server, enableUdp: true, enableTcp: true, preferUdp: true }
-            : { listenInfos: listen(), enableUdp: true, enableTcp: true, preferUdp: true });
-          made.on("dtlsstatechange", state => { if (state === "closed" || state === "failed") onClose("dtls_" + state); });
-          return transportOf(made, forward ?? (worker === index ? undefined : id => mirror(id, destination)));
+          const destination = await receiverRouter(worker),
+            server = pool[worker].server;
+          const made = await destination.createWebRtcTransport(
+            server
+              ? { webRtcServer: server, enableUdp: true, enableTcp: true, preferUdp: true }
+              : { listenInfos: listen(), enableUdp: true, enableTcp: true, preferUdp: true },
+          );
+          made.on("dtlsstatechange", (state) => {
+            if (state === "closed" || state === "failed") onClose("dtls_" + state);
+          });
+          return transportOf(made, forward ?? (worker === index ? undefined : (id) => mirror(id, destination)));
         },
         async createPipe() {
           const pipe = await router.createPipeTransport({
-            listenInfo: { protocol: "udp", ip: options.listenIp }, enableSctp: false, enableSrtp: true, enableRtx: true,
+            listenInfo: { protocol: "udp", ip: options.listenIp },
+            enableSctp: false,
+            enableSrtp: true,
+            enableRtx: true,
           });
           const srtp = pipe.srtpParameters;
           if (!srtp || srtp.cryptoSuite !== "AEAD_AES_256_GCM") {
@@ -237,12 +344,23 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
             throw new EngineRefusal("An encrypted inter-router transport is required.");
           }
           const result: EnginePipe = {
-            offer: { ip: options.listenIp, port: pipe.tuple.localPort, srtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: srtp.keyBase64 } },
-            connect: peer => asked(() => pipe.connect({ ip: peer.ip, port: peer.port, srtpParameters: peer.srtp })),
-            export: async id => consumerOf(await asked(() => pipe.consume({ producerId: id }))),
-            import: async track => producerOf(await asked(() => pipe.produce({
-              id: track.producerHandle, kind: track.kind, rtpParameters: track.rtpParameters as unknown as types.RtpParameters,
-            }))),
+            offer: {
+              ip: options.listenIp,
+              port: pipe.tuple.localPort,
+              srtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: srtp.keyBase64 },
+            },
+            connect: (peer) => asked(() => pipe.connect({ ip: peer.ip, port: peer.port, srtpParameters: peer.srtp })),
+            export: async (id) => consumerOf(await asked(() => pipe.consume({ producerId: id }))),
+            import: async (track) =>
+              producerOf(
+                await asked(() =>
+                  pipe.produce({
+                    id: track.producerHandle,
+                    kind: track.kind,
+                    rtpParameters: track.rtpParameters as unknown as types.RtpParameters,
+                  }),
+                ),
+              ),
           };
           return result;
         },
@@ -251,18 +369,38 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
             listenInfo: { protocol: "udp", ip: options.listenIp },
             // FFmpeg sends no WebRTC bandwidth estimates. The default estimate can pin a recorder
             // to the thumbnail even when the publisher is already sending an HD layer.
-            enableBwe: false, rtcpMux: target.rtcpPort === undefined, comedia: false,
+            enableBwe: false,
+            rtcpMux: target.rtcpPort === undefined,
+            comedia: false,
             ...(srtp ? { enableSrtp: true, srtpCryptoSuite: srtp.cryptoSuite } : {}),
           });
           try {
-            await asked(() => plain.connect({ ip: target.ip, port: target.port, ...(target.rtcpPort ? { rtcpPort: target.rtcpPort } : {}),
-              ...(srtp ? { srtpParameters: { cryptoSuite: srtp.cryptoSuite, keyBase64: srtp.keyBase64 } } : {}) }));
-            const consumer = await asked(() => plain.consume({ producerId: producer.id, rtpCapabilities: router.rtpCapabilities, paused: true }));
+            await asked(() =>
+              plain.connect({
+                ip: target.ip,
+                port: target.port,
+                ...(target.rtcpPort ? { rtcpPort: target.rtcpPort } : {}),
+                ...(srtp ? { srtpParameters: { cryptoSuite: srtp.cryptoSuite, keyBase64: srtp.keyBase64 } } : {}),
+              }),
+            );
+            const consumer = await asked(() =>
+              plain.consume({ producerId: producer.id, rtpCapabilities: router.rtpCapabilities, paused: true }),
+            );
             const exit: EngineExit = {
-              ...(srtp && plain.srtpParameters?.cryptoSuite === srtp.cryptoSuite && { sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: plain.srtpParameters.keyBase64 } }),
-              id: consumer.id, kind: consumer.kind, rtpParameters: consumer.rtpParameters as EngineExit["rtpParameters"],
-              async resume() { await consumer.resume(); if (consumer.kind === "video") await consumer.requestKeyFrame(); },
-              close() { plain.close(); },
+              ...(srtp &&
+                plain.srtpParameters?.cryptoSuite === srtp.cryptoSuite && {
+                  sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: plain.srtpParameters.keyBase64 },
+                }),
+              id: consumer.id,
+              kind: consumer.kind,
+              rtpParameters: consumer.rtpParameters as EngineExit["rtpParameters"],
+              async resume() {
+                await consumer.resume();
+                if (consumer.kind === "video") await consumer.requestKeyFrame();
+              },
+              close() {
+                plain.close();
+              },
             };
             return exit;
           } catch (error) {
@@ -273,19 +411,36 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
         async createEntry({ source, kind, rtpParameters, srtp }) {
           const plain = await router.createPlainTransport({
             listenInfo: { protocol: "udp", ip: options.listenIp },
-            rtcpMux: source.rtcpPort === undefined, comedia: false,
+            rtcpMux: source.rtcpPort === undefined,
+            comedia: false,
             ...(srtp ? { enableSrtp: true, srtpCryptoSuite: srtp.cryptoSuite } : {}),
           });
           try {
-            await asked(() => plain.connect({ ip: source.ip, port: source.port, ...(source.rtcpPort ? { rtcpPort: source.rtcpPort } : {}),
-              ...(srtp ? { srtpParameters: { cryptoSuite: srtp.cryptoSuite, keyBase64: srtp.keyBase64 } } : {}) }));
-            const producer = await asked(() => plain.produce({ kind, rtpParameters: rtpParameters as unknown as types.RtpParameters }));
+            await asked(() =>
+              plain.connect({
+                ip: source.ip,
+                port: source.port,
+                ...(source.rtcpPort ? { rtcpPort: source.rtcpPort } : {}),
+                ...(srtp ? { srtpParameters: { cryptoSuite: srtp.cryptoSuite, keyBase64: srtp.keyBase64 } } : {}),
+              }),
+            );
+            const producer = await asked(() =>
+              plain.produce({ kind, rtpParameters: rtpParameters as unknown as types.RtpParameters }),
+            );
             const entry: EngineEntry = {
               id: plain.id,
               producer: producerOf(producer),
-              target: { ip: options.announcedAddress ?? options.listenIp, port: plain.tuple.localPort, ...(plain.rtcpTuple ? { rtcpPort: plain.rtcpTuple.localPort } : {}) },
-              ...(srtp && plain.srtpParameters?.cryptoSuite === srtp.cryptoSuite ? { sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: plain.srtpParameters.keyBase64 } } : {}),
-              close() { plain.close(); },
+              target: {
+                ip: options.announcedAddress ?? options.listenIp,
+                port: plain.tuple.localPort,
+                ...(plain.rtcpTuple ? { rtcpPort: plain.rtcpTuple.localPort } : {}),
+              },
+              ...(srtp && plain.srtpParameters?.cryptoSuite === srtp.cryptoSuite
+                ? { sendSrtp: { cryptoSuite: srtp.cryptoSuite, keyBase64: plain.srtpParameters.keyBase64 } }
+                : {}),
+              close() {
+                plain.close();
+              },
             };
             return entry;
           } catch (error) {
@@ -294,7 +449,14 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
           }
         },
         canConsume(producer, rtpCapabilities) {
-          try { return router.canConsume({ producerId: producer.id, rtpCapabilities: rtpCapabilities as unknown as types.RtpCapabilities }); } catch { return false; }
+          try {
+            return router.canConsume({
+              producerId: producer.id,
+              rtpCapabilities: rtpCapabilities as unknown as types.RtpCapabilities,
+            });
+          } catch {
+            return false;
+          }
         },
         close() {
           closed = true;
@@ -302,7 +464,10 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
           router.close();
           for (const [worker, pending] of additional) {
             pool[worker].lost.delete(lost);
-            void pending.then(made => made.close(), () => {});
+            void pending.then(
+              (made) => made.close(),
+              () => {},
+            );
           }
           additional.clear();
         },
@@ -310,7 +475,10 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
       return room;
     },
     async close() {
-      for (const { worker, lost } of pool) { lost.clear(); worker.close(); }
+      for (const { worker, lost } of pool) {
+        lost.clear();
+        worker.close();
+      }
     },
   };
 }
@@ -323,12 +491,18 @@ async function nativeEngine(options: MediasoupOptions): Promise<NativeEngine> {
 export async function createLoopbackCascade(port: number): Promise<MediaEngine> {
   const start = (ports: number) => nativeEngine({ workers: 1, listenIp: "127.0.0.1", ports });
   const origin = await start(port);
-  const edge = await start(port + 1).catch(async error => { await origin.close(); throw error; });
+  const edge = await start(port + 1).catch(async (error) => {
+    await origin.close();
+    throw error;
+  });
   return {
-    name: origin.name, version: origin.version, workers: 2,
+    name: origin.name,
+    version: origin.version,
+    workers: 2,
     network: { ...origin.network!, ports: { first: port, last: port + 1 } },
     // The first receivers stay at the origin. Overflow goes only to the receiver SFU.
-    available: (worker, receiving) => worker === (receiving ? 1 : 0) && (receiving ? edge : origin).available!(0, receiving),
+    available: (worker, receiving) =>
+      worker === (receiving ? 1 : 0) && (receiving ? edge : origin).available!(0, receiving),
     async createRoom(worker, lost, reserve) {
       if (worker !== 0) throw new EngineRefusal("The receiver cannot own a call.");
       const source = await origin.createRoom(0, lost, reserve);
@@ -341,19 +515,27 @@ export async function createLoopbackCascade(port: number): Promise<MediaEngine> 
           if (closed) throw new EngineRefusal("This call has ended.");
           if (target === 0) return source.createTransport(onClose);
           if (target !== 1) throw new EngineRefusal("Unknown receiver.");
-          pending ??= edge.createRoom(0, lost).catch(error => { pending = undefined; throw error; });
+          pending ??= edge.createRoom(0, lost).catch((error) => {
+            pending = undefined;
+            throw error;
+          });
           const receiver = await pending;
           if (closed) throw new EngineRefusal("This call has ended.");
-          return receiver.createTransport(onClose, 0, id => source.forward(id, receiver.router));
+          return receiver.createTransport(onClose, 0, (id) => source.forward(id, receiver.router));
         },
         close() {
           if (closed) return;
           closed = true;
           source.close();
-          void pending?.then(receiver => receiver.close(), () => {});
+          void pending?.then(
+            (receiver) => receiver.close(),
+            () => {},
+          );
         },
       };
     },
-    async close() { await Promise.all([origin.close(), edge.close()]); },
+    async close() {
+      await Promise.all([origin.close(), edge.close()]);
+    },
   };
 }

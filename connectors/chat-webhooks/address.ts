@@ -1,5 +1,6 @@
 import type { PlatformResponse } from "@open-workspace/core/chat-platform";
-import { targetFailureReasons, type TargetFailure, type TargetSent } from "@open-workspace/core/chat-platform-targets";
+import { targetFailureReasons } from "@open-workspace/core/chat-platform-targets";
+import type { TargetFailure, TargetSent } from "@open-workspace/core/chat-platform-targets";
 
 /*
  * What every platform's webhook shares: an address is taken only on the platform's own HTTPS host, on the default
@@ -22,14 +23,17 @@ export function checkAddress(address: string, rule: AddressRule, platform: strin
   if (url.protocol !== "https:") return `A ${platform} webhook's address starts with https://.`;
   if (url.username || url.password || url.port || url.hash) return `This is not a ${platform} webhook's address.`;
   const host = url.hostname.toLowerCase();
-  if (!rule.hosts.some(allowed => typeof allowed === "string" ? allowed === host : allowed.test(host))) return `This address is not on ${platform}'s own host.`;
+  if (!rule.hosts.some((allowed) => (typeof allowed === "string" ? allowed === host : allowed.test(host))))
+    return `This address is not on ${platform}'s own host.`;
   if (!rule.path.test(url.pathname)) return `This is not a ${platform} webhook's address.`;
   const names = [...url.searchParams.keys()];
   if (!rule.query) return names.length ? `A ${platform} webhook's address has no query.` : undefined;
   // A key given twice may be read as either value by whoever reads the address: the platform's never repeats one.
   if (new Set(names).size !== names.length) return `This is not a ${platform} webhook's address.`;
-  if (!rule.query.required.every(name => url.searchParams.get(name))) return `This ${platform} webhook's address is incomplete.`;
-  if (rule.query.others === "refused" && names.some(name => !rule.query!.required.includes(name))) return `This is not a ${platform} webhook's address.`;
+  if (!rule.query.required.every((name) => url.searchParams.get(name)))
+    return `This ${platform} webhook's address is incomplete.`;
+  if (rule.query.others === "refused" && names.some((name) => !rule.query!.required.includes(name)))
+    return `This is not a ${platform} webhook's address.`;
   return undefined;
 }
 
@@ -41,7 +45,12 @@ export const encodedBytes = (text: string) => Buffer.byteLength(JSON.stringify(t
  * as the post encodes it (`measure`, a JSON string's by default): cut at a whole character, ending with an ellipsis
  * (BRG-053).
  */
-export function within(text: string, limit: number, bytes?: number, measure: (text: string) => number = encodedBytes): string {
+export function within(
+  text: string,
+  limit: number,
+  bytes?: number,
+  measure: (text: string) => number = encodedBytes,
+): string {
   const characters = [...text];
   const fits = (count: number) => {
     const cut = count === characters.length ? text : characters.slice(0, count).join("") + "…";
@@ -49,10 +58,12 @@ export function within(text: string, limit: number, bytes?: number, measure: (te
   };
   if (characters.length <= limit && fits(characters.length) !== undefined) return text;
   // The most characters whose cut fits: found by halving, since a character takes one to four bytes, or six escaped.
-  let low = 0, high = Math.min(characters.length, limit) - 1;
+  let low = 0,
+    high = Math.min(characters.length, limit) - 1;
   while (low < high) {
     const middle = Math.ceil((low + high) / 2);
-    if (fits(middle) !== undefined) low = middle; else high = middle - 1;
+    if (fits(middle) !== undefined) low = middle;
+    else high = middle - 1;
   }
   return fits(Math.max(0, low)) ?? "…";
 }
@@ -76,7 +87,9 @@ export function byStatus({ status }: PlatformResponse): TargetSent {
 export function parsed(body: string): Record<string, unknown> | undefined {
   try {
     const value: unknown = JSON.parse(body);
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
+    return typeof value === "object" && value !== null && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : undefined;
   } catch {
     return undefined;
   }

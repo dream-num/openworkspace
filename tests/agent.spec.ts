@@ -1,11 +1,12 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { synthesizedMicrophone } from "./support/microphone";
-import { preferences, resetPreferences, setLanguage } from "./support/localization";
-import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
-import { clickOnceWhilePending } from "./support/pending-action";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { expectContrast } from "./support/contrast";
+import { turnOff, turnOnWithDefaults } from "./support/features";
+import { preferences, resetPreferences, setLanguage } from "./support/localization";
+import { synthesizedMicrophone } from "./support/microphone";
+import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
+import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 
 /*
  * The Workspace Agent at work (WA2). Ask handles work and approvals. Settings owns the preferences
@@ -17,7 +18,11 @@ let stub: Awaited<ReturnType<typeof startModelStub>>;
 let connection: string;
 const FEATURES = ["copilot.assistant", "copilot.agentWork"];
 const script = (responses: object[]) =>
-  fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses }) });
+  fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses }),
+  });
 async function capability(request: APIRequestContext, id: string, input: object = {}) {
   const response = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
   return { status: response.status(), body: await response.json() };
@@ -29,19 +34,33 @@ const ok = (request: APIRequestContext) => async (id: string, input: object) => 
 };
 /** Sets the person's own value of one of their agent's rules, or gives it back with `null`. */
 async function ownRule(request: APIRequestContext, key: string, value: unknown) {
-  const rule = ((await capability(request, "copilot.policy.get")).body as { key: string; own?: unknown; version: number }[]).find((entry) => entry.key === key)!;
+  const rule = (
+    (await capability(request, "copilot.policy.get")).body as { key: string; own?: unknown; version: number }[]
+  ).find((entry) => entry.key === key)!;
   if (value === null && rule.own === undefined) return;
-  expect((await capability(request, "copilot.policy.update", { key, value, expectedVersion: rule.version })).status).toBe(200);
+  expect(
+    (await capability(request, "copilot.policy.update", { key, value, expectedVersion: rule.version })).status,
+  ).toBe(200);
 }
 
 test.beforeAll(async ({ request }) => {
   stub = await startModelStub();
-  const made = await capability(request, "models.connection.create", { preset: "openai-compatible", name: "Agent work stand-in", address: stub.url, key: STUB_KEY });
+  const made = await capability(request, "models.connection.create", {
+    preset: "openai-compatible",
+    name: "Agent work stand-in",
+    address: stub.url,
+    key: STUB_KEY,
+  });
   expect(made.status).toBe(200);
   connection = made.body.id;
   await capability(request, "models.connection.test", { id: connection });
-  expect((await capability(request, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } })).status).toBe(200);
-  expect((await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } })).status).toBe(200);
+  expect(
+    (await capability(request, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } })).status,
+  ).toBe(200);
+  expect(
+    (await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } }))
+      .status,
+  ).toBe(200);
   // The agent's work is a feature that runs by itself: turned on here, and off again after, so no other test meets it.
   await turnOnWithDefaults(ok(request), FEATURES);
 });
@@ -59,7 +78,8 @@ test.beforeEach(async ({ request }) => {
   await capability(request, "copilot.agent.resume");
   // What an earlier run left waiting for the person's decision is declined, so that each test sees its own (AP3).
   const left = (await capability(request, "workspace.request.list", { role: "decider" })).body as { id: string }[];
-  for (const asked of Array.isArray(left) ? left : []) await capability(request, "workspace.request.decide", { id: asked.id, decision: "decline" });
+  for (const asked of Array.isArray(left) ? left : [])
+    await capability(request, "workspace.request.decide", { id: asked.id, decision: "decline" });
 });
 
 async function agentOf(request: APIRequestContext) {
@@ -75,26 +95,40 @@ async function checkAgentLauncher(page: Page) {
 }
 const agentPage = (page: Page) => page.getByRole("main", { name: "Task progress" });
 
-test("the week's numbers on the desk ask the secretary, and the question waits to be sent", async ({ page, request }) => {
+test("the week's numbers on the desk ask the secretary, and the question waits to be sent", async ({
+  page,
+  request,
+}) => {
   const call = ok(request);
   const task = await call("todos.item.create", { title: "Confirm the service credit" });
   await call("todos.item.complete", { item: task.id });
   const { version } = await call("workbench.desk.get", {});
-  await call("workbench.desk.update", { widgets: [{ widget: "workbench.rhythm", size: "medium" }], expectedVersion: version });
+  await call("workbench.desk.update", {
+    widgets: [{ widget: "workbench.rhythm", size: "medium" }],
+    expectedVersion: version,
+  });
   const sent: string[] = [];
-  page.on("request", asked => { if (new URL(asked.url()).pathname.endsWith("/copilot.run.start")) sent.push(asked.url()); });
+  page.on("request", (asked) => {
+    if (new URL(asked.url()).pathname.endsWith("/copilot.run.start")) sent.push(asked.url());
+  });
   await page.goto("/#/workbench");
   await page.getByRole("button", { name: "This week", exact: true }).click();
-  await expect(page.getByRole("complementary").getByRole("textbox", { name: /^Ask / })).toHaveValue("Summarize what I did this week");
+  await expect(page.getByRole("complementary").getByRole("textbox", { name: /^Ask / })).toHaveValue(
+    "Summarize what I did this week",
+  );
   expect(sent).toEqual([]);
 });
 
-test("an administrator chooses a calendar interval for the checks employees see on the Agent page", async ({ page, request }, info) => {
+test("an administrator chooses a calendar interval for the checks employees see on the Agent page", async ({
+  page,
+  request,
+}, info) => {
   await agentOf(request);
   const key = "copilot.agentWakeSchedule";
   const setting = async () => {
     const result = await capability(request, "admin.setting.list", { scope: "organization" });
-    return (result.body as { key: string; own: { version: number; value?: string } }[]).find(row => row.key === key)!.own;
+    return (result.body as { key: string; own: { version: number; value?: string } }[]).find((row) => row.key === key)!
+      .own;
   };
   const original = await setting();
   try {
@@ -104,24 +138,43 @@ test("an administrator chooses a calendar interval for the checks employees see 
     await row.getByRole("button", { name: "Change", exact: true }).click();
     await row.getByRole("combobox", { name: "Repeat unit" }).selectOption("WEEKLY");
     await row.getByRole("spinbutton", { name: "Repeat every" }).fill("2");
-    await info.attach("organization-recurring-check-controls", { body: await row.screenshot(), contentType: "image/png" });
+    await info.attach("organization-recurring-check-controls", {
+      body: await row.screenshot(),
+      contentType: "image/png",
+    });
     await row.getByRole("button", { name: "Save", exact: true }).click();
     await expect(row.getByText("Every 2 weeks", { exact: true })).toBeVisible();
     await page.goto("/#/agent/background");
     await expect(page.getByText("Scheduled checks every 2 weeks", { exact: true })).toBeVisible();
   } finally {
     const saved = await setting();
-    if (saved.version !== original.version) expect((await capability(request, "admin.setting.change",
-      { key, value: original.value, expectedVersion: saved.version })).status).toBe(200);
+    if (saved.version !== original.version)
+      expect(
+        (
+          await capability(request, "admin.setting.change", {
+            key,
+            value: original.value,
+            expectedVersion: saved.version,
+          })
+        ).status,
+      ).toBe(200);
   }
 });
 
-test("personal checks use the workspace limits and keep the saved interval across languages", async ({ page, request }) => {
+test("personal checks use the workspace limits and keep the saved interval across languages", async ({
+  page,
+  request,
+}) => {
   const api = ok(request);
   await agentOf(request);
   const key = "copilot.agentWakeSchedule";
-  const schedule = async () => ((await api("admin.setting.list", { scope: "organization" })) as { key: string; own: { version: number; value?: string } }[])
-    .find(row => row.key === key)!.own;
+  const schedule = async () =>
+    (
+      (await api("admin.setting.list", { scope: "organization" })) as {
+        key: string;
+        own: { version: number; value?: string };
+      }[]
+    ).find((row) => row.key === key)!.own;
   const original = await schedule();
   const before = await api("copilot.wake.get", {});
   try {
@@ -151,10 +204,12 @@ test("personal checks use the workspace limits and keep the saved interval acros
     await clickOnceWhilePending(save, "copilot.wake.set");
     await expect(cadence).toContainText("你的设置");
     const { uiLocale, formatLocale } = (await preferences(request)).preferences;
-    await api("localization.preferences.update", { changes: {
-      uiLocale: { value: "de-DE", expectedVersion: uiLocale.version },
-      formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
-    } });
+    await api("localization.preferences.update", {
+      changes: {
+        uiLocale: { value: "de-DE", expectedVersion: uiLocale.version },
+        formatLocale: { value: "de-DE", expectedVersion: formatLocale.version },
+      },
+    });
     await page.reload();
     await expect(field).toHaveValue("5");
     await field.fill("1441");
@@ -169,7 +224,7 @@ test("personal checks use the workspace limits and keep the saved interval acros
     await expect(page.getByRole("combobox", { name: "Allow background work" })).toBeInViewport();
     await expect(field).toHaveValue("5");
     await page.setViewportSize({ width: 390, height: 844 });
-    expect(await cadence.evaluate(node => node.scrollWidth - node.clientWidth)).toBe(0);
+    expect(await cadence.evaluate((node) => node.scrollWidth - node.clientWidth)).toBe(0);
     await cadence.getByRole("button", { name: "Use default" }).click();
     await expect(field).toHaveValue("1");
     await page.goBack();
@@ -182,7 +237,8 @@ test("personal checks use the workspace limits and keep the saved interval acros
       await api("copilot.wake.set", { wakeMinutes: before.ownMinutes ?? null, expectedVersion: saved.ownVersion });
     }
     const current = await schedule();
-    if (current.version !== original.version) await api("admin.setting.change", { key, value: original.value, expectedVersion: current.version });
+    if (current.version !== original.version)
+      await api("admin.setting.change", { key, value: original.value, expectedVersion: current.version });
     await resetPreferences({ request });
   }
 });
@@ -191,21 +247,40 @@ test("a monthly AI budget has its own employee-facing notice in English and Chin
   const api = ok(request);
   const agent = await agentOf(request);
   const key = "models.budget.ownWorkMonthlyLimit";
-  const setting = async () => ((await api("admin.setting.list", { scope: "organization" })) as { key: string; own: { version: number; value?: number } }[])
-    .find(row => row.key === key)!.own;
-  const language = async () => (await api("localization.preferences.get", {})).preferences.uiLocale as { version: number; own?: string };
+  const setting = async () =>
+    (
+      (await api("admin.setting.list", { scope: "organization" })) as {
+        key: string;
+        own: { version: number; value?: number };
+      }[]
+    ).find((row) => row.key === key)!.own;
+  const language = async () =>
+    (await api("localization.preferences.get", {})).preferences.uiLocale as { version: number; own?: string };
   const original = await setting();
   const locale = await language();
-  const notices = async () => (await api("notifications.notification.list", {})).notifications.map((notice: { title: string }) => notice.title);
+  const notices = async () =>
+    (await api("notifications.notification.list", {})).notifications.map((notice: { title: string }) => notice.title);
   try {
     await api("admin.setting.change", { key, value: 0, expectedVersion: original.version });
     await api("copilot.agent.wake", { task: "Check the monthly report." });
-    await expect.poll(async () => (await api("copilot.agent.status", {})).failures.some((failure: { budgetPeriod?: string }) => failure.budgetPeriod === "month")).toBe(true);
-    await api("localization.preferences.update", { changes: { uiLocale: { value: "en-US", expectedVersion: locale.version } } });
+    await expect
+      .poll(async () =>
+        (await api("copilot.agent.status", {})).failures.some(
+          (failure: { budgetPeriod?: string }) => failure.budgetPeriod === "month",
+        ),
+      )
+      .toBe(true);
+    await api("localization.preferences.update", {
+      changes: { uiLocale: { value: "en-US", expectedVersion: locale.version } },
+    });
     await page.goto("/#/agent");
-    await expect(page.getByRole("main").getByText(`A monthly AI budget paused ${agent.name}'s work`, { exact: true })).toBeVisible();
+    await expect(
+      page.getByRole("main").getByText(`A monthly AI budget paused ${agent.name}'s work`, { exact: true }),
+    ).toBeVisible();
     await expect.poll(notices).toContainEqual(expect.stringContaining("A monthly AI budget paused a task."));
-    await api("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: (await language()).version } } });
+    await api("localization.preferences.update", {
+      changes: { uiLocale: { value: "zh-CN", expectedVersion: (await language()).version } },
+    });
     await page.reload();
     const monthly = page.getByRole("main").getByText("的自主工作受到本月 AI 预算限制", { exact: false });
     await expect(monthly).toBeVisible();
@@ -213,16 +288,28 @@ test("a monthly AI budget has its own employee-facing notice in English and Chin
     await expect.poll(notices).toContainEqual(expect.stringContaining("本月 AI 预算限制"));
   } finally {
     const version = (await language()).version;
-    if (locale.own) await api("localization.preferences.update", { changes: { uiLocale: { value: locale.own, expectedVersion: version } } });
+    if (locale.own)
+      await api("localization.preferences.update", {
+        changes: { uiLocale: { value: locale.own, expectedVersion: version } },
+      });
     else await api("localization.preferences.reset", { expectedVersions: { uiLocale: version } });
     await api("admin.setting.change", { key, value: original.value, expectedVersion: (await setting()).version });
     await script([{ text: "The monthly report is ready." }]);
     await api("copilot.agent.wake", {});
-    await expect.poll(async () => (await api("copilot.agent.status", {})).failures.some((failure: { budgetPeriod?: string }) => failure.budgetPeriod === "month")).toBe(false);
+    await expect
+      .poll(async () =>
+        (await api("copilot.agent.status", {})).failures.some(
+          (failure: { budgetPeriod?: string }) => failure.budgetPeriod === "month",
+        ),
+      )
+      .toBe(false);
   }
 });
 
-test("the launcher omits both agent tiles and settings stay flat even with background work off (WAT-19)", async ({ page, request }) => {
+test("the launcher omits both agent tiles and settings stay flat even with background work off (WAT-19)", async ({
+  page,
+  request,
+}) => {
   const agent = await agentOf(request);
   await ownRule(request, "copilot.agentProactive", true);
   await checkAgentLauncher(page);
@@ -247,7 +334,15 @@ test("the launcher omits both agent tiles and settings stay flat even with backg
   await openAccountSettings(page, "Permissions & approvals");
   const nav = page.getByRole("navigation", { name: "Account settings" });
   await expect(page.locator(".ma-agent").filter({ hasText: agent.name })).toBeVisible();
-  for (const name of ["Agent profile", "Instructions & style", "Memory", "Background work", "Permissions & approvals", "Activity log", "Voice & speech"]) {
+  for (const name of [
+    "Agent profile",
+    "Instructions & style",
+    "Memory",
+    "Background work",
+    "Permissions & approvals",
+    "Activity log",
+    "Voice & speech",
+  ]) {
     await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(1);
   }
   const entry = nav.getByRole("link", { name: "Agent profile", exact: true });
@@ -279,16 +374,35 @@ test("the launcher omits both agent tiles and settings stay flat even with backg
   await ownRule(request, "copilot.agentProactive", null);
 });
 
-test("what the agent proposes waits on its page; Ada accepts it there, then undoes an act it made in My agents, which shows it undone (WAT-12, WAT-13)", async ({ page, request }) => {
+test("what the agent proposes waits on its page; Ada accepts it there, then undoes an act it made in My agents, which shows it undone (WAT-12, WAT-13)", async ({
+  page,
+  request,
+}) => {
   await agentOf(request);
   await ownRule(request, "copilot.agentAutonomy", null);
   // Under For me, an event in the calendar may invite people, which speaks for Ada: proposed. A folder in her Drive is hers: done.
   await script([
     { toolCalls: [{ name: "drive_folder_create", arguments: { name: "Acme notes" } }] },
-    { toolCalls: [{ name: "calendar_event_create", arguments: { title: "Acme sync", time: { kind: "zoned", start: "2027-06-01T15:00", end: "2027-06-01T15:30", timeZone: "UTC" } } }] },
+    {
+      toolCalls: [
+        {
+          name: "calendar_event_create",
+          arguments: {
+            title: "Acme sync",
+            time: { kind: "zoned", start: "2027-06-01T15:00", end: "2027-06-01T15:30", timeZone: "UTC" },
+          },
+        },
+      ],
+    },
     { text: "I made a folder and proposed the sync." },
   ]);
-  expect((await capability(request, "copilot.agent.wake", { task: "Get the Acme work started: a folder for notes and a calendar event for the sync." })).status).toBe(200);
+  expect(
+    (
+      await capability(request, "copilot.agent.wake", {
+        task: "Get the Acme work started: a folder for notes and a calendar event for the sync.",
+      })
+    ).status,
+  ).toBe(200);
   await page.goto("/#/copilot/approvals");
   const main = page.getByRole("main", { name: "Needs approval" });
   const proposal = main.locator(".ag-proposal[data-capability='calendar.event.create']");
@@ -312,7 +426,10 @@ test("what the agent proposes waits on its page; Ada accepts it there, then undo
   await expect(related).toBeVisible();
   const changeId = await related.locator(".cp-pending-card").getAttribute("data-pending-id");
   expect(changeId).toBeTruthy();
-  await clickOnceWhilePending(overview.locator(".ag-proposal").getByRole("button", { name: "Approve" }), "copilot.pendingchange.confirm");
+  await clickOnceWhilePending(
+    overview.locator(".ag-proposal").getByRole("button", { name: "Approve" }),
+    "copilot.pendingchange.confirm",
+  );
   await expect(overview.locator(".ag-proposal")).toHaveCount(0);
   await expect(tasksButton).not.toContainText("waiting");
   const change = page.locator(`[data-pending-id="${changeId}"]`);
@@ -330,25 +447,56 @@ test("what the agent proposes waits on its page; Ada accepts it there, then undo
   const made = tasks.locator(".ma-task").filter({ hasText: "Create Acme notes" }).first();
   await expect(made.locator("summary")).toContainText("did this for you: Create Acme notes");
   await made.locator("summary").click();
-  await clickOnceWhilePending(made.getByRole("button", { name: "Undo: Create Acme notes", exact: true }), "identity.activity.undo");
+  await clickOnceWhilePending(
+    made.getByRole("button", { name: "Undo: Create Acme notes", exact: true }),
+    "identity.activity.undo",
+  );
   // Once it is in the trash the page no longer names the folder; the step says it was undone.
   await expect(tasks.locator(".ma-step .ma-chip", { hasText: "Undone" }).first()).toBeVisible();
 });
 
-test("an administrator's agent asks once for a plan of administration acts; the request's page lists each act, and one approval runs them (section 13.1 of the agent permissions)", async ({ page, request }) => {
+test("an administrator's agent asks once for a plan of administration acts; the request's page lists each act, and one approval runs them (section 13.1 of the agent permissions)", async ({
+  page,
+  request,
+}) => {
   await agentOf(request);
-  const version = async (key: string) => ((await capability(request, "admin.setting.history", { key })).body as { version: number }[])[0]?.version ?? 0;
-  const wake = { key: "copilot.agentWakeMinutes", value: 90, expectedVersion: await version("copilot.agentWakeMinutes") };
+  const version = async (key: string) =>
+    ((await capability(request, "admin.setting.history", { key })).body as { version: number }[])[0]?.version ?? 0;
+  const wake = {
+    key: "copilot.agentWakeMinutes",
+    value: 90,
+    expectedVersion: await version("copilot.agentWakeMinutes"),
+  };
   await script([
-    { toolCalls: [{ name: "ask_for_plan", arguments: { title: "Look less often", acts: [{ tool: "admin.setting.change", input: wake, why: "Fewer wakes for the pilot." }] } }] },
+    {
+      toolCalls: [
+        {
+          name: "ask_for_plan",
+          arguments: {
+            title: "Look less often",
+            acts: [{ tool: "admin.setting.change", input: wake, why: "Fewer wakes for the pilot." }],
+          },
+        },
+      ],
+    },
     { text: "Done." },
   ]);
-  const started = (await capability(request, "copilot.run.start", { prompt: "Make the agents look less often." })).body as { id: string };
+  const started = (await capability(request, "copilot.run.start", { prompt: "Make the agents look less often." }))
+    .body as { id: string };
   let asked: { id: string; capability: string } | undefined;
-  await expect.poll(async () => {
-    asked = ((await capability(request, "copilot.run.read", { id: started.id })).body as { run: { ask?: { id: string; capability: string } } }).run.ask;
-    return asked?.capability;
-  }, { timeout: 15_000 }).toBe("ask_for_plan");
+  await expect
+    .poll(
+      async () => {
+        asked = (
+          (await capability(request, "copilot.run.read", { id: started.id })).body as {
+            run: { ask?: { id: string; capability: string } };
+          }
+        ).run.ask;
+        return asked?.capability;
+      },
+      { timeout: 15_000 },
+    )
+    .toBe("ask_for_plan");
   // The request's page shows the set as the administrator reviews it, and one button approves it whole.
   await page.goto(`/#/requests/${asked!.id}`);
   const card = page.getByRole("main");
@@ -360,15 +508,34 @@ test("an administrator's agent asks once for a plan of administration acts; the 
   await expect(card.getByRole("heading", { name: "What it will do" })).toBeVisible();
   const act = card.locator("li[data-capability='admin.setting.change']");
   await expect(act).toHaveCount(1);
-  for (const text of ["copilot.agentWakeMinutes", "Why: Fewer wakes for the pilot."]) await expect(act).toContainText(text);
-  await expect(card).toContainText("Approving lets these acts run once each, in this order, as you. Anything else asks again.");
+  for (const text of ["copilot.agentWakeMinutes", "Why: Fewer wakes for the pilot."])
+    await expect(act).toContainText(text);
+  await expect(card).toContainText(
+    "Approving lets these acts run once each, in this order, as you. Anything else asks again.",
+  );
   await card.getByRole("button", { name: "Allow this act", exact: true }).click();
   await expect(card.getByRole("status")).toHaveText("Approved");
-  await expect.poll(async () => ((await capability(request, "copilot.run.read", { id: started.id })).body as { run: { state: string } }).run.state, { timeout: 15_000 }).toBe("done");
-  expect(((await capability(request, "admin.setting.history", { key: "copilot.agentWakeMinutes" })).body as { value?: unknown }[])[0]?.value).toBe(90);
+  await expect
+    .poll(
+      async () =>
+        ((await capability(request, "copilot.run.read", { id: started.id })).body as { run: { state: string } }).run
+          .state,
+      { timeout: 15_000 },
+    )
+    .toBe("done");
+  expect(
+    (
+      (await capability(request, "admin.setting.history", { key: "copilot.agentWakeMinutes" })).body as {
+        value?: unknown;
+      }[]
+    )[0]?.value,
+  ).toBe(90);
 });
 
-test("the background work is shown above the conversation while Ada talks to the same agent, and Stop there stops it (WAT-02, WAT-10)", async ({ page, request }) => {
+test("the background work is shown above the conversation while Ada talks to the same agent, and Stop there stops it (WAT-02, WAT-10)", async ({
+  page,
+  request,
+}) => {
   const agent = await agentOf(request);
   await page.goto("/");
   await page.locator('button[data-panel="copilot"]').click();
@@ -385,7 +552,10 @@ test("the background work is shown above the conversation while Ada talks to the
   await expect(line).toHaveCount(0, { timeout: 5_000 });
   await page.goto("/#/agent");
   await expect(agentPage(page).getByText("Stopped", { exact: true })).toBeVisible();
-  await clickOnceWhilePending(agentPage(page).getByRole("button", { name: "Resume background tasks" }), "copilot.agent.resume");
+  await clickOnceWhilePending(
+    agentPage(page).getByRole("button", { name: "Resume background tasks" }),
+    "copilot.agent.resume",
+  );
   await expect(agentPage(page).getByRole("button", { name: "Check now" })).toBeEnabled();
   await expect(agentPage(page).getByRole("button", { name: "Stop all work" })).toHaveCount(0);
 });
@@ -398,7 +568,11 @@ test("Chinese action names reach the urgent card, detail panel and notification 
     await setLanguage(request, "zh-CN");
     await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
     const notice = await api("notifications.attention.create", {
-      kind: "admin.incident.open", title: "copilot.skill.list", body: "report.v2.pdf", level: "P0", decision: true,
+      kind: "admin.incident.open",
+      title: "copilot.skill.list",
+      body: "report.v2.pdf",
+      level: "P0",
+      decision: true,
       facts: { kind: "request", capability: "copilot.skill.list", summaryLines: ["Action: workspace.request.list"] },
     });
     ids = notice.ids;
@@ -426,7 +600,10 @@ test("Chinese action names reach the urgent card, detail panel and notification 
 });
 
 for (const review of [false, true]) {
-  test(`an attention card confirms ${review ? "only after review in the panel" : "directly without opening details"}`, async ({ page, request }) => {
+  test(`an attention card confirms ${review ? "only after review in the panel" : "directly without opening details"}`, async ({
+    page,
+    request,
+  }) => {
     const api = ok(request);
     const prefs = await api("notifications.attention.preferences.get", {});
     let ids: string[] = [];
@@ -434,10 +611,22 @@ for (const review of [false, true]) {
       await setLanguage(request, "zh-CN");
       await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
       const notice = await api("notifications.attention.create", {
-        kind: "admin.incident.open", title: "维护通知", body: "请确认已收到本周维护安排。", level: "P0", decision: true,
+        kind: "admin.incident.open",
+        title: "维护通知",
+        body: "请确认已收到本周维护安排。",
+        level: "P0",
+        decision: true,
         requiresDetailReview: review,
         effect: { canUndo: false, undoNote: "Cannot be undone once confirmed." },
-        actions: [{ id: "confirm", label: "Confirm", capability: "notifications.attention.act", primary: true, fingerprint: "test" }],
+        actions: [
+          {
+            id: "confirm",
+            label: "Confirm",
+            capability: "notifications.attention.act",
+            primary: true,
+            fingerprint: "test",
+          },
+        ],
       });
       ids = notice.ids;
       await page.goto("/?pack=slack#/flows/mine");
@@ -457,7 +646,8 @@ for (const review of [false, true]) {
         await expect(card).not.toContainText("确认前请先打开详情核对");
         await primary.click();
       }
-      await expect.poll(async () => (await api("notifications.attention.get", { id: ids[0] })).item)
+      await expect
+        .poll(async () => (await api("notifications.attention.get", { id: ids[0] })).item)
         .toMatchObject({ state: "decided", decidedVia: review ? "panel" : "card" });
     } finally {
       if (ids.length) await api("notifications.notification.remove", { ids });
@@ -467,17 +657,31 @@ for (const review of [false, true]) {
   });
 }
 
-test("a notification stays visible without covering the agent's composer or inline approval", async ({ page, request }, info) => {
+test("a notification stays visible without covering the agent's composer or inline approval", async ({
+  page,
+  request,
+}, info) => {
   const api = ok(request);
   const prefs = await api("notifications.attention.preferences.get", {});
-  const rule = (await api("copilot.policy.get", {})).find((entry: { key: string }) => entry.key === "copilot.agentWriteActions");
+  const rule = (await api("copilot.policy.get", {})).find(
+    (entry: { key: string }) => entry.key === "copilot.agentWriteActions",
+  );
   let notificationIds: string[] = [];
   try {
     await ownRule(request, rule.key, "ask");
     await api("notifications.attention.preferences.update", { allowP0OutsideHours: true });
-    const notice = await api("notifications.attention.create", { kind: "admin.incident.open", title: "Delivery incident", level: "P0", levelReason: "Delivery is blocked", decision: false });
+    const notice = await api("notifications.attention.create", {
+      kind: "admin.incident.open",
+      title: "Delivery incident",
+      level: "P0",
+      levelReason: "Delivery is blocked",
+      decision: false,
+    });
     notificationIds = notice.ids;
-    await script([{ toolCalls: [{ name: "drive_folder_create", arguments: { name: "Delivery notes" } }] }, { text: "The folder is ready." }]);
+    await script([
+      { toolCalls: [{ name: "drive_folder_create", arguments: { name: "Delivery notes" } }] },
+      { text: "The folder is ready." },
+    ]);
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/#/chat/agent");
     const field = page.locator(".cp-agent-thread textarea");
@@ -490,7 +694,7 @@ test("a notification stays visible without covering the agent's composer or inli
     await expect(card.getByRole("button", { name: "Tomorrow" })).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(card.getByRole("button", { name: "Tomorrow" })).toBeHidden();
-    expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await card.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await expect(page.locator(".ow-app-notices").getByTestId("attention-card")).toBeVisible();
     const send = page.locator(".cp-agent-thread .cp-send");
     await field.fill("Create a folder for delivery notes.");
@@ -511,15 +715,21 @@ test("a notification stays visible without covering the agent's composer or inli
     await allow.click({ trial: true });
     await page.setViewportSize({ width: 1440, height: 900 });
     await expect(card).toHaveCSS("position", "fixed");
-    await expect.poll(async () => {
-      const notice = await card.boundingBox();
-      const actions = await ask.locator(".cp-ask-actions").boundingBox();
-      return !!notice && !!actions && notice.y + notice.height <= actions.y;
-    }).toBe(true);
+    await expect
+      .poll(async () => {
+        const notice = await card.boundingBox();
+        const actions = await ask.locator(".cp-ask-actions").boundingBox();
+        return !!notice && !!actions && notice.y + notice.height <= actions.y;
+      })
+      .toBe(true);
     await info.attach("notification-above-agent-approval", { body: await page.screenshot(), contentType: "image/png" });
     await allow.click();
     // A returning agent can have older folder actions in its conversation.
-    const turn = (prompt: string) => page.locator(".cp-turn").filter({ has: page.getByText(prompt, { exact: true }) }).last();
+    const turn = (prompt: string) =>
+      page
+        .locator(".cp-turn")
+        .filter({ has: page.getByText(prompt, { exact: true }) })
+        .last();
     const folder = turn("Create a folder for delivery notes.");
     await expect(folder.getByText("The folder is ready.", { exact: true })).toBeVisible();
     const folderStep = folder.locator('.cp-step[data-capability="drive.folder.create"]');
@@ -527,11 +737,18 @@ test("a notification stays visible without covering the agent's composer or inli
     await expect(folderStep.locator("code")).toBeHidden();
     await expect(card).toHaveCSS("position", "fixed");
     // A shared drive uses the same capability as a regular folder, but grants different access.
-    await script([{ toolCalls: [{ name: "drive_folder_create", arguments: { name: "Delivery team", project: true } }] }, { text: "Cancelled." }]);
+    await script([
+      { toolCalls: [{ name: "drive_folder_create", arguments: { name: "Delivery team", project: true } }] },
+      { text: "Cancelled." },
+    ]);
     await field.fill("Create a shared drive called Delivery team.");
     await send.click();
     await expect(ask.locator(".cp-ask-what")).toHaveText("Create a shared drive · Delivery team");
-    await expect(turn("Create a shared drive called Delivery team.").locator('.cp-step[data-capability="drive.folder.create"] summary')).toHaveText("Create a shared drive");
+    await expect(
+      turn("Create a shared drive called Delivery team.").locator(
+        '.cp-step[data-capability="drive.folder.create"] summary',
+      ),
+    ).toHaveText("Create a shared drive");
     await ask.getByRole("button", { name: "Don't allow", exact: true }).click();
     await expect(ask).toBeHidden();
 
@@ -548,10 +765,16 @@ test("a notification stays visible without covering the agent's composer or inli
   }
 });
 
-test("a person receives private agent messages and continues the same Chat conversation without a message server", async ({ page, request }) => {
+test("a person receives private agent messages and continues the same Chat conversation without a message server", async ({
+  page,
+  request,
+}) => {
   const api = ok(request);
   const setChatProvider = async (value: "auto" | "none") => {
-    const items = await api("admin.setting.list", { scope: "organization" }) as { key: string; own?: { version: number } }[];
+    const items = (await api("admin.setting.list", { scope: "organization" })) as {
+      key: string;
+      own?: { version: number };
+    }[];
     const version = items.find((entry) => entry.key === "chat.provider")?.own?.version ?? 0;
     await api("admin.setting.change", { key: "chat.provider", value, expectedVersion: version });
   };
@@ -561,7 +784,17 @@ test("a person receives private agent messages and continues the same Chat conve
     const agent = await agentOf(request);
     await ownRule(request, "copilot.agentAutonomy", null);
     await script([
-      { toolCalls: [{ name: "calendar_event_create", arguments: { title: "Intake review", time: { kind: "zoned", start: "2027-06-01T15:00", end: "2027-06-01T15:30", timeZone: "UTC" } } }] },
+      {
+        toolCalls: [
+          {
+            name: "calendar_event_create",
+            arguments: {
+              title: "Intake review",
+              time: { kind: "zoned", start: "2027-06-01T15:00", end: "2027-06-01T15:30", timeZone: "UTC" },
+            },
+          },
+        ],
+      },
       { text: "I proposed an intake review." },
     ]);
     await api("copilot.agent.wake", { task: "Propose an intake review on the calendar." });
@@ -582,7 +815,9 @@ test("a person receives private agent messages and continues the same Chat conve
     await ask.fill("Make a folder for Invoice intake.");
     await ask.press("Enter");
     await expect(thread.getByText("I created the Invoice intake folder.", { exact: true })).toBeVisible();
-    const matches = (await api("drive.file.list", {})).filter((file: { name: string; kind: string }) => file.name === "Invoice intake" && file.kind === "folder");
+    const matches = (await api("drive.file.list", {})).filter(
+      (file: { name: string; kind: string }) => file.name === "Invoice intake" && file.kind === "folder",
+    );
     expect(matches).toHaveLength(1);
 
     const session = (await api("copilot.agent.conversation.get", {})).session;
@@ -593,8 +828,17 @@ test("a person receives private agent messages and continues the same Chat conve
     await ask.press("Enter");
     await expect(thread.getByText("The folder is called Invoice intake.", { exact: true })).toBeVisible();
     const kept = await api("copilot.session.read", { id: session });
-    expect(kept.turns.slice(-2).map((turn: { prompt: string; context?: { resources: unknown[] } }) => [turn.prompt, turn.context?.resources ?? []]))
-      .toEqual([["Make a folder for Invoice intake.", []], ["What did you call it?", []]]);
+    expect(
+      kept.turns
+        .slice(-2)
+        .map((turn: { prompt: string; context?: { resources: unknown[] } }) => [
+          turn.prompt,
+          turn.context?.resources ?? [],
+        ]),
+    ).toEqual([
+      ["Make a folder for Invoice intake.", []],
+      ["What did you call it?", []],
+    ]);
 
     await page.goto("/#/drive");
     // Chat's bell stays visible until Drive is ready. Its popover closes when Chat unmounts.
@@ -607,13 +851,22 @@ test("a person receives private agent messages and continues the same Chat conve
     await message.click();
     await expect(page).toHaveURL(/#\/chat\/agent$/);
     await expect(thread.getByText("The folder is called Invoice intake.", { exact: true })).toBeVisible();
-    await expect(thread.getByRole("article", { name: "Message from your agent" }).filter({ hasText: "Your agent has finished work for you." }).first()).toBeVisible();
+    await expect(
+      thread
+        .getByRole("article", { name: "Message from your agent" })
+        .filter({ hasText: "Your agent has finished work for you." })
+        .first(),
+    ).toBeVisible();
   } finally {
     await setChatProvider("auto");
   }
 });
 
-test("a sent agent voice note can be replayed after reload and followed up in text", async ({ page, request, baseURL }, info) => {
+test("a sent agent voice note can be replayed after reload and followed up in text", async ({
+  page,
+  request,
+  baseURL,
+}, info) => {
   const api = ok(request);
   await api("models.default.set", { kind: "transcription", model: { connection, model: "whisper-1" } });
   await turnOnWithDefaults(api, ["copilot.dictation"]);
@@ -631,18 +884,18 @@ test("a sent agent voice note can be replayed after reload and followed up in te
     expect((await api("copilot.session.read", { id: session })).turns.length).toBe(started.turns.length);
     await script([{ text: "I heard your meeting note." }]);
     const sent = await Promise.all([
-      page.waitForResponse(response => response.url().endsWith("/capabilities/copilot.agent.voice.send")),
+      page.waitForResponse((response) => response.url().endsWith("/capabilities/copilot.agent.voice.send")),
       recording.getByRole("button", { name: "Send voice message" }).click(),
     ]);
     expect(sent[0].ok()).toBe(true);
-    const { id, prompt } = await sent[0].json() as { id: string; prompt: string };
+    const { id, prompt } = (await sent[0].json()) as { id: string; prompt: string };
     const turn = thread.locator(`[data-run="${id}"]`);
     await expect(turn.locator(".cp-prompt")).toHaveText(prompt);
     await expect(turn.getByText("I heard your meeting note.", { exact: true })).toBeVisible();
     await page.reload();
     await expect(turn.locator(".cp-prompt")).toHaveText(prompt);
     const [replayed] = await Promise.all([
-      page.waitForResponse(response => response.url().endsWith("/capabilities/copilot.agent.voice.get")),
+      page.waitForResponse((response) => response.url().endsWith("/capabilities/copilot.agent.voice.get")),
       turn.getByRole("button", { name: "Play original voice message" }).click(),
     ]);
     expect(replayed.ok()).toBe(true);
@@ -659,8 +912,17 @@ test("a sent agent voice note can be replayed after reload and followed up in te
     await ask.press("Enter");
     await expect(thread.getByText("Your follow-up is in the same conversation.", { exact: true })).toBeVisible();
     const kept = await api("copilot.session.read", { id: session });
-    expect(kept.turns.slice(-2).map((value: { input?: string; voiceMessage?: boolean }) => [value.input ?? "text", Boolean(value.voiceMessage)]))
-      .toEqual([["voice", true], ["text", false]]);
+    expect(
+      kept.turns
+        .slice(-2)
+        .map((value: { input?: string; voiceMessage?: boolean }) => [
+          value.input ?? "text",
+          Boolean(value.voiceMessage),
+        ]),
+    ).toEqual([
+      ["voice", true],
+      ["text", false],
+    ]);
 
     await info.attach("private-agent-voice-and-text", { body: await page.screenshot(), contentType: "image/png" });
     await thread.getByRole("button", { name: "Delete conversation history" }).click();

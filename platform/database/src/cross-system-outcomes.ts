@@ -11,9 +11,11 @@ import type {
 } from "@open-workspace/core/outcomes-stages";
 import type { ExternalRecordReference } from "@open-workspace/core/resource";
 import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP77: Separated Stage Times & Failure Classes, Graded Outcomes, and Bitemporal Decision Outcome Ladder
@@ -281,7 +283,9 @@ function outcomeFromRow(row: GradedOutcomeRow): OutsideGradedOutcomeRecord {
     ...(externalRecord ? { externalRecord } : {}),
     validFrom: Number(row.valid_from),
     recordedAt: Number(row.recorded_at),
-    ...(row.superseded_at !== null && row.superseded_at !== undefined ? { supersededAt: Number(row.superseded_at) } : {}),
+    ...(row.superseded_at !== null && row.superseded_at !== undefined
+      ? { supersededAt: Number(row.superseded_at) }
+      : {}),
     ...(row.ai_output_id ? { aiOutputId: row.ai_output_id } : {}),
     ...(row.task_id ? { taskId: row.task_id } : {}),
   };
@@ -326,7 +330,9 @@ function stepFromRow(row: OutcomeStepRow): DecisionOutcomeStepRecord {
     validFrom: Number(row.valid_from),
     ...(row.valid_to !== null && row.valid_to !== undefined ? { validTo: Number(row.valid_to) } : {}),
     recordedAt: Number(row.recorded_at),
-    ...(row.superseded_at !== null && row.superseded_at !== undefined ? { supersededAt: Number(row.superseded_at) } : {}),
+    ...(row.superseded_at !== null && row.superseded_at !== undefined
+      ? { supersededAt: Number(row.superseded_at) }
+      : {}),
     actorId: row.actor_id,
     actorKind: row.actor_kind as DecisionOutcomeStepRecord["actorKind"],
     ...(row.reason ? { reason: row.reason } : {}),
@@ -364,11 +370,21 @@ const ph = (n: number) => Array.from({ length: n }, (_, i) => `$${i + 1}`).join(
 function isUniqueConstraintError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const e = error as { code?: unknown; errcode?: unknown; message?: unknown };
-  if (e.code === "23505" || e.code === "ERR_SQLITE_ERROR" && typeof e.message === "string" && /UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(e.message)) {
+  if (
+    e.code === "23505" ||
+    (e.code === "ERR_SQLITE_ERROR" &&
+      typeof e.message === "string" &&
+      /UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(e.message))
+  ) {
     return true;
   }
   if (typeof e.code === "string" && /SQLITE_CONSTRAINT/i.test(e.code)) return true;
-  if (typeof e.message === "string" && /duplicate key value violates unique constraint|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(e.message)) {
+  if (
+    typeof e.message === "string" &&
+    /duplicate key value violates unique constraint|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(
+      e.message,
+    )
+  ) {
     return true;
   }
   return false;
@@ -426,19 +442,48 @@ export function sqliteCrossSystemOutcomes(database: SqliteDatabase): CrossSystem
     listStageTimings(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.correlationId) { where.push("correlation_id = ?"); params.push(filter.correlationId); }
-      if (filter.decisionId) { where.push("decision_id = ?"); params.push(filter.decisionId); }
-      if (filter.flowRunId) { where.push("flow_run_id = ?"); params.push(filter.flowRunId); }
-      if (filter.connectionId) { where.push("connection_id = ?"); params.push(filter.connectionId); }
-      if (filter.modelUse) { where.push("model_use = ?"); params.push(filter.modelUse); }
-      if (filter.stageTimeClass) { where.push("stage_time_class = ?"); params.push(filter.stageTimeClass); }
-      if (filter.failureClass) { where.push("failure_class = ?"); params.push(filter.failureClass); }
-      if (filter.sinceMs !== undefined) { where.push("started_at >= ?"); params.push(filter.sinceMs); }
-      if (filter.untilMs !== undefined) { where.push("ended_at <= ?"); params.push(filter.untilMs); }
+      if (filter.correlationId) {
+        where.push("correlation_id = ?");
+        params.push(filter.correlationId);
+      }
+      if (filter.decisionId) {
+        where.push("decision_id = ?");
+        params.push(filter.decisionId);
+      }
+      if (filter.flowRunId) {
+        where.push("flow_run_id = ?");
+        params.push(filter.flowRunId);
+      }
+      if (filter.connectionId) {
+        where.push("connection_id = ?");
+        params.push(filter.connectionId);
+      }
+      if (filter.modelUse) {
+        where.push("model_use = ?");
+        params.push(filter.modelUse);
+      }
+      if (filter.stageTimeClass) {
+        where.push("stage_time_class = ?");
+        params.push(filter.stageTimeClass);
+      }
+      if (filter.failureClass) {
+        where.push("failure_class = ?");
+        params.push(filter.failureClass);
+      }
+      if (filter.sinceMs !== undefined) {
+        where.push("started_at >= ?");
+        params.push(filter.sinceMs);
+      }
+      if (filter.untilMs !== undefined) {
+        where.push("ended_at <= ?");
+        params.push(filter.untilMs);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      const rows = database.prepare(
-        `SELECT * FROM process_stage_timings WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id ASC LIMIT ?`,
-      ).all(...params) as StageTimingRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM process_stage_timings WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...params) as StageTimingRow[];
       return rows.map(stageFromRow);
     },
 
@@ -447,7 +492,10 @@ export function sqliteCrossSystemOutcomes(database: SqliteDatabase): CrossSystem
         putGradedOutcome.run(...outcomeValues(record));
       } catch (err) {
         if (isUniqueConstraintError(err)) {
-          throw new WorkspaceError("conflict", `Graded outcome "${record.id}" already exists and cannot be overwritten.`);
+          throw new WorkspaceError(
+            "conflict",
+            `Graded outcome "${record.id}" already exists and cannot be overwritten.`,
+          );
         }
         throw err;
       }
@@ -459,20 +507,51 @@ export function sqliteCrossSystemOutcomes(database: SqliteDatabase): CrossSystem
     listGradedOutcomes(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.correlationId) { where.push("correlation_id = ?"); params.push(filter.correlationId); }
-      if (filter.decisionId) { where.push("decision_id = ?"); params.push(filter.decisionId); }
-      if (filter.connectionId) { where.push("connection_id = ?"); params.push(filter.connectionId); }
-      if (filter.operationId) { where.push("operation_id = ?"); params.push(filter.operationId); }
-      if (filter.gradedOutcome) { where.push("graded_outcome = ?"); params.push(filter.gradedOutcome); }
-      if (filter.aiOutputId) { where.push("ai_output_id = ?"); params.push(filter.aiOutputId); }
-      if (filter.taskId) { where.push("task_id = ?"); params.push(filter.taskId); }
-      if (filter.includeSuperseded !== true) { where.push("superseded_at IS NULL"); }
-      if (filter.sinceMs !== undefined) { where.push("recorded_at >= ?"); params.push(filter.sinceMs); }
-      if (filter.untilMs !== undefined) { where.push("recorded_at <= ?"); params.push(filter.untilMs); }
+      if (filter.correlationId) {
+        where.push("correlation_id = ?");
+        params.push(filter.correlationId);
+      }
+      if (filter.decisionId) {
+        where.push("decision_id = ?");
+        params.push(filter.decisionId);
+      }
+      if (filter.connectionId) {
+        where.push("connection_id = ?");
+        params.push(filter.connectionId);
+      }
+      if (filter.operationId) {
+        where.push("operation_id = ?");
+        params.push(filter.operationId);
+      }
+      if (filter.gradedOutcome) {
+        where.push("graded_outcome = ?");
+        params.push(filter.gradedOutcome);
+      }
+      if (filter.aiOutputId) {
+        where.push("ai_output_id = ?");
+        params.push(filter.aiOutputId);
+      }
+      if (filter.taskId) {
+        where.push("task_id = ?");
+        params.push(filter.taskId);
+      }
+      if (filter.includeSuperseded !== true) {
+        where.push("superseded_at IS NULL");
+      }
+      if (filter.sinceMs !== undefined) {
+        where.push("recorded_at >= ?");
+        params.push(filter.sinceMs);
+      }
+      if (filter.untilMs !== undefined) {
+        where.push("recorded_at <= ?");
+        params.push(filter.untilMs);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      const rows = database.prepare(
-        `SELECT * FROM outside_graded_outcomes WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id ASC LIMIT ?`,
-      ).all(...params) as GradedOutcomeRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM outside_graded_outcomes WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...params) as GradedOutcomeRow[];
       return rows.map(outcomeFromRow);
     },
     supersedeGradedOutcomes(workspaceId, match, supersededAt) {
@@ -503,7 +582,10 @@ export function sqliteCrossSystemOutcomes(database: SqliteDatabase): CrossSystem
     listOutcomeSteps(workspaceId, decisionId, filter = {}) {
       const where = ["workspace_id = ?", "decision_id = ?"];
       const params: unknown[] = [workspaceId, decisionId];
-      if (filter.stepKey) { where.push("step_key = ?"); params.push(filter.stepKey); }
+      if (filter.stepKey) {
+        where.push("step_key = ?");
+        params.push(filter.stepKey);
+      }
       if (filter.knownAtMs !== undefined) {
         where.push("recorded_at <= ? AND (superseded_at IS NULL OR superseded_at > ?)");
         params.push(filter.knownAtMs, filter.knownAtMs);
@@ -514,9 +596,11 @@ export function sqliteCrossSystemOutcomes(database: SqliteDatabase): CrossSystem
         where.push("valid_from <= ? AND (valid_to IS NULL OR valid_to > ?)");
         params.push(filter.asOfMs, filter.asOfMs);
       }
-      const rows = database.prepare(
-        `SELECT * FROM decision_outcome_steps WHERE ${where.join(" AND ")} ORDER BY step_order ASC, valid_from ASC, recorded_at ASC, id ASC`,
-      ).all(...params) as OutcomeStepRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM decision_outcome_steps WHERE ${where.join(" AND ")} ORDER BY step_order ASC, valid_from ASC, recorded_at ASC, id ASC`,
+        )
+        .all(...params) as OutcomeStepRow[];
       return rows.map(stepFromRow);
     },
     supersedeOutcomeStep(workspaceId, id, supersededAt) {
@@ -534,11 +618,14 @@ export function postgresCrossSystemOutcomes(database: PostgresDatabase): CrossSy
   return pgRepoOf<CrossSystemOutcomesRepository>(database, {
     putStageTiming: async (on, record) => {
       try {
-        await on.query(`INSERT INTO process_stage_timings (
+        await on.query(
+          `INSERT INTO process_stage_timings (
             id, workspace_id, correlation_id, decision_id, flow_run_id, step_key,
             stage_time_class, failure_class, duration_ms, started_at, ended_at,
             connection_id, model_use, task_id, metadata_json
-          ) VALUES (${ph(15)})`, stageValues(record));
+          ) VALUES (${ph(15)})`,
+          stageValues(record),
+        );
       } catch (err) {
         if (isUniqueConstraintError(err)) {
           throw new WorkspaceError("conflict", `Stage timing "${record.id}" already exists and cannot be overwritten.`);
@@ -547,70 +634,140 @@ export function postgresCrossSystemOutcomes(database: PostgresDatabase): CrossSy
       }
     },
     getStageTiming: async (on, workspaceId, id) => {
-      const row = (await on.query<StageTimingRow>(
-        "SELECT * FROM process_stage_timings WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<StageTimingRow>("SELECT * FROM process_stage_timings WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? stageFromRow(row) : undefined;
     },
     listStageTimings: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.correlationId) { params.push(filter.correlationId); where.push(`correlation_id = $${params.length}`); }
-      if (filter.decisionId) { params.push(filter.decisionId); where.push(`decision_id = $${params.length}`); }
-      if (filter.flowRunId) { params.push(filter.flowRunId); where.push(`flow_run_id = $${params.length}`); }
-      if (filter.connectionId) { params.push(filter.connectionId); where.push(`connection_id = $${params.length}`); }
-      if (filter.modelUse) { params.push(filter.modelUse); where.push(`model_use = $${params.length}`); }
-      if (filter.stageTimeClass) { params.push(filter.stageTimeClass); where.push(`stage_time_class = $${params.length}`); }
-      if (filter.failureClass) { params.push(filter.failureClass); where.push(`failure_class = $${params.length}`); }
-      if (filter.sinceMs !== undefined) { params.push(filter.sinceMs); where.push(`started_at >= $${params.length}`); }
-      if (filter.untilMs !== undefined) { params.push(filter.untilMs); where.push(`ended_at <= $${params.length}`); }
+      if (filter.correlationId) {
+        params.push(filter.correlationId);
+        where.push(`correlation_id = $${params.length}`);
+      }
+      if (filter.decisionId) {
+        params.push(filter.decisionId);
+        where.push(`decision_id = $${params.length}`);
+      }
+      if (filter.flowRunId) {
+        params.push(filter.flowRunId);
+        where.push(`flow_run_id = $${params.length}`);
+      }
+      if (filter.connectionId) {
+        params.push(filter.connectionId);
+        where.push(`connection_id = $${params.length}`);
+      }
+      if (filter.modelUse) {
+        params.push(filter.modelUse);
+        where.push(`model_use = $${params.length}`);
+      }
+      if (filter.stageTimeClass) {
+        params.push(filter.stageTimeClass);
+        where.push(`stage_time_class = $${params.length}`);
+      }
+      if (filter.failureClass) {
+        params.push(filter.failureClass);
+        where.push(`failure_class = $${params.length}`);
+      }
+      if (filter.sinceMs !== undefined) {
+        params.push(filter.sinceMs);
+        where.push(`started_at >= $${params.length}`);
+      }
+      if (filter.untilMs !== undefined) {
+        params.push(filter.untilMs);
+        where.push(`ended_at <= $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      return (await on.query<StageTimingRow>(
-        `SELECT * FROM process_stage_timings WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(stageFromRow);
+      return (
+        await on.query<StageTimingRow>(
+          `SELECT * FROM process_stage_timings WHERE ${where.join(" AND ")} ORDER BY started_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(stageFromRow);
     },
 
     putGradedOutcome: async (on, record) => {
       try {
-        await on.query(`INSERT INTO outside_graded_outcomes (
+        await on.query(
+          `INSERT INTO outside_graded_outcomes (
             id, workspace_id, correlation_id, decision_id, connection_id, operation_id,
             confirmation_method, graded_outcome, receipt_json, external_record_json,
             valid_from, recorded_at, superseded_at, ai_output_id, task_id
-          ) VALUES (${ph(15)})`, outcomeValues(record));
+          ) VALUES (${ph(15)})`,
+          outcomeValues(record),
+        );
       } catch (err) {
         if (isUniqueConstraintError(err)) {
-          throw new WorkspaceError("conflict", `Graded outcome "${record.id}" already exists and cannot be overwritten.`);
+          throw new WorkspaceError(
+            "conflict",
+            `Graded outcome "${record.id}" already exists and cannot be overwritten.`,
+          );
         }
         throw err;
       }
     },
     getGradedOutcome: async (on, workspaceId, id) => {
-      const row = (await on.query<GradedOutcomeRow>(
-        "SELECT * FROM outside_graded_outcomes WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<GradedOutcomeRow>("SELECT * FROM outside_graded_outcomes WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? outcomeFromRow(row) : undefined;
     },
     listGradedOutcomes: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.correlationId) { params.push(filter.correlationId); where.push(`correlation_id = $${params.length}`); }
-      if (filter.decisionId) { params.push(filter.decisionId); where.push(`decision_id = $${params.length}`); }
-      if (filter.connectionId) { params.push(filter.connectionId); where.push(`connection_id = $${params.length}`); }
-      if (filter.operationId) { params.push(filter.operationId); where.push(`operation_id = $${params.length}`); }
-      if (filter.gradedOutcome) { params.push(filter.gradedOutcome); where.push(`graded_outcome = $${params.length}`); }
-      if (filter.aiOutputId) { params.push(filter.aiOutputId); where.push(`ai_output_id = $${params.length}`); }
-      if (filter.taskId) { params.push(filter.taskId); where.push(`task_id = $${params.length}`); }
-      if (filter.includeSuperseded !== true) { where.push("superseded_at IS NULL"); }
-      if (filter.sinceMs !== undefined) { params.push(filter.sinceMs); where.push(`recorded_at >= $${params.length}`); }
-      if (filter.untilMs !== undefined) { params.push(filter.untilMs); where.push(`recorded_at <= $${params.length}`); }
+      if (filter.correlationId) {
+        params.push(filter.correlationId);
+        where.push(`correlation_id = $${params.length}`);
+      }
+      if (filter.decisionId) {
+        params.push(filter.decisionId);
+        where.push(`decision_id = $${params.length}`);
+      }
+      if (filter.connectionId) {
+        params.push(filter.connectionId);
+        where.push(`connection_id = $${params.length}`);
+      }
+      if (filter.operationId) {
+        params.push(filter.operationId);
+        where.push(`operation_id = $${params.length}`);
+      }
+      if (filter.gradedOutcome) {
+        params.push(filter.gradedOutcome);
+        where.push(`graded_outcome = $${params.length}`);
+      }
+      if (filter.aiOutputId) {
+        params.push(filter.aiOutputId);
+        where.push(`ai_output_id = $${params.length}`);
+      }
+      if (filter.taskId) {
+        params.push(filter.taskId);
+        where.push(`task_id = $${params.length}`);
+      }
+      if (filter.includeSuperseded !== true) {
+        where.push("superseded_at IS NULL");
+      }
+      if (filter.sinceMs !== undefined) {
+        params.push(filter.sinceMs);
+        where.push(`recorded_at >= $${params.length}`);
+      }
+      if (filter.untilMs !== undefined) {
+        params.push(filter.untilMs);
+        where.push(`recorded_at <= $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      return (await on.query<GradedOutcomeRow>(
-        `SELECT * FROM outside_graded_outcomes WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(outcomeFromRow);
+      return (
+        await on.query<GradedOutcomeRow>(
+          `SELECT * FROM outside_graded_outcomes WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(outcomeFromRow);
     },
     supersedeGradedOutcomes: async (on, workspaceId, match, supersededAt) => {
       const res = await on.query(
@@ -624,11 +781,14 @@ export function postgresCrossSystemOutcomes(database: PostgresDatabase): CrossSy
 
     putOutcomeStep: async (on, record) => {
       try {
-        await on.query(`INSERT INTO decision_outcome_steps (
+        await on.query(
+          `INSERT INTO decision_outcome_steps (
             id, workspace_id, decision_id, step_key, step_order, label, graded_outcome, status,
             source_anchor_json, external_record_json, evidence_id, valid_from, valid_to,
             recorded_at, superseded_at, actor_id, actor_kind, reason, metadata_json
-          ) VALUES (${ph(19)})`, stepValues(record));
+          ) VALUES (${ph(19)})`,
+          stepValues(record),
+        );
       } catch (err) {
         if (isUniqueConstraintError(err)) {
           throw new WorkspaceError("conflict", `Outcome step "${record.id}" already exists and cannot be overwritten.`);
@@ -637,16 +797,21 @@ export function postgresCrossSystemOutcomes(database: PostgresDatabase): CrossSy
       }
     },
     getOutcomeStep: async (on, workspaceId, id) => {
-      const row = (await on.query<OutcomeStepRow>(
-        "SELECT * FROM decision_outcome_steps WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<OutcomeStepRow>("SELECT * FROM decision_outcome_steps WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? stepFromRow(row) : undefined;
     },
     listOutcomeSteps: async (on, workspaceId, decisionId, filter = {}) => {
       const where = ["workspace_id = $1", "decision_id = $2"];
       const params: unknown[] = [workspaceId, decisionId];
-      if (filter.stepKey) { params.push(filter.stepKey); where.push(`step_key = $${params.length}`); }
+      if (filter.stepKey) {
+        params.push(filter.stepKey);
+        where.push(`step_key = $${params.length}`);
+      }
       if (filter.knownAtMs !== undefined) {
         params.push(filter.knownAtMs);
         const k = params.length;
@@ -659,10 +824,12 @@ export function postgresCrossSystemOutcomes(database: PostgresDatabase): CrossSy
         const a = params.length;
         where.push(`valid_from <= $${a} AND (valid_to IS NULL OR valid_to > $${a})`);
       }
-      return (await on.query<OutcomeStepRow>(
-        `SELECT * FROM decision_outcome_steps WHERE ${where.join(" AND ")} ORDER BY step_order ASC, valid_from ASC, recorded_at ASC, id COLLATE "C" ASC`,
-        params,
-      )).rows.map(stepFromRow);
+      return (
+        await on.query<OutcomeStepRow>(
+          `SELECT * FROM decision_outcome_steps WHERE ${where.join(" AND ")} ORDER BY step_order ASC, valid_from ASC, recorded_at ASC, id COLLATE "C" ASC`,
+          params,
+        )
+      ).rows.map(stepFromRow);
     },
     supersedeOutcomeStep: async (on, workspaceId, id, supersededAt) => {
       const res = await on.query(

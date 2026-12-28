@@ -1751,9 +1751,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "ワークスペースのタスクをキャンセル",
   "workspace.capability.workspace.task.get": "ワークスペースのタスクを表示",
   "workspace.capability.workspace.task.list": "ワークスペースのタスクを一覧表示",
-  "workspace.learning.notice": "Open Workspace は組織のワークフロー改善のため、既定では AI の利用状況を示す構造情報（機能 ID、オントロジーのオブジェクト型、採用・編集・却下の結果、時間情報）のみを記録します。管理者があなたの部署とアプリでコンテンツの収集を有効にしない限り、プロンプト、下書き、編集内容、ドキュメントの内容は収集されません。いつでも記録を停止したり、データの消去をリクエストしたりできます。",
+  "workspace.learning.notice":
+    "Open Workspace は組織のワークフロー改善のため、既定では AI の利用状況を示す構造情報（機能 ID、オントロジーのオブジェクト型、採用・編集・却下の結果、時間情報）のみを記録します。管理者があなたの部署とアプリでコンテンツの収集を有効にしない限り、プロンプト、下書き、編集内容、ドキュメントの内容は収集されません。いつでも記録を停止したり、データの消去をリクエストしたりできます。",
   "workspace.learning.eraseTitle": "学習データを消去しますか？",
-  "workspace.learning.eraseBody": "元の学習記録は直ちに削除され、今後のデータセットから除外されます。この操作は元に戻せません。",
+  "workspace.learning.eraseBody":
+    "元の学習記録は直ちに削除され、今後のデータセットから除外されます。この操作は元に戻せません。",
   "workspace.learning.erase": "データを消去",
   "workspace.date.choose": "日付を選択",
   "workspace.time.choose": "時刻を選択",
@@ -1979,7 +1981,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "確定後は元に戻せません。",
   "workspace.attention.defaultText.undoDocument": "確定したドキュメントの変更は 1 回の操作で元に戻せます。",
   "workspace.attention.defaultText.reopenDecision": "状況が変わった場合は、決定済みの事項を再検討できます。",
-  "workspace.attention.defaultText.expiredDraft": "期限切れの下書きは復元できません。必要に応じて、エージェントに新しい下書きの作成を依頼してください。",
+  "workspace.attention.defaultText.expiredDraft":
+    "期限切れの下書きは復元できません。必要に応じて、エージェントに新しい下書きの作成を依頼してください。",
   "workspace.attention.factType.request": "リクエスト",
   "workspace.attention.factType.document": "ドキュメント",
   "workspace.interface.createDoc": "ドキュメント",
@@ -2030,7 +2033,8 @@ export default {
   "workspace.history.retry": "再試行",
   "workspace.resourceCard.retry": "再試行",
   "workspace.search.tryAgain": "別のキーワードを試すか、フィルタを解除してください。",
-  "workspace.search.hint": "キーワードを入力して複数のアプリを検索するか、ファイルの種類を選択してドライブを参照してください。",
+  "workspace.search.hint":
+    "キーワードを入力して複数のアプリを検索するか、ファイルの種類を選択してドライブを参照してください。",
   "workspace.search.close": "閉じる",
   "workspace.close": "閉じる",
   "workspace.picker.close": "閉じる",
@@ -2085,7 +2089,8 @@ export default {
   "workspace.editor.otherPeople": "このファイルを開いている他のユーザー",
   "workspace.firstDay.findColleague": "同僚を探す",
   "workspace.firstDay.guide": "Open Workspace の使い方",
-  "workspace.firstDay.guideText": "ファイルはドライブに保存されます。ファイルを開いて作業するか、［共有］で他のユーザーを招待します。［エージェント］を開くと提案を確認し、どれを実行するかを選べます。",
+  "workspace.firstDay.guideText":
+    "ファイルはドライブに保存されます。ファイルを開いて作業するか、［共有］で他のユーザーを招待します。［エージェント］を開くと提案を確認し、どれを実行するかを選べます。",
   "workspace.firstDay.unavailable": "このリンクはお使いのワークスペースでは利用できません。",
   "workspace.editorActions": "その他の操作",
   "workspace.embedConflict": "ファイルが変更されました。再読み込みして最新版を開いてください。",
@@ -2138,18 +2143,22 @@ export default {
   "workspace.voice.reviewed": "文字起こしを確認できます",
   "workspace.voice.limit": "音声入力の制限時間に達しました。送信前に文字起こしを確認してください。",
   "workspace.voice.cancelled": "音声入力をキャンセルしました",
-  "workspace.voice.permission": "マイクへのアクセスが拒否されました。ブラウザのサイト設定でマイクを許可してから、もう一度お試しください。",
+  "workspace.voice.permission":
+    "マイクへのアクセスが拒否されました。ブラウザのサイト設定でマイクを許可してから、もう一度お試しください。",
   "workspace.voice.microphone": "使用できるマイクがありません。マイクを接続してもう一度お試しください。",
   "workspace.voice.interrupted": "マイクが停止しました。認識済みのテキストを確認できます。",
   "workspace.voice.connection": "接続が切れました。認識済みのテキストを確認できます。",
   "workspace.voice.unavailable": "音声入力を利用できません。",
-  "workspace.voice.deviceFailed": "このブラウザではデバイス上で音声を認識できませんでした。認識済みのテキストを確認できます。",
-  "workspace.voice.packNeeded": "このデバイスにはまだ{language}の音声認識がありません。音声入力の設定からダウンロードしてください。",
+  "workspace.voice.deviceFailed":
+    "このブラウザではデバイス上で音声を認識できませんでした。認識済みのテキストを確認できます。",
+  "workspace.voice.packNeeded":
+    "このデバイスにはまだ{language}の音声認識がありません。音声入力の設定からダウンロードしてください。",
   "workspace.voice.install": "{language}の音声認識をダウンロード",
   "workspace.voice.installing": "{language}の音声認識をダウンロードしています",
   "workspace.voice.installFailed": "ダウンロードが完了しませんでした。もう一度お試しください。",
   "workspace.accessRemoved": "このファイルへのアクセス権がなくなりました",
-  "workspace.accessRemovedHint": "オーナーまたは管理者がファイルを開けるユーザーを変更しました。作業を続けるにはアクセス権をリクエストしてください。",
+  "workspace.accessRemovedHint":
+    "オーナーまたは管理者がファイルを開けるユーザーを変更しました。作業を続けるにはアクセス権をリクエストしてください。",
   "workspace.localUser": "ローカル ユーザー",
   "workspace.account": "アカウント",
   "workspace.actionsForName": "{name} の操作",
@@ -2197,7 +2206,8 @@ export default {
   "workspace.pauseDurationHours": "{count, number} 時間",
   "workspace.doNotDisturb": "応答不可",
   "workspace.doNotDisturbOn": "応答不可がオンです",
-  "workspace.quiet.hint": "ワークスペースのポップアップとプッシュ通知を一時停止します。メッセージは引き続き確認でき、アシスタントも作業を続けます。",
+  "workspace.quiet.hint":
+    "ワークスペースのポップアップとプッシュ通知を一時停止します。メッセージは引き続き確認でき、アシスタントも作業を続けます。",
   "workspace.quiet.minutesLeft": "残り約 {minutes} 分",
   "workspace.quiet.hoursLeft": "残り約 {hours} 時間",
   "workspace.quiet.hoursMinutesLeft": "残り約 {hours} 時間 {minutes} 分",
@@ -2218,7 +2228,8 @@ export default {
   "workspace.annotator.cancel": "キャンセル",
   "workspace.clearSearch": "検索をクリア",
   "workspace.commentOnly": "コメントのみ",
-  "workspace.commentOnlyMeans": "このファイルは閲覧とコメントのみ可能で、変更はできません。オーナーに編集権限をリクエストしてください。",
+  "workspace.commentOnlyMeans":
+    "このファイルは閲覧とコメントのみ可能で、変更はできません。オーナーに編集権限をリクエストしてください。",
   "workspace.connectADevice": "デバイスを接続",
   "workspace.connecting": "接続を試みています…",
   "workspace.consentAccount": "{account} としてログイン中",
@@ -2229,9 +2240,11 @@ export default {
   "workspace.consentDeclined": "アクセスは許可されませんでした",
   "workspace.consentDone": "ログインしました",
   "workspace.consentIn": "{name} 内",
-  "workspace.consentOrganizationOnly": "{app} は {organization} でのみ動作します。他の所属組織で使用するには、その組織でも許可してください。",
+  "workspace.consentOrganizationOnly":
+    "{app} は {organization} でのみ動作します。他の所属組織で使用するには、その組織でも許可してください。",
   "workspace.grantDuration": "期間",
-  "workspace.grantNotice": "このアプリは、あなたの権限の範囲内で、以下で選択した操作のみ実行できます。後からアカウントで項目ごとにアクセス権を取り消せます。",
+  "workspace.grantNotice":
+    "このアプリは、あなたの権限の範囲内で、以下で選択した操作のみ実行できます。後からアカウントで項目ごとにアクセス権を取り消せます。",
   "workspace.grantSelect": "{app} にアクセスを許可する項目を選択",
   "workspace.grantSelectAll": "すべて選択",
   "workspace.grantDetails": "アクセス権の詳細を表示",
@@ -2250,8 +2263,10 @@ export default {
   "workspace.grantAllowOnce": "「{action}」を 1 回許可",
   "workspace.grantAllowDays": "「{action}」を {count, number} 日間許可",
   "workspace.grantAllowUntilRevoked": "取り消すまで「{action}」を許可",
-  "workspace.grantEverything": "{organization} であなたがアクセスできるすべての対象に対し、上記の権限で可能なすべての操作を {app} に許可する",
-  "workspace.grantEverythingWarning": "これは広範な許可です。{app} は対象を限定していないため、今後は確認を求めません。許可が有効な間、すべてのアプリで権限の範囲内のあらゆるものを読み取り、変更、送信、削除できます。チェックを外すと、アクセス権を付与せずに {app} に接続でき、必要な項目ごとに許可を求めるようになります。",
+  "workspace.grantEverything":
+    "{organization} であなたがアクセスできるすべての対象に対し、上記の権限で可能なすべての操作を {app} に許可する",
+  "workspace.grantEverythingWarning":
+    "これは広範な許可です。{app} は対象を限定していないため、今後は確認を求めません。許可が有効な間、すべてのアプリで権限の範囲内のあらゆるものを読み取り、変更、送信、削除できます。チェックを外すと、アクセス権を付与せずに {app} に接続でき、必要な項目ごとに許可を求めるようになります。",
   "workspace.grantEverythingAction": "これらの権限で可能なすべての操作",
   "workspace.grantConnectOnly": "アクセス権を付与せずに接続",
   "workspace.grantAct.reach": "{form, select, other {{resource}を参照}}",
@@ -2336,9 +2351,11 @@ export default {
   "workspace.grantRecipients": "宛先：{names}",
   "workspace.grantConfirm": "使用するたびに確認",
   "workspace.consentRead": "あなたのファイルとその内容、所属組織のディレクトリを閲覧する",
-  "workspace.consentTrust": "{app} が信頼できることを確認してください。アクセス権はいつでもアカウントで確認、取り消しできます。",
+  "workspace.consentTrust":
+    "{app} が信頼できることを確認してください。アクセス権はいつでもアカウントで確認、取り消しできます。",
   "workspace.trustTerminal": "このターミナルを信頼する",
-  "workspace.trustTerminalHelp": "このターミナルを信頼している間、{app} は完全な削除やワークスペース外への送信など、通常は確認が必要な操作を確認なしで実行します。組織が禁止している操作は引き続き禁止されます。信頼は［権限と承認］でいつでも取り消せます。",
+  "workspace.trustTerminalHelp":
+    "このターミナルを信頼している間、{app} は完全な削除やワークスペース外への送信など、通常は確認が必要な操作を確認なしで実行します。組織が禁止している操作は引き続き禁止されます。信頼は［権限と承認］でいつでも取り消せます。",
   "workspace.trustFor": "期間",
   "workspace.trust.PT1H": "1 時間",
   "workspace.trust.PT8H": "8 時間",
@@ -2353,13 +2370,15 @@ export default {
   "workspace.consentOpenid": "{product} であなたを識別する",
   "workspace.consentProfile": "名前とプロフィール写真を閲覧する",
   "workspace.consentSignInAgain": "{app} にログインする前に再ログインが必要です。完了後、ここに戻ります。",
-  "workspace.consentSignInOnly": "{app} は {organization} の管理者が追加したアプリです。この組織のメンバーのみログインできます。",
+  "workspace.consentSignInOnly":
+    "{app} は {organization} の管理者が追加したアプリです。この組織のメンバーのみログインできます。",
   "workspace.consentSignInTo": "{app} にログイン",
   "workspace.consentSigningIn": "{app} にログイン中…",
   "workspace.consentWillShare": "{product} は次の情報を {app} と共有します。",
   "workspace.endSessionFailed": "ログアウトできませんでした。もう一度お試しください。",
   "workspace.endSessionLead": "ログインしたアプリから、{product} からもログアウトするよう求められています。",
-  "workspace.endSessionNote": "ここでログアウトすると、このブラウザでの {product} のセッションが終了します。他のアプリへのログインは維持されます。",
+  "workspace.endSessionNote":
+    "ここでログアウトすると、このブラウザでの {product} のセッションが終了します。他のアプリへのログインは維持されます。",
   "workspace.endSessionSignOut": "ログアウト",
   "workspace.signOut": "ログアウト",
   "workspace.owed.signOut": "ログアウト",
@@ -2405,7 +2424,8 @@ export default {
   "workspace.fileName": "ファイル名",
   "workspace.fileUnavailable": "ファイルを利用できません",
   "workspace.fileWillBeDeleted": "「{name}」は完全に削除され、復元できなくなります。",
-  "workspace.filesOwnedByOtherPeopleAppear": "ワークスペースがサーバーに接続されると、他のユーザーが所有するファイルがここに表示されます。",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "ワークスペースがサーバーに接続されると、他のユーザーが所有するファイルがここに表示されます。",
   "workspace.folderWillBeDeleted": "「{name}」とその中のすべての項目は完全に削除され、復元できなくなります。",
   "workspace.gridView": "グリッド表示",
   "workspace.helpFeedback": "ヘルプとフィードバック",
@@ -2478,7 +2498,8 @@ export default {
   "workspace.noKindsYet": "まだ{lowerNoun}はありません",
   "workspace.noMatchingKinds": "一致する{lowerNoun}はありません",
   "workspace.noOrganization": "まだ組織に参加していません",
-  "workspace.noOrganizationLead": "ログインしましたが、このワークスペースのどの組織にも所属していません。ログインに使用したアドレスを招待するよう管理者に依頼してください。",
+  "workspace.noOrganizationLead":
+    "ログインしましたが、このワークスペースのどの組織にも所属していません。ログインに使用したアドレスを招待するよう管理者に依頼してください。",
   "workspace.notSupportedByTheInstalledEditor": "インストール済みのエディタでは未対応です",
   "workspace.offline": "オフライン",
   "workspace.openAFile": "ファイルを開く",
@@ -2501,10 +2522,12 @@ export default {
   "workspace.place.local.saved": "ローカルに保存しました",
   "workspace.place.server.kept": "サーバーに保管",
   "workspace.place.server.name": "ワークスペース サーバー",
-  "workspace.place.server.note": "このワークスペースのファイルはワークスペース サーバーに保存され、サーバーに接続できるすべてのブラウザで開けます。",
+  "workspace.place.server.note":
+    "このワークスペースのファイルはワークスペース サーバーに保存され、サーバーに接続できるすべてのブラウザで開けます。",
   "workspace.place.server.saved": "ドライブに保存しました",
   "workspace.planned.notYet": "まだ利用できません",
-  "workspace.planned.note": "ワークスペースに場所を確保していますが、機能はまだ実装されていません。ここにデータは保存されません。",
+  "workspace.planned.note":
+    "ワークスペースに場所を確保していますが、機能はまだ実装されていません。ここにデータは保存されません。",
   "workspace.planned.title": "{app} は近日公開予定です",
   "workspace.productHome": "{name} ホーム",
   "workspace.productMenu": "{name} メニュー",
@@ -2513,9 +2536,11 @@ export default {
   "workspace.removeStar": "スターを外す",
   "workspace.rename": "名前を変更",
   "workspace.retrySave": "保存を再試行",
-  "workspace.coversUnconfigured": "ファイルのアイコンを表示しています。導入管理者はオプションのカバーサービスを接続できます。",
+  "workspace.coversUnconfigured":
+    "ファイルのアイコンを表示しています。導入管理者はオプションのカバーサービスを接続できます。",
   "workspace.coversUnavailable": "カバーサービスを利用できません。復旧までファイルのアイコンを表示します。",
-  "workspace.runPnpmBuildRenderOnceAnd": "カバーサービスにはレンダリング用ページが必要です。pnpm build:render でビルドしてください。",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "カバーサービスにはレンダリング用ページが必要です。pnpm build:render でビルドしてください。",
   "workspace.searchResults": "検索結果",
   "workspace.picker.results": "検索結果",
   "workspace.searchShortcut": "/ または {key} キーでこのページのファイルを検索できます。",
@@ -2552,8 +2577,10 @@ export default {
   "workspace.share.fromFolder": "「{name}」から",
   "workspace.share.generalAccess": "一般的なアクセス",
   "workspace.share.help": "ヘルプ",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name}（{email}）はワークスペースのメンバーではなく、{domain} は組織の信頼できるパートナードメインに含まれていません。ゲストとして招待する前に、［管理］›［セキュリティ］›［信頼できるドメイン］で {domain} を追加してください。",
-  "workspace.share.inviteAsGuestFirst": "先にゲストとして招待してください。{name}（{email}）はまだこのワークスペースのメンバーではありません。ファイルを共有する前に、組織の「信頼できるドメイン」ポリシーに従ってゲストとして招待してください。",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name}（{email}）はワークスペースのメンバーではなく、{domain} は組織の信頼できるパートナードメインに含まれていません。ゲストとして招待する前に、［管理］›［セキュリティ］›［信頼できるドメイン］で {domain} を追加してください。",
+  "workspace.share.inviteAsGuestFirst":
+    "先にゲストとして招待してください。{name}（{email}）はまだこのワークスペースのメンバーではありません。ファイルを共有する前に、組織の「信頼できるドメイン」ポリシーに従ってゲストとして招待してください。",
   "workspace.share.limitedByDrive": "共有ドライブによる制限",
   "workspace.share.limitedByFolder": "「{name}」による制限",
   "workspace.share.limitedByPolicy": "所属組織のポリシーによる制限",
@@ -2565,7 +2592,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "これらの設定を変更できるのは管理者のみです。",
   "workspace.share.onlyPeopleWithAccess": "アクセス権があるユーザーのみリンクから開けます",
   "workspace.share.peopleWithAccess": "アクセスできるユーザー",
-  "workspace.share.projectAccessRemains": "ここで直接付与したアクセス権を削除しても、共有ドライブ経由のアクセス権は残ります。",
+  "workspace.share.projectAccessRemains":
+    "ここで直接付与したアクセス権を削除しても、共有ドライブ経由のアクセス権は残ります。",
   "workspace.share.removeDirectAccess": "直接付与したアクセス権を削除",
   "workspace.share.removeName": "{name} を削除",
   "workspace.recipients.remove": "{name} を削除",
@@ -2598,28 +2626,36 @@ export default {
   "workspace.signIn": "ログイン",
   "workspace.signInError.denied": "ログインをキャンセルしました。",
   "workspace.signInError.failed": "ログインできませんでした。もう一度お試しください。",
-  "workspace.signInError.notAllowed": "このアカウントはワークスペースを利用できません。管理者にアクセス権をリクエストしてください。",
+  "workspace.signInError.notAllowed":
+    "このアカウントはワークスペースを利用できません。管理者にアクセス権をリクエストしてください。",
   "workspace.sort.modified": "最終更新日時",
   "workspace.sort.modifiedByMe": "自分が最後に更新した日時",
   "workspace.sort.opened": "自分が最後に開いた日時",
   "workspace.sort.title": "タイトル",
   "workspace.sortOptions": "並べ替えオプション",
   "workspace.startANewKind": "新しい{lowerNoun}を作成",
-  "workspace.startTheWorkspaceServerPnpmServe": "ワークスペース サーバーを起動すると（pnpm serve）、各ファイルの内容から生成されたカバーが表示されます。",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "ワークスペース サーバーを起動すると（pnpm serve）、各ファイルの内容から生成されたカバーが表示されます。",
   "workspace.switchOrganization": "組織を切り替える",
   "workspace.templateGallery": "テンプレート ギャラリー",
   "workspace.theAppThatOpensThisFile": "このファイルを開くアプリがインストールされていません",
-  "workspace.theFileCouldNotBeExported": "ファイルをエクスポートできませんでした。ワークスペース サーバーが稼働中で、エクスポートの割り当てが残っていることを確認してください。",
-  "workspace.theFileCouldNotBeImported": "ファイルをインポートできませんでした。ファイル形式とワークスペース サーバーの稼働状況を確認してください。",
-  "workspace.theWorkspaceServerDrawsAFiles": "ファイルを編集して閉じると、ワークスペース サーバーが保存済みの内容からカバーを生成します。",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "カバーサービスでファイルのカバーを生成するには Chrome または Chromium が必要です。",
+  "workspace.theFileCouldNotBeExported":
+    "ファイルをエクスポートできませんでした。ワークスペース サーバーが稼働中で、エクスポートの割り当てが残っていることを確認してください。",
+  "workspace.theFileCouldNotBeImported":
+    "ファイルをインポートできませんでした。ファイル形式とワークスペース サーバーの稼働状況を確認してください。",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "ファイルを編集して閉じると、ワークスペース サーバーが保存済みの内容からカバーを生成します。",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "カバーサービスでファイルのカバーを生成するには Chrome または Chromium が必要です。",
   "workspace.thisActionIsUnavailableForThe": "現在の選択内容ではこの操作を行えません。",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "このワークスペースにはアカウントがありません。開いた人は全員、同じユーザーとして作業します。",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "このワークスペースにはアカウントがありません。開いた人は全員、同じユーザーとして作業します。",
   "workspace.thisWorkspaceHasNoWayOf": "このワークスペースにはログイン方法が設定されていません。",
   "workspace.toContinueToOpenWorkspace": "{product} に進むにはログインしてください",
   "workspace.panelLoading": "パネルを開いています…",
   "workspace.panelLoadFailed": "このパネルを読み込めませんでした。",
-  "workspace.panelReloadRequired": "パネルをダウンロードできませんでした。作業内容を保存してから、ページを再読み込みしてもう一度お試しください。",
+  "workspace.panelReloadRequired":
+    "パネルをダウンロードできませんでした。作業内容を保存してから、ページを再読み込みしてもう一度お試しください。",
   "workspace.panelResize": "サイドパネルのサイズを変更",
   "workspace.tryAgain": "もう一度試す",
   "workspace.unavailable.agent": "このページはアプリ用です。この操作を行うには、ご自身でドキュメントを開いてください。",
@@ -2638,18 +2674,25 @@ export default {
   "workspace.upload.image": "{type} 画像",
   "workspace.upload.video": "{type} 動画",
   "workspace.versionHistory": "変更履歴",
-  "workspace.viewOnlyMeans": "このファイルは閲覧できますが、変更はできません。オーナーに編集権限をリクエストしてください。",
+  "workspace.viewOnlyMeans":
+    "このファイルは閲覧できますが、変更はできません。オーナーに編集権限をリクエストしてください。",
   "workspace.waitingInvitations": "あなた宛ての未回答の招待",
   "workspace.whereFilesAreSaved": "ファイルの保存場所",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Word、Excel、PowerPoint のファイルをアップロード時にエディタ形式に変換します。それ以外の場合は元の形式のまま保存され、後からエディタで開けます。",
-  "workspace.yourBrowserBlockedAccessToThe": "ブラウザがクリップボードへのアクセスをブロックしました。切り取り、コピー、貼り付けにはキーボードショートカットを使用してください。",
-  "workspace.account.passkeyCancelled": "パスキーは使用されませんでした。もう一度試すか、パスワードを使用してください。",
-  "workspace.account.wrong": "パスワードが正しくありません。もう一度試すか、［パスワードをお忘れですか？］をクリックして再設定してください。",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Word、Excel、PowerPoint のファイルをアップロード時にエディタ形式に変換します。それ以外の場合は元の形式のまま保存され、後からエディタで開けます。",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "ブラウザがクリップボードへのアクセスをブロックしました。切り取り、コピー、貼り付けにはキーボードショートカットを使用してください。",
+  "workspace.account.passkeyCancelled":
+    "パスキーは使用されませんでした。もう一度試すか、パスワードを使用してください。",
+  "workspace.account.wrong":
+    "パスワードが正しくありません。もう一度試すか、［パスワードをお忘れですか？］をクリックして再設定してください。",
   "workspace.account.slowDown": "試行回数が多すぎます。数分待ってからもう一度お試しください。",
   "workspace.account.provider": "所属組織では {provider} でログインします。{provider} で続行してください。",
-  "workspace.account.used": "このリンクは使用済み、取り消し済み、または期限切れです。新しいリンクをリクエストしてください。",
+  "workspace.account.used":
+    "このリンクは使用済み、取り消し済み、または期限切れです。新しいリンクをリクエストしてください。",
   "workspace.account.exists": "このアドレスのアカウントはすでにあります。そのアカウントでログインしてください。",
-  "workspace.account.passwordShort": "パスワードが組織の規定より短すぎます。いくつかの単語を組み合わせると覚えやすくなります。",
+  "workspace.account.passwordShort":
+    "パスワードが組織の規定より短すぎます。いくつかの単語を組み合わせると覚えやすくなります。",
   "workspace.account.passwordLong": "パスワードが組織の制限を超えています。",
   "workspace.account.passwordCommon": "このパスワードはよく使われています。推測されにくいものを選んでください。",
   "workspace.account.passwordPersonal": "名前やメールアドレスをパスワードに使用しないでください。",
@@ -2670,11 +2713,14 @@ export default {
   "workspace.account.forgotPassword": "パスワードをお忘れですか？",
   "workspace.account.twoStep": "2 段階認証",
   "workspace.owed.twoStepTitle": "2 段階認証を有効にする",
-  "workspace.owed.twoStepLead": "{organization} では 2 段階認証が必要です。続行するにはパスキーを追加するか、認証アプリを設定してください。",
+  "workspace.owed.twoStepLead":
+    "{organization} では 2 段階認証が必要です。続行するにはパスキーを追加するか、認証アプリを設定してください。",
   "workspace.owed.keyTitle": "セキュリティ キーを追加",
   "workspace.owed.addKey": "セキュリティ キーを追加",
-  "workspace.owed.keyLead": "{organization} ではセキュリティ キーでのログインが必要です。続行するにはキーを追加してください。",
-  "workspace.owed.keyNote": "物理的なセキュリティ キーを使用してください。スマートフォンやパソコンから他のデバイスに同期されるパスキーは使用できません。",
+  "workspace.owed.keyLead":
+    "{organization} ではセキュリティ キーでのログインが必要です。続行するにはキーを追加してください。",
+  "workspace.owed.keyNote":
+    "物理的なセキュリティ キーを使用してください。スマートフォンやパソコンから他のデバイスに同期されるパスキーは使用できません。",
   "workspace.owed.addPasskey": "パスキーを追加",
   "workspace.owed.useApp": "認証アプリを使用",
   "workspace.owed.noPasskeysHere": "このブラウザではパスキーを作成できません。",
@@ -2686,29 +2732,39 @@ export default {
   "workspace.owed.setupKey": "セットアップ キー",
   "workspace.owed.openInApp": "認証アプリで開く",
   "workspace.owed.codesTitle": "バックアップ コード",
-  "workspace.owed.codesLead": "これらのコードは安全な場所に保管してください。認証アプリが使えなくなった場合、各コードで 1 回ずつログインできます。コードの表示は今回限りです。",
+  "workspace.owed.codesLead":
+    "これらのコードは安全な場所に保管してください。認証アプリが使えなくなった場合、各コードで 1 回ずつログインできます。コードの表示は今回限りです。",
   "workspace.owed.continue": "続行",
   "workspace.account.continue": "続行",
   "workspace.onboarding.continue": "続行",
-  "workspace.owed.presentLead": "{organization} では 2 段階認証が必要です。認証アプリのコードまたはバックアップコードを 1 つ入力してください。",
-  "workspace.owed.signInWithPasskey": "{organization} では 2 段階認証が必要です。アカウントに登録済みのパスキーでログインし直してください。",
-  "workspace.owed.signInWithKey": "{organization} ではセキュリティ キーが必要です。アカウントに登録済みのセキュリティ キーでログインし直してください。",
+  "workspace.owed.presentLead":
+    "{organization} では 2 段階認証が必要です。認証アプリのコードまたはバックアップコードを 1 つ入力してください。",
+  "workspace.owed.signInWithPasskey":
+    "{organization} では 2 段階認証が必要です。アカウントに登録済みのパスキーでログインし直してください。",
+  "workspace.owed.signInWithKey":
+    "{organization} ではセキュリティ キーが必要です。アカウントに登録済みのセキュリティ キーでログインし直してください。",
   "workspace.owed.signInAgain": "再ログイン",
   "workspace.owed.changeTitle": "パスワードを変更してください",
-  "workspace.owed.changeExpired": "パスワードの有効期限が切れました。{organization} の規定により、続行するには新しいパスワードを設定してください。",
-  "workspace.owed.changePolicy": "{organization} のパスワード規則が変更され、現在のパスワードが要件を満たさなくなりました。続行するには新しいパスワードを設定してください。",
+  "workspace.owed.changeExpired":
+    "パスワードの有効期限が切れました。{organization} の規定により、続行するには新しいパスワードを設定してください。",
+  "workspace.owed.changePolicy":
+    "{organization} のパスワード規則が変更され、現在のパスワードが要件を満たさなくなりました。続行するには新しいパスワードを設定してください。",
   "workspace.owed.currentPassword": "現在のパスワード",
   "workspace.owed.newPassword": "新しいパスワード",
   "workspace.owed.changePassword": "パスワードを変更",
-  "workspace.owed.signInAgainReason": "このセッションで使用した方法より安全なログイン方法がアカウントにあります。その方法でログインし直してください。",
+  "workspace.owed.signInAgainReason":
+    "このセッションで使用した方法より安全なログイン方法がアカウントにあります。その方法でログインし直してください。",
   "workspace.account.passwordReused": "以前に使用したパスワードです。別のものを選んでください。",
   "workspace.account.twoStepLead": "認証アプリの 6 桁のコードまたはバックアップコードを 1 つ入力してください。",
   "workspace.account.enterCode": "コードを入力",
   "workspace.account.recovery": "アカウントの復元",
-  "workspace.account.recoveryLead": "メールで 1 回限りのログインリンクを受け取り、パスキーを追加するか新しいパスワードを設定します。",
+  "workspace.account.recoveryLead":
+    "メールで 1 回限りのログインリンクを受け取り、パスキーを追加するか新しいパスワードを設定します。",
   "workspace.account.sendLink": "リンクを送信",
-  "workspace.account.linkOnItsWay": "このアドレスを使用するアカウントがあれば、まもなくリンクが届きます。リンクは短時間に 1 回のみ使用できます。",
-  "workspace.account.noMail": "このワークスペースではメールを送信できません。所属組織の管理者に復旧用リンクを依頼してください。",
+  "workspace.account.linkOnItsWay":
+    "このアドレスを使用するアカウントがあれば、まもなくリンクが届きます。リンクは短時間に 1 回のみ使用できます。",
+  "workspace.account.noMail":
+    "このワークスペースではメールを送信できません。所属組織の管理者に復旧用リンクを依頼してください。",
   "workspace.account.openingLink": "リンクを開いています…",
   "workspace.account.linkEnded": "このリンクは無効です",
   "workspace.account.toSignIn": "ログイン画面へ",
@@ -2721,23 +2777,28 @@ export default {
   "workspace.account.invitedLead": "{name} さんから {product} に招待されました。アカウントを作成して参加してください。",
   "workspace.account.setupLead": "あなたはこのワークスペースの最初の管理者です。アカウントを作成して開始してください。",
   "workspace.account.signedInAlready": "すでにログインしています。このリンクは新規アカウント用です。",
-  "workspace.account.signInToJoin": "このアドレスのアカウントはすでにあります。ログイン後にこのリンクをもう一度開いて参加してください。",
+  "workspace.account.signInToJoin":
+    "このアドレスのアカウントはすでにあります。ログイン後にこのリンクをもう一度開いて参加してください。",
   "workspace.account.enterName": "名前を入力してください。",
   "workspace.account.passwordsDiffer": "パスワードが一致しません。もう一度お試しください。",
   "workspace.account.firstPasskey": "最初のパスキー",
   "workspace.account.yourName": "お名前",
   "workspace.account.createPassword": "パスワードを作成",
-  "workspace.account.passwordHint": "8 文字以上、または組織が指定する文字数を使用してください。複数の単語を組み合わせると覚えやすくなります。",
-  "workspace.account.passkeyLead": "パスキーなら指紋認証、顔認証、画面ロックでログインできます。覚える必要がなく、フィッシングで盗まれることもありません。",
+  "workspace.account.passwordHint":
+    "8 文字以上、または組織が指定する文字数を使用してください。複数の単語を組み合わせると覚えやすくなります。",
+  "workspace.account.passkeyLead":
+    "パスキーなら指紋認証、顔認証、画面ロックでログインできます。覚える必要がなく、フィッシングで盗まれることもありません。",
   "workspace.account.usePasskeyInstead": "代わりにパスキーを使用",
   "workspace.account.usePasswordInstead": "代わりにパスワードを使用",
   "workspace.account.createAccount": "アカウントを作成",
   "workspace.account.createPasskey": "パスキーを作成",
   "workspace.account.recoverTitle": "アカウントへのアクセスを復元",
-  "workspace.account.recoverLead": "{name} さん、こんにちは。このリンクで 1 回だけログインできます。その後、パスキーを追加するか、新しいパスワードを設定してください。",
+  "workspace.account.recoverLead":
+    "{name} さん、こんにちは。このリンクで 1 回だけログインできます。その後、パスキーを追加するか、新しいパスワードを設定してください。",
   "workspace.account.activateAccount": "新しいアカウントを有効にする",
   "workspace.account.activateTitle": "アカウントを有効にする",
-  "workspace.account.activateLookupLead": "仕事用のメールアドレスと、管理者から受け取った 8 文字の有効化コードを入力してください。",
+  "workspace.account.activateLookupLead":
+    "仕事用のメールアドレスと、管理者から受け取った 8 文字の有効化コードを入力してください。",
   "workspace.account.activationCode": "有効化コード",
   "workspace.account.enterActivationCode": "8 文字の有効化コードを入力してください。",
   "workspace.account.activateJoinTitle": "{organization} のアカウントを有効にする",
@@ -2799,9 +2860,11 @@ export default {
   "workspace.onboarding.step.agent": "エージェントの紹介",
   "workspace.onboarding.step.skills": "仕事とスキル",
   "workspace.onboarding.profileTitle": "プロフィールを設定",
-  "workspace.onboarding.profileLead": "{organization} のメンバーに表示するプロフィールを設定します。アカウントメニューからいつでも変更できます。",
+  "workspace.onboarding.profileLead":
+    "{organization} のメンバーに表示するプロフィールを設定します。アカウントメニューからいつでも変更できます。",
   "workspace.onboarding.guestBadge": "ゲストアクセス",
-  "workspace.onboarding.guestHint": "外部ゲストとして {organization} に参加しました。共同作業者に表示される情報を確認してから、ワークスペースに入ってください。",
+  "workspace.onboarding.guestHint":
+    "外部ゲストとして {organization} に参加しました。共同作業者に表示される情報を確認してから、ワークスペースに入ってください。",
   "workspace.onboarding.photoHint": "PNG、JPEG、GIF、WebP 形式で 2 MiB まで。正方形に自動で切り抜かれます。",
   "workspace.onboarding.emailLabel": "仕事用メールアドレス",
   "workspace.onboarding.jobTitle": "役職（任意）",
@@ -2809,7 +2872,8 @@ export default {
   "workspace.onboarding.skipForNow": "今はスキップ",
   "workspace.onboarding.saveAndEnter": "保存してワークスペースに移動",
   "workspace.onboarding.readyTitle": "準備が整いました",
-  "workspace.onboarding.readyLead": "{organization} の個人設定が完了しました。アカウントメニューからいつでもプロフィールを確認できます。",
+  "workspace.onboarding.readyLead":
+    "{organization} の個人設定が完了しました。アカウントメニューからいつでもプロフィールを確認できます。",
   "workspace.onboarding.organizationSkillsHint": "{organization} でのおすすめ：",
   "workspace.people.agentOf": "{name} のエージェント",
   "workspace.people.formerAgentOf": "以前は {name} のエージェント · 無効",
@@ -2884,7 +2948,8 @@ export default {
   "workspace.productFeedback.undo": "元に戻す",
   "workspace.annotator.undo": "元に戻す",
   "workspace.mention.undone": "元に戻しました。誰にも通知していません。",
-  "workspace.mention.undoneDelivered": "元に戻しました。{count, plural, =1 {{name} さんにメンションの通知は届きませんが、メッセージは引き続き表示されます。} other {メンションの通知は誰にも届きませんが、メッセージは引き続き表示されます。}}",
+  "workspace.mention.undoneDelivered":
+    "元に戻しました。{count, plural, =1 {{name} さんにメンションの通知は届きませんが、メッセージは引き続き表示されます。} other {メンションの通知は誰にも届きませんが、メッセージは引き続き表示されます。}}",
   "workspace.mention.undoKeys": "{keys} で元に戻す",
   "workspace.mention.tooLate": "通知済みのため元に戻せません。",
   "workspace.recipients.me": "自分",
@@ -2902,11 +2967,16 @@ export default {
   "workspace.draft.label": "自分の下書き",
   "workspace.draft.keptTitle": "変更内容を下書きとして保存しました",
   "workspace.draft.unsavedTitle": "変更内容を保存できませんでした",
-  "workspace.draft.conflictText": "編集中に別の場所でファイルが変更されたため、最後の変更を保存できませんでした。変更内容はファイルの隣に自分だけが見られる下書きとして保存されています。",
-  "workspace.draft.failedText": "保存に繰り返し失敗したため、最後の変更内容はファイルの隣に自分だけが見られる下書きとして保存されています。",
-  "workspace.draft.pendingText": "変更内容はまだサーバーに保存されていません。このタブに内容を保持して保存を再試行しています。保存が完了するまでタブを閉じないでください。",
-  "workspace.draft.protectedText": "このファイルは保護されているため、変更内容はこのブラウザにもサーバーにも、どこにも保存されていません。現在のファイルで作業を続ける前に、変更した内容を控えてください。",
-  "workspace.draft.localText": "変更内容をこのブラウザに保存できませんでした。変更内容をダウンロードして保存してから、現在のファイルで作業を続けてください。",
+  "workspace.draft.conflictText":
+    "編集中に別の場所でファイルが変更されたため、最後の変更を保存できませんでした。変更内容はファイルの隣に自分だけが見られる下書きとして保存されています。",
+  "workspace.draft.failedText":
+    "保存に繰り返し失敗したため、最後の変更内容はファイルの隣に自分だけが見られる下書きとして保存されています。",
+  "workspace.draft.pendingText":
+    "変更内容はまだサーバーに保存されていません。このタブに内容を保持して保存を再試行しています。保存が完了するまでタブを閉じないでください。",
+  "workspace.draft.protectedText":
+    "このファイルは保護されているため、変更内容はこのブラウザにもサーバーにも、どこにも保存されていません。現在のファイルで作業を続ける前に、変更した内容を控えてください。",
+  "workspace.draft.localText":
+    "変更内容をこのブラウザに保存できませんでした。変更内容をダウンロードして保存してから、現在のファイルで作業を続けてください。",
   "workspace.draft.compare": "比較",
   "workspace.draft.compareLabel": "下書きとファイルの比較",
   "workspace.draft.comparing": "比較中…",
@@ -2917,7 +2987,8 @@ export default {
   "workspace.draft.theirs": "現在のファイル",
   "workspace.draft.mine": "自分の下書き",
   "workspace.draft.download": "自分の変更をダウンロード",
-  "workspace.draft.downloadNotAllowed": "ファイルの設定でダウンロードが許可されていません。現在のファイルをそのまま使うか、自分の変更をコピーとして保存するまで、下書きは保持されます。",
+  "workspace.draft.downloadNotAllowed":
+    "ファイルの設定でダウンロードが許可されていません。現在のファイルをそのまま使うか、自分の変更をコピーとして保存するまで、下書きは保持されます。",
   "workspace.draft.keepMine": "自分の変更をコピーとして保存",
   "workspace.draft.copyNeedsServer": "下書きがサーバーに届くと利用できます",
   "workspace.draft.later": "後で",
@@ -2936,21 +3007,26 @@ export default {
   "workspace.setup.progress": "{total} 件中 {done} 件完了",
   "workspace.setup.track.workspace": "ワークスペース",
   "workspace.setup.track.personal": "あなたのエージェント",
-  "workspace.setup.insecureMedia": "このアドレスではブラウザがカメラとマイクをブロックしています。使用するには、信頼できる HTTPS でワークスペースを開いてください。",
+  "workspace.setup.insecureMedia":
+    "このアドレスではブラウザがカメラとマイクをブロックしています。使用するには、信頼できる HTTPS でワークスペースを開いてください。",
   "workspace.setup.insecureMediaLink": "ローカル HTTPS の信頼設定とスマートフォン用 QR コード",
   "workspace.setup.opening": "セットアップを開いています…",
-  "workspace.setup.unavailable": "セットアップに接続できません。ワークスペース サーバーが動作していることを確認して再読み込みしてください。",
+  "workspace.setup.unavailable":
+    "セットアップに接続できません。ワークスペース サーバーが動作していることを確認して再読み込みしてください。",
   "workspace.setup.resume": "セットアップを再開",
-  "workspace.setup.resumeLead": "最初のタブに戻るか、サーバー起動時に表示されたリンク全体を下に貼り付けてください。再度開いてもリンクは使用済みになりません。",
+  "workspace.setup.resumeLead":
+    "最初のタブに戻るか、サーバー起動時に表示されたリンク全体を下に貼り付けてください。再度開いてもリンクは使用済みになりません。",
   "workspace.setup.fullLink": "完全なセットアップリンク",
   "workspace.setup.invalidLink": "#/setup/ 以降も含めて、このサーバーの完全なリンクを貼り付けてください。",
-  "workspace.setup.linkRejected": "このリンクはサーバーで無効になりました。管理者フォームを送信したタブで続行するか、サーバー起動時に表示された最新のリンクを使用してください。",
+  "workspace.setup.linkRejected":
+    "このリンクはサーバーで無効になりました。管理者フォームを送信したタブで続行するか、サーバー起動時に表示された最新のリンクを使用してください。",
   "workspace.setup.continue": "セットアップを続行",
   "workspace.setup.signIn": "ログインしてセットアップを続行",
   "workspace.setup.notAdministrator": "設定できるのはワークスペースの管理者のみです。",
   "workspace.setup.finishedTitle": "ワークスペースの準備が整いました",
   "workspace.setup.finishedLead": "すべてのステップが完了しました。",
-  "workspace.setup.leftLead": "後回しにした手順は {count} 件です。管理画面の上部に各手順とその完了を待つ項目が表示されます。",
+  "workspace.setup.leftLead":
+    "後回しにした手順は {count} 件です。管理画面の上部に各手順とその完了を待つ項目が表示されます。",
   "workspace.setup.open": "ワークスペースを開く",
   "workspace.setup.personalize": "プロフィールとエージェントをカスタマイズ",
   "workspace.setup.personalizeProfile": "プロフィールをカスタマイズ",
@@ -2958,14 +3034,17 @@ export default {
   "workspace.setup.state.todo": "未完了",
   "workspace.setup.state.waiting": "待機中",
   "workspace.setup.administrator.title": "管理者と組織",
-  "workspace.setup.administrator.lead": "このワークスペースを管理することになります。ログイン方法を選び、組織名を入力してください。",
+  "workspace.setup.administrator.lead":
+    "このワークスペースを管理することになります。ログイン方法を選び、組織名を入力してください。",
   "workspace.setup.administrator.email": "メールアドレス",
   "workspace.setup.administrator.organization": "組織名",
   "workspace.setup.administrator.enterEmail": "ログインに使うメールアドレスを入力してください。",
   "workspace.setup.administrator.enterOrganization": "組織名を入力してください。",
   "workspace.setup.personal.language": "表示言語",
-  "workspace.setup.personal.saveFailed": "アカウントを作成しましたが、表示言語を保存できませんでした。もう一度試すか、後でアカウントメニューから変更してください。",
-  "workspace.setup.administrator.wayIn": "アカウント {email} を作成しました。ログイン方法を選択して設定を完了してください。",
+  "workspace.setup.personal.saveFailed":
+    "アカウントを作成しましたが、表示言語を保存できませんでした。もう一度試すか、後でアカウントメニューから変更してください。",
+  "workspace.setup.administrator.wayIn":
+    "アカウント {email} を作成しました。ログイン方法を選択して設定を完了してください。",
   "workspace.sso.companySso": "会社の SSO でログイン",
   "workspace.sso.noneForDomain": "このドメインにはシングル サインオン プロバイダが設定されていません。",
   "workspace.templates.search": "テンプレートを検索",
@@ -3008,7 +3087,8 @@ export default {
   "workspace.templates.organizationEmpty": "この製品向けの組織のテンプレートはまだ公開されていません。",
   "workspace.creationDisabled": "所属組織では新しいファイルの作成が無効になっています。",
   "workspace.import.stepUpload": "エクスポートしたアーカイブまたはファイルを選択",
-  "workspace.import.lead": "Google Takeout、Feishu、DingTalk、任意のフォルダからファイル、カレンダー（.ics）、連絡先（.vcf、.csv、.xlsx）をインポートします。キューへの追加前に必ずテスト実行し、プレビューを表示します。",
+  "workspace.import.lead":
+    "Google Takeout、Feishu、DingTalk、任意のフォルダからファイル、カレンダー（.ics）、連絡先（.vcf、.csv、.xlsx）をインポートします。キューへの追加前に必ずテスト実行し、プレビューを表示します。",
   "workspace.import.sourceLabel": "ソース形式",
   "workspace.import.source.auto": "自動検出",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3022,7 +3102,8 @@ export default {
   "workspace.import.filePickerLabel": "エクスポートしたアーカイブ（.zip）またはファイル",
   "workspace.import.selectedSummary": "ファイル {count} 件を選択（{size}）",
   "workspace.import.convertOffice": "Office ファイル（.docx、.xlsx、.pptx）を内蔵エディタ用に変換",
-  "workspace.import.chatExcludedNote": "チャット履歴ファイルはインポートされず、テスト実行のプレビューでスキップと表示されます。",
+  "workspace.import.chatExcludedNote":
+    "チャット履歴ファイルはインポートされず、テスト実行のプレビューでスキップと表示されます。",
   "workspace.import.pickFilesFirst": "テスト実行の前に .zip アーカイブまたは 1 件以上のファイルを選択してください。",
   "workspace.import.archiveTooLarge": "選択した .zip アーカイブは上限の {limit} を超えています。",
   "workspace.import.fileTooLarge": "ファイル「{name}」は 1 ファイルあたりの上限 {limit} を超えています。",
@@ -3031,7 +3112,8 @@ export default {
   "workspace.import.runPreview": "テスト実行でプレビュー",
   "workspace.import.previewing": "アーカイブを確認中…",
   "workspace.import.reset": "最初からやり直す",
-  "workspace.import.previewReadyNotice": "テスト実行のプレビューができました。ファイル、予定、連絡先はまだ書き込まれていません。",
+  "workspace.import.previewReadyNotice":
+    "テスト実行のプレビューができました。ファイル、予定、連絡先はまだ書き込まれていません。",
   "workspace.import.startedNotice": "インポートをバックグラウンド処理のキューに追加しました。",
   "workspace.import.cancelledNotice": "インポートをキャンセルしました。",
   "workspace.import.previewReportSection": "インポートのプレビューとレポート",
@@ -3054,7 +3136,8 @@ export default {
   "workspace.import.itemStatus.skipped": "スキップ済み",
   "workspace.import.statSucceeded": "成功",
   "workspace.import.itemStatus.succeeded": "成功",
-  "workspace.import.quotaExceededFallback": "このアーカイブ内の 1 件以上のファイルをインポートすると、保存容量の上限を超えます。",
+  "workspace.import.quotaExceededFallback":
+    "このアーカイブ内の 1 件以上のファイルをインポートすると、保存容量の上限を超えます。",
   "workspace.import.startQueuedImport": "待機中のインポートを開始",
   "workspace.import.cancelPreview": "プレビューをキャンセル",
   "workspace.import.cancelJob": "インポートをキャンセル",
@@ -3144,13 +3227,17 @@ export default {
   "workspace.attention.snoozed": "後で通知するよう設定しました。",
   "workspace.attention.dismissed": "項目を閉じました。",
   "workspace.emergencyStop.active": "緊急停止中です",
-  "workspace.emergencyStop.detail": "管理者が解除するまで、エージェントの自発的な起動と AIOps の自動操作はすべて停止します。",
+  "workspace.emergencyStop.detail":
+    "管理者が解除するまで、エージェントの自発的な起動と AIOps の自動操作はすべて停止します。",
   "workspace.aiDisclosure.activeText": "AI 生成テキスト",
-  "workspace.aiDisclosure.activeTextMeans": "AI が作成したテキストが含まれています。編集するとこのマークは消えますが、作成元の情報は履歴に残ります。",
+  "workspace.aiDisclosure.activeTextMeans":
+    "AI が作成したテキストが含まれています。編集するとこのマークは消えますが、作成元の情報は履歴に残ります。",
   "workspace.aiDisclosure.editedHistory": "AI による支援あり（編集済み）",
-  "workspace.aiDisclosure.editedHistoryMeans": "このドキュメントには当初 AI 生成テキストが含まれていましたが、その後人が編集しました。作成元の情報は履歴とエクスポートに残ります。",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "このドキュメントには当初 AI 生成テキストが含まれていましたが、その後人が編集しました。作成元の情報は履歴とエクスポートに残ります。",
   "workspace.aiDisclosure.containsAi": "AI 生成コンテンツを含む",
-  "workspace.aiDisclosure.containsAiMeans": "このドキュメントには C2PA / GB 45438 の来歴メタデータを持つ AI 生成メディアが埋め込まれています。",
+  "workspace.aiDisclosure.containsAiMeans":
+    "このドキュメントには C2PA / GB 45438 の来歴メタデータを持つ AI 生成メディアが埋め込まれています。",
   "workspace.feedback.controlsLabel": "この AI の出力を評価",
   "workspace.feedback.good": "良い",
   "workspace.feedback.bad": "悪い",
@@ -3186,7 +3273,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "このファイルを要約",
   "workspace.resourceCard.restricted": "アクセス権がありません",
   "workspace.parts.refusedTitle": "このファイルには保護された部分があります",
-  "workspace.parts.refused": "コピーやダウンロードを行うと、編集できない部分の保護が外れます。その部分へのアクセス権をリクエストするか、権限を持つ人に依頼してください。",
+  "workspace.parts.refused":
+    "コピーやダウンロードを行うと、編集できない部分の保護が外れます。その部分へのアクセス権をリクエストするか、権限を持つ人に依頼してください。",
   "workspace.parts.list": "変更できない保護された部分",
   "workspace.parts.unnamed": "無名の保護された部分",
   "workspace.parts.ask": "アクセス権をリクエスト",
@@ -3223,7 +3311,8 @@ export default {
   "workspace.productFeedback.menuEntry": "フィードバックを送信",
   "workspace.productFeedback.title": "フィードバックを送信",
   "workspace.productFeedback.submit": "フィードバックを送信",
-  "workspace.productFeedback.lead": "不具合、使い勝手に関するご意見、ご提案をお寄せください。名前を含めることを選択しない限り、個人情報は送信されません。",
+  "workspace.productFeedback.lead":
+    "不具合、使い勝手に関するご意見、ご提案をお寄せください。名前を含めることを選択しない限り、個人情報は送信されません。",
   "workspace.productFeedback.category": "カテゴリ",
   "workspace.productFeedback.category.bug": "不具合の報告",
   "workspace.productFeedback.category.suggestion": "提案",
@@ -3237,7 +3326,8 @@ export default {
   "workspace.productFeedback.editorTools": "スクリーンショットの注釈ツール",
   "workspace.productFeedback.toolRedact": "黒塗り",
   "workspace.productFeedback.toolHighlight": "ハイライト",
-  "workspace.productFeedback.canvasHint": "プレビュー上でドラッグして、機密情報を黒塗りにするか、範囲をハイライトします。",
+  "workspace.productFeedback.canvasHint":
+    "プレビュー上でドラッグして、機密情報を黒塗りにするか、範囲をハイライトします。",
   "workspace.productFeedback.screenshotEditedBadge": "編集済み",
   "workspace.productFeedback.includeReporter": "管理者が連絡できるように名前を含める",
   "workspace.productFeedback.whatWillBeSent": "送信される内容",
@@ -3248,7 +3338,8 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "添付なし",
   "workspace.productFeedback.privacyDisplay": "表示環境",
   "workspace.productFeedback.privacyPersonalData": "個人情報",
-  "workspace.productFeedback.privacyPersonalNone": "なし・匿名（ユーザー ID、メールアドレス、名前、セッションデータを含みません）",
+  "workspace.productFeedback.privacyPersonalNone":
+    "なし・匿名（ユーザー ID、メールアドレス、名前、セッションデータを含みません）",
   "workspace.productFeedback.privacyPersonalOptIn": "ワークスペースのユーザー ID と表示名（任意）",
   "workspace.productFeedback.sending": "送信中…",
   "workspace.productFeedback.sentTitle": "フィードバックを送信しました",
@@ -3258,77 +3349,110 @@ export default {
   "workspace.help.title": "ヘルプセンター",
   "workspace.help.gettingStartedMenu": "スタートガイド",
   "workspace.help.heroTitle": "Open Workspace の仕組み",
-  "workspace.help.heroLead": "プロジェクト、秘書、保留中の変更、要確認項目、フロー、機能セットについて学びます。チェックリストを使って利用を開始したり、ワークスペースを設定したりできます。",
-  "workspace.help.modelFreeNote": "モデルなしモードが有効です。AI モデルに接続しなくても、共同作業、意思決定、フロー、エクスポートの主要機能をすべて利用できます。",
+  "workspace.help.heroLead":
+    "プロジェクト、秘書、保留中の変更、要確認項目、フロー、機能セットについて学びます。チェックリストを使って利用を開始したり、ワークスペースを設定したりできます。",
+  "workspace.help.modelFreeNote":
+    "モデルなしモードが有効です。AI モデルに接続しなくても、共同作業、意思決定、フロー、エクスポートの主要機能をすべて利用できます。",
   "workspace.help.searchPlaceholder": "概念、ガイド、機能を検索…",
   "workspace.help.filterLabel": "対象者でガイドを絞り込む",
   "workspace.help.filter.admin": "管理者",
   "workspace.help.audience.admin": "管理者",
   "workspace.help.conceptsHeading": "基本概念",
   "workspace.help.conceptsLead": "日々の仕事を組織の記録に残る意思決定につなげる 6 つの基本要素から始めましょう。",
-  "workspace.help.noResults": "「{query}」に一致するガイドはありません。プロジェクト、要確認項目、フロー、機能セットをお試しください。",
+  "workspace.help.noResults":
+    "「{query}」に一致するガイドはありません。プロジェクト、要確認項目、フロー、機能セットをお試しください。",
   "workspace.help.open": "開く",
   "workspace.help.concept.projects.summary": "資料を集め、関係者と調整し、承認を追跡してレビューの準備をします。",
-  "workspace.help.concept.projects.bullet.0": "プロジェクト作成時にアーカイブ済みのプロジェクトを選択すると、準備用チェックリストが表示されます。",
-  "workspace.help.concept.projects.bullet.1": "ファイルの版を選択するか、元のアプリから会話を追加します。元のアクセス権が適用されます。",
-  "workspace.help.concept.projects.keywords": "プロジェクト ファイル バージョン レポート 承認 ワークフロー カレンダー レビュー",
+  "workspace.help.concept.projects.bullet.0":
+    "プロジェクト作成時にアーカイブ済みのプロジェクトを選択すると、準備用チェックリストが表示されます。",
+  "workspace.help.concept.projects.bullet.1":
+    "ファイルの版を選択するか、元のアプリから会話を追加します。元のアクセス権が適用されます。",
+  "workspace.help.concept.projects.keywords":
+    "プロジェクト ファイル バージョン レポート 承認 ワークフロー カレンダー レビュー",
   "workspace.help.concept.projects.action": "プロジェクトを開く",
   "workspace.help.concept.secretary.title": "秘書と AI 使用の明示",
-  "workspace.help.concept.secretary.summary": "組織が AI モデルに接続すると、個人秘書が要約や下書きの作成を支援します。AI 利用が明示され、作業を妨げずにフィードバックできます。",
-  "workspace.help.concept.secretary.bullet.0": "AI が生成した箇所には目に見えるマークと来歴情報が付き、同僚はどの部分を AI が下書きしたか常に確認できます。",
-  "workspace.help.concept.secretary.bullet.1": "モデルを設定していなくても、Open Workspace は AI の案内が一切表示されないモデルなしモードで動作します。",
-  "workspace.help.concept.secretary.keywords": "秘書 Copilot エージェント AI 使用 明示 マーク 静かなフィードバック モデルなし",
+  "workspace.help.concept.secretary.summary":
+    "組織が AI モデルに接続すると、個人秘書が要約や下書きの作成を支援します。AI 利用が明示され、作業を妨げずにフィードバックできます。",
+  "workspace.help.concept.secretary.bullet.0":
+    "AI が生成した箇所には目に見えるマークと来歴情報が付き、同僚はどの部分を AI が下書きしたか常に確認できます。",
+  "workspace.help.concept.secretary.bullet.1":
+    "モデルを設定していなくても、Open Workspace は AI の案内が一切表示されないモデルなしモードで動作します。",
+  "workspace.help.concept.secretary.keywords":
+    "秘書 Copilot エージェント AI 使用 明示 マーク 静かなフィードバック モデルなし",
   "workspace.help.concept.secretary.action": "アシスタントを開く",
   "workspace.help.concept.pendingChanges.title": "保留中の変更と承認",
-  "workspace.help.concept.pendingChanges.summary": "エージェントは共有ドキュメントや外部システムを変更する前に、編集や操作を提案します。実行するかどうかは人が決めます。",
-  "workspace.help.concept.pendingChanges.bullet.0": "確定または修正を依頼する前に、具体的な差分と来歴を確認してください。",
+  "workspace.help.concept.pendingChanges.summary":
+    "エージェントは共有ドキュメントや外部システムを変更する前に、編集や操作を提案します。実行するかどうかは人が決めます。",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "確定または修正を依頼する前に、具体的な差分と来歴を確認してください。",
   "workspace.help.concept.pendingChanges.bullet.1": "正式な承認は組織の役割、委任ルール、職務分離の原則に従います。",
   "workspace.help.concept.pendingChanges.keywords": "保留中の変更 承認 提案 レビュー 確認 作業ツリー エージェント",
   "workspace.help.concept.pendingChanges.action": "承認を開く",
   "workspace.help.concept.attention.title": "要確認項目と毎日の要約",
-  "workspace.help.concept.attention.summary": "優先度に応じて振り分けることで、急ぎの判断が必要な項目を目立たせ、定期的な更新はまとめてお知らせします。",
-  "workspace.help.concept.attention.bullet.0": "項目は P0（即時）、P1（当日中）、P2（まとめて通知）に分類され、通知を止める時間帯を設定できます。",
-  "workspace.help.concept.attention.bullet.1": "不在時も緊急の案件が滞らないよう、代理人とエスカレーション経路を設定します。",
-  "workspace.help.concept.attention.keywords": "要確認項目 毎日の要約 通知 P0 P1 P2 通知停止時間 代理人 エスカレーション",
+  "workspace.help.concept.attention.summary":
+    "優先度に応じて振り分けることで、急ぎの判断が必要な項目を目立たせ、定期的な更新はまとめてお知らせします。",
+  "workspace.help.concept.attention.bullet.0":
+    "項目は P0（即時）、P1（当日中）、P2（まとめて通知）に分類され、通知を止める時間帯を設定できます。",
+  "workspace.help.concept.attention.bullet.1":
+    "不在時も緊急の案件が滞らないよう、代理人とエスカレーション経路を設定します。",
+  "workspace.help.concept.attention.keywords":
+    "要確認項目 毎日の要約 通知 P0 P1 P2 通知停止時間 代理人 エスカレーション",
   "workspace.help.concept.attention.action": "設定を開く",
   "workspace.help.concept.flows.title": "フローと外部接続",
-  "workspace.help.concept.flows.summary": "状態を保持するフローを通じて CRM、ERP、外部ツールを接続します。接続ごとのヘルスチェック、サーキットブレーカー、オープンなプロセス標準に対応しています。",
-  "workspace.help.concept.flows.bullet.0": "CloudEvents 1.0 の Webhook を受信し、結果を安全に書き戻し、複数のシステムにまたがる処理を 1 つのトレースで追跡します。",
-  "workspace.help.concept.flows.bullet.1": "AI モデルを使用せずに、プロセスの全トレースを OCEL 2.0 JSON または SQLite 形式でエクスポートします。",
-  "workspace.help.concept.flows.keywords": "フロー 自動化 外部接続 Webhook ヘルスチェック サーキットブレーカー OCEL CloudEvents トレース",
+  "workspace.help.concept.flows.summary":
+    "状態を保持するフローを通じて CRM、ERP、外部ツールを接続します。接続ごとのヘルスチェック、サーキットブレーカー、オープンなプロセス標準に対応しています。",
+  "workspace.help.concept.flows.bullet.0":
+    "CloudEvents 1.0 の Webhook を受信し、結果を安全に書き戻し、複数のシステムにまたがる処理を 1 つのトレースで追跡します。",
+  "workspace.help.concept.flows.bullet.1":
+    "AI モデルを使用せずに、プロセスの全トレースを OCEL 2.0 JSON または SQLite 形式でエクスポートします。",
+  "workspace.help.concept.flows.keywords":
+    "フロー 自動化 外部接続 Webhook ヘルスチェック サーキットブレーカー OCEL CloudEvents トレース",
   "workspace.help.concept.flows.action": "フローを開く",
   "workspace.help.concept.featureSuites.title": "機能セットとポリシー",
-  "workspace.help.concept.featureSuites.summary": "まずは日常業務向けのシンプルなワークスペースから始め、チームの準備ができたら高度なガバナンス、適用中のポリシー、AI 運用、証拠抽出を有効にします。",
-  "workspace.help.concept.featureSuites.bullet.0": "［管理］›［アカウント］›［機能セット］ですべての標準セット 8 件を管理できます。依存関係は自動的に確認されます。",
-  "workspace.help.concept.featureSuites.bullet.1": "AI モデルが必要な機能セットは、モデル接続が有効になるまで自動的に非表示になります。",
+  "workspace.help.concept.featureSuites.summary":
+    "まずは日常業務向けのシンプルなワークスペースから始め、チームの準備ができたら高度なガバナンス、適用中のポリシー、AI 運用、証拠抽出を有効にします。",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "［管理］›［アカウント］›［機能セット］ですべての標準セット 8 件を管理できます。依存関係は自動的に確認されます。",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "AI モデルが必要な機能セットは、モデル接続が有効になるまで自動的に非表示になります。",
   "workspace.help.concept.featureSuites.keywords": "機能セット ポリシー ガバナンス 管理 段階的な有効化 モデル",
   "workspace.help.concept.featureSuites.action": "機能セットを開く",
   "workspace.help.guidesHeading": "スタート用チェックリスト",
-  "workspace.help.guidesLead": "対話式の手順ガイドはこのブラウザに保存されます。作業を遮るポップアップは表示されません。",
+  "workspace.help.guidesLead":
+    "対話式の手順ガイドはこのブラウザに保存されます。作業を遮るポップアップは表示されません。",
   "workspace.help.memberGuide.title": "初回ログインガイド（メンバー）",
   "workspace.help.memberGuide.lead": "5 つの簡単な手順で Open Workspace に慣れましょう。",
   "workspace.help.memberGuide.step.drive.title": "ドライブと Office を使ってみる",
-  "workspace.help.memberGuide.step.drive.desc": "［マイファイル］または共有ドライブを開き、ドキュメント、スプレッドシート、スライド、スマートテーブルのいずれかを作成します。",
+  "workspace.help.memberGuide.step.drive.desc":
+    "［マイファイル］または共有ドライブを開き、ドキュメント、スプレッドシート、スライド、スマートテーブルのいずれかを作成します。",
   "workspace.help.memberGuide.step.attention.title": "要確認項目と通知停止時間を確認",
-  "workspace.help.memberGuide.step.attention.desc": "通知設定を確認し、通常の通知を抑えながら P0 アラートを受け取れるようにします。",
+  "workspace.help.memberGuide.step.attention.desc":
+    "通知設定を確認し、通常の通知を抑えながら P0 アラートを受け取れるようにします。",
   "workspace.help.memberGuide.step.decision.title": "プロジェクトにメッセージを追加",
-  "workspace.help.memberGuide.step.decision.desc": "編集できるプロジェクトを見つけます。チャットまたはメールでメッセージのメニューを開き、［プロジェクトに追加］を選択します。",
+  "workspace.help.memberGuide.step.decision.desc":
+    "編集できるプロジェクトを見つけます。チャットまたはメールでメッセージのメニューを開き、［プロジェクトに追加］を選択します。",
   "workspace.help.memberGuide.step.personalize.title": "言語とスタートページをカスタマイズ",
   "workspace.help.memberGuide.step.personalize.desc": "表示言語とログイン後に最初に開くページを選択します。",
   "workspace.help.memberGuide.step.feedback.title": "「フィードバックを送信」を試す",
-  "workspace.help.memberGuide.step.feedback.desc": "アカウントメニューからいつでも問題を報告したり、改善案を送ったりできます。機密情報を隠したスクリーンショットも添付できます。",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "アカウントメニューからいつでも問題を報告したり、改善案を送ったりできます。機密情報を隠したスクリーンショットも添付できます。",
   "workspace.help.adminGuide.title": "初期設定ガイド（管理者向け）",
   "workspace.help.adminGuide.lead": "チームで 4 週間のトライアルを実施するための 5 つのステップです。",
   "workspace.help.adminGuide.step.suites.title": "機能セットを確認",
-  "workspace.help.adminGuide.step.suites.desc": "［管理］›［アカウント］›［機能セット］を確認し、チームで必要になるまで高度な機能セットはオフにしておきます。",
+  "workspace.help.adminGuide.step.suites.desc":
+    "［管理］›［アカウント］›［機能セット］を確認し、チームで必要になるまで高度な機能セットはオフにしておきます。",
   "workspace.help.adminGuide.step.models.title": "AI モデルを接続する（任意）",
-  "workspace.help.adminGuide.step.models.desc": "必要に応じてモデルへの接続を追加してください。AI の設定を一切せずに、モデルなしでトライアルを最後まで実施することもできます。",
+  "workspace.help.adminGuide.step.models.desc":
+    "必要に応じてモデルへの接続を追加してください。AI の設定を一切せずに、モデルなしでトライアルを最後まで実施することもできます。",
   "workspace.help.adminGuide.step.people.title": "メンバーを招待して部門を編成",
-  "workspace.help.adminGuide.step.people.desc": "チームメンバーを追加し、部門を設定して、委任した管理者ロールを確認します。",
+  "workspace.help.adminGuide.step.people.desc":
+    "チームメンバーを追加し、部門を設定して、委任した管理者ロールを確認します。",
   "workspace.help.adminGuide.step.connections.title": "外部サービスの接続とカレンダーの併用",
-  "workspace.help.adminGuide.step.connections.desc": "既存のツールに合わせて、Webhook、MCP アプリ、外部カレンダーとの併用を設定します。",
+  "workspace.help.adminGuide.step.connections.desc":
+    "既存のツールに合わせて、Webhook、MCP アプリ、外部カレンダーとの併用を設定します。",
   "workspace.help.adminGuide.step.trial.title": "チームのトライアルを開始してクイックスタートのチェックリストを確認",
-  "workspace.help.adminGuide.step.trial.desc": "ワークスペースのクイックスタートのチェックリストを開き、残りの設定を完了してください。",
+  "workspace.help.adminGuide.step.trial.desc":
+    "ワークスペースのクイックスタートのチェックリストを開き、残りの設定を完了してください。",
   "workspace.annotator.title": "画像を編集",
   "workspace.annotator.tools": "ツール",
   "workspace.annotator.tool.crop": "切り抜き",
@@ -3367,7 +3491,8 @@ export default {
   "workspace.picker.protected": "保護されています。承認されたブラウザで開いてください",
   "workspace.picker.already": "追加済み",
   "workspace.picker.limitReached": "ファイルは {limit, number} 件まで追加できます",
-  "workspace.picker.notUploaded": "ファイルは {limit, number} 件まで追加できます。{count, number} 件はアップロードされませんでした。",
+  "workspace.picker.notUploaded":
+    "ファイルは {limit, number} 件まで追加できます。{count, number} 件はアップロードされませんでした。",
   "workspace.picker.oneOnly": "追加できるファイルは 1 件のみです。最初のファイルだけをアップロードしました。",
   "workspace.picker.dropHere": "ここにファイルをドラッグ",
   "workspace.picker.browse": "参照",
@@ -3406,7 +3531,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "エメラルドグリーン",
   "workspace.appearance.palette.slack.plum": "プラム",
   "workspace.appearance.paletteLocked": "ロック済み",
-  "workspace.interface.packChanged": "組織がワークスペースの表示を {pack} に切り替えました。準備ができたら再読み込みして新しいレイアウトを適用してください。",
+  "workspace.interface.packChanged":
+    "組織がワークスペースの表示を {pack} に切り替えました。準備ができたら再読み込みして新しいレイアウトを適用してください。",
   "workspace.interface.reloadNow": "今すぐ再読み込み",
   "workspace.interface.toggleRail": "ナビゲーションバーの表示を切り替え",
   "workspace.interface.workspaceNav": "ワークスペースのナビゲーション",
@@ -3473,8 +3599,10 @@ export default {
   "workspace.send.remove": "{name} を削除",
   "workspace.send.viewHint": "ファイルを開いて閲覧できます。",
   "workspace.send.editHint": "このファイルの内容を編集できます。",
-  "workspace.send.manageBase": "これらの権限には回答表全体が含まれます。回答できるユーザーは「公開」で設定してください。",
-  "workspace.send.directGrant": "ここではアクセス権のみ変更します。メッセージ送信やメール下書きには共有オプションを使用してください。",
+  "workspace.send.manageBase":
+    "これらの権限には回答表全体が含まれます。回答できるユーザーは「公開」で設定してください。",
+  "workspace.send.directGrant":
+    "ここではアクセス権のみ変更します。メッセージ送信やメール下書きには共有オプションを使用してください。",
   "workspace.send.chat": "チャットに送信",
   "workspace.send.email": "メールで送信",
   "workspace.send.options": "共有オプション",
@@ -3482,7 +3610,8 @@ export default {
   "workspace.public.enabled": "有効",
   "workspace.public.stopped": "無効",
   "workspace.public.title": "公開リンク · 閲覧のみ",
-  "workspace.public.explain": "リンクを知っているユーザーはログインせずに表示可能なテキストを閲覧できます。新しい版を保存するとリンクは無効になります。閉じる前にコピーしてください。",
+  "workspace.public.explain":
+    "リンクを知っているユーザーはログインせずに表示可能なテキストを閲覧できます。新しい版を保存するとリンクは無効になります。閉じる前にコピーしてください。",
   "workspace.public.disabled": "所属組織では公開リンクが無効になっています。",
   "workspace.public.active": "有効期限：{date}",
   "workspace.public.inactive": "無効 · {date}",
@@ -3501,8 +3630,10 @@ export default {
   "workspace.share.directoryHint": "名前、メールアドレス、グループ、部署、組織ロールで検索",
   "workspace.share.parts": "保護された範囲を管理",
   "workspace.share.ask": "秘書にアクセス権を確認",
-  "workspace.share.helpText": "「編集者以上」には編集者と管理者が含まれます。コンテンツのコピーは選択したテキストやセルが対象です。ダウンロード、エクスポート、印刷、コピーの作成はファイル全体に適用されます。ユーザーの招待を許可しても、これらの設定を変更する権限は付与されません。",
-  "workspace.share.askPrompt": "@sharing-permissions このファイルのアクセス権を確認してください。コンテンツのコピー、ファイルのダウンロード、ユーザーの招待ができるのは誰ですか？制限がある場合は理由を説明してください。変更の提案のみを行い、アクセス権の変更や送信はしないでください。",
+  "workspace.share.helpText":
+    "「編集者以上」には編集者と管理者が含まれます。コンテンツのコピーは選択したテキストやセルが対象です。ダウンロード、エクスポート、印刷、コピーの作成はファイル全体に適用されます。ユーザーの招待を許可しても、これらの設定を変更する権限は付与されません。",
+  "workspace.share.askPrompt":
+    "@sharing-permissions このファイルのアクセス権を確認してください。コンテンツのコピー、ファイルのダウンロード、ユーザーの招待ができるのは誰ですか？制限がある場合は理由を説明してください。変更の提案のみを行い、アクセス権の変更や送信はしないでください。",
   "workspace.share.collaboration": "共有と表示範囲",
   "workspace.share.settingsHint": "各操作に必要な最低限の役割を選択してください。変更は直ちに適用されます。",
   "workspace.share.setting.collaborators_invite": "他のユーザーを招待できる人",

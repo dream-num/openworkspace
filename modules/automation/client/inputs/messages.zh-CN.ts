@@ -12,7 +12,8 @@ export default {
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "仅限已发布的进展",
   "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "仅针对已发布的进展，只支持查看权限。",
   "flows.actionInput.label.oncePerSource": "同一来源复用任务",
-  "flows.actionInput.todos.item.create.oncePerSource.hint": "共享项目列表中，如已有同一来源和位置的任务则复用。留空可从同一来源创建多条任务。",
+  "flows.actionInput.todos.item.create.oncePerSource.hint":
+    "共享项目列表中，如已有同一来源和位置的任务则复用。留空可从同一来源创建多条任务。",
   "flows.actionInput.label.projectAssignee": "项目任务负责人",
   "flows.actionInput.todos.item.update.projectAssignee.hint": "将未完成的共享项目任务转交给项目成员。",
   "flows.actionInput.label.projectIds": "项目编号",
@@ -80,7 +81,8 @@ export default {
   "flows.actionInput.label.author": "作者",
   "flows.actionInput.label.post": "动态内容",
   "flows.actionInput.label.weekly": "每周",
-  "flows.actionInput.projects.project.report.generate.weekly.hint": "包含最近七天完成的工作、尚未完成的事项和待处理的审批。",
+  "flows.actionInput.projects.project.report.generate.weekly.hint":
+    "包含最近七天完成的工作、尚未完成的事项和待处理的审批。",
   "flows.actionInput.label.pinnedTabs": "固定标签",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "干系人",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "审批管理",
@@ -123,10 +125,13 @@ export default {
   "flows.actionInput.workbench.desk.update.expectedVersion.hint": "填写读取桌面时得到的版本。",
   "flows.actionInput.workbench.desk.update.glass.hint": "卡片透出一点背景。",
   "flows.actionInput.workbench.desk.update.glass.label": "毛玻璃",
-  "flows.actionInput.workbench.desk.update.picture.hint": "本人可以下载的云端硬盘图片：JPEG、PNG 或 WebP，不超过 16 MB。只填图片时，背景会一起换成它。",
+  "flows.actionInput.workbench.desk.update.picture.hint":
+    "本人可以下载的云端硬盘图片：JPEG、PNG 或 WebP，不超过 16 MB。只填图片时，背景会一起换成它。",
   "flows.actionInput.workbench.desk.update.picture.label": "背景图片",
-  "flows.actionInput.workbench.desk.update.widgets.hint": "按顺序填写桌面上的全部挂件，每个依次占用网格中第一个放得下的位置。",
-  "flows.actionInput.workbench.desk.update.widgets.item.size.hint": "按六列网格计算：图标 1×1，小 2×2，中 4×2，大 4×4，特大 6×4。",
+  "flows.actionInput.workbench.desk.update.widgets.hint":
+    "按顺序填写桌面上的全部挂件，每个依次占用网格中第一个放得下的位置。",
+  "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
+    "按六列网格计算：图标 1×1，小 2×2，中 4×2，大 4×4，特大 6×4。",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "图标",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "大",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "中",
@@ -144,38 +149,50 @@ export default {
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "项目日历",
   "flows.actionInput.meet.meeting.create.projectCalendar.hint": "填写有权添加会议的项目日历标识。",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "关联起始时间",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint": "仅包含从此时间开始关联的来源。使用 Unix 毫秒时间戳。",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
+    "仅包含从此时间开始关联的来源。使用 Unix 毫秒时间戳。",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "查找关联的资源",
-  "flows.actionInput.projects.identity.me.bindingTargets.hint": "只检查指定的可读资源。传入空列表只查询角色，省略则查询全部可见关联。",
+  "flows.actionInput.projects.identity.me.bindingTargets.hint":
+    "只检查指定的可读资源。传入空列表只查询角色，省略则查询全部可见关联。",
   "flows.actionInput.projects.project.bind.communication.item.label": "会议纪要条目序号",
   "flows.actionInput.projects.project.digest.summarize.label": "生成讨论摘要",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "只读取关联任务",
-  "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "进度检查只返回有权查看的任务及其计划引用，跳过关联文件、消息和日程。",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "进度汇报总结当前任务和审批。项目复盘仅支持文档格式。未指定用途且未提供复盘笔记时生成简报。",
+  "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
+    "进度检查只返回有权查看的任务及其计划引用，跳过关联文件、消息和日程。",
+  "flows.actionInput.projects.project.report.generate.purpose.hint":
+    "进度汇报总结当前任务和审批。项目复盘仅支持文档格式。未指定用途且未提供复盘笔记时生成简报。",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "进度汇报",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "项目复盘",
   "flows.actionInput.projects.project.report.generate.useModel.label": "使用 AI 生成草稿",
-  "flows.actionInput.projects.project.report.generate.useModel.hint": "关闭后仅使用项目记录。未配置模型时可使用模板生成。",
+  "flows.actionInput.projects.project.report.generate.useModel.hint":
+    "关闭后仅使用项目记录。未配置模型时可使用模板生成。",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "复盘笔记",
-  "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "仅适用于项目复盘文档。填写要加入的笔记，传入空字符串可生成不含笔记的复盘。",
-  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "此字段仅用于兼容旧流程。系统会记录实际使用的生成方式。",
+  "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
+    "仅适用于项目复盘文档。填写要加入的笔记，传入空字符串可生成不含笔记的复盘。",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
+    "此字段仅用于兼容旧流程。系统会记录实际使用的生成方式。",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "AI 模型",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "报告模板",
   "flows.actionInput.projects.project.get.scheduleZone.label": "排期时区",
-  "flows.actionInput.projects.project.get.scheduleZone.hint": "填写 IANA 时区名称，按该时区返回可见的任务和日程排期，并附上群聊成员信息。",
+  "flows.actionInput.projects.project.get.scheduleZone.hint":
+    "填写 IANA 时区名称，按该时区返回可见的任务和日程排期，并附上群聊成员信息。",
   "flows.actionInput.projects.project.list.cards.label": "只返回项目卡片",
-  "flows.actionInput.projects.project.list.cards.hint": "返回标题、摘要和日期，无需读取关联来源。启用项目建议时优先返回建议。",
+  "flows.actionInput.projects.project.list.cards.hint":
+    "返回标题、摘要和日期，无需读取关联来源。启用项目建议时优先返回建议。",
   "flows.actionInput.projects.project.list.suggest.label": "返回项目建议",
   "flows.actionInput.projects.project.list.suggest.hint": "只返回选择项目所需的简要信息。",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "下一页位置",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "上次更新时间",
-  "flows.actionInput.projects.project.list.suggestionCursor.hint": "沿用上次查询条件，传入上一页返回的 nextCursor 继续查询项目建议。",
+  "flows.actionInput.projects.project.list.suggestionCursor.hint":
+    "沿用上次查询条件，传入上一页返回的 nextCursor 继续查询项目建议。",
   "flows.actionInput.projects.project.list.recentIds.label": "最近使用的项目",
-  "flows.actionInput.projects.project.list.recentIds.hint": "最多填写 6 个项目标识。按给定顺序优先展示其中有权查看的项目。",
+  "flows.actionInput.projects.project.list.recentIds.hint":
+    "最多填写 6 个项目标识。按给定顺序优先展示其中有权查看的项目。",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "跳过的建议数量",
   "flows.actionInput.projects.project.list.suggestionOffset.hint": "跳过指定数量的可见匹配项目。",
   "flows.actionInput.projects.project.list.relatedTo.label": "查找关联项目",
-  "flows.actionInput.projects.project.list.relatedTo.hint": "填写项目标识，仅推荐有可见直接关联、共享资源或其他共同参与人的项目。",
+  "flows.actionInput.projects.project.list.relatedTo.hint":
+    "填写项目标识，仅推荐有可见直接关联、共享资源或其他共同参与人的项目。",
   "flows.actionInput.projects.project.list.query.hint": "按项目标题搜索。查询普通项目建议时也可搜索负责人的显示名称。",
   "flows.actionInput.projects.project.create.plan.objective.label": "项目目标",
   "flows.actionInput.projects.project.create.plan.discussions.label": "任务关联会议",
@@ -200,11 +217,13 @@ export default {
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "关联任务标识",
   "flows.actionInput.projects.project.update.plan.dependencies.label": "任务依赖",
   "flows.actionInput.workbench.activity.list.from.hint": "开始时间，包含该时刻，以毫秒计。",
-  "flows.actionInput.workbench.activity.list.to.hint": "结束时间，不含该时刻，以毫秒计。超出组织保留期的部分会截去，并标为数据不完整。",
+  "flows.actionInput.workbench.activity.list.to.hint":
+    "结束时间，不含该时刻，以毫秒计。超出组织保留期的部分会截去，并标为数据不完整。",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "任务",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "审批",
   "flows.actionInput.workbench.activity.summary.start.hint": "第一天，按当前用户的时区，如 2026-11-30。",
-  "flows.actionInput.workbench.activity.summary.end.hint": "最后一天的次日。例如 2026-11-30 开始的一周，填 2026-12-07。",
+  "flows.actionInput.workbench.activity.summary.end.hint":
+    "最后一天的次日。例如 2026-11-30 开始的一周，填 2026-12-07。",
   "flows.actionInput.workbench.activity.summary.sources.hint": "要包含的内容。不填则全部包含。",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "任务",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "审批",
@@ -219,17 +238,21 @@ export default {
   "flows.actionInput.label.responsibility": "职责",
   "flows.actionInput.label.communication": "沟通内容",
   "flows.actionInput.label.versionNumber": "版本号",
-  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint": "云端硬盘文件版本列表中的保存编号。",
-  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint": "可选的显示名称。提交时使用云端硬盘中的文件名。",
+  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
+    "云端硬盘文件版本列表中的保存编号。",
+  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
+    "可选的显示名称。提交时使用云端硬盘中的文件名。",
   "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "从导航栏隐藏的默认应用标识。",
-  "flows.actionInput.admin.appearance.update.layout.hint": "指定各界面包固定或隐藏的应用，填 null 恢复当前包的默认布局。",
+  "flows.actionInput.admin.appearance.update.layout.hint":
+    "指定各界面包固定或隐藏的应用，填 null 恢复当前包的默认布局。",
   "flows.actionInput.admin.appearance.update.layout.pack.hint": "默认使用当前组织的界面包。",
   "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "在导航栏固定的应用标识。",
   "flows.actionInput.admin.appearance.update.palette.hint": "选择当前界面包提供的配色，null 表示沿用组织默认设置。",
   "flows.actionInput.admin.appearance.update.theme.hint": "选择跟随系统、浅色或深色。",
   "flows.actionInput.admin.brand.color.check.color.hint": "使用 #rrggbb 格式的颜色。",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "数据导出任务标识。",
-  "flows.actionInput.admin.export.personal.create.apps.hint": "填写要导出个人数据的应用标识，默认全部已启用的个人应用，不含管理后台。",
+  "flows.actionInput.admin.export.personal.create.apps.hint":
+    "填写要导出个人数据的应用标识，默认全部已启用的个人应用，不含管理后台。",
   "flows.actionInput.admin.export.personal.create.retentionDays.hint": "个人归档完成后保留的天数。",
   "flows.actionInput.admin.export.personal.get.id.hint": "数据导出任务标识。",
   "flows.actionInput.admin.export.personal.list.limit.hint": "默认最多返回 50 条个人导出任务。",
@@ -245,7 +268,8 @@ export default {
   "flows.actionInput.admin.feedback.submit.description.hint": "详细描述问题或建议。",
   "flows.actionInput.admin.feedback.submit.includeReporter.hint": "默认匿名，开启后附上本人标识和姓名供管理员跟进。",
   "flows.actionInput.admin.feedback.submit.pagePath.hint": "当前工作区路径，服务器会移除查询参数和令牌。",
-  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint": "可填 PNG、JPEG 或 WebP 截图的 Base64 数据地址，最大 2 MB。",
+  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
+    "可填 PNG、JPEG 或 WebP 截图的 Base64 数据地址，最大 2 MB。",
   "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "是否在截图上添加了遮挡或高亮。",
   "flows.actionInput.admin.feedback.submit.summary.hint": "简要概括反馈。",
   "flows.actionInput.admin.import.cancel.id.hint": "导入任务标识。",
@@ -256,16 +280,19 @@ export default {
   "flows.actionInput.admin.import.preview.archiveBase64.hint": "填写 Base64 编码的标准 ZIP 压缩包，最大 32 MiB。",
   "flows.actionInput.admin.import.preview.archiveName.hint": "填写上传压缩包或批次名称，如 Takeout.zip。",
   "flows.actionInput.admin.import.preview.calendarId.hint": "默认使用目标用户的主日历。",
-  "flows.actionInput.admin.import.preview.convertOffice.hint": "默认用工作区原生编辑器打开导入的 DOCX、XLSX 和 PPTX 文件。",
+  "flows.actionInput.admin.import.preview.convertOffice.hint":
+    "默认用工作区原生编辑器打开导入的 DOCX、XLSX 和 PPTX 文件。",
   "flows.actionInput.admin.import.preview.destinationFolderId.hint": "可指定目标用户云端硬盘中已有的文件夹。",
-  "flows.actionInput.admin.import.preview.destinationFolderName.hint": "可填写新建的导入根目录名称，已指定文件夹标识时忽略。",
+  "flows.actionInput.admin.import.preview.destinationFolderName.hint":
+    "可填写新建的导入根目录名称，已指定文件夹标识时忽略。",
   "flows.actionInput.admin.import.preview.files.hint": "也可改用包含相对路径和 Base64 内容的文件列表。",
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "填写 Base64 编码的文件内容。",
   "flows.actionInput.admin.import.preview.files.item.hint.hint": "可指定 CSV 或 XLSX 文件的导入方式。",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "可填写 MIME 类型。",
   "flows.actionInput.admin.import.preview.files.item.path.hint": "填写文件相对路径，如 Docs/Q4.docx。",
   "flows.actionInput.admin.import.preview.source.hint": "默认自动识别，也可指定谷歌导出、飞书、钉钉或文件。",
-  "flows.actionInput.admin.import.preview.targetUserId.hint": "普通成员只能选本人，组织管理员可指定任一在用的非访客成员。",
+  "flows.actionInput.admin.import.preview.targetUserId.hint":
+    "普通成员只能选本人，组织管理员可指定任一在用的非访客成员。",
   "flows.actionInput.admin.import.start.id.hint": "导入任务标识。",
 
   "flows.actionInput.approvals.approver.add.id.hint": "填写待处理审批请求标识。",
@@ -286,7 +313,8 @@ export default {
   "flows.actionInput.approvals.hub.list.original.label": "按原始业务分类筛选",
   "flows.actionInput.approvals.hub.list.personId.hint": "可按申请人或审批人标识筛选。",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "上一条记录的创建时间",
-  "flows.actionInput.approvals.hub.list.picker.hint": "按标题、标识、申请人或表单内容查找可关联的审批单。结果按创建时间排列，可从上一条可见记录继续查询。",
+  "flows.actionInput.approvals.hub.list.picker.hint":
+    "按标题、标识、申请人或表单内容查找可关联的审批单。结果按创建时间排列，可从上一条可见记录继续查询。",
   "flows.actionInput.approvals.hub.list.picker.label": "关联审批单搜索",
   "flows.actionInput.approvals.hub.list.records.hint": "仅返回有权查看审批记录的云端硬盘文件审批和模板审批。",
   "flows.actionInput.approvals.hub.list.records.label": "仅限可查看记录的审批",
@@ -352,7 +380,8 @@ export default {
   "flows.actionInput.automation.agent.send.connection.hint": "填写注册外部智能体所用的连接标识。",
   "flows.actionInput.automation.agent.send.contextId.hint": "填写上一步返回的上下文标识以继续 A2A 会话，留空新建。",
   "flows.actionInput.automation.agent.send.data.hint": "与文本一起发送的数据。",
-  "flows.actionInput.automation.agent.send.operation.hint": "选择智能体对应的 A2A 操作，向 JSON-RPC 地址发送 POST 请求。",
+  "flows.actionInput.automation.agent.send.operation.hint":
+    "选择智能体对应的 A2A 操作，向 JSON-RPC 地址发送 POST 请求。",
   "flows.actionInput.automation.agent.send.text.hint": "以文本形式发送给智能体的消息。",
   "flows.actionInput.automation.ai.ask.answer.hint": "可返回一段文字、多个值或包含指定字段的记录。",
   "flows.actionInput.automation.ai.ask.answer.label": "回答形式",
@@ -370,7 +399,8 @@ export default {
   "flows.actionInput.automation.ai.ask.material.label": "参考材料",
   "flows.actionInput.automation.ai.ask.prompt.hint": "写下希望模型回答的问题。",
   "flows.actionInput.automation.ai.ask.prompt.label": "问题",
-  "flows.actionInput.automation.ai.ask.skills.hint": "选择流程所有者已开启的技能，其指令将按所有者指令处理。停用或缺失的技能会阻止流程开启。",
+  "flows.actionInput.automation.ai.ask.skills.hint":
+    "选择流程所有者已开启的技能，其指令将按所有者指令处理。停用或缺失的技能会阻止流程开启。",
   "flows.actionInput.automation.ai.classify.categories.hint": "填写允许选择的类别。",
   "flows.actionInput.automation.ai.classify.categories.label": "候选类别",
   "flows.actionInput.automation.ai.classify.instructions.hint": "说明应如何选择最合适的类别。",
@@ -426,7 +456,8 @@ export default {
   "flows.actionInput.automation.connection.call.connection.hint": "从连接列表获取连接标识。",
   "flows.actionInput.automation.connection.call.operation.hint": "按名称选择该连接的操作。",
   "flows.actionInput.automation.connection.read.arguments.hint": "按操作的数据结构填写输入。",
-  "flows.actionInput.automation.connection.read.connection.hint": "填写操作列表中的个人或组织连接标识，公共服务使用连接器标识，留空使用本人默认连接。",
+  "flows.actionInput.automation.connection.read.connection.hint":
+    "填写操作列表中的个人或组织连接标识，公共服务使用连接器标识，留空使用本人默认连接。",
   "flows.actionInput.automation.connection.read.connector.hint": "从个人或管理员连接器列表获取标识。",
   "flows.actionInput.automation.connection.read.operation.hint": "从连接操作列表获取服务器声明的操作名称。",
   "flows.actionInput.automation.connection.wait.body.hint": "按字段名填写 JSON 请求体，GET 和 DELETE 使用查询参数。",
@@ -434,14 +465,17 @@ export default {
   "flows.actionInput.automation.connection.wait.connection.hint": "从连接列表获取连接标识。",
   "flows.actionInput.automation.connection.wait.operation.hint": "按名称选择该连接的操作。",
   "flows.actionInput.automation.connection.wait.schema.hint": "填写回调正文应符合的 JSON Schema，留空接受任意 JSON。",
-  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint": "不能超过组织允许的等待时长，默认使用组织上限，通常为 24 小时。",
+  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
+    "不能超过组织允许的等待时长，默认使用组织上限，通常为 24 小时。",
   "flows.actionInput.automation.connection.write.arguments.hint": "按操作的数据结构填写输入。",
-  "flows.actionInput.automation.connection.write.connection.hint": "填写操作列表中的个人或组织连接标识，公共服务使用连接器标识，留空使用本人默认连接。",
+  "flows.actionInput.automation.connection.write.connection.hint":
+    "填写操作列表中的个人或组织连接标识，公共服务使用连接器标识，留空使用本人默认连接。",
   "flows.actionInput.automation.connection.write.connector.hint": "从个人或管理员连接器列表获取标识。",
   "flows.actionInput.automation.connection.write.operation.hint": "从连接操作列表获取服务器声明的操作名称。",
   "flows.actionInput.automation.datanode.read.connectionId.hint": "未使用已发布节点时填写本人的个人连接标识。",
   "flows.actionInput.automation.datanode.read.http.hint": "填写个人接口连接的 HTTP GET 请求配置。",
-  "flows.actionInput.automation.datanode.read.aggregate.hint": "汇总所有获准读取的记录，包含其他页。除统计行数外，需指定数值列。",
+  "flows.actionInput.automation.datanode.read.aggregate.hint":
+    "汇总所有获准读取的记录，包含其他页。除统计行数外，需指定数值列。",
   "flows.actionInput.automation.datanode.read.aggregate.label": "汇总",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "数值列名",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "平均值",
@@ -451,7 +485,8 @@ export default {
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "求和",
   "flows.actionInput.automation.datanode.read.nodeId.hint": "填写已发布的数据节点标识。",
   "flows.actionInput.automation.datanode.read.nodeVersion.hint": "可固定已发布节点的不可变版本，默认当前版本。",
-  "flows.actionInput.automation.datanode.read.parameters.hint": "填写允许用户输入的表单值，绑定到调用者的字段由服务器填写且不可覆盖。",
+  "flows.actionInput.automation.datanode.read.parameters.hint":
+    "填写允许用户输入的表单值，绑定到调用者的字段由服务器填写且不可覆盖。",
   "flows.actionInput.automation.datanode.read.snapshot.hint": "继续读取下一页时，请传入上一页返回的快照标识。",
   "flows.actionInput.automation.datanode.read.snapshot.label": "快照标识",
   "flows.actionInput.automation.datanode.read.queryTemplate.hint": "个人数据库连接使用参数化只读 SQL 查询。",
@@ -478,13 +513,15 @@ export default {
   "flows.actionInput.automation.datasync.sync.sheet.hint": "写入电子表格时可指定工作表名称。",
   "flows.actionInput.automation.datasync.sync.table.hint": "写入智能表格时可指定数据表名称。",
   "flows.actionInput.automation.datasync.sync.targetFileId.hint": "填写工作区目标电子表格或智能表格的文件标识。",
-  "flows.actionInput.automation.decision.ask.approvers.hint": "填写可答复的人员标识，首个答复生效。留空时由运行身份审批。",
+  "flows.actionInput.automation.decision.ask.approvers.hint":
+    "填写可答复的人员标识，首个答复生效。留空时由运行身份审批。",
   "flows.actionInput.automation.decision.ask.approvers.label": "审批人",
   "flows.actionInput.automation.decision.ask.message.hint": "说明要决定什么以及决定的后果。",
   "flows.actionInput.automation.decision.ask.message.label": "审批内容",
   "flows.actionInput.automation.decision.ask.requirePerson.hint": "开启后，应用或智能体无法代替指定人员审批。",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "必须本人答复",
-  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint": "不超过组织允许的最长时间，留空时使用组织上限，默认 30 天。",
+  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
+    "不超过组织允许的最长时间，留空时使用组织上限，默认 30 天。",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "等待时长（秒）",
   "flows.actionInput.automation.driver.declare.connectionId.hint": "可填写驱动系统关联的外部连接标识。",
   "flows.actionInput.automation.driver.declare.driverKind.hint": "选择由工作区还是外部系统驱动流程。",
@@ -500,10 +537,12 @@ export default {
   "flows.actionInput.automation.driver.list.limit.hint": "默认最多返回 500 个驱动方。",
   "flows.actionInput.automation.driver.list.targetId.hint": "按目标标识筛选。",
   "flows.actionInput.automation.driver.list.targetKind.hint": "按目标类型筛选。",
-  "flows.actionInput.automation.driver.reportHandover.action.hint": "完成只报告一次，外部系统驱动时不允许重试或超时操作。",
+  "flows.actionInput.automation.driver.reportHandover.action.hint":
+    "完成只报告一次，外部系统驱动时不允许重试或超时操作。",
   "flows.actionInput.automation.driver.reportHandover.correlationId.hint": "将交接完成记录关联到跨系统追踪的标识。",
   "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "可填写完成交接时关联的决策标识。",
-  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint": "可列出委托阶段涉及的外部记录引用，不含业务内容。",
+  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
+    "可列出委托阶段涉及的外部记录引用，不含业务内容。",
   "flows.actionInput.automation.driver.reportHandover.flowRunId.hint": "可指定完成受委托工作区阶段的流程运行标识。",
   "flows.actionInput.automation.driver.reportHandover.id.hint": "填写已声明的流程驱动方标识。",
   "flows.actionInput.automation.driver.reportHandover.receipt.hint": "填写交接结束时回传的结构化完成回执。",
@@ -514,7 +553,8 @@ export default {
   "flows.actionInput.automation.externalRef.get.field.hint": "可指定外部记录中的字段名称。",
   "flows.actionInput.automation.externalRef.get.id.hint": "填写已保存的外部记录引用标识。",
   "flows.actionInput.automation.externalRef.get.recordId.hint": "按业务键查找时填写外部业务记录标识。",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.hint": "仅显示通过已配置、已启用且你有权使用的连接关联的引用。",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
+    "仅显示通过已配置、已启用且你有权使用的连接关联的引用。",
   "flows.actionInput.automation.externalRef.list.connectedOnly.label": "仅查看可用连接的引用",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "按外部连接标识筛选。",
   "flows.actionInput.automation.externalRef.list.correlationId.hint": "按分布式追踪关联标识筛选。",
@@ -528,7 +568,8 @@ export default {
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "可指定外部记录中的字段名称。",
   "flows.actionInput.automation.externalRef.refreshStatus.href.hint": "可更新直达外部记录的安全 HTTPS 链接。",
   "flows.actionInput.automation.externalRef.refreshStatus.id.hint": "填写已保存的外部记录引用标识。",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint": "以 ISO 8601 格式填写观察时间，默认当前时间。",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
+    "以 ISO 8601 格式填写观察时间，默认当前时间。",
   "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint": "填写外部系统新报告的状态。",
   "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint": "按业务键解析时填写外部业务记录标识。",
   "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint": "填写外部记录锚点中的连接标识。",
@@ -559,29 +600,38 @@ export default {
   "flows.actionInput.automation.health.recordObservation.ok.hint": "本次观察到的交互是否成功。",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "已受理",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "已发送",
-  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint": "可指定响应、回调、轮询或业务事件等确认方式，默认沿用连接操作声明。",
+  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
+    "可指定响应、回调、轮询或业务事件等确认方式，默认沿用连接操作声明。",
   "flows.actionInput.automation.outcomes.record.correlationId.hint": "将外部写入关联到业务流程、AI输出和决策的标识。",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.hint": "不指定结果等级时根据 HTTP 状态码和确认方式推断。",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "已受理",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "已发送",
-  "flows.actionInput.automation.outcomes.record.httpStatus.hint": "未填结果等级时可提供 HTTP 状态码，如无回执的 202 表示已受理。",
-  "flows.actionInput.automation.outcomes.record.validFrom.hint": "业务或技术状态生效时刻，填毫秒时间戳或 ISO 8601 时间。",
+  "flows.actionInput.automation.outcomes.record.httpStatus.hint":
+    "未填结果等级时可提供 HTTP 状态码，如无回执的 202 表示已受理。",
+  "flows.actionInput.automation.outcomes.record.validFrom.hint":
+    "业务或技术状态生效时刻，填毫秒时间戳或 ISO 8601 时间。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "填写外部智能体标识。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "选择 MCP、A2A 或 HTTP 协议。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint": "可填写正面、负面或中立反馈。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint": "可指定业务结果等级，未知不计入成功率或失败率。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
+    "可指定业务结果等级，未知不计入成功率或失败率。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "已受理",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "已发送",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint": "可提供携带生成式AI遥测信息的 HTTP 请求头。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
+    "可提供携带生成式AI遥测信息的 HTTP 请求头。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "HTTP 请求头",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint": "可提供带生成式AI遥测属性的 MCP 或 A2A 元数据。",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint": "填写外部智能体发起或接收的操作或工具调用。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
+    "可提供带生成式AI遥测属性的 MCP 或 A2A 元数据。",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
+    "填写外部智能体发起或接收的操作或工具调用。",
   "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "选择成功、出错或被拒绝。",
   "flows.actionInput.automation.stages.record.correlationId.hint": "用于将步骤关联到追踪、业务流程或决策的跨系统标识。",
   "flows.actionInput.automation.stages.record.durationMs.hint": "阶段时长，单位为毫秒。",
   "flows.actionInput.automation.stages.record.endedAt.hint": "结束时间，填毫秒时间戳或 ISO 8601 时间。",
-  "flows.actionInput.automation.stages.record.failureClass.hint": "步骤失败时可选模型输出无效、外部错误、策略或人员拒绝、等待超时或未知。",
-  "flows.actionInput.automation.stages.record.stageTimeClass.hint": "指定模型处理、外部调用、等待人员、等待审批、等待外部系统或排队。",
+  "flows.actionInput.automation.stages.record.failureClass.hint":
+    "步骤失败时可选模型输出无效、外部错误、策略或人员拒绝、等待超时或未知。",
+  "flows.actionInput.automation.stages.record.stageTimeClass.hint":
+    "指定模型处理、外部调用、等待人员、等待审批、等待外部系统或排队。",
   "flows.actionInput.automation.stages.record.startedAt.hint": "起始时间，填毫秒时间戳或 ISO 8601 时间。",
   "flows.actionInput.automation.stages.summary.groupByDepartment.hint": "包含部门汇总，人数不足的部门不显示。",
   "flows.actionInput.automation.table.find.file.hint": "从文件列表获取电子表格文件标识。",
@@ -592,7 +642,8 @@ export default {
   "flows.actionInput.automation.table.find.table.hint": "从范围列表获取表格标识，与命名范围二选一。",
   "flows.actionInput.automation.table.find.where.hint": "每条记录必须满足全部条件，留空时不限制。",
   "flows.actionInput.automation.table.find.where.item.header.hint": "填写要比较的列表头。",
-  "flows.actionInput.automation.table.find.where.item.operator.hint": "相等比较忽略大小写，数字按数值比较，包含用于文字，大小可比较数字或文本顺序，空值判断无需填值。",
+  "flows.actionInput.automation.table.find.where.item.operator.hint":
+    "相等比较忽略大小写，数字按数值比较，包含用于文字，大小可比较数字或文本顺序，空值判断无需填值。",
   "flows.actionInput.automation.table.find.where.item.value.hint": "填写与该列比较的值。",
   "flows.actionInput.automation.table.find.where.label": "筛选条件",
   "flows.actionInput.automation.time.until.at.hint": "填写 UTC 时间，如 2026-12-04T09:00:00Z，也可使用上一步的时间。",
@@ -609,7 +660,8 @@ export default {
   "flows.actionInput.automation.trace.timeline.incidentId.hint": "运维事件标识，仅限运维管理员。",
   "flows.actionInput.automation.trace.timeline.limit.hint": "时间线默认最多返回 500 个追踪片段。",
   "flows.actionInput.automation.trace.timeline.traceId.hint": "填写 32 位十六进制 W3C 追踪标识。",
-  "flows.actionInput.automation.trace.timeline.traceparent.hint": "填写完整的 W3C 父级追踪请求头，格式为 00-32位十六进制-16位十六进制-2位十六进制。",
+  "flows.actionInput.automation.trace.timeline.traceparent.hint":
+    "填写完整的 W3C 父级追踪请求头，格式为 00-32位十六进制-16位十六进制-2位十六进制。",
 
   "flows.actionInput.calendar.access.list.calendar.hint": "个人日历标识为 primary:用户标识。",
   "flows.actionInput.calendar.access.remove.calendar.hint": "个人日历标识为 primary:用户标识。",
@@ -647,11 +699,15 @@ export default {
   "flows.actionInput.calendar.businesscalendar.compare.id.hint": "填写日历标识，如 company。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint": "规则生效首日。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint": "规则最后一个有效日的次日。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint": "组织安排的调休和补班优先于每周规则和节假日。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
+    "组织安排的调休和补班优先于每周规则和节假日。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "填写日期，如 2026-11-20。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint": "按开始和结束时间分段填写每日工作时段。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint": "填写不含日期的时间，如 09:00。",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint": "填写不含日期的时间，如 09:00。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
+    "按开始和结束时间分段填写每日工作时段。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
+    "填写不含日期的时间，如 09:00。",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
+    "填写不含日期的时间，如 09:00。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.hint": "也可用未保存的规则代替版本进行比较。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint": "填写节假日清单来源和版本。",
   "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint": "公共假日始终休息，不受星期限制。",
@@ -668,7 +724,8 @@ export default {
   "flows.actionInput.calendar.calendar.create.color.hint": "使用 #rrggbb 格式的颜色。",
   "flows.actionInput.calendar.calendar.create.kind.hint": "默认个人日历，也可选择团队共享日历。",
   "flows.actionInput.calendar.calendar.create.members.hint": "可指定初始共享人员或群组。",
-  "flows.actionInput.calendar.calendar.create.members.item.level.hint": "权限依次为仅看忙闲、读取详情、修改日程、管理日程及共享。",
+  "flows.actionInput.calendar.calendar.create.members.item.level.hint":
+    "权限依次为仅看忙闲、读取详情、修改日程、管理日程及共享。",
   "flows.actionInput.calendar.calendar.create.members.item.subject.hint": "指定人员、群组或组织预设的目标受众。",
   "flows.actionInput.calendar.calendar.create.organization.hint": "选择未单独分享时组织成员可见的内容。",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "仅查看忙闲",
@@ -691,7 +748,8 @@ export default {
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "说明本次会议希望达成的结果。",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "会议目标",
   "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint": "可添加此项相关文件或文档。",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
+    "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "分配时长，单位为分钟。",
   "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "可填写此项备注或子目标。",
   "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint": "如已指定，填写演示者或负责人标识。",
@@ -703,7 +761,8 @@ export default {
   "flows.actionInput.calendar.event.create.attachments.itemHint": "指定关联文件资源，受邀不会自动获得访问权限。",
   "flows.actionInput.calendar.event.create.attachments.label": "附件",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "外部参会者邮箱",
-  "flows.actionInput.calendar.event.create.externalAttendees.hint": "向每个邮箱单独发送邀请，收件人不会因此获得工作区访问权限。",
+  "flows.actionInput.calendar.event.create.externalAttendees.hint":
+    "向每个邮箱单独发送邀请，收件人不会因此获得工作区访问权限。",
   "flows.actionInput.calendar.event.create.attendees.itemHint": "填写组织成员标识。",
   "flows.actionInput.calendar.event.create.attendees.label": "参与人",
   "flows.actionInput.calendar.event.create.autoDecline.hint": "适用于外出和专注时间。外出时默认开启。",
@@ -714,7 +773,8 @@ export default {
   "flows.actionInput.calendar.event.create.calendar.label": "日历",
   "flows.actionInput.calendar.event.create.color.hint": "填写十六进制颜色值（如 #039be5），填 null 使用日历颜色。",
   "flows.actionInput.calendar.event.create.color.label": "日程颜色",
-  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint": "填写在日程说明中提及的参会人标识。",
+  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
+    "填写在日程说明中提及的参会人标识。",
   "flows.actionInput.calendar.event.create.declineMessage.hint": "自动拒绝邀请时附上的消息。",
   "flows.actionInput.calendar.event.create.declineMessage.label": "拒绝说明",
   "flows.actionInput.calendar.event.create.description.label": "说明",
@@ -725,15 +785,18 @@ export default {
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "外出",
   "flows.actionInput.calendar.event.create.externalAccountId.hint": "启用同步后可指定已连接的账号标识。",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "外部日历账号",
-  "flows.actionInput.calendar.event.create.guestPermissions.hint": "设置直接受邀者的权限。默认可查看来宾名单，不能修改日程或邀请其他人。",
+  "flows.actionInput.calendar.event.create.guestPermissions.hint":
+    "设置直接受邀者的权限。默认可查看来宾名单，不能修改日程或邀请其他人。",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "邀请其他人",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "来宾权限",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "修改日程详情",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "查看来宾名单",
   "flows.actionInput.calendar.event.create.location.label": "地点",
-  "flows.actionInput.calendar.event.create.recurrence.hint": "使用日程所在时区的 iCalendar 重复规则，例如每周一为 FREQ=WEEKLY;BYDAY=MO。",
+  "flows.actionInput.calendar.event.create.recurrence.hint":
+    "使用日程所在时区的 iCalendar 重复规则，例如每周一为 FREQ=WEEKLY;BYDAY=MO。",
   "flows.actionInput.calendar.event.create.recurrence.label": "重复规则",
-  "flows.actionInput.calendar.event.create.reminderMinutes.hint": "仅提醒本人。填 0 表示在开始时提醒，填 null 关闭提醒。",
+  "flows.actionInput.calendar.event.create.reminderMinutes.hint":
+    "仅提醒本人。填 0 表示在开始时提醒，填 null 关闭提醒。",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "提前提醒（分钟）",
   "flows.actionInput.calendar.event.create.resources.hint": "填写资源标识。空闲时自动接受，有冲突时自动拒绝。",
   "flows.actionInput.calendar.event.create.resources.label": "会议室或设备",
@@ -799,7 +862,8 @@ export default {
   "flows.actionInput.calendar.event.respond.update.hint": "委派智能体时可预先提供简短进展。",
   "flows.actionInput.calendar.event.update.agenda.goal.hint": "填写会议总体目标。",
   "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint": "可添加此项相关文件或文档。",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
+    "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "分配时长，单位为分钟。",
   "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "可填写此项备注或子目标。",
   "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint": "如已指定，填写演示者或负责人标识。",
@@ -808,17 +872,20 @@ export default {
   "flows.actionInput.calendar.event.update.attachments.item.type.hint": "填写资源类型，如 drive.file。",
   "flows.actionInput.calendar.event.update.attachments.itemHint": "指定关联文件资源，受邀不会自动获得访问权限。",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "外部参会者邮箱",
-  "flows.actionInput.calendar.event.update.externalAttendees.hint": "向每个邮箱单独发送邀请，收件人不会因此获得工作区访问权限。",
+  "flows.actionInput.calendar.event.update.externalAttendees.hint":
+    "向每个邮箱单独发送邀请，收件人不会因此获得工作区访问权限。",
   "flows.actionInput.calendar.event.update.attendees.itemHint": "填写组织成员标识。",
   "flows.actionInput.calendar.event.update.calendar.hint": "移至本人可写的其他日历。",
   "flows.actionInput.calendar.event.update.calendar.label": "目标日历",
   "flows.actionInput.calendar.event.update.color.hint": "填写十六进制颜色值（如 #039be5），填 null 使用日历颜色。",
   "flows.actionInput.calendar.event.update.color.label": "日程颜色",
-  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint": "填写在日程说明中提及的参会人标识。",
+  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
+    "填写在日程说明中提及的参会人标识。",
   "flows.actionInput.calendar.event.update.event.hint": "从日程列表或创建结果中获取日程标识。",
   "flows.actionInput.calendar.event.update.eventKind.hint": "选择普通日程、外出或专注时间。",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "普通日程",
-  "flows.actionInput.calendar.event.update.guestPermissions.hint": "设置直接受邀者的权限。默认可查看来宾名单，不能修改日程或邀请其他人。",
+  "flows.actionInput.calendar.event.update.guestPermissions.hint":
+    "设置直接受邀者的权限。默认可查看来宾名单，不能修改日程或邀请其他人。",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "邀请其他人",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "来宾权限",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "修改日程详情",
@@ -831,14 +898,16 @@ export default {
   "flows.actionInput.calendar.event.update.scope.option.all": "整个系列",
   "flows.actionInput.calendar.event.update.scope.option.following": "本次及以后",
   "flows.actionInput.calendar.event.update.scope.option.this": "仅本次",
-  "flows.actionInput.calendar.event.update.time.dst.hint": "选择夏令时跳过或重复时段的处理方式，流程默认跳过不存在的时刻并取较早的重复时刻。",
+  "flows.actionInput.calendar.event.update.time.dst.hint":
+    "选择夏令时跳过或重复时段的处理方式，流程默认跳过不存在的时刻并取较早的重复时刻。",
   "flows.actionInput.calendar.event.update.time.dst.label": "夏令时处理方式",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "时间重复时",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "报错",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "时间跳过时",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "报错",
   "flows.actionInput.calendar.event.update.time.end.hint": "按类型填写不含在内的结束日期、本地时间或绝对时间。",
-  "flows.actionInput.calendar.event.update.time.hint": "全天按日期且不含结束日，指定时区时填当地时间，浮动时间在各地钟面相同，绝对时间使用 UTC。",
+  "flows.actionInput.calendar.event.update.time.hint":
+    "全天按日期且不含结束日，指定时区时填当地时间，浮动时间在各地钟面相同，绝对时间使用 UTC。",
   "flows.actionInput.calendar.event.update.time.start.hint": "按类型填写日期、本地时间或绝对时间。",
   "flows.actionInput.calendar.event.update.time.timeZone.hint": "填写 IANA 时区，默认个人时区。",
   "flows.actionInput.calendar.external.write.accountId.hint": "默认使用本人连接的第一个外部账号。",
@@ -851,7 +920,8 @@ export default {
   "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint": "填写外部账号邮箱或日历标识。",
   "flows.actionInput.calendar.externalAccount.connect.password.hint": "可填 CalDAV 应用专用密码，加密保存且不会返回。",
   "flows.actionInput.calendar.externalAccount.connect.syncNow.hint": "提供凭据且未关闭时首次同步必要的忙碌时段。",
-  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint": "是否允许将工作区日程写入此外部日历，默认不允许。",
+  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
+    "是否允许将工作区日程写入此外部日历，默认不允许。",
   "flows.actionInput.calendar.externalAccount.connect.username.hint": "可填 CalDAV 用户名，与密码一起加密存储。",
   "flows.actionInput.calendar.externalAccount.connect.verify.hint": "保存账号前验证服务连接。",
   "flows.actionInput.calendar.externalAccount.sync.accountId.hint": "可指定外部账号标识，默认同步所有已连接账号。",
@@ -939,7 +1009,8 @@ export default {
   "flows.actionInput.chat.agent.appoint.sources.hint": "除空间消息和文件外允许使用的资料。",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "向有权打开的读者显示的名称。",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "仅对无权打开的读者显示。",
-  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint": "无权打开的当前成员人数，仅管理员可见，大于零时不公开使用。",
+  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
+    "无权打开的当前成员人数，仅管理员可见，大于零时不公开使用。",
   "flows.actionInput.chat.agent.appoint.tone.hint": "由管理员描述写作语气。",
   "flows.actionInput.chat.agent.appoint.welcome.hint": "可填写新成员加入时发送的问候和入门指引。",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "可填写欢迎消息开场白。",
@@ -978,7 +1049,8 @@ export default {
   "flows.actionInput.chat.agent.update.sources.hint": "除空间消息和文件外允许使用的资料。",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "向有权打开的读者显示的名称。",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "仅对无权打开的读者显示。",
-  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint": "无权打开的当前成员人数，仅管理员可见，大于零时不公开使用。",
+  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
+    "无权打开的当前成员人数，仅管理员可见，大于零时不公开使用。",
   "flows.actionInput.chat.agent.update.tone.hint": "由管理员描述写作语气。",
   "flows.actionInput.chat.agent.update.welcome.hint": "可填写新成员加入时发送的问候和入门指引。",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "可填写欢迎消息开场白。",
@@ -987,7 +1059,8 @@ export default {
   "flows.actionInput.chat.call.start.huddle.hint": "开启后不会响铃，会话成员可以自行加入语音讨论。",
   "flows.actionInput.chat.call.start.huddle.label": "发起即时语音讨论",
   "flows.actionInput.chat.conversation.avatar.clear.conversation.hint": "从会话列表或创建结果获取会话标识。",
-  "flows.actionInput.chat.conversation.avatar.set.content.hint": "填写 Base64 编码的 PNG、JPEG 或 WebP 图片，最大 2 MB。",
+  "flows.actionInput.chat.conversation.avatar.set.content.hint":
+    "填写 Base64 编码的 PNG、JPEG 或 WebP 图片，最大 2 MB。",
   "flows.actionInput.chat.conversation.avatar.set.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.conversation.clear.hide.label": "同时隐藏单聊",
   "flows.actionInput.chat.conversation.clear.hide.hint": "同时从自己的列表移除单聊，直到再次联系。",
@@ -1046,16 +1119,22 @@ export default {
   "flows.actionInput.chat.file.grant.to.label": "授权对象",
   "flows.actionInput.chat.file.list.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.flowmessage.send.recipients.hint": "可指定收件人或使用上游字段，仅个人流程可选本人。",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint": "从收件人搜索结果获取成员、会话、目标或外部人员标识。",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint": "本人在外部平台的接收目标，如飞书中的我，发给当前账号自己时留空。",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
+    "从收件人搜索结果获取成员、会话、目标或外部人员标识。",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
+    "本人在外部平台的接收目标，如飞书中的我，发给当前账号自己时留空。",
   "flows.actionInput.chat.flowmessage.send.text.hint": "只发送最终解析出的文本，按需插入字段，其他流程数据留在工作区。",
   "flows.actionInput.chat.forward.preview.recipients.hint": "相同目的地只发一次，同一目的地的复制选项须一致。",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint": "从收件人搜索结果获取成员、会话、目标或外部人员标识。",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint": "本人在外部平台的接收目标，如飞书中的我，发给当前账号自己时留空。",
-  "flows.actionInput.chat.forwardrule.create.operation.hint": "自定义操作标识，相同选择重试时返回原规则，即使规则已暂停。",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
+    "从收件人搜索结果获取成员、会话、目标或外部人员标识。",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
+    "本人在外部平台的接收目标，如飞书中的我，发给当前账号自己时留空。",
+  "flows.actionInput.chat.forwardrule.create.operation.hint":
+    "自定义操作标识，相同选择重试时返回原规则，即使规则已暂停。",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint": "允许指定外部私密会话向此空间传入原文。",
   "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "接收外部私密会话原文",
-  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint": "管理员须明确同意也通过已单独验证的私密频道机器人发送文字。",
+  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
+    "管理员须明确同意也通过已单独验证的私密频道机器人发送文字。",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "只返回有效的私密频道配对。",
   "flows.actionInput.chat.forwardrule.list.rule.hint": "仅在规则属于此会话时返回。",
   "flows.actionInput.chat.inactive.scan.days.hint": "可自定义判为不活跃的天数。",
@@ -1079,7 +1158,8 @@ export default {
   "flows.actionInput.chat.meeting.list.thread.hint": "可按话题根消息标识筛选。",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "列出会议待办事项。",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "填写会议作出的决定。",
-  "flows.actionInput.chat.meeting.minutes.post.file.hint": "可指定已有纪要文档，留空且已安装办公套件时从要点创建新文档。",
+  "flows.actionInput.chat.meeting.minutes.post.file.hint":
+    "可指定已有纪要文档，留空且已安装办公套件时从要点创建新文档。",
   "flows.actionInput.chat.meeting.minutes.post.share.hint": "空间成员默认可查看纪要，也可允许编辑。",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "可填写简短摘要。",
   "flows.actionInput.chat.meeting.propose.agenda.hint": "可填写议程，默认根据已核对可见范围的话题消息起草。",
@@ -1108,7 +1188,8 @@ export default {
   "flows.actionInput.chat.message.edit.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.message.edit.linkPreview.description.hint": "可填网页元数据中的简短说明。",
   "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint": "如有，填写工作区缓存的网站位图图标路径。",
-  "flows.actionInput.chat.message.edit.linkPreview.hint": "可更新链接预览，填 null 移除。留空时链接不变则保留，变化则重新获取。",
+  "flows.actionInput.chat.message.edit.linkPreview.hint":
+    "可更新链接预览，填 null 移除。留空时链接不变则保留，变化则重新获取。",
   "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint": "填写工作区预览图的存储键。",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "外部页面的网站名称或主机名。",
   "flows.actionInput.chat.message.edit.linkPreview.title.hint": "读取自网页元数据或标题标签的页面标题。",
@@ -1118,14 +1199,17 @@ export default {
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "填写资源内的位置标识。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint": "选择消息、评论、行或待办等位置类型。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint": "填写通讯录条目或已获准连接器标识。",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint": "选择人员、群组、成员智能体、已获准连接器或已发布的空间智能体。",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
+    "选择人员、群组、成员智能体、已获准连接器或已发布的空间智能体。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "填写发生提及的资源。",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint": "指定聊天会话或云端文件等资源类型。",
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "提及自己的秘书",
   "flows.actionInput.chat.message.edit.message.hint": "从消息列表获取消息标识。",
   "flows.actionInput.chat.message.forward.recipients.hint": "相同目的地只发一次，同一目的地的复制选项须一致。",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint": "从收件人搜索结果获取成员、会话、目标或外部人员标识。",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint": "本人在外部平台的接收目标，如飞书中的我，发给当前账号自己时留空。",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
+    "从收件人搜索结果获取成员、会话、目标或外部人员标识。",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
+    "本人在外部平台的接收目标，如飞书中的我，发给当前账号自己时留空。",
   "flows.actionInput.chat.message.get.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.message.get.forAssistant.hint": "读取后复核权限和版本，并返回是否提及本人及本人是否已回复。",
   "flows.actionInput.chat.message.get.message.hint": "从消息列表获取消息标识。",
@@ -1133,14 +1217,18 @@ export default {
   "flows.actionInput.chat.message.list.around.hint": "读取此消息前后的内容。",
   "flows.actionInput.chat.message.list.before.hint": "读取此位置之前的消息。",
   "flows.actionInput.chat.message.list.conversation.hint": "从会话列表或创建结果获取会话标识。",
-  "flows.actionInput.chat.message.list.deferCards.hint": "主时间线先返回待加载的文件和工作区链接数量，随后可用“读取消息卡片”获取详情。",
+  "flows.actionInput.chat.message.list.deferCards.hint":
+    "主时间线先返回待加载的文件和工作区链接数量，随后可用“读取消息卡片”获取详情。",
   "flows.actionInput.chat.message.list.deferCards.label": "延后加载卡片",
   "flows.actionInput.chat.message.list.forAssistant.hint": "供模型读取时拒绝加密会话。",
-  "flows.actionInput.chat.message.list.knownVersions.hint": "延后加载卡片并读取最近 50 条消息时，首次传入空数组，之后传入本地保留的非空版本号。响应中没有版本号时表示已返回完整页面。",
+  "flows.actionInput.chat.message.list.knownVersions.hint":
+    "延后加载卡片并读取最近 50 条消息时，首次传入空数组，之后传入本地保留的非空版本号。响应中没有版本号时表示已返回完整页面。",
   "flows.actionInput.chat.message.list.knownVersions.label": "已缓存的消息版本",
   "flows.actionInput.chat.message.list.thread.hint": "填写根消息以读取整个话题。",
-  "flows.actionInput.chat.message.list.unreadOnly.hint": "只读未读消息及已关注话题的未读回复，不标为已读，不填话题或分页位置。",
-  "flows.actionInput.chat.message.list.windowToken.hint": "延后加载卡片并读取最近 50 条消息时，可用令牌代替版本列表。首次传入空字符串，之后传入已缓存消息的令牌。令牌缺失或失效时返回完整页面。",
+  "flows.actionInput.chat.message.list.unreadOnly.hint":
+    "只读未读消息及已关注话题的未读回复，不标为已读，不填话题或分页位置。",
+  "flows.actionInput.chat.message.list.windowToken.hint":
+    "延后加载卡片并读取最近 50 条消息时，可用令牌代替版本列表。首次传入空字符串，之后传入已缓存消息的令牌。令牌缺失或失效时返回完整页面。",
   "flows.actionInput.chat.message.list.windowToken.label": "消息缓存令牌",
   "flows.actionInput.chat.message.locate.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.message.locate.message.hint": "从消息列表获取消息标识。",
@@ -1158,14 +1246,16 @@ export default {
   "flows.actionInput.chat.message.search.query.hint": "输入搜索词，仅按类型浏览时可留空。",
   "flows.actionInput.chat.message.search.sender.hint": "仅查看该用户发送的消息。",
   "flows.actionInput.chat.message.search.type.hint": "按文本、图片、视频、链接或文件筛选。",
-  "flows.actionInput.chat.message.send.clip.hint": "只允许附一个已上传的自拍视频，须提供时长和大小，并满足发送者的视频消息权限及时长限制。",
+  "flows.actionInput.chat.message.send.clip.hint":
+    "只允许附一个已上传的自拍视频，须提供时长和大小，并满足发送者的视频消息权限及时长限制。",
   "flows.actionInput.chat.message.send.clip.label": "视频消息",
   "flows.actionInput.chat.message.send.conversation.hint": "从会话列表或创建结果获取会话标识。",
   "flows.actionInput.chat.message.send.everyone.hint": "相当于在正文中提及所有人。",
   "flows.actionInput.chat.message.send.expectedUser.hint": "若撰写后登录用户已切换则拒绝发送。",
   "flows.actionInput.chat.message.send.expectedWorkspace.hint": "若撰写后当前组织已切换则拒绝发送。",
   "flows.actionInput.chat.message.send.files.hint": "从文件列表中选择本人可打开的云端硬盘文件标识。",
-  "flows.actionInput.chat.message.send.id.hint": "使用 8 至 64 个字母、数字、短横线或下划线，重试时使用相同标识可防重复。",
+  "flows.actionInput.chat.message.send.id.hint":
+    "使用 8 至 64 个字母、数字、短横线或下划线，重试时使用相同标识可防重复。",
   "flows.actionInput.chat.message.send.linkPreview.description.hint": "可填网页元数据中的简短说明。",
   "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint": "如有，填写工作区缓存的网站位图图标路径。",
   "flows.actionInput.chat.message.send.linkPreview.hint": "可附外部 HTTPS 链接预览，发送前已移除则填 null。",
@@ -1173,13 +1263,15 @@ export default {
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "外部页面的网站名称或主机名。",
   "flows.actionInput.chat.message.send.linkPreview.title.hint": "读取自网页元数据或标题标签的页面标题。",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "已预览的外部 HTTPS 地址。",
-  "flows.actionInput.chat.message.send.links.hint": "以卡片附上工作区资源链接，服务器重新解析并最多保留 5 个，留空从正文提取。",
+  "flows.actionInput.chat.message.send.links.hint":
+    "以卡片附上工作区资源链接，服务器重新解析并最多保留 5 个，留空从正文提取。",
   "flows.actionInput.chat.message.send.links.item.ref.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.chat.message.send.meeting.hint": "填写会议标题和加入链接，可附时间及议程。",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "填写资源内的位置标识。",
   "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint": "选择消息、评论、行或待办等位置类型。",
   "flows.actionInput.chat.message.send.mentions.item.ref.id.hint": "填写通讯录条目或已获准连接器标识。",
-  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint": "选择人员、群组、成员智能体、已获准连接器或已发布的空间智能体。",
+  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
+    "选择人员、群组、成员智能体、已获准连接器或已发布的空间智能体。",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "填写发生提及的资源。",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint": "指定聊天会话或云端文件等资源类型。",
   "flows.actionInput.chat.message.send.mentions.item.secretary.label": "提及自己的秘书",
@@ -1211,10 +1303,12 @@ export default {
   "flows.actionInput.chat.poll.vote.options.hint": "填写选中选项序号，从 0 开始。",
   "flows.actionInput.chat.poll.vote.poll.hint": "填写投票标识。",
   "flows.actionInput.chat.preference.update.blocked.label": "屏蔽对方",
-  "flows.actionInput.chat.preference.update.blocked.hint": "屏蔽或取消屏蔽单聊中的对方，屏蔽后无法互发私信，共同聊天室里的对方消息会折叠。",
+  "flows.actionInput.chat.preference.update.blocked.hint":
+    "屏蔽或取消屏蔽单聊中的对方，屏蔽后无法互发私信，共同聊天室里的对方消息会折叠。",
   "flows.actionInput.chat.preference.update.hidden.hint": "隐藏或恢复单聊，保留历史消息。",
   "flows.actionInput.chat.preference.update.conversation.hint": "从会话列表或创建结果获取会话标识。",
-  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint": "暂停到指定 Unix 毫秒时间戳，填 null 恢复已选级别。",
+  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
+    "暂停到指定 Unix 毫秒时间戳，填 null 恢复已选级别。",
   "flows.actionInput.chat.preference.update.muted.hint": "开启或关闭会话静音。",
   "flows.actionInput.chat.preference.update.notify.hint": "选择会话通知级别。",
   "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint": "是否为本人发送的外部 HTTPS 链接生成预览。",
@@ -1233,9 +1327,11 @@ export default {
   "flows.actionInput.chat.read.mark.thread.hint": "填写要标记的话题根消息。",
   "flows.actionInput.chat.receipt.list.after.hint": "填写上一页群消息回执的下一页游标。",
   "flows.actionInput.chat.receipt.list.conversation.hint": "从会话列表或创建结果获取会话标识。",
-  "flows.actionInput.chat.receipt.list.messages.hint": "查询已读名单填一条群消息，查计数或状态可填同一会话中本人发送的最多 100 条消息。",
+  "flows.actionInput.chat.receipt.list.messages.hint":
+    "查询已读名单填一条群消息，查计数或状态可填同一会话中本人发送的最多 100 条消息。",
   "flows.actionInput.chat.receipt.list.messages.itemHint": "从消息列表获取消息标识。",
-  "flows.actionInput.chat.receipt.list.status.hint": "按已读或未读列出共享回执的群成员，首页包含两组人数。未读表示尚无共享回执。",
+  "flows.actionInput.chat.receipt.list.status.hint":
+    "按已读或未读列出共享回执的群成员，首页包含两组人数。未读表示尚无共享回执。",
   "flows.actionInput.chat.receipt.list.status.option.read": "已读",
   "flows.actionInput.chat.receipt.list.summary.hint": "仅返回本人所发群消息的计数，不填分页位置。",
   "flows.actionInput.chat.recipient.search.from.hint": "填写来源会话，系统按会话规则提供可选目标。",
@@ -1244,7 +1340,8 @@ export default {
   "flows.actionInput.chat.recipient.search.limit.hint": "最多返回的条数，默认 20 条。",
   "flows.actionInput.chat.recipient.search.meName.hint": "填写当前语言中代表本人的称呼，便于搜索。",
   "flows.actionInput.chat.recipient.search.message.hint": "填写来源会话中待转发的消息，平台桥接消息只能转回原平台。",
-  "flows.actionInput.chat.recipient.search.purpose.hint": "默认转发。规则须指定本人管理的来源会话，规则和共享流程不可选本人。",
+  "flows.actionInput.chat.recipient.search.purpose.hint":
+    "默认转发。规则须指定本人管理的来源会话，规则和共享流程不可选本人。",
   "flows.actionInput.chat.recipient.search.query.hint": "留空时列出本人和最近会话。",
   "flows.actionInput.chat.recipient.search.shared.hint": "组织共享流程须选择固定收件人，不能选择本人。",
   "flows.actionInput.chat.section.assign.conversation.hint": "从会话列表或创建结果获取会话标识。",
@@ -1320,23 +1417,31 @@ export default {
   "flows.actionInput.chat.voice.get.message.hint": "从消息列表获取消息标识。",
   "flows.actionInput.chat.voice.send.audio.hint": "填写 Base64 编码的录音。",
   "flows.actionInput.chat.voice.send.conversation.hint": "从会话列表或创建结果获取会话标识。",
-  "flows.actionInput.chat.voice.send.id.hint": "使用 8 至 64 个字母、数字、短横线或下划线，重试时使用相同标识可防重复。",
+  "flows.actionInput.chat.voice.send.id.hint":
+    "使用 8 至 64 个字母、数字、短横线或下划线，重试时使用相同标识可防重复。",
   "flows.actionInput.chat.voice.send.language.hint": "填写录音语言标签，如 en-US，供转写使用。",
-  "flows.actionInput.chat.voice.send.mediaType.hint": "可用 WAV、OGG、WebM、MP4 或 MPEG 音频，所有语音模型均支持 16 位 PCM 的 WAV 文件。",
+  "flows.actionInput.chat.voice.send.mediaType.hint":
+    "可用 WAV、OGG、WebM、MP4 或 MPEG 音频，所有语音模型均支持 16 位 PCM 的 WAV 文件。",
   "flows.actionInput.chat.voice.send.quote.hint": "可引用当前会话中可读的消息，仅引用不会创建话题。",
   "flows.actionInput.chat.voice.send.seconds.hint": "WAV 自动读取时长，其他格式使用填写值。",
   "flows.actionInput.chat.voice.send.thread.hint": "填写要回复的话题根消息。",
   "flows.actionInput.chat.voice.send.waveform.hint": "填写 0 至 1024 的响度序列，超过 64 个值会压缩到 64 个。",
 
-  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.contact.create.contact.name.language.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.create.contact.name.language.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "已核对的联系人版本",
   "flows.actionInput.contacts.contact.hide.id.label": "联系人标识",
   "flows.actionInput.contacts.contact.merge.keep.label": "要保留的联系人",
-  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.contacts.contact.update.contact.name.language.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.contacts.contact.update.contact.name.language.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
   "flows.actionInput.contacts.trash.change.action.option.recover": "恢复联系人",
   "flows.actionInput.contacts.trash.change.action.option.undo": "撤销删除或合并",
 
@@ -1349,8 +1454,10 @@ export default {
   "flows.actionInput.copilot.agent.face.state.hint": "默认使用空闲状态。",
   "flows.actionInput.copilot.agent.step.data.hint": "供智能体使用的数据，如上一步的输出，不作为指令。",
   "flows.actionInput.copilot.agent.step.maxCalls.hint": "最多调用模型的次数，默认且不得超过组织规定的轮次上限。",
-  "flows.actionInput.copilot.agent.step.output.hint": "填写回答的 JSON Schema 对象，声明字段类型、必填项及数组长度等限制。",
-  "flows.actionInput.copilot.agent.step.task.hint": "描述智能体要完成的工作，如根据表格和话题撰写含标题和三个要点的周报。",
+  "flows.actionInput.copilot.agent.step.output.hint":
+    "填写回答的 JSON Schema 对象，声明字段类型、必填项及数组长度等限制。",
+  "flows.actionInput.copilot.agent.step.task.hint":
+    "描述智能体要完成的工作，如根据表格和话题撰写含标题和三个要点的周报。",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "智能体默认最多运行 120 秒。",
   "flows.actionInput.copilot.agent.step.tools.hint": "按标识列出允许智能体调用的操作，未列出的操作不可用。",
   "flows.actionInput.copilot.agent.stop.all.hint": "管理员可选择组织中的全部智能体。",
@@ -1360,10 +1467,13 @@ export default {
   "flows.actionInput.copilot.briefing.daily.refresh.hint": "即使今天已有简报也重新生成。",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "可填写语音模型的音色名称。",
   "flows.actionInput.copilot.briefing.list.limit.hint": "默认最多返回 10 份简报。",
-  "flows.actionInput.copilot.context.resolve.context.adminContext.hint": "填写管理后台当前页面、所选主体、设置、事件、告警及行信息。",
-  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
+  "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
+    "填写管理后台当前页面、所选主体、设置、事件、告警及行信息。",
+  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
+    "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.copilot.context.resolve.context.hint": "按应用上下文协议填写当前打开的内容，服务器会重新校验。",
-  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
+  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
+    "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "版本 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "按来源应用的格式填写选区。",
   "flows.actionInput.copilot.context.resolve.context.viewState.hint": "按来源应用的格式填写当前界面内容。",
@@ -1375,7 +1485,8 @@ export default {
   "flows.actionInput.copilot.deck.create.outline.hint": "可提供已审核的大纲以直接应用或继续完善。",
   "flows.actionInput.copilot.deck.create.sources.hint": "可提供以本人权限读取的源文件标识。",
   "flows.actionInput.copilot.feedback.candidates.decide.decision.hint": "选择将候选案例加入回放评估集或忽略。",
-  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint": "可填写后续版本回放时必须满足的预期词项或指引。",
+  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
+    "可填写后续版本回放时必须满足的预期词项或指引。",
   "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "填写评估候选案例的反馈记录标识。",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "最多返回的候选案例数。",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "可按技能标识筛选。",
@@ -1415,7 +1526,8 @@ export default {
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "选择好、差或有问题。",
   "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint": "按原样显示在提示中的反馈征集方，如运营部。",
   "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint": "必填，使用 Unix 毫秒时间戳指定自动结束时刻。",
-  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint": "每人默认最多提示 3 次，所有请求合计每天仍不超过 1 次。",
+  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
+    "每人默认最多提示 3 次，所有请求合计每天仍不超过 1 次。",
   "flows.actionInput.copilot.feedbackRequest.create.questionText.hint": "可填写提示中显示的简短问题。",
   "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint": "填写 Unix 毫秒时间戳，默认现在开始。",
   "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint": "指定可接收此反馈请求的部门标识。",
@@ -1507,22 +1619,30 @@ export default {
   "flows.actionInput.copilot.run.read.checkReview.label": "复核管理策略",
   "flows.actionInput.copilot.run.read.checkReview.hint": "重新读取个人管理卡可见的策略，不执行更改。",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "预期保存的文件",
-  "flows.actionInput.copilot.run.read.expectedFiles.hint": "根据保存记录逐一核对当前可访问的文件。仅查询运行进度时可留空。",
+  "flows.actionInput.copilot.run.read.expectedFiles.hint":
+    "根据保存记录逐一核对当前可访问的文件。仅查询运行进度时可留空。",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "最少内容数量",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "指定白板元素、有内容的幻灯片或智能表格记录的最少数量。白板和演示文稿默认为 1。需要空白文件时填 0。",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
+    "指定白板元素、有内容的幻灯片或智能表格记录的最少数量。白板和演示文稿默认为 1。需要空白文件时填 0。",
   "flows.actionInput.copilot.run.read.id.hint": "填写启动运行时返回的标识。",
   "flows.actionInput.copilot.run.speak.id.hint": "填写启动运行时返回的标识。",
-  "flows.actionInput.copilot.run.start.attachments.hint": "最多附 10 个不同且可读、未受保护的文件。图片交给视觉模型，其他文件按需读取，不能与选定来源、应用快捷操作、设置帮助或提及同时使用。",
-  "flows.actionInput.copilot.run.start.businessCalendar.hint": "指定本人可读的工作日历，默认取最新版本，留空不计算工作日。",
-  "flows.actionInput.copilot.run.start.chatAction.hint": "只读取选中的未加密会话或话题，可结合可读附件或仅总结本人未读消息，不会发送回复。",
-  "flows.actionInput.copilot.run.start.context.adminContext.hint": "填写管理后台当前页面、所选主体、设置、事件、告警及行信息。",
-  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
+  "flows.actionInput.copilot.run.start.attachments.hint":
+    "最多附 10 个不同且可读、未受保护的文件。图片交给视觉模型，其他文件按需读取，不能与选定来源、应用快捷操作、设置帮助或提及同时使用。",
+  "flows.actionInput.copilot.run.start.businessCalendar.hint":
+    "指定本人可读的工作日历，默认取最新版本，留空不计算工作日。",
+  "flows.actionInput.copilot.run.start.chatAction.hint":
+    "只读取选中的未加密会话或话题，可结合可读附件或仅总结本人未读消息，不会发送回复。",
+  "flows.actionInput.copilot.run.start.context.adminContext.hint":
+    "填写管理后台当前页面、所选主体、设置、事件、告警及行信息。",
+  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
+    "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.copilot.run.start.context.hint": "按应用上下文协议填写当前打开的内容，服务器会重新校验。",
   "flows.actionInput.copilot.run.start.context.resources.item.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "版本 1",
   "flows.actionInput.copilot.run.start.context.selection.hint": "按来源应用的格式填写选区。",
   "flows.actionInput.copilot.run.start.context.viewState.hint": "按来源应用的格式填写当前界面内容。",
-  "flows.actionInput.copilot.run.start.docAction.hint": "可总结文档、校对或改写选区。多文档参考须按顺序指定可读原生文档，云端选择为 2 到 20 份。行内摘要基于已确认修订版生成，另行确认写入。",
+  "flows.actionInput.copilot.run.start.docAction.hint":
+    "可总结文档、校对或改写选区。多文档参考须按顺序指定可读原生文档，云端选择为 2 到 20 份。行内摘要基于已确认修订版生成，另行确认写入。",
   "flows.actionInput.copilot.run.start.firstDayOfWeek.hint": "仅本次任务有效，周一为 1，周日为 7，默认按个人地区设置。",
   "flows.actionInput.copilot.run.start.input.hint": "默认文字输入，语音转写与文字同样处理，仅标记来源。",
   "flows.actionInput.copilot.run.start.input.label": "输入方式",
@@ -1549,27 +1669,35 @@ export default {
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "在数据下方添加合计行",
   "flows.actionInput.office.sheet.write.expectedRevision.hint": "仅当工作簿仍为指定版本时写入。",
   "flows.actionInput.copilot.run.start.sheetAction.hint": "总结工作表、解释选区或在当前工作表追加合计行。",
-  "flows.actionInput.copilot.run.start.skills.hint": "填写本人启用的技能标识，也可在提示词中用 @ 提及技能，其他技能会跳过。",
-  "flows.actionInput.copilot.run.start.slideAction.hint": "仅使用当前页、已保存标题或选中文本框生成摘要、改写建议或逐段要点，不直接编辑。",
-  "flows.actionInput.copilot.run.start.sourceSelection.hint": "私人问题仅查所选项目、外部账号和工作区来源类型。请使用 automation.connection.operations 和 knowledge.source.list 中的准确标识。",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint": "填写选择账号时显示的授权版本，变更后拒绝操作。",
-  "flows.actionInput.copilot.run.start.summarizeAttachment.hint": "使用对应格式的读取工具总结单个附件。请勿同时提供应用上下文或其他快捷操作。",
+  "flows.actionInput.copilot.run.start.skills.hint":
+    "填写本人启用的技能标识，也可在提示词中用 @ 提及技能，其他技能会跳过。",
+  "flows.actionInput.copilot.run.start.slideAction.hint":
+    "仅使用当前页、已保存标题或选中文本框生成摘要、改写建议或逐段要点，不直接编辑。",
+  "flows.actionInput.copilot.run.start.sourceSelection.hint":
+    "私人问题仅查所选项目、外部账号和工作区来源类型。请使用 automation.connection.operations 和 knowledge.source.list 中的准确标识。",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
+    "填写选择账号时显示的授权版本，变更后拒绝操作。",
+  "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
+    "使用对应格式的读取工具总结单个附件。请勿同时提供应用上下文或其他快捷操作。",
   "flows.actionInput.copilot.run.start.timeZone.hint": "仅本次任务使用的 IANA 时区，默认个人时区。",
   "flows.actionInput.copilot.session.list.limit.hint": "默认最多 30 条。",
-  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint": "指定来源的轮次只返回提示词和状态，可单独读取当前回答和引用。",
+  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
+    "指定来源的轮次只返回提示词和状态，可单独读取当前回答和引用。",
   "flows.actionInput.copilot.session.read.id.hint": "填写会话标识。",
   "flows.actionInput.copilot.session.remove.id.hint": "填写会话标识。",
   "flows.actionInput.copilot.skill.roles.role.hint": "可筛选会议主持或空间智能体，默认两者均含。",
-  "flows.actionInput.copilot.time.resolve.businessCalendar.hint": "指定本人可读的工作日历，默认取最新版本，留空不计算工作日。",
-  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint": "仅本次任务有效，周一为 1，周日为 7，默认按个人地区设置。",
-  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint": "仅本次回答使用，设置每年第一周至少包含的天数。",
+  "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
+    "指定本人可读的工作日历，默认取最新版本，留空不计算工作日。",
+  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
+    "仅本次任务有效，周一为 1，周日为 7，默认按个人地区设置。",
+  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
+    "仅本次回答使用，设置每年第一周至少包含的天数。",
   "flows.actionInput.copilot.time.resolve.text.hint": "填写要读取的文字，如提示词。",
   "flows.actionInput.copilot.time.resolve.timeZone.hint": "仅本次任务使用的 IANA 时区，默认个人时区。",
   "flows.actionInput.copilot.wake.preview.concurrency.hint": "可设置每个组织的队列并发数，范围 1 至 64。",
   "flows.actionInput.copilot.wake.preview.scope.hint": "选择预览范围，默认为组织。",
   "flows.actionInput.copilot.wake.preview.targetId.hint": "部门或群组范围须填写对应标识。",
   "flows.actionInput.copilot.wake.preview.wakeMinutes.hint": "建议的主动唤醒间隔，范围 1 至 1440 分钟。",
-
 
   "flows.actionInput.drive.access.request.id.hint": "从链接获取文件、文件夹或共享云端硬盘标识。",
   "flows.actionInput.drive.access.request.message.hint": "给审批人简要留言。",
@@ -1584,7 +1712,8 @@ export default {
   "flows.actionInput.drive.approval.cancel.reason.hint": "可说明取消原因。",
   "flows.actionInput.drive.approval.decide.comment.hint": "可填写审核意见。",
   "flows.actionInput.drive.approval.decide.decision.hint": "选择批准或拒绝。",
-  "flows.actionInput.drive.approval.decide.expectedVersion.hint": "可填写审核时的文件版本，已有新版本时将拒绝操作并返回冲突。",
+  "flows.actionInput.drive.approval.decide.expectedVersion.hint":
+    "可填写审核时的文件版本，已有新版本时将拒绝操作并返回冲突。",
   "flows.actionInput.drive.approval.decide.id.hint": "文件审批请求标识。",
   "flows.actionInput.drive.approval.decide.stepId.hint": "本人参与多个步骤时可指定步骤标识。",
   "flows.actionInput.drive.approval.get.id.hint": "文件审批请求标识。",
@@ -1596,19 +1725,24 @@ export default {
   "flows.actionInput.drive.approval.list.role.option.requested": "我发起的",
   "flows.actionInput.drive.approval.list.status.hint": "可按状态筛选。",
   "flows.actionInput.drive.approval.request.approvers.hint": "按审批顺序填写审批人。",
-  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint": "选择部门负责人或角色时可指定部门，默认申请人的主部门。",
+  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
+    "选择部门负责人或角色时可指定部门，默认申请人的主部门。",
   "flows.actionInput.drive.approval.request.approvers.item.email.hint": "选择外部人员时填写邮箱。",
   "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "选择群组时填写群组标识。",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.hint": "选择用户、群组、主管、部门负责人、角色或外部人员。",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
+    "选择用户、群组、主管、部门负责人、角色或外部人员。",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "直属主管",
   "flows.actionInput.drive.approval.request.approvers.item.level.hint": "选择主管时指定汇报层级，默认 1 表示直属主管。",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "主管汇报层级",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "外部人员可指定显示名称。",
-  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint": "多人审批时要求所有人都批准，否则任一人批准即可。",
+  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
+    "多人审批时要求所有人都批准，否则任一人批准即可。",
   "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "选择角色时填写组织角色标识。",
   "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "选择用户时填写用户标识。",
-  "flows.actionInput.drive.approval.request.approvers.itemHint": "可选指定用户、群组、直属主管、部门负责人、组织角色或外部邮箱。",
-  "flows.actionInput.drive.approval.request.attachmentIds.hint": "添加云端硬盘中的文件作为补充材料，保留送审文件及其版本。",
+  "flows.actionInput.drive.approval.request.approvers.itemHint":
+    "可选指定用户、群组、直属主管、部门负责人、组织角色或外部邮箱。",
+  "flows.actionInput.drive.approval.request.attachmentIds.hint":
+    "添加云端硬盘中的文件作为补充材料，保留送审文件及其版本。",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "附件文件标识",
   "flows.actionInput.drive.approval.request.categoryId.hint": "从审批业务分类列表中选择已启用的分类。",
   "flows.actionInput.drive.approval.request.categoryId.label": "业务分类标识",
@@ -1683,7 +1817,8 @@ export default {
   "flows.actionInput.drive.file.search.order.hint": "名称默认升序，修改时间默认从新到旧。",
   "flows.actionInput.drive.file.search.order.label": "排序顺序",
   "flows.actionInput.drive.file.search.owner.hint": "填写所有者标识，me 表示本人。",
-  "flows.actionInput.drive.file.search.q.hint": "输入名称关键词，短语用双引号。可用 type:、owner:、after:、before:、is:、in:、title:、label: 等条件，日期格式为 YYYY-MM-DD。未知条件按普通文字搜索。",
+  "flows.actionInput.drive.file.search.q.hint":
+    "输入名称关键词，短语用双引号。可用 type:、owner:、after:、before:、is:、in:、title:、label: 等条件，日期格式为 YYYY-MM-DD。未知条件按普通文字搜索。",
   "flows.actionInput.drive.file.search.q.label": "搜索语句",
   "flows.actionInput.drive.file.search.query.hint": "按名称搜索，留空列出全部文件。",
   "flows.actionInput.drive.file.search.query.label": "搜索条件",
@@ -1734,7 +1869,8 @@ export default {
   "flows.actionInput.forms.ai.draft.quiz.hint": "生成包含分值和标准答案的可评分测验。",
   "flows.actionInput.forms.ai.suggest.formId.hint": "填写需要推荐题目或选项的表单标识。",
   "flows.actionInput.forms.ai.suggest.goal.hint": "可描述补充题目的目标或受众。",
-  "flows.actionInput.forms.ai.suggest.questionId.hint": "填写单选题、多选题或下拉题的标识后，只推荐新选项，不生成新题目。",
+  "flows.actionInput.forms.ai.suggest.questionId.hint":
+    "填写单选题、多选题或下拉题的标识后，只推荐新选项，不生成新题目。",
   "flows.actionInput.forms.ai.summarize.formId.hint": "填写要汇总答卷的表单标识。",
   "flows.actionInput.forms.form.create.baseFileId.hint": "可指定要关联的现有智能表格文件标识。",
   "flows.actionInput.forms.form.create.description.hint": "可填写面向填写人的表单说明。",
@@ -1743,8 +1879,10 @@ export default {
   "flows.actionInput.forms.form.create.fromAiDraft.label": "从 AI 草稿创建",
   "flows.actionInput.forms.form.create.postSubmit.hint": "可设置提交成功提示、发送答卷副本和允许再次提交。",
   "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "是否接受新的提交。",
-  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint": "允许登录用户在关闭或锁分前编辑本人的答卷。",
-  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint": "登录成员匿名作答，使用 HMAC-SHA256 防止重复提交。",
+  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
+    "允许登录用户在关闭或锁分前编辑本人的答卷。",
+  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
+    "登录成员匿名作答，使用 HMAC-SHA256 防止重复提交。",
   "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "选择部门时填写目标部门。",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "选择群组时填写群组标识。",
   "flows.actionInput.forms.form.create.publishing.audience.kind.hint": "选择组织、用户、群组、组织角色、部门或公开。",
@@ -1755,23 +1893,28 @@ export default {
   "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint": "每人只能提交一次，需要登录。",
   "flows.actionInput.forms.form.create.publishing.maxResponses.hint": "达到此份数后停止收集。",
   "flows.actionInput.forms.form.create.publishing.notifyOwners.hint": "有新提交时向表单所有者发送工作区通知。",
-  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint": "指定允许出现在预填链接中的可见题目标识。",
+  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
+    "指定允许出现在预填链接中的可见题目标识。",
   "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint": "为每位填写人随机排列题目顺序。",
   "flows.actionInput.forms.form.create.questions.hint": "可从支持的 19 种题型中预设问题。",
   "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "允许选择其他并填写自定义文本。",
-  "flows.actionInput.forms.form.create.questions.item.attachments.hint": "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
+  "flows.actionInput.forms.form.create.questions.item.attachments.hint":
+    "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
   "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "填写关联的智能表格字段标识。",
   "flows.actionInput.forms.form.create.questions.item.currencyCode.hint": "货币题使用三位字母的 ISO 货币代码。",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "可提供辅助说明。",
-  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint": "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
+  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
+    "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
   "flows.actionInput.forms.form.create.questions.item.gridColumns.hint": "填写单选或多选网格的列。",
   "flows.actionInput.forms.form.create.questions.item.gridRows.hint": "填写单选或多选网格的行。",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "填写稳定的题目标识。",
   "flows.actionInput.forms.form.create.questions.item.linkedField.hint": "关联指定的已有字段，保留原列名、类型和选项。",
-  "flows.actionInput.forms.form.create.questions.item.image.hint": "填写题图的替代文字和 HTTP(S) 网址或位图数据网址。选项图片也使用此格式。",
+  "flows.actionInput.forms.form.create.questions.item.image.hint":
+    "填写题图的替代文字和 HTTP(S) 网址或位图数据网址。选项图片也使用此格式。",
   "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "日期题是否包含时间。",
   "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "日期题是否包含年份。",
-  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint": "接收服务器重新计算结果的金额列标识。",
+  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
+    "接收服务器重新计算结果的金额列标识。",
   "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint": "填写明细表题的列定义。",
   "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint": "明细合计使用的币种代码。",
   "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint": "计算行金额时使用的数量列标识。",
@@ -1789,24 +1932,30 @@ export default {
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "题目所属的分区标识。",
   "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint": "是否为填写人打乱选项顺序。",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "填写题目文字。",
-  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint": "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
+  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
+    "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "从支持的 19 种题型中选择。",
-  "flows.actionInput.forms.form.create.questions.item.validation.hint": "可设数值、长度、格式、正则表达式、选择数量或文件限制。",
+  "flows.actionInput.forms.form.create.questions.item.validation.hint":
+    "可设数值、长度、格式、正则表达式、选择数量或文件限制。",
   "flows.actionInput.forms.form.create.quizConfig.hint": "可设置测验开关、成绩发布方式及是否显示错题、正确答案和分值。",
   "flows.actionInput.forms.form.create.sections.hint": "可预设分区和分支规则。",
-  "flows.actionInput.forms.form.create.sections.item.attachments.hint": "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
+  "flows.actionInput.forms.form.create.sections.item.attachments.hint":
+    "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
   "flows.actionInput.forms.form.create.sections.item.description.hint": "可填写分区说明。",
-  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint": "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
+  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
+    "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
   "flows.actionInput.forms.form.create.sections.item.id.hint": "填写唯一分区标识。",
   "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint": "仅用于布局的标题、说明、图片或视频。",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "选择分支目标类型。",
   "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint": "跳转时填写目标分区标识。",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "显示顺序从 0 开始。",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "显示在页首的分区标题。",
-  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint": "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
+  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
+    "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
   "flows.actionInput.forms.form.create.tableId.hint": "可指定该智能表格中的表标识或名称。",
   "flows.actionInput.forms.form.create.templateId.hint": "可从模板列表中选择起始模板标识。",
-  "flows.actionInput.forms.form.create.theme.hint": "可设置主题颜色、页眉图片、文字格式和附件，并分别设置标题、题目和正文的字体与字号。",
+  "flows.actionInput.forms.form.create.theme.hint":
+    "可设置主题颜色、页眉图片、文字格式和附件，并分别设置标题、题目和正文的字体与字号。",
   "flows.actionInput.forms.form.create.title.hint": "填写新表单标题。",
   "flows.actionInput.forms.form.delete.id.hint": "要删除的表单标识。",
   "flows.actionInput.forms.form.fields.baseFileId.hint": "填写你可以编辑的智能表格文件标识。",
@@ -1820,8 +1969,10 @@ export default {
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "选择用户时填写成员标识。",
   "flows.actionInput.forms.form.publish.id.hint": "要发布的表单标识。",
   "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "是否接受新的提交。",
-  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint": "允许登录用户在关闭或锁分前编辑本人的答卷。",
-  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint": "登录成员匿名作答，使用 HMAC-SHA256 防止重复提交。",
+  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
+    "允许登录用户在关闭或锁分前编辑本人的答卷。",
+  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
+    "登录成员匿名作答，使用 HMAC-SHA256 防止重复提交。",
   "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "选择部门时填写目标部门。",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "选择群组时填写群组标识。",
   "flows.actionInput.forms.form.publish.publishing.audience.kind.hint": "选择组织、用户、群组、组织角色、部门或公开。",
@@ -1832,7 +1983,8 @@ export default {
   "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint": "每人只能提交一次，需要登录。",
   "flows.actionInput.forms.form.publish.publishing.maxResponses.hint": "达到此份数后停止收集。",
   "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint": "有新提交时向表单所有者发送工作区通知。",
-  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint": "指定允许出现在预填链接中的可见题目标识。",
+  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
+    "指定允许出现在预填链接中的可见题目标识。",
   "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "为每位填写人随机排列题目顺序。",
   "flows.actionInput.forms.form.unpublish.id.hint": "要取消发布或关闭的表单标识。",
   "flows.actionInput.forms.form.unpublish.lockRecords.hint": "关闭时默认将已提交的智能表格记录锁定为只读。",
@@ -1842,8 +1994,10 @@ export default {
   "flows.actionInput.forms.form.update.id.hint": "填写要更新的表单标识。",
   "flows.actionInput.forms.form.update.postSubmit.hint": "填写更新后的提交确认设置。",
   "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "是否接受新的提交。",
-  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint": "允许登录用户在关闭或锁分前编辑本人的答卷。",
-  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint": "登录成员匿名作答，使用 HMAC-SHA256 防止重复提交。",
+  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
+    "允许登录用户在关闭或锁分前编辑本人的答卷。",
+  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
+    "登录成员匿名作答，使用 HMAC-SHA256 防止重复提交。",
   "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "选择部门时填写目标部门。",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "选择群组时填写群组标识。",
   "flows.actionInput.forms.form.update.publishing.audience.kind.hint": "选择组织、用户、群组、组织角色、部门或公开。",
@@ -1854,23 +2008,28 @@ export default {
   "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint": "每人只能提交一次，需要登录。",
   "flows.actionInput.forms.form.update.publishing.maxResponses.hint": "达到此份数后停止收集。",
   "flows.actionInput.forms.form.update.publishing.notifyOwners.hint": "有新提交时向表单所有者发送工作区通知。",
-  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint": "指定允许出现在预填链接中的可见题目标识。",
+  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
+    "指定允许出现在预填链接中的可见题目标识。",
   "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "为每位填写人随机排列题目顺序。",
   "flows.actionInput.forms.form.update.questions.hint": "更新后的题目与智能表格字段一一对应。",
   "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "允许选择其他并填写自定义文本。",
-  "flows.actionInput.forms.form.update.questions.item.attachments.hint": "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
+  "flows.actionInput.forms.form.update.questions.item.attachments.hint":
+    "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
   "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "填写关联的智能表格字段标识。",
   "flows.actionInput.forms.form.update.questions.item.currencyCode.hint": "货币题使用三位字母的 ISO 货币代码。",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "可提供辅助说明。",
-  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint": "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
+  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
+    "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
   "flows.actionInput.forms.form.update.questions.item.gridColumns.hint": "填写单选或多选网格的列。",
   "flows.actionInput.forms.form.update.questions.item.gridRows.hint": "填写单选或多选网格的行。",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "填写稳定的题目标识。",
   "flows.actionInput.forms.form.update.questions.item.linkedField.hint": "关联指定的已有字段，保留原列名、类型和选项。",
-  "flows.actionInput.forms.form.update.questions.item.image.hint": "填写题图的替代文字和 HTTP(S) 网址或位图数据网址。选项图片也使用此格式。",
+  "flows.actionInput.forms.form.update.questions.item.image.hint":
+    "填写题图的替代文字和 HTTP(S) 网址或位图数据网址。选项图片也使用此格式。",
   "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "日期题是否包含时间。",
   "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "日期题是否包含年份。",
-  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint": "接收服务器重新计算结果的金额列标识。",
+  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
+    "接收服务器重新计算结果的金额列标识。",
   "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint": "填写明细表题的列定义。",
   "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "明细合计使用的币种代码。",
   "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint": "计算行金额时使用的数量列标识。",
@@ -1888,22 +2047,28 @@ export default {
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "题目所属的分区标识。",
   "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint": "是否为填写人打乱选项顺序。",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "填写题目文字。",
-  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint": "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
+  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
+    "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "从支持的 19 种题型中选择。",
-  "flows.actionInput.forms.form.update.questions.item.validation.hint": "可设数值、长度、格式、正则表达式、选择数量或文件限制。",
+  "flows.actionInput.forms.form.update.questions.item.validation.hint":
+    "可设数值、长度、格式、正则表达式、选择数量或文件限制。",
   "flows.actionInput.forms.form.update.quizConfig.hint": "填写更新后的测验配置。",
   "flows.actionInput.forms.form.update.sections.hint": "按新顺序填写分区和分支规则。",
-  "flows.actionInput.forms.form.update.sections.item.attachments.hint": "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
+  "flows.actionInput.forms.form.update.sections.item.attachments.hint":
+    "填写云端硬盘文件的标识和名称。添加附件不会更改文件的共享权限。",
   "flows.actionInput.forms.form.update.sections.item.description.hint": "可填写分区说明。",
-  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint": "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
+  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
+    "逐行设置说明文字的格式，可使用编号列表或项目符号列表。",
   "flows.actionInput.forms.form.update.sections.item.id.hint": "填写唯一分区标识。",
   "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint": "仅用于布局的标题、说明、图片或视频。",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "选择分支目标类型。",
   "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint": "跳转时填写目标分区标识。",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "显示顺序从 0 开始。",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "显示在页首的分区标题。",
-  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint": "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
-  "flows.actionInput.forms.form.update.theme.hint": "可设置主题颜色、页眉图片、文字格式和附件，并分别设置标题、题目和正文的字体与字号。",
+  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
+    "按行填写文字片段的结束位置（以 UTF-16 码元计，不含该位置），可设置加粗、斜体、下划线和 HTTP(S) 链接。",
+  "flows.actionInput.forms.form.update.theme.hint":
+    "可设置主题颜色、页眉图片、文字格式和附件，并分别设置标题、题目和正文的字体与字号。",
   "flows.actionInput.forms.form.update.title.hint": "填写新表单标题。",
   "flows.actionInput.forms.quiz.grade.grades.hint": "按题目标识给出得分和可选评语，得分不能超过该题满分。",
   "flows.actionInput.forms.quiz.grade.releaseNow.hint": "立即向填写人发布成绩并发送通知。",
@@ -1994,7 +2159,8 @@ export default {
   "flows.actionInput.identity.activity.list.placeType.hint": "配合位置标识，按已委任智能体的会议或聊天空间筛选。",
   "flows.actionInput.identity.activity.list.task.hint": "填写任务标识以查看所有步骤。",
   "flows.actionInput.identity.onboarding.step.complete.step.hint": "选择要标记为完成的个人引导步骤。",
-  "flows.actionInput.identity.platform.agent.run.deliveryId.hint": "填写该安装下的签名投递标识，重试会沿用原任务和回复话题。",
+  "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
+    "填写该安装下的签名投递标识，重试会沿用原任务和回复话题。",
   "flows.actionInput.identity.platform.agent.run.installationId.hint": "填写提及事件主体中的本地安装标识。",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "提及事件标识",
 
@@ -2002,7 +2168,8 @@ export default {
   "flows.actionInput.knowledge.answer.entity.hint": "按实体标识限定到对应资源及其支持来源。",
   "flows.actionInput.knowledge.answer.entityType.hint": "仅查询指定可见本体类型的段落。",
   "flows.actionInput.knowledge.answer.expandEntities.hint": "首页附上直接关联的可见线索，默认关闭。",
-  "flows.actionInput.knowledge.answer.knownAt.hint": "查询指定时刻工作区已知的段落和事实，填 ISO 8601 时间或毫秒时间戳。",
+  "flows.actionInput.knowledge.answer.knownAt.hint":
+    "查询指定时刻工作区已知的段落和事实，填 ISO 8601 时间或毫秒时间戳。",
   "flows.actionInput.knowledge.answer.limit.hint": "最多提供给模型的段落数，默认 8 段。",
   "flows.actionInput.knowledge.answer.person.hint": "经来源确认的用户标识或邮箱。",
   "flows.actionInput.knowledge.entity.get.asOf.hint": "双时间图的有效时间，填 ISO 8601 时间或毫秒时间戳。",
@@ -2049,7 +2216,8 @@ export default {
   "flows.actionInput.knowledge.graph.context.starter.label": "触发事件标识",
   "flows.actionInput.knowledge.ontology.apply.example.asOf.hint": "双时间图的有效时间，填 ISO 8601 时间或毫秒时间戳。",
   "flows.actionInput.knowledge.ontology.apply.example.id.hint": "单独提供实体标识，或同时提供类型及资源或主体。",
-  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint": "双时间图的记录时间，填 ISO 8601 时间或毫秒时间戳。",
+  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
+    "双时间图的记录时间，填 ISO 8601 时间或毫秒时间戳。",
   "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "实体对应的成员、群组或智能体标识。",
   "flows.actionInput.knowledge.ontology.apply.example.resource.hint": "实体对应的文件或消息等资源。",
   "flows.actionInput.knowledge.ontology.apply.example.type.hint": "按资源或主体查询时须指定本体中的实体类型。",
@@ -2061,7 +2229,8 @@ export default {
   "flows.actionInput.knowledge.search.entity.hint": "按实体标识限定到对应资源及其支持来源。",
   "flows.actionInput.knowledge.search.entityType.hint": "仅查询指定可见本体类型的段落。",
   "flows.actionInput.knowledge.search.expandEntities.hint": "首页附上直接关联的可见线索，默认关闭。",
-  "flows.actionInput.knowledge.search.knownAt.hint": "查询指定时刻工作区已知的段落和事实，填 ISO 8601 时间或毫秒时间戳。",
+  "flows.actionInput.knowledge.search.knownAt.hint":
+    "查询指定时刻工作区已知的段落和事实，填 ISO 8601 时间或毫秒时间戳。",
   "flows.actionInput.knowledge.search.person.hint": "经来源确认的用户标识或邮箱。",
 
   "flows.actionInput.label.accentColor": "强调色",
@@ -3406,9 +3575,12 @@ export default {
 
   "flows.actionInput.localization.preferences.get.deviceTimeZone.hint": "填写 IANA 时区，如 UTC 或 Asia/Tokyo。",
   "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint": "填写 IANA 时区，如 UTC 或 Asia/Tokyo。",
-  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
-  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint": "填写 IANA 时区，如 UTC 或 Asia/Tokyo。",
-  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint": "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
+  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
+    "填写 IANA 时区，如 UTC 或 Asia/Tokyo。",
+  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
+    "填写 BCP 47 语言标签，如 en-US 或 zh-Hant-HK。",
   "flows.actionInput.localization.preferences.update.deviceTimeZone.hint": "填写 IANA 时区，如 UTC 或 Asia/Tokyo。",
   "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint": "填写 IANA 时区，如 UTC 或 Asia/Tokyo。",
 
@@ -3423,18 +3595,21 @@ export default {
   "flows.actionInput.mail.account.imap.add.address.hint": "填写邮箱地址。",
   "flows.actionInput.mail.account.imap.add.imap.hint": "收件服务器配置。",
   "flows.actionInput.mail.account.imap.add.imap.host.hint": "填写组织允许的服务器主机名。",
-  "flows.actionInput.mail.account.imap.add.imap.port.hint": "IMAP 加密端口为 993，SMTP 加密端口为 465，升级加密为 587。",
+  "flows.actionInput.mail.account.imap.add.imap.port.hint":
+    "IMAP 加密端口为 993，SMTP 加密端口为 465，升级加密为 587。",
   "flows.actionInput.mail.account.imap.add.imap.security.hint": "选择 TLS 或 STARTTLS，仅本机服务可不加密。",
   "flows.actionInput.mail.account.imap.add.name.hint": "邮箱菜单中显示的名称。",
   "flows.actionInput.mail.account.imap.add.password.hint": "填写应用专用密码，加密保存且不会返回。",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "发件服务器配置。",
   "flows.actionInput.mail.account.imap.add.smtp.host.hint": "填写组织允许的服务器主机名。",
-  "flows.actionInput.mail.account.imap.add.smtp.port.hint": "IMAP 加密端口为 993，SMTP 加密端口为 465，升级加密为 587。",
+  "flows.actionInput.mail.account.imap.add.smtp.port.hint":
+    "IMAP 加密端口为 993，SMTP 加密端口为 465，升级加密为 587。",
   "flows.actionInput.mail.account.imap.add.smtp.security.hint": "选择 TLS 或 STARTTLS，仅本机服务可不加密。",
   "flows.actionInput.mail.account.imap.add.user.hint": "两个服务器共用的用户名，默认使用邮箱地址。",
   "flows.actionInput.mail.account.remove.address.hint": "已连接的邮箱地址。",
   "flows.actionInput.mail.account.shared.add.address.hint": "填写共享或委托邮箱地址。",
-  "flows.actionInput.mail.account.shared.add.mailbox.hint": "通过本人已连接的 Microsoft 365 或 Gmail 邮箱访问共享或委托邮箱。",
+  "flows.actionInput.mail.account.shared.add.mailbox.hint":
+    "通过本人已连接的 Microsoft 365 或 Gmail 邮箱访问共享或委托邮箱。",
   "flows.actionInput.mail.account.shared.add.name.hint": "邮箱菜单中显示的名称。",
   "flows.actionInput.mail.account.shared.find.mailbox.hint": "通过本人已连接的 Microsoft 365 邮箱访问共享邮箱。",
   "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "已配置连接器时使用实时客户关系信息。",
@@ -3529,7 +3704,8 @@ export default {
   "flows.actionInput.mail.draft.save.cc.hint": "填写抄送人。",
   "flows.actionInput.mail.draft.save.cc.itemHint": "填写电子邮箱地址。",
   "flows.actionInput.mail.draft.save.draft.hint": "填写上次保存的草稿，留空则新建。",
-  "flows.actionInput.mail.draft.save.html.hint": "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并保存。",
+  "flows.actionInput.mail.draft.save.html.hint":
+    "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并保存。",
   "flows.actionInput.mail.draft.save.keep.hint": "按对象标识指定要保留的草稿附件，默认全部。",
   "flows.actionInput.mail.draft.save.keep.itemHint": "填写邮件话题中附件的二进制对象标识。",
   "flows.actionInput.mail.draft.save.keep.label": "保留的附件",
@@ -3546,14 +3722,16 @@ export default {
   "flows.actionInput.mail.draft.send.draft.hint": "从保存结果或草稿搜索结果中获取草稿标识。",
   "flows.actionInput.mail.draft.send.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.draft.send.send.hint": "可自定义发送标识，超时后复用同一标识可防止重复发送，默认自动生成。",
-  "flows.actionInput.mail.draft.send.undo.hint": "发送时保留撤回窗口，默认 15 秒，返回截止时间和任务。组织流程立即发送。",
+  "flows.actionInput.mail.draft.send.undo.hint":
+    "发送时保留撤回窗口，默认 15 秒，返回截止时间和任务。组织流程立即发送。",
   "flows.actionInput.mail.draft.suggest.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "填写给组织写作模型的指令。",
   "flows.actionInput.mail.external.sync.mailbox.hint": "要同步的已连接外部邮箱地址。",
   "flows.actionInput.mail.folder.list.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "要取消的个人邮件导入任务标识。",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "个人邮件导入任务标识。",
-  "flows.actionInput.mail.import.personal.job.start.content.hint": "填写原始 MBOX 归档或单封 EML 邮件文本，最大 25 MB。",
+  "flows.actionInput.mail.import.personal.job.start.content.hint":
+    "填写原始 MBOX 归档或单封 EML 邮件文本，最大 25 MB。",
   "flows.actionInput.mail.import.personal.job.start.folderMap.hint": "可覆盖原文件夹名称。",
   "flows.actionInput.mail.import.personal.job.start.host.hint": "使用 IMAP 时填写源主机。",
   "flows.actionInput.mail.import.personal.job.start.messages.hint": "批量导入时可逐条列出 EML 邮件。",
@@ -3566,7 +3744,8 @@ export default {
   "flows.actionInput.mail.import.personal.job.start.port.hint": "填写源 IMAP 端口。",
   "flows.actionInput.mail.import.personal.job.start.provider.hint": "可选 Gmail、微软或通用 IMAP 预设。",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "默认立即执行。",
-  "flows.actionInput.mail.import.personal.job.start.security.hint": "选择 TLS 或 STARTTLS，仅测试模式下的回环地址可不加密。",
+  "flows.actionInput.mail.import.personal.job.start.security.hint":
+    "选择 TLS 或 STARTTLS，仅测试模式下的回环地址可不加密。",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "使用 IMAP 时填写源邮箱地址。",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "选择 IMAP、MBOX 或 EML。",
   "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "默认使用源邮箱地址登录。",
@@ -3589,7 +3768,8 @@ export default {
   "flows.actionInput.mail.message.forward.cc.hint": "填写抄送人。",
   "flows.actionInput.mail.message.forward.cc.itemHint": "填写电子邮箱地址。",
   "flows.actionInput.mail.message.forward.draft.hint": "指定草稿后会附上选定或全部附件，发送成功后移出草稿箱。",
-  "flows.actionInput.mail.message.forward.html.hint": "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并发送。",
+  "flows.actionInput.mail.message.forward.html.hint":
+    "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并发送。",
   "flows.actionInput.mail.message.forward.keep.hint": "按对象标识指定要附上的草稿文件，默认全部。",
   "flows.actionInput.mail.message.forward.keep.itemHint": "填写邮件话题中附件的二进制对象标识。",
   "flows.actionInput.mail.message.forward.keep.label": "保留的附件",
@@ -3598,13 +3778,15 @@ export default {
   "flows.actionInput.mail.message.forward.messages.hint": "选择同一邮箱中有权阅读的邮件，整封作为 EML 附件发送。",
   "flows.actionInput.mail.message.forward.messages.label": "附加邮件",
   "flows.actionInput.mail.message.forward.messages.itemHint": "填写搜索结果中的邮箱内消息标识。",
-  "flows.actionInput.mail.message.forward.send.hint": "可自定义发送标识，超时后复用同一标识可防止重复发送，默认自动生成。",
+  "flows.actionInput.mail.message.forward.send.hint":
+    "可自定义发送标识，超时后复用同一标识可防止重复发送，默认自动生成。",
   "flows.actionInput.mail.message.forward.subject.hint": "覆盖默认转发主题。",
   "flows.actionInput.mail.message.forward.text.hint": "填写邮件正文。",
   "flows.actionInput.mail.message.forward.to.hint": "填写收件人。",
   "flows.actionInput.mail.message.forward.to.itemHint": "填写电子邮箱地址。",
   "flows.actionInput.mail.message.forward.to.label": "收件人",
-  "flows.actionInput.mail.message.forward.undo.hint": "发送时保留撤回窗口，默认 15 秒，返回截止时间和任务。组织流程立即发送。",
+  "flows.actionInput.mail.message.forward.undo.hint":
+    "发送时保留撤回窗口，默认 15 秒，返回截止时间和任务。组织流程立即发送。",
   "flows.actionInput.mail.message.label.add.hint": "选择要添加的标签。",
   "flows.actionInput.mail.message.label.add.itemHint": "从文件夹列表获取标签标识。",
   "flows.actionInput.mail.message.label.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
@@ -3634,8 +3816,10 @@ export default {
   "flows.actionInput.mail.message.reply.cc.hint": "填写抄送人。",
   "flows.actionInput.mail.message.reply.cc.itemHint": "填写电子邮箱地址。",
   "flows.actionInput.mail.message.reply.draft.hint": "指定草稿后会附上选定或全部附件，发送成功后移出草稿箱。",
-  "flows.actionInput.mail.message.reply.ifUnanswered.hint": "仅当原邮件仍为话题中最新送达的邮件时回复，审批前和发送时都会检查。",
-  "flows.actionInput.mail.message.reply.html.hint": "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并发送。",
+  "flows.actionInput.mail.message.reply.ifUnanswered.hint":
+    "仅当原邮件仍为话题中最新送达的邮件时回复，审批前和发送时都会检查。",
+  "flows.actionInput.mail.message.reply.html.hint":
+    "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并发送。",
   "flows.actionInput.mail.message.reply.keep.hint": "按对象标识指定要附上的草稿文件，默认全部。",
   "flows.actionInput.mail.message.reply.keep.itemHint": "填写邮件话题中附件的二进制对象标识。",
   "flows.actionInput.mail.message.reply.keep.label": "保留的附件",
@@ -3644,13 +3828,15 @@ export default {
   "flows.actionInput.mail.message.reply.messages.hint": "选择同一邮箱中有权阅读的邮件，整封作为 EML 附件发送。",
   "flows.actionInput.mail.message.reply.messages.label": "附加邮件",
   "flows.actionInput.mail.message.reply.messages.itemHint": "填写搜索结果中的邮箱内消息标识。",
-  "flows.actionInput.mail.message.reply.send.hint": "可自定义发送标识，超时后复用同一标识可防止重复发送，默认自动生成。",
+  "flows.actionInput.mail.message.reply.send.hint":
+    "可自定义发送标识，超时后复用同一标识可防止重复发送，默认自动生成。",
   "flows.actionInput.mail.message.reply.subject.hint": "覆盖默认回复主题。",
   "flows.actionInput.mail.message.reply.text.hint": "填写邮件正文。",
   "flows.actionInput.mail.message.reply.to.hint": "覆盖自动推断的收件人。",
   "flows.actionInput.mail.message.reply.to.itemHint": "填写电子邮箱地址。",
   "flows.actionInput.mail.message.reply.to.label": "收件人",
-  "flows.actionInput.mail.message.reply.undo.hint": "发送时保留撤回窗口，默认 15 秒，返回截止时间和任务。组织流程立即发送。",
+  "flows.actionInput.mail.message.reply.undo.hint":
+    "发送时保留撤回窗口，默认 15 秒，返回截止时间和任务。组织流程立即发送。",
   "flows.actionInput.mail.message.search.after.hint": "查找此时刻及之后收到的邮件，填 Unix 毫秒时间戳。",
   "flows.actionInput.mail.message.search.before.hint": "查找此时刻之前收到的邮件，填 Unix 毫秒时间戳。",
   "flows.actionInput.mail.message.search.body.hint": "正文中的关键词。",
@@ -3679,7 +3865,8 @@ export default {
   "flows.actionInput.mail.message.send.cc.label": "抄送",
   "flows.actionInput.mail.message.send.draft.hint": "关联撰写此邮件的草稿及其附件。",
   "flows.actionInput.mail.message.send.draft.label": "草稿标识",
-  "flows.actionInput.mail.message.send.html.hint": "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并发送。",
+  "flows.actionInput.mail.message.send.html.hint":
+    "可选的富文本 HTML 正文，服务端会净化后作为多部分邮件与纯文本一并发送。",
   "flows.actionInput.mail.message.send.keep.hint": "按文件标识选择要发送的草稿附件，留空时附上全部文件。",
   "flows.actionInput.mail.message.send.keep.itemHint": "填写邮件话题中附件的二进制对象标识。",
   "flows.actionInput.mail.message.send.keep.label": "保留的附件",
@@ -3697,7 +3884,8 @@ export default {
   "flows.actionInput.mail.message.send.to.hint": "填写主要收件人的邮箱地址。",
   "flows.actionInput.mail.message.send.to.itemHint": "填写电子邮箱地址。",
   "flows.actionInput.mail.message.send.to.label": "收件人",
-  "flows.actionInput.mail.message.send.undo.hint": "使用个人设置的撤销时长，默认 15 秒。需提供发送标识，组织流程会立即发送。",
+  "flows.actionInput.mail.message.send.undo.hint":
+    "使用个人设置的撤销时长，默认 15 秒。需提供发送标识，组织流程会立即发送。",
   "flows.actionInput.mail.message.send.undo.label": "允许撤销发送",
   "flows.actionInput.mail.message.star.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.message.star.message.hint": "填写搜索结果中的邮箱内消息标识。",
@@ -3717,7 +3905,8 @@ export default {
   "flows.actionInput.mail.sender.unblock.sender.hint": "填写要取消屏蔽的发件地址或 @域名。",
   "flows.actionInput.mail.shared.list.memberLimit.label": "每页成员数",
   "flows.actionInput.mail.shared.list.memberOffset.label": "跳过的成员数",
-  "flows.actionInput.mail.shared.member.set.createOnly.hint": "添加新成员时，如果该成员已在共享邮箱中，则拒绝更改其现有权限。",
+  "flows.actionInput.mail.shared.member.set.createOnly.hint":
+    "添加新成员时，如果该成员已在共享邮箱中，则拒绝更改其现有权限。",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "仅添加新成员",
   "flows.actionInput.mail.shared.member.set.mailbox.hint": "填写本人邮箱或本人有权使用的共享邮箱地址。",
   "flows.actionInput.mail.shared.member.set.user.hint": "组织内的人员标识。",
@@ -3733,25 +3922,32 @@ export default {
   "flows.actionInput.mail.vacation.update.message.end.hint": "填写 UTC 时间，如 2026-11-20T03:00:00.000Z。",
   "flows.actionInput.mail.vacation.update.message.start.hint": "填写 UTC 时间，如 2026-11-20T03:00:00.000Z。",
 
-  "flows.actionInput.media.image.background.remove.base.hint": "可填读取时的修订版，版本不符时不调用模型。即使留空，处理期间文件被改动也会失败。",
-  "flows.actionInput.media.image.background.remove.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.media.image.background.remove.base.hint":
+    "可填读取时的修订版，版本不符时不调用模型。即使留空，处理期间文件被改动也会失败。",
+  "flows.actionInput.media.image.background.remove.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.media.image.background.remove.id.hint": "从文件列表或搜索结果中选择图片文件标识。",
   "flows.actionInput.media.image.background.remove.subject.hint": "主体不明确时说明要保留什么，如红色杯子。",
-  "flows.actionInput.media.image.create.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.media.image.create.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.media.image.create.data.hint": "填写 Base64 图片数据，大图建议先上传并指定文件。",
   "flows.actionInput.media.image.create.file.hint": "填写已上传图片的文件标识，与图片数据二选一。",
   "flows.actionInput.media.image.create.folder.hint": "默认使用原目录或我的文件根目录，填 null 指定根目录。",
   "flows.actionInput.media.image.create.name.hint": "默认使用上传文件去掉扩展名后的名称，或未命名图片。",
   "flows.actionInput.media.image.edit.area.height.hint": "高度至少 16 像素。",
-  "flows.actionInput.media.image.edit.area.hint": "以成图左上角为原点指定像素区域，区域外不变。留空则处理全图并采用模型生成尺寸。",
+  "flows.actionInput.media.image.edit.area.hint":
+    "以成图左上角为原点指定像素区域，区域外不变。留空则处理全图并采用模型生成尺寸。",
   "flows.actionInput.media.image.edit.area.width.hint": "宽度至少 16 像素。",
   "flows.actionInput.media.image.edit.area.x.hint": "距左边缘的像素数。",
   "flows.actionInput.media.image.edit.area.y.hint": "距上边缘的像素数。",
-  "flows.actionInput.media.image.edit.base.hint": "可填读取时的修订版，版本不符时不调用模型。即使留空，处理期间文件被改动也会失败。",
-  "flows.actionInput.media.image.edit.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.media.image.edit.base.hint":
+    "可填读取时的修订版，版本不符时不调用模型。即使留空，处理期间文件被改动也会失败。",
+  "flows.actionInput.media.image.edit.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.media.image.edit.id.hint": "从文件列表或搜索结果中选择图片文件标识。",
   "flows.actionInput.media.image.edit.prompt.hint": "描述修改要求，如改为晴朗的傍晚天空。",
-  "flows.actionInput.media.image.export.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.media.image.export.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.media.image.export.folder.hint": "默认保存到图片所在目录，填 null 保存到我的文件根目录。",
   "flows.actionInput.media.image.export.format.hint": "默认使用保留透明度的 PNG 格式。",
   "flows.actionInput.media.image.export.id.hint": "从文件列表或搜索结果中选择图片文件标识。",
@@ -3760,21 +3956,26 @@ export default {
   "flows.actionInput.media.image.reset.base.hint": "填写读取时的修订版，文件已更新时拒绝修改，省略则基于当前文件修改。",
   "flows.actionInput.media.image.reset.id.hint": "从文件列表或搜索结果中选择图片文件标识。",
   "flows.actionInput.media.image.text.set.area.height.hint": "高度至少 16 像素。",
-  "flows.actionInput.media.image.text.set.area.hint": "以成图左上角为原点指定像素区域，区域外不变。留空则处理全图并采用模型生成尺寸。",
+  "flows.actionInput.media.image.text.set.area.hint":
+    "以成图左上角为原点指定像素区域，区域外不变。留空则处理全图并采用模型生成尺寸。",
   "flows.actionInput.media.image.text.set.area.width.hint": "宽度至少 16 像素。",
   "flows.actionInput.media.image.text.set.area.x.hint": "距左边缘的像素数。",
   "flows.actionInput.media.image.text.set.area.y.hint": "距上边缘的像素数。",
-  "flows.actionInput.media.image.text.set.base.hint": "可填读取时的修订版，版本不符时不调用模型。即使留空，处理期间文件被改动也会失败。",
-  "flows.actionInput.media.image.text.set.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.media.image.text.set.base.hint":
+    "可填读取时的修订版，版本不符时不调用模型。即使留空，处理期间文件被改动也会失败。",
+  "flows.actionInput.media.image.text.set.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.media.image.text.set.find.hint": "填写要替换或删除的原文，留空则在指定区域添加文字。",
   "flows.actionInput.media.image.text.set.id.hint": "从文件列表或搜索结果中选择图片文件标识。",
   "flows.actionInput.media.image.text.set.text.hint": "填写新文字，留空删除匹配文字或指定区域的文字。",
   "flows.actionInput.media.image.transform.angle.hint": "绕画框中心顺时针旋转的角度。",
-  "flows.actionInput.media.image.transform.base.hint": "填写读取时的修订版，文件已更新时拒绝修改，省略则基于当前文件修改。",
+  "flows.actionInput.media.image.transform.base.hint":
+    "填写读取时的修订版，文件已更新时拒绝修改，省略则基于当前文件修改。",
   "flows.actionInput.media.image.transform.frame.cx.hint": "中心到旋转后图片左边缘的距离。",
   "flows.actionInput.media.image.transform.frame.cy.hint": "中心到旋转后图片上边缘的距离。",
   "flows.actionInput.media.image.transform.frame.height.hint": "结果高度，按原图像素计算。",
-  "flows.actionInput.media.image.transform.frame.hint": "用原图像素指定旋转后的可见区域，各边与成图平行，四角不得越界。",
+  "flows.actionInput.media.image.transform.frame.hint":
+    "用原图像素指定旋转后的可见区域，各边与成图平行，四角不得越界。",
   "flows.actionInput.media.image.transform.frame.label": "裁剪框",
   "flows.actionInput.media.image.transform.frame.width.hint": "结果宽度，按原图像素计算。",
   "flows.actionInput.media.image.transform.id.hint": "从文件列表或搜索结果中选择图片文件标识。",
@@ -3818,7 +4019,8 @@ export default {
   "flows.actionInput.meet.agenda.update.items.hint": "按顺序填写议程，沿用原标识会保留对应决策和待办。",
   "flows.actionInput.meet.agenda.update.items.item.id.hint": "使用原标识保留状态和决策，新增时省略。",
   "flows.actionInput.meet.agenda.update.items.item.materials.hint": "可附云端文件或其他资源。",
-  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint": "按模块名加点号再加类型填写，如 drive.file。",
+  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
+    "按模块名加点号再加类型填写，如 drive.file。",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "默认分配 10 分钟。",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "可填写备注或子目标。",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "填写演示者或负责人标识。",
@@ -3836,7 +4038,8 @@ export default {
   "flows.actionInput.meet.agent.appoint.instructions.hint": "可补充本场会议的主持要求，不能扩大智能体权限。",
   "flows.actionInput.meet.agent.appoint.lists.ask.hint": "列出每次执行前须先询问委任人的操作标识。",
   "flows.actionInput.meet.agent.appoint.lists.free.hint": "列出智能体可直接执行的操作标识。",
-  "flows.actionInput.meet.agent.appoint.lists.hint": "区分直接执行、先询问和禁止的操作，默认沿用初始分组且不可放宽组织限制。",
+  "flows.actionInput.meet.agent.appoint.lists.hint":
+    "区分直接执行、先询问和禁止的操作，默认沿用初始分组且不可放宽组织限制。",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "列出智能体不可执行的操作标识。",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "会前委任时填写会议标识。",
   "flows.actionInput.meet.agent.appoint.minutesShare.hint": "发布纪要后会话成员默认可查看，也可允许编辑。",
@@ -3853,7 +4056,8 @@ export default {
   "flows.actionInput.meet.agent.ask.noteIfUnknown.hint": "公开问题缺少依据时也记为纪要中的待解问题。",
   "flows.actionInput.meet.agent.ask.private.hint": "私下提问仅本人可见，不会朗读或写入公开来源和纪要。",
   "flows.actionInput.meet.agent.ask.question.hint": "填写要问主持智能体的问题。",
-  "flows.actionInput.meet.agent.ask.replyIn.hint": "公开回答默认发到会议聊天和来源，也可选择朗读并更新来源或只更新来源。私密提问不会公开。",
+  "flows.actionInput.meet.agent.ask.replyIn.hint":
+    "公开回答默认发到会议聊天和来源，也可选择朗读并更新来源或只更新来源。私密提问不会公开。",
   "flows.actionInput.meet.agent.floor.call.hint": "从入会结果、通话列表或通话事件获取通话标识。",
   "flows.actionInput.meet.agent.floor.delegation.hint": "指定要获得发言权的参会智能体委任标识。",
   "flows.actionInput.meet.agent.floor.release.hint": "将发言权交还主持智能体。",
@@ -3953,8 +4157,10 @@ export default {
   "flows.actionInput.meet.media.get.call.hint": "从通话列表或入会结果获取通话标识。",
   "flows.actionInput.meet.media.get.meeting.hint": "填写会议标识或代码，使用当前或最近一次通话。",
   "flows.actionInput.meet.media.recording.get.includeObjects.hint": "附上音视频下载链接，须有导出权限。",
-  "flows.actionInput.meet.media.transcript.get.format.hint": "默认返回结构化片段，选择 WebVTT 还会附字幕文本，须有导出权限。",
-  "flows.actionInput.meet.meeting.create.access.hint": "开放时组织成员凭链接加入，可信模式允许成员加入，受限模式仅受邀者直接加入，其他人须申请。",
+  "flows.actionInput.meet.media.transcript.get.format.hint":
+    "默认返回结构化片段，选择 WebVTT 还会附字幕文本，须有导出权限。",
+  "flows.actionInput.meet.meeting.create.access.hint":
+    "开放时组织成员凭链接加入，可信模式允许成员加入，受限模式仅受邀者直接加入，其他人须申请。",
   "flows.actionInput.meet.meeting.create.access.option.open": "组织成员凭链接加入",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "仅限受邀者直接加入",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "可信成员直接加入",
@@ -3962,7 +4168,8 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.hint": "设置本次会议自动录制、转写、笔记和共享屏幕录制质量。",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "根据逐字稿生成带引用的会议总结。",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "生成会议纪要",
-  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint": "与会议纪要一起开启，主持人入会后自动录音并生成逐字稿。若同时录制视频，声音将保存在同一份视频中。",
+  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
+    "与会议纪要一起开启，主持人入会后自动录音并生成逐字稿。若同时录制视频，声音将保存在同一份视频中。",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "为会议纪要录音",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.hint": "选择标准 720p、高清 1080p 或高清共享屏幕。",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.high": "高清（1080p）",
@@ -3970,7 +4177,8 @@ export default {
   "flows.actionInput.meet.meeting.create.autoCapture.recording.hint": "主持人接入音视频后自动录制，需组织允许录制。",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint": "录制结束后自动转写并保存到云端硬盘。",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "自动转写录制内容",
-  "flows.actionInput.meet.meeting.create.calendarEvent.hint": "已安装日历时默认创建对应日程，若正将会议关联到新日程请选否。",
+  "flows.actionInput.meet.meeting.create.calendarEvent.hint":
+    "已安装日历时默认创建对应日程，若正将会议关联到新日程请选否。",
   "flows.actionInput.meet.meeting.create.cohosts.hint": "填写可批准入会、静音或移除成员的联合主持人标识。",
   "flows.actionInput.meet.meeting.create.conversation.hint": "填写会议关联的聊天会话，可指定话题根消息。",
   "flows.actionInput.meet.meeting.create.conversation.id.hint": "填写聊天会话或空间标识。",
@@ -3980,10 +4188,12 @@ export default {
   "flows.actionInput.meet.meeting.create.guests.hint": "是否允许组织访客申请加入。",
   "flows.actionInput.meet.meeting.create.invitees.hint": "填写获邀后无需申请即可加入的成员标识。",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "字幕语言标签，如 en-US。",
-  "flows.actionInput.meet.meeting.create.languages.hint": "分别设置字幕和转写语言，修改时同时替换两项，空对象清除设置。",
+  "flows.actionInput.meet.meeting.create.languages.hint":
+    "分别设置字幕和转写语言，修改时同时替换两项，空对象清除设置。",
   "flows.actionInput.meet.meeting.create.languages.transcription.hint": "会议转写语言标签，如 zh-CN。",
   "flows.actionInput.meet.meeting.create.postMinutes.hint": "设置将纪要发回关联会话的方式。",
-  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint": "新会议默认由主持人先审核，选否允许自动发布。",
+  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
+    "新会议默认由主持人先审核，选否允许自动发布。",
   "flows.actionInput.meet.meeting.create.postMinutes.share.hint": "会话成员默认可查看纪要，也可允许编辑。",
   "flows.actionInput.meet.meeting.create.recurrence.hint": "按 iCalendar 规则设置重复，每次会议均为独立通话。",
   "flows.actionInput.meet.meeting.create.start.hint": "预约时间使用 Unix 毫秒时间戳，即时会议留空。",
@@ -3992,7 +4202,8 @@ export default {
   "flows.actionInput.meet.meeting.get.code.hint": "填写形如 abc-defg-hij 的会议代码或以此结尾的链接。",
   "flows.actionInput.meet.meeting.get.lobby.hint": "可用时显示入会前人数和最多三人的姓名及头像。",
   "flows.actionInput.meet.meeting.get.meeting.hint": "从会议列表或创建结果获取会议标识。",
-  "flows.actionInput.meet.meeting.update.access.hint": "开放时组织成员凭链接加入，可信模式允许成员加入，受限模式仅受邀者直接加入，其他人须申请。",
+  "flows.actionInput.meet.meeting.update.access.hint":
+    "开放时组织成员凭链接加入，可信模式允许成员加入，受限模式仅受邀者直接加入，其他人须申请。",
   "flows.actionInput.meet.meeting.update.access.option.open": "组织成员凭链接加入",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "仅限受邀者直接加入",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "可信成员直接加入",
@@ -4000,7 +4211,8 @@ export default {
   "flows.actionInput.meet.meeting.update.autoCapture.hint": "设置本次会议自动录制、转写、笔记和共享屏幕录制质量。",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "根据逐字稿生成带引用的会议总结。",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "生成会议纪要",
-  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint": "与会议纪要一起开启，主持人入会后自动录音并生成逐字稿。若同时录制视频，声音将保存在同一份视频中。",
+  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
+    "与会议纪要一起开启，主持人入会后自动录音并生成逐字稿。若同时录制视频，声音将保存在同一份视频中。",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "为会议纪要录音",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.hint": "选择标准 720p、高清 1080p 或高清共享屏幕。",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.high": "高清（1080p）",
@@ -4019,11 +4231,13 @@ export default {
   "flows.actionInput.meet.meeting.update.guests.hint": "是否允许组织访客申请加入。",
   "flows.actionInput.meet.meeting.update.invitees.hint": "填写获邀后无需申请即可加入的成员标识。",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "字幕语言标签，如 en-US。",
-  "flows.actionInput.meet.meeting.update.languages.hint": "分别设置字幕和转写语言，修改时同时替换两项，空对象清除设置。",
+  "flows.actionInput.meet.meeting.update.languages.hint":
+    "分别设置字幕和转写语言，修改时同时替换两项，空对象清除设置。",
   "flows.actionInput.meet.meeting.update.languages.transcription.hint": "会议转写语言标签，如 zh-CN。",
   "flows.actionInput.meet.meeting.update.meeting.hint": "从会议列表或创建结果获取会议标识。",
   "flows.actionInput.meet.meeting.update.postMinutes.hint": "设置将纪要发回关联会话的方式。",
-  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint": "新会议默认由主持人先审核，选否允许自动发布。",
+  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
+    "新会议默认由主持人先审核，选否允许自动发布。",
   "flows.actionInput.meet.meeting.update.postMinutes.share.hint": "会话成员默认可查看纪要，也可允许编辑。",
   "flows.actionInput.meet.meeting.update.recurrence.hint": "按 iCalendar 规则设置重复，每次会议均为独立通话。",
   "flows.actionInput.meet.meeting.update.start.hint": "预约时间使用 Unix 毫秒时间戳，即时会议留空。",
@@ -4063,7 +4277,8 @@ export default {
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "高清（1080p）",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.standard": "标准（720p）",
   "flows.actionInput.meet.present.get.call.hint": "从入会结果或通话列表获取当前通话标识。",
-  "flows.actionInput.meet.present.narrate.action.hint": "选择单页讲解、连续讲解、暂停、从未完成语句继续或停止并清除进度。",
+  "flows.actionInput.meet.present.narrate.action.hint":
+    "选择单页讲解、连续讲解、暂停、从未完成语句继续或停止并清除进度。",
   "flows.actionInput.meet.present.narrate.advance.hint": "是否先翻到下一页再讲解。",
   "flows.actionInput.meet.present.narrate.advance.label": "先翻页",
   "flows.actionInput.meet.present.narrate.call.hint": "从入会结果或通话列表获取当前通话标识。",
@@ -4071,7 +4286,8 @@ export default {
   "flows.actionInput.meet.present.narrate.language.hint": "可指定讲解语言，默认使用委任或会议语言。",
   "flows.actionInput.meet.present.narrate.pageId.hint": "可指定幻灯片、工作表或 PDF 页面的原生标识，默认当前页。",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "可填写从 1 开始的幻灯片或页面编号。",
-  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint": "讲解被打断时，完整口头答复后是否继续，默认关闭。",
+  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
+    "讲解被打断时，完整口头答复后是否继续，默认关闭。",
   "flows.actionInput.meet.present.narrate.script.hint": "主持人可指定本页讲稿，优先于演讲者备注和生成的解释。",
   "flows.actionInput.meet.present.start.call.hint": "从入会结果或通话列表获取当前通话标识。",
   "flows.actionInput.meet.present.start.file.hint": "填写幻灯片、表格、文档、智能文档或 PDF 的文件标识。",
@@ -4083,7 +4299,8 @@ export default {
   "flows.actionInput.meet.present.stop.call.hint": "从入会结果或通话列表获取当前通话标识。",
   "flows.actionInput.meet.present.view.call.hint": "从入会结果或通话列表获取当前通话标识。",
   "flows.actionInput.meet.present.view.file.hint": "填写幻灯片、表格、文档、智能文档或 PDF 的文件标识。",
-  "flows.actionInput.meet.present.view.initial.hint": "仅在尚未共享演示位置时设置初始位置，避免覆盖演示者已切换到的页面。",
+  "flows.actionInput.meet.present.view.initial.hint":
+    "仅在尚未共享演示位置时设置初始位置，避免覆盖演示者已切换到的页面。",
   "flows.actionInput.meet.present.view.initial.label": "仅设置初始演示位置",
   "flows.actionInput.meet.present.view.memberID.hint": "可填当前标签页的协作成员标识，避免收到自身广播。",
   "flows.actionInput.meet.present.view.operation.hint": "仅允许使用绝对视图坐标的 Univer 视图操作，不允许修改内容。",
@@ -4116,7 +4333,8 @@ export default {
   "flows.actionInput.meet.session.create.title.hint": "填写会议主题。",
   "flows.actionInput.meet.session.list.meeting.hint": "从会议列表或创建结果获取会议标识。",
   "flows.actionInput.meet.sources.list.call.hint": "从入会结果、通话列表或通话事件获取通话标识。",
-  "flows.actionInput.meet.sources.list.includePrivate.hint": "可包含本人在本次通话中的私密回答，不能读取他人的私密回答。",
+  "flows.actionInput.meet.sources.list.includePrivate.hint":
+    "可包含本人在本次通话中的私密回答，不能读取他人的私密回答。",
   "flows.actionInput.meet.translation.captions.after.hint": "仅返回此位置之后的字幕，默认从获准入会时开始。",
   "flows.actionInput.meet.translation.captions.call.hint": "从入会结果、通话列表或通话事件获取进行中的通话标识。",
   "flows.actionInput.meet.translation.captions.language.hint": "可指定目标语言标签，默认使用本次通话已保存的字幕语言。",
@@ -4125,7 +4343,8 @@ export default {
   "flows.actionInput.meet.translation.interpret.call.hint": "从入会结果、通话列表或通话事件获取进行中的通话标识。",
   "flows.actionInput.meet.translation.interpret.caption.hint": "填写字幕列表或实时信令中的最终字幕标识。",
   "flows.actionInput.meet.translation.interpret.caption.label": "字幕标识",
-  "flows.actionInput.meet.translation.interpret.language.hint": "可指定目标语言标签，默认使用本次通话已保存的字幕语言。",
+  "flows.actionInput.meet.translation.interpret.language.hint":
+    "可指定目标语言标签，默认使用本次通话已保存的字幕语言。",
   "flows.actionInput.meet.translation.interpret.voice.hint": "可选择组织语音模型提供的音色。",
   "flows.actionInput.meet.translation.set.call.hint": "从入会结果、通话列表或通话事件获取进行中的通话标识。",
   "flows.actionInput.meet.translation.set.interpretation.hint": "开启后仅本人听到目标语言的合成口译。",
@@ -4133,7 +4352,8 @@ export default {
 
   "flows.actionInput.minutes.summary.edit.item.label": "会议纪要条目序号",
   "flows.actionInput.models.allowances.get.allowance.hint": "可指定额度标识，默认返回所有额度。",
-  "flows.actionInput.models.disclosure.inspect.contentBase64.hint": "填写 Base64 编码的图片、音视频、PDF、办公文档或网页内容。",
+  "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
+    "填写 Base64 编码的图片、音视频、PDF、办公文档或网页内容。",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "填写本人有权限读取的云端硬盘文件标识。",
   "flows.actionInput.models.disclosure.inspect.filename.hint": "直接传入内容时可注明文件名。",
   "flows.actionInput.models.disclosure.inspect.mediaType.hint": "直接传入内容时可注明 MIME 类型。",
@@ -4152,16 +4372,25 @@ export default {
   "flows.actionInput.models.learning.capture.list.outcome.option.rejected": "未采纳结果",
   "flows.actionInput.models.learning.capture.record.provider.hint": "模型提供商预设或连接名称。",
   "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "来源材料的敏感度标签。",
-  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint": "用于删除、保留和敏感度检查的来源资源标识。",
+  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
+    "用于删除、保留和敏感度检查的来源资源标识。",
   "flows.actionInput.models.learning.capture.record.sourceResourceType.hint": "用于删除和保留检查的来源资源类型。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint": "可指定需要遮蔽的组织本体类型。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint": "将邮箱、电话和标识替换为 [ID_N]。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint": "将金额替换为 [MONEY_N]。",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint": "将人名替换为 [PERSON_N]。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint": "可指定需要遮蔽的组织本体类型。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint": "将邮箱、电话和标识替换为 [ID_N]。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint": "将金额替换为 [MONEY_N]。",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint": "将人名替换为 [PERSON_N]。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
+    "可指定需要遮蔽的组织本体类型。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
+    "将邮箱、电话和标识替换为 [ID_N]。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint":
+    "将金额替换为 [MONEY_N]。",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint":
+    "将人名替换为 [PERSON_N]。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint":
+    "可指定需要遮蔽的组织本体类型。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint":
+    "将邮箱、电话和标识替换为 [ID_N]。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint":
+    "将金额替换为 [MONEY_N]。",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint":
+    "将人名替换为 [PERSON_N]。",
   "flows.actionInput.models.learning.erasure.request.reason.hint": "可说明清除原因。",
   "flows.actionInput.models.learning.erasure.request.userId.hint": "默认为本人，清除他人数据需组织管理员权限。",
   "flows.actionInput.models.learning.export.create.token.hint": "上传令牌加密保存，不以明文存储或返回。",
@@ -4171,9 +4400,12 @@ export default {
   "flows.actionInput.models.learning.policy.set.app.hint": "填写应用标识，星号表示所有应用。",
   "flows.actionInput.models.learning.policy.set.contentCapture.hint": "所选范围和应用默认关闭内容采集。",
   "flows.actionInput.models.learning.policy.set.employeeNotice.hint": "可自定义员工在设置中看到的通知。",
-  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint": "确认已履行欧盟员工代表或职工委员会协商义务。",
-  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint": "确认已履行日本个人信息保护法规定的员工告知义务。",
-  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint": "开启内容采集前须确认已履行欧盟员工代表协商和日本个人信息保护法告知义务。",
+  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
+    "确认已履行欧盟员工代表或职工委员会协商义务。",
+  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint":
+    "确认已履行日本个人信息保护法规定的员工告知义务。",
+  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
+    "开启内容采集前须确认已履行欧盟员工代表协商和日本个人信息保护法告知义务。",
   "flows.actionInput.models.learning.policy.set.scopeId.hint": "组织范围留空，部门范围必填部门标识。",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "选择组织或部门层级。",
   "flows.actionInput.models.learning.policy.set.structureCapture.hint": "结构采集默认开启。",
@@ -4196,7 +4428,8 @@ export default {
   "flows.actionInput.notifications.attention.act.note.hint": "可填写修改意见或转交说明。",
   "flows.actionInput.notifications.attention.act.via.hint": "选择作出决定的位置，如卡片、详情面板或通知中心。",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "卡片未展示",
-  "flows.actionInput.notifications.attention.collapse.unshown.hint": "应用自动隐藏了重复卡片时勾选，避免将其计为用户忽略。",
+  "flows.actionInput.notifications.attention.collapse.unshown.hint":
+    "应用自动隐藏了重复卡片时勾选，避免将其计为用户忽略。",
   "flows.actionInput.notifications.attention.collapse.id.hint": "填写待处理事项标识。",
   "flows.actionInput.notifications.attention.collapse.id.label": "事项标识",
   "flows.actionInput.notifications.attention.create.account.hint": "详情面板显示的秘书账号。",
@@ -4221,7 +4454,8 @@ export default {
   "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint": "不属于组织已验证域名的收件人。",
   "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint": "操作是否超出工作区或组织。",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "实际接收此操作的人员。",
-  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint": "系统计算并显示在卡片和详情中的事实要点。",
+  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
+    "系统计算并显示在卡片和详情中的事实要点。",
   "flows.actionInput.notifications.attention.create.key.hint": "可填写防止重复处理的幂等键。",
   "flows.actionInput.notifications.attention.create.kind.hint": "已注册的事项类型标识。",
   "flows.actionInput.notifications.attention.create.level.hint": "优先级最多上下调整一级，且受来源限制。",
@@ -4233,10 +4467,13 @@ export default {
   "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint": "触发来源是否来自组织外部。",
   "flows.actionInput.notifications.attention.create.provenance.provider.hint": "提出变更的模型提供商标识。",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "触发来源的标识。",
-  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint": "可指定邮件、聊天消息、文件或网页等来源。",
+  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint":
+    "可指定邮件、聊天消息、文件或网页等来源。",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "触发来源的显示名称。",
-  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint": "是否由读取外部或不可信内容触发。",
-  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint": "选择变更来源，如人员、计划、例行任务、流程或内容。",
+  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
+    "是否由读取外部或不可信内容触发。",
+  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
+    "选择变更来源，如人员、计划、例行任务、流程或内容。",
   "flows.actionInput.notifications.attention.create.recipients.hint": "默认发给本人，指定其他人需管理员权限。",
   "flows.actionInput.notifications.attention.create.requiresDetailReview.hint": "开启后须先查看详情才能确认。",
   "flows.actionInput.notifications.attention.create.title.hint": "显示在铃铛、卡片和详情面板中的单行摘要。",
@@ -4249,25 +4486,33 @@ export default {
   "flows.actionInput.notifications.attention.list.level.hint": "按优先级筛选，范围为 P0 到 P3。",
   "flows.actionInput.notifications.attention.list.level.label": "通知优先级",
   "flows.actionInput.notifications.attention.list.limit.hint": "每页默认 30 条。",
-  "flows.actionInput.notifications.attention.list.status.hint": "全部、未读、待办和已完成默认排除已忽略项，选择已忽略可单独查看。",
+  "flows.actionInput.notifications.attention.list.status.hint":
+    "全部、未读、待办和已完成默认排除已忽略项，选择已忽略可单独查看。",
   "flows.actionInput.notifications.attention.mutekind.itemId.hint": "可同时忽略此事项。",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "选择要静音的通知类型。",
   "flows.actionInput.notifications.attention.open.id.hint": "填写待处理事项标识。",
   "flows.actionInput.notifications.attention.open.id.label": "事项标识",
   "flows.actionInput.notifications.attention.nextcard.resume.label": "恢复通知后的提醒安排",
   "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "恢复提醒时间",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint": "恢复通知后，服务器首次评估提醒卡片的时间。",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
+    "恢复通知后，服务器首次评估提醒卡片的时间。",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "上一张卡片标识",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint": "本次会话中最后展示的提醒卡片标识。",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "下次提醒时间",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint": "可以展示下一条积压的普通提醒的时间。",
-  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint": "填写免打扰结束时间的 Unix 毫秒时间戳，设为 null 可恢复通知。日历中的专注时间仍然有效。",
-  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint": "非工作时间是否允许紧急通知打扰。",
-  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint": "未操作的高优先级或普通卡片默认在 30 秒后收起到通知中心。",
-  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint": "代收升级或离岗事项的成员标识，填 null 清除。",
-  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint": "除紧急事项外也发送桌面通知的类型。",
+  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
+    "填写免打扰结束时间的 Unix 毫秒时间戳，设为 null 可恢复通知。日历中的专注时间仍然有效。",
+  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
+    "非工作时间是否允许紧急通知打扰。",
+  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
+    "未操作的高优先级或普通卡片默认在 30 秒后收起到通知中心。",
+  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
+    "代收升级或离岗事项的成员标识，填 null 清除。",
+  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
+    "除紧急事项外也发送桌面通知的类型。",
   "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "是否同时发送摘要邮件。",
-  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint": "按本地时间填写摘要生成时刻，格式 HH:MM。",
+  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
+    "按本地时间填写摘要生成时刻，格式 HH:MM。",
   "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "仅在摘要中显示的通知类型。",
   "flows.actionInput.notifications.attention.present.id.hint": "填写待处理事项标识。",
   "flows.actionInput.notifications.attention.present.id.label": "事项标识",
@@ -4280,23 +4525,28 @@ export default {
   "flows.actionInput.notifications.device.register.appId.hint": "填写应用包标识或包名。",
   "flows.actionInput.notifications.device.register.environment.hint": "使用苹果沙盒的 iOS 版本请选择开发环境。",
   "flows.actionInput.notifications.device.register.name.hint": "填写自定义设备名称。",
-  "flows.actionInput.notifications.device.register.service.hint": "iOS 使用苹果推送，安卓优先使用谷歌推送，不可用时选择厂商服务。",
+  "flows.actionInput.notifications.device.register.service.hint":
+    "iOS 使用苹果推送，安卓优先使用谷歌推送，不可用时选择厂商服务。",
   "flows.actionInput.notifications.device.register.token.hint": "填写推送服务发给应用的设备令牌或注册标识。",
-  "flows.actionInput.notifications.device.register.voipToken.hint": "iOS 通过 CallKit 报告通话时填写 PushKit 令牌，否则留空。",
+  "flows.actionInput.notifications.device.register.voipToken.hint":
+    "iOS 通过 CallKit 报告通话时填写 PushKit 令牌，否则留空。",
   "flows.actionInput.notifications.device.revoke.device.hint": "从设备列表选择设备。",
   "flows.actionInput.notifications.device.unregister.device.hint": "从设备列表选择设备。",
   "flows.actionInput.notifications.mention.undo.mention.hint": "选择待处理的提及。",
   "flows.actionInput.notifications.notice.list.before.hint": "填写公告标识以查看更早的公告。",
   "flows.actionInput.notifications.notice.list.limit.hint": "默认返回 20 条。",
-  "flows.actionInput.notifications.notice.preview.audience.hint": "选择组织全体成员（不含访客）、群组及其子群组或个人。",
+  "flows.actionInput.notifications.notice.preview.audience.hint":
+    "选择组织全体成员（不含访客）、群组及其子群组或个人。",
   "flows.actionInput.notifications.notice.preview.audience.id.hint": "填写群组或用户标识，发给整个组织时留空。",
-  "flows.actionInput.notifications.notice.preview.channels.hint": "选择铃铛通知、手机推送或邮件。邮件需组织已启用发信。",
+  "flows.actionInput.notifications.notice.preview.channels.hint":
+    "选择铃铛通知、手机推送或邮件。邮件需组织已启用发信。",
   "flows.actionInput.notifications.notice.preview.text.hint": "填写纯文本通知内容。",
   "flows.actionInput.notifications.notice.preview.title.hint": "用一行概括通知主题。",
   "flows.actionInput.notifications.notice.preview.urgency.hint": "高优先级通知会像私信一样唤醒手机。",
   "flows.actionInput.notifications.notice.list.id.hint": "用预览时获得的标识查找自己发送的公告。",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "公告核对标识",
-  "flows.actionInput.notifications.notice.preview.expectedReview.hint": "预览时无需填写。请在发送时使用新预览返回的核对标识。",
+  "flows.actionInput.notifications.notice.preview.expectedReview.hint":
+    "预览时无需填写。请在发送时使用新预览返回的核对标识。",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "公告核对标识",
   "flows.actionInput.notifications.notice.send.expectedReview.hint": "填写核对当前公告内容和收件范围时返回的标识。",
   "flows.actionInput.notifications.notice.send.audience.hint": "选择组织全体成员（不含访客）、群组及其子群组或个人。",
@@ -4311,7 +4561,8 @@ export default {
   "flows.actionInput.notifications.notification.list.before.hint": "填写通知标识以查看更早的通知。",
   "flows.actionInput.notifications.notification.list.limit.hint": "默认返回 20 条。",
   "flows.actionInput.notifications.notification.list.since.label": "起始时间",
-  "flows.actionInput.notifications.notification.list.since.hint": "只查看从指定时间起的通知，填写 Unix 时间戳（毫秒）。",
+  "flows.actionInput.notifications.notification.list.since.hint":
+    "只查看从指定时间起的通知，填写 Unix 时间戳（毫秒）。",
   "flows.actionInput.notifications.notification.list.sources.hint": "查看符合任一来源条件的通知，排除已忽略的通知。",
   "flows.actionInput.notifications.notification.list.unread.hint": "仅返回未读通知。",
   "flows.actionInput.notifications.notification.read.all.hint": "选中本人全部通知。",
@@ -4339,7 +4590,8 @@ export default {
   "flows.actionInput.office.base.reshape.options.hint": "新增选择字段或选项时填写选项名称。",
   "flows.actionInput.office.base.reshape.table.hint": "用名称或标识指定表格，默认使用第一张。",
   "flows.actionInput.office.base.reshape.type.hint": "新增字段默认为文本类型。",
-  "flows.actionInput.office.base.write.hint": "按字段名称填写记录，选择字段填写选项名称。这里不支持行号、单元格或合并区域。",
+  "flows.actionInput.office.base.write.hint":
+    "按字段名称填写记录，选择字段填写选项名称。这里不支持行号、单元格或合并区域。",
   "flows.actionInput.office.base.write.delete.hint": "要删除的记录标识列表。",
   "flows.actionInput.office.base.write.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.base.write.records.hint": "填写要添加或修改的记录。",
@@ -4366,7 +4618,8 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "标识关系",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "非标识关系",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "实现",
-  "flows.actionInput.office.board.add.items.item.rows.hint": "类图按属性和方法分组。实体每行依次填写键、字段和类型。思维导图每行是一条不含根节点的分支路径。",
+  "flows.actionInput.office.board.add.items.item.rows.hint":
+    "类图按属性和方法分组。实体每行依次填写键、字段和类型。思维导图每行是一条不含根节点的分支路径。",
   "flows.actionInput.office.board.add.items.item.text.hint": "类、实体和思维导图必须填写标题。连线可填写关系名称。",
   "flows.actionInput.office.board.add.items.item.toCardinality.label": "终点基数",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.one": "恰好一个",
@@ -4462,7 +4715,8 @@ export default {
   "flows.actionInput.office.doc.draft.instructions.hint": "描述文档主题、受众和其他要求。",
   "flows.actionInput.office.doc.draft.sample.hint": "提供可读的文档或智能文档标识以参考标题结构和语气，不会改动原文。",
   "flows.actionInput.office.doc.draft.sample.label": "风格参考文档",
-  "flows.actionInput.office.doc.draft.sources.hint": "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
+  "flows.actionInput.office.doc.draft.sources.hint":
+    "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
   "flows.actionInput.office.doc.draft.style.hint": "可指定语气或写作风格，如简洁正式。",
   "flows.actionInput.office.doc.draft.style.label": "写作风格",
   "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "指定文档时填写确切的已保存修订版。",
@@ -4473,7 +4727,8 @@ export default {
   "flows.actionInput.office.doc.illustrate.useDocContext.hint": "指定文档时可使用部分原文作为上下文。",
   "flows.actionInput.office.doc.image.place.alt.hint": "简要描述图片内容，供屏幕阅读器使用。",
   "flows.actionInput.office.doc.image.place.alt.label": "替代文字",
-  "flows.actionInput.office.doc.image.place.beforeParagraph.hint": "填写目标段落的标识，图片插在该段之前。留空时插在文末。",
+  "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
+    "填写目标段落的标识，图片插在该段之前。留空时插在文末。",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "插入位置",
   "flows.actionInput.office.doc.image.place.data.hint": "填写经过 Base64 编码的 PNG、JPEG 或 WebP 数据。",
   "flows.actionInput.office.doc.image.place.data.label": "图片数据",
@@ -4507,14 +4762,17 @@ export default {
   "flows.actionInput.office.doc.proofread.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.doc.proofread.range.hint": "可用已保存修订版的 UTF-16 偏移量指定选区，含起点、不含终点。",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "可指定页眉或页脚片段标识。",
-  "flows.actionInput.office.doc.read.expectedDigest.hint": "整篇文档显示文本的 UTF-8 内容须与已核对的 SHA-256 摘要匹配。",
-  "flows.actionInput.office.doc.read.includeStructure.hint": "读取整篇文档时，先列出版本、版式和原生表格、分栏组、列表及复选框的数量。",
+  "flows.actionInput.office.doc.read.expectedDigest.hint":
+    "整篇文档显示文本的 UTF-8 内容须与已核对的 SHA-256 摘要匹配。",
+  "flows.actionInput.office.doc.read.includeStructure.hint":
+    "读取整篇文档时，先列出版本、版式和原生表格、分栏组、列表及复选框的数量。",
   "flows.actionInput.office.doc.read.includeStructure.label": "包含文档结构",
   "flows.actionInput.office.doc.read.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.doc.read.range.hint": "填写已保存修订版中的 UTF-16 选区偏移量，含起点、不含终点。",
   "flows.actionInput.office.doc.read.range.segment.hint": "可指定页眉或页脚标识，留空使用正文。",
   "flows.actionInput.office.doc.read.summaryRevision.hint": "行内摘要所依据的已确认原生修订版。",
-  "flows.actionInput.office.doc.speak.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.office.doc.speak.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.office.doc.speak.expectedRevision.hint": "可指定合成前须匹配的文档修订版。",
   "flows.actionInput.office.doc.speak.folder.hint": "默认与文档保存在一起，null 表示我的文件根目录。",
   "flows.actionInput.office.doc.speak.id.hint": "从文件列表获取目标文件标识。",
@@ -4523,22 +4781,28 @@ export default {
   "flows.actionInput.office.doc.speak.voice.hint": "可选用已配置模型提供的音色名称。",
   "flows.actionInput.office.doc.spoken.get.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "指定修订稿标识",
-  "flows.actionInput.office.doc.write.expectedWorktree.hint": "仅写入指定的开放修订稿。若目标是原文件或其他修订稿，则停止操作。",
+  "flows.actionInput.office.doc.write.expectedWorktree.hint":
+    "仅写入指定的开放修订稿。若目标是原文件或其他修订稿，则停止操作。",
   "flows.actionInput.office.doc.write.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.doc.write.mode.hint": "有选区时默认写入选区，否则追加到末尾。",
   "flows.actionInput.office.doc.write.range.hint": "填写已保存修订版中的 UTF-16 选区偏移量，含起点、不含终点。",
   "flows.actionInput.office.doc.write.range.segment.hint": "可指定页眉或页脚标识，留空使用正文。",
   "flows.actionInput.office.doc.write.summaryRevision.hint": "行内摘要所依据的已确认原生修订版。",
   "flows.actionInput.office.doc.write.text.hint": "填写要写入的文字。",
-  "flows.actionInput.office.document.create.hint": "按文件类型选择编辑器。创建智能表格时填写字段和记录，只有电子表格接受单元格行数据。",
-  "flows.actionInput.office.document.create.base.hint": "同时创建智能表格的字段和记录。第一个字段为文本主字段，记录中的字段名称必须完全一致。",
-  "flows.actionInput.office.document.create.base.fields.item.type.hint": "从列表中选择可写字段类型。主字段必须为文本，暂不支持创建公式字段。",
-  "flows.actionInput.office.document.create.base.fields.item.options.hint": "单选和多选字段使用选项名称列表，无需填写选项标识。",
+  "flows.actionInput.office.document.create.hint":
+    "按文件类型选择编辑器。创建智能表格时填写字段和记录，只有电子表格接受单元格行数据。",
+  "flows.actionInput.office.document.create.base.hint":
+    "同时创建智能表格的字段和记录。第一个字段为文本主字段，记录中的字段名称必须完全一致。",
+  "flows.actionInput.office.document.create.base.fields.item.type.hint":
+    "从列表中选择可写字段类型。主字段必须为文本，暂不支持创建公式字段。",
+  "flows.actionInput.office.document.create.base.fields.item.options.hint":
+    "单选和多选字段使用选项名称列表，无需填写选项标识。",
   "flows.actionInput.office.document.create.brief.hint": "未启用组织品牌样式时，为新建内容应用简报样式。",
   "flows.actionInput.office.document.create.brief.label": "使用简报样式",
   "flows.actionInput.office.document.create.folder.hint": "填写目标文件夹或共享云盘的标识。留空时创建在顶层。",
   "flows.actionInput.office.document.create.folder.label": "保存位置",
-  "flows.actionInput.office.document.create.decimalPlaces.hint": "仅用于电子表格。设置数字和公式结果的显示精度，不改变实际数值。",
+  "flows.actionInput.office.document.create.decimalPlaces.hint":
+    "仅用于电子表格。设置数字和公式结果的显示精度，不改变实际数值。",
   "flows.actionInput.office.document.create.decimalPlaces.label": "小数位数",
   "flows.actionInput.office.document.create.kind.label": "文件类型",
   "flows.actionInput.office.document.create.kind.option.base": "智能表格",
@@ -4553,15 +4817,19 @@ export default {
   "flows.actionInput.office.document.create.rows.label": "初始数据",
   "flows.actionInput.office.document.create.slides.hint": "按展示顺序提供初始页面。",
   "flows.actionInput.office.document.create.slides.item.body.hint": "每行一个段落，按项目符号显示。",
-  "flows.actionInput.office.document.create.slides.item.layout.hint": "只有标题的首页默认使用标题布局，其他页使用标题和正文。",
+  "flows.actionInput.office.document.create.slides.item.layout.hint":
+    "只有标题的首页默认使用标题布局，其他页使用标题和正文。",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "填写演讲者备注。",
   "flows.actionInput.office.document.create.slides.item.notes.label": "演讲者备注",
   "flows.actionInput.office.document.create.slides.label": "幻灯片",
-  "flows.actionInput.office.document.create.text.hint": "普通文档和智能文档都支持 Markdown，段落间留空行。只有智能文档支持分栏组。",
+  "flows.actionInput.office.document.create.text.hint":
+    "普通文档和智能文档都支持 Markdown，段落间留空行。只有智能文档支持分栏组。",
   "flows.actionInput.office.document.create.text.label": "正文",
-  "flows.actionInput.office.document.export.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.office.document.export.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.office.document.export.folder.hint": "默认保存在文档所在目录，填 null 表示我的文件根目录。",
-  "flows.actionInput.office.document.export.format.hint": "默认将电子表格和智能表格导出为 XLSX，文档为 DOCX，演示文稿和白板为 PPTX，PDF 文件为 PDF。",
+  "flows.actionInput.office.document.export.format.hint":
+    "默认将电子表格和智能表格导出为 XLSX，文档为 DOCX，演示文稿和白板为 PPTX，PDF 文件为 PDF。",
   "flows.actionInput.office.document.export.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.document.export.name.hint": "默认使用文档名称加格式扩展名。",
   "flows.actionInput.office.document.export.part.hint": "导出 CSV 或 TSV 时按名称选择工作表或表格，默认第一张。",
@@ -4573,7 +4841,8 @@ export default {
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "填写本次要修改的版本。",
   "flows.actionInput.office.document.locale.update.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.export.get.id.hint": "填写导出操作返回的文件标识。",
-  "flows.actionInput.office.image.isolate.data.hint": "填写 Base64 编码的 PNG、JPEG 或 WebP 原图，已提供源文件标识时省略。",
+  "flows.actionInput.office.image.isolate.data.hint":
+    "填写 Base64 编码的 PNG、JPEG 或 WebP 原图，已提供源文件标识时省略。",
   "flows.actionInput.office.image.isolate.expectedRevision.hint": "填写目标文档或演示文稿的确切已保存修订版。",
   "flows.actionInput.office.image.isolate.id.hint": "可指定文档、智能文档或文稿标识，在抠图前验证权限和版本。",
   "flows.actionInput.office.image.isolate.mediaType.hint": "选择与图片数据一致的媒体类型。",
@@ -4605,13 +4874,16 @@ export default {
   "flows.actionInput.office.part.protect.object.entity.hint": "指定文档实体类型，如表格、绘图或自定义区域。",
   "flows.actionInput.office.part.protect.object.entity.label": "文档实体类型",
   "flows.actionInput.office.part.protect.object.hint": "指定电子表格以外的文档对象。",
-  "flows.actionInput.office.part.protect.object.id.hint": "填写原生对象标识，文档段落或分区从 1 编号。保护全部母版和布局时留空。",
+  "flows.actionInput.office.part.protect.object.id.hint":
+    "填写原生对象标识，文档段落或分区从 1 编号。保护全部母版和布局时留空。",
   "flows.actionInput.office.part.protect.object.in.hint": "指定对象所属页面、表格、页眉、页脚或注释。",
   "flows.actionInput.office.part.protect.object.on.hint": "选择元素所在的页面类型，默认为幻灯片。",
   "flows.actionInput.office.part.protect.object.on.label": "页面类型",
   "flows.actionInput.office.part.protect.people.hint": "除本人外允许编辑的人员。",
-  "flows.actionInput.office.part.protect.people.item.kind.hint": "选择用户、群组、全体成员、组织角色、组织受众或聊天会话。",
-  "flows.actionInput.office.part.protect.people.itemHint": "选择用户或服务账号、群组、组织全体成员或模块维护的人员集合。",
+  "flows.actionInput.office.part.protect.people.item.kind.hint":
+    "选择用户、群组、全体成员、组织角色、组织受众或聊天会话。",
+  "flows.actionInput.office.part.protect.people.itemHint":
+    "选择用户或服务账号、群组、组织全体成员或模块维护的人员集合。",
   "flows.actionInput.office.part.protect.range.hint": "填写单元格区域，如 A1:C10，仅填工作表时保护整张表。",
   "flows.actionInput.office.part.protect.sheet.hint": "填写工作表名称。",
   "flows.actionInput.office.part.request.file.hint": "从文件列表获取文档标识。",
@@ -4635,7 +4907,8 @@ export default {
   "flows.actionInput.office.presentation.generate.outline.slides.hint": "按顺序填写幻灯片。",
   "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "每行简述一条幻灯片内容。",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "填写演示文稿标题。",
-  "flows.actionInput.office.presentation.generate.sources.hint": "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
+  "flows.actionInput.office.presentation.generate.sources.hint":
+    "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
   "flows.actionInput.office.presentation.outline.instructions.hint": "描述演示主题、受众和其他要求。",
   "flows.actionInput.office.presentation.outline.outline.hint": "提供现有大纲以按新要求重新规划。",
   "flows.actionInput.office.presentation.outline.outline.slides.hint": "按顺序填写幻灯片。",
@@ -4643,7 +4916,8 @@ export default {
   "flows.actionInput.office.presentation.outline.outline.title.hint": "填写演示文稿标题。",
   "flows.actionInput.office.presentation.outline.slides.hint": "默认按说明或由模型决定页数，组织上限默认为 20 页。",
   "flows.actionInput.office.presentation.outline.slides.label": "幻灯片页数",
-  "flows.actionInput.office.presentation.outline.sources.hint": "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
+  "flows.actionInput.office.presentation.outline.sources.hint":
+    "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
   "flows.actionInput.office.range.append.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.range.append.name.hint": "填写改名后仍有效的命名范围标识，与表格标识二选一。",
   "flows.actionInput.office.range.append.record.hint": "按表头填写文本、数字或布尔值，未填写的列留空。",
@@ -4676,7 +4950,8 @@ export default {
   "flows.actionInput.office.sheet.ai.cell.contextRange.hint": "可指定上下文区域，如 A2:B5，行数相同时逐行对应。",
   "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint": "写入前须匹配的电子表格已保存修订版。",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "从文件列表获取目标文件标识。",
-  "flows.actionInput.office.sheet.ai.cell.prompt.hint": "填写应用到目标区域的提示词，留空则计算范围或工作表中已有的 AI 公式。",
+  "flows.actionInput.office.sheet.ai.cell.prompt.hint":
+    "填写应用到目标区域的提示词，留空则计算范围或工作表中已有的 AI 公式。",
   "flows.actionInput.office.sheet.ai.cell.range.hint": "填写批量计算区域，如 C2:C5，或要扫描 AI 公式的范围。",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "工作表名称，默认第一张。",
   "flows.actionInput.office.sheet.canvas.apply.hint": "默认仅预览，完善后可选择写入工作簿。",
@@ -4689,7 +4964,8 @@ export default {
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "填写目标工作表名称。",
   "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "简述画布跟踪的内容。",
   "flows.actionInput.office.sheet.canvas.canvas.tables.hint": "填写包含表头、行和公式的结构化数据表。",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint": "单元格可填文本、数字、布尔值、null 或以等号开头的公式。",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
+    "单元格可填文本、数字、布尔值、null 或以等号开头的公式。",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "表格行",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "填写表格区域标题。",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "填写电子表格画布标题。",
@@ -4711,7 +4987,8 @@ export default {
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "按列顺序填写表头。",
   "flows.actionInput.office.sheet.generate.plan.hint": "可直接写入已审核的预览方案，无需再次调用模型。",
   "flows.actionInput.office.sheet.generate.plan.rows.hint": "填写数据行和合计行，计算请使用真实公式，如 =SUM(B2:B5)。",
-  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint": "单元格可填文本、数字、布尔值、null 或以等号开头的公式。",
+  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
+    "单元格可填文本、数字、布尔值、null 或以等号开头的公式。",
   "flows.actionInput.office.sheet.generate.plan.sheetName.hint": "填写工作表名称。",
   "flows.actionInput.office.sheet.generate.plan.summary.hint": "简述生成的表格和公式。",
   "flows.actionInput.office.sheet.generate.plan.title.hint": "生成的电子表格或表格的标题。",
@@ -4722,7 +4999,8 @@ export default {
   "flows.actionInput.office.sheet.import.dateOrder.hint": "默认从文件推断日期顺序，有歧义时询问。",
   "flows.actionInput.office.sheet.import.decimalSeparator.hint": "默认从文件中的数字推断，无法确定时询问。",
   "flows.actionInput.office.sheet.import.delimiter.hint": "可用逗号、分号、竖线或制表符，默认自动识别。",
-  "flows.actionInput.office.sheet.import.encoding.hint": "可指定 UTF-8、GB18030、GBK、Big5 等编码，默认自动识别，无法识别时使用地区常用编码。",
+  "flows.actionInput.office.sheet.import.encoding.hint":
+    "可指定 UTF-8、GB18030、GBK、Big5 等编码，默认自动识别，无法识别时使用地区常用编码。",
   "flows.actionInput.office.sheet.import.folder.hint": "填写目标文件夹或共享云端硬盘，默认使用我的文件根目录。",
   "flows.actionInput.office.sheet.import.header.hint": "默认自动判断首行是否为表头。",
   "flows.actionInput.office.sheet.import.header.label": "首行为表头",
@@ -4733,7 +5011,8 @@ export default {
   "flows.actionInput.office.sheet.import.preview.dateOrder.hint": "默认从文件推断日期顺序，有歧义时询问。",
   "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint": "默认从文件中的数字推断，无法确定时询问。",
   "flows.actionInput.office.sheet.import.preview.delimiter.hint": "可用逗号、分号、竖线或制表符，默认自动识别。",
-  "flows.actionInput.office.sheet.import.preview.encoding.hint": "可指定 UTF-8、GB18030、GBK、Big5 等编码，默认自动识别，无法识别时使用地区常用编码。",
+  "flows.actionInput.office.sheet.import.preview.encoding.hint":
+    "可指定 UTF-8、GB18030、GBK、Big5 等编码，默认自动识别，无法识别时使用地区常用编码。",
   "flows.actionInput.office.sheet.import.preview.header.hint": "默认自动判断首行是否为表头。",
   "flows.actionInput.office.sheet.import.preview.header.label": "首行为表头",
   "flows.actionInput.office.sheet.import.preview.leadingZeros.hint": "默认按文本保留 00123，按数字读取为 123。",
@@ -4766,7 +5045,8 @@ export default {
   "flows.actionInput.office.sheet.revise.edits.hint": "可直接应用已审核的预览修改块。",
   "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "修改区域左上角的单元格地址，如 B2。",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "从指定单元格开始的替换行。",
-  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint": "单元格可填文本、数字、布尔值、null 或以等号开头的公式。",
+  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
+    "单元格可填文本、数字、布尔值、null 或以等号开头的公式。",
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "填写电子表格的确切已保存修订版。",
   "flows.actionInput.office.sheet.revise.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.sheet.revise.instructions.hint": "描述如何修改选区或工作表。",
@@ -4774,13 +5054,15 @@ export default {
   "flows.actionInput.office.sheet.revise.sheet.hint": "工作表名称，默认第一张。",
   "flows.actionInput.office.sheet.revise.summary.hint": "可附上已审核修改的摘要。",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "指定修订稿标识",
-  "flows.actionInput.office.sheet.write.expectedWorktree.hint": "仅写入指定的开放修订稿。若目标是原文件或其他修订稿，则停止操作。",
+  "flows.actionInput.office.sheet.write.expectedWorktree.hint":
+    "仅写入指定的开放修订稿。若目标是原文件或其他修订稿，则停止操作。",
   "flows.actionInput.office.sheet.write.cell.hint": "填写左上角单元格，如 B2，默认为 A1。",
   "flows.actionInput.office.sheet.write.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.sheet.write.rows.hint": "逐行填写，每行按从左到右列出单元格。",
   "flows.actionInput.office.sheet.write.sheet.hint": "默认使用第一张工作表，指定不存在的名称时会新建。",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "指定修订稿标识",
-  "flows.actionInput.office.slide.add.expectedWorktree.hint": "仅写入指定的开放修订稿。若目标是原文件或其他修订稿，则停止操作。",
+  "flows.actionInput.office.slide.add.expectedWorktree.hint":
+    "仅写入指定的开放修订稿。若目标是原文件或其他修订稿，则停止操作。",
   "flows.actionInput.office.slide.add.at.hint": "新增第一页的位置从 1 开始，留空则追加到末尾。",
   "flows.actionInput.office.skill.read.resource.hint": "默认读取 SKILL.md，也可填写指南中引用的相对路径。",
   "flows.actionInput.office.skill.read.start.hint": "只读取开始任务和复核所需的片段。",
@@ -4793,7 +5075,8 @@ export default {
   "flows.actionInput.office.slide.add.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.slide.add.slides.hint": "按顺序列出要添加的幻灯片。",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "每行一个段落，按项目符号显示。",
-  "flows.actionInput.office.slide.add.slides.item.layout.hint": "只有标题的首页默认使用标题布局，其他页使用标题和正文。",
+  "flows.actionInput.office.slide.add.slides.item.layout.hint":
+    "只有标题的首页默认使用标题布局，其他页使用标题和正文。",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "填写演讲者备注。",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "演讲者备注",
   "flows.actionInput.office.slide.change.bullets.hint": "将每个已核对段落转为项目符号，已有列表保持不变。",
@@ -4812,7 +5095,8 @@ export default {
   "flows.actionInput.office.slide.draft.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.slide.draft.instructions.hint": "描述幻灯片内容或对当前页的修改要求。",
   "flows.actionInput.office.slide.draft.slideId.hint": "填写要修改的原生幻灯片标识，留空则起草新页。",
-  "flows.actionInput.office.slide.draft.sources.hint": "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
+  "flows.actionInput.office.slide.draft.sources.hint":
+    "填写可读的文档、智能文档或演示文稿标识。不可使用受保护内容，默认最多 5 份，读取量受组织限制。",
   "flows.actionInput.office.slide.illustrate.expectedRevision.hint": "指定文稿时填写确切的已保存修订版。",
   "flows.actionInput.office.slide.illustrate.id.hint": "可指定插图所属的演示文稿标识。",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "描述插图中应出现的内容。",
@@ -4824,10 +5108,12 @@ export default {
   "flows.actionInput.office.slide.image.place.data.hint": "填写 Base64 编码的 PNG、JPEG 或 WebP 图片。",
   "flows.actionInput.office.slide.image.place.expectedRevision.hint": "填写演示文稿的确切已保存修订版。",
   "flows.actionInput.office.slide.image.place.height.hint": "高度，单位为磅。",
-  "flows.actionInput.office.slide.compile.expectedRevision.hint": "仅在编辑已有演示文稿且确认保存版本时填写，不能使用时间戳或页码。",
+  "flows.actionInput.office.slide.compile.expectedRevision.hint":
+    "仅在编辑已有演示文稿且确认保存版本时填写，不能使用时间戳或页码。",
   "flows.actionInput.office.slide.compile.id.hint": "填写目标演示文稿的文件标识。",
   "flows.actionInput.office.slide.compile.notes.label": "演讲者备注",
-  "flows.actionInput.office.slide.compile.svg.hint": "使用与幻灯片等大的完整 SVG，默认尺寸为 960 × 540。可使用形状、路径和文字，不支持字距、词距或外部资源。",
+  "flows.actionInput.office.slide.compile.svg.hint":
+    "使用与幻灯片等大的完整 SVG，默认尺寸为 960 × 540。可使用形状、路径和文字，不支持字距、词距或外部资源。",
   "flows.actionInput.office.slide.compile.svg.label": "幻灯片 SVG 源码",
   "flows.actionInput.office.slide.image.place.id.hint": "从文件列表获取目标文件标识。",
   "flows.actionInput.office.slide.image.place.left.hint": "左侧位置，单位为磅。",
@@ -5712,17 +5998,21 @@ export default {
   "flows.actionInput.organization.adminscope.list.principalId.hint": "按用户或群组标识筛选范围。",
   "flows.actionInput.organization.department.get.id.hint": "从部门列表获取部门标识。",
   "flows.actionInput.organization.department.list.includeArchived.hint": "默认不包含已归档部门。",
-  "flows.actionInput.organization.department.list.parentId.hint": "填写部门标识只列直属子部门，填 null 列顶级部门，省略则列出全部。",
+  "flows.actionInput.organization.department.list.parentId.hint":
+    "填写部门标识只列直属子部门，填 null 列顶级部门，省略则列出全部。",
   "flows.actionInput.organization.department.list.search.hint": "按部门名称、代码或显示路径筛选，不区分大小写。",
   "flows.actionInput.organization.department.members.id.hint": "填写要列出成员的部门标识。",
   "flows.actionInput.organization.department.members.includeDescendants.hint": "默认包含下级部门成员。",
   "flows.actionInput.organization.directory.export.departmentId.hint": "按可见部门标识筛选导出的成员。",
   "flows.actionInput.organization.directory.export.includeDescendants.hint": "按部门筛选时默认包含下级部门。",
-  "flows.actionInput.organization.directory.profile.update.customAttributes.hint": "填写自定义目录属性键值对，值为 null 时移除该键。",
-  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint": "仅管理员可设置此成员在普通成员的目录搜索和名片中是否可见。",
+  "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
+    "填写自定义目录属性键值对，值为 null 时移除该键。",
+  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
+    "仅管理员可设置此成员在普通成员的目录搜索和名片中是否可见。",
   "flows.actionInput.organization.directory.profile.update.location.hint": "办公室或工作地点，留空或填 null 清除。",
   "flows.actionInput.organization.directory.profile.update.phone.hint": "工作电话，留空或填 null 清除。",
-  "flows.actionInput.organization.directory.profile.update.reading.hint": "可填写拼音、假名或拉丁字母读音，留空或填 null 清除。",
+  "flows.actionInput.organization.directory.profile.update.reading.hint":
+    "可填写拼音、假名或拉丁字母读音，留空或填 null 清除。",
   "flows.actionInput.organization.directory.profile.update.title.hint": "职位，留空或填 null 清除。",
   "flows.actionInput.organization.directory.profile.update.userId.hint": "目标成员标识，默认为本人。",
   "flows.actionInput.organization.group.browse.filter.hint": "查看可发现、已加入或由我管理的群组。",
@@ -5745,14 +6035,16 @@ export default {
   "flows.actionInput.organization.group.preference.update.visit.label": "记录本次访问",
   "flows.actionInput.organization.group.create.email.hint": "可选，优先使用此邮箱而非简称。",
   "flows.actionInput.organization.group.create.settings.archiveVisibility.hint": "选择允许查看群组消息归档的人员。",
-  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint": "开启共享收件箱的分配、状态跟踪和处理备注。",
+  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
+    "开启共享收件箱的分配、状态跟踪和处理备注。",
   "flows.actionInput.organization.group.create.settings.discoverable.hint": "非成员能否在全部群组中找到此群组。",
   "flows.actionInput.organization.group.create.settings.distributionEnabled.hint": "是否将消息分发给群组邮箱的收件人。",
   "flows.actionInput.organization.group.create.settings.joinPolicy.hint": "选择自由加入、申请加入或仅限受邀者。",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "申请加入",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "仅限受邀者",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "自由加入",
-  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint": "选择不审核、仅审核新成员或审核全部消息。",
+  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
+    "选择不审核、仅审核新成员或审核全部消息。",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "选择允许发帖的人员范围。",
   "flows.actionInput.organization.group.create.slug.hint": "未填邮箱时，将此简称与已验证的域名组成邮箱。",
   "flows.actionInput.organization.group.get.id.label": "群组标识",
@@ -5770,23 +6062,31 @@ export default {
   "flows.actionInput.organization.group.recipients.id.label": "群组标识",
   "flows.actionInput.organization.group.settings.update.id.label": "群组标识",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "群组头像",
-  "flows.actionInput.organization.group.settings.update.avatarPng.hint": "请填写 96 × 96 像素 PNG 头像的 Base64 编码。传入 null 可清除自定义头像，恢复显示可见成员的头像。",
-  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint": "选择允许查看群组消息归档的人员。",
-  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint": "开启共享收件箱的分配、状态跟踪和处理备注。",
-  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint": "非成员能否在全部群组中找到此群组。",
-  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint": "是否将消息分发给群组邮箱的收件人。",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint": "选择自由加入、申请加入或仅限受邀者。",
+  "flows.actionInput.organization.group.settings.update.avatarPng.hint":
+    "请填写 96 × 96 像素 PNG 头像的 Base64 编码。传入 null 可清除自定义头像，恢复显示可见成员的头像。",
+  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
+    "选择允许查看群组消息归档的人员。",
+  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
+    "开启共享收件箱的分配、状态跟踪和处理备注。",
+  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
+    "非成员能否在全部群组中找到此群组。",
+  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
+    "是否将消息分发给群组邮箱的收件人。",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
+    "选择自由加入、申请加入或仅限受邀者。",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "申请加入",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "仅限受邀者",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "自由加入",
-  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint": "选择不审核、仅审核新成员或审核全部消息。",
+  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
+    "选择不审核、仅审核新成员或审核全部消息。",
   "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "选择允许发帖的人员范围。",
   "flows.actionInput.organization.invitation.enter.destination.id.hint": "要加入的组织中的文档或聊天空间。",
   "flows.actionInput.organization.orgchart.get.departmentId.hint": "按可见部门筛选组织架构，显示负责人和汇报起点。",
   "flows.actionInput.organization.orgchart.get.userId.hint": "填写汇报链的中心用户标识，未指定用户和部门时默认为本人。",
   "flows.actionInput.organization.member.list.activeOnly.label": "仅显示活跃成员",
   "flows.actionInput.organization.member.list.department.label": "部门 ID",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.hint": "填写成员 ID，仅返回该成员及其业务和群组职责。仅限管理范围不受限制的管理员使用。",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
+    "填写成员 ID，仅返回该成员及其业务和群组职责。仅限管理范围不受限制的管理员使用。",
   "flows.actionInput.organization.member.list.responsibilitiesFor.label": "查询职责的成员 ID",
   "flows.actionInput.organization.people.get.ids.hint": "填写要读取的标识。",
   "flows.actionInput.organization.people.search.among.hint": "优先显示已在此处的用户，不扩大可见范围。",
@@ -5800,7 +6100,8 @@ export default {
   "flows.actionInput.organization.people.update.userId.hint": "读音所属成员，默认为本人。",
   "flows.actionInput.organization.role.get.id.hint": "填写组织角色标识。",
   "flows.actionInput.organization.role.list.search.hint": "按角色名称或描述筛选，不区分大小写。",
-  "flows.actionInput.organization.role.resolve.departmentId.hint": "填写目标部门标识，留空或填 null 使用组织根级默认值。",
+  "flows.actionInput.organization.role.resolve.departmentId.hint":
+    "填写目标部门标识，留空或填 null 使用组织根级默认值。",
   "flows.actionInput.organization.role.resolve.roleId.hint": "要解析的组织角色标识。",
   "flows.actionInput.organization.role.resolve.userId.hint": "未指定部门时使用该成员的主部门。",
 
@@ -5824,7 +6125,8 @@ export default {
   "flows.actionInput.recording.recording.start.quality.hint": "选择标准画质 720p、高清 1080p 或高细节共享屏幕。",
   "flows.actionInput.recording.recording.start.quality.option.high": "高清（1080p）",
   "flows.actionInput.recording.recording.start.quality.option.standard": "标准（720p）",
-  "flows.actionInput.recording.recording.start.upgradeRecording.hint": "选择录制视频模式并填写当前录音的标识。从现在开始加入画面，保留此前的录音。",
+  "flows.actionInput.recording.recording.start.upgradeRecording.hint":
+    "选择录制视频模式并填写当前录音的标识。从现在开始加入画面，保留此前的录音。",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "要加入画面的录音标识",
   "flows.actionInput.recording.recording.stop.call.hint": "从通话详情、通话列表或入会结果获取通话标识。",
 
@@ -5879,7 +6181,8 @@ export default {
   "flows.actionInput.sites.binding.mutate.binding.hint": "填写页面声明的绑定名称或标识，可从网站绑定详情获取。",
   "flows.actionInput.sites.binding.mutate.operation.hint": "在最后一条记录后追加一条。",
   "flows.actionInput.sites.binding.mutate.site.hint": "从网站列表获取网站标识。",
-  "flows.actionInput.sites.binding.mutate.submission.hint": "标识由 8 至 100 个字母、数字、短横线或下划线组成，同一记录重试时保持不变。",
+  "flows.actionInput.sites.binding.mutate.submission.hint":
+    "标识由 8 至 100 个字母、数字、短横线或下划线组成，同一记录重试时保持不变。",
   "flows.actionInput.sites.binding.mutate.values.hint": "按表头填写记录的文本、数字或布尔值。",
   "flows.actionInput.sites.binding.mutate.version.hint": "编辑者与发布者可指定草稿版本，默认读取当前发布版本。",
   "flows.actionInput.sites.binding.query.binding.hint": "填写页面声明的绑定名称或标识，可从网站绑定详情获取。",
@@ -5900,28 +6203,34 @@ export default {
   "flows.actionInput.sites.draft.update.baseVersion.hint": "填写修改所依据的草稿版本。",
   "flows.actionInput.sites.draft.update.files.hint": "填写新草稿的全部文件，未列出的文件将移除。",
   "flows.actionInput.sites.draft.update.files.item.content.hint": "填写文件文本，编码为 Base64 时填写编码后的内容。",
-  "flows.actionInput.sites.draft.update.files.item.driveFile.hint": "选择已有云端图片、视频或音频，草稿变动时保留该版本。",
+  "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
+    "选择已有云端图片、视频或音频，草稿变动时保留该版本。",
   "flows.actionInput.sites.draft.update.files.item.encoding.hint": "文本默认 UTF-8，非媒体二进制数据使用 Base64。",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "填写站内相对路径，如 index.html。",
   "flows.actionInput.sites.draft.update.files.item.sha256.hint": "提交时要求云端文件内容与此完全相同。",
   "flows.actionInput.sites.draft.update.put.hint": "填写要新增或替换的文件。",
   "flows.actionInput.sites.draft.update.put.item.content.hint": "填写文件文本，编码为 Base64 时填写编码后的内容。",
-  "flows.actionInput.sites.draft.update.put.item.driveFile.hint": "选择已有云端图片、视频或音频，草稿变动时保留该版本。",
+  "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
+    "选择已有云端图片、视频或音频，草稿变动时保留该版本。",
   "flows.actionInput.sites.draft.update.put.item.encoding.hint": "文本默认 UTF-8，非媒体二进制数据使用 Base64。",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "填写站内相对路径，如 index.html。",
   "flows.actionInput.sites.draft.update.put.item.sha256.hint": "提交时要求云端文件内容与此完全相同。",
   "flows.actionInput.sites.draft.update.remove.hint": "填写要删除的文件路径。",
   "flows.actionInput.sites.draft.update.settings.hint": "设置此版本的网站显示方式。",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "从支持的语言中选择。",
-  "flows.actionInput.sites.draft.update.settings.languages.hint": "按访客选择、语言偏好和默认语言依次匹配。前缀模式按语言目录提供页面，缺页时回退到默认语言。单页模式共用页面，填 null 清除声明。",
-  "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "填写 BCP 47 标签，如 en-US、fr-FR 或 ar-SA。",
+  "flows.actionInput.sites.draft.update.settings.languages.hint":
+    "按访客选择、语言偏好和默认语言依次匹配。前缀模式按语言目录提供页面，缺页时回退到默认语言。单页模式共用页面，填 null 清除声明。",
+  "flows.actionInput.sites.draft.update.settings.languages.supported.hint":
+    "填写 BCP 47 标签，如 en-US、fr-FR 或 ar-SA。",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "填写站内文件路径或 HTTPS 地址。",
-  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint": "填写站内页面路径、HTTPS 地址或工作区资源类型与标识。",
+  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
+    "填写站内页面路径、HTTPS 地址或工作区资源类型与标识。",
   "flows.actionInput.sites.draft.update.settings.theme.hint": "按名称指定主题，可覆盖十六进制颜色和字体。",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "主色",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "文字颜色",
   "flows.actionInput.sites.draft.update.site.hint": "从网站列表或创建结果获取网站标识。",
-  "flows.actionInput.sites.draft.update.upload.hint": "填写上传到云端硬盘的 UTF-8 文件标识，每行一个 JSON 文件描述对象，将替换草稿文件。",
+  "flows.actionInput.sites.draft.update.upload.hint":
+    "填写上传到云端硬盘的 UTF-8 文件标识，每行一个 JSON 文件描述对象，将替换草稿文件。",
   "flows.actionInput.sites.draft.versions.limit.hint": "默认最多 50 条。",
   "flows.actionInput.sites.draft.versions.site.hint": "从网站列表或创建结果获取网站标识。",
   "flows.actionInput.sites.file.read.site.hint": "从网站列表或创建结果获取网站标识。",
@@ -5930,12 +6239,15 @@ export default {
   "flows.actionInput.sites.part.read.start.hint": "填写读取该页面同一版本时返回的起始偏移量。",
   "flows.actionInput.sites.part.replace.site.hint": "从网站列表或创建结果获取网站标识。",
   "flows.actionInput.sites.part.replace.start.hint": "填写读取该页面同一版本时返回的起始偏移量。",
-  "flows.actionInput.sites.preview.create.publication.hint": "向发布者展示媒体修订版和受众，并生成只适用于本次审核结果的令牌。",
+  "flows.actionInput.sites.preview.create.publication.hint":
+    "向发布者展示媒体修订版和受众，并生成只适用于本次审核结果的令牌。",
   "flows.actionInput.sites.preview.create.site.hint": "从网站列表或创建结果获取网站标识。",
   "flows.actionInput.sites.preview.create.version.hint": "默认使用最新草稿版本。",
-  "flows.actionInput.sites.project.create.files.hint": "填写初稿文件。首页使用 index.html，单元格输入和计算结果须分别绑定，实时列表须声明同名绑定。",
+  "flows.actionInput.sites.project.create.files.hint":
+    "填写初稿文件。首页使用 index.html，单元格输入和计算结果须分别绑定，实时列表须声明同名绑定。",
   "flows.actionInput.sites.project.create.files.item.content.hint": "填写文件文本，编码为 Base64 时填写编码后的内容。",
-  "flows.actionInput.sites.project.create.files.item.driveFile.hint": "选择已有云端图片、视频或音频，草稿变动时保留该版本。",
+  "flows.actionInput.sites.project.create.files.item.driveFile.hint":
+    "选择已有云端图片、视频或音频，草稿变动时保留该版本。",
   "flows.actionInput.sites.project.create.files.item.encoding.hint": "文本默认 UTF-8，非媒体二进制数据使用 Base64。",
   "flows.actionInput.sites.project.create.files.item.path.hint": "填写站内相对路径，如 index.html。",
   "flows.actionInput.sites.project.create.files.item.sha256.hint": "提交时要求云端文件内容与此完全相同。",
@@ -5975,24 +6287,33 @@ export default {
   "flows.actionInput.sites.proposal.create.content.allow.hint": "表格所有者允许复制时是否可下载记录。",
   "flows.actionInput.sites.proposal.create.content.direction.hint": "输入格和新增记录表单使用读写，公式结果使用只读。",
   "flows.actionInput.sites.proposal.create.content.direction.label": "读写模式",
-  "flows.actionInput.sites.proposal.create.content.fields.hint": "默认将所有源列显示为文本，指定列时须原样填写首行表头，保留原语言。",
+  "flows.actionInput.sites.proposal.create.content.fields.hint":
+    "默认将所有源列显示为文本，指定列时须原样填写首行表头，保留原语言。",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "填写可选择的值。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint": "新增记录时由服务器填写提交人或时间，页面不能设置。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint": "按原表头识别字段，插入或移动列后仍然有效。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
+    "新增记录时由服务器填写提交人或时间，页面不能设置。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
+    "按原表头识别字段，插入或移动列后仍然有效。",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "记录是否必须包含该字段。",
   "flows.actionInput.sites.proposal.create.content.fields.item.type.hint": "默认文本类型。",
   "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint": "默认在列表和下载结果中显示。",
-  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint": "是否允许表单设置该字段，新增记录时默认允许。",
-  "flows.actionInput.sites.proposal.create.content.hint": "直接填写绑定对象，包含名称、源文件、工作表及目标单元格或区域。输入单元格用 readwrite，公式输出分别用 read。",
-  "flows.actionInput.sites.proposal.create.content.items.item.target.hint": "填写站内页面路径、HTTPS 地址或工作区资源类型与标识。",
+  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint":
+    "是否允许表单设置该字段，新增记录时默认允许。",
+  "flows.actionInput.sites.proposal.create.content.hint":
+    "直接填写绑定对象，包含名称、源文件、工作表及目标单元格或区域。输入单元格用 readwrite，公式输出分别用 read。",
+  "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
+    "填写站内页面路径、HTTPS 地址或工作区资源类型与标识。",
   "flows.actionInput.sites.proposal.create.content.items.label": "导航项列表",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "填写站内文件路径或 HTTPS 地址。",
-  "flows.actionInput.sites.proposal.create.content.name.hint": "绑定名称须在站内唯一，列表名称只用小写字母、数字和短横线，单值也可用编码的单元格引用。",
+  "flows.actionInput.sites.proposal.create.content.name.hint":
+    "绑定名称须在站内唯一，列表名称只用小写字母、数字和短横线，单值也可用编码的单元格引用。",
   "flows.actionInput.sites.proposal.create.content.operations.hint": "选择显示或编辑现有单元格、列出记录或追加新行。",
   "flows.actionInput.sites.proposal.create.content.sheet.hint": "从范围列表获取工作表标识，按区域选择目标时可省略。",
   "flows.actionInput.sites.proposal.create.content.source.hint": "从文件列表获取电子表格文件标识。",
-  "flows.actionInput.sites.proposal.create.content.target.cell.hint": "填写单个 A1 地址，如 B2，并指定固定工作表标识，仅可编辑输入格开启读写。",
-  "flows.actionInput.sites.proposal.create.content.target.hint": "单元格用地址和固定工作表标识。记录可用命名范围、表格标识，或指定区域地址、工作表名称及别名来创建随插入行调整的命名范围。",
+  "flows.actionInput.sites.proposal.create.content.target.cell.hint":
+    "填写单个 A1 地址，如 B2，并指定固定工作表标识，仅可编辑输入格开启读写。",
+  "flows.actionInput.sites.proposal.create.content.target.hint":
+    "单元格用地址和固定工作表标识。记录可用命名范围、表格标识，或指定区域地址、工作表名称及别名来创建随插入行调整的命名范围。",
   "flows.actionInput.sites.proposal.create.content.theme.hint": "按名称指定主题，可覆盖十六进制颜色和字体。",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "主色",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "文字颜色",
@@ -6003,7 +6324,8 @@ export default {
   "flows.actionInput.sites.proposal.reject.proposal.hint": "填写提议标识。",
   "flows.actionInput.sites.release.list.site.hint": "从网站列表或创建结果获取网站标识。",
   "flows.actionInput.sites.release.publish.address.hint": "默认沿用原发布地址名称，或根据网站名称生成。",
-  "flows.actionInput.sites.release.publish.confirmRepair.hint": "即使绑定需要修复也发布，修复前访客会看到该部分不可用。",
+  "flows.actionInput.sites.release.publish.confirmRepair.hint":
+    "即使绑定需要修复也发布，修复前访客会看到该部分不可用。",
   "flows.actionInput.sites.release.publish.review.hint": "使用发布预览返回的令牌，版本、媒体或受众变化后须重新预览。",
   "flows.actionInput.sites.release.publish.site.hint": "从网站列表或创建结果获取网站标识。",
   "flows.actionInput.sites.release.publish.version.hint": "默认发布最新草稿。",
@@ -6018,7 +6340,8 @@ export default {
   "flows.actionInput.todos.item.complete.skip.hint": "仅跳过本次重复，其他实例不变。",
   "flows.actionInput.todos.item.complete.steps.hint": "选择一并完成未完成步骤或保留其状态。",
   "flows.actionInput.todos.item.complete.steps.option.complete": "一并完成所有步骤",
-  "flows.actionInput.todos.item.confirm.due.hint": "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
+  "flows.actionInput.todos.item.confirm.due.hint":
+    "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "默认个人时区，只填写日期时不用指定。",
   "flows.actionInput.todos.item.confirm.expectedVersion.hint": "填写上次读取的版本，版本较旧时拒绝修改，留空不检查。",
   "flows.actionInput.todos.item.confirm.item.hint": "从待办列表获取事项标识。",
@@ -6026,7 +6349,8 @@ export default {
   "flows.actionInput.todos.item.confirm.message.hint": "任务没有其他来源时，返回包含任务卡片的这条消息。",
   "flows.actionInput.todos.item.confirm.title.hint": "用一行描述待办内容。",
   "flows.actionInput.todos.item.create.busy.hint": "共享项目任务的计划时段默认标为空闲，其他任务默认标为忙碌。",
-  "flows.actionInput.todos.item.create.due.hint": "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
+  "flows.actionInput.todos.item.create.due.hint":
+    "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
   "flows.actionInput.todos.item.create.dueTimeZone.hint": "默认个人时区，只填写日期时不用指定。",
   "flows.actionInput.todos.item.create.list.hint": "默认使用我的任务，子步骤默认沿用父项清单。",
   "flows.actionInput.todos.item.create.notes.hint": "补充待办的详细说明。",
@@ -6037,7 +6361,8 @@ export default {
   "flows.actionInput.todos.item.create.planned.timeZone.hint": "起止时区，默认个人时区。",
   "flows.actionInput.todos.item.create.proposed.hint": "建议的待办需要所有者确认后才生效。",
   "flows.actionInput.todos.item.create.related.hint": "添加的相关成员可查看、关注并收到通知。",
-  "flows.actionInput.todos.item.create.repeat.hint": "从截止日开始的 RRULE，可用 UNTIL 或 COUNT 结束，填 null 停止重复。",
+  "flows.actionInput.todos.item.create.repeat.hint":
+    "从截止日开始的 RRULE，可用 UNTIL 或 COUNT 结束，填 null 停止重复。",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "录制中的时间点，单位为毫秒。",
   "flows.actionInput.todos.item.create.source.anchor.hint": "填写资源内的位置，如纪要中的待办项。",
   "flows.actionInput.todos.item.create.source.anchor.thread.hint": "原聊天消息为回复时填写话题根消息。",
@@ -6061,7 +6386,8 @@ export default {
   "flows.actionInput.todos.item.list.starred.hint": "选是仅看星标项，选否仅看未加星标项。",
   "flows.actionInput.todos.item.list.timeZone.hint": "判断今天、逾期和截止日期的时区，默认个人时区。",
   "flows.actionInput.todos.item.list.to.hint": "配合起点筛选此时之前计划或到期的待办。",
-  "flows.actionInput.todos.item.list.view.hint": "默认列出未忽略的所有待办，可按确认状态、日期、分配、共享、星标或完成情况筛选。",
+  "flows.actionInput.todos.item.list.view.hint":
+    "默认列出未忽略的所有待办，可按确认状态、日期、分配、共享、星标或完成情况筛选。",
   "flows.actionInput.todos.item.list.view.option.assigned": "分配给我",
   "flows.actionInput.todos.item.list.view.option.open": "未完成",
   "flows.actionInput.todos.item.list.view.option.pending": "待我确认",
@@ -6073,16 +6399,19 @@ export default {
   "flows.actionInput.todos.item.review.feedback.hint": "补充待办的详细说明。",
   "flows.actionInput.todos.item.review.item.hint": "从待办列表获取事项标识。",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "仅在时段空闲时排入日程",
-  "flows.actionInput.todos.item.schedule.onlyIfFree.hint": "仅为自己尚未完成且未排期的待办安排首个工作时段。所选时段须在工作时间内且仍然空闲，并需提供待办版本号。",
+  "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
+    "仅为自己尚未完成且未排期的待办安排首个工作时段。所选时段须在工作时间内且仍然空闲，并需提供待办版本号。",
   "flows.actionInput.todos.item.schedule.end.hint": "结束时间须晚于开始时间。",
   "flows.actionInput.todos.item.schedule.expectedVersion.hint": "填写上次读取的版本，版本较旧时拒绝修改，留空不检查。",
   "flows.actionInput.todos.item.schedule.item.hint": "从待办列表获取事项标识。",
   "flows.actionInput.todos.item.schedule.start.hint": "填写本地开始时间，如 2026-11-26T14:00。",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "起止时区默认使用个人设置。",
-  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "填写上次读取的版本，版本较旧时拒绝修改，留空不检查。",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
+    "填写上次读取的版本，版本较旧时拒绝修改，留空不检查。",
   "flows.actionInput.todos.item.unschedule.item.hint": "从待办列表获取事项标识。",
   "flows.actionInput.todos.item.update.busy.hint": "计划时段是否标为忙碌。",
-  "flows.actionInput.todos.item.update.due.hint": "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
+  "flows.actionInput.todos.item.update.due.hint":
+    "填写固定日期或本地日期时间，如 2026-11-27T17:00，填 null 清除截止时间。",
   "flows.actionInput.todos.item.update.dueTimeZone.hint": "默认个人时区，只填写日期时不用指定。",
   "flows.actionInput.todos.item.update.expectedVersion.hint": "填写上次读取的版本，版本较旧时拒绝修改，留空不检查。",
   "flows.actionInput.todos.item.update.item.hint": "从待办列表获取事项标识。",
@@ -6093,7 +6422,8 @@ export default {
   "flows.actionInput.todos.item.update.position.hint": "清单或父项内的排序值，越小越靠前。",
   "flows.actionInput.todos.item.update.position.label": "排序值",
   "flows.actionInput.todos.item.update.related.hint": "填写全部相关成员，新增成员会收到通知。",
-  "flows.actionInput.todos.item.update.repeat.hint": "从截止日开始的 RRULE，可用 UNTIL 或 COUNT 结束，填 null 停止重复。",
+  "flows.actionInput.todos.item.update.repeat.hint":
+    "从截止日开始的 RRULE，可用 UNTIL 或 COUNT 结束，填 null 停止重复。",
   "flows.actionInput.todos.item.update.starred.hint": "添加或取消星标。",
   "flows.actionInput.todos.item.update.title.hint": "用一行描述待办内容。",
   "flows.actionInput.todos.list.access.list.hint": "从待办清单列表获取清单标识。",
@@ -6109,7 +6439,8 @@ export default {
 
   "flows.actionInput.translation.automatic.set.expectedVersion.hint": "读取时个人设置的版本，之前未设置则填 0。",
   "flows.actionInput.translation.automatic.set.value.hint": "开启或关闭，填 null 沿用组织默认值。",
-  "flows.actionInput.translation.document.create.callback.hint": "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.translation.document.create.callback.hint":
+    "任务完成、失败或取消时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.translation.document.create.folder.hint": "默认放在源文件夹，填 null 放在我的云端硬盘。",
   "flows.actionInput.translation.document.create.from.hint": "留空自动检测源语言。",
   "flows.actionInput.translation.document.create.from.label": "源语言",
@@ -6144,7 +6475,8 @@ export default {
   "flows.actionInput.workspace.event.list.types.label": "事件类型",
   "flows.actionInput.workspace.request.cancel.id.label": "请求标识",
   "flows.actionInput.workspace.request.get.id.label": "请求标识",
-  "flows.actionInput.workspace.request.list.inPlace.hint": "范围选“待我处理”时，只列出需要回到原处确认的请求。这些请求不会出现在常规审批列表中。",
+  "flows.actionInput.workspace.request.list.inPlace.hint":
+    "范围选“待我处理”时，只列出需要回到原处确认的请求。这些请求不会出现在常规审批列表中。",
   "flows.actionInput.workspace.request.list.inPlace.label": "仅显示需在原处确认的请求",
   "flows.actionInput.workspace.request.list.limit.label": "最多返回条数",
   "flows.actionInput.workspace.request.list.role.hint": "选择自己提交、待自己处理或已亲自处理的请求。",
@@ -6168,11 +6500,13 @@ export default {
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "个人",
   "flows.actionInput.workspace.startpage.set.target.hint": "填写应用标识，清空后继承上级设置。",
   "flows.actionInput.workspace.startpage.set.target.label": "起始应用",
-  "flows.actionInput.workspace.subscription.create.address.hint": "填写服务器能访问的 HTTPS 地址。使用内网地址需部署环境允许。",
+  "flows.actionInput.workspace.subscription.create.address.hint":
+    "填写服务器能访问的 HTTPS 地址。使用内网地址需部署环境允许。",
   "flows.actionInput.workspace.subscription.create.address.label": "接收地址",
   "flows.actionInput.workspace.subscription.create.description.hint": "写明订阅的用途，方便团队识别。",
   "flows.actionInput.workspace.subscription.create.description.label": "订阅说明",
-  "flows.actionInput.workspace.subscription.create.resource.hint": "仅推送与指定资源相关的事件，例如某个文件夹内新增文件。",
+  "flows.actionInput.workspace.subscription.create.resource.hint":
+    "仅推送与指定资源相关的事件，例如某个文件夹内新增文件。",
   "flows.actionInput.workspace.subscription.create.resource.id.label": "资源标识",
   "flows.actionInput.workspace.subscription.create.resource.label": "关联资源",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "资源类型",
@@ -6191,14 +6525,17 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.ended": "已结束",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "已暂停",
   "flows.actionInput.workspace.subscription.rotate.id.label": "订阅标识",
-  "flows.actionInput.workspace.subscription.test.callback.hint": "任务结束时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
+  "flows.actionInput.workspace.subscription.test.callback.hint":
+    "任务结束时向此 HTTPS 地址发送一次签名通知，签名密钥仅返回一次。",
   "flows.actionInput.workspace.subscription.test.callback.label": "回调地址",
   "flows.actionInput.workspace.subscription.test.id.label": "订阅标识",
-  "flows.actionInput.workspace.subscription.update.address.hint": "填写服务器能访问的 HTTPS 地址。使用内网地址需部署环境允许。",
+  "flows.actionInput.workspace.subscription.update.address.hint":
+    "填写服务器能访问的 HTTPS 地址。使用内网地址需部署环境允许。",
   "flows.actionInput.workspace.subscription.update.address.label": "接收地址",
   "flows.actionInput.workspace.subscription.update.description.label": "订阅说明",
   "flows.actionInput.workspace.subscription.update.id.label": "订阅标识",
-  "flows.actionInput.workspace.subscription.update.resource.hint": "限定为涉及指定资源的事件，例如文件夹中新建文件的事件。",
+  "flows.actionInput.workspace.subscription.update.resource.hint":
+    "限定为涉及指定资源的事件，例如文件夹中新建文件的事件。",
   "flows.actionInput.workspace.subscription.update.resource.label": "关联资源",
   "flows.actionInput.workspace.subscription.update.state.label": "订阅状态",
   "flows.actionInput.workspace.subscription.update.state.option.active": "启用",

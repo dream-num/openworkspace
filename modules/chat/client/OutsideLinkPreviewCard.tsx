@@ -2,8 +2,8 @@ import {
   CHAT_LINK_PREVIEW_IMAGE_KEY,
   CHAT_LINK_PREVIEW_IMAGES,
   chatLinkPreviewImageUrl,
-  type OutsideLinkPreview,
 } from "@open-workspace/chat-contracts";
+import type { OutsideLinkPreview } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { CopyLinkButton } from "@open-workspace/client-core/ui/CopyLinkButton";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
@@ -32,60 +32,65 @@ function safeWorkspaceImage(url: string | undefined): string | undefined {
   return CHAT_LINK_PREVIEW_IMAGE_KEY.test(key) ? url : undefined;
 }
 
-export function OutsideLinkPreviewCard({
-  preview,
-  onRemove,
-}: {
-  preview: OutsideLinkPreview;
-  onRemove?: () => void;
-}) {
+export function OutsideLinkPreviewCard({ preview, onRemove }: { preview: OutsideLinkPreview; onRemove?: () => void }) {
   const t = useT();
   const safeFavicon = safeWorkspaceImage(preview.faviconUrl);
-  const safeCover = preview.imageKey && CHAT_LINK_PREVIEW_IMAGE_KEY.test(preview.imageKey)
-    ? chatLinkPreviewImageUrl(preview.imageKey)
-    : undefined;
+  const safeCover =
+    preview.imageKey && CHAT_LINK_PREVIEW_IMAGE_KEY.test(preview.imageKey)
+      ? chatLinkPreviewImageUrl(preview.imageKey)
+      : undefined;
   const host = hostnameOf(preview.url);
   const safeHref = preview.url.startsWith("https://") ? preview.url : undefined;
 
   return (
-    <div
-      className={`ch-link-preview ow-copy-target${onRemove ? " composer" : ""}`}
-      role="group"
+    <fieldset
+      className={`ow-group ch-link-preview ow-copy-target${onRemove ? " composer" : ""}`}
       aria-label={t("chat.linkPreview.card", { title: preview.title })}
       data-testid="outside-link-preview-card"
     >
       <div className="ch-link-preview-head">
-        {safeFavicon
-          ? <img className="ch-link-preview-favicon" src={safeFavicon} alt="" width={16} height={16} draggable={false} />
-          : <Globe size={16} className="ch-link-preview-icon" aria-hidden="true" />}
-        {safeHref
-          ? (
-            <a className="ch-link-preview-title" href={safeHref} target="_blank" rel="noopener noreferrer">
-              {preview.title}
-            </a>
-          )
-          : <span className="ch-link-preview-title">{preview.title}</span>}
-        {safeHref && <CopyLinkButton url={safeHref} name={preview.title}/>}
-        {onRemove && <IconButton size="sm" icon={X} label={t("chat.linkPreview.remove")} onClick={onRemove}/>}
+        {safeFavicon ? (
+          <img className="ch-link-preview-favicon" src={safeFavicon} alt="" width={16} height={16} draggable={false} />
+        ) : (
+          <Globe size={16} className="ch-link-preview-icon" aria-hidden="true" />
+        )}
+        {safeHref ? (
+          <a className="ch-link-preview-title" href={safeHref} target="_blank" rel="noopener noreferrer">
+            {preview.title}
+          </a>
+        ) : (
+          <span className="ch-link-preview-title">{preview.title}</span>
+        )}
+        {safeHref && <CopyLinkButton url={safeHref} name={preview.title} />}
+        {onRemove && <IconButton size="sm" icon={X} label={t("chat.linkPreview.remove")} onClick={onRemove} />}
       </div>
-      {safeCover && (
-        safeHref
-          ? (
-            <a className="ch-link-preview-cover" href={safeHref} target="_blank" rel="noopener noreferrer" tabIndex={-1}>
-              <img src={safeCover} alt="" loading="lazy" draggable={false} />
-            </a>
-          )
-          : (
-            <div className="ch-link-preview-cover">
-              <img src={safeCover} alt="" loading="lazy" draggable={false} />
-            </div>
-          )
-      )}
+      {safeCover &&
+        (safeHref ? (
+          <a
+            aria-label={preview.title}
+            className="ch-link-preview-cover"
+            href={safeHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            tabIndex={-1}
+          >
+            <img src={safeCover} alt="" loading="lazy" draggable={false} />
+          </a>
+        ) : (
+          <div className="ch-link-preview-cover">
+            <img src={safeCover} alt="" loading="lazy" draggable={false} />
+          </div>
+        ))}
       {preview.description && <p className="ch-link-preview-desc">{preview.description}</p>}
       <div className="ch-link-preview-site">
         <bdi>{host}</bdi>
-        {preview.siteName && preview.siteName !== host && <> · <bdi>{preview.siteName}</bdi></>}
+        {preview.siteName && preview.siteName !== host && (
+          <>
+            {" "}
+            · <bdi>{preview.siteName}</bdi>
+          </>
+        )}
       </div>
-    </div>
+    </fieldset>
   );
 }

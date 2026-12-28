@@ -11,17 +11,24 @@ export default {
   "region.finding.outside": "迁移后，驻留策略将不再允许以下提供方：{providers}。",
   "region.finding.providers": "迁移后，组织使用的所有提供方仍符合驻留策略。",
   "region.finding.none": "没有提供方声明数据存储或处理的位置。",
-  "region.finding.transport": "本部署只运行一个区域，无法跨区域传输数据。多区域部署需要多个独立运行单元，各自拥有独立存储。",
+  "region.finding.transport":
+    "本部署只运行一个区域，无法跨区域传输数据。多区域部署需要多个独立运行单元，各自拥有独立存储。",
   "region.finding.blocked": "无法启动迁移计划：{findings}",
-  "region.policy.unknown": "此组织所属的区域 {region} 尚未在本部署中注册。运营人员注册该区域前，系统不会对组织数据执行任何操作。",
+  "region.policy.unknown":
+    "此组织所属的区域 {region} 尚未在本部署中注册。运营人员注册该区域前，系统不会对组织数据执行任何操作。",
   "region.policy.moving": "组织正在迁移至区域 {region}。切换完成前不会存储、处理或发送组织数据。",
   "region.policy.unspecified": "组织的数据驻留策略限制了发送目的地，但此操作没有指定目的地。",
-  "region.policy.send": "组织数据不可发送至{kind, select, region {区域 {target}} other {{target}}}。{outside, select, yes {驻留策略允许的目的地为 {permitted}。} other {驻留策略不允许向外部发送数据。}}",
-  "region.policy.home": "组织数据位于区域 {region}，本部署位于区域 {home}，无法在此{action, select, store {存储} other {处理}}组织数据。",
-  "region.policy.restricted": "不可在区域 {region} {action, select, store {存储} other {处理}}组织数据。驻留策略仅允许所属区域 {own}{otherRegions, select, yes {和 {permitted}} other {}}。",
-  "region.policy.unavailable": "无法检查组织数据允许{action, select, store {存储的位置} process {处理的位置} other {发送的目的地}}，操作已停止。{reason}",
+  "region.policy.send":
+    "组织数据不可发送至{kind, select, region {区域 {target}} other {{target}}}。{outside, select, yes {驻留策略允许的目的地为 {permitted}。} other {驻留策略不允许向外部发送数据。}}",
+  "region.policy.home":
+    "组织数据位于区域 {region}，本部署位于区域 {home}，无法在此{action, select, store {存储} other {处理}}组织数据。",
+  "region.policy.restricted":
+    "不可在区域 {region} {action, select, store {存储} other {处理}}组织数据。驻留策略仅允许所属区域 {own}{otherRegions, select, yes {和 {permitted}} other {}}。",
+  "region.policy.unavailable":
+    "无法检查组织数据允许{action, select, store {存储的位置} process {处理的位置} other {发送的目的地}}，操作已停止。{reason}",
   "region.operations.icu": "运行环境支持全部 {count, number} 种界面语言的格式（ICU {version}）。",
-  "region.operations.fallback": "运行环境不支持 {tags} 的格式。数字和日期将使用后备格式。请使用带完整 ICU 数据的 Node.js。",
+  "region.operations.fallback":
+    "运行环境不支持 {tags} 的格式。数字和日期将使用后备格式。请使用带完整 ICU 数据的 Node.js。",
   "region.operations.timeZones": "IANA 时区数据库版本为 {version}，包含 {count, number} 个时区。",
   "region.operations.unknownZone": "无法确定时区数据库的版本，因此不会用它制定计划。",
   "region.operations.zoneFailure": "时区数据不可靠（{reason}）。依赖这些数据的计划和截止时间处理已暂停。",

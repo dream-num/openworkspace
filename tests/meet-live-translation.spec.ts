@@ -1,12 +1,13 @@
 import { randomBytes } from "node:crypto";
 import type { TestContext } from "node:test";
-import { expect, test, type Page } from "@playwright/test";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { Transcript } from "@open-workspace/core/transcription";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track } from "../apps/api/src/rtc-media.testing.ts";
-import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { turnOnWithDefaults } from "./support/features";
+import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
 
@@ -23,13 +24,15 @@ const SAID = "Remind the team about the review on Friday.";
 async function signIn(page: Page, link: string) {
   await page.goto(link);
   await makeAdministrator(page);
-  await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+  await expect(
+    page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+  ).toBeVisible({ timeout: 60_000 });
 }
 
 async function call<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
 async function openAgent(page: Page, origin: string, name: string): Promise<{ label: string }> {
@@ -52,18 +55,27 @@ async function signUpMember(page: Page, invitationLink: string, name: string) {
 
 async function checkBarNoOverflow(page: Page, width: number, label: string) {
   if (width <= 720) await expect(page.locator(".meet-phone")).toBeVisible({ timeout: 5000 });
-  await expect.poll(async () => {
-    const metrics = await page.locator(".mc-bar").evaluate((el) => ({
-      scrollWidth: el.scrollWidth,
-      clientWidth: el.clientWidth,
-    }));
-    return metrics.scrollWidth - metrics.clientWidth;
-  }, { message: `${label} .mc-bar horizontal overflow at ${width}px`, timeout: 5000 }).toBeLessThanOrEqual(1);
+  await expect
+    .poll(
+      async () => {
+        const metrics = await page.locator(".mc-bar").evaluate((el) => ({
+          scrollWidth: el.scrollWidth,
+          clientWidth: el.clientWidth,
+        }));
+        return metrics.scrollWidth - metrics.clientWidth;
+      },
+      { message: `${label} .mc-bar horizontal overflow at ${width}px`, timeout: 5000 },
+    )
+    .toBeLessThanOrEqual(1);
 }
 
 async function translationServer() {
   const closing: (() => unknown)[] = [];
-  const fakeContext = { after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext;
+  const fakeContext = {
+    after: (close: () => unknown) => {
+      closing.push(close);
+    },
+  } as unknown as TestContext;
   const mediaSecret = randomBytes(32).toString("hex");
   const voiceSecret = randomBytes(32).toString("hex");
   const media = await mediaStandIn(fakeContext, mediaSecret, {
@@ -93,7 +105,9 @@ async function translationServer() {
   return { server, speech, model, voice, fakeContext, stop };
 }
 
-test("first run recommends the three live language features together and enables only confirmed choices", async ({ page }) => {
+test("first run recommends the three live language features together and enables only confirmed choices", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const { server, model, stop } = await translationServer();
   try {
@@ -124,17 +138,27 @@ test("first run recommends the three live language features together and enables
     await expect(captions).toBeChecked();
     await confirm.click();
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
-    const { features } = await call<{ features: { id: string; enabled: boolean; availability: { state: string } }[] }>(page, server.origin, "models.feature.list", {});
+    const { features } = await call<{ features: { id: string; enabled: boolean; availability: { state: string } }[] }>(
+      page,
+      server.origin,
+      "models.feature.list",
+      {},
+    );
     for (const id of ["transcription.live", "meet.captionTranslation", "meet.interpretation"]) {
-      expect(features.find(feature => feature.id === id)).toMatchObject({ enabled: true, availability: { state: "ready" } });
+      expect(features.find((feature) => feature.id === id)).toMatchObject({
+        enabled: true,
+        availability: { state: "ready" },
+      });
     }
-    expect(features.find(feature => feature.id === "transcription.meetings")?.enabled).toBe(false);
+    expect(features.find((feature) => feature.id === "transcription.meetings")?.enabled).toBe(false);
   } finally {
     await stop();
   }
 });
 
-test("each listener chooses a caption language and optional spoken interpretation while the kept transcript keeps the original language (HAT-68, HAT-69)", async ({ browser }, info) => {
+test("each listener chooses a caption language and optional spoken interpretation while the kept transcript keeps the original language (HAT-68, HAT-69)", async ({
+  browser,
+}, info) => {
   test.setTimeout(240_000);
   const { server, speech, model, voice, fakeContext, stop } = await translationServer();
   const hostContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -149,17 +173,36 @@ test("each listener chooses a caption language and optional spoken interpretatio
 
     // Configure speech (STT + TTS) and translator models, then enable live transcription, translation, and spoken interpretation.
     const speechConn = await call<{ id: string }>(host, server.origin, "models.connection.create", {
-      preset: "openai", name: "Speech stand-in", address: speech.url, key: SPEECH_KEY,
+      preset: "openai",
+      name: "Speech stand-in",
+      address: speech.url,
+      key: SPEECH_KEY,
     });
-    expect((await call<{ ok: boolean }>(host, server.origin, "models.connection.test", { id: speechConn.id })).ok).toBe(true);
-    await call(host, server.origin, "models.default.set", { kind: "transcription", model: { connection: speechConn.id, model: "gpt-realtime-whisper" } });
-    await call(host, server.origin, "models.default.set", { kind: "speech", model: { connection: speechConn.id, model: "tts-1" } });
+    expect((await call<{ ok: boolean }>(host, server.origin, "models.connection.test", { id: speechConn.id })).ok).toBe(
+      true,
+    );
+    await call(host, server.origin, "models.default.set", {
+      kind: "transcription",
+      model: { connection: speechConn.id, model: "gpt-realtime-whisper" },
+    });
+    await call(host, server.origin, "models.default.set", {
+      kind: "speech",
+      model: { connection: speechConn.id, model: "tts-1" },
+    });
 
     const llmConn = await call<{ id: string }>(host, server.origin, "models.connection.create", {
-      preset: "openai", name: "Translator stand-in", address: model.url, key: STUB_KEY,
+      preset: "openai",
+      name: "Translator stand-in",
+      address: model.url,
+      key: STUB_KEY,
     });
-    expect((await call<{ ok: boolean }>(host, server.origin, "models.connection.test", { id: llmConn.id })).ok).toBe(true);
-    await call(host, server.origin, "models.default.set", { kind: "translation", model: { connection: llmConn.id, model: "gpt-4.1-mini" } });
+    expect((await call<{ ok: boolean }>(host, server.origin, "models.connection.test", { id: llmConn.id })).ok).toBe(
+      true,
+    );
+    await call(host, server.origin, "models.default.set", {
+      kind: "translation",
+      model: { connection: llmConn.id, model: "gpt-4.1-mini" },
+    });
 
     const enabled = await turnOnWithDefaults(
       (id, input) => call(host, server.origin, id, input),
@@ -182,19 +225,30 @@ test("each listener chooses a caption language and optional spoken interpretatio
 
     // Invite Grace (reads Chinese captions + spoken interpretation) and Bob (speaks English via synthetic microphone).
     const graceInvite = await call<{ link: string }>(host, server.origin, "organization.invitation.create", {
-      email: "grace@example.com", role: "member", link: true,
+      email: "grace@example.com",
+      role: "member",
+      link: true,
     });
     await signUpMember(member, graceInvite.link, "Grace Hopper");
 
     const bobInvite = await call<{ link: string }>(host, server.origin, "organization.invitation.create", {
-      email: "bob@example.com", role: "member", link: true,
+      email: "bob@example.com",
+      role: "member",
+      link: true,
     });
     await signUpMember(speaker, bobInvite.link, "Bob Ross");
 
     await openAgent(host, server.origin, "Mochi");
-    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(host, server.origin, "meet.meeting.create", {
-      title: "Live translation sync", access: "open", languages: { caption: "en-US", transcription: "en-US" },
-    });
+    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(
+      host,
+      server.origin,
+      "meet.meeting.create",
+      {
+        title: "Live translation sync",
+        access: "open",
+        languages: { caption: "en-US", transcription: "en-US" },
+      },
+    );
     const link = new URL(meeting.link, server.origin).href;
 
     // Host Ada joins and enables Mochi with Take notes + Let the agent hear the room so a live transcript is kept.
@@ -231,7 +285,11 @@ test("each listener chooses a caption language and optional spoken interpretatio
     const desktopPopBox = (await popover.boundingBox())!;
     expect(desktopPopBox.x).toBeGreaterThanOrEqual(0);
     expect(desktopPopBox.x + desktopPopBox.width).toBeLessThanOrEqual(1440);
-    console.log("Translation popover at 1440×900, CSS px:", Math.round(desktopPopBox.width), Math.round(desktopPopBox.height));
+    console.log(
+      "Translation popover at 1440×900, CSS px:",
+      Math.round(desktopPopBox.width),
+      Math.round(desktopPopBox.height),
+    );
 
     const languageSelect = member.getByTestId("caption-translation-language");
     await expect(languageSelect).toBeEnabled({ timeout: 15_000 });
@@ -249,7 +307,12 @@ test("each listener chooses a caption language and optional spoken interpretatio
     // Publish Bob's synthetic microphone track over signaling so the call voice stand-in sends his English speech to STT.
     const bobCookies = await speakerContext.cookies(server.origin);
     const cookieHeader = bobCookies.map((c) => `${c.name}=${c.value}`).join("; ");
-    const syntheticJoin = (await call<{ join: JoinAnswer }>(speaker, server.origin, "meet.session.join", { code: meeting.code, clientKind: "page" })).join;
+    const syntheticJoin = (
+      await call<{ join: JoinAnswer }>(speaker, server.origin, "meet.session.join", {
+        code: meeting.code,
+        clientKind: "page",
+      })
+    ).join;
     expect(syntheticJoin.media.state).toBe("ready");
     const apiPort = Number(new URL(server.origin).port);
     const bobMicClient = await signalingClient(
@@ -260,7 +323,11 @@ test("each listener chooses a caption language and optional spoken interpretatio
     );
     await bobMicClient.ok("session.open", { grant: syntheticJoin.grant! });
     const transports = await bobMicClient.transports(device(opus));
-    await bobMicClient.ok("producer.create", { transport: transports.send, source: "microphone", rtpParameters: track(opus) });
+    await bobMicClient.ok("producer.create", {
+      transport: transports.send,
+      source: "microphone",
+      rtpParameters: track(opus),
+    });
 
     await expect.poll(() => voice.hears(syntheticJoin.participant), { timeout: 15_000 }).toBe(true);
     expect(voice.speak(syntheticJoin.participant, 1000)).toBe(1);
@@ -298,9 +365,13 @@ test("each listener chooses a caption language and optional spoken interpretatio
     await expect(member.getByTestId("caption-translation-button")).toBeFocused();
 
     // Hard invariant (AGH-197): the kept live transcript stores ONLY the original English words.
-    const found = await call<{ transcript?: string }>(host, server.origin, "transcription.transcript.find", { call: syntheticJoin.call.id });
+    const found = await call<{ transcript?: string }>(host, server.origin, "transcription.transcript.find", {
+      call: syntheticJoin.call.id,
+    });
     expect(found.transcript).toBeTruthy();
-    const transcript = await call<Transcript>(host, server.origin, "transcription.transcript.get", { transcript: found.transcript! });
+    const transcript = await call<Transcript>(host, server.origin, "transcription.transcript.get", {
+      transcript: found.transcript!,
+    });
     expect(transcript.segments.length).toBeGreaterThanOrEqual(1);
     expect(transcript.segments[0].text).toBe(SAID);
     expect(transcript.segments[0].text).not.toMatch(/zh-CN:/);
@@ -313,7 +384,11 @@ test("each listener chooses a caption language and optional spoken interpretatio
     const phonePopBox = (await popover.boundingBox())!;
     expect(phonePopBox.x).toBeGreaterThanOrEqual(0);
     expect(phonePopBox.x + phonePopBox.width).toBeLessThanOrEqual(390);
-    console.log("Translation popover at 390×844, CSS px:", Math.round(phonePopBox.width), Math.round(phonePopBox.height));
+    console.log(
+      "Translation popover at 390×844, CSS px:",
+      Math.round(phonePopBox.width),
+      Math.round(phonePopBox.height),
+    );
     await info.attach("translation-popover-phone", { body: await member.screenshot(), contentType: "image/png" });
   } finally {
     await hostContext.close();
@@ -323,21 +398,32 @@ test("each listener chooses a caption language and optional spoken interpretatio
   }
 });
 
-test("without a translator or speech model, caption translation and spoken interpretation are disabled with clear reasons (HAT-70)", async ({ page }, info) => {
+test("without a translator or speech model, caption translation and spoken interpretation are disabled with clear reasons (HAT-70)", async ({
+  page,
+}, info) => {
   test.setTimeout(180_000);
   const server = await freshServer(MODULES, "embedded", { WORKSPACE_TESTING: "1" });
   try {
     await signIn(page, server.link);
-    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(page, server.origin, "meet.meeting.create", {
-      title: "Unconfigured translation", access: "open",
-    });
+    const { meeting } = await call<{ meeting: { id: string; code: string; link: string } }>(
+      page,
+      server.origin,
+      "meet.meeting.create",
+      {
+        title: "Unconfigured translation",
+        access: "open",
+      },
+    );
     const link = new URL(meeting.link, server.origin).href;
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(link);
     await page.getByRole("button", { name: "Join now" }).click();
     await expect(page.locator(".mc-bar")).toBeVisible({ timeout: 30_000 });
 
-    for (const [width, height] of [[1440, 900], [390, 844]] as const) {
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+    ] as const) {
       await page.setViewportSize({ width, height });
       await checkBarNoOverflow(page, width, `unconfigured ${width}`);
       const button = page.getByTestId("caption-translation-button");

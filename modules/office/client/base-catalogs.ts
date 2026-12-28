@@ -3,7 +3,11 @@ import type { BaseTexts } from "./base-texts.ts";
 
 export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
   showroom: ({ showroom: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "stock", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "stock",
+    by: t.by,
     columns: [
       ["photo", t.photo, "photo", 105],
       ["stock", t.stock, { reorder: t.reorder, transit: t.transit, reserved: t.reserved, available: t.available }],
@@ -25,7 +29,11 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
     focus: [t.focus, "stock", "reorder"],
   }),
   roster: ({ roster: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "team", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "team",
+    by: t.by,
     columns: [
       ["portrait", t.portrait, "photo", 108],
       ["team", t.team, { design: t.design, studio: t.studio, research: t.research, operations: t.operations }],
@@ -46,11 +54,19 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
     focus: [t.focus, "team", "studio"],
   }),
   negatives: ({ negatives: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "rights", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "rights",
+    by: t.by,
     columns: [
       ["preview", t.preview, "photo", 112],
       ["rights", t.rights, { review: t.review, internal: t.internal, editorial: t.editorial, cleared: t.cleared }],
-      ["collection", t.collection, { architecture: t.architecture, people: t.people, energy: t.energy, objects: t.objects }],
+      [
+        "collection",
+        t.collection,
+        { architecture: t.architecture, people: t.people, energy: t.energy, objects: t.objects },
+      ],
       ["credit", t.credit, "text"],
       ["code", t.code, "text"],
     ],
@@ -67,7 +83,11 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
     focus: [t.focus, "rights", "review"],
   }),
   newsroom: ({ newsroom: t }) => ({
-    name: t.title, primary: t.primary, view: "kanban", group: "stage", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "kanban",
+    group: "stage",
+    by: t.by,
     columns: [
       ["leadImage", t.leadImage, "photo"],
       ["stage", t.stage, { pitch: t.pitch, draft: t.draft, edit: t.edit, live: t.live }],
@@ -89,10 +109,15 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
       [t.summit, "summit", "edit", "outdoors", "Ari", 16],
       [t.brew, "pour", "live", "food", "Joe", 6],
     ],
-    focus: [t.focus, "stage", "draft"], dates: ["goLive"],
+    focus: [t.focus, "stage", "draft"],
+    dates: ["goLive"],
   }),
   stacks: ({ stacks: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "status", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "status",
+    by: t.by,
     columns: [
       ["artwork", t.artwork, "photo"],
       ["status", t.status, { reserved: t.reserved, borrowed: t.borrowed, available: t.available }],
@@ -111,10 +136,15 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
       [t.colors, "swatch", "borrowed", "design", 5, "Nora", 26],
       [t.path, "trail", "reserved", "travel", 4, "Eli", null],
     ],
-    focus: [t.focus, "status", "borrowed"], dates: ["return"],
+    focus: [t.focus, "status", "borrowed"],
+    dates: ["return"],
   }),
   soundstage: ({ soundstage: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "production", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "production",
+    by: t.by,
     columns: [
       ["cover", t.cover, "photo"],
       ["production", t.production, { booked: t.booked, recorded: t.recorded, editing: t.editing, air: t.air }],
@@ -132,10 +162,15 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
       [t.valley, "summit", "air", "Eli Grey", 9, 37],
       [t.principles, "desk", "air", "Rae Bell", 3, 32],
     ],
-    focus: [t.focus, "production", "booked"], dates: ["airDate"],
+    focus: [t.focus, "production", "booked"],
+    dates: ["airDate"],
   }),
   workorders: ({ workorders: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "priority", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "priority",
+    by: t.by,
     columns: [
       ["photo", t.photo, "photo"],
       ["priority", t.priority, { urgent: t.urgent, planned: t.planned, routine: t.routine, closed: t.closed }],
@@ -154,10 +189,15 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
       [t.roof, "palm", "planned", t.drain, "water", 205, 18],
       [t.gallery, "facade", "closed", t.exterior, "building", 320, 2],
     ],
-    focus: [t.focus, "priority", "urgent"], dates: ["visit"],
+    focus: [t.focus, "priority", "urgent"],
+    dates: ["visit"],
   }),
   property: ({ property: t }) => ({
-    name: t.title, primary: t.primary, view: "gallery", group: "stage", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "gallery",
+    group: "stage",
+    by: t.by,
     columns: [
       ["photo", t.photo, "photo"],
       ["stage", t.stage, { listed: t.listed, viewing: t.viewing, offer: t.offer, sold: t.sold }],
@@ -176,6 +216,7 @@ export const catalogs: Record<string, (text: BaseTexts) => Collection> = {
       [t.house, "atrium", "viewing", "center", 1120000, "Zoe", 19],
       [t.court, "garden", "listed", "hills", 765000, "Eli", 22],
     ],
-    focus: [t.focus, "stage", "listed"], dates: ["nextVisit"],
+    focus: [t.focus, "stage", "listed"],
+    dates: ["nextVisit"],
   }),
 };

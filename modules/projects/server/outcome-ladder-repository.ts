@@ -1,8 +1,8 @@
 import type { DecisionOutcomeStepRecord } from "@open-workspace/core/outcomes-stages";
-import {
-  memoryCrossSystemOutcomes,
-  type CrossSystemOutcomesRepository,
-  type DecisionOutcomeStepFilter,
+import { memoryCrossSystemOutcomes } from "@open-workspace/server-core/outcomes-stages";
+import type {
+  CrossSystemOutcomesRepository,
+  DecisionOutcomeStepFilter,
 } from "@open-workspace/server-core/outcomes-stages";
 
 /*
@@ -25,9 +25,7 @@ export interface OutcomeLadderRepository extends OutcomeLadderStore {
   atomically<T>(work: (store: OutcomeLadderStore) => Promise<T>): Promise<T>;
 }
 
-export function outcomeLadderFromCrossSystem(
-  repo: CrossSystemOutcomesRepository | undefined,
-): OutcomeLadderRepository {
+export function outcomeLadderFromCrossSystem(repo: CrossSystemOutcomesRepository | undefined): OutcomeLadderRepository {
   return repo ?? memoryCrossSystemOutcomes();
 }
 

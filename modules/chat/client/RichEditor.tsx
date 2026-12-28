@@ -1,10 +1,15 @@
-import { Fragment, useLayoutEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type RefObject } from "react";
 import { isColorMark, namedLinks, textColors } from "@open-workspace/chat-contracts/text";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import type { ClipboardEvent, KeyboardEvent, RefObject } from "react";
 import { EmojiGlyph } from "./AnimatedEmoji";
 import type { emojiDraft } from "./emoji-draft";
 import type { RichDraft } from "./rich-draft";
 
-export interface EditorRange { start: number; end: number; direction: HTMLTextAreaElement["selectionDirection"] }
+export interface EditorRange {
+  start: number;
+  end: number;
+  direction: HTMLTextAreaElement["selectionDirection"];
+}
 
 function position(root: HTMLElement, node: Node, offset: number) {
   if (node.nodeType === Node.TEXT_NODE) return Number(node.parentElement!.dataset.at) + offset;
@@ -29,7 +34,11 @@ export function readRange(root: HTMLElement): EditorRange | undefined {
   const anchor = position(root, selection.anchorNode!, selection.anchorOffset);
   const focus = position(root, selection.focusNode!, selection.focusOffset);
   if (!Number.isFinite(anchor + focus)) return;
-  return { start: Math.min(anchor, focus), end: Math.max(anchor, focus), direction: anchor > focus ? "backward" : "forward" };
+  return {
+    start: Math.min(anchor, focus),
+    end: Math.max(anchor, focus),
+    direction: anchor > focus ? "backward" : "forward",
+  };
 }
 
 export function placeRange(root: HTMLElement, range: EditorRange) {
@@ -47,7 +56,8 @@ export function placeRange(root: HTMLElement, range: EditorRange) {
     return [root, root.childNodes.length];
   }
   root.focus();
-  const first = point(range.start), last = point(range.end);
+  const first = point(range.start),
+    last = point(range.end);
   const [anchor, focus] = range.direction === "backward" ? [last, first] : [first, last];
   window.getSelection()?.setBaseAndExtent(...anchor, ...focus);
   if (range.start === range.end) {
@@ -61,9 +71,15 @@ export function placeRange(root: HTMLElement, range: EditorRange) {
 function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"]) {
   const { text, styles, picked } = draft;
   const breaks = new Set([0, text.length]);
-  const images = new Map(slots.map(slot => [slot.start, slot.token]));
-  for (const { start, token } of slots) { breaks.add(start); breaks.add(start + token.length); }
-  for (const { start, length } of picked) { breaks.add(start); breaks.add(start + length); }
+  const images = new Map(slots.map((slot) => [slot.start, slot.token]));
+  for (const { start, token } of slots) {
+    breaks.add(start);
+    breaks.add(start + token.length);
+  }
+  for (const { start, length } of picked) {
+    breaks.add(start);
+    breaks.add(start + length);
+  }
   for (let i = 1; i < text.length; i++) if (styles[i] !== styles[i - 1]) breaks.add(i);
   for (const match of text.matchAll(/^>/gm)) {
     if (styles[match.index] !== "pre") {
@@ -88,13 +104,23 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
     const code = style.includes("`") || style === "pre";
     const link = links.get(start);
     const image = !code && images.get(start);
-    const mention = !code && picked.some(entry => entry.start === start);
+    const mention = !code && picked.some((entry) => entry.start === start);
     const color = [...style].find(isColorMark);
     const quote = !code && text[start] === ">" && (!start || text[start - 1] === "\n");
-    const value = text.slice(start, end).replace(/^[*-] /gm, (marker, at) =>
-      start + at === 0 || text[start + at - 1] === "\n" ? "• " : marker);
-    let node = <span data-at={start} data-end={end} className={mention ? "ch-mention" : quote ? "ch-quote-mark" : link ? "ch-draft-link" : undefined} title={link?.href}
-      contentEditable={image || link ? false : undefined}>{link ? link.label : image ? <EmojiGlyph value={image}/> : code ? text.slice(start, end) : value}</span>;
+    const value = text
+      .slice(start, end)
+      .replace(/^[*-] /gm, (marker, at) => (start + at === 0 || text[start + at - 1] === "\n" ? "• " : marker));
+    let node = (
+      <span
+        data-at={start}
+        data-end={end}
+        className={mention ? "ch-mention" : quote ? "ch-quote-mark" : link ? "ch-draft-link" : undefined}
+        title={link?.href}
+        contentEditable={image || link ? false : undefined}
+      >
+        {link ? link.label : image ? <EmojiGlyph value={image} /> : code ? text.slice(start, end) : value}
+      </span>
+    );
     if (code) node = <code className={style === "pre" ? "ch-code-block" : undefined}>{node}</code>;
     if (color) node = <span data-chat-color={textColors[color]}>{node}</span>;
     if (style.includes("U")) node = <u>{node}</u>;
@@ -105,13 +131,38 @@ function contents(draft: RichDraft, slots: ReturnType<typeof emojiDraft>["slots"
   });
 }
 
-export function RichEditor({ editor, draft, slots, label, disabled, controls, selected, onPaste, onKeyDown, onEdit, onBreak, onSelect, onBlur, composing }: {
-  editor: RefObject<HTMLDivElement | null>; draft: RichDraft; slots: ReturnType<typeof emojiDraft>["slots"];
-  label: string; disabled: boolean; controls?: string; selected?: string; composing: RefObject<boolean>;
-  onPaste(event: ClipboardEvent<HTMLElement>): void; onKeyDown(event: KeyboardEvent<HTMLElement>): void;
+export function RichEditor({
+  editor,
+  draft,
+  slots,
+  label,
+  disabled,
+  controls,
+  selected,
+  onPaste,
+  onKeyDown,
+  onEdit,
+  onBreak,
+  onSelect,
+  onBlur,
+  composing,
+  onComposing,
+}: {
+  editor: RefObject<HTMLDivElement | null>;
+  draft: RichDraft;
+  slots: ReturnType<typeof emojiDraft>["slots"];
+  label: string;
+  disabled: boolean;
+  controls?: string;
+  selected?: string;
+  composing: RefObject<boolean>;
+  onComposing(active: boolean): void;
+  onPaste(event: ClipboardEvent<HTMLElement>): void;
+  onKeyDown(event: KeyboardEvent<HTMLElement>): void;
   onEdit(start: number, end: number, value: string): void;
   onBreak(start: number, end: number, soft: boolean): void;
-  onSelect(range: EditorRange): void; onBlur(): void;
+  onSelect(range: EditorRange): void;
+  onBlur(): void;
 }) {
   const ime = useRef<EditorRange | undefined>(undefined);
   const [revision, reset] = useState(0);
@@ -120,11 +171,17 @@ export function RichEditor({ editor, draft, slots, label, disabled, controls, se
     function before(event: InputEvent) {
       if (event.isComposing || composing.current || !event.cancelable) return;
       const target = event.getTargetRanges()[0];
-      const range = target ? { start: position(root, target.startContainer, target.startOffset), end: position(root, target.endContainer, target.endOffset) } : readRange(root);
+      const range = target
+        ? {
+            start: position(root, target.startContainer, target.startOffset),
+            end: position(root, target.endContainer, target.endOffset),
+          }
+        : readRange(root);
       event.preventDefault();
       if (!range) return;
       if (event.inputType.startsWith("delete")) onEdit(range.start, range.end, "");
-      else if (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph") onBreak(range.start, range.end, event.inputType === "insertLineBreak");
+      else if (event.inputType === "insertLineBreak" || event.inputType === "insertParagraph")
+        onBreak(range.start, range.end, event.inputType === "insertLineBreak");
       else if (event.data !== null) onEdit(range.start, range.end, event.data);
     }
     root.addEventListener("beforeinput", before);
@@ -140,7 +197,10 @@ export function RichEditor({ editor, draft, slots, label, disabled, controls, se
     // cloneContents omits any formatting ancestor shared by the two ends of the selection.
     let ancestor: Node | null = selection.commonAncestorContainer;
     while (ancestor && ancestor !== event.currentTarget) {
-      if (ancestor instanceof HTMLElement && (["STRONG", "EM", "U", "S", "CODE"].includes(ancestor.tagName) || ancestor.dataset.chatColor)) {
+      if (
+        ancestor instanceof HTMLElement &&
+        (["STRONG", "EM", "U", "S", "CODE"].includes(ancestor.tagName) || ancestor.dataset.chatColor)
+      ) {
         const wrapper = document.createElement(ancestor.localName);
         if (ancestor.dataset.chatColor) wrapper.dataset.chatColor = ancestor.dataset.chatColor;
         wrapper.append(...box.childNodes);
@@ -149,7 +209,9 @@ export function RichEditor({ editor, draft, slots, label, disabled, controls, se
       ancestor = ancestor.parentNode;
     }
     for (const image of box.querySelectorAll("[contenteditable=false]")) {
-      image.replaceWith(draft.text.slice(Number(image.getAttribute("data-at")), Number(image.getAttribute("data-end"))));
+      image.replaceWith(
+        draft.text.slice(Number(image.getAttribute("data-at")), Number(image.getAttribute("data-end"))),
+      );
     }
     event.preventDefault();
     event.clipboardData.setData("text/plain", draft.text.slice(range.start, range.end));
@@ -158,28 +220,47 @@ export function RichEditor({ editor, draft, slots, label, disabled, controls, se
     if (event.type === "cut") onEdit(range.start, range.end, "");
   }
 
-  return <div ref={editor} className="ch-rich" role="textbox" aria-label={label} aria-multiline="true"
-    aria-disabled={disabled} contentEditable={!disabled} suppressContentEditableWarning aria-autocomplete="list"
-    aria-controls={controls} aria-activedescendant={selected} data-length={draft.text.length}
-    onKeyDown={onKeyDown} onPaste={onPaste} onBlur={onBlur} onCopy={copy} onCut={copy}
-    onSelect={event => {
-      if (composing.current) return;
-      const range = readRange(event.currentTarget);
-      if (range) onSelect(range);
-    }}
-    onCompositionStart={event => {
-      composing.current = true;
-      ime.current = readRange(event.currentTarget);
-      onBlur();
-    }}
-    onCompositionEnd={event => {
-      composing.current = false;
-      const range = ime.current;
-      ime.current = undefined;
-      reset(value => value + 1);
-      if (range) onEdit(range.start, range.end, event.data);
-    }}>
-    <span key={revision}>{contents(draft, slots)}</span>
-    {draft.text.endsWith("\n") && <br/>}
-  </div>;
+  return (
+    <div
+      tabIndex={disabled ? -1 : 0}
+      ref={editor}
+      className="ch-rich"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Inline formatting and selection ranges need a contenteditable host with textbox semantics.
+      role="textbox"
+      aria-label={label}
+      aria-multiline="true"
+      aria-disabled={disabled}
+      contentEditable={!disabled}
+      suppressContentEditableWarning
+      aria-autocomplete="list"
+      aria-controls={controls}
+      aria-activedescendant={selected}
+      data-length={draft.text.length}
+      onKeyDown={onKeyDown}
+      onPaste={onPaste}
+      onBlur={onBlur}
+      onCopy={copy}
+      onCut={copy}
+      onSelect={(event) => {
+        if (composing.current) return;
+        const range = readRange(event.currentTarget);
+        if (range) onSelect(range);
+      }}
+      onCompositionStart={(event) => {
+        onComposing(true);
+        ime.current = readRange(event.currentTarget);
+        onBlur();
+      }}
+      onCompositionEnd={(event) => {
+        onComposing(false);
+        const range = ime.current;
+        ime.current = undefined;
+        reset((value) => value + 1);
+        if (range) onEdit(range.start, range.end, event.data);
+      }}
+    >
+      <span key={revision}>{contents(draft, slots)}</span>
+      {draft.text.endsWith("\n") && <br />}
+    </div>
+  );
 }

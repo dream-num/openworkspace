@@ -5,8 +5,7 @@ import { messageLocalization, moduleMessages } from "@open-workspace/server-core
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
 
-export const chatMessages = moduleMessages(english, { "zh-CN": chinese },
-  locale => import(`./locales/${locale}.ts`));
+export const chatMessages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 export type ChatText = Awaited<ReturnType<typeof chatMessages>>;
 

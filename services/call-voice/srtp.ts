@@ -15,7 +15,12 @@ import { rtpHeaderBytes, sequenceExtender } from "./rtp.ts";
  *   test stands a sender on.
  */
 
-interface Suite { key: number; salt: number; tag: number; aead: boolean }
+interface Suite {
+  key: number;
+  salt: number;
+  tag: number;
+  aead: boolean;
+}
 const suites: Record<MediaSrtpParameters["cryptoSuite"], Suite> = {
   AES_CM_128_HMAC_SHA1_80: { key: 16, salt: 14, tag: 10, aead: false },
   AEAD_AES_128_GCM: { key: 16, salt: 12, tag: 16, aead: true },
@@ -52,8 +57,10 @@ export function srtpContext(parameters: MediaSrtpParameters): SrtpContext {
   const suite = suites[parameters.cryptoSuite];
   if (!suite) throw new SrtpKeyError("The SRTP crypto suite is not one this service has.");
   const master = Buffer.from(parameters.keyBase64, "base64");
-  if (master.byteLength !== suite.key + suite.salt) throw new SrtpKeyError(`An ${parameters.cryptoSuite} key holds ${suite.key + suite.salt} bytes.`);
-  const masterKey = master.subarray(0, suite.key), masterSalt = master.subarray(suite.key);
+  if (master.byteLength !== suite.key + suite.salt)
+    throw new SrtpKeyError(`An ${parameters.cryptoSuite} key holds ${suite.key + suite.salt} bytes.`);
+  const masterKey = master.subarray(0, suite.key),
+    masterSalt = master.subarray(suite.key);
   const key = derive(masterKey, masterSalt, 0, suite.key);
   const auth = suite.aead ? undefined : derive(masterKey, masterSalt, 1, 20);
   const salt = derive(masterKey, masterSalt, 2, suite.salt);
@@ -76,7 +83,10 @@ export function srtpContext(parameters: MediaSrtpParameters): SrtpContext {
   };
 
   // One window per source: an exit sends one, and a second would otherwise replay into the first's numbers.
-  const sources = new Map<number, { extender: ReturnType<typeof sequenceExtender>; highest: number; seen: Set<number> }>();
+  const sources = new Map<
+    number,
+    { extender: ReturnType<typeof sequenceExtender>; highest: number; seen: Set<number> }
+  >();
   const sent = new Map<number, ReturnType<typeof sequenceExtender>>();
 
   return {
@@ -84,20 +94,28 @@ export function srtpContext(parameters: MediaSrtpParameters): SrtpContext {
       const header = rtpHeaderBytes(packet);
       if (header === undefined || packet.byteLength < header + suite.tag) return undefined;
       const view = new DataView(packet.buffer, packet.byteOffset, packet.byteLength);
-      const sequence = view.getUint16(2), ssrc = view.getUint32(8);
+      const sequence = view.getUint16(2),
+        ssrc = view.getUint32(8);
       // A source is remembered only once one of its packets authenticated: forged packets under new source numbers
       // take no place, so they cannot crowd out the sender that holds the key.
       const known = sources.get(ssrc);
       const source = known ?? { extender: sequenceExtender(), highest: -1, seen: new Set<number>() };
       const index = source.extender.of(sequence);
       if (index < 0 || index <= source.highest - REPLAY_WINDOW || source.seen.has(index)) return undefined;
-      const body = packet.subarray(header, packet.byteLength - suite.tag), tag = packet.subarray(packet.byteLength - suite.tag);
+      const body = packet.subarray(header, packet.byteLength - suite.tag),
+        tag = packet.subarray(packet.byteLength - suite.tag);
       let plain: Buffer;
       if (suite.aead) {
-        const decipher = createDecipheriv(suite.key === 32 ? "aes-256-gcm" : "aes-128-gcm", key, nonce(ssrc, index), { authTagLength: suite.tag });
+        const decipher = createDecipheriv(suite.key === 32 ? "aes-256-gcm" : "aes-128-gcm", key, nonce(ssrc, index), {
+          authTagLength: suite.tag,
+        });
         decipher.setAAD(packet.subarray(0, header));
         decipher.setAuthTag(tag);
-        try { plain = Buffer.concat([decipher.update(body), decipher.final()]); } catch { return undefined; }
+        try {
+          plain = Buffer.concat([decipher.update(body), decipher.final()]);
+        } catch {
+          return undefined;
+        }
       } else {
         const expected = tagOf(packet.subarray(0, packet.byteLength - suite.tag), Math.floor(index / 65536));
         if (!timingSafeEqual(expected, tag)) return undefined;
@@ -126,12 +144,15 @@ export function srtpContext(parameters: MediaSrtpParameters): SrtpContext {
       const view = new DataView(packet.buffer, packet.byteOffset, packet.byteLength);
       const ssrc = view.getUint32(8);
       let extender = sent.get(ssrc);
-      if (!extender) sent.set(ssrc, extender = sequenceExtender());
+      if (!extender) sent.set(ssrc, (extender = sequenceExtender()));
       const index = extender.of(view.getUint16(2));
       extender.seen(index);
-      const head = packet.subarray(0, header), body = packet.subarray(header);
+      const head = packet.subarray(0, header),
+        body = packet.subarray(header);
       if (suite.aead) {
-        const cipher = createCipheriv(suite.key === 32 ? "aes-256-gcm" : "aes-128-gcm", key, nonce(ssrc, index), { authTagLength: suite.tag });
+        const cipher = createCipheriv(suite.key === 32 ? "aes-256-gcm" : "aes-128-gcm", key, nonce(ssrc, index), {
+          authTagLength: suite.tag,
+        });
         cipher.setAAD(head);
         return Buffer.concat([head, cipher.update(body), cipher.final(), cipher.getAuthTag()]);
       }

@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Baris alamat",
   "contacts.admin.allOrg": "Seluruh organisasi",
   "contacts.admin.ask": "Tanya sekretaris saya",
-  "contacts.admin.askPrompt": "Bantu saya mengatur kontak eksternal bersama. Tanyakan daftar kontak dan siapa yang dapat melihatnya, periksa duplikat, lalu tampilkan pratinjau. Tunggu konfirmasi saya sebelum menambahkan apa pun.",
+  "contacts.admin.askPrompt":
+    "Bantu saya mengatur kontak eksternal bersama. Tanyakan daftar kontak dan siapa yang dapat melihatnya, periksa duplikat, lalu tampilkan pratinjau. Tunggu konfirmasi saya sebelum menambahkan apa pun.",
   "contacts.admin.contacts.external.name": "Kontak",
   "contacts.admin.create": "Tambahkan kontak eksternal",
   "contacts.admin.csv": "Impor CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "Menambahkan {count} kontak dan melewati {duplicates} duplikat.",
   "contacts.admin.csvFile": "File CSV",
   "contacts.admin.csvInvalid": "Periksa header CSV, detail kontak, dan ukuran file, lalu coba lagi.",
-  "contacts.admin.csvLimit": "Pilih file CSV Google Kontak atau Outlook berisi maksimal 500 kontak dengan ukuran hingga 512 KiB. Pastikan siapa yang dapat melihat kontak sebelum mengimpor.",
+  "contacts.admin.csvLimit":
+    "Pilih file CSV Google Kontak atau Outlook berisi maksimal 500 kontak dengan ukuran hingga 512 KiB. Pastikan siapa yang dapat melihat kontak sebelum mengimpor.",
   "contacts.admin.csvPreview": "Pratinjau impor",
-  "contacts.admin.csvSummary": "Akan ditambahkan: {count}. Duplikat yang dilewati: {duplicates}. Maksimal lima entri ditampilkan.",
+  "contacts.admin.csvSummary":
+    "Akan ditambahkan: {count}. Duplikat yang dilewati: {duplicates}. Maksimal lima entri ditampilkan.",
   "contacts.admin.delete": "Hapus kontak eksternal",
   "contacts.admin.deleteConfirm": "Hapus kontak eksternal bersama {name}?",
   "contacts.admin.deleted": "Kontak eksternal bersama dihapus.",
   "contacts.admin.departments": "Terlihat oleh departemen berikut (kosongkan untuk seluruh organisasi)",
   "contacts.admin.edit": "Edit kontak eksternal",
-  "contacts.admin.lead": "Kelola kontak eksternal (vendor, mitra, dan klien) yang tersedia untuk seluruh organisasi di PeoplePicker dan Kontak.",
+  "contacts.admin.lead":
+    "Kelola kontak eksternal (vendor, mitra, dan klien) yang tersedia untuk seluruh organisasi di PeoplePicker dan Kontak.",
   "contacts.admin.moreContacts": "Muat kontak lainnya",
   "contacts.admin.saved": "Kontak eksternal bersama disimpan.",
   "contacts.admin.title": "Kontak eksternal bersama",
@@ -38,7 +42,8 @@ export default {
   "contacts.cancel": "Batal",
   "contacts.carddav.copied": "URL disalin",
   "contacts.carddav.copy": "Salin URL",
-  "contacts.carddav.lead": "Hubungkan Kontak Apple, Thunderbird, atau DAVx⁵ untuk Android guna menyinkronkan kontak pribadi.",
+  "contacts.carddav.lead":
+    "Hubungkan Kontak Apple, Thunderbird, atau DAVx⁵ untuk Android guna menyinkronkan kontak pribadi.",
   "contacts.carddav.title": "Sinkronisasi CardDAV",
   "contacts.carddav.url": "URL server CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -69,7 +74,8 @@ export default {
   "contacts.directory.empty": "Tidak ada anggota yang ditemukan di direktori",
   "contacts.directory.group": "Grup",
   "contacts.directory.includeDescendants": "dan subdepartemen",
-  "contacts.directory.restricted": "Administrator membatasi penelusuran direktori hanya untuk departemen yang dapat Anda akses.",
+  "contacts.directory.restricted":
+    "Administrator membatasi penelusuran direktori hanya untuk departemen yang dapat Anda akses.",
   "contacts.directory.title": "Direktori",
   "contacts.discard": "Buang perubahan",
   "contacts.discardTitle": "Buang perubahan yang belum disimpan?",
@@ -132,7 +138,8 @@ export default {
   "contacts.match": "Kolom yang cocok: {fields}",
   "contacts.merge": "Gabungkan kontak",
   "contacts.mergeAll": "Gabungkan semua",
-  "contacts.mergeConfirm": "Pertahankan {name} dan gabungkan {duplicate} ke entri ini? Detail dan sumber kedua kontak akan disimpan.",
+  "contacts.mergeConfirm":
+    "Pertahankan {name} dan gabungkan {duplicate} ke entri ini? Detail dan sumber kedua kontak akan disimpan.",
   "contacts.mergeFix.empty": "Tidak ditemukan kontak duplikat.",
   "contacts.mergeFix.merge": "Gabungkan",
   "contacts.mergeFix.title": "Gabungkan dan perbaiki",
@@ -156,7 +163,8 @@ export default {
   "contacts.other.dismissed": "Dihapus dari Kontak lainnya.",
   "contacts.other.empty": "Belum ada kontak lain",
   "contacts.other.promoted": "Ditambahkan ke kontak Anda.",
-  "contacts.other.subtitle": "Orang yang pernah Anda kirimi email atau undangan, atau yang menerima file yang Anda bagikan.",
+  "contacts.other.subtitle":
+    "Orang yang pernah Anda kirimi email atau undangan, atau yang menerima file yang Anda bagikan.",
   "contacts.other.title": "Kontak lainnya",
   "contacts.otherSource": "Kontak lainnya",
   "contacts.personal": "Buku alamat pribadi",
@@ -201,5 +209,5 @@ export default {
   "contacts.undo": "Urungkan",
   "contacts.vcard": "vCard yang diimpor",
   "contacts.video": "Video",
-  "contacts.year": "Tahun (opsional)"
+  "contacts.year": "Tahun (opsional)",
 };

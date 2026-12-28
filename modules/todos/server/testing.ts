@@ -4,11 +4,34 @@ import type { TodoListRecord, TodoRecord, TodoRepository } from "./repository.ts
 
 /* What every store of lists and to-dos does, run against each (memory here, both databases in platform/database). */
 
-const list = (id: string, change: Partial<TodoListRecord> = {}): TodoListRecord =>
-  ({ id, workspace: "default", owner: "ada", title: `List ${id}`, primary: false, version: 1, createdAt: 100, updatedAt: 100, ...change });
+const list = (id: string, change: Partial<TodoListRecord> = {}): TodoListRecord => ({
+  id,
+  workspace: "default",
+  owner: "ada",
+  title: `List ${id}`,
+  primary: false,
+  version: 1,
+  createdAt: 100,
+  updatedAt: 100,
+  ...change,
+});
 const todo = (id: string, change: Partial<TodoRecord> = {}): TodoRecord => ({
-  id, workspace: "default", list: "mine", owner: "ada", title: `To-do ${id}`, state: "open", busy: true, starred: false, position: 0, related: [], membersCanEdit: false,
-  createdBy: { kind: "person", id: "ada" }, version: 1, createdAt: 100, updatedAt: 100, ...change,
+  id,
+  workspace: "default",
+  list: "mine",
+  owner: "ada",
+  title: `To-do ${id}`,
+  state: "open",
+  busy: true,
+  starred: false,
+  position: 0,
+  related: [],
+  membersCanEdit: false,
+  createdBy: { kind: "person", id: "ada" },
+  version: 1,
+  createdAt: 100,
+  updatedAt: 100,
+  ...change,
 });
 const ids = (found: { id: string }[]) => found.map((entry) => entry.id).sort();
 
@@ -19,11 +42,20 @@ export function todoRepositoryContract(name: string, make: () => TodoRepository 
     await store.putList(list("mine", { primary: true, title: "My tasks", createdAt: 200 }));
     await store.putList(list("hers", { owner: "grace" }));
     await store.putList(list("work", { workspace: "other" }));
-    assert.deepEqual((await store.lists("default", "ada")).map((entry) => entry.id), ["mine", "work"]);
-    assert.deepEqual(await store.list("default", "mine"), list("mine", { primary: true, title: "My tasks", createdAt: 200 }));
+    assert.deepEqual(
+      (await store.lists("default", "ada")).map((entry) => entry.id),
+      ["mine", "work"],
+    );
+    assert.deepEqual(
+      await store.list("default", "mine"),
+      list("mine", { primary: true, title: "My tasks", createdAt: 200 }),
+    );
     assert.equal(await store.list("default", "nothing"), undefined);
     await store.putList(list("work", { title: "Renamed", version: 2, createdAt: 50, updatedAt: 300 }));
-    assert.deepEqual(await store.list("default", "work"), list("work", { title: "Renamed", version: 2, createdAt: 50, updatedAt: 300 }));
+    assert.deepEqual(
+      await store.list("default", "work"),
+      list("work", { title: "Renamed", version: 2, createdAt: 50, updatedAt: 300 }),
+    );
     await store.putTodo(todo("t1", { list: "work" }));
     await store.putTodo(todo("t2", { list: "mine" }));
     await store.removeList("default", "work");
@@ -36,11 +68,25 @@ export function todoRepositoryContract(name: string, make: () => TodoRepository 
   test(`${name}: a to-do is kept whole and found by owner, list, parent and whom it involves`, async () => {
     const store = await make();
     const full = todo("full", {
-      notes: "From the minutes", due: { date: "2026-11-27", time: "17:00:00", timeZone: "Asia/Tokyo" },
-      planned: { start: "2026-11-26T14:00:00", end: "2026-11-26T15:00:00", timeZone: "Asia/Tokyo" }, plannedFrom: 5_000, plannedTo: 8_600,
-      repeat: { rule: "FREQ=WEEKLY;BYDAY=FR", start: "2026-11-20T17:00:00", after: "2026-11-20T17:00:00" }, series: "first", position: 3,
-      related: ["bob"], membersCanEdit: true, assignedTo: "grace", assignedBy: "ada", source: { type: "drive.file", id: "minutes", anchor: { kind: "action", id: "a1", at: 61_000 } },
-      createdBy: { kind: "app", id: "planner", name: "Planner", for: "ada" }, completedAt: 900, completedBy: "ada", state: "done", busy: false, starred: true,
+      notes: "From the minutes",
+      due: { date: "2026-11-27", time: "17:00:00", timeZone: "Asia/Tokyo" },
+      planned: { start: "2026-11-26T14:00:00", end: "2026-11-26T15:00:00", timeZone: "Asia/Tokyo" },
+      plannedFrom: 5_000,
+      plannedTo: 8_600,
+      repeat: { rule: "FREQ=WEEKLY;BYDAY=FR", start: "2026-11-20T17:00:00", after: "2026-11-20T17:00:00" },
+      series: "first",
+      position: 3,
+      related: ["bob"],
+      membersCanEdit: true,
+      assignedTo: "grace",
+      assignedBy: "ada",
+      source: { type: "drive.file", id: "minutes", anchor: { kind: "action", id: "a1", at: 61_000 } },
+      createdBy: { kind: "app", id: "planner", name: "Planner", for: "ada" },
+      completedAt: 900,
+      completedBy: "ada",
+      state: "done",
+      busy: false,
+      starred: true,
     });
     await store.putTodo(full);
     await store.putTodo(todo("step", { parent: "full", position: 1 }));
@@ -74,7 +120,12 @@ export function todoRepositoryContract(name: string, make: () => TodoRepository 
   test(`${name}: the planned blocks of a range are those of open to-dos that overlap it`, async () => {
     const store = await make();
     const block = (id: string, from: number, to: number, change: Partial<TodoRecord> = {}) =>
-      todo(id, { planned: { start: "2026-11-26T14:00:00", end: "2026-11-26T15:00:00", timeZone: "UTC" }, plannedFrom: from, plannedTo: to, ...change });
+      todo(id, {
+        planned: { start: "2026-11-26T14:00:00", end: "2026-11-26T15:00:00", timeZone: "UTC" },
+        plannedFrom: from,
+        plannedTo: to,
+        ...change,
+      });
     await store.putTodo(block("inside", 1_000, 2_000));
     await store.putTodo(block("across", 500, 1_500));
     await store.putTodo(block("before", 0, 1_000));
@@ -90,12 +141,17 @@ export function todoRepositoryContract(name: string, make: () => TodoRepository 
   test(`${name}: what is changed together is kept together or not at all`, async () => {
     const store = await make();
     await store.putList(list("mine", { primary: true }));
-    await assert.rejects(store.atomically(async (inside) => {
-      await inside.putTodo(todo("lost"));
-      throw new Error("stop");
-    }), /stop/);
+    await assert.rejects(
+      store.atomically(async (inside) => {
+        await inside.putTodo(todo("lost"));
+        throw new Error("stop");
+      }),
+      /stop/,
+    );
     assert.equal(await store.todo("default", "lost"), undefined);
-    await store.atomically(async (inside) => { await inside.putTodo(todo("kept", { related: ["bob"] })); });
+    await store.atomically(async (inside) => {
+      await inside.putTodo(todo("kept", { related: ["bob"] }));
+    });
     assert.deepEqual(ids(await store.involving("default", "bob")), ["kept"]);
   });
 }

@@ -21,9 +21,21 @@ test("personal agent >= 24px renders composite owner circle with bottom-right Ag
 });
 
 test("the round badge is half the avatar with a 14px floor, and the face fills it", () => {
-  for (const [size, badge] of [[24, 14], [28, 14], [32, 16], [40, 20], [64, 32], [96, 48]] as const) {
+  for (const [size, badge] of [
+    [24, 14],
+    [28, 14],
+    [32, 16],
+    [40, 20],
+    [64, 32],
+    [96, 48],
+  ] as const) {
     assert.equal(badgeSizeFor(size), badge, `badge for ${size}px`);
-    const model = resolveAgentAvatarModel({ agentId: "svc-atlas", agentName: "Atlas", size, owner: { kind: "organization", name: "Acme" } });
+    const model = resolveAgentAvatarModel({
+      agentId: "svc-atlas",
+      agentName: "Atlas",
+      size,
+      owner: { kind: "organization", name: "Acme" },
+    });
     assert.equal(model.badgeSize, badge);
     assert.equal(model.badgeFaceSize, model.badgeSize);
   }

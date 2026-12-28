@@ -1,5 +1,6 @@
 import { routes } from "@open-workspace/core/api";
-import { FILE_PART_FILE_NAME_PARAMETER, FILE_PART_TYPE_PARAMETER, type FilePart } from "@open-workspace/core/file-parts";
+import { FILE_PART_FILE_NAME_PARAMETER, FILE_PART_TYPE_PARAMETER } from "@open-workspace/core/file-parts";
+import type { FilePart } from "@open-workspace/core/file-parts";
 
 /*
  * The parts of a file, for the page (OD1, decision 0093; the contract is platform/core/src/file-parts.ts): named
@@ -31,7 +32,7 @@ export interface NewPartOptions {
 }
 
 /** A `File` is a blob with a name; a bare blob has none. */
-const nameOf = (bytes: Blob & { name?: unknown }) => typeof bytes.name === "string" ? bytes.name : undefined;
+const nameOf = (bytes: Blob & { name?: unknown }) => (typeof bytes.name === "string" ? bytes.name : undefined);
 
 export function filePartsThrough(call: (path: string, init?: RequestInit) => Promise<Response>): FilePartsStore {
   return {
@@ -42,7 +43,13 @@ export function filePartsThrough(call: (path: string, init?: RequestInit) => Pro
       const fileName = options.fileName ?? nameOf(bytes);
       if (fileName) query.set(FILE_PART_FILE_NAME_PARAMETER, fileName);
       // The body is bytes whatever they are: their own type travels in the address, where the server reads it.
-      return (await call(`${routes.fileParts(id)}?${query}`, { method: "POST", headers: { "Content-Type": "application/octet-stream" }, body: bytes })).json();
+      return (
+        await call(`${routes.fileParts(id)}?${query}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/octet-stream" },
+          body: bytes,
+        })
+      ).json();
     },
   };
 }

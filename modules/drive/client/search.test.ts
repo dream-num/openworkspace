@@ -4,12 +4,12 @@ import { parseFileQuery } from "@open-workspace/core/file-query";
 import { highlighted, presetOf, presetRange, relevance, searchHref, searchOf, typedOver, wordsText } from "./search.ts";
 
 test("searchHref and searchOf keep words, filters and quoted literals in the address", () => {
-  const query = parseFileQuery("quarterly \"type:pdf\" type:spreadsheet owner:me is:starred");
+  const query = parseFileQuery('quarterly "type:pdf" type:spreadsheet owner:me is:starred');
   const href = searchHref(query);
   assert.ok(href.startsWith("#/search?q="));
   assert.deepEqual(searchOf(href.slice(1)), query);
   assert.equal(searchOf("/files"), undefined);
-  assert.equal(wordsText(query), "quarterly \"type:pdf\"");
+  assert.equal(wordsText(query), 'quarterly "type:pdf"');
 });
 
 test("typedOver replaces words and named filters while keeping active chips", () => {
@@ -41,9 +41,18 @@ test("relevance ranks exact name, prefix, other name match, then content-only ma
 });
 
 test("highlighted marks matched words without breaking surrogate pairs or expanding case folds", () => {
-  assert.deepEqual(highlighted("Quarterly plan", "quart", "en-US"), [["Quart", true], ["erly plan", false]]);
+  assert.deepEqual(highlighted("Quarterly plan", "quart", "en-US"), [
+    ["Quart", true],
+    ["erly plan", false],
+  ]);
   // Turkish dotted capital I (\u0130) folds to two UTF-16 code units in en-US; indices must stay aligned.
-  assert.deepEqual(highlighted("\u0130stanbul plan", "plan", "en-US"), [["\u0130stanbul ", false], ["plan", true]]);
-  assert.deepEqual(highlighted("\u{1F4C4} Report", "report", "en-US"), [["\u{1F4C4} ", false], ["Report", true]]);
+  assert.deepEqual(highlighted("\u0130stanbul plan", "plan", "en-US"), [
+    ["\u0130stanbul ", false],
+    ["plan", true],
+  ]);
+  assert.deepEqual(highlighted("\u{1F4C4} Report", "report", "en-US"), [
+    ["\u{1F4C4} ", false],
+    ["Report", true],
+  ]);
   assert.deepEqual(highlighted("Report", "", "en-US"), [["Report", false]]);
 });

@@ -11,10 +11,19 @@ test("every card kind is localized for the reader without revealing an unavailab
   for (const { tag } of interfaceLanguages) {
     const t = await chatTextsFor(tag);
     for (const kind of resolvedCardKinds) {
-      const preview = formatCardPreview({
-        state: "ok", ref, kind, name, owner: { id: "ada", name: "Ada", isCaller: false },
-        activity: { savedAt: 1 }, reader: { role: "viewer", canShare: false, canManage: false }, summarize: false,
-      }, t);
+      const preview = formatCardPreview(
+        {
+          state: "ok",
+          ref,
+          kind,
+          name,
+          owner: { id: "ada", name: "Ada", isCaller: false },
+          activity: { savedAt: 1 },
+          reader: { role: "viewer", canShare: false, canManage: false },
+          summarize: false,
+        },
+        t,
+      );
       assert.equal(preview.snippet, "[" + t(`chat.cardKind.${kind}`) + "] " + name);
       assert.equal(cardKindFromFileKind(kind), kind);
       if (kind === "pdf") assert.equal(preview.snippet, "[PDF] " + name);

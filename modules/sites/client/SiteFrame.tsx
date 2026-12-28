@@ -1,15 +1,31 @@
-import { useEffect, useId, useRef, useState } from "react";
-import {
-  BINDING_RECHECK_MS, BRIDGE, bindingLiveEvents, bridgeActions, FRAME_WATCH, siteResourceAddress,
-  type BindingAccess, type BindingView, type BindingWatch, type BoundExport, type BridgeAnswer, type BridgeNotice, type BridgeRequest, type SiteNavigationItem,
-} from "@open-workspace/sites-contracts";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useLiveEvents } from "@open-workspace/client-core/live";
 import { errorText } from "@open-workspace/client-core/shell";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { frameData, frameInfo, openFrame, type Frame } from "./api";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import {
+  BINDING_RECHECK_MS,
+  BRIDGE,
+  bindingLiveEvents,
+  bridgeActions,
+  FRAME_WATCH,
+  siteResourceAddress,
+} from "@open-workspace/sites-contracts";
+import type {
+  BindingAccess,
+  BindingView,
+  BindingWatch,
+  BoundExport,
+  BridgeAnswer,
+  BridgeNotice,
+  BridgeRequest,
+  SiteNavigationItem,
+} from "@open-workspace/sites-contracts";
+import { useLayoutEffect, useEffect, useId, useRef, useState } from "react";
+import { frameData, frameInfo, openFrame } from "./api";
+import type { Frame } from "./api";
 
 /*
  * A Site's page in a frame from the Site's own origin, and the workspace's half of the bridge (docs/design/sites.md,
@@ -31,7 +47,24 @@ import { frameData, frameInfo, openFrame, type Frame } from "./api";
  */
 
 /** The texts of the list and the form the bridge draws in a page, by the names its script knows them. */
-const boundTexts = ["noAccess", "unavailable", "empty", "previous", "next", "range", "download", "downloadAll", "cannotDownload", "downloaded", "submit", "sending", "submitted", "cannotSubmit", "unsaved", "trying"] as const;
+const boundTexts = [
+  "noAccess",
+  "unavailable",
+  "empty",
+  "previous",
+  "next",
+  "range",
+  "download",
+  "downloadAll",
+  "cannotDownload",
+  "downloaded",
+  "submit",
+  "sending",
+  "submitted",
+  "cannotSubmit",
+  "unsaved",
+  "trying",
+] as const;
 /** What the script fills in itself, left in place when the text is translated. */
 const filledByPage = { from: "{from}", to: "{to}", total: "{total}", records: "{records}" };
 
@@ -48,19 +81,35 @@ function save(file: BoundExport) {
 }
 
 /** The access a binding has when the visitor may no longer see the Site, or the binding left it. */
-const gone: BindingAccess = { read: false, append: false, download: false, reasons: { read: "You no longer have access to this." } };
+const gone: BindingAccess = {
+  read: false,
+  append: false,
+  download: false,
+  reasons: { read: "You no longer have access to this." },
+};
 /** How long notices about one workbook are gathered before they are sent, so that a burst of changes is read once. */
 const GATHER_MS = 250;
 
 /** What the frame shown now listens to on the live channel: the workbooks of its bindings, and what to do on a change. */
-interface Listening { changed(file: string): void; reset(): void }
+interface Listening {
+  changed(file: string): void;
+  reset(): void;
+}
 
 /** What the frame shows: the published site, or a version of the draft. */
-export interface FrameTarget { site: string; version?: number; page?: string }
+export interface FrameTarget {
+  site: string;
+  version?: number;
+  page?: string;
+}
 
 /** A language's own name, as a language menu shows it; the tag where the browser has none. */
 function languageName(tag: string) {
-  try { return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag; } catch { return tag; }
+  try {
+    return new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag;
+  } catch {
+    return tag;
+  }
 }
 
 /**
@@ -79,8 +128,20 @@ function confine(origin: string) {
   document.head.append(policy);
 }
 
-export function SiteFrame({ target, title, className, onOpened, onPick, reload = 0, ownNavigation = true }: {
-  target: FrameTarget; title: string; className?: string; onOpened?: (frame: Frame) => void; reload?: number;
+export function SiteFrame({
+  target,
+  title,
+  className,
+  onOpened,
+  onPick,
+  reload = 0,
+  ownNavigation = true,
+}: {
+  target: FrameTarget;
+  title: string;
+  className?: string;
+  onOpened?: (frame: Frame) => void;
+  reload?: number;
   onPick?: (part?: { path: string; start: number }) => void;
   /** false where the workspace draws the navigation itself, around the frame, as it does for the company home. */
   ownNavigation?: boolean;
@@ -97,37 +158,64 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
   // The language the visitor chose among the Site's, for this frame only (G8): nothing of theirs or the Site's changes.
   const [chosen, setChosen] = useState<string>();
   const opened = useRef(onOpened);
-  opened.current = onOpened;
+  useLayoutEffect(() => {
+    opened.current = onOpened;
+  }, [onOpened]);
   const texts = useRef(t);
-  texts.current = t;
+  useLayoutEffect(() => {
+    texts.current = t;
+  }, [t]);
   // The live channel is listened to while a page in the frame asked for live values, and not otherwise.
   const [live, setLive] = useState(false);
   const listening = useRef<Listening | undefined>(undefined);
-  useLiveEvents(live ? [...bindingLiveEvents] : [], (event) => { if (event.subject) listening.current?.changed(event.subject); }, () => listening.current?.reset());
+  useLiveEvents(
+    live ? [...bindingLiveEvents] : [],
+    (event) => {
+      if (event.subject) listening.current?.changed(event.subject);
+    },
+    () => listening.current?.reset(),
+  );
 
-  useEffect(() => {
-    let live = true;
-    setFailure("");
-    setFrame(undefined);
-    setStarter(undefined);
-    setNavigation([]);
-    openFrame({ ...target, ...(chosen ? { language: chosen } : {}) }).then((answer) => {
-      if (!live) return;
-      if ("starter" in answer) { setStarter(answer.starter); return; }
-      setFrame(answer);
-      opened.current?.(answer);
-    }, (error: unknown) => {
-      if (!live) return;
-      setFailure(error instanceof CapabilityRefusal && error.code === "not_configured"
-        ? texts.current("sites.originRequired") : errorText(error));
-    });
-    return () => { live = false; };
-  }, [target.site, target.version, target.page, reload, renewal, chosen]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let live = true;
+        setFailure("");
+        setFrame(undefined);
+        setStarter(undefined);
+        setNavigation([]);
+        openFrame({ ...target, ...(chosen ? { language: chosen } : {}) })
+          .then((answer) => {
+            if (!live) return;
+            if ("starter" in answer) {
+              setStarter(answer.starter);
+              return;
+            }
+            setFrame(answer);
+            opened.current?.(answer);
+          })
+          .catch((error: unknown) => {
+            if (!live) return;
+            setFailure(
+              error instanceof CapabilityRefusal && error.code === "not_configured"
+                ? texts.current("sites.originRequired")
+                : errorText(error),
+            );
+          });
+        return () => {
+          live = false;
+        };
+      }),
+    [target.site, target.version, target.page, reload, renewal, chosen],
+  );
 
   // A frame's address opens the Site for a while; a new one is asked for before it runs out.
   useEffect(() => {
     if (!frame) return;
-    const timer = window.setTimeout(() => setRenewal((count) => count + 1), Math.max(10_000, frame.expiresAt - Date.now() - 60_000));
+    const timer = window.setTimeout(
+      () => setRenewal((count) => count + 1),
+      Math.max(10_000, frame.expiresAt - Date.now() - 60_000),
+    );
     return () => window.clearTimeout(timer);
   }, [frame]);
 
@@ -183,7 +271,9 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
         }
       } catch {
         // Not knowing is not a refusal: the server is asked again on the next round, and every read asks it anyway.
-      } finally { watching = false; }
+      } finally {
+        watching = false;
+      }
     }
     const rounds = window.setInterval(() => void watch(), BINDING_RECHECK_MS);
     const visible = () => void watch();
@@ -203,7 +293,8 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
       if (!source || event.source !== source || event.origin !== "null") return;
       const request = event.data as Partial<BridgeRequest> | null;
       const port = event.ports[0];
-      if (!port || !request || request.bridge !== BRIDGE || typeof request.id !== "string" || request.ticket !== ticket) return;
+      if (!port || !request || request.bridge !== BRIDGE || typeof request.id !== "string" || request.ticket !== ticket)
+        return;
       const answer = (body: Omit<BridgeAnswer, "bridge" | "id">) => {
         port.postMessage({ bridge: BRIDGE, id: request.id, ...body });
         port.close();
@@ -229,11 +320,22 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
           const output = await frameData<unknown>(site, ticket, request.action!, request.input);
           if (!active) return;
           if (request.action === "binding.list") {
-            answer({ ok: true, output: { bindings: output as BindingView[], texts: Object.fromEntries(boundTexts.map((key) => [key, texts.current(`sites.bound.text.${key}`, filledByPage)])) } });
+            answer({
+              ok: true,
+              output: {
+                bindings: output as BindingView[],
+                texts: Object.fromEntries(
+                  boundTexts.map((key) => [key, texts.current(`sites.bound.text.${key}`, filledByPage)]),
+                ),
+              },
+            });
           } else if (request.action === "binding.export") {
             const file = output as BoundExport;
             save(file);
-            answer({ ok: true, output: { filename: file.filename, records: file.records, scope: file.scope, fields: file.fields } });
+            answer({
+              ok: true,
+              output: { filename: file.filename, records: file.records, scope: file.scope, fields: file.fields },
+            });
           } else answer({ ok: true, output });
           return;
         }
@@ -245,7 +347,10 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
         setNavigation(managed ? info.navigation : []);
         answer({ ok: true, output: info });
       } catch (error) {
-        answer({ ok: false, error: { code: error instanceof CapabilityRefusal ? error.code : "internal", message: errorText(error) } });
+        answer({
+          ok: false,
+          error: { code: error instanceof CapabilityRefusal ? error.code : "internal", message: errorText(error) },
+        });
       }
     }
     const handler = (event: MessageEvent) => void listen(event);
@@ -267,23 +372,55 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
     const ticket = new URL(frame.url).pathname.split("/")[2];
     const listen = (event: MessageEvent) => {
       const data = event.data;
-      if (!element.current || event.source !== element.current.contentWindow || event.origin !== "null" ||
-        data?.bridge !== BRIDGE || data.ticket !== ticket || data.site !== target.site) return;
+      if (
+        !element.current ||
+        event.source !== element.current.contentWindow ||
+        event.origin !== "null" ||
+        data?.bridge !== BRIDGE ||
+        data.ticket !== ticket ||
+        data.site !== target.site
+      )
+        return;
       if (data.action === "part.cancel") onPick();
       const page = target.page ?? "index.html";
       const localized = frame.info.language?.tag;
-      if (data.action === "part.pick" && (data.path === page || localized && data.path === `${localized}/${page}`) && Number.isSafeInteger(data.start) && data.start >= 0) onPick({ path: data.path, start: data.start });
+      if (
+        data.action === "part.pick" &&
+        (data.path === page || (localized && data.path === `${localized}/${page}`)) &&
+        Number.isSafeInteger(data.start) &&
+        data.start >= 0
+      )
+        onPick({ path: data.path, start: data.start });
     };
     window.addEventListener("message", listen);
     return () => window.removeEventListener("message", listen);
   }, [frame, onPick, target.site, target.page]);
 
-  if (failure) return <div className={`ss-frame-message ${className ?? ""}`} role="alert"><p>{failure}</p></div>;
-  if (starter) return <div className={`ss-frame-shell ${className ?? ""}`}>
-    <iframe className="ss-frame" title={title} srcDoc={starter} referrerPolicy="no-referrer" sandbox="allow-scripts"/>
-    <footer className="ss-published-source">{t("sites.starterPreview")}</footer>
-  </div>;
-  if (!frame) return <div className={`ss-frame-shell ${className ?? ""}`}><LoadingBar label={t("sites.opening")}/></div>;
+  if (failure)
+    return (
+      <div className={`ss-frame-message ${className ?? ""}`} role="alert">
+        <p>{failure}</p>
+      </div>
+    );
+  if (starter)
+    return (
+      <div className={`ss-frame-shell ${className ?? ""}`}>
+        <iframe
+          className="ss-frame"
+          title={title}
+          srcDoc={starter}
+          referrerPolicy="no-referrer"
+          sandbox="allow-scripts"
+        />
+        <footer className="ss-published-source">{t("sites.starterPreview")}</footer>
+      </div>
+    );
+  if (!frame)
+    return (
+      <div className={`ss-frame-shell ${className ?? ""}`}>
+        <LoadingBar label={t("sites.opening")} />
+      </div>
+    );
   const root = new URL(frame.url);
   if (picking) root.searchParams.set("pick", "1");
   confine(root.origin);
@@ -292,34 +429,78 @@ export function SiteFrame({ target, title, className, onOpened, onPick, reload =
   const banner = frame.info.announcementBanner;
   const isHomePage = !target.page || target.page === "index.html";
   const showBanner = Boolean(banner?.enabled && banner.message && (!banner.homeOnly || isHomePage));
-  return <div className={`ss-frame-shell ${className ?? ""}`}>
-    {showBanner && banner && (
-      <div className="ss-announcement-banner" role="region" aria-label={t("sites.banner.region")}
-        style={banner.color ? { backgroundColor: banner.color } : undefined}>
-        <span>{banner.message}</span>
-        {banner.linkUrl && (
-          <a href={banner.linkUrl} target={banner.linkUrl.startsWith("https://") ? "_blank" : undefined} rel="noopener noreferrer">
-            {banner.linkLabel || banner.linkUrl}
-          </a>
-        )}
-      </div>
-    )}
-    {language && language.supported.length > 1 && <div className="ss-frame-language">
-      <label htmlFor={`${frameName}-language`}>{t("sites.frameLanguage")}</label>
-      <SelectControl id={`${frameName}-language`} value={language.tag} onChange={(event) => setChosen(event.target.value)}>
-        {language.supported.map(({ tag, direction }) => <option key={tag} value={tag} lang={tag} dir={direction}>{languageName(tag)}</option>)}
-      </SelectControl>
-    </div>}
-    {ownNavigation && navigation.length > 0 && <nav className="ss-site-navigation" aria-label={t("sites.settingsNavigation")}>
-      {navigation.map(({ label, target }, index) => {
-        if ("page" in target) return <a key={index} href={siteRoot + target.page} target={frameName}>{label}</a>;
-        if ("url" in target) return <a key={index} href={target.url} target="_blank" rel="noopener noreferrer">{label}</a>;
-        const href = siteResourceAddress(target.resource);
-        return href ? <a key={index} href={href}>{label}</a> : null;
-      })}
-    </nav>}
-    <iframe ref={element} name={frameName} key={frame.url} className="ss-frame" title={title} src={root.href} referrerPolicy="no-referrer"
-      onLoad={picking ? () => element.current?.focus() : undefined} sandbox="allow-scripts"/>
-    {frame.aiNotice && <footer className="ss-published-source">{frame.aiNotice}</footer>}
-  </div>;
+  return (
+    <div className={`ss-frame-shell ${className ?? ""}`}>
+      {showBanner && banner && (
+        <section
+          className="ss-announcement-banner"
+          aria-label={t("sites.banner.region")}
+          style={banner.color ? { backgroundColor: banner.color } : undefined}
+        >
+          <span>{banner.message}</span>
+          {banner.linkUrl && (
+            <a
+              href={banner.linkUrl}
+              target={banner.linkUrl.startsWith("https://") ? "_blank" : undefined}
+              rel="noopener noreferrer"
+            >
+              {banner.linkLabel || banner.linkUrl}
+            </a>
+          )}
+        </section>
+      )}
+      {language && language.supported.length > 1 && (
+        <div className="ss-frame-language">
+          <label htmlFor={`${frameName}-language`}>{t("sites.frameLanguage")}</label>
+          <SelectControl
+            id={`${frameName}-language`}
+            value={language.tag}
+            onChange={(event) => setChosen(event.target.value)}
+          >
+            {language.supported.map(({ tag, direction }) => (
+              <option key={tag} value={tag} lang={tag} dir={direction}>
+                {languageName(tag)}
+              </option>
+            ))}
+          </SelectControl>
+        </div>
+      )}
+      {ownNavigation && navigation.length > 0 && (
+        <nav className="ss-site-navigation" aria-label={t("sites.settingsNavigation")}>
+          {navigation.map(({ label, target }, index) => {
+            if ("page" in target)
+              return (
+                <a key={index} href={siteRoot + target.page} target={frameName}>
+                  {label}
+                </a>
+              );
+            if ("url" in target)
+              return (
+                <a key={index} href={target.url} target="_blank" rel="noopener noreferrer">
+                  {label}
+                </a>
+              );
+            const href = siteResourceAddress(target.resource);
+            return href ? (
+              <a key={index} href={href}>
+                {label}
+              </a>
+            ) : null;
+          })}
+        </nav>
+      )}
+      <iframe
+        ref={element}
+        name={frameName}
+        key={frame.url}
+        className="ss-frame"
+        title={title}
+        src={root.href}
+        referrerPolicy="no-referrer"
+        onLoad={picking ? () => element.current?.focus() : undefined}
+        sandbox="allow-scripts"
+      />
+      {frame.aiNotice && <footer className="ss-published-source">{frame.aiNotice}</footer>}
+    </div>
+  );
 }

@@ -1,16 +1,22 @@
-import { clickOnceWhilePending } from "./support/pending-action";
-import { setTimeout as pause } from "node:timers/promises";
-import { checkSecretaryDelivery, followSecretary, startSecretary, verifySecretaryOutputs } from "./support/secretary-harness";
 import { readFile } from "node:fs/promises";
-import { deviceVoices, voiceFixture } from "./support/device-voices";
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
-import { fullscreenIcon } from "./support/fullscreen";
+import { setTimeout as pause } from "node:timers/promises";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { expectReadableHover } from "./support/contrast";
+import { deviceVoices, voiceFixture } from "./support/device-voices";
+import { turnOff, turnOnWithDefaults } from "./support/features";
+import { fullscreenIcon } from "./support/fullscreen";
+import { resetPreferences, setLanguage } from "./support/localization";
 import { synthesizedMicrophone } from "./support/microphone";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { clickOnceWhilePending } from "./support/pending-action";
+import {
+  checkSecretaryDelivery,
+  followSecretary,
+  startSecretary,
+  verifySecretaryOutputs,
+} from "./support/secretary-harness";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
-import { turnOff, turnOnWithDefaults } from "./support/features";
-import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext } from "./support/workspace";
 
 /*
@@ -31,7 +37,11 @@ import { SERVER, saved, startEmpty, tool, openDriveDocument, expectPageContext }
 let stub: Awaited<ReturnType<typeof startModelStub>>;
 let connection: string;
 const script = (responses: object[]) =>
-  fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses }) });
+  fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses }),
+  });
 async function capability(request: APIRequestContext, id: string, input: object = {}) {
   const response = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
   return { status: response.status(), body: await response.json() };
@@ -46,31 +56,54 @@ const ok = (request: APIRequestContext) => async (id: string, input: object) => 
 const VOICE_FEATURES = ["copilot.dictation", "models.tidying", "copilot.answersAloud"];
 /** Leaves the profile and the policy as a deployment starts. */
 async function cleanProfile(request: APIRequestContext) {
-  await capability(request, "copilot.profile.update", { scope: "person", items: { name: null, language: null, style: null, instructions: null } });
+  await capability(request, "copilot.profile.update", {
+    scope: "person",
+    items: { name: null, language: null, style: null, instructions: null },
+  });
   for (const key of ["copilot.profile.style", "copilot.policy", "copilot.profile.name"]) {
-    const settings = (await capability(request, "admin.setting.list", { scope: "organization" })).body as { key: string; own?: { version: number; value?: unknown; lock?: string } }[];
+    const settings = (await capability(request, "admin.setting.list", { scope: "organization" })).body as {
+      key: string;
+      own?: { version: number; value?: unknown; lock?: string };
+    }[];
     const own = settings.find((setting) => setting.key === key)?.own;
-    if (own && (own.value !== undefined || own.lock)) await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: own.version });
+    if (own && (own.value !== undefined || own.lock))
+      await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: own.version });
   }
 }
 
 /** Sets an organization's value of a setting, as Admin does, with the version it reads first. */
 async function setForOrganization(request: APIRequestContext, key: string, value: unknown, lock?: string) {
-  const settings = (await capability(request, "admin.setting.list", { scope: "organization" })).body as { key: string; own?: { version: number } }[];
-  const changed = await capability(request, "admin.setting.change", { key, value, ...(lock ? { lock } : {}), expectedVersion: settings.find((setting) => setting.key === key)?.own?.version ?? 0 });
+  const settings = (await capability(request, "admin.setting.list", { scope: "organization" })).body as {
+    key: string;
+    own?: { version: number };
+  }[];
+  const changed = await capability(request, "admin.setting.change", {
+    key,
+    value,
+    ...(lock ? { lock } : {}),
+    expectedVersion: settings.find((setting) => setting.key === key)?.own?.version ?? 0,
+  });
   expect(changed.status, JSON.stringify(changed.body)).toBe(200);
 }
 async function cleanConversations(request: APIRequestContext) {
-  for (const session of (await capability(request, "copilot.session.list", { limit: 100 })).body as { id: string }[]) await capability(request, "copilot.session.remove", { id: session.id });
+  for (const session of (await capability(request, "copilot.session.list", { limit: 100 })).body as { id: string }[])
+    await capability(request, "copilot.session.remove", { id: session.id });
 }
 
 test.beforeAll(async ({ request }) => {
   stub = await startModelStub();
-  const made = await capability(request, "models.connection.create", { preset: "openai-compatible", name: "Copilot stand-in", address: stub.url, key: STUB_KEY });
+  const made = await capability(request, "models.connection.create", {
+    preset: "openai-compatible",
+    name: "Copilot stand-in",
+    address: stub.url,
+    key: STUB_KEY,
+  });
   expect(made.status).toBe(200);
   connection = made.body.id;
   await capability(request, "models.connection.test", { id: connection });
-  expect((await capability(request, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } })).status).toBe(200);
+  expect(
+    (await capability(request, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } })).status,
+  ).toBe(200);
   // A default is only proposed (decision 0054): Copilot and the fixture's tool it calls are turned on with it.
   await turnOnWithDefaults(ok(request), ["copilot.assistant", "modelsfixture.summaries"]);
 });
@@ -112,7 +145,9 @@ test("Ask follows changes to the conversation feature when returning from Admin"
   await expect(button).toHaveAttribute("aria-pressed", "false");
 });
 
-test("Full Copilot opens straight into chat and returns to the original side panel with the draft", async ({ page }) => {
+test("Full Copilot opens straight into chat and returns to the original side panel with the draft", async ({
+  page,
+}) => {
   await page.goto("/#/files");
   const side = await openPanel(page);
   const original = page.url();
@@ -152,7 +187,10 @@ test("Full Copilot opens straight into chat and returns to the original side pan
   await expect(composer(page)).toHaveValue(draft);
 });
 
-test("the secretary offers only approved personal model services and clears the key on provider change", async ({ page, request }) => {
+test("the secretary offers only approved personal model services and clears the key on provider change", async ({
+  page,
+  request,
+}) => {
   await setForOrganization(request, "models.policy.memberKeys", ["text", "everyone", "provider:grok", "provider:qwen"]);
   try {
     await page.goto("/#/files");
@@ -216,41 +254,70 @@ test("an empty board is not a completed diagram and the editor remains available
     { text: "The board is still empty." },
     { text: "The board is still empty." },
   ]);
-  const transport = { agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"), read: ok(request), pause };
-  const start = await startSecretary(transport, "《Dispatch diagram》 用白板可编辑节点画一张流程，收单后分配，最后验收。不要发布。", "board-" + Date.now());
+  const transport = {
+    agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"),
+    read: ok(request),
+    pause,
+  };
+  const start = await startSecretary(
+    transport,
+    "《Dispatch diagram》 用白板可编辑节点画一张流程，收单后分配，最后验收。不要发布。",
+    "board-" + Date.now(),
+  );
   await followSecretary(transport, start.id);
   const check = await ok(request)("copilot.run.read", { id: start.id, expectedFiles: [{ name, kind: "board" }] });
   expect(check.run).toMatchObject({ state: "done", taskOutcome: "partial", missing: [0] });
-  const requests = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json())
-    .filter((entry: { messages?: unknown[] }) => entry.messages);
+  const requests = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()).filter(
+    (entry: { messages?: unknown[] }) => entry.messages,
+  );
   expect(requests[1].tools).toContain("office_board_add");
 });
 
-test("a failed save keeps the other card and gives a localized recovery step (COP-09, AGF-019)", async ({ page, request }) => {
+test("a failed save keeps the other card and gives a localized recovery step (COP-09, AGF-019)", async ({
+  page,
+  request,
+}) => {
   const name = "Delivery review";
   await script([
     { toolCalls: [{ name: "office_document_create", arguments: { kind: "base", name } }] },
     { toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows: [["=SUM(A1:A2)"]] } }] },
     { text: "Only the smart table was saved." },
   ]);
-  const transport = { agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"), read: ok(request), pause };
-  const start = await startSecretary(transport, "Create a smart table and a spreadsheet called Delivery review.", "partial-" + Date.now());
+  const transport = {
+    agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"),
+    read: ok(request),
+    pause,
+  };
+  const start = await startSecretary(
+    transport,
+    "Create a smart table and a spreadsheet called Delivery review.",
+    "partial-" + Date.now(),
+  );
   const result = await followSecretary(transport, start.id);
-  const saved = result.run.steps.find(step => step.outputFile)?.outputFile;
+  const saved = result.run.steps.find((step) => step.outputFile)?.outputFile;
   expect(saved).toBeTruthy();
   expect(verifySecretaryOutputs(result, [saved!]).passed).toBe(false);
   const readback = await tool(request, "copilot_run_read", {
-    id: start.id, expectedFiles: [{ name, kind: "base" }, { name, kind: "sheet" }],
+    id: start.id,
+    expectedFiles: [
+      { name, kind: "base" },
+      { name, kind: "sheet" },
+    ],
   });
   expect(readback.run).toMatchObject({
-    taskOutcome: "partial", missing: [1], recovery: { code: "invalid_input", nextAction: "correct_input", safeToReplay: false },
+    taskOutcome: "partial",
+    missing: [1],
+    recovery: { code: "invalid_input", nextAction: "correct_input", safeToReplay: false },
   });
   await page.goto("/#/copilot");
   await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
   const turn = page.locator('.cp-turn[data-run="' + start.id + '"]');
   await expect(turn.locator(".cp-recovery")).toContainText("Some files were saved");
   await expect(turn.locator(".cp-recovery")).toContainText("The total in row 1, column 1 includes itself");
-  await expect(turn.locator('.cp-output[data-kind="base"] a.cp-output-open')).toHaveAttribute("href", "#/file/" + saved);
+  await expect(turn.locator('.cp-output[data-kind="base"] a.cp-output-open')).toHaveAttribute(
+    "href",
+    "#/file/" + saved,
+  );
   await expect(turn.locator(".cp-output")).toHaveCount(1);
   await turn.screenshot({ path: test.info().outputPath("recovery-desktop.png") });
   try {
@@ -265,23 +332,42 @@ test("a failed save keeps the other card and gives a localized recovery step (CO
   } finally {
     await resetPreferences({ request });
   }
-  expect(await turn.locator(".cp-recovery").evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+  expect(await turn.locator(".cp-recovery").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(
+    true,
+  );
 });
 
-test("same-name smart table and spreadsheet cards open their own native files (COP-09, T1)", async ({ page, request }) => {
+test("same-name smart table and spreadsheet cards open their own native files (COP-09, T1)", async ({
+  page,
+  request,
+}) => {
   const name = "Paired stock counts";
-  const base = { fields: [{ name: "Code" }, { name: "Qty", type: "number" }], records: [{ values: { Code: "0009", Qty: 3 } }] };
+  const base = {
+    fields: [{ name: "Code" }, { name: "Qty", type: "number" }],
+    records: [{ values: { Code: "0009", Qty: 3 } }],
+  };
   await script([
     { toolCalls: [{ name: "office_document_create", arguments: { kind: "base", name, base } }] },
     { toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows: [[3, 2, "=A1+B1"]] } }] },
     { text: "Saved both files." },
   ]);
-  const transport = { agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"), read: ok(request), pause };
-  const started = await startSecretary(transport, "Create a smart table and a spreadsheet, both named Paired stock counts.", "paired-" + Date.now());
+  const transport = {
+    agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"),
+    read: ok(request),
+    pause,
+  };
+  const started = await startSecretary(
+    transport,
+    "Create a smart table and a spreadsheet, both named Paired stock counts.",
+    "paired-" + Date.now(),
+  );
   const result = await followSecretary(transport, started.id);
-  const expected = [{ name, kind: "base", minimumItems: 1 }, { name, kind: "sheet" }];
+  const expected = [
+    { name, kind: "base", minimumItems: 1 },
+    { name, kind: "sheet" },
+  ];
   const ids: Record<string, string> = {};
-  const check = await checkSecretaryDelivery(transport, result, expected, async files => {
+  const check = await checkSecretaryDelivery(transport, result, expected, async (files) => {
     const entries = await tool(request, "drive_file_list", { ids: files });
     for (const file of entries) ids[file.kind] = file.id;
     const table = await tool(request, "office_base_read", { id: ids.base });
@@ -297,7 +383,10 @@ test("same-name smart table and spreadsheet cards open their own native files (C
   const turn = page.locator('.cp-turn[data-run="' + started.id + '"]');
   await expect(turn.locator(".cp-output")).toHaveCount(2);
   for (const [kind, id] of Object.entries(ids)) {
-    await expect(turn.locator('.cp-output[data-kind="' + kind + '"] a.cp-output-open')).toHaveAttribute("href", "#/file/" + id);
+    await expect(turn.locator('.cp-output[data-kind="' + kind + '"] a.cp-output-open')).toHaveAttribute(
+      "href",
+      "#/file/" + id,
+    );
   }
   await expect(turn.locator('.cp-output[data-kind="base"] .cp-output-record > span')).toHaveText(["0009", "3"]);
   await turn.screenshot({ path: test.info().outputPath("paired-cards.png") });
@@ -306,19 +395,29 @@ test("same-name smart table and spreadsheet cards open their own native files (C
 test("a smart table started via MCP opens from the saved conversation (COP-09, T1)", async ({ page, request }) => {
   const name = "Stock audit";
   const plan = [{ name, kind: "base" }];
-  const base = { fields: [{ name: "Code" }, { name: "Qty", type: "number" }], records: [{ values: { Code: "0007", Qty: 0 } }] };
+  const base = {
+    fields: [{ name: "Code" }, { name: "Qty", type: "number" }],
+    records: [{ values: { Code: "0007", Qty: 0 } }],
+  };
   await script([
     { toolCalls: [{ name: "office_document_create", arguments: { kind: "base", name, base } }] },
     { text: "Saved." },
   ]);
   const transport = {
     agent: (name: string, input: object) => tool(request, name, input, SERVER, "/agent"),
-    read: ok(request), pause,
+    read: ok(request),
+    pause,
   };
-  const started = await startSecretary(transport, "Create a smart table called Stock audit with Code 0007 and Qty 0.", "stock-" + Date.now());
+  const started = await startSecretary(
+    transport,
+    "Create a smart table called Stock audit with Code 0007 and Qty 0.",
+    "stock-" + Date.now(),
+  );
   const result = await followSecretary(transport, started.id);
   const found = await tool(request, "drive_file_lookup", { query: name });
-  const files = found.files.filter((file: { name: string; kind: string }) => file.name === name && file.kind === "base");
+  const files = found.files.filter(
+    (file: { name: string; kind: string }) => file.name === name && file.kind === "base",
+  );
   expect(files).toHaveLength(1);
   const id = files[0].id;
   expect(verifySecretaryOutputs(result, [id]).passed).toBe(true);
@@ -328,7 +427,10 @@ test("a smart table started via MCP opens from the saved conversation (COP-09, T
     return saved === id;
   });
   expect(check.passed).toBe(true);
-  const incomplete = await tool(request, "copilot_run_read", { id: started.id, expectedFiles: [...plan, { name, kind: "doc" }] });
+  const incomplete = await tool(request, "copilot_run_read", {
+    id: started.id,
+    expectedFiles: [...plan, { name, kind: "doc" }],
+  });
   expect(incomplete.run).toMatchObject({ taskOutcome: "partial", verified: [id], missing: [1] });
   await page.goto("/#/copilot");
   await page.locator(".cp-history li").filter({ hasText: name }).first().locator("button").first().click();
@@ -342,7 +444,7 @@ test("On a phone the navigation opens settings and the return control stays visi
   await page.goto("/#/copilot");
   const main = page.locator(".cp-main");
   await expect(main.getByRole("textbox", { name: /^Ask / })).toBeInViewport();
-  expect(await main.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect(await main.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   await test.info().attach("copilot-phone", { body: await page.screenshot(), contentType: "image/png" });
   await expect(main.getByRole("combobox", { name: "Copilot workspace tools" })).toHaveCount(0);
   await main.getByRole("button", { name: "Add to prompt" }).click();
@@ -364,7 +466,15 @@ test("On a phone the navigation opens settings and the return control stays visi
 });
 
 async function budget(request: APIRequestContext, page: Page) {
-  const book = await tool(request, "office_document_create", { kind: "sheet", name: "Budget", rows: [["Item", "Cost"], ["Rent", 1000], ["Food", 300]] });
+  const book = await tool(request, "office_document_create", {
+    kind: "sheet",
+    name: "Budget",
+    rows: [
+      ["Item", "Cost"],
+      ["Rent", 1000],
+      ["Food", 300],
+    ],
+  });
   await page.goto(`/#/file/${book.id}`);
   await expect(page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible();
   return book.id as string;
@@ -388,11 +498,19 @@ test("Sites home offers an editable AI starter and keeps an unfinished request",
 
 test("sending a selected Site heading revises only that element in the draft", async ({ page, request }) => {
   const html = "<main><h1>Schedule</h1><p>Schedule</p></main>";
-  const { id: site, version } = await tool(request, "sites_project_create", { name: "Workshop", files: [{ path: "index.html", content: html }] });
-  const path = "index.html", start = html.indexOf("<h1>");
+  const { id: site, version } = await tool(request, "sites_project_create", {
+    name: "Workshop",
+    files: [{ path: "index.html", content: html }],
+  });
+  const path = "index.html",
+    start = html.indexOf("<h1>");
   await script([
     { toolCalls: [{ name: "sites_part_read", arguments: { site, path, version, start } }] },
-    { toolCalls: [{ name: "sites_part_replace", arguments: { site, path, baseVersion: version, start, html: "<h1>Agenda</h1>" } }] },
+    {
+      toolCalls: [
+        { name: "sites_part_replace", arguments: { site, path, baseVersion: version, start, html: "<h1>Agenda</h1>" } },
+      ],
+    },
     { text: "Updated the heading." },
   ]);
   await page.goto(`/#/file/${site}`);
@@ -410,18 +528,33 @@ test("sending a selected Site heading revises only that element in the draft", a
   const output = panel(page).locator('.cp-output[data-kind="site"]');
   await expect(output.locator("a")).toHaveAttribute("href", "#/file/" + site);
   await expect(output.locator("img.file-cover")).toHaveAttribute("src", new RegExp(site));
-  expect((await tool(request, "sites_file_read", { site, path })).content).toBe("<main><h1>Agenda</h1><p>Schedule</p></main>");
+  expect((await tool(request, "sites_file_read", { site, path })).content).toBe(
+    "<main><h1>Agenda</h1><p>Schedule</p></main>",
+  );
 });
 
-test("the phone Sites editor docks Copilot, selects a cell by its address and remembers closing the panel", async ({ page, request }) => {
+test("the phone Sites editor docks Copilot, selects a cell by its address and remembers closing the panel", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  const book = await tool(request, "office_document_create", { kind: "sheet", name: "Quote input", rows: [["Quantity"], [7]] });
+  const book = await tool(request, "office_document_create", {
+    kind: "sheet",
+    name: "Quote input",
+    rows: [["Quantity"], [7]],
+  });
   const inventory = await tool(request, "office_range_list", { id: book.id });
   const reference = [book.id, inventory.sheets[0].id, "A2"].map(encodeURIComponent).join(":");
-  const { id } = await tool(request, "sites_project_create", { name: "Quote", files: [
-    { path: "index.html", content: `<main><h1>Quote</h1><input type="number" data-univer-cell-model="${reference}"></main>` },
-    { path: "terms.html", content: "<h1>Terms</h1>" },
-  ] });
+  const { id } = await tool(request, "sites_project_create", {
+    name: "Quote",
+    files: [
+      {
+        path: "index.html",
+        content: `<main><h1>Quote</h1><input type="number" data-univer-cell-model="${reference}"></main>`,
+      },
+      { path: "terms.html", content: "<h1>Terms</h1>" },
+    ],
+  });
   await page.goto(`/#/file/${id}`);
   const side = panel(page);
   const canvas = page.frameLocator("iframe.ss-frame");
@@ -454,7 +587,11 @@ test("the phone Sites editor docks Copilot, selects a cell by its address and re
 });
 
 test("sharing opens a read-only permission review as an unsent draft", async ({ page, request }) => {
-  const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Review access", text: "Private notes" });
+  const { id } = await tool(request, "office_document_create", {
+    kind: "doc",
+    name: "Review access",
+    text: "Private notes",
+  });
   await page.goto(`/#/file/${id}`);
   const ask = async () => {
     await page.getByRole("button", { name: "Share", exact: true }).click();
@@ -478,15 +615,24 @@ test("sharing opens a read-only permission review as an unsent draft", async ({ 
   await composer(page).fill(draft);
   await composer(page).press("Enter");
   await expect(panel(page).getByText("Review recorded.", { exact: true })).toBeVisible();
-  const requests = await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { messages?: unknown[] }[];
+  const requests = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
+    messages?: unknown[];
+  }[];
   const sent = JSON.stringify(requests.map((entry) => entry.messages));
   expect(sent).toContain("This is a read-only review");
   expect(sent).toContain(id);
   expect(sent).not.toContain("Private notes");
 });
 
-test("desktop Docs uses the measured Gemini panel and a narrow window keeps the full-width panel", async ({ page, request }) => {
-  const doc = await tool(request, "office_document_create", { kind: "doc", name: "Meeting notes", text: "Plan the agenda." });
+test("desktop Docs uses the measured Gemini panel and a narrow window keeps the full-width panel", async ({
+  page,
+  request,
+}) => {
+  const doc = await tool(request, "office_document_create", {
+    kind: "doc",
+    name: "Meeting notes",
+    text: "Plan the agenda.",
+  });
   await page.setViewportSize({ width: 1868, height: 1041 });
   await page.goto(`/#/file/${doc.id}`);
   const side = await openPanel(page);
@@ -546,7 +692,11 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(inSlides.getByRole("button", { name: "Send", exact: true })).toHaveCSS("height", "32px");
   await expect(inSlides.locator(".cp-composer")).toHaveCSS("width", "326px");
 
-  const smart = await tool(request, "office_document_create", { kind: "smartdoc", name: "Project brief", text: "# Brief" });
+  const smart = await tool(request, "office_document_create", {
+    kind: "smartdoc",
+    name: "Project brief",
+    text: "# Brief",
+  });
   await page.goto(`/#/file/${smart.id}`);
   await expect(inSlides).toHaveCSS("width", "360px");
   await expect(page.locator("#root")).toHaveCSS("margin-right", "0px");
@@ -554,7 +704,10 @@ test("desktop Sheets and Slides use the same measured panel as Docs", async ({ p
   await expect(page.locator(".univer-host")).toHaveCSS("margin-right", "368px");
 });
 
-test("the composer follows pages silently and only shows a pinned project across pages and history (COP-03, COP-12)", async ({ page, request }) => {
+test("the composer follows pages silently and only shows a pinned project across pages and history (COP-03, COP-12)", async ({
+  page,
+  request,
+}) => {
   const title = "Launch plans and milestones for the spring product announcement";
   const project = await ok(request)("projects.project.create", { title });
   const other = await ok(request)("projects.project.create", { title: "Q4 review" });
@@ -562,7 +715,7 @@ test("the composer follows pages silently and only shows a pinned project across
     await page.goto("/#/projects/p/" + project.id);
     await expect(page.getByTestId("goal-dashboard-title")).toHaveText(title);
     const side = await openPanel(page);
-    const source = side.locator(".cp-context[role=status]");
+    const source = side.locator(".cp-context").filter({ has: page.getByRole("status") });
     await expect(side.locator(".cp-dock .cp-context, .cp-source-bar")).toHaveCount(0);
     await expect(side.getByRole("button", { name: "Pin context" })).toHaveCount(0);
     await expect(side.getByText("Summarize this project", { exact: true })).toBeVisible();
@@ -570,21 +723,27 @@ test("the composer follows pages silently and only shows a pinned project across
     const tools = side.getByRole("button", { name: "Tools", exact: true });
     await tools.click();
     await expect(source).toHaveAttribute("title", "Project · " + title);
-    expect(await source.locator("span").evaluate(node => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === "ellipsis")).toBe(true);
+    expect(
+      await source
+        .locator("span")
+        .evaluate((node) => node.scrollWidth > node.clientWidth && getComputedStyle(node).textOverflow === "ellipsis"),
+    ).toBe(true);
     await side.getByRole("menuitem", { name: "Pin context" }).click();
     await expect(side.locator(".cp-composer .cp-source-bar")).toContainText("Pinned · " + title);
     await expect(side.locator(".cp-notice .cp-context")).toHaveCount(0);
     await page.goto("/#/projects/p/" + other.id);
     await expect(page.getByTestId("goal-dashboard-title")).toHaveText(other.title);
     await expect(source).toHaveText("Pinned · " + title);
-    const start = page.waitForRequest(req => req.url().endsWith("/copilot.run.start"));
+    const start = page.waitForRequest((req) => req.url().endsWith("/copilot.run.start"));
     await script([{ text: "Ready." }]);
     await composer(page).fill("Review the milestone plan.");
     await composer(page).press("Enter");
     const input = (await start).postDataJSON();
     expect(input.pinContext).toBe(true);
     expect(input.context.resources).toMatchObject([{ id: project.id }]);
-    expect(input.context.contentRefs).toMatchObject([{ capability: "projects.project.get", input: { projectId: project.id } }]);
+    expect(input.context.contentRefs).toMatchObject([
+      { capability: "projects.project.get", input: { projectId: project.id } },
+    ]);
     expect(JSON.stringify(input.context)).not.toContain(title);
     await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
     await side.getByRole("button", { name: "New conversation" }).click();
@@ -595,7 +754,8 @@ test("the composer follows pages silently and only shows a pinned project across
     await side.getByRole("button", { name: "Unpin" }).click();
     await expectPageContext(side, "Project · " + other.title);
   } finally {
-    for (const projectId of [project.id, other.id]) await capability(request, "projects.project.archive", { projectId });
+    for (const projectId of [project.id, other.id])
+      await capability(request, "projects.project.archive", { projectId });
   }
 });
 
@@ -621,7 +781,7 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   const menu = composer.getByRole("menu", { name: "Add to prompt" });
   const field = composer.getByRole("textbox");
   const reads: string[] = [];
-  page.on("request", event => {
+  page.on("request", (event) => {
     if (event.url().endsWith("/capabilities/todos.item.list")) reads.push(event.url());
   });
   await field.fill("What do I need to finish this week?");
@@ -630,14 +790,18 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await menu.getByRole("menuitem", { name: "Apps", exact: true }).click();
   const tasks = menu.getByRole("menuitemcheckbox", { name: "Tasks", exact: true });
   await expect(tasks).toBeVisible();
-  await expect(menu.getByText(/Project overviews|Project records|Decision records|Organization policies/)).toHaveCount(0);
+  await expect(menu.getByText(/Project overviews|Project records|Decision records|Organization policies/)).toHaveCount(
+    0,
+  );
   const marks = menu.getByRole("menuitemcheckbox").locator(".product-icon use");
-  const apps = await marks.evaluateAll(nodes => nodes.map(node => ({
-    id: node.getAttribute("href")?.split("#app-")[1],
-    color: getComputedStyle(node).color,
-    product: getComputedStyle(node.closest(".product-icon")!.firstElementChild!).color,
-  })));
-  expect(apps.map(app => app.id)).toEqual(["drive", "calendar", "mail", "chat", "tasks", "contacts", "sites"]);
+  const apps = await marks.evaluateAll((nodes) =>
+    nodes.map((node) => ({
+      id: node.getAttribute("href")?.split("#app-")[1],
+      color: getComputedStyle(node).color,
+      product: getComputedStyle(node.closest(".product-icon")!.firstElementChild!).color,
+    })),
+  );
+  expect(apps.map((app) => app.id)).toEqual(["drive", "calendar", "mail", "chat", "tasks", "contacts", "sites"]);
   for (const app of apps) expect(app.color, app.id).toBe(app.product);
   await expect(menu.getByText("Choose search sources")).toHaveCount(0);
   const chip = composer.locator(".cp-selected-source");
@@ -677,7 +841,7 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await expect(chip.locator("use")).toHaveAttribute("href", /#app-tasks$/);
   expect(reads).toHaveLength(0);
   await script([{ text: "There are no matching tasks." }]);
-  const started = page.waitForResponse(r => r.url().endsWith("/capabilities/copilot.run.start"));
+  const started = page.waitForResponse((r) => r.url().endsWith("/capabilities/copilot.run.start"));
   await field.press("Enter");
   const response = await started;
   expect(response.ok(), await response.text()).toBe(true);
@@ -685,11 +849,17 @@ test("Apps shows each product mark once and selects Tasks directly for the quest
   await expect(chip).toHaveCount(0);
 });
 
-test("on a phone selecting apps and connectors survives typing, toggling and closing the menu (AGT-27)", async ({ page }) => {
+test("on a phone selecting apps and connectors survives typing, toggling and closing the menu (AGT-27)", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: [
-    { connector: "api:sales", connectorName: "Sales", connection: "shared", kind: "organization", reads: true },
-  ] }));
+  await page.route("**/capabilities/automation.connection.operations", (route) =>
+    route.fulfill({
+      json: [
+        { connector: "api:sales", connectorName: "Sales", connection: "shared", kind: "organization", reads: true },
+      ],
+    }),
+  );
   await page.goto("/#/copilot");
   const composer = page.locator(".cp-composer");
   const add = composer.getByRole("button", { name: "Add to prompt" });
@@ -740,8 +910,8 @@ test("on a phone selecting apps and connectors survives typing, toggling and clo
   await apps.click();
   await tasks.click();
   await menu.getByRole("menuitemcheckbox", { name: "Calendar events" }).click();
-  await page.route("**/capabilities/copilot.run.start", route => route.abort());
-  const sent = page.waitForRequest(req => req.url().endsWith("/capabilities/copilot.run.start"));
+  await page.route("**/capabilities/copilot.run.start", (route) => route.abort());
+  const sent = page.waitForRequest((req) => req.url().endsWith("/capabilities/copilot.run.start"));
   await composer.locator(".cp-send").click();
   expect((await sent).postDataJSON().sourceSelection).toEqual([
     { kind: "connection", connector: "api:sales", connection: "shared" },
@@ -749,12 +919,18 @@ test("on a phone selecting apps and connectors survives typing, toggling and clo
   ]);
 });
 
-test("checking a scrolled account wraps chips above the prompt and keeps the list position (AGT-27)", async ({ page }) => {
+test("checking a scrolled account wraps chips above the prompt and keeps the list position (AGT-27)", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const accounts = Array.from({ length: 12 }, (_, i) => ({
-    connector: "api:team" + i, connectorName: "Sales team " + i, connection: "shared", kind: "organization", reads: true,
+    connector: "api:team" + i,
+    connectorName: "Sales team " + i,
+    connection: "shared",
+    kind: "organization",
+    reads: true,
   }));
-  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: accounts }));
+  await page.route("**/capabilities/automation.connection.operations", (route) => route.fulfill({ json: accounts }));
   await page.goto("/#/copilot");
   const composer = page.locator(".cp-composer");
   const add = composer.getByRole("button", { name: "Add to prompt" });
@@ -767,7 +943,7 @@ test("checking a scrolled account wraps chips above the prompt and keeps the lis
   const last = items.last();
   await expect(items).toHaveCount(accounts.length);
   await last.scrollIntoViewIfNeeded();
-  const scroll = await list.evaluate(el => el.scrollTop);
+  const scroll = await list.evaluate((el) => el.scrollTop);
   expect(scroll).toBeGreaterThan(0);
   const field = composer.getByRole("textbox");
   const chips = composer.locator(".cp-selected-source");
@@ -778,7 +954,7 @@ test("checking a scrolled account wraps chips above the prompt and keeps the lis
     await expect(chips).toHaveCount(count);
     if (count) expect(await height()).toBeGreaterThan(originalHeight);
     else expect(await height()).toBe(originalHeight);
-    expect(await list.evaluate(el => el.scrollTop)).toBe(scroll);
+    expect(await list.evaluate((el) => el.scrollTop)).toBe(scroll);
   }
   const oneRow = await height();
   await items.nth(10).click();
@@ -786,22 +962,26 @@ test("checking a scrolled account wraps chips above the prompt and keeps the lis
   expect(await height()).toBeGreaterThan(oneRow);
   expect((await chips.last().boundingBox())!.y).toBeGreaterThan((await chips.first().boundingBox())!.y);
   expect((await chips.last().boundingBox())!.y).toBeLessThan((await field.boundingBox())!.y);
-  expect(await list.evaluate(el => el.scrollTop)).toBe(scroll);
+  expect(await list.evaluate((el) => el.scrollTop)).toBe(scroll);
   await items.nth(9).click();
   await items.nth(8).click();
   await expect(chips).toHaveCount(4);
   await expect(chips.last()).toBeInViewport({ ratio: 1 });
-  expect(await composer.locator(".cp-selected-sources").evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+  expect(await composer.locator(".cp-selected-sources").evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
   await field.click();
   await expect(chips).toHaveCount(4);
   await expect(field).toBeFocused();
 });
 
 test("same-name connections keep their own selection without displaying internal IDs (AGT-27)", async ({ page }) => {
-  const connections = ["internal-b", "internal-a"].map(connection => ({
-    connector: "api:" + connection, connectorName: "Sales", connection, kind: "organization", reads: true,
+  const connections = ["internal-b", "internal-a"].map((connection) => ({
+    connector: "api:" + connection,
+    connectorName: "Sales",
+    connection,
+    kind: "organization",
+    reads: true,
   }));
-  await page.route("**/capabilities/automation.connection.operations", route => route.fulfill({ json: connections }));
+  await page.route("**/capabilities/automation.connection.operations", (route) => route.fulfill({ json: connections }));
   await page.goto("/#/copilot");
   const composer = page.locator(".cp-composer");
   await composer.getByRole("button", { name: "Add to prompt" }).click();
@@ -814,24 +994,31 @@ test("same-name connections keep their own selection without displaying internal
   await composer.getByRole("button", { name: "Add to prompt" }).press("Shift+Tab");
   await expect(menu).toHaveCount(0);
   await expect(composer.getByRole("textbox")).toBeFocused();
-  await expect(composer.locator(".cp-selected-source")).toHaveAccessibleName("Remove Sales (2) · Organization connection");
+  await expect(composer.locator(".cp-selected-source")).toHaveAccessibleName(
+    "Remove Sales (2) · Organization connection",
+  );
   await composer.getByRole("textbox").fill("Check the pipeline.");
-  await page.route("**/capabilities/copilot.run.start", route => route.abort());
-  const sent = page.waitForRequest(req => req.url().endsWith("/capabilities/copilot.run.start"));
+  await page.route("**/capabilities/copilot.run.start", (route) => route.abort());
+  const sent = page.waitForRequest((req) => req.url().endsWith("/capabilities/copilot.run.start"));
   await composer.locator(".cp-send").click();
   expect((await sent).postDataJSON().sourceSelection).toEqual([
     { kind: "connection", connector: "api:internal-b", connection: "internal-b" },
   ]);
 });
 
-test("project answers display the frozen source text and its destination independently of the model", async ({ page, request }) => {
+test("project answers display the frozen source text and its destination independently of the model", async ({
+  page,
+  request,
+}) => {
   const call = ok(request);
   const project = await call("projects.project.create", { title: "Workshop handover " + Date.now() });
   const text = "The regional team must sign off before any equipment is moved.";
   const file = await call("office.document.create", { kind: "doc", name: "Handover notes", text });
   try {
     await call("projects.project.bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "drive.file", id: file.id }, bindingRole: "primary_artifact",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "drive.file", id: file.id },
+      bindingRole: "primary_artifact",
     });
     await call("office.doc.write", { id: file.id, mode: "replace", text: "New instructions after binding." });
     await page.goto("/#/files");
@@ -839,29 +1026,45 @@ test("project answers display the frozen source text and its destination indepen
     await composer(page).fill("@Workshop");
     await side.getByRole("option").filter({ hasText: project.title }).click();
     await page.keyboard.insertText("Who signs off?");
-    await script([{ text: JSON.stringify({ purpose: "answer", period: "",
-      decision: { mode: "none", verdict: "none", checks: [], next: "" }, answer: "A local manager signs off. [ S1 ]",
-      inputs: [{ source: "S1", quote: text, role: "evidence", subject: "", period: "", unit: "" }] }) }]);
+    await script([
+      {
+        text: JSON.stringify({
+          purpose: "answer",
+          period: "",
+          decision: { mode: "none", verdict: "none", checks: [], next: "" },
+          answer: "A local manager signs off. [ S1 ]",
+          inputs: [{ source: "S1", quote: text, role: "evidence", subject: "", period: "", unit: "" }],
+        }),
+      },
+    ]);
     await side.locator(".cp-send").click();
     const source = side.locator(".cp-source-excerpt");
     await expect(source.locator("blockquote")).toHaveText(text);
-    await expect(source.getByRole("link")).toHaveAttribute("href", "#/file/" + file.id + "?viewSnapshot=1&nativeRevision=1");
+    await expect(source.getByRole("link")).toHaveAttribute(
+      "href",
+      "#/file/" + file.id + "?viewSnapshot=1&nativeRevision=1",
+    );
     await expect(source).not.toContainText("local manager");
     await expect(source).not.toContainText("New instructions");
-    expect(await source.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await source.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
   } finally {
     await capability(request, "projects.project.archive", { projectId: project.id });
   }
 });
 
-test("@ can narrow a named project to its linked tasks without sending the current page (AGF-033)", async ({ page, request }) => {
+test("@ can narrow a named project to its linked tasks without sending the current page (AGF-033)", async ({
+  page,
+  request,
+}) => {
   const call = ok(request);
   const project = await call("projects.project.create", { title: "秋季新品发布会 " + Date.now() });
   const task = await call("todos.item.create", { title: "确认场地" });
   const other = await call("todos.item.create", { title: "其他项目的场地" });
   try {
     await call("projects.project.bind", {
-      projectId: project.id, resource: { workspace: project.workspaceId, type: "todos.item", id: task.id }, bindingRole: "supporting",
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "todos.item", id: task.id },
+      bindingRole: "supporting",
     });
     await setLanguage(request, "zh-CN");
     await page.goto("/#/files");
@@ -884,12 +1087,18 @@ test("@ can narrow a named project to its linked tasks without sending the curre
     await expect(side.locator(".cp-selected-source")).toHaveText("任务");
     await expect(side.locator(".cp-prompt-field .cp-inline-project")).toHaveText(project.title);
     await script([{ text: "确认场地 [S1]" }]);
-    const requestSent = page.waitForRequest(req => req.url().endsWith("/copilot.run.start"));
+    const requestSent = page.waitForRequest((req) => req.url().endsWith("/copilot.run.start"));
     await side.locator(".cp-send").click();
     const input = (await requestSent).postDataJSON();
     expect(input.context).toBeUndefined();
-    expect(input.sourceSelection).toMatchObject([{ kind: "workspace", type: "todos.item" }, { kind: "project", projectId: project.id }]);
-    await expect(side.locator(".cp-project-evidence a").filter({ hasText: task.title })).toHaveAttribute("href", "#/tasks/item/" + task.id);
+    expect(input.sourceSelection).toMatchObject([
+      { kind: "workspace", type: "todos.item" },
+      { kind: "project", projectId: project.id },
+    ]);
+    await expect(side.locator(".cp-project-evidence a").filter({ hasText: task.title })).toHaveAttribute(
+      "href",
+      "#/tasks/item/" + task.id,
+    );
     await expect(side.locator(".cp-project-evidence a").filter({ hasText: other.title })).toHaveCount(0);
   } finally {
     await resetPreferences({ request });
@@ -899,7 +1108,9 @@ test("@ can narrow a named project to its linked tasks without sending the curre
   }
 });
 
-test("an empty assistant follows Workbench, Projects, Admin and the active app without resetting a draft", async ({ page }) => {
+test("an empty assistant follows Workbench, Projects, Admin and the active app without resetting a draft", async ({
+  page,
+}) => {
   await page.goto("/#/workbench");
   const side = await openPanel(page);
   await expect(side.getByText("What should I focus on today?")).toBeVisible();
@@ -922,15 +1133,19 @@ test("an empty assistant follows Workbench, Projects, Admin and the active app w
   await expect(composer(page)).toHaveValue("A question in progress");
 });
 
-test("from an app without a context provider the panel says Copilot does not see the app, and still answers (SAT-04)", async ({ page }) => {
+test("from an app without a context provider the panel says Copilot does not see the app, and still answers (SAT-04)", async ({
+  page,
+}) => {
   await page.goto("/#/contacts");
   const entry = page.locator('button[data-panel="copilot"]');
   await expect(entry.locator("img")).toHaveCSS("width", "20px");
   await expect(entry).toHaveCSS("width", "40px");
   await entry.hover();
-  await expect.poll(() => entry.evaluate(button => getComputedStyle(button, "::before").opacity)).toBe("1");
+  await expect.poll(() => entry.evaluate((button) => getComputedStyle(button, "::before").opacity)).toBe("1");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect.poll(() => entry.evaluate(button => getComputedStyle(button, "::before").transitionProperty)).toBe("none");
+  await expect
+    .poll(() => entry.evaluate((button) => getComputedStyle(button, "::before").transitionProperty))
+    .toBe("none");
   const side = await openPanel(page);
   // The page narrows beside the panel, which stands on the right as Gemini's does.
   const box = (await side.boundingBox())!;
@@ -948,13 +1163,28 @@ test("from an app without a context provider the panel says Copilot does not see
   await expect(panel(page)).toHaveCount(0);
 });
 
-for (const [action, label] of [["explainSelection", "Explain the selected cells"], ["summarizeSheet", "Summarize this sheet"]] as const) {
-  test(`the Sheets shortcut ${action} reads only the chosen cells or tab and cannot edit`, async ({ page, request }) => {
+for (const [action, label] of [
+  ["explainSelection", "Explain the selected cells"],
+  ["summarizeSheet", "Summarize this sheet"],
+] as const) {
+  test(`the Sheets shortcut ${action} reads only the chosen cells or tab and cannot edit`, async ({
+    page,
+    request,
+  }) => {
     const selected = "Selected sales";
     const neighbor = "Unselected city";
     const otherTab = "Private forecasts";
-    const file = await tool(request, "office_document_create", { kind: "sheet", name: "Quarterly sales", rows: [[selected, neighbor]] });
-    await tool(request, "office_sheet_write", { id: file.id, sheet: otherTab, cell: "A1", rows: [["Other worksheet value"]] });
+    const file = await tool(request, "office_document_create", {
+      kind: "sheet",
+      name: "Quarterly sales",
+      rows: [[selected, neighbor]],
+    });
+    await tool(request, "office_sheet_write", {
+      id: file.id,
+      sheet: otherTab,
+      cell: "A1",
+      rows: [["Other worksheet value"]],
+    });
     const sheets = (await tool(request, "office_sheet_read", { id: file.id })).sheets;
     const sheet = sheets[0].name;
     expect(sheets.map((item: { name: string }) => item.name)).toContain(otherTab);
@@ -962,7 +1192,9 @@ for (const [action, label] of [["explainSelection", "Explain the selected cells"
     const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
     await expect(grid).toBeVisible();
     await grid.click({ position: { x: 76, y: 35 } });
-    const resolved = page.waitForResponse(response => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok());
+    const resolved = page.waitForResponse(
+      (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok(),
+    );
     const side = await openPanel(page);
     const { selection } = await (await resolved).json();
     expect(selection.sheet).toBe(sheet);
@@ -979,19 +1211,26 @@ for (const [action, label] of [["explainSelection", "Explain the selected cells"
     ]);
     await side.getByRole("listitem").filter({ hasText: label }).click();
     await expect(side.locator(".cp-text")).toHaveText(answer);
-    const exchanges: { tools: string[]; messages: { role: string; content: string }[] }[] =
-      (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()).filter((entry: { messages?: unknown[] }) => entry.messages);
+    const exchanges: { tools: string[]; messages: { role: string; content: string }[] }[] = (
+      await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()
+    ).filter((entry: { messages?: unknown[] }) => entry.messages);
     expect(exchanges[0].tools).toEqual(["office_sheet_read"]);
-    const replies = exchanges.at(-1)!.messages.filter(message => message.role === "tool");
-    expect(replies.filter(reply => reply.content.includes("only its selected worksheet"))).toHaveLength(3);
+    const replies = exchanges.at(-1)!.messages.filter((message) => message.role === "tool");
+    expect(replies.filter((reply) => reply.content.includes("only its selected worksheet"))).toHaveLength(3);
     const model = JSON.stringify(exchanges);
     expect(model).toContain(selected);
     expect(model).not.toContain(otherTab);
     expect(model).not.toContain("Other worksheet value");
     if (action === "explainSelection") expect(model).not.toContain(neighbor);
     else expect(model).toContain(neighbor);
-    expect((await ok(request)("office.sheet.read", { id: file.id, sheet, range: "A1", includeSheets: false }))).toMatchObject({ sheets: [], values: [[selected]] });
-    const missing = await capability(request, "office.sheet.read", { id: file.id, sheet: "Removed worksheet", includeSheets: false });
+    expect(
+      await ok(request)("office.sheet.read", { id: file.id, sheet, range: "A1", includeSheets: false }),
+    ).toMatchObject({ sheets: [], values: [[selected]] });
+    const missing = await capability(request, "office.sheet.read", {
+      id: file.id,
+      sheet: "Removed worksheet",
+      includeSheets: false,
+    });
     expect(missing.status).toBeGreaterThanOrEqual(400);
     expect(JSON.stringify(missing.body)).not.toContain(otherTab);
   });
@@ -1001,7 +1240,9 @@ test("a Sheets shortcut cannot follow a worksheet name to another tab", async ({
   const id = await budget(request, page);
   const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
   await grid.click({ position: { x: 76, y: 35 } });
-  const captured = page.waitForResponse(response => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok());
+  const captured = page.waitForResponse(
+    (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok(),
+  );
   const side = await openPanel(page);
   const { selection } = await (await captured).json();
   expect(selection.sheetId).toBeTruthy();
@@ -1011,11 +1252,20 @@ test("a Sheets shortcut cannot follow a worksheet name to another tab", async ({
     { text: "An answer without the original worksheet." },
   ]);
   // The native surface has already been captured. Rename its worksheet and create a different one with that name.
-  await page.route("**/capabilities/copilot.run.start", async route => {
-    await ok(request)("office.sheet.reshape", { id, change: "rename_sheet", sheet: selection.sheet, name: "Original worksheet" });
-    await ok(request)("office.sheet.write", { id, sheet: selection.sheet, cell: "A1", rows: [[replacement]] });
-    await route.continue();
-  }, { times: 1 });
+  await page.route(
+    "**/capabilities/copilot.run.start",
+    async (route) => {
+      await ok(request)("office.sheet.reshape", {
+        id,
+        change: "rename_sheet",
+        sheet: selection.sheet,
+        name: "Original worksheet",
+      });
+      await ok(request)("office.sheet.write", { id, sheet: selection.sheet, cell: "A1", rows: [[replacement]] });
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await side.getByRole("listitem").filter({ hasText: "Explain the selected cells" }).click();
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "failed");
   await expect(side.getByRole("alert")).toContainText("The selected content could not be read");
@@ -1023,17 +1273,22 @@ test("a Sheets shortcut cannot follow a worksheet name to another tab", async ({
   const exchanges = await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json();
   expect(JSON.stringify(exchanges)).toContain("selected worksheet changed");
   expect(JSON.stringify(exchanges)).not.toContain(replacement);
-  expect((await tool(request, "office_sheet_read", { id, sheet: selection.sheet, range: "A1" })).values).toEqual([[replacement]]);
+  expect((await tool(request, "office_sheet_read", { id, sheet: selection.sheet, range: "A1" })).values).toEqual([
+    [replacement],
+  ]);
 });
 
 test("a missing availability entry during reload is checked again before disabling Copilot", async ({ page }) => {
   let lookups = 0;
-  await page.route(url => url.searchParams.get("availability")?.split(",").includes("copilot.run.start") === true, async route => {
-    if (++lookups > 1) return route.continue();
-    const response = await route.fetch();
-    const entries = await response.json() as { id: string }[];
-    await route.fulfill({ response, json: entries.filter(entry => entry.id !== "copilot.run.start") });
-  });
+  await page.route(
+    (url) => url.searchParams.get("availability")?.split(",").includes("copilot.run.start") === true,
+    async (route) => {
+      if (++lookups > 1) return route.continue();
+      const response = await route.fetch();
+      const entries = (await response.json()) as { id: string }[];
+      await route.fulfill({ response, json: entries.filter((entry) => entry.id !== "copilot.run.start") });
+    },
+  );
   await page.goto("/#/files");
   const side = await openPanel(page);
   await expect.poll(() => lookups).toBeGreaterThan(1);
@@ -1041,11 +1296,19 @@ test("a missing availability entry during reload is checked again before disabli
   await expect(side.locator(".cp-unavailable")).toHaveCount(0);
 });
 
-test("Office cards follow the actual destination when worktrees are off, enabled and required", async ({ page, request }) => {
+test("Office cards follow the actual destination when worktrees are off, enabled and required", async ({
+  page,
+  request,
+}) => {
   const call = ok(request);
   const key = "features.worktree.enabled";
-  const setting = async () => (await call("admin.setting.list", { scope: "organization" }) as
-    { key: string; own?: { version: number; value?: boolean } }[]).find(item => item.key === key)?.own;
+  const setting = async () =>
+    (
+      (await call("admin.setting.list", { scope: "organization" })) as {
+        key: string;
+        own?: { version: number; value?: boolean };
+      }[]
+    ).find((item) => item.key === key)?.own;
   const original = await setting();
   try {
     await setForOrganization(request, key, false);
@@ -1053,7 +1316,10 @@ test("Office cards follow the actual destination when worktrees are off, enabled
     await page.goto("/#/files");
     const side = await openPanel(page);
     const edit = async (row: number, item: string) => {
-      await script([{ toolCalls: [{ name: "office_sheet_write", arguments: { id, cell: "A" + row, rows: [[item]] } }] }, { text: "Saved." }]);
+      await script([
+        { toolCalls: [{ name: "office_sheet_write", arguments: { id, cell: "A" + row, rows: [[item]] } }] },
+        { text: "Saved." },
+      ]);
       const turns = side.locator(".cp-turn");
       const count = await turns.count();
       await composer(page).fill("In spreadsheet Office card add " + item + " in A" + row + ".");
@@ -1070,13 +1336,23 @@ test("Office cards follow the actual destination when worktrees are off, enabled
     const [branch] = await call("office.worktree.list", { id });
     await expect(draft).toHaveAttribute("data-review", "written");
     await expect(draft.locator(".cp-output-open")).toHaveAttribute("href", "#/file/" + id + "/worktree/" + branch.id);
-    await expect(draft.getByRole("link", { name: "Go to pending changes" })).toHaveAttribute("href", "#/copilot/approvals");
+    await expect(draft.getByRole("link", { name: "Go to pending changes" })).toHaveAttribute(
+      "href",
+      "#/copilot/approvals",
+    );
     await expect(draft.locator(".cp-output-actions button")).toHaveCount(0);
     await expect(draft.locator(".ow-copy-action")).toHaveCount(0);
     if ((await (await request.get("/workspace-api/server")).json()).modules.covers?.ready) {
       await draft.locator(".cp-output-preview img").scrollIntoViewIfNeeded();
-      await expect.poll(() => draft.locator(".cp-output-preview img").evaluateAll(images =>
-        images.some(image => (image as HTMLImageElement).naturalWidth > 0)), { timeout: 30_000 }).toBe(true);
+      await expect
+        .poll(
+          () =>
+            draft
+              .locator(".cp-output-preview img")
+              .evaluateAll((images) => images.some((image) => (image as HTMLImageElement).naturalWidth > 0)),
+          { timeout: 30_000 },
+        )
+        .toBe(true);
     }
     await test.info().attach("private-worktree", { body: await draft.screenshot(), contentType: "image/png" });
     const main = await call("office.sheet.read", { id });
@@ -1084,8 +1360,11 @@ test("Office cards follow the actual destination when worktrees are off, enabled
     await call("office.worktree.discard", { id, worktree: branch.id });
     await expect(side.getByText("This draft was discarded.")).toBeVisible();
   } finally {
-    await call("admin.setting.change", { key, expectedVersion: (await setting())?.version ?? 0,
-      ...(original?.value === undefined ? { lock: null } : { value: original.value }) });
+    await call("admin.setting.change", {
+      key,
+      expectedVersion: (await setting())?.version ?? 0,
+      ...(original?.value === undefined ? { lock: null } : { value: original.value }),
+    });
   }
 });
 
@@ -1093,7 +1372,11 @@ test("saved Sites and Forms link their own Drive covers in a private answer", as
   await page.goto("/#/files");
   const side = await openPanel(page);
   for (const [kind, name, args] of [
-    ["site", "sites_project_create", { name: "Pottery studio", files: [{ path: "index.html", content: "<h1>Studio</h1>" }] }],
+    [
+      "site",
+      "sites_project_create",
+      { name: "Pottery studio", files: [{ path: "index.html", content: "<h1>Studio</h1>" }] },
+    ],
     ["form", "forms_form_create", { title: "Workshop registration" }],
   ] as const) {
     await script([{ toolCalls: [{ name, arguments: args }] }, { text: "Saved." }]);
@@ -1116,12 +1399,19 @@ test("saved Sites and Forms link their own Drive covers in a private answer", as
   }
 });
 
-test("a workbook requested from Drive opens in Sheets and an export adds a separate copy (COP-09)", async ({ page, request }) => {
+test("a workbook requested from Drive opens in Sheets and an export adds a separate copy (COP-09)", async ({
+  page,
+  request,
+}) => {
   await page.goto("/#/files");
   const side = await openPanel(page);
   const name = "Pilot stock";
   await script([
-    { toolCalls: [{ name: "office_document_create", arguments: { kind: "sheet", name, rows: [["0012", 6, 350, "=B1*C1"]] } }] },
+    {
+      toolCalls: [
+        { name: "office_document_create", arguments: { kind: "sheet", name, rows: [["0012", 6, 350, "=B1*C1"]] } },
+      ],
+    },
     { text: "The workbook is in Drive." },
   ]);
   await composer(page).fill("Make an Excel workbook named Pilot stock.");
@@ -1139,9 +1429,15 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   await composer(page).press("Enter");
   await expect(step(page, "office.document.export")).toContainText("Done", { timeout: 20000 });
   await expect(side.locator(".cp-turn").last()).toHaveAttribute("data-state", "done");
-  await expect(page.getByRole("gridcell", { name: name + ".xlsx", exact: true })).toHaveAttribute("data-kind", "upload");
+  await expect(page.getByRole("gridcell", { name: name + ".xlsx", exact: true })).toHaveAttribute(
+    "data-kind",
+    "upload",
+  );
   const copy = (await ok(request)("drive.file.search", { query: name + ".xlsx" })).files[0];
-  await expect(side.locator(".cp-turn").last().locator(".cp-output").getByRole("link")).toHaveAttribute("href", "#/file/" + copy.id);
+  await expect(side.locator(".cp-turn").last().locator(".cp-output").getByRole("link")).toHaveAttribute(
+    "href",
+    "#/file/" + copy.id,
+  );
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     side.locator(".cp-turn").last().getByRole("button", { name: "Download", exact: true }).click(),
@@ -1155,10 +1451,15 @@ test("a workbook requested from Drive opens in Sheets and an export adds a separ
   expect((await tool(request, "office_sheet_read", { id: book.id })).values).toEqual([["0012", 6, 350, 2100]]);
 });
 
-test("a PDF print request offers office.document.export and renders a downloadable PDF card in chat (COP-09)", async ({ page, request }) => {
-  const created = await request.post("/workspace-api/files", { data: { kind: "pdf", name: "Handbook", parentId: null } });
+test("a PDF print request offers office.document.export and renders a downloadable PDF card in chat (COP-09)", async ({
+  page,
+  request,
+}) => {
+  const created = await request.post("/workspace-api/files", {
+    data: { kind: "pdf", name: "Handbook", parentId: null },
+  });
   expect(created.ok()).toBe(true);
-  const { id } = await created.json() as { id: string };
+  const { id } = (await created.json()) as { id: string };
   await page.goto(`/#/file/${id}`);
   await expect(page.locator(".univer-host canvas").first()).toBeVisible({ timeout: 20000 });
   const side = await openPanel(page);
@@ -1186,7 +1487,10 @@ test("a PDF print request offers office.document.export and renders a downloadab
   expect(context).toMatchObject({ provider: "office.pdf", readOnDemand: [{ tool: "drive_pdf_read", input: { id } }] });
 });
 
-test("in a sheet Copilot sees the file and the selection, and its reads and writes are shown as they happen (COP-03, COP-09)", async ({ page, request }) => {
+test("in a sheet Copilot sees the file and the selection, and its reads and writes are shown as they happen (COP-03, COP-09)", async ({
+  page,
+  request,
+}) => {
   const id = await budget(request, page);
   const side = await openPanel(page);
   await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
@@ -1210,7 +1514,10 @@ test("in a sheet Copilot sees the file and the selection, and its reads and writ
   expect((await tool(request, "office_sheet_read", { id, range: "A4:B4" })).values).toEqual([["Total", 1300]]);
 });
 
-test("the total row shortcut reads, appends and checks the active sheet (COP-03, COP-09)", async ({ page, request }) => {
+test("the total row shortcut reads, appends and checks the active sheet (COP-03, COP-09)", async ({
+  page,
+  request,
+}) => {
   const id = await budget(request, page);
   const side = await openPanel(page);
   await expectPageContext(side, /^Range A1(:A1)? · Budget$/);
@@ -1226,52 +1533,87 @@ test("the total row shortcut reads, appends and checks the active sheet (COP-03,
 });
 
 async function officeModelContext() {
-  const requests: { tools: string[]; messages: { role: string; content: string }[] }[] =
-    await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json();
-  const first = requests.find(entry => entry.messages?.some(message => message.role === "user"))!;
-  const contextMessage = first.messages.find(message => /<context-[0-9a-f]+>/.test(message.content ?? ""))!.content;
+  const requests: { tools: string[]; messages: { role: string; content: string }[] }[] = await (
+    await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)
+  ).json();
+  const first = requests.find((entry) => entry.messages?.some((message) => message.role === "user"))!;
+  const contextMessage = first.messages.find((message) => /<context-[0-9a-f]+>/.test(message.content ?? ""))!.content;
   const context = /<context-([0-9a-f]+)>([\s\S]*?)<\/context-\1>/.exec(contextMessage)![2];
   return { requests, first, context: JSON.parse(context) };
 }
 
 for (const kind of ["doc", "smartdoc", "slide"] as const) {
-  test(`the assistant reads the open ${kind} on demand before answering (COP-03, COP-09)`, async ({ page, request }) => {
+  test(`the assistant reads the open ${kind} on demand before answering (COP-03, COP-09)`, async ({
+    page,
+    request,
+  }) => {
     const name = "Launch plan";
     const original = "The pilot opens on October 17 in Turin.";
     const result = "Turin pilot starts October 17.";
-    const file = await tool(request, "office_document_create", { kind, name, ...(kind === "slide" ? {} : { text: original }) });
-    if (kind === "slide") await tool(request, "office_slide_add", { id: file.id, slides: [{ title: name, body: original }] });
+    const file = await tool(request, "office_document_create", {
+      kind,
+      name,
+      ...(kind === "slide" ? {} : { text: original }),
+    });
+    if (kind === "slide")
+      await tool(request, "office_slide_add", { id: file.id, slides: [{ title: name, body: original }] });
     await page.goto(`/#/file/${file.id}`);
     const side = await openPanel(page);
     await expectPageContext(side, "Following page · " + name);
     const read = kind === "slide" ? "office_slide_read" : "office_doc_read";
     await script([
       { toolCalls: [{ name: read, arguments: { id: file.id } }] },
-      ...(kind === "doc" ? [{ toolCalls: [{ name: "office_doc_write", arguments: { id: file.id, text: result } }] }] : []),
+      ...(kind === "doc"
+        ? [{ toolCalls: [{ name: "office_doc_write", arguments: { id: file.id, text: result } }] }]
+        : []),
       { text: result },
     ]);
-    await composer(page).fill(kind === "doc" ? "Read the plan and append a one-sentence summary." : "Summarize the open file.");
+    await composer(page).fill(
+      kind === "doc" ? "Read the plan and append a one-sentence summary." : "Summarize the open file.",
+    );
     await composer(page).press("Enter");
     await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
     await expect(side.locator(".cp-text")).toHaveText(result);
     const { requests, first, context } = await officeModelContext();
-    const reads = [{ tool: read, input: { id: file.id } }, ...(kind === "slide" && context.selection?.slide
-      ? [{ tool: read, input: { id: file.id, slideId: context.selection.slide } },
-          { tool: read, input: { id: file.id, slideId: context.selection.slide, titleRevision: expect.any(Number) } }] : [])];
+    const reads = [
+      { tool: read, input: { id: file.id } },
+      ...(kind === "slide" && context.selection?.slide
+        ? [
+            { tool: read, input: { id: file.id, slideId: context.selection.slide } },
+            { tool: read, input: { id: file.id, slideId: context.selection.slide, titleRevision: expect.any(Number) } },
+          ]
+        : []),
+    ];
     expect(context).toMatchObject({ provider: `office.${kind}`, readOnDemand: reads });
     if (kind !== "slide") {
       expect(context.view?.inlineSummary).toBeUndefined();
       expect(JSON.stringify(first.messages)).not.toContain("summaryRevision");
     }
     expect(JSON.stringify(first.messages)).not.toContain(original);
-    expect(requests.some(entry => entry.messages?.some(message => message.role === "tool" && message.content.includes(original)))).toBe(true);
-    if (kind === "doc") expect(await ok(request)("office.doc.read", { id: file.id })).toContain(original + "\n" + result);
+    expect(
+      requests.some((entry) =>
+        entry.messages?.some((message) => message.role === "tool" && message.content.includes(original)),
+      ),
+    ).toBe(true);
+    if (kind === "doc")
+      expect(await ok(request)("office.doc.read", { id: file.id })).toContain(original + "\n" + result);
   });
 }
 
-test("Docs answers from an additional Smart Docs source chosen in Drive (COP-03, COP-09)", async ({ page, request }) => {
-  const agenda = await tool(request, "office_document_create", { kind: "doc", name: "Workshop agenda", text: "Session time: 10 AM" });
-  await tool(request, "office_document_create", { kind: "smartdoc", name: "Warehouse note", text: "Dispatch code: 8619" });
+test("Docs answers from an additional Smart Docs source chosen in Drive (COP-03, COP-09)", async ({
+  page,
+  request,
+}) => {
+  const agenda = await tool(request, "office_document_create", {
+    kind: "doc",
+    name: "Workshop agenda",
+    text: "Session time: 10 AM",
+  });
+  await tool(request, "office_document_create", {
+    kind: "smartdoc",
+    name: "Warehouse note",
+    text: "Dispatch code: 8619",
+  });
   await tool(request, "office_document_create", { kind: "doc", name: "Personal note", text: "Private code: 7052" });
   await page.goto(`/#/file/${agenda.id}`);
   const side = await openPanel(page);
@@ -1298,7 +1640,10 @@ async function selectOpeningPassage(page: Page, request: APIRequestContext, sele
   const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Pilot plan", text: original });
   await page.goto(`/#/file/${id}`);
   await saved(page);
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 550, y: 100 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 550, y: 100 } });
   for (let i = 0; i < original.length; i++) await page.keyboard.press("ArrowLeft");
   for (let i = 0; i < selected.length; i++) await page.keyboard.press("Shift+ArrowRight");
   const unit = await request.post(`${SERVER}/workspace-api/files/${id}/unit`, { data: {} });
@@ -1307,7 +1652,10 @@ async function selectOpeningPassage(page: Page, request: APIRequestContext, sele
   return { id, range, original };
 }
 
-test("the assistant summarizes the selected Docs passage without reading its neighbours (COP-03, COP-09)", async ({ page, request }) => {
+test("the assistant summarizes the selected Docs passage without reading its neighbours (COP-03, COP-09)", async ({
+  page,
+  request,
+}) => {
   const selected = "The pilot opens Friday.";
   const privateLine = "Internal budget is 9317.";
   const { id, range, original } = await selectOpeningPassage(page, request, selected, privateLine);
@@ -1318,19 +1666,30 @@ test("the assistant summarizes the selected Docs passage without reading its nei
   await composer(page).press("Enter");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
   await expect(side.locator(".cp-text")).toHaveText("Friday launch.");
-  const requests: { messages: { role: string; content: string }[] }[] =
-    await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json();
-  const messages = requests.find(entry => entry.messages?.some(message => message.role === "user"))!.messages;
-  const contextMessage = messages.find(message => /<context-[0-9a-f]+>/.test(message.content ?? ""))!.content;
+  const requests: { messages: { role: string; content: string }[] }[] = await (
+    await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)
+  ).json();
+  const messages = requests.find((entry) => entry.messages?.some((message) => message.role === "user"))!.messages;
+  const contextMessage = messages.find((message) => /<context-[0-9a-f]+>/.test(message.content ?? ""))!.content;
   const context = /<context-([0-9a-f]+)>([\s\S]*?)<\/context-\1>/.exec(contextMessage)![2];
-  expect(JSON.parse(context)).toMatchObject({ provider: "office.doc", readOnDemand: [{ tool: "office_doc_read", input: { id, range } }] });
+  expect(JSON.parse(context)).toMatchObject({
+    provider: "office.doc",
+    readOnDemand: [{ tool: "office_doc_read", input: { id, range } }],
+  });
   expect(JSON.stringify(messages)).not.toContain(selected);
-  expect(requests.some(entry => entry.messages?.some(message => message.role === "tool" && message.content.includes(selected)))).toBe(true);
+  expect(
+    requests.some((entry) =>
+      entry.messages?.some((message) => message.role === "tool" && message.content.includes(selected)),
+    ),
+  ).toBe(true);
   expect(JSON.stringify(requests)).not.toContain(privateLine);
   expect(await ok(request)("office.doc.read", { id })).toBe(original);
 });
 
-test("a Docs author drafts new prose in the panel and chooses to insert it into a blank document (COP-03, COP-09)", async ({ page, request }) => {
+test("a Docs author drafts new prose in the panel and chooses to insert it into a blank document (COP-03, COP-09)", async ({
+  page,
+  request,
+}) => {
   const { id } = await tool(request, "office_document_create", { kind: "doc", name: "Invitation" });
   await page.goto(`/#/file/${id}`);
   await saved(page);
@@ -1351,7 +1710,10 @@ test("a Docs author drafts new prose in the panel and chooses to insert it into 
   expect(await ok(request)("office.doc.read", { id })).toBe(draft);
 });
 
-test("a Docs author reviews a suggested rewrite and asks to apply only that passage (COP-03, COP-09)", async ({ page, request }) => {
+test("a Docs author reviews a suggested rewrite and asks to apply only that passage (COP-03, COP-09)", async ({
+  page,
+  request,
+}) => {
   const selected = "We would like to invite all staff.";
   const revised = "All staff are invited.";
   const privateLine = "Private venue budget is 9393.";
@@ -1362,7 +1724,10 @@ test("a Docs author reviews a suggested rewrite and asks to apply only that pass
   await composer(page).press("Enter");
   await expect(side.locator(".cp-text")).toHaveText(revised);
   expect(await ok(request)("office.doc.read", { id })).toBe(original);
-  await script([{ toolCalls: [{ name: "office_doc_write", arguments: { id, range, text: revised, mode: "selection" } }] }, { text: "Applied." }]);
+  await script([
+    { toolCalls: [{ name: "office_doc_write", arguments: { id, range, text: revised, mode: "selection" } }] },
+    { text: "Applied." },
+  ]);
   await composer(page).fill("Apply this wording to the selected passage.");
   await composer(page).press("Enter");
   await expect(step(page, "office.doc.write")).toContainText("Done");
@@ -1372,7 +1737,10 @@ test("a Docs author reviews a suggested rewrite and asks to apply only that pass
   expect(requests).not.toContain(privateLine);
 });
 
-test("a document shortcut that initially receives a guess reads the selected passage before showing any answer", async ({ page, request }) => {
+test("a document shortcut that initially receives a guess reads the selected passage before showing any answer", async ({
+  page,
+  request,
+}) => {
   const selected = "Lena delivers the cedar samples on Friday.";
   const { original, id } = await selectOpeningPassage(page, request, selected, "Unselected confidential figure 4718.");
   const side = await openPanel(page);
@@ -1380,13 +1748,22 @@ test("a document shortcut that initially receives a guess reads the selected pas
   await side.getByRole("listitem").filter({ hasText: "Summarize the selected passage" }).click();
   await expect(side.locator(".cp-text")).toHaveText("The cedar samples arrive Friday.");
   await expect(step(page, "office.doc.read")).toContainText("Done");
-  const requests = await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { messages?: { role: string; content: string }[] }[];
-  expect(requests.some(request => request.messages?.some(message => message.role === "tool" && message.content.includes(selected)))).toBe(true);
+  const requests = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
+    messages?: { role: string; content: string }[];
+  }[];
+  expect(
+    requests.some((request) =>
+      request.messages?.some((message) => message.role === "tool" && message.content.includes(selected)),
+    ),
+  ).toBe(true);
   expect(JSON.stringify(requests)).not.toContain("4718");
   expect(await ok(request)("office.doc.read", { id })).toBe(original);
 });
 
-test("the Docs rewrite shortcut refuses broader model requests and applies the reviewed words only on a click", async ({ page, request }) => {
+test("the Docs rewrite shortcut refuses broader model requests and applies the reviewed words only on a click", async ({
+  page,
+  request,
+}) => {
   const selected = "The team will meet on Friday.";
   const revised = "We meet Friday.";
   const privateLine = "Personal budget: 47823.";
@@ -1404,15 +1781,18 @@ test("the Docs rewrite shortcut refuses broader model requests and applies the r
   await shortcut.click();
   await expect(side.locator(".cp-text")).toHaveText(revised);
   expect(await ok(request)("office.doc.read", { id })).toBe(original);
-  const turns: { tools: string[]; messages: { role: string; content: string }[] }[] =
-    (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()).filter((entry: { messages?: unknown[] }) => entry.messages);
+  const turns: { tools: string[]; messages: { role: string; content: string }[] }[] = (
+    await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()
+  ).filter((entry: { messages?: unknown[] }) => entry.messages);
   expect(turns[0].tools).toEqual(["office_doc_read"]);
-  expect(turns[0].messages.some(message => message.content?.includes(selected))).toBe(false);
-  const replies = turns.at(-1)!.messages.filter(message => message.role === "tool");
-  expect(replies.filter(reply => reply.content.includes("Only the selected document passage"))).toHaveLength(2);
-  expect(replies.some(reply => reply.content.includes(selected))).toBe(true);
+  expect(turns[0].messages.some((message) => message.content?.includes(selected))).toBe(false);
+  const replies = turns.at(-1)!.messages.filter((message) => message.role === "tool");
+  expect(replies.filter((reply) => reply.content.includes("Only the selected document passage"))).toHaveLength(2);
+  expect(replies.some((reply) => reply.content.includes(selected))).toBe(true);
   expect(JSON.stringify(turns)).not.toContain(privateLine);
-  const write = page.waitForRequest(req => req.url().endsWith("/workspace-api/capabilities/office.doc.write") && req.method() === "POST");
+  const write = page.waitForRequest(
+    (req) => req.url().endsWith("/workspace-api/capabilities/office.doc.write") && req.method() === "POST",
+  );
   await expect(side.locator(".cp-review .cp-passage")).toHaveText(revised);
   await test.info().attach("document-revision", { body: await side.screenshot(), contentType: "image/png" });
   await side.getByRole("button", { name: "Replace selected passage" }).click();
@@ -1421,18 +1801,20 @@ test("the Docs rewrite shortcut refuses broader model requests and applies the r
   expect(await ok(request)("office.doc.read", { id })).toBe(revised + "\n" + privateLine);
 });
 
-test("an older Docs suggestion cannot replace the newer document and the selection shortcut needs a saved passage", async ({ page, request }) => {
+test("an older Docs suggestion cannot replace the newer document and the selection shortcut needs a saved passage", async ({
+  page,
+  request,
+}) => {
   const { id, range } = await selectOpeningPassage(page, request, "Original opening.", "Private note.");
   const side = await openPanel(page);
-  await script([
-    { toolCalls: [{ name: "office_doc_read", arguments: { id, range } }] },
-    { text: "Proposed opening." },
-  ]);
+  await script([{ toolCalls: [{ name: "office_doc_read", arguments: { id, range } }] }, { text: "Proposed opening." }]);
   await side.getByRole("listitem").filter({ hasText: "Suggest a clearer version" }).click();
   await expect(side.locator(".cp-text")).toHaveText("Proposed opening.");
   await ok(request)("office.doc.write", { id, text: "Another editor's sentence.", mode: "replace" });
   await side.getByRole("button", { name: "Replace selected passage" }).click();
-  await expect(side.getByRole("status").filter({ hasText: /selection changed|passage could not be changed/i })).toBeVisible();
+  await expect(
+    side.getByRole("status").filter({ hasText: /selection changed|passage could not be changed/i }),
+  ).toBeVisible();
   expect(await ok(request)("office.doc.read", { id })).toBe("Another editor's sentence.");
   const invalid = { prompt: "Summarize", docAction: "summarizePassage" };
   expect((await capability(request, "copilot.run.start", invalid)).status).toBe(403);
@@ -1443,15 +1825,23 @@ test("an older Docs suggestion cannot replace the newer document and the selecti
   expect((await answer.json()).result.isError).toBe(true);
 });
 
-test("the Slides shortcut summarizes the active native slide without reading or editing its neighbors", async ({ page, request }) => {
+test("the Slides shortcut summarizes the active native slide without reading or editing its neighbors", async ({
+  page,
+  request,
+}) => {
   const { id } = await tool(request, "office_document_create", { kind: "slide", name: "Project milestones" });
-  const added = await tool(request, "office_slide_add", { id, slides: [
-    { layout: "title", title: "Approved launch", notes: "Release on Friday afternoon." },
-    { layout: "title", title: "Budget review", notes: "Confidential reserve figure." },
-  ] });
+  const added = await tool(request, "office_slide_add", {
+    id,
+    slides: [
+      { layout: "title", title: "Approved launch", notes: "Release on Friday afternoon." },
+      { layout: "title", title: "Budget review", notes: "Confidential reserve figure." },
+    ],
+  });
   await page.goto(`/#/file/${id}`);
   await saved(page);
-  const resolved = page.waitForResponse(response => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok());
+  const resolved = page.waitForResponse(
+    (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok(),
+  );
   const side = await openPanel(page);
   const { selection } = await (await resolved).json();
   const selected = added.slides.find((slide: { id: string }) => slide.id === selection.slide);
@@ -1461,7 +1851,14 @@ test("the Slides shortcut summarizes the active native slide without reading or 
   await script([
     { toolCalls: [{ name: "office_slide_read", arguments: { id } }] },
     { toolCalls: [{ name: "office_slide_read", arguments: { id, slideId: neighbor.id } }] },
-    { toolCalls: [{ name: "office_slide_change", arguments: { id, slide: selected.id, change: "set_title", text: "Unrequested edit" } }] },
+    {
+      toolCalls: [
+        {
+          name: "office_slide_change",
+          arguments: { id, slide: selected.id, change: "set_title", text: "Unrequested edit" },
+        },
+      ],
+    },
     { toolCalls: [{ name: "office_slide_read", arguments: read }] },
     { text: "The selected milestone is summarized." },
   ]);
@@ -1470,14 +1867,23 @@ test("the Slides shortcut summarizes the active native slide without reading or 
   const { requests, first } = await officeModelContext();
   expect(first.tools).toEqual(["office_slide_read"]);
   const replies = requests.at(-1)!.messages.filter((message: { role: string }) => message.role === "tool");
-  expect(replies.filter((message: { content: string }) => message.content.includes("only the selected slide"))).toHaveLength(2);
+  expect(
+    replies.filter((message: { content: string }) => message.content.includes("only the selected slide")),
+  ).toHaveLength(2);
   const wire = JSON.stringify(requests);
   expect(wire).toContain(selected.notes);
   expect(wire).not.toContain(neighbor.notes);
   expect(wire).not.toContain(neighbor.elements[0].text);
   expect((await tool(request, "office_slide_read", { id })).slides).toEqual(added.slides);
-  await tool(request, "office_slide_change", { id, change: "move", slide: selected.id, to: selected.number === 1 ? 2 : 1 });
-  expect((await ok(request)("office.slide.read", read)).slides).toEqual([expect.objectContaining({ id: selected.id, notes: selected.notes })]);
+  await tool(request, "office_slide_change", {
+    id,
+    change: "move",
+    slide: selected.id,
+    to: selected.number === 1 ? 2 : 1,
+  });
+  expect((await ok(request)("office.slide.read", read)).slides).toEqual([
+    expect.objectContaining({ id: selected.id, notes: selected.notes }),
+  ]);
   await tool(request, "office_slide_change", { id, change: "delete", slide: selected.id });
   expect((await capability(request, "office.slide.read", read)).status).toBeGreaterThanOrEqual(400);
 });
@@ -1498,7 +1904,11 @@ test("a request to rewrite this slide keeps the other slide intact (COP-03, COP-
   const side = await openPanel(page);
   await script([
     { toolCalls: [{ name: "office_slide_read", arguments: { id } }] },
-    { toolCalls: [{ name: "office_slide_change", arguments: { id, change: "set_title", slide: active, text: revised } }] },
+    {
+      toolCalls: [
+        { name: "office_slide_change", arguments: { id, change: "set_title", slide: active, text: revised } },
+      ],
+    },
     { text: revised },
   ]);
   await composer(page).fill("Make the title on this slide shorter. Leave the other slide as it is.");
@@ -1513,7 +1923,10 @@ test("a request to rewrite this slide keeps the other slide intact (COP-03, COP-
   expect(result[1].elements).toEqual(expect.arrayContaining([expect.objectContaining({ text: revised })]));
 });
 
-test("a call that leaves the workspace waits for Allow; moving to another app keeps the task on its sheet; Stop ends a run (SAT-02)", async ({ page, request }) => {
+test("a call that leaves the workspace waits for Allow; moving to another app keeps the task on its sheet; Stop ends a run (SAT-02)", async ({
+  page,
+  request,
+}) => {
   const sheet = await budget(request, page);
   const side = await openPanel(page);
   await script([
@@ -1536,7 +1949,9 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await expect(ask).toContainText("modelsfixture.text.summarize");
 
   // The person moves to Sites meanwhile: the panel stays, sees the new app, and the task still works on the sheet.
-  await page.evaluate(() => { location.hash = "#/sites"; });
+  await page.evaluate(() => {
+    location.hash = "#/sites";
+  });
   await expect(page.getByRole("button", { name: "Blank site", exact: true })).toBeVisible();
   await expectPageContext(panel(page), "This app doesn't share what's on screen with Copilot");
   await expect(panel(page).locator(".cp-target")).toHaveText("Still working on Budget");
@@ -1549,7 +1964,9 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   expect(finished.status).toBe(200);
   expect(finished.body.run.target.resource.id).toBe(sheet);
 
-  await script([{ text: "Once upon a time there was a budget that kept growing and growing and growing.", delayMs: 300 }]);
+  await script([
+    { text: "Once upon a time there was a budget that kept growing and growing and growing.", delayMs: 300 },
+  ]);
   await composer(page).fill("Tell me a long story.");
   await composer(page).press("Enter");
   await expect(panel(page).locator(".cp-turn").last().locator(".cp-text")).toContainText("Once");
@@ -1558,7 +1975,10 @@ test("a call that leaves the workspace waits for Allow; moving to another app ke
   await expect(panel(page).locator(".cp-turn").last()).toContainText("Stopped.");
 });
 
-test("a person changes their agent.md: their items take effect with their source, a locked one stays the organization's, and the policy stays (SAT-03)", async ({ page, request }) => {
+test("a person changes their agent.md: their items take effect with their source, a locked one stays the organization's, and the policy stays (SAT-03)", async ({
+  page,
+  request,
+}) => {
   await setForOrganization(request, "copilot.profile.style", "formal", "The house style is formal.");
   await setForOrganization(request, "copilot.policy", "Never share anyone's salary.");
   await page.goto("/");
@@ -1567,9 +1987,13 @@ test("a person changes their agent.md: their items take effect with their source
   await side.getByRole("menuitem", { name: "Settings", exact: true }).click();
   const settingsPage = page.locator(".cp-settings-page");
   await page.getByRole("link", { name: "Instructions & style" }).click();
-  await expect(settingsPage.getByRole("region", { name: "Your organization's policy" })).toContainText("Never share anyone's salary.");
+  await expect(settingsPage.getByRole("region", { name: "Your organization's policy" })).toContainText(
+    "Never share anyone's salary.",
+  );
   await expect(settingsPage.getByLabel("Style")).toBeDisabled();
-  await expect(settingsPage.locator('[data-item="style"]')).toContainText("Locked by your organization: The house style is formal.");
+  await expect(settingsPage.locator('[data-item="style"]')).toContainText(
+    "Locked by your organization: The house style is formal.",
+  );
   await settingsPage.getByLabel("Name used in replies").fill("Mochi");
   await settingsPage.getByLabel("Instructions").fill("Answer in short lists.");
   await settingsPage.getByRole("button", { name: "Save" }).click();
@@ -1583,17 +2007,23 @@ test("a person changes their agent.md: their items take effect with their source
   await composer(page).fill("Hi");
   await composer(page).press("Enter");
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
-  const [asked] = await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { messages: { content: string }[] }[];
+  const [asked] = (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
+    messages: { content: string }[];
+  }[];
   const system = asked.messages[0].content;
   expect(system.startsWith("You are Mochi,")).toBe(true);
   expect(system.indexOf("<policy>")).toBeLessThan(system.indexOf("<preferences>\nAnswer in short lists."));
   expect(system).toContain("Write formally and precisely.");
 });
 
-test("a page that goes away does not stop a run: the conversation is found again, still answering (COP-12)", async ({ page }) => {
+test("a page that goes away does not stop a run: the conversation is found again, still answering (COP-12)", async ({
+  page,
+}) => {
   await page.goto("/");
   await openPanel(page);
-  await script([{ text: "A careful answer that arrives slowly, piece by piece, while the page reloads.", delayMs: 250 }]);
+  await script([
+    { text: "A careful answer that arrives slowly, piece by piece, while the page reloads.", delayMs: 250 },
+  ]);
   await composer(page).fill("Answer slowly.");
   await composer(page).press("Enter");
   await expect(panel(page).locator(".cp-text")).toContainText("A careful");
@@ -1602,7 +2032,9 @@ test("a page that goes away does not stop a run: the conversation is found again
   await side.getByRole("button", { name: "Conversations" }).click();
   await side.getByRole("button", { name: /^Answer slowly\./ }).click();
   await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done", { timeout: 15_000 });
-  await expect(side.locator(".cp-text")).toHaveText("A careful answer that arrives slowly, piece by piece, while the page reloads.");
+  await expect(side.locator(".cp-text")).toHaveText(
+    "A careful answer that arrives slowly, piece by piece, while the page reloads.",
+  );
   await side.getByRole("button", { name: "New conversation" }).click();
   await expect(side.locator(".cp-turn")).toHaveCount(0);
   await side.getByRole("button", { name: "Conversations" }).click();
@@ -1614,8 +2046,16 @@ test.describe("voice input in the composer (V2)", () => {
   const VOICE = "copilot.voice";
   let speech: Awaited<ReturnType<typeof startSpeechStub>>;
   let ears: string;
-  const hears = (text: string) => fetch(`http://127.0.0.1:${speech.port}/stub/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
-  const modelAsked = async () => await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as { messages: { role: string; content: string }[] }[];
+  const hears = (text: string) =>
+    fetch(`http://127.0.0.1:${speech.port}/stub/say`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+  const modelAsked = async () =>
+    (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as {
+      messages: { role: string; content: string }[];
+    }[];
   const mic = (page: Page) => panel(page).getByRole("button", { name: "Start voice input" });
   const status = (page: Page) => panel(page).locator(".ow-voice-status");
   /** Taps the microphone and speaks until the first words are shown. */
@@ -1638,15 +2078,30 @@ test.describe("voice input in the composer (V2)", () => {
   /** A speech model for the organization, as an administrator chooses one in Admin › Apps › AI models. */
   async function speechModel(request: APIRequestContext) {
     speech = await startSpeechStub();
-    const made = await capability(request, "models.connection.create", { preset: "openai", name: "Speech stand-in", address: speech.url, key: SPEECH_KEY });
+    const made = await capability(request, "models.connection.create", {
+      preset: "openai",
+      name: "Speech stand-in",
+      address: speech.url,
+      key: SPEECH_KEY,
+    });
     expect(made.status, JSON.stringify(made.body)).toBe(200);
     ears = made.body.id;
     expect((await capability(request, "models.connection.test", { id: ears })).body.ok).toBe(true);
-    expect((await capability(request, "models.default.set", { kind: "transcription", model: { connection: ears, model: "gpt-realtime-whisper" } })).status).toBe(200);
+    expect(
+      (
+        await capability(request, "models.default.set", {
+          kind: "transcription",
+          model: { connection: ears, model: "gpt-realtime-whisper" },
+        })
+      ).status,
+    ).toBe(200);
     await turnOnWithDefaults(ok(request), ["copilot.dictation"]);
   }
 
-  test("the microphone stands in the composer and says why it cannot listen; with a speech model, a spoken prompt is sent with the open sheet and shown as spoken (VAT-01)", async ({ page, request }) => {
+  test("the microphone stands in the composer and says why it cannot listen; with a speech model, a spoken prompt is sent with the open sheet and shown as spoken (VAT-01)", async ({
+    page,
+    request,
+  }) => {
     const sheet = await budget(request, page);
     const side = await openPanel(page);
     // Voice input not turned on yet: the microphone is there, disabled, with the reason as its tooltip, and the card keeps its size.
@@ -1662,7 +2117,11 @@ test.describe("voice input in the composer (V2)", () => {
     await expect(mic(page)).toHaveCSS("width", "32px");
     await expect(side.locator(".cp-composer")).toHaveCSS("width", "326px");
     await expect(side.locator(".cp-composer")).toHaveCSS("height", "88px");
-    const [micBox, sendBox, fieldBox] = await Promise.all([mic(page).boundingBox(), side.getByRole("button", { name: "Send", exact: true }).boundingBox(), composer(page).boundingBox()]);
+    const [micBox, sendBox, fieldBox] = await Promise.all([
+      mic(page).boundingBox(),
+      side.getByRole("button", { name: "Send", exact: true }).boundingBox(),
+      composer(page).boundingBox(),
+    ]);
     expect(micBox!.y).toBeGreaterThanOrEqual(fieldBox!.y + fieldBox!.height);
     expect(Math.round(micBox!.y)).toBe(Math.round(sendBox!.y));
     expect(micBox!.x).toBeLessThan(sendBox!.x);
@@ -1686,7 +2145,12 @@ test.describe("voice input in the composer (V2)", () => {
     // The run is the person's spoken prompt with what was open, as a typed one has it.
     const id = await side.locator(".cp-turn").getAttribute("data-run");
     const { run } = (await capability(request, "copilot.run.read", { id })).body;
-    expect([run.input, run.prompt, run.target.resource.id, run.context.sight]).toEqual(["voice", "What do the costs add up to?", sheet, "content"]);
+    expect([run.input, run.prompt, run.target.resource.id, run.context.sight]).toEqual([
+      "voice",
+      "What do the costs add up to?",
+      sheet,
+      "content",
+    ]);
     const [asked] = await modelAsked();
     expect(asked.messages[0].content).toMatch(/<context-[0-9a-f]+>[\s\S]*"name": "Budget"/);
     expect(asked.messages.at(-1)).toEqual({ role: "user", content: "What do the costs add up to?" });
@@ -1708,7 +2172,9 @@ test.describe("voice input in the composer (V2)", () => {
   test("voice shortcuts cancel and send while a skill chip owns focus (VAT-01)", async ({ page, request }) => {
     await speechModel(request);
     const name = `Voice recap ${Date.now()}`;
-    const skill = await ok(request)("copilot.skill.create", { markdown: `---\nname: ${name}\ndescription: Summarize progress.\n---\n\nList the highlights.` });
+    const skill = await ok(request)("copilot.skill.create", {
+      markdown: `---\nname: ${name}\ndescription: Summarize progress.\n---\n\nList the highlights.`,
+    });
     await ok(request)("copilot.skill.turnon", { id: skill.id });
     try {
       await page.goto("/");
@@ -1738,14 +2204,20 @@ test.describe("voice input in the composer (V2)", () => {
     }
   });
 
-  test("Stop leaves what was said in the composer; speaking again adds at the cursor, it is edited, and nothing is sent until Send (VAT-02)", async ({ page, request }) => {
+  test("Stop leaves what was said in the composer; speaking again adds at the cursor, it is edited, and nothing is sent until Send (VAT-02)", async ({
+    page,
+    request,
+  }) => {
     await speechModel(request);
     await page.goto("/");
     const side = await openPanel(page);
     // The 2-tier composer bar: the microphone stands beside Send.
     await expect(mic(page)).toHaveAttribute("aria-disabled", "false");
     await expect(mic(page)).toHaveCSS("width", "32px");
-    const [micBox, sendBox] = await Promise.all([mic(page).boundingBox(), side.getByRole("button", { name: "Send", exact: true }).boundingBox()]);
+    const [micBox, sendBox] = await Promise.all([
+      mic(page).boundingBox(),
+      side.getByRole("button", { name: "Send", exact: true }).boundingBox(),
+    ]);
     expect(Math.round(micBox!.y)).toBe(Math.round(sendBox!.y));
     expect(micBox!.x).toBeLessThan(sendBox!.x);
 
@@ -1763,11 +2235,15 @@ test.describe("voice input in the composer (V2)", () => {
     await expect(composer(page)).toHaveValue("Plan very carefully the team offsite");
     // The cursor is after what was said, so typing goes on from there.
     await expect(composer(page)).toBeFocused();
-    expect(await composer(page).evaluate((input: HTMLTextAreaElement) => input.selectionStart)).toBe("Plan very carefully".length);
+    expect(await composer(page).evaluate((input: HTMLTextAreaElement) => input.selectionStart)).toBe(
+      "Plan very carefully".length,
+    );
     await composer(page).pressSequentially(" and kindly");
     await expect(composer(page)).toHaveValue("Plan very carefully and kindly the team offsite");
     // To the end of the text, wherever its lines break.
-    await composer(page).evaluate((input: HTMLTextAreaElement) => input.setSelectionRange(input.value.length, input.value.length));
+    await composer(page).evaluate((input: HTMLTextAreaElement) =>
+      input.setSelectionRange(input.value.length, input.value.length),
+    );
     await composer(page).pressSequentially(" in May.");
     await expect(side.locator(".cp-turn")).toHaveCount(0);
     expect(await modelAsked()).toEqual([]);
@@ -1792,7 +2268,10 @@ test.describe("voice input in the composer (V2)", () => {
     await expect(side.locator(".cp-turn")).toHaveCount(1);
   });
 
-  test("speaking while Copilot works neither stops the run nor starts another: Send says it to the run, as typing does (VOI-021)", async ({ page, request }) => {
+  test("speaking while Copilot works neither stops the run nor starts another: Send says it to the run, as typing does (VOI-021)", async ({
+    page,
+    request,
+  }) => {
     await speechModel(request);
     await page.goto("/");
     const side = await openPanel(page);
@@ -1817,13 +2296,27 @@ test.describe("voice input in the composer (V2)", () => {
     await expect(turn).toHaveCount(1);
     await expect(turn).toHaveAttribute("data-state", "waiting");
     const id = await turn.getAttribute("data-run");
-    await expect.poll(async () => ((await capability(request, "copilot.run.read", { id, after: 0 })).body.events as { type: string; text?: string; input?: string }[])
-      .filter((event) => event.type === "steered").map((event) => [event.text, event.input])).toEqual([["Use bullet points please.", "voice"]]);
+    await expect
+      .poll(async () =>
+        (
+          (await capability(request, "copilot.run.read", { id, after: 0 })).body.events as {
+            type: string;
+            text?: string;
+            input?: string;
+          }[]
+        )
+          .filter((event) => event.type === "steered")
+          .map((event) => [event.text, event.input]),
+      )
+      .toEqual([["Use bullet points please.", "voice"]]);
 
     await side.getByRole("button", { name: "Allow", exact: true }).click();
     await expect(turn).toHaveAttribute("data-state", "done");
     await expect(side.locator(".cp-text li")).toHaveText(["Rent 1000", "Food 300"]);
-    expect((await modelAsked()).at(-1)!.messages.at(-1)).toEqual({ role: "user", content: "Use bullet points please." });
+    expect((await modelAsked()).at(-1)!.messages.at(-1)).toEqual({
+      role: "user",
+      content: "Use bullet points please.",
+    });
   });
 });
 
@@ -1831,12 +2324,27 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
   const VOICE = "copilot.voice";
   let speech: Awaited<ReturnType<typeof startSpeechStub>>;
   let ears = "";
-  const hears = (text: string) => fetch(`http://127.0.0.1:${speech.port}/stub/say`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
+  const hears = (text: string) =>
+    fetch(`http://127.0.0.1:${speech.port}/stub/say`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
   /** What a model of the stand-in answers next: the fast model that tidies, the speech model that reads. */
   const scriptFor = (model: string, responses: object[]) =>
-    fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model, responses }) });
-  type Asked = { path: string; model?: string; input?: string; voice?: string; messages: { role: string; content: string }[] };
-  const stubAsked = async () => await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json() as Asked[];
+    fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ model, responses }),
+    });
+  type Asked = {
+    path: string;
+    model?: string;
+    input?: string;
+    voice?: string;
+    messages: { role: string; content: string }[];
+  };
+  const stubAsked = async () => (await (await fetch(`http://127.0.0.1:${stub.port}/stub/requests`)).json()) as Asked[];
   const mic = (page: Page) => panel(page).getByRole("button", { name: "Start voice input" });
   const proposal = (page: Page) => panel(page).getByRole("group", { name: "Tidied transcript" });
   /** Taps the microphone, speaks until the first words are shown, and ends with Send. */
@@ -1849,16 +2357,30 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
   /** A speech model for the microphone, as an administrator chooses one in Admin › Apps › AI models. */
   async function speechModel(request: APIRequestContext) {
     speech = await startSpeechStub();
-    const made = await capability(request, "models.connection.create", { preset: "openai", name: "Speech stand-in", address: speech.url, key: SPEECH_KEY });
+    const made = await capability(request, "models.connection.create", {
+      preset: "openai",
+      name: "Speech stand-in",
+      address: speech.url,
+      key: SPEECH_KEY,
+    });
     expect(made.status, JSON.stringify(made.body)).toBe(200);
     ears = made.body.id;
     expect((await capability(request, "models.connection.test", { id: ears })).body.ok).toBe(true);
-    expect((await capability(request, "models.default.set", { kind: "transcription", model: { connection: ears, model: "gpt-realtime-whisper" } })).status).toBe(200);
+    expect(
+      (
+        await capability(request, "models.default.set", {
+          kind: "transcription",
+          model: { connection: ears, model: "gpt-realtime-whisper" },
+        })
+      ).status,
+    ).toBe(200);
     await turnOnWithDefaults(ok(request), ["copilot.dictation"]);
   }
 
-  const readButton = (page: Page, turn = 0) => panel(page).locator(".cp-turn").nth(turn).getByRole("button", { name: "Read aloud", exact: true });
-  const stopButton = (page: Page, turn = 0) => panel(page).locator(".cp-turn").nth(turn).getByRole("button", { name: "Stop reading", exact: true });
+  const readButton = (page: Page, turn = 0) =>
+    panel(page).locator(".cp-turn").nth(turn).getByRole("button", { name: "Read aloud", exact: true });
+  const stopButton = (page: Page, turn = 0) =>
+    panel(page).locator(".cp-turn").nth(turn).getByRole("button", { name: "Stop reading", exact: true });
   const readStatus = (page: Page, turn = 0) => panel(page).locator(".cp-turn").nth(turn).locator(".cp-read-status");
   /** Asks Copilot by typing, and waits for its answer. */
   async function ask(page: Page, prompt: string, turn = 0) {
@@ -1872,7 +2394,8 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await capability(request, "models.voice.set", { use: VOICE, ending: null, silenceSeconds: null, language: null });
     await capability(request, "copilot.speech.set", { readAloud: null });
     await setForOrganization(request, "models.voice.tidy", []);
-    for (const kind of ["fast", "speech"]) expect((await capability(request, "models.default.set", { kind, model: null })).status).toBe(200);
+    for (const kind of ["fast", "speech"])
+      expect((await capability(request, "models.default.set", { kind, model: null })).status).toBe(200);
     await turnOff(ok(request), VOICE_FEATURES);
   });
   test.afterEach(async ({ request }) => {
@@ -1885,9 +2408,15 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await speech?.close();
   });
 
-  test("V5-04: with tidying on, what was said waits in the composer tidied, with the words as said beside it; Undo brings them back, nothing is sent until Send, and the model saw the words said alone (VOI-013)", async ({ page, request }) => {
+  test("V5-04: with tidying on, what was said waits in the composer tidied, with the words as said beside it; Undo brings them back, nothing is sent until Send, and the model saw the words said alone (VOI-013)", async ({
+    page,
+    request,
+  }) => {
     await speechModel(request);
-    expect((await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } })).status).toBe(200);
+    expect(
+      (await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } }))
+        .status,
+    ).toBe(200);
     await turnOnWithDefaults(ok(request), ["models.tidying"]);
     await setForOrganization(request, "models.voice.tidy", [VOICE]);
     await page.goto("/");
@@ -1898,7 +2427,9 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     // Something typed first, which the model must not see; then the person speaks and ends with Send.
     const spoken = "um so what do the the costs add up to";
     await composer(page).fill("About the budget:");
-    await composer(page).evaluate((input: HTMLTextAreaElement) => input.setSelectionRange(input.value.length, input.value.length));
+    await composer(page).evaluate((input: HTMLTextAreaElement) =>
+      input.setSelectionRange(input.value.length, input.value.length),
+    );
     await scriptFor("gpt-4.1-mini", [{ text: "So, what do the costs add up to?" }]);
     await speakAndSend(page, spoken);
     // The tidied words stand in the composer as a proposal, the words as said are shown, and nothing was sent.
@@ -1932,13 +2463,21 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await expect(prompt).toHaveAttribute("data-input", "voice");
     await expect(proposal(page)).toHaveCount(0);
     await expect(side.locator(".cp-turn")).toHaveAttribute("data-state", "done");
-    const { run } = (await capability(request, "copilot.run.read", { id: await side.locator(".cp-turn").getAttribute("data-run") })).body;
+    const { run } = (
+      await capability(request, "copilot.run.read", { id: await side.locator(".cp-turn").getAttribute("data-run") })
+    ).body;
     expect([run.input, run.prompt]).toEqual(["voice", "What do the costs add up to?"]);
   });
 
-  test("V5-04: an answer of the model with words that were not said is not taken, and with tidying off no model is asked: the words go at once, as they were said (VOI-013, VOI-002)", async ({ page, request }) => {
+  test("V5-04: an answer of the model with words that were not said is not taken, and with tidying off no model is asked: the words go at once, as they were said (VOI-013, VOI-002)", async ({
+    page,
+    request,
+  }) => {
     await speechModel(request);
-    expect((await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } })).status).toBe(200);
+    expect(
+      (await capability(request, "models.default.set", { kind: "fast", model: { connection, model: "gpt-4.1-mini" } }))
+        .status,
+    ).toBe(200);
     await turnOnWithDefaults(ok(request), ["models.tidying"]);
     await setForOrganization(request, "models.voice.tidy", [VOICE]);
     await page.goto("/");
@@ -1965,13 +2504,21 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     expect((await stubAsked()).filter((asked) => asked.model === "gpt-4.1-mini")).toHaveLength(1);
   });
 
-  test("V5-09: without a speech model the device's own voice reads an answer when its person asks: the answer's text alone, by a voice that stays on the device, with nothing sent to the server; it stops on the stop control, on typing, on a new prompt and on leaving (VOI-022, VOI-007)", async ({ page }) => {
+  test("V5-09: without a speech model the device's own voice reads an answer when its person asks: the answer's text alone, by a voice that stays on the device, with nothing sent to the server; it stops on the stop control, on typing, on a new prompt and on leaving (VOI-022, VOI-007)", async ({
+    page,
+  }) => {
     // The browser's usual voice is its maker's service; one voice reads on the device.
-    await deviceVoices(page, [{ name: "Maker cloud voice", lang: "en-US", localService: false, default: true }, { name: "On-device voice", lang: "en-US", localService: true }]);
+    await deviceVoices(page, [
+      { name: "Maker cloud voice", lang: "en-US", localService: false, default: true },
+      { name: "On-device voice", lang: "en-US", localService: true },
+    ]);
     await page.goto("/");
     const side = await openPanel(page);
     // An answer after a call, with marks and a code block: only its words are for a voice.
-    await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **no** files.\n\n```\n[]\n```" }]);
+    await script([
+      { toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] },
+      { text: "You have **no** files.\n\n```\n[]\n```" },
+    ]);
     await ask(page, "Which files do I have?");
     await expect(side.locator(".cp-step")).toHaveCount(1);
     // Off unless asked for: the answer arrived and nothing was read.
@@ -1980,14 +2527,22 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     expect(await voiceFixture(page)).toEqual({ said: [], speaking: false });
 
     const sent: { path: string; body: string }[] = [];
-    page.on("request", (request) => { const url = new URL(request.url()); if (url.pathname.startsWith("/workspace-api/")) sent.push({ path: url.pathname, body: request.postData() ?? "" }); });
+    page.on("request", (request) => {
+      const url = new URL(request.url());
+      if (url.pathname.startsWith("/workspace-api/")) sent.push({ path: url.pathname, body: request.postData() ?? "" });
+    });
     await readButton(page).click();
     await expect(stopButton(page)).toHaveAttribute("aria-pressed", "true");
     await expect(readStatus(page)).toHaveText("Reading aloud with this device's voice");
-    expect(await voiceFixture(page)).toEqual({ said: [{ text: "You have no files.", voice: "On-device voice", local: true, lang: "en-US" }], speaking: true });
+    expect(await voiceFixture(page)).toEqual({
+      said: [{ text: "You have no files.", voice: "On-device voice", local: true, lang: "en-US" }],
+      speaking: true,
+    });
     // The page asked what may read, and sent the server neither the answer nor a request to speak it.
     expect(sent.map((request) => request.path)).toContain("/workspace-api/capabilities/models.speech.get");
-    expect(sent.filter((request) => request.path.endsWith("/copilot.run.speak") || request.body.includes("no files"))).toEqual([]);
+    expect(
+      sent.filter((request) => request.path.endsWith("/copilot.run.speak") || request.body.includes("no files")),
+    ).toEqual([]);
 
     // The stop control.
     await stopButton(page).click();
@@ -2009,7 +2564,10 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await expect(side.locator(".cp-turn").nth(1)).toHaveAttribute("data-state", "done");
     await expect(readButton(page, 0)).toBeVisible();
     await expect(readButton(page, 1)).toHaveAttribute("aria-pressed", "false");
-    expect(await voiceFixture(page)).toMatchObject({ speaking: false, said: [{ text: "You have no files." }, { text: "You have no files." }, { text: "You have no files." }] });
+    expect(await voiceFixture(page)).toMatchObject({
+      speaking: false,
+      said: [{ text: "You have no files." }, { text: "You have no files." }, { text: "You have no files." }],
+    });
     // Leaving the conversation: a new one, and the panel closed.
     await readButton(page, 1).click();
     // The stop control shows while the reading is set up; what is said is known once the voice speaks.
@@ -2027,14 +2585,20 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     expect((await voiceFixture(page)).speaking).toBe(false);
   });
 
-  test("V5-09: a device whose only voice is its maker's service reads nothing, and neither does any device once the organization turned engines on the device off: the button says why (VOI-007)", async ({ page, request }) => {
+  test("V5-09: a device whose only voice is its maker's service reads nothing, and neither does any device once the organization turned engines on the device off: the button says why (VOI-007)", async ({
+    page,
+    request,
+  }) => {
     await deviceVoices(page, [{ name: "Maker cloud voice", lang: "en-US", localService: false, default: true }]);
     await page.goto("/");
     const side = await openPanel(page);
     await script([{ text: "The costs add up to **1300**." }]);
     await ask(page, "What do the costs add up to?");
     await expect(readButton(page)).toHaveAttribute("aria-disabled", "true");
-    await expect(readButton(page)).toHaveAttribute("title", /Copilot answers read aloud is turned off for your organization.*This device has no voice of its own that reads on the device/);
+    await expect(readButton(page)).toHaveAttribute(
+      "title",
+      /Copilot answers read aloud is turned off for your organization.*This device has no voice of its own that reads on the device/,
+    );
     await readButton(page).click({ force: true });
     await expect(readButton(page)).toHaveAttribute("aria-pressed", "false");
     expect(await voiceFixture(page)).toEqual({ said: [], speaking: false });
@@ -2048,14 +2612,23 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     }
   });
 
-  test("V5-10: with a speech model the answer is read by it, its text alone; a person who chose to have answers read hears each new one as it arrives, until they turn that off (VOI-022, VOI-040)", async ({ page, request }) => {
+  test("V5-10: with a speech model the answer is read by it, its text alone; a person who chose to have answers read hears each new one as it arrives, until they turn that off (VOI-022, VOI-040)", async ({
+    page,
+    request,
+  }) => {
     // A device with a voice of its own: the organization's speech model still reads first.
     await deviceVoices(page, [{ name: "On-device voice", lang: "en-US", localService: true }]);
-    expect((await capability(request, "models.default.set", { kind: "speech", model: { connection, model: "tts-1" } })).status).toBe(200);
+    expect(
+      (await capability(request, "models.default.set", { kind: "speech", model: { connection, model: "tts-1" } }))
+        .status,
+    ).toBe(200);
     await turnOnWithDefaults(ok(request), ["copilot.answersAloud"]);
     await page.goto("/");
     const side = await openPanel(page);
-    await script([{ toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] }, { text: "You have **no** files." }]);
+    await script([
+      { toolCalls: [{ name: "drive_file_search", arguments: { limit: 5 } }] },
+      { text: "You have **no** files." },
+    ]);
     await ask(page, "Which files do I have?");
     // Nothing is read until the person asks.
     expect((await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech")).toEqual([]);
@@ -2064,7 +2637,11 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await expect(stopButton(page)).toHaveAttribute("aria-pressed", "true");
     await expect(readStatus(page)).toHaveText("Reading aloud");
     // The speech model was sent the answer's words and the organization's voice; the device's voice said nothing.
-    expect((await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech").map((asked) => [asked.model, asked.input, asked.voice])).toEqual([["tts-1", "You have no files.", "alloy"]]);
+    expect(
+      (await stubAsked())
+        .filter((asked) => asked.path === "/v1/audio/speech")
+        .map((asked) => [asked.model, asked.input, asked.voice]),
+    ).toEqual([["tts-1", "You have no files.", "alloy"]]);
     expect((await voiceFixture(page)).said).toEqual([]);
     await stopButton(page).click();
     await expect(readButton(page)).toHaveAttribute("aria-pressed", "false");
@@ -2087,7 +2664,9 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
     await ask(page, "Thanks.", 1);
     await expect(stopButton(page, 1)).toHaveAttribute("aria-pressed", "true");
     await expect(readStatus(page, 1)).toHaveText("Reading aloud");
-    expect((await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech").map((asked) => asked.input)).toEqual(["You have no files.", "You're welcome."]);
+    expect(
+      (await stubAsked()).filter((asked) => asked.path === "/v1/audio/speech").map((asked) => asked.input),
+    ).toEqual(["You have no files.", "You're welcome."]);
 
     // Turned off again: the reading ends, and the next answer is not read.
     await side.getByRole("button", { name: "Tools", exact: true }).click();
@@ -2107,15 +2686,27 @@ test.describe("tidied transcripts and answers read aloud (V5)", () => {
   });
 });
 
-test("Copilot shows the time it read a request in, asks which day ambiguous words mean, and a choice asks again with that date (G8, GAT-28)", async ({ page, request }) => {
+test("Copilot shows the time it read a request in, asks which day ambiguous words mean, and a choice asks again with that date (G8, GAT-28)", async ({
+  page,
+  request,
+}) => {
   // On a Saturday, weeks from Monday make "next Sunday" two days; on any other day, weeks from Sunday make "next Saturday" so.
   const saturday = new Date().getUTCDay() === 6;
   const [formatLocale, words] = saturday ? ["de-DE", "next Sunday"] : ["en-US", "next Saturday"];
-  const before = (await capability(request, "localization.preferences.get")).body as { preferences: Record<string, { version: number }> };
+  const before = (await capability(request, "localization.preferences.get")).body as {
+    preferences: Record<string, { version: number }>;
+  };
   const version = (field: string) => before.preferences[field]?.version ?? 0;
-  expect((await capability(request, "localization.preferences.update", { changes: {
-    formatLocale: { value: formatLocale, expectedVersion: version("formatLocale") }, timeZone: { value: "UTC", expectedVersion: version("timeZone") },
-  } })).status).toBe(200);
+  expect(
+    (
+      await capability(request, "localization.preferences.update", {
+        changes: {
+          formatLocale: { value: formatLocale, expectedVersion: version("formatLocale") },
+          timeZone: { value: "UTC", expectedVersion: version("timeZone") },
+        },
+      })
+    ).status,
+  ).toBe(200);
   try {
     await page.goto("/");
     const side = await openPanel(page);
@@ -2136,7 +2727,9 @@ test("Copilot shows the time it read a request in, asks which day ambiguous word
     await expect(choices).toHaveCount(2);
     await test.info().attach("time-clarification", { body: await side.screenshot(), contentType: "image/png" });
     const run = (await capability(request, "copilot.session.list")).body[0] as { id: string };
-    const turns = (await capability(request, "copilot.session.read", { id: run.id })).body.turns as { time: { mentions: { candidates: { value: { date: string } }[] }[] } }[];
+    const turns = (await capability(request, "copilot.session.read", { id: run.id })).body.turns as {
+      time: { mentions: { candidates: { value: { date: string } }[] }[] };
+    }[];
     const later = turns[0].time.mentions[0].candidates[1].value.date;
     await script([{ text: `The review is on ${later}.` }]);
     await choices.nth(1).click();
@@ -2147,14 +2740,25 @@ test("Copilot shows the time it read a request in, asks which day ambiguous word
     await script([{ text: "Nothing is planned." }]);
     await composer(page).fill("What is planned for next week?");
     await composer(page).press("Enter");
-    await expect(side.locator(".cp-turn").nth(2).locator(".cp-time li")).toHaveText(saturday ? /: Mo\..* – So\./ : /: Sun, .* – Sat, /);
+    await expect(side.locator(".cp-turn").nth(2).locator(".cp-time li")).toHaveText(
+      saturday ? /: Mo\..* – So\./ : /: Sun, .* – Sat, /,
+    );
   } finally {
-    const now = (await capability(request, "localization.preferences.get")).body as { preferences: Record<string, { version: number }> };
-    await capability(request, "localization.preferences.reset", { expectedVersions: { formatLocale: now.preferences.formatLocale.version, timeZone: now.preferences.timeZone.version } });
+    const now = (await capability(request, "localization.preferences.get")).body as {
+      preferences: Record<string, { version: number }>;
+    };
+    await capability(request, "localization.preferences.reset", {
+      expectedVersions: {
+        formatLocale: now.preferences.formatLocale.version,
+        timeZone: now.preferences.timeZone.version,
+      },
+    });
   }
 });
 
-test("Side panel: one full page action, personal settings in Tools and connectors in Add to prompt", async ({ page }) => {
+test("Side panel: one full page action, personal settings in Tools and connectors in Add to prompt", async ({
+  page,
+}) => {
   await page.goto("/");
   const side = await openPanel(page);
 
@@ -2172,7 +2776,9 @@ test("Side panel: one full page action, personal settings in Tools and connector
   const toolsMenu = side.getByRole("menu", { name: "Tools" });
   await expect(toolsMenu).toBeVisible();
   await expect(toolsMenu.getByRole("menuitem", { name: "Settings" })).toBeVisible();
-  await expect(toolsMenu.getByRole("menuitem", { name: /Gems|Research|Daily briefing|Connectors|Expand panel in place/ })).toHaveCount(0);
+  await expect(
+    toolsMenu.getByRole("menuitem", { name: /Gems|Research|Daily briefing|Connectors|Expand panel in place/ }),
+  ).toHaveCount(0);
   await expect(side.getByRole("button", { name: "Settings" })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await expect(toolsMenu).toHaveCount(0);
@@ -2189,7 +2795,7 @@ test("Side panel: one full page action, personal settings in Tools and connector
   await expect(addMenu.getByRole("status")).toHaveText("No connections are available for questions yet.");
   await expect(addMenu.getByRole("menuitem", { name: "Manage connections" })).toBeInViewport({ ratio: 1 });
   await expect(addMenu.getByRole("menuitem", { name: "Done" })).toHaveCount(0);
-  expect(await addMenu.evaluate(menu => menu.scrollWidth <= menu.clientWidth)).toBe(true);
+  expect(await addMenu.evaluate((menu) => menu.scrollWidth <= menu.clientWidth)).toBe(true);
   await addButton.click();
   await expect(addMenu).toHaveCount(0);
 
@@ -2208,7 +2814,9 @@ test("a new conversation clears unsent files and an Admin question replaces a sa
   const setting = page.locator('[data-ask-setting="files.maxUploadMegabytes"]');
   await expect(setting).toBeVisible();
   const side = await openPanel(page);
-  await side.locator('input[type="file"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
+  await side
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("notes") });
   await expect(side.locator('.cp-attachments-tray [data-state="ready"]')).toBeVisible();
   await side.getByRole("button", { name: "New conversation" }).click();
   await expect(side.locator(".cp-attachments-tray")).toHaveCount(0);
@@ -2224,12 +2832,15 @@ test("a new conversation clears unsent files and an Admin question replaces a sa
   await expect(side.locator(".cp-context")).toHaveAttribute("data-admin-setting", "files.maxUploadMegabytes");
 });
 
-test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Drive picker reference, multimodal vision input, and copilot.upload.prepare over HTTP and MCP", async ({ page, request }, info) => {
-  const existingDoc = await tool(request, "office_document_create", {
+test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Drive picker reference, multimodal vision input, and copilot.upload.prepare over HTTP and MCP", async ({
+  page,
+  request,
+}, info) => {
+  const existingDoc = (await tool(request, "office_document_create", {
     kind: "doc",
     name: "Launch Brief",
     text: "Ship the Q4 attachment release on Friday.",
-  }) as { id: string };
+  })) as { id: string };
 
   await page.goto("/");
   const side = await openPanel(page);
@@ -2289,11 +2900,14 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   expect(folder).toMatchObject({ kind: "folder", name: "New conversation" });
   expect(afterUpload.find((entry) => entry.id === folder!.parentId)).toMatchObject({ name: "Copilot", parentId: null });
   expect(afterUpload.filter((entry) => entry.name === "Copilot temporary files")).toEqual([]);
-  expect(afterUpload.some(entry => entry.parentId === folder!.id && entry.name === "diagram.png")).toBe(false);
+  expect(afterUpload.some((entry) => entry.parentId === folder!.id && entry.name === "diagram.png")).toBe(false);
 
   // Adding an existing Drive doc via "+" -> "Add from Drive" attaches a file card without duplicating it into the folder.
   await addButton.click();
-  await side.getByRole("menu", { name: "Add to prompt" }).getByRole("menuitem", { name: "Add from Drive", exact: true }).click();
+  await side
+    .getByRole("menu", { name: "Add to prompt" })
+    .getByRole("menuitem", { name: "Add from Drive", exact: true })
+    .click();
   const picker = page.getByRole("dialog", { name: "Add from Drive" });
   await expect(picker).toBeVisible();
   // The unfinished upload stays out of Drive and its picker until Send.
@@ -2321,9 +2935,13 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   );
   await page.screenshot({ path: info.outputPath("secretary-attachments.png"), animations: "disabled" });
   await composer(page).press("Enter");
-  const startPayload = (await startRequest).postDataJSON() as { prompt: string; session?: string; attachments?: string[] };
+  const startPayload = (await startRequest).postDataJSON() as {
+    prompt: string;
+    session?: string;
+    attachments?: string[];
+  };
   const afterSend = (await tool(request, "drive_file_list", {})) as DriveEntry[];
-  const uploadedImage = afterSend.find(entry => entry.parentId === folder!.id && entry.name === "diagram.png");
+  const uploadedImage = afterSend.find((entry) => entry.parentId === folder!.id && entry.name === "diagram.png");
   expect(uploadedImage).toMatchObject({ kind: "upload", name: "diagram.png" });
   expect(startPayload.attachments).toEqual([uploadedImage!.id, existingDoc.id]);
   expect(startPayload.session).toBe(prepared.conversation);
@@ -2368,24 +2986,39 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   const userMessage = [...(chatRequest!.messages ?? [])].reverse().find((message) => message.role === "user");
   expect(Array.isArray(userMessage?.content)).toBe(true);
   const parts = userMessage!.content as { type: string; text?: string; image_url?: { url?: string } }[];
-  expect(parts.some((part) => part.type === "text" && part.text?.includes("Summarize the attached brief and diagram."))).toBe(true);
-  expect(parts.some((part) => part.type === "image_url" && Boolean(part.image_url?.url?.startsWith("data:image/png;base64,")))).toBe(true);
+  expect(
+    parts.some((part) => part.type === "text" && part.text?.includes("Summarize the attached brief and diagram.")),
+  ).toBe(true);
+  expect(
+    parts.some(
+      (part) => part.type === "image_url" && Boolean(part.image_url?.url?.startsWith("data:image/png;base64,")),
+    ),
+  ).toBe(true);
 
   // The first message gave the conversation its title, and the folder took it.
   const afterTurn = (await tool(request, "drive_file_list", {})) as DriveEntry[];
-  expect(afterTurn.find((entry) => entry.id === prepared.folder)?.name).toBe("Summarize the attached brief and diagram.");
-  expect(afterTurn.filter((entry) => entry.name === "diagram.png").map((entry) => entry.parentId)).toEqual([prepared.folder]);
+  expect(afterTurn.find((entry) => entry.id === prepared.folder)?.name).toBe(
+    "Summarize the attached brief and diagram.",
+  );
+  expect(afterTurn.filter((entry) => entry.name === "diagram.png").map((entry) => entry.parentId)).toEqual([
+    prepared.folder,
+  ]);
   // A later upload in the conversation goes to the same folder.
-  const laterPrepare = page.waitForResponse((response) => response.url().endsWith("/capabilities/copilot.upload.prepare") && response.ok());
-  await side.locator('input[type="file"]').setInputFiles({ name: "later.txt", mimeType: "text/plain", buffer: Buffer.from("later") });
+  const laterPrepare = page.waitForResponse(
+    (response) => response.url().endsWith("/capabilities/copilot.upload.prepare") && response.ok(),
+  );
+  await side
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "later.txt", mimeType: "text/plain", buffer: Buffer.from("later") });
   expect(await (await laterPrepare).json()).toEqual(prepared);
   await expect(tray.locator(".cp-att-card", { hasText: "later.txt" })).toHaveAttribute("data-state", "ready");
   // What is dragged over the conversation is said to be kept in Drive.
-  const drag = (type: string) => side.locator(".cp-conversation").evaluate((element, name) => {
-    const data = new DataTransfer();
-    data.items.add(new File(["x"], "x.txt"));
-    element.dispatchEvent(new DragEvent(name, { bubbles: true, cancelable: true, dataTransfer: data }));
-  }, type);
+  const drag = (type: string) =>
+    side.locator(".cp-conversation").evaluate((element, name) => {
+      const data = new DataTransfer();
+      data.items.add(new File(["x"], "x.txt"));
+      element.dispatchEvent(new DragEvent(name, { bubbles: true, cancelable: true, dataTransfer: data }));
+    }, type);
   await drag("dragenter");
   await expect(side.locator(".cp-drop-overlay")).toContainText("Saved to Copilot in your Drive");
   await drag("dragleave");
@@ -2400,10 +3033,12 @@ test("Drive-backed attachments: local PNG upload into Copilot/<conversation>, Dr
   const mcpTools: { name: string }[] = [];
   let cursor: string | undefined;
   do {
-    const listed = (await (await request.post(`${SERVER}/workspace-api/mcp?toolsets=all`, {
-      headers: { Accept: "application/json, text/event-stream" },
-      data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: cursor ? { cursor } : {} },
-    })).json()) as { result: { tools: { name: string }[]; nextCursor?: string } };
+    const listed = (await (
+      await request.post(`${SERVER}/workspace-api/mcp?toolsets=all`, {
+        headers: { Accept: "application/json, text/event-stream" },
+        data: { jsonrpc: "2.0", id: 1, method: "tools/list", params: cursor ? { cursor } : {} },
+      })
+    ).json()) as { result: { tools: { name: string }[]; nextCursor?: string } };
     mcpTools.push(...listed.result.tools);
     cursor = listed.result.nextCursor;
   } while (cursor);

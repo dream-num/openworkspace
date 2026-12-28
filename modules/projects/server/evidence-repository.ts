@@ -1,4 +1,5 @@
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
+import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import type {
   DecisionScope,
   EvidenceAssertion,
@@ -9,7 +10,6 @@ import type {
   RecommendationAdoptionLabel,
   StanceKind,
 } from "@open-workspace/core/project-records";
-import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -102,12 +102,7 @@ export interface DecisionEvidenceRepository {
    * without overwriting any content, valid-time, or historical fields.
    * Returns `true` only if the row was currently open (`superseded_at IS NULL`) and claimed atomically.
    */
-  closeEvidenceRecord(
-    workspaceId: string,
-    id: string,
-    supersededAt: number,
-    supersededById: string,
-  ): Promise<boolean>;
+  closeEvidenceRecord(workspaceId: string, id: string, supersededAt: number, supersededById: string): Promise<boolean>;
 
   getEvidence(workspaceId: string, id: string): Promise<StoredDecisionEvidence | undefined>;
 
@@ -122,21 +117,11 @@ export interface DecisionEvidenceRepository {
    * Lists active `inferred` evidence items attributed to `authorId` in `workspaceId`.
    * STRICT PRIVACY INVARIANT (E.14): callers MUST pass ONLY `context.actor.id` for "My inferred positions".
    */
-  listInferredForAuthor(
-    workspaceId: string,
-    authorId: string,
-    limit?: number,
-  ): Promise<StoredDecisionEvidence[]>;
+  listInferredForAuthor(workspaceId: string, authorId: string, limit?: number): Promise<StoredDecisionEvidence[]>;
 
   putRecommendationLabel(label: StoredRecommendationLabel): Promise<void>;
-  listRecommendationLabels(
-    workspaceId: string,
-    decisionId: string,
-  ): Promise<StoredRecommendationLabel[]>;
-  deleteRecommendationLabels(
-    workspaceId: string,
-    decisionId: string,
-  ): Promise<void>;
+  listRecommendationLabels(workspaceId: string, decisionId: string): Promise<StoredRecommendationLabel[]>;
+  deleteRecommendationLabels(workspaceId: string, decisionId: string): Promise<void>;
 }
 
 export const DECISION_EVIDENCE_REPOSITORY = token<DecisionEvidenceRepository>(
@@ -214,9 +199,7 @@ export function memoryDecisionEvidenceRepository(): DecisionEvidenceRepository {
     },
 
     async listEvidence(workspaceId, decisionId, filter = {}) {
-      let rows = [...items.values()].filter(
-        (r) => r.workspaceId === workspaceId && r.decisionId === decisionId,
-      );
+      let rows = [...items.values()].filter((r) => r.workspaceId === workspaceId && r.decisionId === decisionId);
       if (filter.knownAtMs !== undefined) {
         const k = filter.knownAtMs;
         rows = rows.filter((r) => r.recordedAt <= k && (r.supersededAt === null || r.supersededAt > k));
@@ -248,10 +231,10 @@ export function memoryDecisionEvidenceRepository(): DecisionEvidenceRepository {
       const rows = [...items.values()]
         .filter(
           (r) =>
-            r.workspaceId === workspaceId
-            && r.authorId === authorId
-            && r.assertion === "inferred"
-            && r.supersededAt === null,
+            r.workspaceId === workspaceId &&
+            r.authorId === authorId &&
+            r.assertion === "inferred" &&
+            r.supersededAt === null,
         )
         .sort((a, b) => b.recordedAt - a.recordedAt || a.id.localeCompare(b.id));
       return rows.slice(0, limit).map((r) => structuredClone(r));

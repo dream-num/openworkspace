@@ -1,29 +1,30 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { GradedOutcomeState } from "@open-workspace/core/outcomes-stages";
-import {
-  DEFAULT_FAILURE_THRESHOLD,
-  DEFAULT_OPEN_DURATION_MS,
-  type BreakerState,
-  type CredentialIssueKind,
-  type OutsideAgentChannel,
-  type OutsideAgentFeedbackVerdict,
-  type OutsideAgentStatus,
-  type OutsideAgentTelemetryLabel,
-  type OutsideAgentTelemetryRecord,
-  type OutsideBreakerHeldRun,
-  type OutsideConnectionHealth,
-  type OutsideContact,
+import { DEFAULT_FAILURE_THRESHOLD, DEFAULT_OPEN_DURATION_MS } from "@open-workspace/core/outside-health-telemetry";
+import type {
+  BreakerState,
+  CredentialIssueKind,
+  OutsideAgentChannel,
+  OutsideAgentFeedbackVerdict,
+  OutsideAgentStatus,
+  OutsideAgentTelemetryLabel,
+  OutsideAgentTelemetryRecord,
+  OutsideBreakerHeldRun,
+  OutsideConnectionHealth,
+  OutsideContact,
 } from "@open-workspace/core/outside-health-telemetry";
-import {
-  defaultOutsideConnectionHealth,
-  type ConfigureStewardInput,
-  type OutsideHealthTelemetryRepository,
-  type RecordObservationAtomicInput,
-  type RecordObservationAtomicResult,
+import { defaultOutsideConnectionHealth } from "@open-workspace/server-core/outside-health-telemetry";
+import type {
+  ConfigureStewardInput,
+  OutsideHealthTelemetryRepository,
+  RecordObservationAtomicInput,
+  RecordObservationAtomicResult,
 } from "@open-workspace/server-core/outside-health-telemetry";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP79 (Part Y.6 & Y.7): Outside Connection Health, Per-Connection Circuit Breakers,
@@ -221,13 +222,14 @@ function parseJsonObj(raw: string | null | undefined): Record<string, unknown> |
 }
 
 function healthFromRow(row: HealthRow): OutsideConnectionHealth {
-  const contact: OutsideContact | undefined = (row.outside_contact_name || row.outside_contact_email || row.outside_contact_note)
-    ? {
-        ...(row.outside_contact_name ? { name: row.outside_contact_name } : {}),
-        ...(row.outside_contact_email ? { email: row.outside_contact_email } : {}),
-        ...(row.outside_contact_note ? { note: row.outside_contact_note } : {}),
-      }
-    : undefined;
+  const contact: OutsideContact | undefined =
+    row.outside_contact_name || row.outside_contact_email || row.outside_contact_note
+      ? {
+          ...(row.outside_contact_name ? { name: row.outside_contact_name } : {}),
+          ...(row.outside_contact_email ? { email: row.outside_contact_email } : {}),
+          ...(row.outside_contact_note ? { note: row.outside_contact_note } : {}),
+        }
+      : undefined;
   return {
     workspaceId: row.workspace_id,
     connectionId: row.connection_id,
@@ -250,9 +252,13 @@ function healthFromRow(row: HealthRow): OutsideConnectionHealth {
     ...(contact ? { outsideContact: contact } : {}),
     ...(row.active_incident_id ? { activeIncidentId: row.active_incident_id } : {}),
     ...(row.opened_at !== null && row.opened_at !== undefined ? { openedAt: Number(row.opened_at) } : {}),
-    ...(row.next_probe_at !== null && row.next_probe_at !== undefined ? { nextProbeAt: Number(row.next_probe_at) } : {}),
+    ...(row.next_probe_at !== null && row.next_probe_at !== undefined
+      ? { nextProbeAt: Number(row.next_probe_at) }
+      : {}),
     ...(row.last_error ? { lastError: row.last_error } : {}),
-    ...(row.last_checked_at !== null && row.last_checked_at !== undefined ? { lastCheckedAt: Number(row.last_checked_at) } : {}),
+    ...(row.last_checked_at !== null && row.last_checked_at !== undefined
+      ? { lastCheckedAt: Number(row.last_checked_at) }
+      : {}),
     updatedAt: Number(row.updated_at),
   };
 }
@@ -433,14 +439,13 @@ function computeNextHealthFromObservation(
   };
 }
 
-function applyStewardConfig(
-  existing: OutsideConnectionHealth,
-  input: ConfigureStewardInput,
-): OutsideConnectionHealth {
+function applyStewardConfig(existing: OutsideConnectionHealth, input: ConfigureStewardInput): OutsideConnectionHealth {
   const next: OutsideConnectionHealth = {
     ...existing,
-    stewardUserIds: input.stewardUserIds !== undefined ? [...new Set(input.stewardUserIds)] : [...existing.stewardUserIds],
-    stewardGroupIds: input.stewardGroupIds !== undefined ? [...new Set(input.stewardGroupIds)] : [...existing.stewardGroupIds],
+    stewardUserIds:
+      input.stewardUserIds !== undefined ? [...new Set(input.stewardUserIds)] : [...existing.stewardUserIds],
+    stewardGroupIds:
+      input.stewardGroupIds !== undefined ? [...new Set(input.stewardGroupIds)] : [...existing.stewardGroupIds],
     failureThreshold: input.failureThreshold ?? existing.failureThreshold,
     openDurationMs: input.openDurationMs ?? existing.openDurationMs,
     updatedAt: input.at,
@@ -503,7 +508,12 @@ function isUniqueConstraintError(error: unknown): boolean {
   const e = error as { code?: unknown; message?: unknown };
   if (e.code === "23505") return true;
   if (typeof e.code === "string" && /SQLITE_CONSTRAINT/i.test(e.code)) return true;
-  if (typeof e.message === "string" && /duplicate key value violates unique constraint|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(e.message)) {
+  if (
+    typeof e.message === "string" &&
+    /duplicate key value violates unique constraint|UNIQUE constraint failed|PRIMARY KEY constraint failed/i.test(
+      e.message,
+    )
+  ) {
     return true;
   }
   return false;
@@ -551,12 +561,20 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
     listHealth(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.breakerState) { where.push("breaker_state = ?"); params.push(filter.breakerState); }
-      if (filter.credentialIssueKind) { where.push("credential_issue_kind = ?"); params.push(filter.credentialIssueKind); }
+      if (filter.breakerState) {
+        where.push("breaker_state = ?");
+        params.push(filter.breakerState);
+      }
+      if (filter.credentialIssueKind) {
+        where.push("credential_issue_kind = ?");
+        params.push(filter.credentialIssueKind);
+      }
       params.push(Math.max(1, Math.min(500, filter.limit ?? 200)));
-      const rows = database.prepare(
-        `SELECT * FROM outside_connection_health WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, connection_id ASC LIMIT ?`,
-      ).all(...params) as HealthRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM outside_connection_health WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, connection_id ASC LIMIT ?`,
+        )
+        .all(...params) as HealthRow[];
       return rows.map(healthFromRow);
     },
     upsertHealth(record) {
@@ -565,7 +583,9 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
     },
     configureSteward(input) {
       const row = getHealthSql.get(input.workspaceId, input.connectionId) as HealthRow | undefined;
-      const existing = row ? healthFromRow(row) : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
+      const existing = row
+        ? healthFromRow(row)
+        : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
       const next = applyStewardConfig(existing, input);
       upsertHealthSql.run(...healthValues(next));
       return healthFromRow(getHealthSql.get(input.workspaceId, input.connectionId) as HealthRow);
@@ -573,7 +593,9 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
     recordObservationAtomic(input) {
       const tx = database.transaction(() => {
         const row = getHealthSql.get(input.workspaceId, input.connectionId) as HealthRow | undefined;
-        const existing = row ? healthFromRow(row) : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
+        const existing = row
+          ? healthFromRow(row)
+          : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
         const computed = computeNextHealthFromObservation(existing, input);
         upsertHealthSql.run(...healthValues(computed.health));
         const saved = healthFromRow(getHealthSql.get(input.workspaceId, input.connectionId) as HealthRow);
@@ -589,13 +611,18 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
         if (existing.breakerState === "closed") {
           return { allow: true as const, isProbe: false };
         }
-        if (existing.breakerState === "open" && (existing.nextProbeAt === undefined || input.at >= existing.nextProbeAt)) {
+        if (
+          existing.breakerState === "open" &&
+          (existing.nextProbeAt === undefined || input.at >= existing.nextProbeAt)
+        ) {
           const res = transitionHalfOpenSql.run(input.at, input.at, input.workspaceId, input.connectionId, 0, input.at);
           if (Number(res.changes ?? 0) > 0) {
             return { allow: true as const, isProbe: true };
           }
         }
-        const active = findActiveHeldSql.get(input.workspaceId, input.connectionId, input.flowRunId) as HeldRunRow | undefined;
+        const active = findActiveHeldSql.get(input.workspaceId, input.connectionId, input.flowRunId) as
+          | HeldRunRow
+          | undefined;
         if (active) {
           return {
             allow: false as const,
@@ -670,7 +697,9 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
     },
     addHeldRun(record) {
       const tx = database.transaction(() => {
-        const existing = findActiveHeldSql.get(record.workspaceId, record.connectionId, record.flowRunId) as HeldRunRow | undefined;
+        const existing = findActiveHeldSql.get(record.workspaceId, record.connectionId, record.flowRunId) as
+          | HeldRunRow
+          | undefined;
         if (existing) return heldRunFromRow(existing);
         insertHeldSql.run(
           record.id,
@@ -689,22 +718,37 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
     listHeldRuns(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.connectionId) { where.push("connection_id = ?"); params.push(filter.connectionId); }
-      if (filter.flowRunId) { where.push("flow_run_id = ?"); params.push(filter.flowRunId); }
-      if (filter.onlyActive) { where.push("resumed_at IS NULL"); }
+      if (filter.connectionId) {
+        where.push("connection_id = ?");
+        params.push(filter.connectionId);
+      }
+      if (filter.flowRunId) {
+        where.push("flow_run_id = ?");
+        params.push(filter.flowRunId);
+      }
+      if (filter.onlyActive) {
+        where.push("resumed_at IS NULL");
+      }
       params.push(Math.max(1, Math.min(1000, filter.limit ?? 500)));
-      const rows = database.prepare(
-        `SELECT * FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} ORDER BY held_at ASC, id ASC LIMIT ?`,
-      ).all(...params) as HeldRunRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} ORDER BY held_at ASC, id ASC LIMIT ?`,
+        )
+        .all(...params) as HeldRunRow[];
       return rows.map(heldRunFromRow);
     },
     countActiveHeldRuns(workspaceId, connectionId) {
       const where = ["workspace_id = ?", "resumed_at IS NULL"];
       const params: unknown[] = [workspaceId];
-      if (connectionId) { where.push("connection_id = ?"); params.push(connectionId); }
-      const rows = database.prepare(
-        `SELECT connection_id, COUNT(*) AS cnt FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} GROUP BY connection_id`,
-      ).all(...params) as { connection_id: string; cnt: number | string }[];
+      if (connectionId) {
+        where.push("connection_id = ?");
+        params.push(connectionId);
+      }
+      const rows = database
+        .prepare(
+          `SELECT connection_id, COUNT(*) AS cnt FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} GROUP BY connection_id`,
+        )
+        .all(...params) as { connection_id: string; cnt: number | string }[];
       const map = new Map<string, number>();
       for (const r of rows) map.set(r.connection_id, Number(r.cnt));
       return map;
@@ -732,17 +776,40 @@ export function sqliteOutsideHealthTelemetry(database: SqliteDatabase): OutsideH
     listAgentTelemetry(workspaceId, filter = {}) {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.agentId) { where.push("agent_id = ?"); params.push(filter.agentId); }
-      if (filter.decisionId) { where.push("decision_id = ?"); params.push(filter.decisionId); }
-      if (filter.correlationId) { where.push("correlation_id = ?"); params.push(filter.correlationId); }
-      if (filter.channel) { where.push("channel = ?"); params.push(filter.channel); }
-      if (filter.telemetryPresent !== undefined) { where.push("telemetry_present = ?"); params.push(filter.telemetryPresent ? 1 : 0); }
-      if (filter.sinceMs !== undefined) { where.push("recorded_at >= ?"); params.push(filter.sinceMs); }
-      if (filter.untilMs !== undefined) { where.push("recorded_at <= ?"); params.push(filter.untilMs); }
+      if (filter.agentId) {
+        where.push("agent_id = ?");
+        params.push(filter.agentId);
+      }
+      if (filter.decisionId) {
+        where.push("decision_id = ?");
+        params.push(filter.decisionId);
+      }
+      if (filter.correlationId) {
+        where.push("correlation_id = ?");
+        params.push(filter.correlationId);
+      }
+      if (filter.channel) {
+        where.push("channel = ?");
+        params.push(filter.channel);
+      }
+      if (filter.telemetryPresent !== undefined) {
+        where.push("telemetry_present = ?");
+        params.push(filter.telemetryPresent ? 1 : 0);
+      }
+      if (filter.sinceMs !== undefined) {
+        where.push("recorded_at >= ?");
+        params.push(filter.sinceMs);
+      }
+      if (filter.untilMs !== undefined) {
+        where.push("recorded_at <= ?");
+        params.push(filter.untilMs);
+      }
       params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      const rows = database.prepare(
-        `SELECT * FROM outside_agent_telemetry WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id ASC LIMIT ?`,
-      ).all(...params) as TelemetryRow[];
+      const rows = database
+        .prepare(
+          `SELECT * FROM outside_agent_telemetry WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id ASC LIMIT ?`,
+        )
+        .all(...params) as TelemetryRow[];
       return rows.map(telemetryFromRow);
     },
   });
@@ -758,271 +825,345 @@ export function postgresOutsideHealthTelemetry(database: PostgresDatabase): Outs
     ON CONFLICT (workspace_id, connection_id) DO UPDATE SET ${HEALTH_UPDATE_SET("EXCLUDED")}
     RETURNING *`;
 
-  const base = pgRepoOf<OutsideHealthTelemetryRepository>(database, {
-    getHealth: async (on, workspaceId, connectionId) => {
-      const row = (await on.query<HealthRow>(
-        "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2",
-        [workspaceId, connectionId],
-      )).rows[0];
-      return row ? healthFromRow(row) : undefined;
-    },
-    listHealth: async (on, workspaceId, filter = {}) => {
-      const where = ["workspace_id = $1"];
-      const params: unknown[] = [workspaceId];
-      if (filter.breakerState) { params.push(filter.breakerState); where.push(`breaker_state = $${params.length}`); }
-      if (filter.credentialIssueKind) { params.push(filter.credentialIssueKind); where.push(`credential_issue_kind = $${params.length}`); }
-      params.push(Math.max(1, Math.min(500, filter.limit ?? 200)));
-      return (await on.query<HealthRow>(
-        `SELECT * FROM outside_connection_health WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, connection_id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(healthFromRow);
-    },
-    upsertHealth: async (on, record) => {
-      const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(record))).rows[0];
-      return healthFromRow(saved);
-    },
-    configureSteward: async (on, input) => {
-      await on.query(
-        `INSERT INTO outside_connection_health (
-           workspace_id, connection_id, breaker_state, failure_threshold, open_duration_ms, updated_at
-         ) VALUES ($1, $2, 'closed', $3, $4, $5)
-         ON CONFLICT (workspace_id, connection_id) DO NOTHING`,
-        [input.workspaceId, input.connectionId, DEFAULT_FAILURE_THRESHOLD, DEFAULT_OPEN_DURATION_MS, input.at],
-      );
-      const row = (await on.query<HealthRow>(
-        "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
-        [input.workspaceId, input.connectionId],
-      )).rows[0];
-      const existing = row ? healthFromRow(row) : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
-      const next = applyStewardConfig(existing, input);
-      const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(next))).rows[0];
-      return healthFromRow(saved);
-    },
-    recordObservationAtomic: async (on, input) => {
-      await on.query(
-        `INSERT INTO outside_connection_health (
-           workspace_id, connection_id, breaker_state, failure_threshold, open_duration_ms, updated_at
-         ) VALUES ($1, $2, 'closed', $3, $4, $5)
-         ON CONFLICT (workspace_id, connection_id) DO NOTHING`,
-        [input.workspaceId, input.connectionId, DEFAULT_FAILURE_THRESHOLD, DEFAULT_OPEN_DURATION_MS, input.at],
-      );
-      const row = (await on.query<HealthRow>(
-        "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
-        [input.workspaceId, input.connectionId],
-      )).rows[0];
-      const existing = row ? healthFromRow(row) : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
-      const computed = computeNextHealthFromObservation(existing, input);
-      const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(computed.health))).rows[0];
-      return { ...computed, health: healthFromRow(saved) };
-    },
-    evaluateFlowGateAtomic: async (on, input) => {
-      const row = (await on.query<HealthRow>(
-        "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
-        [input.workspaceId, input.connectionId],
-      )).rows[0];
-      if (!row) return { allow: true as const, isProbe: false };
-      const existing = healthFromRow(row);
-      if (existing.breakerState === "closed") {
-        return { allow: true as const, isProbe: false };
-      }
-      if (existing.breakerState === "open" && (existing.nextProbeAt === undefined || input.at >= existing.nextProbeAt)) {
+  const base = pgRepoOf<OutsideHealthTelemetryRepository>(
+    database,
+    {
+      getHealth: async (on, workspaceId, connectionId) => {
+        const row = (
+          await on.query<HealthRow>(
+            "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2",
+            [workspaceId, connectionId],
+          )
+        ).rows[0];
+        return row ? healthFromRow(row) : undefined;
+      },
+      listHealth: async (on, workspaceId, filter = {}) => {
+        const where = ["workspace_id = $1"];
+        const params: unknown[] = [workspaceId];
+        if (filter.breakerState) {
+          params.push(filter.breakerState);
+          where.push(`breaker_state = $${params.length}`);
+        }
+        if (filter.credentialIssueKind) {
+          params.push(filter.credentialIssueKind);
+          where.push(`credential_issue_kind = $${params.length}`);
+        }
+        params.push(Math.max(1, Math.min(500, filter.limit ?? 200)));
+        return (
+          await on.query<HealthRow>(
+            `SELECT * FROM outside_connection_health WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, connection_id COLLATE "C" ASC LIMIT $${params.length}`,
+            params,
+          )
+        ).rows.map(healthFromRow);
+      },
+      upsertHealth: async (on, record) => {
+        const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(record))).rows[0];
+        return healthFromRow(saved);
+      },
+      configureSteward: async (on, input) => {
         await on.query(
-          `UPDATE outside_connection_health
+          `INSERT INTO outside_connection_health (
+           workspace_id, connection_id, breaker_state, failure_threshold, open_duration_ms, updated_at
+         ) VALUES ($1, $2, 'closed', $3, $4, $5)
+         ON CONFLICT (workspace_id, connection_id) DO NOTHING`,
+          [input.workspaceId, input.connectionId, DEFAULT_FAILURE_THRESHOLD, DEFAULT_OPEN_DURATION_MS, input.at],
+        );
+        const row = (
+          await on.query<HealthRow>(
+            "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
+            [input.workspaceId, input.connectionId],
+          )
+        ).rows[0];
+        const existing = row
+          ? healthFromRow(row)
+          : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
+        const next = applyStewardConfig(existing, input);
+        const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(next))).rows[0];
+        return healthFromRow(saved);
+      },
+      recordObservationAtomic: async (on, input) => {
+        await on.query(
+          `INSERT INTO outside_connection_health (
+           workspace_id, connection_id, breaker_state, failure_threshold, open_duration_ms, updated_at
+         ) VALUES ($1, $2, 'closed', $3, $4, $5)
+         ON CONFLICT (workspace_id, connection_id) DO NOTHING`,
+          [input.workspaceId, input.connectionId, DEFAULT_FAILURE_THRESHOLD, DEFAULT_OPEN_DURATION_MS, input.at],
+        );
+        const row = (
+          await on.query<HealthRow>(
+            "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
+            [input.workspaceId, input.connectionId],
+          )
+        ).rows[0];
+        const existing = row
+          ? healthFromRow(row)
+          : defaultOutsideConnectionHealth(input.workspaceId, input.connectionId, input.at);
+        const computed = computeNextHealthFromObservation(existing, input);
+        const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(computed.health))).rows[0];
+        return { ...computed, health: healthFromRow(saved) };
+      },
+      evaluateFlowGateAtomic: async (on, input) => {
+        const row = (
+          await on.query<HealthRow>(
+            "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
+            [input.workspaceId, input.connectionId],
+          )
+        ).rows[0];
+        if (!row) return { allow: true as const, isProbe: false };
+        const existing = healthFromRow(row);
+        if (existing.breakerState === "closed") {
+          return { allow: true as const, isProbe: false };
+        }
+        if (
+          existing.breakerState === "open" &&
+          (existing.nextProbeAt === undefined || input.at >= existing.nextProbeAt)
+        ) {
+          await on.query(
+            `UPDATE outside_connection_health
            SET breaker_state = 'half_open', last_checked_at = $1, updated_at = $1
            WHERE workspace_id = $2 AND connection_id = $3 AND breaker_state = 'open'`,
-          [input.at, input.workspaceId, input.connectionId],
-        );
-        return { allow: true as const, isProbe: true };
-      }
-      const active = (await on.query<HeldRunRow>(
-        `SELECT * FROM outside_breaker_held_runs
+            [input.at, input.workspaceId, input.connectionId],
+          );
+          return { allow: true as const, isProbe: true };
+        }
+        const active = (
+          await on.query<HeldRunRow>(
+            `SELECT * FROM outside_breaker_held_runs
          WHERE workspace_id = $1 AND connection_id = $2 AND flow_run_id = $3 AND resumed_at IS NULL
          ORDER BY held_at ASC LIMIT 1`,
-        [input.workspaceId, input.connectionId, input.flowRunId],
-      )).rows[0];
-      if (active) {
-        return {
-          allow: false as const,
-          heldRun: heldRunFromRow(active),
-          ...(existing.nextProbeAt !== undefined ? { nextProbeAt: existing.nextProbeAt } : {}),
-        };
-      }
-      const inserted = (await on.query<HeldRunRow>(
-        `INSERT INTO outside_breaker_held_runs (
+            [input.workspaceId, input.connectionId, input.flowRunId],
+          )
+        ).rows[0];
+        if (active) {
+          return {
+            allow: false as const,
+            heldRun: heldRunFromRow(active),
+            ...(existing.nextProbeAt !== undefined ? { nextProbeAt: existing.nextProbeAt } : {}),
+          };
+        }
+        const inserted = (
+          await on.query<HeldRunRow>(
+            `INSERT INTO outside_breaker_held_runs (
            id, workspace_id, connection_id, flow_run_id, task_id, reason, held_at, resumed_at
          ) VALUES (${ph(8)}) RETURNING *`,
-        [
-          input.heldRunId,
-          input.workspaceId,
-          input.connectionId,
-          input.flowRunId,
-          input.taskId ?? null,
-          input.reason,
-          input.at,
-          null,
-        ],
-      )).rows[0];
-      return {
-        allow: false as const,
-        heldRun: heldRunFromRow(inserted),
-        ...(existing.nextProbeAt !== undefined ? { nextProbeAt: existing.nextProbeAt } : {}),
-      };
-    },
-    transitionToHalfOpenAtomic: async (on, workspaceId, connectionId, at, force = false) => {
-      const res = await on.query<HealthRow>(
-        `UPDATE outside_connection_health
+            [
+              input.heldRunId,
+              input.workspaceId,
+              input.connectionId,
+              input.flowRunId,
+              input.taskId ?? null,
+              input.reason,
+              input.at,
+              null,
+            ],
+          )
+        ).rows[0];
+        return {
+          allow: false as const,
+          heldRun: heldRunFromRow(inserted),
+          ...(existing.nextProbeAt !== undefined ? { nextProbeAt: existing.nextProbeAt } : {}),
+        };
+      },
+      transitionToHalfOpenAtomic: async (on, workspaceId, connectionId, at, force = false) => {
+        const res = await on.query<HealthRow>(
+          `UPDATE outside_connection_health
          SET breaker_state = 'half_open', last_checked_at = $1, updated_at = $1
          WHERE workspace_id = $2 AND connection_id = $3 AND breaker_state = 'open'
            AND ($4::boolean OR next_probe_at IS NULL OR next_probe_at <= $1)
          RETURNING *`,
-        [at, workspaceId, connectionId, force],
-      );
-      if (res.rows[0]) {
-        return { transitioned: true, health: healthFromRow(res.rows[0]) };
-      }
-      const existing = (await on.query<HealthRow>(
-        "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2",
-        [workspaceId, connectionId],
-      )).rows[0];
-      return {
-        transitioned: false,
-        ...(existing ? { health: healthFromRow(existing) } : {}),
-      };
-    },
-    closeBreakerAtomic: async (on, workspaceId, connectionId, at, clearIncident = true) => {
-      const row = (await on.query<HealthRow>(
-        "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
-        [workspaceId, connectionId],
-      )).rows[0];
-      if (!row) return { transitioned: false };
-      const existing = healthFromRow(row);
-      const wasNotClosed = existing.breakerState !== "closed";
-      const previousIncidentId = existing.activeIncidentId;
-      const next: OutsideConnectionHealth = {
-        ...existing,
-        breakerState: "closed",
-        consecutiveFailures: 0,
-        lastCheckedAt: at,
-        updatedAt: at,
-      };
-      delete next.openedAt;
-      delete next.nextProbeAt;
-      delete next.lastError;
-      if (clearIncident) delete next.activeIncidentId;
-      const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(next))).rows[0];
-      return {
-        transitioned: wasNotClosed,
-        health: healthFromRow(saved),
-        ...(previousIncidentId ? { previousIncidentId } : {}),
-      };
-    },
-    setActiveIncident: async (on, workspaceId, connectionId, incidentId, at) => {
-      await on.query(
-        `UPDATE outside_connection_health
+          [at, workspaceId, connectionId, force],
+        );
+        if (res.rows[0]) {
+          return { transitioned: true, health: healthFromRow(res.rows[0]) };
+        }
+        const existing = (
+          await on.query<HealthRow>(
+            "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2",
+            [workspaceId, connectionId],
+          )
+        ).rows[0];
+        return {
+          transitioned: false,
+          ...(existing ? { health: healthFromRow(existing) } : {}),
+        };
+      },
+      closeBreakerAtomic: async (on, workspaceId, connectionId, at, clearIncident = true) => {
+        const row = (
+          await on.query<HealthRow>(
+            "SELECT * FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
+            [workspaceId, connectionId],
+          )
+        ).rows[0];
+        if (!row) return { transitioned: false };
+        const existing = healthFromRow(row);
+        const wasNotClosed = existing.breakerState !== "closed";
+        const previousIncidentId = existing.activeIncidentId;
+        const next: OutsideConnectionHealth = {
+          ...existing,
+          breakerState: "closed",
+          consecutiveFailures: 0,
+          lastCheckedAt: at,
+          updatedAt: at,
+        };
+        delete next.openedAt;
+        delete next.nextProbeAt;
+        delete next.lastError;
+        if (clearIncident) delete next.activeIncidentId;
+        const saved = (await on.query<HealthRow>(upsertPgSql, healthValues(next))).rows[0];
+        return {
+          transitioned: wasNotClosed,
+          health: healthFromRow(saved),
+          ...(previousIncidentId ? { previousIncidentId } : {}),
+        };
+      },
+      setActiveIncident: async (on, workspaceId, connectionId, incidentId, at) => {
+        await on.query(
+          `UPDATE outside_connection_health
          SET active_incident_id = $1, updated_at = $2
          WHERE workspace_id = $3 AND connection_id = $4`,
-        [incidentId, at, workspaceId, connectionId],
-      );
-    },
-    addHeldRun: async (on, record) => {
-      await on.query(
-        "SELECT 1 FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
-        [record.workspaceId, record.connectionId],
-      );
-      const existing = (await on.query<HeldRunRow>(
-        `SELECT * FROM outside_breaker_held_runs
+          [incidentId, at, workspaceId, connectionId],
+        );
+      },
+      addHeldRun: async (on, record) => {
+        await on.query(
+          "SELECT 1 FROM outside_connection_health WHERE workspace_id = $1 AND connection_id = $2 FOR UPDATE",
+          [record.workspaceId, record.connectionId],
+        );
+        const existing = (
+          await on.query<HeldRunRow>(
+            `SELECT * FROM outside_breaker_held_runs
          WHERE workspace_id = $1 AND connection_id = $2 AND flow_run_id = $3 AND resumed_at IS NULL
          ORDER BY held_at ASC LIMIT 1`,
-        [record.workspaceId, record.connectionId, record.flowRunId],
-      )).rows[0];
-      if (existing) return heldRunFromRow(existing);
-      const inserted = (await on.query<HeldRunRow>(
-        `INSERT INTO outside_breaker_held_runs (
+            [record.workspaceId, record.connectionId, record.flowRunId],
+          )
+        ).rows[0];
+        if (existing) return heldRunFromRow(existing);
+        const inserted = (
+          await on.query<HeldRunRow>(
+            `INSERT INTO outside_breaker_held_runs (
            id, workspace_id, connection_id, flow_run_id, task_id, reason, held_at, resumed_at
          ) VALUES (${ph(8)}) RETURNING *`,
-        [
-          record.id,
-          record.workspaceId,
-          record.connectionId,
-          record.flowRunId,
-          record.taskId ?? null,
-          record.reason,
-          record.heldAt,
-          record.resumedAt ?? null,
-        ],
-      )).rows[0];
-      return heldRunFromRow(inserted);
-    },
-    listHeldRuns: async (on, workspaceId, filter = {}) => {
-      const where = ["workspace_id = $1"];
-      const params: unknown[] = [workspaceId];
-      if (filter.connectionId) { params.push(filter.connectionId); where.push(`connection_id = $${params.length}`); }
-      if (filter.flowRunId) { params.push(filter.flowRunId); where.push(`flow_run_id = $${params.length}`); }
-      if (filter.onlyActive) { where.push("resumed_at IS NULL"); }
-      params.push(Math.max(1, Math.min(1000, filter.limit ?? 500)));
-      return (await on.query<HeldRunRow>(
-        `SELECT * FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} ORDER BY held_at ASC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(heldRunFromRow);
-    },
-    countActiveHeldRuns: async (on, workspaceId, connectionId) => {
-      const where = ["workspace_id = $1", "resumed_at IS NULL"];
-      const params: unknown[] = [workspaceId];
-      if (connectionId) { params.push(connectionId); where.push(`connection_id = $${params.length}`); }
-      const rows = (await on.query<{ connection_id: string; cnt: string | number }>(
-        `SELECT connection_id, COUNT(*) AS cnt FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} GROUP BY connection_id`,
-        params,
-      )).rows;
-      const map = new Map<string, number>();
-      for (const r of rows) map.set(r.connection_id, Number(r.cnt));
-      return map;
-    },
-    claimResumableHeldRuns: async (on, workspaceId, connectionId, resumedAt) => {
-      const res = await on.query<HeldRunRow>(
-        `UPDATE outside_breaker_held_runs
+            [
+              record.id,
+              record.workspaceId,
+              record.connectionId,
+              record.flowRunId,
+              record.taskId ?? null,
+              record.reason,
+              record.heldAt,
+              record.resumedAt ?? null,
+            ],
+          )
+        ).rows[0];
+        return heldRunFromRow(inserted);
+      },
+      listHeldRuns: async (on, workspaceId, filter = {}) => {
+        const where = ["workspace_id = $1"];
+        const params: unknown[] = [workspaceId];
+        if (filter.connectionId) {
+          params.push(filter.connectionId);
+          where.push(`connection_id = $${params.length}`);
+        }
+        if (filter.flowRunId) {
+          params.push(filter.flowRunId);
+          where.push(`flow_run_id = $${params.length}`);
+        }
+        if (filter.onlyActive) {
+          where.push("resumed_at IS NULL");
+        }
+        params.push(Math.max(1, Math.min(1000, filter.limit ?? 500)));
+        return (
+          await on.query<HeldRunRow>(
+            `SELECT * FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} ORDER BY held_at ASC, id COLLATE "C" ASC LIMIT $${params.length}`,
+            params,
+          )
+        ).rows.map(heldRunFromRow);
+      },
+      countActiveHeldRuns: async (on, workspaceId, connectionId) => {
+        const where = ["workspace_id = $1", "resumed_at IS NULL"];
+        const params: unknown[] = [workspaceId];
+        if (connectionId) {
+          params.push(connectionId);
+          where.push(`connection_id = $${params.length}`);
+        }
+        const rows = (
+          await on.query<{ connection_id: string; cnt: string | number }>(
+            `SELECT connection_id, COUNT(*) AS cnt FROM outside_breaker_held_runs WHERE ${where.join(" AND ")} GROUP BY connection_id`,
+            params,
+          )
+        ).rows;
+        const map = new Map<string, number>();
+        for (const r of rows) map.set(r.connection_id, Number(r.cnt));
+        return map;
+      },
+      claimResumableHeldRuns: async (on, workspaceId, connectionId, resumedAt) => {
+        const res = await on.query<HeldRunRow>(
+          `UPDATE outside_breaker_held_runs
          SET resumed_at = $1
          WHERE workspace_id = $2 AND connection_id = $3 AND resumed_at IS NULL
          RETURNING *`,
-        [resumedAt, workspaceId, connectionId],
-      );
-      return res.rows
-        .map(heldRunFromRow)
-        .sort((a, b) => a.heldAt - b.heldAt || a.id.localeCompare(b.id));
-    },
-    putAgentTelemetry: async (on, record) => {
-      try {
-        const inserted = (await on.query<TelemetryRow>(
-          `INSERT INTO outside_agent_telemetry (${TELEMETRY_COLUMNS}) VALUES (${ph(22)}) RETURNING *`,
-          telemetryValues(record),
-        )).rows[0];
-        return telemetryFromRow(inserted);
-      } catch (err) {
-        if (isUniqueConstraintError(err)) {
-          throw new WorkspaceError("conflict", `Outside agent telemetry record "${record.id}" already exists.`);
+          [resumedAt, workspaceId, connectionId],
+        );
+        return res.rows.map(heldRunFromRow).sort((a, b) => a.heldAt - b.heldAt || a.id.localeCompare(b.id));
+      },
+      putAgentTelemetry: async (on, record) => {
+        try {
+          const inserted = (
+            await on.query<TelemetryRow>(
+              `INSERT INTO outside_agent_telemetry (${TELEMETRY_COLUMNS}) VALUES (${ph(22)}) RETURNING *`,
+              telemetryValues(record),
+            )
+          ).rows[0];
+          return telemetryFromRow(inserted);
+        } catch (err) {
+          if (isUniqueConstraintError(err)) {
+            throw new WorkspaceError("conflict", `Outside agent telemetry record "${record.id}" already exists.`);
+          }
+          throw err;
         }
-        throw err;
-      }
+      },
+      listAgentTelemetry: async (on, workspaceId, filter = {}) => {
+        const where = ["workspace_id = $1"];
+        const params: unknown[] = [workspaceId];
+        if (filter.agentId) {
+          params.push(filter.agentId);
+          where.push(`agent_id = $${params.length}`);
+        }
+        if (filter.decisionId) {
+          params.push(filter.decisionId);
+          where.push(`decision_id = $${params.length}`);
+        }
+        if (filter.correlationId) {
+          params.push(filter.correlationId);
+          where.push(`correlation_id = $${params.length}`);
+        }
+        if (filter.channel) {
+          params.push(filter.channel);
+          where.push(`channel = $${params.length}`);
+        }
+        if (filter.telemetryPresent !== undefined) {
+          params.push(filter.telemetryPresent ? 1 : 0);
+          where.push(`telemetry_present = $${params.length}`);
+        }
+        if (filter.sinceMs !== undefined) {
+          params.push(filter.sinceMs);
+          where.push(`recorded_at >= $${params.length}`);
+        }
+        if (filter.untilMs !== undefined) {
+          params.push(filter.untilMs);
+          where.push(`recorded_at <= $${params.length}`);
+        }
+        params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
+        return (
+          await on.query<TelemetryRow>(
+            `SELECT * FROM outside_agent_telemetry WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+            params,
+          )
+        ).rows.map(telemetryFromRow);
+      },
     },
-    listAgentTelemetry: async (on, workspaceId, filter = {}) => {
-      const where = ["workspace_id = $1"];
-      const params: unknown[] = [workspaceId];
-      if (filter.agentId) { params.push(filter.agentId); where.push(`agent_id = $${params.length}`); }
-      if (filter.decisionId) { params.push(filter.decisionId); where.push(`decision_id = $${params.length}`); }
-      if (filter.correlationId) { params.push(filter.correlationId); where.push(`correlation_id = $${params.length}`); }
-      if (filter.channel) { params.push(filter.channel); where.push(`channel = $${params.length}`); }
-      if (filter.telemetryPresent !== undefined) {
-        params.push(filter.telemetryPresent ? 1 : 0);
-        where.push(`telemetry_present = $${params.length}`);
-      }
-      if (filter.sinceMs !== undefined) { params.push(filter.sinceMs); where.push(`recorded_at >= $${params.length}`); }
-      if (filter.untilMs !== undefined) { params.push(filter.untilMs); where.push(`recorded_at <= $${params.length}`); }
-      params.push(Math.max(1, Math.min(5000, filter.limit ?? 1000)));
-      return (await on.query<TelemetryRow>(
-        `SELECT * FROM outside_agent_telemetry WHERE ${where.join(" AND ")} ORDER BY recorded_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(telemetryFromRow);
-    },
-  }, { joins: true });
+    { joins: true },
+  );
 
   return {
     ...base,

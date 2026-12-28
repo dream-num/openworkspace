@@ -67,9 +67,13 @@
   transition: width 160ms ease;
 }
 
-.stg-meter-fill.warning { background: var(--ow-color-warning); }
+.stg-meter-fill.warning {
+  background: var(--ow-color-warning);
+}
 .stg-meter-fill.critical,
-.stg-meter-fill.exceeded { background: var(--ow-color-error); }
+.stg-meter-fill.exceeded {
+  background: var(--ow-color-error);
+}
 
 .stg-stack {
   display: flex;
@@ -80,10 +84,18 @@
   overflow: hidden;
 }
 
-.stg-seg-drive { background: var(--ow-color-primary); }
-.stg-seg-mail { background: var(--ow-color-error); }
-.stg-seg-chat { background: var(--ow-color-success); }
-.stg-seg-meet { background: var(--ow-color-tertiary); }
+.stg-seg-drive {
+  background: var(--ow-color-primary);
+}
+.stg-seg-mail {
+  background: var(--ow-color-error);
+}
+.stg-seg-chat {
+  background: var(--ow-color-success);
+}
+.stg-seg-meet {
+  background: var(--ow-color-tertiary);
+}
 
 .stg-app-list {
   display: grid;

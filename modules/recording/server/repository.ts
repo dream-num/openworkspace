@@ -1,4 +1,11 @@
-import type { RecordingMark, RecordingObject, RecordingQuality, RecordingState, RecordingTrack, RecordingView } from "@open-workspace/core/call-artifacts";
+import type {
+  RecordingMark,
+  RecordingObject,
+  RecordingQuality,
+  RecordingState,
+  RecordingTrack,
+  RecordingView,
+} from "@open-workspace/core/call-artifacts";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -32,7 +39,14 @@ export interface StoredObject extends RecordingObject {
   /** Only newly verified Meet mixes replace the original tracks. Never infer this for older files. */
   playback?: boolean;
   /** Derived private input, timed from the start of the named original object. */
-  speech?: { historical?: true; startMs: number; original: string; index: number; count: number; sourceDurationMs: number };
+  speech?: {
+    historical?: true;
+    startMs: number;
+    original: string;
+    index: number;
+    count: number;
+    sourceDurationMs: number;
+  };
 }
 
 export interface RecordingRecord {
@@ -101,7 +115,13 @@ export interface RecordingRepository {
   /** Replaces a recording read at `expected`. Answers `false`, changing nothing, when it is not at that revision any more. */
   put(recording: RecordingRecord, expected: number): Promise<boolean>;
   /** Compare and replace the private derived objects independently of regular recording writes and the public revision. */
-  publishSpeechWindows(workspace: string, id: string, revision: number, expected: StoredObject[], next: StoredObject[]): Promise<boolean>;
+  publishSpeechWindows(
+    workspace: string,
+    id: string,
+    revision: number,
+    expected: StoredObject[],
+    next: StoredObject[],
+  ): Promise<boolean>;
   /** The call's recording in progress, if it has one. */
   current(workspace: string, call: string): Promise<RecordingRecord | undefined>;
   /** The recordings of these calls that are not deleted, newest first. */
@@ -120,7 +140,10 @@ export interface RecordingRepository {
   atomically<T>(change: (store: RecordingRepository) => Promise<T>): Promise<T>;
 }
 
-export const RECORDING_REPOSITORY = token<RecordingRepository>("recording.repository", "where recordings, their tracks, timeline and delivered objects are kept");
+export const RECORDING_REPOSITORY = token<RecordingRepository>(
+  "recording.repository",
+  "where recordings, their tracks, timeline and delivered objects are kept",
+);
 
 /** A repository in memory, for the module's own tests and a server without a database. */
 export function memoryRecordings(): RecordingRepository {
@@ -130,9 +153,16 @@ export function memoryRecordings(): RecordingRepository {
   const all = () => [...rows.values()];
   const repository: RecordingRepository = {
     atomically: (change) => change(repository),
-    async get(workspace, id) { return copy(rows.get(key(workspace, id))); },
+    async get(workspace, id) {
+      return copy(rows.get(key(workspace, id)));
+    },
     async add(recording, oncePerCall) {
-      const current = all().find((row) => row.workspace === recording.workspace && row.call === recording.call && (oncePerCall || inProgress.includes(row.state)));
+      const current = all().find(
+        (row) =>
+          row.workspace === recording.workspace &&
+          row.call === recording.call &&
+          (oncePerCall || inProgress.includes(row.state)),
+      );
       if (current) return copy(current)!;
       rows.set(key(recording.workspace, recording.id), structuredClone(recording));
       return structuredClone(recording);
@@ -140,35 +170,88 @@ export function memoryRecordings(): RecordingRepository {
     async put(recording, expected) {
       const row = rows.get(key(recording.workspace, recording.id));
       if (!row || row.revision !== expected) return false;
-      if (inProgress.includes(recording.state) && all().some((other) => other !== row && other.workspace === recording.workspace && other.call === recording.call && inProgress.includes(other.state))) return false;
-      const retained = recording.deletedAt === undefined ? row.objects.filter(o => o.speech?.historical) : [];
-      rows.set(key(recording.workspace, recording.id), structuredClone({ ...recording, objects: [...recording.objects.filter(o => !o.speech?.historical), ...retained] }));
+      if (
+        inProgress.includes(recording.state) &&
+        all().some(
+          (other) =>
+            other !== row &&
+            other.workspace === recording.workspace &&
+            other.call === recording.call &&
+            inProgress.includes(other.state),
+        )
+      )
+        return false;
+      const retained = recording.deletedAt === undefined ? row.objects.filter((o) => o.speech?.historical) : [];
+      rows.set(
+        key(recording.workspace, recording.id),
+        structuredClone({
+          ...recording,
+          objects: [...recording.objects.filter((o) => !o.speech?.historical), ...retained],
+        }),
+      );
       return true;
     },
     async publishSpeechWindows(workspace, id, revision, expected, next) {
       const row = rows.get(key(workspace, id));
-      if (!row || row.deletedAt !== undefined || row.revision !== revision ||
-          JSON.stringify(row.objects.filter(o => o.speech?.historical)) !== JSON.stringify(expected)) return false;
-      row.objects = [...row.objects.filter(o => !o.speech?.historical), ...structuredClone(next)];
+      if (
+        !row ||
+        row.deletedAt !== undefined ||
+        row.revision !== revision ||
+        JSON.stringify(row.objects.filter((o) => o.speech?.historical)) !== JSON.stringify(expected)
+      )
+        return false;
+      row.objects = [...row.objects.filter((o) => !o.speech?.historical), ...structuredClone(next)];
       return true;
     },
-    async current(workspace, call) { return copy(all().find((row) => row.workspace === workspace && row.call === call && inProgress.includes(row.state))); },
+    async current(workspace, call) {
+      return copy(
+        all().find((row) => row.workspace === workspace && row.call === call && inProgress.includes(row.state)),
+      );
+    },
     async ofCalls(workspace, calls, limit) {
-      return all().filter((row) => row.workspace === workspace && calls.includes(row.call) && row.deletedAt === undefined)
-        .sort((a, b) => b.requestedAt - a.requestedAt || b.id.localeCompare(a.id)).slice(0, limit).map((row) => structuredClone(row));
+      return all()
+        .filter((row) => row.workspace === workspace && calls.includes(row.call) && row.deletedAt === undefined)
+        .sort((a, b) => b.requestedAt - a.requestedAt || b.id.localeCompare(a.id))
+        .slice(0, limit)
+        .map((row) => structuredClone(row));
     },
     async inStates(states, limit, after) {
-      const compare = (a: RecordingCursor, b: RecordingCursor) => a.updatedAt - b.updatedAt || a.workspace.localeCompare(b.workspace) || a.id.localeCompare(b.id);
-      return all().filter((row) => states.includes(row.state) && row.deletedAt === undefined && (!after || compare(row, after) > 0))
-        .sort(compare).slice(0, limit).map((row) => structuredClone(row));
+      const compare = (a: RecordingCursor, b: RecordingCursor) =>
+        a.updatedAt - b.updatedAt || a.workspace.localeCompare(b.workspace) || a.id.localeCompare(b.id);
+      return all()
+        .filter(
+          (row) => states.includes(row.state) && row.deletedAt === undefined && (!after || compare(row, after) > 0),
+        )
+        .sort(compare)
+        .slice(0, limit)
+        .map((row) => structuredClone(row));
     },
     async endedBefore(workspace, before, limit) {
-      return all().filter((row) => row.workspace === workspace && row.endedAt !== undefined && row.endedAt < before && row.deletedAt === undefined)
-        .sort((a, b) => a.endedAt! - b.endedAt!).slice(0, limit).map((row) => structuredClone(row));
+      return all()
+        .filter(
+          (row) =>
+            row.workspace === workspace &&
+            row.endedAt !== undefined &&
+            row.endedAt < before &&
+            row.deletedAt === undefined,
+        )
+        .sort((a, b) => a.endedAt! - b.endedAt!)
+        .slice(0, limit)
+        .map((row) => structuredClone(row));
     },
-    async workspaces() { return [...new Set(all().filter((row) => row.deletedAt === undefined).map((row) => row.workspace))]; },
+    async workspaces() {
+      return [
+        ...new Set(
+          all()
+            .filter((row) => row.deletedAt === undefined)
+            .map((row) => row.workspace),
+        ),
+      ];
+    },
     async inWorkspace(workspace) {
-      return all().filter((row) => row.workspace === workspace && row.deletedAt === undefined).map((row) => structuredClone(row));
+      return all()
+        .filter((row) => row.workspace === workspace && row.deletedAt === undefined)
+        .map((row) => structuredClone(row));
     },
   };
   return repository;

@@ -1,6 +1,19 @@
+import type {
+  AnswerKept,
+  ChatPost,
+  ChatTaskState,
+  ConversationKind,
+  ConversationRole,
+  MeetingCard,
+  Mention,
+  MessageClip,
+  MessageTakeBackMode,
+  OutsideLinkPreview,
+  RemovalKind,
+  SharedRole,
+} from "@open-workspace/chat-contracts";
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { StoredResourceLink } from "@open-workspace/core/resource-links";
-import type { AnswerKept, ChatPost, ChatTaskState, ConversationKind, ConversationRole, MeetingCard, Mention, MessageClip, MessageTakeBackMode, OutsideLinkPreview, RemovalKind, SharedRole } from "@open-workspace/chat-contracts";
 
 /*
  * The message provider behind Chat (DESIGN, Layers; COM-08). It carries the workspace's conversations over as rooms,
@@ -24,7 +37,21 @@ export interface ProviderMessage {
    */
   audience?: string[];
   /** An app posts through the workspace service account and never holds a Matrix session. */
-  app?: { connector: string; name: string; organizationAgent?: true; spaceAgent?: true; spaceFace?: AgentFace; personalFace?: AgentFace; post?: ChatPost; platform?: string; requester: string; task?: string; state?: ChatTaskState; sequence?: number; kept?: AnswerKept };
+  app?: {
+    connector: string;
+    name: string;
+    organizationAgent?: true;
+    spaceAgent?: true;
+    spaceFace?: AgentFace;
+    personalFace?: AgentFace;
+    post?: ChatPost;
+    platform?: string;
+    requester: string;
+    task?: string;
+    state?: ChatTaskState;
+    sequence?: number;
+    kept?: AnswerKept;
+  };
   everyone: boolean;
   files: string[];
   /** Workspace resource links recognized on this message (URL, ResourceRef, and optional target only; CHAT-130). */
@@ -49,8 +76,9 @@ export interface ProviderMessage {
 }
 
 /** Person ids for membership, notifications and Matrix's user mentions. Other kinds have their own identity space. */
-export const mentionedPeople = (mentions: Mention[]) =>
-  [...new Set(mentions.filter(({ ref }) => ref.kind === "person").map(({ ref }) => ref.id))];
+export const mentionedPeople = (mentions: Mention[]) => [
+  ...new Set(mentions.filter(({ ref }) => ref.kind === "person").map(({ ref }) => ref.id)),
+];
 
 /** A voice message's recording as the provider carries it. */
 export interface ProviderVoice {
@@ -83,22 +111,58 @@ export type ProviderEvent = { room: string; eventId: string; at: number; sender?
 );
 
 /** Whether an organization's provider is set up and answers. */
-export interface ProviderState { configured: boolean; ready: boolean; reason?: string; server?: string; version?: string }
+export interface ProviderState {
+  configured: boolean;
+  ready: boolean;
+  reason?: string;
+  server?: string;
+  version?: string;
+}
 
 /** A member as the provider carries them over: their role sets their power, a guest's is a member's. */
-export interface ProviderMember { user: string; name: string; role: ConversationRole }
+export interface ProviderMember {
+  user: string;
+  name: string;
+  role: ConversationRole;
+}
 
 export interface ChatProvider {
   state(workspace: string): Promise<ProviderState>;
   /** Makes the room of a conversation, with its members; answers the room's id. */
-  createRoom(workspace: string, conversation: { id: string; kind: ConversationKind; name: string; description?: string }, members: ProviderMember[]): Promise<string>;
+  createRoom(
+    workspace: string,
+    conversation: { id: string; kind: ConversationKind; name: string; description?: string },
+    members: ProviderMember[],
+  ): Promise<string>;
   /** Brings the room's members and their power in line with the workspace's: adds, removes and sets roles. */
   setMembers(workspace: string, room: string, members: ProviderMember[]): Promise<void>;
   setRoom(workspace: string, room: string, details: { name?: string; description?: string }): Promise<void>;
   /** Sends a message as its sender. The same `transaction` sends it once, however often it is asked. */
-  send(workspace: string, room: string, sender: string, message: ProviderMessage, transaction: string, authorize?: () => Promise<void>): Promise<Extract<ProviderEvent, { type: "message" }>>;
-  edit(workspace: string, room: string, sender: string, target: string, message: ProviderMessage, transaction: string, authorize?: () => Promise<void>): Promise<{ eventId: string; at: number }>;
-  react(workspace: string, room: string, user: string, target: string, emoji: string, transaction: string): Promise<{ eventId: string; at: number }>;
+  send(
+    workspace: string,
+    room: string,
+    sender: string,
+    message: ProviderMessage,
+    transaction: string,
+    authorize?: () => Promise<void>,
+  ): Promise<Extract<ProviderEvent, { type: "message" }>>;
+  edit(
+    workspace: string,
+    room: string,
+    sender: string,
+    target: string,
+    message: ProviderMessage,
+    transaction: string,
+    authorize?: () => Promise<void>,
+  ): Promise<{ eventId: string; at: number }>;
+  react(
+    workspace: string,
+    room: string,
+    user: string,
+    target: string,
+    emoji: string,
+    transaction: string,
+  ): Promise<{ eventId: string; at: number }>;
   /** Finish a pending edit transaction during retention: an existing edit wins, otherwise an empty replacement does. */
   settleEdit(workspace: string, room: string, sender: string, target: string, transaction: string): Promise<string>;
   /** All replacement event ids of a message, including superseded edits whose text the provider still holds. */
@@ -107,33 +171,67 @@ export interface ChatProvider {
    * Keeps a recording in the provider's media store, as its sender, and answers how the provider names it. Voice
    * messages are the only bytes Chat keeps there; every other file is a Drive file (decision 0026).
    */
-  putMedia(workspace: string, sender: string, media: { bytes: Uint8Array; mediaType: string; name: string }): Promise<string>;
+  putMedia(
+    workspace: string,
+    sender: string,
+    media: { bytes: Uint8Array; mediaType: string; name: string },
+  ): Promise<string>;
   /** The bytes `putMedia` kept, as the workspace reads them; undefined once the provider no longer has them. */
   media(workspace: string, media: string): Promise<{ bytes: Uint8Array; mediaType?: string } | undefined>;
   /**
    * Writes a voice message's transcript beside it, as the workspace: an event related to the message whose text
    * search finds. The same `transaction` writes it once.
    */
-  transcript(workspace: string, room: string, target: string, transcript: { id: string; text: string; language?: string }, transaction: string): Promise<{ eventId: string; at: number }>;
+  transcript(
+    workspace: string,
+    room: string,
+    target: string,
+    transcript: { id: string; text: string; language?: string },
+    transaction: string,
+  ): Promise<{ eventId: string; at: number }>;
   /** Removes an event for everyone: a message, an edit or a reaction. The workspace decided who may. */
-  redact(workspace: string, room: string, target: string, reason?: string, authorize?: () => Promise<void>, decision?: RedactionDecision): Promise<void>;
+  redact(
+    workspace: string,
+    room: string,
+    target: string,
+    reason?: string,
+    authorize?: () => Promise<void>,
+    decision?: RedactionDecision,
+  ): Promise<void>;
   /** The messages of these events, as the room's administrator reads them; one the provider cannot give is left out. */
   read(workspace: string, room: string, eventIds: string[]): Promise<Map<string, ProviderEvent>>;
   /** Return only requested room and event pairs, grouped by room and then event id. */
   readMany?(workspace: string, rooms: ReadonlyMap<string, string[]>): Promise<Map<string, Map<string, ProviderEvent>>>;
   /** Event id to expected room. Providers without a cross-room read keep their room-specific path. */
-  readPreviews?(workspace: string, events: ReadonlyMap<string, string>): Promise<Map<string, ProviderEvent> | undefined>;
+  readPreviews?(
+    workspace: string,
+    events: ReadonlyMap<string, string>,
+  ): Promise<Map<string, ProviderEvent> | undefined>;
   /** Events whose text matches, newest first, in these rooms, and where to go on. The workspace decides what of it a person sees. */
-  search(workspace: string, rooms: string[], term: string, next?: string): Promise<{ hits: { room: string; eventId: string }[]; next?: string }>;
+  search(
+    workspace: string,
+    rooms: string[],
+    term: string,
+    next?: string,
+  ): Promise<{ hits: { room: string; eventId: string }[]; next?: string }>;
   /** Ends every session the person has with the provider, at once. */
   revoke(workspace: string, user: string): Promise<void>;
   /** What happened since `since`, waiting up to `timeoutMs` for something, and where to go on from. */
-  sync(workspace: string, since: string | undefined, timeoutMs: number, signal?: AbortSignal): Promise<{ events: ProviderEvent[]; next: string; localEcho?: boolean }>;
+  sync(
+    workspace: string,
+    since: string | undefined,
+    timeoutMs: number,
+    signal?: AbortSignal,
+  ): Promise<{ events: ProviderEvent[]; next: string; localEcho?: boolean }>;
   close(): Promise<void>;
 }
 
 /** A failed room must not hide other search results. Matrix already limits parallel reads within each room. */
-export async function readProviderRooms(provider: ChatProvider, workspace: string, rooms: ReadonlyMap<string, string[]>) {
+export async function readProviderRooms(
+  provider: ChatProvider,
+  workspace: string,
+  rooms: ReadonlyMap<string, string[]>,
+) {
   if (rooms.size > 1 && provider.readMany) {
     const batch = await provider.readMany(workspace, rooms).catch(() => undefined);
     if (batch) return batch;

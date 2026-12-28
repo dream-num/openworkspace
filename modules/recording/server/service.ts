@@ -1,37 +1,65 @@
-import { moduleMessages } from "@open-workspace/server-core/localization";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
-import { publicObjects, replayTracks, selectReplay } from "./replay.ts";
-import { interrupted } from "./continuity.ts";
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { setImmediate as yieldToMedia } from "node:timers/promises";
-import { atLeast, type Role } from "@open-workspace/core/access";
+import { atLeast } from "@open-workspace/core/access";
+import type { Role } from "@open-workspace/core/access";
 import { hosts, mayRecord } from "@open-workspace/core/call";
-import type { CallRecordingStatus, RecordingMark, RecordingObject, RecordingQuality, RecordingState, RecordingTrack, RecordingView } from "@open-workspace/core/call-artifacts";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import type {
+  CallRecordingStatus,
+  RecordingMark,
+  RecordingObject,
+  RecordingQuality,
+  RecordingState,
+  RecordingTrack,
+  RecordingView,
+} from "@open-workspace/core/call-artifacts";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError, isWorkspaceError } from "@open-workspace/core/errors";
-import { exitAddressAllowed, loopbackAddress, type MediaRtpParameters, type MediaSrtpParameters } from "@open-workspace/core/media-service";
-import { isMeetingMix, RECORDER_RPC, type RecordingOutputFormat, type RecorderManifest, type RecorderObject, type RecorderTrackResult } from "@open-workspace/core/recorder-service";
 import { fileRef } from "@open-workspace/core/files";
+import { exitAddressAllowed, loopbackAddress } from "@open-workspace/core/media-service";
+import type { MediaRtpParameters, MediaSrtpParameters } from "@open-workspace/core/media-service";
+import { isMeetingMix, RECORDER_RPC } from "@open-workspace/core/recorder-service";
+import type {
+  RecordingOutputFormat,
+  RecorderManifest,
+  RecorderObject,
+  RecorderTrackResult,
+} from "@open-workspace/core/recorder-service";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { appointmentMark } from "@open-workspace/server-core/agent-delegations";
 import type { Authorization } from "@open-workspace/server-core/authorization";
 import type { CallExits } from "@open-workspace/server-core/call-exits";
 import type { ArtifactPermissions, RecordingSpeechSource } from "@open-workspace/server-core/call-permissions";
 import type { Calls, OriginEvents, OriginSchedule } from "@open-workspace/server-core/calls";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
+import { interrupted } from "./continuity.ts";
 import { driveFiling, stableId } from "./drive.ts";
 import { discardAbandonedWindows } from "./historical-speech.ts";
-import { RecorderError, recorderClient, type RecorderClient } from "./recorder-client.ts";
-import { inProgress, type DriveFiling, type RecordingCursor, type RecordingRecord, type RecordingRepository, type StoredObject, type TrackRecord } from "./repository.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { RecorderError, recorderClient } from "./recorder-client.ts";
+import type { RecorderClient } from "./recorder-client.ts";
+import { publicObjects, replayTracks, selectReplay } from "./replay.ts";
+import { inProgress } from "./repository.ts";
+import type {
+  DriveFiling,
+  RecordingCursor,
+  RecordingRecord,
+  RecordingRepository,
+  StoredObject,
+  TrackRecord,
+} from "./repository.ts";
 import type { RecordingResidency } from "./residency.ts";
-import { transcriptionAfter } from "./settings.ts";
+import type { transcriptionAfter } from "./settings.ts";
 
 /*
  * Recordings (R5; docs/requirements-rtc-meet.md, RTC-027, RTC-035, RTC-037 to RTC-042, RTC-048, RTC-062).
@@ -61,8 +89,7 @@ import { transcriptionAfter } from "./settings.ts";
  *   then on its access is the Drive file's, and its owner and starter are told. Without Drive, the first point above holds.
  */
 
-const recordingMessages = moduleMessages(english, { "zh-CN": chinese },
-  locale => import(`./locales/${locale}.ts`));
+const recordingMessages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 
 /** How long a recorder session's exits go on without a renewal, in seconds. The sweep renews them every `SWEEP_MS`. */
 export const EXIT_LEASE_SECONDS = 10;
@@ -73,7 +100,8 @@ const OPEN_WITHIN_MS = 60_000;
 export const RECORDING_TYPE = "recording.recording";
 export const FINALIZE_KIND = "recording.recording.finalize";
 export const RECORDING_QUEUE = "recording.finalize";
-export const playbackRoute = (id: string, name: string) => `/workspace-api/recording/recordings/${encodeURIComponent(id)}/objects/${encodeURIComponent(name)}`;
+export const playbackRoute = (id: string, name: string) =>
+  `/workspace-api/recording/recordings/${encodeURIComponent(id)}/objects/${encodeURIComponent(name)}`;
 /** The recorder session a recording's exits belong to at the media service. */
 export const recorderEndpoint = (id: string) => `recording:${id}`;
 
@@ -124,33 +152,68 @@ export function createRecordings(options: RecordingServiceOptions) {
   const { repository, configuration, permissions, calls, exits, authorization, events, tasks, blobs, log } = options;
   const now = options.now ?? Date.now;
   const { documents, notifications } = options;
-  const filing = documents && authorization ? driveFiling({ documents, authorization, memberships: options.memberships, now, log,
-    schedule: async (workspace, origin, at) => options.schedule?.(workspace, origin, at), ...(options.calendar ? { calendar: options.calendar } : {}) }) : undefined;
+  const filing =
+    documents && authorization
+      ? driveFiling({
+          documents,
+          authorization,
+          memberships: options.memberships,
+          now,
+          log,
+          schedule: async (workspace, origin, at) => options.schedule?.(workspace, origin, at),
+          ...(options.calendar ? { calendar: options.calendar } : {}),
+        })
+      : undefined;
   let cached: { key: string; client: RecorderClient } | undefined;
   let parkTranscription: ((context: ExecutionContext, recording: string) => Promise<void>) | undefined;
-  const transcriptionSetting = (workspace: string) => configuration.value<(typeof transcriptionAfter)[number]>("recording.transcription", placesOf(workspace));
-  const membershipOf = async (workspace: string, user: string) => (await options.memberships?.of(user))?.find(member => member.id === workspace);
-  async function organizerForTranscript(starter: ExecutionContext, organizer: string): Promise<ExecutionContext | undefined> {
+  const transcriptionSetting = (workspace: string) =>
+    configuration.value<(typeof transcriptionAfter)[number]>("recording.transcription", placesOf(workspace));
+  const membershipOf = async (workspace: string, user: string) =>
+    (await options.memberships?.of(user))?.find((member) => member.id === workspace);
+  async function organizerForTranscript(
+    starter: ExecutionContext,
+    organizer: string,
+  ): Promise<ExecutionContext | undefined> {
     const membership = await membershipOf(starter.workspace, organizer);
     if (!membership || membership.role === "guest" || !options.memberships) return;
     if (organizer === starter.actor.id) return starter;
     const [person] = await options.memberships.people(starter.workspace, [organizer]);
     if (person?.id !== organizer) return;
     // The organization's recording policy requests this work. The co-host's session and program grant remain theirs.
-    return { workspace: starter.workspace, actor: { kind: "person", id: person.id, name: person.name }, role: membership.role,
-      scopes: ["read", "write"], channel: "automation", requestId: randomUUID(), correlationId: starter.correlationId ?? starter.requestId };
+    return {
+      workspace: starter.workspace,
+      actor: { kind: "person", id: person.id, name: person.name },
+      role: membership.role,
+      scopes: ["read", "write"],
+      channel: "automation",
+      requestId: randomUUID(),
+      correlationId: starter.correlationId ?? starter.requestId,
+    };
   }
   const automatic: NonNullable<RecordingSpeechSource["automatic"]> = {
-    onStart(park) { parkTranscription = park; },
+    onStart(park) {
+      parkTranscription = park;
+    },
     waitsForFiling: Boolean(filing),
     async revision(context, id) {
       const row = await repository.get(context.workspace, id);
-      if (!row || row.deletedAt !== undefined || row.transcription !== "follows" || context.actor.kind !== "person") return;
+      if (!row || row.deletedAt !== undefined || row.transcription !== "follows" || context.actor.kind !== "person")
+        return;
       if (filing && row.drive?.owner !== context.actor.id) return;
       const schedule = await options.schedule?.(context.workspace, row.origin, row.startedAt ?? row.requestedAt);
       const setting = await transcriptionSetting(context.workspace);
-      const effective = schedule?.autoCapture?.transcript || row.marks.some(mark => mark.kind === "notes") ? (setting === "ready-or-partial" ? "ready-or-partial" : "ready") : setting;
-      if (!effective || effective === "off" || !(row.state === "ready" || (row.state === "partial" && effective === "ready-or-partial"))) return;
+      const effective =
+        schedule?.autoCapture?.transcript || row.marks.some((mark) => mark.kind === "notes")
+          ? setting === "ready-or-partial"
+            ? "ready-or-partial"
+            : "ready"
+          : setting;
+      if (
+        !effective ||
+        effective === "off" ||
+        !(row.state === "ready" || (row.state === "partial" && effective === "ready-or-partial"))
+      )
+        return;
       if (schedule?.organizer !== context.actor.id) return;
       const membership = await membershipOf(context.workspace, context.actor.id);
       if (!membership || membership.role === "guest") return;
@@ -174,17 +237,30 @@ export function createRecordings(options: RecordingServiceOptions) {
    * that a retried step gives the media service and the recorder the same key without the key being kept anywhere.
    */
   async function srtpFor(operation: string): Promise<MediaSrtpParameters> {
-    const secret = await configuration.secret("recording.recorderSecret") ?? "";
+    const secret = (await configuration.secret("recording.recorderSecret")) ?? "";
     // AES_CM_128_HMAC_SHA1_80 takes 30 bytes of key and salt.
-    return { cryptoSuite: "AES_CM_128_HMAC_SHA1_80", keyBase64: createHmac("sha256", secret).update("open-workspace-exit-srtp\n" + operation).digest().subarray(0, 30).toString("base64") };
+    return {
+      cryptoSuite: "AES_CM_128_HMAC_SHA1_80",
+      keyBase64: createHmac("sha256", secret)
+        .update("open-workspace-exit-srtp\n" + operation)
+        .digest()
+        .subarray(0, 30)
+        .toString("base64"),
+    };
   }
-  const system = (workspace: string): ExecutionContext => ({ workspace, actor: SYSTEM_ACTOR, scopes: [], channel: "page", requestId: randomUUID() });
+  const system = (workspace: string): ExecutionContext => ({
+    workspace,
+    actor: SYSTEM_ACTOR,
+    scopes: [],
+    channel: "page",
+    requestId: randomUUID(),
+  });
 
   /** Why recording cannot start in this call now, or nothing when it can. */
   async function unavailable(context: ExecutionContext, call: string): Promise<WorkspaceError | undefined> {
     const { workspace } = context;
     const t = await recordingMessages(context);
-    if (!await recorder()) return new WorkspaceError("not_configured", t("recording.recorder"));
+    if (!(await recorder())) return new WorkspaceError("not_configured", t("recording.recorder"));
     const media = exits ? await exits.tracks(workspace, call) : undefined;
     if (!media) return new WorkspaceError("not_configured", t("recording.media"));
     if (media.over) return new WorkspaceError("conflict", t("recording.over"));
@@ -197,40 +273,100 @@ export function createRecordings(options: RecordingServiceOptions) {
 
   async function status(context: ExecutionContext, call: string): Promise<CallRecordingStatus> {
     const participant = calls ? await calls.participant(context, call) : undefined;
-    if (!participant || participant.admission !== "admitted") throw new WorkspaceError("not_found", "You are not in this call.");
-    const shown = await repository.current(context.workspace, call)
-      ?? (await repository.ofCalls(context.workspace, [call], 1)).find((recording) => recording.state === "finalizing");
-    const allowed = await configuration.value<boolean>("recording.allowed", placesOf(context.workspace)) === true;
+    if (!participant || participant.admission !== "admitted")
+      throw new WorkspaceError("not_found", "You are not in this call.");
+    const shown =
+      (await repository.current(context.workspace, call)) ??
+      (await repository.ofCalls(context.workspace, [call], 1)).find((recording) => recording.state === "finalizing");
+    const allowed = (await configuration.value<boolean>("recording.allowed", placesOf(context.workspace))) === true;
     const may = mayRecord(participant.role, allowed) && context.scopes.includes("write");
     const t = await recordingMessages(context);
-    const why = !allowed ? t("recording.disabled")
-      : !hosts(participant.role) ? t("recording.hosts") : !context.scopes.includes("write") ? t("recording.readOnly") : undefined;
+    const why = !allowed
+      ? t("recording.disabled")
+      : !hosts(participant.role)
+        ? t("recording.hosts")
+        : !context.scopes.includes("write")
+          ? t("recording.readOnly")
+          : undefined;
     // A recording still finishing does not stop another from starting: what would stop one is said all the same.
-    const blocked = may && !(shown && inProgress.includes(shown.state)) ? await unavailable(context, call) ?? await options.residency?.refusal(context, call, false) : undefined;
+    const blocked =
+      may && !(shown && inProgress.includes(shown.state))
+        ? ((await unavailable(context, call)) ?? (await options.residency?.refusal(context, call, false)))
+        : undefined;
     return {
-      call, encryption: "transport",
-      ...(shown ? { recording: { id: shown.id, state: shown.state, mode: shown.mode,
-        ...(shown.marks.some(mark => mark.kind === "notes" || mark.kind === "privateNotes") && { notes: true }), quality: shown.quality ?? "standard", ...(shown.startedAt ? { startedAt: shown.startedAt } : {}), startedBy: shown.startedBy, ...(shown.startedByAgent ? { startedByAgent: shown.startedByAgent } : {}) } } : {}),
-      start: shown && inProgress.includes(shown.state) ? { allowed: false, reason: t("recording.recording") }
-        : blocked ? { allowed: false, reason: blocked.message } : may ? { allowed: true } : { allowed: false, reason: why! },
-      stop: shown && inProgress.includes(shown.state) ? (may ? { allowed: true } : { allowed: false, reason: why ?? t("recording.stop") })
-        : { allowed: false, reason: t("recording.idle") },
+      call,
+      encryption: "transport",
+      ...(shown
+        ? {
+            recording: {
+              id: shown.id,
+              state: shown.state,
+              mode: shown.mode,
+              ...(shown.marks.some((mark) => mark.kind === "notes" || mark.kind === "privateNotes") && { notes: true }),
+              quality: shown.quality ?? "standard",
+              ...(shown.startedAt ? { startedAt: shown.startedAt } : {}),
+              startedBy: shown.startedBy,
+              ...(shown.startedByAgent ? { startedByAgent: shown.startedByAgent } : {}),
+            },
+          }
+        : {}),
+      start:
+        shown && inProgress.includes(shown.state)
+          ? { allowed: false, reason: t("recording.recording") }
+          : blocked
+            ? { allowed: false, reason: blocked.message }
+            : may
+              ? { allowed: true }
+              : { allowed: false, reason: why! },
+      stop:
+        shown && inProgress.includes(shown.state)
+          ? may
+            ? { allowed: true }
+            : { allowed: false, reason: why ?? t("recording.stop") }
+          : { allowed: false, reason: t("recording.idle") },
     };
   }
 
-  const agentAttribution = (context?: ExecutionContext) => context?.actor.agent
-    ? { id: context.actor.agent.id, name: context.actor.agent.name, of: context.actor.id, ofName: context.actor.name, ...(appointmentMark(context) ? { delegation: appointmentMark(context) } : {}) }
-    : undefined;
+  const agentAttribution = (context?: ExecutionContext) =>
+    context?.actor.agent
+      ? {
+          id: context.actor.agent.id,
+          name: context.actor.agent.name,
+          of: context.actor.id,
+          ofName: context.actor.name,
+          ...(appointmentMark(context) ? { delegation: appointmentMark(context) } : {}),
+        }
+      : undefined;
 
-  async function changed(store: RecordingRepository, recording: RecordingRecord, expected: number, context?: ExecutionContext) {
-    if (!await store.put(recording, expected)) return false;
+  async function changed(
+    store: RecordingRepository,
+    recording: RecordingRecord,
+    expected: number,
+    context?: ExecutionContext,
+  ) {
+    if (!(await store.put(recording, expected))) return false;
     const byAgent = agentAttribution(context);
-    await events.publish(context ?? system(recording.workspace), "recording.call.changed",
-      { call: recording.call, recording: recording.id, state: recording.state, ...(byAgent ? { byAgent } : {}) }, { subject: recording.call });
+    await events.publish(
+      context ?? system(recording.workspace),
+      "recording.call.changed",
+      { call: recording.call, recording: recording.id, state: recording.state, ...(byAgent ? { byAgent } : {}) },
+      { subject: recording.call },
+    );
     return true;
   }
 
-  async function start(context: ExecutionContext, input: { call: string; mode?: "audio" | "tracks"; quality?: RecordingQuality; operationId?: string; oncePerCall?: boolean; notes?: boolean; upgradeRecording?: string }) {
+  async function start(
+    context: ExecutionContext,
+    input: {
+      call: string;
+      mode?: "audio" | "tracks";
+      quality?: RecordingQuality;
+      operationId?: string;
+      oncePerCall?: boolean;
+      notes?: boolean;
+      upgradeRecording?: string;
+    },
+  ) {
     await permissions.record(context, input.call, "recording.start");
     const view = calls ? await calls.get(context, input.call) : undefined;
     if (!view) throw new WorkspaceError("not_found", "You are not in this call.");
@@ -240,9 +376,14 @@ export function createRecordings(options: RecordingServiceOptions) {
         throw new WorkspaceError("precondition_failed", "Choose an active audio recording to add video.");
       if (known.mode !== "tracks") {
         const at = now();
-        const next: RecordingRecord = { ...known, mode: "tracks", updatedAt: at, revision: known.revision + 1,
-          marks: [...known.marks, { kind: "video", atMs: Math.max(0, at - (known.startedAt ?? at)) }] };
-        if (!await repository.atomically(store => changed(store, next, known.revision, context)))
+        const next: RecordingRecord = {
+          ...known,
+          mode: "tracks",
+          updatedAt: at,
+          revision: known.revision + 1,
+          marks: [...known.marks, { kind: "video", atMs: Math.max(0, at - (known.startedAt ?? at)) }],
+        };
+        if (!(await repository.atomically((store) => changed(store, next, known.revision, context))))
           throw new WorkspaceError("conflict", "The recording changed. Check its status and try again.");
         follow(known.workspace, known.id);
       }
@@ -254,47 +395,84 @@ export function createRecordings(options: RecordingServiceOptions) {
       const refused = await options.residency?.refusal(context, input.call);
       if (refused) throw refused;
       const at = now();
-      const schedule = await options.schedule?.(context.workspace, view.origin, at).catch(error => {
+      const schedule = await options.schedule?.(context.workspace, view.origin, at).catch((error) => {
         options.log(error, "The recording will have no source time zone for interpreting relative meeting dates.");
         return undefined;
       });
       if (input.notes && (!schedule?.organizer || view.origin.type !== "meet.meeting" || !parkTranscription))
         throw new WorkspaceError("not_configured", "Meeting notes require an organizer and transcription.");
       const timeZone = schedule?.timeZone ?? schedule?.scheduled?.timeZone;
-      const defaultQuality = await configuration.value<RecordingQuality>("recording.quality", placesOf(context.workspace)) ?? "standard";
+      const defaultQuality =
+        (await configuration.value<RecordingQuality>("recording.quality", placesOf(context.workspace))) ?? "standard";
       const quality: RecordingQuality = input.quality ?? schedule?.autoCapture?.quality ?? defaultQuality;
       const startedByAgent = context.actor.agent
-        ? { id: context.actor.agent.id, name: context.actor.agent.name, ...(appointmentMark(context) ? { delegation: appointmentMark(context) } : {}) }
+        ? {
+            id: context.actor.agent.id,
+            name: context.actor.agent.name,
+            ...(appointmentMark(context) ? { delegation: appointmentMark(context) } : {}),
+          }
         : undefined;
       const byAgent = agentAttribution(context);
       const record: RecordingRecord = {
         ...(timeZone && { originTimeZone: timeZone }),
-        workspace: context.workspace, id: randomUUID(), call: input.call, origin: view.origin, ...(view.title ? { title: view.title } : {}),
-        mode: input.mode ?? "audio", quality, state: "requested", startedBy: { id: context.actor.id, name: context.actor.name },
+        workspace: context.workspace,
+        id: randomUUID(),
+        call: input.call,
+        origin: view.origin,
+        ...(view.title ? { title: view.title } : {}),
+        mode: input.mode ?? "audio",
+        quality,
+        state: "requested",
+        startedBy: { id: context.actor.id, name: context.actor.name },
         ...(startedByAgent ? { startedByAgent } : {}),
-        operationId: input.operationId ?? context.idempotencyKey ?? randomUUID(), requestedAt: at, revision: 1, updatedAt: at,
-        tracks: [], marks: input.notes ? [{ kind: "notes", atMs: 0 }] : [], objects: [], gaps: [],
+        operationId: input.operationId ?? context.idempotencyKey ?? randomUUID(),
+        requestedAt: at,
+        revision: 1,
+        updatedAt: at,
+        tracks: [],
+        marks: input.notes ? [{ kind: "notes", atMs: 0 }] : [],
+        objects: [],
+        gaps: [],
       };
       let organizer: ExecutionContext | undefined;
       if (parkTranscription && context.actor.kind === "person" && schedule?.organizer) {
         const setting = await transcriptionSetting(context.workspace);
-        if (input.notes || (setting && setting !== "off") || schedule.autoCapture?.transcript) organizer = await organizerForTranscript(context, schedule.organizer);
+        if (input.notes || (setting && setting !== "off") || schedule.autoCapture?.transcript)
+          organizer = await organizerForTranscript(context, schedule.organizer);
       }
       let optionalRefusal: unknown;
-      const add = (admission: NonNullable<RecordingRecord["transcription"]>, as?: ExecutionContext) => repository.atomically(async (store) => {
-        const kept = await store.add({ ...record, transcription: admission }, input.oncePerCall);
-        if (kept.id === record.id) {
-          if (as && parkTranscription) {
-            try { await parkTranscription(as, record.id); }
-            catch (error) { optionalRefusal = error; throw error; }
+      const add = (admission: NonNullable<RecordingRecord["transcription"]>, as?: ExecutionContext) =>
+        repository.atomically(async (store) => {
+          const kept = await store.add({ ...record, transcription: admission }, input.oncePerCall);
+          if (kept.id === record.id) {
+            if (as && parkTranscription) {
+              try {
+                await parkTranscription(as, record.id);
+              } catch (error) {
+                optionalRefusal = error;
+                throw error;
+              }
+            }
+            await events.publish(
+              context,
+              "recording.call.changed",
+              { call: record.call, recording: record.id, state: record.state, ...(byAgent ? { byAgent } : {}) },
+              { subject: record.call },
+            );
           }
-          await events.publish(context, "recording.call.changed", { call: record.call, recording: record.id, state: record.state, ...(byAgent ? { byAgent } : {}) }, { subject: record.call });
-        }
-        return kept;
-      });
-      const added = await add(organizer ? "follows" : parkTranscription ? "not_requested" : "not_configured", organizer).catch(error => {
+          return kept;
+        });
+      const added = await add(
+        organizer ? "follows" : parkTranscription ? "not_requested" : "not_configured",
+        organizer,
+      ).catch((error) => {
         // Optional work can be refused, for example at the queue limit. Its transaction rolled back; capture still starts.
-        if (error !== optionalRefusal || !isWorkspaceError(error) || !["rate_limited", "forbidden", "not_enabled", "not_configured"].includes(error.code)) throw error;
+        if (
+          error !== optionalRefusal ||
+          !isWorkspaceError(error) ||
+          !["rate_limited", "forbidden", "not_enabled", "not_configured"].includes(error.code)
+        )
+          throw error;
         return add(error.code === "rate_limited" ? "queue_full" : "not_requested");
       });
       follow(added.workspace, added.id);
@@ -316,9 +494,13 @@ export function createRecordings(options: RecordingServiceOptions) {
   /** Follows a recording once now, after any follow of it under way: one at a time per recording in this process. */
   function follow(workspace: string, id: string): Promise<void> {
     const key = JSON.stringify([workspace, id]);
-    const next = (following.get(key) ?? Promise.resolve()).then(() => step(workspace, id)).catch((error) => log(error, "Following a recording failed"));
+    const next = (following.get(key) ?? Promise.resolve())
+      .then(() => step(workspace, id))
+      .catch((error) => log(error, "Following a recording failed"));
     following.set(key, next);
-    void next.finally(() => { if (following.get(key) === next) following.delete(key); });
+    void next.finally(() => {
+      if (following.get(key) === next) following.delete(key);
+    });
     return next;
   }
 
@@ -329,19 +511,40 @@ export function createRecordings(options: RecordingServiceOptions) {
     if (recording.state === "requested") {
       if (!client) return fail(recording, "Recording needs a recorder service, and none is configured.");
       try {
-        const outputFormat = await configuration.value<RecordingOutputFormat>("recording.outputFormat", placesOf(workspace)) ?? "mp4";
+        const outputFormat =
+          (await configuration.value<RecordingOutputFormat>("recording.outputFormat", placesOf(workspace))) ?? "mp4";
         const session = await client.call("session.open", {
-          operationId: stableId("recorder.open", recording.id), recordingId: recording.id, workspace,
-          mode: recording.mode, outputFormat, ...(recording.quality ? { quality: recording.quality } : {}),
+          operationId: stableId("recorder.open", recording.id),
+          recordingId: recording.id,
+          workspace,
+          mode: recording.mode,
+          outputFormat,
+          ...(recording.quality ? { quality: recording.quality } : {}),
         });
         // Every time the recorder gives counts from the moment it opened the session; that moment, by this clock, is the timeline's start.
         const startedAt = now() - Math.max(0, session.elapsedMs);
-        const next: RecordingRecord = { ...recording, state: "starting", startedAt, revision: recording.revision + 1, updatedAt: now(),
-          marks: [{ atMs: 0, kind: "started" }, ...recording.marks] };
+        const next: RecordingRecord = {
+          ...recording,
+          state: "starting",
+          startedAt,
+          revision: recording.revision + 1,
+          updatedAt: now(),
+          marks: [{ atMs: 0, kind: "started" }, ...recording.marks],
+        };
         await repository.atomically((store) => changed(store, next, recording.revision));
       } catch (error) {
-        if (error instanceof RecorderError && error.code === "unreachable" && now() - recording.requestedAt < OPEN_WITHIN_MS) return;
-        return fail(recording, error instanceof RecorderError && error.code !== "unreachable" ? `The recorder refused: ${error.message}` : "The recorder could not be reached.");
+        if (
+          error instanceof RecorderError &&
+          error.code === "unreachable" &&
+          now() - recording.requestedAt < OPEN_WITHIN_MS
+        )
+          return;
+        return fail(
+          recording,
+          error instanceof RecorderError && error.code !== "unreachable"
+            ? `The recorder refused: ${error.message}`
+            : "The recorder could not be reached.",
+        );
       }
       return step(workspace, id);
     }
@@ -350,44 +553,96 @@ export function createRecordings(options: RecordingServiceOptions) {
   }
 
   async function fail(recording: RecordingRecord, reason: string) {
-    const next: RecordingRecord = { ...recording, state: "failed", transcription: undefined, reason, endedAt: now(), revision: recording.revision + 1, updatedAt: now() };
+    const next: RecordingRecord = {
+      ...recording,
+      state: "failed",
+      transcription: undefined,
+      reason,
+      endedAt: now(),
+      revision: recording.revision + 1,
+      updatedAt: now(),
+    };
     await repository.atomically(async (store) => {
-      if (!await changed(store, next, recording.revision)) return;
-      await events.publish(system(recording.workspace), "recording.recording.failed", { recording: recording.id, call: recording.call, state: "failed", reason, revision: next.revision }, { subject: recording.id });
+      if (!(await changed(store, next, recording.revision))) return;
+      await events.publish(
+        system(recording.workspace),
+        "recording.recording.failed",
+        { recording: recording.id, call: recording.call, state: "failed", reason, revision: next.revision },
+        { subject: recording.id },
+      );
     });
   }
 
   /** Brings a recording in line with its call's tracks: new tracks get an exit, gone ones end, mutes and epochs are marked. */
   async function sync(recording: RecordingRecord, client: RecorderClient) {
     const media = exits ? await exits.tracks(recording.workspace, recording.call) : undefined;
-    if (!media || media.over) return end(recording.workspace, recording.id, media ? "The call ended." : "The call's media service is no longer configured.");
+    if (!media || media.over)
+      return end(
+        recording.workspace,
+        recording.id,
+        media ? "The call ended." : "The call's media service is no longer configured.",
+      );
     const at = now() - recording.startedAt!;
     const marks: RecordingMark[] = [];
     const tracks = recording.tracks.map((track) => ({ ...track }));
-    const wanted = media.ready ? media.tracks.filter((track) => recording.mode === "tracks" || track.kind === "audio") : [];
+    const wanted = media.ready
+      ? media.tracks.filter((track) => recording.mode === "tracks" || track.kind === "audio")
+      : [];
     const lastEpoch = Math.max(0, ...recording.tracks.map((track) => track.mediaEpoch));
-    if (lastEpoch && media.ready && media.mediaEpoch !== lastEpoch && !recording.marks.some((mark) => mark.kind === "epoch" && mark.epoch === media.mediaEpoch)) {
-      marks.push({ atMs: at, kind: "epoch", epoch: media.mediaEpoch, detail: "The call's media was placed again: its tracks start again as new tracks." });
+    if (
+      lastEpoch &&
+      media.ready &&
+      media.mediaEpoch !== lastEpoch &&
+      !recording.marks.some((mark) => mark.kind === "epoch" && mark.epoch === media.mediaEpoch)
+    ) {
+      marks.push({
+        atMs: at,
+        kind: "epoch",
+        epoch: media.mediaEpoch,
+        detail: "The call's media was placed again: its tracks start again as new tracks.",
+      });
     }
     for (const track of tracks) {
       if (track.state !== "pending" && track.state !== "receiving") continue;
-      const live = wanted.find(candidate => candidate.id === track.sourceTrack && candidate.mediaEpoch === track.mediaEpoch);
+      const live = wanted.find(
+        (candidate) => candidate.id === track.sourceTrack && candidate.mediaEpoch === track.mediaEpoch,
+      );
       if (!live) {
         track.state = "ended";
         track.endMs = at;
         marks.push({ atMs: at, kind: "left", track: track.id, epoch: track.mediaEpoch });
-        await client.call("track.stop", { recordingId: recording.id, trackId: track.id, reason: "unpublished" }).catch(() => undefined);
-        if (track.exit && exits) await exits.close(recording.workspace, recording.call, recorderEndpoint(recording.id), track.mediaEpoch, track.exit).catch(() => undefined);
+        await client
+          .call("track.stop", { recordingId: recording.id, trackId: track.id, reason: "unpublished" })
+          .catch(() => undefined);
+        if (track.exit && exits)
+          await exits
+            .close(recording.workspace, recording.call, recorderEndpoint(recording.id), track.mediaEpoch, track.exit)
+            .catch(() => undefined);
       } else if (live.paused !== Boolean(track.paused)) {
         track.paused = live.paused;
         marks.push({ atMs: at, kind: live.paused ? "muted" : "unmuted", track: track.id, epoch: track.mediaEpoch });
       }
     }
     for (const source of wanted) {
-      if (tracks.some(track => track.sourceTrack === source.id && track.mediaEpoch === source.mediaEpoch)) continue;
-      const id = tracks.some(track => track.id === source.id) ? stableId(recording.id, source.id, String(source.mediaEpoch)) : source.id;
-      tracks.push({ id, sourceTrack: source.id, source: source.source, kind: source.kind, participant: source.participant, user: source.user,
-        endpoint: source.endpoint, mediaEpoch: source.mediaEpoch, state: "pending", segments: [], gaps: [], exitOperation: `exit:${recording.id}:${id}`, paused: source.paused });
+      if (tracks.some((track) => track.sourceTrack === source.id && track.mediaEpoch === source.mediaEpoch)) continue;
+      const id = tracks.some((track) => track.id === source.id)
+        ? stableId(recording.id, source.id, String(source.mediaEpoch))
+        : source.id;
+      tracks.push({
+        id,
+        sourceTrack: source.id,
+        source: source.source,
+        kind: source.kind,
+        participant: source.participant,
+        user: source.user,
+        endpoint: source.endpoint,
+        mediaEpoch: source.mediaEpoch,
+        state: "pending",
+        segments: [],
+        gaps: [],
+        exitOperation: `exit:${recording.id}:${id}`,
+        paused: source.paused,
+      });
       marks.push({ atMs: at, kind: "joined", track: id, epoch: source.mediaEpoch });
     }
     let current = recording;
@@ -395,78 +650,183 @@ export function createRecordings(options: RecordingServiceOptions) {
       const fresh = await repository.get(current.workspace, current.id);
       if (!fresh || !inProgress.includes(fresh.state)) return false;
       const next = { ...change(fresh), revision: fresh.revision + 1, updatedAt: now() };
-      const saved = await repository.atomically((store) => next.state !== fresh.state ? changed(store, next, fresh.revision) : store.put(next, fresh.revision));
+      const saved = await repository.atomically((store) =>
+        next.state !== fresh.state ? changed(store, next, fresh.revision) : store.put(next, fresh.revision),
+      );
       if (saved) current = next;
       return saved;
     };
-    if (!await save((fresh) => ({ ...fresh, tracks, marks: [...fresh.marks, ...marks] }))) return;
+    if (!(await save((fresh) => ({ ...fresh, tracks, marks: [...fresh.marks, ...marks] })))) return;
     // Each new track is given its exit, one step at a time, each step recorded so that a retry takes it up where it stopped.
     for (const track of current.tracks.filter((track) => track.state === "pending")) {
       const outcome = await connect(current, track, client).catch((error: unknown) => {
-        if (isWorkspaceError(error) && error.code === "not_found") return { state: "ended" as const, reason: "The track ended before the recorder received it." };
-        if (error instanceof RecorderError && error.code !== "unreachable") return { state: "failed" as const, reason: `The recorder refused this track: ${error.message}` };
-        if (isWorkspaceError(error) && (error.code === "forbidden" || error.code === "conflict")) return { state: "failed" as const, reason: error.message };
+        if (isWorkspaceError(error) && error.code === "not_found")
+          return { state: "ended" as const, reason: "The track ended before the recorder received it." };
+        if (error instanceof RecorderError && error.code !== "unreachable")
+          return { state: "failed" as const, reason: `The recorder refused this track: ${error.message}` };
+        if (isWorkspaceError(error) && (error.code === "forbidden" || error.code === "conflict"))
+          return { state: "failed" as const, reason: error.message };
         log(error, "Sending a track to the recorder failed; it is tried again");
         return undefined;
       });
       if (!outcome) continue;
-      await save((fresh) => ({ ...fresh, tracks: fresh.tracks.map((kept) => kept.id === track.id ? { ...kept, ...outcome, ...(outcome.state !== "receiving" ? { endMs: now() - fresh.startedAt! } : {}) } : kept) }));
+      await save((fresh) => ({
+        ...fresh,
+        tracks: fresh.tracks.map((kept) =>
+          kept.id === track.id
+            ? { ...kept, ...outcome, ...(outcome.state !== "receiving" ? { endMs: now() - fresh.startedAt! } : {}) }
+            : kept,
+        ),
+      }));
     }
     // What the recorder says of its tracks: a segment cut short is a mark of its own (RTC-040).
     try {
       const session = await client.call("session.get", { recordingId: current.id });
-      if (session.state !== "open") return end(current.workspace, current.id, "The recorder stopped. Its surviving segments are being checked.");
-      const recheck = current.tracks.filter(track => track.state === "receiving" && track.exit && track.checkExit);
+      if (session.state !== "open")
+        return end(current.workspace, current.id, "The recorder stopped. Its surviving segments are being checked.");
+      const recheck = current.tracks.filter((track) => track.state === "receiving" && track.exit && track.checkExit);
       for (const track of recheck) {
-        try { await exits!.resume(current.workspace, current.call, recorderEndpoint(current.id), track.mediaEpoch, track.exit!); }
-        catch (error) {
+        try {
+          await exits!.resume(
+            current.workspace,
+            current.call,
+            recorderEndpoint(current.id),
+            track.mediaEpoch,
+            track.exit!,
+          );
+        } catch (error) {
           if (!isWorkspaceError(error) || error.code !== "not_found") throw error;
           const reason = "The recorder connection was lost and the media exit expired.";
-          await save(fresh => ({ ...fresh, tracks: fresh.tracks.map(kept => kept.id === track.id ? { ...kept, state: "failed", endMs: at, reason } : kept),
-            marks: [...fresh.marks, { atMs: at, kind: "interrupted", track: track.id, epoch: track.mediaEpoch, detail: reason }] }));
+          await save((fresh) => ({
+            ...fresh,
+            tracks: fresh.tracks.map((kept) =>
+              kept.id === track.id ? { ...kept, state: "failed", endMs: at, reason } : kept,
+            ),
+            marks: [
+              ...fresh.marks,
+              { atMs: at, kind: "interrupted", track: track.id, epoch: track.mediaEpoch, detail: reason },
+            ],
+          }));
           return end(current.workspace, current.id, reason);
         }
       }
       // An unreachable recorder must not keep receiving media through a workspace-renewed lease.
-      if (exits && current.tracks.some(track => track.exit && track.state === "receiving")) {
-        await exits.renew(current.workspace, current.call, recorderEndpoint(current.id), media.mediaEpoch, EXIT_LEASE_SECONDS).catch((error) => log(error, "Renewing a recording's exits failed"));
+      if (exits && current.tracks.some((track) => track.exit && track.state === "receiving")) {
+        await exits
+          .renew(current.workspace, current.call, recorderEndpoint(current.id), media.mediaEpoch, EXIT_LEASE_SECONDS)
+          .catch((error) => log(error, "Renewing a recording's exits failed"));
       }
-      const started = new Map(session.tracks.filter(track => track.firstPacketMs !== undefined).map(track => [track.trackId, track.firstPacketMs!]));
+      const started = new Map(
+        session.tracks
+          .filter((track) => track.firstPacketMs !== undefined)
+          .map((track) => [track.trackId, track.firstPacketMs!]),
+      );
       const interrupted = new Map(session.tracks.map((track) => [track.trackId, track.interrupted]));
-      const more = current.tracks.filter((track) => (interrupted.get(track.id) ?? 0) > current.marks.filter((mark) => mark.kind === "interrupted" && mark.track === track.id).length)
-        .map((track): RecordingMark => ({ atMs: now() - current.startedAt!, kind: "interrupted", track: track.id, epoch: track.mediaEpoch, detail: "The recorder's input stopped; the segment was closed." }));
-      if (recheck.length || more.length || current.state === "starting" || current.tracks.some(track => started.has(track.id) && started.get(track.id) !== track.offsetMs)) {
-        await save(fresh => ({ ...fresh, state: "recording", marks: [...fresh.marks, ...more],
-          tracks: fresh.tracks.map(track => ({ ...track, checkExit: undefined, ...(started.has(track.id) && { offsetMs: started.get(track.id) }) })) }));
+      const more = current.tracks
+        .filter(
+          (track) =>
+            (interrupted.get(track.id) ?? 0) >
+            current.marks.filter((mark) => mark.kind === "interrupted" && mark.track === track.id).length,
+        )
+        .map((track): RecordingMark => ({
+          atMs: now() - current.startedAt!,
+          kind: "interrupted",
+          track: track.id,
+          epoch: track.mediaEpoch,
+          detail: "The recorder's input stopped; the segment was closed.",
+        }));
+      if (
+        recheck.length ||
+        more.length ||
+        current.state === "starting" ||
+        current.tracks.some((track) => started.has(track.id) && started.get(track.id) !== track.offsetMs)
+      ) {
+        await save((fresh) => ({
+          ...fresh,
+          state: "recording",
+          marks: [...fresh.marks, ...more],
+          tracks: fresh.tracks.map((track) => ({
+            ...track,
+            checkExit: undefined,
+            ...(started.has(track.id) && { offsetMs: started.get(track.id) }),
+          })),
+        }));
       }
     } catch (error) {
-      if (error instanceof RecorderError && error.code === "not_found") return end(current.workspace, current.id, "The recorder restarted and lost this recording's session.");
-      if (current.state === "starting" || current.tracks.some(track => track.exit && track.state === "receiving" && !track.checkExit)) {
-        await save(fresh => ({ ...fresh, state: "recording",
-          tracks: fresh.tracks.map(track => track.exit && track.state === "receiving" ? { ...track, checkExit: true } : track) }));
+      if (error instanceof RecorderError && error.code === "not_found")
+        return end(current.workspace, current.id, "The recorder restarted and lost this recording's session.");
+      if (
+        current.state === "starting" ||
+        current.tracks.some((track) => track.exit && track.state === "receiving" && !track.checkExit)
+      ) {
+        await save((fresh) => ({
+          ...fresh,
+          state: "recording",
+          tracks: fresh.tracks.map((track) =>
+            track.exit && track.state === "receiving" ? { ...track, checkExit: true } : track,
+          ),
+        }));
       }
     }
   }
 
   /** Gives one track its exit (RTC-038): an address from the recorder, checked, an exit there, the recorder ready, then media. */
-  async function connect(recording: RecordingRecord, track: TrackRecord, client: RecorderClient): Promise<Partial<TrackRecord> & { state: TrackRecord["state"] }> {
+  async function connect(
+    recording: RecordingRecord,
+    track: TrackRecord,
+    client: RecorderClient,
+  ): Promise<Partial<TrackRecord> & { state: TrackRecord["state"] }> {
     if (!exits) throw new WorkspaceError("not_configured", "Calls are not installed.");
-    const { target } = await client.call("track.add", { operationId: stableId("recorder.add", recording.id, track.id), recordingId: recording.id, trackId: track.id, kind: track.kind, source: track.source, ...(track.source === "microphone" && { prepareSpeech: true }) });
+    const { target } = await client.call("track.add", {
+      operationId: stableId("recorder.add", recording.id, track.id),
+      recordingId: recording.id,
+      trackId: track.id,
+      kind: track.kind,
+      source: track.source,
+      ...(track.source === "microphone" && { prepareSpeech: true }),
+    });
     // The address comes from the recorder and from nobody else, and only one this deployment allows is used (RAT-19).
-    const allowed = await configuration.value<string[]>("recording.exitAddresses") ?? [];
+    const allowed = (await configuration.value<string[]>("recording.exitAddresses")) ?? [];
     if (!exitAddressAllowed(target.ip, allowed)) {
-      return { state: "failed", reason: "The recorder asked for the track at an address this deployment does not allow, and nothing was sent there." };
+      return {
+        state: "failed",
+        reason:
+          "The recorder asked for the track at an address this deployment does not allow, and nothing was sent there.",
+      };
     }
     const srtp = loopbackAddress(target.ip) ? undefined : await srtpFor(track.exitOperation);
-    const exit = await exits.open(recording.workspace, recording.call, { recorder: recorderEndpoint(recording.id), track: track.sourceTrack, mediaEpoch: track.mediaEpoch,
-      operationId: track.exitOperation, target, ...(srtp ? { srtp } : {}) });
+    const exit = await exits.open(recording.workspace, recording.call, {
+      recorder: recorderEndpoint(recording.id),
+      track: track.sourceTrack,
+      mediaEpoch: track.mediaEpoch,
+      operationId: track.exitOperation,
+      target,
+      ...(srtp ? { srtp } : {}),
+    });
     if (srtp && !exit.sendSrtp) {
-      await exits.close(recording.workspace, recording.call, recorderEndpoint(recording.id), track.mediaEpoch, exit.exit);
+      await exits.close(
+        recording.workspace,
+        recording.call,
+        recorderEndpoint(recording.id),
+        track.mediaEpoch,
+        exit.exit,
+      );
       return { state: "failed", reason: "The media service did not provide its SRTP sender parameters." };
     }
-    await client.call("track.start", { recordingId: recording.id, trackId: track.id, rtpParameters: exit.rtpParameters, ...(exit.sendSrtp && { srtp: exit.sendSrtp }) });
+    await client.call("track.start", {
+      recordingId: recording.id,
+      trackId: track.id,
+      rtpParameters: exit.rtpParameters,
+      ...(exit.sendSrtp && { srtp: exit.sendSrtp }),
+    });
     // Media flows only now, once the recorder listens, so that its first packets are not lost (RTC-038).
-    await exits.resume(recording.workspace, recording.call, recorderEndpoint(recording.id), track.mediaEpoch, exit.exit);
+    await exits.resume(
+      recording.workspace,
+      recording.call,
+      recorderEndpoint(recording.id),
+      track.mediaEpoch,
+      exit.exit,
+    );
     return { state: "receiving", exit: exit.exit, resumed: true, codec: codecOf(exit.rtpParameters) };
   }
 
@@ -477,32 +837,67 @@ export function createRecordings(options: RecordingServiceOptions) {
       if (!recording || !inProgress.includes(recording.state)) return;
       const client = await recorder();
       for (const track of recording.tracks) {
-        if (track.exit && exits && track.state === "receiving") await exits.close(workspace, recording.call, recorderEndpoint(id), track.mediaEpoch, track.exit).catch(() => undefined);
+        if (track.exit && exits && track.state === "receiving")
+          await exits
+            .close(workspace, recording.call, recorderEndpoint(id), track.mediaEpoch, track.exit)
+            .catch(() => undefined);
       }
       let stoppedMs: number | undefined;
       if (client && recording.state !== "requested") {
-        stoppedMs = await client.call("session.stop", { recordingId: id }).then((session) => session.elapsedMs, () => undefined);
+        stoppedMs = await client.call("session.stop", { recordingId: id }).then(
+          (session) => session.elapsedMs,
+          () => undefined,
+        );
       }
-      const at = now(), elapsed = stoppedMs ?? (recording.startedAt ? at - recording.startedAt : 0);
+      const at = now(),
+        elapsed = stoppedMs ?? (recording.startedAt ? at - recording.startedAt : 0);
       const captured = recording.state !== "requested";
       const next: RecordingRecord = {
-        ...recording, state: captured ? "finalizing" : "failed", reason, stoppedAt: at, revision: recording.revision + 1, updatedAt: at,
+        ...recording,
+        state: captured ? "finalizing" : "failed",
+        reason,
+        stoppedAt: at,
+        revision: recording.revision + 1,
+        updatedAt: at,
         ...(captured ? { durationMs: elapsed } : { endedAt: at, transcription: undefined }),
-        tracks: recording.tracks.map((track) => track.state === "receiving" || track.state === "pending" ? { ...track, state: track.state === "pending" ? "failed" : "ended", endMs: elapsed,
-          ...(track.state === "pending" ? { reason: "The recording stopped before this track reached the recorder." } : {}) } : track),
+        tracks: recording.tracks.map((track) =>
+          track.state === "receiving" || track.state === "pending"
+            ? {
+                ...track,
+                state: track.state === "pending" ? "failed" : "ended",
+                endMs: elapsed,
+                ...(track.state === "pending"
+                  ? { reason: "The recording stopped before this track reached the recorder." }
+                  : {}),
+              }
+            : track,
+        ),
         marks: captured ? [...recording.marks, { atMs: elapsed, kind: "stopped", detail: reason }] : recording.marks,
       };
       // The task that finalizes runs as the one who stopped it, or as the one who started it when the call ended by itself.
-      const asking: ExecutionContext = context?.actor.kind === "person" ? context
-        : { workspace, actor: { id: recording.startedBy.id, name: recording.startedBy.name, kind: "person" }, scopes: ["read", "write"], channel: "automation", requestId: randomUUID() };
+      const asking: ExecutionContext =
+        context?.actor.kind === "person"
+          ? context
+          : {
+              workspace,
+              actor: { id: recording.startedBy.id, name: recording.startedBy.name, kind: "person" },
+              scopes: ["read", "write"],
+              channel: "automation",
+              requestId: randomUUID(),
+            };
       const done = await repository.atomically(async (store) => {
         // Only the stop that wins this revision can publish a task. The worker may pick it up as soon as this transaction commits.
         const task = captured && tasks ? randomUUID() : undefined;
-        if (!await changed(store, task ? { ...next, task } : next, recording.revision, context)) return false;
+        if (!(await changed(store, task ? { ...next, task } : next, recording.revision, context))) return false;
         if (task && tasks) {
           await tasks.enqueue(FINALIZE_KIND, { recording: id }, asking, { id: task, priority: "interactive" });
         } else if (!captured) {
-          await events.publish(context ?? system(workspace), "recording.recording.failed", { recording: id, call: recording.call, state: "failed", reason, revision: next.revision }, { subject: id });
+          await events.publish(
+            context ?? system(workspace),
+            "recording.recording.failed",
+            { recording: id, call: recording.call, state: "failed", reason, revision: next.revision },
+            { subject: id },
+          );
         }
         return true;
       });
@@ -513,31 +908,53 @@ export function createRecordings(options: RecordingServiceOptions) {
   // ---- Finalizing, in the recording queue ----
 
   async function finalize(id: string, context: ExecutionContext, signal: AbortSignal) {
-    if (!context.scopes.includes("write")) throw new WorkspaceError("forbidden", "Finishing a recording requires write access.");
+    if (!context.scopes.includes("write"))
+      throw new WorkspaceError("forbidden", "Finishing a recording requires write access.");
     const recording = await repository.get(context.workspace, id);
     // Finished, it is filed in Drive; a task retried after that failed takes it up there.
     if (recording && recording.deletedAt === undefined && filed(recording)) return fileInDrive(recording, context);
-    if (!recording || recording.deletedAt !== undefined || recording.state !== "finalizing") return { state: recording?.state ?? "deleted" };
+    if (!recording || recording.deletedAt !== undefined || recording.state !== "finalizing")
+      return { state: recording?.state ?? "deleted" };
     const client = await recorder();
-    if (!client) throw new RetryLater("Waiting for the recorder to be configured again.", 60_000, { unavailable: true });
+    if (!client)
+      throw new RetryLater("Waiting for the recorder to be configured again.", 60_000, { unavailable: true });
     let final;
     try {
-      final = await client.call("session.finalize", { operationId: stableId("recorder.finalize", id), recordingId: id }, { signal });
+      final = await client.call(
+        "session.finalize",
+        { operationId: stableId("recorder.finalize", id), recordingId: id },
+        { signal },
+      );
     } catch (error) {
-      if (error instanceof RecorderError && error.code === "unreachable") throw new RetryLater("Waiting for the recorder to answer.", 30_000, { unavailable: true });
-      if (error instanceof RecorderError && error.code === "not_found") return conclude(recording, undefined, [], "The recorder no longer has this recording's files.");
+      if (error instanceof RecorderError && error.code === "unreachable")
+        throw new RetryLater("Waiting for the recorder to answer.", 30_000, { unavailable: true });
+      if (error instanceof RecorderError && error.code === "not_found")
+        return conclude(recording, undefined, [], "The recorder no longer has this recording's files.");
       throw error;
     }
     // A long mix may need more polls than the queue allows for failed attempts.
-    if (final.state === "running") throw new WorkspaceError("rate_limited", "The recorder is muxing and checking the recording.", { retryable: true, retryAfter: 2 });
-    if (final.state === "failed") return conclude(recording, undefined, [], `The recorder could not finish: ${final.reason}`);
+    if (final.state === "running")
+      throw new WorkspaceError("rate_limited", "The recorder is muxing and checking the recording.", {
+        retryable: true,
+        retryAfter: 2,
+      });
+    if (final.state === "failed")
+      return conclude(recording, undefined, [], `The recorder could not finish: ${final.reason}`);
     // The policy may have changed while the task waited: nothing is copied into a store it no longer allows (G9).
     const refused = await options.residency?.storing(context, recording.call);
     if (refused?.code === "unavailable") throw new RetryLater(refused.message, 60_000, { unavailable: true });
-    if (refused) return conclude(recording, undefined, [], `Your organization's residency policy no longer allows keeping it here: ${refused.message}`);
+    if (refused)
+      return conclude(
+        recording,
+        undefined,
+        [],
+        `Your organization's residency policy no longer allows keeping it here: ${refused.message}`,
+      );
     const kept: StoredObject[] = [];
     for (const track of final.manifest.tracks) {
-      const microphone = recording.tracks.find(source => source.id === track.trackId && source.source === "microphone" && source.kind === "audio");
+      const microphone = recording.tracks.find(
+        (source) => source.id === track.trackId && source.source === "microphone" && source.kind === "audio",
+      );
       const store = (object: RecorderObject) => {
         signal.throwIfAborted();
         return keep(client, recording, object, track.trackId).catch((error: unknown) => {
@@ -545,38 +962,68 @@ export function createRecordings(options: RecordingServiceOptions) {
           return undefined;
         });
       };
-      const output = track.output && await store(track.output);
+      const output = track.output && (await store(track.output));
       if (output) kept.push(output);
       const objects: RecorderObject[] = [];
       // One joined file plays the whole capture. Segmented microphones also need the actual independently timed originals.
       if (!output || (microphone && track.segments.length > 1)) {
         for (const part of track.segments) {
-          if (part.state !== "invalid" && part.object?.playable && part.object.name !== track.output?.name) objects.push(part.object);
+          if (part.state !== "invalid" && part.object?.playable && part.object.name !== track.output?.name)
+            objects.push(part.object);
         }
       }
-      const originals = new Set(objects.map(object => object.name));
+      const originals = new Set(objects.map((object) => object.name));
       if (track.output) originals.add(track.output.name);
-      const first = track.segments[0], last = track.segments.at(-1);
-      const continuous = first && last && microphone && !interrupted(recording, microphone, first.startMs, last.endMs) &&
-        track.segments.every((part, index) => part.state === "valid" && (index === 0 ||
-          (part.startMs === track.segments[index - 1].endMs && part.index === track.segments[index - 1].index + 1)));
-      const windows = output && continuous && track.output ? (track.speechWindows?.entries ?? []).filter(window =>
-        !originals.has(window.object.name) && window.object.mediaType === "audio/flac" && window.object.playable &&
-        window.object.size > 0 && window.object.size <= 25_000_000) : [];
+      const first = track.segments[0],
+        last = track.segments.at(-1);
+      const continuous =
+        first &&
+        last &&
+        microphone &&
+        !interrupted(recording, microphone, first.startMs, last.endMs) &&
+        track.segments.every(
+          (part, index) =>
+            part.state === "valid" &&
+            (index === 0 ||
+              (part.startMs === track.segments[index - 1].endMs && part.index === track.segments[index - 1].index + 1)),
+        );
+      const windows =
+        output && continuous && track.output
+          ? (track.speechWindows?.entries ?? []).filter(
+              (window) =>
+                !originals.has(window.object.name) &&
+                window.object.mediaType === "audio/flac" &&
+                window.object.playable &&
+                window.object.size > 0 &&
+                window.object.size <= 25_000_000,
+            )
+          : [];
       const prepared = new Map(windows.map((window, index) => [window.object.name, { ...window, index }]));
-      for (const object of [...objects, ...windows.map(window => window.object)]) {
+      for (const object of [...objects, ...windows.map((window) => window.object)]) {
         const stored = await store(object);
         if (stored) {
           const window = prepared.get(object.name);
-          if (window && track.output && track.speechWindows) stored.speech = { startMs: window.startMs, original: track.output.sha256, index: window.index, count: track.speechWindows.entries.length, sourceDurationMs: track.speechWindows.durationMs };
+          if (window && track.output && track.speechWindows)
+            stored.speech = {
+              startMs: window.startMs,
+              original: track.output.sha256,
+              index: window.index,
+              count: track.speechWindows.entries.length,
+              sourceDurationMs: track.speechWindows.durationMs,
+            };
           kept.push(stored);
         }
       }
     }
     const mix = final.manifest.composition;
-    if (mix?.playable && kept.some(item => !item.speech) && !kept.some(item => item.name === mix.name) && isMeetingMix(mix)) {
+    if (
+      mix?.playable &&
+      kept.some((item) => !item.speech) &&
+      !kept.some((item) => item.name === mix.name) &&
+      isMeetingMix(mix)
+    ) {
       signal.throwIfAborted();
-      const combined = await keep(client, recording, mix).catch(error => {
+      const combined = await keep(client, recording, mix).catch((error) => {
         log(error, "Keeping the meeting mix failed");
         return undefined;
       });
@@ -589,7 +1036,8 @@ export function createRecordings(options: RecordingServiceOptions) {
   }
 
   /** Whether a recording is still to be filed in Drive: one that was kept, where Drive is installed, and only once. */
-  const filed = (recording: RecordingRecord) => !!filing && !recording.drive && (recording.state === "ready" || recording.state === "partial");
+  const filed = (recording: RecordingRecord) =>
+    !!filing && !recording.drive && (recording.state === "ready" || recording.state === "partial");
 
   /**
    * Files a finished recording in its organizer's Drive and shares it (drive.ts), then says so: the event, and a
@@ -602,14 +1050,34 @@ export function createRecordings(options: RecordingServiceOptions) {
       if (!fresh || fresh.deletedAt !== undefined || fresh.drive) return { state: fresh?.state ?? "deleted" };
       const next: RecordingRecord = { ...fresh, drive, revision: fresh.revision + 1, updatedAt: now() };
       const saved = await repository.atomically(async (store) => {
-        if (!await store.put(next, fresh.revision)) return false;
-        await events.publish(context, "recording.recording.filed", { recording: next.id, call: next.call, file: drive.file, owner: drive.owner, scheduled: drive.scheduled,
-          shared: drive.shared.length, revision: next.revision }, { subject: next.id });
+        if (!(await store.put(next, fresh.revision))) return false;
+        await events.publish(
+          context,
+          "recording.recording.filed",
+          {
+            recording: next.id,
+            call: next.call,
+            file: drive.file,
+            owner: drive.owner,
+            scheduled: drive.scheduled,
+            shared: drive.shared.length,
+            revision: next.revision,
+          },
+          { subject: next.id },
+        );
         if (notifications) {
           await notifications.notify(context, {
-            recipients: [...new Set([drive.owner, next.startedBy.id])], includeActor: true, app: "recording", category: "recording", key: `recording:${next.id}:filed`,
-            actor: context.actor.id, link: `/#/file/${encodeURIComponent(drive.file)}`, resource: { type: RECORDING_TYPE, id: next.id },
-            title: next.title ? { id: "recording.notify.filed", params: { title: next.title, owner: { person: drive.owner } } } : { id: "recording.notify.filedUntitled", params: { owner: { person: drive.owner } } },
+            recipients: [...new Set([drive.owner, next.startedBy.id])],
+            includeActor: true,
+            app: "recording",
+            category: "recording",
+            key: `recording:${next.id}:filed`,
+            actor: context.actor.id,
+            link: `/#/file/${encodeURIComponent(drive.file)}`,
+            resource: { type: RECORDING_TYPE, id: next.id },
+            title: next.title
+              ? { id: "recording.notify.filed", params: { title: next.title, owner: { person: drive.owner } } }
+              : { id: "recording.notify.filedUntitled", params: { owner: { person: drive.owner } } },
           });
         }
         return true;
@@ -619,11 +1087,24 @@ export function createRecordings(options: RecordingServiceOptions) {
   }
 
   /** Copies one object of the recorder into this workspace's store, believing its bytes only when their digest is the signed one (RTC-040). */
-  async function keep(client: RecorderClient, recording: RecordingRecord, object: RecorderObject, track?: string): Promise<StoredObject | undefined> {
+  async function keep(
+    client: RecorderClient,
+    recording: RecordingRecord,
+    object: RecorderObject,
+    track?: string,
+  ): Promise<StoredObject | undefined> {
     if (!blobs) throw new WorkspaceError("not_configured", "This workspace has no store of bytes.");
     const extension = /\.([A-Za-z0-9]{1,8})$/.exec(object.name)?.[1] ?? "bin";
     const key = `${stableId(recording.id, track ?? "composition", object.name, object.sha256)}.${extension}`;
-    const view: StoredObject = { name: object.name, ...(track && { track }), mediaType: object.mediaType, size: object.size, sha256: object.sha256, durationMs: object.durationMs, key };
+    const view: StoredObject = {
+      name: object.name,
+      ...(track && { track }),
+      mediaType: object.mediaType,
+      size: object.size,
+      sha256: object.sha256,
+      durationMs: object.durationMs,
+      key,
+    };
     const there = await blobs.stat(key);
     if (there && there.size === object.size) return view;
     if (there) await blobs.remove(key);
@@ -632,8 +1113,19 @@ export function createRecordings(options: RecordingServiceOptions) {
       const hash = createHash("sha256");
       const bytes = await client.object(recording.id, object.name);
       // Streamed into the store as it comes, digested on the way: a long video is never held in memory whole.
-      await pending.write((async function* () { for await (const chunk of bytes) { hash.update(chunk as Uint8Array); yield chunk as Uint8Array; } })(), { final: true });
-      if (hash.digest("hex") !== object.sha256) { await pending.abort(); return undefined; }
+      await pending.write(
+        (async function* () {
+          for await (const chunk of bytes) {
+            hash.update(chunk as Uint8Array);
+            yield chunk as Uint8Array;
+          }
+        })(),
+        { final: true },
+      );
+      if (hash.digest("hex") !== object.sha256) {
+        await pending.abort();
+        return undefined;
+      }
       await pending.commit({ size: object.size, sha256: object.sha256 });
       return view;
     } catch (error) {
@@ -642,7 +1134,12 @@ export function createRecordings(options: RecordingServiceOptions) {
     }
   }
 
-  async function conclude(recording: RecordingRecord, manifest: RecorderManifest | undefined, kept: StoredObject[], failure?: string) {
+  async function conclude(
+    recording: RecordingRecord,
+    manifest: RecorderManifest | undefined,
+    kept: StoredObject[],
+    failure?: string,
+  ) {
     const results = new Map((manifest?.tracks ?? []).map((track) => [track.trackId, track]));
     const duration = manifest?.stoppedMs ?? recording.durationMs ?? 0;
     // Whole means every track the call published while recording was kept: one refused or lost leaves a partial recording.
@@ -650,46 +1147,110 @@ export function createRecordings(options: RecordingServiceOptions) {
     const tracks: TrackRecord[] = recording.tracks.map((track) => {
       const result: RecorderTrackResult | undefined = results.get(track.id);
       const object = kept.find((stored) => stored.track === track.id && !stored.speech);
-      const storedNames = new Set(kept.filter(stored => stored.track === track.id).map(stored => stored.name));
-      const segmented = !result?.output || !storedNames.has(result.output.name) || (track.source === "microphone" && track.kind === "audio" && result.segments.length > 1);
-      const segments = (result?.segments ?? []).map(segment => {
+      const storedNames = new Set(kept.filter((stored) => stored.track === track.id).map((stored) => stored.name));
+      const segmented =
+        !result?.output ||
+        !storedNames.has(result.output.name) ||
+        (track.source === "microphone" && track.kind === "audio" && result.segments.length > 1);
+      const segments = (result?.segments ?? []).map((segment) => {
         const { index, startMs, endMs, state, reason } = segment;
         if (segmented && (state === "valid" || (state === "interrupted" && segment.object))) {
-          if (segment.object?.playable && storedNames.has(segment.object.name)) return { index, startMs, endMs, state, object: segment.object.name, ...(reason && { reason }) };
-          return { index, startMs, endMs, state: "invalid" as const, reason: "The original segment could not be verified in storage." };
+          if (segment.object?.playable && storedNames.has(segment.object.name))
+            return { index, startMs, endMs, state, object: segment.object.name, ...(reason && { reason }) };
+          return {
+            index,
+            startMs,
+            endMs,
+            state: "invalid" as const,
+            reason: "The original segment could not be verified in storage.",
+          };
         }
         return { index, startMs, endMs, state, ...(reason && { reason }) };
       });
       const valid = segments.filter((segment) => segment.state === "valid");
-      const start = result?.firstPacketMs ?? track.offsetMs ?? 0, finish = track.endMs ?? duration;
+      const start = result?.firstPacketMs ?? track.offsetMs ?? 0,
+        finish = track.endMs ?? duration;
       // A track is whole when its one object was kept and checked, and none of its segments was lost.
-      const whole = track.state !== "failed" && !!result?.output && object?.name === result.output.name && result.output.playable && segments.every((segment) => segment.state === "valid") && !!segments.length;
+      const whole =
+        track.state !== "failed" &&
+        !!result?.output &&
+        object?.name === result.output.name &&
+        result.output.playable &&
+        segments.every((segment) => segment.state === "valid") &&
+        !!segments.length;
       if (!whole) complete = false;
-      return { ...track, segments, gaps: gapsOf(valid, start, finish), ...(result?.codec ? { codec: result.codec } : {}),
-        ...(result?.firstPacketMs !== undefined ? { offsetMs: result.firstPacketMs } : {}), ...(object ? { object: object.name } : {}),
-        ...(result?.muxError ? { reason: `Its segments could not be joined: ${result.muxError}` } : !result && track.state !== "failed" ? { reason: "The recorder delivered nothing of this track." } : {}) };
+      return {
+        ...track,
+        segments,
+        gaps: gapsOf(valid, start, finish),
+        ...(result?.codec ? { codec: result.codec } : {}),
+        ...(result?.firstPacketMs !== undefined ? { offsetMs: result.firstPacketMs } : {}),
+        ...(object ? { object: object.name } : {}),
+        ...(result?.muxError
+          ? { reason: `Its segments could not be joined: ${result.muxError}` }
+          : !result && track.state !== "failed"
+            ? { reason: "The recorder delivered nothing of this track." }
+            : {}),
+      };
     });
     const valid = tracks.flatMap((track) => track.segments.filter((segment) => segment.state === "valid"));
-    const state: RecordingState = failure || !kept.some(object => !object.speech) ? "failed" : complete ? "ready" : "partial";
-    const reason = failure ?? (state === "failed" ? "No valid media was recorded." : state === "partial" ? "Some of the recording could not be kept; its gaps are marked." : recording.reason);
-    const schedule = await options.schedule?.(recording.workspace, recording.origin, recording.startedAt ?? recording.requestedAt).catch(() => undefined);
-    const orgAfter = await transcriptionSetting(recording.workspace) ?? "off";
-    const after = schedule?.autoCapture?.transcript || recording.marks.some(mark => mark.kind === "notes") ? (orgAfter === "ready-or-partial" ? "ready-or-partial" : "ready") : orgAfter;
+    const state: RecordingState =
+      failure || !kept.some((object) => !object.speech) ? "failed" : complete ? "ready" : "partial";
+    const reason =
+      failure ??
+      (state === "failed"
+        ? "No valid media was recorded."
+        : state === "partial"
+          ? "Some of the recording could not be kept; its gaps are marked."
+          : recording.reason);
+    const schedule = await options
+      .schedule?.(recording.workspace, recording.origin, recording.startedAt ?? recording.requestedAt)
+      .catch(() => undefined);
+    const orgAfter = (await transcriptionSetting(recording.workspace)) ?? "off";
+    const after =
+      schedule?.autoCapture?.transcript || recording.marks.some((mark) => mark.kind === "notes")
+        ? orgAfter === "ready-or-partial"
+          ? "ready-or-partial"
+          : "ready"
+        : orgAfter;
     let transcription = recording.transcription ?? "not_requested";
     if (after === "off") transcription = "not_configured";
     else if (state === "partial" && after !== "ready-or-partial") transcription = "not_for_partial";
     for (;;) {
       const fresh = await repository.get(recording.workspace, recording.id);
-      if (!fresh || fresh.state !== "finalizing" || fresh.task !== recording.task) return { state: fresh?.state ?? "deleted" };
+      if (!fresh || fresh.state !== "finalizing" || fresh.task !== recording.task)
+        return { state: fresh?.state ?? "deleted" };
       const at = now();
-      const next: RecordingRecord = { ...fresh, state, tracks, objects: kept, gaps: gapsOf(valid, 0, duration), durationMs: duration, endedAt: at,
-        revision: fresh.revision + 1, updatedAt: at, ...(reason ? { reason } : {}), transcription: state === "failed" ? undefined : transcription };
+      const next: RecordingRecord = {
+        ...fresh,
+        state,
+        tracks,
+        objects: kept,
+        gaps: gapsOf(valid, 0, duration),
+        durationMs: duration,
+        endedAt: at,
+        revision: fresh.revision + 1,
+        updatedAt: at,
+        ...(reason ? { reason } : {}),
+        transcription: state === "failed" ? undefined : transcription,
+      };
       const replay = selectReplay(next);
       if (replay && kept.length > 1) replay.playback = true;
       const saved = await repository.atomically(async (store) => {
-        if (!await changed(store, next, fresh.revision)) return false;
-        await events.publish(system(next.workspace), `recording.recording.${state}`, { recording: next.id, call: next.call, state, revision: next.revision,
-          ...(reason ? { reason } : {}), ...(next.transcription && { transcription: next.transcription }) }, { subject: next.id });
+        if (!(await changed(store, next, fresh.revision))) return false;
+        await events.publish(
+          system(next.workspace),
+          `recording.recording.${state}`,
+          {
+            recording: next.id,
+            call: next.call,
+            state,
+            revision: next.revision,
+            ...(reason ? { reason } : {}),
+            ...(next.transcription && { transcription: next.transcription }),
+          },
+          { subject: next.id },
+        );
         return true;
       });
       if (saved) return { state };
@@ -701,38 +1262,84 @@ export function createRecordings(options: RecordingServiceOptions) {
   type Rights = RecordingView["you"];
   const rightsOf = (you: { role?: Role; owner: boolean }): Rights => ({
     ...(you.owner ? { role: "owner" as const } : you.role && you.role !== "commenter" ? { role: you.role } : {}),
-    read: atLeast(you.role, "viewer"), export: atLeast(you.role, "editor"), share: atLeast(you.role, "manager"), delete: you.owner,
+    read: atLeast(you.role, "viewer"),
+    export: atLeast(you.role, "editor"),
+    share: atLeast(you.role, "manager"),
+    delete: you.owner,
   });
   /** What the caller may do with it: by its Drive file once filed there, else by its own access. */
   async function rightsOn(context: ExecutionContext, recording: RecordingRecord): Promise<Rights> {
-    if (recording.drive && filing) return await filing.rights(context, recording.drive) ?? { read: false, export: false, share: false, delete: false };
+    if (recording.drive && filing)
+      return (
+        (await filing.rights(context, recording.drive)) ?? { read: false, export: false, share: false, delete: false }
+      );
     return rightsOf(await roleOn(context, recording));
   }
-  async function roleOn(context: ExecutionContext, recording: RecordingRecord): Promise<{ role?: Role; owner: boolean }> {
-    if (!authorization) return { owner: recording.startedBy.id === context.actor.id, ...(recording.startedBy.id === context.actor.id ? { role: "manager" as Role } : {}) };
+  async function roleOn(
+    context: ExecutionContext,
+    recording: RecordingRecord,
+  ): Promise<{ role?: Role; owner: boolean }> {
+    if (!authorization)
+      return {
+        owner: recording.startedBy.id === context.actor.id,
+        ...(recording.startedBy.id === context.actor.id ? { role: "manager" as Role } : {}),
+      };
     try {
       const reach = await authorization.check(context, ref(recording.workspace, recording.id), "read");
       return { role: reach.role, owner: reach.owner };
-    } catch { return { owner: false }; }
+    } catch {
+      return { owner: false };
+    }
   }
   function viewOf(recording: RecordingRecord, you: Rights): RecordingView {
-    const replay = recording.objects.find(item => item.playback);
+    const replay = recording.objects.find((item) => item.playback);
     const tracks = replay ? replayTracks(recording, replay) : recording.tracks;
     return {
-      id: recording.id, callId: recording.call, mode: recording.mode, quality: recording.quality ?? "standard", state: recording.state, revision: recording.revision, workspace: recording.workspace,
-      origin: recording.origin, ...(recording.title ? { title: recording.title } : {}), startedBy: recording.startedBy, ...(recording.startedByAgent ? { startedByAgent: recording.startedByAgent } : {}), requestedAt: recording.requestedAt,
-      ...(recording.endedAt ? { endedAt: recording.endedAt } : {}), ...(recording.reason ? { reason: recording.reason } : {}),
-      timeline: { startedAt: recording.startedAt ?? recording.requestedAt, ...(recording.durationMs !== undefined ? { durationMs: recording.durationMs } : {}), gaps: recording.gaps },
+      id: recording.id,
+      callId: recording.call,
+      mode: recording.mode,
+      quality: recording.quality ?? "standard",
+      state: recording.state,
+      revision: recording.revision,
+      workspace: recording.workspace,
+      origin: recording.origin,
+      ...(recording.title ? { title: recording.title } : {}),
+      startedBy: recording.startedBy,
+      ...(recording.startedByAgent ? { startedByAgent: recording.startedByAgent } : {}),
+      requestedAt: recording.requestedAt,
+      ...(recording.endedAt ? { endedAt: recording.endedAt } : {}),
+      ...(recording.reason ? { reason: recording.reason } : {}),
+      timeline: {
+        startedAt: recording.startedAt ?? recording.requestedAt,
+        ...(recording.durationMs !== undefined ? { durationMs: recording.durationMs } : {}),
+        gaps: recording.gaps,
+      },
       encryption: "transport",
-      tracks: tracks.map(({ exit: _exit, exitOperation: _operation, resumed: _resumed, paused: _paused, checkExit: _checkExit, ...track }): RecordingTrack => track),
+      tracks: tracks.map(
+        ({
+          exit: _exit,
+          exitOperation: _operation,
+          resumed: _resumed,
+          paused: _paused,
+          checkExit: _checkExit,
+          ...track
+        }): RecordingTrack => track,
+      ),
       marks: recording.marks,
       objects: publicObjects(recording).map(({ key: _key, playback: _playback, ...object }): RecordingObject => object),
-      ...(recording.task ? { task: recording.task } : {}), ...(recording.transcription ? { transcription: recording.transcription } : {}),
-      ...(recording.drive ? { drive: { file: recording.drive.file, owner: recording.drive.owner, scheduled: recording.drive.scheduled } } : {}),
+      ...(recording.task ? { task: recording.task } : {}),
+      ...(recording.transcription ? { transcription: recording.transcription } : {}),
+      ...(recording.drive
+        ? { drive: { file: recording.drive.file, owner: recording.drive.owner, scheduled: recording.drive.scheduled } }
+        : {}),
       you,
     };
   }
-  async function readable(context: ExecutionContext, id: string, action: "recording.read" | "recording.export" | "recording.share" = "recording.read") {
+  async function readable(
+    context: ExecutionContext,
+    id: string,
+    action: "recording.read" | "recording.export" | "recording.share" = "recording.read",
+  ) {
     const recording = await repository.get(context.workspace, id);
     if (!recording || recording.deletedAt !== undefined) throw notFound();
     await permissions.artifact(context, ref(context.workspace, id), action);
@@ -744,10 +1351,18 @@ export function createRecordings(options: RecordingServiceOptions) {
    * no longer allows keeping it here, it is not played, downloaded or shared, and says why, until an administrator
    * moves or deletes it. What it is stays readable, so that its owner and the administrators see why.
    */
-  async function usable(context: ExecutionContext, id: string, action: "recording.read" | "recording.export" | "recording.share") {
+  async function usable(
+    context: ExecutionContext,
+    id: string,
+    action: "recording.read" | "recording.export" | "recording.share",
+  ) {
     const recording = await readable(context, id, action);
     const refused = await options.residency?.storing(context, recording.call);
-    if (refused) throw new WorkspaceError(refused.code === "unavailable" ? "unavailable" : "forbidden", `Your organization's residency policy no longer allows keeping this recording here: ${refused.message}`);
+    if (refused)
+      throw new WorkspaceError(
+        refused.code === "unavailable" ? "unavailable" : "forbidden",
+        `Your organization's residency policy no longer allows keeping this recording here: ${refused.message}`,
+      );
     return recording;
   }
 
@@ -756,11 +1371,15 @@ export function createRecordings(options: RecordingServiceOptions) {
     return viewOf(recording, await rightsOn(context, recording));
   }
 
-  async function list(context: ExecutionContext, input: { call?: string; origin?: { type: string; id: string }; limit?: number }) {
+  async function list(
+    context: ExecutionContext,
+    input: { call?: string; origin?: { type: string; id: string }; limit?: number },
+  ) {
     const limit = Math.min(input.limit ?? 50, 200);
     let ids: string[] = [];
     if (input.call) ids = [input.call];
-    else if (input.origin && calls) ids = (await calls.history(context.workspace, input.origin, limit)).map((call) => call.id);
+    else if (input.origin && calls)
+      ids = (await calls.history(context.workspace, input.origin, limit)).map((call) => call.id);
     if (!ids.length) return { recordings: [] };
     const all = await repository.ofCalls(context.workspace, ids, limit);
     // A recording filed in Drive is listed for whoever may read its Drive file, as Drive would list it.
@@ -772,36 +1391,75 @@ export function createRecordings(options: RecordingServiceOptions) {
     }
     const found = all.filter((recording) => !inDrive.includes(recording));
     const own = async (): Promise<Map<string, Rights>> => {
-      if (!authorization) return new Map(found.filter((recording) => recording.startedBy.id === context.actor.id).map((recording) => [recording.id, rightsOf({ owner: true, role: "manager" })]));
-      const placements = new Map(found.map((recording) => [recording.id, { owner: recording.startedBy.id, parents: [] as string[] }]));
+      if (!authorization)
+        return new Map(
+          found
+            .filter((recording) => recording.startedBy.id === context.actor.id)
+            .map((recording) => [recording.id, rightsOf({ owner: true, role: "manager" })]),
+        );
+      const placements = new Map(
+        found.map((recording) => [recording.id, { owner: recording.startedBy.id, parents: [] as string[] }]),
+      );
       const reach = await authorization.reach(context, RECORDING_TYPE, placements);
-      return new Map([...reach].filter(([, entry]) => atLeast(entry.role, "viewer")).map(([id, entry]) => [id, rightsOf({ role: entry.role, owner: entry.owner })]));
+      return new Map(
+        [...reach]
+          .filter(([, entry]) => atLeast(entry.role, "viewer"))
+          .map(([id, entry]) => [id, rightsOf({ role: entry.role, owner: entry.owner })]),
+      );
     };
-    const rights = new Map([...await own(), ...fromDrive]);
-    return { recordings: all.filter((recording) => rights.has(recording.id)).map((recording) => viewOf(recording, rights.get(recording.id)!)) };
+    const rights = new Map([...(await own()), ...fromDrive]);
+    return {
+      recordings: all
+        .filter((recording) => rights.has(recording.id))
+        .map((recording) => viewOf(recording, rights.get(recording.id)!)),
+    };
   }
 
   /** The object a player or a download reads, after the right to it is asked again now (RTC-041): never a lasting address. */
   async function object(context: ExecutionContext, id: string, name: string, download: boolean) {
     const recording = await usable(context, id, download ? "recording.export" : "recording.read");
-    const stored = publicObjects(recording).find(candidate => candidate.name === name);
+    const stored = publicObjects(recording).find((candidate) => candidate.name === name);
     if (!stored || !blobs) throw notFound();
     return { stored, blobs };
   }
 
   async function exportOf(context: ExecutionContext, id: string, name?: string) {
     const recording = await usable(context, id, "recording.export");
-    const chosen = publicObjects(recording).filter(candidate => !name || candidate.name === name);
-    if (!chosen.length) throw new WorkspaceError(recording.state === "finalizing" ? "conflict" : "not_found", recording.state === "finalizing" ? "This recording is still being finished." : "This recording has no such object.");
-    return { recording: recording.id, objects: chosen.map(({ key: _key, playback: _playback, ...object }) => ({ ...object, url: playbackRoute(recording.id, object.name) + "?download=1" })) };
+    const chosen = publicObjects(recording).filter((candidate) => !name || candidate.name === name);
+    if (!chosen.length)
+      throw new WorkspaceError(
+        recording.state === "finalizing" ? "conflict" : "not_found",
+        recording.state === "finalizing"
+          ? "This recording is still being finished."
+          : "This recording has no such object.",
+      );
+    return {
+      recording: recording.id,
+      objects: chosen.map(({ key: _key, playback: _playback, ...object }) => ({
+        ...object,
+        url: playbackRoute(recording.id, object.name) + "?download=1",
+      })),
+    };
   }
 
   async function share(context: ExecutionContext, id: string, user: string, role: "viewer" | "editor" | "manager") {
     const recording = await usable(context, id, "recording.share");
     if (!authorization) throw new WorkspaceError("not_configured", "Sharing needs the authorization module.");
     // Filed in Drive, it is shared as its Drive file is, by Drive's rules.
-    await authorization.grant(context, recording.drive && filing ? fileRef(recording.workspace, recording.drive.file) : ref(recording.workspace, recording.id), { kind: "user", id: user }, role);
-    await events.publish(context, "recording.recording.shared", { recording: recording.id, call: recording.call, user, role }, { subject: recording.id });
+    await authorization.grant(
+      context,
+      recording.drive && filing
+        ? fileRef(recording.workspace, recording.drive.file)
+        : ref(recording.workspace, recording.id),
+      { kind: "user", id: user },
+      role,
+    );
+    await events.publish(
+      context,
+      "recording.recording.shared",
+      { recording: recording.id, call: recording.call, user, role },
+      { subject: recording.id },
+    );
     return get(context, id);
   }
 
@@ -809,17 +1467,32 @@ export function createRecordings(options: RecordingServiceOptions) {
     for (;;) {
       const fresh = await repository.get(recording.workspace, recording.id);
       if (!fresh || fresh.deletedAt !== undefined) return;
-      if (inProgress.includes(fresh.state) || fresh.state === "finalizing") throw new WorkspaceError("conflict", "Stop the recording and let it finish before deleting it.");
+      if (inProgress.includes(fresh.state) || fresh.state === "finalizing")
+        throw new WorkspaceError("conflict", "Stop the recording and let it finish before deleting it.");
       const at = now();
-      const next: RecordingRecord = { ...fresh, deletedAt: at, objects: [], revision: fresh.revision + 1, updatedAt: at };
+      const next: RecordingRecord = {
+        ...fresh,
+        deletedAt: at,
+        objects: [],
+        revision: fresh.revision + 1,
+        updatedAt: at,
+      };
       const saved = await repository.atomically(async (store) => {
-        if (!await store.put(next, fresh.revision)) return false;
-        await events.publish(context, "recording.recording.deleted", { recording: fresh.id, call: fresh.call, reason }, { subject: fresh.id });
+        if (!(await store.put(next, fresh.revision))) return false;
+        await events.publish(
+          context,
+          "recording.recording.deleted",
+          { recording: fresh.id, call: fresh.call, reason },
+          { subject: fresh.id },
+        );
         return true;
       });
       if (!saved) continue;
       // The bytes go once the row no longer names them; one left by a failure here is a key nothing names.
-      for (const stored of fresh.objects) await (stored.speech?.historical ? options.historicalWindows : blobs)?.remove(stored.key).catch((error) => log(error, "Removing a deleted recording's bytes failed"));
+      for (const stored of fresh.objects)
+        await (stored.speech?.historical ? options.historicalWindows : blobs)
+          ?.remove(stored.key)
+          .catch((error) => log(error, "Removing a deleted recording's bytes failed"));
       return;
     }
   }
@@ -841,24 +1514,48 @@ export function createRecordings(options: RecordingServiceOptions) {
     const earlier = await tasks.completed(recording.task, recording.workspace, FINALIZE_KIND, input);
     if (!earlier || earlier.actor.kind !== "person") return;
     const output = earlier.output;
-    if (!output || typeof output !== "object" || !("state" in output) || (output.state !== "starting" && output.state !== "recording")) return;
+    if (
+      !output ||
+      typeof output !== "object" ||
+      !("state" in output) ||
+      (output.state !== "starting" && output.state !== "recording")
+    )
+      return;
 
     // Older stops could commit a task against a capturing recording. Continue only the prematurely completed task under its original principal.
     const task = randomUUID();
     await repository.atomically(async (store) => {
-      if (!await changed(store, { ...recording, task, revision: recording.revision + 1, updatedAt: now() }, recording.revision)) return;
+      if (
+        !(await changed(
+          store,
+          { ...recording, task, revision: recording.revision + 1, updatedAt: now() },
+          recording.revision,
+        ))
+      )
+        return;
       // Recheck the receipt and its target inside this transaction, including if retention removed it.
-      await tasks.enqueue(FINALIZE_KIND, input, system(recording.workspace), { id: task, like: earlier, priority: "interactive" });
+      await tasks.enqueue(FINALIZE_KIND, input, system(recording.workspace), {
+        id: task,
+        like: earlier,
+        priority: "interactive",
+      });
     });
   }
 
   async function finalizerFailed(workspace: string, id: string) {
     const input = await tasks?.refusedInput(id, workspace, FINALIZE_KIND);
-    if (!input || typeof input !== "object" || !("recording" in input) || typeof input.recording !== "string") return false;
+    if (!input || typeof input !== "object" || !("recording" in input) || typeof input.recording !== "string")
+      return false;
     const recording = await repository.get(workspace, input.recording);
     if (recording?.state !== "finalizing" || recording.task !== id) return false;
-    const result = await conclude(recording, undefined, [], "The person who requested finalization no longer has permission to keep this recording.");
-    if (result.state === "failed") await (await recorder())?.call("session.discard", { recordingId: recording.id }).catch(() => undefined);
+    const result = await conclude(
+      recording,
+      undefined,
+      [],
+      "The person who requested finalization no longer has permission to keep this recording.",
+    );
+    if (result.state === "failed")
+      await (await recorder())?.call("session.discard", { recordingId: recording.id }).catch(() => undefined);
     return true;
   }
 
@@ -873,7 +1570,9 @@ export function createRecordings(options: RecordingServiceOptions) {
       const days = await configuration.value<number>("recording.retentionDays", placesOf(workspace));
       if (!days) continue;
       for (const recording of await repository.endedBefore(workspace, now() - days * 86_400_000, 100)) {
-        await remove(recording, "retention", system(workspace)).catch((error) => log(error, "Removing a recording past its retention failed"));
+        await remove(recording, "retention", system(workspace)).catch((error) =>
+          log(error, "Removing a recording past its retention failed"),
+        );
       }
     }
   }
@@ -886,7 +1585,8 @@ export function createRecordings(options: RecordingServiceOptions) {
   async function reconcile(signal: AbortSignal) {
     if (!tasks) return;
     let after: RecordingCursor | undefined;
-    const through = now(), limit = 200;
+    const through = now(),
+      limit = 200;
     while (!signal.aborted) {
       const page = await repository.inStates(["finalizing"], limit, after);
       for (const recording of page) {
@@ -900,13 +1600,32 @@ export function createRecordings(options: RecordingServiceOptions) {
   }
 
   function recover(signal: AbortSignal) {
-    recovery ??= reconcile(signal).catch((error) => log(error, "Scanning recording finalizers failed")).finally(() => { recovery = undefined; });
+    recovery ??= reconcile(signal)
+      .catch((error) => log(error, "Scanning recording finalizers failed"))
+      .finally(() => {
+        recovery = undefined;
+      });
     return recovery;
   }
 
   return {
-    status, start, stop, get, list, object, export: exportOf, share, delete: deleteOne, finalize, finalizerFailed, sweep, recover, retain, follow,
-    automatic, recorder,
+    status,
+    start,
+    stop,
+    get,
+    list,
+    object,
+    export: exportOf,
+    share,
+    delete: deleteOne,
+    finalize,
+    finalizerFailed,
+    sweep,
+    recover,
+    retain,
+    follow,
+    automatic,
+    recorder,
     /** Follows the recordings of a call whose media may have changed, at once. */
     async changed(workspace: string, call: string) {
       const current = await repository.current(workspace, call);
@@ -917,16 +1636,28 @@ export function createRecordings(options: RecordingServiceOptions) {
       const recording = await repository.get(workspace, id);
       if (!recording || recording.deletedAt !== undefined) return undefined;
       const inDrive = recording.drive && filing ? recording.drive : undefined;
-      return { resource: ref(workspace, id), callId: recording.call, owner: inDrive?.owner ?? recording.startedBy.id, revision: recording.revision,
-        source: { workspace, type: recording.origin.type, id: recording.origin.id }, ...(inDrive ? { file: inDrive.file } : {}) };
+      return {
+        resource: ref(workspace, id),
+        callId: recording.call,
+        owner: inDrive?.owner ?? recording.startedBy.id,
+        revision: recording.revision,
+        source: { workspace, type: recording.origin.type, id: recording.origin.id },
+        ...(inDrive ? { file: inDrive.file } : {}),
+      };
     },
-    async idle() { await Promise.all([...following.values(), recovery]); },
+    async idle() {
+      await Promise.all([...following.values(), recovery]);
+    },
   };
 }
 
 const codecOf = (parameters: MediaRtpParameters) => {
   const codec = parameters.codecs?.[0];
   if (!codec || typeof codec.mimeType !== "string" || typeof codec.clockRate !== "number") return undefined;
-  return { mimeType: codec.mimeType, clockRate: codec.clockRate, ...(typeof codec.channels === "number" ? { channels: codec.channels } : {}) };
+  return {
+    mimeType: codec.mimeType,
+    clockRate: codec.clockRate,
+    ...(typeof codec.channels === "number" ? { channels: codec.channels } : {}),
+  };
 };
 export type Recordings = ReturnType<typeof createRecordings>;

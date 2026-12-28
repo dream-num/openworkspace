@@ -11,5 +11,6 @@ export default {
   "drive.creation.kind.pdf": "PDF",
   "drive.creation.kind.folder": "Carpeta",
   "drive.creation.kind.upload": "Penja un fitxer",
-  "drive.approvals.categoryUnavailable": "Les categories d’activitat no estan disponibles. Esborra la categoria i torna-ho a provar."
+  "drive.approvals.categoryUnavailable":
+    "Les categories d’activitat no estan disponibles. Esborra la categoria i torna-ho a provar.",
 };

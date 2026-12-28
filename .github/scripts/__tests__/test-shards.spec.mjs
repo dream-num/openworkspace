@@ -9,30 +9,37 @@ import { unitTestPatterns } from "../../../scripts/unit-tests.ts";
 import { discover, shards, split } from "../test-shards.mjs";
 
 test("the unit shards and dedicated drills cover exactly the pnpm test:unit files", () => {
-  const expected = globSync(unitTestPatterns, { exclude: ["**/node_modules/**"] }).map(file => file.replaceAll(sep, "/"));
-  const drills = ["backup-restore-drill", "upgrade-drill", "univer-compat"].map(name => `apps/api/src/${name}.test.ts`);
+  const expected = globSync(unitTestPatterns, { exclude: ["**/node_modules/**"] }).map((file) =>
+    file.replaceAll(sep, "/"),
+  );
+  const drills = ["backup-restore-drill", "upgrade-drill", "univer-compat"].map(
+    (name) => `apps/api/src/${name}.test.ts`,
+  );
   for (const count of [2, 8, 16]) {
-    const files = shards("unit", count).flatMap(shard => shard.files);
+    const files = shards("unit", count).flatMap((shard) => shard.files);
     assert.deepEqual([...files, ...drills].sort(), expected.toSorted());
   }
 });
 
 test("every browser test file is in exactly one shard, for each number of shards the workflow uses", () => {
-  const specs = globSync("tests/**/*.spec.ts").map(file => file.replaceAll(sep, "/"));
+  const specs = globSync("tests/**/*.spec.ts").map((file) => file.replaceAll(sep, "/"));
   assert.ok(specs.length > 0);
   for (const count of [6, 8, 16]) {
-    const files = shards("browser", count).flatMap(shard => shard.files);
+    const files = shards("browser", count).flatMap((shard) => shard.files);
     assert.deepEqual(files.toSorted(), discover("browser").sort());
     assert.equal(new Set(files).size, files.length);
-    assert.deepEqual(specs.filter(file => !files.includes(file)), []);
+    assert.deepEqual(
+      specs.filter((file) => !files.includes(file)),
+      [],
+    );
   }
 });
 
 test("a shard that also runs drills, covers or calls gets fewer files", () => {
   for (const suite of ["unit", "browser"]) {
-    const loads = shards(suite, 8).map(shard => shard.load);
-    const files = shards(suite, 8, []).map(shard => shard.load);
-    assert.ok(files[0] > 0 && files[1] > 0 && files.slice(2).every(load => load === 0));
+    const loads = shards(suite, 8).map((shard) => shard.load);
+    const files = shards(suite, 8, []).map((shard) => shard.load);
+    assert.ok(files[0] > 0 && files[1] > 0 && files.slice(2).every((load) => load === 0));
     // Longest first leaves the shards within a few percent of each other.
     assert.ok(Math.max(...loads) < Math.min(...loads) * 1.1, `${suite}: ${loads}`);
   }
@@ -40,22 +47,25 @@ test("a shard that also runs drills, covers or calls gets fewer files", () => {
 
 test("the longest files start first, with room for serial work and newly added tests", () => {
   const files = ["new", "long", "medium"];
-  const estimate = file => ({ long: 240, medium: 180 })[file] ?? 9;
+  const estimate = (file) => ({ long: 240, medium: 180 })[file] ?? 9;
   const shards = split(files, 2, [100], estimate);
   assert.deepEqual(shards, split(files.toReversed(), 2, [100], estimate));
   assert.deepEqual(shards[0].files, ["medium"]);
   assert.deepEqual(shards[1].files, ["long", "new"]);
 });
 
-test("the workflow entry point propagates test failures and writes exact Playwright paths", t => {
+test("the workflow entry point propagates test failures and writes exact Playwright paths", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "test-shards-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const script = fileURLToPath(new URL("../test-shards.mjs", import.meta.url));
   const unit = fileURLToPath(new URL("../../../scripts/unit-tests.ts", import.meta.url));
   // Start a top-level test runner just as Actions does, outside the parent test process.
-  const run = (...args) => spawnSync(process.execPath, args, {
-    cwd, encoding: "utf8", env: { ...process.env, NODE_TEST_CONTEXT: undefined },
-  });
+  const run = (...args) =>
+    spawnSync(process.execPath, args, {
+      cwd,
+      encoding: "utf8",
+      env: { ...process.env, NODE_TEST_CONTEXT: undefined },
+    });
   const invoke = (...args) => run(script, ...args);
   mkdirSync(join(cwd, "scripts"));
   const file = join(cwd, "scripts", "sample.test.mjs");
@@ -76,8 +86,7 @@ test("the workflow entry point propagates test failures and writes exact Playwri
   ];
   for (const name of names) {
     mkdirSync(dirname(join(cwd, name)), { recursive: true });
-    writeFileSync(join(cwd, name),
-      `import { appendFileSync } from "node:fs"; appendFileSync("seen", "${name}\\n");`);
+    writeFileSync(join(cwd, name), `import { appendFileSync } from "node:fs"; appendFileSync("seen", "${name}\\n");`);
   }
   const local = run(unit);
   assert.equal(local.status, 0, local.stderr || local.stdout);

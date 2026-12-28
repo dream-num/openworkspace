@@ -3,24 +3,36 @@ import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
-test("a member's open page offers the assistant at its next page once an administrator turns it on", async ({ page, browser }) => {
+test("a member's open page offers the assistant at its next page once an administrator turns it on", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(150_000);
   const server = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   const member = await browser.newPage();
   const call = async (id: string, input: object = {}) => {
     const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-    expect(response.ok(), id + ": " + await response.text()).toBe(true);
+    expect(response.ok(), id + ": " + (await response.text())).toBe(true);
     return response.json();
   };
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
     // The model comes first, so that turning the assistant on later changes nothing in the member's session.
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Conversation model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Conversation model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
-    const { link } = await call("organization.invitation.create", { email: "bob@example.test", role: "member", link: true });
+    const { link } = await call("organization.invitation.create", {
+      email: "bob@example.test",
+      role: "member",
+      link: true,
+    });
     await member.goto(link);
     await member.getByLabel("Your name").fill("Bob");
     const password = member.getByRole("button", { name: "Use a password instead" });
@@ -46,8 +58,10 @@ test("a member's open page offers the assistant at its next page once an adminis
     const panel = member.getByRole("complementary", { name: /^Ask / });
     await expect(panel).toBeVisible();
     const availability = "**/workspace-api/capabilities?availability=*copilot.run.start*";
-    await member.route(availability, route => route.fulfill({ status: 503, json: {} }));
-    const refused = member.waitForResponse(response => response.url().includes("copilot.run.start") && response.status() === 503);
+    await member.route(availability, (route) => route.fulfill({ status: 503, json: {} }));
+    const refused = member.waitForResponse(
+      (response) => response.url().includes("copilot.run.start") && response.status() === 503,
+    );
     await member.evaluate(() => window.dispatchEvent(new Event("focus")));
     await refused;
     await member.unroute(availability);

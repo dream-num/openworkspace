@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { interfaceLanguages } from "./localization.ts";
 import {
   IPTC_TRAINED_ALGORITHMIC_MEDIA,
   buildC2paJumbfBox,
@@ -37,6 +36,7 @@ import {
   resolveJurisdictionRegime,
   validateDisclosurePolicyUpdate,
 } from "./ai-disclosure.ts";
+import { interfaceLanguages } from "./localization.ts";
 
 const PNG_SIG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -44,22 +44,27 @@ function minimalPng(): Uint8Array {
   const ihdr = new Uint8Array([0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0]);
   // Valid 1x1 transparent RGBA zlib stream
   const idat = new Uint8Array([0x78, 0x9c, 0x63, 0x60, 0x00, 0x02, 0x00, 0x00, 0x05, 0x00, 0x01]);
-  const parts = [PNG_SIG, makePngChunk("IHDR", ihdr), makePngChunk("IDAT", idat), makePngChunk("IEND", new Uint8Array(0))];
+  const parts = [
+    PNG_SIG,
+    makePngChunk("IHDR", ihdr),
+    makePngChunk("IDAT", idat),
+    makePngChunk("IEND", new Uint8Array(0)),
+  ];
   const out = new Uint8Array(parts.reduce((sum, p) => sum + p.byteLength, 0));
   let off = 0;
-  for (const p of parts) { out.set(p, off); off += p.byteLength; }
+  for (const p of parts) {
+    out.set(p, off);
+    off += p.byteLength;
+  }
   return out;
 }
 
 function minimalJpeg(): Uint8Array {
   // SOI + APP0 (JFIF) + SOF0 (1x1) + SOS + EOI
   return new Uint8Array([
-    0xff, 0xd8,
-    0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x00,
-    0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
-    0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00,
-    0x00,
-    0xff, 0xd9,
+    0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01, 0x01, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00,
+    0x00, 0xff, 0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00, 0xff, 0xda, 0x00, 0x08, 0x01,
+    0x01, 0x00, 0x00, 0x3f, 0x00, 0x00, 0xff, 0xd9,
   ]);
 }
 
@@ -69,7 +74,10 @@ function minimalWebp(): Uint8Array {
   const out = new Uint8Array(12 + 8 + vp8l.byteLength);
   out.set([0x52, 0x49, 0x46, 0x46], 0); // RIFF
   const size = 4 + 8 + vp8l.byteLength;
-  out[4] = size & 0xff; out[5] = (size >>> 8) & 0xff; out[6] = (size >>> 16) & 0xff; out[7] = (size >>> 24) & 0xff;
+  out[4] = size & 0xff;
+  out[5] = (size >>> 8) & 0xff;
+  out[6] = (size >>> 16) & 0xff;
+  out[7] = (size >>> 24) & 0xff;
   out.set([0x57, 0x45, 0x42, 0x50], 8); // WEBP
   out.set([0x56, 0x50, 0x38, 0x4c], 12); // VP8L
   out[16] = vp8l.byteLength;
@@ -83,7 +91,9 @@ function minimalWav(): Uint8Array {
   out.set(enc.encode("RIFF"), 0);
   out[4] = 36;
   out.set(enc.encode("WAVEfmt "), 8);
-  out[16] = 16; out[20] = 1; out[22] = 1;
+  out[16] = 16;
+  out[20] = 1;
+  out[22] = 1;
   out.set(enc.encode("data"), 36);
   return out;
 }
@@ -145,7 +155,10 @@ test("jurisdiction resolver maps CN, EU/EEA, JP, US, CA, and OTHER accurately", 
 
 test("jurisdiction policy enforces mandatory locks in CN and EU while allowing style changes in JP", () => {
   const base = defaultDisclosurePolicy("ws-1");
-  const cnPolicy = effectiveDisclosurePolicy({ ...base, explicitEnabled: false, implicitEnabled: false, interactionEnabled: false }, "cn-east");
+  const cnPolicy = effectiveDisclosurePolicy(
+    { ...base, explicitEnabled: false, implicitEnabled: false, interactionEnabled: false },
+    "cn-east",
+  );
   assert.equal(cnPolicy.jurisdiction.regime, "CN");
   assert.equal(cnPolicy.explicitEnabled, true);
   assert.equal(cnPolicy.implicitEnabled, true);
@@ -282,10 +295,22 @@ test("PNG, JPEG, WebP, WAV, MP3, MP4, OGG/WebM, PDF, and HTML round-trip C2PA + 
 test("meeting announcement and chat platform disclosure formatters produce EN and zh-CN disclosures", () => {
   assert.match(formatMeetingAnnouncement("Mochi", "en-US"), /Mochi.*AI assistant/);
   assert.match(formatMeetingAnnouncement("Mochi", "zh-CN"), /AI 助手.*Mochi/);
-  assert.equal(formatChatPlatformDisclosure("Summary ready", { agentName: "Mochi", locale: "en-US" }), "[AI · Mochi] Summary ready");
-  assert.equal(formatChatPlatformDisclosure("Summary ready", { label: "AI", agentName: "Mochi", locale: "en-US" }), "[AI · Mochi] Summary ready");
-  assert.equal(formatChatPlatformDisclosure("总结已完成", { agentName: "小助手", locale: "zh-CN" }), "[AI 秘书 · 小助手] 总结已完成");
-  assert.equal(formatChatPlatformDisclosure("总结已完成", { label: "AI 助手", agentName: "小助手", locale: "zh-CN" }), "[AI 助手 · 小助手] 总结已完成");
+  assert.equal(
+    formatChatPlatformDisclosure("Summary ready", { agentName: "Mochi", locale: "en-US" }),
+    "[AI · Mochi] Summary ready",
+  );
+  assert.equal(
+    formatChatPlatformDisclosure("Summary ready", { label: "AI", agentName: "Mochi", locale: "en-US" }),
+    "[AI · Mochi] Summary ready",
+  );
+  assert.equal(
+    formatChatPlatformDisclosure("总结已完成", { agentName: "小助手", locale: "zh-CN" }),
+    "[AI 秘书 · 小助手] 总结已完成",
+  );
+  assert.equal(
+    formatChatPlatformDisclosure("总结已完成", { label: "AI 助手", agentName: "小助手", locale: "zh-CN" }),
+    "[AI 助手 · 小助手] 总结已完成",
+  );
   // Idempotent when already badged
   assert.equal(formatChatPlatformDisclosure("[AI] Already badged", { locale: "en-US" }), "[AI] Already badged");
 });
@@ -386,12 +411,21 @@ test("Round 1 regression: PDF classic xref entries are strictly 20 bytes and EU 
   assert.equal(lines.length, 2);
   for (const line of lines) {
     // Each classic xref line + "\n" MUST be strictly 20 bytes per ISO 32000-1 §7.5.4
-    assert.equal(line.length + 1, 20, `Expected 20-byte PDF xref entry, got ${line.length + 1}: ${JSON.stringify(line)}`);
+    assert.equal(
+      line.length + 1,
+      20,
+      `Expected 20-byte PDF xref entry, got ${line.length + 1}: ${JSON.stringify(line)}`,
+    );
     assert.match(line, /^\d{10} 00000 n $/);
   }
 
   // EU region move: stored explicitEnabled=false from JP becomes effective true under eu-central!
-  const jpStored = { ...defaultDisclosurePolicy("ws-1"), explicitEnabled: false, implicitEnabled: false, interactionEnabled: false };
+  const jpStored = {
+    ...defaultDisclosurePolicy("ws-1"),
+    explicitEnabled: false,
+    implicitEnabled: false,
+    interactionEnabled: false,
+  };
   const afterMoveToEu = effectiveDisclosurePolicy(jpStored, "eu-central");
   assert.equal(afterMoveToEu.locks.publishedExplicitLocked, true);
   assert.equal(afterMoveToEu.explicitEnabled, true);

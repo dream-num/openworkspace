@@ -102,7 +102,10 @@ test("buildContractSnapshot produces deterministic fingerprints independent of k
     input: {
       type: "object",
       required: ["id", "name"],
-      properties: { id: { type: "string", description: "Updated doc prose" }, name: { type: "string", title: "Filename" } },
+      properties: {
+        id: { type: "string", description: "Updated doc prose" },
+        name: { type: "string", title: "Filename" },
+      },
     },
   });
   const snapA = makeSnapshot({ capabilities: [capA] });
@@ -543,7 +546,11 @@ test("compareSchemas checks schema-valued additionalProperties and one-sided arr
         output: {
           type: "object",
           properties: {
-            closedMap: { type: "object", additionalProperties: { type: "string" }, properties: { a: { type: "string" } } }, // false -> schema breaks consumers
+            closedMap: {
+              type: "object",
+              additionalProperties: { type: "string" },
+              properties: { a: { type: "string" } },
+            }, // false -> schema breaks consumers
             typedMap: { type: "object", additionalProperties: true }, // string -> any breaks consumers
             typedList: { type: "array" }, // items removed (string -> any) breaks consumers
           },

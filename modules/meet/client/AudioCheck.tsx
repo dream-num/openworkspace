@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { Volume2 } from "@open-workspace/client-core/ui/icons";
+import { useEffect, useRef, useState } from "react";
 import { routeSpeaker } from "./call/devices";
 
 /** Play a short local tone through the same output path as incoming speech. No microphone or publisher. */
@@ -9,9 +9,13 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
   const player = useRef<HTMLAudioElement>(null);
   const current = useRef<AudioContext | undefined>(undefined);
   const [state, setState] = useState<"idle" | "playing" | "error">("idle");
+  const [output, setOutput] = useState(sink);
+  if (output !== sink) {
+    setOutput(sink);
+    setState("idle");
+  }
   useEffect(() => {
     const element = player.current;
-    setState("idle");
     return () => {
       if (element) element.srcObject = null;
       void current.current?.close();
@@ -27,11 +31,11 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
     try {
       audio = new AudioContext();
       current.current = audio;
-      const output = audio.createMediaStreamDestination();
+      const destination = audio.createMediaStreamDestination();
       const note = audio.createOscillator();
       const gain = audio.createGain();
-      note.connect(gain).connect(output);
-      element.srcObject = output.stream;
+      note.connect(gain).connect(destination);
+      element.srcObject = destination.stream;
       await Promise.all([audio.resume(), routeSpeaker(element, sink)]);
       if (current.current !== audio) return;
       const start = audio.currentTime;
@@ -42,7 +46,12 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
       gain.gain.linearRampToValueAtTime(0, start + 0.85);
       note.start(start);
       note.stop(start + 1);
-      await Promise.all([element.play(), new Promise<void>(resolve => { note.onended = () => resolve(); })]);
+      await Promise.all([
+        element.play(),
+        new Promise<void>((resolve) => {
+          note.onended = () => resolve();
+        }),
+      ]);
       if (current.current === audio) setState("idle");
     } catch {
       if (current.current === audio) setState("error");
@@ -56,13 +65,23 @@ export function SpeakerTest({ sink, compact }: { sink?: string; compact?: boolea
   }
 
   const label = t(state === "playing" ? "meet.devices.testing" : "meet.devices.test");
-  return <div className={compact ? "mg-test-icon" : "mg-speaker-test"}>
-    <audio ref={player}/>
-    <button type="button" aria-label={label} title={compact ? label : undefined} disabled={state === "playing"} onClick={() => void test()}>
-      <Volume2 size={18}/>{!compact && label}
-    </button>
-    {state === "error" && <p role="alert">{t("meet.devices.testFailed")}</p>}
-  </div>;
+  return (
+    <div className={compact ? "mg-test-icon" : "mg-speaker-test"}>
+      {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The speaker test generates a local tone without speech. */}
+      <audio ref={player} />
+      <button
+        type="button"
+        aria-label={label}
+        title={compact ? label : undefined}
+        disabled={state === "playing"}
+        onClick={() => void test()}
+      >
+        <Volume2 size={18} />
+        {!compact && label}
+      </button>
+      {state === "error" && <p role="alert">{t("meet.devices.testFailed")}</p>}
+    </div>
+  );
 }
 
 /** Read the existing preview only. Never connect microphone audio to the output. */
@@ -87,5 +106,9 @@ export function MicrophoneLevel({ track }: { track?: MediaStreamTrack }) {
       void context.close();
     };
   }, [track]);
-  return <span className="mg-mic-level" aria-hidden="true"><span ref={bar}/></span>;
+  return (
+    <span className="mg-mic-level" aria-hidden="true">
+      <span ref={bar} />
+    </span>
+  );
 }

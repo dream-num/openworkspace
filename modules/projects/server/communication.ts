@@ -1,10 +1,13 @@
 import { createHash } from "node:crypto";
-import { anchorQuoteOf, isPinnedAnchor, type AnchorResolutionResult, type PinnedAnchor } from "@open-workspace/core/anchors";
+import { anchorQuoteOf, isPinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { GoalBinding } from "@open-workspace/core/projects";
-import { readForConfirmation, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { readForConfirmation } from "@open-workspace/server-core/capabilities";
+import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { PreservedMaterial, ProjectMaterials } from "./material-repository.ts";
 
 // The public binding and event contain a digest only. The selected text and its locator live together
@@ -22,9 +25,17 @@ export interface CommunicationSelection {
 }
 
 interface Message {
-  id: string; conversation: string; thread?: string; text: string; sentAt: number; edited?: number;
+  id: string;
+  conversation: string;
+  thread?: string;
+  text: string;
+  sentAt: number;
+  edited?: number;
   sender?: { id: string };
-  removed?: unknown; ephemeral?: unknown; expiresAt?: number; unavailable?: boolean;
+  removed?: unknown;
+  ephemeral?: unknown;
+  expiresAt?: number;
+  unavailable?: boolean;
 }
 interface Thread {
   threadId: string;
@@ -37,40 +48,79 @@ export function projectCommunication(options: {
   registry(): CapabilityRegistry | undefined;
   documents(): Documents | undefined;
 }) {
-  async function inspect(context: ExecutionContext, source: PinnedAnchor, linking: boolean, retention?: Pick<CommunicationSelection, "sourceOwner" | "sourceDrive">): Promise<PinnedAnchor & { revision: string }> {
+  async function inspect(
+    context: ExecutionContext,
+    source: PinnedAnchor,
+    linking: boolean,
+    retention?: Pick<CommunicationSelection, "sourceOwner" | "sourceDrive">,
+  ): Promise<PinnedAnchor & { revision: string }> {
     const registry = options.registry();
     const { anchor, resource: input } = source;
     const resource = { workspace: input.workspace, type: input.type, id: input.id };
-    if (!registry || !context.scopes.includes("read") || resource.workspace !== context.workspace ||
-        input.source || !isPinnedAnchor(source)) throw missing();
+    if (
+      !registry ||
+      !context.scopes.includes("read") ||
+      resource.workspace !== context.workspace ||
+      input.source ||
+      !isPinnedAnchor(source)
+    )
+      throw missing();
     const read = (id: string, input: object) => readForConfirmation(registry, id, input, context);
     const exact = anchorQuoteOf(anchor)?.exact;
     if (!exact) throw new WorkspaceError("invalid_input", "Select a passage with text.");
     // Discard quote prefix and suffix. They may contain private text outside the user's selection.
     const quote = { exact };
     if (resource.type === "chat.message" && anchor.kind === "message") {
-      const message = await read("chat.message.get", { conversation: anchor.conversation, message: resource.id }) as Message;
-      if (message.id !== resource.id || message.conversation !== anchor.conversation || message.thread !== anchor.thread ||
-          message.removed || message.unavailable || message.ephemeral || message.expiresAt !== undefined) throw missing();
+      const message = (await read("chat.message.get", {
+        conversation: anchor.conversation,
+        message: resource.id,
+      })) as Message;
+      if (
+        message.id !== resource.id ||
+        message.conversation !== anchor.conversation ||
+        message.thread !== anchor.thread ||
+        message.removed ||
+        message.unavailable ||
+        message.ephemeral ||
+        message.expiresAt !== undefined
+      )
+        throw missing();
       if (retention) retention.sourceOwner = message.sender?.id;
       const revision = String(message.edited ?? message.sentAt);
       if (linking && (source.revision !== revision || message.text.trim() !== exact)) throw missing();
       return {
-        resource, revision, anchor: { kind: "message", conversation: message.conversation,
-          ...(message.thread ? { thread: message.thread } : {}), quote },
+        resource,
+        revision,
+        anchor: {
+          kind: "message",
+          conversation: message.conversation,
+          ...(message.thread ? { thread: message.thread } : {}),
+          quote,
+        },
       };
     }
     if (resource.type === "mail.message" && anchor.kind === "mailPart") {
       const { mailboxId, messageId, mimePart, startOffset } = anchor;
       if (resource.id !== JSON.stringify([mailboxId, messageId])) throw missing();
-      const resolved = await read("mail.anchor.resolve", {
-        mailbox: mailboxId, message: messageId, mimePart, startOffset, resource, quote,
+      const resolved = (await read("mail.anchor.resolve", {
+        mailbox: mailboxId,
+        message: messageId,
+        mimePart,
+        startOffset,
+        resource,
+        quote,
         ...(source.revision ? { revision: source.revision } : {}),
-      }) as AnchorResolutionResult;
-      if (resolved.status !== "exact" || resolved.matchedText !== exact || !resolved.resolvedRevision ||
-          (source.revision && resolved.resolvedRevision !== source.revision)) throw missing();
+      })) as AnchorResolutionResult;
+      if (
+        resolved.status !== "exact" ||
+        resolved.matchedText !== exact ||
+        !resolved.resolvedRevision ||
+        (source.revision && resolved.resolvedRevision !== source.revision)
+      )
+        throw missing();
       return {
-        resource, revision: resolved.resolvedRevision,
+        resource,
+        revision: resolved.resolvedRevision,
         anchor: { kind: "mailPart", mailboxId, messageId, mimePart, startOffset, quote },
       };
     }
@@ -78,7 +128,8 @@ export function projectCommunication(options: {
       const documents = options.documents();
       const caller = callerOf(context);
       const file = await documents?.find(caller, resource.id);
-      if (!documents || !file || file.protected || !await documents.allowed(caller, resource.id, "read")) throw missing();
+      if (!documents || !file || file.protected || !(await documents.allowed(caller, resource.id, "read")))
+        throw missing();
       if (retention) {
         const entry = await documents.entry(context.workspace, resource.id);
         if (!entry) throw missing();
@@ -86,14 +137,22 @@ export function projectCommunication(options: {
         retention.sourceDrive = entry.sharedDriveId ?? entry.driveId;
       }
       const { subUnitId, threadId, commentId } = anchor;
-      const result = await read("office.comment.list", { id: resource.id, threadId }) as { id: string; threads: Thread[] };
-      const thread = result.threads.find(item => item.threadId === threadId);
-      const comment = thread?.comments.find(item => item.commentId === commentId);
-      if (result.id !== resource.id || !comment || (thread?.place.sheetId && thread.place.sheetId !== subUnitId)) throw missing();
-      const text = comment.text.replace(/\r\n?/gu, "\n").replace(/[\u0000-\u0008\u000b-\u000c\u000e-\u001f]/gu, " ").trim();
+      const result = (await read("office.comment.list", { id: resource.id, threadId })) as {
+        id: string;
+        threads: Thread[];
+      };
+      const thread = result.threads.find((item) => item.threadId === threadId);
+      const comment = thread?.comments.find((item) => item.commentId === commentId);
+      if (result.id !== resource.id || !comment || (thread?.place.sheetId && thread.place.sheetId !== subUnitId))
+        throw missing();
+      const text = comment.text
+        .replace(/\r\n?/gu, "\n")
+        .replace(/[^\t\n\r\x20-\u{10ffff}]/gu, " ")
+        .trim();
       if (linking && text !== exact) throw missing();
       return {
-        resource, revision: hash(JSON.stringify([comment.createdAt, text])),
+        resource,
+        revision: hash(JSON.stringify([comment.createdAt, text])),
         anchor: { kind: "comment", subUnitId, threadId, commentId, quote },
       };
     }
@@ -109,18 +168,35 @@ export function projectCommunication(options: {
 
   async function preserve(binding: GoalBinding, value: CommunicationSelection) {
     await options.repository.insert({
-      workspace: binding.resource.workspace, projectId: binding.projectId, bindingId: binding.id,
-      sourceOwner: value.sourceOwner, sourceDrive: value.sourceDrive,
-      fileId: binding.resource.id, revision: value.pinned.revision, digest: value.digest, payload: value.payload,
+      workspace: binding.resource.workspace,
+      projectId: binding.projectId,
+      bindingId: binding.id,
+      sourceOwner: value.sourceOwner,
+      sourceDrive: value.sourceDrive,
+      fileId: binding.resource.id,
+      revision: value.pinned.revision,
+      digest: value.digest,
+      payload: value.payload,
     });
   }
 
-  async function saved(context: ExecutionContext, binding: GoalBinding, stored?: PreservedMaterial): Promise<PinnedAnchor | undefined> {
-    const row = stored ?? await options.repository.find(context.workspace, binding.projectId, binding.id);
-    if (!row || row.fileId !== binding.resource.id || row.digest !== row.fileId ||
-        row.revision !== binding.pinnedRevision || hash(row.payload) !== row.digest) return;
+  async function saved(
+    context: ExecutionContext,
+    binding: GoalBinding,
+    stored?: PreservedMaterial,
+  ): Promise<PinnedAnchor | undefined> {
+    const row = stored ?? (await options.repository.find(context.workspace, binding.projectId, binding.id));
+    if (
+      !row ||
+      row.fileId !== binding.resource.id ||
+      row.digest !== row.fileId ||
+      row.revision !== binding.pinnedRevision ||
+      hash(row.payload) !== row.digest
+    )
+      return;
     const pinned: unknown = JSON.parse(row.payload);
-    if (!isPinnedAnchor(pinned) || pinned.resource.workspace !== context.workspace || pinned.revision !== row.revision) return;
+    if (!isPinnedAnchor(pinned) || pinned.resource.workspace !== context.workspace || pinned.revision !== row.revision)
+      return;
     return pinned;
   }
 
@@ -131,9 +207,22 @@ export function projectCommunication(options: {
     const source = await saved(context, binding, row);
     if (!source) return;
     const { resource, anchor } = source;
-    if (anchor.kind === "message") return { app: "chat" as const, resourceId: resource.id, containerId: anchor.conversation, userId: row.sourceOwner };
-    if (anchor.kind === "mailPart") return { app: "mail" as const, resourceId: anchor.messageId, containerId: anchor.mailboxId };
-    if (anchor.kind === "comment") return { app: "drive" as const, resourceId: resource.id, containerId: row.sourceDrive ?? undefined, userId: row.sourceOwner };
+    if (anchor.kind === "message")
+      return {
+        app: "chat" as const,
+        resourceId: resource.id,
+        containerId: anchor.conversation,
+        userId: row.sourceOwner,
+      };
+    if (anchor.kind === "mailPart")
+      return { app: "mail" as const, resourceId: anchor.messageId, containerId: anchor.mailboxId };
+    if (anchor.kind === "comment")
+      return {
+        app: "drive" as const,
+        resourceId: resource.id,
+        containerId: row.sourceDrive ?? undefined,
+        userId: row.sourceOwner,
+      };
   }
 
   async function visible(context: ExecutionContext, binding: GoalBinding): Promise<PinnedAnchor | undefined> {

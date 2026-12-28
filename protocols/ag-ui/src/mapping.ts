@@ -1,7 +1,9 @@
-import { EventType, PROTOCOL_VERSION, type BaseEvent, type RunAgentInput } from "@ag-ui/core";
-import { toolName } from "@open-workspace/core/capability";
-import { CONTEXT_PROTOCOL, type ContextEnvelope } from "@open-workspace/core/surface";
+import { EventType, PROTOCOL_VERSION } from "@ag-ui/core";
+import type { BaseEvent, RunAgentInput } from "@ag-ui/core";
 import type { RunEvent } from "@open-workspace/copilot-contracts";
+import { toolName } from "@open-workspace/core/capability";
+import { CONTEXT_PROTOCOL } from "@open-workspace/core/surface";
+import type { ContextEnvelope } from "@open-workspace/core/surface";
 
 /*
  * The mapping between Copilot's run events and AG-UI's (COP-11; protocols/ag-ui/DESIGN.md). It carries no rule of its
@@ -42,7 +44,11 @@ type Out = BaseEvent & Record<string, unknown>;
 
 /** Closes the text messages still open, as AG-UI asks before a run ends. */
 function closeOpen(state: MappingState, at: number): Out[] {
-  const closing = [...state.open].map((messageId): Out => ({ type: EventType.TEXT_MESSAGE_END, messageId, timestamp: at }));
+  const closing = [...state.open].map((messageId): Out => ({
+    type: EventType.TEXT_MESSAGE_END,
+    messageId,
+    timestamp: at,
+  }));
   for (const id of state.open) state.closed.add(id);
   state.open.clear();
   return closing;
@@ -53,7 +59,15 @@ export function toAgUi(event: RunEvent, state: MappingState): Out[] {
   const at = event.at;
   switch (event.type) {
     case "run.started":
-      return [{ type: EventType.RUN_STARTED, threadId: state.threadId, runId: state.runId, protocolVersion: AG_UI_PROTOCOL, timestamp: at }];
+      return [
+        {
+          type: EventType.RUN_STARTED,
+          threadId: state.threadId,
+          runId: state.runId,
+          protocolVersion: AG_UI_PROTOCOL,
+          timestamp: at,
+        },
+      ];
     case "text.delta": {
       if (!event.delta || state.closed.has(event.message)) return [];
       const out: Out[] = [];
@@ -70,7 +84,13 @@ export function toAgUi(event: RunEvent, state: MappingState): Out[] {
       // A model that did not stream says its text once, at the end.
       if (!state.open.has(event.message)) {
         out.push({ type: EventType.TEXT_MESSAGE_START, messageId: event.message, role: "assistant", timestamp: at });
-        if (event.text) out.push({ type: EventType.TEXT_MESSAGE_CONTENT, messageId: event.message, delta: event.text, timestamp: at });
+        if (event.text)
+          out.push({
+            type: EventType.TEXT_MESSAGE_CONTENT,
+            messageId: event.message,
+            delta: event.text,
+            timestamp: at,
+          });
       }
       state.open.delete(event.message);
       state.closed.add(event.message);
@@ -79,37 +99,86 @@ export function toAgUi(event: RunEvent, state: MappingState): Out[] {
     }
     case "tool.started":
       return [
-        { type: EventType.TOOL_CALL_START, toolCallId: event.call, toolCallName: toolName(event.capability), timestamp: at },
-        { type: EventType.TOOL_CALL_ARGS, toolCallId: event.call, delta: JSON.stringify(event.input ?? {}), timestamp: at },
+        {
+          type: EventType.TOOL_CALL_START,
+          toolCallId: event.call,
+          toolCallName: toolName(event.capability),
+          timestamp: at,
+        },
+        {
+          type: EventType.TOOL_CALL_ARGS,
+          toolCallId: event.call,
+          delta: JSON.stringify(event.input ?? {}),
+          timestamp: at,
+        },
         { type: EventType.TOOL_CALL_END, toolCallId: event.call, timestamp: at },
       ];
     case "tool.ended":
-      return [{
-        type: EventType.TOOL_CALL_RESULT, messageId: `${event.call}-result`, toolCallId: event.call, role: "tool", timestamp: at,
-        content: JSON.stringify({ outcome: event.outcome, ...(event.reason ? { reason: event.reason } : {}), ...(event.summary ? { result: event.summary } : {}) }),
-      }];
-    case "ask":
-      return [...closeOpen(state, at), {
-        type: EventType.RUN_FINISHED, threadId: state.threadId, runId: state.runId, timestamp: at,
-        outcome: {
-          type: "interrupt",
-          interrupts: [{
-            id: interruptId(state.copilotRun, event.seq, event.ask.id), reason: "tool_approval", message: event.ask.question, toolCallId: event.ask.call,
-            responseSchema: { type: "object", required: ["allow"], properties: { allow: { type: "boolean" } } },
-          }],
+      return [
+        {
+          type: EventType.TOOL_CALL_RESULT,
+          messageId: `${event.call}-result`,
+          toolCallId: event.call,
+          role: "tool",
+          timestamp: at,
+          content: JSON.stringify({
+            outcome: event.outcome,
+            ...(event.reason ? { reason: event.reason } : {}),
+            ...(event.summary ? { result: event.summary } : {}),
+          }),
         },
-      }];
+      ];
+    case "ask":
+      return [
+        ...closeOpen(state, at),
+        {
+          type: EventType.RUN_FINISHED,
+          threadId: state.threadId,
+          runId: state.runId,
+          timestamp: at,
+          outcome: {
+            type: "interrupt",
+            interrupts: [
+              {
+                id: interruptId(state.copilotRun, event.seq, event.ask.id),
+                reason: "tool_approval",
+                message: event.ask.question,
+                toolCallId: event.ask.call,
+                responseSchema: { type: "object", required: ["allow"], properties: { allow: { type: "boolean" } } },
+              },
+            ],
+          },
+        },
+      ];
     case "feedback.submitted":
-      return [toAgUiFeedbackEvent({
-        feedbackId: event.feedbackId,
-        outputId: event.outputId,
-        verdict: event.verdict,
-        ...(event.reasons?.length ? { reasons: event.reasons } : {}),
-        ...(event.channel ? { channel: event.channel } : {}),
-      }, at)];
+      return [
+        toAgUiFeedbackEvent(
+          {
+            feedbackId: event.feedbackId,
+            outputId: event.outputId,
+            verdict: event.verdict,
+            ...(event.reasons?.length ? { reasons: event.reasons } : {}),
+            ...(event.channel ? { channel: event.channel } : {}),
+          },
+          at,
+        ),
+      ];
     case "run.finished":
-      if (event.state === "failed") return [...closeOpen(state, at), { type: EventType.RUN_ERROR, message: event.error ?? "The run failed.", timestamp: at }];
-      return [...closeOpen(state, at), { type: EventType.RUN_FINISHED, threadId: state.threadId, runId: state.runId, outcome: { type: event.state === "cancelled" ? "cancelled" : "success" }, timestamp: at }];
+      if (event.state === "failed")
+        return [
+          ...closeOpen(state, at),
+          { type: EventType.RUN_ERROR, message: event.error ?? "The run failed.", timestamp: at },
+        ];
+      return [
+        ...closeOpen(state, at),
+        {
+          type: EventType.RUN_FINISHED,
+          threadId: state.threadId,
+          runId: state.runId,
+          outcome: { type: event.state === "cancelled" ? "cancelled" : "success" },
+          timestamp: at,
+        },
+      ];
     default:
       // Answers, steering and Copilot's own states have no event of AG-UI's: the stream shows what follows from them.
       return [];
@@ -118,7 +187,13 @@ export function toAgUi(event: RunEvent, state: MappingState): Out[] {
 
 /** Maps an AI output feedback submission to an AG-UI 1.0 `EventType.CUSTOM` (`open_workspace.feedback`) event (BP69 X.3). */
 export function toAgUiFeedbackEvent(
-  feedback: { feedbackId: string; outputId: string; verdict: "good" | "bad" | "problem"; reasons?: string[]; channel?: string },
+  feedback: {
+    feedbackId: string;
+    outputId: string;
+    verdict: "good" | "bad" | "problem";
+    reasons?: string[];
+    channel?: string;
+  },
   timestamp: number,
 ): Out {
   return {
@@ -147,16 +222,28 @@ export type Asked =
   | { kind: "resume"; answers: { run: string; seq: number; ask: string; allow: boolean }[] }
   | { kind: "refused"; message: string };
 
-const textOf = (content: unknown): string => typeof content === "string" ? content
-  : Array.isArray(content) ? content.map((part) => (part as { type?: string; text?: string }).type === "text" ? (part as { text: string }).text : "").join("") : "";
+const textOf = (content: unknown): string =>
+  typeof content === "string"
+    ? content
+    : Array.isArray(content)
+      ? content
+          .map((part) =>
+            (part as { type?: string; text?: string }).type === "text" ? (part as { text: string }).text : "",
+          )
+          .join("")
+      : "";
 
 export function fromAgUi(input: RunAgentInput): Asked {
   if (input.resume?.length) {
     const answers = [];
     for (const entry of input.resume) {
       const parsed = parseInterrupt(entry.interruptId);
-      if (!parsed) return { kind: "refused", message: `${entry.interruptId} is not an interrupt of this workspace's Copilot.` };
-      answers.push({ ...parsed, allow: entry.status === "resolved" && (entry.payload as { allow?: unknown } | undefined)?.allow === true });
+      if (!parsed)
+        return { kind: "refused", message: `${entry.interruptId} is not an interrupt of this workspace's Copilot.` };
+      answers.push({
+        ...parsed,
+        allow: entry.status === "resolved" && (entry.payload as { allow?: unknown } | undefined)?.allow === true,
+      });
     }
     return { kind: "resume", answers };
   }
@@ -168,7 +255,11 @@ export function fromAgUi(input: RunAgentInput): Asked {
   if (given) {
     try {
       const parsed = JSON.parse(given) as ContextEnvelope;
-      if (parsed?.schemaVersion !== CONTEXT_PROTOCOL) return { kind: "refused", message: `The ${CONTEXT_DESCRIPTION} context is of protocol ${String(parsed?.schemaVersion)}; this workspace reads ${CONTEXT_PROTOCOL}.` };
+      if (parsed?.schemaVersion !== CONTEXT_PROTOCOL)
+        return {
+          kind: "refused",
+          message: `The ${CONTEXT_DESCRIPTION} context is of protocol ${String(parsed?.schemaVersion)}; this workspace reads ${CONTEXT_PROTOCOL}.`,
+        };
       context = parsed;
     } catch {
       return { kind: "refused", message: `The ${CONTEXT_DESCRIPTION} context is not JSON.` };

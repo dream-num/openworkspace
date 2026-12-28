@@ -1,11 +1,12 @@
 import { createHash } from "node:crypto";
-import { MAX_RUN_SAMPLE_ROWS, type DataSyncStepSummary } from "@open-workspace/automation-contracts/data-sync";
+import { MAX_RUN_SAMPLE_ROWS } from "@open-workspace/automation-contracts/data-sync";
+import type { DataSyncStepSummary } from "@open-workspace/automation-contracts/data-sync";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { pageBudget, paging } from "@open-workspace/server-core/agent-access";
 import { textCost } from "@open-workspace/server-core/models";
 
 const operations = ["count", "sum", "min", "max", "average"] as const;
-type Aggregate = { operation: typeof operations[number]; column?: string };
+type Aggregate = { operation: (typeof operations)[number]; column?: string };
 export interface RowSelection {
   offset?: number;
   limit?: number;
@@ -15,9 +16,15 @@ export interface RowSelection {
 
 export const rowSelection = {
   ...paging,
-  snapshot: { type: "string", pattern: "^[a-f0-9]{64}$", description: "Return the previous snapshot when continuing a page." },
+  snapshot: {
+    type: "string",
+    pattern: "^[a-f0-9]{64}$",
+    description: "Return the previous snapshot when continuing a page.",
+  },
   aggregate: {
-    type: "object", additionalProperties: false, required: ["operation"],
+    type: "object",
+    additionalProperties: false,
+    required: ["operation"],
     description: "Compute over all authorized rows across pages. Specify the numeric column except for row count.",
     properties: { operation: { enum: operations }, column: { type: "string", minLength: 1 } },
   },
@@ -58,7 +65,8 @@ function reduceRows(rows: Record<string, unknown>[], columns: string[], { operat
   }
   if (operation === "sum" || operation === "average") {
     value = Number(String(coefficient) + "e-" + places);
-    if (Math.abs(value) > Number.MAX_SAFE_INTEGER) throw new WorkspaceError("invalid_input", "The total exceeds the supported range.");
+    if (Math.abs(value) > Number.MAX_SAFE_INTEGER)
+      throw new WorkspaceError("invalid_input", "The total exceeds the supported range.");
   }
   if (operation === "count") return { operation, column, count, value: count };
   return { operation, column, count, value: count === 0 ? null : operation === "average" ? value / count : value };
@@ -72,7 +80,9 @@ export function selectRows(
 ): DataSyncStepSummary {
   const { offset = 0, limit = MAX_RUN_SAMPLE_ROWS, aggregate } = selection;
   const snapshotOf = () => {
-    const hash = createHash("sha256").update(JSON.stringify([summary.nodeId, summary.nodeVersion, summary.connectionId, summary.columnNames]));
+    const hash = createHash("sha256").update(
+      JSON.stringify([summary.nodeId, summary.nodeVersion, summary.connectionId, summary.columnNames]),
+    );
     for (const row of rows) hash.update(JSON.stringify(row));
     return hash.digest("hex");
   };
@@ -81,7 +91,11 @@ export function selectRows(
     throw new WorkspaceError("conflict", "The result changed. Restart from the first page.");
   }
   if (aggregate) {
-    if (summary.truncated) throw new WorkspaceError("precondition_failed", "The source row limit prevents a complete aggregate. Narrow the query.");
+    if (summary.truncated)
+      throw new WorkspaceError(
+        "precondition_failed",
+        "The source row limit prevents a complete aggregate. Narrow the query.",
+      );
     return { ...summary, sampleRows: [], aggregate: reduceRows(rows, summary.columnNames, aggregate) };
   }
   const sampleRows = [];
@@ -93,5 +107,10 @@ export function selectRows(
     sampleRows.push(row);
   }
   const next = offset + sampleRows.length;
-  return { ...summary, sampleRows, offset, ...(next < rows.length ? { next, snapshot: snapshot ?? snapshotOf() } : {}) };
+  return {
+    ...summary,
+    sampleRows,
+    offset,
+    ...(next < rows.length ? { next, snapshot: snapshot ?? snapshotOf() } : {}),
+  };
 }

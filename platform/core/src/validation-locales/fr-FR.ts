@@ -9,7 +9,8 @@ export default {
   url: (field) => `Saisissez une URL HTTP ou HTTPS valide dans « ${field} ».`,
   pattern: (field) => `« ${field} » ne respecte pas le format requis.`,
   single: (field) => `Choisissez une seule option pour « ${field} ».`,
-  invalidChoice: (field, text, allowed) => `Option « ${text} » invalide pour « ${field} ». Choix possibles : ${allowed}.`,
+  invalidChoice: (field, text, allowed) =>
+    `Option « ${text} » invalide pour « ${field} ». Choix possibles : ${allowed}.`,
   other: (field, maxLength) => `Limite de caractères pour « Autre » dans « ${field} » : ${maxLength}.`,
   multiple: (field) => `« ${field} » doit être une liste de choix.`,
   invalidOption: (field, text) => `Option « ${text} » invalide pour « ${field} ».`,

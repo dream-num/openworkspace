@@ -1,13 +1,16 @@
-import { API } from "@open-workspace/core/api";
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import type { Brand } from "@open-workspace/client-core/brand";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import { API } from "@open-workspace/core/api";
+import { lazy } from "react";
 
-registerMessages("admin", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "admin",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Admin: the settings of every module the server has, for those who administer the workspace. The launcher shows

@@ -3,7 +3,8 @@ import type { SettingTranslation } from "@open-workspace/core/configuration";
 export default {
   "forms.public.allowed": {
     label: "允许公开发布表单（知道链接的任何人）",
-    description: "是否允许表单编辑者向组织外未登录用户公开发布表单。关闭时仅组织内授权对象可填写；受敏感度标签禁止外部分享的表单始终禁止公开。",
+    description:
+      "是否允许表单编辑者向组织外未登录用户公开发布表单。关闭时仅组织内授权对象可填写；受敏感度标签禁止外部分享的表单始终禁止公开。",
   },
   "forms.anonymous.allowed": {
     label: "允许组织内匿名表单",

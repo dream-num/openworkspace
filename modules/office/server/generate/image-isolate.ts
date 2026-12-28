@@ -1,6 +1,7 @@
 import { inflateSync } from "node:zlib";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { sanitizeAlt, validateImageBytes, type ValidatedImage } from "./illustration.ts";
+import { sanitizeAlt, validateImageBytes } from "./illustration.ts";
+import type { ValidatedImage } from "./illustration.ts";
 
 /*
  * Isolate an image subject (BP28; SAI-007): pure helpers for subject-isolation prompt composition and PNG
@@ -12,7 +13,10 @@ export const IMAGE_ISOLATE_FEATURE = "office.imageIsolation";
 export const MAX_SUBJECT_HINT = 300;
 
 const stripControls = (value: string) =>
-  value.replace(/[\u0000-\u001f\u007f\u2028\u2029]/gu, " ").replace(/\s+/g, " ").trim();
+  value
+    .replace(/(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 export function buildIsolatePrompt(subject?: string): string {
   const hint = subject ? stripControls(subject) : "";
@@ -72,7 +76,15 @@ export function inspectPngTransparency(bytes: Uint8Array): PngTransparencyInfo {
   const hasAlphaChannel = colorType === 4 || colorType === 6 || hasTrns;
   let hasTransparentPixels = hasTrns;
   // For standard 8-bit RGBA (colorType 6) up to 4096×4096, inspect scanlines for any alpha < 255.
-  if (colorType === 6 && bitDepth === 8 && interlace === 0 && width > 0 && height > 0 && width * height <= 4_000_000 && idatParts.length) {
+  if (
+    colorType === 6 &&
+    bitDepth === 8 &&
+    interlace === 0 &&
+    width > 0 &&
+    height > 0 &&
+    width * height <= 4_000_000 &&
+    idatParts.length
+  ) {
     try {
       const raw = inflateSync(Buffer.concat(idatParts), { maxOutputLength: (width * 4 + 1) * height + 1024 });
       const stride = width * 4 + 1;
@@ -100,7 +112,10 @@ export function inspectPngTransparency(bytes: Uint8Array): PngTransparencyInfo {
 }
 
 /** Validates the image bytes returned by the isolation model, ensuring a valid PNG/raster output. */
-export function validateIsolatedOutput(bytes: Uint8Array, mediaType?: string): ValidatedImage & { hasTransparency: boolean } {
+export function validateIsolatedOutput(
+  bytes: Uint8Array,
+  mediaType?: string,
+): ValidatedImage & { hasTransparency: boolean } {
   const valid = validateImageBytes(bytes, mediaType, "unavailable");
   const transparency = inspectPngTransparency(valid.bytes);
   return { ...valid, hasTransparency: transparency.hasAlphaChannel && transparency.hasTransparentPixels };

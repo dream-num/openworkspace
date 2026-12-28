@@ -16,63 +16,150 @@ import { setAppShellElement } from "./shell-store";
 
 /** Persistent outer shell, drawing banner, active page body, aside panel, and global overlays in order. */
 export function OwnAppShell({ mode, banner, aside, overlays, children }: AppShellProps) {
-  const ref = useCallback((el: HTMLDivElement | null) => { setAppShellElement(el); }, []);
-  return <div ref={ref} className="ow-app" data-shell-mode={mode}>
-    {banner}
-    <div className="ow-app-body">{children}</div>
-    {aside}
-    {overlays}
-  </div>;
+  const ref = useCallback((el: HTMLDivElement | null) => {
+    setAppShellElement(el);
+  }, []);
+  return (
+    <div ref={ref} className="ow-app" data-shell-mode={mode}>
+      {banner}
+      <div className="ow-app-body">{children}</div>
+      {aside}
+      {overlays}
+    </div>
+  );
 }
 
 /** Platform fallback page surface: renders sidebar, children, aside, and overlays in document order. */
-export function OwnPageSurface({ className, rootRef, style, sidebar, aside, overlays, chrome, children }: PageSurfaceProps) {
+export function OwnPageSurface({
+  className,
+  rootRef,
+  style,
+  sidebar,
+  aside,
+  overlays,
+  chrome,
+  children,
+}: PageSurfaceProps) {
   const Tag = chrome?.as ?? "div";
-  return <Tag ref={rootRef as never} className={className} style={style}>
-    {sidebar}
-    {children}
-    {aside}
-    {overlays}
-  </Tag>;
+  return (
+    <Tag ref={rootRef as never} className={className} style={style}>
+      {sidebar}
+      {children}
+      {aside}
+      {overlays}
+    </Tag>
+  );
 }
 
 /** The bar across the top of an app's page, with its places in order. */
-export function OwnShellBarFrame({ variant, drawer, mark, search, navigation, panels, launcher, account }: ShellBarFrameProps) {
-  return <header className={variant ? `ph-bar ${variant}` : "ph-bar"}>
-    {drawer}{mark}{navigation || search}{panels}{launcher}{account}
-  </header>;
+export function OwnShellBarFrame({
+  variant,
+  drawer,
+  mark,
+  search,
+  navigation,
+  panels,
+  launcher,
+  account,
+}: ShellBarFrameProps) {
+  return (
+    <header className={variant ? `ph-bar ${variant}` : "ph-bar"}>
+      {drawer}
+      {mark}
+      {navigation || search}
+      {panels}
+      {launcher}
+      {account}
+    </header>
+  );
 }
 
 /** The frame around an open file, with its places in order and the editor's node last but the overlays. */
 export function OwnEditorFrame({
-  root, kind, phone, chrome = "full", floatingBar, menusHidden, printRestricted, home, name, fileActions, access, back, saveState, menus, actions, panels, account,
-  toolbar, error, status, canvas, overlays,
+  root,
+  kind,
+  phone,
+  chrome = "full",
+  floatingBar,
+  menusHidden,
+  printRestricted,
+  home,
+  name,
+  fileActions,
+  access,
+  back,
+  saveState,
+  menus,
+  actions,
+  panels,
+  account,
+  toolbar,
+  error,
+  status,
+  canvas,
+  overlays,
 }: EditorFrameProps) {
   const floating = !phone && chrome === "floating";
   const chromeClass = !phone && chrome !== "full" ? ` editor-${chrome}` : "";
-  return <main ref={root} className={`editor-shell editor-${kind} editor-${phone ? "mobile" : "desktop"}${chromeClass} ${menusHidden ? "menus-hidden" : ""}`}
-    data-print-restricted={printRestricted || undefined}>
-    {!floating && <header className="editor-header">{home}{name}{fileActions}{access}{back}{saveState}{menus}{actions}{panels}{account}</header>}
-    {toolbar}
-    {error}
-    {status}
-    {floating ? <div className="editor-stage">{canvas}{floatingBar}</div> : canvas}
-    {overlays}
-  </main>;
+  return (
+    <main
+      ref={root}
+      className={`editor-shell editor-${kind} editor-${phone ? "mobile" : "desktop"}${chromeClass} ${menusHidden ? "menus-hidden" : ""}`}
+      data-print-restricted={printRestricted || undefined}
+    >
+      {!floating && (
+        <header className="editor-header">
+          {home}
+          {name}
+          {fileActions}
+          {access}
+          {back}
+          {saveState}
+          {menus}
+          {actions}
+          {panels}
+          {account}
+        </header>
+      )}
+      {toolbar}
+      {error}
+      {status}
+      {floating ? (
+        <div className="editor-stage">
+          {canvas}
+          {floatingBar}
+        </div>
+      ) : (
+        canvas
+      )}
+      {overlays}
+    </main>
+  );
 }
 
 /** The home page of an app that makes files, with its places in order. */
-export function OwnHomeFrame({ variants, style, bar, navigation, templates, recent, create, overlays }: HomeFrameProps) {
-  return <div className={["ph", "ph-file-home", ...variants].join(" ")} style={style}>
-    {bar}
-    {navigation}
-    <main>
-      {templates}
-      {recent}
-    </main>
-    {create}
-    {overlays}
-  </div>;
+export function OwnHomeFrame({
+  variants,
+  style,
+  bar,
+  navigation,
+  templates,
+  recent,
+  create,
+  overlays,
+}: HomeFrameProps) {
+  return (
+    <div className={["ph", "ph-file-home", ...variants].join(" ")} style={style}>
+      {bar}
+      {navigation}
+      <main>
+        {templates}
+        {recent}
+      </main>
+      {create}
+      {overlays}
+    </div>
+  );
 }
 
 /** The installed pack's outer shell, or the platform's own. */

@@ -20,16 +20,20 @@ await mountUniverRenderPage({
     api.setTheme(themeFromTokens(api.getCurrentTheme()));
     // Chromium copies document.title into the PDF /Title metadata during headless printing.
     // Ignore Univer's internal formula/cell editor docs so they do not overwrite the printed unit's title.
-    univer.__getInjector().get(IUniverInstanceService).unitAdded$.subscribe(({ unit }) => {
-      if (unit.getUnitId().startsWith("__INTERNAL_EDITOR__")) return;
-      const snapshot = unit.getSnapshot() as { name?: unknown; title?: unknown } | undefined;
-      const name = typeof snapshot?.name === "string" && snapshot.name.trim()
-        ? snapshot.name.trim()
-        : typeof snapshot?.title === "string" && snapshot.title.trim()
-          ? snapshot.title.trim()
-          : "";
-      document.title = name || "Document";
-    });
+    univer
+      .__getInjector()
+      .get(IUniverInstanceService)
+      .unitAdded$.subscribe(({ unit }) => {
+        if (unit.getUnitId().startsWith("__INTERNAL_EDITOR__")) return;
+        const snapshot = unit.getSnapshot() as { name?: unknown; title?: unknown } | undefined;
+        const name =
+          typeof snapshot?.name === "string" && snapshot.name.trim()
+            ? snapshot.name.trim()
+            : typeof snapshot?.title === "string" && snapshot.title.trim()
+              ? snapshot.title.trim()
+              : "";
+        document.title = name || "Document";
+      });
     return univer;
   },
 });

@@ -29,7 +29,10 @@ const tables = (time: string) => `
 `;
 
 export const chatPlatformMigration: Migration = {
-  id: 240, name: "identity: chat platform installations and durable deliveries", sqlite: tables("INTEGER"), postgres: tables("BIGINT"),
+  id: 240,
+  name: "identity: chat platform installations and durable deliveries",
+  sqlite: tables("INTEGER"),
+  postgres: tables("BIGINT"),
 };
 
 const linkTables = (time: string, hashCheck: string) => `
@@ -60,7 +63,8 @@ const linkTables = (time: string, hashCheck: string) => `
 `;
 
 export const chatPlatformLinksMigration: Migration = {
-  id: 241, name: "identity: chat speaker links and single-use addresses",
+  id: 241,
+  name: "identity: chat speaker links and single-use addresses",
   sqlite: linkTables("INTEGER", "length(token_hash) = 64 AND token_hash NOT GLOB '*[^0-9a-f]*'"),
   postgres: linkTables("BIGINT", "token_hash ~ '^[0-9a-f]{64}$'"),
 };
@@ -81,7 +85,10 @@ const credentials = `
 `;
 
 export const chatPlatformCredentialsMigration: Migration = {
-  id: 257, name: "identity: a chat installation's credentials by the ids its connector declares", sqlite: credentials, postgres: credentials,
+  id: 257,
+  name: "identity: a chat installation's credentials by the ids its connector declares",
+  sqlite: credentials,
+  postgres: credentials,
   // It drops the two columns, which this release no longer reads.
   removes: { since: "0.1.0" },
 };
@@ -99,7 +106,10 @@ const signatures = (time: string) => `
 `;
 
 export const chatPlatformSignaturesMigration: Migration = {
-  id: 268, name: "identity: chat platform signatures taken once, for a platform that signs only its time", sqlite: signatures("INTEGER"), postgres: signatures("BIGINT"),
+  id: 268,
+  name: "identity: chat platform signatures taken once, for a platform that signs only its time",
+  sqlite: signatures("INTEGER"),
+  postgres: signatures("BIGINT"),
 };
 
 // Such a platform's post also names the organization its robot belongs to (DingTalk's chatbotCorpId), outside what
@@ -107,7 +117,10 @@ export const chatPlatformSignaturesMigration: Migration = {
 const tenant = "ALTER TABLE chat_platform_installations ADD COLUMN tenant TEXT;";
 
 export const chatPlatformTenantMigration: Migration = {
-  id: 269, name: "identity: the platform organization a chat installation's first verified post named", sqlite: tenant, postgres: tenant,
+  id: 269,
+  name: "identity: the platform organization a chat installation's first verified post named",
+  sqlite: tenant,
+  postgres: tenant,
 };
 
 // Where each installation's kept connection stands (BR6, BRG-061): the worker process that holds it and the fence of
@@ -128,14 +141,20 @@ const connections = (time: string) => `
 `;
 
 export const chatPlatformConnectionsMigration: Migration = {
-  id: 272, name: "identity: the connections the workers keep for chat installations", sqlite: connections("INTEGER"), postgres: connections("BIGINT"),
+  id: 272,
+  name: "identity: the connections the workers keep for chat installations",
+  sqlite: connections("INTEGER"),
+  postgres: connections("BIGINT"),
 };
 
 const privateChannelMessages = `
   ALTER TABLE chat_platform_installations ADD COLUMN private_channel_since BIGINT;
   ALTER TABLE chat_platform_deliveries ADD COLUMN private_message TEXT;`;
 export const privateChannelMessagesMigration: Migration = {
-  id: 297, name: "identity: opt a Slack installation into private channel messages", sqlite: privateChannelMessages, postgres: privateChannelMessages,
+  id: 297,
+  name: "identity: opt a Slack installation into private channel messages",
+  sqlite: privateChannelMessages,
+  postgres: privateChannelMessages,
 };
 
 const privateThreads = `
@@ -148,5 +167,8 @@ const privateThreads = `
   ALTER TABLE chat_platform_deliveries ADD COLUMN private_parent TEXT;
   CREATE INDEX chat_platform_private_children ON chat_platform_deliveries(installation_id, private_parent, delivery_id) WHERE private_parent IS NOT NULL;`;
 export const privateThreadsMigration: Migration = {
-  id: 299, name: "identity: pair native and Slack messages within one private receiving rule", sqlite: privateThreads, postgres: privateThreads,
+  id: 299,
+  name: "identity: pair native and Slack messages within one private receiving rule",
+  sqlite: privateThreads,
+  postgres: privateThreads,
 };

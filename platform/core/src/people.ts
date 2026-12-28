@@ -1,4 +1,5 @@
-import { agentFaceSchema, type AgentFace } from "./agent-face.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace } from "./agent-face.ts";
 import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 
 /*
@@ -175,105 +176,255 @@ export const GROUP_CARD_MEMBERS = 50;
 
 const text = { type: "string" } as const;
 export const directoryEntrySchema: JsonSchema = {
-  type: "object", required: ["kind", "id", "name"],
+  type: "object",
+  required: ["kind", "id", "name"],
   properties: {
     kind: { enum: [...directoryKinds], description: "A person, a group, or a member's agent." },
     id: { type: "string", description: "The user id, group id or agent id, as a mention names it." },
-    name: text, email: text, picture: text,
+    name: text,
+    email: text,
+    picture: text,
     reading: { type: "string", description: "How the name is read: pinyin, kana or a romanization." },
     guest: { type: "boolean", description: "A person who is a guest of the organization." },
-    memberState: { enum: [...directoryMemberStates], description: "Lifecycle standing of a person in this organization." },
-    departedAt: { type: "number", description: "When a departed member left the organization, in milliseconds since the epoch." },
+    memberState: {
+      enum: [...directoryMemberStates],
+      description: "Lifecycle standing of a person in this organization.",
+    },
+    departedAt: {
+      type: "number",
+      description: "When a departed member left the organization, in milliseconds since the epoch.",
+    },
     of: { type: "string", description: "For an agent: the user id of the member it belongs to." },
     ofName: { type: "string", description: "For an agent: the name of the member it belongs to." },
-    ofPicture: { type: "string", description: "For an agent: the avatar picture URL of the member it belongs to, when visible." },
-    ofState: { enum: [...directoryMemberStates], description: "For an agent: the lifecycle standing of the member it belongs to." },
-    organizationAgent: { type: "boolean", description: "True when the agent belongs to the organization rather than an individual member." },
+    ofPicture: {
+      type: "string",
+      description: "For an agent: the avatar picture URL of the member it belongs to, when visible.",
+    },
+    ofState: {
+      enum: [...directoryMemberStates],
+      description: "For an agent: the lifecycle standing of the member it belongs to.",
+    },
+    organizationAgent: {
+      type: "boolean",
+      description: "True when the agent belongs to the organization rather than an individual member.",
+    },
     face: agentFaceSchema,
     memberCount: { type: "number", description: "For a group: how many members it has directly." },
-    rank: { enum: ["place", "recent", "directory"], description: "Why it stands where it does: in the place, recent, or from the directory." },
+    rank: {
+      enum: ["place", "recent", "directory"],
+      description: "Why it stands where it does: in the place, recent, or from the directory.",
+    },
   },
 };
 const groupCardMemberSchema: JsonSchema = {
-  type: "object", required: ["kind", "id", "name"],
+  type: "object",
+  required: ["kind", "id", "name"],
   properties: {
     kind: { enum: ["person", "group"], description: "A person, or a group the group holds." },
-    id: text, name: text, email: text, picture: text,
+    id: text,
+    name: text,
+    email: text,
+    picture: text,
     guest: { type: "boolean", description: "A person who is a guest of the organization." },
     memberCount: { type: "number", description: "For a held group: how many members it has directly." },
-    members: { type: "array", items: { type: "object" }, description: "For a held group: its members, in the same shape." },
+    members: {
+      type: "array",
+      items: { type: "object" },
+      description: "For a held group: its members, in the same shape.",
+    },
   },
 };
 export const directoryCardSchema: JsonSchema = {
   ...directoryEntrySchema,
   properties: {
-    ...directoryEntrySchema.properties as Record<string, unknown>,
-    groups: { type: "array", items: { type: "object", required: ["id", "name"], properties: { id: text, name: text } }, description: "The person's groups." },
+    ...(directoryEntrySchema.properties as Record<string, unknown>),
+    groups: {
+      type: "array",
+      items: { type: "object", required: ["id", "name"], properties: { id: text, name: text } },
+      description: "The person's groups.",
+    },
     bio: { type: "string", description: "For a person: their short personal bio or signature." },
     organizationName: { type: "string", description: "For a person: the display name of the organization." },
     timeZone: { type: "string", description: "The person's time zone, as an IANA name, for their local time." },
     title: { type: "string", description: "For a person: their job title in the organization." },
     departmentId: { type: "string", description: "For a person: their visible primary department id." },
-    departmentPath: { type: "string", description: "For a person: their visible primary department path, such as /Sales/East." },
-    manager: { type: "object", required: ["id", "name"], properties: { id: text, name: text }, description: "For a person: their direct manager in the organization." },
-    directReportCount: { type: "integer", minimum: 0, description: "For a person: how many active members report directly to them." },
+    departmentPath: {
+      type: "string",
+      description: "For a person: their visible primary department path, such as /Sales/East.",
+    },
+    manager: {
+      type: "object",
+      required: ["id", "name"],
+      properties: { id: text, name: text },
+      description: "For a person: their direct manager in the organization.",
+    },
+    directReportCount: {
+      type: "integer",
+      minimum: 0,
+      description: "For a person: how many active members report directly to them.",
+    },
     phone: { type: "string", description: "For a person: work phone number when visible under directory settings." },
-    location: { type: "string", description: "For a person: office or work location when visible under directory settings." },
-    employeeId: { type: "string", description: "For a person: employee identifier when visible under directory settings." },
+    location: {
+      type: "string",
+      description: "For a person: office or work location when visible under directory settings.",
+    },
+    employeeId: {
+      type: "string",
+      description: "For a person: employee identifier when visible under directory settings.",
+    },
     costCenter: { type: "string", description: "For a person: cost center when visible under directory settings." },
-    customAttributes: { type: "object", additionalProperties: { type: ["string", "number", "boolean"] }, description: "For a person: visible custom directory attribute values." },
+    customAttributes: {
+      type: "object",
+      additionalProperties: { type: ["string", "number", "boolean"] },
+      description: "For a person: visible custom directory attribute values.",
+    },
     description: { type: "string", description: "For a group: what it is for." },
-    groupKind: { enum: ["standard", "department"], description: "For a group: standard or automatic department group." },
+    groupKind: {
+      enum: ["standard", "department"],
+      description: "For a group: standard or automatic department group.",
+    },
     departmentGroupId: { type: "string", description: "For a department group: the department id it tracks." },
-    includeDescendants: { type: "boolean", description: "For a department group: whether descendant departments are included." },
-    membersVisible: { type: "boolean", description: "For a group: whether the caller may see who is in it, by the organization's rule." },
-    members: { type: "array", items: groupCardMemberSchema, description: `For a group whose members the caller may see: the people and the groups in it, each held group with its own members under it; at most ${GROUP_CARD_MEMBERS} in all.` },
+    includeDescendants: {
+      type: "boolean",
+      description: "For a department group: whether descendant departments are included.",
+    },
+    membersVisible: {
+      type: "boolean",
+      description: "For a group: whether the caller may see who is in it, by the organization's rule.",
+    },
+    members: {
+      type: "array",
+      items: groupCardMemberSchema,
+      description: `For a group whose members the caller may see: the people and the groups in it, each held group with its own members under it; at most ${GROUP_CARD_MEMBERS} in all.`,
+    },
     membersMore: { type: "boolean", description: "For a group: whether it has more members than members lists." },
-    administers: { type: "boolean", description: "For a group: whether the caller administers it, and may open its page in Admin." },
-    membershipLocked: { type: "boolean", description: "For a group: whether IT policy exceptions lock its membership to IT administrators." },
-    membershipLockSettings: { type: "array", items: text, description: "For a group: setting keys locking its membership to IT administrators." },
+    administers: {
+      type: "boolean",
+      description: "For a group: whether the caller administers it, and may open its page in Admin.",
+    },
+    membershipLocked: {
+      type: "boolean",
+      description: "For a group: whether IT policy exceptions lock its membership to IT administrators.",
+    },
+    membershipLockSettings: {
+      type: "array",
+      items: text,
+      description: "For a group: setting keys locking its membership to IT administrators.",
+    },
   },
 };
 
-const ids = (description: string, maxItems: number): JsonSchema => ({ type: "array", items: { type: "string" }, maxItems, description });
-const base = { version: 1, module: "organization", execution: "inline", openWorld: false, channels: ["http", "mcp", "cli", "automation"] } as const;
+const ids = (description: string, maxItems: number): JsonSchema => ({
+  type: "array",
+  items: { type: "string" },
+  maxItems,
+  description,
+});
+const base = {
+  version: 1,
+  module: "organization",
+  execution: "inline",
+  openWorld: false,
+  channels: ["http", "mcp", "cli", "automation"],
+} as const;
 
 /** The directory's capabilities, as programs and the page call them. */
 export const peopleCapabilities = {
   search: {
-    ...base, id: "organization.people.search", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...base,
+    id: "organization.people.search",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "organization.directory" }],
-    description: "Finds people, groups and members' agents of the organization by the start of a name, of a word of it, of its reading (pinyin, kana) or its initials, or of an address. A member finds the organization; a guest or a service account finds only the people they share a conversation, document or to-do with. Answers with the matches, the people already in the place (among) first, then recent ones, then the directory, each marked with why, and whether more matched.",
+    description:
+      "Finds people, groups and members' agents of the organization by the start of a name, of a word of it, of its reading (pinyin, kana) or its initials, or of an address. A member finds the organization; a guest or a service account finds only the people they share a conversation, document or to-do with. Answers with the matches, the people already in the place (among) first, then recent ones, then the directory, each marked with why, and whether more matched.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        query: { type: "string", maxLength: 200, description: "What was typed. Empty lists the place, then recent people, then the directory." },
-        kinds: { type: "array", items: { enum: [...directoryKinds] }, description: "What the place accepts; every kind when absent." },
+        query: {
+          type: "string",
+          maxLength: 200,
+          description: "What was typed. Empty lists the place, then recent people, then the directory.",
+        },
+        kinds: {
+          type: "array",
+          items: { enum: [...directoryKinds] },
+          description: "What the place accepts; every kind when absent.",
+        },
         ids: ids("Only match visible entries with these ids. An empty list matches nothing.", GET_LIMIT),
-        among: ids("User ids of the people already in the place, ranked first. Never widens what the caller may find.", 500),
-        recent: ids("User ids the caller worked with recently, most recent first, ranked next. Never widens what the caller may find.", 50),
-        limit: { type: "integer", minimum: 1, maximum: SEARCH_LIMIT, description: "At most this many; 20 when absent." },
-        offset: { type: "integer", minimum: 0, description: "Skip this many visible matches in the same search order. Defaults to zero." },
+        among: ids(
+          "User ids of the people already in the place, ranked first. Never widens what the caller may find.",
+          500,
+        ),
+        recent: ids(
+          "User ids the caller worked with recently, most recent first, ranked next. Never widens what the caller may find.",
+          50,
+        ),
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: SEARCH_LIMIT,
+          description: "At most this many; 20 when absent.",
+        },
+        offset: {
+          type: "integer",
+          minimum: 0,
+          description: "Skip this many visible matches in the same search order. Defaults to zero.",
+        },
       },
     },
-    output: { type: "object", required: ["results", "more"], properties: { results: { type: "array", items: directoryEntrySchema }, more: { type: "boolean" } } },
+    output: {
+      type: "object",
+      required: ["results", "more"],
+      properties: { results: { type: "array", items: directoryEntrySchema }, more: { type: "boolean" } },
+    },
   },
   get: {
-    ...base, id: "organization.people.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...base,
+    id: "organization.people.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "organization.directory" }],
-    description: "The cards of people, groups or members' agents by id, as a mention names them: name, address, picture, reading, a person's groups and time zone, a group's description and size, an agent's person. A group's card also says whether the caller administers it and, where the organization lets the caller see them, its members and groups it holds with their members under them. Ids the caller may not find are left out exactly as ids that do not exist, so a name is drawn from an id only for whom the caller may find.",
-    input: { type: "object", required: ["ids"], additionalProperties: false, properties: { ids: { ...ids("The ids to read.", GET_LIMIT), minItems: 1 } } },
-    output: { type: "object", required: ["people"], properties: { people: { type: "array", items: directoryCardSchema } } },
+    description:
+      "The cards of people, groups or members' agents by id, as a mention names them: name, address, picture, reading, a person's groups and time zone, a group's description and size, an agent's person. A group's card also says whether the caller administers it and, where the organization lets the caller see them, its members and groups it holds with their members under them. Ids the caller may not find are left out exactly as ids that do not exist, so a name is drawn from an id only for whom the caller may find.",
+    input: {
+      type: "object",
+      required: ["ids"],
+      additionalProperties: false,
+      properties: { ids: { ...ids("The ids to read.", GET_LIMIT), minItems: 1 } },
+    },
+    output: {
+      type: "object",
+      required: ["people"],
+      properties: { people: { type: "array", items: directoryCardSchema } },
+    },
   },
   update: {
-    ...base, id: "organization.people.update", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "organization.people.update",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "organization.directory", reaches: ["people"] }],
-    description: "Sets how a member's name is read, in pinyin, kana or a romanization, so that people find them by it and by its initials. Each member sets their own; the organization's administrators set anyone's by userId. An empty reading removes it. Answers with the member's card.",
+    description:
+      "Sets how a member's name is read, in pinyin, kana or a romanization, so that people find them by it and by its initials. Each member sets their own; the organization's administrators set anyone's by userId. An empty reading removes it. Answers with the member's card.",
     input: {
-      type: "object", required: ["reading"], additionalProperties: false,
+      type: "object",
+      required: ["reading"],
+      additionalProperties: false,
       properties: {
         userId: { type: "string", description: "The member whose reading it is; the caller when absent." },
-        reading: { type: "string", maxLength: READING_LIMIT, description: "The reading, such as \"Wang Xiaoming\" or \"やまだ はなこ\"; empty to remove it." },
+        reading: {
+          type: "string",
+          maxLength: READING_LIMIT,
+          description: 'The reading, such as "Wang Xiaoming" or "やまだ はなこ"; empty to remove it.',
+        },
       },
     },
     output: directoryCardSchema,

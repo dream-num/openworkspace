@@ -18,24 +18,22 @@ import {
   storedExternalRecordReferenceSchema,
   toExternalRecordReference,
   TRACE_REFS_DRIVERS_EVENTS,
-  type StoredExternalRecordReference,
 } from "@open-workspace/core/trace-propagation";
+import type { StoredExternalRecordReference } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import {
-  memoryCrossSystemTraces,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
+import { memoryCrossSystemTraces } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import {
   canAccessConnectionLive,
   createOutsideRecordAnchorResolver,
   isExternalReferenceReadableLive,
   OUTSIDE_RECORD_ANCHOR_RESOURCE,
-  type OutsideRecordPassageAnchor,
 } from "./knowledge-outside-record-anchor.ts";
+import type { OutsideRecordPassageAnchor } from "./knowledge-outside-record-anchor.ts";
 import type { AutomationRepository } from "./repository.ts";
 
 /*
@@ -59,7 +57,8 @@ export const externalReferenceEvents: readonly EventDefinition[] = [
     type: TRACE_REFS_DRIVERS_EVENTS.externalRefObserved,
     version: 1,
     resource: "automation.connection",
-    description: "An external business record reference and its observed status/timestamp were recorded without copying remote record payload state.",
+    description:
+      "An external business record reference and its observed status/timestamp were recorded without copying remote record payload state.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -162,7 +161,10 @@ function sanitizeOptionalHref(raw: string | undefined): string | undefined {
   if (raw === undefined || raw.trim() === "") return undefined;
   const safe = externalRecordLocator(raw, true);
   if (!safe) {
-    throw new WorkspaceError("invalid_input", "External record href must be a safe https:// URL without embedded credentials or secrets.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "External record href must be a safe https:// URL without embedded credentials or secrets.",
+    );
   }
   return safe;
 }
@@ -194,7 +196,9 @@ export function buildExternalReferenceView(ref: StoredExternalRecordReference): 
     ...ref,
     statusAsOfText: formatExternalStatusAsOf(ref),
     anchor,
-    anchorHref: passageAnchorHref(resource, anchor, { revision: String(ref.updatedAt) }) ?? `#/flows/external-ref?connection=${encodeURIComponent(ref.connectionId)}&record=${encodeURIComponent(ref.recordId)}`,
+    anchorHref:
+      passageAnchorHref(resource, anchor, { revision: String(ref.updatedAt) }) ??
+      `#/flows/external-ref?connection=${encodeURIComponent(ref.connectionId)}&record=${encodeURIComponent(ref.recordId)}`,
     webAnnotationTarget: toWebAnnotationTarget(resourceUri, anchor, String(ref.updatedAt)),
     externalRecord: toExternalRecordReference(ref),
   };
@@ -224,12 +228,18 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     if (!trimmed) return undefined;
     const safe = sanitizeCorrelationId(trimmed);
     if (!safe || safe !== trimmed) {
-      throw new WorkspaceError("invalid_input", "correlationId must contain only safe identifier characters (alphanumeric, '.', '_', ':', '/', '-').");
+      throw new WorkspaceError(
+        "invalid_input",
+        "correlationId must contain only safe identifier characters (alphanumeric, '.', '_', ':', '/', '-').",
+      );
     }
     return safe;
   }
 
-  async function assertDecisionReadAccessIfGiven(context: ExecutionContext, decisionId: string | undefined): Promise<void> {
+  async function assertDecisionReadAccessIfGiven(
+    context: ExecutionContext,
+    decisionId: string | undefined,
+  ): Promise<void> {
     if (!decisionId) return;
     if (context.actor.kind === "system") return;
     const port = decisions?.();
@@ -243,7 +253,10 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     }
   }
 
-  async function assertDecisionEditAccessIfGiven(context: ExecutionContext, decisionId: string | undefined): Promise<void> {
+  async function assertDecisionEditAccessIfGiven(
+    context: ExecutionContext,
+    decisionId: string | undefined,
+  ): Promise<void> {
     if (!decisionId) return;
     if (context.actor.kind === "system") return;
     const port = decisions?.();
@@ -253,12 +266,19 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     }
     const decision = await port.getDecision(context, decisionId).catch(() => undefined);
     if (!decision) {
-      throw new WorkspaceError("forbidden", "You do not have permission to attach or modify external record references on this decision.");
+      throw new WorkspaceError(
+        "forbidden",
+        "You do not have permission to attach or modify external record references on this decision.",
+      );
     }
     const uid = context.actor.id;
-    const canEdit = decision.ownerId === uid || decision.deciderIds.includes(uid) || decision.consultedIds.includes(uid);
+    const canEdit =
+      decision.ownerId === uid || decision.deciderIds.includes(uid) || decision.consultedIds.includes(uid);
     if (!canEdit) {
-      throw new WorkspaceError("forbidden", "Modifying external record references linked to a decision requires owner, decider, or consulted edit access.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Modifying external record references linked to a decision requires owner, decider, or consulted edit access.",
+      );
     }
   }
 
@@ -303,21 +323,20 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     const systemName = await resolveSystemName(context.workspace, connectionId, input.systemName);
     const href = sanitizeOptionalHref(input.href);
     const lastSeenStatus = input.lastSeenStatus?.trim() || undefined;
-    const lastSeenAt = lastSeenStatus || input.lastSeenAt
-      ? normalizeIsoTimestamp(input.lastSeenAt, at)
-      : undefined;
+    const lastSeenAt = lastSeenStatus || input.lastSeenAt ? normalizeIsoTimestamp(input.lastSeenAt, at) : undefined;
     const field = input.field?.trim() || undefined;
     const explicitCorrelation = validateOptionalCorrelationId(input.correlationId);
     const correlationId = explicitCorrelation ?? sanitizeCorrelationId(context.correlationId) ?? undefined;
     const explicitId = input.id?.trim() || undefined;
 
     // Anti-IDOR check (Fix 1): verify live read + decision edit access on ANY existing row matched by `id` OR natural key!
-    const existingById = explicitId
-      ? await repository.getExternalReference(context.workspace, explicitId)
-      : undefined;
+    const existingById = explicitId ? await repository.getExternalReference(context.workspace, explicitId) : undefined;
     if (existingById) {
       if (existingById.connectionId !== connectionId) {
-        throw new WorkspaceError("forbidden", "You cannot overwrite an external record reference belonging to another connection.");
+        throw new WorkspaceError(
+          "forbidden",
+          "You cannot overwrite an external record reference belonging to another connection.",
+        );
       }
       if (!(await isExternalReferenceReadableLive(context, existingById, accessDeps))) {
         throw new WorkspaceError("forbidden", "You do not have permission to modify this external record reference.");
@@ -332,9 +351,8 @@ export function createExternalReferencesService(options: ExternalReferencesServi
       recordId,
       ...(field ? { field } : {}),
     });
-    const existingByKey = naturalCandidate && (naturalCandidate.field ?? "") === (field ?? "")
-      ? naturalCandidate
-      : undefined;
+    const existingByKey =
+      naturalCandidate && (naturalCandidate.field ?? "") === (field ?? "") ? naturalCandidate : undefined;
     if (existingByKey) {
       if (!(await isExternalReferenceReadableLive(context, existingByKey, accessDeps))) {
         throw new WorkspaceError("forbidden", "You do not have permission to modify this external record reference.");
@@ -368,10 +386,16 @@ export function createExternalReferencesService(options: ExternalReferencesServi
         const txById = await store.getExternalReference(context.workspace, explicitId);
         if (txById) {
           if (txById.connectionId !== connectionId) {
-            throw new WorkspaceError("forbidden", "You cannot overwrite an external record reference belonging to another connection.");
+            throw new WorkspaceError(
+              "forbidden",
+              "You cannot overwrite an external record reference belonging to another connection.",
+            );
           }
           if (!existingById || (txById.decisionId && txById.decisionId !== existingById.decisionId)) {
-            throw new WorkspaceError("forbidden", "External record reference changed concurrently; re-verify permissions and retry.");
+            throw new WorkspaceError(
+              "forbidden",
+              "External record reference changed concurrently; re-verify permissions and retry.",
+            );
           }
         }
       }
@@ -382,7 +406,10 @@ export function createExternalReferencesService(options: ExternalReferencesServi
       });
       const txByKey = txNatural && (txNatural.field ?? "") === (field ?? "") ? txNatural : undefined;
       if (txByKey && txByKey.decisionId && txByKey.decisionId !== existingByKey?.decisionId) {
-        throw new WorkspaceError("forbidden", "External record reference changed concurrently; re-verify permissions and retry.");
+        throw new WorkspaceError(
+          "forbidden",
+          "External record reference changed concurrently; re-verify permissions and retry.",
+        );
       }
       return store.upsertExternalReference(record);
     });
@@ -399,7 +426,10 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     } else if (input.connectionId?.trim() && input.recordId?.trim()) {
       const connectionId = input.connectionId.trim();
       if (!(await canAccessConnectionLive(context, connectionId, accessDeps))) {
-        throw new WorkspaceError("forbidden", `You do not have permission to read external references for connection "${connectionId}".`);
+        throw new WorkspaceError(
+          "forbidden",
+          `You do not have permission to read external references for connection "${connectionId}".`,
+        );
       }
       stored = await repository.findExternalReference(context.workspace, {
         connectionId,
@@ -420,19 +450,26 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     return buildExternalReferenceView(stored);
   }
 
-  async function list(context: ExecutionContext, input: ListExternalRefsInput): Promise<{ items: ExternalReferenceView[] }> {
+  async function list(
+    context: ExecutionContext,
+    input: ListExternalRefsInput,
+  ): Promise<{ items: ExternalReferenceView[] }> {
     assertNonGuest(context);
     if (input.connectionId?.trim()) {
       if (!(await canAccessConnectionLive(context, input.connectionId.trim(), accessDeps))) {
-        throw new WorkspaceError("forbidden", `You do not have permission to list external references for connection "${input.connectionId.trim()}".`);
+        throw new WorkspaceError(
+          "forbidden",
+          `You do not have permission to list external references for connection "${input.connectionId.trim()}".`,
+        );
       }
     }
     if (input.decisionId?.trim()) {
       await assertDecisionReadAccessIfGiven(context, input.decisionId.trim());
     }
 
-    const available = input.connectedOnly ? await options.connected?.(context) ?? new Set<string>() : undefined;
-    if (available && (!available.size || input.connectionId && !available.has(input.connectionId))) return { items: [] };
+    const available = input.connectedOnly ? ((await options.connected?.(context)) ?? new Set<string>()) : undefined;
+    if (available && (!available.size || (input.connectionId && !available.has(input.connectionId))))
+      return { items: [] };
     const rows = await repository.listExternalReferences(context.workspace, {
       ...(input.connectionId?.trim() ? { connectionId: input.connectionId.trim() } : {}),
       ...(input.recordId?.trim() ? { recordId: input.recordId.trim() } : {}),
@@ -452,7 +489,10 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     return { items: visible };
   }
 
-  async function refreshStatus(context: ExecutionContext, input: RefreshExternalRefStatusInput): Promise<ExternalReferenceView> {
+  async function refreshStatus(
+    context: ExecutionContext,
+    input: RefreshExternalRefStatusInput,
+  ): Promise<ExternalReferenceView> {
     assertNonGuest(context);
     const lastSeenStatus = input.lastSeenStatus?.trim();
     if (!lastSeenStatus) throw new WorkspaceError("invalid_input", "lastSeenStatus is required.");
@@ -464,7 +504,10 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     } else if (input.connectionId?.trim() && input.recordId?.trim()) {
       const connectionId = input.connectionId.trim();
       if (!(await canAccessConnectionLive(context, connectionId, accessDeps))) {
-        throw new WorkspaceError("forbidden", `You do not have permission to update external references for connection "${connectionId}".`);
+        throw new WorkspaceError(
+          "forbidden",
+          `You do not have permission to update external references for connection "${connectionId}".`,
+        );
       }
       existing = await repository.findExternalReference(context.workspace, {
         connectionId,
@@ -479,7 +522,10 @@ export function createExternalReferencesService(options: ExternalReferencesServi
       if (lookupById || !existing) {
         throw new WorkspaceError("not_found", "External record reference was not found.");
       }
-      throw new WorkspaceError("forbidden", "You do not have permission to refresh status for this external record reference.");
+      throw new WorkspaceError(
+        "forbidden",
+        "You do not have permission to refresh status for this external record reference.",
+      );
     }
     if (existing.decisionId) {
       await assertDecisionEditAccessIfGiven(context, existing.decisionId);
@@ -536,7 +582,14 @@ export function createExternalReferencesService(options: ExternalReferencesServi
   const viewSchema: JsonSchema = {
     type: "object",
     additionalProperties: false,
-    required: [...(storedExternalRecordReferenceSchema.required as string[]), "statusAsOfText", "anchor", "anchorHref", "webAnnotationTarget", "externalRecord"],
+    required: [
+      ...(storedExternalRecordReferenceSchema.required as string[]),
+      "statusAsOfText",
+      "anchor",
+      "anchorHref",
+      "webAnnotationTarget",
+      "externalRecord",
+    ],
     properties: {
       ...(storedExternalRecordReferenceSchema.properties as Record<string, JsonSchema>),
       statusAsOfText: nonempty,
@@ -547,178 +600,354 @@ export function createExternalReferencesService(options: ExternalReferencesServi
     },
   };
 
-  const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({
+  const capability = <Input>(
+    definition: CapabilityDefinition,
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({
     definition,
     run: run as Capability["run"],
   });
 
   const capabilities: Capability[] = [
-    capability<UpsertExternalRefInput>({
-      id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
-      description: "Records or updates a payload-free ExternalRecordReference pointing to a business record in an outside system with its last observed status and timestamp, enforcing live connection access and never copying remote record state.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId", "recordId", "displayLabel"],
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200, description: "Optional stable identifier for updating an existing external record reference." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Registered outside connection or connector ID owning the business record." },
-          systemName: { type: "string", minLength: 1, maxLength: 200, description: "Human-readable name of the external system such as Acme CRM or SAP ERP." },
-          recordType: { type: "string", minLength: 1, maxLength: 120, description: "Business record type in the outside system, such as opportunity or purchase_order." },
-          recordId: { type: "string", minLength: 1, maxLength: 500, description: "Stable external record ID inside the outside system." },
-          displayLabel: { type: "string", minLength: 1, maxLength: 300, description: "Human-readable label identifying the referenced external record." },
-          field: { type: "string", minLength: 1, maxLength: 200, description: "Optional specific field name within the referenced external record." },
-          href: { type: "string", pattern: "^https://", maxLength: 2048, description: "Optional safe https:// deep link to open the live record in the outside system." },
-          lastSeenStatus: { type: "string", minLength: 1, maxLength: 300, description: "Last observed status reported by the outside system." },
-          lastSeenAt: { type: "string", minLength: 4, maxLength: 64, description: "ISO-8601 timestamp when lastSeenStatus was observed from the outside system." },
-          decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Optional workspace decision ID linked to this external record reference." },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Optional distributed trace correlation ID linking this reference to a trace timeline." },
+    capability<UpsertExternalRefInput>(
+      {
+        id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.upsert,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection", target: "connectionId" }],
+        description:
+          "Records or updates a payload-free ExternalRecordReference pointing to a business record in an outside system with its last observed status and timestamp, enforcing live connection access and never copying remote record state.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId", "recordId", "displayLabel"],
+          properties: {
+            id: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional stable identifier for updating an existing external record reference.",
+            },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Registered outside connection or connector ID owning the business record.",
+            },
+            systemName: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Human-readable name of the external system such as Acme CRM or SAP ERP.",
+            },
+            recordType: {
+              type: "string",
+              minLength: 1,
+              maxLength: 120,
+              description: "Business record type in the outside system, such as opportunity or purchase_order.",
+            },
+            recordId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 500,
+              description: "Stable external record ID inside the outside system.",
+            },
+            displayLabel: {
+              type: "string",
+              minLength: 1,
+              maxLength: 300,
+              description: "Human-readable label identifying the referenced external record.",
+            },
+            field: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional specific field name within the referenced external record.",
+            },
+            href: {
+              type: "string",
+              pattern: "^https://",
+              maxLength: 2048,
+              description: "Optional safe https:// deep link to open the live record in the outside system.",
+            },
+            lastSeenStatus: {
+              type: "string",
+              minLength: 1,
+              maxLength: 300,
+              description: "Last observed status reported by the outside system.",
+            },
+            lastSeenAt: {
+              type: "string",
+              minLength: 4,
+              maxLength: 64,
+              description: "ISO-8601 timestamp when lastSeenStatus was observed from the outside system.",
+            },
+            decisionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional workspace decision ID linked to this external record reference.",
+            },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional distributed trace correlation ID linking this reference to a trace timeline.",
+            },
+          },
         },
+        output: viewSchema,
       },
-      output: viewSchema,
-    }, (input, context) => upsert(context, input)),
+      (input, context) => upsert(context, input),
+    ),
 
-    capability<GetExternalRefInput>({
-      id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.get,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection" }],
-      description: "Reads one stored ExternalRecordReference by id or by connectionId and recordId under live caller connection permissions, returning its formatted status-as-of label, outsideRecord anchor, and W3C Web Annotation target.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200, description: "Stored external record reference ID." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Outside connection ID when looking up by natural key." },
-          recordId: { type: "string", minLength: 1, maxLength: 500, description: "External business record ID when looking up by natural key." },
-          field: { type: "string", minLength: 1, maxLength: 200, description: "Optional field name on the external record." },
+    capability<GetExternalRefInput>(
+      {
+        id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.get,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection" }],
+        description:
+          "Reads one stored ExternalRecordReference by id or by connectionId and recordId under live caller connection permissions, returning its formatted status-as-of label, outsideRecord anchor, and W3C Web Annotation target.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200, description: "Stored external record reference ID." },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Outside connection ID when looking up by natural key.",
+            },
+            recordId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 500,
+              description: "External business record ID when looking up by natural key.",
+            },
+            field: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional field name on the external record.",
+            },
+          },
         },
+        output: viewSchema,
       },
-      output: viewSchema,
-    }, (input, context) => get(context, input)),
+      (input, context) => get(context, input),
+    ),
 
-    capability<ListExternalRefsInput>({
-      id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.list,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection" }],
-      description: "Lists stored payload-free ExternalRecordReferences filtered by connection, record, decision, or correlation ID, strictly enforcing live caller permissions on every returned reference.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          connectedOnly: { type: "boolean", description: "Only references through a configured, enabled connection available to this caller." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by outside connection ID." },
-          recordId: { type: "string", minLength: 1, maxLength: 500, description: "Filter by external record ID." },
-          field: { type: "string", minLength: 1, maxLength: 200, description: "Filter by referenced field name." },
-          decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by linked decision ID." },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by distributed trace correlation ID." },
-          limit: { type: "integer", minimum: 1, maximum: 500, description: "Maximum references to return (default 500)." },
+    capability<ListExternalRefsInput>(
+      {
+        id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.list,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection" }],
+        description:
+          "Lists stored payload-free ExternalRecordReferences filtered by connection, record, decision, or correlation ID, strictly enforcing live caller permissions on every returned reference.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            connectedOnly: {
+              type: "boolean",
+              description: "Only references through a configured, enabled connection available to this caller.",
+            },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Filter by outside connection ID.",
+            },
+            recordId: { type: "string", minLength: 1, maxLength: 500, description: "Filter by external record ID." },
+            field: { type: "string", minLength: 1, maxLength: 200, description: "Filter by referenced field name." },
+            decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by linked decision ID." },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Filter by distributed trace correlation ID.",
+            },
+            limit: {
+              type: "integer",
+              minimum: 1,
+              maximum: 500,
+              description: "Maximum references to return (default 500).",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["items"],
+          properties: {
+            items: { type: "array", items: viewSchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["items"],
-        properties: {
-          items: { type: "array", items: viewSchema },
-        },
-      },
-    }, (input, context) => list(context, input)),
+      (input, context) => list(context, input),
+    ),
 
-    capability<RefreshExternalRefStatusInput>({
-      id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.refreshStatus,
-      version: 1,
-      module: "automation",
-      kind: "command",
-      effect: "write",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["write"] },
-      acts: [{ act: "edit", resource: "automation.connection" }],
-      description: "Refreshes the observed lastSeenStatus and lastSeenAt timestamp on an existing ExternalRecordReference under live caller connection access without storing any copy of remote record payload state.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["lastSeenStatus"],
-        properties: {
-          id: { type: "string", minLength: 1, maxLength: 200, description: "Stored external record reference ID." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Outside connection ID when resolving by natural key." },
-          recordId: { type: "string", minLength: 1, maxLength: 500, description: "External business record ID when resolving by natural key." },
-          field: { type: "string", minLength: 1, maxLength: 200, description: "Optional field name on the external record." },
-          lastSeenStatus: { type: "string", minLength: 1, maxLength: 300, description: "Newly observed status reported by the external system." },
-          lastSeenAt: { type: "string", minLength: 4, maxLength: 64, description: "ISO-8601 observation timestamp (defaults to current time)." },
-          href: { type: "string", pattern: "^https://", maxLength: 2048, description: "Optional refreshed safe https:// URL to the live external record." },
-          displayLabel: { type: "string", minLength: 1, maxLength: 300, description: "Optional refreshed human-readable record display label." },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Optional correlation ID for this status observation." },
+    capability<RefreshExternalRefStatusInput>(
+      {
+        id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.refreshStatus,
+        version: 1,
+        module: "automation",
+        kind: "command",
+        effect: "write",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["write"] },
+        acts: [{ act: "edit", resource: "automation.connection" }],
+        description:
+          "Refreshes the observed lastSeenStatus and lastSeenAt timestamp on an existing ExternalRecordReference under live caller connection access without storing any copy of remote record payload state.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["lastSeenStatus"],
+          properties: {
+            id: { type: "string", minLength: 1, maxLength: 200, description: "Stored external record reference ID." },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Outside connection ID when resolving by natural key.",
+            },
+            recordId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 500,
+              description: "External business record ID when resolving by natural key.",
+            },
+            field: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional field name on the external record.",
+            },
+            lastSeenStatus: {
+              type: "string",
+              minLength: 1,
+              maxLength: 300,
+              description: "Newly observed status reported by the external system.",
+            },
+            lastSeenAt: {
+              type: "string",
+              minLength: 4,
+              maxLength: 64,
+              description: "ISO-8601 observation timestamp (defaults to current time).",
+            },
+            href: {
+              type: "string",
+              pattern: "^https://",
+              maxLength: 2048,
+              description: "Optional refreshed safe https:// URL to the live external record.",
+            },
+            displayLabel: {
+              type: "string",
+              minLength: 1,
+              maxLength: 300,
+              description: "Optional refreshed human-readable record display label.",
+            },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional correlation ID for this status observation.",
+            },
+          },
         },
+        output: viewSchema,
       },
-      output: viewSchema,
-    }, (input, context) => refreshStatus(context, input)),
+      (input, context) => refreshStatus(context, input),
+    ),
 
-    capability<ResolveOutsideRecordAnchorInput>({
-      id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.resolveAnchor,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.connection", target: "connectionId" }],
-      description: "Resolves a canonical outsideRecord PassageAnchor under live caller connection rights first, returning exact, moved, or unavailable status plus status-as-of metadata and W3C Web Annotation target when readable.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        required: ["connectionId", "recordId"],
-        properties: {
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Outside connection ID named in the outsideRecord anchor." },
-          recordId: { type: "string", minLength: 1, maxLength: 500, description: "External business record ID named in the outsideRecord anchor." },
-          field: { type: "string", minLength: 1, maxLength: 200, description: "Optional field name pinned in the outsideRecord anchor." },
-          revision: { type: "string", minLength: 1, maxLength: 200, description: "Optional pinned observation revision timestamp." },
+    capability<ResolveOutsideRecordAnchorInput>(
+      {
+        id: AUTOMATION_EXTERNAL_REF_CAPABILITIES.resolveAnchor,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.connection", target: "connectionId" }],
+        description:
+          "Resolves a canonical outsideRecord PassageAnchor under live caller connection rights first, returning exact, moved, or unavailable status plus status-as-of metadata and W3C Web Annotation target when readable.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["connectionId", "recordId"],
+          properties: {
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Outside connection ID named in the outsideRecord anchor.",
+            },
+            recordId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 500,
+              description: "External business record ID named in the outsideRecord anchor.",
+            },
+            field: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional field name pinned in the outsideRecord anchor.",
+            },
+            revision: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Optional pinned observation revision timestamp.",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["resolution"],
+          properties: {
+            resolution: anchorResolutionResultSchema,
+            reference: viewSchema,
+            statusAsOfText: nonempty,
+            anchorHref: nonempty,
+            webAnnotationTarget: webAnnotationTargetSchema,
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["resolution"],
-        properties: {
-          resolution: anchorResolutionResultSchema,
-          reference: viewSchema,
-          statusAsOfText: nonempty,
-          anchorHref: nonempty,
-          webAnnotationTarget: webAnnotationTargetSchema,
-        },
-      },
-    }, (input, context) => resolveAnchor(context, input)),
+      (input, context) => resolveAnchor(context, input),
+    ),
   ];
 
   return {

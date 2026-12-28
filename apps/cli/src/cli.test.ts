@@ -3,8 +3,10 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { exitCodes, main, type Stored, type Terminal } from "./cli.ts";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { exitCodes, main } from "./cli.ts";
+import type { Stored, Terminal } from "./cli.ts";
 
 /*
  * The command line against a server of the test's own that speaks the workspace's OAuth and HTTP API as
@@ -16,31 +18,141 @@ import { exitCodes, main, type Stored, type Terminal } from "./cli.ts";
 const SERVER = "http://workspace.test";
 
 const catalog = [
-  { id: "drive.file.list", kind: "query", description: "Lists the caller's files.", input: { type: "object" }, channels: ["http", "cli", "mcp"], availability: { state: "ready" } },
-  { id: "drive.admin.file.search", kind: "query", description: "Searches files.", channels: ["http", "cli"], availability: { state: "ready" },
-    input: { type: "object", properties: { query: { type: "string" }, after: { type: "string" }, limit: { type: "integer" } } } },
-  { id: "chat.message.send", kind: "command", description: "Sends a message.", input: { type: "object" }, channels: ["http", "cli"], availability: { state: "not_enabled", reason: "Your organization has turned chat off." } },
   {
-    id: "drive.folder.create", kind: "command", targetKinds: ["folder"], description: "Makes a folder.", channels: ["http", "cli", "mcp"], availability: { state: "ready" },
-    input: { type: "object", required: ["name"], properties: { name: { type: "string", description: "What to call it." }, folder: { type: "string" }, project: { type: "boolean" } } },
+    id: "drive.file.list",
+    kind: "query",
+    description: "Lists the caller's files.",
+    input: { type: "object" },
+    channels: ["http", "cli", "mcp"],
+    availability: { state: "ready" },
   },
   {
-    id: "drive.file.update", kind: "command", description: "Renames, moves or stars a file.", channels: ["http", "cli"], availability: { state: "ready" },
-    input: { type: "object", required: ["id"], properties: { id: { type: "string" }, name: { type: "string" }, folder: { type: ["string", "null"] }, starred: { type: "boolean" }, maxCount: { type: "integer" }, tags: { type: "array", items: { type: "string" } } } },
+    id: "drive.admin.file.search",
+    kind: "query",
+    description: "Searches files.",
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+    input: {
+      type: "object",
+      properties: { query: { type: "string" }, after: { type: "string" }, limit: { type: "integer" } },
+    },
   },
-  { id: "office.document.export", kind: "command", description: "Exports a document.", execution: "task", channels: ["http", "cli"], availability: { state: "ready" }, input: { type: "object", required: ["id"], properties: { id: { type: "string" } } } },
-  { id: "admin.setting.list", kind: "query", description: "Settings.", input: { type: "object" }, channels: ["http", "cli"], availability: { state: "ready" } },
-  { id: "admin.event.list", kind: "query", description: "Events.", input: { type: "object", properties: { type: { type: "string" }, limit: { type: "integer" } } }, channels: ["http", "cli"], availability: { state: "ready" } },
-  { id: "workspace.request.decide", kind: "command", description: "Only in the browser.", input: { type: "object" }, channels: ["http"], leftOut: { cli: "Decide in the browser." }, availability: { state: "ready" } },
-  { id: "drive.admin.access.grant", kind: "command", description: "Not for this channel.", input: { type: "object" }, channels: ["mcp"], availability: { state: "ready" } },
-  { id: "admin.event.purge", kind: "command", description: "Purges events.", input: { type: "object" }, channels: ["http", "cli"], availability: { state: "ready" } },
   {
-    id: "office.sheet.reshape", kind: "command", description: "Changes a sheet's shape.", channels: ["http", "cli"], availability: { state: "ready" },
-    input: { type: "object", required: ["id", "change"], properties: { id: { type: "string" }, sheet: { type: "string" }, change: { type: "string" }, at: { type: ["string", "integer"] } } },
+    id: "chat.message.send",
+    kind: "command",
+    description: "Sends a message.",
+    input: { type: "object" },
+    channels: ["http", "cli"],
+    availability: { state: "not_enabled", reason: "Your organization has turned chat off." },
+  },
+  {
+    id: "drive.folder.create",
+    kind: "command",
+    targetKinds: ["folder"],
+    description: "Makes a folder.",
+    channels: ["http", "cli", "mcp"],
+    availability: { state: "ready" },
+    input: {
+      type: "object",
+      required: ["name"],
+      properties: {
+        name: { type: "string", description: "What to call it." },
+        folder: { type: "string" },
+        project: { type: "boolean" },
+      },
+    },
+  },
+  {
+    id: "drive.file.update",
+    kind: "command",
+    description: "Renames, moves or stars a file.",
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+    input: {
+      type: "object",
+      required: ["id"],
+      properties: {
+        id: { type: "string" },
+        name: { type: "string" },
+        folder: { type: ["string", "null"] },
+        starred: { type: "boolean" },
+        maxCount: { type: "integer" },
+        tags: { type: "array", items: { type: "string" } },
+      },
+    },
+  },
+  {
+    id: "office.document.export",
+    kind: "command",
+    description: "Exports a document.",
+    execution: "task",
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+    input: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+  },
+  {
+    id: "admin.setting.list",
+    kind: "query",
+    description: "Settings.",
+    input: { type: "object" },
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+  },
+  {
+    id: "admin.event.list",
+    kind: "query",
+    description: "Events.",
+    input: { type: "object", properties: { type: { type: "string" }, limit: { type: "integer" } } },
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+  },
+  {
+    id: "workspace.request.decide",
+    kind: "command",
+    description: "Only in the browser.",
+    input: { type: "object" },
+    channels: ["http"],
+    leftOut: { cli: "Decide in the browser." },
+    availability: { state: "ready" },
+  },
+  {
+    id: "drive.admin.access.grant",
+    kind: "command",
+    description: "Not for this channel.",
+    input: { type: "object" },
+    channels: ["mcp"],
+    availability: { state: "ready" },
+  },
+  {
+    id: "admin.event.purge",
+    kind: "command",
+    description: "Purges events.",
+    input: { type: "object" },
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+  },
+  {
+    id: "office.sheet.reshape",
+    kind: "command",
+    description: "Changes a sheet's shape.",
+    channels: ["http", "cli"],
+    availability: { state: "ready" },
+    input: {
+      type: "object",
+      required: ["id", "change"],
+      properties: {
+        id: { type: "string" },
+        sheet: { type: "string" },
+        change: { type: "string" },
+        at: { type: ["string", "integer"] },
+      },
+    },
   },
 ];
 
-const grantDetails = JSON.stringify([{ type: "open_workspace_grant", actions: ["read"], resource: { kind: "drive.file", id: "f1" } }]);
+const grantDetails = JSON.stringify([
+  { type: "open_workspace_grant", actions: ["read"], resource: { kind: "drive.file", id: "f1" } },
+]);
 
 function fakeServer() {
   const calls: string[] = [];
@@ -51,7 +163,8 @@ function fakeServer() {
   let tasks = 0;
   let away = false;
   let trusted: number | undefined;
-  const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  const answer = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = new URL(String(input));
     const form = new URLSearchParams(typeof init.body === "string" ? init.body : "");
@@ -61,16 +174,28 @@ function fakeServer() {
     switch (url.pathname) {
       case "/.well-known/oauth-authorization-server":
         return answer(200, {
-          token_endpoint: `${SERVER}/workspace-api/oauth/token`, registration_endpoint: `${SERVER}/workspace-api/oauth/register`,
-          device_authorization_endpoint: `${SERVER}/workspace-api/oauth/device`, revocation_endpoint: `${SERVER}/workspace-api/oauth/revoke`,
+          token_endpoint: `${SERVER}/workspace-api/oauth/token`,
+          registration_endpoint: `${SERVER}/workspace-api/oauth/register`,
+          device_authorization_endpoint: `${SERVER}/workspace-api/oauth/device`,
+          revocation_endpoint: `${SERVER}/workspace-api/oauth/revoke`,
         });
       case "/workspace-api/oauth/register":
-        assert.deepEqual(JSON.parse(String(init.body)).grant_types, ["urn:ietf:params:oauth:grant-type:device_code", "refresh_token"]);
+        assert.deepEqual(JSON.parse(String(init.body)).grant_types, [
+          "urn:ietf:params:oauth:grant-type:device_code",
+          "refresh_token",
+        ]);
         return answer(201, { client_id: "cli-1" });
       case "/workspace-api/oauth/device":
         assert.equal(form.get("scope"), "read write");
         assert.equal(form.get("authorization_details"), grantDetails);
-        return answer(200, { device_code: "dev-1", user_code: "BCDF-GHJK", verification_uri: `${SERVER}/#/device`, verification_uri_complete: `${SERVER}/#/device?code=BCDF-GHJK`, interval: 1, expires_in: 600 });
+        return answer(200, {
+          device_code: "dev-1",
+          user_code: "BCDF-GHJK",
+          verification_uri: `${SERVER}/#/device`,
+          verification_uri_complete: `${SERVER}/#/device?code=BCDF-GHJK`,
+          interval: 1,
+          expires_in: 600,
+        });
       case "/workspace-api/oauth/token":
         if (form.get("grant_type") === "refresh_token") {
           if (form.get("refresh_token") !== refresh || revoked) return answer(400, { error: "invalid_grant" });
@@ -81,16 +206,30 @@ function fakeServer() {
         polls++;
         if (polls === 1) return answer(400, { error: "authorization_pending" });
         if (polls === 2) return answer(400, { error: "slow_down" });
-        return answer(200, { access_token: access, refresh_token: refresh, token_type: "Bearer", expires_in: 3600, scope: "read write" });
+        return answer(200, {
+          access_token: access,
+          refresh_token: refresh,
+          token_type: "Bearer",
+          expires_in: 3600,
+          scope: "read write",
+        });
       case "/workspace-api/oauth/revoke":
         if (form.get("token") === refresh) revoked = true;
         return answer(200, {});
       default:
         if (bearer !== `Bearer ${access}` || revoked) return answer(401, { message: "Sign in to use the workspace." });
-        if (url.pathname === "/workspace-api/capabilities/organization.organization.get") return answer(200, { id: "default", name: "Acme" });
+        if (url.pathname === "/workspace-api/capabilities/organization.organization.get")
+          return answer(200, { id: "default", name: "Acme" });
         if (url.pathname === "/workspace-api/capabilities/identity.connection.get") {
-          return answer(200, { app: "cli-1", name: "Open Workspace CLI", grant: "g-1", person: { id: "grace", name: "Grace", email: "grace@example.com" },
-            workspace: { id: "default", name: "Acme" }, scopes: ["read", "write"], ...(trusted ? { trustedUntil: trusted } : {}) });
+          return answer(200, {
+            app: "cli-1",
+            name: "Open Workspace CLI",
+            grant: "g-1",
+            person: { id: "grace", name: "Grace", email: "grace@example.com" },
+            workspace: { id: "default", name: "Acme" },
+            scopes: ["read", "write"],
+            ...(trusted ? { trustedUntil: trusted } : {}),
+          });
         }
         if (url.pathname === "/workspace-api/capabilities/workspace.request.decide") {
           assert.equal(new Headers(init.headers).get("X-Workspace-Client"), "cli");
@@ -103,32 +242,81 @@ function fakeServer() {
           assert.equal(query, "Budget");
           return answer(200, after === "f2" ? [] : [{ id: after === "f1" ? "f2" : "f1" }]);
         }
-        if (url.pathname === "/workspace-api/capabilities/drive.file.list") return answer(200, [{ id: "f1", kind: "sheet", name: "Budget" }]);
+        if (url.pathname === "/workspace-api/capabilities/drive.file.list")
+          return answer(200, [{ id: "f1", kind: "sheet", name: "Budget" }]);
         if (url.pathname === "/workspace-api/capabilities/drive.folder.create") {
           assert.equal(new Headers(init.headers).get("idempotency-key"), "k-1");
           return answer(200, { id: "f2", name: JSON.parse(String(init.body)).name });
         }
-        if (url.pathname === "/workspace-api/capabilities/drive.file.update") return answer(200, JSON.parse(String(init.body)));
-        if (url.pathname === "/workspace-api/capabilities/office.document.export") return answer(202, { id: "t1", kind: "office.document.export", state: "queued" });
+        if (url.pathname === "/workspace-api/capabilities/drive.file.update")
+          return answer(200, JSON.parse(String(init.body)));
+        if (url.pathname === "/workspace-api/capabilities/office.document.export")
+          return answer(202, { id: "t1", kind: "office.document.export", state: "queued" });
         if (url.pathname === "/workspace-api/capabilities/workspace.task.get") {
           tasks++;
-          return answer(200, { id: "t1", kind: "office.document.export", state: tasks < 2 ? "running" : "done", result: { file: "f9" } });
+          return answer(200, {
+            id: "t1",
+            kind: "office.document.export",
+            state: tasks < 2 ? "running" : "done",
+            result: { file: "f9" },
+          });
         }
-        if (url.pathname === "/workspace-api/capabilities/admin.setting.list") return answer(403, { code: "forbidden", message: "Only the organization's administrators see its settings." });
+        if (url.pathname === "/workspace-api/capabilities/admin.setting.list")
+          return answer(403, {
+            code: "forbidden",
+            message: "Only the organization's administrators see its settings.",
+          });
         if (url.pathname === "/workspace-api/capabilities/admin.event.purge") {
-          return answer(403, { code: "forbidden", message: "admin.event.purge needs permission to administer.", detail: { scopes: ["administer"] }, hint: "Sign in again asking for the scope administer.", retryable: false });
+          return answer(403, {
+            code: "forbidden",
+            message: "admin.event.purge needs permission to administer.",
+            detail: { scopes: ["administer"] },
+            hint: "Sign in again asking for the scope administer.",
+            retryable: false,
+          });
         }
         if (url.pathname === "/workspace-api/capabilities/office.sheet.reshape") {
-          return answer(400, { code: "invalid_input", message: 'There is no sheet named "Costs". The sheets are: Sheet1.', detail: { fields: ["sheet"], allowed: { sheet: ["Sheet1"] } }, hintCapabilities: ["office.sheet.read"], hint: "Read the workbook with `office.sheet.read` first.", retryable: false });
+          return answer(400, {
+            code: "invalid_input",
+            message: 'There is no sheet named "Costs". The sheets are: Sheet1.',
+            detail: { fields: ["sheet"], allowed: { sheet: ["Sheet1"] } },
+            hintCapabilities: ["office.sheet.read"],
+            hint: "Read the workbook with `office.sheet.read` first.",
+            retryable: false,
+          });
         }
-        if (url.pathname === "/workspace-api/capabilities/workspace.skills.list") return answer(200, [
-          { name: "core", description: "How to work here.", version: "4.5.6", uri: "skill://open-workspace/core/SKILL.md" },
-          { name: "admin-agent-permissions", description: "Requests, confirmations and worktrees.", version: "4.5.6", uri: "skill://open-workspace/admin-agent-permissions/SKILL.md" },
-        ]);
+        if (url.pathname === "/workspace-api/capabilities/workspace.skills.list")
+          return answer(200, [
+            {
+              name: "core",
+              description: "How to work here.",
+              version: "4.5.6",
+              uri: "skill://open-workspace/core/SKILL.md",
+            },
+            {
+              name: "admin-agent-permissions",
+              description: "Requests, confirmations and worktrees.",
+              version: "4.5.6",
+              uri: "skill://open-workspace/admin-agent-permissions/SKILL.md",
+            },
+          ]);
         if (url.pathname === "/workspace-api/capabilities/workspace.skills.get") {
           const { name } = JSON.parse(String(init.body)) as { name: string };
-          if (name !== "core") return answer(404, { code: "not_found", message: `There is no skill ${name}.`, hintCapabilities: ["workspace.skills.list"], hint: "List the skills with `workspace.skills.list`.", retryable: false });
-          return answer(200, { name, description: "How to work here.", version: "4.5.6", uri: "skill://open-workspace/core/SKILL.md", text: "---\nname: core\n---\n\nThis is Open Workspace 4.5.6. Find before you write: `ows drive file list`.\n" });
+          if (name !== "core")
+            return answer(404, {
+              code: "not_found",
+              message: `There is no skill ${name}.`,
+              hintCapabilities: ["workspace.skills.list"],
+              hint: "List the skills with `workspace.skills.list`.",
+              retryable: false,
+            });
+          return answer(200, {
+            name,
+            description: "How to work here.",
+            version: "4.5.6",
+            uri: "skill://open-workspace/core/SKILL.md",
+            text: "---\nname: core\n---\n\nThis is Open Workspace 4.5.6. Find before you write: `ows drive file list`.\n",
+          });
         }
         if (url.pathname === "/workspace-api/capabilities") {
           assert.equal(headers.get("accept-encoding"), "identity");
@@ -143,13 +331,24 @@ function fakeServer() {
     return fetch(input, init);
   }) as typeof globalThis.fetch;
   return {
-    fetch: reached, calls, expire: () => { access = "gone"; }, isRevoked: () => revoked,
+    fetch: reached,
+    calls,
+    expire: () => {
+      access = "gone";
+    },
+    isRevoked: () => revoked,
     /** The grant is taken back elsewhere: its refresh token stops working. */
-    revoke: () => { revoked = true; },
+    revoke: () => {
+      revoked = true;
+    },
     /** The server stops answering, or answers again. */
-    unreachable: (gone: boolean) => { away = gone; },
+    unreachable: (gone: boolean) => {
+      away = gone;
+    },
     /** The person trusts the terminal until then, or no longer. */
-    trust: (until: number | undefined) => { trusted = until; },
+    trust: (until: number | undefined) => {
+      trusted = until;
+    },
   };
 }
 
@@ -161,8 +360,15 @@ function terminal(context: TestContext, fetch: typeof globalThis.fetch) {
   const slept: number[] = [];
   let clock = 1_000_000;
   const used: Terminal = {
-    fetch, configDirectory, out: (line) => out.push(line), err: (line) => err.push(line), now: () => clock,
-    sleep: async (ms) => { slept.push(ms); clock += ms; },
+    fetch,
+    configDirectory,
+    out: (line) => out.push(line),
+    err: (line) => err.push(line),
+    now: () => clock,
+    sleep: async (ms) => {
+      slept.push(ms);
+      clock += ms;
+    },
   };
   return { used, out, err, slept, file: join(configDirectory, "open-workspace", "cli.json") };
 }
@@ -176,13 +382,29 @@ test("status says where the terminal is signed in, as whom, and until when its p
   // Trusted when its person confirmed the sign-in: login says so, and so do status and whoami.
   server.trust(Date.UTC(2026, 10, 27, 18));
   assert.equal(await run("login", "--authorization-details", grantDetails), 0);
-  assert.equal(out.at(-1), "This terminal is trusted until 2026-11-27T18:00:00.000Z: what would ask you first runs without asking, and what is forbidden stays forbidden. Stop trusting it in My agents.");
+  assert.equal(
+    out.at(-1),
+    "This terminal is trusted until 2026-11-27T18:00:00.000Z: what would ask you first runs without asking, and what is forbidden stays forbidden. Stop trusting it in My agents.",
+  );
   assert.equal(await run("whoami"), 0);
-  assert.deepEqual(out.slice(-3), ["Signed in to http://workspace.test as grace@example.com, in Acme, through Open Workspace CLI.", "Allowed to: read, write.", out.at(-1)!]);
+  assert.deepEqual(out.slice(-3), [
+    "Signed in to http://workspace.test as grace@example.com, in Acme, through Open Workspace CLI.",
+    "Allowed to: read, write.",
+    out.at(-1)!,
+  ]);
   assert.match(out.at(-1)!, /^This terminal is trusted until 2026-11-27T18:00:00\.000Z/);
   assert.equal(await run("status", "--json"), 0);
-  assert.deepEqual(JSON.parse(out.at(-1)!), { server: SERVER, signedIn: true, app: "cli-1", name: "Open Workspace CLI", grant: "g-1",
-    person: { id: "grace", name: "Grace", email: "grace@example.com" }, workspace: { id: "default", name: "Acme" }, scopes: ["read", "write"], trustedUntil: Date.UTC(2026, 10, 27, 18) });
+  assert.deepEqual(JSON.parse(out.at(-1)!), {
+    server: SERVER,
+    signedIn: true,
+    app: "cli-1",
+    name: "Open Workspace CLI",
+    grant: "g-1",
+    person: { id: "grace", name: "Grace", email: "grace@example.com" },
+    workspace: { id: "default", name: "Acme" },
+    scopes: ["read", "write"],
+    trustedUntil: Date.UTC(2026, 10, 27, 18),
+  });
   // Stopped in My agents: status says it asks first again.
   server.trust(undefined);
   assert.equal(await run("status"), 0);
@@ -204,13 +426,22 @@ test("login signs in with a device code, keeps the tokens for its owner alone, a
   assert.deepEqual(slept, [1000, 1000, 6000]);
   if (process.platform === "win32") {
     const powershell = join(process.env.SystemRoot!, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-    const privateFile = execFileSync(powershell, ["-NoProfile", "-NonInteractive", "-Command", `
+    const privateFile = execFileSync(
+      powershell,
+      [
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        `
       $acl = [IO.File]::GetAccessControl($env:OW_SESSION_FILE)
       $rules = $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier])
       $acl.AreAccessRulesProtected -and $rules.Count -eq 1 -and
         $rules[0].IdentityReference -eq [Security.Principal.WindowsIdentity]::GetCurrent().User -and
         $rules[0].AccessControlType -eq 'Allow' -and $rules[0].FileSystemRights -eq 'FullControl'
-    `], { windowsHide: true, encoding: "utf8", env: { ...process.env, OW_SESSION_FILE: file } });
+    `,
+      ],
+      { windowsHide: true, encoding: "utf8", env: { ...process.env, OW_SESSION_FILE: file } },
+    );
     assert.equal(privateFile.trim(), "True");
   } else assert.equal(statSync(file).mode & 0o777, 0o600);
 
@@ -219,10 +450,20 @@ test("login signs in with a device code, keeps the tokens for its owner alone, a
   assert.equal(await run("call", "drive.folder.create", '{"name":"Plans"}', "--key", "k-1"), 0);
   assert.deepEqual(JSON.parse(out.at(-1)!), { id: "f2", name: "Plans" });
   assert.equal(await run("capabilities"), 0);
-  assert.ok(out.some((line) => /^chat\.message\.send\s+command\s+not_enabled: Your organization has turned chat off\.$/.test(line)));
-  assert.ok(!out.some((line) => line.startsWith("drive.admin.access.grant")), "what is not served over HTTP is not listed");
+  assert.ok(
+    out.some((line) =>
+      /^chat\.message\.send\s+command\s+not_enabled: Your organization has turned chat off\.$/.test(line),
+    ),
+  );
+  assert.ok(
+    !out.some((line) => line.startsWith("drive.admin.access.grant")),
+    "what is not served over HTTP is not listed",
+  );
 
-  assert.ok(!out.some((line) => line.startsWith("workspace.request.decide")), "browser-only actions are not CLI commands");
+  assert.ok(
+    !out.some((line) => line.startsWith("workspace.request.decide")),
+    "browser-only actions are not CLI commands",
+  );
   assert.equal(await run("workspace", "request", "decide", "--help"), exitCodes.unsupported);
   assert.match(err.pop()!, /unsupported: Decide in the browser/);
   assert.equal(await run("workspace", "request", "decide", "--json"), exitCodes.unsupported);
@@ -253,11 +494,15 @@ test("login signs in with a device code, keeps the tokens for its owner alone, a
 test("a declined sign-in, an unknown scope and an unknown command end with the reason", async (context) => {
   const server = fakeServer();
   const declining = (async (input: string | URL | Request, init?: RequestInit) => {
-    if (String(input).endsWith("/oauth/token")) return new Response(JSON.stringify({ error: "access_denied" }), { status: 400 });
+    if (String(input).endsWith("/oauth/token"))
+      return new Response(JSON.stringify({ error: "access_denied" }), { status: 400 });
     return server.fetch(input, init);
   }) as typeof globalThis.fetch;
   const { used, err } = terminal(context, declining);
-  assert.equal(await main(["login", "--server", SERVER, "--authorization-details", grantDetails], used), exitCodes.forbidden);
+  assert.equal(
+    await main(["login", "--server", SERVER, "--authorization-details", grantDetails], used),
+    exitCodes.forbidden,
+  );
   assert.match(err.pop()!, /declined/);
   assert.equal(await main(["login", "--server", SERVER, "--scope", "read everything"], used), exitCodes.usage);
   assert.match(err.pop()!, /everything is not a scope/);
@@ -296,20 +541,52 @@ test("every HTTP capability offered to the CLI is a command, its flags read by i
   assert.deepEqual(last(), { id: "f2", name: "Plans" });
 
   // Each flag becomes the type its field asks for: null, a boolean alone, a number, a list given twice.
-  assert.equal(await run("drive", "file", "update", "f1", "--name", "Budget 2027", "--starred", "--folder", "null", "--max-count", "3", "--tags", "a,b", "--tags", "c"), 0);
-  assert.deepEqual(last(), { id: "f1", name: "Budget 2027", starred: true, folder: null, maxCount: 3, tags: ["a", "b", "c"] });
+  assert.equal(
+    await run(
+      "drive",
+      "file",
+      "update",
+      "f1",
+      "--name",
+      "Budget 2027",
+      "--starred",
+      "--folder",
+      "null",
+      "--max-count",
+      "3",
+      "--tags",
+      "a,b",
+      "--tags",
+      "c",
+    ),
+    0,
+  );
+  assert.deepEqual(last(), {
+    id: "f1",
+    name: "Budget 2027",
+    starred: true,
+    folder: null,
+    maxCount: 3,
+    tags: ["a", "b", "c"],
+  });
   assert.equal(await run("drive", "file", "update", "--id=f1", "--no-starred", "--data", '{"name":"From JSON"}'), 0);
   assert.deepEqual(last(), { name: "From JSON", id: "f1", starred: false });
 
   // What it does not understand it says, with what it takes, before anything is sent.
   const sent = server.calls.length;
   assert.equal(await run("drive", "file", "update", "f1", "--colour", "red"), exitCodes.usage);
-  assert.match(err.pop()!, /drive\.file\.update has no field colour\. It takes: --id, --name, --folder, --starred, --max-count, --tags\./);
+  assert.match(
+    err.pop()!,
+    /drive\.file\.update has no field colour\. It takes: --id, --name, --folder, --starred, --max-count, --tags\./,
+  );
   assert.equal(await run("drive", "file", "update", "f1", "f2"), exitCodes.usage);
   assert.match(err.pop()!, /drive\.file\.update takes 1 plain value \(id\); name the others with flags\./);
   assert.equal(await run("drive", "file", "update", "f1", "--max-count", "many"), exitCodes.usage);
   assert.match(err.pop()!, /--max-count takes a number/);
-  assert.equal(server.calls.filter((entry) => entry.includes("drive.file.update")).length, server.calls.slice(0, sent).filter((entry) => entry.includes("drive.file.update")).length);
+  assert.equal(
+    server.calls.filter((entry) => entry.includes("drive.file.update")).length,
+    server.calls.slice(0, sent).filter((entry) => entry.includes("drive.file.update")).length,
+  );
 
   // Help comes from the description and the schema.
   assert.equal(await run("drive", "folder", "create", "--help"), 0);
@@ -324,7 +601,10 @@ test("every HTTP capability offered to the CLI is a command, its flags read by i
 
   // An unknown command lists the commands of its module.
   assert.equal(await run("drive", "admin", "access", "grant"), exitCodes.usage);
-  assert.match(err.pop()!, /^drive admin access grant is not a command\.\n\nThe commands of drive:\n {2}drive file list/);
+  assert.match(
+    err.pop()!,
+    /^drive admin access grant is not a command\.\n\nThe commands of drive:\n {2}drive file list/,
+  );
 
   // Work that runs as a task is followed to its end with --wait.
   assert.equal(await run("office", "document", "export", "d1", "--wait"), 0);
@@ -347,27 +627,43 @@ function localServer() {
     { id: "e2", type: "files.file.saved", time: "2026-11-21T10:02:00Z" },
     { id: "e1", type: "files.file.created", time: "2026-11-21T10:01:00Z" },
   ];
-  const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  const answer = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = new URL(String(input));
     headers.push(new Headers(init.headers).get("authorization"));
     if (url.pathname === "/.well-known/oauth-authorization-server") return new Response("", { status: 404 });
-    if (url.pathname === "/workspace-api/capabilities/drive.file.list") return answer(200, [{ id: "local-1", kind: "doc", name: "Notes" }]);
+    if (url.pathname === "/workspace-api/capabilities/drive.file.list")
+      return answer(200, [{ id: "local-1", kind: "doc", name: "Notes" }]);
     if (url.pathname === "/workspace-api/capabilities/admin.event.list") {
       const { limit, type } = JSON.parse(String(init.body)) as { limit: number; type?: string };
       return answer(200, events.filter((event) => !type || event.type === type).slice(0, limit));
     }
     if (url.pathname === "/workspace-api/files" && init.method === "POST") {
-      const body = JSON.parse(String(init.body)) as { kind: string; name: string; parentId: string | null; mediaType: string; size: number };
-      assert.deepEqual(body, { kind: "upload", name: "report.csv", parentId: "folder-1", mediaType: "text/csv", size: 8 });
+      const body = JSON.parse(String(init.body)) as {
+        kind: string;
+        name: string;
+        parentId: string | null;
+        mediaType: string;
+        size: number;
+      };
+      assert.deepEqual(body, {
+        kind: "upload",
+        name: "report.csv",
+        parentId: "folder-1",
+        mediaType: "text/csv",
+        size: 8,
+      });
       return answer(201, { id: "u1", ...body });
     }
     if (url.pathname === "/workspace-api/files/u1/bytes" && init.method === "PUT") {
       stored.set("u1", new Uint8Array(init.body as Uint8Array));
       return answer(200, { id: "u1", name: "report.csv", kind: "upload", size: stored.get("u1")!.byteLength });
     }
-    if (url.pathname === "/workspace-api/files/u1") return answer(200, { id: "u1", name: "report.csv", kind: "upload" });
-    if (url.pathname === "/workspace-api/files/u1/content") return new Response(stored.get("u1"), { status: 200, headers: { "X-Content-Kind": "bytes" } });
+    if (url.pathname === "/workspace-api/files/u1")
+      return answer(200, { id: "u1", name: "report.csv", kind: "upload" });
+    if (url.pathname === "/workspace-api/files/u1/content")
+      return new Response(stored.get("u1"), { status: 200, headers: { "X-Content-Kind": "bytes" } });
     return answer(404, { code: "not_found", message: "No such thing." });
   }) as typeof globalThis.fetch;
   return { fetch, headers, events };
@@ -379,7 +675,10 @@ test("without a sign-in the commands work as the local person of a workspace of 
   const run = (...argv: string[]) => main(argv, used, { WORKSPACE_SERVER: SERVER });
   assert.equal(await run("files"), 0);
   assert.equal(out.pop(), "local-1  doc      Notes");
-  assert.ok(server.headers.every((header) => header === null), "no token is sent without a sign-in");
+  assert.ok(
+    server.headers.every((header) => header === null),
+    "no token is sent without a sign-in",
+  );
   assert.equal(await run("login"), exitCodes.unsupported);
 
   const folder = mkdtempSync(join(tmpdir(), "workspace-cli-files-"));
@@ -400,14 +699,24 @@ test("events tail prints the organization's events oldest first, then each new o
   const { used, out, err } = terminal(context, server.fetch);
   used.sleep = async () => {
     sleeps++;
-    if (sleeps === 1) server.events.unshift({ id: "e5", type: "files.file.saved", time: "2026-11-21T10:05:00Z" }, { id: "e4", type: "files.file.created", time: "2026-11-21T10:04:00Z" });
+    if (sleeps === 1)
+      server.events.unshift(
+        { id: "e5", type: "files.file.saved", time: "2026-11-21T10:05:00Z" },
+        { id: "e4", type: "files.file.created", time: "2026-11-21T10:04:00Z" },
+      );
     if (sleeps === 3) throw new Error("stop");
   };
   const run = (...argv: string[]) => main(argv, used, { WORKSPACE_SERVER: SERVER });
   assert.equal(await run("events", "tail", "--once", "--type", "files.file.created"), 0);
-  assert.deepEqual(out.splice(0).map((line) => (JSON.parse(line) as { id: string }).id), ["e1", "e3"]);
+  assert.deepEqual(
+    out.splice(0).map((line) => (JSON.parse(line) as { id: string }).id),
+    ["e1", "e3"],
+  );
   await assert.rejects(run("events", "tail", "--interval", "1"), /stop/);
-  assert.deepEqual(out.splice(0).map((line) => (JSON.parse(line) as { id: string }).id), ["e1", "e2", "e3", "e4", "e5"]);
+  assert.deepEqual(
+    out.splice(0).map((line) => (JSON.parse(line) as { id: string }).id),
+    ["e1", "e2", "e3", "e4", "e5"],
+  );
   assert.equal(await run("events", "follow"), exitCodes.usage);
   assert.match(err.pop()!, /events tail/);
 });
@@ -418,7 +727,8 @@ test("sites push sends a folder as the draft based on the version it last made, 
   const sent: { baseVersion: number; files: { path: string; content?: string; driveFile?: string }[] }[] = [];
   const uploads = new Map<string, Buffer>();
   const trashed: string[] = [];
-  const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  const answer = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
     const { pathname } = new URL(String(input));
     const body = typeof init.body === "string" ? JSON.parse(init.body) : {};
@@ -432,16 +742,38 @@ test("sites push sends a folder as the draft based on the version it last made, 
       uploads.set(pathname.split("/").at(-2)!, Buffer.from(init.body as Uint8Array));
       return answer(200, { savedAt: 3 });
     }
-    if (pathname.endsWith("/drive.file.trash")) { trashed.push(body.id); return answer(200, {}); }
+    if (pathname.endsWith("/drive.file.trash")) {
+      trashed.push(body.id);
+      return answer(200, {});
+    }
     if (pathname === "/workspace-api/capabilities/sites.project.get") return answer(200, { id: body.site, version });
     if (pathname === "/workspace-api/capabilities/sites.draft.update") {
-      if (body.upload) body.files = uploads.get(body.upload)!.toString("utf8").split("\n").map((line) => JSON.parse(line));
+      if (body.upload)
+        body.files = uploads
+          .get(body.upload)!
+          .toString("utf8")
+          .split("\n")
+          .map((line) => JSON.parse(line));
       sent.push(body);
-      if (body.baseVersion !== version) return answer(409, { code: "conflict", message: `The draft changed since version ${body.baseVersion}: it is at version ${version} now.` });
+      if (body.baseVersion !== version)
+        return answer(409, {
+          code: "conflict",
+          message: `The draft changed since version ${body.baseVersion}: it is at version ${version} now.`,
+        });
       version++;
-      return answer(200, { site: body.site, version, files: body.files.length, preview: `${SERVER}/#/sites/preview/${body.site}/${version}` });
+      return answer(200, {
+        site: body.site,
+        version,
+        files: body.files.length,
+        preview: `${SERVER}/#/sites/preview/${body.site}/${version}`,
+      });
     }
-    if (pathname === "/workspace-api/capabilities/sites.release.publish") return answer(200, { release: { number: 1, version: body.version ?? version }, address: "plans", url: `${SERVER}/s/plans` });
+    if (pathname === "/workspace-api/capabilities/sites.release.publish")
+      return answer(200, {
+        release: { number: 1, version: body.version ?? version },
+        address: "plans",
+        url: `${SERVER}/s/plans`,
+      });
     return answer(404, { code: "not_found", message: "No such capability." });
   }) as typeof globalThis.fetch;
   const { used, out, err } = terminal(context, fetch);
@@ -456,7 +788,14 @@ test("sites push sends a folder as the draft based on the version it last made, 
   assert.match(err.pop()!, /--site/);
   assert.equal(await run("sites", "push", folder, "--site", "s1"), 0);
   assert.match(out.pop()!, /^Sent 2 files as version 5 of the draft\. Preview: .*\/#\/sites\/preview\/s1\/5$/);
-  assert.deepEqual(sent[0].files, [{ path: "index.html", content: "<h1>Plans</h1>" }, { path: "logo.png", driveFile: "upload-1", sha256: "0f4636c78f65d3639ece5a064b5ae753e3408614a14fb18ab4d7540d2c248543" }]);
+  assert.deepEqual(sent[0].files, [
+    { path: "index.html", content: "<h1>Plans</h1>" },
+    {
+      path: "logo.png",
+      driveFile: "upload-1",
+      sha256: "0f4636c78f65d3639ece5a064b5ae753e3408614a14fb18ab4d7540d2c248543",
+    },
+  ]);
   assert.deepEqual(uploads.get("upload-1"), readFileSync(join(folder, "logo.png")));
   assert.equal(sent[0].baseVersion, 4);
   const record = JSON.parse(readFileSync(join(folder, ".open-workspace-site.json"), "utf8"));
@@ -479,7 +818,10 @@ test("skills come from the server, written for its version, with capabilities na
   out.length = 0;
   assert.equal(await run("skills", "list"), 0);
   // The names take one column as wide as the longest, so that every description starts in the same place.
-  assert.deepEqual(out.splice(0), ["core                    How to work here.", "admin-agent-permissions Requests, confirmations and worktrees."]);
+  assert.deepEqual(out.splice(0), [
+    "core                    How to work here.",
+    "admin-agent-permissions Requests, confirmations and worktrees.",
+  ]);
   assert.equal(await run("skills", "get", "core"), 0);
   const text = out.splice(0).join("\n");
   assert.match(text, /This is Open Workspace 4\.5\.6\./);
@@ -487,22 +829,41 @@ test("skills come from the server, written for its version, with capabilities na
   assert.equal(await run("skills", "get", "core", "--json"), 0);
   assert.deepEqual(JSON.parse(out.splice(0).join("\n")).version, "4.5.6");
   assert.equal(await run("skills", "get", "nope"), exitCodes.not_found);
-  assert.equal(err.pop(), "not_found: There is no skill nope.\nhint: List the skills with `ows workspace skills list`.");
+  assert.equal(
+    err.pop(),
+    "not_found: There is no skill nope.\nhint: List the skills with `ows workspace skills list`.",
+  );
   assert.equal(await run("skills", "get"), exitCodes.usage);
 });
 
 test("a refusal is code and message with a hint in the command line's terms, or JSON with --json (AGF-019, AGT-14)", async (context) => {
   const { run, err } = await signedIn(context);
-  assert.equal(await run("office", "sheet", "reshape", "f1", "insert_rows", "--sheet", "Costs"), exitCodes.invalid_input);
-  assert.equal(err.pop(), 'invalid_input: There is no sheet named "Costs". The sheets are: Sheet1.\nhint: Read the workbook with `ows office sheet read` first.');
-  assert.equal(await run("office", "sheet", "reshape", "f1", "insert_rows", "--sheet", "Costs", "--json"), exitCodes.invalid_input);
+  assert.equal(
+    await run("office", "sheet", "reshape", "f1", "insert_rows", "--sheet", "Costs"),
+    exitCodes.invalid_input,
+  );
+  assert.equal(
+    err.pop(),
+    'invalid_input: There is no sheet named "Costs". The sheets are: Sheet1.\nhint: Read the workbook with `ows office sheet read` first.',
+  );
+  assert.equal(
+    await run("office", "sheet", "reshape", "f1", "insert_rows", "--sheet", "Costs", "--json"),
+    exitCodes.invalid_input,
+  );
   assert.deepEqual(JSON.parse(err.pop()!), {
-    code: "invalid_input", message: 'There is no sheet named "Costs". The sheets are: Sheet1.', detail: { fields: ["sheet"], allowed: { sheet: ["Sheet1"] } },
-    hintCapabilities: ["office.sheet.read"], hint: "Read the workbook with `ows office sheet read` first.", retryable: false,
+    code: "invalid_input",
+    message: 'There is no sheet named "Costs". The sheets are: Sheet1.',
+    detail: { fields: ["sheet"], allowed: { sheet: ["Sheet1"] } },
+    hintCapabilities: ["office.sheet.read"],
+    hint: "Read the workbook with `ows office sheet read` first.",
+    retryable: false,
   });
   // A scope the sign-in lacks is put right by signing in again with it.
   assert.equal(await run("admin", "event", "purge"), exitCodes.forbidden);
-  assert.equal(err.pop(), 'forbidden: admin.event.purge needs permission to administer.\nhint: Run ows login --scope "read write administer" to sign in again with administer.');
+  assert.equal(
+    err.pop(),
+    'forbidden: admin.event.purge needs permission to administer.\nhint: Run ows login --scope "read write administer" to sign in again with administer.',
+  );
 });
 
 test("an access that ran out and cannot be renewed exits 3 and says to log in (AGT-15)", async (context) => {
@@ -514,7 +875,10 @@ test("an access that ran out and cannot be renewed exits 3 and says to log in (A
   server.expire();
   server.revoke();
   assert.equal(await run("drive", "file", "list"), exitCodes.unauthenticated);
-  assert.equal(err.pop(), "unauthenticated: This terminal's access ran out or was taken back.\nhint: Run ows login to sign in again.");
+  assert.equal(
+    err.pop(),
+    "unauthenticated: This terminal's access ran out or was taken back.\nhint: Run ows login to sign in again.",
+  );
 });
 
 test("a change that got no answer says its result is unknown and names the key to run it again with (AGF-019)", async (context) => {
@@ -523,7 +887,10 @@ test("a change that got no answer says its result is unknown and names the key t
   assert.equal(await run("drive", "folder", "create", "Plans", "--key", "k-1"), exitCodes.unavailable);
   const [said, hint] = err.pop()!.split("\n");
   assert.match(said, /^unavailable: drive\.folder\.create got no answer, so whether it took effect is unknown\./);
-  assert.equal(hint, "hint: Run the same command again with --key k-1: if it took effect, the answer is its result and nothing is done twice.");
+  assert.equal(
+    hint,
+    "hint: Run the same command again with --key k-1: if it took effect, the answer is its result and nothing is done twice.",
+  );
   server.unreachable(false);
 });
 
@@ -532,17 +899,30 @@ test("a change that got no answer says its result is unknown and names the key t
  * (AGP-031, AGP-034): each idempotency key is one operation with its own request, which runs once when approved.
  */
 function askingServer() {
-  const requests = new Map<string, { id: string; state: string; key: string; expiresAt: number; polls: number; reason?: string }>();
+  const requests = new Map<
+    string,
+    { id: string; state: string; key: string; expiresAt: number; polls: number; reason?: string }
+  >();
   const results = new Map<string, unknown>();
   const keys: (string | null)[] = [];
   let deleted = 0;
   /** What the person does after the request was read this many times. */
   let decide: { after: number; state: string; reason?: string } | undefined;
-  const answer = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+  const answer = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const fetch = (async (input: string | URL | Request, init: RequestInit = {}) => {
     const url = new URL(String(input));
     if (url.pathname === "/workspace-api/capabilities") {
-      return answer(200, [{ id: "todos.item.delete", kind: "command", description: "Deletes a to-do.", channels: ["http", "cli"], availability: { state: "ready" }, input: { type: "object", required: ["id"], properties: { id: { type: "string" } } } }]);
+      return answer(200, [
+        {
+          id: "todos.item.delete",
+          kind: "command",
+          description: "Deletes a to-do.",
+          channels: ["http", "cli"],
+          availability: { state: "ready" },
+          input: { type: "object", required: ["id"], properties: { id: { type: "string" } } },
+        },
+      ]);
     }
     if (url.pathname === "/workspace-api/capabilities/todos.item.delete") {
       const key = new Headers(init.headers).get("idempotency-key");
@@ -554,28 +934,53 @@ function askingServer() {
         results.set(key!, { id: JSON.parse(String(init.body)).id, deleted: true });
         return answer(200, results.get(key!));
       }
-      const request = asked ?? { id: `r${requests.size + 1}`, state: "waiting", key: key!, expiresAt: 1_000_000 + 60_000, polls: 0 };
+      const request = asked ?? {
+        id: `r${requests.size + 1}`,
+        state: "waiting",
+        key: key!,
+        expiresAt: 1_000_000 + 60_000,
+        polls: 0,
+      };
       requests.set(request.id, request);
       return answer(403, {
-        code: "forbidden", message: `Deleting cannot be undone, so the app asks first. Request ${request.id} waits for a decision.`,
-        detail: { resolution: "approve_yourself", request: { id: request.id, state: request.state, link: `/#/requests/${request.id}`, ...(request.state === "waiting" ? { expiresAt: request.expiresAt } : {}) } },
-        hint: "Have it decided at the request's link, then make the same call again with the same input: it runs once.", retryable: true,
+        code: "forbidden",
+        message: `Deleting cannot be undone, so the app asks first. Request ${request.id} waits for a decision.`,
+        detail: {
+          resolution: "approve_yourself",
+          request: {
+            id: request.id,
+            state: request.state,
+            link: `/#/requests/${request.id}`,
+            ...(request.state === "waiting" ? { expiresAt: request.expiresAt } : {}),
+          },
+        },
+        hint: "Have it decided at the request's link, then make the same call again with the same input: it runs once.",
+        retryable: true,
       });
     }
     if (url.pathname === "/workspace-api/capabilities/workspace.request.get") {
       const request = requests.get(JSON.parse(String(init.body)).id);
-      if (!request) return answer(404, { code: "not_found", message: "There is no such request of yours, or to decide." });
+      if (!request)
+        return answer(404, { code: "not_found", message: "There is no such request of yours, or to decide." });
       request.polls++;
-      if (decide && request.state === "waiting" && request.polls > decide.after) Object.assign(request, { state: decide.state, ...(decide.reason ? { reason: decide.reason } : {}) });
+      if (decide && request.state === "waiting" && request.polls > decide.after)
+        Object.assign(request, { state: decide.state, ...(decide.reason ? { reason: decide.reason } : {}) });
       const { key: _key, polls: _polls, ...shown } = request;
       return answer(200, { ...shown, link: `/#/requests/${request.id}` });
     }
     return answer(404, { code: "not_found", message: "No such capability." });
   }) as typeof globalThis.fetch;
   return {
-    fetch, keys, requests, deleted: () => deleted,
-    decides: (after: number, state: string, reason?: string) => { decide = { after, state, ...(reason ? { reason } : {}) }; },
-    approve: (id: string) => { requests.get(id)!.state = "approved"; },
+    fetch,
+    keys,
+    requests,
+    deleted: () => deleted,
+    decides: (after: number, state: string, reason?: string) => {
+      decide = { after, state, ...(reason ? { reason } : {}) };
+    },
+    approve: (id: string) => {
+      requests.get(id)!.state = "approved";
+    },
   };
 }
 
@@ -592,9 +997,15 @@ test("at a terminal, an act its person must approve waits for the decision and t
   assert.equal(await run("todos", "item", "delete", "t1"), 0);
   assert.deepEqual(JSON.parse(out.join("\n")), { id: "t1", deleted: true });
   // Where to approve it, in plain words, with the page that decides it on this server.
-  assert.match(err[0], /^forbidden: Deleting cannot be undone, so the app asks first\. Request r1 waits for a decision\.$/);
+  assert.match(
+    err[0],
+    /^forbidden: Deleting cannot be undone, so the app asks first\. Request r1 waits for a decision\.$/,
+  );
   assert.equal(err[1], `You must approve this yourself before it runs: open ${SERVER}/#/requests/r1 (request r1).`);
-  assert.match(err[2], /^Waiting for your decision\. To stop, press Ctrl-C; to go on later, run the same command again with --key cli-[0-9a-f-]{36}: it runs once\.$/);
+  assert.match(
+    err[2],
+    /^Waiting for your decision\. To stop, press Ctrl-C; to go on later, run the same command again with --key cli-[0-9a-f-]{36}: it runs once\.$/,
+  );
   // Polled with a growing pause, then the same call again under the same key, which the server ran once.
   assert.deepEqual(slept, [1000, 2000]);
   assert.equal(server.keys.length, 2);
@@ -617,7 +1028,10 @@ test("without a person at the terminal, or with --no-wait, it ends at once and s
   assert.equal(where, `You must approve this yourself before it runs: open ${SERVER}/#/requests/r1 (request r1).`);
   const key = /--key (cli-[0-9a-f-]{36})/.exec(hint)?.[1];
   assert.ok(key, hint);
-  assert.equal(hint, `hint: Once you approved it, run the same command again with --key ${key}: it runs once. ows request wait r1 waits for the decision.`);
+  assert.equal(
+    hint,
+    `hint: Once you approved it, run the same command again with --key ${key}: it runs once. ows request wait r1 waits for the decision.`,
+  );
   assert.equal(server.deleted(), 0);
   // Waiting for the decision apart, then the same command with the key printed.
   server.decides(1, "approved");
@@ -640,9 +1054,22 @@ test("without a person at the terminal, or with --no-wait, it ends at once and s
 test("with --json the request comes as JSON with its link and the key; declined, lapsed and a wait that ran out each exit with their own code", async (context) => {
   const { run, err, server } = asking(context, true);
   assert.equal(await run("todos", "item", "delete", "t1", "--json"), exitCodes.awaitingApproval);
-  const body = JSON.parse(err.pop()!) as { code: string; detail: { resolution: string; request: { id: string; state: string; link: string; expiresAt: number }; idempotencyKey: string }; hint: string };
+  const body = JSON.parse(err.pop()!) as {
+    code: string;
+    detail: {
+      resolution: string;
+      request: { id: string; state: string; link: string; expiresAt: number };
+      idempotencyKey: string;
+    };
+    hint: string;
+  };
   assert.equal(body.code, "forbidden");
-  assert.deepEqual(body.detail.request, { id: "r1", state: "waiting", link: `${SERVER}/#/requests/r1`, expiresAt: 1_060_000 });
+  assert.deepEqual(body.detail.request, {
+    id: "r1",
+    state: "waiting",
+    link: `${SERVER}/#/requests/r1`,
+    expiresAt: 1_060_000,
+  });
   assert.equal(body.detail.resolution, "approve_yourself");
   assert.match(body.detail.idempotencyKey, /^cli-/);
   assert.equal(server.keys[0], body.detail.idempotencyKey);
@@ -655,12 +1082,18 @@ test("with --json the request comes as JSON with its link and the key; declined,
   server.decides(Infinity, "approved");
   const waited = asking(context, true);
   assert.equal(await waited.run("todos", "item", "delete", "t3", "--wait", "3"), exitCodes.awaitingApproval);
-  assert.match(waited.err.pop()!, /^awaiting approval: Request r1 still waits for your decision at http:\/\/workspace\.test\/#\/requests\/r1\.\nhint: Once you approved it, run the same command again with --key cli-/);
+  assert.match(
+    waited.err.pop()!,
+    /^awaiting approval: Request r1 still waits for your decision at http:\/\/workspace\.test\/#\/requests\/r1\.\nhint: Once you approved it, run the same command again with --key cli-/,
+  );
   assert.deepEqual(waited.slept, [1000, 2000]);
   const lapsing = asking(context, true);
   lapsing.server.decides(Infinity, "approved");
   assert.equal(await lapsing.run("todos", "item", "delete", "t4"), exitCodes.lapsed);
-  assert.equal(lapsing.err.pop(), "lapsed: Request r1 lapsed: nobody decided it within its life, so nothing was done.\nhint: Run the command again to ask again.");
+  assert.equal(
+    lapsing.err.pop(),
+    "lapsed: Request r1 lapsed: nobody decided it within its life, so nothing was done.\nhint: Run the command again to ask again.",
+  );
   assert.equal(lapsing.server.deleted(), 0);
 });
 
@@ -684,13 +1117,25 @@ test("help, -h, version, --flag=value, capabilities --json, module prefix help, 
   // Subcommand help never executes side effects (for example logout --help keeps credentials intact).
   const callsBefore = server.calls.length;
   for (const args of [
-    ["login", "--help"], ["login", "-h"], ["help", "login"],
-    ["logout", "--help"], ["status", "--help"], ["whoami", "-h"],
-    ["capabilities", "--help"], ["call", "--help"], ["files", "--help"],
-    ["files", "upload", "--help"], ["files", "download", "--help"],
-    ["sites", "--help"], ["sites", "push", "--help"], ["sites", "publish", "--help"],
-    ["task", "--help"], ["request", "--help"], ["events", "--help"],
-    ["skills", "--help"], ["setup", "--help"],
+    ["login", "--help"],
+    ["login", "-h"],
+    ["help", "login"],
+    ["logout", "--help"],
+    ["status", "--help"],
+    ["whoami", "-h"],
+    ["capabilities", "--help"],
+    ["call", "--help"],
+    ["files", "--help"],
+    ["files", "upload", "--help"],
+    ["files", "download", "--help"],
+    ["sites", "--help"],
+    ["sites", "push", "--help"],
+    ["sites", "publish", "--help"],
+    ["task", "--help"],
+    ["request", "--help"],
+    ["events", "--help"],
+    ["skills", "--help"],
+    ["setup", "--help"],
   ]) {
     assert.equal(await run(...args), exitCodes.ok, args.join(" "));
     assert.match(out.splice(0).join("\n"), /^Usage: ows /m, args.join(" "));
@@ -701,7 +1146,10 @@ test("help, -h, version, --flag=value, capabilities --json, module prefix help, 
   // Dynamic capability -h never creates a resource named -h; module prefix --help lists commands cleanly.
   assert.equal(await run("drive", "folder", "create", "-h"), exitCodes.ok);
   assert.match(out.splice(0).join("\n"), /^drive folder create {3}\(drive\.folder\.create, a command\)/);
-  assert.equal(server.calls.some((entry) => entry.includes("drive.folder.create")), false);
+  assert.equal(
+    server.calls.some((entry) => entry.includes("drive.folder.create")),
+    false,
+  );
   assert.equal(await run("drive", "--help"), exitCodes.ok);
   const driveHelp = out.splice(0).join("\n");
   assert.match(driveHelp, /^Commands of drive:/m);
@@ -734,39 +1182,77 @@ test("status and whoami reflect an active setup session and logout signs out on 
     const { pathname } = new URL(String(input));
     const headers = new Headers(init.headers);
     if (pathname === "/workspace-api/setup/begin") {
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json", "Set-Cookie": "ow_session=setup-cookie-1; Path=/; HttpOnly" } });
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json", "Set-Cookie": "ow_session=setup-cookie-1; Path=/; HttpOnly" },
+      });
     }
     if (pathname === "/workspace-api/capabilities/identity.setup.administrator") {
-      return new Response(JSON.stringify({ organization: { id: "org-1", name: "Acme" } }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ organization: { id: "org-1", name: "Acme" } }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     if (pathname === "/workspace-api/account/password") {
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
     if (pathname === "/workspace-api/session") {
       assert.equal(headers.get("cookie"), "ow_session=setup-cookie-1");
-      return new Response(JSON.stringify({
-        principal: { user: { id: "u1", name: "Ada", email: "ada@example.com" }, kind: "person", scopes: ["read", "write", "admin"], workspace: { id: "org-1", name: "Acme", role: "owner" } },
-        methods: [],
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(
+        JSON.stringify({
+          principal: {
+            user: { id: "u1", name: "Ada", email: "ada@example.com" },
+            kind: "person",
+            scopes: ["read", "write", "admin"],
+            workspace: { id: "org-1", name: "Acme", role: "owner" },
+          },
+          methods: [],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
     }
     if (pathname === "/workspace-api/sign-out") {
       signedOut = true;
-      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json" } });
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
     }
-    return new Response(JSON.stringify({ code: "not_found", message: "missing" }), { status: 404, headers: { "Content-Type": "application/json" } });
+    return new Response(JSON.stringify({ code: "not_found", message: "missing" }), {
+      status: 404,
+      headers: { "Content-Type": "application/json" },
+    });
   }) as typeof globalThis.fetch;
 
   const { used, out } = terminal(context, setupServer);
   used.stdin = async () => "correct horse battery staple\n";
   const run = (...argv: string[]) => main(argv, used, { WORKSPACE_SERVER: SERVER });
-  assert.equal(await run("setup", `${SERVER}/#/setup/abcdefghij1234567890abcd`, "--name=Ada", "--email=ada@example.com", "--organization=Acme", "--password-stdin"), exitCodes.ok);
+  assert.equal(
+    await run(
+      "setup",
+      `${SERVER}/#/setup/abcdefghij1234567890abcd`,
+      "--name=Ada",
+      "--email=ada@example.com",
+      "--organization=Acme",
+      "--password-stdin",
+    ),
+    exitCodes.ok,
+  );
   out.length = 0;
 
   assert.equal(await run("status"), exitCodes.ok);
-  assert.match(out.splice(0).join("\n"), /Signed in to http:\/\/workspace\.test as ada@example\.com, in Acme, via setup session\./);
+  assert.match(
+    out.splice(0).join("\n"),
+    /Signed in to http:\/\/workspace\.test as ada@example\.com, in Acme, via setup session\./,
+  );
   assert.equal(await run("whoami", "--json"), exitCodes.ok);
   assert.deepEqual(JSON.parse(out.splice(0).join("\n")), {
-    server: SERVER, signedIn: true, mode: "setup",
+    server: SERVER,
+    signedIn: true,
+    mode: "setup",
     person: { id: "u1", name: "Ada", email: "ada@example.com" },
     workspace: { id: "org-1", name: "Acme" },
     scopes: ["read", "write", "admin"],
@@ -781,7 +1267,7 @@ test("agent calls keep JSON on the CLI channel and never fetch the full catalog"
   const { used, out } = terminal(context, async (url, init) => {
     assert.equal(String(url), SERVER + "/workspace-api/capabilities");
     assert.equal(init?.method, "POST");
-    assert.equal((init?.headers as Record<string, string>)["X-Workspace-Client"], "cli");
+    assert.equal((init?.headers as Record<string, string>)?.["X-Workspace-Client"], "cli");
     calls.push(JSON.parse(String(init?.body)));
     return Response.json({ items: ["row"], next: 1 });
   });

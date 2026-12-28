@@ -1,8 +1,4 @@
-import type {
-  OrganizationRole,
-  OrganizationRoleConflict,
-  ResolvedRoleHolders,
-} from "@open-workspace/core/org-roles";
+import type { OrganizationRole, OrganizationRoleConflict, ResolvedRoleHolders } from "@open-workspace/core/org-roles";
 import { token } from "./module.ts";
 
 /*
@@ -32,7 +28,11 @@ export interface OrganizationRolesPort {
    * inheritance: direct department holders first, else nearest ancestor with `department_and_below`,
    * else organization root default (`departmentId: null`).
    */
-  resolveHolders(workspace: string, roleId: string, departmentId: string | null): Promise<ResolvedRoleHolders | undefined>;
+  resolveHolders(
+    workspace: string,
+    roleId: string,
+    departmentId: string | null,
+  ): Promise<ResolvedRoleHolders | undefined>;
   /** Resolve many department/role pairs against one active directory snapshot during workflow review. */
   holderLookup?(workspace: string): Promise<{
     resolve(role: OrganizationRole, departmentId: string | null): ResolvedRoleHolders;
@@ -50,16 +50,18 @@ export interface OrganizationRolesPort {
    * Lists all organization role holder assignments in `workspace` enriched with role name, department path,
    * and holder user details, for cross-app Access Review explanation chains (`ROL-BP-AT-06`).
    */
-  listHoldersForReview?(workspace: string): Promise<{
-    roleId: string;
-    roleName: string;
-    userId: string;
-    departmentId: string | null;
-    departmentName?: string;
-    departmentPath?: string;
-    scope: "department_only" | "department_and_below";
-    approvalLimit?: number | null;
-  }[]>;
+  listHoldersForReview?(workspace: string): Promise<
+    {
+      roleId: string;
+      roleName: string;
+      userId: string;
+      departmentId: string | null;
+      departmentName?: string;
+      departmentPath?: string;
+      scope: "department_only" | "department_and_below";
+      approvalLimit?: number | null;
+    }[]
+  >;
 }
 
 /** Provided by `modules/organization`. Consumed on-use by authorization, automation, approvals and other modules. */

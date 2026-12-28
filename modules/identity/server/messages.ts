@@ -1,37 +1,52 @@
 export default {
   "identity.mail.activate": "Activate your Open Workspace account",
-  "identity.mail.instructions": "Your organization prepared your Open Workspace account ({email}).\n\nOpen this one-time activation link within {hours} hours:\n{link}\n\nOr open {origin}, choose \"Activate a new account\", and enter your email with this one-time activation code:\n{code}\n\nIf you did not expect this message, contact your organization's administrator.\n",
+  "identity.mail.instructions":
+    'Your organization prepared your Open Workspace account ({email}).\n\nOpen this one-time activation link within {hours} hours:\n{link}\n\nOr open {origin}, choose "Activate a new account", and enter your email with this one-time activation code:\n{code}\n\nIf you did not expect this message, contact your organization\'s administrator.\n',
   "identity.mail.recover": "Get back into your Open Workspace account",
-  "identity.mail.link": "Someone asked to get back into the Open Workspace account of {email}. If it was you, open this link within {minutes} minutes. It works once:\n{link}\n\nIf it was not you, ignore this message: nothing changes.\n",
+  "identity.mail.link":
+    "Someone asked to get back into the Open Workspace account of {email}. If it was you, open this link within {minutes} minutes. It works once:\n{link}\n\nIf it was not you, ignore this message: nothing changes.\n",
   "identity.shared.forbidden": "You do not have permission to manage this shared agent.",
   "identity.shared.missing": "This shared agent is unavailable.",
   "identity.shared.invalid": "Choose an active internal member of this organization.",
   "identity.shared.conflict": "Someone changed this service account after you opened it. Reload to see their change.",
-  "identity.shared.handover": "Transfer this member’s service accounts before making them a guest or removing them from the organization.",
+  "identity.shared.handover":
+    "Transfer this member’s service accounts before making them a guest or removing them from the organization.",
   "identity.shared.input": "Enter a name and purpose or make one management change at a time.",
   "identity.shared.unavailable": "Shared agent management is unavailable.",
   "identity.shared.inactive": "Assign an active responsible person before enabling this agent.",
-  "identity.platform.revoked": "The bot token for {installation} on {platform} was revoked. The chat installation is off.",
+  "identity.platform.revoked":
+    "The bot token for {installation} on {platform} was revoked. The chat installation is off.",
   "identity.platformSchedule.summary": "Weekly report, {start}–{end}. Files added: {added}. Files changed: {changed}.",
-  "identity.platformSchedule.quiet": "Weekly report, {start}–{end}. None of the files still here were added or changed that week.",
+  "identity.platformSchedule.quiet":
+    "Weekly report, {start}–{end}. None of the files still here were added or changed that week.",
   "identity.platformSchedule.more": "and {count} more",
-  "identity.platformSchedule.stillPresent": "This report lists files still here that were added or changed during the week.",
+  "identity.platformSchedule.stillPresent":
+    "This report lists files still here that were added or changed during the week.",
   "identity.platformSchedule.refused": "The reporting account does not have access to the weekly report.",
-  "identity.platformLink.invitation": "Sign in to Open Workspace, check both accounts and link your chat account. Then send your message again. {url}",
-  "identity.platformLink.privateRefused": "The bot could not write to you privately to link your account. Let the bot send you private messages (on Teams, add its app for yourself), then mention it again.",
-  "identity.platformLink.privateRefused.googlechat": "The app could not write to you privately to link your account. Write to the app in a direct message, then mention it again.",
-  "identity.platformLink.privateRefused.dingtalk": "The robot could not write to you privately to link your account. Ask your administrator to check that the DingTalk app is available to you, then mention the robot again.",
-  "identity.platformLink.privateRefused.wecom": "The app could not write to you privately to link your account. Ask your administrator to check that you are within the WeCom app's visible scope, then mention it again.",
+  "identity.platformLink.invitation":
+    "Sign in to Open Workspace, check both accounts and link your chat account. Then send your message again. {url}",
+  "identity.platformLink.privateRefused":
+    "The bot could not write to you privately to link your account. Let the bot send you private messages (on Teams, add its app for yourself), then mention it again.",
+  "identity.platformLink.privateRefused.googlechat":
+    "The app could not write to you privately to link your account. Write to the app in a direct message, then mention it again.",
+  "identity.platformLink.privateRefused.dingtalk":
+    "The robot could not write to you privately to link your account. Ask your administrator to check that the DingTalk app is available to you, then mention the robot again.",
+  "identity.platformLink.privateRefused.wecom":
+    "The app could not write to you privately to link your account. Ask your administrator to check that you are within the WeCom app's visible scope, then mention it again.",
   "identity.platformAgent.defaultName": "Your Workspace Agent",
   "identity.platformAgent.queued": "{agent} is queued.",
   "identity.platformAgent.running": "{agent} is working.",
   "identity.platformAgent.waiting": "{agent} is waiting for your input in Open Workspace. {url}",
   "identity.platformAgent.done": "{agent} finished the task.",
   "identity.platformAgent.failed": "{agent} could not finish the task.",
-  "identity.platformAgent.cancelled": "{named, select, yes {The task for {agent} was cancelled.} other {Your Workspace Agent task was cancelled.}}",
-  "identity.platformAgent.replyEnded": "Your permission for this reply ended. Mention the bot again to give permission for a new task.",
+  "identity.platformAgent.cancelled":
+    "{named, select, yes {The task for {agent} was cancelled.} other {Your Workspace Agent task was cancelled.}}",
+  "identity.platformAgent.replyEnded":
+    "Your permission for this reply ended. Mention the bot again to give permission for a new task.",
   "identity.platformAgent.no_model": "{agent} is unavailable.",
   "identity.platformAgent.private": "{agent} answered privately.",
-  "identity.platformAgent.privateAnswer": "{answer}\n\n{named, select, yes {Only you see this answer from {agent}.} other {Only you see this answer.}} To post it to the conversation, open {url}",
-  "identity.platformTarget.test": "This is a test message from Open Workspace. Messages sent from the workspace to {target} arrive here.",
+  "identity.platformAgent.privateAnswer":
+    "{answer}\n\n{named, select, yes {Only you see this answer from {agent}.} other {Only you see this answer.}} To post it to the conversation, open {url}",
+  "identity.platformTarget.test":
+    "This is a test message from Open Workspace. Messages sent from the workspace to {target} arrive here.",
 };

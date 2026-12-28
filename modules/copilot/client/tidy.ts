@@ -9,10 +9,18 @@ import type { VoiceTidied } from "@open-workspace/core/voice";
  */
 
 /** A tidied transcript waiting in the composer: the composer's text with the tidied words, the same with the words as said, and those words. */
-export interface TidyProposal { tidied: string; spoken: string; said: string }
+export interface TidyProposal {
+  tidied: string;
+  spoken: string;
+  said: string;
+}
 
 /** Where the words said stand in the composer's text, as the voice input names them. */
-export interface SaidAt { said: string; start: number; end: number }
+export interface SaidAt {
+  said: string;
+  start: number;
+  end: number;
+}
 
 /**
  * The proposal a tidying answer makes of the composer's text, or none: when the answer changed nothing, and when
@@ -20,5 +28,9 @@ export interface SaidAt { said: string; start: number; end: number }
  */
 export function proposalFor(text: string, heard: SaidAt, answer: VoiceTidied | undefined): TidyProposal | undefined {
   if (!answer?.changed || !answer.text.trim() || text.slice(heard.start, heard.end) !== heard.said) return undefined;
-  return { tidied: text.slice(0, heard.start) + answer.text.trim() + text.slice(heard.end), spoken: text, said: heard.said };
+  return {
+    tidied: text.slice(0, heard.start) + answer.text.trim() + text.slice(heard.end),
+    spoken: text,
+    said: heard.said,
+  };
 }

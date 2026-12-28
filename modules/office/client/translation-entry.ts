@@ -6,8 +6,10 @@ import type { EditorContext } from "./session";
 
 export function translateEntry(kind: string, label: string): MenuAction<EditorContext> {
   return {
-    id: `tools.translate.${kind}`, label, phone: true,
-    blocked: ({ file, server }) => !server || !sharingHere() ? "offline" : !can(file, "canDuplicate") && "access",
+    id: `tools.translate.${kind}`,
+    label,
+    phone: true,
+    blocked: ({ file, server }) => (!server || !sharingHere() ? "offline" : !can(file, "canDuplicate") && "access"),
     run: async ({ app }) => app.openDialog((await loadDialog(import("./TranslateDialog"))).TranslateDialog),
   };
 }

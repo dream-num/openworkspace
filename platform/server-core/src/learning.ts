@@ -1,7 +1,12 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type {
-  LearningApprovalStep, LearningAudience, LearningCaptureContent, LearningCaptureMode, LearningOutcome,
-  LearningSensitivityTag, LearningTimings,
+  LearningApprovalStep,
+  LearningAudience,
+  LearningCaptureContent,
+  LearningCaptureMode,
+  LearningOutcome,
+  LearningSensitivityTag,
+  LearningTimings,
 } from "@open-workspace/core/learning";
 import { token } from "./module.ts";
 
@@ -89,7 +94,10 @@ export interface CitedQaCandidate {
 /** Provided by `modules/knowledge` so `modules/models` knows the active ontology version, entity types, and org-wide cited Q&A candidates. */
 export interface OntologyInfoPort {
   activeVersion(workspace: string): Promise<{ version: number; types: string[] }>;
-  citedQaCandidates?(context: ExecutionContext, options?: { departments?: readonly string[]; limit?: number }): Promise<CitedQaCandidate[]>;
+  citedQaCandidates?(
+    context: ExecutionContext,
+    options?: { departments?: readonly string[]; limit?: number },
+  ): Promise<CitedQaCandidate[]>;
 }
 
 export const ONTOLOGY_INFO = token<OntologyInfoPort>(

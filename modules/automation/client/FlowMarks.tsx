@@ -3,14 +3,27 @@ import { AI_STEP_PREFIX, isAiStep } from "@open-workspace/automation-contracts/a
 import { decisionSteps, waitUntilStep } from "@open-workspace/automation-contracts/durable";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
 import { AGENT_STEP, agentStarterOf } from "@open-workspace/automation-contracts/judgment";
-import { listFilterOf, readFlow, walk, type FlowNode } from "@open-workspace/automation-contracts/tree";
-import type { ComponentType } from "react";
+import { listFilterOf, readFlow, walk } from "@open-workspace/automation-contracts/tree";
+import type { FlowNode } from "@open-workspace/automation-contracts/tree";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { appById, appName, apps, type AppManifest } from "@open-workspace/client-core/apps";
+import { appById, appName, apps } from "@open-workspace/client-core/apps";
+import type { AppManifest } from "@open-workspace/client-core/apps";
 import { capabilityLabel } from "@open-workspace/client-core/capabilities";
 import { translate, useT } from "@open-workspace/client-core/i18n";
 import { ProductIcon } from "@open-workspace/client-core/shell";
-import { Bell, Bolt, CircleAlert, Clock3, GitBranch, Globe, Hand, Play, Repeat, ShieldCheck } from "@open-workspace/client-core/ui/icons";
+import {
+  Bell,
+  Bolt,
+  CircleAlert,
+  Clock3,
+  GitBranch,
+  Globe,
+  Hand,
+  Play,
+  Repeat,
+  ShieldCheck,
+} from "@open-workspace/client-core/ui/icons";
+import type { ComponentType } from "react";
 import { eventName } from "./labels";
 
 type Mark = { app: AppManifest } | { icon: ComponentType<{ size: number }>; label: string };
@@ -66,21 +79,33 @@ export function starterMark(definition: FlowDocument, t: Translate): Mark {
 
 export function nodeMark(node: FlowNode, t: Translate): Mark {
   switch (node.kind) {
-    case "call": return callMark(node.function, (node.task as { with?: Record<string, unknown> }).with ?? {}, t);
-    case "branch": return { icon: GitBranch, label: t("flows.step.checkIf") };
-    case "group": return { icon: Repeat, label: node.name };
-    case "loop": return { icon: Repeat, label: t("flows.step.forEach") };
-    case "wait": return { icon: Clock3, label: t("flows.step.wait") };
-    case "try": return { icon: ShieldCheck, label: t("flows.step.try") };
-    case "listen": return { icon: Bell, label: t("flows.step.listen") };
-    case "set": return listFilterOf(node.task) ? { icon: GitBranch, label: t("flows.step.filter") } : { icon: Play, label: t("flows.step.set") };
-    case "raise": return { icon: CircleAlert, label: t("flows.step.raise") };
-    case "unknown": return { icon: CircleAlert, label: node.name };
+    case "call":
+      return callMark(node.function, (node.task as { with?: Record<string, unknown> }).with ?? {}, t);
+    case "branch":
+      return { icon: GitBranch, label: t("flows.step.checkIf") };
+    case "group":
+      return { icon: Repeat, label: node.name };
+    case "loop":
+      return { icon: Repeat, label: t("flows.step.forEach") };
+    case "wait":
+      return { icon: Clock3, label: t("flows.step.wait") };
+    case "try":
+      return { icon: ShieldCheck, label: t("flows.step.try") };
+    case "listen":
+      return { icon: Bell, label: t("flows.step.listen") };
+    case "set":
+      return listFilterOf(node.task)
+        ? { icon: GitBranch, label: t("flows.step.filter") }
+        : { icon: Play, label: t("flows.step.set") };
+    case "raise":
+      return { icon: CircleAlert, label: t("flows.step.raise") };
+    case "unknown":
+      return { icon: CircleAlert, label: node.name };
   }
 }
 
 export function MarkIcon({ mark, size }: { mark: Mark; size: number }) {
-  return "app" in mark ? <ProductIcon kind={mark.app.id} size={size}/> : <mark.icon size={size}/>;
+  return "app" in mark ? <ProductIcon kind={mark.app.id} size={size} /> : <mark.icon size={size} />;
 }
 
 /** Studio shows the starter followed by actions, including repeated products and steps inside branches. */
@@ -93,11 +118,22 @@ export function FlowMarks({ definition, strip = false }: { definition: FlowDocum
     if (count < 4) marks.push(nodeMark(node, t));
     count++;
   }
-  const names = marks.map((mark) => "app" in mark ? appName(mark.app) : mark.label);
+  const names = marks.map((mark) => ("app" in mark ? appName(mark.app) : mark.label));
   if (count > 4) names.push(t("flows.chart.moreSteps", { count: count - 4 }));
   const label = names.join(" · ");
-  return <span role="img" aria-label={label} title={label} className={strip ? "fl-mark-strip" : "fl-mark-tile"}>
-    {marks.map((mark, index) => <span aria-hidden="true" className="fl-mark-item" key={index}><MarkIcon mark={mark} size={strip ? 20 : 16}/></span>)}
-    {strip && count > 4 && <span className="fl-mark-more" aria-hidden="true">+{count - 4}</span>}
-  </span>;
+  return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Several provider symbols compose a single labeled workflow mark.
+    <span role="img" aria-label={label} title={label} className={strip ? "fl-mark-strip" : "fl-mark-tile"}>
+      {marks.map((mark, index) => (
+        <span aria-hidden="true" className="fl-mark-item" key={index}>
+          <MarkIcon mark={mark} size={strip ? 20 : 16} />
+        </span>
+      ))}
+      {strip && count > 4 && (
+        <span className="fl-mark-more" aria-hidden="true">
+          +{count - 4}
+        </span>
+      )}
+    </span>
+  );
 }

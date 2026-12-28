@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { spawn, type ChildProcess } from "node:child_process";
+import { spawn } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { setTimeout as wait } from "node:timers/promises";
@@ -19,8 +20,14 @@ export async function startImportProcess(options: { port: number; token: string;
   async function start() {
     const probe = url + "/jobs/" + randomUUID();
     child = spawn(process.execPath, [fileURLToPath(new URL("./main.ts", import.meta.url))], {
-      env: { PATH: process.env.PATH, PORT: String(options.port), WORKSPACE_MAIL_IMPORT_HOST: "127.0.0.1",
-        WORKSPACE_MAIL_IMPORT_SECRET: options.token, WORKSPACE_MAIL_IMPORT_BINARY: options.binary, WORKSPACE_MAIL_IMPORT_DATA: options.directory },
+      env: {
+        PATH: process.env.PATH,
+        PORT: String(options.port),
+        WORKSPACE_MAIL_IMPORT_HOST: "127.0.0.1",
+        WORKSPACE_MAIL_IMPORT_SECRET: options.token,
+        WORKSPACE_MAIL_IMPORT_BINARY: options.binary,
+        WORKSPACE_MAIL_IMPORT_DATA: options.directory,
+      },
       stdio: "ignore",
     });
     await once(child, "spawn");
@@ -28,7 +35,10 @@ export async function startImportProcess(options: { port: number; token: string;
     try {
       do {
         assert.ok(child.exitCode === null && !child.signalCode, "The native import worker must stay running");
-        const response = await fetch(probe, { headers: { authorization: "Bearer " + options.token }, signal: AbortSignal.timeout(500) }).catch(() => undefined);
+        const response = await fetch(probe, {
+          headers: { authorization: "Bearer " + options.token },
+          signal: AbortSignal.timeout(500),
+        }).catch(() => undefined);
         if (response?.status === 404 && (await response.json()).error === "not_found") return;
         await wait(20);
       } while (performance.now() < deadline);

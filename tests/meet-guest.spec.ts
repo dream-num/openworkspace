@@ -2,11 +2,24 @@ import { expect, test } from "@playwright/test";
 import { captureSmtp, mailText } from "../apps/api/src/testing-smtp";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--autoplay-policy=no-user-gesture-required"] } });
+test.use({
+  launchOptions: {
+    args: [
+      "--use-fake-device-for-media-stream",
+      "--use-fake-ui-for-media-stream",
+      "--autoplay-policy=no-user-gesture-required",
+    ],
+  },
+});
 
-test("an external calendar guest joins with a name and passcode and loses access on revocation", async ({ browser, page }, info) => {
+test("an external calendar guest joins with a name and passcode and loses access on revocation", async ({
+  browser,
+  page,
+}, info) => {
   test.setTimeout(150_000);
-  const server = await freshServer(`${CORE},calendar,todos,rtc,meet,notifications,outbound`, "embedded", { WORKSPACE_URL: "" });
+  const server = await freshServer(`${CORE},calendar,todos,rtc,meet,notifications,outbound`, "embedded", {
+    WORKSPACE_URL: "",
+  });
   // The organizer uses a loopback alias. The email should still point to the primary address.
   const primary = server.origin.replace("127.0.0.1", "localhost");
   const relay = await captureSmtp();
@@ -21,8 +34,14 @@ test("an external calendar guest joins with a name and passcode and loses access
       expect(response.ok(), id).toBe(true);
       return response.json();
     }
-    for (const [key, value] of Object.entries({ "outbound.route": "smtp", "outbound.smtp.host": "127.0.0.1", "outbound.smtp.port": relay.port,
-      "outbound.smtp.security": "none", "outbound.from.address": "calendar@example.test", "meet.guestPasscodes": true })) {
+    for (const [key, value] of Object.entries({
+      "outbound.route": "smtp",
+      "outbound.smtp.host": "127.0.0.1",
+      "outbound.smtp.port": relay.port,
+      "outbound.smtp.security": "none",
+      "outbound.from.address": "calendar@example.test",
+      "meet.guestPasscodes": true,
+    })) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const email = "visitor@example.test";
@@ -41,12 +60,15 @@ test("an external calendar guest joins with a name and passcode and loses access
     await expect(dialog.getByRole("list", { name: "Guests" })).toContainText("second@example.test");
     await expect(dialog.getByRole("button", { name: "Add Open Meet video conferencing" })).toBeVisible();
     await dialog.getByRole("button", { name: "Add Open Meet video conferencing" }).click();
-    await info.attach("external-event", { body: await dialog.screenshot({ path: info.outputPath("event.png") }), contentType: "image/png" });
+    await info.attach("external-event", {
+      body: await dialog.screenshot({ path: info.outputPath("event.png") }),
+      contentType: "image/png",
+    });
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
     await expect(dialog).toHaveCount(0);
-    await expect.poll(() => relay.received.filter(mail => mail.to === email).length).toBe(1);
-    const mail = mailText(relay.received.find(mail => mail.to === email)!.data);
-    const link = mail.split(/\r?\n/).find(line => line.startsWith(`${primary}/#/meet-guest/`))!;
+    await expect.poll(() => relay.received.filter((mail) => mail.to === email).length).toBe(1);
+    const mail = mailText(relay.received.find((mail) => mail.to === email)!.data);
+    const link = mail.split(/\r?\n/).find((line) => line.startsWith(`${primary}/#/meet-guest/`))!;
     const password = /Meeting passcode: (\w+)/.exec(mail)?.[1];
     expect(Boolean(password && link)).toBe(true);
     const code = link.split("/").at(-2)!;
@@ -57,15 +79,19 @@ test("an external calendar guest joins with a name and passcode and loses access
 
     const guest = await outside.newPage();
     const privateReads: string[] = [];
-    guest.on("request", request => {
+    guest.on("request", (request) => {
       const path = new URL(request.url()).pathname;
       // A cold visit reads the public interface pack before loading the guest page.
       if (path === "/workspace-api/server" && request.method() === "GET") return;
-      if (path.startsWith("/workspace-api/") && !path.startsWith("/workspace-api/meet-guests/")) privateReads.push(path);
+      if (path.startsWith("/workspace-api/") && !path.startsWith("/workspace-api/meet-guests/"))
+        privateReads.push(path);
     });
     await guest.goto(link);
     await expect(guest.getByRole("heading", { name: "Join as a guest" })).toBeVisible();
-    await info.attach("visitor-lobby", { body: await guest.screenshot({ path: info.outputPath("lobby.png") }), contentType: "image/png" });
+    await info.attach("visitor-lobby", {
+      body: await guest.screenshot({ path: info.outputPath("lobby.png") }),
+      contentType: "image/png",
+    });
     await guest.getByLabel("Display name").fill("Sam");
     await guest.getByLabel("Meeting passcode").fill("wrong");
     await guest.getByRole("button", { name: "Join now" }).click();
@@ -93,7 +119,10 @@ test("an external calendar guest joins with a name and passcode and loses access
   }
 });
 
-test("a host shares password, approval and open guest links with just Meet and RTC", async ({ browser, page }, info) => {
+test("a host shares password, approval and open guest links with just Meet and RTC", async ({
+  browser,
+  page,
+}, info) => {
   test.setTimeout(150_000);
   const server = await freshServer(`${CORE},rtc,meet`);
   const outside = await browser.newContext({ locale: "en-US", viewport: { width: 390, height: 844 } });
@@ -116,9 +145,16 @@ test("a host shares password, approval and open guest links with just Meet and R
     const passwordLink = await link.inputValue();
     const passcode = (await dialog.getByText(/^Meeting passcode /).innerText()).split(" ").at(-1)!;
     expect(passwordLink.includes(passcode)).toBe(false);
-    await info.attach("meeting-guest-controls", { body: await dialog.screenshot({ path: info.outputPath("controls.png"), mask: [link, dialog.getByText(/^Meeting passcode /), dialog.getByTestId("meeting-link")] }), contentType: "image/png" });
-    const enable = await page.request.post(server.origin + "/workspace-api/capabilities/admin.setting.change",
-      { data: { key: "meet.allowOpenGuestLinks", expectedVersion: 0, value: true } });
+    await info.attach("meeting-guest-controls", {
+      body: await dialog.screenshot({
+        path: info.outputPath("controls.png"),
+        mask: [link, dialog.getByText(/^Meeting passcode /), dialog.getByTestId("meeting-link")],
+      }),
+      contentType: "image/png",
+    });
+    const enable = await page.request.post(server.origin + "/workspace-api/capabilities/admin.setting.change", {
+      data: { key: "meet.allowOpenGuestLinks", expectedVersion: 0, value: true },
+    });
     expect(enable.ok()).toBe(true);
     await dialog.getByRole("button", { name: "Join now" }).click();
     await expect(page.getByRole("heading", { name: "Ready to join?" })).toBeVisible();
@@ -133,7 +169,10 @@ test("a host shares password, approval and open guest links with just Meet and R
     await page.getByRole("button", { name: "People", exact: true }).click();
     await mode.selectOption("approval");
     const panel = page.getByRole("complementary", { name: "People" });
-    await info.attach("guest-approval", { body: await panel.screenshot({ path: info.outputPath("approval.png") }), contentType: "image/png" });
+    await info.attach("guest-approval", {
+      body: await panel.screenshot({ path: info.outputPath("approval.png") }),
+      contentType: "image/png",
+    });
     await page.getByRole("button", { name: "Replace link and copy" }).click();
     await expect(link).toHaveValue(/\/approval$/);
     await expect(guest.getByRole("heading", { name: "The call has ended" })).toBeVisible();
@@ -142,12 +181,21 @@ test("a host shares password, approval and open guest links with just Meet and R
     await expect(guest.getByLabel("Meeting passcode")).toHaveCount(0);
     await guest.getByRole("button", { name: "Ask to join" }).click();
     await expect(guest.getByRole("heading", { name: "Asking to be let in…" })).toBeVisible();
-    await info.attach("waiting-room", { body: await guest.screenshot({ path: info.outputPath("waiting.png") }), contentType: "image/png" });
+    await info.attach("waiting-room", {
+      body: await guest.screenshot({ path: info.outputPath("waiting.png") }),
+      contentType: "image/png",
+    });
     await expect(page.getByRole("button", { name: "Admit", exact: true })).toBeVisible();
-    await info.attach("admission", { body: await panel.screenshot({ path: info.outputPath("admit.png"), mask: [link] }), contentType: "image/png" });
+    await info.attach("admission", {
+      body: await panel.screenshot({ path: info.outputPath("admit.png"), mask: [link] }),
+      contentType: "image/png",
+    });
     await page.getByRole("button", { name: "Admit", exact: true }).click();
     await expect(guest.getByTestId("tile")).toHaveCount(2);
-    await info.attach("guest-call", { body: await guest.screenshot({ path: info.outputPath("call.png") }), contentType: "image/png" });
+    await info.attach("guest-call", {
+      body: await guest.screenshot({ path: info.outputPath("call.png") }),
+      contentType: "image/png",
+    });
     await mode.selectOption("open");
     await page.getByRole("button", { name: "Replace link and copy" }).click();
     await expect(link).toHaveValue(/\/open$/);
@@ -157,7 +205,10 @@ test("a host shares password, approval and open guest links with just Meet and R
     await guest.getByRole("button", { name: "Join now" }).click();
     await expect(page.getByTestId("tile").filter({ hasText: "Sam · Guest" })).toBeVisible();
     await page.getByRole("button", { name: "Revoke link" }).click();
-    await info.attach("guest-revocation", { body: await panel.screenshot({ path: info.outputPath("revoke.png"), mask: [link] }), contentType: "image/png" });
+    await info.attach("guest-revocation", {
+      body: await panel.screenshot({ path: info.outputPath("revoke.png"), mask: [link] }),
+      contentType: "image/png",
+    });
     await page.getByRole("button", { name: "Confirm revocation" }).click();
     await expect(guest.getByRole("heading", { name: "The call has ended" })).toBeVisible();
   } finally {

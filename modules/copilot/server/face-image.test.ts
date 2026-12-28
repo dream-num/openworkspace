@@ -17,13 +17,26 @@ const key = "v1-ghost-9334e6-ffffff-idle.png";
 function profiles(prepareFace: (face: AgentFace) => Promise<void>) {
   const repository = memoryCopilot();
   const config = memoryConfig();
-  const configuration = createConfiguration({ definitions: policySettings, repository: config,
-    secrets: sealedSecrets(config, Buffer.alloc(32)), deployment: { values: new Map(), unknown: [] } });
+  const configuration = createConfiguration({
+    definitions: policySettings,
+    repository: config,
+    secrets: sealedSecrets(config, Buffer.alloc(32)),
+    deployment: { values: new Map(), unknown: [] },
+  });
   const context: ExecutionContext = {
-    workspace: "test", role: "member", actor: { kind: "person", id: "ada", name: "Ada" },
-    scopes: ["read", "write"], channel: "http", requestId: "profile",
+    workspace: "test",
+    role: "member",
+    actor: { kind: "person", id: "ada", name: "Ada" },
+    scopes: ["read", "write"],
+    channel: "http",
+    requestId: "profile",
   };
-  const agents = createAgents({ repository, configuration, policy: createPolicy(configuration, () => undefined), prepareFace });
+  const agents = createAgents({
+    repository,
+    configuration,
+    policy: createPolicy(configuration, () => undefined),
+    prepareFace,
+  });
   return { agents, context, repository };
 }
 
@@ -36,12 +49,24 @@ test("a concurrent status read can find the first profile before its picture fin
   assert.equal(visible, first.id);
 });
 
-test("an older profile backfills once, keeps its version and ignores unrelated edits", async t => {
+test("an older profile backfills once, keeps its version and ignores unrelated edits", async (t) => {
   const files = memoryBlobStores().area("agent-faces");
   const draw = t.mock.fn(async () => Buffer.from("picture"));
   const { agents, context, repository } = profiles(createFaceImages(files, draw).prepare);
-  await repository.putAgent({ workspace: "test", person: "ada", id: "agent-ada", name: "Mochi", persona: "calm",
-    face, version: 1, createdAt: 100, updatedAt: 100 }, 0);
+  await repository.putAgent(
+    {
+      workspace: "test",
+      person: "ada",
+      id: "agent-ada",
+      name: "Mochi",
+      persona: "calm",
+      face,
+      version: 1,
+      createdAt: 100,
+      updatedAt: 100,
+    },
+    0,
+  );
   const read = t.mock.method(files, "read");
   read.mock.mockImplementationOnce(async () => assert.fail("temporarily unavailable"));
   assert.equal((await agents.get(context)).version, 1);
@@ -55,7 +80,7 @@ test("an older profile backfills once, keeps its version and ignores unrelated e
   assert.equal(draw.mock.callCount(), 2);
 });
 
-test("a saved menu face survives eviction and a cold server without drawing again", async t => {
+test("a saved menu face survives eviction and a cold server without drawing again", async (t) => {
   const files = memoryBlobStores().area("agent-faces");
   const begin = t.mock.method(files, "begin");
   const draw = t.mock.fn(async (design: AgentFace) => Buffer.from(design.color));
@@ -77,7 +102,7 @@ test("a saved menu face survives eviction and a cold server without drawing agai
   assert.equal(begin.mock.callCount(), 1);
 });
 
-test("a public drawing becomes durable only on save, and a failed write can be retried", async t => {
+test("a public drawing becomes durable only on save, and a failed write can be retried", async (t) => {
   const files = memoryBlobStores().area("agent-faces");
   const draw = t.mock.fn(async () => Buffer.from("picture"));
   const images = createFaceImages(files, draw);
@@ -89,7 +114,15 @@ test("a public drawing becomes durable only on save, and a failed write can be r
   await images.prepare(face);
   assert.equal(draw.mock.callCount(), 1);
   assert.equal((await files.stat(key))?.size, "picture".length);
-  const offline = createFaceImages({ ...files, async read() { assert.fail("read unavailable"); } }, draw);
+  const offline = createFaceImages(
+    {
+      ...files,
+      async read() {
+        assert.fail("read unavailable");
+      },
+    },
+    draw,
+  );
   await assert.rejects(offline.prepare(face), /read unavailable/);
   assert.equal(draw.mock.callCount(), 1);
 });

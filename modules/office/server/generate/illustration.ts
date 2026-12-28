@@ -34,20 +34,30 @@ const EXTENSION: Record<AllowedImageType, string> = {
   "image/webp": "webp",
 };
 
-const MAX_BASE64_CHARS = Math.ceil(MAX_IMAGE_BYTES * 4 / 3) + 16;
+const MAX_BASE64_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 16;
 
 const stripControls = (value: string) =>
-  value.replace(/[\u0000-\u001f\u007f\u2028\u2029]/gu, " ").replace(/\s+/g, " ").trim();
+  value
+    .replace(/(?:[^\x20-\x7e\u0080-\u{10ffff}]|[\u2028\u2029])/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** Sanitizes alt text / image title: single-line plain text without control chars or HTML angle brackets. */
 export function sanitizeAlt(value: string | undefined, fallback = "Generated image"): string {
-  const cleaned = stripControls(value ?? "").replace(/[<>]/g, "").trim().slice(0, MAX_IMAGE_ALT);
+  const cleaned = stripControls(value ?? "")
+    .replace(/[<>]/g, "")
+    .trim()
+    .slice(0, MAX_IMAGE_ALT);
   return cleaned || fallback;
 }
 
 /** Builds an ASCII-safe filename with the verified extension for embedded image storage. */
 export function safeImageFilename(alt: string, mediaType: AllowedImageType, prefix = "illustration"): string {
-  const slug = alt.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48);
+  const slug = alt
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 48);
   return `${prefix}${slug ? `-${slug}` : ""}.${EXTENSION[mediaType]}`;
 }
 
@@ -61,7 +71,10 @@ export function buildIllustrationPrompt(input: {
   const description = stripControls(input.prompt);
   if (!description) throw new WorkspaceError("invalid_input", "Describe the picture to create.");
   if (description.length > MAX_IMAGE_PROMPT) {
-    throw new WorkspaceError("invalid_input", `The picture description is at most ${MAX_IMAGE_PROMPT} characters long.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `The picture description is at most ${MAX_IMAGE_PROMPT} characters long.`,
+    );
   }
   const style = input.style ? stripControls(input.style) : "";
   if (style.length > MAX_IMAGE_STYLE) {
@@ -177,16 +190,27 @@ export function validateImageBytes(
   }
   const declared = declaredMediaType ? normalizeMediaType(declaredMediaType) : "";
   if (declared && !(allowedImageTypes as readonly string[]).includes(declared)) {
-    throw new WorkspaceError(errorCode, `Unsupported image format ${declared}. Only PNG, JPEG and WebP images are allowed.`);
+    throw new WorkspaceError(
+      errorCode,
+      `Unsupported image format ${declared}. Only PNG, JPEG and WebP images are allowed.`,
+    );
   }
   const detected = detectImage(bytes);
   if (!detected) {
     throw new WorkspaceError(errorCode, "The image bytes are not a valid PNG, JPEG or WebP picture.");
   }
   if (declared && declared !== detected.mediaType) {
-    throw new WorkspaceError(errorCode, `Image content (${detected.mediaType}) does not match declared mediaType (${declared}).`);
+    throw new WorkspaceError(
+      errorCode,
+      `Image content (${detected.mediaType}) does not match declared mediaType (${declared}).`,
+    );
   }
-  if (detected.width <= 0 || detected.height <= 0 || detected.width > MAX_IMAGE_DIMENSION || detected.height > MAX_IMAGE_DIMENSION) {
+  if (
+    detected.width <= 0 ||
+    detected.height <= 0 ||
+    detected.width > MAX_IMAGE_DIMENSION ||
+    detected.height > MAX_IMAGE_DIMENSION
+  ) {
     throw new WorkspaceError(errorCode, `Image dimensions must be between 1 and ${MAX_IMAGE_DIMENSION} pixels.`);
   }
   return { bytes, ...detected };
@@ -201,7 +225,10 @@ export function decodeImageInput(data: string, declaredMediaType: string): Valid
     throw new WorkspaceError("invalid_input", "Image data must be a non-empty base64 string.");
   }
   if (/^(?:https?:|data:|file:|ftp:)/i.test(data.trim())) {
-    throw new WorkspaceError("invalid_input", "External URLs and data URIs are not accepted: pass raw base64 PNG, JPEG or WebP bytes.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "External URLs and data URIs are not accepted: pass raw base64 PNG, JPEG or WebP bytes.",
+    );
   }
   const compact = data.replace(/\s+/g, "");
   if (compact.length > MAX_BASE64_CHARS) {
@@ -215,9 +242,14 @@ export function decodeImageInput(data: string, declaredMediaType: string): Valid
 }
 
 /** Default shape for an illustration when the caller omits one. */
-export const defaultShape = (kind: "slide" | "doc"): ImageShape => kind === "slide" ? "landscape" : "square";
+export const defaultShape = (kind: "slide" | "doc"): ImageShape => (kind === "slide" ? "landscape" : "square");
 
-export interface Box { left: number; top: number; width: number; height: number }
+export interface Box {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 /**
  * Computes a clean, non-overflowing position and size for an image on a slide canvas.
@@ -244,11 +276,17 @@ export function fitSlideImageBox(
   } else if (requested?.width !== undefined) {
     width = Math.min(pageWidth, Math.max(minSide, requested.width));
     height = width / ratio;
-    if (height > pageHeight) { height = pageHeight; width = Math.max(minSide, height * ratio); }
+    if (height > pageHeight) {
+      height = pageHeight;
+      width = Math.max(minSide, height * ratio);
+    }
   } else if (requested?.height !== undefined) {
     height = Math.min(pageHeight, Math.max(minSide, requested.height));
     width = height * ratio;
-    if (width > pageWidth) { width = pageWidth; height = Math.max(minSide, width / ratio); }
+    if (width > pageWidth) {
+      width = pageWidth;
+      height = Math.max(minSide, width / ratio);
+    }
   } else {
     const maxW = Math.max(minSide, pageWidth * 0.52);
     const maxH = Math.max(minSide, pageHeight * 0.58);
@@ -264,10 +302,16 @@ export function fitSlideImageBox(
     top = requested.top ?? (pageHeight - height) / 2;
   } else {
     // When existing text sits in the left half of the slide, place the illustration cleanly on the right half.
-    const leftOccupied = occupied.some((box) => box.width > 0 && box.height > 0 && box.left < pageWidth * 0.45 && box.top > pageHeight * 0.2);
+    const leftOccupied = occupied.some(
+      (box) => box.width > 0 && box.height > 0 && box.left < pageWidth * 0.45 && box.top > pageHeight * 0.2,
+    );
     left = leftOccupied ? pageWidth - width - margin : (pageWidth - width) / 2;
-    const titleBottom = occupied.reduce((max, box) => box.top < pageHeight * 0.28 ? Math.max(max, box.top + box.height) : max, 0);
-    const areaTop = titleBottom > 0 ? Math.min(pageHeight - height - margin, titleBottom + 16) : (pageHeight - height) / 2;
+    const titleBottom = occupied.reduce(
+      (max, box) => (box.top < pageHeight * 0.28 ? Math.max(max, box.top + box.height) : max),
+      0,
+    );
+    const areaTop =
+      titleBottom > 0 ? Math.min(pageHeight - height - margin, titleBottom + 16) : (pageHeight - height) / 2;
     top = Math.max(margin, areaTop);
   }
 

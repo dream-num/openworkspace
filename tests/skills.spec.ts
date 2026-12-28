@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { colors, expectContrast } from "./support/contrast";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { resetPreferences, setLanguage } from "./support/localization";
@@ -16,13 +17,22 @@ import { openAccountSettings, SERVER, startEmpty } from "./support/workspace";
 let stub: Awaited<ReturnType<typeof startModelStub>>;
 let connection: string;
 const script = (responses: object[]) =>
-  fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4.1", responses }) });
+  fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ model: "gpt-4.1", responses }),
+  });
 async function capability<T = unknown>(request: APIRequestContext, id: string, input: object = {}): Promise<T> {
   const response = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
   return response.json() as Promise<T>;
 }
-interface Skill { id: string; name: string; scope: string; state: string }
+interface Skill {
+  id: string;
+  name: string;
+  scope: string;
+  state: string;
+}
 /** Every skill this test run left, taken away: the organization's unpublished, the person's turned off and renamed apart. */
 async function clearSkills(request: APIRequestContext) {
   for (const skill of await capability<Skill[]>(request, "copilot.skill.list")) {
@@ -31,11 +41,17 @@ async function clearSkills(request: APIRequestContext) {
   }
 }
 const FEATURES = ["copilot.assistant", "automation.aiSteps"];
-const WEEKLY = "---\nname: Weekly status in three bullets\ndescription: When asked to summarize a weekly status update.\n---\n\nSummarize the update in exactly three bullets: done, next, blocked.";
+const WEEKLY =
+  "---\nname: Weekly status in three bullets\ndescription: When asked to summarize a weekly status update.\n---\n\nSummarize the update in exactly three bullets: done, next, blocked.";
 
 test.beforeAll(async ({ request }) => {
   stub = await startModelStub();
-  const made = await capability<{ id: string }>(request, "models.connection.create", { preset: "openai-compatible", name: "Skills stand-in", address: stub.url, key: STUB_KEY });
+  const made = await capability<{ id: string }>(request, "models.connection.create", {
+    preset: "openai-compatible",
+    name: "Skills stand-in",
+    address: stub.url,
+    key: STUB_KEY,
+  });
   connection = made.id;
   await capability(request, "models.connection.test", { id: connection });
   await capability(request, "models.default.set", { kind: "chat", model: { connection, model: "gpt-4.1" } });
@@ -71,18 +87,24 @@ async function openSkills(page: Page) {
   await expect(page.getByRole("heading", { level: 1, name: "Skills" })).toBeVisible();
 }
 
-test("WAT-29: Ada describes a skill, reads the draft, names it and turns it on; @ offers it and the answer names it; off, @ no longer offers it", async ({ page }) => {
+test("WAT-29: Ada describes a skill, reads the draft, names it and turns it on; @ offers it and the answer names it; off, @ no longer offers it", async ({
+  page,
+}) => {
   const name = `Weekly status ${Date.now()}`;
   await openSkills(page);
   await page.getByRole("button", { name: "Describe it to your agent" }).click();
-  await page.getByRole("textbox", { name: "What should the skill do?" }).fill("Summarize a weekly status update in three bullets.");
+  await page
+    .getByRole("textbox", { name: "What should the skill do?" })
+    .fill("Summarize a weekly status update in three bullets.");
   await script([{ text: WEEKLY }]);
   await page.getByRole("button", { name: "Generate draft" }).click();
 
   // The draft is there to read and change: a name, a line and instructions; nothing is kept until Create.
   const draft = page.getByRole("form", { name: "New skill" });
   await expect(draft.getByRole("textbox", { name: "Name" })).toHaveValue("Weekly status in three bullets");
-  await expect(draft.getByRole("textbox", { name: "When it applies" })).toHaveValue("When asked to summarize a weekly status update.");
+  await expect(draft.getByRole("textbox", { name: "When it applies" })).toHaveValue(
+    "When asked to summarize a weekly status update.",
+  );
   await expect(draft.getByRole("textbox", { name: "Instructions" })).toHaveValue(/exactly three bullets/);
   await expect(draft.getByText("A new skill is off until you turn it on.")).toBeVisible();
   await draft.getByRole("textbox", { name: "Name" }).fill(name);
@@ -150,9 +172,11 @@ test("@ lists Tasks and policies while app search offers project overviews", asy
     const tasks = apps.getByRole("option", { name: "任务", exact: true });
     await field.fill("@");
     await expect(tasks).toBeVisible();
-    await expect(apps.getByRole("option", { name: /项目概览|项目记录|决策记录|组织制度|会议逐字稿|会议纪要|外部记录/ })).toHaveCount(0);
+    await expect(
+      apps.getByRole("option", { name: /项目概览|项目记录|决策记录|组织制度|会议逐字稿|会议纪要|外部记录/ }),
+    ).toHaveCount(0);
     const marks = apps.locator(".product-icon use");
-    const logos = await marks.evaluateAll(nodes => nodes.map(node => node.getAttribute("href")));
+    const logos = await marks.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("href")));
     expect(new Set(logos).size).toBe(logos.length);
     await field.fill("请查看@任务");
     await expect(tasks).toBeVisible();
@@ -190,7 +214,9 @@ test("@ lists Tasks and policies while app search offers project overviews", asy
 
 test("the selected @ suggestion keeps its highlight and readable description on hover", async ({ page, request }) => {
   const name = `Review notes ${Date.now()}`;
-  const skill = await capability<Skill>(request, "copilot.skill.create", { markdown: WEEKLY.replace("Weekly status in three bullets", name) });
+  const skill = await capability<Skill>(request, "copilot.skill.create", {
+    markdown: WEEKLY.replace("Weekly status in three bullets", name),
+  });
   await capability(request, "copilot.skill.turnon", { id: skill.id });
   for (const pack of ["google", "slack"]) {
     await page.goto(`/?pack=${pack}#/copilot`);
@@ -200,7 +226,9 @@ test("the selected @ suggestion keeps its highlight and readable description on 
     await expect(selected).toBeVisible();
     for (const theme of ["light", "dark"]) {
       await page.mouse.move(0, 0);
-      await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+      await page.evaluate((value) => {
+        document.documentElement.dataset.theme = value;
+      }, theme);
       const initial = await colors(selected);
       expect(initial.fill.alpha).toBe(1);
       await expectContrast(selected.locator("small"));
@@ -211,9 +239,15 @@ test("the selected @ suggestion keeps its highlight and readable description on 
   }
 });
 
-test("the @ list floats above the composer and distinguishes skills from app sources", async ({ page, request, browserName }) => {
+test("the @ list floats above the composer and distinguishes skills from app sources", async ({
+  page,
+  request,
+  browserName,
+}) => {
   const name = `巡店汇总 ${Date.now()}`;
-  const skill = await capability<Skill>(request, "copilot.skill.create", { markdown: `---\nname: ${name}\ndescription: 汇总门店巡检记录。\n---\n\n按区域整理巡检记录。` });
+  const skill = await capability<Skill>(request, "copilot.skill.create", {
+    markdown: `---\nname: ${name}\ndescription: 汇总门店巡检记录。\n---\n\n按区域整理巡检记录。`,
+  });
   await capability(request, "copilot.skill.turnon", { id: skill.id });
   await setLanguage(request, "zh-CN");
   try {
@@ -231,7 +265,12 @@ test("the @ list floats above the composer and distinguishes skills from app sou
     const drive = apps.getByRole("option", { name: /云端硬盘文件/ });
     await expect(drive.locator("svg")).toBeVisible();
     await expect(apps.getByRole("option", { name: /日历活动/ }).locator("svg")).toBeVisible();
-    await expect(list.getByRole("group", { name: "技能" }).getByRole("option", { name: /巡店汇总/ }).locator("svg")).toBeVisible();
+    await expect(
+      list
+        .getByRole("group", { name: "技能" })
+        .getByRole("option", { name: /巡店汇总/ })
+        .locator("svg"),
+    ).toBeVisible();
     expect(await card.boundingBox()).toEqual(before);
     expect(await starter.boundingBox()).toEqual(greeting);
     const box = (await list.boundingBox())!;
@@ -281,7 +320,7 @@ test("the @ list floats above the composer and distinguishes skills from app sou
     await list.getByRole("option", { name: /日历活动/ }).click();
     await expect(notice).toHaveText("仅在你的权限内搜索所选来源。请核实重要信息。");
     await expect(page.locator(".cp-dock > .cp-context")).toHaveCount(0);
-    expect(await notice.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await notice.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
 
     // Apps reflects sources chosen with @.
     const add = card.getByRole("button", { name: "添加到提问" });
@@ -308,12 +347,25 @@ test("the @ list floats above the composer and distinguishes skills from app sou
   }
 });
 
-test("Studio localizes all six sections and the skill flow picker in both packs on a phone", async ({ page, request }) => {
-  const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", name: "daily", version: "1.0.0", title: "每日摘要" },
-    input: { schema: { format: "json", document: { type: "object", properties: { topic: { type: "string" } } } } },
-    do: [{ summarize: { call: "automation.ai.ask:1@default", with: { prompt: "Summarize." }, export: { as: "${ $context + { summarize: . } }" } } }],
-  } });
+test("Studio localizes all six sections and the skill flow picker in both packs on a phone", async ({
+  page,
+  request,
+}) => {
+  const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", name: "daily", version: "1.0.0", title: "每日摘要" },
+      input: { schema: { format: "json", document: { type: "object", properties: { topic: { type: "string" } } } } },
+      do: [
+        {
+          summarize: {
+            call: "automation.ai.ask:1@default",
+            with: { prompt: "Summarize." },
+            export: { as: "${ $context + { summarize: . } }" },
+          },
+        },
+      ],
+    },
+  });
   await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
   await setLanguage(request, "zh-CN");
   try {
@@ -335,7 +387,7 @@ test("Studio localizes all six sections and the skill flow picker in both packs 
       await form.getByRole("button", { name: /每日摘要.*输入字段：topic/ }).click();
       await expect(form.getByRole("textbox", { name: "说明" })).toHaveValue("");
       const picker = form.getByRole("group", { name: "关联流程" });
-      expect(await picker.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      expect(await picker.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       await picker.getByRole("button", { name: "移除“每日摘要”" }).click();
       await expect(picker.getByText("每日摘要")).toHaveCount(0);
     }
@@ -400,18 +452,27 @@ test("Studio saves a customized skill and reopens it under the same rail", async
   await editor.getByRole("button", { name: "Back" }).click();
   await expect(page).toHaveURL(/#\/flows\/skills$/);
   await expect(page.getByText(name, { exact: true })).toBeVisible();
-  await expect(page.getByRole("navigation", { name: "Studio" }).getByRole("link", { name: "Skills" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("navigation", { name: "Studio" }).getByRole("link", { name: "Skills" })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
 });
 
-test("WAT-30: a template is customized into Ada's own skill; she publishes it for the organization and Admin › Apps › Skills unpublishes it", async ({ page, request }) => {
+test("WAT-30: a template is customized into Ada's own skill; she publishes it for the organization and Admin › Apps › Skills unpublishes it", async ({
+  page,
+  request,
+}) => {
   await openSkills(page);
   const templates = page.getByRole("region", { name: "Templates" });
-  for (const template of ["Project summary", "Meeting notes & actions", "Draft external reply", "Shorten & polish"]) await expect(templates.getByText(template, { exact: true })).toBeVisible();
+  for (const template of ["Project summary", "Meeting notes & actions", "Draft external reply", "Shorten & polish"])
+    await expect(templates.getByText(template, { exact: true })).toBeVisible();
   await templates.getByRole("button", { name: "Customize Shorten & polish" }).click();
   const draft = page.getByRole("form", { name: "New skill" });
   const name = `Brand voice ${Date.now()}`;
   await draft.getByRole("textbox", { name: "Name" }).fill(name);
-  await draft.getByRole("textbox", { name: "Instructions" }).fill("Write plainly and warmly. Never use exclamation marks.");
+  await draft
+    .getByRole("textbox", { name: "Instructions" })
+    .fill("Write plainly and warmly. Never use exclamation marks.");
   await draft.getByRole("button", { name: "Create" }).click();
 
   // The local person administers the workspace: she publishes it for everyone.
@@ -419,7 +480,9 @@ test("WAT-30: a template is customized into Ada's own skill; she publishes it fo
   await skill.getByRole("button", { name: "Publish to the organization" }).click();
   await expect(skill.getByRole("status")).toHaveText("Published for everyone in the organization.");
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(page.getByRole("region", { name: "Your organization's skills" }).getByText(name, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "Your organization's skills" }).getByText(name, { exact: true }),
+  ).toBeVisible();
 
   await page.goto("/#/admin/p/copilot.skills");
   await expect(page.getByRole("heading", { name: "Skills", level: 1 })).toBeVisible();
@@ -427,16 +490,33 @@ test("WAT-30: a template is customized into Ada's own skill; she publishes it fo
   await expect(table.getByRole("cell", { name, exact: true })).toBeVisible();
   await table.getByRole("button", { name: `Unpublish ${name}` }).click();
   await expect(table).toHaveCount(0);
-  expect((await capability<Skill[]>(request, "copilot.skill.list")).some((entry) => entry.scope === "organization")).toBe(false);
+  expect(
+    (await capability<Skill[]>(request, "copilot.skill.list")).some((entry) => entry.scope === "organization"),
+  ).toBe(false);
 });
 
-test("FAT-14: Ada chooses her skill in a flow's Ask step; turned off, the checks name the step", async ({ page, request }) => {
-  const skill = await capability<Skill>(request, "copilot.skill.create", { markdown: WEEKLY.replace("Weekly status in three bullets", `Weekly status ${Date.now()}`) });
+test("FAT-14: Ada chooses her skill in a flow's Ask step; turned off, the checks name the step", async ({
+  page,
+  request,
+}) => {
+  const skill = await capability<Skill>(request, "copilot.skill.create", {
+    markdown: WEEKLY.replace("Weekly status in three bullets", `Weekly status ${Date.now()}`),
+  });
   await capability(request, "copilot.skill.turnon", { id: skill.id });
-  const flow = await capability<{ id: string }>(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", name: "weekly", version: "1.0.0", title: "Weekly status" },
-    do: [{ summarize: { call: "automation.ai.ask:1@default", with: { prompt: "Summarize the update." }, export: { as: "${ $context + { summarize: . } }" } } }],
-  } });
+  const flow = await capability<{ id: string }>(request, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", name: "weekly", version: "1.0.0", title: "Weekly status" },
+      do: [
+        {
+          summarize: {
+            call: "automation.ai.ask:1@default",
+            with: { prompt: "Summarize the update." },
+            export: { as: "${ $context + { summarize: . } }" },
+          },
+        },
+      ],
+    },
+  });
   await page.goto(`/#/flows/f/${flow.id}`);
   await page.getByRole("list", { name: "Steps" }).locator('[data-pointer="/do/0/summarize"]').click();
   const panel = page.getByRole("complementary", { name: "Step" });
@@ -449,12 +529,16 @@ test("FAT-14: Ada chooses her skill in a flow's Ask step; turned off, the checks
   await capability(request, "copilot.skill.turnoff", { id: skill.id });
   await page.reload();
   await page.getByRole("list", { name: "Steps" }).locator('[data-pointer="/do/0/summarize"]').click();
-  await expect(panel.getByText(`The step summarize applies the skill ${skill.name}, which cannot be used`)).toBeVisible();
+  await expect(
+    panel.getByText(`The step summarize applies the skill ${skill.name}, which cannot be used`),
+  ).toBeVisible();
   await expect(panel.getByRole("checkbox", { name: `${skill.name} (off or unavailable)` })).toBeChecked();
   await setLanguage(request, "zh-CN");
   try {
     await page.reload();
-    await expect(page.locator(".fl-card-finding").filter({ hasText: `技能“${skill.name}”已关闭或不可用` })).toContainText("请在自动化的“技能”中开启");
+    await expect(
+      page.locator(".fl-card-finding").filter({ hasText: `技能“${skill.name}”已关闭或不可用` }),
+    ).toContainText("请在自动化的“技能”中开启");
 
     // A skill can be turned off after activation. Both the run and the step must explain how to fix it.
     const started = await capability<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live" });

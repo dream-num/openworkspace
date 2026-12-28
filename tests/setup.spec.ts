@@ -1,9 +1,20 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { agentColors } from "../platform/core/src/agent-face.ts";
-import { chooseInitialLayout, CORE, fillAdministrator, freshServer, makeAdministrator, openAgentSetup, skipStarterPack, submitAdministrator, WITH_AI } from "./support/first-run";
 import { expectReadableHover } from "./support/contrast";
-import { menuItem, row, side } from "./support/workspace";
+import {
+  chooseInitialLayout,
+  CORE,
+  fillAdministrator,
+  freshServer,
+  makeAdministrator,
+  openAgentSetup,
+  skipStarterPack,
+  submitAdministrator,
+  WITH_AI,
+} from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { menuItem, row, side } from "./support/workspace";
 
 /*
  * The set-up pages (FR1; docs/requirements-first-run.md, SUT-01 to SUT-04, SUT-06 and SUT-12 as a person sees them):
@@ -26,7 +37,9 @@ async function checkProviderChoices(page: Page, origin: string, locale: "en-US" 
       await expect(option).toHaveText(preset.name);
       await expect(note).toHaveText(preset.description);
     } else {
-      await expect(option).toHaveText(preset.name.includes("server") || preset.id === "qwen" ? /\p{Script=Han}/u : preset.name);
+      await expect(option).toHaveText(
+        preset.name.includes("server") || preset.id === "qwen" ? /\p{Script=Han}/u : preset.name,
+      );
       await expect(note).toHaveText(/\p{Script=Han}/u);
     }
   }
@@ -39,7 +52,7 @@ test("SET-002, SET-051: resume from a new tab without using the link until submi
   const server = await freshServer(CORE);
   const address = server.origin + "/#/setup";
   let starts = 0;
-  context.on("request", request => {
+  context.on("request", (request) => {
     if (request.url().endsWith("/workspace-api/setup/begin")) starts++;
   });
   try {
@@ -83,9 +96,15 @@ test("SET-053: only a refused link asks for a replacement, and the original link
   const server = await freshServer(CORE);
   try {
     await page.goto(server.origin + "/#/setup/no-longer-current-setup-link");
-    await page.route("**/workspace-api/setup/begin", route => route.fulfill({
-      status: 429, json: { reason: "slow-down" },
-    }), { times: 1 });
+    await page.route(
+      "**/workspace-api/setup/begin",
+      (route) =>
+        route.fulfill({
+          status: 429,
+          json: { reason: "slow-down" },
+        }),
+      { times: 1 },
+    );
     await submitAdministrator(page);
     await expect(page.getByRole("alert")).toBeVisible();
     await page.reload();
@@ -123,14 +142,18 @@ test("Skip AI setup opens starter packs and keeps the selected layout without an
   test.setTimeout(120_000);
   const server = await freshServer(WITH_AI, "embedded");
   const writes: string[] = [];
-  page.on("request", request => {
+  page.on("request", (request) => {
     if (request.url().endsWith("/admin.interface.update")) writes.push(request.url());
   });
   try {
     await page.goto(server.link);
     await expect(page.getByRole("heading", { name: "Choose your workspace layout" })).toBeVisible();
-    await expect(page.getByTestId("setup-interface-pack-google")).toHaveAccessibleName("Google Workspace Open apps from the grid in the top bar.");
-    await expect(page.getByTestId("setup-interface-pack-slack")).toHaveAccessibleName("Slack Switch apps from the left sidebar.");
+    await expect(page.getByTestId("setup-interface-pack-google")).toHaveAccessibleName(
+      "Google Workspace Open apps from the grid in the top bar.",
+    );
+    await expect(page.getByTestId("setup-interface-pack-slack")).toHaveAccessibleName(
+      "Slack Switch apps from the left sidebar.",
+    );
     await info.attach("initial-layout", { body: await page.screenshot(), contentType: "image/png" });
     await chooseInitialLayout(page, "slack");
     expect(writes).toHaveLength(0);
@@ -138,12 +161,14 @@ test("Skip AI setup opens starter packs and keeps the selected layout without an
     const skip = page.getByRole("button", { name: "Skip AI setup for now" });
     await expect(skip).toBeVisible({ timeout: 30_000 });
     expect(writes).toHaveLength(1);
-    const layout = await page.request.post(server.origin + "/workspace-api/capabilities/admin.interface.get", { data: {} });
+    const layout = await page.request.post(server.origin + "/workspace-api/capabilities/admin.interface.get", {
+      data: {},
+    });
     expect((await layout.json()).effective.pack).toBe("slack");
     await expect(page.locator(".md-skip-ai")).toContainText("Admin");
     await checkProviderChoices(page, server.origin, "en-US");
     await info.attach("skip-ai", { body: await page.screenshot(), contentType: "image/png" });
-    await page.route("**/capabilities/admin.setup.step.defer", route => route.abort(), { times: 1 });
+    await page.route("**/capabilities/admin.setup.step.defer", (route) => route.abort(), { times: 1 });
     await skip.click();
     await expect(page.getByRole("alert")).toBeVisible();
     await expect(skip).toBeEnabled();
@@ -152,7 +177,9 @@ test("Skip AI setup opens starter packs and keeps the selected layout without an
     await expect(packs).toBeVisible();
     await page.reload();
     await expect(packs).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "Steps of the set-up" })).not.toContainText(/Speech-to-text|Features, the few|Meet your Workspace Agent/);
+    await expect(page.getByRole("navigation", { name: "Steps of the set-up" })).not.toContainText(
+      /Speech-to-text|Features, the few|Meet your Workspace Agent/,
+    );
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
     await expect(page.getByRole("heading", { name: "Your workspace is ready" })).toBeVisible();
     await page.getByRole("button", { name: "Open the workspace" }).click();
@@ -167,15 +194,21 @@ test("Skip AI setup opens starter packs and keeps the selected layout without an
     await expect(skip).toBeVisible();
 
     await page.goto(server.origin + "/#/admin/p/console.interface");
-    await expect(page.getByTestId("interface-pack-card-google")).toHaveAccessibleName("Google Workspace Open apps from the grid in the top bar.");
-    await expect(page.getByTestId("interface-pack-card-slack")).toHaveAccessibleName("Slack Active Switch apps from the left sidebar.");
+    await expect(page.getByTestId("interface-pack-card-google")).toHaveAccessibleName(
+      "Google Workspace Open apps from the grid in the top bar.",
+    );
+    await expect(page.getByTestId("interface-pack-card-slack")).toHaveAccessibleName(
+      "Slack Active Switch apps from the left sidebar.",
+    );
     await expect(page.getByText("To choose which app opens first, go to Account › Start page.")).toBeVisible();
   } finally {
     await server.stop();
   }
 });
 
-test("after skipping AI, Admin verifies the provider, resumes suggested roles and records the first Copilot call", async ({ page }) => {
+test("after skipping AI, Admin verifies the provider, resumes suggested roles and records the first Copilot call", async ({
+  page,
+}) => {
   test.setTimeout(120_000);
   const server = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
@@ -227,9 +260,16 @@ test("after skipping AI, Admin verifies the provider, resumes suggested roles an
     await expect(dialog.getByRole("button", { name: "Enable recommended features" })).toBeVisible();
     await expect(dialog.getByRole("checkbox")).toHaveCount(0);
     await expect(header).toHaveCount(0);
-    expect((await read("models.feature.list")).features.some((feature: { enabled: boolean }) => feature.enabled)).toBe(false);
+    expect((await read("models.feature.list")).features.some((feature: { enabled: boolean }) => feature.enabled)).toBe(
+      false,
+    );
     await dialog.getByRole("button", { name: "Choose features myself" }).click();
-    await expect(dialog.getByRole("listitem").filter({ has: page.getByText("Copilot", { exact: true }) }).getByRole("checkbox")).toBeChecked();
+    await expect(
+      dialog
+        .getByRole("listitem")
+        .filter({ has: page.getByText("Copilot", { exact: true }) })
+        .getByRole("checkbox"),
+    ).toBeChecked();
     await dialog.getByRole("button", { name: "Select all on-demand", exact: true }).click();
     await expect(dialog.getByRole("button", { name: "Enable recommended features" })).toHaveCount(0);
     const selected = await dialog.getByRole("checkbox", { checked: true }).count();
@@ -246,12 +286,16 @@ test("after skipping AI, Admin verifies the provider, resumes suggested roles an
     await organizationSetup.focus();
     await organizationSetup.press("Enter");
     await expect(panel.getByText("What would you like to set up? You approve each change.")).toBeVisible();
-    await expect(panel.getByRole("button", { name: "Help me create groups and invite people from my list." })).toBeVisible();
+    await expect(
+      panel.getByRole("button", { name: "Help me create groups and invite people from my list." }),
+    ).toBeVisible();
     await panel.getByRole("button", { name: "Back", exact: true }).click();
     await expect(organizationSetup).toBeVisible();
     await header.click();
     await expect(panel).toBeHidden();
-    const enabled = (await read("models.feature.list")).features.filter((feature: { enabled: boolean }) => feature.enabled);
+    const enabled = (await read("models.feature.list")).features.filter(
+      (feature: { enabled: boolean }) => feature.enabled,
+    );
     expect(enabled).toHaveLength(selected);
     expect(enabled.every((feature: { runs: string }) => feature.runs === "asked")).toBe(true);
     await page.getByRole("tab", { name: "Usage" }).click();
@@ -266,7 +310,9 @@ test("after skipping AI, Admin verifies the provider, resumes suggested roles an
     await expect(header).toBeVisible();
     const navigation = page.locator(".ad-nav");
     await expect(navigation.locator('a[href="#/admin/p/copilot.setup"], a[href="#/admin/models"]')).toHaveCount(0);
-    await expect(navigation.getByRole("link", { name: "Shared agents", exact: true, includeHidden: true })).toHaveCount(1);
+    await expect(navigation.getByRole("link", { name: "Shared agents", exact: true, includeHidden: true })).toHaveCount(
+      1,
+    );
     await expect(page.getByRole("link", { name: "My preferences" })).toHaveAttribute("href", "#/agent/profile");
     const style = page.locator('[data-setting-key="copilot.profile.style"]');
     await expect(style).toContainText("Default · members can change");
@@ -278,7 +324,10 @@ test("after skipping AI, Admin verifies the provider, resumes suggested roles an
     await style.getByLabel("Lock reason").fill("Company style guide");
     await save.click();
     await expect(style).toContainText("Locked for everyone");
-    expect((await read("copilot.profile.read")).profile.items.style).toMatchObject({ value: "formal", locked: "Company style guide" });
+    expect((await read("copilot.profile.read")).profile.items.style).toMatchObject({
+      value: "formal",
+      locked: "Company style guide",
+    });
     await page.getByRole("tab", { name: "Employee assistants" }).click();
     await expect(page.getByRole("tab", { name: "Employee assistants", selected: true })).toBeVisible();
     await page.getByRole("tab", { name: "Organization settings", exact: true }).click();
@@ -292,9 +341,9 @@ test("after skipping AI, Admin verifies the provider, resumes suggested roles an
     await input.fill("Say hello");
     await input.press("Enter");
     await expect(panel.getByText("Hello from your assistant.", { exact: true })).toBeVisible({ timeout: 20_000 });
-    await expect.poll(() => read("models.usage.list"), { timeout: 20_000 }).toContainEqual(
-      expect.objectContaining({ use: "copilot.chat", model: "gpt-4.1", outcome: "done" }),
-    );
+    await expect
+      .poll(() => read("models.usage.list"), { timeout: 20_000 })
+      .toContainEqual(expect.objectContaining({ use: "copilot.chat", model: "gpt-4.1", outcome: "done" }));
     await header.click();
     await page.goto(admin + "/usage");
     await expect(page.getByRole("table", { name: "Usage" })).toContainText("copilot.chat");
@@ -314,14 +363,24 @@ test("The first language carries through the phone setup, AI skip and starter pa
     await page.goto(server.link);
     await page.getByRole("combobox", { name: "Your interface language", exact: true }).selectOption("zh-CN");
     await expect(page.getByRole("heading", { name: "选择工作区界面布局" })).toBeVisible();
-    await expect(page.getByTestId("setup-interface-pack-google")).toHaveAccessibleName("Google Workspace 从顶部的九宫格菜单打开应用。");
-    await expect(page.getByTestId("setup-interface-pack-slack")).toHaveAccessibleName("Slack 从左侧导航栏直接切换应用。");
-    await info.attach("initial-layout-zh", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
+    await expect(page.getByTestId("setup-interface-pack-google")).toHaveAccessibleName(
+      "Google Workspace 从顶部的九宫格菜单打开应用。",
+    );
+    await expect(page.getByTestId("setup-interface-pack-slack")).toHaveAccessibleName(
+      "Slack 从左侧导航栏直接切换应用。",
+    );
+    await info.attach("initial-layout-zh", {
+      body: await page.screenshot({ fullPage: true }),
+      contentType: "image/png",
+    });
     await page.getByTestId("setup-interface-continue").click();
     await expect(page.getByLabel("你的姓名")).toBeVisible();
     await expect(page.locator("form.setup-step select, form.setup-step details")).toHaveCount(0);
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-    await info.attach("simple-admin-zh", { body: await page.locator("form.setup-step").screenshot(), contentType: "image/png" });
+    await info.attach("simple-admin-zh", {
+      body: await page.locator("form.setup-step").screenshot(),
+      contentType: "image/png",
+    });
     await page.getByLabel("你的姓名").fill("Ada Lovelace");
     await page.getByLabel("你的电子邮件地址").fill("ada@example.com");
     const password = page.getByRole("button", { name: "改用密码" });
@@ -351,7 +410,10 @@ test("The first language carries through the phone setup, AI skip and starter pa
   }
 });
 
-test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what was installed once, a model is kept once it answered, and what is left is in Admin", async ({ page, browser }) => {
+test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what was installed once, a model is kept once it answered, and what is left is in Admin", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(240_000);
   const stub = await startModelStub();
   const server = await freshServer(WITH_AI, "embedded");
@@ -416,19 +478,35 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     expect(bounds?.width).toBe(112);
     expect(bounds?.height).toBe(112);
     await expect(page.getByLabel("Persona", { exact: true })).toBeVisible();
-    await test.info().attach("first-run-agent-wide", { body: await page.locator(".setup-frame").screenshot(), contentType: "image/png" });
+    await test.info().attach("first-run-agent-wide", {
+      body: await page.locator(".setup-frame").screenshot(),
+      contentType: "image/png",
+    });
     await page.setViewportSize({ width: 390, height: 844 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(face).toHaveAttribute("data-still", "true");
-    expect(await steps.getByRole("listitem").evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth))).toBe(true);
+    expect(
+      await steps
+        .getByRole("listitem")
+        .evaluateAll((items) => items.every((item) => item.scrollWidth <= item.clientWidth)),
+    ).toBe(true);
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-    await test.info().attach("first-run-agent-phone", { body: await page.locator(".setup-frame").screenshot(), contentType: "image/png" });
+    await test.info().attach("first-run-agent-phone", {
+      body: await page.locator(".setup-frame").screenshot(),
+      contentType: "image/png",
+    });
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.setViewportSize({ width: 1440, height: 900 });
     const readAgent = async () => {
-      const response = await page.request.post(server.origin + "/workspace-api/capabilities/copilot.agent.get", { data: {} });
+      const response = await page.request.post(server.origin + "/workspace-api/capabilities/copilot.agent.get", {
+        data: {},
+      });
       expect(response.ok()).toBe(true);
-      return response.json() as Promise<{ face: { shape: string; color: string; eyes: string }; firstFace: { shape: string }; version: number }>;
+      return response.json() as Promise<{
+        face: { shape: string; color: string; eyes: string };
+        firstFace: { shape: string };
+        version: number;
+      }>;
     };
     const initial = await readAgent();
     const different = initial.face.shape === "ghost" ? "star" : "ghost";
@@ -450,14 +528,18 @@ test("SUT-01, SUT-03, SUT-04, SUT-05, SUT-06: the link opens the steps of what w
     await expect(face).toHaveAttribute("data-shape", initial.firstFace.shape);
     await shape.selectOption(different);
     // Another caller changes the same identity while the preview is open. Its version survives the stale save.
-    const renamed = await page.request.post(server.origin + "/workspace-api/capabilities/copilot.agent.update", { data: { name: "Juniper Grove", expectedVersion: initial.version } });
+    const renamed = await page.request.post(server.origin + "/workspace-api/capabilities/copilot.agent.update", {
+      data: { name: "Juniper Grove", expectedVersion: initial.version },
+    });
     expect(renamed.ok()).toBe(true);
     await page.getByRole("button", { name: "Keep this identity and continue" }).click();
     await expect(page.getByRole("alert")).toContainText("changed since it was read");
     await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Juniper Grove");
     await expect(face).toHaveAttribute("data-shape", initial.face.shape);
     await shape.selectOption(different);
-    const red = page.getByRole("radiogroup", { name: "Color", exact: true }).getByRole("radio", { name: "Red", exact: true });
+    const red = page
+      .getByRole("radiogroup", { name: "Color", exact: true })
+      .getByRole("radio", { name: "Red", exact: true });
     const redColor = agentColors.find((entry) => entry.name === "red")!.value;
     await red.click();
     const eyes = page.getByRole("radio", { name: "Light eyes" });
@@ -518,7 +600,7 @@ test("SUT-06: one click enables ready AI features and keeps recording a separate
     await expect(consent).not.toBeChecked();
     await page.setViewportSize({ width: 390, height: 844 });
     await enable.scrollIntoViewIfNeeded();
-    expect(await offer.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    expect(await offer.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
     await enable.focus();
     await enable.press("Enter");
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible();
@@ -527,14 +609,19 @@ test("SUT-06: one click enables ready AI features and keeps recording a separate
       expect(result.ok()).toBeTruthy();
       return result.json();
     };
-    const { features } = await read("models.feature.list") as { features: { id: string; enabled: boolean; recommended: boolean }[] };
+    const { features } = (await read("models.feature.list")) as {
+      features: { id: string; enabled: boolean; recommended: boolean }[];
+    };
     for (const id of ["copilot.assistant", "minutes.meetings", "transcription.meetings"]) {
-      expect(features.find(feature => feature.id === id)?.enabled).toBe(true);
+      expect(features.find((feature) => feature.id === id)?.enabled).toBe(true);
     }
-    expect(features.some(feature => feature.recommended)).toBe(false);
-    const settings = await read("admin.setting.list", { scope: "organization" }) as { key: string; effective: { value: unknown } }[];
+    expect(features.some((feature) => feature.recommended)).toBe(false);
+    const settings = (await read("admin.setting.list", { scope: "organization" })) as {
+      key: string;
+      effective: { value: unknown };
+    }[];
     for (const key of ["recording.allowed", "recording.autoStart", "minutes.automatic"]) {
-      expect(settings.find(setting => setting.key === key)?.effective.value).toBe(false);
+      expect(settings.find((setting) => setting.key === key)?.effective.value).toBe(false);
     }
   } finally {
     await server.stop();
@@ -607,7 +694,9 @@ test("SET-010: the administrator can reveal and mask each password independently
   }
 });
 
-test("SET-053: an interrupted password setup keeps the chosen language separate from the organization", async ({ page }) => {
+test("SET-053: an interrupted password setup keeps the chosen language separate from the organization", async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   const server = await freshServer(CORE, "off", { WORKSPACE_I18N_DEFAULT_UI_LOCALE: "zh-CN" });
   try {
@@ -624,7 +713,7 @@ test("SET-053: an interrupted password setup keeps the chosen language separate 
     await expect(page.locator("form.setup-step select")).toHaveCount(1);
     // An older workspace server returns the packs without defaultLocale.
     let lists = 0;
-    await page.route("**/capabilities/organization.starterpack.list", async route => {
+    await page.route("**/capabilities/organization.starterpack.list", async (route) => {
       lists++;
       const response = await route.fetch();
       const body = await response.json();
@@ -663,7 +752,9 @@ test("SUT-02: with only Drive and Office the administrator can enter without set
   }
 });
 
-test("SUT-10: the first administrator creates the two samples without a model and opens both native editors", async ({ page }, testInfo) => {
+test("SUT-10: the first administrator creates the two samples without a model and opens both native editors", async ({
+  page,
+}, testInfo) => {
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features`, "embedded");
   try {
@@ -679,13 +770,14 @@ test("SUT-10: the first administrator creates the two samples without a model an
     const guide = samples.getByRole("link", { name: "Getting-started document" });
     const checklist = samples.getByRole("link", { name: "Setup checklist sheet" });
     await expect(guide).toBeVisible({ timeout: 30_000 });
-    const first = await guide.getAttribute("href"), second = await checklist.getAttribute("href");
+    const first = await guide.getAttribute("href"),
+      second = await checklist.getAttribute("href");
     expect(first).not.toEqual(second);
     await testInfo.attach("first-day-samples", { body: await page.screenshot(), contentType: "image/png" });
     const screen = page.viewportSize();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(checklist).toBeInViewport();
-    expect(await samples.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await samples.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     await testInfo.attach("first-day-phone", { body: await page.screenshot(), contentType: "image/png" });
     if (screen) await page.setViewportSize(screen);
     await guide.click();
@@ -721,14 +813,17 @@ test("SUT-10: the first administrator creates the two samples without a model an
     const remove = samples.getByRole("button", { name: "Move samples to Trash" });
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(remove).toBeInViewport();
-    await testInfo.attach("withdrawal-button-measurement", { body: JSON.stringify(await remove.boundingBox()), contentType: "application/json" });
+    await testInfo.attach("withdrawal-button-measurement", {
+      body: JSON.stringify(await remove.boundingBox()),
+      contentType: "application/json",
+    });
     await testInfo.attach("first-day-before-withdrawal", { body: await page.screenshot(), contentType: "image/png" });
     await remove.focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("status").filter({ hasText: "Samples removed from setup" })).toBeVisible();
     await expect(samples).toHaveCount(0);
     await testInfo.attach("first-day-after-withdrawal", { body: await page.screenshot(), contentType: "image/png" });
-    const loaded = page.waitForResponse(response => response.url().endsWith("/drive.samples.get") && response.ok());
+    const loaded = page.waitForResponse((response) => response.url().endsWith("/drive.samples.get") && response.ok());
     await page.reload();
     await loaded;
     await expect(samples).toHaveCount(0);
@@ -751,12 +846,16 @@ test("SET-023: a Drive-only server finishes setup without querying Office sample
   test.setTimeout(180_000);
   const server = await freshServer(`${CORE},files,drive`);
   const calls: string[] = [];
-  page.on("request", request => { if (request.url().includes("/drive.samples.")) calls.push(request.url()); });
+  page.on("request", (request) => {
+    if (request.url().includes("/drive.samples.")) calls.push(request.url());
+  });
   try {
     await page.goto(server.link, { waitUntil: "domcontentloaded" });
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "Workspace starter pack" })).toBeVisible({ timeout: 30_000 });
-    const listed = page.waitForResponse(response => response.url().endsWith("/workspace.module.list") && response.ok());
+    const listed = page.waitForResponse(
+      (response) => response.url().endsWith("/workspace.module.list") && response.ok(),
+    );
     await page.getByRole("button", { name: "Continue with Clean Slate" }).click();
     await listed;
     await expect(page.getByRole("region", { name: "Samples in My Drive" })).toHaveCount(0);
@@ -768,7 +867,9 @@ test("SET-023: a Drive-only server finishes setup without querying Office sample
   }
 });
 
-test("SUT-12: with reduced motion every step is still and complete; without it, steps turn into one another", async ({ page }) => {
+test("SUT-12: with reduced motion every step is still and complete; without it, steps turn into one another", async ({
+  page,
+}) => {
   test.setTimeout(180_000);
   const server = await freshServer();
   try {
@@ -828,10 +929,11 @@ test("NIT-04: first run explains unavailable capture on LAN HTTP, and asks for n
       await route.fulfill({ response });
     });
     await page.addInitScript(() => {
-      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = async () => {
-        document.documentElement.dataset.captureRequested = "true";
-        throw new Error("Setup must not request a camera or microphone.");
-      };
+      if (navigator.mediaDevices)
+        navigator.mediaDevices.getUserMedia = async () => {
+          document.documentElement.dataset.captureRequested = "true";
+          throw new Error("Setup must not request a camera or microphone.");
+        };
     });
     for (const origin of ["http://first-run.test", "https://first-run.test", server.origin]) {
       await page.goto(origin + "/#/setup");
@@ -848,27 +950,31 @@ test("NIT-04: first run explains unavailable capture on LAN HTTP, and asks for n
   }
 });
 
-test("setup defers other catalogs, lets a faster language win and retries a failed download (GAT-11)", async ({ page }) => {
+test("setup defers other catalogs, lets a faster language win and retries a failed download (GAT-11)", async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   const server = await freshServer(CORE);
   const requests: string[] = [];
-  page.on("request", request => {
+  page.on("request", (request) => {
     if (request.url().includes("/assets/")) requests.push(new URL(request.url()).pathname);
   });
   let release!: () => void;
-  const delayed = new Promise<void>(resolve => { release = resolve; });
+  const delayed = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   try {
-    await page.route("**/setup-ja-JP-*.json", async route => {
+    await page.route("**/setup-ja-JP-*.json", async (route) => {
       await delayed;
       await route.continue();
     });
-    await page.route("**/setup-fr-FR-*.json", route => route.fulfill({ status: 503 }), { times: 1 });
+    await page.route("**/setup-fr-FR-*.json", (route) => route.fulfill({ status: 503 }), { times: 1 });
     await page.goto(server.link);
     const select = page.locator(".setup-language select");
     const next = page.getByTestId("setup-interface-continue");
     const feedback = page.locator(".ow-language-progress");
     await expect(select).toHaveValue("en-US");
-    expect(requests.filter(path => path.includes("ja-JP"))).toEqual([]);
+    expect(requests.filter((path) => path.includes("ja-JP"))).toEqual([]);
     await page.getByTestId("setup-interface-pack-slack").click();
     await select.selectOption("ja-JP");
     await expect(feedback.getByRole("progressbar")).toHaveAccessibleName(/日本語/);
@@ -897,9 +1003,9 @@ test("setup defers other catalogs, lets a faster language win and retries a fail
     await expect(next).toContainText("Slack");
     await select.selectOption("ar-SA");
     await expect(page.locator("html")).toHaveAttribute("lang", "ar-SA");
-    expect(requests.filter(path => path.includes("ar-SA"))).toHaveLength(1);
-    expect(requests.filter(path => path.includes("fr-FR"))).toHaveLength(2);
-    expect(requests.some(path => /\/(ja-JP|fr-FR|ar-SA)-.*\.js$/.test(path))).toBe(false);
+    expect(requests.filter((path) => path.includes("ar-SA"))).toHaveLength(1);
+    expect(requests.filter((path) => path.includes("fr-FR"))).toHaveLength(2);
+    expect(requests.some((path) => /\/(ja-JP|fr-FR|ar-SA)-.*\.js$/.test(path))).toBe(false);
     expect(await page.evaluate(() => sessionStorage.getItem("ow:setup:language"))).toBe("ar-SA");
   } finally {
     release();

@@ -21,12 +21,16 @@ export function AuroraStage({ alive = false, intensity = "standard", grid = true
     intensity === "subtle" ? "atmo-aurora-subtle" : intensity === "vivid" ? "atmo-aurora-vivid" : "",
     alive ? "atmo-aurora-alive" : "",
     className ?? "",
-  ].filter(Boolean).join(" ");
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  return <div className={classes} aria-hidden="true">
-    {grid && <div className="atmo-aurora-grid"/>}
-    <div className="atmo-aurora-field atmo-aurora-field-a"/>
-    <div className="atmo-aurora-field atmo-aurora-field-b"/>
-    <div className="atmo-aurora-field atmo-aurora-field-c"/>
-  </div>;
+  return (
+    <div className={classes} aria-hidden="true">
+      {grid && <div className="atmo-aurora-grid" />}
+      <div className="atmo-aurora-field atmo-aurora-field-a" />
+      <div className="atmo-aurora-field atmo-aurora-field-b" />
+      <div className="atmo-aurora-field atmo-aurora-field-c" />
+    </div>
+  );
 }

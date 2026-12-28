@@ -1,4 +1,5 @@
-import { expect, test, type Page, type Response } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page, Response } from "@playwright/test";
 import { api, call, closeAccounts, make, PAGE, prepareAccounts, remove, visit } from "./support/accounts";
 import { menu, menuItem, row } from "./support/workspace";
 
@@ -10,11 +11,18 @@ import { menu, menuItem, row } from "./support/workspace";
  */
 
 // A picture of 8 by 8 red pixels.
-const RED = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4IyeHFTEMLQkAid1GAXiz9RcAAAAASUVORK5CYII=", "base64");
+const RED = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4IyeHFTEMLQkAid1GAXiz9RcAAAAASUVORK5CYII=",
+  "base64",
+);
 
 /** Waits for the bytes of the picture `name` read as a part of the document `unit`, as the editor draws it. */
-const drawn = (page: Page, name: string, unit: string) => page.waitForResponse((response: Response) =>
-  response.url().includes(`/universer-api/file/${name}/download?unitID=${unit}`) && response.status() === 200, { timeout: 60_000 });
+const drawn = (page: Page, name: string, unit: string) =>
+  page.waitForResponse(
+    (response: Response) =>
+      response.url().includes(`/universer-api/file/${name}/download?unitID=${unit}`) && response.status() === 200,
+    { timeout: 60_000 },
+  );
 
 /** Inserts the red picture through a menu path that opens the browser's file chooser, and answers the part's name. */
 async function insertPicture(page: Page, ...path: string[]) {
@@ -24,13 +32,18 @@ async function insertPicture(page: Page, ...path: string[]) {
   await (await chooser).setFiles({ name: "red.png", mimeType: "image/png", buffer: RED });
   const answer = await uploaded;
   expect(answer.status()).toBe(200);
-  return (await answer.json() as { FileId: string }).FileId;
+  return ((await answer.json()) as { FileId: string }).FileId;
 }
 
 const saved = (page: Page) => expect(page.locator(".save-status")).toContainText("Saved to Drive", { timeout: 60_000 });
-const partNames = async (page: Page, id: string) => (await call<{ name: string; size: number; mediaType: string }[]>(page, "drive.file.part.list", { id })).map((part) => part.name);
+const partNames = async (page: Page, id: string) =>
+  (await call<{ name: string; size: number; mediaType: string }[]>(page, "drive.file.part.list", { id })).map(
+    (part) => part.name,
+  );
 
-test("OD2-AT-17: a picture inserted in a Doc and a Sheet is a part of the file, renders after a reload and in a copy, for a viewer too, and not for someone without access", async ({ browser }) => {
+test("OD2-AT-17: a picture inserted in a Doc and a Sheet is a part of the file, renders after a reload and in a copy, for a viewer too, and not for someone without access", async ({
+  browser,
+}) => {
   test.setTimeout(300_000);
   const [hedy, ada, grace] = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const made: string[] = [];
@@ -43,7 +56,10 @@ test("OD2-AT-17: a picture inserted in a Doc and a Sheet is a part of the file, 
     // A Doc: Insert › Image › Upload from computer. The picture is uploaded for the document and kept as its part.
     await visit(hedy, `#/file/${doc}`);
     await saved(hedy);
-    await hedy.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+    await hedy
+      .locator(".univer-host canvas:visible")
+      .last()
+      .click({ position: { x: 320, y: 100 } });
     const inDoc = await insertPicture(hedy, "Insert", "Image", "Upload from computer");
     await saved(hedy);
     expect(await partNames(hedy, doc)).toEqual([inDoc]);
@@ -68,9 +84,11 @@ test("OD2-AT-17: a picture inserted in a Doc and a Sheet is a part of the file, 
     await visit(hedy, "#/files");
     await hedy.getByRole("radio", { name: "List layout" }).click();
     await row(hedy, `Site photos ${stamp}`).click({ button: "right" });
-    const copied = hedy.waitForResponse((response) => response.url().endsWith(`/files/${doc}/copy`) && response.request().method() === "POST");
+    const copied = hedy.waitForResponse(
+      (response) => response.url().endsWith(`/files/${doc}/copy`) && response.request().method() === "POST",
+    );
     await menuItem(hedy, "Make a copy").click();
-    const copy = (await (await copied).json() as { id: string }).id;
+    const copy = ((await (await copied).json()) as { id: string }).id;
     made.push(copy);
     await expect(row(hedy, `Copy of Site photos ${stamp}`)).toBeVisible();
     expect(await partNames(hedy, copy)).toEqual([inDoc]);
@@ -91,7 +109,9 @@ test("OD2-AT-17: a picture inserted in a Doc and a Sheet is a part of the file, 
       const refused = await grace.request.get(`${PAGE}/universer-api/${path}`);
       expect(refused.status()).toBe(403);
     }
-    expect((await grace.request.post(api("capabilities/drive.file.part.get"), { data: { id: doc, name: inDoc } })).ok()).toBe(false);
+    expect(
+      (await grace.request.post(api("capabilities/drive.file.part.get"), { data: { id: doc, name: inDoc } })).ok(),
+    ).toBe(false);
   } finally {
     for (const id of made) await remove(hedy, id).catch(() => undefined);
     await closeAccounts([hedy, ada, grace]);

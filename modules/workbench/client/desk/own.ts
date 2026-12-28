@@ -13,22 +13,23 @@ export interface Tones {
 }
 
 /** How bright a share of the picture is once the glass has lifted it, as `filter` does in desk.css. */
-export const lifted = (luma: number) => ((luma - .5) * .4 + .5) * 1.4;
+export const lifted = (luma: number) => ((luma - 0.5) * 0.4 + 0.5) * 1.4;
 
 const between = (low: number, value: number, high: number) => Math.min(high, Math.max(low, value));
 
 /** Reads brightness from pixels in the order red, green, blue, alpha, as a small canvas gives them. */
 export function tones(pixels: ArrayLike<number>): Tones {
   const luma: number[] = [];
-  for (let at = 0; at < pixels.length; at += 4) luma.push((.2126 * pixels[at] + .7152 * pixels[at + 1] + .0722 * pixels[at + 2]) / 255);
+  for (let at = 0; at < pixels.length; at += 4)
+    luma.push((0.2126 * pixels[at] + 0.7152 * pixels[at + 1] + 0.0722 * pixels[at + 2]) / 255);
   luma.sort((left, right) => left - right);
   const mean = luma.reduce((sum, each) => sum + each, 0) / luma.length;
-  const darkest = luma[Math.floor(luma.length * .02)];
+  const darkest = luma[Math.floor(luma.length * 0.02)];
   return {
     // Brings the middle of the picture to where the built-in ones have theirs.
-    dark: between(.35, (mean - .245) / (mean - .03), .78),
+    dark: between(0.35, (mean - 0.245) / (mean - 0.03), 0.78),
     // A card at least this bright looks clean over a dark picture, and the faintest words on it keep 4.5:1 from .87 on.
-    card: between(.62, (.885 - lifted(darkest)) / (1 - lifted(darkest)), .82),
+    card: between(0.62, (0.885 - lifted(darkest)) / (1 - lifted(darkest)), 0.82),
   };
 }
 

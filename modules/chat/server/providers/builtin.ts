@@ -1,10 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { SearchReplicas } from "@open-workspace/server-core/search-replicas";
-import { replicaCandidates } from "../search-replica.ts";
+import type { BlobStorage } from "@open-workspace/server-core/storage";
 import type { ChatProvider, ProviderEvent, ProviderMessage, ProviderState, RedactionDecision } from "../provider.ts";
-import { scopedWrite, type ChatRepository, type StoredProviderEvent } from "../repository.ts";
+import { scopedWrite } from "../repository.ts";
+import type { ChatRepository, StoredProviderEvent } from "../repository.ts";
+import { replicaCandidates } from "../search-replica.ts";
 
 /*
  * Built-in stateless Chat provider: keeps message bodies, edits, reactions, redactions and voice transcripts in the
@@ -29,7 +30,12 @@ const reactTxKey = (room: string, user: string, transaction: string) => `react:$
 
 function toProviderEvent(row: StoredProviderEvent): ProviderEvent | undefined {
   if (row.redactedAt !== undefined && row.type !== "redaction") return undefined;
-  const base = { room: row.room, eventId: row.eventId, at: row.at, ...(row.sender !== undefined ? { sender: row.sender } : {}) };
+  const base = {
+    room: row.room,
+    eventId: row.eventId,
+    at: row.at,
+    ...(row.sender !== undefined ? { sender: row.sender } : {}),
+  };
   if (row.type === "message") {
     const message = row.payload.message as ProviderMessage | undefined;
     return message ? { ...base, type: "message", message } : undefined;
@@ -41,7 +47,9 @@ function toProviderEvent(row: StoredProviderEvent): ProviderEvent | undefined {
   if (row.type === "transcript") {
     const message = row.payload.message as ProviderMessage | undefined;
     const language = typeof row.payload.language === "string" ? row.payload.language : undefined;
-    return message && row.target ? { ...base, type: "transcript", target: row.target, ...(language ? { language } : {}), message } : undefined;
+    return message && row.target
+      ? { ...base, type: "transcript", target: row.target, ...(language ? { language } : {}), message }
+      : undefined;
   }
   if (row.type === "reaction") {
     const emoji = typeof row.payload.emoji === "string" ? row.payload.emoji : undefined;
@@ -161,15 +169,26 @@ export function builtinChatProvider(options: BuiltinProviderOptions): ChatProvid
       const txKey = msgTxKey(room, subject, transaction);
       const stored = cloneMessage(message, true);
       // Voice uses its transcript. Ephemeral rooms never enter search (CHAT-161).
-      const searchText = stored.voice || room.startsWith(`${BUILTIN_ROOM_PREFIX}eph:`)
-        ? undefined : searchTextOf(stored.text, stored.linkPreview?.title);
+      const searchText =
+        stored.voice || room.startsWith(`${BUILTIN_ROOM_PREFIX}eph:`)
+          ? undefined
+          : searchTextOf(stored.text, stored.linkPreview?.title);
       const eventId = `$ow_${randomUUID()}`;
       const entry = {
-        workspace, room, eventId, txKey, sender: stored.app ? stored.app.connector : sender,
-        at: now(), payload: { message: stored }, ...(searchText ? { searchText } : {}),
+        workspace,
+        room,
+        eventId,
+        txKey,
+        sender: stored.app ? stored.app.connector : sender,
+        at: now(),
+        payload: { message: stored },
+        ...(searchText ? { searchText } : {}),
       };
-      const row = repository.orderedProviderMessage ? await repository.orderedProviderMessage(entry)
-        : await scopedWrite(repository, workspace, { kind: "stream", transaction: txKey }, store => store.appendProviderMessage(entry));
+      const row = repository.orderedProviderMessage
+        ? await repository.orderedProviderMessage(entry)
+        : await scopedWrite(repository, workspace, { kind: "stream", transaction: txKey }, (store) =>
+            store.appendProviderMessage(entry),
+          );
       const written = toProviderEvent(row);
       if (written?.type !== "message" || written.room !== room) {
         throw new WorkspaceError("conflict", "The sent message is no longer available.");
@@ -398,8 +417,10 @@ export function builtinChatProvider(options: BuiltinProviderOptions): ChatProvid
       if (!rooms.length || !tokens.length) return { hits: [] };
       const beforeSeq = next && /^\d+$/.test(next) ? Number(next) : undefined;
       const limit = SEARCH_PAGE_SIZE + 1;
-      const candidates = options.replicas && await replicaCandidates(options.replicas, { workspace, rooms, tokens, before: beforeSeq, limit });
-      const rows = candidates ?? await repository.searchProviderEvents(workspace, rooms, tokens, beforeSeq, limit);
+      const candidates =
+        options.replicas &&
+        (await replicaCandidates(options.replicas, { workspace, rooms, tokens, before: beforeSeq, limit }));
+      const rows = candidates ?? (await repository.searchProviderEvents(workspace, rooms, tokens, beforeSeq, limit));
       const hasMore = rows.length > SEARCH_PAGE_SIZE;
       const page = hasMore ? rows.slice(0, SEARCH_PAGE_SIZE) : rows;
       return {

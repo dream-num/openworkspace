@@ -1,11 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
-import { flowDslVersion, type FlowDocument, type FlowTask, type FlowTasks } from "@open-workspace/automation-contracts";
-import {
-  approvalFormFieldsOf,
-  type ApprovalChainNode,
-  type ApprovalChainSpec,
-  type ApprovalConditionExpr,
-  type ApprovalStepSpec,
+import { flowDslVersion } from "@open-workspace/automation-contracts";
+import type { FlowDocument, FlowTask, FlowTasks } from "@open-workspace/automation-contracts";
+import { approvalFormFieldsOf } from "@open-workspace/core/approvals";
+import type {
+  ApprovalChainNode,
+  ApprovalChainSpec,
+  ApprovalConditionExpr,
+  ApprovalStepSpec,
 } from "@open-workspace/core/approvals";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -21,9 +22,9 @@ import type {
 } from "@open-workspace/server-core/approvals";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Documents } from "@open-workspace/server-core/documents";
-import { workflowSchemaError } from "./schema.ts";
 import type { AutomationRepository, DocumentFlow, DocumentRun, RunWait } from "./repository.ts";
 import type { EngineStep, EngineStepResult, startRunner } from "./runner.ts";
+import { workflowSchemaError } from "./schema.ts";
 
 /*
  * Real Flows Engine execution for BP55 Approvals:
@@ -152,11 +153,13 @@ function compileStepTask(
               {
                 stopOnTerminal: {
                   when: '${ $context.lastOutcome == "declined" or $context.lastOutcome == "returned" or $context.lastOutcome == "withdrawn" or $context.lastOutcome == "expired" }',
+                  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                   then: "end",
                 },
               },
               {
                 continueChain: {
+                  // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
                   then: "continue",
                 },
               },
@@ -190,32 +193,36 @@ function compileNodes(nodes: readonly ApprovalChainNode[], counter: { n: number 
     for (const branch of node.branches) {
       const bodyName = safeTaskName(`path_${branch.id}`, counter);
       const whenExpr = `\${ ${compileApprovalCondition(branch.when)} }`;
+      // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
       switchCases.push({ [bodyName]: { when: whenExpr, then: bodyName } });
       const innerSteps = compileNodes(branch.steps, counter);
       branchBodies.push({
         [bodyName]: {
-          do: innerSteps.length ? innerSteps : [{ [safeTaskName("noop", counter)]: { set: { matchedBranch: branch.id } } }],
+          do: innerSteps.length
+            ? innerSteps
+            : [{ [safeTaskName("noop", counter)]: { set: { matchedBranch: branch.id } } }],
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
           then: "exit",
           metadata: { label: branch.label, branchId: branch.id },
         } as FlowTask,
       });
     }
 
+    // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
     switchCases.push({ [defaultBodyName]: { then: defaultBodyName } });
     const defaultCompiled = compileNodes(node.defaultSteps ?? [], counter);
     branchBodies.push({
       [defaultBodyName]: {
-        do: defaultCompiled.length ? defaultCompiled : [{ [safeTaskName("defaultNoop", counter)]: { set: { matchedBranch: "default" } } }],
+        do: defaultCompiled.length
+          ? defaultCompiled
+          : [{ [safeTaskName("defaultNoop", counter)]: { set: { matchedBranch: "default" } } }],
         metadata: { label: "Default" },
       } as FlowTask,
     });
 
     out.push({
       [wrapperName]: {
-        do: [
-          { [switchName]: { switch: switchCases } as FlowTask },
-          ...branchBodies,
-        ],
+        do: [{ [switchName]: { switch: switchCases } as FlowTask }, ...branchBodies],
         metadata: { label: node.label ?? "Conditional branch", branchSpecId: node.id },
       } as FlowTask,
     });
@@ -228,20 +235,27 @@ function compileNodes(nodes: readonly ApprovalChainNode[], counter: { n: number 
  * with a `form.submitted` starter, real conditional `switch` branches, and `automation.approvals.step` wait tasks.
  */
 export function compileApprovalTemplateFlow(workspaceId: string, input: SyncTemplateFlowInput): FlowDocument {
-  const safeName = `approval-${input.slug}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || "approval-flow";
+  const safeName =
+    `approval-${input.slug}`
+      .toLowerCase()
+      .replace(/[^a-z0-9-]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 64) || "approval-flow";
   const counter = { n: 0 };
 
   let chainTasks: FlowTasks;
   if (input.chainSpec?.nodes?.length) {
     chainTasks = compileNodes(input.chainSpec.nodes, counter);
   } else {
-    const fallbackSpecs: ApprovalStepSpec[] = (input.stepLabels.length ? input.stepLabels : ["Approval step"]).map((label, idx) => ({
-      kind: "step",
-      id: `step-${idx + 1}`,
-      label,
-      mode: "any_one",
-      target: { kind: "template_admins" },
-    }));
+    const fallbackSpecs: ApprovalStepSpec[] = (input.stepLabels.length ? input.stepLabels : ["Approval step"]).map(
+      (label, idx) => ({
+        kind: "step",
+        id: `step-${idx + 1}`,
+        label,
+        mode: "any_one",
+        target: { kind: "template_admins" },
+      }),
+    );
     chainTasks = compileNodes(fallbackSpecs, counter);
   }
 
@@ -317,8 +331,17 @@ export interface ApprovalFlowEngineOptions {
   runner: Pick<ReturnType<typeof startRunner>, "start" | "wake">;
   documents?: Documents;
   flows: {
-    create(definition: FlowDocument, name: string | undefined, context: ExecutionContext): Promise<{ id: string; draftRevision: number }>;
-    update(id: string, definition: FlowDocument, expectedRevision: number, context: ExecutionContext): Promise<{ id: string; draftRevision: number }>;
+    create(
+      definition: FlowDocument,
+      name: string | undefined,
+      context: ExecutionContext,
+    ): Promise<{ id: string; draftRevision: number }>;
+    update(
+      id: string,
+      definition: FlowDocument,
+      expectedRevision: number,
+      context: ExecutionContext,
+    ): Promise<{ id: string; draftRevision: number }>;
   };
   durableCapabilities: Capability[];
   waitDays(workspace: string): Promise<number>;
@@ -349,7 +372,8 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
       cli: "Approval step waits execute inside approval template flows run by the Flows engine. Use ows approvals commands from the CLI.",
     },
     acts: [{ act: "edit", resource: "automation.run" }],
-    description: "Pauses an approval template flow run at a human approval step until the step is decided, returned, auto-passed, withdrawn, or expired, then resumes the run with the outcome.",
+    description:
+      "Pauses an approval template flow run at a human approval step until the step is decided, returned, auto-passed, withdrawn, or expired, then resumes the run with the outcome.",
     input: {
       type: "object",
       required: ["requestId", "stepId", "stepSpecId", "label"],
@@ -379,7 +403,10 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
   const stepCapability: Capability = {
     definition: stepDefinition,
     run: () => {
-      throw new WorkspaceError("unsupported", "Approval workflow steps run inside approval template flows on the Flows engine.");
+      throw new WorkspaceError(
+        "unsupported",
+        "Approval workflow steps run inside approval template flows on the Flows engine.",
+      );
     },
   };
 
@@ -401,9 +428,10 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
     if (!wait) {
       const meta = wfInput.stepMetaById?.[stepId];
       const maxWaitMs = (await waitDays(run.workspace)) * DAY_MS;
-      const until = typeof meta?.dueAt === "number" && meta.dueAt > now()
-        ? Math.min(meta.dueAt, now() + maxWaitMs)
-        : now() + maxWaitMs;
+      const until =
+        typeof meta?.dueAt === "number" && meta.dueAt > now()
+          ? Math.min(meta.dueAt, now() + maxWaitMs)
+          : now() + maxWaitMs;
       const approvers = (meta?.assignedUserIds ?? []).map((id) => ({ id }));
       const made: RunWait = {
         id: randomUUID(),
@@ -462,14 +490,18 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
     const definition = compileApprovalTemplateFlow(ctx.workspace, input);
     const schemaProblem = workflowSchemaError(definition);
     if (schemaProblem) {
-      throw new WorkspaceError("invalid_input", `Compiled approval flow is invalid at ${schemaProblem.pointer}: ${schemaProblem.message}`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Compiled approval flow is invalid at ${schemaProblem.pointer}: ${schemaProblem.message}`,
+      );
     }
 
     // Always store compiled approval template flows as internal repository-backed flows (`approval-flow:<templateId>`),
     // never as user-shareable Drive files, so Drive sharing/trashing cannot leak private approval runs or disrupt in-flight runs.
-    const flowId = input.existingFlowId && input.existingFlowId.startsWith("approval-flow:")
-      ? input.existingFlowId
-      : `approval-flow:${input.templateId}`;
+    const flowId =
+      input.existingFlowId && input.existingFlowId.startsWith("approval-flow:")
+        ? input.existingFlowId
+        : `approval-flow:${input.templateId}`;
     const existingFlow = await repository.documentFlow(ctx.workspace, flowId);
     const existingRevs = await repository.revisions(ctx.workspace, flowId);
     const nextRevision = (existingRevs[0]?.revision ?? 0) + 1;
@@ -525,9 +557,8 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
     },
 
     async startApprovalRun(ctx, input: StartApprovalRunInput) {
-      let flowId = input.flowId && input.flowId.startsWith("approval-flow:")
-        ? input.flowId
-        : `approval-flow:${input.templateId}`;
+      let flowId =
+        input.flowId && input.flowId.startsWith("approval-flow:") ? input.flowId : `approval-flow:${input.templateId}`;
       let flow = await repository.documentFlow(ctx.workspace, flowId);
       let revisions = flow ? await repository.revisions(ctx.workspace, flowId) : [];
 
@@ -535,7 +566,9 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
       // or compile & persist a new revision if missing.
       const wantedDigest = input.chainSpec ? chainDigestOf(input.chainSpec) : undefined;
       let matchedRevision = revisions.find((rev) => {
-        const meta = rev.definition.document?.metadata as { templateVersion?: number; chainDigest?: string } | undefined;
+        const meta = rev.definition.document?.metadata as
+          | { templateVersion?: number; chainDigest?: string }
+          | undefined;
         if (meta?.templateVersion !== input.templateVersion) return false;
         return !wantedDigest || meta.chainDigest === wantedDigest;
       });
@@ -598,7 +631,7 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
         state: "queued",
         at: now(),
         // A returned request that is sent again has new steps and needs a run of its own.
-        event: ["approval", input.requestId, ...input.steps.slice(0, 1).map(step => step.stepId)].join(":"),
+        event: ["approval", input.requestId, ...input.steps.slice(0, 1).map((step) => step.stepId)].join(":"),
         correlationId: ctx.correlationId ?? ctx.requestId,
         actor: runActor,
         input: workflowInput,
@@ -664,13 +697,15 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
         if (!run || ["done", "failed", "cancelled"].includes(run.state)) {
           return { inserted: false };
         }
-        const wfInput = (run.input && typeof run.input === "object" ? run.input : {}) as Partial<ApprovalRunWorkflowInput>;
+        const wfInput = (
+          run.input && typeof run.input === "object" ? run.input : {}
+        ) as Partial<ApprovalRunWorkflowInput>;
         const nextStepsBySpecId: Record<string, string[]> = {};
         for (const [k, list] of Object.entries(wfInput.stepsBySpecId ?? {})) {
           nextStepsBySpecId[k] = [...list];
         }
         const nextStepMetaById: ApprovalRunWorkflowInput["stepMetaById"] = {
-          ...(wfInput.stepMetaById ?? {}),
+          ...wfInput.stepMetaById,
           [input.step.stepId]: {
             label: input.step.label,
             assignedUserIds: input.step.assignedUserIds,
@@ -701,11 +736,13 @@ export function createApprovalFlowEngine(options: ApprovalFlowEngineOptions): {
         }
 
         // The run may be under way, so leave how it stands to the runner.
-        return { inserted: await store.setDocumentRunInput(ctx.workspace, run.id, {
-          ...wfInput,
-          stepsBySpecId: nextStepsBySpecId,
-          stepMetaById: nextStepMetaById,
-        }) };
+        return {
+          inserted: await store.setDocumentRunInput(ctx.workspace, run.id, {
+            ...wfInput,
+            stepsBySpecId: nextStepsBySpecId,
+            stepMetaById: nextStepMetaById,
+          }),
+        };
       });
     },
 

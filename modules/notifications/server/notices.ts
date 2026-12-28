@@ -2,8 +2,16 @@ import { createHash, randomUUID } from "node:crypto";
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { noticeChannels, type NoticeAudience, type NoticeChannel, type NoticeRequest, type NoticeView, type NotificationUrgency } from "@open-workspace/core/notification";
-import { holdToConfirmed, verifiedConfirmationOf, type Capability, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
+import { noticeChannels } from "@open-workspace/core/notification";
+import type {
+  NoticeAudience,
+  NoticeChannel,
+  NoticeRequest,
+  NoticeView,
+  NotificationUrgency,
+} from "@open-workspace/core/notification";
+import { holdToConfirmed, verifiedConfirmationOf } from "@open-workspace/server-core/capabilities";
+import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
 import { moduleMessages } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
@@ -34,56 +42,135 @@ const BATCH = 200;
 const LIST_DEFAULT = 20;
 const LIST_MOST = 100;
 
-const all = { version: 1, module: "notifications", channels: ["http", "mcp", "cli", "automation"], execution: "inline" } as const;
-const answer = (properties: Record<string, JsonSchema>, required: string[] = Object.keys(properties)): JsonSchema => ({ type: "object", required, properties });
+const all = {
+  version: 1,
+  module: "notifications",
+  channels: ["http", "mcp", "cli", "automation"],
+  execution: "inline",
+} as const;
+const answer = (properties: Record<string, JsonSchema>, required: string[] = Object.keys(properties)): JsonSchema => ({
+  type: "object",
+  required,
+  properties,
+});
 
 const audienceSchema: JsonSchema = {
-  type: "object", required: ["kind"], additionalProperties: false,
-  description: "Who it is for: everyone in the organization (its members, not its guests), a group with the groups it holds, or one person.",
+  type: "object",
+  required: ["kind"],
+  additionalProperties: false,
+  description:
+    "Who it is for: everyone in the organization (its members, not its guests), a group with the groups it holds, or one person.",
   properties: {
     kind: { type: "string", enum: ["organization", "group", "person"] },
-    id: { type: "string", description: "The group, as organization.group.list gives it, or the person's user id. Not for organization." },
+    id: {
+      type: "string",
+      description: "The group, as organization.group.list gives it, or the person's user id. Not for organization.",
+    },
   },
 };
-const reviewedAudienceSchema = answer({ kind: { type: "string", enum: ["organization", "group", "person"] }, id: { type: "string" }, name: { type: "string", description: "The group's or the person's name when it was sent." } }, ["kind"]);
-const noticeSchema: JsonSchema = answer({
-  id: { type: "string" },
-  audience: reviewedAudienceSchema,
-  title: { type: "string" }, text: { type: "string" },
-  channels: { type: "array", items: { type: "string", enum: [...noticeChannels] } }, urgency: { type: "string", enum: ["normal", "high"] },
-  author: answer({ id: { type: "string" }, name: { type: "string" } }), createdAt: { type: "integer" },
-  state: { type: "string", enum: ["sending", "sent", "failed"] }, recipients: { type: "integer", description: "How many people were told." },
-  sentAt: { type: "integer" }, detail: { type: "string", description: "Why it failed." },
-}, ["id", "audience", "title", "text", "channels", "urgency", "author", "createdAt", "state"]);
+const reviewedAudienceSchema = answer(
+  {
+    kind: { type: "string", enum: ["organization", "group", "person"] },
+    id: { type: "string" },
+    name: { type: "string", description: "The group's or the person's name when it was sent." },
+  },
+  ["kind"],
+);
+const noticeSchema: JsonSchema = answer(
+  {
+    id: { type: "string" },
+    audience: reviewedAudienceSchema,
+    title: { type: "string" },
+    text: { type: "string" },
+    channels: { type: "array", items: { type: "string", enum: [...noticeChannels] } },
+    urgency: { type: "string", enum: ["normal", "high"] },
+    author: answer({ id: { type: "string" }, name: { type: "string" } }),
+    createdAt: { type: "integer" },
+    state: { type: "string", enum: ["sending", "sent", "failed"] },
+    recipients: { type: "integer", description: "How many people were told." },
+    sentAt: { type: "integer" },
+    detail: { type: "string", description: "Why it failed." },
+  },
+  ["id", "audience", "title", "text", "channels", "urgency", "author", "createdAt", "state"],
+);
 
 const definitions = {
   send: {
-    ...all, id: "notifications.notice.send", kind: "command", effect: "external", idempotent: false, openWorld: true, requires: { scopes: ["write"] },
+    ...all,
+    id: "notifications.notice.send",
+    kind: "command",
+    effect: "external",
+    idempotent: false,
+    openWorld: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "notify", resource: "notifications.notice", reaches: ["people", "outside"] }],
-    description: "Sends a notice from the organization's administrators to everyone in the organization, a group or one person: in their notifications behind the bell, on their phones and by mail, as chosen. Written once in one language; each reader gets the words around it in theirs. Answers the notice, which notifications.notice.list shows as it is sent. For administrators.",
+    description:
+      "Sends a notice from the organization's administrators to everyone in the organization, a group or one person: in their notifications behind the bell, on their phones and by mail, as chosen. Written once in one language; each reader gets the words around it in theirs. Answers the notice, which notifications.notice.list shows as it is sent. For administrators.",
     input: {
-      type: "object", required: ["audience", "title", "text", "channels"], additionalProperties: false,
+      type: "object",
+      required: ["audience", "title", "text", "channels"],
+      additionalProperties: false,
       properties: {
         audience: audienceSchema,
-        expectedReview: { type: "string", description: "The exact draft and recipient snapshot from notifications.notice.preview." },
+        expectedReview: {
+          type: "string",
+          description: "The exact draft and recipient snapshot from notifications.notice.preview.",
+        },
         title: { type: "string", minLength: 1, maxLength: 200, description: "What the notice is about, in a line." },
         text: { type: "string", minLength: 1, maxLength: 5000, description: "The notice itself, as plain text." },
-        channels: { type: "array", minItems: 1, uniqueItems: true, items: { type: "string", enum: [...noticeChannels] }, description: "bell: in the person's notifications; push: to their phones; mail: to their address, where the organization sends mail." },
-        urgency: { type: "string", enum: ["normal", "high"], description: "high wakes phones, as a direct message does." },
+        channels: {
+          type: "array",
+          minItems: 1,
+          uniqueItems: true,
+          items: { type: "string", enum: [...noticeChannels] },
+          description:
+            "bell: in the person's notifications; push: to their phones; mail: to their address, where the organization sends mail.",
+        },
+        urgency: {
+          type: "string",
+          enum: ["normal", "high"],
+          description: "high wakes phones, as a direct message does.",
+        },
       },
-      examples: [{ audience: { kind: "organization" }, title: "Office closed on Friday", text: "The office is closed on Friday for maintenance. Please work from home.", channels: ["bell", "mail"] }],
+      examples: [
+        {
+          audience: { kind: "organization" },
+          title: "Office closed on Friday",
+          text: "The office is closed on Friday for maintenance. Please work from home.",
+          channels: ["bell", "mail"],
+        },
+      ],
     },
     output: noticeSchema,
   },
   list: {
-    ...all, id: "notifications.notice.list", kind: "query", effect: "none", idempotent: true, openWorld: false, requires: { scopes: ["read"] },
+    ...all,
+    id: "notifications.notice.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    openWorld: false,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "notifications.notice" }],
-    description: "Lists the notices the organization's administrators sent, newest first, with who each was for, where it showed, and how many people were told. Pass `next` as `before` to read on. For administrators.",
+    description:
+      "Lists the notices the organization's administrators sent, newest first, with who each was for, where it showed, and how many people were told. Pass `next` as `before` to read on. For administrators.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        id: { type: "string", minLength: 1, maxLength: 128, description: "Look up one of your own notices by the id returned at preview, independently of the recent list." },
-        limit: { type: "integer", minimum: 1, maximum: LIST_MOST, description: "How many to answer with; 20 unless said." },
+        id: {
+          type: "string",
+          minLength: 1,
+          maxLength: 128,
+          description:
+            "Look up one of your own notices by the id returned at preview, independently of the recent list.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: LIST_MOST,
+          description: "How many to answer with; 20 unless said.",
+        },
         before: { type: "string", description: "A notice's id: answer the older ones." },
       },
     },
@@ -102,8 +189,9 @@ export interface NoticeOptions {
   now?(): number;
 }
 
-const administers = (context: ExecutionContext) => context.role === "owner" || context.role === "admin" || context.scopes.includes("admin");
-const messages = moduleMessages(english, { "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+const administers = (context: ExecutionContext) =>
+  context.role === "owner" || context.role === "admin" || context.scopes.includes("admin");
+const messages = moduleMessages(english, { "zh-CN": chinese }, (locale) => import(`./locales/${locale}.ts`));
 const failures = {
   upgrade: "notifications.notice.delivery.upgrade",
   audience: "notifications.notice.delivery.audience",
@@ -114,7 +202,7 @@ const failures = {
 
 function viewOf(notice: StoredNotice, t: Awaited<ReturnType<typeof messages>>): NoticeView {
   const { workspace: _workspace, ...view } = notice;
-  const reason = Object.values(failures).find(id => id === notice.detail || english[id] === notice.detail);
+  const reason = Object.values(failures).find((id) => id === notice.detail || english[id] === notice.detail);
   if (reason) view.detail = t(reason);
   return view;
 }
@@ -124,27 +212,38 @@ function progress(notice: StoredNotice, checkpoint: unknown) {
   return Math.max(notice.recipients ?? 0, saved && Number.isSafeInteger(saved) ? saved : 0);
 }
 
-interface Member { userId: string; role?: string; state?: string }
-interface GroupMember { kind: "user" | "group"; id: string }
+interface Member {
+  userId: string;
+  role?: string;
+  state?: string;
+}
+interface GroupMember {
+  kind: "user" | "group";
+  id: string;
+}
 
 export function noticeCapabilities(options: NoticeOptions): Capability[] {
   const { service, repository, tasks, events } = options;
   const now = options.now ?? Date.now;
   const guard = (context: ExecutionContext) => {
-    if (!administers(context)) throw new WorkspaceError("forbidden", "Only the organization's administrators send notices.");
+    if (!administers(context))
+      throw new WorkspaceError("forbidden", "Only the organization's administrators send notices.");
   };
 
   /** Runs one of the directory's capabilities as the administrator: they read what they may see, and nothing more. */
   async function directory<T>(id: string, input: object, context: ExecutionContext): Promise<T> {
     const registry = options.registry?.();
-    if (!registry) throw new WorkspaceError("not_configured", "This server has no directory to find the people a notice is for.");
-    return await registry.execute(id, input, context) as T;
+    if (!registry)
+      throw new WorkspaceError("not_configured", "This server has no directory to find the people a notice is for.");
+    return (await registry.execute(id, input, context)) as T;
   }
 
   /** Who a notice is for, by user id: active people, a group with the groups it holds, once each. */
   async function people(audience: NoticeAudience, context: ExecutionContext): Promise<string[]> {
     const members = await directory<Member[]>("organization.member.list", {}, context);
-    const active = new Map(members.filter((member) => (member.state ?? "active") === "active").map((member) => [member.userId, member.role]));
+    const active = new Map(
+      members.filter((member) => (member.state ?? "active") === "active").map((member) => [member.userId, member.role]),
+    );
     if (audience.kind === "person") return active.has(audience.id) ? [audience.id] : [];
     if (audience.kind === "organization") return [...active].filter(([, role]) => role !== "guest").map(([id]) => id);
     const found = new Set<string>();
@@ -162,51 +261,83 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
   }
 
   /** The group's or the person's name, to say in the list of notices whom it was for. */
-  async function named(audience: NoticeAudience, context: ExecutionContext): Promise<NoticeAudience & { name?: string }> {
+  async function named(
+    audience: NoticeAudience,
+    context: ExecutionContext,
+  ): Promise<NoticeAudience & { name?: string }> {
     if (audience.kind === "organization") return audience;
     if (audience.kind === "person") {
-      const roles = options.memberships?.roles && await options.memberships.roles(context.workspace, [audience.id]);
-      if (roles && !roles.has(audience.id)) throw new WorkspaceError("not_found", "That person is not a member of this organization.", { detail: { fields: ["audience.id"] } });
+      const roles = options.memberships?.roles && (await options.memberships.roles(context.workspace, [audience.id]));
+      if (roles && !roles.has(audience.id))
+        throw new WorkspaceError("not_found", "That person is not a member of this organization.", {
+          detail: { fields: ["audience.id"] },
+        });
       const person = (await options.memberships?.people(context.workspace, [audience.id]))?.[0];
       return { ...audience, ...(person ? { name: person.name } : {}) };
     }
     const groups = await directory<{ id: string; name: string }[]>("organization.group.list", {}, context);
     const group = groups.find((entry) => entry.id === audience.id);
-    if (!group) throw new WorkspaceError("not_found", "This organization has no such group.", { detail: { fields: ["audience.id"] } });
+    if (!group)
+      throw new WorkspaceError("not_found", "This organization has no such group.", {
+        detail: { fields: ["audience.id"] },
+      });
     return { ...audience, name: group.name };
   }
 
   async function review(request: NoticeRequest, context: ExecutionContext, members?: string[]) {
     guard(context);
     const audience = request.audience;
-    if (audience.kind !== "organization" && !audience.id) throw new WorkspaceError("invalid_input", "Choose a recipient.");
+    if (audience.kind !== "organization" && !audience.id)
+      throw new WorkspaceError("invalid_input", "Choose a recipient.");
     const target = await named(audience, context);
-    const recipients = members ?? await people(audience, context);
-    if (!recipients.length) throw new WorkspaceError("invalid_input", "The selected audience has no active recipients.");
-    const digest = createHash("sha256").update(JSON.stringify([context.workspace, context.actor.id, target.kind,
-      target.kind === "organization" ? null : target.id, target.name, recipients.sort(), noticeChannels.filter(channel => request.channels.includes(channel)),
-      request.title.trim(), request.text.trim(), request.urgency ?? "normal"])).digest("hex");
+    const recipients = members ?? (await people(audience, context));
+    if (!recipients.length)
+      throw new WorkspaceError("invalid_input", "The selected audience has no active recipients.");
+    const digest = createHash("sha256")
+      .update(
+        JSON.stringify([
+          context.workspace,
+          context.actor.id,
+          target.kind,
+          target.kind === "organization" ? null : target.id,
+          target.name,
+          recipients.sort(),
+          noticeChannels.filter((channel) => request.channels.includes(channel)),
+          request.title.trim(),
+          request.text.trim(),
+          request.urgency ?? "normal",
+        ]),
+      )
+      .digest("hex");
     return { audience: target, count: recipients.length, digest };
   }
 
   // A browser may lose the send response. Give it an exact lookup key before submission.
   // Never use a client-supplied id as the primary key of a notice or task.
   function noticeId(context: ExecutionContext, submission: string) {
-    return createHash("sha256").update(JSON.stringify([NOTICE_SEND, context.workspace, context.actor.id, submission])).digest("hex");
+    return createHash("sha256")
+      .update(JSON.stringify([NOTICE_SEND, context.workspace, context.actor.id, submission]))
+      .digest("hex");
   }
 
   function reviewedDraft(digest: string, submission: string) {
-    return createHash("sha256").update(JSON.stringify([digest, submission])).digest("hex");
+    return createHash("sha256")
+      .update(JSON.stringify([digest, submission]))
+      .digest("hex");
   }
 
   function resolved(snapshot: Awaited<ReturnType<typeof review>>) {
-    return { shown: { audience: (snapshot.audience.name ?? snapshot.audience.kind) + " (" + snapshot.count + ")" }, bound: { digest: snapshot.digest } };
+    return {
+      shown: { audience: (snapshot.audience.name ?? snapshot.audience.kind) + " (" + snapshot.count + ")" },
+      bound: { digest: snapshot.digest },
+    };
   }
 
   // Older tasks had independent ids. A suspension can cancel either version before run() starts.
   events?.subscribe({
-    name: "notifications.noticeStopped", types: ["workspace.task.failed", "workspace.task.cancelled"],
-    wants: event => (event.data as { kind?: string }).kind === NOTICE_SEND && !!event.subject,
+    name: "notifications.noticeStopped",
+    types: ["workspace.task.failed", "workspace.task.cancelled"],
+    wants: (event) => (event.data as { kind?: string }).kind === NOTICE_SEND && !!event.subject,
     async handle(event) {
       if (!event.subject) return;
       const task = await tasks.stoppedTask(event.subject, event.workspace, NOTICE_SEND);
@@ -215,14 +346,27 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
       if (typeof id !== "string") return;
       const notice = await repository.notice(event.workspace, id);
       if (notice?.state !== "sending" || task.actorId !== notice.author.id) return;
-      await repository.putNotice({ ...notice, state: "failed", recipients: progress(notice, task.checkpoint),
-        detail: task.state === "cancelled" ? failures.cancelled : failures.stopped });
+      await repository.putNotice({
+        ...notice,
+        state: "failed",
+        recipients: progress(notice, task.checkpoint),
+        detail: task.state === "cancelled" ? failures.cancelled : failures.stopped,
+      });
     },
   });
 
-  tasks.defineQueue({ name: NOTICE_QUEUE, concurrency: 2, timeoutMs: 10 * 60_000, maxWaiting: 100_000, maxWaitingPerOrganization: 1_000, organizationShare: 1 });
+  tasks.defineQueue({
+    name: NOTICE_QUEUE,
+    concurrency: 2,
+    timeoutMs: 10 * 60_000,
+    maxWaiting: 100_000,
+    maxWaitingPerOrganization: 1_000,
+    organizationShare: 1,
+  });
   tasks.define({
-    kind: NOTICE_SEND, queue: NOTICE_QUEUE, maxAttempts: 5,
+    kind: NOTICE_SEND,
+    queue: NOTICE_QUEUE,
+    maxAttempts: 5,
     description: "Tells everyone an administrator's notice is for, as they chose to be told, in batches.",
     async run(input: { notice: string; digest?: string }, run) {
       const { context } = run;
@@ -236,7 +380,10 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
         throw new WorkspaceError("forbidden", english[failures.upgrade]);
       }
       try {
-        const organization = await directory<{ name: string }>("organization.organization.get", {}, context).then((found) => found.name, () => context.workspace);
+        const organization = await directory<{ name: string }>("organization.organization.get", {}, context).then(
+          (found) => found.name,
+          () => context.workspace,
+        );
         const recipients = await people(notice.audience, context);
         const reviewed = await review(notice, context, recipients);
         const changed = () => new WorkspaceError("forbidden", english[failures.audience]);
@@ -244,21 +391,38 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
         // Check each remaining batch without reloading the whole organization. Nested groups also need a fresh expansion.
         for (let at = 0; at < recipients.length; at += BATCH) {
           const batch = recipients.slice(at, at + BATCH);
-          if (at && notice.audience.kind === "group" && (await review(notice, context)).digest !== input.digest) throw changed();
-          const roles = await options.memberships?.roles?.(context.workspace, [...new Set([notice.author.id, ...batch])]);
+          if (at && notice.audience.kind === "group" && (await review(notice, context)).digest !== input.digest)
+            throw changed();
+          const roles = await options.memberships?.roles?.(context.workspace, [
+            ...new Set([notice.author.id, ...batch]),
+          ]);
           const role = roles?.get(notice.author.id);
           if (!context.scopes.includes("admin") && role !== "admin" && role !== "owner") {
             throw new WorkspaceError("forbidden", english[failures.author]);
           }
-          if (roles && batch.some(id => !roles.has(id) || (notice.audience.kind === "organization" && roles.get(id) === "guest"))) throw changed();
+          if (
+            roles &&
+            batch.some((id) => !roles.has(id) || (notice.audience.kind === "organization" && roles.get(id) === "guest"))
+          )
+            throw changed();
           run.signal.throwIfAborted();
-          const result = await service.notify(context, {
-            recipients: batch, includeActor: true, actor: notice.author.id, app: NOTICE_APP, category: "notice", key: `notice:${notice.id}`,
-            urgency: notice.urgency, link: "/#/notifications",
-            title: { id: "notifications.notice.title", params: { organization, title: notice.title } },
-            body: { id: "notifications.notice.body", params: { text: notice.text } },
-            ...(notice.channels.includes("mail") ? { mail: {} } : {}),
-          }, { list: notice.channels.includes("bell"), push: notice.channels.includes("push") });
+          const result = await service.notify(
+            context,
+            {
+              recipients: batch,
+              includeActor: true,
+              actor: notice.author.id,
+              app: NOTICE_APP,
+              category: "notice",
+              key: `notice:${notice.id}`,
+              urgency: notice.urgency,
+              link: "/#/notifications",
+              title: { id: "notifications.notice.title", params: { organization, title: notice.title } },
+              body: { id: "notifications.notice.body", params: { text: notice.text } },
+              ...(notice.channels.includes("mail") ? { mail: {} } : {}),
+            },
+            { list: notice.channels.includes("bell"), push: notice.channels.includes("push") },
+          );
           told += result.told.length;
           await run.saveCheckpoint({ told });
           if (at + BATCH < recipients.length) await repository.putNotice({ ...notice, recipients: told });
@@ -268,8 +432,11 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
         await events?.publish(context, "notifications.notice.sent", { notice: notice.id, recipients: sent.recipients });
         return { told };
       } catch (error) {
-        if (error instanceof WorkspaceError && ["forbidden", "not_found", "not_configured", "invalid_input"].includes(error.code)) {
-          const detail = Object.values(failures).find(id => english[id] === error.message) ?? failures.stopped;
+        if (
+          error instanceof WorkspaceError &&
+          ["forbidden", "not_found", "not_configured", "invalid_input"].includes(error.code)
+        ) {
+          const detail = Object.values(failures).find((id) => english[id] === error.message) ?? failures.stopped;
           await repository.putNotice({ ...notice, state: "failed", recipients: told, detail });
         }
         throw error;
@@ -280,18 +447,28 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
   return [
     {
       definition: {
-        ...definitions.list, id: "notifications.notice.preview",
+        ...definitions.list,
+        id: "notifications.notice.preview",
         description: "Checks a notice and counts active recipients without sending it. Review again after any change.",
         input: definitions.send.input,
         output: answer({
-          id: { type: "string" }, count: { type: "integer" }, digest: { type: "string" }, submission: { type: "string" },
+          id: { type: "string" },
+          count: { type: "integer" },
+          digest: { type: "string" },
+          submission: { type: "string" },
           audience: reviewedAudienceSchema,
         }),
       },
       async run(input, context) {
         const { audience, count, digest } = await review(input as unknown as NoticeRequest, context);
         const submission = randomUUID();
-        return { id: noticeId(context, submission), audience, count, digest: reviewedDraft(digest, submission), submission };
+        return {
+          id: noticeId(context, submission),
+          audience,
+          count,
+          digest: reviewedDraft(digest, submission),
+          submission,
+        };
       },
     },
     {
@@ -305,33 +482,66 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
         const request = input as unknown as NoticeRequest;
         const title = request.title.trim();
         const text = request.text.trim();
-        if (!title || !text) throw new WorkspaceError("invalid_input", "A notice needs a title and a text.", { detail: { fields: [!title ? "title" : "text"] } });
+        if (!title || !text)
+          throw new WorkspaceError("invalid_input", "A notice needs a title and a text.", {
+            detail: { fields: [!title ? "title" : "text"] },
+          });
         if (request.audience.kind !== "organization" && !("id" in request.audience && request.audience.id)) {
-          throw new WorkspaceError("invalid_input", "Name the group or the person the notice is for.", { detail: { fields: ["audience.id"] } });
+          throw new WorkspaceError("invalid_input", "Name the group or the person the notice is for.", {
+            detail: { fields: ["audience.id"] },
+          });
         }
         const snapshot = await review(request, context);
         holdToConfirmed(context, resolved(snapshot));
         let id: string;
-        if (context.channel === "automation" || context.actor.agent || context.actor.kind !== "person" || context.delegation || context.channel === "mcp") {
-          if (!verifiedConfirmationOf(context)) throw new WorkspaceError("forbidden", "A person must review this notice before it can be sent.");
+        if (
+          context.channel === "automation" ||
+          context.actor.agent ||
+          context.actor.kind !== "person" ||
+          context.delegation ||
+          context.channel === "mcp"
+        ) {
+          if (!verifiedConfirmationOf(context))
+            throw new WorkspaceError("forbidden", "A person must review this notice before it can be sent.");
           id = randomUUID();
-        } else if (!context.idempotencyKey || input.expectedReview !== reviewedDraft(snapshot.digest, context.idempotencyKey)) {
-          throw new WorkspaceError("conflict", "Review the current notice and recipients before sending with an idempotency key.");
+        } else if (
+          !context.idempotencyKey ||
+          input.expectedReview !== reviewedDraft(snapshot.digest, context.idempotencyKey)
+        ) {
+          throw new WorkspaceError(
+            "conflict",
+            "Review the current notice and recipients before sending with an idempotency key.",
+          );
         } else {
           id = noticeId(context, context.idempotencyKey);
         }
         const notice: StoredNotice = {
-          id, workspace: context.workspace, author: { id: context.actor.id, name: context.actor.name }, audience: snapshot.audience,
-          channels: noticeChannels.filter((channel): channel is NoticeChannel => request.channels.includes(channel)), title, text,
-          urgency: (request.urgency ?? "normal") as NotificationUrgency, state: "sending", createdAt: now(),
+          id,
+          workspace: context.workspace,
+          author: { id: context.actor.id, name: context.actor.name },
+          audience: snapshot.audience,
+          channels: noticeChannels.filter((channel): channel is NoticeChannel => request.channels.includes(channel)),
+          title,
+          text,
+          urgency: (request.urgency ?? "normal") as NotificationUrgency,
+          state: "sending",
+          createdAt: now(),
         };
         await repository.atomically(async (store) => {
           if (await store.notice(context.workspace, notice.id)) {
             throw new WorkspaceError("conflict", "This submission already has a notice. Check the original notice.");
           }
           await store.putNotice(notice);
-          await events?.publish(context, "notifications.notice.created", { notice: notice.id, audience: notice.audience.kind, channels: notice.channels });
-          await tasks.enqueue(NOTICE_SEND, { notice: notice.id, digest: snapshot.digest }, context, { id: notice.id, priority: "interactive", idempotencyKey: `${NOTICE_SEND}:${notice.id}` });
+          await events?.publish(context, "notifications.notice.created", {
+            notice: notice.id,
+            audience: notice.audience.kind,
+            channels: notice.channels,
+          });
+          await tasks.enqueue(NOTICE_SEND, { notice: notice.id, digest: snapshot.digest }, context, {
+            id: notice.id,
+            priority: "interactive",
+            idempotencyKey: `${NOTICE_SEND}:${notice.id}`,
+          });
         });
         return viewOf(notice, await messages(context));
       },
@@ -349,7 +559,10 @@ export function noticeCapabilities(options: NoticeOptions): Capability[] {
         const wanted = Math.min(LIST_MOST, Math.max(1, limit));
         const found = await repository.notices(context.workspace, { limit: wanted + 1, ...(before ? { before } : {}) });
         const page = found.slice(0, wanted);
-        return { notices: page.map(notice => viewOf(notice, t)), ...(found.length > wanted ? { next: page[page.length - 1].id } : {}) };
+        return {
+          notices: page.map((notice) => viewOf(notice, t)),
+          ...(found.length > wanted ? { next: page[page.length - 1].id } : {}),
+        };
       },
     },
   ];

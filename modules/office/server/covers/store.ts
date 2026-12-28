@@ -41,11 +41,12 @@ function hashOf(workspace: string, fileId: string): string {
 
 const prefixOf = (hash: string) => `c-${hash}-`;
 const extOf = (contentType: CoverImageType) => (contentType === "image/webp" ? "webp" : "png");
-const imageKey = (hash: string, revision: number, ext: "webp" | "png") => `c-${hash}-${Math.max(0, Math.trunc(revision))}.${ext}`;
+const imageKey = (hash: string, revision: number, ext: "webp" | "png") =>
+  `c-${hash}-${Math.max(0, Math.trunc(revision))}.${ext}`;
 const cropKey = (hash: string, revision: number) => `c-${hash}-${Math.max(0, Math.trunc(revision))}.crop`;
 
 // A saved form's revision stays the same when its renderer gains headers. Keep the file prefix for purges.
-const layoutKey = (hash: string, kind?: string) => kind === "form" ? hash + "-form2" : hash;
+const layoutKey = (hash: string, kind?: string) => (kind === "form" ? hash + "-form2" : hash);
 const COVER_KEY_PATTERN = /^c-([0-9a-f]{24})-(?:form2-)?(\d+)\.(webp|png|crop)$/;
 
 async function writeOnceBlob(area: BlobStorage, key: string, bytes: Uint8Array): Promise<void> {
@@ -69,7 +70,9 @@ export function createCoverStore(area?: BlobStorage): CoverStore {
   if (!area) {
     const memory = new Map<string, StoredCover>();
     return {
-      async has(workspace, fileId) { return memory.has(hashOf(workspace, fileId)); },
+      async has(workspace, fileId) {
+        return memory.has(hashOf(workspace, fileId));
+      },
       async read(workspace, fileId, expectedRevision) {
         const hit = memory.get(hashOf(workspace, fileId));
         if (!hit || hit.revision !== expectedRevision) return undefined;
@@ -78,8 +81,12 @@ export function createCoverStore(area?: BlobStorage): CoverStore {
       async write(workspace, fileId, revision, cover) {
         memory.set(hashOf(workspace, fileId), { ...cover, revision });
       },
-      async remove(workspace, fileId) { memory.delete(hashOf(workspace, fileId)); },
-      async sweepStale() { return 0; },
+      async remove(workspace, fileId) {
+        memory.delete(hashOf(workspace, fileId));
+      },
+      async sweepStale() {
+        return 0;
+      },
     };
   }
 
@@ -103,19 +110,26 @@ export function createCoverStore(area?: BlobStorage): CoverStore {
       let bytes: Buffer | undefined;
       let contentType: CoverImageType = "image/png";
       // Prefer WebP when present, falling back to PNG for native Univer covers and pre-existing cached covers.
-      for (const candidate of [["webp", "image/webp"], ["png", "image/png"]] as const) {
+      for (const candidate of [
+        ["webp", "image/webp"],
+        ["png", "image/png"],
+      ] as const) {
         try {
           bytes = await buffer(await area.read(imageKey(hash, rev, candidate[0])));
           contentType = candidate[1];
           break;
-        } catch { /* try next format */ }
+        } catch {
+          /* try next format */
+        }
       }
       if (!bytes) return undefined;
       let crop: string | undefined;
       try {
         const rawCrop = (await buffer(await area.read(cropKey(hash, rev)))).toString("utf8").trim();
         if (/^\d+,\d+,[1-9]\d*,[1-9]\d*$/.test(rawCrop)) crop = rawCrop;
-      } catch { /* no crop sidecar */ }
+      } catch {
+        /* no crop sidecar */
+      }
       const previous = latestRev.get(hash);
       if (previous === undefined || rev > previous) latestRev.set(hash, rev);
       return { bytes, contentType, revision: rev, ...(crop ? { crop } : {}) };
@@ -130,7 +144,8 @@ export function createCoverStore(area?: BlobStorage): CoverStore {
         await writeOnceBlob(area, cropKey(hash, rev), Buffer.from(cover.crop, "utf8"));
       }
       await writeOnceBlob(area, imageKey(hash, rev, extOf(cover.contentType)), cover.bytes);
-      if (kind === "form" && previous === undefined) await area.remove(imageKey(fileHash, rev, "webp")).catch(() => undefined);
+      if (kind === "form" && previous === undefined)
+        await area.remove(imageKey(fileHash, rev, "webp")).catch(() => undefined);
       // Advance `latestRev` monotonically so an out-of-order older render never deletes a newer revision.
       if (previous === undefined || rev > previous) {
         latestRev.set(hash, rev);
@@ -175,7 +190,9 @@ export function createCoverStore(area?: BlobStorage): CoverStore {
           try {
             await area.remove(entry.key);
             removed++;
-          } catch { /* ignore concurrent removal */ }
+          } catch {
+            /* ignore concurrent removal */
+          }
         }
       }
       return removed;

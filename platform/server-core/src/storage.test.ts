@@ -1,6 +1,6 @@
-import { memoryBlobStores } from "./storage.memory.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { memoryBlobStores } from "./storage.memory.ts";
 import { blobStorageContract } from "./storage.testing.ts";
 
 blobStorageContract("memory", async () => ({ stores: memoryBlobStores() }));

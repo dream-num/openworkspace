@@ -12,12 +12,10 @@ import {
   runbookStatColumns,
   runbookStatFromRow,
   runbookStatValues,
-  type EmergencyStopRow,
-  type IncidentRow,
-  type PatrolRunRow,
-  type RunbookStatRow,
 } from "../schema/aiops.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { EmergencyStopRow, IncidentRow, PatrolRunRow, RunbookStatRow } from "../schema/aiops.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqliteAiops(database: SqliteDatabase): AiopsRepository {
   const sql = (text: string) => database.prepare(text);
@@ -53,8 +51,12 @@ export function sqliteAiops(database: SqliteDatabase): AiopsRepository {
     RETURNING *
   `);
 
-  const selectRunbookStat = sql("SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = ? AND runbook_skill = ?");
-  const selectRunbookStats = sql("SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = ? ORDER BY runbook_skill ASC");
+  const selectRunbookStat = sql(
+    "SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = ? AND runbook_skill = ?",
+  );
+  const selectRunbookStats = sql(
+    "SELECT * FROM admin_incident_runbook_stats WHERE workspace_id = ? ORDER BY runbook_skill ASC",
+  );
   const upsertRunbookStat = sql(`
     INSERT INTO admin_incident_runbook_stats (${runbookStatColumns.join(", ")})
     VALUES (${runbookStatColumns.map(() => "?").join(", ")})
@@ -78,7 +80,9 @@ export function sqliteAiops(database: SqliteDatabase): AiopsRepository {
       status = excluded.status
     RETURNING *
   `);
-  const selectPatrolRuns = sql("SELECT * FROM admin_patrol_runs WHERE workspace_id = ? ORDER BY ran_at DESC, id ASC LIMIT ?");
+  const selectPatrolRuns = sql(
+    "SELECT * FROM admin_patrol_runs WHERE workspace_id = ? ORDER BY ran_at DESC, id ASC LIMIT ?",
+  );
 
   const selectEmergencyStop = sql("SELECT * FROM admin_emergency_stops WHERE workspace_id = ?");
   const upsertEmergencyStop = sql(`
@@ -95,66 +99,84 @@ export function sqliteAiops(database: SqliteDatabase): AiopsRepository {
     RETURNING *
   `);
 
-  return repositoryOf<AiopsRepository>(database, {
-    getIncident(workspaceId, id) {
-      const row = selectIncident.get(workspaceId, id) as IncidentRow | undefined;
-      return row ? incidentFromRow(row) : undefined;
+  return repositoryOf<AiopsRepository>(
+    database,
+    {
+      getIncident(workspaceId, id) {
+        const row = selectIncident.get(workspaceId, id) as IncidentRow | undefined;
+        return row ? incidentFromRow(row) : undefined;
+      },
+      listIncidents(workspaceId, filter = {}) {
+        if (filter.requiredPrivileges !== undefined && filter.requiredPrivileges.length === 0) return [];
+        const where = ["workspace_id = ?"];
+        const params: unknown[] = [workspaceId];
+        if (filter.state) {
+          where.push("state = ?");
+          params.push(filter.state);
+        }
+        if (filter.severity) {
+          where.push("severity = ?");
+          params.push(filter.severity);
+        }
+        if (filter.component) {
+          where.push("component = ?");
+          params.push(filter.component);
+        }
+        if (filter.ownerUserId) {
+          where.push("owner_user_id = ?");
+          params.push(filter.ownerUserId);
+        }
+        if (filter.requiredPrivileges && filter.requiredPrivileges.length > 0) {
+          where.push(`required_privilege IN (${filter.requiredPrivileges.map(() => "?").join(", ")})`);
+          params.push(...filter.requiredPrivileges);
+        }
+        const limit = Math.max(1, Math.min(200, filter.limit ?? 50));
+        params.push(limit);
+        const rows = database
+          .prepare(
+            `SELECT * FROM admin_incidents WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id ASC LIMIT ?`,
+          )
+          .all(...params) as IncidentRow[];
+        return rows.map(incidentFromRow);
+      },
+      findCorrelatableIncident(workspaceId, correlationKey, sinceMs) {
+        const row = selectCorrelatable.get(workspaceId, correlationKey, sinceMs) as IncidentRow | undefined;
+        return row ? incidentFromRow(row) : undefined;
+      },
+      saveIncident(incident) {
+        const row = upsertIncident.get(...incidentValues(incident)) as IncidentRow;
+        return incidentFromRow(row);
+      },
+      getRunbookStat(workspaceId, runbookSkill) {
+        const row = selectRunbookStat.get(workspaceId, runbookSkill) as RunbookStatRow | undefined;
+        return row ? runbookStatFromRow(row) : undefined;
+      },
+      listRunbookStats(workspaceId) {
+        const rows = selectRunbookStats.all(workspaceId) as RunbookStatRow[];
+        return rows.map(runbookStatFromRow);
+      },
+      saveRunbookStat(stat) {
+        const row = upsertRunbookStat.get(...runbookStatValues(stat)) as RunbookStatRow;
+        return runbookStatFromRow(row);
+      },
+      savePatrolRun(run) {
+        const row = upsertPatrolRun.get(...patrolRunValues(run)) as PatrolRunRow;
+        return patrolRunFromRow(row);
+      },
+      listPatrolRuns(workspaceId, limit = 20) {
+        const clamped = Math.max(1, Math.min(100, limit));
+        const rows = selectPatrolRuns.all(workspaceId, clamped) as PatrolRunRow[];
+        return rows.map(patrolRunFromRow);
+      },
+      getEmergencyStop(workspaceId) {
+        const row = selectEmergencyStop.get(workspaceId) as EmergencyStopRow | undefined;
+        return row ? emergencyStopFromRow(row) : undefined;
+      },
+      saveEmergencyStop(state) {
+        const row = upsertEmergencyStop.get(...emergencyStopValues(state)) as EmergencyStopRow;
+        return emergencyStopFromRow(row);
+      },
     },
-    listIncidents(workspaceId, filter = {}) {
-      if (filter.requiredPrivileges !== undefined && filter.requiredPrivileges.length === 0) return [];
-      const where = ["workspace_id = ?"];
-      const params: unknown[] = [workspaceId];
-      if (filter.state) { where.push("state = ?"); params.push(filter.state); }
-      if (filter.severity) { where.push("severity = ?"); params.push(filter.severity); }
-      if (filter.component) { where.push("component = ?"); params.push(filter.component); }
-      if (filter.ownerUserId) { where.push("owner_user_id = ?"); params.push(filter.ownerUserId); }
-      if (filter.requiredPrivileges && filter.requiredPrivileges.length > 0) {
-        where.push(`required_privilege IN (${filter.requiredPrivileges.map(() => "?").join(", ")})`);
-        params.push(...filter.requiredPrivileges);
-      }
-      const limit = Math.max(1, Math.min(200, filter.limit ?? 50));
-      params.push(limit);
-      const rows = database.prepare(
-        `SELECT * FROM admin_incidents WHERE ${where.join(" AND ")} ORDER BY updated_at DESC, id ASC LIMIT ?`,
-      ).all(...params) as IncidentRow[];
-      return rows.map(incidentFromRow);
-    },
-    findCorrelatableIncident(workspaceId, correlationKey, sinceMs) {
-      const row = selectCorrelatable.get(workspaceId, correlationKey, sinceMs) as IncidentRow | undefined;
-      return row ? incidentFromRow(row) : undefined;
-    },
-    saveIncident(incident) {
-      const row = upsertIncident.get(...incidentValues(incident)) as IncidentRow;
-      return incidentFromRow(row);
-    },
-    getRunbookStat(workspaceId, runbookSkill) {
-      const row = selectRunbookStat.get(workspaceId, runbookSkill) as RunbookStatRow | undefined;
-      return row ? runbookStatFromRow(row) : undefined;
-    },
-    listRunbookStats(workspaceId) {
-      const rows = selectRunbookStats.all(workspaceId) as RunbookStatRow[];
-      return rows.map(runbookStatFromRow);
-    },
-    saveRunbookStat(stat) {
-      const row = upsertRunbookStat.get(...runbookStatValues(stat)) as RunbookStatRow;
-      return runbookStatFromRow(row);
-    },
-    savePatrolRun(run) {
-      const row = upsertPatrolRun.get(...patrolRunValues(run)) as PatrolRunRow;
-      return patrolRunFromRow(row);
-    },
-    listPatrolRuns(workspaceId, limit = 20) {
-      const clamped = Math.max(1, Math.min(100, limit));
-      const rows = selectPatrolRuns.all(workspaceId, clamped) as PatrolRunRow[];
-      return rows.map(patrolRunFromRow);
-    },
-    getEmergencyStop(workspaceId) {
-      const row = selectEmergencyStop.get(workspaceId) as EmergencyStopRow | undefined;
-      return row ? emergencyStopFromRow(row) : undefined;
-    },
-    saveEmergencyStop(state) {
-      const row = upsertEmergencyStop.get(...emergencyStopValues(state)) as EmergencyStopRow;
-      return emergencyStopFromRow(row);
-    },
-  }, { joinMethods: ["getEmergencyStop"] });
+    { joinMethods: ["getEmergencyStop"] },
+  );
 }

@@ -1,8 +1,8 @@
-import { caseFields } from "./starter-pack-cases.ts";
 import { forecastFields, northstarSamples } from "./northstar-samples.ts";
 import { SIMULATED_COMPANY } from "./simulated-company.ts";
-import { starterTeams, teamMessages } from "./starter-team-catalog.ts";
+import { caseFields } from "./starter-pack-cases.ts";
 import type { StarterPackDefinition, StarterPackLocalizedText } from "./starter-packs.ts";
+import { starterTeams, teamMessages } from "./starter-team-catalog.ts";
 
 // Only shipped fields have a catalog key. Technical values, formulas, sample identities and text
 // supplied by an administrator are never inspected for words that happen to match a translation.
@@ -21,7 +21,8 @@ export function starterPackFields(packs: readonly StarterPackDefinition[]) {
       for (const key of ["title", "summary", "body"] as const) fields[id + ".policy." + doc.key + "." + key] = doc[key];
     }
     for (const skill of pack.skills) {
-      for (const key of ["name", "description", "instructions"] as const) fields[id + ".skill." + skill.key + "." + key] = skill[key];
+      for (const key of ["name", "description", "instructions"] as const)
+        fields[id + ".skill." + skill.key + "." + key] = skill[key];
     }
   }
   Object.assign(fields, caseFields());
@@ -29,8 +30,12 @@ export function starterPackFields(packs: readonly StarterPackDefinition[]) {
   for (const [id, team] of Object.entries(starterTeams)) {
     const prefix = id + ".team.";
     for (const key of ["brief", "share", "workflow"] as const) fields[prefix + key] = team[key];
-    team.meetings.forEach((field, i) => { fields[prefix + "meeting." + i] = field; });
-    team.tasks.forEach((field, i) => { fields[prefix + "task." + i] = field; });
+    team.meetings.forEach((field, i) => {
+      fields[prefix + "meeting." + i] = field;
+    });
+    team.tasks.forEach((field, i) => {
+      fields[prefix + "task." + i] = field;
+    });
     for (const { speaker, at, text } of team.comments) {
       fields[prefix + "comment." + speaker] = text;
       if (typeof at === "object") fields[prefix + "quote." + speaker] = at;
@@ -47,7 +52,8 @@ export function starterPackFields(packs: readonly StarterPackDefinition[]) {
     fields[prefix + "summary"] = sample.summary;
     if (sample.kind !== "sheet") fields[prefix + "body"] = sample.body;
     sample.additionalSlides?.forEach((slide, i) => {
-      for (const key of ["title", "body", "notes"] as const) fields[prefix + "slide." + (i + 2) + "." + key] = slide[key];
+      for (const key of ["title", "body", "notes"] as const)
+        fields[prefix + "slide." + (i + 2) + "." + key] = slide[key];
     });
   }
   for (const person of SIMULATED_COMPANY.people) fields[person.id + ".title"] = person.title;

@@ -36,7 +36,8 @@ export default {
   "admin.notices.irreversible": "送信後は取り消せません。内容や宛先を変更するにはキャンセルしてください。",
   "admin.notices.uncertain": "送信未確認です。新規作成前に送信一覧を確認してください。",
   "admin.review.reload": "再確認",
-  "admin.review.jobs": "メンバーはアプリとツールを利用できなくなります。タスクは次の手順で停止し、実行済みの操作は残ります。実行中の件数は不明です。",
+  "admin.review.jobs":
+    "メンバーはアプリとツールを利用できなくなります。タスクは次の手順で停止し、実行済みの操作は残ります。実行中の件数は不明です。",
   "admin.review.consumers": "利用サービス · {names}",
   "admin.review.none": "宣言なし",
   "admin.review.saving": "適用中…",
@@ -49,14 +50,16 @@ export default {
   "admin.review.visibility": "メンバー、ツール、予約処理に反映します。有効化しても権限の付与や復元は行いません。",
   "admin.review.onlyEnabled": "有効なスイートのみ",
   "admin.phone.memberColumn": "メンバー",
-  "admin.phone.memberHint": "メンバーを選択して内線を割り当てます。ここで番号を編集し、保存してから外線を設定できます。",
+  "admin.phone.memberHint":
+    "メンバーを選択して内線を割り当てます。ここで番号を編集し、保存してから外線を設定できます。",
   "admin.phone.direct": "専用外線",
   "admin.phone.permission": "外線発信権限",
   "admin.phone.setupLine": "外線を設定",
   "admin.phone.accessFor": "{name} の外線",
   "admin.phone.keepRoute": "着信先または発信者が 1 人以上必要です。「管理」で割り当てを変更できます。",
   "admin.phone.saveFirst": "外線を設定する前に、変更を保存またはキャンセルしてください。",
-  "admin.phone.deploy": "サーバー管理者に SIP の待受アドレスと許可ネットワークの設定、サービスの再起動を依頼し、回線の状態を更新してください。",
+  "admin.phone.deploy":
+    "サーバー管理者に SIP の待受アドレスと許可ネットワークの設定、サービスの再起動を依頼し、回線の状態を更新してください。",
   "admin.phone.unlink": "内線を削除する前に外線の割り当てを解除してください。",
   "admin.phone.allowedPrefixes": "発信可能な番号の先頭部分",
   "admin.phone.internalOnly": "内線のみ",
@@ -71,8 +74,10 @@ export default {
   "admin.phone.checkNumbers": "内線番号を確認",
   "admin.phone.numberHint": "提案された番号をそのまま使うか編集します。保存すると通信事業者なしで内線を利用できます。",
   "admin.phone.setUp": "内線の設定が完了しました",
-  "admin.phone.tryHint": "同僚に別の端末でログインしてもらい、Meet の通話画面で相手の内線番号に発信し、互いの声が聞こえることを確認します。",
-  "admin.phone.askHint": "内線を持つ 2 人にログインして Meet で通話してもらいます。自分で試す場合は自分にも内線を割り当てます。",
+  "admin.phone.tryHint":
+    "同僚に別の端末でログインしてもらい、Meet の通話画面で相手の内線番号に発信し、互いの声が聞こえることを確認します。",
+  "admin.phone.askHint":
+    "内線を持つ 2 人にログインして Meet で通話してもらいます。自分で試す場合は自分にも内線を割り当てます。",
   "admin.phone.openCalls": "通話を開く",
   "admin.phone.done": "完了",
   "admin.phone.formatExtension": "先頭が 0 以外の 4～8 桁の数字を入力してください。",
@@ -100,35 +105,43 @@ export default {
   "admin.phone.ringGroup": "同時に呼び出す",
   "admin.phone.routeHint": "この番号に着信したときに同時に呼び出すメンバーを選択してください。",
   "admin.phone.callerHint": "この番号で発信できるメンバーを選択し、発信先と通話の使用量を制限します。",
-  "admin.phone.firstAnswer": "メンバーを追加で選択できます。最初に応答した人に通話がつながります。着信を拒否しても、その人の着信音だけが止まります。",
+  "admin.phone.firstAnswer":
+    "メンバーを追加で選択できます。最初に応答した人に通話がつながります。着信を拒否しても、その人の着信音だけが止まります。",
   "admin.phone.diagnostics": "テストと診断",
   "admin.phone.probe": "SIP シグナリング",
   "admin.phone.authorized": "発信を許可されたメンバー · {count} 人",
-  "admin.phone.noDial": "OPTIONS でシグナリングのみを確認します。応答しないプロバイダもあります。この確認で発信することはありません。",
+  "admin.phone.noDial":
+    "OPTIONS でシグナリングのみを確認します。応答しないプロバイダもあります。この確認で発信することはありません。",
   "admin.phone.checkSip": "シグナリングを確認",
   "admin.phone.noResponse": "応答なし · {time}",
   "admin.phone.testNumber": "テスト発信先",
   "admin.phone.preview": "Meet で確認",
   "admin.phone.charge": "Meet で発信先の番号と発信者番号を確認してください。発信すると料金がかかる場合があります。",
-  "admin.phone.receiveTest": "別の電話から {number} に発信します。Meet で応答し、お互いの声が聞こえることを確認してください。",
-  "admin.phone.telnyxSteps": "Telnyx で、この番号と有効な Outbound Voice Profile を同じ接続に割り当ててください。Allowed Destinations と試用時の制限を確認してください。",
-  "admin.phone.twilioSteps": "Twilio でトランクに割り当てた番号、着信用 URI、発信時のアクセス権、地域別の権限を確認してください。",
+  "admin.phone.receiveTest":
+    "別の電話から {number} に発信します。Meet で応答し、お互いの声が聞こえることを確認してください。",
+  "admin.phone.telnyxSteps":
+    "Telnyx で、この番号と有効な Outbound Voice Profile を同じ接続に割り当ててください。Allowed Destinations と試用時の制限を確認してください。",
+  "admin.phone.twilioSteps":
+    "Twilio でトランクに割り当てた番号、着信用 URI、発信時のアクセス権、地域別の権限を確認してください。",
   "admin.phone.sipSteps": "プロバイダの発信者番号、ダイヤル規則、着信経路、対応する音声形式を確認してください。",
-  "admin.phone.verification": "このアカウントから発信できるのは確認済みの番号のみです。発信先の番号とアカウントの種別を確認してください。",
+  "admin.phone.verification":
+    "このアカウントから発信できるのは確認済みの番号のみです。発信先の番号とアカウントの種別を確認してください。",
   "admin.phone.country": "発信用プロファイルの Allowed Destinations を確認してください。",
   "admin.phone.outboundProfile": "有効な Outbound Voice Profile をこの接続に関連付けてください。",
   "admin.phone.identity": "この発信者番号の使用がプロバイダに許可されているか確認してください。",
   "admin.phone.budget": "残高、1 日の利用額上限、発信先の通話単価の上限を確認してください。",
   "admin.phone.limit": "アカウント、発信用プロファイル、接続の同時通話数の上限を確認してください。",
   "admin.phone.credentials": "SIP のユーザー名とパスワードをプロバイダに確認してください。",
-  "admin.phone.rejected": "通話が拒否されました。発信者番号、発信先の許可設定、アカウントの状態をプロバイダに確認してください。",
+  "admin.phone.rejected":
+    "通話が拒否されました。発信者番号、発信先の許可設定、アカウントの状態をプロバイダに確認してください。",
   "admin.phone.destination": "発信先の番号と国番号を確認してください。",
   "admin.phone.incompatible": "両端の音声コーデック、暗号化設定、メディア用ネットワークを確認してください。",
   "admin.phone.busy": "相手は通話中です。しばらくしてからもう一度お試しください。",
   "admin.phone.unreachable": "SIP サーバーを確認し、表示されている時刻のプロバイダのログを調べてください。",
   "admin.phone.primary": "発信時の既定の回線",
   "admin.phone.makePrimary": "既定に設定",
-  "admin.phone.install": "内線や電話回線を利用するには、サーバー管理者に ows add phone で OWS Phone をインストールするよう依頼してください。",
+  "admin.phone.install":
+    "内線や電話回線を利用するには、サーバー管理者に ows add phone で OWS Phone をインストールするよう依頼してください。",
   "admin.phone.refresh": "回線の状態を更新",
   "admin.phone.connected": "{time} に接続 · 相手と音声を確認してください",
   "admin.phone.failedRegistration": "登録に失敗しました。認証情報とサーバーを確認してください。",
@@ -137,12 +150,14 @@ export default {
   "admin.phone.resume": "再開",
   "admin.phone.stop": "ビジネス電話を無効にしてすべての電話を切る",
   "admin.phone.confirmStop": "無効化を確定して電話を切る",
-  "admin.phone.disconnect": "この組織の内線と外線の通話がすべて直ちに切断されます。会議とワークスペース内の通話は継続します。",
+  "admin.phone.disconnect":
+    "この組織の内線と外線の通話がすべて直ちに切断されます。会議とワークスペース内の通話は継続します。",
   "admin.phone.drain": "一時停止中は新たな発着信ができません。通話中の電話はそのまま続けられます。",
   "admin.phone.title": "ビジネス電話",
   "admin.phone.on": "オン",
   "admin.phone.off": "オフ",
-  "admin.phone.intro": "内線を割り当てると、メンバー同士が Meet で通話できます。プロバイダの追加が必要なのは、外線で発着信する場合のみです。",
+  "admin.phone.intro":
+    "内線を割り当てると、メンバー同士が Meet で通話できます。プロバイダの追加が必要なのは、外線で発着信する場合のみです。",
   "admin.phone.offline": "電話サービスを利用できません。システム管理者に確認を依頼してください。",
   "admin.phone.extensions": "内線一覧",
   "admin.phone.extension": "内線",
@@ -158,7 +173,8 @@ export default {
   "admin.phone.registered": "登録済み",
   "admin.phone.pending": "登録待ち",
   "admin.phone.unverified": "テスト通話が必要",
-  "admin.phone.lineHint": "まず内線を保存し、プロバイダが提供する既存のアカウントと電話番号を使用してください。外線通話には料金がかかる場合があります。",
+  "admin.phone.lineHint":
+    "まず内線を保存し、プロバイダが提供する既存のアカウントと電話番号を使用してください。外線通話には料金がかかる場合があります。",
   "admin.phone.noSip": "プロバイダを追加する前に、デプロイ管理者に SIP 接続の有効化を依頼してください。",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
@@ -166,8 +182,10 @@ export default {
   "admin.phone.connect": "プロバイダに接続",
   "admin.phone.assign": "番号を割り当て",
   "admin.phone.review": "確認して有効化",
-  "admin.phone.twilioHint": "Elastic SIP Trunking を使用します。発信用ドメインを入力し、認証情報リストまたは IP アクセスリストを Twilio の設定と一致させてください。登録は不要です。",
-  "admin.phone.telnyxHint": "Telnyx の SIP 接続に番号を割り当てます。外線に発信するには、同じ接続に Outbound Voice Profile を関連付けてください。",
+  "admin.phone.twilioHint":
+    "Elastic SIP Trunking を使用します。発信用ドメインを入力し、認証情報リストまたは IP アクセスリストを Twilio の設定と一致させてください。登録は不要です。",
+  "admin.phone.telnyxHint":
+    "Telnyx の SIP 接続に番号を割り当てます。外線に発信するには、同じ接続に Outbound Voice Profile を関連付けてください。",
   "admin.phone.sipHint": "通信事業者または社内電話の管理者から提供されたサーバーとアカウントを使用してください。",
   "admin.phone.guide": "プロバイダのガイド",
   "admin.phone.name": "回線名",
@@ -198,7 +216,8 @@ export default {
   "admin.phone.duration": "1 通話あたりの上限（分）",
   "admin.phone.concurrent": "同時通話数の上限",
   "admin.phone.checked": "設定と DNS の確認が完了しました。電話は発信していません。",
-  "admin.phone.caution": "発信者番号、権限、料金を確認してください。有効化後に着信と発信を別々にテストしてください。緊急時は現地の緊急通報手段を利用してください。",
+  "admin.phone.caution":
+    "発信者番号、権限、料金を確認してください。有効化後に着信と発信を別々にテストしてください。緊急時は現地の緊急通報手段を利用してください。",
   "admin.phone.cutover": "このアカウントを登録すると、既存の電話機の接続が切れる場合があります。",
   "admin.phone.check": "設定を確認",
   "admin.phone.next": "次へ",
@@ -211,7 +230,8 @@ export default {
   "admin.category.defaults": "組織の既定値",
   "admin.assistant.settings": "組織の設定",
   "admin.assistant.title": "従業員向け Copilot",
-  "admin.assistant.scope": "この組織の全員に適用する既定値と制限を設定します。自分のアシスタントだけを変更する場合は、個人設定を使用してください。",
+  "admin.assistant.scope":
+    "この組織の全員に適用する既定値と制限を設定します。自分のアシスタントだけを変更する場合は、個人設定を使用してください。",
   "admin.assistant.mine": "個人設定",
   "admin.assistant.default": "既定値 · メンバーが変更可能",
   "admin.assistant.enforced": "全員に対して固定",
@@ -246,26 +266,36 @@ export default {
   "admin.driveFileEvents": "ファイルのイベント",
   "admin.driveActions": "アクションとその他のイベント",
   "admin.filterRegions": "リージョン名または ID で検索",
-  "admin.blockedModulesHint": "フローのトリガーやステップで使用できないモジュールを選択します。再び許可するまで、これらを使うフローは検証に失敗します。",
-  "admin.connectionDepartmentsHint": "アクセスを特定のメンバーに制限した場合、選択した部門とその下位部門のメンバーが個人用データ接続を追加できます。",
-  "admin.connectionGroupsHint": "アクセスを特定のメンバーに制限した場合、選択したグループのメンバーが個人用データ接続を追加できます。",
-  "admin.creationKindsHint": "メンバーが作成またはアップロードできるファイルの種類を選択します。グループでは組織が許可した範囲を狭めることしかできません。",
-  "admin.visibleDepartmentsHint": "ディレクトリの公開範囲を指定した部門に制限すると、選択した部門とその下位部門がメンバーに表示されます。",
+  "admin.blockedModulesHint":
+    "フローのトリガーやステップで使用できないモジュールを選択します。再び許可するまで、これらを使うフローは検証に失敗します。",
+  "admin.connectionDepartmentsHint":
+    "アクセスを特定のメンバーに制限した場合、選択した部門とその下位部門のメンバーが個人用データ接続を追加できます。",
+  "admin.connectionGroupsHint":
+    "アクセスを特定のメンバーに制限した場合、選択したグループのメンバーが個人用データ接続を追加できます。",
+  "admin.creationKindsHint":
+    "メンバーが作成またはアップロードできるファイルの種類を選択します。グループでは組織が許可した範囲を狭めることしかできません。",
+  "admin.visibleDepartmentsHint":
+    "ディレクトリの公開範囲を指定した部門に制限すると、選択した部門とその下位部門がメンバーに表示されます。",
   "admin.unlockAndInherit": "ロックを解除して継承した値を使用",
   "admin.excludedStartPages": "スタートページの候補から除外するサービス",
   "admin.languageRequired": "利用可能な言語を 1 つ以上選択してください。",
   "admin.languagesHint": "メンバーが使用できる表示言語を選択します。",
   "admin.unavailableChoice": "{id}（利用不可）",
   "admin.choicesFailed": "利用可能な選択肢を読み込めませんでした。",
-  "admin.groupServicesHint": "このグループのスタートページの候補から除外するサービスを選択します。メンバーは引き続きそのサービスを利用できます。全員に対して無効にするには、[アプリ › 概要] に移動してください。",
-  "admin.servicesHint": "全員に対して無効にするサービスを選択します。該当するアプリはランチャーに表示されなくなり、サービスの呼び出しはブロックされ、タスクは次のステップで停止します。必須サービスは有効なままです。",
+  "admin.groupServicesHint":
+    "このグループのスタートページの候補から除外するサービスを選択します。メンバーは引き続きそのサービスを利用できます。全員に対して無効にするには、[アプリ › 概要] に移動してください。",
+  "admin.servicesHint":
+    "全員に対して無効にするサービスを選択します。該当するアプリはランチャーに表示されなくなり、サービスの呼び出しはブロックされ、タスクは次のステップで停止します。必須サービスは有効なままです。",
   "admin.myPreferences": "自分の言語と地域",
-  "admin.preferencesLead": "組織の既定値です。メンバーは、ロックされていない言語、書式の地域、タイムゾーンの設定を自分で変更できます。",
+  "admin.preferencesLead":
+    "組織の既定値です。メンバーは、ロックされていない言語、書式の地域、タイムゾーンの設定を自分で変更できます。",
   "admin.managedPreference": "管理者が管理",
   "admin.memberPreference": "メンバーが個別に設定可能",
   "admin.followsLanguage": "各自の表示言語に合わせる",
-  "admin.noDepartmentOverrides": "この部門は上位部門のポリシーを継承しています。変更するには、サービスを選択するか、ポリシーを検索してください。",
-  "admin.noGroupOverrides": "このグループに例外はありません。例外を追加するには、サービスで絞り込むか、ポリシーを検索してください。",
+  "admin.noDepartmentOverrides":
+    "この部門は上位部門のポリシーを継承しています。変更するには、サービスを選択するか、ポリシーを検索してください。",
+  "admin.noGroupOverrides":
+    "このグループに例外はありません。例外を追加するには、サービスで絞り込むか、ポリシーを検索してください。",
   "admin.groupPoliciesLead": "例外を保存すると、このグループのメンバーを変更できるのは管理者だけになります。",
   "admin.searchAllPolicies": "すべてのポリシーとサービスを検索",
   "admin.allPolicies": "すべてのポリシー",
@@ -276,9 +306,11 @@ export default {
   "admin.category.signIn": "ログインと信頼",
   "admin.category.runtime": "運用と監視",
   "admin.category.services": "サービス接続",
-  "admin.mappings.typeHint": "org. の後に大文字で始まる名前を指定します（例：org.Contract）。所有者は承認センターで定義の変更を申請できます。",
+  "admin.mappings.typeHint":
+    "org. の後に大文字で始まる名前を指定します（例：org.Contract）。所有者は承認センターで定義の変更を申請できます。",
   "admin.mappings.ownerId": "タイプの所有者（任意）",
-  "admin.departmentPoliciesLead": "メンバーには主な所属部門のポリシーが適用され、下位部門には上位部門のポリシーが継承されます。上位部門でロックされたポリシーは変更できません。",
+  "admin.departmentPoliciesLead":
+    "メンバーには主な所属部門のポリシーが適用され、下位部門には上位部門のポリシーが継承されます。上位部門でロックされたポリシーは変更できません。",
   "admin.settingLockReason": "ロックの理由（必須）",
   "admin.lockReasonHelp": "この設定が必須である理由をメンバーに説明してください",
   "admin.developer.findEvent": "イベントスキーマを検索",
@@ -286,7 +318,8 @@ export default {
   "admin.tasks.search": "最新の 200 件のタスクを種類、ユーザー、ステータスで検索",
   "admin.retention.checkMember": "メンバー（任意）",
   "admin.retention.pickUsers": "訴訟ホールドの対象者を追加",
-  "admin.storage.firstPage": "ストレージの使用量順に最大 {count} 件の結果を表示します。特定の項目を探すには、検索条件を絞り込んでください。",
+  "admin.storage.firstPage":
+    "ストレージの使用量順に最大 {count} 件の結果を表示します。特定の項目を探すには、検索条件を絞り込んでください。",
   "admin.storage.searchDrives": "共有ドライブを検索",
   "admin.storage.searchUsers": "名前またはメールアドレスで検索",
   "admin.access.action": "操作",
@@ -304,7 +337,8 @@ export default {
   "admin.access.browser": "{system} 上の {name}",
   "admin.access.browser.pending": "{browser} は承認待ちです。",
   "admin.access.browser.revoked": "{browser} の承認が取り消されました。保護された内容は開けません。",
-  "admin.access.browser.unapproved": "{browser} は一部の保護された場所で未承認です。承認が拒否、取り消し、または期限切れになりました。",
+  "admin.access.browser.unapproved":
+    "{browser} は一部の保護された場所で未承認です。承認が拒否、取り消し、または期限切れになりました。",
   "admin.access.choosePerson": "ユーザーを選択",
   "admin.access.direct": "直接共有",
   "admin.access.explain": "理由を表示",
@@ -314,7 +348,8 @@ export default {
   "admin.access.granted": "ファイルでの役割：{role}。付与元：{sources}。",
   "admin.access.hardware": "{browser} は {until} まで承認済みです。鍵は端末のハードウェアに結び付けられています。",
   "admin.access.inBrowser": "{browser} は {until} まで承認済みです。鍵はブラウザに保存されています。",
-  "admin.access.inactive": "有効なメンバーではありません。未参加、利用停止、または削除済みのため組織にアクセスできません。",
+  "admin.access.inactive":
+    "有効なメンバーではありません。未参加、利用停止、または削除済みのため組織にアクセスできません。",
   "admin.access.inactiveRole": "有効なメンバーではないため役割はありません。",
   "admin.access.kind.agent": "エージェントのルール",
   "admin.access.kind.browser": "承認済みブラウザ",
@@ -326,21 +361,26 @@ export default {
   "admin.access.kind.revocation": "取り消されたアクセス権",
   "admin.access.kind.role": "ロール",
   "admin.access.kind.setting": "ファイルの設定",
-  "admin.access.lead": "ユーザーがファイルを開く、変更する、ダウンロードする、共有する権限とその理由を確認できます。メンバー資格、役割と付与元、ファイル設定、保護、承認済みブラウザ、取り消された権限が表示されます。ファイルの内容は読み取りません。",
+  "admin.access.lead":
+    "ユーザーがファイルを開く、変更する、ダウンロードする、共有する権限とその理由を確認できます。メンバー資格、役割と付与元、ファイル設定、保護、承認済みブラウザ、取り消された権限が表示されます。ファイルの内容は読み取りません。",
   "admin.access.limited": "制限の理由：{rule}。",
   "admin.access.locked": "ロック中",
   "admin.access.managers": "組織の管理者または共有ドライブの管理者",
   "admin.access.needs": "必要な役割：{role}。",
   "admin.access.no": "いいえ",
-  "admin.access.noPrograms": "プログラム、エージェント、Copilot、インデックス作成、表紙生成は内容にアクセスできません。",
+  "admin.access.noPrograms":
+    "プログラム、エージェント、Copilot、インデックス作成、表紙生成は内容にアクセスできません。",
   "admin.access.noProtection": "ファイルを開ける場所に他の制限はありません。",
   "admin.access.noRevocations": "このファイルで取り消されたアクセス権はありません。",
   "admin.access.noRole": "このファイルでの役割はありません。",
-  "admin.access.noneApproved": "承認済みのブラウザがありません。使用するブラウザでファイルを開き、承認を申請してください。",
-  "admin.access.notShared": "役割はありません。ファイルは本人、所属グループ、組織と共有されておらず、本人は共有ドライブのメンバーでもありません。",
+  "admin.access.noneApproved":
+    "承認済みのブラウザがありません。使用するブラウザでファイルを開き、承認を申請してください。",
+  "admin.access.notShared":
+    "役割はありません。ファイルは本人、所属グループ、組織と共有されておらず、本人は共有ドライブのメンバーでもありません。",
   "admin.access.owner": "このユーザーはファイルのオーナーです。",
   "admin.access.person": "ユーザー",
-  "admin.access.protected": "{place} は保護されています。承認済みブラウザでのみ開けます。承認者：{approval}。承認は {days, number} 日間有効です。ブラウザに保存した鍵は {hours, number} 時間ごとに再確認します。",
+  "admin.access.protected":
+    "{place} は保護されています。承認済みブラウザでのみ開けます。承認者：{approval}。承認は {days, number} 日間有効です。ブラウザに保存した鍵は {hours, number} 時間ごとに再確認します。",
   "admin.access.protection": "保護と承認済みブラウザ",
   "admin.access.reasons": "理由",
   "admin.access.removed": "{by} が {subject} のアクセス権を取り消しました。",
@@ -357,11 +397,13 @@ export default {
   "admin.access.where": "設定場所：{where}。",
   "admin.access.yes": "はい",
   "admin.address.advanced": "ネットワークの詳細設定",
-  "admin.address.advancedHint": "1 行に 1 件ずつ、スキームと標準以外のポートを含めて入力してください。転送元のホストとプロトコルのヘッダーを上書きするプロキシのみを信頼してください。",
+  "admin.address.advancedHint":
+    "1 行に 1 件ずつ、スキームと標準以外のポートを含めて入力してください。転送元のホストとプロトコルのヘッダーを上書きするプロキシのみを信頼してください。",
   "admin.address.aliases": "その他の信頼済みアドレス",
   "admin.address.auto": "自動検出",
   "admin.address.check": "接続を確認",
-  "admin.address.checkHint": "ブラウザからウェブサービスへの接続を確認します。外部からのアクセスは別のネットワークで再確認してください。音声と動画には別のポートを使用します。",
+  "admin.address.checkHint":
+    "ブラウザからウェブサービスへの接続を確認します。外部からのアクセスは別のネットワークで再確認してください。音声と動画には別のポートを使用します。",
   "admin.address.confirm": "リンクとコールバック用に {address} を記憶する",
   "admin.address.current": "使用中のアドレス",
   "admin.address.hint": "招待、共有リンク、ログインのコールバックにこのアドレスを使用します。",
@@ -370,7 +412,8 @@ export default {
   "admin.address.mode": "アドレスの選択方法",
   "admin.address.primary": "メインのアドレス",
   "admin.address.proxies": "信頼するプロキシの IP アドレスまたは CIDR 範囲",
-  "admin.address.restart": "設定を保存しました。ワークスペースとワーカーを再起動して適用してください。登録済みのログイン用コールバックも更新してください。",
+  "admin.address.restart":
+    "設定を保存しました。ワークスペースとワーカーを再起動して適用してください。登録済みのログイン用コールバックも更新してください。",
   "admin.address.retry": "もう一度試す",
   "admin.address.save": "アドレス設定を保存",
   "admin.address.saved": "アドレス設定を保存しました。",
@@ -415,7 +458,8 @@ export default {
   "admin.admin.ontology.Conversation": "ダイレクト メッセージ、グループの会話、またはスペース。",
   "admin.admin.ontology.Customer": "組織から商品やサービスを購入する企業または個人。",
   "admin.admin.ontology.Decision": "決定した内容と、どこで誰が決めたかの記録。",
-  "admin.admin.ontology.Document": "ドキュメント、スプレッドシート、スライド、アップロードしたファイルなど、内容のあるファイル。",
+  "admin.admin.ontology.Document":
+    "ドキュメント、スプレッドシート、スライド、アップロードしたファイルなど、内容のあるファイル。",
   "admin.admin.ontology.Drive": "個人ではなくチームがファイルを所有する共有ドライブ。",
   "admin.admin.ontology.Event": "カレンダーの予定。",
   "admin.admin.ontology.Folder": "ファイルを格納するフォルダ。",
@@ -425,28 +469,39 @@ export default {
   "admin.admin.ontology.Message": "会話のメイン タイムラインまたはスレッドに投稿されたメッセージ。",
   "admin.admin.ontology.Organization": "呼び出し元が所属する組織、または取引先の会社。",
   "admin.admin.ontology.Person": "組織のメンバー、ゲスト、または組織が連絡を取る相手。",
-  "admin.admin.ontology.Policy": "組織、部署、または意思決定の種類に適用される、適用期間が定められた承認済みの現行ルールやポリシー。",
+  "admin.admin.ontology.Policy":
+    "組織、部署、または意思決定の種類に適用される、適用期間が定められた承認済みの現行ルールやポリシー。",
   "admin.admin.ontology.Project": "複数の人が目標に向かって一定期間取り組む仕事。",
   "admin.admin.ontology.Site": "複数のページで構成され、下書きと公開版があるサイト。",
   "admin.admin.ontology.Todo": "自分で書き留めたタスク。",
   "admin.admin.ontology.Topic": "ほかの種類に当てはまらない、文章で取り上げられた話題。",
-  "admin.admin.ontology.about": "前者の主題が後者です。たとえば、プロジェクトに関する文書や顧客に関するメッセージです。",
-  "admin.admin.ontology.appliesTo": "前者のポリシーが、後者の組織、部署、グループ、または意思決定の種類に適用されます。",
+  "admin.admin.ontology.about":
+    "前者の主題が後者です。たとえば、プロジェクトに関する文書や顧客に関するメッセージです。",
+  "admin.admin.ontology.appliesTo":
+    "前者のポリシーが、後者の組織、部署、グループ、または意思決定の種類に適用されます。",
   "admin.admin.ontology.assignedTo": "前者は後者に割り当てられたタスクです。",
   "admin.admin.ontology.authorOf": "前者が後者を執筆または作成しました。",
   "admin.admin.ontology.decidedIn": "前者は、会議、会話、文書などの後者で下された決定です。",
-  "admin.admin.ontology.followsFrom": "前者は後者から生じたものです。たとえば、会議で生じた作業項目や別の文書を基に作成された文書です。",
-  "admin.admin.ontology.memberOf": "前者が後者に属します。たとえば、ある人がグループ、組織、会話、プロジェクトに参加しています。",
+  "admin.admin.ontology.followsFrom":
+    "前者は後者から生じたものです。たとえば、会議で生じた作業項目や別の文書を基に作成された文書です。",
+  "admin.admin.ontology.memberOf":
+    "前者が後者に属します。たとえば、ある人がグループ、組織、会話、プロジェクトに参加しています。",
   "admin.admin.ontology.mentions": "前者の内容で後者に言及しています。",
   "admin.admin.ontology.minutes.SpokenPassage": "議事録で引用され、文字起こしの話者が人によって確認された発言。",
   "admin.admin.ontology.minutes.speakerOf": "この人が会議中の引用された発言の話者であると確認されました。",
   "admin.admin.ontology.owns": "前者が後者を所有するか、後者に責任を負います。",
-  "admin.admin.ontology.partOf": "前者は後者の一部です。たとえば会話中のメッセージ、フォルダ内のファイル、プロジェクトでの決定です。",
-  "admin.admin.ontology.projects.Approval": "プロジェクトに関連付けられた OA ワークフローの承認申請またはドライブのファイルの承認。",
-  "admin.admin.ontology.projects.Project": "OA やファイルの承認、関連するワークスペースの資料、アドバイザーの所見、監視項目、経営層向けレポートをまとめる独立したプロジェクト。",
-  "admin.admin.ontology.projects.discussedIn": "タスクがカレンダーの予定またはインスタント会議に明示的に関連付けられました。",
-  "admin.admin.ontology.projects.governs": "プロジェクトが、関連付けられたタスク、予定、ドキュメント、会議、会話、または承認を管理します。",
-  "admin.admin.ontology.projects.producedReport": "プロジェクトから経営層向けのブリーフィング サイト、スマート ドキュメント、ドキュメント、またはスライドが作成されました。",
+  "admin.admin.ontology.partOf":
+    "前者は後者の一部です。たとえば会話中のメッセージ、フォルダ内のファイル、プロジェクトでの決定です。",
+  "admin.admin.ontology.projects.Approval":
+    "プロジェクトに関連付けられた OA ワークフローの承認申請またはドライブのファイルの承認。",
+  "admin.admin.ontology.projects.Project":
+    "OA やファイルの承認、関連するワークスペースの資料、アドバイザーの所見、監視項目、経営層向けレポートをまとめる独立したプロジェクト。",
+  "admin.admin.ontology.projects.discussedIn":
+    "タスクがカレンダーの予定またはインスタント会議に明示的に関連付けられました。",
+  "admin.admin.ontology.projects.governs":
+    "プロジェクトが、関連付けられたタスク、予定、ドキュメント、会議、会話、または承認を管理します。",
+  "admin.admin.ontology.projects.producedReport":
+    "プロジェクトから経営層向けのブリーフィング サイト、スマート ドキュメント、ドキュメント、またはスライドが作成されました。",
   "admin.admin.ontology.supersedes": "前者のポリシーが同じポリシーの旧版に取って代わります。",
   "admin.admin.organization.groups.name": "グループ",
   "admin.admin.organization.units.name": "組織部門",
@@ -488,7 +543,8 @@ export default {
   "admin.aiops.askSecretary": "秘書に尋ねる",
   "admin.aiops.askSecretaryAlertPrompt": "セキュリティ アラート「{title}」を調査し、次の対応を提案してください。",
   "admin.aiops.askSecretaryIncidentPrompt": "インシデント「{title}」を診断し、推奨する修復計画を要約してください。",
-  "admin.aiops.askSecretarySettingPrompt": "設定 {key} が適用されない理由と、どの階層で制御されているかを教えてください。",
+  "admin.aiops.askSecretarySettingPrompt":
+    "設定 {key} が適用されない理由と、どの階層で制御されているかを教えてください。",
   "admin.aiops.check.fail": "失敗",
   "admin.aiops.check.ok": "正常",
   "admin.aiops.check.skipped": "スキップ済み",
@@ -498,20 +554,26 @@ export default {
   "admin.aiops.diagnosisHeading": "読み取り専用の診断",
   "admin.aiops.emergencyStop.activate": "緊急停止を有効にする",
   "admin.aiops.emergencyStop.activatedAt": "有効にした日時：{time}",
-  "admin.aiops.emergencyStop.activatedNotice": "緊急停止を有効にしました。エージェントの自動起動と AIOps の自動操作を一時停止しました。",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "緊急停止を有効にしました。エージェントの自動起動と AIOps の自動操作を一時停止しました。",
   "admin.aiops.emergencyStop.activeBadge": "有効",
   "admin.aiops.emergencyStop.activeSummary": "緊急停止中：{reason}",
   "admin.aiops.emergencyStop.confirmActivate": "今すぐ有効にする",
-  "admin.aiops.emergencyStop.dialogLead": "エージェントの自動起動を直ちに一時停止し、AIOps の自動点検と修復をブロックします。有効化と解除は毎回監査ログに記録されます。",
+  "admin.aiops.emergencyStop.dialogLead":
+    "エージェントの自動起動を直ちに一時停止し、AIOps の自動点検と修復をブロックします。有効化と解除は毎回監査ログに記録されます。",
   "admin.aiops.emergencyStop.dialogTitle": "組織全体の緊急停止を有効にする",
   "admin.aiops.emergencyStop.inactiveBadge": "無効",
-  "admin.aiops.emergencyStop.lead": "組織全体でワークスペース エージェントの自動起動と AIOps の自動点検・修復を直ちに一時停止します。解除するまで停止が続きます。",
+  "admin.aiops.emergencyStop.lead":
+    "組織全体でワークスペース エージェントの自動起動と AIOps の自動点検・修復を直ちに一時停止します。解除するまで停止が続きます。",
   "admin.aiops.emergencyStop.lift": "緊急停止を解除",
-  "admin.aiops.emergencyStop.liftedNotice": "緊急停止を解除しました。エージェントの自動起動と AIOps の操作を再開できます。",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "緊急停止を解除しました。エージェントの自動起動と AIOps の操作を再開できます。",
   "admin.aiops.emergencyStop.noReason": "理由の記載なし",
   "admin.aiops.emergencyStop.reasonLabel": "理由",
-  "admin.aiops.emergencyStop.reasonPlaceholder": "エージェントの自発的な動作と AIOps の自動操作を一時停止する理由を入力",
-  "admin.aiops.emergencyStop.restrictedHint": "緊急停止を有効化または解除できるのは特権管理者とセキュリティ管理者だけです。",
+  "admin.aiops.emergencyStop.reasonPlaceholder":
+    "エージェントの自発的な動作と AIOps の自動操作を一時停止する理由を入力",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "緊急停止を有効化または解除できるのは特権管理者とセキュリティ管理者だけです。",
   "admin.aiops.emergencyStop.title": "組織全体の緊急停止",
   "admin.aiops.evidenceCount": "関連シグナル {count, number} 件",
   "admin.aiops.evidenceHeading": "関連する証拠（{count, number}）",
@@ -522,7 +584,8 @@ export default {
   "admin.aiops.homeTitle": "関連付けられた運用インシデント",
   "admin.aiops.incident": "インシデント",
   "admin.aiops.inspect": "確認して診断",
-  "admin.aiops.noModelNotice": "AI モデルが未設定です。アラートのインシデントへの集約と手順書に基づくルールチェックは継続します。アシスタントの診断を利用するには「AI モデルとポリシー」でモデル接続を追加してください。",
+  "admin.aiops.noModelNotice":
+    "AI モデルが未設定です。アラートのインシデントへの集約と手順書に基づくルールチェックは継続します。アシスタントの診断を利用するには「AI モデルとポリシー」でモデル接続を追加してください。",
   "admin.aiops.noOpenIncidents": "未解決のインシデントはありません。",
   "admin.aiops.noReason": "理由の記載なし",
   "admin.aiops.none": "現在のフィルタに一致する関連インシデントはありません。",
@@ -530,7 +593,8 @@ export default {
   "admin.aiops.openCount": "未解決 {count, number} 件",
   "admin.aiops.patrol.latestTitle": "最新の日次点検",
   "admin.aiops.patrol.pausedNotice": "緊急停止中のため日次点検をスキップしました。",
-  "admin.aiops.patrol.ranNotice": "日次点検が完了しました。インシデントの登録・更新 {count, number} 件、予測 {predictions, number} 件。",
+  "admin.aiops.patrol.ranNotice":
+    "日次点検が完了しました。インシデントの登録・更新 {count, number} 件、予測 {predictions, number} 件。",
   "admin.aiops.patrol.run": "日次点検を実行",
   "admin.aiops.patrol.status.incidents_opened": "インシデントを登録済み",
   "admin.aiops.patrol.status.ok": "正常",
@@ -550,8 +614,10 @@ export default {
   "admin.aiops.runbook": "手順書スキル",
   "admin.aiops.runbookLabel": "手順書：{skill}",
   "admin.aiops.runbookStats": "手順書の有効性",
-  "admin.aiops.runbookStatsSummary": "試行 {attempts, number} 回 · 検証済み {successes, number} 回 · 失敗 {failures, number} 回",
-  "admin.aiops.sectionLead": "同じ時間帯の関連する運用シグナルを 1 件のインシデントにまとめ、必要な権限を持つ管理者だけに通知します。",
+  "admin.aiops.runbookStatsSummary":
+    "試行 {attempts, number} 回 · 検証済み {successes, number} 回 · 失敗 {failures, number} 回",
+  "admin.aiops.sectionLead":
+    "同じ時間帯の関連する運用シグナルを 1 件のインシデントにまとめ、必要な権限を持つ管理者だけに通知します。",
   "admin.aiops.sectionTitle": "関連付けられた運用インシデント",
   "admin.aiops.severity": "重大度",
   "admin.aiops.state": "ステータス",
@@ -570,7 +636,8 @@ export default {
   "admin.alerts.assignee": "担当者",
   "admin.alerts.assigneeHint": "管理者 ID または名前",
   "admin.alerts.evaluate": "今すぐ評価",
-  "admin.alerts.evaluatedNotice": "評価が完了しました。該当するアラートは {count, number} 件、未対応は {open, number} 件です。",
+  "admin.alerts.evaluatedNotice":
+    "評価が完了しました。該当するアラートは {count, number} 件、未対応は {open, number} 件です。",
   "admin.alerts.events": "イベント数",
   "admin.alerts.firstSeen": "初回検出",
   "admin.alerts.investigate": "調査",
@@ -582,7 +649,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "SAML / SSO の失敗",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "信頼できない相手への共有拒否",
   "admin.alerts.lastSeen": "最終検出",
-  "admin.alerts.lead": "認証、権限変更、外部共有の拒否、大量のダウンロード、データのエクスポートに関するセキュリティ アラートを確認して対応します。",
+  "admin.alerts.lead":
+    "認証、権限変更、外部共有の拒否、大量のダウンロード、データのエクスポートに関するセキュリティ アラートを確認して対応します。",
   "admin.alerts.none": "現在のフィルタに一致するセキュリティ アラートはありません。",
   "admin.alerts.openAudit": "監査ログで開く",
   "admin.alerts.refresh": "更新",
@@ -661,7 +729,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "トピック管理",
   "admin.audit.changeKind.update": "更新済み",
   "admin.audit.clearAdvanced": "詳細フィルタをクリア",
-  "admin.audit.copiesLeft": "ダウンロードまたは印刷されたコピーは回収できません。どのコピーが持ち出されたかを確認できるよう、ダウンロードは毎回ここに記録されます。",
+  "admin.audit.copiesLeft":
+    "ダウンロードまたは印刷されたコピーは回収できません。どのコピーが持ち出されたかを確認できるよう、ダウンロードは毎回ここに記録されます。",
   "admin.audit.correlationId": "相関 ID",
   "admin.audit.deliveryStatus.blocked": "ブロック済み",
   "admin.audit.deliveryStatus.bounced": "バウンス",
@@ -735,7 +804,8 @@ export default {
   "admin.audit.kind.signIn": "ログインとアカウント",
   "admin.audit.kind.sites": "サイト",
   "admin.audit.kind.spaceAgents": "スペース管理エージェント",
-  "admin.audit.lead": "組織内のすべての変更と拒否されたリクエストについて、実行者、経路、結果を確認できます。ファイルの内容は記録されません。",
+  "admin.audit.lead":
+    "組織内のすべての変更と拒否されたリクエストについて、実行者、経路、結果を確認できます。ファイルの内容は記録されません。",
   "admin.audit.mail.deliveryStatus": "配信ステータス",
   "admin.audit.mail.messageId": "メッセージ ID",
   "admin.audit.mail.messageIdHint": "メール ID または送信 ID",
@@ -793,16 +863,21 @@ export default {
   "admin.audit.when": "日時",
   "admin.audit.who": "実行者",
   "admin.brand.advanced": "詳細設定",
-  "admin.brand.advancedHint": "場所ごとに別の画像をアップロードできます。ダーク用の画像を設定しない限り、両テーマで通常の画像を使います。個別設定を削除すると共通ロゴに戻ります。",
+  "admin.brand.advancedHint":
+    "場所ごとに別の画像をアップロードできます。ダーク用の画像を設定しない限り、両テーマで通常の画像を使います。個別設定を削除すると共通ロゴに戻ります。",
   "admin.brand.builtIn": "Open Workspace のロゴを使用中",
   "admin.brand.color": "ブランドカラー",
   "admin.brand.colorForm": "色は #rrggbb 形式で入力してください（例: #0b5c4a）。",
-  "admin.brand.colorHint": "ボタン、リンク、選択した項目に使う色です。隣の明るい色と暗い色はこの色から自動で作られます。",
+  "admin.brand.colorHint":
+    "ボタン、リンク、選択した項目に使う色です。隣の明るい色と暗い色はこの色から自動で作られます。",
   "admin.brand.colorNone": "色が未設定のため、画面の元の色を使います。",
   "admin.brand.colorPick": "色を選択",
-  "admin.brand.colorReadable": "読みやすい配色です。淡い背景にこの色の文字を使うと {onTint}:1、この色の背景に白い文字を使うと {underWhite}:1 です。必要な比率は {needed, number}:1 です。",
-  "admin.brand.colorUnreadableOnTint": "淡い背景ではこの色の文字が読みにくくなります。コントラスト比は {ratio}:1 です。{needed, number}:1 以上が必要です。",
-  "admin.brand.colorUnreadableUnderWhite": "この背景色では白い文字が読みにくくなります。コントラスト比は {ratio}:1 です。{needed, number}:1 以上が必要です。",
+  "admin.brand.colorReadable":
+    "読みやすい配色です。淡い背景にこの色の文字を使うと {onTint}:1、この色の背景に白い文字を使うと {underWhite}:1 です。必要な比率は {needed, number}:1 です。",
+  "admin.brand.colorUnreadableOnTint":
+    "淡い背景ではこの色の文字が読みにくくなります。コントラスト比は {ratio}:1 です。{needed, number}:1 以上が必要です。",
+  "admin.brand.colorUnreadableUnderWhite":
+    "この背景色では白い文字が読みにくくなります。コントラスト比は {ratio}:1 です。{needed, number}:1 以上が必要です。",
   "admin.brand.colorUseNearest": "{color} を使う",
   "admin.brand.discard": "変更を破棄",
   "admin.brand.entry": "製品名と共通ロゴ",
@@ -815,10 +890,14 @@ export default {
   "admin.brand.font.default": "画面の既定値",
   "admin.brand.font.serif": "明朝体（セリフ）",
   "admin.brand.font.system": "端末のフォント",
-  "admin.brand.fontHint": "画面のフォントです。端末またはワークスペースのフォントのみを使い、外部サイトから読み込むことはありません。",
-  "admin.brand.imageLimits": "{kilobytes, number} KB 以下、最大 {width, number} × {height, number} ピクセルの PNG、JPEG、GIF、WebP、静的な SVG をアップロードできます。SVG はサイズを調整して PNG で保存します。",
-  "admin.brand.invalidImage": "ファイルサイズと画像の寸法を確認してください。PNG、JPEG、GIF、WebP、またはスクリプトや外部リソースを含まない静的な SVG を使用できます。",
-  "admin.brand.lead": "組織に合わせて、ワークスペースの名前、ロゴ、色、フォント、角の形、リンクを設定します。すべてのアプリに反映され、組織の全員に表示されます。",
+  "admin.brand.fontHint":
+    "画面のフォントです。端末またはワークスペースのフォントのみを使い、外部サイトから読み込むことはありません。",
+  "admin.brand.imageLimits":
+    "{kilobytes, number} KB 以下、最大 {width, number} × {height, number} ピクセルの PNG、JPEG、GIF、WebP、静的な SVG をアップロードできます。SVG はサイズを調整して PNG で保存します。",
+  "admin.brand.invalidImage":
+    "ファイルサイズと画像の寸法を確認してください。PNG、JPEG、GIF、WebP、またはスクリプトや外部リソースを含まない静的な SVG を使用できます。",
+  "admin.brand.lead":
+    "組織に合わせて、ワークスペースの名前、ロゴ、色、フォント、角の形、リンクを設定します。すべてのアプリに反映され、組織の全員に表示されます。",
   "admin.brand.linkAdd": "リンクを追加",
   "admin.brand.linkAddress": "リンク {number, number} のアドレス",
   "admin.brand.linkLabel": "リンク {number, number} のラベル",
@@ -842,12 +921,15 @@ export default {
   "admin.brand.markDarkHint": "ダークモードで通常の小型ロゴの代わりに表示します。",
   "admin.brand.markDarkRemove": "ダークテーマの小型ロゴを削除",
   "admin.brand.markFile": "小型ロゴの画像",
-  "admin.brand.markHint": "スマートフォンでロゴが収まらないときに表示する小さな正方形の画像です。組織のエージェントの所有者アイコンにも使います。",
+  "admin.brand.markHint":
+    "スマートフォンでロゴが収まらないときに表示する小さな正方形の画像です。組織のエージェントの所有者アイコンにも使います。",
   "admin.brand.markRemove": "小型ロゴを削除",
   "admin.brand.name": "ブランド名",
-  "admin.brand.nameHint": "ロゴの横に表示します。ロゴがなければその位置に表示します。名前を非表示にするには空欄にします。",
+  "admin.brand.nameHint":
+    "ロゴの横に表示します。ロゴがなければその位置に表示します。名前を非表示にするには空欄にします。",
   "admin.brand.navigation": "ナビゲーションリンク",
-  "admin.brand.navigationHint": "アプリランチャーのアプリの下に組織のシステムへのリンクを最大 {count, number} 件表示します。https:// で始まる URL か、#/files などのワークスペース内のページを指定してください。",
+  "admin.brand.navigationHint":
+    "アプリランチャーのアプリの下に組織のシステムへのリンクを最大 {count, number} 件表示します。https:// で始まる URL か、#/files などのワークスペース内のページを指定してください。",
   "admin.brand.noOverride": "個別設定なし",
   "admin.brand.organization": "組織と外観",
   "admin.brand.otherTheme": "別のテーマのロゴを使用中",
@@ -857,7 +939,8 @@ export default {
   "admin.brand.private": "これらの設定はログイン後に反映されます。公開ログイン画面は既定の組織が管理します。",
   "admin.brand.productHint": "ブラウザのタイトルと入口ページに表示されます。",
   "admin.brand.productName": "製品名",
-  "admin.brand.public": "このサーバーのログイン画面では、製品名、共通ロゴ、ブラウザタブのアイコン、ログイン画面のロゴが一般公開されます。",
+  "admin.brand.public":
+    "このサーバーのログイン画面では、製品名、共通ロゴ、ブラウザタブのアイコン、ログイン画面のロゴが一般公開されます。",
   "admin.brand.remove": "削除",
   "admin.brand.replace": "置換",
   "admin.brand.sampleButton": "ボタン",
@@ -876,7 +959,8 @@ export default {
   "admin.brand.sharedLogoDark": "ダークテーマのロゴ",
   "admin.brand.sharedLogoDarkCurrent": "現在のダークテーマのロゴ",
   "admin.brand.sharedLogoDarkFile": "ダークテーマのロゴの画像",
-  "admin.brand.sharedLogoDarkHint": "暗い背景でも見やすいロゴを選んでください。1 つだけアップロードすると両方のテーマで使われます。",
+  "admin.brand.sharedLogoDarkHint":
+    "暗い背景でも見やすいロゴを選んでください。1 つだけアップロードすると両方のテーマで使われます。",
   "admin.brand.sharedLogoDarkRemove": "ダークテーマのロゴを削除",
   "admin.brand.sharedLogoFile": "ライトテーマのロゴの画像",
   "admin.brand.sharedLogoHint": "ブラウザのタブ、ログイン画面、アプリのヘッダー、モバイル端末で標準で使われます。",
@@ -903,20 +987,29 @@ export default {
   "admin.calls.check.region": "メディアのリージョン",
   "admin.calls.check.relay": "TURN リレー",
   "admin.calls.check.turn": "STUN と TURN",
-  "admin.calls.checkHelp.grantKey": "デバイスが通話メディアへのアクセスに使う認証情報の署名鍵です。ワークスペースの全サーバーで同じ鍵を使います。",
-  "admin.calls.checkHelp.lease": "ワークスペースが更新を停止すると、メディアサービスがデバイスの音声と映像を自動で切断するかを確認します。これにより、サービスに接続できない場合でも退出させた人の音声と映像は停止します。",
-  "admin.calls.checkHelp.media": "音声と映像を伝送するサービスがワークスペースのプロトコルに従い、その秘密鍵で署名して応答するかを確認します。",
-  "admin.calls.checkHelp.network": "メディアサービスがブラウザに通知するメディアの送信先アドレスとポートです。通話参加者が利用できるようファイアウォールで開放してください。",
+  "admin.calls.checkHelp.grantKey":
+    "デバイスが通話メディアへのアクセスに使う認証情報の署名鍵です。ワークスペースの全サーバーで同じ鍵を使います。",
+  "admin.calls.checkHelp.lease":
+    "ワークスペースが更新を停止すると、メディアサービスがデバイスの音声と映像を自動で切断するかを確認します。これにより、サービスに接続できない場合でも退出させた人の音声と映像は停止します。",
+  "admin.calls.checkHelp.media":
+    "音声と映像を伝送するサービスがワークスペースのプロトコルに従い、その秘密鍵で署名して応答するかを確認します。",
+  "admin.calls.checkHelp.network":
+    "メディアサービスがブラウザに通知するメディアの送信先アドレスとポートです。通話参加者が利用できるようファイアウォールで開放してください。",
   "admin.calls.checkHelp.provider": "通話に使用するメディアエンジン、対応プロトコル、参加できる外部クライアントです。",
-  "admin.calls.checkHelp.region": "メディアサービスが申告したリージョンで組織のデータ処理が許可されているかを確認します。",
-  "admin.calls.checkHelp.relay": "デバイスと同様に生成した認証情報を使い、各 STUN・TURN アドレスにブラウザと同じ方法で UDP、TCP、TLS から問い合わせます。停止した段階と、TURN が第三者の通信も中継するかを確認します。",
-  "admin.calls.checkHelp.turn": "デバイスに通知する STUN と TURN のサーバー、および UDP をブロックするネットワークでも TCP または TLS 経由の TURN でメディアに接続できるかを確認します。",
+  "admin.calls.checkHelp.region":
+    "メディアサービスが申告したリージョンで組織のデータ処理が許可されているかを確認します。",
+  "admin.calls.checkHelp.relay":
+    "デバイスと同様に生成した認証情報を使い、各 STUN・TURN アドレスにブラウザと同じ方法で UDP、TCP、TLS から問い合わせます。停止した段階と、TURN が第三者の通信も中継するかを確認します。",
+  "admin.calls.checkHelp.turn":
+    "デバイスに通知する STUN と TURN のサーバー、および UDP をブロックするネットワークでも TCP または TLS 経由の TURN でメディアに接続できるかを確認します。",
   "admin.calls.checks": "チェック項目",
   "admin.calls.engine": "プロバイダ",
   "admin.calls.interoperation": "参加できる外部クライアント",
-  "admin.calls.lead": "Meet と Chat の通話で音声・映像を伝送するサービス、稼働場所、不足している設定を確認できます。メディアサービスがなくても着信と参加は可能ですが、音声・映像は使えません。",
+  "admin.calls.lead":
+    "Meet と Chat の通話で音声・映像を伝送するサービス、稼働場所、不足している設定を確認できます。メディアサービスがなくても着信と参加は可能ですが、音声・映像は使えません。",
   "admin.calls.mediaProtocol": "メディアプロトコル {version}",
-  "admin.calls.noInteroperation": "なし。このワークスペース専用のクライアントのみ参加できます。Matrix クライアント、SIP、電話網からは参加できません。",
+  "admin.calls.noInteroperation":
+    "なし。このワークスペース専用のクライアントのみ参加できます。Matrix クライアント、SIP、電話網からは参加できません。",
   "admin.calls.noNode": "応答がないか未設定です",
   "admin.calls.node": "{engine} として応答。ルーム数 {rooms, number}、ワーカー数 {workers, number}",
   "admin.calls.protocols": "プロトコル",
@@ -974,7 +1067,8 @@ export default {
   "admin.cluster.copy": "コピー",
   "admin.cluster.cpu": "CPU {value}",
   "admin.cluster.done": "完了",
-  "admin.cluster.exchange": "Office のインポートとエクスポート専用です。クラスタごとに 1 台の専用マシンを使用できます。",
+  "admin.cluster.exchange":
+    "Office のインポートとエクスポート専用です。クラスタごとに 1 台の専用マシンを使用できます。",
   "admin.cluster.expires": "有効期限",
   "admin.cluster.expiresIn": "有効期間",
   "admin.cluster.expiry.10080": "7 日",
@@ -986,23 +1080,27 @@ export default {
   "admin.cluster.heartbeat": "最終ハートビート",
   "admin.cluster.id": "クラスタ ID",
   "admin.cluster.joinCommand": "参加コマンド",
-  "admin.cluster.lead": "ワークスペースを実行するマシンと参加トークンを管理します。新しいマシンは ows join とここで作成したトークンで参加し、役割に必要な設定だけを受け取ります。",
+  "admin.cluster.lead":
+    "ワークスペースを実行するマシンと参加トークンを管理します。新しいマシンは ows join とここで作成したトークンで参加し、役割に必要な設定だけを受け取ります。",
   "admin.cluster.load": "負荷",
   "admin.cluster.madeBy": "作成者",
-  "admin.cluster.madeNotice": "新しいマシンで実行してください。トークンは今回のみ表示されます。閉じる前にコピーしてください。",
+  "admin.cluster.madeNotice":
+    "新しいマシンで実行してください。トークンは今回のみ表示されます。閉じる前にコピーしてください。",
   "admin.cluster.make": "トークンを作成",
   "admin.cluster.makeToken": "参加トークンを作成",
   "admin.cluster.memory": "メモリ {value}",
   "admin.cluster.name": "名前",
   "admin.cluster.needsShared": "共有の PostgreSQL、オブジェクトストレージ、Redis が必要です",
-  "admin.cluster.noNodes": "参加済みのマシンはありません。現在ワークスペースを実行している 1 台で ows init を実行すると、クラスタの最初のマシンになります。",
+  "admin.cluster.noNodes":
+    "参加済みのマシンはありません。現在ワークスペースを実行している 1 台で ows init を実行すると、クラスタの最初のマシンになります。",
   "admin.cluster.noTokens": "参加トークンはまだありません。",
   "admin.cluster.nodes": "マシン",
   "admin.cluster.note": "メモ",
   "admin.cluster.oneMachine": "1 台のマシンのみ",
   "admin.cluster.remove": "削除",
   "admin.cluster.removeNamed": "「{name}」を削除",
-  "admin.cluster.removeNotice": "証明書が失効し、他のマシンは直ちに接続を拒否します。タスクはキューに戻り、次のハートビートで停止します。再参加には新しいトークンが必要です。",
+  "admin.cluster.removeNotice":
+    "証明書が失効し、他のマシンは直ちに接続を拒否します。タスクはキューに戻り、次のハートビートで停止します。再参加には新しいトークンが必要です。",
   "admin.cluster.removeTitle": "「{name}」を削除しますか？",
   "admin.cluster.revoke": "取り消す",
   "admin.cluster.revokeNamed": "{roles} のトークンを取り消す",
@@ -1021,7 +1119,8 @@ export default {
   "admin.cluster.token.usable": "使用可能",
   "admin.cluster.token.used": "使用済み",
   "admin.cluster.tokens": "参加トークン",
-  "admin.cluster.tokensHint": "トークンはマシンが実行できる役割を指定します。既定では 1 時間有効で 1 回限り使用できます。作成時にのみ表示されます。",
+  "admin.cluster.tokensHint":
+    "トークンはマシンが実行できる役割を指定します。既定では 1 時間有効で 1 回限り使用できます。作成時にのみ表示されます。",
   "admin.cluster.uses": "このトークンで参加できるマシン数",
   "admin.cluster.usesLeft": "残り使用回数",
   "admin.cluster.version": "バージョン",
@@ -1031,7 +1130,8 @@ export default {
   "admin.conflicts.empty": "このフィルタに一致するナレッジの競合はありません。",
   "admin.conflicts.extracted": "抽出済み（{confidence}）",
   "admin.conflicts.filter": "競合状態フィルタ",
-  "admin.conflicts.lead": "有効期間が重なる 2 つのソースで値が異なる事実を確認します。解決するまで、回答には両方の値とそのソースが引用されます。",
+  "admin.conflicts.lead":
+    "有効期間が重なる 2 つのソースで値が異なる事実を確認します。解決するまで、回答には両方の値とそのソースが引用されます。",
   "admin.conflicts.loading": "競合を読み込んでいます…",
   "admin.conflicts.note": "解決メモ",
   "admin.conflicts.noteInput": "解決メモ（任意）",
@@ -1070,17 +1170,20 @@ export default {
   "admin.dataExport.entrySize": "サイズ",
   "admin.dataExport.expires": "有効期限",
   "admin.dataExport.history": "エクスポート履歴",
-  "admin.dataExport.lead": "組織のデータをアプリごとに SHA-256 マニフェスト付きの ZIP アーカイブにエクスポートします。処理はワーカーがバックグラウンドで実行し、有効期限まで組織のストレージに保存します。",
+  "admin.dataExport.lead":
+    "組織のデータをアプリごとに SHA-256 マニフェスト付きの ZIP アーカイブにエクスポートします。処理はワーカーがバックグラウンドで実行し、有効期限まで組織のストレージに保存します。",
   "admin.dataExport.manifest": "マニフェスト",
   "admin.dataExport.manifestTitle": "アーカイブのマニフェスト",
   "admin.dataExport.none": "データのエクスポートはまだリクエストされていません。",
-  "admin.dataExport.privacyNote": "シークレット、パスワードのハッシュ、OAuth や TOTP のシークレット、セッション トークン、復元コード、秘密鍵は一切含まれません。すべてのリクエスト、完了、ダウンロードが監査ログに記録されます。",
+  "admin.dataExport.privacyNote":
+    "シークレット、パスワードのハッシュ、OAuth や TOTP のシークレット、セッション トークン、復元コード、秘密鍵は一切含まれません。すべてのリクエスト、完了、ダウンロードが監査ログに記録されます。",
   "admin.dataExport.refresh": "更新",
   "admin.dataExport.retentionDays": "アーカイブの保存期間（日）",
   "admin.dataExport.selectApps": "エクスポートするアプリ",
   "admin.dataExport.start": "エクスポートを開始",
   "admin.dataExport.startConfirm": "エクスポートを開始",
-  "admin.dataExport.startLead": "アーカイブに含めるアプリを選択します。ワーカーがバックグラウンドでエクスポートします。",
+  "admin.dataExport.startLead":
+    "アーカイブに含めるアプリを選択します。ワーカーがバックグラウンドでエクスポートします。",
   "admin.dataExport.startTitle": "組織データのエクスポートを開始",
   "admin.dataExport.startedNotice": "データのエクスポートをワーカーのキューに追加しました。",
   "admin.dataExport.status": "ステータス",
@@ -1092,14 +1195,16 @@ export default {
   "admin.dataExport.status.running": "実行中",
   "admin.dataExport.title": "データのエクスポート",
   "admin.dataExport.viewAudit": "Takeout の監査ログを表示",
-  "admin.dataImport.lead": "Google Takeout、Feishu、DingTalk、エクスポート ファイルから、ファイル、カレンダー、連絡先を有効なメンバーのワークスペース アカウントに移行します。毎回プレビューを表示し、チャット履歴を除外して監査ログに記録します。",
+  "admin.dataImport.lead":
+    "Google Takeout、Feishu、DingTalk、エクスポート ファイルから、ファイル、カレンダー、連絡先を有効なメンバーのワークスペース アカウントに移行します。毎回プレビューを表示し、チャット履歴を除外して監査ログに記録します。",
   "admin.dataImport.title": "データのインポート",
   "admin.dataImport.viewAudit": "インポートの監査ログを表示",
   "admin.departmentPolicies": "部門のポリシー",
   "admin.deploymentLanguages": "デプロイ環境の言語と地域",
   "admin.deploymentOnly": "変数 {variable}",
   "admin.deploymentSwitch": "全組織の「{label}」",
-  "admin.deploymentSwitchHint": "各組織はこの設定を継承し、個別にオフにできます。録画を許可しても録画は開始されません。",
+  "admin.deploymentSwitchHint":
+    "各組織はこの設定を継承し、個別にオフにできます。録画を許可しても録画は開始されません。",
   "admin.deploymentSwitchHost": "ホストで録画が無効です。{variable} とデプロイファイルを確認してください。",
   "admin.deploymentSwitchOff": "この組織で録画を有効にするには、まずデプロイ管理者が録画を許可する必要があります。",
   "admin.developer.access": "アクセス権",
@@ -1145,7 +1250,8 @@ export default {
   "admin.developer.resume": "サブスクリプションを再開",
   "admin.developer.retryAt": "次回の試行：{time}",
   "admin.developer.revoke": "アクセス権を取り消す",
-  "admin.developer.revokeNotice": "{user} が {app} に付与したアクセス権を取り消しますか？この権限の既存のトークンは無効になります。",
+  "admin.developer.revokeNotice":
+    "{user} が {app} に付与したアクセス権を取り消しますか？この権限の既存のトークンは無効になります。",
   "admin.developer.scopes": "スコープ",
   "admin.developer.search": "機能を検索",
   "admin.developer.sendTest": "テスト配信を送信",
@@ -1165,11 +1271,13 @@ export default {
   "admin.developer.unavailable": "利用不可",
   "admin.diagnostics.details": "技術情報",
   "admin.disabledSuitePage.action": "機能セットを開く",
-  "admin.disabledSuitePage.body": "このページには機能スイート「{suite}」が必要です。「管理コンソール › アカウント › 機能スイート」で有効にしてください。",
+  "admin.disabledSuitePage.body":
+    "このページには機能スイート「{suite}」が必要です。「管理コンソール › アカウント › 機能スイート」で有効にしてください。",
   "admin.exceptionOrder": "例外の優先順位",
   "admin.exceptionOrderAdd": "グループを優先リストに追加",
   "admin.exceptionOrderEmpty": "優先順位はカスタマイズされていません。",
-  "admin.exceptionOrderLead": "この設定に例外がある複数のグループに所属する場合は、リストの先頭のグループが優先されます。",
+  "admin.exceptionOrderLead":
+    "この設定に例外がある複数のグループに所属する場合は、リストの先頭のグループが優先されます。",
   "admin.exceptionOrderMoveDown": "下へ移動",
   "admin.exceptionOrderMoveUp": "上へ移動",
   "admin.exceptionOrderRemove": "削除",
@@ -1183,8 +1291,10 @@ export default {
   "admin.featureSuites.group.policies": "ポリシー",
   "admin.featureSuites.group.projects": "プロジェクト",
   "admin.featureSuites.group.workspace": "ワークスペース",
-  "admin.featureSuites.lead": "ワークスペースで有効にする機能を選択します。AI モデルが必要なスイートは、モデルへの接続を設定するまで自動的に非表示になります。",
-  "admin.featureSuites.noModelBanner": "AI モデルへの接続が未設定です。モデルを追加するまで、メンバーに AI スイートは表示されません。",
+  "admin.featureSuites.lead":
+    "ワークスペースで有効にする機能を選択します。AI モデルが必要なスイートは、モデルへの接続を設定するまで自動的に非表示になります。",
+  "admin.featureSuites.noModelBanner":
+    "AI モデルへの接続が未設定です。モデルを追加するまで、メンバーに AI スイートは表示されません。",
   "admin.featureSuites.noticeDisabled": "{suite} を無効にしました。",
   "admin.featureSuites.noticeDisabledCascade": "{suite} を無効にしました。依存するスイートも無効にしました：{others}。",
   "admin.featureSuites.noticeEnabled": "{suite} を有効にしました。",
@@ -1193,34 +1303,43 @@ export default {
   "admin.featureSuites.suite.ai.assistant.include.1": "議事録の作成と文字起こしの支援",
   "admin.featureSuites.suite.ai.assistant.include.2": "プロジェクトの要約とレポート",
   "admin.featureSuites.suite.ai.assistant.name": "日常業務用 AI アシスタント",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot、議事録、プロジェクトの要約とレポート。AI モデルが未設定の場合は自動的に非表示になります。",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot、議事録、プロジェクトの要約とレポート。AI モデルが未設定の場合は自動的に非表示になります。",
   "admin.featureSuites.suite.ai.operations.include.0": "LLMOps 設定のリリース、サンドボックス、段階的な展開",
   "admin.featureSuites.suite.ai.operations.include.1": "学習ダッシュボード、収集ポリシー、評価",
   "admin.featureSuites.suite.ai.operations.name": "AI 運用とデータセット",
-  "admin.featureSuites.suite.ai.operations.summary": "モデルのリリース、評価、学習データを管理します。AI モデルが未設定の場合は自動的に非表示になります。",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "モデルのリリース、評価、学習データを管理します。AI モデルが未設定の場合は自動的に非表示になります。",
   "admin.featureSuites.suite.automation.flows.include.0": "統合承認センターとスマートテーブルに連携したフォーム",
-  "admin.featureSuites.suite.automation.flows.include.1": "ワークスペースのフロー、受信 Webhook、スケジュールによる自動化",
+  "admin.featureSuites.suite.automation.flows.include.1":
+    "ワークスペースのフロー、受信 Webhook、スケジュールによる自動化",
   "admin.featureSuites.suite.automation.flows.include.2": "外部接続とシステム間のトレース",
   "admin.featureSuites.suite.automation.flows.name": "自動化とフロー",
   "admin.featureSuites.suite.automation.flows.summary": "承認、フォーム、フロー、外部接続とシステム間のトレース。",
   "admin.featureSuites.suite.policies.include.0": "承認後にロックされたポリシーと発効日、置き換え履歴の追跡",
   "admin.featureSuites.suite.policies.include.1": "個人用の「自分のポリシー」と日付を考慮したアシスタントの回答",
   "admin.featureSuites.suite.policies.name": "有効なポリシー",
-  "admin.featureSuites.suite.policies.summary": "承認後にロックされたポリシーと発効日、「自分のポリシー」と日付を考慮したアシスタントの回答。",
-  "admin.featureSuites.suite.projects.core.include.0": "プロジェクト作成権限、共有ダッシュボード、参加者の役割、承認申請、過去の資料の参照",
+  "admin.featureSuites.suite.policies.summary":
+    "承認後にロックされたポリシーと発効日、「自分のポリシー」と日付を考慮したアシスタントの回答。",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "プロジェクト作成権限、共有ダッシュボード、参加者の役割、承認申請、過去の資料の参照",
   "admin.featureSuites.suite.projects.core.include.1": "関連するメッセージ、会議、ファイルの版",
   "admin.featureSuites.suite.projects.core.include.2": "進捗、リマインダー、レポート、振り返り",
   "admin.featureSuites.suite.projects.core.name": "プロジェクト",
-  "admin.featureSuites.suite.projects.core.summary": "プロジェクトごとに参加者、やり取り、ファイルの版、タスク、予定、承認、レポート、振り返りをまとめます。",
-  "admin.featureSuites.suite.workspace.core.include.0": "ドライブ、共有ドライブ、Office エディタ（ドキュメント、スプレッドシート、スライド、スマートテーブル、ホワイトボード、PDF）",
+  "admin.featureSuites.suite.projects.core.summary":
+    "プロジェクトごとに参加者、やり取り、ファイルの版、タスク、予定、承認、レポート、振り返りをまとめます。",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "ドライブ、共有ドライブ、Office エディタ（ドキュメント、スプレッドシート、スライド、スマートテーブル、ホワイトボード、PDF）",
   "admin.featureSuites.suite.workspace.core.include.1": "チャット、メール、カレンダー、タスク、連絡先、会議",
   "admin.featureSuites.suite.workspace.core.include.2": "基本アカウント、組織ディレクトリ、ワークスペースの権限",
   "admin.featureSuites.suite.workspace.core.name": "ワークスペースの基本機能",
-  "admin.featureSuites.suite.workspace.core.summary": "ドライブ、Office、チャット、メール、カレンダー、タスク、会議で日々の共同作業を行えます。",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "ドライブ、Office、チャット、メール、カレンダー、タスク、会議で日々の共同作業を行えます。",
   "admin.featureSuites.title": "機能スイート",
   "admin.featureSuites.toggleLabel": "{suite} を有効にする",
   "admin.feedback.empty": "製品へのフィードバックはまだありません。",
-  "admin.feedback.lead": "メンバーからのフィードバックと編集済みのスクリーンショットを確認します。本人が名前の表示を選択しない限り、送信は匿名です。",
+  "admin.feedback.lead":
+    "メンバーからのフィードバックと編集済みのスクリーンショットを確認します。本人が名前の表示を選択しない限り、送信は匿名です。",
   "admin.feedback.loading": "フィードバックを読み込んでいます…",
   "admin.feedback.refresh": "更新",
   "admin.feedback.reporterAnonymous": "匿名（個人情報なし）",
@@ -1236,7 +1355,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "許可する部門",
   "admin.goalPolicy.groupsLabel": "許可されたグループ",
   "admin.goalPolicy.heading": "プロジェクトを作成できるユーザー",
-  "admin.goalPolicy.lead": "プロジェクトを作成できるメンバーを選びます。組織のオーナーと管理者は常に作成できます。ゲストは作成できません。",
+  "admin.goalPolicy.lead":
+    "プロジェクトを作成できるメンバーを選びます。組織のオーナーと管理者は常に作成できます。ゲストは作成できません。",
   "admin.goalPolicy.modeEveryone": "組織内のすべての有効なメンバー",
   "admin.goalPolicy.modeScoped": "特定のグループ、部署、ユーザー",
   "admin.goalPolicy.noneAvailable": "選択できる項目がありません",
@@ -1256,8 +1376,10 @@ export default {
   "admin.https.confirm": "確認",
   "admin.https.createQr": "登録用 QR コードを作成",
   "admin.https.desktopTrust": "パソコンでワンクリックで信頼",
-  "admin.https.desktopTrustHint": "macOS、Windows、Linux 用の公開ルート証明書または信頼設定スクリプトをダウンロードします。スクリプトはルートを信頼する前に SHA-256 フィンガープリントを検証します。",
-  "admin.https.deviceHint": "登録済みのホストと同じ LAN にあるデバイスでは、信頼設定ツールをダウンロードするか、スマートフォンで QR コードをスキャンします。SHA-256 フィンガープリントを照合してからデバイスで信頼を許可してください。新しいコードを発行すると前のコードは無効になります。",
+  "admin.https.desktopTrustHint":
+    "macOS、Windows、Linux 用の公開ルート証明書または信頼設定スクリプトをダウンロードします。スクリプトはルートを信頼する前に SHA-256 フィンガープリントを検証します。",
+  "admin.https.deviceHint":
+    "登録済みのホストと同じ LAN にあるデバイスでは、信頼設定ツールをダウンロードするか、スマートフォンで QR コードをスキャンします。SHA-256 フィンガープリントを照合してからデバイスで信頼を許可してください。新しいコードを発行すると前のコードは無効になります。",
   "admin.https.devices": "プライベート ネットワークのデバイス登録",
   "admin.https.disable": "公開 HTTPS を無効化",
   "admin.https.disableConfirm": "この公開リスナーと自動更新を停止し、保存した DNS 認証情報を削除しますか？",
@@ -1268,40 +1390,52 @@ export default {
   "admin.https.downloadMacScript": "macOS キーチェーンスクリプト（.command）",
   "admin.https.downloadWinCert": "Windows 証明書 (.cer)",
   "admin.https.downloadWinScript": "Windows スクリプト (.ps1)",
-  "admin.https.downloaded": "{filename} をダウンロードしました。信頼を許可する前に SHA-256 フィンガープリントを照合してください。",
+  "admin.https.downloaded":
+    "{filename} をダウンロードしました。信頼を許可する前に SHA-256 フィンガープリントを照合してください。",
   "admin.https.email": "ACME アカウントのメールアドレス",
   "admin.https.expires": "有効期限：{when}",
-  "admin.https.external": "テストでは Let's Encrypt のステージング環境を使い、一時的な DNS TXT レコードを作成します。初回はチェックサムを検証した lego クライアントをダウンロードします。発行すると CA の規約に同意したことになります。ホストのファイアウォールで選択した TCP ポートを許可してください。",
+  "admin.https.external":
+    "テストでは Let's Encrypt のステージング環境を使い、一時的な DNS TXT レコードを作成します。初回はチェックサムを検証した lego クライアントをダウンロードします。発行すると CA の規約に同意したことになります。ホストのファイアウォールで選択した TCP ポートを許可してください。",
   "admin.https.format": "デバイス プロファイル",
   "admin.https.issue": "証明書を発行または更新",
   "admin.https.lanEnrolled": "LAN の {ip} にローカル HTTPS 認証局を登録しました。",
-  "admin.https.lanNotEnrolled": "プライベート IPv4 用の認証局が未登録です。サーバーで {command} を実行して LAN で HTTPS を有効にしてください。",
+  "admin.https.lanNotEnrolled":
+    "プライベート IPv4 用の認証局が未登録です。サーバーで {command} を実行して LAN で HTTPS を有効にしてください。",
   "admin.https.live": "このホストが提供する証明書",
   "admin.https.mediaPorts": "通話設定でメディアノードの UDP ポートと TCP ポートを確認",
   "admin.https.phoneQr": "スマートフォン登録用 QR コード",
   "admin.https.port": "公開 HTTPS ポート（TCP）",
   "admin.https.production": "本番用証明書",
   "admin.https.provider": "DNS プロバイダ",
-  "admin.https.publishConfirm": "本番用の証明書を使用して公開 TCP ポート {port} で {domain} を提供し、自動更新を有効にしますか？",
+  "admin.https.publishConfirm":
+    "本番用の証明書を使用して公開 TCP ポート {port} で {domain} を提供し、自動更新を有効にしますか？",
   "admin.https.qrAlt": "プライベート ネットワーク用の使い捨てデバイス登録 QR コード",
   "admin.https.qrUntil": "{when} までに 1 回のみダウンロード可能",
-  "admin.https.restart": "ログイン、プログラムからのアクセス、リアルタイム更新にこのアドレスを使用するには、ワークスペースサービスを再起動してください。外部 ID プロバイダを使用する場合は、先に新しいコールバック URL を登録してください。",
-  "admin.https.result.challengeFailed": "認証局から証明書が返されませんでした。DNS 認証情報、ゾーンの委任、外部への接続を確認してください。",
-  "admin.https.result.clientUnavailable": "検証済みの lego クライアントをインストールできませんでした。GitHub リリースへのアクセスとホストの tar ツールを確認してください。",
+  "admin.https.restart":
+    "ログイン、プログラムからのアクセス、リアルタイム更新にこのアドレスを使用するには、ワークスペースサービスを再起動してください。外部 ID プロバイダを使用する場合は、先に新しいコールバック URL を登録してください。",
+  "admin.https.result.challengeFailed":
+    "認証局から証明書が返されませんでした。DNS 認証情報、ゾーンの委任、外部への接続を確認してください。",
+  "admin.https.result.clientUnavailable":
+    "検証済みの lego クライアントをインストールできませんでした。GitHub リリースへのアクセスとホストの tar ツールを確認してください。",
   "admin.https.result.invalidCertificate": "証明書、証明書チェーン、キー、または有効期間の検証に失敗しました。",
-  "admin.https.result.listenerFailed": "公開リスナーを有効にできませんでした。ポートとサービスアカウントの権限を確認してください。",
+  "admin.https.result.listenerFailed":
+    "公開リスナーを有効にできませんでした。ポートとサービスアカウントの権限を確認してください。",
   "admin.https.result.ok": "完了",
   "admin.https.result.unsupportedHost": "このホストのアーキテクチャでは ACME クライアントを利用できません。",
   "admin.https.save": "設定を保存",
-  "admin.https.savedKey": "認証情報は保存済みです。認証情報の更新時やドメインまたはプロバイダの変更時に、新しい認証情報を入力してください。",
-  "admin.https.scope": "この DNS ゾーンだけに有効な認証情報を使用してください。Cloudflare には Zone Read と DNS Edit の権限が必要です。",
+  "admin.https.savedKey":
+    "認証情報は保存済みです。認証情報の更新時やドメインまたはプロバイダの変更時に、新しい認証情報を入力してください。",
+  "admin.https.scope":
+    "この DNS ゾーンだけに有効な認証情報を使用してください。Cloudflare には Zone Read と DNS Edit の権限が必要です。",
   "admin.https.secret": "アクセスキーのシークレット",
   "admin.https.source": "証明書の設定",
   "admin.https.staging": "ステージング環境での DNS テスト",
-  "admin.https.startup": "このホストで保存済み設定の読み込みまたはリスナーの起動に失敗しました。インストールキー、証明書の有効期限、ポートの空き状況を確認してください。",
+  "admin.https.startup":
+    "このホストで保存済み設定の読み込みまたはリスナーの起動に失敗しました。インストールキー、証明書の有効期限、ポートの空き状況を確認してください。",
   "admin.https.test": "DNS チャレンジをテスト",
   "admin.https.token": "ゾーン API トークン",
-  "admin.https.unsupported": "マネージド HTTPS には、アカウント方式の API と共同編集サービスを 1 台のマシンの 127.0.0.1 で固定バックエンドポートを使って実行する必要があります。クラスターのゲートウェイは独自の TLS 設定を使用します。",
+  "admin.https.unsupported":
+    "マネージド HTTPS には、アカウント方式の API と共同編集サービスを 1 台のマシンの 127.0.0.1 で固定バックエンドポートを使って実行する必要があります。クラスターのゲートウェイは独自の TLS 設定を使用します。",
   "admin.https.validation": "検証して公開",
   "admin.https.working": "DNS プロバイダと認証局の応答を待っています…",
   "admin.indexing.find": "フォルダと共有ドライブを検索",
@@ -1319,13 +1453,16 @@ export default {
   "admin.inherit": "継承した値を使用",
   "admin.interface.active": "有効",
   "admin.interface.confirmApply": "レイアウトを切り替える",
-  "admin.interface.confirmBody": "組織を {pack} に切り替えますか？各メンバーが次に再読み込みしたときにこのレイアウトが適用されます。",
-  "admin.interface.confirmReloadNote": "開いているタブには、作業を中断せず都合のよいときに再読み込みできる案内が表示されます。",
+  "admin.interface.confirmBody":
+    "組織を {pack} に切り替えますか？各メンバーが次に再読み込みしたときにこのレイアウトが適用されます。",
+  "admin.interface.confirmReloadNote":
+    "開いているタブには、作業を中断せず都合のよいときに再読み込みできる案内が表示されます。",
   "admin.interface.confirmTitle": "組織のレイアウトを切り替えますか？",
   "admin.interface.lead": "組織のレイアウトと既定の配色を選択します。",
   "admin.interface.defaultPalettePolicy": "組織の既定のカラーパレット ポリシー",
   "admin.interface.lockPalette": "全メンバーのカラーパレットを固定",
-  "admin.interface.lockPaletteHint": "有効にすると、メンバーはライトモードとダークモードを切り替えられますが、組織の配色は変更できません。",
+  "admin.interface.lockPaletteHint":
+    "有効にすると、メンバーはライトモードとダークモードを切り替えられますが、組織の配色は変更できません。",
   "admin.interface.packHeading": "インターフェースパック",
   "admin.interface.packHint": "最初に開くアプリは「アカウント › スタートページ」で選択できます。",
   "admin.interface.paletteHeading": "既定のカラーパレット",
@@ -1348,15 +1485,19 @@ export default {
   "admin.mail.again": "もう一度確認",
   "admin.mail.chooseRoute": "組織独自のメールサーバーまたは SMTP リレーを選択してください。",
   "admin.mail.from": "送信元",
-  "admin.mail.from.domain": "下で送信元を設定しない限り、メインドメイン（最初に確認したドメイン）の no-reply を使います。",
+  "admin.mail.from.domain":
+    "下で送信元を設定しない限り、メインドメイン（最初に確認したドメイン）の no-reply を使います。",
   "admin.mail.from.none": "アドレスがありません。ドメインを確認するか、下で送信元アドレスを設定してください。",
   "admin.mail.from.setting": "下で設定した送信元アドレスです。",
-  "admin.mail.from.unverified": "組織で確認済みのドメインのアドレスではないため、受信サーバーで迷惑メールと判定される場合があります。",
+  "admin.mail.from.unverified":
+    "組織で確認済みのドメインのアドレスではないため、受信サーバーで迷惑メールと判定される場合があります。",
   "admin.mail.guide": "送信用ドメインを設定",
-  "admin.mail.guide.lead": "送信を許可する相手をドメインが明示すると、受信サーバーがそのメールを信頼できます。送信元アドレスのドメインで次の手順を一度行ってください。",
+  "admin.mail.guide.lead":
+    "送信を許可する相手をドメインが明示すると、受信サーバーがそのメールを信頼できます。送信元アドレスのドメインで次の手順を一度行ってください。",
   "admin.mail.lastFailure": "最終失敗日時",
   "admin.mail.lastSent": "最終送信日時",
-  "admin.mail.lead": "ワークスペースが自動送信する招待、カレンダーの招待などの通知メール、お知らせの送信方法を設定します。方法を選ぶまで送信されません。各メールはキューに入り、サーバーが混雑している場合は再試行されます。",
+  "admin.mail.lead":
+    "ワークスペースが自動送信する招待、カレンダーの招待などの通知メール、お知らせの送信方法を設定します。方法を選ぶまで送信されません。各メールはキューに入り、サーバーが混雑している場合は再試行されます。",
   "admin.mail.never": "まだありません",
   "admin.mail.none": "なし",
   "admin.mail.record": "レコード",
@@ -1367,7 +1508,8 @@ export default {
   "admin.mail.record.type": "種類",
   "admin.mail.record.unknown.dkim": "セレクタと鍵はリレーの提供元から入手します。",
   "admin.mail.record.unknown.dmarc": "送信サーバーの管理者にお問い合わせください。",
-  "admin.mail.record.unknown.spf": "含める内容はリレーの提供元が指定します。Google Workspace の例は v=spf1 include:_spf.google.com ~all です。",
+  "admin.mail.record.unknown.spf":
+    "含める内容はリレーの提供元が指定します。Google Workspace の例は v=spf1 include:_spf.google.com ~all です。",
   "admin.mail.record.value": "値",
   "admin.mail.records": "DNS レコード",
   "admin.mail.records.none": "組織の送信元ドメインを設定すると、必要なレコードがここに表示されます。",
@@ -1383,21 +1525,28 @@ export default {
   "admin.mail.state.not_configured": "未設定",
   "admin.mail.state.ready": "準備完了",
   "admin.mail.step.dkim": "4. DKIM を有効にする",
-  "admin.mail.step.dkim.text": "DKIM はメールに署名し、受信サーバーが転送中の改変を検出できるようにします。鍵は送信サーバーが作成します。提供された TXT レコードを下のホストに追加し、サーバーの指示に従って署名を有効にします。",
+  "admin.mail.step.dkim.text":
+    "DKIM はメールに署名し、受信サーバーが転送中の改変を検出できるようにします。鍵は送信サーバーが作成します。提供された TXT レコードを下のホストに追加し、サーバーの指示に従って署名を有効にします。",
   "admin.mail.step.dmarc": "5. DMARC レコードを追加",
-  "admin.mail.step.dmarc.text": "DMARC は SPF と DKIM の両方に失敗したメールの処理方法とレポートの送信先を受信サーバーに伝えます。下の none で始め、数週間レポートを確認してから quarantine、次に reject に移行します。",
+  "admin.mail.step.dmarc.text":
+    "DMARC は SPF と DKIM の両方に失敗したメールの処理方法とレポートの送信先を受信サーバーに伝えます。下の none で始め、数週間レポートを確認してから quarantine、次に reject に移行します。",
   "admin.mail.step.route": "2. 送信方法を選択",
-  "admin.mail.step.route.relay": "リレーにはプロバイダ指定のホスト、ポート、アカウントを使います。例として Google Workspace の SMTP リレーは smtp-relay.gmail.com、Microsoft 365 は smtp.office365.com です。どちらもポート 587 で STARTTLS を使えます。",
-  "admin.mail.step.route.text": "下の設定で、メールアプリが運用する組織のサーバーを使用する場合は server、SMTP リレーに渡す場合は smtp を選択します。",
+  "admin.mail.step.route.relay":
+    "リレーにはプロバイダ指定のホスト、ポート、アカウントを使います。例として Google Workspace の SMTP リレーは smtp-relay.gmail.com、Microsoft 365 は smtp.office365.com です。どちらもポート 587 で STARTTLS を使えます。",
+  "admin.mail.step.route.text":
+    "下の設定で、メールアプリが運用する組織のサーバーを使用する場合は server、SMTP リレーに渡す場合は smtp を選択します。",
   "admin.mail.step.spf": "3. SPF レコードを追加",
-  "admin.mail.step.spf.text": "SPF にはドメインからの送信を許可するサーバーを列挙します。下の TXT レコードをドメインホストに追加してください。SPF レコードはドメインごとに 1 件のみです。既にある場合はそのレコードに新しいサーバーを追加します。",
+  "admin.mail.step.spf.text":
+    "SPF にはドメインからの送信を許可するサーバーを列挙します。下の TXT レコードをドメインホストに追加してください。SPF レコードはドメインごとに 1 件のみです。既にある場合はそのレコードに新しいサーバーを追加します。",
   "admin.mail.step.test": "6. テストメールを送信",
-  "admin.mail.step.test.text": "DNS の変更が反映されるまで最大 48 時間かかる場合があります。その後、上でテストメールを送信し、迷惑メールに振り分けられずに届くことを確認します。",
+  "admin.mail.step.test.text":
+    "DNS の変更が反映されるまで最大 48 時間かかる場合があります。その後、上でテストメールを送信し、迷惑メールに振り分けられずに届くことを確認します。",
   "admin.mail.step.verify": "1. ドメインを確認",
   "admin.mail.step.verify.done": "確認済み: {domains}。メインドメイン: {primary}。",
   "admin.mail.step.verify.none": "組織で確認済みのドメインはありません。",
   "admin.mail.step.verify.open": "［ドメイン］を開く",
-  "admin.mail.step.verify.text": "［ドメイン］ページの TXT レコードをドメインホストに追加して所有権を確認します。最初に確認したドメインがメインになり、別のアドレスを設定しない限り、そのドメインの no-reply から送信されます。",
+  "admin.mail.step.verify.text":
+    "［ドメイン］ページの TXT レコードをドメインホストに追加して所有権を確認します。最初に確認したドメインがメインになり、別のアドレスを設定しない限り、そのドメインの no-reply から送信されます。",
   "admin.mail.test": "テストメールを送信",
   "admin.mail.test.needsRoute": "まず下の設定でメールの送信方法を選択してください。",
   "admin.mail.test.queued": "テストメールを送信しています。上のステータスでサーバーに渡されたかどうかを確認できます。",
@@ -1415,7 +1564,8 @@ export default {
   "admin.mappings.chooseVersion": "バージョンを選択",
   "admin.mappings.confirmRemove": "削除を確定",
   "admin.mappings.connection": "Studio 接続 ID",
-  "admin.mappings.connectionHint": "有効なこの接続でアクセスできる参照のみが表示されます。ステータスは最後に観測した状態とその日時です。",
+  "admin.mappings.connectionHint":
+    "有効なこの接続でアクセスできる参照のみが表示されます。ステータスは最後に観測した状態とその日時です。",
   "admin.mappings.description": "意味",
   "admin.mappings.details": "ソースデータを表示",
   "admin.mappings.draft": "下書きを保存しました",
@@ -1492,7 +1642,8 @@ export default {
   "admin.nav.sharedContacts": "共有連絡先",
   "admin.nav.signIn": "ログインとアカウント",
   "admin.navigation": "管理コンソール",
-  "admin.nextcloudHelp": "利用できるコネクタは Nextcloud です。ここでサーバーの URL を設定します。メンバーはアプリパスワードで自分のアカウントを連携し、外部ファイルを読み取り専用で閲覧できます。",
+  "admin.nextcloudHelp":
+    "利用できるコネクタは Nextcloud です。ここでサーバーの URL を設定します。メンバーはアプリパスワードで自分のアカウントを連携し、外部ファイルを読み取り専用で閲覧できます。",
   "admin.noGroupAccess": "この管理ページを開く権限がありません。",
   "admin.noGroupHistory": "このポリシーの変更記録はありません。",
   "admin.noModelPage.action": "「AI モデルとポリシー」を開く",
@@ -1517,7 +1668,8 @@ export default {
   "admin.notices.kind.organization": "組織内の全員",
   "admin.notices.kind.person": "1 人",
   "admin.notices.language": "組織のメンバーが読める言語で書いてください。本文はそのまま送信されます。",
-  "admin.notices.lead": "組織全員、グループ、個人にお知らせを送れます。一度書くだけで通知、携帯電話、メールに届き、本文以外の案内は各自の言語で表示されます。",
+  "admin.notices.lead":
+    "組織全員、グループ、個人にお知らせを送れます。一度書くだけで通知、携帯電話、メールに届き、本文以外の案内は各自の言語で表示されます。",
   "admin.notices.list": "送信済みのお知らせ",
   "admin.notices.mailNote": "組織でメール送信が有効な場合にのみ届きます。",
   "admin.notices.mailSettings": "ワークスペースのメール",
@@ -1536,7 +1688,8 @@ export default {
   "admin.notices.when": "送信日時",
   "admin.notices.where": "表示先",
   "admin.notices.write": "お知らせを作成",
-  "admin.ocr.benchmark": "総合精度は、PaddleOCR による {scenarios, number} 種類の文字認識シナリオの加重平均です。画像ごとの処理時間は、PaddleOCR が Xeon 8350C 上で OpenVINO を使用して測定しました。結果はファイルやハードウェアによって異なります。",
+  "admin.ocr.benchmark":
+    "総合精度は、PaddleOCR による {scenarios, number} 種類の文字認識シナリオの加重平均です。画像ごとの処理時間は、PaddleOCR が Xeon 8350C 上で OpenVINO を使用して測定しました。結果はファイルやハードウェアによって異なります。",
   "admin.ocr.failed": "現在の設定では選択した OCR サービスに接続できませんでした。",
   "admin.ocr.localMissing": "このマシンには選択したモデルのローカルサービスが設定されていません。",
   "admin.ocr.localReady": "ローカル OCR サービスに接続できます。",
@@ -1563,7 +1716,8 @@ export default {
   "admin.ontology.graph.allSources": "すべてのソース",
   "admin.ontology.graph.badgeDraft": "下書き",
   "admin.ontology.graph.badgeSuggested": "提案された下書き",
-  "admin.ontology.graph.canvasLabel": "オントロジー グラフ、エンティティ タイプ {nodes, number} 件、関係 {edges, number} 件",
+  "admin.ontology.graph.canvasLabel":
+    "オントロジー グラフ、エンティティ タイプ {nodes, number} 件、関係 {edges, number} 件",
   "admin.ontology.graph.createFromEdge": "org. 関係としてマッピング",
   "admin.ontology.graph.createFromNode": "org. タイプとしてマッピング",
   "admin.ontology.graph.currentVersion": "現在（下書き r{draft} / 適用中 v{published}）",
@@ -1581,7 +1735,8 @@ export default {
   "admin.ontology.graph.publishedVersion": "公開バージョン {version}",
   "admin.ontology.graph.resetView": "表示をリセット",
   "admin.ontology.graph.sourceOrg": "組織（org.）",
-  "admin.ontology.graph.suggested": "繰り返し登場するトピック「{topic}」に基づく提案です（ソース {count, number} 件）。",
+  "admin.ontology.graph.suggested":
+    "繰り返し登場するトピック「{topic}」に基づく提案です（ソース {count, number} 件）。",
   "admin.ontology.graph.title": "オントロジーのグラフ表示",
   "admin.ontology.graph.zoomControls": "グラフのズーム操作",
   "admin.ontology.noRelations": "この例に一致するアクセス可能な関係はありません。",
@@ -1628,7 +1783,8 @@ export default {
   "admin.operations.kind.storage": "ストレージ",
   "admin.operations.language": "言語",
   "admin.operations.languages": "言語",
-  "admin.operations.lead": "サーバーの実行環境と制限を表示します。表示のみに影響する問題はそのように示されます。必要なチェックができない場合は作業を停止します。",
+  "admin.operations.lead":
+    "サーバーの実行環境と制限を表示します。表示のみに影響する問題はそのように示されます。必要なチェックができない場合は作業を停止します。",
   "admin.operations.missing": "このページで不足しているメッセージ",
   "admin.operations.missingCount": "{count, number} 件のメッセージ",
   "admin.operations.no": "いいえ",
@@ -1678,7 +1834,8 @@ export default {
   "admin.outcome.unsupported": "非対応",
   "admin.overview.empty": "一致するサービスがありません。",
   "admin.overview.essential": "ほかのすべてのサービスが依存しているため、常にオンです。",
-  "admin.overview.lead": "組織全体でサービスをオンまたはオフにします。オフにすると新規の呼び出しは拒否され、タスクは次のステップで停止します。完了した作業は保持されます。サーバーが読み込むサービスは WORKSPACE_MODULES で指定します。",
+  "admin.overview.lead":
+    "組織全体でサービスをオンまたはオフにします。オフにすると新規の呼び出しは拒否され、タスクは次のステップで停止します。完了した作業は保持されます。サーバーが読み込むサービスは WORKSPACE_MODULES で指定します。",
   "admin.overview.offForEveryone": "全員に対してオフ",
   "admin.overview.onForEveryone": "全員に対してオン",
   "admin.overview.organization": "組織向け",
@@ -1689,9 +1846,11 @@ export default {
   "admin.pending": "サーバーの再起動時に有効になります",
   "admin.pendingPolicy": "エージェントの保留中の変更に関するポリシーを確認",
   "admin.planned.comesWith": "作業パッケージ {package} で提供予定です。",
-  "admin.planned.lead": "このセクションはまだ実装されていません。Google 管理コンソールと同様に場所を確保しているため、コンソールを変更せずに該当モジュールがページを追加できます。",
+  "admin.planned.lead":
+    "このセクションはまだ実装されていません。Google 管理コンソールと同様に場所を確保しているため、コンソールを変更せずに該当モジュールがページを追加できます。",
   "admin.planned.notPlanned": "担当する作業パッケージは未定です。",
-  "admin.policyImpact": "確認したメンバーは {count, number} 人です。適用値またはロックが変わる {changed, number} 人のうち {shown, number} 人を表示しています。",
+  "admin.policyImpact":
+    "確認したメンバーは {count, number} 人です。適用値またはロックが変わる {changed, number} 人のうち {shown, number} 人を表示しています。",
   "admin.posture.all": "すべて",
   "admin.posture.category.authentication": "認証",
   "admin.posture.category.directory": "ディレクトリ",
@@ -1709,7 +1868,8 @@ export default {
   "admin.posture.grade.good": "良い",
   "admin.posture.grade.needs_attention": "要確認",
   "admin.posture.grade.strong": "強固",
-  "admin.posture.lead": "組織の認証、通信、共有、メール、ディレクトリ、ガバナンスの管理状況をリアルタイムで評価し、修正用のリンクを優先度順に表示します。",
+  "admin.posture.lead":
+    "組織の認証、通信、共有、メール、ディレクトリ、ガバナンスの管理状況をリアルタイムで評価し、修正用のリンクを優先度順に表示します。",
   "admin.posture.metricActionNeeded": "要対応",
   "admin.posture.metricHighRisk": "高リスク",
   "admin.posture.metricMediumRisk": "中リスク",
@@ -1732,7 +1892,8 @@ export default {
   "admin.regions.always": "組織の作成時から",
   "admin.regions.asked": "{person} が計画（{when}）",
   "admin.regions.authorized": "{person} が開始",
-  "admin.regions.blocked": "チェックで問題が見つかり、この計画を開始できません。問題を解決し、計画をキャンセルして作り直してください。",
+  "admin.regions.blocked":
+    "チェックで問題が見つかり、この計画を開始できません。問題を解決し、計画をキャンセルして作り直してください。",
   "admin.regions.cancelMove": "移行をキャンセル",
   "admin.regions.check": "チェック",
   "admin.regions.check.backups": "バックアップ",
@@ -1747,7 +1908,8 @@ export default {
   "admin.regions.check.verify": "移行元との照合",
   "admin.regions.checks": "チェック結果",
   "admin.regions.choose": "リージョンを選択",
-  "admin.regions.compliance.lead": "フェーズ 1 の全サービス（{services}）について、保存データのリージョンが所在地ポリシーに準拠しているか確認します。",
+  "admin.regions.compliance.lead":
+    "フェーズ 1 の全サービス（{services}）について、保存データのリージョンが所在地ポリシーに準拠しているか確認します。",
   "admin.regions.compliance.none": "申告されたプロバイダなし",
   "admin.regions.compliance.providers": "保存・処理プロバイダ",
   "admin.regions.compliance.region": "地域",
@@ -1758,7 +1920,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "要確認",
   "admin.regions.compliance.status.compliant": "準拠",
   "admin.regions.compliance.status.non_compliant": "非準拠",
-  "admin.regions.compliance.summary": "全{total, plural, other {#}}サービス中{compliant, number}件が準拠 · 部門の個別設定{overrides, plural, other {#}}件",
+  "admin.regions.compliance.summary":
+    "全{total, plural, other {#}}サービス中{compliant, number}件が準拠 · 部門の個別設定{overrides, plural, other {#}}件",
   "admin.regions.compliance.title": "保存データのサービス別対応状況と準拠状況",
   "admin.regions.compliance.undeclared": "未申告",
   "admin.regions.computes": "処理対象",
@@ -1767,9 +1930,11 @@ export default {
   "admin.regions.departments.clear": "親から継承",
   "admin.regions.departments.department": "部署",
   "admin.regions.departments.effective": "適用リージョン",
-  "admin.regions.departments.empty": "部門がありません。データ リージョンを割り当てるには、先に [ディレクトリ] › [部門] で部門を作成してください。",
+  "admin.regions.departments.empty":
+    "部門がありません。データ リージョンを割り当てるには、先に [ディレクトリ] › [部門] で部門を作成してください。",
   "admin.regions.departments.inherited": "継承",
-  "admin.regions.departments.lead": "管理者が別の登録済みリージョンを指定しない限り、部門は組織のデータ リージョンを継承します。",
+  "admin.regions.departments.lead":
+    "管理者が別の登録済みリージョンを指定しない限り、部門は組織のデータ リージョンを継承します。",
   "admin.regions.departments.override": "直接指定",
   "admin.regions.departments.save": "リージョンを割り当てる",
   "admin.regions.departments.source": "割り当て元",
@@ -1781,13 +1946,16 @@ export default {
   "admin.regions.id": "リージョン ID",
   "admin.regions.inventory": "コピー済み：{items}",
   "admin.regions.keeps": "保存対象",
-  "admin.regions.lead": "組織のデータの保管場所、ほかに保存、処理、送信できる場所、別のリージョンへの移行方法を確認できます。言語、書式の地域、タイムゾーンを変更してもデータは移動しません。",
+  "admin.regions.lead":
+    "組織のデータの保管場所、ほかに保存、処理、送信できる場所、別のリージョンへの移行方法を確認できます。言語、書式の地域、タイムゾーンを変更してもデータは移動しません。",
   "admin.regions.move": "別のリージョンに移行",
-  "admin.regions.moveLead": "ここで移行を計画し、確認します。デプロイ管理者が開始すると、移行はバックグラウンドで進みます。コピー中も作業でき、切り替え時のみ書き込みを一時停止します。それまでは元のリージョンに留まります。",
+  "admin.regions.moveLead":
+    "ここで移行を計画し、確認します。デプロイ管理者が開始すると、移行はバックグラウンドで進みます。コピー中も作業でき、切り替え時のみ書き込みを一時停止します。それまでは元のリージョンに留まります。",
   "admin.regions.moveTo": "{region} に移行",
   "admin.regions.name": "名前",
   "admin.regions.noLimit": "制限なし",
-  "admin.regions.noOther": "この環境にはリージョンが 1 つしかありません。移行の計画には、デプロイ管理者による別のリージョンの登録が必要です。",
+  "admin.regions.noOther":
+    "この環境にはリージョンが 1 つしかありません。移行の計画には、デプロイ管理者による別のリージョンの登録が必要です。",
   "admin.regions.notLaw": "ポリシーは技術的な制限であり、法令への準拠を保証するものではありません。",
   "admin.regions.notRegistered": "この環境では未登録",
   "admin.regions.note": "理由（任意）",
@@ -1799,13 +1967,15 @@ export default {
   "admin.regions.ownOnly": "所属リージョンのみ",
   "admin.regions.plan": "移行を計画",
   "admin.regions.policy": "データ所在地ポリシー",
-  "admin.regions.policyLead": "組織のデータを所属リージョン以外のどこで扱えるかを指定します。各制限はデプロイ環境で設定され、組織では厳しくすることのみ可能です。",
+  "admin.regions.policyLead":
+    "組織のデータを所属リージョン以外のどこで扱えるかを指定します。各制限はデプロイ環境で設定され、組織では厳しくすることのみ可能です。",
   "admin.regions.processed": "処理可能な場所",
   "admin.regions.refusals": "ポリシーにより拒否された操作とその宛先の記録：",
   "admin.regions.region": "地域",
   "admin.regions.register": "リージョンを登録",
   "admin.regions.registerAction": "登録",
-  "admin.regions.registerHint": "リージョンは運用者が管理する拠点です。ID は eu-central など任意に指定できます。登録してもデータは移動しません。",
+  "admin.regions.registerHint":
+    "リージョンは運用者が管理する拠点です。ID は eu-central など任意に指定できます。登録してもデータは移動しません。",
   "admin.regions.registerOperators": "リージョンの登録はデプロイ管理者が行います。",
   "admin.regions.remove": "削除",
   "admin.regions.removeNamed": "{region} を削除",
@@ -1841,7 +2011,8 @@ export default {
   "admin.regions.thisDeployment": "このデプロイ環境",
   "admin.regions.title": "データ リージョン",
   "admin.regions.trail": "移行履歴",
-  "admin.regions.unknown": "ポリシーの次のリージョンは未登録です：{regions}。デプロイ管理者が登録するまで、どの場所にも一致しません。",
+  "admin.regions.unknown":
+    "ポリシーの次のリージョンは未登録です：{regions}。デプロイ管理者が登録するまで、どの場所にも一致しません。",
   "admin.regions.where": "場所",
   "admin.regions.yours": "組織のデータの保管場所",
   "admin.reload": "再読み込み",
@@ -1885,7 +2056,8 @@ export default {
   "admin.reports.investigate": "調査",
   "admin.reports.kindFilter": "操作の接頭辞",
   "admin.reports.kindHint": "例：drive. または admin.",
-  "admin.reports.lead": "組織全体のアクティビティの傾向、ワークスペースのアプリの利用状況、メンバーや管理者の操作を確認します。",
+  "admin.reports.lead":
+    "組織全体のアクティビティの傾向、ワークスペースのアプリの利用状況、メンバーや管理者の操作を確認します。",
   "admin.reports.metric.activeUsers": "アクティブ ユーザー",
   "admin.reports.metric.adminActions": "管理者の操作",
   "admin.reports.metric.aiRuns": "AI の実行回数",
@@ -1934,8 +2106,10 @@ export default {
   "admin.restore.backup": "復元元バックアップの作成日時",
   "admin.restore.cancel": "キャンセル",
   "admin.restore.facts": "復元の内容",
-  "admin.restore.held": "保留中です。復元で再適用された内容を確認してから解除してください。ユーザーが再びログインでき、待機中の配信、メール、フローが再開します。",
-  "admin.restore.heldApart": "訓練用の別環境に復元し、保留中です。解除後も外部サブスクリプションは停止したままで、このコピーはジャーナルを書き込みません。",
+  "admin.restore.held":
+    "保留中です。復元で再適用された内容を確認してから解除してください。ユーザーが再びログインでき、待機中の配信、メール、フローが再開します。",
+  "admin.restore.heldApart":
+    "訓練用の別環境に復元し、保留中です。解除後も外部サブスクリプションは停止したままで、このコピーはジャーナルを書き込みません。",
   "admin.restore.howToBackUp": "サーバーの稼働中にバックアップを作成します。",
   "admin.restore.invalidated": "無効になった項目",
   "admin.restore.invalidated.appCodes": "アプリの認可コード",
@@ -1951,13 +2125,15 @@ export default {
   "admin.restore.journalEntries": "項目数",
   "admin.restore.journalLast": "最後の項目",
   "admin.restore.journalLastEntry": "{seq}、{when}",
-  "admin.restore.journalNone": "この環境ではジャーナルが記録されません（WORKSPACE_JOURNAL）。バックアップ後のアクセス権の取り消しを復元時に再適用できるよう、別のボリューム、syslog、バケットのいずれかに設定してください。",
+  "admin.restore.journalNone":
+    "この環境ではジャーナルが記録されません（WORKSPACE_JOURNAL）。バックアップ後のアクセス権の取り消しを復元時に再適用できるよう、別のボリューム、syslog、バケットのいずれかに設定してください。",
   "admin.restore.journalRead": "{source} からバックアップ後の項目を {count, number} 件読み込みました",
   "admin.restore.journalTitle": "取り消しジャーナル",
   "admin.restore.journalWhere": "書き込み先",
   "admin.restore.journalWhole": "すべての項目が正しい順序で揃い、この環境の鍵で署名されています。",
   "admin.restore.last": "前回の復元",
-  "admin.restore.lead": "サーバーのマシンで ows backup と ows restore を使ってバックアップと復元を行います。復元後は保留状態で起動し、環境の管理者だけがログインできます。ここで保留を解除するまで変更や配信は行われません。",
+  "admin.restore.lead":
+    "サーバーのマシンで ows backup と ows restore を使ってバックアップと復元を行います。復元後は保留状態で起動し、環境の管理者だけがログインできます。ここで保留を解除するまで変更や配信は行われません。",
   "admin.restore.never": "この環境はバックアップから復元されたことがありません。",
   "admin.restore.no": "いいえ",
   "admin.restore.noJournal": "ジャーナルがないため、バックアップ後に取り消されたアクセス権を再度取り消せませんでした。",
@@ -1968,7 +2144,8 @@ export default {
   "admin.restore.problem.chain": "項目 {seq} が前の項目 {previous} とつながりません。どちらかが置き換えられました。",
   "admin.restore.problem.gap": "項目 {from} ～ {to} がありません。",
   "admin.restore.problem.missing": "項目 {seq} がありません。",
-  "admin.restore.problem.signature": "項目 {seq} にこの環境の署名がありません。変更されたか、別の環境で書き込まれました。",
+  "admin.restore.problem.signature":
+    "項目 {seq} にこの環境の署名がありません。変更されたか、別の環境で書き込まれました。",
   "admin.restore.problem.unreadable": "ジャーナルに無効な行があります。",
   "admin.restore.problems": "ジャーナルの問題",
   "admin.restore.release": "保留を解除",
@@ -2011,7 +2188,8 @@ export default {
   "admin.retention.checkButton": "ポリシーを確認",
   "admin.retention.checkContainer": "コンテナまたは範囲の ID",
   "admin.retention.checkHeading": "ポリシーによる削除の確認",
-  "admin.retention.checkLead": "有効な訴訟ホールドと保持ルールの下で、ポリシーによるリソースの削除が許可されているか確認します。",
+  "admin.retention.checkLead":
+    "有効な訴訟ホールドと保持ルールの下で、ポリシーによるリソースの削除が許可されているか確認します。",
   "admin.retention.checkResourceId": "リソース ID",
   "admin.retention.col.action": "操作",
   "admin.retention.col.actions": "操作",
@@ -2028,7 +2206,8 @@ export default {
   "admin.retention.createHoldTitle": "訴訟ホールドを作成",
   "admin.retention.csvPlaceholder": "ID を半角カンマで区切って入力（省略可）",
   "admin.retention.daysValue": "{days, number} 日",
-  "admin.retention.discoveryNotice": "ここで保持される記録は、法的手続きで開示の対象になることがあります。訴訟ホールドの対象は、有効なホールドが 1 件でもある間、期限後も保持されます。",
+  "admin.retention.discoveryNotice":
+    "ここで保持される記録は、法的手続きで開示の対象になることがあります。訴訟ホールドの対象は、有効なホールドが 1 件でもある間、期限後も保持されます。",
   "admin.retention.delete": "削除",
   "admin.retention.deleteRuleLead": "保持ルール「{name}」を削除しますか？有効な訴訟ホールドには影響しません。",
   "admin.retention.deleteRuleTitle": "保持ルールを削除しますか？",
@@ -2054,7 +2233,8 @@ export default {
   "admin.retention.refresh": "更新",
   "admin.retention.release": "解除",
   "admin.retention.releaseHoldConfirm": "ホールドを解除",
-  "admin.retention.releaseHoldLead": "訴訟ホールド「{name}」を解除しますか？解除すると、対象のアイテムに保持期限のルールを再び適用できるようになります。",
+  "admin.retention.releaseHoldLead":
+    "訴訟ホールド「{name}」を解除しますか？解除すると、対象のアイテムに保持期限のルールを再び適用できるようになります。",
   "admin.retention.releaseHoldTitle": "訴訟ホールドを解除しますか？",
   "admin.retention.releaseReason": "解除理由",
   "admin.retention.releasedWithReason": "解除メモ: {reason}",
@@ -2091,8 +2271,10 @@ export default {
   "admin.searchBackend.result.incompatible": "エンドポイントからの応答で OpenSearch を確認できませんでした。",
   "admin.searchBackend.result.not_configured": "テストの前にクラスターの URL を設定してください。",
   "admin.searchBackend.result.ready": "クラスターでテストレコードのインデックス登録、検索、削除に成功しました。",
-  "admin.searchBackend.result.unavailable": "テストを完了できませんでした。URL、認証情報、データ所在地のルール、インデックスの権限を確認してください。",
-  "admin.searchBackend.statistics": "パッセージ {docs, number} 件 · 同期待ちのリソース {lag, number} 件 · ディスク使用量 {bytes, number} バイト",
+  "admin.searchBackend.result.unavailable":
+    "テストを完了できませんでした。URL、認証情報、データ所在地のルール、インデックスの権限を確認してください。",
+  "admin.searchBackend.statistics":
+    "パッセージ {docs, number} 件 · 同期待ちのリソース {lag, number} 件 · ディスク使用量 {bytes, number} バイト",
   "admin.searchBackend.sync": "OpenSearch の同期中はローカルでキーワード検索を行います。",
   "admin.searchBackend.test": "OpenSearch 接続をテスト",
   "admin.searchBackend.title": "検索インデックスの接続",
@@ -2109,13 +2291,15 @@ export default {
   "admin.section.directory": "組織とメンバー",
   "admin.section.reporting": "レポート",
   "admin.section.security": "セキュリティ",
-  "admin.serverLead": "サーバーの起動時に環境変数またはデプロイファイルから読み込む設定です。管理コンソールでは表示のみ可能です。変更は設定元で行ってください。",
+  "admin.serverLead":
+    "サーバーの起動時に環境変数またはデプロイファイルから読み込む設定です。管理コンソールでは表示のみ可能です。変更は設定元で行ってください。",
   "admin.settingCount": "{count, plural, other {設定 # 件}}",
   "admin.settingVersion": "バージョン {version}",
   "admin.setup.continue": "続行",
   "admin.setup.dismiss": "無視",
   "admin.setup.interface.apply": "{pack} を使用して続行",
-  "admin.setup.interface.description": "チームがアプリを開く方法を選びます。レイアウトは後から管理コンソールで変更できます。",
+  "admin.setup.interface.description":
+    "チームがアプリを開く方法を選びます。レイアウトは後から管理コンソールで変更できます。",
   "admin.setup.interface.saving": "レイアウトを保存しています…",
   "admin.setup.interface.title": "ワークスペースのレイアウトを選択",
   "admin.setup.later": "後で設定",
@@ -2140,14 +2324,16 @@ export default {
   "admin.startPage.companyHome": "会社のホーム",
   "admin.startPage.groupColumn": "グループ",
   "admin.startPage.groupOverrides": "グループ別の設定",
-  "admin.startPage.groupOverridesHint": "特定のグループに別のスタートページを指定します。複数のグループに属する場合は、上のグループが優先されます。",
+  "admin.startPage.groupOverridesHint":
+    "特定のグループに別のスタートページを指定します。複数のグループに属する場合は、上のグループが優先されます。",
   "admin.startPage.groupTargetLabel": "{group} のスタートページ",
   "admin.startPage.lead": "ログイン後に表示するページ",
   "admin.startPage.moveDown": "下へ移動",
   "admin.startPage.moveUp": "上へ移動",
   "admin.startPage.noGroupOverrides": "グループ別の設定はありません。",
   "admin.startPage.organizationDefault": "組織のスタートページ",
-  "admin.startPage.organizationDefaultHint": "メンバーがログインするかワークスペースのルートにアクセスした際に開く既定のアプリです。直接リンクでは常にリンク先が開きます。",
+  "admin.startPage.organizationDefaultHint":
+    "メンバーがログインするかワークスペースのルートにアクセスした際に開く既定のアプリです。直接リンクでは常にリンク先が開きます。",
   "admin.startPage.personalHeading": "個人のスタートページ",
   "admin.startPage.personalHint": "各メンバーが「設定 › 全般」で自分のスタートページを選べるようにします。",
   "admin.startPage.priorityColumn": "優先度",
@@ -2186,7 +2372,8 @@ export default {
   "admin.storage.drivesHeading": "共有ドライブのストレージ使用量",
   "admin.storage.editDriveLimitTitle": "「{name}」のストレージ上限を設定",
   "admin.storage.editUserLimitTitle": "「{name}」のストレージ上限を設定",
-  "admin.storage.enforceHardLimit": "使用量が 100% に達したら新規アップロードとファイルへの書き込みを拒否する（削除とゴミ箱を空にする操作は常に可能）",
+  "admin.storage.enforceHardLimit":
+    "使用量が 100% に達したら新規アップロードとファイルへの書き込みを拒否する（削除とゴミ箱を空にする操作は常に可能）",
   "admin.storage.extraPoolLabel": "プールの追加容量",
   "admin.storage.extraPoolUnit": "追加容量の単位",
   "admin.storage.invalidExtraPool": "追加容量には 0 以上を指定してください。",
@@ -2194,7 +2381,8 @@ export default {
   "admin.storage.invalidThresholds": "警告のしきい値（1～99%）は重大な警告のしきい値（1～100%）以下にしてください。",
   "admin.storage.invalidUserLimit": "0 以上の有効な上限を入力してください。空欄にすると共有プールを使用します。",
   "admin.storage.largestFilesHeading": "サイズの大きいファイル",
-  "admin.storage.lead": "ドライブ、メール、チャット、会議で組織が共有するストレージを監視し、容量の追加、ユーザー別と共有ドライブ別の上限設定、クリーンアップの提案の確認ができます。",
+  "admin.storage.lead":
+    "ドライブ、メール、チャット、会議で組織が共有するストレージを監視し、容量の追加、ユーザー別と共有ドライブ別の上限設定、クリーンアップの提案の確認ができます。",
   "admin.storage.limitSavedNotice": "ストレージの割り当て上限を更新しました。",
   "admin.storage.noDrives": "共有ドライブが見つかりません。",
   "admin.storage.noLargestFiles": "整理対象の大きなファイルはありません。",
@@ -2244,9 +2432,11 @@ export default {
   "admin.tasks.attempts": "試行回数",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "失敗",
-  "admin.tasks.lead": "ワークスペースがバックグラウンドでイベントを配信し、フローを実行します。今後はファイルの変換や録画も行います。各タスクの進行状況を確認し、失敗したタスクを再試行できます。",
+  "admin.tasks.lead":
+    "ワークスペースがバックグラウンドでイベントを配信し、フローを実行します。今後はファイルの変換や録画も行います。各タスクの進行状況を確認し、失敗したタスクを再試行できます。",
   "admin.tasks.limits": "上限",
-  "admin.tasks.limitsOf": "同時実行 {concurrency, number} 件、組織ごとに {share, number} 件、待機は最大 {waiting, number} 件",
+  "admin.tasks.limitsOf":
+    "同時実行 {concurrency, number} 件、組織ごとに {share, number} 件、待機は最大 {waiting, number} 件",
   "admin.tasks.none": "組織にはまだタスクがありません。",
   "admin.tasks.position": "待ち行列の {position, number} 番目",
   "admin.tasks.queue": "キュー",
@@ -2260,12 +2450,13 @@ export default {
   "admin.tasks.what": "タスク",
   "admin.welcome": "管理コンソールへようこそ",
   "admin.brand.sound": "サウンドパック",
-  "admin.brand.soundHint": "音声呼び出し、着信音、会議チャイムに使う内蔵の音響スタイルとメロディです。外部音声ファイルを使わずにブラウザ上でリアルタイムに合成します。",
+  "admin.brand.soundHint":
+    "音声呼び出し、着信音、会議チャイムに使う内蔵の音響スタイルとメロディです。外部音声ファイルを使わずにブラウザ上でリアルタイムに合成します。",
   "admin.brand.sound.crystal": "Crystal · 澄んだチャイム（既定）",
   "admin.brand.sound.marimba": "Marimba · 温かみのある木琴",
   "admin.brand.sound.rhodes": "Warm Rhodes · 柔らかなエレピ和音",
   "admin.brand.soundPreview": "サウンドパックを試聴",
   "admin.brand.soundPreviewRing": "着信音を試聴",
   "admin.brand.soundPreviewJoin": "入室音を試聴",
-  "admin.brand.soundPreviewVoice": "音声を試聴"
+  "admin.brand.soundPreviewVoice": "音声を試聴",
 };

@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Đầu biểu mẫu",
   "forms.header.hint": "Ảnh này xuất hiện phía trên tiêu đề và trong hình thu nhỏ của biểu mẫu.",
-  "forms.header.external": "Phần đầu biểu mẫu dùng ảnh bên ngoài. Chọn Tùy chọn khác → Từ URL để sao chép ảnh vào hình thu nhỏ.",
+  "forms.header.external":
+    "Phần đầu biểu mẫu dùng ảnh bên ngoài. Chọn Tùy chọn khác → Từ URL để sao chép ảnh vào hình thu nhỏ.",
   "forms.header.crop": "Biểu mẫu lưu toàn bộ ảnh. Bạn có thể chỉnh khung hình tại đây hoặc sau này.",
   "forms.header.respondent": "Trên biểu mẫu",
   "forms.header.thumbnail": "Hình thu nhỏ",
@@ -230,10 +231,12 @@ export default {
   "forms.publish.manageCollaborators": "Quản lý người chỉnh sửa và người xem",
   "forms.publish.prefillFailed": "Không tạo được đường liên kết điền sẵn.",
   "forms.publish.prefillHeading": "Đường liên kết điền sẵn",
-  "forms.publish.publicPolicyDisabledHint": "Chính sách của tổ chức đã tắt liên kết công khai. Quản trị viên có thể bật trong Quản trị › Ứng dụng › Biểu mẫu.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Chính sách của tổ chức đã tắt liên kết công khai. Quản trị viên có thể bật trong Quản trị › Ứng dụng › Biểu mẫu.",
   "forms.publish.publishButton": "Xuất bản biểu mẫu",
   "forms.publish.publishedNotice": "Đã xuất bản biểu mẫu.",
-  "forms.publish.signInRequiredWarning": "Chế độ cài đặt hiện tại hoặc câu hỏi tải tệp lên yêu cầu đăng nhập. Hệ thống sẽ từ chối quyền truy cập công khai.",
+  "forms.publish.signInRequiredWarning":
+    "Chế độ cài đặt hiện tại hoặc câu hỏi tải tệp lên yêu cầu đăng nhập. Hệ thống sẽ từ chối quyền truy cập công khai.",
   "forms.publish.targetIdsLabel": "ID đích (phân tách bằng dấu phẩy)",
   "forms.publish.title": "Xuất bản và chia sẻ",
   "forms.qtype.checkboxGrid": "Lưới hộp kiểm",
@@ -269,7 +272,8 @@ export default {
   "forms.responses.acceptingLabel": "Chấp nhận câu trả lời",
   "forms.responses.acceptingOff": "Đã tạm dừng nhận câu trả lời.",
   "forms.responses.acceptingOn": "Đang nhận câu trả lời.",
-  "forms.responses.aiNeedsText": "Thêm câu hỏi trả lời ngắn hoặc đoạn văn và thu thập câu trả lời bằng văn bản để tóm tắt.",
+  "forms.responses.aiNeedsText":
+    "Thêm câu hỏi trả lời ngắn hoặc đoạn văn và thu thập câu trả lời bằng văn bản để tóm tắt.",
   "forms.responses.aiSummarize": "Tóm tắt bằng AI",
   "forms.responses.aiSummaryHeading": "Tóm tắt câu trả lời bằng AI",
   "forms.responses.anonymousRespondent": "Người trả lời ẩn danh",
@@ -290,14 +294,16 @@ export default {
   "forms.responses.recordLocked": "Bản ghi đã bị khóa",
   "forms.responses.recordLockedDeleteHint": "Không thể xóa câu trả lời đã khóa.",
   "forms.responses.sheetLinked": "Đã đồng bộ {count} câu trả lời với bảng tính được liên kết.",
-  "forms.responses.smartTableOneWayHint": "Câu trả lời mới tự động đồng bộ với bảng thông minh được liên kết. Việc sửa trực tiếp trong bảng không thay đổi nhật ký gửi ban đầu ở đây.",
+  "forms.responses.smartTableOneWayHint":
+    "Câu trả lời mới tự động đồng bộ với bảng thông minh được liên kết. Việc sửa trực tiếp trong bảng không thay đổi nhật ký gửi ban đầu ở đây.",
   "forms.responses.statAvg": "Trung bình: {value}",
   "forms.responses.statMax": "Lớn nhất: {value}",
   "forms.responses.statMin": "Nhỏ nhất: {value}",
   "forms.responses.tabIndividual": "Cá nhân",
   "forms.responses.tabQuestion": "Câu hỏi",
   "forms.responses.tabSummary": "Tóm tắt",
-  "forms.runner.anonymousBanner": "Biểu mẫu nội bộ ẩn danh. Danh tính của bạn được xác minh để mỗi người chỉ trả lời một lần và không bao giờ hiển thị cho người đọc câu trả lời.",
+  "forms.runner.anonymousBanner":
+    "Biểu mẫu nội bộ ẩn danh. Danh tính của bạn được xác minh để mỗi người chỉ trả lời một lần và không bao giờ hiển thị cho người đọc câu trả lời.",
   "forms.runner.challengeAnswerLabel": "Câu trả lời xác minh",
   "forms.runner.challengeFailed": "Không tải được câu hỏi xác minh.",
   "forms.runner.challengeHeading": "Cần xác minh nhanh",
@@ -449,5 +455,5 @@ export default {
   "forms.share.manager": "Quản lý quyền truy cập bảng",
   "forms.share.commenter": "Nhận xét trên bảng",
   "forms.share.viewerHint": "Đọc toàn bộ bảng được liên kết, bao gồm mọi câu trả lời.",
-  "forms.share.editorHint": "Chỉnh sửa câu hỏi và bảng được liên kết, bao gồm cả câu trả lời."
+  "forms.share.editorHint": "Chỉnh sửa câu hỏi và bảng được liên kết, bao gồm cả câu trả lời.",
 };

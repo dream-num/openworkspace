@@ -119,12 +119,20 @@ export interface PendingChangesRepository {
   savePendingChange(record: PendingChangeRecord): Promise<void>;
 
   getInjectionFlag(workspaceId: string, id: string): Promise<PromptInjectionFlagRecord | undefined>;
-  getInjectionFlagBySource(workspaceId: string, sourceKind: string, sourceId: string): Promise<PromptInjectionFlagRecord | undefined>;
+  getInjectionFlagBySource(
+    workspaceId: string,
+    sourceKind: string,
+    sourceId: string,
+  ): Promise<PromptInjectionFlagRecord | undefined>;
   listInjectionFlags(workspaceId: string, status?: PromptInjectionFlagStatus): Promise<PromptInjectionFlagRecord[]>;
   saveInjectionFlag(record: PromptInjectionFlagRecord): Promise<void>;
 
   getDirectSecretaryEdit(workspaceId: string, id: string): Promise<DirectSecretaryEditRecord | undefined>;
-  listDirectSecretaryEdits(workspaceId: string, userId: string, options?: { fileId?: string; limit?: number }): Promise<DirectSecretaryEditRecord[]>;
+  listDirectSecretaryEdits(
+    workspaceId: string,
+    userId: string,
+    options?: { fileId?: string; limit?: number },
+  ): Promise<DirectSecretaryEditRecord[]>;
   saveDirectSecretaryEdit(record: DirectSecretaryEditRecord): Promise<void>;
   markDirectSecretaryEditUndone(workspaceId: string, id: string, undoneAt: number): Promise<boolean>;
   atomically<T>(change: (store: PendingChangesRepository) => Promise<T>): Promise<T>;
@@ -189,7 +197,11 @@ export interface PendingChangeWorktreePort {
     options?: { expectedCurrentRevision?: number },
   ): Promise<{ revision: number }>;
   worktreeStorageSummary(workspaceId: string): Promise<WorktreeStorageSummary>;
-  siblingWorktreeInfo(workspaceId: string, fileId: string, excludeWorktreeId: string): Promise<{ count: number; hasConflict: boolean }>;
+  siblingWorktreeInfo(
+    workspaceId: string,
+    fileId: string,
+    excludeWorktreeId: string,
+  ): Promise<{ count: number; hasConflict: boolean }>;
 }
 
 export const PENDING_CHANGE_WORKTREE_PORT = token<PendingChangeWorktreePort>(
@@ -255,8 +267,14 @@ export interface PendingChangesPort {
   /** Records that an authorized human reviewer/manager opened full merge comparison details for a worktree. */
   markWorktreeDetailOpened?(context: ExecutionContext, worktreeId: string, comparisonOpened?: boolean): Promise<void>;
   /** Records that a signed-in human decider opened full details of an AP3 request (e.g. via `workspace.request.get` or live Copilot `run.ask`). */
-  markRequestDetailOpened?(context: ExecutionContext, requestId: string, options?: { verifiedDecider?: boolean }): Promise<void>;
-  recordDirectSecretaryEdit(record: Omit<DirectSecretaryEditRecord, "id" | "createdAt">): Promise<DirectSecretaryEditView>;
+  markRequestDetailOpened?(
+    context: ExecutionContext,
+    requestId: string,
+    options?: { verifiedDecider?: boolean },
+  ): Promise<void>;
+  recordDirectSecretaryEdit(
+    record: Omit<DirectSecretaryEditRecord, "id" | "createdAt">,
+  ): Promise<DirectSecretaryEditView>;
   checkContentSource(
     context: ExecutionContext,
     source: { sourceKind: string; sourceId: string; text: string; outsideOrg: boolean; sourceLabel?: string },
@@ -300,7 +318,9 @@ export function pendingChangeViewFromRecord(
   const provenance = JSON.parse(record.provenanceJson) as PendingChangeProvenance;
   const requireDetailReasons = JSON.parse(record.requireDetailReasonsJson) as string[];
   const shownSnapshot = JSON.parse(record.shownSnapshotJson) as PendingChangeShownSnapshot;
-  const decisionLabel = record.decisionLabelJson ? (JSON.parse(record.decisionLabelJson) as PendingChangeDecisionLabel) : undefined;
+  const decisionLabel = record.decisionLabelJson
+    ? (JSON.parse(record.decisionLabelJson) as PendingChangeDecisionLabel)
+    : undefined;
   return {
     id: record.id,
     workspaceId: record.workspaceId,
@@ -333,7 +353,9 @@ export function pendingChangeViewFromRecord(
     changesRequestedCount: record.changesRequestedCount,
     editedBeforeConfirm: record.editedBeforeConfirm,
     ...(extra?.siblingWorktreeCount !== undefined ? { siblingWorktreeCount: extra.siblingWorktreeCount } : {}),
-    ...(extra?.siblingConflict !== undefined || record.conflictMessage ? { siblingConflict: Boolean(extra?.siblingConflict || record.conflictMessage) } : {}),
+    ...(extra?.siblingConflict !== undefined || record.conflictMessage
+      ? { siblingConflict: Boolean(extra?.siblingConflict || record.conflictMessage) }
+      : {}),
     ...(record.conflictMessage ? { conflictMessage: record.conflictMessage } : {}),
     ...(provenance.modelId ? { modelId: provenance.modelId } : {}),
     ...(provenance.provider ? { provider: provenance.provider } : {}),

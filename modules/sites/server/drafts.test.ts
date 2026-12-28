@@ -7,7 +7,9 @@ import type { SitesRepository } from "./repository.ts";
 
 function gate() {
   let open!: () => void;
-  const waiting = new Promise<void>((resolve) => { open = resolve; });
+  const waiting = new Promise<void>((resolve) => {
+    open = resolve;
+  });
   return { open, waiting };
 }
 
@@ -16,10 +18,20 @@ for (const restoring of [false, true]) {
     const repository = memorySites();
     const normal = drafts({ repository });
     const caller: ExecutionContext = {
-      workspace: "workspace", actor: { id: "pat", name: "Pat", kind: "person" }, channel: "page", requestId: "site", scopes: ["read", "write"],
+      workspace: "workspace",
+      actor: { id: "pat", name: "Pat", kind: "person" },
+      channel: "page",
+      requestId: "site",
+      scopes: ["read", "write"],
     };
     const site = "handbook";
-    await normal.change(caller, site, 0, { files: [{ path: "index.html", content: "Handbook" }] }, { bytes: 1024, files: 1 });
+    await normal.change(
+      caller,
+      site,
+      0,
+      { files: [{ path: "index.html", content: "Handbook" }] },
+      { bytes: 1024, files: 1 },
+    );
     const previous = await normal.publish(caller, site, "Handbook", { version: 1 }, "old-address");
     const before = gate();
     const resume = gate();

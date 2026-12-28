@@ -16,10 +16,10 @@ import {
   sanitizeFeedbackClientInfo,
   sanitizeFeedbackPagePath,
   validateFeedbackScreenshotDataUrl,
-  type ProductFeedbackCategory,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
-import { isUnrestrictedOrgAdmin, type AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
+import type { ProductFeedbackCategory, ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { isUnrestrictedOrgAdmin } from "@open-workspace/server-core/admin-roles";
+import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Config } from "@open-workspace/server-core/config";
 import type { Events } from "@open-workspace/server-core/events";
@@ -79,19 +79,36 @@ const issueSchema: JsonSchema = {
     id: { type: "string", description: "Unique feedback issue identifier." },
     workspaceId: { type: "string", description: "Organization workspace identifier." },
     category: categorySchema,
-    labels: { type: "array", items: { type: "string" }, description: "Labels applied to this feedback issue (always includes 'feedback')." },
+    labels: {
+      type: "array",
+      items: { type: "string" },
+      description: "Labels applied to this feedback issue (always includes 'feedback').",
+    },
     summary: { type: "string", description: "Short feedback title or summary." },
     description: { type: "string", description: "Detailed feedback notes written by the member." },
     pagePath: { type: "string", description: "Sanitized route path where the feedback was filed." },
     hasScreenshot: { type: "boolean", description: "Whether a screenshot was attached." },
-    screenshotDataUrl: { type: "string", description: "Validated PNG/JPEG/WebP base64 data URL when attached and requested." },
-    screenshotMime: { type: "string", enum: [...PRODUCT_FEEDBACK_MIMES], description: "Validated screenshot MIME type." },
+    screenshotDataUrl: {
+      type: "string",
+      description: "Validated PNG/JPEG/WebP base64 data URL when attached and requested.",
+    },
+    screenshotMime: {
+      type: "string",
+      enum: [...PRODUCT_FEEDBACK_MIMES],
+      description: "Validated screenshot MIME type.",
+    },
     screenshotEdited: { type: "boolean", description: "Whether the member redacted or annotated the screenshot." },
-    reporterIncluded: { type: "boolean", description: "True only when the member explicitly opted in to attach their identity." },
+    reporterIncluded: {
+      type: "boolean",
+      description: "True only when the member explicitly opted in to attach their identity.",
+    },
     reporterUserId: { type: ["string", "null"], description: "Reporter user ID if opted in, otherwise null." },
     reporterName: { type: ["string", "null"], description: "Reporter display name if opted in, otherwise null." },
     clientInfo: clientInfoSchema,
-    externalIssueUrl: { type: ["string", "null"], description: "Optional mirrored external issue URL when WORKSPACE_FEEDBACK_ISSUE_URL is configured." },
+    externalIssueUrl: {
+      type: ["string", "null"],
+      description: "Optional mirrored external issue URL when WORKSPACE_FEEDBACK_ISSUE_URL is configured.",
+    },
     createdAt: { type: "number", description: "Creation timestamp in epoch milliseconds." },
   },
 };
@@ -112,19 +129,45 @@ const submitDefinition: CapabilityDefinition = {
   idempotent: false,
   requires: { scopes: ["write"] },
   acts: [{ act: "create", resource: PRODUCT_FEEDBACK_RESOURCE }],
-  description: "Submits product feedback with an optional edited PNG/JPEG/WebP screenshot. Always applies the 'feedback' label, sanitizes pagePath/clientInfo, and omits reporter identity unless includeReporter is true.",
+  description:
+    "Submits product feedback with an optional edited PNG/JPEG/WebP screenshot. Always applies the 'feedback' label, sanitizes pagePath/clientInfo, and omits reporter identity unless includeReporter is true.",
   input: {
     type: "object",
     required: ["category", "summary", "description", "pagePath"],
     additionalProperties: false,
     properties: {
       category: categorySchema,
-      summary: { type: "string", minLength: 1, maxLength: PRODUCT_FEEDBACK_SUMMARY_MAX, description: "Short feedback summary." },
-      description: { type: "string", minLength: 1, maxLength: PRODUCT_FEEDBACK_DESCRIPTION_MAX, description: "Detailed description of the bug or suggestion." },
-      pagePath: { type: "string", minLength: 1, maxLength: PRODUCT_FEEDBACK_PAGE_PATH_MAX * 2, description: "Current workspace route path (query parameters and tokens are stripped server-side)." },
-      screenshotDataUrl: { type: "string", description: "Optional base64 PNG/JPEG/WebP screenshot data URL (<= 2 MB)." },
-      screenshotEdited: { type: "boolean", description: "True when the user drew redactions or highlights on the screenshot." },
-      includeReporter: { type: "boolean", description: "Opt-in flag to attach the caller's user ID and name for admin follow-up. Defaults to false (anonymous)." },
+      summary: {
+        type: "string",
+        minLength: 1,
+        maxLength: PRODUCT_FEEDBACK_SUMMARY_MAX,
+        description: "Short feedback summary.",
+      },
+      description: {
+        type: "string",
+        minLength: 1,
+        maxLength: PRODUCT_FEEDBACK_DESCRIPTION_MAX,
+        description: "Detailed description of the bug or suggestion.",
+      },
+      pagePath: {
+        type: "string",
+        minLength: 1,
+        maxLength: PRODUCT_FEEDBACK_PAGE_PATH_MAX * 2,
+        description: "Current workspace route path (query parameters and tokens are stripped server-side).",
+      },
+      screenshotDataUrl: {
+        type: "string",
+        description: "Optional base64 PNG/JPEG/WebP screenshot data URL (<= 2 MB).",
+      },
+      screenshotEdited: {
+        type: "boolean",
+        description: "True when the user drew redactions or highlights on the screenshot.",
+      },
+      includeReporter: {
+        type: "boolean",
+        description:
+          "Opt-in flag to attach the caller's user ID and name for admin follow-up. Defaults to false (anonymous).",
+      },
       clientInfo: clientInfoSchema,
     },
   },
@@ -139,14 +182,23 @@ const listDefinition: CapabilityDefinition = {
   idempotent: true,
   requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: PRODUCT_FEEDBACK_RESOURCE }],
-  description: "Lists submitted product feedback issues in the caller's workspace. Organization administrators and admin.reports.read holders see all workspace issues; other members see only issues they opted to sign with their own user ID.",
+  description:
+    "Lists submitted product feedback issues in the caller's workspace. Organization administrators and admin.reports.read holders see all workspace issues; other members see only issues they opted to sign with their own user ID.",
   input: {
     type: "object",
     additionalProperties: false,
     properties: {
       category: categorySchema,
-      limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum number of issues to return (default 50)." },
-      includeScreenshotData: { type: "boolean", description: "Include base64 screenshotDataUrl in list items (default false)." },
+      limit: {
+        type: "integer",
+        minimum: 1,
+        maximum: 200,
+        description: "Maximum number of issues to return (default 50).",
+      },
+      includeScreenshotData: {
+        type: "boolean",
+        description: "Include base64 screenshotDataUrl in list items (default false).",
+      },
     },
   },
   output: {
@@ -167,7 +219,8 @@ const getDefinition: CapabilityDefinition = {
   idempotent: true,
   requires: { scopes: ["read"] },
   acts: [{ act: "read", resource: PRODUCT_FEEDBACK_RESOURCE }],
-  description: "Gets one product feedback issue (including its validated screenshot if attached). Organization administrators and admin.reports.read holders can inspect any workspace issue; other members can inspect only their own opted-in issues.",
+  description:
+    "Gets one product feedback issue (including its validated screenshot if attached). Organization administrators and admin.reports.read holders can inspect any workspace issue; other members can inspect only their own opted-in issues.",
   input: {
     type: "object",
     required: ["id"],
@@ -182,7 +235,10 @@ const getDefinition: CapabilityDefinition = {
 async function requireActiveNonGuestMember(context: ExecutionContext, memberships?: Memberships): Promise<void> {
   if (context.actor?.kind === "system") return;
   if (context.role === "guest" || context.actor?.kind !== "person") {
-    throw new WorkspaceError("forbidden", "Only active non-guest organization members can submit or read workspace product feedback.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Only active non-guest organization members can submit or read workspace product feedback.",
+    );
   }
   if (memberships?.membership && context.actor?.id && context.actor.id !== "local-user") {
     const member = await memberships.membership(context.workspace, context.actor.id).catch(() => undefined);
@@ -244,7 +300,7 @@ async function readBoundedResponseText(response: Response, maxBytes: number): Pr
 function validateExternalIssueUrl(candidate: unknown): string | null {
   if (typeof candidate !== "string") return null;
   const trimmed = candidate.trim();
-  if (!trimmed || trimmed.length > EXTERNAL_ISSUE_URL_MAX_LENGTH || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+  if (!trimmed || trimmed.length > EXTERNAL_ISSUE_URL_MAX_LENGTH || /[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) {
     return null;
   }
   try {
@@ -314,9 +370,13 @@ export function productFeedbackCapabilities(options: {
   const { repository, events, memberships, adminPrivileges, config, now = Date.now } = options;
 
   const availability = (context: ExecutionContext) => {
-    if (!repository) return { state: "unavailable" as const, reason: "Product feedback store is not configured on this server." };
+    if (!repository)
+      return { state: "unavailable" as const, reason: "Product feedback store is not configured on this server." };
     if (context.role === "guest" || (context.actor?.kind !== "person" && context.actor?.kind !== "system")) {
-      return { state: "not_enabled" as const, reason: "Product feedback is only available to active organization members." };
+      return {
+        state: "not_enabled" as const,
+        reason: "Product feedback is only available to active organization members.",
+      };
     }
     return { state: "ready" as const };
   };
@@ -345,11 +405,17 @@ export function productFeedbackCapabilities(options: {
         }
         const summary = typeof raw.summary === "string" ? raw.summary.trim() : "";
         if (!summary || summary.length > PRODUCT_FEEDBACK_SUMMARY_MAX) {
-          throw new WorkspaceError("invalid_input", `Summary must be between 1 and ${PRODUCT_FEEDBACK_SUMMARY_MAX} characters.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Summary must be between 1 and ${PRODUCT_FEEDBACK_SUMMARY_MAX} characters.`,
+          );
         }
         const description = typeof raw.description === "string" ? raw.description.trim() : "";
         if (!description || description.length > PRODUCT_FEEDBACK_DESCRIPTION_MAX) {
-          throw new WorkspaceError("invalid_input", `Description must be between 1 and ${PRODUCT_FEEDBACK_DESCRIPTION_MAX} characters.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Description must be between 1 and ${PRODUCT_FEEDBACK_DESCRIPTION_MAX} characters.`,
+          );
         }
         const pagePath = sanitizeFeedbackPagePath(typeof raw.pagePath === "string" ? raw.pagePath : "#/");
         const clientInfo = sanitizeFeedbackClientInfo(raw.clientInfo);
@@ -374,9 +440,10 @@ export function productFeedbackCapabilities(options: {
         // Strictly omit reporter identity unless caller explicitly opts in with `includeReporter: true`.
         const includeReporter = raw.includeReporter === true;
         const reporterUserId = includeReporter && context.actor?.id ? context.actor.id : null;
-        const reporterName = includeReporter && typeof context.actor?.name === "string" && context.actor.name.trim()
-          ? context.actor.name.trim().slice(0, 120)
-          : null;
+        const reporterName =
+          includeReporter && typeof context.actor?.name === "string" && context.actor.name.trim()
+            ? context.actor.name.trim().slice(0, 120)
+            : null;
 
         const labels = labelsForFeedbackCategory(raw.category);
         const id = `fb_${randomUUID().replace(/-/g, "").slice(0, 16)}`;
@@ -471,7 +538,10 @@ export function productFeedbackCapabilities(options: {
         const canReadAll = await canReadAllWorkspaceFeedback(context, adminPrivileges);
         if (!canReadAll) {
           if (!issue.reporterUserId || issue.reporterUserId !== context.actor?.id) {
-            throw new WorkspaceError("forbidden", "You can only view product feedback issues that you submitted with your identity attached.");
+            throw new WorkspaceError(
+              "forbidden",
+              "You can only view product feedback issues that you submitted with your identity attached.",
+            );
           }
         }
         return issue;

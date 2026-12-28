@@ -2,7 +2,7 @@
 
 The optional service transcribes a recording entirely on the machine where the operator installed its CPU model. Admin can list the model through an OpenAI-compatible connection and select it for voice input or meeting transcription. All requests require the connection's bearer key. Recordings and transcripts are discarded after the request. To read conventional MP4 files, FFmpeg uses its private temporary seek cache over the bounded input pipe. It unlinks the cache on opening where the OS allows it, otherwise on close.
 
-The main workspace install carries no recognition runtime or weights. The separate service uses Node 24, the platform-specific sherpa-onnx 2.0.3 native addon and an operator-installed FFmpeg. Install the optional service's dependencies in this directory:
+The main workspace install carries no recognition runtime or weights. The separate service uses Node 24, the platform-specific sherpa-onnx 2.0.4 native addon and an operator-installed FFmpeg. Install the optional service's dependencies in this directory:
 
 ```sh
 pnpm install --frozen-lockfile
@@ -34,7 +34,7 @@ Build the private service package with `node apps/server/build-service.mjs speec
 
 ```sh
 mkdir -p speech-assets
-npm pack --ignore-scripts --pack-destination ./speech-assets sherpa-onnx-node@2.0.3 sherpa-onnx-darwin-arm64@2.0.3
+npm pack --ignore-scripts --pack-destination ./speech-assets sherpa-onnx-node@2.0.4 sherpa-onnx-darwin-arm64@2.0.4
 curl --fail --location --output ./speech-assets/sherpa-onnx-whisper-tiny.en.tar.bz2 https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-whisper-tiny.en.tar.bz2
 ```
 

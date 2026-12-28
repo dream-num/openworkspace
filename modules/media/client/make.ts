@@ -1,11 +1,13 @@
-import { finished, type TaskView } from "@open-workspace/core/task";
-import { IMAGE_KIND } from "@open-workspace/media-contracts/image";
-import { sniffed } from "@open-workspace/media-contracts/pictures";
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { translate } from "@open-workspace/client-core/i18n";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { createFromUpload, filesChanged, partsHere, readFile, readUpload } from "@open-workspace/client-core/storage";
-import { importImage, ImportRefused, type Refusal } from "./render";
+import { finished } from "@open-workspace/core/task";
+import type { TaskView } from "@open-workspace/core/task";
+import { IMAGE_KIND } from "@open-workspace/media-contracts/image";
+import { sniffed } from "@open-workspace/media-contracts/pictures";
+import { importImage, ImportRefused } from "./render";
+import type { Refusal } from "./render";
 
 /*
  * An uploaded picture as it is about to become an image file, when a person chooses Edit in Drive: checked before
@@ -16,11 +18,19 @@ import { importImage, ImportRefused, type Refusal } from "./render";
 
 /** Each reason a picture is refused for, as its message. The server names the same reasons (contracts/pictures.ts). */
 const refusals = {
-  type: "images.import.type", heic: "images.import.heic", animated: "images.import.animated", pages: "images.import.pages",
-  large: "images.import.large", bytes: "images.import.bytes", decode: "images.import.decode", time: "images.import.time", memory: "images.import.time",
+  type: "images.import.type",
+  heic: "images.import.heic",
+  animated: "images.import.animated",
+  pages: "images.import.pages",
+  large: "images.import.large",
+  bytes: "images.import.bytes",
+  decode: "images.import.decode",
+  time: "images.import.time",
+  memory: "images.import.time",
 } as const;
 /** Why a picture was refused, for the person. */
-export const refusalText = (error: unknown) => translate(refusals[error instanceof ImportRefused ? error.reason : "decode"]);
+export const refusalText = (error: unknown) =>
+  translate(refusals[error instanceof ImportRefused ? error.reason : "decode"]);
 
 const POLL_MS = 500;
 
@@ -28,18 +38,29 @@ const POLL_MS = 500;
 async function madeOnServer(upload: WorkspaceFile, name: string) {
   let task: TaskView;
   try {
-    task = await callCapability<TaskView>("media.image.create", { file: upload.id, name }, { idempotencyKey: crypto.randomUUID() });
+    task = await callCapability<TaskView>(
+      "media.image.create",
+      { file: upload.id, name },
+      { idempotencyKey: crypto.randomUUID() },
+    );
     while (!finished(task.state)) {
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
       task = await callCapability<TaskView>("workspace.task.get", { id: task.id });
     }
   } catch (error) {
-    throw error instanceof CapabilityRefusal && error.code === "not_configured" ? new Error(translate("images.import.renderer")) : error;
+    throw error instanceof CapabilityRefusal && error.code === "not_configured"
+      ? new Error(translate("images.import.renderer"))
+      : error;
   }
   if (task.state !== "done") {
     const picture = (task.error?.detail as { picture?: Refusal } | undefined)?.picture;
-    throw new Error(picture && Object.hasOwn(refusals, picture) ? translate(refusals[picture])
-      : task.error?.code === "not_configured" ? translate("images.import.renderer") : task.error?.message ?? translate(refusals.decode));
+    throw new Error(
+      picture && Object.hasOwn(refusals, picture)
+        ? translate(refusals[picture])
+        : task.error?.code === "not_configured"
+          ? translate("images.import.renderer")
+          : (task.error?.message ?? translate(refusals.decode)),
+    );
   }
   filesChanged();
   return readFile((task.output as { id: string }).id);
@@ -60,5 +81,7 @@ export async function fromUpload(upload: WorkspaceFile, name: string): Promise<W
   } catch (error) {
     throw new Error(refusalText(error));
   }
-  return partsHere() && type !== "image/svg+xml" ? createFromUpload(upload.id, IMAGE_KIND, name, { asPart: true }) : undefined;
+  return partsHere() && type !== "image/svg+xml"
+    ? createFromUpload(upload.id, IMAGE_KIND, name, { asPart: true })
+    : undefined;
 }

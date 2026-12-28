@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
-import { workspaceLink } from "@open-workspace/client-core/server";
 import { useT } from "@open-workspace/client-core/i18n";
+import { workspaceLink } from "@open-workspace/client-core/server";
 import { Check, CircleAlert, Link } from "@open-workspace/client-core/ui/icons";
 import { documentRoute } from "@open-workspace/core/navigation";
+import { useEffect, useState } from "react";
 import { commentLinkQuery } from "./link-target";
 
 interface CommentPermalinkProps {
@@ -36,10 +36,22 @@ export function CommentPermalink(comment: CommentPermalinkProps) {
   }
 
   const Icon = notice === "workspace.linkCopied" ? Check : notice ? CircleAlert : Link;
-  return <button type="button" className="ow-comment-header-action" data-comment-copy
-    aria-label={t("workspace.copyLink")} title={t(notice ?? "workspace.copyLink")}
-    onClick={(event) => { event.stopPropagation(); void copy(); }}>
-    <Icon size={18}/>
-    <span className="sr-only" role="status">{notice && t(notice)}</span>
-  </button>;
+  return (
+    <>
+      <button
+        type="button"
+        className="ow-comment-header-action"
+        data-comment-copy
+        aria-label={t("workspace.copyLink")}
+        title={t(notice ?? "workspace.copyLink")}
+        onClick={(event) => {
+          event.stopPropagation();
+          void copy();
+        }}
+      >
+        <Icon size={18} />
+      </button>
+      <output className="sr-only">{notice && t(notice)}</output>
+    </>
+  );
 }

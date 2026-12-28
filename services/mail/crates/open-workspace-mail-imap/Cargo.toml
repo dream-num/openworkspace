@@ -16,7 +16,13 @@ bytes.workspace = true
 chrono.workspace = true
 encodify.workspace = true
 futures-util.workspace = true
-imap-codec = { workspace = true, features = ["starttls", "ext_condstore_qresync", "ext_id", "ext_namespace", "ext_list_extended"] }
+imap-codec = { workspace = true, features = [
+  "starttls",
+  "ext_condstore_qresync",
+  "ext_id",
+  "ext_namespace",
+  "ext_list_extended",
+] }
 mail-parser.workspace = true
 rustls.workspace = true
 serde.workspace = true

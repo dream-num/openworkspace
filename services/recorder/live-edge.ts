@@ -4,7 +4,9 @@
  */
 export function createLiveEdge(fetchPart: (name: string) => Promise<Buffer | undefined>) {
   const cache = new Map<string, Promise<Buffer | undefined>>();
-  let first = 0, end = 0, closed = false;
+  let first = 0,
+    end = 0,
+    closed = false;
   function available(name: string) {
     if (closed || first === end) return false;
     if (name === "index.m3u8" || name === "init.mp4") return true;
@@ -34,8 +36,9 @@ export function createLiveEdge(fetchPart: (name: string) => Promise<Buffer | und
           cache.set(name, pending);
         }
         let part;
-        try { part = await pending; }
-        finally {
+        try {
+          part = await pending;
+        } finally {
           // An old fetch must never evict a new playlist or retain a transient failure.
           if (!part && cache.get(name) === pending) cache.delete(name);
         }

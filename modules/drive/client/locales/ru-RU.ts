@@ -36,13 +36,15 @@ export default {
   "drive.feed.error": "Не удалось обновить комментарий. Проверьте права доступа и повторите попытку.",
   "drive.feed.open": "Открыть документ",
   "drive.feed.cancel": "Отмена",
-  "drive.citationChanged": "Источник изменился или доступ к нему закрыт. Повторите поиск для получения актуальной цитаты.",
+  "drive.citationChanged":
+    "Источник изменился или доступ к нему закрыт. Повторите поиск для получения актуальной цитаты.",
   "drive.firstDaySample": "Образец",
   "drive.setup.samples": "Образцы на Моем диске",
   "drive.setup.samplesCreate": "Создать образцы файлов",
   "drive.setup.samplesCreating": "Создание файлов…",
   "drive.setup.sampleGuide": "Руководство для начала работы",
-  "drive.setup.sampleSnapshot": "Это снимок контрольного списка. При сохранении изменений сервер не может проверить, кто вправе его просматривать.",
+  "drive.setup.sampleSnapshot":
+    "Это снимок контрольного списка. При сохранении изменений сервер не может проверить, кто вправе его просматривать.",
   "drive.setup.samplePaused": "Автоматическое обновление этого списка приостановлено.",
   "drive.setup.sampleAdminSteps": "Посмотреть текущие шаги в панели администратора",
   "drive.setup.sampleChecklist": "Таблица проверки настройки",
@@ -69,7 +71,8 @@ export default {
   "drive.adminFiles.choosePerson": "Выберите пользователя",
   "drive.adminFiles.created": "Дата создания",
   "drive.adminFiles.details": "О файле",
-  "drive.adminFiles.detailsLead": "Здесь видны сведения о файле и список пользователей с доступом. Содержимое скрыто, а управление файлом не даёт права его открывать.",
+  "drive.adminFiles.detailsLead":
+    "Здесь видны сведения о файле и список пользователей с доступом. Содержимое скрыто, а управление файлом не даёт права его открывать.",
   "drive.adminFiles.everyone": "Все в организации",
   "drive.adminFiles.excludedBy.drive": "запрещено общим диском",
   "drive.adminFiles.excludedBy.folder": "запрещено папкой",
@@ -81,7 +84,8 @@ export default {
   "drive.adminFiles.from.policy": "Политика вашей организации",
   "drive.adminFiles.fromFolder": "Вышестоящая папка",
   "drive.adminFiles.inTrash": "В корзине",
-  "drive.adminFiles.lead": "Ищите любые файлы, папки и общие диски организации независимо от владельца. Не открывая объект, можно просматривать список пользователей с доступом и настройки, изменять и блокировать настройки, отзывать доступ и передавать права владельца. Просмотры и изменения фиксируются в журнале аудита.",
+  "drive.adminFiles.lead":
+    "Ищите любые файлы, папки и общие диски организации независимо от владельца. Не открывая объект, можно просматривать список пользователей с доступом и настройки, изменять и блокировать настройки, отзывать доступ и передавать права владельца. Просмотры и изменения фиксируются в журнале аудита.",
   "drive.adminFiles.location": "Расположение",
   "drive.adminFiles.lock": "Заблокировать",
   "drive.adminFiles.lockName": "Заблокировать «{setting}»",
@@ -118,7 +122,8 @@ export default {
   "drive.adminFiles.top": "На верхнем уровне файлов владельца",
   "drive.adminFiles.transfer": "Передать права владельца",
   "drive.adminFiles.transferButton": "Передать",
-  "drive.adminFiles.transferLead": "Для файлов, владелец которых ушёл или недоступен. Файл переходит новому владельцу. Прежний может его редактировать, пока состоит в организации. Владельцы объектов внутри папки не меняются.",
+  "drive.adminFiles.transferLead":
+    "Для файлов, владелец которых ушёл или недоступен. Файл переходит новому владельцу. Прежний может его редактировать, пока состоит в организации. Владельцы объектов внутри папки не меняются.",
   "drive.adminFiles.type": "Тип",
   "drive.adminFiles.unlock": "Разблокировать",
   "drive.adminFiles.value": "Кому разрешено",
@@ -160,9 +165,11 @@ export default {
   "drive.filterDrivesByName": "Фильтр по названию",
   "drive.fileUpload": "Загрузить файл",
   "drive.fileUploaded": "Файл загружен",
-  "drive.filesAreStoredInThisBrowser": "Файлы хранятся в этом браузере. Их объём ограничен местом, которое браузер выделяет этому сайту.",
+  "drive.filesAreStoredInThisBrowser":
+    "Файлы хранятся в этом браузере. Их объём ограничен местом, которое браузер выделяет этому сайту.",
   "drive.filesOthersShareAppearHere": "Здесь появятся файлы и папки, которыми с вами поделятся.",
-  "drive.filesUploaded": "{count, plural, one {Загружен # файл} few {Загружено # файла} many {Загружено # файлов} other {Загружено # файла}}",
+  "drive.filesUploaded":
+    "{count, plural, one {Загружен # файл} few {Загружено # файла} many {Загружено # файлов} other {Загружено # файла}}",
   "drive.folder": "Папка",
   "drive.folderCreated": "Папка создана",
   "drive.folderInformation": "Сведения о папке",
@@ -172,11 +179,16 @@ export default {
   "drive.gridLayout": "Сетка",
   "drive.quickGuide": "Краткое руководство по Диску",
   "drive.help": "Справка",
-  "drive.itemsDeletedForever": "{count, plural, one {Удалён навсегда # объект} few {Удалено навсегда # объекта} many {Удалено навсегда # объектов} other {Удалено навсегда # объекта}}",
-  "drive.itemsMoved": "{count, plural, one {Перемещён # объект} few {Перемещено # объекта} many {Перемещено # объектов} other {Перемещено # объекта}}",
-  "drive.itemsMovedToTheTrashAppear": "Перемещённые в корзину объекты отображаются здесь, пока вы не удалите их навсегда.",
-  "drive.itemsMovedToTrash": "{count, plural, one {В корзину перемещён # объект} few {В корзину перемещено # объекта} many {В корзину перемещено # объектов} other {В корзину перемещено # объекта}}",
-  "drive.itemsRestored": "{count, plural, one {Восстановлен # объект} few {Восстановлено # объекта} many {Восстановлено # объектов} other {Восстановлено # объекта}}",
+  "drive.itemsDeletedForever":
+    "{count, plural, one {Удалён навсегда # объект} few {Удалено навсегда # объекта} many {Удалено навсегда # объектов} other {Удалено навсегда # объекта}}",
+  "drive.itemsMoved":
+    "{count, plural, one {Перемещён # объект} few {Перемещено # объекта} many {Перемещено # объектов} other {Перемещено # объекта}}",
+  "drive.itemsMovedToTheTrashAppear":
+    "Перемещённые в корзину объекты отображаются здесь, пока вы не удалите их навсегда.",
+  "drive.itemsMovedToTrash":
+    "{count, plural, one {В корзину перемещён # объект} few {В корзину перемещено # объекта} many {В корзину перемещено # объектов} other {В корзину перемещено # объекта}}",
+  "drive.itemsRestored":
+    "{count, plural, one {Восстановлен # объект} few {Восстановлено # объекта} many {Восстановлено # объектов} other {Восстановлено # объекта}}",
   "drive.itemsStayInTheTrashUntil": "Объекты остаются в корзине, пока вы не удалите их навсегда.",
   "drive.last30Days": "Последние 30 дней",
   "drive.last7Days": "Последние 7 дней",
@@ -252,7 +264,8 @@ export default {
   "drive.askAccess.nothing": "Здесь нет файла, к которому можно запросить доступ.",
   "drive.askAccess.already": "У вас уже есть доступ. Обновите страницу, чтобы открыть файл.",
   "drive.askAccess.failed": "Не удалось отправить запрос. Повторите попытку.",
-  "drive.sharingNeedsTheServer": "Для общего доступа нужен сервер рабочего пространства. Файлы в этом браузере доступны только вам.",
+  "drive.sharingNeedsTheServer":
+    "Для общего доступа нужен сервер рабочего пространства. Файлы в этом браузере доступны только вам.",
   "drive.notificationSettings": "Настройки уведомлений",
   "drive.notificationSettingsSaved": "Настройки уведомлений сохранены",
   "drive.someoneElse": "Другой пользователь",
@@ -292,7 +305,8 @@ export default {
   "drive.teamDrives.backToMembers": "К списку участников",
   "drive.teamDrives.done": "Готово",
   "drive.teamDrives.manageMembers": "Управление участниками",
-  "drive.teamDrives.peopleCount": "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
+  "drive.teamDrives.peopleCount":
+    "{count, plural, one {# человек} few {# человека} many {# человек} other {# человека}}",
   "drive.teamDrives.manage": "Управление общим диском",
   "drive.teamDrives.manageNamed": "Управление «{name}»",
   "drive.teamDrives.managers": "Управляющие",
@@ -323,7 +337,8 @@ export default {
   "drive.protected": "Защищено. Открывается только в одобренном браузере",
   "drive.askForThisBrowser": "Запросить открытие в этом браузере",
   "drive.protected.title": "Защищённые файлы",
-  "drive.protected.lead": "Содержимое защищённых общих дисков, папок и файлов открывается только в браузерах, одобренных согласующим. Ключ безопасности или блокировка устройства периодически проверяется повторно. У приложений, агентов и командной строки нет доступа к содержимому. Названия остаются в списках.",
+  "drive.protected.lead":
+    "Содержимое защищённых общих дисков, папок и файлов открывается только в браузерах, одобренных согласующим. Ключ безопасности или блокировка устройства периодически проверяется повторно. У приложений, агентов и командной строки нет доступа к содержимому. Названия остаются в списках.",
   "drive.protected.places": "Защищённые расположения",
   "drive.protected.place": "Общий диск, папка или таблица",
   "drive.protected.choose": "Выбрать…",
@@ -389,7 +404,8 @@ export default {
   "drive.labels.fieldType.date": "Дата",
   "drive.labels.fieldType.boolean": "Да / Нет",
   "drive.labels.admin.title": "Метки классификации",
-  "drive.labels.admin.lead": "Задайте метки и типизированные поля организации, которые участники смогут добавлять к файлам на Диске и использовать для фильтрации.",
+  "drive.labels.admin.lead":
+    "Задайте метки и типизированные поля организации, которые участники смогут добавлять к файлам на Диске и использовать для фильтрации.",
   "drive.labels.admin.createHeading": "Новая метка классификации",
   "drive.labels.admin.editHeading": "Изменить метку классификации",
   "drive.labels.admin.name": "Название метки",
@@ -402,7 +418,8 @@ export default {
   "drive.labels.admin.fieldType": "Тип поля",
   "drive.labels.admin.required": "Обязательно",
   "drive.labels.admin.options": "Варианты выбора",
-  "drive.labels.admin.optionsPlaceholder": "Варианты через запятую, например Общедоступно, Для сотрудников, Конфиденциально",
+  "drive.labels.admin.optionsPlaceholder":
+    "Варианты через запятую, например Общедоступно, Для сотрудников, Конфиденциально",
   "drive.labels.admin.addField": "Добавить поле",
   "drive.labels.admin.removeField": "Удалить",
   "drive.labels.admin.create": "Создать метку",
@@ -434,7 +451,8 @@ export default {
   "drive.storage.appMail": "Почта: {size}",
   "drive.storage.appChat": "Чат: {size}",
   "drive.storage.appMeet": "Встречи: {size}",
-  "drive.storage.poolSummary": "Общее хранилище организации: использовано {used} из {total} на {seats} лицензированных мест.",
+  "drive.storage.poolSummary":
+    "Общее хранилище организации: использовано {used} из {total} на {seats} лицензированных мест.",
   "drive.teamDrives.storageSummary": "Занято {used} · Объектов: {items}",
   "drive.teamDrives.storageWithLimit": "Занято {used} из {limit} · Объектов: {items}",
   "drive.teamDrives.storageAndLimits": "Хранилище и лимиты",
@@ -457,8 +475,10 @@ export default {
   "drive.space.title": "Хранилище",
   "drive.space.loading": "Проверка места, занятого файлом…",
   "drive.space.used": "Файл занимает {size}.",
-  "drive.space.usedWithUnused": "Файл занимает {size}, из них {unused} приходится на изображения только из старых версий.",
-  "drive.space.notJudged": "Сейчас не удаётся определить, какие изображения используются, поэтому освободить место нельзя.",
+  "drive.space.usedWithUnused":
+    "Файл занимает {size}, из них {unused} приходится на изображения только из старых версий.",
+  "drive.space.notJudged":
+    "Сейчас не удаётся определить, какие изображения используются, поэтому освободить место нельзя.",
   "drive.space.waiting": "Недавно добавленные {size} пока не видны в файле и будут сохранены.",
   "drive.space.free": "Освободить место",
   "drive.space.freeing": "Освобождение места…",
@@ -466,7 +486,8 @@ export default {
   "drive.space.nothing": "Место не освобождено. Теперь в файле используются все изображения.",
   "drive.space.confirmTitle": "Освободить {size}?",
   "drive.space.confirmCurrent": "Текущее содержимое не изменится.",
-  "drive.space.confirmVersions": "В старых версиях эти изображения будут помечены как удалённые, даже если восстановить версию, отменить удаление или вставить ранее вырезанное изображение.",
+  "drive.space.confirmVersions":
+    "В старых версиях эти изображения будут помечены как удалённые, даже если восстановить версию, отменить удаление или вставить ранее вырезанное изображение.",
   "drive.space.confirmForGood": "Это действие нельзя отменить.",
   "drive.approvals.heading": "Согласования и история версий",
   "drive.approvals.requestAction": "Запросить согласование",
@@ -579,7 +600,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "Найти пользователей для добавления в согласующие…",
   "drive.teamDrives.governance.removeApprover": "Удалить {name} из списка согласующих",
   "drive.teamDrives.governance.requiredApprovals": "Требуется одобрений (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "Доступ открывается после одобрения {count, plural, one {# уполномоченным лицом} few {# разными уполномоченными лицами} many {# разными уполномоченными лицами} other {# уполномоченного лица}}.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "Доступ открывается после одобрения {count, plural, one {# уполномоченным лицом} few {# разными уполномоченными лицами} many {# разными уполномоченными лицами} other {# уполномоченного лица}}.",
   "drive.teamDrives.governance.allowCrossDepartment": "Разрешить запросы доступа между отделами",
   "drive.teamDrives.governance.allowCrossOrganization": "Разрешить запросы доступа между организациями",
   "drive.teamDrives.governance.crossOrgGuestsHint": "Также включите «Разрешить гостям организации».",
@@ -587,7 +609,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "Разрешить участникам отправлять черновики на публикацию",
   "drive.teamDrives.governance.publishApproverSource": "Источник согласующих публикацию",
   "drive.teamDrives.governance.publishRequiredApprovals": "Требуется одобрений для публикации (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "Файлы публикуются на этом общем диске после одобрения {count, plural, one {# уполномоченным лицом} few {# разными уполномоченными лицами} many {# разными уполномоченными лицами} other {# уполномоченного лица}}.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "Файлы публикуются на этом общем диске после одобрения {count, plural, one {# уполномоченным лицом} few {# разными уполномоченными лицами} many {# разными уполномоченными лицами} other {# уполномоченного лица}}.",
   "drive.teamDrives.governance.defaultLabel": "Метка классификации по умолчанию",
   "drive.teamDrives.governance.defaultLabelNone": "Нет",
   "drive.teamDrives.governance.lockOnPublish": "Автоматически блокировать опубликованные файлы для редактирования",
@@ -599,7 +622,8 @@ export default {
   "drive.publish.empty": "Сейчас ни один общий диск не принимает заявки на контролируемую публикацию.",
   "drive.publish.targetDrive": "Целевой общий диск",
   "drive.publish.selectDrivePlaceholder": "Выберите общий диск…",
-  "drive.publish.requiredApprovals": "До публикации нужно одобрение {count, plural, one {# человека} other {# разных людей}}.",
+  "drive.publish.requiredApprovals":
+    "До публикации нужно одобрение {count, plural, one {# человека} other {# разных людей}}.",
   "drive.publish.autoLockOn": "После публикации файлы автоматически становятся доступны только для чтения.",
   "drive.publish.autoLockOff": "Опубликованные файлы можно редактировать в соответствии с правами на диске.",
   "drive.publish.notEnabledHint": "Контролируемая публикация отключена в настройках управления диском.",
@@ -616,7 +640,8 @@ export default {
   "drive.aiDisclosure.containsAi": "Содержит материалы, созданные ИИ",
   "drive.aiDisclosure.means": "Файл содержит метаданные C2PA или GB 45438 о происхождении материалов, созданных ИИ.",
   "drive.preview.originalBadge": "{format} · Оригинал · Только чтение",
-  "drive.preview.originalTooltip": "Предпросмотр оригинала только для чтения. Для совместного редактирования создаётся отдельная копия. Оригинал не меняется.",
+  "drive.preview.originalTooltip":
+    "Предпросмотр оригинала только для чтения. Для совместного редактирования создаётся отдельная копия. Оригинал не меняется.",
   "drive.preview.edit": "Изменить",
   "drive.preview.editWithApp": "Изменить в {app}",
   "drive.preview.editOptions": "Другие редакторы",
@@ -627,7 +652,8 @@ export default {
   "drive.preview.openOriginal": "Предпросмотр оригинала (только чтение)",
   "drive.preview.editAsCopy": "Изменить в {app} (создать копию)",
   "drive.copyDialog.title": "Создать редактируемую копию?",
-  "drive.copyDialog.body": "Исходный файл «{name}» не изменится. Копия для редактирования откроется в приложении {app} на новой вкладке.",
+  "drive.copyDialog.body":
+    "Исходный файл «{name}» не изменится. Копия для редактирования откроется в приложении {app} на новой вкладке.",
   "drive.copyDialog.nameLabel": "Название копии",
   "drive.copyDialog.appLabel": "Открыть с помощью",
   "drive.copyDialog.confirm": "Создать и изменить копию",
@@ -708,14 +734,17 @@ export default {
   "drive.desk.sample.launch": "Презентация к запуску",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "Отчёт о нагрузочном тесте",
-  "drive.desk.sample.reportText": "Стабильно 1240 запросов в секунду, на 18% больше, чем в прошлой версии.\nРезультат\nМожно открывать доступ по плану. В пике использовался 81% соединений.",
+  "drive.desk.sample.reportText":
+    "Стабильно 1240 запросов в секунду, на 18% больше, чем в прошлой версии.\nРезультат\nМожно открывать доступ по плану. В пике использовался 81% соединений.",
   "drive.desk.sample.scope": "Объём релиза",
-  "drive.desk.sample.scopeText": "В этот релиз входят три вещи. Остальное переносится на январь.\nЧто входит\nОплата: все три способа оплаты работают, не хватает только текстов на странице возврата.\nГлавная страница: заголовок согласован, картинка ждёт дизайнеров.\nОфлайн-кеш: при слабой сети открывается за 1,1 секунды вместо 4,2.",
+  "drive.desk.sample.scopeText":
+    "В этот релиз входят три вещи. Остальное переносится на январь.\nЧто входит\nОплата: все три способа оплаты работают, не хватает только текстов на странице возврата.\nГлавная страница: заголовок согласован, картинка ждёт дизайнеров.\nОфлайн-кеш: при слабой сети открывается за 1,1 секунды вместо 4,2.",
   "drive.desk.sample.suppliers": "Поставщики",
   "drive.desk.sample.walk": "Обзор главной страницы",
   "drive.desk.star": "Пометить «{name}» звёздочкой",
   "drive.desk.unstar": "Снять звёздочку с «{name}»",
-  "drive.widget.recent.description": "Файл, который стоит продолжить, или последние из тех, с которыми вы работали: их можно открыть, пометить звёздочкой и переименовать.",
+  "drive.widget.recent.description":
+    "Файл, который стоит продолжить, или последние из тех, с которыми вы работали: их можно открыть, пометить звёздочкой и переименовать.",
   "drive.widget.recent.label": "Недавние файлы",
   "drive.public.readOnly": "Публичный просмотр текста · Только чтение",
   "drive.public.limited": "Слишком много попыток. Повторите позже.",
@@ -729,5 +758,5 @@ export default {
   "drive.adminFiles.setting.download": "Скачивание",
   "drive.adminFiles.setting.export": "Экспорт",
   "drive.adminFiles.setting.print": "Печать",
-  "drive.adminFiles.setting.duplicate": "Создание копий"
+  "drive.adminFiles.setting.duplicate": "Создание копий",
 };

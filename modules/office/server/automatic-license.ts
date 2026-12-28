@@ -1,8 +1,10 @@
 import type { Bus } from "@open-workspace/server-core/bus";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { GuardedOutsideTransport } from "@open-workspace/server-core/outside-transport";
-import { productManifest, readFreeLicense, requestFreeLicense, type FreeLicense } from "./derivative-license.ts";
-import { officeLicenseSetting, type LicensePair } from "./managed-license.ts";
+import { productManifest, readFreeLicense, requestFreeLicense } from "./derivative-license.ts";
+import type { FreeLicense } from "./derivative-license.ts";
+import { officeLicenseSetting } from "./managed-license.ts";
+import type { LicensePair } from "./managed-license.ts";
 
 // Keep the installation identity and grant together, separate from the administrator's upload and its revision.
 const installation = { installation: "office-automatic" };
@@ -49,7 +51,11 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
     const value = await configuration.secret(key, installation);
     if (!value) throw new Error("Cannot open the sealed Office installation.");
     const cached = readFreeLicense(value);
-    return { version: stored.version, changedAt: stored.changedAt, cached: cached.manifestDigest === product.manifestDigest ? cached : undefined };
+    return {
+      version: stored.version,
+      changedAt: stored.changedAt,
+      cached: cached.manifestDigest === product.manifestDigest ? cached : undefined,
+    };
   }
 
   function valid(grant?: FreeLicense): grant is FreeLicense {
@@ -64,7 +70,9 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
       version = saved.version;
       lastCheckAt = saved.changedAt;
     }
-  } catch { warn(); }
+  } catch {
+    warn();
+  }
 
   function schedule(at: number, state: AutomaticLicenseStatus["state"], manual = false) {
     if (stopped) return;
@@ -99,7 +107,10 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
       if (stopped) return;
       if (valid(saved.cached) && saved.version !== version) {
         // A newer SDK may reject a still-dated cached grant. Refresh its existing identity in that case.
-        const accepted = await check(credentials(saved.cached)).then(() => true, () => false);
+        const accepted = await check(credentials(saved.cached)).then(
+          () => true,
+          () => false,
+        );
         if (accepted) {
           await activate(saved.cached, saved.version);
           lastCheckAt = saved.changedAt;
@@ -111,7 +122,7 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
         return;
       }
       // Only one process should contact Univer. Peers pick up the sealed result from the database.
-      if (bus?.shared && !await bus.admit(channel, 1, 30_000)) {
+      if (bus?.shared && !(await bus.admit(channel, 1, 30_000))) {
         schedule(now() + 30_000, "checking", manual);
         return;
       }
@@ -124,7 +135,9 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
       await check(credentials(next));
       if (stopped) return;
       const stored = await configuration.change(key, "installation", installation, {
-        actor: "exchange", expectedVersion: saved.version, value: JSON.stringify(next),
+        actor: "exchange",
+        expectedVersion: saved.version,
+        value: JSON.stringify(next),
       });
       await activate(next, stored.version);
       schedule(Math.max(now() + minute, next.refreshAfter * 1000), "ready");
@@ -143,7 +156,9 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
     if (stopped) return Promise.resolve();
     if (running) return running;
     clearTimeout(timer);
-    running = attempt(manual).finally(() => { running = undefined; });
+    running = attempt(manual).finally(() => {
+      running = undefined;
+    });
     return running;
   }
 
@@ -155,7 +170,7 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
 
   return {
     initial: active && credentials(active),
-    status: () => stopped ? undefined : report,
+    status: () => (stopped ? undefined : report),
     async refresh() {
       await update(true);
       return stopped ? undefined : report;
@@ -163,10 +178,15 @@ export async function automaticOfficeLicense({ configuration, transport, bus, no
     start(onChange: typeof apply) {
       if (stopped) return Promise.resolve();
       apply = onChange;
-      unsubscribe = bus?.subscribe(channel, value => { if (Number(value) > version) void update(); });
+      unsubscribe = bus?.subscribe(channel, (value) => {
+        if (Number(value) > version) void update();
+      });
       return update();
     },
     stop,
-    async close() { stop(); await running; },
+    async close() {
+      stop();
+      await running;
+    },
   };
 }

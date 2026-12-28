@@ -1,5 +1,3 @@
-import simple from "./template-words.ts";
-import starter from "./starter-words.ts";
 import showcase from "./showcase-words.ts";
 import arSA from "./starter-locales/ar-SA.ts";
 import caES from "./starter-locales/ca-ES.ts";
@@ -19,6 +17,8 @@ import viVN from "./starter-locales/vi-VN.ts";
 import zhCN from "./starter-locales/zh-CN.ts";
 import zhHK from "./starter-locales/zh-HK.ts";
 import zhTW from "./starter-locales/zh-TW.ts";
+import starter from "./starter-words.ts";
+import simple from "./template-words.ts";
 
 const english = { simple, starter, showcase };
 export type SiteWords = typeof english;

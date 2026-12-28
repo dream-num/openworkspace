@@ -2,38 +2,57 @@ import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import fastify from "fastify";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import {
-  accessSettingKeys, accessSettings, actions, atLeast, capabilityOf, fixedRole, higher, rank, settingOf,
-  type AccessExplanation, type Action, type FileCapabilities, type Role, type Subject,
+  accessSettingKeys,
+  accessSettings,
+  actions,
+  atLeast,
+  capabilityOf,
+  fixedRole,
+  higher,
+  rank,
+  settingOf,
 } from "@open-workspace/core/access";
+import type { AccessExplanation, FileCapabilities, Role, Subject } from "@open-workspace/core/access";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, type WorkspaceRole } from "@open-workspace/core/organization";
+import { administers } from "@open-workspace/core/organization";
+import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { WorkspaceRequest } from "@open-workspace/core/request";
 import {
-  teamDriveEvents, teamDriveGovernanceEvents, teamDriveGovernanceOperations,
-  drivePublishOperations, teamDriveOperations,
-  type DrivePublishSubmission, type TeamDrive, type TeamDriveGovernance,
+  teamDriveEvents,
+  teamDriveGovernanceEvents,
+  teamDriveGovernanceOperations,
+  drivePublishOperations,
+  teamDriveOperations,
 } from "@open-workspace/core/team-drives";
-import { AUTHORIZATION, type Authorization, type Placement, type Reach, type ResourceResolver } from "@open-workspace/server-core/authorization";
+import type { DrivePublishSubmission, TeamDrive, TeamDriveGovernance } from "@open-workspace/core/team-drives";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Authorization, Placement, Reach, ResourceResolver } from "@open-workspace/server-core/authorization";
 import { contextFor, createRegistry } from "@open-workspace/server-core/capabilities";
 import { readConfig } from "@open-workspace/server-core/config";
 import { memoryConfiguration } from "@open-workspace/server-core/config/memory";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { callerOf, DOCUMENTS } from "@open-workspace/server-core/documents";
-import { EVENTS, type Events } from "@open-workspace/server-core/events";
+import { EVENTS } from "@open-workspace/server-core/events";
+import type { Events } from "@open-workspace/server-core/events";
 import { Bindings, startModules } from "@open-workspace/server-core/host";
 import { localIdentity } from "@open-workspace/server-core/identity";
-import { MEMBERSHIPS, type Memberships } from "@open-workspace/server-core/memberships";
+import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
+import type { Memberships } from "@open-workspace/server-core/memberships";
 import { createContext } from "@open-workspace/server-core/module";
-import { createRequests, REQUESTS, type Requests } from "@open-workspace/server-core/requests";
+import { createRequests, REQUESTS } from "@open-workspace/server-core/requests";
+import type { Requests } from "@open-workspace/server-core/requests";
 import { memoryRequests } from "@open-workspace/server-core/requests/memory";
-import { SERVICE_ACCOUNTS, type ServiceAccounts } from "@open-workspace/server-core/service-accounts";
+import { SERVICE_ACCOUNTS } from "@open-workspace/server-core/service-accounts";
+import type { ServiceAccounts } from "@open-workspace/server-core/service-accounts";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
-import { TRUSTED_DOMAINS, type TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
+import type { TrustedDomains } from "@open-workspace/server-core/trusted-domains";
+import fastify from "fastify";
 import { files, teamDrives } from "./index.ts";
 import { memoryFiles } from "./memory.ts";
 import { FILES_REPOSITORY } from "./repository.ts";
@@ -70,11 +89,19 @@ interface TestAuthorizationOptions {
 /** In-memory Authorization implementation honoring placements, boundaries, restrictions, grants, and transactions. */
 function createTestAuthorization(opts: TestAuthorizationOptions): Authorization {
   const resolvers = new Map<string, ResourceResolver>();
-  const grants: { workspace: string; type: string; resource: string; subject: Subject; role: Role; grantedBy: string; grantedAt: number }[] = [];
+  const grants: {
+    workspace: string;
+    type: string;
+    resource: string;
+    subject: Subject;
+    role: Role;
+    grantedBy: string;
+    grantedAt: number;
+  }[] = [];
 
   const sameSubject = (a: Subject, b: Subject) =>
     a.kind === b.kind && ("id" in a ? a.id : undefined) === ("id" in b ? b.id : undefined);
-  const subjectKey = (s: Subject) => s.kind === "members" ? "members" : `${s.kind}:${s.id}`;
+  const subjectKey = (s: Subject) => (s.kind === "members" ? "members" : `${s.kind}:${s.id}`);
   const unknown = () => new WorkspaceError("not_found", "There is no such file, or it has not been shared with you.");
 
   async function subjectsOf(context: ExecutionContext): Promise<Set<string>> {
@@ -96,10 +123,27 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
     if (!creator) return explicit;
     const creatorSub: Subject = { kind: "user", id: creator.user };
     if (explicit.some((g) => sameSubject(g.subject, creatorSub))) return explicit;
-    return [...explicit, { workspace, type, resource: resourceId, subject: creatorSub, role: "manager" as const, grantedBy: creator.user, grantedAt: creator.createdAt }];
+    return [
+      ...explicit,
+      {
+        workspace,
+        type,
+        resource: resourceId,
+        subject: creatorSub,
+        role: "manager" as const,
+        grantedBy: creator.user,
+        grantedAt: creator.createdAt,
+      },
+    ];
   }
 
-  function decideFor(context: ExecutionContext, type: string, id: string, placement: Placement, subjectKeys: Set<string>) {
+  function decideFor(
+    context: ExecutionContext,
+    type: string,
+    id: string,
+    placement: Placement,
+    subjectKeys: Set<string>,
+  ) {
     const sources: AccessExplanation["sources"] = [];
     const { boundary } = placement;
     let role: Role | undefined;
@@ -111,7 +155,14 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
       for (const on of [id, ...placement.parents]) {
         for (const grant of grantsAt(context.workspace, type, on, placement)) {
           if (!subjectKeys.has(subjectKey(grant.subject))) continue;
-          const via = on !== id ? "folder" : grant.subject.kind === "user" ? "direct" : grant.subject.kind === "group" ? "group" : "members";
+          const via =
+            on !== id
+              ? "folder"
+              : grant.subject.kind === "user"
+                ? "direct"
+                : grant.subject.kind === "group"
+                  ? "group"
+                  : "members";
           sources.push({ via, on, role: grant.role, subject: grant.subject });
         }
       }
@@ -130,7 +181,9 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
       }
       const override = boundary?.actions?.[action];
       if (override !== undefined) {
-        answers[action] = override ? { allowed: true } : { allowed: false, limitedBy: { kind: "drive", where: boundary!.id } };
+        answers[action] = override
+          ? { allowed: true }
+          : { allowed: false, limitedBy: { kind: "drive", where: boundary!.id } };
         continue;
       }
       if (action === "delete" && !owner) {
@@ -139,14 +192,17 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
       }
       const fixed = fixedRole[action];
       if (fixed) {
-        answers[action] = atLeast(role, fixed) ? { allowed: true } : { allowed: false, limitedBy: { kind: "role", needs: fixed } };
+        answers[action] = atLeast(role, fixed)
+          ? { allowed: true }
+          : { allowed: false, limitedBy: { kind: "role", needs: fixed } };
         continue;
       }
       const key = settingOf(action)!;
       const line = higher(accessSettings[key].default, boundary?.floors?.[key]) ?? accessSettings[key].default;
-      answers[action] = atLeast(role, line) || role === "manager"
-        ? { allowed: true }
-        : { allowed: false, limitedBy: { kind: "setting", setting: key, needs: line } };
+      answers[action] =
+        atLeast(role, line) || role === "manager"
+          ? { allowed: true }
+          : { allowed: false, limitedBy: { kind: "setting", setting: key, needs: line } };
     }
     const capabilities = Object.fromEntries(
       Object.entries(capabilityOf).map(([name, action]) => [name, answers[action].allowed]),
@@ -168,19 +224,24 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
     if (!placement.boundary && subject.kind === "user" && subject.id === placement.owner) {
       throw new WorkspaceError("conflict", "That is the file's owner.");
     }
-    if (placement.restrictions?.permitsGrant && !await placement.restrictions.permitsGrant(subject)) {
-      throw placement.restrictions.refusal?.("share") ?? new WorkspaceError("forbidden", "Sensitivity label forbids sharing.");
+    if (placement.restrictions?.permitsGrant && !(await placement.restrictions.permitsGrant(subject))) {
+      throw (
+        placement.restrictions.refusal?.("share") ??
+        new WorkspaceError("forbidden", "Sensitivity label forbids sharing.")
+      );
     }
     if (subject.kind === "user") {
       const m = await opts.memberships.membership?.(context.workspace, subject.id);
-      const activeMember = m ? m.state === "active" : (await opts.memberships.of(subject.id)).some((w) => w.id === context.workspace);
+      const activeMember = m
+        ? m.state === "active"
+        : (await opts.memberships.of(subject.id)).some((w) => w.id === context.workspace);
       const sa = !activeMember ? await opts.serviceAccounts?.of(subject.id) : undefined;
       if (!activeMember && !(sa?.active && sa.workspace === context.workspace)) {
         throw new WorkspaceError("invalid_input", "Not a member of this organization.");
       }
       await opts.trustedDomains?.checkUser(context.workspace, subject.id, "share");
     }
-    if (placement.boundary?.permitsGrant && !await placement.boundary.permitsGrant(subject)) {
+    if (placement.boundary?.permitsGrant && !(await placement.boundary.permitsGrant(subject))) {
       throw new WorkspaceError("forbidden", "The project's policy does not allow that sharing.");
     }
   }
@@ -188,14 +249,16 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
   function listFor(workspace: string, type: string, id: string, placement: Placement) {
     return {
       owner: placement.owner,
-      grants: [id, ...placement.parents].flatMap((on) => grantsAt(workspace, type, on, placement).map((g) => ({
-        resource: { workspace, type, id: on },
-        subject: g.subject,
-        role: g.role,
-        grantedBy: g.grantedBy,
-        grantedAt: g.grantedAt,
-        ...(on !== id ? { inherited: on } : {}),
-      }))),
+      grants: [id, ...placement.parents].flatMap((on) =>
+        grantsAt(workspace, type, on, placement).map((g) => ({
+          resource: { workspace, type, id: on },
+          subject: g.subject,
+          role: g.role,
+          grantedBy: g.grantedBy,
+          grantedAt: g.grantedAt,
+          ...(on !== id ? { inherited: on } : {}),
+        })),
+      ),
       settings: accessSettingKeys.map((key) => ({
         key,
         value: accessSettings[key].default,
@@ -207,9 +270,15 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
   }
 
   return {
-    register(resolver) { resolvers.set(resolver.type, resolver); },
-    async withTransactionReads(work) { return work(); },
-    async withGrantChanges(work) { return work(); },
+    register(resolver) {
+      resolvers.set(resolver.type, resolver);
+    },
+    async withTransactionReads(work) {
+      return work();
+    },
+    async withGrantChanges(work) {
+      return work();
+    },
     async check(context, resource, action) {
       const { placement, decision } = await resolveOne(context, resource);
       if (!decision.role) throw unknown();
@@ -249,8 +318,22 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
       if (!decision.answers.share.allowed) throw new WorkspaceError("forbidden", "Cannot share.");
       if (rank(role) > rank(decision.role)) throw new WorkspaceError("forbidden", "Cannot grant above own role.");
       await checkGrantable(context, placement, subject);
-      const idx = grants.findIndex((g) => g.workspace === context.workspace && g.type === resource.type && g.resource === resource.id && sameSubject(g.subject, subject));
-      const row = { workspace: context.workspace, type: resource.type, resource: resource.id, subject, role, grantedBy: context.actor.id, grantedAt: Date.now() };
+      const idx = grants.findIndex(
+        (g) =>
+          g.workspace === context.workspace &&
+          g.type === resource.type &&
+          g.resource === resource.id &&
+          sameSubject(g.subject, subject),
+      );
+      const row = {
+        workspace: context.workspace,
+        type: resource.type,
+        resource: resource.id,
+        subject,
+        role,
+        grantedBy: context.actor.id,
+        grantedAt: Date.now(),
+      };
       if (idx >= 0) grants[idx] = row;
       else grants.push(row);
       return listFor(context.workspace, resource.type, resource.id, placement);
@@ -258,37 +341,74 @@ function createTestAuthorization(opts: TestAuthorizationOptions): Authorization 
     async revoke(context, resource, subject) {
       const { placement, decision } = await resolveOne(context, resource);
       if (!decision.role) throw unknown();
-      const idx = grants.findIndex((g) => g.workspace === context.workspace && g.type === resource.type && g.resource === resource.id && sameSubject(g.subject, subject));
+      const idx = grants.findIndex(
+        (g) =>
+          g.workspace === context.workspace &&
+          g.type === resource.type &&
+          g.resource === resource.id &&
+          sameSubject(g.subject, subject),
+      );
       if (idx >= 0) grants.splice(idx, 1);
       return listFor(context.workspace, resource.type, resource.id, placement);
     },
-    async setSetting() { throw new WorkspaceError("unsupported", "Not needed in test."); },
+    async setSetting() {
+      throw new WorkspaceError("unsupported", "Not needed in test.");
+    },
     async administer(context, resource) {
       if (!administers(context.role)) throw new WorkspaceError("forbidden", "Admin only.");
-      const placement = (await resolvers.get(resource.type)!.resolve(context.workspace, [resource.id], context)).get(resource.id);
+      const placement = (await resolvers.get(resource.type)!.resolve(context.workspace, [resource.id], context)).get(
+        resource.id,
+      );
       if (!placement) throw unknown();
       return listFor(context.workspace, resource.type, resource.id, placement);
     },
-    async administerSetting() { throw new WorkspaceError("unsupported", "Not needed in test."); },
+    async administerSetting() {
+      throw new WorkspaceError("unsupported", "Not needed in test.");
+    },
     async administerGrant(context, resource, subject, role) {
       if (!administers(context.role)) throw new WorkspaceError("forbidden", "Admin only.");
-      const placement = (await resolvers.get(resource.type)!.resolve(context.workspace, [resource.id], context)).get(resource.id);
+      const placement = (await resolvers.get(resource.type)!.resolve(context.workspace, [resource.id], context)).get(
+        resource.id,
+      );
       if (!placement) throw unknown();
       await checkGrantable(context, placement, subject);
-      const idx = grants.findIndex((g) => g.workspace === context.workspace && g.type === resource.type && g.resource === resource.id && sameSubject(g.subject, subject));
-      const row = { workspace: context.workspace, type: resource.type, resource: resource.id, subject, role, grantedBy: context.actor.id, grantedAt: Date.now() };
+      const idx = grants.findIndex(
+        (g) =>
+          g.workspace === context.workspace &&
+          g.type === resource.type &&
+          g.resource === resource.id &&
+          sameSubject(g.subject, subject),
+      );
+      const row = {
+        workspace: context.workspace,
+        type: resource.type,
+        resource: resource.id,
+        subject,
+        role,
+        grantedBy: context.actor.id,
+        grantedAt: Date.now(),
+      };
       if (idx >= 0) grants[idx] = row;
       else grants.push(row);
       return listFor(context.workspace, resource.type, resource.id, placement);
     },
-    async administerRevoke() { throw new WorkspaceError("unsupported", "Not needed in test."); },
+    async administerRevoke() {
+      throw new WorkspaceError("unsupported", "Not needed in test.");
+    },
     async sharedWith(context, type) {
       const keys = await subjectsOf(context);
-      return [...new Set(grants.filter((g) => g.workspace === context.workspace && g.type === type && keys.has(subjectKey(g.subject))).map((g) => g.resource))];
+      return [
+        ...new Set(
+          grants
+            .filter((g) => g.workspace === context.workspace && g.type === type && keys.has(subjectKey(g.subject)))
+            .map((g) => g.resource),
+        ),
+      ];
     },
     async forget(workspace, type, ids) {
       for (let i = grants.length - 1; i >= 0; i--) {
-        if (grants[i].workspace === workspace && grants[i].type === type && ids.includes(grants[i].resource)) grants.splice(i, 1);
+        if (grants[i].workspace === workspace && grants[i].type === type && ids.includes(grants[i].resource))
+          grants.splice(i, 1);
       }
     },
   };
@@ -308,26 +428,32 @@ async function createHarness(t: TestContext) {
   ]);
 
   const orgMembers = new Map<string, Map<string, MemberEntry>>([
-    ["org-a", new Map([
-      ["ownerA", { role: "owner", state: "active", name: "Owner A", email: "owner@orga.example" }],
-      ["adminA", { role: "admin", state: "active", name: "Admin A", email: "admin@orga.example" }],
-      ["mgrA", { role: "member", state: "active", name: "Manager A", email: "mgr@orga.example" }],
-      ["alice", { role: "member", state: "active", name: "Alice", email: "alice@partner.example" }],
-      ["bob", { role: "member", state: "active", name: "Bob", email: "bob@untrusted.example" }],
-      ["newcomer", { role: "member", state: "active", name: "Newcomer", email: "new@orga.example" }],
-      ["engHead1", { role: "member", state: "active", name: "Eng Head 1", email: "eng1@orga.example" }],
-      ["engHead2", { role: "member", state: "active", name: "Eng Head 2", email: "eng2@orga.example" }],
-      ["rev1", { role: "member", state: "active", name: "Reviewer 1", email: "rev1@orga.example" }],
-      ["rev2", { role: "member", state: "active", name: "Reviewer 2", email: "rev2@orga.example" }],
-      ["bystander", { role: "member", state: "active", name: "Bystander", email: "by@orga.example" }],
-      ["gus", { role: "guest", state: "active", name: "Guest Gus", email: "gus@guest.example" }],
-    ])],
-    ["org-b", new Map([
-      ["ownerB", { role: "owner", state: "active", name: "Owner B", email: "owner@orgb.example" }],
-      ["orgBHead1", { role: "member", state: "active", name: "OrgB Head 1", email: "h1@orgb.example" }],
-      ["orgBHead2", { role: "member", state: "active", name: "OrgB Head 2", email: "h2@orgb.example" }],
-      ["suspendedInB", { role: "member", state: "suspended", name: "Suspended User", email: "susp@partner.example" }],
-    ])],
+    [
+      "org-a",
+      new Map([
+        ["ownerA", { role: "owner", state: "active", name: "Owner A", email: "owner@orga.example" }],
+        ["adminA", { role: "admin", state: "active", name: "Admin A", email: "admin@orga.example" }],
+        ["mgrA", { role: "member", state: "active", name: "Manager A", email: "mgr@orga.example" }],
+        ["alice", { role: "member", state: "active", name: "Alice", email: "alice@partner.example" }],
+        ["bob", { role: "member", state: "active", name: "Bob", email: "bob@untrusted.example" }],
+        ["newcomer", { role: "member", state: "active", name: "Newcomer", email: "new@orga.example" }],
+        ["engHead1", { role: "member", state: "active", name: "Eng Head 1", email: "eng1@orga.example" }],
+        ["engHead2", { role: "member", state: "active", name: "Eng Head 2", email: "eng2@orga.example" }],
+        ["rev1", { role: "member", state: "active", name: "Reviewer 1", email: "rev1@orga.example" }],
+        ["rev2", { role: "member", state: "active", name: "Reviewer 2", email: "rev2@orga.example" }],
+        ["bystander", { role: "member", state: "active", name: "Bystander", email: "by@orga.example" }],
+        ["gus", { role: "guest", state: "active", name: "Guest Gus", email: "gus@guest.example" }],
+      ]),
+    ],
+    [
+      "org-b",
+      new Map([
+        ["ownerB", { role: "owner", state: "active", name: "Owner B", email: "owner@orgb.example" }],
+        ["orgBHead1", { role: "member", state: "active", name: "OrgB Head 1", email: "h1@orgb.example" }],
+        ["orgBHead2", { role: "member", state: "active", name: "OrgB Head 2", email: "h2@orgb.example" }],
+        ["suspendedInB", { role: "member", state: "suspended", name: "Suspended User", email: "susp@partner.example" }],
+      ]),
+    ],
   ]);
 
   const departments = new Map<string, Set<string>>([
@@ -337,18 +463,19 @@ async function createHarness(t: TestContext) {
 
   // User -> ordered ancestor department chain (root to leaf)
   const userDeptChains = new Map<string, Map<string, string[]>>([
-    ["org-a", new Map([
-      ["alice", ["dept-eng", "dept-eng-backend"]],
-      ["engHead1", ["dept-eng"]],
-      ["engHead2", ["dept-eng"]],
-      ["bob", ["dept-sales"]],
-    ])],
+    [
+      "org-a",
+      new Map([
+        ["alice", ["dept-eng", "dept-eng-backend"]],
+        ["engHead1", ["dept-eng"]],
+        ["engHead2", ["dept-eng"]],
+        ["bob", ["dept-sales"]],
+      ]),
+    ],
   ]);
 
   const deptAdmins = new Map<string, Map<string, string[]>>([
-    ["org-a", new Map([
-      ["dept-eng", ["engHead1", "engHead2"]],
-    ])],
+    ["org-a", new Map([["dept-eng", ["engHead1", "engHead2"]]])],
   ]);
 
   const serviceAccountMap = new Map<string, { id: string; workspace: string; name: string; active: boolean }>([
@@ -356,9 +483,7 @@ async function createHarness(t: TestContext) {
   ]);
 
   const admittedGuests: { workspace: string; userId: string }[] = [];
-  const trustedPartnerDomains = new Map<string, Set<string>>([
-    ["org-b", new Set(["partner.example", "orgb.example"])],
-  ]);
+  const trustedPartnerDomains = new Map<string, Set<string>>([["org-b", new Set(["partner.example", "orgb.example"])]]);
 
   const memberships: Memberships = {
     async of(userId) {
@@ -372,9 +497,7 @@ async function createHarness(t: TestContext) {
     async administrators(workspace) {
       const members = orgMembers.get(workspace);
       if (!members) return [];
-      return [...members.entries()]
-        .filter(([, m]) => m.state === "active" && administers(m.role))
-        .map(([id]) => id);
+      return [...members.entries()].filter(([, m]) => m.state === "active" && administers(m.role)).map(([id]) => id);
     },
     async roles(workspace, userIds) {
       const members = orgMembers.get(workspace);
@@ -391,17 +514,27 @@ async function createHarness(t: TestContext) {
       return entry ? { role: entry.role, state: entry.state } : undefined;
     },
     async admit() {},
-    async invitations() { return []; },
-    async answer() { return undefined; },
-    async local() { return { id: "org-a", name: "org-a", role: "owner" }; },
-    async groupsOf() { return []; },
+    async invitations() {
+      return [];
+    },
+    async answer() {
+      return undefined;
+    },
+    async local() {
+      return { id: "org-a", name: "org-a", role: "owner" };
+    },
+    async groupsOf() {
+      return [];
+    },
     async people(workspace, userIds) {
       const members = orgMembers.get(workspace);
       if (!members) return [];
       return userIds
         .map((id) => {
           const entry = members.get(id);
-          return entry?.state === "active" ? { id, name: entry.name, ...(entry.email ? { email: entry.email } : {}) } : undefined;
+          return entry?.state === "active"
+            ? { id, name: entry.name, ...(entry.email ? { email: entry.email } : {}) }
+            : undefined;
         })
         .filter((p): p is { id: string; name: string; email?: string } => Boolean(p));
     },
@@ -429,7 +562,10 @@ async function createHarness(t: TestContext) {
         // Look up profile from any other org so email/name are preserved.
         let profile: MemberEntry | undefined;
         for (const map of orgMembers.values()) {
-          if (map.has(userId)) { profile = map.get(userId); break; }
+          if (map.has(userId)) {
+            profile = map.get(userId);
+            break;
+          }
         }
         members.set(userId, {
           role: "guest",
@@ -443,12 +579,19 @@ async function createHarness(t: TestContext) {
   };
 
   const serviceAccounts: ServiceAccounts = {
-    async of(id) { return serviceAccountMap.get(id); },
+    async of(id) {
+      return serviceAccountMap.get(id);
+    },
     async people(ws, ids) {
-      return ids.map((id) => serviceAccountMap.get(id)).filter((a) => a?.workspace === ws).map((a) => ({ id: a!.id, name: a!.name }));
+      return ids
+        .map((id) => serviceAccountMap.get(id))
+        .filter((a) => a?.workspace === ws)
+        .map((a) => ({ id: a!.id, name: a!.name }));
     },
     async active(ws) {
-      return [...serviceAccountMap.values()].filter((a) => a.workspace === ws && a.active).map(({ id, name }) => ({ id, name }));
+      return [...serviceAccountMap.values()]
+        .filter((a) => a.workspace === ws && a.active)
+        .map(({ id, name }) => ({ id, name }));
     },
   };
 
@@ -457,7 +600,10 @@ async function createHarness(t: TestContext) {
     if (!allowed) return;
     const domain = email?.split("@")[1]?.toLowerCase();
     if (!domain || !allowed.has(domain)) {
-      throw new WorkspaceError("forbidden", `Domain "${domain ?? "unknown"}" is not on the trusted partner domains allowlist.`);
+      throw new WorkspaceError(
+        "forbidden",
+        `Domain "${domain ?? "unknown"}" is not on the trusted partner domains allowlist.`,
+      );
     }
   };
 
@@ -487,16 +633,18 @@ async function createHarness(t: TestContext) {
   };
 
   const publishedEvents: { workspace: string; type: string; data: Record<string, unknown>; subject?: string }[] = [];
-  const declaredEvents = [
-    ...(files.manifest.events ?? []),
-    ...(teamDrives.manifest.events ?? []),
-  ];
+  const declaredEvents = [...(files.manifest.events ?? []), ...(teamDrives.manifest.events ?? [])];
   const events: Events = {
     declare() {},
     definitions: () => declaredEvents,
     definition: (type) => declaredEvents.find((e) => e.type === type),
     async publish(context, type, data, options) {
-      publishedEvents.push({ workspace: context.workspace, type, data: data as Record<string, unknown>, subject: options?.subject });
+      publishedEvents.push({
+        workspace: context.workspace,
+        type,
+        data: data as Record<string, unknown>,
+        subject: options?.subject,
+      });
       return {
         specversion: "1.0",
         id: options?.id ?? `evt-${publishedEvents.length}`,
@@ -517,10 +665,18 @@ async function createHarness(t: TestContext) {
     },
     subscribe() {},
     listen: () => () => {},
-    async dispatch() { return 0; },
-    async get() { return undefined; },
-    async position() { return undefined; },
-    async list() { return []; },
+    async dispatch() {
+      return 0;
+    },
+    async get() {
+      return undefined;
+    },
+    async position() {
+      return undefined;
+    },
+    async list() {
+      return [];
+    },
   };
 
   const authorization = createTestAuthorization({ memberships, serviceAccounts, trustedDomains });
@@ -544,7 +700,9 @@ async function createHarness(t: TestContext) {
   const host = await startModules(
     [files, teamDrives],
     bindings,
-    createContext(readConfig({ WORKSPACE_DATA: dataDir }), app, () => localIdentity(async () => ({ id: "org-a", name: "Org A", role: "owner" }))),
+    createContext(readConfig({ WORKSPACE_DATA: dataDir }), app, () =>
+      localIdentity(async () => ({ id: "org-a", name: "Org A", role: "owner" })),
+    ),
   );
 
   t.after(async () => {
@@ -559,20 +717,26 @@ async function createHarness(t: TestContext) {
   function as(userId: string, workspace = "org-a", channel: "http" | "mcp" = "http"): ExecutionContext {
     const sa = serviceAccountMap.get(userId);
     if (sa) {
-      return contextFor({
-        user: { id: sa.id, name: sa.name },
-        kind: "service",
-        scopes: ["read", "write"],
-        workspace: { id: sa.workspace, name: sa.workspace, role: "guest" },
-      }, channel);
+      return contextFor(
+        {
+          user: { id: sa.id, name: sa.name },
+          kind: "service",
+          scopes: ["read", "write"],
+          workspace: { id: sa.workspace, name: sa.workspace, role: "guest" },
+        },
+        channel,
+      );
     }
     const member = orgMembers.get(workspace)?.get(userId);
-    return contextFor({
-      user: { id: userId, name: member?.name ?? userId },
-      kind: "person",
-      scopes: ["read", "write"],
-      workspace: { id: workspace, name: workspace, role: member?.state === "active" ? member.role : "member" },
-    }, channel);
+    return contextFor(
+      {
+        user: { id: userId, name: member?.name ?? userId },
+        kind: "person",
+        scopes: ["read", "write"],
+        workspace: { id: workspace, name: workspace, role: member?.state === "active" ? member.role : "member" },
+      },
+      channel,
+    );
   }
 
   return {
@@ -593,8 +757,10 @@ async function createHarness(t: TestContext) {
 test("dynamic 'members' audience cascades downward to all docs, while excluding guests, service accounts, and removed members", async (t) => {
   const { execute, as, documents, publishedEvents, repository } = await createHarness(t);
 
-  const created = await execute(teamDriveOperations.create.id, { name: "Company Policies" }, as("mgrA")) as TeamDrive;
-  const folder = await execute("drive.folder.create", { name: "HR", folder: created.id }, as("mgrA")) as { id: string };
+  const created = (await execute(teamDriveOperations.create.id, { name: "Company Policies" }, as("mgrA"))) as TeamDrive;
+  const folder = (await execute("drive.folder.create", { name: "HR", folder: created.id }, as("mgrA"))) as {
+    id: string;
+  };
   const doc = await documents.create(
     callerOf(as("mgrA")),
     { id: "doc-handbook", kind: "doc", name: "Handbook", parentId: folder.id },
@@ -607,62 +773,149 @@ test("dynamic 'members' audience cascades downward to all docs, while excluding 
   await assert.rejects(execute("drive.file.read", { id: doc.id }, as("alice")), isError("not_found"));
 
   // Non-member cannot read or update governance; invalid inputs are rejected.
-  await assert.rejects(execute(teamDriveGovernanceOperations.get.id, { id: created.id }, as("alice")), isError("not_found"));
-  await assert.rejects(execute(teamDriveGovernanceOperations.update.id, {
-    id: created.id, governance: { defaultAudience: "members" }, expectedVersion: 0,
-  }, as("alice")), isError("not_found"));
-  await assert.rejects(execute(teamDriveGovernanceOperations.update.id, {
-    id: created.id, governance: { ownerDepartmentId: "dept-does-not-exist" }, expectedVersion: 0,
-  }, as("mgrA")), isError("invalid_input"));
-  await assert.rejects(execute(teamDriveGovernanceOperations.update.id, {
-    id: created.id, governance: { accessApproval: { approverUserIds: ["gus"] } }, expectedVersion: 0,
-  }, as("mgrA")), isError("invalid_input"));
-  await assert.rejects(execute(teamDriveGovernanceOperations.update.id, {
-    id: created.id, governance: { accessApproval: { requiredApprovals: 99 } }, expectedVersion: 0,
-  }, as("mgrA")), isError("invalid_input"));
+  await assert.rejects(
+    execute(teamDriveGovernanceOperations.get.id, { id: created.id }, as("alice")),
+    isError("not_found"),
+  );
+  await assert.rejects(
+    execute(
+      teamDriveGovernanceOperations.update.id,
+      {
+        id: created.id,
+        governance: { defaultAudience: "members" },
+        expectedVersion: 0,
+      },
+      as("alice"),
+    ),
+    isError("not_found"),
+  );
+  await assert.rejects(
+    execute(
+      teamDriveGovernanceOperations.update.id,
+      {
+        id: created.id,
+        governance: { ownerDepartmentId: "dept-does-not-exist" },
+        expectedVersion: 0,
+      },
+      as("mgrA"),
+    ),
+    isError("invalid_input"),
+  );
+  await assert.rejects(
+    execute(
+      teamDriveGovernanceOperations.update.id,
+      {
+        id: created.id,
+        governance: { accessApproval: { approverUserIds: ["gus"] } },
+        expectedVersion: 0,
+      },
+      as("mgrA"),
+    ),
+    isError("invalid_input"),
+  );
+  await assert.rejects(
+    execute(
+      teamDriveGovernanceOperations.update.id,
+      {
+        id: created.id,
+        governance: { accessApproval: { requiredApprovals: 99 } },
+        expectedVersion: 0,
+      },
+      as("mgrA"),
+    ),
+    isError("invalid_input"),
+  );
 
   // Manager updates governance to defaultAudience: "members" (viewer) and allows guests on settings to prove guests STILL don't get defaultAudience.
-  const afterSettings = await execute(teamDriveOperations.update.id, {
-    id: created.id, settings: { allowGuests: true }, expectedVersion: 0,
-  }, as("mgrA")) as TeamDrive;
+  const afterSettings = (await execute(
+    teamDriveOperations.update.id,
+    {
+      id: created.id,
+      settings: { allowGuests: true },
+      expectedVersion: 0,
+    },
+    as("mgrA"),
+  )) as TeamDrive;
   assert.equal(afterSettings.settingsVersion, 1);
 
   // Stale expectedVersion returns conflict.
-  await assert.rejects(execute(teamDriveGovernanceOperations.update.id, {
-    id: created.id, governance: { defaultAudience: "members", defaultAudienceRole: "viewer" }, expectedVersion: 0,
-  }, as("mgrA")), isError("conflict"));
+  await assert.rejects(
+    execute(
+      teamDriveGovernanceOperations.update.id,
+      {
+        id: created.id,
+        governance: { defaultAudience: "members", defaultAudienceRole: "viewer" },
+        expectedVersion: 0,
+      },
+      as("mgrA"),
+    ),
+    isError("conflict"),
+  );
 
-  const updated = await execute(teamDriveGovernanceOperations.update.id, {
-    id: created.id,
-    governance: { defaultAudience: "members", defaultAudienceRole: "viewer" },
-    expectedVersion: 1,
-  }, as("mgrA")) as TeamDrive;
+  const updated = (await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: created.id,
+      governance: { defaultAudience: "members", defaultAudienceRole: "viewer" },
+      expectedVersion: 1,
+    },
+    as("mgrA"),
+  )) as TeamDrive;
   assert.equal(updated.settingsVersion, 2);
   assert.equal(updated.governance?.defaultAudience, "members");
   assert.equal(updated.governance?.defaultAudienceRole, "viewer");
-  assert.ok(publishedEvents.some((e) => e.type === teamDriveGovernanceEvents.governanceChanged.type && e.data.id === created.id && e.data.settingsVersion === 2));
+  assert.ok(
+    publishedEvents.some(
+      (e) =>
+        e.type === teamDriveGovernanceEvents.governanceChanged.type &&
+        e.data.id === created.id &&
+        e.data.settingsVersion === 2,
+    ),
+  );
 
   // Org admin can read and update governance without being an explicit drive manager.
-  const govView = await execute(teamDriveGovernanceOperations.get.id, { id: created.id }, as("adminA")) as { id: string; governance: TeamDriveGovernance; settingsVersion: number };
+  const govView = (await execute(teamDriveGovernanceOperations.get.id, { id: created.id }, as("adminA"))) as {
+    id: string;
+    governance: TeamDriveGovernance;
+    settingsVersion: number;
+  };
   assert.equal(govView.settingsVersion, 2);
   assert.equal(govView.governance.defaultAudience, "members");
 
   // Regular members (including brand-new joiner) automatically inherit viewer on the Drive AND every nested folder/doc.
   for (const user of ["alice", "newcomer"]) {
-    const listed = await execute(teamDriveOperations.list.id, {}, as(user)) as TeamDrive[];
-    assert.deepEqual(listed.map((d) => [d.id, d.role]), [[created.id, "viewer"]]);
-    const detail = await execute(teamDriveOperations.get.id, { id: created.id }, as(user)) as TeamDrive;
+    const listed = (await execute(teamDriveOperations.list.id, {}, as(user))) as TeamDrive[];
+    assert.deepEqual(
+      listed.map((d) => [d.id, d.role]),
+      [[created.id, "viewer"]],
+    );
+    const detail = (await execute(teamDriveOperations.get.id, { id: created.id }, as(user))) as TeamDrive;
     assert.equal(detail.role, "viewer");
     assert.equal(detail.governance?.defaultAudience, "members");
-    const folderItems = await execute("drive.file.list", { folder: folder.id }, as(user)) as { id: string; role: string }[];
-    assert.deepEqual(folderItems.map((f) => [f.id, f.role]), [[doc.id, "viewer"]]);
-    const content = await execute("drive.file.read", { id: doc.id }, as(user)) as string;
+    const folderItems = (await execute("drive.file.list", { folder: folder.id }, as(user))) as {
+      id: string;
+      role: string;
+    }[];
+    assert.deepEqual(
+      folderItems.map((f) => [f.id, f.role]),
+      [[doc.id, "viewer"]],
+    );
+    const content = (await execute("drive.file.read", { id: doc.id }, as(user))) as string;
     assert.match(content, /Employee Handbook v1/);
     // Viewer cannot edit or change governance.
     await assert.rejects(execute("drive.file.update", { id: doc.id, name: "Hacked" }, as(user)), isError("forbidden"));
-    await assert.rejects(execute(teamDriveGovernanceOperations.update.id, {
-      id: created.id, governance: { defaultAudience: "none" }, expectedVersion: 2,
-    }, as(user)), isError("forbidden"));
+    await assert.rejects(
+      execute(
+        teamDriveGovernanceOperations.update.id,
+        {
+          id: created.id,
+          governance: { defaultAudience: "none" },
+          expectedVersion: 2,
+        },
+        as(user),
+      ),
+      isError("forbidden"),
+    );
   }
 
   // Guest NEVER receives defaultAudience (even though allowGuests is true!).
@@ -677,7 +930,10 @@ test("dynamic 'members' audience cascades downward to all docs, while excluding 
 
   // Explicit higher role wins over defaultAudienceRole, and explicit removal blocks defaultAudience!
   await execute(teamDriveOperations.addMember.id, { id: created.id, userId: "alice", role: "contributor" }, as("mgrA"));
-  assert.equal((await execute(teamDriveOperations.get.id, { id: created.id }, as("alice")) as TeamDrive).role, "contributor");
+  assert.equal(
+    ((await execute(teamDriveOperations.get.id, { id: created.id }, as("alice"))) as TeamDrive).role,
+    "contributor",
+  );
   await execute("drive.file.update", { id: doc.id, name: "Handbook v2" }, as("alice"));
   await execute(teamDriveOperations.removeMember.id, { id: created.id, userId: "alice" }, as("mgrA"));
   assert.equal((await repository.teamDrives("org-a", "alice")).find((d) => d.id === created.id)?.removed, true);
@@ -688,57 +944,76 @@ test("dynamic 'members' audience cascades downward to all docs, while excluding 
 test("dynamic 'departments' audience matches ancestor departments and isolates other departments", async (t) => {
   const { execute, as, documents } = await createHarness(t);
 
-  const engDrive = await execute(teamDriveOperations.create.id, { name: "Engineering" }, as("mgrA")) as TeamDrive;
-  const specsFolder = await execute("drive.folder.create", { name: "Specs", folder: engDrive.id }, as("mgrA")) as { id: string };
+  const engDrive = (await execute(teamDriveOperations.create.id, { name: "Engineering" }, as("mgrA"))) as TeamDrive;
+  const specsFolder = (await execute("drive.folder.create", { name: "Specs", folder: engDrive.id }, as("mgrA"))) as {
+    id: string;
+  };
   const archDoc = await documents.create(
     callerOf(as("mgrA")),
     { id: "doc-arch", kind: "doc", name: "Architecture", parentId: specsFolder.id },
     { snapshot: { title: "System Architecture" }, preview: "System Architecture" },
   );
 
-  await execute(teamDriveGovernanceOperations.update.id, {
-    id: engDrive.id,
-    governance: {
-      ownerDepartmentId: "dept-eng",
-      defaultAudience: "departments",
-      defaultDepartmentIds: ["dept-eng"],
-      defaultAudienceRole: "contributor",
-      accessApproval: { allowCrossDepartmentRequests: false },
+  await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: engDrive.id,
+      governance: {
+        ownerDepartmentId: "dept-eng",
+        defaultAudience: "departments",
+        defaultDepartmentIds: ["dept-eng"],
+        defaultAudienceRole: "contributor",
+        accessApproval: { allowCrossDepartmentRequests: false },
+      },
+      expectedVersion: 0,
     },
-    expectedVersion: 0,
-  }, as("mgrA"));
+    as("mgrA"),
+  );
 
   // alice is in dept-eng-backend (child of dept-eng) -> inherits contributor and cascades to nested docs!
-  const aliceDrives = await execute(teamDriveOperations.list.id, {}, as("alice")) as TeamDrive[];
-  assert.deepEqual(aliceDrives.map((d) => [d.id, d.role]), [[engDrive.id, "contributor"]]);
-  assert.match(await execute("drive.file.read", { id: archDoc.id }, as("alice")) as string, /System Architecture/);
+  const aliceDrives = (await execute(teamDriveOperations.list.id, {}, as("alice"))) as TeamDrive[];
+  assert.deepEqual(
+    aliceDrives.map((d) => [d.id, d.role]),
+    [[engDrive.id, "contributor"]],
+  );
+  assert.match((await execute("drive.file.read", { id: archDoc.id }, as("alice"))) as string, /System Architecture/);
   await execute("drive.file.update", { id: archDoc.id, name: "Architecture v2" }, as("alice"));
 
   // bob is in dept-sales -> excluded from drive and docs, AND cross-dept access request is blocked when disabled!
   assert.deepEqual(await execute(teamDriveOperations.list.id, {}, as("bob")), []);
   await assert.rejects(execute(teamDriveOperations.get.id, { id: engDrive.id }, as("bob")), isError("not_found"));
   await assert.rejects(execute("drive.file.read", { id: archDoc.id }, as("bob")), isError("not_found"));
-  await assert.rejects(execute("drive.access.request", { id: engDrive.id, role: "viewer" }, as("bob")), isError("not_found"));
-  await assert.rejects(execute("drive.access.request", { id: archDoc.id, role: "viewer" }, as("bob")), isError("not_found"));
+  await assert.rejects(
+    execute("drive.access.request", { id: engDrive.id, role: "viewer" }, as("bob")),
+    isError("not_found"),
+  );
+  await assert.rejects(
+    execute("drive.access.request", { id: archDoc.id, role: "viewer" }, as("bob")),
+    isError("not_found"),
+  );
 });
 
 test("strict NO-UPWARD-LEAKAGE: N=2 approved single document inside Shared Drive grants doc ONLY, never parent folder, sibling, or Drive", async (t) => {
   const { execute, as, documents, requests, repository } = await createHarness(t);
 
-  const finance = await execute(teamDriveOperations.create.id, { name: "Finance Vault" }, as("mgrA")) as TeamDrive;
-  await execute(teamDriveGovernanceOperations.update.id, {
-    id: finance.id,
-    governance: {
-      accessApproval: {
-        approverSource: "designated",
-        requiredApprovals: 2,
-        approverUserIds: ["engHead1", "engHead2"],
+  const finance = (await execute(teamDriveOperations.create.id, { name: "Finance Vault" }, as("mgrA"))) as TeamDrive;
+  await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: finance.id,
+      governance: {
+        accessApproval: {
+          approverSource: "designated",
+          requiredApprovals: 2,
+          approverUserIds: ["engHead1", "engHead2"],
+        },
       },
+      expectedVersion: 0,
     },
-    expectedVersion: 0,
-  }, as("mgrA"));
+    as("mgrA"),
+  );
 
-  const q4 = await execute("drive.folder.create", { name: "Q4", folder: finance.id }, as("mgrA")) as { id: string };
+  const q4 = (await execute("drive.folder.create", { name: "Q4", folder: finance.id }, as("mgrA"))) as { id: string };
   const targetDoc = await documents.create(
     callerOf(as("mgrA")),
     { id: "doc-q4-target", kind: "doc", name: "Budget Summary", parentId: q4.id },
@@ -751,7 +1026,11 @@ test("strict NO-UPWARD-LEAKAGE: N=2 approved single document inside Shared Drive
   );
 
   // bob requests viewer access to targetDoc ONLY.
-  const asked = await execute("drive.access.request", { id: targetDoc.id, role: "viewer", message: "Need Q4 summary" }, as("bob")) as WorkspaceRequest;
+  const asked = (await execute(
+    "drive.access.request",
+    { id: targetDoc.id, role: "viewer", message: "Need Q4 summary" },
+    as("bob"),
+  )) as WorkspaceRequest;
   assert.equal(asked.state, "waiting");
   assert.equal(asked.requiredApprovals, 2);
   assert.equal(asked.stages, 1, "N>1 must NOT append an admin escalation bypass stage");
@@ -772,7 +1051,7 @@ test("strict NO-UPWARD-LEAKAGE: N=2 approved single document inside Shared Drive
 
   // STRICT NO-UPWARD-LEAKAGE CHECKS:
   // 1. Opening targetDoc SUCCEEDS.
-  assert.match(await execute("drive.file.read", { id: targetDoc.id }, as("bob")) as string, /1000/);
+  assert.match((await execute("drive.file.read", { id: targetDoc.id }, as("bob"))) as string, /1000/);
   // 2. Opening parent folder Q4 FAILS with not_found.
   await assert.rejects(execute("drive.file.read", { id: q4.id }, as("bob")), isError("not_found"));
   // 3. Opening siblingDoc FAILS with not_found.
@@ -786,32 +1065,53 @@ test("strict NO-UPWARD-LEAKAGE: N=2 approved single document inside Shared Drive
   assert.deepEqual(await execute(teamDriveOperations.list.id, {}, as("bob")), []);
   // 7. bob was NEVER added to team_drive_members.
   const members = await repository.teamDriveMembers("org-a", finance.id);
-  assert.equal(members.some((m) => m.userId === "bob"), false);
+  assert.equal(
+    members.some((m) => m.userId === "bob"),
+    false,
+  );
 });
 
 test("whole Shared Drive access request with N=2 department_heads quorum adds member and cascades to all documents inside", async (t) => {
   const { execute, as, documents, requests, publishedEvents } = await createHarness(t);
 
-  const vault = await execute(teamDriveOperations.create.id, { name: "R&D Vault" }, as("mgrA")) as TeamDrive;
-  await execute(teamDriveGovernanceOperations.update.id, {
-    id: vault.id,
-    governance: {
-      ownerDepartmentId: "dept-eng",
-      accessApproval: {
-        approverSource: "department_heads",
-        requiredApprovals: 2,
-        allowCrossDepartmentRequests: true,
+  const vault = (await execute(teamDriveOperations.create.id, { name: "R&D Vault" }, as("mgrA"))) as TeamDrive;
+  await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: vault.id,
+      governance: {
+        ownerDepartmentId: "dept-eng",
+        accessApproval: {
+          approverSource: "department_heads",
+          requiredApprovals: 2,
+          allowCrossDepartmentRequests: true,
+        },
       },
+      expectedVersion: 0,
     },
-    expectedVersion: 0,
-  }, as("mgrA"));
+    as("mgrA"),
+  );
 
-  const sub = await execute("drive.folder.create", { name: "Projects", folder: vault.id }, as("mgrA")) as { id: string };
-  const docA = await documents.create(callerOf(as("mgrA")), { id: "rd-a", kind: "doc", name: "Roadmap", parentId: sub.id }, { snapshot: { a: 1 }, preview: "Roadmap" });
-  const docB = await documents.create(callerOf(as("mgrA")), { id: "rd-b", kind: "doc", name: "Specs", parentId: vault.id }, { snapshot: { b: 2 }, preview: "Specs" });
+  const sub = (await execute("drive.folder.create", { name: "Projects", folder: vault.id }, as("mgrA"))) as {
+    id: string;
+  };
+  const docA = await documents.create(
+    callerOf(as("mgrA")),
+    { id: "rd-a", kind: "doc", name: "Roadmap", parentId: sub.id },
+    { snapshot: { a: 1 }, preview: "Roadmap" },
+  );
+  const docB = await documents.create(
+    callerOf(as("mgrA")),
+    { id: "rd-b", kind: "doc", name: "Specs", parentId: vault.id },
+    { snapshot: { b: 2 }, preview: "Specs" },
+  );
 
   // bob (dept-sales) requests editor access to the WHOLE Shared Drive!
-  const asked = await execute("drive.access.request", { id: vault.id, role: "editor", message: "Cross-dept collaboration" }, as("bob")) as WorkspaceRequest;
+  const asked = (await execute(
+    "drive.access.request",
+    { id: vault.id, role: "editor", message: "Cross-dept collaboration" },
+    as("bob"),
+  )) as WorkspaceRequest;
   assert.equal(asked.state, "waiting");
   assert.equal(asked.requiredApprovals, 2);
   assert.deepEqual(asked.deciders, [{ kind: "managers", type: "drive.governance", id: `${vault.id}:access` }]);
@@ -830,26 +1130,36 @@ test("whole Shared Drive access request with N=2 department_heads quorum adds me
   // After 2nd approval, bob is added as contributor and automatically accesses ALL docs inside!
   const second = await requests.decide(as("engHead2"), asked.id, "approve");
   assert.equal(second.state, "approved");
-  assert.ok(publishedEvents.some((e) => e.type === teamDriveEvents.memberAdded.type && e.data.id === vault.id && e.data.userId === "bob" && e.data.role === "contributor"));
+  assert.ok(
+    publishedEvents.some(
+      (e) =>
+        e.type === teamDriveEvents.memberAdded.type &&
+        e.data.id === vault.id &&
+        e.data.userId === "bob" &&
+        e.data.role === "contributor",
+    ),
+  );
 
-  const driveView = await execute(teamDriveOperations.get.id, { id: vault.id }, as("bob")) as TeamDrive;
+  const driveView = (await execute(teamDriveOperations.get.id, { id: vault.id }, as("bob"))) as TeamDrive;
   assert.equal(driveView.role, "contributor");
-  assert.match(await execute("drive.file.read", { id: docA.id }, as("bob")) as string, /"a":1/);
-  assert.match(await execute("drive.file.read", { id: docB.id }, as("bob")) as string, /"b":2/);
+  assert.match((await execute("drive.file.read", { id: docA.id }, as("bob"))) as string, /"a":1/);
+  assert.match((await execute("drive.file.read", { id: docB.id }, as("bob"))) as string, /"b":2/);
   await execute("drive.file.update", { id: docA.id, name: "Roadmap Updated" }, as("bob"));
 });
 
 test("personal document access request routes strictly to owner (N=1) with no upward folder leakage", async (t) => {
   const { execute, as, documents, requests } = await createHarness(t);
 
-  const privateFolder = await execute("drive.folder.create", { name: "Private Notes" }, as("alice")) as { id: string };
+  const privateFolder = (await execute("drive.folder.create", { name: "Private Notes" }, as("alice"))) as {
+    id: string;
+  };
   const note = await documents.create(
     callerOf(as("alice")),
     { id: "personal-note", kind: "doc", name: "Draft Note", parentId: privateFolder.id },
     { snapshot: { text: "Personal draft" }, preview: "Personal draft" },
   );
 
-  const asked = await execute("drive.access.request", { id: note.id, role: "viewer" }, as("bob")) as WorkspaceRequest;
+  const asked = (await execute("drive.access.request", { id: note.id, role: "viewer" }, as("bob"))) as WorkspaceRequest;
   assert.equal(asked.state, "waiting");
   assert.equal(asked.requiredApprovals, undefined);
   assert.deepEqual(asked.deciders, [{ kind: "person", id: "alice" }]);
@@ -860,7 +1170,7 @@ test("personal document access request routes strictly to owner (N=1) with no up
   // Owner approves -> bob reads note, still cannot open parent folder.
   const approved = await requests.decide(as("alice"), asked.id, "approve");
   assert.equal(approved.state, "approved");
-  assert.match(await execute("drive.file.read", { id: note.id }, as("bob")) as string, /Personal draft/);
+  assert.match((await execute("drive.file.read", { id: note.id }, as("bob"))) as string, /Personal draft/);
   await assert.rejects(execute("drive.file.read", { id: privateFolder.id }, as("bob")), isError("not_found"));
 });
 
@@ -868,13 +1178,25 @@ test("cross-organization access request enforces allowGuests, allowCrossOrganiza
   const { execute, as, documents, requests, repository, admittedGuests } = await createHarness(t);
 
   // Set up Org B Shared Drive + docs + a noExternalSharing sensitivity label.
-  const orgBDrive = await execute(teamDriveOperations.create.id, { name: "Partner Exchange" }, as("ownerB", "org-b")) as TeamDrive;
-  const orgBGeneral = await execute(teamDriveOperations.create.id, { name: "OrgB Internal" }, as("ownerB", "org-b")) as TeamDrive;
-  await execute(teamDriveGovernanceOperations.update.id, {
-    id: orgBGeneral.id,
-    governance: { defaultAudience: "members", defaultAudienceRole: "viewer" },
-    expectedVersion: 0,
-  }, as("ownerB", "org-b"));
+  const orgBDrive = (await execute(
+    teamDriveOperations.create.id,
+    { name: "Partner Exchange" },
+    as("ownerB", "org-b"),
+  )) as TeamDrive;
+  const orgBGeneral = (await execute(
+    teamDriveOperations.create.id,
+    { name: "OrgB Internal" },
+    as("ownerB", "org-b"),
+  )) as TeamDrive;
+  await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: orgBGeneral.id,
+      governance: { defaultAudience: "members", defaultAudienceRole: "viewer" },
+      expectedVersion: 0,
+    },
+    as("ownerB", "org-b"),
+  );
 
   const sharedDoc = await documents.create(
     callerOf(as("ownerB", "org-b")),
@@ -913,51 +1235,113 @@ test("cross-organization access request enforces allowGuests, allowCrossOrganiza
   });
 
   // 1. Blocked while allowGuests is false (fail closed without leaking existence).
-  await assert.rejects(execute("drive.access.request", {
-    id: sharedDoc.id, role: "viewer", targetWorkspace: "org-b",
-  }, as("alice", "org-a")), isError("not_found"));
+  await assert.rejects(
+    execute(
+      "drive.access.request",
+      {
+        id: sharedDoc.id,
+        role: "viewer",
+        targetWorkspace: "org-b",
+      },
+      as("alice", "org-a"),
+    ),
+    isError("not_found"),
+  );
 
   // 2. Enable allowGuests, still blocked while allowCrossOrganizationRequests is false.
-  await execute(teamDriveOperations.update.id, {
-    id: orgBDrive.id, settings: { allowGuests: true }, expectedVersion: 0,
-  }, as("ownerB", "org-b"));
-  await assert.rejects(execute("drive.access.request", {
-    id: sharedDoc.id, role: "viewer", targetWorkspace: "org-b",
-  }, as("alice", "org-a")), isError("not_found"));
+  await execute(
+    teamDriveOperations.update.id,
+    {
+      id: orgBDrive.id,
+      settings: { allowGuests: true },
+      expectedVersion: 0,
+    },
+    as("ownerB", "org-b"),
+  );
+  await assert.rejects(
+    execute(
+      "drive.access.request",
+      {
+        id: sharedDoc.id,
+        role: "viewer",
+        targetWorkspace: "org-b",
+      },
+      as("alice", "org-a"),
+    ),
+    isError("not_found"),
+  );
 
   // 3. Enable allowCrossOrganizationRequests with N=2 designated approvers in org-b.
-  await execute(teamDriveGovernanceOperations.update.id, {
-    id: orgBDrive.id,
-    governance: {
-      accessApproval: {
-        approverSource: "designated",
-        requiredApprovals: 2,
-        approverUserIds: ["orgBHead1", "orgBHead2"],
-        allowCrossOrganizationRequests: true,
+  await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: orgBDrive.id,
+      governance: {
+        accessApproval: {
+          approverSource: "designated",
+          requiredApprovals: 2,
+          approverUserIds: ["orgBHead1", "orgBHead2"],
+          allowCrossOrganizationRequests: true,
+        },
       },
+      expectedVersion: 1,
     },
-    expectedVersion: 1,
-  }, as("ownerB", "org-b"));
+    as("ownerB", "org-b"),
+  );
 
   // 4. Sensitivity label noExternalSharing refuses cross-org request even for trusted partner!
-  await assert.rejects(execute("drive.access.request", {
-    id: secretDoc.id, role: "viewer", targetWorkspace: "org-b",
-  }, as("alice", "org-a")), isError("forbidden"));
+  await assert.rejects(
+    execute(
+      "drive.access.request",
+      {
+        id: secretDoc.id,
+        role: "viewer",
+        targetWorkspace: "org-b",
+      },
+      as("alice", "org-a"),
+    ),
+    isError("forbidden"),
+  );
 
   // 5. Untrusted domain user (bob@untrusted.example) is refused by trustedDomains!
-  await assert.rejects(execute("drive.access.request", {
-    id: sharedDoc.id, role: "viewer", targetWorkspace: "org-b",
-  }, as("bob", "org-a")), isError("forbidden"));
+  await assert.rejects(
+    execute(
+      "drive.access.request",
+      {
+        id: sharedDoc.id,
+        role: "viewer",
+        targetWorkspace: "org-b",
+      },
+      as("bob", "org-a"),
+    ),
+    isError("forbidden"),
+  );
 
   // 6. Suspended member in target org is refused!
-  await assert.rejects(execute("drive.access.request", {
-    id: sharedDoc.id, role: "viewer", targetWorkspace: "org-b",
-  }, as("suspendedInB", "org-a")), isError("forbidden"));
+  await assert.rejects(
+    execute(
+      "drive.access.request",
+      {
+        id: sharedDoc.id,
+        role: "viewer",
+        targetWorkspace: "org-b",
+      },
+      as("suspendedInB", "org-a"),
+    ),
+    isError("forbidden"),
+  );
 
   // 7. Trusted partner alice@partner.example requests viewer on sharedDoc in org-b -> N=2 quorum!
-  const asked = await execute("drive.access.request", {
-    id: sharedDoc.id, role: "viewer", targetWorkspace: "org-b", message: "Partner review",
-  }, as("alice", "org-a")) as WorkspaceRequest;
+  const asked = (await execute(
+    "drive.access.request",
+    {
+      id: sharedDoc.id,
+      role: "viewer",
+      targetWorkspace: "org-b",
+      message: "Partner review",
+    },
+    as("alice", "org-a"),
+  )) as WorkspaceRequest;
   assert.equal(asked.workspace, "org-b");
   assert.equal(asked.state, "waiting");
   assert.equal(asked.requiredApprovals, 2);
@@ -973,17 +1357,26 @@ test("cross-organization access request enforces allowGuests, allowCrossOrganiza
   assert.deepEqual(admittedGuests, [{ workspace: "org-b", userId: "alice" }]);
 
   // alice (now guest in org-b) reads sharedDoc, CANNOT see otherDoc, Partner Exchange drive, or OrgB Internal defaultAudience drive!
-  assert.match(await execute("drive.file.read", { id: sharedDoc.id }, as("alice", "org-b")) as string, /API v1/);
+  assert.match((await execute("drive.file.read", { id: sharedDoc.id }, as("alice", "org-b"))) as string, /API v1/);
   await assert.rejects(execute("drive.file.read", { id: otherDoc.id }, as("alice", "org-b")), isError("not_found"));
-  await assert.rejects(execute(teamDriveOperations.get.id, { id: orgBDrive.id }, as("alice", "org-b")), isError("not_found"));
+  await assert.rejects(
+    execute(teamDriveOperations.get.id, { id: orgBDrive.id }, as("alice", "org-b")),
+    isError("not_found"),
+  );
   assert.deepEqual(await execute(teamDriveOperations.list.id, {}, as("alice", "org-b")), []);
 });
 
 test("controlled publishing: N=2 approval creates org-owned locked read-only copy with label; drafter cannot edit/unlock while Drive manager can unlock", async (t) => {
   const { execute, as, documents, requests, repository, storage, publishedEvents } = await createHarness(t);
 
-  const policies = await execute(teamDriveOperations.create.id, { name: "Official Policies" }, as("mgrA")) as TeamDrive;
-  const subFolder = await execute("drive.folder.create", { name: "Finance", folder: policies.id }, as("mgrA")) as { id: string };
+  const policies = (await execute(
+    teamDriveOperations.create.id,
+    { name: "Official Policies" },
+    as("mgrA"),
+  )) as TeamDrive;
+  const subFolder = (await execute("drive.folder.create", { name: "Finance", folder: policies.id }, as("mgrA"))) as {
+    id: string;
+  };
 
   await repository.createLabelDefinition("org-a", {
     id: "lbl-official",
@@ -1006,56 +1399,89 @@ test("controlled publishing: N=2 approval creates org-owned locked read-only cop
   );
 
   // Controlled publishing fails when disabled on the drive.
-  await assert.rejects(execute(drivePublishOperations.request.id, {
-    sourceFileId: draft.id, targetDriveId: policies.id,
-  }, as("alice")), isError("forbidden"));
+  await assert.rejects(
+    execute(
+      drivePublishOperations.request.id,
+      {
+        sourceFileId: draft.id,
+        targetDriveId: policies.id,
+      },
+      as("alice"),
+    ),
+    isError("forbidden"),
+  );
 
   // Enable controlled publishing with N=2 designated approvers, defaultAudience: "members" (viewer), defaultLabelId, and lockOnPublish: true.
-  await execute(teamDriveGovernanceOperations.update.id, {
-    id: policies.id,
-    governance: {
-      defaultAudience: "members",
-      defaultAudienceRole: "viewer",
-      publishApproval: {
-        enabled: true,
-        approverSource: "designated",
-        requiredApprovals: 2,
-        approverUserIds: ["rev1", "rev2"],
-        defaultLabelId: "lbl-official",
-        lockOnPublish: true,
+  await execute(
+    teamDriveGovernanceOperations.update.id,
+    {
+      id: policies.id,
+      governance: {
+        defaultAudience: "members",
+        defaultAudienceRole: "viewer",
+        publishApproval: {
+          enabled: true,
+          approverSource: "designated",
+          requiredApprovals: 2,
+          approverUserIds: ["rev1", "rev2"],
+          defaultLabelId: "lbl-official",
+          lockOnPublish: true,
+        },
       },
+      expectedVersion: 0,
     },
-    expectedVersion: 0,
-  }, as("mgrA"));
+    as("mgrA"),
+  );
 
   // Drafter submits draft for publishing into Finance subfolder.
-  const submitted = await execute(drivePublishOperations.request.id, {
-    sourceFileId: draft.id,
-    targetDriveId: policies.id,
-    targetFolderId: subFolder.id,
-    note: "Final Q4 policy",
-  }, as("alice")) as DrivePublishSubmission;
+  const submitted = (await execute(
+    drivePublishOperations.request.id,
+    {
+      sourceFileId: draft.id,
+      targetDriveId: policies.id,
+      targetFolderId: subFolder.id,
+      note: "Final Q4 policy",
+    },
+    as("alice"),
+  )) as DrivePublishSubmission;
   assert.equal(submitted.status, "waiting");
   assert.equal(submitted.requiredApprovals, 2);
   assert.equal(submitted.approvedCount, 0);
   assert.equal(submitted.publishedFileId, null);
   assert.equal(submitted.labelId, "lbl-official");
-  assert.ok(publishedEvents.some((e) => e.type === teamDriveGovernanceEvents.publishRequested.type && e.data.id === submitted.id));
+  assert.ok(
+    publishedEvents.some(
+      (e) => e.type === teamDriveGovernanceEvents.publishRequested.type && e.data.id === submitted.id,
+    ),
+  );
 
   // Visibility: submitter, reviewers, drive manager, and org admin see it; bystander does NOT.
   for (const viewer of ["alice", "rev1", "rev2", "mgrA", "adminA"]) {
-    const listed = await execute(drivePublishOperations.list.id, { targetDriveId: policies.id }, as(viewer)) as { submissions: DrivePublishSubmission[] };
+    const listed = (await execute(drivePublishOperations.list.id, { targetDriveId: policies.id }, as(viewer))) as {
+      submissions: DrivePublishSubmission[];
+    };
     assert.equal(listed.submissions.length, 1);
     assert.equal(listed.submissions[0].id, submitted.id);
   }
-  const bystanderList = await execute(drivePublishOperations.list.id, { targetDriveId: policies.id }, as("bystander")) as { submissions: DrivePublishSubmission[] };
+  const bystanderList = (await execute(
+    drivePublishOperations.list.id,
+    { targetDriveId: policies.id },
+    as("bystander"),
+  )) as { submissions: DrivePublishSubmission[] };
   assert.deepEqual(bystanderList.submissions, []);
-  await assert.rejects(execute(drivePublishOperations.get.id, { id: submitted.id }, as("bystander")), isError("not_found"));
+  await assert.rejects(
+    execute(drivePublishOperations.get.id, { id: submitted.id }, as("bystander")),
+    isError("not_found"),
+  );
 
   // 1st reviewer approves -> live approvedCount becomes 1, still waiting, nothing published yet.
   const vote1 = await requests.decide(as("rev1"), submitted.requestId, "approve");
   assert.equal(vote1.state, "waiting");
-  const afterVote1 = await execute(drivePublishOperations.get.id, { id: submitted.id }, as("adminA")) as DrivePublishSubmission;
+  const afterVote1 = (await execute(
+    drivePublishOperations.get.id,
+    { id: submitted.id },
+    as("adminA"),
+  )) as DrivePublishSubmission;
   assert.equal(afterVote1.status, "waiting");
   assert.equal(afterVote1.approvedCount, 1);
   assert.equal(afterVote1.publishedFileId, null);
@@ -1065,33 +1491,65 @@ test("controlled publishing: N=2 approval creates org-owned locked read-only cop
   const vote2 = await requests.decide(as("rev2"), submitted.requestId, "approve");
   assert.equal(vote2.state, "approved");
 
-  const completed = await execute(drivePublishOperations.get.id, { id: submitted.id }, as("alice")) as DrivePublishSubmission;
+  const completed = (await execute(
+    drivePublishOperations.get.id,
+    { id: submitted.id },
+    as("alice"),
+  )) as DrivePublishSubmission;
   assert.equal(completed.status, "approved");
   assert.equal(completed.approvedCount, 2);
   assert.ok(completed.publishedFileId);
   const pubId = completed.publishedFileId!;
 
-  assert.ok(publishedEvents.some((e) => e.type === teamDriveGovernanceEvents.publishCompleted.type && e.data.publishedFileId === pubId));
-  assert.ok(publishedEvents.some((e) => e.type === "drive.file.locked" && e.data.fileId === pubId && e.data.reason === "approved"));
+  assert.ok(
+    publishedEvents.some(
+      (e) => e.type === teamDriveGovernanceEvents.publishCompleted.type && e.data.publishedFileId === pubId,
+    ),
+  );
+  assert.ok(
+    publishedEvents.some(
+      (e) => e.type === "drive.file.locked" && e.data.fileId === pubId && e.data.reason === "approved",
+    ),
+  );
 
   // Verify content, label, and lock state.
-  assert.match(await execute("drive.file.read", { id: pubId }, as("alice")) as string, /Max meal \$75/);
+  assert.match((await execute("drive.file.read", { id: pubId }, as("alice"))) as string, /Max meal \$75/);
   const labels = await repository.fileLabels("org-a", pubId);
-  assert.deepEqual(labels.map((l) => l.labelId), ["lbl-official"]);
+  assert.deepEqual(
+    labels.map((l) => l.labelId),
+    ["lbl-official"],
+  );
   const lock = await repository.fileLock("org-a", pubId);
   assert.equal(lock?.locked, true);
   assert.equal(lock?.lockReason, "approved");
   assert.equal(lock?.note, "Published to organization shared drive");
 
   // Original drafter CANNOT edit or unlock the published file!
-  await assert.rejects(execute("drive.file.update", { id: pubId, name: "Tampered" }, as("alice")), isError("forbidden"));
-  await assert.rejects(execute("drive.file.unlock", { id: pubId, reason: "Trying to unlock" }, as("alice")), isError("forbidden"));
+  await assert.rejects(
+    execute("drive.file.update", { id: pubId, name: "Tampered" }, as("alice")),
+    isError("forbidden"),
+  );
+  await assert.rejects(
+    execute("drive.file.unlock", { id: pubId, reason: "Trying to unlock" }, as("alice")),
+    isError("forbidden"),
+  );
 
   // Drive manager CANNOT edit while locked (conflict), CAN unlock, and CAN edit after unlocking!
-  await assert.rejects(execute("drive.file.update", { id: pubId, name: "Needs Unlock" }, as("mgrA")), isError("conflict"));
-  const unlocked = await execute("drive.file.unlock", { id: pubId, reason: "Approved for v2 revision" }, as("mgrA")) as { locked: boolean };
+  await assert.rejects(
+    execute("drive.file.update", { id: pubId, name: "Needs Unlock" }, as("mgrA")),
+    isError("conflict"),
+  );
+  const unlocked = (await execute(
+    "drive.file.unlock",
+    { id: pubId, reason: "Approved for v2 revision" },
+    as("mgrA"),
+  )) as { locked: boolean };
   assert.equal(unlocked.locked, false);
-  const renamed = await execute("drive.file.update", { id: pubId, name: "Expense Policy 2027 (Rev 2)" }, as("mgrA")) as { name: string };
+  const renamed = (await execute(
+    "drive.file.update",
+    { id: pubId, name: "Expense Policy 2027 (Rev 2)" },
+    as("mgrA"),
+  )) as { name: string };
   assert.equal(renamed.name, "Expense Policy 2027 (Rev 2)");
 
   // Test uploaded bytes file publishing copies bytes into an independent blob key.
@@ -1108,34 +1566,79 @@ test("controlled publishing: N=2 approval creates org-owned locked read-only cop
     await pending.commit();
   };
   await partAt(`${uploaded.id}.part-seal`, "seal");
-  const seal = { fileId: uploaded.id, name: "a".repeat(64), sha256: "a".repeat(64), size: 4, mediaType: "image/png", blob: `${uploaded.id}.part-seal`, createdBy: "alice", createdAt: 1 };
+  const seal = {
+    fileId: uploaded.id,
+    name: "a".repeat(64),
+    sha256: "a".repeat(64),
+    size: 4,
+    mediaType: "image/png",
+    blob: `${uploaded.id}.part-seal`,
+    createdBy: "alice",
+    createdAt: 1,
+  };
   assert.equal(await repository.putPart("org-a", seal), true);
-  const firstSub = await execute(drivePublishOperations.request.id, {
-    sourceFileId: uploaded.id, targetDriveId: policies.id,
-  }, as("alice")) as DrivePublishSubmission;
+  const firstSub = (await execute(
+    drivePublishOperations.request.id,
+    {
+      sourceFileId: uploaded.id,
+      targetDriveId: policies.id,
+    },
+    as("alice"),
+  )) as DrivePublishSubmission;
   await requests.decide(as("rev1"), firstSub.requestId, "approve");
   // A part the source gains after it was submitted was seen by no approver: the publication is refused, nothing is published.
   await partAt(`${uploaded.id}.part-late`, "late");
-  const late = { ...seal, name: "b".repeat(64), sha256: "b".repeat(64), blob: `${uploaded.id}.part-late`, createdAt: firstSub.createdAt + 1 };
+  const late = {
+    ...seal,
+    name: "b".repeat(64),
+    sha256: "b".repeat(64),
+    blob: `${uploaded.id}.part-late`,
+    createdAt: firstSub.createdAt + 1,
+  };
   assert.equal(await repository.putPart("org-a", late), true);
   await assert.rejects(requests.decide(as("rev2"), firstSub.requestId, "approve"), isError("conflict"));
-  assert.equal((await execute(drivePublishOperations.get.id, { id: firstSub.id }, as("alice")) as DrivePublishSubmission).publishedFileId, null);
+  assert.equal(
+    ((await execute(drivePublishOperations.get.id, { id: firstSub.id }, as("alice"))) as DrivePublishSubmission)
+      .publishedFileId,
+    null,
+  );
   await requests.cancel(as("alice"), firstSub.requestId);
   // Submitted again as it is now, it is published with both parts.
   await new Promise((resolve) => setTimeout(resolve, 5));
-  const uploadSub = await execute(drivePublishOperations.request.id, {
-    sourceFileId: uploaded.id, targetDriveId: policies.id,
-  }, as("alice")) as DrivePublishSubmission;
+  const uploadSub = (await execute(
+    drivePublishOperations.request.id,
+    {
+      sourceFileId: uploaded.id,
+      targetDriveId: policies.id,
+    },
+    as("alice"),
+  )) as DrivePublishSubmission;
   assert.ok(uploadSub.createdAt >= late.createdAt);
   await requests.decide(as("rev1"), uploadSub.requestId, "approve");
   await requests.decide(as("rev2"), uploadSub.requestId, "approve");
-  const doneUpload = await execute(drivePublishOperations.get.id, { id: uploadSub.id }, as("alice")) as DrivePublishSubmission;
+  const doneUpload = (await execute(
+    drivePublishOperations.get.id,
+    { id: uploadSub.id },
+    as("alice"),
+  )) as DrivePublishSubmission;
   assert.ok(doneUpload.publishedFileId);
   const publishedParts = await repository.parts("org-a", doneUpload.publishedFileId!);
-  assert.deepEqual(publishedParts.map((part) => [part.name, part.size, part.mediaType]), [[seal.name, 4, "image/png"], [late.name, 4, "image/png"]]);
-  assert.ok(publishedParts.every((part) => part.blob !== seal.blob && part.blob !== late.blob), "the published file's parts have bytes of their own");
+  assert.deepEqual(
+    publishedParts.map((part) => [part.name, part.size, part.mediaType]),
+    [
+      [seal.name, 4, "image/png"],
+      [late.name, 4, "image/png"],
+    ],
+  );
+  assert.ok(
+    publishedParts.every((part) => part.blob !== seal.blob && part.blob !== late.blob),
+    "the published file's parts have bytes of their own",
+  );
   assert.ok(await blobArea.stat(publishedParts[0].blob));
-  assert.equal(await execute("drive.file.read", { id: doneUpload.publishedFileId! }, as("bystander")), "Official Template Body");
+  assert.equal(
+    await execute("drive.file.read", { id: doneUpload.publishedFileId! }, as("bystander")),
+    "Official Template Body",
+  );
   const srcContent = await repository.content("org-a", uploaded.id);
   const pubContent = await repository.content("org-a", doneUpload.publishedFileId!);
   assert.ok(srcContent?.blob && pubContent?.blob && srcContent.blob !== pubContent.blob);
@@ -1147,18 +1650,49 @@ test("controlled publishing: N=2 approval creates org-owned locked read-only cop
     { id: "rev1-draft", kind: "doc", name: "Self Draft", parentId: null },
     { snapshot: { x: 1 }, preview: "Self Draft" },
   );
-  const selfSub = await execute(drivePublishOperations.request.id, {
-    sourceFileId: revDraft.id, targetDriveId: policies.id,
-  }, as("rev1")) as DrivePublishSubmission;
+  const selfSub = (await execute(
+    drivePublishOperations.request.id,
+    {
+      sourceFileId: revDraft.id,
+      targetDriveId: policies.id,
+    },
+    as("rev1"),
+  )) as DrivePublishSubmission;
   await assert.rejects(requests.decide(as("rev1"), selfSub.requestId, "approve"), isError("forbidden"));
   await requests.decide(as("rev2"), selfSub.requestId, "decline", "Needs legal signoff");
-  assert.equal((await execute(drivePublishOperations.get.id, { id: selfSub.id }, as("rev1")) as DrivePublishSubmission).status, "declined");
-  assert.ok(publishedEvents.some((e) => e.type === teamDriveGovernanceEvents.publishDeclined.type && e.data.id === selfSub.id && e.data.status === "declined"));
+  assert.equal(
+    ((await execute(drivePublishOperations.get.id, { id: selfSub.id }, as("rev1"))) as DrivePublishSubmission).status,
+    "declined",
+  );
+  assert.ok(
+    publishedEvents.some(
+      (e) =>
+        e.type === teamDriveGovernanceEvents.publishDeclined.type &&
+        e.data.id === selfSub.id &&
+        e.data.status === "declined",
+    ),
+  );
 
-  const cancelSub = await execute(drivePublishOperations.request.id, {
-    sourceFileId: draft.id, targetDriveId: policies.id,
-  }, as("alice")) as DrivePublishSubmission;
+  const cancelSub = (await execute(
+    drivePublishOperations.request.id,
+    {
+      sourceFileId: draft.id,
+      targetDriveId: policies.id,
+    },
+    as("alice"),
+  )) as DrivePublishSubmission;
   await requests.cancel(as("alice"), cancelSub.requestId);
-  assert.equal((await execute(drivePublishOperations.get.id, { id: cancelSub.id }, as("alice")) as DrivePublishSubmission).status, "cancelled");
-  assert.ok(publishedEvents.some((e) => e.type === teamDriveGovernanceEvents.publishDeclined.type && e.data.id === cancelSub.id && e.data.status === "cancelled"));
+  assert.equal(
+    ((await execute(drivePublishOperations.get.id, { id: cancelSub.id }, as("alice"))) as DrivePublishSubmission)
+      .status,
+    "cancelled",
+  );
+  assert.ok(
+    publishedEvents.some(
+      (e) =>
+        e.type === teamDriveGovernanceEvents.publishDeclined.type &&
+        e.data.id === cancelSub.id &&
+        e.data.status === "cancelled",
+    ),
+  );
 });

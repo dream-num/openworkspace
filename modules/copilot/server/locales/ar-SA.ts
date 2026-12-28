@@ -15,11 +15,15 @@ export default {
   "copilot.starter.noSettings": "تعذر التحقق من إعدادات المؤسسة في هذه الصفحة. اختر إعدادًا لمعرفة التفاصيل.",
   "copilot.starter.unavailable": "تعذر التحقق من {sources}.",
   "copilot.adminReview.ownership": "النطاقات · تحقّق من الملكية عبر DNS. لا يضيف ذلك شريكًا موثوقًا به.",
-  "copilot.adminReview.shortcut": "إخفاء الاختصار يغيّر واجهتك فقط. تعطيل الخدمة يؤثر في الجميع. ما الصفحة أو الشريط الجانبي المقصود؟ لم يتغير شيء.",
-  "copilot.adminReview.urgency": "يتحدد المستلمون حسب الجمهور. قد يوقظ التنبيه العاجل الهواتف، لكنه لا يؤكد الاستلام. لم يُرسل شيء.",
-  "copilot.adminReview.indexHelp": "افتح الملف الأصلي بحسابك. إذا تعذّر الوصول فاسأل المالك. إذا فتح فتحقّق من فهرسة المصدر وحداثته. لم تبدأ إعادة الفهرسة.",
+  "copilot.adminReview.shortcut":
+    "إخفاء الاختصار يغيّر واجهتك فقط. تعطيل الخدمة يؤثر في الجميع. ما الصفحة أو الشريط الجانبي المقصود؟ لم يتغير شيء.",
+  "copilot.adminReview.urgency":
+    "يتحدد المستلمون حسب الجمهور. قد يوقظ التنبيه العاجل الهواتف، لكنه لا يؤكد الاستلام. لم يُرسل شيء.",
+  "copilot.adminReview.indexHelp":
+    "افتح الملف الأصلي بحسابك. إذا تعذّر الوصول فاسأل المالك. إذا فتح فتحقّق من فهرسة المصدر وحداثته. لم تبدأ إعادة الفهرسة.",
   "copilot.adminReview.myNotifications": "إعدادات إشعاراتي",
-  "copilot.adminReview.signIn": "سجّل الدخول إلى بريدك بنفسك عبر التطبيق أو الموقع الرسمي. لا تشارك كلمة المرور أو رموز التحقق في المحادثة.",
+  "copilot.adminReview.signIn":
+    "سجّل الدخول إلى بريدك بنفسك عبر التطبيق أو الموقع الرسمي. لا تشارك كلمة المرور أو رموز التحقق في المحادثة.",
   "copilot.adminReview.ask": "اطلب من مسؤول",
   "copilot.adminReview.preview": "سيصل هذا الملخص فقط إلى مسؤول واحد دون المحادثة أو الملفات. {summary}",
   "copilot.adminReview.unverified": "تعذر التحقق من النتيجة. راجع لوحة الإدارة.",
@@ -49,29 +53,38 @@ export default {
   "copilot.source.separate": "تخص السجلات جهات مختلفة. تحقّق من كل جهة على حدة قبل تطبيق شرط على جهة أخرى.",
   "copilot.source.scope": "تحقّق من المتطلبات والسجل الحالي ضمن المشروع نفسه قبل المتابعة.",
   "copilot.source.alternative": "لم أتمكن من التحقق من استيفاء أيّ من الشروط البديلة. أكّد أيّ شرط تحقق.",
-  "copilot.source.requestedPeriod": "الفترات مختلفة. احصل على أرقام فعلية قابلة للمقارنة للفترة {period} قبل ترتيب النتائج. لا تُغني عنها مجاميع أو متوسطات فترات أخرى.",
-  "copilot.source.taskOpen": "لا تزال المهمة «{title}» مفتوحة. قبل المتابعة تحقّق من نتيجة العمل وضع علامة الاكتمال على المهمة.",
+  "copilot.source.requestedPeriod":
+    "الفترات مختلفة. احصل على أرقام فعلية قابلة للمقارنة للفترة {period} قبل ترتيب النتائج. لا تُغني عنها مجاميع أو متوسطات فترات أخرى.",
+  "copilot.source.taskOpen":
+    "لا تزال المهمة «{title}» مفتوحة. قبل المتابعة تحقّق من نتيجة العمل وضع علامة الاكتمال على المهمة.",
   "copilot.source.approvalOpen": "لا توجد موافقة مسجّلة على «{title}». تحقّق من الطلب ونتيجته قبل المتابعة.",
   "copilot.source.ambiguous": "توجد عدة سجلات بهذا الاسم. حدّد السجل المنطبق قبل المتابعة.",
   "copilot.source.verify": "لا تثبت الأدلة المتاحة تحقق «{condition}». تحقّق من هذا الشرط المسبق أولًا.",
   "copilot.source.revision": "المراجعة رقم {revision}",
-  "copilot.source.period": "لا تُثبت المصادر المحددة قيمة «{subject}» للفترة {period}. احصل على القيمة الفعلية، فلا يمكن أن يحل محلها مجموع أو متوسط من فترة أخرى.",
+  "copilot.source.period":
+    "لا تُثبت المصادر المحددة قيمة «{subject}» للفترة {period}. احصل على القيمة الفعلية، فلا يمكن أن يحل محلها مجموع أو متوسط من فترة أخرى.",
   "copilot.source.periods": "تغطي الأرقام فترات مختلفة. تتطلب المقارنة بيانات من الفترة نفسها.",
   "copilot.source.gap": "الأدلة المتاحة لا تكفي لاتخاذ قرار.",
   "copilot.source.units": "الوحدات مختلفة. تعذّر التحقق من وجود أساس مشترك للتحويل.",
-  "copilot.source.watch": "يذكر مصدر «{alias}» الحالة «{state}» التي وضعت مؤسستك علامة عليها للمراجعة. تحقّق من الحالة الحالية قبل المتابعة.",
+  "copilot.source.watch":
+    "يذكر مصدر «{alias}» الحالة «{state}» التي وضعت مؤسستك علامة عليها للمراجعة. تحقّق من الحالة الحالية قبل المتابعة.",
   "copilot.source.pending": "لا تُثبت السجلات بعد استيفاء جميع المتطلبات. تحقّق من الشروط المتبقية قبل المتابعة.",
   "copilot.source.year": "لم تُذكر السنة في التاريخ. تأكّد منها قبل مقارنة التواريخ.",
-  "copilot.source.outside": "يأتي تاريخ {estimate} بعد نهاية الفترة في {end} بفارق قدره {days} من الأيام. راجع الترتيبات الحالية قبل استخلاص أي نتيجة.",
-  "copilot.source.window": "يأتي التاريخ المتوقع {estimate} بعد نهاية الفترة المحددة في {end} بفارق قدره {days} من الأيام. لا تزال النتيجة غير مؤكدة. تأكّد من أي تغيير قبل الاعتماد عليه.",
+  "copilot.source.outside":
+    "يأتي تاريخ {estimate} بعد نهاية الفترة في {end} بفارق قدره {days} من الأيام. راجع الترتيبات الحالية قبل استخلاص أي نتيجة.",
+  "copilot.source.window":
+    "يأتي التاريخ المتوقع {estimate} بعد نهاية الفترة المحددة في {end} بفارق قدره {days} من الأيام. لا تزال النتيجة غير مؤكدة. تأكّد من أي تغيير قبل الاعتماد عليه.",
   "copilot.source.forecast": "لا تزال النتيجة غير مؤكدة. يتطلب التقدير تأكيدًا.",
   "copilot.source.delta": " الفارق المتوقع هو {delta}.",
   "copilot.source.unverified": "لم أتمكن من التحقق من الإجابة بالرجوع إلى المصادر المحددة. راجع المقتطفات أدناه.",
   "copilot.output.editNotSaved": "لم أتمكن من التحقق من حفظ التعديل. راجع المقطع المحدد وحاول مرة أخرى.",
-  "copilot.output.reviewDraft": "حُفظ التعديل في مسودة وبقي الأصل كما هو. قارن بين النسخ في «التغييرات المعلّقة» قبل اتخاذ القرار.",
+  "copilot.output.reviewDraft":
+    "حُفظ التعديل في مسودة وبقي الأصل كما هو. قارن بين النسخ في «التغييرات المعلّقة» قبل اتخاذ القرار.",
   "copilot.output.memoryNotSaved": "لم يُحفظ هذا في ذاكرتي، ولن أعمل به لاحقًا. يمكنك إضافته في «الإعدادات» ضمن «الذاكرة».",
-  "copilot.output.memoryOff": "ذاكرتي متوقفة، لذلك لم يُحفظ هذا ولن أعمل به لاحقًا. إذا كانت مؤسستك تسمح بذلك، فيمكنك تشغيل الذاكرة في «الإعدادات» ضمن «الذاكرة».",
-  "copilot.attachment.noText": "لم يُعثر على نص مقروء في الملف. راجع إعدادات OCR للمستندات الممسوحة ضوئيًا أو قدّم نسخة يمكن تحديد نصها.",
+  "copilot.output.memoryOff":
+    "ذاكرتي متوقفة، لذلك لم يُحفظ هذا ولن أعمل به لاحقًا. إذا كانت مؤسستك تسمح بذلك، فيمكنك تشغيل الذاكرة في «الإعدادات» ضمن «الذاكرة».",
+  "copilot.attachment.noText":
+    "لم يُعثر على نص مقروء في الملف. راجع إعدادات OCR للمستندات الممسوحة ضوئيًا أو قدّم نسخة يمكن تحديد نصها.",
   "copilot.briefing.calendar": "التقويم",
   "copilot.briefing.clear": "موجز يوم {day}: لا عناصر معلّقة في جدولك أو صندوق وارد مساحة العمل.",
   "copilot.briefing.contacts": "جهات الاتصال",
@@ -93,13 +106,16 @@ export default {
   "copilot.briefing.task": "مهمة مفتوحة",
   "copilot.briefing.today": "مجدول اليوم",
   "copilot.briefing.todos": "المهام",
-  "copilot.call.budget": "نفدت ميزانية الوكيل لهذا الاجتماع. توقفت ردود النموذج في هذه المكالمة. تظل التسميات التوضيحية وعناصر تحكم المضيف متاحة.",
+  "copilot.call.budget":
+    "نفدت ميزانية الوكيل لهذا الاجتماع. توقفت ردود النموذج في هذه المكالمة. تظل التسميات التوضيحية وعناصر تحكم المضيف متاحة.",
   "copilot.call.decisions": "القرارات السابقة: {items}",
-  "copilot.call.limit": "بلغ الوكيل الحد المسموح لهذه الساعة فتوقفت مداخلاته التلقائية حتى نهايتها. نادِ الوكيل باسمه إذا أردت ردًا.",
+  "copilot.call.limit":
+    "بلغ الوكيل الحد المسموح لهذه الساعة فتوقفت مداخلاته التلقائية حتى نهايتها. نادِ الوكيل باسمه إذا أردت ردًا.",
   "copilot.call.notes": "ملاحظات سلسلة الاجتماعات: {items}",
   "copilot.call.openItems": "إجراءات معلّقة: {items}",
   "copilot.call.parked": "مواضيع مؤجلة: {items}",
-  "copilot.call.privateUnknown": "لم أجد إجابة في مصدر يمكنك أنت والمضيف قراءته معًا. اسأل وكيل مساحة عملك عن ملفاتك وبريدك الخاص.",
+  "copilot.call.privateUnknown":
+    "لم أجد إجابة في مصدر يمكنك أنت والمضيف قراءته معًا. اسأل وكيل مساحة عملك عن ملفاتك وبريدك الخاص.",
   "copilot.call.unknown": "لا أعرف. لم أجد إجابة في مصادر الاجتماع. هل أدوّن هذا السؤال في المحضر ضمن الأسئلة المعلّقة؟",
   "copilot.call.withheld": "لا يمكنني الإجابة عن هذا السؤال هنا.",
   "copilot.context.unavailable": "لم يعد المصدر المثبّت متاحًا.",
@@ -109,15 +125,19 @@ export default {
   "copilot.firstHour.star": "وضع نجمة على «{name}»",
   "copilot.firstHour.starReason": "رفعت هذا الملف للتو. ضع عليه نجمة ليبقى في قائمة «المميزة بنجمة».",
   "copilot.firstHour.starUpload": "وضع نجمة على الملف المرفوع",
-  "copilot.firstHour.text": "فعّلت المساعدة الاستباقية في مساحة العمل هذه. افتح «الطلبات» لمراجعة المقترحات وقبولها أو رفضها. افتح «الأذونات والموافقات» لمراجعة النشاط والتراجع عن الإجراءات التي تدعم ذلك.",
+  "copilot.firstHour.text":
+    "فعّلت المساعدة الاستباقية في مساحة العمل هذه. افتح «الطلبات» لمراجعة المقترحات وقبولها أو رفضها. افتح «الأذونات والموافقات» لمراجعة النشاط والتراجع عن الإجراءات التي تدعم ذلك.",
   "copilot.firstHour.title": "حفظ «يومي الأول مع وكيل مساحة العمل» في «ملفاتي»",
   "copilot.firstHour.why": "فعّلت المساعدة الاستباقية. احتفظ بملاحظة خاصة توضّح أين تراجع عمل وكيلك.",
-  "copilot.flow.auditUnavailable": "لا يمكن لسير العمل غير الخاضع للإشراف قراءة سجل تدقيق الإدارة أو طلب خطة إدارية. لم تُقرأ أي سجلات تدقيق.",
+  "copilot.flow.auditUnavailable":
+    "لا يمكن لسير العمل غير الخاضع للإشراف قراءة سجل تدقيق الإدارة أو طلب خطة إدارية. لم تُقرأ أي سجلات تدقيق.",
   "copilot.flow.failed": "لم يبدأ سير العمل. راجِع المدخلات وتأكّد من تفعيل سير العمل.",
   "copilot.flow.inputs": "لم يبدأ سير العمل. أدخِل الحقول المطلوبة أو أكّدها ({fields}).",
-  "copilot.flow.inspectReason": "قد تتطلب مهمة مفتوحة انتباهك. شغّل الفحص يدويًا لمراجعة الأعمال المرتبطة التي ما زال بإمكانك الوصول إليها. لن يتغيّر شيء.",
+  "copilot.flow.inspectReason":
+    "قد تتطلب مهمة مفتوحة انتباهك. شغّل الفحص يدويًا لمراجعة الأعمال المرتبطة التي ما زال بإمكانك الوصول إليها. لن يتغيّر شيء.",
   "copilot.flow.inspectTitle": "فحص الأعمال المرتبطة بحثًا عن عائق محتمل",
-  "copilot.flow.partial": "أُضيفت بعض طلبات سير العمل إلى قائمة الانتظار. راجِع النشاط في «مسارات العمل» قبل إعادة المحاولة.",
+  "copilot.flow.partial":
+    "أُضيفت بعض طلبات سير العمل إلى قائمة الانتظار. راجِع النشاط في «مسارات العمل» قبل إعادة المحاولة.",
   "copilot.flow.proposed": "يلزم تأكيدك لبدء سير العمل.",
   "copilot.flow.queued": "أُضيف سير العمل إلى قائمة الانتظار. تابِع التقدّم في قسم النشاط في «مسارات العمل».",
   "copilot.flow.version": "لم يبدأ سير العمل. اختَر الإصدار اليدوي النشط في «مسارات العمل» وأعِد المحاولة.",
@@ -143,14 +163,16 @@ export default {
   "copilot.invalidSkill.nameLength": "الحد الأقصى لعدد أحرف اسم المهارة هو {limit, number}.",
   "copilot.lookup.cells": "تعذّر التحقق من الخلايا المطلوبة. راجع الورقة والنطاق.",
   "copilot.lookup.chat": "الدردشة",
-  "copilot.lookup.clockComparison": "بمقارنة الأوقات المحلية في {date}، {same, select, true {يطابق وقت المصدر {point} وقت البدء في التقويم {start}} other {يختلف وقت المصدر {point} عن وقت البدء في التقويم {start}}}. وهو {inside, select, true {ضمن} other {خارج}} الفترة {start}–{end} ({zone}).",
+  "copilot.lookup.clockComparison":
+    "بمقارنة الأوقات المحلية في {date}، {same, select, true {يطابق وقت المصدر {point} وقت البدء في التقويم {start}} other {يختلف وقت المصدر {point} عن وقت البدء في التقويم {start}}}. وهو {inside, select, true {ضمن} other {خارج}} الفترة {start}–{end} ({zone}).",
   "copilot.lookup.confirmExternal": "أكّد الإجراء قبل أن يرسل بيانات خارج مساحة العمل.",
   "copilot.lookup.drive": "Drive",
   "copilot.lookup.editRequired": "لا تسمح صلاحياتك الحالية بتعديل هذا الملف. اطلب من المالك منحك دور محرّر.",
   "copilot.lookup.empty": "لا توجد سجلات مطابقة.",
   "copilot.lookup.emptyCell": "الخلية المطلوبة فارغة.",
   "copilot.lookup.incomplete": "لم يتمكّن المساعد من إكمال المهمة باستخدام المحتوى المحدد.",
-  "copilot.chat.turnLimit": "بلغت الحد الأقصى لاستدعاءات النموذج لهذا الرد ({limit, number}). راجع الخطوات أعلاه قبل أن تطلب مني المتابعة.",
+  "copilot.chat.turnLimit":
+    "بلغت الحد الأقصى لاستدعاءات النموذج لهذا الرد ({limit, number}). راجع الخطوات أعلاه قبل أن تطلب مني المتابعة.",
   "copilot.chat.repeated": "توقفت لتجنب تكرار العملية نفسها. راجع الخطوات المكتملة قبل المتابعة.",
   "copilot.lookup.knowledge": "المعرفة",
   "copilot.lookup.mail": "البريد",
@@ -200,9 +222,11 @@ export default {
   "copilot.notify.failure.budget": "استنفد {agent} ميزانية اليوم وسيستأنف عمله المستقل غدًا.",
   "copilot.notify.failure.modelUnavailable": "يتعذّر على {agent} الاتصال بنموذج الذكاء الاصطناعي للمؤسسة وسيحاول مجددًا.",
   "copilot.notify.failure.moduleOff": "لا يمكن لـ {agent} استخدام تطبيق متوقف",
-  "copilot.notify.failure.monthlyBudget": "توقفت مهمة مؤقتًا بسبب ميزانية الذكاء الاصطناعي الشهرية. سيعيد {agent} المحاولة حسب الجدول.",
+  "copilot.notify.failure.monthlyBudget":
+    "توقفت مهمة مؤقتًا بسبب ميزانية الذكاء الاصطناعي الشهرية. سيعيد {agent} المحاولة حسب الجدول.",
   "copilot.notify.failure.noAccess": "لم يعد بإمكان {agent} قراءة {subject}. اطلب إذن الوصول.",
-  "copilot.notify.failure.notConfigured": "لا يمكن لـ {agent} العمل بشكل مستقل لأن المؤسسة لم تعيّن له نموذج ذكاء اصطناعي.",
+  "copilot.notify.failure.notConfigured":
+    "لا يمكن لـ {agent} العمل بشكل مستقل لأن المؤسسة لم تعيّن له نموذج ذكاء اصطناعي.",
   "copilot.notify.failure.other": "تعذّر على {agent} إكمال عمله",
   "copilot.notify.failure.unreadable": "تعذّر على {agent} قراءة {subject}",
   "copilot.notify.feedback.reason.inaccurate": "معلومات غير دقيقة",
@@ -214,7 +238,8 @@ export default {
   "copilot.notify.feedback.reason.unsafe_or_inappropriate": "محتوى غير آمن أو غير لائق",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.notify.feedback.resolved.title": "تحديث جودة الذكاء الاصطناعي",
-  "copilot.notify.feedback.spike.body": "تضاعف معدل التقييمات السلبية بشأن {target} خلال آخر 7 أيام ({rate} مقارنة بالمعدل الأساسي {baseline}). أبرز الأسباب: {reasons}. الأمثلة المسجّلة: {examples}.",
+  "copilot.notify.feedback.spike.body":
+    "تضاعف معدل التقييمات السلبية بشأن {target} خلال آخر 7 أيام ({rate} مقارنة بالمعدل الأساسي {baseline}). أبرز الأسباب: {reasons}. الأمثلة المسجّلة: {examples}.",
   "copilot.notify.feedback.spike.title": "ارتفاع مفاجئ في التقييمات السلبية للذكاء الاصطناعي بشأن {target}",
   "copilot.notify.meetingRecapLink": "محضر الاجتماع الذي فاتك جاهز",
   "copilot.notify.pendingChange.body": "{facts}",
@@ -226,7 +251,8 @@ export default {
   "copilot.notify.pendingChange.paragraphsChanged": "الفقرات المعدّلة: {count, number}",
   "copilot.notify.pendingChange.paragraphsRemoved": "الفقرات المحذوفة: {count, number}",
   "copilot.notify.pendingChange.review": "قارِن المسودة بالأصل قبل الدمج.",
-  "copilot.notify.pendingChange.request.recipients": "المستلمون: {names}{more, plural, =0 {} other { (+{more, number})}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "المستلمون: {names}{more, plural, =0 {} other { (+{more, number})}}",
   "copilot.notify.pendingChange.request.external": "يتجاوز نطاق المؤسسة",
   "copilot.notify.pendingChange.request.externalNames": "يتجاوز نطاق المؤسسة ({names})",
   "copilot.notify.pendingChange.request.amounts": "المبالغ: {amounts}",
@@ -245,16 +271,21 @@ export default {
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body": "تم اختيار هذا التأكيد الذي جرى عبر البطاقة فقط للتحقق البشري.",
   "copilot.notify.sampledReview.title": "مراجعة عيّنة: {summary}",
-  "copilot.output.circular": "يشمل المجموع في الصف {row} والعمود {column} نفسه. لم يُحفظ أي ملف. عُدّ الصفوف من 1 بما فيها العناوين، ثم صحّح النطاقات وأعِد المحاولة.",
+  "copilot.output.circular":
+    "يشمل المجموع في الصف {row} والعمود {column} نفسه. لم يُحفظ أي ملف. عُدّ الصفوف من 1 بما فيها العناوين، ثم صحّح النطاقات وأعِد المحاولة.",
   "copilot.output.creating": "جارٍ الإنشاء. انتظر النتيجة. لا تستخدم اسمًا آخر إلا لمُخرَج مستقل.",
   "copilot.output.exists": "سبق الحفظ في الملف {id}. اقرأ هذا الملف وصحّحه مباشرة. لا تستخدم اسمًا آخر إلا لمُخرَج مستقل.",
-  "copilot.output.newSite": "طُلب موقع جديد. استخدِم sites_project_create وعدّل فقط الموقع ذا المعرّف الذي أُعيد في هذا التشغيل.",
-  "copilot.output.reviewRequired": "يتطلب الملف مراجعة لكن المؤسسة عطّلت أشجار العمل. لم يُحفظ أي تغيير. توقّف عن تحرير الملف. لا تحاول بأداة أخرى ولا تغيّر الإعدادات أو تنشئ نسخة. أبلغ عن التعديل المحظور بمعزل عن التغييرات الناجحة.",
+  "copilot.output.newSite":
+    "طُلب موقع جديد. استخدِم sites_project_create وعدّل فقط الموقع ذا المعرّف الذي أُعيد في هذا التشغيل.",
+  "copilot.output.reviewRequired":
+    "يتطلب الملف مراجعة لكن المؤسسة عطّلت أشجار العمل. لم يُحفظ أي تغيير. توقّف عن تحرير الملف. لا تحاول بأداة أخرى ولا تغيّر الإعدادات أو تنشئ نسخة. أبلغ عن التعديل المحظور بمعزل عن التغييرات الناجحة.",
   "copilot.output.incompleteCall": "كان طلب الأداة الأخير غير مكتمل ولم يُنفّذ. راجع الخطوات السابقة قبل المتابعة.",
   "copilot.output.unverified": "حُفظت مسودة. بلغت الحد قبل التحقق من كل التغييرات المطلوبة.",
-  "copilot.policy.asks": "{effect, select, external {يصل هذا إلى خارج مساحة العمل. } destructive {لا يمكن التراجع عن هذا. } other {}}يسأل الوكيل أولًا. {basis}",
+  "copilot.policy.asks":
+    "{effect, select, external {يصل هذا إلى خارج مساحة العمل. } destructive {لا يمكن التراجع عن هذا. } other {}}يسأل الوكيل أولًا. {basis}",
   "copilot.policy.basis": "«{rule}»: «{value}». مصدر الإعداد: {level}{locked, select, yes { (مقفل)} other {}}.",
-  "copilot.policy.explains": "{decision, select, allowed {يمكن للوكيل استخدام هذا.} ask {يسأل الوكيل صاحبه أولًا.} other {لا يمكن للوكيل استخدام هذا.}} {basis}",
+  "copilot.policy.explains":
+    "{decision, select, allowed {يمكن للوكيل استخدام هذا.} ask {يسأل الوكيل صاحبه أولًا.} other {لا يمكن للوكيل استخدام هذا.}} {basis}",
   "copilot.policy.forbidden": "لا يسمح به {level}.",
   "copilot.policy.forbids": "قواعد الوكيل تمنع هذا. {basis} لا تُعِد المحاولة.",
   "copilot.policy.group": "مجموعة",
@@ -267,7 +298,8 @@ export default {
   "copilot.policy.limit": "الحد الأقصى المسموح به من قِبل {level} هو «{value}».",
   "copilot.policy.locked": "قفل بواسطة {level}: {reason}",
   "copilot.policy.refused": "لا يمكن تعيين {key} إلى {value} لهذا الوكيل. {reason}",
-  "copilot.policy.refuses": "{what, select, appointing {لا يمكن تعيين وكلاء لهذا الدور هنا.} hearing {لا يمكن للوكلاء الاستماع إلى الاجتماعات هنا.} guests {لا يمكن للوكلاء الاستماع إلى الاجتماعات أثناء وجود ضيوف.} managed {لا يمكن لوكلاء المساحات العمل في الوضع المُدار هنا.} other {لا يمكن تعيين وكلاء المؤسسة في المساحات هنا.}} {basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {لا يمكن تعيين وكلاء لهذا الدور هنا.} hearing {لا يمكن للوكلاء الاستماع إلى الاجتماعات هنا.} guests {لا يمكن للوكلاء الاستماع إلى الاجتماعات أثناء وجود ضيوف.} managed {لا يمكن لوكلاء المساحات العمل في الوضع المُدار هنا.} other {لا يمكن تعيين وكلاء المؤسسة في المساحات هنا.}} {basis}",
   "copilot.policy.unknown": "{key} ليست من قواعد الوكيل.",
   "copilot.policy.value.ask": "السؤال أولًا",
   "copilot.policy.value.change": "يمكنه التغيير",
@@ -288,7 +320,8 @@ export default {
   "copilot.research.summary": "تقرير بحثي حول «{query}».",
   "copilot.research.title": "بحث: {query}",
   "copilot.research.via": "عبر {connection} · {operation} · المَعلمات {args}",
-  "copilot.secretary.approved": "طلباتي التي تمت الموافقة عليها هذا الأسبوع · {count, number}{more, select, yes {+} other {}}",
+  "copilot.secretary.approved":
+    "طلباتي التي تمت الموافقة عليها هذا الأسبوع · {count, number}{more, select, yes {+} other {}}",
   "copilot.secretary.calendar": "في تقويمي",
   "copilot.secretary.completedTasks": "المهام التي أنجزتها اليوم",
   "copilot.secretary.daily": "التقرير اليومي",
@@ -304,11 +337,13 @@ export default {
   "copilot.secretary.reply": "الرد على {recipients}",
   "copilot.secretary.report": "التقرير الأسبوعي",
   "copilot.secretary.review": "راجع الرد الذي أعددته.",
-  "copilot.secretary.reviewMinutes": "راجع قائمة الحضور الفعليين والنص الدقيق. سيتلقى كل مستلِم إشعارًا واحدًا في مساحة العمل.",
+  "copilot.secretary.reviewMinutes":
+    "راجع قائمة الحضور الفعليين والنص الدقيق. سيتلقى كل مستلِم إشعارًا واحدًا في مساحة العمل.",
   "copilot.secretary.shareMinutes": "إرسال أبرز نقاط الاجتماع إلى الحاضرين",
   "copilot.secretary.shorten": "الرد أطول من أن يُعرض كاملًا للموافقة. اختصره هنا ثم اختر «المراجعة قبل الإرسال» مجددًا.",
   "copilot.secretary.unavailable": "سجلات الموافقات غير متاحة",
-  "copilot.secretary.unverified": "لم نتمكن من التحقق من أي مهام مكتملة أو طلبات معتمدة. أضف المخرجات المؤكدة ومصادرها.",
+  "copilot.secretary.unverified":
+    "لم نتمكن من التحقق من أي مهام مكتملة أو طلبات معتمدة. أضف المخرجات المؤكدة ومصادرها.",
   "copilot.secretary.workingDays": "أيام عملي في التقويم",
   "copilot.skill.cannotEnable": "لا يمكن تفعيل هذه المهارة لأن المؤسسة أوقفت المهارات الشخصية.",
   "copilot.skill.disabled": "أوقفت المؤسسة المهارات الشخصية. لا يمكن استخدامها حتى يعيد المشرف تفعيلها.",

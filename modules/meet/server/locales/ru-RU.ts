@@ -1,6 +1,7 @@
 export default {
   "meet.answer.withheld": "Здесь я не могу ответить на этот вопрос.",
-  "meet.guestMail.instructions": "Откройте ссылку и введите отображаемое имя и код доступа, чтобы присоединиться без входа в аккаунт.",
+  "meet.guestMail.instructions":
+    "Откройте ссылку и введите отображаемое имя и код доступа, чтобы присоединиться без входа в аккаунт.",
   "meet.guestMail.passcode": "Код доступа к встрече: {password}",
   "meet.guestMail.title": "Приглашение на встречу",
   "meet.minutesPost.accepted": "принято на встрече",
@@ -12,8 +13,10 @@ export default {
   "meet.minutesPost.recap": "Итоги от {name}: {title}",
   "meet.minutesPost.title": "Протокол встречи «{title}»",
   "meet.minutesPost.untitled": "Итоги встречи от {name}",
-  "meet.narration.empty": "Это {kind, select, slide {слайд} sheet {лист} other {страница}} {number, number} из {totalPages, number} в файле «{fileName}».",
-  "meet.narration.page": "{kind, select, slide {Слайд} sheet {Лист} other {Страница}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.narration.empty":
+    "Это {kind, select, slide {слайд} sheet {лист} other {страница}} {number, number} из {totalPages, number} в файле «{fileName}».",
+  "meet.narration.page":
+    "{kind, select, slide {Слайд} sheet {Лист} other {Страница}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
   "meet.notify.agentMuted": "Агент {agent} отключил ваш микрофон ({reason}). Вы можете включить его в любое время.",
   "meet.notify.agentMutedDefault": "Агент {agent} отключил ваш микрофон. Вы можете включить его в любое время.",
   "meet.notify.followupDue": "Напоминание от {agent}: срок для «{title}» — {due}",
@@ -21,5 +24,5 @@ export default {
   "meet.notify.followupOverdue": "{agent}: срок для «{title}» ({owner}) истёк {due}",
   "meet.notify.minutesReview": "Протокол встречи «{title}» готов. Проверьте его перед публикацией",
   "meet.notify.waitingGuest": "{name} ожидает входа на встречу. Проверьте запрос на допуск от {agent}.",
-  "meet.speech.introduction": "Я {name}, ИИ-помощник пользователя {owner}."
+  "meet.speech.introduction": "Я {name}, ИИ-помощник пользователя {owner}.",
 };

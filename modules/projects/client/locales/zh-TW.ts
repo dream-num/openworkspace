@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "新要求",
   "projects.pulse.linked": "關聯任務",
   "projects.pulse.structure": "重複使用專案配置",
-  "projects.pulse.structureHelp": "複製階段、欄位定義、檢視配置與里程碑。人員、檔案、簽核、篩選條件、留言與任務會保留在原專案中。",
+  "projects.pulse.structureHelp":
+    "複製階段、欄位定義、檢視配置與里程碑。人員、檔案、簽核、篩選條件、留言與任務會保留在原專案中。",
   "projects.pulse.relative": "調整里程碑結束日期至",
   "projects.pulse.blank": "從空白開始",
   "projects.pulse.select": "選擇專案",
@@ -84,7 +85,8 @@ export default {
   "projects.collab.auto": "秘書自動整理 · 僅你可見",
   "projects.collab.since": "上次分享後完成 {done} 項",
   "projects.collab.shared": "已分享的進度",
-  "projects.collab.audience": "所有具有專案檢視權限的人都能看到你撰寫的內容。勾選的任務將從佇列中移除。討論內容會保留在聊天室中。",
+  "projects.collab.audience":
+    "所有具有專案檢視權限的人都能看到你撰寫的內容。勾選的任務將從佇列中移除。討論內容會保留在聊天室中。",
   "projects.collab.assist": "請秘書起草",
   "projects.collab.publish": "確認分享",
   "projects.collab.latest": "僅顯示最新更新",
@@ -524,9 +526,11 @@ export default {
   "projects.summary.channelCount": "已連結 {count, number} 筆會議記錄",
   "projects.summary.manageSchedule": "管理排程",
   "projects.secretary.start": "與秘書一起規劃",
-  "projects.secretary.prompt": "請幫我啟動專案。先詢問我想達成的目標，再尋找我有權存取的類似封存專案。建議標題、參與人員、準備清單和實用的工作流程。建立專案或邀請任何人之前，請先讓我查看提案。",
+  "projects.secretary.prompt":
+    "請幫我啟動專案。先詢問我想達成的目標，再尋找我有權存取的類似封存專案。建議標題、參與人員、準備清單和實用的工作流程。建立專案或邀請任何人之前，請先讓我查看提案。",
   "projects.secretary.workflow": "詢問秘書",
-  "projects.secretary.flowPrompt": "請幫我規劃此專案的工作流程。詢問觸發條件、步驟和收件人。在 Studio 建立停用的草稿前，先檢查參照項目和權限。啟用前請讓我檢閱。",
+  "projects.secretary.flowPrompt":
+    "請幫我規劃此專案的工作流程。詢問觸發條件、步驟和收件人。在 Studio 建立停用的草稿前，先檢查參照項目和權限。啟用前請讓我檢閱。",
   "projects.watchTarget": "提醒時間",
   "projects.watchChanges": "「{name}」變更時",
   "projects.watchTime": "指定時間",
@@ -539,7 +543,8 @@ export default {
   "projects.month.today": "今天",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "活動記錄",
-  "projects.schedule.scope": "從連結時起檢視目前可見的活動。選取日期或報告或簽核申請的提交時間。時間依據日曆記錄變更的時間。此檢視畫面為唯讀。",
+  "projects.schedule.scope":
+    "從連結時起檢視目前可見的活動。選取日期或報告或簽核申請的提交時間。時間依據日曆記錄變更的時間。此檢視畫面為唯讀。",
   "projects.schedule.day": "當日結束時",
   "projects.schedule.moment": "報告或簽核申請提交時間",
   "projects.schedule.all": "所有變更",
@@ -802,7 +807,8 @@ export default {
   "projects.panel.add.reference": "選擇過往專案",
   "projects.panel.add.flow": "連結工作流程",
   "projects.panel.empty.progress": "尚未連結工作、日曆或活動。",
-  "projects.panel.empty.communication": "在即時通訊訊息、電子郵件段落或文件留言中選擇「加入專案」，即可在這裡儲存引文。",
+  "projects.panel.empty.communication":
+    "在即時通訊訊息、電子郵件段落或文件留言中選擇「加入專案」，即可在這裡儲存引文。",
   "projects.panel.empty.related": "尚未連結相依專案。各專案保有獨立的排程與存取設定。",
   "projects.panel.empty.automation": "尚未連結工作流程。連結後，設定和觸發條件維持不變。",
   "projects.panel.empty.reference": "選擇已封存的專案，即可查看準備清單與可重複使用的工作流程。",
@@ -1071,5 +1077,5 @@ export default {
   "projects.desk.tasksLeft": "{count, plural, other {還有 # 項待辦事項}}",
   "projects.desk.today": "今天",
   "projects.widget.progress.description": "專案進度、各專案現況，以及未來三個月的里程碑。",
-  "projects.widget.progress.label": "專案"
+  "projects.widget.progress.label": "專案",
 };

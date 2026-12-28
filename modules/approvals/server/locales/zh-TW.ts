@@ -145,7 +145,8 @@ export default {
   "approvals.error.scope": "您的委派管理範圍不包含部門「{scopeDepartmentId}」。",
   "approvals.error.duplicateSlug": "已有 slug 為「{slug}」的簽核範本。",
   "approvals.error.currency": "授權幣別（{expectedCurrency}）與申請幣別（{reqCurrency}）不符。",
-  "approvals.error.exceeded": "申請金額（{reqAmount} {reqCurrency}）超過代理程式授權額度（{maxAmount} {expectedCurrency}）。",
+  "approvals.error.exceeded":
+    "申請金額（{reqAmount} {reqCurrency}）超過代理程式授權額度（{maxAmount} {expectedCurrency}）。",
   "approvals.error.agentDenied": "除非已針對此簽核範本明確授權，否則代理程式不得核准或拒絕申請。",
   "approvals.error.sod": "您已核准角色衝突的步驟，依職務分離規則無法決定此步驟{reason}。",
   "approvals.error.sodAdd": "因職務分離衝突而無法新增簽核人（{reason}）。",
@@ -180,11 +181,13 @@ export default {
   "approvals.route.exchange": "步驟「{step}」：未設定匯率，無法將申請金額從 {from} 換算為 DoA 幣別 {to}。",
   "approvals.route.covered": "{step}（符合 DoA 權限）",
   "approvals.route.manager": "{step}（第 {level} 級主管）",
-  "approvals.route.limit": "簽核額度 {amount} {currency}（{covers, select, yes {可涵蓋} other {低於}} {required} {unit}）",
+  "approvals.route.limit":
+    "簽核額度 {amount} {currency}（{covers, select, yes {可涵蓋} other {低於}} {required} {unit}）",
   "approvals.route.escalate": "無 DoA 簽核額度，將 {required} {unit} 送交上級",
   "approvals.route.authority": "{role}（DoA 權限）",
   "approvals.route.roleCovers": "DoA 角色額度 {amount} {currency} 可涵蓋 {required} {unit}",
-  "approvals.route.compare": "步驟「{step}」：缺少匯率，無法比較 {amount} {from} 與以 {currencies} 計價的 DoA 角色額度。",
+  "approvals.route.compare":
+    "步驟「{step}」：缺少匯率，無法比較 {amount} {from} 與以 {currencies} 計價的 DoA 角色額度。",
   "approvals.route.noLimit": "簽核流程中沒有人具備至少 {required} {unit} 的 DoA 額度。",
   "approvals.route.roleLimit": "角色額度 {amount} {currency}",
   "approvals.route.noHolder": "依 DoA 角色逐級上報後，仍未找到額度至少為 {required} {unit} 的有效角色持有人。",
@@ -221,7 +224,8 @@ export default {
   "approvals.summary.duplicate": "已順利自動通過重複簽核人的步驟。",
   "approvals.summary.separation": "已阻擋自行簽核，並通過職務分離檢查。",
   "approvals.summary.default": "簽核",
-  "approvals.summary.description": "{requester} 提交了{template}「{title}」，狀態為{status}，已完成 {completed, number}/{count, number} 個步驟{hasAmount, select, yes {，總額為 {amount}} other {}}{waiting, select, yes {，等待「{step}」} other {}}。",
+  "approvals.summary.description":
+    "{requester} 提交了{template}「{title}」，狀態為{status}，已完成 {completed, number}/{count, number} 個步驟{hasAmount, select, yes {，總額為 {amount}} other {}}{waiting, select, yes {，等待「{step}」} other {}}。",
   "approvals.summary.confirm": "已檢閱「{title}」。請確認：{risk}",
   "approvals.summary.complete": "已檢閱「{title}」，表單欄位與政策檢查似乎皆已完成。",
   "approvals.summary.notice": "秘書可以摘要和提醒。除非已針對此範本明確授權，否則核准或拒絕仍須由本人決定。",
@@ -235,7 +239,8 @@ export default {
   "approvals.notify.assigned": "待您簽核：{title}（{step}）",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "您收到簽核副本：{title}",
-  "approvals.notify.completed": "簽核結果：{outcome, select, approved {已核准} declined {已拒絕} returned {已退回} expired {已過期} withdrawn {已撤回} other {已處理}} · {title}",
+  "approvals.notify.completed":
+    "簽核結果：{outcome, select, approved {已核准} declined {已拒絕} returned {已退回} expired {已過期} withdrawn {已撤回} other {已處理}} · {title}",
   "approvals.notify.returned": "簽核已退回修改：{title}",
-  "approvals.notify.reminder": "簽核提醒：「{title}」（{step}）待您處理"
+  "approvals.notify.reminder": "簽核提醒：「{title}」（{step}）待您處理",
 };

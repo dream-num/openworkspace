@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { validateAndComputeFormValues } from "./approvals.ts";
 import { validationMessages } from "./form-validation.ts";
-import { validateQuestionAnswer, type FormQuestion } from "./forms.ts";
+import { validateQuestionAnswer } from "./forms.ts";
+import type { FormQuestion } from "./forms.ts";
 import { interfaceLanguages } from "./localization.ts";
 
 test("Forms and Approvals validate in the reader's language without translating user labels, errors or data", () => {
@@ -15,10 +16,17 @@ test("Forms and Approvals validate in the reader's language without translating 
     const invalid = validateQuestionAnswer(question, "invalid", tag);
     assert.deepEqual(invalid.issues, [{ questionId: question.id, message: t.email(title) }], tag);
     assert.ok(invalid.issues[0].message.includes(title));
-    const approval = validateAndComputeFormValues({ fields: [{ id: "email", type: "email", label: title, required: true }] }, { email: "invalid" }, tag);
+    const approval = validateAndComputeFormValues(
+      { fields: [{ id: "email", type: "email", label: title, required: true }] },
+      { email: "invalid" },
+      tag,
+    );
     assert.deepEqual(approval.fieldErrors, [{ fieldId: "email", message: t.email(title) }], tag);
     const validation = { pattern: "@example.com$", patternMessage: "Use OpenAI SSO" };
-    assert.equal(validateQuestionAnswer({ ...question, validation }, "a@example.org", tag).issues[0].message, validation.patternMessage);
+    assert.equal(
+      validateQuestionAnswer({ ...question, validation }, "a@example.org", tag).issues[0].message,
+      validation.patternMessage,
+    );
     assert.equal(validateQuestionAnswer(question, "a@example.com", tag).value, "a@example.com");
     assert.ok(t.date(title).includes("YYYY-MM-DD"));
     assert.ok(t.time(title).includes("HH:MM"));

@@ -47,13 +47,22 @@ export function postureSignals(): PostureSignals {
   let organizationProbe: ((workspace: string) => Promise<OrganizationPostureSignal>) | undefined;
   let mailProbe: ((workspace: string) => Promise<MailPostureSignal>) | undefined;
   return {
-    registerIdentity(probe) { identityProbe = probe; },
-    registerOrganization(probe) { organizationProbe = probe; },
-    registerMail(probe) { mailProbe = probe; },
-    identity: (workspace) => identityProbe ? identityProbe(workspace) : Promise.resolve(undefined),
-    organization: (workspace) => organizationProbe ? organizationProbe(workspace) : Promise.resolve(undefined),
-    mail: (workspace) => mailProbe ? mailProbe(workspace) : Promise.resolve(undefined),
+    registerIdentity(probe) {
+      identityProbe = probe;
+    },
+    registerOrganization(probe) {
+      organizationProbe = probe;
+    },
+    registerMail(probe) {
+      mailProbe = probe;
+    },
+    identity: (workspace) => (identityProbe ? identityProbe(workspace) : Promise.resolve(undefined)),
+    organization: (workspace) => (organizationProbe ? organizationProbe(workspace) : Promise.resolve(undefined)),
+    mail: (workspace) => (mailProbe ? mailProbe(workspace) : Promise.resolve(undefined)),
   };
 }
 
-export const POSTURE_SIGNALS = token<PostureSignals>("workspace.posture-signals", "live security posture signal probes across modules");
+export const POSTURE_SIGNALS = token<PostureSignals>(
+  "workspace.posture-signals",
+  "live security posture signal probes across modules",
+);

@@ -15,11 +15,15 @@ export function TodoMentionNotice({ onChanged, onFail }: { onChanged(): void; on
       try {
         const todo = await todosApi.get(mention.resource.id);
         if (todo.related.some((person) => person.id === mention.person.id)) {
-          await todosApi.update(todo.id, { related: todo.related.filter((person) => person.id !== mention.person.id).map((person) => person.id) });
+          await todosApi.update(todo.id, {
+            related: todo.related.filter((person) => person.id !== mention.person.id).map((person) => person.id),
+          });
         }
-      } catch (failure) { onFail?.(failure); }
+      } catch (failure) {
+        onFail?.(failure);
+      }
     }
     onChanged();
   };
-  return <MentionNotice app="todos" onUndone={(undone) => void unrelate(undone)}/>;
+  return <MentionNotice app="todos" onUndone={(undone) => void unrelate(undone)} />;
 }

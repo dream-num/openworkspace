@@ -15,6 +15,16 @@
     "@open-workspace/server-core": "workspace:*"
   },
   "openWorkspace": {
-    "server": [{ "export": "discord", "from": "./server", "feature": "identity", "display": { "name": "Discord" }, "order": 35 }]
+    "server": [
+      {
+        "export": "discord",
+        "from": "./server",
+        "feature": "identity",
+        "display": {
+          "name": "Discord"
+        },
+        "order": 35
+      }
+    ]
   }
 }

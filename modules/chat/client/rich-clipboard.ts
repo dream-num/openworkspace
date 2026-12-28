@@ -11,24 +11,42 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
     draft.text += value;
     for (let i = 0; i < value.length; i++) draft.styles.push(style);
   }
-  function line() { if (draft.text && !draft.text.endsWith("\n")) append("\n"); }
+  function line() {
+    if (draft.text && !draft.text.endsWith("\n")) append("\n");
+  }
   function visit(node: Node, style = "", depth = 0, preserveLines = false) {
     if (depth > 64 || draft.text.length > MESSAGE_LIMIT) return;
     if (node.nodeType === Node.TEXT_NODE) {
       const text = (node.textContent ?? "").replaceAll("\u00a0", " ");
       if (style === "pre" || preserveLines) append(text, style);
       else if (!text.includes("\n")) append(text, style);
-      else if (text.trim()) append(text.split("\n").map((line, index, lines) => {
-        if (index) line = line.trimStart();
-        return index === lines.length - 1 ? line : line.trimEnd();
-      }).join(" "), style);
+      else if (text.trim())
+        append(
+          text
+            .split("\n")
+            .map((line, index, lines) => {
+              if (index) line = line.trimStart();
+              return index === lines.length - 1 ? line : line.trimEnd();
+            })
+            .join(" "),
+          style,
+        );
       return;
     }
     if (!(node instanceof HTMLElement)) return;
     const tag = node.localName;
     const css = node.style;
-    if (["style", "script", "noscript", "iframe", "object", "template", "head", "title", "xml"].includes(tag) || node.hidden || css.display === "none" || css.visibility === "hidden") return;
-    if (tag === "br") { append("\n"); return; }
+    if (
+      ["style", "script", "noscript", "iframe", "object", "template", "head", "title", "xml"].includes(tag) ||
+      node.hidden ||
+      css.display === "none" ||
+      css.visibility === "hidden"
+    )
+      return;
+    if (tag === "br") {
+      append("\n");
+      return;
+    }
     if (tag === "img") {
       const alt = node.getAttribute("alt") ?? "";
       if (imageEmojiUrl(alt) || /\p{Extended_Pictographic}/u.test(alt)) append(alt, style);
@@ -49,12 +67,19 @@ export function pastedRich(fragment: DocumentFragment): RichDraft | undefined {
     if ((tag === "td" || tag === "th") && node.previousElementSibling) append("\t");
     if (tag === "pre" || (tag === "code" && node.classList.contains("ch-code-block"))) style = "pre";
     if (style !== "pre") {
-      if (/^(b|strong|th|h[1-6])$/.test(tag) || css.fontWeight === "bold" || Number(css.fontWeight) >= 600) style += "*";
+      if (/^(b|strong|th|h[1-6])$/.test(tag) || css.fontWeight === "bold" || Number(css.fontWeight) >= 600)
+        style += "*";
       const color = Object.entries(textColors).find(([, name]) => name === node.dataset.chatColor);
       if (color) style += color[0];
-      if (tag === "u" || css.textDecoration.includes("underline") || css.textDecorationLine.includes("underline")) style += "U";
+      if (tag === "u" || css.textDecoration.includes("underline") || css.textDecorationLine.includes("underline"))
+        style += "U";
       if (tag === "em" || tag === "i" || css.fontStyle === "italic") style += "_";
-      if (/^(s|strike|del)$/.test(tag) || css.textDecoration.includes("line-through") || css.textDecorationLine.includes("line-through")) style += "~";
+      if (
+        /^(s|strike|del)$/.test(tag) ||
+        css.textDecoration.includes("line-through") ||
+        css.textDecorationLine.includes("line-through")
+      )
+        style += "~";
       if (tag === "code" || style.includes("`")) style = "`";
       style = [...new Set(style)].join("");
     }

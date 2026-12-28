@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
 import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { test } from "node:test";
 import { databaseKinds } from "./open.ts";
-import { postgresFiles } from "./postgres/files.ts";
 import { openPostgres } from "./postgres/database.ts";
+import { postgresFiles } from "./postgres/files.ts";
 import { workspaceMigrations } from "./schema/index.ts";
 import { openDatabase } from "./sqlite/database.ts";
 import { sqliteFiles } from "./sqlite/files.ts";
@@ -29,7 +29,9 @@ for (const engine of databaseKinds) {
       "INSERT INTO chat_upload_folders (workspace_id, user_id, conversation_id, folder_id) VALUES ('gone', 'ada', 'c2', 'orphan')",
     ];
     const expected = [
-      ["ada", "", "chat-top"], ["ada", "c1", "chat-c1"], ["grace", "c1", "grace-c1"],
+      ["ada", "", "chat-top"],
+      ["ada", "c1", "chat-c1"],
+      ["grace", "c1", "grace-c1"],
     ];
     if (engine === "sqlite") {
       const directory = await mkdtemp(join(tmpdir(), "workspace-file-sending-"));
@@ -43,9 +45,14 @@ for (const engine of databaseKinds) {
       const migrated = openDatabase(directory, workspaceMigrations);
       try {
         const files = sqliteFiles(migrated);
-        for (const [user, place, folder] of expected) assert.equal(await files.uploadFolder("default", user, "chat", place), folder);
+        for (const [user, place, folder] of expected)
+          assert.equal(await files.uploadFolder("default", user, "chat", place), folder);
         assert.equal(await files.uploadFolder("gone", "ada", "chat", "c2"), undefined);
-        assert.equal((migrated.prepare("SELECT COUNT(*) AS count FROM chat_upload_folders").get() as { count: number }).count, 4, "Chat's table is left as it was");
+        assert.equal(
+          (migrated.prepare("SELECT COUNT(*) AS count FROM chat_upload_folders").get() as { count: number }).count,
+          4,
+          "Chat's table is left as it was",
+        );
       } finally {
         migrated.close();
       }
@@ -58,9 +65,16 @@ for (const engine of databaseKinds) {
       await old.close();
       const migrated = await openPostgres(url, workspaceMigrations);
       const files = postgresFiles(migrated);
-      for (const [user, place, folder] of expected) assert.equal(await files.uploadFolder("default", user, "chat", place), folder);
+      for (const [user, place, folder] of expected)
+        assert.equal(await files.uploadFolder("default", user, "chat", place), folder);
       assert.equal(await files.uploadFolder("gone", "ada", "chat", "c2"), undefined);
-      assert.equal(Number((await migrated.pool.query<{ count: string }>("SELECT COUNT(*) AS count FROM chat_upload_folders")).rows[0].count), 4);
+      assert.equal(
+        Number(
+          (await migrated.pool.query<{ count: string }>("SELECT COUNT(*) AS count FROM chat_upload_folders")).rows[0]
+            .count,
+        ),
+        4,
+      );
       await migrated.close();
     }
   });

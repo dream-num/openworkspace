@@ -1,34 +1,48 @@
 import { expect, test } from "@playwright/test";
 
-test("an agent invitation takes no microphone until accepted and hang-up stays available when permission is denied", async ({ page }) => {
+test("an agent invitation takes no microphone until accepted and hang-up stays available when permission is denied", async ({
+  page,
+}) => {
   let state = "ringing";
   const id = "scheduled-call";
   let session = "";
   const invitation = () => ({ id, session, state, createdAt: Date.now(), expiresAt: Date.now() + 60_000 });
   const decisions: string[] = [];
   // Supply a ringing invitation without waiting for a wall clock minute; the private thread itself is the caller's real one.
-  await page.route("**/capabilities/copilot.agent.conversation.get", async route => {
+  await page.route("**/capabilities/copilot.agent.conversation.get", async (route) => {
     const response = await route.fetch();
     const data = await response.json();
     session = data.session;
     await route.fulfill({ response, json: { ...data, invitation: invitation() } });
   });
-  await page.route("**/capabilities/copilot.agent.call.respond", async route => {
+  await page.route("**/capabilities/copilot.agent.call.respond", async (route) => {
     const { decision } = route.request().postDataJSON();
     decisions.push(decision);
     state = decision === "accept" ? "accepted" : decision === "decline" ? "declined" : "ended";
     await route.fulfill({ json: invitation() });
   });
-  await page.route("**/capabilities/models.voice.get", route => route.fulfill({ json: {
-    state: "ready", use: "copilot.voice", engine: "server", engines: ["server"], ending: "send", silenceSeconds: 0, maxSeconds: 120,
-  } }));
+  await page.route("**/capabilities/models.voice.get", (route) =>
+    route.fulfill({
+      json: {
+        state: "ready",
+        use: "copilot.voice",
+        engine: "server",
+        engines: ["server"],
+        ending: "send",
+        silenceSeconds: 0,
+        maxSeconds: 120,
+      },
+    }),
+  );
   await page.addInitScript(() => {
     let requests = 0;
     Object.defineProperty(window, "callMicrophoneRequests", { get: () => requests });
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { value: async () => {
-      requests++;
-      throw new DOMException("Permission denied", "NotAllowedError");
-    } });
+    Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+      value: async () => {
+        requests++;
+        throw new DOMException("Permission denied", "NotAllowedError");
+      },
+    });
   });
   const microphones = () => page.evaluate(() => Reflect.get(window, "callMicrophoneRequests") as number);
   await page.goto("/#/drive");

@@ -1,10 +1,11 @@
 import type { FileCard } from "@open-workspace/chat-contracts";
 import { useT } from "@open-workspace/client-core/i18n";
 import { formatBytes } from "@open-workspace/client-core/model";
+import { Crop, ExternalLink, Fit, Play, X, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Crop, Download, ExternalLink, Fit, Play, X, ZoomIn, ZoomOut } from "@open-workspace/client-core/ui/icons";
 import { routes } from "@open-workspace/core/api";
-import { useCallback, useEffect, useRef, useState, type PointerEvent, type RefObject } from "react";
+import { useLayoutEffect, useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent, RefObject } from "react";
 import { createPortal } from "react-dom";
 
 /*
@@ -35,7 +36,14 @@ export function releaseMediaElement(media: HTMLMediaElement | null) {
   }
 }
 
-export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdit }: {
+export function ImageLightbox({
+  name,
+  src,
+  driveHref,
+  triggerRef,
+  onClose,
+  onEdit,
+}: {
   name: string;
   src: string;
   driveHref?: string;
@@ -54,9 +62,13 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
   const stageRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const scaleRef = useRef(scale);
-  scaleRef.current = scale;
+  useLayoutEffect(() => {
+    scaleRef.current = scale;
+  });
   const offsetRef = useRef(offset);
-  offsetRef.current = offset;
+  useLayoutEffect(() => {
+    offsetRef.current = offset;
+  });
 
   const pointers = useRef(new Map<number, { x: number; y: number }>());
   const dragState = useRef<{
@@ -89,7 +101,8 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
 
   // Capture focus on open without scrolling the underlying timeline, and restore focus to the trigger on close.
   useEffect(() => {
-    const opener = triggerRef.current ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    const opener =
+      triggerRef.current ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     closeRef.current?.focus({ preventScroll: true });
     return () => {
       opener?.focus({ preventScroll: true });
@@ -120,7 +133,13 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
         resetView();
         return;
       }
-      if (scaleRef.current > 1 && (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      if (
+        scaleRef.current > 1 &&
+        (event.key === "ArrowLeft" ||
+          event.key === "ArrowRight" ||
+          event.key === "ArrowUp" ||
+          event.key === "ArrowDown")
+      ) {
         event.preventDefault();
         const delta = 40;
         setOffset((current) => ({
@@ -130,9 +149,11 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
         return;
       }
       if (event.key === "Tab" && dialogRef.current) {
-        const focusables = [...dialogRef.current.querySelectorAll<HTMLElement>(
-          "button:not(:disabled), a[href], [tabindex]:not([tabindex=\"-1\"])",
-        )];
+        const focusables = [
+          ...dialogRef.current.querySelectorAll<HTMLElement>(
+            'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])',
+          ),
+        ];
         if (!focusables.length) return;
         const first = focusables[0];
         const last = focusables[focusables.length - 1];
@@ -164,7 +185,11 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
 
   function onPointerDown(event: PointerEvent<HTMLDivElement>) {
     if (event.pointerType === "mouse" && event.button !== 0) return;
-    try { event.currentTarget.setPointerCapture(event.pointerId); } catch { /* synthetic events may not support capture */ }
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch {
+      /* synthetic events may not support capture */
+    }
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     if (pointers.current.size === 2) {
       const [first, second] = [...pointers.current.values()];
@@ -227,32 +252,84 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
     <div
       ref={dialogRef}
       className="ch-lightbox"
+      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The lightbox manages its own fullscreen layer and restores focus to the attachment.
       role="dialog"
       aria-modal="true"
       aria-label={t("chat.media.imageViewer", { name })}
       data-zoom={percent}
     >
       <header className="ch-lightbox-bar">
-        <span className="ch-lightbox-title" title={name}>{name}</span>
+        <span className="ch-lightbox-title" title={name}>
+          {name}
+        </span>
         <div className="ch-lightbox-controls">
-          <button type="button" className="ch-lightbox-btn" aria-label={t("chat.media.zoomOut")} title={t("chat.media.zoomOut")} disabled={scale <= ZOOM_MIN} onClick={() => zoomOut()}>
-            <ZoomOut size={20} aria-hidden="true"/>
+          <button
+            type="button"
+            className="ch-lightbox-btn"
+            aria-label={t("chat.media.zoomOut")}
+            title={t("chat.media.zoomOut")}
+            disabled={scale <= ZOOM_MIN}
+            onClick={() => zoomOut()}
+          >
+            <ZoomOut size={20} aria-hidden="true" />
           </button>
-          <span className="ch-lightbox-zoom" aria-live="polite" data-testid="lightbox-zoom-level">{percent}%</span>
-          <button type="button" className="ch-lightbox-btn" aria-label={t("chat.media.zoomIn")} title={t("chat.media.zoomIn")} disabled={scale >= ZOOM_MAX} onClick={() => zoomIn()}>
-            <ZoomIn size={20} aria-hidden="true"/>
+          <span className="ch-lightbox-zoom" aria-live="polite" data-testid="lightbox-zoom-level">
+            {percent}%
+          </span>
+          <button
+            type="button"
+            className="ch-lightbox-btn"
+            aria-label={t("chat.media.zoomIn")}
+            title={t("chat.media.zoomIn")}
+            disabled={scale >= ZOOM_MAX}
+            onClick={() => zoomIn()}
+          >
+            <ZoomIn size={20} aria-hidden="true" />
           </button>
-          <button type="button" className="ch-lightbox-btn ch-lightbox-reset" aria-label={t("chat.media.reset")} title={t("chat.media.reset")} onClick={resetView}>
-            <Fit size={18} aria-hidden="true"/><span>{t("chat.media.reset")}</span>
+          <button
+            type="button"
+            className="ch-lightbox-btn ch-lightbox-reset"
+            aria-label={t("chat.media.reset")}
+            title={t("chat.media.reset")}
+            onClick={resetView}
+          >
+            <Fit size={18} aria-hidden="true" />
+            <span>{t("chat.media.reset")}</span>
           </button>
-          {onEdit && <button type="button" className="ch-lightbox-btn" title={t("chat.capture.editPicture", { name })} disabled={!loaded || failed} onClick={() => loaded && onEdit(loaded)}>
-            <Crop size={18} aria-hidden="true"/><span>{t("chat.media.edit")}</span>
-          </button>}
-          {driveHref && <a className="ch-lightbox-btn ch-lightbox-drive" href={driveHref} target="_blank" rel="noopener noreferrer" title={t("chat.media.openInDrive")} onClick={onClose}>
-            <ExternalLink size={18} aria-hidden="true"/><span>{t("chat.media.openInDrive")}</span>
-          </a>}
-          <button ref={closeRef} type="button" className="ch-lightbox-btn ch-lightbox-close" aria-label={t("chat.media.closeViewer")} title={t("chat.media.closeViewer")} onClick={onClose}>
-            <X size={20} aria-hidden="true"/>
+          {onEdit && (
+            <button
+              type="button"
+              className="ch-lightbox-btn"
+              title={t("chat.capture.editPicture", { name })}
+              disabled={!loaded || failed}
+              onClick={() => loaded && onEdit(loaded)}
+            >
+              <Crop size={18} aria-hidden="true" />
+              <span>{t("chat.media.edit")}</span>
+            </button>
+          )}
+          {driveHref && (
+            <a
+              className="ch-lightbox-btn ch-lightbox-drive"
+              href={driveHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t("chat.media.openInDrive")}
+              onClick={onClose}
+            >
+              <ExternalLink size={18} aria-hidden="true" />
+              <span>{t("chat.media.openInDrive")}</span>
+            </a>
+          )}
+          <button
+            ref={closeRef}
+            type="button"
+            className="ch-lightbox-btn ch-lightbox-close"
+            aria-label={t("chat.media.closeViewer")}
+            title={t("chat.media.closeViewer")}
+            onClick={onClose}
+          >
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
       </header>
@@ -264,19 +341,29 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
         onPointerUp={(event) => endPointer(event, false)}
         onPointerCancel={(event) => endPointer(event, true)}
       >
-        {!loaded && !failed && <LoadingBar placement="overlay" label={t("chat.loading")}/>}
+        {!loaded && !failed && <LoadingBar placement="overlay" label={t("chat.loading")} />}
         {failed ? (
           <div className="ch-lightbox-error" role="alert">
             <p>{t("chat.media.imageError")}</p>
-            {driveHref && <a className="ch-lightbox-btn ch-lightbox-drive" href={driveHref} target="_blank" rel="noopener noreferrer" onClick={onClose}>
-              <ExternalLink size={18} aria-hidden="true"/><span>{t("chat.media.openInDrive")}</span>
-            </a>}
+            {driveHref && (
+              <a
+                className="ch-lightbox-btn ch-lightbox-drive"
+                href={driveHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClose}
+              >
+                <ExternalLink size={18} aria-hidden="true" />
+                <span>{t("chat.media.openInDrive")}</span>
+              </a>
+            )}
           </div>
         ) : (
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Double-click is a pointer shortcut for the separate keyboard-accessible zoom controls.
           <img
             className="ch-lightbox-image"
             src={src}
-            onLoad={event => setLoaded(event.currentTarget)}
+            onLoad={(event) => setLoaded(event.currentTarget)}
             alt={name}
             draggable={false}
             data-scale={scale}
@@ -296,7 +383,10 @@ export function ImageLightbox({ name, src, driveHref, triggerRef, onClose, onEdi
   );
 }
 
-export function InlineVideoCard({ card, driveHref }: {
+export function InlineVideoCard({
+  card,
+  driveHref,
+}: {
   card: Pick<FileCard, "id" | "name" | "preview" | "size">;
   driveHref: string;
 }) {
@@ -361,28 +451,47 @@ export function InlineVideoCard({ card, driveHref }: {
       data-range-supported={rangeUnsupported ? "false" : "true"}
     >
       {!playing ? (
-        <button type="button" className="ch-video-poster" aria-label={t("chat.media.playVideo", { name })} onClick={startPlayback}>
-          {card.preview && <img className="ch-video-thumb" src={card.preview} alt="" loading="lazy" draggable={false}/>}
-          <span className="ch-video-play"><Play size={24} filled aria-hidden="true"/></span>
+        <button
+          type="button"
+          className="ch-video-poster"
+          aria-label={t("chat.media.playVideo", { name })}
+          onClick={startPlayback}
+        >
+          {card.preview && (
+            <img className="ch-video-thumb" src={card.preview} alt="" loading="lazy" draggable={false} />
+          )}
+          <span className="ch-video-play">
+            <Play size={24} filled aria-hidden="true" />
+          </span>
           {card.size !== undefined && <span className="ch-video-size">{formatBytes(card.size)}</span>}
         </button>
       ) : (
         <div className="ch-video-stage">
-          <button type="button" className="ch-video-close" aria-label={t("chat.media.closeVideo")}
-            title={t("chat.media.closeVideo")} onClick={closePlayback}>
-            <X size={18} aria-hidden="true"/>
+          <button
+            type="button"
+            className="ch-video-close"
+            aria-label={t("chat.media.closeVideo")}
+            title={t("chat.media.closeVideo")}
+            onClick={closePlayback}
+          >
+            <X size={18} aria-hidden="true" />
           </button>
           {playbackError ? (
             <div className="ch-video-error" role="alert">
               <p>{t("chat.media.videoError")}</p>
               <div className="ch-video-error-actions">
-                <a className="text-button" href={driveHref} target="_blank" rel="noopener noreferrer">{t("chat.media.openInDrive")}</a>
-                <a className="text-button" href={contentUrl} download={name}>{t("chat.media.download")}</a>
+                <a className="text-button" href={driveHref} target="_blank" rel="noopener noreferrer">
+                  {t("chat.media.openInDrive")}
+                </a>
+                <a className="text-button" href={contentUrl} download={name}>
+                  {t("chat.media.download")}
+                </a>
               </div>
             </div>
           ) : (
             <>
-              {!metadataReady && <LoadingBar placement="overlay" label={t("chat.loading")}/>}
+              {!metadataReady && <LoadingBar placement="overlay" label={t("chat.loading")} />}
+              {/* oxlint-disable-next-line jsx-a11y/media-has-caption -- The player previews a user-provided video without an associated caption track. */}
               <video
                 ref={videoRef}
                 className="ch-video-player"
@@ -395,7 +504,12 @@ export function InlineVideoCard({ card, driveHref }: {
                 onLoadedMetadata={(event) => {
                   setMetadataReady(true);
                   const element = event.currentTarget;
-                  if (element.seekable.length === 0 || (Number.isFinite(element.duration) && element.duration > 0 && element.seekable.end(element.seekable.length - 1) <= 0)) {
+                  if (
+                    element.seekable.length === 0 ||
+                    (Number.isFinite(element.duration) &&
+                      element.duration > 0 &&
+                      element.seekable.end(element.seekable.length - 1) <= 0)
+                  ) {
                     setRangeUnsupported(true);
                   }
                 }}
@@ -405,9 +519,13 @@ export function InlineVideoCard({ card, driveHref }: {
                 }}
               />
               {rangeUnsupported && (
-                <p className="ch-video-notice" role="status">
-                  {t("chat.media.videoNoRange")}{" "}
-                  <a href={driveHref} target="_blank" rel="noopener noreferrer">{t("chat.media.openInDrive")}</a>
+                <p className="ch-video-notice">
+                  <output>
+                    {t("chat.media.videoNoRange")}{" "}
+                    <a href={driveHref} target="_blank" rel="noopener noreferrer">
+                      {t("chat.media.openInDrive")}
+                    </a>
+                  </output>
                 </p>
               )}
             </>

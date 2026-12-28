@@ -1,10 +1,16 @@
-import { agentFaceSchema, type AgentFace, type AgentOwnerBadge } from "./agent-face.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace, AgentOwnerBadge } from "./agent-face.ts";
 import type { JsonSchema } from "./capability.ts";
-import { errorCodes, resolutions, type ErrorCode, type Resolution } from "./errors.ts";
-import { grantItemSchema, type GrantItem } from "./grant.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
-import { activitySkillRefSchema, type ActivitySkillRef } from "./skills.ts";
-import { taskStates, type TaskState } from "./task.ts";
+import { errorCodes, resolutions } from "./errors.ts";
+import type { ErrorCode, Resolution } from "./errors.ts";
+import { grantItemSchema } from "./grant.ts";
+import type { GrantItem } from "./grant.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
+import { activitySkillRefSchema } from "./skills.ts";
+import type { ActivitySkillRef } from "./skills.ts";
+import { taskStates } from "./task.ts";
+import type { TaskState } from "./task.ts";
 
 /** A person's selected name or face changed in the workspace that published the event. */
 export const agentProfileChanged = "copilot.agent.changed";
@@ -30,7 +36,11 @@ export const agentProfileChanged = "copilot.agent.changed";
  * request alone. The pipeline writes it on every record, and names a lone call its caller keyed by its operation, so
  * that a retry of it is the same task; this derives it for a record a module wrote itself, which names none.
  */
-export function activityTaskOf(record: { requestId: string; correlationId?: string; delegation?: { task?: string } }): string {
+export function activityTaskOf(record: {
+  requestId: string;
+  correlationId?: string;
+  delegation?: { task?: string };
+}): string {
   return record.delegation?.task ?? record.correlationId ?? record.requestId;
 }
 
@@ -38,7 +48,11 @@ export function activityTaskOf(record: { requestId: string; correlationId?: stri
 export const agentKinds = ["inside", "app", "service"] as const;
 export type AgentKind = (typeof agentKinds)[number];
 
-export interface AgentRef { kind: AgentKind; id: string; name: string }
+export interface AgentRef {
+  kind: AgentKind;
+  id: string;
+  name: string;
+}
 
 /** A rule of decision 0042 in effect for an agent, with the level that set it and whether a level above locked it. */
 export interface AgentRuleView {
@@ -105,9 +119,24 @@ export const stepOutcomes = ["done", "failed", "refused", "waiting", "decided"] 
 export type StepOutcome = (typeof stepOutcomes)[number];
 
 /** Where a task came from: the inside agent's own ways, a mention, or the way in the call arrived by. */
-export const activitySources = ["copilot", "schedule", "event", "routine", "flow", "mention", "mcp", "http", "cli", "automation", "page"] as const;
+export const activitySources = [
+  "copilot",
+  "schedule",
+  "event",
+  "routine",
+  "flow",
+  "mention",
+  "mcp",
+  "http",
+  "cli",
+  "automation",
+  "page",
+] as const;
 export type ActivitySourceKind = (typeof activitySources)[number];
-export interface ActivitySource { kind: ActivitySourceKind; name?: string }
+export interface ActivitySource {
+  kind: ActivitySourceKind;
+  name?: string;
+}
 
 /** One act of a task: a capability called, on what, under which grant, and how it ended. */
 export interface ActivityStep {
@@ -173,7 +202,13 @@ export interface ActivityTask {
   for: "person" | "organization";
   from: ActivitySource;
   /** The meeting or Chat space an appointed agent acted in, when the task ran under an appointment (AGH-033). */
-  place?: { type: "rtc.call" | "chat.conversation"; id: string; name?: string; delegation?: string; appointedBy?: { id: string; name: string } };
+  place?: {
+    type: "rtc.call" | "chat.conversation";
+    id: string;
+    name?: string;
+    delegation?: string;
+    appointedBy?: { id: string; name: string };
+  };
   /** What was asked, when the agent's module knows it. */
   title?: string;
   startedAt: number;
@@ -187,68 +222,154 @@ export interface ActivityTask {
 const text = { type: "string" } as const;
 const time = { type: "number" } as const;
 export const agentRuleSchema: JsonSchema = {
-  type: "object", required: ["key", "label", "value", "level"],
-  properties: { key: text, label: text, value: { type: ["string", "boolean"] }, level: text,
-    locked: { type: "object", required: ["level"], properties: { level: text, reason: text }, description: "A level above the person fixed the rule." } },
+  type: "object",
+  required: ["key", "label", "value", "level"],
+  properties: {
+    key: text,
+    label: text,
+    value: { type: ["string", "boolean"] },
+    level: text,
+    locked: {
+      type: "object",
+      required: ["level"],
+      properties: { level: text, reason: text },
+      description: "A level above the person fixed the rule.",
+    },
+  },
 };
 export const agentViewSchema: JsonSchema = {
-  type: "object", required: ["kind", "id", "name", "workspace", "state", "items"],
+  type: "object",
+  required: ["kind", "id", "name", "workspace", "state", "items"],
   properties: {
-    kind: { enum: [...agentKinds], description: "inside: the person's Workspace Agent; app: an outside agent or app they connected; service: a service account." },
-    id: text, name: text, face: agentFaceSchema, workspace: text, workspaceName: text, uri: text, grant: text, scopes: { type: "array", items: text }, signIn: { type: "boolean" },
-    grantedAt: time, usedAt: time, trustedUntil: { ...time, description: "Until when its person trusts this terminal: a rule that says ask first does not ask meanwhile." }, state: { enum: [...agentStates] }, pausedAt: time, pausable: { type: "boolean" },
-    items: { type: "array", items: { ...grantItemSchema, additionalProperties: true, properties: { ...grantItemSchema.properties, resourceName: text, grantedByName: text } } },
+    kind: {
+      enum: [...agentKinds],
+      description:
+        "inside: the person's Workspace Agent; app: an outside agent or app they connected; service: a service account.",
+    },
+    id: text,
+    name: text,
+    face: agentFaceSchema,
+    workspace: text,
+    workspaceName: text,
+    uri: text,
+    grant: text,
+    scopes: { type: "array", items: text },
+    signIn: { type: "boolean" },
+    grantedAt: time,
+    usedAt: time,
+    trustedUntil: {
+      ...time,
+      description: "Until when its person trusts this terminal: a rule that says ask first does not ask meanwhile.",
+    },
+    state: { enum: [...agentStates] },
+    pausedAt: time,
+    pausable: { type: "boolean" },
+    items: {
+      type: "array",
+      items: {
+        ...grantItemSchema,
+        additionalProperties: true,
+        properties: { ...grantItemSchema.properties, resourceName: text, grantedByName: text },
+      },
+    },
     work: { type: "object", required: ["state", "reason"], properties: { state: text, reason: text } },
   },
 };
 export const agentListSchema: JsonSchema = {
-  type: "object", required: ["agents", "rules"],
+  type: "object",
+  required: ["agents", "rules"],
   properties: {
     agents: { type: "array", items: agentViewSchema },
-    rules: { type: "array", items: agentRuleSchema, description: "The rules in effect for the caller's agents in the active organization, each with the level that set it and whether it is locked." },
+    rules: {
+      type: "array",
+      items: agentRuleSchema,
+      description:
+        "The rules in effect for the caller's agents in the active organization, each with the level that set it and whether it is locked.",
+    },
   },
 };
 const named = { ...resourceRefSchema, additionalProperties: true };
 export const activityStepSchema: JsonSchema = {
-  type: "object", required: ["id", "operation", "at", "title", "acts", "outcome", "channel", "attempts", "records", "undo"],
+  type: "object",
+  required: ["id", "operation", "at", "title", "acts", "outcome", "channel", "attempts", "records", "undo"],
   properties: {
-    id: { ...text, description: "The audit record that says how it ended." }, operation: { ...text, description: "One act: a retry carries the same operation." },
-    at: time, capability: text, title: text,
-    acts: { type: "array", items: { type: "object", required: ["act", "resource"], properties: { act: text, resource: text } } },
+    id: { ...text, description: "The audit record that says how it ended." },
+    operation: { ...text, description: "One act: a retry carries the same operation." },
+    at: time,
+    capability: text,
+    title: text,
+    acts: {
+      type: "array",
+      items: { type: "object", required: ["act", "resource"], properties: { act: text, resource: text } },
+    },
     reaches: { type: "array", items: { enum: ["people", "outside"] } },
-    outcome: { enum: [...stepOutcomes] }, code: { enum: [...errorCodes] }, resolution: { enum: [...resolutions] }, reason: text,
+    outcome: { enum: [...stepOutcomes] },
+    code: { enum: [...errorCodes] },
+    resolution: { enum: [...resolutions] },
+    reason: text,
     rule: { type: "object", required: ["key", "level"], properties: { key: text, level: text } },
-    trusted: { type: "boolean", description: "It ran without asking under a rule that says ask first, because its person trusted the terminal it came from." },
+    trusted: {
+      type: "boolean",
+      description:
+        "It ran without asking under a rule that says ask first, because its person trusted the terminal it came from.",
+    },
     request: { ...text, description: "The request or proposal it waits for." },
-    resource: { ...named, description: "What it acted on or made; name is given only where the reader may see it now." }, revision: time,
+    resource: {
+      ...named,
+      description: "What it acted on or made; name is given only where the reader may see it now.",
+    },
+    revision: time,
     sources: { type: "array", items: named, description: "What the agent read to decide." },
-    recipients: { type: "array", items: text }, outside: text,
-    grant: { type: "object", required: ["id", "items"], properties: { id: text, items: { type: "array", items: text } } },
+    recipients: { type: "array", items: text },
+    outside: text,
+    grant: {
+      type: "object",
+      required: ["id", "items"],
+      properties: { id: text, items: { type: "array", items: text } },
+    },
     channel: text,
     queued: { type: "object", required: ["task"], properties: { task: text, state: { enum: [...taskStates] } } },
     attempts: { type: "integer", minimum: 1, description: "More than one: the same act was retried." },
     records: { type: "array", items: text },
     skill: activitySkillRefSchema,
-    undo: { type: "object", required: ["available"], properties: { available: { type: "boolean" }, capability: text, reason: text, undoneAt: time } },
+    undo: {
+      type: "object",
+      required: ["available"],
+      properties: { available: { type: "boolean" }, capability: text, reason: text, undoneAt: time },
+    },
   },
 };
 export const activityTaskSchema: JsonSchema = {
-  type: "object", required: ["id", "workspace", "agent", "startedBy", "for", "from", "startedAt", "endedAt", "state", "steps"],
+  type: "object",
+  required: ["id", "workspace", "agent", "startedBy", "for", "from", "startedAt", "endedAt", "state", "steps"],
   properties: {
-    id: { ...text, description: "The task, shared with the audit." }, workspace: text,
-    agent: { type: "object", required: ["kind", "id", "name"], properties: { kind: { enum: [...agentKinds] }, id: text, name: text } },
+    id: { ...text, description: "The task, shared with the audit." },
+    workspace: text,
+    agent: {
+      type: "object",
+      required: ["kind", "id", "name"],
+      properties: { kind: { enum: [...agentKinds] }, id: text, name: text },
+    },
     startedBy: { type: "object", required: ["id", "name", "kind"], properties: { id: text, name: text, kind: text } },
     for: { enum: ["person", "organization"] },
     from: { type: "object", required: ["kind"], properties: { kind: { enum: [...activitySources] }, name: text } },
     place: {
-      type: "object", required: ["type", "id"],
+      type: "object",
+      required: ["type", "id"],
       properties: {
-        type: { enum: ["rtc.call", "chat.conversation"] }, id: text, name: text, delegation: text,
+        type: { enum: ["rtc.call", "chat.conversation"] },
+        id: text,
+        name: text,
+        delegation: text,
         appointedBy: { type: "object", required: ["id", "name"], properties: { id: text, name: text } },
       },
-      description: "The meeting or Chat space an appointed agent acted in, with its delegation id and appointer (AGH-033).",
+      description:
+        "The meeting or Chat space an appointed agent acted in, with its delegation id and appointer (AGH-033).",
     },
-    title: text, startedAt: time, endedAt: time, state: { enum: [...activityStates] },
+    title: text,
+    startedAt: time,
+    endedAt: time,
+    state: { enum: [...activityStates] },
     skill: activitySkillRefSchema,
     steps: { type: "array", items: activityStepSchema },
   },
@@ -262,7 +383,8 @@ export function refused(code: ErrorCode): boolean {
 /** Where a task stands, from its steps: what waits comes first, then what runs, then how the last of it ended. */
 export function activityStateOf(steps: Pick<ActivityStep, "outcome" | "queued">[]): ActivityState {
   if (steps.some((step) => step.outcome === "waiting")) return "waiting";
-  if (steps.some((step) => step.queued?.state && !["done", "failed", "cancelled"].includes(step.queued.state))) return "running";
+  if (steps.some((step) => step.queued?.state && !["done", "failed", "cancelled"].includes(step.queued.state)))
+    return "running";
   if (steps.some((step) => step.outcome === "failed" || step.queued?.state === "failed")) return "failed";
   if (steps.length && steps.every((step) => step.outcome === "refused")) return "refused";
   return "done";

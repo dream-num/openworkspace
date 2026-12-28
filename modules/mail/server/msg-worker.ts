@@ -1,7 +1,8 @@
 import { parentPort, workerData } from "node:worker_threads";
 import type { FieldsData, default as MsgReaderClass } from "@kenjiuno/msgreader";
 import type { CFolder } from "@kenjiuno/msgreader/lib/Reader.js";
-import { bodyOfCompressedRtf, decoderOf, RtfError, type RtfBody } from "./rtf.ts";
+import { bodyOfCompressedRtf, decoderOf, RtfError } from "./rtf.ts";
+import type { RtfBody } from "./rtf.ts";
 import { textOfHtml } from "./text.ts";
 
 /*
@@ -25,9 +26,25 @@ const ENTRIES = 20_000;
 
 /** What the worker answers: the message's headers, text, HTML and files, or why it could not be read. */
 export type MsgAnswer =
-  | { ok: true; from: string; to: string[]; cc: string[]; subject: string; date?: number; text: string; html?: string; files: MsgFile[] }
+  | {
+      ok: true;
+      from: string;
+      to: string[];
+      cc: string[];
+      subject: string;
+      date?: number;
+      text: string;
+      html?: string;
+      files: MsgFile[];
+    }
   | { ok: false; reason: string };
-export interface MsgFile { name: string; type: string; bytes: Uint8Array; cid?: string; inline?: boolean }
+export interface MsgFile {
+  name: string;
+  type: string;
+  bytes: Uint8Array;
+  cid?: string;
+  inline?: boolean;
+}
 
 class Refused extends Error {}
 
@@ -41,7 +58,8 @@ function checkDirectory(root: CFolder, size: number) {
     if (depth > NESTING * 2 + 4) throw new Refused("its folders are nested deeper than a message holds.");
     for (const stream of folder.fileNameSets()) {
       if (++entries > ENTRIES) throw new Refused("it holds more parts than a message does.");
-      if (stream.length < 0 || stream.length > size) throw new Refused("a part says it holds more than the whole file.");
+      if (stream.length < 0 || stream.length > size)
+        throw new Refused("a part says it holds more than the whole file.");
     }
     for (const child of folder.subFolders()) {
       if (++entries > ENTRIES) throw new Refused("it holds more parts than a message does.");
@@ -61,16 +79,20 @@ function smtpOf(...candidates: (string | undefined)[]) {
 }
 /** The Date of the transport headers, when the file keeps them and no submit time. */
 const headerDate = (headers: string | undefined) => Date.parse(/^date:[ \t]*(.+)$/im.exec(headers ?? "")?.[1] ?? "");
-const headerAddress = (headers: string | undefined) => /^from:[ \t]*(.+)$/im.exec(headers ?? "")?.[1]?.match(/[^\s<>,;:"]+@[^\s<>,;:"]+/)?.[0];
+const headerAddress = (headers: string | undefined) =>
+  /^from:[ \t]*(.+)$/im.exec(headers ?? "")?.[1]?.match(/[^\s<>,;:"]+@[^\s<>,;:"]+/)?.[0];
 
 /** Reads the .msg's bytes into what a preview shows. */
 export async function readMsgBytes(bytes: Uint8Array): Promise<MsgAnswer> {
   const signature = [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1];
-  if (bytes.byteLength < 512 || signature.some((byte, index) => bytes[index] !== byte)) return { ok: false, reason: "it is not an Outlook message, since it is not a compound file." };
+  if (bytes.byteLength < 512 || signature.some((byte, index) => bytes[index] !== byte))
+    return { ok: false, reason: "it is not an Outlook message, since it is not a compound file." };
   try {
     const buffer = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
     // The package is CommonJS: its class is the module's default, or that default's own default as Node imports it.
-    const library = (await import("@kenjiuno/msgreader")).default as unknown as typeof MsgReaderClass & { default?: typeof MsgReaderClass };
+    const library = (await import("@kenjiuno/msgreader")).default as unknown as typeof MsgReaderClass & {
+      default?: typeof MsgReaderClass;
+    };
     const MsgReader = library.default ?? library;
     const { Reader } = await import("@kenjiuno/msgreader/lib/Reader.js");
     const directory = new Reader(buffer);
@@ -81,7 +103,14 @@ export async function readMsgBytes(bytes: Uint8Array): Promise<MsgAnswer> {
     const data = reader.getFileData();
     if (data.error || data.dataType !== "msg") return { ok: false, reason: "it is not an Outlook message." };
     const recipients = data.recipients ?? [];
-    const addresses = (kind: "to" | "cc") => [...new Set(recipients.filter((entry) => (entry.recipType ?? "to") === kind).map((entry) => smtpOf(entry.smtpAddress, entry.email, entry.name)).filter((entry): entry is string => Boolean(entry)))];
+    const addresses = (kind: "to" | "cc") => [
+      ...new Set(
+        recipients
+          .filter((entry) => (entry.recipType ?? "to") === kind)
+          .map((entry) => smtpOf(entry.smtpAddress, entry.email, entry.name))
+          .filter((entry): entry is string => Boolean(entry)),
+      ),
+    ];
     const date = Date.parse(data.clientSubmitTime ?? data.messageDeliveryTime ?? "") || headerDate(data.headers);
     let html = data.bodyHtml ?? (data.html ? decoderOf(data.internetCodepage).decode(data.html) : undefined);
     let text = (data.body ?? "").replace(/\r\n/g, "\n").trim();
@@ -99,15 +128,31 @@ export async function readMsgBytes(bytes: Uint8Array): Promise<MsgAnswer> {
     const files: MsgFile[] = (data.attachments ?? []).map((entry: FieldsData) => {
       const found = reader.getAttachment(entry);
       const inner = entry.innerMsgContent === true;
-      const name = inner ? `${(entry.innerMsgContentFields?.subject || entry.name || "message").replace(/[\\/:*?"<>|\u0000-\u001f]+/g, "_").slice(0, 100)}.msg` : entry.fileName || entry.name || "attachment";
-      const type = inner ? "application/vnd.ms-outlook" : (entry.attachMimeTag || "application/octet-stream").toLowerCase();
+      const name = inner
+        ? `${(entry.innerMsgContentFields?.subject || entry.name || "message").replace(/(?:[^\x20-\uffff]|[\\/:*?"<>|])+/g, "_").slice(0, 100)}.msg`
+        : entry.fileName || entry.name || "attachment";
+      const type = inner
+        ? "application/vnd.ms-outlook"
+        : (entry.attachMimeTag || "application/octet-stream").toLowerCase();
       const cid = entry.pidContentId?.trim().replace(/^<|>$/g, "");
       return { name, type, bytes: found.content, ...(cid ? { cid, inline: true } : {}) };
     });
     return {
-      ok: true, from: smtpOf(data.senderSmtpAddress, data.sentRepresentingSmtpAddress, data.senderAddressType?.toUpperCase() === "SMTP" ? data.senderEmail : undefined, headerAddress(data.headers)) ?? "",
-      to: addresses("to"), cc: addresses("cc"), subject: data.subject ?? "", ...(Number.isFinite(date) && date > 0 ? { date } : {}),
-      text, ...(html ? { html } : {}), files,
+      ok: true,
+      from:
+        smtpOf(
+          data.senderSmtpAddress,
+          data.sentRepresentingSmtpAddress,
+          data.senderAddressType?.toUpperCase() === "SMTP" ? data.senderEmail : undefined,
+          headerAddress(data.headers),
+        ) ?? "",
+      to: addresses("to"),
+      cc: addresses("cc"),
+      subject: data.subject ?? "",
+      ...(Number.isFinite(date) && date > 0 ? { date } : {}),
+      text,
+      ...(html ? { html } : {}),
+      files,
     };
   } catch (error) {
     if (error instanceof Refused) return { ok: false, reason: error.message };

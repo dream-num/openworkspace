@@ -14,7 +14,8 @@ export default {
   "region.finding.transport": "此部署環境只有一個區域，無法跨區域傳輸資料。多區域需要各自擁有儲存空間的獨立執行單元。",
   "region.finding.unregistered": "尚未註冊區域 {target}。請先由部署管理員註冊。",
   "region.operations.complete": "所有介面語言都有專屬譯文。",
-  "region.operations.fallback": "執行環境無法自行處理 {tags} 的格式。數字與日期會使用備援格式。請使用完整支援 ICU 的 Node.js。",
+  "region.operations.fallback":
+    "執行環境無法自行處理 {tags} 的格式。數字與日期會使用備援格式。請使用完整支援 ICU 的 Node.js。",
   "region.operations.fonts": "這部伺服器未註冊字型集，也未管理中文、日文、韓文或阿拉伯文的字型及版本。",
   "region.operations.icu": "執行環境可自行處理全部 {count, number} 種介面語言的格式（ICU {version}）。",
   "region.operations.languages": "{count, number} 種介面語言中，有 {missing, number} 種的譯文待校閱。",
@@ -29,11 +30,15 @@ export default {
   "region.operations.unknown": "未知",
   "region.operations.unknownZone": "無法確定時區資料庫版本，因此不會用它安排排程。",
   "region.operations.zoneFailure": "這裡的時區資料不可靠（{reason}）。依賴這些資料的排程和期限作業已暫停。",
-  "region.policy.home": "組織資料位於區域 {region}，而此部署環境位於 {home}。無法在這裡{action, select, store {儲存} other {處理}}組織資料。",
+  "region.policy.home":
+    "組織資料位於區域 {region}，而此部署環境位於 {home}。無法在這裡{action, select, store {儲存} other {處理}}組織資料。",
   "region.policy.moving": "組織正在遷移至區域 {region}。切換完成前，暫停儲存、處理和傳送組織資料。",
-  "region.policy.restricted": "不得在區域 {region} {action, select, store {儲存} other {處理}}組織資料。駐留政策僅允許以下區域：{own}{otherRegions, select, yes {、{permitted}} other {}}。",
-  "region.policy.send": "不得將組織資料傳送至{kind, select, region {區域 {target}} other {{target}}}。駐留政策允許的外部目的地：{outside, select, yes {{permitted}} other {無}}。",
-  "region.policy.unavailable": "無法確認允許{action, select, store {儲存} process {處理} other {傳送}}組織資料的位置，操作已停止。{reason}",
+  "region.policy.restricted":
+    "不得在區域 {region} {action, select, store {儲存} other {處理}}組織資料。駐留政策僅允許以下區域：{own}{otherRegions, select, yes {、{permitted}} other {}}。",
+  "region.policy.send":
+    "不得將組織資料傳送至{kind, select, region {區域 {target}} other {{target}}}。駐留政策允許的外部目的地：{outside, select, yes {{permitted}} other {無}}。",
+  "region.policy.unavailable":
+    "無法確認允許{action, select, store {儲存} process {處理} other {傳送}}組織資料的位置，操作已停止。{reason}",
   "region.policy.unknown": "組織所屬的區域 {region} 尚未在此部署環境註冊。營運人員註冊前不會對組織資料執行任何操作。",
   "region.policy.unspecified": "組織的資料駐留政策限制傳送目的地，但這項操作未指定目的地。",
   "region.refusal.region": "沒有區域「{region}」。",

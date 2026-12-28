@@ -1,7 +1,8 @@
-import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
 import { useFormatLocale } from "@open-workspace/client-core/localization";
 import type { TimeZoneId } from "@open-workspace/core/localization";
+import { useRef, useState } from "react";
+import type { CSSProperties, KeyboardEvent, PointerEvent } from "react";
 import { timeText } from "./format";
 import { snapped } from "./tasks-layout";
 import type { Todo } from "./todos";
@@ -15,7 +16,11 @@ import type { Todo } from "./todos";
  * quarter of an hour or a day, Shift with up and down stretching a block. Dragging one never moves the other.
  */
 
-export interface GridMove { days?: number; minutes?: number; endMinutes?: number }
+export interface GridMove {
+  days?: number;
+  minutes?: number;
+  endMinutes?: number;
+}
 
 /** A pointer drag on the grid: how far it went in days and quarter hours, and whether it went anywhere. */
 function useDrag(hour: number, columnWidth: () => number, onDone: (move: GridMove) => void, onTap: () => void) {
@@ -33,7 +38,12 @@ function useDrag(hour: number, columnWidth: () => number, onDone: (move: GridMov
   return {
     offset,
     /** Whether the click now coming ends a drag: answered once. */
-    wasDrag: () => { const was = dragged.current || tapped.current; dragged.current = false; tapped.current = false; return was; },
+    wasDrag: () => {
+      const was = dragged.current || tapped.current;
+      dragged.current = false;
+      tapped.current = false;
+      return was;
+    },
     handlers: (timed: boolean) => ({
       onPointerDown: (event: PointerEvent<HTMLElement>) => {
         if (event.button !== 0) return;
@@ -50,7 +60,8 @@ function useDrag(hour: number, columnWidth: () => number, onDone: (move: GridMov
       },
       onPointerMove: (event: PointerEvent<HTMLElement>) => {
         if (!start.current) return;
-        const x = event.clientX - start.current.x, y = event.clientY - start.current.y;
+        const x = event.clientX - start.current.x,
+          y = event.clientY - start.current.y;
         if (Math.abs(x) + Math.abs(y) > 4) setOffset({ x, y, stretch: start.current.stretch });
       },
       onPointerUp: (event: PointerEvent<HTMLElement>) => {
@@ -58,22 +69,32 @@ function useDrag(hour: number, columnWidth: () => number, onDone: (move: GridMov
         start.current = undefined;
         setOffset(undefined);
         if (!from) return;
-        const x = event.clientX - from.x, y = event.clientY - from.y;
+        const x = event.clientX - from.x,
+          y = event.clientY - from.y;
         if (Math.abs(x) + Math.abs(y) <= 4) {
-          if (from.open) { tapped.current = true; onTap(); }
+          if (from.open) {
+            tapped.current = true;
+            onTap();
+          }
           return;
         }
         dragged.current = true;
         const move = moveOf(x, y, from.stretch, timed);
         if (move.days || move.minutes || move.endMinutes) onDone(move);
       },
-      onPointerCancel: () => { start.current = undefined; setOffset(undefined); },
+      onPointerCancel: () => {
+        start.current = undefined;
+        setOffset(undefined);
+      },
     }),
     preview: (timed: boolean): CSSProperties | undefined => {
       if (!offset) return undefined;
       const move = moveOf(offset.x, offset.y, offset.stretch, timed);
-      if (offset.stretch && !timed) return { marginRight: 8 - (move.endMinutes ?? 0) / 1440 * columnWidth(), zIndex: 5 };
-      return offset.stretch ? { marginBottom: -(move.endMinutes ?? 0) * hour / 60 } : { translate: `${(move.days ?? 0) * columnWidth()}px ${(move.minutes ?? 0) * hour / 60}px`, zIndex: 5 };
+      if (offset.stretch && !timed)
+        return { marginRight: 8 - ((move.endMinutes ?? 0) / 1440) * columnWidth(), zIndex: 5 };
+      return offset.stretch
+        ? { marginBottom: (-(move.endMinutes ?? 0) * hour) / 60 }
+        : { translate: `${(move.days ?? 0) * columnWidth()}px ${((move.minutes ?? 0) * hour) / 60}px`, zIndex: 5 };
     },
   };
 }
@@ -81,7 +102,8 @@ function useDrag(hour: number, columnWidth: () => number, onDone: (move: GridMov
 /** The keys that move a block or a mark: arrows by a quarter of an hour or a day; Shift with up and down stretches a block. */
 function keyMove(key: KeyboardEvent, timed: boolean, stretchable: boolean): GridMove | undefined {
   const by = { ArrowUp: -15, ArrowDown: 15 } as Record<string, number>;
-  if (key.key in by && timed) return key.shiftKey && stretchable ? { endMinutes: by[key.key] } : { minutes: by[key.key] };
+  if (key.key in by && timed)
+    return key.shiftKey && stretchable ? { endMinutes: by[key.key] } : { minutes: by[key.key] };
   if (!timed && stretchable && key.shiftKey) {
     if (key.key === "ArrowLeft") return { endMinutes: -1440 };
     if (key.key === "ArrowRight") return { endMinutes: 1440 };
@@ -91,35 +113,109 @@ function keyMove(key: KeyboardEvent, timed: boolean, stretchable: boolean): Grid
   return undefined;
 }
 
-export function TodoBlock({ todo, span = false, style, hour, zone, columnWidth, short, onOpen, onComplete, onMove }: {
-  todo: Todo; span?: boolean; style: CSSProperties; hour: number; zone: TimeZoneId; columnWidth: () => number; short: boolean;
-  onOpen: () => void; onComplete: () => void; onMove: (move: GridMove) => void;
+export function TodoBlock({
+  todo,
+  span = false,
+  style,
+  hour,
+  zone,
+  columnWidth,
+  short,
+  onOpen,
+  onComplete,
+  onMove,
+}: {
+  todo: Todo;
+  span?: boolean;
+  style: CSSProperties;
+  hour: number;
+  zone: TimeZoneId;
+  columnWidth: () => number;
+  short: boolean;
+  onOpen: () => void;
+  onComplete: () => void;
+  onMove: (move: GridMove) => void;
 }) {
   const t = useT();
   const locale = useFormatLocale();
   const movable = todo.access !== "read";
   const drag = useDrag(hour, columnWidth, onMove, onOpen);
-  const start = timeText(todo.planned!.startAt, zone, locale), end = timeText(todo.planned!.endAt, zone, locale);
+  const start = timeText(todo.planned!.startAt, zone, locale),
+    end = timeText(todo.planned!.endAt, zone, locale);
   const done = todo.state === "done";
-  return <div className={`cal-task-block ${span ? "cal-task-span" : ""} ${short ? "short" : ""} ${done ? "done" : ""} ${todo.planned!.afterDue ? "late" : ""}`}
-    style={{ ...style, ...drag.preview(!span) }} {...(movable ? drag.handlers(!span) : {})}>
-    <button type="button" data-ring="true" className={`cal-block-ring ${done ? "done" : ""}`} disabled={!movable}
-      aria-label={t(done ? "calendar.tasks.markUncompletedNamed" : "calendar.tasks.markCompletedNamed", { title: todo.title })}
-      onPointerDown={(event) => event.stopPropagation()} onClick={onComplete}/>
-    <button type="button" className="cal-task-open" onClick={() => { if (!drag.wasDrag()) onOpen(); }}
-      aria-label={t(done ? "calendar.tasks.blockDone" : "calendar.tasks.block", { title: todo.title, start, end }) + (todo.planned!.afterDue ? `, ${t("calendar.tasks.afterDue")}` : "")}
-      aria-keyshortcuts={movable ? span ? "ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight" : "ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown" : undefined}
-      onKeyDown={(key) => { const move = movable && keyMove(key, !span, true); if (move) { key.preventDefault(); onMove(move); } }}>
-      <span className="cal-task-title">{todo.title}</span>
-      {!short && <span className="cal-event-time">{start} – {end}</span>}
-    </button>
-    {movable && <span className="cal-stretch" data-stretch="true" aria-hidden/>}
-  </div>;
+  return (
+    <div
+      className={`cal-task-block ${span ? "cal-task-span" : ""} ${short ? "short" : ""} ${done ? "done" : ""} ${todo.planned!.afterDue ? "late" : ""}`}
+      style={{ ...style, ...drag.preview(!span) }}
+      {...(movable ? drag.handlers(!span) : {})}
+    >
+      <button
+        type="button"
+        data-ring="true"
+        className={`cal-block-ring ${done ? "done" : ""}`}
+        disabled={!movable}
+        aria-label={t(done ? "calendar.tasks.markUncompletedNamed" : "calendar.tasks.markCompletedNamed", {
+          title: todo.title,
+        })}
+        onPointerDown={(event) => event.stopPropagation()}
+        onClick={onComplete}
+      />
+      <button
+        type="button"
+        className="cal-task-open"
+        onClick={() => {
+          if (!drag.wasDrag()) onOpen();
+        }}
+        aria-label={
+          t(done ? "calendar.tasks.blockDone" : "calendar.tasks.block", { title: todo.title, start, end }) +
+          (todo.planned!.afterDue ? `, ${t("calendar.tasks.afterDue")}` : "")
+        }
+        aria-keyshortcuts={
+          movable
+            ? span
+              ? "ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight"
+              : "ArrowUp ArrowDown ArrowLeft ArrowRight Shift+ArrowUp Shift+ArrowDown"
+            : undefined
+        }
+        onKeyDown={(key) => {
+          const move = movable && keyMove(key, !span, true);
+          if (move) {
+            key.preventDefault();
+            onMove(move);
+          }
+        }}
+      >
+        <span className="cal-task-title">{todo.title}</span>
+        {!short && (
+          <span className="cal-event-time">
+            {start} – {end}
+          </span>
+        )}
+      </button>
+      {movable && <span className="cal-stretch" data-stretch="true" aria-hidden />}
+    </div>
+  );
 }
 
 /** A Due mark: a chip in the all-day row (`timed` false), or a line at its time with the chip at its start. */
-export function DueMark({ todo, timed, style, hour, zone, columnWidth, onOpen, onMove }: {
-  todo: Todo; timed: boolean; style: CSSProperties; hour: number; zone: TimeZoneId; columnWidth: () => number; onOpen: () => void; onMove: (move: GridMove) => void;
+export function DueMark({
+  todo,
+  timed,
+  style,
+  hour,
+  zone,
+  columnWidth,
+  onOpen,
+  onMove,
+}: {
+  todo: Todo;
+  timed: boolean;
+  style: CSSProperties;
+  hour: number;
+  zone: TimeZoneId;
+  columnWidth: () => number;
+  onOpen: () => void;
+  onMove: (move: GridMove) => void;
 }) {
   const t = useT();
   const locale = useFormatLocale();
@@ -127,13 +223,33 @@ export function DueMark({ todo, timed, style, hour, zone, columnWidth, onOpen, o
   const drag = useDrag(hour, columnWidth, onMove, onOpen);
   const done = todo.state === "done";
   const when = timed && todo.due?.at ? timeText(todo.due.at, zone, locale) : t("calendar.allDay");
-  return <div className={`${timed ? "cal-due-line" : "cal-due"} ${done ? "done" : ""} ${todo.overdue ? "overdue" : ""}`}
-    style={{ ...style, ...drag.preview(timed) }} {...(movable ? drag.handlers(timed) : {})}>
-    <button type="button" className="cal-due-label" onClick={() => { if (!drag.wasDrag()) onOpen(); }}
-      aria-label={t(done ? "calendar.tasks.dueMarkDone" : "calendar.tasks.dueMark", { title: todo.title, when })}
-      aria-keyshortcuts={movable ? (timed ? "ArrowUp ArrowDown ArrowLeft ArrowRight" : "ArrowLeft ArrowRight") : undefined}
-      onKeyDown={(key) => { const move = movable && keyMove(key, timed, false); if (move) { key.preventDefault(); onMove(move); } }}>
-      <span className="cal-due-word">{t("calendar.tasks.dueWord")}</span>{todo.title}
-    </button>
-  </div>;
+  return (
+    <div
+      className={`${timed ? "cal-due-line" : "cal-due"} ${done ? "done" : ""} ${todo.overdue ? "overdue" : ""}`}
+      style={{ ...style, ...drag.preview(timed) }}
+      {...(movable ? drag.handlers(timed) : {})}
+    >
+      <button
+        type="button"
+        className="cal-due-label"
+        onClick={() => {
+          if (!drag.wasDrag()) onOpen();
+        }}
+        aria-label={t(done ? "calendar.tasks.dueMarkDone" : "calendar.tasks.dueMark", { title: todo.title, when })}
+        aria-keyshortcuts={
+          movable ? (timed ? "ArrowUp ArrowDown ArrowLeft ArrowRight" : "ArrowLeft ArrowRight") : undefined
+        }
+        onKeyDown={(key) => {
+          const move = movable && keyMove(key, timed, false);
+          if (move) {
+            key.preventDefault();
+            onMove(move);
+          }
+        }}
+      >
+        <span className="cal-due-word">{t("calendar.tasks.dueWord")}</span>
+        {todo.title}
+      </button>
+    </div>
+  );
 }

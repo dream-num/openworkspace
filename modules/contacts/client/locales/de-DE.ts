@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Adresszeilen",
   "contacts.admin.allOrg": "Gesamte Organisation",
   "contacts.admin.ask": "Meine Assistenz fragen",
-  "contacts.admin.askPrompt": "Hilf mir, freigegebene externe Kontakte zu ordnen. Frage nach der Liste und dem Personenkreis, prüfe auf Duplikate und zeige mir eine Vorschau. Füge erst nach meiner Bestätigung etwas hinzu.",
+  "contacts.admin.askPrompt":
+    "Hilf mir, freigegebene externe Kontakte zu ordnen. Frage nach der Liste und dem Personenkreis, prüfe auf Duplikate und zeige mir eine Vorschau. Füge erst nach meiner Bestätigung etwas hinzu.",
   "contacts.admin.contacts.external.name": "Kontakte",
   "contacts.admin.create": "Externen Kontakt hinzufügen",
   "contacts.admin.csv": "CSV importieren",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "Hinzugefügte Kontakte: {count}. Übersprungene Duplikate: {duplicates}.",
   "contacts.admin.csvFile": "CSV-Datei",
   "contacts.admin.csvInvalid": "Prüfen Sie CSV-Kopfzeilen, Kontaktdaten und Dateigröße und versuchen Sie es erneut.",
-  "contacts.admin.csvLimit": "Wählen Sie eine CSV-Datei aus Google Kontakte oder Outlook mit bis zu 500 Kontakten und höchstens 512 KiB. Prüfen Sie vor dem Import, wer die Kontakte sehen darf.",
+  "contacts.admin.csvLimit":
+    "Wählen Sie eine CSV-Datei aus Google Kontakte oder Outlook mit bis zu 500 Kontakten und höchstens 512 KiB. Prüfen Sie vor dem Import, wer die Kontakte sehen darf.",
   "contacts.admin.csvPreview": "Importvorschau",
-  "contacts.admin.csvSummary": "Hinzuzufügen: {count}. Zu überspringende Duplikate: {duplicates}. Bis zu fünf Einträge werden angezeigt.",
+  "contacts.admin.csvSummary":
+    "Hinzuzufügen: {count}. Zu überspringende Duplikate: {duplicates}. Bis zu fünf Einträge werden angezeigt.",
   "contacts.admin.delete": "Externen Kontakt löschen",
   "contacts.admin.deleteConfirm": "Geteilten externen Kontakt „{name}“ löschen?",
   "contacts.admin.deleted": "Geteilter externer Kontakt gelöscht.",
   "contacts.admin.departments": "Sichtbar für folgende Abteilungen (ohne Auswahl für die gesamte Organisation)",
   "contacts.admin.edit": "Externen Kontakt bearbeiten",
-  "contacts.admin.lead": "Verwalten Sie externe Kontakte (Lieferanten, Partner und Kunden), die der gesamten Organisation in PeoplePicker und Kontakte zur Verfügung stehen.",
+  "contacts.admin.lead":
+    "Verwalten Sie externe Kontakte (Lieferanten, Partner und Kunden), die der gesamten Organisation in PeoplePicker und Kontakte zur Verfügung stehen.",
   "contacts.admin.moreContacts": "Weitere Kontakte laden",
   "contacts.admin.saved": "Geteilter externer Kontakt gespeichert.",
   "contacts.admin.title": "Freigegebene externe Kontakte",
@@ -38,7 +42,8 @@ export default {
   "contacts.cancel": "Abbrechen",
   "contacts.carddav.copied": "URL kopiert",
   "contacts.carddav.copy": "URL kopieren",
-  "contacts.carddav.lead": "Verbinden Sie Apple Kontakte, Thunderbird oder DAVx⁵ für Android, um Ihre persönlichen Kontakte zu synchronisieren.",
+  "contacts.carddav.lead":
+    "Verbinden Sie Apple Kontakte, Thunderbird oder DAVx⁵ für Android, um Ihre persönlichen Kontakte zu synchronisieren.",
   "contacts.carddav.title": "CardDAV-Synchronisierung",
   "contacts.carddav.url": "URL des CardDAV-Servers",
   "contacts.carddavSource": "CardDAV",
@@ -69,7 +74,8 @@ export default {
   "contacts.directory.empty": "Keine Mitglieder im Verzeichnis gefunden",
   "contacts.directory.group": "Gruppe",
   "contacts.directory.includeDescendants": "und Unterabteilungen",
-  "contacts.directory.restricted": "Ihre Administration hat die Verzeichnisansicht auf die für Sie freigegebenen Abteilungen beschränkt.",
+  "contacts.directory.restricted":
+    "Ihre Administration hat die Verzeichnisansicht auf die für Sie freigegebenen Abteilungen beschränkt.",
   "contacts.directory.title": "Verzeichnis",
   "contacts.discard": "Änderungen verwerfen",
   "contacts.discardTitle": "Nicht gespeicherte Änderungen verwerfen?",
@@ -113,7 +119,8 @@ export default {
   "contacts.importFormatCsv": "Google / Outlook CSV",
   "contacts.importFormatVcard": "vCard (.vcf)",
   "contacts.imported": "Importiert: {created}. Bereits in Ihren Kontakten: {existing}.",
-  "contacts.importedCsv": "Aus CSV importiert: {created}. Bereits vorhanden: {existing}. Erstellte Labels: {labelsCreated}.",
+  "contacts.importedCsv":
+    "Aus CSV importiert: {created}. Bereits vorhanden: {existing}. Erstellte Labels: {labelsCreated}.",
   "contacts.jobTitle": "Position",
   "contacts.keepEditing": "Weiter bearbeiten",
   "contacts.labels.assign": "Labels",
@@ -132,7 +139,8 @@ export default {
   "contacts.match": "Übereinstimmende Felder: {fields}",
   "contacts.merge": "Kontakte zusammenführen",
   "contacts.mergeAll": "Alle zusammenführen",
-  "contacts.mergeConfirm": "{name} behalten und {duplicate} in diesen Eintrag integrieren? Die Kontaktdaten und Quellen beider Einträge bleiben erhalten.",
+  "contacts.mergeConfirm":
+    "{name} behalten und {duplicate} in diesen Eintrag integrieren? Die Kontaktdaten und Quellen beider Einträge bleiben erhalten.",
   "contacts.mergeFix.empty": "Keine doppelten Kontakte gefunden.",
   "contacts.mergeFix.merge": "Zusammenführen",
   "contacts.mergeFix.title": "Zusammenführen und korrigieren",
@@ -165,7 +173,8 @@ export default {
   "contacts.preview": "Kontaktkarte von {name} anzeigen",
   "contacts.print": "Drucken",
   "contacts.purge": "Endgültig löschen",
-  "contacts.purgeConfirm": "Ausgewählte Kontakte ({count}) endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
+  "contacts.purgeConfirm":
+    "Ausgewählte Kontakte ({count}) endgültig löschen? Dies kann nicht rückgängig gemacht werden.",
   "contacts.purged": "Kontakte endgültig gelöscht.",
   "contacts.quickLookup.label": "Schnellsuche im gesamten Arbeitsbereich",
   "contacts.quickLookup.placeholder": "Zu Person, Kontakt, externem Kontakt oder Label springen…",
@@ -195,11 +204,12 @@ export default {
   "contacts.title": "Meine Kontakte",
   "contacts.titleCompany": "Position und Unternehmen",
   "contacts.trash": "Papierkorb",
-  "contacts.trashConfirm": "Ausgewählte Kontakte ({count}) in den Papierkorb verschieben? Sie können sie 30 Tage lang wiederherstellen.",
+  "contacts.trashConfirm":
+    "Ausgewählte Kontakte ({count}) in den Papierkorb verschieben? Sie können sie 30 Tage lang wiederherstellen.",
   "contacts.trashEmpty": "Der Papierkorb ist leer",
   "contacts.unavailable": "Diese Aktion erfordert einen aktivierten Dienst und einen erreichbaren Empfänger.",
   "contacts.undo": "Rückgängig",
   "contacts.vcard": "Importierte vCard",
   "contacts.video": "Video",
-  "contacts.year": "Jahr (optional)"
+  "contacts.year": "Jahr (optional)",
 };

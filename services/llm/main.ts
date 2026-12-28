@@ -25,7 +25,8 @@ if (args.includes("--catalog")) {
     ids.push(arg);
   }
   const directory = directoryArg ?? process.env.WORKSPACE_LLM_DIRECTORY?.trim();
-  if (!directory || directory.includes("\0")) throw new Error("Set the private model directory with --directory or WORKSPACE_LLM_DIRECTORY.");
+  if (!directory || directory.includes("\0"))
+    throw new Error("Set the private model directory with --directory or WORKSPACE_LLM_DIRECTORY.");
   const provenance = await fetchCatalogModels(directory, ids.length ? { ids } : {});
   console.log(JSON.stringify(provenance, null, 2));
 } else {
@@ -53,7 +54,7 @@ async function start(directory: string, key: string) {
   async function stop() {
     if (closing) return;
     closing = true;
-    await new Promise<void>(resolve => server.close(() => resolve()));
+    await new Promise<void>((resolve) => server.close(() => resolve()));
     await models.close();
     if (process.connected) process.disconnect();
   }

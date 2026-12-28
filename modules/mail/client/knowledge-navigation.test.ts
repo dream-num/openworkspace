@@ -45,7 +45,9 @@ test("mailPart navigation builds, parses, and dispatches mail paragraph anchor U
 
   // openMailPartAnchor invokes registered listeners and returns the canonical href.
   const seen: string[] = [];
-  const stop = registerMailPassageNavigation((_target, targetHref) => { seen.push(targetHref); });
+  const stop = registerMailPassageNavigation((_target, targetHref) => {
+    seen.push(targetHref);
+  });
   try {
     const opened = openMailPartAnchor(anchor, { revision: "rev-7" });
     assert.equal(opened, href);
@@ -56,7 +58,8 @@ test("mailPart navigation builds, parses, and dispatches mail paragraph anchor U
 });
 
 test("parseMailPartRoute preserves literal '?' in query values and survives malformed percent-encoding", () => {
-  const questionRoute = "#/mail/message/msg-q?mailbox=alice@openworkspace.test&part=text%2Fplain&offset=12&quote=Why?+Really?&revision=r1";
+  const questionRoute =
+    "#/mail/message/msg-q?mailbox=alice@openworkspace.test&part=text%2Fplain&offset=12&quote=Why?+Really?&revision=r1";
   const parsedQuestion = parseMailPartRoute(questionRoute);
   assert.equal(parsedQuestion.mailbox, "alice@openworkspace.test");
   assert.equal(parsedQuestion.message, "msg-q");
@@ -76,17 +79,28 @@ test("resolveMailPartTarget falls through to mail.anchor.resolve when passageId 
   const originalFetch = globalThis.fetch;
   const originalResolve = mailApi.resolveAnchor;
   let resolveCalls = 0;
-  globalThis.fetch = (async () => new Response(JSON.stringify({ error: { code: "not_found", message: "Not found." } }), {
-    status: 404,
-    headers: { "content-type": "application/json" },
-  })) as typeof fetch;
+  globalThis.fetch = (async () =>
+    new Response(JSON.stringify({ error: { code: "not_found", message: "Not found." } }), {
+      status: 404,
+      headers: { "content-type": "application/json" },
+    })) as typeof fetch;
   mailApi.resolveAnchor = async (input) => {
     resolveCalls++;
     return {
       status: "unavailable",
       pinned: {
-        resource: { workspace: "default", type: MAIL_MESSAGE_RESOURCE, id: JSON.stringify([input.mailbox, input.message]) },
-        anchor: { kind: "mailPart", mailboxId: input.mailbox, messageId: input.message, mimePart: input.mimePart, startOffset: input.startOffset },
+        resource: {
+          workspace: "default",
+          type: MAIL_MESSAGE_RESOURCE,
+          id: JSON.stringify([input.mailbox, input.message]),
+        },
+        anchor: {
+          kind: "mailPart",
+          mailboxId: input.mailbox,
+          messageId: input.message,
+          mimePart: input.mimePart,
+          startOffset: input.startOffset,
+        },
       },
       reason: "deleted",
       unavailableReason: "deleted",

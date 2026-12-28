@@ -11,8 +11,8 @@ import {
   startWorkspaceSoundLoop,
   subscribeSoundChannel,
   warmSoundEngine,
-  type WorkspaceSoundId,
 } from "./sound.ts";
+import type { WorkspaceSoundId } from "./sound.ts";
 
 function installFakeAudio(initialState: AudioContextState = "running") {
   const startedFrequencies: number[] = [];
@@ -62,11 +62,17 @@ function installFakeAudio(initialState: AudioContextState = "running") {
         type: "sine",
         detune: { value: 0 },
         frequency: {
-          setValueAtTime(value: number) { freq = value; },
+          setValueAtTime(value: number) {
+            freq = value;
+          },
           exponentialRampToValueAtTime() {},
         },
-        connect() { return {}; },
-        start() { startedFrequencies.push(freq); },
+        connect() {
+          return {};
+        },
+        start() {
+          startedFrequencies.push(freq);
+        },
         stop() {},
       };
     }
@@ -79,8 +85,12 @@ function installFakeAudio(initialState: AudioContextState = "running") {
   const values: Record<string, string> = {};
   host.localStorage = {
     getItem: (key: string) => values[key] ?? null,
-    setItem: (key: string, value: string) => { values[key] = value; },
-    removeItem: (key: string) => { delete values[key]; },
+    setItem: (key: string, value: string) => {
+      values[key] = value;
+    },
+    removeItem: (key: string) => {
+      delete values[key];
+    },
   };
   resetSoundEngineForTest();
   return {
@@ -108,10 +118,20 @@ describe("client-core sound engine", () => {
     cleanup = fake.restore;
 
     const allIds: WorkspaceSoundId[] = [
-      "voice-start", "voice-send", "voice-cancel",
-      "call-ring", "call-ringback", "call-join", "call-leave",
-      "call-peer-join", "call-peer-leave", "call-hand", "call-knock",
-      "call-chat", "call-record-start", "call-record-stop",
+      "voice-start",
+      "voice-send",
+      "voice-cancel",
+      "call-ring",
+      "call-ringback",
+      "call-join",
+      "call-leave",
+      "call-peer-join",
+      "call-peer-leave",
+      "call-hand",
+      "call-knock",
+      "call-chat",
+      "call-record-start",
+      "call-record-stop",
     ];
     for (const id of allIds) {
       fake.startedFrequencies.length = 0;
@@ -127,7 +147,9 @@ describe("client-core sound engine", () => {
     cleanup = fake.restore;
 
     let meetNotified = 0;
-    const unsub = subscribeSoundChannel("meet", () => { meetNotified++; });
+    const unsub = subscribeSoundChannel("meet", () => {
+      meetNotified++;
+    });
 
     setSoundChannelEnabled("meet", false);
     assert.equal(isSoundChannelEnabled("meet"), false);

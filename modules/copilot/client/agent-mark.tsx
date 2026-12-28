@@ -1,9 +1,9 @@
-import { useLayoutEffect, useSyncExternalStore } from "react";
-import { closePanel, useOpenPanel } from "@open-workspace/client-core/panels";
 import type { AppMarkProps, IdentityProps, RequestIdentityProps } from "@open-workspace/client-core/apps";
+import { closePanel, useOpenPanel } from "@open-workspace/client-core/panels";
 import { UserText } from "@open-workspace/client-core/text";
-import { AgentFaceView } from "./face";
+import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useAgent } from "./agent-store";
+import { AgentFaceView } from "./face";
 
 export function PersonalIdentity({ children }: IdentityProps) {
   const { agent } = useAgent();
@@ -27,19 +27,39 @@ export function PanelIdentity(props: IdentityProps) {
   useLayoutEffect(() => {
     if (agentPage && panel === "copilot") closePanel();
   }, [agentPage, panel]);
-  return agentPage ? null : <PersonalIdentity {...props}/>;
+  return agentPage ? null : <PersonalIdentity {...props} />;
 }
 
 export function PersonalAgentMark({ size, state, menu }: AppMarkProps) {
   const { agent } = useAgent();
-  return agent && <AgentFaceView face={agent.face} seed={agent.id} size={size} state={state} menu={menu} still={agent.state === "suspended"} label={agent.label}/>;
+  return (
+    agent && (
+      <AgentFaceView
+        face={agent.face}
+        seed={agent.id}
+        size={size}
+        state={state}
+        menu={menu}
+        still={agent.state === "suspended"}
+        label={agent.label}
+      />
+    )
+  );
 }
 
 export function PersonalRequestIdentity({ request, children }: RequestIdentityProps) {
-  return <PersonalIdentity>{agent => {
-    if (!agent || !request.app || request.app.client !== `agent:${agent.id}`) return children(request);
-    return children({ ...request, app: { ...request.app, name: agent.name } }, <>
-      <PersonalAgentMark size={32} state={request.state === "waiting" ? "waiting" : "idle"}/><UserText>{agent.name}</UserText>
-    </>);
-  }}</PersonalIdentity>;
+  return (
+    <PersonalIdentity>
+      {(agent) => {
+        if (!agent || !request.app || request.app.client !== `agent:${agent.id}`) return children(request);
+        return children(
+          { ...request, app: { ...request.app, name: agent.name } },
+          <>
+            <PersonalAgentMark size={32} state={request.state === "waiting" ? "waiting" : "idle"} />
+            <UserText>{agent.name}</UserText>
+          </>,
+        );
+      }}
+    </PersonalIdentity>
+  );
 }

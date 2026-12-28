@@ -1,4 +1,5 @@
-import { CommandType, ICommandService, IUniverInstanceService, UniverInstanceType, type DocumentDataModel, type Injector } from "@univerjs/core";
+import { CommandType, ICommandService, IUniverInstanceService, UniverInstanceType } from "@univerjs/core";
+import type { DocumentDataModel, Injector } from "@univerjs/core";
 import { DocSkeletonManagerService } from "@univerjs/docs";
 import {
   DocBackScrollRenderController,
@@ -6,9 +7,10 @@ import {
   TEXT_RANGE_LAYER_INDEX,
   findDocRangeNodePositions,
   getTextRangeFromCharIndex,
-  type TextRange,
 } from "@univerjs/docs-ui";
-import { IRenderManagerService, Path, type Documents } from "@univerjs/engine-render";
+import type { TextRange } from "@univerjs/docs-ui";
+import { IRenderManagerService, Path } from "@univerjs/engine-render";
+import type { Documents } from "@univerjs/engine-render";
 
 export type ProofreadCategory = "grammar" | "spelling" | "punctuation" | "clarity";
 
@@ -139,7 +141,8 @@ export function createDocProofreadRenderer(unitId: string, injector: Injector): 
     const located = locateProofreadRanges(readDataStream(), currentItems);
 
     for (const item of located) {
-      if (item.startOffset === undefined || item.endOffset === undefined || item.endOffset <= item.startOffset) continue;
+      if (item.startOffset === undefined || item.endOffset === undefined || item.endOffset <= item.startOffset)
+        continue;
       const isSpelling = item.category === "spelling";
       const isActive = item.id === currentActiveId;
       const strokeColor = isSpelling ? SPELLING_WAVE_COLOR : GRAMMAR_WAVE_COLOR;
@@ -170,7 +173,13 @@ export function createDocProofreadRenderer(unitId: string, injector: Injector): 
 
       // 2. Draw crisp wavy underline under every wrapped line segment of this character range.
       try {
-        const positions = findDocRangeNodePositions(skeleton, item.startOffset, Math.max(item.startOffset, item.endOffset - 1), "", -1);
+        const positions = findDocRangeNodePositions(
+          skeleton,
+          item.startOffset,
+          Math.max(item.startOffset, item.endOffset - 1),
+          "",
+          -1,
+        );
         if (!positions) continue;
         const { contentBoxPointGroup } = converter.getRangePointData(positions.startPosition, positions.endPosition);
         contentBoxPointGroup.forEach((polygon, lineIdx) => {

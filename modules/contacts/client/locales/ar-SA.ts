@@ -7,7 +7,8 @@ export default {
   "contacts.address": "أسطر العنوان",
   "contacts.admin.allOrg": "المؤسسة بأكملها",
   "contacts.admin.ask": "سؤال مساعدي",
-  "contacts.admin.askPrompt": "ساعدني في تنظيم جهات الاتصال الخارجية المشتركة. اطلب القائمة وحدّد معي من يمكنه الاطّلاع عليها، ثم تحقّق من التكرارات واعرض معاينة. انتظر تأكيدي قبل إضافة أي شيء.",
+  "contacts.admin.askPrompt":
+    "ساعدني في تنظيم جهات الاتصال الخارجية المشتركة. اطلب القائمة وحدّد معي من يمكنه الاطّلاع عليها، ثم تحقّق من التكرارات واعرض معاينة. انتظر تأكيدي قبل إضافة أي شيء.",
   "contacts.admin.contacts.external.name": "جهات الاتصال",
   "contacts.admin.create": "إضافة جهة اتصال خارجية",
   "contacts.admin.csv": "استيراد CSV",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "تمت إضافة {count} من جهات الاتصال وتخطّي {duplicates} من التكرارات.",
   "contacts.admin.csvFile": "ملف CSV",
   "contacts.admin.csvInvalid": "تحقّق من عناوين أعمدة CSV وبيانات جهات الاتصال وحجم الملف، ثم أعد المحاولة.",
-  "contacts.admin.csvLimit": "اختر ملف CSV من جهات اتصال Google أو Outlook يضم ما يصل إلى 500 جهة اتصال وحجمه 512 KiB كحد أقصى. تأكّد ممّن يمكنه الاطّلاع عليها قبل الاستيراد.",
+  "contacts.admin.csvLimit":
+    "اختر ملف CSV من جهات اتصال Google أو Outlook يضم ما يصل إلى 500 جهة اتصال وحجمه 512 KiB كحد أقصى. تأكّد ممّن يمكنه الاطّلاع عليها قبل الاستيراد.",
   "contacts.admin.csvPreview": "معاينة الاستيراد",
-  "contacts.admin.csvSummary": "عدد جهات الاتصال المراد إضافتها: {count}. التكرارات التي ستُتخطى: {duplicates}. تظهر خمسة إدخالات كحد أقصى.",
+  "contacts.admin.csvSummary":
+    "عدد جهات الاتصال المراد إضافتها: {count}. التكرارات التي ستُتخطى: {duplicates}. تظهر خمسة إدخالات كحد أقصى.",
   "contacts.admin.delete": "حذف جهة اتصال خارجية",
   "contacts.admin.deleteConfirm": "هل تريد حذف جهة الاتصال الخارجية المشتركة «{name}»؟",
   "contacts.admin.deleted": "تم حذف جهة الاتصال الخارجية المشتركة.",
   "contacts.admin.departments": "الأقسام التي يمكنها العرض (اتركها بلا تحديد للمؤسسة بأكملها)",
   "contacts.admin.edit": "تعديل جهة اتصال خارجية",
-  "contacts.admin.lead": "إدارة جهات الاتصال الخارجية (المورّدين والشركاء والعملاء) المتاحة للمؤسسة بأكملها في PeoplePicker وجهات الاتصال.",
+  "contacts.admin.lead":
+    "إدارة جهات الاتصال الخارجية (المورّدين والشركاء والعملاء) المتاحة للمؤسسة بأكملها في PeoplePicker وجهات الاتصال.",
   "contacts.admin.moreContacts": "تحميل المزيد من جهات الاتصال",
   "contacts.admin.saved": "تم حفظ جهة الاتصال الخارجية المشتركة.",
   "contacts.admin.title": "جهات الاتصال الخارجية المشتركة",
@@ -132,7 +136,8 @@ export default {
   "contacts.match": "الحقول المتطابقة: {fields}",
   "contacts.merge": "دمج جهات الاتصال",
   "contacts.mergeAll": "دمج الكل",
-  "contacts.mergeConfirm": "هل تريد الاحتفاظ بجهة الاتصال {name} ودمج {duplicate} معها؟ ستُحفظ بيانات جهتي الاتصال ومصادرهما.",
+  "contacts.mergeConfirm":
+    "هل تريد الاحتفاظ بجهة الاتصال {name} ودمج {duplicate} معها؟ ستُحفظ بيانات جهتي الاتصال ومصادرهما.",
   "contacts.mergeFix.empty": "لم يتم العثور على جهات اتصال مكررة.",
   "contacts.mergeFix.merge": "دمج",
   "contacts.mergeFix.title": "دمج وإصلاح",
@@ -201,5 +206,5 @@ export default {
   "contacts.undo": "تراجع",
   "contacts.vcard": "بطاقة vCard المستوردة",
   "contacts.video": "الفيديو",
-  "contacts.year": "السنة (اختياري)"
+  "contacts.year": "السنة (اختياري)",
 };

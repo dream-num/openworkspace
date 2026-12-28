@@ -5,8 +5,8 @@ import {
   setSoundChannelEnabled,
   subscribeSoundChannel,
   warmSoundEngine,
-  type WorkspaceSoundId,
 } from "@open-workspace/client-core/sound";
+import type { WorkspaceSoundId } from "@open-workspace/client-core/sound";
 
 /*
  * Copilot quick voice summon acoustic cues, backed by the shared client-core Web Audio

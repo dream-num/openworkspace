@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "مسوّدة",
   "office.menu.view.watermark.name": "اسم الملف",
   "office.menu.view.watermark.none": "بدون علامة مائية",
-  "office.menu.view.zoom": "تكبير وتصغير"
+  "office.menu.view.zoom": "تكبير وتصغير",
 };

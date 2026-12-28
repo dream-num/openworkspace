@@ -1,4 +1,14 @@
-import { addDays, addMonths, calendarDays, daysBetween, instant, parsePlainDate, plainDate, weekDayOf, type WeekDay } from "@open-workspace/intl/time";
+import {
+  addDays,
+  addMonths,
+  calendarDays,
+  daysBetween,
+  instant,
+  parsePlainDate,
+  plainDate,
+  weekDayOf,
+} from "@open-workspace/intl/time";
+import type { WeekDay } from "@open-workspace/intl/time";
 
 // Use whole local weeks, including the days of adjacent months shown in the grid.
 // Local midnights need not be 24 hours apart.
@@ -12,7 +22,9 @@ export function projectMonth(zone: string, firstDay: WeekDay, offset: number, no
     return { date, start: dates.start(date), end: dates.end(date) };
   });
   return {
-    today: dates.today, month, days,
+    today: dates.today,
+    month,
+    days,
     range: { from: instant(days[0].start), to: instant(days[count - 1].end), timeZone: zone },
   };
 }
@@ -25,7 +37,7 @@ export function scheduleSpan(item: { start?: number; end?: number }, days: Proje
   const start = item.start;
   const end = Math.max(item.end ?? start, start + 1);
   if (end <= days[0].start || start >= days[days.length - 1].end) return;
-  const first = days.findIndex(day => start < day.end);
+  const first = days.findIndex((day) => start < day.end);
   let last = days.length - 1;
   while (last > first && days[last].start >= end) last--;
   return { first, last, continued: start < days[0].start, continues: end > days[days.length - 1].end };
@@ -38,26 +50,38 @@ export function onProjectDay(item: { start?: number; end?: number }, day: { star
 
 /** Split only at week boundaries. Keep a free lane for the entire visible
  * segment, or count it in the overflow for each affected day. */
-export function monthLanes<T extends { start?: number; end?: number }>(items: T[], days: ProjectMonthGrid["days"], lanes: number) {
+export function monthLanes<T extends { start?: number; end?: number }>(
+  items: T[],
+  days: ProjectMonthGrid["days"],
+  lanes: number,
+) {
   const dates = days.map(() => ({ entries: [] as T[], hidden: 0 }));
   const weeks = Array.from({ length: days.length / 7 }, () => ({
     occupied: Array<number>(lanes).fill(-1),
     bars: [] as { item: T; first: number; last: number; lane: number; continued: boolean; continues: boolean }[],
   }));
-  const spans = items.flatMap(item => {
-    const span = scheduleSpan(item, days);
-    return span ? [{ item, ...span }] : [];
-  }).sort((a, b) => a.first - b.first || b.last - a.last);
+  const spans = items
+    .flatMap((item) => {
+      const span = scheduleSpan(item, days);
+      return span ? [{ item, ...span }] : [];
+    })
+    .sort((a, b) => a.first - b.first || b.last - a.last);
   for (const span of spans) {
     for (let first = span.first; first <= span.last;) {
       const index = Math.floor(first / 7);
       const week = weeks[index];
       const last = Math.min(span.last, index * 7 + 6);
-      const lane = week.occupied.findIndex(end => end < first);
+      const lane = week.occupied.findIndex((end) => end < first);
       if (lane >= 0) {
         week.occupied[lane] = last;
-        week.bars.push({ item: span.item, first, last, lane,
-          continued: span.continued || first > span.first, continues: span.continues || last < span.last });
+        week.bars.push({
+          item: span.item,
+          first,
+          last,
+          lane,
+          continued: span.continued || first > span.first,
+          continues: span.continues || last < span.last,
+        });
       }
       for (let day = first; day <= last; day++) {
         dates[day].entries.push(span.item);
@@ -71,14 +95,21 @@ export function monthLanes<T extends { start?: number; end?: number }>(items: T[
 
 // The axis is civil-date arithmetic. Never allocate one cell per day of a
 // long-running project, and never divide elapsed milliseconds by 24 hours.
-export function projectTimeline(zone: string, today: string, items: readonly { start?: number; end?: number }[], dates: readonly string[]) {
+export function projectTimeline(
+  zone: string,
+  today: string,
+  items: readonly { start?: number; end?: number }[],
+  dates: readonly string[],
+) {
   const clock = calendarDays(zone);
-  let first = "", last = "";
+  let first = "",
+    last = "";
   function include(date: string) {
     if (!first || date < first) first = date;
     if (!last || date > last) last = date;
   }
-  let start = Infinity, finish = -Infinity;
+  let start = Infinity,
+    finish = -Infinity;
   for (const row of items) {
     if (row.start === undefined) continue;
     start = Math.min(start, row.start);
@@ -101,8 +132,17 @@ export function projectTimeline(zone: string, today: string, items: readonly { s
     if (a >= length || b < 0) return;
     return { first: Math.max(0, a), last: Math.min(length - 1, b), continued: a < 0, continues: b >= length };
   }
-  return { origin, length, first: index(first), last: index(last), today: index(today), index, dateAt, span,
-    startAt: (index: number) => clock.start(dateAt(index)) };
+  return {
+    origin,
+    length,
+    first: index(first),
+    last: index(last),
+    today: index(today),
+    index,
+    dateAt,
+    span,
+    startAt: (index: number) => clock.start(dateAt(index)),
+  };
 }
 
 export function timelineWindow(left: number, width: number, scale: number, count: number) {
@@ -113,8 +153,12 @@ export function timelineWindow(left: number, width: number, scale: number, count
 }
 
 /** Use the unobscured timeline, without the extra columns rendered for scrolling. */
-export function timelineEdge(span: { first: number; last: number }, viewport: { left: number; width: number },
-  scale: number, point: boolean) {
+export function timelineEdge(
+  span: { first: number; last: number },
+  viewport: { left: number; width: number },
+  scale: number,
+  point: boolean,
+) {
   if (!viewport.width) return;
   // Due dates occupy a 12px square rotated around the middle of a day.
   const center = (span.first + 0.5) * scale;

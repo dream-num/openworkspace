@@ -1,11 +1,15 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import {
+  defaultDisclosurePolicy,
+  effectiveDisclosurePolicy,
+  hasExplicitAiDisclosureText,
+} from "@open-workspace/core/ai-disclosure";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { defaultDisclosurePolicy, effectiveDisclosurePolicy, hasExplicitAiDisclosureText } from "@open-workspace/core/ai-disclosure";
+import type { MailProvider, OutgoingMessage } from "@open-workspace/mail-contracts";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
 import { memoryMail } from "./memory.ts";
-import type { MailProvider, OutgoingMessage } from "@open-workspace/mail-contracts";
 import { createMail } from "./service.ts";
 import { mailSettingsOf } from "./settings.ts";
 
@@ -18,26 +22,29 @@ import { mailSettingsOf } from "./settings.ts";
 
 test("Mail disclosure distinguishes human vs AI outbound and inbound messages cleanly", async () => {
   const sent: OutgoingMessage[] = [];
-  const inboxMessages = new Map<string, {
-    id: string;
-    threadId: string;
-    from: string;
-    to: string[];
-    cc: string[];
-    bcc: string[];
-    replyTo: string[];
-    subject: string;
-    date: string;
-    text: string;
-    html?: string;
-    attachments: [];
-    inReplyTo: string[];
-    references: string[];
-    read: boolean;
-    flagged: boolean;
-    draft: boolean;
-    folders: ["inbox"];
-  }>([
+  const inboxMessages = new Map<
+    string,
+    {
+      id: string;
+      threadId: string;
+      from: string;
+      to: string[];
+      cc: string[];
+      bcc: string[];
+      replyTo: string[];
+      subject: string;
+      date: string;
+      text: string;
+      html?: string;
+      attachments: [];
+      inReplyTo: string[];
+      references: string[];
+      read: boolean;
+      flagged: boolean;
+      draft: boolean;
+      folders: ["inbox"];
+    }
+  >([
     [
       "msg-human",
       {
@@ -89,12 +96,25 @@ test("Mail disclosure distinguishes human vs AI outbound and inbound messages cl
   const provider: MailProvider = {
     kind: "native",
     abilities: {
-      send: true, reply: true, forward: true, drafts: true, search: true,
-      read: true, folders: true, labels: true, attachments: true, original: false,
-      flags: true, push: false,
+      send: true,
+      reply: true,
+      forward: true,
+      drafts: true,
+      search: true,
+      read: true,
+      folders: true,
+      labels: true,
+      attachments: true,
+      original: false,
+      flags: true,
+      push: false,
     },
-    async ready() { return { ready: true }; },
-    async list() { return { items: [], total: 0 }; },
+    async ready() {
+      return { ready: true };
+    },
+    async list() {
+      return { items: [], total: 0 };
+    },
     async thread(_workspace: string, _access: unknown, id: string) {
       const msg = inboxMessages.get(id);
       if (!msg) throw new Error("not found");
@@ -102,19 +122,35 @@ test("Mail disclosure distinguishes human vs AI outbound and inbound messages cl
     },
     async send(_workspace: string, _access: unknown, message: OutgoingMessage) {
       sent.push(message);
-      return { id: `m-${sent.length}`, state: "sent", recipients: message.to.map((address: string) => ({ address, state: "accepted" })) };
+      return {
+        id: `m-${sent.length}`,
+        state: "sent",
+        recipients: message.to.map((address: string) => ({ address, state: "accepted" })),
+      };
     },
-    async saveDraft() { throw new Error("unused"); },
+    async saveDraft() {
+      throw new Error("unused");
+    },
     async removeDraft() {},
     async move() {},
     async flags() {},
-    async labels() { return []; },
-    async createLabel() { throw new Error("unused"); },
-    async renameLabel() { throw new Error("unused"); },
+    async labels() {
+      return [];
+    },
+    async createLabel() {
+      throw new Error("unused");
+    },
+    async renameLabel() {
+      throw new Error("unused");
+    },
     async deleteLabel() {},
     async setLabels() {},
-    async download() { return new Uint8Array(0); },
-    async mailboxes() { return [{ id: "mb-1", address: "ada@example.com", name: "Ada" }]; },
+    async download() {
+      return new Uint8Array(0);
+    },
+    async mailboxes() {
+      return [{ id: "mb-1", address: "ada@example.com", name: "Ada" }];
+    },
   } as unknown as MailProvider;
 
   const customLabel = `AI <img src=x onerror="alert('xss')"> & Co`;
@@ -129,11 +165,18 @@ test("Mail disclosure distinguishes human vs AI outbound and inbound messages cl
     "jp-tokyo",
   );
   const aiDisclosure = {
-    async effectivePolicy() { return policy; },
-    async recordDisclosure(entry: unknown) { return entry as never; },
+    async effectivePolicy() {
+      return policy;
+    },
+    async recordDisclosure(entry: unknown) {
+      return entry as never;
+    },
   } as unknown as AiDisclosurePort;
 
-  const values: Record<string, ConfigValue> = { "mail.native.mode": "connected", "mail.native.url": "http://127.0.0.1:9" };
+  const values: Record<string, ConfigValue> = {
+    "mail.native.mode": "connected",
+    "mail.native.url": "http://127.0.0.1:9",
+  };
   const settings = mailSettingsOf({
     value: async <T extends ConfigValue>(key: string) => values[key] as T | undefined,
     secret: async () => "secret",
@@ -148,7 +191,12 @@ test("Mail disclosure distinguishes human vs AI outbound and inbound messages cl
     createdAt: 1,
   });
 
-  const mail = createMail({ settings, repository, provider: provider as Parameters<typeof createMail>[0]["provider"], aiDisclosure });
+  const mail = createMail({
+    settings,
+    repository,
+    provider: provider as Parameters<typeof createMail>[0]["provider"],
+    aiDisclosure,
+  });
 
   const humanCtx: ExecutionContext = {
     workspace: "default",
@@ -200,5 +248,9 @@ test("Mail disclosure distinguishes human vs AI outbound and inbound messages cl
   assert.equal(humanThread.messages[0].aiGenerated, undefined, "Ordinary human email must NOT be marked aiGenerated");
 
   const aiThread = await mail.thread(humanCtx, { mailbox: "ada@example.com", message: "msg-ai" });
-  assert.equal(aiThread.messages[0].aiGenerated, true, "Email with data-ai-disclosure HTML banner MUST be marked aiGenerated");
+  assert.equal(
+    aiThread.messages[0].aiGenerated,
+    true,
+    "Email with data-ai-disclosure HTML banner MUST be marked aiGenerated",
+  );
 });

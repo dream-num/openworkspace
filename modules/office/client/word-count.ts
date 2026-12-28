@@ -21,10 +21,10 @@ const IDEOGRAPHS = /[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\uf900-\ufaff]/g;
 export function countText(raw: string): TextCounts {
   // Replace control characters (paragraph breaks, table/custom block tokens) with a word-boundary separator,
   // while keeping visible spaces separate so "Characters" excludes control markers and line endings.
-  const withoutControls = raw.replace(/[\u0000-\u001f]/g, "\n");
+  const withoutControls = raw.replace(/[^\x20-\uffff]/g, "\n");
   const forWords = withoutControls.replace(/\n/g, " ");
-  const words = (forWords.match(IDEOGRAPHS)?.length ?? 0)
-    + forWords.replace(IDEOGRAPHS, " ").split(/\s+/).filter(Boolean).length;
+  const words =
+    (forWords.match(IDEOGRAPHS)?.length ?? 0) + forWords.replace(IDEOGRAPHS, " ").split(/\s+/).filter(Boolean).length;
   const visible = withoutControls.replace(/\n/g, "");
   const characters = Array.from(visible).length;
   const charactersExcludingSpaces = Array.from(visible.replace(/\s/g, "")).length;

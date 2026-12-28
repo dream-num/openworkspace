@@ -3,11 +3,14 @@ import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { KnowledgeSearchPage, LocalSearchStatus } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { KNOWLEDGE_REPOSITORY, type KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { KNOWLEDGE_REPOSITORY } from "@open-workspace/knowledge-server/repository";
+import type { KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
 import { accountsServer } from "./testing.ts";
 
@@ -20,16 +23,28 @@ async function fixture(t: TestContext, database: "sqlite" | "postgres", forceDat
   let store!: KnowledgeRepository;
   const observer: ServerModule = {
     manifest: { id: "searchobserver", platform: PLATFORM_API, version: "1.0.0", requires: [KNOWLEDGE_REPOSITORY] },
-    start(_host, services) { store = services.get(KNOWLEDGE_REPOSITORY); return {}; },
+    start(_host, services) {
+      store = services.get(KNOWLEDGE_REPOSITORY);
+      return {};
+    },
   };
-  const api = await accountsServer(t, {
-    WORKSPACE_MODULES: "organization,authorization,files,drive,knowledge,searchobserver",
-    WORKSPACE_METRICS: "127.0.0.1:0", WORKSPACE_METRICS_TOKEN: "search-test-scrape",
-    WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50",
-    ...(forceDatabase && { WORKSPACE_SEARCH_ENGINE: "database" }),
-    ...(pg && { WORKSPACE_DATABASE: database, WORKSPACE_DATABASE_URL: await pg.database() }),
-  }, [...installed, observer]).finally(() => { if (pg) t.after(() => pg.stop()); });
-  const owner = await api.person("ada", "owner"), member = await api.person("bob", "member");
+  const api = await accountsServer(
+    t,
+    {
+      WORKSPACE_MODULES: "organization,authorization,files,drive,knowledge,searchobserver",
+      WORKSPACE_METRICS: "127.0.0.1:0",
+      WORKSPACE_METRICS_TOKEN: "search-test-scrape",
+      WORKSPACE_WORKER: "embedded",
+      WORKSPACE_WORKER_INTERVAL: "50",
+      ...(forceDatabase && { WORKSPACE_SEARCH_ENGINE: "database" }),
+      ...(pg && { WORKSPACE_DATABASE: database, WORKSPACE_DATABASE_URL: await pg.database() }),
+    },
+    [...installed, observer],
+  ).finally(() => {
+    if (pg) t.after(() => pg.stop());
+  });
+  const owner = await api.person("ada", "owner"),
+    member = await api.person("bob", "member");
   const sql = t.mock.method(store, "search");
   const ok = async (id: string, input: object, who = owner) => {
     const result = await api.capability(id, input, who);
@@ -37,7 +52,11 @@ async function fixture(t: TestContext, database: "sqlite" | "postgres", forceDat
     return result.body;
   };
   const search = (query: string, who = owner, cursor?: string) =>
-    ok("knowledge.search", { query, ranking: "keyword", module: "drive", limit: 7, cursor }, who) as Promise<KnowledgeSearchPage>;
+    ok(
+      "knowledge.search",
+      { query, ranking: "keyword", module: "drive", limit: 7, cursor },
+      who,
+    ) as Promise<KnowledgeSearchPage>;
   async function status(): Promise<LocalSearchStatus> {
     return (await ok("knowledge.searchbackend.status", {})).local;
   }
@@ -46,13 +65,23 @@ async function fixture(t: TestContext, database: "sqlite" | "postgres", forceDat
     const ready = await api.call("GET", "/workspace-api/health/ready");
     assert.equal(ready.status, 200);
     assert.deepEqual(ready.body, { ready: true, search: expected });
-    const metrics = (await api.server.notes()).map(note => /Metrics for Prometheus at (http:\S+\/metrics)\./.exec(note)?.[1]).find(Boolean);
+    const metrics = (await api.server.notes())
+      .map((note) => /Metrics for Prometheus at (http:\S+\/metrics)\./.exec(note)?.[1])
+      .find(Boolean);
     assert.ok(metrics);
     const response = await fetch(metrics, { headers: { authorization: "Bearer search-test-scrape" } });
     assert.equal(response.status, 200);
     const text = await response.text();
-    for (const [measure, value] of Object.entries({ [expected.state]: 1, documents: expected.docs, lag: expected.lag, disk_bytes: expected.diskBytes })) {
-      assert.ok(text.includes(`workspace_module_measure{module="knowledge",measure="search_${measure}"} ${value}\n`), measure);
+    for (const [measure, value] of Object.entries({
+      [expected.state]: 1,
+      documents: expected.docs,
+      lag: expected.lag,
+      disk_bytes: expected.diskBytes,
+    })) {
+      assert.ok(
+        text.includes(`workspace_module_measure{module="knowledge",measure="search_${measure}"} ${value}\n`),
+        measure,
+      );
     }
     return expected;
   }
@@ -60,18 +89,23 @@ async function fixture(t: TestContext, database: "sqlite" | "postgres", forceDat
 }
 
 for (const database of ["sqlite", "postgres"] as const) {
-  test(database + ": explicit database ranking keeps search ready without a native copy (SRC-010)", async t => {
+  test(database + ": explicit database ranking keeps search ready without a native copy (SRC-010)", async (t) => {
     const { api, ok, owner, sql, health, search } = await fixture(t, database, true);
     const file = await ok("drive.folder.create", { name: "Cypress" });
-    await t.waitFor(async () => assert.equal((await search("Cypress")).passages[0]?.resource.id, file.id), { timeout: 20_000 });
+    await t.waitFor(async () => assert.equal((await search("Cypress")).passages[0]?.resource.id, file.id), {
+      timeout: 20_000,
+    });
     assert.ok(sql.mock.callCount() > 0);
     assert.deepEqual(await health(), { state: "fallback_database", docs: 0, lag: 0, diskBytes: 0 });
     assert.equal((await api.capability(rebuild, {}, owner)).body.code, "not_enabled");
     assert.ok(!existsSync(join(api.data, "search-index")));
   });
 
-  test(database + ": default Tantivy ranking, live access, repeated rebuild and recovery (SRC-003, SRC-006, SRC-007, SRC-010)",
-    { skip: !binding && "Build the local search binding to exercise native ranking." }, async t => {
+  test(
+    database +
+      ": default Tantivy ranking, live access, repeated rebuild and recovery (SRC-003, SRC-006, SRC-007, SRC-010)",
+    { skip: !binding && "Build the local search binding to exercise native ranking." },
+    async (t) => {
       const { api, owner, member, sql, ok, search, status, health } = await fixture(t, database);
       const ids: string[] = [];
       // Two batches must be scheduled even when the previous rebuild already processed the same versions.
@@ -79,13 +113,16 @@ for (const database of ["sqlite", "postgres"] as const) {
         ids.push((await ok("drive.folder.create", { name: "Jasperite 契約更新 合同条款 " + i })).id);
       }
       async function caughtUp(phase: string) {
-        await t.waitFor(async () => {
-          const local = await status();
-          assert.equal(local.state, "active", phase + " " + JSON.stringify(local));
-          assert.equal(local.lag, 0);
-          assert.equal(local.docs, ids.length, phase + " " + JSON.stringify(local));
-          assert.ok(local.diskBytes > 0);
-        }, { timeout: 30_000 });
+        await t.waitFor(
+          async () => {
+            const local = await status();
+            assert.equal(local.state, "active", phase + " " + JSON.stringify(local));
+            assert.equal(local.lag, 0);
+            assert.equal(local.docs, ids.length, phase + " " + JSON.stringify(local));
+            assert.ok(local.diskBytes > 0);
+          },
+          { timeout: 30_000 },
+        );
       }
       await caughtUp("initial synchronization");
       assert.equal((await health()).state, "active");
@@ -96,7 +133,7 @@ for (const database of ["sqlite", "postgres"] as const) {
         do {
           const page = await search(query, owner, cursor);
           assert.ok(page.passages.length > 0 && page.passages.length <= 7);
-          actual.push(...page.passages.map(passage => passage.resource.id));
+          actual.push(...page.passages.map((passage) => passage.resource.id));
           assert.ok(actual.length <= ids.length);
           cursor = page.nextCursor;
         } while (cursor);
@@ -108,20 +145,31 @@ for (const database of ["sqlite", "postgres"] as const) {
       const grant = { id: ids[0], subject: { kind: "user", id: "bob" } };
       await ok("drive.access.grant", { ...grant, role: "viewer" });
       const shared = (await search("Jasperite", member)).passages;
-      assert.deepEqual(shared.map(hit => hit.resource.id), [grant.id], "The first search after a grant must include the newly shared file.");
+      assert.deepEqual(
+        shared.map((hit) => hit.resource.id),
+        [grant.id],
+        "The first search after a grant must include the newly shared file.",
+      );
       // Once the ACL update reaches Tantivy, the same result must come from the native ranking path.
-      await t.waitFor(async () => {
-        const before = sql.mock.callCount();
-        const hits = (await search("Jasperite", member)).passages;
-        assert.deepEqual(hits.map(hit => hit.resource.id), [grant.id]);
-        assert.equal(sql.mock.callCount(), before);
-      }, { timeout: 20_000 });
+      await t.waitFor(
+        async () => {
+          const before = sql.mock.callCount();
+          const hits = (await search("Jasperite", member)).passages;
+          assert.deepEqual(
+            hits.map((hit) => hit.resource.id),
+            [grant.id],
+          );
+          assert.equal(sql.mock.callCount(), before);
+        },
+        { timeout: 20_000 },
+      );
       await ok("drive.access.revoke", grant);
       assert.deepEqual((await search("Jasperite", member)).passages, []);
       assert.equal((await api.capability("knowledge.passage.get", { id: shared[0].id }, member)).status, 404);
 
       assert.equal((await api.capability(rebuild, {}, member)).status, 403);
-      const tool = (who: typeof owner) => api.mcp("tools/call", { name: "knowledge_search_rebuild", arguments: {} }, who);
+      const tool = (who: typeof owner) =>
+        api.mcp("tools/call", { name: "knowledge_search_rebuild", arguments: {} }, who);
       assert.equal((await tool(member)).body.result.isError, true);
       for (const channel of ["http", "mcp"]) {
         if (channel === "http") assert.deepEqual(await ok(rebuild, {}), { queued: true });
@@ -149,10 +197,15 @@ for (const database of ["sqlite", "postgres"] as const) {
       const hit = (await search("Jasperite")).passages[0];
       const { knowledge } = api.database;
       await knowledge.replace(hit.resource, await knowledge.begin(hit.resource), {
-        module: "drive", resource: hit.resource, revision: hit.revision, places: [], updatedAt: hit.updatedAt,
+        module: "drive",
+        resource: hit.resource,
+        revision: hit.revision,
+        places: [],
+        updatedAt: hit.updatedAt,
         passages: [{ passage: { ...hit, people: ["bob", "carol"] }, words: ["jasperite"] }],
       });
-      const byPerson = async (person: string) => (await ok("knowledge.search", { query: "Jasperite", person, ranking: "keyword" })).passages;
+      const byPerson = async (person: string) =>
+        (await ok("knowledge.search", { query: "Jasperite", person, ranking: "keyword" })).passages;
       assert.equal((await byPerson("bob"))[0]?.id, hit.id);
       await caughtUp("participant publication");
       const ranked = sql.mock.callCount();
@@ -165,5 +218,6 @@ for (const database of ["sqlite", "postgres"] as const) {
       assert.deepEqual(await byPerson("bob"), []);
       assert.equal((await byPerson("carol"))[0]?.id, hit.id);
       assert.equal(sql.mock.callCount(), afterErase);
-    });
+    },
+  );
 }

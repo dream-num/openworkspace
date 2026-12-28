@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveSymbolPath, type SymbolPaths } from "./symbolPaths.ts";
+import { resolveSymbolPath } from "./symbolPaths.ts";
+import type { SymbolPaths } from "./symbolPaths.ts";
 
 const sample: SymbolPaths = {
   name: "Folder",

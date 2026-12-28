@@ -11,7 +11,16 @@ export type ConfigScope = "installation" | "organization" | "department" | "grou
 export const configScopes: readonly ConfigScope[] = ["installation", "organization", "department", "group", "user"];
 
 /** Where a value can come from, in the order they are looked up: a later one overrides an earlier where allowed. */
-export const configLayers = ["default", "file", "environment", "installation", "organization", "department", "group", "user"] as const;
+export const configLayers = [
+  "default",
+  "file",
+  "environment",
+  "installation",
+  "organization",
+  "department",
+  "group",
+  "user",
+] as const;
 export type ConfigLayer = (typeof configLayers)[number];
 
 export type ConfigType = "boolean" | "integer" | "number" | "string" | "enum" | "url" | "list" | "secret";
@@ -121,12 +130,24 @@ export interface EffectiveSetting {
 }
 
 /** Identifies the department for a department-scoped setting in the caller's organization. */
-export interface DepartmentSettingTarget { departmentId: string }
-export const departmentSettingIdSchema = { type: "string", minLength: 1, description: "The department in the current organization whose settings are being administered." } as const;
+export interface DepartmentSettingTarget {
+  departmentId: string;
+}
+export const departmentSettingIdSchema = {
+  type: "string",
+  minLength: 1,
+  description: "The department in the current organization whose settings are being administered.",
+} as const;
 
 /** Identifies the group for a group-scoped IT exception in the caller's organization. */
-export interface GroupSettingTarget { groupId: string }
-export const groupSettingIdSchema = { type: "string", minLength: 1, description: "The group in the current organization whose IT policy exceptions are being administered." } as const;
+export interface GroupSettingTarget {
+  groupId: string;
+}
+export const groupSettingIdSchema = {
+  type: "string",
+  minLength: 1,
+  description: "The group in the current organization whose IT policy exceptions are being administered.",
+} as const;
 
 /** Administrator-defined precedence order of group exceptions for one setting in an organization (decision 0074). */
 export interface GroupExceptionOrder {
@@ -149,4 +170,8 @@ export interface StoredSettingState {
 
 /** The deployment variable a setting is read from. */
 export const envName = (definition: Pick<ConfigDefinition, "key" | "env">) =>
-  definition.env ?? `WORKSPACE_${definition.key.replace(/\./g, "_").replace(/([a-z0-9])([A-Z])/g, "$1_$2").toUpperCase()}`;
+  definition.env ??
+  `WORKSPACE_${definition.key
+    .replace(/\./g, "_")
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .toUpperCase()}`;

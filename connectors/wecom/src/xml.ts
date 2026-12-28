@@ -17,24 +17,33 @@ export interface XmlNode {
 const forbiddenXml = /<!(?:DOCTYPE|ENTITY)\b/i;
 
 function unescapeXml(text: string): string {
-  return text.replace(/&(?:#x([0-9a-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));/g, (full, hex?: string, dec?: string, named?: string) => {
-    if (hex !== undefined) {
-      const code = Number.parseInt(hex, 16);
-      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
-    }
-    if (dec !== undefined) {
-      const code = Number.parseInt(dec, 10);
-      return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
-    }
-    switch (named) {
-      case "amp": return "&";
-      case "lt": return "<";
-      case "gt": return ">";
-      case "quot": return "\"";
-      case "apos": return "'";
-      default: return full;
-    }
-  });
+  return text.replace(
+    /&(?:#x([0-9a-fA-F]+)|#(\d+)|(amp|lt|gt|quot|apos));/g,
+    (full, hex?: string, dec?: string, named?: string) => {
+      if (hex !== undefined) {
+        const code = Number.parseInt(hex, 16);
+        return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
+      }
+      if (dec !== undefined) {
+        const code = Number.parseInt(dec, 10);
+        return Number.isFinite(code) && code >= 0 && code <= 0x10ffff ? String.fromCodePoint(code) : full;
+      }
+      switch (named) {
+        case "amp":
+          return "&";
+        case "lt":
+          return "<";
+        case "gt":
+          return ">";
+        case "quot":
+          return '"';
+        case "apos":
+          return "'";
+        default:
+          return full;
+      }
+    },
+  );
 }
 
 interface ParsedChildren {
@@ -45,7 +54,12 @@ interface ParsedChildren {
 }
 
 /** Parses elements inside `text` starting at `offset` until `</closingTag>`. */
-function parseElementBody(text: string, offset: number, closingTag: string, allowNested: boolean): ParsedChildren | undefined {
+function parseElementBody(
+  text: string,
+  offset: number,
+  closingTag: string,
+  allowNested: boolean,
+): ParsedChildren | undefined {
   const fields: Record<string, string> = Object.create(null);
   const children: Record<string, Record<string, string>> = Object.create(null);
   const duplicates = new Set<string>();
@@ -56,7 +70,10 @@ function parseElementBody(text: string, offset: number, closingTag: string, allo
   while (pos < text.length) {
     // Skip inter-element whitespace and XML comments.
     while (pos < text.length) {
-      if (/\s/.test(text[pos])) { pos++; continue; }
+      if (/\s/.test(text[pos])) {
+        pos++;
+        continue;
+      }
       if (text.startsWith("<!--", pos)) {
         const commentEnd = text.indexOf("-->", pos + 4);
         if (commentEnd === -1) return undefined;

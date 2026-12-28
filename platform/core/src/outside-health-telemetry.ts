@@ -1,6 +1,7 @@
-import { WorkspaceError } from "./errors.ts";
 import type { JsonSchema } from "./capability.ts";
-import { GRADED_OUTCOME_STATES, type GradedOutcomeState } from "./outcomes-stages.ts";
+import { WorkspaceError } from "./errors.ts";
+import { GRADED_OUTCOME_STATES } from "./outcomes-stages.ts";
+import type { GradedOutcomeState } from "./outcomes-stages.ts";
 
 /*
  * Part Y.6 & Y.7 (BP79; XSY-BP-006, XSY-BP-007, XSY-BP-AT-04):
@@ -14,12 +15,7 @@ import { GRADED_OUTCOME_STATES, type GradedOutcomeState } from "./outcomes-stage
 export const BREAKER_STATES = ["closed", "open", "half_open"] as const;
 export type BreakerState = (typeof BREAKER_STATES)[number];
 
-export const CREDENTIAL_ISSUE_KINDS = [
-  "none",
-  "refused_signin",
-  "oauth_refresh_error",
-  "aging_key",
-] as const;
+export const CREDENTIAL_ISSUE_KINDS = ["none", "refused_signin", "oauth_refresh_error", "aging_key"] as const;
 export type CredentialIssueKind = (typeof CREDENTIAL_ISSUE_KINDS)[number];
 
 export const OUTSIDE_AGENT_CHANNELS = ["mcp", "a2a", "http"] as const;
@@ -33,10 +29,7 @@ export type OutsideAgentFeedbackVerdict = (typeof OUTSIDE_AGENT_FEEDBACK_VERDICT
 
 export const NO_INTERNAL_TELEMETRY_LABEL = "no internal telemetry" as const;
 export const OTEL_GENAI_TELEMETRY_LABEL = "otel_genai" as const;
-export const OUTSIDE_AGENT_TELEMETRY_LABELS = [
-  OTEL_GENAI_TELEMETRY_LABEL,
-  NO_INTERNAL_TELEMETRY_LABEL,
-] as const;
+export const OUTSIDE_AGENT_TELEMETRY_LABELS = [OTEL_GENAI_TELEMETRY_LABEL, NO_INTERNAL_TELEMETRY_LABEL] as const;
 export type OutsideAgentTelemetryLabel = (typeof OUTSIDE_AGENT_TELEMETRY_LABELS)[number];
 
 export const DEFAULT_FAILURE_THRESHOLD = 5;
@@ -212,14 +205,23 @@ function validateOtelString(raw: unknown, fieldName: string): string {
     );
   }
   if (/[\r\n\0]/.test(trimmed)) {
-    throw new WorkspaceError("invalid_input", `OpenTelemetry field "${fieldName}" contains forbidden control characters.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `OpenTelemetry field "${fieldName}" contains forbidden control characters.`,
+    );
   }
   return trimmed;
 }
 
 function validateOtelNonNegInt(raw: unknown, fieldName: string): number {
   const parsed = typeof raw === "string" && raw.trim() !== "" ? Number(raw.trim()) : raw;
-  if (typeof parsed !== "number" || !Number.isFinite(parsed) || !Number.isInteger(parsed) || parsed < 0 || parsed > 1_000_000_000) {
+  if (
+    typeof parsed !== "number" ||
+    !Number.isFinite(parsed) ||
+    !Number.isInteger(parsed) ||
+    parsed < 0 ||
+    parsed > 1_000_000_000
+  ) {
     throw new WorkspaceError("invalid_input", `OpenTelemetry field "${fieldName}" must be a non-negative integer.`);
   }
   return parsed;
@@ -228,7 +230,10 @@ function validateOtelNonNegInt(raw: unknown, fieldName: string): number {
 function validateOtelNonNegNumber(raw: unknown, fieldName: string): number {
   const parsed = typeof raw === "string" && raw.trim() !== "" ? Number(raw.trim()) : raw;
   if (typeof parsed !== "number" || !Number.isFinite(parsed) || parsed < 0 || parsed > 1_000_000) {
-    throw new WorkspaceError("invalid_input", `OpenTelemetry field "${fieldName}" must be a non-negative finite number.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `OpenTelemetry field "${fieldName}" must be a non-negative finite number.`,
+    );
   }
   return Number(parsed.toFixed(6));
 }
@@ -255,20 +260,22 @@ export function utf8ByteLength(value: string): number {
 }
 
 function isDirectGenAiKey(key: string): boolean {
-  return key === "gen_ai.system"
-    || key === "genAiSystem"
-    || key === "gen_ai.request.model"
-    || key === "genAiRequestModel"
-    || key === "gen_ai.usage.input_tokens"
-    || key === "genAiInputTokens"
-    || key === "gen_ai.usage.output_tokens"
-    || key === "genAiOutputTokens"
-    || key === "gen_ai.usage.cost"
-    || key === "gen_ai.usage.cost_usd"
-    || key === "genAiCostUsd"
-    || key.startsWith("gen_ai.")
-    || key === "gen_ai"
-    || key === "genai";
+  return (
+    key === "gen_ai.system" ||
+    key === "genAiSystem" ||
+    key === "gen_ai.request.model" ||
+    key === "genAiRequestModel" ||
+    key === "gen_ai.usage.input_tokens" ||
+    key === "genAiInputTokens" ||
+    key === "gen_ai.usage.output_tokens" ||
+    key === "genAiOutputTokens" ||
+    key === "gen_ai.usage.cost" ||
+    key === "gen_ai.usage.cost_usd" ||
+    key === "genAiCostUsd" ||
+    key.startsWith("gen_ai.") ||
+    key === "gen_ai" ||
+    key === "genai"
+  );
 }
 
 function hasGenAiTelemetryInObject(obj: Record<string, unknown>, depth = 0): boolean {
@@ -326,11 +333,7 @@ function collectOtelFieldsFromObject(
         throw new WorkspaceError("invalid_input", `OpenTelemetry "${key}" container must be a JSON object.`);
       }
       collectOtelFieldsFromObject(value as Record<string, unknown>, into, depth + 1);
-    } else if (
-      (key === "otel" || key === "telemetry")
-      && typeof value === "object"
-      && !Array.isArray(value)
-    ) {
+    } else if ((key === "otel" || key === "telemetry") && typeof value === "object" && !Array.isArray(value)) {
       collectOtelFieldsFromObject(value as Record<string, unknown>, into, depth + 1);
     }
   }
@@ -421,15 +424,16 @@ export function extractOtelGenAiTelemetry(source: {
     }
     const hSystem = readHeaderValue(source.headers, "x-otel-genai-system");
     if (hSystem !== undefined && hSystem.trim() !== "") raw.system = hSystem;
-    const hModel = readHeaderValue(source.headers, "x-otel-genai-request-model")
-      ?? readHeaderValue(source.headers, "x-otel-genai-model");
+    const hModel =
+      readHeaderValue(source.headers, "x-otel-genai-request-model") ??
+      readHeaderValue(source.headers, "x-otel-genai-model");
     if (hModel !== undefined && hModel.trim() !== "") raw.model = hModel;
     const hIn = readHeaderValue(source.headers, "x-otel-genai-input-tokens");
     if (hIn !== undefined && hIn.trim() !== "") raw.inputTokens = hIn;
     const hOut = readHeaderValue(source.headers, "x-otel-genai-output-tokens");
     if (hOut !== undefined && hOut.trim() !== "") raw.outputTokens = hOut;
-    const hCost = readHeaderValue(source.headers, "x-otel-genai-cost")
-      ?? readHeaderValue(source.headers, "x-otel-genai-cost-usd");
+    const hCost =
+      readHeaderValue(source.headers, "x-otel-genai-cost") ?? readHeaderValue(source.headers, "x-otel-genai-cost-usd");
     if (hCost !== undefined && hCost.trim() !== "") raw.costUsd = hCost;
   }
 
@@ -441,11 +445,12 @@ export function extractOtelGenAiTelemetry(source: {
     if (source.explicit.genAiCostUsd !== undefined) raw.costUsd = source.explicit.genAiCostUsd;
   }
 
-  const hasAny = raw.system !== undefined
-    || raw.model !== undefined
-    || raw.inputTokens !== undefined
-    || raw.outputTokens !== undefined
-    || raw.costUsd !== undefined;
+  const hasAny =
+    raw.system !== undefined ||
+    raw.model !== undefined ||
+    raw.inputTokens !== undefined ||
+    raw.outputTokens !== undefined ||
+    raw.costUsd !== undefined;
 
   if (!hasAny) {
     return {
@@ -459,8 +464,12 @@ export function extractOtelGenAiTelemetry(source: {
     telemetryLabel: OTEL_GENAI_TELEMETRY_LABEL,
     ...(raw.system !== undefined ? { genAiSystem: validateOtelString(raw.system, "gen_ai.system") } : {}),
     ...(raw.model !== undefined ? { genAiRequestModel: validateOtelString(raw.model, "gen_ai.request.model") } : {}),
-    ...(raw.inputTokens !== undefined ? { genAiInputTokens: validateOtelNonNegInt(raw.inputTokens, "gen_ai.usage.input_tokens") } : {}),
-    ...(raw.outputTokens !== undefined ? { genAiOutputTokens: validateOtelNonNegInt(raw.outputTokens, "gen_ai.usage.output_tokens") } : {}),
+    ...(raw.inputTokens !== undefined
+      ? { genAiInputTokens: validateOtelNonNegInt(raw.inputTokens, "gen_ai.usage.input_tokens") }
+      : {}),
+    ...(raw.outputTokens !== undefined
+      ? { genAiOutputTokens: validateOtelNonNegInt(raw.outputTokens, "gen_ai.usage.output_tokens") }
+      : {}),
     ...(raw.costUsd !== undefined ? { genAiCostUsd: validateOtelNonNegNumber(raw.costUsd, "gen_ai.usage.cost") } : {}),
   };
 }
@@ -477,7 +486,11 @@ export const outsideContactSchema: JsonSchema = {
   additionalProperties: false,
   properties: {
     name: { type: "string", maxLength: 160, description: "Optional outside contact person or vendor team name." },
-    email: { type: "string", maxLength: 240, description: "Optional outside contact email address (display-only; never emailed automatically)." },
+    email: {
+      type: "string",
+      maxLength: 240,
+      description: "Optional outside contact email address (display-only; never emailed automatically).",
+    },
     note: { type: "string", maxLength: 1000, description: "Optional escalation or support instructions for stewards." },
   },
 };

@@ -1,12 +1,13 @@
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useCallback, useEffect, useState } from "react";
-import { ReadOnlyAnswer } from "./Answer";
 import { AiFeedbackControls } from "@open-workspace/client-core/AiFeedbackControls";
 import { AiFeedbackRequestBar } from "@open-workspace/client-core/AiFeedbackRequestBar";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type { CopilotGemView } from "@open-workspace/core/outside-connections";
+import { useCallback, useEffect, useState } from "react";
+import { ReadOnlyAnswer } from "./Answer";
 import { capability, useOffered } from "./availability";
 
 interface OfferedConnectorOption {
@@ -22,11 +23,18 @@ interface GemRunAnswer {
   prompt: string;
   answer: string;
   sourcesUsed: string[];
-  citations: { source: string; title: string; excerpt: string; connectionName?: string; operation?: string; sentArguments?: Record<string, unknown> }[];
+  citations: {
+    source: string;
+    title: string;
+    excerpt: string;
+    connectionName?: string;
+    operation?: string;
+    sentArguments?: Record<string, unknown>;
+  }[];
   notices?: string[];
 }
 
-const errorText = (error: unknown) => error instanceof Error ? error.message : String(error);
+const errorText = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 export function GemsPanel() {
   const t = useT();
@@ -52,17 +60,25 @@ export function GemsPanel() {
     try {
       const [gemRes, connRes] = await Promise.all([
         callCapability<{ gems: CopilotGemView[] }>(capability("copilot.gem.list"), {}),
-        callCapability<{ connectors: OfferedConnectorOption[] }>(capability("automation.connector.list"), {}).catch(() => ({ connectors: [] })),
+        callCapability<{ connectors: OfferedConnectorOption[] }>(capability("automation.connector.list"), {}).catch(
+          () => ({ connectors: [] }),
+        ),
       ]);
       setGems(gemRes.gems);
       setConnectors(connRes.connectors);
-      setSelectedId((prev) => prev && gemRes.gems.some((g) => g.id === prev) ? prev : gemRes.gems[0]?.id);
+      setSelectedId((prev) => (prev && gemRes.gems.some((g) => g.id === prev) ? prev : gemRes.gems[0]?.id));
     } catch (failure) {
       setError(errorText(failure));
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   const selected = gems.find((g) => g.id === selectedId);
 
@@ -70,7 +86,10 @@ export function GemsPanel() {
     setBusy("save");
     setError(undefined);
     try {
-      const sourceFiles = sourceFilesText.split(",").map((s) => s.trim()).filter(Boolean);
+      const sourceFiles = sourceFilesText
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
       const res = await callCapability<{ gem: CopilotGemView }>(capability("copilot.gem.create"), {
         name,
         description,
@@ -123,111 +142,216 @@ export function GemsPanel() {
   }
 
   const toggleConnector = (id: string) => {
-    setSelectedConnectors((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
+    setSelectedConnectors((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
   };
 
-  return <section className="cp-bp-panel" aria-label={t("copilot.bp29.gems.title")}>
-    <header className="cp-bp-head">
-      <div>
-        <h2>{t("copilot.bp29.gems.title")}</h2>
-        <p className="cp-note">{t("copilot.bp29.gems.subtitle")}</p>
-      </div>
-      <button type="button" className="cp-chip" onClick={() => { setCreating((v) => !v); setError(undefined); }}>
-        {t(creating ? "copilot.bp29.common.cancel" : "copilot.bp29.gems.new")}
-      </button>
-    </header>
-
-    {error && <p role="alert" className="cp-plan-error">{error}</p>}
-
-    {creating && <div className="cp-bp-card">
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.gems.name")}</span>
-        <input type="text" value={name} maxLength={120} placeholder={t("copilot.bp29.gems.namePlaceholder")} onChange={(e) => setName(e.target.value)}/>
-      </label>
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.gems.description")}</span>
-        <input type="text" value={description} maxLength={500} placeholder={t("copilot.bp29.gems.descriptionPlaceholder")} onChange={(e) => setDescription(e.target.value)}/>
-      </label>
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.gems.instructions")}</span>
-        <textarea rows={4} value={instructions} maxLength={8000} placeholder={t("copilot.bp29.gems.instructionsPlaceholder")} onChange={(e) => setInstructions(e.target.value)}/>
-      </label>
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.gems.scope")}</span>
-        <SelectControl value={scope} onChange={(e) => setScope(e.target.value as "personal" | "organization")}>
-          <option value="personal">{t("copilot.bp29.scope.personal")}</option>
-          <option value="organization">{t("copilot.bp29.scope.organization")}</option>
-        </SelectControl>
-      </label>
-      <label className="cp-plan-field">
-        <span>{t("copilot.bp29.gems.sourceFiles")}</span>
-        <input type="text" value={sourceFilesText} placeholder={t("copilot.bp29.gems.sourceFilesPlaceholder")} onChange={(e) => setSourceFilesText(e.target.value)}/>
-      </label>
-      {connectors.length > 0 && <fieldset className="cp-bp-fieldset">
-        <legend>{t("copilot.bp29.gems.connectors")}</legend>
-        {connectors.map((conn) => <label key={conn.id} className="cp-plan-check">
-          <input type="checkbox" checked={selectedConnectors.includes(conn.id)} onChange={() => toggleConnector(conn.id)}/>
-          <span>{conn.name} ({conn.kind})</span>
-        </label>)}
-      </fieldset>}
-      <div className="cp-plan-actions">
-        <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "save", Boolean(busy) || !name.trim() || !instructions.trim())} onClick={() => void saveGem()}>
-          {t("copilot.bp29.gems.create")}
+  return (
+    <section className="cp-bp-panel" aria-label={t("copilot.bp29.gems.title")}>
+      <header className="cp-bp-head">
+        <div>
+          <h2>{t("copilot.bp29.gems.title")}</h2>
+          <p className="cp-note">{t("copilot.bp29.gems.subtitle")}</p>
+        </div>
+        <button
+          type="button"
+          className="cp-chip"
+          onClick={() => {
+            setCreating((v) => !v);
+            setError(undefined);
+          }}
+        >
+          {t(creating ? "copilot.bp29.common.cancel" : "copilot.bp29.gems.new")}
         </button>
-      </div>
-    </div>}
+      </header>
 
-    {gems.length === 0
-      ? <p className="cp-note">{t("copilot.bp29.gems.empty")}</p>
-      : <div className="cp-bp-grid">
-        <ul className="cp-bp-list" aria-label={t("copilot.bp29.gems.list")}>
-          {gems.map((gem) => <li key={gem.id} className={gem.id === selected?.id ? "cp-bp-item active" : "cp-bp-item"}>
-            <button type="button" className="cp-bp-select" onClick={() => { setSelectedId(gem.id); setAnswer(undefined); }}>
-              <strong>{gem.name}</strong>
-              <span className="cp-bp-badge">{t(gem.scope === "organization" ? "copilot.bp29.scope.organization" : "copilot.bp29.scope.personal")}</span>
-              {gem.description && <small>{gem.description}</small>}
-            </button>
-          </li>)}
-        </ul>
+      {error && (
+        <p role="alert" className="cp-plan-error">
+          {error}
+        </p>
+      )}
 
-        {selected && <div className="cp-bp-card">
-          <div className="cp-bp-card-head">
-            <div>
-              <h3>{selected.name}</h3>
-              {selected.description && <p className="cp-note">{selected.description}</p>}
-            </div>
-            <button type="button" className="cp-chip" {...pendingButton(busy === "delete", Boolean(busy))} onClick={() => void deleteGem(selected.id)}>
-              {t("copilot.bp29.common.delete")}
-            </button>
-          </div>
-          <pre className="cp-role-instructions">{selected.instructions}</pre>
-          {typeof runOffered === "string" && <p className="cp-unavailable" role="status">{runOffered || t("copilot.bp29.common.modelUnavailable")}</p>}
+      {creating && (
+        <div className="cp-bp-card">
           <label className="cp-plan-field">
-            <span>{t("copilot.bp29.gems.prompt")}</span>
-            <textarea rows={3} value={prompt} disabled={Boolean(busy) || runOffered !== true} placeholder={t("copilot.bp29.gems.promptPlaceholder")} onChange={(e) => setPrompt(e.target.value)}/>
+            <span>{t("copilot.bp29.gems.name")}</span>
+            <input
+              type="text"
+              value={name}
+              maxLength={120}
+              placeholder={t("copilot.bp29.gems.namePlaceholder")}
+              onChange={(e) => setName(e.target.value)}
+            />
           </label>
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.gems.description")}</span>
+            <input
+              type="text"
+              value={description}
+              maxLength={500}
+              placeholder={t("copilot.bp29.gems.descriptionPlaceholder")}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </label>
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.gems.instructions")}</span>
+            <textarea
+              rows={4}
+              value={instructions}
+              maxLength={8000}
+              placeholder={t("copilot.bp29.gems.instructionsPlaceholder")}
+              onChange={(e) => setInstructions(e.target.value)}
+            />
+          </label>
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.gems.scope")}</span>
+            <SelectControl value={scope} onChange={(e) => setScope(e.target.value as "personal" | "organization")}>
+              <option value="personal">{t("copilot.bp29.scope.personal")}</option>
+              <option value="organization">{t("copilot.bp29.scope.organization")}</option>
+            </SelectControl>
+          </label>
+          <label className="cp-plan-field">
+            <span>{t("copilot.bp29.gems.sourceFiles")}</span>
+            <input
+              type="text"
+              value={sourceFilesText}
+              placeholder={t("copilot.bp29.gems.sourceFilesPlaceholder")}
+              onChange={(e) => setSourceFilesText(e.target.value)}
+            />
+          </label>
+          {connectors.length > 0 && (
+            <fieldset className="cp-bp-fieldset">
+              <legend>{t("copilot.bp29.gems.connectors")}</legend>
+              {connectors.map((conn) => (
+                <label key={conn.id} className="cp-plan-check">
+                  <input
+                    type="checkbox"
+                    checked={selectedConnectors.includes(conn.id)}
+                    onChange={() => toggleConnector(conn.id)}
+                  />
+                  <span>
+                    {conn.name} ({conn.kind})
+                  </span>
+                </label>
+              ))}
+            </fieldset>
+          )}
           <div className="cp-plan-actions">
-            <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy === "run", Boolean(busy) || runOffered !== true || !prompt.trim(), t("copilot.bp29.gems.running"))} onClick={() => void runGem()}>
-              {t("copilot.bp29.gems.run")}
+            <button
+              type="button"
+              className="cp-chip cp-plan-approve"
+              {...pendingButton(busy === "save", Boolean(busy) || !name.trim() || !instructions.trim())}
+              onClick={() => void saveGem()}
+            >
+              {t("copilot.bp29.gems.create")}
             </button>
           </div>
-          {answer && <article className="cp-bp-result" aria-label={t("copilot.bp29.gems.answer")}>
-            <h4>{t("copilot.bp29.gems.answer")}</h4>
-            <div className="cp-bp-answer"><ReadOnlyAnswer text={answer.answer}/></div>
-            {answer.citations.length > 0 && <ul className="cp-bp-citations">
-              {answer.citations.map((cite, idx) => <li key={`${cite.source}-${idx}`}>
-                <strong>{cite.title}</strong> ({cite.source}): {cite.excerpt}
-              </li>)}
-            </ul>}
-            <AiFeedbackControls outputId={answer.outputId ?? `${answer.gemId}:${answer.prompt.slice(0, 40)}`} outputKind="gem"/>
-            <AiFeedbackRequestBar
-              outputId={answer.outputId ?? `${answer.gemId}:${answer.prompt.slice(0, 40)}`}
-              outputKind="gem"
-              featureId="copilot"
-              skillId={answer.gemId}
-            />
-          </article>}
-        </div>}
-      </div>}
-  </section>;
+        </div>
+      )}
+
+      {gems.length === 0 ? (
+        <p className="cp-note">{t("copilot.bp29.gems.empty")}</p>
+      ) : (
+        <div className="cp-bp-grid">
+          <ul className="cp-bp-list" aria-label={t("copilot.bp29.gems.list")}>
+            {gems.map((gem) => (
+              <li key={gem.id} className={gem.id === selected?.id ? "cp-bp-item active" : "cp-bp-item"}>
+                <button
+                  type="button"
+                  className="cp-bp-select"
+                  onClick={() => {
+                    setSelectedId(gem.id);
+                    setAnswer(undefined);
+                  }}
+                >
+                  <strong>{gem.name}</strong>
+                  <span className="cp-bp-badge">
+                    {t(
+                      gem.scope === "organization" ? "copilot.bp29.scope.organization" : "copilot.bp29.scope.personal",
+                    )}
+                  </span>
+                  {gem.description && <small>{gem.description}</small>}
+                </button>
+              </li>
+            ))}
+          </ul>
+
+          {selected && (
+            <div className="cp-bp-card">
+              <div className="cp-bp-card-head">
+                <div>
+                  <h3>{selected.name}</h3>
+                  {selected.description && <p className="cp-note">{selected.description}</p>}
+                </div>
+                <button
+                  type="button"
+                  className="cp-chip"
+                  {...pendingButton(busy === "delete", Boolean(busy))}
+                  onClick={() => void deleteGem(selected.id)}
+                >
+                  {t("copilot.bp29.common.delete")}
+                </button>
+              </div>
+              <pre className="cp-role-instructions">{selected.instructions}</pre>
+              {typeof runOffered === "string" && (
+                <p className="cp-unavailable">
+                  <output>{runOffered || t("copilot.bp29.common.modelUnavailable")}</output>
+                </p>
+              )}
+              <label className="cp-plan-field">
+                <span>{t("copilot.bp29.gems.prompt")}</span>
+                <textarea
+                  rows={3}
+                  value={prompt}
+                  disabled={Boolean(busy) || runOffered !== true}
+                  placeholder={t("copilot.bp29.gems.promptPlaceholder")}
+                  onChange={(e) => setPrompt(e.target.value)}
+                />
+              </label>
+              <div className="cp-plan-actions">
+                <button
+                  type="button"
+                  className="cp-chip cp-plan-approve"
+                  {...pendingButton(
+                    busy === "run",
+                    Boolean(busy) || runOffered !== true || !prompt.trim(),
+                    t("copilot.bp29.gems.running"),
+                  )}
+                  onClick={() => void runGem()}
+                >
+                  {t("copilot.bp29.gems.run")}
+                </button>
+              </div>
+              {answer && (
+                <article className="cp-bp-result" aria-label={t("copilot.bp29.gems.answer")}>
+                  <h4>{t("copilot.bp29.gems.answer")}</h4>
+                  <div className="cp-bp-answer">
+                    <ReadOnlyAnswer text={answer.answer} />
+                  </div>
+                  {answer.citations.length > 0 && (
+                    <ul className="cp-bp-citations">
+                      {answer.citations.map((cite, idx) => (
+                        <li key={`${cite.source}-${idx}`}>
+                          <strong>{cite.title}</strong> ({cite.source}): {cite.excerpt}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <AiFeedbackControls
+                    outputId={answer.outputId ?? `${answer.gemId}:${answer.prompt.slice(0, 40)}`}
+                    outputKind="gem"
+                  />
+                  <AiFeedbackRequestBar
+                    outputId={answer.outputId ?? `${answer.gemId}:${answer.prompt.slice(0, 40)}`}
+                    outputKind="gem"
+                    featureId="copilot"
+                    skillId={answer.gemId}
+                  />
+                </article>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </section>
+  );
 }

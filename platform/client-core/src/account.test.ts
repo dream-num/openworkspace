@@ -8,7 +8,9 @@ const methods: Session["methods"] = [{ id: "oidc", kind: "oidc", name: "Director
 const signedIn = (id: string): Session => ({
   methods,
   principal: {
-    user: { id: "person", name: "Person" }, kind: "person", scopes: ["read", "write"],
+    user: { id: "person", name: "Person" },
+    kind: "person",
+    scopes: ["read", "write"],
     workspace: { id, name: id, role: "member" },
   },
 });
@@ -36,7 +38,9 @@ test("a temporary session error keeps the workspace open and the next call can r
 
 test("a stale session response cannot restore an identity after sign-out", async () => {
   let answer!: (response: Response) => void;
-  const older = new Promise<Response>((resolve) => { answer = resolve; });
+  const older = new Promise<Response>((resolve) => {
+    answer = resolve;
+  });
   const responses = [older, Promise.resolve(Response.json({ principal: null, methods }))];
   const reader = createSessionReader(() => responses.shift()!);
   const beforeSignOut = reader.read();
@@ -73,7 +77,10 @@ test("an invitation uses only an encoded resource in the organization that was j
   const file = invitationRoute({ workspace, destination: { type: "drive.file", id } }, workspace.id);
   assert.equal(file, "/file/notes%2Fa%252Fb%3F%23remote");
   assert.equal(fileIdInRoute(file.slice("/file/".length)), id);
-  assert.equal(invitationRoute({ workspace, destination: { type: "chat.conversation", id: "//elsewhere.test" } }, workspace.id), "/chat/c/%2F%2Felsewhere.test");
+  assert.equal(
+    invitationRoute({ workspace, destination: { type: "chat.conversation", id: "//elsewhere.test" } }, workspace.id),
+    "/chat/c/%2F%2Felsewhere.test",
+  );
   assert.equal(invitationRoute({ workspace, destination: { type: "drive.file", id } }, "previous"), "/");
   assert.equal(invitationRoute({ workspace }, workspace.id), "/");
   assert.equal(invitationRoute({ workspace: null }, workspace.id), "/");

@@ -1,4 +1,5 @@
-import { chatRoute, type ChatLink } from "@open-workspace/chat-contracts";
+import { chatRoute } from "@open-workspace/chat-contracts";
+import type { ChatLink } from "@open-workspace/chat-contracts";
 import { createContext, useContext } from "react";
 
 // Only descendants of the reading pane inherit its navigation. A pop-up can be open alongside it.

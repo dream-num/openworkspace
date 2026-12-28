@@ -14,7 +14,10 @@ const ZONES: Record<string, string> = { UT: "+00:00", GMT: "+00:00", Z: "+00:00"
 export function sentDateOf(header: string | undefined | null): MailSentDate | undefined {
   if (!header) return undefined;
   // A comment such as `(CST)` after the offset says nothing the offset does not.
-  const written = header.replace(/\([^)]*\)/g, "").replace(/\s+/g, " ").trim();
+  const written = header
+    .replace(/\([^)]*\)/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
   const at = Date.parse(written);
   if (Number.isNaN(at)) return undefined;
   const zone = written.split(" ").at(-1) ?? "";
@@ -35,6 +38,9 @@ export function sentDateOfJmap(value: string | undefined | null): MailSentDate |
 
 /** The languages a Content-Language header declares, as written (RFC 3282); nothing is guessed from the text. */
 export function languagesOf(header: string | undefined | null): string[] | undefined {
-  const tags = (header ?? "").split(",").map((tag) => tag.replace(/\([^)]*\)/g, "").trim()).filter((tag) => /^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$/.test(tag));
+  const tags = (header ?? "")
+    .split(",")
+    .map((tag) => tag.replace(/\([^)]*\)/g, "").trim())
+    .filter((tag) => /^[A-Za-z]{1,8}(-[A-Za-z0-9]{1,8})*$/.test(tag));
   return tags.length ? tags : undefined;
 }

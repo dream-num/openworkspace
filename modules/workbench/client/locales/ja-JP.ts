@@ -3,7 +3,8 @@ export default {
   "workbench.desk.added": "{widget}を追加しました",
   "workbench.desk.already": "追加済み",
   "workbench.desk.apps": "アプリ",
-  "workbench.desk.changed": "レイアウトが別のウィンドウまたはエージェントによって変更されました。最新の状態を表示しています。",
+  "workbench.desk.changed":
+    "レイアウトが別のウィンドウまたはエージェントによって変更されました。最新の状態を表示しています。",
   "workbench.desk.done": "完了",
   "workbench.desk.earlier": "前へ移動",
   "workbench.desk.edit": "レイアウトを編集",
@@ -118,11 +119,14 @@ export default {
   "workbench.template.everyday.label": "日常",
   "workbench.template.lead.description": "周りを待たせがちな方向け: まず判断、次にプロジェクトの状況。",
   "workbench.template.lead.label": "リーダー",
-  "workbench.template.maker.description": "デザインや開発向け: まず会議のない時間、自分の作業を大きく、その他は小さく表示します。",
+  "workbench.template.maker.description":
+    "デザインや開発向け: まず会議のない時間、自分の作業を大きく、その他は小さく表示します。",
   "workbench.template.maker.label": "ものづくり",
-  "workbench.template.people.description": "営業、サポート、人事チーム向け: チャットとメールを大きく表示し、横に次の会議を配置します。",
+  "workbench.template.people.description":
+    "営業、サポート、人事チーム向け: チャットとメールを大きく表示し、横に次の会議を配置します。",
   "workbench.template.people.label": "会話",
-  "workbench.template.project.description": "製品やプロジェクトの仕事向け: 各プロジェクトの状況、次にやること、ファイル。",
+  "workbench.template.project.description":
+    "製品やプロジェクトの仕事向け: 各プロジェクトの状況、次にやること、ファイル。",
   "workbench.template.project.label": "プロジェクト",
   "workbench.template.quiet.description": "自分のリスト、次の会議、開いていたファイル。あとは数字がいくつかだけです。",
   "workbench.template.quiet.label": "静か",

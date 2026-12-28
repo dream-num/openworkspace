@@ -2,12 +2,10 @@ import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { ancestorIdsOf } from "@open-workspace/core/departments";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { administers, memberWelcomeSettings, type MemberWelcomeView } from "@open-workspace/core/organization";
-import {
-  skillCapabilities,
-  skillWelcomeDepartmentSetting,
-  type WelcomeSkillDepartmentMap,
-} from "@open-workspace/core/skills";
+import { administers, memberWelcomeSettings } from "@open-workspace/core/organization";
+import type { MemberWelcomeView } from "@open-workspace/core/organization";
+import { skillCapabilities, skillWelcomeDepartmentSetting } from "@open-workspace/core/skills";
+import type { WelcomeSkillDepartmentMap } from "@open-workspace/core/skills";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
@@ -31,7 +29,13 @@ export function parseWelcomeSkillDepartments(raw: unknown): WelcomeSkillDepartme
   for (const [skillId, depts] of Object.entries(source as Record<string, unknown>)) {
     const key = skillId.trim();
     if (!key || !Array.isArray(depts)) continue;
-    const cleaned = [...new Set(depts.filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0).map((entry) => entry.trim()))];
+    const cleaned = [
+      ...new Set(
+        depts
+          .filter((entry): entry is string => typeof entry === "string" && entry.trim().length > 0)
+          .map((entry) => entry.trim()),
+      ),
+    ];
     if (cleaned.length > 0) map[key] = cleaned;
   }
   return map;
@@ -55,7 +59,8 @@ export const welcomeSettings: ServerConfigDefinition[] = [
     scopes: ["organization"],
     effect: "live",
     label: "Skills for new members",
-    description: "IDs of published organization skills to introduce, in display order. A member sees only skills available to them.",
+    description:
+      "IDs of published organization skills to introduce, in display order. A member sees only skills available to them.",
   },
   {
     key: skillWelcomeDepartmentSetting,
@@ -65,11 +70,13 @@ export const welcomeSettings: ServerConfigDefinition[] = [
     scopes: ["organization"],
     effect: "live",
     label: "Department-targeted welcome skills",
-    description: "JSON object mapping published organization skill IDs to target department ID arrays (for example {\"skill-1\":[\"dept-fin\"]}). Members see mapped skills only when belonging to a target department or its sub-departments; unmapped welcome skills stay visible to everyone.",
+    description:
+      'JSON object mapping published organization skill IDs to target department ID arrays (for example {"skill-1":["dept-fin"]}). Members see mapped skills only when belonging to a target department or its sub-departments; unmapped welcome skills stay visible to everyone.',
     translations: {
       "zh-CN": {
         label: "按部门定向推荐的欢迎技能",
-        description: "JSON 对象，将已发布的组织技能 ID 映射到目标部门 ID 数组（例如 {\"skill-1\":[\"dept-fin\"]}）。成员仅在属于指定部门或其子部门时看到该技能；未配置映射的欢迎技能对所有成员可见。",
+        description:
+          'JSON 对象，将已发布的组织技能 ID 映射到目标部门 ID 数组（例如 {"skill-1":["dept-fin"]}）。成员仅在属于指定部门或其子部门时看到该技能；未配置映射的欢迎技能对所有成员可见。',
       },
     },
     normalize(value: ConfigValue) {
@@ -79,17 +86,26 @@ export const welcomeSettings: ServerConfigDefinition[] = [
       try {
         parsed = JSON.parse(text);
       } catch {
-        throw new WorkspaceError("invalid_input", `${skillWelcomeDepartmentSetting} must be a valid JSON object mapping skill IDs to department ID arrays.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `${skillWelcomeDepartmentSetting} must be a valid JSON object mapping skill IDs to department ID arrays.`,
+        );
       }
       if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
-        throw new WorkspaceError("invalid_input", `${skillWelcomeDepartmentSetting} must be a JSON object mapping skill IDs to department ID arrays.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `${skillWelcomeDepartmentSetting} must be a JSON object mapping skill IDs to department ID arrays.`,
+        );
       }
       const normalized: WelcomeSkillDepartmentMap = {};
       for (const [skillId, depts] of Object.entries(parsed as Record<string, unknown>)) {
         const key = skillId.trim();
         if (!key) continue;
         if (!Array.isArray(depts) || depts.some((entry) => typeof entry !== "string" || !entry.trim())) {
-          throw new WorkspaceError("invalid_input", `${skillWelcomeDepartmentSetting}["${key}"] must be an array of non-empty department IDs.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `${skillWelcomeDepartmentSetting}["${key}"] must be an array of non-empty department IDs.`,
+          );
         }
         const cleaned = [...new Set((depts as string[]).map((entry) => entry.trim()))];
         if (cleaned.length > 0) normalized[key] = cleaned;

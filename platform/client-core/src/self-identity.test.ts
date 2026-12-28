@@ -10,7 +10,9 @@ import {
   workspaceRoleMessage,
 } from "./self-identity.ts";
 
-const oidcMethods: Session["methods"] = [{ id: "oidc", kind: "oidc", name: "Directory", start: "/workspace-api/sign-in/oidc" }];
+const oidcMethods: Session["methods"] = [
+  { id: "oidc", kind: "oidc", name: "Directory", start: "/workspace-api/sign-in/oidc" },
+];
 const ownMethods: Session["methods"] = [{ id: OWN_ACCOUNTS, kind: "password", name: "Open Workspace account" }];
 const localMethods: Session["methods"] = [{ id: "local", kind: "local", name: "Local workspace" }];
 
@@ -36,24 +38,45 @@ test("hasWorkspaceAccounts recognizes external providers and built-in password a
 });
 
 test("accountPillName shows personal display names and falls back to bare avatar when unset or local", () => {
-  assert.equal(accountPillName(makeSession(ownMethods, { id: "u1", name: "  Mira Chen  ", email: "mira@example.test" })), "Mira Chen");
-  assert.equal(accountPillName(makeSession(oidcMethods, { id: "u1", name: "Ada Lovelace", email: "ada@example.com" })), "Ada Lovelace");
+  assert.equal(
+    accountPillName(makeSession(ownMethods, { id: "u1", name: "  Mira Chen  ", email: "mira@example.test" })),
+    "Mira Chen",
+  );
+  assert.equal(
+    accountPillName(makeSession(oidcMethods, { id: "u1", name: "Ada Lovelace", email: "ada@example.com" })),
+    "Ada Lovelace",
+  );
   // Unset or whitespace-only name falls back to avatar only.
   assert.equal(accountPillName(makeSession(ownMethods, { id: "u1", name: "   ", email: "mira@example.test" })), "");
   // When an identity provider sets the name to the email address, avoid showing an email inside the pill.
-  assert.equal(accountPillName(makeSession(oidcMethods, { id: "u1", name: "mira@example.test", email: "mira@example.test" })), "");
+  assert.equal(
+    accountPillName(makeSession(oidcMethods, { id: "u1", name: "mira@example.test", email: "mira@example.test" })),
+    "",
+  );
   // Local single-person workspace never shows a named pill.
   assert.equal(accountPillName(makeSession(localMethods, { id: "local-user", name: "Local user" })), "");
   // The first real account on an accounts deployment may inherit the local-user id, and still shows their personal name.
-  assert.equal(accountPillName(makeSession(ownMethods, { id: "local-user", name: "Ada Lovelace", email: "ada@example.com" })), "Ada Lovelace");
+  assert.equal(
+    accountPillName(makeSession(ownMethods, { id: "local-user", name: "Ada Lovelace", email: "ada@example.com" })),
+    "Ada Lovelace",
+  );
 });
 
 test("accountDisplayName, workspaceRoleMessage and formatIdentityDetails format identity fields cleanly", () => {
   const translate = (key: string) => `t(${key})`;
-  assert.equal(accountDisplayName({ id: "u1", name: "Mira Chen", email: "mira@example.test" }, true, translate), "Mira Chen");
-  assert.equal(accountDisplayName({ id: "u1", name: "  ", email: "mira@example.test" }, true, translate), "mira@example.test");
+  assert.equal(
+    accountDisplayName({ id: "u1", name: "Mira Chen", email: "mira@example.test" }, true, translate),
+    "Mira Chen",
+  );
+  assert.equal(
+    accountDisplayName({ id: "u1", name: "  ", email: "mira@example.test" }, true, translate),
+    "mira@example.test",
+  );
   assert.equal(accountDisplayName({ id: "u1", name: "" }, true, translate), "t(workspace.account)");
-  assert.equal(accountDisplayName({ id: "local-user", name: "Local user" }, false, translate), "t(workspace.localUser)");
+  assert.equal(
+    accountDisplayName({ id: "local-user", name: "Local user" }, false, translate),
+    "t(workspace.localUser)",
+  );
   assert.equal(accountDisplayName({ id: "local-user", name: "Alex" }, false, translate), "Alex");
   assert.equal(accountDisplayName({ id: "local-user", name: "Local user" }, true, translate), "Local user");
 
@@ -63,8 +86,14 @@ test("accountDisplayName, workspaceRoleMessage and formatIdentityDetails format 
   assert.equal(workspaceRoleMessage("guest"), "workspace.account.role.guest");
   assert.equal(workspaceRoleMessage(undefined), undefined);
 
-  assert.equal(formatIdentityDetails({ departmentPath: "/Engineering/Platform", title: "Staff Engineer" }), "Engineering / Platform · Staff Engineer");
-  assert.equal(formatIdentityDetails({ departmentPath: "Engineering / Platform", title: "Staff Engineer" }), "Engineering / Platform · Staff Engineer");
+  assert.equal(
+    formatIdentityDetails({ departmentPath: "/Engineering/Platform", title: "Staff Engineer" }),
+    "Engineering / Platform · Staff Engineer",
+  );
+  assert.equal(
+    formatIdentityDetails({ departmentPath: "Engineering / Platform", title: "Staff Engineer" }),
+    "Engineering / Platform · Staff Engineer",
+  );
   assert.equal(formatIdentityDetails({ departmentPath: "/Engineering" }), "Engineering");
   assert.equal(formatIdentityDetails({ title: "Designer" }), "Designer");
   assert.equal(formatIdentityDetails({ departmentPath: " / ", title: "" }), "");

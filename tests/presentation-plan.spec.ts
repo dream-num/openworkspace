@@ -20,7 +20,9 @@ const plan = {
   ],
 };
 
-test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instructions and a document, changes the plan and approves it, and every added slide has speaker notes", async ({ page }, info) => {
+test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instructions and a document, changes the plan and approves it, and every added slide has speaker notes", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
@@ -34,15 +36,33 @@ test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instruc
       expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
       return response.json();
     };
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Presentation model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Presentation model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
     await turnOnWithDefaults(call, ["copilot.assistant"]);
     const control = "http://127.0.0.1:" + model.port + "/stub/";
-    const brief = await call("office.document.create", { kind: "smartdoc", name: "Bridge brief", text: "# East Bridge\n\nThe load test passed on 12 June. Both piers were rebuilt." });
-    const { id } = await call("office.document.create", { kind: "slide", name: "Council briefing", slides: [{ title: "Agenda" }] });
-    const withRevision = () => page.waitForResponse(async response => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok() &&
-      typeof (await response.json()).viewState?.presentation?.revision === "number");
+    const brief = await call("office.document.create", {
+      kind: "smartdoc",
+      name: "Bridge brief",
+      text: "# East Bridge\n\nThe load test passed on 12 June. Both piers were rebuilt.",
+    });
+    const { id } = await call("office.document.create", {
+      kind: "slide",
+      name: "Council briefing",
+      slides: [{ title: "Agenda" }],
+    });
+    const withRevision = () =>
+      page.waitForResponse(
+        async (response) =>
+          response.url().endsWith("/capabilities/copilot.context.resolve") &&
+          response.ok() &&
+          typeof (await response.json()).viewState?.presentation?.revision === "number",
+      );
     const side = page.getByRole("complementary", { name: /^Ask / });
     const start = side.getByRole("button", { name: "Create a presentation" });
 
@@ -70,18 +90,28 @@ test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instruc
     await form.getByLabel("Describe the presentation").fill(instructions);
     await form.locator("summary").filter({ hasText: "Sources" }).click();
     await form.getByLabel("Bridge brief").check();
-    const chats = async () => (await (await page.request.get(control + "requests")).json() as { path: string; messages: { role: string; content: string }[] }[]).filter(entry => entry.path === "/v1/chat/completions");
+    const chats = async () =>
+      (
+        (await (await page.request.get(control + "requests")).json()) as {
+          path: string;
+          messages: { role: string; content: string }[];
+        }[]
+      ).filter((entry) => entry.path === "/v1/chat/completions");
     expect(await chats()).toEqual([]);
-    await page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ promptIncludes: "<instructions>", text: JSON.stringify(plan) }] } });
+    await page.request.post(control + "script", {
+      data: { model: "gpt-4.1", responses: [{ promptIncludes: "<instructions>", text: JSON.stringify(plan) }] },
+    });
     await form.getByRole("button", { name: "Next" }).click();
     const steps = form.getByRole("list", { name: "Slides of the plan" }).getByRole("listitem");
     await expect(steps).toHaveCount(5);
     await expect(form.getByLabel("Title of the presentation")).toHaveValue(plan.title);
     await expect(form.getByLabel("Title of slide 3")).toHaveValue("Safety checks");
-    await expect(form.getByLabel("What slide 1 says, a line each")).toHaveValue("Storm damage in March\nTwo piers needed repair");
+    await expect(form.getByLabel("What slide 1 says, a line each")).toHaveValue(
+      "Storm damage in March\nTwo piers needed repair",
+    );
     const planning = await chats();
     expect(planning).toHaveLength(1);
-    const asked = planning[0].messages.find(message => message.role === "user")!.content;
+    const asked = planning[0].messages.find((message) => message.role === "user")!.content;
     expect(asked).toContain(instructions);
     expect(asked).toContain("The load test passed on 12 June");
     // The plan changes nothing: the presentation is as it was made.
@@ -90,7 +120,14 @@ test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instruc
     expect(before).toHaveLength(1);
     await info.attach("presentation-plan", { body: await side.screenshot(), contentType: "image/png" });
     const approve = form.getByRole("button", { name: "Approve" });
-    await info.attach("desktop-controls", { body: JSON.stringify({ panel: await side.boundingBox(), approve: await approve.boundingBox(), step: await steps.first().boundingBox() }), contentType: "application/json" });
+    await info.attach("desktop-controls", {
+      body: JSON.stringify({
+        panel: await side.boundingBox(),
+        approve: await approve.boundingBox(),
+        step: await steps.first().boundingBox(),
+      }),
+      contentType: "application/json",
+    });
 
     // She renames a step and deletes one.
     await form.getByLabel("Title of slide 2").fill("The repair, pier by pier");
@@ -107,33 +144,60 @@ test("GEN-AT-02 and GEN-AT-03: a Slides author plans a presentation from instruc
     await saved(page);
     await expect(form.getByLabel("Title of slide 2")).toHaveValue("The repair, pier by pier");
     await expect(steps).toHaveCount(4);
-    await page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ promptIncludes: "<plan>", text: JSON.stringify({ slides: [1, 2, 3, 4].map(number => ({
-      body: ["Point A of slide " + number, "Point B of slide " + number], notes: number === 3 ? "" : "The presenter explains slide " + number + ".",
-    })) }) }] } });
+    await page.request.post(control + "script", {
+      data: {
+        model: "gpt-4.1",
+        responses: [
+          {
+            promptIncludes: "<plan>",
+            text: JSON.stringify({
+              slides: [1, 2, 3, 4].map((number) => ({
+                body: ["Point A of slide " + number, "Point B of slide " + number],
+                notes: number === 3 ? "" : "The presenter explains slide " + number + ".",
+              })),
+            }),
+          },
+        ],
+      },
+    });
     await approve.click();
-    await expect(form.getByRole("status").filter({ hasText: "4 slides were added to this presentation, each with speaker notes" })).toBeVisible({ timeout: 60_000 });
+    await expect(
+      form.getByRole("status").filter({ hasText: "4 slides were added to this presentation, each with speaker notes" }),
+    ).toBeVisible({ timeout: 60_000 });
     await info.attach("presentation-made", { body: await side.screenshot(), contentType: "image/png" });
     const made = (await read()).slides as { notes?: string; elements: { role?: string; text?: string }[] }[];
     // Her own new slide is where she put it, and the plan's slides follow at the end, in the plan's order.
     expect(made).toHaveLength(6);
-    expect(made.map(slide => slide.elements.find(element => /title/i.test(element.role ?? ""))?.text).filter(Boolean)).toEqual(
-      ["Agenda", "Why the bridge closed", "The repair, pier by pier", "Safety checks", "What happens next"]);
+    expect(
+      made.map((slide) => slide.elements.find((element) => /title/i.test(element.role ?? ""))?.text).filter(Boolean),
+    ).toEqual(["Agenda", "Why the bridge closed", "The repair, pier by pier", "Safety checks", "What happens next"]);
     const added = made.slice(2);
     // Where the model wrote no notes, the plan's own points are what the presenter says.
-    expect(added.map(slide => slide.notes)).toEqual([
-      "The presenter explains slide 1.", "The presenter explains slide 2.", "Safety checks. Load test passed on 12 June.", "The presenter explains slide 4.",
+    expect(added.map((slide) => slide.notes)).toEqual([
+      "The presenter explains slide 1.",
+      "The presenter explains slide 2.",
+      "Safety checks. Load test passed on 12 June.",
+      "The presenter explains slide 4.",
     ]);
-    expect(added[0].elements.find(element => element.role === "body")?.text).toBe("Point A of slide 1\nPoint B of slide 1");
+    expect(added[0].elements.find((element) => element.role === "body")?.text).toBe(
+      "Point A of slide 1\nPoint B of slide 1",
+    );
     // The open editor has the added slides, as the collaboration service gave them to it.
     await expect.poll(async () => (await downloadSnapshot(page)).data.slideOrder.length, { timeout: 20_000 }).toBe(6);
     const writing = await chats();
     expect(writing).toHaveLength(2);
-    expect(writing[1].messages.find(message => message.role === "user")!.content).toContain("The repair, pier by pier");
+    expect(writing[1].messages.find((message) => message.role === "user")!.content).toContain(
+      "The repair, pier by pier",
+    );
     // Done returns to the conversation, and the source document was changed by nothing.
     await form.getByRole("button", { name: "Done" }).click();
     await expect(start).toBeVisible();
     expect(await call("office.doc.read", { id: brief.id })).toContain("The load test passed on 12 June");
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

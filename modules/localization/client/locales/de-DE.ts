@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Zeitzone dieses Geräts übernehmen",
   "localization.suggestion": "Dieses Gerät schlägt {values} vor.",
   "localization.useSuggestion": "Gerätevorschläge übernehmen",
-  "localization.locked": "{by, select, department {Durch Ihre Abteilung gesperrt.} group {Durch eine Gruppenrichtlinie gesperrt.} other {Durch Ihre Organisation gesperrt.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Durch Ihre Abteilung gesperrt.} group {Durch eine Gruppenrichtlinie gesperrt.} other {Durch Ihre Organisation gesperrt.}} {reason}",
   "localization.inherit": "Organisationsstandard verwenden",
   "localization.source.default": "Vom Produkt übernommen",
   "localization.source.language": "Folgt der Oberflächensprache",
@@ -27,13 +28,17 @@ export default {
   "localization.save": "Speichern",
   "localization.saved": "Einstellungen gespeichert.",
   "localization.loading": "Sprach- und Regionseinstellungen werden geladen.",
-  "localization.conflict": "Seit dem Öffnen der Seite wurden die Einstellungen geändert. Laden Sie sie vor dem Speichern neu.",
+  "localization.conflict":
+    "Seit dem Öffnen der Seite wurden die Einstellungen geändert. Laden Sie sie vor dem Speichern neu.",
   "localization.reload": "Einstellungen neu laden",
   "localization.packs.title": "Sprachpakete",
-  "localization.packs.lead": "Mitglieder sehen die eigenen Oberflächentexte Ihrer Organisation vor den mitgelieferten Texten. Ändern Sie einzelne Texte wie Produktnamen oder stellen Sie bei verwalteten Sprachpaketen eine ganze Sprache bereit.",
+  "localization.packs.lead":
+    "Mitglieder sehen die eigenen Oberflächentexte Ihrer Organisation vor den mitgelieferten Texten. Ändern Sie einzelne Texte wie Produktnamen oder stellen Sie bei verwalteten Sprachpaketen eine ganze Sprache bereit.",
   "localization.packs.loading": "Sprachpakete werden geladen.",
-  "localization.packs.mode.bundled": "Bei mitgelieferten Paketen kann Ihre Organisation die Übersetzungen bereits geprüfter Sprachen bearbeiten.",
-  "localization.packs.mode.managed": "Bei verwalteten Paketen kann Ihre Organisation auch Übersetzungen für Sprachen veröffentlichen, deren Prüfung noch aussteht.",
+  "localization.packs.mode.bundled":
+    "Bei mitgelieferten Paketen kann Ihre Organisation die Übersetzungen bereits geprüfter Sprachen bearbeiten.",
+  "localization.packs.mode.managed":
+    "Bei verwalteten Paketen kann Ihre Organisation auch Übersetzungen für Sprachen veröffentlichen, deren Prüfung noch aussteht.",
   "localization.packs.languages": "Oberflächensprachen",
   "localization.packs.language": "Sprache",
   "localization.packs.release": "In dieser Version",
@@ -41,16 +46,19 @@ export default {
   "localization.packs.state.complete": "Vollständig",
   "localization.packs.state.partial": "Prüfung ausstehend",
   "localization.packs.state.fallback": "Nicht übersetzt",
-  "localization.packs.version": "Version {version} · {entries, plural, one {# Text} other {# Texte}}, {reviewed} geprüft",
+  "localization.packs.version":
+    "Version {version} · {entries, plural, one {# Text} other {# Texte}}, {reviewed} geprüft",
   "localization.packs.none": "Keine",
   "localization.packs.manage": "Verwalten",
   "localization.packs.open": "Sprachpaket für {language} verwalten",
   "localization.packs.needsManaged": "Verwaltete Sprachpakete erforderlich",
-  "localization.packs.languageLead": "Mitglieder sehen in dieser Sprache bevorzugt die hier veröffentlichten Texte. Zu jeder Übersetzung wird die englische Vorlage gespeichert. Ändert sich die Vorlage in einer neuen Version, bleibt die Übersetzung bis zur Aktualisierung ausgeblendet.",
+  "localization.packs.languageLead":
+    "Mitglieder sehen in dieser Sprache bevorzugt die hier veröffentlichten Texte. Zu jeder Übersetzung wird die englische Vorlage gespeichert. Ändert sich die Vorlage in einer neuen Version, bleibt die Übersetzung bis zur Aktualisierung ausgeblendet.",
   "localization.packs.coverage": "Abdeckung",
   "localization.packs.current": "Version {version}, veröffentlicht am {when}",
   "localization.packs.notPublished": "Ihre Organisation hat für diese Sprache kein Paket veröffentlicht.",
-  "localization.packs.counts": "Für diese Version übersetzt: {translated} von {total} Meldungen, geprüft: {reviewed}, veraltet: {stale}",
+  "localization.packs.counts":
+    "Für diese Version übersetzt: {translated} von {total} Meldungen, geprüft: {reviewed}, veraltet: {stale}",
   "localization.packs.texts": "Texte",
   "localization.packs.messageId": "Nachrichten-ID",
   "localization.packs.text": "Text",
@@ -70,8 +78,10 @@ export default {
   "localization.packs.glossary": "Glossar-ID (optional)",
   "localization.packs.check": "Prüfen",
   "localization.packs.publish": "Veröffentlichen",
-  "localization.packs.valid": "Bereit zur Veröffentlichung: {entries, plural, one {# Text} other {# Texte}}, {reviewed} geprüft.",
-  "localization.packs.invalid": "{count, plural, one {# Problem verhindert} other {# Probleme verhindern}} die Veröffentlichung des Pakets.",
+  "localization.packs.valid":
+    "Bereit zur Veröffentlichung: {entries, plural, one {# Text} other {# Texte}}, {reviewed} geprüft.",
+  "localization.packs.invalid":
+    "{count, plural, one {# Problem verhindert} other {# Probleme verhindern}} die Veröffentlichung des Pakets.",
   "localization.packs.finding.locale": "Diese Anzeigesprache wird nicht unterstützt.",
   "localization.packs.finding.mode": "Zum Veröffentlichen dieses Pakets ist der verwaltete Modus erforderlich.",
   "localization.packs.finding.id": "Ungültige Nachrichten-ID. Verwenden Sie einen Namen wie drive.moveToTrash.",
@@ -99,7 +109,8 @@ export default {
   "localization.packs.restoreVersion": "Version {version} erneut veröffentlichen",
   "localization.learning.title": "Hinweis zu KI-Lerndaten",
   "localization.learning.contentOn": "Für Ihre Abteilung ist die Inhaltserfassung in diesen Apps aktiviert: {apps}.",
-  "localization.learning.contentOff": "In Ihrer Abteilung werden keine Inhalte erfasst. Sofern Sie nicht widersprechen, werden nur Informationen zur Struktur der Arbeitsabläufe gesammelt.",
+  "localization.learning.contentOff":
+    "In Ihrer Abteilung werden keine Inhalte erfasst. Sofern Sie nicht widersprechen, werden nur Informationen zur Struktur der Arbeitsabläufe gesammelt.",
   "localization.learning.optOutContent": "Inhaltserfassung zum Modelltraining ablehnen",
   "localization.learning.optOutStructure": "Auch die reine Erfassung der Ablaufstruktur ablehnen",
   "localization.learning.requestErasure": "Meine Lerndaten löschen",
@@ -112,5 +123,5 @@ export default {
   "localization.startPage.useOrganization": "Startseite meiner Organisation verwenden",
   "localization.startPage.saved": "Startseiteneinstellung gespeichert.",
   "localization.app.settings.name": "Einstellungen",
-  "localization.admin.localization.packs.name": "Sprachpakete"
+  "localization.admin.localization.packs.name": "Sprachpakete",
 };

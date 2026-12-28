@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { IBoardData } from "@univerjs-pro/boards";
-import { downloadSnapshot, editorMenu, openProduct, saved, startEmpty } from "./support/workspace";
 import { resetPreferences, setLanguage } from "./support/localization";
+import { downloadSnapshot, editorMenu, openProduct, saved, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 test.afterEach(resetPreferences);
@@ -14,9 +14,13 @@ test("a launch map keeps its connections when a sticky moves and changes text", 
   await saved(page, 30_000);
   const initial: IBoardData = (await downloadSnapshot(page)).data;
   const { elements } = initial.pages[initial.pageOrder[0]];
-  const note = Object.values(elements).find(item => item.name === "Weekend hikers")!;
-  const edge = Object.values(elements).find(item => item.type === "connector" && item.connectorData.end.kind === "shapeSite"
-    && item.connectorData.end.shapeId === note.id)!;
+  const note = Object.values(elements).find((item) => item.name === "Weekend hikers")!;
+  const edge = Object.values(elements).find(
+    (item) =>
+      item.type === "connector" &&
+      item.connectorData.end.kind === "shapeSite" &&
+      item.connectorData.end.shapeId === note.id,
+  )!;
   expect(edge).toBeTruthy();
   // Start inside the sticky, clear of the title above it, and drag it above the channels branch.
   const destination = { x: 355, y: 545 };
@@ -54,8 +58,14 @@ test("a Chinese launch map keeps its labels and links after reopening in English
   const board = data.pages[data.pageOrder[0]];
   expect(board.name).toBe("发布导图");
   const elements = Object.values(board.elements);
-  const note = elements.find(element => element.name === "周末徒步者")!;
+  const note = elements.find((element) => element.name === "周末徒步者")!;
   expect(note).toMatchObject({ shapeData: { shapeText: { text: "周末徒步者" } } });
-  expect(elements.filter(item => item.type === "connector" && item.connectorData.end.kind === "shapeSite"
-    && item.connectorData.end.shapeId === note.id)).toHaveLength(1);
+  expect(
+    elements.filter(
+      (item) =>
+        item.type === "connector" &&
+        item.connectorData.end.kind === "shapeSite" &&
+        item.connectorData.end.shapeId === note.id,
+    ),
+  ).toHaveLength(1);
 });

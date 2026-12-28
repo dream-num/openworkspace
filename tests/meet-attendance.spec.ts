@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test("the organizer tracks two people in a call and downloads its final attendance", async ({ browser, page: host }, info) => {
+test("the organizer tracks two people in a call and downloads its final attendance", async ({
+  browser,
+  page: host,
+}, info) => {
   test.setTimeout(90_000);
   const server = await freshServer(CORE + ",rtc,meet");
   const member = await browser.newPage();
@@ -13,10 +16,14 @@ test("the organizer tracks two people in a call and downloads its final attendan
     await host.getByRole("button", { name: "Open the workspace" }).click();
     const capability = async (id: string, input: object) => {
       const result = await host.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-      expect(result.ok(), id + ": " + await result.text()).toBe(true);
+      expect(result.ok(), id + ": " + (await result.text())).toBe(true);
       return result.json();
     };
-    const invitation = await capability("organization.invitation.create", { email: "grace@example.com", role: "member", link: true });
+    const invitation = await capability("organization.invitation.create", {
+      email: "grace@example.com",
+      role: "member",
+      link: true,
+    });
     await member.goto(invitation.link);
     await member.getByLabel("Your name").fill("Grace Hopper");
     await member.getByRole("button", { name: "Use a password instead" }).click();
@@ -40,7 +47,10 @@ test("the organizer tracks two people in a call and downloads its final attendan
     await expect(host.getByTestId("tile")).toHaveCount(2);
     await expect(member.getByRole("button", { name: "Host controls" })).toHaveCount(0);
     await host.getByRole("button", { name: "Leave call" }).click();
-    await host.getByRole("dialog", { name: "Leave or end the call?" }).getByRole("button", { name: "End the call for everyone" }).click();
+    await host
+      .getByRole("dialog", { name: "Leave or end the call?" })
+      .getByRole("button", { name: "End the call for everyone" })
+      .click();
     await expect(member.getByRole("heading", { name: "The call has ended" })).toBeVisible();
     await host.goto(server.origin + "/#/meet");
     const occurrence = host.getByRole("listitem").filter({ hasText: "Attendance drill" });
@@ -72,7 +82,8 @@ test("the organizer tracks two people in a call and downloads its final attendan
     const lines = Buffer.concat(chunks).toString("utf8").trimEnd().split("\r\n");
     expect(lines[0]).toBe("participant_id,name,first_join_utc,last_exit_utc,duration_ms");
     expect(lines).toHaveLength(3);
-    for (const person of ["Grace Hopper", "Ada Lovelace"]) expect(lines.some(line => line.includes("," + person + ","))).toBe(true);
+    for (const person of ["Grace Hopper", "Ada Lovelace"])
+      expect(lines.some((line) => line.includes("," + person + ","))).toBe(true);
   } finally {
     await member.close();
     await server.stop();

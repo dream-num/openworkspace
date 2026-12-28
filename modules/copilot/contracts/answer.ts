@@ -24,9 +24,12 @@ export function answerBlock(source: string) {
     return { kind: "draft", text } as const;
   }
   if (start !== "```" + choicesFence) return;
-  const options = body.split("\n").map(line => line.trim()).filter(Boolean);
+  const options = body
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
   if (options.length < 2 || options.length > 3 || new Set(options).size !== options.length) return;
-  if (options.some(option => option.length > maxReplyLength)) return;
+  if (options.some((option) => option.length > maxReplyLength)) return;
   return { kind: "choices", options } as const;
 }
 
@@ -46,12 +49,15 @@ export function answerBody(source: string): string {
 
 /** Keep ordinary code intact when copying, but omit it when speaking. Neither needs the local control tags. */
 export function answerText(markdown: string, omitCode = false): string {
-  return answerBody(markdown).replace(/^[ \t]*(```|~~~)[^\n]*\n[\s\S]*?(?:^[ \t]*\1[ \t]*(?=\r?$)|(?![\s\S]))/gm, source => {
-    const block = answerBlock(source);
-    if (block?.kind === "visual") return visualText(block.view);
-    if (block?.kind === "page") return omitCode ? "" : block.html;
-    if (block?.kind === "draft") return block.text;
-    if (block?.kind === "choices") return block.options.join("\n");
-    return omitCode ? "" : source;
-  });
+  return answerBody(markdown).replace(
+    /^[ \t]*(```|~~~)[^\n]*\n[\s\S]*?(?:^[ \t]*\1[ \t]*(?=\r?$)|(?![\s\S]))/gm,
+    (source) => {
+      const block = answerBlock(source);
+      if (block?.kind === "visual") return visualText(block.view);
+      if (block?.kind === "page") return omitCode ? "" : block.html;
+      if (block?.kind === "draft") return block.text;
+      if (block?.kind === "choices") return block.options.join("\n");
+      return omitCode ? "" : source;
+    },
+  );
 }

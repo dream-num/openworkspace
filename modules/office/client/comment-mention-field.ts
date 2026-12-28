@@ -1,6 +1,7 @@
-import { generateRandomId, ICommandService, type ICustomRange, type IDocumentBody, type Injector } from "@univerjs/core";
-import { IThreadCommentDataSourceService, ThreadCommentModel, UpdateCommentCommand } from "@univerjs/thread-comment";
 import { OFFICE_MENTION_ID } from "@open-workspace/core/office-mention";
+import { generateRandomId, ICommandService } from "@univerjs/core";
+import type { ICustomRange, IDocumentBody, Injector } from "@univerjs/core";
+import { IThreadCommentDataSourceService, ThreadCommentModel, UpdateCommentCommand } from "@univerjs/thread-comment";
 import { commentMentionBody, settlingMentions, withoutCommentMention } from "./comment-mentions";
 
 /*
@@ -22,12 +23,18 @@ export function commentMentionField(injector: Injector, file: { id: string }, se
   /** The people picked in drafts here, by the mention's own id, until the comment that names them is kept. */
   const picked = new Map<string, string>();
   const newId = () => generateRandomId(12);
-  const comments = injector.has(IThreadCommentDataSourceService) ? injector.get(IThreadCommentDataSourceService) : undefined;
+  const comments = injector.has(IThreadCommentDataSourceService)
+    ? injector.get(IThreadCommentDataSourceService)
+    : undefined;
   const source = comments?.dataSource;
   if (comments && source) {
     comments.dataSource = settlingMentions(source, {
-      unit: file.id, picked, newId, sent,
-      former: (comment) => injector.get(ThreadCommentModel).getComment(comment.unitId, comment.subUnitId, comment.id)?.text,
+      unit: file.id,
+      picked,
+      newId,
+      sent,
+      former: (comment) =>
+        injector.get(ThreadCommentModel).getComment(comment.unitId, comment.subUnitId, comment.id)?.text,
     });
   }
   return {
@@ -38,11 +45,21 @@ export function commentMentionField(injector: Injector, file: { id: string }, se
       return commentMentionBody(person, { unit: file.id, mentionId, withoutNotifying });
     },
     async takeOut(commentId, person) {
-      const comment = injector.get(ThreadCommentModel).getUnit(file.id).flatMap((thread) => [thread.root, ...thread.children]).find((each) => each.id === commentId);
+      const comment = injector
+        .get(ThreadCommentModel)
+        .getUnit(file.id)
+        .flatMap((thread) => [thread.root, ...thread.children])
+        .find((each) => each.id === commentId);
       if (!comment) return;
       const text = withoutCommentMention(comment.text, person);
-      await injector.get(ICommandService).executeCommand(UpdateCommentCommand.id, { unitId: file.id, subUnitId: comment.subUnitId, payload: { commentId, text: structuredClone(text) } });
+      await injector.get(ICommandService).executeCommand(UpdateCommentCommand.id, {
+        unitId: file.id,
+        subUnitId: comment.subUnitId,
+        payload: { commentId, text: structuredClone(text) },
+      });
     },
-    stop() { if (comments && source) comments.dataSource = source; },
+    stop() {
+      if (comments && source) comments.dataSource = source;
+    },
   };
 }

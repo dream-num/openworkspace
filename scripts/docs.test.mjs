@@ -39,10 +39,18 @@ function fixture(context) {
 test("local links resolve across directories, repeated headings and code examples", (context) => {
   const { check, write } = fixture(context);
   write("services/README.md", "## The `new` API (v2)\n## The new API (v2)\n[again](#the-new-api-v2-1)\n");
-  write("tests/guide.md", [
-    "[API](../services/README.md#the-new-api-v2)", "~~~md", "[example](absent.md)", "~~~",
-    "`[inline](absent.md)`", "[external](https://example.org)", "[ref]: ../docs/README.md",
-  ].join("\n"));
+  write(
+    "tests/guide.md",
+    [
+      "[API](../services/README.md#the-new-api-v2)",
+      "~~~md",
+      "[example](absent.md)",
+      "~~~",
+      "`[inline](absent.md)`",
+      "[external](https://example.org)",
+      "[ref]: ../docs/README.md",
+    ].join("\n"),
+  );
   assert.equal(check().status, 0);
   write("services/README.md", "# Changed heading\n");
   assert.match(check().output, /tests\/guide.md:1: missing Markdown section/);
@@ -59,8 +67,14 @@ test("each new decision needs a unique number, a matching heading and a single i
   write("docs/README.md", index + index + "| [0010](decisions/0001-old.md) | Label |\n");
   const { output, status } = check();
   assert.equal(status, 1);
-  for (const problem of ["duplicate decision number", "decision heading", "missing from docs/README.md",
-    "duplicate decision index", "decision link number"]) assert.ok(output.includes(problem), output);
+  for (const problem of [
+    "duplicate decision number",
+    "decision heading",
+    "missing from docs/README.md",
+    "duplicate decision index",
+    "decision link number",
+  ])
+    assert.ok(output.includes(problem), output);
 });
 
 test("a committed decision is checked against the PR base while an earlier format stays valid", (context) => {
@@ -169,8 +183,14 @@ test("source, fixtures and workflows get publication checks without Markdown lin
   const result = check();
   assert.equal(result.status, 0);
   assert.doesNotMatch(result.output, /widget.tsx:1:|sample\.tld|Decision A1|missing local link/);
-  for (const location of [file + ":2", "scripts/test.mjs:1", "config/benchmark.json:1",
-    ".github/workflows/ci.yml:1", "service/src/main.rs:1", "client/messages.zh-CN.ts:1"]) {
+  for (const location of [
+    file + ":2",
+    "scripts/test.mjs:1",
+    "config/benchmark.json:1",
+    ".github/workflows/ci.yml:1",
+    "service/src/main.rs:1",
+    "client/messages.zh-CN.ts:1",
+  ]) {
     assert.ok(result.output.includes("Review " + location + ":"), result.output);
   }
 });
@@ -202,7 +222,11 @@ test("product owners, synthetic identities and an unfinished acceptance are vali
   const valid = check();
   assert.equal(valid.status, 0);
   assert.doesNotMatch(valid.output, /Review /);
-  for (const description of ["external acceptance pending", "pending external acceptance", "awaiting owner acceptance"]) {
+  for (const description of [
+    "external acceptance pending",
+    "pending external acceptance",
+    "awaiting owner acceptance",
+  ]) {
     write("docs/roadmap.md", row("done").replace("external acceptance pending", description));
     const invalid = check();
     assert.equal(invalid.status, 1);

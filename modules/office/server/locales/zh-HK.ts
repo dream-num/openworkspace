@@ -16,7 +16,8 @@ export default {
   "office.review.staleReminderTitle": "尚未合併的代理程式草稿待審閱",
   "office.refusal.file": "找不到此檔案，或未與你共用。",
   "office.refusal.worktree": "此工作樹已不存在，或你無權查看。",
-  "office.refusal.worktreeHidden": "只有可以編輯這份文件的人及其審閱者才能開啟代理程式的工作樹。其中包含尚未合併的變更。",
+  "office.refusal.worktreeHidden":
+    "只有可以編輯這份文件的人及其審閱者才能開啟代理程式的工作樹。其中包含尚未合併的變更。",
   "office.review.staleWaiting": "{agent}的草稿已等候確認 {days, plural, other {# 日}}。",
   "office.review.staleConflict": "{agent}的草稿與文件不再相符：其他人修改了同一處內容。",
   "office.review.staleDiscardRule": "如果無人確認，它會在 {days, plural, other {# 日}}後捨棄。",

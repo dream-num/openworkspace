@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "{actor} ha riaperto «{title}»",
   "todos.notify.spaceProposed": "Conferma attività: {title}",
   "todos.error.members": "Solo i membri di questa organizzazione possono essere aggiunti a un’attività.",
-  "todos.error.move": "Un’attività può essere spostata solo tra gli elenchi del suo proprietario. Assegnala a qualcuno per affidargliela.",
+  "todos.error.move":
+    "Un’attività può essere spostata solo tra gli elenchi del suo proprietario. Assegnala a qualcuno per affidargliela.",
 };

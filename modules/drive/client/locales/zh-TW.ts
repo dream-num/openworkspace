@@ -81,7 +81,8 @@ export default {
   "drive.adminFiles.from.policy": "機構政策",
   "drive.adminFiles.fromFolder": "上層資料夾",
   "drive.adminFiles.inTrash": "在垃圾桶中",
-  "drive.adminFiles.lead": "搜尋機構內任何人的檔案、資料夾或共用雲端硬碟。您不必開啟項目，就能查看誰有存取權及目前設定、變更並鎖定設定、移除他人的存取權，或轉移擁有權。系統會將您的查看及變更記入稽核記錄。",
+  "drive.adminFiles.lead":
+    "搜尋機構內任何人的檔案、資料夾或共用雲端硬碟。您不必開啟項目，就能查看誰有存取權及目前設定、變更並鎖定設定、移除他人的存取權，或轉移擁有權。系統會將您的查看及變更記入稽核記錄。",
   "drive.adminFiles.location": "位置",
   "drive.adminFiles.lock": "鎖定",
   "drive.adminFiles.lockName": "鎖定「{setting}」",
@@ -118,7 +119,8 @@ export default {
   "drive.adminFiles.top": "在擁有者的檔案最上層",
   "drive.adminFiles.transfer": "轉移擁有權",
   "drive.adminFiles.transferButton": "轉移",
-  "drive.adminFiles.transferLead": "適用於擁有者已離職或無法聯絡的檔案。新擁有者取得檔案後，原擁有者只要仍是機構成員就能繼續編輯。資料夾內各項目的擁有權維持不變。",
+  "drive.adminFiles.transferLead":
+    "適用於擁有者已離職或無法聯絡的檔案。新擁有者取得檔案後，原擁有者只要仍是機構成員就能繼續編輯。資料夾內各項目的擁有權維持不變。",
   "drive.adminFiles.type": "類型",
   "drive.adminFiles.unlock": "解除鎖定",
   "drive.adminFiles.value": "允許對象",
@@ -323,7 +325,8 @@ export default {
   "drive.protected": "受保護，只能在已核准的瀏覽器中開啟",
   "drive.askForThisBrowser": "申請在這個瀏覽器中開啟",
   "drive.protected.title": "受保護的檔案",
-  "drive.protected.lead": "受保護的共用雲端硬碟、資料夾或檔案中的內容只能在核准者核准的瀏覽器開啟，且須定期以安全金鑰或裝置鎖定功能重新驗證。應用程式、代理程式和命令列無法存取內容，但清單仍會顯示名稱。",
+  "drive.protected.lead":
+    "受保護的共用雲端硬碟、資料夾或檔案中的內容只能在核准者核准的瀏覽器開啟，且須定期以安全金鑰或裝置鎖定功能重新驗證。應用程式、代理程式和命令列無法存取內容，但清單仍會顯示名稱。",
   "drive.protected.places": "受保護的位置",
   "drive.protected.place": "共用雲端硬碟、資料夾或試算表",
   "drive.protected.choose": "選擇…",
@@ -466,7 +469,8 @@ export default {
   "drive.space.nothing": "檔案目前使用所有圖片，未釋出任何空間。",
   "drive.space.confirmTitle": "要釋出 {size} 嗎？",
   "drive.space.confirmCurrent": "目前的內容會完整保留。",
-  "drive.space.confirmVersions": "這些圖片在舊版本中會顯示為已移除。即使還原舊版本、復原移除操作或貼上先前剪下的圖片，也是一樣。",
+  "drive.space.confirmVersions":
+    "這些圖片在舊版本中會顯示為已移除。即使還原舊版本、復原移除操作或貼上先前剪下的圖片，也是一樣。",
   "drive.space.confirmForGood": "此操作無法復原。",
   "drive.approvals.heading": "核准與版本記錄",
   "drive.approvals.requestAction": "要求核准",
@@ -587,7 +591,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "允許成員提交草稿以供發布",
   "drive.teamDrives.governance.publishApproverSource": "發布核准者來源",
   "drive.teamDrives.governance.publishRequiredApprovals": "發布所需核准人數 (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "經 {count, plural, other {# 位不同的合格核准者}}核准後，檔案就會發布到這個共用雲端硬碟。",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "經 {count, plural, other {# 位不同的合格核准者}}核准後，檔案就會發布到這個共用雲端硬碟。",
   "drive.teamDrives.governance.defaultLabel": "預設分類標籤",
   "drive.teamDrives.governance.defaultLabelNone": "無",
   "drive.teamDrives.governance.lockOnPublish": "自動將已發布的檔案鎖定為唯讀",
@@ -708,9 +713,11 @@ export default {
   "drive.desk.sample.launch": "發表簡報",
   "drive.desk.sample.person": "Mei Tan",
   "drive.desk.sample.report": "壓力測試報告",
-  "drive.desk.sample.reportText": "穩定維持每秒 1,240 個要求，比上一版高 18%。\n結果\n可依計畫擴大開放。尖峰時連線使用率為 81%。",
+  "drive.desk.sample.reportText":
+    "穩定維持每秒 1,240 個要求，比上一版高 18%。\n結果\n可依計畫擴大開放。尖峰時連線使用率為 81%。",
   "drive.desk.sample.scope": "發布範圍",
-  "drive.desk.sample.scopeText": "這次發布包含三項內容，其餘移到一月。\n納入項目\n結帳：三種付款方式都能運作，只剩退款頁面的文字。\n首頁：標題已敲定，圖片等設計提供。\n離線快取：在訊號弱的網路下 1.1 秒即可開啟，原本為 4.2 秒。",
+  "drive.desk.sample.scopeText":
+    "這次發布包含三項內容，其餘移到一月。\n納入項目\n結帳：三種付款方式都能運作，只剩退款頁面的文字。\n首頁：標題已敲定，圖片等設計提供。\n離線快取：在訊號弱的網路下 1.1 秒即可開啟，原本為 4.2 秒。",
   "drive.desk.sample.suppliers": "供應商",
   "drive.desk.sample.walk": "首頁導覽",
   "drive.desk.star": "為「{name}」加上星號",
@@ -729,5 +736,5 @@ export default {
   "drive.adminFiles.setting.download": "下載",
   "drive.adminFiles.setting.export": "匯出",
   "drive.adminFiles.setting.print": "列印",
-  "drive.adminFiles.setting.duplicate": "建立副本"
+  "drive.adminFiles.setting.duplicate": "建立副本",
 };

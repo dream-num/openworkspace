@@ -1,5 +1,8 @@
 /** The one range of bytes a `Range` header asks for, as RFC 9110 reads it; `undefined` for the whole, as a player seeking asks. */
-export function byteRange(header: string | undefined, size: number): { start: number; end: number } | "unsatisfiable" | undefined {
+export function byteRange(
+  header: string | undefined,
+  size: number,
+): { start: number; end: number } | "unsatisfiable" | undefined {
   const asked = /^bytes=(\d*)-(\d*)$/.exec(header?.trim() ?? "");
   if (!asked || (!asked[1] && !asked[2])) return undefined;
   const [start, end] = asked[1]

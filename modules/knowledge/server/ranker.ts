@@ -13,10 +13,11 @@ export interface RankingBackend {
   ranker(context: ExecutionContext, tokens?: CallerSearchTokens): Promise<KeywordRanker | KeywordRanker[] | undefined>;
 }
 
-export const placeKey = (ref: ResourceRef) => JSON.stringify([ref.type, ref.id, ref.source?.connection, ref.source?.id]);
+export const placeKey = (ref: ResourceRef) =>
+  JSON.stringify([ref.type, ref.id, ref.source?.connection, ref.source?.id]);
 
 export async function projection(authorization: Authorization | undefined, resource: ResourceRef) {
-  return await authorization?.indexTokensFor?.(resource) ?? { allow: ["public:any"], labels: [] };
+  return (await authorization?.indexTokensFor?.(resource)) ?? { allow: ["public:any"], labels: [] };
 }
 
 export function searchRankers(authorization: Authorization | undefined, ...backends: RankingBackend[]) {
@@ -35,15 +36,23 @@ export function searchRankers(authorization: Authorization | undefined, ...backe
 }
 
 /** External indexes return untrusted identifiers. Reapply the scope and revision before source authorization. */
-export async function hydrate(store: KnowledgeRepository, query: IndexQuery, hits: { pid: string; score: number; revision: string }[],
-  revisionOf = (value: string) => value) {
-  const rows = await store.searchPassages(query.workspace, hits.map(hit => hit.pid), query);
-  const current = new Map(rows.map(row => [row.passage.id, row]));
+export async function hydrate(
+  store: KnowledgeRepository,
+  query: IndexQuery,
+  hits: { pid: string; score: number; revision: string }[],
+  revisionOf = (value: string) => value,
+) {
+  const rows = await store.searchPassages(
+    query.workspace,
+    hits.map((hit) => hit.pid),
+    query,
+  );
+  const current = new Map(rows.map((row) => [row.passage.id, row]));
   const candidates: IndexCandidate[] = [];
   for (const { pid, score, revision } of hits) {
     const row = current.get(pid);
     if (!row || revisionOf(row.passage.revision) !== revision) continue;
-    if (query.words.length && !row.words.split(" ").some(term => query.words.includes(term))) continue;
+    if (query.words.length && !row.words.split(" ").some((term) => query.words.includes(term))) continue;
     candidates.push({ passage: row.passage, cursor: { score, id: pid } });
   }
   return candidates;
@@ -57,7 +66,10 @@ export function hybrid(store: KnowledgeRepository, ranker: KeywordRanker) {
   return async (query: IndexQuery) => {
     if (!prefix) {
       const window = { ...query, after: undefined, limit: 500 };
-      const lists = await Promise.all([ranker.rank({ ...window, vector: undefined }), store.search({ ...window, words: [] })]);
+      const lists = await Promise.all([
+        ranker.rank({ ...window, vector: undefined }),
+        store.search({ ...window, words: [] }),
+      ]);
       const fused = new Map<string, IndexCandidate>();
       for (const list of lists) {
         list.forEach(({ passage }, index) => {
@@ -66,10 +78,16 @@ export function hybrid(store: KnowledgeRepository, ranker: KeywordRanker) {
           reranked.add(passage.id);
         });
       }
-      prefix = [...fused.values()].sort((a, b) => b.cursor.score - a.cursor.score || a.cursor.id.localeCompare(b.cursor.id));
+      prefix = [...fused.values()].sort(
+        (a, b) => b.cursor.score - a.cursor.score || a.cursor.id.localeCompare(b.cursor.id),
+      );
     }
     const { after } = query;
-    const page = prefix.filter(({ cursor }) => !after || cursor.score < after.score || cursor.score === after.score && cursor.id > after.id).slice(0, query.limit);
+    const page = prefix
+      .filter(
+        ({ cursor }) => !after || cursor.score < after.score || (cursor.score === after.score && cursor.id > after.id),
+      )
+      .slice(0, query.limit);
     let tail = after && after.score < 3 ? after : undefined;
     while (page.length < query.limit) {
       const limit = Math.max(query.limit - page.length, 100);

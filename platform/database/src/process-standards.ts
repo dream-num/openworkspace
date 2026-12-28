@@ -7,9 +7,11 @@ import type {
   ProcessStandardsImportRecord,
 } from "@open-workspace/core/process-standards";
 import type { ProcessStandardsRepository } from "@open-workspace/server-core/process-standards";
-import { repositoryOf as pgRepoOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepoOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepoOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepoOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP80 — Process Standards at the Edges (Part Y.8, Y.10, Z.17 E.13):
@@ -75,10 +77,7 @@ export const processStandardsMigrations: readonly Migration[] = [
   },
 ];
 
-export const processStandardsTables = [
-  "process_standards_imports",
-  "process_imported_cases",
-] as const;
+export const processStandardsTables = ["process_standards_imports", "process_imported_cases"] as const;
 
 // ---------------------------------------------------------------------------
 // Row Types & Mappers
@@ -156,7 +155,9 @@ function importValues(r: ProcessStandardsImportRecord): unknown[] {
 }
 
 function caseFromRow(row: ImportedCaseRow): ProcessImportedCaseRecord {
-  const metadata = row.metadata_json ? parseJson<Record<string, unknown> | undefined>(row.metadata_json, undefined) : undefined;
+  const metadata = row.metadata_json
+    ? parseJson<Record<string, unknown> | undefined>(row.metadata_json, undefined)
+    : undefined;
   return {
     id: row.id,
     workspaceId: row.workspace_id,
@@ -249,8 +250,14 @@ export function sqliteProcessStandards(database: SqliteDatabase): ProcessStandar
     listImports: (workspaceId, filter = {}) => {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.format) { where.push("format = ?"); params.push(filter.format); }
-      if (filter.processId) { where.push("process_id = ?"); params.push(filter.processId); }
+      if (filter.format) {
+        where.push("format = ?");
+        params.push(filter.format);
+      }
+      if (filter.processId) {
+        where.push("process_id = ?");
+        params.push(filter.processId);
+      }
       const limit = Math.max(1, Math.min(filter.limit ?? 100, 500));
       params.push(limit);
       const rows = sql(
@@ -274,10 +281,22 @@ export function sqliteProcessStandards(database: SqliteDatabase): ProcessStandar
     listImportedCases: (workspaceId, filter = {}) => {
       const where = ["workspace_id = ?"];
       const params: unknown[] = [workspaceId];
-      if (filter.importId) { where.push("import_id = ?"); params.push(filter.importId); }
-      if (filter.processId) { where.push("process_id = ?"); params.push(filter.processId); }
-      if (filter.outcomeStatus) { where.push("outcome_status = ?"); params.push(filter.outcomeStatus); }
-      if (filter.departmentId) { where.push("department_id = ?"); params.push(filter.departmentId); }
+      if (filter.importId) {
+        where.push("import_id = ?");
+        params.push(filter.importId);
+      }
+      if (filter.processId) {
+        where.push("process_id = ?");
+        params.push(filter.processId);
+      }
+      if (filter.outcomeStatus) {
+        where.push("outcome_status = ?");
+        params.push(filter.outcomeStatus);
+      }
+      if (filter.departmentId) {
+        where.push("department_id = ?");
+        params.push(filter.departmentId);
+      }
       const limit = Math.max(1, Math.min(filter.limit ?? 200, 2000));
       params.push(limit);
       const rows = sql(
@@ -314,22 +333,32 @@ export function postgresProcessStandards(database: PostgresDatabase): ProcessSta
       );
     },
     getImport: async (on, workspaceId, id) => {
-      const row = (await on.query<ImportRow>(
-        "SELECT * FROM process_standards_imports WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<ImportRow>("SELECT * FROM process_standards_imports WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? importFromRow(row) : undefined;
     },
     listImports: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.format) { params.push(filter.format); where.push(`format = $${params.length}`); }
-      if (filter.processId) { params.push(filter.processId); where.push(`process_id = $${params.length}`); }
+      if (filter.format) {
+        params.push(filter.format);
+        where.push(`format = $${params.length}`);
+      }
+      if (filter.processId) {
+        params.push(filter.processId);
+        where.push(`process_id = $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(filter.limit ?? 100, 500)));
-      return (await on.query<ImportRow>(
-        `SELECT * FROM process_standards_imports WHERE ${where.join(" AND ")} ORDER BY imported_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(importFromRow);
+      return (
+        await on.query<ImportRow>(
+          `SELECT * FROM process_standards_imports WHERE ${where.join(" AND ")} ORDER BY imported_at DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(importFromRow);
     },
 
     putImportedCase: async (on, record) => {
@@ -377,24 +406,40 @@ export function postgresProcessStandards(database: PostgresDatabase): ProcessSta
       }
     },
     getImportedCase: async (on, workspaceId, id) => {
-      const row = (await on.query<ImportedCaseRow>(
-        "SELECT * FROM process_imported_cases WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<ImportedCaseRow>("SELECT * FROM process_imported_cases WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? caseFromRow(row) : undefined;
     },
     listImportedCases: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
-      if (filter.importId) { params.push(filter.importId); where.push(`import_id = $${params.length}`); }
-      if (filter.processId) { params.push(filter.processId); where.push(`process_id = $${params.length}`); }
-      if (filter.outcomeStatus) { params.push(filter.outcomeStatus); where.push(`outcome_status = $${params.length}`); }
-      if (filter.departmentId) { params.push(filter.departmentId); where.push(`department_id = $${params.length}`); }
+      if (filter.importId) {
+        params.push(filter.importId);
+        where.push(`import_id = $${params.length}`);
+      }
+      if (filter.processId) {
+        params.push(filter.processId);
+        where.push(`process_id = $${params.length}`);
+      }
+      if (filter.outcomeStatus) {
+        params.push(filter.outcomeStatus);
+        where.push(`outcome_status = $${params.length}`);
+      }
+      if (filter.departmentId) {
+        params.push(filter.departmentId);
+        where.push(`department_id = $${params.length}`);
+      }
       params.push(Math.max(1, Math.min(filter.limit ?? 200, 2000)));
-      return (await on.query<ImportedCaseRow>(
-        `SELECT * FROM process_imported_cases WHERE ${where.join(" AND ")} ORDER BY COALESCE(ended_at, started_at, 0) DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
-        params,
-      )).rows.map(caseFromRow);
+      return (
+        await on.query<ImportedCaseRow>(
+          `SELECT * FROM process_imported_cases WHERE ${where.join(" AND ")} ORDER BY COALESCE(ended_at, started_at, 0) DESC, id COLLATE "C" ASC LIMIT $${params.length}`,
+          params,
+        )
+      ).rows.map(caseFromRow);
     },
   });
 }

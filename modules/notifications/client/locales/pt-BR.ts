@@ -13,7 +13,8 @@ export default {
   "notifications.admin.alertAcked": "Alerta de limite P0 confirmado.",
   "notifications.admin.capAlertsEmpty": "Nenhum alerta de limite P0 excedido foi registrado.",
   "notifications.admin.capAlertsHeading": "Alertas de limite P0 excedido",
-  "notifications.admin.capAlertsLead": "O alerta é gerado sempre que alguém recebe mais itens P0 que o limite diário, para que os administradores possam tornar os critérios P0 mais rigorosos.",
+  "notifications.admin.capAlertsLead":
+    "O alerta é gerado sempre que alguém recebe mais itens P0 que o limite diário, para que os administradores possam tornar os critérios P0 mais rigorosos.",
   "notifications.admin.cardCollapseSeconds": "Tempo padrão para recolher cartões em segundos (5–300)",
   "notifications.admin.cardsEnabled": "Mostrar cartões no canto inferior direito da página",
   "notifications.admin.cardsNote": "Se desativado, ninguém verá cartões. Tudo continuará no sino e nos celulares.",
@@ -38,13 +39,16 @@ export default {
   "notifications.admin.diagnostics": "Verificar serviços de push e testar a entrega",
   "notifications.admin.findKind": "Filtrar tipos de notificação",
   "notifications.admin.invalidRange": "Digite um número inteiro entre {min} e {max}.",
-  "notifications.admin.mentionDelayNote": "No Gmail, o prazo para desfazer o envio é de 5 segundos por padrão e de 30 no máximo.",
+  "notifications.admin.mentionDelayNote":
+    "No Gmail, o prazo para desfazer o envio é de 5 segundos por padrão e de 30 no máximo.",
   "notifications.admin.mentionDelaySeconds": "Atraso das menções em segundos (0–{most}, 0 para notificar na hora)",
   "notifications.admin.mentionsHeading": "Menções e cartões",
-  "notifications.admin.mentionsLead": "As menções são notificadas com atraso para que o autor possa desfazê-las. Depois aparecem no sino e também como cartão se os cartões estiverem ativados.",
+  "notifications.admin.mentionsLead":
+    "As menções são notificadas com atraso para que o autor possa desfazê-las. Depois aparecem no sino e também como cartão se os cartões estiverem ativados.",
   "notifications.admin.metricsEmpty": "Ainda não há métricas agregadas de alertas registradas.",
   "notifications.admin.metricsHeading": "Métricas agregadas de alertas",
-  "notifications.admin.metricsLead": "Somente dados agregados por departamento e tipo dos últimos 30 dias. Grupos abaixo do tamanho mínimo ({min}) ficam sempre ocultos.",
+  "notifications.admin.metricsLead":
+    "Somente dados agregados por departamento e tipo dos últimos 30 dias. Grupos abaixo do tamanho mínimo ({min}) ficam sempre ocultos.",
   "notifications.admin.notifications.push.name": "Push no celular",
   "notifications.admin.notifications.settings.name": "Notificações",
   "notifications.admin.orgUnassigned": "Toda a organização",
@@ -54,23 +58,29 @@ export default {
   "notifications.admin.p0DailyCap": "Limite diário de interrupções P0 (1–50)",
   "notifications.admin.p0EscalationMinutes": "Intervalo de escalonamento P0 em minutos (1–240)",
   "notifications.admin.policyHeading": "Política de alertas",
-  "notifications.admin.policyLead": "Defina os limites diários de interrupções P0, o prazo de escalonamento e o recolhimento automático padrão dos cartões. Se quiser, ajuste a prioridade por tipo.",
+  "notifications.admin.policyLead":
+    "Defina os limites diários de interrupções P0, o prazo de escalonamento e o recolhimento automático padrão dos cartões. Se quiser, ajuste a prioridade por tipo.",
   "notifications.admin.policySaved": "Política de alertas salva.",
   "notifications.admin.retry": "Tentar novamente",
   "notifications.admin.runSweep": "Executar verificação de escalonamento",
   "notifications.admin.save": "Salvar",
   "notifications.admin.suppressedCohort": "Menos de {count} pessoas",
-  "notifications.admin.sweepDone": "Verificação concluída. Reenvios: {repushed}, escalonamentos: {escalated}, reativações: {woken}, expirações: {expired}.",
+  "notifications.admin.sweepDone":
+    "Verificação concluída. Reenvios: {repushed}, escalonamentos: {escalated}, reativações: {woken}, expirações: {expired}.",
   "notifications.admin.tabs.alerts": "Alertas de limite",
-  "notifications.admin.tabs.alertsHelp": "Confira os limites diários atingidos pelos membros e depois confirme os alertas.",
+  "notifications.admin.tabs.alertsHelp":
+    "Confira os limites diários atingidos pelos membros e depois confirme os alertas.",
   "notifications.admin.tabs.attention": "Prioridade",
-  "notifications.admin.tabs.attentionHelp": "Defina limites diários de interrupções e regras de escalonamento por tipo de notificação.",
+  "notifications.admin.tabs.attentionHelp":
+    "Defina limites diários de interrupções e regras de escalonamento por tipo de notificação.",
   "notifications.admin.tabs.general": "Entrega",
   "notifications.admin.tabs.generalHelp": "Escolha como enviar menções, cartões de atenção e e-mails de notificação.",
   "notifications.admin.tabs.metrics": "Métricas",
-  "notifications.admin.tabs.metricsHelp": "Veja como a organização lida com as notificações e quanto tempo as pessoas levam para responder.",
+  "notifications.admin.tabs.metricsHelp":
+    "Veja como a organização lida com as notificações e quanto tempo as pessoas levam para responder.",
   "notifications.admin.tabs.push": "Push no celular",
-  "notifications.admin.tabs.pushHelp": "O push exige um app instalado e um dispositivo registrado. Configure apenas os serviços de entrega usados pelos seus apps.",
+  "notifications.admin.tabs.pushHelp":
+    "O push exige um app instalado e um dispositivo registrado. Configure apenas os serviços de entrega usados pelos seus apps.",
   "notifications.admin.title": "Notificações e alertas",
   "notifications.admin.unacknowledged": "Não confirmado",
   "notifications.admin.useDefault": "Padrão do módulo",
@@ -80,7 +90,8 @@ export default {
   "notifications.apps.app": "App",
   "notifications.apps.inApp": "Na lista",
   "notifications.apps.inAppFor": "{app}: na lista",
-  "notifications.apps.note": "Ao desativar um app na lista, você deixa de receber as notificações dele aqui e nos celulares.",
+  "notifications.apps.note":
+    "Ao desativar um app na lista, você deixa de receber as notificações dele aqui e nos celulares.",
   "notifications.apps.push": "Nos meus celulares",
   "notifications.apps.pushFor": "{app}: nos meus celulares",
   "notifications.apps.pushNeedsList": "Primeiro ative o app na lista.",
@@ -91,26 +102,31 @@ export default {
   "notifications.attention.addDigestTimeLabel": "Adicionar horário do resumo",
   "notifications.attention.allKinds": "Todos os tipos",
   "notifications.attention.allowP0OutsideHours": "Permitir interrupções P0 fora do horário de trabalho",
-  "notifications.attention.allowP0OutsideHoursHint": "Desativado por padrão. Ative para permitir interrupções urgentes P0 fora do horário de trabalho da agenda.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "Desativado por padrão. Ative para permitir interrupções urgentes P0 fora do horário de trabalho da agenda.",
   "notifications.attention.buildDigest": "Criar resumo",
   "notifications.attention.cannotUndo": "Não é possível desfazer após a confirmação.",
   "notifications.attention.cardCollapseSeconds": "Tempo para recolher cartões automaticamente (segundos)",
-  "notifications.attention.cardCollapseSecondsHint": "Os cartões P1/P2 sem interação são recolhidos no sino após o prazo indicado (5 a 300 segundos). Os P0 nunca são recolhidos automaticamente.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Os cartões P1/P2 sem interação são recolhidos no sino após o prazo indicado (5 a 300 segundos). Os P0 nunca são recolhidos automaticamente.",
   "notifications.attention.contentTriggered": "Acionado pelo conteúdo",
   "notifications.attention.delegateClear": "Remover representante",
   "notifications.attention.delegateCurrent": "Representante atual: {name}",
   "notifications.attention.delegateHeading": "Representante para ausências e escalonamentos",
-  "notifications.attention.delegateHint": "Colega que recebe por você os alertas P0 escalonados ou os avisos durante sua ausência.",
+  "notifications.attention.delegateHint":
+    "Colega que recebe por você os alertas P0 escalonados ou os avisos durante sua ausência.",
   "notifications.attention.delegatePickerLabel": "Escolher representante para alertas",
   "notifications.attention.delegatePlaceholder": "Pesquisar um colega…",
   "notifications.attention.desktopKinds": "Outros tipos de notificação na área de trabalho",
-  "notifications.attention.desktopKindsHint": "Itens P0 geram notificações na área de trabalho automaticamente. Selecione outros tipos que deseja receber nela.",
+  "notifications.attention.desktopKindsHint":
+    "Itens P0 geram notificações na área de trabalho automaticamente. Selecione outros tipos que deseja receber nela.",
   "notifications.attention.digestCreated": "Resumo criado. Itens: {count}.",
   "notifications.attention.digestEmpty": "Não há itens informativos ou recolhidos aguardando o resumo.",
   "notifications.attention.digestMail": "Enviar resumo por e-mail",
   "notifications.attention.digestMailHint": "Receba também por e-mail o resumo programado de itens P3 e recolhidos.",
   "notifications.attention.digestTimes": "Programação do resumo",
-  "notifications.attention.digestTimesHint": "Horários locais em que os itens P3 e recolhidos são reunidos em um resumo.",
+  "notifications.attention.digestTimesHint":
+    "Horários locais em que os itens P3 e recolhidos são reunidos em um resumo.",
   "notifications.attention.dismiss": "Dispensar",
   "notifications.attention.externalContent": "Conteúdo externo",
   "notifications.attention.factsCellsDeleted": "Células excluídas: {count}",
@@ -167,21 +183,29 @@ export default {
   "notifications.channel.oppo": "OPPO",
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
-  "notifications.desk.day.allQuiet": "{count, plural, one {A única que chegou foi só para a lista} other {Todas as # foram só para a lista}}",
-  "notifications.desk.day.app": "{app}: {count, plural, one {# interrompeu você} other {# interromperam você}}, {quiet, plural, one {# foi só para a lista} other {# foram só para a lista}}. Abrir as notificações",
-  "notifications.desk.day.chart": "Hoje por hora: {total, plural, one {# notificação} other {# notificações}}, {count, plural, one {# interrompeu você} other {# interromperam você}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, one {# interrompeu você} other {# interromperam você}}, {quiet, plural, one {# foi só para a lista} other {# foram só para a lista}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Nada interrompeu você hoje} one {Você foi interrompido uma vez} other {Você foi interrompido # vezes}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, one {A única que chegou foi só para a lista} other {Todas as # foram só para a lista}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, one {# interrompeu você} other {# interromperam você}}, {quiet, plural, one {# foi só para a lista} other {# foram só para a lista}}. Abrir as notificações",
+  "notifications.desk.day.chart":
+    "Hoje por hora: {total, plural, one {# notificação} other {# notificações}}, {count, plural, one {# interrompeu você} other {# interromperam você}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, one {# interrompeu você} other {# interromperam você}}, {quiet, plural, one {# foi só para a lista} other {# foram só para a lista}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Nada interrompeu você hoje} one {Você foi interrompido uma vez} other {Você foi interrompido # vezes}}",
   "notifications.desk.day.listOnly": "Só na lista",
   "notifications.desk.day.loud": "Interromperam você",
   "notifications.desk.day.means": "Exibidas como cartão ou enviadas ao seu celular",
   "notifications.desk.day.noneQuiet": "Tudo o que chegou interrompeu você",
-  "notifications.desk.day.quiet": "{count, plural, one {Mais # foi só para a lista} other {Mais # foram só para a lista}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, one {Mais # foi só para a lista} other {Mais # foram só para a lista}}",
   "notifications.desk.day.requests": "Solicitações",
   "notifications.desk.day.silence": "Enviar só para a lista",
   "notifications.desk.day.silenced": "“{kind}” agora vai só para a lista",
-  "notifications.desk.day.suggest": "“{kind}” interrompeu você {count, plural, one {uma vez} other {# vezes}}, e você deixou {ignored} sem ver",
-  "notifications.desk.day.suggestAll": "“{kind}” interrompeu você {count, plural, one {uma vez} other {# vezes}}, e você ignorou todas",
+  "notifications.desk.day.suggest":
+    "“{kind}” interrompeu você {count, plural, one {uma vez} other {# vezes}}, e você deixou {ignored} sem ver",
+  "notifications.desk.day.suggestAll":
+    "“{kind}” interrompeu você {count, plural, one {uma vez} other {# vezes}}, e você ignorou todas",
   "notifications.desk.day.times": "{count, plural, one {interrupção} other {interrupções}}",
   "notifications.desk.day.total": "{count, plural, one {# notificação} other {# notificações}} hoje",
   "notifications.desk.decided": "{action}: {title}",
@@ -214,7 +238,8 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Enviar o orçamento à Globex agora?",
   "notifications.desk.sample.quoteLabel": "Total do orçamento",
-  "notifications.desk.sample.quoteText": "Seu agente sugere enviar a versão 3. Ela sai da empresa e não pode ser recolhida.",
+  "notifications.desk.sample.quoteText":
+    "Seu agente sugere enviar a versão 3. Ela sai da empresa e não pode ser recolhida.",
   "notifications.desk.sample.sales": "Vendas",
   "notifications.desk.sample.send": "Sim, enviar",
   "notifications.desk.sample.use": "Usar",
@@ -222,13 +247,16 @@ export default {
   "notifications.desk.snoozed": "Volta {when}",
   "notifications.desk.waiting": "{count, plural, one {# decisão espera por você} other {# decisões esperam por você}}",
   "notifications.desktop.ask": "Seu navegador perguntará se este site pode mostrar notificações.",
-  "notifications.desktop.blocked": "Este navegador bloqueia as notificações do site. Primeiro permita-as nas configurações do site no navegador.",
+  "notifications.desktop.blocked":
+    "Este navegador bloqueia as notificações do site. Primeiro permita-as nas configurações do site no navegador.",
   "notifications.desktop.label": "Mostrar notificações na área de trabalho",
-  "notifications.desktop.note": "Este navegador mostra cada nova notificação enquanto o espaço de trabalho estiver aberto nele.",
+  "notifications.desktop.note":
+    "Este navegador mostra cada nova notificação enquanto o espaço de trabalho estiver aberto nele.",
   "notifications.desktop.title": "Notificações na área de trabalho",
   "notifications.desktop.unsupported": "Este navegador não pode mostrar notificações na área de trabalho.",
   "notifications.devices.none": "Nenhum celular registrado.",
-  "notifications.devices.note": "Os apps móveis registram o celular quando você faz login. Um celular removido não recebe nada até que o app o registre de novo.",
+  "notifications.devices.note":
+    "Os apps móveis registram o celular quando você faz login. Um celular removido não recebe nada até que o app o registre de novo.",
   "notifications.devices.remove": "Remover",
   "notifications.devices.removeNamed": "Remover {name}",
   "notifications.devices.revoked.grant": "o app não tem mais acesso à sua conta",
@@ -241,7 +269,8 @@ export default {
   "notifications.dismissed": "Notificação dispensada",
   "notifications.feedError": "Não foi possível carregar as notificações.",
   "notifications.files.none": "Nenhum arquivo usa configurações de notificação personalizadas ainda.",
-  "notifications.files.note": "Documentos, planilhas e outros arquivos em que você personalizou as notificações de comentários ou edições.",
+  "notifications.files.note":
+    "Documentos, planilhas e outros arquivos em que você personalizou as notificações de comentários ou edições.",
   "notifications.files.reset": "Redefinir para o padrão",
   "notifications.files.resetDone": "As configurações de notificação do arquivo foram redefinidas para o padrão.",
   "notifications.files.summary": "Comentários: {comments} · Edições: {edits}",
@@ -265,13 +294,17 @@ export default {
   "notifications.push.enabled": "O push no celular está ativado nesta organização.",
   "notifications.push.gateway.checking": "Verificando gateway…",
   "notifications.push.gateway.incomplete": "Configure o URL do gateway e o token Bearer e verifique de novo.",
-  "notifications.push.gateway.ready": "O gateway aceitou as credenciais e é compatível com o protocolo nativo de chamadas.",
+  "notifications.push.gateway.ready":
+    "O gateway aceitou as credenciais e é compatível com o protocolo nativo de chamadas.",
   "notifications.push.gateway.rejected": "O gateway recusou as credenciais ou o protocolo. Confira a configuração.",
   "notifications.push.gateway.unavailable": "O gateway está ocupado ou inacessível. Tente de novo.",
   "notifications.push.gatewayCheck": "Verificar gateway de chamadas",
-  "notifications.push.gatewayMissing": "As chamadas do fabricante estão ativadas, mas falta o URL do gateway ou o token Bearer.",
-  "notifications.push.gatewayOff": "As chamadas do fabricante usam o push comum. Ative um gateway dedicado para os canais nativos de chamada aprovados.",
-  "notifications.push.gatewayOn": "As chamadas do fabricante usam o gateway dedicado. Verifique o canal nativo de chamadas em cada celular.",
+  "notifications.push.gatewayMissing":
+    "As chamadas do fabricante estão ativadas, mas falta o URL do gateway ou o token Bearer.",
+  "notifications.push.gatewayOff":
+    "As chamadas do fabricante usam o push comum. Ative um gateway dedicado para os canais nativos de chamada aprovados.",
+  "notifications.push.gatewayOn":
+    "As chamadas do fabricante usam o gateway dedicado. Verifique o canal nativo de chamadas em cada celular.",
   "notifications.push.less": "Ocultar serviços sem uso",
   "notifications.push.missing": "Incompleto",
   "notifications.push.more": "Mostrar outros serviços do Android",
@@ -283,13 +316,17 @@ export default {
   "notifications.push.receipt.gone": "Registro do dispositivo expirado",
   "notifications.push.receipt.pending": "Aguardando confirmação do provedor",
   "notifications.push.refresh": "Atualizar resultados",
-  "notifications.push.statusNote": "O status das credenciais mostra os provedores com todas as configurações obrigatórias. Envie um teste para verificar a conexão.",
+  "notifications.push.statusNote":
+    "O status das credenciais mostra os provedores com todas as configurações obrigatórias. Envie um teste para verificar a conexão.",
   "notifications.push.testHeading": "Testar entrega nos seus celulares",
-  "notifications.push.testNotCreated": "Ative as notificações de teste no app nas configurações de notificações e tente de novo.",
-  "notifications.push.testNote": "O processo em segundo plano registra a resposta de cada provedor. Confira no celular o recebimento e o comportamento das chamadas recebidas.",
+  "notifications.push.testNotCreated":
+    "Ative as notificações de teste no app nas configurações de notificações e tente de novo.",
+  "notifications.push.testNote":
+    "O processo em segundo plano registra a resposta de cada provedor. Confira no celular o recebimento e o comportamento das chamadas recebidas.",
   "notifications.push.title": "Push no celular",
   "notifications.restore": "Restaurar",
-  "notifications.restoreFailed": "Não foi possível restaurar a notificação. Confira as notificações dispensadas e tente de novo.",
+  "notifications.restoreFailed":
+    "Não foi possível restaurar a notificação. Confira as notificações dispensadas e tente de novo.",
   "notifications.review.hide": "Manter nas notificações",
   "notifications.scrollMore": "Role para baixo para carregar mais",
   "notifications.seeAll": "Ver todas as notificações",
@@ -304,12 +341,15 @@ export default {
   "notifications.source.todos": "Tarefas",
   "notifications.test.send": "Enviar notificação de teste",
   "notifications.test.sent": "Enviada. A notificação aparece na sua lista.",
-  "notifications.test.sentDevices": "Adicionada à lista. Na fila para {count, plural, one {# celular} other {# celulares}}.",
+  "notifications.test.sentDevices":
+    "Adicionada à lista. Na fila para {count, plural, one {# celular} other {# celulares}}.",
   "notifications.title": "Notificações",
   "notifications.unread": "Não lidas",
   "notifications.unreadOnly": "Não lidas",
-  "notifications.widget.decisions.description": "O que espera sua decisão: o número principal, a pergunta e os botões para decidir aqui.",
+  "notifications.widget.decisions.description":
+    "O que espera sua decisão: o número principal, a pergunta e os botões para decidir aqui.",
   "notifications.widget.decisions.label": "Decisões",
-  "notifications.widget.statistics.description": "Quantas vezes as notificações interromperam você hoje, por hora e por app, e uma sugestão para reduzir.",
-  "notifications.widget.statistics.label": "Estatísticas de notificações"
+  "notifications.widget.statistics.description":
+    "Quantas vezes as notificações interromperam você hoje, por hora e por app, e uma sugestão para reduzir.",
+  "notifications.widget.statistics.label": "Estatísticas de notificações",
 };

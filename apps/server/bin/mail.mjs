@@ -1,15 +1,15 @@
 import { execFile, spawn } from "node:child_process";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { access, mkdir, open, readdir, readFile, readlink, rename, stat, writeFile } from "node:fs/promises";
 import { constants as fsConstants } from "node:fs";
+import { access, mkdir, open, readdir, readFile, readlink, rename, stat, writeFile } from "node:fs/promises";
 import { request as httpRequest } from "node:http";
 import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { delimiter, dirname, join, resolve } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import { setTimeout as delay } from "node:timers/promises";
 
 /*
  * `ows add mail --test` (E1, MAIL-011; decision 0105):
@@ -29,7 +29,12 @@ const connectionFile = (data) => join(directory(data), "connection.json");
 const secret = () => randomBytes(24).toString("base64url");
 
 async function exists(path) {
-  try { await stat(path); return true; } catch { return false; }
+  try {
+    await stat(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function isExecutable(path) {
@@ -42,9 +47,14 @@ async function isExecutable(path) {
 }
 
 function hostPlatformId() {
-  const abi = process.platform === "linux"
-    ? (process.report.getReport().header.glibcVersionRuntime ? "-gnu" : "-musl")
-    : process.platform === "win32" ? "-msvc" : "";
+  const abi =
+    process.platform === "linux"
+      ? process.report.getReport().header.glibcVersionRuntime
+        ? "-gnu"
+        : "-musl"
+      : process.platform === "win32"
+        ? "-msvc"
+        : "";
   return `${process.platform}-${process.arch}${abi}`;
 }
 
@@ -55,7 +65,9 @@ function resolveInstalledEngineMailBinary(exe) {
       const req = createRequire(base);
       const pkgPath = req.resolve(pkgName);
       return join(dirname(pkgPath), exe);
-    } catch { /* Not installed under this root. */ }
+    } catch {
+      /* Not installed under this root. */
+    }
   }
   return undefined;
 }
@@ -108,9 +120,13 @@ export async function discoverMailBinary(explicitPath, env = process.env) {
 async function freePort(port = 0) {
   const server = createServer();
   server.listen(port, "127.0.0.1");
-  try { await once(server, "listening"); }
-  catch (error) {
-    if (error.code === "EADDRINUSE") throw new Error("The managed mail port is in use. Stop its original listener before starting the restored installation on this host.");
+  try {
+    await once(server, "listening");
+  } catch (error) {
+    if (error.code === "EADDRINUSE")
+      throw new Error(
+        "The managed mail port is in use. Stop its original listener before starting the restored installation on this host.",
+      );
     throw error;
   }
   const address = server.address();
@@ -186,14 +202,22 @@ async function nativeRequest(connection, path, { method = "GET", json, signal, f
           const text = Buffer.concat(chunks).toString("utf8");
           const data = text ? JSON.parse(text) : undefined;
           if ((res.statusCode ?? 500) >= 400) {
-            reject(new Error(`Native mail server answered ${res.statusCode}: ${data?.message ?? text}`, { cause: { status: res.statusCode } }));
+            reject(
+              new Error(`Native mail server answered ${res.statusCode}: ${data?.message ?? text}`, {
+                cause: { status: res.statusCode },
+              }),
+            );
             return;
           }
           resolvePromise(data);
         });
       });
       if (signal) {
-        if (signal.aborted) { req.destroy(signal.reason); reject(signal.reason); return; }
+        if (signal.aborted) {
+          req.destroy(signal.reason);
+          reject(signal.reason);
+          return;
+        }
         signal.addEventListener("abort", () => req.destroy(signal.reason), { once: true });
       }
       req.on("error", reject);
@@ -205,7 +229,9 @@ async function nativeRequest(connection, path, { method = "GET", json, signal, f
   const text = await response.text();
   const data = text ? JSON.parse(text) : undefined;
   if (!response.ok) {
-    throw new Error(`Native mail server answered ${response.status}: ${data?.message ?? text}`, { cause: { status: response.status } });
+    throw new Error(`Native mail server answered ${response.status}: ${data?.message ?? text}`, {
+      cause: { status: response.status },
+    });
   }
   return data;
 }
@@ -216,34 +242,48 @@ const runTool = promisify(execFile);
 async function ownsListener(pid, port) {
   if (!pid) return false;
   if (process.platform === "win32") {
-    const { stdout } = await runTool(join(process.env.SystemRoot, "System32", "netstat.exe"), ["-ano", "-p", "tcp"],
-      { timeout: 2000, encoding: "utf8", windowsHide: true });
-    return stdout.split(/\r?\n/).some(line => {
+    const { stdout } = await runTool(join(process.env.SystemRoot, "System32", "netstat.exe"), ["-ano", "-p", "tcp"], {
+      timeout: 2000,
+      encoding: "utf8",
+      windowsHide: true,
+    });
+    return stdout.split(/\r?\n/).some((line) => {
       const [protocol, local, peer, , owner] = line.trim().split(/\s+/);
       return protocol === "TCP" && local === `127.0.0.1:${port}` && peer === "0.0.0.0:0" && owner === String(pid);
     });
   }
   if (process.platform === "darwin") {
     try {
-      const { stdout } = await runTool("/usr/sbin/lsof", ["-nP", "-a", "-p", String(pid), "-iTCP@127.0.0.1:" + port, "-sTCP:LISTEN", "-Fp"],
-        { timeout: 2000, encoding: "utf8" });
+      const { stdout } = await runTool(
+        "/usr/sbin/lsof",
+        ["-nP", "-a", "-p", String(pid), "-iTCP@127.0.0.1:" + port, "-sTCP:LISTEN", "-Fp"],
+        { timeout: 2000, encoding: "utf8" },
+      );
       const fields = stdout.trim().split("\n");
-      return fields[0] === "p" + pid && fields.some(field => /^f\d+$/.test(field));
+      return fields[0] === "p" + pid && fields.some((field) => /^f\d+$/.test(field));
     } catch (error) {
       if (error.code === 1) return false;
       throw error;
     }
   }
-  if (process.platform !== "linux") throw new Error("The managed mail listener can be verified only on supported Linux, macOS, and Windows platforms.");
+  if (process.platform !== "linux")
+    throw new Error("The managed mail listener can be verified only on supported Linux, macOS, and Windows platforms.");
   const root = "/proc/" + pid;
   const address = "0100007F:" + port.toString(16).toUpperCase().padStart(4, "0");
   try {
-    const sockets = (await readFile(root + "/net/tcp", "utf8")).trim().split("\n").slice(1).map(line => line.trim().split(/\s+/));
-    const listening = sockets.find(row => row[1] === address && row[3] === "0A");
+    const sockets = (await readFile(root + "/net/tcp", "utf8"))
+      .trim()
+      .split("\n")
+      .slice(1)
+      .map((line) => line.trim().split(/\s+/));
+    const listening = sockets.find((row) => row[1] === address && row[3] === "0A");
     if (!listening) return false;
     for (const file of await readdir(root + "/fd")) {
-      try { if (await readlink(root + "/fd/" + file) === "socket:[" + listening[9] + "]") return true; }
-      catch (error) { if (error.code !== "ENOENT") throw error; }
+      try {
+        if ((await readlink(root + "/fd/" + file)) === "socket:[" + listening[9] + "]") return true;
+      } catch (error) {
+        if (error.code !== "ENOENT") throw error;
+      }
     }
     return false;
   } catch (error) {
@@ -255,7 +295,13 @@ async function ownsListener(pid, port) {
 const pendingListener = new Error("The managed mail process does not own its listener yet.");
 
 /** Waits for native `open-workspace-mail` to pass `/internal/v1/healthz`. */
-export async function waitForNativeMailTest(child, connection, timeoutMs = 30_000, fetcher = globalThis.fetch, requireOwned = true) {
+export async function waitForNativeMailTest(
+  child,
+  connection,
+  timeoutMs = 30_000,
+  fetcher = globalThis.fetch,
+  requireOwned = true,
+) {
   const stopped = new AbortController();
   const onStop = () => stopped.abort();
   child.once("exit", onStop);
@@ -271,7 +317,7 @@ export async function waitForNativeMailTest(child, connection, timeoutMs = 30_00
       probes++;
       try {
         if (requireOwned && connection.port && !connection.endpoint.startsWith("unix://")) {
-          if (!await ownsListener(child.pid, connection.port)) throw pendingListener;
+          if (!(await ownsListener(child.pid, connection.port))) throw pendingListener;
         }
         const health = await nativeRequest(connection, "/internal/v1/healthz", { signal: probe, fetcher });
         if (!probe.aborted && health?.ok === true) return health;
@@ -287,9 +333,13 @@ export async function waitForNativeMailTest(child, connection, timeoutMs = 30_00
       await delay(150, undefined, { signal }).catch(() => {});
     }
     if (stopped.signal.aborted || child.exitCode !== null || child.signalCode !== null) {
-      throw new Error(`open-workspace-mail stopped before healthz was ready (${child.signalCode ?? child.exitCode ?? "spawn failed"}).`);
+      throw new Error(
+        `open-workspace-mail stopped before healthz was ready (${child.signalCode ?? child.exitCode ?? "spawn failed"}).`,
+      );
     }
-    throw new Error(`open-workspace-mail did not answer healthz within ${timeoutMs / 1000} seconds (${probes} probes, ${last}).`);
+    throw new Error(
+      `open-workspace-mail did not answer healthz within ${timeoutMs / 1000} seconds (${probes} probes, ${last}).`,
+    );
   } finally {
     child.removeListener("exit", onStop);
     child.removeListener("error", onStop);
@@ -346,7 +396,10 @@ async function exchangeNative(connection, byAddr) {
   }
   const until = Date.now() + 5000;
   for (;;) {
-    const page = await nativeRequest(connection, `/internal/v1/mailboxes/${encodeURIComponent(bob.id)}/search?folder=inbox&limit=20`);
+    const page = await nativeRequest(
+      connection,
+      `/internal/v1/mailboxes/${encodeURIComponent(bob.id)}/search?folder=inbox&limit=20`,
+    );
     if ((page.messages ?? []).some((m) => m.messageId === messageId)) break;
     if (Date.now() > until) throw new Error("Alice's message did not reach Bob within 5 seconds.");
     await delay(100);
@@ -363,7 +416,9 @@ async function exchangeNative(connection, byAddr) {
     },
   });
   if (outside.state !== "refused") {
-    throw new Error(`open-workspace-mail accepted mail to ${OUTSIDE}: the test instance must refuse every domain but ${TEST_DOMAIN}.`);
+    throw new Error(
+      `open-workspace-mail accepted mail to ${OUTSIDE}: the test instance must refuse every domain but ${TEST_DOMAIN}.`,
+    );
   }
 }
 
@@ -375,7 +430,9 @@ export async function addMailTest(options) {
   const { data, log = console.log, generateSecret = secret } = options;
   const binary = await discoverMailBinary(options.binary);
   if (!binary) {
-    throw new Error("The native open-workspace-mail binary was not found. Build it (`pnpm build:engines`) or set WORKSPACE_MAIL_BIN.");
+    throw new Error(
+      "The native open-workspace-mail binary was not found. Build it (`pnpm build:engines`) or set WORKSPACE_MAIL_BIN.",
+    );
   }
   await mkdir(directory(data), { recursive: true, mode: 0o700 });
   await ensureWorkspaceSqliteMigrated(data);
@@ -385,7 +442,7 @@ export async function addMailTest(options) {
     connection = JSON.parse(await readFile(connectionFile(data), "utf8"));
   } else {
     const useUnix = options.transport === "unix" && process.platform !== "win32";
-    const port = useUnix ? undefined : (options.port ?? await freePort());
+    const port = useUnix ? undefined : (options.port ?? (await freePort()));
     const endpoint = useUnix ? `unix://${join(directory(data), "mail.sock")}` : `http://127.0.0.1:${port}`;
     connection = { engine: "native", endpoint, ...(port ? { port } : {}), secret: generateSecret() };
   }
@@ -404,7 +461,9 @@ export async function addMailTest(options) {
   }
 
   log(`Native mail for ${TEST_DOMAIN} is ready on ${connection.endpoint}, on this machine only.`);
-  log(`Alice (alice@${TEST_DOMAIN}) and Bob (bob@${TEST_DOMAIN}) exchanged a message; mail to other domains is refused.`);
+  log(
+    `Alice (alice@${TEST_DOMAIN}) and Bob (bob@${TEST_DOMAIN}) exchanged a message; mail to other domains is refused.`,
+  );
   log("Start the workspace again (ows start) to run it beside the workspace. Admin › Apps › Mail shows it.");
   return connection;
 }
@@ -414,10 +473,13 @@ export async function addMailTest(options) {
  * as the deployment's settings and runs `open-workspace-mail` beside the server, stopping it when the server stops.
  */
 export async function startMailTest(data, env = process.env, childEnv = {}, launch = spawn) {
-  if (env.WORKSPACE_MAIL_ENDPOINT || !await exists(connectionFile(data))) return undefined;
+  if (env.WORKSPACE_MAIL_ENDPOINT || !(await exists(connectionFile(data)))) return undefined;
   const connection = JSON.parse(await readFile(connectionFile(data), "utf8"));
   const binary = await discoverMailBinary(undefined, env);
-  if (!binary) throw new Error("The native open-workspace-mail executable is missing. Build it (`pnpm build:engines`) or repair with ows add mail --test.");
+  if (!binary)
+    throw new Error(
+      "The native open-workspace-mail executable is missing. Build it (`pnpm build:engines`) or repair with ows add mail --test.",
+    );
   if (connection.port && !connection.endpoint.startsWith("unix://")) {
     await freePort(connection.port);
   }

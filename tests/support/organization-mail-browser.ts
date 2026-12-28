@@ -1,7 +1,14 @@
 import { chromium, expect } from "@playwright/test";
 
 /** Exercise the optional desktop administration entry against the same mailbox and worker as the native delivery check. */
-export async function assignOrganizationSender(origin: string, cookie: string, account: string, address: string, bound: boolean, screenshot?: string) {
+export async function assignOrganizationSender(
+  origin: string,
+  cookie: string,
+  account: string,
+  address: string,
+  bound: boolean,
+  screenshot?: string,
+) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -20,5 +27,7 @@ export async function assignOrganizationSender(origin: string, cookie: string, a
       await section.getByRole("button", { name: "Take away" }).click();
       await expect(section.getByText("Operations · " + address)).toHaveCount(0);
     }
-  } finally { await browser.close(); }
+  } finally {
+    await browser.close();
+  }
 }

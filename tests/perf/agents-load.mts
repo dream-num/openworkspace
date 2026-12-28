@@ -17,6 +17,12 @@
  */
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
+import type { AgentProvider } from "../../modules/copilot/server/agent.ts";
+import { memoryCopilot } from "../../modules/copilot/server/memory.ts";
+import { createPolicy, policySettings } from "../../modules/copilot/server/policy.ts";
+import { createRuns } from "../../modules/copilot/server/runs.ts";
+import { createWork, QUEUE, workSettings } from "../../modules/copilot/server/work.ts";
+import { createAgents } from "../../modules/copilot/server/workspace-agent.ts";
 import type { CatalogEntry } from "../../platform/core/src/capability.ts";
 import type { ExecutionContext } from "../../platform/core/src/context.ts";
 import type { EventEnvelope } from "../../platform/core/src/event.ts";
@@ -26,18 +32,16 @@ import { sealedSecrets } from "../../platform/server-core/src/config/secrets.ts"
 import { createConfiguration } from "../../platform/server-core/src/config/service.ts";
 import type { Events, Subscriber } from "../../platform/server-core/src/events/bus.ts";
 import type { GenerateInput, ModelService } from "../../platform/server-core/src/models.ts";
-import { createTasks } from "../../platform/server-core/src/tasks/queue.ts";
 import { memoryTasks } from "../../platform/server-core/src/tasks/memory.ts";
-import type { AgentProvider } from "../../modules/copilot/server/agent.ts";
-import { memoryCopilot } from "../../modules/copilot/server/memory.ts";
-import { createPolicy, policySettings } from "../../modules/copilot/server/policy.ts";
-import { createRuns } from "../../modules/copilot/server/runs.ts";
-import { createWork, QUEUE, workSettings } from "../../modules/copilot/server/work.ts";
-import { createAgents } from "../../modules/copilot/server/workspace-agent.ts";
+import { createTasks } from "../../platform/server-core/src/tasks/queue.ts";
 
 const number = (name: string, fallback: number) => Number(process.env[name] ?? fallback);
-const AGENTS = number("AGENTS", 1000), MEETINGS = number("MEETINGS", 100), MODEL_MS = number("MODEL_MS", 200);
-const CONNECTION = number("CONNECTION", 8), BUDGET = number("BUDGET", 3), CONVERSATIONS = number("CONVERSATIONS", 20);
+const AGENTS = number("AGENTS", 1000),
+  MEETINGS = number("MEETINGS", 100),
+  MODEL_MS = number("MODEL_MS", 200);
+const CONNECTION = number("CONNECTION", 8),
+  BUDGET = number("BUDGET", 3),
+  CONVERSATIONS = number("CONVERSATIONS", 20);
 const HOUR = 60 * 60_000;
 
 // The simulated connection: CONNECTION calls at once, MODEL_MS each, interactive calls taken first.
@@ -67,12 +71,23 @@ const models = {
       await sleep(MODEL_MS);
       if (input.output) {
         const { decisions } = input.output.properties as { decisions: { minItems: number } };
-        return { text: "", output: { decisions: Array(decisions.minItems).fill("act") }, toolCalls: [], finish: "stop" as const, usage: {} };
+        return {
+          text: "",
+          output: { decisions: Array(decisions.minItems).fill("act") },
+          toolCalls: [],
+          finish: "stop" as const,
+          usage: {},
+        };
       }
       return { text: "Done.", toolCalls: [], finish: "stop" as const, usage: {} };
-    } finally { busy--; pump(); }
+    } finally {
+      busy--;
+      pump();
+    }
   },
-  async available() { return { state: "ready" as const }; },
+  async available() {
+    return { state: "ready" as const };
+  },
 } as unknown as ModelService;
 
 // A clock the test moves past the burst's window; the rest of the time is real.
@@ -80,40 +95,105 @@ let offset = 0;
 const now = () => Date.now() + offset;
 const repository = memoryCopilot();
 const configRepository = memoryConfig();
-const configuration = createConfiguration({ definitions: [...policySettings, ...workSettings], repository: configRepository, secrets: sealedSecrets(configRepository, Buffer.alloc(32)), deployment: { values: new Map(), unknown: [] } });
-await configuration.change("copilot.agentDailyBudget", "organization", { organization: "acme" }, { value: BUDGET, expectedVersion: 0, actor: "admin" });
+const configuration = createConfiguration({
+  definitions: [...policySettings, ...workSettings],
+  repository: configRepository,
+  secrets: sealedSecrets(configRepository, Buffer.alloc(32)),
+  deployment: { values: new Map(), unknown: [] },
+});
+await configuration.change(
+  "copilot.agentDailyBudget",
+  "organization",
+  { organization: "acme" },
+  { value: BUDGET, expectedVersion: 0, actor: "admin" },
+);
 // Everyone works around the clock here, so that the test runs whenever it is run: the hours are the calendar's answer.
 const freeBusy = { id: "calendar.freebusy.query" };
 const registry = {
-  definitions: () => [freeBusy], catalog: async () => [] as CatalogEntry[], register() {},
+  definitions: () => [freeBusy],
+  catalog: async () => [] as CatalogEntry[],
+  register() {},
   async execute(_id: string, _input: unknown, context: ExecutionContext) {
-    return { calendars: [{ person: context.actor.id, workingHours: { calendar: "c", version: 1, timeZone: "UTC", workingDays: [1, 2, 3, 4, 5, 6, 7], hours: [{ start: "00:00", end: "23:59" }] } }] };
+    return {
+      calendars: [
+        {
+          person: context.actor.id,
+          workingHours: {
+            calendar: "c",
+            version: 1,
+            timeZone: "UTC",
+            workingDays: [1, 2, 3, 4, 5, 6, 7],
+            hours: [{ start: "00:00", end: "23:59" }],
+          },
+        },
+      ],
+    };
   },
 } as never;
 const policy = createPolicy(configuration, () => "write");
 const subscribers: Subscriber[] = [];
-const events = { subscribe(subscriber: Subscriber) { subscribers.push(subscriber); }, async publish() {}, listen() { return () => {}; } } as unknown as Events;
+const events = {
+  subscribe(subscriber: Subscriber) {
+    subscribers.push(subscriber);
+  },
+  async publish() {},
+  listen() {
+    return () => {};
+  },
+} as unknown as Events;
 const tasks = createTasks({ repository: memoryTasks(), now });
 const agents = createAgents({ repository, configuration, policy, now });
 const work = createWork({ repository, registry, models, configuration, policy, agents, tasks, events, now });
 const provider = (via: () => ModelService): AgentProvider => ({
-  id: "load", supports: { streaming: true, tools: true, state: false, cancel: true, resume: false },
+  id: "load",
+  supports: { streaming: true, tools: true, state: false, cancel: true, resume: false },
   start(task) {
-    const done = via().generate({ use: task.use, messages: [{ role: "user", content: task.prompt }] }, task.context)
-      .then(() => ({ answer: "Done.", state: "done" as const }), (error: Error) => ({ answer: "", state: "failed" as const, error: error.message }));
+    const done = via()
+      .generate({ use: task.use, messages: [{ role: "user", content: task.prompt }] }, task.context)
+      .then(
+        () => ({ answer: "Done.", state: "done" as const }),
+        (error: Error) => ({ answer: "", state: "failed" as const, error: error.message }),
+      );
     return { steer() {}, abort() {}, done };
   },
 });
-const profile = { version: "p1", items: { name: { source: "default" }, language: { source: "default" }, style: { value: "balanced", source: "default" }, instructions: { source: "default" } }, organization: { protocol: 1, scope: "organization", version: "0", owner: "acme" }, person: { protocol: 1, scope: "person", version: "0", owner: "p" } };
+const profile = {
+  version: "p1",
+  items: {
+    name: { source: "default" },
+    language: { source: "default" },
+    style: { value: "balanced", source: "default" },
+    instructions: { source: "default" },
+  },
+  organization: { protocol: 1, scope: "organization", version: "0", owner: "acme" },
+  person: { protocol: 1, scope: "person", version: "0", owner: "p" },
+};
 const runs = createRuns({
-  repository, registry, contexts: {} as never, profiles: { inEffect: async () => profile } as never, provider: provider(() => models), backgroundProvider: provider(() => work.budgeted),
-  agents, policy, work, now, settings: async () => ({ maxTurns: 10, retentionDays: 548 }),
+  repository,
+  registry,
+  contexts: {} as never,
+  profiles: { inEffect: async () => profile } as never,
+  provider: provider(() => models),
+  backgroundProvider: provider(() => work.budgeted),
+  agents,
+  policy,
+  work,
+  now,
+  settings: async () => ({ maxTurns: 10, retentionDays: 548 }),
 });
 work.attach(runs);
 work.define();
 
 const utc = { timeZone: "UTC", uiLocale: "en-US" } as unknown as LocalizationContext;
-const person = (index: number): ExecutionContext => ({ workspace: "acme", role: "member", actor: { id: `p${String(index).padStart(4, "0")}`, name: `Person ${index}`, kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: `r${index}`, localization: utc });
+const person = (index: number): ExecutionContext => ({
+  workspace: "acme",
+  role: "member",
+  actor: { id: `p${String(index).padStart(4, "0")}`, name: `Person ${index}`, kind: "person" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: `r${index}`,
+  localization: utc,
+});
 for (let index = 0; index < AGENTS; index++) await agents.ensure(person(index));
 
 /** One conversation's answer, from the person's prompt to the run's end, in milliseconds. */
@@ -127,8 +207,13 @@ async function converse(index: number) {
   }
   return performance.now() - started;
 }
-const p95 = (values: number[]) => [...values].sort((left, right) => left - right)[Math.max(0, Math.ceil(values.length * 0.95) - 1)];
-const measure = async () => { const taken: number[] = []; for (let index = 0; index < CONVERSATIONS; index++) taken.push(await converse(index)); return taken; };
+const p95 = (values: number[]) =>
+  [...values].sort((left, right) => left - right)[Math.max(0, Math.ceil(values.length * 0.95) - 1)];
+const measure = async () => {
+  const taken: number[] = [];
+  for (let index = 0; index < CONVERSATIONS; index++) taken.push(await converse(index));
+  return taken;
+};
 
 const baseline = await measure();
 
@@ -136,10 +221,25 @@ const baseline = await measure();
 const [subscriber] = subscribers;
 const per = Math.ceil(AGENTS / MEETINGS);
 for (let meeting = 0; meeting < MEETINGS; meeting++) {
-  const attendees = Array.from({ length: per }, (_, index) => person(meeting * per + index).actor.id).filter((id) => Number(id.slice(1)) < AGENTS);
+  const attendees = Array.from({ length: per }, (_, index) => person(meeting * per + index).actor.id).filter(
+    (id) => Number(id.slice(1)) < AGENTS,
+  );
   const event: EventEnvelope = {
-    specversion: "1.0", id: `ended-${meeting}`, source: "/workspaces/acme/modules/meet", type: "meet.meeting.ended", subject: `m${meeting}`, time: new Date(now()).toISOString(),
-    datacontenttype: "application/json", data: { attendees }, typeversion: 1, workspace: "acme", module: "meet", actorid: "organizer", actorkind: "person", requestid: `e${meeting}`, correlationid: `e${meeting}`,
+    specversion: "1.0",
+    id: `ended-${meeting}`,
+    source: "/workspaces/acme/modules/meet",
+    type: "meet.meeting.ended",
+    subject: `m${meeting}`,
+    time: new Date(now()).toISOString(),
+    datacontenttype: "application/json",
+    data: { attendees },
+    typeversion: 1,
+    workspace: "acme",
+    module: "meet",
+    actorid: "organizer",
+    actorkind: "person",
+    requestid: `e${meeting}`,
+    correlationid: `e${meeting}`,
   };
   await subscriber.handle(event);
 }
@@ -160,13 +260,22 @@ for (let index = 0; index < AGENTS; index++) {
   if ((kept?.calls ?? 0) > BUDGET) overBudget++;
 }
 const result = {
-  agents: AGENTS, meetings: MEETINGS, modelMs: MODEL_MS, connection: CONNECTION, budget: BUDGET,
+  agents: AGENTS,
+  meetings: MEETINGS,
+  modelMs: MODEL_MS,
+  connection: CONNECTION,
+  budget: BUDGET,
   conversationP95Ms: { baseline: Math.round(p95(baseline)), underLoad: Math.round(p95(underLoad)) },
-  backgroundCaughtUpMs: Math.round(drained), modelCalls: calls, agentsOverBudget: overBudget,
+  backgroundCaughtUpMs: Math.round(drained),
+  modelCalls: calls,
+  agentsOverBudget: overBudget,
 };
 console.log(JSON.stringify(result, null, 2));
 // Conversations answer as fast as without the load: within one model call's time of the baseline, the most a
 // conversation waits for a call already running on the connection.
-assert.ok(result.conversationP95Ms.underLoad <= result.conversationP95Ms.baseline + MODEL_MS + 50, "conversations slowed under the load");
+assert.ok(
+  result.conversationP95Ms.underLoad <= result.conversationP95Ms.baseline + MODEL_MS + 50,
+  "conversations slowed under the load",
+);
 assert.ok(drained < HOUR, "the background work did not catch up within the hour");
 assert.equal(overBudget, 0, "an agent spent past its budget");

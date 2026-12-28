@@ -1,9 +1,5 @@
-import {
-  normalizeAnchorQuote,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type PassageAnchor,
-  type PassageAnchorQuote,
-} from "@open-workspace/core/knowledge";
+import { normalizeAnchorQuote, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import type { PassageAnchor, PassageAnchorQuote } from "@open-workspace/core/knowledge";
 
 /*
  * Mail paragraph anchors (BP87; Z.17 E.8, E.9): bounded, linear-time plain-text and HTML-part paragraph
@@ -81,7 +77,7 @@ const HTML_ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",
   gt: ">",
-  quot: "\"",
+  quot: '"',
   apos: "'",
   nbsp: " ",
 };
@@ -111,9 +107,8 @@ function decodeHtmlEntitiesLinear(input: string): string {
   if (!input.includes("&")) return input;
   return input.replace(/&(#x[0-9a-f]{1,6}|#[0-9]{1,7}|[a-z]{1,12});/gi, (whole, name: string) => {
     if (name[0] === "#") {
-      const code = name[1].toLowerCase() === "x"
-        ? Number.parseInt(name.slice(2), 16)
-        : Number.parseInt(name.slice(1), 10);
+      const code =
+        name[1].toLowerCase() === "x" ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
       return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : whole;
     }
     return HTML_ENTITIES[name.toLowerCase()] ?? whole;
@@ -184,7 +179,8 @@ export function extractSafeHtmlText(html: string): string {
     }
 
     const nextCode = src.charCodeAt(lt + 1);
-    const startsTag = isAsciiLetter(nextCode) || nextCode === 47 /* / */ || nextCode === 33 /* ! */ || nextCode === 63 /* ? */;
+    const startsTag =
+      isAsciiLetter(nextCode) || nextCode === 47 /* / */ || nextCode === 33 /* ! */ || nextCode === 63; /* ? */
     if (!startsTag) {
       out.push("<");
       i = lt + 1;
@@ -247,7 +243,10 @@ export function extractSafeHtmlText(html: string): string {
         const found = lowerSrc.indexOf(closeMarker, searchFrom);
         if (found === -1) break;
         let afterName = found + closeMarker.length;
-        while (afterName < len && (src[afterName] === " " || src[afterName] === "\t" || src[afterName] === "\r" || src[afterName] === "\n")) {
+        while (
+          afterName < len &&
+          (src[afterName] === " " || src[afterName] === "\t" || src[afterName] === "\r" || src[afterName] === "\n")
+        ) {
           afterName++;
         }
         if (afterName < len && src[afterName] === ">") {
@@ -416,9 +415,10 @@ export function splitMailParagraphs(
  * When both HTML and plain text exist, HTML paragraphs are indexed under `"text/html"`, and any distinct
  * plain-text paragraphs not already present in the HTML body are indexed under `"text/plain"`.
  */
-export function extractMailMessageParagraphs(
-  message: { text?: string; html?: string },
-): { parts: Map<string, string>; paragraphs: MailBodyParagraph[] } {
+export function extractMailMessageParagraphs(message: { text?: string; html?: string }): {
+  parts: Map<string, string>;
+  paragraphs: MailBodyParagraph[];
+} {
   const plainBody = normalizeMailBodyText(message.text ?? "");
   const htmlBody = message.html ? normalizeMailBodyText(extractSafeHtmlText(message.html)) : "";
   const parts = new Map<string, string>();

@@ -1,5 +1,3 @@
-import type { LocalizationService } from "@open-workspace/server-core/localization";
-import { texts } from "./texts.ts";
 import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 import {
   ACCOUNT_RESOURCE,
@@ -8,12 +6,14 @@ import {
   ACTIVATION_CODE_LENGTH,
   activationStatuses,
   sampleUserId,
-  type ActivationEmailDelivery,
-  type ActivationStatus,
-  type ActivationSummary,
-  type IssueActivationBatchInput,
-  type IssueActivationBatchOutput,
-  type IssuedActivationCode,
+} from "@open-workspace/core/accounts";
+import type {
+  ActivationEmailDelivery,
+  ActivationStatus,
+  ActivationSummary,
+  IssueActivationBatchInput,
+  IssueActivationBatchOutput,
+  IssuedActivationCode,
 } from "@open-workspace/core/accounts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -21,9 +21,11 @@ import { administers } from "@open-workspace/core/organization";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { OutboundMail } from "@open-workspace/server-core/outbound-mail";
 import type { AccountsRepository, StoredActivationCode } from "./repository.ts";
+import { texts } from "./texts.ts";
 
 /*
  * Bulk / CSV employee one-time activation codes and links.
@@ -48,8 +50,7 @@ export const MAX_ACTIVATION_HOURS = 720;
 const MAX_BATCH_ITEMS = 500;
 const HOUR_MS = 60 * 60 * 1000;
 
-export const hashActivationSecret = (value: string): string =>
-  createHash("sha256").update(value).digest("hex");
+export const hashActivationSecret = (value: string): string => createHash("sha256").update(value).digest("hex");
 
 /** Constant-time normalized comparison for case-insensitive identifiers (email, employeeId). */
 export function constantTimeTextEqual(left: string, right: string): boolean {
@@ -70,13 +71,15 @@ export function generateActivationCode(): string {
 /** Normalizes a user-typed activation code (strips spaces/hyphens, uppercases) and validates its alphabet & length. */
 export function normalizeActivationCode(raw: unknown): string | undefined {
   if (typeof raw !== "string") return undefined;
-  const cleaned = raw.trim().toUpperCase().replace(/[\s-]+/g, "");
+  const cleaned = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, "");
   return ACTIVATION_CODE_PATTERN.test(cleaned) ? cleaned : undefined;
 }
 
 /** Builds the one-time activation page URL carrying the link token in the hash fragment. */
-export const activationLinkUrl = (origin: string, token: string): string =>
-  `${origin}/#/activate/${token}`;
+export const activationLinkUrl = (origin: string, token: string): string => `${origin}/#/activate/${token}`;
 
 /** Derives the lifecycle status of a stored activation record at `now`. */
 export function activationStatus(record: StoredActivationCode, now: number): ActivationStatus {
@@ -118,7 +121,7 @@ export function activationService(options: ActivationServiceOptions) {
   const { page, repository, memberships, mail, events } = options;
   const clock = options.now ?? (() => Date.now());
 
-  const capability = <Input,>(
+  const capability = <Input>(
     definition: Capability["definition"],
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({ definition, run: run as Capability["run"] });
@@ -136,11 +139,21 @@ export function activationService(options: ActivationServiceOptions) {
     capability<IssueBatchRequest>(accountCapabilities.issueActivationBatch, async (input, context) => {
       requireAdministrator(context, "issue account activation codes");
       if (!Array.isArray(input.items) || input.items.length === 0 || input.items.length > MAX_BATCH_ITEMS) {
-        throw new WorkspaceError("invalid_input", `Provide between 1 and ${MAX_BATCH_ITEMS} members to issue activation codes for.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `Provide between 1 and ${MAX_BATCH_ITEMS} members to issue activation codes for.`,
+        );
       }
       const expiresInHours = input.expiresInHours ?? DEFAULT_ACTIVATION_HOURS;
-      if (!Number.isInteger(expiresInHours) || expiresInHours < MIN_ACTIVATION_HOURS || expiresInHours > MAX_ACTIVATION_HOURS) {
-        throw new WorkspaceError("invalid_input", `expiresInHours must be an integer between ${MIN_ACTIVATION_HOURS} and ${MAX_ACTIVATION_HOURS}.`);
+      if (
+        !Number.isInteger(expiresInHours) ||
+        expiresInHours < MIN_ACTIVATION_HOURS ||
+        expiresInHours > MAX_ACTIVATION_HOURS
+      ) {
+        throw new WorkspaceError(
+          "invalid_input",
+          `expiresInHours must be an integer between ${MIN_ACTIVATION_HOURS} and ${MAX_ACTIVATION_HOURS}.`,
+        );
       }
       const defaultRequireEmployeeId = Boolean(input.requireEmployeeId);
       const deploymentAdmin = context.scopes.includes("admin");
@@ -152,7 +165,8 @@ export function activationService(options: ActivationServiceOptions) {
         const userId = typeof item.userId === "string" ? item.userId.trim() : "";
         const email = typeof item.email === "string" ? item.email.trim().toLowerCase() : "";
         if (!userId) throw new WorkspaceError("invalid_input", "Each activation item requires a userId.");
-        if (seenUsers.has(userId)) throw new WorkspaceError("invalid_input", `Duplicate userId "${userId}" in activation batch.`);
+        if (seenUsers.has(userId))
+          throw new WorkspaceError("invalid_input", `Duplicate userId "${userId}" in activation batch.`);
         seenUsers.add(userId);
         if (!email || email.length > 320 || !EMAIL_PATTERN.test(email) || sampleUserId(email)) {
           throw new WorkspaceError("invalid_input", `"${String(item.email)}" is not a valid email address.`);
@@ -169,16 +183,22 @@ export function activationService(options: ActivationServiceOptions) {
           throw new WorkspaceError("not_found", `User "${userId}" is not an active member of this organization.`);
         }
         if (theirs.some((org) => org.id !== context.workspace)) {
-          throw new WorkspaceError("forbidden", "Activation codes cannot be issued for members who belong to other organizations.");
+          throw new WorkspaceError(
+            "forbidden",
+            "Activation codes cannot be issued for members who belong to other organizations.",
+          );
         }
         if (here.role === "owner" && context.role !== "owner" && !deploymentAdmin) {
-          throw new WorkspaceError("forbidden", "Only an organization owner may issue an activation code for an owner.");
+          throw new WorkspaceError(
+            "forbidden",
+            "Only an organization owner may issue an activation code for an owner.",
+          );
         }
         if ((await memberships.membership?.(context.workspace, userId))?.sample) {
           if (here.role !== "member" || context.delegation || !administers(context.role)) {
             throw new WorkspaceError("forbidden", "Only the organization's administrators can activate a team member.");
           }
-          if (await repository.ownAccount(email) || (await repository.verifiedAccounts([email])).get(email)?.length) {
+          if ((await repository.ownAccount(email)) || (await repository.verifiedAccounts([email])).get(email)?.length) {
             throw new WorkspaceError("conflict", "An account already uses this email address.");
           }
         }
@@ -244,20 +264,31 @@ export function activationService(options: ActivationServiceOptions) {
 
       let emailDelivery: ActivationEmailDelivery | undefined;
       if (input.sendEmail === true) {
-        const mailConfigured = Boolean(mail) && (await mail!.ready?.(context.workspace).catch(() => false) ?? true);
+        const mailConfigured = Boolean(mail) && ((await mail!.ready?.(context.workspace).catch(() => false)) ?? true);
         let sent = 0;
         let failed = 0;
         if (mailConfigured && mail) {
           for (const entry of issued) {
             try {
-              const localization = await options.localization?.resolve({ workspace: context.workspace, user: entry.userId }).catch(() => undefined);
+              const localization = await options.localization
+                ?.resolve({ workspace: context.workspace, user: entry.userId })
+                .catch(() => undefined);
               const t = await texts({ localization });
-              await mail.send({
-                workspace: context.workspace,
-                to: entry.email,
-                subject: t("identity.mail.activate"),
-                text: t("identity.mail.instructions", { email: entry.email, hours: expiresInHours, link: entry.link, origin: page.origin, code: entry.code }),
-              }, { idempotencyKey: `activation:${entry.id}` });
+              await mail.send(
+                {
+                  workspace: context.workspace,
+                  to: entry.email,
+                  subject: t("identity.mail.activate"),
+                  text: t("identity.mail.instructions", {
+                    email: entry.email,
+                    hours: expiresInHours,
+                    link: entry.link,
+                    origin: page.origin,
+                    code: entry.code,
+                  }),
+                },
+                { idempotencyKey: `activation:${entry.id}` },
+              );
               sent += 1;
             } catch {
               failed += 1;
@@ -270,18 +301,21 @@ export function activationService(options: ActivationServiceOptions) {
       return { issued, ...(emailDelivery ? { emailDelivery } : {}) } satisfies IssueActivationBatchOutput;
     }),
 
-    capability<{ userId?: string; status?: ActivationStatus }>(accountCapabilities.listActivations, async (input, context) => {
-      requireAdministrator(context, "list account activation codes");
-      if (input.status !== undefined && !(activationStatuses as readonly string[]).includes(input.status)) {
-        throw new WorkspaceError("invalid_input", "Invalid activation status filter.");
-      }
-      const now = clock();
-      const rows = await repository.activationCodes(context.workspace, input.userId);
-      const summaries = rows.map((row) => summarizeActivation(row, now));
-      return {
-        activations: input.status ? summaries.filter((entry) => entry.status === input.status) : summaries,
-      };
-    }),
+    capability<{ userId?: string; status?: ActivationStatus }>(
+      accountCapabilities.listActivations,
+      async (input, context) => {
+        requireAdministrator(context, "list account activation codes");
+        if (input.status !== undefined && !(activationStatuses as readonly string[]).includes(input.status)) {
+          throw new WorkspaceError("invalid_input", "Invalid activation status filter.");
+        }
+        const now = clock();
+        const rows = await repository.activationCodes(context.workspace, input.userId);
+        const summaries = rows.map((row) => summarizeActivation(row, now));
+        return {
+          activations: input.status ? summaries.filter((entry) => entry.status === input.status) : summaries,
+        };
+      },
+    ),
 
     capability<{ id: string }>(accountCapabilities.revokeActivation, async (input, context) => {
       requireAdministrator(context, "revoke account activation codes");

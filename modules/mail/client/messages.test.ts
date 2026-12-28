@@ -24,10 +24,22 @@ test("Mail setup step names, locations, route explanations and statuses exist in
     employee: ["hosted", "existing", "notices"],
     route: ["off", "server", "smtp"],
   };
-  const ids = Object.entries(groups).flatMap(([prefix, names]) => names.map(name => `${prefix}.${name}`));
-  ids.push(...groups.step.map(name => `heading.${name}`), ...groups.employee.flatMap(name => [name, `${name}Hint`]));
-  ids.push(...["gateway", "scan", "direct", "internal", "relay"].flatMap(name => [name, `${name}Help`]));
-  ids.push("employee.relay", "employee.signIn", "employee.code", "ready", "not_configured", "failing", "imapExample", "smtpExample");
+  const ids = Object.entries(groups).flatMap(([prefix, names]) => names.map((name) => `${prefix}.${name}`));
+  ids.push(
+    ...groups.step.map((name) => `heading.${name}`),
+    ...groups.employee.flatMap((name) => [name, `${name}Hint`]),
+  );
+  ids.push(...["gateway", "scan", "direct", "internal", "relay"].flatMap((name) => [name, `${name}Help`]));
+  ids.push(
+    "employee.relay",
+    "employee.signIn",
+    "employee.code",
+    "ready",
+    "not_configured",
+    "failing",
+    "imapExample",
+    "smtpExample",
+  );
   for (const catalog of [english, chinese]) {
     for (const id of ids) assert.ok(Object.hasOwn(catalog, `mail.setup.${id}`), id);
     for (const provider of workMailProviders) assert.ok(Object.hasOwn(catalog, provider.labelKey), provider.labelKey);
@@ -43,7 +55,7 @@ test("A work mailbox mark requires both exact corporate server settings", () => 
     assert.equal(workMailProvider({ ...pair, imap: { ...pair.imap, port: 143 } }), undefined);
     assert.equal(workMailProvider({ ...pair, smtp: { ...pair.smtp, security: "starttls" } }), undefined);
   }
-  const personal = IMAP_PROVIDER_PRESETS.find(entry => entry.brand === "qq")!;
+  const personal = IMAP_PROVIDER_PRESETS.find((entry) => entry.brand === "qq")!;
   assert.equal(personal.imap.host, "imap.qq.com");
-  assert.equal(workMailProviders.find(entry => entry.brand === "qq")?.servers.imap.host, "imap.exmail.qq.com");
+  assert.equal(workMailProviders.find((entry) => entry.brand === "qq")?.servers.imap.host, "imap.exmail.qq.com");
 });

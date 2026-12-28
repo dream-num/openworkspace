@@ -34,7 +34,9 @@ export interface Accounts {
 
 /** The reference of a member's binding: a digest in the shape the secret store gives its own references. */
 export function referenceOf(workspace: string, user: string) {
-  const digest = createHash("sha256").update(JSON.stringify(["connector-nextcloud.account", workspace, user])).digest("hex");
+  const digest = createHash("sha256")
+    .update(JSON.stringify(["connector-nextcloud.account", workspace, user]))
+    .digest("hex");
   return `secret:${digest.slice(0, 8)}-${digest.slice(8, 12)}-${digest.slice(12, 16)}-${digest.slice(16, 20)}-${digest.slice(20, 32)}`;
 }
 
@@ -45,15 +47,34 @@ export function sealedAccounts(secrets: SecretStore): Accounts {
     try {
       const { address, account, name, login, password, boundAt } = JSON.parse(sealed) as Partial<Binding>;
       // A binding that is not whole is no binding: the person connects again.
-      if (typeof address !== "string" || typeof account !== "string" || typeof login !== "string" || typeof password !== "string" || !account || !password) return undefined;
-      return { address, account, login, password, boundAt: typeof boundAt === "number" ? boundAt : 0, ...(typeof name === "string" && name ? { name } : {}) };
-    } catch { return undefined; }
+      if (
+        typeof address !== "string" ||
+        typeof account !== "string" ||
+        typeof login !== "string" ||
+        typeof password !== "string" ||
+        !account ||
+        !password
+      )
+        return undefined;
+      return {
+        address,
+        account,
+        login,
+        password,
+        boundAt: typeof boundAt === "number" ? boundAt : 0,
+        ...(typeof name === "string" && name ? { name } : {}),
+      };
+    } catch {
+      return undefined;
+    }
   };
   return {
     read,
-    async write(workspace, user, binding) { await secrets.write(JSON.stringify(binding), referenceOf(workspace, user)); },
+    async write(workspace, user, binding) {
+      await secrets.write(JSON.stringify(binding), referenceOf(workspace, user));
+    },
     async forget(workspace, user) {
-      if (!await read(workspace, user)) return false;
+      if (!(await read(workspace, user))) return false;
       // An empty value under a reference forgets what it held.
       await secrets.write("", referenceOf(workspace, user));
       return true;

@@ -1,8 +1,8 @@
-import { dashboardScript, MOST_PAGE_RECORDS, sampleRows, type Dashboard } from "@open-workspace/sites-contracts";
+import { dashboardScript, MOST_PAGE_RECORDS, sampleRows } from "@open-workspace/sites-contracts";
+import type { Dashboard } from "@open-workspace/sites-contracts";
 import type english from "./starter-words.ts";
 
 export function dashboardHome(id: Dashboard, w: typeof english.dashboard, locale?: string, sampleOnly = false) {
-  const growth = id === "growth";
   const body = `<main class="${id}">
   <header><strong><i></i>${w.title}</strong><span id="source" role="status">${w.loading}</span><button id="refresh">${w.refresh} ↻</button></header>
   <section class="title"><h1>${w[id]}</h1>

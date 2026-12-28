@@ -2,28 +2,16 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import { computeLineage, createDecisionEvidenceService, MAX_LINEAGE_DEPTH } from "@open-workspace/projects-server/evidence-service";
+import { memoryDecisionEvidenceRepository } from "@open-workspace/projects-server/evidence-repository";
+import type { StoredDecisionEvidence } from "@open-workspace/projects-server/evidence-repository";
 import {
-  memoryDecisionEvidenceRepository,
-  type StoredDecisionEvidence,
-} from "@open-workspace/projects-server/evidence-repository";
-import {
-  memoryProjectRecordsRepository,
-  type StoredDecision,
-} from "@open-workspace/projects-server/repository";
+  computeLineage,
+  createDecisionEvidenceService,
+  MAX_LINEAGE_DEPTH,
+} from "@open-workspace/projects-server/evidence-service";
 import { createDecisionPassageSource } from "@open-workspace/projects-server/knowledge-decision-anchor";
-
-function makeSystemCtx(workspace: string): ExecutionContext {
-  return {
-    workspace,
-    actor: { kind: "system", id: "system:bp89-test", name: "BP89 Test" },
-    role: "owner",
-    scopes: ["read", "write", "admin"],
-    channel: "http",
-    requestId: randomUUID(),
-    correlationId: randomUUID(),
-  };
-}
+import { memoryProjectRecordsRepository } from "@open-workspace/projects-server/repository";
+import type { StoredDecision } from "@open-workspace/projects-server/repository";
 
 function makePersonCtx(workspace: string, userId: string, name: string): ExecutionContext {
   return {
@@ -66,7 +54,10 @@ test("E.4 pure unit check: computeLineage detects cycles deterministically witho
 
   const a = mk("ev-a", ["ev-b"]);
   const b = mk("ev-b", ["ev-a"]);
-  const map = new Map<string, StoredDecisionEvidence>([["ev-a", a], ["ev-b", b]]);
+  const map = new Map<string, StoredDecisionEvidence>([
+    ["ev-a", a],
+    ["ev-b", b],
+  ]);
 
   const linA = computeLineage("ev-a", map);
   const linB = computeLineage("ev-b", map);
@@ -121,7 +112,10 @@ test("E.4 pure unit check: computeLineage is O(V + E) on 30-level diamond DAG an
   assert.equal(dagLin.rootOriginId, "d-0");
   assert.equal(dagLin.hasUnresolvedAncestor, false);
   assert.equal(dagLin.truncated, false);
-  assert.ok(elapsedMs < 200, `30-level diamond DAG must resolve in O(V + E) milliseconds (took ${elapsedMs.toFixed(1)}ms)`);
+  assert.ok(
+    elapsedMs < 200,
+    `30-level diamond DAG must resolve in O(V + E) milliseconds (took ${elapsedMs.toFixed(1)}ms)`,
+  );
 
   // Depth cap check: 70-node linear chain exceeds MAX_LINEAGE_DEPTH (64) and flags `truncated: true`.
   const deep = new Map<string, StoredDecisionEvidence>();
@@ -213,7 +207,9 @@ test("Fix #12 pure unit check: DECISION_RIGHTS_PORT dynamically grants consulted
   const svc = createDecisionEvidenceService({
     evidenceRepository: evidenceRepo,
     projectRecordsRepository: decisionsRepo,
-    events: { publish: async () => undefined } as unknown as Parameters<typeof createDecisionEvidenceService>[0]["events"],
+    events: { publish: async () => undefined } as unknown as Parameters<
+      typeof createDecisionEvidenceService
+    >[0]["events"],
     decisionRights: () => ({
       whoDecides: async (_ctx, query) => ({
         decisionTypeId: query.decisionTypeId,
@@ -289,13 +285,13 @@ test("Fix #17 pure unit check: createDecisionPassageSource.existing paginates pa
       expectedOutcome: null,
       time: {},
       contextCompleteness: {
-      score: 1,
-      workspaceItemsCount: 0,
-      outsideReferencesCount: 0,
-      bySourcePath: {},
-      knownGaps: [],
-      partialOutsideWorkspace: false,
-    },
+        score: 1,
+        workspaceItemsCount: 0,
+        outsideReferencesCount: 0,
+        bySourcePath: {},
+        knownGaps: [],
+        partialOutsideWorkspace: false,
+      },
       reopenCount: 0,
       recommendations: [],
       agentDecision: null,

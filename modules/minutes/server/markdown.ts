@@ -2,7 +2,10 @@ import type { MeetingSummary } from "@open-workspace/core/call-artifacts";
 
 // A meeting can contain URLs, inline HTML, or Markdown syntax. Its words remain literal text in the exported document.
 function literal(text: string) {
-  return text.replace(/\s+/gu, " ").trim().replace(/[!-/:-@\[-`{-~]/g, "\\$&");
+  return text
+    .replace(/\s+/gu, " ")
+    .trim()
+    .replace(/[!-/:-@[-`{-~]/g, "\\$&");
 }
 function time(ms: number) {
   const whole = Math.floor(ms / 1000);
@@ -10,9 +13,16 @@ function time(ms: number) {
 }
 
 export function summaryMarkdown(summary: MeetingSummary): string {
-  const lines = ["# Meeting minutes", "", `Transcript ${literal(summary.transcriptRef.id)}, revision ${summary.sourceRevision}`, ""];
+  const lines = [
+    "# Meeting minutes",
+    "",
+    `Transcript ${literal(summary.transcriptRef.id)}, revision ${summary.sourceRevision}`,
+    "",
+  ];
   for (const section of ["Summary", "Next steps"] as const) {
-    const items = summary.structuredResult.filter(item => section === "Next steps" ? item.kind === "action" : item.kind !== "action");
+    const items = summary.structuredResult.filter((item) =>
+      section === "Next steps" ? item.kind === "action" : item.kind !== "action",
+    );
     if (!items.length) continue;
     lines.push("## " + section, "");
     for (const item of items) {
@@ -21,7 +31,10 @@ export function summaryMarkdown(summary: MeetingSummary): string {
       if (item.acceptedInMeeting) lines.push("  - Accepted in the meeting (pending owner confirmation)");
       if (item.assigneeId) lines.push("  - Confirmed owner: " + literal(item.assigneeId));
       if (item.dueDate) lines.push("  - Confirmed due date: " + literal(item.dueDate));
-      for (const cite of item.evidence) lines.push(`  - \`${time(cite.startMs)}–${time(cite.endMs)}\` · ${literal(cite.segmentId)} · v${cite.transcriptRevision}`);
+      for (const cite of item.evidence)
+        lines.push(
+          `  - \`${time(cite.startMs)}–${time(cite.endMs)}\` · ${literal(cite.segmentId)} · v${cite.transcriptRevision}`,
+        );
     }
     lines.push("");
   }
@@ -40,6 +53,7 @@ export function summaryMarkdown(summary: MeetingSummary): string {
     }
     lines.push("");
   }
-  if (!summary.structuredResult.length && !summary.parkedItems?.length && !summary.openQuestions?.length) lines.push("No supported points were found in this transcript.");
+  if (!summary.structuredResult.length && !summary.parkedItems?.length && !summary.openQuestions?.length)
+    lines.push("No supported points were found in this transcript.");
   return lines.join("\n") + "\n";
 }

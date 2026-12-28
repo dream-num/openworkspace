@@ -1,4 +1,12 @@
-import type { Instant, LocalDateTime, LocaleTag, PlainDate, PlainTime, TimeZoneId, WeekDay } from "@open-workspace/core/localization";
+import type {
+  Instant,
+  LocalDateTime,
+  LocaleTag,
+  PlainDate,
+  PlainTime,
+  TimeZoneId,
+  WeekDay,
+} from "@open-workspace/core/localization";
 
 /*
  * Time as Copilot reads it (G8; GLB-051, GLB-052; docs/design/globalization.md, section 9). "Tomorrow", "next Monday"
@@ -37,7 +45,14 @@ export interface TimeFrame {
    * The task's target document's own settings, where it has them: formulas and dates in it follow these, whoever reads
    * it and wherever they are (GLB-036). The frame does not replace them, and they do not replace the frame.
    */
-  document?: { id: string; contentLanguage: LocaleTag; calculationLocale: LocaleTag; calculationTimeZone: TimeZoneId; dateSystem: "1900" | "1904" | null; version: number };
+  document?: {
+    id: string;
+    contentLanguage: LocaleTag;
+    calculationLocale: LocaleTag;
+    calculationTimeZone: TimeZoneId;
+    dateSystem: "1900" | "1904" | null;
+    version: number;
+  };
   /** The configuration and the language packs the caller's context was resolved from, and the time zone data: what this frame was worked out with. */
   version: string;
 }
@@ -54,7 +69,10 @@ export type TimeValue =
   | { kind: "time"; time: PlainTime };
 
 /** One way an ambiguous expression can be read, in words for the person and as a value. */
-export interface TimeReading { value: TimeValue; reading: string }
+export interface TimeReading {
+  value: TimeValue;
+  reading: string;
+}
 
 /**
  * An expression found in a text, with what it was worked out into. `resolved`: one value. `ambiguous`: several,
@@ -77,7 +95,10 @@ export interface TimeMention {
 }
 
 /** What a text says of time, under a frame. */
-export interface TimeAnswer { frame: TimeFrame; mentions: TimeMention[] }
+export interface TimeAnswer {
+  frame: TimeFrame;
+  mentions: TimeMention[];
+}
 
 /** What a run keeps: the frame it started with and the expressions of its prompt, as they stand now. */
 export type RunTime = TimeAnswer;

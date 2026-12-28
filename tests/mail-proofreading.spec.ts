@@ -4,7 +4,9 @@ import { firstDayInbox } from "./support/first-day-inbox";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
 
-test("a writer reviews, dismisses and applies corrections to the current draft without sending", async ({ page }, info) => {
+test("a writer reviews, dismisses and applies corrections to the current draft without sending", async ({
+  page,
+}, info) => {
   test.setTimeout(150_000);
   const native = process.env.WORKSPACE_TEST_PROOFREAD_NATIVE === "1";
   if (native) {
@@ -19,10 +21,12 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
   const original = "We recieved the files for Cedar Dock on Friday.";
   const manual = "I changed the cargo to copper.";
   const corrected = "We received the files for Cedar Dock on Friday.";
-  const alice = "alice@openworkspace.test", bob = "bob@openworkspace.test";
+  const alice = "alice@openworkspace.test",
+    bob = "bob@openworkspace.test";
   const subject = "Review docket YX-154";
   const id = "mail.draft.proofread";
-  const post = (capability: string, data: object = {}) => page.request.post(site.origin + "/workspace-api/capabilities/" + capability, { data });
+  const post = (capability: string, data: object = {}) =>
+    page.request.post(site.origin + "/workspace-api/capabilities/" + capability, { data });
   async function call(capability: string, data: object = {}) {
     const response = await post(capability, data);
     expect(response.status(), capability).toBe(200);
@@ -33,19 +37,33 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
     await makeAdministrator(page);
     await expect(page.getByRole("heading", { name: "A model that works" })).toBeVisible();
     mail = await firstDayInbox();
-    for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", mail.url], ["mail.native.secret", mail.secret]]) {
+    for (const [key, value] of [
+      ["mail.native.mode", "test"],
+      ["mail.native.url", mail.url],
+      ["mail.native.secret", mail.secret],
+    ]) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const session = await (await page.request.get(site.origin + "/workspace-api/session")).json();
     await call("mail.admin.binding.set", { user: session.principal.user.id, address: alice, bound: true });
     const shared = "support@openworkspace.test";
     await call("mail.shared.create", { address: shared, name: "Support" });
-    await call("mail.shared.member.set", { mailbox: shared, user: session.principal.user.id, read: true, sendAs: false, manage: false });
+    await call("mail.shared.member.set", {
+      mailbox: shared,
+      user: session.principal.user.id,
+      read: true,
+      sendAs: false,
+      manage: false,
+    });
     if (!native) stub = await startModelStub();
     const model = native ? "qwen2.5-0.5b-instruct" : "gpt-4.1";
-    const connection = await call("models.connection.create", { preset: native ? "self-hosted" : "openai-compatible",
-      name: "Draft review model", address: stub?.url ?? "http://127.0.0.1:" + process.env.WORKSPACE_TEST_PROOFREAD_PORT + "/v1",
-      key: stub ? STUB_KEY : process.env.WORKSPACE_LLM_SECRET, private: true });
+    const connection = await call("models.connection.create", {
+      preset: native ? "self-hosted" : "openai-compatible",
+      name: "Draft review model",
+      address: stub?.url ?? "http://127.0.0.1:" + process.env.WORKSPACE_TEST_PROOFREAD_PORT + "/v1",
+      key: stub ? STUB_KEY : process.env.WORKSPACE_LLM_SECRET,
+      private: true,
+    });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model } });
     await call("models.feature.enable", { feature: "mail.writing", expectedVersion: 0 });
@@ -85,9 +103,10 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
     }
 
     // Hold a completed, genuine response and edit the original before the browser sees it.
-    const pending = Promise.withResolvers<void>(), release = Promise.withResolvers<void>();
+    const pending = Promise.withResolvers<void>(),
+      release = Promise.withResolvers<void>();
     const route = "**/workspace-api/capabilities/" + id;
-    await page.route(route, async handler => {
+    await page.route(route, async (handler) => {
       try {
         expect(handler.request().postDataJSON()).toEqual({ mailbox: alice, body: original });
         const answer = await handler.fetch();
@@ -95,14 +114,20 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
         pending.resolve();
         await release.promise;
         await handler.fulfill({ response: answer });
-      } catch (error) { pending.reject(error); throw error; }
+      } catch (error) {
+        pending.reject(error);
+        throw error;
+      }
     });
     try {
       await ask();
       await pending.promise;
       await body.fill(manual);
       await expect(review).toHaveCount(0);
-    } finally { release.resolve(); await page.unrouteAll({ behavior: "wait" }); }
+    } finally {
+      release.resolve();
+      await page.unrouteAll({ behavior: "wait" });
+    }
     await expect(body).toHaveValue(manual);
     await expect(apply).toHaveCount(0);
     await body.fill(original);
@@ -143,7 +168,9 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
       await page.keyboard.press("Space");
       await expect(replacements.last()).toHaveAttribute("aria-pressed", "false");
       await expect(body).toHaveValue(several);
-      await expect(review.locator(".ml-writing-proposal").last()).toHaveText("We received the files!\nWe recieved a late reply.");
+      await expect(review.locator(".ml-writing-proposal").last()).toHaveText(
+        "We received the files!\nWe recieved a late reply.",
+      );
       await apply.click();
       await expect(body).toHaveValue("We received the files!\nWe recieved a late reply.");
       await expect(composer.getByRole("textbox", { name: "To", exact: true })).toHaveValue(bob);
@@ -157,7 +184,9 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
     const bounds = await review.boundingBox();
     expect(bounds?.width).toBeGreaterThan(350);
     const receipt = info.outputPath("proofreading.json");
-    await writeFile(receipt, JSON.stringify({ viewport: page.viewportSize(), panel: bounds, corrected: words[1] }), { mode: 0o600 });
+    await writeFile(receipt, JSON.stringify({ viewport: page.viewportSize(), panel: bounds, corrected: words[1] }), {
+      mode: 0o600,
+    });
     await info.attach("proofreading-measures", { path: receipt, contentType: "application/json" });
     await apply.click();
     await expect(body).toHaveValue(words[1]);
@@ -171,6 +200,14 @@ test("a writer reviews, dismisses and applies corrections to the current draft w
     expect(draft).toMatchObject({ text: words[1], subject });
     expect(await sent()).toEqual(before);
   } finally {
-    try { await stub?.close(); } finally { try { await mail?.stop(); } finally { await site.stop(); } }
+    try {
+      await stub?.close();
+    } finally {
+      try {
+        await mail?.stop();
+      } finally {
+        await site.stop();
+      }
+    }
   }
 });

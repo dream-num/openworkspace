@@ -12,7 +12,8 @@ export default {
   "projects.pulse.new": "新请求",
   "projects.pulse.linked": "已关联任务",
   "projects.pulse.structure": "复用项目结构",
-  "projects.pulse.structureHelp": "复制阶段、字段定义、视图布局和里程碑。人员、文件、审批、筛选条件、讨论和任务留在原项目。",
+  "projects.pulse.structureHelp":
+    "复制阶段、字段定义、视图布局和里程碑。人员、文件、审批、筛选条件、讨论和任务留在原项目。",
   "projects.pulse.relative": "将最后一个里程碑移至",
   "projects.pulse.blank": "空白项目",
   "projects.pulse.select": "选择项目",
@@ -85,7 +86,8 @@ export default {
   "projects.plan.taskActions": "更多任务操作",
   "projects.collab.since": "上次分享后完成 {done} 项",
   "projects.collab.shared": "已分享的进展",
-  "projects.collab.audience": "项目成员和仅查看进展的人都能看到摘要和状态。勾选的任务将移出待整理列表，讨论原文留在群聊。",
+  "projects.collab.audience":
+    "项目成员和仅查看进展的人都能看到摘要和状态。勾选的任务将移出待整理列表，讨论原文留在群聊。",
   "projects.collab.assist": "让秘书起草",
   "projects.collab.publish": "确认分享",
   "projects.collab.latest": "只看最新",
@@ -527,9 +529,11 @@ export default {
   "projects.summary.channelCount": "已关联 {count, number} 条会议记录",
   "projects.summary.manageSchedule": "管理日程",
   "projects.secretary.start": "和秘书一起新建",
-  "projects.secretary.prompt": "帮我新建项目。先问我希望达成什么目标，再查找我有权查看的相似历史项目，建议项目名称、干系人、准备清单和可复用的自动化。创建项目或发送邀请前先给我看方案。",
+  "projects.secretary.prompt":
+    "帮我新建项目。先问我希望达成什么目标，再查找我有权查看的相似历史项目，建议项目名称、干系人、准备清单和可复用的自动化。创建项目或发送邀请前先给我看方案。",
   "projects.secretary.workflow": "请秘书协助",
-  "projects.secretary.flowPrompt": "帮我为当前项目设计自动化。先确认触发条件、步骤和接收人，检查引用和权限，再在 Studio 中创建停用的草稿。启用前让我检查。",
+  "projects.secretary.flowPrompt":
+    "帮我为当前项目设计自动化。先确认触发条件、步骤和接收人，检查引用和权限，再在 Studio 中创建停用的草稿。启用前让我检查。",
   "projects.watchTarget": "提醒条件",
   "projects.watchChanges": "当「{name}」发生变更时",
   "projects.watchTime": "指定时间",
@@ -542,7 +546,8 @@ export default {
   "projects.month.today": "今天",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "日程变更记录",
-  "projects.schedule.scope": "仅显示当前有权查看的日程，从关联项目时开始。选择日期、生成汇报或提交审批的时间，即可查看当时的安排。记录以日历保存时间为准，查看不会修改日程。",
+  "projects.schedule.scope":
+    "仅显示当前有权查看的日程，从关联项目时开始。选择日期、生成汇报或提交审批的时间，即可查看当时的安排。记录以日历保存时间为准，查看不会修改日程。",
   "projects.schedule.day": "截至当天结束",
   "projects.schedule.moment": "生成汇报或提交审批时",
   "projects.schedule.all": "全部变更",
@@ -737,7 +742,8 @@ export default {
   "projects.team.noGroups": "暂无其他可关联的群组",
   "projects.team.create": "新建项目群组",
   "projects.team.name": "群组名称",
-  "projects.team.initial": "将创建私密群组，初始成员包括 {count, plural, other {# 位干系人}}。以后调整干系人不会自动增减群成员。",
+  "projects.team.initial":
+    "将创建私密群组，初始成员包括 {count, plural, other {# 位干系人}}。以后调整干系人不会自动增减群成员。",
   "projects.team.chat": "新建群聊并同步群组成员",
   "projects.team.mail": "启用群邮件",
   "projects.team.address": "群组邮箱（可选）",

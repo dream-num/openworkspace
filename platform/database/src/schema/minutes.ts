@@ -13,4 +13,9 @@ const table = `
     UNIQUE (workspace_id, owner_id, transcript_id, source_revision)
   );
 `;
-export const minutesMigration: Migration = { id: 290, name: "meeting minutes citing an exact transcript revision", sqlite: table, postgres: table };
+export const minutesMigration: Migration = {
+  id: 290,
+  name: "meeting minutes citing an exact transcript revision",
+  sqlite: table,
+  postgres: table,
+};

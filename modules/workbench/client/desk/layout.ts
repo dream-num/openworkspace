@@ -6,9 +6,20 @@ import type { DeskWidget, WidgetSize } from "@open-workspace/core/desk";
  */
 
 export type Columns = 4 | 6;
-export interface Place { x: number; y: number; w: number; h: number }
+export interface Place {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
 
-const spans: Record<WidgetSize, readonly [number, number]> = { icon: [1, 1], small: [2, 2], medium: [4, 2], large: [4, 4], xlarge: [6, 4] };
+const spans: Record<WidgetSize, readonly [number, number]> = {
+  icon: [1, 1],
+  small: [2, 2],
+  medium: [4, 2],
+  large: [4, 4],
+  xlarge: [6, 4],
+};
 
 /** Columns and rows of a size. The largest turns upright where there are only four columns. */
 export function spanOf(size: WidgetSize, columns: Columns): readonly [number, number] {
@@ -20,15 +31,21 @@ export function place(widgets: readonly DeskWidget[], columns: Columns): { place
   const places = new Map<string, Place>();
   let rows = 0;
   const free = (x: number, y: number, w: number, h: number) => {
-    for (let row = y; row < y + h; row++) for (let column = x; column < x + w; column++) if (taken[row]?.[column]) return false;
+    for (let row = y; row < y + h; row++)
+      for (let column = x; column < x + w; column++) if (taken[row]?.[column]) return false;
     return true;
   };
   for (const { widget, size } of widgets) {
     const [w, h] = spanOf(size, columns);
     let x = 0;
     let y = 0;
-    while (!free(x, y, w, h)) if (++x > columns - w) { x = 0; y++; }
-    for (let row = y; row < y + h; row++) for (let column = x; column < x + w; column++) (taken[row] ??= [])[column] = true;
+    while (!free(x, y, w, h))
+      if (++x > columns - w) {
+        x = 0;
+        y++;
+      }
+    for (let row = y; row < y + h; row++)
+      for (let column = x; column < x + w; column++) (taken[row] ??= [])[column] = true;
     places.set(widget, { x, y, w, h });
     rows = Math.max(rows, y + h);
   }
@@ -38,7 +55,7 @@ export function place(widgets: readonly DeskWidget[], columns: Columns): { place
 export function moved(widgets: readonly DeskWidget[], id: string, index: number): DeskWidget[] {
   const item = widgets.find(({ widget }) => widget === id);
   if (!item) return [...widgets];
-  const rest = widgets.filter(entry => entry !== item);
+  const rest = widgets.filter((entry) => entry !== item);
   rest.splice(Math.max(0, Math.min(index, rest.length)), 0, item);
   return rest;
 }
@@ -53,21 +70,32 @@ export function moveTargets(widgets: readonly DeskWidget[], columns: Columns) {
       if (from.y !== to.y || from.x !== to.x) return { index: at, horizontal: from.y === to.y };
     }
   }
-  return new Map(widgets.map(({ widget }, index) => [widget, {
-    earlier: next(widget, index, -1),
-    later: next(widget, index, 1),
-  }]));
+  return new Map(
+    widgets.map(({ widget }, index) => [
+      widget,
+      {
+        earlier: next(widget, index, -1),
+        later: next(widget, index, 1),
+      },
+    ]),
+  );
 }
 
 export const resized = (widgets: readonly DeskWidget[], id: string, size: WidgetSize): DeskWidget[] =>
-  widgets.map(entry => entry.widget === id ? { ...entry, size } : entry);
+  widgets.map((entry) => (entry.widget === id ? { ...entry, size } : entry));
 
 /**
  * On phones a small card moved across a wide one can refill an earlier gap and skip the target
  * row. Move the wide card across the small card and any neighbor sharing its row, provided
  * the two rows exchange places and everything else stays put.
  */
-function acrossWideRow(widgets: readonly DeskWidget[], columns: Columns, places: Map<string, Place>, from: Place, y: number) {
+function acrossWideRow(
+  widgets: readonly DeskWidget[],
+  columns: Columns,
+  places: Map<string, Place>,
+  from: Place,
+  y: number,
+) {
   const small = widgets.filter(({ widget }) => {
     const spot = places.get(widget)!;
     return spot.y === from.y && spot.w === from.w && spot.h === from.h;
@@ -97,7 +125,13 @@ function acrossWideRow(widgets: readonly DeskWidget[], columns: Columns, places:
  * The order in which a widget held at this place, in cells, would stand closest to it. The order it has already wins
  * over one that is only a little closer, so that the desk does not flicker between two while the pointer rests.
  */
-export function orderAt(widgets: readonly DeskWidget[], id: string, x: number, y: number, columns: Columns): DeskWidget[] {
+export function orderAt(
+  widgets: readonly DeskWidget[],
+  id: string,
+  x: number,
+  y: number,
+  columns: Columns,
+): DeskWidget[] {
   const { places } = place(widgets, columns);
   const from = places.get(id);
   if (!from) return [...widgets];
@@ -107,7 +141,10 @@ export function orderAt(widgets: readonly DeskWidget[], id: string, x: number, y
   for (let index = 0; index < widgets.length; index++) {
     const order = moved(widgets, id, index);
     const far = distance(place(order, columns).places.get(id)!);
-    if (far < least) { best = order; least = far; }
+    if (far < least) {
+      best = order;
+      least = far;
+    }
   }
   if (from.w * 2 === columns && Math.abs(y - from.y) > from.h / 2) {
     const swapped = acrossWideRow(widgets, columns, places, from, y);
@@ -120,5 +157,5 @@ export function orderAt(widgets: readonly DeskWidget[], id: string, x: number, y
 export function reordered(all: readonly DeskWidget[], order: readonly DeskWidget[]): DeskWidget[] {
   const visible = new Set(order.map(({ widget }) => widget));
   let index = 0;
-  return all.map(entry => visible.has(entry.widget) ? order[index++] : entry);
+  return all.map((entry) => (visible.has(entry.widget) ? order[index++] : entry));
 }

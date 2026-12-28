@@ -9,7 +9,8 @@ export default {
   url: (field) => `Do poľa „${field}“ zadajte platnú adresu URL s HTTP alebo HTTPS.`,
   pattern: (field) => `Pole „${field}“ nezodpovedá požadovanému vzoru.`,
   single: (field) => `V poli „${field}“ vyberte jednu možnosť.`,
-  invalidChoice: (field, text, allowed) => `Neplatná možnosť „${text}“ v poli „${field}“. Povolené možnosti: ${allowed}.`,
+  invalidChoice: (field, text, allowed) =>
+    `Neplatná možnosť „${text}“ v poli „${field}“. Povolené možnosti: ${allowed}.`,
   other: (field, maxLength) => `Limit znakov pre odpoveď „Iné“ v poli „${field}“ je ${maxLength}.`,
   multiple: (field) => `Pole „${field}“ musí obsahovať zoznam vybraných možností.`,
   invalidOption: (field, text) => `Možnosť „${text}“ v poli „${field}“ je neplatná.`,

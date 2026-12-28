@@ -26,7 +26,8 @@ export default {
   "images.import.animated": "這裡無法編輯動態圖片，因為只能保留第一幀。",
   "images.import.bytes": "未連線至工作區伺服器時，只能編輯大小在 24 MB 以內的圖片。",
   "images.import.decode": "無法讀取這張圖片。",
-  "images.import.heic": "此工作區沒有 HEIC 圖片讀取工具。管理員可以加入工具，你也可以將圖片儲存為 JPEG 或 PNG 後再上載。",
+  "images.import.heic":
+    "此工作區沒有 HEIC 圖片讀取工具。管理員可以加入工具，你也可以將圖片儲存為 JPEG 或 PNG 後再上載。",
   "images.import.large": "這張圖片太大，無法在這裡編輯。",
   "images.import.pages": "這裡無法編輯多頁 TIFF 圖片，因為只能保留第一頁。",
   "images.import.renderer": "編輯 TIFF 圖片需要圖片服務。此工作區尚未啟用該服務，管理員可以設定。",
@@ -78,5 +79,5 @@ export default {
   "images.transform.subtitle": "調整裁剪框",
   "images.transform.title": "變換",
   "images.transform.turn": "逆時針旋轉 90°",
-  "images.unreadable": "無法顯示此檔案，因為當中的圖片並非由這個編輯器建立。"
+  "images.unreadable": "無法顯示此檔案，因為當中的圖片並非由這個編輯器建立。",
 };

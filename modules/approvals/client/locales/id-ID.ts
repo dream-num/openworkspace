@@ -6,14 +6,16 @@ export default {
   "approvals.limits.stage": "Tetapkan batas templat saat diterbitkan",
   "approvals.limits.before": "Sebelum perubahan",
   "approvals.limits.after": "Setelah perubahan",
-  "approvals.limits.ceiling": "Permintaan di atas {amount} diblokir. Beberapa alur mungkin memiliki batas lebih rendah.",
+  "approvals.limits.ceiling":
+    "Permintaan di atas {amount} diblokir. Beberapa alur mungkin memiliki batas lebih rendah.",
   "approvals.target.amount": "Persetujuan berdasarkan jumlah",
   "approvals.limits.start": "Mulai dari",
   "approvals.limits.byRole": "Peran dari batas terendah",
   "approvals.limits.effective": "Batas yang berlaku",
   "approvals.limits.manage": "Kelola batas",
   "approvals.limits.sample": "Jumlah contoh",
-  "approvals.limits.quickHelp": "Pratinjau alur dengan kolom lain kosong. Gunakan simulasi untuk menguji seluruh formulir.",
+  "approvals.limits.quickHelp":
+    "Pratinjau alur dengan kolom lain kosong. Gunakan simulasi untuk menguji seluruh formulir.",
   "approvals.limits.covered": "Dalam batas",
   "approvals.limits.below": "Batas tidak cukup",
   "approvals.limits.notReached": "Contoh ini melewati langkah yang dipilih.",
@@ -38,7 +40,8 @@ export default {
   "approvals.subject.definition": "Definisi bisnis",
   "approvals.definition.title": "Perbarui definisi bisnis",
   "approvals.definition.review": "Tinjau perubahan",
-  "approvals.definition.notice": "Administrator akan meninjau perubahan sebelum diterapkan ke seluruh organisasi. Simpan kesepakatan khusus proyek di proyek terkait.",
+  "approvals.definition.notice":
+    "Administrator akan meninjau perubahan sebelum diterapkan ke seluruh organisasi. Simpan kesepakatan khusus proyek di proyek terkait.",
   "approvals.definition.type": "Objek bisnis",
   "approvals.definition.description": "Definisi bisnis",
   "approvals.definition.aliases": "Nama lain",
@@ -47,7 +50,8 @@ export default {
   "approvals.definition.watch": "Status yang perlu diperhatikan",
   "approvals.definition.reason": "Alasan (opsional)",
   "approvals.definition.submit": "Ajukan untuk disetujui",
-  "approvals.definition.invalid": "Gunakan hingga 16 nama unik dengan maksimal 120 karakter per nama dan 32 status unik dengan maksimal 80 karakter per status.",
+  "approvals.definition.invalid":
+    "Gunakan hingga 16 nama unik dengan maksimal 120 karakter per nama dan 32 status unik dengan maksimal 80 karakter per status.",
   "approvals.definition.failed": "Definisi bisnis Anda tidak dapat dimuat. Coba lagi.",
   "approvals.definition.retry": "Coba lagi",
   "approvals.definition.failedSubmit": "Perubahan tidak dapat diajukan. Coba lagi.",
@@ -56,7 +60,8 @@ export default {
   "approvals.author.again": "Jalankan lagi",
   "approvals.author.examples": "Coba nilai contoh",
   "approvals.author.overrideApplied": "Aturan departemen diterapkan untuk {name}",
-  "approvals.author.overrideHelp": "Pilih departemen untuk menyalin alur saat ini dan mengeditnya terpisah. Departemen terdekat lebih diutamakan daripada induknya.",
+  "approvals.author.overrideHelp":
+    "Pilih departemen untuk menyalin alur saat ini dan mengeditnya terpisah. Departemen terdekat lebih diutamakan daripada induknya.",
   "approvals.author.addOverride": "Tambah alur departemen",
   "approvals.author.removeOverride": "Hapus pengecualian departemen",
   "approvals.author.inherited": "Menggunakan alur utama.",
@@ -68,10 +73,12 @@ export default {
   "approvals.author.timing": "Atur batas waktu setelah pengingat.",
   "approvals.author.openRoute": "Edit langkah ini di setelan lanjutan",
   "approvals.author.insights": "Saran untuk periode terpilih",
-  "approvals.author.backlog": "Ada {count, number} permintaan terlambat di {step}. Periksa ketersediaan peninjau dan jadwal pengingat.",
+  "approvals.author.backlog":
+    "Ada {count, number} permintaan terlambat di {step}. Periksa ketersediaan peninjau dan jadwal pengingat.",
   "approvals.author.returns": "Ada {count, number} pengembalian untuk {template}. Periksa petunjuk dan bidang wajib.",
   "approvals.author.details": "Bidang dan aturan alur kerja",
-  "approvals.author.schedule": "Ingatkan setelah {reminder, number} jam. Tangani batas waktu setelah {escalation, number} jam.",
+  "approvals.author.schedule":
+    "Ingatkan setelah {reminder, number} jam. Tangani batas waktu setelah {escalation, number} jam.",
   "approvals.author.awayOn": "Delegasi saat tidak di tempat aktif.",
   "approvals.author.awayOff": "Delegasi saat tidak di tempat nonaktif.",
   "approvals.author.include": "Hapus pengecualian",
@@ -91,13 +98,18 @@ export default {
   "approvals.author.redo": "Ulangi",
   "approvals.author.back": "Kembali ke alur",
   "approvals.author.guide": "Pilih langkah untuk diedit atau pilih + untuk menyisipkan langkah di sini.",
-  "approvals.author.help.manager": "Kirim hanya ke atasan yang ditentukan. Tingkat 1 adalah atasan langsung. Tingkat 2 melewatinya.",
+  "approvals.author.help.manager":
+    "Kirim hanya ke atasan yang ditentukan. Tingkat 1 adalah atasan langsung. Tingkat 2 melewatinya.",
   "approvals.author.help.manager_chain": "Setiap atasan meninjau berurutan hingga aturan berhenti terpenuhi.",
   "approvals.author.help.users": "Pilih anggota tertentu. Penugasan tetap saat tim berubah.",
-  "approvals.author.help.department_head": "Gunakan departemen pemohon atau tentukan departemen tetap. Kepala saat ini akan meninjau.",
-  "approvals.author.help.department_heads": "Pilih minimal dua departemen. Memilih induk tidak menyertakan subdepartemen.",
-  "approvals.author.help.branch": "Periksa dari atas ke bawah. Hanya jalur pertama yang cocok dijalankan. Permintaan lain mengikuti jalur Jika tidak.",
-  "approvals.author.help.organization_head": "Gunakan pimpinan bisnis yang ditunjuk. Peninjau yang memenuhi syarat tetap wajib meski opsi cadangan aktif.",
+  "approvals.author.help.department_head":
+    "Gunakan departemen pemohon atau tentukan departemen tetap. Kepala saat ini akan meninjau.",
+  "approvals.author.help.department_heads":
+    "Pilih minimal dua departemen. Memilih induk tidak menyertakan subdepartemen.",
+  "approvals.author.help.branch":
+    "Periksa dari atas ke bawah. Hanya jalur pertama yang cocok dijalankan. Permintaan lain mengikuti jalur Jika tidak.",
+  "approvals.author.help.organization_head":
+    "Gunakan pimpinan bisnis yang ditunjuk. Peninjau yang memenuhi syarat tetap wajib meski opsi cadangan aktif.",
   "approvals.author.help.group": "Gunakan anggota grup yang aktif saat pengajuan.",
   "approvals.author.help.role": "Cari pemegang peran terpilih saat pengajuan.",
   "approvals.author.help.template_admins": "Kirim ke administrator templat ini.",
@@ -109,16 +121,21 @@ export default {
   "approvals.author.headStop": "Berhenti di kepala departemen",
   "approvals.author.depth": "Kedalaman tujuan (akar 0)",
   "approvals.author.levels": "Dua tingkat berarti atasan langsung lalu atasannya.",
-  "approvals.author.until_title_or_role": "Berhenti di atasan pertama yang sesuai dengan salah satu aturan jabatan, peran, atau pimpinan yang dipilih.",
+  "approvals.author.until_title_or_role":
+    "Berhenti di atasan pertama yang sesuai dengan salah satu aturan jabatan, peran, atau pimpinan yang dipilih.",
   "approvals.author.until_department_level": "Ikuti hierarki departemen menuju akar, termasuk tingkat tujuan.",
-  "approvals.author.until_approval_limit": "Lanjutkan hingga batas yang didelegasikan kepada penyetuju mencakup nilai. Periksa mata uang sebelum menerbitkan.",
+  "approvals.author.until_approval_limit":
+    "Lanjutkan hingga batas yang didelegasikan kepada penyetuju mencakup nilai. Periksa mata uang sebelum menerbitkan.",
   "approvals.author.basis": "Jumlah dari {field} · {currency}",
-  "approvals.author.exceptions": "Tidak ada yang boleh menyetujui permintaan sendiri. Konflik peran dapat memblokir peninjau. Pengingat tidak pernah memutuskan. Penggantian bergantung pada tanggal dan cakupan delegasi.",
+  "approvals.author.exceptions":
+    "Tidak ada yang boleh menyetujui permintaan sendiri. Konflik peran dapat memblokir peninjau. Pengingat tidak pernah memutuskan. Penggantian bergantung pada tanggal dan cakupan delegasi.",
   "approvals.author.addCondition": "Tambah kondisi",
   "approvals.author.assistant": "Buat draf dengan asisten",
   "approvals.author.goal": "Jelaskan yang ingin ditambah atau diubah",
-  "approvals.author.prompt": "Misalnya, setelah tinjauan atasan, tambahkan tinjauan hukum jika permintaan melibatkan berbagi eksternal.",
-  "approvals.author.notice": "Model AI yang diatur menerima instruksi, nama templat, label bidang, dan aturan peninjau. Periksa saran sebelum menerapkannya.",
+  "approvals.author.prompt":
+    "Misalnya, setelah tinjauan atasan, tambahkan tinjauan hukum jika permintaan melibatkan berbagi eksternal.",
+  "approvals.author.notice":
+    "Model AI yang diatur menerima instruksi, nama templat, label bidang, dan aturan peninjau. Periksa saran sebelum menerapkannya.",
   "approvals.author.generate": "Sarankan perubahan",
   "approvals.author.apply": "Terapkan ke draf",
   "approvals.author.simulation": "Simulasikan",
@@ -126,7 +143,8 @@ export default {
   "approvals.author.publish": "Konfirmasi penerbitan",
   "approvals.author.version": "Versi saat ini {version, number}. Hanya permintaan baru yang memakai perubahan ini.",
   "approvals.author.unpublished": "Versi terbit pertama akan dibuat. Tidak ada permintaan yang dikirim.",
-  "approvals.author.testHelp": "Gunakan data organisasi dan delegasi saat ini. Tidak akan dibuat permintaan, tugas, atau notifikasi.",
+  "approvals.author.testHelp":
+    "Gunakan data organisasi dan delegasi saat ini. Tidak akan dibuat permintaan, tugas, atau notifikasi.",
   "approvals.author.run": "Jalankan simulasi",
   "approvals.author.me": "Gunakan saya sebagai pemohon",
   "approvals.author.as": "Contoh pemohon",
@@ -144,7 +162,8 @@ export default {
   "approvals.author.group": "Gabungkan kondisi",
   "approvals.author.undoPlan": "Urungkan perubahan asisten",
   "approvals.author.cc": "Kirim salinan ke anggota",
-  "approvals.author.ccHelp": "Anggota ini dapat membaca permintaan yang diajukan. Periksa akses sebelum menambahkannya.",
+  "approvals.author.ccHelp":
+    "Anggota ini dapat membaca permintaan yang diajukan. Periksa akses sebelum menambahkannya.",
   "approvals.page.previous": "Sebelumnya",
   "approvals.page.next": "Berikutnya",
   "approvals.page.number": "Halaman {page, number}",
@@ -172,7 +191,8 @@ export default {
   "approvals.report.stageHint": "Tahap templat menurut waktu rata-rata hingga keputusan.",
   "approvals.report.drill": "Pilih nama untuk melihat permintaan yang boleh Anda buka.",
   "approvals.report.empty": "Tidak ada aktivitas yang cocok dengan filter ini.",
-  "approvals.report.note": "Rasio keterlambatan memakai permintaan tertunda. Waktu rata-rata memakai permintaan selesai. Setiap permintaan yang dikembalikan dihitung sekali.",
+  "approvals.report.note":
+    "Rasio keterlambatan memakai permintaan tertunda. Waktu rata-rata memakai permintaan selesai. Setiap permintaan yang dikembalikan dihitung sekali.",
   "approvals.report.export": "Ekspor CSV",
   "approvals.report.save": "Simpan laporan",
   "approvals.report.saved": "Laporan tersimpan",
@@ -183,8 +203,10 @@ export default {
   "approvals.report.off": "Tanpa ringkasan",
   "approvals.report.weekly": "Mingguan",
   "approvals.report.monthly": "Bulanan",
-  "approvals.report.private": "Hanya Anda yang bisa melihat laporan ini. Ringkasan memakai izin saat ini. Kosongkan tanggal untuk periode 30 hari terakhir yang bergulir.",
-  "approvals.recordsHint": "Hanya permintaan yang dapat Anda buka yang ditampilkan. Analisis mungkin mencakup yang lain.",
+  "approvals.report.private":
+    "Hanya Anda yang bisa melihat laporan ini. Ringkasan memakai izin saat ini. Kosongkan tanggal untuk periode 30 hari terakhir yang bergulir.",
+  "approvals.recordsHint":
+    "Hanya permintaan yang dapat Anda buka yang ditampilkan. Analisis mungkin mencakup yang lain.",
   "approvals.denied": "Anda tidak berizin melihat laporan ini.",
   "approvals.grouping": "Kelompokkan kategori",
   "approvals.original": "Sesuai pengajuan",
@@ -211,17 +233,21 @@ export default {
   "approvals.catalog.usage": "{count, plural, other {# template}}",
   "approvals.catalog.inactive": "Nonaktif",
   "approvals.catalog.saved": "Kategori diperbarui",
-  "approvals.catalog.history": "Permintaan lama menyimpan nama saat diajukan. Yang tidak memiliki kategori tetap tidak diklasifikasikan.",
+  "approvals.catalog.history":
+    "Permintaan lama menyimpan nama saat diajukan. Yang tidak memiliki kategori tetap tidak diklasifikasikan.",
   "approvals.catalog.name": "Nama kategori",
   "approvals.catalog.icon": "Ikon",
   "approvals.catalog.merge": "Gabungkan kategori",
   "approvals.catalog.disable": "Nonaktifkan",
   "approvals.catalog.enable": "Aktifkan",
-  "approvals.catalog.inUse": "Dipakai oleh {count, number} templat. Pindahkan templat atau gabungkan kategori sebelum menonaktifkannya.",
-  "approvals.catalog.mergeHint": "Gabungkan “{name}” dan {count, number} templatnya ke kategori lain. Permintaan baru dan laporan gabungan akan memakai tujuan. Tindakan ini tidak dapat diurungkan.",
+  "approvals.catalog.inUse":
+    "Dipakai oleh {count, number} templat. Pindahkan templat atau gabungkan kategori sebelum menonaktifkannya.",
+  "approvals.catalog.mergeHint":
+    "Gabungkan “{name}” dan {count, number} templatnya ke kategori lain. Permintaan baru dan laporan gabungan akan memakai tujuan. Tindakan ini tidak dapat diurungkan.",
   "approvals.catalog.target": "Gabungkan ke",
   "approvals.catalog.choose": "Pilih kategori",
-  "approvals.catalog.confirmDisable": "Sembunyikan “{name}” untuk permintaan baru? Kategori ini tetap tersedia di laporan.",
+  "approvals.catalog.confirmDisable":
+    "Sembunyikan “{name}” untuk permintaan baru? Kategori ini tetap tersedia di laporan.",
   "approvals.catalog.confirmEnable": "Sediakan kembali “{name}” di templat dan Drive?",
   "approvals.category.administration": "Administrasi",
   "approvals.category.project": "Proyek",
@@ -245,7 +271,8 @@ export default {
   "approvals.batch.stats": "Ringkasan daftar ini",
   "approvals.batch.counts": "Tampil {count} · Tertunda {pending} · Terlambat {overdue} · Selesai {resolved}",
   "approvals.batch.time": "Waktu penyelesaian rata-rata · {minutes} mnt",
-  "approvals.decision.final": "Penolakan mengakhiri permintaan. Gunakan Kembalikan untuk perubahan agar dapat direvisi.",
+  "approvals.decision.final":
+    "Penolakan mengakhiri permintaan. Gunakan Kembalikan untuk perubahan agar dapat direvisi.",
   "approvals.chooser.browse": "Jelajahi templat",
   "approvals.chooser.search": "Telusuri template",
   "approvals.chooser.drafts": "Lanjutkan draf",
@@ -270,7 +297,8 @@ export default {
   "approvals.routing.up": "Naikkan",
   "approvals.routing.down": "Turunkan",
   "approvals.routing.test": "Coba alur ini",
-  "approvals.routing.sample": "Masukkan nilai contoh untuk memeriksa urutan. Nama dan pengecualian ditentukan saat permintaan dimulai.",
+  "approvals.routing.sample":
+    "Masukkan nilai contoh untuk memeriksa urutan. Nama dan pengecualian ditentukan saat permintaan dimulai.",
   "approvals.routing.empty": "Tidak ada langkah peninjauan yang cocok dengan nilai ini.",
   "approvals.routing.sequence": "Atasan, lalu kepala departemen",
   "approvals.routing.method": "Siapa yang meninjau permintaan ini?",
@@ -308,7 +336,8 @@ export default {
   "approvals.cover.source": "Lihat cuti disetujui",
   "approvals.progress.notes": "Detail alur",
   "approvals.cover.title": "Delegasikan persetujuan selama cuti",
-  "approvals.cover.hint": "Setelah persetujuan, delegasi menangani permintaan masuk selama tanggal ini. Cuti Anda mengikuti proses biasa.",
+  "approvals.cover.hint":
+    "Setelah persetujuan, delegasi menangani permintaan masuk selama tanggal ini. Cuti Anda mengikuti proses biasa.",
   "approvals.cover.limit": "Batasi ke templat terpilih",
   "approvals.cover.transfer": "Sertakan persetujuan saya yang tertunda",
   "approvals.cover.choose": "Pilih minimal satu templat.",
@@ -322,11 +351,13 @@ export default {
   "approvals.setup.preserved": "{count} tahap dikonfigurasi. Buka setelan lanjutan untuk mengedit alur.",
   "approvals.setup.quick": "Mulai cepat untuk tim kecil",
   "approvals.target.department_heads": "Tinjauan lintas departemen",
-  "approvals.setup.departments": "Pilih minimal dua departemen. Pilih “Semua” jika tiap kepala departemen harus menyetujui.",
+  "approvals.setup.departments":
+    "Pilih minimal dua departemen. Pilih “Semua” jika tiap kepala departemen harus menyetujui.",
   "approvals.designer.fieldSettings": "Setelan bidang lanjutan",
   "approvals.materials.searchShort": "Cari persetujuan",
   "approvals.materials.downloadFailed": "Gagal mengunduh lampiran. Periksa akses dan coba lagi.",
-  "approvals.materials.skipped": "Hanya file yang tersedia dan bisa diunduh yang disertakan. Tautan versi tetap terpisah.",
+  "approvals.materials.skipped":
+    "Hanya file yang tersedia dan bisa diunduh yang disertakan. Tautan versi tetap terpisah.",
   "approvals.materials.packing": "Menyiapkan ZIP…",
   "approvals.materials.download": "Unduh ZIP ({count})",
   "approvals.materials.loadMore": "Muat lainnya",
@@ -349,7 +380,8 @@ export default {
   "approvals.materials.hiddenFile": "File terbatas atau tidak tersedia",
   "approvals.materials.hiddenRequest": "Persetujuan terbatas atau tidak tersedia",
   "approvals.materials.access": "File dan persetujuan tertaut tetap memakai setelan akses yang ada.",
-  "approvals.materials.driveAccess": "Akses file diperiksa sebelum mengirim. Persetujuan tertaut tetap memakai izin yang ada.",
+  "approvals.materials.driveAccess":
+    "Akses file diperiksa sebelum mengirim. Persetujuan tertaut tetap memakai izin yang ada.",
   "approvals.designer.chooseUser": "Pilih minimal satu penyetuju.",
   "approvals.target.users": "Orang tertentu",
   "approvals.detail.openReference": "Buka persetujuan yang dirujuk",
@@ -369,7 +401,8 @@ export default {
   "approvals.draft.branch": "Cabang kondisi",
   "approvals.draft.escalated": "Persetujuan tingkat lanjut",
   "approvals.new.openTemplates": "Buka templat",
-  "approvals.new.askAdmin": "Belum ada templat terbit. Minta administrator menerbitkan templat sebelum mengajukan permintaan.",
+  "approvals.new.askAdmin":
+    "Belum ada templat terbit. Minta administrator menerbitkan templat sebelum mengajukan permintaan.",
   "approvals.loading": "Memuat persetujuan…",
   "approvals.yes": "Ya",
   "approvals.no": "Tidak",
@@ -512,7 +545,8 @@ export default {
   "approvals.form.previousSection": "Bagian sebelumnya",
   "approvals.form.nextSection": "Bagian berikutnya",
   "approvals.new.title": "Permintaan persetujuan baru",
-  "approvals.new.noTemplates": "Belum ada templat persetujuan yang diterbitkan. Terbitkan dahulu templat di bagian Templat.",
+  "approvals.new.noTemplates":
+    "Belum ada templat persetujuan yang diterbitkan. Terbitkan dahulu templat di bagian Templat.",
   "approvals.new.template": "Templat persetujuan",
   "approvals.new.customTitle": "Judul permintaan",
   "approvals.new.customTitlePlaceholder": "Kosongkan untuk membuat judul dari templat dan formulir",
@@ -521,7 +555,8 @@ export default {
   "approvals.preview.title": "Pratinjau alur persetujuan",
   "approvals.preview.loading": "Menentukan penyetuju dan batas kebijakan…",
   "approvals.preview.total": "Total yang dihitung server: {amount}",
-  "approvals.preview.autoPassHint": "Penyetuju ini sudah ada di langkah sebelumnya. Langkah ini akan disetujui otomatis.",
+  "approvals.preview.autoPassHint":
+    "Penyetuju ini sudah ada di langkah sebelumnya. Langkah ini akan disetujui otomatis.",
   "approvals.preview.copyToList": "Tembusan",
   "approvals.detail.requester": "Diajukan oleh {name}",
   "approvals.detail.template": "Templat: {name}",
@@ -612,7 +647,8 @@ export default {
   "approvals.designer.condValue": "Nilai ambang",
   "approvals.designer.specialCasesHeading": "Kasus khusus dan kebijakan SLA",
   "approvals.designer.reportingHeading": "Tabel pintar laporan hanya baca (opsional)",
-  "approvals.designer.reportingHelp": "Catatan persetujuan disimpan di ruang khusus dengan akses ketat per catatan. Untuk dasbor, Anda dapat menyinkronkan salinan ringkasan hanya baca ke tabel pintar Base milik admin.",
+  "approvals.designer.reportingHelp":
+    "Catatan persetujuan disimpan di ruang khusus dengan akses ketat per catatan. Untuk dasbor, Anda dapat menyinkronkan salinan ringkasan hanya baca ke tabel pintar Base milik admin.",
   "approvals.designer.reportingFileId": "ID file tabel pintar Base",
   "approvals.designer.reportingTableId": "ID tabel (opsional)",
   "approvals.designer.syncNow": "Sinkronkan laporan sekarang",
@@ -644,7 +680,8 @@ export default {
   "approvals.delegation.title": "Delegasi persetujuan",
   "approvals.delegation.awayTab": "Wakil saat absen",
   "approvals.delegation.agentTab": "Agen pribadi (AX1)",
-  "approvals.delegation.awayHelp": "Alihkan permintaan yang masuk saat Anda di luar kantor ke rekan kerja. Keputusannya dicatat sebagai keputusan atas nama Anda.",
+  "approvals.delegation.awayHelp":
+    "Alihkan permintaan yang masuk saat Anda di luar kantor ke rekan kerja. Keputusannya dicatat sebagai keputusan atas nama Anda.",
   "approvals.delegation.delegatePerson": "Wakil",
   "approvals.delegation.delegatePlaceholder": "Cari rekan untuk mewakili Anda…",
   "approvals.delegation.startDate": "Tanggal mulai",
@@ -654,7 +691,8 @@ export default {
   "approvals.delegation.clear": "Hapus wakil",
   "approvals.delegation.saved": "Wakil saat absen disimpan.",
   "approvals.delegation.cleared": "Wakil saat absen dihapus.",
-  "approvals.delegation.agentHelp": "Secara default, agen AI tidak dapat menyetujui atau menolak. Beri wewenang secara eksplisit per templat di sini hanya jika Anda ingin Workspace Agent pribadi memutuskan permintaan tertentu yang berisiko rendah.",
+  "approvals.delegation.agentHelp":
+    "Secara default, agen AI tidak dapat menyetujui atau menolak. Beri wewenang secara eksplisit per templat di sini hanya jika Anda ingin Workspace Agent pribadi memutuskan permintaan tertentu yang berisiko rendah.",
   "approvals.delegation.allowApprove": "Izinkan persetujuan",
   "approvals.delegation.allowDecline": "Izinkan penolakan",
   "approvals.delegation.maxAmount": "Batas nominal maksimum",
@@ -667,5 +705,6 @@ export default {
   "approvals.aiDisclosure.badge": "Dibuat oleh AI",
   "approvals.app.approvals.name": "Persetujuan",
   "approvals.app.approvals.launcher": "Pusat persetujuan",
-  "approvals.app.approvals.description": "Tinjau dan lacak permintaan persetujuan, atur template, rute bersyarat, dan rantai delegasi wewenang (DoA)."
+  "approvals.app.approvals.description":
+    "Tinjau dan lacak permintaan persetujuan, atur template, rute bersyarat, dan rantai delegasi wewenang (DoA).",
 };

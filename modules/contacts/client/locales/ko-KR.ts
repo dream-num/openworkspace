@@ -7,7 +7,8 @@ export default {
   "contacts.address": "주소 입력란",
   "contacts.admin.allOrg": "조직 전체",
   "contacts.admin.ask": "내 비서에게 요청",
-  "contacts.admin.askPrompt": "공유 외부 연락처 정리를 도와주세요. 목록과 공개 대상을 물어보고 중복 항목을 확인한 뒤 미리보기를 보여 주세요. 제가 확인할 때까지 아무것도 추가하지 마세요.",
+  "contacts.admin.askPrompt":
+    "공유 외부 연락처 정리를 도와주세요. 목록과 공개 대상을 물어보고 중복 항목을 확인한 뒤 미리보기를 보여 주세요. 제가 확인할 때까지 아무것도 추가하지 마세요.",
   "contacts.admin.contacts.external.name": "연락처",
   "contacts.admin.create": "외부 연락처 추가",
   "contacts.admin.csv": "CSV 가져오기",
@@ -17,15 +18,18 @@ export default {
   "contacts.admin.csvDone": "연락처 {count}개를 추가하고 중복 항목 {duplicates}개를 건너뛰었습니다.",
   "contacts.admin.csvFile": "CSV 파일",
   "contacts.admin.csvInvalid": "CSV 헤더, 연락처 세부정보, 파일 크기를 확인한 후 다시 시도하세요.",
-  "contacts.admin.csvLimit": "연락처가 최대 500개이고 크기가 512KiB 이하인 Google 주소록 또는 Outlook CSV 파일을 선택하세요. 가져오기 전에 연락처의 공개 대상을 확인하세요.",
+  "contacts.admin.csvLimit":
+    "연락처가 최대 500개이고 크기가 512KiB 이하인 Google 주소록 또는 Outlook CSV 파일을 선택하세요. 가져오기 전에 연락처의 공개 대상을 확인하세요.",
   "contacts.admin.csvPreview": "가져오기 미리보기",
-  "contacts.admin.csvSummary": "추가할 연락처 {count}개, 건너뛸 중복 항목 {duplicates}개입니다. 최대 5개까지 표시됩니다.",
+  "contacts.admin.csvSummary":
+    "추가할 연락처 {count}개, 건너뛸 중복 항목 {duplicates}개입니다. 최대 5개까지 표시됩니다.",
   "contacts.admin.delete": "외부 연락처 삭제",
   "contacts.admin.deleteConfirm": "공유 외부 연락처 {name}을(를) 삭제할까요?",
   "contacts.admin.deleted": "공유 외부 연락처를 삭제했습니다.",
   "contacts.admin.departments": "열람 가능한 부서(선택하지 않으면 조직 전체에 공개)",
   "contacts.admin.edit": "외부 연락처 수정",
-  "contacts.admin.lead": "조직 전체에서 PeoplePicker와 연락처를 통해 사용할 수 있는 외부 연락처(공급업체, 파트너, 고객)를 관리합니다.",
+  "contacts.admin.lead":
+    "조직 전체에서 PeoplePicker와 연락처를 통해 사용할 수 있는 외부 연락처(공급업체, 파트너, 고객)를 관리합니다.",
   "contacts.admin.moreContacts": "연락처 더 불러오기",
   "contacts.admin.saved": "공유 외부 연락처를 저장했습니다.",
   "contacts.admin.title": "공유 외부 연락처",
@@ -132,7 +136,8 @@ export default {
   "contacts.match": "일치하는 필드: {fields}",
   "contacts.merge": "연락처 병합",
   "contacts.mergeAll": "모두 병합",
-  "contacts.mergeConfirm": "{name} 연락처를 유지하고 {duplicate} 연락처를 여기에 병합하시겠습니까? 두 연락처의 세부정보와 출처가 모두 보존됩니다.",
+  "contacts.mergeConfirm":
+    "{name} 연락처를 유지하고 {duplicate} 연락처를 여기에 병합하시겠습니까? 두 연락처의 세부정보와 출처가 모두 보존됩니다.",
   "contacts.mergeFix.empty": "중복된 연락처를 찾을 수 없습니다.",
   "contacts.mergeFix.merge": "병합",
   "contacts.mergeFix.title": "병합 및 수정",
@@ -201,5 +206,5 @@ export default {
   "contacts.undo": "실행취소",
   "contacts.vcard": "가져온 vCard",
   "contacts.video": "동영상",
-  "contacts.year": "연도(선택사항)"
+  "contacts.year": "연도(선택사항)",
 };

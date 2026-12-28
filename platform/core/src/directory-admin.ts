@@ -96,10 +96,7 @@ export const DEFAULT_DIRECTORY_VISIBLE_FIELDS: readonly DirectoryProfileField[] 
 export const directorySelfEditableFields = ["reading", "title", "phone", "location"] as const;
 export type DirectorySelfEditableField = (typeof directorySelfEditableFields)[number];
 
-export const DEFAULT_DIRECTORY_EDITABLE_FIELDS: readonly DirectorySelfEditableField[] = [
-  "reading",
-  "phone",
-];
+export const DEFAULT_DIRECTORY_EDITABLE_FIELDS: readonly DirectorySelfEditableField[] = ["reading", "phone"];
 
 export const directoryAttributeTypes = ["text", "number", "boolean", "date"] as const;
 export type DirectoryAttributeType = (typeof directoryAttributeTypes)[number];
@@ -144,59 +141,70 @@ export interface DirectoryAdminSettings {
   customAttributes: DirectoryAttributeDefinition[];
 }
 
-export const seatEvents: readonly EventDefinition[] = [{
-  type: "organization.seats.changed",
-  version: 1,
-  resource: "organization.organization",
-  description: "An administrator updated the organization's seat limit, enforcement mode or warning threshold.",
-  data: {
-    type: "object",
-    required: ["limit", "enforcement", "warningPercent"],
-    properties: {
-      limit: { type: "integer", description: "Optional seat limit (0 for unlimited, 1 to 300 for a managed cap)." },
-      enforcement: { enum: [...seatEnforcements], description: "Whether the seat cap blocks or warns." },
-      warningPercent: { type: "integer", description: "Utilization threshold percentage for warnings." },
+export const seatEvents: readonly EventDefinition[] = [
+  {
+    type: "organization.seats.changed",
+    version: 1,
+    resource: "organization.organization",
+    description: "An administrator updated the organization's seat limit, enforcement mode or warning threshold.",
+    data: {
+      type: "object",
+      required: ["limit", "enforcement", "warningPercent"],
+      properties: {
+        limit: { type: "integer", description: "Optional seat limit (0 for unlimited, 1 to 300 for a managed cap)." },
+        enforcement: { enum: [...seatEnforcements], description: "Whether the seat cap blocks or warns." },
+        warningPercent: { type: "integer", description: "Utilization threshold percentage for warnings." },
+      },
     },
   },
-}, {
-  type: "organization.seats.threshold",
-  version: 1,
-  resource: "organization.organization",
-  description: "The organization's licensed seat utilization crossed its warning threshold or seat limit.",
-  data: {
-    type: "object",
-    required: ["activeSeats", "limit", "status"],
-    properties: {
-      activeSeats: { type: "integer", description: "Current active licensed seats." },
-      limit: { type: "integer", description: "Configured licensed seat limit." },
-      status: { enum: [...seatStatuses], description: "Current seat capacity status." },
+  {
+    type: "organization.seats.threshold",
+    version: 1,
+    resource: "organization.organization",
+    description: "The organization's licensed seat utilization crossed its warning threshold or seat limit.",
+    data: {
+      type: "object",
+      required: ["activeSeats", "limit", "status"],
+      properties: {
+        activeSeats: { type: "integer", description: "Current active licensed seats." },
+        limit: { type: "integer", description: "Configured licensed seat limit." },
+        status: { enum: [...seatStatuses], description: "Current seat capacity status." },
+      },
     },
   },
-}];
+];
 
-export const directoryAdminEvents: readonly EventDefinition[] = [{
-  type: "organization.directory.settings.changed",
-  version: 1,
-  resource: "organization.directory",
-  description: "An administrator changed the organization's employee directory sharing, field visibility or self-editability rules.",
-  data: {
-    type: "object",
-    required: ["fields"],
-    properties: {
-      fields: { type: "array", items: { type: "string" }, description: "Which directory administration settings changed." },
+export const directoryAdminEvents: readonly EventDefinition[] = [
+  {
+    type: "organization.directory.settings.changed",
+    version: 1,
+    resource: "organization.directory",
+    description:
+      "An administrator changed the organization's employee directory sharing, field visibility or self-editability rules.",
+    data: {
+      type: "object",
+      required: ["fields"],
+      properties: {
+        fields: {
+          type: "array",
+          items: { type: "string" },
+          description: "Which directory administration settings changed.",
+        },
+      },
     },
   },
-}, {
-  type: "organization.directory.attribute.changed",
-  version: 1,
-  resource: "organization.directory",
-  description: "An administrator created, updated or deleted a custom employee directory attribute definition.",
-  data: {
-    type: "object",
-    required: ["key", "action"],
-    properties: {
-      key: { type: "string", description: "The custom attribute key." },
-      action: { enum: ["saved", "deleted"], description: "Whether the attribute definition was saved or deleted." },
+  {
+    type: "organization.directory.attribute.changed",
+    version: 1,
+    resource: "organization.directory",
+    description: "An administrator created, updated or deleted a custom employee directory attribute definition.",
+    data: {
+      type: "object",
+      required: ["key", "action"],
+      properties: {
+        key: { type: "string", description: "The custom attribute key." },
+        action: { enum: ["saved", "deleted"], description: "Whether the attribute definition was saved or deleted." },
+      },
     },
   },
-}];
+];

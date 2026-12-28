@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Черновик",
   "office.menu.view.watermark.name": "Имя файла",
   "office.menu.view.watermark.none": "Без водяного знака",
-  "office.menu.view.zoom": "Масштаб"
+  "office.menu.view.zoom": "Масштаб",
 };

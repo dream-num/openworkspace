@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { cell, downloadSnapshot, menuItem, row, saved, side, startEmpty } from "./support/workspace";
 
 /*
@@ -23,7 +24,10 @@ const KNOWN_UNIVER_UPSTREAM_CONSOLE_ERRORS = [
   /^WebSocket is already in CLOSING or CLOSED state\.$/,
 ];
 
-async function recordRuntimeErrors(page: Page, options: { allowUniverUpstream?: boolean } = {}): Promise<ErrorRecorder> {
+async function recordRuntimeErrors(
+  page: Page,
+  options: { allowUniverUpstream?: boolean } = {},
+): Promise<ErrorRecorder> {
   const pageErrors: string[] = [];
   const consoleErrors: string[] = [];
   const rejections: string[] = [];
@@ -81,7 +85,10 @@ async function clearCalendarRange(request: APIRequestContext, from: string, to: 
 
 test.beforeEach(startEmpty);
 
-test("BRW-AT-01: core workspace journeys, design tokens, Office editing and Admin controls work across desktop browsers", async ({ page, browserName }) => {
+test("BRW-AT-01: core workspace journeys, design tokens, Office editing and Admin controls work across desktop browsers", async ({
+  page,
+  browserName,
+}) => {
   test.setTimeout(90_000);
   const errors = await recordRuntimeErrors(page);
 
@@ -140,7 +147,9 @@ test("BRW-AT-01: core workspace journeys, design tokens, Office editing and Admi
   // Drive search suggests the file while typing and lists it on the results page after Enter (DS1).
   const searchBox = page.getByRole("searchbox", { name: "Search in Drive" });
   await searchBox.fill("compat-note");
-  await expect(page.getByTestId("drive-search-suggestions").getByRole("option", { name: /compat-note\.txt/ })).toBeVisible();
+  await expect(
+    page.getByTestId("drive-search-suggestions").getByRole("option", { name: /compat-note\.txt/ }),
+  ).toBeVisible();
   await searchBox.press("Enter");
   await expect(page).toHaveURL(/#\/search\?q=compat-note/);
   await expect(cell(page, "compat-note.txt")).toBeVisible();
@@ -218,7 +227,10 @@ test("BRW-AT-01: core workspace journeys, design tokens, Office editing and Admi
   await errors.assertClean();
 });
 
-test("Calendar, Chat and native select/dialog controls behave consistently across desktop browsers", async ({ page, request }) => {
+test("Calendar, Chat and native select/dialog controls behave consistently across desktop browsers", async ({
+  page,
+  request,
+}) => {
   const errors = await recordRuntimeErrors(page);
   await clearCalendarRange(request, "2026-11-15T00:00:00.000Z", "2026-11-29T00:00:00.000Z");
 
@@ -287,16 +299,16 @@ test("RTL logical layout and narrow viewport avoid horizontal overflow across de
   const rtlNav = (await nav.boundingBox())!;
   const rtlPanel = (await panel.boundingBox())!;
   expect(rtlNav.x).toBeGreaterThan(rtlPanel.x);
-  await expect.poll(() =>
-    page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
-  ).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+    .toBe(true);
 
   // Narrow viewport keeps layout within bounds without horizontal overflow.
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(panel).toBeVisible();
-  await expect.poll(() =>
-    page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),
-  ).toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth))
+    .toBe(true);
 
   await errors.assertClean();
 });

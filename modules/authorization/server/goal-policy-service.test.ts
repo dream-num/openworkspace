@@ -7,10 +7,7 @@ import type { Memberships } from "@open-workspace/server-core/memberships";
 import { memoryProjectInitiationPolicyRepository } from "./goal-policy-repository.ts";
 import { createProjectInitiationPolicyService } from "./goal-policy-service.ts";
 
-function ctx(
-  userId: string,
-  role: "owner" | "admin" | "member" | "guest" = "member",
-): ExecutionContext {
+function ctx(userId: string, role: "owner" | "admin" | "member" | "guest" = "member"): ExecutionContext {
   return {
     workspace: "ws-1",
     role,
@@ -24,7 +21,11 @@ function ctx(
 describe("ProjectInitiationPolicyService (ADR 0117)", () => {
   it("allows every active member by default (mode = everyone) and refuses guests", async () => {
     const published: unknown[] = [];
-    const events = { publish: async (_ctx: unknown, type: string, data: unknown) => { published.push({ type, data }); } } as unknown as Events;
+    const events = {
+      publish: async (_ctx: unknown, type: string, data: unknown) => {
+        published.push({ type, data });
+      },
+    } as unknown as Events;
     const { port: service } = createProjectInitiationPolicyService({
       repository: memoryProjectInitiationPolicyRepository(),
       events,
@@ -42,7 +43,11 @@ describe("ProjectInitiationPolicyService (ADR 0117)", () => {
 
   it("enforces scoped initiation by groups, departments (including descendants), and individual users", async () => {
     const published: Array<{ type: string }> = [];
-    const events = { publish: async (_ctx: unknown, type: string) => { published.push({ type }); } } as unknown as Events;
+    const events = {
+      publish: async (_ctx: unknown, type: string) => {
+        published.push({ type });
+      },
+    } as unknown as Events;
     const memberships = {
       groupsOf: async (_ws: string, uid: string) => (uid === "bob" ? ["grp-leads"] : []),
       departmentChain: async (_ws: string, target: { user?: string }) =>

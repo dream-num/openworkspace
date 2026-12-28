@@ -10,7 +10,8 @@ export default {
   "identity.transport.verify": "관리자 연결 확인",
   "identity.transport.verified": "HTTPS 확인됨",
   "identity.transport.blocked": "확인된 HTTPS 연결 없음",
-  "identity.transport.reconnect": "이 페이지를 열어 두세요. 관리자가 제공한 HTTPS 주소로 다시 로그인해 이 페이지를 확인한 후 HTTPS를 강제하세요.",
+  "identity.transport.reconnect":
+    "이 페이지를 열어 두세요. 관리자가 제공한 HTTPS 주소로 다시 로그인해 이 페이지를 확인한 후 HTTPS를 강제하세요.",
   "identity.transport.certificates": "HTTPS 및 기기 신뢰",
   "identity.transport.enable": "조직에 HTTPS 필수 적용",
   "identity.transport.disable": "암호화되지 않은 연결 허용",
@@ -20,7 +21,8 @@ export default {
   "identity.request.definition.approve": "승인 및 게시",
   "identity.request.definition.approved": "게시됨",
   "identity.request.definition.back": "승인 센터",
-  "identity.request.definition.effect": "승인하면 변경 사항이 조직 전체에 게시됩니다. 원본 레코드에 대한 액세스 권한은 그대로 유지됩니다.",
+  "identity.request.definition.effect":
+    "승인하면 변경 사항이 조직 전체에 게시됩니다. 원본 레코드에 대한 액세스 권한은 그대로 유지됩니다.",
   "identity.request.definition.pending": "조직 관리자의 검토를 기다리고 있습니다. 현재 정의는 계속 유효합니다.",
   "identity.request.definition.done": "조직 전체에 게시되었습니다. 액세스 권한은 변경되지 않았습니다.",
   "identity.request.definition.ended": "이 요청으로 조직의 업무 정의가 변경되지 않았습니다.",
@@ -63,8 +65,10 @@ export default {
   "identity.shared.transfer": "책임 이관",
   "identity.shared.remove": "{name} 삭제",
   "identity.shared.pick": "조직 구성원 검색",
-  "identity.shared.application": "로그인 키 없이 서비스 계정을 만듭니다. 파일 및 스페이스 액세스 권한은 별도로 부여하세요.",
-  "identity.shared.access": "유지관리 권한은 사용자 인증 정보, 파일 또는 워크플로 액세스 권한을 포함하지 않습니다. 각 리소스가 공유되는 곳에서 관리하세요.",
+  "identity.shared.application":
+    "로그인 키 없이 서비스 계정을 만듭니다. 파일 및 스페이스 액세스 권한은 별도로 부여하세요.",
+  "identity.shared.access":
+    "유지관리 권한은 사용자 인증 정보, 파일 또는 워크플로 액세스 권한을 포함하지 않습니다. 각 리소스가 공유되는 곳에서 관리하세요.",
   "identity.shared.unavailable": "부서 사용 불가",
   "identity.shared.spaceUnavailable": "현재 스페이스 사용 불가",
   "identity.shared.inactive": "책임자가 비활성 상태입니다. 활성 구성원에게 책임을 이관하세요.",
@@ -79,7 +83,8 @@ export default {
   "identity.shared.direct": "직설적",
   "identity.shared.saved": "변경사항 저장됨",
   "identity.shared.warn": "{name}님에게 책임을 이관하시겠습니까? 이전 책임자는 소유자 권한을 잃게 됩니다.",
-  "identity.shared.stop": "{name}을(를) 사용 중지하시겠습니까? 호출 및 현재 사용 중인 사용자 인증 정보가 더 이상 작동하지 않습니다.",
+  "identity.shared.stop":
+    "{name}을(를) 사용 중지하시겠습니까? 호출 및 현재 사용 중인 사용자 인증 정보가 더 이상 작동하지 않습니다.",
   "identity.shared.other": "다른 사용자 선택",
   "identity.shared.filter": "에이전트 또는 부서 찾기",
   "identity.shared.noMatch": "일치하는 에이전트 없음",
@@ -88,12 +93,14 @@ export default {
   "identity.shared.missing": "더 이상 이 에이전트를 사용할 수 없습니다.",
   "identity.apps.off": "앱 액세스 권한 관리 사용 불가",
   "identity.apps.offHint": "이 워크스페이스는 앱 승인을 지원하지 않습니다. 배포 설정은 관리자에게 문의하세요.",
-  "identity.sa.unavailable": "서비스 계정을 사용하면 프로그램이 조직을 대신해 작업할 수 있습니다. 배포 관리자에게 조직 계정 및 서비스 계정 관리가 사용 설정되었는지 확인해 달라고 요청하세요. 설정 후 관리자는 여기에서 서비스 계정을 만들 수 있습니다.",
+  "identity.sa.unavailable":
+    "서비스 계정을 사용하면 프로그램이 조직을 대신해 작업할 수 있습니다. 배포 관리자에게 조직 계정 및 서비스 계정 관리가 사용 설정되었는지 확인해 달라고 요청하세요. 설정 후 관리자는 여기에서 서비스 계정을 만들 수 있습니다.",
   "identity.apps.checkFailed": "사용할 수 있는 액세스 제어 항목을 확인하지 못했습니다.",
   "identity.apps.retry": "다시 시도",
   "identity.apps.access": "액세스 권한",
   "identity.apps.accessOf": "{app} 액세스 권한",
-  "identity.apps.allowedToolsetsHint": "모듈 또는 도구 모음 이름을 쉼표로 구분해 입력하세요(예: drive, office). 모두 허용하려면 비워 두세요.",
+  "identity.apps.allowedToolsetsHint":
+    "모듈 또는 도구 모음 이름을 쉼표로 구분해 입력하세요(예: drive, office). 모두 허용하려면 비워 두세요.",
   "identity.apps.allowedToolsetsLabel": "허용된 도구 모음",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "앱",
@@ -104,12 +111,14 @@ export default {
   "identity.apps.audienceRestricted": "선택한 사용자, 그룹 또는 부서만",
   "identity.apps.audienceUsers": "허용된 사용자 ID(쉼표로 구분)",
   "identity.apps.blocked": "차단됨",
-  "identity.apps.blockedLabelsHint": "이 외부 앱 또는 에이전트가 읽거나 나열할 수 없는 민감도 레이블의 이름이나 ID를 쉼표로 구분해 입력하세요.",
+  "identity.apps.blockedLabelsHint":
+    "이 외부 앱 또는 에이전트가 읽거나 나열할 수 없는 민감도 레이블의 이름이나 ID를 쉼표로 구분해 입력하세요.",
   "identity.apps.blockedLabelsLabel": "차단된 민감도 레이블",
   "identity.apps.blockedLabelsPlaceholder": "기밀, 제한됨",
   "identity.apps.editRules": "규칙 수정",
   "identity.apps.editRulesOf": "{app} 규칙 수정",
-  "identity.apps.lead": "조직 구성원이 계정 액세스 권한을 부여한 앱입니다. 조직이 신뢰할 수 있는 앱만 허용해도 신뢰할 수 있는 앱은 계속 사용할 수 있습니다. 앱을 차단하면 모든 사용자가 즉시 사용할 수 없게 됩니다.",
+  "identity.apps.lead":
+    "조직 구성원이 계정 액세스 권한을 부여한 앱입니다. 조직이 신뢰할 수 있는 앱만 허용해도 신뢰할 수 있는 앱은 계속 사용할 수 있습니다. 앱을 차단하면 모든 사용자가 즉시 사용할 수 없게 됩니다.",
   "identity.apps.none": "아직 조직에서 앱에 액세스 권한을 부여한 사용자가 없습니다.",
   "identity.apps.people": "사용자 수",
   "identity.apps.readOnlyHint": "쓰기 및 관리 권한을 제거하고 읽기 이외의 모든 작업을 거부합니다.",
@@ -152,13 +161,16 @@ export default {
   "identity.sa.editTitle": "{name} 수정",
   "identity.sa.enable": "사용 설정",
   "identity.sa.enableOf": "{name} 사용 설정",
-  "identity.sa.howToSignIn": "프로그램이 토큰 엔드포인트에 grant_type=client_credentials로 토큰을 요청한 후 이 토큰으로 API, MCP 또는 명령줄을 호출합니다. 토큰은 1시간 동안 유효합니다.",
+  "identity.sa.howToSignIn":
+    "프로그램이 토큰 엔드포인트에 grant_type=client_credentials로 토큰을 요청한 후 이 토큰으로 API, MCP 또는 명령줄을 호출합니다. 토큰은 1시간 동안 유효합니다.",
   "identity.sa.issuedTitle": "{name}의 사용자 인증 정보",
   "identity.sa.key": "키 쌍",
-  "identity.sa.keyNote": "프로그램은 비공개 키를 보관하고 서명된 어설션으로 로그인합니다. 여기에는 공개 키만 등록됩니다.",
+  "identity.sa.keyNote":
+    "프로그램은 비공개 키를 보관하고 서명된 어설션으로 로그인합니다. 여기에는 공개 키만 등록됩니다.",
   "identity.sa.keyRegistered": "공개 키가 등록되었습니다. 프로그램은 비공개 키로 서명한 어설션을 사용해 로그인합니다.",
   "identity.sa.lastCalled": "마지막 호출",
-  "identity.sa.lead": "서비스 계정은 개인이 아닌 조직을 위해 작동하는 프로그램이 호출에 사용하는 조직 전용 계정입니다. 구성원 정원을 차지하지 않고 웹페이지에 로그인할 수 없으며 직접 권한을 부여받은 리소스에만 액세스할 수 있습니다.",
+  "identity.sa.lead":
+    "서비스 계정은 개인이 아닌 조직을 위해 작동하는 프로그램이 호출에 사용하는 조직 전용 계정입니다. 구성원 정원을 차지하지 않고 웹페이지에 로그인할 수 없으며 직접 권한을 부여받은 리소스에만 액세스할 수 있습니다.",
   "identity.sa.loading": "로드 중…",
   "identity.sa.may": "권한",
   "identity.sa.name": "이름",
@@ -174,15 +186,18 @@ export default {
   "identity.sa.publicKey": "공개 키(JSON Web Key)",
   "identity.sa.publicKeyInvalid": "JSON 형식이 아닙니다. 공개 키를 JSON Web Key 형식으로 붙여넣으세요.",
   "identity.sa.purpose": "용도",
-  "identity.sa.reachLead": "이 서비스 계정에 직접 역할이 부여된 리소스입니다. 파일 또는 폴더 공유 설정에서 역할을 부여하거나 삭제하세요.",
+  "identity.sa.reachLead":
+    "이 서비스 계정에 직접 역할이 부여된 리소스입니다. 파일 또는 폴더 공유 설정에서 역할을 부여하거나 삭제하세요.",
   "identity.sa.reachNone": "아직 권한을 부여받지 않아 어떤 리소스에도 액세스할 수 없습니다.",
-  "identity.sa.reachNote": "서비스 계정은 파일, 폴더 또는 다른 리소스에 대한 역할을 직접 부여받기 전까지 아무것도 액세스할 수 없습니다.",
+  "identity.sa.reachNote":
+    "서비스 계정은 파일, 폴더 또는 다른 리소스에 대한 역할을 직접 부여받기 전까지 아무것도 액세스할 수 없습니다.",
   "identity.sa.reachOf": "{name}의 액세스 가능 리소스",
   "identity.sa.reachTitle": "{name}의 액세스 가능 리소스",
   "identity.sa.resource": "리소스",
   "identity.sa.responsible": "책임자",
   "identity.sa.revoke": "사용자 인증 정보 취소",
-  "identity.sa.revokeNotice": "{name}의 모든 사용자 인증 정보와 이를 사용해 발급한 토큰이 즉시 무효화됩니다. 부여한 권한은 유지되며, 교체를 통해 새 사용자 인증 정보를 발급할 수 있습니다.",
+  "identity.sa.revokeNotice":
+    "{name}의 모든 사용자 인증 정보와 이를 사용해 발급한 토큰이 즉시 무효화됩니다. 부여한 권한은 유지되며, 교체를 통해 새 사용자 인증 정보를 발급할 수 있습니다.",
   "identity.sa.revokeOf": "{name}의 사용자 인증 정보 취소",
   "identity.sa.revokeTitle": "{name}의 사용자 인증 정보를 취소하시겠습니까?",
   "identity.sa.role.commenter": "댓글 작성자",
@@ -191,8 +206,10 @@ export default {
   "identity.sa.role.viewer": "뷰어",
   "identity.sa.roleGiven": "역할",
   "identity.sa.rotate": "사용자 인증 정보 교체",
-  "identity.sa.rotateAlready": "이전에 교체한 사용자 인증 정보는 {date}까지 유효하지만 아래에서 선택한 기간을 초과하지 않습니다.",
-  "identity.sa.rotateLead": "서비스 계정에 새 사용자 인증 정보를 발급합니다. 기존 사용자 인증 정보는 선택한 기간 동안만 유효하며 이후 만료됩니다.",
+  "identity.sa.rotateAlready":
+    "이전에 교체한 사용자 인증 정보는 {date}까지 유효하지만 아래에서 선택한 기간을 초과하지 않습니다.",
+  "identity.sa.rotateLead":
+    "서비스 계정에 새 사용자 인증 정보를 발급합니다. 기존 사용자 인증 정보는 선택한 기간 동안만 유효하며 이후 만료됩니다.",
   "identity.sa.rotateOf": "{name}의 사용자 인증 정보 교체",
   "identity.sa.rotateTitle": "{name}의 사용자 인증 정보 교체",
   "identity.sa.save": "저장",
@@ -201,7 +218,8 @@ export default {
   "identity.sa.scopeWrite": "쓰기",
   "identity.sa.secret": "보안 비밀",
   "identity.sa.secretNote": "워크스페이스에서 보안 비밀을 생성하여 한 번만 표시합니다.",
-  "identity.sa.secretOnce": "지금 보안 비밀을 복사하세요. 이번 한 번만 표시되며 워크스페이스에는 해시만 저장되어 다시 표시할 수 없습니다.",
+  "identity.sa.secretOnce":
+    "지금 보안 비밀을 복사하세요. 이번 한 번만 표시되며 워크스페이스에는 해시만 저장되어 다시 표시할 수 없습니다.",
   "identity.sa.state": "상태",
   "identity.sa.title": "서비스 계정",
   "identity.sa.tokenEndpoint": "토큰 엔드포인트",
@@ -232,8 +250,10 @@ export default {
   "identity.platformSetup.addressLater": "아래에 {field}을(를) 입력하면 여기에 요청 주소가 표시됩니다.",
   "identity.platformSetup.create": "구성 생성",
   "identity.platformSetup.configuration": "앱 구성",
-  "identity.platformSetup.copyInstructions": "이 매니페스트를 사용해 플랫폼에서 앱을 만드세요. 플랫폼에서 이벤트 URL을 요청하면 요청 주소를 복사하세요.",
-  "identity.platformSetup.privateChannelMessages": "연결된 {platform} 비공개 채널의 메시지를 수신합니다. 채널을 연결하기 전에 {platform}에서 업데이트된 앱 권한을 적용하세요.",
+  "identity.platformSetup.copyInstructions":
+    "이 매니페스트를 사용해 플랫폼에서 앱을 만드세요. 플랫폼에서 이벤트 URL을 요청하면 요청 주소를 복사하세요.",
+  "identity.platformSetup.privateChannelMessages":
+    "연결된 {platform} 비공개 채널의 메시지를 수신합니다. 채널을 연결하기 전에 {platform}에서 업데이트된 앱 권한을 적용하세요.",
   "identity.platformSetup.manifest": "앱 매니페스트",
   "identity.platformSetup.address": "요청 주소",
   "identity.platformSetup.copyOf": "{label} 복사",
@@ -282,17 +302,21 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "서버 ID",
   "identity.platformSetup.connectedNow": "연결됨",
-  "identity.platformSetup.note.public_bot": "봇 주소를 아는 사람은 누구나 자신의 서버에 봇을 추가할 수 있습니다. 플랫폼의 개발자 설정에서 Public Bot을 끄세요. 이 설치 항목은 지정한 서버에서만 응답합니다.",
-  "identity.platformSetup.keptConnection": "{platform}은 워크스페이스 작업자가 유지하는 연결을 통해 메시지를 전달하므로 이 설치 항목에는 요청 주소가 없습니다.",
+  "identity.platformSetup.note.public_bot":
+    "봇 주소를 아는 사람은 누구나 자신의 서버에 봇을 추가할 수 있습니다. 플랫폼의 개발자 설정에서 Public Bot을 끄세요. 이 설치 항목은 지정한 서버에서만 응답합니다.",
+  "identity.platformSetup.keptConnection":
+    "{platform}은 워크스페이스 작업자가 유지하는 연결을 통해 메시지를 전달하므로 이 설치 항목에는 요청 주소가 없습니다.",
   "identity.platformSetup.connection": "연결",
   "identity.platformSetup.connected": "{time}부터 연결됨",
   "identity.platformSetup.reconnecting": "다시 연결 중: {reason}",
   "identity.platformSetup.connectionOff": "설치 항목이 수신 중이 아닐 때 연결이 종료됩니다",
   "identity.platformSetup.reason.starting": "작업자가 연결을 여는 중입니다.",
-  "identity.platformSetup.reason.unheld": "연결을 유지하는 작업자가 없습니다. 작업자 프로세스가 연결을 열거나 기존 작업자가 중지된 직후 연결을 인계받습니다.",
+  "identity.platformSetup.reason.unheld":
+    "연결을 유지하는 작업자가 없습니다. 작업자 프로세스가 연결을 열거나 기존 작업자가 중지된 직후 연결을 인계받습니다.",
   "identity.platformSetup.reason.dropped": "연결이 종료되어 다시 여는 중입니다.",
   "identity.platformSetup.reason.unreachable": "플랫폼에 연결하지 못했습니다.",
-  "identity.platformSetup.reason.intents": "플랫폼에서 이 연결의 수신 요청을 거부했습니다. 플랫폼의 봇 설정을 확인하세요.",
+  "identity.platformSetup.reason.intents":
+    "플랫폼에서 이 연결의 수신 요청을 거부했습니다. 플랫폼의 봇 설정을 확인하세요.",
   "identity.platformSetup.reason.rate_limited": "플랫폼에서 대기하라고 요청했습니다.",
   "identity.platformSetup.reason.session_limit": "플랫폼의 일일 신규 연결 한도에 도달했습니다.",
   "identity.platformSetup.reason.another_application": "봇 토큰이 이 설치 항목의 앱이 아닌 다른 앱에 속합니다.",
@@ -315,11 +339,13 @@ export default {
   "identity.platformSetup.turnOff": "사용 중지",
   "identity.platformSetup.remove": "삭제",
   "identity.platformSetup.removeNamed": "{name}을(를) 삭제하시겠습니까?",
-  "identity.platformSetup.removeNote": "이 설치 항목을 삭제하면 사용자 인증 정보와 저장된 전송 기록이 삭제됩니다. 요청 주소에서 이벤트 수신이 중지됩니다.",
+  "identity.platformSetup.removeNote":
+    "이 설치 항목을 삭제하면 사용자 인증 정보와 저장된 전송 기록이 삭제됩니다. 요청 주소에서 이벤트 수신이 중지됩니다.",
   "identity.platformSetup.cancel": "취소",
   "identity.platformSetup.loading": "채팅 플랫폼 불러오는 중…",
   "identity.platformSetup.missing": "이 설치 항목 또는 플랫폼을 사용할 수 없습니다.",
-  "identity.platformSetup.loadError": "채팅 플랫폼을 불러오지 못했습니다. 관리자 권한이 있는지 확인하고 다시 시도하세요.",
+  "identity.platformSetup.loadError":
+    "채팅 플랫폼을 불러오지 못했습니다. 관리자 권한이 있는지 확인하고 다시 시도하세요.",
   "identity.platformSetup.publicUrl": "설치 항목을 만들기 전에 워크스페이스의 공개 HTTPS 주소를 설정하세요.",
   "identity.platformSetup.conflict": "이미 등록된 플랫폼 설치 ID입니다.",
   "identity.platformSetup.createError": "설치 항목을 만들지 못했습니다. 앱 이름과 설치 ID를 확인한 후 다시 시도하세요.",
@@ -330,38 +356,51 @@ export default {
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · 터미널",
   "identity.connect.address": "주소",
-  "identity.connect.cliLead": "명령어를 실행하는 코딩 에이전트, 스크립트, CI용입니다. 명령줄은 에이전트의 컨텍스트에 도구 목록을 보관하지 않으며 요청할 때만 도움말을 표시합니다.",
+  "identity.connect.cliLead":
+    "명령어를 실행하는 코딩 에이전트, 스크립트, CI용입니다. 명령줄은 에이전트의 컨텍스트에 도구 목록을 보관하지 않으며 요청할 때만 도움말을 표시합니다.",
   "identity.connect.cliTitle": "명령줄 사용",
   "identity.connect.copyFailed": "복사하지 못했습니다. 텍스트를 선택하여 직접 복사하세요.",
   "identity.connect.copied": "복사됨",
   "identity.connect.copy": "복사",
   "identity.connect.copyOf": "{what} 복사",
   "identity.connect.fromCopy": "저장소 사본에서 로그인",
-  "identity.connect.deviceCode": "터미널에 표시된 링크를 열고 코드를 입력한 다음 조직을 확인하세요. 이 명령어는 읽기 권한을 요청합니다. 파일을 수정하려면 --scope \"read write\"로 다시 로그인하세요.",
-  "identity.connect.localCli": "로그인할 필요가 없습니다. 다른 워크스페이스에서 로그아웃한 터미널에서 아래 명령어를 실행하세요. PowerShell에서는 먼저 $env:WORKSPACE_SERVER를 워크스페이스 주소로 설정한 후 pnpm cli skills get core를 실행하세요.",
+  "identity.connect.deviceCode":
+    '터미널에 표시된 링크를 열고 코드를 입력한 다음 조직을 확인하세요. 이 명령어는 읽기 권한을 요청합니다. 파일을 수정하려면 --scope "read write"로 다시 로그인하세요.',
+  "identity.connect.localCli":
+    "로그인할 필요가 없습니다. 다른 워크스페이스에서 로그아웃한 터미널에서 아래 명령어를 실행하세요. PowerShell에서는 먼저 $env:WORKSPACE_SERVER를 워크스페이스 주소로 설정한 후 pnpm cli skills get core를 실행하세요.",
   "identity.connect.install": "설치",
-  "identity.connect.installLater": "명령줄 도구는 아직 공개 레지스트리에 없습니다. dream-num/openworkspace 저장소에서 Node.js 24.7.0 이상과 pnpm을 사용하세요. 먼저 pnpm install --frozen-lockfile을 한 번 실행한 후 pnpm cli를 사용하세요.",
+  "identity.connect.installLater":
+    "명령줄 도구는 아직 공개 레지스트리에 없습니다. dream-num/openworkspace 저장소에서 Node.js 24.7.0 이상과 pnpm을 사용하세요. 먼저 pnpm install --frozen-lockfile을 한 번 실행한 후 pnpm cli를 사용하세요.",
   "identity.connect.lead": "MCP로 어시스턴트를 연결하거나 터미널에서 CLI를 실행하세요.",
-  "identity.connect.mcpLead": "채팅 앱이나 휴대전화의 어시스턴트를 포함해 모든 어시스턴트에 이 주소를 제공하세요. 설치할 필요가 없습니다.",
+  "identity.connect.mcpLead":
+    "채팅 앱이나 휴대전화의 어시스턴트를 포함해 모든 어시스턴트에 이 주소를 제공하세요. 설치할 필요가 없습니다.",
   "identity.connect.mcpTitle": "MCP 사용",
   "identity.connect.noTokens": "이 워크스페이스에는 계정이 없어 토큰을 보유한 앱이 없습니다.",
   "identity.connect.scopes": "요청하는 권한",
   "identity.connect.signIn": "로그인 중",
-  "identity.connect.signInAccounts": "어시스턴트가 이 워크스페이스의 페이지를 엽니다. 한 번 로그인하고 다음 권한을 허용하세요.",
-  "identity.connect.signInLocal": "이 워크스페이스에는 계정이 없습니다. 이 컴퓨터의 어시스턴트는 로그인 없이 연결하며 이 주소는 이 컴퓨터에서만 응답합니다.",
+  "identity.connect.signInAccounts":
+    "어시스턴트가 이 워크스페이스의 페이지를 엽니다. 한 번 로그인하고 다음 권한을 허용하세요.",
+  "identity.connect.signInLocal":
+    "이 워크스페이스에는 계정이 없습니다. 이 컴퓨터의 어시스턴트는 로그인 없이 연결하며 이 주소는 이 컴퓨터에서만 응답합니다.",
   "identity.connect.skills": "스킬",
-  "identity.connect.skillsLead": "워크스페이스에서 이 서버 버전에 맞는 작업 지침을 제공합니다. 에이전트는 처음 변경하기 전에 지침을 읽습니다.",
+  "identity.connect.skillsLead":
+    "워크스페이스에서 이 서버 버전에 맞는 작업 지침을 제공합니다. 에이전트는 처음 변경하기 전에 지침을 읽습니다.",
   "identity.connect.title": "MCP / CLI 설정",
   "identity.connect.tools": "표시할 도구",
-  "identity.connect.toolAccess": "모든 도구를 선택해도 목록만 변경됩니다. 어시스턴트가 사용할 수 있는 도구는 계정 권한, 부여한 액세스 권한, 조직 설정에 따라 결정됩니다.",
+  "identity.connect.toolAccess":
+    "모든 도구를 선택해도 목록만 변경됩니다. 어시스턴트가 사용할 수 있는 도구는 계정 권한, 부여한 액세스 권한, 조직 설정에 따라 결정됩니다.",
   "identity.connect.toolsAll": "모든 도구",
   "identity.connect.toolsCore": "핵심 도구: 파일, 문서, 스프레드시트(권장)",
   "identity.security.title": "로그인 및 보안",
-  "identity.security.lead": "Open Workspace 계정의 로그인 방법입니다. 패스키가 가장 안전하며 비밀번호에는 2단계 인증을 추가할 수 있습니다.",
-  "identity.security.notOwn": "이 계정에는 워크스페이스 자체 비밀번호나 패스키가 없습니다. 조직 로그인 서비스 등 다른 방법으로 로그인합니다.",
-  "identity.security.boundTo": "계정이 {provider}에 연결되어 있습니다. 조직에서 해당 서비스를 통해 로그인하도록 요청할 수 있습니다.",
+  "identity.security.lead":
+    "Open Workspace 계정의 로그인 방법입니다. 패스키가 가장 안전하며 비밀번호에는 2단계 인증을 추가할 수 있습니다.",
+  "identity.security.notOwn":
+    "이 계정에는 워크스페이스 자체 비밀번호나 패스키가 없습니다. 조직 로그인 서비스 등 다른 방법으로 로그인합니다.",
+  "identity.security.boundTo":
+    "계정이 {provider}에 연결되어 있습니다. 조직에서 해당 서비스를 통해 로그인하도록 요청할 수 있습니다.",
   "identity.security.passkeys": "패스키",
-  "identity.security.passkeysLead": "지문, 얼굴 또는 화면 잠금으로 로그인할 수 있습니다. 각 패스키에 저장된 기기의 이름을 지정하세요.",
+  "identity.security.passkeysLead":
+    "지문, 얼굴 또는 화면 잠금으로 로그인할 수 있습니다. 각 패스키에 저장된 기기의 이름을 지정하세요.",
   "identity.security.passkeyName": "이름",
   "identity.security.save": "저장",
   "identity.security.cancel": "취소",
@@ -395,16 +434,19 @@ export default {
   "identity.security.setupKey": "설정 키",
   "identity.security.openInApp": "인증 앱에서 열기",
   "identity.security.backupCodes": "백업 코드",
-  "identity.security.backupCodesLead": "안전한 곳에 보관하세요. 휴대전화를 잃어버리면 각 코드로 한 번씩 로그인할 수 있습니다. 코드는 다시 표시되지 않습니다.",
+  "identity.security.backupCodesLead":
+    "안전한 곳에 보관하세요. 휴대전화를 잃어버리면 각 코드로 한 번씩 로그인할 수 있습니다. 코드는 다시 표시되지 않습니다.",
   "identity.sso.title": "웹 및 모바일 앱",
   "identity.sso.heading": "Open Workspace로 로그인하는 앱",
   "identity.sso.add": "앱 추가",
-  "identity.sso.lead": "조직 구성원은 OpenID Connect를 통해 Open Workspace 계정으로 회사의 다른 도구에 로그인할 수 있습니다. 여기에서 각 도구에 리디렉션 주소와 수신 가능한 정보를 지정하여 추가하세요. 도구에는 지정된 정보만 제공되며 조직의 활성 구성원만 로그인할 수 있습니다.",
+  "identity.sso.lead":
+    "조직 구성원은 OpenID Connect를 통해 Open Workspace 계정으로 회사의 다른 도구에 로그인할 수 있습니다. 여기에서 각 도구에 리디렉션 주소와 수신 가능한 정보를 지정하여 추가하세요. 도구에는 지정된 정보만 제공되며 조직의 활성 구성원만 로그인할 수 있습니다.",
   "identity.sso.issuer": "각 도구에서 설정할 발급자: {issuer}",
   "identity.sso.none": "아직 Open Workspace 로그인을 사용하는 앱이 없습니다.",
   "identity.sso.name": "이름",
   "identity.sso.receives": "수신할 정보",
-  "identity.sso.receivesNote": "사용자 식별 정보 외에 앱에서 요청한 경우에만 아래 정보를 받습니다. 그 밖의 정보는 제공되지 않습니다.",
+  "identity.sso.receivesNote":
+    "사용자 식별 정보 외에 앱에서 요청한 경우에만 아래 정보를 받습니다. 그 밖의 정보는 제공되지 않습니다.",
   "identity.sso.people": "사용자",
   "identity.sso.lastSignIn": "마지막 로그인",
   "identity.sso.onlyWho": "사용자 식별 정보만",
@@ -412,9 +454,11 @@ export default {
   "identity.sso.claimEmail": "이메일 주소",
   "identity.sso.claimGroups": "사용자가 속한 그룹",
   "identity.sso.public": "공개 앱",
-  "identity.sso.publicNote": "브라우저나 기기에서 실행되며 보안 비밀을 안전하게 보관할 수 없는 앱용입니다. PKCE만으로 검증합니다.",
+  "identity.sso.publicNote":
+    "브라우저나 기기에서 실행되며 보안 비밀을 안전하게 보관할 수 없는 앱용입니다. PKCE만으로 검증합니다.",
   "identity.sso.confidential": "클라이언트 보안 비밀이 있는 서버",
-  "identity.sso.confidentialNote": "서버에서 실행되고 클라이언트 보안 비밀을 해당 서버에 저장하는 도구용입니다. 권장 옵션입니다.",
+  "identity.sso.confidentialNote":
+    "서버에서 실행되고 클라이언트 보안 비밀을 해당 서버에 저장하는 도구용입니다. 권장 옵션입니다.",
   "identity.sso.kind": "앱 유형",
   "identity.sso.on": "대상",
   "identity.sso.off": "사용 안 함",
@@ -425,24 +469,31 @@ export default {
   "identity.sso.rotate": "새 보안 비밀",
   "identity.sso.rotateOf": "{name}의 새 보안 비밀",
   "identity.sso.rotateTitle": "{name}의 새 보안 비밀을 만드시겠습니까?",
-  "identity.sso.rotateNotice": "{name}에 새 클라이언트 보안 비밀이 발급되며 기존 값은 즉시 무효화됩니다. 도구에 새 보안 비밀을 바로 입력하세요.",
+  "identity.sso.rotateNotice":
+    "{name}에 새 클라이언트 보안 비밀이 발급되며 기존 값은 즉시 무효화됩니다. 도구에 새 보안 비밀을 바로 입력하세요.",
   "identity.sso.remove": "삭제",
   "identity.sso.removeOf": "{name} 삭제",
   "identity.sso.removeTitle": "{name}을(를) 삭제하시겠습니까?",
-  "identity.sso.removeNotice": "더 이상 누구도 {name}을(를) 통해 로그인할 수 없으며 사용자가 부여한 권한도 삭제됩니다. 도구를 다시 추가하면 새 클라이언트 ID가 발급됩니다.",
+  "identity.sso.removeNotice":
+    "더 이상 누구도 {name}을(를) 통해 로그인할 수 없으며 사용자가 부여한 권한도 삭제됩니다. 도구를 다시 추가하면 새 클라이언트 ID가 발급됩니다.",
   "identity.sso.homePage": "홈페이지(선택사항)",
   "identity.sso.redirectUris": "로그인 후 돌아갈 주소(한 줄에 하나씩)",
   "identity.sso.logoutUris": "로그아웃 후 돌아갈 주소(한 줄에 하나씩, 선택사항)",
-  "identity.sso.addressesNote": "각 주소는 정확히 일치해야 합니다. HTTPS를 사용하세요. 같은 컴퓨터의 도구는 127.0.0.1 또는 localhost에서 HTTP도 사용할 수 있습니다.",
+  "identity.sso.addressesNote":
+    "각 주소는 정확히 일치해야 합니다. HTTPS를 사용하세요. 같은 컴퓨터의 도구는 127.0.0.1 또는 localhost에서 HTTP도 사용할 수 있습니다.",
   "identity.sso.issuedTitle": "{name} 구성",
-  "identity.sso.secretOnce": "지금 클라이언트 보안 비밀을 복사하세요. 이번 한 번만 표시됩니다. 워크스페이스에는 해시만 저장되어 다시 표시할 수 없습니다.",
+  "identity.sso.secretOnce":
+    "지금 클라이언트 보안 비밀을 복사하세요. 이번 한 번만 표시됩니다. 워크스페이스에는 해시만 저장되어 다시 표시할 수 없습니다.",
   "identity.sso.publicIssued": "이 앱은 보안 비밀을 저장하지 않습니다. 클라이언트 ID와 발급자를 제공하세요.",
   "identity.sso.issuerLabel": "발급자",
-  "identity.sso.howToConfigure": "도구에서 OpenID Connect를 선택하고 발급자, 클라이언트 ID, 보안 비밀을 입력한 다음 openid, profile, email 또는 groups 범위를 요청하세요. 나머지 정보는 발급자의 /.well-known/openid-configuration에서 가져옵니다.",
+  "identity.sso.howToConfigure":
+    "도구에서 OpenID Connect를 선택하고 발급자, 클라이언트 ID, 보안 비밀을 입력한 다음 openid, profile, email 또는 groups 범위를 요청하세요. 나머지 정보는 발급자의 /.well-known/openid-configuration에서 가져옵니다.",
   "identity.browsers.title": "보호된 파일용 브라우저",
-  "identity.browsers.lead": "보호된 파일은 승인자가 허용한 브라우저에서만 열립니다. 브라우저별로 보안 키 또는 기기 잠금으로 한 번 요청한 후 주기적으로 다시 인증합니다.",
+  "identity.browsers.lead":
+    "보호된 파일은 승인자가 허용한 브라우저에서만 열립니다. 브라우저별로 보안 키 또는 기기 잠금으로 한 번 요청한 후 주기적으로 다시 인증합니다.",
   "identity.browsers.askTitle": "이 브라우저에서 보호된 파일 열기 요청",
-  "identity.browsers.askLead": "보호된 위치 {count, number}곳에서 이 브라우저의 승인을 요청했습니다. 보안 키나 기기 잠금으로 인증하면 승인자가 브라우저를 승인합니다.",
+  "identity.browsers.askLead":
+    "보호된 위치 {count, number}곳에서 이 브라우저의 승인을 요청했습니다. 보안 키나 기기 잠금으로 인증하면 승인자가 브라우저를 승인합니다.",
   "identity.browsers.ask": "승인 요청",
   "identity.browsers.asked": "요청했습니다. 승인자가 이 브라우저를 승인합니다.",
   "identity.browsers.noAuthenticator": "이 브라우저는 보안 키나 기기 잠금을 사용할 수 없어 승인받을 수 없습니다.",
@@ -468,7 +519,8 @@ export default {
   "identity.browsers.revoke": "로그아웃",
   "identity.browsers.revokeOf": "{system}의 {name}에서 로그아웃",
   "identity.browsers.revokedNow": "로그아웃했습니다. 해당 브라우저에서는 더 이상 보호된 파일을 열 수 없습니다.",
-  "identity.browsers.howToAsk": "이 브라우저의 승인을 요청하려면 여기에서 보호된 파일을 여세요. 요청 옵션이 표시됩니다.",
+  "identity.browsers.howToAsk":
+    "이 브라우저의 승인을 요청하려면 여기에서 보호된 파일을 여세요. 요청 옵션이 표시됩니다.",
   "identity.platformLink.title": "채팅 계정 연결",
   "identity.platformLink.review": "연결할 계정 검토",
   "identity.platformLink.speaker": "채팅 계정",
@@ -481,9 +533,12 @@ export default {
   "identity.platformLink.declined": "액세스가 거부되었습니다. 이 페이지를 닫아도 됩니다.",
   "identity.platformLink.loading": "링크 확인 중…",
   "identity.platformLink.done": "채팅 계정이 연결되었습니다. 대화로 돌아가세요.",
-  "identity.platformLink.unavailable": "이 링크는 이미 사용했거나 만료되었거나 이 조직에서 사용할 수 없습니다. 앱을 다시 멘션하여 새 링크를 받으세요.",
-  "identity.platformLink.changed": "계정 또는 요청된 액세스 권한이 변경되었습니다. 이 페이지를 새로고침하여 다시 검토하세요.",
-  "identity.platformLink.failed": "워크스페이스에서 링크를 확인하지 못했습니다. 이 페이지를 새로고침하여 다시 시도하세요.",
+  "identity.platformLink.unavailable":
+    "이 링크는 이미 사용했거나 만료되었거나 이 조직에서 사용할 수 없습니다. 앱을 다시 멘션하여 새 링크를 받으세요.",
+  "identity.platformLink.changed":
+    "계정 또는 요청된 액세스 권한이 변경되었습니다. 이 페이지를 새로고침하여 다시 검토하세요.",
+  "identity.platformLink.failed":
+    "워크스페이스에서 링크를 확인하지 못했습니다. 이 페이지를 새로고침하여 다시 시도하세요.",
   "identity.platformTask.title": "작업",
   "identity.platformTask.namedTitle": "{name}님과 함께하는 작업",
   "identity.platformTask.mention": "내가 보낸 멘션",
@@ -511,7 +566,8 @@ export default {
   "identity.platformTask.actionFailed": "작업을 업데이트하지 못했습니다. 작업 상태를 확인하고 다시 시도하세요.",
   "identity.platformTask.input": "사용할 내용",
   "identity.platformTask.answer": "내 에이전트의 답변",
-  "identity.platformTask.private": "에이전트가 여기에서 나에게만 답변했습니다. 직접 게시하지 않는 한 대화의 다른 사용자는 답변을 볼 수 없습니다.",
+  "identity.platformTask.private":
+    "에이전트가 여기에서 나에게만 답변했습니다. 직접 게시하지 않는 한 대화의 다른 사용자는 답변을 볼 수 없습니다.",
   "identity.platformTask.post": "대화에 게시",
   "identity.platformTask.posted": "답변을 대화에 게시하고 있습니다.",
   "identity.request.heading": "요청",
@@ -539,7 +595,8 @@ export default {
   "identity.request.title.exception": "{who}님이 규칙 예외를 요청했습니다",
   "identity.request.title.grant": "{who}님이 권한을 요청했습니다",
   "identity.request.title.plan": "{who}님이 계획 승인을 요청했습니다",
-  "identity.request.title.access": "{who}님이 {named, select, yes {{name}} other {파일}} {access, select, edit {수정} comment {댓글 작성} other {열기}} 권한을 요청했습니다",
+  "identity.request.title.access":
+    "{who}님이 {named, select, yes {{name}} other {파일}} {access, select, edit {수정} comment {댓글 작성} other {열기}} 권한을 요청했습니다",
   "identity.request.message": "상대방의 메시지",
   "identity.request.reply.body": "전송할 답장",
   "identity.request.reply.revise": "어시스턴트와의 비공개 채팅을 열어 답장을 줄이고 다시 승인을 요청하세요.",
@@ -556,18 +613,23 @@ export default {
   "identity.request.mail.preview": "이메일 미리보기",
   "identity.request.mail.noSubject": "(제목 없음)",
   "identity.request.meeting.highlights": "전송할 회의 주요 내용",
-  "identity.request.meeting.unavailable": "승인된 텍스트를 사용할 수 없습니다. 회의록을 다시 열어 최신 내용의 검토를 요청하세요.",
+  "identity.request.meeting.unavailable":
+    "승인된 텍스트를 사용할 수 없습니다. 회의록을 다시 열어 최신 내용의 검토를 요청하세요.",
   "identity.request.mail.body": "이메일 본문",
   "identity.request.mail.empty": "(빈 메시지)",
-  "identity.request.mail.unavailable": "이메일 전문을 볼 수 없습니다. 요청을 새로고침하세요. 여전히 미리보기가 표시되지 않으면 보낸 사람에게 다시 제출해 달라고 요청하세요.",
+  "identity.request.mail.unavailable":
+    "이메일 전문을 볼 수 없습니다. 요청을 새로고침하세요. 여전히 미리보기가 표시되지 않으면 보낸 사람에게 다시 제출해 달라고 요청하세요.",
   "identity.request.decider.taskOwner": "지정된 작업 책임자 또는 공석인 경우 현재 조직 관리자",
   "identity.request.fact.guests": "게스트",
-  "identity.request.calendar.title": "{who} 님이 일정 {action, select, create {등록을} update {변경을} other {취소를}} 요청했습니다",
+  "identity.request.calendar.title":
+    "{who} 님이 일정 {action, select, create {등록을} update {변경을} other {취소를}} 요청했습니다",
   "identity.request.calendar.approve": "{action, select, create {일정 등록} update {변경} other {취소}} 승인",
-  "identity.request.calendar.effect": "승인하면 {action, select, create {이 일정이 캘린더에 추가됩니다.} update {표시된 변경 사항이 이 일정에 적용됩니다.} other {이 일정이 취소됩니다.}} 요청 내용이 바뀌면 다시 승인을 받아야 합니다.",
+  "identity.request.calendar.effect":
+    "승인하면 {action, select, create {이 일정이 캘린더에 추가됩니다.} update {표시된 변경 사항이 이 일정에 적용됩니다.} other {이 일정이 취소됩니다.}} 요청 내용이 바뀌면 다시 승인을 받아야 합니다.",
   "identity.request.calendar.untitled": "제목 없는 일정",
   "identity.request.calendar.scope": "적용 범위",
-  "identity.request.calendar.scopeValue": "{scope, select, this {이 일정만} following {이 일정과 이후 일정} other {모든 일정}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {이 일정만} following {이 일정과 이후 일정} other {모든 일정}}",
   "identity.request.fact.review": "승인이 필요한 이유",
   "identity.request.organizationReview": "이 조직 작업에는 지정된 검토자의 결정이 필요합니다.",
   "identity.request.calendar.name": "캘린더",
@@ -594,7 +656,8 @@ export default {
   "identity.request.file.effect": "결정은 이 버전에만 적용됩니다. 필요한 승인을 모두 받으면 파일이 잠깁니다.",
   "identity.request.fact.targetVersion": "변경할 버전",
   "identity.request.fact.rule": "규칙",
-  "identity.request.fact.ruleLevel": "{rule}({level, select, deployment {배포 환경 설정} organization {조직 설정} group {그룹 설정} person {내 설정} other {기본값}})",
+  "identity.request.fact.ruleLevel":
+    "{rule}({level, select, deployment {배포 환경 설정} organization {조직 설정} group {그룹 설정} person {내 설정} other {기본값}})",
   "identity.request.fact.deciders": "결정권자",
   "identity.request.fact.until": "대기 기한",
   "identity.request.fact.decidedBy": "결정한 사람",
@@ -610,12 +673,15 @@ export default {
   "identity.request.state.approved": "승인됨",
   "identity.request.state.lapsed": "기한 내에 아무도 결정하지 않아 요청이 만료되었습니다.",
   "identity.request.state.cancelled": "철회됨",
-  "identity.request.effect.confirmation": "승인하면 이 작업만 한 번 실행할 수 있습니다. 내용이 바뀌면 다시 승인을 요청합니다.",
-  "identity.request.effect.mail": "승인하면 위 이메일이 한 번 전송됩니다. 내용이나 수신자를 변경하면 다시 승인을 받아야 합니다.",
+  "identity.request.effect.confirmation":
+    "승인하면 이 작업만 한 번 실행할 수 있습니다. 내용이 바뀌면 다시 승인을 요청합니다.",
+  "identity.request.effect.mail":
+    "승인하면 위 이메일이 한 번 전송됩니다. 내용이나 수신자를 변경하면 다시 승인을 받아야 합니다.",
   "identity.request.effect.exception": "승인하면 규칙에 예외를 두어 이 작업만 한 번 실행할 수 있습니다.",
   "identity.request.effect.grant": "승인하면 요청한 권한이 부여됩니다.",
   "identity.request.effect.access": "승인하면 이 액세스 권한으로 상대방에게 파일이 공유됩니다.",
-  "identity.request.effect.plan": "승인하면 사용자 본인의 권한으로 각 작업을 이 순서대로 한 번씩 실행할 수 있습니다. 다른 작업은 다시 승인을 요청합니다.",
+  "identity.request.effect.plan":
+    "승인하면 사용자 본인의 권한으로 각 작업을 이 순서대로 한 번씩 실행할 수 있습니다. 다른 작업은 다시 승인을 요청합니다.",
   "identity.request.plan.acts": "실행할 작업",
   "identity.request.plan.why": "이유: {why}",
   "identity.request.plan.on": "대상: {type} {id}",
@@ -630,7 +696,8 @@ export default {
   "identity.request.approve.access": "{who} 님에게 {access, select, edit {수정} comment {댓글 작성} other {열기}} 허용",
   "identity.agents.title": "권한 및 승인",
   "identity.agents.lead": "어시스턴트와 연결된 앱이 나를 대신해 할 수 있는 작업과 승인을 요청할 시점을 선택하세요.",
-  "identity.agents.noAccounts": "이 워크스페이스에는 계정이 없습니다. 이 컴퓨터의 모든 프로그램이 로그인 없이 나를 대신해 작동하므로 여기서는 내 에이전트만 구분할 수 있습니다.",
+  "identity.agents.noAccounts":
+    "이 워크스페이스에는 계정이 없습니다. 이 컴퓨터의 모든 프로그램이 로그인 없이 나를 대신해 작동하므로 여기서는 내 에이전트만 구분할 수 있습니다.",
   "identity.agents.loading": "로드 중…",
   "identity.agents.tab.activity": "활동 로그",
   "identity.agents.none": "아직 나를 대신해 작업하는 에이전트나 앱이 없습니다.",
@@ -642,7 +709,8 @@ export default {
   "identity.agents.state.active": "활성",
   "identity.agents.state.paused": "일시중지됨",
   "identity.agents.state.suspended": "정지됨",
-  "identity.agents.pausedSince": "{date}부터 채팅 및 백그라운드 작업이 일시중지되었습니다. 활동 로그에서 이전 작업을 계속 확인할 수 있습니다.",
+  "identity.agents.pausedSince":
+    "{date}부터 채팅 및 백그라운드 작업이 일시중지되었습니다. 활동 로그에서 이전 작업을 계속 확인할 수 있습니다.",
   "identity.agents.suspended": "이 조직의 활성 구성원이 아닌 동안은 사용이 정지됩니다.",
   "identity.agents.insideMay": "내 에이전트는 아래 규칙에 따라 내 액세스 권한을 사용합니다.",
   "identity.agents.pauseEffect": "{agent} 일시중지 시 채팅 및 백그라운드 작업이 비활성화되고 현재 위임이 종료됩니다.",
@@ -665,13 +733,17 @@ export default {
   "identity.agents.ends": "{date}에 종료",
   "identity.agents.untilRevoked": "직접 취소할 때까지",
   "identity.agents.appointments": "위임",
-  "identity.agents.appointmentsLead": "특정 회의나 스페이스에서 에이전트가 나를 대신해 바로 할 수 있는 작업, 먼저 물어보는 작업, 절대 하지 않는 작업을 확인하세요. 위임을 취소하면 다음 작업부터 중지됩니다.",
+  "identity.agents.appointmentsLead":
+    "특정 회의나 스페이스에서 에이전트가 나를 대신해 바로 할 수 있는 작업, 먼저 물어보는 작업, 절대 하지 않는 작업을 확인하세요. 위임을 취소하면 다음 작업부터 중지됩니다.",
   "identity.agents.appointmentsEnded": "위임 {count, number}건 종료됨",
-  "identity.agents.appointment.title": "{place} {role, select, host {주최} attendee {대리 참석} spaceAgent {관리} other {대리 활동}}",
+  "identity.agents.appointment.title":
+    "{place} {role, select, host {주최} attendee {대리 참석} spaceAgent {관리} other {대리 활동}}",
   "identity.agents.appointment.place.rtc.call": "회의",
   "identity.agents.appointment.place.chat.conversation": "채팅 스페이스",
-  "identity.agents.appointment.source": "{source, select, consent {내가 위임함} administrator {관리자가 위임함} other {규칙에 따라 위임됨}}",
-  "identity.agents.appointment.ended": "{date}에 종료됨: {reason, select, stopped {철회됨} expired {기간 만료} place_ended {회의 또는 스페이스 종료} appointer_left {위임자가 위임 권한을 잃음} agent_paused {내 에이전트 일시중지} removed {내 에이전트 삭제됨} replaced {다른 위임으로 대체됨} other {종료됨}}",
+  "identity.agents.appointment.source":
+    "{source, select, consent {내가 위임함} administrator {관리자가 위임함} other {규칙에 따라 위임됨}}",
+  "identity.agents.appointment.ended":
+    "{date}에 종료됨: {reason, select, stopped {철회됨} expired {기간 만료} place_ended {회의 또는 스페이스 종료} appointer_left {위임자가 위임 권한을 잃음} agent_paused {내 에이전트 일시중지} removed {내 에이전트 삭제됨} replaced {다른 위임으로 대체됨} other {종료됨}}",
   "identity.agents.appointment.free": "확인 없이 실행: {acts}",
   "identity.agents.appointment.ask": "먼저 확인: {acts}",
   "identity.agents.appointment.never": "실행 금지: {acts}",
@@ -694,7 +766,8 @@ export default {
   "identity.agents.expired": "{date}에 만료됨",
   "identity.agents.disconnect": "연결 해제",
   "identity.agents.trustedUntil": "{time}까지 신뢰",
-  "identity.agents.trustedLead": "로그인에 사용한 터미널을 신뢰하도록 설정했습니다. 그때까지는 영구 삭제나 워크스페이스 외부 전송 등 확인이 필요한 작업도 묻지 않고 실행됩니다. 금지된 작업은 계속 차단됩니다.",
+  "identity.agents.trustedLead":
+    "로그인에 사용한 터미널을 신뢰하도록 설정했습니다. 그때까지는 영구 삭제나 워크스페이스 외부 전송 등 확인이 필요한 작업도 묻지 않고 실행됩니다. 금지된 작업은 계속 차단됩니다.",
   "identity.agents.stopTrusting": "신뢰 해제",
   "identity.agents.stopTrustingOf": "{organization}에서 {agent}의 터미널 신뢰 해제",
   "identity.agents.step.trusted": "작업을 요청한 터미널을 신뢰하므로 확인 없이 실행했습니다.",
@@ -703,7 +776,8 @@ export default {
   "identity.agents.filterRules": "규칙 필터링",
   "identity.agents.noRules": "검색 결과와 일치하는 규칙이 없습니다.",
   "identity.agents.rules": "내 에이전트에 적용되는 규칙",
-  "identity.agents.rulesLead": "{organization}에서 나를 대신해 작업하는 모든 에이전트와 앱에 이 규칙이 적용됩니다. 가장 엄격한 규칙이 우선합니다.",
+  "identity.agents.rulesLead":
+    "{organization}에서 나를 대신해 작업하는 모든 에이전트와 앱에 이 규칙이 적용됩니다. 가장 엄격한 규칙이 우선합니다.",
   "identity.agents.effect.none": "읽기",
   "identity.agents.effect.write": "워크스페이스 내 변경",
   "identity.agents.effect.external": "워크스페이스 외부에 영향을 주는 작업",
@@ -773,7 +847,8 @@ export default {
   "identity.agents.step.recipients": "받는 사람: {names}",
   "identity.agents.step.outside": "{connection} 연결을 통해",
   "identity.agents.step.revision": "버전 {revision}",
-  "identity.agents.step.attempts": "기록 {count}건은 서로 다른 작업 {count}개가 아니라 같은 작업을 재시도한 내역입니다.",
+  "identity.agents.step.attempts":
+    "기록 {count}건은 서로 다른 작업 {count}개가 아니라 같은 작업을 재시도한 내역입니다.",
   "identity.agents.step.queued": "작업 {task}(으)로 실행됨",
   "identity.agents.step.queuedState": "작업 {task}(으)로 실행됨, 현재 상태: {state}",
   "identity.agents.step.request": "요청 {request}에 대한 결정을 기다립니다. 요청 처리 페이지에서 응답하세요.",
@@ -800,11 +875,14 @@ export default {
   "identity.agents.scopes": "토큰 허용 범위: {scopes}",
   "identity.agents.step.sources": "결정을 위해 출처 {count, number}개를 읽었습니다.",
   "identity.agents.unnamed": "여기서 볼 수 없는 리소스",
-  "identity.agents.activityIn": "{organization}에서 에이전트가 나를 대신해 수행한 작업입니다. 다른 조직의 활동을 보려면 계정 메뉴에서 조직을 전환하세요.",
+  "identity.agents.activityIn":
+    "{organization}에서 에이전트가 나를 대신해 수행한 작업입니다. 다른 조직의 활동을 보려면 계정 메뉴에서 조직을 전환하세요.",
   "identity.agents.step.resource": "리소스",
-  "identity.platformSetup.lead": "회사에서 사용하는 채팅 서비스를 연결하세요. Webhook은 한 대화에만 게시할 수 있습니다. 회사 계정에 설치된 앱은 여러 대화에 게시하고 멘션을 받을 수 있습니다.",
+  "identity.platformSetup.lead":
+    "회사에서 사용하는 채팅 서비스를 연결하세요. Webhook은 한 대화에만 게시할 수 있습니다. 회사 계정에 설치된 앱은 여러 대화에 게시하고 멘션을 받을 수 있습니다.",
   "identity.platformTarget.title": "전송 대상",
-  "identity.platformTarget.lead": "구성원이 메시지를 보낼 수 있는 채팅 플랫폼의 대화입니다. 구성원에게 이름만 표시되며 주소나 ID는 표시되지 않습니다.",
+  "identity.platformTarget.lead":
+    "구성원이 메시지를 보낼 수 있는 채팅 플랫폼의 대화입니다. 구성원에게 이름만 표시되며 주소나 ID는 표시되지 않습니다.",
   "identity.platformTarget.addWebhook": "Webhook 추가",
   "identity.platformTarget.addConversation": "앱에서 대화 추가",
   "identity.platformTarget.empty": "조직에 등록된 채팅 전송 대상이 없습니다.",
@@ -822,7 +900,8 @@ export default {
   "identity.platformTarget.notTested": "테스트 전",
   "identity.platformTarget.sentAt": "{time}에 전송됨",
   "identity.platformTarget.failedAt": "{time}에 전송 실패: {reason}",
-  "identity.platformTarget.why.not_in_conversation": "앱이 대화에 참여하고 있지 않습니다. 대화에 추가한 후 다시 시도하세요.",
+  "identity.platformTarget.why.not_in_conversation":
+    "앱이 대화에 참여하고 있지 않습니다. 대화에 추가한 후 다시 시도하세요.",
   "identity.platformTarget.why.may_not_post": "플랫폼에서 해당 대화에 메시지 게시를 허용하지 않습니다.",
   "identity.platformTarget.why.removed": "플랫폼에서 Webhook 또는 대화가 삭제되었습니다.",
   "identity.platformTarget.why.credentials_refused": "플랫폼에서 사용자 인증 정보를 거부했습니다.",
@@ -830,12 +909,15 @@ export default {
   "identity.platformTarget.why.connection_off": "설치된 앱이 꺼져 있거나 아직 준비되지 않았습니다.",
   "identity.platformTarget.why.unreachable": "플랫폼에 연결할 수 없습니다.",
   "identity.platformTarget.audience.rulesNamed": "{groups} 구성원이 만든 규칙",
-  "identity.platformTarget.audience.ruleGroups": "선택한 그룹의 구성원이 이 대상에 대한 규칙을 만들 수 있습니다. 그룹을 선택하지 않으면 모든 구성원이 만들 수 있습니다.",
-  "identity.platformTarget.why.missing_permission": "앱에 권한이 부족합니다. 플랫폼에서 권한 범위를 업데이트한 다음 앱을 다시 설치하세요.",
+  "identity.platformTarget.audience.ruleGroups":
+    "선택한 그룹의 구성원이 이 대상에 대한 규칙을 만들 수 있습니다. 그룹을 선택하지 않으면 모든 구성원이 만들 수 있습니다.",
+  "identity.platformTarget.why.missing_permission":
+    "앱에 권한이 부족합니다. 플랫폼에서 권한 범위를 업데이트한 다음 앱을 다시 설치하세요.",
   "identity.platformTarget.why.not_allowed": "발신자에게 더 이상 이 대상으로 전송할 권한이 없습니다.",
   "identity.platformTarget.why.unknown": "전달 여부를 확인할 수 없습니다. 추가 작업 전에 원래 대화를 확인하세요.",
   "identity.platformTarget.secret.signingSecret": "서명 보안 비밀",
-  "identity.platformTarget.webhookLead": "플랫폼에서 제공한 수신 Webhook 주소를 붙여넣고 메시지를 받을 대화의 이름을 지정하세요. Webhook은 메시지 전송만 가능합니다.",
+  "identity.platformTarget.webhookLead":
+    "플랫폼에서 제공한 수신 Webhook 주소를 붙여넣고 메시지를 받을 대화의 이름을 지정하세요. Webhook은 메시지 전송만 가능합니다.",
   "identity.platformTarget.address": "Webhook 주소",
   "identity.platformTarget.addressNote": "비밀로 보관되며 본인을 포함해 누구에게도 다시 표시되지 않습니다.",
   "identity.platformTarget.secretRequired": "{name}",
@@ -855,28 +937,39 @@ export default {
   "identity.platformTarget.addNamed": "{name} 추가",
   "identity.platformTarget.test": "테스트",
   "identity.platformTarget.sendTest": "테스트 메시지 전송",
-  "identity.platformTarget.scopeNote.googlechat": "Google에서 스페이스의 비공개 여부를 확인하려면 스페이스 관리 권한이 필요합니다. OWS는 이 인증 정보를 읽기 전용으로 사용합니다.",
+  "identity.platformTarget.scopeNote.googlechat":
+    "Google에서 스페이스의 비공개 여부를 확인하려면 스페이스 관리 권한이 필요합니다. OWS는 이 인증 정보를 읽기 전용으로 사용합니다.",
   "identity.platformTarget.privateText": "비공개 스페이스의 텍스트 수신",
   "identity.platformTarget.requiresPairing": "스페이스 페어링 필요",
-  "identity.platformTarget.sourceWhy.not_allowed": "설정한 조직이 소유하며 외부 사용자를 허용하지 않는 초대 전용 스페이스를 선택하세요.",
-  "identity.platformTarget.sourceWhy.unknown": "제공업체에서 액세스 권한을 확인하지 못했습니다. 설치 설정을 확인하고 다시 시도하세요.",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "설정한 조직이 소유하며 외부 사용자를 허용하지 않는 초대 전용 스페이스를 선택하세요.",
+  "identity.platformTarget.sourceWhy.unknown":
+    "제공업체에서 액세스 권한을 확인하지 못했습니다. 설치 설정을 확인하고 다시 시도하세요.",
   "identity.platformTarget.sourceTitle": "비공개 스페이스 이벤트 소스",
   "identity.platformTarget.writeTitle": "이 비공개 채널로 전송",
-  "identity.platformTarget.write.off": "수신만 사용할 수도 있습니다. 이 채널에서 봇 전송을 켜면 스페이스 관리자가 양방향 텍스트 규칙을 만들 수 있습니다.",
-  "identity.platformTarget.write.waiting": "{platform}의 이 비공개 채널에 새 최상위 게시물을 작성하세요. 설치한 봇을 멘션한 다음 이 명령을 붙여넣으세요. 명령은 15분 후 만료됩니다.",
-  "identity.platformTarget.write.received": "봇 활동이 수신되었습니다. 채널의 원본 게시물과 대조한 다음 테스트 메시지 한 건을 보내 이 경로를 사용 설정하세요.",
-  "identity.platformTarget.write.checking": "테스트 전송을 시도했습니다. 수신 확인을 다시 조회하세요. 결과가 불확실한 동안 OWS는 중복 전송하지 않습니다.",
-  "identity.platformTarget.write.ready": "이 비공개 채널에서 봇의 테스트 게시물을 확인했습니다. 이제 OWS 스페이스 관리자가 규칙 생성 시 양방향 텍스트 동기화를 켤 수 있습니다.",
+  "identity.platformTarget.write.off":
+    "수신만 사용할 수도 있습니다. 이 채널에서 봇 전송을 켜면 스페이스 관리자가 양방향 텍스트 규칙을 만들 수 있습니다.",
+  "identity.platformTarget.write.waiting":
+    "{platform}의 이 비공개 채널에 새 최상위 게시물을 작성하세요. 설치한 봇을 멘션한 다음 이 명령을 붙여넣으세요. 명령은 15분 후 만료됩니다.",
+  "identity.platformTarget.write.received":
+    "봇 활동이 수신되었습니다. 채널의 원본 게시물과 대조한 다음 테스트 메시지 한 건을 보내 이 경로를 사용 설정하세요.",
+  "identity.platformTarget.write.checking":
+    "테스트 전송을 시도했습니다. 수신 확인을 다시 조회하세요. 결과가 불확실한 동안 OWS는 중복 전송하지 않습니다.",
+  "identity.platformTarget.write.ready":
+    "이 비공개 채널에서 봇의 테스트 게시물을 확인했습니다. 이제 OWS 스페이스 관리자가 규칙 생성 시 양방향 텍스트 동기화를 켤 수 있습니다.",
   "identity.platformTarget.write.expired": "설정 명령이 만료되었습니다. 새 확인을 시작하세요.",
   "identity.platformTarget.writeBegin": "봇 전송 설정",
   "identity.platformTarget.writeCheck": "테스트 전송 후 사용 설정",
   "identity.platformTarget.writeRefresh": "수신 확인",
   "identity.platformTarget.writeDisable": "봇 전송 사용 중지",
   "identity.platformTarget.writeUpdate": "봇 활동 확인",
-  "identity.platformTarget.writeError": "비공개 채널, 회사 소속 및 봇의 원본 메시지를 확인할 수 없습니다. 설치 설정과 권한을 확인하고 다시 시도하세요.",
+  "identity.platformTarget.writeError":
+    "비공개 채널, 회사 소속 및 봇의 원본 메시지를 확인할 수 없습니다. 설치 설정과 권한을 확인하고 다시 시도하세요.",
   "identity.platformTarget.sourceCheck": "읽기 권한 확인",
-  "identity.platformTarget.sourceScopes": "제공업체 관리자가 이 권한을 승인하고 비공개 스페이스에 앱을 추가해야 합니다.",
-  "identity.platformTarget.sourceReady": "앱이 이 비공개 스페이스와 이벤트를 읽을 수 있습니다. 스페이스 관리자는 OWS 스페이스와 페어링할 수 있습니다.",
+  "identity.platformTarget.sourceScopes":
+    "제공업체 관리자가 이 권한을 승인하고 비공개 스페이스에 앱을 추가해야 합니다.",
+  "identity.platformTarget.sourceReady":
+    "앱이 이 비공개 스페이스와 이벤트를 읽을 수 있습니다. 스페이스 관리자는 OWS 스페이스와 페어링할 수 있습니다.",
   "identity.platformTarget.testNote": "대화 참여자가 알아볼 수 있는 짧은 메시지를 게시합니다.",
   "identity.platformTarget.sent": "테스트 메시지를 보냈습니다.",
   "identity.platformTarget.notSent": "전송되지 않음: {reason}",
@@ -896,10 +989,13 @@ export default {
   "identity.platformTarget.setHidden": "설정됨, 다시 표시되지 않음",
   "identity.platformTarget.replace": "바꾸기",
   "identity.platformTarget.saveAudience": "저장",
-  "identity.platformTarget.removeNote": "더 이상 누구도 워크스페이스에서 이 대화로 메시지를 보낼 수 없습니다. Webhook 주소와 비밀 키가 삭제됩니다.",
+  "identity.platformTarget.removeNote":
+    "더 이상 누구도 워크스페이스에서 이 대화로 메시지를 보낼 수 없습니다. Webhook 주소와 비밀 키가 삭제됩니다.",
   "identity.platformTarget.missing": "이 전송 대상을 사용할 수 없습니다.",
-  "identity.platformTarget.error.invalid": "입력 내용을 확인하세요. 플랫폼에서 제공한 Webhook 주소와 앱이 액세스할 수 있는 대화 링크를 사용해야 합니다.",
-  "identity.platformTarget.error.conflict": "이름이 같거나 같은 대화로 연결되는 다른 대상이 있습니다. 구분할 수 있는 이름을 지정하세요.",
+  "identity.platformTarget.error.invalid":
+    "입력 내용을 확인하세요. 플랫폼에서 제공한 Webhook 주소와 앱이 액세스할 수 있는 대화 링크를 사용해야 합니다.",
+  "identity.platformTarget.error.conflict":
+    "이름이 같거나 같은 대화로 연결되는 다른 대상이 있습니다. 구분할 수 있는 이름을 지정하세요.",
   "identity.platformTarget.error.unsupported": "이 플랫폼 앱은 해당 기능을 지원하지 않습니다.",
   "identity.platformTarget.error.unavailable": "플랫폼이 응답하지 않았습니다. 다시 시도하세요.",
   "identity.platformTarget.error.missing": "설치 항목 또는 전송 대상이 사라졌습니다. 페이지를 새로고침하세요.",
@@ -913,19 +1009,24 @@ export default {
   "identity.sessions.hours": "{count, number}시간",
   "identity.sessions.days": "{count, number}일",
   "identity.sessions.web.title": "워크스페이스 세션 관리",
-  "identity.sessions.web.lead": "브라우저에서 워크스페이스에 다시 로그인해야 하는 주기입니다. 기기에 관계없이 이 기간이 지난 세션은 다음 요청 시 로그아웃됩니다.",
+  "identity.sessions.web.lead":
+    "브라우저에서 워크스페이스에 다시 로그인해야 하는 주기입니다. 기기에 관계없이 이 기간이 지난 세션은 다음 요청 시 로그아웃됩니다.",
   "identity.sessions.web.label": "웹 세션 지속 시간",
   "identity.sessions.apps.title": "연결된 앱 및 프로그램",
-  "identity.sessions.apps.lead": "연결된 앱, 어시스턴트 또는 명령줄에서 다시 로그인해야 하는 주기입니다. 기간이 지나면 앱 토큰이 거부되고 앱이 재로그인을 요청합니다. 부여한 권한은 유지됩니다. 자체 인증 정보로 로그인하는 서비스 계정에는 영향을 주지 않습니다.",
+  "identity.sessions.apps.lead":
+    "연결된 앱, 어시스턴트 또는 명령줄에서 다시 로그인해야 하는 주기입니다. 기간이 지나면 앱 토큰이 거부되고 앱이 재로그인을 요청합니다. 부여한 권한은 유지됩니다. 자체 인증 정보로 로그인하는 서비스 계정에는 영향을 주지 않습니다.",
   "identity.sessions.apps.scope": "적용 범위",
   "identity.sessions.apps.scope.administration": "관리 권한이 있는 앱",
   "identity.sessions.apps.scope.all": "연결된 모든 앱",
-  "identity.sessions.apps.scopeNote": "적용 대상이 아닌 앱은 웹 세션 지속 시간을 따릅니다. 신뢰하는 터미널은 관리 권한이 없는 한 자체 신뢰 기간을 따릅니다.",
+  "identity.sessions.apps.scopeNote":
+    "적용 대상이 아닌 앱은 웹 세션 지속 시간을 따릅니다. 신뢰하는 터미널은 관리 권한이 없는 한 자체 신뢰 기간을 따릅니다.",
   "identity.sessions.apps.label": "다시 로그인하는 주기",
   "identity.sessions.apps.exempt": "신뢰하는 앱 제외",
-  "identity.sessions.apps.exemptNote": "앱 액세스 제어에서 신뢰로 표시된 앱은 부여된 권한이 만료될 때까지 계속 작동합니다.",
+  "identity.sessions.apps.exemptNote":
+    "앱 액세스 제어에서 신뢰로 표시된 앱은 부여된 권한이 만료될 때까지 계속 작동합니다.",
   "identity.sessions.members.title": "로그인한 기기",
-  "identity.sessions.members.lead": "구성원이 이 조직에 로그인한 기기를 확인합니다. 브라우저 하나 또는 이 조직의 모든 브라우저와 연결된 앱에서 로그아웃시킬 수 있습니다. 다른 조직의 세션은 표시되지 않으며 영향도 받지 않습니다. 즉시 다시 로그인할 수 있으므로 차단하려면 사용자에서 구성원을 정지하거나 삭제하세요.",
+  "identity.sessions.members.lead":
+    "구성원이 이 조직에 로그인한 기기를 확인합니다. 브라우저 하나 또는 이 조직의 모든 브라우저와 연결된 앱에서 로그아웃시킬 수 있습니다. 다른 조직의 세션은 표시되지 않으며 영향도 받지 않습니다. 즉시 다시 로그인할 수 있으므로 차단하려면 사용자에서 구성원을 정지하거나 삭제하세요.",
   "identity.sessions.members.member": "구성원",
   "identity.sessions.members.choose": "구성원 선택",
   "identity.sessions.members.none": "{name} 님은 어떤 기기에서도 이 조직에 로그인하지 않았습니다.",
@@ -938,17 +1039,21 @@ export default {
   "identity.sessions.members.signOut": "로그아웃",
   "identity.sessions.members.signOutOf": "{device}에서 {name} 님 로그아웃",
   "identity.sessions.members.signOutAll": "이 조직에서 로그아웃",
-  "identity.sessions.members.apps": "{count, plural, =0 {이 조직에 연결된 앱이 없습니다.} other {이 조직에 연결된 앱이 #개 있습니다.}}",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {이 조직에 연결된 앱이 없습니다.} other {이 조직에 연결된 앱이 #개 있습니다.}}",
   "identity.sessions.members.allTitle": "이 조직에서 {name} 님을 로그아웃시킬까요?",
-  "identity.sessions.members.allNotice": "{name} 님이 이 조직에 로그인한 모든 브라우저에서 다시 로그인해야 합니다. 다른 조직의 기존 세션에서는 이 조직으로 전환할 수 없습니다. 이 조직에서 연결한 앱과 대기 중인 작업은 다시 로그인할 때까지 중지됩니다. 부여된 권한은 유지되며 다른 조직의 세션에는 영향을 주지 않습니다.",
+  "identity.sessions.members.allNotice":
+    "{name} 님이 이 조직에 로그인한 모든 브라우저에서 다시 로그인해야 합니다. 다른 조직의 기존 세션에서는 이 조직으로 전환할 수 없습니다. 이 조직에서 연결한 앱과 대기 중인 작업은 다시 로그인할 때까지 중지됩니다. 부여된 권한은 유지되며 다른 조직의 세션에는 영향을 주지 않습니다.",
   "identity.sessions.deviceOn": "{system}의 {browser}",
   "identity.sessions.deviceUnknown": "알 수 없는 기기",
   "identity.sessions.endedOne": "해당 기기에서 {name} 님이 로그아웃되었습니다.",
-  "identity.sessions.endedAll": "{name} 님이 이 조직의 세션 {sessions, number}개 및 앱 {apps, number}개에서 로그아웃되었습니다.",
+  "identity.sessions.endedAll":
+    "{name} 님이 이 조직의 세션 {sessions, number}개 및 앱 {apps, number}개에서 로그아웃되었습니다.",
   "identity.auth.title": "인증",
   "identity.auth.saved": "저장했습니다. 각 사용자의 다음 요청부터 적용됩니다.",
   "identity.auth.twoStep": "2단계 인증",
-  "identity.auth.twoStepLead": "워크스페이스 비밀번호로 로그인하는 구성원에게 인증 앱 코드 또는 패스키로 2단계 인증을 요구합니다. 설정하지 않은 구성원은 다음 로그인 시 먼저 설정해야 합니다. 회사 로그인 서비스를 이용하는 구성원에게는 영향을 주지 않습니다.",
+  "identity.auth.twoStepLead":
+    "워크스페이스 비밀번호로 로그인하는 구성원에게 인증 앱 코드 또는 패스키로 2단계 인증을 요구합니다. 설정하지 않은 구성원은 다음 로그인 시 먼저 설정해야 합니다. 회사 로그인 서비스를 이용하는 구성원에게는 영향을 주지 않습니다.",
   "identity.auth.enforcement": "적용 강제",
   "identity.auth.off": "사용 안 함",
   "identity.auth.required": "사용",
@@ -959,40 +1064,48 @@ export default {
   "identity.auth.enrollmentNote": "새 구성원의 계정 생성 시점부터 요구 사항이 적용될 때까지의 기간입니다.",
   "identity.auth.none": "없음",
   "identity.auth.keys": "보안 키",
-  "identity.auth.keysLead": "인증기에서 백업이나 동기화가 불가능하다고 표시한 패스키를 보안 키로 요구합니다. 비밀번호, 코드 또는 동기화된 패스키만으로는 부족합니다. 보통 보안 키가 필요한 사용자의 그룹에 설정합니다.",
+  "identity.auth.keysLead":
+    "인증기에서 백업이나 동기화가 불가능하다고 표시한 패스키를 보안 키로 요구합니다. 비밀번호, 코드 또는 동기화된 패스키만으로는 부족합니다. 보통 보안 키가 필요한 사용자의 그룹에 설정합니다.",
   "identity.auth.keyRequired": "보안 키 필수",
   "identity.auth.groups": "그룹",
-  "identity.auth.groupsLead": "그룹은 조직보다 더 엄격한 요건만 설정할 수 있습니다. 구성원에게는 소속된 모든 그룹의 요건이 적용됩니다.",
+  "identity.auth.groupsLead":
+    "그룹은 조직보다 더 엄격한 요건만 설정할 수 있습니다. 구성원에게는 소속된 모든 그룹의 요건이 적용됩니다.",
   "identity.auth.group": "그룹",
   "identity.auth.chooseGroup": "그룹 선택",
   "identity.auth.noGroups": "조직에 아직 그룹이 없습니다. 디렉터리 › 그룹에서 만드세요.",
   "identity.auth.groupTwoStep": "{group}의 2단계 인증",
   "identity.auth.groupKey": "{group}의 보안 키",
   "identity.auth.help": "로그인이 차단된 구성원 지원",
-  "identity.auth.helpLead": "인증 앱과 백업 코드를 모두 잃어버린 구성원에게 사용하세요. 2단계 인증을 끄고 모든 세션을 종료합니다. 인증이 필수인 경우 다음 로그인 시 다시 설정합니다. 코드가 표시되거나 누군가 로그인되지는 않습니다.",
+  "identity.auth.helpLead":
+    "인증 앱과 백업 코드를 모두 잃어버린 구성원에게 사용하세요. 2단계 인증을 끄고 모든 세션을 종료합니다. 인증이 필수인 경우 다음 로그인 시 다시 설정합니다. 코드가 표시되거나 누군가 로그인되지는 않습니다.",
   "identity.auth.reset": "2단계 인증 끄기",
   "identity.auth.pickMember": "먼저 구성원을 선택하세요.",
   "identity.auth.resetTitle": "{name} 님의 2단계 인증을 끌까요?",
-  "identity.auth.resetNotice": "인증 앱 키와 백업 코드가 삭제되고 앱을 포함한 모든 곳에서 로그아웃됩니다. 패스키는 유지됩니다. 반드시 본인이 요청한 것인지 확인한 후 진행하세요.",
+  "identity.auth.resetNotice":
+    "인증 앱 키와 백업 코드가 삭제되고 앱을 포함한 모든 곳에서 로그아웃됩니다. 패스키는 유지됩니다. 반드시 본인이 요청한 것인지 확인한 후 진행하세요.",
   "identity.auth.resetDone": "{name} 님의 2단계 인증을 끄고 로그아웃시켰습니다.",
   "identity.auth.resetNone": "{name} 님은 2단계 인증을 사용하지 않았습니다. 변경 사항이 없습니다.",
   "identity.auth.exempt": "{group}의 2단계 인증 면제",
-  "identity.auth.exemptNote": "Google Workspace와 마찬가지로 그룹 설정이 조직 설정보다 우선하므로 조직에서 요구하더라도 그룹 구성원은 두 번째 단계를 거치지 않습니다. 보안 키 요구 사항은 계속 적용됩니다.",
+  "identity.auth.exemptNote":
+    "Google Workspace와 마찬가지로 그룹 설정이 조직 설정보다 우선하므로 조직에서 요구하더라도 그룹 구성원은 두 번째 단계를 거치지 않습니다. 보안 키 요구 사항은 계속 적용됩니다.",
   "identity.auth.passkeys": "패스키",
   "identity.auth.noPasskeys": "이 구성원에게는 패스키가 없습니다.",
   "identity.auth.isKey": "보안 키",
   "identity.auth.isPasskey": "패스키",
   "identity.auth.removePasskey": "삭제",
   "identity.auth.removeTitle": "패스키 ‘{name}’을 삭제할까요?",
-  "identity.auth.removeNotice": "이 패스키로 더 이상 로그인할 수 없으며 구성원은 앱을 포함한 모든 곳에서 로그아웃됩니다. 보안 키가 필수라면 다음 로그인 시 새 키를 추가해야 합니다. 유일한 로그인 수단이었다면 복구 링크를 발급하세요. 반드시 본인이 요청한 것인지 확인한 후 진행하세요.",
+  "identity.auth.removeNotice":
+    "이 패스키로 더 이상 로그인할 수 없으며 구성원은 앱을 포함한 모든 곳에서 로그아웃됩니다. 보안 키가 필수라면 다음 로그인 시 새 키를 추가해야 합니다. 유일한 로그인 수단이었다면 복구 링크를 발급하세요. 반드시 본인이 요청한 것인지 확인한 후 진행하세요.",
   "identity.auth.passkeyRemoved": "{member} 님의 패스키 ‘{name}’을 삭제하고 로그아웃시켰습니다.",
   "identity.auth.keylessTitle": "모든 사용자에게 보안 키를 요구할까요?",
-  "identity.auth.keylessNotice": "다음 관리자 {count, number}명에게 보안 키가 없습니다: {names}. 보안 키가 필수가 되면 키 추가 단계만 이용할 수 있습니다. 키를 분실하면 다른 관리자가 키를 삭제해야 합니다.",
+  "identity.auth.keylessNotice":
+    "다음 관리자 {count, number}명에게 보안 키가 없습니다: {names}. 보안 키가 필수가 되면 키 추가 단계만 이용할 수 있습니다. 키를 분실하면 다른 관리자가 키를 삭제해야 합니다.",
   "identity.auth.requireAnyway": "그래도 필수로 설정",
   "identity.passwords.title": "비밀번호 관리",
   "identity.passwords.saved": "저장했습니다. 각 구성원이 다음에 로그인하거나 비밀번호를 변경할 때 적용됩니다.",
   "identity.passwords.policy": "비밀번호 정책",
-  "identity.passwords.policyLead": "워크스페이스 비밀번호로 로그인하는 구성원에게 적용됩니다. 회사 로그인 서비스 사용자에게는 영향을 주지 않습니다. 여러 조직에 속한 구성원에게는 가장 엄격한 정책이 적용됩니다.",
+  "identity.passwords.policyLead":
+    "워크스페이스 비밀번호로 로그인하는 구성원에게 적용됩니다. 회사 로그인 서비스 사용자에게는 영향을 주지 않습니다. 여러 조직에 속한 구성원에게는 가장 엄격한 정책이 적용됩니다.",
   "identity.passwords.minLength": "최소 길이",
   "identity.passwords.maxLength": "최대 길이",
   "identity.passwords.lengthNote": "8~128자, 기본값은 8자입니다.",
@@ -1002,9 +1115,11 @@ export default {
   "identity.passwords.expiry": "만료",
   "identity.passwords.never": "만료되지 않음",
   "identity.passwords.enforce": "다음 로그인 시 비밀번호 정책 강제 적용",
-  "identity.passwords.enforceNote": "비밀번호가 정책에 맞지 않는 구성원은 다음 로그인 시 먼저 비밀번호를 변경해야 합니다. 끄면 다음 비밀번호 변경 시에만 정책이 적용됩니다.",
+  "identity.passwords.enforceNote":
+    "비밀번호가 정책에 맞지 않는 구성원은 다음 로그인 시 먼저 비밀번호를 변경해야 합니다. 끄면 다음 비밀번호 변경 시에만 정책이 적용됩니다.",
   "identity.passwords.report": "비밀번호 보고서",
-  "identity.passwords.reportLead": "워크스페이스 비밀번호로 로그인하는 각 구성원의 조직 정책 준수 여부를 확인합니다. 비밀번호 자체는 표시되지 않으며 읽을 수 있는 형태로 저장되지 않습니다.",
+  "identity.passwords.reportLead":
+    "워크스페이스 비밀번호로 로그인하는 각 구성원의 조직 정책 준수 여부를 확인합니다. 비밀번호 자체는 표시되지 않으며 읽을 수 있는 형태로 저장되지 않습니다.",
   "identity.passwords.none": "이 조직에 워크스페이스 비밀번호로 로그인하는 구성원이 없습니다.",
   "identity.passwords.member": "구성원",
   "identity.passwords.lengthColumn": "길이",
@@ -1020,7 +1135,8 @@ export default {
   "identity.passwords.on": "사용",
   "identity.passwords.off": "사용 안 함",
   "identity.passwords.strong": "안전한 비밀번호 필수",
-  "identity.passwords.strongNote": "길이와 관계없이 흔히 쓰이거나 추측하기 쉽거나 본인의 이름 또는 주소로 만든 비밀번호는 거부됩니다.",
+  "identity.passwords.strongNote":
+    "길이와 관계없이 흔히 쓰이거나 추측하기 쉽거나 본인의 이름 또는 주소로 만든 비밀번호는 거부됩니다.",
   "identity.passwords.history": "기억할 비밀번호",
   "identity.passwords.historyCount": "{count, plural, =1 {현재 비밀번호} other {최근 비밀번호 #개}}",
   "identity.transport.title": "암호화 연결",
@@ -1028,9 +1144,11 @@ export default {
   "identity.transport.policy": "전송 정책",
   "identity.transport.policyLead": "이 조직의 모든 로그인, OAuth 토큰 요청 및 API 호출에 TLS를 요구합니다.",
   "identity.transport.require": "암호화된 연결(HTTPS) 필수",
-  "identity.transport.requireNote": "켜면 암호화되지 않은 HTTP 요청을 사유와 함께 거부하고 암호화된 응답에 Strict-Transport-Security를 보냅니다. 역방향 프록시 뒤에서는 WORKSPACE_TRUSTED_PROXIES에 나열된 주소에서 온 X-Forwarded-Proto만 신뢰합니다.",
+  "identity.transport.requireNote":
+    "켜면 암호화되지 않은 HTTP 요청을 사유와 함께 거부하고 암호화된 응답에 Strict-Transport-Security를 보냅니다. 역방향 프록시 뒤에서는 WORKSPACE_TRUSTED_PROXIES에 나열된 주소에서 온 X-Forwarded-Proto만 신뢰합니다.",
   "identity.transport.posture": "현재 연결과 신뢰할 수 있는 프록시",
-  "identity.transport.postureLead": "이 요청이 워크스페이스 서버에 도달한 경로와 이 배포 환경에서 신뢰하는 역방향 프록시입니다.",
+  "identity.transport.postureLead":
+    "이 요청이 워크스페이스 서버에 도달한 경로와 이 배포 환경에서 신뢰하는 역방향 프록시입니다.",
   "identity.transport.current": "현재 요청",
   "identity.transport.via.tls": "암호화됨(직접 TLS 연결)",
   "identity.transport.via.trusted_proxy": "암호화됨(신뢰할 수 있는 프록시를 통한 HTTPS)",
@@ -1041,18 +1159,22 @@ export default {
   "identity.sso.template": "앱 카탈로그 사전 설정(선택사항)",
   "identity.sso.templateCustom": "맞춤 OIDC 앱",
   "identity.ssoPage.title": "싱글 사인온",
-  "identity.ssoPage.lead": "양방향 싱글 사인온을 설정합니다. 회사의 OpenID Connect 또는 SAML 2.0 ID 공급자로 로그인하거나 Open Workspace 계정으로 회사의 다른 도구에 로그인할 수 있습니다.",
+  "identity.ssoPage.lead":
+    "양방향 싱글 사인온을 설정합니다. 회사의 OpenID Connect 또는 SAML 2.0 ID 공급자로 로그인하거나 Open Workspace 계정으로 회사의 다른 도구에 로그인할 수 있습니다.",
   "identity.ssoPage.providersHeading": "회사 ID 공급자",
-  "identity.ssoPage.providersLead": "이메일 도메인으로 일치하는 외부 OpenID Connect 또는 SAML 2.0 ID 공급자를 통해 조직 구성원이 로그인할 수 있게 합니다.",
+  "identity.ssoPage.providersLead":
+    "이메일 도메인으로 일치하는 외부 OpenID Connect 또는 SAML 2.0 ID 공급자를 통해 조직 구성원이 로그인할 수 있게 합니다.",
   "identity.ssoPage.addProvider": "ID 공급자 추가",
   "identity.ssoPage.noneProviders": "이 조직에 외부 ID 공급자가 아직 설정되지 않았습니다.",
   "identity.ssoPage.protocol": "프로토콜",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "경량 서비스 공급자(HTTP-Redirect AuthnRequest, X.509 서명 검증을 사용하는 HTTP-POST ACS).",
+  "identity.ssoPage.protocolSamlNote":
+    "경량 서비스 공급자(HTTP-Redirect AuthnRequest, X.509 서명 검증을 사용하는 HTTP-POST ACS).",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
   "identity.ssoPage.protocolOidcNote": "회사 OIDC 발급자를 대상으로 PKCE를 사용하는 승인 코드 흐름입니다.",
   "identity.ssoPage.domains": "이메일 도메인",
-  "identity.ssoPage.domainsNote": "도메인을 쉼표로 구분하세요(예: acme.example). 해당 도메인에서 인증된 이메일 주소만 허용됩니다.",
+  "identity.ssoPage.domainsNote":
+    "도메인을 쉼표로 구분하세요(예: acme.example). 해당 도메인에서 인증된 이메일 주소만 허용됩니다.",
   "identity.ssoPage.configuration": "구성",
   "identity.ssoPage.secretSet": "클라이언트 보안 비밀 봉인됨",
   "identity.ssoPage.publicClient": "공개 클라이언트(PKCE)",
@@ -1060,7 +1182,8 @@ export default {
   "identity.ssoPage.setup": "설정 정보",
   "identity.ssoPage.setupOf": "{name} 설정 정보",
   "identity.ssoPage.setupTitle": "{name} 서비스 공급자 설정",
-  "identity.ssoPage.samlSetupLead": "이 서비스 공급자 값을 SAML 2.0 ID 공급자 콘솔에 복사하거나 메타데이터 XML을 가져오세요.",
+  "identity.ssoPage.samlSetupLead":
+    "이 서비스 공급자 값을 SAML 2.0 ID 공급자 콘솔에 복사하거나 메타데이터 XML을 가져오세요.",
   "identity.ssoPage.oidcSetupLead": "이 리디렉션 주소를 OpenID Connect ID 공급자에 등록하세요.",
   "identity.ssoPage.spEntityId": "SP 엔터티 ID",
   "identity.ssoPage.acsUrl": "어설션 소비자 서비스(ACS) URL",
@@ -1076,7 +1199,8 @@ export default {
   "identity.ssoPage.certificate": "IdP X.509 서명 인증서(PEM)",
   "identity.ssoPage.certKeepHint": "현재 인증서를 유지하려면 비워 두세요",
   "identity.ssoPage.enableNow": "이 공급자를 통한 로그인 사용 설정",
-  "identity.ssoPage.removeProviderNotice": "{name} 및 봉인된 클라이언트 보안 비밀이 삭제됩니다. 구성원은 더 이상 이 공급자로 로그인할 수 없습니다.",
+  "identity.ssoPage.removeProviderNotice":
+    "{name} 및 봉인된 클라이언트 보안 비밀이 삭제됩니다. 구성원은 더 이상 이 공급자로 로그인할 수 없습니다.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1212,19 @@ export default {
   "identity.agents.filterAll": "모든 활동",
   "identity.agents.filterPlaces": "회의 및 스페이스",
   "identity.scim.title": "SCIM 프로비저닝",
-  "identity.scim.lead": "SCIM 2.0으로 Okta, Microsoft Entra ID 또는 Google Cloud Identity에 연결하면 사용자, 부서, 그룹이 자동으로 프로비저닝되며 사용자가 비활성화되면 즉시 세션이 취소됩니다.",
+  "identity.scim.lead":
+    "SCIM 2.0으로 Okta, Microsoft Entra ID 또는 Google Cloud Identity에 연결하면 사용자, 부서, 그룹이 자동으로 프로비저닝되며 사용자가 비활성화되면 즉시 세션이 취소됩니다.",
   "identity.scim.endpointHeading": "SCIM 2.0 엔드포인트",
-  "identity.scim.endpointLead": "ID 공급자의 SCIM 2.0 프로비저닝 설정에서 이 기본 URL과 조직 전용 Bearer 토큰을 설정하세요.",
+  "identity.scim.endpointLead":
+    "ID 공급자의 SCIM 2.0 프로비저닝 설정에서 이 기본 URL과 조직 전용 Bearer 토큰을 설정하세요.",
   "identity.scim.baseUrlLabel": "SCIM 2.0 기본 URL",
-  "identity.scim.idpGuide": "지원하는 엔드포인트는 /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users(department, costCenter, employeeNumber, manager용 Enterprise User 확장 포함), /Groups입니다. Okta, Microsoft Entra ID, Google Cloud Identity와 호환됩니다.",
+  "identity.scim.idpGuide":
+    "지원하는 엔드포인트는 /ServiceProviderConfig, /Schemas, /ResourceTypes, /Users(department, costCenter, employeeNumber, manager용 Enterprise User 확장 포함), /Groups입니다. Okta, Microsoft Entra ID, Google Cloud Identity와 호환됩니다.",
   "identity.scim.copy": "복사",
   "identity.scim.copied": "복사됨",
   "identity.scim.tokensHeading": "Bearer 토큰",
-  "identity.scim.tokensLead": "각 토큰은 이 조직에만 연결되며 생성 시 한 번만 표시됩니다. 솔트를 추가한 SHA-256 해시만 저장됩니다.",
+  "identity.scim.tokensLead":
+    "각 토큰은 이 조직에만 연결되며 생성 시 한 번만 표시됩니다. 솔트를 추가한 SHA-256 해시만 저장됩니다.",
   "identity.scim.createToken": "SCIM 토큰 만들기",
   "identity.scim.none": "아직 SCIM Bearer 토큰이 없습니다.",
   "identity.scim.colName": "이름",
@@ -1117,16 +1245,20 @@ export default {
   "identity.scim.expiresDaysLabel": "유효 기간(일, 선택 사항)",
   "identity.scim.expiresDaysHint": "만료되지 않는 토큰을 만들려면 비워 두고, 만료일을 정하려면 1~730일을 입력하세요.",
   "identity.scim.issuedTitle": "{name}의 SCIM 토큰",
-  "identity.scim.issuedOnceWarning": "지금 이 Bearer 토큰을 복사하세요. 한 번만 표시되며 이 대화상자를 닫으면 다시 가져올 수 없습니다.",
+  "identity.scim.issuedOnceWarning":
+    "지금 이 Bearer 토큰을 복사하세요. 한 번만 표시되며 이 대화상자를 닫으면 다시 가져올 수 없습니다.",
   "identity.scim.bearerTokenLabel": "SCIM Bearer 토큰",
   "identity.scim.revokeTitle": "{name}을(를) 취소할까요?",
   "identity.scim.revokeNotice": "{name}을(를) 취소하면 이 토큰을 사용하는 모든 SCIM 2.0 요청이 즉시 차단됩니다.",
   "identity.scim.deptOwnershipHeading": "부서 트리 관리 권한",
-  "identity.scim.deptOwnershipLead": "유효한 SCIM 토큰이 있는 상태에서 이 설정을 켜면 수신된 SCIM 프로비저닝 데이터가 부서 트리의 기준이 되며 부서를 수동으로 생성, 수정, 이동 또는 보관할 수 없습니다.",
+  "identity.scim.deptOwnershipLead":
+    "유효한 SCIM 토큰이 있는 상태에서 이 설정을 켜면 수신된 SCIM 프로비저닝 데이터가 부서 트리의 기준이 되며 부서를 수동으로 생성, 수정, 이동 또는 보관할 수 없습니다.",
   "identity.scim.ownsDepartmentTreeLabel": "SCIM으로 부서 트리 관리",
-  "identity.scim.ownsDepartmentTreeNeedsToken": "아래에서 유효한 SCIM Bearer 토큰을 하나 이상 설정하면 잠금이 적용됩니다.",
+  "identity.scim.ownsDepartmentTreeNeedsToken":
+    "아래에서 유효한 SCIM Bearer 토큰을 하나 이상 설정하면 잠금이 적용됩니다.",
   "identity.agents.tab.pending": "확인 대기 중인 변경사항",
-  "identity.agents.pending.lead": "외부 에이전트 또는 워크스페이스 에이전트가 준비한 변경사항입니다. 검토하고 확인하면 적용됩니다.",
+  "identity.agents.pending.lead":
+    "외부 에이전트 또는 워크스페이스 에이전트가 준비한 변경사항입니다. 검토하고 확인하면 적용됩니다.",
   "identity.agents.pending.empty": "검토 대기 중인 변경사항이 없습니다.",
   "identity.agents.pending.viewDetails": "세부정보 보기",
   "identity.agents.pending.hideDetails": "세부정보 숨기기",
@@ -1136,7 +1268,8 @@ export default {
   "identity.agents.pending.undo": "실행취소",
   "identity.agents.pending.openToConfirm": "이 변경사항을 확인하려면 먼저 세부정보를 여세요.",
   "identity.agents.pending.cannotUndo": "확인 후에는 실행취소할 수 없습니다.",
-  "identity.agents.pending.conflict": "이 변경사항을 준비한 이후 파일이 수정되었습니다. 확인하기 전에 세부정보를 검토하세요.",
+  "identity.agents.pending.conflict":
+    "이 변경사항을 준비한 이후 파일이 수정되었습니다. 확인하기 전에 세부정보를 검토하세요.",
   "identity.agents.pending.confirmedNotice": "변경사항이 확인되어 적용되었습니다.",
   "identity.agents.pending.discardedNotice": "대기 중인 변경사항을 삭제했습니다.",
   "identity.agents.pending.undoneNotice": "변경사항을 실행취소했습니다.",
@@ -1159,7 +1292,8 @@ export default {
   "identity.admin.identity.sso.name": "싱글 사인온",
   "identity.admin.identity.scim.name": "SCIM 프로비저닝",
   "identity.setup.administrator.title": "관리자 및 조직",
-  "identity.setup.administrator.description": "워크스페이스 관리자와 로그인 방법, 조직 이름, 언어, 형식, 시간대를 설정합니다.",
+  "identity.setup.administrator.description":
+    "워크스페이스 관리자와 로그인 방법, 조직 이름, 언어, 형식, 시간대를 설정합니다.",
   "identity.platformSetup.choose": "플랫폼 선택",
   "identity.platformSetup.createApp": "앱 만들기",
   "identity.platformSetup.enterCredentials": "자격 증명 입력",
@@ -1167,20 +1301,28 @@ export default {
   "identity.platformSetup.progress": "봇 설정 진행 상황",
   "identity.platformSetup.prepare": "{platform} 연결 전 준비",
   "identity.platformSetup.workspace": "앱을 설치하거나 승인을 요청할 수 있는 워크스페이스를 선택하세요.",
-  "identity.platformSetup.slackPrepare": "먼저 여기에서 구성을 생성하세요. 다음 단계에서 매니페스트를 사용해 Slack 앱을 만들거나 기존 앱을 업데이트합니다.",
-  "identity.platformSetup.feishuPrepare": "Credentials & Basic Info에서 App ID와 App Secret을 찾은 뒤 다음 단계에서 입력하세요.",
-  "identity.platformSetup.network": "아웃바운드 HTTPS 및 WebSocket 액세스가 가능한 워커를 실행 상태로 유지하세요. 구성원도 워크스페이스 URL을 열 수 있어야 합니다.",
+  "identity.platformSetup.slackPrepare":
+    "먼저 여기에서 구성을 생성하세요. 다음 단계에서 매니페스트를 사용해 Slack 앱을 만들거나 기존 앱을 업데이트합니다.",
+  "identity.platformSetup.feishuPrepare":
+    "Credentials & Basic Info에서 App ID와 App Secret을 찾은 뒤 다음 단계에서 입력하세요.",
+  "identity.platformSetup.network":
+    "아웃바운드 HTTPS 및 WebSocket 액세스가 가능한 워커를 실행 상태로 유지하세요. 구성원도 워크스페이스 URL을 열 수 있어야 합니다.",
   "identity.platformSetup.callbackHelp": "플랫폼이 공개 HTTPS 엔드포인트에 연결할 수 있는 경우 선택하세요.",
   "identity.platformSetup.import": "Slack으로 가져오기",
-  "identity.platformSetup.slackKeys": "앱을 설치한 후 OAuth & Permissions에서 Bot User OAuth Token(xoxb-)을 가져오세요.",
-  "identity.platformSetup.feishuKeys": "동일한 커스텀 앱의 Credentials & Basic Info에서 App ID와 App Secret을 복사하세요.",
-  "identity.platformSetup.secretHint": "필수 자격 증명이 모두 입력된 상태에서 저장하면 봇 신원을 확인합니다. 저장된 비밀 값은 다시 표시되지 않습니다.",
+  "identity.platformSetup.slackKeys":
+    "앱을 설치한 후 OAuth & Permissions에서 Bot User OAuth Token(xoxb-)을 가져오세요.",
+  "identity.platformSetup.feishuKeys":
+    "동일한 커스텀 앱의 Credentials & Basic Info에서 App ID와 App Secret을 복사하세요.",
+  "identity.platformSetup.secretHint":
+    "필수 자격 증명이 모두 입력된 상태에서 저장하면 봇 신원을 확인합니다. 저장된 비밀 값은 다시 표시되지 않습니다.",
   "identity.platformSetup.apply": "권한 요청",
-  "identity.platformSetup.applyHint": "Permissions에서 테넌트 권한을 선택하고 아래 코드를 각각 검색해 추가하세요. 필요한 경우 승인을 요청하세요.",
+  "identity.platformSetup.applyHint":
+    "Permissions에서 테넌트 권한을 선택하고 아래 코드를 각각 검색해 추가하세요. 필요한 경우 승인을 요청하세요.",
   "identity.platformSetup.tenantScopes": "테넌트 권한({count})",
   "identity.platformSetup.botScopes": "봇 토큰 범위({count})",
   "identity.platformSetup.events": "이벤트 구독",
-  "identity.platformSetup.slackEvents": "Event Subscriptions에서 이벤트를 활성화하고 Subscribe to bot events를 확인한 뒤 Socket Mode를 켜 둔 상태로 유지하세요.",
+  "identity.platformSetup.slackEvents":
+    "Event Subscriptions에서 이벤트를 활성화하고 Subscribe to bot events를 확인한 뒤 Socket Mode를 켜 둔 상태로 유지하세요.",
   "identity.platformSetup.viewManifest": "구성 JSON 보기",
   "identity.platformSetup.mentions": "봇 멘션 읽기",
   "identity.platformSetup.direct": "봇에게 직접 보낸 메시지 읽기",
@@ -1198,49 +1340,68 @@ export default {
   "identity.platformSetup.checkedAt": "상태 확인 시각: {time}",
   "identity.platformSetup.checking": "확인 중…",
   "identity.platformSetup.confirm": "이벤트 수신 확인",
-  "identity.platformSetup.worker": "워커를 기다리는 중입니다. 위의 연결 상태를 확인하고 문제를 해결한 후 새로고침하세요.",
-  "identity.platformSetup.verifyAddress": "플랫폼에서 이 요청 URL을 확인하기를 기다리는 중입니다. 개발자 콘솔에 URL을 저장하세요.",
-  "identity.platformSetup.transportReady": "연결이 확인되었습니다. 이벤트 구독을 점검한 다음 앱에서 메시지를 테스트하세요.",
+  "identity.platformSetup.worker":
+    "워커를 기다리는 중입니다. 위의 연결 상태를 확인하고 문제를 해결한 후 새로고침하세요.",
+  "identity.platformSetup.verifyAddress":
+    "플랫폼에서 이 요청 URL을 확인하기를 기다리는 중입니다. 개발자 콘솔에 URL을 저장하세요.",
+  "identity.platformSetup.transportReady":
+    "연결이 확인되었습니다. 이벤트 구독을 점검한 다음 앱에서 메시지를 테스트하세요.",
   "identity.platformSetup.manual": "채팅 앱에서 답장을 확인하세요. 이 페이지에서는 테스트 메시지를 보내지 않습니다.",
   "identity.platformSetup.testInvite": "{app}에 직접 메시지를 보내거나 내부 그룹에 초대해 @멘션하세요.",
-  "identity.platformSetup.testLink": "처음 사용할 때는 나에게만 보이는 비공개 링크를 열어 워크스페이스에 로그인하고 답장을 허용하세요.",
-  "identity.platformSetup.testReply": "메시지를 하나 더 보내 답장을 확인하세요. 워크스페이스 데이터를 기반으로 한 답변은 내가 공유하기 전까지 비공개로 유지됩니다.",
-  "identity.platformSetup.testHelp": "링크가 오지 않나요? 앱 사용 대상과 이벤트 설정을 확인하세요. 연결 후에도 답장이 없나요? 워크스페이스의 채팅 모델을 확인하세요.",
+  "identity.platformSetup.testLink":
+    "처음 사용할 때는 나에게만 보이는 비공개 링크를 열어 워크스페이스에 로그인하고 답장을 허용하세요.",
+  "identity.platformSetup.testReply":
+    "메시지를 하나 더 보내 답장을 확인하세요. 워크스페이스 데이터를 기반으로 한 답변은 내가 공유하기 전까지 비공개로 유지됩니다.",
+  "identity.platformSetup.testHelp":
+    "링크가 오지 않나요? 앱 사용 대상과 이벤트 설정을 확인하세요. 연결 후에도 답장이 없나요? 워크스페이스의 채팅 모델을 확인하세요.",
   "identity.platformSetup.details": "기능 및 자격 증명",
   "identity.platformSetup.both": "장기 연결 또는 HTTPS 콜백",
   "identity.platformSetup.transport": "연결 방식",
   "identity.platformSetup.socket": "장기 연결",
   "identity.platformSetup.callback": "HTTPS 콜백",
   "identity.platformSetup.socketHint": "사설 네트워크에 권장됩니다. 공개 콜백 URL이 필요하지 않습니다.",
-  "identity.platformSetup.callbackHint": "구성을 생성하기 전에 WORKSPACE_URL을 워크스페이스의 공개 HTTPS 주소로 설정하세요.",
+  "identity.platformSetup.callbackHint":
+    "구성을 생성하기 전에 WORKSPACE_URL을 워크스페이스의 공개 HTTPS 주소로 설정하세요.",
   "identity.platformSetup.change": "연결 방식 변경",
-  "identity.platformSetup.switchNote": "현재 연결을 중지하고 해당 방식 전용 자격 증명을 지웁니다. 공통 자격 증명과 연결된 계정은 유지됩니다. 플랫폼의 앱 설정도 함께 업데이트하세요.",
+  "identity.platformSetup.switchNote":
+    "현재 연결을 중지하고 해당 방식 전용 자격 증명을 지웁니다. 공통 자격 증명과 연결된 계정은 유지됩니다. 플랫폼의 앱 설정도 함께 업데이트하세요.",
   "identity.platformSetup.connecting": "연결 대기 중",
   "identity.platformSetup.console": "{platform} 개발자 콘솔 열기",
   "identity.platformSetup.teamHint": "브라우저에서 Slack을 열고 app.slack.com/client/T…/C…에서 T… 부분을 복사하세요.",
-  "identity.platformSetup.slackApp": "Create New App → From a manifest를 선택하고 해당 워크스페이스를 지정한 뒤 JSON을 붙여넣으세요. 기존 앱은 App Manifest를 업데이트하세요.",
-  "identity.platformSetup.slackSocket": "Socket Mode를 활성화하세요. Basic Information → App-Level Tokens에서 이 범위로 토큰을 생성하세요.",
-  "identity.platformSetup.slackCallback": "Socket Mode를 비활성화하세요. Event Subscriptions에서 요청 URL을 확인하기 전에 먼저 여기에 Basic Information의 Signing Secret을 저장하세요.",
-  "identity.platformSetup.slackInstall": "봇 권한을 검토한 후 앱을 설치하거나 다시 설치하세요. 승인이 필요하면 Slack 관리자에게 요청하세요.",
+  "identity.platformSetup.slackApp":
+    "Create New App → From a manifest를 선택하고 해당 워크스페이스를 지정한 뒤 JSON을 붙여넣으세요. 기존 앱은 App Manifest를 업데이트하세요.",
+  "identity.platformSetup.slackSocket":
+    "Socket Mode를 활성화하세요. Basic Information → App-Level Tokens에서 이 범위로 토큰을 생성하세요.",
+  "identity.platformSetup.slackCallback":
+    "Socket Mode를 비활성화하세요. Event Subscriptions에서 요청 URL을 확인하기 전에 먼저 여기에 Basic Information의 Signing Secret을 저장하세요.",
+  "identity.platformSetup.slackInstall":
+    "봇 권한을 검토한 후 앱을 설치하거나 다시 설치하세요. 승인이 필요하면 Slack 관리자에게 요청하세요.",
   "identity.platformSetup.feishuApp": "개발자 콘솔에서 커스텀 앱을 만드세요. Add features에서 Bot을 활성화하세요.",
   "identity.platformSetup.feishuSubscribe": "Events & Callbacks에서 장기 연결을 선택하고 이 이벤트들을 추가하세요.",
-  "identity.platformSetup.feishuSocket": "OWS에 연결되면 Events & Callbacks로 이동해 장기 연결을 선택하고 이 이벤트들을 추가하세요.",
-  "identity.platformSetup.feishuCallback": "먼저 여기에 Verification Token과 Encrypt Key를 저장하세요. 그다음 Events & Callbacks에서 생성된 요청 URL을 입력하고 이 이벤트들을 추가하세요.",
+  "identity.platformSetup.feishuSocket":
+    "OWS에 연결되면 Events & Callbacks로 이동해 장기 연결을 선택하고 이 이벤트들을 추가하세요.",
+  "identity.platformSetup.feishuCallback":
+    "먼저 여기에 Verification Token과 Encrypt Key를 저장하세요. 그다음 Events & Callbacks에서 생성된 요청 URL을 입력하고 이 이벤트들을 추가하세요.",
   "identity.platformSetup.feishuInstall": "버전을 만들고 앱 사용 대상을 설정한 후 게시 승인을 요청하세요.",
   "identity.platformSetup.tryBot": "채팅에서 테스트",
   "identity.platformSetup.reference": "권한 및 이벤트 확인(봇 범위 {count}개)",
-  "identity.platformSetup.checkCredentials": "앱 및 봇 자격 증명이 선택한 워크스페이스에 속하는지 확인하고 다시 시도하세요.",
+  "identity.platformSetup.checkCredentials":
+    "앱 및 봇 자격 증명이 선택한 워크스페이스에 속하는지 확인하고 다시 시도하세요.",
   "identity.platformCredential.slack.appToken": "앱 수준 토큰(xapp-)",
   "identity.platformLink.accounts": "연결된 채팅 계정",
-  "identity.platformLink.start": "계정을 연결하려면 조직의 봇에게 직접 메시지를 보내거나 내부 채널에서 멘션하세요. 나에게만 전송된 일회용 링크를 여세요. 만료되었다면 봇에게 다시 요청하세요.",
+  "identity.platformLink.start":
+    "계정을 연결하려면 조직의 봇에게 직접 메시지를 보내거나 내부 채널에서 멘션하세요. 나에게만 전송된 일회용 링크를 여세요. 만료되었다면 봇에게 다시 요청하세요.",
   "identity.platformLink.remove": "연결 해제",
-  "identity.platformLink.stop": "이 채팅 계정은 더 이상 내 에이전트에 액세스할 수 없습니다. 다시 연결하려면 봇을 다시 멘션하세요.",
+  "identity.platformLink.stop":
+    "이 채팅 계정은 더 이상 내 에이전트에 액세스할 수 없습니다. 다시 연결하려면 봇을 다시 멘션하세요.",
   "identity.platformLink.confirmRemove": "연결 해제 확인",
-  "identity.platformLink.privacy": "봇이 내 다이렉트 메시지와 그룹 멘션에 답장할 수 있도록 허용합니다. 내 에이전트는 내 워크스페이스 권한을 사용합니다. 워크스페이스 데이터를 기반으로 한 답변은 내가 공유를 선택하기 전까지 비공개로 유지됩니다.",
-  "identity.platformLink.next": "요청을 다시 보내세요. 그룹에서는 매번 봇을 멘션해야 합니다. 비공개 작업 링크를 사용해 작업을 검토하거나 답변을 공유할 수 있습니다.",
+  "identity.platformLink.privacy":
+    "봇이 내 다이렉트 메시지와 그룹 멘션에 답장할 수 있도록 허용합니다. 내 에이전트는 내 워크스페이스 권한을 사용합니다. 워크스페이스 데이터를 기반으로 한 답변은 내가 공유를 선택하기 전까지 비공개로 유지됩니다.",
+  "identity.platformLink.next":
+    "요청을 다시 보내세요. 그룹에서는 매번 봇을 멘션해야 합니다. 비공개 작업 링크를 사용해 작업을 검토하거나 답변을 공유할 수 있습니다.",
   "identity.platformLink.manage": "내 에이전트에서 채팅 계정 관리",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "이 답변을 비공개로 유지했습니다.",
   "identity.platformTask.review": "공유 전 검토",
-  "identity.platformTask.keep": "비공개로 유지"
+  "identity.platformTask.keep": "비공개로 유지",
 };

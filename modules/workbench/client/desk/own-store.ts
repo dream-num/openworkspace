@@ -6,7 +6,13 @@
  */
 import type { Tones } from "./own";
 
-export interface Kept { file: string; version: number; image: Blob; blur: string; tones: Tones }
+export interface Kept {
+  file: string;
+  version: number;
+  image: Blob;
+  blur: string;
+  tones: Tones;
+}
 
 /** Whose picture is kept, so that a page without one need not open the store. The manifest reads it too. */
 export const KEPT = "open-workspace.workbench.picture";
@@ -15,7 +21,9 @@ const [STORE, ONLY] = ["pictures", "desk"];
 async function access<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open("open-workspace-workbench", 1);
-    request.onupgradeneeded = () => { request.result.createObjectStore(STORE); };
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(STORE);
+    };
     request.onerror = () => reject(request.error);
     request.onsuccess = () => resolve(request.result);
   });
@@ -34,22 +42,28 @@ async function access<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) 
 export async function keptPicture(scope: string, file: string, version: number): Promise<Kept | undefined> {
   try {
     if (localStorage.getItem(KEPT) !== scope) return;
-    const kept: Kept | undefined = await access("readonly", store => store.get(ONLY));
+    const kept: Kept | undefined = await access("readonly", (store) => store.get(ONLY));
     return kept?.file === file && kept.version === version ? kept : undefined;
-  } catch { /* Storage is off: the picture is read again. */ }
+  } catch {
+    /* Storage is off: the picture is read again. */
+  }
 }
 
 export async function keepPicture(scope: string, picture: Kept) {
   try {
     localStorage.setItem(KEPT, scope);
-    await access("readwrite", store => store.put(picture, ONLY));
-  } catch { /* Storage is off or full: the picture is read again next time. */ }
+    await access("readwrite", (store) => store.put(picture, ONLY));
+  } catch {
+    /* Storage is off or full: the picture is read again next time. */
+  }
 }
 
 export async function dropPicture() {
   try {
     if (localStorage.getItem(KEPT) === null) return;
-    await access("readwrite", store => store.delete(ONLY));
+    await access("readwrite", (store) => store.delete(ONLY));
     localStorage.removeItem(KEPT);
-  } catch { /* Nothing was kept. */ }
+  } catch {
+    /* Nothing was kept. */
+  }
 }

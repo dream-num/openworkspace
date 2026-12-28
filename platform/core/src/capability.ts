@@ -15,7 +15,8 @@ export type JsonSchema = { [keyword: string]: unknown };
 export type Channel = "http" | "mcp" | "cli" | "automation";
 
 /** Modules use dotted noun/verb IDs. Spec-defined names include knowledge.search/answer, admin.me/whoCan/context.explainSetting/featureSuites.list/set, authorization.review.byPerson/bySubject, copilot.feedbackRequest.*, calendar.externalAccount.*, automation.externalRef.*, automation.driver.reportHandover, automation.health.*, automation.outsideAgents.telemetry.*, projects.project.approval.start, and models.process.standards.listImports. */
-export const CAPABILITY_ID = /^(?:knowledge\.(?:search|answer)|admin\.(?:me|whoCan|context\.explainSetting|featureSuites\.(?:list|set))|authorization\.review\.(?:byPerson|bySubject)|authorization\.decisionRights\.(?:list|get|upsert|delete|exportCsv|importCsv|delegation\.(?:grant|list|revoke))|copilot\.feedbackRequest\.(?:create|list|get|stop|next|dismiss)|calendar\.externalAccount\.(?:list|connect|update|disconnect|sync)|automation\.(?:externalRef\.(?:upsert|get|list|refreshStatus|resolveAnchor)|driver\.reportHandover|health\.(?:get|list|configureSteward|recordObservation|probe|resetBreaker)|outsideAgents\.telemetry\.(?:record|summary))|projects\.(?:recommend|decide|rights\.whoDecides|agent\.listUnreviewed|precedent\.exceptionCount|outcome\.(?:recordStep|withdrawStep)|type\.seedStarters|review\.triggerDue|time\.(?:checkDue|linkTask)|policy\.(?:createDraft|updateDraft|approveAndLock|inForce|markOpened|pinToDecision|recordException|listPins|answerForDate))|models\.learning\.datasets\.decisionTraces\.(?:preview|export)|models\.process\.standards\.listImports|[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*){2,})$/;
+export const CAPABILITY_ID =
+  /^(?:knowledge\.(?:search|answer)|admin\.(?:me|whoCan|context\.explainSetting|featureSuites\.(?:list|set))|authorization\.review\.(?:byPerson|bySubject)|authorization\.decisionRights\.(?:list|get|upsert|delete|exportCsv|importCsv|delegation\.(?:grant|list|revoke))|copilot\.feedbackRequest\.(?:create|list|get|stop|next|dismiss)|calendar\.externalAccount\.(?:list|connect|update|disconnect|sync)|automation\.(?:externalRef\.(?:upsert|get|list|refreshStatus|resolveAnchor)|driver\.reportHandover|health\.(?:get|list|configureSteward|recordObservation|probe|resetBreaker)|outsideAgents\.telemetry\.(?:record|summary))|projects\.(?:recommend|decide|rights\.whoDecides|agent\.listUnreviewed|precedent\.exceptionCount|outcome\.(?:recordStep|withdrawStep)|type\.seedStarters|review\.triggerDue|time\.(?:checkDue|linkTask)|policy\.(?:createDraft|updateDraft|approveAndLock|inForce|markOpened|pinToDecision|recordException|listPins|answerForDate))|models\.learning\.datasets\.decisionTraces\.(?:preview|export)|models\.process\.standards\.listImports|[a-z][a-z0-9]*(?:\.[a-z][a-z0-9]*){2,})$/;
 
 /** The module's description of one grantable act. Undo names the capability that reverses it. */
 export interface CapabilityAct {
@@ -34,14 +35,20 @@ export interface CapabilityAct {
   unless?: string;
 }
 export const capabilityActsSchema = {
-  type: "array", minItems: 1,
+  type: "array",
+  minItems: 1,
   items: {
-    type: "object", additionalProperties: false, required: ["act", "resource"],
+    type: "object",
+    additionalProperties: false,
+    required: ["act", "resource"],
     properties: {
-      act: { type: "string", minLength: 1, pattern: "\\S" }, resource: { type: "string", minLength: 1, pattern: "\\S" },
+      act: { type: "string", minLength: 1, pattern: "\\S" },
+      resource: { type: "string", minLength: 1, pattern: "\\S" },
       target: { type: "string" },
       reaches: { type: "array", uniqueItems: true, items: { enum: ["people", "outside"] } },
-      undo: { type: "string", pattern: CAPABILITY_ID.source }, when: { type: "string" }, unless: { type: "string" },
+      undo: { type: "string", pattern: CAPABILITY_ID.source },
+      when: { type: "string" },
+      unless: { type: "string" },
     },
   },
 };
@@ -50,9 +57,11 @@ export const capabilityActsSchema = {
 export function actConditionProblems(acts: readonly CapabilityAct[], input: JsonSchema): string[] {
   const declared = (name: string | undefined) => name === undefined || Object.hasOwn(input?.properties ?? {}, name);
   return acts.flatMap(({ when, unless }) => [
-    ...declared(when) ? [] : [`acts.when "${when}" must name a declared input property`],
-    ...declared(unless) ? [] : [`acts.unless "${unless}" must name a declared input property`],
-    ...when !== undefined && when === unless ? [`acts.when and acts.unless cannot name the same property "${when}"`] : [],
+    ...(declared(when) ? [] : [`acts.when "${when}" must name a declared input property`]),
+    ...(declared(unless) ? [] : [`acts.unless "${unless}" must name a declared input property`]),
+    ...(when !== undefined && when === unless
+      ? [`acts.when and acts.unless cannot name the same property "${when}"`]
+      : []),
   ]);
 }
 
@@ -60,11 +69,18 @@ function allowsOnlyStrings(schema: unknown): boolean {
   if (!schema || typeof schema !== "object") return false;
   const field = schema as JsonSchema;
   const type = field.type;
-  if (field.nullable !== true && (type === "string" || (Array.isArray(type) && type.length === 1 && type[0] === "string"))) return true;
+  if (
+    field.nullable !== true &&
+    (type === "string" || (Array.isArray(type) && type.length === 1 && type[0] === "string"))
+  )
+    return true;
   if (typeof field.const === "string") return true;
-  if (Array.isArray(field.enum) && field.enum.length > 0 && field.enum.every(value => typeof value === "string")) return true;
+  if (Array.isArray(field.enum) && field.enum.length > 0 && field.enum.every((value) => typeof value === "string"))
+    return true;
   if (Array.isArray(field.allOf) && field.allOf.some(allowsOnlyStrings)) return true;
-  return [field.anyOf, field.oneOf].some(branches => Array.isArray(branches) && branches.length > 0 && branches.every(allowsOnlyStrings));
+  return [field.anyOf, field.oneOf].some(
+    (branches) => Array.isArray(branches) && branches.length > 0 && branches.every(allowsOnlyStrings),
+  );
 }
 
 export function actTargetProblems(acts: readonly CapabilityAct[], input: JsonSchema): string[] {
@@ -97,11 +113,21 @@ export function actConditionKey(act: Pick<CapabilityAct, "when" | "unless">): st
   return act.when ?? (act.unless === undefined ? undefined : "!" + act.unless);
 }
 
-export function selectCapabilityActs(acts: readonly CapabilityAct[] | undefined, input: Readonly<Record<string, unknown>>): CapabilityAct[] {
-  return (acts ?? []).filter(({ when, unless }) => (when === undefined || actConditionGiven(input, when)) && (unless === undefined || !actConditionNames(input, unless)));
+export function selectCapabilityActs(
+  acts: readonly CapabilityAct[] | undefined,
+  input: Readonly<Record<string, unknown>>,
+): CapabilityAct[] {
+  return (acts ?? []).filter(
+    ({ when, unless }) =>
+      (when === undefined || actConditionGiven(input, when)) &&
+      (unless === undefined || !actConditionNames(input, unless)),
+  );
 }
 
-export function capabilityActTargets(acts: readonly CapabilityAct[], input: Readonly<Record<string, unknown>>): { act: string; resource: string; id?: string }[] {
+export function capabilityActTargets(
+  acts: readonly CapabilityAct[],
+  input: Readonly<Record<string, unknown>>,
+): { act: string; resource: string; id?: string }[] {
   return acts.map(({ act, resource, target }) => {
     const id = target !== undefined && Object.hasOwn(input, target) ? input[target] : undefined;
     return typeof id === "string" && id.length > 0 ? { act, resource, id } : { act, resource };
@@ -192,7 +218,8 @@ export interface CatalogEntry extends CapabilityDefinition {
  */
 export const administrationLeftOut = {
   mcp: "Administration reaches MCP clients only where the organization's administrators opened it to apps (decision 0024); there it is listed as a tool.",
-  automation: "Administration is not a step of flows: it is served over HTTP to Admin, and over MCP where an organization opens it (decision 0024).",
+  automation:
+    "Administration is not a step of flows: it is served over HTTP to Admin, and over MCP where an organization opens it (decision 0024).",
 } as const satisfies Partial<Record<Channel, string>>;
 
 /** The name of a capability as an MCP tool. Some clients take only letters, digits, `_` and `-` in a tool's name. */

@@ -8,28 +8,53 @@ type Sender = NonNullable<NotificationView["personalAgent"]>;
 
 /** A request that reached the person their own agent acts for. A human decision on it has a different sender. */
 function asking(entry: StoredNotification) {
-  return entry.app === "requests" && entry.category === "request" && entry.title.id === "notifications.request.asked"
-    && entry.actor?.id === entry.user && entry.resource?.type === REQUEST_RESOURCE && entry.key.startsWith(`request:${entry.resource.id}:stage:`);
+  return (
+    entry.app === "requests" &&
+    entry.category === "request" &&
+    entry.title.id === "notifications.request.asked" &&
+    entry.actor?.id === entry.user &&
+    entry.resource?.type === REQUEST_RESOURCE &&
+    entry.key.startsWith(`request:${entry.resource.id}:stage:`)
+  );
 }
 
 function stateOf(entry: StoredNotification): Sender["state"] | undefined {
   if (asking(entry)) return "waiting";
   if (entry.actor) return;
-  if (entry.app === "todos" && entry.category === "assignment" && entry.title.id === "todos.notify.draft"
-    && entry.resource?.type === "todos.item" && entry.key.startsWith(`todos:${entry.resource.id}:draft:`)) return "waiting";
+  if (
+    entry.app === "todos" &&
+    entry.category === "assignment" &&
+    entry.title.id === "todos.notify.draft" &&
+    entry.resource?.type === "todos.item" &&
+    entry.key.startsWith(`todos:${entry.resource.id}:draft:`)
+  )
+    return "waiting";
   if (entry.app !== "copilot") return;
-  if (entry.category === "reminder" && entry.title.id.startsWith("copilot.notify.failure.") && entry.key.startsWith("copilot.failure:")) return "blocked";
-  if (entry.category === "message" && entry.title.id.startsWith("copilot.notify.conversation.")
-    && entry.key.startsWith(`copilot.private:${entry.user}:`) && (entry.link === "/#/chat/agent"
-      || entry.link === "/#/notifications?source=copilot" && entry.resource?.type === "copilot.notice")) {
+  if (
+    entry.category === "reminder" &&
+    entry.title.id.startsWith("copilot.notify.failure.") &&
+    entry.key.startsWith("copilot.failure:")
+  )
+    return "blocked";
+  if (
+    entry.category === "message" &&
+    entry.title.id.startsWith("copilot.notify.conversation.") &&
+    entry.key.startsWith(`copilot.private:${entry.user}:`) &&
+    (entry.link === "/#/chat/agent" ||
+      (entry.link === "/#/notifications?source=copilot" && entry.resource?.type === "copilot.notice"))
+  ) {
     return entry.title.id === "copilot.notify.conversation.work" ? "done" : "waiting";
   }
 }
 
 /** All rows belong to the same inbox. Read its agent once, and resolve older approval senders in one batch. */
-export async function personalSenders(entries: StoredNotification[], identity?: InsideAgentFeed["identity"], requests?: Pick<Requests, "fromPersonalAgent">) {
+export async function personalSenders(
+  entries: StoredNotification[],
+  identity?: InsideAgentFeed["identity"],
+  requests?: Pick<Requests, "fromPersonalAgent">,
+) {
   const senders = new Map<string, Sender>();
-  const candidates = entries.flatMap(entry => {
+  const candidates = entries.flatMap((entry) => {
     const state = stateOf(entry);
     return state ? [{ entry, state }] : [];
   });
@@ -37,8 +62,12 @@ export async function personalSenders(entries: StoredNotification[], identity?: 
   const { workspace, user } = candidates[0].entry;
   const agent = await identity(workspace, user);
   if (!agent) return senders;
-  const legacy = candidates.flatMap(({ entry }) => asking(entry) && entry.title.params?.client === undefined ? [entry.resource!.id] : []);
-  const owned = new Set(legacy.length && requests ? await requests.fromPersonalAgent(workspace, user, agent.id, [...new Set(legacy)]) : []);
+  const legacy = candidates.flatMap(({ entry }) =>
+    asking(entry) && entry.title.params?.client === undefined ? [entry.resource!.id] : [],
+  );
+  const owned = new Set(
+    legacy.length && requests ? await requests.fromPersonalAgent(workspace, user, agent.id, [...new Set(legacy)]) : [],
+  );
   for (const { entry, state } of candidates) {
     if (asking(entry)) {
       const client = entry.title.params?.client;

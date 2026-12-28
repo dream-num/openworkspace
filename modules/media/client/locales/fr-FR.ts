@@ -10,28 +10,36 @@ export default {
   "images.change.background.working": "Suppression de l’arrière-plan…",
   "images.change.cancel": "Annuler",
   "images.change.cancelling": "Annulation…",
-  "images.change.conflict": "L’image a été enregistrée ailleurs pendant le traitement. Aucune modification n’a été appliquée. Réessayez.",
+  "images.change.conflict":
+    "L’image a été enregistrée ailleurs pendant le traitement. Aucune modification n’a été appliquée. Réessayez.",
   "images.change.dismiss": "Fermer",
   "images.change.failed": "Impossible de modifier l’image. Réessayez.",
   "images.change.prompt": "Décrivez la modification à apporter à l’image",
   "images.change.prompt.area": "Décrivez la modification à apporter à la sélection",
   "images.change.prompt.working": "Modification de l’image…",
   "images.change.send": "Modifier l’image",
-  "images.change.sent": "Le modèle d’image de votre organisation reçoit l’image telle qu’elle est affichée, sans les parties recadrées.",
+  "images.change.sent":
+    "Le modèle d’image de votre organisation reçoit l’image telle qu’elle est affichée, sans les parties recadrées.",
   "images.change.text": "Texte",
   "images.change.text.working": "Modification du texte…",
   "images.change.title": "Modifier l’image avec l’IA",
   "images.change.unread": "Impossible de lire l’image. Réessayez.",
-  "images.change.unusable": "La réponse du modèle était inutilisable. Aucune modification n’a été appliquée. Réessayez.",
-  "images.import.animated": "Les images animées ne sont pas modifiables ici, car seule la première image serait conservée.",
+  "images.change.unusable":
+    "La réponse du modèle était inutilisable. Aucune modification n’a été appliquée. Réessayez.",
+  "images.import.animated":
+    "Les images animées ne sont pas modifiables ici, car seule la première image serait conservée.",
   "images.import.bytes": "Sans serveur d’espace de travail, la taille des images modifiables est limitée à 24 Mo.",
   "images.import.decode": "Impossible de lire cette image.",
-  "images.import.heic": "Cet espace ne peut pas lire les images HEIC. Un administrateur peut ajouter un lecteur. Vous pouvez aussi enregistrer l’image en JPEG ou PNG et l’importer.",
+  "images.import.heic":
+    "Cet espace ne peut pas lire les images HEIC. Un administrateur peut ajouter un lecteur. Vous pouvez aussi enregistrer l’image en JPEG ou PNG et l’importer.",
   "images.import.large": "Cette image est trop volumineuse pour être modifiée ici.",
-  "images.import.pages": "Les fichiers TIFF multipages ne sont pas modifiables ici, car seule la première page serait conservée.",
-  "images.import.renderer": "La modification d’un TIFF nécessite le service d’images, absent de cet espace. Un administrateur peut le configurer.",
+  "images.import.pages":
+    "Les fichiers TIFF multipages ne sont pas modifiables ici, car seule la première page serait conservée.",
+  "images.import.renderer":
+    "La modification d’un TIFF nécessite le service d’images, absent de cet espace. Un administrateur peut le configurer.",
   "images.import.time": "La lecture de cette image nécessite trop de temps ou de mémoire.",
-  "images.import.type": "Ce type d’image ne peut pas être modifié ici. L’éditeur ouvre les images PNG, JPEG, WebP, BMP, AVIF, SVG et TIFF.",
+  "images.import.type":
+    "Ce type d’image ne peut pas être modifié ici. L’éditeur ouvre les images PNG, JPEG, WebP, BMP, AVIF, SVG et TIFF.",
   "images.kind.image.label": "Image",
   "images.kind.image.plural": "Images",
   "images.kind.image.title": "Image sans titre",
@@ -78,5 +86,5 @@ export default {
   "images.transform.subtitle": "Ajuster le cadre",
   "images.transform.title": "Transformer",
   "images.transform.turn": "Pivoter de 90° vers la gauche",
-  "images.unreadable": "Impossible d’afficher ce fichier. Il ne contient pas d’image créée avec cet éditeur."
+  "images.unreadable": "Impossible d’afficher ce fichier. Il ne contient pas d’image créée avec cet éditeur.",
 };

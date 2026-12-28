@@ -1,12 +1,30 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
-  animated, changedDocument, checkedTransform, fits, identity, IMAGE_VERSION, imageDocument, isInline, largest, limit, outputSize, partDocument, resetDocument, shrunk, sniffed,
-  turned, turnedSize, upgraded, wholeFrame,
+  animated,
+  changedDocument,
+  checkedTransform,
+  fits,
+  identity,
+  IMAGE_VERSION,
+  imageDocument,
+  isInline,
+  largest,
+  limit,
+  outputSize,
+  partDocument,
+  resetDocument,
+  shrunk,
+  sniffed,
+  turned,
+  turnedSize,
+  upgraded,
+  wholeFrame,
 } from "./image.ts";
 
 const wide = { width: 1600, height: 1000 };
-const near = (actual: number, expected: number, within = 0.01) => assert.ok(Math.abs(actual - expected) <= within, `${actual} is not ${expected}`);
+const near = (actual: number, expected: number, within = 0.01) =>
+  assert.ok(Math.abs(actual - expected) <= within, `${actual} is not ${expected}`);
 
 test("the whole picture fits unturned, and no longer once it is rotated", () => {
   assert.equal(fits(wide, wholeFrame(wide), 0), true);
@@ -60,7 +78,9 @@ test("a transform is kept only when it names a frame on the picture", () => {
   assert.ok("reason" in checkedTransform(wide, { turns: 4, angle: 0, frame: wholeFrame(wide) }));
   assert.ok("reason" in checkedTransform(wide, { turns: 0, angle: 91, frame: wholeFrame(wide) }));
   assert.ok("reason" in checkedTransform(wide, { turns: 1, angle: 0, frame: wholeFrame(wide) }));
-  assert.ok("reason" in checkedTransform(wide, { turns: 0, angle: 0, frame: { cx: 0, cy: 0, width: Number.NaN, height: 1 } }));
+  assert.ok(
+    "reason" in checkedTransform(wide, { turns: 0, angle: 0, frame: { cx: 0, cy: 0, width: Number.NaN, height: 1 } }),
+  );
   assert.ok("reason" in checkedTransform(wide, undefined));
 });
 
@@ -69,7 +89,14 @@ test("a saved content is an image file only in its own shape, and a broken frame
   assert.equal(imageDocument(undefined), undefined);
   assert.equal(imageDocument({ version: 3, source }), undefined);
   assert.equal(imageDocument({ version: 1, source: { ...source, type: "image/gif" } }), undefined);
-  assert.deepEqual(imageDocument({ version: 1, source, transform: { turns: 0, angle: 0, frame: { cx: 0, cy: 0, width: 9999, height: 1 } } })?.transform, identity(wide));
+  assert.deepEqual(
+    imageDocument({
+      version: 1,
+      source,
+      transform: { turns: 0, angle: 0, frame: { cx: 0, cy: 0, width: 9999, height: 1 } },
+    })?.transform,
+    identity(wide),
+  );
   const kept = { turns: 2 as const, angle: -3, frame: { cx: 800, cy: 500, width: 100, height: 100 } };
   assert.deepEqual(imageDocument({ version: 1, source, transform: kept })?.transform, kept);
 });
@@ -77,14 +104,25 @@ test("a saved content is an image file only in its own shape, and a broken frame
 const hash = "a".repeat(64);
 
 test("version 1 keeps its source inside and is read for good; version 2 names a part of the file", () => {
-  const inline = imageDocument({ version: 1, source: { type: "image/png", data: "AAAA", width: 1600.4, height: 1000 } })!;
-  assert.deepEqual(inline, { version: 1, source: { type: "image/png", data: "AAAA", ...wide }, transform: identity(wide) });
+  const inline = imageDocument({
+    version: 1,
+    source: { type: "image/png", data: "AAAA", width: 1600.4, height: 1000 },
+  })!;
+  assert.deepEqual(inline, {
+    version: 1,
+    source: { type: "image/png", data: "AAAA", ...wide },
+    transform: identity(wide),
+  });
   assert.equal(isInline(inline), true);
   // Each version is read only in its own shape: no part in version 1, no bytes in version 2.
   assert.equal(imageDocument({ version: 1, source: { type: "image/png", part: hash, ...wide } }), undefined);
   assert.equal(imageDocument({ version: 1, source: { type: "image/png", data: "", ...wide } }), undefined);
   const named = imageDocument({ version: 2, source: { type: "image/jpeg", part: hash, data: "AAAA", ...wide } })!;
-  assert.deepEqual(named, { version: 2, source: { type: "image/jpeg", part: hash, ...wide }, transform: identity(wide) });
+  assert.deepEqual(named, {
+    version: 2,
+    source: { type: "image/jpeg", part: hash, ...wide },
+    transform: identity(wide),
+  });
   assert.equal(isInline(named), false);
   assert.equal(imageDocument({ version: 2, source: { type: "image/png", data: "AAAA", ...wide } }), undefined);
   // A part's name is one path segment of its address: no slash, no leading dot.
@@ -92,7 +130,10 @@ test("version 1 keeps its source inside and is read for good; version 2 names a 
   assert.equal(imageDocument({ version: 2, source: { type: "image/png", part: ".hidden", ...wide } }), undefined);
   assert.equal(imageDocument({ version: 2, source: { type: "image/gif", part: hash, ...wide } }), undefined);
   const kept = { turns: 1 as const, angle: 4, frame: { cx: 500, cy: 800, width: 300, height: 300 } };
-  assert.deepEqual(imageDocument({ version: 2, source: { type: "image/png", part: hash, ...wide }, transform: kept })?.transform, kept);
+  assert.deepEqual(
+    imageDocument({ version: 2, source: { type: "image/png", part: hash, ...wide }, transform: kept })?.transform,
+    kept,
+  );
 });
 
 test("upgrading moves only where the bytes are: the type, the size and the frame stay", () => {
@@ -104,12 +145,20 @@ test("upgrading moves only where the bytes are: the type, the size and the frame
   assert.deepEqual(imageDocument(JSON.parse(JSON.stringify(named))), named);
   assert.equal(JSON.stringify(named).includes("AAAA"), false);
   assert.equal(IMAGE_VERSION, named.version);
-  assert.deepEqual(partDocument("image/png", wide, hash), { version: 2, source: { type: "image/png", part: hash, ...wide }, transform: identity(wide) });
+  assert.deepEqual(partDocument("image/png", wide, hash), {
+    version: 2,
+    source: { type: "image/png", part: hash, ...wide },
+    transform: identity(wide),
+  });
 });
 
-const bytes = (...parts: (string | number[])[]) => Uint8Array.from(parts.flatMap((part) => typeof part === "string" ? [...part].map((letter) => letter.charCodeAt(0)) : part));
+const bytes = (...parts: (string | number[])[]) =>
+  Uint8Array.from(
+    parts.flatMap((part) => (typeof part === "string" ? [...part].map((letter) => letter.charCodeAt(0)) : part)),
+  );
 const chunk = (name: string, length = 0) => bytes([0, 0, 0, length], name, Array(length).fill(0), [0, 0, 0, 0]);
-const png = (...chunks: Uint8Array[]) => bytes([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], ...chunks.map((part) => [...part]));
+const png = (...chunks: Uint8Array[]) =>
+  bytes([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], ...chunks.map((part) => [...part]));
 
 test("bytes are told apart by how they begin", () => {
   assert.equal(sniffed(png(chunk("IHDR", 13))), "image/png");
@@ -117,7 +166,7 @@ test("bytes are told apart by how they begin", () => {
   assert.equal(sniffed(bytes("RIFF", [0, 0, 0, 0], "WEBP")), "image/webp");
   assert.equal(sniffed(bytes([0, 0, 0, 28], "ftypavif")), "image/avif");
   assert.equal(sniffed(bytes("GIF89a")), "image/gif");
-  assert.equal(sniffed(bytes("<?xml version=\"1.0\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\"/>")), "image/svg+xml");
+  assert.equal(sniffed(bytes('<?xml version="1.0"?>\n<svg xmlns="http://www.w3.org/2000/svg"/>')), "image/svg+xml");
   assert.equal(sniffed(bytes("II*", [0])), "image/tiff");
   assert.equal(sniffed(bytes("MM", [0], "*")), "image/tiff");
   assert.equal(sniffed(bytes([0, 0, 0, 24], "ftypheic", [0, 0, 0, 0], "mif1heic")), "image/heic");
@@ -144,7 +193,10 @@ test("a picture a model made takes the place of the source, and the one that arr
   assert.deepEqual([twice.source.part, twice.original], [second, file.source]);
   assert.deepEqual(imageDocument(JSON.parse(JSON.stringify(twice))), twice);
   // A broken word of the original loses that word alone: the file still opens.
-  assert.deepEqual(imageDocument({ ...twice, original: { ...file.source, part: "../x" } }), partDocument("image/png", { width: 100, height: 160 }, second));
+  assert.deepEqual(
+    imageDocument({ ...twice, original: { ...file.source, part: "../x" } }),
+    partDocument("image/png", { width: 100, height: 160 }, second),
+  );
   assert.deepEqual(resetDocument(twice), partDocument("image/jpeg", wide, arrived));
   assert.deepEqual(resetDocument(file), partDocument("image/jpeg", wide, arrived));
 });

@@ -10,28 +10,36 @@ export default {
   "images.change.background.working": "Removendo o plano de fundo…",
   "images.change.cancel": "Cancelar",
   "images.change.cancelling": "Cancelando…",
-  "images.change.conflict": "A imagem foi salva em outro lugar durante o processamento. Nenhuma alteração foi aplicada. Tente novamente.",
+  "images.change.conflict":
+    "A imagem foi salva em outro lugar durante o processamento. Nenhuma alteração foi aplicada. Tente novamente.",
   "images.change.dismiss": "Fechar",
   "images.change.failed": "Não foi possível alterar a imagem. Tente novamente.",
   "images.change.prompt": "Descreva uma alteração na imagem",
   "images.change.prompt.area": "Descreva uma alteração na área selecionada",
   "images.change.prompt.working": "Alterando a imagem…",
   "images.change.send": "Alterar imagem",
-  "images.change.sent": "O modelo de imagens da organização recebe a imagem como aparece na tela, sem as partes removidas pelo corte.",
+  "images.change.sent":
+    "O modelo de imagens da organização recebe a imagem como aparece na tela, sem as partes removidas pelo corte.",
   "images.change.text": "Texto",
   "images.change.text.working": "Alterando o texto…",
   "images.change.title": "Editar imagem com IA",
   "images.change.unread": "Não foi possível ler a imagem. Tente novamente.",
-  "images.change.unusable": "Não foi possível usar a resposta do modelo. Nenhuma alteração foi aplicada. Tente novamente.",
-  "images.import.animated": "Não é possível editar imagens animadas aqui porque apenas o primeiro quadro seria mantido.",
+  "images.change.unusable":
+    "Não foi possível usar a resposta do modelo. Nenhuma alteração foi aplicada. Tente novamente.",
+  "images.import.animated":
+    "Não é possível editar imagens animadas aqui porque apenas o primeiro quadro seria mantido.",
   "images.import.bytes": "Sem o servidor do espaço de trabalho, você pode editar imagens de até 24 MB.",
   "images.import.decode": "Não foi possível ler esta imagem.",
-  "images.import.heic": "Este espaço de trabalho não tem leitor de imagens HEIC. Um administrador pode adicionar um. Você também pode salvar a imagem como JPEG ou PNG e enviá-la.",
+  "images.import.heic":
+    "Este espaço de trabalho não tem leitor de imagens HEIC. Um administrador pode adicionar um. Você também pode salvar a imagem como JPEG ou PNG e enviá-la.",
   "images.import.large": "A imagem é grande demais para ser editada aqui.",
-  "images.import.pages": "Não é possível editar um TIFF com várias páginas aqui porque apenas a primeira seria mantida.",
-  "images.import.renderer": "A edição de TIFF requer o serviço de imagens, que não está ativo neste espaço de trabalho. Um administrador pode configurá-lo.",
+  "images.import.pages":
+    "Não é possível editar um TIFF com várias páginas aqui porque apenas a primeira seria mantida.",
+  "images.import.renderer":
+    "A edição de TIFF requer o serviço de imagens, que não está ativo neste espaço de trabalho. Um administrador pode configurá-lo.",
   "images.import.time": "A leitura desta imagem exige muito tempo ou memória.",
-  "images.import.type": "Não é possível editar este tipo de imagem aqui. O editor abre imagens PNG, JPEG, WebP, BMP, AVIF, SVG e TIFF.",
+  "images.import.type":
+    "Não é possível editar este tipo de imagem aqui. O editor abre imagens PNG, JPEG, WebP, BMP, AVIF, SVG e TIFF.",
   "images.kind.image.label": "Imagem",
   "images.kind.image.plural": "Imagens",
   "images.kind.image.title": "Imagem sem título",
@@ -78,5 +86,5 @@ export default {
   "images.transform.subtitle": "Ajustar o quadro",
   "images.transform.title": "Transformar",
   "images.transform.turn": "Girar 90° à esquerda",
-  "images.unreadable": "Não é possível exibir este arquivo porque ele não contém uma imagem criada neste editor."
+  "images.unreadable": "Não é possível exibir este arquivo porque ele não contém uma imagem criada neste editor.",
 };

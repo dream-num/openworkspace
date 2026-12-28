@@ -1,16 +1,22 @@
 export default {
-  "chat.agentDisputed.body": "Członek pokoju oznaczył odpowiedź agenta jako błędną. Popraw ją w wątku, a potem oznacz jako poprawioną.",
+  "chat.agentDisputed.body":
+    "Członek pokoju oznaczył odpowiedź agenta jako błędną. Popraw ją w wątku, a potem oznacz jako poprawioną.",
   "chat.agentDisputed.title": "Zakwestionowano odpowiedź agenta",
   "chat.agentFlag.body": "Agent pokoju oznaczył wiadomość, aby menedżerowie sprawdzili jej zgodność z zasadami pokoju.",
   "chat.agentFlag.title": "Wiadomość może naruszać zasady pokoju",
-  "chat.agentInactive.body": "Agent pokoju wskazał nieaktywnych członków do sprawdzenia przez menedżerów. Łącznie: {count, number}.",
+  "chat.agentInactive.body":
+    "Agent pokoju wskazał nieaktywnych członków do sprawdzenia przez menedżerów. Łącznie: {count, number}.",
   "chat.agentInactive.title": "Nieaktywni członkowie pokoju do sprawdzenia",
-  "chat.agentLimit.body": "Agent osiągnął limit samodzielnych publikacji w pokoju. Pozostałe pytania czekają na odpowiedzi członków.",
+  "chat.agentLimit.body":
+    "Agent osiągnął limit samodzielnych publikacji w pokoju. Pozostałe pytania czekają na odpowiedzi członków.",
   "chat.agentLimit.title": "Agent pokoju tymczasowo przestał odpowiadać",
-  "chat.agentStopped.appointerLeft": "Agent {agent} przestał działać w pokoju, bo osoba, która go wyznaczyła, odeszła lub nie jest już menedżerem. Inny menedżer może wyznaczyć agenta.",
-  "chat.agentStopped.expired": "Upłynął okres przypisania agenta {agent} do pokoju. Menedżer może ponownie wyznaczyć agenta.",
+  "chat.agentStopped.appointerLeft":
+    "Agent {agent} przestał działać w pokoju, bo osoba, która go wyznaczyła, odeszła lub nie jest już menedżerem. Inny menedżer może wyznaczyć agenta.",
+  "chat.agentStopped.expired":
+    "Upłynął okres przypisania agenta {agent} do pokoju. Menedżer może ponownie wyznaczyć agenta.",
   "chat.agentStopped.other": "Agent {agent} nie działa już w pokoju. Menedżer może ponownie wyznaczyć agenta.",
-  "chat.agentStopped.stopped": "Agent {agent} został zatrzymany i nie działa już w pokoju. Menedżer może ponownie wyznaczyć agenta.",
+  "chat.agentStopped.stopped":
+    "Agent {agent} został zatrzymany i nie działa już w pokoju. Menedżer może ponownie wyznaczyć agenta.",
   "chat.agentStopped.title": "Agent pokoju został zatrzymany",
   "chat.answer.cannot": "Nie mogę tu odpowiedzieć, bo nie wszyscy w tym pokoju mają dostęp do potrzebnych materiałów.",
   "chat.answer.duplicate": "To pytanie już padło i zostało omówione: {link}",
@@ -54,7 +60,8 @@ export default {
   "chat.digest.weekly": "Podsumowanie tygodnia · {period}",
   "chat.digestReady.body": "Otwórz pokój i przeczytaj podsumowanie agenta. Widzisz je tylko Ty.",
   "chat.digestReady.title": "Podsumowanie pokoju jest gotowe",
-  "chat.faqProposed.body": "Agent pokoju proponuje dodanie rozwiązanego wątku do często zadawanych pytań. Zaakceptuj lub usuń propozycję w ustawieniach agenta pokoju.",
+  "chat.faqProposed.body":
+    "Agent pokoju proponuje dodanie rozwiązanego wątku do często zadawanych pytań. Zaakceptuj lub usuń propozycję w ustawieniach agenta pokoju.",
   "chat.faqProposed.title": "Zaproponowano często zadawane pytanie",
   "chat.meeting.actions": "Zadania do wykonania:",
   "chat.meeting.agenda": "Porządek spotkania:\n{agenda}",
@@ -67,15 +74,19 @@ export default {
   "chat.meeting.minutesTitle": "Protokół · {title}",
   "chat.meeting.next": "Omówienie otwartych pytań w wątku i ustalenie dalszych działań",
   "chat.meeting.noHighlights": "Protokół spotkania znajdziesz poniżej.",
-  "chat.meeting.noSlots": "W tym okresie nie ma wspólnego wolnego terminu w godzinach pracy wszystkich osób. Wydłuż okres lub skróć spotkanie.",
+  "chat.meeting.noSlots":
+    "W tym okresie nie ma wspólnego wolnego terminu w godzinach pracy wszystkich osób. Wydłuż okres lub skróć spotkanie.",
   "chat.meeting.now": "„{title}” właśnie się rozpoczyna.",
-  "chat.meeting.poll": "Proponowane terminy spotkania „{title}” ({minutes, number} min). Zagłosuj na dogodne terminy, aby organizator mógł potwierdzić wybór:",
-  "chat.meeting.reminder": "Przypomnienie: „{title}” rozpocznie się za {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}.",
+  "chat.meeting.poll":
+    "Proponowane terminy spotkania „{title}” ({minutes, number} min). Zagłosuj na dogodne terminy, aby organizator mógł potwierdzić wybór:",
+  "chat.meeting.reminder":
+    "Przypomnienie: „{title}” rozpocznie się za {minutes, plural, one {# minutę} few {# minuty} many {# minut} other {# minuty}}.",
   "chat.poll.anonymousTotal": "Liczba głosujących anonimowo: {count, number}",
   "chat.poll.closed": "**Głosowanie zakończone**: {question}",
   "chat.poll.open": "**Głosowanie**: {question}",
   "chat.poll.option": "{option}: {count, plural, one {# głos} few {# głosy} many {# głosów} other {# głosu}} ({share})",
-  "chat.poll.reminder": "Głosowanie „{question}” nadal trwa. Liczba osób, które jeszcze nie zagłosowały: {count, number}.",
+  "chat.poll.reminder":
+    "Głosowanie „{question}” nadal trwa. Liczba osób, które jeszcze nie zagłosowały: {count, number}.",
   "chat.poll.total": "Liczba głosujących: {count, number}",
   "chat.report.answer": "{name}: {answer}",
   "chat.ruleStopped.connectionOff": "Połączenie jest wyłączone.",
@@ -99,7 +110,8 @@ export default {
   "chat.secretary.send": "Wyślij odpowiedź od {name} do {destination}",
   "chat.secretary.single": "Jednokrotny wybór",
   "chat.secretary.survey": "Rozpocznij ankietę od {name} w {destination}",
-  "chat.server.notConfigured": "W tej organizacji nie ma serwera wiadomości czatu. Administrator skonfiguruje go w sekcji Administracja › Aplikacje › Czat.",
+  "chat.server.notConfigured":
+    "W tej organizacji nie ma serwera wiadomości czatu. Administrator skonfiguruje go w sekcji Administracja › Aplikacje › Czat.",
   "chat.spaceAgent.defaultName": "Asystent grupy",
   "chat.standup.blockerQuestion": "Czy coś blokuje pracę?",
   "chat.standup.blockers": "**Przeszkody**",
@@ -107,16 +119,19 @@ export default {
   "chat.standup.missing": "**Brak zgłoszenia**: {names}",
   "chat.standup.prompt.body": "Prześlij aktualizację na codzienne spotkanie z dnia {date} przed upływem terminu.",
   "chat.standup.prompt.title": "Aktualizacja na codzienne spotkanie",
-  "chat.standup.remind.body": "Przypomnienie: prześlij aktualizację na codzienne spotkanie z dnia {date} przed upływem terminu.",
+  "chat.standup.remind.body":
+    "Przypomnienie: prześlij aktualizację na codzienne spotkanie z dnia {date} przed upływem terminu.",
   "chat.standup.remind.title": "Przypomnienie o codziennym spotkaniu",
   "chat.standup.title": "**Codzienne spotkanie · {date}**",
   "chat.standup.today": "Nad czym dzisiaj pracujesz?",
   "chat.standup.yesterday": "Co udało Ci się wczoraj ukończyć?",
-  "chat.summary.access": "Podczas tworzenia podsumowania zmienił się Twój dostęp do tej rozmowy. Poproś o nie ponownie.",
+  "chat.summary.access":
+    "Podczas tworzenia podsumowania zmienił się Twój dostęp do tej rozmowy. Poproś o nie ponownie.",
   "chat.summary.attachment": "Podczas tworzenia podsumowania zmienił się dostęp do załącznika. Poproś o nie ponownie.",
   "chat.summary.conversation": "Podsumowanie rozmów wymaga usługi modeli AI, niedostępnej na tym serwerze.",
   "chat.summary.digest": "Podsumowania wymagają usługi modeli AI, niedostępnej na tym serwerze.",
-  "chat.summary.duty": "Agent tego pokoju nie tworzy podsumowań. Menedżer może je włączyć w ustawieniach agenta pokoju.",
+  "chat.summary.duty":
+    "Agent tego pokoju nie tworzy podsumowań. Menedżer może je włączyć w ustawieniach agenta pokoju.",
   "chat.summary.encrypted": "Serwer nie może podsumować zaszyfrowanych rozmów.",
   "chat.summary.ephemeral": "Serwer nie może podsumować rozmów tymczasowych.",
   "chat.summary.file": "Podczas tworzenia przeglądu zmienił się Twój dostęp do załącznika. Poproś o niego ponownie.",
@@ -137,7 +152,8 @@ export default {
   "chat.tasks.finish": "Po wykonaniu zadania dodaj reakcję ✅ lub odpisz „{reply}”.",
   "chat.tasks.late": "{mention}, termin zadania „{title}” minął.",
   "chat.tasks.overdue": "Po terminie",
-  "chat.tasks.proposed": "Zadanie „{title}” zaproponowano osobie {owner}. Gdy {owner} je potwierdzi, pojawi się na tablicy zadań tego pokoju.",
+  "chat.tasks.proposed":
+    "Zadanie „{title}” zaproponowano osobie {owner}. Gdy {owner} je potwierdzi, pojawi się na tablicy zadań tego pokoju.",
   "chat.tasks.reply": "zrobione",
   "chat.tasks.weekly": "Otwarte zadania · {period}",
   "chat.todoReminder.before": "Przypomnienie: zbliża się termin zadania „{title}”",

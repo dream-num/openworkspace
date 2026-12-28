@@ -2,14 +2,26 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { SharedCooldowns } from "@open-workspace/server-core/cluster/repository";
 import { retryAfter } from "@open-workspace/server-core/subscriptions/webhooks";
 import { RetryLater } from "@open-workspace/server-core/tasks";
-import { Unreachable, OutsideTimeout, type OutsideTransport } from "./outside.ts";
+import { Unreachable, OutsideTimeout } from "./outside.ts";
+import type { OutsideTransport } from "./outside.ts";
 
 export function quotaError(data: unknown, text = "") {
   function field(value: unknown, key: string) {
     return value && typeof value === "object" ? (value as Record<string, unknown>)[key] : undefined;
   }
-  return [field(data, "code"), field(field(data, "error"), "code"), field(data, "error"), field(field(data, "error"), "message"), field(data, "message"), text].some(value =>
-    value === 429 || (typeof value === "string" && /\b(?:rate ?limit(?:ed|ing)?|too many requests|quota exceeded)\b/i.test(value.replace(/[_-]/g, " "))));
+  return [
+    field(data, "code"),
+    field(field(data, "error"), "code"),
+    field(data, "error"),
+    field(field(data, "error"), "message"),
+    field(data, "message"),
+    text,
+  ].some(
+    (value) =>
+      value === 429 ||
+      (typeof value === "string" &&
+        /\b(?:rate ?limit(?:ed|ing)?|too many requests|quota exceeded)\b/i.test(value.replace(/[_-]/g, " "))),
+  );
 }
 
 /** Preserve the queue's wait as a public error before capability
@@ -29,10 +41,16 @@ export type SearchGuard = ReturnType<typeof createSearchGuard>;
 export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
   const local = new Map<string, number>();
   const counts = {
-    search_operations_total: 0, search_requests_total: 0, search_rate_limited_total: 0,
-    search_cooldown_blocked_total: 0, search_cooldown_errors_total: 0, search_timeouts_total: 0,
-    search_catalog_retries_total: 0, search_catalog_failures_total: 0,
-    search_http_retries_total: 0, search_incomplete_total: 0,
+    search_operations_total: 0,
+    search_requests_total: 0,
+    search_rate_limited_total: 0,
+    search_cooldown_blocked_total: 0,
+    search_cooldown_errors_total: 0,
+    search_timeouts_total: 0,
+    search_catalog_retries_total: 0,
+    search_catalog_failures_total: 0,
+    search_http_retries_total: 0,
+    search_incomplete_total: 0,
   };
 
   function remember(grant: string, delay: number) {
@@ -76,9 +94,12 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
     async function bounded(task: Promise<number>) {
       let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        return await Promise.race([task, new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(timeout()), remaining());
-        })]);
+        return await Promise.race([
+          task,
+          new Promise<never>((_, reject) => {
+            timer = setTimeout(() => reject(timeout()), remaining());
+          }),
+        ]);
       } finally {
         clearTimeout(timer);
       }
@@ -123,7 +144,7 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
     }
 
     function wrap(send: OutsideTransport, authorize?: () => Promise<void>): OutsideTransport {
-      return async request => {
+      return async (request) => {
         // Check again before each leg. A different replica can be limited
         // while this session is still negotiating its tool catalog.
         await check();
@@ -133,7 +154,7 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
         const budget = remaining();
         counts.search_requests_total++;
         transient = false;
-        const answer = await send({ ...request, timeoutMs: budget }).catch(error => {
+        const answer = await send({ ...request, timeoutMs: budget }).catch((error) => {
           if (error instanceof OutsideTimeout || request.signal?.aborted || now() >= deadline) throw timeout();
           transient = error instanceof Unreachable;
           throw error;
@@ -153,8 +174,13 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
     }
 
     return {
-      remaining, wrap, defer, recordLimit,
-      catalogFailed() { counts.search_catalog_failures_total++; },
+      remaining,
+      wrap,
+      defer,
+      recordLimit,
+      catalogFailed() {
+        counts.search_catalog_failures_total++;
+      },
       retryCatalog() {
         // Only discovery may reopen a session after a transient failure.
         if (!transient || expired || blocked || incomplete || deadline <= now()) return false;
@@ -163,7 +189,9 @@ export function createSearchGuard(now: () => number, shared?: SharedCooldowns) {
         return true;
       },
       canRetry: () => !incomplete && !expired && !blocked,
-      retry() { counts.search_http_retries_total++; },
+      retry() {
+        counts.search_http_retries_total++;
+      },
       failed(error: unknown) {
         if (blocked) throw blocked;
         // RequestTimeout from the SDK also covers HTTP 202 without a reply.

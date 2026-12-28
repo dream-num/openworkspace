@@ -1,4 +1,5 @@
-export type Surface = ReturnType<typeof import("./board-layout.ts").surface>;
+import type * as BoardLayoutModule from "./board-layout.ts";
+export type Surface = ReturnType<typeof BoardLayoutModule.surface>;
 
 export const ink = "#16213a";
 export const paper = "#ffffff";

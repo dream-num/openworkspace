@@ -4,24 +4,10 @@
     "family": {
       "$type": "fontFamily",
       "display": {
-        "$value": [
-          "ui-serif",
-          "Georgia",
-          "Cambria",
-          "Times New Roman",
-          "Times",
-          "serif"
-        ]
+        "$value": ["ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"]
       },
       "body": {
-        "$value": [
-          "ui-serif",
-          "Georgia",
-          "Cambria",
-          "Times New Roman",
-          "Times",
-          "serif"
-        ]
+        "$value": ["ui-serif", "Georgia", "Cambria", "Times New Roman", "Times", "serif"]
       }
     }
   }

@@ -89,7 +89,11 @@ export const mailDeliverabilityEvents: EventDefinition[] = [
       required: ["domain", "status", "score", "failedCount", "warningCount"],
       properties: {
         domain: str("The mail domain checked."),
-        status: { type: "string", enum: [...deliverabilityStatuses], description: "Overall deliverability status: pass, warn, or fail." },
+        status: {
+          type: "string",
+          enum: [...deliverabilityStatuses],
+          description: "Overall deliverability status: pass, warn, or fail.",
+        },
         score: { type: "integer", description: "Computed deliverability score from 0 to 100." },
         failedCount: { type: "integer", description: "Number of checks that failed." },
         warningCount: { type: "integer", description: "Number of checks that produced warnings." },
@@ -107,7 +111,11 @@ export const mailDeliverabilityEvents: EventDefinition[] = [
         domain: str("The sending domain tested."),
         from: str("The diagnostic sender email address."),
         to: str("The diagnostic recipient email address."),
-        route: { type: "string", enum: ["native", "gateway"], description: "Outbound delivery path used for the test send." },
+        route: {
+          type: "string",
+          enum: ["native", "gateway"],
+          description: "Outbound delivery path used for the test send.",
+        },
         ok: { type: "boolean", description: "Whether the mail server or gateway accepted the diagnostic message." },
       },
     },

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useState, type ComponentType } from "react";
 import { administers } from "@open-workspace/core/organization";
-import { AgentEntryMark } from "../AgentEntryMark";
-import { useAssistantAvailable } from "../panels";
+import { useId, useEffect, useMemo, useState } from "react";
+import type { ComponentType } from "react";
 import { useSession } from "../account";
+import { AgentEntryMark } from "../AgentEntryMark";
 import { openFeedbackDialog } from "../feedback/trigger";
-import { InterfaceLanguage } from "../InterfaceLanguage";
 import { useT } from "../i18n";
+import { InterfaceLanguage } from "../InterfaceLanguage";
+import { useAssistantAvailable } from "../panels";
 import {
   ArrowLeft,
   Bell,
@@ -79,24 +80,26 @@ function loadChecked(storageKey: string): Record<string, boolean> {
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
       return parsed as Record<string, boolean>;
     }
-  } catch { /* ignore storage restrictions */ }
+  } catch {
+    /* ignore storage restrictions */
+  }
   return {};
 }
 
 function saveChecked(storageKey: string, value: Record<string, boolean>) {
   try {
     localStorage.setItem(storageKey, JSON.stringify(value));
-  } catch { /* ignore storage restrictions */ }
+  } catch {
+    /* ignore storage restrictions */
+  }
 }
 
 export default function HelpCentre({ route }: { route?: string }) {
+  const controlId = useId();
   const t = useT();
   const who = useSession();
   const principal = who?.principal;
-  const isAdmin = Boolean(
-    principal?.scopes.includes("admin")
-    || administers(principal?.workspace?.role),
-  );
+  const isAdmin = Boolean(principal?.scopes.includes("admin") || administers(principal?.workspace?.role));
   const modelsConfigured = Boolean(who?.modelsConfigured);
   const assistant = useAssistantAvailable();
 
@@ -105,9 +108,11 @@ export default function HelpCentre({ route }: { route?: string }) {
   const [query, setQuery] = useState("");
   const [audience, setAudience] = useState<AudienceFilter>("all");
 
-  useEffect(() => {
+  const [checklistOwner, setChecklistOwner] = useState(storageKey);
+  if (checklistOwner !== storageKey) {
+    setChecklistOwner(storageKey);
     setChecked(loadChecked(storageKey));
-  }, [storageKey]);
+  }
 
   // If opened via `#/help?tab=guides`, scroll smoothly to the interactive guides section.
   useEffect(() => {
@@ -138,7 +143,9 @@ export default function HelpCentre({ route }: { route?: string }) {
         t(`workspace.help.concept.${guide.id}.bullet.0`),
         t(`workspace.help.concept.${guide.id}.bullet.1`),
         t(`workspace.help.concept.${guide.id}.keywords`),
-      ].join(" ").toLowerCase();
+      ]
+        .join(" ")
+        .toLowerCase();
       return haystack.includes(normalizedQuery);
     });
   }, [audience, normalizedQuery, t]);
@@ -154,23 +161,23 @@ export default function HelpCentre({ route }: { route?: string }) {
       <header className="ow-help-topbar">
         <div className="ow-help-topbar-left">
           <a className="ow-help-back" href="#/files">
-            <ArrowLeft size={18} className="ow-mirror"/>
+            <ArrowLeft size={18} className="ow-mirror" />
             <span>{t("workspace.account.backToWorkspace")}</span>
           </a>
           <span className="ow-help-brand">
-            <CircleHelp size={24}/>
+            <CircleHelp size={24} />
             <span>{t("workspace.help.title")}</span>
           </span>
         </div>
         <div className="ow-help-topbar-actions">
-          <InterfaceLanguage testId="help-language-switch"/>
+          <InterfaceLanguage testId="help-language-switch" />
           <button
             type="button"
             className="ow-help-action-btn"
             onClick={() => openFeedbackDialog("#/help")}
             data-testid="help-send-feedback-btn"
           >
-            <MessageSquarePlus size={16}/>
+            <MessageSquarePlus size={16} />
             <span>{t("workspace.productFeedback.menuEntry")}</span>
           </button>
         </div>
@@ -186,8 +193,8 @@ export default function HelpCentre({ route }: { route?: string }) {
             </p>
           )}
           <div className="ow-help-controls">
-            <div className="ow-help-search" role="search">
-              <Search size={18}/>
+            <search className="ow-help-search">
+              <Search size={18} />
               <input
                 type="search"
                 value={query}
@@ -199,15 +206,21 @@ export default function HelpCentre({ route }: { route?: string }) {
               {query && (
                 <button
                   type="button"
-                  style={{ border: 0, background: "transparent", cursor: "pointer", display: "inline-flex", color: "inherit" }}
+                  style={{
+                    border: 0,
+                    background: "transparent",
+                    cursor: "pointer",
+                    display: "inline-flex",
+                    color: "inherit",
+                  }}
                   aria-label={t("workspace.clearSearch")}
                   onClick={() => setQuery("")}
                 >
-                  <X size={16}/>
+                  <X size={16} />
                 </button>
               )}
-            </div>
-            <div className="ow-help-filters" role="group" aria-label={t("workspace.help.filterLabel")}>
+            </search>
+            <fieldset className="ow-group ow-help-filters" aria-label={t("workspace.help.filterLabel")}>
               {(["all", "member", "admin"] as const).map((filter) => (
                 <button
                   key={filter}
@@ -220,7 +233,7 @@ export default function HelpCentre({ route }: { route?: string }) {
                   {t(`workspace.help.filter.${filter}`)}
                 </button>
               ))}
-            </div>
+            </fieldset>
           </div>
         </section>
 
@@ -228,7 +241,7 @@ export default function HelpCentre({ route }: { route?: string }) {
           <div className="ow-help-section-head">
             <div>
               <h2>
-                <BookOpen size={20} style={{ verticalAlign: "-3px", marginInlineEnd: "8px" }}/>
+                <BookOpen size={20} style={{ verticalAlign: "-3px", marginInlineEnd: "8px" }} />
                 {t("workspace.help.conceptsHeading")}
               </h2>
               <p>{t("workspace.help.conceptsLead")}</p>
@@ -248,11 +261,9 @@ export default function HelpCentre({ route }: { route?: string }) {
                   <article key={guide.id} className="ow-help-card" data-testid={`help-concept-${guide.id}`}>
                     <div className="ow-help-card-head">
                       <span className="ow-help-card-icon" aria-hidden="true">
-                        <Icon size={20}/>
+                        <Icon size={20} />
                       </span>
-                      <span className="ow-help-audience-badge">
-                        {t(`workspace.help.audience.${guide.audience}`)}
-                      </span>
+                      <span className="ow-help-audience-badge">{t(`workspace.help.audience.${guide.audience}`)}</span>
                     </div>
                     <h3>{t(`workspace.help.concept.${guide.id}.title`)}</h3>
                     <p>{t(`workspace.help.concept.${guide.id}.summary`)}</p>
@@ -260,10 +271,12 @@ export default function HelpCentre({ route }: { route?: string }) {
                       <li>{t(`workspace.help.concept.${guide.id}.bullet.0`)}</li>
                       <li>{t(`workspace.help.concept.${guide.id}.bullet.1`)}</li>
                     </ul>
-                    {href && <a className="ow-help-card-link" href={href}>
-                      <span>{t(`workspace.help.concept.${guide.id}.action`)}</span>
-                      <ChevronRight size={16} className="ow-mirror"/>
-                    </a>}
+                    {href && (
+                      <a className="ow-help-card-link" href={href}>
+                        <span>{t(`workspace.help.concept.${guide.id}.action`)}</span>
+                        <ChevronRight size={16} className="ow-mirror" />
+                      </a>
+                    )}
                   </article>
                 );
               })}
@@ -275,7 +288,7 @@ export default function HelpCentre({ route }: { route?: string }) {
           <div className="ow-help-section-head">
             <div>
               <h2>
-                <ListChecks size={20} style={{ verticalAlign: "-3px", marginInlineEnd: "8px" }}/>
+                <ListChecks size={20} style={{ verticalAlign: "-3px", marginInlineEnd: "8px" }} />
                 {t("workspace.help.guidesHeading")}
               </h2>
               <p>{t("workspace.help.guidesLead")}</p>
@@ -291,7 +304,9 @@ export default function HelpCentre({ route }: { route?: string }) {
                     {t("workspace.setup.progress", { done: memberDone, total: MEMBER_STEPS.length })}
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: "var(--ow-font-size-13)", color: "var(--ow-color-on-surface-variant)" }}>
+                <p
+                  style={{ margin: 0, fontSize: "var(--ow-font-size-13)", color: "var(--ow-color-on-surface-variant)" }}
+                >
                   {t("workspace.help.memberGuide.lead")}
                 </p>
                 <ul className="ow-help-checklist">
@@ -300,14 +315,19 @@ export default function HelpCentre({ route }: { route?: string }) {
                     const done = Boolean(checked[key]);
                     return (
                       <li key={step.id} className={`ow-help-step ${done ? "done" : ""}`}>
-                        <label className="ow-help-step-check">
+                        <label
+                          aria-labelledby={`${controlId}-member-${step.id}-label`}
+                          htmlFor={`${controlId}-member-${step.id}`}
+                          className="ow-help-step-check"
+                        >
                           <input
+                            id={`${controlId}-member-${step.id}`}
                             type="checkbox"
                             checked={done}
                             onChange={() => toggleStep(key)}
                             data-testid={`help-member-step-${step.id}`}
                           />
-                          <span className="ow-help-step-text">
+                          <span id={`${controlId}-member-${step.id}-label`} className="ow-help-step-text">
                             <strong>{t(`workspace.help.memberGuide.step.${step.id}.title`)}</strong>
                             <span>{t(`workspace.help.memberGuide.step.${step.id}.desc`)}</span>
                           </span>
@@ -340,7 +360,9 @@ export default function HelpCentre({ route }: { route?: string }) {
                     {t("workspace.setup.progress", { done: adminDone, total: ADMIN_STEPS.length })}
                   </span>
                 </div>
-                <p style={{ margin: 0, fontSize: "var(--ow-font-size-13)", color: "var(--ow-color-on-surface-variant)" }}>
+                <p
+                  style={{ margin: 0, fontSize: "var(--ow-font-size-13)", color: "var(--ow-color-on-surface-variant)" }}
+                >
                   {t("workspace.help.adminGuide.lead")}
                 </p>
                 <ul className="ow-help-checklist">
@@ -349,23 +371,24 @@ export default function HelpCentre({ route }: { route?: string }) {
                     const done = Boolean(checked[key]);
                     return (
                       <li key={step.id} className={`ow-help-step ${done ? "done" : ""}`}>
-                        <label className="ow-help-step-check">
+                        <label
+                          aria-labelledby={`${controlId}-admin-${step.id}-label`}
+                          htmlFor={`${controlId}-admin-${step.id}`}
+                          className="ow-help-step-check"
+                        >
                           <input
+                            id={`${controlId}-admin-${step.id}`}
                             type="checkbox"
                             checked={done}
                             onChange={() => toggleStep(key)}
                             data-testid={`help-admin-step-${step.id}`}
                           />
-                          <span className="ow-help-step-text">
+                          <span id={`${controlId}-admin-${step.id}-label`} className="ow-help-step-text">
                             <strong>{t(`workspace.help.adminGuide.step.${step.id}.title`)}</strong>
                             <span>{t(`workspace.help.adminGuide.step.${step.id}.desc`)}</span>
                           </span>
                         </label>
-                        <a
-                          className="ow-help-step-action"
-                          href={step.href}
-                          data-testid={`help-admin-link-${step.id}`}
-                        >
+                        <a className="ow-help-step-action" href={step.href} data-testid={`help-admin-link-${step.id}`}>
                           {t("workspace.help.open")}
                         </a>
                       </li>

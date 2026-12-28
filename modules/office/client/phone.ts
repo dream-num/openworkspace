@@ -1,7 +1,7 @@
+import type { FormFactor } from "@open-workspace/client-core/form-factor";
 import type { Plugin, PluginCtor, Univer } from "@univerjs/core";
 import type { IPreset, IPresetPlugin } from "@univerjs/presets";
 import { UniverUIPlugin } from "@univerjs/ui";
-import type { FormFactor } from "@open-workspace/client-core/form-factor";
 
 /*
  * The editors on a phone. Univer gives every product and most features a mobile interface: a plugin registered in

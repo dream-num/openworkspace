@@ -45,7 +45,8 @@ export default {
   "sites.dashboard.create": "创建并关联示例表格",
   "sites.dashboard.retry": "重新关联已创建的表格",
   "sites.dashboard.growth": "选择日期（YYYY-MM-DD）、渠道、访问量和激活量。数值请使用非负数。仪表盘按日汇总。",
-  "sites.dashboard.revenue": "选择月份（YYYY-MM）、渠道、销售额和退款额。金额请使用非负数，单位为美元。每月净收入为销售额减去退款额。",
+  "sites.dashboard.revenue":
+    "选择月份（YYYY-MM）、渠道、销售额和退款额。金额请使用非负数，单位为美元。每月净收入为销售额减去退款额。",
   "sites.dashboard.day": "日期",
   "sites.dashboard.month": "月份",
   "sites.dashboard.channel": "渠道",
@@ -60,7 +61,8 @@ export default {
   "sites.admin.previousPeople": "上一页成员",
   "sites.admin.nextPeople": "下一页成员",
   "sites.buildWithAi": "AI 建站",
-  "sites.buildPrompt": "请帮我搭建一个网站。先跟我确认目标受众、网站用途和需要的页面，再生成草稿供我预览。未经我确认，请勿发布。",
+  "sites.buildPrompt":
+    "请帮我搭建一个网站。先跟我确认目标受众、网站用途和需要的页面，再生成草稿供我预览。未经我确认，请勿发布。",
   "sites.accept": "接受",
   "sites.addItem": "添加项",
   "sites.addressStays": "大家通过此地址打开网站。再次发布时地址保持不变。",
@@ -75,7 +77,8 @@ export default {
   "sites.admin.current": "当前公司主页",
   "sites.admin.designate": "指定",
   "sites.admin.designateAnother": "指定其他网站",
-  "sites.admin.designateHint": "指定后，网站会移入共享云端硬盘，归组织所有。创建者只保留您授予的权限。名称、徽标、导航、受众、发布者和地址保持不变。",
+  "sites.admin.designateHint":
+    "指定后，网站会移入共享云端硬盘，归组织所有。创建者只保留您授予的权限。名称、徽标、导航、受众、发布者和地址保持不变。",
   "sites.admin.designateNamed": "指定“{name}”",
   "sites.admin.designatedBy": "由 {name} 指定",
   "sites.admin.everyone": "组织内的所有人",
@@ -90,7 +93,8 @@ export default {
   "sites.admin.kind.page": "网站中的页面",
   "sites.admin.kind.url": "网址",
   "sites.admin.label": "标签",
-  "sites.admin.lead": "公司主页是归组织所有的一个网站。工作区会在带有贵组织徽标和导航的页眉下方显示其已发布的版本，并为它提供专属地址。",
+  "sites.admin.lead":
+    "公司主页是归组织所有的一个网站。工作区会在带有贵组织徽标和导航的页眉下方显示其已发布的版本，并为它提供专属地址。",
   "sites.admin.leadsTo.file": "云端硬盘中的文件：{value}",
   "sites.admin.leadsTo.page": "页面：{value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -126,7 +130,8 @@ export default {
   "sites.admin.save": "保存",
   "sites.admin.site": "公司主页",
   "sites.admin.siteGone": "已不存在的网站",
-  "sites.admin.siteHint": "按名称选择在「网站」应用中创建、保存在本组织云端硬盘中的网站。公司主页展示该网站已发布的版本。",
+  "sites.admin.siteHint":
+    "按名称选择在「网站」应用中创建、保存在本组织云端硬盘中的网站。公司主页展示该网站已发布的版本。",
   "sites.admin.siteUnavailable": "该网站已在回收站中或已不存在。请在云端硬盘中恢复，或指定其他网站。",
   "sites.admin.sites.settings.name": "网站",
   "sites.admin.sitesFound": "找到的网站",
@@ -191,13 +196,15 @@ export default {
   "sites.bound.table": "{name}（{range}），表格",
   "sites.bound.target": "数据",
   "sites.bound.text.cannotDownload": "您无权下载这些数据。",
-  "sites.bound.text.cannotSubmit": "您可以查看此内容，但添加记录需要对保存它的表格拥有编辑权限。请联系表格所有者授予编辑权限。",
+  "sites.bound.text.cannotSubmit":
+    "您可以查看此内容，但添加记录需要对保存它的表格拥有编辑权限。请联系表格所有者授予编辑权限。",
   "sites.bound.text.download": "下载",
   "sites.bound.text.downloadAll": "将此列表的全部记录下载为 CSV 文件",
   "sites.bound.text.downloaded": "已下载 {records} 条记录",
   "sites.bound.text.empty": "这里还没有内容。",
   "sites.bound.text.next": "下一页",
-  "sites.bound.text.noAccess": "您可以打开此页面，但它显示的数据保存在尚未与您共享的表格中。请向表格所有者申请访问权限。",
+  "sites.bound.text.noAccess":
+    "您可以打开此页面，但它显示的数据保存在尚未与您共享的表格中。请向表格所有者申请访问权限。",
   "sites.bound.text.previous": "上一页",
   "sites.bound.text.range": "第 {from}–{to} 条，共 {total} 条",
   "sites.bound.text.sending": "正在发送…",
@@ -293,7 +300,8 @@ export default {
   "sites.notPublishedYet": "尚未发布",
   "sites.notSaved": "未保存",
   "sites.opening": "正在打开…",
-  "sites.starterPreview": "当前显示模板示例。如需预览修改、连接实时数据或发布网站，请联系管理员配置 WORKSPACE_SITES_ORIGIN。",
+  "sites.starterPreview":
+    "当前显示模板示例。如需预览修改、连接实时数据或发布网站，请联系管理员配置 WORKSPACE_SITES_ORIGIN。",
   "sites.originRequired": "如需预览或发布此网站，请联系管理员配置独立的网站域名（WORKSPACE_SITES_ORIGIN）。",
   "sites.page": "页面",
   "sites.pageActions": "{page} 的操作",
@@ -336,7 +344,8 @@ export default {
   "sites.settingsBanner": "公告横幅",
   "sites.settingsBrand": "外观",
   "sites.settingsLanguages": "语言",
-  "sites.languagesHint": "访问者会看到他们在此选择的语言；若未选择且网站支持他们自己的语言，则显示该语言，否则显示默认语言。你自己的语言不会决定他们的语言。",
+  "sites.languagesHint":
+    "访问者会看到他们在此选择的语言；若未选择且网站支持他们自己的语言，则显示该语言，否则显示默认语言。你自己的语言不会决定他们的语言。",
   "sites.languagesSupported": "网页所用的语言",
   "sites.languagesDefault": "默认语言",
   "sites.languagesRouting": "其他语言的网页",

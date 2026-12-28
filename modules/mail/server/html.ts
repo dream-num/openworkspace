@@ -12,25 +12,167 @@
 
 /** Elements kept, with their content. Anything else is dropped and its content kept, unless it is below. */
 const KEPT = new Set([
-  "a", "abbr", "address", "article", "aside", "b", "bdi", "bdo", "big", "blockquote", "br", "caption", "center", "cite", "code", "col", "colgroup",
-  "dd", "del", "details", "dfn", "div", "dl", "dt", "em", "figcaption", "figure", "font", "footer", "h1", "h2", "h3", "h4", "h5", "h6", "header", "hr",
-  "i", "img", "ins", "kbd", "li", "main", "mark", "nav", "ol", "p", "pre", "q", "s", "samp", "section", "small", "span", "strike", "strong", "sub",
-  "summary", "sup", "table", "tbody", "td", "tfoot", "th", "thead", "time", "tr", "tt", "u", "ul", "var", "wbr", "style",
+  "a",
+  "abbr",
+  "address",
+  "article",
+  "aside",
+  "b",
+  "bdi",
+  "bdo",
+  "big",
+  "blockquote",
+  "br",
+  "caption",
+  "center",
+  "cite",
+  "code",
+  "col",
+  "colgroup",
+  "dd",
+  "del",
+  "details",
+  "dfn",
+  "div",
+  "dl",
+  "dt",
+  "em",
+  "figcaption",
+  "figure",
+  "font",
+  "footer",
+  "h1",
+  "h2",
+  "h3",
+  "h4",
+  "h5",
+  "h6",
+  "header",
+  "hr",
+  "i",
+  "img",
+  "ins",
+  "kbd",
+  "li",
+  "main",
+  "mark",
+  "nav",
+  "ol",
+  "p",
+  "pre",
+  "q",
+  "s",
+  "samp",
+  "section",
+  "small",
+  "span",
+  "strike",
+  "strong",
+  "sub",
+  "summary",
+  "sup",
+  "table",
+  "tbody",
+  "td",
+  "tfoot",
+  "th",
+  "thead",
+  "time",
+  "tr",
+  "tt",
+  "u",
+  "ul",
+  "var",
+  "wbr",
+  "style",
 ]);
 /** Elements dropped with everything inside them. */
 const DROPPED = new Set([
-  "script", "noscript", "iframe", "frame", "frameset", "object", "embed", "applet", "template", "head", "title", "meta", "link", "base",
-  "input", "button", "select", "textarea", "option", "optgroup", "datalist", "output", "svg", "math", "audio", "video", "source", "track",
-  "canvas", "map", "area", "portal", "dialog", "xml",
+  "script",
+  "noscript",
+  "iframe",
+  "frame",
+  "frameset",
+  "object",
+  "embed",
+  "applet",
+  "template",
+  "head",
+  "title",
+  "meta",
+  "link",
+  "base",
+  "input",
+  "button",
+  "select",
+  "textarea",
+  "option",
+  "optgroup",
+  "datalist",
+  "output",
+  "svg",
+  "math",
+  "audio",
+  "video",
+  "source",
+  "track",
+  "canvas",
+  "map",
+  "area",
+  "portal",
+  "dialog",
+  "xml",
 ]);
 /** Elements whose content is text, not markup, up to their end tag. */
-const RAW = new Set(["script", "style", "textarea", "title", "xmp", "noscript", "iframe", "noembed", "noframes", "template", "svg", "math"]);
+const RAW = new Set([
+  "script",
+  "style",
+  "textarea",
+  "title",
+  "xmp",
+  "noscript",
+  "iframe",
+  "noembed",
+  "noframes",
+  "template",
+  "svg",
+  "math",
+]);
 const VOID = new Set(["br", "col", "hr", "img", "wbr"]);
 
 /** Attributes kept on every element, besides the ones handled apart (href, src, style). */
 const ATTRIBUTES = new Set([
-  "align", "alt", "bgcolor", "border", "cellpadding", "cellspacing", "class", "color", "cols", "colspan", "dir", "face", "headers", "height",
-  "hspace", "lang", "nowrap", "open", "rowspan", "scope", "size", "span", "start", "summary", "title", "type", "valign", "vspace", "width", "datetime", "reversed",
+  "align",
+  "alt",
+  "bgcolor",
+  "border",
+  "cellpadding",
+  "cellspacing",
+  "class",
+  "color",
+  "cols",
+  "colspan",
+  "dir",
+  "face",
+  "headers",
+  "height",
+  "hspace",
+  "lang",
+  "nowrap",
+  "open",
+  "rowspan",
+  "scope",
+  "size",
+  "span",
+  "start",
+  "summary",
+  "title",
+  "type",
+  "valign",
+  "vspace",
+  "width",
+  "datetime",
+  "reversed",
 ]);
 /** Pictures given in the message itself as data addresses: raster formats only, never SVG, which can hold scripts. */
 const DATA_IMAGE = /^data:image\/(png|gif|jpe?g|webp|bmp);base64,[a-z0-9+/=\s]+$/i;
@@ -43,14 +185,26 @@ export interface CleanedHtml {
   inline: string[];
 }
 
-const escapeAttribute = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escapeAttribute = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const ENTITY = /&(#x[0-9a-f]+|#[0-9]+|[a-z]+);?/gi;
-const NAMED: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'", nbsp: " ", colon: ":", tab: "\t", newline: "\n" };
+const NAMED: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+  nbsp: " ",
+  colon: ":",
+  tab: "\t",
+  newline: "\n",
+};
 /** An attribute's value as the browser reads it: character references decoded. */
 function decoded(value: string) {
   return value.replace(ENTITY, (whole, name: string) => {
     if (name[0] === "#") {
-      const code = name[1].toLowerCase() === "x" ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
+      const code =
+        name[1].toLowerCase() === "x" ? Number.parseInt(name.slice(2), 16) : Number.parseInt(name.slice(1), 10);
       return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : "";
     }
     return NAMED[name.toLowerCase()] ?? whole;
@@ -72,7 +226,9 @@ export function cleanStyle(style: string): string {
   return decoded(style)
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/@import[^;]*;?/gi, "")
-    .replace(/url\s*\(\s*(['"]?)(.*?)\1\s*\)/gi, (whole, _quote: string, target: string) => DATA_IMAGE.test(target.trim()) ? whole : "none")
+    .replace(/url\s*\(\s*(['"]?)(.*?)\1\s*\)/gi, (whole, _quote: string, target: string) =>
+      DATA_IMAGE.test(target.trim()) ? whole : "none",
+    )
     .replace(/expression\s*\(/gi, "(")
     .replace(/(behavior|-moz-binding)\s*:[^;}]*/gi, "")
     .replace(/position\s*:\s*fixed/gi, "position:static")
@@ -89,7 +245,8 @@ function attributesOf(text: string): Map<string, string> {
   return found;
 }
 
-const TAG = /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<![^>]*>?|<\?[^>]*>?|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
+const TAG =
+  /<!--[\s\S]*?(?:-->|$)|<!\[CDATA\[[\s\S]*?(?:\]\]>|$)|<![^>]*>?|<\?[^>]*>?|<(\/?)([a-zA-Z][a-zA-Z0-9:-]*)((?:[^>"']|"[^"]*"|'[^']*')*)>/g;
 
 /** Cleans a message's HTML, holding remote pictures back. The body's own content is kept; the document around it goes. */
 export function cleanHtml(source: string): CleanedHtml {
@@ -129,7 +286,10 @@ export function cleanHtml(source: string): CleanedHtml {
       if (DROPPED.has(name) && !/\/\s*$/.test(rest)) {
         const end = new RegExp(`</${name}\\s*>`, "i");
         const found = end.exec(source.slice(at));
-        if (found) { at += found.index + found[0].length; TAG.lastIndex = at; }
+        if (found) {
+          at += found.index + found[0].length;
+          TAG.lastIndex = at;
+        }
       }
       continue;
     }
@@ -137,7 +297,10 @@ export function cleanHtml(source: string): CleanedHtml {
     const kept: string[] = [];
     for (const [key, value] of given) {
       if (ATTRIBUTES.has(key)) kept.push(`${key}="${escapeAttribute(decoded(value))}"`);
-      else if (key === "style") { const style = cleanStyle(value).trim(); if (style) kept.push(`style="${escapeAttribute(style)}"`); }
+      else if (key === "style") {
+        const style = cleanStyle(value).trim();
+        if (style) kept.push(`style="${escapeAttribute(style)}"`);
+      }
     }
     if (name === "a") {
       const link = given.has("href") ? safeLink(given.get("href")!) : undefined;
@@ -170,7 +333,10 @@ export function cleanHtml(source: string): CleanedHtml {
 export const remotePictures = (source: string) => cleanHtml(source).remote;
 
 /** Puts a picture in place of each placeholder whose Content-ID or place is given, as a data address. */
-export function fillPictures(html: string, pictures: { cid?: Record<string, string>; remote?: Record<number, string> }): string {
+export function fillPictures(
+  html: string,
+  pictures: { cid?: Record<string, string>; remote?: Record<number, string> },
+): string {
   return html
     .replace(/data-cid="([^"]*)"/g, (whole, cid: string) => {
       const found = pictures.cid?.[decoded(cid)];

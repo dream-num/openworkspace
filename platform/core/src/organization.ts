@@ -153,33 +153,64 @@ export interface InvitationDestination {
 }
 
 export const invitationDestinationSchema = {
-  type: "object", required: ["type", "id"], additionalProperties: false,
+  type: "object",
+  required: ["type", "id"],
+  additionalProperties: false,
   properties: {
     type: { enum: invitationResourceTypes },
-    id: { type: "string", minLength: 1, maxLength: 200, description: "The document or Chat space in the organization being joined." },
+    id: {
+      type: "string",
+      minLength: 1,
+      maxLength: 200,
+      description: "The document or Chat space in the organization being joined.",
+    },
   },
 } as const;
 
 /** A signed-in member's first-day destination in the active organization (SET-022, SET-025). */
-export interface InvitationArrival { workspace: string; destination?: InvitationDestination }
+export interface InvitationArrival {
+  workspace: string;
+  destination?: InvitationDestination;
+}
 
 export const invitationArrival = {
   id: "organization.invitation.arrival",
-  description: "Find the current caller's accepted invitation destination in this organization. Returns just the current organization ID if the document or space cannot be opened.",
+  description:
+    "Find the current caller's accepted invitation destination in this organization. Returns just the current organization ID if the document or space cannot be opened.",
   input: { type: "object", additionalProperties: false, properties: {} },
-  output: { type: "object", required: ["workspace"], additionalProperties: false, properties: { workspace: { type: "string" }, destination: invitationDestinationSchema } },
+  output: {
+    type: "object",
+    required: ["workspace"],
+    additionalProperties: false,
+    properties: { workspace: { type: "string" }, destination: invitationDestinationSchema },
+  },
 } as const;
 
 /** Enter the caller's own accepted invitation; retries report the same arrival, without revealing its private provenance. */
 export const enterInvitation = {
   id: "organization.invitation.enter",
-  description: "Enter your accepted invitation destination after its owning app confirms you can still open it. Reports your arrival once for this invitation. A missing or inaccessible destination returns just this organization's ID.",
-  input: { type: "object", required: ["destination"], additionalProperties: false, properties: { destination: invitationDestinationSchema } }, output: invitationArrival.output,
+  description:
+    "Enter your accepted invitation destination after its owning app confirms you can still open it. Reports your arrival once for this invitation. A missing or inaccessible destination returns just this organization's ID.",
+  input: {
+    type: "object",
+    required: ["destination"],
+    additionalProperties: false,
+    properties: { destination: invitationDestinationSchema },
+  },
+  output: invitationArrival.output,
 } as const;
 export const invitationEntered = {
-  type: "organization.invitation.entered", version: 1, resource: "organization.member",
-  description: "A member entered their accepted invitation destination. The subject is that member. Target and inviter are private.",
-  data: { type: "object", required: ["member"], additionalProperties: false, properties: { member: { type: "string" } } },
+  type: "organization.invitation.entered",
+  version: 1,
+  resource: "organization.member",
+  description:
+    "A member entered their accepted invitation destination. The subject is that member. Target and inviter are private.",
+  data: {
+    type: "object",
+    required: ["member"],
+    additionalProperties: false,
+    properties: { member: { type: "string" } },
+  },
 } as const;
 
 /** The organization's welcome for the current member. Skill instructions and unpublished selections stay private. */
@@ -190,18 +221,32 @@ export interface MemberWelcomeView {
 }
 export const memberWelcome = {
   id: "organization.welcome.get",
-  description: "Read this organization's optional welcome line and the published skills selected for the signed-in member's introduction. Returns only skills available to this caller.",
+  description:
+    "Read this organization's optional welcome line and the published skills selected for the signed-in member's introduction. Returns only skills available to this caller.",
   input: { type: "object", additionalProperties: false, properties: {} },
   output: {
-    type: "object", required: ["workspace", "skills"], additionalProperties: false,
+    type: "object",
+    required: ["workspace", "skills"],
+    additionalProperties: false,
     properties: {
-      workspace: { type: "string" }, line: { type: "string" },
-      skills: { type: "array", items: { type: "object", additionalProperties: false, required: ["id", "name", "description"],
-        properties: { id: { type: "string" }, name: { type: "string" }, description: { type: "string" } } } },
+      workspace: { type: "string" },
+      line: { type: "string" },
+      skills: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["id", "name", "description"],
+          properties: { id: { type: "string" }, name: { type: "string" }, description: { type: "string" } },
+        },
+      },
     },
   },
 } as const;
-export const memberWelcomeSettings = { line: "organization.welcomeLine", skills: "organization.welcomeSkills" } as const;
+export const memberWelcomeSettings = {
+  line: "organization.welcomeLine",
+  skills: "organization.welcomeSkills",
+} as const;
 
 /** Input for a partner invitation. The ordinary invitation needs only the email address (plus primaryDepartmentId when the organization has active departments). */
 export interface CreateInvitationInput {
@@ -213,12 +258,24 @@ export interface CreateInvitationInput {
 }
 
 export const createInvitationInput = {
-  type: "object", required: ["email"], additionalProperties: false,
+  type: "object",
+  required: ["email"],
+  additionalProperties: false,
   properties: {
-    email: { type: "string" }, role: { enum: workspaceRoles },
-    link: { type: "boolean", description: "Answer a link to give the person, which works once and ends with the invitation." },
+    email: { type: "string" },
+    role: { enum: workspaceRoles },
+    link: {
+      type: "boolean",
+      description: "Answer a link to give the person, which works once and ends with the invitation.",
+    },
     destination: invitationDestinationSchema,
-    primaryDepartmentId: { type: "string", minLength: 1, maxLength: 128, description: "Primary department id for the invited non-guest member. Required when the organization has active departments." },
+    primaryDepartmentId: {
+      type: "string",
+      minLength: 1,
+      maxLength: 128,
+      description:
+        "Primary department id for the invited non-guest member. Required when the organization has active departments.",
+    },
   },
 } as const;
 
@@ -228,16 +285,25 @@ export type InvitationAnswer =
   | { workspace: null; destination?: never };
 
 export const invitationAnswerSchema = {
-  type: "object", required: ["workspace"], additionalProperties: false,
+  type: "object",
+  required: ["workspace"],
+  additionalProperties: false,
   properties: {
-    workspace: { anyOf: [
-      { type: "null" },
-      { type: "object", required: ["id", "name", "role"], additionalProperties: false,
-        properties: { id: { type: "string" }, name: { type: "string" }, role: { enum: workspaceRoles } } },
-    ] },
+    workspace: {
+      anyOf: [
+        { type: "null" },
+        {
+          type: "object",
+          required: ["id", "name", "role"],
+          additionalProperties: false,
+          properties: { id: { type: "string" }, name: { type: "string" }, role: { enum: workspaceRoles } },
+        },
+      ],
+    },
     destination: invitationDestinationSchema,
   },
   if: { properties: { workspace: { type: "null" } } },
+  // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
   then: { properties: { destination: false } },
 } as const;
 

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 import { startStandInSamlIdp } from "./support/saml-idp";
 
 /*
@@ -12,7 +12,9 @@ import { startStandInSamlIdp } from "./support/saml-idp";
  *  - Admin › Reporting › Audit and investigation filtered by SAML sign-in showing the recorded SAML sign-in event.
  */
 
-test("an administrator configures SAML 2.0 SSO and OIDC SSO apps in Admin, a member signs in through SAML, and the audit records it", async ({ browser }) => {
+test("an administrator configures SAML 2.0 SSO and OIDC SSO apps in Admin, a member signs in through SAML, and the audit records it", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const domain = `acme-${stamp}.example`;
@@ -48,7 +50,9 @@ test("an administrator configures SAML 2.0 SSO and OIDC SSO apps in Admin, a mem
 
     // Setup info dialog exposes SP Entity ID, ACS URL, and Metadata XML URL.
     const setupDialog = hedy.getByRole("dialog", { name: "Service provider setup for Acme SAML" });
-    const acsUrl = (await setupDialog.getByLabel("Assertion Consumer Service (ACS) URL", { exact: true }).textContent())!.trim();
+    const acsUrl = (await setupDialog
+      .getByLabel("Assertion Consumer Service (ACS) URL", { exact: true })
+      .textContent())!.trim();
     const metadataUrl = (await setupDialog.getByLabel("SP Metadata XML URL", { exact: true }).textContent())!.trim();
     expect(acsUrl).toContain("/workspace-api/auth/saml/");
     expect(metadataUrl).toContain("/metadata");
@@ -57,19 +61,25 @@ test("an administrator configures SAML 2.0 SSO and OIDC SSO apps in Admin, a mem
     expect(await metaResponse.text()).toContain("SPSSODescriptor");
     await setupDialog.getByRole("button", { name: "Done" }).click();
 
-    const providerRow = hedy.getByRole("table", { name: "Company identity providers" }).getByRole("row", { name: /Acme SAML/ });
+    const providerRow = hedy
+      .getByRole("table", { name: "Company identity providers" })
+      .getByRole("row", { name: /Acme SAML/ });
     await expect(providerRow).toContainText("SAML 2.0");
     await expect(providerRow).toContainText(domain);
     await expect(providerRow).toContainText("On");
 
     // 2. Register an OIDC relying-party app from the built-in catalog preset on the same page.
-    await expect(hedy.getByLabel("OpenID Connect discovery URL", { exact: true })).toHaveText(`${PAGE}/.well-known/openid-configuration`);
+    await expect(hedy.getByLabel("OpenID Connect discovery URL", { exact: true })).toHaveText(
+      `${PAGE}/.well-known/openid-configuration`,
+    );
     await hedy.getByRole("button", { name: "Add app" }).click();
     const appDialog = hedy.getByRole("dialog", { name: "Add app" });
     await appDialog.getByLabel("App catalog preset (optional)").selectOption("gitlab");
     await expect(appDialog.getByLabel("Name", { exact: true })).toHaveValue("GitLab");
     await expect(appDialog.getByRole("checkbox", { name: "Groups the person is in" })).toBeChecked();
-    await appDialog.getByLabel("Addresses to return to after signing in, one per line").fill("https://gitlab.example.com/users/auth/openid_connect/callback");
+    await appDialog
+      .getByLabel("Addresses to return to after signing in, one per line")
+      .fill("https://gitlab.example.com/users/auth/openid_connect/callback");
     await appDialog.getByRole("button", { name: "Add app" }).click();
 
     const issuedDialog = hedy.getByRole("dialog", { name: "Configure GitLab" });

@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
-import { setTimeout as wait } from "node:timers/promises";
 import { test } from "node:test";
+import { setTimeout as wait } from "node:timers/promises";
 import { routes } from "@open-workspace/core/api";
 import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * Finding and ordering files for programs, through HTTP and MCP against the composed server on both databases
@@ -13,18 +14,91 @@ import { accountsServer, type Headers } from "./testing.ts";
  * grants, and the same on SQLite and PostgreSQL, since the order is made by the server and not by a database.
  */
 
-interface Found { id: string; name: string; kind: string; mine: boolean; role: string; modifiedAt: number; matched?: { field: string; language: string; alias?: string } }
-interface Page { files: Found[]; nextCursor?: string; sort: { by: string; order: string; collation: { locale: string; rules: string; numeric: boolean; version: string } } }
+interface Found {
+  id: string;
+  name: string;
+  kind: string;
+  mine: boolean;
+  role: string;
+  modifiedAt: number;
+  matched?: { field: string; language: string; alias?: string };
+}
+interface Page {
+  files: Found[];
+  nextCursor?: string;
+  sort: { by: string; order: string; collation: { locale: string; rules: string; numeric: boolean; version: string } };
+}
 
-const names = ["张伟的预算", "王芳的计划", "李娜的报告", "阿强的笔记", "田中さんのレポート", "鈴木さんの議事録", "김민준 보고서", "이서연 계획", "تقرير محمد", "ميزانية فاطمة", "Zoë's notes", "apple", "Äpfel", "File 10", "File 2", "zebra"];
-const chinese = ["阿强的笔记", "李娜的报告", "鈴木さんの議事録", "田中さんのレポート", "王芳的计划", "张伟的预算", "Äpfel", "apple", "File 2", "File 10", "zebra", "Zoë's notes", "تقرير محمد", "ميزانية فاطمة", "김민준 보고서", "이서연 계획"];
-const english = ["Äpfel", "apple", "File 2", "File 10", "zebra", "Zoë's notes", "تقرير محمد", "ميزانية فاطمة", "김민준 보고서", "이서연 계획", "张伟的预算", "李娜的报告", "王芳的计划", "田中さんのレポート", "鈴木さんの議事録", "阿强的笔记"];
+const names = [
+  "张伟的预算",
+  "王芳的计划",
+  "李娜的报告",
+  "阿强的笔记",
+  "田中さんのレポート",
+  "鈴木さんの議事録",
+  "김민준 보고서",
+  "이서연 계획",
+  "تقرير محمد",
+  "ميزانية فاطمة",
+  "Zoë's notes",
+  "apple",
+  "Äpfel",
+  "File 10",
+  "File 2",
+  "zebra",
+];
+const chinese = [
+  "阿强的笔记",
+  "李娜的报告",
+  "鈴木さんの議事録",
+  "田中さんのレポート",
+  "王芳的计划",
+  "张伟的预算",
+  "Äpfel",
+  "apple",
+  "File 2",
+  "File 10",
+  "zebra",
+  "Zoë's notes",
+  "تقرير محمد",
+  "ميزانية فاطمة",
+  "김민준 보고서",
+  "이서연 계획",
+];
+const english = [
+  "Äpfel",
+  "apple",
+  "File 2",
+  "File 10",
+  "zebra",
+  "Zoë's notes",
+  "تقرير محمد",
+  "ميزانية فاطمة",
+  "김민준 보고서",
+  "이서연 계획",
+  "张伟的预算",
+  "李娜的报告",
+  "王芳的计划",
+  "田中さんのレポート",
+  "鈴木さんの議事録",
+  "阿强的笔记",
+];
 
 for (const engine of ["sqlite", "postgres"] as const) {
-  const start = async (t: Parameters<typeof accountsServer>[0], modules = "organization,authorization,files,drive,admin,localization", more: Record<string, string> = {}) => {
+  const start = async (
+    t: Parameters<typeof accountsServer>[0],
+    modules = "organization,authorization,files,drive,admin,localization",
+    more: Record<string, string> = {},
+  ) => {
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
-    const app = await accountsServer(t, { WORKSPACE_MODULES: modules, WORKSPACE_TESTING: "1", ...more, ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }) })
-      .finally(() => { if (pg) t.after(() => pg.stop()); });
+    const app = await accountsServer(t, {
+      WORKSPACE_MODULES: modules,
+      WORKSPACE_TESTING: "1",
+      ...more,
+      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
+    }).finally(() => {
+      if (pg) t.after(() => pg.stop());
+    });
     const hedy = await app.person("hedy", "owner");
     const grace = await app.person("grace", "member");
     const program = await app.app("Finder", grace);
@@ -35,9 +109,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     };
     /** A capability as an MCP tool, called by the program signed in for Grace: its answer, or its refusal. */
     const tool = async (id: string, input: object) => {
-      const { body } = await app.mcp("tools/call", { name: id.replaceAll(".", "_"), arguments: input }, program.headers);
+      const { body } = await app.mcp(
+        "tools/call",
+        { name: id.replaceAll(".", "_"), arguments: input },
+        program.headers,
+      );
       assert.ok(body.result, JSON.stringify(body));
-      return { refused: Boolean(body.result.isError), text: body.result.content[0].text as string, body: body.result.isError ? body.result.structuredContent : JSON.parse(body.result.content[0].text) };
+      return {
+        refused: Boolean(body.result.isError),
+        text: body.result.content[0].text as string,
+        body: body.result.isError ? body.result.structuredContent : JSON.parse(body.result.content[0].text),
+      };
     };
     const mcp = async (input: object): Promise<Page> => {
       const answer = await tool("drive.file.search", input);
@@ -58,39 +140,58 @@ for (const engine of ["sqlite", "postgres"] as const) {
         const page = await by({ ...input, ...(cursor ? { cursor } : {}) });
         found.push(page.files.map((file) => file.name));
         if (!page.nextCursor) break;
-        cursors.push(cursor = page.nextCursor);
+        cursors.push((cursor = page.nextCursor));
       }
       return { found, cursors };
     };
     return { app, hedy, grace, program, http, tool, mcp, make, pages };
   };
 
-  test(`${engine}: keyword lookup pages visible file names without exposing unrelated or private files`, async t => {
+  test(`${engine}: keyword lookup pages visible file names without exposing unrelated or private files`, async (t) => {
     const { app, hedy, grace, make, http, tool } = await start(t);
     const ids = [await make("Final_100%"), await make("FINAL_100% summary")].sort();
     await make("final_100% confidential", hedy);
     await make("FinalX1000");
     const input = { query: "final_100%", type: "doc", limit: 1 };
     const first = await http("drive.file.lookup", input);
-    assert.deepEqual(first.files.map(file => file.id), [ids[0]]);
+    assert.deepEqual(
+      first.files.map((file) => file.id),
+      [ids[0]],
+    );
     assert.equal(first.nextCursor, ids[0]);
     const second = await tool("drive.file.lookup", { ...input, cursor: first.nextCursor });
-    assert.deepEqual(second.body.files.map((file: Found) => file.id), [ids[1]]);
+    assert.deepEqual(
+      second.body.files.map((file: Found) => file.id),
+      [ids[1]],
+    );
     assert.equal(second.body.nextCursor, undefined);
     assert.deepEqual((await http("drive.file.lookup", { ...input, type: "site" })).files, []);
     assert.equal((await app.capability("drive.file.lookup", { query: " " }, grace)).status, 400);
     assert.equal((await app.capability("drive.file.lookup", { ...input, limit: 11 }, grace)).status, 400);
   });
 
-  test(`${engine}: keyword lookup finds accented and non-Latin names in any case, as the search does`, async t => {
+  test(`${engine}: keyword lookup finds accented and non-Latin names in any case, as the search does`, async (t) => {
     const { http, tool, make } = await start(t);
     await make("Übersicht 2026");
     await make("Отчёт за май");
     await make("Overview 2026");
-    for (const [query, name] of [["übersicht", "Übersicht 2026"], ["ОТЧЁТ", "Отчёт за май"], ["overview", "Overview 2026"]]) {
-      assert.deepEqual((await http("drive.file.search", { query })).files.map(file => file.name), [name]);
-      assert.deepEqual((await http("drive.file.lookup", { query })).files.map(file => file.name), [name]);
-      assert.deepEqual((await tool("drive.file.lookup", { query })).body.files.map((file: Found) => file.name), [name]);
+    for (const [query, name] of [
+      ["übersicht", "Übersicht 2026"],
+      ["ОТЧЁТ", "Отчёт за май"],
+      ["overview", "Overview 2026"],
+    ]) {
+      assert.deepEqual(
+        (await http("drive.file.search", { query })).files.map((file) => file.name),
+        [name],
+      );
+      assert.deepEqual(
+        (await http("drive.file.lookup", { query })).files.map((file) => file.name),
+        [name],
+      );
+      assert.deepEqual(
+        (await tool("drive.file.lookup", { query })).body.files.map((file: Found) => file.name),
+        [name],
+      );
     }
   });
 
@@ -102,27 +203,51 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // The same order page by page over HTTP and as an MCP tool, in any page size, and stated in every answer.
     const overHttp = await pages({ collation: "zh-CN", limit: 5 }, (input) => http("drive.file.search", input));
     assert.deepEqual(overHttp.found.flat(), chinese);
-    assert.deepEqual(overHttp.found.map((page) => page.length), [5, 5, 5, 1]);
+    assert.deepEqual(
+      overHttp.found.map((page) => page.length),
+      [5, 5, 5, 1],
+    );
     assert.deepEqual((await pages({ collation: "zh-CN", limit: 3 }, mcp)).found.flat(), chinese);
     assert.deepEqual((await pages({ collation: "en-US", limit: 7 }, mcp)).found.flat(), english);
     const first = await http("drive.file.search", { collation: "zh-CN", limit: 5 });
-    assert.deepEqual({ ...first.sort, collation: { ...first.sort.collation, version: undefined } }, { by: "name", order: "asc", collation: { locale: "zh-CN", rules: "default", numeric: true, version: undefined } });
+    assert.deepEqual(
+      { ...first.sort, collation: { ...first.sort.collation, version: undefined } },
+      { by: "name", order: "asc", collation: { locale: "zh-CN", rules: "default", numeric: true, version: undefined } },
+    );
     assert.match(first.sort.collation.version, /^icu-[\d.]+\/cldr-[\d.]+\/unicode-[\d.]+$/);
     // A cursor made over HTTP continues as a tool, and the other way round: it is one order on one server.
-    assert.deepEqual((await mcp({ collation: "zh-CN", limit: 5, cursor: first.nextCursor })).files.map((file) => file.name), chinese.slice(5, 10));
+    assert.deepEqual(
+      (await mcp({ collation: "zh-CN", limit: 5, cursor: first.nextCursor })).files.map((file) => file.name),
+      chinese.slice(5, 10),
+    );
     // Asked twice, the same page: the order is the server's and stable.
     assert.deepEqual(await http("drive.file.search", { collation: "zh-CN", limit: 5 }), first);
 
     // Without a collation named the order follows the caller's interface language, and says so.
     const set = async (uiLocale: string, expectedVersion: number) =>
-      assert.equal((await app.capability("localization.preferences.update", { changes: { uiLocale: { value: uiLocale, expectedVersion } } }, grace)).status, 200);
+      assert.equal(
+        (
+          await app.capability(
+            "localization.preferences.update",
+            { changes: { uiLocale: { value: uiLocale, expectedVersion } } },
+            grace,
+          )
+        ).status,
+        200,
+      );
     assert.equal((await http("drive.file.search", {})).sort.collation.locale, "en-US");
     await set("zh-CN", 0);
     const own = await http("drive.file.search", { limit: 5 });
     assert.equal(own.sort.collation.locale, "zh-CN");
-    assert.deepEqual(own.files.map((file) => file.name), chinese.slice(0, 5));
+    assert.deepEqual(
+      own.files.map((file) => file.name),
+      chinese.slice(0, 5),
+    );
     assert.ok(own.nextCursor);
-    assert.deepEqual((await http("drive.file.search", { limit: 5, cursor: own.nextCursor })).files.map((file) => file.name), chinese.slice(5, 10));
+    assert.deepEqual(
+      (await http("drive.file.search", { limit: 5, cursor: own.nextCursor })).files.map((file) => file.name),
+      chinese.slice(5, 10),
+    );
 
     // The sorting locale is switched: the old cursor is refused by name, over HTTP and as a tool, and nothing is listed from it.
     await set("en-US", 1);
@@ -135,12 +260,30 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(staleTool.refused);
     assert.equal(staleTool.body.code, "precondition_failed");
     assert.deepEqual(staleTool.body.detail, { reason: "cursor_expired" });
-    for (const other of [{ collation: "zh-TW" }, { collation: "zh-CN-u-co-stroke" }, { collation: "zh-CN", order: "desc" }, { collation: "zh-CN", sort: "modifiedAt" }, { collation: "zh-CN", query: "报告" }]) {
-      assert.equal((await app.capability("drive.file.search", { ...other, limit: 5, cursor: own.nextCursor }, grace)).status, 412, JSON.stringify(other));
+    for (const other of [
+      { collation: "zh-TW" },
+      { collation: "zh-CN-u-co-stroke" },
+      { collation: "zh-CN", order: "desc" },
+      { collation: "zh-CN", sort: "modifiedAt" },
+      { collation: "zh-CN", query: "报告" },
+    ]) {
+      assert.equal(
+        (await app.capability("drive.file.search", { ...other, limit: 5, cursor: own.nextCursor }, grace)).status,
+        412,
+        JSON.stringify(other),
+      );
     }
     // Starting again without it gives the new order, and the old order is still there for whoever names it.
-    assert.deepEqual((await http("drive.file.search", { limit: 5 })).files.map((file) => file.name), english.slice(0, 5));
-    assert.deepEqual((await http("drive.file.search", { collation: "zh-CN", limit: 5, cursor: own.nextCursor })).files.map((file) => file.name), chinese.slice(5, 10));
+    assert.deepEqual(
+      (await http("drive.file.search", { limit: 5 })).files.map((file) => file.name),
+      english.slice(0, 5),
+    );
+    assert.deepEqual(
+      (await http("drive.file.search", { collation: "zh-CN", limit: 5, cursor: own.nextCursor })).files.map(
+        (file) => file.name,
+      ),
+      chinese.slice(5, 10),
+    );
     assert.equal((await app.capability("drive.file.search", { cursor: "not a cursor" }, grace)).status, 400);
     assert.equal((await app.capability("drive.file.search", { collation: "not a tag" }, grace)).status, 400);
 
@@ -154,20 +297,36 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Two files of one name stand in the order of their ids, as the bytes they are, in any language.
     const twins = [await make("Twin"), await make("Twin")].sort();
     for (const collation of ["tr-TR", "en-US"]) {
-      assert.deepEqual((await http("drive.file.search", { query: "twin", collation })).files.map((file) => file.id), twins, collation);
+      assert.deepEqual(
+        (await http("drive.file.search", { query: "twin", collation })).files.map((file) => file.id),
+        twins,
+        collation,
+      );
     }
     // The time is a number of milliseconds and the names are as written: no display text stands in for a value.
     assert.ok(first.files.every((file) => Number.isInteger(file.modifiedAt) && typeof file.mine === "boolean"));
   });
 
   test(`${engine}: GAT-26: names are found in their own language as written, by alias too, and a file without permission is in no result`, async (t) => {
-    const { app, hedy, grace, http, tool, mcp, make, pages } = await start(t, "organization,authorization,files,drive,office,exchange,knowledge,admin,localization", { WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" });
+    const { app, hedy, grace, http, tool, mcp, make, pages } = await start(
+      t,
+      "organization,authorization,files,drive,office,exchange,knowledge,admin,localization",
+      { WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" },
+    );
     for (const name of names) await make(name);
     // Hedy's own files, which Grace has no role on: the same words in the same languages.
     const secret = await make("机密报告 Q3", hedy);
-    const hidden = [secret, await make("秘密のレポート", hedy), await make("비밀 보고서", hedy), await make("تقرير سري", hedy), await make("Secret report", hedy), await make("File 3", hedy)];
+    const hidden = [
+      secret,
+      await make("秘密のレポート", hedy),
+      await make("비밀 보고서", hedy),
+      await make("تقرير سري", hedy),
+      await make("Secret report", hedy),
+      await make("File 3", hedy),
+    ];
 
-    const found = async (query: string, more: object = {}) => (await http("drive.file.search", { query, ...more })).files.map((file) => file.name);
+    const found = async (query: string, more: object = {}) =>
+      (await http("drive.file.search", { query, ...more })).files.map((file) => file.name);
     // Each language by its own words and letters; the name comes back as it was written.
     assert.deepEqual(await found("报告"), ["李娜的报告"]);
     assert.deepEqual(await found("れぽーと"), ["田中さんのレポート"]);
@@ -178,48 +337,86 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(await found("apfel", { language: "sv-SE" }), []);
     assert.deepEqual(await found("告"), []);
     const byTool = await mcp({ query: "报告" });
-    assert.deepEqual(byTool.files.map(({ name, matched }) => ({ name, matched })), [{ name: "李娜的报告", matched: { field: "name", language: "zh" } }]);
+    assert.deepEqual(
+      byTool.files.map(({ name, matched }) => ({ name, matched })),
+      [{ name: "李娜的报告", matched: { field: "name", language: "zh" } }],
+    );
     assert.deepEqual(byTool, await http("drive.file.search", { query: "报告" }));
 
     // Nothing of Hedy's is in any answer of Grace's: not in a hit, not in a page, not in the text of an answer.
     const everything = await pages({ limit: 4 }, (input) => http("drive.file.search", input));
     assert.deepEqual(everything.found.flat().sort(), [...names].sort());
-    assert.deepEqual(everything.found.map((page) => page.length), [4, 4, 4, 4]);
+    assert.deepEqual(
+      everything.found.map((page) => page.length),
+      [4, 4, 4, 4],
+    );
     for (const query of ["机密", "秘密", "비밀", "سري", "secret", "file 3", "Q3"]) {
       const answer = await app.capability("drive.file.search", { query }, grace);
       assert.equal(answer.status, 200);
-      assert.ok(!hidden.some((id) => JSON.stringify(answer.body).includes(id)) && !/Secret|机密|秘密|비밀|سري/.test(JSON.stringify(answer.body)), query);
+      assert.ok(
+        !hidden.some((id) => JSON.stringify(answer.body).includes(id)) &&
+          !/Secret|机密|秘密|비밀|سري/.test(JSON.stringify(answer.body)),
+        query,
+      );
       assert.ok(!hidden.some((id) => (answer.body as Page).files.some((file) => file.id === id)));
       const viaTool = await tool("drive.file.search", { query });
       assert.ok(!hidden.some((id) => viaTool.text.includes(id)), query);
     }
     assert.deepEqual(await found("file"), ["File 2", "File 10"]);
     // Hedy finds her own, and Grace's only where they were shared: none were.
-    assert.deepEqual((await http("drive.file.search", { query: "报告" }, hedy)).files.map((file) => file.name), ["机密报告 Q3"]);
+    assert.deepEqual(
+      (await http("drive.file.search", { query: "报告" }, hedy)).files.map((file) => file.name),
+      ["机密报告 Q3"],
+    );
 
     // A grant puts the file into Grace's results, with her role; taking it away takes it out again, at once.
     const grant = { id: secret, subject: { kind: "user", id: "grace" } };
     await http("drive.access.grant", { ...grant, role: "viewer" }, hedy);
     const shared = await http("drive.file.search", { query: "报告", collation: "zh-CN" });
-    assert.deepEqual(shared.files.map(({ name, mine, role }) => ({ name, mine, role })), [{ name: "机密报告 Q3", mine: false, role: "viewer" }, { name: "李娜的报告", mine: true, role: "manager" }]);
+    assert.deepEqual(
+      shared.files.map(({ name, mine, role }) => ({ name, mine, role })),
+      [
+        { name: "机密报告 Q3", mine: false, role: "viewer" },
+        { name: "李娜的报告", mine: true, role: "manager" },
+      ],
+    );
     const paged = await http("drive.file.search", { query: "报告", collation: "zh-CN", limit: 1 });
     assert.ok(paged.nextCursor);
     await http("drive.access.revoke", grant, hedy);
     // The cursor Grace holds was made while she saw two files. The page after it holds what she may see now.
-    assert.deepEqual((await http("drive.file.search", { query: "报告", collation: "zh-CN", limit: 1, cursor: paged.nextCursor })).files.map((file) => file.name), ["李娜的报告"]);
+    assert.deepEqual(
+      (
+        await http("drive.file.search", { query: "报告", collation: "zh-CN", limit: 1, cursor: paged.nextCursor })
+      ).files.map((file) => file.name),
+      ["李娜的报告"],
+    );
     assert.deepEqual(await found("报告"), ["李娜的报告"]);
 
     // An alias the catalog has: the name an Office file was imported under. The hit says it, and the name stays.
-    const imported = await app.call("POST", routes.files, { kind: "sheet", name: "季度预测", parentId: null, importName: "Q3 forecast.xlsx" }, grace);
+    const imported = await app.call(
+      "POST",
+      routes.files,
+      { kind: "sheet", name: "季度预测", parentId: null, importName: "Q3 forecast.xlsx" },
+      grace,
+    );
     assert.equal(imported.status, 201, JSON.stringify(imported.body));
     const byAlias = await http("drive.file.search", { query: "forecast" });
-    assert.deepEqual(byAlias.files.map(({ name, matched }) => ({ name, matched })), [{ name: "季度预测", matched: { field: "alias", language: "en-US", alias: "Q3 forecast.xlsx" } }]);
-    assert.equal((await http<{ id: string; name: string }[]>("drive.file.list", {})).find((file) => file.id === imported.body.id)?.name, "季度预测");
+    assert.deepEqual(
+      byAlias.files.map(({ name, matched }) => ({ name, matched })),
+      [{ name: "季度预测", matched: { field: "alias", language: "en-US", alias: "Q3 forecast.xlsx" } }],
+    );
+    assert.equal(
+      (await http<{ id: string; name: string }[]>("drive.file.list", {})).find((file) => file.id === imported.body.id)
+        ?.name,
+      "季度预测",
+    );
 
     // What a model is given comes from the same permission (K1): the passages of names Grace may not read are not hers.
-    const passages = async (query: string, who: Headers) => (await http<KnowledgeSearchPage>("knowledge.search", { query }, who)).passages;
+    const passages = async (query: string, who: Headers) =>
+      (await http<KnowledgeSearchPage>("knowledge.search", { query }, who)).passages;
     const end = Date.now() + 30_000;
-    while (!(await passages("机密报告", hedy)).some((passage) => passage.resource.id === secret) && Date.now() < end) await wait(75);
+    while (!(await passages("机密报告", hedy)).some((passage) => passage.resource.id === secret) && Date.now() < end)
+      await wait(75);
     assert.ok((await passages("机密报告", hedy)).some((passage) => passage.resource.id === secret));
     for (const query of ["机密报告", "秘密のレポート", "Secret report"]) {
       assert.ok(!(await passages(query, grace)).some((passage) => hidden.includes(passage.resource.id)), query);
@@ -245,7 +442,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
       assert.deepEqual(asTool, overHttp, JSON.stringify(input));
       return overHttp.files.map((file) => file.name);
     };
-    assert.deepEqual(await both({ q: "quarterly" }), ["Quarterly deck", "Quarterly folder", "Quarterly numbers", "Quarterly plan", "Quarterly review"]);
+    assert.deepEqual(await both({ q: "quarterly" }), [
+      "Quarterly deck",
+      "Quarterly folder",
+      "Quarterly numbers",
+      "Quarterly plan",
+      "Quarterly review",
+    ]);
     assert.deepEqual(await both({ q: "quarterly type:spreadsheet" }), ["Quarterly numbers", "Quarterly review"]);
     assert.deepEqual(await both({ q: "type:spreadsheet -owner:me" }), ["Quarterly review"]);
     assert.deepEqual(await both({ q: "in:shared-with-me" }), ["Quarterly review"]);
@@ -262,7 +465,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // A filter written wrong is refused with its field, over HTTP and as a tool.
     const wrong = await app.capability("drive.file.search", { location: "nowhere" }, grace);
     assert.equal(wrong.status, 400, JSON.stringify(wrong.body));
-    const wrongZone = await app.capability("drive.file.search", { modifiedAfter: today, timeZone: "Mars/Olympus" }, grace);
+    const wrongZone = await app.capability(
+      "drive.file.search",
+      { modifiedAfter: today, timeZone: "Mars/Olympus" },
+      grace,
+    );
     assert.equal(wrongZone.status, 400, JSON.stringify(wrongZone.body));
   });
 
@@ -271,9 +478,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     for (const name of ["a", "b", "c", "d"]) await make(name);
     assert.equal((await http("drive.file.search", {})).files.length, 4);
     const page = await http("drive.file.search", { limit: 2 });
-    assert.deepEqual(page.files.map((file) => file.name), ["a", "b"]);
+    assert.deepEqual(
+      page.files.map((file) => file.name),
+      ["a", "b"],
+    );
     assert.ok(page.nextCursor);
     assert.equal((await http("drive.file.search", { limit: 1000 })).files.length, 4);
-    for (const limit of [0, 1001, 1.5]) assert.equal((await app.capability("drive.file.search", { limit }, grace)).status, 400, String(limit));
+    for (const limit of [0, 1001, 1.5])
+      assert.equal((await app.capability("drive.file.search", { limit }, grace)).status, 400, String(limit));
   });
 }

@@ -1,3 +1,5 @@
+import type { IBoardData } from "@univerjs-pro/boards";
+import type { ISlideData } from "@univerjs-pro/slides";
 import type {
   IBaseSnapshot,
   IDocumentData,
@@ -6,8 +8,6 @@ import type {
   Univer,
   UniverInstanceType,
 } from "@univerjs/core";
-import type { IBoardData } from "@univerjs-pro/boards";
-import type { ISlideData } from "@univerjs-pro/slides";
 import type { ReactNode } from "react";
 import type { UnitComparisonViewerMessageOverrides } from "./i18n/types.js";
 
@@ -248,15 +248,9 @@ export type UnitComparisonViewerValue =
   | NativeComparisonViewerValue
   | BaseComparisonViewerValue;
 
-export type SheetComparisonViewerValue = IUnitComparisonViewerValue<
-  UniverInstanceType.UNIVER_SHEET,
-  IWorkbookData
->;
+export type SheetComparisonViewerValue = IUnitComparisonViewerValue<UniverInstanceType.UNIVER_SHEET, IWorkbookData>;
 
-export type BaseComparisonViewerValue = IUnitComparisonViewerValue<
-  UniverInstanceType.UNIVER_BASE,
-  IBaseSnapshot
->;
+export type BaseComparisonViewerValue = IUnitComparisonViewerValue<UniverInstanceType.UNIVER_BASE, IBaseSnapshot>;
 
 export type NativeComparisonViewerValue =
   | IUnitComparisonViewerValue<UniverInstanceType.UNIVER_DOC, IDocumentData>

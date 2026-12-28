@@ -18,14 +18,27 @@ export interface DocumentReview {
   holds(context: ExecutionContext, file: string): Promise<boolean>;
 }
 
-export const DOCUMENT_REVIEW = token<DocumentReview>("office.review", "whether an agent's change to a document must be reviewed first", "on-use");
+export const DOCUMENT_REVIEW = token<DocumentReview>(
+  "office.review",
+  "whether an agent's change to a document must be reviewed first",
+  "on-use",
+);
 
 /** A receipt for one native edit, set only after the collaboration service accepts its mutations.
  * Keep the route on the server call, not in client arguments or serialized execution contexts. */
-export interface DocumentSave { file: string; revision: number; worktree?: string }
+export interface DocumentSave {
+  file: string;
+  revision: number;
+  worktree?: string;
+}
 
 const saveReceipt = Symbol("document save receipt");
-interface Receipt { request: string; file: string; previous?: DocumentSave; saved?: DocumentSave }
+interface Receipt {
+  request: string;
+  file: string;
+  previous?: DocumentSave;
+  saved?: DocumentSave;
+}
 type Observed = ExecutionContext & { [saveReceipt]?: Receipt };
 
 export function observeDocumentSave(context: ExecutionContext, file: string, previous?: DocumentSave) {
@@ -57,11 +70,17 @@ export function checkDocumentScope(context: ExecutionContext, file: string, work
   const receipt = receiptFor(context, file);
   const expected = receipt?.saved ?? receipt?.previous;
   if (expected && expected.worktree !== worktree) {
-    throw new WorkspaceError("conflict", "The saved draft or its review policy changed. Reopen the document before continuing.");
+    throw new WorkspaceError(
+      "conflict",
+      "The saved draft or its review policy changed. Reopen the document before continuing.",
+    );
   }
 }
 
 /** What a way in that has no worktree to write to answers an agent with. */
-export const reviewHeld = () => new WorkspaceError("forbidden",
-  "This document's owner asks that agent changes be reviewed. Write through the document tools, which keep the change in a worktree, and submit it with office.worktree.submit.",
-  { detail: { resolution: "ask_resource_owner", review: "required" } });
+export const reviewHeld = () =>
+  new WorkspaceError(
+    "forbidden",
+    "This document's owner asks that agent changes be reviewed. Write through the document tools, which keep the change in a worktree, and submit it with office.worktree.submit.",
+    { detail: { resolution: "ask_resource_owner", review: "required" } },
+  );

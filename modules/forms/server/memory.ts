@@ -128,7 +128,11 @@ export function memoryForms(): FormsRepository {
     async createResponse(response) {
       if (response.dedupHash !== null) {
         for (const r of responses.values()) {
-          if (r.workspaceId === response.workspaceId && r.formId === response.formId && r.dedupHash === response.dedupHash) {
+          if (
+            r.workspaceId === response.workspaceId &&
+            r.formId === response.formId &&
+            r.dedupHash === response.dedupHash
+          ) {
             return false;
           }
         }
@@ -192,9 +196,10 @@ export function memoryForms(): FormsRepository {
           }
         }
       }
-      return out.sort((a, b) =>
-        (a.tableId < b.tableId ? -1 : a.tableId > b.tableId ? 1 : 0)
-        || (a.baseRecordId < b.baseRecordId ? -1 : a.baseRecordId > b.baseRecordId ? 1 : 0),
+      return out.sort(
+        (a, b) =>
+          (a.tableId < b.tableId ? -1 : a.tableId > b.tableId ? 1 : 0) ||
+          (a.baseRecordId < b.baseRecordId ? -1 : a.baseRecordId > b.baseRecordId ? 1 : 0),
       );
     },
 
@@ -228,7 +233,13 @@ export function memoryForms(): FormsRepository {
     async consumeChallenge(workspaceId, nonce, formId, clientHash, answer, now) {
       const key = k(workspaceId, nonce);
       const entry = challenges.get(key);
-      if (!entry || entry.formId !== formId || entry.clientHash !== clientHash || entry.usedAt !== null || entry.expiresAt < now) {
+      if (
+        !entry ||
+        entry.formId !== formId ||
+        entry.clientHash !== clientHash ||
+        entry.usedAt !== null ||
+        entry.expiresAt < now
+      ) {
         return false;
       }
       if (entry.expectedAnswer !== answer.trim()) return false;

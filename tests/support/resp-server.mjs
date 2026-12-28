@@ -26,11 +26,13 @@ const encode = {
   simple: (text) => `+${text}${CRLF}`,
   error: (text) => `-${text}${CRLF}`,
   integer: (value) => `:${value}${CRLF}`,
-  bulk: (value) => value === null || value === undefined ? `$-1${CRLF}` : `$${Buffer.byteLength(value)}${CRLF}${value}${CRLF}`,
-  array: (items) => items === null ? `*-1${CRLF}` : `*${items.length}${CRLF}${items.join("")}`,
+  bulk: (value) =>
+    value === null || value === undefined ? `$-1${CRLF}` : `$${Buffer.byteLength(value)}${CRLF}${value}${CRLF}`,
+  array: (items) => (items === null ? `*-1${CRLF}` : `*${items.length}${CRLF}${items.join("")}`),
 };
 /** A reply written as an array of bulk strings and integers, as subscription replies are. */
-const push = (...parts) => encode.array(parts.map((part) => typeof part === "number" ? encode.integer(part) : encode.bulk(part)));
+const push = (...parts) =>
+  encode.array(parts.map((part) => (typeof part === "number" ? encode.integer(part) : encode.bulk(part))));
 
 class Failure extends Error {}
 
@@ -58,10 +60,16 @@ function reader() {
       let whole = true;
       for (let i = 0; i < count; i++) {
         at = buffer.indexOf(CRLF, offset);
-        if (at < 0 || buffer[offset] !== 0x24) { whole = false; break; }
+        if (at < 0 || buffer[offset] !== 0x24) {
+          whole = false;
+          break;
+        }
         const length = Number(buffer.subarray(offset + 1, at).toString());
         const start = at + 2;
-        if (buffer.length < start + length + 2) { whole = false; break; }
+        if (buffer.length < start + length + 2) {
+          whole = false;
+          break;
+        }
         args.push(buffer.subarray(start, start + length).toString());
         offset = start + length + 2;
       }
@@ -79,7 +87,7 @@ function bound(text, low) {
   const value = text.replace(/^\(/, "");
   const number = value === "-inf" ? -Infinity : value === "+inf" || value === "inf" ? Infinity : Number(value);
   if (Number.isNaN(number)) throw new Failure("ERR min or max is not a float");
-  return (score) => low ? (open ? score > number : score >= number) : (open ? score < number : score <= number);
+  return (score) => (low ? (open ? score > number : score >= number) : open ? score < number : score <= number);
 }
 
 const formatScore = (score) => String(score);
@@ -102,13 +110,16 @@ export async function startRespServer(options = {}) {
   };
   const of = (key, type, make) => {
     const entry = live(key);
-    if (entry && entry.type !== type) throw new Failure("WRONGTYPE Operation against a key holding the wrong kind of value");
+    if (entry && entry.type !== type)
+      throw new Failure("WRONGTYPE Operation against a key holding the wrong kind of value");
     if (entry || !make) return entry;
     const made = { type, value: new Map() };
     keys.set(key, made);
     return made;
   };
-  const emptied = (key, entry) => { if (entry && !entry.value.size) keys.delete(key); };
+  const emptied = (key, entry) => {
+    if (entry && !entry.value.size) keys.delete(key);
+  };
   const sorted = (entry) => [...entry.value].sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
 
   function deliver(kind, channel, message) {
@@ -121,16 +132,31 @@ export async function startRespServer(options = {}) {
   /** Runs one command that is not about the connection's own state, and answers its reply, encoded. */
   function run(name, args) {
     switch (name) {
-      case "PING": return args.length ? encode.bulk(args[0]) : encode.simple("PONG");
-      case "ECHO": return encode.bulk(args[0]);
-      case "SELECT": case "AUTH": case "CLIENT": return encode.simple("OK");
-      case "INFO": return encode.bulk(["# Server", "redis_version:7.2.0", "", "# Cluster", "cluster_enabled:0", ""].join(CRLF));
-      case "PUBLISH": return encode.integer(deliver("plain", args[0], args[1]));
-      case "SPUBLISH": return encode.integer(deliver("sharded", args[0], args[1]));
-      case "FLUSHALL": keys.clear(); return encode.simple("OK");
-      case "DEL": case "EXISTS": {
+      case "PING":
+        return args.length ? encode.bulk(args[0]) : encode.simple("PONG");
+      case "ECHO":
+        return encode.bulk(args[0]);
+      case "SELECT":
+      case "AUTH":
+      case "CLIENT":
+        return encode.simple("OK");
+      case "INFO":
+        return encode.bulk(["# Server", "redis_version:7.2.0", "", "# Cluster", "cluster_enabled:0", ""].join(CRLF));
+      case "PUBLISH":
+        return encode.integer(deliver("plain", args[0], args[1]));
+      case "SPUBLISH":
+        return encode.integer(deliver("sharded", args[0], args[1]));
+      case "FLUSHALL":
+        keys.clear();
+        return encode.simple("OK");
+      case "DEL":
+      case "EXISTS": {
         let count = 0;
-        for (const key of args) if (live(key)) { count++; if (name === "DEL") keys.delete(key); }
+        for (const key of args)
+          if (live(key)) {
+            count++;
+            if (name === "DEL") keys.delete(key);
+          }
         return encode.integer(count);
       }
       case "PEXPIRE": {
@@ -139,8 +165,19 @@ export async function startRespServer(options = {}) {
         if (!entry) return encode.integer(0);
         const at = now() + Number(ms);
         const current = entry.expiresAt ?? Infinity;
-        const allowed = !mode ? true : mode.toUpperCase() === "NX" ? entry.expiresAt === undefined : mode.toUpperCase() === "XX" ? entry.expiresAt !== undefined
-          : mode.toUpperCase() === "GT" ? at > current : mode.toUpperCase() === "LT" ? at < current : (() => { throw new Failure(`ERR Unsupported option ${mode}`); })();
+        const allowed = !mode
+          ? true
+          : mode.toUpperCase() === "NX"
+            ? entry.expiresAt === undefined
+            : mode.toUpperCase() === "XX"
+              ? entry.expiresAt !== undefined
+              : mode.toUpperCase() === "GT"
+                ? at > current
+                : mode.toUpperCase() === "LT"
+                  ? at < current
+                  : (() => {
+                      throw new Failure(`ERR Unsupported option ${mode}`);
+                    })();
         if (!allowed) return encode.integer(0);
         entry.expiresAt = at;
         return encode.integer(1);
@@ -175,17 +212,22 @@ export async function startRespServer(options = {}) {
         const entry = of(key, "zset", false);
         const [low, high] = [bound(min, true), bound(max, false)];
         let removed = 0;
-        for (const [member, score] of entry?.value ?? []) if (low(score) && high(score)) { entry.value.delete(member); removed++; }
+        for (const [member, score] of entry?.value ?? [])
+          if (low(score) && high(score)) {
+            entry.value.delete(member);
+            removed++;
+          }
         emptied(key, entry);
         return encode.integer(removed);
       }
-      case "ZCARD": return encode.integer(of(args[0], "zset", false)?.value.size ?? 0);
+      case "ZCARD":
+        return encode.integer(of(args[0], "zset", false)?.value.size ?? 0);
       case "ZREMRANGEBYRANK": {
         const [key, start, stop] = args;
         const entry = of(key, "zset", false);
         if (!entry) return encode.integer(0);
         const all = sorted(entry);
-        const index = (text) => Number(text) < 0 ? all.length + Number(text) : Number(text);
+        const index = (text) => (Number(text) < 0 ? all.length + Number(text) : Number(text));
         const selected = all.slice(Math.max(0, index(start)), index(stop) + 1);
         for (const [member] of selected) entry.value.delete(member);
         emptied(key, entry);
@@ -196,10 +238,17 @@ export async function startRespServer(options = {}) {
         if (rest.some((word) => word.toUpperCase() !== "WITHSCORES")) throw new Failure("ERR syntax error");
         const entry = of(key, "zset", false);
         const all = entry ? sorted(entry) : [];
-        const index = (text) => { const n = Number(text); return n < 0 ? all.length + n : n; };
+        const index = (text) => {
+          const n = Number(text);
+          return n < 0 ? all.length + n : n;
+        };
         const chosen = all.slice(Math.max(0, index(start)), index(stop) + 1);
         const withScores = rest.length > 0;
-        return encode.array(chosen.flatMap(([member, score]) => withScores ? [encode.bulk(member), encode.bulk(formatScore(score))] : [encode.bulk(member)]));
+        return encode.array(
+          chosen.flatMap(([member, score]) =>
+            withScores ? [encode.bulk(member), encode.bulk(formatScore(score))] : [encode.bulk(member)],
+          ),
+        );
       }
       case "HSET": {
         const [key, ...pairs] = args;
@@ -222,7 +271,9 @@ export async function startRespServer(options = {}) {
       }
       case "HGETALL": {
         const entry = of(args[0], "hash", false);
-        return encode.array([...entry?.value ?? []].flatMap(([field, value]) => [encode.bulk(field), encode.bulk(value)]));
+        return encode.array(
+          [...(entry?.value ?? [])].flatMap(([field, value]) => [encode.bulk(field), encode.bulk(value)]),
+        );
       }
       case "SET": {
         const [key, value, ...rest] = args;
@@ -235,13 +286,16 @@ export async function startRespServer(options = {}) {
         keys.set(key, { type: "string", value, ...(expiresAt === undefined ? {} : { expiresAt }) });
         return encode.simple("OK");
       }
-      case "GET": case "GETDEL": {
+      case "GET":
+      case "GETDEL": {
         const entry = live(args[0]);
-        if (entry && entry.type !== "string") throw new Failure("WRONGTYPE Operation against a key holding the wrong kind of value");
+        if (entry && entry.type !== "string")
+          throw new Failure("WRONGTYPE Operation against a key holding the wrong kind of value");
         if (entry && name === "GETDEL") keys.delete(args[0]);
         return encode.bulk(entry?.value ?? null);
       }
-      default: throw new Failure(`ERR unknown command '${name.toLowerCase()}'`);
+      default:
+        throw new Failure(`ERR unknown command '${name.toLowerCase()}'`);
     }
   }
 
@@ -254,20 +308,29 @@ export async function startRespServer(options = {}) {
       const names = list.length ? list : [...subscribed[kind]];
       const verb = kind === "plain" ? "unsubscribe" : "sunsubscribe";
       if (!names.length) return push(verb, null, subscribed.plain.size + subscribed.sharded.size);
-      return names.map((channel) => {
-        subscribed[kind].delete(channel);
-        const listeners = channels[kind].get(channel);
-        listeners?.delete(socket);
-        if (listeners && !listeners.size) channels[kind].delete(channel);
-        return push(verb, channel, subscribed.plain.size + subscribed.sharded.size);
-      }).join("");
+      return names
+        .map((channel) => {
+          subscribed[kind].delete(channel);
+          const listeners = channels[kind].get(channel);
+          listeners?.delete(socket);
+          if (listeners && !listeners.size) channels[kind].delete(channel);
+          return push(verb, channel, subscribed.plain.size + subscribed.sharded.size);
+        })
+        .join("");
     };
-    const join = (kind, list) => list.map((channel) => {
-      subscribed[kind].add(channel);
-      const listeners = channels[kind].get(channel) ?? channels[kind].set(channel, new Set()).get(channel);
-      listeners.add(socket);
-      return push(kind === "plain" ? "subscribe" : "ssubscribe", channel, subscribed.plain.size + subscribed.sharded.size);
-    }).join("");
+    const join = (kind, list) =>
+      list
+        .map((channel) => {
+          subscribed[kind].add(channel);
+          const listeners = channels[kind].get(channel) ?? channels[kind].set(channel, new Set()).get(channel);
+          listeners.add(socket);
+          return push(
+            kind === "plain" ? "subscribe" : "ssubscribe",
+            channel,
+            subscribed.plain.size + subscribed.sharded.size,
+          );
+        })
+        .join("");
     const forget = () => {
       sockets.delete(socket);
       leave("plain", []);
@@ -281,7 +344,10 @@ export async function startRespServer(options = {}) {
         const name = String(given ?? "").toUpperCase();
         log.push([name, ...args]);
         try {
-          if (name === "QUIT") { socket.end(encode.simple("OK")); return; }
+          if (name === "QUIT") {
+            socket.end(encode.simple("OK"));
+            return;
+          }
           if (name === "MULTI") {
             if (queued) throw new Failure("ERR MULTI calls can not be nested");
             queued = [];
@@ -290,7 +356,15 @@ export async function startRespServer(options = {}) {
             if (!queued) throw new Failure("ERR EXEC without MULTI");
             const commands = queued;
             queued = undefined;
-            out += encode.array(commands.map(([n, a]) => { try { return run(n, a); } catch (error) { return encode.error(error.message); } }));
+            out += encode.array(
+              commands.map(([n, a]) => {
+                try {
+                  return run(n, a);
+                } catch (error) {
+                  return encode.error(error.message);
+                }
+              }),
+            );
           } else if (name === "DISCARD") {
             if (!queued) throw new Failure("ERR DISCARD without MULTI");
             queued = undefined;
@@ -313,10 +387,14 @@ export async function startRespServer(options = {}) {
   }
 
   const server = createServer(serve);
-  const listen = (port) => new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(port, "127.0.0.1", () => { server.off("error", reject); resolve(server.address().port); });
-  });
+  const listen = (port) =>
+    new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(port, "127.0.0.1", () => {
+        server.off("error", reject);
+        resolve(server.address().port);
+      });
+    });
   const port = await listen(options.port ?? 0);
   let running = true;
   const stop = async () => {
@@ -350,23 +428,34 @@ export async function startGate(host, port) {
     const upstream = connect(port, host);
     const pair = [socket, upstream];
     pairs.add(pair);
-    const end = () => { pairs.delete(pair); socket.destroy(); upstream.destroy(); };
+    const end = () => {
+      pairs.delete(pair);
+      socket.destroy();
+      upstream.destroy();
+    };
     socket.on("error", end).on("close", end);
     upstream.on("error", end).on("close", end);
     socket.pipe(upstream);
     upstream.pipe(socket);
   });
-  const listen = (at) => new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(at, "127.0.0.1", () => { server.off("error", reject); resolve(server.address().port); });
-  });
+  const listen = (at) =>
+    new Promise((resolve, reject) => {
+      server.once("error", reject);
+      server.listen(at, "127.0.0.1", () => {
+        server.off("error", reject);
+        resolve(server.address().port);
+      });
+    });
   const own = await listen(0);
   let running = true;
   const stop = async () => {
     if (!running) return;
     running = false;
     const closed = new Promise((resolve) => server.close(() => resolve()));
-    for (const [socket, upstream] of pairs) { socket.destroy(); upstream.destroy(); }
+    for (const [socket, upstream] of pairs) {
+      socket.destroy();
+      upstream.destroy();
+    }
     pairs.clear();
     await closed;
   };

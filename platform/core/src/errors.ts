@@ -1,4 +1,5 @@
-import { toolName, type JsonSchema } from "./capability.ts";
+import { toolName } from "./capability.ts";
+import type { JsonSchema } from "./capability.ts";
 
 /*
  * The refusals every part of the workspace answers with. A code says what kind of refusal it is, so that a
@@ -6,15 +7,35 @@ import { toolName, type JsonSchema } from "./capability.ts";
  * HTTP as a status and a body, MCP as a tool result that is an error.
  */
 export const errorCodes = [
-  "invalid_input", "unauthenticated", "forbidden", "not_found", "conflict", "precondition_failed",
-  "unsupported", "not_enabled", "not_configured", "unavailable", "rate_limited", "internal",
+  "invalid_input",
+  "unauthenticated",
+  "forbidden",
+  "not_found",
+  "conflict",
+  "precondition_failed",
+  "unsupported",
+  "not_enabled",
+  "not_configured",
+  "unavailable",
+  "rate_limited",
+  "internal",
 ] as const;
 export type ErrorCode = (typeof errorCodes)[number];
 
-export const resolutions = ["sign_in", "approve_yourself", "ask_resource_owner", "ask_admin", "forbidden_by_policy", "not_enabled"] as const;
-export type Resolution = typeof resolutions[number];
+export const resolutions = [
+  "sign_in",
+  "approve_yourself",
+  "ask_resource_owner",
+  "ask_admin",
+  "forbidden_by_policy",
+  "not_enabled",
+] as const;
+export type Resolution = (typeof resolutions)[number];
 export type ResolutionDetail =
-  | { resolution: Exclude<Resolution, "forbidden_by_policy">; request?: { id: string; kind?: string; state: string; link: string; expiresAt?: number } }
+  | {
+      resolution: Exclude<Resolution, "forbidden_by_policy">;
+      request?: { id: string; kind?: string; state: string; link: string; expiresAt?: number };
+    }
   | { resolution: "forbidden_by_policy"; rule: string; level: string };
 
 type DetailValue = string | number | boolean | null | DetailValue[] | { [key: string]: DetailValue };
@@ -34,22 +55,52 @@ export interface ErrorGuidance {
 }
 
 /** What a refusal looks like on the wire. Older producers send only code and message. */
-export interface ErrorBody extends ErrorGuidance { code: ErrorCode; message: string }
+export interface ErrorBody extends ErrorGuidance {
+  code: ErrorCode;
+  message: string;
+}
 
 export const errorBodySchema = {
-  type: "object", required: ["code", "message"],
+  type: "object",
+  required: ["code", "message"],
   properties: {
-    code: { type: "string", enum: [...errorCodes] }, message: { type: "string" },
-    detail: { anyOf: [{
-      type: "object", properties: {
-        resolution: { enum: [...resolutions] },
-        // Where there is a way to ask, the request made for it: its id, its state and the page that decides it (AGP-034).
-        request: { type: "object", required: ["id", "state", "link"], properties: { id: { type: "string" }, kind: { type: "string" }, state: { type: "string" }, link: { type: "string" }, expiresAt: { type: "number" } } },
-      },
-      if: { required: ["resolution"], properties: { resolution: { const: "forbidden_by_policy" } } },
-      then: { required: ["rule", "level"], properties: { rule: { type: "string" }, level: { type: "string" } } },
-    }, { type: "string" }] }, hint: { type: "string" }, hintCapabilities: { type: "array", items: { type: "string" } }, retryable: { type: "boolean" },
-    retryAfter: { type: "integer", minimum: 0, maximum: Number.MAX_SAFE_INTEGER, description: "Seconds to wait before retrying." },
+    code: { type: "string", enum: [...errorCodes] },
+    message: { type: "string" },
+    detail: {
+      anyOf: [
+        {
+          type: "object",
+          properties: {
+            resolution: { enum: [...resolutions] },
+            // Where there is a way to ask, the request made for it: its id, its state and the page that decides it (AGP-034).
+            request: {
+              type: "object",
+              required: ["id", "state", "link"],
+              properties: {
+                id: { type: "string" },
+                kind: { type: "string" },
+                state: { type: "string" },
+                link: { type: "string" },
+                expiresAt: { type: "number" },
+              },
+            },
+          },
+          if: { required: ["resolution"], properties: { resolution: { const: "forbidden_by_policy" } } },
+          // oxlint-disable-next-line unicorn/no-thenable -- JSON Schema uses then for the conditional subschema.
+          then: { required: ["rule", "level"], properties: { rule: { type: "string" }, level: { type: "string" } } },
+        },
+        { type: "string" },
+      ],
+    },
+    hint: { type: "string" },
+    hintCapabilities: { type: "array", items: { type: "string" } },
+    retryable: { type: "boolean" },
+    retryAfter: {
+      type: "integer",
+      minimum: 0,
+      maximum: Number.MAX_SAFE_INTEGER,
+      description: "Seconds to wait before retrying.",
+    },
   },
 } satisfies JsonSchema;
 
@@ -67,16 +118,26 @@ export class WorkspaceError extends Error {
     const resolution = code === "unauthenticated" ? "sign_in" : code === "not_enabled" ? "not_enabled" : undefined;
     let detail = guidance.detail;
     if (resolution && typeof detail !== "string") detail = { ...detail, resolution };
-    this.#guidance = { detail, hint: guidance.hint, hintCapabilities: guidance.hintCapabilities?.slice(), retryable: guidance.retryable, retryAfter };
+    this.#guidance = {
+      detail,
+      hint: guidance.hint,
+      hintCapabilities: guidance.hintCapabilities?.slice(),
+      retryable: guidance.retryable,
+      retryAfter,
+    };
   }
 
   /** Protocol adapters publish these fields, never a stack or an exception's private context. */
   toBody(): ErrorBody {
     const { detail, hint, hintCapabilities, retryable, retryAfter } = this.#guidance;
     return {
-      code: this.code, message: this.message,
-      ...(detail !== undefined && { detail }), ...(hint !== undefined && { hint }),
-      ...(hintCapabilities !== undefined && { hintCapabilities: [...hintCapabilities] }), ...(retryable !== undefined && { retryable }), ...(retryAfter !== undefined && { retryAfter }),
+      code: this.code,
+      message: this.message,
+      ...(detail !== undefined && { detail }),
+      ...(hint !== undefined && { hint }),
+      ...(hintCapabilities !== undefined && { hintCapabilities: [...hintCapabilities] }),
+      ...(retryable !== undefined && { retryable }),
+      ...(retryAfter !== undefined && { retryAfter }),
     };
   }
 }
@@ -94,7 +155,9 @@ export type HintChannel = "http" | "mcp" | "cli";
 export function hintFor(hint: string, channel: HintChannel, capabilities: Iterable<string> = []) {
   if (channel === "http") return hint;
   const named = new Set(capabilities);
-  return hint.replace(NAMED, (original, id: string) => !named.has(id) ? original : channel === "mcp" ? `\`${toolName(id)}\`` : `\`ows ${id.split(".").join(" ")}\``);
+  return hint.replace(NAMED, (original, id: string) =>
+    !named.has(id) ? original : channel === "mcp" ? `\`${toolName(id)}\`` : `\`ows ${id.split(".").join(" ")}\``,
+  );
 }
 
 /** Protocols include retry guidance even when the original producer supplied only an error code. */

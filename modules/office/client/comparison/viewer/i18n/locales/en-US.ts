@@ -19,8 +19,7 @@ export const enUSUnitComparisonViewerMessages = {
   changeValue: semantic.changeValue,
   renderFailed: "Failed to render comparison",
   itemCount: (count) => (count === 1 ? String(count) + " item" : String(count) + " items"),
-  propertyCount: (count) =>
-    count === 1 ? String(count) + " property" : String(count) + " properties",
+  propertyCount: (count) => (count === 1 ? String(count) + " property" : String(count) + " properties"),
   moved: "Moved",
   rightCurrentVersion: "Right · Current version",
   revision: (revision) => "r" + String(revision),
@@ -29,7 +28,7 @@ export const enUSUnitComparisonViewerMessages = {
     left: "Left",
     right: "Right",
   },
-  changeCount: (count) => count === 1 ? "1 change" : String(count) + " changes",
+  changeCount: (count) => (count === 1 ? "1 change" : String(count) + " changes"),
   changedSlides: "Changed slides",
   changedBaseTables: "Changed Base tables",
   noRawTableChanges: "No raw table data changed.",

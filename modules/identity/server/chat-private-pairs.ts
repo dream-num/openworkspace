@@ -2,16 +2,21 @@ import { chatPlatformEvents } from "@open-workspace/core/chat-platform-installat
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Events } from "@open-workspace/server-core/events";
-import { privateParentKey, type ChatPlatformRepository, type PlatformMessagePair } from "./chat-platform-repository.ts";
+import { privateParentKey } from "./chat-platform-repository.ts";
+import type { ChatPlatformRepository, PlatformMessagePair } from "./chat-platform-repository.ts";
 
 /** Wake retained replies and revisions waiting on this message in this installation and rule. */
-export async function recordPrivatePair(store: ChatPlatformRepository, events: Events, context: ExecutionContext,
-  pair: PlatformMessagePair) {
-  await store.atomically(async tx => {
+export async function recordPrivatePair(
+  store: ChatPlatformRepository,
+  events: Events,
+  context: ExecutionContext,
+  pair: PlatformMessagePair,
+) {
+  await store.atomically(async (tx) => {
     const { installation, conversation, rule, outside, native } = pair;
-    if (!await tx.installation(context.workspace, installation)) return;
-    if (!await tx.addPair(pair)) {
-      if (await tx.pairByOutside(installation, conversation, rule, outside) !== native)
+    if (!(await tx.installation(context.workspace, installation))) return;
+    if (!(await tx.addPair(pair))) {
+      if ((await tx.pairByOutside(installation, conversation, rule, outside)) !== native)
         throw new WorkspaceError("conflict", "The paired message already belongs to another thread.");
       return;
     }
@@ -20,7 +25,12 @@ export async function recordPrivatePair(store: ChatPlatformRepository, events: E
     for (;;) {
       const deliveries = await tx.privateReplies(installation, parent, after);
       for (const delivery of deliveries)
-        await events.publish(context, chatPlatformEvents.privateMessage.type, { installation, delivery }, { subject: installation });
+        await events.publish(
+          context,
+          chatPlatformEvents.privateMessage.type,
+          { installation, delivery },
+          { subject: installation },
+        );
       if (deliveries.length < 100) return;
       after = deliveries.at(-1)!;
     }

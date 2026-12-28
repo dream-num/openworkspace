@@ -1,6 +1,7 @@
-import { WorkspaceError } from "@open-workspace/core/errors";
 import { randomUUID } from "node:crypto";
-import { sealer, type Sealer } from "./sealer.ts";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import { sealer } from "./sealer.ts";
+import type { Sealer } from "./sealer.ts";
 export { sealer, secretKey, type Sealer } from "./sealer.ts";
 import { token } from "../module.ts";
 import type { ConfigRepository } from "./repository.ts";
@@ -33,7 +34,8 @@ export interface SecretStore {
  */
 export const SECRETS = token<SecretStore>("workspace.secrets", "sealed secrets, which only the server reads back");
 
-export const isSecretReference = (value: unknown): value is string => typeof value === "string" && /^secret:[0-9a-f-]{36}$/.test(value);
+export const isSecretReference = (value: unknown): value is string =>
+  typeof value === "string" && /^secret:[0-9a-f-]{36}$/.test(value);
 
 /** `key` is the key, or how to get it when the first secret is sealed or opened. */
 export function sealedSecrets(repository: ConfigRepository, given: Buffer | (() => Buffer) | Sealer): SecretStore {
@@ -59,7 +61,11 @@ export function sealedSecrets(repository: ConfigRepository, given: Buffer | (() 
       if (!isSecretReference(reference)) return undefined;
       const stored = await repository.secret(reference.slice("secret:".length));
       // A secret sealed with another key cannot be opened. It reads as unset, and says nothing more.
-      try { return stored && open(stored.sealed); } catch { return undefined; }
+      try {
+        return stored && open(stored.sealed);
+      } catch {
+        return undefined;
+      }
     },
   };
 }

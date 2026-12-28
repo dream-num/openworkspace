@@ -1,14 +1,25 @@
-import { expect, test, type Page } from "@playwright/test";
-import { made, watchCapture, type Recorded } from "./support/meet-capture";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
+import { made, watchCapture } from "./support/meet-capture";
+import type { Recorded } from "./support/meet-capture";
 
 test.use({ launchOptions: { args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] } });
 
-interface CaptureWindow extends Window { recorded: Recorded }
+interface CaptureWindow extends Window {
+  recorded: Recorded;
+}
 async function microphoneState(page: Page) {
-  return page.evaluate(() => (window as CaptureWindow).recorded.flatMap(entry => entry.tracks).filter(track => track.kind === "audio").map(track => ({
-    id: track.id, state: track.readyState, noise: track.getSettings().noiseSuppression,
-  })));
+  return page.evaluate(() =>
+    (window as CaptureWindow).recorded
+      .flatMap((entry) => entry.tracks)
+      .filter((track) => track.kind === "audio")
+      .map((track) => ({
+        id: track.id,
+        state: track.readyState,
+        noise: track.getSettings().noiseSuppression,
+      })),
+  );
 }
 
 test("a person chooses local microphone noise cancellation before and during a meeting", async ({ page }, info) => {
@@ -19,7 +30,9 @@ test("a person chooses local microphone noise cancellation before and during a m
     await makeAdministrator(page);
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
-    const response = await page.request.post(server.origin + "/workspace-api/capabilities/meet.meeting.create", { data: { title: "Microphone settings" } });
+    const response = await page.request.post(server.origin + "/workspace-api/capabilities/meet.meeting.create", {
+      data: { title: "Microphone settings" },
+    });
     expect(response.ok()).toBe(true);
     const { meeting } = await response.json();
     await page.goto(new URL(meeting.link, server.origin).href);
@@ -31,10 +44,13 @@ test("a person chooses local microphone noise cancellation before and during a m
     await page.keyboard.press("Escape");
     expect(await microphoneState(page)).toEqual([]);
     await page.getByRole("button", { name: "Turn on microphone" }).click();
-    await expect.poll(() => microphoneState(page).then(tracks => tracks.at(-1)?.noise)).toBe(false);
+    await expect.poll(() => microphoneState(page).then((tracks) => tracks.at(-1)?.noise)).toBe(false);
     const level = page.locator(".mg-mic-level span");
-    await expect.poll(() => level.evaluate(bar => bar.getBoundingClientRect().width)).toBeGreaterThan(0);
-    const liveSettings = () => microphoneState(page).then(tracks => tracks.filter(track => track.state === "live").map(track => track.noise));
+    await expect.poll(() => level.evaluate((bar) => bar.getBoundingClientRect().width)).toBeGreaterThan(0);
+    const liveSettings = () =>
+      microphoneState(page).then((tracks) =>
+        tracks.filter((track) => track.state === "live").map((track) => track.noise),
+      );
     await more.click();
     await lobby.click();
     await expect(lobby).toBeChecked();
@@ -46,7 +62,9 @@ test("a person chooses local microphone noise cancellation before and during a m
     if (process.env.WORKSPACE_TEST_EXPECT_MEDIA === "ready") {
       await page.getByRole("button", { name: "Join now" }).click();
       await expect(page.getByRole("button", { name: "Turn off microphone" })).toBeEnabled();
-      await expect.poll(() => microphoneState(page).then(tracks => tracks.filter(track => track.state === "live").length)).toBe(1);
+      await expect
+        .poll(() => microphoneState(page).then((tracks) => tracks.filter((track) => track.state === "live").length))
+        .toBe(1);
       await expect.poll(() => made(page)).toEqual([{ source: "microphone", id: expect.any(String) }]);
       const producers = await made(page);
       await page.getByRole("button", { name: "Turn off microphone" }).click();
@@ -63,13 +81,23 @@ test("a person chooses local microphone noise cancellation before and during a m
       expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(page.viewportSize()!.width);
       const menuRow = await active.locator("..").boundingBox();
       expect(menuRow!.height).toBeGreaterThanOrEqual(44);
-      console.log("Desktop noise cancellation (lobby row, menu row, checkbox), CSS px:", lobbyRow!.height, menuRow!.height, bounds!.width, bounds!.height);
+      console.log(
+        "Desktop noise cancellation (lobby row, menu row, checkbox), CSS px:",
+        lobbyRow!.height,
+        menuRow!.height,
+        bounds!.width,
+        bounds!.height,
+      );
       await info.attach("noise-cancellation-call", { body: await page.screenshot(), contentType: "image/png" });
     }
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });
 
-test("the lobby reveals devices after permission, releases the probes and tests the chosen output locally", async ({ page }, info) => {
+test("the lobby reveals devices after permission, releases the probes and tests the chosen output locally", async ({
+  page,
+}, info) => {
   const server = await freshServer(CORE + ",rtc,meet");
   try {
     await watchCapture(page, server.origin);
@@ -80,10 +108,10 @@ test("the lobby reveals devices after permission, releases the probes and tests 
       const enumerate = media.enumerateDevices.bind(media);
       media.enumerateDevices = async () => {
         const recordings = (window as CaptureWindow).recorded ?? [];
-        const audio = recordings.some(item => item.constraints.audio);
-        const video = recordings.some(item => item.constraints.video);
+        const audio = recordings.some((item) => item.constraints.audio);
+        const video = recordings.some((item) => item.constraints.video);
         const available = await enumerate();
-        const visible = available.filter(device => device.kind === "videoinput" ? video : audio);
+        const visible = available.filter((device) => (device.kind === "videoinput" ? video : audio));
         const hidden = (kind: MediaDeviceKind) => ({ kind, label: "", deviceId: "", groupId: "", toJSON: () => ({}) });
         if (!audio) visible.push(hidden("audioinput"));
         if (!video) visible.push(hidden("videoinput"));
@@ -94,11 +122,16 @@ test("the lobby reveals devices after permission, releases the probes and tests 
     await makeAdministrator(page);
     await skipStarterPack(page);
     await page.getByRole("button", { name: "Open the workspace" }).click();
-    const created = await page.request.post(server.origin + "/workspace-api/capabilities/meet.meeting.create", { data: { title: "Device setup" } });
+    const created = await page.request.post(server.origin + "/workspace-api/capabilities/meet.meeting.create", {
+      data: { title: "Device setup" },
+    });
     expect(created.ok()).toBe(true);
     const { meeting } = await created.json();
     await page.goto(new URL(meeting.link, server.origin).href);
-    const captureStates = () => page.evaluate(() => (window as CaptureWindow).recorded.flatMap(item => item.tracks.map(track => track.readyState)));
+    const captureStates = () =>
+      page.evaluate(() =>
+        (window as CaptureWindow).recorded.flatMap((item) => item.tracks.map((track) => track.readyState)),
+      );
     const allow = page.getByRole("button", { name: "Allow microphone" });
     await expect(allow).toBeVisible();
     await expect(page.getByRole("combobox", { name: "Speakers" })).toBeDisabled();
@@ -140,10 +173,10 @@ test("the lobby reveals devices after permission, releases the probes and tests 
     await expect(page.getByRole("alert")).toContainText("Could not play the test sound");
     await info.attach("lobby-test-failed", { body: await page.screenshot(), contentType: "image/png" });
     await page.keyboard.press("Escape");
-    await page.evaluate(id => {
+    await page.evaluate((id) => {
       const media = navigator.mediaDevices;
       const enumerate = media.enumerateDevices.bind(media);
-      media.enumerateDevices = async () => (await enumerate()).filter(device => device.deviceId !== id);
+      media.enumerateDevices = async () => (await enumerate()).filter((device) => device.deviceId !== id);
       media.dispatchEvent(new Event("devicechange"));
     }, output);
     const fallback = page.getByRole("button", { name: "System default" });
@@ -151,5 +184,7 @@ test("the lobby reveals devices after permission, releases the probes and tests 
     await info.attach("lobby-output-removed", { body: await page.screenshot(), contentType: "image/png" });
     await fallback.click();
     await expect(fallback).toBeHidden();
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });

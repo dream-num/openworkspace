@@ -1,4 +1,5 @@
-import { expect, type Locator, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 /** The picker is anchored in the setting row and rendered in a portal outside the form. */
 export async function openSettingChoices(row: Locator) {
@@ -18,7 +19,7 @@ async function choose(field: Locator, query: string, label: string) {
   const search = field.and(page.locator("input"));
   await expect(offered.or(search).first()).toBeAttached();
   await expect(field).toBeEnabled();
-  if (!await search.count()) {
+  if (!(await search.count())) {
     await field.selectOption({ label });
     return;
   }
@@ -29,7 +30,8 @@ async function choose(field: Locator, query: string, label: string) {
   await expect(field).toHaveValue(label);
 }
 
-export const chooseAdminMember = (field: Locator, email: string, name: string) => choose(field, email, `${name} (${email})`);
+export const chooseAdminMember = (field: Locator, email: string, name: string) =>
+  choose(field, email, `${name} (${email})`);
 
 /** The group's name must not be part of another group's. */
 export const chooseAdminGroup = (field: Locator, name: string) => choose(field, name, name);
@@ -42,11 +44,16 @@ export async function filterUsers(page: Page, query: string) {
 /** Conversation IDs determine the order, so a newly created space can be on any page. */
 export async function loadAdminConversation(page: Page, target: Locator) {
   const more = page.getByRole("button", { name: "Load more conversations" });
-  await expect.poll(async () => {
-    if (await target.count()) return true;
-    if (await more.isVisible() && await more.isEnabled()) await more.click();
-    return false;
-  }, { timeout: 30_000, intervals: [100, 250, 500] }).toBe(true);
+  await expect
+    .poll(
+      async () => {
+        if (await target.count()) return true;
+        if ((await more.isVisible()) && (await more.isEnabled())) await more.click();
+        return false;
+      },
+      { timeout: 30_000, intervals: [100, 250, 500] },
+    )
+    .toBe(true);
 }
 
 /** Follow the visible path, leaving a section already open on a direct visit alone. */
@@ -54,7 +61,7 @@ export async function expandAdmin(page: Page, ...path: string[]) {
   const nav = page.getByRole("navigation", { name: "Admin", exact: true });
   for (const name of path) {
     const summary = nav.getByText(name, { exact: true });
-    if (!await summary.evaluate((element) => element.closest("details")?.open)) await summary.click();
+    if (!(await summary.evaluate((element) => element.closest("details")?.open))) await summary.click();
   }
   return nav;
 }

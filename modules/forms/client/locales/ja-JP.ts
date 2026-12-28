@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "フォームのヘッダー",
   "forms.header.hint": "この画像はタイトルの上とフォームのサムネイルに表示されます。",
-  "forms.header.external": "このヘッダーには外部の画像が使われています。[その他のオプション] → [URL から] を選んでサムネイルにコピーしてください。",
+  "forms.header.external":
+    "このヘッダーには外部の画像が使われています。[その他のオプション] → [URL から] を選んでサムネイルにコピーしてください。",
   "forms.header.crop": "画像全体がフォームに保存されます。表示範囲はここでも後からでも調整できます。",
   "forms.header.respondent": "フォームでの表示",
   "forms.header.thumbnail": "サムネイル",
@@ -230,10 +231,12 @@ export default {
   "forms.publish.manageCollaborators": "編集者と閲覧者を管理",
   "forms.publish.prefillFailed": "事前入力済みリンクを作成できませんでした。",
   "forms.publish.prefillHeading": "事前入力済みリンク",
-  "forms.publish.publicPolicyDisabledHint": "組織のポリシーにより公開リンクは無効です。管理者は [管理] › [アプリ] › [フォーム] で有効にできます。",
+  "forms.publish.publicPolicyDisabledHint":
+    "組織のポリシーにより公開リンクは無効です。管理者は [管理] › [アプリ] › [フォーム] で有効にできます。",
   "forms.publish.publishButton": "フォームを公開",
   "forms.publish.publishedNotice": "フォームを公開しました。",
-  "forms.publish.signInRequiredWarning": "現在のフォーム設定またはファイルのアップロードを求める質問ではログインが必要なため、一般公開できません。",
+  "forms.publish.signInRequiredWarning":
+    "現在のフォーム設定またはファイルのアップロードを求める質問ではログインが必要なため、一般公開できません。",
   "forms.publish.targetIdsLabel": "対象 ID（カンマ区切り）",
   "forms.publish.title": "公開と共有",
   "forms.qtype.checkboxGrid": "チェックボックス グリッド",
@@ -290,14 +293,16 @@ export default {
   "forms.responses.recordLocked": "レコードはロック中です",
   "forms.responses.recordLockedDeleteHint": "ロック中の回答は削除できません。",
   "forms.responses.sheetLinked": "リンク先のスプレッドシートに回答 {count} 件を同期しました。",
-  "forms.responses.smartTableOneWayHint": "新しい回答は連携先のスマートテーブルに自動で同期されます。スマートテーブルで直接編集しても、ここにある元の送信記録は変わりません。",
+  "forms.responses.smartTableOneWayHint":
+    "新しい回答は連携先のスマートテーブルに自動で同期されます。スマートテーブルで直接編集しても、ここにある元の送信記録は変わりません。",
   "forms.responses.statAvg": "平均：{value}",
   "forms.responses.statMax": "最大：{value}",
   "forms.responses.statMin": "最小：{value}",
   "forms.responses.tabIndividual": "個別",
   "forms.responses.tabQuestion": "質問",
   "forms.responses.tabSummary": "概要",
-  "forms.runner.anonymousBanner": "社内向けの匿名フォームです。1人1回の回答に制限するために本人確認を行いますが、回答の閲覧者に本人情報は表示されません。",
+  "forms.runner.anonymousBanner":
+    "社内向けの匿名フォームです。1人1回の回答に制限するために本人確認を行いますが、回答の閲覧者に本人情報は表示されません。",
   "forms.runner.challengeAnswerLabel": "確認用の回答",
   "forms.runner.challengeFailed": "確認用の質問を読み込めませんでした。",
   "forms.runner.challengeHeading": "簡単な確認が必要です",
@@ -449,5 +454,5 @@ export default {
   "forms.share.manager": "回答表のアクセス権を管理",
   "forms.share.commenter": "回答表にコメント",
   "forms.share.viewerHint": "すべての回答を含むリンク先の表全体を閲覧できます。",
-  "forms.share.editorHint": "質問と、回答を含むリンク先の表を編集できます。"
+  "forms.share.editorHint": "質問と、回答を含むリンク先の表を編集できます。",
 };

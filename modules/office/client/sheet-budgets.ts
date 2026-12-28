@@ -1,9 +1,12 @@
 import type { Formatters } from "@open-workspace/intl/format";
-import type { SheetTexts } from "./sheet-texts.ts";
 import { integer, percent, sheetLayout } from "./sheet-layout.ts";
+import type { SheetTexts } from "./sheet-texts.ts";
 
 export function annual(t: SheetTexts["year"], dates: Formatters) {
-  const blue = "#154272", wheat = "#e6b45c", sky = "#e6f2f9", oat = "#fff1d4";
+  const blue = "#154272",
+    wheat = "#e6b45c",
+    sky = "#e6f2f9",
+    oat = "#fff1d4";
   const grid = sheetLayout("2026", blue, [18, 135, 132, 132, 132, 127, 127, 127, 127, 18]);
   const { put, stat, heading, band, table, rowHeight, month, charts } = grid;
   const income = t.income;
@@ -25,8 +28,25 @@ export function annual(t: SheetTexts["year"], dates: Formatters) {
   band(7, 7, 3, t.breakdown, wheat, blue);
   for (let row = 8; row <= 14; row++) rowHeight(row, 35);
   charts.push(
-    { type: "Column", range: "B16:D28", position: "B8", width: 654, height: 243, fields: [1, 2], colors: [blue, wheat], legend: true },
-    { type: "Donut", range: "B31:C34", position: "G8", width: 378, height: 243, colors: [blue, wheat, "#65afbd"], legend: true },
+    {
+      type: "Column",
+      range: "B16:D28",
+      position: "B8",
+      width: 654,
+      height: 243,
+      fields: [1, 2],
+      colors: [blue, wheat],
+      legend: true,
+    },
+    {
+      type: "Donut",
+      range: "B31:C34",
+      position: "G8",
+      width: 378,
+      height: 243,
+      colors: [blue, wheat, "#65afbd"],
+      legend: true,
+    },
   );
   rowHeight(15, 10);
   const categories = [t.housing, t.essentials, t.leisure];
@@ -36,9 +56,25 @@ export function annual(t: SheetTexts["year"], dates: Formatters) {
   const trips = [440, 360, 560, 990, 260, 580, 1050, 860, 440, 640, 460, 1280];
   pay.forEach((value, i) => {
     const r = 17 + i;
-    table(r, [month(dates, i), value, `=SUM(G${r}:I${r})`, `=C${r}-D${r}`, `=IFERROR(E${r}/C${r},"")`, 2100, daily[i], trips[i]], "#f5f9fb", {
-      4: { fill: oat }, 5: { fill: sky, color: blue, bold: true }, 6: { fill: sky, color: blue, format: percent },
-    });
+    table(
+      r,
+      [
+        month(dates, i),
+        value,
+        `=SUM(G${r}:I${r})`,
+        `=C${r}-D${r}`,
+        `=IFERROR(E${r}/C${r},"")`,
+        2100,
+        daily[i],
+        trips[i],
+      ],
+      "#f5f9fb",
+      {
+        4: { fill: oat },
+        5: { fill: sky, color: blue, bold: true },
+        6: { fill: sky, color: blue, format: percent },
+      },
+    );
   });
   heading(31, [t.category, spent], blue);
   categories.forEach((label, i) => {
@@ -50,7 +86,10 @@ export function annual(t: SheetTexts["year"], dates: Formatters) {
 }
 
 export function business(t: SheetTexts["profit"], dates: Formatters) {
-  const ink = "#252522", gold = "#f9c626", pale = "#fff4c4", fog = "#f5f5f1";
+  const ink = "#252522",
+    gold = "#f9c626",
+    pale = "#fff4c4",
+    fog = "#f5f5f1";
   const grid = sheetLayout(t.tab, gold, [18, 132, 130, 130, 130, 130, 130, 130, 130, 18]);
   const { put, stat, band, table, heading, rowHeight, month, charts } = grid;
   const income = t.revenue;
@@ -81,9 +120,25 @@ export function business(t: SheetTexts["profit"], dates: Formatters) {
   const goods = [8700, 9600, 11700, 9300, 11200, 9500, 16300, 15500, 14000, 15100, 16800, 19200];
   sales.forEach((value, i) => {
     const r = i + 15;
-    table(r, [month(dates, i), `=D${r}-E${r}`, value, `=SUM(F${r}:H${r})`, i < 6 ? 22400 : 26900, 5200, goods[i], `=IFERROR(C${r}/D${r},"")`], fog, {
-      3: { fill: pale, color: ink, bold: true }, 5: { fill: "#e8e8df" }, 9: { format: percent, bold: true },
-    });
+    table(
+      r,
+      [
+        month(dates, i),
+        `=D${r}-E${r}`,
+        value,
+        `=SUM(F${r}:H${r})`,
+        i < 6 ? 22400 : 26900,
+        5200,
+        goods[i],
+        `=IFERROR(C${r}/D${r},"")`,
+      ],
+      fog,
+      {
+        3: { fill: pale, color: ink, bold: true },
+        5: { fill: "#e8e8df" },
+        9: { format: percent, bold: true },
+      },
+    );
   });
   return grid;
 }

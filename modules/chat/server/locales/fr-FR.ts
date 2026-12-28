@@ -1,21 +1,31 @@
 export default {
-  "chat.agentDisputed.body": "Un membre a signalé une réponse de l’agent de l’espace comme incorrecte. Corrigez-la dans la discussion, puis marquez-la comme corrigée.",
+  "chat.agentDisputed.body":
+    "Un membre a signalé une réponse de l’agent de l’espace comme incorrecte. Corrigez-la dans la discussion, puis marquez-la comme corrigée.",
   "chat.agentDisputed.title": "Réponse d’un agent contestée",
-  "chat.agentFlag.body": "L’agent de l’espace a signalé un message pour que les gestionnaires vérifient sa conformité aux règles de l’espace.",
+  "chat.agentFlag.body":
+    "L’agent de l’espace a signalé un message pour que les gestionnaires vérifient sa conformité aux règles de l’espace.",
   "chat.agentFlag.title": "Un message pourrait enfreindre une règle de l’espace",
-  "chat.agentInactive.body": "L’agent de l’espace a repéré des membres inactifs à examiner par les gestionnaires. Nombre de membres : {count, number}.",
+  "chat.agentInactive.body":
+    "L’agent de l’espace a repéré des membres inactifs à examiner par les gestionnaires. Nombre de membres : {count, number}.",
   "chat.agentInactive.title": "Membres inactifs de l’espace à examiner",
-  "chat.agentLimit.body": "L’agent a atteint sa limite de publications autonomes dans l’espace. Les questions en attente sont laissées aux membres.",
+  "chat.agentLimit.body":
+    "L’agent a atteint sa limite de publications autonomes dans l’espace. Les questions en attente sont laissées aux membres.",
   "chat.agentLimit.title": "L’agent de l’espace a suspendu ses réponses",
-  "chat.agentStopped.appointerLeft": "{agent} n’intervient plus dans l’espace, car la personne qui l’a désigné est partie ou n’est plus gestionnaire. Un autre gestionnaire peut désigner un agent.",
-  "chat.agentStopped.expired": "Le mandat de {agent} dans l’espace a expiré. Un gestionnaire peut à nouveau désigner un agent.",
-  "chat.agentStopped.other": "{agent} n’intervient plus dans l’espace. Un gestionnaire peut à nouveau désigner un agent.",
-  "chat.agentStopped.stopped": "{agent} a été arrêté et n’intervient plus dans l’espace. Un gestionnaire peut à nouveau désigner un agent.",
+  "chat.agentStopped.appointerLeft":
+    "{agent} n’intervient plus dans l’espace, car la personne qui l’a désigné est partie ou n’est plus gestionnaire. Un autre gestionnaire peut désigner un agent.",
+  "chat.agentStopped.expired":
+    "Le mandat de {agent} dans l’espace a expiré. Un gestionnaire peut à nouveau désigner un agent.",
+  "chat.agentStopped.other":
+    "{agent} n’intervient plus dans l’espace. Un gestionnaire peut à nouveau désigner un agent.",
+  "chat.agentStopped.stopped":
+    "{agent} a été arrêté et n’intervient plus dans l’espace. Un gestionnaire peut à nouveau désigner un agent.",
   "chat.agentStopped.title": "L’agent d’un espace s’est arrêté",
-  "chat.answer.cannot": "Je ne peux pas répondre ici, car les sources nécessaires ne sont pas accessibles à tous les membres de cet espace.",
+  "chat.answer.cannot":
+    "Je ne peux pas répondre ici, car les sources nécessaires ne sont pas accessibles à tous les membres de cet espace.",
   "chat.answer.duplicate": "Cette question a déjà été posée et discutée : {link}",
   "chat.answer.faq": "{answer}\n\nSource dans la FAQ de cet espace : {link}",
-  "chat.answer.handover": "Je n’ai pas trouvé de réponse dans les sources de cet espace. {who} peut vous aider au sujet de « {topic} ».",
+  "chat.answer.handover":
+    "Je n’ai pas trouvé de réponse dans les sources de cet espace. {who} peut vous aider au sujet de « {topic} ».",
   "chat.answer.memory": "{notes}\n\nD’après la mémoire de cet espace.",
   "chat.answer.offTopic": "Cette question serait peut-être plus à sa place dans « {spaceName} » : {link}",
   "chat.answer.unknown": "Je n’ai pas trouvé de réponse dans les sources de cet espace.",
@@ -43,7 +53,8 @@ export default {
   "chat.conclusion.decision": "Décision : {decision}",
   "chat.conclusion.heading": "Conclusion",
   "chat.conclusion.outcome": "Résultat : {outcome}",
-  "chat.decisionLog.card": "Le journal de cet espace indique la date, l’auteur et le fil de chaque décision. Les membres peuvent le modifier.",
+  "chat.decisionLog.card":
+    "Le journal de cet espace indique la date, l’auteur et le fil de chaque décision. Les membres peuvent le modifier.",
   "chat.decisionLog.entry": "{date} · {decision}{hasAuthor, select, yes { · Décision de {by}} other {}} · {link}",
   "chat.decisionLog.title": "Journal des décisions · {space}",
   "chat.digest.daily": "Résumé quotidien · {period}",
@@ -54,7 +65,8 @@ export default {
   "chat.digest.weekly": "Résumé hebdomadaire · {period}",
   "chat.digestReady.body": "Ouvrez l’espace pour lire le récapitulatif de son agent. Vous seul pouvez le consulter.",
   "chat.digestReady.title": "Votre récapitulatif de l’espace est prêt",
-  "chat.faqProposed.body": "L’agent d’un espace propose d’ajouter une discussion résolue aux questions fréquentes. Acceptez ou supprimez la proposition dans les paramètres de l’agent de l’espace.",
+  "chat.faqProposed.body":
+    "L’agent d’un espace propose d’ajouter une discussion résolue aux questions fréquentes. Acceptez ou supprimez la proposition dans les paramètres de l’agent de l’espace.",
   "chat.faqProposed.title": "Proposition de question fréquente",
   "chat.meeting.actions": "Actions à mener :",
   "chat.meeting.agenda": "Ordre du jour :\n{agenda}",
@@ -67,15 +79,18 @@ export default {
   "chat.meeting.minutesTitle": "Compte rendu · {title}",
   "chat.meeting.next": "Examiner les questions en suspens du fil et convenir des prochaines étapes",
   "chat.meeting.noHighlights": "Le compte rendu de la réunion est disponible ci-dessous.",
-  "chat.meeting.noSlots": "Aucun créneau ne convient à tous pendant les heures de travail sur cette période. Élargissez la période ou réduisez la durée.",
+  "chat.meeting.noSlots":
+    "Aucun créneau ne convient à tous pendant les heures de travail sur cette période. Élargissez la période ou réduisez la durée.",
   "chat.meeting.now": "« {title} » commence maintenant.",
-  "chat.meeting.poll": "Créneaux proposés pour « {title} » ({minutes, number} min). Votez pour vos disponibilités afin que l’organisateur confirme l’horaire :",
+  "chat.meeting.poll":
+    "Créneaux proposés pour « {title} » ({minutes, number} min). Votez pour vos disponibilités afin que l’organisateur confirme l’horaire :",
   "chat.meeting.reminder": "Rappel : « {title} » commence dans {minutes, plural, one {# minute} other {# minutes}}.",
   "chat.poll.anonymousTotal": "Total des votants au sondage anonyme : {count, number}",
   "chat.poll.closed": "**Sondage clos** : {question}",
   "chat.poll.open": "**Sondage** : {question}",
   "chat.poll.option": "{option} : {count, plural, one {# vote} other {# votes}} ({share})",
-  "chat.poll.reminder": "Le sondage « {question} » est toujours ouvert. Membres n’ayant pas encore voté : {count, number}.",
+  "chat.poll.reminder":
+    "Le sondage « {question} » est toujours ouvert. Membres n’ayant pas encore voté : {count, number}.",
   "chat.poll.total": "Total des votants : {count, number}",
   "chat.report.answer": "{name} : {answer}",
   "chat.ruleStopped.connectionOff": "La connexion est désactivée.",
@@ -99,7 +114,8 @@ export default {
   "chat.secretary.send": "Envoyer une réponse de {name} à {destination}",
   "chat.secretary.single": "Choix unique",
   "chat.secretary.survey": "Lancer une enquête de {name} dans {destination}",
-  "chat.server.notConfigured": "Aucun serveur de messagerie pour le chat de cette organisation. Un administrateur peut en configurer un dans Administration › Applications › Chat.",
+  "chat.server.notConfigured":
+    "Aucun serveur de messagerie pour le chat de cette organisation. Un administrateur peut en configurer un dans Administration › Applications › Chat.",
   "chat.spaceAgent.defaultName": "Assistant du groupe",
   "chat.standup.blockerQuestion": "Des points de blocage ?",
   "chat.standup.blockers": "**Points de blocage**",
@@ -114,13 +130,17 @@ export default {
   "chat.standup.yesterday": "Qu’avez-vous terminé hier ?",
   "chat.summary.access": "Votre accès à cette conversation a changé pendant la création du résumé. Redemandez-le.",
   "chat.summary.attachment": "L’accès à une pièce jointe a changé pendant la création du résumé. Redemandez-le.",
-  "chat.summary.conversation": "Le résumé des conversations nécessite le service de modèles d’IA, absent de ce serveur.",
+  "chat.summary.conversation":
+    "Le résumé des conversations nécessite le service de modèles d’IA, absent de ce serveur.",
   "chat.summary.digest": "Les résumés nécessitent le service de modèles d’IA, absent de ce serveur.",
-  "chat.summary.duty": "L’agent de cet espace ne crée pas de résumés. Un gestionnaire peut les activer dans ses paramètres.",
+  "chat.summary.duty":
+    "L’agent de cet espace ne crée pas de résumés. Un gestionnaire peut les activer dans ses paramètres.",
   "chat.summary.encrypted": "Le serveur ne peut pas résumer les conversations chiffrées.",
   "chat.summary.ephemeral": "Le serveur ne peut pas résumer les conversations éphémères.",
-  "chat.summary.file": "Votre accès à une pièce jointe a changé pendant la préparation du récapitulatif. Redemandez-le.",
-  "chat.summary.membership": "Votre statut dans cet espace a changé pendant la préparation du récapitulatif. Redemandez-le.",
+  "chat.summary.file":
+    "Votre accès à une pièce jointe a changé pendant la préparation du récapitulatif. Redemandez-le.",
+  "chat.summary.membership":
+    "Votre statut dans cet espace a changé pendant la préparation du récapitulatif. Redemandez-le.",
   "chat.summary.models": "Le récapitulatif nécessite le service de modèles d’IA, absent de ce serveur.",
   "chat.summary.space": "Le récapitulatif est disponible dans les espaces non chiffrés dont l’agent crée des résumés.",
   "chat.survey.anonymous": "**Questionnaire anonyme** : {title}",
@@ -137,7 +157,8 @@ export default {
   "chat.tasks.finish": "Une fois la tâche terminée, réagissez avec ✅ ou répondez « {reply} ».",
   "chat.tasks.late": "Rappel pour {mention} : l’échéance de « {title} » est dépassée.",
   "chat.tasks.overdue": "En retard",
-  "chat.tasks.proposed": "J’ai proposé la tâche « {title} » à {owner}. Elle apparaîtra sur le tableau des tâches de cet espace après confirmation de {owner}.",
+  "chat.tasks.proposed":
+    "J’ai proposé la tâche « {title} » à {owner}. Elle apparaîtra sur le tableau des tâches de cet espace après confirmation de {owner}.",
   "chat.tasks.reply": "terminé",
   "chat.tasks.weekly": "Tâches en cours · {period}",
   "chat.todoReminder.before": "Rappel : « {title} » arrive bientôt à échéance",

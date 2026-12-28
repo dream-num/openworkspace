@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "下書き",
   "office.menu.view.watermark.name": "ファイル名",
   "office.menu.view.watermark.none": "透かしなし",
-  "office.menu.view.zoom": "ズーム"
+  "office.menu.view.zoom": "ズーム",
 };

@@ -19,4 +19,7 @@ export interface ProjectMaterials {
   release(workspace: string, projectId: string, bindingId: string): Promise<void>;
 }
 
-export const PROJECT_MATERIALS = token<ProjectMaterials>("projects.materials", "Immutable snapshots of linked file revisions");
+export const PROJECT_MATERIALS = token<ProjectMaterials>(
+  "projects.materials",
+  "Immutable snapshots of linked file revisions",
+);

@@ -4,7 +4,8 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { readConfig } from "@open-workspace/server-core/config";
 import type { BlobFacts, BlobStorage } from "@open-workspace/server-core/storage";
-import { localBlobStores, objectAreas, openBlobStores, type OpenedStores } from "./index.ts";
+import { localBlobStores, objectAreas, openBlobStores } from "./index.ts";
+import type { OpenedStores } from "./index.ts";
 
 /** Copy the same object namespaces on both paths, including the SDK's separate prefix. */
 export async function* moveLocalAreas(directory: string, destination: OpenedStores) {
@@ -16,14 +17,15 @@ export async function* moveLocalAreas(directory: string, destination: OpenedStor
       // SQLite and existing PG installations keep their sheet blocks in their database.
       if (name === "univer-blocks") continue;
       const area = name === "univer-files" ? "files" : name;
-      yield { area, ...await moveBytes(area, source.area(area), target) };
+      yield { area, ...(await moveBytes(area, source.area(area), target)) };
     }
   } finally {
     await source.close();
   }
 }
 
-const legacyDriveUpload = /^[A-Za-z0-9_-]{1,80}\.[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.part$/i;
+const legacyDriveUpload =
+  /^[A-Za-z0-9_-]{1,80}\.[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.part$/i;
 
 async function digest(store: BlobStorage, key: string): Promise<BlobFacts> {
   const hash = createHash("sha256");
@@ -42,7 +44,8 @@ export async function moveBytes(area: string, source: BlobStorage, target: BlobS
     // Drive before N1 staged each PUT beside committed files as <file id>.<request UUID>.part.
     if (area === "blobs" && legacyDriveUpload.test(key)) continue;
     const expected = await digest(source, key);
-    if (expected.size !== size) throw new Error(`Source blob ${key} changed during the move. Stop the server and retry.`);
+    if (expected.size !== size)
+      throw new Error(`Source blob ${key} changed during the move. Stop the server and retry.`);
     const existing = await target.stat(key);
     if (!existing) {
       const pending = await target.begin(key);
@@ -70,13 +73,16 @@ export async function moveBytes(area: string, source: BlobStorage, target: BlobS
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.slice(2).some((arg) => arg === "--help" || arg === "-h")) {
-    console.log("Usage: WORKSPACE_STORAGE=s3 WORKSPACE_S3_BUCKET=<bucket> pnpm storage:move\n\nCopy and verify local file blobs from WORKSPACE_DATA (default .data) into the configured S3-compatible object store.");
+    console.log(
+      "Usage: WORKSPACE_STORAGE=s3 WORKSPACE_S3_BUCKET=<bucket> pnpm storage:move\n\nCopy and verify local file blobs from WORKSPACE_DATA (default .data) into the configured S3-compatible object store.",
+    );
     process.exit(0);
   }
   try {
     const config = readConfig();
     if (config.storage.kind !== "s3") throw new Error("Set WORKSPACE_STORAGE=s3 and configure the destination bucket.");
-    if (!(await stat(config.data)).isDirectory()) throw new Error("WORKSPACE_DATA must name the source data directory.");
+    if (!(await stat(config.data)).isDirectory())
+      throw new Error("WORKSPACE_DATA must name the source data directory.");
     const opened = openBlobStores(config.storage, config.data);
     try {
       for await (const { area, copied, kept, bytes } of moveLocalAreas(config.data, opened)) {

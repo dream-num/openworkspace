@@ -12,14 +12,18 @@ export default {
   "meet.minutesPost.recap": "Ringkasan {name}: {title}",
   "meet.minutesPost.title": "Notulen rapat “{title}”",
   "meet.minutesPost.untitled": "Ringkasan rapat {name}",
-  "meet.narration.empty": "Ini {kind, select, slide {slide} sheet {lembar} other {halaman}} {number, number} dari {totalPages, number} di “{fileName}”.",
-  "meet.narration.page": "{kind, select, slide {Slide} sheet {Lembar} other {Halaman}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
-  "meet.notify.agentMuted": "{agent} membisukan mikrofon Anda ({reason}). Anda dapat mengaktifkannya kembali kapan saja.",
+  "meet.narration.empty":
+    "Ini {kind, select, slide {slide} sheet {lembar} other {halaman}} {number, number} dari {totalPages, number} di “{fileName}”.",
+  "meet.narration.page":
+    "{kind, select, slide {Slide} sheet {Lembar} other {Halaman}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.notify.agentMuted":
+    "{agent} membisukan mikrofon Anda ({reason}). Anda dapat mengaktifkannya kembali kapan saja.",
   "meet.notify.agentMutedDefault": "{agent} membisukan mikrofon Anda. Anda dapat mengaktifkannya kembali kapan saja.",
   "meet.notify.followupDue": "Pengingat dari {agent}: “{title}” jatuh tempo pada {due}",
   "meet.notify.followupMuted": "{owner} meminta {agent} berhenti mengirim pengingat untuk “{title}”",
   "meet.notify.followupOverdue": "{agent}: “{title}” ({owner}) sudah lewat tenggat ({due})",
   "meet.notify.minutesReview": "Notulen rapat “{title}” siap ditinjau sebelum dipublikasikan",
-  "meet.notify.waitingGuest": "{name} menunggu untuk bergabung ke rapat. Tinjau permintaan {agent} untuk mengizinkannya masuk.",
-  "meet.speech.introduction": "Saya {name}, asisten AI milik {owner}."
+  "meet.notify.waitingGuest":
+    "{name} menunggu untuk bergabung ke rapat. Tinjau permintaan {agent} untuk mengizinkannya masuk.",
+  "meet.speech.introduction": "Saya {name}, asisten AI milik {owner}.",
 };

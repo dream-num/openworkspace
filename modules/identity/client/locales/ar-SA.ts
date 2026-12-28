@@ -10,7 +10,8 @@ export default {
   "identity.transport.verify": "فحص اتصال المسؤول",
   "identity.transport.verified": "تم التحقق من HTTPS",
   "identity.transport.blocked": "لا وصول مؤكد عبر HTTPS",
-  "identity.transport.reconnect": "أبقِ الصفحة مفتوحة. سجّل الدخول مجددًا بعنوان HTTPS من مسؤول النشر وتحقق من هذه الصفحة قبل فرض HTTPS.",
+  "identity.transport.reconnect":
+    "أبقِ الصفحة مفتوحة. سجّل الدخول مجددًا بعنوان HTTPS من مسؤول النشر وتحقق من هذه الصفحة قبل فرض HTTPS.",
   "identity.transport.certificates": "HTTPS والثقة بالأجهزة",
   "identity.transport.enable": "فرض HTTPS على المؤسسة",
   "identity.transport.disable": "السماح باتصالات غير مشفرة",
@@ -20,7 +21,8 @@ export default {
   "identity.request.definition.approve": "الموافقة والنشر",
   "identity.request.definition.approved": "تم النشر",
   "identity.request.definition.back": "مركز الموافقات",
-  "identity.request.definition.effect": "تُنشَر هذه التغييرات في المؤسسة بأكملها بعد الموافقة. وتبقى أذونات الوصول إلى السجلات الأصلية كما هي.",
+  "identity.request.definition.effect":
+    "تُنشَر هذه التغييرات في المؤسسة بأكملها بعد الموافقة. وتبقى أذونات الوصول إلى السجلات الأصلية كما هي.",
   "identity.request.definition.pending": "بانتظار مراجعة مشرف المؤسسة. يظل التعريف الحالي ساريًا.",
   "identity.request.definition.done": "تم النشر في المؤسسة بأكملها. لم تتغير أذونات الوصول.",
   "identity.request.definition.ended": "لم يغيّر هذا الطلب تعريف الأعمال المعتمد في المؤسسة.",
@@ -47,7 +49,8 @@ export default {
   "identity.shared.needsOwner": "يلزم نقل المسؤولية",
   "identity.shared.maintainer": "مسؤول الصيانة",
   "identity.shared.removeAction": "إزالة",
-  "identity.shared.removeHint": "سيؤدي هذا إلى إزالة صلاحية الصيانة المباشرة للوكيل {name}. تظل أذونات القسم والمؤسسة سارية.",
+  "identity.shared.removeHint":
+    "سيؤدي هذا إلى إزالة صلاحية الصيانة المباشرة للوكيل {name}. تظل أذونات القسم والمؤسسة سارية.",
   "identity.shared.discard": "هل تريد تجاهل التغييرات؟",
   "identity.shared.discardAction": "تجاهل",
   "identity.shared.unsaved": "لم تُحفظ تغييراتك على هذا الملف الشخصي.",
@@ -64,7 +67,8 @@ export default {
   "identity.shared.remove": "إزالة {name}",
   "identity.shared.pick": "البحث عن أعضاء المؤسسة",
   "identity.shared.application": "سيُنشأ حساب خدمة بلا مفتاح تسجيل دخول. امنح حق الوصول إلى الملفات والمساحات على حدة.",
-  "identity.shared.access": "لا تمنح الصيانة حق الوصول إلى بيانات الاعتماد أو الملفات أو سير العمل. أدِر كل مورد في مكان مشاركته.",
+  "identity.shared.access":
+    "لا تمنح الصيانة حق الوصول إلى بيانات الاعتماد أو الملفات أو سير العمل. أدِر كل مورد في مكان مشاركته.",
   "identity.shared.unavailable": "القسم غير متاح",
   "identity.shared.spaceUnavailable": "المساحة الحالية غير متاحة",
   "identity.shared.inactive": "الشخص المسؤول غير نشط. انقل المسؤولية إلى عضو نشط.",
@@ -88,12 +92,14 @@ export default {
   "identity.shared.missing": "لم يعد هذا الوكيل متاحًا لك.",
   "identity.apps.off": "إدارة وصول التطبيقات غير متاحة",
   "identity.apps.offHint": "لا تتيح مساحة العمل هذه منح أذونات للتطبيقات. اسأل المشرف عن إعدادات النشر.",
-  "identity.sa.unavailable": "تتيح حسابات الخدمة للبرامج العمل نيابةً عن مؤسستك. اطلب من مشرف النشر التأكّد من تفعيل حسابات المؤسسة وإدارة حسابات الخدمة. بعد ذلك يمكن للمشرفين إنشاء حسابات خدمة هنا.",
+  "identity.sa.unavailable":
+    "تتيح حسابات الخدمة للبرامج العمل نيابةً عن مؤسستك. اطلب من مشرف النشر التأكّد من تفعيل حسابات المؤسسة وإدارة حسابات الخدمة. بعد ذلك يمكن للمشرفين إنشاء حسابات خدمة هنا.",
   "identity.apps.checkFailed": "تعذّر التحقّق من عناصر التحكّم في الوصول المتاحة.",
   "identity.apps.retry": "إعادة المحاولة",
   "identity.apps.access": "الوصول",
   "identity.apps.accessOf": "صلاحيات وصول {app}",
-  "identity.apps.allowedToolsetsHint": "أسماء الوحدات أو مجموعات الأدوات مفصولة بفواصل إنجليزية (مثل drive, office). اترك الحقل فارغًا للسماح بالكل.",
+  "identity.apps.allowedToolsetsHint":
+    "أسماء الوحدات أو مجموعات الأدوات مفصولة بفواصل إنجليزية (مثل drive, office). اترك الحقل فارغًا للسماح بالكل.",
   "identity.apps.allowedToolsetsLabel": "مجموعات الأدوات المسموح بها",
   "identity.apps.allowedToolsetsPlaceholder": "drive, office",
   "identity.apps.app": "التطبيق",
@@ -104,12 +110,14 @@ export default {
   "identity.apps.audienceRestricted": "الأشخاص أو المجموعات أو الأقسام المحدّدة فقط",
   "identity.apps.audienceUsers": "معرّفات المستخدمين المسموح لهم (مفصولة بفواصل إنجليزية)",
   "identity.apps.blocked": "محظور",
-  "identity.apps.blockedLabelsHint": "أسماء تصنيفات الحساسية أو معرّفاتها التي لا يمكن لهذا التطبيق أو الوكيل الخارجي قراءتها أو سردها، مفصولة بفواصل إنجليزية.",
+  "identity.apps.blockedLabelsHint":
+    "أسماء تصنيفات الحساسية أو معرّفاتها التي لا يمكن لهذا التطبيق أو الوكيل الخارجي قراءتها أو سردها، مفصولة بفواصل إنجليزية.",
   "identity.apps.blockedLabelsLabel": "تصنيفات الحساسية المحظورة",
   "identity.apps.blockedLabelsPlaceholder": "سرّي, مقيّد",
   "identity.apps.editRules": "تعديل القواعد",
   "identity.apps.editRulesOf": "تعديل قواعد {app}",
-  "identity.apps.lead": "تطبيقات منحها أعضاء مؤسستك إذن الوصول إلى حساباتهم. تظل التطبيقات الموثوق بها متاحة حتى إذا كانت المؤسسة لا تسمح إلا بها. يتوقف التطبيق المحظور فورًا عن العمل لدى الجميع.",
+  "identity.apps.lead":
+    "تطبيقات منحها أعضاء مؤسستك إذن الوصول إلى حساباتهم. تظل التطبيقات الموثوق بها متاحة حتى إذا كانت المؤسسة لا تسمح إلا بها. يتوقف التطبيق المحظور فورًا عن العمل لدى الجميع.",
   "identity.apps.none": "لم يمنح أحد في مؤسستك أي تطبيق حق الوصول بعد.",
   "identity.apps.people": "عدد المستخدمين",
   "identity.apps.readOnlyHint": "يزيل أذونات الكتابة والإدارة ويرفض كل عملية عدا القراءة.",
@@ -152,13 +160,15 @@ export default {
   "identity.sa.editTitle": "تعديل {name}",
   "identity.sa.enable": "تفعيل",
   "identity.sa.enableOf": "تفعيل {name}",
-  "identity.sa.howToSignIn": "يطلب البرنامج رمزًا مميزًا من نقطة نهاية الرموز باستخدام grant_type=client_credentials ثم يستخدمه لاستدعاء API أو MCP أو سطر الأوامر. يسري الرمز لمدة ساعة.",
+  "identity.sa.howToSignIn":
+    "يطلب البرنامج رمزًا مميزًا من نقطة نهاية الرموز باستخدام grant_type=client_credentials ثم يستخدمه لاستدعاء API أو MCP أو سطر الأوامر. يسري الرمز لمدة ساعة.",
   "identity.sa.issuedTitle": "بيانات اعتماد {name}",
   "identity.sa.key": "زوج مفاتيح",
   "identity.sa.keyNote": "يحتفظ البرنامج بمفتاح خاص ويسجّل الدخول باستخدام تأكيد موقّع. لا يُسجَّل هنا سوى المفتاح العام.",
   "identity.sa.keyRegistered": "تم تسجيل المفتاح العام. يسجّل البرنامج الدخول باستخدام تأكيد موقّع بمفتاحه الخاص.",
   "identity.sa.lastCalled": "آخر استدعاء",
-  "identity.sa.lead": "حساب الخدمة هو الهوية التي يستخدمها برنامج لإجراء استدعاءات نيابة عن المؤسسة دون تمثيل أي فرد. لا يشغل مقعد عضو ولا يمكنه تسجيل الدخول إلى الصفحة، ويقتصر وصوله على الموارد الممنوحة له بالاسم.",
+  "identity.sa.lead":
+    "حساب الخدمة هو الهوية التي يستخدمها برنامج لإجراء استدعاءات نيابة عن المؤسسة دون تمثيل أي فرد. لا يشغل مقعد عضو ولا يمكنه تسجيل الدخول إلى الصفحة، ويقتصر وصوله على الموارد الممنوحة له بالاسم.",
   "identity.sa.loading": "جارٍ التحميل…",
   "identity.sa.may": "الأذونات",
   "identity.sa.name": "الاسم",
@@ -174,7 +184,8 @@ export default {
   "identity.sa.publicKey": "المفتاح العام (JSON Web Key)",
   "identity.sa.publicKeyInvalid": "التنسيق ليس JSON. ألصق المفتاح العام بتنسيق JSON Web Key.",
   "identity.sa.purpose": "الغرض",
-  "identity.sa.reachLead": "الموارد التي مُنح حساب الخدمة هذا دورًا فيها بالاسم. امنح الدور أو أزِله في إعدادات مشاركة الملف أو المجلد.",
+  "identity.sa.reachLead":
+    "الموارد التي مُنح حساب الخدمة هذا دورًا فيها بالاسم. امنح الدور أو أزِله في إعدادات مشاركة الملف أو المجلد.",
   "identity.sa.reachNone": "لم يُمنح أي أذونات بعد، لذا لا يمكنه الوصول إلى أي مورد.",
   "identity.sa.reachNote": "لا يمكن لحساب الخدمة الوصول إلى أي مورد قبل منحه دورًا بالاسم في ملف أو مجلد أو مورد آخر.",
   "identity.sa.reachOf": "الموارد المتاحة لحساب {name}",
@@ -182,7 +193,8 @@ export default {
   "identity.sa.resource": "المورد",
   "identity.sa.responsible": "الشخص المسؤول",
   "identity.sa.revoke": "إبطال بيانات الاعتماد",
-  "identity.sa.revokeNotice": "ستتوقف كل بيانات اعتماد {name} والرموز المميزة التي أُنشئت بها عن العمل فورًا. تبقى الأذونات سارية. أجرِ التدوير لإصدار بيانات اعتماد جديدة.",
+  "identity.sa.revokeNotice":
+    "ستتوقف كل بيانات اعتماد {name} والرموز المميزة التي أُنشئت بها عن العمل فورًا. تبقى الأذونات سارية. أجرِ التدوير لإصدار بيانات اعتماد جديدة.",
   "identity.sa.revokeOf": "إبطال بيانات اعتماد {name}",
   "identity.sa.revokeTitle": "هل تريد إبطال بيانات اعتماد {name}؟",
   "identity.sa.role.commenter": "معلّق",
@@ -191,8 +203,10 @@ export default {
   "identity.sa.role.viewer": "مشاهد",
   "identity.sa.roleGiven": "الدور",
   "identity.sa.rotate": "تدوير بيانات الاعتماد",
-  "identity.sa.rotateAlready": "تظل بيانات الاعتماد التي استُبدلت سابقًا سارية حتى {date} بما لا يتجاوز المدة المحددة أدناه.",
-  "identity.sa.rotateLead": "يحصل حساب الخدمة على بيانات اعتماد جديدة. تظل البيانات الحالية سارية للمدة التي تختارها ثم تنتهي صلاحيتها.",
+  "identity.sa.rotateAlready":
+    "تظل بيانات الاعتماد التي استُبدلت سابقًا سارية حتى {date} بما لا يتجاوز المدة المحددة أدناه.",
+  "identity.sa.rotateLead":
+    "يحصل حساب الخدمة على بيانات اعتماد جديدة. تظل البيانات الحالية سارية للمدة التي تختارها ثم تنتهي صلاحيتها.",
   "identity.sa.rotateOf": "تدوير بيانات اعتماد {name}",
   "identity.sa.rotateTitle": "تدوير بيانات اعتماد {name}",
   "identity.sa.save": "حفظ",
@@ -201,7 +215,8 @@ export default {
   "identity.sa.scopeWrite": "كتابة",
   "identity.sa.secret": "مفتاح سرّي",
   "identity.sa.secretNote": "تنشئ مساحة العمل مفتاحًا سرّيًا وتعرضه مرة واحدة فقط.",
-  "identity.sa.secretOnce": "انسخ المفتاح السرّي الآن. لن يظهر إلا هذه المرة. لا تحتفظ مساحة العمل إلا بقيمة التجزئة ولا يمكنها عرضه مجددًا.",
+  "identity.sa.secretOnce":
+    "انسخ المفتاح السرّي الآن. لن يظهر إلا هذه المرة. لا تحتفظ مساحة العمل إلا بقيمة التجزئة ولا يمكنها عرضه مجددًا.",
   "identity.sa.state": "الحالة",
   "identity.sa.title": "حسابات الخدمة",
   "identity.sa.tokenEndpoint": "نقطة نهاية الرموز المميزة",
@@ -232,8 +247,10 @@ export default {
   "identity.platformSetup.addressLater": "سيظهر عنوان الطلب هنا بعد إدخال «{field}» أدناه.",
   "identity.platformSetup.create": "إنشاء الإعدادات",
   "identity.platformSetup.configuration": "إعدادات التطبيق",
-  "identity.platformSetup.copyInstructions": "استخدم هذا البيان لإنشاء التطبيق على المنصة. إذا طلبت المنصة عنوان URL للأحداث، فانسخ عنوان الطلب.",
-  "identity.platformSetup.privateChannelMessages": "استلم رسائل قنوات {platform} الخاصة المرتبطة. طبّق أذونات التطبيق المحدّثة في {platform} قبل ربط قناة.",
+  "identity.platformSetup.copyInstructions":
+    "استخدم هذا البيان لإنشاء التطبيق على المنصة. إذا طلبت المنصة عنوان URL للأحداث، فانسخ عنوان الطلب.",
+  "identity.platformSetup.privateChannelMessages":
+    "استلم رسائل قنوات {platform} الخاصة المرتبطة. طبّق أذونات التطبيق المحدّثة في {platform} قبل ربط قناة.",
   "identity.platformSetup.manifest": "بيان التطبيق",
   "identity.platformSetup.address": "عنوان الطلب",
   "identity.platformSetup.copyOf": "نسخ {label}",
@@ -282,17 +299,21 @@ export default {
   "identity.platformCredential.discord.botToken": "Bot Token",
   "identity.platformCredential.discord.guildIds": "معرّفات الخوادم",
   "identity.platformSetup.connectedNow": "متصل",
-  "identity.platformSetup.note.public_bot": "يمكن لأي شخص يعرف عنوان البوت إضافته إلى خادم يملكه. أوقِف خيار Public Bot في إعدادات المطوّرين على المنصة. يردّ هذا التثبيت على الخوادم المحدّدة فيه فقط.",
-  "identity.platformSetup.keptConnection": "ترسل منصة {platform} عبر اتصال تُبقيه عمليات مساحة العمل في الخلفية مفتوحًا، لذا لا يوجد عنوان طلب لهذا التثبيت.",
+  "identity.platformSetup.note.public_bot":
+    "يمكن لأي شخص يعرف عنوان البوت إضافته إلى خادم يملكه. أوقِف خيار Public Bot في إعدادات المطوّرين على المنصة. يردّ هذا التثبيت على الخوادم المحدّدة فيه فقط.",
+  "identity.platformSetup.keptConnection":
+    "ترسل منصة {platform} عبر اتصال تُبقيه عمليات مساحة العمل في الخلفية مفتوحًا، لذا لا يوجد عنوان طلب لهذا التثبيت.",
   "identity.platformSetup.connection": "الاتصال",
   "identity.platformSetup.connected": "متصل منذ {time}",
   "identity.platformSetup.reconnecting": "جارٍ إعادة الاتصال: {reason}",
   "identity.platformSetup.connectionOff": "مغلق عندما لا يكون التثبيت في وضع الاستلام",
   "identity.platformSetup.reason.starting": "تفتح عملية في الخلفية الاتصال.",
-  "identity.platformSetup.reason.unheld": "لا توجد عملية في الخلفية تحافظ على الاتصال. ستفتحه عملية أو تتولّاه بعد توقّف العملية السابقة بقليل.",
+  "identity.platformSetup.reason.unheld":
+    "لا توجد عملية في الخلفية تحافظ على الاتصال. ستفتحه عملية أو تتولّاه بعد توقّف العملية السابقة بقليل.",
   "identity.platformSetup.reason.dropped": "أُغلق الاتصال وتُعاد الآن محاولة فتحه.",
   "identity.platformSetup.reason.unreachable": "تعذّر الاتصال بالمنصة.",
-  "identity.platformSetup.reason.intents": "رفضت المنصة طلب الاتصال لاستلام المحتوى المحدّد. تحقّق من إعدادات البوت على المنصة.",
+  "identity.platformSetup.reason.intents":
+    "رفضت المنصة طلب الاتصال لاستلام المحتوى المحدّد. تحقّق من إعدادات البوت على المنصة.",
   "identity.platformSetup.reason.rate_limited": "طلبت المنصة الانتظار.",
   "identity.platformSetup.reason.session_limit": "تم بلوغ الحدّ اليومي للاتصالات الجديدة على المنصة.",
   "identity.platformSetup.reason.another_application": "رمز البوت المميز يخص تطبيقًا مختلفًا عن تطبيق هذا التثبيت.",
@@ -315,7 +336,8 @@ export default {
   "identity.platformSetup.turnOff": "إيقاف",
   "identity.platformSetup.remove": "إزالة",
   "identity.platformSetup.removeNamed": "هل تريد إزالة «{name}»؟",
-  "identity.platformSetup.removeNote": "ستؤدي إزالة هذا التثبيت إلى حذف بيانات اعتماده وعمليات التسليم المحفوظة. وسيتوقف عنوان الطلب عن استلام الأحداث.",
+  "identity.platformSetup.removeNote":
+    "ستؤدي إزالة هذا التثبيت إلى حذف بيانات اعتماده وعمليات التسليم المحفوظة. وسيتوقف عنوان الطلب عن استلام الأحداث.",
   "identity.platformSetup.cancel": "إلغاء",
   "identity.platformSetup.loading": "جارٍ تحميل منصات الدردشة…",
   "identity.platformSetup.missing": "هذا التثبيت أو هذه المنصة غير متاحين.",
@@ -330,38 +352,50 @@ export default {
   "identity.connect.vscode": "VS Code · .vscode/mcp.json",
   "identity.connect.claudeCode": "Claude Code · الوحدة الطرفية",
   "identity.connect.address": "العنوان",
-  "identity.connect.cliLead": "لوكلاء البرمجة والنصوص البرمجية وأنظمة CI التي تنفّذ الأوامر. لا يحتفظ سطر الأوامر بقائمة أدوات في سياق الوكيل ولا يعرض المساعدة إلا عند طلبها.",
+  "identity.connect.cliLead":
+    "لوكلاء البرمجة والنصوص البرمجية وأنظمة CI التي تنفّذ الأوامر. لا يحتفظ سطر الأوامر بقائمة أدوات في سياق الوكيل ولا يعرض المساعدة إلا عند طلبها.",
   "identity.connect.cliTitle": "باستخدام سطر الأوامر",
   "identity.connect.copyFailed": "تعذّر النسخ. حدّد النص وانسخه يدويًا.",
   "identity.connect.copied": "تم النسخ",
   "identity.connect.copy": "نسخ",
   "identity.connect.copyOf": "نسخ {what}",
   "identity.connect.fromCopy": "تسجيل الدخول من نسخة من المستودع",
-  "identity.connect.deviceCode": "افتح الرابط المعروض في الوحدة الطرفية وأدخل الرمز وأكّد المؤسسة. يطلب هذا الأمر إذن القراءة. لتعديل الملفات، سجّل الدخول مجددًا باستخدام --scope \"read write\".",
-  "identity.connect.localCli": "لا حاجة لتسجيل الدخول. نفّذ الأمر أدناه في وحدة طرفية سجّلت فيها الخروج من مساحات العمل الأخرى. في PowerShell، اضبط $env:WORKSPACE_SERVER أولًا على عنوان مساحة العمل، ثم نفّذ pnpm cli skills get core.",
+  "identity.connect.deviceCode":
+    'افتح الرابط المعروض في الوحدة الطرفية وأدخل الرمز وأكّد المؤسسة. يطلب هذا الأمر إذن القراءة. لتعديل الملفات، سجّل الدخول مجددًا باستخدام --scope "read write".',
+  "identity.connect.localCli":
+    "لا حاجة لتسجيل الدخول. نفّذ الأمر أدناه في وحدة طرفية سجّلت فيها الخروج من مساحات العمل الأخرى. في PowerShell، اضبط $env:WORKSPACE_SERVER أولًا على عنوان مساحة العمل، ثم نفّذ pnpm cli skills get core.",
   "identity.connect.install": "تثبيت",
-  "identity.connect.installLater": "أداة سطر الأوامر غير متوفرة بعد في السجل العام. استخدم Node.js 24.7.0 أو إصدارًا أحدث وpnpm في مستودع dream-num/openworkspace. نفّذ pnpm install --frozen-lockfile مرة واحدة، ثم استخدم pnpm cli.",
+  "identity.connect.installLater":
+    "أداة سطر الأوامر غير متوفرة بعد في السجل العام. استخدم Node.js 24.7.0 أو إصدارًا أحدث وpnpm في مستودع dream-num/openworkspace. نفّذ pnpm install --frozen-lockfile مرة واحدة، ثم استخدم pnpm cli.",
   "identity.connect.lead": "اربط مساعدًا باستخدام MCP أو شغّل CLI من الوحدة الطرفية.",
-  "identity.connect.mcpLead": "أعطِ هذا العنوان لأي مساعد، بما في ذلك المساعد في تطبيق دردشة أو على الهاتف. لا حاجة إلى تثبيت أي شيء.",
+  "identity.connect.mcpLead":
+    "أعطِ هذا العنوان لأي مساعد، بما في ذلك المساعد في تطبيق دردشة أو على الهاتف. لا حاجة إلى تثبيت أي شيء.",
   "identity.connect.mcpTitle": "باستخدام MCP",
   "identity.connect.noTokens": "لا توجد حسابات في مساحة العمل هذه، لذا لا يحتفظ أي تطبيق برمز مميز لها.",
   "identity.connect.scopes": "الأذونات المطلوبة",
   "identity.connect.signIn": "تسجيل الدخول",
-  "identity.connect.signInAccounts": "يفتح المساعد صفحة في مساحة العمل هذه لتسجّل الدخول مرة واحدة وتمنح الأذونات المطلوبة:",
-  "identity.connect.signInLocal": "لا توجد حسابات في مساحة العمل هذه. تتصل المساعدات على هذا الكمبيوتر دون تسجيل دخول ولا يستجيب العنوان إلا على هذا الكمبيوتر.",
+  "identity.connect.signInAccounts":
+    "يفتح المساعد صفحة في مساحة العمل هذه لتسجّل الدخول مرة واحدة وتمنح الأذونات المطلوبة:",
+  "identity.connect.signInLocal":
+    "لا توجد حسابات في مساحة العمل هذه. تتصل المساعدات على هذا الكمبيوتر دون تسجيل دخول ولا يستجيب العنوان إلا على هذا الكمبيوتر.",
   "identity.connect.skills": "المهارات",
-  "identity.connect.skillsLead": "توفّر مساحة العمل للوكلاء تعليمات خاصة بإصدار هذا الخادم. يقرأها الوكيل قبل إجراء أول تغيير.",
+  "identity.connect.skillsLead":
+    "توفّر مساحة العمل للوكلاء تعليمات خاصة بإصدار هذا الخادم. يقرأها الوكيل قبل إجراء أول تغيير.",
   "identity.connect.title": "إعدادات MCP / CLI",
   "identity.connect.tools": "الأدوات المدرجة",
-  "identity.connect.toolAccess": "يؤدي اختيار كل الأدوات إلى تغيير القائمة فقط. تحدّد أذونات حسابك وصلاحيات الوصول التي تمنحها وإعدادات مؤسستك الأدوات التي يستطيع المساعد استخدامها.",
+  "identity.connect.toolAccess":
+    "يؤدي اختيار كل الأدوات إلى تغيير القائمة فقط. تحدّد أذونات حسابك وصلاحيات الوصول التي تمنحها وإعدادات مؤسستك الأدوات التي يستطيع المساعد استخدامها.",
   "identity.connect.toolsAll": "كل الأدوات",
   "identity.connect.toolsCore": "الأدوات الأساسية: الملفات والمستندات وجداول البيانات (مستحسن)",
   "identity.security.title": "تسجيل الدخول والأمان",
-  "identity.security.lead": "اختر طريقة تسجيل الدخول إلى Open Workspace. مفتاح المرور هو الأكثر أمانًا. ويمكنك إضافة خطوة ثانية مع كلمة المرور.",
-  "identity.security.notOwn": "لا يملك هذا الحساب كلمة مرور أو مفتاح مرور خاصًا بمساحة العمل. يستخدم طريقة أخرى، مثل خدمة تسجيل الدخول الخاصة بمؤسستك.",
+  "identity.security.lead":
+    "اختر طريقة تسجيل الدخول إلى Open Workspace. مفتاح المرور هو الأكثر أمانًا. ويمكنك إضافة خطوة ثانية مع كلمة المرور.",
+  "identity.security.notOwn":
+    "لا يملك هذا الحساب كلمة مرور أو مفتاح مرور خاصًا بمساحة العمل. يستخدم طريقة أخرى، مثل خدمة تسجيل الدخول الخاصة بمؤسستك.",
   "identity.security.boundTo": "حسابك مرتبط بـ {provider}. قد تطلب منك مؤسستك تسجيل الدخول هناك.",
   "identity.security.passkeys": "مفاتيح المرور",
-  "identity.security.passkeysLead": "تتيح مفاتيح المرور الدخول ببصمة الإصبع أو الوجه أو قفل الشاشة. سمِّ كل مفتاح باسم الجهاز المخزّن عليه.",
+  "identity.security.passkeysLead":
+    "تتيح مفاتيح المرور الدخول ببصمة الإصبع أو الوجه أو قفل الشاشة. سمِّ كل مفتاح باسم الجهاز المخزّن عليه.",
   "identity.security.passkeyName": "الاسم",
   "identity.security.save": "حفظ",
   "identity.security.cancel": "إلغاء",
@@ -395,11 +429,13 @@ export default {
   "identity.security.setupKey": "مفتاح الإعداد",
   "identity.security.openInApp": "فتح في تطبيق المصادقة",
   "identity.security.backupCodes": "الرموز الاحتياطية",
-  "identity.security.backupCodesLead": "احتفظ بالرموز في مكان آمن. إذا فقدت هاتفك، يتيح كل رمز تسجيل الدخول مرة واحدة. لن تُعرض مجددًا.",
+  "identity.security.backupCodesLead":
+    "احتفظ بالرموز في مكان آمن. إذا فقدت هاتفك، يتيح كل رمز تسجيل الدخول مرة واحدة. لن تُعرض مجددًا.",
   "identity.sso.title": "تطبيقات الويب والأجهزة الجوّالة",
   "identity.sso.heading": "تطبيقات تتيح تسجيل الدخول باستخدام Open Workspace",
   "identity.sso.add": "إضافة تطبيق",
-  "identity.sso.lead": "يمكن لأعضاء مؤسستك تسجيل الدخول إلى أدوات الشركة الأخرى بحساب Open Workspace عبر OpenID Connect. أضف كل أداة هنا مع عناوين إعادة التوجيه والبيانات التي يُسمح لها باستلامها. لن تتلقّى سوى تلك البيانات ولن يتمكّن من تسجيل الدخول إلا أعضاء مؤسستك النشطون.",
+  "identity.sso.lead":
+    "يمكن لأعضاء مؤسستك تسجيل الدخول إلى أدوات الشركة الأخرى بحساب Open Workspace عبر OpenID Connect. أضف كل أداة هنا مع عناوين إعادة التوجيه والبيانات التي يُسمح لها باستلامها. لن تتلقّى سوى تلك البيانات ولن يتمكّن من تسجيل الدخول إلا أعضاء مؤسستك النشطون.",
   "identity.sso.issuer": "جهة الإصدار المطلوب ضبطها في كل أداة: {issuer}",
   "identity.sso.none": "لا تستخدم أي تطبيقات Open Workspace لتسجيل الدخول بعد.",
   "identity.sso.name": "الاسم",
@@ -412,7 +448,8 @@ export default {
   "identity.sso.claimEmail": "عنوان البريد الإلكتروني",
   "identity.sso.claimGroups": "المجموعات التي ينتمي إليها الشخص",
   "identity.sso.public": "تطبيق عام",
-  "identity.sso.publicNote": "لتطبيق يعمل في متصفّح أو على جهاز ولا يمكنه حفظ مفتاح سرّي بأمان. يتم التحقّق باستخدام PKCE فقط.",
+  "identity.sso.publicNote":
+    "لتطبيق يعمل في متصفّح أو على جهاز ولا يمكنه حفظ مفتاح سرّي بأمان. يتم التحقّق باستخدام PKCE فقط.",
   "identity.sso.confidential": "خادم يستخدم سرّ العميل",
   "identity.sso.confidentialNote": "لأداة تعمل على خادم وتحتفظ بسرّ العميل عليه. الخيار الموصى به.",
   "identity.sso.kind": "نوع التطبيق",
@@ -425,24 +462,31 @@ export default {
   "identity.sso.rotate": "مفتاح سرّي جديد",
   "identity.sso.rotateOf": "مفتاح سرّي جديد لـ {name}",
   "identity.sso.rotateTitle": "هل تريد إنشاء مفتاح سرّي جديد لـ {name}؟",
-  "identity.sso.rotateNotice": "سيحصل {name} على سرّ عميل جديد وسيتوقف السرّ الحالي عن العمل فورًا. أدخل السرّ الجديد في الأداة على الفور.",
+  "identity.sso.rotateNotice":
+    "سيحصل {name} على سرّ عميل جديد وسيتوقف السرّ الحالي عن العمل فورًا. أدخل السرّ الجديد في الأداة على الفور.",
   "identity.sso.remove": "إزالة",
   "identity.sso.removeOf": "إزالة {name}",
   "identity.sso.removeTitle": "هل تريد إزالة «{name}»؟",
-  "identity.sso.removeNotice": "لن يتمكّن أحد من تسجيل الدخول عبر {name}، وستُزال الأذونات التي منحها المستخدمون. عند إضافة الأداة مجددًا ستحصل على معرّف عميل جديد.",
+  "identity.sso.removeNotice":
+    "لن يتمكّن أحد من تسجيل الدخول عبر {name}، وستُزال الأذونات التي منحها المستخدمون. عند إضافة الأداة مجددًا ستحصل على معرّف عميل جديد.",
   "identity.sso.homePage": "الصفحة الرئيسية (اختياري)",
   "identity.sso.redirectUris": "عناوين إعادة التوجيه بعد تسجيل الدخول، عنوان في كل سطر",
   "identity.sso.logoutUris": "عناوين إعادة التوجيه بعد تسجيل الخروج، عنوان في كل سطر (اختياري)",
-  "identity.sso.addressesNote": "يجب أن يتطابق كل عنوان تمامًا. استخدم HTTPS، أو HTTP على 127.0.0.1 أو localhost لأداة على الجهاز نفسه.",
+  "identity.sso.addressesNote":
+    "يجب أن يتطابق كل عنوان تمامًا. استخدم HTTPS، أو HTTP على 127.0.0.1 أو localhost لأداة على الجهاز نفسه.",
   "identity.sso.issuedTitle": "إعداد {name}",
-  "identity.sso.secretOnce": "انسخ سرّ العميل الآن. لن يُعرض إلا هذه المرة. لا تحتفظ مساحة العمل إلا بقيمة التجزئة ولن تتمكّن من عرضه مجددًا.",
+  "identity.sso.secretOnce":
+    "انسخ سرّ العميل الآن. لن يُعرض إلا هذه المرة. لا تحتفظ مساحة العمل إلا بقيمة التجزئة ولن تتمكّن من عرضه مجددًا.",
   "identity.sso.publicIssued": "لا يحتفظ هذا التطبيق بمفتاح سرّي. زوّده بمعرّف العميل وجهة الإصدار.",
   "identity.sso.issuerLabel": "جهة الإصدار",
-  "identity.sso.howToConfigure": "في الأداة، اختر OpenID Connect وأدخل جهة الإصدار ومعرّف العميل والسرّ، ثم اطلب النطاقات openid أو profile أو email أو groups. تعثر الأداة على بقية المعلومات في المسار /.well-known/openid-configuration لدى جهة الإصدار.",
+  "identity.sso.howToConfigure":
+    "في الأداة، اختر OpenID Connect وأدخل جهة الإصدار ومعرّف العميل والسرّ، ثم اطلب النطاقات openid أو profile أو email أو groups. تعثر الأداة على بقية المعلومات في المسار /.well-known/openid-configuration لدى جهة الإصدار.",
   "identity.browsers.title": "متصفّحات الملفات المحمية",
-  "identity.browsers.lead": "لا تُفتح الملفات المحمية إلا في متصفّحات وافق عليها مسؤول الموافقة. يطلب كل متصفّح الموافقة مرة واحدة باستخدام مفتاح الأمان أو قفل الجهاز ويعيد التحقّق من حين لآخر.",
+  "identity.browsers.lead":
+    "لا تُفتح الملفات المحمية إلا في متصفّحات وافق عليها مسؤول الموافقة. يطلب كل متصفّح الموافقة مرة واحدة باستخدام مفتاح الأمان أو قفل الجهاز ويعيد التحقّق من حين لآخر.",
   "identity.browsers.askTitle": "طلب فتح الملفات المحمية في هذا المتصفّح",
-  "identity.browsers.askLead": "عدد المواقع المحمية التي تتطلّب الموافقة على هذا المتصفّح: {count, number}. تحقّق باستخدام مفتاح الأمان أو قفل الجهاز، ثم يوافق مسؤول الموافقة على المتصفّح.",
+  "identity.browsers.askLead":
+    "عدد المواقع المحمية التي تتطلّب الموافقة على هذا المتصفّح: {count, number}. تحقّق باستخدام مفتاح الأمان أو قفل الجهاز، ثم يوافق مسؤول الموافقة على المتصفّح.",
   "identity.browsers.ask": "طلب الموافقة",
   "identity.browsers.asked": "أُرسل الطلب. سيوافق مسؤول الموافقة على هذا المتصفّح.",
   "identity.browsers.noAuthenticator": "لا يدعم هذا المتصفّح استخدام مفتاح أمان أو قفل الجهاز، لذا لا يمكن الموافقة عليه.",
@@ -481,7 +525,8 @@ export default {
   "identity.platformLink.declined": "رُفض الوصول. يمكنك إغلاق هذه الصفحة.",
   "identity.platformLink.loading": "جارٍ التحقّق من الرابط…",
   "identity.platformLink.done": "تم ربط حساب الدردشة. يمكنك العودة إلى المحادثة.",
-  "identity.platformLink.unavailable": "استُخدم هذا الرابط من قبل أو انتهت صلاحيته أو أنه غير متاح في هذه المؤسسة. أشِر إلى التطبيق مجددًا للحصول على رابط جديد.",
+  "identity.platformLink.unavailable":
+    "استُخدم هذا الرابط من قبل أو انتهت صلاحيته أو أنه غير متاح في هذه المؤسسة. أشِر إلى التطبيق مجددًا للحصول على رابط جديد.",
   "identity.platformLink.changed": "تغيّر حسابك أو إذن الوصول المطلوب. أعِد تحميل الصفحة لمراجعته مجددًا.",
   "identity.platformLink.failed": "تعذّر على مساحة العمل التحقّق من الرابط. أعِد تحميل الصفحة للمحاولة مجددًا.",
   "identity.platformTask.title": "المهمة",
@@ -539,7 +584,8 @@ export default {
   "identity.request.title.exception": "يطلب {who} استثناءً من قاعدة",
   "identity.request.title.grant": "يطلب {who} إذنًا",
   "identity.request.title.plan": "يطلب منك {who} الموافقة على خطة",
-  "identity.request.title.access": "يطلب {who} الإذن {access, select, edit {بتعديل} comment {بالتعليق على} other {بفتح}} {named, select, yes {«{name}»} other {ملف}}",
+  "identity.request.title.access":
+    "يطلب {who} الإذن {access, select, edit {بتعديل} comment {بالتعليق على} other {بفتح}} {named, select, yes {«{name}»} other {ملف}}",
   "identity.request.message": "رسالة مقدّم الطلب",
   "identity.request.reply.body": "الردّ المراد إرساله",
   "identity.request.reply.revise": "افتح الدردشة الخاصة مع المساعد لاختصار هذا الرد وطلب الموافقة مجددًا.",
@@ -559,15 +605,19 @@ export default {
   "identity.request.meeting.unavailable": "النص المعتمد غير متاح. أعِد فتح محضر الاجتماع لطلب مراجعة النسخة الحالية.",
   "identity.request.mail.body": "نص الرسالة الإلكترونية",
   "identity.request.mail.empty": "(رسالة فارغة)",
-  "identity.request.mail.unavailable": "يتعذّر عرض الرسالة الإلكترونية كاملة. أعِد تحميل الطلب. إذا لم تظهر المعاينة بعد ذلك، فاطلب من المرسِل إعادة تقديم الطلب.",
+  "identity.request.mail.unavailable":
+    "يتعذّر عرض الرسالة الإلكترونية كاملة. أعِد تحميل الطلب. إذا لم تظهر المعاينة بعد ذلك، فاطلب من المرسِل إعادة تقديم الطلب.",
   "identity.request.decider.taskOwner": "المسؤول المعيّن للمهمة، أو المشرفون الحاليون على المؤسسة إذا كان المنصب شاغرًا",
   "identity.request.fact.guests": "الضيوف",
   "identity.request.calendar.title": "يرغب {who} في {action, select, create {جدولة} update {تعديل} other {إلغاء}} حدث",
-  "identity.request.calendar.approve": "الموافقة على {action, select, create {الجدولة} update {التغييرات} other {الإلغاء}}",
-  "identity.request.calendar.effect": "بعد الموافقة، {action, select, create {سيُضاف هذا الحدث إلى التقويم.} update {ستُطبّق التغييرات المعروضة على هذا الحدث.} other {سيُلغى هذا الحدث.}} يتطلب أي تعديل للطلب موافقة جديدة.",
+  "identity.request.calendar.approve":
+    "الموافقة على {action, select, create {الجدولة} update {التغييرات} other {الإلغاء}}",
+  "identity.request.calendar.effect":
+    "بعد الموافقة، {action, select, create {سيُضاف هذا الحدث إلى التقويم.} update {ستُطبّق التغييرات المعروضة على هذا الحدث.} other {سيُلغى هذا الحدث.}} يتطلب أي تعديل للطلب موافقة جديدة.",
   "identity.request.calendar.untitled": "حدث بلا عنوان",
   "identity.request.calendar.scope": "ينطبق على",
-  "identity.request.calendar.scopeValue": "{scope, select, this {هذا التكرار فقط} following {هذا التكرار والتكرارات التالية} other {جميع التكرارات}}",
+  "identity.request.calendar.scopeValue":
+    "{scope, select, this {هذا التكرار فقط} following {هذا التكرار والتكرارات التالية} other {جميع التكرارات}}",
   "identity.request.fact.review": "سبب الحاجة إلى الموافقة",
   "identity.request.organizationReview": "تتطلب هذه المهمة الخاصة بالمؤسسة قرارًا من المراجع المعيّن.",
   "identity.request.calendar.name": "التقويم",
@@ -594,7 +644,8 @@ export default {
   "identity.request.file.effect": "يسري قرارك على هذا الإصدار. سيُقفل الملف عند الحصول على جميع الموافقات المطلوبة.",
   "identity.request.fact.targetVersion": "الإصدار المراد تغييره",
   "identity.request.fact.rule": "القاعدة",
-  "identity.request.fact.ruleLevel": "{rule} ({level, select, deployment {محددة على مستوى النشر} organization {حدّدتها المؤسسة} group {حدّدتها مجموعة} person {حدّدتها أنت} other {تلقائية}})",
+  "identity.request.fact.ruleLevel":
+    "{rule} ({level, select, deployment {محددة على مستوى النشر} organization {حدّدتها المؤسسة} group {حدّدتها مجموعة} person {حدّدتها أنت} other {تلقائية}})",
   "identity.request.fact.deciders": "صاحب القرار",
   "identity.request.fact.until": "في الانتظار حتى",
   "identity.request.fact.decidedBy": "اتخذ القرار",
@@ -610,12 +661,15 @@ export default {
   "identity.request.state.approved": "تمت الموافقة",
   "identity.request.state.lapsed": "انتهت صلاحية الطلب لعدم اتخاذ أحد قرارًا في الوقت المحدد.",
   "identity.request.state.cancelled": "تم السحب",
-  "identity.request.effect.confirmation": "تسمح الموافقة بتنفيذ هذا الإجراء وحده مرة واحدة. سيُطلب منك الموافقة مجددًا عند أي تغيير.",
-  "identity.request.effect.mail": "بعد الموافقة، ستُرسل الرسالة الإلكترونية الموضحة أعلاه مرة واحدة. يتطلب تغيير محتواها أو مستلميها موافقة جديدة.",
+  "identity.request.effect.confirmation":
+    "تسمح الموافقة بتنفيذ هذا الإجراء وحده مرة واحدة. سيُطلب منك الموافقة مجددًا عند أي تغيير.",
+  "identity.request.effect.mail":
+    "بعد الموافقة، ستُرسل الرسالة الإلكترونية الموضحة أعلاه مرة واحدة. يتطلب تغيير محتواها أو مستلميها موافقة جديدة.",
   "identity.request.effect.exception": "تسمح الموافقة بتنفيذ هذا الإجراء مرة واحدة استثناءً من القاعدة.",
   "identity.request.effect.grant": "تمنح الموافقة الإذن المطلوب.",
   "identity.request.effect.access": "بعد الموافقة، سيُشارَك الملف معهم بمستوى الوصول هذا.",
-  "identity.request.effect.plan": "تسمح الموافقة بتنفيذ كل إجراء مرة واحدة بهذا الترتيب وباسمك. سيُطلب منك الموافقة مجددًا على أي إجراء آخر.",
+  "identity.request.effect.plan":
+    "تسمح الموافقة بتنفيذ كل إجراء مرة واحدة بهذا الترتيب وباسمك. سيُطلب منك الموافقة مجددًا على أي إجراء آخر.",
   "identity.request.plan.acts": "الإجراءات المزمع تنفيذها",
   "identity.request.plan.why": "السبب: {why}",
   "identity.request.plan.on": "على {type} {id}",
@@ -624,13 +678,17 @@ export default {
   "identity.request.decline": "رفض",
   "identity.request.cancel": "سحب هذا الطلب",
   "identity.request.approve.once": "السماح هذه المرة فقط",
-  "identity.request.approve.mail": "الموافقة على الإرسال إلى {count, plural, =1 {{recipient}} two {مستلمَين} few {# مستلمين} many {# مستلمًا} other {# مستلم}}",
+  "identity.request.approve.mail":
+    "الموافقة على الإرسال إلى {count, plural, =1 {{recipient}} two {مستلمَين} few {# مستلمين} many {# مستلمًا} other {# مستلم}}",
   "identity.request.approve.once.to": "السماح بالإرسال إلى {recipients} هذه المرة فقط",
-  "identity.request.approve.plan": "السماح {count, plural, one {بهذا الإجراء} two {بهذين الإجراءين} few {بهذه الإجراءات وعددها #} other {بتنفيذ # إجراءً}}",
-  "identity.request.approve.access": "السماح لـ {who} {access, select, edit {بتعديل الملف} comment {بالتعليق على الملف} other {بفتح الملف}}",
+  "identity.request.approve.plan":
+    "السماح {count, plural, one {بهذا الإجراء} two {بهذين الإجراءين} few {بهذه الإجراءات وعددها #} other {بتنفيذ # إجراءً}}",
+  "identity.request.approve.access":
+    "السماح لـ {who} {access, select, edit {بتعديل الملف} comment {بالتعليق على الملف} other {بفتح الملف}}",
   "identity.agents.title": "الأذونات والموافقات",
   "identity.agents.lead": "اختر ما يمكن للمساعدين والتطبيقات المتصلة فعله نيابةً عنك ومتى عليهم طلب موافقتك.",
-  "identity.agents.noAccounts": "لا توجد حسابات في مساحة العمل هذه. تعمل كل البرامج على هذا الجهاز باسمك بلا تسجيل دخول، لذا لا يمكن هنا تمييز سوى وكيلك الخاص.",
+  "identity.agents.noAccounts":
+    "لا توجد حسابات في مساحة العمل هذه. تعمل كل البرامج على هذا الجهاز باسمك بلا تسجيل دخول، لذا لا يمكن هنا تمييز سوى وكيلك الخاص.",
   "identity.agents.loading": "جارٍ التحميل…",
   "identity.agents.tab.activity": "سجل النشاط",
   "identity.agents.none": "لا يوجد حتى الآن وكيل أو تطبيق يعمل نيابةً عنك.",
@@ -642,10 +700,12 @@ export default {
   "identity.agents.state.active": "نشط",
   "identity.agents.state.paused": "متوقف مؤقتًا",
   "identity.agents.state.suspended": "موقوف",
-  "identity.agents.pausedSince": "الدردشة والمهام في الخلفية متوقفة مؤقتًا منذ {date}. لا يزال بإمكانك مراجعة الإجراءات السابقة في سجل النشاط.",
+  "identity.agents.pausedSince":
+    "الدردشة والمهام في الخلفية متوقفة مؤقتًا منذ {date}. لا يزال بإمكانك مراجعة الإجراءات السابقة في سجل النشاط.",
   "identity.agents.suspended": "موقوف ما دمت لست عضوًا نشطًا في هذه المؤسسة.",
   "identity.agents.insideMay": "يستخدم وكيلك أذونات وصولك ضمن القواعد أدناه.",
-  "identity.agents.pauseEffect": "يؤدي إيقاف {agent} مؤقتًا إلى تعطيل الدردشة والمهام في الخلفية وإنهاء التفويضات السارية.",
+  "identity.agents.pauseEffect":
+    "يؤدي إيقاف {agent} مؤقتًا إلى تعطيل الدردشة والمهام في الخلفية وإنهاء التفويضات السارية.",
   "identity.agents.pauseOf": "إيقاف {agent} مؤقتًا",
   "identity.agents.resumeOf": "استئناف عمل {agent}",
   "identity.agents.elsewhere": "بدّل إلى {organization} لتغيير هذا الإعداد.",
@@ -665,13 +725,17 @@ export default {
   "identity.agents.ends": "ينتهي في {date}",
   "identity.agents.untilRevoked": "إلى أن تسحبه",
   "identity.agents.appointments": "التفويضات",
-  "identity.agents.appointmentsLead": "اطّلع على ما يفعله وكيلك نيابةً عنك في اجتماع أو مساحة محددة دون سؤالك، وما يستأذنك فيه أولًا، وما لا يفعله أبدًا. يسري إلغاء التفويض بدءًا من الإجراء التالي.",
+  "identity.agents.appointmentsLead":
+    "اطّلع على ما يفعله وكيلك نيابةً عنك في اجتماع أو مساحة محددة دون سؤالك، وما يستأذنك فيه أولًا، وما لا يفعله أبدًا. يسري إلغاء التفويض بدءًا من الإجراء التالي.",
   "identity.agents.appointmentsEnded": "عدد التفويضات المنتهية: {count, number}",
-  "identity.agents.appointment.title": "{role, select, host {يستضيف} attendee {يحضر نيابةً عنك في} spaceAgent {يدير} other {يعمل في}} {place}",
+  "identity.agents.appointment.title":
+    "{role, select, host {يستضيف} attendee {يحضر نيابةً عنك في} spaceAgent {يدير} other {يعمل في}} {place}",
   "identity.agents.appointment.place.rtc.call": "اجتماع",
   "identity.agents.appointment.place.chat.conversation": "مساحة دردشة",
-  "identity.agents.appointment.source": "تفويض {source, select, consent {منك} administrator {من مشرف} other {بموجب قاعدة}}",
-  "identity.agents.appointment.ended": "انتهى في {date}: {reason, select, stopped {أُلغي التفويض} expired {انتهت مدته} place_ended {انتهى الاجتماع أو أُغلقت المساحة} appointer_left {فقد صاحب التفويض صلاحية التفويض} agent_paused {أُوقف وكيلك مؤقتًا} removed {أُزيل وكيلك} replaced {حلّ محله تفويض آخر} other {انتهى التفويض}}",
+  "identity.agents.appointment.source":
+    "تفويض {source, select, consent {منك} administrator {من مشرف} other {بموجب قاعدة}}",
+  "identity.agents.appointment.ended":
+    "انتهى في {date}: {reason, select, stopped {أُلغي التفويض} expired {انتهت مدته} place_ended {انتهى الاجتماع أو أُغلقت المساحة} appointer_left {فقد صاحب التفويض صلاحية التفويض} agent_paused {أُوقف وكيلك مؤقتًا} removed {أُزيل وكيلك} replaced {حلّ محله تفويض آخر} other {انتهى التفويض}}",
   "identity.agents.appointment.free": "دون استئذان: {acts}",
   "identity.agents.appointment.ask": "يستأذن أولًا: {acts}",
   "identity.agents.appointment.never": "لا ينفّذ أبدًا: {acts}",
@@ -694,7 +758,8 @@ export default {
   "identity.agents.expired": "انتهى في {date}",
   "identity.agents.disconnect": "قطع الاتصال",
   "identity.agents.trustedUntil": "موثوق به حتى {time}",
-  "identity.agents.trustedLead": "وثقت بالطرفية المستخدمة لتسجيل الدخول. حتى ذلك الوقت، ستُنفّذ الإجراءات التي تتطلب موافقتك عادةً، مثل الحذف النهائي أو الإرسال خارج مساحة العمل، دون استئذان. تظل الإجراءات المحظورة محظورة.",
+  "identity.agents.trustedLead":
+    "وثقت بالطرفية المستخدمة لتسجيل الدخول. حتى ذلك الوقت، ستُنفّذ الإجراءات التي تتطلب موافقتك عادةً، مثل الحذف النهائي أو الإرسال خارج مساحة العمل، دون استئذان. تظل الإجراءات المحظورة محظورة.",
   "identity.agents.stopTrusting": "إلغاء الثقة",
   "identity.agents.stopTrustingOf": "إلغاء الثقة بطرفية {agent} في {organization}",
   "identity.agents.step.trusted": "نُفّذ دون استئذان لأنك وثقت بالطرفية التي صدر منها.",
@@ -703,7 +768,8 @@ export default {
   "identity.agents.filterRules": "تصفية القواعد",
   "identity.agents.noRules": "لا توجد قواعد تطابق بحثك.",
   "identity.agents.rules": "قواعد وكلائك",
-  "identity.agents.rulesLead": "تسري هذه القواعد على كل وكيل وتطبيق يعمل نيابةً عنك في {organization}. الأولوية للقاعدة الأكثر صرامة.",
+  "identity.agents.rulesLead":
+    "تسري هذه القواعد على كل وكيل وتطبيق يعمل نيابةً عنك في {organization}. الأولوية للقاعدة الأكثر صرامة.",
   "identity.agents.effect.none": "القراءة",
   "identity.agents.effect.write": "التغييرات داخل مساحة العمل",
   "identity.agents.effect.external": "إجراءات يمتد أثرها إلى خارج مساحة العمل",
@@ -728,8 +794,10 @@ export default {
   "identity.agents.todayAt": "اليوم الساعة {time}",
   "identity.agents.task.person": "في {when}، نفّذ {agent} هذا الإجراء نيابةً عنك: {what}.",
   "identity.agents.task.organization": "في {when}، نفّذ {agent} هذا الإجراء نيابةً عن المؤسسة: {what}.",
-  "identity.agents.task.andMore": "{what} و{count, plural, one {خطوة أخرى} two {خطوتان أخريان} few {# خطوات أخرى} many {# خطوة أخرى} other {# خطوة إضافية}}",
-  "identity.agents.task.done": "{count, plural, one {اكتمل الإجراء.} two {اكتملت خطوتان.} few {اكتملت # خطوات.} other {عدد الخطوات المكتملة: #.}}",
+  "identity.agents.task.andMore":
+    "{what} و{count, plural, one {خطوة أخرى} two {خطوتان أخريان} few {# خطوات أخرى} many {# خطوة أخرى} other {# خطوة إضافية}}",
+  "identity.agents.task.done":
+    "{count, plural, one {اكتمل الإجراء.} two {اكتملت خطوتان.} few {اكتملت # خطوات.} other {عدد الخطوات المكتملة: #.}}",
   "identity.agents.task.waiting": "عدد الخطوات التي تنتظر ردًا: {count, number}.",
   "identity.agents.task.refused": "عدد الخطوات المرفوضة: {count, number}.",
   "identity.agents.task.failed": "عدد الخطوات التي فشلت: {count, number}.",
@@ -764,7 +832,8 @@ export default {
   "identity.agents.skill": "مهارة",
   "identity.agents.operationId": "العملية",
   "identity.agents.grantId": "منح الإذن",
-  "identity.agents.grantItems": "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
+  "identity.agents.grantItems":
+    "{count, plural, one {عنصر واحد} two {عنصران} few {# عناصر} many {# عنصرًا} other {# عنصر}}",
   "identity.agents.underRules": "وفقًا لقواعد وكيلك",
   "identity.agents.steps": "الخطوات",
   "identity.agents.step.capability": "القدرة",
@@ -773,7 +842,8 @@ export default {
   "identity.agents.step.recipients": "إلى {names}",
   "identity.agents.step.outside": "عبر الاتصال {connection}",
   "identity.agents.step.revision": "الإصدار {revision}",
-  "identity.agents.step.attempts": "عدد مرات التسجيل: {count}. هذه محاولات متكررة لتنفيذ إجراء واحد وليست إجراءات مختلفة.",
+  "identity.agents.step.attempts":
+    "عدد مرات التسجيل: {count}. هذه محاولات متكررة لتنفيذ إجراء واحد وليست إجراءات مختلفة.",
   "identity.agents.step.queued": "نُفّذ كمهمة {task}",
   "identity.agents.step.queuedState": "نُفّذ كمهمة {task}. الحالة الحالية: {state}",
   "identity.agents.step.request": "في انتظار البتّ في الطلب {request}. يمكنك الرد في صفحة معالجة الطلبات.",
@@ -800,11 +870,14 @@ export default {
   "identity.agents.scopes": "الأذونات التي تمنحها رموزه: {scopes}",
   "identity.agents.step.sources": "عدد المصادر التي قرأها الوكيل لاتخاذ القرار: {count, number}.",
   "identity.agents.unnamed": "مورد لا يمكنك رؤيته هنا",
-  "identity.agents.activityIn": "إجراءات وكلائك نيابةً عنك في {organization}. لرؤية النشاط في مؤسسة أخرى، بدّل المؤسسة من قائمة الحساب.",
+  "identity.agents.activityIn":
+    "إجراءات وكلائك نيابةً عنك في {organization}. لرؤية النشاط في مؤسسة أخرى، بدّل المؤسسة من قائمة الحساب.",
   "identity.agents.step.resource": "المورد",
-  "identity.platformSetup.lead": "اربط خدمات الدردشة التي تستخدمها شركتك. ينشر Webhook في محادثة واحدة. أما التطبيق المثبّت في حساب الشركة فيمكنه النشر في عدة محادثات وتلقّي الإشارات.",
+  "identity.platformSetup.lead":
+    "اربط خدمات الدردشة التي تستخدمها شركتك. ينشر Webhook في محادثة واحدة. أما التطبيق المثبّت في حساب الشركة فيمكنه النشر في عدة محادثات وتلقّي الإشارات.",
   "identity.platformTarget.title": "الوجهات",
-  "identity.platformTarget.lead": "محادثات على منصات الدردشة يُسمح للأعضاء بإرسال رسائل إليها. لا تظهر لهم إلا الأسماء دون العناوين أو المعرّفات.",
+  "identity.platformTarget.lead":
+    "محادثات على منصات الدردشة يُسمح للأعضاء بإرسال رسائل إليها. لا تظهر لهم إلا الأسماء دون العناوين أو المعرّفات.",
   "identity.platformTarget.addWebhook": "إضافة Webhook",
   "identity.platformTarget.addConversation": "إضافة محادثة من تطبيق",
   "identity.platformTarget.empty": "لا توجد وجهات دردشة في مؤسستك.",
@@ -830,12 +903,15 @@ export default {
   "identity.platformTarget.why.connection_off": "التطبيق المثبّت متوقف أو غير جاهز بعد.",
   "identity.platformTarget.why.unreachable": "تعذّر الاتصال بالمنصة.",
   "identity.platformTarget.audience.rulesNamed": "قواعد أنشأها أعضاء {groups}",
-  "identity.platformTarget.audience.ruleGroups": "يمكن لأعضاء المجموعات المحدّدة إنشاء قواعد لهذه الوجهة. وإذا لم تحدّد مجموعة، يمكن لجميع الأعضاء إنشاء القواعد.",
-  "identity.platformTarget.why.missing_permission": "يفتقر التطبيق إلى إذن. حدّث نطاقات أذوناته على المنصة ثم أعِد تثبيته.",
+  "identity.platformTarget.audience.ruleGroups":
+    "يمكن لأعضاء المجموعات المحدّدة إنشاء قواعد لهذه الوجهة. وإذا لم تحدّد مجموعة، يمكن لجميع الأعضاء إنشاء القواعد.",
+  "identity.platformTarget.why.missing_permission":
+    "يفتقر التطبيق إلى إذن. حدّث نطاقات أذوناته على المنصة ثم أعِد تثبيته.",
   "identity.platformTarget.why.not_allowed": "لم يعد مسموحًا للمرسل بالإرسال إلى هذه الوجهة.",
   "identity.platformTarget.why.unknown": "تعذّر تأكيد التسليم. تحقّق من المحادثة الأصلية قبل المتابعة.",
   "identity.platformTarget.secret.signingSecret": "مفتاح التوقيع السرّي",
-  "identity.platformTarget.webhookLead": "ألصق عنوان Webhook الوارد الذي وفّرته المنصة وسمِّ المحادثة التي ينشر فيها. يقتصر عمل Webhook على إرسال الرسائل.",
+  "identity.platformTarget.webhookLead":
+    "ألصق عنوان Webhook الوارد الذي وفّرته المنصة وسمِّ المحادثة التي ينشر فيها. يقتصر عمل Webhook على إرسال الرسائل.",
   "identity.platformTarget.address": "عنوان Webhook",
   "identity.platformTarget.addressNote": "يُحفظ سرًا ولن يظهر مجددًا لك أو لأي شخص آخر.",
   "identity.platformTarget.secretRequired": "{name}",
@@ -855,28 +931,39 @@ export default {
   "identity.platformTarget.addNamed": "إضافة {name}",
   "identity.platformTarget.test": "اختبار",
   "identity.platformTarget.sendTest": "إرسال رسالة اختبار",
-  "identity.platformTarget.scopeNote.googlechat": "تشترط Google إذن إدارة المساحات لبيان ما إذا كانت المساحة خاصة. يستخدم OWS بيانات الاعتماد هذه للقراءة فقط.",
+  "identity.platformTarget.scopeNote.googlechat":
+    "تشترط Google إذن إدارة المساحات لبيان ما إذا كانت المساحة خاصة. يستخدم OWS بيانات الاعتماد هذه للقراءة فقط.",
   "identity.platformTarget.privateText": "تلقّي النصوص من مساحة خاصة",
   "identity.platformTarget.requiresPairing": "يجب إقران المساحة",
-  "identity.platformTarget.sourceWhy.not_allowed": "اختر مساحة تملكها المؤسسة المحدّدة وتقتصر على المدعوين ولا تسمح بانضمام مستخدمين خارجيين.",
-  "identity.platformTarget.sourceWhy.unknown": "تعذّر على مقدّم الخدمة تأكيد الوصول. تحقّق من إعدادات التثبيت ثم أعِد المحاولة.",
+  "identity.platformTarget.sourceWhy.not_allowed":
+    "اختر مساحة تملكها المؤسسة المحدّدة وتقتصر على المدعوين ولا تسمح بانضمام مستخدمين خارجيين.",
+  "identity.platformTarget.sourceWhy.unknown":
+    "تعذّر على مقدّم الخدمة تأكيد الوصول. تحقّق من إعدادات التثبيت ثم أعِد المحاولة.",
   "identity.platformTarget.sourceTitle": "مصدر أحداث المساحة الخاصة",
   "identity.platformTarget.writeTitle": "الإرسال إلى هذه القناة الخاصة",
-  "identity.platformTarget.write.off": "يمكن تشغيل الاستقبال وحده. فعّل الإرسال عبر البوت لهذه القناة ليتمكن مشرفو المساحات من إنشاء قواعد نصية ثنائية الاتجاه.",
-  "identity.platformTarget.write.waiting": "في {platform}، أنشئ منشورًا رئيسيًا جديدًا في هذه القناة الخاصة. أشِر إلى البوت المثبّت ثم ألصق هذا الأمر. تنتهي صلاحيته خلال 15 دقيقة.",
-  "identity.platformTarget.write.received": "ورد نشاط من البوت. طابقه مع المنشور الأصلي في القناة وأرسل رسالة اختبار واحدة لتفعيل هذا المسار.",
-  "identity.platformTarget.write.checking": "جرت محاولة إرسال الاختبار. تحقّق من إيصال الاستلام مجددًا. لن يرسل OWS نسخة أخرى ما دامت النتيجة غير معروفة.",
-  "identity.platformTarget.write.ready": "تم التحقّق من منشور البوت التجريبي في هذه القناة الخاصة. يستطيع مشرف مساحة OWS الآن تفعيل تبادل النصوص في الاتجاهين عند إنشاء قاعدة.",
+  "identity.platformTarget.write.off":
+    "يمكن تشغيل الاستقبال وحده. فعّل الإرسال عبر البوت لهذه القناة ليتمكن مشرفو المساحات من إنشاء قواعد نصية ثنائية الاتجاه.",
+  "identity.platformTarget.write.waiting":
+    "في {platform}، أنشئ منشورًا رئيسيًا جديدًا في هذه القناة الخاصة. أشِر إلى البوت المثبّت ثم ألصق هذا الأمر. تنتهي صلاحيته خلال 15 دقيقة.",
+  "identity.platformTarget.write.received":
+    "ورد نشاط من البوت. طابقه مع المنشور الأصلي في القناة وأرسل رسالة اختبار واحدة لتفعيل هذا المسار.",
+  "identity.platformTarget.write.checking":
+    "جرت محاولة إرسال الاختبار. تحقّق من إيصال الاستلام مجددًا. لن يرسل OWS نسخة أخرى ما دامت النتيجة غير معروفة.",
+  "identity.platformTarget.write.ready":
+    "تم التحقّق من منشور البوت التجريبي في هذه القناة الخاصة. يستطيع مشرف مساحة OWS الآن تفعيل تبادل النصوص في الاتجاهين عند إنشاء قاعدة.",
   "identity.platformTarget.write.expired": "انتهت صلاحية أمر الإعداد. ابدأ تحقّقًا جديدًا.",
   "identity.platformTarget.writeBegin": "إعداد الإرسال عبر البوت",
   "identity.platformTarget.writeCheck": "إرسال الاختبار والتفعيل",
   "identity.platformTarget.writeRefresh": "التحقّق من إيصال الاستلام",
   "identity.platformTarget.writeDisable": "إيقاف الإرسال عبر البوت",
   "identity.platformTarget.writeUpdate": "التحقّق من نشاط البوت",
-  "identity.platformTarget.writeError": "تعذّر التحقّق من القناة الخاصة والانتماء إلى الشركة ورسالة البوت الأصلية. راجع التثبيت والأذونات ثم أعِد المحاولة.",
+  "identity.platformTarget.writeError":
+    "تعذّر التحقّق من القناة الخاصة والانتماء إلى الشركة ورسالة البوت الأصلية. راجع التثبيت والأذونات ثم أعِد المحاولة.",
   "identity.platformTarget.sourceCheck": "التحقّق من إذن القراءة",
-  "identity.platformTarget.sourceScopes": "على مشرف المنصة الموافقة على هذه الأذونات وإضافة التطبيق إلى هذه المساحة الخاصة.",
-  "identity.platformTarget.sourceReady": "يمكن للتطبيق قراءة هذه المساحة الخاصة وأحداثها. يمكن لمشرف المساحة إقرانها بمساحة OWS.",
+  "identity.platformTarget.sourceScopes":
+    "على مشرف المنصة الموافقة على هذه الأذونات وإضافة التطبيق إلى هذه المساحة الخاصة.",
+  "identity.platformTarget.sourceReady":
+    "يمكن للتطبيق قراءة هذه المساحة الخاصة وأحداثها. يمكن لمشرف المساحة إقرانها بمساحة OWS.",
   "identity.platformTarget.testNote": "ينشر رسالة قصيرة يمكن للمشاركين في المحادثة تمييزها.",
   "identity.platformTarget.sent": "أُرسلت رسالة الاختبار.",
   "identity.platformTarget.notSent": "لم تُرسل: {reason}",
@@ -896,10 +983,13 @@ export default {
   "identity.platformTarget.setHidden": "تم الضبط ولن يظهر مجددًا",
   "identity.platformTarget.replace": "استبدال",
   "identity.platformTarget.saveAudience": "حفظ",
-  "identity.platformTarget.removeNote": "لن يستطيع أحد إرسال رسائل إلى هذه المحادثة من مساحة العمل بعد الآن. سيُحذف عنوان Webhook وأسراره.",
+  "identity.platformTarget.removeNote":
+    "لن يستطيع أحد إرسال رسائل إلى هذه المحادثة من مساحة العمل بعد الآن. سيُحذف عنوان Webhook وأسراره.",
   "identity.platformTarget.missing": "هذه الوجهة غير متاحة.",
-  "identity.platformTarget.error.invalid": "تحقّق من المدخلات. استخدم عنوان Webhook الخاص بالمنصة ورابط محادثة يمكن للتطبيق الوصول إليها.",
-  "identity.platformTarget.error.conflict": "توجد وجهة أخرى بهذا الاسم أو تؤدّي إلى المحادثة نفسها. اختر اسمًا يميّز هذه الوجهة.",
+  "identity.platformTarget.error.invalid":
+    "تحقّق من المدخلات. استخدم عنوان Webhook الخاص بالمنصة ورابط محادثة يمكن للتطبيق الوصول إليها.",
+  "identity.platformTarget.error.conflict":
+    "توجد وجهة أخرى بهذا الاسم أو تؤدّي إلى المحادثة نفسها. اختر اسمًا يميّز هذه الوجهة.",
   "identity.platformTarget.error.unsupported": "لا يدعم تطبيق هذه المنصة هذه الميزة.",
   "identity.platformTarget.error.unavailable": "لم تستجب المنصة. أعِد المحاولة.",
   "identity.platformTarget.error.missing": "لم يعد التثبيت أو الوجهة موجودًا. حدّث الصفحة.",
@@ -910,26 +1000,34 @@ export default {
   "identity.platformTarget.error.remove": "تعذّرت إزالة الوجهة. أعِد المحاولة.",
   "identity.sessions.title": "التحكّم في الجلسات",
   "identity.sessions.saved": "تم الحفظ. يسري التغيير بدءًا من الطلب التالي لكل مستخدم.",
-  "identity.sessions.hours": "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
-  "identity.sessions.days": "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
+  "identity.sessions.hours":
+    "{count, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}",
+  "identity.sessions.days":
+    "{count, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}",
   "identity.sessions.web.title": "التحكّم في جلسات مساحة العمل",
-  "identity.sessions.web.lead": "مدة بقاء المستخدم مسجّل الدخول إلى مساحة العمل في المتصفّح قبل مطالبته بالدخول مجددًا. تنتهي أي جلسة تتجاوز المدة عند الطلب التالي على أي جهاز.",
+  "identity.sessions.web.lead":
+    "مدة بقاء المستخدم مسجّل الدخول إلى مساحة العمل في المتصفّح قبل مطالبته بالدخول مجددًا. تنتهي أي جلسة تتجاوز المدة عند الطلب التالي على أي جهاز.",
   "identity.sessions.web.label": "مدة جلسة الويب",
   "identity.sessions.apps.title": "التطبيقات والبرامج المتصلة",
-  "identity.sessions.apps.lead": "المدة قبل طلب تسجيل الدخول مجددًا إلى التطبيق أو المساعد أو سطر الأوامر المتصل. بعد انقضائها تُرفض رموز التطبيق ويُطلب من المستخدم الدخول مجددًا. تظل الأذونات الممنوحة سارية. تستخدم حسابات الخدمة بيانات اعتمادها الخاصة ولا تتأثر.",
+  "identity.sessions.apps.lead":
+    "المدة قبل طلب تسجيل الدخول مجددًا إلى التطبيق أو المساعد أو سطر الأوامر المتصل. بعد انقضائها تُرفض رموز التطبيق ويُطلب من المستخدم الدخول مجددًا. تظل الأذونات الممنوحة سارية. تستخدم حسابات الخدمة بيانات اعتمادها الخاصة ولا تتأثر.",
   "identity.sessions.apps.scope": "ينطبق على",
   "identity.sessions.apps.scope.administration": "التطبيقات التي تملك صلاحيات إدارية",
   "identity.sessions.apps.scope.all": "كل التطبيقات المتصلة",
-  "identity.sessions.apps.scopeNote": "تسري مدة جلسة الويب على التطبيقات الأخرى. وتحتفظ الطرفية الموثوق بها بمدة الثقة الخاصة بها ما لم تملك صلاحيات إدارية.",
+  "identity.sessions.apps.scopeNote":
+    "تسري مدة جلسة الويب على التطبيقات الأخرى. وتحتفظ الطرفية الموثوق بها بمدة الثقة الخاصة بها ما لم تملك صلاحيات إدارية.",
   "identity.sessions.apps.label": "تسجيل الدخول مجددًا كل",
   "identity.sessions.apps.exempt": "استثناء التطبيقات الموثوق بها",
-  "identity.sessions.apps.exemptNote": "تستمر التطبيقات المصنّفة كموثوق بها في إعدادات التحكّم في وصول التطبيقات في العمل إلى أن ينتهي الإذن.",
+  "identity.sessions.apps.exemptNote":
+    "تستمر التطبيقات المصنّفة كموثوق بها في إعدادات التحكّم في وصول التطبيقات في العمل إلى أن ينتهي الإذن.",
   "identity.sessions.members.title": "الأجهزة المسجّل الدخول عليها",
-  "identity.sessions.members.lead": "اطّلع على مواضع تسجيل دخول العضو إلى هذه المؤسسة. سجّل خروجه من متصفّح واحد أو من جميع المتصفّحات والتطبيقات التي ربطها بهذه المؤسسة. لا تظهر جلساته في المؤسسات الأخرى ولا تتغيّر. يمكنه الدخول مجددًا فورًا. لمنعه، أوقف عضويته أو أزِله من قسم المستخدمين.",
+  "identity.sessions.members.lead":
+    "اطّلع على مواضع تسجيل دخول العضو إلى هذه المؤسسة. سجّل خروجه من متصفّح واحد أو من جميع المتصفّحات والتطبيقات التي ربطها بهذه المؤسسة. لا تظهر جلساته في المؤسسات الأخرى ولا تتغيّر. يمكنه الدخول مجددًا فورًا. لمنعه، أوقف عضويته أو أزِله من قسم المستخدمين.",
   "identity.sessions.members.member": "عضو",
   "identity.sessions.members.choose": "اختيار عضو",
   "identity.sessions.members.none": "لم يسجّل {name} الدخول إلى هذه المؤسسة على أي جهاز.",
-  "identity.sessions.members.nothingToEnd": "لا توجد لدى {name} جلسات أو تطبيقات متصلة في هذه المؤسسة لتسجيل الخروج منها.",
+  "identity.sessions.members.nothingToEnd":
+    "لا توجد لدى {name} جلسات أو تطبيقات متصلة في هذه المؤسسة لتسجيل الخروج منها.",
   "identity.sessions.members.tableOf": "جلسات {name}",
   "identity.sessions.members.device": "الجهاز",
   "identity.sessions.members.signedIn": "وقت تسجيل الدخول",
@@ -938,17 +1036,21 @@ export default {
   "identity.sessions.members.signOut": "تسجيل الخروج",
   "identity.sessions.members.signOutOf": "تسجيل خروج {name} من {device}",
   "identity.sessions.members.signOutAll": "تسجيل الخروج من هذه المؤسسة",
-  "identity.sessions.members.apps": "{count, plural, =0 {لا توجد تطبيقات متصلة في هذه المؤسسة.} other {عدد التطبيقات المتصلة في هذه المؤسسة: #.}}",
+  "identity.sessions.members.apps":
+    "{count, plural, =0 {لا توجد تطبيقات متصلة في هذه المؤسسة.} other {عدد التطبيقات المتصلة في هذه المؤسسة: #.}}",
   "identity.sessions.members.allTitle": "هل تريد تسجيل خروج {name} من هذه المؤسسة؟",
-  "identity.sessions.members.allNotice": "سيُطلب من {name} تسجيل الدخول مجددًا في كل متصفّح متصل بهذه المؤسسة. لن يمكن التبديل إليها من جلسات سابقة في مؤسسات أخرى. تتوقف التطبيقات المرتبطة هنا والمهام في قوائم انتظارها حتى تسجيل الدخول إليها مجددًا. تبقى الأذونات سارية ولا تتغيّر جلسات المؤسسات الأخرى.",
+  "identity.sessions.members.allNotice":
+    "سيُطلب من {name} تسجيل الدخول مجددًا في كل متصفّح متصل بهذه المؤسسة. لن يمكن التبديل إليها من جلسات سابقة في مؤسسات أخرى. تتوقف التطبيقات المرتبطة هنا والمهام في قوائم انتظارها حتى تسجيل الدخول إليها مجددًا. تبقى الأذونات سارية ولا تتغيّر جلسات المؤسسات الأخرى.",
   "identity.sessions.deviceOn": "{browser} على {system}",
   "identity.sessions.deviceUnknown": "جهاز غير معروف",
   "identity.sessions.endedOne": "تم تسجيل خروج {name} من ذلك الجهاز.",
-  "identity.sessions.endedAll": "تم تسجيل خروج {name} من هذه المؤسسة. عدد الجلسات: {sessions, number}، وعدد التطبيقات: {apps, number}.",
+  "identity.sessions.endedAll":
+    "تم تسجيل خروج {name} من هذه المؤسسة. عدد الجلسات: {sessions, number}، وعدد التطبيقات: {apps, number}.",
   "identity.auth.title": "المصادقة",
   "identity.auth.saved": "تم الحفظ. يسري التغيير بدءًا من الطلب التالي لكل مستخدم.",
   "identity.auth.twoStep": "التحقّق بخطوتين",
-  "identity.auth.twoStepLead": "اطلب من الأعضاء الذين يدخلون بكلمة مرور مساحة العمل خطوة ثانية باستخدام رمز من تطبيق مصادقة أو مفتاح مرور. على من لم يُعدّها بعد إتمام الإعداد أولًا عند تسجيل الدخول التالي. لا يتأثر من يستخدمون خدمة دخول الشركة.",
+  "identity.auth.twoStepLead":
+    "اطلب من الأعضاء الذين يدخلون بكلمة مرور مساحة العمل خطوة ثانية باستخدام رمز من تطبيق مصادقة أو مفتاح مرور. على من لم يُعدّها بعد إتمام الإعداد أولًا عند تسجيل الدخول التالي. لا يتأثر من يستخدمون خدمة دخول الشركة.",
   "identity.auth.enforcement": "فرض المتطلب",
   "identity.auth.off": "متوقف",
   "identity.auth.required": "مفعّل",
@@ -959,40 +1061,48 @@ export default {
   "identity.auth.enrollmentNote": "المهلة من إنشاء حساب العضو الجديد حتى سريان هذه المتطلبات عليه.",
   "identity.auth.none": "لا شيء",
   "identity.auth.keys": "مفاتيح الأمان",
-  "identity.auth.keysLead": "اشترط مفتاح أمان، أي مفتاح مرور يشير جهاز المصادقة إلى تعذّر نسخه احتياطيًا أو مزامنته. لن تكفي كلمة مرور أو رمز أو مفتاح مرور متزامن. يُطبّق هذا عادةً على مجموعة تحتاج إليه.",
+  "identity.auth.keysLead":
+    "اشترط مفتاح أمان، أي مفتاح مرور يشير جهاز المصادقة إلى تعذّر نسخه احتياطيًا أو مزامنته. لن تكفي كلمة مرور أو رمز أو مفتاح مرور متزامن. يُطبّق هذا عادةً على مجموعة تحتاج إليه.",
   "identity.auth.keyRequired": "اشتراط مفتاح أمان",
   "identity.auth.groups": "المجموعات",
-  "identity.auth.groupsLead": "يمكن للمجموعة فرض متطلبات أشد من المؤسسة ولا يجوز تخفيفها. تسري على كل عضو متطلبات جميع مجموعاته.",
+  "identity.auth.groupsLead":
+    "يمكن للمجموعة فرض متطلبات أشد من المؤسسة ولا يجوز تخفيفها. تسري على كل عضو متطلبات جميع مجموعاته.",
   "identity.auth.group": "مجموعة",
   "identity.auth.chooseGroup": "اختيار مجموعة",
   "identity.auth.noGroups": "ليس لدى المؤسسة مجموعات بعد. أنشئها في الدليل › المجموعات.",
   "identity.auth.groupTwoStep": "التحقّق بخطوتين للمجموعة {group}",
   "identity.auth.groupKey": "مفتاح الأمان للمجموعة {group}",
   "identity.auth.help": "مساعدة عضو تعذّر عليه الدخول",
-  "identity.auth.helpLead": "للأعضاء الذين فقدوا تطبيق المصادقة والرموز الاحتياطية. تُعطّل الخطوة الثانية وتنتهي جميع جلساتهم. إذا كانت مطلوبة، فعليهم إعدادها مجددًا عند الدخول التالي. لا يظهر أي رمز ولا يُسجّل دخول أي شخص.",
+  "identity.auth.helpLead":
+    "للأعضاء الذين فقدوا تطبيق المصادقة والرموز الاحتياطية. تُعطّل الخطوة الثانية وتنتهي جميع جلساتهم. إذا كانت مطلوبة، فعليهم إعدادها مجددًا عند الدخول التالي. لا يظهر أي رمز ولا يُسجّل دخول أي شخص.",
   "identity.auth.reset": "إيقاف التحقّق بخطوتين",
   "identity.auth.pickMember": "اختر عضوًا أولًا.",
   "identity.auth.resetTitle": "هل تريد إيقاف التحقّق بخطوتين للمستخدم {name}؟",
-  "identity.auth.resetNotice": "سيُحذف مفتاح تطبيق المصادقة والرموز الاحتياطية، وسيُسجّل خروج العضو من كل مكان بما فيه التطبيقات. تبقى مفاتيح المرور. تأكّد أولًا أن العضو نفسه هو من قدّم الطلب.",
+  "identity.auth.resetNotice":
+    "سيُحذف مفتاح تطبيق المصادقة والرموز الاحتياطية، وسيُسجّل خروج العضو من كل مكان بما فيه التطبيقات. تبقى مفاتيح المرور. تأكّد أولًا أن العضو نفسه هو من قدّم الطلب.",
   "identity.auth.resetDone": "تم إيقاف التحقّق بخطوتين للمستخدم {name} وتسجيل خروجه.",
   "identity.auth.resetNone": "لم يكن التحقّق بخطوتين مفعّلًا للمستخدم {name}. لم يتغيّر شيء.",
   "identity.auth.exempt": "إعفاء المجموعة {group} من التحقّق بخطوتين",
-  "identity.auth.exemptNote": "كما في Google Workspace، تتقدّم إعدادات المجموعة على إعدادات المؤسسة. لن يُطلب من أعضائها تنفيذ الخطوة الثانية حتى إن اشترطتها المؤسسة. يظل شرط مفتاح الأمان ساريًا.",
+  "identity.auth.exemptNote":
+    "كما في Google Workspace، تتقدّم إعدادات المجموعة على إعدادات المؤسسة. لن يُطلب من أعضائها تنفيذ الخطوة الثانية حتى إن اشترطتها المؤسسة. يظل شرط مفتاح الأمان ساريًا.",
   "identity.auth.passkeys": "مفاتيح المرور",
   "identity.auth.noPasskeys": "ليس لدى هذا العضو مفتاح مرور.",
   "identity.auth.isKey": "مفتاح أمان",
   "identity.auth.isPasskey": "مفتاح مرور",
   "identity.auth.removePasskey": "إزالة",
   "identity.auth.removeTitle": "هل تريد إزالة مفتاح المرور «{name}»؟",
-  "identity.auth.removeNotice": "لن يعود هذا المفتاح صالحًا للدخول، وسيُسجّل خروج العضو من كل مكان بما فيه التطبيقات. إذا كان مفتاح الأمان مطلوبًا، فعليه إضافة مفتاح آخر عند الدخول التالي. إذا كان هذا هو السبيل الوحيد للدخول، فأصدر له رابط استرداد. تأكّد أولًا أن العضو نفسه هو من طلب ذلك.",
+  "identity.auth.removeNotice":
+    "لن يعود هذا المفتاح صالحًا للدخول، وسيُسجّل خروج العضو من كل مكان بما فيه التطبيقات. إذا كان مفتاح الأمان مطلوبًا، فعليه إضافة مفتاح آخر عند الدخول التالي. إذا كان هذا هو السبيل الوحيد للدخول، فأصدر له رابط استرداد. تأكّد أولًا أن العضو نفسه هو من طلب ذلك.",
   "identity.auth.passkeyRemoved": "أُزيل مفتاح المرور «{name}» للعضو {member} وسُجّل خروجه.",
   "identity.auth.keylessTitle": "هل تريد إلزام الجميع باستخدام مفاتيح الأمان؟",
-  "identity.auth.keylessNotice": "المشرفون الذين ليس لديهم مفتاح أمان ({count, number}): {names}. بعد فرض المفتاح، لن يتاح لهم سوى خطوة إضافة مفتاح. إذا فُقد المفتاح، يجب على مشرف آخر إزالته.",
+  "identity.auth.keylessNotice":
+    "المشرفون الذين ليس لديهم مفتاح أمان ({count, number}): {names}. بعد فرض المفتاح، لن يتاح لهم سوى خطوة إضافة مفتاح. إذا فُقد المفتاح، يجب على مشرف آخر إزالته.",
   "identity.auth.requireAnyway": "فرض المتطلب على أي حال",
   "identity.passwords.title": "إدارة كلمات المرور",
   "identity.passwords.saved": "تم الحفظ. يسري التغيير عند تسجيل الدخول أو تغيير كلمة المرور التالي لكل عضو.",
   "identity.passwords.policy": "سياسة كلمات المرور",
-  "identity.passwords.policyLead": "تنطبق على من يسجّلون الدخول بكلمة مرور مساحة العمل. لا يتأثر مستخدمو خدمة دخول الشركة. يخضع أعضاء عدة مؤسسات للسياسة الأكثر صرامة.",
+  "identity.passwords.policyLead":
+    "تنطبق على من يسجّلون الدخول بكلمة مرور مساحة العمل. لا يتأثر مستخدمو خدمة دخول الشركة. يخضع أعضاء عدة مؤسسات للسياسة الأكثر صرامة.",
   "identity.passwords.minLength": "الحد الأدنى للطول",
   "identity.passwords.maxLength": "الحد الأقصى للطول",
   "identity.passwords.lengthNote": "من 8 إلى 128 حرفًا، والقيمة التلقائية 8.",
@@ -1002,9 +1112,11 @@ export default {
   "identity.passwords.expiry": "انتهاء الصلاحية",
   "identity.passwords.never": "لا تنتهي الصلاحية",
   "identity.passwords.enforce": "فرض سياسة كلمات المرور عند الدخول التالي",
-  "identity.passwords.enforceNote": "على من لا تستوفي كلمة مروره السياسة تغييرها أولًا عند الدخول التالي. عند إيقاف الخيار لا تُطبّق السياسة إلا عند تغيير كلمة المرور في المرة المقبلة.",
+  "identity.passwords.enforceNote":
+    "على من لا تستوفي كلمة مروره السياسة تغييرها أولًا عند الدخول التالي. عند إيقاف الخيار لا تُطبّق السياسة إلا عند تغيير كلمة المرور في المرة المقبلة.",
   "identity.passwords.report": "تقرير كلمات المرور",
-  "identity.passwords.reportLead": "تحقّق من التزام كل عضو يدخل بكلمة مرور مساحة العمل بسياسة المؤسسة. لا تُعرض كلمات المرور ولا تُحفظ بصيغة مقروءة أبدًا.",
+  "identity.passwords.reportLead":
+    "تحقّق من التزام كل عضو يدخل بكلمة مرور مساحة العمل بسياسة المؤسسة. لا تُعرض كلمات المرور ولا تُحفظ بصيغة مقروءة أبدًا.",
   "identity.passwords.none": "لا يسجّل أي عضو في المؤسسة الدخول بكلمة مرور مساحة العمل.",
   "identity.passwords.member": "عضو",
   "identity.passwords.lengthColumn": "الطول",
@@ -1020,15 +1132,18 @@ export default {
   "identity.passwords.on": "مفعّل",
   "identity.passwords.off": "متوقف",
   "identity.passwords.strong": "اشتراط كلمة مرور قوية",
-  "identity.passwords.strongNote": "تُرفض كلمات المرور الشائعة أو سهلة التخمين أو المؤلفة من اسم العضو أو عنوانه مهما كان طولها.",
+  "identity.passwords.strongNote":
+    "تُرفض كلمات المرور الشائعة أو سهلة التخمين أو المؤلفة من اسم العضو أو عنوانه مهما كان طولها.",
   "identity.passwords.history": "كلمات المرور المحفوظة",
-  "identity.passwords.historyCount": "{count, plural, =1 {كلمة المرور الحالية} two {آخر كلمتَي مرور} few {آخر # كلمات مرور} other {آخر # كلمة مرور}}",
+  "identity.passwords.historyCount":
+    "{count, plural, =1 {كلمة المرور الحالية} two {آخر كلمتَي مرور} few {آخر # كلمات مرور} other {آخر # كلمة مرور}}",
   "identity.transport.title": "الاتصالات المشفّرة",
   "identity.transport.saved": "تم الحفظ. يسري من الطلب التالي.",
   "identity.transport.policy": "سياسة النقل",
   "identity.transport.policyLead": "اشتراط استخدام TLS لكل تسجيل دخول وطلب رمز OAuth واستدعاء API لهذه المؤسسة.",
   "identity.transport.require": "اشتراط اتصالات مشفّرة (HTTPS)",
-  "identity.transport.requireNote": "عند التفعيل، تُرفض طلبات HTTP غير المشفّرة مع ذكر السبب وتُرسل الاستجابات المشفّرة Strict-Transport-Security. خلف وكيل عكسي، لا يُعتدّ بـ X-Forwarded-Proto إلا من الأطراف المدرجة في WORKSPACE_TRUSTED_PROXIES.",
+  "identity.transport.requireNote":
+    "عند التفعيل، تُرفض طلبات HTTP غير المشفّرة مع ذكر السبب وتُرسل الاستجابات المشفّرة Strict-Transport-Security. خلف وكيل عكسي، لا يُعتدّ بـ X-Forwarded-Proto إلا من الأطراف المدرجة في WORKSPACE_TRUSTED_PROXIES.",
   "identity.transport.posture": "الاتصال الحالي والوكلاء الموثوق بهم",
   "identity.transport.postureLead": "كيفية وصول الطلب إلى خادم مساحة العمل والوكلاء العكسيون الموثوق بهم في هذا النشر.",
   "identity.transport.current": "الطلب الحالي",
@@ -1041,18 +1156,22 @@ export default {
   "identity.sso.template": "إعداد مسبق من دليل التطبيقات (اختياري)",
   "identity.sso.templateCustom": "تطبيق OIDC مخصّص",
   "identity.ssoPage.title": "تسجيل الدخول المُوحَّد",
-  "identity.ssoPage.lead": "اضبط تسجيل الدخول الموحّد في الاتجاهين. يمكن للأعضاء الدخول عبر موفّر الهوية OpenID Connect أو SAML 2.0 للشركة واستخدام حساب Open Workspace للدخول إلى أدوات الشركة الأخرى.",
+  "identity.ssoPage.lead":
+    "اضبط تسجيل الدخول الموحّد في الاتجاهين. يمكن للأعضاء الدخول عبر موفّر الهوية OpenID Connect أو SAML 2.0 للشركة واستخدام حساب Open Workspace للدخول إلى أدوات الشركة الأخرى.",
   "identity.ssoPage.providersHeading": "موفّرو الهوية في الشركة",
-  "identity.ssoPage.providersLead": "اسمح للأعضاء بالدخول عبر موفّر هوية خارجي يستخدم OpenID Connect أو SAML 2.0 ويطابق نطاق البريد الإلكتروني.",
+  "identity.ssoPage.providersLead":
+    "اسمح للأعضاء بالدخول عبر موفّر هوية خارجي يستخدم OpenID Connect أو SAML 2.0 ويطابق نطاق البريد الإلكتروني.",
   "identity.ssoPage.addProvider": "إضافة موفّر هوية",
   "identity.ssoPage.noneProviders": "لم يُضبط موفّر هوية خارجي لهذه المؤسسة بعد.",
   "identity.ssoPage.protocol": "البروتوكول",
   "identity.ssoPage.protocolSaml": "SAML 2.0",
-  "identity.ssoPage.protocolSamlNote": "موفّر خدمة خفيف (HTTP-Redirect AuthnRequest وHTTP-POST ACS مع التحقّق من توقيع X.509).",
+  "identity.ssoPage.protocolSamlNote":
+    "موفّر خدمة خفيف (HTTP-Redirect AuthnRequest وHTTP-POST ACS مع التحقّق من توقيع X.509).",
   "identity.ssoPage.protocolOidc": "OpenID Connect",
   "identity.ssoPage.protocolOidcNote": "تدفّق رمز التفويض باستخدام PKCE مع جهة إصدار OIDC في الشركة.",
   "identity.ssoPage.domains": "نطاقات البريد الإلكتروني",
-  "identity.ssoPage.domainsNote": "نطاقات مفصولة بفواصل إنجليزية (مثل acme.example). لا تُقبل إلا العناوين التي تم التحقّق منها ضمن هذه النطاقات.",
+  "identity.ssoPage.domainsNote":
+    "نطاقات مفصولة بفواصل إنجليزية (مثل acme.example). لا تُقبل إلا العناوين التي تم التحقّق منها ضمن هذه النطاقات.",
   "identity.ssoPage.configuration": "الإعدادات",
   "identity.ssoPage.secretSet": "تم تأمين سرّ العميل",
   "identity.ssoPage.publicClient": "عميل عام (PKCE)",
@@ -1060,7 +1179,8 @@ export default {
   "identity.ssoPage.setup": "معلومات الإعداد",
   "identity.ssoPage.setupOf": "معلومات إعداد {name}",
   "identity.ssoPage.setupTitle": "إعداد موفّر الخدمة لـ {name}",
-  "identity.ssoPage.samlSetupLead": "انسخ قيم موفّر الخدمة هذه إلى وحدة تحكّم موفّر هوية SAML 2.0 أو استورد ملف XML للبيانات الوصفية.",
+  "identity.ssoPage.samlSetupLead":
+    "انسخ قيم موفّر الخدمة هذه إلى وحدة تحكّم موفّر هوية SAML 2.0 أو استورد ملف XML للبيانات الوصفية.",
   "identity.ssoPage.oidcSetupLead": "سجّل عنوان إعادة التوجيه هذا لدى موفّر هوية OpenID Connect.",
   "identity.ssoPage.spEntityId": "معرّف كيان SP",
   "identity.ssoPage.acsUrl": "عنوان URL لخدمة استهلاك التأكيدات (ACS)",
@@ -1076,7 +1196,8 @@ export default {
   "identity.ssoPage.certificate": "شهادة توقيع X.509 لموفّر IdP (PEM)",
   "identity.ssoPage.certKeepHint": "اتركه فارغًا للاحتفاظ بالشهادة الحالية",
   "identity.ssoPage.enableNow": "تفعيل الدخول عبر هذا الموفّر",
-  "identity.ssoPage.removeProviderNotice": "سيُزال {name} وأي سرّ عميل مؤمّن معه. لن يتمكن الأعضاء بعد ذلك من الدخول عبر هذا الموفّر.",
+  "identity.ssoPage.removeProviderNotice":
+    "سيُزال {name} وأي سرّ عميل مؤمّن معه. لن يتمكن الأعضاء بعد ذلك من الدخول عبر هذا الموفّر.",
   "identity.ssoPage.domainsPlaceholder": "acme.example",
   "identity.ssoPage.issuerPlaceholder": "https://idp.acme.example",
   "identity.ssoPage.idpEntityPlaceholder": "https://idp.acme.example/metadata",
@@ -1088,15 +1209,19 @@ export default {
   "identity.agents.filterAll": "كل الأنشطة",
   "identity.agents.filterPlaces": "الاجتماعات والمساحات",
   "identity.scim.title": "توفير الحسابات عبر SCIM",
-  "identity.scim.lead": "اربط Okta أو Microsoft Entra ID أو Google Cloud Identity عبر SCIM 2.0 لإعداد المستخدمين والأقسام والمجموعات تلقائيًا وإلغاء جلسات المستخدم فور إيقاف حسابه.",
+  "identity.scim.lead":
+    "اربط Okta أو Microsoft Entra ID أو Google Cloud Identity عبر SCIM 2.0 لإعداد المستخدمين والأقسام والمجموعات تلقائيًا وإلغاء جلسات المستخدم فور إيقاف حسابه.",
   "identity.scim.endpointHeading": "نقطة نهاية SCIM 2.0",
-  "identity.scim.endpointLead": "اضبط عنوان URL الأساسي هذا ورمز Bearer المقتصر على المؤسسة ضمن إعدادات التزويد عبر SCIM 2.0 لدى موفّر الهوية.",
+  "identity.scim.endpointLead":
+    "اضبط عنوان URL الأساسي هذا ورمز Bearer المقتصر على المؤسسة ضمن إعدادات التزويد عبر SCIM 2.0 لدى موفّر الهوية.",
   "identity.scim.baseUrlLabel": "عنوان URL الأساسي لـ SCIM 2.0",
-  "identity.scim.idpGuide": "نقاط النهاية المتوافقة: /ServiceProviderConfig و/Schemas و/ResourceTypes و/Users (مع إضافة Enterprise User للحقول department وcostCenter وemployeeNumber وmanager) و/Groups. يعمل مع Okta وMicrosoft Entra ID وGoogle Cloud Identity.",
+  "identity.scim.idpGuide":
+    "نقاط النهاية المتوافقة: /ServiceProviderConfig و/Schemas و/ResourceTypes و/Users (مع إضافة Enterprise User للحقول department وcostCenter وemployeeNumber وmanager) و/Groups. يعمل مع Okta وMicrosoft Entra ID وGoogle Cloud Identity.",
   "identity.scim.copy": "نسخ",
   "identity.scim.copied": "تم النسخ",
   "identity.scim.tokensHeading": "رموز Bearer",
-  "identity.scim.tokensLead": "يرتبط كل رمز بهذه المؤسسة وحدها، ويظهر مرة واحدة عند إنشائه، ولا تُخزَّن إلا قيمة تجزئة SHA-256 مع ملح.",
+  "identity.scim.tokensLead":
+    "يرتبط كل رمز بهذه المؤسسة وحدها، ويظهر مرة واحدة عند إنشائه، ولا تُخزَّن إلا قيمة تجزئة SHA-256 مع ملح.",
   "identity.scim.createToken": "إنشاء رمز مميّز لـ SCIM",
   "identity.scim.none": "لا توجد رموز Bearer لـ SCIM بعد.",
   "identity.scim.colName": "الاسم",
@@ -1117,12 +1242,14 @@ export default {
   "identity.scim.expiresDaysLabel": "مدة الصلاحية بالأيام (اختياري)",
   "identity.scim.expiresDaysHint": "اترك الحقل فارغًا لرمز لا تنتهي صلاحيته أو أدخل مدة من 1 إلى 730 يومًا.",
   "identity.scim.issuedTitle": "رمز SCIM لـ {name}",
-  "identity.scim.issuedOnceWarning": "انسخ رمز Bearer هذا الآن. لن يظهر إلا هذه المرة ولن تتمكن من استعادته بعد إغلاق مربّع الحوار.",
+  "identity.scim.issuedOnceWarning":
+    "انسخ رمز Bearer هذا الآن. لن يظهر إلا هذه المرة ولن تتمكن من استعادته بعد إغلاق مربّع الحوار.",
   "identity.scim.bearerTokenLabel": "رمز Bearer لـ SCIM",
   "identity.scim.revokeTitle": "هل تريد إلغاء {name}؟",
   "identity.scim.revokeNotice": "يؤدي إلغاء {name} إلى حظر جميع طلبات SCIM 2.0 التي تستخدم هذا الرمز فورًا.",
   "identity.scim.deptOwnershipHeading": "إدارة شجرة الأقسام",
-  "identity.scim.deptOwnershipLead": "عند تفعيل هذا الخيار مع وجود رمز SCIM نشط، تصبح بيانات التزويد الواردة من SCIM المرجع المعتمد لشجرة الأقسام ويتعذّر إنشاء الأقسام أو تعديلها أو نقلها أو أرشفتها يدويًا.",
+  "identity.scim.deptOwnershipLead":
+    "عند تفعيل هذا الخيار مع وجود رمز SCIM نشط، تصبح بيانات التزويد الواردة من SCIM المرجع المعتمد لشجرة الأقسام ويتعذّر إنشاء الأقسام أو تعديلها أو نقلها أو أرشفتها يدويًا.",
   "identity.scim.ownsDepartmentTreeLabel": "إدارة شجرة الأقسام عبر SCIM",
   "identity.scim.ownsDepartmentTreeNeedsToken": "يبدأ القفل فور ضبط رمز Bearer نشط واحد على الأقل لـ SCIM أدناه.",
   "identity.agents.tab.pending": "تغييرات معلّقة",
@@ -1159,7 +1286,8 @@ export default {
   "identity.admin.identity.sso.name": "تسجيل الدخول المُوحَّد",
   "identity.admin.identity.scim.name": "توفير الحسابات عبر SCIM",
   "identity.setup.administrator.title": "المشرف والمؤسسة",
-  "identity.setup.administrator.description": "حدّد مشرف مساحة العمل وطريقة تسجيل دخوله واسم المؤسسة ولغتها وتنسيقاتها ومنطقتها الزمنية.",
+  "identity.setup.administrator.description":
+    "حدّد مشرف مساحة العمل وطريقة تسجيل دخوله واسم المؤسسة ولغتها وتنسيقاتها ومنطقتها الزمنية.",
   "identity.platformSetup.choose": "اختيار المنصة",
   "identity.platformSetup.createApp": "إنشاء تطبيق",
   "identity.platformSetup.enterCredentials": "إدخال بيانات الاعتماد",
@@ -1167,20 +1295,27 @@ export default {
   "identity.platformSetup.progress": "تقدّم إعداد البوت",
   "identity.platformSetup.prepare": "قبل ربط {platform}",
   "identity.platformSetup.workspace": "اختر مساحة عمل يمكنك فيها تثبيت التطبيقات أو طلب موافقة المشرف.",
-  "identity.platformSetup.slackPrepare": "أنشئ الإعدادات هنا أولًا. في الخطوة التالية، استخدم البيان لإنشاء تطبيق Slack أو تحديث تطبيق حالي.",
-  "identity.platformSetup.feishuPrepare": "اعثر على App ID وApp Secret ضمن Credentials & Basic Info، ثم أدخلهما هنا في الخطوة التالية.",
-  "identity.platformSetup.network": "أبقِ عملية الخلفية قيد التشغيل مع وصول صادر عبر HTTPS وWebSocket. يجب أن يتمكّن الأعضاء من فتح عنوان URL الخاص بمساحة العمل.",
-  "identity.platformSetup.callbackHelp": "اختر هذا الخيار عندما تتمكّن المنصة من الوصول إلى نقطة نهاية HTTPS العامة الخاصة بك.",
+  "identity.platformSetup.slackPrepare":
+    "أنشئ الإعدادات هنا أولًا. في الخطوة التالية، استخدم البيان لإنشاء تطبيق Slack أو تحديث تطبيق حالي.",
+  "identity.platformSetup.feishuPrepare":
+    "اعثر على App ID وApp Secret ضمن Credentials & Basic Info، ثم أدخلهما هنا في الخطوة التالية.",
+  "identity.platformSetup.network":
+    "أبقِ عملية الخلفية قيد التشغيل مع وصول صادر عبر HTTPS وWebSocket. يجب أن يتمكّن الأعضاء من فتح عنوان URL الخاص بمساحة العمل.",
+  "identity.platformSetup.callbackHelp":
+    "اختر هذا الخيار عندما تتمكّن المنصة من الوصول إلى نقطة نهاية HTTPS العامة الخاصة بك.",
   "identity.platformSetup.import": "الاستيراد إلى Slack",
   "identity.platformSetup.slackKeys": "احصل على Bot User OAuth Token (xoxb-) من OAuth & Permissions بعد تثبيت التطبيق.",
   "identity.platformSetup.feishuKeys": "انسخ App ID وApp Secret من Credentials & Basic Info للتطبيق المخصّص نفسه.",
-  "identity.platformSetup.secretHint": "يتحقّق الحفظ من هوية البوت بمجرد توفّر بيانات الاعتماد المطلوبة. لا تُعرض الأسرار المحفوظة مرة أخرى أبدًا.",
+  "identity.platformSetup.secretHint":
+    "يتحقّق الحفظ من هوية البوت بمجرد توفّر بيانات الاعتماد المطلوبة. لا تُعرض الأسرار المحفوظة مرة أخرى أبدًا.",
   "identity.platformSetup.apply": "طلب الأذونات",
-  "identity.platformSetup.applyHint": "ضمن Permissions، اختر أذونات المستأجر (tenant permissions) وابحث عن كل رمز أدناه. أرسله للموافقة إذا لزم الأمر.",
+  "identity.platformSetup.applyHint":
+    "ضمن Permissions، اختر أذونات المستأجر (tenant permissions) وابحث عن كل رمز أدناه. أرسله للموافقة إذا لزم الأمر.",
   "identity.platformSetup.tenantScopes": "أذونات المستأجر ({count})",
   "identity.platformSetup.botScopes": "نطاقات رمز البوت ({count})",
   "identity.platformSetup.events": "اشتراكات الأحداث",
-  "identity.platformSetup.slackEvents": "في Event Subscriptions، فعّل الأحداث وتحقّق من Subscribe to bot events. أبقِ Socket Mode قيد التشغيل.",
+  "identity.platformSetup.slackEvents":
+    "في Event Subscriptions، فعّل الأحداث وتحقّق من Subscribe to bot events. أبقِ Socket Mode قيد التشغيل.",
   "identity.platformSetup.viewManifest": "عرض ملف JSON للإعدادات",
   "identity.platformSetup.mentions": "قراءة الإشارات إلى البوت",
   "identity.platformSetup.direct": "قراءة الرسائل المُرسلة مباشرة إلى البوت",
@@ -1200,12 +1335,15 @@ export default {
   "identity.platformSetup.confirm": "التحقّق من تسليم الأحداث",
   "identity.platformSetup.worker": "بانتظار عملية الخلفية. تحقّق من حالة الاتصال أعلاه ثم حدّث الصفحة بعد حل أي مشكلات.",
   "identity.platformSetup.verifyAddress": "بانتظار تحقّق المنصة من عنوان الطلب هذا. احفظ عنوان URL في وحدة تحكّم المطوّر.",
-  "identity.platformSetup.transportReady": "تم التحقّق من الاتصال. راجع اشتراكات الأحداث، ثم اختبر إرسال رسالة في التطبيق.",
+  "identity.platformSetup.transportReady":
+    "تم التحقّق من الاتصال. راجع اشتراكات الأحداث، ثم اختبر إرسال رسالة في التطبيق.",
   "identity.platformSetup.manual": "تحقّق من الرد في تطبيق الدردشة. لا ترسل هذه الصفحة رسالة اختبار.",
   "identity.platformSetup.testInvite": "أرسِل رسالة مباشرة إلى {app}، أو أضفه إلى مجموعة داخلية وأشر إليه باستخدام @.",
   "identity.platformSetup.testLink": "عند الاستخدام الأول، افتح الرابط الخاص وسجّل الدخول إلى مساحة العمل واسمح بالردود.",
-  "identity.platformSetup.testReply": "أرسِل رسالة أخرى وتحقّق من الرد. تبقى الإجابات المستندة إلى بيانات مساحة العمل خاصة حتى تشاركها.",
-  "identity.platformSetup.testHelp": "لم يصلك الرابط؟ تحقّق من نطاق إتاحة التطبيق والأحداث. لا يوجد رد بعد الربط؟ تحقّق من نموذج الدردشة في مساحة العمل.",
+  "identity.platformSetup.testReply":
+    "أرسِل رسالة أخرى وتحقّق من الرد. تبقى الإجابات المستندة إلى بيانات مساحة العمل خاصة حتى تشاركها.",
+  "identity.platformSetup.testHelp":
+    "لم يصلك الرابط؟ تحقّق من نطاق إتاحة التطبيق والأحداث. لا يوجد رد بعد الربط؟ تحقّق من نموذج الدردشة في مساحة العمل.",
   "identity.platformSetup.details": "الميزات وبيانات الاعتماد",
   "identity.platformSetup.both": "اتصال طويل الأمد أو استدعاء HTTPS",
   "identity.platformSetup.transport": "طريقة الاتصال",
@@ -1214,33 +1352,44 @@ export default {
   "identity.platformSetup.socketHint": "موصى به للشبكات الخاصة. لا يلزم وجود عنوان URL عام للاستدعاء.",
   "identity.platformSetup.callbackHint": "اضبط WORKSPACE_URL على عنوان HTTPS العام لمساحة عملك قبل إنشاء الإعدادات.",
   "identity.platformSetup.change": "تغيير طريقة الاتصال",
-  "identity.platformSetup.switchNote": "سيؤدي هذا إلى إيقاف الاتصال الحالي ومسح بيانات الاعتماد الخاصة به فقط. ستبقى بيانات الاعتماد المشتركة والحسابات المرتبطة. حدّث إعدادات التطبيق على المنصة أيضًا.",
+  "identity.platformSetup.switchNote":
+    "سيؤدي هذا إلى إيقاف الاتصال الحالي ومسح بيانات الاعتماد الخاصة به فقط. ستبقى بيانات الاعتماد المشتركة والحسابات المرتبطة. حدّث إعدادات التطبيق على المنصة أيضًا.",
   "identity.platformSetup.connecting": "بانتظار الاتصال",
   "identity.platformSetup.console": "فتح وحدة تحكّم مطوّري {platform}",
   "identity.platformSetup.teamHint": "افتح Slack في المتصفح وانسخ الجزء T… من app.slack.com/client/T…/C….",
-  "identity.platformSetup.slackApp": "اختر Create New App → From a manifest، ثم حدّد مساحة العمل المطابقة وألصق ملف JSON. للتطبيقات الحالية، حدّث App Manifest.",
-  "identity.platformSetup.slackSocket": "فعّل Socket Mode. في Basic Information → App-Level Tokens، أنشئ رمزًا بهذا النطاق.",
-  "identity.platformSetup.slackCallback": "عطّل Socket Mode. احفظ Signing Secret من Basic Information هنا قبل التحقّق من عنوان URL للطلب في Event Subscriptions.",
-  "identity.platformSetup.slackInstall": "راجع أذونات البوت، ثم ثبّت التطبيق أو أعِد تثبيته. اطلب موافقة مشرف Slack إذا طُلب منك ذلك.",
+  "identity.platformSetup.slackApp":
+    "اختر Create New App → From a manifest، ثم حدّد مساحة العمل المطابقة وألصق ملف JSON. للتطبيقات الحالية، حدّث App Manifest.",
+  "identity.platformSetup.slackSocket":
+    "فعّل Socket Mode. في Basic Information → App-Level Tokens، أنشئ رمزًا بهذا النطاق.",
+  "identity.platformSetup.slackCallback":
+    "عطّل Socket Mode. احفظ Signing Secret من Basic Information هنا قبل التحقّق من عنوان URL للطلب في Event Subscriptions.",
+  "identity.platformSetup.slackInstall":
+    "راجع أذونات البوت، ثم ثبّت التطبيق أو أعِد تثبيته. اطلب موافقة مشرف Slack إذا طُلب منك ذلك.",
   "identity.platformSetup.feishuApp": "أنشئ تطبيقًا مخصّصًا في وحدة تحكّم المطوّر. ضمن Add features، فعّل Bot.",
   "identity.platformSetup.feishuSubscribe": "في Events & Callbacks، اختر الاتصال طويل الأمد وأضف هذه الأحداث.",
-  "identity.platformSetup.feishuSocket": "بعد الاتصال، انتقل إلى Events & Callbacks واختر الاتصال طويل الأمد وأضف هذه الأحداث.",
-  "identity.platformSetup.feishuCallback": "احفظ Verification Token وEncrypt Key هنا أولًا. في Events & Callbacks، أدخل عنوان الطلب المُنشأ وأضف هذه الأحداث.",
+  "identity.platformSetup.feishuSocket":
+    "بعد الاتصال، انتقل إلى Events & Callbacks واختر الاتصال طويل الأمد وأضف هذه الأحداث.",
+  "identity.platformSetup.feishuCallback":
+    "احفظ Verification Token وEncrypt Key هنا أولًا. في Events & Callbacks، أدخل عنوان الطلب المُنشأ وأضف هذه الأحداث.",
   "identity.platformSetup.feishuInstall": "أنشئ إصدارًا وحدّد من يمكنه استخدام التطبيق، ثم أرسله للنشر.",
   "identity.platformSetup.tryBot": "الاختبار في الدردشة",
   "identity.platformSetup.reference": "التحقّق من الأذونات والأحداث ({count} من نطاقات البوت)",
-  "identity.platformSetup.checkCredentials": "تأكّد من أن بيانات اعتماد التطبيق والبوت تعود إلى مساحة العمل المحدّدة، ثم أعِد المحاولة.",
+  "identity.platformSetup.checkCredentials":
+    "تأكّد من أن بيانات اعتماد التطبيق والبوت تعود إلى مساحة العمل المحدّدة، ثم أعِد المحاولة.",
   "identity.platformCredential.slack.appToken": "رمز على مستوى التطبيق (xapp-)",
   "identity.platformLink.accounts": "حسابات الدردشة المرتبطة",
-  "identity.platformLink.start": "لربط حساب، أرسِل رسالة إلى بوت مؤسستك أو أشر إليه في قناة داخلية. افتح الرابط لمرة واحدة المُرسل إليك وحدك. وإذا انتهت صلاحيته، اطلبه من البوت مجددًا.",
+  "identity.platformLink.start":
+    "لربط حساب، أرسِل رسالة إلى بوت مؤسستك أو أشر إليه في قناة داخلية. افتح الرابط لمرة واحدة المُرسل إليك وحدك. وإذا انتهت صلاحيته، اطلبه من البوت مجددًا.",
   "identity.platformLink.remove": "إلغاء الربط",
   "identity.platformLink.stop": "سيفقد حساب الدردشة هذا الوصول إلى وكيلك. أشر إلى البوت مجددًا لإعادة الربط.",
   "identity.platformLink.confirmRemove": "تأكيد إلغاء الربط",
-  "identity.platformLink.privacy": "اسمح للبوت بالرد على رسائلك المباشرة وإشاراتك في المجموعات. يستخدم وكيلك أذوناتك في مساحة العمل. وتبقى الردود المستندة إلى بيانات مساحة العمل خاصة حتى تقرّر مشاركتها.",
-  "identity.platformLink.next": "أرسِل طلبك مجددًا. في المجموعة، أشر إلى البوت في كل مرة. استخدم رابط المهمة الخاص لمراجعة الإجراءات أو مشاركة إجابة.",
+  "identity.platformLink.privacy":
+    "اسمح للبوت بالرد على رسائلك المباشرة وإشاراتك في المجموعات. يستخدم وكيلك أذوناتك في مساحة العمل. وتبقى الردود المستندة إلى بيانات مساحة العمل خاصة حتى تقرّر مشاركتها.",
+  "identity.platformLink.next":
+    "أرسِل طلبك مجددًا. في المجموعة، أشر إلى البوت في كل مرة. استخدم رابط المهمة الخاص لمراجعة الإجراءات أو مشاركة إجابة.",
   "identity.platformLink.manage": "إدارة حسابات الدردشة في «وكلائي»",
   "identity.platformName.dingtalk": "DingTalk",
   "identity.platformTask.kept": "أبقيت هذه الإجابة خاصة.",
   "identity.platformTask.review": "المراجعة قبل المشاركة",
-  "identity.platformTask.keep": "إبقاء خاصًا"
+  "identity.platformTask.keep": "إبقاء خاصًا",
 };

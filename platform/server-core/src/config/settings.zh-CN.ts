@@ -6,7 +6,8 @@ export const workspaceDisplayZhCN = "服务器";
 export default {
   "workspace.androidApps": {
     label: "Android 应用",
-    description: "打开工作区链接的 Android 应用，每个写作包名加签名证书的 SHA-256 指纹：com.example.workspace@AB:CD:…。",
+    description:
+      "打开工作区链接的 Android 应用，每个写作包名加签名证书的 SHA-256 指纹：com.example.workspace@AB:CD:…。",
   },
   "workspace.appleApps": {
     label: "iOS 应用",
@@ -14,29 +15,35 @@ export default {
   },
   "workspace.auth": {
     label: "登录方式",
-    description: "用户的登录方式：local 表示个人工作区，oidc 表示由公司的身份提供方登录的账号，accounts 表示工作区自己保管的账号。",
-    options: { "local": "个人工作区", "oidc": "公司登录服务（OIDC）", "accounts": "工作区账号" },
+    description:
+      "用户的登录方式：local 表示个人工作区，oidc 表示由公司的身份提供方登录的账号，accounts 表示工作区自己保管的账号。",
+    options: { local: "个人工作区", oidc: "公司登录服务（OIDC）", accounts: "工作区账号" },
   },
   "workspace.brand.color": {
     label: "品牌颜色",
-    description: "组织的颜色，以 #rrggbb 表示。它将成为界面的主色，与它相邻的较浅和较深色阶由它推算得出。如果文字用这种颜色或显示在这种颜色上无法看清，则会被拒绝，并给出测得的对比度（4.5:1，WCAG 2.2）。未设置时，界面保留自身的颜色。",
+    description:
+      "组织的颜色，以 #rrggbb 表示。它将成为界面的主色，与它相邻的较浅和较深色阶由它推算得出。如果文字用这种颜色或显示在这种颜色上无法看清，则会被拒绝，并给出测得的对比度（4.5:1，WCAG 2.2）。未设置时，界面保留自身的颜色。",
   },
   "workspace.brand.font": {
     label: "字体",
-    description: "界面的字体：default 保留界面自身的字体，system 使用用户设备的字体，serif 使用设备上的衬线字体。字体绝不会从其他网站获取。",
-    options: { "default": "界面默认", "serif": "衬线字体", "system": "设备字体" },
+    description:
+      "界面的字体：default 保留界面自身的字体，system 使用用户设备的字体，serif 使用设备上的衬线字体。字体绝不会从其他网站获取。",
+    options: { default: "界面默认", serif: "衬线字体", system: "设备字体" },
   },
   "workspace.brand.imageHeight": {
     label: "品牌图片的高度上限",
-    description: "组织可使用的徽标或标记的高度上限，以像素为单位。默认为 132，即 Google Workspace 显示自定义徽标的高度。",
+    description:
+      "组织可使用的徽标或标记的高度上限，以像素为单位。默认为 132，即 Google Workspace 显示自定义徽标的高度。",
   },
   "workspace.brand.imageKilobytes": {
     label: "品牌图片的大小上限",
-    description: "组织可使用的徽标或标记的大小上限，以千字节为单位。默认为 10，即 Microsoft 365 对组织徽标的大小要求；Google Workspace 未公布此数值。",
+    description:
+      "组织可使用的徽标或标记的大小上限，以千字节为单位。默认为 10，即 Microsoft 365 对组织徽标的大小要求；Google Workspace 未公布此数值。",
   },
   "workspace.brand.imageWidth": {
     label: "品牌图片的宽度上限",
-    description: "组织可使用的徽标或标记的宽度上限，以像素为单位。默认为 320，即 Google Workspace 显示自定义徽标的宽度。",
+    description:
+      "组织可使用的徽标或标记的宽度上限，以像素为单位。默认为 320，即 Google Workspace 显示自定义徽标的宽度。",
   },
   "workspace.brand.sharedLogo": {
     label: "浅色模式通用徽标",
@@ -72,7 +79,8 @@ export default {
   },
   "workspace.brand.logo": {
     label: "徽标",
-    description: "组织的徽标，显示在每个页眉中账号的旁边。它是对工作区所保存图片的引用，由 admin.brand.image.set 写入：位图（静态 SVG 上传后转为 PNG），并受下方限制约束。部署无法通过环境变量设置它。",
+    description:
+      "组织的徽标，显示在每个页眉中账号的旁边。它是对工作区所保存图片的引用，由 admin.brand.image.set 写入：位图（静态 SVG 上传后转为 PNG），并受下方限制约束。部署无法通过环境变量设置它。",
   },
   "workspace.brand.mark": {
     label: "标记",
@@ -80,29 +88,34 @@ export default {
   },
   "workspace.brand.name": {
     label: "品牌名称",
-    description: "工作区为组织显示的名称，显示在徽标旁边；没有徽标时显示在徽标的位置。最多 200 个字符。未设置时，工作区只显示自身的名称。",
+    description:
+      "工作区为组织显示的名称，显示在徽标旁边；没有徽标时显示在徽标的位置。最多 200 个字符。未设置时，工作区只显示自身的名称。",
   },
   "workspace.brand.navigation": {
     label: "导航链接",
-    description: "组织添加到应用启动器的链接，按顺序排列，每个链接写成标签、竖线和地址：Intranet|https://intranet.example。地址可以是工作区中的页面（#/…）或 https 地址。最多 12 个，这是工作区自己规定的数量。",
+    description:
+      "组织添加到应用启动器的链接，按顺序排列，每个链接写成标签、竖线和地址：Intranet|https://intranet.example。地址可以是工作区中的页面（#/…）或 https 地址。最多 12 个，这是工作区自己规定的数量。",
   },
   "workspace.brand.shape": {
     label: "圆角形状",
-    description: "边角的绘制方式：default 保留界面自身的样式，soft 让每个边角略带圆角且都不是全圆角，square 不使用圆角。人物头像保持圆形。",
-    options: { "default": "界面默认", "soft": "略带圆角", "square": "直角" },
+    description:
+      "边角的绘制方式：default 保留界面自身的样式，soft 让每个边角略带圆角且都不是全圆角，square 不使用圆角。人物头像保持圆形。",
+    options: { default: "界面默认", soft: "略带圆角", square: "直角" },
   },
   "workspace.interface.pack": {
     label: "界面包",
-    description: "组织全体成员使用的工作区布局与外观（例如 google 或 slack）。不允许在组织层级以下覆盖，确保协作者看到一致的界面结构。",
+    description:
+      "组织全体成员使用的工作区布局与外观（例如 google 或 slack）。不允许在组织层级以下覆盖，确保协作者看到一致的界面结构。",
   },
   "workspace.interface.theme": {
     label: "外观深浅色",
     description: "成员个人的深浅色偏好：system 跟随系统，light 浅色外观，dark 深色外观。",
-    options: { "system": "跟随系统", "light": "浅色", "dark": "深色" },
+    options: { system: "跟随系统", light: "浅色", dark: "深色" },
   },
   "workspace.interface.palette": {
     label: "配色方案",
-    description: "当前界面包内置的配色方案（例如 blue、slate、emerald、plum）。组织管理员可设置组织默认配色并按需锁定。",
+    description:
+      "当前界面包内置的配色方案（例如 blue、slate、emerald、plum）。组织管理员可设置组织默认配色并按需锁定。",
   },
   "workspace.interface.layout": {
     label: "个人界面布局",
@@ -110,12 +123,14 @@ export default {
   },
   "workspace.brand.sound": {
     label: "提示音效包",
-    description: "语音直达、通话铃声与会议室提示音使用的内置合成音效风格与旋律：crystal（默认，灵动水晶 C 大调）、marimba（温润木琴 F 大调）、rhodes（暖电钢琴 D 大调）。全部在浏览器本地实时合成，不依赖外部音频文件。",
-    options: { "crystal": "灵动水晶（默认）", "marimba": "温润木琴", "rhodes": "暖电钢琴" },
+    description:
+      "语音直达、通话铃声与会议室提示音使用的内置合成音效风格与旋律：crystal（默认，灵动水晶 C 大调）、marimba（温润木琴 F 大调）、rhodes（暖电钢琴 D 大调）。全部在浏览器本地实时合成，不依赖外部音频文件。",
+    options: { crystal: "灵动水晶（默认）", marimba: "温润木琴", rhodes: "暖电钢琴" },
   },
   "workspace.bus": {
     label: "总线",
-    description: "单机默认使用内存总线。集群共用 Redis 或兼容的 Valkey 服务，地址以 redis:// 或 rediss:// 开头。多个节点以逗号分隔。地址可能包含密码。",
+    description:
+      "单机默认使用内存总线。集群共用 Redis 或兼容的 Valkey 服务，地址以 redis:// 或 rediss:// 开头。多个节点以逗号分隔。地址可能包含密码。",
   },
   "workspace.chatBatchReads": {
     label: "批量处理聊天已读标记",
@@ -164,7 +179,7 @@ export default {
   "workspace.database": {
     label: "数据库",
     description: "存放工作区数据的数据库。",
-    options: { "sqlite": "SQLite", "postgres": "PostgreSQL" },
+    options: { sqlite: "SQLite", postgres: "PostgreSQL" },
   },
   "workspace.ocrPort": {
     label: "本地 OCR 端口",
@@ -177,7 +192,7 @@ export default {
   "workspace.searchEngine": {
     label: "关键词搜索",
     description: "使用内置 Tantivy 索引、直接搜索工作区数据库或将查询发送到独立搜索节点。",
-    options: { "tantivy": "内置 Tantivy 索引", "database": "工作区数据库", "replicas": "独立搜索节点" },
+    options: { tantivy: "内置 Tantivy 索引", database: "工作区数据库", replicas: "独立搜索节点" },
   },
   "workspace.databaseFailoverWait": {
     label: "故障切换等待时间",
@@ -201,7 +216,8 @@ export default {
   },
   "workspace.feedbackIssueUrl": {
     label: "产品反馈 Webhook 地址",
-    description: "可选的 HTTP 或 HTTPS Webhook 地址，用于接收脱敏后的产品反馈摘要。即使未设置，所有反馈仍会保存在本地数据库中。",
+    description:
+      "可选的 HTTP 或 HTTPS Webhook 地址，用于接收脱敏后的产品反馈摘要。即使未设置，所有反馈仍会保存在本地数据库中。",
   },
   "workspace.drainSeconds": {
     label: "排空时间",
@@ -213,7 +229,8 @@ export default {
   },
   "workspace.events.storageDays": {
     label: "工作活动保留天数",
-    description: "控制工作台可回顾的时段和已分发事件的保存时间。缩短后，下次清理会永久删除超期事件，延长后无法恢复已清理的记录。审计日志和订阅回读遵循各自的规则。",
+    description:
+      "控制工作台可回顾的时段和已分发事件的保存时间。缩短后，下次清理会永久删除超期事件，延长后无法恢复已清理的记录。审计日志和订阅回读遵循各自的规则。",
     options: { "30": "30 天", "90": "90 天", "180": "180 天", "365": "365 天" },
   },
   "workspace.events.retentionDays": {
@@ -230,24 +247,29 @@ export default {
   },
   "workspace.journal": {
     label: "撤销记录日志",
-    description: "每次撤销及其审计记录都会在发生时同时写入本机之外的位置：另一卷上的目录、syslog://host:514 或 s3://bucket/prefix。恢复时会重新应用其中比备份更新的内容。企业部署必须设置。",
+    description:
+      "每次撤销及其审计记录都会在发生时同时写入本机之外的位置：另一卷上的目录、syslog://host:514 或 s3://bucket/prefix。恢复时会重新应用其中比备份更新的内容。企业部署必须设置。",
   },
   "workspace.log": {
     label: "日志格式",
-    description: "服务器写日志的方式：text 为便于人阅读的文本行；json 为每行一个对象，含时间、级别、消息、机器、角色和请求 ID，供日志收集器读取。",
-    options: { "text": "文本", "json": "JSON" },
+    description:
+      "服务器写日志的方式：text 为便于人阅读的文本行；json 为每行一个对象，含时间、级别、消息、机器、角色和请求 ID，供日志收集器读取。",
+    options: { text: "文本", json: "JSON" },
   },
   "workspace.logLevel": {
     label: "日志级别",
     description: "日志保留的最低重要程度：error、warn、info 或 debug。",
-    options: { "error": "错误", "warn": "警告", "info": "信息", "debug": "调试" },
+    options: { error: "错误", warn: "警告", info: "信息", debug: "调试" },
   },
   "workspace.phoneBinary": { label: "电话服务程序", description: "可选的 OWS Phone 原生服务程序路径。" },
   "workspace.phoneSipBind": { label: "SIP 监听地址", description: "受信任的 SIP 连接所使用的本地 UDP 地址与端口。" },
   "workspace.phoneTlsBind": { label: "安全 SIP 监听地址", description: "可选的 TLS 入站信令监听地址和端口。" },
   "workspace.phoneTlsCert": { label: "SIP 证书", description: "安全 SIP 监听器的 PEM 证书链路径。" },
   "workspace.phoneTlsKey": { label: "SIP 私钥文件", description: "安全 SIP 监听器的 PEM 私钥本地路径。" },
-  "workspace.phoneTlsCa": { label: "SIP 受信任的证书颁发机构", description: "可选的 PEM 信任证书包路径，填写后替代默认根证书。" },
+  "workspace.phoneTlsCa": {
+    label: "SIP 受信任的证书颁发机构",
+    description: "可选的 PEM 信任证书包路径，填写后替代默认根证书。",
+  },
   "workspace.phonePublicIp": { label: "电话服务公网 IP", description: "向电话对端公布的 IP 地址。" },
   "workspace.phoneHosts": { label: "SIP 目标服务器", description: "允许的 SIP 主机名和可选端口，以英文逗号分隔。" },
   "workspace.phoneSources": { label: "SIP 来电网络", description: "以英文逗号分隔的可信信令网络（CIDR）。" },
@@ -259,11 +281,13 @@ export default {
   },
   "workspace.mcpAdministration": {
     label: "通过 MCP 管理",
-    description: "被授予管理权限的应用能否通过 MCP 管理组织：更改组织的设置、成员以及应用可以做什么。关闭时，管理功能完全不向 MCP 客户端提供。",
+    description:
+      "被授予管理权限的应用能否通过 MCP 管理组织：更改组织的设置、成员以及应用可以做什么。关闭时，管理功能完全不向 MCP 客户端提供。",
   },
   "workspace.metrics": {
     label: "Prometheus 指标",
-    description: "此进程在 /metrics 上响应 Prometheus 的位置：独立监听器的 host:port，例如 127.0.0.1:9464，入口不会到达它。默认关闭。",
+    description:
+      "此进程在 /metrics 上响应 Prometheus 的位置：独立监听器的 host:port，例如 127.0.0.1:9464，入口不会到达它。默认关闭。",
   },
   "workspace.modelProxies": {
     label: "模型代理配置",
@@ -366,11 +390,13 @@ export default {
   },
   "workspace.requestLifeDays": {
     label: "申请的有效期",
-    description: "一项关于授权、确认、访问权限或例外的申请等待其决定人的天数，到期后会转给下一批决定人或失效。这是申请本身的期限，与所申请内容的有效时长无关（AGP-032）。",
+    description:
+      "一项关于授权、确认、访问权限或例外的申请等待其决定人的天数，到期后会转给下一批决定人或失效。这是申请本身的期限，与所申请内容的有效时长无关（AGP-032）。",
   },
   "workspace.roles": {
     label: "角色",
-    description: "此进程运行的内容：api、collab 和 worker 的任意组合，或单独的 gateway、live、search 或 exchange。专用的 exchange 节点处理 Office 导入导出任务。未设置时，使用机器加入集群时的角色，或全部三项。ows start --roles 会设置它。",
+    description:
+      "此进程运行的内容：api、collab 和 worker 的任意组合，或单独的 gateway、live、search 或 exchange。专用的 exchange 节点处理 Office 导入导出任务。未设置时，使用机器加入集群时的角色，或全部三项。ows start --roles 会设置它。",
   },
   "workspace.s3.accessKeyId": {
     label: "访问密钥 ID",
@@ -410,11 +436,13 @@ export default {
   },
   "workspace.servicesOff": {
     label: "已关闭的服务",
-    description: "组织成员不能使用的服务，按模块 ID 填写，例如 chat。它们的功能会被拒绝，它们的应用会从应用启动器中移除，它们的任务会停止。其他所有服务都依赖的服务不能关闭；管理控制台的概览会标明是哪些。",
+    description:
+      "组织成员不能使用的服务，按模块 ID 填写，例如 chat。它们的功能会被拒绝，它们的应用会从应用启动器中移除，它们的任务会停止。其他所有服务都依赖的服务不能关闭；管理控制台的概览会标明是哪些。",
   },
   "workspace.startPage": {
     label: "起始页",
-    description: "成员登录后进入的页面：应用 ID（如 drive、chat、mail、calendar、tasks、meet 或 sites），或填写 company 表示公司主页。留空时保持默认（若已指定并发布公司主页且开启了 sites.home.landing，则进入公司主页，否则进入云盘）。",
+    description:
+      "成员登录后进入的页面：应用 ID（如 drive、chat、mail、calendar、tasks、meet 或 sites），或填写 company 表示公司主页。留空时保持默认（若已指定并发布公司主页且开启了 sites.home.landing，则进入公司主页，否则进入云盘）。",
   },
   "workspace.startPage.personal": {
     label: "允许成员自行选择起始页",
@@ -423,7 +451,7 @@ export default {
   "workspace.storage": {
     label: "文件存储",
     description: "文件内容存放在本机数据目录或多台服务器共享的 S3 兼容对象存储中。",
-    options: { "local": "本地存储", "s3": "S3 对象存储" },
+    options: { local: "本地存储", s3: "S3 对象存储" },
   },
   "workspace.testing": {
     label: "测试",
@@ -435,7 +463,8 @@ export default {
   },
   "workspace.trustedProxies": {
     label: "受信任的代理",
-    description: "本服务器在检查加密连接时信任其 X-Forwarded-Proto 标头的反向代理 IP 地址或 CIDR 范围，例如 127.0.0.1 或 10.0.0.0/8。留空时不信任任何转发标头。",
+    description:
+      "本服务器在检查加密连接时信任其 X-Forwarded-Proto 标头的反向代理 IP 地址或 CIDR 范围，例如 127.0.0.1 或 10.0.0.0/8。留空时不信任任何转发标头。",
   },
   "workspace.url": {
     label: "地址",
@@ -447,12 +476,14 @@ export default {
   },
   "workspace.webhooks.privateAddresses": {
     label: "投递到私有网络",
-    description: "外部订阅和回调能否投递到私有网络上的地址（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16、fc00::/7），供公司网络内的接收方使用。关闭时只投递到公网地址。环回地址和链路本地地址（云元数据服务所在之处）始终不会投递。",
+    description:
+      "外部订阅和回调能否投递到私有网络上的地址（10.0.0.0/8、172.16.0.0/12、192.168.0.0/16、fc00::/7），供公司网络内的接收方使用。关闭时只投递到公网地址。环回地址和链路本地地址（云元数据服务所在之处）始终不会投递。",
   },
   "workspace.worker": {
     label: "后台处理程序",
-    description: "此进程是否传递事件并运行任务：embedded 与 API 同在一个进程，off 只运行 API，only 只运行后台处理程序。多个进程共用这些队列。",
-    options: { "embedded": "与 API 同进程运行", "off": "仅运行 API", "only": "仅运行后台处理程序" },
+    description:
+      "此进程是否传递事件并运行任务：embedded 与 API 同在一个进程，off 只运行 API，only 只运行后台处理程序。多个进程共用这些队列。",
+    options: { embedded: "与 API 同进程运行", off: "仅运行 API", only: "仅运行后台处理程序" },
   },
   "workspace.workerInterval": {
     label: "后台处理间隔",

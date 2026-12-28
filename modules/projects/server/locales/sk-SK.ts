@@ -52,16 +52,20 @@ export default {
   "projects.report.openDashboard": "Otvoriť panel cieľa",
   "projects.report.advisor": "Poradca projektu a pripomenutia",
   "projects.report.steps": "Ďalšie kroky",
-  "projects.report.access": "Odkazy nižšie sa otvoria podľa aktuálnych práv návštevníka v pracovnom priestore. Pripnuté historické snímky sú len na čítanie.",
+  "projects.report.access":
+    "Odkazy nižšie sa otvoria podľa aktuálnych práv návštevníka v pracovnom priestore. Pripnuté historické snímky sú len na čítanie.",
   "projects.report.tailored": "Prispôsobené pre: {audience}.",
   "projects.report.trigger": "[UPOZORNENIE SLEDOVANIA] {summary}",
   "projects.report.clear": "Žiadne nevyriešené zistenia poradcu ani spustené pripomenutia.",
-  "projects.report.monitor": "Sledujte aktívne pripomenutia ({count, number}), či nenaznačujú odchýlku alebo potrebu ďalšej kontroly.",
-  "projects.report.review": "Skontrolujte odkazy na overené dôkazy v priložených zdrojoch projektu a zdieľajte ich so zainteresovanými osobami podľa aktuálnych práv.",
+  "projects.report.monitor":
+    "Sledujte aktívne pripomenutia ({count, number}), či nenaznačujú odchýlku alebo potrebu ďalšej kontroly.",
+  "projects.report.review":
+    "Skontrolujte odkazy na overené dôkazy v priložených zdrojoch projektu a zdieľajte ich so zainteresovanými osobami podľa aktuálnych práv.",
   "projects.report.meta": "Cieľ: {goal} · Stav: {state} · Zodpovedá: {owner} · Vytvorené: {date}",
   "projects.report.audience": "Publikum: {audience}",
   "projects.report.snapshot": "Archivovaná snímka: {date}",
-  "projects.report.sourceInfo": "Každá položka odkazuje na oficiálny zdroj v pracovnom priestore alebo snímku staršej verzie. Pri otvorení sa uplatnia aktuálne práva návštevníka.",
+  "projects.report.sourceInfo":
+    "Každá položka odkazuje na oficiálny zdroj v pracovnom priestore alebo snímku staršej verzie. Pri otvorení sa uplatnia aktuálne práva návštevníka.",
   "projects.report.noBound": "Pri vytvorení správy neboli priložené žiadne prepojené zdroje ani dôkazy.",
   "projects.report.slideTitle": "Projekt: {goal} ({state})",
   "projects.report.owner": "Zodpovedá: {owner} · Dátum: {date}",
@@ -135,5 +139,5 @@ export default {
   "projects.notify.policyUpdated": "Pravidlá aktualizované: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Platí od {effectiveFrom}: {summary}",
   "projects.availability.guest": "Hostia nemajú prístup k postupom projektov pracovného priestoru.",
-  "projects.availability.service": "Účty služieb nemajú prístup k postupom projektov členov."
+  "projects.availability.service": "Účty služieb nemajú prístup k postupom projektov členov.",
 };

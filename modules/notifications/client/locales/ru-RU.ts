@@ -13,10 +13,12 @@ export default {
   "notifications.admin.alertAcked": "Оповещение о лимите P0 подтверждено.",
   "notifications.admin.capAlertsEmpty": "Оповещения о превышении лимита P0 не зарегистрированы.",
   "notifications.admin.capAlertsHeading": "Оповещения о превышении лимита P0",
-  "notifications.admin.capAlertsLead": "Если кто-то за день получает больше элементов P0, чем допускает лимит, администраторы получают оповещение и могут ужесточить критерии P0.",
+  "notifications.admin.capAlertsLead":
+    "Если кто-то за день получает больше элементов P0, чем допускает лимит, администраторы получают оповещение и могут ужесточить критерии P0.",
   "notifications.admin.cardCollapseSeconds": "Задержка автосворачивания карточек по умолчанию в секундах (5–300)",
   "notifications.admin.cardsEnabled": "Показывать карточки в правом нижнем углу страницы",
-  "notifications.admin.cardsNote": "При отключении карточки не будут видны никому. Все уведомления останутся под колокольчиком и на телефонах.",
+  "notifications.admin.cardsNote":
+    "При отключении карточки не будут видны никому. Все уведомления останутся под колокольчиком и на телефонах.",
   "notifications.admin.channel": "Канал доставки",
   "notifications.admin.colAction": "Действие",
   "notifications.admin.colAvgDecision": "Среднее время решения",
@@ -41,10 +43,12 @@ export default {
   "notifications.admin.mentionDelayNote": "В Gmail на отмену отправки по умолчанию даётся 5 секунд, максимум — 30.",
   "notifications.admin.mentionDelaySeconds": "Задержка оповещения об упоминании в секундах (0–{most}, 0 — сразу)",
   "notifications.admin.mentionsHeading": "Упоминания и карточки",
-  "notifications.admin.mentionsLead": "Уведомление об упоминании приходит с задержкой, чтобы автор мог отменить его. Затем оно появляется под колокольчиком и на карточке, если карточки включены.",
+  "notifications.admin.mentionsLead":
+    "Уведомление об упоминании приходит с задержкой, чтобы автор мог отменить его. Затем оно появляется под колокольчиком и на карточке, если карточки включены.",
   "notifications.admin.metricsEmpty": "Сводных показателей оповещений пока нет.",
   "notifications.admin.metricsHeading": "Сводные показатели оповещений",
-  "notifications.admin.metricsLead": "Только сводные данные по отделам и типам за последние 30 дней. Группы меньше минимального размера ({min}) всегда скрыты.",
+  "notifications.admin.metricsLead":
+    "Только сводные данные по отделам и типам за последние 30 дней. Группы меньше минимального размера ({min}) всегда скрыты.",
   "notifications.admin.notifications.push.name": "Мобильные push-уведомления",
   "notifications.admin.notifications.settings.name": "Уведомления",
   "notifications.admin.orgUnassigned": "Вся организация",
@@ -54,23 +58,30 @@ export default {
   "notifications.admin.p0DailyCap": "Дневной лимит оповещений P0 (1–50)",
   "notifications.admin.p0EscalationMinutes": "Интервал эскалации P0 в минутах (1–240)",
   "notifications.admin.policyHeading": "Политика оповещений",
-  "notifications.admin.policyLead": "Задайте дневные лимиты оповещений P0, сроки эскалации и параметры автосворачивания карточек по умолчанию. При необходимости измените приоритет по типам.",
+  "notifications.admin.policyLead":
+    "Задайте дневные лимиты оповещений P0, сроки эскалации и параметры автосворачивания карточек по умолчанию. При необходимости измените приоритет по типам.",
   "notifications.admin.policySaved": "Политика оповещений сохранена.",
   "notifications.admin.retry": "Повторить",
   "notifications.admin.runSweep": "Запустить проверку эскалаций",
   "notifications.admin.save": "Сохранить",
   "notifications.admin.suppressedCohort": "Меньше {count} чел.",
-  "notifications.admin.sweepDone": "Проверка завершена. Отправлено повторно: {repushed}, передано выше: {escalated}, возобновлено: {woken}, истекло: {expired}.",
+  "notifications.admin.sweepDone":
+    "Проверка завершена. Отправлено повторно: {repushed}, передано выше: {escalated}, возобновлено: {woken}, истекло: {expired}.",
   "notifications.admin.tabs.alerts": "Оповещения о лимитах",
-  "notifications.admin.tabs.alertsHelp": "Проверьте, каких дневных лимитов достигли участники, и подтвердите оповещения.",
+  "notifications.admin.tabs.alertsHelp":
+    "Проверьте, каких дневных лимитов достигли участники, и подтвердите оповещения.",
   "notifications.admin.tabs.attention": "Приоритет",
-  "notifications.admin.tabs.attentionHelp": "Задайте дневные ограничения на отвлекающие уведомления и правила эскалации для каждого типа.",
+  "notifications.admin.tabs.attentionHelp":
+    "Задайте дневные ограничения на отвлекающие уведомления и правила эскалации для каждого типа.",
   "notifications.admin.tabs.general": "Доставка",
-  "notifications.admin.tabs.generalHelp": "Выберите способ доставки упоминаний, карточек внимания и уведомлений по почте.",
+  "notifications.admin.tabs.generalHelp":
+    "Выберите способ доставки упоминаний, карточек внимания и уведомлений по почте.",
   "notifications.admin.tabs.metrics": "Показатели",
-  "notifications.admin.tabs.metricsHelp": "Узнайте, как в организации обрабатывают уведомления и как быстро на них отвечают.",
+  "notifications.admin.tabs.metricsHelp":
+    "Узнайте, как в организации обрабатывают уведомления и как быстро на них отвечают.",
   "notifications.admin.tabs.push": "Мобильные push-уведомления",
-  "notifications.admin.tabs.pushHelp": "Для push-уведомлений нужны установленное приложение и зарегистрированное устройство. Настройте только те службы доставки, которые используют ваши приложения.",
+  "notifications.admin.tabs.pushHelp":
+    "Для push-уведомлений нужны установленное приложение и зарегистрированное устройство. Настройте только те службы доставки, которые используют ваши приложения.",
   "notifications.admin.title": "Уведомления и оповещения",
   "notifications.admin.unacknowledged": "Не подтверждено",
   "notifications.admin.useDefault": "По умолчанию в модуле",
@@ -91,26 +102,32 @@ export default {
   "notifications.attention.addDigestTimeLabel": "Добавить время сводки",
   "notifications.attention.allKinds": "Все типы",
   "notifications.attention.allowP0OutsideHours": "Разрешить оповещения P0 в нерабочее время",
-  "notifications.attention.allowP0OutsideHoursHint": "По умолчанию выключено. Включите, чтобы срочные оповещения P0 могли отвлекать вас вне рабочего времени, заданного в календаре.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "По умолчанию выключено. Включите, чтобы срочные оповещения P0 могли отвлекать вас вне рабочего времени, заданного в календаре.",
   "notifications.attention.buildDigest": "Составить сводку",
   "notifications.attention.cannotUndo": "После подтверждения отмена невозможна.",
   "notifications.attention.cardCollapseSeconds": "Задержка автосворачивания карточек (секунды)",
-  "notifications.attention.cardCollapseSecondsHint": "Карточки P1/P2 без взаимодействия сворачиваются в колокольчик через указанное время (5–300 секунд). P0 никогда не сворачиваются автоматически.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Карточки P1/P2 без взаимодействия сворачиваются в колокольчик через указанное время (5–300 секунд). P0 никогда не сворачиваются автоматически.",
   "notifications.attention.contentTriggered": "Вызвано содержимым",
   "notifications.attention.delegateClear": "Убрать заместителя",
   "notifications.attention.delegateCurrent": "Текущий заместитель: {name}",
   "notifications.attention.delegateHeading": "Заместитель на время отсутствия и для эскалаций",
-  "notifications.attention.delegateHint": "Коллега, который получает за вас эскалированные уведомления P0 или оповещения в ваше отсутствие.",
+  "notifications.attention.delegateHint":
+    "Коллега, который получает за вас эскалированные уведомления P0 или оповещения в ваше отсутствие.",
   "notifications.attention.delegatePickerLabel": "Выбрать заместителя для оповещений",
   "notifications.attention.delegatePlaceholder": "Поиск коллеги…",
   "notifications.attention.desktopKinds": "Дополнительные типы уведомлений на рабочем столе",
-  "notifications.attention.desktopKindsHint": "Уведомления P0 автоматически появляются на рабочем столе. Выберите дополнительные типы для показа.",
+  "notifications.attention.desktopKindsHint":
+    "Уведомления P0 автоматически появляются на рабочем столе. Выберите дополнительные типы для показа.",
   "notifications.attention.digestCreated": "Сводка готова. Количество записей: {count}.",
   "notifications.attention.digestEmpty": "Нет информационных или свёрнутых уведомлений для сводки.",
   "notifications.attention.digestMail": "Отправлять сводку по почте",
-  "notifications.attention.digestMailHint": "Получать сводку по расписанию с элементами P3 и свёрнутыми уведомлениями также по почте.",
+  "notifications.attention.digestMailHint":
+    "Получать сводку по расписанию с элементами P3 и свёрнутыми уведомлениями также по почте.",
   "notifications.attention.digestTimes": "Расписание сводок",
-  "notifications.attention.digestTimesHint": "Местное время, когда элементы P3 и свёрнутые уведомления объединяются в сводку.",
+  "notifications.attention.digestTimesHint":
+    "Местное время, когда элементы P3 и свёрнутые уведомления объединяются в сводку.",
   "notifications.attention.dismiss": "Скрыть",
   "notifications.attention.externalContent": "Внешнее содержимое",
   "notifications.attention.factsCellsDeleted": "Удалено ячеек: {count}",
@@ -167,23 +184,33 @@ export default {
   "notifications.channel.oppo": "OPPO",
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
-  "notifications.desk.day.allQuiet": "{count, plural, one {Всего # — и оно попало только в список} few {Все # попали только в список} many {Все # попали только в список} other {Все # попали только в список}}",
-  "notifications.desk.day.app": "{app}: {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}, {quiet, plural, one {# только в список} few {# только в список} many {# только в список} other {# только в список}}. Открыть уведомления",
-  "notifications.desk.day.chart": "Сегодня по часам: {total, plural, one {# уведомление} few {# уведомления} many {# уведомлений} other {# уведомления}}, {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}, {quiet, plural, one {# только в список} few {# только в список} many {# только в список} other {# только в список}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Сегодня вас ничто не отвлекало} one {Вас отвлекли # раз} few {Вас отвлекли # раза} many {Вас отвлекли # раз} other {Вас отвлекли # раза}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, one {Всего # — и оно попало только в список} few {Все # попали только в список} many {Все # попали только в список} other {Все # попали только в список}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}, {quiet, plural, one {# только в список} few {# только в список} many {# только в список} other {# только в список}}. Открыть уведомления",
+  "notifications.desk.day.chart":
+    "Сегодня по часам: {total, plural, one {# уведомление} few {# уведомления} many {# уведомлений} other {# уведомления}}, {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, one {# отвлекло вас} few {# отвлекли вас} many {# отвлекли вас} other {# отвлекли вас}}, {quiet, plural, one {# только в список} few {# только в список} many {# только в список} other {# только в список}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Сегодня вас ничто не отвлекало} one {Вас отвлекли # раз} few {Вас отвлекли # раза} many {Вас отвлекли # раз} other {Вас отвлекли # раза}}",
   "notifications.desk.day.listOnly": "Только в список",
   "notifications.desk.day.loud": "Отвлекли вас",
   "notifications.desk.day.means": "Показаны карточкой или отправлены на телефон",
   "notifications.desk.day.noneQuiet": "Всё, что пришло, отвлекло вас",
-  "notifications.desk.day.quiet": "{count, plural, one {Ещё # попало только в список} few {Ещё # попали только в список} many {Ещё # попали только в список} other {Ещё # попали только в список}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, one {Ещё # попало только в список} few {Ещё # попали только в список} many {Ещё # попали только в список} other {Ещё # попали только в список}}",
   "notifications.desk.day.requests": "Запросы",
   "notifications.desk.day.silence": "Отправлять только в список",
   "notifications.desk.day.silenced": "«{kind}» теперь попадают только в список",
-  "notifications.desk.day.suggest": "«{kind}»: отвлекли вас {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}, без внимания — {ignored}",
-  "notifications.desk.day.suggestAll": "«{kind}»: отвлекли вас {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}, и все остались без внимания",
-  "notifications.desk.day.times": "{count, plural, one {отвлечение} few {отвлечения} many {отвлечений} other {отвлечения}}",
-  "notifications.desk.day.total": "{count, plural, one {# уведомление} few {# уведомления} many {# уведомлений} other {# уведомления}} сегодня",
+  "notifications.desk.day.suggest":
+    "«{kind}»: отвлекли вас {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}, без внимания — {ignored}",
+  "notifications.desk.day.suggestAll":
+    "«{kind}»: отвлекли вас {count, plural, one {# раз} few {# раза} many {# раз} other {# раза}}, и все остались без внимания",
+  "notifications.desk.day.times":
+    "{count, plural, one {отвлечение} few {отвлечения} many {отвлечений} other {отвлечения}}",
+  "notifications.desk.day.total":
+    "{count, plural, one {# уведомление} few {# уведомления} many {# уведомлений} other {# уведомления}} сегодня",
   "notifications.desk.decided": "{action}: {title}",
   "notifications.desk.due": "До {when}",
   "notifications.desk.first": "Сначала решите это: {title}",
@@ -214,21 +241,26 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Отправить смету в Globex сейчас?",
   "notifications.desk.sample.quoteLabel": "Сумма сметы",
-  "notifications.desk.sample.quoteText": "Агент предлагает отправить версию 3. Она уйдёт за пределы компании, и отозвать её нельзя.",
+  "notifications.desk.sample.quoteText":
+    "Агент предлагает отправить версию 3. Она уйдёт за пределы компании, и отозвать её нельзя.",
   "notifications.desk.sample.sales": "Продажи",
   "notifications.desk.sample.send": "Да, отправить",
   "notifications.desk.sample.use": "Использовать",
   "notifications.desk.short": "Решить",
   "notifications.desk.snoozed": "Напомним {when}",
-  "notifications.desk.waiting": "{count, plural, one {# решение ждёт вас} few {# решения ждут вас} many {# решений ждут вас} other {# решения ждут вас}}",
+  "notifications.desk.waiting":
+    "{count, plural, one {# решение ждёт вас} few {# решения ждут вас} many {# решений ждут вас} other {# решения ждут вас}}",
   "notifications.desktop.ask": "Браузер спросит, разрешить ли этому сайту показывать уведомления.",
-  "notifications.desktop.blocked": "Браузер блокирует уведомления этого сайта. Сначала разрешите их в настройках сайта в браузере.",
+  "notifications.desktop.blocked":
+    "Браузер блокирует уведомления этого сайта. Сначала разрешите их в настройках сайта в браузере.",
   "notifications.desktop.label": "Показывать уведомления на рабочем столе",
-  "notifications.desktop.note": "Этот браузер показывает каждое новое уведомление, пока в нём открыто рабочее пространство.",
+  "notifications.desktop.note":
+    "Этот браузер показывает каждое новое уведомление, пока в нём открыто рабочее пространство.",
   "notifications.desktop.title": "Уведомления на рабочем столе",
   "notifications.desktop.unsupported": "Этот браузер не может показывать уведомления на рабочем столе.",
   "notifications.devices.none": "Нет зарегистрированных телефонов.",
-  "notifications.devices.note": "При входе мобильное приложение регистрирует телефон. Удалённый телефон не получает уведомлений, пока приложение не зарегистрирует его снова.",
+  "notifications.devices.note":
+    "При входе мобильное приложение регистрирует телефон. Удалённый телефон не получает уведомлений, пока приложение не зарегистрирует его снова.",
   "notifications.devices.remove": "Удалить",
   "notifications.devices.removeNamed": "Удалить «{name}»",
   "notifications.devices.revoked.grant": "приложение больше не имеет доступа к аккаунту",
@@ -241,7 +273,8 @@ export default {
   "notifications.dismissed": "Уведомление скрыто",
   "notifications.feedError": "Не удалось загрузить уведомления.",
   "notifications.files.none": "Пока нет файлов с особыми настройками уведомлений.",
-  "notifications.files.note": "Документы, таблицы и другие файлы, для которых вы настроили уведомления о комментариях или изменениях.",
+  "notifications.files.note":
+    "Документы, таблицы и другие файлы, для которых вы настроили уведомления о комментариях или изменениях.",
   "notifications.files.reset": "Вернуть настройки по умолчанию",
   "notifications.files.resetDone": "Восстановлены настройки уведомлений файла по умолчанию.",
   "notifications.files.summary": "Комментарии: {comments} · Изменения: {edits}",
@@ -269,9 +302,12 @@ export default {
   "notifications.push.gateway.rejected": "Шлюз отклонил учётные данные или протокол. Проверьте его настройки.",
   "notifications.push.gateway.unavailable": "Шлюз занят или недоступен. Повторите попытку.",
   "notifications.push.gatewayCheck": "Проверить шлюз вызовов",
-  "notifications.push.gatewayMissing": "Вызовы через сервисы производителя включены, но не указан URL шлюза или токен Bearer.",
-  "notifications.push.gatewayOff": "Вызовы производителя используют обычные push-уведомления. Для одобренных встроенных каналов вызовов включите выделенный шлюз.",
-  "notifications.push.gatewayOn": "Вызовы через сервисы производителя идут через выделенный шлюз. Проверьте встроенный канал вызовов на каждом телефоне.",
+  "notifications.push.gatewayMissing":
+    "Вызовы через сервисы производителя включены, но не указан URL шлюза или токен Bearer.",
+  "notifications.push.gatewayOff":
+    "Вызовы производителя используют обычные push-уведомления. Для одобренных встроенных каналов вызовов включите выделенный шлюз.",
+  "notifications.push.gatewayOn":
+    "Вызовы через сервисы производителя идут через выделенный шлюз. Проверьте встроенный канал вызовов на каждом телефоне.",
   "notifications.push.less": "Скрыть неиспользуемые службы",
   "notifications.push.missing": "Настроено не полностью",
   "notifications.push.more": "Показать другие службы Android",
@@ -283,13 +319,17 @@ export default {
   "notifications.push.receipt.gone": "Срок регистрации устройства истёк",
   "notifications.push.receipt.pending": "Ожидается подтверждение поставщика",
   "notifications.push.refresh": "Обновить результаты",
-  "notifications.push.statusNote": "Статус учётных данных показывает, у каких поставщиков заданы все обязательные параметры. Отправьте тестовое уведомление для проверки подключения.",
+  "notifications.push.statusNote":
+    "Статус учётных данных показывает, у каких поставщиков заданы все обязательные параметры. Отправьте тестовое уведомление для проверки подключения.",
   "notifications.push.testHeading": "Проверить доставку на ваши телефоны",
-  "notifications.push.testNotCreated": "В настройках уведомлений включите тестовые уведомления в приложении и повторите попытку.",
-  "notifications.push.testNote": "Фоновый процесс записывает ответы поставщиков. Проверьте на телефоне получение уведомления и поведение при входящих звонках.",
+  "notifications.push.testNotCreated":
+    "В настройках уведомлений включите тестовые уведомления в приложении и повторите попытку.",
+  "notifications.push.testNote":
+    "Фоновый процесс записывает ответы поставщиков. Проверьте на телефоне получение уведомления и поведение при входящих звонках.",
   "notifications.push.title": "Мобильные push-уведомления",
   "notifications.restore": "Восстановить",
-  "notifications.restoreFailed": "Не удалось восстановить уведомление. Проверьте скрытые уведомления и повторите попытку.",
+  "notifications.restoreFailed":
+    "Не удалось восстановить уведомление. Проверьте скрытые уведомления и повторите попытку.",
   "notifications.review.hide": "Оставить в уведомлениях",
   "notifications.scrollMore": "Прокрутите вниз, чтобы загрузить ещё",
   "notifications.seeAll": "Все уведомления",
@@ -304,12 +344,15 @@ export default {
   "notifications.source.todos": "Задачи",
   "notifications.test.send": "Отправить тестовое уведомление",
   "notifications.test.sent": "Отправлено. Уведомление появится в списке.",
-  "notifications.test.sentDevices": "Добавлено в список. В очереди на отправку на {count, plural, one {# телефон} few {# телефона} many {# телефонов} other {# телефона}}.",
+  "notifications.test.sentDevices":
+    "Добавлено в список. В очереди на отправку на {count, plural, one {# телефон} few {# телефона} many {# телефонов} other {# телефона}}.",
   "notifications.title": "Уведомления",
   "notifications.unread": "Непрочитанные",
   "notifications.unreadOnly": "Непрочитанные",
-  "notifications.widget.decisions.description": "Что ждёт вашего решения: главная цифра, вопрос и кнопки, чтобы решить прямо здесь.",
+  "notifications.widget.decisions.description":
+    "Что ждёт вашего решения: главная цифра, вопрос и кнопки, чтобы решить прямо здесь.",
   "notifications.widget.decisions.label": "Решения",
-  "notifications.widget.statistics.description": "Как часто уведомления отвлекали вас сегодня, по часам и приложениям, и один совет, как стало бы тише.",
-  "notifications.widget.statistics.label": "Статистика уведомлений"
+  "notifications.widget.statistics.description":
+    "Как часто уведомления отвлекали вас сегодня, по часам и приложениям, и один совет, как стало бы тише.",
+  "notifications.widget.statistics.label": "Статистика уведомлений",
 };

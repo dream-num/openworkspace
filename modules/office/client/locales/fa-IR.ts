@@ -2,29 +2,35 @@ export default {
   "office.admin.advanced": "تنظیمات پیشرفته",
   "office.admin.collaboration.beyond": "تعداد سرورها از سقف مجوز بیشتر است. تعداد سرورها را کم یا مجوز را به‌روز کنید.",
   "office.admin.collaboration.check": "بررسی مجوز",
-  "office.admin.collaboration.hint": "چند نفر می‌توانند روی یک سرور هم‌زمان ویرایش کنند. پس از فعال‌سازی دسترسی LAN، نشانی LAN را با افراد شبکه به اشتراک بگذارید. localhost و 127.* فقط روی دستگاه خودتان کار می‌کنند.",
+  "office.admin.collaboration.hint":
+    "چند نفر می‌توانند روی یک سرور هم‌زمان ویرایش کنند. پس از فعال‌سازی دسترسی LAN، نشانی LAN را با افراد شبکه به اشتراک بگذارید. localhost و 127.* فقط روی دستگاه خودتان کار می‌کنند.",
   "office.admin.collaboration.limit": "مجوز Univer استفاده از {count, plural, other {# گره}} را مجاز می‌داند.",
-  "office.admin.collaboration.localHint": "برای ویرایش مشترک در شبکه، ابتدا مجوزی برای نشانی LAN بگیرید. سپس دسترسی LAN را فعال و نشانی را به اشتراک بگذارید.",
+  "office.admin.collaboration.localHint":
+    "برای ویرایش مشترک در شبکه، ابتدا مجوزی برای نشانی LAN بگیرید. سپس دسترسی LAN را فعال و نشانی را به اشتراک بگذارید.",
   "office.admin.collaboration.missing": "هنوز هیچ سرور همکاری گزارشی نداده است. اجرای سرویس همکاری را بررسی کنید.",
   "office.admin.collaboration.noLimit": "مجوز Univer محدودیتی برای تعداد گره‌ها ندارد.",
   "office.admin.collaboration.one": "یک دستگاه",
   "office.admin.collaboration.oneHint": "مجوز چندگرهی فقط هنگام استفاده از چند سرور همکاری لازم است.",
   "office.admin.collaboration.online": "{count, plural, other {# سرور همکاری آنلاین}}",
   "office.admin.collaboration.refused": "محدود به یک سرور",
-  "office.admin.collaboration.refusedHint": "برای هماهنگ ماندن ویرایش‌ها همه باید از یک سرور همکاری استفاده کنند. برای استفاده از سرورهای بیشتر مجوز چندگرهی را پایین بارگذاری کنید.",
+  "office.admin.collaboration.refusedHint":
+    "برای هماهنگ ماندن ویرایش‌ها همه باید از یک سرور همکاری استفاده کنند. برای استفاده از سرورهای بیشتر مجوز چندگرهی را پایین بارگذاری کنید.",
   "office.admin.collaboration.several": "ویرایش بین سرورها",
-  "office.admin.collaboration.severalHint": "ویرایشگرانی که به سرورهای متفاوت متصل‌اند می‌توانند روی یک سند با هم کار کنند.",
+  "office.admin.collaboration.severalHint":
+    "ویرایشگرانی که به سرورهای متفاوت متصل‌اند می‌توانند روی یک سند با هم کار کنند.",
   "office.admin.collaboration.title": "سرورهای همکاری",
   "office.admin.docMgmt.accentColor": "رنگ تأکیدی اصلی",
   "office.admin.docMgmt.accentPlaceholder": "مقدار inherit یا #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "بایگانی",
-  "office.admin.docMgmt.brandingLead": "هنگام ایجاد اسناد جدید توسط اعضا، قلم، رنگ تأکیدی، متن سرصفحه و زمینه اسلاید سازمان را خودکار اعمال کنید.",
+  "office.admin.docMgmt.brandingLead":
+    "هنگام ایجاد اسناد جدید توسط اعضا، قلم، رنگ تأکیدی، متن سرصفحه و زمینه اسلاید سازمان را خودکار اعمال کنید.",
   "office.admin.docMgmt.brandingSaved": "تنظیمات پیش‌فرض برند اسناد ذخیره شد.",
   "office.admin.docMgmt.brandingTitle": "هویت بصری اسناد",
   "office.admin.docMgmt.defaultCategory": "عمومی",
   "office.admin.docMgmt.deleteTemplate": "حذف",
   "office.admin.docMgmt.effectivePreview": "پیش‌فرض‌های جاری",
-  "office.admin.docMgmt.effectiveSummary": "قلم: {font} · رنگ تأکیدی: {color} · سرصفحه: {header} · زمینه اسلاید: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "قلم: {font} · رنگ تأکیدی: {color} · سرصفحه: {header} · زمینه اسلاید: {theme}",
   "office.admin.docMgmt.enableBranding": "اعمال خودکار تنظیمات پیش‌فرض برند در اسناد",
   "office.admin.docMgmt.fontFamily": "خانواده قلم پیش‌فرض",
   "office.admin.docMgmt.headerNone": "هیچ‌کدام",
@@ -60,21 +66,26 @@ export default {
   "office.admin.docMgmt.title": "کتابخانه الگوها",
   "office.admin.docMgmt.useOrgBrand": "استفاده از برند سازمان (حساب › برند) برای فیلدهای ارث‌بری‌شده",
   "office.admin.exchange.cluster": "باز کردن تنظیمات خوشه",
-  "office.admin.exchange.hint": "اگر تبدیل فایل‌های بزرگ ویرایش را کند می‌کند، می‌توانید یک سرور اختصاصی بدون مصرف سهمیه سرور همکاری اضافه کنید.",
+  "office.admin.exchange.hint":
+    "اگر تبدیل فایل‌های بزرگ ویرایش را کند می‌کند، می‌توانید یک سرور اختصاصی بدون مصرف سهمیه سرور همکاری اضافه کنید.",
   "office.admin.exchange.license": "بررسی مجوز",
   "office.admin.exchange.licenseHint": "یک سرور تبدیل مشکل مجوز گزارش کرده است. جزئیات را در تنظیمات پیشرفته ببینید.",
   "office.admin.exchange.missing": "سرویسی شناسایی نشد",
-  "office.admin.exchange.missingHint": "اجرای سرویس پس‌زمینه (worker) را بررسی کنید. ممکن است درون‌ریزی و برون‌ریزی منتظر بمانند.",
+  "office.admin.exchange.missingHint":
+    "اجرای سرویس پس‌زمینه (worker) را بررسی کنید. ممکن است درون‌ریزی و برون‌ریزی منتظر بمانند.",
   "office.admin.exchange.offline": "سرور اختصاصی در دسترس نیست",
-  "office.admin.exchange.offlineHint": "درون‌ریزی و برون‌ریزی در انتظار می‌مانند. سرور را دوباره راه‌اندازی کنید یا از خوشه بردارید تا سرویس‌های پس‌زمینه کار را به عهده بگیرند.",
+  "office.admin.exchange.offlineHint":
+    "درون‌ریزی و برون‌ریزی در انتظار می‌مانند. سرور را دوباره راه‌اندازی کنید یا از خوشه بردارید تا سرویس‌های پس‌زمینه کار را به عهده بگیرند.",
   "office.admin.exchange.online": "سرور اختصاصی آنلاین است",
   "office.admin.exchange.onlineHint": "این سرور تنها درون‌ریزی و برون‌ریزی Office را انجام می‌دهد.",
   "office.admin.exchange.settings.name": "تنظیمات Univer Office",
   "office.admin.exchange.shared": "پردازش در پس‌زمینه",
-  "office.admin.exchange.sharedHint": "نیازی به سرور اضافی نیست. برای اختصاص سرور، در بخش خوشه یک توکن پیوستن برای exchange بسازید.",
+  "office.admin.exchange.sharedHint":
+    "نیازی به سرور اضافی نیست. برای اختصاص سرور، در بخش خوشه یک توکن پیوستن برای exchange بسازید.",
   "office.admin.exchange.title": "درون‌ریزی و برون‌ریزی Office",
   "office.admin.exchange.waiting": "در انتظار گزارش وضعیت",
-  "office.admin.exchange.waitingHint": "سرویس درون‌ریزی و برون‌ریزی هنوز گزارشی نداده است. بررسی کنید سرور اختصاصی راه‌اندازی شده باشد.",
+  "office.admin.exchange.waitingHint":
+    "سرویس درون‌ریزی و برون‌ریزی هنوز گزارشی نداده است. بررسی کنید سرور اختصاصی راه‌اندازی شده باشد.",
   "office.admin.lead": "مجوز فعال و سرویس‌های ویرایش و تبدیل فایل را بررسی کنید.",
   "office.admin.library.actions": "اقدام‌ها برای {name}",
   "office.admin.library.active": "در دسترس",
@@ -86,7 +97,8 @@ export default {
   "office.admin.library.clear": "لغو انتخاب فایل",
   "office.admin.library.confirmDelete": "این الگو برای همیشه حذف شود؟",
   "office.admin.library.confirmHide": "این الگو از گالری {audience} حذف شود؟ فایل‌های موجود بدون تغییر می‌مانند.",
-  "office.admin.library.confirmRestore": "این الگو برای {audience} بازیابی شود؟ محدودیت‌های دیگر مخاطبان همچنان اعمال می‌شوند.",
+  "office.admin.library.confirmRestore":
+    "این الگو برای {audience} بازیابی شود؟ محدودیت‌های دیگر مخاطبان همچنان اعمال می‌شوند.",
   "office.admin.library.count": "{count, plural, other {# الگو}}",
   "office.admin.library.cover.failed": "ناموفق",
   "office.admin.library.cover.queued": "در حال رندر",
@@ -94,7 +106,8 @@ export default {
   "office.admin.library.create": "ایجاد دسته",
   "office.admin.library.customCategory": "دسته سفارشی",
   "office.admin.library.defaultCategory": "دسته پیش‌فرض",
-  "office.admin.library.defaultHint": "برای انتقال الگوی پیش‌فرض آن را در دسته دیگری انتخاب کنید. با لغو انتخاب به جای قبلی برمی‌گردد.",
+  "office.admin.library.defaultHint":
+    "برای انتقال الگوی پیش‌فرض آن را در دسته دیگری انتخاب کنید. با لغو انتخاب به جای قبلی برمی‌گردد.",
   "office.admin.library.department": "بخش",
   "office.admin.library.deployment": "کل محیط استقرار",
   "office.admin.library.edit": "ویرایش",
@@ -102,9 +115,11 @@ export default {
   "office.admin.library.editTitle": "ویرایش الگو",
   "office.admin.library.empty": "پیش از انتشار الگوها یک دسته برای بخش خود بسازید.",
   "office.admin.library.emptyHint": "الگویی در دسترس نیست. این دسته فقط در پنل مدیریت دیده می‌شود.",
-  "office.admin.library.fileHelp": "یک یا چند فایل برای این ویرایشگر انتخاب کنید. پس از انتشار، ساخت جلدها خودکار در صف قرار می‌گیرد.",
+  "office.admin.library.fileHelp":
+    "یک یا چند فایل برای این ویرایشگر انتخاب کنید. پس از انتشار، ساخت جلدها خودکار در صف قرار می‌گیرد.",
   "office.admin.library.fileTitle": "عنوان {name}",
-  "office.admin.library.help": "هر دسته ویرایشگر و کاربران مجاز الگوها را تعیین می‌کند. برای نمونه می‌توانید صفحه‌گسترده‌های ماهانه را با بخش مالی به اشتراک بگذارید. غیرفعال کردن دسته الگوهای آن را پنهان می‌کند و فایل‌های موجود تغییر نمی‌کنند.",
+  "office.admin.library.help":
+    "هر دسته ویرایشگر و کاربران مجاز الگوها را تعیین می‌کند. برای نمونه می‌توانید صفحه‌گسترده‌های ماهانه را با بخش مالی به اشتراک بگذارید. غیرفعال کردن دسته الگوهای آن را پنهان می‌کند و فایل‌های موجود تغییر نمی‌کنند.",
   "office.admin.library.hidden": "حذف‌شده",
   "office.admin.library.importFail": "پیش از بارگذاری دوباره نوع فایل، ویرایشگر و تصاویر جاسازی‌شده را بررسی کنید.",
   "office.admin.library.inactive": "حذف یا بایگانی‌شده",
@@ -148,10 +163,12 @@ export default {
   "office.admin.library.selected": "فایل انتخابی",
   "office.admin.library.selectedCount": "{count} مورد انتخاب شد",
   "office.admin.library.shared": "اشتراکی",
-  "office.admin.library.siteHelp": "برای یک سایت index.html و منابع آن را انتخاب کنید. برای بارگذاری دسته‌ای فایل‌های مستقل HTML را بدون index.html انتخاب کنید. رسانه‌های پیوندشده درایو و اتصال‌های داده منتقل نمی‌شوند.",
+  "office.admin.library.siteHelp":
+    "برای یک سایت index.html و منابع آن را انتخاب کنید. برای بارگذاری دسته‌ای فایل‌های مستقل HTML را بدون index.html انتخاب کنید. رسانه‌های پیوندشده درایو و اتصال‌های داده منتقل نمی‌شوند.",
   "office.admin.library.source": "شناسه فایل منبع یا بارگذاری",
   "office.admin.library.sources": "همه الگوها",
-  "office.admin.library.starterHint": "الگوها را برای گروه‌بندی در اینجا برای این مخاطبان انتخاب کنید. برای بازگرداندن دسته همیشگی انتخاب را لغو کنید. دسته‌های خالی در پنل مدیریت می‌مانند.",
+  "office.admin.library.starterHint":
+    "الگوها را برای گروه‌بندی در اینجا برای این مخاطبان انتخاب کنید. برای بازگرداندن دسته همیشگی انتخاب را لغو کنید. دسته‌های خالی در پنل مدیریت می‌مانند.",
   "office.admin.library.starters": "الگوهای داخلی ({count} مورد انتخاب شد)",
   "office.admin.library.success": "دسته الگو ذخیره شد.",
   "office.admin.library.templates": "الگوها",
@@ -178,7 +195,8 @@ export default {
   "office.admin.license.expires": "مجوز رایگان در {time} منقضی می‌شود.",
   "office.admin.license.expiry": "مجوز در {time} منقضی می‌شود.",
   "office.admin.license.file": "فایل مجوز Univer ‏(.zip یا .json)",
-  "office.admin.license.fileError": "بایگانی ZIP متعلق به Univer (شامل license.txt و licenseKey.txt) یا فایل JSON شامل license و licenseKey را انتخاب کنید.",
+  "office.admin.license.fileError":
+    "بایگانی ZIP متعلق به Univer (شامل license.txt و licenseKey.txt) یا فایل JSON شامل license و licenseKey را انتخاب کنید.",
   "office.admin.license.hint": "اگر بیش از یک سرور همکاری نیاز دارید، فایل مجوز Univer را بارگذاری کنید.",
   "office.admin.license.host": "مجوز تحت مدیریت میزبان",
   "office.admin.license.hostHint": "این سرور از مجوز خودش استفاده می‌کند. بارگذاری فایل در اینجا آن را جایگزین نمی‌کند.",
@@ -199,7 +217,8 @@ export default {
   "office.admin.license.save": "تأیید و ذخیره مجوز",
   "office.admin.license.saved": "مجوز ذخیره شد. این سرور همچنان از مجوز خودش استفاده می‌کند.",
   "office.admin.license.savedLive": "مجوز تأیید و اعمال شد. نیازی به راه‌اندازی مجدد نیست.",
-  "office.admin.license.savedRestartBus": "مجوز اعمال شد. برای فعال‌سازی همکاری بین سرورها، سرورهای Office را یکی‌یکی دوباره راه‌اندازی کنید.",
+  "office.admin.license.savedRestartBus":
+    "مجوز اعمال شد. برای فعال‌سازی همکاری بین سرورها، سرورهای Office را یکی‌یکی دوباره راه‌اندازی کنید.",
   "office.admin.license.sdkHint": "اتصال مشترک و مجوز هر سرور همکاری را بررسی کنید.",
   "office.admin.license.sdkRefused": "سرورها ویرایش‌ها را همگام نمی‌کنند",
   "office.admin.license.single": "این مجوز Univer فقط یک گره را مجاز می‌کند. مجوز چندگرهی ارائه کنید.",
@@ -216,8 +235,10 @@ export default {
   "office.admin.reportedAt": "آخرین به‌روزرسانی وضعیت: {time}",
   "office.admin.title": "تنظیمات Univer Office",
   "office.admin.unavailable": "بررسی سرویس‌های Office ممکن نشد. اتصال را بررسی و صفحه را تازه‌سازی کنید.",
-  "office.agent.banner": "با هویت {app} کار می‌کنید. تغییرات به نام برنامه ثبت می‌شوند و در اسناد نیازمند بازبینی، منتظر بررسی انسانی می‌مانند.",
-  "office.agent.bannerUnnamed": "با هویت یک برنامه کار می‌کنید. تغییرات به نام برنامه ثبت می‌شوند و در اسناد نیازمند بازبینی، منتظر بررسی انسانی می‌مانند.",
+  "office.agent.banner":
+    "با هویت {app} کار می‌کنید. تغییرات به نام برنامه ثبت می‌شوند و در اسناد نیازمند بازبینی، منتظر بررسی انسانی می‌مانند.",
+  "office.agent.bannerUnnamed":
+    "با هویت یک برنامه کار می‌کنید. تغییرات به نام برنامه ثبت می‌شوند و در اسناد نیازمند بازبینی، منتظر بررسی انسانی می‌مانند.",
   "office.altColors.addCustom": "افزودن سبک سفارشی",
   "office.altColors.applyToRange": "اعمال روی محدوده",
   "office.altColors.color1": "رنگ 1",
@@ -326,7 +347,8 @@ export default {
   "office.comments.unavailableDocument": "این سند دیگر در دسترس نیست.",
   "office.comparison.byHistory": "تغییرات بر اساس سابقه ویرایش بین این دو نسخه تطبیق داده می‌شوند.",
   "office.comparison.bySnapshot": "این دو نسخه مستقیماً مقایسه می‌شوند. ویرایش‌های میانی نمایش داده نمی‌شوند.",
-  "office.comparison.draftFormulas": "پیش‌نویس‌ها فرمول‌ها را نشان می‌دهند چون مقدارهای محاسبه‌شده ممکن است هنگام ادغام تغییر کنند.",
+  "office.comparison.draftFormulas":
+    "پیش‌نویس‌ها فرمول‌ها را نشان می‌دهند چون مقدارهای محاسبه‌شده ممکن است هنگام ادغام تغییر کنند.",
   "office.comparison.latest": "آخرین نسخه هنگام باز کردن · بازبینی {revision}",
   "office.comparison.loading": "در حال بارگیری هر دو نسخه…",
   "office.comparison.method": "نحوه مقایسه نسخه‌ها",
@@ -365,10 +387,12 @@ export default {
   "office.pdf.exportFailedPrint": "صدور فایل PDF انجام نشد. از پنجرهٔ چاپ، ذخیره به‌صورت PDF را امتحان کنید.",
   "office.starter.failed": "آماده‌سازی الگو انجام نشد. دوباره تلاش کنید.",
   "office.sheetAi.emptyPrompt": "هوش مصنوعی: درخواست را وارد کنید",
-  "office.sheetAi.functionHelp": "مدل هوش مصنوعی فضای کاری را از یک سلول فراخوانی کنید. محاسبه را با دستیار صفحه‌گسترده انجام دهید.",
+  "office.sheetAi.functionHelp":
+    "مدل هوش مصنوعی فضای کاری را از یک سلول فراخوانی کنید. محاسبه را با دستیار صفحه‌گسترده انجام دهید.",
   "office.loadFailure.sheet": "سرور فضای کاری نتوانست این صفحه‌گسترده را ارائه کند.",
   "office.loadFailure.slide": "دریافت این ارائه از سرور فضای کاری ممکن نشد.",
-  "office.mention.inFormula": "فرمول نمی‌تواند حاوی اشاره باشد. اشاره را حذف کنید یا محتوای سلول را به صورت متن بنویسید.",
+  "office.mention.inFormula":
+    "فرمول نمی‌تواند حاوی اشاره باشد. اشاره را حذف کنید یا محتوای سلول را به صورت متن بنویسید.",
   "office.mention.located": "محل اشاره باز شد.",
   "office.mention.quiet": "نام بردن بدون اعلان",
   "office.mention.quietError": "همگام‌سازی انجام نشد. اشاره‌ها در این ویرایشگر اعلانی نمی‌فرستند.",
@@ -382,7 +406,8 @@ export default {
   "office.parts.change": "محافظت یا تغییر",
   "office.parts.everyone": "همه افراد سازمان",
   "office.parts.failed": "خواندن یا ذخیره تنظیمات محافظت ممکن نشد. دوباره تلاش کنید.",
-  "office.parts.hint": "فقط کسی که محافظت را فعال کرده، افراد مشخص‌شده و مالک فایل می‌توانند آن بخش را تغییر دهند. همه افراد دارای دسترسی به فایل آن را می‌بینند. برای کپی کل فایل به دسترسی به همه بخش‌ها نیاز است.",
+  "office.parts.hint":
+    "فقط کسی که محافظت را فعال کرده، افراد مشخص‌شده و مالک فایل می‌توانند آن بخش را تغییر دهند. همه افراد دارای دسترسی به فایل آن را می‌بینند. برای کپی کل فایل به دسترسی به همه بخش‌ها نیاز است.",
   "office.parts.kind.base.dashboard": "داشبورد",
   "office.parts.kind.base.field": "فیلد",
   "office.parts.kind.base.record": "رکورد",
@@ -400,8 +425,10 @@ export default {
   "office.parts.loading": "در حال بارگیری بخش‌های محافظت‌شده…",
   "office.parts.named": "افراد دارای مجوز تغییر",
   "office.parts.namesNobody": "کسی مشخص نشده است. فقط مالک فایل می‌تواند تغییر ایجاد کند.",
-  "office.parts.none": "هیچ بخشی از این فایل محافظت نشده است. محدوده، برگه، بند، اسلاید یا شیء را انتخاب و همان‌جا محافظت را فعال کنید.",
-  "office.parts.notYours": "فقط فعال‌کننده محافظت، مالک و مدیران فایل می‌توانند محافظت را تغییر دهند. در «فایل › بخش‌های محافظت‌شده» افراد دارای اجازه تغییر بخش را ببینید و درخواست دسترسی کنید.",
+  "office.parts.none":
+    "هیچ بخشی از این فایل محافظت نشده است. محدوده، برگه، بند، اسلاید یا شیء را انتخاب و همان‌جا محافظت را فعال کنید.",
+  "office.parts.notYours":
+    "فقط فعال‌کننده محافظت، مالک و مدیران فایل می‌توانند محافظت را تغییر دهند. در «فایل › بخش‌های محافظت‌شده» افراد دارای اجازه تغییر بخش را ببینید و درخواست دسترسی کنید.",
   "office.parts.peopleHint": "افرادی که اضافه می‌کنید به اجازه ویرایش خود فایل هم نیاز دارند.",
   "office.parts.protected": "محافظت‌شده",
   "office.parts.reach.all": "همه افرادی که می‌توانند فایل را ویرایش کنند",
@@ -472,19 +499,26 @@ export default {
   "office.review.enabled": "تغییرات عامل‌ها به بازبینی نیاز دارند",
   "office.review.excluded": "تغییرات کنارگذاشته‌شده · {count}",
   "office.review.feedback": "دستورالعمل اصلاح",
-  "office.review.help": "با فعال شدن این گزینه، تغییرات محتوای سند توسط عامل، برنامه یا حساب سرویس به درخت کاری می‌روند تا فردی آن‌ها را بازبینی و ادغام کند. افراد دارای اجازه ویرایش همچنان خود سند را ویرایش می‌کنند.",
+  "office.review.help":
+    "با فعال شدن این گزینه، تغییرات محتوای سند توسط عامل، برنامه یا حساب سرویس به درخت کاری می‌روند تا فردی آن‌ها را بازبینی و ادغام کند. افراد دارای اجازه ویرایش همچنان خود سند را ویرایش می‌کنند.",
   "office.review.join": "باز کردن",
-  "office.review.limitOrganization": "سازمان شما درخت‌های کاری ارائه نمی‌دهد. سرپرست می‌تواند آن‌ها را در بخش «ویژگی‌ها» در کنسول مدیریت فعال کند.",
-  "office.review.limitPdf": "در دسترس نیست. ویرایشگر برای فایل PDF شاخه نمی‌سازد، پس تغییرات عامل را نمی‌توان برای بازبینی جدا نگه داشت.",
-  "office.review.limitService": "سرویس همکاری که درخت‌های کاری سند را نگه می‌دارد روی این سرور اجرا نمی‌شود، بنابراین تغییرات عامل را نمی‌توان برای بازبینی جداگانه ذخیره کرد.",
+  "office.review.limitOrganization":
+    "سازمان شما درخت‌های کاری ارائه نمی‌دهد. سرپرست می‌تواند آن‌ها را در بخش «ویژگی‌ها» در کنسول مدیریت فعال کند.",
+  "office.review.limitPdf":
+    "در دسترس نیست. ویرایشگر برای فایل PDF شاخه نمی‌سازد، پس تغییرات عامل را نمی‌توان برای بازبینی جدا نگه داشت.",
+  "office.review.limitService":
+    "سرویس همکاری که درخت‌های کاری سند را نگه می‌دارد روی این سرور اجرا نمی‌شود، بنابراین تغییرات عامل را نمی‌توان برای بازبینی جداگانه ذخیره کرد.",
   "office.review.loading": "در حال بارگیری تنظیم…",
-  "office.review.local": "این فضای کاری حساب ندارد. برنامه متصل از طریق MCP یا خط فرمان با هویت شما کار می‌کند و تغییرات را مستقیم و بدون درخت کاری در سند اعمال می‌کند.",
+  "office.review.local":
+    "این فضای کاری حساب ندارد. برنامه متصل از طریق MCP یا خط فرمان با هویت شما کار می‌کند و تغییرات را مستقیم و بدون درخت کاری در سند اعمال می‌کند.",
   "office.review.merge": "ادغام",
   "office.review.merged": "ادغام‌کننده",
   "office.review.noWorktrees": "هنوز هیچ عاملی درخت کاری برای این سند نساخته است.",
   "office.review.none": "—",
-  "office.review.openHidden": "فقط ویرایشگران و بازبینان سند و عامل سازنده درخت کاری می‌توانند آن را باز کنند، زیرا تغییرات ادغام‌نشده در آن وجود دارد.",
-  "office.review.ownerOnly": "فقط مالک سند یا مدیر آن در درایو مشترک می‌تواند این تنظیم را تغییر دهد. اجازه ویرایش به‌تنهایی کافی نیست.",
+  "office.review.openHidden":
+    "فقط ویرایشگران و بازبینان سند و عامل سازنده درخت کاری می‌توانند آن را باز کنند، زیرا تغییرات ادغام‌نشده در آن وجود دارد.",
+  "office.review.ownerOnly":
+    "فقط مالک سند یا مدیر آن در درایو مشترک می‌تواند این تنظیم را تغییر دهد. اجازه ویرایش به‌تنهایی کافی نیست.",
   "office.review.reject": "رد",
   "office.review.rejectChangeFor": "رد تغییر در {place}",
   "office.review.rejectPrompt": "این پیش‌نویس کنار گذاشته شود؟ فایل ذخیره‌شده تغییر نمی‌کند.",
@@ -492,12 +526,16 @@ export default {
   "office.review.review": "بازبینی تغییرات",
   "office.review.reviewAfter": "پس از ادغام",
   "office.review.reviewBack": "بازگشت به فهرست",
-  "office.review.reviewBehind": "سند از زمان آغاز کار عامل تغییر کرده است. تغییرات عامل روی نوشته‌های کاربران در این فاصله اعمال می‌شوند. ویرایشگر نتیجه را نشان می‌دهد و تا زمان ادغام چیزی تغییر نمی‌کند.",
+  "office.review.reviewBehind":
+    "سند از زمان آغاز کار عامل تغییر کرده است. تغییرات عامل روی نوشته‌های کاربران در این فاصله اعمال می‌شوند. ویرایشگر نتیجه را نشان می‌دهد و تا زمان ادغام چیزی تغییر نمی‌کند.",
   "office.review.reviewChanges": "تغییرات حاصل از ادغام",
-  "office.review.reviewConflict": "این تغییرات دیگر با سند کنونی سازگار نیستند و چیزی برای ادغام وجود ندارد. از عامل بخواهید آن‌ها را اصلاح کند یا کنارشان بگذارید.",
+  "office.review.reviewConflict":
+    "این تغییرات دیگر با سند کنونی سازگار نیستند و چیزی برای ادغام وجود ندارد. از عامل بخواهید آن‌ها را اصلاح کند یا کنارشان بگذارید.",
   "office.review.reviewDecision": "نگه داشتن",
-  "office.review.reviewFits": "این تغییرات با سند سازگارند. ویرایشگر نتیجه احتمالی را نشان می‌دهد. تا ادغام نکنید چیزی تغییر نمی‌کند.",
-  "office.review.reviewHidden": "فقط مالک، مدیران و بازبینان سند پیش‌نمایش نتیجه ادغام را می‌بینند زیرا حاوی تغییرات هنوز ادغام‌نشده است.",
+  "office.review.reviewFits":
+    "این تغییرات با سند سازگارند. ویرایشگر نتیجه احتمالی را نشان می‌دهد. تا ادغام نکنید چیزی تغییر نمی‌کند.",
+  "office.review.reviewHidden":
+    "فقط مالک، مدیران و بازبینان سند پیش‌نمایش نتیجه ادغام را می‌بینند زیرا حاوی تغییرات هنوز ادغام‌نشده است.",
   "office.review.reviewLoading": "در حال محاسبه نتیجه ادغام سند…",
   "office.review.reviewMerged": "این تغییرات قبلاً ادغام شده‌اند.",
   "office.review.reviewMore": "تغییرات بیشتری وجود دارد. ویرایشگر همه را نشان می‌دهد.",
@@ -505,7 +543,8 @@ export default {
   "office.review.reviewNow": "اکنون",
   "office.review.reviewPlace": "مکان",
   "office.review.reviewResult": "پس از ادغام",
-  "office.review.reviewSame": "در خلاصه تغییری در سلول یا بند دیده نمی‌شود. برای بررسی سایر تغییرات نسخه‌ها را مقایسه کنید.",
+  "office.review.reviewSame":
+    "در خلاصه تغییری در سلول یا بند دیده نمی‌شود. برای بررسی سایر تغییرات نسخه‌ها را مقایسه کنید.",
   "office.review.reviewTitle": "بازبینی تغییرات عامل",
   "office.review.reviewWritten": "نوشته {who}",
   "office.review.reviewed": "بازبین",
@@ -527,19 +566,27 @@ export default {
   "office.review.worktrees": "درخت‌های کاری این سند",
   "office.review.wrote": "نویسنده",
   "office.settings.base": "تنظیمات این جدول هوشمند",
-  "office.settings.conflict": "شخص دیگری این تنظیمات را تغییر داده است. برای دیدن تغییرات پنجره را ببندید و دوباره باز کنید.",
+  "office.settings.conflict":
+    "شخص دیگری این تنظیمات را تغییر داده است. برای دیدن تغییرات پنجره را ببندید و دوباره باز کنید.",
   "office.settings.contentLanguage": "زبان محتوا",
-  "office.settings.contentLanguageHelp": "زبان متن برای بررسی املا، قلم‌ها و صفحه‌خوان‌ها. این تنظیم برای همه یکسان است و چیزی را ترجمه نمی‌کند.",
+  "office.settings.contentLanguageHelp":
+    "زبان متن برای بررسی املا، قلم‌ها و صفحه‌خوان‌ها. این تنظیم برای همه یکسان است و چیزی را ترجمه نمی‌کند.",
   "office.settings.dateSystem": "سامانهٔ تاریخ",
-  "office.settings.dateSystemHelp": "این تنظیم اختصاصی صفحه‌گسترده در فایل‌های Excel حفظ می‌شود. تغییر آن در اینجا ممکن نیست زیرا همه تاریخ‌ها جابه‌جا می‌شوند.",
+  "office.settings.dateSystemHelp":
+    "این تنظیم اختصاصی صفحه‌گسترده در فایل‌های Excel حفظ می‌شود. تغییر آن در اینجا ممکن نیست زیرا همه تاریخ‌ها جابه‌جا می‌شوند.",
   "office.settings.document": "تنظیمات این سند",
-  "office.settings.imported": "از فایل CSV با رمزگذاری {encoding}، جداکننده فیلد {delimiter}، جداکننده اعشار {decimal} و ترتیب تاریخ {dates} وارد شد.",
-  "office.settings.limitDirection": "در دسترس نیست. تا زمانی که Univer نمایش متن راست‌به‌چپ را پشتیبانی کند، ویرایشگر محتوا را از چپ به راست می‌چیند.",
-  "office.settings.limitLocale": "ویرایشگر هنوز از این تنظیم برای نام توابع استفاده نمی‌کند. تا زمانی که Univer تنظیمات محلی صفحه‌گسترده را بخواند، نام‌ها به زبان رابط هر کاربر نمایش داده می‌شوند.",
-  "office.settings.limitTimeZone": "در دسترس نیست. تا زمانی که Univer منطقه زمانی خود صفحه‌گسترده را پشتیبانی کند، NOW() و TODAY() از منطقه زمانی مرورگر یا سرور محاسبه‌کننده استفاده می‌کنند. منطقه زمانی صفحه‌گسترده از ابتدا ذخیره می‌شود.",
+  "office.settings.imported":
+    "از فایل CSV با رمزگذاری {encoding}، جداکننده فیلد {delimiter}، جداکننده اعشار {decimal} و ترتیب تاریخ {dates} وارد شد.",
+  "office.settings.limitDirection":
+    "در دسترس نیست. تا زمانی که Univer نمایش متن راست‌به‌چپ را پشتیبانی کند، ویرایشگر محتوا را از چپ به راست می‌چیند.",
+  "office.settings.limitLocale":
+    "ویرایشگر هنوز از این تنظیم برای نام توابع استفاده نمی‌کند. تا زمانی که Univer تنظیمات محلی صفحه‌گسترده را بخواند، نام‌ها به زبان رابط هر کاربر نمایش داده می‌شوند.",
+  "office.settings.limitTimeZone":
+    "در دسترس نیست. تا زمانی که Univer منطقه زمانی خود صفحه‌گسترده را پشتیبانی کند، NOW() و TODAY() از منطقه زمانی مرورگر یا سرور محاسبه‌کننده استفاده می‌کنند. منطقه زمانی صفحه‌گسترده از ابتدا ذخیره می‌شود.",
   "office.settings.loading": "در حال بارگیری تنظیمات…",
   "office.settings.locale": "تنظیمات منطقه‌ای",
-  "office.settings.localeHelp": "منطقه مورد استفاده برای فرمول‌ها و تاریخ‌ها. مقدارها، فرمول‌ها و قالب‌ها به شکل ذخیره‌شده می‌مانند.",
+  "office.settings.localeHelp":
+    "منطقه مورد استفاده برای فرمول‌ها و تاریخ‌ها. مقدارها، فرمول‌ها و قالب‌ها به شکل ذخیره‌شده می‌مانند.",
   "office.settings.rightToLeft": "محتوای راست‌به‌چپ",
   "office.settings.save": "ذخیرهٔ تنظیمات",
   "office.settings.sheet": "تنظیمات این صفحه‌گسترده",
@@ -885,7 +932,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "جمعه",
   "office.template.sheet.todo.cell.3.3": "خیر",
   "office.template.sheet.todo.cell.4.0": "کارهای باز",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"خیر\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"خیر")',
   "office.template.sheet.todo.name": "فهرست کارها",
   "office.template.sheet.todo.subtitle": "پیگیری کارها",
   "office.template.sheet.wallet.name": "هزینه‌های ماهانه",
@@ -1068,5 +1115,5 @@ export default {
   "office.wordCount.ok": "تأیید",
   "office.wordCount.pages": "صفحه‌ها",
   "office.wordCount.title": "شمارش واژه‌ها",
-  "office.wordCount.words": "واژه‌ها"
+  "office.wordCount.words": "واژه‌ها",
 };

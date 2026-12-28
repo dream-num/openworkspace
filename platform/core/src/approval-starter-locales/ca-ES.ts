@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Sol·licitud general",
-    "description": "Redacta una proposta i adjunta els justificants.",
+    name: "Sol·licitud general",
+    description: "Redacta una proposta i adjunta els justificants.",
     "field.reason": "Proposta",
-    "node.manager": "Revisió del responsable"
+    "node.manager": "Revisió del responsable",
   },
   "simple-leave": {
-    "name": "Permís",
-    "description": "Tria les dates i organitza la teva substitució.",
+    name: "Permís",
+    description: "Tria les dates i organitza la teva substitució.",
     "field.startDate": "Data d’inici",
     "field.endDate": "Data de finalització",
     "field.reason": "Notes de traspàs",
-    "node.manager": "Revisió del responsable"
+    "node.manager": "Revisió del responsable",
   },
   "simple-expenses": {
-    "name": "Reemborsament",
-    "description": "Envia un sol total amb els rebuts.",
+    name: "Reemborsament",
+    description: "Envia un sol total amb els rebuts.",
     "field.reason": "Detalls",
     "field.amount": "Import",
     "field.currency": "Moneda",
-    "node.manager": "Revisió del responsable"
+    "node.manager": "Revisió del responsable",
   },
   "simple-purchase": {
-    "name": "Compra",
-    "description": "Explica què necessites i el cost estimat.",
+    name: "Compra",
+    description: "Explica què necessites i el cost estimat.",
     "field.reason": "Detalls de la compra",
     "field.amount": "Import",
     "field.currency": "Moneda",
-    "node.manager": "Revisió del responsable"
+    "node.manager": "Revisió del responsable",
   },
   "expense-claim": {
-    "name": "Sol·licitud de reemborsament de despeses",
-    "description": "Desglossa les despeses de feina. El servidor calcula el total. Si supera els 10.000, la sol·licitud passa al cap de departament després de la revisió del responsable.",
+    name: "Sol·licitud de reemborsament de despeses",
+    description:
+      "Desglossa les despeses de feina. El servidor calcula el total. Si supera els 10.000, la sol·licitud passa al cap de departament després de la revisió del responsable.",
     "field.title": "Títol de la despesa",
     "field.title.placeholder": "Reemborsament de viatges a clients del quart trimestre",
     "field.currency": "Moneda",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Eleva imports alts a Finances",
     "branch.over-10000": "Total superior a 10.000",
     "node.step-finance-head": "Aprovació del cap de departament (més de 10.000)",
-    "node.step-finance-head.legacy": "Aprovació de Finances (més de 10.000)"
+    "node.step-finance-head.legacy": "Aprovació de Finances (més de 10.000)",
   },
   "leave-request": {
-    "name": "Sol·licitud de permís",
-    "description": "Demana vacances, baixa mèdica, permís personal o parental. Si supera 5 dies, s’envia al cap de departament.",
+    name: "Sol·licitud de permís",
+    description:
+      "Demana vacances, baixa mèdica, permís personal o parental. Si supera 5 dies, s’envia al cap de departament.",
     "field.leaveType": "Tipus de permís",
     "field.leaveType.option.0": "Vacances",
     "field.leaveType.option.1": "Baixa mèdica",
@@ -67,11 +69,12 @@ export default {
     "node.step-manager": "Aprovació del responsable directe",
     "node.branch-long-leave": "Escalat de permisos llargs",
     "branch.over-5-days": "Més de 5 dies",
-    "node.step-dept-head": "Aprovació del cap de departament"
+    "node.step-dept-head": "Aprovació del cap de departament",
   },
   "business-trip": {
-    "name": "Viatge de feina",
-    "description": "Aprova prèviament l’itinerari i el pressupost estimat. Per sobre de 5.000 cal l’aprovació del cap de departament.",
+    name: "Viatge de feina",
+    description:
+      "Aprova prèviament l’itinerari i el pressupost estimat. Per sobre de 5.000 cal l’aprovació del cap de departament.",
     "field.destination": "Destinació",
     "field.startDate": "Data de sortida",
     "field.endDate": "Data de tornada",
@@ -81,11 +84,12 @@ export default {
     "node.step-manager": "Aprovació del responsable directe",
     "node.branch-trip-cost": "Pressupost de viatge elevat",
     "branch.over-5000": "Cost estimat superior a 5.000",
-    "node.step-dept-head": "Aprovació del cap de departament"
+    "node.step-dept-head": "Aprovació del cap de departament",
   },
   "purchase-request": {
-    "name": "Sol·licitud de compra",
-    "description": "Adquireix béns o programari amb preus desglossats i escalat jeràrquic segons els límits de delegació d’autoritat (DoA).",
+    name: "Sol·licitud de compra",
+    description:
+      "Adquireix béns o programari amb preus desglossats i escalat jeràrquic segons els límits de delegació d’autoritat (DoA).",
     "field.vendor": "Nom del proveïdor",
     "field.category": "Categoria de compra",
     "field.category.option.0": "Programari",
@@ -100,11 +104,11 @@ export default {
     "field.items.column.subtotal": "Subtotal",
     "field.totalAmount": "Import total de la compra",
     "field.justification": "Justificació comercial",
-    "node.step-doa-chain": "Cadena d’aprovació DoA (fins a tenir prou autoritat)"
+    "node.step-doa-chain": "Cadena d’aprovació DoA (fins a tenir prou autoritat)",
   },
   "contract-review": {
-    "name": "Revisió de contracte",
-    "description": "Abans de signar, el contracte passa al responsable directe i després al cap de departament.",
+    name: "Revisió de contracte",
+    description: "Abans de signar, el contracte passa al responsable directe i després al cap de departament.",
     "field.counterparty": "Contrapart",
     "field.contractType": "Tipus de contracte",
     "field.contractType.option.0": "MSA",
@@ -117,11 +121,12 @@ export default {
     "field.effectiveDate": "Data d’entrada en vigor",
     "field.summary": "Clàusules clau i resum de riscos",
     "node.step-manager": "Revisió del responsable directe",
-    "node.step-dept-head": "Revisió del cap de departament"
+    "node.step-dept-head": "Revisió del cap de departament",
   },
   "engagement-signoff-discount": {
-    "name": "Aprovació de l’encàrrec i el descompte",
-    "description": "Aprova nous plecs de treball, compromisos de preu fix i descomptes fora de tarifa abans d’enviar-los al client.",
+    name: "Aprovació de l’encàrrec i el descompte",
+    description:
+      "Aprova nous plecs de treball, compromisos de preu fix i descomptes fora de tarifa abans d’enviar-los al client.",
     "field.clientName": "Nom del client",
     "field.engagementTitle": "Títol de l’encàrrec",
     "field.feeStructure": "Estructura de tarifes",
@@ -139,11 +144,12 @@ export default {
     "node.step-practice-lead": "Revisió del responsable d’àrea",
     "node.branch-partner-signoff": "Eleva al soci si el descompte supera el 15 % o el valor supera els 50.000",
     "branch.partner-required": "Descompte > 15 % o valor > 50.000",
-    "node.step-partner": "Aprovació del soci responsable"
+    "node.step-partner": "Aprovació del soci responsable",
   },
   "campaign-budget-release": {
-    "name": "Aprovació de pressupost de campanya i publicació externa",
-    "description": "Aprova pressupostos publicitaris, creativitats i publicacions a la premsa o xarxes socials abans del llançament extern.",
+    name: "Aprovació de pressupost de campanya i publicació externa",
+    description:
+      "Aprova pressupostos publicitaris, creativitats i publicacions a la premsa o xarxes socials abans del llançament extern.",
     "field.campaignName": "Títol de la campanya o publicació",
     "field.channel": "Canal principal",
     "field.channel.option.0": "Cerca de pagament / xarxes socials",
@@ -159,13 +165,15 @@ export default {
     "field.externalRelease.option.1": "No",
     "field.kpiAndBrief": "KPI objectiu, públic i resum de materials",
     "node.step-campaign-lead": "Revisió del responsable de campanya",
-    "node.branch-brand-director": "Aprovació del director de marca si la despesa supera els 10.000 o es publica una nota de premsa o logotip",
+    "node.branch-brand-director":
+      "Aprovació del director de marca si la despesa supera els 10.000 o es publica una nota de premsa o logotip",
     "branch.director-signoff": "Pressupost > 10.000 o comunicació externa",
-    "node.step-brand-director": "Aprovació del director de marca"
+    "node.step-brand-director": "Aprovació del director de marca",
   },
   "carrier-emergency-freight": {
-    "name": "Aprovació de nous transportistes i transport urgent",
-    "description": "Aprova nous transportistes o enviaments urgents en avió o camió exclusiu que superin el pressupost habitual de la ruta.",
+    name: "Aprovació de nous transportistes i transport urgent",
+    description:
+      "Aprova nous transportistes o enviaments urgents en avió o camió exclusiu que superin el pressupost habitual de la ruta.",
     "field.requestType": "Tipus de sol·licitud",
     "field.requestType.option.0": "Alta de transportista",
     "field.requestType.option.1": "Transport aeri urgent",
@@ -180,11 +188,12 @@ export default {
     "node.step-wh-supervisor": "Revisió del supervisor de magatzem o expedicions",
     "node.branch-sc-director": "Aprovació del director de logística si supera 5.000 o hi ha nou transportista",
     "branch.director-required": "Cost > 5.000 o alta de transportista",
-    "node.step-sc-director": "Aprovació del director de logística"
+    "node.step-sc-director": "Aprovació del director de logística",
   },
   "variation-order-payment-cert": {
-    "name": "Ordre de canvi i certificat de pagament per avanç",
-    "description": "Després de la verificació de l’aparellador, aprova canvis d’obra i certificacions de pagament parcial a subcontractistes.",
+    name: "Ordre de canvi i certificat de pagament per avanç",
+    description:
+      "Després de la verificació de l’aparellador, aprova canvis d’obra i certificacions de pagament parcial a subcontractistes.",
     "field.projectCode": "Codi de projecte / WBS",
     "field.certificateType": "Tipus de certificat",
     "field.certificateType.option.0": "Ordre de canvi (VO)",
@@ -198,11 +207,12 @@ export default {
     "node.step-qs-review": "Verificació de l’aparellador en cap o cap d’obra",
     "node.branch-project-director": "Aprovació del director del projecte per sobre de 25.000 o si hi ha retard",
     "branch.director-approval": "Import > 25.000 o retard > 0 dies",
-    "node.step-project-director": "Aprovació del director del projecte"
+    "node.step-project-director": "Aprovació del director del projecte",
   },
   "medical-supply-requisition": {
-    "name": "Sol·licitud de material mèdic",
-    "description": "Sol·licita consumibles clínics, vacunes o reactius de diagnòstic amb derivació segons la cadena de fred i la urgència.",
+    name: "Sol·licitud de material mèdic",
+    description:
+      "Sol·licita consumibles clínics, vacunes o reactius de diagnòstic amb derivació segons la cadena de fred i la urgència.",
     "field.clinicUnit": "Unitat clínica",
     "field.clinicUnit.option.0": "Atenció primària",
     "field.clinicUnit.option.1": "Infermeria i procediments",
@@ -221,11 +231,12 @@ export default {
     "node.step-ops-manager": "Revisió d’operacions clíniques o farmàcia",
     "node.branch-medical-director": "Aprovació del director mèdic si supera 3.000 o és urgent",
     "branch.director-signoff": "Total > 3.000 o emergència",
-    "node.step-medical-director": "Aprovació del director mèdic"
+    "node.step-medical-director": "Aprovació del director mèdic",
   },
   "clinical-incident-review": {
-    "name": "Revisió d’incident clínic",
-    "description": "Registra incidents de seguretat clínica o quasi incidents sense identificadors i envia’ls al director mèdic i a qualitat per revisar-los.",
+    name: "Revisió d’incident clínic",
+    description:
+      "Registra incidents de seguretat clínica o quasi incidents sense identificadors i envia’ls al director mèdic i a qualitat per revisar-los.",
     "field.incidentDate": "Data de l’incident",
     "field.severity": "Gravetat",
     "field.severity.option.0": "Quasi incident",
@@ -238,11 +249,12 @@ export default {
     "field.summary": "Resum sense identificadors i contenció immediata",
     "field.preventiveAction": "Millora preventiva proposada",
     "node.step-nurse-ops": "Revisió del supervisor d’unitat",
-    "node.step-med-director": "Tancament per direcció mèdica i qualitat"
+    "node.step-med-director": "Tancament per direcció mèdica i qualitat",
   },
   "course-launch-approval": {
-    "name": "Aprovació del llançament d’un curs",
-    "description": "Revisa i aprova el temari, professorat i objectiu de matrícula d’un curs nou abans d’obrir les inscripcions.",
+    name: "Aprovació del llançament d’un curs",
+    description:
+      "Revisa i aprova el temari, professorat i objectiu de matrícula d’un curs nou abans d’obrir les inscripcions.",
     "field.courseTitle": "Títol del curs",
     "field.modality": "Modalitat d’ensenyament",
     "field.modality.option.0": "Presencial",
@@ -254,11 +266,11 @@ export default {
     "field.instructorLead": "Docent principal",
     "field.syllabusSummary": "Resultats d’aprenentatge, durada i resum de l’avaluació",
     "node.step-faculty-lead": "Revisió del responsable curricular",
-    "node.step-academic-dean": "Aprovació del degà acadèmic"
+    "node.step-academic-dean": "Aprovació del degà acadèmic",
   },
   "scholarship-refund-approval": {
-    "name": "Aprovació de beques i reemborsaments",
-    "description": "Aprova beques per mèrit o necessitat i devolucions de matrícula segons el calendari del centre.",
+    name: "Aprovació de beques i reemborsaments",
+    description: "Aprova beques per mèrit o necessitat i devolucions de matrícula segons el calendari del centre.",
     "field.requestKind": "Tipus de sol·licitud",
     "field.requestKind.option.0": "Beca al mèrit",
     "field.requestKind.option.1": "Ajut per necessitat econòmica",
@@ -274,6 +286,6 @@ export default {
     "node.step-coordinator": "Revisió de coordinació del programa o admissions",
     "node.branch-admissions-dean": "Eleva si supera 1.000 o hi ha excepció",
     "branch.escalate-high": "Import > 1.000 o excepció",
-    "node.step-dean-admissions": "Aprovació del cap d’admissions o degà"
-  }
+    "node.step-dean-admissions": "Aprovació del cap d’admissions o degà",
+  },
 };

@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { startOutsideService } from "./support/outside-service";
 import { SERVER, startEmpty } from "./support/workspace";
@@ -13,15 +14,20 @@ test.beforeEach(startEmpty);
 test.afterEach(resetPreferences);
 
 for (const pack of ["google", "slack"]) {
-  test(`BP52: add and test a personal connection without leaving the flow, then run it in ${pack}`, async ({ page, request }) => {
+  test(`BP52: add and test a personal connection without leaving the flow, then run it in ${pack}`, async ({
+    page,
+    request,
+  }) => {
     page.setDefaultTimeout(8_000);
     const service = await startOutsideService();
     const chinese = pack === "slack";
     await setLanguage(request, chinese ? "zh-CN" : "en-US");
-    const flow = await call(request, "automation.flow.create", { definition: {
-      document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "read-orders", title: "Check orders" },
-      do: [{ orders: { call: "automation.datanode.read:1@default", with: {} } }],
-    } });
+    const flow = await call(request, "automation.flow.create", {
+      definition: {
+        document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "read-orders", title: "Check orders" },
+        do: [{ orders: { call: "automation.datanode.read:1@default", with: {} } }],
+      },
+    });
     let connection: string | undefined;
     try {
       const url = `/?pack=${pack}#/flows/f/${flow.id}`;
@@ -52,13 +58,28 @@ for (const pack of ["google", "slack"]) {
       await probe.click();
       await expect(panel.getByRole("status")).toContainText(chinese ? "连接成功" : "Connected successfully");
       await panel.locator(".fl-ds-step-form input").first().fill("/orders");
-      const saved = () => call<{ draftRevision: number; definition: { do: { orders: { with: object } }[] } }>(request, "automation.flow.get", { id: flow.id });
-      await expect.poll(async () => (await saved()).definition.do[0].orders.with).toEqual({ connectionId: connection, http: { method: "GET", path: "/orders" } });
+      const saved = () =>
+        call<{ draftRevision: number; definition: { do: { orders: { with: object } }[] } }>(
+          request,
+          "automation.flow.get",
+          { id: flow.id },
+        );
+      await expect
+        .poll(async () => (await saved()).definition.do[0].orders.with)
+        .toEqual({ connectionId: connection, http: { method: "GET", path: "/orders" } });
       await expect(page).toHaveURL(url);
       const revision = (await saved()).draftRevision;
       await call(request, "automation.flow.turnon", { id: flow.id, revision });
-      const run = await call<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live", manualRevision: revision });
-      await expect.poll(async () => (await call<{ state: string }>(request, "automation.run.get", { id: run.run })).state, { timeout: 30_000 }).toBe("done");
+      const run = await call<{ run: string }>(request, "automation.flow.run", {
+        id: flow.id,
+        mode: "live",
+        manualRevision: revision,
+      });
+      await expect
+        .poll(async () => (await call<{ state: string }>(request, "automation.run.get", { id: run.run })).state, {
+          timeout: 30_000,
+        })
+        .toBe("done");
       expect(service.at("/orders")).toHaveLength(1);
       expect(service.at("/orders")[0].headers.authorization).toBe("Bearer test-key");
       await page.locator('a[href="#/flows/connections"]').first().click();
@@ -83,7 +104,9 @@ for (const pack of ["google", "slack"]) {
       await dialog.getByRole("button", { name: chinese ? "取消" : "Cancel" }).click();
       await expect(item).toBeVisible();
       await page.setViewportSize({ width: 390, height: 844 });
-      await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
+        .toBe(true);
     } finally {
       await service.stop();
       await call(request, "automation.flow.delete", { id: flow.id });
@@ -92,11 +115,19 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("BP52: five database providers keep credentials sealed and publish only named data nodes", async ({ request, page }) => {
+test("BP52: five database providers keep credentials sealed and publish only named data nodes", async ({
+  request,
+  page,
+}) => {
   for (const kind of ["mysql", "oracle", "clickhouse", "databricks", "snowflake"]) {
-    const address = kind === "mysql" ? "127.0.0.1" : "https://127.0.0.1" + (kind === "oracle" ? "/ords/analytics/_/sql" : "");
-    const config = kind === "mysql" ? { host: address, database: "sales", user: "reader" }
-      : kind === "databricks" || kind === "snowflake" ? { warehouse: "sales" } : { user: "reader" };
+    const address =
+      kind === "mysql" ? "127.0.0.1" : "https://127.0.0.1" + (kind === "oracle" ? "/ords/analytics/_/sql" : "");
+    const config =
+      kind === "mysql"
+        ? { host: address, database: "sales", user: "reader" }
+        : kind === "databricks" || kind === "snowflake"
+          ? { warehouse: "sales" }
+          : { user: "reader" };
     const target = { name: kind + " sales", address, config, kind, secret: "test-credential" };
     for (const layer of ["personal", "organization"]) {
       const prefix = layer === "personal" ? "automation.dataconnection." : "automation.dataconnection.admin.";
@@ -106,12 +137,21 @@ test("BP52: five database providers keep credentials sealed and publish only nam
         expect(JSON.stringify(connection)).not.toContain(target.secret);
         if (layer === "personal") continue;
         const node = await call(request, "automation.datanode.create", {
-          connectionId: connection.id, kind: "database_query", name: "Orders " + kind, description: "Order numbers",
-          spec: { queryTemplate: "SELECT id FROM orders" }, allowedTables: ["orders"], allowedColumns: ["id"],
+          connectionId: connection.id,
+          kind: "database_query",
+          name: "Orders " + kind,
+          description: "Order numbers",
+          spec: { queryTemplate: "SELECT id FROM orders" },
+          allowedTables: ["orders"],
+          allowedColumns: ["id"],
         });
-        await call(request, "automation.datanode.grant.create", { nodeId: node.id, subjectKind: "user", subjectId: "local-user" });
+        await call(request, "automation.datanode.grant.create", {
+          nodeId: node.id,
+          subjectKind: "user",
+          subjectId: "local-user",
+        });
         const granted = await call<{ nodes: { id: string }[] }>(request, "automation.datanode.list", {});
-        const visible = granted.nodes.find(entry => entry.id === node.id);
+        const visible = granted.nodes.find((entry) => entry.id === node.id);
         expect(visible).toMatchObject({ name: "Orders " + kind });
         expect(JSON.stringify(visible)).not.toMatch(/SELECT|127\.0\.0\.1|test-credential/);
       } finally {
@@ -126,13 +166,18 @@ test("BP52: five database providers keep credentials sealed and publish only nam
   }
 });
 
-test("AGF-013: create and test a signed service in the Flow editor and find it in Studio", async ({ page, request }) => {
+test("AGF-013: create and test a signed service in the Flow editor and find it in Studio", async ({
+  page,
+  request,
+}) => {
   page.setDefaultTimeout(10_000);
   const service = await startOutsideService();
-  const flow = await call(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "call-orders", title: "Order service" },
-    do: [{ orders: { call: "automation.connection.call:1@default", with: {} } }],
-  } });
+  const flow = await call(request, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "call-orders", title: "Order service" },
+      do: [{ orders: { call: "automation.connection.call:1@default", with: {} } }],
+    },
+  });
   let connection: string | undefined;
   try {
     const url = "/#/flows/f/" + flow.id;
@@ -164,14 +209,19 @@ test("AGF-013: create and test a signed service in the Flow editor and find it i
   }
 });
 
-test("BP52: create a writable personal connection in a step and probe without sending a write", async ({ request, page }) => {
+test("BP52: create a writable personal connection in a step and probe without sending a write", async ({
+  request,
+  page,
+}) => {
   page.setDefaultTimeout(10_000);
   const service = await startOutsideService();
   service.answer(() => ({ status: 200, body: [] }));
-  const flow = await call(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "send-orders", title: "Send an order" },
-    do: [{ orders: { call: "automation.datanode.write:1@default", with: {} } }],
-  } });
+  const flow = await call(request, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "send-orders", title: "Send an order" },
+      do: [{ orders: { call: "automation.datanode.write:1@default", with: {} } }],
+    },
+  });
   let connection: string | undefined;
   try {
     await page.goto("/#/flows/f/" + flow.id);
@@ -191,7 +241,7 @@ test("BP52: create a writable personal connection in a step and probe without se
     connection = await selected.inputValue();
     await panel.getByRole("button", { name: "Test connection" }).click();
     await expect(panel.getByRole("status")).toContainText("Connected successfully");
-    expect(service.calls.map(call => call.method)).toEqual(["GET"]);
+    expect(service.calls.map((call) => call.method)).toEqual(["GET"]);
   } finally {
     await service.stop();
     await call(request, "automation.flow.delete", { id: flow.id });
@@ -199,14 +249,23 @@ test("BP52: create a writable personal connection in a step and probe without se
   }
 });
 
-test("BP52: ad-hoc SQL picks only databases, keeps the query and offers a database-only dialog", async ({ request, page }) => {
+test("BP52: ad-hoc SQL picks only databases, keeps the query and offers a database-only dialog", async ({
+  request,
+  page,
+}) => {
   const connection = await call(request, "automation.dataconnection.create", {
-    layer: "personal", name: "Reports", kind: "clickhouse", address: "https://127.0.0.1", config: { user: "reader" },
+    layer: "personal",
+    name: "Reports",
+    kind: "clickhouse",
+    address: "https://127.0.0.1",
+    config: { user: "reader" },
   });
-  const flow = await call(request, "automation.flow.create", { definition: {
-    document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "read-stats", title: "Statistics" },
-    do: [{ stats: { call: "automation.datasync.adhoc:1@default", with: { query: "SELECT 42" } } }],
-  } });
+  const flow = await call(request, "automation.flow.create", {
+    definition: {
+      document: { dsl: "1.0.0", namespace: "default", version: "1.0.0", name: "read-stats", title: "Statistics" },
+      do: [{ stats: { call: "automation.datasync.adhoc:1@default", with: { query: "SELECT 42" } } }],
+    },
+  });
   try {
     await page.goto("/#/flows/f/" + flow.id);
     await page.locator('[data-pointer="/do/0/stats"]').click();
@@ -215,8 +274,11 @@ test("BP52: ad-hoc SQL picks only databases, keeps the query and offers a databa
     await picker.selectOption(connection.id);
     await expect(picker.locator("option:checked")).toContainText("Reports");
     await expect(panel.getByRole("button", { name: "Test connection" })).toBeVisible();
-    const saved = () => call<{ definition: { do: { stats: { with: object } }[] } }>(request, "automation.flow.get", { id: flow.id });
-    await expect.poll(async () => (await saved()).definition.do[0].stats.with).toEqual({ query: "SELECT 42", connectionId: connection.id });
+    const saved = () =>
+      call<{ definition: { do: { stats: { with: object } }[] } }>(request, "automation.flow.get", { id: flow.id });
+    await expect
+      .poll(async () => (await saved()).definition.do[0].stats.with)
+      .toEqual({ query: "SELECT 42", connectionId: connection.id });
     await panel.getByRole("button", { name: "Add personal data connection" }).click();
     const kind = page.getByRole("dialog").getByRole("combobox", { name: "Type" });
     await expect(kind).toHaveValue("postgres");

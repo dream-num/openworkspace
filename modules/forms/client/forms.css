@@ -27,7 +27,10 @@
   color: var(--ow-color-on-surface);
 }
 
-.fm-content { min-width: 0; overflow: auto; }
+.fm-content {
+  min-width: 0;
+  overflow: auto;
+}
 
 .fm-gallery-band {
   background: var(--ow-color-surface-container-low);
@@ -100,10 +103,21 @@
   gap: 20px 16px;
 }
 
-.fm-gallery-band .ph-template-choice { min-width: 0; }
-.fm-gallery-band .ph-template { width: 100%; height: auto; margin: 0; }
-.fm-gallery-band .ph-template-preview { height: auto; aspect-ratio: 4 / 3; }
-.fm-gallery-band .ph-template-empty { grid-column: 1 / -1; }
+.fm-gallery-band .ph-template-choice {
+  min-width: 0;
+}
+.fm-gallery-band .ph-template {
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+.fm-gallery-band .ph-template-preview {
+  height: auto;
+  aspect-ratio: 4 / 3;
+}
+.fm-gallery-band .ph-template-empty {
+  grid-column: 1 / -1;
+}
 
 .fm-templates.fm-featured {
   grid-template-columns: repeat(6, minmax(158px, 1fr));
@@ -138,7 +152,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  transition: border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
     box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing),
     transform var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
@@ -199,7 +214,8 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  transition: box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing),
     border-color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
 
@@ -341,7 +357,8 @@
   font-family: var(--ow-font-family-display);
   color: var(--ow-color-on-surface-variant);
   cursor: pointer;
-  transition: color var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    color var(--ow-motion-duration-short) var(--ow-motion-easing),
     background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
 
@@ -514,7 +531,8 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
     color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
 
@@ -548,7 +566,8 @@
   border-radius: var(--ow-radius-12);
   padding: 22px 24px;
   box-shadow: var(--ow-elevation-control);
-  transition: box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing),
     border-color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
 
@@ -1435,7 +1454,7 @@ video.fm-media {
   flex: 1;
 }
 
-.fm-ai-inline:not(:has(.fm-ai-list, [role="alert"], [role="status"])) {
+.fm-ai-inline:not(:has(.fm-ai-list, [role="alert"], [role="status"], output)) {
   border-radius: var(--ow-radius-pill);
 }
 
@@ -1496,8 +1515,8 @@ video.fm-media {
   justify-content: flex-end;
 }
 
-.fm-ai-inline [role="status"],
-.fm-draft-dialog [role="status"] {
+.fm-ai-inline :is([role="status"], output),
+.fm-draft-dialog :is([role="status"], output) {
   padding: 12px;
   color: var(--ow-color-primary);
 }
@@ -1837,7 +1856,8 @@ video.fm-media {
   cursor: pointer;
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
     border-color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
 
@@ -2056,7 +2076,9 @@ video.fm-media {
 }
 
 @supports (color: contrast-color(black)) {
-  .fm-swatch { color: contrast-color(var(--fm-accent)); }
+  .fm-swatch {
+    color: contrast-color(var(--fm-accent));
+  }
 }
 
 .fm-swatch:hover {
@@ -2191,7 +2213,8 @@ video.fm-media {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
     color var(--ow-motion-duration-short) var(--ow-motion-easing),
     transform var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
@@ -2596,7 +2619,9 @@ video.fm-media {
 }
 
 @media (min-width: 721px) and (max-width: 1000px) {
-  .fm-gallery-band .ph-template-row.expanded { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .fm-gallery-band .ph-template-row.expanded {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 720px) {

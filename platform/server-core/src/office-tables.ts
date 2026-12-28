@@ -99,7 +99,11 @@ export interface OfficeFormsPort {
   /** Starter removals for this caller never affect existing forms or their header artwork. */
   hiddenFormStarters?(context: ExecutionContext): Promise<string[]>;
   /** Reads the schema (tableId, tableName, fields) of an existing smart table (`base`) file the caller may read. */
-  readBaseSchema(caller: Caller, baseFileId: string, tableId?: string): Promise<{
+  readBaseSchema(
+    caller: Caller,
+    baseFileId: string,
+    tableId?: string,
+  ): Promise<{
     name: string;
     tables: { id: string; name: string }[];
     tableId: string;
@@ -110,7 +114,13 @@ export interface OfficeFormsPort {
    * Ensures the bound smart table (`base`) has a table and fields matching `fields` 1:1 (adding missing fields,
    * renaming changed titles, and adding missing select options). Requires `edit` on `baseFileId`.
    */
-  syncBaseFields(caller: Caller, baseFileId: string, tableId: string | undefined, desired: DesiredBaseField[], mappedFieldsOnly?: boolean): Promise<BaseSchemaSyncResult>;
+  syncBaseFields(
+    caller: Caller,
+    baseFileId: string,
+    tableId: string | undefined,
+    desired: DesiredBaseField[],
+    mappedFieldsOnly?: boolean,
+  ): Promise<BaseSchemaSyncResult>;
   /**
    * Scoped write-only record append/update for a validated Form submission. Writes ONLY `valuesByFieldId`,
    * never reads or returns other records, and publishes `office.document.changed` so BP52 smart-table
@@ -123,7 +133,13 @@ export interface OfficeFormsPort {
    * Applies Univer Bases record-level editing permissions (`record.getPermission().setReadOnly()` / `setEditable`)
    * to the specified records (e.g., once a quiz is graded or a form closes). Restricts editing only, never reading.
    */
-  setRecordsReadOnly(caller: Caller, baseFileId: string, tableId: string, recordIds: string[], readOnly: boolean): Promise<{ updated: number; lockedIds: string[] }>;
+  setRecordsReadOnly(
+    caller: Caller,
+    baseFileId: string,
+    tableId: string,
+    recordIds: string[],
+    readOnly: boolean,
+  ): Promise<{ updated: number; lockedIds: string[] }>;
   /** Syncs a linked Drive spreadsheet (`sheet`) with the current form headers and response rows. */
   syncLinkedSheet(input: LinkedSheetSyncRequest): Promise<{ rowCount: number }>;
 }
@@ -157,9 +173,7 @@ export const APPROVAL_BASE_RECORD_LOCKS = token<BaseRecordLocks>(
 );
 
 /** Aggregates multiple optional `BaseRecordLocks` providers (e.g. Forms + Approvals reporting sync) into one lookup. */
-export function mergeBaseRecordLocks(
-  ...providers: (() => BaseRecordLocks | undefined)[]
-): BaseRecordLocks {
+export function mergeBaseRecordLocks(...providers: (() => BaseRecordLocks | undefined)[]): BaseRecordLocks {
   return {
     async lockedRecordIds(workspace, baseFileId, tableId) {
       const merged = new Set<string>();

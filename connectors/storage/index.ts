@@ -1,7 +1,8 @@
 import type { StorageSettings } from "@open-workspace/server-core/config";
 import type { BlobStorage, BlobStores } from "@open-workspace/server-core/storage";
 import { localBlobStores } from "./local.ts";
-import { s3BlobStores, s3Client, type S3Location } from "./s3.ts";
+import { s3BlobStores, s3Client } from "./s3.ts";
+import type { S3Location } from "./s3.ts";
 
 /*
  * The store of bytes the deployment's settings choose (WORKSPACE_STORAGE): the data directory, or an S3-compatible
@@ -17,8 +18,21 @@ export interface OpenedStores {
 // Include disabled modules in offline copies. An allowlist excludes deployment keys,
 // the external revocation journal and exports sent to a customer-selected bucket.
 export const workspaceAreas = [
-  "blobs", "brand", "agent-faces", "agent-voice", "chat-voice", "chat-avatars", "chat-emoji", "chat-link-previews",
-  "covers", "exports", "imports", "learning-exports", "learning-exports-s3", "recording", "recording-speech",
+  "blobs",
+  "brand",
+  "agent-faces",
+  "agent-voice",
+  "chat-voice",
+  "chat-avatars",
+  "chat-emoji",
+  "chat-link-previews",
+  "covers",
+  "exports",
+  "imports",
+  "learning-exports",
+  "learning-exports-s3",
+  "recording",
+  "recording-speech",
 ] as const;
 
 /** Both offline moves and backups use the same destinations. Preserve historical backup area names. */
@@ -35,7 +49,12 @@ export function objectAreas({ stores, objects }: OpenedStores) {
 export function openBlobStores(storage: StorageSettings, data: string): OpenedStores {
   if (storage.kind === "local") return { stores: localBlobStores(data) };
   const { s3 } = storage;
-  const objects = { client: s3Client(s3), bucket: s3.bucket, ...(s3.prefix ? { prefix: s3.prefix } : {}), ...(s3.endpoint ? { endpoint: s3.endpoint } : {}) };
+  const objects = {
+    client: s3Client(s3),
+    bucket: s3.bucket,
+    ...(s3.prefix ? { prefix: s3.prefix } : {}),
+    ...(s3.endpoint ? { endpoint: s3.endpoint } : {}),
+  };
   return { stores: s3BlobStores({ ...objects, owned: true }), objects };
 }
 

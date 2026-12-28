@@ -1,8 +1,9 @@
-import { BaseFieldType, getBasesEmptySnapshot, type BaseCellValue, type IBaseSnapshot } from "@univerjs/core";
-import type { FUniver } from "@univerjs/core/facade";
-import { SetBasePermissionRulesMutation, getBaseRecordPermissionObjectId } from "@univerjs-pro/bases";
-import { UnitObject } from "@univerjs/protocol";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { SetBasePermissionRulesMutation, getBaseRecordPermissionObjectId } from "@univerjs-pro/bases";
+import { BaseFieldType, getBasesEmptySnapshot } from "@univerjs/core";
+import type { BaseCellValue, IBaseSnapshot } from "@univerjs/core";
+import type { FUniver } from "@univerjs/core/facade";
+import { UnitObject } from "@univerjs/protocol";
 import { BASE_PERMISSION_RESOURCE, REPORTING_LOCK_PREFIX, reportingRecordRule } from "../reporting-lock.ts";
 import { ToolInputError } from "./define.ts";
 
@@ -34,26 +35,53 @@ export function openBase(api: FUniver, id: string, name: string, snapshot: unkno
 
 /** The types a program may give a new field, as the Base's interface offers them. */
 export const fieldTypes = [
-  BaseFieldType.Text, BaseFieldType.Number, BaseFieldType.Currency, BaseFieldType.Progress, BaseFieldType.Rating, BaseFieldType.Checkbox,
-  BaseFieldType.Date, BaseFieldType.SingleSelect, BaseFieldType.MultiSelect, BaseFieldType.Link, BaseFieldType.Email, BaseFieldType.Phone,
+  BaseFieldType.Text,
+  BaseFieldType.Number,
+  BaseFieldType.Currency,
+  BaseFieldType.Progress,
+  BaseFieldType.Rating,
+  BaseFieldType.Checkbox,
+  BaseFieldType.Date,
+  BaseFieldType.SingleSelect,
+  BaseFieldType.MultiSelect,
+  BaseFieldType.Link,
+  BaseFieldType.Email,
+  BaseFieldType.Phone,
 ] as const;
 /** What the Base works out itself, and a program does not write. */
-const computed = new Set<string>([BaseFieldType.Formula, BaseFieldType.Numbering, BaseFieldType.RecordId, BaseFieldType.CreatedAt, BaseFieldType.UpdatedAt,
-  BaseFieldType.CreatedBy, BaseFieldType.UpdatedBy, BaseFieldType.Attachment]);
+const computed = new Set<string>([
+  BaseFieldType.Formula,
+  BaseFieldType.Numbering,
+  BaseFieldType.RecordId,
+  BaseFieldType.CreatedAt,
+  BaseFieldType.UpdatedAt,
+  BaseFieldType.CreatedBy,
+  BaseFieldType.UpdatedBy,
+  BaseFieldType.Attachment,
+]);
 
 /** The colors the Base's own interface gives new options, in turn. */
 const COLORS = ["blue", "green", "orange", "purple", "red", "yellow", "cyan", "pink", "gray"];
 
-interface Option { id: string; name: string; color?: string }
-const optionsOf = (field: Field): Option[] => ((field.getConfig() as { options?: (Option | string)[] }).options ?? [])
-  .map((option) => typeof option === "string" ? { id: option, name: option } : option);
+interface Option {
+  id: string;
+  name: string;
+  color?: string;
+}
+const optionsOf = (field: Field): Option[] =>
+  ((field.getConfig() as { options?: (Option | string)[] }).options ?? []).map((option) =>
+    typeof option === "string" ? { id: option, name: option } : option,
+  );
 
 /** A day as spreadsheets count them, from 30 December 1899, with the time of day as its fraction. */
 const EPOCH = Date.UTC(1899, 11, 30);
 const DAY = 86_400_000;
 function serialOf(value: unknown, field: string): number {
   if (typeof value === "number") return value;
-  const match = typeof value === "string" ? /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value.trim()) : null;
+  const match =
+    typeof value === "string"
+      ? /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?$/.exec(value.trim())
+      : null;
   if (!match) throw new BaseError(`${field} takes a date such as 2026-11-22, or 2026-11-22T14:30 with a time.`);
   const [, year, month, day, hour = "0", minute = "0", second = "0"] = match;
   return (Date.UTC(+year, +month - 1, +day, +hour, +minute, +second) - EPOCH) / DAY;
@@ -73,12 +101,20 @@ function stored(field: Field, value: unknown): BaseCellValue {
   const option = (given: unknown) => {
     const options = optionsOf(field);
     const text = String(given).trim();
-    const found = options.find((entry) => entry.id === text) ?? options.find((entry) => entry.name.toLowerCase() === text.toLowerCase());
-    if (!found) throw new BaseError(`${name} has no option "${text}". Its options are: ${options.map((entry) => entry.name).join(", ") || "none yet"}. Add one with office.base.reshape.`);
+    const found =
+      options.find((entry) => entry.id === text) ??
+      options.find((entry) => entry.name.toLowerCase() === text.toLowerCase());
+    if (!found)
+      throw new BaseError(
+        `${name} has no option "${text}". Its options are: ${options.map((entry) => entry.name).join(", ") || "none yet"}. Add one with office.base.reshape.`,
+      );
     return found.id;
   };
   switch (type) {
-    case BaseFieldType.Number: case BaseFieldType.Currency: case BaseFieldType.Progress: case BaseFieldType.Rating: {
+    case BaseFieldType.Number:
+    case BaseFieldType.Currency:
+    case BaseFieldType.Progress:
+    case BaseFieldType.Rating: {
       const number = typeof value === "number" ? value : Number(String(value).trim());
       if (!Number.isFinite(number)) throw new BaseError(`${name} takes a number.`);
       return number;
@@ -86,9 +122,12 @@ function stored(field: Field, value: unknown): BaseCellValue {
     case BaseFieldType.Checkbox:
       if (typeof value !== "boolean") throw new BaseError(`${name} takes true or false.`);
       return value;
-    case BaseFieldType.Date: return serialOf(value, name);
-    case BaseFieldType.SingleSelect: return option(value);
-    case BaseFieldType.MultiSelect: return (Array.isArray(value) ? value : String(value).split(",")).map(option) as unknown as BaseCellValue;
+    case BaseFieldType.Date:
+      return serialOf(value, name);
+    case BaseFieldType.SingleSelect:
+      return option(value);
+    case BaseFieldType.MultiSelect:
+      return (Array.isArray(value) ? value : String(value).split(",")).map(option) as unknown as BaseCellValue;
     case BaseFieldType.Link: {
       if (typeof value === "object" && value && "url" in value) return value as unknown as BaseCellValue;
       return { text: String(value), url: String(value) } as unknown as BaseCellValue;
@@ -103,14 +142,18 @@ function stored(field: Field, value: unknown): BaseCellValue {
 function shown(field: Field, value: unknown): unknown {
   if (value === null || value === undefined) return null;
   switch (field.getType()) {
-    case BaseFieldType.SingleSelect: return optionsOf(field).find((option) => option.id === value)?.name ?? value;
+    case BaseFieldType.SingleSelect:
+      return optionsOf(field).find((option) => option.id === value)?.name ?? value;
     case BaseFieldType.MultiSelect: {
       const ids = Array.isArray(value) ? value : String(value).split(",").filter(Boolean);
       return ids.map((id) => optionsOf(field).find((option) => option.id === id)?.name ?? id);
     }
-    case BaseFieldType.Date: return typeof value === "number" ? isoOf(value) : value;
-    case BaseFieldType.Link: return typeof value === "object" && value && "url" in value ? (value as { url: string }).url : value;
-    default: return value;
+    case BaseFieldType.Date:
+      return typeof value === "number" ? isoOf(value) : value;
+    case BaseFieldType.Link:
+      return typeof value === "object" && value && "url" in value ? (value as { url: string }).url : value;
+    default:
+      return value;
   }
 }
 
@@ -121,21 +164,43 @@ function tableOf(base: Base, given: string | undefined): Table {
     if (!tables[0]) throw new BaseError("The smart table has no table. Add one with office.base.reshape.");
     return tables[0];
   }
-  const table = base.getTableById(given) ?? base.getTableByName(given) ?? tables.find((each) => each.getName().toLowerCase() === given.toLowerCase());
-  if (!table) throw new BaseError(`There is no table "${given}". The tables are: ${tables.map((each) => each.getName()).join(", ")}.`);
+  const table =
+    base.getTableById(given) ??
+    base.getTableByName(given) ??
+    tables.find((each) => each.getName().toLowerCase() === given.toLowerCase());
+  if (!table)
+    throw new BaseError(
+      `There is no table "${given}". The tables are: ${tables.map((each) => each.getName()).join(", ")}.`,
+    );
   return table;
 }
 function fieldOf(table: Table, given: string): Field {
-  const field = table.getFieldById(given) ?? table.getFieldByName(given) ?? table.getFields().find((each) => each.getName().toLowerCase() === given.toLowerCase());
-  if (!field) throw new BaseError(`${table.getName()} has no field "${given}". Its fields are: ${table.getFields().map((each) => each.getName()).join(", ")}.`);
+  const field =
+    table.getFieldById(given) ??
+    table.getFieldByName(given) ??
+    table.getFields().find((each) => each.getName().toLowerCase() === given.toLowerCase());
+  if (!field)
+    throw new BaseError(
+      `${table.getName()} has no field "${given}". Its fields are: ${table
+        .getFields()
+        .map((each) => each.getName())
+        .join(", ")}.`,
+    );
   return field;
 }
 
 export const fieldView = (table: Table, field: Field) => {
   const options = optionsOf(field).map((option) => option.name);
-  return { id: field.getId(), name: field.getName(), type: field.getType(), ...(field.getId() === table.getPrimaryFieldId() ? { primary: true } : {}), ...(options.length ? { options } : {}) };
+  return {
+    id: field.getId(),
+    name: field.getName(),
+    type: field.getType(),
+    ...(field.getId() === table.getPrimaryFieldId() ? { primary: true } : {}),
+    ...(options.length ? { options } : {}),
+  };
 };
-const tablesOf = (base: Base) => base.getTables().map((table) => ({ id: table.getId(), name: table.getName(), records: table.getRecords().length }));
+const tablesOf = (base: Base) =>
+  base.getTables().map((table) => ({ id: table.getId(), name: table.getName(), records: table.getRecords().length }));
 type TableRecord = ReturnType<Table["getRecords"]>[number];
 const recordView = (table: Table, record: TableRecord) => {
   const values: { [name: string]: unknown } = {};
@@ -159,23 +224,35 @@ export interface TableView {
 }
 
 /** A table's fields and a page of its records, in the order of its first view, as the grid shows them. */
-export function readTable(base: Base, given: string | undefined, page: { offset?: number; limit?: number } = {}): TableView {
+export function readTable(
+  base: Base,
+  given: string | undefined,
+  page: { offset?: number; limit?: number } = {},
+): TableView {
   const table = tableOf(base, given);
   const offset = page.offset ?? 0;
   const limit = page.limit ?? PAGE;
   if (!Number.isInteger(offset) || offset < 0) throw new BaseError("offset is a whole number from 0.");
-  if (!Number.isInteger(limit) || limit < 1 || limit > MOST) throw new BaseError(`limit is a whole number from 1 to ${MOST}.`);
+  if (!Number.isInteger(limit) || limit < 1 || limit > MOST)
+    throw new BaseError(`limit is a whole number from 1 to ${MOST}.`);
   const view = table.getViews()[0];
   const found = table.queryRecords({ offset, limit, ...(view ? { viewId: view.getId() } : {}) });
   return {
-    name: base.getName(), tables: tablesOf(base), table: table.getName(),
+    name: base.getName(),
+    tables: tablesOf(base),
+    table: table.getName(),
     fields: table.getFields().map((field) => fieldView(table, field)),
     records: found.records.map((record) => recordView(table, record)),
-    total: found.total, offset: found.offset, hasMore: found.hasMore,
+    total: found.total,
+    offset: found.offset,
+    hasMore: found.hasMore,
   };
 }
 
-export interface RecordInput { id?: string; values: { [field: string]: unknown } }
+export interface RecordInput {
+  id?: string;
+  values: { [field: string]: unknown };
+}
 
 interface PersistedBasePermissionRule {
   objectId: string;
@@ -224,7 +301,12 @@ function isRecordReadOnlyLocked(base: Base, table: Table, record: TableRecord, l
  * Refuses to modify or delete records locked read-only by persisted Univer Bases record permission rules.
  * Answers with the records written, as they are now.
  */
-export function writeRecords(base: Base, given: string | undefined, records: RecordInput[] = [], remove: string[] = []) {
+export function writeRecords(
+  base: Base,
+  given: string | undefined,
+  records: RecordInput[] = [],
+  remove: string[] = [],
+) {
   const table = tableOf(base, given);
   if (!Array.isArray(records) || !Array.isArray(remove)) throw new BaseError("records and delete are lists.");
   if (!records.length && !remove.length) throw new BaseError("Give records to write, or ids to delete.");
@@ -232,7 +314,8 @@ export function writeRecords(base: Base, given: string | undefined, records: Rec
   const lockedObjects = lockedReportingRecordObjectIds(base);
   // Every value and record-level permission is checked before anything is written, so a refused call changes nothing.
   const prepared = records.map((entry, index) => {
-    if (!entry || typeof entry !== "object" || typeof entry.values !== "object" || !entry.values) throw new BaseError(`Record ${index + 1} needs its values, by field name.`);
+    if (!entry || typeof entry !== "object" || typeof entry.values !== "object" || !entry.values)
+      throw new BaseError(`Record ${index + 1} needs its values, by field name.`);
     const existing = entry.id === undefined ? undefined : table.getRecordById(entry.id);
     if (entry.id !== undefined && !existing) throw new BaseError(`${table.getName()} has no record ${entry.id}.`);
     if (existing && isRecordReadOnlyLocked(base, table, existing, lockedObjects)) {
@@ -267,37 +350,71 @@ export function writeRecords(base: Base, given: string | undefined, records: Rec
     return table.addRecord(values);
   });
   if (remove.length) table.deleteRecords(remove);
-  return { table: table.getName(), records: written.map((record) => recordView(table, table.getRecordById(record.getId()) ?? record)), deleted: remove };
+  return {
+    table: table.getName(),
+    records: written.map((record) => recordView(table, table.getRecordById(record.getId()) ?? record)),
+    deleted: remove,
+  };
 }
 
-export const baseChanges = ["add_table", "rename_table", "delete_table", "add_field", "rename_field", "delete_field", "add_options"] as const;
+export const baseChanges = [
+  "add_table",
+  "rename_table",
+  "delete_table",
+  "add_field",
+  "rename_field",
+  "delete_field",
+  "add_options",
+] as const;
 export type BaseChange = (typeof baseChanges)[number];
 
 /** Changes the tables of a smart table, or a table's fields. Answers with every table and the fields of the one changed. */
-export function reshapeBase(base: Base, change: BaseChange, given: { table?: string; field?: string; name?: string; type?: string; options?: string[] }) {
+export function reshapeBase(
+  base: Base,
+  change: BaseChange,
+  given: { table?: string; field?: string; name?: string; type?: string; options?: string[] },
+) {
   const name = () => {
     const wanted = given.name?.trim();
     if (!wanted) throw new BaseError("Give the new name in `name`.");
     return wanted;
   };
-  const optionList = (existing: Option[]) => (given.options ?? []).map((option) => option.trim()).filter(Boolean)
-    .filter((option, index, all) => all.indexOf(option) === index && !existing.some((entry) => entry.name.toLowerCase() === option.toLowerCase()))
-    .map((option, index) => ({ id: `opt-${Math.random().toString(36).slice(2, 10)}`, name: option, color: COLORS[(existing.length + index) % COLORS.length] }));
+  const optionList = (existing: Option[]) =>
+    (given.options ?? [])
+      .map((option) => option.trim())
+      .filter(Boolean)
+      .filter(
+        (option, index, all) =>
+          all.indexOf(option) === index && !existing.some((entry) => entry.name.toLowerCase() === option.toLowerCase()),
+      )
+      .map((option, index) => ({
+        id: `opt-${Math.random().toString(36).slice(2, 10)}`,
+        name: option,
+        color: COLORS[(existing.length + index) % COLORS.length],
+      }));
   let table: Table;
   const lockedObjects = lockedReportingRecordObjectIds(base);
-  const hasLockedRecords = (target: Table) => target.getRecords().some((rec) => isRecordReadOnlyLocked(base, target, rec, lockedObjects));
+  const hasLockedRecords = (target: Table) =>
+    target.getRecords().some((rec) => isRecordReadOnlyLocked(base, target, rec, lockedObjects));
   // A Base's table and field names follow the rules of a worksheet's; the SDK says which one a name breaks.
   try {
     switch (change) {
       case "add_table":
-        if (base.getTables().some((each) => each.getName().toLowerCase() === name().toLowerCase())) throw new BaseError(`There is a table named "${name()}" already.`);
+        if (base.getTables().some((each) => each.getName().toLowerCase() === name().toLowerCase()))
+          throw new BaseError(`There is a table named "${name()}" already.`);
         table = base.insertTable(name());
         break;
-      case "rename_table": table = tableOf(base, given.table); table.setName(name()); break;
+      case "rename_table":
+        table = tableOf(base, given.table);
+        table.setName(name());
+        break;
       case "delete_table":
         table = tableOf(base, given.table);
         if (hasLockedRecords(table)) {
-          throw new WorkspaceError("forbidden", `Table "${table.getName()}" contains read-only approval reporting records and cannot be deleted.`);
+          throw new WorkspaceError(
+            "forbidden",
+            `Table "${table.getName()}" contains read-only approval reporting records and cannot be deleted.`,
+          );
         }
         if (base.getTables().length < 2) throw new BaseError("A smart table keeps at least one table.");
         base.deleteTable(table);
@@ -306,10 +423,16 @@ export function reshapeBase(base: Base, change: BaseChange, given: { table?: str
       case "add_field": {
         table = tableOf(base, given.table);
         const type = given.type ?? BaseFieldType.Text;
-        if (!(fieldTypes as readonly string[]).includes(type)) throw new BaseError(`A program adds fields of the types ${fieldTypes.join(", ")}.`);
-        if (table.getFields().some((each) => each.getName().toLowerCase() === name().toLowerCase())) throw new BaseError(`${table.getName()} has a field named "${name()}" already.`);
+        if (!(fieldTypes as readonly string[]).includes(type))
+          throw new BaseError(`A program adds fields of the types ${fieldTypes.join(", ")}.`);
+        if (table.getFields().some((each) => each.getName().toLowerCase() === name().toLowerCase()))
+          throw new BaseError(`${table.getName()} has a field named "${name()}" already.`);
         const select = type === BaseFieldType.SingleSelect || type === BaseFieldType.MultiSelect;
-        table.addField(name(), type as BaseFieldType.Text, select ? { field: { config: { options: optionList([]) } } } : {});
+        table.addField(
+          name(),
+          type as BaseFieldType.Text,
+          select ? { field: { config: { options: optionList([]) } } } : {},
+        );
         break;
       }
       case "rename_field": {
@@ -321,11 +444,15 @@ export function reshapeBase(base: Base, change: BaseChange, given: { table?: str
       case "delete_field": {
         table = tableOf(base, given.table);
         if (hasLockedRecords(table)) {
-          throw new WorkspaceError("forbidden", `Table "${table.getName()}" contains read-only approval reporting records and its fields cannot be deleted.`);
+          throw new WorkspaceError(
+            "forbidden",
+            `Table "${table.getName()}" contains read-only approval reporting records and its fields cannot be deleted.`,
+          );
         }
         if (!given.field) throw new BaseError("Name the field in `field`.");
         const field = fieldOf(table, given.field);
-        if (field.getId() === table.getPrimaryFieldId()) throw new BaseError(`${field.getName()} is the table's primary field and cannot be deleted.`);
+        if (field.getId() === table.getPrimaryFieldId())
+          throw new BaseError(`${field.getName()} is the table's primary field and cannot be deleted.`);
         field.delete();
         break;
       }
@@ -333,14 +460,16 @@ export function reshapeBase(base: Base, change: BaseChange, given: { table?: str
         table = tableOf(base, given.table);
         if (!given.field) throw new BaseError("Name the field in `field`.");
         const field = fieldOf(table, given.field);
-        if (field.getType() !== BaseFieldType.SingleSelect && field.getType() !== BaseFieldType.MultiSelect) throw new BaseError(`${field.getName()} is not a select field.`);
+        if (field.getType() !== BaseFieldType.SingleSelect && field.getType() !== BaseFieldType.MultiSelect)
+          throw new BaseError(`${field.getName()} is not a select field.`);
         const existing = optionsOf(field);
         const added = optionList(existing);
         if (!added.length) throw new BaseError("Give the new options in `options`.");
         field.setConfig({ ...field.getConfig(), options: [...existing, ...added] });
         break;
       }
-      default: throw new BaseError(`${String(change)} is not a change. The changes are ${baseChanges.join(", ")}.`);
+      default:
+        throw new BaseError(`${String(change)} is not a change. The changes are ${baseChanges.join(", ")}.`);
     }
   } catch (error) {
     if (error instanceof BaseError || !(error instanceof Error)) throw error;
@@ -348,7 +477,11 @@ export function reshapeBase(base: Base, change: BaseChange, given: { table?: str
     if (/name/i.test(error.message)) throw new BaseError(error.message);
     throw error;
   }
-  return { tables: tablesOf(base), table: table.getName(), fields: table.getFields().map((field) => fieldView(table, field)) };
+  return {
+    tables: tablesOf(base),
+    table: table.getName(),
+    fields: table.getFields().map((field) => fieldView(table, field)),
+  };
 }
 
 export interface InitialBase {
@@ -377,10 +510,22 @@ export function populateBase(base: Base, input: InitialBase) {
 export function previewOf(base: Base) {
   const table = base.getTables()[0];
   if (!table) return "";
-  return table.getRecords().slice(0, 6).map((record) => {
-    const values = recordView(table, record).values;
-    return table.getFields().slice(0, 5).map((field) => String(values[field.getName()] ?? "").replace(/[\r\n\t]/g, " ").slice(0, 60)).join("\t");
-  }).join("\n");
+  return table
+    .getRecords()
+    .slice(0, 6)
+    .map((record) => {
+      const values = recordView(table, record).values;
+      return table
+        .getFields()
+        .slice(0, 5)
+        .map((field) =>
+          String(values[field.getName()] ?? "")
+            .replace(/[\r\n\t]/g, " ")
+            .slice(0, 60),
+        )
+        .join("\t");
+    })
+    .join("\n");
 }
 
 const reportingFieldTypeMap: Record<string, BaseFieldType> = {
@@ -406,7 +551,14 @@ export async function syncReportingRecords(
     records: { externalKey: string; values: Record<string, unknown> }[];
     lockReadOnly: boolean;
   },
-): Promise<{ tableId: string; tableName: string; syncedCount: number; readOnlyLocked: boolean; lockedRecordIds: string[]; recordIdByExternalKey: Record<string, string> }> {
+): Promise<{
+  tableId: string;
+  tableName: string;
+  syncedCount: number;
+  readOnlyLocked: boolean;
+  lockedRecordIds: string[];
+  recordIdByExternalKey: Record<string, string>;
+}> {
   const existingTables = base.getTables();
   const desiredName = input.tableName?.trim() || "Approvals Report";
   let table: Table | undefined;
@@ -423,7 +575,11 @@ export async function syncReportingRecords(
     if (existingTables.length === 1 && existingTables[0].getRecords().length === 0) {
       table = existingTables[0];
       if (table.getName() !== desiredName) {
-        try { table.setName(desiredName); } catch { /* keep default name if restricted */ }
+        try {
+          table.setName(desiredName);
+        } catch {
+          /* keep default name if restricted */
+        }
       }
     } else {
       table = base.insertTable(desiredName);
@@ -471,7 +627,9 @@ export async function syncReportingRecords(
     if (existing) {
       try {
         await existing.getPermission?.().setEditable?.(true);
-      } catch { /* ignore if permission service is absent in minimal mock */ }
+      } catch {
+        /* ignore if permission service is absent in minimal mock */
+      }
       existing.setValues(cellValues);
       targetRecord = existing;
     } else {

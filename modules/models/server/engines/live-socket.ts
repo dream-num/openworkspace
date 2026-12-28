@@ -1,4 +1,5 @@
-import { ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 
 /** The transcription SDK uses a separate socket constructor, independent of its fetch hook. */
 export function transcriptionSocket(transport: NonNullable<Endpoint["transport"]>) {
@@ -9,7 +10,11 @@ export function transcriptionSocket(transport: NonNullable<Endpoint["transport"]
     onerror: ((event: unknown) => void) | null = null;
     onclose: ((event: unknown) => void) | null = null;
 
-    constructor(url: string | URL, protocols?: string | string[], options?: { headers?: Record<string, string | undefined> }) {
+    constructor(
+      url: string | URL,
+      protocols?: string | string[],
+      options?: { headers?: Record<string, string | undefined> },
+    ) {
       const headers = new Headers();
       for (const [key, value] of Object.entries(options?.headers ?? {})) {
         if (value !== undefined) headers.set(key, value);
@@ -17,16 +22,24 @@ export function transcriptionSocket(transport: NonNullable<Endpoint["transport"]
       const init = { headers, protocols: typeof protocols === "string" ? [protocols] : protocols };
       Object.assign(init, { dispatcher: transport.dispatcher });
       this.socket = new WebSocket(url, init);
-      this.socket.onopen = event => this.onopen?.(event);
-      this.socket.onmessage = event => this.onmessage?.(event);
-      this.socket.onerror = event => this.onerror?.(event);
-      this.socket.onclose = event => this.onclose?.(event);
+      this.socket.onopen = (event) => this.onopen?.(event);
+      this.socket.onmessage = (event) => this.onmessage?.(event);
+      this.socket.onerror = (event) => this.onerror?.(event);
+      this.socket.onclose = (event) => this.onclose?.(event);
     }
 
-    get readyState() { return this.socket.readyState; }
-    get bufferedAmount() { return this.socket.bufferedAmount; }
-    send(data: string | Uint8Array | ArrayBuffer) { this.socket.send(data); }
-    close(code?: number, reason?: string) { this.socket.close(code, reason); }
+    get readyState() {
+      return this.socket.readyState;
+    }
+    get bufferedAmount() {
+      return this.socket.bufferedAmount;
+    }
+    send(data: string | Uint8Array | ArrayBuffer) {
+      this.socket.send(data);
+    }
+    close(code?: number, reason?: string) {
+      this.socket.close(code, reason);
+    }
   };
 }
 
@@ -50,7 +63,9 @@ export function liveSocket(endpoint: Endpoint, model: string) {
     url.searchParams.set("model", model);
     headers.set("Authorization", "Bearer " + (endpoint.key ?? ""));
   } else if (endpoint.family === "google") {
-    url.pathname = url.pathname.replace(/(?:\/v1beta)?\/?$/, "") + "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
+    url.pathname =
+      url.pathname.replace(/(?:\/v1beta)?\/?$/, "") +
+      "/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent";
     headers.set("x-goog-api-key", endpoint.key ?? "");
   } else {
     throw new ProviderFailure("refused", "Unsupported live speech connection.");

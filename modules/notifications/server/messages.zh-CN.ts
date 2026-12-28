@@ -21,10 +21,13 @@ export default {
   "notifications.someone": "有人",
   "notifications.labelCount": "{label}（{count, number}）",
   "notifications.time.origin": "{time}（{origin}）",
-  "notifications.mention.title": "{where, select, comment {{actor}在评论中提到了你} message {{actor}在消息中提到了你} todo {{actor}在待办事项中提到了你} other {{actor}提到了你}}",
+  "notifications.mention.title":
+    "{where, select, comment {{actor}在评论中提到了你} message {{actor}在消息中提到了你} todo {{actor}在待办事项中提到了你} other {{actor}提到了你}}",
   "notifications.mention.hidden": "你暂时无法打开提及所在的位置。请让{actor}与你共享。",
-  "notifications.chat.title": "{reason, select, direct {{actor}给你发了一条消息} mention {{actor}在聊天中提到了你} thread {{actor}回复了你关注的会话串} other {{actor}发了一条消息}}",
-  "notifications.chat.unnamed": "{reason, select, direct {新私信} mention {有人在聊天中提到了你} thread {你关注的会话串有新回复} other {聊天中有新消息}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor}给你发了一条消息} mention {{actor}在聊天中提到了你} thread {{actor}回复了你关注的会话串} other {{actor}发了一条消息}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {新私信} mention {有人在聊天中提到了你} thread {你关注的会话串有新回复} other {聊天中有新消息}}",
   "notifications.call.ringing": "{actor}正在呼叫你",
   "notifications.call.missed": "{actor}的未接来电",
   "notifications.call.missedAt": "{time}",
@@ -33,14 +36,17 @@ export default {
   "notifications.mail.open": "打开：{link}",
   "notifications.mail.footer": "你收到此邮件是因为工作区会通知你此事。可在工作区的“通知”中更改通知内容。",
   "notifications.request.review": "{who} 提交了“{name}”的变更申请",
-  "notifications.request.asked": "{kind, select, confirmation {{who} 请你确认一项操作} access {{named, select, yes {{who} 申请访问“{name}”} other {{who} 申请访问一个文件}}} grant {{who} 向你申请一项权限} exception {{who} 申请规则例外} other {{who} 等待你的决定}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {你现在可以访问“{name}”} other {你的访问申请已获批准}}} other {你的申请已获批准}}} declined {你的申请已被拒绝} lapsed {你的申请无人按时处理，已失效} cancelled {你的申请已撤回} other {你的申请已结束}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} 请你确认一项操作} access {{named, select, yes {{who} 申请访问“{name}”} other {{who} 申请访问一个文件}}} grant {{who} 向你申请一项权限} exception {{who} 申请规则例外} other {{who} 等待你的决定}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {你现在可以访问“{name}”} other {你的访问申请已获批准}}} other {你的申请已获批准}}} declined {你的申请已被拒绝} lapsed {你的申请无人按时处理，已失效} cancelled {你的申请已撤回} other {你的申请已结束}}",
   "notifications.request.about": "{text}",
   "notifications.request.reason": "原因：{text}",
   "notifications.notice.title": "{organization}：{title}",
   "notifications.notice.body": "{text}",
   "notifications.outbound.test.subject": "来自{organization}的测试邮件",
-  "notifications.outbound.test.text": "这封邮件用于检查{organization}的工作区如何发送邮件。它从 {from} {route, select, server {经由组织自己的邮件服务器} other {经由 SMTP 中继 {host}}}发出。\n\n如果你收到了它，工作区的邀请、通知邮件和公告也会以同样的方式送达。无需其他操作。",
+  "notifications.outbound.test.text":
+    "这封邮件用于检查{organization}的工作区如何发送邮件。它从 {from} {route, select, server {经由组织自己的邮件服务器} other {经由 SMTP 中继 {host}}}发出。\n\n如果你收到了它，工作区的邀请、通知邮件和公告也会以同样的方式送达。无需其他操作。",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "已转交：{title}",
   "notifications.digest.title": "注意力摘要（共 {count} 项）",

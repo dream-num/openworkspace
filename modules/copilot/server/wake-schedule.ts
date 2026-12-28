@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { formatRecurrence, localOccurrences, parseRepeatInterval } from "@open-workspace/intl/recurrence";
-import { dateOf, epochMilliseconds, type ITimeService } from "@open-workspace/intl/time";
-import { dayOf, isWorking, nextWorking, type WorkingHours } from "./hours.ts";
+import { dateOf, epochMilliseconds } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
+import { dayOf, isWorking, nextWorking } from "./hours.ts";
+import type { WorkingHours } from "./hours.ts";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -11,8 +13,9 @@ const DAY = 24 * 60 * MINUTE;
 export function normalizeWakeSchedule(value: unknown): string {
   if (typeof value !== "string") throw new WorkspaceError("invalid_input", "Choose a recurring interval.");
   const rule = parseRepeatInterval(value);
-  if (rule.freq === "MINUTELY" && rule.interval < 1) throw new WorkspaceError("invalid_input", "Allow at least one minute between scheduled checks.");
-  if (rule.freq === "YEARLY" && rule.interval > 100 || rule.freq === "MONTHLY" && rule.interval > 1200)
+  if (rule.freq === "MINUTELY" && rule.interval < 1)
+    throw new WorkspaceError("invalid_input", "Allow at least one minute between scheduled checks.");
+  if ((rule.freq === "YEARLY" && rule.interval > 100) || (rule.freq === "MONTHLY" && rule.interval > 1200))
     throw new WorkspaceError("invalid_input", "The interval must be within 100 calendar years.");
   return formatRecurrence(rule);
 }
@@ -21,21 +24,35 @@ export function normalizeWakeSchedule(value: unknown): string {
 export function repeatIntervalMinutes(value: string): number {
   const rule = parseRepeatInterval(value);
   switch (rule.freq) {
-    case "MINUTELY": return rule.interval;
-    case "HOURLY": return rule.interval * 60;
-    case "DAILY": return rule.interval * 24 * 60;
-    case "WEEKLY": return rule.interval * 7 * 24 * 60;
-    case "MONTHLY": return rule.interval * 28 * 24 * 60;
-    case "YEARLY": return rule.interval * 365 * 24 * 60;
+    case "MINUTELY":
+      return rule.interval;
+    case "HOURLY":
+      return rule.interval * 60;
+    case "DAILY":
+      return rule.interval * 24 * 60;
+    case "WEEKLY":
+      return rule.interval * 7 * 24 * 60;
+    case "MONTHLY":
+      return rule.interval * 28 * 24 * 60;
+    case "YEARLY":
+      return rule.interval * 365 * 24 * 60;
   }
 }
 
-export function nextScheduledWake(rule: string, anchor: number, from: number, personKey: string, hours: WorkingHours, time: ITimeService, afterWake: boolean): number {
+export function nextScheduledWake(
+  rule: string,
+  anchor: number,
+  from: number,
+  personKey: string,
+  hours: WorkingHours,
+  time: ITimeService,
+  afterWake: boolean,
+): number {
   const { freq, interval } = parseRepeatInterval(rule);
   const spread = createHash("sha256").update(personKey).digest().readUInt32BE(0);
   const zone = hours.timeZone;
   const stagger = (start: number, window: number) => {
-    const candidate = start + spread % window;
+    const candidate = start + (spread % window);
     return dayOf(start, zone) === dayOf(candidate, zone) && isWorking(hours, candidate) ? candidate : start;
   };
   if (freq === "MINUTELY" || freq === "HOURLY") {
@@ -43,7 +60,11 @@ export function nextScheduledWake(rule: string, anchor: number, from: number, pe
     const phase = spread % duration;
     const slot = Math.floor((from - phase) / duration) * duration + phase + duration;
     const working = isWorking(hours, from);
-    if (isWorking(hours, slot) && (duration > DAY || working && (afterWake || dayOf(slot, zone) === dayOf(from, zone)))) return slot;
+    if (
+      isWorking(hours, slot) &&
+      (duration > DAY || (working && (afterWake || dayOf(slot, zone) === dayOf(from, zone))))
+    )
+      return slot;
     // A startup sweep can catch even an opening that ends before the next normal tick.
     const searchFrom = duration > DAY || (working && afterWake) ? slot : from;
     const start = nextWorking(hours, searchFrom, time);

@@ -1,5 +1,6 @@
 import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/capabilities";
-import { can, type WorkspaceFile } from "@open-workspace/client-core/model";
+import { can } from "@open-workspace/client-core/model";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { readContent, readUpload } from "@open-workspace/client-core/storage";
 import type { FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
 
@@ -18,7 +19,9 @@ export async function reviewContent(file: WorkspaceFile, version?: number, signa
     const inlineParts = can(file, "canExport") && !file.watermark;
     try {
       const value = await callCapability<{ fileId: string; versionNumber?: number; snapshot: unknown }>(
-        "office.version.snapshot", { id, docVersion: version, inlineParts }, { signal },
+        "office.version.snapshot",
+        { id, docVersion: version, inlineParts },
+        { signal },
       );
       if (value.fileId !== id || value.versionNumber !== version) return;
       return value.snapshot;
@@ -34,7 +37,7 @@ export async function reviewContent(file: WorkspaceFile, version?: number, signa
     const result = await callCapability<FileVersionsAndApprovals>("drive.file.versions", { id }, { signal });
     return result.fileId === id && result.currentVersion === version;
   };
-  if (!await current()) return;
+  if (!(await current())) return;
   const body = await read();
-  return await current() ? body : undefined;
+  return (await current()) ? body : undefined;
 }

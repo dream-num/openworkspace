@@ -1,6 +1,7 @@
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { EXPORT_IMPORT_MAX_CONTACTS_PER_FILE } from "@open-workspace/core/export-import";
-import { readArchiveSafely, type ExtractedZipEntry } from "./zip.ts";
+import { readArchiveSafely } from "./zip.ts";
+import type { ExtractedZipEntry } from "./zip.ts";
 
 /*
  * Pure-TypeScript, XXE-proof OOXML (.xlsx) reader for contact imports and saved workbook values.
@@ -20,7 +21,7 @@ function decodeXmlEntities(text: string): string {
     if (entity === "amp") return "&";
     if (entity === "lt") return "<";
     if (entity === "gt") return ">";
-    if (entity === "quot") return "\"";
+    if (entity === "quot") return '"';
     if (entity === "apos") return "'";
     if (entity.startsWith("#x") || entity.startsWith("#X")) {
       const cp = Number.parseInt(entity.slice(2), 16);
@@ -47,7 +48,7 @@ function readAttr(tagAttributes: string, attrName: string): string | undefined {
     i++; // '='
     while (i < len && /\s/.test(tagAttributes[i])) i++;
     const quote = tagAttributes[i];
-    if (quote !== "\"" && quote !== "'") continue;
+    if (quote !== '"' && quote !== "'") continue;
     i++;
     const valStart = i;
     while (i < len && tagAttributes[i] !== quote) i++;
@@ -85,7 +86,14 @@ function extractTextRuns(fragment: string): string {
     const start = fragment.indexOf("<t", pos);
     if (start < 0) break;
     const nextChar = fragment[start + 2];
-    if (nextChar !== ">" && nextChar !== " " && nextChar !== "\t" && nextChar !== "\n" && nextChar !== "\r" && nextChar !== "/") {
+    if (
+      nextChar !== ">" &&
+      nextChar !== " " &&
+      nextChar !== "\t" &&
+      nextChar !== "\n" &&
+      nextChar !== "\r" &&
+      nextChar !== "/"
+    ) {
       pos = start + 2;
       continue;
     }
@@ -117,7 +125,14 @@ function parseSharedStrings(xml: string): string[] {
     const start = xml.indexOf("<si", pos);
     if (start < 0) break;
     const nextChar = xml[start + 3];
-    if (nextChar !== ">" && nextChar !== " " && nextChar !== "\t" && nextChar !== "\n" && nextChar !== "\r" && nextChar !== "/") {
+    if (
+      nextChar !== ">" &&
+      nextChar !== " " &&
+      nextChar !== "\t" &&
+      nextChar !== "\n" &&
+      nextChar !== "\r" &&
+      nextChar !== "/"
+    ) {
       pos = start + 3;
       continue;
     }
@@ -183,10 +198,7 @@ function extractValueTag(cellXml: string): string | undefined {
  * Reads tabular string rows from the first worksheet of an `.xlsx` workbook.
  * Rejects XXE/DTD declarations and enforces strict ZIP & row count limits.
  */
-export function readXlsxRows(
-  bytes: Uint8Array,
-  options: { maxRows?: number } = {},
-): string[][] {
+export function readXlsxRows(bytes: Uint8Array, options: { maxRows?: number } = {}): string[][] {
   const maxRows = options.maxRows ?? EXPORT_IMPORT_MAX_CONTACTS_PER_FILE + 1;
   const extracted = readArchiveSafely(bytes, {
     maxArchiveBytes: MAX_XLSX_ARCHIVE_BYTES,
@@ -208,7 +220,7 @@ export function readXlsxRows(
       while (row.length < column) row.push("");
       row[column] = typeof value === "boolean" ? String(value).toUpperCase() : value;
     }
-    if (!row.some(cell => cell.trim())) continue;
+    if (!row.some((cell) => cell.trim())) continue;
     if (rows.length >= maxRows) {
       throw new WorkspaceError("invalid_input", `Spreadsheet exceeds maximum allowed row count (${maxRows} rows).`);
     }
@@ -219,7 +231,7 @@ export function readXlsxRows(
 
 /** Iterate the values stored in an already checked archive, keeping zero-based worksheet coordinates. */
 export function* savedXlsxCells(entries: ExtractedZipEntry[]) {
-  const files = new Map(entries.map(entry => [entry.path, entry.data]));
+  const files = new Map(entries.map((entry) => [entry.path, entry.data]));
   const strings = sharedStrings(files);
   const seen = new Set<string>();
   for (const { name, path } of workbookSheets(files)) {
@@ -250,7 +262,14 @@ function* worksheetRows(data: Buffer, sharedStrings: string[], maxColumns: numbe
     const rowStart = sheetXml.indexOf("<row", pos);
     if (rowStart < 0) break;
     const afterTag = sheetXml[rowStart + 4];
-    if (afterTag !== ">" && afterTag !== " " && afterTag !== "\t" && afterTag !== "\n" && afterTag !== "\r" && afterTag !== "/") {
+    if (
+      afterTag !== ">" &&
+      afterTag !== " " &&
+      afterTag !== "\t" &&
+      afterTag !== "\n" &&
+      afterTag !== "\r" &&
+      afterTag !== "/"
+    ) {
       pos = rowStart + 4;
       continue;
     }

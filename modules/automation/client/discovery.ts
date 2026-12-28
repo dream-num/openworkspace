@@ -1,27 +1,43 @@
 import type { FlowDocument, FlowFunction, FlowStarter } from "@open-workspace/automation-contracts";
-import { chatMessageCreated } from "@open-workspace/automation-contracts/chat";
-import { translate } from "@open-workspace/client-core/i18n";
-import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
-import { chatFlowSend } from "@open-workspace/core/recipient";
-import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
-import { folderItemAdded } from "@open-workspace/core/files";
-import { translationCapabilities } from "@open-workspace/core/translation";
 import { aiSteps, isAiStep } from "@open-workspace/automation-contracts/ai";
+import { chatMessageCreated } from "@open-workspace/automation-contracts/chat";
 import { decisionSteps, waitUntilStep } from "@open-workspace/automation-contracts/durable";
-import { AGENT_STEP, startsOnAgent, watchedFilters } from "@open-workspace/automation-contracts/judgment";
 import { startsOnIncomingWebhook } from "@open-workspace/automation-contracts/incoming-webhooks";
+import { AGENT_STEP, startsOnAgent, watchedFilters } from "@open-workspace/automation-contracts/judgment";
 import { ADD_RECORD, TABLE_RECORD_ADDED, tableSteps } from "@open-workspace/automation-contracts/tables";
 import {
-  checkIfTask, exportAs, listFilterOf, listFilterTask, listenTask, loopTask, readFlow, tryTask, uniqueName, waitTask, walk,
+  checkIfTask,
+  exportAs,
+  listFilterOf,
+  listFilterTask,
+  listenTask,
+  loopTask,
+  readFlow,
+  tryTask,
+  uniqueName,
+  waitTask,
+  walk,
 } from "@open-workspace/automation-contracts/tree";
+import { translate } from "@open-workspace/client-core/i18n";
+import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
+import { folderItemAdded } from "@open-workspace/core/files";
+import { FALLBACK_LANGUAGE } from "@open-workspace/core/localization";
+import { chatFlowSend } from "@open-workspace/core/recipient";
+import { translationCapabilities } from "@open-workspace/core/translation";
 import { isTimed, stepName, stepTitle } from "./Chart";
 import { appOfModule, moduleLabel } from "./FlowMarks";
 import { actionDescription, actionHint, eventName } from "./labels";
 
 type Translate = (key: string) => string;
 export const types = {
-  event: "flows.catalog.event", query: "flows.catalog.query", action: "flows.catalog.action", ai: "flows.ai.group",
-  logic: "flows.add.logic", data: "flows.catalog.data", human: "flows.catalog.human", wait: "flows.catalog.wait",
+  event: "flows.catalog.event",
+  query: "flows.catalog.query",
+  action: "flows.catalog.action",
+  ai: "flows.ai.group",
+  logic: "flows.add.logic",
+  data: "flows.catalog.data",
+  human: "flows.catalog.human",
+  wait: "flows.catalog.wait",
 };
 export type StepType = keyof typeof types;
 
@@ -32,7 +48,16 @@ const appGroups = {
   "flows.groups.meetings": ["meet", "rtc", "minutes", "recording", "transcription", "translation"],
   "flows.groups.work": ["automation", "projects", "approvals", "decisions", "todos", "workbench"],
   "flows.groups.ai": ["copilot", "knowledge", "models", "agent", "agents", "skills"],
-  "flows.groups.workspace": ["workspace", "organization", "identity", "admin", "authorization", "region", "localization", "security"],
+  "flows.groups.workspace": [
+    "workspace",
+    "organization",
+    "identity",
+    "admin",
+    "authorization",
+    "region",
+    "localization",
+    "security",
+  ],
 };
 
 export function appGroup(module: string) {
@@ -54,12 +79,18 @@ export type Capability = Choice | { kind: "event"; starter: FlowStarter };
 
 export function taskFor(definition: FlowDocument, choice: Choice, t: Translate) {
   switch (choice.kind) {
-    case "wait": return waitTask(definition);
-    case "filter": return listFilterTask(definition, choice.list);
-    case "listen": return listenTask(definition, "");
-    case "try": return tryTask(definition);
-    case "loop": return loopTask(definition, choice.list);
-    case "checkIf": return checkIfTask(definition, { yes: t("flows.panel.yesPath"), no: t("flows.panel.otherwisePath") });
+    case "wait":
+      return waitTask(definition);
+    case "filter":
+      return listFilterTask(definition, choice.list);
+    case "listen":
+      return listenTask(definition, "");
+    case "try":
+      return tryTask(definition);
+    case "loop":
+      return loopTask(definition, choice.list);
+    case "checkIf":
+      return checkIfTask(definition, { yes: t("flows.panel.yesPath"), no: t("flows.panel.otherwisePath") });
     case "call": {
       const name = uniqueName(definition, choice.fn.id.split(".").slice(1).join(" "));
       return { name, task: { call: choice.fn.name, with: {}, export: exportAs(name) } };
@@ -117,13 +148,24 @@ function searchAliases(id: string, t: Translate) {
   const local = t(key);
   const english = translate(key, FALLBACK_LANGUAGE);
   const words = local === english ? local : `${local}|${english}`;
-  return words.toLowerCase().split("|").map(word => word.trim()).filter(Boolean);
+  return words
+    .toLowerCase()
+    .split("|")
+    .map((word) => word.trim())
+    .filter(Boolean);
 }
 
 function commonChoice(capability: string) {
-  return capability === "mail.message.send" || isIncomingMail(capability) || capability === chatFlowSend ||
-    capability === chatMessageCreated || capability === "files.file.created" || capability === calendarOccurrenceDue.type ||
-    capability === "office.document.create" || capability === "calendar.event.create";
+  return (
+    capability === "mail.message.send" ||
+    isIncomingMail(capability) ||
+    capability === chatFlowSend ||
+    capability === chatMessageCreated ||
+    capability === "files.file.created" ||
+    capability === calendarOccurrenceDue.type ||
+    capability === "office.document.create" ||
+    capability === "calendar.event.create"
+  );
 }
 
 export function callType(id: string, effect?: FlowFunction["effect"]): StepType {
@@ -149,7 +191,16 @@ export interface Entry {
 export function catalog(functions: FlowFunction[] | undefined, starters: FlowStarter[], t: Translate) {
   const entries: Entry[] = [];
   const logic = t(types.logic);
-  function add(choice: Capability, id: string, type: StepType, app: string, group: string, label: string, hint: string, extra = "") {
+  function add(
+    choice: Capability,
+    id: string,
+    type: StepType,
+    app: string,
+    group: string,
+    label: string,
+    hint: string,
+    extra = "",
+  ) {
     const names = [label.toLowerCase(), id.toLowerCase(), ...searchAliases(id, t)];
     const terms = [...names, app, t(types[type]), hint, extra].join(" ").toLowerCase();
     const common = group === logic || type === "ai" || commonChoice(id);
@@ -171,12 +222,30 @@ export function catalog(functions: FlowFunction[] | undefined, starters: FlowSta
         group = logic;
         hint = t(fn.id === decisionSteps.ask.id ? "flows.add.askLine" : "flows.add.waitUntilLine");
       }
-      add({ kind: "call", fn }, fn.id, type, app, group, stepName(fn.name, t), hint, [stepTitle(fn.name), fn.description, description].join(" "));
+      add(
+        { kind: "call", fn },
+        fn.id,
+        type,
+        app,
+        group,
+        stepName(fn.name, t),
+        hint,
+        [stepTitle(fn.name), fn.description, description].join(" "),
+      );
     }
   }
   for (const starter of starters) {
     const app = moduleLabel(starter.module);
-    add({ kind: "event", starter }, starter.type, "event", app, app, eventName(starter.type, t, starter.description), t(types.event), starter.description);
+    add(
+      { kind: "event", starter },
+      starter.type,
+      "event",
+      app,
+      app,
+      eventName(starter.type, t, starter.description),
+      t(types.event),
+      starter.description,
+    );
   }
   return entries;
 }
@@ -184,16 +253,19 @@ export function catalog(functions: FlowFunction[] | undefined, starters: FlowSta
 export function rank(entry: Entry, query: string) {
   if (!query) return 0;
   if (entry.names.includes(query)) return 1;
-  if (entry.names.some(name => name.startsWith(query))) return 2;
-  if (entry.names.some(name => name.includes(query))) return 3;
+  if (entry.names.some((name) => name.startsWith(query))) return 2;
+  if (entry.names.some((name) => name.includes(query))) return 3;
   if (entry.app.toLowerCase() === query) return 4;
   if (entry.terms.includes(query)) return 5;
-  return query.split(/\s+/).every(word => entry.terms.includes(word)) ? 6 : -1;
+  return query.split(/\s+/).every((word) => entry.terms.includes(word)) ? 6 : -1;
 }
 
 export const starterKinds = {
-  manual: "flows.starter.manual", schedule: "flows.starter.schedule", event: types.event,
-  webhook: "flows.starter.incomingWebhook", agent: "flows.starter.agent",
+  manual: "flows.starter.manual",
+  schedule: "flows.starter.schedule",
+  event: types.event,
+  webhook: "flows.starter.incomingWebhook",
+  agent: "flows.starter.agent",
 };
 
 export function starterKind(definition: FlowDocument) {

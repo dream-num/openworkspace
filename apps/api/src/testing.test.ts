@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { test } from "node:test";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { accountsServer } from "./testing.ts";
 
 test("a fixture closes its running server when its second database cannot open", async (context) => {
@@ -11,7 +12,11 @@ test("a fixture closes its running server when its second database cannot open",
     start({ config }) {
       // The server already holds its database. The fixture's next open needs a directory here.
       config.data = join(config.data, "workspace.sqlite");
-      return { close() { closed = true; } };
+      return {
+        close() {
+          closed = true;
+        },
+      };
     },
   };
   await context.test("the database open fails", async (fixture) => {

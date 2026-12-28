@@ -14,25 +14,39 @@
   text-align: start;
   white-space: normal;
 }
-.cp-call p, .cp-call-settings p { margin: .4rem 0; }
-.cp-call a, .cp-call button {
+.cp-call p,
+.cp-call-settings p {
+  margin: 0.4rem 0;
+}
+.cp-call a,
+.cp-call button {
   display: inline-flex;
   align-items: center;
-  margin-block: .35rem .15rem;
-  margin-inline: 0 .45rem;
+  margin-block: 0.35rem 0.15rem;
+  margin-inline: 0 0.45rem;
   min-height: 2rem;
   border: none;
   border-radius: var(--ow-radius-pill);
-  padding: .3rem .8rem;
+  padding: 0.3rem 0.8rem;
   color: var(--ow-color-primary);
   background: var(--ow-color-surface-container);
   cursor: pointer;
   font: inherit;
   text-decoration: none;
 }
-.cp-call button:disabled, .cp-call-form button:disabled { opacity: .38; cursor: default; }
-.cp-call textarea { width: 100%; box-sizing: border-box; }
-.cp-call-settings { position: relative; font-size: var(--ow-font-size-13); }
+.cp-call button:disabled,
+.cp-call-form button:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+.cp-call textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+.cp-call-settings {
+  position: relative;
+  font-size: var(--ow-font-size-13);
+}
 .cp-call-settings > summary {
   display: inline-flex;
   align-items: center;
@@ -48,13 +62,20 @@
   white-space: nowrap;
   cursor: pointer;
   list-style: none;
-  transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+  transition:
+    background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
     border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
     color var(--ow-motion-duration-short) var(--ow-motion-easing);
 }
-.cp-call-settings > summary::-webkit-details-marker { display: none; }
-.cp-call-settings > summary::marker { content: ""; }
-.cp-call-settings > summary svg { flex: 0 0 auto; }
+.cp-call-settings > summary::-webkit-details-marker {
+  display: none;
+}
+.cp-call-settings > summary::marker {
+  content: "";
+}
+.cp-call-settings > summary svg {
+  flex: 0 0 auto;
+}
 .cp-call-settings > summary:hover {
   background: var(--ow-color-state-hover);
   color: var(--ow-color-on-surface);
@@ -78,8 +99,19 @@
   background: var(--ow-color-surface);
   box-shadow: var(--ow-elevation-menu);
 }
-.cp-call-form fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; }
-.cp-call-form label { display: grid; gap: 4px; font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); color: var(--ow-color-on-surface-variant); }
+.cp-call-form fieldset {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.cp-call-form label {
+  display: grid;
+  gap: 4px;
+  font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+  color: var(--ow-color-on-surface-variant);
+}
 .cp-call-form label:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
@@ -88,8 +120,13 @@
   color: var(--ow-color-on-surface);
   cursor: pointer;
 }
-.cp-call-form input[type="checkbox"] { flex: 0 0 auto; margin: 0; accent-color: var(--ow-color-primary); }
-.cp-call-form select, .cp-call-form input[type="datetime-local"] {
+.cp-call-form input[type="checkbox"] {
+  flex: 0 0 auto;
+  margin: 0;
+  accent-color: var(--ow-color-primary);
+}
+.cp-call-form select,
+.cp-call-form input[type="datetime-local"] {
   width: 100%;
   box-sizing: border-box;
   min-height: var(--ow-control-height-36);
@@ -121,8 +158,13 @@
   background: color-mix(in srgb, var(--ow-color-primary) 88%, var(--ow-color-on-surface));
 }
 @media (max-width: 600px) {
-  .cp-call-settings > summary { max-width: 100%; padding-inline: 10px; }
-  .cp-agent-heading-actions .cp-call-settings { position: static; }
+  .cp-call-settings > summary {
+    max-width: 100%;
+    padding-inline: 10px;
+  }
+  .cp-agent-heading-actions .cp-call-settings {
+    position: static;
+  }
   .cp-agent-heading-actions .cp-call-settings > .cp-call-form {
     inset-inline: 0;
     min-width: 0;
@@ -132,5 +174,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .cp-call-settings > summary,
-  .cp-call-form button[type="submit"] { transition: none; }
+  .cp-call-form button[type="submit"] {
+    transition: none;
+  }
 }

@@ -1,22 +1,45 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut } from "@open-workspace/core/capability";
+import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import {
-  MODEL_ROLE_META, modelSetupReason, isReasoningEffort, modelKinds, modelRoleOrder, reasoningEfforts,
-  type ModelKind, type ModelRolesPort, type ReasoningEffort, type ReleaseModelOverride, type ReleaseModelResolver, type ResolvedModelBinding,
+  MODEL_ROLE_META,
+  modelSetupReason,
+  isReasoningEffort,
+  modelKinds,
+  modelRoleOrder,
+  reasoningEfforts,
 } from "@open-workspace/server-core/models";
-import { hasConfiguredModel, type DeclaredUse } from "./calls.ts";
+import type {
+  ModelKind,
+  ModelRolesPort,
+  ReasoningEffort,
+  ReleaseModelOverride,
+  ReleaseModelResolver,
+  ResolvedModelBinding,
+} from "@open-workspace/server-core/models";
+import { hasConfiguredModel } from "./calls.ts";
+import type { DeclaredUse } from "./calls.ts";
 import { proposalOf, serves } from "./catalog.ts";
 import type { DeclaredFeature } from "./features.ts";
 import { policyKeys, refKey } from "./policy.ts";
 import { featureTranslation } from "./refusals.ts";
 import type {
-  FeatureSetting, KindDefault, ModelConnection, ModelEntry, ModelRef, ModelRoleBinding, ModelsRepository, UseSetting, UseUsageSummary,
+  FeatureSetting,
+  KindDefault,
+  ModelConnection,
+  ModelEntry,
+  ModelRef,
+  ModelRoleBinding,
+  ModelsRepository,
+  UseSetting,
+  UseUsageSummary,
 } from "./repository.ts";
 
 /*
@@ -62,7 +85,13 @@ const base = {
   administrative: true,
 } as const;
 const look = { ...base, kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] } } as const;
-const change = { ...base, kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] } } as const;
+const change = {
+  ...base,
+  kind: "command",
+  effect: "write",
+  idempotent: true,
+  requires: { scopes: ["write"] },
+} as const;
 
 const refSchema: JsonSchema = {
   type: "object",
@@ -100,21 +129,43 @@ const roleOverrideSchema: JsonSchema = {
 const roleViewSchema: JsonSchema = {
   type: "object",
   required: [
-    "role", "name", "description", "hidden", "source", "version",
-    "followingFeatureCount", "followingUseCount", "followingFeatures", "overrides",
-    "spend30dMicros", "calls30d",
+    "role",
+    "name",
+    "description",
+    "hidden",
+    "source",
+    "version",
+    "followingFeatureCount",
+    "followingUseCount",
+    "followingFeatures",
+    "overrides",
+    "spend30dMicros",
+    "calls30d",
   ],
   properties: {
     role: { enum: [...modelKinds] },
     name: { type: "string" },
     description: { type: "string" },
-    hidden: { type: "boolean", description: "True for vision (Images in) when the Main model already supports images-in and no separate vision model is configured." },
+    hidden: {
+      type: "boolean",
+      description:
+        "True for vision (Images in) when the Main model already supports images-in and no separate vision model is configured.",
+    },
     hiddenReason: { type: "string" },
-    mainSupportsVision: { type: "boolean", description: "Present on the chat role when the configured Main model also supports reading images." },
+    mainSupportsVision: {
+      type: "boolean",
+      description: "Present on the chat role when the configured Main model also supports reading images.",
+    },
     model: refSchema,
-    suggestion: { ...refSchema, description: "A first set-up suggestion for an unassigned role. Has no effect until saved." },
+    suggestion: {
+      ...refSchema,
+      description: "A first set-up suggestion for an unassigned role. Has no effect until saved.",
+    },
     fallback: refSchema,
-    reasoningEffort: { enum: [...reasoningEfforts], description: "Optional reasoning effort level applied to reasoning-capable models following this role." },
+    reasoningEffort: {
+      enum: [...reasoningEfforts],
+      description: "Optional reasoning effort level applied to reasoning-capable models following this role.",
+    },
     source: { enum: ["organization", "deployment_default", "main_model", "unset"] },
     version: { type: "integer" },
     updatedBy: { type: "string" },
@@ -123,18 +174,32 @@ const roleViewSchema: JsonSchema = {
     followingUseCount: { type: "integer" },
     followingFeatures: { type: "array", items: roleFeatureSchema },
     overrides: { type: "array", items: roleOverrideSchema },
-    spend30dMicros: { type: "integer", description: "Estimated spend across uses of this role over the last 30 days, in millionths of a US dollar." },
+    spend30dMicros: {
+      type: "integer",
+      description: "Estimated spend across uses of this role over the last 30 days, in millionths of a US dollar.",
+    },
     calls30d: { type: "integer", description: "Total model calls across uses of this role over the last 30 days." },
-    affectedUses: { type: "array", items: { type: "string" }, description: "Present on models.role.update: enabled following uses immediately updated by this change." },
+    affectedUses: {
+      type: "array",
+      items: { type: "string" },
+      description: "Present on models.role.update: enabled following uses immediately updated by this change.",
+    },
   },
 };
 
 const previewSchema: JsonSchema = {
   type: "object",
   required: [
-    "role", "name", "affectedFeatureCount", "affectedUseCount", "affectedFeatures",
-    "affectedUses", "unaffectedOverrideCount", "unaffectedOverrides",
-    "currentCost30dMicros", "priceAvailable",
+    "role",
+    "name",
+    "affectedFeatureCount",
+    "affectedUseCount",
+    "affectedFeatures",
+    "affectedUses",
+    "unaffectedOverrideCount",
+    "unaffectedOverrides",
+    "currentCost30dMicros",
+    "priceAvailable",
   ],
   properties: {
     role: { enum: [...modelKinds] },
@@ -204,7 +269,11 @@ export interface RolesService {
   /** Resolves the effective primary model and fallback for a workspace role. */
   effectiveRole(workspace: string, role: ModelKind, store?: ModelsRepository): Promise<EffectiveRoleState>;
   /** Resolves the effective primary model and fallback for a declared use if it follows its role. */
-  roleModelForUse(workspace: string, use: DeclaredUse, store?: ModelsRepository): Promise<{
+  roleModelForUse(
+    workspace: string,
+    use: DeclaredUse,
+    store?: ModelsRepository,
+  ): Promise<{
     model?: ModelRef;
     fallback?: ModelRef;
     reasoningEffort?: ReasoningEffort;
@@ -253,7 +322,10 @@ export function createRoles(options: RolesOptions): RolesService {
       throw new WorkspaceError("forbidden", "This app grant does not allow administering AI model roles.");
     }
     if (context.actor.kind === "service" && !context.scopes.includes("admin")) {
-      throw new WorkspaceError("forbidden", "Service accounts without deployment admin scope cannot administer AI model roles.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Service accounts without deployment admin scope cannot administer AI model roles.",
+      );
     }
     if (administers(context.role) || context.scopes.includes("admin")) return;
     if (adminPrivileges) {
@@ -388,7 +460,7 @@ export function createRoles(options: RolesOptions): RolesService {
   }
 
   /** Whether a declared use belongs to `role` for reporting, preview, and change-impact calculation. */
-  function useMappedToRole(use: DeclaredUse, targetRole: ModelKind, snap: RoleSnapshot): boolean {
+  function mapsToRole(use: DeclaredUse, targetRole: ModelKind, snap: RoleSnapshot): boolean {
     if (use.declaration.kind === targetRole) return true;
     if (targetRole === "chat" && use.declaration.kind === "vision") {
       const visionState = computeEffectiveRole("vision", snap);
@@ -426,7 +498,7 @@ export function createRoles(options: RolesOptions): RolesService {
     const sortedUses = [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id));
     for (const declared of sortedUses) {
       const id = declared.declaration.id;
-      const inRole = useMappedToRole(declared, role, snap);
+      const inRole = mapsToRole(declared, role, snap);
       if (!inRole) continue;
 
       const summary = usageSummary[id];
@@ -444,7 +516,12 @@ export function createRoles(options: RolesOptions): RolesService {
           overrides.push({
             use: id,
             label: declared.declaration.label,
-            ...(feat ? { feature: feat.declaration.id, featureName: featureTranslation(feat.declaration, context)?.name ?? feat.declaration.name } : {}),
+            ...(feat
+              ? {
+                  feature: feat.declaration.id,
+                  featureName: featureTranslation(feat.declaration, context)?.name ?? feat.declaration.name,
+                }
+              : {}),
             featureEnabled: featEnabled,
             model: setting.model,
             ...(setting.overrideBy ? { overrideBy: setting.overrideBy } : {}),
@@ -499,17 +576,30 @@ export function createRoles(options: RolesOptions): RolesService {
   }
 
   /** Avoid choosing between providers or undoing a previous administrator's decision to clear a role. */
-  async function setupSuggestions(workspace: string, snap: RoleSnapshot): Promise<Partial<Record<ModelKind, ModelRef>>> {
-    const connections = [...snap.connections.values()].filter(connection => connection.enabled);
-    if (connections.length !== 1 || !connections[0].health?.ok || snap.bindings.has("chat") || snap.defaults.has("chat")) return {};
+  async function setupSuggestions(
+    workspace: string,
+    snap: RoleSnapshot,
+  ): Promise<Partial<Record<ModelKind, ModelRef>>> {
+    const connections = [...snap.connections.values()].filter((connection) => connection.enabled);
+    if (
+      connections.length !== 1 ||
+      !connections[0].health?.ok ||
+      snap.bindings.has("chat") ||
+      snap.defaults.has("chat")
+    )
+      return {};
     const connection = connections[0];
     const allowed = await allowedModelsFor(workspace);
-    const entries = [...snap.models.values()].filter(entry => entry.connection === connection.id && entry.enabled && (!allowed || allowed.includes(refKey(entry))));
+    const entries = [...snap.models.values()].filter(
+      (entry) => entry.connection === connection.id && entry.enabled && (!allowed || allowed.includes(refKey(entry))),
+    );
     const { main, fast, speech } = proposalOf(entries, connection.preset);
     if (!main) return {};
     const suggestions: Partial<Record<ModelKind, ModelRef>> = { chat: main, fast: fast ?? main, transcription: speech };
     for (const role of ["vision", "embedding", "speech", "image", "translation"] as const) {
-      const matches = entries.filter(entry => role === "translation" ? entry.capabilities.includes("translation") : serves(entry, role));
+      const matches = entries.filter((entry) =>
+        role === "translation" ? entry.capabilities.includes("translation") : serves(entry, role),
+      );
       if (matches.length === 1) suggestions[role] = { connection: connection.id, model: matches[0].model };
     }
     return suggestions;
@@ -524,7 +614,10 @@ export function createRoles(options: RolesOptions): RolesService {
     const connection = await store.connection(ref.connection);
     if (!connection) throw new WorkspaceError("not_found", `There is no connection ${ref.connection}.`);
     if (!connection.enabled) {
-      throw new WorkspaceError("invalid_input", `The connection ${connection.name} is turned off. Turn it on in Connections first.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `The connection ${connection.name} is turned off. Turn it on in Connections first.`,
+      );
     }
     const entry = (await store.models(ref.connection)).find((m) => m.model === ref.model);
     if (!entry) throw new WorkspaceError("not_found", `The connection ${ref.connection} offers no model ${ref.model}.`);
@@ -532,10 +625,16 @@ export function createRoles(options: RolesOptions): RolesService {
       throw new WorkspaceError("invalid_input", `${entry.name} is turned off. Turn it on in Models first.`);
     }
     if (!serves(entry, role)) {
-      throw new WorkspaceError("invalid_input", `${ref.model} cannot serve the ${MODEL_ROLE_META[role].name} (${role}) role. Correct what it can do in Models first, if it can.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `${ref.model} cannot serve the ${MODEL_ROLE_META[role].name} (${role}) role. Correct what it can do in Models first, if it can.`,
+      );
     }
     if (allowedModels && !allowedModels.includes(refKey(ref))) {
-      throw new WorkspaceError("forbidden", `${entry.name} is not among the models your organization allows. An administrator allows it in Admin › Apps › AI models › Policies.`);
+      throw new WorkspaceError(
+        "forbidden",
+        `${entry.name} is not among the models your organization allows. An administrator allows it in Admin › Apps › AI models › Policies.`,
+      );
     }
     return entry;
   }
@@ -552,7 +651,9 @@ export function createRoles(options: RolesOptions): RolesService {
     const visionFolded = roleKind === "vision" && computeEffectiveRole("vision", snap).hidden;
     const translationSecondaryKind: ModelKind | undefined =
       roleKind === "translation" && !computeEffectiveRole("translation", snap).model
-        ? (declared.declaration.priority === "batch" ? "chat" : "fast")
+        ? declared.declaration.priority === "batch"
+          ? "chat"
+          : "fast"
         : undefined;
     for (let i = releaseResolvers.length - 1; i >= 0; i -= 1) {
       const result = await releaseResolvers[i]({
@@ -562,12 +663,11 @@ export function createRoles(options: RolesOptions): RolesService {
         context: callContext as ExecutionContext,
       });
       if (
-        result && (
-          result.uses?.[useId]
-          || result.roles?.[roleKind]
-          || (visionFolded && result.roles?.chat)
-          || (translationSecondaryKind && result.roles?.[translationSecondaryKind])
-        )
+        result &&
+        (result.uses?.[useId] ||
+          result.roles?.[roleKind] ||
+          (visionFolded && result.roles?.chat) ||
+          (translationSecondaryKind && result.roles?.[translationSecondaryKind]))
       ) {
         return result;
       }
@@ -583,10 +683,7 @@ export function createRoles(options: RolesOptions): RolesService {
     const declared = uses.get(useId);
     if (!declared) throw new WorkspaceError("not_found", `No module declares the use ${useId}.`);
     const roleKind = declared.declaration.kind;
-    const [setting, snap] = await Promise.all([
-      repository.use(workspace, useId),
-      loadSnapshot(workspace),
-    ]);
+    const [setting, snap] = await Promise.all([repository.use(workspace, useId), loadSnapshot(workspace)]);
     const followsRole = Boolean(setting?.followsRole);
     const baseRole = resolveRoleForUseFromSnapshot(declared, snap);
     const release = await resolveReleaseOverride(workspace, useId, roleKind, declared, snap, callContext);
@@ -638,7 +735,11 @@ export function createRoles(options: RolesOptions): RolesService {
           followsRole: true,
           primary: releaseRole.model,
           fallbacks: dedupeRefs(
-            [releaseRole.fallback, !releaseRole.fallback ? baseRole.fallback : undefined, ...(setting?.fallbacks ?? [])],
+            [
+              releaseRole.fallback,
+              !releaseRole.fallback ? baseRole.fallback : undefined,
+              ...(setting?.fallbacks ?? []),
+            ],
             releaseRole.model,
           ),
           ...(effort ? { reasoningEffort: effort } : {}),
@@ -665,7 +766,12 @@ export function createRoles(options: RolesOptions): RolesService {
         roleKind,
         followsRole: false,
         primary: setting.model,
-        fallbacks: dedupeRefs(declared.declaration.roleFallback ? [...setting.fallbacks, baseRole.model, baseRole.fallback] : setting.fallbacks, setting.model),
+        fallbacks: dedupeRefs(
+          declared.declaration.roleFallback
+            ? [...setting.fallbacks, baseRole.model, baseRole.fallback]
+            : setting.fallbacks,
+          setting.model,
+        ),
         ...(effort ? { reasoningEffort: effort } : {}),
       };
     }
@@ -699,10 +805,7 @@ export function createRoles(options: RolesOptions): RolesService {
     for (const workspace of await repository.pendingRoleMoves()) {
       await repository.atomically(async (store) => {
         if (!(await store.pendingRoleMoves()).includes(workspace)) return;
-        const [snap, useRows] = await Promise.all([
-          loadSnapshot(workspace, store),
-          store.uses(workspace),
-        ]);
+        const [snap, useRows] = await Promise.all([loadSnapshot(workspace, store), store.uses(workspace)]);
         const roleMap = new Map(snap.bindings);
         const defaultMap = new Map(snap.defaults);
         const at = now();
@@ -714,12 +817,12 @@ export function createRoles(options: RolesOptions): RolesService {
         // so later Main model swaps keep vision folded cleanly.
         const existingVision = roleMap.get("vision");
         if (
-          existingVision
-          && existingVision.updatedBy === UPGRADE
-          && !existingVision.fallback
-          && chatSupportsVision
-          && chatModel
-          && same(existingVision.model, chatModel)
+          existingVision &&
+          existingVision.updatedBy === UPGRADE &&
+          !existingVision.fallback &&
+          chatSupportsVision &&
+          chatModel &&
+          same(existingVision.model, chatModel)
         ) {
           await store.removeRole(workspace, "vision");
           roleMap.delete("vision");
@@ -747,9 +850,9 @@ export function createRoles(options: RolesOptions): RolesService {
           if (!declared) continue;
           const kind = declared.declaration.kind;
           const defaultModel =
-            roleMap.get(kind)?.model
-            ?? defaultMap.get(kind)?.model
-            ?? (kind === "vision" && chatSupportsVision ? chatModel : undefined);
+            roleMap.get(kind)?.model ??
+            defaultMap.get(kind)?.model ??
+            (kind === "vision" && chatSupportsVision ? chatModel : undefined);
           if (defaultModel && same(row.model, defaultModel)) {
             await store.putUse({
               workspace: row.workspace,
@@ -779,14 +882,15 @@ export function createRoles(options: RolesOptions): RolesService {
 
   const modelConfigured = (workspace: string) => hasConfiguredModel(repository, workspace);
 
-  const capability = <Input,>(
+  const capability = <Input>(
     definition: CapabilityDefinition,
     run: (input: Input, context: ExecutionContext) => unknown,
   ): Capability => ({
     definition,
-    availability: async (context) => (await modelConfigured(context.workspace))
-      ? { state: "ready" }
-      : { state: "not_configured", reason: await modelSetupReason(context) },
+    availability: async (context) =>
+      (await modelConfigured(context.workspace))
+        ? { state: "ready" }
+        : { state: "not_configured", reason: await modelSetupReason(context) },
     run: (async (input: Input, context: ExecutionContext) => {
       if (!(await modelConfigured(context.workspace))) {
         throw new WorkspaceError("not_configured", await modelSetupReason(context));
@@ -796,316 +900,384 @@ export function createRoles(options: RolesOptions): RolesService {
   });
 
   const capabilities: Capability[] = [
-    capability({
-      ...look,
-      id: "models.role.list",
-      acts: [{ act: "read", resource: "models.use" }],
-      description: "Lists the eight named AI model roles for the caller's organization (Main model, Fast model, Images in, Embeddings, Voice input, Reading aloud, Images out, Translation), with each role's current model, fallback, count of following features, explicit use overrides, 30-day estimated spend, and whether Images in is hidden because the Main model already supports reading images.",
-      input: { type: "object", additionalProperties: false, properties: {} },
-      output: {
-        type: "object",
-        required: ["roles"],
-        properties: { roles: { type: "array", items: roleViewSchema } },
-      },
-    }, async (_input, context) => {
-      await requireAdmin(context);
-      const since = now() - USAGE_DAYS * 86_400_000;
-      const [snap, useList, featureList, usageSummary] = await Promise.all([
-        loadSnapshot(context.workspace),
-        repository.uses(context.workspace),
-        repository.features(context.workspace),
-        repository.usageSummaryByUse(context.workspace, since),
-      ]);
-      const useMap = new Map(useList.map((entry) => [entry.use, entry]));
-      const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
-      const roles = await Promise.all(
-        modelRoleOrder.map((role) => buildRoleView(context, role, snap, useMap, featureMap, usageSummary)),
-      );
-      const suggestions = await setupSuggestions(context.workspace, snap);
-      return { roles: roles.map(role => {
-        const suggestion = suggestions[role.role];
-        if (!suggestion || role.model || role.version || role.fallback) return role;
-        return { ...role, suggestion };
-      }) };
-    }),
-
-    capability<{ role: ModelKind }>({
-      ...look,
-      id: "models.role.get",
-      acts: [{ act: "read", resource: "models.use" }],
-      description: "Reads one named AI model role for the caller's organization, including its current primary model, fallback model, following features, explicit overrides with who set them and why, and 30-day estimated spend.",
-      input: {
-        type: "object",
-        required: ["role"],
-        additionalProperties: false,
-        properties: { role: { enum: [...modelKinds], description: "The model role kind (chat, fast, vision, embedding, transcription, speech, image, translation)." } },
-      },
-      output: roleViewSchema,
-    }, async ({ role }, context) => {
-      await requireAdmin(context);
-      const since = now() - USAGE_DAYS * 86_400_000;
-      const [snap, useList, featureList, usageSummary] = await Promise.all([
-        loadSnapshot(context.workspace),
-        repository.uses(context.workspace),
-        repository.features(context.workspace),
-        repository.usageSummaryByUse(context.workspace, since),
-      ]);
-      const useMap = new Map(useList.map((entry) => [entry.use, entry]));
-      const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
-      return buildRoleView(context, role, snap, useMap, featureMap, usageSummary);
-    }),
-
-    capability<{ role: ModelKind; model?: ModelRef | null; fallback?: ModelRef | null }>({
-      ...look,
-      id: "models.role.preview",
-      acts: [{ act: "read", resource: "models.use" }],
-      description: "Previews the impact of changing a model role before saving: lists every enabled feature and use that follows the role, counts explicit overrides that remain unaffected, and estimates the 30-day cost change from the last 30 days of recorded model usage.",
-      input: {
-        type: "object",
-        required: ["role"],
-        additionalProperties: false,
-        properties: {
-          role: { enum: [...modelKinds], description: "The model role kind to preview." },
-          model: { oneOf: [refSchema, { type: "null" }], description: "Candidate new primary model for the role, or null to unset." },
-          fallback: { oneOf: [refSchema, { type: "null" }], description: "Optional candidate fallback model for the role, or null to clear." },
+    capability(
+      {
+        ...look,
+        id: "models.role.list",
+        acts: [{ act: "read", resource: "models.use" }],
+        description:
+          "Lists the eight named AI model roles for the caller's organization (Main model, Fast model, Images in, Embeddings, Voice input, Reading aloud, Images out, Translation), with each role's current model, fallback, count of following features, explicit use overrides, 30-day estimated spend, and whether Images in is hidden because the Main model already supports reading images.",
+        input: { type: "object", additionalProperties: false, properties: {} },
+        output: {
+          type: "object",
+          required: ["roles"],
+          properties: { roles: { type: "array", items: roleViewSchema } },
         },
       },
-      output: previewSchema,
-    }, async (input, context) => {
-      await requireAdmin(context);
-      const { role } = input;
-      const allowedModels = await allowedModelsFor(context.workspace);
-      const candidateModelEntry = input.model ? await requireValidModelForRole(input.model, role, allowedModels) : undefined;
-      if (input.fallback) await requireValidModelForRole(input.fallback, role, allowedModels);
-
-      const since = now() - USAGE_DAYS * 86_400_000;
-      const [snap, useList, featureList, usageSummary] = await Promise.all([
-        loadSnapshot(context.workspace),
-        repository.uses(context.workspace),
-        repository.features(context.workspace),
-        repository.usageSummaryByUse(context.workspace, since),
-      ]);
-      const effective = computeEffectiveRole(role, snap);
-      const proposedModel = input.model !== undefined ? (input.model ?? undefined) : effective.model;
-      const proposedFallback = input.fallback !== undefined ? (input.fallback ?? undefined) : effective.fallback;
-      const proposedEntry = candidateModelEntry ?? (proposedModel ? snap.models.get(modelKey(proposedModel)) : undefined);
-
-      const useMap = new Map(useList.map((entry) => [entry.use, entry]));
-      const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
-      const affectedByFeature = new Map<string, { feature: string; name: string; uses: string[] }>();
-      const affectedUses: Array<{
-        use: string;
-        label: string;
-        feature?: string;
-        calls30d: number;
-        currentCost30dMicros: number;
-        projectedCost30dMicros?: number;
-      }> = [];
-      const unaffectedOverrides: Array<{ use: string; label: string; model: ModelRef; overrideReason?: string }> = [];
-
-      let currentCost30dMicros = 0;
-      let projectedCost30dMicros = 0;
-      const priceAvailable = proposedModel === undefined || Boolean(proposedEntry?.price);
-
-      const sortedUses = [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id));
-      for (const declared of sortedUses) {
-        if (!useMappedToRole(declared, role, snap)) continue;
-        const id = declared.declaration.id;
-        const setting = useMap.get(id);
-        const feat = featureByUse.get(id);
-        const featEnabled = feat ? Boolean(featureMap.get(feat.declaration.id)?.enabled) : true;
-        if (!featEnabled || setting?.enabled === false) continue;
-
-        if (setting && !setting.followsRole && setting.model) {
-          if (declared.declaration.kind === role) {
-            unaffectedOverrides.push({
-              use: id,
-              label: declared.declaration.label,
-              model: setting.model,
-              ...(setting.overrideReason ? { overrideReason: setting.overrideReason } : {}),
-            });
-          }
-          continue;
-        }
-
-        if (!setting?.followsRole) continue;
-
-        const summary = usageSummary[id] ?? { calls: 0, costMicros: 0, inputTokens: 0, outputTokens: 0 };
-        const useCurrent = summary.costMicros;
-        currentCost30dMicros += useCurrent;
-        let useProjected: number | undefined;
-        if (proposedModel === undefined) {
-          useProjected = 0;
-          projectedCost30dMicros += 0;
-        } else if (proposedEntry?.price) {
-          useProjected = Math.round(summary.inputTokens * proposedEntry.price.input + summary.outputTokens * proposedEntry.price.output);
-          projectedCost30dMicros += useProjected;
-        }
-
-        affectedUses.push({
-          use: id,
-          label: declared.declaration.label,
-          ...(feat ? { feature: feat.declaration.id } : {}),
-          calls30d: summary.calls,
-          currentCost30dMicros: useCurrent,
-          ...(useProjected !== undefined ? { projectedCost30dMicros: useProjected } : {}),
-        });
-        if (feat) {
-          const entry = affectedByFeature.get(feat.declaration.id) ?? {
-            feature: feat.declaration.id,
-            name: featureTranslation(feat.declaration, context)?.name ?? feat.declaration.name,
-            uses: [],
-          };
-          entry.uses.push(id);
-          affectedByFeature.set(feat.declaration.id, entry);
-        }
-      }
-
-      const affectedFeatures = [...affectedByFeature.values()].sort((a, b) => a.feature.localeCompare(b.feature));
-      return {
-        role,
-        name: MODEL_ROLE_META[role].name,
-        ...(effective.model ? { currentModel: effective.model } : {}),
-        ...(effective.fallback ? { currentFallback: effective.fallback } : {}),
-        ...(proposedModel ? { proposedModel } : {}),
-        ...(proposedFallback ? { proposedFallback } : {}),
-        affectedFeatureCount: affectedFeatures.length,
-        affectedUseCount: affectedUses.length,
-        affectedFeatures,
-        affectedUses,
-        unaffectedOverrideCount: unaffectedOverrides.length,
-        unaffectedOverrides,
-        currentCost30dMicros,
-        ...(priceAvailable ? { projectedCost30dMicros, estimatedDeltaMicros: projectedCost30dMicros - currentCost30dMicros } : {}),
-        priceAvailable,
-      };
-    }),
-
-    capability<{ role: ModelKind; expectedVersion?: number; model?: ModelRef | null; fallback?: ModelRef | null; reasoningEffort?: ReasoningEffort | null }>({
-      ...change,
-      id: "models.role.update",
-      acts: [{ act: "edit", resource: "models.use" }],
-      description: "Updates an organization's primary model, optional fallback model, and optional reasoning effort for one of the eight named model roles in a single act. Every enabled AI feature use following that role immediately resolves to the new model, explicit overrides stay untouched, no off feature is turned on, and one audit record and one models.use.changed event are emitted.",
-      input: {
-        type: "object",
-        required: ["role"],
-        additionalProperties: false,
-        properties: {
-          role: { enum: [...modelKinds], description: "The model role kind to update." },
-          expectedVersion: { type: "integer", minimum: 0, description: "Optional version read from models.role.list or models.role.get (0 before first org save)." },
-          model: { oneOf: [refSchema, { type: "null" }], description: "New primary model for this role, or null to unset." },
-          fallback: { oneOf: [refSchema, { type: "null" }], description: "New fallback model inherited by following uses, or null to clear." },
-          reasoningEffort: { oneOf: [{ enum: [...reasoningEfforts] }, { type: "null" }], description: "Optional reasoning effort level for reasoning-capable models (off, low, medium, high), or null to clear." },
-        },
-      },
-      output: roleViewSchema,
-    }, async (input, context) => {
-      await requireAdmin(context);
-      const { role } = input;
-      if (input.reasoningEffort !== undefined && input.reasoningEffort !== null && !isReasoningEffort(input.reasoningEffort)) {
-        throw new WorkspaceError("invalid_input", `Unsupported reasoning effort: ${String(input.reasoningEffort)}.`);
-      }
-      const allowedModels = await allowedModelsFor(context.workspace);
-
-      const affectedUses = await repository.atomically(async (store) => {
-        const validatedPrimary = input.model ? await requireValidModelForRole(input.model, role, allowedModels, store) : undefined;
-        if (input.fallback) await requireValidModelForRole(input.fallback, role, allowedModels, store);
-
-        const snapBefore = await loadSnapshot(context.workspace, store);
-        const visionBefore = computeEffectiveRole("vision", snapBefore);
-        const chatBefore = computeEffectiveRole("chat", snapBefore);
-        const ownVisionBefore = snapBefore.bindings.get("vision");
-
-        const current = snapBefore.bindings.get(role);
-        const currentVersion = current?.version ?? 0;
-        if (input.expectedVersion !== undefined && currentVersion !== input.expectedVersion) {
-          throw new WorkspaceError(
-            "conflict",
-            `${MODEL_ROLE_META[role].name} was changed by someone else since it was read (version ${currentVersion}, read at ${input.expectedVersion}). Read it again before saving.`,
-          );
-        }
-        const defaultModel = snapBefore.defaults.get(role)?.model;
-        const nextModel = input.model !== undefined ? (input.model ?? undefined) : (current ? current.model : defaultModel);
-        const nextFallback = input.fallback !== undefined ? (input.fallback ?? undefined) : current?.fallback;
-        const nextReasoningEffort = input.reasoningEffort !== undefined ? (input.reasoningEffort ?? undefined) : current?.reasoningEffort;
-
-        if (nextModel && nextFallback && same(nextModel, nextFallback)) {
-          throw new WorkspaceError("invalid_input", "The fallback model for a role must be different from its primary model.");
-        }
-
-        const next: ModelRoleBinding = {
-          workspace: context.workspace,
-          role,
-          ...(nextModel ? { model: nextModel } : {}),
-          ...(nextFallback ? { fallback: nextFallback } : {}),
-          ...(nextReasoningEffort ? { reasoningEffort: nextReasoningEffort } : {}),
-          version: currentVersion + 1,
-          updatedBy: context.actor.id,
-          updatedAt: now(),
-        };
-        await store.putRole(next);
-
-        // When Main model (chat) switches while Images in (vision) was folded into it with a redundant binding,
-        // clear the redundant vision binding if the new Main model also supports images-in so vision switches cleanly.
-        if (
-          role === "chat"
-          && visionBefore.hidden
-          && ownVisionBefore?.model
-          && same(ownVisionBefore.model, chatBefore.model)
-          && !ownVisionBefore.fallback
-        ) {
-          const nextEntry = validatedPrimary ?? (nextModel ? usableEntry(nextModel, snapBefore) : undefined);
-          if (nextEntry && serves(nextEntry, "vision")) {
-            await store.removeRole(context.workspace, "vision");
-          }
-        }
-
-        // Compute enabled uses following this role across pre- and post-update mappings so newly-broken folded
-        // vision uses are also included when Main model changes from vision-capable to text-only.
-        const [snapAfter, useList, featureList] = await Promise.all([
-          loadSnapshot(context.workspace, store),
-          store.uses(context.workspace),
-          store.features(context.workspace),
+      async (_input, context) => {
+        await requireAdmin(context);
+        const since = now() - USAGE_DAYS * 86_400_000;
+        const [snap, useList, featureList, usageSummary] = await Promise.all([
+          loadSnapshot(context.workspace),
+          repository.uses(context.workspace),
+          repository.features(context.workspace),
+          repository.usageSummaryByUse(context.workspace, since),
         ]);
         const useMap = new Map(useList.map((entry) => [entry.use, entry]));
         const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
-        const affected: string[] = [];
-        for (const declared of [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id))) {
-          if (!useMappedToRole(declared, role, snapBefore) && !useMappedToRole(declared, role, snapAfter)) continue;
+        const roles = await Promise.all(
+          modelRoleOrder.map((role) => buildRoleView(context, role, snap, useMap, featureMap, usageSummary)),
+        );
+        const suggestions = await setupSuggestions(context.workspace, snap);
+        return {
+          roles: roles.map((role) => {
+            const suggestion = suggestions[role.role];
+            if (!suggestion || role.model || role.version || role.fallback) return role;
+            return { ...role, suggestion };
+          }),
+        };
+      },
+    ),
+
+    capability<{ role: ModelKind }>(
+      {
+        ...look,
+        id: "models.role.get",
+        acts: [{ act: "read", resource: "models.use" }],
+        description:
+          "Reads one named AI model role for the caller's organization, including its current primary model, fallback model, following features, explicit overrides with who set them and why, and 30-day estimated spend.",
+        input: {
+          type: "object",
+          required: ["role"],
+          additionalProperties: false,
+          properties: {
+            role: {
+              enum: [...modelKinds],
+              description:
+                "The model role kind (chat, fast, vision, embedding, transcription, speech, image, translation).",
+            },
+          },
+        },
+        output: roleViewSchema,
+      },
+      async ({ role }, context) => {
+        await requireAdmin(context);
+        const since = now() - USAGE_DAYS * 86_400_000;
+        const [snap, useList, featureList, usageSummary] = await Promise.all([
+          loadSnapshot(context.workspace),
+          repository.uses(context.workspace),
+          repository.features(context.workspace),
+          repository.usageSummaryByUse(context.workspace, since),
+        ]);
+        const useMap = new Map(useList.map((entry) => [entry.use, entry]));
+        const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
+        return buildRoleView(context, role, snap, useMap, featureMap, usageSummary);
+      },
+    ),
+
+    capability<{ role: ModelKind; model?: ModelRef | null; fallback?: ModelRef | null }>(
+      {
+        ...look,
+        id: "models.role.preview",
+        acts: [{ act: "read", resource: "models.use" }],
+        description:
+          "Previews the impact of changing a model role before saving: lists every enabled feature and use that follows the role, counts explicit overrides that remain unaffected, and estimates the 30-day cost change from the last 30 days of recorded model usage.",
+        input: {
+          type: "object",
+          required: ["role"],
+          additionalProperties: false,
+          properties: {
+            role: { enum: [...modelKinds], description: "The model role kind to preview." },
+            model: {
+              oneOf: [refSchema, { type: "null" }],
+              description: "Candidate new primary model for the role, or null to unset.",
+            },
+            fallback: {
+              oneOf: [refSchema, { type: "null" }],
+              description: "Optional candidate fallback model for the role, or null to clear.",
+            },
+          },
+        },
+        output: previewSchema,
+      },
+      async (input, context) => {
+        await requireAdmin(context);
+        const { role } = input;
+        const allowedModels = await allowedModelsFor(context.workspace);
+        const candidateModelEntry = input.model
+          ? await requireValidModelForRole(input.model, role, allowedModels)
+          : undefined;
+        if (input.fallback) await requireValidModelForRole(input.fallback, role, allowedModels);
+
+        const since = now() - USAGE_DAYS * 86_400_000;
+        const [snap, useList, featureList, usageSummary] = await Promise.all([
+          loadSnapshot(context.workspace),
+          repository.uses(context.workspace),
+          repository.features(context.workspace),
+          repository.usageSummaryByUse(context.workspace, since),
+        ]);
+        const effective = computeEffectiveRole(role, snap);
+        const proposedModel = input.model !== undefined ? (input.model ?? undefined) : effective.model;
+        const proposedFallback = input.fallback !== undefined ? (input.fallback ?? undefined) : effective.fallback;
+        const proposedEntry =
+          candidateModelEntry ?? (proposedModel ? snap.models.get(modelKey(proposedModel)) : undefined);
+
+        const useMap = new Map(useList.map((entry) => [entry.use, entry]));
+        const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
+        const affectedByFeature = new Map<string, { feature: string; name: string; uses: string[] }>();
+        const affectedUses: Array<{
+          use: string;
+          label: string;
+          feature?: string;
+          calls30d: number;
+          currentCost30dMicros: number;
+          projectedCost30dMicros?: number;
+        }> = [];
+        const unaffectedOverrides: Array<{ use: string; label: string; model: ModelRef; overrideReason?: string }> = [];
+
+        let currentCost30dMicros = 0;
+        let projectedCost30dMicros = 0;
+        const priceAvailable = proposedModel === undefined || Boolean(proposedEntry?.price);
+
+        const sortedUses = [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id));
+        for (const declared of sortedUses) {
+          if (!mapsToRole(declared, role, snap)) continue;
           const id = declared.declaration.id;
           const setting = useMap.get(id);
           const feat = featureByUse.get(id);
           const featEnabled = feat ? Boolean(featureMap.get(feat.declaration.id)?.enabled) : true;
-          if (featEnabled && setting?.enabled !== false && setting?.followsRole) affected.push(id);
+          if (!featEnabled || setting?.enabled === false) continue;
+
+          if (setting && !setting.followsRole && setting.model) {
+            if (declared.declaration.kind === role) {
+              unaffectedOverrides.push({
+                use: id,
+                label: declared.declaration.label,
+                model: setting.model,
+                ...(setting.overrideReason ? { overrideReason: setting.overrideReason } : {}),
+              });
+            }
+            continue;
+          }
+
+          if (!setting?.followsRole) continue;
+
+          const summary = usageSummary[id] ?? { calls: 0, costMicros: 0, inputTokens: 0, outputTokens: 0 };
+          const useCurrent = summary.costMicros;
+          currentCost30dMicros += useCurrent;
+          let useProjected: number | undefined;
+          if (proposedModel === undefined) {
+            useProjected = 0;
+            projectedCost30dMicros += 0;
+          } else if (proposedEntry?.price) {
+            useProjected = Math.round(
+              summary.inputTokens * proposedEntry.price.input + summary.outputTokens * proposedEntry.price.output,
+            );
+            projectedCost30dMicros += useProjected;
+          }
+
+          affectedUses.push({
+            use: id,
+            label: declared.declaration.label,
+            ...(feat ? { feature: feat.declaration.id } : {}),
+            calls30d: summary.calls,
+            currentCost30dMicros: useCurrent,
+            ...(useProjected !== undefined ? { projectedCost30dMicros: useProjected } : {}),
+          });
+          if (feat) {
+            const entry = affectedByFeature.get(feat.declaration.id) ?? {
+              feature: feat.declaration.id,
+              name: featureTranslation(feat.declaration, context)?.name ?? feat.declaration.name,
+              uses: [],
+            };
+            entry.uses.push(id);
+            affectedByFeature.set(feat.declaration.id, entry);
+          }
         }
 
-        const fields = [
-          ...(input.model !== undefined ? ["model"] : []),
-          ...(input.fallback !== undefined ? ["fallback"] : []),
-          ...(input.reasoningEffort !== undefined ? ["reasoningEffort"] : []),
-        ];
-        if (!fields.length) fields.push("role");
-        await events?.publish(
-          context,
-          "models.use.changed",
-          { role, kind: role, affectedUses: affected, fields },
-          { subject: `role:${role}` },
-        );
-        return affected;
-      });
+        const affectedFeatures = [...affectedByFeature.values()].sort((a, b) => a.feature.localeCompare(b.feature));
+        return {
+          role,
+          name: MODEL_ROLE_META[role].name,
+          ...(effective.model ? { currentModel: effective.model } : {}),
+          ...(effective.fallback ? { currentFallback: effective.fallback } : {}),
+          ...(proposedModel ? { proposedModel } : {}),
+          ...(proposedFallback ? { proposedFallback } : {}),
+          affectedFeatureCount: affectedFeatures.length,
+          affectedUseCount: affectedUses.length,
+          affectedFeatures,
+          affectedUses,
+          unaffectedOverrideCount: unaffectedOverrides.length,
+          unaffectedOverrides,
+          currentCost30dMicros,
+          ...(priceAvailable
+            ? { projectedCost30dMicros, estimatedDeltaMicros: projectedCost30dMicros - currentCost30dMicros }
+            : {}),
+          priceAvailable,
+        };
+      },
+    ),
 
-      const since = now() - USAGE_DAYS * 86_400_000;
-      const [snap, useList, featureList, usageSummary] = await Promise.all([
-        loadSnapshot(context.workspace),
-        repository.uses(context.workspace),
-        repository.features(context.workspace),
-        repository.usageSummaryByUse(context.workspace, since),
-      ]);
-      const useMap = new Map(useList.map((entry) => [entry.use, entry]));
-      const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
-      const view = await buildRoleView(context, role, snap, useMap, featureMap, usageSummary);
-      return { ...view, affectedUses };
-    }),
+    capability<{
+      role: ModelKind;
+      expectedVersion?: number;
+      model?: ModelRef | null;
+      fallback?: ModelRef | null;
+      reasoningEffort?: ReasoningEffort | null;
+    }>(
+      {
+        ...change,
+        id: "models.role.update",
+        acts: [{ act: "edit", resource: "models.use" }],
+        description:
+          "Updates an organization's primary model, optional fallback model, and optional reasoning effort for one of the eight named model roles in a single act. Every enabled AI feature use following that role immediately resolves to the new model, explicit overrides stay untouched, no off feature is turned on, and one audit record and one models.use.changed event are emitted.",
+        input: {
+          type: "object",
+          required: ["role"],
+          additionalProperties: false,
+          properties: {
+            role: { enum: [...modelKinds], description: "The model role kind to update." },
+            expectedVersion: {
+              type: "integer",
+              minimum: 0,
+              description: "Optional version read from models.role.list or models.role.get (0 before first org save).",
+            },
+            model: {
+              oneOf: [refSchema, { type: "null" }],
+              description: "New primary model for this role, or null to unset.",
+            },
+            fallback: {
+              oneOf: [refSchema, { type: "null" }],
+              description: "New fallback model inherited by following uses, or null to clear.",
+            },
+            reasoningEffort: {
+              oneOf: [{ enum: [...reasoningEfforts] }, { type: "null" }],
+              description:
+                "Optional reasoning effort level for reasoning-capable models (off, low, medium, high), or null to clear.",
+            },
+          },
+        },
+        output: roleViewSchema,
+      },
+      async (input, context) => {
+        await requireAdmin(context);
+        const { role } = input;
+        if (
+          input.reasoningEffort !== undefined &&
+          input.reasoningEffort !== null &&
+          !isReasoningEffort(input.reasoningEffort)
+        ) {
+          throw new WorkspaceError("invalid_input", `Unsupported reasoning effort: ${String(input.reasoningEffort)}.`);
+        }
+        const allowedModels = await allowedModelsFor(context.workspace);
+
+        const affectedUses = await repository.atomically(async (store) => {
+          const validatedPrimary = input.model
+            ? await requireValidModelForRole(input.model, role, allowedModels, store)
+            : undefined;
+          if (input.fallback) await requireValidModelForRole(input.fallback, role, allowedModels, store);
+
+          const snapBefore = await loadSnapshot(context.workspace, store);
+          const visionBefore = computeEffectiveRole("vision", snapBefore);
+          const chatBefore = computeEffectiveRole("chat", snapBefore);
+          const ownVisionBefore = snapBefore.bindings.get("vision");
+
+          const current = snapBefore.bindings.get(role);
+          const currentVersion = current?.version ?? 0;
+          if (input.expectedVersion !== undefined && currentVersion !== input.expectedVersion) {
+            throw new WorkspaceError(
+              "conflict",
+              `${MODEL_ROLE_META[role].name} was changed by someone else since it was read (version ${currentVersion}, read at ${input.expectedVersion}). Read it again before saving.`,
+            );
+          }
+          const defaultModel = snapBefore.defaults.get(role)?.model;
+          const nextModel =
+            input.model !== undefined ? (input.model ?? undefined) : current ? current.model : defaultModel;
+          const nextFallback = input.fallback !== undefined ? (input.fallback ?? undefined) : current?.fallback;
+          const nextReasoningEffort =
+            input.reasoningEffort !== undefined ? (input.reasoningEffort ?? undefined) : current?.reasoningEffort;
+
+          if (nextModel && nextFallback && same(nextModel, nextFallback)) {
+            throw new WorkspaceError(
+              "invalid_input",
+              "The fallback model for a role must be different from its primary model.",
+            );
+          }
+
+          const next: ModelRoleBinding = {
+            workspace: context.workspace,
+            role,
+            ...(nextModel ? { model: nextModel } : {}),
+            ...(nextFallback ? { fallback: nextFallback } : {}),
+            ...(nextReasoningEffort ? { reasoningEffort: nextReasoningEffort } : {}),
+            version: currentVersion + 1,
+            updatedBy: context.actor.id,
+            updatedAt: now(),
+          };
+          await store.putRole(next);
+
+          // When Main model (chat) switches while Images in (vision) was folded into it with a redundant binding,
+          // clear the redundant vision binding if the new Main model also supports images-in so vision switches cleanly.
+          if (
+            role === "chat" &&
+            visionBefore.hidden &&
+            ownVisionBefore?.model &&
+            same(ownVisionBefore.model, chatBefore.model) &&
+            !ownVisionBefore.fallback
+          ) {
+            const nextEntry = validatedPrimary ?? (nextModel ? usableEntry(nextModel, snapBefore) : undefined);
+            if (nextEntry && serves(nextEntry, "vision")) {
+              await store.removeRole(context.workspace, "vision");
+            }
+          }
+
+          // Compute enabled uses following this role across pre- and post-update mappings so newly-broken folded
+          // vision uses are also included when Main model changes from vision-capable to text-only.
+          const [snapAfter, useList, featureList] = await Promise.all([
+            loadSnapshot(context.workspace, store),
+            store.uses(context.workspace),
+            store.features(context.workspace),
+          ]);
+          const useMap = new Map(useList.map((entry) => [entry.use, entry]));
+          const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
+          const affected: string[] = [];
+          for (const declared of [...uses.values()].sort((a, b) => a.declaration.id.localeCompare(b.declaration.id))) {
+            if (!mapsToRole(declared, role, snapBefore) && !mapsToRole(declared, role, snapAfter)) continue;
+            const id = declared.declaration.id;
+            const setting = useMap.get(id);
+            const feat = featureByUse.get(id);
+            const featEnabled = feat ? Boolean(featureMap.get(feat.declaration.id)?.enabled) : true;
+            if (featEnabled && setting?.enabled !== false && setting?.followsRole) affected.push(id);
+          }
+
+          const fields = [
+            ...(input.model !== undefined ? ["model"] : []),
+            ...(input.fallback !== undefined ? ["fallback"] : []),
+            ...(input.reasoningEffort !== undefined ? ["reasoningEffort"] : []),
+          ];
+          if (!fields.length) fields.push("role");
+          await events?.publish(
+            context,
+            "models.use.changed",
+            { role, kind: role, affectedUses: affected, fields },
+            { subject: `role:${role}` },
+          );
+          return affected;
+        });
+
+        const since = now() - USAGE_DAYS * 86_400_000;
+        const [snap, useList, featureList, usageSummary] = await Promise.all([
+          loadSnapshot(context.workspace),
+          repository.uses(context.workspace),
+          repository.features(context.workspace),
+          repository.usageSummaryByUse(context.workspace, since),
+        ]);
+        const useMap = new Map(useList.map((entry) => [entry.use, entry]));
+        const featureMap = new Map(featureList.map((entry) => [entry.feature, entry]));
+        const view = await buildRoleView(context, role, snap, useMap, featureMap, usageSummary);
+        return { ...view, affectedUses };
+      },
+    ),
   ];
 
   const port: ModelRolesPort = {

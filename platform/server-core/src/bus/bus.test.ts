@@ -8,7 +8,9 @@ import { createCache, createNotices } from "./notices.ts";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 10));
 /** Waits, at most a second, until what is expected has been heard: on a loaded machine 10 ms is not always enough. */
-const heardAll = async (done: () => boolean) => { for (let tries = 0; tries < 100 && !done(); tries++) await settle(); };
+const heardAll = async (done: () => boolean) => {
+  for (let tries = 0; tries < 100 && !done(); tries++) await settle();
+};
 
 test("a message published reaches every machine subscribed to its channel, the publisher's included, and no other channel", async () => {
   const network = createBusNetwork();
@@ -56,13 +58,20 @@ test("CL-06: a bus that is down refuses what may not begin without it with a ret
 
   network.stop();
   assert.equal(first.state(), "down");
-  assert.throws(() => first.ready(), (error: unknown) => {
-    assert.ok(isWorkspaceError(error));
-    assert.equal(error.code, "unavailable");
-    assert.deepEqual([error.toBody().retryable, error.toBody().retryAfter], [true, BUS_RETRY_SECONDS]);
-    return true;
-  });
-  assert.equal(await first.publish("notes", "lost"), false, "a message is a hint: publishing while down says it did not leave, and throws nothing");
+  assert.throws(
+    () => first.ready(),
+    (error: unknown) => {
+      assert.ok(isWorkspaceError(error));
+      assert.equal(error.code, "unavailable");
+      assert.deepEqual([error.toBody().retryable, error.toBody().retryAfter], [true, BUS_RETRY_SECONDS]);
+      return true;
+    },
+  );
+  assert.equal(
+    await first.publish("notes", "lost"),
+    false,
+    "a message is a hint: publishing while down says it did not leave, and throws nothing",
+  );
   await assert.rejects(first.presence.put("room", "ada", "here", 1000), /not answering/);
   await assert.rejects(first.once.take("ticket"), /not answering/);
 
@@ -81,12 +90,25 @@ test("presence expires unless it is put again, and is the same seen from every m
   const [first, second] = [network.connect(), network.connect()];
   await first.presence.put("sheet-1", "ada", "first", 30_000);
   await second.presence.put("sheet-1", "grace", "second", 10_000);
-  assert.deepEqual((await second.presence.list("sheet-1")).map(({ member, value }) => [member, value]), [["ada", "first"], ["grace", "second"]]);
+  assert.deepEqual(
+    (await second.presence.list("sheet-1")).map(({ member, value }) => [member, value]),
+    [
+      ["ada", "first"],
+      ["grace", "second"],
+    ],
+  );
   clock = 15_000;
-  assert.deepEqual((await first.presence.list("sheet-1")).map(({ member }) => member), ["ada"], "grace did not say she was still there");
+  assert.deepEqual(
+    (await first.presence.list("sheet-1")).map(({ member }) => member),
+    ["ada"],
+    "grace did not say she was still there",
+  );
   await first.presence.put("sheet-1", "ada", "first", 30_000);
   clock = 40_000;
-  assert.deepEqual((await first.presence.list("sheet-1")).map(({ member, expiresAt }) => [member, expiresAt]), [["ada", 45_000]]);
+  assert.deepEqual(
+    (await first.presence.list("sheet-1")).map(({ member, expiresAt }) => [member, expiresAt]),
+    [["ada", 45_000]],
+  );
   await second.presence.remove("sheet-1", "ada");
   assert.deepEqual(await first.presence.list("sheet-1"), []);
 });
@@ -108,7 +130,15 @@ test("a notice drops a cached copy on every machine: at once on the one that mad
   const reads: string[] = [];
   const machine = (name: string) => {
     const notices = createNotices(network.connect(), { node: name });
-    const cache = createCache({ notices, topic: "notes", ttlMs: 60_000, load: async (key) => { reads.push(`${name} ${key}`); return store.get(key); } });
+    const cache = createCache({
+      notices,
+      topic: "notes",
+      ttlMs: 60_000,
+      load: async (key) => {
+        reads.push(`${name} ${key}`);
+        return store.get(key);
+      },
+    });
     return { notices, cache };
   };
   const [first, second] = [machine("first"), machine("second")];
@@ -132,7 +162,15 @@ test("while the bus is down a cache keeps nothing, and when it is back every cop
   const notices = createNotices(network.connect(), { node: "first" });
   let value = 1;
   let reads = 0;
-  const cache = createCache({ notices, topic: "notes", ttlMs: 60_000, load: async () => { reads++; return value; } });
+  const cache = createCache({
+    notices,
+    topic: "notes",
+    ttlMs: 60_000,
+    load: async () => {
+      reads++;
+      return value;
+    },
+  });
   await cache.get("acme");
   network.stop();
   value = 2;
@@ -153,8 +191,15 @@ test("a copy runs out by itself, so a lost notice only delays a change; a read u
   let value = 1;
   let gate: Promise<void> | undefined;
   const cache = createCache({
-    notices, topic: "notes", ttlMs: 5_000, now: () => clock,
-    load: async () => { const seen = value; await gate; return seen; },
+    notices,
+    topic: "notes",
+    ttlMs: 5_000,
+    now: () => clock,
+    load: async () => {
+      const seen = value;
+      await gate;
+      return seen;
+    },
   });
   await cache.get("acme");
   value = 2;
@@ -164,7 +209,9 @@ test("a copy runs out by itself, so a lost notice only delays a change; a read u
 
   value = 3;
   let open = () => {};
-  gate = new Promise<void>((resolve) => { open = resolve; });
+  gate = new Promise<void>((resolve) => {
+    open = resolve;
+  });
   const under = cache.get("other");
   notices.notify("notes", "other");
   open();

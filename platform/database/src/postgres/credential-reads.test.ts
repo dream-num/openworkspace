@@ -5,25 +5,39 @@ import { credentialReads, primaryBatch } from "./credential-reads.ts";
 import type { Queryable } from "./database.ts";
 
 test("primary reads bound the sum of page sizes and keep a caller's snapshot together", async () => {
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
-  const lookup = primaryBatch(primary, async (_on, _partition, sizes: number[]) => sizes, size => size);
-  const pages = await Promise.all([100, 100, 20, 10, 118, 1].map(size => lookup(primary, "", size)));
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
+  const lookup = primaryBatch(
+    primary,
+    async (_on, _partition, sizes: number[]) => sizes,
+    (size) => size,
+  );
+  const pages = await Promise.all([100, 100, 20, 10, 118, 1].map((size) => lookup(primary, "", size)));
   assert.deepEqual(pages, [[100, 20], [100, 20], [100, 20], [10, 118], [10, 118], [1]]);
 });
 
 test("only simultaneous primary credential reads in the same partition share a statement", async () => {
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const transaction = { ...primary };
   const calls: [Queryable, string, string[]][] = [];
   let release!: () => void;
-  const hold = new Promise<void>(resolve => { release = resolve; });
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const lookup = credentialReads(primary, async (on, partition, keys) => {
     calls.push([on, partition, keys]);
     if (calls.length === 1) await hold;
-    return new Map(keys.map(key => [key, partition + key]));
+    return new Map(keys.map((key) => [key, partition + key]));
   });
   await checkingLiveCredentials.run(true, async () => {
-    const first = Promise.all(["a", "b", "a"].map(key => lookup(primary, "one", key)));
+    const first = Promise.all(["a", "b", "a"].map((key) => lookup(primary, "one", key)));
     await Promise.resolve();
     const next = await Promise.all([lookup(primary, "one", "a"), lookup(primary, "two", "a")]);
     release();
@@ -32,39 +46,62 @@ test("only simultaneous primary credential reads in the same partition share a s
     await Promise.all([lookup(transaction, "one", "a"), lookup(transaction, "one", "b")]);
   });
   await Promise.all([lookup(primary, "one", "a"), lookup(primary, "one", "b")]);
-  assert.deepEqual(calls.map(([on, partition, keys]) => [on === primary, partition, keys]), [
-    [true, "one", ["a", "b"]], [true, "one", ["a"]], [true, "two", ["a"]],
-    [false, "one", ["a"]], [false, "one", ["b"]], [true, "one", ["a", "b"]],
-  ]);
+  assert.deepEqual(
+    calls.map(([on, partition, keys]) => [on === primary, partition, keys]),
+    [
+      [true, "one", ["a", "b"]],
+      [true, "one", ["a"]],
+      [true, "two", ["a"]],
+      [false, "one", ["a"]],
+      [false, "one", ["b"]],
+      [true, "one", ["a", "b"]],
+    ],
+  );
 });
 
 test("RT1: Live credentials combine two pages per lane without joining a different lane or transaction", async () => {
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const transaction = { ...primary };
   const queries: string[][] = [];
   const lookup = credentialReads(primary, async (on, _, keys) => {
     queries.push([on === primary ? "primary" : "transaction", ...keys]);
-    return new Map(keys.map(key => [key, key]));
+    return new Map(keys.map((key) => [key, key]));
   });
   const background = checkingLiveCredentials.run("refresh", () =>
-    Promise.all(Array.from({ length: 257 }, (_, i) => lookup(primary, "web", String(i)))));
+    Promise.all(Array.from({ length: 257 }, (_, i) => lookup(primary, "web", String(i)))),
+  );
   const foreground = checkingLiveCredentials.run("delivery", () =>
-    Promise.all([lookup(primary, "web", "0"), lookup(primary, "web", "0"), lookup(transaction, "web", "1")]));
+    Promise.all([lookup(primary, "web", "0"), lookup(primary, "web", "0"), lookup(transaction, "web", "1")]),
+  );
   const ordinary = lookup(primary, "web", "0");
   assert.equal((await background).length, 257);
   assert.deepEqual(await foreground, ["0", "0", "1"]);
   assert.equal(await ordinary, "0");
-  assert.deepEqual(queries.map(q => q.length - 1).sort((a, b) => a - b), [1, 1, 1, 1, 256]);
-  assert.equal(queries.filter(q => q[1] === "0").length, 3);
-  assert.deepEqual(queries.find(q => q[0] === "transaction"), ["transaction", "1"]);
+  assert.deepEqual(
+    queries.map((q) => q.length - 1).sort((a, b) => a - b),
+    [1, 1, 1, 1, 256],
+  );
+  assert.equal(queries.filter((q) => q[1] === "0").length, 3);
+  assert.deepEqual(
+    queries.find((q) => q[0] === "transaction"),
+    ["transaction", "1"],
+  );
 });
 
 test("RT1: partial dedicated checks can join across microtasks even on a quiet primary", async () => {
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const batches: string[][] = [];
   const read = credentialReads(primary, async (_on, _partition, keys) => {
     batches.push(keys);
-    return new Map(keys.map(key => [key, key]));
+    return new Map(keys.map((key) => [key, key]));
   });
   await checkingLiveCredentials.run("delivery", async () => {
     const first = read(primary, "web", "a");
@@ -76,20 +113,28 @@ test("RT1: partial dedicated checks can join across microtasks even on a quiet p
 });
 
 test("RT1: concurrent HTTP reads share one bounded statement and never an in-flight result", async () => {
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const sizes: number[] = [];
   let notify!: () => void;
   let release!: () => void;
-  const started = new Promise<void>(resolve => { notify = resolve; });
-  const resume = new Promise<void>(resolve => { release = resolve; });
+  const started = new Promise<void>((resolve) => {
+    notify = resolve;
+  });
+  const resume = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const lookup = credentialReads(primary, async (_on, partition, keys) => {
     sizes.push(keys.length);
     if (sizes.length === 1) {
       notify();
       await resume;
-      return new Map(keys.map(key => [key, "before"]));
+      return new Map(keys.map((key) => [key, "before"]));
     }
-    return new Map(keys.map(key => [key, partition]));
+    return new Map(keys.map((key) => [key, partition]));
   });
   const first = Promise.all(Array.from({ length: 129 }, (_, i) => lookup(primary, "after", String(i))));
   await started;
@@ -105,12 +150,20 @@ test("RT1: concurrent HTTP reads share one bounded statement and never an in-fli
 });
 
 test("RT1: a failed primary snapshot cannot poison the next group", async () => {
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const calls: string[][] = [];
   let notify!: () => void;
   let release!: () => void;
-  const started = new Promise<void>(resolve => { notify = resolve; });
-  const previous = new Promise<void>(resolve => { release = resolve; });
+  const started = new Promise<void>((resolve) => {
+    notify = resolve;
+  });
+  const previous = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const lookup = credentialReads(primary, async (_on, partition, keys) => {
     calls.push(keys);
     if (calls.length === 1) {
@@ -118,22 +171,28 @@ test("RT1: a failed primary snapshot cannot poison the next group", async () => 
       await previous;
       throw new Error("First read failed");
     }
-    return new Map(keys.map(key => [key, partition]));
+    return new Map(keys.map((key) => [key, partition]));
   });
   const failed = assert.rejects(lookup(primary, "one", "a"), /First read failed/);
   await started;
-  const next = Promise.all(["a", "b", "a"].map(key => lookup(primary, "one", key)));
+  const next = Promise.all(["a", "b", "a"].map((key) => lookup(primary, "one", key)));
   release();
   await failed;
   assert.deepEqual(await next, ["one", "one", "one"]);
   assert.deepEqual(calls, [["a"], ["a", "b"]]);
 });
 
-test("RT1: a slow partition groups the next wave without reusing a started read", async context => {
+test("RT1: a slow partition groups the next wave without reusing a started read", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   let release!: () => void;
-  const blocked = new Promise<void>(resolve => { release = resolve; });
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   const started: string[][] = [];
   const read = primaryBatch(primary, async (_on, _partition, keys: string[]) => {
     started.push(keys);
@@ -141,7 +200,7 @@ test("RT1: a slow partition groups the next wave without reusing a started read"
     return keys;
   });
   const first = read(primary, "workspace", "a");
-  await new Promise<void>(resolve => setImmediate(resolve));
+  await new Promise<void>((resolve) => setImmediate(resolve));
   const next = read(primary, "workspace", "a");
   assert.deepEqual(await read(primary, "other", "b"), ["b"]);
   const joined = read(primary, "workspace", "c");
@@ -154,17 +213,23 @@ test("RT1: a slow partition groups the next wave without reusing a started read"
   assert.deepEqual(await read(primary, "workspace", "d"), ["d"]);
 });
 
-test("RT1: Live credentials under contention join the next primary lookup, never an earlier proof", async context => {
+test("RT1: Live credentials under contention join the next primary lookup, never an earlier proof", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const calls: string[][] = [];
   let resume!: () => void;
-  const held = new Promise<void>(resolve => { resume = resolve; });
+  const held = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
   const read = credentialReads(primary, async (_on, _partition, keys) => {
     calls.push(keys);
     const first = calls.length === 1;
     if (first) await held;
-    return new Map(keys.map(key => [key, first]));
+    return new Map(keys.map((key) => [key, first]));
   });
   await checkingLiveCredentials.run(true, async () => {
     const first = read(primary, "web", "a");
@@ -183,10 +248,15 @@ test("RT1: Live credentials under contention join the next primary lookup, never
   });
 });
 
-test("RT1: waiting writers give a small Live shard a collection window before its first checkout", async context => {
+test("RT1: waiting writers give a small Live shard a collection window before its first checkout", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
   let waiting = true;
-  const primary: Queryable = { query() { throw new Error("Unexpected SQL"); }, congested: () => waiting };
+  const primary: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+    congested: () => waiting,
+  };
   const pages: string[][] = [];
   const read = primaryBatch(primary, async (_on, _partition, keys: string[]) => {
     pages.push(keys);
@@ -206,18 +276,25 @@ test("RT1: waiting writers give a small Live shard a collection window before it
   });
 });
 
-test("RT1: a busy pool combines polls, flushes full pages and leaves a second pool independent", async context => {
+test("RT1: a busy pool combines polls, flushes full pages and leaves a second pool independent", async (context) => {
   context.mock.timers.enable({ apis: ["setTimeout"] });
-  const busy: Queryable = { query() { throw new Error("Unexpected SQL"); } };
+  const busy: Queryable = {
+    query() {
+      throw new Error("Unexpected SQL");
+    },
+  };
   const idle = { ...busy };
   let resume!: () => void;
-  const held = new Promise<void>(resolve => { resume = resolve; });
-  const started: string[][] = [];
-  const load = (primary: Queryable) => primaryBatch(primary, async (_on, partition, keys: string[]) => {
-    if (partition === "held") await held;
-    else started.push(keys);
-    return keys;
+  const held = new Promise<void>((resolve) => {
+    resume = resolve;
   });
+  const started: string[][] = [];
+  const load = (primary: Queryable) =>
+    primaryBatch(primary, async (_on, partition, keys: string[]) => {
+      if (partition === "held") await held;
+      else started.push(keys);
+      return keys;
+    });
   const blockers = Array.from({ length: 8 }, () => load(busy)(busy, "held", "input"));
   const read = load(busy);
   const first = read(busy, "workspace", "a");

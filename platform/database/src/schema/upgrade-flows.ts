@@ -15,9 +15,12 @@ export const w7DocumentInserts = (where: string) => [
 function upgrade(postgres: boolean) {
   const obj = postgres ? "jsonb_build_object" : "json_object";
   const ownerId = postgres ? "(owner::jsonb ->> 'id')" : "json_extract(owner, '$.id')";
-  const actorField = (field: string) => postgres ? `t.actor::jsonb ->> '${field}'` : `json_extract(t.actor, '$.${field}')`;
+  const actorField = (field: string) =>
+    postgres ? `t.actor::jsonb ->> '${field}'` : `json_extract(t.actor, '$.${field}')`;
   const taskActor = `CAST(${obj}('id', ${actorField("id")}, 'name', ${actorField("name")}) AS TEXT)`;
-  const data = postgres ? "COALESCE(starter::jsonb -> 'where', '{}'::jsonb)" : "json(COALESCE(json_extract(starter, '$.where'), '{}'))";
+  const data = postgres
+    ? "COALESCE(starter::jsonb -> 'where', '{}'::jsonb)"
+    : "json(COALESCE(json_extract(starter, '$.where'), '{}'))";
   const tasks = postgres
     ? `(SELECT jsonb_agg(jsonb_build_object('step' || n, jsonb_build_object('call', (value->>'capability') || ':1@default', 'with', value->'input')) ORDER BY n)
         FROM jsonb_array_elements(steps::jsonb) WITH ORDINALITY AS step(value,n))`
@@ -60,5 +63,8 @@ function upgrade(postgres: boolean) {
 }
 
 export const w7FlowUpgrade: Migration = {
-  id: 71, name: "carry W7 flows, revisions and run history into Drive", sqlite: upgrade(false), postgres: upgrade(true),
+  id: 71,
+  name: "carry W7 flows, revisions and run history into Drive",
+  sqlite: upgrade(false),
+  postgres: upgrade(true),
 };

@@ -1,8 +1,14 @@
 export default {
-  back: "Back to top", unit: "km", empty: "No matching service. Try another search.", routes: ["Bike", "Bus", "Train"],
+  back: "Back to top",
+  unit: "km",
+  empty: "No matching service. Try another search.",
+  routes: ["Bike", "Bus", "Train"],
   services: {
-    name: "Grove", title: "How can we help?", intro: "Employee services",
-    more: "Find a service", action: "Ask the team",
+    name: "Grove",
+    title: "How can we help?",
+    intro: "Employee services",
+    more: "Find a service",
+    action: "Ask the team",
     items: [
       ["Getting started", "Pick up a badge at reception, then meet your onboarding partner in the library at ten."],
       ["Travel", "Send your destination, dates and project code before booking a trip."],
@@ -11,8 +17,11 @@ export default {
     ],
   },
   negative: {
-    name: "Field Notes", title: "Yun Shao", intro: "Portraits and street photography from Shanghai. I shoot on film and make small editions in the darkroom.",
-    more: "Print index", action: "Request a print",
+    name: "Field Notes",
+    title: "Yun Shao",
+    intro: "Portraits and street photography from Shanghai. I shoot on film and make small editions in the darkroom.",
+    more: "Print index",
+    action: "Request a print",
     items: [
       ["Burnt orange", "A portrait at the last open window of the old textiles market."],
       ["Weightless", "One piece of satin, a borrowed fan and a roll of black and white film."],
@@ -21,8 +30,11 @@ export default {
     ],
   },
   lightbox: {
-    name: "Studio Diary", title: "Mika Ray", intro: "An archive of movement, material and the people I work with.",
-    more: "View series", action: "Collaborate",
+    name: "Studio Diary",
+    title: "Mika Ray",
+    intro: "An archive of movement, material and the people I work with.",
+    more: "View series",
+    action: "Collaborate",
     items: [
       ["Gesture", "Three short studies made with a contemporary dance company during its summer residency."],
       ["Surface", "A series of still lifes about the way fabric catches light."],
@@ -30,26 +42,44 @@ export default {
     ],
   },
   type: {
-    name: "Visual designer", title: "JULE TAN", intro: "Identities, art direction and printed matter. Based in Taipei, working internationally.",
-    more: "Experience", action: "Get in touch",
+    name: "Visual designer",
+    title: "JULE TAN",
+    intro: "Identities, art direction and printed matter. Based in Taipei, working internationally.",
+    more: "Experience",
+    action: "Get in touch",
     items: [
-      ["Independent practice", "Since 2023 I have worked with independent publishers on books, visual identities and exhibition signage."],
+      [
+        "Independent practice",
+        "Since 2023 I have worked with independent publishers on books, visual identities and exhibition signage.",
+      ],
       ["Design office", "From 2019 to 2023 I led the visual design of annual reports and public campaigns."],
       ["Education", "I studied visual communication and worked in a letterpress shop on weekends."],
     ],
   },
   cinema: {
-    name: "Afterlight", title: "When the city sleeps", intro: "A night on the final ferry, seen through the eyes of its last passenger.",
-    more: "Production notes", action: "Book a screening",
+    name: "Afterlight",
+    title: "When the city sleeps",
+    intro: "A night on the final ferry, seen through the eyes of its last passenger.",
+    more: "Production notes",
+    action: "Book a screening",
     items: [
-      ["The crossing", "A twelve-minute short filmed on the last boat of the night. Available with English and Chinese subtitles."],
+      [
+        "The crossing",
+        "A twelve-minute short filmed on the last boat of the night. Available with English and Chinese subtitles.",
+      ],
       ["Sound", "The score is made from the engine, a metal gate and the bells along the river."],
-      ["Screenings", "Tell us about your venue and the date you have in mind. We can join for a discussion after the screening."],
+      [
+        "Screenings",
+        "Tell us about your venue and the date you have in mind. We can join for a discussion after the screening.",
+      ],
     ],
   },
   projects: {
-    name: "Estuary Office", title: "Places to gather", intro: "Three recent commissions for public spaces, from a gallery in a field to a reading room in the city.",
-    more: "Project index", action: "Discuss a site",
+    name: "Estuary Office",
+    title: "Places to gather",
+    intro: "Three recent commissions for public spaces, from a gallery in a field to a reading room in the city.",
+    more: "Project index",
+    action: "Discuss a site",
     items: [
       ["Field gallery", "Weathering steel marks the entrance to a gallery that opens onto native grassland."],
       ["Garden stair", "A curved oak balustrade draws visitors from the street into a public conservatory."],
@@ -57,17 +87,26 @@ export default {
     ],
   },
   advisor: {
-    name: "Spatial strategy", title: "Nora Wei", intro: "I help small cultural institutions turn existing buildings into welcoming public spaces.",
-    more: "How I work", action: "Arrange a call",
+    name: "Spatial strategy",
+    title: "Nora Wei",
+    intro: "I help small cultural institutions turn existing buildings into welcoming public spaces.",
+    more: "How I work",
+    action: "Arrange a call",
     items: [
-      ["Site walk", "We spend a morning walking the routes used by staff and visitors, then mark points of friction on a plan."],
+      [
+        "Site walk",
+        "We spend a morning walking the routes used by staff and visitors, then mark points of friction on a plan.",
+      ],
       ["Feasibility study", "Compare two layouts, with a cost range and an outline of what can stay."],
       ["Design review", "An independent review before tender, covering access, materials and long-term maintenance."],
     ],
   },
   tower: {
-    name: "Union Properties", title: "North Pier", intro: "Offices by the water, two blocks from the ferry terminal.",
-    more: "Building guide", action: "Schedule a visit",
+    name: "Union Properties",
+    title: "North Pier",
+    intro: "Offices by the water, two blocks from the ferry terminal.",
+    more: "Building guide",
+    action: "Schedule a visit",
     items: [
       ["Office floors", "Choose a furnished suite for eight or a full floor with its own meeting rooms."],
       ["Getting here", "The entrance faces the riverside promenade. Bicycle storage is beside the east lobby."],
@@ -75,8 +114,11 @@ export default {
     ],
   },
   mood: {
-    name: "Odd Pair", title: "Good things in print.", intro: "A two-person creative office for small brands, books and objects.",
-    more: "On our desk", action: "Send a brief",
+    name: "Odd Pair",
+    title: "Good things in print.",
+    intro: "A two-person creative office for small brands, books and objects.",
+    more: "On our desk",
+    action: "Send a brief",
     items: [
       ["Glass study", "We made a cobalt still life for the cover of a catalogue of handblown glass."],
       ["Spring edition", "An independent art journal pairs photographs from the coast with a short essay."],
@@ -84,8 +126,11 @@ export default {
     ],
   },
   crimson: {
-    name: "Form Bureau", title: "Rouge Studio", intro: "Independent art direction for fashion, culture and hospitality.",
-    more: "Our practice", action: "Start a project",
+    name: "Form Bureau",
+    title: "Rouge Studio",
+    intro: "Independent art direction for fashion, culture and hospitality.",
+    more: "Our practice",
+    action: "Start a project",
     items: [
       ["Identity", "A wordmark, colour palette and type system tested on signs, packaging and screens."],
       ["Campaign", "From casting to the final set of images, one creative team stays with the project."],
@@ -93,17 +138,26 @@ export default {
     ],
   },
   puppet: {
-    name: "Tuft Club", title: "Meet Pip!", intro: "We build tiny worlds and bring them to life, one frame at a time.",
-    more: "Behind the scenes", action: "Write to us",
+    name: "Tuft Club",
+    title: "Meet Pip!",
+    intro: "We build tiny worlds and bring them to life, one frame at a time.",
+    more: "Behind the scenes",
+    action: "Write to us",
     items: [
-      ["The puppet", "Pip is a curious alpaca. We dyed the wool with onion skins and knitted the jacket on tiny needles."],
+      [
+        "The puppet",
+        "Pip is a curious alpaca. We dyed the wool with onion skins and knitted the jacket on tiny needles.",
+      ],
       ["The set", "A table in the workshop became a hillside, covered in scraps of felt and bits of moss."],
       ["The shoot", "We make twelve poses for each second of film. Even a blink gets its own drawing."],
     ],
   },
   valley: {
-    name: "Meadow", title: "A lighter commute", intro: "Plan the weekly journey to work with your team. Compare routes and see how small changes add up.",
-    more: "Explore the planner", action: "Request access",
+    name: "Meadow",
+    title: "A lighter commute",
+    intro: "Plan the weekly journey to work with your team. Compare routes and see how small changes add up.",
+    more: "Explore the planner",
+    action: "Request access",
     items: [
       ["Choose a route", "Compare a direct bus, a bike ride and the train using the distance you travel."],
       ["Plan the week", "Set office days and coordinate shared rides without publishing your home address."],
@@ -111,17 +165,27 @@ export default {
     ],
   },
   blueprint: {
-    name: "Lattice", title: "Build with blocks.", intro: "Connect data sources, run a transform and send the result to your app. Each step has a test you can repeat.",
-    more: "Read the guide", action: "Talk to an engineer",
+    name: "Lattice",
+    title: "Build with blocks.",
+    intro:
+      "Connect data sources, run a transform and send the result to your app. Each step has a test you can repeat.",
+    more: "Read the guide",
+    action: "Talk to an engineer",
     items: [
       ["Connect", "Choose a read-only source. Try the sample dataset before connecting a production account."],
-      ["Transform", "Map incoming fields to the shape your application expects. Check the result against the example record."],
+      [
+        "Transform",
+        "Map incoming fields to the shape your application expects. Check the result against the example record.",
+      ],
       ["Deliver", "Set the destination and test one record. Enable scheduled runs when the preview matches."],
     ],
   },
   citrus: {
-    name: "Pomelo", title: "A shared desk for small teams", intro: "Keep the brief, the work and the feedback together from the first sketch to launch day.",
-    more: "See the workflow", action: "Join the pilot",
+    name: "Pomelo",
+    title: "A shared desk for small teams",
+    intro: "Keep the brief, the work and the feedback together from the first sketch to launch day.",
+    more: "See the workflow",
+    action: "Join the pilot",
     items: [
       ["Brief", "Collect the goal, deadline and references in a single page and invite your collaborators."],
       ["Review", "Leave feedback next to the draft. The owner can resolve comments and ask for another look."],
@@ -129,8 +193,11 @@ export default {
     ],
   },
   launch: {
-    name: "Relay", title: "One place to follow every release.", intro: "See what changed, which checks passed and who can approve a deployment.",
-    more: "Release guide", action: "Book a demo",
+    name: "Relay",
+    title: "One place to follow every release.",
+    intro: "See what changed, which checks passed and who can approve a deployment.",
+    more: "Release guide",
+    action: "Book a demo",
     items: [
       ["Build", "Each build links to the change that triggered it and records the version of the application."],
       ["Verify", "Review the test results for that version before moving it into staging."],

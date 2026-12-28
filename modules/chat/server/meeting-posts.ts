@@ -36,13 +36,19 @@ export function meetingConversationPosts(deps: {
 
   return {
     async canLink(context, conversation, thread) {
-      if (!await isOn(context.workspace)) return false;
+      if (!(await isOn(context.workspace))) return false;
       try {
         const { conversation: conv, member, role } = await chat.within(context, conversation);
         if (conv.deletedAt || conv.encrypted || role === "guest") return false;
         if (thread) {
           const root = await repository.message(context.workspace, thread);
-          if (!root || root.conversation !== conversation || root.thread || root.removedAt || root.position < member.firstPosition) {
+          if (
+            !root ||
+            root.conversation !== conversation ||
+            root.thread ||
+            root.removedAt ||
+            root.position < member.firstPosition
+          ) {
             return false;
           }
         }
@@ -54,7 +60,7 @@ export function meetingConversationPosts(deps: {
 
     async postMinutes(input) {
       const { workspace, conversation, thread, id, host, agent, text, file, share, meetId } = input;
-      if (!await isOn(workspace)) {
+      if (!(await isOn(workspace))) {
         throw new WorkspaceError("not_enabled", "Chat is turned off for this organization.");
       }
 
@@ -77,7 +83,7 @@ export function meetingConversationPosts(deps: {
             updatedAt: at,
             version: existing.version + 1,
           };
-          if (!await store.swapSpaceMeeting(claimed, existing.version)) {
+          if (!(await store.swapSpaceMeeting(claimed, existing.version))) {
             throw new WorkspaceError("conflict", "Meeting minutes are already being posted. Try again in a moment.");
           }
           return { kind: "claimed" as const, meeting: claimed };
@@ -97,12 +103,14 @@ export function meetingConversationPosts(deps: {
       const releaseClaim = async () => {
         if (!claimedSpaceMeetingId) return;
         const targetId = claimedSpaceMeetingId;
-        await repository.atomically(workspace, async (store) => {
-          const latest = await store.spaceMeeting(workspace, targetId);
-          if (!latest || latest.minutesClaim?.token !== claimToken) return;
-          const { minutesClaim: _drop, ...rest } = latest;
-          await store.swapSpaceMeeting({ ...rest, updatedAt: now(), version: latest.version + 1 }, latest.version);
-        }).catch(() => undefined);
+        await repository
+          .atomically(workspace, async (store) => {
+            const latest = await store.spaceMeeting(workspace, targetId);
+            if (!latest || latest.minutesClaim?.token !== claimToken) return;
+            const { minutesClaim: _drop, ...rest } = latest;
+            await store.swapSpaceMeeting({ ...rest, updatedAt: now(), version: latest.version + 1 }, latest.version);
+          })
+          .catch(() => undefined);
       };
 
       try {
@@ -111,7 +119,10 @@ export function meetingConversationPosts(deps: {
           throw new WorkspaceError("not_found", "The meeting's linked conversation no longer exists.");
         }
         if (conv.encrypted) {
-          throw new WorkspaceError("precondition_failed", "Minutes cannot be posted automatically into an encrypted conversation.");
+          throw new WorkspaceError(
+            "precondition_failed",
+            "Minutes cannot be posted automatically into an encrypted conversation.",
+          );
         }
 
         // Standing check (AGH-004, CHAT-064): host must still be an active non-guest member of both the org and the conversation.
@@ -144,7 +155,10 @@ export function meetingConversationPosts(deps: {
         const verifyAudience = async () => {
           const audiences = deps.audiences();
           if (!audiences) {
-            throw new WorkspaceError("forbidden", "The audience service is unavailable, so conversation safety cannot be checked.");
+            throw new WorkspaceError(
+              "forbidden",
+              "The audience service is unavailable, so conversation safety cannot be checked.",
+            );
           }
           const liveAudience = await audiences.of({ workspace, type: "chat.conversation", id: conversation });
           if (!liveAudience) {
@@ -157,7 +171,10 @@ export function meetingConversationPosts(deps: {
             }
             const [readable] = await everyone([{ workspace, type: MESSAGE, id: thread }]);
             if (!readable) {
-              throw new WorkspaceError("forbidden", "Not every current member of this conversation can read the originating thread.");
+              throw new WorkspaceError(
+                "forbidden",
+                "Not every current member of this conversation can read the originating thread.",
+              );
             }
           }
         };

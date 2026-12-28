@@ -1,27 +1,28 @@
-import { CoverScope } from "./CoverFields";
-import type { ApprovalCover } from "@open-workspace/core/approvals";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { defaultCurrency, displayMoney, displayTimeZone } from "@open-workspace/client-core/localization";
 import { activityCalendar } from "@open-workspace/client-core/model";
-import { addDays, createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
-import { useEffect, useId, useState } from "react";
-import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { PeoplePicker } from "@open-workspace/client-core/people/PeoplePicker";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText, Modal } from "@open-workspace/client-core/shell";
-import { X } from "@open-workspace/client-core/ui/icons";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
+import { X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import {
-  limitCurrency,
-  type ApprovalAgentDelegationView,
-  type ApprovalDelegateView,
-  type ApprovalTemplateView,
-} from "@open-workspace/core/approvals";
 import { savedStarterText } from "@open-workspace/core/approval-starters";
+import type {
+  ApprovalCover,
+  ApprovalAgentDelegationView,
+  ApprovalDelegateView,
+  ApprovalTemplateView,
+} from "@open-workspace/core/approvals";
+import { limitCurrency } from "@open-workspace/core/approvals";
+import { addDays, createTimeService, epochMilliseconds } from "@open-workspace/intl/time";
+import { useEffect, useId, useState } from "react";
+import { approvalsApi } from "./api";
+import { CoverScope } from "./CoverFields";
 import { DateField } from "./DateField";
 import { startOf } from "./drafts";
-import { approvalsApi } from "./api";
 
 interface DelegationModalProps {
   templates: ApprovalTemplateView[];
@@ -43,13 +44,13 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
   const [agentDelegations, setAgentDelegations] = useState<ApprovalAgentDelegationView[]>([]);
   const published = templates.filter((item) => item.status === "published");
   const [selectedId, setAgentTemplateId] = useState("");
-  const agentTemplateId = published.find(item => item.id === selectedId)?.id ?? published[0]?.id ?? "";
+  const agentTemplateId = published.find((item) => item.id === selectedId)?.id ?? published[0]?.id ?? "";
   const [allowApprove, setAllowApprove] = useState(true);
   const [allowDecline, setAllowDecline] = useState(false);
   const [maxAmount, setMaxAmount] = useState("1000");
   // Until someone types one, it follows the template: a limit in a currency its requests are never in would not apply.
   const [typedCurrency, setCurrency] = useState<string>();
-  const template = published.find(item => item.id === agentTemplateId);
+  const template = published.find((item) => item.id === agentTemplateId);
   const startCurrency = template ? limitCurrency(template.formSchema, startOf(template)) : defaultCurrency();
   const currency = typedCurrency ?? startCurrency;
 
@@ -80,9 +81,13 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
     }
   }
 
-  useEffect(() => {
-    void load();
-  }, []);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [],
+  );
 
   async function saveAway() {
     if (!delegatePick) return;
@@ -197,7 +202,11 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
       {tab === "away" ? (
         <div className="ap-modal-body ap-form">
           <p className="ap-muted">{t("approvals.delegation.awayHelp")}</p>
-          {away?.leaveRequestId && <a href={"#/approvals/" + encodeURIComponent(away.leaveRequestId)} onClick={onClose}>{t("approvals.cover.source")}</a>}
+          {away?.leaveRequestId && (
+            <a href={"#/approvals/" + encodeURIComponent(away.leaveRequestId)} onClick={onClose}>
+              {t("approvals.cover.source")}
+            </a>
+          )}
           <div className="ap-field">
             <span>{t("approvals.delegation.delegatePerson")}</span>
             <PeoplePicker
@@ -206,16 +215,32 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
               kinds={["person"]}
               onPick={(entry) => setDelegatePick({ id: entry.id, name: entry.name })}
             />
-            {delegatePick && <span className="ap-pill ap-pill-delegate"><PersonChip id={delegatePick.id} name={delegatePick.name} size={22}/></span>}
+            {delegatePick && (
+              <span className="ap-pill ap-pill-delegate">
+                <PersonChip id={delegatePick.id} name={delegatePick.name} size={22} />
+              </span>
+            )}
           </div>
           <div className="ap-row">
             <label className="ap-field" style={{ flex: 1 }}>
               <span>{t("approvals.delegation.startDate")}</span>
-              <DateField required max={endDate} value={startDate} onChange={(e) => setStartDate(e.target.value)} disabled={busy} />
+              <DateField
+                required
+                max={endDate}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                disabled={busy}
+              />
             </label>
             <label className="ap-field" style={{ flex: 1 }}>
               <span>{t("approvals.delegation.endDate")}</span>
-              <DateField required min={startDate} value={endDate} onChange={(e) => setEndDate(e.target.value)} disabled={busy} />
+              <DateField
+                required
+                min={startDate}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                disabled={busy}
+              />
             </label>
           </div>
           <label className="ap-field">
@@ -229,10 +254,22 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
             />
           </label>
           <fieldset disabled={busy} className="ap-cover">
-            <CoverScope value={scope} onChange={setScope} templates={templates}/>
+            <CoverScope value={scope} onChange={setScope} templates={templates} />
           </fieldset>
           <div className="ap-row">
-            <button type="button" className="ap-primary" disabled={busy || scope.templateIds?.length === 0 || !delegatePick || !startDate || !endDate || endDate < startDate} onClick={saveAway}>
+            <button
+              type="button"
+              className="ap-primary"
+              disabled={
+                busy ||
+                scope.templateIds?.length === 0 ||
+                !delegatePick ||
+                !startDate ||
+                !endDate ||
+                endDate < startDate
+              }
+              onClick={saveAway}
+            >
               {t("approvals.action.save")}
             </button>
             {away && (
@@ -249,7 +286,11 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
             <div className="ap-designer-section">
               <label className="ap-field">
                 <span>{t("approvals.new.template")}</span>
-                <SelectControl value={agentTemplateId} onChange={(e) => setAgentTemplateId(e.target.value)} disabled={busy}>
+                <SelectControl
+                  value={agentTemplateId}
+                  onChange={(e) => setAgentTemplateId(e.target.value)}
+                  disabled={busy}
+                >
                   {published.map((item) => (
                     <option key={item.id} value={item.id}>
                       {savedStarterText(item.slug, "name", item.name, locale)}
@@ -270,14 +311,26 @@ export function DelegationModal({ templates, onClose }: DelegationModalProps) {
               <div className="ap-row">
                 <label className="ap-field" style={{ flex: 1 }}>
                   <span>{t("approvals.delegation.maxAmount")}</span>
-                  <input type="number" min={0} step="any" value={maxAmount} onChange={(e) => setMaxAmount(e.target.value)} disabled={busy} />
+                  <input
+                    type="number"
+                    min={0}
+                    step="any"
+                    value={maxAmount}
+                    onChange={(e) => setMaxAmount(e.target.value)}
+                    disabled={busy}
+                  />
                 </label>
                 <label className="ap-field" style={{ width: 110 }}>
                   <span>{t("approvals.delegation.currency")}</span>
                   <input type="text" value={currency} onChange={(e) => setCurrency(e.target.value)} disabled={busy} />
                 </label>
               </div>
-              <button type="button" className="ap-primary" disabled={busy || !agentTemplateId || (!allowApprove && !allowDecline) || Number(maxAmount) < 0} onClick={grantAgent}>
+              <button
+                type="button"
+                className="ap-primary"
+                disabled={busy || !agentTemplateId || (!allowApprove && !allowDecline) || Number(maxAmount) < 0}
+                onClick={grantAgent}
+              >
                 {t("approvals.delegation.grant")}
               </button>
             </div>

@@ -1,17 +1,19 @@
-import type { LocalizationService } from "@open-workspace/server-core/localization";
-import { texts, type Text } from "./texts.ts";
 import { createHash, randomUUID } from "node:crypto";
 import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
-import {
-  AFTER_MEETING_DEFAULTS, callAfterMeetingCapabilities,
-  type ActionFollowupView, type MeetingMinutesPostPreview, type MeetingMinutesPostView, type MinutesShareRole,
+import { AFTER_MEETING_DEFAULTS, callAfterMeetingCapabilities } from "@open-workspace/core/call-after-meeting";
+import type {
+  ActionFollowupView,
+  MeetingMinutesPostPreview,
+  MeetingMinutesPostView,
+  MinutesShareRole,
 } from "@open-workspace/core/call-after-meeting";
 import { minutesDocumentCommand } from "@open-workspace/core/call-artifacts";
 import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { createTimeService, epochMilliseconds, isPlainDate, type ITimeService } from "@open-workspace/intl/time";
+import { createTimeService, epochMilliseconds, isPlainDate } from "@open-workspace/intl/time";
+import type { ITimeService } from "@open-workspace/intl/time";
 import type { AgentDelegations } from "@open-workspace/server-core/agent-delegations";
 import type { InsideAgentFeed } from "@open-workspace/server-core/agent-feed";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
@@ -21,13 +23,17 @@ import type { Calls } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { MeetingConversationPosts } from "@open-workspace/server-core/chat-posts";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
+import type { LocalizationService } from "@open-workspace/server-core/localization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Notifications } from "@open-workspace/server-core/notifications";
 import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { ActionFollowupRecord, MeetingRecord, MeetRepository, MinutesPostRecord } from "./repository.ts";
 import { MEETING_ORIGIN } from "./service.ts";
+import { texts } from "./texts.ts";
+import type { Text } from "./texts.ts";
 
 /*
  * After the meeting (MA9; requirements-agent-host, AGH-180 to AGH-183, section 8, section 10 items 9 & 10;
@@ -58,7 +64,8 @@ export const meetAfterMeetingSettings: ServerConfigDefinition[] = [
     minimum: 1,
     maximum: 365,
     label: "Follow up meeting action items (days after due)",
-    description: "How many days after an action item's due date the hosting agent keeps following it before stopping (default 30 days).",
+    description:
+      "How many days after an action item's due date the hosting agent keeps following it before stopping (default 30 days).",
   },
   {
     ...orgScope,
@@ -68,7 +75,8 @@ export const meetAfterMeetingSettings: ServerConfigDefinition[] = [
     minimum: 1,
     maximum: 168,
     label: "Pre-due action reminder lead (hours)",
-    description: "How many hours before a tracked meeting action item is due the hosting agent sends its owner a private reminder (default 24 hours).",
+    description:
+      "How many hours before a tracked meeting action item is due the hosting agent sends its owner a private reminder (default 24 hours).",
   },
 ];
 
@@ -144,16 +152,34 @@ function formatMinutesPostText(t: Text, preview: MeetingMinutesPostPreview): str
     lines.push("", t("meet.minutesPost.decisions"), ...preview.decisions.map((decision) => `• ${decision}`));
   }
   if (preview.actionItems.length) {
-    lines.push("", t("meet.minutesPost.actions"), ...preview.actionItems.map((item) => {
-      const meta = [item.ownerName ?? item.owner, item.dueDate, item.acceptedInMeeting ? t("meet.minutesPost.accepted") : undefined].filter(Boolean).join(", ");
-      return `• ${item.text}${meta ? ` (${meta})` : ""}`;
-    }));
+    lines.push(
+      "",
+      t("meet.minutesPost.actions"),
+      ...preview.actionItems.map((item) => {
+        const meta = [
+          item.ownerName ?? item.owner,
+          item.dueDate,
+          item.acceptedInMeeting ? t("meet.minutesPost.accepted") : undefined,
+        ]
+          .filter(Boolean)
+          .join(", ");
+        return `• ${item.text}${meta ? ` (${meta})` : ""}`;
+      }),
+    );
   }
   if (preview.parkedItems?.length) {
-    lines.push("", t("meet.minutesPost.parked"), ...preview.parkedItems.map((item) => `• ${item.text}${item.raisedByName ? ` (${item.raisedByName})` : ""}`));
+    lines.push(
+      "",
+      t("meet.minutesPost.parked"),
+      ...preview.parkedItems.map((item) => `• ${item.text}${item.raisedByName ? ` (${item.raisedByName})` : ""}`),
+    );
   }
   if (preview.openQuestions?.length) {
-    lines.push("", t("meet.minutesPost.questions"), ...preview.openQuestions.map((q) => `• ${q.question}${q.askedByName ? ` (${q.askedByName})` : ""}`));
+    lines.push(
+      "",
+      t("meet.minutesPost.questions"),
+      ...preview.openQuestions.map((q) => `• ${q.question}${q.askedByName ? ` (${q.askedByName})` : ""}`),
+    );
   }
   if (lines.length === 1) lines.push("", t("meet.minutesPost.ready"));
   return lines.join("\n");
@@ -211,7 +237,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     if (sentinel?.summaryRevision === 0) return true;
     const appointment = await repository.agentAppointmentOfCall(workspace, call).catch(() => undefined);
     if (appointment?.delegation) {
-      const del = await options.delegations?.()?.get(workspace, appointment.delegation).catch(() => undefined);
+      const del = await options
+        .delegations?.()
+        ?.get(workspace, appointment.delegation)
+        .catch(() => undefined);
       if (del?.ended && REVOKED_REASONS.has(del.ended)) return true;
     }
     return false;
@@ -224,7 +253,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         await source.checkRead(context, row.summary);
         return true;
       } catch (error) {
-        if (!isWorkspaceError(error) || !["not_found", "forbidden", "not_enabled", "not_configured", "conflict"].includes(error.code)) {
+        if (
+          !isWorkspaceError(error) ||
+          !["not_found", "forbidden", "not_enabled", "not_configured", "conflict"].includes(error.code)
+        ) {
           throw error;
         }
       }
@@ -287,20 +319,22 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     return epochMilliseconds(time.dayBounds(dueDate, zone).end);
   }
 
-  async function scheduleFollowupCheck(workspace: string, followup: ActionFollowupRecord, runAfter: number, tag: string) {
+  async function scheduleFollowupCheck(
+    workspace: string,
+    followup: ActionFollowupRecord,
+    runAfter: number,
+    tag: string,
+  ) {
     if (!tasks) return;
     const ctx = await hostContextFor(workspace, followup.host);
     if (!ctx) return;
-    await tasks.enqueue(
-      FOLLOWUP_CHECK_TASK,
-      { workspace, meeting: followup.meeting, followupId: followup.id },
-      ctx,
-      {
+    await tasks
+      .enqueue(FOLLOWUP_CHECK_TASK, { workspace, meeting: followup.meeting, followupId: followup.id }, ctx, {
         runAfter: Math.max(now(), runAfter),
         priority: "batch",
         idempotencyKey: `meet-followup:${workspace}:${followup.id}:${tag}:${runAfter}`,
-      },
-    ).catch((error) => log(error, "Scheduling action-item follow-up check failed"));
+      })
+      .catch((error) => log(error, "Scheduling action-item follow-up check failed"));
   }
 
   /** Ensures the ONE Drive Smart Doc exists for this summary revision (`WSA-056`: never creates a second set of minutes). */
@@ -313,7 +347,11 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     if (existingDoc) return existingDoc;
     const registry = options.capabilities();
     if (!registry || !registry.definitions().some((def) => def.id === minutesDocumentCommand.id)) return undefined;
-    const created = await registry.execute(minutesDocumentCommand.id, { summary: summaryId, expectedRevision: revision }, hostContext) as { file: string };
+    const created = (await registry.execute(
+      minutesDocumentCommand.id,
+      { summary: summaryId, expectedRevision: revision },
+      hostContext,
+    )) as { file: string };
     return created.file;
   }
 
@@ -362,7 +400,12 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
   async function hostAgent(workspace: string, host: string) {
     const account = await options.accounts()?.forPerson(workspace, host);
     if (!account || !account.active || account.pausedAt !== undefined) return undefined;
-    const face = (await options.feed?.()?.identity?.(workspace, host).catch(() => undefined))?.face;
+    const face = (
+      await options
+        .feed?.()
+        ?.identity?.(workspace, host)
+        .catch(() => undefined)
+    )?.face;
     return { id: account.id, name: account.name, label: account.label, ...(face ? { face } : {}) };
   }
 
@@ -384,7 +427,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
   ): Promise<MinutesPostRecord> {
     const postsPort = options.conversationPosts();
     if (!postsPort) {
-      throw new WorkspaceError("not_configured", "Chat is unavailable, so minutes cannot be posted to the conversation.");
+      throw new WorkspaceError(
+        "not_configured",
+        "Chat is unavailable, so minutes cannot be posted to the conversation.",
+      );
     }
     const hostCtx = await hostContextFor(workspace, meeting.host);
     if (!hostCtx) {
@@ -400,7 +446,9 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     }
     const localization = await options.localization?.resolve({ workspace, user: meeting.host }).catch(() => undefined);
     const text = formatMinutesPostText(await texts({ localization }), preview);
-    const deterministicId = "meet-minutes-" + createHash("sha256").update(`${workspace}:${meeting.id}:${summaryId}`).digest("hex").slice(0, 40);
+    const deterministicId =
+      "meet-minutes-" +
+      createHash("sha256").update(`${workspace}:${meeting.id}:${summaryId}`).digest("hex").slice(0, 40);
     const posted = await postsPort.postMinutes({
       workspace,
       conversation,
@@ -434,16 +482,21 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       postedAt: at,
     };
     await repository.putMinutesPost(record);
-    await events?.publish(actorContext, "meet.minutes.posted", {
-      meeting: meeting.id,
-      call: callId,
-      summary: summaryId,
-      conversation: record.conversation,
-      ...(record.thread ? { thread: record.thread } : {}),
-      message: record.message!,
-      file: record.file!,
-      share: record.share,
-    }, { subject: meeting.id });
+    await events?.publish(
+      actorContext,
+      "meet.minutes.posted",
+      {
+        meeting: meeting.id,
+        call: callId,
+        summary: summaryId,
+        conversation: record.conversation,
+        ...(record.thread ? { thread: record.thread } : {}),
+        message: record.message!,
+        file: record.file!,
+        share: record.share,
+      },
+      { subject: meeting.id },
+    );
     return record;
   }
 
@@ -453,7 +506,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
    * 2. Posts the ONE set of minutes back to the linked conversation (or holds for "show me first" review) (AGH-180).
    */
   async function handleMinutesReady(workspace: string, summaryId: string) {
-    if (!await options.isOn(workspace)) return;
+    if (!(await options.isOn(workspace))) return;
     const key = `${workspace}:${summaryId}`;
     const running = inFlight.get(key);
     if (running) return running;
@@ -502,7 +555,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       //    and register action-item follow-ups (AGH-183).
       const ownedActions = (described.actions ?? []).filter((action) => Boolean(action.owner));
       const todosPort = options.meetingTodos();
-      if (hostCtx && todosPort && ownedActions.length > 0 && await todosPort.enabled(hostCtx).catch(() => false)) {
+      if (hostCtx && todosPort && ownedActions.length > 0 && (await todosPort.enabled(hostCtx).catch(() => false))) {
         try {
           await todosPort.propose(hostCtx, summaryId, async () => ownedActions);
           const at = now();
@@ -512,28 +565,32 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
             if (existing && existing.state !== "following") continue;
             const endMs = dueEndMs(action.due, meeting.timeZone);
             const followUntil = (endMs ?? at) + cfg.followUpDays * DAY;
-            const followup: ActionFollowupRecord = existing ? {
-              ...existing,
-              title: action.title.trim().slice(0, 1024),
-              ...(action.due ? { dueDate: action.due } : {}),
-              followUntil,
-              updatedAt: at,
-            } : {
-              id: "fu-" + createHash("sha256").update(`${workspace}:${meeting.id}:${action.id}`).digest("hex").slice(0, 32),
-              workspace,
-              meeting: meeting.id,
-              call: described.call,
-              summary: summaryId,
-              todoId: action.id,
-              host: meeting.host,
-              owner,
-              title: action.title.trim().slice(0, 1024),
-              ...(action.due ? { dueDate: action.due } : {}),
-              state: "following",
-              followUntil,
-              createdAt: at,
-              updatedAt: at,
-            };
+            const followup: ActionFollowupRecord = existing
+              ? {
+                  ...existing,
+                  title: action.title.trim().slice(0, 1024),
+                  ...(action.due ? { dueDate: action.due } : {}),
+                  followUntil,
+                  updatedAt: at,
+                }
+              : {
+                  id:
+                    "fu-" +
+                    createHash("sha256").update(`${workspace}:${meeting.id}:${action.id}`).digest("hex").slice(0, 32),
+                  workspace,
+                  meeting: meeting.id,
+                  call: described.call,
+                  summary: summaryId,
+                  todoId: action.id,
+                  host: meeting.host,
+                  owner,
+                  title: action.title.trim().slice(0, 1024),
+                  ...(action.due ? { dueDate: action.due } : {}),
+                  state: "following",
+                  followUntil,
+                  createdAt: at,
+                  updatedAt: at,
+                };
             await repository.putActionFollowup(followup);
             if (endMs !== undefined) {
               const remindAt = endMs - cfg.reminderLeadHours * HOUR;
@@ -563,7 +620,9 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       if (reviewBeforePost) {
         // "Show me first" holds the post until the host reviews & approves in person.
         if (existingPost?.state === "pending_review" && existingPost.summaryRevision === described.revision) return;
-        const file = await ensureMinutesDocument(hostCtx, summaryId, described.revision, described.document).catch(() => described.document);
+        const file = await ensureMinutesDocument(hostCtx, summaryId, described.revision, described.document).catch(
+          () => described.document,
+        );
         const at = now();
         const held: MinutesPostRecord = {
           workspace,
@@ -593,13 +652,18 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
           link: `/#/meet/${meeting.code}`,
           title: { id: "meet.notify.minutesReview", params: { title: meeting.title || meeting.code } },
         });
-        await events?.publish(hostCtx, "meet.minutes.held", {
-          meeting: meeting.id,
-          call: described.call,
-          summary: summaryId,
-          conversation: held.conversation,
-          ...(held.thread ? { thread: held.thread } : {}),
-        }, { subject: meeting.id });
+        await events?.publish(
+          hostCtx,
+          "meet.minutes.held",
+          {
+            meeting: meeting.id,
+            call: described.call,
+            summary: summaryId,
+            conversation: held.conversation,
+            ...(held.thread ? { thread: held.thread } : {}),
+          },
+          { subject: meeting.id },
+        );
         return;
       }
 
@@ -654,18 +718,23 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     workspace: string,
     filter?: { meeting?: string; call?: string; followupId?: string },
   ): Promise<{ checked: number; reminded: number; overdue: number; ended: number }> {
-    if (!await options.isOn(workspace)) return { checked: 0, reminded: 0, overdue: 0, ended: 0 };
+    if (!(await options.isOn(workspace))) return { checked: 0, reminded: 0, overdue: 0, ended: 0 };
     const rows = filter?.followupId
-      ? [await repository.actionFollowup(workspace, filter.followupId)].filter((row): row is ActionFollowupRecord => Boolean(row))
+      ? [await repository.actionFollowup(workspace, filter.followupId)].filter((row): row is ActionFollowupRecord =>
+          Boolean(row),
+        )
       : await repository.actionFollowups(workspace, {
-        ...(filter?.meeting ? { meeting: filter.meeting } : {}),
-        ...(filter?.call ? { call: filter.call } : {}),
-        state: "following",
-      });
+          ...(filter?.meeting ? { meeting: filter.meeting } : {}),
+          ...(filter?.call ? { call: filter.call } : {}),
+          state: "following",
+        });
     const cfg = await options.settings(workspace);
     const todosPort = options.meetingTodos();
     const at = now();
-    let checked = 0, reminded = 0, overdue = 0, ended = 0;
+    let checked = 0,
+      reminded = 0,
+      overdue = 0,
+      ended = 0;
 
     for (const row of rows) {
       if (row.state !== "following") continue;
@@ -681,9 +750,17 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         const reason = liveTodo.state === "done" ? "completed" : "dismissed";
         await repository.putActionFollowup({ ...row, state: reason, updatedAt: at });
         if (hostCtx) {
-          await events?.publish(hostCtx, "meet.followup.stopped", {
-            followup: row.id, meeting: row.meeting, todoId: row.todoId, reason,
-          }, { subject: row.meeting });
+          await events?.publish(
+            hostCtx,
+            "meet.followup.stopped",
+            {
+              followup: row.id,
+              meeting: row.meeting,
+              todoId: row.todoId,
+              reason,
+            },
+            { subject: row.meeting },
+          );
         }
         ended++;
         continue;
@@ -701,18 +778,33 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       const effectiveOwner = liveTodo?.owner ?? row.owner;
       const effectiveTitle = liveTodo?.title ?? row.title;
       const dueEnd = liveTodo?.dueAt ?? dueEndMs(effectiveDueDate, zone);
-      const followUntil = dueEnd !== undefined ? dueEnd + cfg.followUpDays * DAY : (row.followUntil ?? row.createdAt + cfg.followUpDays * DAY);
+      const followUntil =
+        dueEnd !== undefined
+          ? dueEnd + cfg.followUpDays * DAY
+          : (row.followUntil ?? row.createdAt + cfg.followUpDays * DAY);
 
       // Follow-up window expired (section 8: default 30 days after due; HAT-64: nothing more is sent!).
       if (at > followUntil) {
         await repository.putActionFollowup({
-          ...row, owner: effectiveOwner, title: effectiveTitle,
+          ...row,
+          owner: effectiveOwner,
+          title: effectiveTitle,
           ...(effectiveDueDate ? { dueDate: effectiveDueDate } : {}),
-          state: "expired", followUntil, updatedAt: at,
+          state: "expired",
+          followUntil,
+          updatedAt: at,
         });
-        await events?.publish(hostCtx, "meet.followup.stopped", {
-          followup: row.id, meeting: row.meeting, todoId: row.todoId, reason: "expired",
-        }, { subject: row.meeting });
+        await events?.publish(
+          hostCtx,
+          "meet.followup.stopped",
+          {
+            followup: row.id,
+            meeting: row.meeting,
+            todoId: row.todoId,
+            reason: "expired",
+          },
+          { subject: row.meeting },
+        );
         ended++;
         continue;
       }
@@ -724,7 +816,11 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         ...(effectiveDueDate ? { dueDate: effectiveDueDate } : {}),
         followUntil,
       };
-      let dirty = effectiveDueDate !== row.dueDate || effectiveOwner !== row.owner || effectiveTitle !== row.title || followUntil !== row.followUntil;
+      let dirty =
+        effectiveDueDate !== row.dueDate ||
+        effectiveOwner !== row.owner ||
+        effectiveTitle !== row.title ||
+        followUntil !== row.followUntil;
 
       if (dueEnd !== undefined) {
         const remindAt = dueEnd - cfg.reminderLeadHours * HOUR;
@@ -755,18 +851,31 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
               key: `meet:followup:overdue:${row.id}`,
               resource: { type: MEETING_ORIGIN, id: row.meeting },
               link: `/#/calendar/tasks/item/${row.todoId}`,
-              title: { id: "meet.notify.followupOverdue", params: { agent: agent.label, title: effectiveTitle, owner: ownerName, due: effectiveDueDate ?? "" } },
+              title: {
+                id: "meet.notify.followupOverdue",
+                params: { agent: agent.label, title: effectiveTitle, owner: ownerName, due: effectiveDueDate ?? "" },
+              },
             });
             dirty = false;
             overdue++;
-            await events?.publish(hostCtx, "meet.followup.overdue", {
-              followup: row.id, meeting: row.meeting, todoId: row.todoId, host: row.host, owner: effectiveOwner,
-            }, { subject: row.meeting });
+            await events?.publish(
+              hostCtx,
+              "meet.followup.overdue",
+              {
+                followup: row.id,
+                meeting: row.meeting,
+                todoId: row.todoId,
+                host: row.host,
+                owner: effectiveOwner,
+              },
+              { subject: row.meeting },
+            );
           }
         } else if (at >= remindAt && at < dueEnd && updated.remindedBeforeAt === undefined) {
           // Pre-due private reminder to the owner (AGH-183, HAT-63): atomically claim remindedBeforeAt first.
           const ownerRoles = await memberships?.roles?.(workspace, [effectiveOwner]).catch(() => undefined);
-          const ownerActive = !memberships || (ownerRoles?.has(effectiveOwner) && ownerRoles.get(effectiveOwner) !== "guest");
+          const ownerActive =
+            !memberships || (ownerRoles?.has(effectiveOwner) && ownerRoles.get(effectiveOwner) !== "guest");
           if (ownerActive) {
             const claimed = await repository.atomically(async (store) => {
               const latest = await store.actionFollowup(workspace, row.id);
@@ -791,13 +900,24 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
                 key: `meet:followup:due:${row.id}`,
                 resource: { type: MEETING_ORIGIN, id: row.meeting },
                 link: `/#/calendar/tasks/item/${row.todoId}`,
-                title: { id: "meet.notify.followupDue", params: { agent: agent.label, title: effectiveTitle, due: effectiveDueDate ?? "" } },
+                title: {
+                  id: "meet.notify.followupDue",
+                  params: { agent: agent.label, title: effectiveTitle, due: effectiveDueDate ?? "" },
+                },
               });
               dirty = false;
               reminded++;
-              await events?.publish(hostCtx, "meet.followup.reminded", {
-                followup: row.id, meeting: row.meeting, todoId: row.todoId, owner: effectiveOwner,
-              }, { subject: row.meeting });
+              await events?.publish(
+                hostCtx,
+                "meet.followup.reminded",
+                {
+                  followup: row.id,
+                  meeting: row.meeting,
+                  todoId: row.todoId,
+                  owner: effectiveOwner,
+                },
+                { subject: row.meeting },
+              );
             }
           }
         }
@@ -825,23 +945,38 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
   /** Syncs a tracked follow-up immediately when its underlying to-do changes (completed, dismissed, confirmed, edited). */
   async function onTodoChanged(event: EventEnvelope) {
     const todoId = (event.data as { item?: string }).item;
-    if (!todoId || !await options.isOn(event.workspace)) return;
+    if (!todoId || !(await options.isOn(event.workspace))) return;
     const row = await repository.actionFollowupByTodo(event.workspace, todoId);
     if (!row || row.state !== "following") return;
     const at = now();
-    if (event.type === "todos.item.completed" || event.type === "todos.item.dismissed" || event.type === "todos.item.deleted") {
+    if (
+      event.type === "todos.item.completed" ||
+      event.type === "todos.item.dismissed" ||
+      event.type === "todos.item.deleted"
+    ) {
       const reason = event.type === "todos.item.completed" ? "completed" : "dismissed";
       await repository.putActionFollowup({ ...row, state: reason, updatedAt: at });
       const hostCtx = await hostContextFor(event.workspace, row.host);
       if (hostCtx) {
-        await events?.publish(hostCtx, "meet.followup.stopped", {
-          followup: row.id, meeting: row.meeting, todoId: row.todoId, reason,
-        }, { subject: row.meeting });
+        await events?.publish(
+          hostCtx,
+          "meet.followup.stopped",
+          {
+            followup: row.id,
+            meeting: row.meeting,
+            todoId: row.todoId,
+            reason,
+          },
+          { subject: row.meeting },
+        );
       }
       return;
     }
     // Confirmed or changed: sync due date & owner atomically against the latest row so reminder timestamps are never clobbered.
-    const live = await options.meetingTodos()?.status?.(event.workspace, todoId).catch(() => undefined);
+    const live = await options
+      .meetingTodos()
+      ?.status?.(event.workspace, todoId)
+      .catch(() => undefined);
     if (!live) return;
     const meeting = await repository.meeting(event.workspace, row.meeting);
     const cfg = await options.settings(event.workspace);
@@ -865,7 +1000,8 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     if (endMs !== undefined) {
       await scheduleFollowupCheck(event.workspace, updated, endMs - cfg.reminderLeadHours * HOUR, "due");
       await scheduleFollowupCheck(event.workspace, updated, endMs + 1000, "overdue");
-      if (updated.followUntil !== undefined) await scheduleFollowupCheck(event.workspace, updated, updated.followUntil + 1000, "expire");
+      if (updated.followUntil !== undefined)
+        await scheduleFollowupCheck(event.workspace, updated, updated.followUntil + 1000, "expire");
     }
   }
 
@@ -879,7 +1015,8 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     const map = new Map<string, { todoId: string; status: "pending" | "open" | "done" | "overdue" | "dismissed" }>();
     for (const row of rows) {
       const live = await todosPort?.status?.(workspace, row.todoId).catch(() => undefined);
-      let status: "pending" | "open" | "done" | "overdue" | "dismissed" = live?.state ?? (row.state === "completed" ? "done" : row.state === "dismissed" ? "dismissed" : "open");
+      let status: "pending" | "open" | "done" | "overdue" | "dismissed" =
+        live?.state ?? (row.state === "completed" ? "done" : row.state === "dismissed" ? "dismissed" : "open");
       const dueEnd = live?.dueAt ?? dueEndMs(live?.dueDate ?? row.dueDate, zone);
       if (status === "open" && dueEnd !== undefined && at >= dueEnd) status = "overdue";
       map.set(row.title.trim().toLowerCase(), { todoId: row.todoId, status });
@@ -889,15 +1026,31 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
 
   /* ---- Capabilities ---- */
 
-  const postMinutesCap: Capability<{ meeting?: string; call?: string; summary?: string; conversation?: string; thread?: string; share?: MinutesShareRole }, { post: MeetingMinutesPostView }> = {
+  const postMinutesCap: Capability<
+    {
+      meeting?: string;
+      call?: string;
+      summary?: string;
+      conversation?: string;
+      thread?: string;
+      share?: MinutesShareRole;
+    },
+    { post: MeetingMinutesPostView }
+  > = {
     definition: callAfterMeetingCapabilities.postMinutes,
     async run(input, context) {
       // Approving or manually posting minutes into a conversation is the host's own act in person.
       if (namesAgent(context)) {
-        throw new WorkspaceError("forbidden", "An agent cannot approve or manually trigger minutes posting on the host's behalf.");
+        throw new WorkspaceError(
+          "forbidden",
+          "An agent cannot approve or manually trigger minutes posting on the host's behalf.",
+        );
       }
       if (!personInPerson(context)) {
-        throw new WorkspaceError("forbidden", "Only the meeting host acting in person may review and post minutes to the conversation.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the meeting host acting in person may review and post minutes to the conversation.",
+        );
       }
 
       let lookupExisting: MinutesPostRecord | undefined;
@@ -907,9 +1060,13 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         }
         lookupExisting = await repository.minutesPost(context.workspace, input.summary);
       } else if (input.call) {
-        lookupExisting = (await repository.minutesPosts(context.workspace, { call: input.call, limit: 10 })).find((row) => !isRevokedSentinel(row.summary));
+        lookupExisting = (await repository.minutesPosts(context.workspace, { call: input.call, limit: 10 })).find(
+          (row) => !isRevokedSentinel(row.summary),
+        );
       } else if (input.meeting) {
-        lookupExisting = (await repository.minutesPosts(context.workspace, { meeting: input.meeting, limit: 10 })).find((row) => !isRevokedSentinel(row.summary));
+        lookupExisting = (await repository.minutesPosts(context.workspace, { meeting: input.meeting, limit: 10 })).find(
+          (row) => !isRevokedSentinel(row.summary),
+        );
       }
 
       const summaryId = input.summary ?? lookupExisting?.summary;
@@ -938,10 +1095,16 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       const meeting = await repository.meeting(context.workspace, originMeetingId);
       if (!meeting) throw new WorkspaceError("not_found", "This meeting is unavailable.");
       if (meeting.host !== context.actor.id) {
-        throw new WorkspaceError("forbidden", "Only the meeting's host may approve or post its minutes to a conversation.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the meeting's host may approve or post its minutes to a conversation.",
+        );
       }
 
-      const existing = lookupExisting?.summary === summaryId ? lookupExisting : await repository.minutesPost(context.workspace, summaryId);
+      const existing =
+        lookupExisting?.summary === summaryId
+          ? lookupExisting
+          : await repository.minutesPost(context.workspace, summaryId);
 
       // Strictly idempotent: if already posted, return existing post without duplicating.
       if (existing?.state === "posted") {
@@ -949,14 +1112,21 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       }
 
       const conversation = input.conversation ?? existing?.conversation ?? meeting.conversation?.id;
-      const thread = input.thread ?? (input.conversation ? undefined : (existing?.thread ?? meeting.conversation?.thread));
+      const thread =
+        input.thread ?? (input.conversation ? undefined : (existing?.thread ?? meeting.conversation?.thread));
       if (!conversation) {
-        throw new WorkspaceError("invalid_input", "Link a Chat conversation to this meeting or pass a conversation id before posting minutes.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "Link a Chat conversation to this meeting or pass a conversation id before posting minutes.",
+        );
       }
 
       const postsPort = options.conversationPosts();
-      if (!postsPort || !await postsPort.canLink(context, conversation, thread)) {
-        throw new WorkspaceError("forbidden", "You must be an active member of this unencrypted conversation to post minutes there.");
+      if (!postsPort || !(await postsPort.canLink(context, conversation, thread))) {
+        throw new WorkspaceError(
+          "forbidden",
+          "You must be an active member of this unencrypted conversation to post minutes there.",
+        );
       }
 
       const share: MinutesShareRole = input.share ?? existing?.share ?? meeting.postMinutes?.share ?? "viewer";
@@ -980,7 +1150,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     },
   };
 
-  const minutesStatusCap: Capability<{ meeting?: string; call?: string; summary?: string }, { posts: MeetingMinutesPostView[] }> = {
+  const minutesStatusCap: Capability<
+    { meeting?: string; call?: string; summary?: string },
+    { posts: MeetingMinutesPostView[] }
+  > = {
     definition: callAfterMeetingCapabilities.minutesStatus,
     async run(input, context) {
       const isAdmin = context.role === "owner" || context.role === "admin";
@@ -989,7 +1162,15 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         const found = await repository.minutesPost(context.workspace, input.summary);
         if (!found) return { posts: [] };
         const meeting = await repository.meeting(context.workspace, found.meeting);
-        if (!meeting || !(isAdmin || meeting.host === context.actor.id || meeting.cohosts.includes(context.actor.id) || meeting.invitees.includes(context.actor.id))) {
+        if (
+          !meeting ||
+          !(
+            isAdmin ||
+            meeting.host === context.actor.id ||
+            meeting.cohosts.includes(context.actor.id) ||
+            meeting.invitees.includes(context.actor.id)
+          )
+        ) {
           throw new WorkspaceError("not_found", "This meeting is unavailable to you.");
         }
         const projected = await projectPostForCaller(context, found, meeting, isAdmin);
@@ -1001,7 +1182,15 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       }
       if (input.meeting) {
         const meeting = await repository.meeting(context.workspace, input.meeting);
-        if (!meeting || !(isAdmin || meeting.host === context.actor.id || meeting.cohosts.includes(context.actor.id) || meeting.invitees.includes(context.actor.id))) {
+        if (
+          !meeting ||
+          !(
+            isAdmin ||
+            meeting.host === context.actor.id ||
+            meeting.cohosts.includes(context.actor.id) ||
+            meeting.invitees.includes(context.actor.id)
+          )
+        ) {
           throw new WorkspaceError("not_found", "This meeting is unavailable to you.");
         }
       }
@@ -1013,7 +1202,13 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       for (const row of rows) {
         if (isRevokedSentinel(row.summary)) continue;
         const meeting = await repository.meeting(context.workspace, row.meeting);
-        if (meeting && (isAdmin || meeting.host === context.actor.id || meeting.cohosts.includes(context.actor.id) || meeting.invitees.includes(context.actor.id))) {
+        if (
+          meeting &&
+          (isAdmin ||
+            meeting.host === context.actor.id ||
+            meeting.cohosts.includes(context.actor.id) ||
+            meeting.invitees.includes(context.actor.id))
+        ) {
           const projected = await projectPostForCaller(context, row, meeting, isAdmin);
           if (projected) visible.push(projected);
         }
@@ -1022,7 +1217,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
     },
   };
 
-  const followupListCap: Capability<{ meeting?: string; call?: string; state?: ActionFollowupRecord["state"] }, { followups: ActionFollowupView[] }> = {
+  const followupListCap: Capability<
+    { meeting?: string; call?: string; state?: ActionFollowupRecord["state"] },
+    { followups: ActionFollowupView[] }
+  > = {
     definition: callAfterMeetingCapabilities.followupList,
     async run(input, context) {
       const isAdmin = context.role === "owner" || context.role === "admin";
@@ -1040,7 +1238,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         const meeting = await repository.meeting(context.workspace, row.meeting);
         if (meeting && meeting.cohosts.includes(context.actor.id)) allowed.push(row);
       }
-      const names = await resolveNames(context.workspace, allowed.map((row) => row.owner));
+      const names = await resolveNames(
+        context.workspace,
+        allowed.map((row) => row.owner),
+      );
       const todosPort = options.meetingTodos();
       const at = now();
       const views: ActionFollowupView[] = [];
@@ -1049,16 +1250,21 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         const live = await todosPort?.status?.(context.workspace, row.todoId).catch(() => undefined);
         const dueEnd = live?.dueAt ?? dueEndMs(live?.dueDate ?? row.dueDate, meeting?.timeZone ?? "UTC");
         const isOverdue = live?.state === "open" && dueEnd !== undefined && at >= dueEnd;
-        views.push(followupViewOf(row, {
-          ownerName: names.get(row.owner),
-          ...(live ? { todoState: live.state, overdue: isOverdue } : {}),
-        }));
+        views.push(
+          followupViewOf(row, {
+            ownerName: names.get(row.owner),
+            ...(live ? { todoState: live.state, overdue: isOverdue } : {}),
+          }),
+        );
       }
       return { followups: views };
     },
   };
 
-  const followupCheckCap: Capability<{ meeting?: string; call?: string }, { checked: number; reminded: number; overdue: number; ended: number }> = {
+  const followupCheckCap: Capability<
+    { meeting?: string; call?: string },
+    { checked: number; reminded: number; overdue: number; ended: number }
+  > = {
     definition: callAfterMeetingCapabilities.followupCheck,
     async run(input, context) {
       if (context.role === "guest") {
@@ -1079,7 +1285,15 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
       const scopedMeetingId = input.meeting ?? callMeetingId;
       if (scopedMeetingId) {
         const meeting = await repository.meeting(context.workspace, scopedMeetingId);
-        if (!meeting || !(isAdmin || meeting.host === context.actor.id || meeting.cohosts.includes(context.actor.id) || meeting.invitees.includes(context.actor.id))) {
+        if (
+          !meeting ||
+          !(
+            isAdmin ||
+            meeting.host === context.actor.id ||
+            meeting.cohosts.includes(context.actor.id) ||
+            meeting.invitees.includes(context.actor.id)
+          )
+        ) {
           throw new WorkspaceError("not_found", "This meeting is unavailable to you.");
         }
         return evaluateFollowups(context.workspace, {
@@ -1088,7 +1302,10 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         });
       }
       if (!isAdmin) {
-        throw new WorkspaceError("forbidden", "Only an organization administrator can evaluate follow-ups across all meetings; pass a meeting or call id.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only an organization administrator can evaluate follow-ups across all meetings; pass a meeting or call id.",
+        );
       }
       return evaluateFollowups(context.workspace, {});
     },
@@ -1101,7 +1318,9 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         throw new WorkspaceError("invalid_input", "Name a follow-up id or a meeting id.");
       }
       const targets = input.followup
-        ? [await repository.actionFollowup(context.workspace, input.followup)].filter((r): r is ActionFollowupRecord => Boolean(r))
+        ? [await repository.actionFollowup(context.workspace, input.followup)].filter((r): r is ActionFollowupRecord =>
+            Boolean(r),
+          )
         : await repository.actionFollowups(context.workspace, { meeting: input.meeting, state: "following" });
 
       const at = now();
@@ -1111,7 +1330,7 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
         const isOwner = row.owner === context.actor.id;
         const isHost = row.host === context.actor.id || context.role === "owner" || context.role === "admin";
         if (!isOwner && !isHost) continue;
-        const nextState = isOwner && !isHost ? "muted" : (isOwner ? "muted" : "stopped");
+        const nextState = isOwner && !isHost ? "muted" : isOwner ? "muted" : "stopped";
         await repository.putActionFollowup({ ...row, state: nextState, updatedAt: at });
         stopped++;
         // WSA-031: when the owner tells the host's agent to stop reminding them, the host is told.
@@ -1124,16 +1343,37 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
             category: "reminder",
             key: `meet:followup:muted:${row.id}`,
             resource: { type: MEETING_ORIGIN, id: row.meeting },
-            title: { id: "meet.notify.followupMuted", params: { owner: names.get(row.owner) ?? row.owner, agent: agent?.label ?? "Workspace Agent", title: row.title } },
+            title: {
+              id: "meet.notify.followupMuted",
+              params: {
+                owner: names.get(row.owner) ?? row.owner,
+                agent: agent?.label ?? "Workspace Agent",
+                title: row.title,
+              },
+            },
           });
         }
-        await events?.publish(context, "meet.followup.stopped", {
-          followup: row.id, meeting: row.meeting, todoId: row.todoId, reason: nextState,
-        }, { subject: row.meeting });
+        await events?.publish(
+          context,
+          "meet.followup.stopped",
+          {
+            followup: row.id,
+            meeting: row.meeting,
+            todoId: row.todoId,
+            reason: nextState,
+          },
+          { subject: row.meeting },
+        );
       }
       if (input.followup && stopped === 0) {
         const found = await repository.actionFollowup(context.workspace, input.followup);
-        if (!found || (found.owner !== context.actor.id && found.host !== context.actor.id && context.role !== "owner" && context.role !== "admin")) {
+        if (
+          !found ||
+          (found.owner !== context.actor.id &&
+            found.host !== context.actor.id &&
+            context.role !== "owner" &&
+            context.role !== "admin")
+        ) {
           throw new WorkspaceError("not_found", "No such follow-up was found.");
         }
       }
@@ -1163,7 +1403,13 @@ export function createMeetAfterMeeting(options: MeetAfterMeetingOptions) {
   };
 
   return {
-    capabilities: [postMinutesCap, minutesStatusCap, followupListCap, followupCheckCap, followupMuteCap] as Capability[],
+    capabilities: [
+      postMinutesCap,
+      minutesStatusCap,
+      followupListCap,
+      followupCheckCap,
+      followupMuteCap,
+    ] as Capability[],
     handleMinutesReady,
     evaluateFollowups,
     onTodoChanged,

@@ -1,12 +1,15 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 import type { IPdfUnitData } from "@univerjs-pro/pdfs";
-import { readFile } from "node:fs/promises";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { downloadSnapshot, menu, openProduct, saved, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("the PDF keeps Japanese editable text, captions and pictures when reopened in English", async ({ page, request }) => {
+test("the PDF keeps Japanese editable text, captions and pictures when reopened in English", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(180_000);
   await setLanguage(request, "ja-JP");
   try {
@@ -14,8 +17,12 @@ test("the PDF keeps Japanese editable text, captions and pictures when reopened 
     await page.getByRole("button", { name: /^非営利団体の年次報告書/ }).click();
     await expect(page.locator(".save-status")).toContainText("ドライブに保存しました", { timeout: 60_000 });
     // Exercise the failure path even on servers with fonts for this report.
-    await page.route("**/universer-api/exchange/*/export", route => route.fulfill({ json: { taskID: "pdf-export" } }));
-    await page.route("**/universer-api/exchange/task/pdf-export", route => route.fulfill({ json: { status: "failed" } }));
+    await page.route("**/universer-api/exchange/*/export", (route) =>
+      route.fulfill({ json: { taskID: "pdf-export" } }),
+    );
+    await page.route("**/universer-api/exchange/task/pdf-export", (route) =>
+      route.fulfill({ json: { status: "failed" } }),
+    );
     await menu(page, "ファイル", "ダウンロード", "PDF ドキュメント (.pdf)");
     await expect(page.getByRole("alert")).toContainText("印刷ダイアログで「PDF に保存」をお試しください。");
     await setLanguage(request, "en-US");
@@ -25,9 +32,11 @@ test("the PDF keeps Japanese editable text, captions and pictures when reopened 
     expect(pdf.document.pages).toHaveLength(2);
     expect(Object.values(pdf.editState.managedResources)).toHaveLength(2);
     for (const text of ["より高みへ", "再開した遊歩道", "8万ドルの使い道", "65% 遊歩道工事"]) {
-      expect(Object.values(pdf.editState.overlayObjects)).toContainEqual(expect.objectContaining({
-        object: expect.objectContaining({ runs: expect.arrayContaining([expect.objectContaining({ text })]) }),
-      }));
+      expect(Object.values(pdf.editState.overlayObjects)).toContainEqual(
+        expect.objectContaining({
+          object: expect.objectContaining({ runs: expect.arrayContaining([expect.objectContaining({ text })]) }),
+        }),
+      );
     }
   } finally {
     await resetPreferences({ request });
@@ -56,15 +65,22 @@ test("a PDF annual report keeps both pages, editable text and signed pictures af
   await saved(page, 60_000);
   await page.getByRole("link", { name: "PDF home" }).click();
   await expect(page.locator(".ph-gallery-button")).toBeVisible({ timeout: 90_000 });
-  const loaded = pictures.map(({ source }) => page.waitForResponse(response =>
-    response.url().includes(`/file/${source}/download`) && response.ok(), { timeout: 35_000 }));
+  const loaded = pictures.map(({ source }) =>
+    page.waitForResponse((response) => response.url().includes(`/file/${source}/download`) && response.ok(), {
+      timeout: 35_000,
+    }),
+  );
   await page.goto(url);
   await Promise.all(loaded);
   await saved(page, 30_000);
   const reopened: IPdfUnitData = (await downloadSnapshot(page)).data;
-  expect(Object.values(reopened.editState.overlayObjects)).toContainEqual(expect.objectContaining({
-    object: expect.objectContaining({ runs: expect.arrayContaining([expect.objectContaining({ text: "Hill country" })]) }),
-  }));
+  expect(Object.values(reopened.editState.overlayObjects)).toContainEqual(
+    expect.objectContaining({
+      object: expect.objectContaining({
+        runs: expect.arrayContaining([expect.objectContaining({ text: "Hill country" })]),
+      }),
+    }),
+  );
   const pending = page.waitForEvent("download");
   await menu(page, "File", "Download", "PDF Document (.pdf)");
   const bytes = await readFile(await (await pending).path());

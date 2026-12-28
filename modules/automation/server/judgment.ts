@@ -1,20 +1,31 @@
-import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
-import { personalMentionEvent } from "@open-workspace/automation-contracts/chat";
 import { randomUUID } from "node:crypto";
 import type { FlowDocument, FlowFinding } from "@open-workspace/automation-contracts";
+import { personalMentionEvent } from "@open-workspace/automation-contracts/chat";
 import {
-  agentStarterOf, CHANGES_KEPT, judgmentEvents, judgmentOperations, JUDGMENTS_KEPT, startsOnAgent, watchedFilters,
-  type FlowAgentStarter, type FlowJudgmentView, type JudgmentDecision,
+  agentStarterOf,
+  CHANGES_KEPT,
+  judgmentEvents,
+  judgmentOperations,
+  JUDGMENTS_KEPT,
+  startsOnAgent,
+  watchedFilters,
+} from "@open-workspace/automation-contracts/judgment";
+import type {
+  FlowAgentStarter,
+  FlowJudgmentView,
+  JudgmentDecision,
 } from "@open-workspace/automation-contracts/judgment";
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
+import { calendarOccurrenceDue } from "@open-workspace/core/calendar-occurrence";
 import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { EventEnvelope } from "@open-workspace/core/event";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
+import type { EventEnvelope } from "@open-workspace/core/event";
 import type { FlowAgents, FlowChange, FlowJudgment } from "@open-workspace/server-core/agents";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { Events } from "@open-workspace/server-core/events";
-import { RetryLater, type Tasks } from "@open-workspace/server-core/tasks";
+import { RetryLater } from "@open-workspace/server-core/tasks";
+import type { Tasks } from "@open-workspace/server-core/tasks";
 import type { AgentWatch, AutomationRepository, DocumentFlow, DocumentRun, RunActor } from "./repository.ts";
 import { matchesFilter } from "./runner.ts";
 import { parseFunction } from "./verify.ts";
@@ -50,9 +61,21 @@ export interface JudgmentOptions {
   events: Events;
   runner: {
     readableEvent(context: ExecutionContext, event: EventEnvelope): Promise<boolean>;
-    runContext(run: Pick<DocumentRun, "workspace" | "actor" | "correlationId" | "event">, causation?: string): ExecutionContext;
-    taskContext(run: Pick<DocumentRun, "workspace" | "actor" | "correlationId" | "event">, causation?: string): ExecutionContext;
-    begin(store: AutomationRepository, flow: DocumentFlow, run: DocumentRun, looped: boolean, runsPerDay: number): Promise<"started" | "duplicate" | "loop" | "limit" | "day">;
+    runContext(
+      run: Pick<DocumentRun, "workspace" | "actor" | "correlationId" | "event">,
+      causation?: string,
+    ): ExecutionContext;
+    taskContext(
+      run: Pick<DocumentRun, "workspace" | "actor" | "correlationId" | "event">,
+      causation?: string,
+    ): ExecutionContext;
+    begin(
+      store: AutomationRepository,
+      flow: DocumentFlow,
+      run: DocumentRun,
+      looped: boolean,
+      runsPerDay: number,
+    ): Promise<"started" | "duplicate" | "loop" | "limit" | "day">;
   };
   /** The people's agents, when Copilot is installed: read when asked, since it may start after this module. */
   agents(): FlowAgents | undefined;
@@ -73,7 +96,11 @@ export function untilOf(starter: FlowAgentStarter, first: number): number | unde
 /** The capabilities a definition's steps call, each once, in order. */
 export function stepsOf(definition: FlowDocument): string[] {
   const found = new Set<string>();
-  for (const node of walk(readFlow(definition))) if (node.kind === "call") { const parsed = parseFunction(node.function); if (parsed) found.add(parsed.id); }
+  for (const node of walk(readFlow(definition)))
+    if (node.kind === "call") {
+      const parsed = parseFunction(node.function);
+      if (parsed) found.add(parsed.id);
+    }
   return [...found];
 }
 
@@ -81,8 +108,13 @@ export function stepsOf(definition: FlowDocument): string[] {
 export function changeOf(event: EventEnvelope): FlowChange {
   const data = JSON.stringify(event.data ?? null);
   return {
-    id: event.id, type: event.type, time: event.time, ...(event.subject ? { subject: event.subject } : {}),
-    ...(event.subject && event.resourcetype ? { resource: { workspace: event.workspace, type: event.resourcetype, id: event.subject } } : {}),
+    id: event.id,
+    type: event.type,
+    time: event.time,
+    ...(event.subject ? { subject: event.subject } : {}),
+    ...(event.subject && event.resourcetype
+      ? { resource: { workspace: event.workspace, type: event.resourcetype, id: event.subject } }
+      : {}),
     data: data.length <= CHANGE_TEXT ? data : `${data.slice(0, CHANGE_TEXT)}…`,
   };
 }
@@ -91,25 +123,69 @@ export function startJudgments(options: JudgmentOptions) {
   const { repository, tasks, events, runner } = options;
   const now = options.now ?? Date.now;
   const asRunner = (flow: DocumentFlow, event?: EventEnvelope) =>
-    runner.runContext({ workspace: flow.workspace, actor: flow.enabledBy!, correlationId: event?.correlationid ?? randomUUID(), ...(event ? { event: event.id } : {}) });
+    runner.runContext({
+      workspace: flow.workspace,
+      actor: flow.enabledBy!,
+      correlationId: event?.correlationid ?? randomUUID(),
+      ...(event ? { event: event.id } : {}),
+    });
 
   /** What the checks before turning on find at an agent starter, beyond its shape (verify.ts): whether anyone can decide. */
   async function verify(context: ExecutionContext, definition: FlowDocument): Promise<FlowFinding[]> {
     if (!startsOnAgent(definition)) return [];
-    const error = (code: string, message: string, fix: string): FlowFinding => ({ severity: "error", code, message, fix, pointer: "/document/metadata/agentStarter" });
-    if (!options.agents()) return [error("agent_unavailable", "No Workspace Agent is installed here to decide when the flow runs.", "Ask an administrator to install Copilot, or choose another starter.")];
-    if (context.actor.kind === "service") return [error("agent_service", "An organization's flow runs as a service account, which has no Workspace Agent to decide for it.", "Turn it on as yourself, or choose another starter.")];
+    const error = (code: string, message: string, fix: string): FlowFinding => ({
+      severity: "error",
+      code,
+      message,
+      fix,
+      pointer: "/document/metadata/agentStarter",
+    });
+    if (!options.agents())
+      return [
+        error(
+          "agent_unavailable",
+          "No Workspace Agent is installed here to decide when the flow runs.",
+          "Ask an administrator to install Copilot, or choose another starter.",
+        ),
+      ];
+    if (context.actor.kind === "service")
+      return [
+        error(
+          "agent_service",
+          "An organization's flow runs as a service account, which has no Workspace Agent to decide for it.",
+          "Turn it on as yourself, or choose another starter.",
+        ),
+      ];
     return [];
   }
 
   /** Arms the watch of a revision being turned on, inside its change: what it watched before and decided stays readable. */
-  async function arm(store: AutomationRepository, definition: FlowDocument, workspace: string, flow: string, revision: number) {
+  async function arm(
+    store: AutomationRepository,
+    definition: FlowDocument,
+    workspace: string,
+    flow: string,
+    revision: number,
+  ) {
     const starter = agentStarterOf(definition);
     const before = await store.agentWatch(workspace, flow);
-    if (!starter) { if (before?.armed) await store.putAgentWatch({ ...before, armed: false, pending: [], version: before.version + 1 }); return; }
+    if (!starter) {
+      if (before?.armed)
+        await store.putAgentWatch({ ...before, armed: false, pending: [], version: before.version + 1 });
+      return;
+    }
     const { planned: _planned, ...kept } = before ?? { judgments: [] as FlowJudgmentView[] };
     await store.putAgentWatch({
-      ...kept, workspace, flow, revision, armed: true, starter, filters: watchedFilters(definition), armedAt: now(), pending: [], judgments: before?.judgments ?? [],
+      ...kept,
+      workspace,
+      flow,
+      revision,
+      armed: true,
+      starter,
+      filters: watchedFilters(definition),
+      armedAt: now(),
+      pending: [],
+      judgments: before?.judgments ?? [],
       version: (before?.version ?? 0) + 1,
     });
   }
@@ -123,19 +199,27 @@ export function startJudgments(options: JudgmentOptions) {
   }
 
   /** Changes a watch at the version read, reading again when another change came between. */
-  async function change(workspace: string, flow: string, next: (watch: AgentWatch, store: AutomationRepository) => Promise<AgentWatch | undefined>): Promise<AgentWatch | undefined> {
+  async function change(
+    workspace: string,
+    flow: string,
+    next: (watch: AgentWatch, store: AutomationRepository) => Promise<AgentWatch | undefined>,
+  ): Promise<AgentWatch | undefined> {
     for (let attempt = 0; attempt < 8; attempt++) {
-      const kept = await repository.atomically(async (store) => {
-        const current = await store.agentWatch(workspace, flow);
-        if (!current) return { done: true as const, watch: undefined };
-        const changed = await next(structuredClone(current), store);
-        if (!changed) return { done: true as const, watch: current };
-        if (!await store.putAgentWatch({ ...changed, version: current.version + 1 }, current.version)) throw new WorkspaceError("conflict", "The watch changed meanwhile.");
-        return { done: true as const, watch: changed };
-      }).catch((problem: unknown) => {
-        if (isWorkspaceError(problem) && problem.code === "conflict") return { done: false as const, watch: undefined };
-        throw problem;
-      });
+      const kept = await repository
+        .atomically(async (store) => {
+          const current = await store.agentWatch(workspace, flow);
+          if (!current) return { done: true as const, watch: undefined };
+          const changed = await next(structuredClone(current), store);
+          if (!changed) return { done: true as const, watch: current };
+          if (!(await store.putAgentWatch({ ...changed, version: current.version + 1 }, current.version)))
+            throw new WorkspaceError("conflict", "The watch changed meanwhile.");
+          return { done: true as const, watch: changed };
+        })
+        .catch((problem: unknown) => {
+          if (isWorkspaceError(problem) && problem.code === "conflict")
+            return { done: false as const, watch: undefined };
+          throw problem;
+        });
       if (kept.done) return kept.watch;
     }
     throw new WorkspaceError("conflict", "The flow's watch changed too often at once.");
@@ -148,29 +232,56 @@ export function startJudgments(options: JudgmentOptions) {
   }
 
   /** Keeps a judgment with its effects in one change: the run it starts, the run it plans, the changes it took. */
-  async function decide(watch: AgentWatch, flow: DocumentFlow, taken: EventEnvelope[], judged: FlowJudgment | { decision: "skipped"; reasons: string }, input: EventEnvelope[]) {
+  async function decide(
+    watch: AgentWatch,
+    flow: DocumentFlow,
+    taken: EventEnvelope[],
+    judged: FlowJudgment | { decision: "skipped"; reasons: string },
+    input: EventEnvelope[],
+  ) {
     const id = randomUUID();
     const takenIds = new Set(taken.map((event) => event.id));
     const runsPerDay = await options.runsPerDay(flow.workspace);
     const last = input.at(-1) ?? taken.at(-1);
     const record: FlowJudgmentView = {
-      id, flow: flow.id, revision: watch.revision, at: now(), decision: judged.decision as JudgmentDecision, reasons: judged.reasons.slice(0, 2000),
-      sources: "sources" in judged ? judged.sources.slice(0, 50) : [], changes: taken.length,
+      id,
+      flow: flow.id,
+      revision: watch.revision,
+      at: now(),
+      decision: judged.decision as JudgmentDecision,
+      reasons: judged.reasons.slice(0, 2000),
+      sources: "sources" in judged ? judged.sources.slice(0, 50) : [],
+      changes: taken.length,
       ...("at" in judged && judged.decision === "at" && judged.at !== undefined ? { startAt: judged.at } : {}),
-      ...("proposal" in judged && judged.proposal ? { proposal: judged.proposal } : {}), ...("agent" in judged && judged.agent ? { agent: judged.agent } : {}),
+      ...("proposal" in judged && judged.proposal ? { proposal: judged.proposal } : {}),
+      ...("agent" in judged && judged.agent ? { agent: judged.agent } : {}),
     };
     let planned: AgentWatch["planned"] | undefined;
     const kept = await change(watch.workspace, watch.flow, async (current, store) => {
       if (!current.armed || current.revision !== watch.revision) return undefined;
-      const next: AgentWatch = { ...current, pending: current.pending.filter((event) => !takenIds.has(event.id)), askedAt: now() };
+      const next: AgentWatch = {
+        ...current,
+        pending: current.pending.filter((event) => !takenIds.has(event.id)),
+        askedAt: now(),
+      };
       if (record.decision === "run") {
         const run: DocumentRun = {
-          id: randomUUID(), flow: flow.id, workspace: flow.workspace, revision: watch.revision, mode: "live", state: "queued", at: now(), event: `judgment:${id}`,
-          correlationId: last?.correlationid ?? randomUUID(), actor: flow.enabledBy!, input,
+          id: randomUUID(),
+          flow: flow.id,
+          workspace: flow.workspace,
+          revision: watch.revision,
+          mode: "live",
+          state: "queued",
+          at: now(),
+          event: `judgment:${id}`,
+          correlationId: last?.correlationid ?? randomUUID(),
+          actor: flow.enabledBy!,
+          input,
         };
         const started = await runner.begin(store, flow, run, false, runsPerDay);
         if (started === "started") record.run = run.id;
-        else record.reasons = `${record.reasons} It was not started: ${started === "day" || started === "limit" ? "the flow reached the runs your organization allows" : started}.`;
+        else
+          record.reasons = `${record.reasons} It was not started: ${started === "day" || started === "limit" ? "the flow reached the runs your organization allows" : started}.`;
         delete next.planned;
       } else if (record.decision === "at" && record.startAt !== undefined) {
         planned = { judgment: id, at: record.startAt, input };
@@ -185,52 +296,98 @@ export function startJudgments(options: JudgmentOptions) {
     if (!kept) return record;
     const context = asRunner(flow, last);
     if (planned) {
-      await tasks.enqueue(FIRE, { flow: flow.id, judgment: id }, runner.taskContext({ workspace: flow.workspace, actor: flow.enabledBy!, correlationId: context.correlationId!, event: `judgment:${id}` }),
-        { idempotencyKey: `${flow.id}:judgment:${id}`, runAfter: planned.at, priority: "batch" });
+      await tasks.enqueue(
+        FIRE,
+        { flow: flow.id, judgment: id },
+        runner.taskContext({
+          workspace: flow.workspace,
+          actor: flow.enabledBy!,
+          correlationId: context.correlationId!,
+          event: `judgment:${id}`,
+        }),
+        { idempotencyKey: `${flow.id}:judgment:${id}`, runAfter: planned.at, priority: "batch" },
+      );
     }
-    await events.publish(context, judgmentEvents.judged.type, {
-      id: flow.id, revision: watch.revision, judgment: id, decision: record.decision, ...(record.startAt !== undefined ? { startAt: record.startAt } : {}),
-      ...(record.run ? { run: record.run } : {}), ...(record.proposal ? { proposal: record.proposal } : {}), ...(record.agent ? { agent: record.agent.id } : {}),
-    }, { subject: flow.id });
+    await events.publish(
+      context,
+      judgmentEvents.judged.type,
+      {
+        id: flow.id,
+        revision: watch.revision,
+        judgment: id,
+        decision: record.decision,
+        ...(record.startAt !== undefined ? { startAt: record.startAt } : {}),
+        ...(record.run ? { run: record.run } : {}),
+        ...(record.proposal ? { proposal: record.proposal } : {}),
+        ...(record.agent ? { agent: record.agent.id } : {}),
+      },
+      { subject: flow.id },
+    );
     return record;
   }
 
   /** A watched event: kept with the watch, and one question queued for the end of its burst. */
   async function noted(watch: AgentWatch, event: EventEnvelope) {
     const flow = await liveFlow(watch);
-    if (!flow || !await runner.readableEvent(asRunner(flow, event), event)) return;
+    if (!flow || !(await runner.readableEvent(asRunner(flow, event), event))) return;
     const kept = await change(watch.workspace, watch.flow, async (current) => {
-      if (!current.armed || current.revision !== watch.revision || current.pending.some((each) => each.id === event.id)) return undefined;
+      if (!current.armed || current.revision !== watch.revision || current.pending.some((each) => each.id === event.id))
+        return undefined;
       return { ...current, pending: [...current.pending, event].slice(-CHANGES_KEPT) };
     });
     if (!kept) return;
     const window = Math.floor(now() / BURST_MS);
-    await tasks.enqueue(ASK, { flow: flow.id }, runner.taskContext({ workspace: flow.workspace, actor: flow.enabledBy!, correlationId: event.correlationid, event: event.id }), {
-      idempotencyKey: `${flow.id}:${kept.armedAt}:${window}`, runAfter: (window + 1) * BURST_MS, priority: "batch",
-    });
+    await tasks.enqueue(
+      ASK,
+      { flow: flow.id },
+      runner.taskContext({
+        workspace: flow.workspace,
+        actor: flow.enabledBy!,
+        correlationId: event.correlationid,
+        event: event.id,
+      }),
+      {
+        idempotencyKey: `${flow.id}:${kept.armedAt}:${window}`,
+        runAfter: (window + 1) * BURST_MS,
+        priority: "batch",
+      },
+    );
   }
 
   async function watches(workspace: string, type: string) {
     // What the agent starter itself says, and the agents' own work, are not changes the agent watches.
-    if (type === calendarOccurrenceDue.type || personalMentionEvent(type) || type === judgmentEvents.judged.type || type.startsWith("copilot.")) return [];
+    if (
+      type === calendarOccurrenceDue.type ||
+      personalMentionEvent(type) ||
+      type === judgmentEvents.judged.type ||
+      type.startsWith("copilot.")
+    )
+      return [];
     return repository.agentWatches(workspace);
   }
-  const matches = (watch: AgentWatch, event: EventEnvelope) => watch.filters.some(filter => matchesFilter(filter, event));
+  const matches = (watch: AgentWatch, event: EventEnvelope) =>
+    watch.filters.some((filter) => matchesFilter(filter, event));
   events.subscribe({
-    name: "automation.judgments", types: ["*"],
+    name: "automation.judgments",
+    types: ["*"],
     async select(workspace, type, _page, selection) {
-      if (selection && repository.eventInterests && !(await selection.read(repository.eventInterests)).watches) return () => false;
+      if (selection && repository.eventInterests && !(await selection.read(repository.eventInterests)).watches)
+        return () => false;
       const candidates = await watches(workspace, type);
-      return event => candidates.some(watch => matches(watch, event));
+      return (event) => candidates.some((watch) => matches(watch, event));
     },
     async handle(event) {
-      for (const watch of await watches(event.workspace, event.type)) if (matches(watch, event)) await noted(watch, event);
+      for (const watch of await watches(event.workspace, event.type))
+        if (matches(watch, event)) await noted(watch, event);
     },
   });
 
   tasks.define({
-    kind: ASK, queue: "automation", maxAttempts: 24,
-    description: "Asks a flow's owner's Workspace Agent whether the flow's condition holds, with what it watches that changed since it last asked; starts the run, plans it, or leaves it, as the agent decides.",
+    kind: ASK,
+    queue: "automation",
+    maxAttempts: 24,
+    description:
+      "Asks a flow's owner's Workspace Agent whether the flow's condition holds, with what it watches that changed since it last asked; starts the run, plans it, or leaves it, as the agent decides.",
     async run(input: { flow: string }, { context, signal }) {
       const watch = await repository.agentWatch(context.workspace, input.flow);
       if (!watch?.armed) return { skipped: "The flow is off." };
@@ -241,31 +398,63 @@ export function startJudgments(options: JudgmentOptions) {
       // A change made in a chain of work the flow already ran in is its own doing (EVT-06): the agent is not asked about it.
       const considered: EventEnvelope[] = [];
       for (const event of taken) {
-        if (!await repository.documentRanInChain(flow.id, event.correlationid, event.id) && await runner.readableEvent(asRunner(flow, event), event)) considered.push(event);
+        if (
+          !(await repository.documentRanInChain(flow.id, event.correlationid, event.id)) &&
+          (await runner.readableEvent(asRunner(flow, event), event))
+        )
+          considered.push(event);
       }
       const skip = (reasons: string) => decide(watch, flow, taken, { decision: "skipped", reasons }, considered);
       if (!considered.length) return { decision: (await skip("What changed was the flow's own doing.")).decision };
-      if ((await options.blocked(flow.workspace)).includes("automation")) return { decision: (await skip("The organization keeps flows from running.")).decision };
+      if ((await options.blocked(flow.workspace)).includes("automation"))
+        return { decision: (await skip("The organization keeps flows from running.")).decision };
       const first = Date.parse(considered[0].time);
       const until = untilOf(watch.starter, Number.isFinite(first) ? first : now());
-      if (until !== undefined && until <= now()) return { decision: (await skip("The window to run in had passed when the agent would have looked.")).decision };
+      if (until !== undefined && until <= now())
+        return { decision: (await skip("The window to run in had passed when the agent would have looked.")).decision };
       const agents = options.agents();
       if (!agents) return { decision: (await skip("No Workspace Agent is installed here to decide.")).decision };
-      if (flow.enabledBy!.kind === "service") return { decision: (await skip("An organization's flow has no Workspace Agent to decide for it.")).decision };
+      if (flow.enabledBy!.kind === "service")
+        return { decision: (await skip("An organization's flow has no Workspace Agent to decide for it.")).decision };
       const revision = await repository.revision(flow.workspace, flow.id, watch.revision);
       if (!revision) return { skipped: "The revision that is on is gone." };
       const previous = watch.judgments.find((entry) => entry.decision !== "skipped");
       let judged: FlowJudgment;
       try {
-        judged = await agents.judge({
-          flow: { id: flow.id, name: flow.name, revision: watch.revision }, condition: watch.starter.condition, steps: stepsOf(revision.definition),
-          changes: considered.map(changeOf), input: considered, ...(until !== undefined ? { until } : {}),
-          ...(previous ? { previous: { decision: previous.decision as FlowJudgment["decision"], reasons: previous.reasons, at: previous.at } } : {}),
-        }, { ...asRunner(flow, considered.at(-1)), ...(context.localization ? { localization: context.localization } : {}) }, signal);
+        judged = await agents.judge(
+          {
+            flow: { id: flow.id, name: flow.name, revision: watch.revision },
+            condition: watch.starter.condition,
+            steps: stepsOf(revision.definition),
+            changes: considered.map(changeOf),
+            input: considered,
+            ...(until !== undefined ? { until } : {}),
+            ...(previous
+              ? {
+                  previous: {
+                    decision: previous.decision as FlowJudgment["decision"],
+                    reasons: previous.reasons,
+                    at: previous.at,
+                  },
+                }
+              : {}),
+          },
+          {
+            ...asRunner(flow, considered.at(-1)),
+            ...(context.localization ? { localization: context.localization } : {}),
+          },
+          signal,
+        );
       } catch (problem) {
         const body = isWorkspaceError(problem) ? problem.toBody() : undefined;
         // The agent is busy, or its model out of reach: the changes wait, and the question is asked again.
-        if (!body || body.code === "unavailable" || body.code === "internal" || body.code === "conflict" || (body.code === "rate_limited" && body.retryable !== false)) {
+        if (
+          !body ||
+          body.code === "unavailable" ||
+          body.code === "internal" ||
+          body.code === "conflict" ||
+          (body.code === "rate_limited" && body.retryable !== false)
+        ) {
           throw new RetryLater(body?.message ?? (problem instanceof Error ? problem.message : String(problem)), 30_000);
         }
         // Nobody can decide now: proactive mode off, stopped, no model, the budget spent. Said once, with why.
@@ -277,11 +466,15 @@ export function startJudgments(options: JudgmentOptions) {
   });
 
   tasks.define({
-    kind: FIRE, queue: "automation", maxAttempts: 50,
-    description: "Starts a flow's run at the time its owner's Workspace Agent chose, unless the agent decided again since or the flow was turned off.",
+    kind: FIRE,
+    queue: "automation",
+    maxAttempts: 50,
+    description:
+      "Starts a flow's run at the time its owner's Workspace Agent chose, unless the agent decided again since or the flow was turned off.",
     async run(input: { flow: string; judgment: string }, { context }) {
       const watch = await repository.agentWatch(context.workspace, input.flow);
-      if (!watch?.armed || watch.planned?.judgment !== input.judgment) return { skipped: "The agent decided again since, or the flow is off." };
+      if (!watch?.armed || watch.planned?.judgment !== input.judgment)
+        return { skipped: "The agent decided again since, or the flow is off." };
       const left = watch.planned.at - now();
       if (left > 0) throw new RetryLater("The time the agent chose has not come yet.", left);
       const flow = await liveFlow(watch);
@@ -293,36 +486,73 @@ export function startJudgments(options: JudgmentOptions) {
         if (current.planned?.judgment !== input.judgment) return undefined;
         const last = (planned.input.at(-1) ?? undefined) as EventEnvelope | undefined;
         const run: DocumentRun = {
-          id: randomUUID(), flow: flow.id, workspace: flow.workspace, revision: watch.revision, mode: "live", state: "queued", at: now(), event: `judgment:${input.judgment}`,
-          correlationId: last?.correlationid ?? randomUUID(), actor: flow.enabledBy!, input: planned.input,
+          id: randomUUID(),
+          flow: flow.id,
+          workspace: flow.workspace,
+          revision: watch.revision,
+          mode: "live",
+          state: "queued",
+          at: now(),
+          event: `judgment:${input.judgment}`,
+          correlationId: last?.correlationid ?? randomUUID(),
+          actor: flow.enabledBy!,
+          input: planned.input,
         };
-        if (await runner.begin(store, flow, run, false, runsPerDay) === "started") started = run.id;
+        if ((await runner.begin(store, flow, run, false, runsPerDay)) === "started") started = run.id;
         const { planned: _planned, ...rest } = current;
-        return { ...rest, judgments: current.judgments.map((entry) => entry.id === input.judgment && started ? { ...entry, run: started } : entry) };
+        return {
+          ...rest,
+          judgments: current.judgments.map((entry) =>
+            entry.id === input.judgment && started ? { ...entry, run: started } : entry,
+          ),
+        };
       });
-      return started ? { run: started } : { skipped: "The run was not started: the flow reached the runs your organization allows." };
+      return started
+        ? { run: started }
+        : { skipped: "The run was not started: the flow reached the runs your organization allows." };
     },
   });
 
   /** The capability that lists a flow's judgments, for those who may see the flow; reasons and sources for whom it runs as. */
-  function capabilities(visible: (context: ExecutionContext, id: string) => Promise<{ flow: DocumentFlow }>): Capability[] {
+  function capabilities(
+    visible: (context: ExecutionContext, id: string) => Promise<{ flow: DocumentFlow }>,
+  ): Capability[] {
     const definition: CapabilityDefinition = {
-      id: judgmentOperations.list.id, version: 1, module: "automation", kind: "query", effect: "none", idempotent: true, execution: "inline", openWorld: false,
+      id: judgmentOperations.list.id,
+      version: 1,
+      module: "automation",
+      kind: "query",
+      effect: "none",
+      idempotent: true,
+      execution: "inline",
+      openWorld: false,
       acts: [{ act: "read", resource: "automation.decision" }],
-      channels: ["http", "mcp", "cli"], requires: { scopes: ["read"] }, input: judgmentOperations.list.input, output: judgmentOperations.list.output,
+      channels: ["http", "mcp", "cli"],
+      requires: { scopes: ["read"] },
+      input: judgmentOperations.list.input,
+      output: judgmentOperations.list.output,
       description: judgmentOperations.list.description,
-      leftOut: { automation: "Not a step of flows: what an agent decided about a flow is read by people and the programs acting for them." },
-    };
-    return [{
-      definition,
-      async run(input, context) {
-        const { flow: id, limit } = input as { flow: string; limit?: number };
-        const { flow } = await visible(context, id);
-        const watch = await repository.agentWatch(context.workspace, flow.id);
-        const own = (actor: RunActor | undefined) => actor?.id === context.actor.id;
-        return (watch?.judgments ?? []).slice(0, limit ?? JUDGMENTS_KEPT).map((entry) => own(flow.enabledBy) || own(flow.owner as RunActor) ? entry : { ...entry, reasons: "", sources: [] });
+      leftOut: {
+        automation:
+          "Not a step of flows: what an agent decided about a flow is read by people and the programs acting for them.",
       },
-    }];
+    };
+    return [
+      {
+        definition,
+        async run(input, context) {
+          const { flow: id, limit } = input as { flow: string; limit?: number };
+          const { flow } = await visible(context, id);
+          const watch = await repository.agentWatch(context.workspace, flow.id);
+          const own = (actor: RunActor | undefined) => actor?.id === context.actor.id;
+          return (watch?.judgments ?? [])
+            .slice(0, limit ?? JUDGMENTS_KEPT)
+            .map((entry) =>
+              own(flow.enabledBy) || own(flow.owner as RunActor) ? entry : { ...entry, reasons: "", sources: [] },
+            );
+        },
+      },
+    ];
   }
 
   return { verify, arm, disarm, capabilities, events: Object.values(judgmentEvents) };

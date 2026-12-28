@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext } from "@playwright/test";
 import { startOutsideService } from "./support/outside-service";
 import { SERVER, startEmpty } from "./support/workspace";
 
@@ -31,7 +32,10 @@ test.describe("Outside path health, circuit breakers & outside-agent telemetry (
     }
   });
 
-  test("XSY-BP-AT-04 & XSY-BP-007: displays open circuit breaker, steward, display-only outside contact, held runs, Probe now recovery, and No internal telemetry chip", async ({ page, request }) => {
+  test("XSY-BP-AT-04 & XSY-BP-007: displays open circuit breaker, steward, display-only outside contact, held runs, Probe now recovery, and No internal telemetry chip", async ({
+    page,
+    request,
+  }) => {
     const service = await startOutsideService();
     try {
       // 1. Create an outside HTTP connection, configure steward + display-only outside contact, threshold = 2.
@@ -83,21 +87,31 @@ test.describe("Outside path health, circuit breakers & outside-agent telemetry (
       // 3. Start a live flow while breaker is open -> run is cleanly held without calling the outside service.
       const flow = await capability<{ id: string; draftRevision: number }>(request, "automation.flow.create", {
         definition: {
-          document: { dsl: "1.0.0", namespace: "default", name: "billing-sync", version: "1.0.0", title: "Billing Sync" },
-          do: [{
-            sync: {
-              call: "automation.connection.call:1@default",
-              with: { connection: conn.id, operation: "orders.sync", body: { invoice: "INV-1" } },
+          document: {
+            dsl: "1.0.0",
+            namespace: "default",
+            name: "billing-sync",
+            version: "1.0.0",
+            title: "Billing Sync",
+          },
+          do: [
+            {
+              sync: {
+                call: "automation.connection.call:1@default",
+                with: { connection: conn.id, operation: "orders.sync", body: { invoice: "INV-1" } },
+              },
             },
-          }],
+          ],
         },
       });
       await capability(request, "automation.flow.turnon", { id: flow.id, revision: flow.draftRevision });
       const started = await capability<{ run: string }>(request, "automation.flow.run", { id: flow.id, mode: "live" });
-      await expect.poll(
-        async () => (await capability<{ state: string }>(request, "automation.run.get", { id: started.run })).state,
-        { timeout: 15_000 },
-      ).toBe("waiting");
+      await expect
+        .poll(
+          async () => (await capability<{ state: string }>(request, "automation.run.get", { id: started.run })).state,
+          { timeout: 15_000 },
+        )
+        .toBe("waiting");
       expect(service.at("/orders")).toHaveLength(0);
 
       // 4. Record outside agent telemetry: one opaque agent ("no internal telemetry") + one OTel GenAI agent.
@@ -158,10 +172,12 @@ test.describe("Outside path health, circuit breakers & outside-agent telemetry (
       await expect(page.getByTestId(`breaker-badge-${conn.id}`)).toContainText("Healthy / Closed", { timeout: 15_000 });
       await expect(page.getByTestId(`held-runs-${conn.id}`)).toContainText("0 held");
 
-      await expect.poll(
-        async () => (await capability<{ state: string }>(request, "automation.run.get", { id: started.run })).state,
-        { timeout: 15_000 },
-      ).toBe("done");
+      await expect
+        .poll(
+          async () => (await capability<{ state: string }>(request, "automation.run.get", { id: started.run })).state,
+          { timeout: 15_000 },
+        )
+        .toBe("done");
       expect(service.at("/orders")).toHaveLength(1);
     } finally {
       await service.stop();

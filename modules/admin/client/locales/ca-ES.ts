@@ -9,7 +9,8 @@ export default {
   "admin.indexing.verify": "3 · Validar la cerca",
   "admin.indexing.example": "Text del document",
   "admin.indexing.search": "Comprovar resultats",
-  "admin.indexing.readable": "Cerqueu una frase de la carpeta. Només apareixen originals accessibles. L’índex no dona accés.",
+  "admin.indexing.readable":
+    "Cerqueu una frase de la carpeta. Només apareixen originals accessibles. L’índex no dona accés.",
   "admin.indexing.noHit": "Cap resultat accessible. Reviseu la font i l’índex i torneu-ho a provar.",
   "admin.indexing.advanced": "Avançat · OCR, cerca i ontologia",
   "admin.indexing.stop": "Aturar la indexació",
@@ -17,7 +18,8 @@ export default {
   "admin.indexing.stopHint": "S’exclourà de la cerca. Es mantenen fitxers i permisos.",
   "admin.indexing.startHint": "S’indexarà el contingut apte. Caldrà accés a cada font.",
   "admin.indexing.rebuild": "Confirmar la reconstrucció",
-  "admin.indexing.rebuildHint": "Es refarà l’índex local de tota l’organització. La cerca a la base de dades continuarà disponible.",
+  "admin.indexing.rebuildHint":
+    "Es refarà l’índex local de tota l’organització. La cerca a la base de dades continuarà disponible.",
   "admin.identity.title": "Comptes i polítiques d’accés",
   "admin.identity.directory": "Sincronització del directori · SCIM",
   "admin.identity.delivery": "Lliurament de missatges",
@@ -36,7 +38,8 @@ export default {
   "admin.notices.irreversible": "Enviament irreversible. Cancel·leu per editar l’avís o els destinataris.",
   "admin.notices.uncertain": "Enviament sense confirmar. Reviseu els enviaments abans de crear un altre avís.",
   "admin.review.reload": "Tornar a comprovar",
-  "admin.review.jobs": "Els membres perden l’aplicació i les eines. Les tasques s’aturen al pas següent. Es conserva la feina feta. Nombre en curs desconegut.",
+  "admin.review.jobs":
+    "Els membres perden l’aplicació i les eines. Les tasques s’aturen al pas següent. Es conserva la feina feta. Nombre en curs desconegut.",
   "admin.review.consumers": "Serveis que usen aquestes interfícies · {names}",
   "admin.review.none": "Cap de declarat",
   "admin.review.saving": "Aplicant…",
@@ -49,14 +52,17 @@ export default {
   "admin.review.visibility": "Afecta membres, eines i tasques programades. L’activació no atorga ni restaura permisos.",
   "admin.review.onlyEnabled": "Només paquets actius",
   "admin.phone.memberColumn": "Membre",
-  "admin.phone.memberHint": "Selecciona un membre per assignar-li una extensió. Edita el número aquí i desa els canvis abans de configurar una línia externa.",
+  "admin.phone.memberHint":
+    "Selecciona un membre per assignar-li una extensió. Edita el número aquí i desa els canvis abans de configurar una línia externa.",
   "admin.phone.direct": "Línia directa",
   "admin.phone.permission": "Trucades sortints",
   "admin.phone.setupLine": "Configura la línia",
   "admin.phone.accessFor": "Línies externes de {name}",
-  "admin.phone.keepRoute": "Cal mantenir almenys una persona per rebre o fer trucades. Tria Gestiona per canviar les assignacions.",
+  "admin.phone.keepRoute":
+    "Cal mantenir almenys una persona per rebre o fer trucades. Tria Gestiona per canviar les assignacions.",
   "admin.phone.saveFirst": "Desa o cancel·la els canvis abans de configurar les línies externes.",
-  "admin.phone.deploy": "Demana a l’administrador que configuri l’escolta SIP i les xarxes permeses i reiniciï el servei. Després, actualitza l’estat de les línies.",
+  "admin.phone.deploy":
+    "Demana a l’administrador que configuri l’escolta SIP i les xarxes permeses i reiniciï el servei. Després, actualitza l’estat de les línies.",
   "admin.phone.unlink": "Desvincula el membre de les línies externes abans de treure’n l’extensió.",
   "admin.phone.allowedPrefixes": "Prefixos permesos",
   "admin.phone.internalOnly": "Només internes",
@@ -69,10 +75,13 @@ export default {
   "admin.phone.selectHint": "Inclou-t’hi per fer una prova. Cada persona rebrà un número curt per a trucades internes.",
   "admin.phone.selected": "Membres seleccionats ({count})",
   "admin.phone.checkNumbers": "Confirma les extensions",
-  "admin.phone.numberHint": "Conserva els números suggerits o edita’ls. Desa els canvis per activar les trucades internes sense operador.",
+  "admin.phone.numberHint":
+    "Conserva els números suggerits o edita’ls. Desa els canvis per activar les trucades internes sense operador.",
   "admin.phone.setUp": "Extensions configurades",
-  "admin.phone.tryHint": "Demana a un company que iniciï sessió en un altre dispositiu. Obre Trucades a Meet, marca la seva extensió i comprova que us sentiu tots dos.",
-  "admin.phone.askHint": "Demana a dos membres amb extensió que iniciïn sessió i es truquin a Meet. Per trucar des d’aquest compte, assigna’t una extensió.",
+  "admin.phone.tryHint":
+    "Demana a un company que iniciï sessió en un altre dispositiu. Obre Trucades a Meet, marca la seva extensió i comprova que us sentiu tots dos.",
+  "admin.phone.askHint":
+    "Demana a dos membres amb extensió que iniciïn sessió i es truquin a Meet. Per trucar des d’aquest compte, assigna’t una extensió.",
   "admin.phone.openCalls": "Obre les trucades",
   "admin.phone.done": "Fet",
   "admin.phone.formatExtension": "Introdueix de 4 a 8 dígits sense zero inicial.",
@@ -87,48 +96,63 @@ export default {
   "admin.phone.network": "Configuració de reunions i diagnòstic de xarxa",
   "admin.phone.rosterError": "No s’han pogut carregar els empleats.",
   "admin.phone.addNumber": "Afegeix un número",
-  "admin.phone.reuse": "Reutilitzeu aquesta connexió i les seves credencials. Configureu per separat els permisos per rebre i fer trucades amb el número nou.",
-  "admin.phone.affects": "Els canvis en la connexió també afecten altres números ({count}). Cada número conserva els seus permisos.",
+  "admin.phone.reuse":
+    "Reutilitzeu aquesta connexió i les seves credencials. Configureu per separat els permisos per rebre i fer trucades amb el número nou.",
+  "admin.phone.affects":
+    "Els canvis en la connexió també afecten altres números ({count}). Cada número conserva els seus permisos.",
   "admin.phone.auto": "Automàtic · segons el proveïdor",
   "admin.phone.srtp": "Exigeix àudio xifrat (SRTP)",
   "admin.phone.plain": "RTP sense xifrar",
-  "admin.phone.needTls": "Demaneu a l’administrador del sistema que configuri l’adreça d’escolta TLS i el certificat per a les trucades entrants.",
+  "admin.phone.needTls":
+    "Demaneu a l’administrador del sistema que configuri l’adreça d’escolta TLS i el certificat per a les trucades entrants.",
   "admin.phone.region": "Números sense prefix internacional",
   "admin.phone.global": "Inclou el prefix internacional",
   "admin.phone.us": "Amèrica del Nord (+1)",
   "admin.phone.cn": "Mòbils de la Xina continental (+86)",
   "admin.phone.ringGroup": "Truca alhora",
   "admin.phone.routeHint": "Trieu a quins membres els sonarà el telèfon alhora quan truquin a aquest número.",
-  "admin.phone.callerHint": "Trieu qui pot trucar des d’aquest número i establiu les destinacions permeses i els límits d’ús.",
-  "admin.phone.firstAnswer": "Trieu més membres. Qui respongui primer atendrà la trucada. Si algú la rebutja, només deixarà de sonar el seu telèfon.",
+  "admin.phone.callerHint":
+    "Trieu qui pot trucar des d’aquest número i establiu les destinacions permeses i els límits d’ús.",
+  "admin.phone.firstAnswer":
+    "Trieu més membres. Qui respongui primer atendrà la trucada. Si algú la rebutja, només deixarà de sonar el seu telèfon.",
   "admin.phone.diagnostics": "Proves i diagnòstic",
   "admin.phone.probe": "Senyalització SIP",
   "admin.phone.authorized": "Membres autoritzats a trucar · {count}",
-  "admin.phone.noDial": "OPTIONS només comprova la senyalització. Alguns proveïdors no hi responen. Aquesta prova no fa cap trucada.",
+  "admin.phone.noDial":
+    "OPTIONS només comprova la senyalització. Alguns proveïdors no hi responen. Aquesta prova no fa cap trucada.",
   "admin.phone.checkSip": "Comprova la senyalització",
   "admin.phone.noResponse": "Sense resposta · {time}",
   "admin.phone.testNumber": "Número de destinació de prova",
   "admin.phone.preview": "Revisa a Meet",
-  "admin.phone.charge": "Comproveu el número de destinació i l’identificador de trucada a Meet. La trucada pot tenir un cost.",
-  "admin.phone.receiveTest": "Truqueu al {number} des d’un altre telèfon. Responeu a Meet i comproveu que us sentiu mútuament.",
-  "admin.phone.telnyxSteps": "A Telnyx, assigneu aquest número i un Outbound Voice Profile actiu a la mateixa connexió. Comproveu Allowed Destinations i les restriccions del període de prova.",
-  "admin.phone.twilioSteps": "A Twilio, comproveu el número assignat al troncal, l’URI d’origen, l’accés de terminació i els permisos geogràfics.",
-  "admin.phone.sipSteps": "Comproveu l’identificador de trucada, les regles de marcatge, la ruta d’entrada i els formats d’àudio admesos pel proveïdor.",
-  "admin.phone.verification": "Aquest compte només pot trucar a números verificats. Comproveu el número de destinació i el nivell del compte.",
+  "admin.phone.charge":
+    "Comproveu el número de destinació i l’identificador de trucada a Meet. La trucada pot tenir un cost.",
+  "admin.phone.receiveTest":
+    "Truqueu al {number} des d’un altre telèfon. Responeu a Meet i comproveu que us sentiu mútuament.",
+  "admin.phone.telnyxSteps":
+    "A Telnyx, assigneu aquest número i un Outbound Voice Profile actiu a la mateixa connexió. Comproveu Allowed Destinations i les restriccions del període de prova.",
+  "admin.phone.twilioSteps":
+    "A Twilio, comproveu el número assignat al troncal, l’URI d’origen, l’accés de terminació i els permisos geogràfics.",
+  "admin.phone.sipSteps":
+    "Comproveu l’identificador de trucada, les regles de marcatge, la ruta d’entrada i els formats d’àudio admesos pel proveïdor.",
+  "admin.phone.verification":
+    "Aquest compte només pot trucar a números verificats. Comproveu el número de destinació i el nivell del compte.",
   "admin.phone.country": "Comproveu Allowed Destinations al perfil de trucades sortints.",
   "admin.phone.outboundProfile": "Vinculeu un Outbound Voice Profile actiu a aquesta connexió.",
   "admin.phone.identity": "Comproveu que el proveïdor permet fer servir aquest identificador en les trucades sortints.",
   "admin.phone.budget": "Comproveu el saldo, el límit de despesa diària i la tarifa màxima per a la destinació.",
-  "admin.phone.limit": "Comproveu els límits de trucades simultànies del compte, el perfil de trucades sortints i la connexió.",
+  "admin.phone.limit":
+    "Comproveu els límits de trucades simultànies del compte, el perfil de trucades sortints i la connexió.",
   "admin.phone.credentials": "Confirmeu el nom d’usuari i la contrasenya SIP amb el proveïdor.",
-  "admin.phone.rejected": "S’ha rebutjat la trucada. Confirmeu amb el proveïdor l’identificador de trucada, les destinacions permeses i l’estat del compte.",
+  "admin.phone.rejected":
+    "S’ha rebutjat la trucada. Confirmeu amb el proveïdor l’identificador de trucada, les destinacions permeses i l’estat del compte.",
   "admin.phone.destination": "Comproveu el número de destinació i el prefix internacional.",
   "admin.phone.incompatible": "Comproveu els còdecs d’àudio, el xifratge i les xarxes multimèdia a tots dos extrems.",
   "admin.phone.busy": "La línia està ocupada. Torneu-ho a provar més tard.",
   "admin.phone.unreachable": "Comproveu el servidor SIP i consulteu el registre del proveïdor a l’hora indicada.",
   "admin.phone.primary": "Línia predeterminada per a les trucades sortints",
   "admin.phone.makePrimary": "Defineix com a predeterminada",
-  "admin.phone.install": "Per oferir extensions o línies telefòniques, demaneu a l’administrador del servidor que instal·li OWS Phone amb l’ordre ows add phone.",
+  "admin.phone.install":
+    "Per oferir extensions o línies telefòniques, demaneu a l’administrador del servidor que instal·li OWS Phone amb l’ordre ows add phone.",
   "admin.phone.refresh": "Actualitza l’estat de la línia",
   "admin.phone.connected": "Connexió establerta a les {time} · Comproveu l’àudio amb l’altra persona",
   "admin.phone.failedRegistration": "No s’ha pogut completar el registre. Comproveu les credencials i el servidor.",
@@ -137,13 +161,17 @@ export default {
   "admin.phone.resume": "Reprèn",
   "admin.phone.stop": "Desactiva la telefonia d’empresa i finalitza totes les trucades telefòniques",
   "admin.phone.confirmStop": "Confirma i penja",
-  "admin.phone.disconnect": "Es penjaran immediatament totes les trucades per extensions i línies externes d’aquesta organització. Les reunions i les trucades de l’espai de treball continuaran.",
-  "admin.phone.drain": "Mentre duri la pausa, no es podran fer ni rebre trucades noves. Les trucades en curs podran acabar amb normalitat.",
+  "admin.phone.disconnect":
+    "Es penjaran immediatament totes les trucades per extensions i línies externes d’aquesta organització. Les reunions i les trucades de l’espai de treball continuaran.",
+  "admin.phone.drain":
+    "Mentre duri la pausa, no es podran fer ni rebre trucades noves. Les trucades en curs podran acabar amb normalitat.",
   "admin.phone.title": "Telefonia d’empresa",
   "admin.phone.on": "Activada",
   "admin.phone.off": "Desactivada",
-  "admin.phone.intro": "Assigneu extensions perquè els membres es puguin trucar entre ells a Meet. Afegiu un proveïdor només per fer o rebre trucades externes.",
-  "admin.phone.offline": "El servei de telefonia no està disponible. Demaneu a l’administrador del sistema que el revisi.",
+  "admin.phone.intro":
+    "Assigneu extensions perquè els membres es puguin trucar entre ells a Meet. Afegiu un proveïdor només per fer o rebre trucades externes.",
+  "admin.phone.offline":
+    "El servei de telefonia no està disponible. Demaneu a l’administrador del sistema que el revisi.",
   "admin.phone.extensions": "Extensions internes",
   "admin.phone.extension": "Extensió",
   "admin.phone.for": "Extensió de {name}",
@@ -158,17 +186,22 @@ export default {
   "admin.phone.registered": "Registrada",
   "admin.phone.pending": "Pendent de registre",
   "admin.phone.unverified": "Cal una trucada de prova",
-  "admin.phone.lineHint": "Desa primer les extensions. Fes servir un compte i un número que ja tinguis amb el proveïdor. Les trucades externes poden tenir un cost.",
-  "admin.phone.noSip": "Abans d’afegir un proveïdor, demana a l’administrador del desplegament que activi les connexions SIP.",
+  "admin.phone.lineHint":
+    "Desa primer les extensions. Fes servir un compte i un número que ja tinguis amb el proveïdor. Les trucades externes poden tenir un cost.",
+  "admin.phone.noSip":
+    "Abans d’afegir un proveïdor, demana a l’administrador del desplegament que activi les connexions SIP.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
   "admin.phone.sip": "Un altre servei SIP o centraleta d’empresa (PBX)",
   "admin.phone.connect": "Connecta el proveïdor",
   "admin.phone.assign": "Assigna el número",
   "admin.phone.review": "Comprova i activa",
-  "admin.phone.twilioHint": "Fes servir Elastic SIP Trunking. Introdueix el domini de terminació i comprova que la llista de credencials o d’IP permeses coincideixi amb la de Twilio. No cal registrar-se.",
-  "admin.phone.telnyxHint": "Fes servir la connexió SIP de Telnyx. Assigna-hi el número i vincula-hi un Outbound Voice Profile per fer trucades.",
-  "admin.phone.sipHint": "Fes servir el servidor i el compte que et faciliti l’operador o l’administrador de la centraleta de l’empresa.",
+  "admin.phone.twilioHint":
+    "Fes servir Elastic SIP Trunking. Introdueix el domini de terminació i comprova que la llista de credencials o d’IP permeses coincideixi amb la de Twilio. No cal registrar-se.",
+  "admin.phone.telnyxHint":
+    "Fes servir la connexió SIP de Telnyx. Assigna-hi el número i vincula-hi un Outbound Voice Profile per fer trucades.",
+  "admin.phone.sipHint":
+    "Fes servir el servidor i el compte que et faciliti l’operador o l’administrador de la centraleta de l’empresa.",
   "admin.phone.guide": "Guia del proveïdor",
   "admin.phone.name": "Nom de la línia",
   "admin.phone.number": "Número de l’empresa",
@@ -198,7 +231,8 @@ export default {
   "admin.phone.duration": "Màxim de minuts per trucada",
   "admin.phone.concurrent": "Màxim de trucades simultànies",
   "admin.phone.checked": "S’han comprovat la configuració i el DNS. No s’ha fet cap trucada.",
-  "admin.phone.caution": "Confirma l’identificador de trucada, els permisos i els costos. Després de l’activació, prova per separat les trucades entrants i sortints. En cas d’emergència, utilitza el servei local de trucades d’emergència.",
+  "admin.phone.caution":
+    "Confirma l’identificador de trucada, els permisos i els costos. Després de l’activació, prova per separat les trucades entrants i sortints. En cas d’emergència, utilitza el servei local de trucades d’emergència.",
   "admin.phone.cutover": "En registrar aquest compte es podria desconnectar un telèfon que ja estigui en ús.",
   "admin.phone.check": "Comprova la configuració",
   "admin.phone.next": "Següent",
@@ -211,7 +245,8 @@ export default {
   "admin.category.defaults": "Valors predeterminats de l’organització",
   "admin.assistant.settings": "Configuració de l’organització",
   "admin.assistant.title": "Copilot per als empleats",
-  "admin.assistant.scope": "Defineix els valors predeterminats i els límits per a tota l’organització. Si només vols canviar el teu assistent, utilitza la configuració personal.",
+  "admin.assistant.scope":
+    "Defineix els valors predeterminats i els límits per a tota l’organització. Si només vols canviar el teu assistent, utilitza la configuració personal.",
   "admin.assistant.mine": "Les meves preferències",
   "admin.assistant.default": "Per defecte · els membres ho poden canviar",
   "admin.assistant.enforced": "Bloquejat per a tothom",
@@ -222,12 +257,14 @@ export default {
   "admin.assistant.cadence": "Treball proactiu",
   "admin.assistant.pending": "Canvis pendents i seguretat",
   "admin.assistant.askDeployment": "Demana primer a un administrador del desplegament que connecti un model.",
-  "admin.assistant.askAdmin": "Demana a un administrador amb permisos per gestionar models i funcions que revisi la configuració de Copilot.",
+  "admin.assistant.askAdmin":
+    "Demana a un administrador amb permisos per gestionar models i funcions que revisi la configuració de Copilot.",
   "admin.assistant.connect": "Connecta un model per activar Copilot a la teva organització.",
   "admin.assistant.check": "Per fer servir Copilot, confirma el model principal i activa Copilot a «Funcions».",
   "admin.assistant.setup": "Configura Copilot",
   "admin.assistant.serviceOff": "El servei Copilot està desactivat per a aquest compte.",
-  "admin.assistant.suiteOff": "El conjunt de funcions «Assistent d’IA per al dia a dia» està desactivat per a aquesta organització.",
+  "admin.assistant.suiteOff":
+    "El conjunt de funcions «Assistent d’IA per al dia a dia» està desactivat per a aquesta organització.",
   "admin.assistant.ready": "Ja pots utilitzar Copilot amb el teu compte.",
   "admin.assistant.open": "Obre Copilot",
   "admin.people.pickFirst": "Selecciona un membre dels resultats o esborra la cerca abans de continuar.",
@@ -246,27 +283,38 @@ export default {
   "admin.driveFileEvents": "Esdeveniments de fitxers",
   "admin.driveActions": "Accions i altres esdeveniments",
   "admin.filterRegions": "Cerca per nom o identificador de regió",
-  "admin.blockedModulesHint": "Tria els mòduls que els fluxos no poden utilitzar en activadors ni passos. Els fluxos que els utilitzin no superaran la validació fins que els tornis a permetre.",
-  "admin.connectionDepartmentsHint": "Si l’accés es limita a membres concrets, els d’aquests departaments i subdepartaments poden afegir connexions de dades personals.",
-  "admin.connectionGroupsHint": "Si l’accés es limita a membres concrets, els d’aquests grups poden afegir connexions de dades personals.",
-  "admin.creationKindsHint": "Tria els tipus de fitxer que els membres poden crear o penjar. Els grups només poden restringir les opcions de l’organització.",
-  "admin.visibleDepartmentsHint": "Si limites la visibilitat del directori a determinats departaments, els membres veuran els que seleccionis i els seus subdepartaments.",
+  "admin.blockedModulesHint":
+    "Tria els mòduls que els fluxos no poden utilitzar en activadors ni passos. Els fluxos que els utilitzin no superaran la validació fins que els tornis a permetre.",
+  "admin.connectionDepartmentsHint":
+    "Si l’accés es limita a membres concrets, els d’aquests departaments i subdepartaments poden afegir connexions de dades personals.",
+  "admin.connectionGroupsHint":
+    "Si l’accés es limita a membres concrets, els d’aquests grups poden afegir connexions de dades personals.",
+  "admin.creationKindsHint":
+    "Tria els tipus de fitxer que els membres poden crear o penjar. Els grups només poden restringir les opcions de l’organització.",
+  "admin.visibleDepartmentsHint":
+    "Si limites la visibilitat del directori a determinats departaments, els membres veuran els que seleccionis i els seus subdepartaments.",
   "admin.unlockAndInherit": "Desbloqueja i utilitza el valor heretat",
   "admin.excludedStartPages": "Serveis exclosos de les pàgines d’inici",
   "admin.languageRequired": "Selecciona com a mínim un idioma disponible.",
   "admin.languagesHint": "Tria els idiomes de la interfície disponibles per als membres.",
   "admin.unavailableChoice": "{id} (no disponible)",
   "admin.choicesFailed": "No s’han pogut carregar les opcions disponibles.",
-  "admin.groupServicesHint": "Selecciona els serveis que vulguis excloure de les opcions de pàgina d’inici d’aquest grup. Els membres els podran continuar fent servir. Per desactivar un servei per a tothom, ves a Aplicacions › Visió general.",
-  "admin.servicesHint": "Selecciona els serveis que vulguis desactivar per a tothom. Les aplicacions corresponents desapareixeran del menú d’aplicacions, es bloquejaran les crides als serveis i les tasques s’aturaran al pas següent. Els serveis obligatoris continuaran actius.",
+  "admin.groupServicesHint":
+    "Selecciona els serveis que vulguis excloure de les opcions de pàgina d’inici d’aquest grup. Els membres els podran continuar fent servir. Per desactivar un servei per a tothom, ves a Aplicacions › Visió general.",
+  "admin.servicesHint":
+    "Selecciona els serveis que vulguis desactivar per a tothom. Les aplicacions corresponents desapareixeran del menú d’aplicacions, es bloquejaran les crides als serveis i les tasques s’aturaran al pas següent. Els serveis obligatoris continuaran actius.",
   "admin.myPreferences": "El meu idioma i la meva regió",
-  "admin.preferencesLead": "Aquests són els valors predeterminats de l’organització. Els membres poden canviar l’idioma, la regió de format i el fus horari si no bloqueges els paràmetres corresponents.",
+  "admin.preferencesLead":
+    "Aquests són els valors predeterminats de l’organització. Els membres poden canviar l’idioma, la regió de format i el fus horari si no bloqueges els paràmetres corresponents.",
   "admin.managedPreference": "Gestionat pels administradors",
   "admin.memberPreference": "Els membres ho poden personalitzar",
   "admin.followsLanguage": "Segons l’idioma de la interfície de cada persona",
-  "admin.noDepartmentOverrides": "Aquest departament hereta les polítiques. Per canviar-ne una, tria un servei o cerca la política.",
-  "admin.noGroupOverrides": "Aquest grup no té cap excepció. Per afegir-ne una, filtra per servei o cerca una política.",
-  "admin.groupPoliciesLead": "Quan desis una excepció, només els administradors podran canviar els membres d’aquest grup.",
+  "admin.noDepartmentOverrides":
+    "Aquest departament hereta les polítiques. Per canviar-ne una, tria un servei o cerca la política.",
+  "admin.noGroupOverrides":
+    "Aquest grup no té cap excepció. Per afegir-ne una, filtra per servei o cerca una política.",
+  "admin.groupPoliciesLead":
+    "Quan desis una excepció, només els administradors podran canviar els membres d’aquest grup.",
   "admin.searchAllPolicies": "Cerca a totes les polítiques i tots els serveis",
   "admin.allPolicies": "Totes les polítiques",
   "admin.departmentOverrides": "Definides per a aquest departament",
@@ -276,9 +324,11 @@ export default {
   "admin.category.signIn": "Inici de sessió i confiança",
   "admin.category.runtime": "Operacions i supervisió",
   "admin.category.services": "Connexions a serveis",
-  "admin.mappings.typeHint": "Escriu org. seguit d’un nom que comenci amb majúscula, com ara org.Contract. Els responsables poden presentar canvis a la definició al centre d’aprovacions.",
+  "admin.mappings.typeHint":
+    "Escriu org. seguit d’un nom que comenci amb majúscula, com ara org.Contract. Els responsables poden presentar canvis a la definició al centre d’aprovacions.",
   "admin.mappings.ownerId": "Responsable del tipus (opcional)",
-  "admin.departmentPoliciesLead": "Als membres se’ls apliquen les polítiques del departament principal. Els subdepartaments hereten les polítiques del departament superior. No es poden canviar les polítiques bloquejades en un nivell superior.",
+  "admin.departmentPoliciesLead":
+    "Als membres se’ls apliquen les polítiques del departament principal. Els subdepartaments hereten les polítiques del departament superior. No es poden canviar les polítiques bloquejades en un nivell superior.",
   "admin.settingLockReason": "Motiu del bloqueig (obligatori)",
   "admin.lockReasonHelp": "Explica als membres per què aquest paràmetre és obligatori",
   "admin.developer.findEvent": "Cerca esquemes d’esdeveniments",
@@ -286,7 +336,8 @@ export default {
   "admin.tasks.search": "Cerca a les 200 tasques més recents per tipus, persona o estat",
   "admin.retention.checkMember": "Membre (opcional)",
   "admin.retention.pickUsers": "Afegeix persones a la retenció legal",
-  "admin.storage.firstPage": "Es mostren fins a {count} resultats ordenats per espai d’emmagatzematge utilitzat. Acota la cerca per trobar una entrada concreta.",
+  "admin.storage.firstPage":
+    "Es mostren fins a {count} resultats ordenats per espai d’emmagatzematge utilitzat. Acota la cerca per trobar una entrada concreta.",
   "admin.storage.searchDrives": "Cerca unitats compartides",
   "admin.storage.searchUsers": "Cerca per nom o correu electrònic",
   "admin.access.action": "Acció",
@@ -304,7 +355,8 @@ export default {
   "admin.access.browser": "{name} a {system}",
   "admin.access.browser.pending": "{browser} està pendent d’aprovació.",
   "admin.access.browser.revoked": "S’ha revocat l’aprovació de {browser}. No pot obrir contingut protegit.",
-  "admin.access.browser.unapproved": "{browser} no té aprovació per a totes les ubicacions protegides. S’ha denegat, revocat o ha caducat.",
+  "admin.access.browser.unapproved":
+    "{browser} no té aprovació per a totes les ubicacions protegides. S’ha denegat, revocat o ha caducat.",
   "admin.access.choosePerson": "Tria una persona",
   "admin.access.direct": "Compartició directa",
   "admin.access.explain": "Explica",
@@ -314,7 +366,8 @@ export default {
   "admin.access.granted": "Rol al fitxer: {role}. Atorgat mitjançant: {sources}.",
   "admin.access.hardware": "{browser} té aprovació fins a {until}. La clau està vinculada al maquinari del dispositiu.",
   "admin.access.inBrowser": "{browser} té aprovació fins a {until}. La clau es desa al navegador.",
-  "admin.access.inactive": "No és un membre actiu. No s’hi ha unit mai, se l’ha suspès o se l’ha eliminat i no pot accedir a l’organització.",
+  "admin.access.inactive":
+    "No és un membre actiu. No s’hi ha unit mai, se l’ha suspès o se l’ha eliminat i no pot accedir a l’organització.",
   "admin.access.inactiveRole": "Sense rol perquè no és membre actiu.",
   "admin.access.kind.agent": "Regla de l’agent",
   "admin.access.kind.browser": "Navegador aprovat",
@@ -326,25 +379,31 @@ export default {
   "admin.access.kind.revocation": "Accés revocat",
   "admin.access.kind.role": "Rol",
   "admin.access.kind.setting": "Configuració del fitxer",
-  "admin.access.lead": "Consulta si algú pot obrir, canviar, baixar o compartir un fitxer i per què. Es mostren la pertinença, el rol i l’origen, la configuració i protecció del fitxer, els navegadors aprovats i els accessos revocats. No es llegeix el contingut.",
+  "admin.access.lead":
+    "Consulta si algú pot obrir, canviar, baixar o compartir un fitxer i per què. Es mostren la pertinença, el rol i l’origen, la configuració i protecció del fitxer, els navegadors aprovats i els accessos revocats. No es llegeix el contingut.",
   "admin.access.limited": "Restricció: {rule}.",
   "admin.access.locked": "Bloquejat",
   "admin.access.managers": "Administradors de l’organització o de la unitat compartida",
   "admin.access.needs": "Rol necessari: {role}.",
   "admin.access.no": "No",
-  "admin.access.noPrograms": "Els programes, els agents, Copilot, la indexació i la generació de portades no poden accedir al contingut.",
+  "admin.access.noPrograms":
+    "Els programes, els agents, Copilot, la indexació i la generació de portades no poden accedir al contingut.",
   "admin.access.noProtection": "No hi ha més restriccions sobre on pot obrir el fitxer.",
   "admin.access.noRevocations": "No s’ha revocat cap accés a aquest fitxer.",
   "admin.access.noRole": "Aquesta persona no té cap rol al fitxer.",
-  "admin.access.noneApproved": "No hi ha cap navegador aprovat. Per sol·licitar l’aprovació, obre el fitxer al navegador que vulguis utilitzar.",
-  "admin.access.notShared": "Sense rol. El fitxer no es comparteix amb aquesta persona, els seus grups ni l’organització, i tampoc pertany a la unitat compartida.",
+  "admin.access.noneApproved":
+    "No hi ha cap navegador aprovat. Per sol·licitar l’aprovació, obre el fitxer al navegador que vulguis utilitzar.",
+  "admin.access.notShared":
+    "Sense rol. El fitxer no es comparteix amb aquesta persona, els seus grups ni l’organització, i tampoc pertany a la unitat compartida.",
   "admin.access.owner": "Aquesta persona és propietària del fitxer.",
   "admin.access.person": "Persona",
-  "admin.access.protected": "{place} té protecció. Només un navegador aprovat pot obrir el contingut. Aprovadors: {approval}. Vigència en dies: {days, number}. Interval de verificació de claus desades al navegador en hores: {hours, number}.",
+  "admin.access.protected":
+    "{place} té protecció. Només un navegador aprovat pot obrir el contingut. Aprovadors: {approval}. Vigència en dies: {days, number}. Interval de verificació de claus desades al navegador en hores: {hours, number}.",
   "admin.access.protection": "Protecció i navegadors aprovats",
   "admin.access.reasons": "Motius",
   "admin.access.removed": "{by} ha revocat l’accés de {subject}.",
-  "admin.access.reverify": "Torna a verificar la identitat amb una clau de seguretat o el bloqueig del dispositiu abans d’obrir el contingut.",
+  "admin.access.reverify":
+    "Torna a verificar la identitat amb una clau de seguretat o el bloqueig del dispositiu abans d’obrir el contingut.",
   "admin.access.revocations": "Accés revocat",
   "admin.access.role": "Rol al fitxer: {role}.",
   "admin.access.setting": "Paràmetre",
@@ -357,20 +416,24 @@ export default {
   "admin.access.where": "Definit a {where}.",
   "admin.access.yes": "Sí",
   "admin.address.advanced": "Configuració avançada de xarxa",
-  "admin.address.advancedHint": "Una entrada per línia. Inclou l’esquema i els ports no estàndard. Confia només en servidors intermediaris que sobreescriguin les capçaleres d’amfitrió i protocol reenviades.",
+  "admin.address.advancedHint":
+    "Una entrada per línia. Inclou l’esquema i els ports no estàndard. Confia només en servidors intermediaris que sobreescriguin les capçaleres d’amfitrió i protocol reenviades.",
   "admin.address.aliases": "Altres adreces de confiança",
   "admin.address.auto": "Detecció automàtica",
   "admin.address.check": "Comprova la connexió",
-  "admin.address.checkHint": "Es comprova el servei web des del navegador. Per verificar l’accés extern, repeteix la prova en una altra xarxa. L’àudio i el vídeo fan servir ports independents.",
+  "admin.address.checkHint":
+    "Es comprova el servei web des del navegador. Per verificar l’accés extern, repeteix la prova en una altra xarxa. L’àudio i el vídeo fan servir ports independents.",
   "admin.address.confirm": "Recorda {address} per als enllaços i les crides de retorn",
   "admin.address.current": "Adreça activa",
-  "admin.address.hint": "Les invitacions, els enllaços compartits i les crides de retorn d’inici de sessió fan servir aquesta adreça.",
+  "admin.address.hint":
+    "Les invitacions, els enllaços compartits i les crides de retorn d’inici de sessió fan servir aquesta adreça.",
   "admin.address.locked": "El desplegament gestiona aquesta adreça. Canvia-la a la configuració de l’amfitrió.",
   "admin.address.manual": "Selecció manual",
   "admin.address.mode": "Selecció de l’adreça",
   "admin.address.primary": "Adreça principal",
   "admin.address.proxies": "Adreces IP o intervals CIDR dels servidors intermediaris de confiança",
-  "admin.address.restart": "S’ha desat la configuració. Reinicia l’espai de treball i els processos de treball per aplicar-la. Actualitza les crides de retorn d’inici de sessió registrades.",
+  "admin.address.restart":
+    "S’ha desat la configuració. Reinicia l’espai de treball i els processos de treball per aplicar-la. Actualitza les crides de retorn d’inici de sessió registrades.",
   "admin.address.retry": "Torna-ho a provar",
   "admin.address.save": "Desa la configuració de l’adreça",
   "admin.address.saved": "S’ha desat la configuració de l’adreça.",
@@ -415,7 +478,8 @@ export default {
   "admin.admin.ontology.Conversation": "Un missatge directe, una conversa de grup o un espai.",
   "admin.admin.ontology.Customer": "Una empresa o persona a qui ven l’organització.",
   "admin.admin.ontology.Decision": "Una decisió, on es va prendre i qui la va prendre.",
-  "admin.admin.ontology.Document": "Un fitxer amb contingut, com ara un document, un full de càlcul, una presentació o un fitxer pujat.",
+  "admin.admin.ontology.Document":
+    "Un fitxer amb contingut, com ara un document, un full de càlcul, una presentació o un fitxer pujat.",
   "admin.admin.ontology.Drive": "Una unitat compartida amb fitxers que pertanyen a un equip i no a una persona.",
   "admin.admin.ontology.Event": "Una entrada de calendari.",
   "admin.admin.ontology.Folder": "Una carpeta de fitxers.",
@@ -425,40 +489,56 @@ export default {
   "admin.admin.ontology.Message": "Un missatge de la cronologia principal d’una conversa o d’un fil.",
   "admin.admin.ontology.Organization": "L’organització de qui fa la crida o una empresa amb què treballa.",
   "admin.admin.ontology.Person": "Un membre o convidat de l’organització, o algú a qui escriu.",
-  "admin.admin.ontology.Policy": "Una regla o política aprovada i vigent amb dates d’aplicació per a una organització, departament o tipus de decisió.",
+  "admin.admin.ontology.Policy":
+    "Una regla o política aprovada i vigent amb dates d’aplicació per a una organització, departament o tipus de decisió.",
   "admin.admin.ontology.Project": "Feina que diverses persones comparteixen durant un temps amb un objectiu.",
   "admin.admin.ontology.Site": "Un lloc web format per pàgines, amb esborranys i versions publicades.",
   "admin.admin.ontology.Todo": "Una tasca que algú ha anotat per fer-la.",
   "admin.admin.ontology.Topic": "Un tema sobre el qual s’escriu i que no encaixa en cap altre tipus.",
-  "admin.admin.ontology.about": "El primer element tracta del segon, com un document sobre un projecte o un missatge sobre un client.",
-  "admin.admin.ontology.appliesTo": "El primer element és una política que s’aplica al segon, una organització, un departament, un grup o un tipus de decisió.",
+  "admin.admin.ontology.about":
+    "El primer element tracta del segon, com un document sobre un projecte o un missatge sobre un client.",
+  "admin.admin.ontology.appliesTo":
+    "El primer element és una política que s’aplica al segon, una organització, un departament, un grup o un tipus de decisió.",
   "admin.admin.ontology.assignedTo": "El primer element és una tasca assignada al segon.",
   "admin.admin.ontology.authorOf": "El primer element va escriure o crear el segon.",
-  "admin.admin.ontology.decidedIn": "El primer element és una decisió presa en el segon, com una reunió, conversa o document.",
-  "admin.admin.ontology.followsFrom": "El primer element deriva del segon, com una acció sorgida d’una reunió o un document basat en un altre.",
-  "admin.admin.ontology.memberOf": "El primer element pertany al segon, com una persona a un grup, una organització, una conversa o un projecte.",
+  "admin.admin.ontology.decidedIn":
+    "El primer element és una decisió presa en el segon, com una reunió, conversa o document.",
+  "admin.admin.ontology.followsFrom":
+    "El primer element deriva del segon, com una acció sorgida d’una reunió o un document basat en un altre.",
+  "admin.admin.ontology.memberOf":
+    "El primer element pertany al segon, com una persona a un grup, una organització, una conversa o un projecte.",
   "admin.admin.ontology.mentions": "El primer element esmenta el segon en el contingut.",
-  "admin.admin.ontology.minutes.SpokenPassage": "Una intervenció citada a l’acta amb el parlant de la transcripció confirmat per una persona.",
-  "admin.admin.ontology.minutes.speakerOf": "S’ha confirmat que aquesta persona va fer la intervenció citada de la reunió.",
+  "admin.admin.ontology.minutes.SpokenPassage":
+    "Una intervenció citada a l’acta amb el parlant de la transcripció confirmat per una persona.",
+  "admin.admin.ontology.minutes.speakerOf":
+    "S’ha confirmat que aquesta persona va fer la intervenció citada de la reunió.",
   "admin.admin.ontology.owns": "El primer element és propietari o responsable del segon.",
-  "admin.admin.ontology.partOf": "El primer element forma part del segon, com un missatge d’una conversa, un fitxer d’una carpeta o una decisió d’un projecte.",
-  "admin.admin.ontology.projects.Approval": "Una sol·licitud d’aprovació d’un flux d’OA o l’aprovació d’un fitxer de Drive vinculada a un projecte.",
-  "admin.admin.ontology.projects.Project": "Un projecte independent que agrupa aprovacions d’OA i de fitxers, elements vinculats de l’espai de treball, conclusions d’assessors, seguiments i informes executius.",
-  "admin.admin.ontology.projects.discussedIn": "Una tasca s’ha associat explícitament a un esdeveniment del calendari o a una reunió instantània.",
-  "admin.admin.ontology.projects.governs": "Un projecte gestiona una tasca, un esdeveniment, un document, una reunió, una conversa o una aprovació vinculats.",
-  "admin.admin.ontology.projects.producedReport": "Un projecte ha generat un lloc informatiu, un document intel·ligent, un document o una presentació per a la direcció.",
+  "admin.admin.ontology.partOf":
+    "El primer element forma part del segon, com un missatge d’una conversa, un fitxer d’una carpeta o una decisió d’un projecte.",
+  "admin.admin.ontology.projects.Approval":
+    "Una sol·licitud d’aprovació d’un flux d’OA o l’aprovació d’un fitxer de Drive vinculada a un projecte.",
+  "admin.admin.ontology.projects.Project":
+    "Un projecte independent que agrupa aprovacions d’OA i de fitxers, elements vinculats de l’espai de treball, conclusions d’assessors, seguiments i informes executius.",
+  "admin.admin.ontology.projects.discussedIn":
+    "Una tasca s’ha associat explícitament a un esdeveniment del calendari o a una reunió instantània.",
+  "admin.admin.ontology.projects.governs":
+    "Un projecte gestiona una tasca, un esdeveniment, un document, una reunió, una conversa o una aprovació vinculats.",
+  "admin.admin.ontology.projects.producedReport":
+    "Un projecte ha generat un lloc informatiu, un document intel·ligent, un document o una presentació per a la direcció.",
   "admin.admin.ontology.supersedes": "La primera política substitueix una versió anterior de la mateixa política.",
   "admin.admin.organization.groups.name": "Grups",
   "admin.admin.organization.units.name": "Unitats organitzatives",
   "admin.admin.organization.users.name": "Usuaris",
   "admin.admin.outbound.settings.name": "Correu de l’espai de treball",
   "admin.admin.projects.settings.name": "Projectes",
-  "admin.admin.provider.admin.audit": "Emmagatzematge de registres d’auditoria, alertes, dades retingudes i exportacions",
+  "admin.admin.provider.admin.audit":
+    "Emmagatzematge de registres d’auditoria, alertes, dades retingudes i exportacions",
   "admin.admin.provider.calendar.events": "Emmagatzematge d’esdeveniments i reserves del calendari",
   "admin.admin.provider.chat.messages": "Emmagatzematge de converses i missatges de xat",
   "admin.admin.provider.copilot.assistant": "Emmagatzematge de sessions, records i habilitats de Copilot",
   "admin.admin.provider.files.storage": "Catàleg de Drive i emmagatzematge d’objectes",
-  "admin.admin.provider.forms.store": "Emmagatzematge de definicions, respostes i preguntes de verificació dels formularis",
+  "admin.admin.provider.forms.store":
+    "Emmagatzematge de definicions, respostes i preguntes de verificació dels formularis",
   "admin.admin.provider.mail.imap": "Servidor IMAP",
   "admin.admin.provider.mail.workspace": "Emmagatzematge de bústies de l’espai de treball",
   "admin.admin.provider.meet.sessions": "Emmagatzematge d’horaris de reunions i metadades de sessions",
@@ -466,7 +546,8 @@ export default {
   "admin.admin.provider.organization.groups": "Emmagatzematge de grups i directori",
   "admin.admin.provider.recording.recorder": "Gravadora",
   "admin.admin.provider.rtc.media": "Servei multimèdia",
-  "admin.admin.provider.sites.content": "Emmagatzematge d’esborranys, objectes binaris i versions publicades de llocs web",
+  "admin.admin.provider.sites.content":
+    "Emmagatzematge d’esborranys, objectes binaris i versions publicades de llocs web",
   "admin.admin.region.audit": "Auditoria i exportacions",
   "admin.admin.region.calendar": "Calendari",
   "admin.admin.region.chat": "Xat",
@@ -487,7 +568,8 @@ export default {
   "admin.aiops.anyState": "Qualsevol estat",
   "admin.aiops.askSecretary": "Pregunta al secretari",
   "admin.aiops.askSecretaryAlertPrompt": "Investiga l’alerta de seguretat «{title}» i proposa els passos següents.",
-  "admin.aiops.askSecretaryIncidentPrompt": "Diagnostica l’incident «{title}» i resumeix el pla de correcció recomanat.",
+  "admin.aiops.askSecretaryIncidentPrompt":
+    "Diagnostica l’incident «{title}» i resumeix el pla de correcció recomanat.",
   "admin.aiops.askSecretarySettingPrompt": "Per què no s’aplica el paràmetre {key} i quin nivell el controla?",
   "admin.aiops.check.fail": "Error",
   "admin.aiops.check.ok": "Correcte",
@@ -498,20 +580,26 @@ export default {
   "admin.aiops.diagnosisHeading": "Diagnòstic de només lectura",
   "admin.aiops.emergencyStop.activate": "Activa l’aturada d’emergència",
   "admin.aiops.emergencyStop.activatedAt": "Activació: {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "Aturada d’emergència activada. S’han aturat l’inici proactiu dels agents i les accions automàtiques d’AIOps.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "Aturada d’emergència activada. S’han aturat l’inici proactiu dels agents i les accions automàtiques d’AIOps.",
   "admin.aiops.emergencyStop.activeBadge": "Actiu",
   "admin.aiops.emergencyStop.activeSummary": "Aturada d’emergència activa: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "Activa ara",
-  "admin.aiops.emergencyStop.dialogLead": "S’atura immediatament l’inici proactiu dels agents i es bloquegen les revisions i correccions automàtiques d’AIOps. Cada activació i desactivació consta al registre d’auditoria.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "S’atura immediatament l’inici proactiu dels agents i es bloquegen les revisions i correccions automàtiques d’AIOps. Cada activació i desactivació consta al registre d’auditoria.",
   "admin.aiops.emergencyStop.dialogTitle": "Activa l’aturada d’emergència per a tota l’organització",
   "admin.aiops.emergencyStop.inactiveBadge": "Inactiu",
-  "admin.aiops.emergencyStop.lead": "Atura immediatament l’inici proactiu de l’agent de l’espai de treball i les revisions o correccions automàtiques d’AIOps a tota l’organització fins que es desactivi.",
+  "admin.aiops.emergencyStop.lead":
+    "Atura immediatament l’inici proactiu de l’agent de l’espai de treball i les revisions o correccions automàtiques d’AIOps a tota l’organització fins que es desactivi.",
   "admin.aiops.emergencyStop.lift": "Desactiva l’aturada d’emergència",
-  "admin.aiops.emergencyStop.liftedNotice": "Aturada d’emergència desactivada. Es poden reprendre l’inici proactiu dels agents i les accions d’AIOps.",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "Aturada d’emergència desactivada. Es poden reprendre l’inici proactiu dels agents i les accions d’AIOps.",
   "admin.aiops.emergencyStop.noReason": "sense motiu indicat",
   "admin.aiops.emergencyStop.reasonLabel": "Motiu",
-  "admin.aiops.emergencyStop.reasonPlaceholder": "Explica per què s’aturen els agents proactius i les accions automàtiques d’AIOps",
-  "admin.aiops.emergencyStop.restrictedHint": "Només els superadministradors i els administradors de seguretat poden activar o desactivar l’aturada d’emergència.",
+  "admin.aiops.emergencyStop.reasonPlaceholder":
+    "Explica per què s’aturen els agents proactius i les accions automàtiques d’AIOps",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "Només els superadministradors i els administradors de seguretat poden activar o desactivar l’aturada d’emergència.",
   "admin.aiops.emergencyStop.title": "Aturada d’emergència de l’organització",
   "admin.aiops.evidenceCount": "{count, plural, one {# senyal} other {# senyals relacionats}}",
   "admin.aiops.evidenceHeading": "Evidències relacionades ({count, number})",
@@ -522,7 +610,8 @@ export default {
   "admin.aiops.homeTitle": "Incidents operatius relacionats",
   "admin.aiops.incident": "Incident",
   "admin.aiops.inspect": "Inspecciona i diagnostica",
-  "admin.aiops.noModelNotice": "No hi ha cap model d’IA configurat. Les alertes es continuen agrupant en incidents i es mantenen les comprovacions del manual. Afegeix una connexió a «Models i polítiques d’IA» per activar el diagnòstic de l’assistent.",
+  "admin.aiops.noModelNotice":
+    "No hi ha cap model d’IA configurat. Les alertes es continuen agrupant en incidents i es mantenen les comprovacions del manual. Afegeix una connexió a «Models i polítiques d’IA» per activar el diagnòstic de l’assistent.",
   "admin.aiops.noOpenIncidents": "Ara mateix no hi ha incidents oberts.",
   "admin.aiops.noReason": "sense motiu indicat",
   "admin.aiops.none": "Cap incident relacionat coincideix amb els filtres actuals.",
@@ -530,7 +619,8 @@ export default {
   "admin.aiops.openCount": "Oberts: {count, number}",
   "admin.aiops.patrol.latestTitle": "Darrera revisió diària",
   "admin.aiops.patrol.pausedNotice": "S’ha omès la revisió diària perquè l’aturada d’emergència està activa.",
-  "admin.aiops.patrol.ranNotice": "Revisió diària completada. Incidents oberts o actualitzats: {count, number}. Prediccions: {predictions, number}.",
+  "admin.aiops.patrol.ranNotice":
+    "Revisió diària completada. Incidents oberts o actualitzats: {count, number}. Prediccions: {predictions, number}.",
   "admin.aiops.patrol.run": "Executa la revisió diària",
   "admin.aiops.patrol.status.incidents_opened": "Incidents oberts",
   "admin.aiops.patrol.status.ok": "Correcte",
@@ -539,19 +629,23 @@ export default {
   "admin.aiops.privilege": "Privilegi necessari",
   "admin.aiops.remediate.blockedByStop": "Bloquejat durant l’aturada d’emergència.",
   "admin.aiops.remediate.confirmStep": "Confirma i executa",
-  "admin.aiops.remediate.failedNotice": "S’ha executat la correcció, però la verificació no ha confirmat la recuperació.",
+  "admin.aiops.remediate.failedNotice":
+    "S’ha executat la correcció, però la verificació no ha confirmat la recuperació.",
   "admin.aiops.remediate.verifiedNotice": "S’ha executat la correcció i s’ha superat la verificació posterior.",
   "admin.aiops.remediate.verifyLabel": "Verificació posterior: {check}",
   "admin.aiops.remediationsHeading": "Passos de correcció proposats",
-  "admin.aiops.remediationsLead": "Les correccions que fan canvis requereixen la confirmació explícita d’una persona i es verifiquen després de l’execució.",
+  "admin.aiops.remediationsLead":
+    "Les correccions que fan canvis requereixen la confirmació explícita d’una persona i es verifiquen després de l’execució.",
   "admin.aiops.resolve": "Resol",
   "admin.aiops.resolvedNotice": "Incident resolt.",
   "admin.aiops.revisionProposed": "Revisió proposada",
   "admin.aiops.runbook": "Habilitat del manual",
   "admin.aiops.runbookLabel": "Manual: {skill}",
   "admin.aiops.runbookStats": "Eficàcia del manual",
-  "admin.aiops.runbookStatsSummary": "Intents: {attempts, number} · Verificats: {successes, number} · Fallits: {failures, number}",
-  "admin.aiops.sectionLead": "Els senyals operatius relacionats rebuts en el mateix interval s’agrupen en un incident i només s’envien als administradors amb el privilegi corresponent.",
+  "admin.aiops.runbookStatsSummary":
+    "Intents: {attempts, number} · Verificats: {successes, number} · Fallits: {failures, number}",
+  "admin.aiops.sectionLead":
+    "Els senyals operatius relacionats rebuts en el mateix interval s’agrupen en un incident i només s’envien als administradors amb el privilegi corresponent.",
   "admin.aiops.sectionTitle": "Incidents operatius relacionats",
   "admin.aiops.severity": "Gravetat",
   "admin.aiops.state": "Estat",
@@ -570,7 +664,8 @@ export default {
   "admin.alerts.assignee": "Responsable",
   "admin.alerts.assigneeHint": "ID o nom de l’administrador",
   "admin.alerts.evaluate": "Avalua ara",
-  "admin.alerts.evaluatedNotice": "Avaluació completada. Alertes coincidents: {count, number}. Obertes: {open, number}.",
+  "admin.alerts.evaluatedNotice":
+    "Avaluació completada. Alertes coincidents: {count, number}. Obertes: {open, number}.",
   "admin.alerts.events": "Esdeveniments",
   "admin.alerts.firstSeen": "Primera detecció",
   "admin.alerts.investigate": "Investiga",
@@ -582,7 +677,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "Error de SAML / SSO",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "Compartició no fiable denegada",
   "admin.alerts.lastSeen": "Última detecció",
-  "admin.alerts.lead": "Revisa i gestiona les alertes de seguretat sobre autenticació, canvis de privilegis, denegacions de compartició externa, baixades massives i exportacions de dades.",
+  "admin.alerts.lead":
+    "Revisa i gestiona les alertes de seguretat sobre autenticació, canvis de privilegis, denegacions de compartició externa, baixades massives i exportacions de dades.",
   "admin.alerts.none": "Cap alerta de seguretat coincideix amb els filtres actuals.",
   "admin.alerts.openAudit": "Obre al registre d’auditoria",
   "admin.alerts.refresh": "Actualitza",
@@ -661,7 +757,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "Gestió de temes",
   "admin.audit.changeKind.update": "Actualitzat",
   "admin.audit.clearAdvanced": "Esborra els filtres avançats",
-  "admin.audit.copiesLeft": "Les còpies baixades o impreses no es poden recuperar. Aquí es registra cada baixada perquè vegis quines còpies han sortit de l’organització.",
+  "admin.audit.copiesLeft":
+    "Les còpies baixades o impreses no es poden recuperar. Aquí es registra cada baixada perquè vegis quines còpies han sortit de l’organització.",
   "admin.audit.correlationId": "ID de correlació",
   "admin.audit.deliveryStatus.blocked": "Blocat",
   "admin.audit.deliveryStatus.bounced": "Retornat",
@@ -735,7 +832,8 @@ export default {
   "admin.audit.kind.signIn": "Inici de sessió i comptes",
   "admin.audit.kind.sites": "Llocs web",
   "admin.audit.kind.spaceAgents": "Agents de gestió d’espais",
-  "admin.audit.lead": "Consulta qui ha fet cada canvi o sol·licitud rebutjada a l’organització, per quin mitjà i amb quin resultat. Aquí no es registra el contingut dels fitxers.",
+  "admin.audit.lead":
+    "Consulta qui ha fet cada canvi o sol·licitud rebutjada a l’organització, per quin mitjà i amb quin resultat. Aquí no es registra el contingut dels fitxers.",
   "admin.audit.mail.deliveryStatus": "Estat del lliurament",
   "admin.audit.mail.messageId": "ID del missatge",
   "admin.audit.mail.messageIdHint": "ID del missatge o de l’enviament",
@@ -793,16 +891,21 @@ export default {
   "admin.audit.when": "Data i hora",
   "admin.audit.who": "Autor",
   "admin.brand.advanced": "Configuració avançada",
-  "admin.brand.advancedHint": "Puja una altra imatge per a una ubicació concreta. S’utilitzarà als dos temes tret que hi afegeixis una versió fosca. Suprimeix els ajustos específics per recuperar els logotips compartits.",
+  "admin.brand.advancedHint":
+    "Puja una altra imatge per a una ubicació concreta. S’utilitzarà als dos temes tret que hi afegeixis una versió fosca. Suprimeix els ajustos específics per recuperar els logotips compartits.",
   "admin.brand.builtIn": "S’utilitza el logotip d’Open Workspace",
   "admin.brand.color": "Color de la marca",
   "admin.brand.colorForm": "Escriu el color en format #rrggbb, per exemple #0b5c4a.",
-  "admin.brand.colorHint": "Els botons, enllaços i elements seleccionats fan servir aquest color. Els tons més clars i foscos es calculen a partir seu.",
+  "admin.brand.colorHint":
+    "Els botons, enllaços i elements seleccionats fan servir aquest color. Els tons més clars i foscos es calculen a partir seu.",
   "admin.brand.colorNone": "No s’ha definit cap color. La interfície conserva el seu.",
   "admin.brand.colorPick": "Tria un color",
-  "admin.brand.colorReadable": "Llegible. El contrast és {onTint}:1 com a text sobre un to clar i {underWhite}:1 com a fons de text blanc. Cal {needed, number}:1.",
-  "admin.brand.colorUnreadableOnTint": "El text d’aquest color no es llegeix sobre el seu to clar. El contrast és {ratio}:1. Cal {needed, number}:1.",
-  "admin.brand.colorUnreadableUnderWhite": "El text blanc no es llegeix sobre aquest color. El contrast és {ratio}:1. Cal {needed, number}:1.",
+  "admin.brand.colorReadable":
+    "Llegible. El contrast és {onTint}:1 com a text sobre un to clar i {underWhite}:1 com a fons de text blanc. Cal {needed, number}:1.",
+  "admin.brand.colorUnreadableOnTint":
+    "El text d’aquest color no es llegeix sobre el seu to clar. El contrast és {ratio}:1. Cal {needed, number}:1.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "El text blanc no es llegeix sobre aquest color. El contrast és {ratio}:1. Cal {needed, number}:1.",
   "admin.brand.colorUseNearest": "Utilitza {color}",
   "admin.brand.discard": "Descarta els canvis",
   "admin.brand.entry": "Nom del producte i logotips compartits",
@@ -815,10 +918,14 @@ export default {
   "admin.brand.font.default": "Per defecte de la interfície",
   "admin.brand.font.serif": "Amb serifa",
   "admin.brand.font.system": "Tipus de lletra del dispositiu",
-  "admin.brand.fontHint": "Tipus de lletra de la interfície. Només s’utilitzen fonts del dispositiu o de l’espai de treball, mai d’altres llocs web.",
-  "admin.brand.imageLimits": "Puja un fitxer PNG, JPEG, GIF, WebP o SVG estàtic de fins a {kilobytes, number} KB i {width, number} × {height, number} píxels. Els SVG s’ajusten i es desen com a PNG.",
-  "admin.brand.invalidImage": "Comprova la mida i les dimensions. Fes servir PNG, JPEG, GIF, WebP o un SVG estàtic sense scripts ni recursos externs.",
-  "admin.brand.lead": "Personalitza el nom, el logotip, el color, el tipus de lletra, les cantonades i els enllaços de l’espai de treball. Tota l’organització veurà la marca a cada aplicació.",
+  "admin.brand.fontHint":
+    "Tipus de lletra de la interfície. Només s’utilitzen fonts del dispositiu o de l’espai de treball, mai d’altres llocs web.",
+  "admin.brand.imageLimits":
+    "Puja un fitxer PNG, JPEG, GIF, WebP o SVG estàtic de fins a {kilobytes, number} KB i {width, number} × {height, number} píxels. Els SVG s’ajusten i es desen com a PNG.",
+  "admin.brand.invalidImage":
+    "Comprova la mida i les dimensions. Fes servir PNG, JPEG, GIF, WebP o un SVG estàtic sense scripts ni recursos externs.",
+  "admin.brand.lead":
+    "Personalitza el nom, el logotip, el color, el tipus de lletra, les cantonades i els enllaços de l’espai de treball. Tota l’organització veurà la marca a cada aplicació.",
   "admin.brand.linkAdd": "Afegeix un enllaç",
   "admin.brand.linkAddress": "Adreça de l’enllaç {number, number}",
   "admin.brand.linkLabel": "Etiqueta de l’enllaç {number, number}",
@@ -842,22 +949,27 @@ export default {
   "admin.brand.markDarkHint": "Substitueix el logotip compacte en mode fosc.",
   "admin.brand.markDarkRemove": "Suprimeix el logotip compacte del tema fosc",
   "admin.brand.markFile": "Imatge del logotip compacte",
-  "admin.brand.markHint": "Imatge quadrada petita que substitueix el logotip si no cap al mòbil. També és l’avatar del propietari dels agents de l’organització.",
+  "admin.brand.markHint":
+    "Imatge quadrada petita que substitueix el logotip si no cap al mòbil. També és l’avatar del propietari dels agents de l’organització.",
   "admin.brand.markRemove": "Suprimeix el logotip compacte",
   "admin.brand.name": "Nom de la marca",
-  "admin.brand.nameHint": "Es mostra al costat del logotip o al seu lloc si no n’hi ha cap. Deixa el camp en blanc per amagar el nom.",
+  "admin.brand.nameHint":
+    "Es mostra al costat del logotip o al seu lloc si no n’hi ha cap. Deixa el camp en blanc per amagar el nom.",
   "admin.brand.navigation": "Enllaços de navegació",
-  "admin.brand.navigationHint": "Fins a {count, number} enllaços als teus sistemes sota les aplicacions del llançador. Fes servir una adreça que comenci per https:// o una pàgina de l’espai de treball com #/files.",
+  "admin.brand.navigationHint":
+    "Fins a {count, number} enllaços als teus sistemes sota les aplicacions del llançador. Fes servir una adreça que comenci per https:// o una pàgina de l’espai de treball com #/files.",
   "admin.brand.noOverride": "Sense ajust específic",
   "admin.brand.organization": "Organització i aspecte",
   "admin.brand.otherTheme": "S’utilitza el logotip de l’altre tema",
   "admin.brand.overrides": "{count, plural, one {# ajust específic} other {# ajustos específics}}",
   "admin.brand.preview": "Previsualització",
   "admin.brand.previewHint": "Les imatges es desen de seguida. Revisa aquí la resta de canvis abans de desar-los.",
-  "admin.brand.private": "Aquests paràmetres s’apliquen en iniciar la sessió. L’organització predeterminada controla la pàgina pública d’accés.",
+  "admin.brand.private":
+    "Aquests paràmetres s’apliquen en iniciar la sessió. L’organització predeterminada controla la pàgina pública d’accés.",
   "admin.brand.productHint": "Es mostra al títol del navegador i a les pàgines d’accés.",
   "admin.brand.productName": "Nom del producte",
-  "admin.brand.public": "El nom del producte, els logotips compartits, la icona de la pestanya i els logotips d’accés són públics a la pàgina d’inici de sessió del servidor.",
+  "admin.brand.public":
+    "El nom del producte, els logotips compartits, la icona de la pestanya i els logotips d’accés són públics a la pàgina d’inici de sessió del servidor.",
   "admin.brand.remove": "Suprimeix",
   "admin.brand.replace": "Substitueix",
   "admin.brand.sampleButton": "Botó",
@@ -876,10 +988,12 @@ export default {
   "admin.brand.sharedLogoDark": "Logotip del tema fosc",
   "admin.brand.sharedLogoDarkCurrent": "Logotip del tema fosc actual",
   "admin.brand.sharedLogoDarkFile": "Imatge del logotip del tema fosc",
-  "admin.brand.sharedLogoDarkHint": "Tria un logotip que destaqui sobre fons foscos. Si només en puges un, es farà servir als dos temes.",
+  "admin.brand.sharedLogoDarkHint":
+    "Tria un logotip que destaqui sobre fons foscos. Si només en puges un, es farà servir als dos temes.",
   "admin.brand.sharedLogoDarkRemove": "Suprimeix el logotip del tema fosc",
   "admin.brand.sharedLogoFile": "Imatge del logotip del tema clar",
-  "admin.brand.sharedLogoHint": "S’utilitza per defecte a les pestanyes del navegador, les pàgines d’accés, les capçaleres de les aplicacions i els mòbils.",
+  "admin.brand.sharedLogoHint":
+    "S’utilitza per defecte a les pestanyes del navegador, les pàgines d’accés, les capçaleres de les aplicacions i els mòbils.",
   "admin.brand.sharedLogoRemove": "Suprimeix el logotip del tema clar",
   "admin.brand.signInLogo": "Logotip d’inici de sessió",
   "admin.brand.signInLogoCurrent": "Logotip d’inici de sessió actual",
@@ -903,20 +1017,30 @@ export default {
   "admin.calls.check.region": "Regió dels continguts multimèdia",
   "admin.calls.check.relay": "Retransmissors TURN",
   "admin.calls.check.turn": "STUN i TURN",
-  "admin.calls.checkHelp.grantKey": "Signa la credencial que presenta el dispositiu per accedir a l’àudio i el vídeo de la trucada. Tots els servidors de l’espai han d’usar la mateixa clau.",
-  "admin.calls.checkHelp.lease": "Comprova si el servei talla automàticament l’àudio i el vídeo del dispositiu quan l’espai deixa de renovar l’accés. Així, qui s’expulsi de la trucada en perd l’accés encara que l’espai no pugui contactar amb el servei.",
-  "admin.calls.checkHelp.media": "Comprova si el servei d’àudio i vídeo respon amb el protocol de l’espai de treball i signa la resposta amb el seu secret.",
-  "admin.calls.checkHelp.network": "Adreces i ports als quals el servei indica als navegadors que enviïn els continguts. El tallafoc ha de permetre l’accés als participants.",
-  "admin.calls.checkHelp.provider": "Motor multimèdia assignat a les trucades, protocols admesos i clients externs que s’hi poden unir.",
-  "admin.calls.checkHelp.region": "Comprova si l’organització permet tractar les seves dades a la regió declarada del servei multimèdia.",
-  "admin.calls.checkHelp.relay": "Consulta cada adreça STUN i TURN com un navegador per UDP, TCP o TLS amb credencials generades com les d’un dispositiu. Indica on s’atura la prova i si TURN retransmet trànsit de desconeguts.",
-  "admin.calls.checkHelp.turn": "Mostra els servidors STUN i TURN facilitats als dispositius i comprova si les xarxes que bloquegen UDP accedeixen als continguts mitjançant TURN sobre TCP o TLS.",
+  "admin.calls.checkHelp.grantKey":
+    "Signa la credencial que presenta el dispositiu per accedir a l’àudio i el vídeo de la trucada. Tots els servidors de l’espai han d’usar la mateixa clau.",
+  "admin.calls.checkHelp.lease":
+    "Comprova si el servei talla automàticament l’àudio i el vídeo del dispositiu quan l’espai deixa de renovar l’accés. Així, qui s’expulsi de la trucada en perd l’accés encara que l’espai no pugui contactar amb el servei.",
+  "admin.calls.checkHelp.media":
+    "Comprova si el servei d’àudio i vídeo respon amb el protocol de l’espai de treball i signa la resposta amb el seu secret.",
+  "admin.calls.checkHelp.network":
+    "Adreces i ports als quals el servei indica als navegadors que enviïn els continguts. El tallafoc ha de permetre l’accés als participants.",
+  "admin.calls.checkHelp.provider":
+    "Motor multimèdia assignat a les trucades, protocols admesos i clients externs que s’hi poden unir.",
+  "admin.calls.checkHelp.region":
+    "Comprova si l’organització permet tractar les seves dades a la regió declarada del servei multimèdia.",
+  "admin.calls.checkHelp.relay":
+    "Consulta cada adreça STUN i TURN com un navegador per UDP, TCP o TLS amb credencials generades com les d’un dispositiu. Indica on s’atura la prova i si TURN retransmet trànsit de desconeguts.",
+  "admin.calls.checkHelp.turn":
+    "Mostra els servidors STUN i TURN facilitats als dispositius i comprova si les xarxes que bloquegen UDP accedeixen als continguts mitjançant TURN sobre TCP o TLS.",
   "admin.calls.checks": "Comprovacions",
   "admin.calls.engine": "Proveïdor",
   "admin.calls.interoperation": "Clients externs que s’hi poden unir",
-  "admin.calls.lead": "Consulta quin servei transmet l’àudio i el vídeo de les trucades de Meet i Chat, on s’executa i què falta. Sense aquest servei, les trucades sonen i t’hi pots unir, però sense àudio ni vídeo.",
+  "admin.calls.lead":
+    "Consulta quin servei transmet l’àudio i el vídeo de les trucades de Meet i Chat, on s’executa i què falta. Sense aquest servei, les trucades sonen i t’hi pots unir, però sense àudio ni vídeo.",
   "admin.calls.mediaProtocol": "protocol multimèdia {version}",
-  "admin.calls.noInteroperation": "Cap. Només s’hi poden unir els clients propis de l’espai de treball. No s’admeten clients Matrix, SIP ni la xarxa telefònica.",
+  "admin.calls.noInteroperation":
+    "Cap. Només s’hi poden unir els clients propis de l’espai de treball. No s’admeten clients Matrix, SIP ni la xarxa telefònica.",
   "admin.calls.noNode": "Sense resposta o sense configurar",
   "admin.calls.node": "Respon com a {engine}. Sales: {rooms, number}, processos: {workers, number}",
   "admin.calls.protocols": "Protocols",
@@ -936,7 +1060,8 @@ export default {
   "admin.calls.relays.managed": "Aquesta instal·lació fa servir la configuració de relé desada aquí.",
   "admin.calls.relays.needsKey": "En afegir un relé, introdueix el secret compartit del servidor TURN.",
   "admin.calls.relays.save": "Desa i comprova els relés",
-  "admin.calls.relays.saved": "S’ha desat la configuració dels relés. Consulta les comprovacions del desplegament a continuació.",
+  "admin.calls.relays.saved":
+    "S’ha desat la configuració dels relés. Consulta les comprovacions del desplegament a continuació.",
   "admin.calls.relays.test": "Prova els relés TURN",
   "admin.calls.relays.testEmpty": "No hi ha URL STUN ni TURN configurats per provar.",
   "admin.calls.relays.testResultsLabel": "Resultats de la prova de relés TURN",
@@ -944,7 +1069,8 @@ export default {
   "admin.calls.relays.testing": "S’estan provant els relés…",
   "admin.calls.relays.title": "Relés de trucades",
   "admin.calls.relays.tls443Badge": "TLS 443",
-  "admin.calls.relays.tls443Hint": "Afegeix {url} perquè s’hi puguin unir els usuaris de servidors intermediaris d’empresa que només permeten el port 443.",
+  "admin.calls.relays.tls443Hint":
+    "Afegeix {url} perquè s’hi puguin unir els usuaris de servidors intermediaris d’empresa que només permeten el port 443.",
   "admin.calls.relays.tls443Missing": "Cap relé TLS 443 accessible",
   "admin.calls.relays.tls443Ready": "TLS 443 a punt",
   "admin.calls.title": "Trucades",
@@ -986,23 +1112,27 @@ export default {
   "admin.cluster.heartbeat": "Últim senyal d’activitat",
   "admin.cluster.id": "ID del clúster",
   "admin.cluster.joinCommand": "Ordre per unir-s’hi",
-  "admin.cluster.lead": "Consulta les màquines de l’espai i els testimonis d’unió. Cada màquina nova s’hi uneix amb ows join i un testimoni creat aquí i només rep la configuració que necessiten els seus rols.",
+  "admin.cluster.lead":
+    "Consulta les màquines de l’espai i els testimonis d’unió. Cada màquina nova s’hi uneix amb ows join i un testimoni creat aquí i només rep la configuració que necessiten els seus rols.",
   "admin.cluster.load": "Càrrega",
   "admin.cluster.madeBy": "Creat per",
-  "admin.cluster.madeNotice": "Executa-ho a la màquina nova. El testimoni només es mostra ara. Copia’l abans de tancar el diàleg.",
+  "admin.cluster.madeNotice":
+    "Executa-ho a la màquina nova. El testimoni només es mostra ara. Copia’l abans de tancar el diàleg.",
   "admin.cluster.make": "Crea el testimoni",
   "admin.cluster.makeToken": "Crea un testimoni d’unió",
   "admin.cluster.memory": "Memòria {value}",
   "admin.cluster.name": "Nom",
   "admin.cluster.needsShared": "Requereix PostgreSQL, emmagatzematge d’objectes i Redis compartits",
-  "admin.cluster.noNodes": "Encara no s’hi ha unit cap màquina. Executa ows init a l’única màquina de l’espai per convertir-la en la primera del clúster.",
+  "admin.cluster.noNodes":
+    "Encara no s’hi ha unit cap màquina. Executa ows init a l’única màquina de l’espai per convertir-la en la primera del clúster.",
   "admin.cluster.noTokens": "Encara no hi ha testimonis d’unió.",
   "admin.cluster.nodes": "Màquines",
   "admin.cluster.note": "Nota",
   "admin.cluster.oneMachine": "Una sola màquina",
   "admin.cluster.remove": "Suprimeix",
   "admin.cluster.removeNamed": "Suprimeix {name}",
-  "admin.cluster.removeNotice": "Se’n revoca el certificat. Les altres màquines la rebutgen de seguida, les tasques tornen a les cues i s’atura al proper senyal d’activitat. Per tornar-hi cal un testimoni nou.",
+  "admin.cluster.removeNotice":
+    "Se’n revoca el certificat. Les altres màquines la rebutgen de seguida, les tasques tornen a les cues i s’atura al proper senyal d’activitat. Per tornar-hi cal un testimoni nou.",
   "admin.cluster.removeTitle": "Vols treure «{name}»?",
   "admin.cluster.revoke": "Revoca",
   "admin.cluster.revokeNamed": "Revoca el testimoni de {roles}",
@@ -1021,17 +1151,20 @@ export default {
   "admin.cluster.token.usable": "Disponible",
   "admin.cluster.token.used": "Utilitzat",
   "admin.cluster.tokens": "Testimonis d’unió",
-  "admin.cluster.tokensHint": "El testimoni indica els rols que pot executar la màquina. Per defecte dura una hora i és d’un sol ús. Només es mostra en crear-lo.",
+  "admin.cluster.tokensHint":
+    "El testimoni indica els rols que pot executar la màquina. Per defecte dura una hora i és d’un sol ús. Només es mostra en crear-lo.",
   "admin.cluster.uses": "Màquines que s’hi poden unir amb el testimoni",
   "admin.cluster.usesLeft": "Usos restants",
   "admin.cluster.version": "Versió",
-  "admin.conflict": "Algú ha canviat aquest paràmetre des que l’has obert. Torna a carregar la pàgina per veure el canvi.",
+  "admin.conflict":
+    "Algú ha canviat aquest paràmetre des que l’has obert. Torna a carregar la pàgina per veure el canvi.",
   "admin.conflicts.acceptValue": "Accepta aquest valor",
   "admin.conflicts.declared": "Declarat per la font",
   "admin.conflicts.empty": "Cap conflicte de coneixement no coincideix amb el filtre.",
   "admin.conflicts.extracted": "Extret ({confidence})",
   "admin.conflicts.filter": "Filtre d’estat dels conflictes",
-  "admin.conflicts.lead": "Revisa els fets amb períodes de validesa superposats en què discrepen dues fonts. Fins que es resolgui el conflicte, les respostes citaran tots dos valors i les fonts.",
+  "admin.conflicts.lead":
+    "Revisa els fets amb períodes de validesa superposats en què discrepen dues fonts. Fins que es resolgui el conflicte, les respostes citaran tots dos valors i les fonts.",
   "admin.conflicts.loading": "S’estan carregant els conflictes…",
   "admin.conflicts.note": "Nota de resolució",
   "admin.conflicts.noteInput": "Nota de resolució (opcional)",
@@ -1061,7 +1194,8 @@ export default {
   "admin.dataExport.close": "Tanca",
   "admin.dataExport.created": "Data de sol·licitud",
   "admin.dataExport.delete": "Suprimeix",
-  "admin.dataExport.deleteLead": "Se suprimiran definitivament el registre d’exportació i l’arxiu ZIP de l’emmagatzematge de l’organització.",
+  "admin.dataExport.deleteLead":
+    "Se suprimiran definitivament el registre d’exportació i l’arxiu ZIP de l’emmagatzematge de l’organització.",
   "admin.dataExport.deleteTitle": "Vols suprimir l’exportació de dades?",
   "admin.dataExport.deletedNotice": "S’ha suprimit l’exportació i s’ha tret l’arxiu de l’emmagatzematge.",
   "admin.dataExport.download": "Baixa",
@@ -1070,17 +1204,20 @@ export default {
   "admin.dataExport.entrySize": "Mida",
   "admin.dataExport.expires": "Caducitat",
   "admin.dataExport.history": "Historial d’exportacions",
-  "admin.dataExport.lead": "Exporta les dades de l’organització per aplicació en un arxiu ZIP portàtil amb un manifest SHA-256. El procés de treball s’executa en segon pla. Els arxius es desen a l’emmagatzematge de l’organització fins que caduquen.",
+  "admin.dataExport.lead":
+    "Exporta les dades de l’organització per aplicació en un arxiu ZIP portàtil amb un manifest SHA-256. El procés de treball s’executa en segon pla. Els arxius es desen a l’emmagatzematge de l’organització fins que caduquen.",
   "admin.dataExport.manifest": "Manifest",
   "admin.dataExport.manifestTitle": "Manifest de l’arxiu",
   "admin.dataExport.none": "Encara no s’ha sol·licitat cap exportació.",
-  "admin.dataExport.privacyNote": "Sempre se n’exclouen els secrets, els resums de contrasenyes, els secrets OAuth i TOTP, els testimonis de sessió, els codis de recuperació i les claus privades. Cada sol·licitud, finalització i baixada queda al registre d’auditoria.",
+  "admin.dataExport.privacyNote":
+    "Sempre se n’exclouen els secrets, els resums de contrasenyes, els secrets OAuth i TOTP, els testimonis de sessió, els codis de recuperació i les claus privades. Cada sol·licitud, finalització i baixada queda al registre d’auditoria.",
   "admin.dataExport.refresh": "Actualitza",
   "admin.dataExport.retentionDays": "Conserva l’arxiu (dies)",
   "admin.dataExport.selectApps": "Aplicacions per exportar",
   "admin.dataExport.start": "Inicia l’exportació",
   "admin.dataExport.startConfirm": "Inicia l’exportació",
-  "admin.dataExport.startLead": "Tria les aplicacions que s’inclouran a l’arxiu. El procés de treball fa l’exportació en segon pla.",
+  "admin.dataExport.startLead":
+    "Tria les aplicacions que s’inclouran a l’arxiu. El procés de treball fa l’exportació en segon pla.",
   "admin.dataExport.startTitle": "Inicia l’exportació de dades de l’organització",
   "admin.dataExport.startedNotice": "Exportació afegida a la cua de treball.",
   "admin.dataExport.status": "Estat",
@@ -1092,16 +1229,20 @@ export default {
   "admin.dataExport.status.running": "En execució",
   "admin.dataExport.title": "Exportació de dades",
   "admin.dataExport.viewAudit": "Mostra l’auditoria de Takeout",
-  "admin.dataImport.lead": "Mou fitxers, calendaris i contactes de Google Takeout, Feishu, DingTalk o fitxers d’exportació al compte de qualsevol membre actiu de l’espai. Cada importació mostra una vista prèvia, omet l’historial del xat i queda registrada a l’auditoria.",
+  "admin.dataImport.lead":
+    "Mou fitxers, calendaris i contactes de Google Takeout, Feishu, DingTalk o fitxers d’exportació al compte de qualsevol membre actiu de l’espai. Cada importació mostra una vista prèvia, omet l’historial del xat i queda registrada a l’auditoria.",
   "admin.dataImport.title": "Importació de dades",
   "admin.dataImport.viewAudit": "Mostra el registre d’auditoria de les importacions",
   "admin.departmentPolicies": "Polítiques de departament",
   "admin.deploymentLanguages": "Idioma i regió del desplegament",
   "admin.deploymentOnly": "Variable {variable}",
   "admin.deploymentSwitch": "{label} per a totes les organitzacions",
-  "admin.deploymentSwitchHint": "Les organitzacions hereten aquest paràmetre i el poden desactivar individualment. Permetre la gravació no l’inicia.",
-  "admin.deploymentSwitchHost": "La gravació està desactivada al servidor. Comprova {variable} i el fitxer de desplegament.",
-  "admin.deploymentSwitchOff": "Un administrador del desplegament ha de permetre la gravació perquè aquesta organització la pugui activar.",
+  "admin.deploymentSwitchHint":
+    "Les organitzacions hereten aquest paràmetre i el poden desactivar individualment. Permetre la gravació no l’inicia.",
+  "admin.deploymentSwitchHost":
+    "La gravació està desactivada al servidor. Comprova {variable} i el fitxer de desplegament.",
+  "admin.deploymentSwitchOff":
+    "Un administrador del desplegament ha de permetre la gravació perquè aquesta organització la pugui activar.",
   "admin.developer.access": "Accés",
   "admin.developer.activeGrants": "Autoritzacions actives: {count, number}",
   "admin.developer.allSubscriptions": "Totes les subscripcions",
@@ -1145,7 +1286,8 @@ export default {
   "admin.developer.resume": "Reprèn la subscripció",
   "admin.developer.retryAt": "Proper intent: {time}",
   "admin.developer.revoke": "Revoca l’accés",
-  "admin.developer.revokeNotice": "Vols revocar l’accés que {user} ha concedit a {app}? Els testimonis actuals d’aquesta autorització deixaran de funcionar.",
+  "admin.developer.revokeNotice":
+    "Vols revocar l’accés que {user} ha concedit a {app}? Els testimonis actuals d’aquesta autorització deixaran de funcionar.",
   "admin.developer.scopes": "Àmbits",
   "admin.developer.search": "Cerca funcions",
   "admin.developer.sendTest": "Envia una prova",
@@ -1165,11 +1307,13 @@ export default {
   "admin.developer.unavailable": "No disponible",
   "admin.diagnostics.details": "Detalls tècnics",
   "admin.disabledSuitePage.action": "Obre Paquets de funcions",
-  "admin.disabledSuitePage.body": "Aquesta pàgina requereix el conjunt de funcions {suite}. Activa’l a Consola d’administració › Compte › Conjunts de funcions.",
+  "admin.disabledSuitePage.body":
+    "Aquesta pàgina requereix el conjunt de funcions {suite}. Activa’l a Consola d’administració › Compte › Conjunts de funcions.",
   "admin.exceptionOrder": "Prioritat de les excepcions",
   "admin.exceptionOrderAdd": "Afegeix un grup a la llista de prioritats",
   "admin.exceptionOrderEmpty": "No hi ha cap ordre de prioritat personalitzat.",
-  "admin.exceptionOrderLead": "Si un membre pertany a diversos grups amb excepcions per a aquest paràmetre, té prioritat el primer de la llista.",
+  "admin.exceptionOrderLead":
+    "Si un membre pertany a diversos grups amb excepcions per a aquest paràmetre, té prioritat el primer de la llista.",
   "admin.exceptionOrderMoveDown": "Mou avall",
   "admin.exceptionOrderMoveUp": "Mou amunt",
   "admin.exceptionOrderRemove": "Suprimeix",
@@ -1183,44 +1327,63 @@ export default {
   "admin.featureSuites.group.policies": "Polítiques",
   "admin.featureSuites.group.projects": "Projectes",
   "admin.featureSuites.group.workspace": "Espai de treball",
-  "admin.featureSuites.lead": "Tria les funcions de l’espai de treball. Els conjunts que requereixen un model d’IA s’amaguen automàticament fins que configuris una connexió a un model.",
-  "admin.featureSuites.noModelBanner": "Encara no hi ha cap connexió a un model d’IA. Els membres no veuran els conjunts d’IA fins que s’hi afegeixi un model.",
+  "admin.featureSuites.lead":
+    "Tria les funcions de l’espai de treball. Els conjunts que requereixen un model d’IA s’amaguen automàticament fins que configuris una connexió a un model.",
+  "admin.featureSuites.noModelBanner":
+    "Encara no hi ha cap connexió a un model d’IA. Els membres no veuran els conjunts d’IA fins que s’hi afegeixi un model.",
   "admin.featureSuites.noticeDisabled": "S’ha desactivat {suite}.",
-  "admin.featureSuites.noticeDisabledCascade": "S’ha desactivat {suite}. També s’han desactivat els conjunts dependents: {others}.",
+  "admin.featureSuites.noticeDisabledCascade":
+    "S’ha desactivat {suite}. També s’han desactivat els conjunts dependents: {others}.",
   "admin.featureSuites.noticeEnabled": "S’ha activat {suite}.",
-  "admin.featureSuites.noticeEnabledCascade": "S’ha activat {suite}. També s’han activat els conjunts necessaris: {others}.",
+  "admin.featureSuites.noticeEnabledCascade":
+    "S’ha activat {suite}. També s’han activat els conjunts necessaris: {others}.",
   "admin.featureSuites.suite.ai.assistant.include.0": "Copilot de l’espai de treball i agent personal",
   "admin.featureSuites.suite.ai.assistant.include.1": "Síntesi d’actes i ajuda amb la transcripció",
   "admin.featureSuites.suite.ai.assistant.include.2": "Resums de projectes i informes",
   "admin.featureSuites.suite.ai.assistant.name": "Assistent d’IA per al dia a dia",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot, actes de reunió, resums de projectes i informes. S’amaga automàticament si no es configura cap model d’IA.",
-  "admin.featureSuites.suite.ai.operations.include.0": "Versions de configuració de LLMOps, entorns aïllats i desplegaments graduals",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot, actes de reunió, resums de projectes i informes. S’amaga automàticament si no es configura cap model d’IA.",
+  "admin.featureSuites.suite.ai.operations.include.0":
+    "Versions de configuració de LLMOps, entorns aïllats i desplegaments graduals",
   "admin.featureSuites.suite.ai.operations.include.1": "Tauler d’aprenentatge, polítiques de captura i avaluacions",
   "admin.featureSuites.suite.ai.operations.name": "Operacions d’IA i conjunts de dades",
-  "admin.featureSuites.suite.ai.operations.summary": "Gestiona versions de models, avaluacions i dades d’aprenentatge. S’amaga automàticament si no es configura cap model d’IA.",
-  "admin.featureSuites.suite.automation.flows.include.0": "Centre d’aprovacions unificat i formularis vinculats a taules intel·ligents",
-  "admin.featureSuites.suite.automation.flows.include.1": "Fluxos de l’espai de treball, webhooks entrants i automatitzacions programades",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "Gestiona versions de models, avaluacions i dades d’aprenentatge. S’amaga automàticament si no es configura cap model d’IA.",
+  "admin.featureSuites.suite.automation.flows.include.0":
+    "Centre d’aprovacions unificat i formularis vinculats a taules intel·ligents",
+  "admin.featureSuites.suite.automation.flows.include.1":
+    "Fluxos de l’espai de treball, webhooks entrants i automatitzacions programades",
   "admin.featureSuites.suite.automation.flows.include.2": "Connexions externes i traces entre sistemes",
   "admin.featureSuites.suite.automation.flows.name": "Automatització i fluxos",
-  "admin.featureSuites.suite.automation.flows.summary": "Aprovacions, Formularis, Fluxos, Connexions externes i traces entre sistemes.",
-  "admin.featureSuites.suite.policies.include.0": "Polítiques aprovades i bloquejades amb dates d’entrada en vigor i seguiment de substitucions",
-  "admin.featureSuites.suite.policies.include.1": "Vista personal «Les meves polítiques» i respostes de l’assistent segons la data",
+  "admin.featureSuites.suite.automation.flows.summary":
+    "Aprovacions, Formularis, Fluxos, Connexions externes i traces entre sistemes.",
+  "admin.featureSuites.suite.policies.include.0":
+    "Polítiques aprovades i bloquejades amb dates d’entrada en vigor i seguiment de substitucions",
+  "admin.featureSuites.suite.policies.include.1":
+    "Vista personal «Les meves polítiques» i respostes de l’assistent segons la data",
   "admin.featureSuites.suite.policies.name": "Polítiques vigents",
-  "admin.featureSuites.suite.policies.summary": "Polítiques aprovades i bloquejades amb dates d’entrada en vigor, «Les meves polítiques» i respostes de l’assistent segons la data.",
-  "admin.featureSuites.suite.projects.core.include.0": "Permisos de creació de projectes, taulers compartits, rols dels participants, sol·licituds d’aprovació i referències històriques",
+  "admin.featureSuites.suite.policies.summary":
+    "Polítiques aprovades i bloquejades amb dates d’entrada en vigor, «Les meves polítiques» i respostes de l’assistent segons la data.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "Permisos de creació de projectes, taulers compartits, rols dels participants, sol·licituds d’aprovació i referències històriques",
   "admin.featureSuites.suite.projects.core.include.1": "Missatges, reunions i versions de fitxers vinculats",
   "admin.featureSuites.suite.projects.core.include.2": "Progrés, recordatoris, informes i retrospectives",
   "admin.featureSuites.suite.projects.core.name": "Projectes",
-  "admin.featureSuites.suite.projects.core.summary": "Organitza per projecte les persones, comunicacions, versions de fitxers, tasques, calendaris, aprovacions, informes i revisions.",
-  "admin.featureSuites.suite.workspace.core.include.0": "Drive, Unitats compartides i editors de l’Office (Documents, Fulls de càlcul, Presentacions, Taules intel·ligents, Pissarres, PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "Organitza per projecte les persones, comunicacions, versions de fitxers, tasques, calendaris, aprovacions, informes i revisions.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "Drive, Unitats compartides i editors de l’Office (Documents, Fulls de càlcul, Presentacions, Taules intel·ligents, Pissarres, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "Xat, Correu, Calendari, Tasques, Contactes i Reunions",
-  "admin.featureSuites.suite.workspace.core.include.2": "Comptes bàsics, directori de l’organització i permisos de l’espai",
+  "admin.featureSuites.suite.workspace.core.include.2":
+    "Comptes bàsics, directori de l’organització i permisos de l’espai",
   "admin.featureSuites.suite.workspace.core.name": "Espai de treball bàsic",
-  "admin.featureSuites.suite.workspace.core.summary": "Col·laboració diària amb Drive, Office, Xat, Correu, Calendari, Tasques i Reunions.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "Col·laboració diària amb Drive, Office, Xat, Correu, Calendari, Tasques i Reunions.",
   "admin.featureSuites.title": "Conjunts de funcions",
   "admin.featureSuites.toggleLabel": "Activa {suite}",
   "admin.feedback.empty": "Encara no hi ha comentaris sobre el producte.",
-  "admin.feedback.lead": "Revisa els comentaris i les captures editades dels membres. Els enviaments són anònims tret que la persona decideixi incloure-hi el nom.",
+  "admin.feedback.lead":
+    "Revisa els comentaris i les captures editades dels membres. Els enviaments són anònims tret que la persona decideixi incloure-hi el nom.",
   "admin.feedback.loading": "S’estan carregant els comentaris…",
   "admin.feedback.refresh": "Actualitza",
   "admin.feedback.reporterAnonymous": "Anònim (sense dades personals)",
@@ -1236,7 +1399,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "Departaments permesos",
   "admin.goalPolicy.groupsLabel": "Grups permesos",
   "admin.goalPolicy.heading": "Qui pot crear projectes",
-  "admin.goalPolicy.lead": "Tria quins membres poden crear projectes. Els propietaris i administradors de l’organització sempre poden fer-ho. Els convidats no poden.",
+  "admin.goalPolicy.lead":
+    "Tria quins membres poden crear projectes. Els propietaris i administradors de l’organització sempre poden fer-ho. Els convidats no poden.",
   "admin.goalPolicy.modeEveryone": "Tots els membres actius de l’organització",
   "admin.goalPolicy.modeScoped": "Grups, departaments o persones concrets",
   "admin.goalPolicy.noneAvailable": "Cap opció disponible",
@@ -1256,11 +1420,14 @@ export default {
   "admin.https.confirm": "Confirma",
   "admin.https.createQr": "Crea un codi QR de registre",
   "admin.https.desktopTrust": "Confiança amb un clic a l’ordinador",
-  "admin.https.desktopTrustHint": "Baixa el certificat arrel públic o l’script de confiança per a macOS, Windows o Linux. L’script verifica l’empremta SHA-256 abans de confiar en l’arrel.",
-  "admin.https.deviceHint": "En dispositius de la mateixa LAN que la instal·lació registrada, baixa l’assistent de confiança amb un clic o escaneja el codi QR amb el mòbil. Compara l’empremta SHA-256 abans d’atorgar confiança al dispositiu. Cada codi nou substitueix l’anterior.",
+  "admin.https.desktopTrustHint":
+    "Baixa el certificat arrel públic o l’script de confiança per a macOS, Windows o Linux. L’script verifica l’empremta SHA-256 abans de confiar en l’arrel.",
+  "admin.https.deviceHint":
+    "En dispositius de la mateixa LAN que la instal·lació registrada, baixa l’assistent de confiança amb un clic o escaneja el codi QR amb el mòbil. Compara l’empremta SHA-256 abans d’atorgar confiança al dispositiu. Cada codi nou substitueix l’anterior.",
   "admin.https.devices": "Registre de dispositius a la xarxa privada",
   "admin.https.disable": "Desactiva l’HTTPS públic",
-  "admin.https.disableConfirm": "Vols aturar l’escolta pública i la renovació automàtica i eliminar la credencial DNS desada?",
+  "admin.https.disableConfirm":
+    "Vols aturar l’escolta pública i la renovació automàtica i eliminar la credencial DNS desada?",
   "admin.https.domain": "Domini públic",
   "admin.https.downloadLinuxCert": "Certificat de Linux (.crt)",
   "admin.https.downloadLinuxScript": "Script de Linux (.sh)",
@@ -1271,43 +1438,56 @@ export default {
   "admin.https.downloaded": "S’ha baixat {filename}. Compara l’empremta SHA-256 abans d’atorgar confiança.",
   "admin.https.email": "Adreça electrònica del compte ACME",
   "admin.https.expires": "Vàlid fins al {when}",
-  "admin.https.external": "La prova fa servir l’entorn de proves de Let's Encrypt i crea un registre DNS TXT temporal. El primer cop es baixa el client lego i se’n verifica la suma de comprovació. L’emissió implica acceptar les condicions de l’autoritat de certificació. Permet el port TCP triat al tallafoc de l’amfitrió.",
+  "admin.https.external":
+    "La prova fa servir l’entorn de proves de Let's Encrypt i crea un registre DNS TXT temporal. El primer cop es baixa el client lego i se’n verifica la suma de comprovació. L’emissió implica acceptar les condicions de l’autoritat de certificació. Permet el port TCP triat al tallafoc de l’amfitrió.",
   "admin.https.format": "Perfil de dispositiu",
   "admin.https.issue": "Emet o renova el certificat",
   "admin.https.lanEnrolled": "S’ha registrat l’autoritat HTTPS local per a {ip} a la LAN.",
-  "admin.https.lanNotEnrolled": "Encara no s’ha registrat cap autoritat per a IPv4 privada. Executa {command} al servidor per activar HTTPS a la xarxa local.",
+  "admin.https.lanNotEnrolled":
+    "Encara no s’ha registrat cap autoritat per a IPv4 privada. Executa {command} al servidor per activar HTTPS a la xarxa local.",
   "admin.https.live": "Certificat que ofereix aquest amfitrió",
   "admin.https.mediaPorts": "Comprova els ports UDP i TCP del node multimèdia a Trucades",
   "admin.https.phoneQr": "Codi QR de registre del mòbil",
   "admin.https.port": "Port HTTPS públic (TCP)",
   "admin.https.production": "Certificat de producció",
   "admin.https.provider": "Proveïdor de DNS",
-  "admin.https.publishConfirm": "Vols publicar {domain} al port TCP públic {port} amb un certificat de producció i activar la renovació automàtica?",
+  "admin.https.publishConfirm":
+    "Vols publicar {domain} al port TCP públic {port} amb un certificat de producció i activar la renovació automàtica?",
   "admin.https.qrAlt": "Codi QR d’un sol ús per registrar dispositius a la xarxa privada",
   "admin.https.qrUntil": "Una baixada abans de {when}",
-  "admin.https.restart": "Reinicia el servei de l’espai de treball per fer servir aquesta adreça per iniciar sessió, accedir-hi des de programes i rebre actualitzacions en directe. Si fas servir proveïdors d’identitat externs, registra primer l’adreça de retorn nova.",
-  "admin.https.result.challengeFailed": "L’autoritat de certificació no ha retornat cap certificat. Comprova la credencial DNS, la delegació de zona i la connectivitat de sortida.",
-  "admin.https.result.clientUnavailable": "No s’ha pogut instal·lar el client lego verificat. Comprova l’accés a les versions de GitHub i la utilitat tar de l’amfitrió.",
-  "admin.https.result.invalidCertificate": "Ha fallat la verificació del certificat, la cadena, la clau o el període de validesa.",
-  "admin.https.result.listenerFailed": "No s’ha pogut activar l’escolta pública. Comprova el port i els permisos del compte de servei.",
+  "admin.https.restart":
+    "Reinicia el servei de l’espai de treball per fer servir aquesta adreça per iniciar sessió, accedir-hi des de programes i rebre actualitzacions en directe. Si fas servir proveïdors d’identitat externs, registra primer l’adreça de retorn nova.",
+  "admin.https.result.challengeFailed":
+    "L’autoritat de certificació no ha retornat cap certificat. Comprova la credencial DNS, la delegació de zona i la connectivitat de sortida.",
+  "admin.https.result.clientUnavailable":
+    "No s’ha pogut instal·lar el client lego verificat. Comprova l’accés a les versions de GitHub i la utilitat tar de l’amfitrió.",
+  "admin.https.result.invalidCertificate":
+    "Ha fallat la verificació del certificat, la cadena, la clau o el període de validesa.",
+  "admin.https.result.listenerFailed":
+    "No s’ha pogut activar l’escolta pública. Comprova el port i els permisos del compte de servei.",
   "admin.https.result.ok": "Completat",
   "admin.https.result.unsupportedHost": "El client ACME no està disponible per a l’arquitectura d’aquest amfitrió.",
   "admin.https.save": "Desa la configuració",
-  "admin.https.savedKey": "Hi ha una credencial desada. Introdueix-ne una de nova per renovar-la o canviar de domini o proveïdor.",
-  "admin.https.scope": "Fes servir una credencial limitada a aquesta zona DNS. Cloudflare requereix els permisos Zone Read i DNS Edit.",
+  "admin.https.savedKey":
+    "Hi ha una credencial desada. Introdueix-ne una de nova per renovar-la o canviar de domini o proveïdor.",
+  "admin.https.scope":
+    "Fes servir una credencial limitada a aquesta zona DNS. Cloudflare requereix els permisos Zone Read i DNS Edit.",
   "admin.https.secret": "Secret de la clau d’accés",
   "admin.https.source": "Configuració del certificat",
   "admin.https.staging": "Prova de DNS en preproducció",
-  "admin.https.startup": "L’amfitrió no ha pogut llegir la configuració desada o iniciar l’escolta. Comprova la clau d’instal·lació, la validesa del certificat i la disponibilitat del port.",
+  "admin.https.startup":
+    "L’amfitrió no ha pogut llegir la configuració desada o iniciar l’escolta. Comprova la clau d’instal·lació, la validesa del certificat i la disponibilitat del port.",
   "admin.https.test": "Prova el repte DNS",
   "admin.https.token": "Testimoni de l’API de la zona",
-  "admin.https.unsupported": "L’HTTPS gestionat requereix un sol equip que executi l’API amb comptes i la col·laboració a 127.0.0.1 amb un port de rerefons fix. Les passarel·les d’un clúster fan servir la seva configuració TLS.",
+  "admin.https.unsupported":
+    "L’HTTPS gestionat requereix un sol equip que executi l’API amb comptes i la col·laboració a 127.0.0.1 amb un port de rerefons fix. Les passarel·les d’un clúster fan servir la seva configuració TLS.",
   "admin.https.validation": "Verifica i publica",
   "admin.https.working": "S’espera el proveïdor de DNS i l’autoritat de certificació…",
   "admin.indexing.find": "Cerca carpetes i unitats compartides",
   "admin.indexing.findSpaces": "Cerca espais",
   "admin.indexing.folder": "Nom de la carpeta o unitat compartida",
-  "admin.indexing.inherited": "La indexació està desactivada en una carpeta superior, una unitat compartida o tota la font.",
+  "admin.indexing.inherited":
+    "La indexació està desactivada en una carpeta superior, una unitat compartida o tota la font.",
   "admin.indexing.more": "Mostra més resultats",
   "admin.indexing.noPlaces": "No hi ha carpetes ni unitats compartides coincidents.",
   "admin.indexing.noSpaces": "No hi ha espais coincidents.",
@@ -1319,17 +1499,21 @@ export default {
   "admin.inherit": "Utilitza el valor heretat",
   "admin.interface.active": "Actiu",
   "admin.interface.confirmApply": "Canvia la disposició",
-  "admin.interface.confirmBody": "Vols canviar l’organització a {pack}? Tots els membres veuran aquesta disposició quan tornin a carregar la pàgina.",
-  "admin.interface.confirmReloadNote": "Les pestanyes obertes mostraran un avís per tornar a carregar la pàgina quan convingui sense interrompre la feina.",
+  "admin.interface.confirmBody":
+    "Vols canviar l’organització a {pack}? Tots els membres veuran aquesta disposició quan tornin a carregar la pàgina.",
+  "admin.interface.confirmReloadNote":
+    "Les pestanyes obertes mostraran un avís per tornar a carregar la pàgina quan convingui sense interrompre la feina.",
   "admin.interface.confirmTitle": "Vols canviar la disposició de l’organització?",
   "admin.interface.lead": "Tria la disposició i els colors predeterminats de l’organització.",
   "admin.interface.defaultPalettePolicy": "Política de l’organització sobre la paleta predeterminada",
   "admin.interface.lockPalette": "Bloqueja la paleta per a tots els membres",
-  "admin.interface.lockPaletteHint": "Els membres encara podran canviar entre el mode clar i el fosc, però no modificar la paleta de l’organització.",
+  "admin.interface.lockPaletteHint":
+    "Els membres encara podran canviar entre el mode clar i el fosc, però no modificar la paleta de l’organització.",
   "admin.interface.packHeading": "Paquet d’interfície",
   "admin.interface.packHint": "Tria quina aplicació s’obre primer a Compte › Pàgina d’inici.",
   "admin.interface.paletteHeading": "Paleta de colors predeterminada",
-  "admin.interface.paletteHint": "Els membres poden personalitzar la paleta si no bloqueges la predeterminada de l’organització a continuació.",
+  "admin.interface.paletteHint":
+    "Els membres poden personalitzar la paleta si no bloqueges la predeterminada de l’organització a continuació.",
   "admin.interface.reloadNow": "Torna a carregar ara",
   "admin.interface.saved": "S’ha desat la configuració de la interfície.",
   "admin.interface.title": "Interfície",
@@ -1348,15 +1532,19 @@ export default {
   "admin.mail.again": "Torna-ho a comprovar",
   "admin.mail.chooseRoute": "Tria el servidor de correu de l’organització o un retransmissor SMTP.",
   "admin.mail.from": "Remitent",
-  "admin.mail.from.domain": "S’utilitza no-reply al domini principal, el primer verificat, tret que defineixis una adreça a sota.",
+  "admin.mail.from.domain":
+    "S’utilitza no-reply al domini principal, el primer verificat, tret que defineixis una adreça a sota.",
   "admin.mail.from.none": "Falta l’adreça. Verifica un domini o configura el remitent a sota.",
   "admin.mail.from.setting": "L’adreça del remitent definida a sota.",
-  "admin.mail.from.unverified": "L’adreça no pertany a cap domini verificat per l’organització. Els servidors receptors podrien marcar els missatges com a correu brossa.",
+  "admin.mail.from.unverified":
+    "L’adreça no pertany a cap domini verificat per l’organització. Els servidors receptors podrien marcar els missatges com a correu brossa.",
   "admin.mail.guide": "Configura el domini d’enviament",
-  "admin.mail.guide.lead": "Els servidors receptors confien en els dominis que indiquen qui pot enviar correu en nom seu. Segueix aquests passos un cop per al domini del remitent.",
+  "admin.mail.guide.lead":
+    "Els servidors receptors confien en els dominis que indiquen qui pot enviar correu en nom seu. Segueix aquests passos un cop per al domini del remitent.",
   "admin.mail.lastFailure": "Últim error",
   "admin.mail.lastSent": "Últim enviament",
-  "admin.mail.lead": "Tria com envia l’espai les invitacions, notificacions com les de calendari i avisos automàtics. No s’enviarà res fins que triïs. Cada missatge es posa a la cua i es torna a provar si el servidor està ocupat.",
+  "admin.mail.lead":
+    "Tria com envia l’espai les invitacions, notificacions com les de calendari i avisos automàtics. No s’enviarà res fins que triïs. Cada missatge es posa a la cua i es torna a provar si el servidor està ocupat.",
   "admin.mail.never": "Encara no n’hi ha cap",
   "admin.mail.none": "Cap",
   "admin.mail.record": "Registre",
@@ -1367,7 +1555,8 @@ export default {
   "admin.mail.record.type": "Tipus",
   "admin.mail.record.unknown.dkim": "El proveïdor del retransmissor proporciona el selector i la clau.",
   "admin.mail.record.unknown.dmarc": "Consulta qui administra el servidor d’enviament.",
-  "admin.mail.record.unknown.spf": "El proveïdor del retransmissor indica què cal incloure, per exemple v=spf1 include:_spf.google.com ~all per a Google Workspace.",
+  "admin.mail.record.unknown.spf":
+    "El proveïdor del retransmissor indica què cal incloure, per exemple v=spf1 include:_spf.google.com ~all per a Google Workspace.",
   "admin.mail.record.value": "Valor",
   "admin.mail.records": "Registres DNS",
   "admin.mail.records.none": "Els registres apareixeran quan l’organització tingui un domini d’enviament.",
@@ -1375,7 +1564,8 @@ export default {
   "admin.mail.route.off": "No s’ha triat cap mètode d’enviament",
   "admin.mail.route.server": "Servidor de correu de l’organització",
   "admin.mail.route.smtp": "Retransmissor SMTP {host}, port {port}",
-  "admin.mail.server.none": "Cap aplicació ofereix un servidor de correu propi per a l’organització. Tria un retransmissor SMTP.",
+  "admin.mail.server.none":
+    "Cap aplicació ofereix un servidor de correu propi per a l’organització. Tria un retransmissor SMTP.",
   "admin.mail.server.notReady": "El servidor de l’organització encara no pot enviar correu: {reason}",
   "admin.mail.server.ready": "El servidor de correu de l’organització està a punt a {host}.",
   "admin.mail.state": "Estat",
@@ -1383,21 +1573,28 @@ export default {
   "admin.mail.state.not_configured": "Sense configurar",
   "admin.mail.state.ready": "A punt",
   "admin.mail.step.dkim": "4. Activa DKIM",
-  "admin.mail.step.dkim.text": "DKIM signa cada missatge perquè el servidor receptor detecti canvis en trànsit. El servidor d’enviament genera la clau. Afegeix el registre TXT que et dona a l’amfitrió de sota i activa la signatura segons les indicacions.",
+  "admin.mail.step.dkim.text":
+    "DKIM signa cada missatge perquè el servidor receptor detecti canvis en trànsit. El servidor d’enviament genera la clau. Afegeix el registre TXT que et dona a l’amfitrió de sota i activa la signatura segons les indicacions.",
   "admin.mail.step.dmarc": "5. Afegeix un registre DMARC",
-  "admin.mail.step.dmarc.text": "DMARC indica als servidors receptors com tractar el correu que no supera ni SPF ni DKIM i on enviar els informes. Comença amb none, revisa els informes unes setmanes i passa a quarantine i després a reject.",
+  "admin.mail.step.dmarc.text":
+    "DMARC indica als servidors receptors com tractar el correu que no supera ni SPF ni DKIM i on enviar els informes. Comença amb none, revisa els informes unes setmanes i passa a quarantine i després a reject.",
   "admin.mail.step.route": "2. Tria com enviar",
-  "admin.mail.step.route.relay": "Utilitza l’amfitrió, el port i el compte del proveïdor, com ara smtp-relay.gmail.com per al retransmissor SMTP de Google Workspace o smtp.office365.com per a Microsoft 365. Tots dos admeten STARTTLS al port 587.",
-  "admin.mail.step.route.text": "A la configuració de sota, tria server per al servidor de l’organització gestionat per l’aplicació Correu o smtp per a un retransmissor SMTP.",
+  "admin.mail.step.route.relay":
+    "Utilitza l’amfitrió, el port i el compte del proveïdor, com ara smtp-relay.gmail.com per al retransmissor SMTP de Google Workspace o smtp.office365.com per a Microsoft 365. Tots dos admeten STARTTLS al port 587.",
+  "admin.mail.step.route.text":
+    "A la configuració de sota, tria server per al servidor de l’organització gestionat per l’aplicació Correu o smtp per a un retransmissor SMTP.",
   "admin.mail.step.spf": "3. Afegeix un registre SPF",
-  "admin.mail.step.spf.text": "SPF enumera els servidors que poden enviar correu en nom del domini. Afegeix el registre TXT de sota al proveïdor. Només hi pot haver un registre SPF per domini. Si ja existeix, afegeix-hi el servidor.",
+  "admin.mail.step.spf.text":
+    "SPF enumera els servidors que poden enviar correu en nom del domini. Afegeix el registre TXT de sota al proveïdor. Només hi pot haver un registre SPF per domini. Si ja existeix, afegeix-hi el servidor.",
   "admin.mail.step.test": "6. Envia un missatge de prova",
-  "admin.mail.step.test.text": "Els canvis de DNS poden trigar fins a 48 hores. Després, envia un missatge de prova a dalt i comprova que arriba i no va al correu brossa.",
+  "admin.mail.step.test.text":
+    "Els canvis de DNS poden trigar fins a 48 hores. Després, envia un missatge de prova a dalt i comprova que arriba i no va al correu brossa.",
   "admin.mail.step.verify": "1. Verifica el domini",
   "admin.mail.step.verify.done": "Verificats: {domains}. Domini principal: {primary}.",
   "admin.mail.step.verify.none": "L’organització encara no ha verificat cap domini.",
   "admin.mail.step.verify.open": "Obre Dominis",
-  "admin.mail.step.verify.text": "Afegeix al proveïdor el registre TXT de la pàgina Dominis per demostrar-ne la propietat. El primer domini verificat serà el principal i se’n farà servir l’adreça no-reply tret que n’indiquis una altra.",
+  "admin.mail.step.verify.text":
+    "Afegeix al proveïdor el registre TXT de la pàgina Dominis per demostrar-ne la propietat. El primer domini verificat serà el principal i se’n farà servir l’adreça no-reply tret que n’indiquis una altra.",
   "admin.mail.test": "Envia un missatge de prova",
   "admin.mail.test.needsRoute": "Primer tria el mètode d’enviament a la configuració de sota.",
   "admin.mail.test.queued": "S’està enviant el missatge de prova. L’estat de dalt indica si s’ha lliurat al servidor.",
@@ -1415,12 +1612,14 @@ export default {
   "admin.mappings.chooseVersion": "Selecciona una versió",
   "admin.mappings.confirmRemove": "Confirma la supressió",
   "admin.mappings.connection": "ID de connexió de Studio",
-  "admin.mappings.connectionHint": "Només es mostren les referències accessibles d’aquesta connexió activada. L’estat reflecteix l’última observació amb la marca de temps.",
+  "admin.mappings.connectionHint":
+    "Només es mostren les referències accessibles d’aquesta connexió activada. L’estat reflecteix l’última observació amb la marca de temps.",
   "admin.mappings.description": "Significat",
   "admin.mappings.details": "Mostra les dades d’origen",
   "admin.mappings.draft": "S’ha desat l’esborrany",
   "admin.mappings.edit": "Edita les assignacions",
-  "admin.mappings.emptyBody": "Per exemple, assigna els contractes a documents i afegeix una relació amb els responsables.",
+  "admin.mappings.emptyBody":
+    "Per exemple, assigna els contractes a documents i afegeix una relació amb els responsables.",
   "admin.mappings.emptyStatus": "No hi ha termes publicats",
   "admin.mappings.emptyTitle": "Comença amb un objecte empresarial conegut",
   "admin.mappings.entity": "ID d’entitat accessible del graf",
@@ -1472,7 +1671,8 @@ export default {
   "admin.mappings.unavailable": "No hi ha cap connexió coincident disponible. Comprova l’ID i els permisos d’accés.",
   "admin.mappings.unknownStates": "Afegeix primer aquests valors a Estats empresarials: {names}",
   "admin.mappings.unsaved": "Canvis sense desar",
-  "admin.mappings.vocabularyHint": "Separa els valors amb comes. Els estats supervisats han de coincidir exactament amb un estat de la llista.",
+  "admin.mappings.vocabularyHint":
+    "Separa els valors amb comes. Els estats supervisats han de coincidir exactament amb un estat de la llista.",
   "admin.mappings.watchStates": "Estats que cal supervisar",
   "admin.mappings.watched": "En seguiment",
   "admin.mappings.zoomIn": "Apropa",
@@ -1492,11 +1692,13 @@ export default {
   "admin.nav.sharedContacts": "Contactes compartits",
   "admin.nav.signIn": "Inici de sessió i comptes",
   "admin.navigation": "Consola d’administració",
-  "admin.nextcloudHelp": "El connector disponible és Nextcloud. Defineix aquí l’URL del servidor. Els membres vinculen el compte amb una contrasenya d’aplicació per navegar pels fitxers externs i obrir-los en mode de només lectura.",
+  "admin.nextcloudHelp":
+    "El connector disponible és Nextcloud. Defineix aquí l’URL del servidor. Els membres vinculen el compte amb una contrasenya d’aplicació per navegar pels fitxers externs i obrir-los en mode de només lectura.",
   "admin.noGroupAccess": "No tens permís per obrir aquesta pàgina d’administració.",
   "admin.noGroupHistory": "No hi ha canvis registrats per a aquesta política.",
   "admin.noModelPage.action": "Obre «Models i polítiques d’IA»",
-  "admin.noModelPage.body": "Aquesta pàgina requereix una connexió a un model d’IA. Afegeix-la a «Models i polítiques d’IA» per activar la pàgina.",
+  "admin.noModelPage.body":
+    "Aquesta pàgina requereix una connexió a un model d’IA. Afegeix-la a «Models i polítiques d’IA» per activar la pàgina.",
   "admin.noPage": "Aquesta pàgina no existeix a la consola.",
   "admin.noServer": "El servidor de l’espai de treball que necessita la consola d’administració no respon.",
   "admin.noSettings": "Cap paràmetre coincideix.",
@@ -1517,7 +1719,8 @@ export default {
   "admin.notices.kind.organization": "Tothom de l’organització",
   "admin.notices.kind.person": "Una persona",
   "admin.notices.language": "Escriu en una llengua que entengui l’organització. L’avís s’enviarà tal com l’escriguis.",
-  "admin.notices.lead": "Envia un avís a tota l’organització, a un grup o a una persona. Escriu-lo una sola vegada. Cadascú el rep a les notificacions, al mòbil o per correu amb les indicacions en la seva llengua.",
+  "admin.notices.lead":
+    "Envia un avís a tota l’organització, a un grup o a una persona. Escriu-lo una sola vegada. Cadascú el rep a les notificacions, al mòbil o per correu amb les indicacions en la seva llengua.",
   "admin.notices.list": "Avisos enviats",
   "admin.notices.mailNote": "El correu només arriba si l’organització té activat l’enviament.",
   "admin.notices.mailSettings": "Correu de l’espai de treball",
@@ -1536,7 +1739,8 @@ export default {
   "admin.notices.when": "Data d’enviament",
   "admin.notices.where": "On es mostra",
   "admin.notices.write": "Escriu un avís",
-  "admin.ocr.benchmark": "La precisió global és la mitjana ponderada de PaddleOCR en {scenarios, number} escenaris de reconeixement de text. PaddleOCR va mesurar el temps per imatge en un Xeon 8350C amb OpenVINO. Els resultats varien segons el fitxer i el maquinari.",
+  "admin.ocr.benchmark":
+    "La precisió global és la mitjana ponderada de PaddleOCR en {scenarios, number} escenaris de reconeixement de text. PaddleOCR va mesurar el temps per imatge en un Xeon 8350C amb OpenVINO. Els resultats varien segons el fitxer i el maquinari.",
   "admin.ocr.failed": "No s’ha pogut accedir al servei OCR seleccionat amb aquesta configuració.",
   "admin.ocr.localMissing": "No s’ha configurat cap servei local per al model seleccionat en aquest equip.",
   "admin.ocr.localReady": "Es pot accedir al servei OCR local.",
@@ -1563,7 +1767,8 @@ export default {
   "admin.ontology.graph.allSources": "Totes les fonts",
   "admin.ontology.graph.badgeDraft": "Esborrany",
   "admin.ontology.graph.badgeSuggested": "Esborrany suggerit",
-  "admin.ontology.graph.canvasLabel": "Graf de l’ontologia amb {nodes, plural, one {# tipus d’entitat} other {# tipus d’entitat}} i {edges, plural, one {# relació} other {# relacions}}",
+  "admin.ontology.graph.canvasLabel":
+    "Graf de l’ontologia amb {nodes, plural, one {# tipus d’entitat} other {# tipus d’entitat}} i {edges, plural, one {# relació} other {# relacions}}",
   "admin.ontology.graph.createFromEdge": "Assigna com a relació org.",
   "admin.ontology.graph.createFromNode": "Assigna com a tipus org.",
   "admin.ontology.graph.currentVersion": "Actual (esborrany r{draft} / activa v{published})",
@@ -1581,7 +1786,8 @@ export default {
   "admin.ontology.graph.publishedVersion": "Versió publicada {version}",
   "admin.ontology.graph.resetView": "Restableix la vista",
   "admin.ontology.graph.sourceOrg": "Organització (org.)",
-  "admin.ontology.graph.suggested": "Suggeriment basat en el tema recurrent «{topic}» ({count, plural, one {# font} other {# fonts}}).",
+  "admin.ontology.graph.suggested":
+    "Suggeriment basat en el tema recurrent «{topic}» ({count, plural, one {# font} other {# fonts}}).",
   "admin.ontology.graph.title": "Vista de graf de l’ontologia",
   "admin.ontology.graph.zoomControls": "Controls de zoom del graf",
   "admin.ontology.noRelations": "Cap relació accessible no coincideix amb aquest exemple.",
@@ -1628,12 +1834,14 @@ export default {
   "admin.operations.kind.storage": "Emmagatzematge",
   "admin.operations.language": "Idioma",
   "admin.operations.languages": "Idiomes",
-  "admin.operations.lead": "Entorn i limitacions del servidor. S’indica si un problema només afecta la visualització. Si no es pot fer una comprovació necessària, la feina s’atura.",
+  "admin.operations.lead":
+    "Entorn i limitacions del servidor. S’indica si un problema només afecta la visualització. Si no es pot fer una comprovació necessària, la feina s’atura.",
   "admin.operations.missing": "Missatges que falten en aquesta pàgina",
   "admin.operations.missingCount": "{count, plural, one {# missatge} other {# missatges}}",
   "admin.operations.no": "No",
   "admin.operations.noFonts": "No hi ha cap conjunt de tipus de lletra registrat",
-  "admin.operations.noProviders": "Cap mòdul no ha declarat proveïdors externs a l’emmagatzematge de l’espai de treball.",
+  "admin.operations.noProviders":
+    "Cap mòdul no ha declarat proveïdors externs a l’emmagatzematge de l’espai de treball.",
   "admin.operations.noneMissing": "Cap",
   "admin.operations.nonePending": "No hi ha canvis de configuració pendents de reiniciar el servidor.",
   "admin.operations.notAllowed": "No permès",
@@ -1678,7 +1886,8 @@ export default {
   "admin.outcome.unsupported": "No compatible",
   "admin.overview.empty": "Cap servei coincideix.",
   "admin.overview.essential": "Aquest servei es manté actiu perquè tots els altres en depenen.",
-  "admin.overview.lead": "Activa o desactiva serveis per a tota l’organització. En desactivar-los es bloquegen les crides noves i s’aturen les tasques al pas següent. Es conserva la feina feta. WORKSPACE_MODULES determina quins serveis carrega el servidor.",
+  "admin.overview.lead":
+    "Activa o desactiva serveis per a tota l’organització. En desactivar-los es bloquegen les crides noves i s’aturen les tasques al pas següent. Es conserva la feina feta. WORKSPACE_MODULES determina quins serveis carrega el servidor.",
   "admin.overview.offForEveryone": "Desactivat per a tothom",
   "admin.overview.onForEveryone": "Activat per a tothom",
   "admin.overview.organization": "Per a la teva organització",
@@ -1689,9 +1898,11 @@ export default {
   "admin.pending": "S’aplica en reiniciar el servidor",
   "admin.pendingPolicy": "Revisa la política de canvis pendents de l’agent",
   "admin.planned.comesWith": "S’inclourà al paquet de treball {package}.",
-  "admin.planned.lead": "Aquesta secció encara no està implementada. Com a la consola de Google, s’hi reserva espai perquè el mòdul hi afegeixi la pàgina sense modificar la consola.",
+  "admin.planned.lead":
+    "Aquesta secció encara no està implementada. Com a la consola de Google, s’hi reserva espai perquè el mòdul hi afegeixi la pàgina sense modificar la consola.",
   "admin.planned.notPlanned": "Encara no s’ha assignat a cap paquet de treball.",
-  "admin.policyImpact": "Membres comprovats: {count, number}. Canvis en el valor efectiu o el bloqueig: {changed, number}. Se’n mostren {shown, number}.",
+  "admin.policyImpact":
+    "Membres comprovats: {count, number}. Canvis en el valor efectiu o el bloqueig: {changed, number}. Se’n mostren {shown, number}.",
   "admin.posture.all": "Tot",
   "admin.posture.category.authentication": "Autenticació",
   "admin.posture.category.directory": "Directori",
@@ -1709,7 +1920,8 @@ export default {
   "admin.posture.grade.good": "Bo",
   "admin.posture.grade.needs_attention": "Cal atenció",
   "admin.posture.grade.strong": "Sòlid",
-  "admin.posture.lead": "Avaluació en temps real dels controls d’autenticació, transport, compartició, correu, directori i governança de l’organització, amb enllaços de correcció per prioritat.",
+  "admin.posture.lead":
+    "Avaluació en temps real dels controls d’autenticació, transport, compartició, correu, directori i governança de l’organització, amb enllaços de correcció per prioritat.",
   "admin.posture.metricActionNeeded": "Cal actuar",
   "admin.posture.metricHighRisk": "Risc alt",
   "admin.posture.metricMediumRisk": "Risc mitjà",
@@ -1732,7 +1944,8 @@ export default {
   "admin.regions.always": "Des que es va crear l’organització",
   "admin.regions.asked": "Planificat per {person}, {when}",
   "admin.regions.authorized": "Iniciat per {person}",
-  "admin.regions.blocked": "Una comprovació impedeix iniciar el pla. Resol el problema, cancel·la el pla i crea’n un altre.",
+  "admin.regions.blocked":
+    "Una comprovació impedeix iniciar el pla. Resol el problema, cancel·la el pla i crea’n un altre.",
   "admin.regions.cancelMove": "Cancel·la el trasllat",
   "admin.regions.check": "Comprovació",
   "admin.regions.check.backups": "Còpies de seguretat",
@@ -1747,7 +1960,8 @@ export default {
   "admin.regions.check.verify": "Comparació amb l’origen",
   "admin.regions.checks": "Resultats de les comprovacions",
   "admin.regions.choose": "Tria una regió",
-  "admin.regions.compliance.lead": "Comprova les regions d’emmagatzematge dels serveis de la fase 1 ({services}) segons la política de residència.",
+  "admin.regions.compliance.lead":
+    "Comprova les regions d’emmagatzematge dels serveis de la fase 1 ({services}) segons la política de residència.",
   "admin.regions.compliance.none": "Cap proveïdor declarat",
   "admin.regions.compliance.providers": "Proveïdors d’emmagatzematge i processament",
   "admin.regions.compliance.region": "Regió",
@@ -1758,7 +1972,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "Cal atenció",
   "admin.regions.compliance.status.compliant": "Conforme",
   "admin.regions.compliance.status.non_compliant": "No conforme",
-  "admin.regions.compliance.summary": "Serveis conformes: {compliant, number} de {total, plural, other {#}} · Excepcions de departament: {overrides, plural, other {#}}",
+  "admin.regions.compliance.summary":
+    "Serveis conformes: {compliant, number} de {total, plural, other {#}} · Excepcions de departament: {overrides, plural, other {#}}",
   "admin.regions.compliance.title": "Cobertura i compliment de dades en repòs per servei",
   "admin.regions.compliance.undeclared": "Sense declarar",
   "admin.regions.computes": "Càlcul",
@@ -1767,9 +1982,11 @@ export default {
   "admin.regions.departments.clear": "Hereta del nivell superior",
   "admin.regions.departments.department": "Departament",
   "admin.regions.departments.effective": "Regió efectiva",
-  "admin.regions.departments.empty": "Encara no hi ha departaments. Crea’n a Directori › Departaments per assignar regions de dades.",
+  "admin.regions.departments.empty":
+    "Encara no hi ha departaments. Crea’n a Directori › Departaments per assignar regions de dades.",
   "admin.regions.departments.inherited": "Heretada",
-  "admin.regions.departments.lead": "Els departaments hereten la regió de dades de l’organització tret que un administrador els n’assigni una altra de registrada.",
+  "admin.regions.departments.lead":
+    "Els departaments hereten la regió de dades de l’organització tret que un administrador els n’assigni una altra de registrada.",
   "admin.regions.departments.override": "Assignació directa",
   "admin.regions.departments.save": "Assigna la regió",
   "admin.regions.departments.source": "Assignació",
@@ -1781,13 +1998,16 @@ export default {
   "admin.regions.id": "ID de regió",
   "admin.regions.inventory": "Copiat fins ara: {items}",
   "admin.regions.keeps": "Emmagatzematge",
-  "admin.regions.lead": "Consulta on es desen les dades de l’organització, on més es poden emmagatzemar, processar o enviar i com traslladar-les a una altra regió. Canviar la llengua, la regió de format o el fus horari no mou mai les dades.",
+  "admin.regions.lead":
+    "Consulta on es desen les dades de l’organització, on més es poden emmagatzemar, processar o enviar i com traslladar-les a una altra regió. Canviar la llengua, la regió de format o el fus horari no mou mai les dades.",
   "admin.regions.move": "Trasllada a una altra regió",
-  "admin.regions.moveLead": "Planifica i revisa el trasllat aquí. Un administrador del desplegament l’inicia en segon pla. Es pot treballar durant la còpia. L’escriptura només s’atura breument en el canvi. Fins llavors, l’organització continua a la seva regió.",
+  "admin.regions.moveLead":
+    "Planifica i revisa el trasllat aquí. Un administrador del desplegament l’inicia en segon pla. Es pot treballar durant la còpia. L’escriptura només s’atura breument en el canvi. Fins llavors, l’organització continua a la seva regió.",
   "admin.regions.moveTo": "Trasllada a {region}",
   "admin.regions.name": "Nom",
   "admin.regions.noLimit": "Sense límit definit",
-  "admin.regions.noOther": "Només hi ha una regió. Un administrador del desplegament n’ha de registrar una altra abans de planificar el trasllat.",
+  "admin.regions.noOther":
+    "Només hi ha una regió. Un administrador del desplegament n’ha de registrar una altra abans de planificar el trasllat.",
   "admin.regions.notLaw": "Una política fixa un límit tècnic i no acredita el compliment de cap llei.",
   "admin.regions.notRegistered": "Sense registrar aquí",
   "admin.regions.note": "Motiu (opcional)",
@@ -1799,13 +2019,15 @@ export default {
   "admin.regions.ownOnly": "Només a la seva regió",
   "admin.regions.plan": "Planifica el trasllat",
   "admin.regions.policy": "Política de residència de dades",
-  "admin.regions.policyLead": "Defineix on poden anar les dades fora de la regió pròpia. El desplegament fixa els límits i l’organització només els pot endurir.",
+  "admin.regions.policyLead":
+    "Defineix on poden anar les dades fora de la regió pròpia. El desplegament fixa els límits i l’organització només els pot endurir.",
   "admin.regions.processed": "Processament permès",
   "admin.regions.refusals": "Operacions rebutjades per la política i destinacions:",
   "admin.regions.region": "Regió",
   "admin.regions.register": "Registra una regió",
   "admin.regions.registerAction": "Registra",
-  "admin.regions.registerHint": "Una regió és una ubicació gestionada per l’operador, que en tria l’ID, per exemple eu-central. Registrar-la no mou dades.",
+  "admin.regions.registerHint":
+    "Una regió és una ubicació gestionada per l’operador, que en tria l’ID, per exemple eu-central. Registrar-la no mou dades.",
   "admin.regions.registerOperators": "Els administradors del desplegament registren les regions.",
   "admin.regions.remove": "Suprimeix",
   "admin.regions.removeNamed": "Suprimeix {region}",
@@ -1841,7 +2063,8 @@ export default {
   "admin.regions.thisDeployment": "Aquest desplegament",
   "admin.regions.title": "Regions de dades",
   "admin.regions.trail": "Historial del trasllat",
-  "admin.regions.unknown": "Regions de la política sense registrar: {regions}. No coincidiran amb cap ubicació fins que un administrador del desplegament les registri.",
+  "admin.regions.unknown":
+    "Regions de la política sense registrar: {regions}. No coincidiran amb cap ubicació fins que un administrador del desplegament les registri.",
   "admin.regions.where": "Ubicació",
   "admin.regions.yours": "Ubicació de les dades de l’organització",
   "admin.reload": "Torna a carregar",
@@ -1867,7 +2090,8 @@ export default {
   "admin.reports.app.meet": "Reunions",
   "admin.reports.app.office": "Documents, fulls de càlcul i presentacions",
   "admin.reports.app.sites": "Llocs web",
-  "admin.reports.appsSummary": "Membres actius de l’organització en aquest període: {active, number} de {total, number}.",
+  "admin.reports.appsSummary":
+    "Membres actius de l’organització en aquest període: {active, number} de {total, number}.",
   "admin.reports.col.actions": "Accions",
   "admin.reports.col.activity": "Esdeveniments",
   "admin.reports.col.actor": "Membre o administrador",
@@ -1885,7 +2109,8 @@ export default {
   "admin.reports.investigate": "Investiga",
   "admin.reports.kindFilter": "Prefix de l’acció",
   "admin.reports.kindHint": "p. ex., drive. o admin.",
-  "admin.reports.lead": "Consulta les tendències d’activitat de l’organització, l’adopció d’aplicacions de l’espai de treball i l’activitat de membres i administradors.",
+  "admin.reports.lead":
+    "Consulta les tendències d’activitat de l’organització, l’adopció d’aplicacions de l’espai de treball i l’activitat de membres i administradors.",
   "admin.reports.metric.activeUsers": "Usuaris actius",
   "admin.reports.metric.adminActions": "Accions d’administració",
   "admin.reports.metric.aiRuns": "Execucions d’IA",
@@ -1917,7 +2142,8 @@ export default {
   "admin.reports.tab.apps": "Adopció d’aplicacions",
   "admin.reports.tab.trends": "Tendències",
   "admin.reports.tabs": "Seccions de l’informe",
-  "admin.reports.threshold": "Hi ha menys de {count, number} persones en aquest grup. L’informe estarà disponible quan s’arribi al mínim.",
+  "admin.reports.threshold":
+    "Hi ha menys de {count, number} persones en aquest grup. L’informe estarà disponible quan s’arribi al mínim.",
   "admin.reports.title": "Informes",
   "admin.restore.action.access": "Revoca l’accés de {subject} a {resource}.",
   "admin.restore.action.appGrant": "Revoca el permís concedit per {user} a {app}.",
@@ -1934,8 +2160,10 @@ export default {
   "admin.restore.backup": "Data de la còpia d’origen",
   "admin.restore.cancel": "Cancel·la",
   "admin.restore.facts": "Detalls de la restauració",
-  "admin.restore.held": "En suspens. Revisa què s’ha tornat a aplicar abans d’aixecar la suspensió. Es podrà tornar a iniciar la sessió i es reprendran els lliuraments, el correu i els fluxos pendents.",
-  "admin.restore.heldApart": "Restauració aïllada per a un simulacre, en suspens. En reprendre-la, les subscripcions externes continuaran en pausa i aquesta còpia no escriurà cap registre.",
+  "admin.restore.held":
+    "En suspens. Revisa què s’ha tornat a aplicar abans d’aixecar la suspensió. Es podrà tornar a iniciar la sessió i es reprendran els lliuraments, el correu i els fluxos pendents.",
+  "admin.restore.heldApart":
+    "Restauració aïllada per a un simulacre, en suspens. En reprendre-la, les subscripcions externes continuaran en pausa i aquesta còpia no escriurà cap registre.",
   "admin.restore.howToBackUp": "Crea una còpia de seguretat amb el servidor en marxa:",
   "admin.restore.invalidated": "Elements invalidats",
   "admin.restore.invalidated.appCodes": "Codis d’autorització de les aplicacions",
@@ -1951,16 +2179,19 @@ export default {
   "admin.restore.journalEntries": "Entrades",
   "admin.restore.journalLast": "Darrera entrada",
   "admin.restore.journalLastEntry": "{seq}, {when}",
-  "admin.restore.journalNone": "Aquest desplegament no escriu cap registre (WORKSPACE_JOURNAL). Configura’l en un altre volum, a syslog o en un bucket per tornar a aplicar les revocacions posteriors a la còpia en restaurar.",
+  "admin.restore.journalNone":
+    "Aquest desplegament no escriu cap registre (WORKSPACE_JOURNAL). Configura’l en un altre volum, a syslog o en un bucket per tornar a aplicar les revocacions posteriors a la còpia en restaurar.",
   "admin.restore.journalRead": "Entrades posteriors a la còpia de seguretat llegides de {source}: {count, number}",
   "admin.restore.journalTitle": "Registre de revocacions",
   "admin.restore.journalWhere": "Destinació d’escriptura",
   "admin.restore.journalWhole": "Hi són totes les entrades, en ordre i signades amb la clau d’aquest desplegament.",
   "admin.restore.last": "Última restauració",
-  "admin.restore.lead": "Utilitza ows backup i ows restore a la màquina del servidor. Després de restaurar, només els administradors del desplegament poden iniciar la sessió. No es fan canvis ni lliuraments fins que un administrador aixeca la suspensió aquí.",
+  "admin.restore.lead":
+    "Utilitza ows backup i ows restore a la màquina del servidor. Després de restaurar, només els administradors del desplegament poden iniciar la sessió. No es fan canvis ni lliuraments fins que un administrador aixeca la suspensió aquí.",
   "admin.restore.never": "Aquest desplegament no s’ha restaurat mai des d’una còpia de seguretat.",
   "admin.restore.no": "No",
-  "admin.restore.noJournal": "No s’ha proporcionat cap registre. No s’han pogut repetir les revocacions posteriors a la còpia.",
+  "admin.restore.noJournal":
+    "No s’ha proporcionat cap registre. No s’han pogut repetir les revocacions posteriors a la còpia.",
   "admin.restore.noneApplied": "No s’ha revocat cap accés després de la còpia de seguretat.",
   "admin.restore.nonePassedOver": "No s’ha omès cap entrada.",
   "admin.restore.passedOver": "Omès",
@@ -1968,11 +2199,13 @@ export default {
   "admin.restore.problem.chain": "L’entrada {seq} no segueix la {previous}. Se n’ha substituït una.",
   "admin.restore.problem.gap": "Falten les entrades de {from} a {to}.",
   "admin.restore.problem.missing": "Falta l’entrada {seq}.",
-  "admin.restore.problem.signature": "L’entrada {seq} no té la signatura d’aquest desplegament. S’ha modificat o escrit des d’un altre desplegament.",
+  "admin.restore.problem.signature":
+    "L’entrada {seq} no té la signatura d’aquest desplegament. S’ha modificat o escrit des d’un altre desplegament.",
   "admin.restore.problem.unreadable": "Una línia del registre no és una entrada vàlida.",
   "admin.restore.problems": "Problemes del registre",
   "admin.restore.release": "Aixeca la suspensió",
-  "admin.restore.releaseConfirm": "Tothom podrà tornar a iniciar la sessió i es lliurarà tot el que estigui pendent. No es podrà tornar a suspendre.",
+  "admin.restore.releaseConfirm":
+    "Tothom podrà tornar a iniciar la sessió i es lliurarà tot el que estigui pendent. No es podrà tornar a suspendre.",
   "admin.restore.releaseNow": "Aixeca",
   "admin.restore.released": "Suspensió aixecada el {when} per {who}.",
   "admin.restore.restoredAt": "Data de restauració",
@@ -1980,10 +2213,12 @@ export default {
   "admin.restore.skip.empty": "No hi ha res per aplicar.",
   "admin.restore.skip.ended": "Ja havia acabat a la còpia de seguretat.",
   "admin.restore.skip.invalidated": "La restauració ha invalidat totes les sessions, testimonis i aprovacions.",
-  "admin.restore.skip.manual": "Aquesta versió no pot aplicar l’entrada. Revisa-la manualment abans d’aixecar la suspensió.",
+  "admin.restore.skip.manual":
+    "Aquesta versió no pot aplicar l’entrada. Revisa-la manualment abans d’aixecar la suspensió.",
   "admin.restore.skip.noAccess": "El fitxer no és a la còpia de seguretat o l’accés ja s’ha revocat.",
   "admin.restore.skip.noDelegation": "La còpia de seguretat no inclou aquesta assignació.",
-  "admin.restore.skip.noDriveMember": "La còpia de seguretat no inclou la unitat compartida o la persona ja n’havia sortit.",
+  "admin.restore.skip.noDriveMember":
+    "La còpia de seguretat no inclou la unitat compartida o la persona ja n’havia sortit.",
   "admin.restore.skip.noGrant": "La còpia de seguretat no inclou aquest permís.",
   "admin.restore.skip.noItem": "La còpia de seguretat no inclou cap element actiu amb aquest ID.",
   "admin.restore.skip.noMember": "La còpia de seguretat no inclou aquesta pertinença.",
@@ -2011,7 +2246,8 @@ export default {
   "admin.retention.checkButton": "Comprova la política",
   "admin.retention.checkContainer": "ID de contenidor o àmbit",
   "admin.retention.checkHeading": "Comprova la supressió per política",
-  "admin.retention.checkLead": "Comprova si les retencions legals i les regles actives permeten suprimir un recurs per política.",
+  "admin.retention.checkLead":
+    "Comprova si les retencions legals i les regles actives permeten suprimir un recurs per política.",
   "admin.retention.checkResourceId": "ID del recurs",
   "admin.retention.col.action": "Acció",
   "admin.retention.col.actions": "Accions",
@@ -2028,9 +2264,11 @@ export default {
   "admin.retention.createHoldTitle": "Crea una retenció legal",
   "admin.retention.csvPlaceholder": "ID separats per comes (opcional)",
   "admin.retention.daysValue": "{days, plural, one {# dia} other {# dies}}",
-  "admin.retention.discoveryNotice": "Els registres que es conserven aquí es poden requerir en un procés judicial. El que cobreix una retenció legal es conserva després del venciment mentre hi hagi alguna retenció activa.",
+  "admin.retention.discoveryNotice":
+    "Els registres que es conserven aquí es poden requerir en un procés judicial. El que cobreix una retenció legal es conserva després del venciment mentre hi hagi alguna retenció activa.",
   "admin.retention.delete": "Suprimeix",
-  "admin.retention.deleteRuleLead": "Vols suprimir la regla de retenció «{name}»? Això no afecta les retencions legals actives.",
+  "admin.retention.deleteRuleLead":
+    "Vols suprimir la regla de retenció «{name}»? Això no afecta les retencions legals actives.",
   "admin.retention.deleteRuleTitle": "Vols suprimir la regla de retenció?",
   "admin.retention.disable": "Desactiva",
   "admin.retention.disabled": "Desactivat",
@@ -2044,9 +2282,11 @@ export default {
   "admin.retention.holdState.active": "Actiu",
   "admin.retention.holdState.released": "Aixecada",
   "admin.retention.holdsHeading": "Retencions legals",
-  "admin.retention.holdsHint": "Les retencions legals actives sempre prevalen sobre les regles de retenció i impedeixen la supressió per política.",
+  "admin.retention.holdsHint":
+    "Les retencions legals actives sempre prevalen sobre les regles de retenció i impedeixen la supressió per política.",
   "admin.retention.indefinite": "Indefinida",
-  "admin.retention.lead": "Configura les regles de retenció per aplicació i estableix retencions legals que prevalguin sobre la caducitat automàtica.",
+  "admin.retention.lead":
+    "Configura les regles de retenció per aplicació i estableix retencions legals que prevalguin sobre la caducitat automàtica.",
   "admin.retention.noHolds": "Encara no hi ha cap retenció legal.",
   "admin.retention.noRules": "Encara no hi ha cap regla de retenció.",
   "admin.retention.optionalPlaceholder": "Opcional",
@@ -2054,7 +2294,8 @@ export default {
   "admin.retention.refresh": "Actualitza",
   "admin.retention.release": "Aixeca",
   "admin.retention.releaseHoldConfirm": "Aixeca la retenció",
-  "admin.retention.releaseHoldLead": "Vols aixecar la retenció legal «{name}»? Les regles de caducitat es podran tornar a aplicar als elements afectats.",
+  "admin.retention.releaseHoldLead":
+    "Vols aixecar la retenció legal «{name}»? Les regles de caducitat es podran tornar a aplicar als elements afectats.",
   "admin.retention.releaseHoldTitle": "Vols aixecar la retenció legal?",
   "admin.retention.releaseReason": "Motiu de l’aixecament",
   "admin.retention.releasedWithReason": "Nota d’aixecament: {reason}",
@@ -2084,15 +2325,18 @@ export default {
   "admin.searchBackend.active": "L’índex local de Tantivy està actualitzat.",
   "admin.searchBackend.catching_up": "S’està sincronitzant l’índex local de Tantivy.",
   "admin.searchBackend.current": "L’índex d’OpenSearch està sincronitzat.",
-  "admin.searchBackend.fallback_database": "Les cerques locals per paraula clau fan servir la base de dades de l’espai de treball.",
+  "admin.searchBackend.fallback_database":
+    "Les cerques locals per paraula clau fan servir la base de dades de l’espai de treball.",
   "admin.searchBackend.missing": "Defineix l’URL del clúster d’OpenSearch.",
   "admin.searchBackend.rebuild": "Reconstrueix l’índex local",
   "admin.searchBackend.refresh": "Actualitza l’estat de l’índex",
   "admin.searchBackend.result.incompatible": "El punt final no s’ha identificat com a OpenSearch.",
   "admin.searchBackend.result.not_configured": "Defineix l’URL del clúster abans de la prova.",
   "admin.searchBackend.result.ready": "El clúster ha indexat, trobat i suprimit un registre de prova.",
-  "admin.searchBackend.result.unavailable": "No s’ha pogut completar la prova. Revisa l’URL, les credencials, les regles de residència de dades i els permisos de l’índex.",
-  "admin.searchBackend.statistics": "{docs, plural, one {# passatge} other {# passatges}} · {lag, plural, one {# recurs pendent} other {# recursos pendents}} · {bytes, plural, one {# byte} other {# bytes}} al disc",
+  "admin.searchBackend.result.unavailable":
+    "No s’ha pogut completar la prova. Revisa l’URL, les credencials, les regles de residència de dades i els permisos de l’índex.",
+  "admin.searchBackend.statistics":
+    "{docs, plural, one {# passatge} other {# passatges}} · {lag, plural, one {# recurs pendent} other {# recursos pendents}} · {bytes, plural, one {# byte} other {# bytes}} al disc",
   "admin.searchBackend.sync": "Les cerques per paraula clau s’executen localment mentre se sincronitza OpenSearch.",
   "admin.searchBackend.test": "Prova la connexió amb OpenSearch",
   "admin.searchBackend.title": "Connexió a l’índex de cerca",
@@ -2109,13 +2353,15 @@ export default {
   "admin.section.directory": "Organització i membres",
   "admin.section.reporting": "Informes",
   "admin.section.security": "Seguretat",
-  "admin.serverLead": "En iniciar-se, el servidor llegeix aquests paràmetres de l’entorn o del fitxer de desplegament. La consola els mostra. Modifica’ls a l’origen.",
+  "admin.serverLead":
+    "En iniciar-se, el servidor llegeix aquests paràmetres de l’entorn o del fitxer de desplegament. La consola els mostra. Modifica’ls a l’origen.",
   "admin.settingCount": "{count, plural, one {# paràmetre} other {# paràmetres}}",
   "admin.settingVersion": "Versió {version}",
   "admin.setup.continue": "Continua",
   "admin.setup.dismiss": "Ignora",
   "admin.setup.interface.apply": "Utilitza {pack} i continua",
-  "admin.setup.interface.description": "Tria com obre les aplicacions l’equip. Pots canviar la disposició més endavant a la consola d’administració.",
+  "admin.setup.interface.description":
+    "Tria com obre les aplicacions l’equip. Pots canviar la disposició més endavant a la consola d’administració.",
   "admin.setup.interface.saving": "S’està desant la disposició…",
   "admin.setup.interface.title": "Tria la disposició de l’espai de treball",
   "admin.setup.later": "Ajornat per a més tard",
@@ -2140,14 +2386,16 @@ export default {
   "admin.startPage.companyHome": "Inici de l’empresa",
   "admin.startPage.groupColumn": "Grup",
   "admin.startPage.groupOverrides": "Excepcions per grup",
-  "admin.startPage.groupOverridesHint": "Defineix una altra pàgina d’inici per a certs grups. Si algú pertany a diversos grups, té prioritat el primer de la llista.",
+  "admin.startPage.groupOverridesHint":
+    "Defineix una altra pàgina d’inici per a certs grups. Si algú pertany a diversos grups, té prioritat el primer de la llista.",
   "admin.startPage.groupTargetLabel": "Pàgina d’inici de {group}",
   "admin.startPage.lead": "Pàgina que s’obre en iniciar la sessió",
   "admin.startPage.moveDown": "Mou avall",
   "admin.startPage.moveUp": "Mou amunt",
   "admin.startPage.noGroupOverrides": "No hi ha excepcions per grup configurades.",
   "admin.startPage.organizationDefault": "Pàgina d’inici de l’organització",
-  "admin.startPage.organizationDefaultHint": "Aplicació que s’obre en iniciar la sessió o visitar l’arrel de l’espai de treball. Els enllaços directes sempre obren la destinació.",
+  "admin.startPage.organizationDefaultHint":
+    "Aplicació que s’obre en iniciar la sessió o visitar l’arrel de l’espai de treball. Els enllaços directes sempre obren la destinació.",
   "admin.startPage.personalHeading": "Pàgina d’inici personal",
   "admin.startPage.personalHint": "Cada membre pot triar la seva pàgina d’inici a Configuració › General.",
   "admin.startPage.priorityColumn": "Prioritat",
@@ -2186,15 +2434,18 @@ export default {
   "admin.storage.drivesHeading": "Emmagatzematge de les unitats compartides",
   "admin.storage.editDriveLimitTitle": "Estableix el límit d’emmagatzematge de {name}",
   "admin.storage.editUserLimitTitle": "Estableix el límit d’emmagatzematge de {name}",
-  "admin.storage.enforceHardLimit": "Rebutja pujades noves i escriptures de fitxers quan l’ús arribi al 100 %. Sempre es poden suprimir fitxers i buidar la paperera.",
+  "admin.storage.enforceHardLimit":
+    "Rebutja pujades noves i escriptures de fitxers quan l’ús arribi al 100 %. Sempre es poden suprimir fitxers i buidar la paperera.",
   "admin.storage.extraPoolLabel": "Ampliació de capacitat comuna",
   "admin.storage.extraPoolUnit": "Unitat d’ampliació",
   "admin.storage.invalidExtraPool": "L’ampliació de capacitat ha de ser igual o superior a zero.",
   "admin.storage.invalidPerSeat": "L’emmagatzematge per llicència ha de ser superior a zero.",
   "admin.storage.invalidThresholds": "El llindar d’avís (1–99 %) no pot superar el crític (1–100 %).",
-  "admin.storage.invalidUserLimit": "Introdueix un límit vàlid igual o superior a zero o deixa el camp buit per utilitzar l’espai comú.",
+  "admin.storage.invalidUserLimit":
+    "Introdueix un límit vàlid igual o superior a zero o deixa el camp buit per utilitzar l’espai comú.",
   "admin.storage.largestFilesHeading": "Fitxers més grans",
-  "admin.storage.lead": "Supervisa l’emmagatzematge compartit de Drive, correu, xat i reunions. Amplia la capacitat, fixa límits per usuari i unitat compartida i consulta els suggeriments de neteja.",
+  "admin.storage.lead":
+    "Supervisa l’emmagatzematge compartit de Drive, correu, xat i reunions. Amplia la capacitat, fixa límits per usuari i unitat compartida i consulta els suggeriments de neteja.",
   "admin.storage.limitSavedNotice": "S’ha actualitzat la quota d’emmagatzematge.",
   "admin.storage.noDrives": "No s’ha trobat cap unitat compartida.",
   "admin.storage.noLargestFiles": "No s’han trobat fitxers grossos per netejar.",
@@ -2244,9 +2495,11 @@ export default {
   "admin.tasks.attempts": "Intents",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "Ha fallat",
-  "admin.tasks.lead": "L’espai de treball envia esdeveniments i executa fluxos en segon pla. Més endavant també convertirà fitxers i farà gravacions. Consulta el progrés de cada tasca i torna a provar les que fallin.",
+  "admin.tasks.lead":
+    "L’espai de treball envia esdeveniments i executa fluxos en segon pla. Més endavant també convertirà fitxers i farà gravacions. Consulta el progrés de cada tasca i torna a provar les que fallin.",
   "admin.tasks.limits": "Límits",
-  "admin.tasks.limitsOf": "{concurrency, number} alhora, {share, number} per organització, fins a {waiting, number} en espera",
+  "admin.tasks.limitsOf":
+    "{concurrency, number} alhora, {share, number} per organització, fins a {waiting, number} en espera",
   "admin.tasks.none": "La teva organització encara no té tasques.",
   "admin.tasks.position": "Posició {position, number} a la cua",
   "admin.tasks.queue": "Cua",
@@ -2260,7 +2513,8 @@ export default {
   "admin.tasks.what": "Tasca",
   "admin.welcome": "Et donem la benvinguda a la consola d’administració",
   "admin.brand.sound": "Paquet de sons",
-  "admin.brand.soundHint": "Estil acústic i melodies integrades per a la crida de veu, els tons de trucada i els avisos de reunió. Sintetitzats al navegador sense fitxers d’àudio externs.",
+  "admin.brand.soundHint":
+    "Estil acústic i melodies integrades per a la crida de veu, els tons de trucada i els avisos de reunió. Sintetitzats al navegador sense fitxers d’àudio externs.",
   "admin.brand.sound.crystal": "Crystal · Carillons cristal·lins (per defecte)",
   "admin.brand.sound.marimba": "Marimba · Percussió càlida de fusta",
   "admin.brand.sound.rhodes": "Warm Rhodes · Acords de piano elèctric",

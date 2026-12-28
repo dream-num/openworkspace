@@ -8,7 +8,8 @@ import { memoryTasks } from "../tasks/memory.ts";
 import { createTasks } from "../tasks/queue.ts";
 import { createEvents } from "./bus.ts";
 import { createLiveHub } from "./live.ts";
-import { memoryOutbox, type OutboxRepository } from "./repository.ts";
+import { memoryOutbox } from "./repository.ts";
+import type { OutboxRepository } from "./repository.ts";
 
 /*
  * The live channel across machines (N3): an event committed on one machine reaches the connections another holds,
@@ -17,23 +18,52 @@ import { memoryOutbox, type OutboxRepository } from "./repository.ts";
  */
 
 const settle = (ms = 30) => new Promise((resolve) => setTimeout(resolve, ms));
-const owner: Principal = { user: { id: "olga", name: "Olga" }, kind: "person", scopes: ["read", "write"], workspace: { id: "acme", name: "Acme", role: "owner" } };
-const ada: ExecutionContext = { workspace: "acme", role: "member", actor: { id: "ada", name: "Ada", kind: "person" }, scopes: ["read", "write"], channel: "http", requestId: "r-ada" };
+const owner: Principal = {
+  user: { id: "olga", name: "Olga" },
+  kind: "person",
+  scopes: ["read", "write"],
+  workspace: { id: "acme", name: "Acme", role: "owner" },
+};
+const ada: ExecutionContext = {
+  workspace: "acme",
+  role: "member",
+  actor: { id: "ada", name: "Ada", kind: "person" },
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: "r-ada",
+};
 
 function machine(name: string, outbox: OutboxRepository, network: ReturnType<typeof createBusNetwork>) {
   const bus = network.connect();
   const events = createEvents({ outbox, tasks: createTasks({ repository: memoryTasks() }), bus: { bus, node: name } });
-  events.declare("notes", [{ type: "notes.board.cleared", version: 1, description: "The board was cleared.", data: { type: "object", properties: { name: { type: "string" } } } }]);
+  events.declare("notes", [
+    {
+      type: "notes.board.cleared",
+      version: 1,
+      description: "The board was cleared.",
+      data: { type: "object", properties: { name: { type: "string" } } },
+    },
+  ]);
   const hub = createLiveHub({ source: events, history: events, definitions: () => events.definitions() });
   return { bus, events, hub };
 }
 
 function connect(hub: ReturnType<typeof createLiveHub>) {
   const messages: LiveServerMessage[] = [];
-  const connection = hub.open(owner, { send: (text) => { messages.push(JSON.parse(text)); }, buffered: () => 0, close: () => {} },
-    { channel: "page", credentials: "olga", again: async () => owner })!;
+  const connection = hub.open(
+    owner,
+    {
+      send: (text) => {
+        messages.push(JSON.parse(text));
+      },
+      buffered: () => 0,
+      close: () => {},
+    },
+    { channel: "page", credentials: "olga", again: async () => owner },
+  )!;
   connection.receive(JSON.stringify({ type: "subscribe", types: ["notes.*"] }));
-  const names = () => messages.flatMap((message) => message.type === "event" ? [(message.event.data as { name: string }).name] : []);
+  const names = () =>
+    messages.flatMap((message) => (message.type === "event" ? [(message.event.data as { name: string }).name] : []));
   return { messages, names };
 }
 
@@ -81,13 +111,28 @@ test("CL-06: with the bus stopped, nothing committed is lost and new collaborati
   await first.events.publish(ada, "notes.board.cleared", { name: "while down" });
   await second.events.publish(ada, "notes.board.cleared", { name: "on the same machine" });
   await settle();
-  assert.deepEqual(olga.names(), ["before", "on the same machine"], "what the same machine commits still arrives; what another commits waits");
-  assert.ok(await first.events.get((await outbox.list({ workspace: "acme", limit: 10 })).find((event) => (event.data as { name: string }).name === "while down")!.id), "nothing committed is lost");
+  assert.deepEqual(
+    olga.names(),
+    ["before", "on the same machine"],
+    "what the same machine commits still arrives; what another commits waits",
+  );
+  assert.ok(
+    await first.events.get(
+      (await outbox.list({ workspace: "acme", limit: 10 })).find(
+        (event) => (event.data as { name: string }).name === "while down",
+      )!.id,
+    ),
+    "nothing committed is lost",
+  );
   assert.throws(() => second.bus.ready(), /not answering/, "a new collaboration session is refused, to be tried again");
 
   network.start();
   await settle();
-  assert.deepEqual(olga.names(), ["before", "on the same machine", "while down"], "what was missed is sent once the bus is back, and nothing twice");
+  assert.deepEqual(
+    olga.names(),
+    ["before", "on the same machine", "while down"],
+    "what was missed is sent once the bus is back, and nothing twice",
+  );
   await first.events.publish(ada, "notes.board.cleared", { name: "after" });
   await settle();
   assert.deepEqual(olga.names().at(-1), "after");
@@ -103,8 +148,15 @@ test("CL-06: a publisher that alone lost its link asks connected peers to catch 
   let online = false;
   let resume!: (since: number) => void;
   publisher.publish = async (channel, message) => online && publish(channel, message);
-  publisher.onResume = listener => { resume = listener; return () => {}; };
-  const first = createEvents({ outbox, tasks: createTasks({ repository: memoryTasks() }), bus: { bus: publisher, node: "first" } });
+  publisher.onResume = (listener) => {
+    resume = listener;
+    return () => {};
+  };
+  const first = createEvents({
+    outbox,
+    tasks: createTasks({ repository: memoryTasks() }),
+    bus: { bus: publisher, node: "first" },
+  });
   const second = machine("second", outbox, network);
   first.declare("notes", second.events.definitions());
   const reader = connect(second.hub);
@@ -150,12 +202,25 @@ test("CL-06: replay narrows private inbox events and keeps overlapping live hint
   const outbox = memoryOutbox();
   const first = machine("first", outbox, network);
   const second = machine("second", outbox, network);
-  const inbox = [{ type: "notes.inbox.changed", version: 1, description: "Private", liveRecipient: "subject" as const, data: { type: "object" as const } }];
+  const inbox = [
+    {
+      type: "notes.inbox.changed",
+      version: 1,
+      description: "Private",
+      liveRecipient: "subject" as const,
+      data: { type: "object" as const },
+    },
+  ];
   first.events.declare("notes", inbox);
   second.events.declare("notes", inbox);
   const reader = connect(second.hub);
   const other = connect(second.hub);
-  await first.events.publish(ada, "notes.board.cleared", { name: "Other recipients" }, { liveCandidates: ["someone-else"] });
+  await first.events.publish(
+    ada,
+    "notes.board.cleared",
+    { name: "Other recipients" },
+    { liveCandidates: ["someone-else"] },
+  );
   await settle();
   network.stop();
   await first.events.publish(ada, "notes.inbox.changed", { name: "Private" }, { subject: "ada" });
@@ -172,7 +237,11 @@ test("a machine that cannot catch up everything it missed tells its connections 
   const outbox = memoryOutbox();
   const first = machine("first", outbox, network);
   const bus = network.connect();
-  const events = createEvents({ outbox, tasks: createTasks({ repository: memoryTasks() }), bus: { bus, node: "second" } });
+  const events = createEvents({
+    outbox,
+    tasks: createTasks({ repository: memoryTasks() }),
+    bus: { bus, node: "second" },
+  });
   events.declare("notes", first.events.definitions());
   const hub = createLiveHub({ source: events, history: events, definitions: () => events.definitions(), maxReplay: 2 });
   const olga = connect(hub);
@@ -195,10 +264,12 @@ test("bus recovery replays a full page in order even when it overlaps earlier de
   await settle();
   network.stop();
   for (let i = 0; i < 205; i++) await first.events.publish(ada, "notes.board.cleared", { name: String(i) });
-  const expected = (await outbox.list({ workspace: "acme", limit: 300 })).reverse()
-    .map(event => (event.data as { name: string }).name).filter(name => name !== "already received");
+  const expected = (await outbox.list({ workspace: "acme", limit: 300 }))
+    .reverse()
+    .map((event) => (event.data as { name: string }).name)
+    .filter((name) => name !== "already received");
   network.start();
   await settle();
   assert.deepEqual(reader.names(), ["already received", ...expected]);
-  assert.ok(reader.messages.every(message => message.type === "event"));
+  assert.ok(reader.messages.every((message) => message.type === "event"));
 });

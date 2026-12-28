@@ -1,5 +1,7 @@
-import { CAPABILITY_ID, type JsonSchema } from "./capability.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { CAPABILITY_ID } from "./capability.ts";
+import type { JsonSchema } from "./capability.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * What a person has in front of them in an app, said in a form an assistant can be given: the context protocol of
@@ -64,7 +66,8 @@ export const adminSurfaceContextSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: ["app", "page"],
-  description: "Structured Admin console context describing the active page, selected principal/setting/incident/alert, and selected rows (Part O.5).",
+  description:
+    "Structured Admin console context describing the active page, selected principal/setting/incident/alert, and selected rows (Part O.5).",
   properties: {
     app: { const: "admin" },
     page: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
@@ -77,7 +80,11 @@ export const adminSurfaceContextSchema: JsonSchema = {
     settingLocked: { type: "boolean" },
     openIncidentId: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
     openAlertId: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
-    selectedRows: { type: "array", maxItems: 100, items: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN } },
+    selectedRows: {
+      type: "array",
+      maxItems: 100,
+      items: { type: "string", minLength: 1, maxLength: 200, pattern: ADMIN_SINGLE_LINE_PATTERN },
+    },
   },
 };
 
@@ -112,9 +119,20 @@ export interface ContextEnvelope {
 
 /** The envelope's schema: what every reader checks before it reads a field (COP-02). */
 export const contextEnvelopeSchema: JsonSchema & { type: "object" } = {
-  type: "object", additionalProperties: false,
-  required: ["schemaVersion", "contextId", "workspaceId", "moduleId", "surfaceId", "resources", "capturedAt", "providerId"],
-  description: "What the person has open in an app, as the app's context provider describes it (context protocol 1). Everything in it is checked again on the server.",
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "schemaVersion",
+    "contextId",
+    "workspaceId",
+    "moduleId",
+    "surfaceId",
+    "resources",
+    "capturedAt",
+    "providerId",
+  ],
+  description:
+    "What the person has open in an app, as the app's context provider describes it (context protocol 1). Everything in it is checked again on the server.",
   properties: {
     schemaVersion: { const: CONTEXT_PROTOCOL },
     contextId: { type: "string", minLength: 1, maxLength: 100 },
@@ -128,9 +146,12 @@ export const contextEnvelopeSchema: JsonSchema & { type: "object" } = {
     revision: { type: "string", maxLength: 100 },
     capturedAt: { type: "number", minimum: 0 },
     contentRefs: {
-      type: "array", maxItems: CONTEXT_MAX_RESOURCES,
+      type: "array",
+      maxItems: CONTEXT_MAX_RESOURCES,
       items: {
-        type: "object", required: ["resource", "capability", "input", "description"], additionalProperties: false,
+        type: "object",
+        required: ["resource", "capability", "input", "description"],
+        additionalProperties: false,
         properties: {
           resource: resourceRefSchema,
           capability: { type: "string", pattern: CAPABILITY_ID.source },

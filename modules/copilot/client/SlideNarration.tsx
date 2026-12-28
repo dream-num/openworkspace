@@ -1,7 +1,7 @@
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useEffect, useState } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
+import { useEffect, useState } from "react";
 import { capability } from "./availability";
 import type { OpenDeck } from "./PresentationPlan";
 
@@ -28,7 +28,7 @@ interface NarrationAnswer {
   notices?: string[];
 }
 
-const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 function audioUrlOf(base64: string, mediaType: string): string {
   const binary = atob(base64);
@@ -49,6 +49,7 @@ export function SlideNarration({ deck, onClose }: { deck: OpenDeck; onClose(): v
     for (const slide of result?.slides ?? []) {
       if (slide.audio) next[slide.slideId] = audioUrlOf(slide.audio, slide.mediaType || "audio/wav");
     }
+    // oxlint-disable-next-line react/set-state-in-effect -- The playback URLs belong to this effect and must be revoked with their slide set.
     setUrls(next);
     return () => {
       for (const url of Object.values(next)) URL.revokeObjectURL(url);
@@ -68,29 +69,70 @@ export function SlideNarration({ deck, onClose }: { deck: OpenDeck; onClose(): v
     }
   }
 
-  return <section className="cp-plan" aria-label={t("copilot.slideNarration.title")}>
-    <h2 className="cp-plan-title">{t("copilot.slideNarration.title")}</h2>
-    <p className="cp-plan-note">{t("copilot.slideNarration.intro")}</p>
-    {busy && <p role="status">{t("copilot.slideNarration.generating")}</p>}
-    {error && <p role="alert" className="cp-plan-error">{error}</p>}
-    {result && <div className="cp-narration-results" aria-label={t("copilot.slideNarration.list")}>
-      <ol className="cp-narration-list">
-        {result.slides.map((slide) => <li key={slide.slideId} className="cp-spoken-card" data-slide-source={slide.source}>
-          <div className="cp-narration-head">
-            <strong>{t("copilot.slideNarration.slideHeading", { number: slide.number, title: slide.title })}</strong>
-            <span className="cp-narration-badge">{t(slide.source === "notes" ? "copilot.slideNarration.fromNotes" : "copilot.slideNarration.fromSlide")}</span>
-          </div>
-          <p className="cp-narration-script">{slide.script}</p>
-          {urls[slide.slideId] && <audio className="cp-spoken-player" controls src={urls[slide.slideId]} aria-label={t("copilot.slideNarration.playSlide", { number: slide.number })}/>}
-        </li>)}
-      </ol>
-      {result.notices?.map((notice) => <p key={notice} className="cp-plan-note">{notice}</p>)}
-    </div>}
-    <div className="cp-plan-actions">
-      <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(busy)} onClick={() => void narrate()}>
-        {t(result ? "copilot.slideNarration.again" : "copilot.slideNarration.generate")}
-      </button>
-      <button type="button" className="cp-chip" disabled={busy} onClick={onClose}>{t("copilot.deck.close")}</button>
-    </div>
-  </section>;
+  return (
+    <section className="cp-plan" aria-label={t("copilot.slideNarration.title")}>
+      <h2 className="cp-plan-title">{t("copilot.slideNarration.title")}</h2>
+      <p className="cp-plan-note">{t("copilot.slideNarration.intro")}</p>
+      {busy && (
+        <p>
+          <output>{t("copilot.slideNarration.generating")}</output>
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="cp-plan-error">
+          {error}
+        </p>
+      )}
+      {result && (
+        <div className="cp-narration-results" aria-label={t("copilot.slideNarration.list")}>
+          <ol className="cp-narration-list">
+            {result.slides.map((slide) => (
+              <li key={slide.slideId} className="cp-spoken-card" data-slide-source={slide.source}>
+                <div className="cp-narration-head">
+                  <strong>
+                    {t("copilot.slideNarration.slideHeading", { number: slide.number, title: slide.title })}
+                  </strong>
+                  <span className="cp-narration-badge">
+                    {t(
+                      slide.source === "notes"
+                        ? "copilot.slideNarration.fromNotes"
+                        : "copilot.slideNarration.fromSlide",
+                    )}
+                  </span>
+                </div>
+                <p className="cp-narration-script">{slide.script}</p>
+                {urls[slide.slideId] && (
+                  // oxlint-disable-next-line jsx-a11y/media-has-caption -- The narration response provides slide audio without time-aligned captions.
+                  <audio
+                    className="cp-spoken-player"
+                    controls
+                    src={urls[slide.slideId]}
+                    aria-label={t("copilot.slideNarration.playSlide", { number: slide.number })}
+                  />
+                )}
+              </li>
+            ))}
+          </ol>
+          {result.notices?.map((notice) => (
+            <p key={notice} className="cp-plan-note">
+              {notice}
+            </p>
+          ))}
+        </div>
+      )}
+      <div className="cp-plan-actions">
+        <button
+          type="button"
+          className="cp-chip cp-plan-approve"
+          {...pendingButton(busy)}
+          onClick={() => void narrate()}
+        >
+          {t(result ? "copilot.slideNarration.again" : "copilot.slideNarration.generate")}
+        </button>
+        <button type="button" className="cp-chip" disabled={busy} onClick={onClose}>
+          {t("copilot.deck.close")}
+        </button>
+      </div>
+    </section>
+  );
 }

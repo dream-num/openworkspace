@@ -20,7 +20,7 @@ export class XmlError extends Error {}
 
 const MAX_DEPTH = 64;
 const MAX_ELEMENTS = 200_000;
-const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: "\"", apos: "'" };
+const named: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
 function unescaped(text: string) {
   return text.replace(/&(#x[0-9a-fA-F]{1,6}|#[0-9]{1,7}|[A-Za-z]+);/g, (whole, reference: string) => {
@@ -29,7 +29,8 @@ function unescaped(text: string) {
       throw new XmlError(`It uses an entity it does not define (&${reference};).`);
     }
     const code = reference[1] === "x" ? parseInt(reference.slice(2), 16) : parseInt(reference.slice(1), 10);
-    if (!(code > 0 && code <= 0x10ffff) || (code >= 0xd800 && code <= 0xdfff)) throw new XmlError("It holds a character reference that names no character.");
+    if (!(code > 0 && code <= 0x10ffff) || (code >= 0xd800 && code <= 0xdfff))
+      throw new XmlError("It holds a character reference that names no character.");
     return String.fromCodePoint(code);
   });
 }
@@ -69,17 +70,23 @@ export function parseXml(source: string): XmlElement {
       const end = source.indexOf(">", next);
       if (end < 0) throw new XmlError("A closing tag does not end.");
       const closing = open.pop();
-      if (!closing || closing.tag !== source.slice(next + 2, end).trim()) throw new XmlError("A closing tag closes nothing that is open.");
+      if (!closing || closing.tag !== source.slice(next + 2, end).trim())
+        throw new XmlError("A closing tag closes nothing that is open.");
       at = end + 1;
     } else {
       const end = tagEnd(source, next);
       const selfClosing = source[end - 1] === "/";
       const inner = source.slice(next + 1, selfClosing ? end - 1 : end);
       const tag = /^[^\s/>]+/.exec(inner)?.[0];
-      if (!tag || !/^[A-Za-z_][\w.-]*(:[A-Za-z_][\w.-]*)?$/.test(tag)) throw new XmlError("A tag has no name that can be read.");
+      if (!tag || !/^[A-Za-z_][\w.-]*(:[A-Za-z_][\w.-]*)?$/.test(tag))
+        throw new XmlError("A tag has no name that can be read.");
       const scope = new Map(open.length ? open[open.length - 1].scope : top);
       const attributes = /([^\s=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
-      for (let found = attributes.exec(inner.slice(tag.length)); found; found = attributes.exec(inner.slice(tag.length))) {
+      for (
+        let found = attributes.exec(inner.slice(tag.length));
+        found;
+        found = attributes.exec(inner.slice(tag.length))
+      ) {
         const value = unescaped(found[2] ?? found[3] ?? "");
         if (found[1] === "xmlns") scope.set("", value);
         else if (found[1].startsWith("xmlns:")) scope.set(found[1].slice(6), value);
@@ -87,7 +94,12 @@ export function parseXml(source: string): XmlElement {
       const colon = tag.indexOf(":");
       const prefix = colon < 0 ? "" : tag.slice(0, colon);
       if (prefix && !scope.has(prefix)) throw new XmlError(`It uses the prefix ${prefix} without declaring it.`);
-      const element: XmlElement = { namespace: scope.get(prefix) ?? "", name: colon < 0 ? tag : tag.slice(colon + 1), children: [], text: "" };
+      const element: XmlElement = {
+        namespace: scope.get(prefix) ?? "",
+        name: colon < 0 ? tag : tag.slice(colon + 1),
+        children: [],
+        text: "",
+      };
       if (++count > MAX_ELEMENTS) throw new XmlError("It has more elements than are read.");
       if (open.length) open[open.length - 1].element.children.push(element);
       else if (root) throw new XmlError("It has two root elements.");
@@ -108,8 +120,9 @@ function tagEnd(source: string, from: number) {
   let quote = "";
   for (let index = from + 1; index < source.length; index++) {
     const character = source[index];
-    if (quote) { if (character === quote) quote = ""; }
-    else if (character === "\"" || character === "'") quote = character;
+    if (quote) {
+      if (character === quote) quote = "";
+    } else if (character === '"' || character === "'") quote = character;
     else if (character === ">") return index;
   }
   throw new XmlError("A tag does not end.");

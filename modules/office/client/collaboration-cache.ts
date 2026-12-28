@@ -14,7 +14,9 @@ export async function flushCollaborationCache(cache: CollaborationCache, key: st
     try {
       await Promise.race([
         cache.exhaustSavingTask(),
-        new Promise<never>((_, reject) => { timer = setTimeout(() => reject(timedOut()), remaining); }),
+        new Promise<never>((_, reject) => {
+          timer = setTimeout(() => reject(timedOut()), remaining);
+        }),
       ]);
     } finally {
       clearTimeout(timer);

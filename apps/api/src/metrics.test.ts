@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import { test } from "node:test";
-import { collaborationChanges, collaborationRooms, CONTENT_TYPE, createMetrics, gatewayMetrics, processMetrics, serveMetrics } from "./metrics.ts";
+import {
+  collaborationChanges,
+  collaborationRooms,
+  CONTENT_TYPE,
+  createMetrics,
+  gatewayMetrics,
+  processMetrics,
+  serveMetrics,
+} from "./metrics.ts";
 
 /*
  * Metrics in Prometheus' text exposition format 0.0.4 (N7): counters, gauges and histograms with their HELP and TYPE
@@ -11,7 +19,11 @@ import { collaborationChanges, collaborationRooms, CONTENT_TYPE, createMetrics, 
 
 test("counters, gauges and histograms are written as Prometheus reads them", async () => {
   const metrics = createMetrics();
-  const requests = metrics.counter("workspace_http_requests_total", "Requests answered.", ["method", "route", "status"]);
+  const requests = metrics.counter("workspace_http_requests_total", "Requests answered.", [
+    "method",
+    "route",
+    "status",
+  ]);
   requests.inc({ method: "GET", route: "/workspace-api/session", status: "200" });
   requests.inc({ method: "GET", route: "/workspace-api/session", status: "200" }, 2);
   requests.inc({ method: "GET", route: "/workspace-api/session", status: "200" }, -5);
@@ -22,22 +34,25 @@ test("counters, gauges and histograms are written as Prometheus reads them", asy
   duration.observe({ route: "/a" }, 0.5);
   duration.observe({ route: "/a" }, 3);
   duration.observe({ route: "/a" }, Number.NaN);
-  assert.equal(await metrics.text(), [
-    "# HELP workspace_http_requests_total Requests answered.",
-    "# TYPE workspace_http_requests_total counter",
-    'workspace_http_requests_total{method="GET",route="/workspace-api/session",status="200"} 3',
-    "# HELP workspace_ready 1 while it takes work.",
-    "# TYPE workspace_ready gauge",
-    "workspace_ready 1",
-    "# HELP workspace_http_request_duration_seconds How long.",
-    "# TYPE workspace_http_request_duration_seconds histogram",
-    'workspace_http_request_duration_seconds_bucket{route="/a",le="0.1"} 1',
-    'workspace_http_request_duration_seconds_bucket{route="/a",le="1"} 2',
-    'workspace_http_request_duration_seconds_bucket{route="/a",le="+Inf"} 3',
-    'workspace_http_request_duration_seconds_sum{route="/a"} 3.5625',
-    'workspace_http_request_duration_seconds_count{route="/a"} 3',
-    "",
-  ].join("\n"));
+  assert.equal(
+    await metrics.text(),
+    [
+      "# HELP workspace_http_requests_total Requests answered.",
+      "# TYPE workspace_http_requests_total counter",
+      'workspace_http_requests_total{method="GET",route="/workspace-api/session",status="200"} 3',
+      "# HELP workspace_ready 1 while it takes work.",
+      "# TYPE workspace_ready gauge",
+      "workspace_ready 1",
+      "# HELP workspace_http_request_duration_seconds How long.",
+      "# TYPE workspace_http_request_duration_seconds histogram",
+      'workspace_http_request_duration_seconds_bucket{route="/a",le="0.1"} 1',
+      'workspace_http_request_duration_seconds_bucket{route="/a",le="1"} 2',
+      'workspace_http_request_duration_seconds_bucket{route="/a",le="+Inf"} 3',
+      'workspace_http_request_duration_seconds_sum{route="/a"} 3.5625',
+      'workspace_http_request_duration_seconds_count{route="/a"} 3',
+      "",
+    ].join("\n"),
+  );
 });
 
 test("labels and help are escaped, names are checked, and a metric past its series folds the rest into other", async () => {
@@ -60,8 +75,13 @@ test("what is read when scraped is read then, and a reading that fails leaves th
   const metrics = createMetrics();
   const queue = metrics.gauge("workspace_tasks", "Tasks.", ["queue", "state"]);
   let length = 3;
-  metrics.collect(() => { queue.reset(); queue.set({ queue: "covers", state: "queued" }, length); });
-  metrics.collect(() => { throw new Error("the database does not answer"); });
+  metrics.collect(() => {
+    queue.reset();
+    queue.set({ queue: "covers", state: "queued" }, length);
+  });
+  metrics.collect(() => {
+    throw new Error("the database does not answer");
+  });
   const process = processMetrics(metrics);
   try {
     assert.match(await metrics.text(), /workspace_tasks\{queue="covers",state="queued"\} 3/);
@@ -70,7 +90,9 @@ test("what is read when scraped is read then, and a reading that fails leaves th
     assert.match(text, /workspace_tasks\{queue="covers",state="queued"\} 5/);
     assert.match(text, /# TYPE process_cpu_seconds_total counter\nprocess_cpu_seconds_total \d/);
     assert.match(text, /process_resident_memory_bytes \d+/);
-  } finally { process.stop(); }
+  } finally {
+    process.stop();
+  }
 });
 
 test("the listener answers /metrics alone, and with a token only to a bearer of it", async (t) => {
@@ -85,11 +107,21 @@ test("the listener answers /metrics alone, and with a token only to a bearer of 
   assert.equal(answer.status, 200);
   assert.equal(answer.headers.get("content-type"), CONTENT_TYPE);
   assert.match(await answer.text(), /^workspace_ready 1$/m);
-  assert.equal((await fetch(`${at}/workspace-api/session`, { headers: { authorization: "Bearer scrape-me" } })).status, 404);
-  assert.equal((await fetch(`${at}/metrics`, { method: "POST", headers: { authorization: "Bearer scrape-me" } })).status, 405);
+  assert.equal(
+    (await fetch(`${at}/workspace-api/session`, { headers: { authorization: "Bearer scrape-me" } })).status,
+    404,
+  );
+  assert.equal(
+    (await fetch(`${at}/metrics`, { method: "POST", headers: { authorization: "Bearer scrape-me" } })).status,
+    405,
+  );
   const open = await serveMetrics({ host: "127.0.0.1", port: 0 }, metrics);
   t.after(() => open.close());
-  assert.equal((await fetch(`http://127.0.0.1:${open.port}/metrics`)).status, 200, "without a token, whoever reaches it reads");
+  assert.equal(
+    (await fetch(`http://127.0.0.1:${open.port}/metrics`)).status,
+    200,
+    "without a token, whoever reaches it reads",
+  );
 });
 
 test("the collaboration rooms: documents with an editor connected, the editors in them and how many each has (N7)", async () => {
@@ -101,7 +133,14 @@ test("the collaboration rooms: documents with an editor connected, the editors i
   rooms.opened(undefined, sockets[4]);
   let text = await metrics.text();
   const value = (name: string) => Number(new RegExp(`^${name} (\\S+)$`, "m").exec(text)?.[1]);
-  assert.deepEqual([value("workspace_collaboration_rooms"), value("workspace_collaboration_participants"), value("workspace_collaboration_room_participants_max")], [2, 4, 3]);
+  assert.deepEqual(
+    [
+      value("workspace_collaboration_rooms"),
+      value("workspace_collaboration_participants"),
+      value("workspace_collaboration_room_participants_max"),
+    ],
+    [2, 4, 3],
+  );
   assert.match(text, /^workspace_collaboration_rooms_by_participants\{participants="1"\} 1$/m);
   assert.match(text, /^workspace_collaboration_rooms_by_participants\{participants="2-5"\} 1$/m);
   assert.match(text, /^workspace_collaboration_rooms_by_participants\{participants="51\+"\} 0$/m);
@@ -109,7 +148,14 @@ test("the collaboration rooms: documents with an editor connected, the editors i
   sockets[0].emit("close");
   sockets[3].emit("close");
   text = await metrics.text();
-  assert.deepEqual([value("workspace_collaboration_rooms"), value("workspace_collaboration_participants"), value("workspace_collaboration_room_participants_max")], [1, 2, 2]);
+  assert.deepEqual(
+    [
+      value("workspace_collaboration_rooms"),
+      value("workspace_collaboration_participants"),
+      value("workspace_collaboration_room_participants_max"),
+    ],
+    [1, 2, 2],
+  );
   for (const socket of sockets) socket.emit("close");
   text = await metrics.text();
   assert.deepEqual([value("workspace_collaboration_rooms"), value("workspace_collaboration_participants")], [0, 0]);
@@ -127,7 +173,9 @@ test("the changes of documents kept: counted by outcome, timed to the database's
       if (answer === "committed") this.kept += 1;
       return { status: answer! };
     }
-    async getUnit() { return { kept: this.kept }; }
+    async getUnit() {
+      return { kept: this.kept };
+    }
   }
   const adapter = new Adapter();
   const watched = collaborationChanges(metrics, adapter);
@@ -141,7 +189,11 @@ test("the changes of documents kept: counted by outcome, timed to the database's
   assert.match(text, /^workspace_collaboration_changes_total\{outcome="conflict"\} 1$/m);
   assert.match(text, /^workspace_collaboration_changes_total\{outcome="failed"\} 1$/m);
   assert.match(text, /^workspace_collaboration_persist_seconds_count 3$/m);
-  assert.match(text, /^workspace_collaboration_persist_seconds_bucket\{le="0.001"\} 0$/m, "each took at least the 5 ms it waited");
+  assert.match(
+    text,
+    /^workspace_collaboration_persist_seconds_bucket\{le="0.001"\} 0$/m,
+    "each took at least the 5 ms it waited",
+  );
   assert.match(text, /^workspace_collaboration_changes_in_flight 0$/m);
 });
 
@@ -149,8 +201,15 @@ test("the gateway's metrics: requests by role and status, retries, the processes
   const metrics = createMetrics();
   let closing = false;
   const measured = gatewayMetrics(metrics, { version: "1.2.3", node: "n-gw" }, () => ({
-    routes: { api: { routable: 1, passedOver: 1 }, collab: { routable: 2, passedOver: 0 }, live: { routable: 1, passedOver: 0 } }, inFlight: 3, sockets: { api: 4, collab: 5, live: 6 },
-    rosterReadAt: Date.now() - 1500, closing,
+    routes: {
+      api: { routable: 1, passedOver: 1 },
+      collab: { routable: 2, passedOver: 0 },
+      live: { routable: 1, passedOver: 0 },
+    },
+    inFlight: 3,
+    sockets: { api: 4, collab: 5, live: 6 },
+    rosterReadAt: Date.now() - 1500,
+    closing,
   }));
   measured.answered({ role: "api", status: 200, seconds: 0.02, attempts: 2 });
   measured.answered({ role: "collab", status: 200, seconds: 0.01, attempts: 1 });

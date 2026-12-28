@@ -1,6 +1,7 @@
 export default {
   "meet.answer.withheld": "Diese Frage kann ich hier nicht beantworten.",
-  "meet.guestMail.instructions": "Öffnen Sie den Link und geben Sie Ihren Anzeigenamen und den Zugangscode ein, um ohne Anmeldung teilzunehmen.",
+  "meet.guestMail.instructions":
+    "Öffnen Sie den Link und geben Sie Ihren Anzeigenamen und den Zugangscode ein, um ohne Anmeldung teilzunehmen.",
   "meet.guestMail.passcode": "Besprechungscode: {password}",
   "meet.guestMail.title": "Einladung zur Besprechung",
   "meet.minutesPost.accepted": "in der Besprechung angenommen",
@@ -12,14 +13,19 @@ export default {
   "meet.minutesPost.recap": "Zusammenfassung von {name}: {title}",
   "meet.minutesPost.title": "Sitzungsprotokoll zu „{title}“",
   "meet.minutesPost.untitled": "Besprechungsübersicht von {name}",
-  "meet.narration.empty": "Das ist {kind, select, slide {Folie} sheet {Blatt} other {Seite}} {number, number} von {totalPages, number} in „{fileName}“.",
-  "meet.narration.page": "{kind, select, slide {Folie} sheet {Blatt} other {Seite}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
-  "meet.notify.agentMuted": "{agent} hat Ihr Mikrofon stummgeschaltet ({reason}). Sie können es jederzeit wieder einschalten.",
-  "meet.notify.agentMutedDefault": "{agent} hat Ihr Mikrofon stummgeschaltet. Sie können es jederzeit wieder einschalten.",
+  "meet.narration.empty":
+    "Das ist {kind, select, slide {Folie} sheet {Blatt} other {Seite}} {number, number} von {totalPages, number} in „{fileName}“.",
+  "meet.narration.page":
+    "{kind, select, slide {Folie} sheet {Blatt} other {Seite}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.notify.agentMuted":
+    "{agent} hat Ihr Mikrofon stummgeschaltet ({reason}). Sie können es jederzeit wieder einschalten.",
+  "meet.notify.agentMutedDefault":
+    "{agent} hat Ihr Mikrofon stummgeschaltet. Sie können es jederzeit wieder einschalten.",
   "meet.notify.followupDue": "Erinnerung von {agent}: „{title}“ ist am {due} fällig",
   "meet.notify.followupMuted": "{owner} hat {agent} gebeten, keine Erinnerungen mehr für „{title}“ zu senden",
   "meet.notify.followupOverdue": "{agent}: „{title}“ ({owner}) ist überfällig (fällig am {due})",
   "meet.notify.minutesReview": "Das Protokoll zu „{title}“ ist fertig. Bitte vor dem Veröffentlichen prüfen",
-  "meet.notify.waitingGuest": "{name} wartet auf Einlass in die Besprechung. Prüfen Sie die Einlassanfrage von {agent}.",
-  "meet.speech.introduction": "Ich bin {name}, die KI-Assistenz von {owner}."
+  "meet.notify.waitingGuest":
+    "{name} wartet auf Einlass in die Besprechung. Prüfen Sie die Einlassanfrage von {agent}.",
+  "meet.speech.introduction": "Ich bin {name}, die KI-Assistenz von {owner}.",
 };

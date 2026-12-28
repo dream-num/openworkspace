@@ -14,17 +14,34 @@ import { canonicalize } from "./negotiate.ts";
  */
 
 /** One piece of a text, as a segmenter cuts it. */
-export interface TextSegment { segment: string; index: number; isWordLike?: boolean }
+export interface TextSegment {
+  segment: string;
+  index: number;
+  isWordLike?: boolean;
+}
 
 /** How one locale orders text, with the options that were really applied. */
-export interface ProvidedCollator { compare(a: string, b: string): number; locale: string; collation: string; numeric: boolean; caseFirst: string }
+export interface ProvidedCollator {
+  compare(a: string, b: string): number;
+  locale: string;
+  collation: string;
+  numeric: boolean;
+  caseFirst: string;
+}
 
 /** What cuts and orders text. The default asks `Intl`; another can stand in for it. */
 export interface TextProvider {
   /** The release of the data the answers come from. Orders made with different releases are not comparable. */
   version: string;
-  segment(text: string, locale: LocaleTag | undefined, granularity: "grapheme" | "word" | "sentence"): Iterable<TextSegment>;
-  collator(locale: LocaleTag, options: { usage: "sort" | "search"; sensitivity?: "base" | "accent" | "case" | "variant"; numeric?: boolean }): ProvidedCollator;
+  segment(
+    text: string,
+    locale: LocaleTag | undefined,
+    granularity: "grapheme" | "word" | "sentence",
+  ): Iterable<TextSegment>;
+  collator(
+    locale: LocaleTag,
+    options: { usage: "sort" | "search"; sensitivity?: "base" | "accent" | "case" | "variant"; numeric?: boolean },
+  ): ProvidedCollator;
 }
 
 const segmenters = new Map<string, Intl.Segmenter>();
@@ -33,7 +50,11 @@ function segmenterOf(locale: LocaleTag | undefined, granularity: "grapheme" | "w
   let segmenter = segmenters.get(key);
   if (!segmenter) {
     // A tag the runtime does not know is cut by the rules that hold for every language, never by the process's own.
-    try { segmenter = new Intl.Segmenter(locale, { granularity }); } catch { segmenter = new Intl.Segmenter("und", { granularity }); }
+    try {
+      segmenter = new Intl.Segmenter(locale, { granularity });
+    } catch {
+      segmenter = new Intl.Segmenter("und", { granularity });
+    }
     if (segmenters.size > 200) segmenters.clear();
     segmenters.set(key, segmenter);
   }
@@ -45,8 +66,11 @@ function segmenterOf(locale: LocaleTag | undefined, granularity: "grapheme" | "w
  * `unknown`: the page shows an order, and the server, which knows its release, pages by it.
  */
 export function runtimeTextData(): string {
-  const versions = (globalThis as { process?: { versions?: { icu?: string; cldr?: string; unicode?: string } } }).process?.versions;
-  return versions?.icu ? `icu-${versions.icu}/cldr-${versions.cldr ?? "unknown"}/unicode-${versions.unicode ?? "unknown"}` : "unknown";
+  const versions = (globalThis as { process?: { versions?: { icu?: string; cldr?: string; unicode?: string } } })
+    .process?.versions;
+  return versions?.icu
+    ? `icu-${versions.icu}/cldr-${versions.cldr ?? "unknown"}/unicode-${versions.unicode ?? "unknown"}`
+    : "unknown";
 }
 
 /** The provider on the runtime's own `Intl`. */
@@ -57,9 +81,19 @@ export const intlTextProvider: TextProvider = {
     // A language the runtime has no rules for is ordered by CLDR's root order, which English uses unchanged, and
     // never by the language the process happens to run in: two servers must agree.
     const known = Intl.Collator.supportedLocalesOf(locale).length > 0;
-    const collator = new Intl.Collator(known ? locale : "en", { usage, ...(sensitivity ? { sensitivity } : {}), ...(numeric === undefined ? {} : { numeric }) });
+    const collator = new Intl.Collator(known ? locale : "en", {
+      usage,
+      ...(sensitivity ? { sensitivity } : {}),
+      ...(numeric === undefined ? {} : { numeric }),
+    });
     const resolved = collator.resolvedOptions();
-    return { compare: collator.compare, locale: resolved.locale, collation: resolved.collation, numeric: resolved.numeric, caseFirst: resolved.caseFirst };
+    return {
+      compare: collator.compare,
+      locale: resolved.locale,
+      collation: resolved.collation,
+      numeric: resolved.numeric,
+      caseFirst: resolved.caseFirst,
+    };
   },
 };
 
@@ -129,7 +163,10 @@ export function createTextService(provider: TextProvider = intlTextProvider): IT
   const boundaries = (text: string) => [...Array.from(cut(text), ({ index }) => index), text.length];
   const collations = new Map<string, Collation>();
   return {
-    provider, graphemes, count, limit,
+    provider,
+    graphemes,
+    count,
+    limit,
     truncate(text, max, ellipsis = "\u2026") {
       if (count(text) <= max) return text;
       const room = Math.max(0, Math.floor(max) - count(ellipsis));
@@ -163,7 +200,11 @@ export function createTextService(provider: TextProvider = intlTextProvider): IT
       const collator = provider.collator(asked, { usage: "sort", numeric: options.numeric });
       const made: Collation = {
         id: `${collator.locale};co=${collator.collation};kn=${collator.numeric};kf=${collator.caseFirst};data=${provider.version}`,
-        locale: collator.locale, rules: collator.collation, numeric: collator.numeric, version: provider.version, compare: collator.compare,
+        locale: collator.locale,
+        rules: collator.collation,
+        numeric: collator.numeric,
+        version: provider.version,
+        compare: collator.compare,
       };
       if (collations.size > 200) collations.clear();
       collations.set(key, made);
@@ -195,7 +236,11 @@ export const hasDirectionControls = (value: string) => value.search(formatting) 
 /** A text without the invisible characters that turn direction: for a place that sets direction itself. */
 export const withoutDirectionControls = (value: string) => value.replace(formatting, "");
 
-const FSI = "\u2068", LRI = "\u2066", RLI = "\u2067", PDI = "\u2069", PDF = "\u202C";
+const FSI = "\u2068",
+  LRI = "\u2066",
+  RLI = "\u2067",
+  PDI = "\u2069",
+  PDF = "\u202C";
 
 /**
  * A text made safe to put inside another, where no markup can isolate it: a notification, a title, a line of an
@@ -206,13 +251,26 @@ const FSI = "\u2068", LRI = "\u2066", RLI = "\u2067", PDI = "\u2069", PDF = "\u2
  * Markup has `<bdi>` and `dir="auto"` for this, and uses those instead.
  */
 export function isolate(value: string, direction: Direction | "auto" = "auto"): string {
-  let embeddings = 0, isolates = 0, balanced = "";
+  let embeddings = 0,
+    isolates = 0,
+    balanced = "";
   for (const character of value) {
     if (/[\u202A\u202B\u202D\u202E]/.test(character)) embeddings++;
     else if (/[\u2066-\u2068]/.test(character)) isolates++;
-    else if (character === PDF) { if (!embeddings) continue; embeddings--; }
-    else if (character === PDI) { if (!isolates) continue; isolates--; }
+    else if (character === PDF) {
+      if (!embeddings) continue;
+      embeddings--;
+    } else if (character === PDI) {
+      if (!isolates) continue;
+      isolates--;
+    }
     balanced += character;
   }
-  return (direction === "auto" ? FSI : direction === "rtl" ? RLI : LRI) + balanced + PDF.repeat(embeddings) + PDI.repeat(isolates) + PDI;
+  return (
+    (direction === "auto" ? FSI : direction === "rtl" ? RLI : LRI) +
+    balanced +
+    PDF.repeat(embeddings) +
+    PDI.repeat(isolates) +
+    PDI
+  );
 }

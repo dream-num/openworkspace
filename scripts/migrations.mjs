@@ -43,7 +43,11 @@ function writeFileAtomic(filePath, content) {
     writeFileSync(tmpPath, content, "utf8");
     renameSync(tmpPath, filePath);
   } catch (error) {
-    try { unlinkSync(tmpPath); } catch { /* ignore cleanup error */ }
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      /* ignore cleanup error */
+    }
     throw error;
   }
 }
@@ -84,8 +88,14 @@ export function stripSqlCommentsAndLiterals(sql) {
     if (ch === "'") {
       i++;
       while (i < text.length) {
-        if (text[i] === "'" && text[i + 1] === "'") { i += 2; continue; }
-        if (text[i] === "'") { i++; break; }
+        if (text[i] === "'" && text[i + 1] === "'") {
+          i += 2;
+          continue;
+        }
+        if (text[i] === "'") {
+          i++;
+          break;
+        }
         i++;
       }
       out += " '' ";
@@ -101,8 +111,15 @@ const DESTRUCTIVE_PATTERNS = [
   { kind: "DROP TABLE", pattern: /\bDROP\s+TABLE\b(?:\s+IF\s+EXISTS)?\s+([`"\w.]+)/gi },
   { kind: "DROP COLUMN", pattern: /\bDROP\s+COLUMN\b(?:\s+IF\s+EXISTS)?\s+([`"\w.]+)/gi },
   { kind: "TRUNCATE TABLE", pattern: /\bTRUNCATE\s+(?:TABLE\s+)?(?:ONLY\s+)?([`"\w.]+)/gi },
-  { kind: "RENAME COLUMN", pattern: /\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([`"\w.]+)\s+RENAME\s+(?:COLUMN\s+)?(?!TO\b)([`"\w.]+)\s+TO\s+([`"\w.]+)/gi },
-  { kind: "RENAME TABLE", pattern: /\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([`"\w.]+)\s+RENAME\s+TO\s+([`"\w.]+)/gi },
+  {
+    kind: "RENAME COLUMN",
+    pattern:
+      /\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([`"\w.]+)\s+RENAME\s+(?:COLUMN\s+)?(?!TO\b)([`"\w.]+)\s+TO\s+([`"\w.]+)/gi,
+  },
+  {
+    kind: "RENAME TABLE",
+    pattern: /\bALTER\s+TABLE\s+(?:IF\s+EXISTS\s+)?(?:ONLY\s+)?([`"\w.]+)\s+RENAME\s+TO\s+([`"\w.]+)/gi,
+  },
 ];
 
 /** Returns every destructive DDL operation detected in `sql`. */
@@ -146,7 +163,9 @@ export function checkMigrationDefinitions(migrations) {
       continue;
     }
     if (!Number.isInteger(step.id) || step.id <= 0) {
-      problems.push(`migration at index ${index} has invalid id ${JSON.stringify(step.id)}: must be a positive integer`);
+      problems.push(
+        `migration at index ${index} has invalid id ${JSON.stringify(step.id)}: must be a positive integer`,
+      );
     } else {
       if (seen.has(step.id)) {
         problems.push(`duplicate migration id ${step.id}: "${seen.get(step.id)}" and "${step.name}"`);
@@ -168,14 +187,26 @@ export function checkMigrationDefinitions(migrations) {
       problems.push(`migration ${step.id} ("${step.name}") is missing PostgreSQL SQL`);
     }
     if (step.removes !== undefined) {
-      if (!step.removes || typeof step.removes !== "object" || typeof step.removes.since !== "string" || !step.removes.since.trim()) {
-        problems.push(`migration ${step.id} ("${step.name}") has invalid removes metadata: expected { since: "<release>" }`);
+      if (
+        !step.removes ||
+        typeof step.removes !== "object" ||
+        typeof step.removes.since !== "string" ||
+        !step.removes.since.trim()
+      ) {
+        problems.push(
+          `migration ${step.id} ("${step.name}") has invalid removes metadata: expected { since: "<release>" }`,
+        );
       }
     }
     if (step.dataMigration !== undefined) {
       const dm = step.dataMigration;
-      if (!dm || typeof dm !== "object" || !DATA_MIGRATION_STRATEGIES.has(dm.strategy)
-        || typeof dm.description !== "string" || dm.description.trim().length < DATA_MIGRATION_DESCRIPTION_FLOOR) {
+      if (
+        !dm ||
+        typeof dm !== "object" ||
+        !DATA_MIGRATION_STRATEGIES.has(dm.strategy) ||
+        typeof dm.description !== "string" ||
+        dm.description.trim().length < DATA_MIGRATION_DESCRIPTION_FLOOR
+      ) {
         problems.push(
           `migration ${step.id} ("${step.name}") has invalid dataMigration metadata: expected { strategy: ${[...DATA_MIGRATION_STRATEGIES].join("|")}, description (>= ${DATA_MIGRATION_DESCRIPTION_FLOOR} chars) }`,
         );
@@ -194,7 +225,9 @@ export function inspectWorkspaceCascades(migrations, removeDirectory = removeTes
   try {
     const db = openDatabase(dir, migrations);
     try {
-      const tables = db.prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all();
+      const tables = db
+        .prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+        .all();
       const colsByTable = new Map();
       const fksByTable = new Map();
       const allTables = new Set();
@@ -202,7 +235,13 @@ export function inspectWorkspaceCascades(migrations, removeDirectory = removeTes
         // Skip SQLite virtual tables (FTS5, vec0) which do not support foreign key constraints.
         if (!table.sql || /\bUSING\s+(?:fts5|vec0)\b/i.test(table.sql)) continue;
         allTables.add(table.name);
-        colsByTable.set(table.name, db.prepare(`PRAGMA table_info("${table.name}")`).all().map((col) => col.name));
+        colsByTable.set(
+          table.name,
+          db
+            .prepare(`PRAGMA table_info("${table.name}")`)
+            .all()
+            .map((col) => col.name),
+        );
         fksByTable.set(table.name, db.prepare(`PRAGMA foreign_key_list("${table.name}")`).all());
       }
       // Compute transitive ON DELETE CASCADE closure rooted at `workspaces`.
@@ -251,21 +290,26 @@ export function checkCascadePolicy(inspection, cascadeAllowlist = {}) {
   }
   for (const [table, reason] of Object.entries(cascadeAllowlist)) {
     if (typeof reason !== "string" || reason.trim().length < ALLOWLIST_REASON_FLOOR) {
-      problems.push(`cascadeAllowlist.${table}: reason must be at least ${ALLOWLIST_REASON_FLOOR} characters explaining why ON DELETE CASCADE is omitted`);
+      problems.push(
+        `cascadeAllowlist.${table}: reason must be at least ${ALLOWLIST_REASON_FLOOR} characters explaining why ON DELETE CASCADE is omitted`,
+      );
     }
     if (!inspection.allTables.has(table)) {
-      problems.push(`cascadeAllowlist.${table}: table no longer exists in migrated schema; remove the stale allowlist entry`);
+      problems.push(
+        `cascadeAllowlist.${table}: table no longer exists in migrated schema; remove the stale allowlist entry`,
+      );
     } else if (inspection.cascading.has(table)) {
       problems.push(`cascadeAllowlist.${table}: table now cascades to workspaces; remove the stale allowlist entry`);
     }
   }
   for (const item of inspection.uncovered) {
     if (!Object.hasOwn(cascadeAllowlist, item.table)) {
-      const detail = item.kind === "direct-no-cascade"
-        ? "references workspaces(id) without ON DELETE CASCADE"
-        : item.kind === "child-of-non-cascading"
-        ? `cascades only to non-cascading parent "${item.parent}"`
-        : "has a workspace_id column without a cascading foreign key to workspaces(id)";
+      const detail =
+        item.kind === "direct-no-cascade"
+          ? "references workspaces(id) without ON DELETE CASCADE"
+          : item.kind === "child-of-non-cascading"
+            ? `cascades only to non-cascading parent "${item.parent}"`
+            : "has a workspace_id column without a cascading foreign key to workspaces(id)";
       problems.push(
         `table "${item.table}" ${detail}: add REFERENCES workspaces(id) ON DELETE CASCADE (or cascade via a cascading parent) or document an explicit exception in platform/database/stability-baseline.json`,
       );
@@ -288,15 +332,20 @@ export function checkBaselineCompatibility(migrations, baseline) {
     return ["stability baseline must be a JSON object"];
   }
   if (baseline.schemaVersion !== 1) {
-    problems.push(`unsupported stability baseline schemaVersion: ${JSON.stringify(baseline.schemaVersion)} (expected 1)`);
+    problems.push(
+      `unsupported stability baseline schemaVersion: ${JSON.stringify(baseline.schemaVersion)} (expected 1)`,
+    );
   }
   if (baseline.mode !== "pre-release" && baseline.mode !== "trial" && baseline.mode !== "frozen") {
-    problems.push(`invalid stability baseline mode: ${JSON.stringify(baseline.mode)} (expected "pre-release", "trial", or "frozen")`);
+    problems.push(
+      `invalid stability baseline mode: ${JSON.stringify(baseline.mode)} (expected "pre-release", "trial", or "frozen")`,
+    );
     return problems;
   }
   if (baseline.mode === "pre-release") return problems;
 
-  const modeLabel = baseline.mode === "frozen" ? `release ${baseline.release}` : `trial baseline ${baseline.release ?? "current"}`;
+  const modeLabel =
+    baseline.mode === "frozen" ? `release ${baseline.release}` : `trial baseline ${baseline.release ?? "current"}`;
   if (baseline.mode === "frozen" && (typeof baseline.release !== "string" || !baseline.release.trim())) {
     problems.push('frozen stability baseline must declare a non-empty "release" version');
   }
@@ -309,16 +358,22 @@ export function checkBaselineCompatibility(migrations, baseline) {
   for (const [idStr, expected] of Object.entries(recorded)) {
     const current = currentById.get(idStr);
     if (!current) {
-      problems.push(`released migration ${idStr} ("${expected.name}") was removed after ${modeLabel}; shipped migrations are immutable`);
+      problems.push(
+        `released migration ${idStr} ("${expected.name}") was removed after ${modeLabel}; shipped migrations are immutable`,
+      );
       continue;
     }
     const actualSqlite = hashSql(current.sqlite);
     const actualPostgres = hashSql(current.postgres);
     if (actualSqlite !== expected.sqliteSha256) {
-      problems.push(`released migration ${idStr} ("${current.name}") SQLite SQL checksum drifted (expected ${expected.sqliteSha256.slice(0, 12)}, got ${actualSqlite.slice(0, 12)}); never edit a shipped migration — add a new forward migration instead`);
+      problems.push(
+        `released migration ${idStr} ("${current.name}") SQLite SQL checksum drifted (expected ${expected.sqliteSha256.slice(0, 12)}, got ${actualSqlite.slice(0, 12)}); never edit a shipped migration — add a new forward migration instead`,
+      );
     }
     if (actualPostgres !== expected.postgresSha256) {
-      problems.push(`released migration ${idStr} ("${current.name}") PostgreSQL SQL checksum drifted (expected ${expected.postgresSha256.slice(0, 12)}, got ${actualPostgres.slice(0, 12)}); never edit a shipped migration — add a new forward migration instead`);
+      problems.push(
+        `released migration ${idStr} ("${current.name}") PostgreSQL SQL checksum drifted (expected ${expected.postgresSha256.slice(0, 12)}, got ${actualPostgres.slice(0, 12)}); never edit a shipped migration — add a new forward migration instead`,
+      );
     }
   }
 
@@ -327,7 +382,9 @@ export function checkBaselineCompatibility(migrations, baseline) {
     if (Object.hasOwn(recorded, idStr)) continue;
     if (Number.isInteger(baseline.lastMigrationId) && step.id <= baseline.lastMigrationId) {
       const watermarkLabel = baseline.mode === "frozen" ? "frozen release" : "trial baseline";
-      problems.push(`new migration ${step.id} ("${step.name}") is at or below ${watermarkLabel} watermark ${baseline.lastMigrationId}; new migrations must use an id > ${baseline.lastMigrationId}`);
+      problems.push(
+        `new migration ${step.id} ("${step.name}") is at or below ${watermarkLabel} watermark ${baseline.lastMigrationId}; new migrations must use an id > ${baseline.lastMigrationId}`,
+      );
     }
     const destructiveSqlite = detectDestructiveDdl(step.sqlite);
     const destructivePostgres = detectDestructiveDdl(step.postgres);
@@ -337,9 +394,13 @@ export function checkBaselineCompatibility(migrations, baseline) {
         ...destructivePostgres.map((f) => `postgres:${f.kind} ${f.target}`),
       ].join(", ");
       if (baseline.mode === "frozen" && !step.removes?.since) {
-        problems.push(`new migration ${step.id} ("${step.name}") executes destructive DDL (${ops}) without a two-release deprecation marker \`removes: { since: "<release>" }\` (docs/design/cluster.md section 11)`);
+        problems.push(
+          `new migration ${step.id} ("${step.name}") executes destructive DDL (${ops}) without a two-release deprecation marker \`removes: { since: "<release>" }\` (docs/design/cluster.md section 11)`,
+        );
       } else if (baseline.mode === "trial" && !step.dataMigration && !step.removes?.since) {
-        problems.push(`new migration ${step.id} ("${step.name}") executes destructive DDL (${ops}) without data-preservation metadata \`dataMigration: { strategy, description }\` (or \`removes: { since }\`) and the \`migration\` PR label (BP45, decision 0075)`);
+        problems.push(
+          `new migration ${step.id} ("${step.name}") executes destructive DDL (${ops}) without data-preservation metadata \`dataMigration: { strategy, description }\` (or \`removes: { since }\`) and the \`migration\` PR label (BP45, decision 0075)`,
+        );
       }
     }
   }
@@ -363,9 +424,11 @@ export function buildMigrationBaseline(migrations, inspection, options = {}) {
   const existingAllowlist = options.existingAllowlist ?? {};
   const cascadeAllowlist = {};
   for (const item of [...inspection.uncovered].sort((a, b) => a.table.localeCompare(b.table))) {
-    cascadeAllowlist[item.table] = typeof existingAllowlist[item.table] === "string" && existingAllowlist[item.table].trim().length >= ALLOWLIST_REASON_FLOOR
-      ? existingAllowlist[item.table]
-      : defaultLegacyCascadeReason(item);
+    cascadeAllowlist[item.table] =
+      typeof existingAllowlist[item.table] === "string" &&
+      existingAllowlist[item.table].trim().length >= ALLOWLIST_REASON_FLOOR
+        ? existingAllowlist[item.table]
+        : defaultLegacyCascadeReason(item);
   }
   if (mode === "pre-release") {
     return {
@@ -414,7 +477,10 @@ export function runMigrationChecks({ migrations = workspaceMigrations, baselineP
   try {
     baseline = JSON.parse(readFileSync(baselinePath, "utf8"));
   } catch (error) {
-    return { ok: false, problems: [`could not parse ${baselinePath}: ${error instanceof Error ? error.message : String(error)}`] };
+    return {
+      ok: false,
+      problems: [`could not parse ${baselinePath}: ${error instanceof Error ? error.message : String(error)}`],
+    };
   }
 
   const inspection = inspectWorkspaceCascades(migrations);
@@ -443,17 +509,29 @@ function requireArgValue(argv, index, flag) {
 }
 
 function parseArgs(argv) {
-  const flags = { mode: "check", baselinePath: DEFAULT_BASELINE_PATH, sourceBaselinePath: DEFAULT_BASELINE_PATH, release: undefined };
+  const flags = {
+    mode: "check",
+    baselinePath: DEFAULT_BASELINE_PATH,
+    sourceBaselinePath: DEFAULT_BASELINE_PATH,
+    release: undefined,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--freeze") flags.mode = "freeze";
     else if (arg === "--trial") flags.mode = "trial";
     else if (arg === "--init-pre-release") flags.mode = "init-pre-release";
     else if (arg === "--check") flags.mode = "check";
-    else if (arg === "--baseline") { flags.baselinePath = resolve(requireArgValue(argv, i, "--baseline")); flags.sourceBaselinePath = flags.baselinePath; i++; }
-    else if (arg === "--out") { flags.baselinePath = resolve(requireArgValue(argv, i, "--out")); i++; }
-    else if (arg === "--release") { flags.release = requireArgValue(argv, i, "--release"); i++; }
-    else throw new Error(`Unknown argument: ${arg}`);
+    else if (arg === "--baseline") {
+      flags.baselinePath = resolve(requireArgValue(argv, i, "--baseline"));
+      flags.sourceBaselinePath = flags.baselinePath;
+      i++;
+    } else if (arg === "--out") {
+      flags.baselinePath = resolve(requireArgValue(argv, i, "--out"));
+      i++;
+    } else if (arg === "--release") {
+      flags.release = requireArgValue(argv, i, "--release");
+      i++;
+    } else throw new Error(`Unknown argument: ${arg}`);
   }
   return flags;
 }
@@ -466,13 +544,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       console.error(`Cannot write migration stability baseline:\n  ${defProblems.join("\n  ")}`);
       process.exit(1);
     }
-    const existing = existsSync(args.sourceBaselinePath) ? JSON.parse(readFileSync(args.sourceBaselinePath, "utf8")) : {};
+    const existing = existsSync(args.sourceBaselinePath)
+      ? JSON.parse(readFileSync(args.sourceBaselinePath, "utf8"))
+      : {};
     const inspection = inspectWorkspaceCascades(workspaceMigrations);
     if (args.mode === "freeze" || args.mode === "trial") {
       // Never silently auto-allowlist a new non-cascading workspace_id table when recording a baseline.
       const cascadeProblems = checkCascadePolicy(inspection, existing.cascadeAllowlist ?? {});
       if (cascadeProblems.length) {
-        console.error(`Cannot write ${args.mode} migration stability baseline with un-allowlisted cascade violations:\n  ${cascadeProblems.join("\n  ")}`);
+        console.error(
+          `Cannot write ${args.mode} migration stability baseline with un-allowlisted cascade violations:\n  ${cascadeProblems.join("\n  ")}`,
+        );
         process.exit(1);
       }
     }
@@ -485,20 +567,35 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     writeFileAtomic(args.baselinePath, `${JSON.stringify(baseline, null, 2)}\n`);
     const rel = args.baselinePath.startsWith(root) ? relative(root, args.baselinePath) : args.baselinePath;
     if (baseline.mode === "frozen") {
-      console.log(`Frozen migration stability baseline written to ${rel} (release ${baseline.release}, ${Object.keys(baseline.migrations).length} migrations, last id ${baseline.lastMigrationId}).`);
+      console.log(
+        `Frozen migration stability baseline written to ${rel} (release ${baseline.release}, ${Object.keys(baseline.migrations).length} migrations, last id ${baseline.lastMigrationId}).`,
+      );
     } else if (baseline.mode === "trial") {
-      console.log(`Trial migration stability baseline written to ${rel} (${baseline.release}, ${Object.keys(baseline.migrations).length} migrations, last id ${baseline.lastMigrationId}).`);
+      console.log(
+        `Trial migration stability baseline written to ${rel} (${baseline.release}, ${Object.keys(baseline.migrations).length} migrations, last id ${baseline.lastMigrationId}).`,
+      );
     } else {
-      console.log(`Pre-release migration stability baseline written to ${rel} (${inspection.covered.length} cascading tables, ${inspection.uncovered.length} allowlisted legacy tables).`);
+      console.log(
+        `Pre-release migration stability baseline written to ${rel} (${inspection.covered.length} cascading tables, ${inspection.uncovered.length} allowlisted legacy tables).`,
+      );
     }
   } else {
     const result = runMigrationChecks({ baselinePath: args.baselinePath });
     if (!result.ok) {
-      console.error(`${result.problems.length} migration stability rule${result.problems.length === 1 ? " is" : "s are"} broken (BP45, STB-001):\n  ${result.problems.join("\n  ")}`);
+      console.error(
+        `${result.problems.length} migration stability rule${result.problems.length === 1 ? " is" : "s are"} broken (BP45, STB-001):\n  ${result.problems.join("\n  ")}`,
+      );
       process.exit(1);
     }
     const { mode, release, migrationCount, lastMigrationId, cascadingTables, allowlistedTables } = result.summary;
-    const tag = mode === "frozen" ? `frozen release ${release}` : mode === "trial" ? `trial baseline ${release}` : "pre-release mode";
-    console.log(`Migrations verified (${tag}): ${migrationCount} migrations (through id ${lastMigrationId}), ${cascadingTables} workspace tables cascade, ${allowlistedTables} allowlisted.`);
+    const tag =
+      mode === "frozen"
+        ? `frozen release ${release}`
+        : mode === "trial"
+          ? `trial baseline ${release}`
+          : "pre-release mode";
+    console.log(
+      `Migrations verified (${tag}): ${migrationCount} migrations (through id ${lastMigrationId}), ${cascadingTables} workspace tables cascade, ${allowlistedTables} allowlisted.`,
+    );
   }
 }

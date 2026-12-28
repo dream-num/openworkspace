@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { isWorkspaceError } from "@open-workspace/core/errors";
-import { baseDirection, byCodeUnit, createTextService, hasDirectionControls, hasRightToLeft, intlTextProvider, isolate, text, withoutDirectionControls, type TextProvider } from "./text.ts";
+import {
+  baseDirection,
+  byCodeUnit,
+  createTextService,
+  hasDirectionControls,
+  hasRightToLeft,
+  intlTextProvider,
+  isolate,
+  text,
+  withoutDirectionControls,
+} from "./text.ts";
+import type { TextProvider } from "./text.ts";
 
 /*
  * Text as people see it (G5; GLB-044, GLB-045, GLB-047): graphemes, words, direction and collation in Chinese,
@@ -30,7 +41,13 @@ test("GAT-24: a length counts what a person sees, not UTF-16 units", () => {
   assert.equal(text.count("plain ASCII"), 11);
   assert.equal(text.count(""), 0);
   assert.equal(text.count("a\r\nb"), 3);
-  assert.deepEqual(text.graphemes(`${family}${thumb}${accented}${flag}${syllable}`), [family, thumb, accented, flag, syllable]);
+  assert.deepEqual(text.graphemes(`${family}${thumb}${accented}${flag}${syllable}`), [
+    family,
+    thumb,
+    accented,
+    flag,
+    syllable,
+  ]);
 });
 
 test("GAT-24: cutting a text short never breaks a grapheme", () => {
@@ -84,13 +101,48 @@ test("GAT-25: a collation says which order it is, and names its locale, rules an
   const chinese = text.collation("zh-CN", { numeric: true });
   const english = text.collation("en-US", { numeric: true });
   // Chinese puts its own script first and orders it by pinyin; "Äpfel" stands before "apple" because f is before p.
-  assert.deepEqual([...names].sort(chinese.compare), ["2 plan", "10 plan", "阿强", "李娜", "王芳", "张伟", "赵敏", "Äpfel", "apple", "zebra", "Zoë"]);
+  assert.deepEqual([...names].sort(chinese.compare), [
+    "2 plan",
+    "10 plan",
+    "阿强",
+    "李娜",
+    "王芳",
+    "张伟",
+    "赵敏",
+    "Äpfel",
+    "apple",
+    "zebra",
+    "Zoë",
+  ]);
   // The same names in English stand in another order: Latin first, and Chinese by its strokes.
-  assert.deepEqual([...names].sort(english.compare), ["2 plan", "10 plan", "Äpfel", "apple", "zebra", "Zoë", "张伟", "李娜", "王芳", "赵敏", "阿强"]);
-  assert.deepEqual(["张", "王", "李", "赵", "阿"].sort(text.collation("zh-TW").compare), ["王", "张", "李", "阿", "赵"]);
+  assert.deepEqual([...names].sort(english.compare), [
+    "2 plan",
+    "10 plan",
+    "Äpfel",
+    "apple",
+    "zebra",
+    "Zoë",
+    "张伟",
+    "李娜",
+    "王芳",
+    "赵敏",
+    "阿强",
+  ]);
+  assert.deepEqual(["张", "王", "李", "赵", "阿"].sort(text.collation("zh-TW").compare), [
+    "王",
+    "张",
+    "李",
+    "阿",
+    "赵",
+  ]);
   assert.deepEqual(["z", "ä", "a"].sort(text.collation("sv-SE").compare), ["a", "z", "ä"]);
   assert.deepEqual(["z", "ä", "a"].sort(text.collation("de-DE").compare), ["a", "ä", "z"]);
-  assert.deepEqual(["かな", "カナ", "漢字", "アイ"].sort(text.collation("ja-JP").compare), ["アイ", "かな", "カナ", "漢字"]);
+  assert.deepEqual(["かな", "カナ", "漢字", "アイ"].sort(text.collation("ja-JP").compare), [
+    "アイ",
+    "かな",
+    "カナ",
+    "漢字",
+  ]);
   assert.deepEqual(["나", "가", "다"].sort(text.collation("ko-KR").compare), ["가", "나", "다"]);
   assert.deepEqual(["ب", "ا", "ت"].sort(text.collation("ar-SA").compare), ["ا", "ب", "ت"]);
 
@@ -100,7 +152,13 @@ test("GAT-25: a collation says which order it is, and names its locale, rules an
   assert.equal(chinese.version, intlTextProvider.version);
   assert.match(chinese.version, /^icu-\d+(\.\d+)*\/cldr-\d+(\.\d+)*\/unicode-\d+(\.\d+)*$/);
   // The id changes with the locale, with the rules asked for by the tag, with numeric ordering and with the data.
-  const ids = [chinese.id, english.id, text.collation("zh-CN").id, text.collation("zh-CN-u-co-stroke").id, text.collation("de-DE-u-co-phonebk").id];
+  const ids = [
+    chinese.id,
+    english.id,
+    text.collation("zh-CN").id,
+    text.collation("zh-CN-u-co-stroke").id,
+    text.collation("de-DE-u-co-phonebk").id,
+  ];
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(text.collation("zh-cn", { numeric: true }).id, chinese.id);
   assert.equal(text.collation("zh-CN-u-co-stroke").rules, "stroke");
@@ -113,7 +171,10 @@ test("GAT-25: no order depends on the language the process runs in, and ids are 
   const unknown = text.collation("tlh");
   assert.equal(unknown.locale, "en");
   assert.deepEqual(["b", "A", "a"].sort(unknown.compare), ["a", "A", "b"]);
-  assert.throws(() => text.collation("not a tag"), (error) => isWorkspaceError(error) && error.code === "invalid_input");
+  assert.throws(
+    () => text.collation("not a tag"),
+    (error) => isWorkspaceError(error) && error.code === "invalid_input",
+  );
 
   // Turkish holds I and the dotless i for one letter, and Lithuanian ignores no case: an id is none of their business.
   const turkish = text.collation("tr-TR").compare;
@@ -158,8 +219,19 @@ test("another provider stands in for the runtime's data without a caller changin
   // A segmenter that cuts at every UTF-16 unit and an order by length: nothing a person wants, and plainly not Intl.
   const provider: TextProvider = {
     version: "stand-in-1",
-    segment: (value) => Array.from({ length: value.length }, (_, index) => ({ segment: value[index], index, isWordLike: value[index] !== " " })),
-    collator: (locale) => ({ compare: (a, b) => a.length - b.length, locale, collation: "length", numeric: false, caseFirst: "false" }),
+    segment: (value) =>
+      Array.from({ length: value.length }, (_, index) => ({
+        segment: value[index],
+        index,
+        isWordLike: value[index] !== " ",
+      })),
+    collator: (locale) => ({
+      compare: (a, b) => a.length - b.length,
+      locale,
+      collation: "length",
+      numeric: false,
+      caseFirst: "false",
+    }),
   };
   const service = createTextService(provider);
   assert.equal(service.count("naïve"), 5);

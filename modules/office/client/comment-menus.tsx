@@ -1,20 +1,24 @@
-import { memo, useSyncExternalStore } from "react";
-import { createPortal } from "react-dom";
-import { createRoot, type Root } from "react-dom/client";
 import { session as account } from "@open-workspace/client-core/account";
+import { useT } from "@open-workspace/client-core/i18n";
 import {
   hasProjectCommunicationPicker,
   openProjectCommunicationPicker,
   subscribeProjectCommunicationPicker,
 } from "@open-workspace/client-core/project-communication";
-import { useT } from "@open-workspace/client-core/i18n";
 import { Popover } from "@open-workspace/client-core/shell";
 import { EllipsisVertical } from "@open-workspace/client-core/ui/icons";
+import { memo, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { createRoot } from "react-dom/client";
+import type { Root } from "react-dom/client";
 import { buildOfficeCommentEvidenceTarget } from "./evidence-anchor";
 import type { EditorSession } from "./session";
 
 /** A place for the entries: an element, and the card it stands in, without the card's own place. */
-interface CommentPlace { node: HTMLElement; card: string }
+interface CommentPlace {
+  node: HTMLElement;
+  card: string;
+}
 
 /**
  * Where the entries go: into the SDK's open menu, or into one of the workspace's beside Resolve
@@ -29,31 +33,36 @@ interface CommentMenu {
 
 const CommentEntries = ({ place, act }: { place: CommentPlace; act: CommentMenu["act"] }) => {
   const t = useT();
-  return <button type="button" data-testid="office-comment-use-as-evidence" onClick={() => act(place.card, place.node)}>
-    {t("office.comment.useAsEvidence")}
-  </button>;
+  return (
+    <button type="button" data-testid="office-comment-use-as-evidence" onClick={() => act(place.card, place.node)}>
+      {t("office.comment.useAsEvidence")}
+    </button>
+  );
 };
 
 /** One of many, one in each card, so it is drawn again only when it changes. */
 const OwnMenu = memo(function OwnMenu(entries: Parameters<typeof CommentEntries>[0]) {
   const t = useT();
-  return <Popover className="ow-office-comment-menu" label={t("office.comments.more")} icon={<EllipsisVertical size={20}/>}><CommentEntries {...entries}/></Popover>;
+  return (
+    <Popover className="ow-office-comment-menu" label={t("office.comments.more")} icon={<EllipsisVertical size={20} />}>
+      <CommentEntries {...entries} />
+    </Popover>
+  );
 });
 
 function CommentMenus({ menu }: { menu: CommentMenu }) {
   const available = useSyncExternalStore(subscribeProjectCommunicationPicker, hasProjectCommunicationPicker);
   if (!available) return null;
-  return <>
-    {menu.sdk && createPortal(<CommentEntries place={menu.sdk} act={menu.act}/>, menu.sdk.node)}
-    {menu.own.map(place => createPortal(<OwnMenu place={place} act={menu.act}/>, place.node, place.node.id))}
-  </>;
+  return (
+    <>
+      {menu.sdk && createPortal(<CommentEntries place={menu.sdk} act={menu.act} />, menu.sdk.node)}
+      {menu.own.map((place) => createPortal(<OwnMenu place={place} act={menu.act} />, place.node, place.node.id))}
+    </>
+  );
 }
 
 /** Only the explicit project link belongs in a comment menu. Never poll for stances here. */
-export function watchCommentMenus(
-  session: EditorSession,
-  fileId: string,
-): () => void {
+export function watchCommentMenus(session: EditorSession, fileId: string): () => void {
   if (!session.commands.commentOf) return () => {};
   const mountNode = document.createElement("div");
   const sdkNode = document.createElement("li");
@@ -64,14 +73,20 @@ export function watchCommentMenus(
     if (node === sdkNode) openMore?.click();
     const comment = await session.commands.commentOf?.(card);
     if (!comment || !root) return;
-    openProjectCommunicationPicker(buildOfficeCommentEvidenceTarget({
-      workspace: (await account())?.principal?.workspace?.id ?? "default", fileId, subUnitId: comment.subUnitId, threadId: comment.threadId,
-      commentId: comment.commentId, text: comment.text,
-    }));
+    openProjectCommunicationPicker(
+      buildOfficeCommentEvidenceTarget({
+        workspace: (await account())?.principal?.workspace?.id ?? "default",
+        fileId,
+        subUnitId: comment.subUnitId,
+        threadId: comment.threadId,
+        commentId: comment.commentId,
+        text: comment.text,
+      }),
+    );
   };
   let menu: CommentMenu = { own: [], sdk: null, act };
 
-  const render = () => root?.render(<CommentMenus menu={menu}/>);
+  const render = () => root?.render(<CommentMenus menu={menu} />);
   render();
 
   const put = (node: Element, parent: Element | null | undefined) => {
@@ -87,15 +102,18 @@ export function watchCommentMenus(
     const cards = [...document.querySelectorAll(everyCard)];
     // The SDK already supplies tooltips for Resolve, Re-open and Delete in the thread header.
     for (const card of cards) {
-      for (const button of card.querySelectorAll(":scope > .univer-mb-4 button:not(.ow-comment-header-action, [data-ow-custom-tooltip])")) {
+      for (const button of card.querySelectorAll(
+        ":scope > .univer-mb-4 button:not(.ow-comment-header-action, [data-ow-custom-tooltip])",
+      )) {
         button.setAttribute("data-ow-custom-tooltip", "");
       }
     }
     const first = (card: Element) => card.querySelector(".univer-max-h-80 > :first-child");
-    const sdkMore = (card: Element) => first(card)?.querySelector<HTMLElement>(":scope > .univer-h-6 > div > button[aria-haspopup]");
+    const sdkMore = (card: Element) =>
+      first(card)?.querySelector<HTMLElement>(":scope > .univer-h-6 > div > button[aria-haspopup]");
     const nameOf = (card: Element) => card.id.slice(card.id.indexOf("-") + 1);
     const opened = cards.find((card) => sdkMore(card)?.dataset.state === "open");
-    openMore = opened ? sdkMore(opened) ?? null : null;
+    openMore = opened ? (sdkMore(opened) ?? null) : null;
     const list = openMore?.getAttribute("aria-controls");
     put(sdkNode, list ? document.getElementById(list)?.querySelector("ul") : null);
     let changed = menu.sdk?.card !== (opened && nameOf(opened));
@@ -123,7 +141,9 @@ export function watchCommentMenus(
       render();
     }
   };
-  const placeSoon = () => { waiting ||= requestAnimationFrame(place); };
+  const placeSoon = () => {
+    waiting ||= requestAnimationFrame(place);
+  };
   // A card beside a cell is drawn outside the editor's own element, so the page is watched.
   const drawn = new MutationObserver(placeSoon);
   drawn.observe(document.body, { childList: true, subtree: true });

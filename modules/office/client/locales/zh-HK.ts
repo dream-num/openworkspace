@@ -2,16 +2,19 @@ export default {
   "office.admin.advanced": "進階設定",
   "office.admin.collaboration.beyond": "伺服器數目超出授權上限。請減少伺服器數目或更新授權。",
   "office.admin.collaboration.check": "檢查授權",
-  "office.admin.collaboration.hint": "多人可在同一部伺服器協作編輯。啟用區域網絡 (LAN) 存取後，請將 LAN 位址分享給同一網絡的用戶。localhost 和 127.* 只適用於你的裝置。",
+  "office.admin.collaboration.hint":
+    "多人可在同一部伺服器協作編輯。啟用區域網絡 (LAN) 存取後，請將 LAN 位址分享給同一網絡的用戶。localhost 和 127.* 只適用於你的裝置。",
   "office.admin.collaboration.limit": "Univer 授權允許使用 {count, plural, other {# 個節點}}。",
-  "office.admin.collaboration.localHint": "如要在網絡上協作編輯，請先取得涵蓋 LAN 位址的授權，再啟用 LAN 存取及分享該位址。",
+  "office.admin.collaboration.localHint":
+    "如要在網絡上協作編輯，請先取得涵蓋 LAN 位址的授權，再啟用 LAN 存取及分享該位址。",
   "office.admin.collaboration.missing": "尚未收到協作伺服器的報告。請檢查協作服務是否正在運行。",
   "office.admin.collaboration.noLimit": "Univer 授權不限制節點數目。",
   "office.admin.collaboration.one": "單一主機",
   "office.admin.collaboration.oneHint": "只有使用多部協作伺服器時才需要多節點授權。",
   "office.admin.collaboration.online": "{count, plural, other {# 部協作伺服器在線}}",
   "office.admin.collaboration.refused": "只限一部伺服器",
-  "office.admin.collaboration.refusedHint": "為確保編輯內容同步，請讓所有人使用同一部協作伺服器。如需更多伺服器，請在下方上載多節點授權。",
+  "office.admin.collaboration.refusedHint":
+    "為確保編輯內容同步，請讓所有人使用同一部協作伺服器。如需更多伺服器，請在下方上載多節點授權。",
   "office.admin.collaboration.several": "跨伺服器編輯",
   "office.admin.collaboration.severalHint": "連接至不同伺服器的編輯者可以共同編輯同一份文件。",
   "office.admin.collaboration.title": "協作伺服器",
@@ -66,7 +69,8 @@ export default {
   "office.admin.exchange.missing": "未偵測到服務",
   "office.admin.exchange.missingHint": "請確認背景服務 (worker) 正在運行。匯入及匯出作業可能需要等候。",
   "office.admin.exchange.offline": "專用伺服器無法使用",
-  "office.admin.exchange.offlineHint": "匯入及匯出作業將等候處理。請重新啟動此伺服器，或將它從叢集移除，讓背景服務接手。",
+  "office.admin.exchange.offlineHint":
+    "匯入及匯出作業將等候處理。請重新啟動此伺服器，或將它從叢集移除，讓背景服務接手。",
   "office.admin.exchange.online": "專用伺服器在線",
   "office.admin.exchange.onlineHint": "此伺服器只處理 Office 匯入及匯出。",
   "office.admin.exchange.settings.name": "Univer Office 設定",
@@ -104,7 +108,8 @@ export default {
   "office.admin.library.emptyHint": "沒有可用範本。此類別只會顯示在管理控制台。",
   "office.admin.library.fileHelp": "請選取此編輯器適用的一個或多個檔案。發佈後系統會自動排程產生封面。",
   "office.admin.library.fileTitle": "「{name}」的標題",
-  "office.admin.library.help": "每個類別都會指定編輯器及範本的適用對象。例如，你可與財務部共用每月試算表。停用類別會隱藏範本，不影響現有檔案。",
+  "office.admin.library.help":
+    "每個類別都會指定編輯器及範本的適用對象。例如，你可與財務部共用每月試算表。停用類別會隱藏範本，不影響現有檔案。",
   "office.admin.library.hidden": "已移除",
   "office.admin.library.importFail": "再次上載前，請檢查檔案類型、編輯器及內嵌圖片。",
   "office.admin.library.inactive": "已移除或封存",
@@ -148,10 +153,12 @@ export default {
   "office.admin.library.selected": "已選取的檔案",
   "office.admin.library.selectedCount": "已選取 {count} 項",
   "office.admin.library.shared": "已共用",
-  "office.admin.library.siteHelp": "如要上載單一網站，請選取 index.html 及相關資源。批次上載時，請選取不含 index.html 的獨立 HTML 檔案。已連結的雲端硬碟媒體及綁定不會一併轉移。",
+  "office.admin.library.siteHelp":
+    "如要上載單一網站，請選取 index.html 及相關資源。批次上載時，請選取不含 index.html 的獨立 HTML 檔案。已連結的雲端硬碟媒體及綁定不會一併轉移。",
   "office.admin.library.source": "來源檔案 ID 或上載檔案",
   "office.admin.library.sources": "所有範本",
-  "office.admin.library.starterHint": "選取範本，讓這些用戶在此類別看到它們。取消選取即可還原原有類別。空白類別會保留在管理控制台。",
+  "office.admin.library.starterHint":
+    "選取範本，讓這些用戶在此類別看到它們。取消選取即可還原原有類別。空白類別會保留在管理控制台。",
   "office.admin.library.starters": "內置範本（已選取 {count} 個）",
   "office.admin.library.success": "已儲存範本類別。",
   "office.admin.library.templates": "範本",
@@ -178,7 +185,8 @@ export default {
   "office.admin.license.expires": "免費授權將於 {time} 到期。",
   "office.admin.license.expiry": "授權將於 {time} 到期。",
   "office.admin.license.file": "Univer 授權檔案（.zip 或 .json）",
-  "office.admin.license.fileError": "請選擇 Univer ZIP 壓縮檔（含 license.txt 和 licenseKey.txt），或包含 license 和 licenseKey 的 JSON 檔案。",
+  "office.admin.license.fileError":
+    "請選擇 Univer ZIP 壓縮檔（含 license.txt 和 licenseKey.txt），或包含 license 和 licenseKey 的 JSON 檔案。",
   "office.admin.license.hint": "如需多部協作伺服器，請上載 Univer 提供的授權檔案。",
   "office.admin.license.host": "由主機管理的授權",
   "office.admin.license.hostHint": "此伺服器使用本身的授權。在此上載檔案不會覆蓋該授權。",
@@ -217,7 +225,8 @@ export default {
   "office.admin.title": "Univer Office 設定",
   "office.admin.unavailable": "未能檢查 Office 服務。請檢查連線並重新整理。",
   "office.agent.banner": "目前以 {app} 身分操作。此處的更改歸於該應用程式，在需要審閱的文件中，更改須等候人手審閱。",
-  "office.agent.bannerUnnamed": "目前以應用程式身分操作。此處的更改歸於該應用程式，在需要審閱的文件中，更改須等候人手審閱。",
+  "office.agent.bannerUnnamed":
+    "目前以應用程式身分操作。此處的更改歸於該應用程式，在需要審閱的文件中，更改須等候人手審閱。",
   "office.altColors.addCustom": "新增自訂樣式",
   "office.altColors.applyToRange": "套用至範圍",
   "office.altColors.color1": "顏色 1",
@@ -382,7 +391,8 @@ export default {
   "office.parts.change": "保護或更改",
   "office.parts.everyone": "機構內所有人",
   "office.parts.failed": "未能讀取或儲存保護設定，請再試一次。",
-  "office.parts.hint": "只有設定保護的人、指定用戶和檔案擁有者可更改受保護的部分。所有可存取檔案的人都可檢視。要複製整份檔案，必須有權存取每個部分。",
+  "office.parts.hint":
+    "只有設定保護的人、指定用戶和檔案擁有者可更改受保護的部分。所有可存取檔案的人都可檢視。要複製整份檔案，必須有權存取每個部分。",
   "office.parts.kind.base.dashboard": "資訊主頁",
   "office.parts.kind.base.field": "欄位",
   "office.parts.kind.base.record": "記錄",
@@ -401,7 +411,8 @@ export default {
   "office.parts.named": "可更改的用戶",
   "office.parts.namesNobody": "沒有指定任何人，只有檔案擁有者可更改。",
   "office.parts.none": "檔案內沒有受保護的部分。請選取範圍、工作表、段落、投影片或物件，並在該處設定保護。",
-  "office.parts.notYours": "只有設定保護的人、檔案擁有者和管理員可更改保護設定。在「檔案 › 受保護的部分」可查看誰能更改該部分及申請存取權。",
+  "office.parts.notYours":
+    "只有設定保護的人、檔案擁有者和管理員可更改保護設定。在「檔案 › 受保護的部分」可查看誰能更改該部分及申請存取權。",
   "office.parts.peopleHint": "你新增的用戶仍須有編輯檔案本身的權限。",
   "office.parts.protected": "受保護",
   "office.parts.reach.all": "所有可編輯檔案的人",
@@ -472,7 +483,8 @@ export default {
   "office.review.enabled": "代理程式的更改需要審閱",
   "office.review.excluded": "已排除的更改 · {count}",
   "office.review.feedback": "修改指示",
-  "office.review.help": "啟用後，代理程式、應用程式或服務帳戶對文件內容的所有更改都會寫入工作樹，由人員審閱及合併。有編輯權限的人仍可直接編輯文件。",
+  "office.review.help":
+    "啟用後，代理程式、應用程式或服務帳戶對文件內容的所有更改都會寫入工作樹，由人員審閱及合併。有編輯權限的人仍可直接編輯文件。",
   "office.review.join": "開啟",
   "office.review.limitOrganization": "貴機構未提供工作樹。管理員可在管理控制台的「功能」中啟用。",
   "office.review.limitPdf": "暫時無法使用。編輯器不會為 PDF 建立分支，因此代理程式的更改無法另存以供審閱。",
@@ -492,9 +504,11 @@ export default {
   "office.review.review": "審閱更改",
   "office.review.reviewAfter": "合併後",
   "office.review.reviewBack": "返回清單",
-  "office.review.reviewBehind": "代理程式開始工作後文件曾有變動。系統會在這段期間其他人編輯的內容上套用代理程式的更改。編輯器顯示預覽，合併前不會更改文件。",
+  "office.review.reviewBehind":
+    "代理程式開始工作後文件曾有變動。系統會在這段期間其他人編輯的內容上套用代理程式的更改。編輯器顯示預覽，合併前不會更改文件。",
   "office.review.reviewChanges": "合併會更改甚麼",
-  "office.review.reviewConflict": "這些更改已無法套用至目前的文件，因此沒有可合併的內容。請要求代理程式修改，或捨棄這些更改。",
+  "office.review.reviewConflict":
+    "這些更改已無法套用至目前的文件，因此沒有可合併的內容。請要求代理程式修改，或捨棄這些更改。",
   "office.review.reviewDecision": "保留",
   "office.review.reviewFits": "這些更改可套用至文件。編輯器顯示合併後的預覽，在你執行合併前，文件不會更改。",
   "office.review.reviewHidden": "合併預覽包含尚未合併的更改，因此只有文件擁有者、管理員和審閱者可查看。",
@@ -529,14 +543,18 @@ export default {
   "office.settings.base": "此智能表格的設定",
   "office.settings.conflict": "期間有人更改了設定。請關閉對話框再重新開啟，以查看最新設定。",
   "office.settings.contentLanguage": "內容語言",
-  "office.settings.contentLanguageHelp": "文字所用的語言，供拼字檢查、字型及螢幕閱讀器使用。此設定不會翻譯內容，對所有人都相同。",
+  "office.settings.contentLanguageHelp":
+    "文字所用的語言，供拼字檢查、字型及螢幕閱讀器使用。此設定不會翻譯內容，對所有人都相同。",
   "office.settings.dateSystem": "日期系統",
   "office.settings.dateSystemHelp": "這是試算表本身的設定，在 Excel 檔案中會保留。此處不能更改，否則所有日期都會偏移。",
   "office.settings.document": "此文件的設定",
-  "office.settings.imported": "從 CSV 檔案匯入，編碼為 {encoding}，欄位分隔符號為 {delimiter}，小數點符號為 {decimal}，日期次序為 {dates}。",
+  "office.settings.imported":
+    "從 CSV 檔案匯入，編碼為 {encoding}，欄位分隔符號為 {delimiter}，小數點符號為 {decimal}，日期次序為 {dates}。",
   "office.settings.limitDirection": "暫時無法使用。在 Univer 支援由右至左顯示文字前，編輯器會由左至右排列內容。",
-  "office.settings.limitLocale": "編輯器尚未將此設定用於函數名稱。在 Univer 可讀取試算表的語言環境前，函數名稱會按個人介面語言顯示。",
-  "office.settings.limitTimeZone": "暫時無法使用。在 Univer 支援試算表本身的時區前，NOW() 和 TODAY() 會採用執行計算的瀏覽器或伺服器時區。試算表的時區由建立時起保留。",
+  "office.settings.limitLocale":
+    "編輯器尚未將此設定用於函數名稱。在 Univer 可讀取試算表的語言環境前，函數名稱會按個人介面語言顯示。",
+  "office.settings.limitTimeZone":
+    "暫時無法使用。在 Univer 支援試算表本身的時區前，NOW() 和 TODAY() 會採用執行計算的瀏覽器或伺服器時區。試算表的時區由建立時起保留。",
   "office.settings.loading": "正在載入設定…",
   "office.settings.locale": "地區設定",
   "office.settings.localeHelp": "公式及日期採用的地區設定。數值、公式及格式維持儲存時的原貌。",
@@ -885,7 +903,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "星期五",
   "office.template.sheet.todo.cell.3.3": "否",
   "office.template.sheet.todo.cell.4.0": "未完成任務",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"否\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"否")',
   "office.template.sheet.todo.name": "待辦事項清單",
   "office.template.sheet.todo.subtitle": "追蹤任務",
   "office.template.sheet.wallet.name": "每月開支",
@@ -1068,5 +1086,5 @@ export default {
   "office.wordCount.ok": "確定",
   "office.wordCount.pages": "頁數",
   "office.wordCount.title": "字數統計",
-  "office.wordCount.words": "字詞數"
+  "office.wordCount.words": "字詞數",
 };

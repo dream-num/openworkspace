@@ -15,7 +15,11 @@ test("the private secretary drafts a flow from a conversational request to make 
 
 test("the assistant offers a preview only for a newly created inactive flow", () => {
   const created = { id: "flow-one", enabled: false };
-  assert.deepEqual(savedFlow("automation.flow.create", created, "team"), { workspace: "team", type: "automation.flow", id: "flow-one" });
+  assert.deepEqual(savedFlow("automation.flow.create", created, "team"), {
+    workspace: "team",
+    type: "automation.flow",
+    id: "flow-one",
+  });
   assert.equal(savedFlow("automation.flow.get", created, "team"), undefined);
   assert.equal(savedFlow("automation.flow.create", { ...created, enabled: true }, "team"), undefined);
 });

@@ -1,4 +1,5 @@
-import { test, expect, type APIRequestContext, type Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, sessionUserId, visit } from "./support/accounts";
 import { clearAttention } from "./support/workspace";
 
@@ -14,8 +15,17 @@ import { clearAttention } from "./support/workspace";
 
 test.use({ timezoneId: "UTC", locale: "en-US" });
 
-interface Todo { id: string; title: string; state: string; version: number; due?: { date: string; time?: string }; planned?: { start: string; end: string; afterDue: boolean }; parent?: string; steps: { total: number; done: number } }
-const capability = async <T,>(request: APIRequestContext, id: string, input: object): Promise<T> => {
+interface Todo {
+  id: string;
+  title: string;
+  state: string;
+  version: number;
+  due?: { date: string; time?: string };
+  planned?: { start: string; end: string; afterDue: boolean };
+  parent?: string;
+  steps: { total: number; done: number };
+}
+const capability = async <T>(request: APIRequestContext, id: string, input: object): Promise<T> => {
   const response = await request.post(`/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
   return response.json() as Promise<T>;
@@ -23,15 +33,19 @@ const capability = async <T,>(request: APIRequestContext, id: string, input: obj
 /** Deletes every to-do the person has, so that a case starts with none. */
 async function clear(request: APIRequestContext) {
   const { items } = await capability<{ items: Todo[] }>(request, "todos.item.list", { timeZone: "UTC" });
-  for (const item of items.filter((todo) => !todo.parent)) await capability(request, "todos.item.delete", { item: item.id });
+  for (const item of items.filter((todo) => !todo.parent))
+    await capability(request, "todos.item.delete", { item: item.id });
 }
 const dialog = (page: Page, name: string) => page.getByRole("dialog", { name, exact: true });
 const snackbar = (page: Page, text: string) => page.getByRole("status").filter({ hasText: text });
-const block = (page: Page, title: string) => page.getByRole("button", { name: new RegExp(`^${title}, (completed, )?planned `) });
+const block = (page: Page, title: string) =>
+  page.getByRole("button", { name: new RegExp(`^${title}, (completed, )?planned `) });
 const dueMark = (page: Page, title: string) => page.getByRole("button", { name: new RegExp(`^Due: ${title}, `) });
 const WEEK = "/#/calendar/week/2026-11-26";
 
-test.beforeEach(async ({ request }) => { await clear(request); });
+test.beforeEach(async ({ request }) => {
+  await clear(request);
+});
 
 // Keep the draft scenarios away from overdue reminders in the shared browser workspace.
 const draftWeek = "/#/calendar/week/2037-11-26";
@@ -56,8 +70,12 @@ test("quick creation plans a timed task without adding a deadline at its start",
 
 test("a deadline at the planned start stays beside the task and moves independently", async ({ page, request }) => {
   const start = "2037-11-26T10:30";
-  await capability(request, "todos.item.create", { title: "Send report", due: start, dueTimeZone: "UTC",
-    planned: { start, end: "2037-11-26T11:30", timeZone: "UTC" } });
+  await capability(request, "todos.item.create", {
+    title: "Send report",
+    due: start,
+    dueTimeZone: "UTC",
+    planned: { start, end: "2037-11-26T11:30", timeZone: "UTC" },
+  });
   await page.goto(draftWeek);
   const mark = dueMark(page, "Send report");
   const planned = page.locator(".cal-task-block", { hasText: "Send report" });
@@ -67,20 +85,27 @@ test("a deadline at the planned start stays beside the task and moves independen
   const card = (await planned.boundingBox())!;
   expect(label.x + label.width <= card.x || card.x + card.width <= label.x).toBe(true);
   await mark.press("ArrowRight");
-  await expect(page.locator('[data-day="2037-11-27"]').getByRole("button", { name: /^Due: Send report/ })).toBeVisible();
+  await expect(
+    page.locator('[data-day="2037-11-27"]').getByRole("button", { name: /^Due: Send report/ }),
+  ).toBeVisible();
   await expect(planned).toHaveCSS("top", `${10.5 * 48}px`);
   expect((await planned.boundingBox())!.width).toBeGreaterThan(card.width);
 });
 
 for (const pack of ["google", "slack"]) {
-  test(`${pack} an overflowing Tasks board keeps its scroll position across a calendar visit`, async ({ page, request }) => {
+  test(`${pack} an overflowing Tasks board keeps its scroll position across a calendar visit`, async ({
+    page,
+    request,
+  }) => {
     for (let i = 1; i <= 14; i++) await capability(request, "todos.item.create", { title: `Scroll task ${i}` });
     await page.setViewportSize({ width: 1440, height: 480 });
     await page.goto(`/?pack=${pack}#/calendar/tasks`);
     const modes = page.getByRole("group", { name: "Calendar and Tasks" });
     const board = page.getByRole("main", { name: "Tasks" });
     await expect(board.getByRole("button", { name: /^Scroll task \d+$/ })).toHaveCount(14);
-    await board.evaluate(el => { el.scrollTop = 150; });
+    await board.evaluate((el) => {
+      el.scrollTop = 150;
+    });
     await expect(board).toHaveJSProperty("scrollTop", 150);
     await modes.getByRole("link", { name: "Calendar" }).click();
     await expect(page.getByRole("rowgroup", { name: "Schedule grid" })).toBeVisible();
@@ -88,7 +113,9 @@ for (const pack of ["google", "slack"]) {
     await expect(board).toHaveJSProperty("scrollTop", 150);
   });
 
-  test(`${pack} Calendar and Tasks keep the header, schedule scroll and task filter across switches (CAL-001)`, async ({ page }) => {
+  test(`${pack} Calendar and Tasks keep the header, schedule scroll and task filter across switches (CAL-001)`, async ({
+    page,
+  }) => {
     const week = WEEK.replace("/#", `/?pack=${pack}#`);
     await page.goto(week);
     const modes = page.getByRole("group", { name: "Calendar and Tasks" });
@@ -99,12 +126,14 @@ for (const pack of ["google", "slack"]) {
     const starred = filters.getByRole("button", { name: "Starred" });
     await expect(grid).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
-    await grid.evaluate(el => { el.scrollTop = 125; });
+    await grid.evaluate((el) => {
+      el.scrollTop = 125;
+    });
     const switcher = await modes.elementHandle();
     const position = await modes.boundingBox();
     await tasks.click();
     await expect(tasks).toHaveAttribute("aria-current", "page");
-    expect(await switcher.evaluate(el => el.isConnected)).toBe(true);
+    expect(await switcher.evaluate((el) => el.isConnected)).toBe(true);
     await expect(tasks).toBeFocused();
     expect(await modes.boundingBox()).toEqual(position);
     const all = (await filters.getByRole("button", { name: "All tasks" }).boundingBox())!;
@@ -115,7 +144,7 @@ for (const pack of ["google", "slack"]) {
     await expect(grid).toHaveJSProperty("scrollTop", 125);
     await tasks.click();
     await expect(starred).toHaveAttribute("aria-current", "page");
-    expect(await switcher.evaluate(el => el.isConnected)).toBe(true);
+    expect(await switcher.evaluate((el) => el.isConnected)).toBe(true);
     for (const width of [1024, 900, 768, 390, 320]) {
       await page.setViewportSize({ width, height: 844 });
       await expect(modes).toBeInViewport({ ratio: 1 });
@@ -124,7 +153,7 @@ for (const pack of ["google", "slack"]) {
       await expect(grid).toBeVisible();
       expect(await modes.boundingBox()).toEqual(before);
       const label = page.getByRole("button", { name: /^View:/ }).getByText("Week", { exact: true });
-      expect(await label.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+      expect(await label.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       if (width === 1024) await page.getByRole("button", { name: "Main menu", exact: true }).click();
       const calendarPosition = await modes.boundingBox();
       await tasks.click();
@@ -135,8 +164,13 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("An active project leaves the Calendar and Tasks controls reachable on phones and laptops (CAL-001)", async ({ page, request }) => {
-  const project = await capability<{ id: string }>(request, "projects.project.create", { title: "Customer support renewal and contract review" });
+test("An active project leaves the Calendar and Tasks controls reachable on phones and laptops (CAL-001)", async ({
+  page,
+  request,
+}) => {
+  const project = await capability<{ id: string }>(request, "projects.project.create", {
+    title: "Customer support renewal and contract review",
+  });
   try {
     await page.goto("/?pack=google#/calendar/tasks");
     const indicator = page.getByTestId("shell-goal-indicator");
@@ -158,7 +192,10 @@ test("An active project leaves the Calendar and Tasks controls reachable on phon
   }
 });
 
-test("The Tasks sidebar and launcher entry follow Google Tasks' measures without a right-side panel (CAL-001, CAL-004)", async ({ page, request }) => {
+test("The Tasks sidebar and launcher entry follow Google Tasks' measures without a right-side panel (CAL-001, CAL-004)", async ({
+  page,
+  request,
+}) => {
   await clearAttention(request);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(WEEK);
@@ -169,10 +206,15 @@ test("The Tasks sidebar and launcher entry follow Google Tasks' measures without
 
   await page.getByLabel("Apps").click();
   await expect(page.locator(".apps-panels")).toHaveCount(0);
-  await expect(page.locator(".apps-card").getByRole("link", { name: "Tasks", exact: true })).toHaveAttribute("href", "#/tasks");
+  await expect(page.locator(".apps-card").getByRole("link", { name: "Tasks", exact: true })).toHaveAttribute(
+    "href",
+    "#/tasks",
+  );
   await page.keyboard.press("Escape");
 
-  await expect(page.getByRole("complementary", { name: "Calendars" }).getByRole("link", { name: "Tasks", exact: true })).toHaveCount(0);
+  await expect(
+    page.getByRole("complementary", { name: "Calendars" }).getByRole("link", { name: "Tasks", exact: true }),
+  ).toHaveCount(0);
   await modes.getByRole("link", { name: "Tasks" }).click();
   await expect(page).toHaveURL(/#\/calendar\/tasks$/);
   await expect(page.getByRole("heading", { level: 1, name: "Tasks" })).toBeVisible();
@@ -185,7 +227,17 @@ test("The Tasks sidebar and launcher entry follow Google Tasks' measures without
   await expect(all).toHaveAttribute("aria-current", "page");
   await expect(all).toHaveCSS("background-color", "rgb(194, 231, 255)");
   await expect(all).toHaveCSS("height", "32px");
-  for (const filter of ["Starred", "To confirm", "Overdue", "Today", "Upcoming", "No date", "Assigned to me", "Shared with me", "Completed"]) {
+  for (const filter of [
+    "Starred",
+    "To confirm",
+    "Overdue",
+    "Today",
+    "Upcoming",
+    "No date",
+    "Assigned to me",
+    "Shared with me",
+    "Completed",
+  ]) {
     await expect(side.getByRole("button", { name: filter, exact: true })).toBeVisible();
   }
   // Other specs can leave project lists in this workspace. Measure the single-list layout.
@@ -232,11 +284,23 @@ test("a wide Tasks board starts at My Tasks and all its lists remain reachable",
   }
 });
 
-test("LAT-01 with a to-do made by hand: confirmed, planned on Thursday, finished in the calendar, done in Tasks, its source one click away", async ({ page, request }) => {
+test("LAT-01 with a to-do made by hand: confirmed, planned on Thursday, finished in the calendar, done in Tasks, its source one click away", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const fileName = `Weekly sync minutes ${Date.now()}`;
-  const minutes = await capability<{ id: string }>(request, "office.document.create", { kind: "doc", name: fileName, text: "Finish the weekly report." });
-  await capability(request, "todos.item.create", { title: "Finish the weekly report", due: "2026-11-27", proposed: true, source: { type: "drive.file", id: minutes.id, anchor: { kind: "action", id: "a1" } } });
+  const minutes = await capability<{ id: string }>(request, "office.document.create", {
+    kind: "doc",
+    name: fileName,
+    text: "Finish the weekly report.",
+  });
+  await capability(request, "todos.item.create", {
+    title: "Finish the weekly report",
+    due: "2026-11-27",
+    proposed: true,
+    source: { type: "drive.file", id: minutes.id, anchor: { kind: "action", id: "a1" } },
+  });
   await page.goto("/#/calendar/tasks");
   // Pending: at the top with its count, and nowhere in the calendar until confirmed (CAL-010).
   const pending = page.getByRole("region", { name: "1 task to confirm" });
@@ -244,10 +308,16 @@ test("LAT-01 with a to-do made by hand: confirmed, planned on Thursday, finished
   const source = pending.getByRole("link", { name: fileName });
   await expect(source).toHaveAttribute("href", `#/file/${minutes.id}?anchor=a1`);
   await expect(source.locator("svg")).toBeVisible();
-  await test.info().attach("doc-source", { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
+  await test
+    .info()
+    .attach("doc-source", { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
   await source.click();
-  await expect(page.getByRole("textbox", { name: "File name", exact: true })).toHaveValue(fileName, { timeout: 30_000 });
-  await test.info().attach("doc-return", { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
+  await expect(page.getByRole("textbox", { name: "File name", exact: true })).toHaveValue(fileName, {
+    timeout: 30_000,
+  });
+  await test
+    .info()
+    .attach("doc-return", { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
   await page.goBack();
   await pending.getByRole("button", { name: "Confirm" }).click();
   await expect(snackbar(page, "Task confirmed")).toBeVisible();
@@ -257,13 +327,20 @@ test("LAT-01 with a to-do made by hand: confirmed, planned on Thursday, finished
   await dueMark(page, "Finish the weekly report").click();
   const panel = dialog(page, "Task");
   await expect(panel).toHaveCSS("width", "496px");
-  await expect(panel.getByRole("link", { name: "Open where it came from" })).toHaveAttribute("href", `#/file/${minutes.id}?anchor=a1`);
-  await test.info().attach("doc-calendar", { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
+  await expect(panel.getByRole("link", { name: "Open where it came from" })).toHaveAttribute(
+    "href",
+    `#/file/${minutes.id}?anchor=a1`,
+  );
+  await test
+    .info()
+    .attach("doc-calendar", { body: await page.screenshot({ animations: "disabled" }), contentType: "image/png" });
   await panel.getByLabel("Start date of task").fill("2026-11-26");
   await panel.getByLabel("Task start time").fill("14:00");
   await panel.getByLabel("Task end time").fill("15:00");
   await panel.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(block(page, "Finish the weekly report")).toHaveAccessibleName("Finish the weekly report, planned 2:00 PM – 3:00 PM");
+  await expect(block(page, "Finish the weekly report")).toHaveAccessibleName(
+    "Finish the weekly report, planned 2:00 PM – 3:00 PM",
+  );
   // Friday shows the Due mark, Thursday the block: two things, one to-do.
   await expect(dueMark(page, "Finish the weekly report")).toBeVisible();
 
@@ -273,15 +350,29 @@ test("LAT-01 with a to-do made by hand: confirmed, planned on Thursday, finished
   await expect(block(page, "Finish the weekly report")).toHaveAccessibleName(/completed, planned/);
   const modes = page.getByRole("group", { name: "Calendar and Tasks" });
   await modes.getByRole("link", { name: "Tasks" }).click();
-  await page.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Completed", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Completed" }).getByRole("button", { name: "Finish the weekly report", exact: true })).toBeVisible();
+  await page
+    .getByRole("complementary", { name: "Tasks" })
+    .getByRole("button", { name: "Completed", exact: true })
+    .click();
+  await expect(
+    page
+      .getByRole("region", { name: "Completed" })
+      .getByRole("button", { name: "Finish the weekly report", exact: true }),
+  ).toBeVisible();
   await modes.getByRole("link", { name: "Calendar" }).click();
   await expect(page).toHaveURL(WEEK);
 });
 
-test("LAT-03 to LAT-05: the block is dragged and stretched, the due date moved in the panel, and the block removed, each without the other", async ({ page, request }) => {
+test("LAT-03 to LAT-05: the block is dragged and stretched, the due date moved in the panel, and the block removed, each without the other", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  const made = await capability<Todo>(request, "todos.item.create", { title: "Prepare the slides", due: "2026-11-27", planned: { start: "2026-11-26T14:00", end: "2026-11-26T15:00", timeZone: "UTC" } });
+  const made = await capability<Todo>(request, "todos.item.create", {
+    title: "Prepare the slides",
+    due: "2026-11-27",
+    planned: { start: "2026-11-26T14:00", end: "2026-11-26T15:00", timeZone: "UTC" },
+  });
   await page.goto(WEEK);
   const chip = block(page, "Prepare the slides");
   await expect(chip).toBeVisible();
@@ -302,13 +393,24 @@ test("LAT-03 to LAT-05: the block is dragged and stretched, the due date moved i
     await chip.focus();
     await chip.press("Shift+ArrowDown");
     await stretched;
-    await expect(chip).toHaveAccessibleName(`Prepare the slides, planned 10:00 AM – ${["11:15 AM", "11:30 AM", "11:45 AM", "12:00 PM"][quarter]}`);
+    await expect(chip).toHaveAccessibleName(
+      `Prepare the slides, planned 10:00 AM – ${["11:15 AM", "11:30 AM", "11:45 AM", "12:00 PM"][quarter]}`,
+    );
   }
   let now = await capability<Todo>(request, "todos.item.get", { item: made.id });
-  expect([now.planned?.start, now.planned?.end, now.due]).toEqual(["2026-11-25T10:00:00", "2026-11-25T12:00:00", { date: "2026-11-27" }]);
+  expect([now.planned?.start, now.planned?.end, now.due]).toEqual([
+    "2026-11-25T10:00:00",
+    "2026-11-25T12:00:00",
+    { date: "2026-11-27" },
+  ]);
 
   // LAT-04: back to Thursday; the due date moved to Wednesday in the panel; the block stays, marked as after it.
-  await capability(request, "todos.item.schedule", { item: made.id, start: "2026-11-26T14:00", end: "2026-11-26T15:00", timeZone: "UTC" });
+  await capability(request, "todos.item.schedule", {
+    item: made.id,
+    start: "2026-11-26T14:00",
+    end: "2026-11-26T15:00",
+    timeZone: "UTC",
+  });
   await page.reload();
   await chip.click();
   const panel = dialog(page, "Task");
@@ -340,14 +442,24 @@ test("LAT-03 to LAT-05: the block is dragged and stretched, the due date moved i
   expect([now.planned, now.due, now.state]).toEqual([undefined, { date: "2026-11-25" }, "open"]);
 });
 
-test("a task shows its creator and loads changes only on demand, including on a phone", async ({ page, request }, info) => {
+test("a task shows its creator and loads changes only on demand, including on a phone", async ({
+  page,
+  request,
+}, info) => {
   const title = "Plan the kickoff";
-  const item = await capability<Todo>(request, "todos.item.create", { title, planned: {
-    start: "2027-01-30T10:15", end: "2027-02-01T11:45", timeZone: "UTC",
-  } });
+  const item = await capability<Todo>(request, "todos.item.create", {
+    title,
+    planned: {
+      start: "2027-01-30T10:15",
+      end: "2027-02-01T11:45",
+      timeZone: "UTC",
+    },
+  });
   await capability(request, "todos.item.update", { item: item.id, notes: "Confirm attendees" });
   let reads = 0;
-  page.on("request", event => { if (event.url().endsWith("/todos.item.get")) reads++; });
+  page.on("request", (event) => {
+    if (event.url().endsWith("/todos.item.get")) reads++;
+  });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/#/tasks");
   await page.getByRole("button", { name: title, exact: true }).click();
@@ -369,12 +481,18 @@ test("a task shows its creator and loads changes only on demand, including on a 
   await expect(panel.getByLabel("End date of task")).toHaveValue("2027-02-12");
   await expect(panel.getByLabel("Task start time")).toHaveValue("10:15");
   await expect(panel.getByLabel("Task end time")).toHaveValue("11:45");
-  expect((await panel.getByLabel("Start date of task").boundingBox())!.y).toBe((await panel.getByLabel("Task start time").boundingBox())!.y);
+  expect((await panel.getByLabel("Start date of task").boundingBox())!.y).toBe(
+    (await panel.getByLabel("Task start time").boundingBox())!.y,
+  );
   const release = Promise.withResolvers<void>();
-  await page.route("**/todos.item.get", async route => {
-    await release.promise;
-    await route.continue();
-  }, { times: 1 });
+  await page.route(
+    "**/todos.item.get",
+    async (route) => {
+      await release.promise;
+      await route.continue();
+    },
+    { times: 1 },
+  );
   const loading = panel.getByRole("progressbar", { name: "Loading changes…" });
   try {
     await history.click();
@@ -390,35 +508,61 @@ test("a task shows its creator and loads changes only on demand, including on a 
   await history.click();
   await expect(panel.getByText(/Updated by/)).toBeVisible();
   expect(reads).toBe(1);
-  expect(await panel.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+  expect(await panel.evaluate((node) => node.scrollWidth <= node.clientWidth)).toBe(true);
   const list = (await panel.locator(".ow-history-list").boundingBox())!;
   expect(list.y + list.height).toBeLessThanOrEqual((await panel.locator(".cal-dialog-actions").boundingBox())!.y);
   await page.screenshot({ path: info.outputPath("task-history-phone.png") });
 });
 
-test("LAT-06: finishing in Tasks shows done on the calendar open in another window within two seconds, and undoing it opens it there again", async ({ page, request, context }) => {
-  await capability(request, "todos.item.create", { title: "Send the agenda", due: "2026-11-26", planned: { start: "2026-11-26T09:00", end: "2026-11-26T10:00", timeZone: "UTC" } });
+test("LAT-06: finishing in Tasks shows done on the calendar open in another window within two seconds, and undoing it opens it there again", async ({
+  page,
+  request,
+  context,
+}) => {
+  await capability(request, "todos.item.create", {
+    title: "Send the agenda",
+    due: "2026-11-26",
+    planned: { start: "2026-11-26T09:00", end: "2026-11-26T10:00", timeZone: "UTC" },
+  });
   await page.goto(WEEK);
   await expect(block(page, "Send the agenda")).toHaveAccessibleName("Send the agenda, planned 9:00 AM – 10:00 AM");
   const other = await context.newPage();
   try {
     await other.goto("/#/calendar/tasks");
     await other.getByRole("button", { name: "Mark completed: Send the agenda" }).click();
-    await expect(block(page, "Send the agenda")).toHaveAccessibleName(/^Send the agenda, completed, planned/, { timeout: 2_000 });
-    await other.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Completed", exact: true }).click();
+    await expect(block(page, "Send the agenda")).toHaveAccessibleName(/^Send the agenda, completed, planned/, {
+      timeout: 2_000,
+    });
+    await other
+      .getByRole("complementary", { name: "Tasks" })
+      .getByRole("button", { name: "Completed", exact: true })
+      .click();
     await other.getByRole("button", { name: "Mark uncompleted: Send the agenda" }).click();
-    await expect(block(page, "Send the agenda")).toHaveAccessibleName("Send the agenda, planned 9:00 AM – 10:00 AM", { timeout: 2_000 });
+    await expect(block(page, "Send the agenda")).toHaveAccessibleName("Send the agenda, planned 9:00 AM – 10:00 AM", {
+      timeout: 2_000,
+    });
   } finally {
     await other.close();
   }
 });
 
-test("LAT-14 and LAT-16: a due time is a mark at its time that takes none; steps are counted and finishing asks about the open one", async ({ page, request }) => {
+test("LAT-14 and LAT-16: a due time is a mark at its time that takes none; steps are counted and finishing asks about the open one", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
-  await capability(request, "todos.item.create", { title: "Submit expenses", due: "2026-11-27T17:00", dueTimeZone: "UTC" });
+  await capability(request, "todos.item.create", {
+    title: "Submit expenses",
+    due: "2026-11-27T17:00",
+    dueTimeZone: "UTC",
+  });
   const offsite = await capability<Todo>(request, "todos.item.create", { title: "Plan the offsite" });
   for (const [index, title] of ["Pick a date", "Book rooms", "Send invitations"].entries()) {
-    await capability(request, "todos.item.create", { title, parent: offsite.id, ...(index === 2 ? { due: "2026-11-25" } : {}) });
+    await capability(request, "todos.item.create", {
+      title,
+      parent: offsite.id,
+      ...(index === 2 ? { due: "2026-11-25" } : {}),
+    });
   }
   await page.goto(WEEK);
   const mark = dueMark(page, "Submit expenses");
@@ -448,7 +592,10 @@ test("LAT-14 and LAT-16: a due time is a mark at its time that takes none; steps
   expect([done.state, done.steps]).toEqual(["done", { total: 3, done: 3 }]);
 });
 
-test("a member creates, reorders, moves tasks across, hides, and deletes personal task lists", async ({ page, request }) => {
+test("a member creates, reorders, moves tasks across, hides, and deletes personal task lists", async ({
+  page,
+  request,
+}) => {
   await page.goto("/#/calendar/tasks");
   const side = page.getByRole("complementary", { name: "Tasks" });
   const listName = `Sprint Planning ${Date.now().toString(36)}`;
@@ -477,7 +624,9 @@ test("a member creates, reorders, moves tasks across, hides, and deletes persona
   await secondBtn.focus();
   await page.keyboard.press("Alt+ArrowUp");
   await expect(snackbar(page, "Task moved")).toBeVisible();
-  await expect.poll(async () => customCard.locator(".cal-todo-open").allTextContents()).toEqual([beforeOrder[1], beforeOrder[0]]);
+  await expect
+    .poll(async () => customCard.locator(".cal-todo-open").allTextContents())
+    .toEqual([beforeOrder[1], beforeOrder[0]]);
 
   // 3. Create a task in "My Tasks" and move it into the custom list via the task panel.
   const myCard = page.getByRole("region", { name: "My Tasks" });
@@ -504,7 +653,11 @@ test("a member creates, reorders, moves tasks across, hides, and deletes persona
   const created = lists.find((entry) => entry.title === listName)!;
   expect(created).toBeTruthy();
   const renamedName = `${listName} Renamed`;
-  await capability(request, "todos.list.update", { list: created.id, title: renamedName, expectedVersion: created.version });
+  await capability(request, "todos.list.update", {
+    list: created.id,
+    title: renamedName,
+    expectedVersion: created.version,
+  });
   await page.reload();
   const renamedCard = page.getByRole("region", { name: renamedName });
   await expect(renamedCard).toBeVisible();
@@ -525,7 +678,10 @@ test("on a phone Tasks keeps its filters and cards and returns to Calendar throu
   await expect(page.getByRole("button", { name: "Today", exact: true })).toBeVisible();
 });
 
-test("Google Tasks inline editor, List options sorting/renaming, and Undo completion snackbar", async ({ page, request }) => {
+test("Google Tasks inline editor, List options sorting/renaming, and Undo completion snackbar", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await capability(request, "todos.item.create", { title: "Zebra audit", due: "2026-11-28" });
   await capability(request, "todos.item.create", { title: "Alpha spec" });
@@ -556,7 +712,10 @@ test("Google Tasks inline editor, List options sorting/renaming, and Undo comple
   await expect(card.getByRole("button", { name: "Alpha spec", exact: true })).toBeVisible();
 });
 
-test("tasks can be starred and unstarred from rows and the detail panel, viewed in Starred, and persist across reload", async ({ page, request }) => {
+test("tasks can be starred and unstarred from rows and the detail panel, viewed in Starred, and persist across reload", async ({
+  page,
+  request,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const projectList = await capability<{ id: string }>(request, "todos.list.create", { title: "Launch" });
   try {
@@ -573,7 +732,9 @@ test("tasks can be starred and unstarred from rows and the detail panel, viewed 
     await expect(starRow).toHaveAttribute("aria-pressed", "false");
     await starRow.click();
     await expect(snackbar(page, "Added to Starred")).toBeVisible();
-    await expect(myTasks.getByRole("button", { name: "Remove from Starred: Finalize pricing", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(
+      myTasks.getByRole("button", { name: "Remove from Starred: Finalize pricing", exact: true }),
+    ).toHaveAttribute("aria-pressed", "true");
 
     // Star a second task (in another list) from its detail panel.
     await launchCard.getByRole("button", { name: "Draft release notes", exact: true }).click();
@@ -581,7 +742,10 @@ test("tasks can be starred and unstarred from rows and the detail panel, viewed 
     const panelStar = panel.getByRole("button", { name: "Add to Starred", exact: true });
     await expect(panelStar).toHaveAttribute("aria-pressed", "false");
     await panelStar.click();
-    await expect(panel.getByRole("button", { name: "Remove from Starred", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(panel.getByRole("button", { name: "Remove from Starred", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
     await panel.getByRole("button", { name: "Close", exact: true }).click();
 
     // Switch to the Starred filter: both starred tasks across lists appear, unstarred does not.
@@ -594,7 +758,10 @@ test("tasks can be starred and unstarred from rows and the detail panel, viewed 
 
     // Reload and verify starred state persists.
     await page.reload();
-    await page.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Starred", exact: true }).click();
+    await page
+      .getByRole("complementary", { name: "Tasks" })
+      .getByRole("button", { name: "Starred", exact: true })
+      .click();
     const reloaded = page.getByRole("region", { name: "Starred" });
     await expect(reloaded.getByRole("button", { name: "Finalize pricing", exact: true })).toBeVisible();
     await expect(reloaded.getByRole("button", { name: "Draft release notes", exact: true })).toBeVisible();
@@ -616,13 +783,17 @@ test.describe("with accounts", () => {
     try {
       const title = `Review the agenda ${Date.now()}`;
       const task = await call<Todo>(owner, "todos.item.create", {
-        title, related: [await sessionUserId(editor)],
+        title,
+        related: [await sessionUserId(editor)],
         planned: { start: "2027-03-03T12:00", end: "2027-03-03T13:00", timeZone: "UTC" },
       });
       try {
         await call(owner, "todos.item.update", { item: task.id, membersCanEdit: true });
         await visit(editor, "#/calendar/tasks");
-        await editor.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Shared with me", exact: true }).click();
+        await editor
+          .getByRole("complementary", { name: "Tasks" })
+          .getByRole("button", { name: "Shared with me", exact: true })
+          .click();
         await editor.getByRole("button", { name: title, exact: true }).click();
         const panel = dialog(editor, "Task");
         const save = panel.getByRole("button", { name: "Save", exact: true });
@@ -631,8 +802,10 @@ test.describe("with accounts", () => {
         await panel.getByRole("button", { name: "Choose the first day" }).click();
         await editor.getByRole("button", { name: "Clear dates" }).click();
         let updates = 0;
-        editor.on("request", request => { if (request.url().endsWith("/todos.item.update")) updates++; });
-        await editor.route("**/capabilities/todos.item.unschedule", route => route.abort(), { times: 1 });
+        editor.on("request", (request) => {
+          if (request.url().endsWith("/todos.item.update")) updates++;
+        });
+        await editor.route("**/capabilities/todos.item.unschedule", (route) => route.abort(), { times: 1 });
         await save.click();
         await expect(panel.getByRole("alert")).toBeVisible();
         await expect(panel.getByLabel("Start date of task")).toHaveValue("");
@@ -643,11 +816,17 @@ test.describe("with accounts", () => {
         await expect(panel).toBeHidden();
         expect(updates).toBe(1);
         expect((await call<Todo>(owner, "todos.item.get", { item: task.id })).planned).toBeUndefined();
-      } finally { await call(owner, "todos.item.delete", { item: task.id }); }
-    } finally { await closeAccounts(pages); }
+      } finally {
+        await call(owner, "todos.item.delete", { item: task.id });
+      }
+    } finally {
+      await closeAccounts(pages);
+    }
   });
 
-  test("LAT-17 and LAT-12: a to-do shared with @ and assigned reaches Grace without its source; its planned block is busy, never its title", async ({ browser }) => {
+  test("LAT-17 and LAT-12: a to-do shared with @ and assigned reaches Grace without its source; its planned block is busy, never its title", async ({
+    browser,
+  }) => {
     const pages = await prepareAccounts(browser, "Grace Hopper");
     const [hedy, grace] = pages;
     try {
@@ -655,8 +834,16 @@ test.describe("with accounts", () => {
       const [hers] = await call<{ owner: { id: string } }[]>(grace, "calendar.calendar.list");
       const minutes = await call<{ id: string }>(hedy, "drive.folder.create", { name: `Board minutes ${stamp}` });
       const title = `Draft the press release ${stamp}`;
-      const made = await call<Todo>(hedy, "todos.item.create", { title, due: "2027-03-05", source: { type: "drive.file", id: minutes.id }, related: [hers.owner.id] });
-      const planned = await call<Todo>(hedy, "todos.item.create", { title: `Quiet work ${stamp}`, planned: { start: "2027-03-03T12:00", end: "2027-03-03T13:00", timeZone: "UTC" } });
+      const made = await call<Todo>(hedy, "todos.item.create", {
+        title,
+        due: "2027-03-05",
+        source: { type: "drive.file", id: minutes.id },
+        related: [hers.owner.id],
+      });
+      const planned = await call<Todo>(hedy, "todos.item.create", {
+        title: `Quiet work ${stamp}`,
+        planned: { start: "2027-03-03T12:00", end: "2027-03-03T13:00", timeZone: "UTC" },
+      });
       try {
         // Being mentioned follows the task without putting someone else's deadline on Grace's calendar.
         await visit(grace, "#/calendar/week/2027-03-05");
@@ -670,7 +857,10 @@ test.describe("with accounts", () => {
         await expect(dueMark(grace, title)).toHaveCount(0);
         // Grace finds it under "Shared with me", without its source.
         await visit(grace, "#/calendar/tasks");
-        await grace.getByRole("complementary", { name: "Tasks" }).getByRole("button", { name: "Shared with me", exact: true }).click();
+        await grace
+          .getByRole("complementary", { name: "Tasks" })
+          .getByRole("button", { name: "Shared with me", exact: true })
+          .click();
         await grace.getByRole("button", { name: title, exact: true }).click();
         const panel = dialog(grace, "Task");
         await expect(panel.getByText("Where it came from cannot be opened", { exact: true })).toBeVisible();
@@ -684,13 +874,17 @@ test.describe("with accounts", () => {
         await assign.focus();
         await expect(dialog(hedy, "Task").getByRole("listbox")).toHaveCount(0);
         await assign.fill("grace@example.com");
-        await dialog(hedy, "Task").getByRole("option", { name: /Grace Hopper/ }).click();
+        await dialog(hedy, "Task")
+          .getByRole("option", { name: /Grace Hopper/ })
+          .click();
         await expect(hedy.getByText("Assigned to Grace Hopper", { exact: true })).toBeVisible();
         await visit(grace, "#/calendar/tasks");
         const pending = grace.getByRole("region", { name: /to confirm$/ });
         await expect(pending).toContainText(title);
         await pending.getByRole("button", { name: "Confirm" }).click();
-        await expect(grace.getByRole("region", { name: "My Tasks" }).getByRole("button", { name: title, exact: true })).toBeVisible();
+        await expect(
+          grace.getByRole("region", { name: "My Tasks" }).getByRole("button", { name: title, exact: true }),
+        ).toBeVisible();
 
         // LAT-12: Grace looks at Hedy's free and busy: the planned block is busy, with no title.
         await visit(grace, "#/calendar/week/2027-03-03");
@@ -699,7 +893,10 @@ test.describe("with accounts", () => {
         await expect(grace.getByLabel("Hedy Lamarr is busy")).toBeVisible();
         await expect(grace.locator("body")).not.toContainText(`Quiet work ${stamp}`);
       } finally {
-        for (const [page, item] of [[grace, made.id], [hedy, planned.id]] as const) {
+        for (const [page, item] of [
+          [grace, made.id],
+          [hedy, planned.id],
+        ] as const) {
           await call(page, "todos.item.delete", { item });
         }
       }

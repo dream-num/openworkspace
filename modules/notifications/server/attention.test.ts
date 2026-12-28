@@ -1,15 +1,20 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
-import { attentionEvents, type AttentionKindDeclaration } from "@open-workspace/core/attention";
+import { attentionEvents } from "@open-workspace/core/attention";
+import type { AttentionKindDeclaration } from "@open-workspace/core/attention";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import type { Authorization } from "@open-workspace/server-core/authorization";
 import { notificationEvents } from "@open-workspace/core/notification";
 import { deriveContext } from "@open-workspace/intl/context";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { EmergencyStopPort } from "@open-workspace/server-core/aiops";
-import type { AwayDelegatePort, CalendarAvailabilitySnapshot, CalendarOooPort } from "@open-workspace/server-core/approvals";
+import type {
+  AwayDelegatePort,
+  CalendarAvailabilitySnapshot,
+  CalendarOooPort,
+} from "@open-workspace/server-core/approvals";
+import type { Authorization } from "@open-workspace/server-core/authorization";
 import { memoryConfiguration } from "@open-workspace/server-core/config/memory";
 import { createEvents } from "@open-workspace/server-core/events";
 import { memoryOutbox } from "@open-workspace/server-core/events/repository";
@@ -46,11 +51,45 @@ const as = (id: string, role: "owner" | "admin" | "member" = "member"): Executio
 });
 
 const KINDS: AttentionKindDeclaration[] = [
-  { id: "approvals.request.pending", defaultLevel: "P1", decision: true, defaultActions: ["approvals.request.decide"], p0Criteria: "Urgent deadline", description: "Approval waiting" },
-  { id: "copilot.pending_change", defaultLevel: "P1", decision: true, defaultActions: ["copilot.pendingchange.confirm"], p0Criteria: "Never from outside content", description: "Pending change" },
-  { id: "todos.task.due", defaultLevel: "P1", decision: true, defaultActions: ["todos.item.complete"], p0Criteria: "Process deadline", description: "Task due" },
-  { id: "admin.incident.open", defaultLevel: "P0", decision: true, defaultActions: ["notifications.attention.act"], p0Criteria: "Service outage", description: "Incident" },
-  { id: "notifications.notice", defaultLevel: "P2", decision: false, p0Criteria: "Emergency only", description: "Notice" },
+  {
+    id: "approvals.request.pending",
+    defaultLevel: "P1",
+    decision: true,
+    defaultActions: ["approvals.request.decide"],
+    p0Criteria: "Urgent deadline",
+    description: "Approval waiting",
+  },
+  {
+    id: "copilot.pending_change",
+    defaultLevel: "P1",
+    decision: true,
+    defaultActions: ["copilot.pendingchange.confirm"],
+    p0Criteria: "Never from outside content",
+    description: "Pending change",
+  },
+  {
+    id: "todos.task.due",
+    defaultLevel: "P1",
+    decision: true,
+    defaultActions: ["todos.item.complete"],
+    p0Criteria: "Process deadline",
+    description: "Task due",
+  },
+  {
+    id: "admin.incident.open",
+    defaultLevel: "P0",
+    decision: true,
+    defaultActions: ["notifications.attention.act"],
+    p0Criteria: "Service outage",
+    description: "Incident",
+  },
+  {
+    id: "notifications.notice",
+    defaultLevel: "P2",
+    decision: false,
+    p0Criteria: "Emergency only",
+    description: "Notice",
+  },
   { id: "notifications.digest", defaultLevel: "P3", decision: false, p0Criteria: "Never", description: "Digest" },
 ];
 
@@ -79,8 +118,12 @@ async function setup(authorization?: Authorization) {
   let timeZone = "UTC";
 
   const emergencyStop: EmergencyStopPort = {
-    async isActive() { return emergencyStopped; },
-    async get(workspaceId: string) { return { workspaceId, active: emergencyStopped, updatedAt: clock.now }; },
+    async isActive() {
+      return emergencyStopped;
+    },
+    async get(workspaceId: string) {
+      return { workspaceId, active: emergencyStopped, updatedAt: clock.now };
+    },
   };
   const adminPrivileges = {
     async scopeForPrivileges(ctx: ExecutionContext, privs: readonly string[]) {
@@ -94,7 +137,14 @@ async function setup(authorization?: Authorization) {
       return {
         workspace,
         privilege,
-        holders: ids.map((userId) => ({ userId, name: userId.toUpperCase(), via: "direct" as const, roleId: "custom", roleName: "Ops", scopeKind: "organization" as const })),
+        holders: ids.map((userId) => ({
+          userId,
+          name: userId.toUpperCase(),
+          via: "direct" as const,
+          roleId: "custom",
+          roleName: "Ops",
+          scopeKind: "organization" as const,
+        })),
       };
     },
   } as unknown as AdminPrivilegeService;
@@ -105,9 +155,16 @@ async function setup(authorization?: Authorization) {
       return { outOfOffice: Boolean(snap?.outOfOffice) };
     },
     async availability(_w, userId) {
-      return availabilityByUser.get(userId) ?? {
-        free: true, inMeeting: false, inFocusTime: false, outOfOffice: false, withinWorkingHours: true, timeZone: "UTC",
-      };
+      return (
+        availabilityByUser.get(userId) ?? {
+          free: true,
+          inMeeting: false,
+          inFocusTime: false,
+          outOfOffice: false,
+          withinWorkingHours: true,
+          timeZone: "UTC",
+        }
+      );
     },
   };
 
@@ -122,7 +179,13 @@ async function setup(authorization?: Authorization) {
     people: async (_w: string, ids: string[]) => ids.map((id) => ({ id, name: id.toUpperCase() })),
     roles: async (_w: string, ids: string[]) => new Map(ids.map((id) => [id, "member" as const])),
     administrators: async () => ["admin"],
-    memberProfiles: async (_w: string, ids?: string[]) => new Map((ids ?? []).map((id) => [id, { userId: id, name: id.toUpperCase(), primaryDepartmentId: deptByUser.get(id) ?? null }])),
+    memberProfiles: async (_w: string, ids?: string[]) =>
+      new Map(
+        (ids ?? []).map((id) => [
+          id,
+          { userId: id, name: id.toUpperCase(), primaryDepartmentId: deptByUser.get(id) ?? null },
+        ]),
+      ),
     listDepartments: async () => [
       { id: "dept-small", parentId: null, name: "Small Team", displayPath: "Small Team" },
       { id: "dept-large", parentId: null, name: "Large Org", displayPath: "Large Org" },
@@ -130,7 +193,9 @@ async function setup(authorization?: Authorization) {
   } as unknown as Memberships;
 
   const minimumGroupSize: MinimumGroupSizeService = {
-    async getMinimumGroupSize() { return minGroupSize; },
+    async getMinimumGroupSize() {
+      return minGroupSize;
+    },
   };
 
   const service = createNotifications({
@@ -144,7 +209,9 @@ async function setup(authorization?: Authorization) {
     events,
     memberships,
     localization: {
-      resolve: async ({ user }) => deriveContext({ uiLocale: languages.get(user ?? "") ?? "en-US", formatLocale: "en-US", timeZone: "UTC" }).context,
+      resolve: async ({ user }) =>
+        deriveContext({ uiLocale: languages.get(user ?? "") ?? "en-US", formatLocale: "en-US", timeZone: "UTC" })
+          .context,
       defaultLanguage: async () => ({ key: "localization.uiLocale", source: "default" }),
     },
     now,
@@ -158,7 +225,9 @@ async function setup(authorization?: Authorization) {
       defaultLanguage: async () => ({ key: "localization.uiLocale", source: "default" }),
     },
     pauses: {
-      async pausedUntil(workspace, user) { return pauses.get(workspace + "/" + user); },
+      async pausedUntil(workspace, user) {
+        return pauses.get(workspace + "/" + user);
+      },
       async putPause(workspace, user, until) {
         if (until === undefined) pauses.delete(workspace + "/" + user);
         else pauses.set(workspace + "/" + user, until);
@@ -179,7 +248,10 @@ async function setup(authorization?: Authorization) {
     wordAttention: (w, users, attention) => service.wordAttention!(w, users, attention),
     notifySystem: async (ctx, req, opts) => {
       const ids: string[] = [];
-      const res = await service.notify(ctx, req, { stored: (id) => ids.push(id), ...(opts?.push === false ? { push: false } : {}) });
+      const res = await service.notify(ctx, req, {
+        stored: (id) => ids.push(id),
+        ...(opts?.push === false ? { push: false } : {}),
+      });
       return { told: res.told, ids };
     },
     now,
@@ -188,11 +260,28 @@ async function setup(authorization?: Authorization) {
   service.attachAttention!(engine);
 
   return {
-    clock, engine, service, repository, taskRepo, tasks, configuration,
-    availabilityByUser, delegateByUser, deptByUser, delegatedAttentionAdmins, whoCanByPrivilege, languages,
-    setEmergencyStop: (v: boolean) => { emergencyStopped = v; },
-    setMinGroupSize: (n: number) => { minGroupSize = n; },
-    setTimeZone: (zone: string) => { timeZone = zone; },
+    clock,
+    engine,
+    service,
+    repository,
+    taskRepo,
+    tasks,
+    configuration,
+    availabilityByUser,
+    delegateByUser,
+    deptByUser,
+    delegatedAttentionAdmins,
+    whoCanByPrivilege,
+    languages,
+    setEmergencyStop: (v: boolean) => {
+      emergencyStopped = v;
+    },
+    setMinGroupSize: (n: number) => {
+      minGroupSize = n;
+    },
+    setTimeZone: (zone: string) => {
+      timeZone = zone;
+    },
   };
 }
 
@@ -204,12 +293,27 @@ test("retired project and assistant cards cannot reveal a question or run an act
     ["copilot", "pending_change", "copilot.pending_change", "copilot.pending_change"],
   ]) {
     await service.notify(as("bob"), {
-      app, category, recipients: ["ada"], key: type,
-      resource: { type, id: "private" }, link: "/#/projects/private",
+      app,
+      category,
+      recipients: ["ada"],
+      key: type,
+      resource: { type, id: "private" },
+      link: "/#/projects/private",
       title: { id: "notifications.attention.custom", params: { text: "Private question" } },
       attention: {
-        kind, level: "P1", decision: true, account: "Private question",
-        actions: [{ id: "confirm", label: "Confirm", capability: "copilot.pendingchange.confirm", input: { id: "private" }, fingerprint: "private" }],
+        kind,
+        level: "P1",
+        decision: true,
+        account: "Private question",
+        actions: [
+          {
+            id: "confirm",
+            label: "Confirm",
+            capability: "copilot.pendingchange.confirm",
+            input: { id: "private" },
+            fingerprint: "private",
+          },
+        ],
         secondLevelLinks: [{ kind: "other", label: "Open", href: "/#/projects/private" }],
       },
     });
@@ -223,13 +327,17 @@ test("retired project and assistant cards cannot reveal a question or run an act
   }
   assert.deepEqual((await engine.list(ada, { status: "todo" })).items, []);
   await service.notify(as("bob"), {
-    app: "projects", category: "reminder", recipients: ["ada"], key: "live",
-    resource: { type: "projects.project", id: "live" }, link: "/#/projects/p/live",
+    app: "projects",
+    category: "reminder",
+    recipients: ["ada"],
+    key: "live",
+    resource: { type: "projects.project", id: "live" },
+    link: "/#/projects/p/live",
     title: { id: "notifications.attention.custom", params: { text: "Schedule" } },
   });
   const inbox = (await service.list(ada, {})).notifications;
   assert.doesNotMatch(JSON.stringify(inbox), /private/i);
-  assert.ok(inbox.some(item => item.link === "/#/projects/p/live"));
+  assert.ok(inbox.some((item) => item.link === "/#/projects/p/live"));
 });
 
 test("Revoking a task hides its decision data on every attention surface and prevents action by id", async () => {
@@ -241,12 +349,26 @@ test("Revoking a task hides its decision data on every attention surface and pre
   } as unknown as Authorization);
   const ada = as("ada");
   await service.notify(as("bob"), {
-    app: "todos", category: "reminder", recipients: ["ada"], key: "due",
-    resource: { type: "todos.item", id: "private-task" }, link: "/#/calendar/tasks/item/private-task",
+    app: "todos",
+    category: "reminder",
+    recipients: ["ada"],
+    key: "due",
+    resource: { type: "todos.item", id: "private-task" },
+    link: "/#/calendar/tasks/item/private-task",
     title: { id: "notifications.attention.custom", params: { text: "Private title" } },
     attention: {
-      kind: "todos.task.due", decision: true, account: "Private notes",
-      actions: [{ id: "complete", label: "Complete", capability: "todos.item.complete", input: { item: "private-task" }, fingerprint: "private" }],
+      kind: "todos.task.due",
+      decision: true,
+      account: "Private notes",
+      actions: [
+        {
+          id: "complete",
+          label: "Complete",
+          capability: "todos.item.complete",
+          input: { item: "private-task" },
+          fingerprint: "private",
+        },
+      ],
       secondLevelLinks: [{ kind: "task", label: "Open", href: "/#/calendar/tasks/item/private-task" }],
       evidence: [{ label: "Private details", status: "ok" }],
     },
@@ -270,7 +392,10 @@ test("Revoking a task hides its decision data on every attention surface and pre
   const handover = { id, actionId: "hand_over", delegateUserId: "grace", via: "panel" } as const;
   await assert.rejects(engine.act(ada, handover), { code: "forbidden", message: /has permission to handle/ });
   const localization = deriveContext({ uiLocale: "zh-CN", formatLocale: "zh-CN", timeZone: "Asia/Shanghai" }).context;
-  await assert.rejects(engine.act({ ...ada, localization }, handover), { code: "forbidden", message: "无法转交。请选择有权处理此事项的同事。" });
+  await assert.rejects(engine.act({ ...ada, localization }, handover), {
+    code: "forbidden",
+    message: "无法转交。请选择有权处理此事项的同事。",
+  });
   assert.equal((await engine.list(ada, { status: "todo" })).items[0].id, id);
   readers.add("grace");
   await engine.act(ada, handover);
@@ -289,15 +414,27 @@ test("All and Done page by notification time while To do keeps priority within a
   clock.now += 1000;
   const [latest] = (await engine.createItem(ada, { kind, title: "Latest", level: "P2" })).items;
   const first = await engine.list(ada, { status: "all", limit: 1 });
-  assert.deepEqual(first.items.map(item => item.id), [latest.id]);
+  assert.deepEqual(
+    first.items.map((item) => item.id),
+    [latest.id],
+  );
   assert.equal(first.next, latest.id);
   const second = await engine.list(ada, { status: "all", limit: 1, before: first.next });
-  assert.deepEqual(second.items.map(item => item.id), [older.id]);
+  assert.deepEqual(
+    second.items.map((item) => item.id),
+    [older.id],
+  );
   assert.equal(second.next, undefined);
-  assert.deepEqual((await engine.list(ada, { kind, status: "todo" })).items.map(item => item.id), [older.id, latest.id]);
+  assert.deepEqual(
+    (await engine.list(ada, { kind, status: "todo" })).items.map((item) => item.id),
+    [older.id, latest.id],
+  );
   await engine.act(ada, { id: latest.id, actionId: "ack", via: "bell" });
   await engine.act(ada, { id: older.id, actionId: "ack", via: "bell" });
-  assert.deepEqual((await engine.list(ada, { kind, status: "done" })).items.map(item => item.id), [latest.id, older.id]);
+  assert.deepEqual(
+    (await engine.list(ada, { kind, status: "done" })).items.map((item) => item.id),
+    [latest.id, older.id],
+  );
 });
 
 test("finishing a draft in Office resolves only the matching owner's open reminders once (AGP-052)", async () => {
@@ -305,14 +442,30 @@ test("finishing a draft in Office resolves only the matching owner's open remind
   const kind = "copilot.pending_change";
   const ada = as("ada");
   const resource = { type: kind, id: "draft" };
-  for (const [key, id] of [["first", "draft"], ["latest", "draft"], ["other", "other"]]) {
+  for (const [key, id] of [
+    ["first", "draft"],
+    ["latest", "draft"],
+    ["other", "other"],
+  ]) {
     await service.notify(as("bob"), {
-      app: "copilot", category: "pending_change", recipients: ["ada", "carol"], key,
+      app: "copilot",
+      category: "pending_change",
+      recipients: ["ada", "carol"],
+      key,
       resource: { type: kind, id },
       title: { id: "notifications.attention.custom", params: { text: key } },
       attention: {
-        kind, decision: true,
-        actions: [{ id: "confirm", label: "Confirm", capability: "copilot.pendingchange.confirm", input: { id }, fingerprint: key }],
+        kind,
+        decision: true,
+        actions: [
+          {
+            id: "confirm",
+            label: "Confirm",
+            capability: "copilot.pendingchange.confirm",
+            input: { id },
+            fingerprint: key,
+          },
+        ],
       },
     });
   }
@@ -320,8 +473,13 @@ test("finishing a draft in Office resolves only the matching owner's open remind
   await service.resolveDecision!(ada, "ada", kind, resource, "discard");
   const done = await engine.list(ada, { status: "done" });
   assert.equal(done.items.length, 2);
-  assert.ok(done.items.every(row => row.decidedAction === "confirm" && row.decidedVia === "app" && row.readAt !== undefined));
-  assert.deepEqual((await engine.list(ada, { status: "todo" })).items.map(row => row.title), ["other"]);
+  assert.ok(
+    done.items.every((row) => row.decidedAction === "confirm" && row.decidedVia === "app" && row.readAt !== undefined),
+  );
+  assert.deepEqual(
+    (await engine.list(ada, { status: "todo" })).items.map((row) => row.title),
+    ["other"],
+  );
   assert.equal((await engine.list(as("carol"), { status: "todo" })).items.length, 3);
 });
 
@@ -338,7 +496,10 @@ test("dismissal is private, reversible and separate from completion and the card
     assert.deepEqual(page.items, []);
     assert.equal(page.unread, 0);
   }
-  assert.deepEqual((await engine.list(ada, { status: "dismissed" })).items.map(item => item.id), [notice.id]);
+  assert.deepEqual(
+    (await engine.list(ada, { status: "dismissed" })).items.map((item) => item.id),
+    [notice.id],
+  );
   await assert.rejects(engine.restore(as("bob"), input), /No such attention item/);
   const restored = await engine.restore(ada, input);
   assert.equal(restored.state, "seen");
@@ -348,7 +509,9 @@ test("dismissal is private, reversible and separate from completion and the card
   assert.equal((await engine.nextCard(ada)).item, undefined);
   assert.equal((await engine.list(ada, { status: "dismissed" })).items.length, 0);
   await assert.rejects(engine.restore(ada, input), /Only dismissed/);
-  const [temporary] = (await engine.createItem(ada, { kind: "notifications.notice", title: "Temporary", expiresAt: clock.now + 100 })).items;
+  const [temporary] = (
+    await engine.createItem(ada, { kind: "notifications.notice", title: "Temporary", expiresAt: clock.now + 100 })
+  ).items;
   await engine.dismiss(ada, { id: temporary.id });
   clock.now += 101;
   assert.equal((await engine.restore(ada, { id: temporary.id })).state, "expired");
@@ -368,14 +531,25 @@ test("a manual pause and calendar focus hold existing cards, pushes and escalati
   assert.equal(await engine.paused("default", "grace", clock.now), false);
   assert.equal(await engine.paused("other", "ada", clock.now), false);
   await assert.rejects(engine.updatePreferences(ada, { pausedUntil: clock.now - 1 }), /future/);
-  const [urgent] = (await engine.createItem(as("admin", "admin"), {
-    recipients: ["ada"], title: "Service outage", kind: "admin.incident.open", level: "P0",
-  })).items;
+  const [urgent] = (
+    await engine.createItem(as("admin", "admin"), {
+      recipients: ["ada"],
+      title: "Service outage",
+      kind: "admin.incident.open",
+      level: "P0",
+    })
+  ).items;
   assert.deepEqual(await pushes(), initial);
   const focusUntil = until + 60 * 60_000;
   availabilityByUser.set("ada", {
-    free: false, busyReason: "focus_time", inFocusTime: true, focusUntil,
-    inMeeting: false, outOfOffice: false, withinWorkingHours: true, timeZone: "UTC",
+    free: false,
+    busyReason: "focus_time",
+    inFocusTime: true,
+    focusUntil,
+    inMeeting: false,
+    outOfOffice: false,
+    withinWorkingHours: true,
+    timeZone: "UTC",
   });
   clock.now += 40 * 60_000;
   assert.equal((await engine.sweepEscalations("default")).repushed, 0);
@@ -400,9 +574,16 @@ test("a manual pause and calendar focus hold existing cards, pushes and escalati
 test("resume rechecks expiry, completion, snoozes and deadline order before showing an earlier card", async () => {
   const { clock, engine } = await setup();
   const ada = as("ada");
-  const add = async (title: string, deadlineAt: number, expiresAt?: number) => (await engine.createItem(ada, {
-    kind: "todos.task.due", title, level: "P1", deadlineAt, expiresAt,
-  })).items[0];
+  const add = async (title: string, deadlineAt: number, expiresAt?: number) =>
+    (
+      await engine.createItem(ada, {
+        kind: "todos.task.due",
+        title,
+        level: "P1",
+        deadlineAt,
+        expiresAt,
+      })
+    ).items[0];
   const previous = await add("Later delivery", clock.now + 86_400_000);
   await engine.present(ada, previous.id);
   const end = clock.now + 60 * 60_000;
@@ -423,7 +604,8 @@ test("resume rechecks expiry, completion, snoozes and deadline order before show
 test("obsolete reviews do not count as a negative reaction or reopen on a late presentation", async () => {
   const { engine } = await setup();
   const ada = as("ada");
-  const create = async () => (await engine.createItem(ada, { kind: "notifications.notice", title: "Review", level: "P2" })).items[0];
+  const create = async () =>
+    (await engine.createItem(ada, { kind: "notifications.notice", title: "Review", level: "P2" })).items[0];
   for (let i = 0; i < 3; i++) {
     const item = await create();
     await engine.collapse(ada, item.id, true);
@@ -438,9 +620,15 @@ test("obsolete reviews do not count as a negative reaction or reopen on a late p
 test("deferred cards cannot block new work, imminent deadlines or snoozes after the worker wakes them", async () => {
   const { engine, clock } = await setup();
   const ada = as("ada");
-  const add = async (title: string, level: "P1" | "P2", deadlineAt?: number) => (await engine.createItem(ada, {
-    kind: "notifications.notice", title, level, deadlineAt,
-  })).items[0];
+  const add = async (title: string, level: "P1" | "P2", deadlineAt?: number) =>
+    (
+      await engine.createItem(ada, {
+        kind: "notifications.notice",
+        title,
+        level,
+        deadlineAt,
+      })
+    ).items[0];
   const old = await add("Waiting", "P1");
   const later = await add("My reminder", "P2");
   await engine.present(ada, later.id);
@@ -478,22 +666,100 @@ test("Scenario 1 & 2: P0 shows immediately in a meeting, P1s wait and appear one
 
   // Ada is in a meeting right now.
   availabilityByUser.set("ada", {
-    free: false, busyReason: "meeting", inMeeting: true, inFocusTime: false, outOfOffice: false, withinWorkingHours: true, timeZone: "UTC",
+    free: false,
+    busyReason: "meeting",
+    inMeeting: true,
+    inFocusTime: false,
+    outOfOffice: false,
+    withinWorkingHours: true,
+    timeZone: "UTC",
   });
 
   // 3 P1s and 1 P0 arrive during the meeting (dispatched by admin/services for Ada).
-  const p1a = (await engine.createItem(admin, { recipients: ["ada"], kind: "approvals.request.pending", title: "Approve vendor invoice A", level: "P1", decision: true, actions: [{ id: "approve", label: "Approve", capability: "approvals.request.decide", fingerprint: "fp-a", primary: true }], deadlineAt: Date.UTC(2026, 10, 24, 15, 0) })).items[0];
-  const p1b = (await engine.createItem(admin, { recipients: ["ada"], kind: "todos.task.due", title: "Submit quarterly numbers", level: "P1", decision: true, actions: [{ id: "complete", label: "Complete", capability: "todos.item.complete", fingerprint: "fp-b", primary: true }], deadlineAt: Date.UTC(2026, 10, 24, 12, 0) })).items[0];
-  const p1c = (await engine.createItem(admin, { recipients: ["ada"], kind: "copilot.pending_change", title: "Review deck edits", level: "P1", decision: true, requiresDetailReview: true, actions: [{ id: "confirm", label: "Confirm", capability: "copilot.pendingchange.confirm", fingerprint: "fp-c", primary: true }] })).items[0];
-  const p0 = (await engine.createItem(admin, { recipients: ["ada"], kind: "admin.incident.open", title: "Production mail relay down", level: "P0", decision: true, actions: [{ id: "ack", label: "Acknowledge", capability: "notifications.attention.act", fingerprint: "fp-p0", primary: true }] })).items[0];
+  const p1a = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "approvals.request.pending",
+      title: "Approve vendor invoice A",
+      level: "P1",
+      decision: true,
+      actions: [
+        { id: "approve", label: "Approve", capability: "approvals.request.decide", fingerprint: "fp-a", primary: true },
+      ],
+      deadlineAt: Date.UTC(2026, 10, 24, 15, 0),
+    })
+  ).items[0];
+  const p1b = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "todos.task.due",
+      title: "Submit quarterly numbers",
+      level: "P1",
+      decision: true,
+      actions: [
+        { id: "complete", label: "Complete", capability: "todos.item.complete", fingerprint: "fp-b", primary: true },
+      ],
+      deadlineAt: Date.UTC(2026, 10, 24, 12, 0),
+    })
+  ).items[0];
+  const p1c = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "copilot.pending_change",
+      title: "Review deck edits",
+      level: "P1",
+      decision: true,
+      requiresDetailReview: true,
+      actions: [
+        {
+          id: "confirm",
+          label: "Confirm",
+          capability: "copilot.pendingchange.confirm",
+          fingerprint: "fp-c",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
+  const p0 = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "admin.incident.open",
+      title: "Production mail relay down",
+      level: "P0",
+      decision: true,
+      actions: [
+        {
+          id: "ack",
+          label: "Acknowledge",
+          capability: "notifications.attention.act",
+          fingerprint: "fp-p0",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
 
   // Outside-org content requesting P0 MUST be capped at P2 (never P0) and require detail review.
-  const external = (await engine.createItem(admin, {
-    recipients: ["ada"],
-    kind: "copilot.pending_change", title: "External email proposal", level: "P0", decision: true,
-    provenance: { triggerKind: "content", outsideOrg: true, suggestedByContent: true },
-    actions: [{ id: "confirm", label: "Confirm", capability: "copilot.pendingchange.confirm", fingerprint: "fp-ext", primary: true }],
-  })).items[0];
+  const external = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "copilot.pending_change",
+      title: "External email proposal",
+      level: "P0",
+      decision: true,
+      provenance: { triggerKind: "content", outsideOrg: true, suggestedByContent: true },
+      actions: [
+        {
+          id: "confirm",
+          label: "Confirm",
+          capability: "copilot.pendingchange.confirm",
+          fingerprint: "fp-ext",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
   assert.equal(external.level, "P2");
   assert.equal(external.requiresDetailReview, true);
 
@@ -515,7 +781,12 @@ test("Scenario 1 & 2: P0 shows immediately in a meeting, P1s wait and appear one
 
   // Meeting ends: P1s surface strictly ONE at a time (earliest deadline first: p1b before p1a).
   availabilityByUser.set("ada", {
-    free: true, inMeeting: false, inFocusTime: false, outOfOffice: false, withinWorkingHours: true, timeZone: "UTC",
+    free: true,
+    inMeeting: false,
+    inFocusTime: false,
+    outOfOffice: false,
+    withinWorkingHours: true,
+    timeZone: "UTC",
   });
   const free1 = await engine.nextCard(ada);
   assert.equal(free1.item?.id, p1b.id);
@@ -541,15 +812,32 @@ test("the organization's switch for cards: off, nothing is shown as a card and e
   const { engine, service, configuration } = await setup();
   const admin = as("admin", "admin");
   const ada = as("ada");
-  const made = (await engine.createItem(admin, { recipients: ["ada"], kind: "notifications.mention", title: "Bob mentioned you", level: "P1" })).items[0];
+  const made = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "notifications.mention",
+      title: "Bob mentioned you",
+      level: "P1",
+    })
+  ).items[0];
   assert.equal((await engine.nextCard(ada)).item?.id, made.id);
-  await configuration.change("notifications.attention.cardsEnabled", "organization", { organization: "default" }, { value: false, expectedVersion: 0, actor: "test" });
+  await configuration.change(
+    "notifications.attention.cardsEnabled",
+    "organization",
+    { organization: "default" },
+    { value: false, expectedVersion: 0, actor: "test" },
+  );
   const off = await engine.nextCard(ada);
   assert.deepEqual([off.item, off.cardsOff, off.busy, off.waitingCount], [undefined, true, false, 0]);
   // The bell still counts and lists it.
   assert.deepEqual(await service.count(ada), { unread: 1 });
   assert.equal((await service.list(ada, {})).notifications.length, 1);
-  await configuration.change("notifications.attention.cardsEnabled", "organization", { organization: "default" }, { value: true, expectedVersion: 1, actor: "test" });
+  await configuration.change(
+    "notifications.attention.cardsEnabled",
+    "organization",
+    { organization: "default" },
+    { value: true, expectedVersion: 1, actor: "test" },
+  );
   assert.equal((await engine.nextCard(ada)).item?.id, made.id);
 });
 
@@ -560,15 +848,33 @@ test("Scenario 3: unhandled P0 escalates to phone re-push at 30 min, then to awa
   const bob = as("bob");
   delegateByUser.set("ada", "bob");
 
-  const p0 = (await engine.createItem(admin, {
-    recipients: ["ada"],
-    kind: "admin.incident.open", title: "Critical SSL cert expiring", level: "P0", decision: true,
-    actions: [{ id: "ack", label: "Acknowledge", capability: "notifications.attention.act", fingerprint: "fp-ssl", primary: true }],
-  })).items[0];
+  const p0 = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "admin.incident.open",
+      title: "Critical SSL cert expiring",
+      level: "P0",
+      decision: true,
+      actions: [
+        {
+          id: "ack",
+          label: "Acknowledge",
+          capability: "notifications.attention.act",
+          fingerprint: "fp-ssl",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
 
   // Before 30 min: nothing escalates.
   clock.now += 20 * 60_000;
-  assert.deepEqual(await engine.sweepEscalations("default"), { repushed: 0, escalatedToDelegate: 0, wokenFromSnooze: 0, expired: 0 });
+  assert.deepEqual(await engine.sweepEscalations("default"), {
+    repushed: 0,
+    escalatedToDelegate: 0,
+    wokenFromSnooze: 0,
+    expired: 0,
+  });
 
   // At 30 min: phone re-push queued (`escalatedCount === 1`).
   clock.now += 15 * 60_000; // total 35 min
@@ -579,7 +885,13 @@ test("Scenario 3: unhandled P0 escalates to phone re-push at 30 min, then to awa
   assert.equal(afterFirst.item.escalatedCount, 1);
   const pushTasks = await tasks.list({ workspace: "default", queue: "notifications.push", limit: 20 });
   const pushRecords = await Promise.all(pushTasks.map((t) => taskRepo.get(t.id)));
-  assert.ok(pushRecords.some((t) => (t?.input as { notification?: string; escalation?: number } | undefined)?.notification === p0.id && (t?.input as { escalation?: number } | undefined)?.escalation === 1));
+  assert.ok(
+    pushRecords.some(
+      (t) =>
+        (t?.input as { notification?: string; escalation?: number } | undefined)?.notification === p0.id &&
+        (t?.input as { escalation?: number } | undefined)?.escalation === 1,
+    ),
+  );
 
   // After second 30-min period: escalates to delegate Bob marked `onBehalfOfUserId: "ada"`!
   clock.now += 31 * 60_000;
@@ -598,10 +910,24 @@ test("Scenario 5: P0 daily cap suppresses popups after 5 & alerts admin; K.9 met
 
   // Send 6 P0s in one day (cap = 5).
   for (let i = 1; i <= 5; i++) {
-    const created = (await engine.createItem(admin, { recipients: ["ada"], kind: "admin.incident.open", title: `P0 alert #${i}`, level: "P0" })).items[0];
+    const created = (
+      await engine.createItem(admin, {
+        recipients: ["ada"],
+        kind: "admin.incident.open",
+        title: `P0 alert #${i}`,
+        level: "P0",
+      })
+    ).items[0];
     assert.equal(created.popupSuppressed, undefined);
   }
-  const sixth = (await engine.createItem(admin, { recipients: ["ada"], kind: "admin.incident.open", title: "P0 alert #6", level: "P0" })).items[0];
+  const sixth = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "admin.incident.open",
+      title: "P0 alert #6",
+      level: "P0",
+    })
+  ).items[0];
   assert.equal(sixth.level, "P0");
   assert.equal(sixth.popupSuppressed, true);
 
@@ -620,13 +946,27 @@ test("Scenario 5: P0 daily cap suppresses popups after 5 & alerts admin; K.9 met
   for (let i = 0; i < 4; i++) {
     const uid = `small-${i}`;
     deptByUser.set(uid, "dept-small");
-    const item = (await engine.createItem(as(uid), { kind: "todos.task.due", title: `Small task ${i}`, level: "P1", decision: true })).items[0];
+    const item = (
+      await engine.createItem(as(uid), {
+        kind: "todos.task.due",
+        title: `Small task ${i}`,
+        level: "P1",
+        decision: true,
+      })
+    ).items[0];
     await engine.act(as(uid), { id: item.id, actionId: "complete", via: "card" });
   }
   for (let i = 0; i < 10; i++) {
     const uid = `large-${i}`;
     deptByUser.set(uid, "dept-large");
-    const item = (await engine.createItem(as(uid), { kind: "todos.task.due", title: `Large task ${i}`, level: "P1", decision: true })).items[0];
+    const item = (
+      await engine.createItem(as(uid), {
+        kind: "todos.task.due",
+        title: `Large task ${i}`,
+        level: "P1",
+        decision: true,
+      })
+    ).items[0];
     await engine.act(as(uid), { id: item.id, actionId: "complete", via: "card" });
   }
 
@@ -651,7 +991,9 @@ test("Reaction tuning (Stop suggesting this kind) lowers priority and Digest col
   const ada = as("ada");
 
   // Collapse a P2 item back into Bell (remains state "new" with collapsedAt set, not marked seen).
-  const collapsed = (await engine.createItem(ada, { kind: "notifications.notice", title: "Weekly newsletter", level: "P2" })).items[0];
+  const collapsed = (
+    await engine.createItem(ada, { kind: "notifications.notice", title: "Weekly newsletter", level: "P2" })
+  ).items[0];
   await engine.present(ada, collapsed.id);
   const afterCollapse = await engine.collapse(ada, collapsed.id);
   assert.equal(afterCollapse.state, "new");
@@ -660,7 +1002,8 @@ test("Reaction tuning (Stop suggesting this kind) lowers priority and Digest col
   // Mute a kind ("Stop suggesting this kind"): next item of that kind drops to P3!
   const prefs = await engine.muteKind(ada, { kind: "notifications.notice" });
   assert.ok(prefs.mutedKinds.includes("notifications.notice"));
-  const lowered = (await engine.createItem(ada, { kind: "notifications.notice", title: "Another notice", level: "P2" })).items[0];
+  const lowered = (await engine.createItem(ada, { kind: "notifications.notice", title: "Another notice", level: "P2" }))
+    .items[0];
   assert.equal(lowered.level, "P3");
 
   // Build digest collects both the collapsed-unseen item and the P3 item.
@@ -689,8 +1032,20 @@ test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification
   // Finding 1: Non-admin cannot attach executable capabilities, forge admin.* kinds, or forge onBehalfOfUserId.
   await assert.rejects(
     engine.createItem(ada, {
-      kind: "todos.task.due", title: "Confused deputy", level: "P1", decision: true,
-      actions: [{ id: "exec", label: "Run", capability: "todos.item.complete", input: { item: "x" }, fingerprint: "forged", primary: true }],
+      kind: "todos.task.due",
+      title: "Confused deputy",
+      level: "P1",
+      decision: true,
+      actions: [
+        {
+          id: "exec",
+          label: "Run",
+          capability: "todos.item.complete",
+          input: { item: "x" },
+          fingerprint: "forged",
+          primary: true,
+        },
+      ],
     }),
     /Only organization administrators or workspace services/,
   );
@@ -705,41 +1060,102 @@ test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification
   // Even admin cannot attach an undeclared capability for a kind.
   await assert.rejects(
     engine.createItem(admin, {
-      recipients: ["ada"], kind: "todos.task.due", title: "Wrong cap", level: "P1", decision: true,
+      recipients: ["ada"],
+      kind: "todos.task.due",
+      title: "Wrong cap",
+      level: "P1",
+      decision: true,
       actions: [{ id: "bad", label: "Bad", capability: "admin.setting.change", fingerprint: "fp", primary: true }],
     }),
     /not declared for this attention kind/,
   );
 
   // Finding 1: Tampering with stored action fingerprint or input fails timingSafeEqual HMAC check before execution!
-  const signedItem = (await engine.createItem(admin, {
-    recipients: ["ada"], kind: "todos.task.due", title: "Legit task", level: "P1", decision: true,
-    actions: [{ id: "complete", label: "Complete", capability: "todos.item.complete", input: { item: "t1" }, fingerprint: "ignored-client-fp", primary: true }],
-  })).items[0];
+  const signedItem = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "todos.task.due",
+      title: "Legit task",
+      level: "P1",
+      decision: true,
+      actions: [
+        {
+          id: "complete",
+          label: "Complete",
+          capability: "todos.item.complete",
+          input: { item: "t1" },
+          fingerprint: "ignored-client-fp",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
   assert.ok(signedItem.actions[0].fingerprint.startsWith("v1:"), "Server must overwrite fingerprint with HMAC digest");
   // Unknown actionId rejected when actions exist (Finding 1 & 8).
-  await assert.rejects(engine.act(ada, { id: signedItem.id, actionId: "unknown_action", via: "panel" }), /Unknown attention action/);
+  await assert.rejects(
+    engine.act(ada, { id: signedItem.id, actionId: "unknown_action", via: "panel" }),
+    /Unknown attention action/,
+  );
   const rawStored = (await repository.getAttentionItem("default", signedItem.id))!;
-  const tamperedActions = JSON.parse(rawStored.actionsJson) as { id: string; capability: string; input?: Record<string, unknown>; fingerprint: string }[];
+  const tamperedActions = JSON.parse(rawStored.actionsJson) as {
+    id: string;
+    capability: string;
+    input?: Record<string, unknown>;
+    fingerprint: string;
+  }[];
   tamperedActions[0].input = { item: "t2-hijacked" };
   await repository.putAttentionItem({ ...rawStored, actionsJson: JSON.stringify(tamperedActions) });
-  await assert.rejects(engine.act(ada, { id: signedItem.id, actionId: "complete", via: "panel" }), /integrity verification failed/);
+  await assert.rejects(
+    engine.act(ada, { id: signedItem.id, actionId: "complete", via: "panel" }),
+    /integrity verification failed/,
+  );
 
   // Finding 2: requiresDetailReview enforced across ALL via surfaces AND auto-triggered by effect.outsideOrg & facts.reachesExternal!
-  const extEffect = (await engine.createItem(ada, {
-    kind: "notifications.notice", title: "External send", level: "P1", decision: true,
-    effect: { canUndo: false, outsideOrg: true },
-    actions: [{ id: "confirm", label: "Confirm", capability: "notifications.attention.act", fingerprint: "fp", primary: true }],
-  })).items[0];
+  const extEffect = (
+    await engine.createItem(ada, {
+      kind: "notifications.notice",
+      title: "External send",
+      level: "P1",
+      decision: true,
+      effect: { canUndo: false, outsideOrg: true },
+      actions: [
+        {
+          id: "confirm",
+          label: "Confirm",
+          capability: "notifications.attention.act",
+          fingerprint: "fp",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
   assert.equal(extEffect.requiresDetailReview, true);
   for (const via of ["card", "panel", "bell", "push", "app"] as const) {
     await assert.rejects(engine.act(ada, { id: extEffect.id, actionId: "confirm", via }), /Open the details panel/);
   }
-  const extFacts = (await engine.createItem(ada, {
-    kind: "notifications.notice", title: "External recipients", level: "P1", decision: true,
-    facts: { kind: "request", summaryLines: ["Shares externally"], reachesExternal: true, outsideRecipients: ["outsider@example.com"] },
-    actions: [{ id: "confirm", label: "Confirm", capability: "notifications.attention.act", fingerprint: "fp", primary: true }],
-  })).items[0];
+  const extFacts = (
+    await engine.createItem(ada, {
+      kind: "notifications.notice",
+      title: "External recipients",
+      level: "P1",
+      decision: true,
+      facts: {
+        kind: "request",
+        summaryLines: ["Shares externally"],
+        reachesExternal: true,
+        outsideRecipients: ["outsider@example.com"],
+      },
+      actions: [
+        {
+          id: "confirm",
+          label: "Confirm",
+          capability: "notifications.attention.act",
+          fingerprint: "fp",
+          primary: true,
+        },
+      ],
+    })
+  ).items[0];
   assert.equal(extFacts.requiresDetailReview, true);
   // Safe actions (decline/discard) are NOT blocked before open; confirming IS allowed once open() is called!
   await engine.open(ada, extEffect.id);
@@ -752,38 +1168,90 @@ test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification
   await assert.rejects(engine.dismiss(ada, { id: extEffect.id }), /already decided/);
 
   // Finding 3: Unsafe URLs rejected on createItem & stripped on hydration!
-  for (const bad of ["javascript:alert(1)", "  JaVaScRiPt:alert(1)", "java\tscript:alert(1)", "data:text/html,<script>1</script>", "vbscript:x", "//evil.example/x"]) {
-    await assert.rejects(engine.createItem(ada, { kind: "notifications.notice", title: "XSS link", link: bad }), /relative path, hash route, or http/);
-    await assert.rejects(engine.createItem(ada, { kind: "notifications.notice", title: "XSS ev", evidence: [{ label: "Click", link: bad }] }), /relative path, hash route, or http/);
-    await assert.rejects(engine.createItem(ada, { kind: "notifications.notice", title: "XSS 2nd", secondLevelLinks: [{ kind: "other", label: "Go", href: bad }] }), /relative path, hash route, or http/);
+  for (const bad of [
+    "javascript:alert(1)",
+    "  JaVaScRiPt:alert(1)",
+    "java\tscript:alert(1)",
+    "data:text/html,<script>1</script>",
+    "vbscript:x",
+    "//evil.example/x",
+  ]) {
+    await assert.rejects(
+      engine.createItem(ada, { kind: "notifications.notice", title: "XSS link", link: bad }),
+      /relative path, hash route, or http/,
+    );
+    await assert.rejects(
+      engine.createItem(ada, {
+        kind: "notifications.notice",
+        title: "XSS ev",
+        evidence: [{ label: "Click", link: bad }],
+      }),
+      /relative path, hash route, or http/,
+    );
+    await assert.rejects(
+      engine.createItem(ada, {
+        kind: "notifications.notice",
+        title: "XSS 2nd",
+        secondLevelLinks: [{ kind: "other", label: "Go", href: bad }],
+      }),
+      /relative path, hash route, or http/,
+    );
   }
 
   // Finding 4: Agents, service accounts, guests, and delegated apps without administer are blocked!
-  const adaAgent: ExecutionContext = { ...ada, actor: { ...ada.actor, agent: { id: "agent-ada", name: "Ada's agent" } } };
+  const adaAgent: ExecutionContext = {
+    ...ada,
+    actor: { ...ada.actor, agent: { id: "agent-ada", name: "Ada's agent" } },
+  };
   const svcActor: ExecutionContext = { ...ada, actor: { id: "svc-1", name: "Import bot", kind: "service" } };
   const guestActor: ExecutionContext = { ...ada, role: "guest" };
   const delegatedAdminNoPriv: ExecutionContext = { ...admin, delegation: { grant: "g1", client: "c1", name: "App" } };
   await assert.rejects(engine.open(adaAgent, extFacts.id), /not an agent or service account/);
-  await assert.rejects(engine.act(adaAgent, { id: extFacts.id, actionId: "confirm", via: "app" }), /not an agent or service account/);
-  await assert.rejects(engine.snooze(svcActor, { id: extFacts.id, until: clock.now + 60_000 }), /not an agent or service account/);
+  await assert.rejects(
+    engine.act(adaAgent, { id: extFacts.id, actionId: "confirm", via: "app" }),
+    /not an agent or service account/,
+  );
+  await assert.rejects(
+    engine.snooze(svcActor, { id: extFacts.id, until: clock.now + 60_000 }),
+    /not an agent or service account/,
+  );
   await assert.rejects(engine.dismiss(svcActor, { id: extFacts.id }), /not an agent or service account/);
   await assert.rejects(engine.muteKind(adaAgent, { kind: "notifications.notice" }), /not an agent or service account/);
-  await assert.rejects(engine.createItem(guestActor, { kind: "notifications.notice", title: "Guest spam" }), /Guests may not create/);
+  await assert.rejects(
+    engine.createItem(guestActor, { kind: "notifications.notice", title: "Guest spam" }),
+    /Guests may not create/,
+  );
   await assert.rejects(engine.metrics(delegatedAdminNoPriv, {}), /not granted permission to administer/);
   await assert.rejects(engine.capAlerts(delegatedAdminNoPriv, {}), /not granted permission to administer/);
-  await assert.rejects(engine.createItem(delegatedAdminNoPriv, { recipients: ["ada"], kind: "notifications.notice", title: "No admin" }), /Only organization administrators/);
+  await assert.rejects(
+    engine.createItem(delegatedAdminNoPriv, { recipients: ["ada"], kind: "notifications.notice", title: "No admin" }),
+    /Only organization administrators/,
+  );
 
   // Finding 6 & 7: Ping-pong prevention (onBehalfOfUserId P0 never re-escalates) + non-P0 expiry sweep!
   delegateByUser.set("ada", "bob");
   delegateByUser.set("bob", "ada");
-  const pingPongP0 = (await engine.createItem(admin, {
-    recipients: ["ada"], kind: "admin.incident.open", title: "Ping-pong guard", level: "P0", decision: true,
-    actions: [{ id: "ack", label: "Ack", capability: "notifications.attention.act", fingerprint: "fp", primary: true }],
-  })).items[0];
+  const pingPongP0 = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "admin.incident.open",
+      title: "Ping-pong guard",
+      level: "P0",
+      decision: true,
+      actions: [
+        { id: "ack", label: "Ack", capability: "notifications.attention.act", fingerprint: "fp", primary: true },
+      ],
+    })
+  ).items[0];
   // Also create a P2 item with a short expiry to verify Finding 7 non-P0 expiry sweep!
-  const expiringP2 = (await engine.createItem(ada, {
-    kind: "notifications.notice", title: "Short-lived P2", level: "P2", expiresAt: clock.now + 10 * 60_000,
-  })).items[0];
+  const expiringP2 = (
+    await engine.createItem(ada, {
+      kind: "notifications.notice",
+      title: "Short-lived P2",
+      level: "P2",
+      expiresAt: clock.now + 10 * 60_000,
+    })
+  ).items[0];
   clock.now += 31 * 60_000;
   const s1 = await engine.sweepEscalations("default");
   assert.equal(s1.expired, 1);
@@ -798,13 +1266,21 @@ test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification
   assert.equal(s3.repushed, 0);
   assert.equal(s3.escalatedToDelegate, 0);
   // Verify original item is not left starving candidates either.
-  assert.equal((await repository.listEscalationCandidates("default", clock.now, 500)).some((c) => c.id === pingPongP0.id), false);
+  assert.equal(
+    (await repository.listEscalationCandidates("default", clock.now, 500)).some((c) => c.id === pingPongP0.id),
+    false,
+  );
 
   // Finding 10 #3: Muted kind does NOT hide a P0 item from nextCard!
   await engine.muteKind(bob, { kind: "admin.incident.open" });
-  const urgentForBob = (await engine.createItem(admin, {
-    recipients: ["bob"], kind: "admin.incident.open", title: "Critical P0 despite mute", level: "P0",
-  })).items[0];
+  const urgentForBob = (
+    await engine.createItem(admin, {
+      recipients: ["bob"],
+      kind: "admin.incident.open",
+      title: "Critical P0 despite mute",
+      level: "P0",
+    })
+  ).items[0];
   const bobCard = await engine.nextCard(bob);
   assert.equal(bobCard.item?.level, "P0");
   assert.ok(bobCard.item?.id === urgentForBob.id || bobCard.item?.onBehalfOfUserId === "ada");
@@ -813,12 +1289,22 @@ test("Security regressions (Findings 1–4, 6–8, 10): action HMAC verification
 
 test("inbox-only decisions cannot be promoted to P0 or escalated by a kind override", async () => {
   const { clock, engine, service, configuration, delegateByUser } = await setup();
-  await configuration.change("notifications.attention.kindOverrides", "organization", { organization: "default" }, {
-    actor: "admin", expectedVersion: 0, value: ["notifications.request.pending:P0"],
-  });
+  await configuration.change(
+    "notifications.attention.kindOverrides",
+    "organization",
+    { organization: "default" },
+    {
+      actor: "admin",
+      expectedVersion: 0,
+      value: ["notifications.request.pending:P0"],
+    },
+  );
   delegateByUser.set("ada", "bob");
   await service.notify(as("bob"), {
-    app: "requests", category: "request", recipients: ["ada"], key: "definition",
+    app: "requests",
+    category: "request",
+    recipients: ["ada"],
+    key: "definition",
     title: { id: "notifications.attention.custom", params: { text: "Definition review" } },
     attention: { kind: "notifications.request.pending", decision: true, inboxOnly: true, actions: [] },
   });
@@ -837,52 +1323,138 @@ test("what stands beside a notice is written for each recipient, and again for w
   languages.set("grace", "zh-CN");
   languages.set("bob", "zh-CN");
   const text = (value: string) => ({ id: "notifications.attention.handover.title", params: { title: value } });
-  const notice = (key: string, recipients: string[], levelReason?: string | ReturnType<typeof text>) => service.notify(as("carol"), {
-    app: "notifications", category: "review", recipients, key, title: text(key),
-    attention: {
-      kind: "notifications.notice", level: "P1", decision: true, ...(levelReason && { levelReason }), account: text("draft"),
-      actions: [{ id: "accept", label: text("option"), capability: "notifications.attention.act", fingerprint: "pending" }],
-      facts: { kind: "document", summaryLines: [text("fact"), "As given"] },
-      effect: { summary: text("effect"), canUndo: false },
-      secondLevelLinks: [{ kind: "other", label: text("link"), href: "/#/admin" }],
-    },
-  });
+  const notice = (key: string, recipients: string[], levelReason?: string | ReturnType<typeof text>) =>
+    service.notify(as("carol"), {
+      app: "notifications",
+      category: "review",
+      recipients,
+      key,
+      title: text(key),
+      attention: {
+        kind: "notifications.notice",
+        level: "P1",
+        decision: true,
+        ...(levelReason && { levelReason }),
+        account: text("draft"),
+        actions: [
+          { id: "accept", label: text("option"), capability: "notifications.attention.act", fingerprint: "pending" },
+        ],
+        facts: { kind: "document", summaryLines: [text("fact"), "As given"] },
+        effect: { summary: text("effect"), canUndo: false },
+        secondLevelLinks: [{ kind: "other", label: text("link"), href: "/#/admin" }],
+      },
+    });
   const [ada, grace, bob] = [as("ada"), as("grace"), as("bob")];
   const only = async (context: ReturnType<typeof as>, title: RegExp) => {
     const found = (await engine.list(context, { status: "todo" })).items.filter((item) => title.test(item.title));
     assert.equal(found.length, 1);
     return found[0];
   };
-  const words = ({ levelReason, account, actions, facts, effect, secondLevelLinks }: Awaited<ReturnType<typeof only>>) =>
-    [levelReason, account, actions[0].label, ...facts!.summaryLines, effect?.summary, secondLevelLinks[0].label];
+  const words = ({
+    levelReason,
+    account,
+    actions,
+    facts,
+    effect,
+    secondLevelLinks,
+  }: Awaited<ReturnType<typeof only>>) => [
+    levelReason,
+    account,
+    actions[0].label,
+    ...facts!.summaryLines,
+    effect?.summary,
+    secondLevelLinks[0].label,
+  ];
 
   await notice("both", ["ada", "grace"], text("reason"));
-  assert.deepEqual(words(await only(ada, /both/)),
-    ["Handed over: reason", "Handed over: draft", "Handed over: option", "Handed over: fact", "As given", "Handed over: effect", "Handed over: link"]);
-  assert.deepEqual(words(await only(grace, /both/)), ["已转交：reason", "已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
+  assert.deepEqual(words(await only(ada, /both/)), [
+    "Handed over: reason",
+    "Handed over: draft",
+    "Handed over: option",
+    "Handed over: fact",
+    "As given",
+    "Handed over: effect",
+    "Handed over: link",
+  ]);
+  assert.deepEqual(words(await only(grace, /both/)), [
+    "已转交：reason",
+    "已转交：draft",
+    "已转交：option",
+    "已转交：fact",
+    "As given",
+    "已转交：effect",
+    "已转交：link",
+  ]);
 
   // Handed over with a note: whoever takes it reads who gave it in their own language, by the name the directory has.
-  await engine.act(ada, { id: (await only(ada, /both/)).id, actionId: "hand_over", via: "panel", delegateUserId: "bob", note: "Friday" });
+  await engine.act(ada, {
+    id: (await only(ada, /both/)).id,
+    actionId: "hand_over",
+    via: "panel",
+    delegateUserId: "bob",
+    note: "Friday",
+  });
   const taken = await only(bob, /both/);
   assert.equal(taken.levelReason, "由ADA转交给你：Friday");
   // What Ada read in English was a message: Bob reads all of it in Chinese, and what was given as text as it was given.
-  assert.deepEqual(words(taken).slice(1), ["已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
+  assert.deepEqual(words(taken).slice(1), [
+    "已转交：draft",
+    "已转交：option",
+    "已转交：fact",
+    "As given",
+    "已转交：effect",
+    "已转交：link",
+  ]);
 
   // Out of office: the reason follows to the colleague who covers, in that colleague's language.
   delegateByUser.set("ada", "bob");
-  availabilityByUser.set("ada", { free: false, inMeeting: false, inFocusTime: false, outOfOffice: true, withinWorkingHours: true, timeZone: "UTC" });
+  availabilityByUser.set("ada", {
+    free: false,
+    inMeeting: false,
+    inFocusTime: false,
+    outOfOffice: true,
+    withinWorkingHours: true,
+    timeZone: "UTC",
+  });
   await notice("away", ["ada"], text("late"));
-  assert.deepEqual(words(await only(bob, /away/)), ["你正在代替一位不在办公室的同事处理。已转交：late", "已转交：draft", "已转交：option", "已转交：fact", "As given", "已转交：effect", "已转交：link"]);
+  assert.deepEqual(words(await only(bob, /away/)), [
+    "你正在代替一位不在办公室的同事处理。已转交：late",
+    "已转交：draft",
+    "已转交：option",
+    "已转交：fact",
+    "As given",
+    "已转交：effect",
+    "已转交：link",
+  ]);
   await notice("quiet", ["ada"]);
   assert.equal((await only(bob, /quiet/)).levelReason, "你正在代替一位不在办公室的同事处理。");
 
-  await assert.rejects(service.notify(ada, { app: "notifications", category: "review", recipients: ["grace"], key: "none", title: text("none"), attention: { kind: "notifications.notice", account: { id: "notifications.no.such" } } }), /is in no catalog/);
+  await assert.rejects(
+    service.notify(ada, {
+      app: "notifications",
+      category: "review",
+      recipients: ["grace"],
+      key: "none",
+      title: text("none"),
+      attention: { kind: "notifications.notice", account: { id: "notifications.no.such" } },
+    }),
+    /is in no catalog/,
+  );
 });
 
 test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push suppression, scheduled digest sweep, delegated attention admin, whoCan incident escalation, and per-kind overrides", async () => {
   const {
-    clock, engine, service, repository, tasks, taskRepo, configuration,
-    availabilityByUser, delegatedAttentionAdmins, whoCanByPrivilege, setEmergencyStop,
+    clock,
+    engine,
+    service,
+    repository,
+    tasks,
+    taskRepo,
+    configuration,
+    availabilityByUser,
+    delegatedAttentionAdmins,
+    whoCanByPrivilege,
+    setEmergencyStop,
   } = await setup();
   const admin = as("admin", "admin");
   const ada = as("ada");
@@ -895,30 +1467,67 @@ test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push
 
   // Outside working hours: P0 does NOT interrupt card or escalate when allowP0OutsideHours is false.
   availabilityByUser.set("ada", {
-    free: false, busyReason: "quiet_hours", inMeeting: false, inFocusTime: false, outOfOffice: false, withinWorkingHours: false, timeZone: "UTC",
+    free: false,
+    busyReason: "quiet_hours",
+    inMeeting: false,
+    inFocusTime: false,
+    outOfOffice: false,
+    withinWorkingHours: false,
+    timeZone: "UTC",
   });
-  const afterHoursP0 = (await engine.createItem(admin, {
-    recipients: ["ada"], kind: "admin.incident.open", title: "Midnight outage", level: "P0", decision: true,
-    actions: [{ id: "ack", label: "Ack", capability: "notifications.attention.act", fingerprint: "fp-mid", primary: true }],
-  })).items[0];
-  assert.equal((await engine.nextCard(ada)).item, undefined, "P0 must wait outside working hours when allowP0OutsideHours is false");
+  const afterHoursP0 = (
+    await engine.createItem(admin, {
+      recipients: ["ada"],
+      kind: "admin.incident.open",
+      title: "Midnight outage",
+      level: "P0",
+      decision: true,
+      actions: [
+        { id: "ack", label: "Ack", capability: "notifications.attention.act", fingerprint: "fp-mid", primary: true },
+      ],
+    })
+  ).items[0];
+  assert.equal(
+    (await engine.nextCard(ada)).item,
+    undefined,
+    "P0 must wait outside working hours when allowP0OutsideHours is false",
+  );
   clock.now += 40 * 60_000;
-  assert.equal((await engine.sweepEscalations("default")).repushed, 0, "P0 must not escalate outside working hours when allowP0OutsideHours is false");
+  assert.equal(
+    (await engine.sweepEscalations("default")).repushed,
+    0,
+    "P0 must not escalate outside working hours when allowP0OutsideHours is false",
+  );
 
   // Opt-in to allowP0OutsideHours = true -> P0 immediately surfaces outside working hours!
   const optedIn = await engine.updatePreferences(ada, { allowP0OutsideHours: true });
   assert.equal(optedIn.allowP0OutsideHours, true);
-  assert.equal((await engine.nextCard(ada)).item?.id, afterHoursP0.id, "P0 must surface outside hours after explicit opt-in");
+  assert.equal(
+    (await engine.nextCard(ada)).item?.id,
+    afterHoursP0.id,
+    "P0 must surface outside hours after explicit opt-in",
+  );
   await engine.dismiss(ada, { id: afterHoursP0.id });
   availabilityByUser.delete("ada");
 
   // 2. P3 items suppress phone push (suppressPush === true).
   await repository.putDevice({
-    id: "dev-ada", workspace: "default", user: "ada", service: "apns", token: "tok-1", appId: "app.ow", name: "Ada Phone",
-    createdAt: clock.now, seenAt: clock.now,
+    id: "dev-ada",
+    workspace: "default",
+    user: "ada",
+    service: "apns",
+    token: "tok-1",
+    appId: "app.ow",
+    name: "Ada Phone",
+    createdAt: clock.now,
+    seenAt: clock.now,
   });
   await service.notify(admin, {
-    recipients: ["ada"], includeActor: true, app: "notifications", category: "notice", key: "f1-p3-silent",
+    recipients: ["ada"],
+    includeActor: true,
+    app: "notifications",
+    category: "notice",
+    key: "f1-p3-silent",
     title: { id: "notifications.attention.custom", params: { text: "Quiet P3 update" } },
     attention: { kind: "notifications.notice", level: "P3", decision: false },
   });
@@ -926,7 +1535,11 @@ test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push
   const pushDetailsAfterP3 = await Promise.all(pushTasksAfterP3.map((t) => taskRepo.get(t.id)));
   const p3Item = (await engine.list(ada, { level: "P3" })).items.find((i) => i.title === "Quiet P3 update");
   assert.ok(p3Item);
-  assert.equal(pushDetailsAfterP3.some((t) => (t?.input as { notification?: string } | undefined)?.notification === p3Item.id), false, "P3 item MUST suppress push");
+  assert.equal(
+    pushDetailsAfterP3.some((t) => (t?.input as { notification?: string } | undefined)?.notification === p3Item.id),
+    false,
+    "P3 item MUST suppress push",
+  );
 
   // 3. Scheduled automatic digest sweep: skipped under Emergency Stop, fires once per local HH:MM slot (idempotent)!
   await engine.updatePreferences(ada, { digestTimes: ["17:00"] });
@@ -954,9 +1567,19 @@ test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push
   // 5. K.6 2nd-step escalation for system-originated admin.incident routes via ADMIN_PRIVILEGES.whoCan(workspace, requiredPrivilege)!
   clock.now = Date.UTC(2026, 10, 24, 10, 0, 0);
   whoCanByPrivilege.set("mail.policy.manage", ["ada", "carol"]);
-  const sysCtx: ExecutionContext = { workspace: "default", actor: { id: "system", name: "System", kind: "system" }, scopes: [], channel: "automation", requestId: randomUUID() };
+  const sysCtx: ExecutionContext = {
+    workspace: "default",
+    actor: { id: "system", name: "System", kind: "system" },
+    scopes: [],
+    channel: "automation",
+    requestId: randomUUID(),
+  };
   await service.notify(sysCtx, {
-    recipients: ["ada"], includeActor: true, app: "admin", category: "alert", key: "sys-inc-mail-1",
+    recipients: ["ada"],
+    includeActor: true,
+    app: "admin",
+    category: "alert",
+    key: "sys-inc-mail-1",
     title: { id: "notifications.digest.title", params: { count: 1 } },
     body: { id: "notifications.digest.body", params: { summary: "Mail outage", privilege: "mail.policy.manage" } },
     attention: { kind: "admin.incident.open", level: "P0", decision: true },
@@ -966,13 +1589,24 @@ test("F1 regressions: (allowP0OutsideHours default false + opt-in true), P3 push
   clock.now += 31 * 60_000;
   assert.equal((await engine.sweepEscalations("default")).escalatedToDelegate, 1);
   const carolItems = await engine.list(carol, { status: "todo" });
-  assert.ok(carolItems.items.some((item) => item.onBehalfOfUserId === "ada" && item.level === "P0"), "2nd-step escalation must route to whoCan holder Carol");
+  assert.ok(
+    carolItems.items.some((item) => item.onBehalfOfUserId === "ada" && item.level === "P0"),
+    "2nd-step escalation must route to whoCan holder Carol",
+  );
 
   // 6. Per-kind priority override (`notifications.attention.kindOverrides`) applies live!
-  await configuration.change("notifications.attention.kindOverrides", "organization", { organization: "default" }, {
-    actor: "admin", expectedVersion: 0, value: ["notifications.notice:P3"],
-  });
-  const overridden = (await engine.createItem(ada, { kind: "notifications.notice", title: "Org-downgraded notice" })).items[0];
+  await configuration.change(
+    "notifications.attention.kindOverrides",
+    "organization",
+    { organization: "default" },
+    {
+      actor: "admin",
+      expectedVersion: 0,
+      value: ["notifications.notice:P3"],
+    },
+  );
+  const overridden = (await engine.createItem(ada, { kind: "notifications.notice", title: "Org-downgraded notice" }))
+    .items[0];
   assert.equal(overridden.baseLevel, "P3");
   assert.equal(overridden.level, "P3");
 });
@@ -993,32 +1627,54 @@ test("the day's summary counts the caller's own arrivals in their time zone and 
   await engine.createItem(ada, { kind: "notifications.notice", title: "Waits", level: "P2" });
   const pushed = (await engine.createItem(ada, { kind: "todos.task.due", title: "Pushed", level: "P1" })).items[0];
   await repository.putDelivery({ notification: pushed.id, device: "phone", state: "sent", at: clock.now });
-  const mailed = (await engine.createItem(ada, { kind: "notifications.notice", title: "Mailed", level: "P2" })).items[0];
+  const mailed = (await engine.createItem(ada, { kind: "notifications.notice", title: "Mailed", level: "P2" }))
+    .items[0];
   await repository.putDelivery({ notification: mailed.id, device: "mail", state: "sent", at: clock.now });
-  const lost = (await engine.createItem(ada, { kind: "notifications.notice", title: "Not taken", level: "P2" })).items[0];
+  const lost = (await engine.createItem(ada, { kind: "notifications.notice", title: "Not taken", level: "P2" }))
+    .items[0];
   await repository.putDelivery({ notification: lost.id, device: "phone", state: "failed", at: clock.now });
   // A card put off for later interrupted all the same.
-  const snoozed = (await engine.createItem(ada, { kind: "notifications.notice", title: "Later", level: "P2" })).items[0];
+  const snoozed = (await engine.createItem(ada, { kind: "notifications.notice", title: "Later", level: "P2" }))
+    .items[0];
   await engine.present(ada, snoozed.id);
   clock.now += 60_000;
   await engine.snooze(ada, { id: snoozed.id, until: clock.now + 3_600_000 });
   // Someone else's day is their own.
   await engine.createItem(as("bob"), { kind: "notifications.notice", title: "Bob's", level: "P2" });
-  await service.notify(as("bob"), { app: "todos", category: "due", key: "t1", recipients: ["ada"], title: { id: "notifications.test.title" }, urgency: "normal" });
+  await service.notify(as("bob"), {
+    app: "todos",
+    category: "due",
+    key: "t1",
+    recipients: ["ada"],
+    title: { id: "notifications.test.title" },
+    urgency: "normal",
+  });
 
   const day = await engine.summary(ada);
   assert.equal(day.date, "2026-11-24");
   assert.equal(day.timeZone, "Asia/Shanghai");
   assert.deepEqual([day.total, day.interrupted, day.quiet], [7, 3, 4]);
   assert.equal(day.hours.length, 24);
-  assert.deepEqual(day.hours.filter((hour) => hour.interrupted + hour.quiet > 0), [{ hour: 0, interrupted: 1, quiet: 0 }, { hour: 9, interrupted: 2, quiet: 4 }]);
-  assert.deepEqual(day.apps, [{ app: "notifications", interrupted: 2, quiet: 3 }, { app: "todos", interrupted: 1, quiet: 1 }]);
+  assert.deepEqual(
+    day.hours.filter((hour) => hour.interrupted + hour.quiet > 0),
+    [
+      { hour: 0, interrupted: 1, quiet: 0 },
+      { hour: 9, interrupted: 2, quiet: 4 },
+    ],
+  );
+  assert.deepEqual(day.apps, [
+    { app: "notifications", interrupted: 2, quiet: 3 },
+    { app: "todos", interrupted: 1, quiet: 1 },
+  ]);
   assert.deepEqual([(await engine.summary(as("bob"))).total, (await engine.summary(as("bob"))).interrupted], [1, 0]);
 
   // Nothing yet on the next day.
   clock.now = Date.UTC(2026, 10, 24, 16, 0);
   const next = await engine.summary(ada);
-  assert.deepEqual([next.date, next.total, next.interrupted, next.quiet, next.apps, next.suggestion], ["2026-11-25", 0, 0, 0, [], undefined]);
+  assert.deepEqual(
+    [next.date, next.total, next.interrupted, next.quiet, next.apps, next.suggestion],
+    ["2026-11-25", 0, 0, 0, [], undefined],
+  );
 });
 
 test("the day's summary suggests silence for one kind that interrupts and is left alone, never for a decision", async () => {
@@ -1040,7 +1696,12 @@ test("the day's summary suggests silence for one kind that interrupts and is lef
   await engine.dismiss(ada, { id: waved.id });
   const opened = await show("notifications.notice", "P2");
   await engine.open(ada, opened.id);
-  assert.deepEqual((await engine.summary(ada)).suggestion, { kind: "notifications.notice", app: "notifications", interrupted: 4, ignored: 3 });
+  assert.deepEqual((await engine.summary(ada)).suggestion, {
+    kind: "notifications.notice",
+    app: "notifications",
+    interrupted: 4,
+    ignored: 3,
+  });
 
   // Taken up, it is not suggested again. Taken back, it is.
   await engine.muteKind(ada, { kind: "notifications.notice" });

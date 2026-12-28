@@ -64,13 +64,7 @@ export const feedbackOutputKinds = [
 ] as const;
 export type FeedbackOutputKind = (typeof feedbackOutputKinds)[number];
 
-export const implicitFeedbackSignals = [
-  "copied",
-  "inserted",
-  "regenerated",
-  "re_asked",
-  "abandoned",
-] as const;
+export const implicitFeedbackSignals = ["copied", "inserted", "regenerated", "re_asked", "abandoned"] as const;
 export type ImplicitFeedbackSignal = (typeof implicitFeedbackSignals)[number];
 
 export const feedbackSignalWeights = ["low", "medium", "high"] as const;
@@ -346,7 +340,18 @@ export const feedbackRequestTargetKindSchema: JsonSchema = {
 
 export const feedbackRecordSchema: JsonSchema = {
   type: "object",
-  required: ["id", "workspace", "outputId", "outputKind", "level", "channel", "reasons", "knowledgeSources", "evalCandidateState", "createdAt"],
+  required: [
+    "id",
+    "workspace",
+    "outputId",
+    "outputKind",
+    "level",
+    "channel",
+    "reasons",
+    "knowledgeSources",
+    "evalCandidateState",
+    "createdAt",
+  ],
   properties: {
     id: { type: "string" },
     workspace: { type: "string" },
@@ -392,8 +397,21 @@ export const feedbackRecordSchema: JsonSchema = {
 export const feedbackRequestSchema: JsonSchema = {
   type: "object",
   required: [
-    "id", "workspace", "status", "askerLabel", "createdBy", "targetKind", "targetId", "targetLabel",
-    "targetDepartments", "targetGroups", "startsAt", "endsAt", "maxPerPerson", "createdAt", "updatedAt",
+    "id",
+    "workspace",
+    "status",
+    "askerLabel",
+    "createdBy",
+    "targetKind",
+    "targetId",
+    "targetLabel",
+    "targetDepartments",
+    "targetGroups",
+    "startsAt",
+    "endsAt",
+    "maxPerPerson",
+    "createdAt",
+    "updatedAt",
   ],
   properties: {
     id: { type: "string" },
@@ -419,7 +437,19 @@ export const feedbackRequestSchema: JsonSchema = {
 
 export const feedbackStatsBucketSchema: JsonSchema = {
   type: "object",
-  required: ["key", "label", "suppressed", "headcount", "minimumGroupSize", "totalCount", "goodCount", "badCount", "problemCount", "badRate", "mainReasons"],
+  required: [
+    "key",
+    "label",
+    "suppressed",
+    "headcount",
+    "minimumGroupSize",
+    "totalCount",
+    "goodCount",
+    "badCount",
+    "problemCount",
+    "badRate",
+    "mainReasons",
+  ],
   properties: {
     key: { type: "string" },
     label: { type: "string" },
@@ -483,7 +513,8 @@ export const aiFeedbackEvents: readonly EventDefinition[] = [
     type: "copilot.feedback.submitted",
     version: 1,
     resource: FEEDBACK_RESOURCE,
-    description: "Explicit feedback (Good, Bad, or Problem) was submitted on an AI output across the page, MCP, CLI, Flows, external chat platforms, or AG-UI. Carries only aggregate-safe identifiers and structured reasons, never uncaptured content.",
+    description:
+      "Explicit feedback (Good, Bad, or Problem) was submitted on an AI output across the page, MCP, CLI, Flows, external chat platforms, or AG-UI. Carries only aggregate-safe identifiers and structured reasons, never uncaptured content.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -495,7 +526,11 @@ export const aiFeedbackEvents: readonly EventDefinition[] = [
         verdict: feedbackVerdictSchema,
         level: { type: "integer", enum: [...feedbackLevels], description: "Feedback taxonomy level (0-3)." },
         channel: feedbackChannelSchema,
-        reasons: { type: "array", items: feedbackReasonSchema, description: "Optional structured reasons supplied with bad or problem verdicts." },
+        reasons: {
+          type: "array",
+          items: feedbackReasonSchema,
+          description: "Optional structured reasons supplied with bad or problem verdicts.",
+        },
         useId: { type: "string", description: "Resolved model use identifier, if recorded." },
         taskId: { type: "string", description: "Resolved AI task identifier, if recorded." },
         skillId: { type: "string", description: "Resolved skill identifier, if recorded." },
@@ -508,20 +543,40 @@ export const aiFeedbackEvents: readonly EventDefinition[] = [
     type: "copilot.feedbackRequest.started",
     version: 1,
     resource: FEEDBACK_REQUEST_RESOURCE,
-    description: "An administrator started a scoped, time-boxed Level 3 feedback request for a feature, task, skill, or release rollout.",
+    description:
+      "An administrator started a scoped, time-boxed Level 3 feedback request for a feature, task, skill, or release rollout.",
     data: {
       type: "object",
       additionalProperties: false,
-      required: ["requestId", "askerLabel", "targetKind", "targetId", "targetLabel", "startsAt", "endsAt", "maxPerPerson"],
+      required: [
+        "requestId",
+        "askerLabel",
+        "targetKind",
+        "targetId",
+        "targetLabel",
+        "startsAt",
+        "endsAt",
+        "maxPerPerson",
+      ],
       properties: {
         requestId: { type: "string", description: "Unique feedback request identifier." },
-        askerLabel: { type: "string", description: "Display label of who is asking for feedback (for example IT or Operations)." },
+        askerLabel: {
+          type: "string",
+          description: "Display label of who is asking for feedback (for example IT or Operations).",
+        },
         targetKind: feedbackRequestTargetKindSchema,
-        targetId: { type: "string", description: "Identifier of the targeted feature, task, skill, or release rollout." },
+        targetId: {
+          type: "string",
+          description: "Identifier of the targeted feature, task, skill, or release rollout.",
+        },
         targetLabel: { type: "string", description: "Human-readable name of the targeted AI capability or rollout." },
         startsAt: { type: "number", description: "Unix ms when the request begins." },
         endsAt: { type: "number", description: "Unix ms when the request automatically ends." },
-        maxPerPerson: { type: "integer", minimum: 1, description: "Maximum prompts shown per person for this request." },
+        maxPerPerson: {
+          type: "integer",
+          minimum: 1,
+          description: "Maximum prompts shown per person for this request.",
+        },
       },
     },
   },
@@ -529,7 +584,8 @@ export const aiFeedbackEvents: readonly EventDefinition[] = [
     type: "copilot.feedbackRequest.ended",
     version: 1,
     resource: FEEDBACK_REQUEST_RESOURCE,
-    description: "A targeted Level 3 feedback request stopped early by administrator action or automatically reached its end time.",
+    description:
+      "A targeted Level 3 feedback request stopped early by administrator action or automatically reached its end time.",
     data: {
       type: "object",
       additionalProperties: false,
@@ -537,8 +593,15 @@ export const aiFeedbackEvents: readonly EventDefinition[] = [
       properties: {
         requestId: { type: "string", description: "Unique feedback request identifier." },
         targetKind: feedbackRequestTargetKindSchema,
-        targetId: { type: "string", description: "Identifier of the targeted feature, task, skill, or release rollout." },
-        reason: { type: "string", enum: ["stopped", "expired"], description: "Whether the request was manually stopped or reached endsAt." },
+        targetId: {
+          type: "string",
+          description: "Identifier of the targeted feature, task, skill, or release rollout.",
+        },
+        reason: {
+          type: "string",
+          enum: ["stopped", "expired"],
+          description: "Whether the request was manually stopped or reached endsAt.",
+        },
         endedAt: { type: "number", description: "Unix ms when the request ended." },
       },
     },

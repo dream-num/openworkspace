@@ -4,7 +4,10 @@ import { startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("pinning changes only my tabs for this project and keeps the active page open", async ({ page, projects }, info) => {
+test("pinning changes only my tabs for this project and keeps the active page open", async ({
+  page,
+  projects,
+}, info) => {
   const project = await projects.create("Aurora release");
   const other = await projects.create("Autumn showcase");
   const path = "/#/projects/p/" + project.id;

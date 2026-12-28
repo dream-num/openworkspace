@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "新規リクエスト",
   "projects.pulse.linked": "リンク済みタスク",
   "projects.pulse.structure": "プロジェクトレイアウトを再利用",
-  "projects.pulse.structureHelp": "ステージ、フィールド定義、ビューレイアウト、マイルストーンをコピーします。メンバー、ファイル、承認、フィルター、コメント、タスクは元のプロジェクトに残ります。",
+  "projects.pulse.structureHelp":
+    "ステージ、フィールド定義、ビューレイアウト、マイルストーンをコピーします。メンバー、ファイル、承認、フィルター、コメント、タスクは元のプロジェクトに残ります。",
   "projects.pulse.relative": "終了日に合わせてマイルストーンを移動",
   "projects.pulse.blank": "白紙から開始",
   "projects.pulse.select": "プロジェクトを選択",
@@ -29,7 +30,8 @@ export default {
   "projects.pulse.unique": "この選択範囲では各タスクを1回だけカウントします。予定時間には未予定の作業は含まれません。",
   "projects.pulse.scope": "このグループのプロジェクト",
   "projects.pulse.link": "チーム概要",
-  "projects.pulse.shared": "このプロジェクトと表示可能な依存プロジェクトが含まれます。このリンクを共有しても既存の権限は維持されます。",
+  "projects.pulse.shared":
+    "このプロジェクトと表示可能な依存プロジェクトが含まれます。このリンクを共有しても既存の権限は維持されます。",
   "projects.pulse.copy": "リンクをコピー",
   "projects.pulse.copied": "リンクをコピーしました",
   "projects.pulse.downstream": "依存タスク",
@@ -41,7 +43,8 @@ export default {
   "projects.pulse.search": "これらのプロジェクト内を検索",
   "projects.pulse.projects": "プロジェクト",
   "projects.pulse.details": "タスクを表示",
-  "projects.pulse.loadHelp": "重複する期間を含む、未完了タスクの予定時間の合計です。キャパシティの見積もりではありません。",
+  "projects.pulse.loadHelp":
+    "重複する期間を含む、未完了タスクの予定時間の合計です。キャパシティの見積もりではありません。",
   "projects.work.inWeek": "今後7日以内",
   "projects.work.today": "今日",
   "projects.work.link": "タスクのリンクをコピー",
@@ -62,14 +65,17 @@ export default {
   "projects.work.requiredFields": "移行時に必須",
   "projects.work.preview": "プレビュー",
   "projects.work.unsaved": "新しい変更があります。最新の値を確認してから再試行してください。",
-  "projects.work.pasteInvalid": "{row, number}行目、{column, number}列目を確認してください。変更は保存されませんでした。",
+  "projects.work.pasteInvalid":
+    "{row, number}行目、{column, number}列目を確認してください。変更は保存されませんでした。",
   "projects.collab.only": "公開済みの進捗のみ",
-  "projects.collab.teamHint": "グループのメンバーにはプロジェクトの編集権限が付与され、タスクを割り当てられるようになります。チャットとメールの利用は任意です。",
+  "projects.collab.teamHint":
+    "グループのメンバーにはプロジェクトの編集権限が付与され、タスクを割り当てられるようになります。チャットとメールの利用は任意です。",
   "projects.collab.team": "実行チーム",
   "projects.collab.direct": "直接参加するメンバーのみ",
   "projects.collab.room": "ディスカッションスペース",
   "projects.collab.choose": "スペースを選択",
-  "projects.collab.accessHint": "タスクの割り当て先となる編集者グループを選択してください。連携するスペースを選択しても、チャットにメンバーは追加されません。",
+  "projects.collab.accessHint":
+    "タスクの割り当て先となる編集者グループを選択してください。連携するスペースを選択しても、チャットにメンバーは追加されません。",
   "projects.collab.progress": "プロジェクトの進捗",
   "projects.collab.facts": "全 {total} 件中 {done} 件完了 · 未完了 {open} 件 · 期限超過 {late} 件",
   "projects.collab.waiting": "先行タスクの完了待ちは {count} 件です。",
@@ -84,7 +90,8 @@ export default {
   "projects.collab.auto": "秘書が自動整理 · 自分のみ表示",
   "projects.collab.since": "前回の共有後に {done} 件完了",
   "projects.collab.shared": "共有済みの進捗",
-  "projects.collab.audience": "入力した内容はプロジェクトの閲覧者全員に表示されます。チェックを入れたタスクはキューから削除されます。ディスカッションはチャットに残ります。",
+  "projects.collab.audience":
+    "入力した内容はプロジェクトの閲覧者全員に表示されます。チェックを入れたタスクはキューから削除されます。ディスカッションはチャットに残ります。",
   "projects.collab.assist": "AI で下書き",
   "projects.collab.publish": "確認して共有",
   "projects.collab.latest": "最新のみ表示",
@@ -92,9 +99,11 @@ export default {
   "projects.collab.submit": "進捗報告を提出",
   "projects.collab.withdraw": "進捗報告を取り下げる",
   "projects.collab.queued": "プロジェクトリーダーにレビューを依頼しました。まだ何も公開されていません。",
-  "projects.collab.noRoom": "アクセスできるディスカッションスペースがありません。このタスクのレビューは引き続き依頼できます。",
+  "projects.collab.noRoom":
+    "アクセスできるディスカッションスペースがありません。このタスクのレビューは引き続き依頼できます。",
   "projects.collab.history": "アクティビティ履歴",
-  "projects.collab.first": "最初の返信時に、{room} にタスクへのリンクが作成されます。スペース内の全員がディスカッションを閲覧できます。",
+  "projects.collab.first":
+    "最初の返信時に、{room} にタスクへのリンクが作成されます。スペース内の全員がディスカッションを閲覧できます。",
   "projects.collab.visible": "返信は {room} の全員に表示されます。",
   "projects.updates.compose": "進捗を共有",
   "projects.updates.noUpdates": "まだ進捗は共有されていません。",
@@ -119,7 +128,8 @@ export default {
   "projects.updates.flow": "Studio で無効な下書きを作成",
   "projects.updates.weekly": "週報の下書き",
   "projects.updates.suggest": "タスクを提案",
-  "projects.updates.sources": "AI は関連するグループの会話、抜粋、任意の会議のアクションを読み取ります。追加前にタイトルを確認してください。",
+  "projects.updates.sources":
+    "AI は関連するグループの会話、抜粋、任意の会議のアクションを読み取ります。追加前にタイトルを確認してください。",
   "projects.updates.minutes": "議事録のリンク（任意）",
   "projects.work.personal": "自分のみ",
   "projects.work.pasteError": "貼り付ける値と表示中のタスク行数を確認してください。",
@@ -247,7 +257,8 @@ export default {
   "projects.brief.resolves": "解決の報告あり",
   "projects.brief.reopens": "再開済み",
   "projects.brief.previous": "前回の更新",
-  "projects.team.visibility": "プロジェクトのアクセス権には予定の閲覧も含まれます。非公開のチャットとファイルには個別の権限が適用されます。",
+  "projects.team.visibility":
+    "プロジェクトのアクセス権には予定の閲覧も含まれます。非公開のチャットとファイルには個別の権限が適用されます。",
   "projects.summary.context": "情報源と議論",
   "projects.summary.records": "メンバーと関連記録",
   "projects.summary.booked": "今後 30 日間の予定会議は {count, number} 件",
@@ -464,14 +475,16 @@ export default {
   "projects.graph.latest": "現在のバージョン",
   "projects.graph.diff": "同じファイルの異なるバージョン",
   "projects.graph.same": "両プロジェクトで共通",
-  "projects.graph.empty": "一致する関連がありません。フィルタを変更するか、プロジェクトから情報源を関連付けてください。",
+  "projects.graph.empty":
+    "一致する関連がありません。フィルタを変更するか、プロジェクトから情報源を関連付けてください。",
   "projects.graph.error": "一部の情報源を確認できなかったため、結果は一部のみです。",
   "projects.graph.retry": "更新",
   "projects.graph.previous": "前へ",
   "projects.graph.next": "次へ",
   "projects.graph.count": "オブジェクト {count, number} 件",
   "projects.graph.ask": "秘書に尋ねる",
-  "projects.graph.why": "「{title}」と選択したプロジェクトとの関係を説明してください。元の記録を引用し、版を区別してください。",
+  "projects.graph.why":
+    "「{title}」と選択したプロジェクトとの関係を説明してください。元の記録を引用し、版を区別してください。",
   "projects.context.ask": "このプロジェクトについて質問",
   "projects.graph.current": "現在のプロジェクト",
   "projects.graph.compare": "比較",
@@ -524,9 +537,11 @@ export default {
   "projects.summary.channelCount": "関連付けた会議記録 {count, number} 件",
   "projects.summary.manageSchedule": "予定を管理",
   "projects.secretary.start": "秘書と計画を立てる",
-  "projects.secretary.prompt": "プロジェクトの立ち上げを手伝ってください。最初に目標を聞き、私が閲覧できる類似のアーカイブ済みプロジェクトを探してください。タイトル、参加者、準備リスト、役立つワークフローを提案してください。プロジェクトの作成や招待の前に提案を見せてください。",
+  "projects.secretary.prompt":
+    "プロジェクトの立ち上げを手伝ってください。最初に目標を聞き、私が閲覧できる類似のアーカイブ済みプロジェクトを探してください。タイトル、参加者、準備リスト、役立つワークフローを提案してください。プロジェクトの作成や招待の前に提案を見せてください。",
   "projects.secretary.workflow": "秘書に質問",
-  "projects.secretary.flowPrompt": "このプロジェクトのワークフローの計画を手伝ってください。トリガー、ステップ、受信者について質問し、参照と権限を確認してから Studio で無効な下書きを作成してください。有効化する前に確認させてください。",
+  "projects.secretary.flowPrompt":
+    "このプロジェクトのワークフローの計画を手伝ってください。トリガー、ステップ、受信者について質問し、参照と権限を確認してから Studio で無効な下書きを作成してください。有効化する前に確認させてください。",
   "projects.watchTarget": "通知のタイミング",
   "projects.watchChanges": "「{name}」の変更時",
   "projects.watchTime": "指定日時",
@@ -539,7 +554,8 @@ export default {
   "projects.month.today": "今日",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "予定の履歴",
-  "projects.schedule.scope": "現在閲覧できる予定を関連付けた時点から確認します。日付またはレポートや承認申請の提出時刻を選択してください。時刻はカレンダーに変更が記録された時刻です。この画面は読み取り専用です。",
+  "projects.schedule.scope":
+    "現在閲覧できる予定を関連付けた時点から確認します。日付またはレポートや承認申請の提出時刻を選択してください。時刻はカレンダーに変更が記録された時刻です。この画面は読み取り専用です。",
   "projects.schedule.day": "一日の終わり時点",
   "projects.schedule.moment": "レポートまたは承認申請の提出時",
   "projects.schedule.all": "すべての変更",
@@ -551,7 +567,8 @@ export default {
   "projects.schedule.unavailable": "閲覧可能な履歴はありません。ナレッジが有効な間はローカルの予定の変更を記録します。",
   "projects.workspace.members": "組織内の全員",
   "projects.workspace.shareManager": "管理者",
-  "projects.workspace.allNotice": "組織の全員がこのプロジェクトを閲覧できます。ファイル、会話、承認の権限は変わりません。",
+  "projects.workspace.allNotice":
+    "組織の全員がこのプロジェクトを閲覧できます。ファイル、会話、承認の権限は変わりません。",
   "projects.nav.overview": "概要",
   "projects.nav.communication": "コミュニケーション",
   "projects.nav.people": "アクセスと共有",
@@ -619,13 +636,15 @@ export default {
   "projects.head.reviewQuestion": "何を学びましたか？",
   "projects.head.reviewLead": "結果と当初の目標を比較し、差異の理由を説明して、次回の変更点を決めます。",
   "projects.head.fallbackTitle": "テンプレートを保存しました",
-  "projects.head.fallback": "AI で使用可能な下書きを作成できず、プロジェクト記録からテンプレートを保存しました。再試行すると別ファイルを作成します。",
+  "projects.head.fallback":
+    "AI で使用可能な下書きを作成できず、プロジェクト記録からテンプレートを保存しました。再試行すると別ファイルを作成します。",
   "projects.head.retry": "AI で再試行",
   "projects.retro.ai": "AI 支援",
   "projects.retro.template": "テンプレート",
   "projects.head.reviewTemplate": "AI が設定されていません。文書にはメモと閲覧可能なプロジェクト記録が含まれます。",
   "projects.head.archiveTitle": "「{name}」をアーカイブしますか？",
-  "projects.head.archiveBody": "プロジェクトは読み取り専用になります。「アーカイブ済み」から再開できます。関連付けたファイルと承認は元のアプリに残ります。",
+  "projects.head.archiveBody":
+    "プロジェクトは読み取り専用になります。「アーカイブ済み」から再開できます。関連付けたファイルと承認は元のアプリに残ります。",
   "projects.head.archiveCounts": "未完了タスク {tasks, number} 件 · 未対応の指摘 {issues, number} 件",
   "projects.head.archiveNote": "アーカイブのメモ（任意）",
   "projects.head.archiveHint": "結果または終了理由を記録",
@@ -646,8 +665,10 @@ export default {
   "projects.head.memberList": "プロジェクトチーム",
   "projects.head.dismiss": "閉じる",
   "projects.head.saveFailed": "アクセス権を読み込めませんでした。もう一度お試しください。",
-  "projects.head.retention": "レポートを作成すると保存済みの情報源の関連付けが維持され、プロジェクトを完全には削除できなくなります。",
-  "projects.head.protected": "レポートや承認があるため保存済みの情報源の関連付けは維持され、プロジェクトを完全には削除できません。",
+  "projects.head.retention":
+    "レポートを作成すると保存済みの情報源の関連付けが維持され、プロジェクトを完全には削除できなくなります。",
+  "projects.head.protected":
+    "レポートや承認があるため保存済みの情報源の関連付けは維持され、プロジェクトを完全には削除できません。",
   "projects.links.owner": "オーナー",
   "projects.links.state": "ステータス",
   "projects.links.deadline": "期限",
@@ -666,8 +687,10 @@ export default {
   "projects.links.copyFrom": "元のワークフロー · {name}",
   "projects.links.copySuccess": "無効な下書きを「自動化」に関連付けました。",
   "projects.links.flowHint": "関連付けても現在のトリガーと設定は維持されます。Studio で管理してください。",
-  "projects.links.referenceHint": "アーカイブ済みプロジェクトを選択し、チェックリストを確認してください。必要なタスクだけを作成します。",
-  "projects.links.relatedHint": "このプロジェクトは関連プロジェクトに依存します。日程とアクセス設定はそれぞれ独立しています。",
+  "projects.links.referenceHint":
+    "アーカイブ済みプロジェクトを選択し、チェックリストを確認してください。必要なタスクだけを作成します。",
+  "projects.links.relatedHint":
+    "このプロジェクトは関連プロジェクトに依存します。日程とアクセス設定はそれぞれ独立しています。",
   "projects.links.historyPeople": "過去の参加者",
   "projects.links.workflows": "再利用可能なワークフロー",
   "projects.links.off": "このワークフローは無効です。",
@@ -704,8 +727,10 @@ export default {
   "projects.approval.stamped": "ドライブ版 {version} · 承認済み",
   "projects.approval.version": "ドライブ版 {version}",
   "projects.approval.unmapped": "一致するドライブ版なし",
-  "projects.approval.filesHelp": "チェックした版のみ参照し、ファイルの権限は変わりません。審査者が開けることを確認してください。",
-  "projects.approval.changed": "選択した情報源が変更されたか利用できません。フォームを開き直して選択内容を確認してください。",
+  "projects.approval.filesHelp":
+    "チェックした版のみ参照し、ファイルの権限は変わりません。審査者が開けることを確認してください。",
+  "projects.approval.changed":
+    "選択した情報源が変更されたか利用できません。フォームを開き直して選択内容を確認してください。",
   "projects.approval.state.pending": "保留中",
   "projects.approval.state.returned": "修正のため差し戻し",
   "projects.approval.state.approved": "承認済み",
@@ -728,13 +753,15 @@ export default {
   "projects.team.transfer": "オーナー権限を譲渡",
   "projects.team.confirmTransfer": "{name} さんを「{title}」のオーナーにしますか？グループのオーナーは変わりません。",
   "projects.team.groups": "グループとチャットスペース",
-  "projects.team.independent": "グループの関連付けや解除をしても、グループのメンバー構成とプロジェクトへのアクセス権は変わりません。",
+  "projects.team.independent":
+    "グループの関連付けや解除をしても、グループのメンバー構成とプロジェクトへのアクセス権は変わりません。",
   "projects.team.link": "既存のグループを関連付け",
   "projects.team.choose": "グループを選択",
   "projects.team.noGroups": "他に利用可能なグループはありません",
   "projects.team.create": "プロジェクトグループを作成",
   "projects.team.name": "グループ名",
-  "projects.team.initial": "この非公開グループは関係者 {count, number} 人で始まります。後のプロジェクト変更はメンバーに影響しません。",
+  "projects.team.initial":
+    "この非公開グループは関係者 {count, number} 人で始まります。後のプロジェクト変更はメンバーに影響しません。",
   "projects.team.chat": "チャットスペースを作成してグループメンバーを同期",
   "projects.team.mail": "グループメールを有効にする",
   "projects.team.address": "グループのメールアドレス（任意）",
@@ -748,10 +775,14 @@ export default {
   "projects.team.welcome": "「{name}」へようこそ。このグループでプロジェクトについて話し合い、進捗を共有しましょう。",
   "projects.team.restricted": "グループは利用不可または制限されています",
   "projects.team.members": "メンバー {count, number} 人",
-  "projects.team.duplicate": "表示可能なグループがこの名前またはメールアドレスを使用しています。そのグループを関連付けるか、別の名前とアドレスを選んでください。",
-  "projects.team.linkFailed": "グループ「{name}」を作成しました。「既存のグループを関連付け」でこのプロジェクトに関連付けてください。",
-  "projects.team.chatFailed": "グループを作成しました。再試行する前にグループ設定でチャットスペースを確認してください。",
-  "projects.team.notificationFailed": "グループを作成しました。グループの会話で歓迎メッセージが投稿されたか確認してください。",
+  "projects.team.duplicate":
+    "表示可能なグループがこの名前またはメールアドレスを使用しています。そのグループを関連付けるか、別の名前とアドレスを選んでください。",
+  "projects.team.linkFailed":
+    "グループ「{name}」を作成しました。「既存のグループを関連付け」でこのプロジェクトに関連付けてください。",
+  "projects.team.chatFailed":
+    "グループを作成しました。再試行する前にグループ設定でチャットスペースを確認してください。",
+  "projects.team.notificationFailed":
+    "グループを作成しました。グループの会話で歓迎メッセージが投稿されたか確認してください。",
   "projects.added": "{date} に追加",
   "projects.saved": "最新版の保存日：{date}",
   "projects.accessNote": "ファイルを関連付けても既存の権限は変わりません。",
@@ -765,7 +796,8 @@ export default {
   "projects.context.choose": "プロジェクトを選択",
   "projects.context.change": "プロジェクトを変更",
   "projects.communication.saved": "「{project}」の「コミュニケーション」に追加しました。",
-  "projects.communication.privacy": "ここに表示されたテキストだけを保存します。閲覧には元の内容へのアクセス権が必要です。添付ファイルや他のメッセージは含まれません。",
+  "projects.communication.privacy":
+    "ここに表示されたテキストだけを保存します。閲覧には元の内容へのアクセス権が必要です。添付ファイルや他のメッセージは含まれません。",
   "projects.communication.noText": "テキストを含むメッセージかコメントを選択してください。",
   "projects.communication.none": "追加できる進行中のプロジェクトがありません。",
   "projects.communication.browse": "プロジェクトに移動",
@@ -802,10 +834,13 @@ export default {
   "projects.panel.add.reference": "過去のプロジェクトを選択",
   "projects.panel.add.flow": "ワークフローを関連付け",
   "projects.panel.empty.progress": "関連付けたタスク、カレンダー、予定はありません。",
-  "projects.panel.empty.communication": "チャットメッセージ、メールの段落、文書のコメントで「プロジェクトに追加」を選ぶと、ここに引用を保存できます。",
-  "projects.panel.empty.related": "依存関係はありません。関連付けた各プロジェクトの日程とアクセス設定は独立しています。",
+  "projects.panel.empty.communication":
+    "チャットメッセージ、メールの段落、文書のコメントで「プロジェクトに追加」を選ぶと、ここに引用を保存できます。",
+  "projects.panel.empty.related":
+    "依存関係はありません。関連付けた各プロジェクトの日程とアクセス設定は独立しています。",
   "projects.panel.empty.automation": "関連付けたワークフローはありません。関連付けても設定とトリガーは変わりません。",
-  "projects.panel.empty.reference": "アーカイブ済みのプロジェクトを選択し、準備リストと再利用可能なワークフローを確認します。",
+  "projects.panel.empty.reference":
+    "アーカイブ済みのプロジェクトを選択し、準備リストと再利用可能なワークフローを確認します。",
   "projects.panel.status.active": "進行中",
   "projects.panel.status.archived": "アーカイブ済み",
   "projects.panel.status.cancelled": "キャンセル済み",
@@ -848,7 +883,8 @@ export default {
   "projects.panel.check.flows": "ワークフローとトリガーを確認",
   "projects.panel.precedent": "前回の件数 · {count}",
   "projects.panel.noCopy": "数値を計画の参考にしてください。メンバー、非公開の内容、権限は元のプロジェクトに残ります。",
-  "projects.panel.flowCopyNotice": "コピーは無効な状態で作成します。有効にする前に Studio で各ステップ、受信者、リソースを確認してください。",
+  "projects.panel.flowCopyNotice":
+    "コピーは無効な状態で作成します。有効にする前に Studio で各ステップ、受信者、リソースを確認してください。",
   "projects.panel.copyFlow": "無効な下書きとしてコピー",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "アーカイブのメモ · {note}",
@@ -995,7 +1031,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "検証済みソース {count, number} 件",
   "projects.workspace.shareButton": "共有",
   "projects.workspace.shareHeading": "プロジェクトを共有",
-  "projects.workspace.shareLead": "アクセス権はこのプロジェクトに適用されます。ファイル、メッセージ、承認にはそれぞれの権限が引き続き適用されます。",
+  "projects.workspace.shareLead":
+    "アクセス権はこのプロジェクトに適用されます。ファイル、メッセージ、承認にはそれぞれの権限が引き続き適用されます。",
   "projects.workspace.shareTabUser": "ユーザー",
   "projects.workspace.shareTabGroup": "グループ",
   "projects.workspace.shareTabDepartment": "部署",
@@ -1070,6 +1107,7 @@ export default {
   "projects.desk.tasksDone": "ToDo はすべて完了",
   "projects.desk.tasksLeft": "{count, plural, other {残りの ToDo # 件}}",
   "projects.desk.today": "今日",
-  "projects.widget.progress.description": "プロジェクトの進み具合、それぞれの現状、今後 3 か月のマイルストーンを表示します。",
-  "projects.widget.progress.label": "プロジェクト"
+  "projects.widget.progress.description":
+    "プロジェクトの進み具合、それぞれの現状、今後 3 か月のマイルストーンを表示します。",
+  "projects.widget.progress.label": "プロジェクト",
 };

@@ -1,13 +1,15 @@
-import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import { displayDateFormatter } from "@open-workspace/client-core/model";
-import { useState, type FormEvent } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayDateFormatter } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { Lock } from "@open-workspace/client-core/ui/icons";
+import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
 import type { CallSourceCitation } from "@open-workspace/core/call-agent";
 import type { MeetAssistantMode, MeetAssistantReply } from "@open-workspace/core/call-management";
-import { AgentMark, type HostingAgent } from "./AgentTile";
+import { useState } from "react";
+import type { FormEvent } from "react";
+import { AgentMark } from "./AgentTile";
+import type { HostingAgent } from "./AgentTile";
 
 /*
  * In-call AI assistance & "Ask about the meeting in progress" side panel (BP27; S9).
@@ -31,21 +33,22 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
   const hasHostingAgent = Boolean(agent?.delegation && agent.participant && agent.state !== "held");
   const time = displayDateFormatter(locale, { hour: "numeric", minute: "2-digit" });
 
-  const runAssist = (mode: MeetAssistantMode, text?: string, isPrivate?: boolean) => actions.run(mode, async () => {
-    setProblem(undefined);
-    try {
-      const { reply } = await callCapability<{ reply: MeetAssistantReply }>("meet.assistant.ask", {
-        call,
-        mode,
-        ...(text ? { question: text } : {}),
-        private: isPrivate ?? (mode !== "ask" ? true : privateMode),
-      });
-      setReplies((prev) => [reply, ...prev]);
-      if (mode === "ask") setQuestion("");
-    } catch (error) {
-      setProblem(errorText(error));
-    }
-  });
+  const runAssist = (mode: MeetAssistantMode, text?: string, isPrivate?: boolean) =>
+    actions.run(mode, async () => {
+      setProblem(undefined);
+      try {
+        const { reply } = await callCapability<{ reply: MeetAssistantReply }>("meet.assistant.ask", {
+          call,
+          mode,
+          ...(text ? { question: text } : {}),
+          private: isPrivate ?? (mode !== "ask" ? true : privateMode),
+        });
+        setReplies((prev) => [reply, ...prev]);
+        if (mode === "ask") setQuestion("");
+      } catch (error) {
+        setProblem(errorText(error));
+      }
+    });
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -59,13 +62,19 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
       <div className="ms-citation-head">
         <span className="ms-kind">{t(`meet.sources.kind.${citation.kind}`)}</span>
         {citation.href ? (
-          <a className="ms-link" href={citation.href} target="_blank" rel="noopener noreferrer">{citation.title}</a>
+          <a className="ms-link" href={citation.href} target="_blank" rel="noopener noreferrer">
+            {citation.title}
+          </a>
         ) : (
           <strong className="ms-title">{citation.title}</strong>
         )}
         {citation.at !== undefined && <time>{time(citation.at)}</time>}
       </div>
-      {citation.excerpt && <blockquote className="ms-excerpt" dir="auto">{citation.excerpt}</blockquote>}
+      {citation.excerpt && (
+        <blockquote className="ms-excerpt" dir="auto">
+          {citation.excerpt}
+        </blockquote>
+      )}
     </li>
   );
 
@@ -73,7 +82,7 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
     <div className="ma-panel" data-testid="assistant-panel">
       <p className="ms-intro">{t("meet.assistant.intro")}</p>
 
-      <div className="ma-quick" role="group" aria-label={t("meet.assistant.quickActions")}>
+      <fieldset className="ma-quick ow-group" aria-label={t("meet.assistant.quickActions")}>
         {QUICK_MODES.map((mode) => (
           <button
             key={mode}
@@ -86,21 +95,24 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
             {t(`meet.assistant.mode.${mode}`)}
           </button>
         ))}
-      </div>
+      </fieldset>
 
       <form className="ms-ask" onSubmit={submit} data-testid="assistant-ask-form">
         <div className="ms-scope" role="radiogroup" aria-label={t("meet.sources.scopeLabel")}>
           <button
             type="button"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
             role="radio"
             aria-checked={privateMode}
             className={privateMode ? "active" : ""}
             onClick={() => setPrivateMode(true)}
           >
-            <Lock size={14}/>{t("meet.sources.scopePrivate")}
+            <Lock size={14} />
+            {t("meet.sources.scopePrivate")}
           </button>
           <button
             type="button"
+            // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The segmented control uses styled buttons to expose a mutually exclusive answer scope.
             role="radio"
             aria-checked={!privateMode}
             className={!privateMode ? "active" : ""}
@@ -126,7 +138,11 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
         </div>
       </form>
 
-      {problem && <p className="mp-problem" role="alert">{problem}</p>}
+      {problem && (
+        <p className="mp-problem" role="alert">
+          {problem}
+        </p>
+      )}
 
       {replies.length > 0 ? (
         <div className="ms-list" data-testid="assistant-replies">
@@ -141,17 +157,22 @@ export function AssistantPanel({ call, agent }: { call: string; agent?: HostingA
               <header className="ms-card-head">
                 <span className="ms-agent-name">
                   <strong>{t(`meet.assistant.mode.${entry.mode}`)}</strong>
-                  <AgentMark/>
+                  <AgentMark />
                 </span>
                 <span className="ms-meta">
-                  {entry.visibility === "private" ? t("meet.sources.scopePrivate") : t("meet.sources.scopePublic")} · <time>{time(entry.at)}</time>
+                  {entry.visibility === "private" ? t("meet.sources.scopePrivate") : t("meet.sources.scopePublic")} ·{" "}
+                  <time>{time(entry.at)}</time>
                 </span>
               </header>
-              {entry.question && <p className="ms-question" dir="auto">{entry.question}</p>}
-              <p className="ms-answer" dir="auto">{entry.answer}</p>
-              {entry.citations.length > 0 && (
-                <ol className="ms-citations">{entry.citations.map(renderCitation)}</ol>
+              {entry.question && (
+                <p className="ms-question" dir="auto">
+                  {entry.question}
+                </p>
               )}
+              <p className="ms-answer" dir="auto">
+                {entry.answer}
+              </p>
+              {entry.citations.length > 0 && <ol className="ms-citations">{entry.citations.map(renderCitation)}</ol>}
             </article>
           ))}
         </div>

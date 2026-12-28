@@ -30,8 +30,17 @@ test("BP26: quota checks do not visit the entire directory for every file", asyn
   const store = memoryFiles();
   let visits = 0;
   const rows = Array.from({ length: 2000 }, (_, i) => ({
-    get id() { visits++; return String(i); },
-    owner: "a", kind: "site" as const, parentId: null, name: "Report", size: 1, createdAt: 1, modifiedAt: 1,
+    get id() {
+      visits++;
+      return String(i);
+    },
+    owner: "a",
+    kind: "site" as const,
+    parentId: null,
+    name: "Report",
+    size: 1,
+    createdAt: 1,
+    modifiedAt: 1,
   }));
   const drive = driveStorageContributor({ ...store, catalog: async () => rows });
   assert.equal((await drive.measure("w", [])).totalBytes, rows.length);

@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "草稿",
   "office.menu.view.watermark.name": "檔案名稱",
   "office.menu.view.watermark.none": "無水印",
-  "office.menu.view.zoom": "縮放"
+  "office.menu.view.zoom": "縮放",
 };

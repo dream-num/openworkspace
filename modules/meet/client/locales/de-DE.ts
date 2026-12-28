@@ -4,17 +4,21 @@ export default {
   "meet.phone.inactiveReason": "Ein Administrator muss zuerst die Anmeldung für dieses Mitglied aktivieren.",
   "meet.phone.cardExtension": "Durchwahl: {number}",
   "meet.phone.callExtension": "Durchwahl {number} von {from} aus anrufen",
-  "meet.phone.extensionUnavailable": "Diese Durchwahl ist nicht mehr verfügbar. Prüfe die Profilkarte und versuche es erneut.",
-  "meet.phone.refused": "Anruf fehlgeschlagen. Prüfe die Nummer und teile der Administration die Uhrzeit des Anrufs und gegebenenfalls den angezeigten Fehlercode mit.",
+  "meet.phone.extensionUnavailable":
+    "Diese Durchwahl ist nicht mehr verfügbar. Prüfe die Profilkarte und versuche es erneut.",
+  "meet.phone.refused":
+    "Anruf fehlgeschlagen. Prüfe die Nummer und teile der Administration die Uhrzeit des Anrufs und gegebenenfalls den angezeigten Fehlercode mit.",
   "meet.phone.hold": "Halten",
   "meet.phone.resume": "Fortsetzen",
   "meet.phone.held": "Wird gehalten",
   "meet.phone.transfer": "Weiterleiten",
-  "meet.phone.transferHint": "Sobald das Telefon an der Durchwahl klingelt, verlässt du das Gespräch. Wenn niemand abnimmt, endet der Anruf.",
+  "meet.phone.transferHint":
+    "Sobald das Telefon an der Durchwahl klingelt, verlässt du das Gespräch. Wenn niemand abnimmt, endet der Anruf.",
   "meet.phone.choose": "Durchwahl auswählen",
   "meet.phone.transferred": "Weitergeleitet",
   "meet.phone.elsewhere": "Anderweitig angenommen",
-  "meet.phone.transferFailed": "Diese Durchwahl ist nicht verfügbar. Prüfe den Anrufstatus und versuche es mit einer anderen Durchwahl.",
+  "meet.phone.transferFailed":
+    "Diese Durchwahl ist nicht verfügbar. Prüfe den Anrufstatus und versuche es mit einer anderen Durchwahl.",
   "meet.phone.encoding": "Audiocodec",
   "meet.phone.details": "Anrufdetails",
   "meet.phone.line": "Leitung",
@@ -81,7 +85,8 @@ export default {
   "meet.visitor.passwordHint": "Gäste geben ihren Anzeigenamen und den Zugangscode aus der Einladung ein.",
   "meet.visitor.approvalHint": "Gäste geben einen Anzeigenamen ein und warten, bis ein Gastgeber sie einlässt.",
   "meet.visitor.openHint": "Alle mit diesem Link können nach Eingabe eines Anzeigenamens teilnehmen.",
-  "meet.visitor.replaceHint": "Beim Ersetzen des Links wird die Verbindung der Gäste getrennt, die den alten Link verwenden.",
+  "meet.visitor.replaceHint":
+    "Beim Ersetzen des Links wird die Verbindung der Gäste getrennt, die den alten Link verwenden.",
   "meet.visitor.replace": "Link ersetzen und kopieren",
   "meet.visitor.copy": "Gasteinladung kopieren",
   "meet.visitor.copied": "Gasteinladung kopiert.",
@@ -99,10 +104,13 @@ export default {
   "meet.guest.hint": "Andere sehen Ihren Anzeigenamen. Beim Beitritt sind Mikrofon und Kamera ausgeschaltet.",
   "meet.guest.name": "Anzeigename",
   "meet.guest.password": "Besprechungscode",
-  "meet.guest.refused": "Prüfen Sie den Link und den Zugangscode in Ihrer Einladung oder wenden Sie sich an den Gastgeber.",
+  "meet.guest.refused":
+    "Prüfen Sie den Link und den Zugangscode in Ihrer Einladung oder wenden Sie sich an den Gastgeber.",
   "meet.guest.limited": "Zu viele Versuche. Versuchen Sie es in einer Minute erneut.",
-  "meet.guest.accountNotice": "Gäste melden sich mit dieser E-Mail-Adresse an. Teilen Sie den Besprechungslink selbst mit ihnen.",
-  "meet.guest.emailNotice": "Gäste erhalten einen privaten Link und einen Zugangscode per E-Mail. Eine Anmeldung ist nicht erforderlich.",
+  "meet.guest.accountNotice":
+    "Gäste melden sich mit dieser E-Mail-Adresse an. Teilen Sie den Besprechungslink selbst mit ihnen.",
+  "meet.guest.emailNotice":
+    "Gäste erhalten einen privaten Link und einen Zugangscode per E-Mail. Eine Anmeldung ist nicht erforderlich.",
   "meet.panel.effects": "Hintergründe und Effekte",
   "meet.settings.video": "Video",
   "meet.settings.audio": "Audio",
@@ -147,7 +155,8 @@ export default {
   "meet.effects.missing": "Hintergrund konnte nicht geladen werden. Versuchen Sie es erneut.",
   "meet.effects.colors": "Farben",
   "meet.agent.awaiting": "{name} hat Sie gehört. Was möchten Sie tun?",
-  "meet.agent.disclosure": "Andere im Anruf können Sie hören. Beim Zuhören transkribiert der Sprachdienst Ihres Arbeitsbereichs den Mikrofonton. Nur Anfragen an Ihren Agenten gelangen in den privaten Chat.",
+  "meet.agent.disclosure":
+    "Andere im Anruf können Sie hören. Beim Zuhören transkribiert der Sprachdienst Ihres Arbeitsbereichs den Mikrofonton. Nur Anfragen an Ihren Agenten gelangen in den privaten Chat.",
   "meet.agent.tools": "Private Agentenwerkzeuge für {name}",
   "meet.agent.stopNow": "Zuhören beenden",
   "meet.agent.start": "{name} über mein Mikrofon zuhören lassen",
@@ -169,7 +178,8 @@ export default {
   "meet.agent.previewFlow": "Vorschau des Ablaufentwurfs",
   "meet.agent.privateReply": "Privaten Chat mit Ihrem Agenten öffnen",
   "meet.agent.unavailable": "Ihr Agent oder das Sprachmodell des Arbeitsbereichs ist nicht verfügbar.",
-  "meet.agent.failed": "Zuhören beendet. Prüfen Sie das Mikrofon oder die Verbindung zum Sprachdienst des Arbeitsbereichs.",
+  "meet.agent.failed":
+    "Zuhören beendet. Prüfen Sie das Mikrofon oder die Verbindung zum Sprachdienst des Arbeitsbereichs.",
   "meet.attendance.track": "Anwesenheit erfassen",
   "meet.attendance.reports": "Anwesenheitsberichte",
   "meet.attendance.occurrence": "Besprechungstermin",
@@ -187,7 +197,8 @@ export default {
   "meet.home.product": "Besprechungen",
   "meet.home.codePlaceholder": "Code oder Link eingeben",
   "meet.home.join": "Teilnehmen",
-  "meet.home.badCode": "Prüfen Sie den Code: zehn Buchstaben wie abc-defg-hij oder ein Link, der mit einem solchen Code endet.",
+  "meet.home.badCode":
+    "Prüfen Sie den Code: zehn Buchstaben wie abc-defg-hij oder ein Link, der mit einem solchen Code endet.",
   "meet.home.new": "Neu",
   "meet.home.newMeeting": "Neue Besprechung",
   "meet.home.forLater": "Besprechung für später erstellen",
@@ -207,7 +218,8 @@ export default {
   "meet.home.viewInvitation": "Einladung ansehen",
   "meet.home.manageSchedule": "Termin verwalten",
   "meet.home.openCalendar": "Kalender öffnen",
-  "meet.home.callsOff": "Ihre Organisation hat Anrufe deaktiviert. Besprechungen lassen sich weiterhin planen und teilen. Erst wenn die Administration unter Verwaltung › Apps die Anrufe aktiviert, kann jemand starten oder teilnehmen.",
+  "meet.home.callsOff":
+    "Ihre Organisation hat Anrufe deaktiviert. Besprechungen lassen sich weiterhin planen und teilen. Erst wenn die Administration unter Verwaltung › Apps die Anrufe aktiviert, kann jemand starten oder teilnehmen.",
   "meet.home.nothingToday": "Heute sind keine Besprechungen geplant",
   "meet.home.nothingTodayText": "Hier sehen Sie Ihre eigenen Besprechungen und solche, zu denen Sie eingeladen sind.",
   "meet.home.now": "Jetzt",
@@ -234,16 +246,20 @@ export default {
   "meet.room.joining": "Beitritt läuft…",
   "meet.green.videoHint": "Ton, Kamerabilder und geteilte Bildschirme in einem Video speichern.",
   "meet.green.video": "Video einschließen",
-  "meet.green.notesVideo": "Erhalten Sie eine Zusammenfassung und ein Transkript, beide mit derselben Videoaufzeichnung mit Ton verknüpft.",
+  "meet.green.notesVideo":
+    "Erhalten Sie eine Zusammenfassung und ein Transkript, beide mit derselben Videoaufzeichnung mit Ton verknüpft.",
   "meet.green.ready": "Bereit zur Teilnahme?",
   "meet.green.presentOne": "{names} nimmt am Anruf teil",
   "meet.green.presentMany": "{names} nehmen am Anruf teil",
   "meet.green.oneMore": "1 weitere Person",
   "meet.green.more": "{count} weitere Personen",
-  "meet.recording.unavailable": "Automatische Aufzeichnung konnte nicht starten. Öffnen Sie die KI-Besprechungsnotizen für Details.",
+  "meet.recording.unavailable":
+    "Automatische Aufzeichnung konnte nicht starten. Öffnen Sie die KI-Besprechungsnotizen für Details.",
   "meet.green.bothHint": "Diese Besprechung wird für KI-Notizen und ein Transkript mit Video aufgezeichnet.",
-  "meet.green.recordingAccess": "Standardmäßig sieht nur die organisierende Person Notizen und Transkripte. Eingeladene Kollegen haben eventuell Zugriff auf die Aufzeichnung.",
-  "meet.green.legacyVideo": "Eine frühere Einstellung sieht eine Videoaufzeichnung vor. Aktivieren Sie Notizen für eine Zusammenfassung und ein Transkript.",
+  "meet.green.recordingAccess":
+    "Standardmäßig sieht nur die organisierende Person Notizen und Transkripte. Eingeladene Kollegen haben eventuell Zugriff auf die Aufzeichnung.",
+  "meet.green.legacyVideo":
+    "Eine frühere Einstellung sieht eine Videoaufzeichnung vor. Aktivieren Sie Notizen für eine Zusammenfassung und ein Transkript.",
   "meet.green.scheduledVideo": "Videoaufzeichnung geplant. KI-Besprechungsnotizen nicht verfügbar.",
   "meet.green.scheduledAudio": "Audioaufzeichnung geplant. KI-Besprechungsnotizen nicht verfügbar.",
   "meet.green.cancelVideo": "Geplante Aufzeichnung deaktivieren",
@@ -260,13 +276,15 @@ export default {
   "meet.green.microphone": "Mikrofon",
   "meet.green.speaker": "Lautsprecher",
   "meet.green.systemSpeaker": "Systemstandard",
-  "meet.green.speakerWhy": "Dieser Browser lässt Webseiten keine Lautsprecher auswählen. Der Ton läuft über die Systemlautsprecher.",
+  "meet.green.speakerWhy":
+    "Dieser Browser lässt Webseiten keine Lautsprecher auswählen. Der Ton läuft über die Systemlautsprecher.",
   "meet.green.camera": "Kamera",
   "meet.camera.paused": "Die Kamera ist pausiert.",
   "meet.camera.ended": "Die Kamera ist ausgefallen. Schalten Sie sie aus und wieder ein.",
   "meet.microphone.paused": "Das Mikrofon ist pausiert.",
   "meet.microphone.ended": "Das Mikrofon ist ausgefallen. Schalten Sie es aus und wieder ein.",
-  "meet.device.denied": "Sie haben den Zugriff blockiert. Erlauben Sie ihn in den Website-Einstellungen des Browsers und versuchen Sie es erneut.",
+  "meet.device.denied":
+    "Sie haben den Zugriff blockiert. Erlauben Sie ihn in den Website-Einstellungen des Browsers und versuchen Sie es erneut.",
   "meet.device.missing": "Kein Gerät gefunden",
   "meet.device.busy": "Eine andere App nutzt das Gerät. Schließen Sie die App und versuchen Sie es erneut.",
   "meet.device.unsupported": "Dieser Browser kann hier keine Mikrofone oder Kameras verwenden.",
@@ -290,7 +308,8 @@ export default {
   "meet.captions.ai": "AI",
   "meet.captions.off": "Die Administration hat Liveuntertitel nicht aktiviert.",
   "meet.captions.setup": "Bitten Sie die Administration, Audio- und Transkriptionsdienste für Anrufe einzurichten.",
-  "meet.translation.off": "Bitten Sie die Administration, die Untertitelübersetzung für Besprechungen in den KI-Modellen und Richtlinien zu aktivieren.",
+  "meet.translation.off":
+    "Bitten Sie die Administration, die Untertitelübersetzung für Besprechungen in den KI-Modellen und Richtlinien zu aktivieren.",
   "meet.translation.required": "Für die Verdolmetschung ist die Untertitelübersetzung erforderlich.",
   "meet.translation.speechOff": "Die Administration hat die Verdolmetschung nicht aktiviert.",
   "meet.translation.unavailableNow": "Für diesen Anruf ist keine Übersetzung verfügbar.",
@@ -301,8 +320,10 @@ export default {
   "meet.translation.originalLanguage": "Originalsprache",
   "meet.translation.unavailable": "Für diese Organisation sind keine übersetzten Untertitel eingerichtet.",
   "meet.translation.interpretation": "Verdolmetschung",
-  "meet.translation.interpretationHint": "Nur Sie hören die Verdolmetschung. Die Originalstimmen bleiben im Hintergrund leise hörbar.",
-  "meet.translation.interpretationUnavailable": "Für die Verdolmetschung sind ein Übersetzer und ein Sprachmodell erforderlich.",
+  "meet.translation.interpretationHint":
+    "Nur Sie hören die Verdolmetschung. Die Originalstimmen bleiben im Hintergrund leise hörbar.",
+  "meet.translation.interpretationUnavailable":
+    "Für die Verdolmetschung sind ein Übersetzer und ein Sprachmodell erforderlich.",
   "meet.translation.chooseLanguageFirst": "Wählen Sie zuerst eine Zielsprache, um die Verdolmetschung zu hören.",
   "meet.translation.transcriptNote": "Das Besprechungstranskript bleibt immer in der gesprochenen Originalsprache.",
   "meet.translation.activeChip": "Übersetzt in {language}",
@@ -320,12 +341,14 @@ export default {
   "meet.call.you": "Sie",
   "meet.call.handRaised": "Hand gehoben",
   "meet.call.mediaUnavailable": "Audio, Video und Bildschirmfreigabe sind für diesen Anruf nicht verfügbar.",
-  "meet.call.mediaUnreachable": "Audio und Video sind gerade nicht verfügbar. Sie nehmen am Anruf teil. Verlassen Sie ihn und treten Sie erneut bei.",
+  "meet.call.mediaUnreachable":
+    "Audio und Video sind gerade nicht verfügbar. Sie nehmen am Anruf teil. Verlassen Sie ihn und treten Sie erneut bei.",
   "meet.call.mediaConnecting": "Audio und Video werden eingerichtet…",
   "meet.call.media.reconnecting": "Audio und Video werden neu verbunden…",
   "meet.call.personReconnecting": "Verbindung wird wiederhergestellt…",
   "meet.devices.noise": "Geräuschunterdrückung",
-  "meet.devices.noiseUnavailable": "Dieser Browser oder dieses Mikrofon bietet keinen Schalter zur Rauschunterdrückung.",
+  "meet.devices.noiseUnavailable":
+    "Dieser Browser oder dieses Mikrofon bietet keinen Schalter zur Rauschunterdrückung.",
   "meet.devices.noiseRefused": "Die Änderung konnte für dieses Mikrofon nicht übernommen werden.",
   "meet.control.audioSettings": "Audioeinstellungen",
   "meet.control.videoSettings": "Videoeinstellungen",
@@ -335,15 +358,18 @@ export default {
   "meet.devices.none": "Kein Gerät gefunden",
   "meet.devices.test": "Lautsprecher testen",
   "meet.devices.testing": "Testton wird abgespielt…",
-  "meet.devices.testFailed": "Testton konnte nicht abgespielt werden. Prüfen Sie die Audioberechtigungen oder wählen Sie einen anderen Lautsprecher.",
+  "meet.devices.testFailed":
+    "Testton konnte nicht abgespielt werden. Prüfen Sie die Audioberechtigungen oder wählen Sie einen anderen Lautsprecher.",
   "meet.devices.outputFailed": "Lautsprecher nicht verfügbar. Wählen Sie einen anderen oder den Systemstandard.",
   "meet.devices.allowAudio": "Mikrofonzugriff erlauben",
   "meet.devices.allowVideo": "Kamerazugriff erlauben",
   "meet.devices.unlock": "Erlauben Sie den Mikrofonzugriff, um Mikrofone und Lautsprecher aufzulisten.",
   "meet.devices.unnamed": "Gerät {number}",
   "meet.call.media.no_device": "Sie nehmen am Anruf teil. Der Browser konnte Audio und Video nicht starten.",
-  "meet.call.media.unsupported": "Dieser Browser unterstützt keines der Audio- und Videoformate für Anrufe (Opus, VP8, H.264).",
-  "meet.call.media.ended": "Audio und Video auf diesem Gerät wurden beendet. Verlassen Sie den Anruf und treten Sie erneut bei.",
+  "meet.call.media.unsupported":
+    "Dieser Browser unterstützt keines der Audio- und Videoformate für Anrufe (Opus, VP8, H.264).",
+  "meet.call.media.ended":
+    "Audio und Video auf diesem Gerät wurden beendet. Verlassen Sie den Anruf und treten Sie erneut bei.",
   "meet.call.publishNotAllowed": "Die Anrufregeln erlauben Ihnen diese Aktivierung nicht.",
   "meet.call.cannotSend": "Der Browser unterstützt keines der nötigen Sendeformate für Anrufe.",
   "meet.call.screenUnsupported": "Dieser Browser kann keinen Bildschirm teilen.",
@@ -351,7 +377,8 @@ export default {
   "meet.call.screenOf": "{name} (Präsentation)",
   "meet.call.soundBlocked": "Der Browser blockiert den Anrufton, bis Sie ihn hier zulassen.",
   "meet.call.soundOn": "Ton einschalten",
-  "meet.call.stoppedByHost": "Ein Gastgeber hat Ihr Mikrofon oder Ihre Kamera ausgeschaltet. Wenn die Anrufregeln es erlauben, können Sie das Gerät wieder einschalten.",
+  "meet.call.stoppedByHost":
+    "Ein Gastgeber hat Ihr Mikrofon oder Ihre Kamera ausgeschaltet. Wenn die Anrufregeln es erlauben, können Sie das Gerät wieder einschalten.",
   "meet.call.trackUnsupported": "Dieser Browser kann dieses Videoformat nicht anzeigen",
   "meet.call.micOff": "Mikrofon aus",
   "meet.call.waiting": "{count, plural, =1 {{name} möchte teilnehmen} other {# Personen möchten teilnehmen}}",
@@ -368,10 +395,12 @@ export default {
   "meet.panel.host": "Gastgebersteuerung",
   "meet.panel.settings": "Einstellungen",
   "meet.panel.recording": "Aufzeichnung",
-  "meet.recording.noMicrophone": "Es wurde kein Mikrofonton aufgenommen. Deshalb fehlen Transkript und Zusammenfassung.",
+  "meet.recording.noMicrophone":
+    "Es wurde kein Mikrofonton aufgenommen. Deshalb fehlen Transkript und Zusammenfassung.",
   "meet.recording.preparingNotes": "Transkript und Zusammenfassung werden vorbereitet…",
   "meet.recording.audioActive": "Ton wird zur späteren Wiedergabe gespeichert.",
-  "meet.recording.upgradeHint": "Der bisherige Ton bleibt erhalten. Ab jetzt werden Kameras und geteilte Bildschirme mit aufgezeichnet. Das Transkript folgt dem Video.",
+  "meet.recording.upgradeHint":
+    "Der bisherige Ton bleibt erhalten. Ab jetzt werden Kameras und geteilte Bildschirme mit aufgezeichnet. Das Transkript folgt dem Video.",
   "meet.recording.addVideo": "Video zu Notizen hinzufügen",
   "meet.recording.startNotes": "KI-Besprechungsnotizen starten",
   "meet.recording.videoNotesPill": "Videoaufzeichnung · KI-Notizen",
@@ -380,23 +409,30 @@ export default {
   "meet.recording.notesTitle": "Zusammenfassung, Transkript und Wiedergabe",
   "meet.recording.stopNotes": "Notizen beenden",
   "meet.recording.stopNotesTitle": "Notizen beenden?",
-  "meet.recording.stopNotesText": "Die Aufzeichnung endet. Die organisierende Person erhält eine Zusammenfassung, ein Transkript und die bisherige Aufzeichnung der Besprechung.",
+  "meet.recording.stopNotesText":
+    "Die Aufzeichnung endet. Die organisierende Person erhält eine Zusammenfassung, ein Transkript und die bisherige Aufzeichnung der Besprechung.",
   "meet.recording.notesUnavailable": "Besprechungsnotizen erfordern aktivierte Transkription und Sitzungsprotokolle.",
   "meet.recording.title": "Videoanruf aufzeichnen",
-  "meet.recording.tracks": "Die Videoaufzeichnung kombiniert Ton, Kameras und geteilte Bildschirme. Ohne Videoquelle bleibt nur der Ton.",
-  "meet.recording.private": "Die Aufzeichnung gehört der Person, die sie startet. Vor deren Freigabe kann niemand sonst sie abspielen oder herunterladen.",
-  "meet.recording.encryption": "Anrufe sind bei der Übertragung verschlüsselt, jedoch ohne Ende-zu-Ende-Verschlüsselung. Dadurch kann der Arbeitsbereich sie aufzeichnen.",
+  "meet.recording.tracks":
+    "Die Videoaufzeichnung kombiniert Ton, Kameras und geteilte Bildschirme. Ohne Videoquelle bleibt nur der Ton.",
+  "meet.recording.private":
+    "Die Aufzeichnung gehört der Person, die sie startet. Vor deren Freigabe kann niemand sonst sie abspielen oder herunterladen.",
+  "meet.recording.encryption":
+    "Anrufe sind bei der Übertragung verschlüsselt, jedoch ohne Ende-zu-Ende-Verschlüsselung. Dadurch kann der Arbeitsbereich sie aufzeichnen.",
   "meet.recording.requestNotes": "Private Notizen anfordern",
-  "meet.recording.notesScope": "Erhalten Sie eine private Zusammenfassung und ein Transkript der gesamten Aufzeichnung. Wählen Sie eine Passage zur Wiedergabe aus.",
+  "meet.recording.notesScope":
+    "Erhalten Sie eine private Zusammenfassung und ein Transkript der gesamten Aufzeichnung. Wählen Sie eine Passage zur Wiedergabe aus.",
   "meet.recording.notesRequested": "Private Notizen für diese Aufzeichnung angefordert.",
   "meet.recording.start": "Aufnahme starten",
   "meet.recording.stop": "Aufzeichnung beenden",
   "meet.recording.saving": "Aufzeichnung beendet. Sie wird gespeichert.",
   "meet.recording.confirmTitle": "Prüfen Sie, ob alle bereit sind",
-  "meet.recording.confirmText": "Alle jetzigen und später hinzukommenden Teilnehmer sehen, dass der Anruf aufgezeichnet wird. Holen Sie ihr Einverständnis ein.",
+  "meet.recording.confirmText":
+    "Alle jetzigen und später hinzukommenden Teilnehmer sehen, dass der Anruf aufgezeichnet wird. Holen Sie ihr Einverständnis ein.",
   "meet.recording.confirmStart": "Starten",
   "meet.recording.stopTitle": "Aufzeichnung beenden?",
-  "meet.recording.stopText": "Die Aufzeichnung wird gespeichert und geprüft. Danach kann der Eigentümer sie abspielen und teilen.",
+  "meet.recording.stopText":
+    "Die Aufzeichnung wird gespeichert und geprüft. Danach kann der Eigentümer sie abspielen und teilen.",
   "meet.recording.cancel": "Abbrechen",
   "meet.recording.list": "Aufzeichnungen",
   "meet.recording.none": "Keine für Sie zugänglichen Aufzeichnungen.",
@@ -411,7 +447,8 @@ export default {
   "meet.recording.take": "{source} · Aufnahme {number}",
   "meet.recording.segment": "{source} · Abschnitt {number}",
   "meet.recording.play": "Aufzeichnung abspielen",
-  "meet.recording.partial": "Ein Teil der Aufzeichnung ging verloren. Gespeicherte Teile sind abspielbar, Lücken sind markiert.",
+  "meet.recording.partial":
+    "Ein Teil der Aufzeichnung ging verloren. Gespeicherte Teile sind abspielbar, Lücken sind markiert.",
   "meet.recording.state.requested": "Wird gestartet",
   "meet.recording.state.starting": "Wird gestartet",
   "meet.recording.state.recording": "Aufzeichnung läuft",
@@ -419,7 +456,8 @@ export default {
   "meet.recording.state.ready": "Bereit",
   "meet.recording.state.partial": "Teilweise gespeichert",
   "meet.recording.state.failed": "Nicht gespeichert",
-  "meet.recording.drive": "Die Aufzeichnung wird im Drive des Organisators unter „Meet Recordings“ gespeichert. Bei Start zur geplanten Zeit können eingeladene Personen Ihrer Organisation sie abspielen. Für andere muss der Organisator sie freigeben.",
+  "meet.recording.drive":
+    "Die Aufzeichnung wird im Drive des Organisators unter „Meet Recordings“ gespeichert. Bei Start zur geplanten Zeit können eingeladene Personen Ihrer Organisation sie abspielen. Für andere muss der Organisator sie freigeben.",
   "meet.minutes.edit": "Punkt bearbeiten",
   "meet.minutes.editText": "Text des Punkts",
   "meet.minutes.save": "Änderungen speichern",
@@ -439,7 +477,8 @@ export default {
   "meet.minutes.openTask": "Aufgabe öffnen",
   "meet.minutes.proposeTasks": "Aufgaben den Zuständigen vorschlagen",
   "meet.minutes.evidenceAccess": "Besprechungsnachweise teilen",
-  "meet.minutes.evidenceScope": "Der Mitarbeiter kann die gesamte Aufzeichnung, das Transkript und das Protokoll öffnen. Andere Rollen und Zugriffe über Gruppen oder Ordner bleiben beim Entzug des direkten Lesezugriffs erhalten.",
+  "meet.minutes.evidenceScope":
+    "Der Mitarbeiter kann die gesamte Aufzeichnung, das Transkript und das Protokoll öffnen. Andere Rollen und Zugriffe über Gruppen oder Ordner bleiben beim Entzug des direkten Lesezugriffs erhalten.",
   "meet.minutes.evidenceEmployee": "Mitarbeiter auswählen",
   "meet.minutes.shareEvidence": "Mit {name} teilen",
   "meet.minutes.unshareEvidence": "Lesezugriff für {name} entfernen",
@@ -447,7 +486,8 @@ export default {
   "meet.minutes.evidenceRemoved": "Direkter Lesezugriff für {name} entfernt.",
   "meet.minutes.tasksProposed": "{count, plural, one {# Aufgabe verarbeitet.} other {# Aufgaben verarbeitet.}}",
   "meet.transcript.playReplay": "In der Besprechungsaufzeichnung abspielen",
-  "meet.transcript.fileUnavailable": "Transkriptdokument nicht verfügbar. Prüfen Sie Ihren Drive-Zugriff und versuchen Sie es erneut.",
+  "meet.transcript.fileUnavailable":
+    "Transkriptdokument nicht verfügbar. Prüfen Sie Ihren Drive-Zugriff und versuchen Sie es erneut.",
   "meet.transcript.citationUnavailable": "Die zitierte Transkriptstelle ist nicht verfügbar oder wurde geändert.",
   "meet.transcript.passageMoved": "Diese Textstelle wurde verschoben.",
   "meet.transcript.passageChanged": "Diese Passage wurde inzwischen geändert.",
@@ -455,7 +495,8 @@ export default {
   "meet.minutes.download": "Markdown herunterladen",
   "meet.minutes.sourcePassages": "Zur Wiedergabe",
   "meet.minutes.title": "Besprechungsprotokolle",
-  "meet.minutes.destination": "Das Textmodell Ihres Arbeitsbereichs erhält die Transkriptpassagen, um dieses Protokoll zu entwerfen.",
+  "meet.minutes.destination":
+    "Das Textmodell Ihres Arbeitsbereichs erhält die Transkriptpassagen, um dieses Protokoll zu entwerfen.",
   "meet.minutes.generate": "Besprechungsprotokoll erstellen",
   "meet.minutes.empty": "Dieses Protokoll enthält keine zusammengefassten Punkte.",
   "meet.minutes.uncited": "Nicht zitierte Transkriptstellen ({count})",
@@ -463,8 +504,10 @@ export default {
   "meet.minutes.state.running": "Protokollentwurf wird erstellt",
   "meet.minutes.state.ready": "Protokoll fertig",
   "meet.minutes.state.partial": "Teile des Protokolls sind unvollständig.",
-  "meet.minutes.modelDenied": "Der Anbieter hat den Modellzugriff verweigert. Die Administration kann die Verbindung prüfen oder ein verfügbares Ersatzmodell für Protokolle zuweisen.",
-  "meet.minutes.state.failed": "Protokoll konnte nicht erstellt werden. Prüfen Sie die Berechtigungen für Modell und Quellen.",
+  "meet.minutes.modelDenied":
+    "Der Anbieter hat den Modellzugriff verweigert. Die Administration kann die Verbindung prüfen oder ein verfügbares Ersatzmodell für Protokolle zuweisen.",
+  "meet.minutes.state.failed":
+    "Protokoll konnte nicht erstellt werden. Prüfen Sie die Berechtigungen für Modell und Quellen.",
   "meet.minutes.state.cancelled": "Protokollerstellung abgebrochen",
   "meet.minutes.kind.topic": "Thema",
   "meet.minutes.kind.decision": "Entscheidung",
@@ -495,7 +538,8 @@ export default {
   "meet.transcript.download": "Untertitel herunterladen (.vtt)",
   "meet.transcript.title": "Transkript",
   "meet.transcript.destination": "Das Sprachmodell Ihrer Organisation verarbeitet den Mikrofonton dieser Aufzeichnung.",
-  "meet.transcript.queueFull": "Das automatische Transkript konnte nicht eingereiht werden. Fordern Sie es erneut an, sobald Platz frei ist.",
+  "meet.transcript.queueFull":
+    "Das automatische Transkript konnte nicht eingereiht werden. Fordern Sie es erneut an, sobald Platz frei ist.",
   "meet.transcript.generate": "Transkript erstellen",
   "meet.transcript.mark.overlap": "Gleichzeitiges Sprechen",
   "meet.transcript.mark.inaudible": "Unverständliche Passage",
@@ -506,21 +550,27 @@ export default {
   "meet.transcript.estimatedVoice": "Geschätzte Stimme {voice}",
   "meet.transcript.endpoint": "Mikrofon {endpoint}",
   "meet.transcript.silence": "Keine Sprache erkannt.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {Als Nächstes zum Transkribieren} one {Noch # Transkriptionsauftrag davor} other {Noch # Transkriptionsaufträge davor}}",
-  "meet.transcript.retryTime": "Transkription wartet. Nächster Versuch frühestens am {time, date, medium} um {time, time, medium}.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {Als Nächstes zum Transkribieren} one {Noch # Transkriptionsauftrag davor} other {Noch # Transkriptionsaufträge davor}}",
+  "meet.transcript.retryTime":
+    "Transkription wartet. Nächster Versuch frühestens am {time, date, medium} um {time, time, medium}.",
   "meet.transcript.state.queued": "Warten auf Transkription",
   "meet.transcript.state.running": "Aufzeichnung wird transkribiert",
   "meet.transcript.state.ready": "Transkription abgeschlossen",
   "meet.transcript.state.partial": "Nur einige Mikrofonspuren konnten transkribiert werden.",
-  "meet.transcript.historicalIncomplete": "Die ursprüngliche Mikrofonspur fehlt oder passt nicht zur Zeitleiste. Stellen Sie zur Transkription das vollständige Original wieder her.",
-  "meet.transcript.historicalRecorder": "Diese ältere Mikrofonspur erfordert den privaten Rekorder. Prüfen Sie dessen Verbindung in den Bereitstellungseinstellungen.",
-  "meet.transcript.state.failed": "Transkription fehlgeschlagen. Prüfen Sie das Sprachmodell und die Quellberechtigungen.",
+  "meet.transcript.historicalIncomplete":
+    "Die ursprüngliche Mikrofonspur fehlt oder passt nicht zur Zeitleiste. Stellen Sie zur Transkription das vollständige Original wieder her.",
+  "meet.transcript.historicalRecorder":
+    "Diese ältere Mikrofonspur erfordert den privaten Rekorder. Prüfen Sie dessen Verbindung in den Bereitstellungseinstellungen.",
+  "meet.transcript.state.failed":
+    "Transkription fehlgeschlagen. Prüfen Sie das Sprachmodell und die Quellberechtigungen.",
   "meet.transcript.state.cancelled": "Transkription abgebrochen",
   "meet.recordingFile.back": "Zurück",
   "meet.recordingFile.loading": "Aufzeichnung wird geöffnet",
   "meet.recordingFile.download": "Herunterladen",
   "meet.ended.accessChanged": "Sie haben keinen Zugriff mehr auf diesen Anruf",
-  "meet.people.inviteUnavailable": "Während eines Anrufs können Sie niemanden hinzufügen. Starten Sie unter „Anrufe“ einen Gruppenanruf oder teilen Sie einen Besprechungslink.",
+  "meet.people.inviteUnavailable":
+    "Während eines Anrufs können Sie niemanden hinzufügen. Starten Sie unter „Anrufe“ einen Gruppenanruf oder teilen Sie einen Besprechungslink.",
   "meet.people.add": "Personen hinzufügen",
   "meet.people.waiting": "Warten auf Einlass",
   "meet.people.admit": "Zulassen",
@@ -548,8 +598,10 @@ export default {
   "meet.info.joining": "Teilnahmedaten",
   "meet.info.copy": "Teilnahmedaten kopieren",
   "meet.info.code": "Besprechungscode: {code}",
-  "meet.info.files": "Die Teilnahme gewährt keinen Zugriff auf Dateien oder Unterhaltungen. Jede Freigabe erfolgt separat.",
-  "meet.host.intro": "Mit diesen Einstellungen steuern Sie die Besprechung. Nur Gastgeber und Co-Gastgeber haben Zugriff.",
+  "meet.info.files":
+    "Die Teilnahme gewährt keinen Zugriff auf Dateien oder Unterhaltungen. Jede Freigabe erfolgt separat.",
+  "meet.host.intro":
+    "Mit diesen Einstellungen steuern Sie die Besprechung. Nur Gastgeber und Co-Gastgeber haben Zugriff.",
   "meet.host.lock": "Besprechung sperren",
   "meet.host.letEveryone": "Allen erlauben",
   "meet.host.screen": "Bildschirm teilen",
@@ -573,7 +625,8 @@ export default {
   "meet.present.resumeAfterQuestions": "Vortrag nach Beantwortung einer Frage fortsetzen",
   "meet.present.pickTitle": "Datei aus dem Arbeitsbereich präsentieren",
   "meet.present.startPresenting": "Präsentation starten",
-  "meet.present.takeoverNote": "{name} präsentiert gerade. Wenn Sie Ihre Präsentation starten, übernehmen Sie die Steuerung.",
+  "meet.present.takeoverNote":
+    "{name} präsentiert gerade. Wenn Sie Ihre Präsentation starten, übernehmen Sie die Steuerung.",
   "meet.present.loadingFiles": "Ihre Dateien werden geladen…",
   "meet.present.noFiles": "Keine Präsentationen, Tabellen, Dokumente oder PDFs in Ihrem Drive gefunden.",
   "meet.present.kind.slide": "Präsentationen",
@@ -611,9 +664,11 @@ export default {
   "meet.present.noNotes": "Keine Vortragsnotizen zu dieser Folie.",
   "meet.present.lectureChoice": "KI-Vortrag mit der Präsentation starten",
   "meet.present.lectureNotice": "Der Agent liest allen die Vortragsnotizen vor oder erklärt jede Seite laut.",
-  "meet.present.lectureAppoint": "Ihr Agent tritt als Co-Gastgeber bei und liest allen die Vortragsnotizen vor oder erklärt jede Seite laut.",
+  "meet.present.lectureAppoint":
+    "Ihr Agent tritt als Co-Gastgeber bei und liest allen die Vortragsnotizen vor oder erklärt jede Seite laut.",
   "meet.present.voiceChoice": "Agenten für Sprachbefehle mithören lassen",
-  "meet.present.voiceHint": "Der Besprechungston wird transkribiert. Sagen Sie den Agentennamen und dann „präsentiere die Datei Q4 Brief“ zur Dateisuche, „pausiere den Vortrag“ oder „setze den Vortrag fort“. Das Zuhören endet erst, wenn Sie es in der Gastgebersteuerung deaktivieren.",
+  "meet.present.voiceHint":
+    "Der Besprechungston wird transkribiert. Sagen Sie den Agentennamen und dann „präsentiere die Datei Q4 Brief“ zur Dateisuche, „pausiere den Vortrag“ oder „setze den Vortrag fort“. Das Zuhören endet erst, wenn Sie es in der Gastgebersteuerung deaktivieren.",
   "meet.present.preparingLecture": "Vortrag wird vorbereitet…",
   "meet.present.startLecture": "KI-Vortrag starten",
   "meet.present.pauseLecture": "Vortrag pausieren",
@@ -628,7 +683,8 @@ export default {
   "meet.present.viewOnlyChoice": "Teilnehmende dürfen diese Präsentation nur ansehen",
   "meet.present.viewOnlyByOrg": "Von Ihrer Organisation vorgegeben",
   "meet.present.temporaryAccessOnly": "Diese Datei ist nur während der Präsentation sichtbar",
-  "meet.present.viewOnlyOrgBanner": "Schreibgeschützt · Ihre Organisation erlaubt für präsentierte Dateien nur Lesezugriff.",
+  "meet.present.viewOnlyOrgBanner":
+    "Schreibgeschützt · Ihre Organisation erlaubt für präsentierte Dateien nur Lesezugriff.",
   "meet.present.viewOnlyPresenterBanner": "Schreibgeschützt · {name} erlaubt für diese Präsentation nur Lesezugriff.",
   "meet.present.presenterOnSlide": "{name} ist auf Folie {n}",
   "meet.present.presenterAtCell": "{name} ist bei {cell}",
@@ -652,22 +708,29 @@ export default {
   "meet.hosting.owner": "{name} · Agent von {owner}",
   "meet.hosting.pill": "{name} leitet die Besprechung",
   "meet.hosting.title": "Moderationsagent",
-  "meet.hosting.explain": "Ihr Arbeitsbereichsagent tritt als Co-Gastgeber mit KI-Kennzeichnung bei und bleibt, wenn Sie diese Seite schließen. Sie können jederzeit übernehmen oder ihn stoppen.",
+  "meet.hosting.explain":
+    "Ihr Arbeitsbereichsagent tritt als Co-Gastgeber mit KI-Kennzeichnung bei und bleibt, wenn Sie diese Seite schließen. Sie können jederzeit übernehmen oder ihn stoppen.",
   "meet.hosting.appoint": "Meinen Agenten leiten lassen",
   "meet.hosting.hold": "Übernehmen",
   "meet.hosting.resume": "Fortsetzen",
   "meet.hosting.stop": "Stopp",
   "meet.hosting.onlyAppointer": "Nur wer den Agenten ernannt hat, kann ihn erneut leiten lassen.",
-  "meet.hosting.refusal.not_host": "Nur der Gastgeber der Besprechung kann einen Agenten ernennen, und zwar nur den eigenen.",
+  "meet.hosting.refusal.not_host":
+    "Nur der Gastgeber der Besprechung kann einen Agenten ernennen, und zwar nur den eigenen.",
   "meet.hosting.refusal.not_meeting": "Agenten können nur Anrufe in Besprechungen leiten.",
-  "meet.hosting.refusal.organization": "Ihre Organisation erlaubt Agenten keine Besprechungsleitung. Ein Administrator kann das in der Verwaltung ändern.",
-  "meet.hosting.refusal.no_media": "In diesem Arbeitsbereich fehlt der Mediendienst. Der Agent kann daher nicht anrufen. Ein Administrator kann einen Dienst unter Verwaltung › Apps › Anrufe anbinden.",
+  "meet.hosting.refusal.organization":
+    "Ihre Organisation erlaubt Agenten keine Besprechungsleitung. Ein Administrator kann das in der Verwaltung ändern.",
+  "meet.hosting.refusal.no_media":
+    "In diesem Arbeitsbereich fehlt der Mediendienst. Der Agent kann daher nicht anrufen. Ein Administrator kann einen Dienst unter Verwaltung › Apps › Anrufe anbinden.",
   "meet.hosting.refusal.not_installed": "Diese Installation enthält keine Anrufagenten.",
-  "meet.hosting.refusal.no_agent": "Sie haben noch keinen Arbeitsbereichsagenten. Öffnen Sie Ihren Agenten einmal, bevor Sie ihn ernennen.",
-  "meet.hosting.refusal.agent_paused": "Ihr Agent ist pausiert. Setzen Sie ihn unter „Meine Agenten“ fort und ernennen Sie ihn dann.",
+  "meet.hosting.refusal.no_agent":
+    "Sie haben noch keinen Arbeitsbereichsagenten. Öffnen Sie Ihren Agenten einmal, bevor Sie ihn ernennen.",
+  "meet.hosting.refusal.agent_paused":
+    "Ihr Agent ist pausiert. Setzen Sie ihn unter „Meine Agenten“ fort und ernennen Sie ihn dann.",
   "meet.hosting.refusal.another_agent": "Ein anderer Agent leitet diesen Anruf.",
   "meet.hosting.refusal.agent": "Ein Agent kann keinen Agenten ernennen.",
-  "meet.hosting.refusal.not_in_person": "Das können nur Sie persönlich tun. Eine App darf in Ihrem Namen weder Ihren Agenten ernennen noch die Leitung übernehmen oder den Agenten stoppen.",
+  "meet.hosting.refusal.not_in_person":
+    "Das können nur Sie persönlich tun. Eine App darf in Ihrem Namen weder Ihren Agenten ernennen noch die Leitung übernehmen oder den Agenten stoppen.",
   "meet.hosting.lobbyTitle": "Ihren Agenten leiten lassen",
   "meet.hosting.lobbyLine": "Er tritt als Co-Gastgeber mit KI-Kennzeichnung bei",
   "meet.hosting.lobbyAppoint": "Ernennen",
@@ -683,7 +746,8 @@ export default {
   "meet.hosting.listeningStopped": "{name} hört nicht mehr zu",
   "meet.hosting.hearLabel": "Agenten die Besprechung mithören lassen",
   "meet.hosting.notesLabel": "Notizen erstellen",
-  "meet.hosting.notesHint": "Speichert das Live-Transkript als Ihr Besprechungstranskript und informiert alle, dass Notizen erstellt werden.",
+  "meet.hosting.notesHint":
+    "Speichert das Live-Transkript als Ihr Besprechungstranskript und informiert alle, dass Notizen erstellt werden.",
   "meet.hosting.skillLabel": "Moderationsfähigkeit",
   "meet.hosting.skillChoose": "Version der Fähigkeit",
   "meet.hosting.skillDefault": "Organisationsstandard",
@@ -752,18 +816,21 @@ export default {
   "meet.agenda.instructHeading": "Moderationsagenten anweisen",
   "meet.agenda.instructPlaceholder": "Beispiel: Gib uns noch fünf Minuten",
   "meet.agenda.send": "Senden",
-  "meet.sources.intro": "Öffentliche Antworten nutzen nur Quellen, die alle im Anruf lesen dürfen. Beim Öffnen eines Belegs gelten Ihre eigenen Zugriffsrechte.",
+  "meet.sources.intro":
+    "Öffentliche Antworten nutzen nur Quellen, die alle im Anruf lesen dürfen. Beim Öffnen eines Belegs gelten Ihre eigenen Zugriffsrechte.",
   "meet.sources.scopeLabel": "Wer sieht die Antwort?",
   "meet.sources.scopePublic": "Alle",
   "meet.sources.scopePrivate": "Privat (nur Sie)",
-  "meet.sources.privateNote": "Nur Sie sehen die Antwort. Sie wird weder vorgelesen noch ins Protokoll aufgenommen. Genutzt werden nur Inhalte, die Sie und der Gastgeber lesen dürfen.",
+  "meet.sources.privateNote":
+    "Nur Sie sehen die Antwort. Sie wird weder vorgelesen noch ins Protokoll aufgenommen. Genutzt werden nur Inhalte, die Sie und der Gastgeber lesen dürfen.",
   "meet.sources.ownAgent": "Fragen Sie Ihren eigenen Agenten nach Ihren Dateien und E-Mails",
   "meet.sources.askPlaceholder": "Besprechungsagenten fragen…",
   "meet.sources.askPrivatePlaceholder": "Agenten privat fragen…",
   "meet.sources.askSend": "Fragen",
   "meet.sources.asking": "Anfrage läuft…",
   "meet.sources.agentHeld": "Ein Gastgeber hat übernommen. Der Agent ist pausiert und kann derzeit nicht antworten.",
-  "meet.sources.noAgent": "Diesen Anruf leitet noch kein Agent. Nach seiner Ernennung erscheinen hier Antworten mit Quellen.",
+  "meet.sources.noAgent":
+    "Diesen Anruf leitet noch kein Agent. Nach seiner Ernennung erscheinen hier Antworten mit Quellen.",
   "meet.sources.publicHeading": "Antworten mit Quellen",
   "meet.sources.privateHeading": "Private Antworten · Nur Sie",
   "meet.sources.openQuestionsHeading": "Offene Fragen fürs Protokoll",
@@ -805,7 +872,8 @@ export default {
   "meet.interaction.quizLaunch": "Quiz starten",
   "meet.interaction.pollValidation": "Geben Sie eine Frage und mindestens zwei Optionen ein.",
   "meet.interaction.pollEmpty": "Noch keine Umfragen. Gastgeber können eine Umfrage starten, um Antworten zu sammeln.",
-  "meet.interaction.quizEmpty": "Noch keine Kurzquiz. Gastgeber können ein Quiz starten und am Ende die Punktzahlen anzeigen.",
+  "meet.interaction.quizEmpty":
+    "Noch keine Kurzquiz. Gastgeber können ein Quiz starten und am Ende die Punktzahlen anzeigen.",
   "meet.interaction.stateLive": "Läuft",
   "meet.interaction.stateClosed": "Beendet",
   "meet.interaction.voteCount": "{count, plural, one {# Stimme} other {# Stimmen}}",
@@ -868,7 +936,8 @@ export default {
   "meet.hosting.admitOrg": "Organisationsmitglieder automatisch zulassen",
   "meet.hosting.attendanceLabel": "Anwesenheit automatisch erfassen",
   "meet.hosting.activityTitle": "Aktivität des Moderationsagenten",
-  "meet.hosting.act.mutedYouReason": "{agent} hat Ihr Mikrofon stummgeschaltet ({reason}). Sie können es jederzeit wieder einschalten.",
+  "meet.hosting.act.mutedYouReason":
+    "{agent} hat Ihr Mikrofon stummgeschaltet ({reason}). Sie können es jederzeit wieder einschalten.",
   "meet.hosting.act.mutedYou": "{agent} hat Ihr Mikrofon stummgeschaltet. Sie können es jederzeit wieder einschalten.",
   "meet.hosting.act.muted": "{agent} hat {target} stummgeschaltet",
   "meet.hosting.act.restricted": "{agent} hat die Medienübertragung von {target} beendet",
@@ -883,7 +952,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} hat die Anwesenheitserfassung aktualisiert",
   "meet.hosting.act.generic": "{agent} hat {capability} ausgeführt",
   "meet.seriesMemory.title": "Gedächtnis der Besprechungsreihe",
-  "meet.seriesMemory.intro": "Entscheidungen, offene Aufgaben, zurückgestellte Punkte und Moderationswünsche werden beim nächsten Termin zu Beginn aufgerufen und getrennt von persönlichen Erinnerungen gespeichert.",
+  "meet.seriesMemory.intro":
+    "Entscheidungen, offene Aufgaben, zurückgestellte Punkte und Moderationswünsche werden beim nächsten Termin zu Beginn aufgerufen und getrennt von persönlichen Erinnerungen gespeichert.",
   "meet.seriesMemory.empty": "Für diese Besprechungsreihe wurde noch nichts gespeichert.",
   "meet.seriesMemory.categoryLabel": "Kategorie",
   "meet.seriesMemory.category.decision": "Entscheidung",
@@ -907,7 +977,8 @@ export default {
   "meet.afterMeeting.conversation": "Protokoll in der Unterhaltung veröffentlichen",
   "meet.afterMeeting.noConversation": "Keine",
   "meet.afterMeeting.reviewBeforePost": "Protokoll vor Veröffentlichung anzeigen",
-  "meet.afterMeeting.reviewHint": "Ist die Option aus, wird das fertige Protokoll automatisch in der verknüpften Unterhaltung veröffentlicht. Ist sie an, wartet es auf Ihre Freigabe.",
+  "meet.afterMeeting.reviewHint":
+    "Ist die Option aus, wird das fertige Protokoll automatisch in der verknüpften Unterhaltung veröffentlicht. Ist sie an, wartet es auf Ihre Freigabe.",
   "meet.afterMeeting.shareAccess": "Zugriff für Mitglieder der Unterhaltung",
   "meet.afterMeeting.shareViewer": "Darf ansehen",
   "meet.afterMeeting.shareEditor": "Darf bearbeiten",
@@ -920,7 +991,8 @@ export default {
   "meet.hosting.releaseFloor": "Wort zurücknehmen",
   "meet.host.allowAttendingAgents": "Teilnahme von Agenten zulassen",
   "meet.attend.lobbyTitle": "Meinen Agenten schicken",
-  "meet.attend.lobbyLine": "Ihr Agent nimmt teil, liest bei Aufruf nur Ihren vorbereiteten Bericht vor und schickt Ihnen private Notizen.",
+  "meet.attend.lobbyLine":
+    "Ihr Agent nimmt teil, liest bei Aufruf nur Ihren vorbereiteten Bericht vor und schickt Ihnen private Notizen.",
   "meet.attend.send": "Meinen Agenten schicken",
   "meet.attend.cancel": "Agententeilnahme absagen",
   "meet.attend.save": "Bericht speichern",
@@ -945,7 +1017,8 @@ export default {
   "meet.enhance.appearance.off": "Aus",
   "meet.enhance.appearance.subtle": "Dezent",
   "meet.enhance.appearance.smooth": "Glättend",
-  "meet.assistant.intro": "Stellen Sie Fragen zur laufenden Besprechung oder holen Sie anhand der Beiträge, der Tagesordnung und der für Sie zugänglichen Dateien auf.",
+  "meet.assistant.intro":
+    "Stellen Sie Fragen zur laufenden Besprechung oder holen Sie anhand der Beiträge, der Tagesordnung und der für Sie zugänglichen Dateien auf.",
   "meet.assistant.quickActions": "KI-Hilfe im Anruf",
   "meet.assistant.mode.ask": "Frage zur Besprechung stellen",
   "meet.assistant.mode.summary": "Bisherigen Verlauf zusammenfassen",
@@ -954,14 +1027,16 @@ export default {
   "meet.assistant.mode.catchup": "Auf den neuesten Stand bringen",
   "meet.assistant.publicNeedsAgent": "Ernennen Sie einen Moderationsagenten, um Antworten für alle zu veröffentlichen.",
   "meet.assistant.askPlaceholder": "Frage zu dieser Besprechung stellen…",
-  "meet.assistant.empty": "Wählen Sie eine Schnellaktion oder stellen Sie eine Frage zum bisherigen Verlauf der Besprechung.",
+  "meet.assistant.empty":
+    "Wählen Sie eine Schnellaktion oder stellen Sie eine Frage zum bisherigen Verlauf der Besprechung.",
   "meet.recording.qualityLabel": "Qualität von Bildschirmfreigabe und Video",
   "meet.recording.quality.standard": "Standard (720p)",
   "meet.recording.quality.high": "Hoch (1080p)",
   "meet.recording.quality.screen_hd": "Detailreiche Bildschirmfreigabe (1080p)",
   "meet.transcript.openInDrive": "In Drive öffnen: {name}",
   "meet.transcript.shareDocument": "Transkriptdokument teilen",
-  "meet.transcript.saveAudience": "Beim Speichern erhält niemand zusätzlich Zugriff. Prüfen Sie über „Transkriptdokument teilen“ die Berechtigungen und wählen Sie die Empfänger aus.",
+  "meet.transcript.saveAudience":
+    "Beim Speichern erhält niemand zusätzlich Zugriff. Prüfen Sie über „Transkriptdokument teilen“ die Berechtigungen und wählen Sie die Empfänger aus.",
   "meet.transcript.saveToDrive": "Transkript in Drive speichern",
   "meet.transcript.updateDrive": "Transkript in Drive aktualisieren",
   "meet.people.inviteExternal": "Externen Gast einladen",
@@ -989,29 +1064,41 @@ export default {
   "meet.network.state.degraded": "Eingeschränkt",
   "meet.network.state.failed": "Nicht verfügbar",
   "meet.network.code.media_ready": "Der Audio- und Videodienst ist bereit.",
-  "meet.network.code.media_not_configured": "Kein Mediendienst eingerichtet. Anrufe klingeln und der Beitritt ist möglich, aber ohne Ton und Bild.",
+  "meet.network.code.media_not_configured":
+    "Kein Mediendienst eingerichtet. Anrufe klingeln und der Beitritt ist möglich, aber ohne Ton und Bild.",
   "meet.network.code.media_unavailable": "Die Organisationsrichtlinie lässt den Mediendienst nicht zu.",
   "meet.network.code.direct_srflx": "Direkte NAT-Traversierung (STUN) in diesem Browser erfolgreich.",
-  "meet.network.code.direct_host": "Die lokale Netzwerkschnittstelle ist erreichbar. Direkte Anrufe funktionieren in offenen Netzen.",
-  "meet.network.code.direct_none": "Keine direkten ICE-Kandidaten gefunden. Für dieses Netzwerk wird ein TURN-Relay empfohlen.",
+  "meet.network.code.direct_host":
+    "Die lokale Netzwerkschnittstelle ist erreichbar. Direkte Anrufe funktionieren in offenen Netzen.",
+  "meet.network.code.direct_none":
+    "Keine direkten ICE-Kandidaten gefunden. Für dieses Netzwerk wird ein TURN-Relay empfohlen.",
   "meet.network.code.webrtc_unsupported": "WebRTC ist in diesem Browser nicht verfügbar.",
-  "meet.network.code.relay_gathered_tls443": "TURN-Relay-Kandidat gefunden. Für strenge Unternehmensfirewalls steht ein TLS-Relay auf Port 443 bereit.",
+  "meet.network.code.relay_gathered_tls443":
+    "TURN-Relay-Kandidat gefunden. Für strenge Unternehmensfirewalls steht ein TLS-Relay auf Port 443 bereit.",
   "meet.network.code.relay_gathered": "TURN-Relay-Kandidat in diesem Browser gefunden.",
-  "meet.network.code.relay_tls443_configured": "TURN über TLS ist auf Port 443 mit gerätespezifischen Zugangsdaten für Proxys eingerichtet, die nur Port 443 zulassen.",
-  "meet.network.code.relay_tcp_configured": "TURN über TCP oder TLS ist eingerichtet. Fügen Sie für Proxys, die nur Port 443 zulassen, ein turns: Relay auf Port 443 hinzu.",
-  "meet.network.code.relay_udp_only": "TURN ist nur für UDP eingerichtet. Netze, die UDP blockieren, benötigen TCP oder TLS auf Port 443.",
-  "meet.network.code.relay_misconfigured": "Für die TURN-Adressen fehlt das gemeinsame Geheimnis. Ein Administrator muss es unter Verwaltung › Apps › Anrufe einrichten.",
-  "meet.network.code.relay_not_configured": "Kein TURN-Relay eingerichtet. Anrufe funktionieren in offenen Netzen. Netze, die UDP blockieren, brauchen ein TURN-Relay.",
+  "meet.network.code.relay_tls443_configured":
+    "TURN über TLS ist auf Port 443 mit gerätespezifischen Zugangsdaten für Proxys eingerichtet, die nur Port 443 zulassen.",
+  "meet.network.code.relay_tcp_configured":
+    "TURN über TCP oder TLS ist eingerichtet. Fügen Sie für Proxys, die nur Port 443 zulassen, ein turns: Relay auf Port 443 hinzu.",
+  "meet.network.code.relay_udp_only":
+    "TURN ist nur für UDP eingerichtet. Netze, die UDP blockieren, benötigen TCP oder TLS auf Port 443.",
+  "meet.network.code.relay_misconfigured":
+    "Für die TURN-Adressen fehlt das gemeinsame Geheimnis. Ein Administrator muss es unter Verwaltung › Apps › Anrufe einrichten.",
+  "meet.network.code.relay_not_configured":
+    "Kein TURN-Relay eingerichtet. Anrufe funktionieren in offenen Netzen. Netze, die UDP blockieren, brauchen ein TURN-Relay.",
   "meet.network.candidates": "Kandidaten in {durationMs} ms ermittelt: lokal {host}, NAT {srflx}, Relay {relay}.",
   "meet.network.relayOnlyLabel": "Nur Relay verwenden (strenge Firewall / Port 443)",
-  "meet.network.relayOnlyDisabled": "Erst verfügbar, wenn ein Administrator unter Verwaltung › Apps › Anrufe ein TURN-Relay eingerichtet hat.",
-  "meet.green.elsewhere": "Sie sind in einem anderen Tab dieses Browsers in einem Anruf. Verlassen Sie ihn dort, um hier beizutreten.",
+  "meet.network.relayOnlyDisabled":
+    "Erst verfügbar, wenn ein Administrator unter Verwaltung › Apps › Anrufe ein TURN-Relay eingerichtet hat.",
+  "meet.green.elsewhere":
+    "Sie sind in einem anderen Tab dieses Browsers in einem Anruf. Verlassen Sie ihn dort, um hier beizutreten.",
   "meet.window.minimize": "Anruf minimieren",
   "meet.window.expand": "Vollständige Anrufansicht öffnen",
   "meet.mini.region": "Ihr Anruf",
   "meet.mini.back": "Zurück zur Besprechung",
   "meet.elsewhere.title": "Sie sind in einem anderen Anruf",
-  "meet.elsewhere.text": "In diesem Tab läuft noch ein Anruf. Kehren Sie zu ihm zurück oder verlassen Sie ihn, um diesem Anruf beizutreten.",
+  "meet.elsewhere.text":
+    "In diesem Tab läuft noch ein Anruf. Kehren Sie zu ihm zurück oder verlassen Sie ihn, um diesem Anruf beizutreten.",
   "meet.elsewhere.leave": "Anderen Anruf verlassen",
   "meet.float.more": "Weitere Optionen",
   "meet.float.open": "Bild im Bild öffnen",
@@ -1022,7 +1109,8 @@ export default {
   "meet.float.choice.always": "Immer",
   "meet.settings.title": "Einstellungen",
   "meet.settings.general": "Allgemein",
-  "meet.settings.floatingHint": "Zeigen Sie den Anruf beim Tabwechsel oder beim Teilen eines Fensters oder Bildschirms in einem schwebenden Fenster an. Verfügbar in Chrome auf dem Computer.",
+  "meet.settings.floatingHint":
+    "Zeigen Sie den Anruf beim Tabwechsel oder beim Teilen eines Fensters oder Bildschirms in einem schwebenden Fenster an. Verfügbar in Chrome auf dem Computer.",
   "meet.float.back": "Zurück zum Tab",
   "meet.float.presenting": "{name} präsentiert",
   "meet.float.unsupported": "Bild im Bild ist in Chrome auf dem Computer verfügbar.",

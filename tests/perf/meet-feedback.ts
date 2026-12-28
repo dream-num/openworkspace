@@ -1,7 +1,10 @@
 /** Track cadence without decoding SRTP. Keep the last arrival across sample boundaries. */
 export function feedbackClock() {
   let lastFeedback: number | undefined, lastMedia: number | undefined;
-  let gaps: number[] = [], maxMediaGap: number | undefined, packets = 0, reports = 0;
+  let gaps: number[] = [],
+    maxMediaGap: number | undefined,
+    packets = 0,
+    reports = 0;
   return {
     receive(packet: Uint8Array, now: number) {
       // Only the leading SRTCP header is visible. RTPFB FMT=15 is transport-wide feedback.
@@ -19,7 +22,9 @@ export function feedbackClock() {
     sample(now: number) {
       gaps.sort((a, b) => a - b);
       const result = {
-        reports, packets, gapP95Ms: gaps.length ? Math.round(gaps[Math.ceil(0.95 * gaps.length) - 1]) : null,
+        reports,
+        packets,
+        gapP95Ms: gaps.length ? Math.round(gaps[Math.ceil(0.95 * gaps.length) - 1]) : null,
         maxGapMs: gaps.length ? Math.round(gaps.at(-1)!) : null,
         maxMediaGapMs: maxMediaGap === undefined ? null : Math.round(maxMediaGap),
         sinceFeedbackMs: lastFeedback === undefined ? null : Math.round(now - lastFeedback),

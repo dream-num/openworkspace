@@ -17,7 +17,8 @@ function header(headers: PlatformDelivery["headers"], name: string): string | un
 }
 
 function same(expected: string, received: string): boolean {
-  const a = createHash("sha256").update(expected, "utf8").digest(), b = createHash("sha256").update(received, "utf8").digest();
+  const a = createHash("sha256").update(expected, "utf8").digest(),
+    b = createHash("sha256").update(received, "utf8").digest();
   return timingSafeEqual(a, b);
 }
 
@@ -33,21 +34,39 @@ function milliseconds(timestamp: string): number | undefined {
  * The request that checks the address is not signed. It is the encrypted body alone, and what proves it is that
  * the Encrypt Key opens it and the Verification Token inside is the app's.
  */
-export function validFeishuDelivery(delivery: PlatformDelivery, credentials: PlatformCredentials, now: number): boolean {
-  if (typeof delivery?.rawBody !== "string" || !delivery.headers || typeof delivery.headers !== "object" || !Number.isFinite(now)) return false;
-  const encryptKey = entered(credentials, "encryptKey"), verificationToken = entered(credentials, "verificationToken");
+export function validFeishuDelivery(
+  delivery: PlatformDelivery,
+  credentials: PlatformCredentials,
+  now: number,
+): boolean {
+  if (
+    typeof delivery?.rawBody !== "string" ||
+    !delivery.headers ||
+    typeof delivery.headers !== "object" ||
+    !Number.isFinite(now)
+  )
+    return false;
+  const encryptKey = entered(credentials, "encryptKey"),
+    verificationToken = entered(credentials, "verificationToken");
   if (encryptKey === undefined) return false;
-  const [timestamp, nonce, signature] = names.map(name => header(delivery.headers, name));
+  const [timestamp, nonce, signature] = names.map((name) => header(delivery.headers, name));
   if (timestamp === undefined && nonce === undefined && signature === undefined) {
     if (verificationToken === undefined) return false;
     const plain = plainBody(delivery.rawBody, encryptKey);
     const challenge = plain === undefined ? undefined : parsed(plain);
-    return challenge?.type === "url_verification" && typeof challenge.token === "string" && same(verificationToken, challenge.token);
+    return (
+      challenge?.type === "url_verification" &&
+      typeof challenge.token === "string" &&
+      same(verificationToken, challenge.token)
+    );
   }
   if (!timestamp || !nonce || !signature || !/^[0-9a-fA-F]{64}$/.test(signature)) return false;
   const signedAt = milliseconds(timestamp);
   if (signedAt === undefined || Math.abs(now - signedAt) > window) return false;
-  const digest = createHash("sha256").update(timestamp + nonce + encryptKey, "utf8").update(delivery.rawBody, "utf8").digest();
+  const digest = createHash("sha256")
+    .update(timestamp + nonce + encryptKey, "utf8")
+    .update(delivery.rawBody, "utf8")
+    .digest();
   const received = Buffer.from(signature, "hex");
   return received.length === digest.length && timingSafeEqual(digest, received);
 }

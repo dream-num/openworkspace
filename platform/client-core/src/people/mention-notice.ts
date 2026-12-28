@@ -15,8 +15,10 @@ export interface NoticeScope {
 }
 
 export const inScope = (mention: PendingMention, scope: NoticeScope) =>
-  (!scope.app || mention.app === scope.app)
-  && (!scope.resource || (mention.resource?.type === scope.resource.type && (scope.resource.id === undefined || mention.resource.id === scope.resource.id)));
+  (!scope.app || mention.app === scope.app) &&
+  (!scope.resource ||
+    (mention.resource?.type === scope.resource.type &&
+      (scope.resource.id === undefined || mention.resource.id === scope.resource.id)));
 
 /** The notice at `now`, by the server's clock: who is still to be told, the soonest first, and in how many seconds. */
 export interface Notice {
@@ -26,13 +28,18 @@ export interface Notice {
 }
 
 export function noticeAt(held: readonly PendingMention[], now: number, scope: NoticeScope = {}): Notice | undefined {
-  const mentions = held.filter((mention) => inScope(mention, scope) && mention.dueAt > now).sort((left, right) => left.dueAt - right.dueAt || left.id.localeCompare(right.id));
+  const mentions = held
+    .filter((mention) => inScope(mention, scope) && mention.dueAt > now)
+    .sort((left, right) => left.dueAt - right.dueAt || left.id.localeCompare(right.id));
   if (!mentions.length) return undefined;
   return { mentions, seconds: Math.max(1, Math.ceil((mentions[0].dueAt - now) / 1000)) };
 }
 
 /** The message and its arguments for a notice: one person by name, several by their number. */
-export function noticeText(notice: Notice): { id: "workspace.mention.willNotifyOne" | "workspace.mention.willNotifyMany"; params: Record<string, string | number> } {
+export function noticeText(notice: Notice): {
+  id: "workspace.mention.willNotifyOne" | "workspace.mention.willNotifyMany";
+  params: Record<string, string | number>;
+} {
   const people = new Map(notice.mentions.map((mention) => [mention.person.id, mention.person.name]));
   return people.size === 1
     ? { id: "workspace.mention.willNotifyOne", params: { name: [...people.values()][0], seconds: notice.seconds } }
@@ -41,8 +48,12 @@ export function noticeText(notice: Notice): { id: "workspace.mention.willNotifyO
 
 /* An app says that something with a mention was just sent or saved, so the notice asks the server what it holds. */
 const listeners = new Set<() => void>();
-export function mentionMade() { for (const listener of [...listeners]) listener(); }
+export function mentionMade() {
+  for (const listener of Array.from(listeners)) listener();
+}
 export function onMentionMade(listener: () => void) {
   listeners.add(listener);
-  return () => { listeners.delete(listener); };
+  return () => {
+    listeners.delete(listener);
+  };
 }

@@ -1,18 +1,23 @@
 export default {
-  "automation.breaker.openedBody": "{connection} 連續失敗 {failures, number} 次後觸發斷路器。受影響的流程會暫停執行，直至連線恢復。外部聯絡人（僅限手動聯絡）：{contact}。",
-  "automation.breaker.openedNoContact": "{connection} 連續失敗 {failures, number} 次後觸發斷路器。受影響的流程會暫停執行，直至連線恢復。",
+  "automation.breaker.openedBody":
+    "{connection} 連續失敗 {failures, number} 次後觸發斷路器。受影響的流程會暫停執行，直至連線恢復。外部聯絡人（僅限手動聯絡）：{contact}。",
+  "automation.breaker.openedNoContact":
+    "{connection} 連續失敗 {failures, number} 次後觸發斷路器。受影響的流程會暫停執行，直至連線恢復。",
   "automation.breaker.openedTitle": "外部連線已觸發斷路器（{connection}）",
   "automation.connector.poisoningAcknowledged": "已確認風險並批准標示的 MCP 工具（{connector}）",
-  "automation.connector.poisoningAcknowledgedBody": "管理員已確認提示注入風險（{rules}），並允許使用 {connector} 上的工具 {tools}。",
+  "automation.connector.poisoningAcknowledgedBody":
+    "管理員已確認提示注入風險（{rules}），並允許使用 {connector} 上的工具 {tools}。",
   "automation.connector.poisoningDetected": "偵測到 MCP 工具有提示注入風險（{connector}）",
-  "automation.connector.poisoningDetectedBody": "{connector} 上的工具 {tools} 符合提示注入規則（{rules}），已暫停使用，等候審核。",
+  "automation.connector.poisoningDetectedBody":
+    "{connector} 上的工具 {tools} 符合提示注入規則（{rules}），已暫停使用，等候審核。",
   "automation.datasync.schemadrift": "來源結構已更改，流程已暫停",
   "automation.datasync.schemadriftBody": "來源結構已更改，因此已暫停「{flow}」。請先檢查並確認新結構，再繼續執行。",
   "automation.notify.announcement": "你所屬機構的公告正等候你審核",
   "automation.notify.answerKept": "{app} 已私下回覆你",
   "automation.notify.answerKeptBody": "對話中可能有人無法查看這則回覆，因此回覆已儲存在任務頁面。",
   "automation.notify.review": "你的個人流程正等候你審核",
-  "automation.review.announcement": "要以 {service} 的名義在 {space}（{id}）向目前的 {count, number} 位成員發佈公告嗎？",
+  "automation.review.announcement":
+    "要以 {service} 的名義在 {space}（{id}）向目前的 {count, number} 位成員發佈公告嗎？",
   "flows.missingEvent": "這裏未發佈事件 {event}。",
   "flows.missingStep": "這裏未安裝 {step}，或未有提供給流程使用。",
   "flows.restart": "登入逾時或無法讀取登入資料。請在「設定 › 連接」中重新登入。",
@@ -25,8 +30,10 @@ export default {
   "automation.refusal.webhooksOrganization": "你的機構已關閉傳入 Webhook。",
   "automation.refusal.webhooksFix": "請管理員為你的機構或部門開啟傳入 Webhook。",
   "automation.refusal.privateData": "未傳送任何內容到「{name}」。你的機構只在自有伺服器上保存以下資料：{kinds}。",
-  "automation.data.kind": "{kind, select, messages {訊息} documents {文件} recordings {錄音錄影} typed {輸入給助理的文字} files {檔案} other {{kind}}}",
-  "automation.refusal.personalWriteForbidden": "你的機構不允許個人連接將數據寫入工作區以外的地方。未透過「{name}」傳送任何內容。",
+  "automation.data.kind":
+    "{kind, select, messages {訊息} documents {文件} recordings {錄音錄影} typed {輸入給助理的文字} files {檔案} other {{kind}}}",
+  "automation.refusal.personalWriteForbidden":
+    "你的機構不允許個人連接將數據寫入工作區以外的地方。未透過「{name}」傳送任何內容。",
   "automation.refusal.personalWriteApproval": "每次透過「{name}」將數據傳送到工作區以外的地方，都需要你批准。",
   "automation.refusal.personalWriteEnded": "未透過「{name}」傳送任何內容。相應的批准要求已被拒絕或已失效。",
   "automation.request.personalWrite.title": "要透過「{name}」傳送數據嗎？",

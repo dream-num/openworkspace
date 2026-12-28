@@ -1,5 +1,5 @@
-import type { CallSnapshot } from "@open-workspace/core/call";
 import type { WorkspaceSoundId } from "@open-workspace/client-core/sound";
+import type { CallSnapshot } from "@open-workspace/core/call";
 
 /*
  * Pure state-transition rules for Meet and Chat call UI sounds.

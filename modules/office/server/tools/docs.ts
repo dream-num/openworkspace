@@ -1,12 +1,24 @@
 import { randomUUID } from "node:crypto";
-import {
-  BooleanNumber, DocumentFlavor, DrawingTypeEnum, generateRandomId, getBodySlice, getDocsEmptySnapshot,
-  ImageSourceType, JSONX, LocaleType, NamedStyleType, PositionedObjectLayoutType, PresetListType, TextX, TextXActionType,
-  WrapTextType, type IDocDrawingBase, type IDocumentData,
-} from "@univerjs/core";
-import { buildDocTransform, docDrawingPositionToTransform } from "@univerjs/docs";
-import type { FUniver } from "@univerjs/core/facade";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ImageSourceType, IDocDrawingBase, IDocumentData } from "@univerjs/core";
+import {
+  BooleanNumber,
+  DocumentFlavor,
+  DrawingTypeEnum,
+  generateRandomId,
+  getBodySlice,
+  getDocsEmptySnapshot,
+  JSONX,
+  LocaleType,
+  NamedStyleType,
+  PositionedObjectLayoutType,
+  PresetListType,
+  TextX,
+  TextXActionType,
+  WrapTextType,
+} from "@univerjs/core";
+import type { FUniver } from "@univerjs/core/facade";
+import { buildDocTransform, docDrawingPositionToTransform } from "@univerjs/docs";
 import type { DocBlock } from "../generate/doc-draft.ts";
 import { fitDocImageSize } from "../generate/illustration.ts";
 import { ToolInputError } from "./define.ts";
@@ -22,9 +34,22 @@ function paragraph(line: string) {
   const heading = /^(#{1,6})\s+(.*)$/.exec(line);
   return heading ? { text: heading[2].trim(), level: heading[1].length } : { text: line, level: 0 };
 }
-const paragraphs = (text: string) => text.replace(/\r\n?/g, "\n").split("\n").map((line) => line.trimEnd()).filter(Boolean).map(paragraph);
-const headingStyle = (level: number) => [NamedStyleType.HEADING_1, NamedStyleType.HEADING_2, NamedStyleType.HEADING_3,
-  NamedStyleType.HEADING_4, NamedStyleType.HEADING_5, NamedStyleType.HEADING_5][level - 1];
+const paragraphs = (text: string) =>
+  text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .map((line) => line.trimEnd())
+    .filter(Boolean)
+    .map(paragraph);
+const headingStyle = (level: number) =>
+  [
+    NamedStyleType.HEADING_1,
+    NamedStyleType.HEADING_2,
+    NamedStyleType.HEADING_3,
+    NamedStyleType.HEADING_4,
+    NamedStyleType.HEADING_5,
+    NamedStyleType.HEADING_5,
+  ][level - 1];
 
 /** Adds paragraphs after what the document holds. */
 export function appendText(document: Document, text: string) {
@@ -33,7 +58,11 @@ export function appendText(document: Document, text: string) {
   for (const { text: line, level } of lines) {
     document.appendParagraph(line);
     // The paragraph just added is the last one.
-    if (level) document.getParagraphs().at(-1)?.setStyle({ namedStyleType: headingStyle(level) });
+    if (level)
+      document
+        .getParagraphs()
+        .at(-1)
+        ?.setStyle({ namedStyleType: headingStyle(level) });
   }
 }
 
@@ -62,7 +91,8 @@ export async function replaceContent(api: FUniver, document: Document, next: IDo
       if (!definition) throw new DocError("A table is missing its native definition.");
       tables[table.tableId] = definition;
     }
-    const change = current.tableSource ? json.replaceOp(["tableSource"], current.tableSource, tables)
+    const change = current.tableSource
+      ? json.replaceOp(["tableSource"], current.tableSource, tables)
       : json.insertOp(["tableSource"], tables);
     actions = JSONX.compose(actions, change);
   }
@@ -75,13 +105,22 @@ export function openDocument(api: FUniver, id: string, name: string, snapshot: u
 
 /** A paged document holding `text`, or nothing. */
 export function newDocument(api: FUniver, id: string, name: string, text: string | undefined): Document {
-  const document = openDocument(api, id, name, getDocsEmptySnapshot(id, LocaleType.EN_US, name, DocumentFlavor.TRADITIONAL));
+  const document = openDocument(
+    api,
+    id,
+    name,
+    getDocsEmptySnapshot(id, LocaleType.EN_US, name, DocumentFlavor.TRADITIONAL),
+  );
   const [first, ...rest] = text ? paragraphs(text) : [];
   if (first) {
     // An empty document is one empty paragraph: the first line goes into it, the others after it.
     document.insertText(0, first.text);
     if (first.level) document.getParagraphs()[0]?.setStyle({ namedStyleType: headingStyle(first.level) });
-    if (rest.length) appendText(document, rest.map(({ text: line, level }) => `${"#".repeat(level)}${level ? " " : ""}${line}`).join("\n"));
+    if (rest.length)
+      appendText(
+        document,
+        rest.map(({ text: line, level }) => `${"#".repeat(level)}${level ? " " : ""}${line}`).join("\n"),
+      );
   }
   return document;
 }
@@ -93,18 +132,32 @@ export async function compileMarkdown(id: string, name: string, markdown: string
   // The compiler treats times in any digits, revisions and connector labels (14:30, v2:3,
   // crm:Acme) as directives. Retry once for embedded prose, preserving links,
   // code and explicit directives with a label or attributes.
-  return compile(markdown).catch((error: unknown) => {
-    if (!(error instanceof DocMarkdownCompileError) || !error.diagnostics.some(d => d.code === "MARKDOWN_DIRECTIVE" && d.message.startsWith("Unknown inline directive: "))) throw error;
-    const escaped = markdown.replace(/^```[\s\S]*?^```.*$|^~~~[\s\S]*?^~~~.*$|`[^`]*`|https?:\/\/\S+|(?<=[\p{L}\p{N}"]):(?=[\p{L}\p{N}][\p{L}\p{N}_-]*(?![\p{L}\p{N}_\-[{]))/gmu,
-      match => match === ":" ? "\\:" : match);
-    if (escaped === markdown) throw error;
-    return compile(escaped);
-  }).catch((error: unknown) => {
-    if (!(error instanceof DocMarkdownCompileError)) throw error;
-    // The compiler says where the Markdown is something a document cannot hold.
-    throw new DocError(`The Markdown cannot be made into a document. ${error.diagnostics.slice(0, 5)
-      .map((found) => `${found.source ? `Line ${found.source.line}: ` : ""}${found.message}`).join(" ")}`);
-  });
+  return compile(markdown)
+    .catch((error: unknown) => {
+      if (
+        !(error instanceof DocMarkdownCompileError) ||
+        !error.diagnostics.some(
+          (d) => d.code === "MARKDOWN_DIRECTIVE" && d.message.startsWith("Unknown inline directive: "),
+        )
+      )
+        throw error;
+      const escaped = markdown.replace(
+        /^```[\s\S]*?^```.*$|^~~~[\s\S]*?^~~~.*$|`[^`]*`|https?:\/\/\S+|(?<=[\p{L}\p{N}"]):(?=[\p{L}\p{N}][\p{L}\p{N}_-]*(?![\p{L}\p{N}_\-[{]))/gmu,
+        (match) => (match === ":" ? "\\:" : match),
+      );
+      if (escaped === markdown) throw error;
+      return compile(escaped);
+    })
+    .catch((error: unknown) => {
+      if (!(error instanceof DocMarkdownCompileError)) throw error;
+      // The compiler says where the Markdown is something a document cannot hold.
+      throw new DocError(
+        `The Markdown cannot be made into a document. ${error.diagnostics
+          .slice(0, 5)
+          .map((found) => `${found.source ? `Line ${found.source.line}: ` : ""}${found.message}`)
+          .join(" ")}`,
+      );
+    });
 }
 
 /**
@@ -116,7 +169,11 @@ export async function newSmartDocument(api: FUniver, id: string, name: string, m
   registerDocMarkdownRuntime(api);
   const compiled = await compileMarkdown(id, name, markdown);
   // The program is the compiler's own output and is given nothing but the Facade.
-  await (new Function("univerAPI", `return (async () => {\n${compiled.javascript}\n})();`) as (api: FUniver) => Promise<unknown>)(api);
+  await (
+    new Function("univerAPI", `return (async () => {\n${compiled.javascript}\n})();`) as (
+      api: FUniver,
+    ) => Promise<unknown>
+  )(api);
   const document = api.getDocument(id);
   if (!document) throw new DocError("The Markdown did not make a document.");
   return document;
@@ -127,14 +184,23 @@ export async function newSmartDocument(api: FUniver, id: string, name: string, m
  * unit and transfer the native content to the target's real page geometry.
  * Never change a live document's flavor or run commands on the scratch id remotely.
  */
-export async function documentFromMarkdown(api: FUniver, id: string, name: string, text: string, modern: boolean, previous?: IDocumentData) {
+export async function documentFromMarkdown(
+  api: FUniver,
+  id: string,
+  name: string,
+  text: string,
+  modern: boolean,
+  previous?: IDocumentData,
+) {
   if (modern) return newSmartDocument(api, id, name, text);
   // Existing plain-text clients address each line as a paragraph. Preserve
   // their offsets without splitting Markdown lists, tables or fenced blocks.
   const source = /^(?: {0,3}(?:[-+*>|]|\d+[.)]\s|```|~~~|:::)|\s*$)|\|.*\|/m.test(text.trim())
-    ? text : text.replace(/\r?\n/g, "\n\n");
+    ? text
+    : text.replace(/\r?\n/g, "\n\n");
   const draft = (await newSmartDocument(api, randomUUID(), name, source)).save();
-  if (draft.body?.columnGroups?.length) throw new DocError("Column groups require a smart doc. Use a single column for paged documents.");
+  if (draft.body?.columnGroups?.length)
+    throw new DocError("Column groups require a smart doc. Use a single column for paged documents.");
   const paged = getDocsEmptySnapshot(id, LocaleType.EN_US, name, DocumentFlavor.TRADITIONAL);
   const style = previous?.documentStyle ?? paged.documentStyle!;
   const width = (style.pageSize?.width ?? 794) - (style.marginLeft ?? 72) - (style.marginRight ?? 72);
@@ -147,14 +213,18 @@ export async function documentFromMarkdown(api: FUniver, id: string, name: strin
     }
   }
   return openDocument(api, id, name, {
-    ...draft, documentStyle: style, headers: previous?.headers ?? paged.headers, footers: previous?.footers ?? paged.footers,
+    ...draft,
+    documentStyle: style,
+    headers: previous?.headers ?? paged.headers,
+    footers: previous?.footers ?? paged.footers,
   });
 }
 
 export const emptySmartDocument = (api: FUniver, id: string, name: string) =>
   openDocument(api, id, name, getDocsEmptySnapshot(id, LocaleType.EN_US, name, DocumentFlavor.MODERN));
 
-export const isModern = (snapshot: unknown) => (snapshot as IDocumentData | undefined)?.documentStyle?.documentFlavor === DocumentFlavor.MODERN;
+export const isModern = (snapshot: unknown) =>
+  (snapshot as IDocumentData | undefined)?.documentStyle?.documentFlavor === DocumentFlavor.MODERN;
 
 /**
  * The text of a saved document, a paragraph per line. It is read from the snapshot itself: the body is one
@@ -168,12 +238,19 @@ export function textOf(snapshot: unknown, omitParagraph?: string) {
   const lines: string[] = [];
   let from = 0;
   for (const end of ends) {
-    const text = body.dataStream.slice(from, end.startIndex).replace(/[\u0000-\u0008\u000a-\u001f]/g, "").trim();
+    const text = body.dataStream
+      .slice(from, end.startIndex)
+      .replace(/[^\t\x20-\uffff]/g, "")
+      .trim();
     from = end.startIndex + 1;
     if (!text || (omitParagraph && end.paragraphId === omitParagraph)) continue;
     const style = end.paragraphStyle?.namedStyleType;
-    const level = style === NamedStyleType.TITLE ? 1 : style !== undefined && style >= NamedStyleType.HEADING_1 && style <= NamedStyleType.HEADING_5
-      ? style - NamedStyleType.HEADING_1 + 1 : 0;
+    const level =
+      style === NamedStyleType.TITLE
+        ? 1
+        : style !== undefined && style >= NamedStyleType.HEADING_1 && style <= NamedStyleType.HEADING_5
+          ? style - NamedStyleType.HEADING_1 + 1
+          : 0;
     lines.push(`${"#".repeat(level)}${level ? " " : ""}${text}`);
   }
   return lines.join("\n");
@@ -198,34 +275,57 @@ export function documentStructure(snapshot: IDocumentData | undefined, revision:
     if (paragraph.bullet.listType === PresetListType.CHECK_LIST_CHECKED) checked++;
   }
   return {
-    revision, layout: (snapshot ? isModern(snapshot) : kind === "smartdoc") ? "pageless" : "paged",
-    paragraphs: body?.paragraphs?.length ?? 0, tables: body?.tables?.length ?? 0,
-    columnGroups: body?.columnGroups?.length ?? 0, headings, listItems, checked, unchecked,
+    revision,
+    layout: (snapshot ? isModern(snapshot) : kind === "smartdoc") ? "pageless" : "paged",
+    paragraphs: body?.paragraphs?.length ?? 0,
+    tables: body?.tables?.length ?? 0,
+    columnGroups: body?.columnGroups?.length ?? 0,
+    headings,
+    listItems,
+    checked,
+    unchecked,
   };
 }
 
-export interface DocumentRange { start: number; end: number; revision: number; segment?: string }
+export interface DocumentRange {
+  start: number;
+  end: number;
+  revision: number;
+  segment?: string;
+}
 
 /** SDK selections address the original UTF-16 stream, before paragraph and formatting markers are removed. */
 function streamForRange(snapshot: unknown, range: DocumentRange) {
   const doc = snapshot as IDocumentData | undefined;
   const { start, end, segment } = range;
-  const body = segment ? doc?.headers?.[segment]?.body ?? doc?.footers?.[segment]?.body : doc?.body;
+  const body = segment ? (doc?.headers?.[segment]?.body ?? doc?.footers?.[segment]?.body) : doc?.body;
   const text = body?.dataStream;
-  if (text === undefined || !Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || end <= start || end > text.length) {
+  if (
+    text === undefined ||
+    !Number.isSafeInteger(start) ||
+    !Number.isSafeInteger(end) ||
+    start < 0 ||
+    end <= start ||
+    end > text.length
+  ) {
     throw new DocError("The selected range is outside the document segment.");
   }
-  const splitsPair = (offset: number) => /[\uD800-\uDBFF]/u.test(text.charAt(offset - 1)) && /[\uDC00-\uDFFF]/u.test(text.charAt(offset));
+  const splitsPair = (offset: number) =>
+    /[\uD800-\uDBFF]/u.test(text.charAt(offset - 1)) && /[\uDC00-\uDFFF]/u.test(text.charAt(offset));
   if (splitsPair(start) || splitsPair(end)) throw new DocError("A document range cannot split a Unicode character.");
   return text;
 }
 
 export function requireRangeRevision(range: DocumentRange, revision: number) {
-  if (range.revision !== revision) throw new WorkspaceError("precondition_failed", "The document changed. Select the passage again.");
+  if (range.revision !== revision)
+    throw new WorkspaceError("precondition_failed", "The document changed. Select the passage again.");
 }
 
 export function selectedText(snapshot: unknown, range: DocumentRange) {
-  return streamForRange(snapshot, range).slice(range.start, range.end).replace(/\r/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/g, "");
+  return streamForRange(snapshot, range)
+    .slice(range.start, range.end)
+    .replace(/\r/g, "\n")
+    .replace(/[^\t\n\x20-\uffff]/g, "");
 }
 
 export function revisePassage(document: Document, range: DocumentRange, content: string, revision: number) {
@@ -233,25 +333,38 @@ export function revisePassage(document: Document, range: DocumentRange, content:
   const stream = streamForRange(document.save(), range);
   const old = stream.slice(range.start, range.end);
   // The SDK's section terminator, inline objects and table boundaries carry structure beyond visible prose.
-  if (range.end > stream.length - 2 || /[\u0000-\u0008\u000a-\u000c\u000e-\u001f]/.test(old)) {
+  if (range.end > stream.length - 2 || /[^\t\r\x20-\uffff]/.test(old)) {
     throw new DocError("Select editable text without an object, table boundary or document end.");
   }
-  if (/[\u0000-\u0008\u000b-\u000c\u000e-\u001f]/.test(content) || /[\ud800-\udfff]/u.test(content)) {
+  if (/[^\t\n\r\x20-\uffff]/.test(content) || /[\ud800-\udfff]/u.test(content)) {
     throw new DocError("The replacement must be well-formed plain text.");
   }
   const selected = { startOffset: range.start, endOffset: range.end, segmentId: range.segment };
   if (!document.deleteRange(selected) || !document.insertText(range.start, content, range.segment)) {
     throw new DocError("The document could not apply the replacement to this passage.");
   }
-
 }
 
 /** The few lines a file list shows of a document, as the editor gives them. */
-export const previewOf = (snapshot: unknown) => ((snapshot as IDocumentData | undefined)?.body?.dataStream ?? "").slice(0, 500)
-  .replace(/\r/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f]/g, "").split("\n").map((line) => line.trim()).filter(Boolean).slice(0, 6).join("\n");
+export const previewOf = (snapshot: unknown) =>
+  ((snapshot as IDocumentData | undefined)?.body?.dataStream ?? "")
+    .slice(0, 500)
+    .replace(/\r/g, "\n")
+    .replace(/[^\t\n\x20-\uffff]/g, "")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, 6)
+    .join("\n");
 
 /** Builds a scratch document of the given flavor containing the ordered heading and paragraph blocks. */
-function documentFromBlocks(api: FUniver, id: string, name: string, modern: boolean, blocks: readonly DocBlock[]): Document {
+function documentFromBlocks(
+  api: FUniver,
+  id: string,
+  name: string,
+  modern: boolean,
+  blocks: readonly DocBlock[],
+): Document {
   const flavor = modern ? DocumentFlavor.MODERN : DocumentFlavor.TRADITIONAL;
   const document = openDocument(api, id, name, getDocsEmptySnapshot(id, LocaleType.EN_US, name, flavor));
   const [first, ...rest] = blocks;
@@ -275,14 +388,21 @@ function documentFromBlocks(api: FUniver, id: string, name: string, modern: bool
  * - `insert` into an empty document fills it without leaving a blank leading paragraph; into a non-empty document it
  *   inserts before `beforeParagraph` (or appends at the end when omitted).
  */
-export async function placeDocBlocks(api: FUniver, document: Document, blocks: readonly DocBlock[], mode: "insert" | "replace", beforeParagraph?: string) {
+export async function placeDocBlocks(
+  api: FUniver,
+  document: Document,
+  blocks: readonly DocBlock[],
+  mode: "insert" | "replace",
+  beforeParagraph?: string,
+) {
   if (mode === "replace" && beforeParagraph !== undefined) {
     throw new DocError("beforeParagraph belongs to insert mode.");
   }
   let insertIndex: number | undefined;
   if (mode === "insert" && beforeParagraph !== undefined) {
     insertIndex = document.getParagraphs().findIndex((p) => p.getId() === beforeParagraph);
-    if (insertIndex < 0) throw new WorkspaceError("precondition_failed", "The paragraph selected for insertion no longer exists.");
+    if (insertIndex < 0)
+      throw new WorkspaceError("precondition_failed", "The paragraph selected for insertion no longer exists.");
   }
   const snapshot = document.save();
   const empty = (snapshot.body?.dataStream ?? "\r\n") === "\r\n";
@@ -293,9 +413,12 @@ export async function placeDocBlocks(api: FUniver, document: Document, blocks: r
     // replaceContent keeps the document's trailing paragraph mark, so apply the final block's style explicitly.
     const last = blocks.at(-1);
     if (last) {
-      document.getParagraphs().at(-1)?.setStyle({
-        namedStyleType: last.kind === "heading" ? headingStyle(last.level ?? 2) : NamedStyleType.NORMAL_TEXT,
-      });
+      document
+        .getParagraphs()
+        .at(-1)
+        ?.setStyle({
+          namedStyleType: last.kind === "heading" ? headingStyle(last.level ?? 2) : NamedStyleType.NORMAL_TEXT,
+        });
     }
   } else if (insertIndex !== undefined) {
     for (let i = 0; i < blocks.length; i++) {
@@ -337,9 +460,12 @@ export async function placeDocImage(api: FUniver, document: Document, input: Doc
   });
   let insertOffset: number;
   if (input.beforeParagraph !== undefined) {
-    const bodyParagraphs = [...(document.getBody().paragraphs ?? [])].sort((left, right) => left.startIndex - right.startIndex);
+    const bodyParagraphs = [...(document.getBody().paragraphs ?? [])].sort(
+      (left, right) => left.startIndex - right.startIndex,
+    );
     const index = bodyParagraphs.findIndex((p) => p.paragraphId === input.beforeParagraph);
-    if (index < 0) throw new WorkspaceError("precondition_failed", "The paragraph selected for insertion no longer exists.");
+    if (index < 0)
+      throw new WorkspaceError("precondition_failed", "The paragraph selected for insertion no longer exists.");
     insertOffset = index === 0 ? 0 : bodyParagraphs[index - 1].startIndex + 1;
   } else {
     const stream = document.getBody().dataStream ?? "\r\n";

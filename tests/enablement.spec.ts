@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -9,8 +10,12 @@ import { api, call, closeAccounts, prepareAccounts, visit } from "./support/acco
  */
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Ada Lovelace");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("Hedy turns the Document tools off for the organization in Admin, and Ada's editors leave her launcher until it is on again (AT-28, AT-29)", async () => {
   test.setTimeout(90_000);
@@ -24,7 +29,9 @@ test("Hedy turns the Document tools off for the organization in Admin, and Ada's
     await expect(office).toBeChecked();
     await expect(services.getByRole("row", { name: /Document tools/ })).toContainText("On for everyone");
     // Accounts and Drive are what everything else stands on.
-    await expect(services.getByRole("switch", { name: "Turn Accounts on or off for your organization" })).toBeDisabled();
+    await expect(
+      services.getByRole("switch", { name: "Turn Accounts on or off for your organization" }),
+    ).toBeDisabled();
     await expect(services.getByRole("switch", { name: "Turn Drive on or off for your organization" })).toBeDisabled();
 
     await office.click();
@@ -46,7 +53,9 @@ test("Hedy turns the Document tools off for the organization in Admin, and Ada's
     await expect(ada.getByRole("heading", { name: "Sheets is turned off for your organization" })).toBeVisible();
     await expect(ada.getByText("Ask your organization's administrator to turn it on.")).toBeVisible();
     // The server refuses it too, whatever a page shows.
-    const refused = await ada.request.post(api("capabilities/office.document.create"), { data: { kind: "sheet", name: "Not made" } });
+    const refused = await ada.request.post(api("capabilities/office.document.create"), {
+      data: { kind: "sheet", name: "Not made" },
+    });
     expect([refused.status(), (await refused.json()).code]).toEqual([403, "not_enabled"]);
 
     // Turned on again, the editors are back.

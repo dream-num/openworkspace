@@ -1,6 +1,3 @@
-import { useCallback, useEffect, useState } from "react";
-import type { ConfigLayer } from "@open-workspace/core/configuration";
-import type { EffectiveInterface, InstalledInterfaceMeta } from "@open-workspace/core/interface";
 import { useSession } from "@open-workspace/client-core/account";
 import type { AdminPageProps } from "@open-workspace/client-core/admin";
 import { persistOrgPack } from "@open-workspace/client-core/boot";
@@ -8,12 +5,15 @@ import { callCapability, CapabilityRefusal } from "@open-workspace/client-core/c
 import { translateText, useLocale, useT } from "@open-workspace/client-core/i18n";
 import { applyPalette, installedPackDescriptors, useAppearance } from "@open-workspace/client-core/interface";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Badge } from "@open-workspace/client-core/ui/Badge";
 import { Button } from "@open-workspace/client-core/ui/Button";
 import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { Check } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
+import type { ConfigLayer } from "@open-workspace/core/configuration";
+import type { EffectiveInterface, InstalledInterfaceMeta } from "@open-workspace/core/interface";
+import { useCallback, useEffect, useState } from "react";
 import { InterfacePackPreview } from "./InterfacePreview";
 import "./interface.css";
 
@@ -66,27 +66,46 @@ export default function InterfacePage(_props: AdminPageProps) {
   }, []);
 
   const load = useCallback(() => {
-    callCapability<AdminInterfaceView>("admin.interface.get").then(
-      (answer) => { hydrate(answer); setFailure(undefined); },
-      (refusal: unknown) => setFailure(
-        refusal instanceof CapabilityRefusal && (refusal.code === "forbidden" || refusal.code === "unauthenticated")
-          ? t("admin.notAdministrator")
-          : refusal instanceof CapabilityRefusal && refusal.code === "internal"
-            ? t("admin.noServer")
-            : errorText(refusal),
-      ),
-    );
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    callCapability<AdminInterfaceView>("admin.interface.get")
+      .then((answer) => {
+        hydrate(answer);
+        setFailure(undefined);
+      })
+      .catch((refusal: unknown) =>
+        setFailure(
+          refusal instanceof CapabilityRefusal && (refusal.code === "forbidden" || refusal.code === "unauthenticated")
+            ? t("admin.notAdministrator")
+            : refusal instanceof CapabilityRefusal && refusal.code === "internal"
+              ? t("admin.noServer")
+              : errorText(refusal),
+        ),
+      );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrate]);
 
   useEffect(load, [load]);
 
-  if (failure) return <><h1>{t("admin.interface.title")}</h1><p className="ad-message" role="alert">{failure}</p></>;
-  if (!view) return <><h1>{t("admin.interface.title")}</h1><LoadingBar label={t("admin.loading")}/></>;
+  if (failure)
+    return (
+      <>
+        <h1>{t("admin.interface.title")}</h1>
+        <p className="ad-message" role="alert">
+          {failure}
+        </p>
+      </>
+    );
+  if (!view)
+    return (
+      <>
+        <h1>{t("admin.interface.title")}</h1>
+        <LoadingBar label={t("admin.loading")} />
+      </>
+    );
 
   const activePackMeta = view.installed.find((entry) => entry.id === selectedPack) ?? view.installed[0];
   const packChanged = selectedPack !== view.parts.pack.value;
-  const paletteChanged = selectedPalette !== view.parts.palette.value || paletteLocked !== Boolean(view.parts.palette.locked);
+  const paletteChanged =
+    selectedPalette !== view.parts.palette.value || paletteLocked !== Boolean(view.parts.palette.locked);
   const dirty = packChanged || paletteChanged;
 
   const choosePack = (pack: InstalledInterfaceMeta) => {
@@ -114,7 +133,7 @@ export default function InterfacePage(_props: AdminPageProps) {
           : (activePackMeta?.defaultPalette ?? "default");
         payload.palette = {
           value: validPalette,
-          lock: paletteLocked ? view.parts.palette.locked ?? t("admin.interface.defaultPalettePolicy") : null,
+          lock: paletteLocked ? (view.parts.palette.locked ?? t("admin.interface.defaultPalettePolicy")) : null,
           expectedVersion: view.parts.palette.version,
         };
       }
@@ -151,9 +170,7 @@ export default function InterfacePage(_props: AdminPageProps) {
             <h2 id="ad-interface-pack-heading">{t("admin.interface.packHeading")}</h2>
             <p className="ad-hint">{t("admin.interface.packHint")}</p>
           </div>
-          {sources[view.parts.pack.source] && (
-            <span className="ad-source">{t(sources[view.parts.pack.source]!)}</span>
-          )}
+          {sources[view.parts.pack.source] && <span className="ad-source">{t(sources[view.parts.pack.source]!)}</span>}
         </div>
 
         <div className="ad-interface-grid" role="radiogroup" aria-labelledby="ad-interface-pack-heading">
@@ -166,6 +183,7 @@ export default function InterfacePage(_props: AdminPageProps) {
               <button
                 key={pack.id}
                 type="button"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Pack radios contain preview artwork and a localized description in one focusable card.
                 role="radio"
                 aria-checked={isSelected}
                 data-testid={`interface-pack-card-${pack.id}`}
@@ -183,7 +201,7 @@ export default function InterfacePage(_props: AdminPageProps) {
                   />
                   {isSelected && (
                     <span className="ad-interface-check" aria-hidden>
-                      <Check size={14}/>
+                      <Check size={14} />
                     </span>
                   )}
                 </div>
@@ -216,15 +234,21 @@ export default function InterfacePage(_props: AdminPageProps) {
                 <button
                   key={palette.id}
                   type="button"
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Palette radios include both the localized label and its color sample.
                   role="radio"
                   aria-checked={isSelected}
                   data-testid={`interface-palette-${palette.id}`}
                   className={`ad-interface-palette ${isSelected ? "selected" : ""}`}
                   disabled={busy}
-                  onClick={() => { setSelectedPalette(palette.id); setSaved(false); }}
+                  onClick={() => {
+                    setSelectedPalette(palette.id);
+                    setSaved(false);
+                  }}
                 >
-                  <span className="ad-interface-swatch" style={{ background: palette.swatch }} aria-hidden/>
-                  <span>{translateText(`workspace.appearance.palette.${activePackMeta.id}.${palette.id}`, palette.label)}</span>
+                  <span className="ad-interface-swatch" style={{ background: palette.swatch }} aria-hidden />
+                  <span>
+                    {translateText(`workspace.appearance.palette.${activePackMeta.id}.${palette.id}`, palette.label)}
+                  </span>
                 </button>
               );
             })}
@@ -234,7 +258,10 @@ export default function InterfacePage(_props: AdminPageProps) {
             <Switch
               checked={paletteLocked}
               disabled={busy}
-              onCheckedChange={(next) => { setPaletteLocked(next); setSaved(false); }}
+              onCheckedChange={(next) => {
+                setPaletteLocked(next);
+                setSaved(false);
+              }}
               label={t("admin.interface.lockPalette")}
               data-testid="interface-palette-lock"
             />
@@ -243,19 +270,32 @@ export default function InterfacePage(_props: AdminPageProps) {
         </section>
       )}
 
-      {error && <p className="ad-error" role="alert">{error}</p>}
+      {error && (
+        <p className="ad-error" role="alert">
+          {error}
+        </p>
+      )}
       {saved && (
-        <div className="ad-interface-saved" role="status">
+        <output className="ad-interface-saved">
           <span>{t("admin.interface.saved")}</span>
           {view.parts.pack.value !== descriptors.find((entry) => entry.id === view.effective.pack)?.id || saved ? (
-            <Button variant="outlined" size="sm" onClick={() => location.reload()}>{t("admin.interface.reloadNow")}</Button>
+            <Button variant="outlined" size="sm" onClick={() => location.reload()}>
+              {t("admin.interface.reloadNow")}
+            </Button>
           ) : null}
-        </div>
+        </output>
       )}
 
       <div className="ad-actions ad-interface-actions">
         {dirty && (
-          <Button variant="text" disabled={busy} onClick={() => { hydrate(view); setSaved(false); }}>
+          <Button
+            variant="text"
+            disabled={busy}
+            onClick={() => {
+              hydrate(view);
+              setSaved(false);
+            }}
+          >
             {t("admin.brand.discard")}
           </Button>
         )}
@@ -268,16 +308,20 @@ export default function InterfacePage(_props: AdminPageProps) {
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
         title={t("admin.interface.confirmTitle")}
-        description={t("admin.interface.confirmBody", { pack: activePackMeta ? localizedText(activePackMeta, "name") : selectedPack })}
+        description={t("admin.interface.confirmBody", {
+          pack: activePackMeta ? localizedText(activePackMeta, "name") : selectedPack,
+        })}
         closeLabel={t("admin.cancel")}
-        actions={(
+        actions={
           <>
-            <Button variant="text" onClick={() => setConfirmOpen(false)}>{t("admin.cancel")}</Button>
+            <Button variant="text" onClick={() => setConfirmOpen(false)}>
+              {t("admin.cancel")}
+            </Button>
             <Button variant="filled" onClick={() => void commitSave()} data-testid="interface-confirm-save">
               {t("admin.interface.confirmApply")}
             </Button>
           </>
-        )}
+        }
       >
         <p className="ad-hint">{t("admin.interface.confirmReloadNote")}</p>
       </Dialog>

@@ -1,8 +1,9 @@
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
-import { expect, test, type Page } from "@playwright/test";
-import type { ApprovalRequestDetail, ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
+import type { ApprovalRequestDetail, ApprovalStarterTemplate } from "../platform/core/src/approvals.ts";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
 /*
@@ -16,11 +17,16 @@ const listed = (settings: Listed) => settings.find(({ key }) => key === setting)
 
 test("the command line reads and changes the organization's currency like any other setting", async () => {
   test.setTimeout(60_000);
-  const server = await freshServer(`${CORE},files,drive,office,automation,approvals`, "off", { WORKSPACE_AUTH: "local" });
+  const server = await freshServer(`${CORE},files,drive,office,automation,approvals`, "off", {
+    WORKSPACE_AUTH: "local",
+  });
   const run = promisify(execFile);
   const ows = async (...args: string[]) => {
-    const { stdout } = await run(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", "apps/cli/src/main.ts", ...args],
-      { env: { ...process.env, XDG_CONFIG_HOME: server.data, WORKSPACE_SERVER: server.origin } });
+    const { stdout } = await run(
+      process.execPath,
+      ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", "apps/cli/src/main.ts", ...args],
+      { env: { ...process.env, XDG_CONFIG_HOME: server.data, WORKSPACE_SERVER: server.origin } },
+    );
     return JSON.parse(stdout);
   };
   try {
@@ -31,21 +37,49 @@ test("the command line reads and changes the organization's currency like any ot
     expect((await ows("localization", "preferences", "get")).context.defaultCurrency).toBe("CNY");
     const role = await ows("call", "organization.role.create", JSON.stringify({ name: "Sales lead" }));
     const approvalLimit = { amount: 3000, currency: "CNY" };
-    const updated = await ows("call", "organization.role.update", JSON.stringify({ id: role.id, expectedVersion: role.version, approvalLimit }));
-    expect((await ows("call", "organization.role.get", JSON.stringify({ id: role.id }))).approvalLimit).toEqual(approvalLimit);
-    const template = await ows("call", "approvals.template.create", JSON.stringify({
-      name: "Sales expenses", publish: false,
-      formSchema: { fields: [{ id: "total", label: "Total", type: "number" }], amountFieldId: "total" },
-      chainSpec: { nodes: [{ id: "review", kind: "step", label: "Review", mode: "any_one",
-        target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } } }] },
-    }));
+    const updated = await ows(
+      "call",
+      "organization.role.update",
+      JSON.stringify({ id: role.id, expectedVersion: role.version, approvalLimit }),
+    );
+    expect((await ows("call", "organization.role.get", JSON.stringify({ id: role.id }))).approvalLimit).toEqual(
+      approvalLimit,
+    );
+    const template = await ows(
+      "call",
+      "approvals.template.create",
+      JSON.stringify({
+        name: "Sales expenses",
+        publish: false,
+        formSchema: { fields: [{ id: "total", label: "Total", type: "number" }], amountFieldId: "total" },
+        chainSpec: {
+          nodes: [
+            {
+              id: "review",
+              kind: "step",
+              label: "Review",
+              mode: "any_one",
+              target: { kind: "manager_chain", stopRule: { kind: "until_approval_limit", source: "manager_chain" } },
+            },
+          ],
+        },
+      }),
+    );
     const revision = { id: template.id, expectedRevision: template.updatedAt };
     const review = await ows("call", "approvals.template.review", JSON.stringify(revision));
     await ows("call", "approvals.template.publish", JSON.stringify({ ...revision, reviewKey: review.reviewKey }));
     const scoped = { amount: 5000, currency: "CNY" };
-    await ows("call", "approvals.limit.change", JSON.stringify({
-      roleId: role.id, templateId: template.id, expectedVersion: 0, expectedRoleVersion: updated.version, approvalLimit: scoped,
-    }));
+    await ows(
+      "call",
+      "approvals.limit.change",
+      JSON.stringify({
+        roleId: role.id,
+        templateId: template.id,
+        expectedVersion: 0,
+        expectedRoleVersion: updated.version,
+        approvalLimit: scoped,
+      }),
+    );
     expect((await ows("call", "approvals.limit.list", "{}")).overrides).toEqual([
       { roleId: role.id, templateId: template.id, approvalLimit: scoped, version: 1 },
     ]);
@@ -54,18 +88,27 @@ test("the command line reads and changes the organization's currency like any ot
   }
 });
 
-test("an organization that works in yuan files its expenses in yuan, and what was filed before stays as it was", async ({ browser, page: admin }) => {
+test("an organization that works in yuan files its expenses in yuan, and what was filed before stays as it was", async ({
+  browser,
+  page: admin,
+}) => {
   test.setTimeout(150_000);
   const server = await freshServer(`${CORE},files,drive,office,approvals,forms`);
   const theirs = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const page = await theirs.newPage();
   const call = async <T>(id: string, input: object = {}, who: Page = page): Promise<T> => {
-    const answer = await who.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { headers: { origin: server.origin }, data: input });
+    const answer = await who.request.post(`${server.origin}/workspace-api/capabilities/${id}`, {
+      headers: { origin: server.origin },
+      data: input,
+    });
     expect(answer.ok(), `${id}: ${await answer.text()}`).toBe(true);
     return answer.json() as Promise<T>;
   };
   /** Opens a place anew, as on another day: the page reads the organization's settings when it loads. */
-  const go = async (path: string, who: Page = page) => { await who.goto(`${server.origin}/${path}`); await who.reload(); };
+  const go = async (path: string, who: Page = page) => {
+    await who.goto(`${server.origin}/${path}`);
+    await who.reload();
+  };
   const state = async () => listed(await call<Listed>("admin.setting.list", { scope: "organization" }, admin));
   page.setDefaultTimeout(15_000);
   admin.setDefaultTimeout(30_000);
@@ -85,9 +128,18 @@ test("an organization that works in yuan files its expenses in yuan, and what wa
     await admin.goto(server.link);
     await makeAdministrator(admin);
     await skipStarterPack(admin);
-    const { link } = await call<{ link: string }>("organization.invitation.create", { email: "grace@example.com", role: "member", link: true }, admin);
+    const { link } = await call<{ link: string }>(
+      "organization.invitation.create",
+      { email: "grace@example.com", role: "member", link: true },
+      admin,
+    );
     const joined = await page.request.post(server.origin + accountRoutes.create, {
-      headers: { origin: server.origin }, data: { token: /#\/join\/([\w-]+)/.exec(link)![1], name: "Grace Hopper", password: "copper lantern orchard river" },
+      headers: { origin: server.origin },
+      data: {
+        token: /#\/join\/([\w-]+)/.exec(link)![1],
+        name: "Grace Hopper",
+        password: "copper lantern orchard river",
+      },
     });
     expect(joined.ok(), await joined.text()).toBe(true);
 
@@ -98,16 +150,27 @@ test("an organization that works in yuan files its expenses in yuan, and what wa
     await expect(currency).toContainText("Managed by administrators");
     const { starters } = await call<{ starters: ApprovalStarterTemplate[] }>("approvals.template.starters", {}, admin);
     const claim = starters.find(({ slug }) => slug === "expense-claim")!;
-    await call("approvals.template.create", {
-      slug: claim.slug, name: claim.name, category: claim.category, formSchema: claim.formSchema, specialCases: claim.specialCases,
-      chainSpec: claim.chainSpec, publish: true,
-    }, admin);
+    await call(
+      "approvals.template.create",
+      {
+        slug: claim.slug,
+        name: claim.name,
+        category: claim.category,
+        formSchema: claim.formSchema,
+        specialCases: claim.specialCases,
+        chainSpec: claim.chainSpec,
+        publish: true,
+      },
+      admin,
+    );
     let dialog = await newRequest();
     await expect(dialog.getByLabel("Currency")).toHaveValue("USD");
     await fill(dialog, "Client visit", "8600");
     await dialog.getByRole("button", { name: "Submit request" }).click();
     await expect(dialog).toBeHidden();
-    const { items: [older] } = await call<{ items: { id: string }[] }>("approvals.hub.list", { view: "sent" });
+    const {
+      items: [older],
+    } = await call<{ items: { id: string }[] }>("approvals.hub.list", { view: "sent" });
     const before = await call<ApprovalRequestDetail>("approvals.request.get", { id: older.id });
     expect(before.formValues.currency).toBe("USD");
 
@@ -132,20 +195,32 @@ test("an organization that works in yuan files its expenses in yuan, and what wa
     const filed = items.find(({ id }) => id !== older.id)!;
     await go(`#/approvals/${filed.id}`);
     await expect(page.locator("main").first()).toContainText("€8,600.00");
-    expect((await call<ApprovalRequestDetail>("approvals.request.get", { id: filed.id })).formValues.currency).toBe("EUR");
+    expect((await call<ApprovalRequestDetail>("approvals.request.get", { id: filed.id })).formValues.currency).toBe(
+      "EUR",
+    );
     await go(`#/approvals/${older.id}`);
     await expect(page.locator("main").first()).toContainText("$8,600.00");
-    expect((await call<ApprovalRequestDetail>("approvals.request.get", { id: older.id })).formValues).toEqual(before.formValues);
+    expect((await call<ApprovalRequestDetail>("approvals.request.get", { id: older.id })).formValues).toEqual(
+      before.formValues,
+    );
 
     // An unfinished request keeps what its author picked, whatever the setting says by then.
     dialog = await newRequest();
     await dialog.getByLabel(/Expense title/).fill("Osaka visit");
     await choice.selectOption("JPY");
     await dialog.getByRole("button", { name: "Close" }).first().click();
-    await call("admin.setting.change", { key: setting, value: "GBP", expectedVersion: (await state()).own!.version }, admin);
+    await call(
+      "admin.setting.change",
+      { key: setting, value: "GBP", expectedVersion: (await state()).own!.version },
+      admin,
+    );
     dialog = await newRequest();
     await expect(dialog.getByLabel("Currency")).toHaveValue("JPY");
-    await call("admin.setting.change", { key: setting, value: "CNY", expectedVersion: (await state()).own!.version }, admin);
+    await call(
+      "admin.setting.change",
+      { key: setting, value: "CNY", expectedVersion: (await state()).own!.version },
+      admin,
+    );
 
     // A limit for the person's own agent starts in the currency the requests start in.
     await go("#/approvals");
@@ -174,10 +249,16 @@ test("an organization that works in yuan files its expenses in yuan, and what wa
     const form = await call<{ id: string }>("forms.form.create", { title: "Trip costs" });
     await go(`#/forms/${form.id}`);
     await page.getByLabel("Question type").first().selectOption("currency");
-    await expect(page.getByText("Currency code", { exact: true }).locator("..").getByRole("textbox")).toHaveValue("CNY");
+    await expect(page.getByText("Currency code", { exact: true }).locator("..").getByRole("textbox")).toHaveValue(
+      "CNY",
+    );
 
     // In Chinese the setting has its Chinese name and the currency's.
-    await call("localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } }, admin);
+    await call(
+      "localization.preferences.update",
+      { changes: { uiLocale: { value: "zh-CN", expectedVersion: 0 } } },
+      admin,
+    );
     await go("#/admin/localization", admin);
     const chinese = admin.getByRole("region", { name: "默认币种", exact: true });
     await expect(chinese).toContainText("CNY · 人民币");

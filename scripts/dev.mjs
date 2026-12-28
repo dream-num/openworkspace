@@ -115,11 +115,7 @@ export function resolveDevEnv({ args = {}, env = {}, envFile = {}, freshDir } = 
     childEnv.WORKSPACE_DATA = freshDir ?? freshDataDir(".data");
   }
 
-  const effectiveAuth = args.accounts
-    ? "accounts"
-    : args.local
-      ? "local"
-      : (defined("WORKSPACE_AUTH") ?? "local");
+  const effectiveAuth = args.accounts ? "accounts" : args.local ? "local" : (defined("WORKSPACE_AUTH") ?? "local");
 
   return { env: childEnv, auth: effectiveAuth };
 }
@@ -158,11 +154,11 @@ async function main() {
 
   const coversCompanion = shouldStartCoversCompanion({ args, env: process.env, envFile })
     ? await startLocalCoversCompanion({
-      root,
-      env: process.env,
-      envFile,
-      excludePorts: [Number(process.env.PORT || envFile.PORT || 3010), args.vitePort],
-    })
+        root,
+        env: process.env,
+        envFile,
+        excludePorts: [Number(process.env.PORT || envFile.PORT || 3010), args.vitePort],
+      })
     : { managed: false, ready: false, env: {}, children: [], stop() {} };
   const serverEnv = { ...coversCompanion.env, ...baseServerEnv };
 
@@ -243,11 +239,11 @@ async function main() {
       ...process.env,
       ...(process.stdout.isTTY && !process.env.NO_COLOR && !process.env.FORCE_COLOR ? { FORCE_COLOR: "1" } : {}),
     };
-    web = spawn(
-      process.execPath,
-      ["node_modules/vite/bin/vite.js", ...args.viteArgs],
-      { cwd: root, env: viteEnv, stdio: ["inherit", "pipe", "inherit"] },
-    );
+    web = spawn(process.execPath, ["node_modules/vite/bin/vite.js", ...args.viteArgs], {
+      cwd: root,
+      env: viteEnv,
+      stdio: ["inherit", "pipe", "inherit"],
+    });
     let viteBuffer = "";
     web.stdout.on("data", (chunk) => {
       const text = chunk.toString("utf8");
@@ -276,7 +272,9 @@ async function main() {
   // uses whichever server answers there.
   server.on("exit", (code) => {
     if (!closing && code) {
-      console.error("\nThe workspace server is not running from this command (see above). The page uses whichever server answers on its port; `pnpm serve` starts one on its own.\n");
+      console.error(
+        "\nThe workspace server is not running from this command (see above). The page uses whichever server answers on its port; `pnpm serve` starts one on its own.\n",
+      );
     }
     start();
   });

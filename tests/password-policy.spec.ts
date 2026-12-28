@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * The organization's password policy and its report, as an administrator sets and reads them in Admin › Security ›
@@ -20,17 +21,26 @@ const policyKeys = ["identity.passwordMinLength", "identity.passwordEnforceNextS
 /** A member with an account of the workspace's own and this password, invited by Hedy, in a browser of their own. */
 async function member(browser: Browser, hedy: Page, name: string, password: string) {
   const email = `${name.split(" ")[0].toLowerCase()}.${Date.now()}@example.com`;
-  const invited = await call<{ link: string }>(hedy, "organization.invitation.create", { email, role: "member", link: true });
+  const invited = await call<{ link: string }>(hedy, "organization.invitation.create", {
+    email,
+    role: "member",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
   const page = await context.newPage();
-  const made = await page.request.post(api("account/create"), { data: { token, name, password }, headers: { origin: PAGE } });
+  const made = await page.request.post(api("account/create"), {
+    data: { token, name, password },
+    headers: { origin: PAGE },
+  });
   expect(made.ok(), await made.text()).toBe(true);
   return { email, password, page, close: () => context.close() };
 }
 /** Takes the organization's own values of the policy away, so that the workspace's defaults hold again. */
 async function restore(hedy: Page) {
-  const listed = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", { scope: "organization" });
+  const listed = await call<{ key: string; own?: { version: number } }[]>(hedy, "admin.setting.list", {
+    scope: "organization",
+  });
   for (const key of policyKeys) {
     const version = listed.find((entry) => entry.key === key)?.own?.version;
     if (version) await call(hedy, "admin.setting.change", { key, expectedVersion: version });
@@ -47,7 +57,9 @@ async function withPassword(page: Page, email: string, password: string) {
   await page.getByRole("button", { name: "Next" }).click();
 }
 
-test("an administrator raises the least length, a member's short password must change at sign-in, and the report names who does not comply", async ({ browser }) => {
+test("an administrator raises the least length, a member's short password must change at sign-in, and the report names who does not comply", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;
@@ -89,7 +101,9 @@ test("an administrator raises the least length, a member's short password must c
 
     // The report says he complies now.
     await hedy.reload();
-    await expect(hedy.getByRole("table", { name: "Password report" }).getByRole("row").filter({ hasText: omar.email })).toContainText("Meets the policy");
+    await expect(
+      hedy.getByRole("table", { name: "Password report" }).getByRole("row").filter({ hasText: omar.email }),
+    ).toContainText("Meets the policy");
   } finally {
     await restore(hedy).catch(() => undefined);
     await omar.close();

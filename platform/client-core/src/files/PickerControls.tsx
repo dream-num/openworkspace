@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useId, useEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { CatalogThumbnail, coverMargins } from "../covers";
 import { useT } from "../i18n";
 import type { WorkspaceFile } from "../model";
@@ -19,22 +20,33 @@ interface SearchProps {
 }
 
 export function PickerSearch({ input, label, query, disabled, onChange, onDown }: SearchProps) {
-  return <label className="fp-query">
-    <Search size={20} aria-hidden/>
-    <TextField inputRef={input} type="search" aria-label={label} placeholder={label}
-      value={query} disabled={disabled} onChange={event => onChange(event.target.value)}
-      onKeyDown={event => {
-        if (event.nativeEvent.isComposing) return;
-        if (event.key === "Escape" && query) {
-          event.stopPropagation();
-          onChange("");
-        }
-        if (event.key === "ArrowDown") {
-          event.preventDefault();
-          onDown();
-        }
-      }}/>
-  </label>;
+  const controlId = useId();
+  return (
+    <label htmlFor={`${controlId}-search`} className="fp-query">
+      <Search size={20} aria-hidden />
+      <TextField
+        id={`${controlId}-search`}
+        inputRef={input}
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={query}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          if (event.key === "Escape" && query) {
+            event.stopPropagation();
+            onChange("");
+          }
+          if (event.key === "ArrowDown") {
+            event.preventDefault();
+            onDown();
+          }
+        }}
+      />
+    </label>
+  );
 }
 
 interface TypeProps<T extends string> {
@@ -47,11 +59,23 @@ interface TypeProps<T extends string> {
 
 export function PickerTypes<T extends string>({ types, label, value, disabled, onChange }: TypeProps<T>) {
   const t = useT();
-  return <div className="fp-types" role="group" aria-label={t("workspace.search.fileType")}>
-    <Chip selected={!value} disabled={disabled} onClick={() => onChange(undefined)}>{t("workspace.search.anyType")}</Chip>
-    {types.map(type => <Chip key={type} selected={type === value} disabled={disabled}
-      onClick={() => onChange(type === value ? undefined : type)}>{label(type)}</Chip>)}
-  </div>;
+  return (
+    <fieldset className="ow-group fp-types" aria-label={t("workspace.search.fileType")}>
+      <Chip selected={!value} disabled={disabled} onClick={() => onChange(undefined)}>
+        {t("workspace.search.anyType")}
+      </Chip>
+      {types.map((type) => (
+        <Chip
+          key={type}
+          selected={type === value}
+          disabled={disabled}
+          onClick={() => onChange(type === value ? undefined : type)}
+        >
+          {label(type)}
+        </Chip>
+      ))}
+    </fieldset>
+  );
 }
 
 /** Read the rendered columns so a resize or RTL layout also changes arrow navigation. */
@@ -60,10 +84,14 @@ export function gridTarget(grid: HTMLElement, key: string, index: number) {
   const columns = gridTemplateColumns.split(" ").length;
   const right = direction === "rtl" ? -1 : 1;
   switch (key) {
-    case "ArrowRight": return index + right;
-    case "ArrowLeft": return index - right;
-    case "ArrowDown": return index + columns;
-    case "ArrowUp": return index - columns;
+    case "ArrowRight":
+      return index + right;
+    case "ArrowLeft":
+      return index - right;
+    case "ArrowDown":
+      return index + columns;
+    case "ArrowUp":
+      return index - columns;
   }
 }
 
@@ -72,19 +100,23 @@ function PickerCover({ file, fallback }: { file: WorkspaceFile; fallback?: React
   const frame = useRef<HTMLSpanElement>(null);
   const [visible, setVisible] = useState(false);
   useEffect(() => {
-    const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry => entry.isIntersecting)) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
       observer.disconnect();
       setVisible(true);
     });
     observer.observe(frame.current!);
     return () => observer.disconnect();
   }, []);
-  return <span ref={frame} className="fp-cover" data-padded={coverMargins(file)} aria-hidden>
-    {visible && <CatalogThumbnail file={file}>
-      <span className="file-cover-icon">{fallback ?? <ProductIcon kind={file.kind} size={40}/>}</span>
-    </CatalogThumbnail>}
-  </span>;
+  return (
+    <span ref={frame} className="fp-cover" data-padded={coverMargins(file)} aria-hidden>
+      {visible && (
+        <CatalogThumbnail file={file}>
+          <span className="file-cover-icon">{fallback ?? <ProductIcon kind={file.kind} size={40} />}</span>
+        </CatalogThumbnail>
+      )}
+    </span>
+  );
 }
 
 interface CardProps {
@@ -97,12 +129,19 @@ interface CardProps {
 
 /** The owning list supplies the interactive element and its selection semantics. */
 export function PickerCard({ file, selected, icon, fallback, children }: CardProps) {
-  return <>
-    <span className="fp-card-name" title={file.name}>
-      {icon ?? <ProductIcon kind={file.kind} size={20}/>}<UserText>{file.name}</UserText>
-      {selected && <span className="fp-card-check" aria-hidden><Check size={16}/></span>}
-    </span>
-    <PickerCover file={file} fallback={fallback}/>
-    <small>{children}</small>
-  </>;
+  return (
+    <>
+      <span className="fp-card-name" title={file.name}>
+        {icon ?? <ProductIcon kind={file.kind} size={20} />}
+        <UserText>{file.name}</UserText>
+        {selected && (
+          <span className="fp-card-check" aria-hidden>
+            <Check size={16} />
+          </span>
+        )}
+      </span>
+      <PickerCover file={file} fallback={fallback} />
+      <small>{children}</small>
+    </>
+  );
 }

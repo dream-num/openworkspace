@@ -5,14 +5,24 @@ type Stream = Pick<types.ProducerStat, "ssrc" | "packetCount" | "rid">;
 /** A missing report is not a stalled stream. Keep the native preference if evidence disappears. */
 export function primaryLayer(lowRid: string, highRid: string) {
   let low: Stream | undefined, high: Stream | undefined;
-  let missing = 0, progressing = 0, busy = 0, unknown = 0;
+  let missing = 0,
+    progressing = 0,
+    busy = 0,
+    unknown = 0;
   let preferred = 1;
   return (reports: readonly Stream[]) => {
-    const beforeLow = low, beforeHigh = high;
-    low = reports.find(row => row.rid === lowRid);
-    high = reports.find(row => row.rid === highRid);
-    if (!low || !high || low.ssrc !== beforeLow?.ssrc || high.ssrc !== beforeHigh?.ssrc ||
-        low.packetCount < beforeLow.packetCount || high.packetCount < beforeHigh.packetCount) {
+    const beforeLow = low,
+      beforeHigh = high;
+    low = reports.find((row) => row.rid === lowRid);
+    high = reports.find((row) => row.rid === highRid);
+    if (
+      !low ||
+      !high ||
+      low.ssrc !== beforeLow?.ssrc ||
+      high.ssrc !== beforeHigh?.ssrc ||
+      low.packetCount < beforeLow.packetCount ||
+      high.packetCount < beforeHigh.packetCount
+    ) {
       missing = progressing = busy = 0;
       if (++unknown >= 3) preferred = 1;
       return preferred;

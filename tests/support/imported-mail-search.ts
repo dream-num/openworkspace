@@ -2,8 +2,14 @@ import { chromium, expect } from "@playwright/test";
 
 /** Web Mail points to the same native mail instance and the same member as the migration qualification. */
 export async function importedMailSearch(options: {
-  origin: string; cookie: string; mailbox: string; shared: string; sender: string;
-  privateSubject: string; sharedSubject: string; revoke(): Promise<void>;
+  origin: string;
+  cookie: string;
+  mailbox: string;
+  shared: string;
+  sender: string;
+  privateSubject: string;
+  sharedSubject: string;
+  revoke(): Promise<void>;
 }) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
@@ -36,5 +42,7 @@ export async function importedMailSearch(options: {
     await personal.click();
     await expect(page.getByRole("menu", { name: "Mailboxes" })).toBeVisible();
     await expect(page.getByRole("menuitemradio").filter({ hasText: options.shared })).toHaveCount(0);
-  } finally { await browser.close(); }
+  } finally {
+    await browser.close();
+  }
 }

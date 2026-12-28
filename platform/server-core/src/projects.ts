@@ -1,14 +1,6 @@
 import type { PinnedAnchor } from "@open-workspace/core/anchors";
-import type {
-  ActiveGoalSummary,
-  ProjectIdentitySnapshot,
-  GoalAdvisorFinding,
-  GoalAdvisorFindingKind,
-  GoalAdvisorSeverity,
-  GoalInitiationMode,
-  ProjectInitiationPolicy,
-} from "@open-workspace/core/projects";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import type {
   AgentDecisionMode,
   DecisionAction,
@@ -31,7 +23,15 @@ import type {
   OutcomeStepState,
   StanceKind,
 } from "@open-workspace/core/project-records";
-import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
+import type {
+  ActiveGoalSummary,
+  ProjectIdentitySnapshot,
+  GoalAdvisorFinding,
+  GoalAdvisorFindingKind,
+  GoalAdvisorSeverity,
+  GoalInitiationMode,
+  ProjectInitiationPolicy,
+} from "@open-workspace/core/projects";
 import type { ExternalRecordReference, ResourceRef } from "@open-workspace/core/resource";
 import { token } from "./module.ts";
 
@@ -199,11 +199,7 @@ export interface ProjectRecordsPort {
     decisionId: string,
     action: Omit<DecisionAction, "id" | "decisionId" | "linkedBy" | "linkedAt">,
   ): Promise<DecisionAction>;
-  recordOutcomeStep(
-    context: ExecutionContext,
-    decisionId: string,
-    step: OutcomeStepState,
-  ): Promise<DecisionRecord>;
+  recordOutcomeStep(context: ExecutionContext, decisionId: string, step: OutcomeStepState): Promise<DecisionRecord>;
   listPoliciesInForce?(
     context: ExecutionContext,
     filter?: { decisionTypeId?: string; departmentId?: string; asOf?: string },
@@ -459,10 +455,7 @@ export interface DecisionRightsPort {
     context: ExecutionContext,
     input: AgentWithoutReviewQuotaInput,
   ): Promise<AgentWithoutReviewQuotaResult>;
-  releaseAgentWithoutReviewQuota?(
-    context: ExecutionContext,
-    input: AgentWithoutReviewQuotaReleaseInput,
-  ): Promise<void>;
+  releaseAgentWithoutReviewQuota?(context: ExecutionContext, input: AgentWithoutReviewQuotaReleaseInput): Promise<void>;
   recordAgentDecisionUsage?(
     context: ExecutionContext,
     input: AgentDecisionUsageRecordInput,
@@ -540,7 +533,13 @@ export interface ProjectSchedule {
 export interface ProjectSchedules {
   list(context: ExecutionContext): Promise<Omit<ProjectSchedule, "members">[]>;
   get(context: ExecutionContext, id: string): Promise<ProjectSchedule | undefined>;
-  link(context: ExecutionContext, id: string, type: "todos.item" | "calendar.event", item: string, following?: string): Promise<void>;
+  link(
+    context: ExecutionContext,
+    id: string,
+    type: "todos.item" | "calendar.event",
+    item: string,
+    following?: string,
+  ): Promise<void>;
   unlink(context: ExecutionContext, id: string, type: "todos.item" | "calendar.event", item: string): Promise<void>;
 }
 

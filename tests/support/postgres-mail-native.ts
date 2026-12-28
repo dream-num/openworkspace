@@ -14,38 +14,74 @@ type Connection = { endpoint: string; port?: number; secret: string };
 export function checkMailDatabase(address: string) {
   assert.ok(URL.canParse(address), "the mail drill needs a valid PostgreSQL URL");
   const url = new URL(address);
-  assert.ok(["postgres:", "postgresql:"].includes(url.protocol) && !url.search && !url.hash, "the mail drill needs a plain PostgreSQL URL");
+  assert.ok(
+    ["postgres:", "postgresql:"].includes(url.protocol) && !url.search && !url.hash,
+    "the mail drill needs a plain PostgreSQL URL",
+  );
   assert.ok(["127.0.0.1", "localhost"].includes(url.hostname), "the mail drill requires a loopback PostgreSQL service");
   return url;
 }
 
 function postgres(address: string) {
   const url = checkMailDatabase(address);
-  assert.ok(/^\/workspace_test_[a-f0-9]{12}$/.test(url.pathname), "the mail drill needs a database allocated by the test fixture");
-  return { PGHOST: url.hostname, PGPORT: url.port || "5432", PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
-    PGUSER: decodeURIComponent(url.username) || userInfo().username, PGPASSWORD: decodeURIComponent(url.password) };
+  assert.ok(
+    /^\/workspace_test_[a-f0-9]{12}$/.test(url.pathname),
+    "the mail drill needs a database allocated by the test fixture",
+  );
+  return {
+    PGHOST: url.hostname,
+    PGPORT: url.port || "5432",
+    PGDATABASE: decodeURIComponent(url.pathname.slice(1)),
+    PGUSER: decodeURIComponent(url.username) || userInfo().username,
+    PGPASSWORD: decodeURIComponent(url.password),
+  };
 }
 
 // Preserve the runner's Docker settings for its client wrappers, and ignore libpq address and service overrides.
-const clientEnvironment = () => Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("PG")));
+const clientEnvironment = () =>
+  Object.fromEntries(Object.entries(process.env).filter(([name]) => !name.startsWith("PG")));
 
 export async function isolateOriginals(restored: string, originals: string[]) {
   const target = postgres(restored);
   for (const original of originals) {
     const db = postgres(original);
-    assert.ok(db.PGDATABASE !== target.PGDATABASE && db.PGHOST === target.PGHOST && db.PGPORT === target.PGPORT, "only original databases on the fixture server may be isolated");
-    await run("psql", ["--no-psqlrc", "--set=ON_ERROR_STOP=1", "--command", "ALTER DATABASE " + db.PGDATABASE + " WITH ALLOW_CONNECTIONS false"],
-      { env: { ...clientEnvironment(), ...target } });
+    assert.ok(
+      db.PGDATABASE !== target.PGDATABASE && db.PGHOST === target.PGHOST && db.PGPORT === target.PGPORT,
+      "only original databases on the fixture server may be isolated",
+    );
+    await run(
+      "psql",
+      [
+        "--no-psqlrc",
+        "--set=ON_ERROR_STOP=1",
+        "--command",
+        "ALTER DATABASE " + db.PGDATABASE + " WITH ALLOW_CONNECTIONS false",
+      ],
+      { env: { ...clientEnvironment(), ...target } },
+    );
   }
 }
 
 /** These are the operator's separate mail databases. PostgreSQL clients receive credentials in their environment. */
 export async function copyMailDatabase(source: string, target: string, dump: string) {
-  const from = postgres(source), destination = postgres(target);
+  const from = postgres(source),
+    destination = postgres(target);
   assert.ok(from.PGDATABASE !== destination.PGDATABASE, "source and destination must be distinct fixture databases");
-  await run("pg_dump", ["--format=custom", "--no-owner", "--no-privileges", "--file=" + dump], { env: { ...clientEnvironment(), ...from } });
-  await run("pg_restore", ["--exit-on-error", "--single-transaction", "--no-owner", "--no-privileges", "--dbname=" + destination.PGDATABASE, dump],
-    { env: { ...clientEnvironment(), ...destination } });
+  await run("pg_dump", ["--format=custom", "--no-owner", "--no-privileges", "--file=" + dump], {
+    env: { ...clientEnvironment(), ...from },
+  });
+  await run(
+    "pg_restore",
+    [
+      "--exit-on-error",
+      "--single-transaction",
+      "--no-owner",
+      "--no-privileges",
+      "--dbname=" + destination.PGDATABASE,
+      dump,
+    ],
+    { env: { ...clientEnvironment(), ...destination } },
+  );
 }
 
 /** Run the native `open-workspace-mail` binary against isolated PostgreSQL mail databases for backup/restore drills. */
@@ -80,7 +116,11 @@ export async function postgresMail(root: string, _seed: string, local: Connectio
       const closed = once(child, "close");
       const force = setTimeout(() => child.kill("SIGKILL"), 5000).unref();
       child.kill("SIGTERM");
-      try { await closed; } finally { clearTimeout(force); }
+      try {
+        await closed;
+      } finally {
+        clearTimeout(force);
+      }
     });
     await waitForNativeMailTest(child, local);
     return {

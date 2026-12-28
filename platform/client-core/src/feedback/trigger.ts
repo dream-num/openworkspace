@@ -22,7 +22,8 @@ function emit() {
 }
 
 export function openFeedbackDialog(pagePath?: string) {
-  const raw = pagePath ?? (typeof window !== "undefined" ? (window.location.hash || window.location.pathname || "#/") : "#/");
+  const raw =
+    pagePath ?? (typeof window !== "undefined" ? window.location.hash || window.location.pathname || "#/" : "#/");
   state = {
     open: true,
     pagePath: sanitizeFeedbackPagePath(raw),

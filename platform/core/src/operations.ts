@@ -80,16 +80,36 @@ export interface JournalCheck {
  */
 export function isRevocation(event: { type: string; data?: unknown }): boolean {
   const data = (event.data ?? {}) as Record<string, unknown>;
-  if (/\.(revoked|suspended)$/.test(event.type) || /\.member\.removed$/.test(event.type)) return true;
+  if (/\.(revoked|suspended)$/.test(event.type) || event.type.endsWith(".member.removed")) return true;
   return data.removed === true || data.state === "suspended" || data.revoked === true;
 }
 
 /** Stable display codes for new reports. Existing reports retain their original summary and reason. */
 export const restoreActions = [
-  "audit", "noEvent", "access", "driveMember", "removeMember", "suspend", "resourceGrant", "appGrant", "delegation", "event",
+  "audit",
+  "noEvent",
+  "access",
+  "driveMember",
+  "removeMember",
+  "suspend",
+  "resourceGrant",
+  "appGrant",
+  "delegation",
+  "event",
 ] as const;
 export const restoreSkips = [
-  "empty", "noAccess", "noDriveMember", "noMember", "suspended", "noItem", "noGrant", "revoked", "noDelegation", "ended", "invalidated", "manual",
+  "empty",
+  "noAccess",
+  "noDriveMember",
+  "noMember",
+  "suspended",
+  "noItem",
+  "noGrant",
+  "revoked",
+  "noDelegation",
+  "ended",
+  "invalidated",
+  "manual",
 ] as const;
 
 /** An entry of the journal as a restore applied it again, or passed over it with the reason. */
@@ -135,33 +155,68 @@ export interface RestoreReport {
 }
 
 const stepSchema: JsonSchema = {
-  type: "object", required: ["seq", "at", "type", "workspace", "summary"],
+  type: "object",
+  required: ["seq", "at", "type", "workspace", "summary"],
   properties: {
-    seq: { type: "integer" }, at: { type: "number" }, type: { type: "string" }, workspace: { type: "string" },
-    action: { enum: [...restoreActions] }, parameters: { type: "object", additionalProperties: { type: "string" } },
-    skipped: { enum: [...restoreSkips] }, summary: { type: "string" }, reason: { type: "string" },
+    seq: { type: "integer" },
+    at: { type: "number" },
+    type: { type: "string" },
+    workspace: { type: "string" },
+    action: { enum: [...restoreActions] },
+    parameters: { type: "object", additionalProperties: { type: "string" } },
+    skipped: { enum: [...restoreSkips] },
+    summary: { type: "string" },
+    reason: { type: "string" },
   },
 };
 const problemSchema: JsonSchema = {
-  type: "object", required: ["kind", "message"],
-  properties: { kind: { enum: ["gap", "signature", "chain", "unreadable"] }, seq: { type: "integer" }, from: { type: "integer" }, to: { type: "integer" }, message: { type: "string" } },
+  type: "object",
+  required: ["kind", "message"],
+  properties: {
+    kind: { enum: ["gap", "signature", "chain", "unreadable"] },
+    seq: { type: "integer" },
+    from: { type: "integer" },
+    to: { type: "integer" },
+    message: { type: "string" },
+  },
 };
 export const restoreReportSchema: JsonSchema = {
-  type: "object", required: ["id", "state", "restoredAt", "backup", "journal", "applied", "passedOver", "invalidated", "paused"],
+  type: "object",
+  required: ["id", "state", "restoredAt", "backup", "journal", "applied", "passedOver", "invalidated", "paused"],
   properties: {
-    id: { type: "string" }, state: { enum: ["held", "released"] }, restoredAt: { type: "number" },
-    backup: { type: "object", required: ["id", "takenAt", "database"], properties: { id: { type: "string" }, takenAt: { type: "number" }, database: { enum: ["sqlite", "postgres"] } } },
+    id: { type: "string" },
+    state: { enum: ["held", "released"] },
+    restoredAt: { type: "number" },
+    backup: {
+      type: "object",
+      required: ["id", "takenAt", "database"],
+      properties: { id: { type: "string" }, takenAt: { type: "number" }, database: { enum: ["sqlite", "postgres"] } },
+    },
     apart: { type: "object", properties: { address: { type: "string" } } },
-    journal: { type: "object", required: ["read", "problems"], properties: { source: { type: "string" }, read: { type: "integer" }, problems: { type: "array", items: problemSchema } } },
-    applied: { type: "array", items: stepSchema }, passedOver: { type: "array", items: stepSchema },
-    invalidated: { type: "object", additionalProperties: { type: "integer" } }, paused: { type: "integer" },
-    releasedBy: { type: "string" }, releasedAt: { type: "number" },
+    journal: {
+      type: "object",
+      required: ["read", "problems"],
+      properties: {
+        source: { type: "string" },
+        read: { type: "integer" },
+        problems: { type: "array", items: problemSchema },
+      },
+    },
+    applied: { type: "array", items: stepSchema },
+    passedOver: { type: "array", items: stepSchema },
+    invalidated: { type: "object", additionalProperties: { type: "integer" } },
+    paused: { type: "integer" },
+    releasedBy: { type: "string" },
+    releasedAt: { type: "number" },
   },
 };
 const journalCheckSchema: JsonSchema = {
-  type: "object", required: ["readable", "entries", "problems"],
+  type: "object",
+  required: ["readable", "entries", "problems"],
   properties: {
-    target: { type: "string" }, readable: { type: "boolean" }, entries: { type: "integer" },
+    target: { type: "string" },
+    readable: { type: "boolean" },
+    entries: { type: "integer" },
     last: { type: "object", required: ["seq", "at"], properties: { seq: { type: "integer" }, at: { type: "number" } } },
     problems: { type: "array", items: problemSchema },
   },
@@ -175,27 +230,57 @@ const operationsLeftOut = {
   mcp: "The deployment's operations are for its administrators in Admin and on the command line of the server's machine; apps over MCP administer organizations, not the deployment (decision 0045).",
   automation: "Not a step of flows: a flow works on an organization's content, and this acts on the whole deployment.",
 } as const;
-const base = { version: 1, module: "workspace", channels: ["http", "cli"], leftOut: operationsLeftOut, openWorld: false, execution: "inline" } as const;
+const base = {
+  version: 1,
+  module: "workspace",
+  channels: ["http", "cli"],
+  leftOut: operationsLeftOut,
+  openWorld: false,
+  execution: "inline",
+} as const;
 
 export const operationsCapabilities = {
   restoreGet: {
-    ...base, id: "workspace.restore.get", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...base,
+    id: "workspace.restore.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "workspace.restore" }],
-    description: "The last restore of this deployment from a backup, for its administrators: whether the server is still held, which revocations of the journal it applied again and which it passed over and why, what it invalidated, and whether it was restored apart for a drill. Answers null when this deployment was never restored.",
+    description:
+      "The last restore of this deployment from a backup, for its administrators: whether the server is still held, which revocations of the journal it applied again and which it passed over and why, what it invalidated, and whether it was restored apart for a drill. Answers null when this deployment was never restored.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: { oneOf: [{ type: "null" }, restoreReportSchema] },
   },
   restoreRelease: {
-    ...base, id: "workspace.restore.release", kind: "command", effect: "write", idempotent: true, requires: { scopes: ["write"] },
+    ...base,
+    id: "workspace.restore.release",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
+    requires: { scopes: ["write"] },
     acts: [{ act: "resume", resource: "workspace.restore" }],
-    description: "Releases a restored server's hold, once its administrators checked what the restore applied: people may sign in again, changes are accepted, and waiting deliveries, mail and flows go out. A restore apart keeps its outside subscriptions paused. Needs the deployment's administrators.",
-    input: { type: "object", required: ["id"], additionalProperties: false, properties: { id: { type: "string", description: "The restore's id, as workspace.restore.get answers it." } } },
+    description:
+      "Releases a restored server's hold, once its administrators checked what the restore applied: people may sign in again, changes are accepted, and waiting deliveries, mail and flows go out. A restore apart keeps its outside subscriptions paused. Needs the deployment's administrators.",
+    input: {
+      type: "object",
+      required: ["id"],
+      additionalProperties: false,
+      properties: { id: { type: "string", description: "The restore's id, as workspace.restore.get answers it." } },
+    },
     output: restoreReportSchema,
   },
   journalCheck: {
-    ...base, id: "workspace.journal.check", kind: "query", effect: "none", idempotent: true, requires: { scopes: ["read"] },
+    ...base,
+    id: "workspace.journal.check",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "workspace.journal" }],
-    description: "Reads back the journal of revocations this deployment writes outside the machine (WORKSPACE_JOURNAL) and reports how many entries it has, the last, and every gap, bad signature or broken chain. Syslog is written to and read where it is collected, so it is reported as not readable here.",
+    description:
+      "Reads back the journal of revocations this deployment writes outside the machine (WORKSPACE_JOURNAL) and reports how many entries it has, the last, and every gap, bad signature or broken chain. Syslog is written to and read where it is collected, so it is reported as not readable here.",
     input: { type: "object", additionalProperties: false, properties: {} },
     output: journalCheckSchema,
   },
@@ -203,14 +288,22 @@ export const operationsCapabilities = {
 
 export const operationsEvents = {
   addressConfigured: {
-    type: "workspace.address.configured", version: 1,
-    description: "A deployment administrator saved the workspace address settings. Network details are private to deployment administrators.",
-    data: { type: "object", additionalProperties: false, required: ["version", "restartNeeded"],
-      properties: { version: { type: "integer" }, restartNeeded: { type: "boolean" } } },
+    type: "workspace.address.configured",
+    version: 1,
+    description:
+      "A deployment administrator saved the workspace address settings. Network details are private to deployment administrators.",
+    data: {
+      type: "object",
+      additionalProperties: false,
+      required: ["version", "restartNeeded"],
+      properties: { version: { type: "integer" }, restartNeeded: { type: "boolean" } },
+    },
   },
   released: {
-    type: "workspace.restore.released", version: 1,
-    description: "One of the deployment's administrators released a restored server's hold: people may sign in again and waiting deliveries go out.",
+    type: "workspace.restore.released",
+    version: 1,
+    description:
+      "One of the deployment's administrators released a restored server's hold: people may sign in again and waiting deliveries go out.",
     data: { type: "object", required: ["id"], properties: { id: { type: "string" }, apart: { type: "boolean" } } },
   },
 } as const satisfies Record<string, EventDefinition>;
@@ -232,14 +325,32 @@ export interface AccessReason {
    * `agent`, `protection` and `browser` (protected files and approved browsers), `revocation` (access taken away, from
    * the audit).
    */
-  kind: "membership" | "role" | "setting" | "policy" | "drive" | "agent" | "protection" | "browser" | "revocation" | "part";
+  kind:
+    | "membership"
+    | "role"
+    | "setting"
+    | "policy"
+    | "drive"
+    | "agent"
+    | "protection"
+    | "browser"
+    | "revocation"
+    | "part";
   /** Whether this reason allows or refuses; absent when it only informs. */
   allows?: boolean;
   /** The page can explain the result without parsing English or exposing a provider error. */
   detail?:
     | { type: "protection"; onFile: boolean; setting: ProtectionSetting }
     | { type: "browser"; name: string; system: string; state: "revoked" | "pending" | "unapproved" }
-    | { type: "browser"; name: string; system: string; state: "approved"; until: number; hardware: boolean; stale: boolean }
+    | {
+        type: "browser";
+        name: string;
+        system: string;
+        state: "approved";
+        until: number;
+        hardware: boolean;
+        stale: boolean;
+      }
     | { type: "grantRemoved"; subject?: string; everyone: boolean }
     | { type: "administrative"; capability: string };
   /** In English, for a program and for a person reading the command line. The page words it from the fields. */

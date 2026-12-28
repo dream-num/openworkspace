@@ -4,29 +4,59 @@ import { cpSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { interfaceLanguages } from "../localization.ts";
 import { fileURLToPath } from "node:url";
 import { defineExtension, extensionText, parseExtension } from "../extensions.ts";
+import { interfaceLanguages } from "../localization.ts";
 
 const label = { "en-US": "Review copy", "zh-CN": "审阅副本" };
-const action = { id: "northstar.review.copy", operation: "copy" as const, label, description: "Copies an eligible document for review.",
-  allowedKinds: ["doc", "sheet"], copyNamePrefix: label };
-const extension = { apiVersion: 1 as const, id: "northstar", version: "1.0.0", name: label,
-  navigation: [{ label, href: "#/files" }, { label, href: "https://company.example/review" }], fileActions: [action] };
+const action = {
+  id: "northstar.review.copy",
+  operation: "copy" as const,
+  label,
+  description: "Copies an eligible document for review.",
+  allowedKinds: ["doc", "sheet"],
+  copyNamePrefix: label,
+};
+const extension = {
+  apiVersion: 1 as const,
+  id: "northstar",
+  version: "1.0.0",
+  name: label,
+  navigation: [
+    { label, href: "#/files" },
+    { label, href: "https://company.example/review" },
+  ],
+  fileActions: [action],
+};
 
 test("an independent extension declares a namespaced action, navigation and a company file-kind rule", () => {
   assert.deepEqual(defineExtension(extension), extension);
   assert.equal(extensionText(label, ["zh-CN", "en-US"]), "审阅副本");
-  for (const chain of [["fr-FR", "en-US"], ["zh-TW", "en-US"], ["zh-HK", "zh-TW", "en-US"], ["zh-Hant", "zh-TW", "en-US"]]) {
+  for (const chain of [
+    ["fr-FR", "en-US"],
+    ["zh-TW", "en-US"],
+    ["zh-HK", "zh-TW", "en-US"],
+    ["zh-Hant", "zh-TW", "en-US"],
+  ]) {
     assert.equal(extensionText(label, chain), "Review copy");
   }
 });
 
 test("extensions accept all workspace languages and follow the caller’s ordered fallback chain", () => {
   const all = Object.fromEntries(interfaceLanguages.map(({ tag }) => [tag, "OpenAI " + tag]));
-  const parsed = parseExtension({ ...extension, name: all, brand: all, fileActions: [{ ...action, label: all, copyNamePrefix: all }] });
+  const parsed = parseExtension({
+    ...extension,
+    name: all,
+    brand: all,
+    fileActions: [{ ...action, label: all, copyNamePrefix: all }],
+  });
   for (const { tag } of interfaceLanguages) {
-    for (const text of [parsed.name, parsed.brand!, parsed.fileActions![0].label, parsed.fileActions![0].copyNamePrefix]) {
+    for (const text of [
+      parsed.name,
+      parsed.brand!,
+      parsed.fileActions![0].label,
+      parsed.fileActions![0].copyNamePrefix,
+    ]) {
       assert.equal(extensionText(text, [tag, "en-US"]), "OpenAI " + tag);
     }
   }
@@ -39,16 +69,19 @@ test("extensions accept all workspace languages and follow the caller’s ordere
 
 test("an incompatible or executable manifest is refused before installation", () => {
   for (const input of [
-    { ...extension, apiVersion: 2 }, { ...extension, version: "1" }, { ...extension, script: "plugin.js" },
+    { ...extension, apiVersion: 2 },
+    { ...extension, version: "1" },
+    { ...extension, script: "plugin.js" },
     { ...extension, fileActions: [{ ...action, id: "drive.file.read" }] },
     { ...extension, fileActions: [{ ...action, allowedKinds: [] }] },
     { ...extension, fileActions: [action, action] },
     { ...extension, navigation: [{ label, href: "javascript:void(0)" }] },
     { ...extension, navigation: [{ label, href: "https://user@company.example/" }] },
-  ]) assert.throws(() => parseExtension(input));
+  ])
+    assert.throws(() => parseExtension(input));
 });
 
-test("a package outside the workspace builds its manifest using only the packed public SDK (AT-26)", t => {
+test("a package outside the workspace builds its manifest using only the packed public SDK (AT-26)", (t) => {
   const root = fileURLToPath(new URL("../../../..", import.meta.url));
   const directory = mkdtempSync(join(tmpdir(), "outside-extension-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
@@ -59,8 +92,26 @@ test("a package outside the workspace builds its manifest using only the packed 
   const npm = windows ? process.execPath : "npm";
   const cli = windows ? [join(dirname(process.execPath), "node_modules/npm/bin/npm-cli.js")] : [];
   execFileSync(npm, [...cli, "run", "build"], { cwd: sdk });
-  const pack = JSON.parse(execFileSync(npm, [...cli, "pack", "--json", "--ignore-scripts", "--offline", "--pack-destination", directory], { cwd: sdk, encoding: "utf8" }))[0];
-  execFileSync(npm, [...cli, "install", "--offline", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false", join(directory, pack.filename)], { cwd: example });
+  const pack = JSON.parse(
+    execFileSync(npm, [...cli, "pack", "--json", "--ignore-scripts", "--offline", "--pack-destination", directory], {
+      cwd: sdk,
+      encoding: "utf8",
+    }),
+  )[0];
+  execFileSync(
+    npm,
+    [
+      ...cli,
+      "install",
+      "--offline",
+      "--ignore-scripts",
+      "--no-audit",
+      "--no-fund",
+      "--package-lock=false",
+      join(directory, pack.filename),
+    ],
+    { cwd: example },
+  );
   execFileSync(process.execPath, ["extension.mjs"], { cwd: example });
   const manifest = parseExtension(JSON.parse(readFileSync(join(example, "workspace-extension.json"), "utf8")));
   assert.equal(manifest.id, "northstar");

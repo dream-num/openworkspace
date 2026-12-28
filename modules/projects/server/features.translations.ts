@@ -29,25 +29,29 @@ export default {
   "fr-FR": {
     "projects.assistant": {
       name: "Synthèses et rapports de projet",
-      description: "Résume l’avancement et rédige des rapports de projet à partir des seules sources accessibles au lecteur.",
+      description:
+        "Résume l’avancement et rédige des rapports de projet à partir des seules sources accessibles au lecteur.",
     },
   },
   "de-DE": {
     "projects.assistant": {
       name: "Projektzusammenfassungen und Berichte",
-      description: "Fasst den Fortschritt zusammen und entwirft Projektberichte ausschließlich anhand der für den Leser zugänglichen Quellen.",
+      description:
+        "Fasst den Fortschritt zusammen und entwirft Projektberichte ausschließlich anhand der für den Leser zugänglichen Quellen.",
     },
   },
   "es-ES": {
     "projects.assistant": {
       name: "Resúmenes e informes de proyectos",
-      description: "Resume el progreso y prepara informes del proyecto solo con las fuentes a las que tiene acceso el lector.",
+      description:
+        "Resume el progreso y prepara informes del proyecto solo con las fuentes a las que tiene acceso el lector.",
     },
   },
   "ca-ES": {
     "projects.assistant": {
       name: "Resums i informes de projectes",
-      description: "Resumeix el progrés i prepara informes del projecte només amb les fonts a què té accés qui llegeix.",
+      description:
+        "Resumeix el progrés i prepara informes del projecte només amb les fonts a què té accés qui llegeix.",
     },
   },
   "it-IT": {
@@ -71,7 +75,8 @@ export default {
   "pl-PL": {
     "projects.assistant": {
       name: "Podsumowania i raporty projektów",
-      description: "Podsumowuje postępy i przygotowuje raporty projektu wyłącznie na podstawie źródeł dostępnych czytelnikowi.",
+      description:
+        "Podsumowuje postępy i przygotowuje raporty projektu wyłącznie na podstawie źródeł dostępnych czytelnikowi.",
     },
   },
   "sk-SK": {

@@ -29,14 +29,16 @@ test("migration 833 adds chat_conversations.avatar_key without data loss and per
     dir,
     workspaceMigrations.filter((migration) => migration.id <= 832),
   );
-  pre.prepare(
-    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES (?, ?, ?, ?, ?)",
-  ).run("ws-833", "Avatar Org", "invitation", now, "ada");
-  pre.prepare(
-    `INSERT INTO chat_conversations
+  pre
+    .prepare("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES (?, ?, ?, ?, ?)")
+    .run("ws-833", "Avatar Org", "invitation", now, "ada");
+  pre
+    .prepare(
+      `INSERT INTO chat_conversations
        (workspace_id, id, kind, name, description, room_id, allows_guests, discoverable, settings, direct_key, created_by, created_at, changed_at, last_position, last_activity_at, deleted_at, version, encrypted, history_enabled)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run("ws-833", "conv-1", "group", "", null, "!room:test", 0, 0, "{}", null, "ada", now, now, 0, now, null, 1, 0, 1);
+    )
+    .run("ws-833", "conv-1", "group", "", null, "!room:test", 0, 0, "{}", null, "ada", now, now, 0, now, null, 1, 0, 1);
   pre.close();
 
   // 2. Upgrade through all migrations including 833.

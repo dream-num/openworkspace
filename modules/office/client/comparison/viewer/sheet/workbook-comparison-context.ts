@@ -5,11 +5,8 @@ import type {
   IUnitComparisonLocation as UnitComparisonContextLocation,
   IUnitComparisonResult as UnitComparisonContext,
 } from "../comparison-types.js";
-import {
-  buildWorkbookCompareModel,
-  WorkbookCompareTitleCode,
-} from "./workbook-comparison-model.js";
 import { createWorkbookComparisonDisplaySnapshot } from "./workbook-comparison-display.js";
+import { buildWorkbookCompareModel, WorkbookCompareTitleCode } from "./workbook-comparison-model.js";
 import type {
   WorkbookCompareCategory,
   WorkbookCompareCellChange,
@@ -53,10 +50,7 @@ export function isWorkbookCompareResourceCategory(category: WorkbookCompareCateg
 }
 
 /** Keep semantic content (including value type) separate from cell style in the tree and canvas. */
-export function isWorkbookCompareDetailVisible(
-  path: readonly string[],
-  mode: "value" | "style",
-): boolean {
+export function isWorkbookCompareDetailVisible(path: readonly string[], mode: "value" | "style"): boolean {
   return mode === "style" ? path[0] === "style" : path[0] !== "style";
 }
 
@@ -68,28 +62,35 @@ export function workbookComparisonFromContext(input: {
   readonly mode: "value" | "style";
   readonly formulaOnly?: boolean;
 }): WorkbookCompareModel {
-  const contextSheets =
-    input.context.productContext.kind === "sheet" ? input.context.productContext.sheets : [];
+  const contextSheets = input.context.productContext.kind === "sheet" ? input.context.productContext.sheets : [];
   // Open Workspace filters before projection so the tree, totals and both panes agree.
-  const items = input.context.items.flatMap(item => {
+  const items = input.context.items.flatMap((item) => {
     if (!input.formulaOnly) return [projectItem(item, input.left, input.right)];
     if (item.entityType !== "cell") return [];
     const before = record(item.values?.left).formula;
     const after = record(item.values?.right).formula;
-    const changes = item.changes.filter(change => change.path[0] === "formula");
+    const changes = item.changes.filter((change) => change.path[0] === "formula");
     if (changes.length) return [projectItem({ ...item, changes }, input.left, input.right)];
     if (before === after || (typeof before !== "string" && typeof after !== "string")) return [];
     // Some inserted or deleted cells are reported as one whole-cell change.
     const projected = projectItem(item, input.left, input.right);
-    return [{ ...projected, detailLines: [{
-      label: "", semanticPath: ["formula"], kind: item.kind, before: display(before), after: display(after),
-    }] }];
+    return [
+      {
+        ...projected,
+        detailLines: [
+          {
+            label: "",
+            semanticPath: ["formula"],
+            kind: item.kind,
+            before: display(before),
+            after: display(after),
+          },
+        ],
+      },
+    ];
   });
   const itemById = new Map(input.context.items.map((item) => [item.id, item]));
-  const sheetIds = new Set([
-    ...Object.keys(input.left?.sheets ?? {}),
-    ...Object.keys(input.right?.sheets ?? {}),
-  ]);
+  const sheetIds = new Set([...Object.keys(input.left?.sheets ?? {}), ...Object.keys(input.right?.sheets ?? {})]);
   const worksheets: Record<string, WorkbookCompareSheetData> = {};
   for (const sheetId of sheetIds) {
     const sheetItems = items.filter((item) => item.sheetId === sheetId);
@@ -172,13 +173,8 @@ function projectItem(
     ? (source.entityType as WorkbookCompareCategory)
     : "workbook";
   const sheetId =
-    category === "workbook"
-      ? undefined
-      : category === "worksheet"
-        ? source.stableId
-        : source.parentStableId;
-  const sheet =
-    sheetId === undefined ? undefined : (right?.sheets[sheetId] ?? left?.sheets[sheetId]);
+    category === "workbook" ? undefined : category === "worksheet" ? source.stableId : source.parentStableId;
+  const sheet = sheetId === undefined ? undefined : (right?.sheets[sheetId] ?? left?.sheets[sheetId]);
   const selection = {
     base: locationRange(source.locations.left, source, "left", sheetId, sheet),
     current: locationRange(source.locations.right, source, "right", sheetId, sheet),
@@ -212,10 +208,7 @@ function projectItem(
           : undefined;
     if (titleCode === undefined && source.changes.some((change) => change.path[0] === "name"))
       titleCode = WorkbookCompareTitleCode.SheetRenamed;
-  } else if (
-    category === "workbook" &&
-    source.changes.some((change) => change.path[0] === "name")
-  ) {
+  } else if (category === "workbook" && source.changes.some((change) => change.path[0] === "name")) {
     titleCode = WorkbookCompareTitleCode.WorkbookRenamed;
   }
   const address =
@@ -240,24 +233,30 @@ function projectItem(
         const before = record(change.before);
         const after = record(change.after);
         const keys = new Set([...Object.keys(before), ...Object.keys(after)]);
-        if (keys.size) return [...keys].filter(key => display(before[key]) !== display(after[key])).map(key => ({
-          label: "", semanticPath: ["style", key], kind: change.kind,
-          before: display(before[key]), after: display(after[key]),
-        }));
+        if (keys.size)
+          return [...keys]
+            .filter((key) => display(before[key]) !== display(after[key]))
+            .map((key) => ({
+              label: "",
+              semanticPath: ["style", key],
+              kind: change.kind,
+              before: display(before[key]),
+              after: display(after[key]),
+            }));
       }
-      return [{
-        label: "",
-        semanticPath: change.path,
-        kind: change.kind,
-        before: display(change.before),
-        after: display(change.after),
-      }];
+      return [
+        {
+          label: "",
+          semanticPath: change.path,
+          kind: change.kind,
+          before: display(change.before),
+          after: display(change.after),
+        },
+      ];
     }),
     ...(sheetId === undefined ? {} : { sheetId, sheetName: sheet?.name ?? sheetId }),
     ...(address === undefined ? {} : { address }),
-    ...(titleCode === undefined
-      ? {}
-      : { titleCode, titleParameters: { index, name: sheet?.name ?? "" } }),
+    ...(titleCode === undefined ? {} : { titleCode, titleParameters: { index, name: sheet?.name ?? "" } }),
   };
 }
 
@@ -273,8 +272,7 @@ function locationRange(
   if (item.entityType === "cell") {
     const address = /^([A-Z]+)(\d+)$/u.exec(location.stableId);
     if (address === null) return null;
-    const column =
-      [...address[1]!].reduce((value, char) => value * 26 + char.charCodeAt(0) - 64, 0) - 1;
+    const column = [...address[1]!].reduce((value, char) => value * 26 + char.charCodeAt(0) - 64, 0) - 1;
     const row = Number(address[2]) - 1;
     return { sheetId, startRow: row, endRow: row, startColumn: column, endColumn: column };
   }
@@ -296,16 +294,9 @@ function locationRange(
         };
   }
   const value = record(item.values?.[side]);
-  const targetRange =
-    target?.kind === "sheet-range" ? (target.range ?? target.ranges?.[0]) : undefined;
-  const range = record(
-    targetRange ?? value.range ?? (Array.isArray(value.ranges) ? value.ranges[0] : undefined),
-  );
-  if (
-    ["startRow", "endRow", "startColumn", "endColumn"].every(
-      (key) => typeof range[key] === "number",
-    )
-  )
+  const targetRange = target?.kind === "sheet-range" ? (target.range ?? target.ranges?.[0]) : undefined;
+  const range = record(targetRange ?? value.range ?? (Array.isArray(value.ranges) ? value.ranges[0] : undefined));
+  if (["startRow", "endRow", "startColumn", "endColumn"].every((key) => typeof range[key] === "number"))
     return { sheetId, ...range } as WorkbookCompareRangeTarget;
   return null;
 }
@@ -324,9 +315,7 @@ function projectPresentation(
       if (range == null) return [];
       if (isWorkbookCompareResourceCategory(item.category)) return [];
       if (item.category === "cell") {
-        const visible = item.detailLines.some((line) =>
-          isWorkbookCompareDetailVisible(line.semanticPath, mode),
-        );
+        const visible = item.detailLines.some((line) => isWorkbookCompareDetailVisible(line.semanticPath, mode));
         if (!visible) return [];
       }
       return [
@@ -385,9 +374,7 @@ function axisGaps(
       };
     }
   }
-  return Object.keys(result.rowGaps).length + Object.keys(result.colGaps).length === 0
-    ? null
-    : result;
+  return Object.keys(result.rowGaps).length + Object.keys(result.colGaps).length === 0 ? null : result;
 }
 
 function axisPixelSize(
@@ -396,8 +383,7 @@ function axisPixelSize(
   start: number,
   count: number,
 ): number {
-  const fallback =
-    axis === "row" ? (sheet?.defaultRowHeight ?? 24) : (sheet?.defaultColumnWidth ?? 88);
+  const fallback = axis === "row" ? (sheet?.defaultRowHeight ?? 24) : (sheet?.defaultColumnWidth ?? 88);
   const data = axis === "row" ? sheet?.rowData : sheet?.columnData;
   let size = fallback * count;
   for (const [key, value] of Object.entries(data ?? {})) {
@@ -411,9 +397,7 @@ function axisPixelSize(
 }
 
 function record(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : {};
+  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
 }
 
 function display(value: unknown): string | null {

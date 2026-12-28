@@ -1,5 +1,6 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import { EVENT_STORAGE_DAYS, eventForActor, type EventEnvelope, type EventStorageDays } from "@open-workspace/core/event";
+import { EVENT_STORAGE_DAYS, eventForActor } from "@open-workspace/core/event";
+import type { EventEnvelope, EventStorageDays } from "@open-workspace/core/event";
 
 /*
  * The outbox (W7, decision 0021): events are written in the transaction of the change they report, so an event is
@@ -36,7 +37,16 @@ export interface OutboxRepository {
   expiring(dispatchedBefore: number): Promise<{ workspace: string; oldest: number }[]>;
   purge(dispatchedBefore: number, workspace: string): Promise<void>;
   /** An organization's events, newest first. Publication time is in [since, until). actorId narrows the author independently of reader visibility. */
-  list(filter: { workspace: string; type?: string; before?: string; since?: number; until?: number; actorId?: string; limit: number; reader?: { id: string; kind: string } }): Promise<EventEnvelope[]>;
+  list(filter: {
+    workspace: string;
+    type?: string;
+    before?: string;
+    since?: number;
+    until?: number;
+    actorId?: string;
+    limit: number;
+    reader?: { id: string; kind: string };
+  }): Promise<EventEnvelope[]>;
   /**
    * An organization's events in the order they were published, oldest first, for a reader that goes on from a cursor
    * (X1): those after the event `after`, and none published before `since`. An `after` that is not kept reads from
@@ -61,8 +71,15 @@ export function memoryOutbox(): OutboxRepository {
   const inside = new AsyncLocalStorage<boolean>();
   let turn: Promise<unknown> = Promise.resolve();
   const store: OutboxRepository = {
-    async add(event, at) { rows.push({ position: String(++sequence), event: structuredClone(event), at }); },
-    async undispatched(limit) { return rows.filter((row) => row.dispatchedAt === undefined).slice(0, limit).map((row) => structuredClone(row.event)); },
+    async add(event, at) {
+      rows.push({ position: String(++sequence), event: structuredClone(event), at });
+    },
+    async undispatched(limit) {
+      return rows
+        .filter((row) => row.dispatchedAt === undefined)
+        .slice(0, limit)
+        .map((row) => structuredClone(row.event));
+    },
     async stats() {
       let count = 0;
       let oldest: number | undefined;
@@ -73,9 +90,16 @@ export function memoryOutbox(): OutboxRepository {
       }
       return { undispatched: count, ...(oldest !== undefined ? { oldestUndispatchedAt: oldest } : {}) };
     },
-    async dispatched(ids, at) { for (const row of rows) if (ids.includes(row.event.id)) row.dispatchedAt = at; },
-    async get(id) { const row = rows.find((entry) => entry.event.id === id); return row && structuredClone(row.event); },
-    async position(workspace, id) { return rows.find(row => row.event.workspace === workspace && row.event.id === id)?.position; },
+    async dispatched(ids, at) {
+      for (const row of rows) if (ids.includes(row.event.id)) row.dispatchedAt = at;
+    },
+    async get(id) {
+      const row = rows.find((entry) => entry.event.id === id);
+      return row && structuredClone(row.event);
+    },
+    async position(workspace, id) {
+      return rows.find((row) => row.event.workspace === workspace && row.event.id === id)?.position;
+    },
     async expiring(before) {
       const oldest = new Map<string, number>();
       for (const { event, dispatchedAt } of rows) {
@@ -85,25 +109,49 @@ export function memoryOutbox(): OutboxRepository {
       return [...oldest].map(([workspace, oldest]) => ({ workspace, oldest }));
     },
     async purge(before, workspace) {
-      rows = rows.filter(row => row.event.workspace !== workspace || row.dispatchedAt === undefined || row.dispatchedAt >= before);
+      rows = rows.filter(
+        (row) => row.event.workspace !== workspace || row.dispatchedAt === undefined || row.dispatchedAt >= before,
+      );
     },
     async list({ workspace, type, before, since, until, actorId, limit, reader }) {
-      const end = before === undefined ? rows.length : rows.findIndex(row => row.event.id === before);
-      return rows.slice(0, Math.max(0, end)).reverse()
-        .filter(row => (until === undefined || row.at < until) && (actorId === undefined || row.event.actorid === actorId))
-        .filter(row => row.event.workspace === workspace && (!type || row.event.type === type) && (since === undefined || row.at >= since))
-        .filter(row => !reader || eventForActor(row.event, reader.id, reader.kind)).slice(0, limit).map(row => structuredClone(row.event));
+      const end = before === undefined ? rows.length : rows.findIndex((row) => row.event.id === before);
+      return rows
+        .slice(0, Math.max(0, end))
+        .reverse()
+        .filter(
+          (row) => (until === undefined || row.at < until) && (actorId === undefined || row.event.actorid === actorId),
+        )
+        .filter(
+          (row) =>
+            row.event.workspace === workspace &&
+            (!type || row.event.type === type) &&
+            (since === undefined || row.at >= since),
+        )
+        .filter((row) => !reader || eventForActor(row.event, reader.id, reader.kind))
+        .slice(0, limit)
+        .map((row) => structuredClone(row.event));
     },
     async following({ workspace, after, since, limit }) {
       const start = after === undefined ? -1 : rows.findIndex((row) => row.event.id === after);
-      return rows.slice(start + 1).filter((row) => row.event.workspace === workspace && row.at >= since).slice(0, limit).map((row) => structuredClone(row.event));
+      return rows
+        .slice(start + 1)
+        .filter((row) => row.event.workspace === workspace && row.at >= since)
+        .slice(0, limit)
+        .map((row) => structuredClone(row.event));
     },
     async atomically(change) {
       if (inside.getStore()) return change(store);
-      const run = turn.then(() => inside.run(true, async () => {
-        const before = structuredClone(rows);
-        try { return await change(store); } catch (error) { rows = before; throw error; }
-      }));
+      const run = turn.then(() =>
+        inside.run(true, async () => {
+          const before = structuredClone(rows);
+          try {
+            return await change(store);
+          } catch (error) {
+            rows = before;
+            throw error;
+          }
+        }),
+      );
       turn = run.catch(() => undefined);
       return run;
     },
@@ -112,7 +160,11 @@ export function memoryOutbox(): OutboxRepository {
 }
 
 /** Resolve live settings outside the database query. Never apply one organization’s cutoff to another. */
-export async function purgeExpiredEvents(outbox: OutboxRepository, now: number, daysFor: (workspace: string) => Promise<EventStorageDays>) {
+export async function purgeExpiredEvents(
+  outbox: OutboxRepository,
+  now: number,
+  daysFor: (workspace: string) => Promise<EventStorageDays>,
+) {
   const day = 86_400_000;
   const candidates = await outbox.expiring(now - Math.min(...EVENT_STORAGE_DAYS.options) * day);
   for (const { workspace, oldest } of candidates) {

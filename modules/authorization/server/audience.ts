@@ -16,15 +16,18 @@ type Input = Record<string, unknown>;
 /** The members a call names by id, where the call reaches exactly those: Calendar invites the attendees given. */
 function namedMembers(capability: string, input: Input): string[] | undefined {
   if (capability === "rtc.hand.lower" && Array.isArray(input.hands) && input.hands.length) {
-    const users = input.hands.map(hand => hand?.user);
-    return users.every(user => typeof user === "string") ? users : undefined;
+    const users = input.hands.map((hand) => hand?.user);
+    return users.every((user) => typeof user === "string") ? users : undefined;
   }
   // Calendar creates invitations for precisely these member IDs. Updates can also notify earlier guests.
   if (capability !== "calendar.event.create" || !Array.isArray(input.attendees) || !input.attendees.length) return;
-  return input.attendees.every(id => typeof id === "string") ? input.attendees as string[] : undefined;
+  return input.attendees.every((id) => typeof id === "string") ? (input.attendees as string[]) : undefined;
 }
 
-const plain = (address: unknown) => typeof address === "string" && /^[^\s<>,;"]+@[^\s<>,;"]+$/.test(address.trim()) ? address.trim().toLowerCase() : undefined;
+const plain = (address: unknown) =>
+  typeof address === "string" && /^[^\s<>,;"]+@[^\s<>,;"]+$/.test(address.trim())
+    ? address.trim().toLowerCase()
+    : undefined;
 
 /**
  * The addresses a mail goes to, where the call names every one of them: a new message and a forward name them in
@@ -32,8 +35,10 @@ const plain = (address: unknown) => typeof address === "string" && /^[^\s<>,;"]+
  * not a reply to all. A draft's recipients are kept with the draft, and are not known here.
  */
 export function namedAddresses(capability: string, input: Input): string[] | undefined {
-  const names = capability === "mail.message.send" || capability === "mail.message.forward"
-    || (capability === "mail.message.reply" && Array.isArray(input.to) && input.to.length > 0 && input.all !== true);
+  const names =
+    capability === "mail.message.send" ||
+    capability === "mail.message.forward" ||
+    (capability === "mail.message.reply" && Array.isArray(input.to) && input.to.length > 0 && input.all !== true);
   if (!names) return;
   const found: string[] = [];
   for (const field of ["to", "cc", "bcc"]) {
@@ -56,35 +61,51 @@ export function namedAddresses(capability: string, input: Input): string[] | und
  * holds when `addressRoles`, the organization's answer of whose addresses they are, names every one as an active
  * member's who is not a guest. Without that answer, or with one outsider among them, the item does not cover the call.
  */
-export async function withinAudience(capability: string, input: Input, audience: Audience,
+export async function withinAudience(
+  capability: string,
+  input: Input,
+  audience: Audience,
   roles: ((ids: string[]) => Promise<Map<string, WorkspaceRole> | undefined>) | undefined,
-  addressRoles?: (addresses: string[]) => Promise<Map<string, WorkspaceRole> | undefined>): Promise<boolean> {
+  addressRoles?: (addresses: string[]) => Promise<Map<string, WorkspaceRole> | undefined>,
+): Promise<boolean> {
   // A grant for members alone cannot cover the additional recipients of a personal visitor link.
-  const external = capability === "calendar.event.create" ? input.externalAttendees
-    : capability === "meet.external.invite" ? [input.email] : undefined;
+  const external =
+    capability === "calendar.event.create"
+      ? input.externalAttendees
+      : capability === "meet.external.invite"
+        ? [input.email]
+        : undefined;
   if (external !== undefined) {
     if (!Array.isArray(external)) return false;
     if (external.length) {
       if (audience === "organization") return false;
-      const allowed = new Set(audience.map(entry => entry.trim().toLowerCase()));
-      if (!external.every(entry => {
-        const address = plain(entry);
-        return address && allowed.has(address);
-      })) return false;
+      const allowed = new Set(audience.map((entry) => entry.trim().toLowerCase()));
+      if (
+        !external.every((entry) => {
+          const address = plain(entry);
+          return address && allowed.has(address);
+        })
+      )
+        return false;
       if (input.attendees === undefined || (Array.isArray(input.attendees) && !input.attendees.length)) return true;
     }
   }
   const members = namedMembers(capability, input);
   if (members) {
     const found = await roles?.(members);
-    return Boolean(found) && members.every(id => found!.has(id) && (audience === "organization" ? found!.get(id) !== "guest" : audience.includes(id)));
+    return (
+      Boolean(found) &&
+      members.every(
+        (id) => found!.has(id) && (audience === "organization" ? found!.get(id) !== "guest" : audience.includes(id)),
+      )
+    );
   }
   const addresses = namedAddresses(capability, input);
   if (!addresses) return false;
   if (audience === "organization") {
     const found = await addressRoles?.(addresses);
-    return Boolean(found) && addresses.every(address => found!.has(address) && found!.get(address) !== "guest");
+    return Boolean(found) && addresses.every((address) => found!.has(address) && found!.get(address) !== "guest");
   }
-  const allowed = new Set(audience.map(entry => entry.trim().toLowerCase()));
-  return addresses.every(address => allowed.has(address));
+  const allowed = new Set(audience.map((entry) => entry.trim().toLowerCase()));
+  return addresses.every((address) => allowed.has(address));
 }

@@ -1,8 +1,11 @@
-import { NAVIGATION_SEPARATOR, type NavigationArrangement, type NavigationEntry, type NavigationPlace } from "@open-workspace/client-core/navigation";
+import { NAVIGATION_SEPARATOR } from "@open-workspace/client-core/navigation";
+import type { NavigationArrangement, NavigationEntry, NavigationPlace } from "@open-workspace/client-core/navigation";
 
 /** Joins non-empty groups of ids with a separator between each pair. */
 const separated = (groups: readonly (readonly string[])[]): NavigationArrangement =>
-  groups.filter((group) => group.length > 0).flatMap((group, index) => (index === 0 ? group : [NAVIGATION_SEPARATOR, ...group]));
+  groups
+    .filter((group) => group.length > 0)
+    .flatMap((group, index) => (index === 0 ? group : [NAVIGATION_SEPARATOR, ...group]));
 
 /** Picks ids from `entries` matching `wanted` in `wanted`'s order. */
 const pick = (entries: readonly NavigationEntry[], wanted: readonly string[]): string[] => {
@@ -16,7 +19,10 @@ function byGroup(entries: readonly NavigationEntry[]): string[][] {
   for (const entry of entries) {
     const key = entry.group ?? "";
     let list = groups.get(key);
-    if (!list) { list = []; groups.set(key, list); }
+    if (!list) {
+      list = [];
+      groups.set(key, list);
+    }
     list.push(entry.id);
   }
   return [...groups.values()];
@@ -34,7 +40,14 @@ const RAIL_PRIMARY = [
   "app:contacts",
 ] as const;
 const DRIVE_VIEWS = new Set([
-  "view:home", "view:projects", "view:files", "view:shared", "view:recent", "view:starred", "view:trash", "view:storage",
+  "view:home",
+  "view:projects",
+  "view:files",
+  "view:shared",
+  "view:recent",
+  "view:starred",
+  "view:trash",
+  "view:storage",
 ]);
 const DRIVE_NEW_ACTIONS = new Set(["action:folder", "action:upload", "action:upload-folder", "action:project"]);
 const LAUNCHER_GROUP_ORDER = ["communication", "workspace", "more"];
@@ -73,10 +86,10 @@ export function navigation(place: NavigationPlace, entries: readonly NavigationE
     const pinnedOnRail = new Set(pickRailIds(entries));
     const appEntries = entries.filter(
       (entry) =>
-        entry.type !== "link"
-        && !pinnedOnRail.has(entry.id)
-        && entry.group !== "files"
-        && !(entry.makesFiles && !entry.group),
+        entry.type !== "link" &&
+        !pinnedOnRail.has(entry.id) &&
+        entry.group !== "files" &&
+        !(entry.makesFiles && !entry.group),
     );
     const linkIds = ids((entry) => entry.type === "link");
     if (!appEntries.some((entry) => Boolean(entry.group))) {
@@ -87,7 +100,9 @@ export function navigation(place: NavigationPlace, entries: readonly NavigationE
       const groupIds = appEntries.filter((entry) => entry.group === key).map((entry) => entry.id);
       if (groupIds.length) ordered.push(groupIds);
     }
-    const extra = appEntries.filter((entry) => !entry.group || !LAUNCHER_GROUP_ORDER.includes(entry.group)).map((entry) => entry.id);
+    const extra = appEntries
+      .filter((entry) => !entry.group || !LAUNCHER_GROUP_ORDER.includes(entry.group))
+      .map((entry) => entry.id);
     if (extra.length) ordered.push(extra);
     if (linkIds.length) ordered.push(linkIds);
     return separated(ordered);
@@ -95,8 +110,10 @@ export function navigation(place: NavigationPlace, entries: readonly NavigationE
 
   if (place === "drawer") {
     return [
-      ...ids((entry) => entry.type === "app" && !entry.home), NAVIGATION_SEPARATOR,
-      ...ids((entry) => entry.type === "action"), NAVIGATION_SEPARATOR,
+      ...ids((entry) => entry.type === "app" && !entry.home),
+      NAVIGATION_SEPARATOR,
+      ...ids((entry) => entry.type === "action"),
+      NAVIGATION_SEPARATOR,
       ...ids((entry) => entry.type === "app" && Boolean(entry.home)),
     ];
   }

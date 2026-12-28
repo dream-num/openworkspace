@@ -1,19 +1,26 @@
-import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Locator, Page } from "@playwright/test";
 import type { Desk, DeskWidget } from "../platform/core/src/desk";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 import { colors, expectContrast } from "./support/contrast";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
-const capability = (request: APIRequestContext, id: string, data: object = {}) => request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data });
-const desk = async (request: APIRequestContext) => await (await capability(request, "workbench.desk.get")).json() as Desk;
+const capability = (request: APIRequestContext, id: string, data: object = {}) =>
+  request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data });
+const desk = async (request: APIRequestContext) =>
+  (await (await capability(request, "workbench.desk.get")).json()) as Desk;
 async function arrange(request: APIRequestContext, widgets: DeskWidget[]) {
   const { version: expectedVersion } = await desk(request);
   expect((await capability(request, "workbench.desk.update", { widgets, expectedVersion })).ok()).toBeTruthy();
 }
-const order = async (request: APIRequestContext) => (await desk(request)).widgets.map(({ widget, size }) => `${widget}:${size}`);
+const order = async (request: APIRequestContext) =>
+  (await desk(request)).widgets.map(({ widget, size }) => `${widget}:${size}`);
 /** Two widgets that fill one row: what most tests arrange. The desk everyone starts with has a test of its own. */
-const pair: DeskWidget[] = [{ widget: "calendar.agenda", size: "small" }, { widget: "workbench.rhythm", size: "medium" }];
+const pair: DeskWidget[] = [
+  { widget: "calendar.agenda", size: "small" },
+  { widget: "workbench.rhythm", size: "medium" },
+];
 const standard = pair.map(({ widget, size }) => `${widget}:${size}`);
 async function clear(request: APIRequestContext) {
   const { version: expectedVersion, isDefault } = await desk(request);
@@ -30,11 +37,12 @@ test.afterEach(resetPreferences);
 const tile = (page: Page, id: string) => page.locator(`[data-widget="${id}"]`);
 /** A widget travels to its place, so its box is read once it has arrived. */
 async function box(control: Locator) {
-  await control.evaluate(element => Promise.allSettled(element.getAnimations().map(({ finished }) => finished)));
+  await control.evaluate((element) => Promise.allSettled(element.getAnimations().map(({ finished }) => finished)));
   return (await control.boundingBox())!;
 }
 /** What earlier tests left in the calendar does not reach the page. */
-const emptyCalendar = (page: Page) => page.route("**/capabilities/calendar.event.list", route => route.fulfill({ json: { occurrences: [] } }));
+const emptyCalendar = (page: Page) =>
+  page.route("**/capabilities/calendar.event.list", (route) => route.fulfill({ json: { occurrences: [] } }));
 async function open(page: Page, pack = "google") {
   await page.goto(`/?pack=${pack}#/workbench`);
   await expect(tile(page, "calendar.agenda").or(tile(page, "workbench.rhythm")).first()).toBeVisible();
@@ -42,9 +50,13 @@ async function open(page: Page, pack = "google") {
 
 test("editing keeps the same cards, locks their actions and moves only visible widgets", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await arrange(request, [pair[0], { widget: "projects.progress", size: "medium" }, { widget: "todos.tasks", size: "medium" }]);
+  await arrange(request, [
+    pair[0],
+    { widget: "projects.progress", size: "medium" },
+    { widget: "todos.tasks", size: "medium" },
+  ]);
   await emptyCalendar(page);
-  await page.route("**/capabilities/projects.project.list", route => route.fulfill({ json: { goals: [] } }));
+  await page.route("**/capabilities/projects.project.list", (route) => route.fulfill({ json: { goals: [] } }));
   await open(page);
   const agenda = tile(page, "calendar.agenda");
   const tasks = tile(page, "todos.tasks");
@@ -77,13 +89,15 @@ test("editing keeps the same cards, locks their actions and moves only visible w
   await page.getByRole("button", { name: "Edit layout", exact: true }).click();
   await expect(card).toHaveCSS("outline-style", "solid");
   await expect(card).toHaveCSS("animation-name", "none");
-  const resting = await card.evaluate(element => getComputedStyle(element).outlineColor);
+  const resting = await card.evaluate((element) => getComputedStyle(element).outlineColor);
   await agenda.hover();
   await expect(card).not.toHaveCSS("outline-color", resting);
   await page.getByRole("button", { name: "Options for Calendar" }).click();
   await expect(page.getByRole("menuitem", { name: "Move earlier" })).toHaveAttribute("data-disabled", "");
   await page.getByRole("menuitem", { name: "Move later" }).click();
-  await expect.poll(() => order(request)).toEqual(["todos.tasks:medium", "projects.progress:medium", "calendar.agenda:small"]);
+  await expect
+    .poll(() => order(request))
+    .toEqual(["todos.tasks:medium", "projects.progress:medium", "calendar.agenda:small"]);
   await expect(tile(page, "projects.progress")).toBeHidden();
 });
 
@@ -138,7 +152,7 @@ test("a size preview can be dismissed, applied and undone", async ({ page, reque
 });
 
 test("an empty widget explains when it will appear and can be removed from the gallery", async ({ page, request }) => {
-  await page.route("**/capabilities/projects.project.list", route => route.fulfill({ json: { goals: [] } }));
+  await page.route("**/capabilities/projects.project.list", (route) => route.fulfill({ json: { goals: [] } }));
   await open(page);
   await page.getByRole("button", { name: "Edit layout", exact: true }).click();
   const gallery = async () => {
@@ -158,7 +172,10 @@ test("an empty widget explains when it will appear and can be removed from the g
   await expect(tile(page, "projects.progress")).toHaveCount(0);
 });
 
-test("a person arranges the desk with the mouse, and it is the same after a reload and for programs", async ({ page, request }) => {
+test("a person arranges the desk with the mouse, and it is the same after a reload and for programs", async ({
+  page,
+  request,
+}) => {
   await emptyCalendar(page);
   await page.goto("/#/workbench");
   const agenda = tile(page, "calendar.agenda");
@@ -168,7 +185,7 @@ test("a person arranges the desk with the mouse, and it is the same after a relo
   // One full row of six columns.
   const [first, second] = [await box(agenda), await box(rhythm)];
   expect(second.y).toBe(first.y);
-  expect(Math.round(second.width / first.width * 10) / 10).toBe(2);
+  expect(Math.round((second.width / first.width) * 10) / 10).toBe(2);
 
   await page.getByRole("button", { name: "Edit layout", exact: true }).click();
   await page.mouse.move(second.x + 200, second.y + 60);
@@ -234,10 +251,9 @@ test("a person arranges the desk with the mouse, and it is the same after a relo
   await page.reload();
   await expect(agenda).toHaveAttribute("data-size", "medium");
   expect((await box(rhythm)).y).toBeLessThan((await box(agenda)).y);
-  const seen = await tool(request, "workbench_desk_get", {}) as Desk;
+  const seen = (await tool(request, "workbench_desk_get", {})) as Desk;
   expect(seen.widgets.map(({ widget, size }) => `${widget}:${size}`)).toEqual(wanted);
   expect(seen).toEqual(await desk(request));
-
 });
 
 test("a person takes a template and a background after seeing both, and takes them back", async ({ page, request }) => {
@@ -270,7 +286,12 @@ test("a person takes a template and a background after seeing both, and takes th
   await dialog.getByRole("button", { name: "Use this" }).click();
   await expect(dialog).toHaveCount(0);
   await expect(page.locator(".wd-picture > i")).toHaveCSS("background-image", /lake/);
-  await expect.poll(async () => { const { widgets, backdrop } = await desk(request); return { widgets, backdrop }; }).toEqual({ widgets: people.widgets, backdrop: "lake" });
+  await expect
+    .poll(async () => {
+      const { widgets, backdrop } = await desk(request);
+      return { widgets, backdrop };
+    })
+    .toEqual({ widgets: people.widgets, backdrop: "lake" });
   await page.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(page.locator(".wd-picture")).toHaveCount(0);
   await expect.poll(async () => (await desk(request)).widgets).toEqual(widgets);
@@ -283,19 +304,30 @@ test("a person takes a template and a background after seeing both, and takes th
   // Glass needs a picture to show, and one switch turns it on for every card.
   await expect(again.getByRole("switch", { name: "Frosted glass" })).toBeDisabled();
   await again.getByRole("radio", { name: "Dunes" }).check();
-  await expect(again.getByRole("switch", { name: "Frosted glass" }), "a picture brings the glass with it").toBeChecked();
+  await expect(
+    again.getByRole("switch", { name: "Frosted glass" }),
+    "a picture brings the glass with it",
+  ).toBeChecked();
   await again.getByRole("button", { name: "Use this" }).click();
   await expect.poll(async () => (await desk(request)).backdrop).toBe("dunes");
   expect((await desk(request)).glass).toBe(true);
   await expect(page.locator(".wd-glass > img")).toHaveCount(2);
   // The picture in a card lies exactly where the background has it, whatever is scrolled or moved.
-  const apart = () => page.locator(".wd-glass > img").evaluateAll(images => {
-    const under = document.querySelector(".wd-picture > i")!.getBoundingClientRect();
-    return Math.max(...images.map(image => { const { left, top } = image.getBoundingClientRect(); return Math.max(Math.abs(left - under.left), Math.abs(top - under.top)); }));
-  });
+  const apart = () =>
+    page.locator(".wd-glass > img").evaluateAll((images) => {
+      const under = document.querySelector(".wd-picture > i")!.getBoundingClientRect();
+      return Math.max(
+        ...images.map((image) => {
+          const { left, top } = image.getBoundingClientRect();
+          return Math.max(Math.abs(left - under.left), Math.abs(top - under.top));
+        }),
+      );
+    });
   await expect.poll(apart).toBeLessThan(1);
   await page.setViewportSize({ width: 1000, height: 420 });
-  await page.locator(".wd").evaluate(node => { for (let at: Element | null = node; at; at = at.parentElement) at.scrollTop = 120; });
+  await page.locator(".wd").evaluate((node) => {
+    for (let at: Element | null = node; at; at = at.parentElement) at.scrollTop = 120;
+  });
   await expect.poll(apart).toBeLessThan(1);
   await page.setViewportSize({ width: 1280, height: 720 });
   expect(await order(request)).toEqual(standard);
@@ -315,7 +347,10 @@ test("a person takes a template and a background after seeing both, and takes th
   await expect.poll(async () => (await desk(request)).isDefault).toBe(true);
 });
 
-test("a person's own picture comes from Drive, stays on the device, and goes when its file does", async ({ page, request }) => {
+test("a person's own picture comes from Drive, stays on the device, and goes when its file does", async ({
+  page,
+  request,
+}) => {
   await open(page);
   const looks = async () => {
     await page.getByRole("button", { name: "Edit layout", exact: true }).click();
@@ -332,19 +367,24 @@ test("a person's own picture comes from Drive, stays on the device, and goes whe
     await expect(picker).toHaveCount(0);
   };
   // A night picture: nearly black, with a bright moon.
-  const night = Buffer.from((await page.evaluate(() => {
-    const canvas = Object.assign(document.createElement("canvas"), { width: 1600, height: 1000 });
-    const paint = canvas.getContext("2d")!;
-    paint.fillStyle = "#060a14";
-    paint.fillRect(0, 0, 1600, 1000);
-    paint.fillStyle = "#fffbe6";
-    paint.fillRect(1100, 100, 200, 200);
-    return canvas.toDataURL("image/jpeg").split(",")[1];
-  })), "base64");
+  const night = Buffer.from(
+    await page.evaluate(() => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 1600, height: 1000 });
+      const paint = canvas.getContext("2d")!;
+      paint.fillStyle = "#060a14";
+      paint.fillRect(0, 0, 1600, 1000);
+      paint.fillStyle = "#fffbe6";
+      paint.fillRect(1100, 100, 200, 200);
+      return canvas.toDataURL("image/jpeg").split(",")[1];
+    }),
+    "base64",
+  );
   const dialog = await looks();
   await expect(dialog.getByRole("radio", { name: "My picture" })).toHaveCount(0);
   await upload(dialog, { name: "not-a-picture.png", mimeType: "image/png", buffer: Buffer.from("text") });
-  await expect(dialog.getByRole("alert")).toHaveText("This picture can’t be opened. Choose a JPEG, PNG or WebP picture.");
+  await expect(dialog.getByRole("alert")).toHaveText(
+    "This picture can’t be opened. Choose a JPEG, PNG or WebP picture.",
+  );
   await expect(dialog.getByRole("button", { name: "Use this" })).toBeDisabled();
   await upload(dialog, { name: "night.jpg", mimeType: "image/jpeg", buffer: night });
   await expect(dialog.getByRole("alert")).toHaveCount(0);
@@ -359,8 +399,12 @@ test("a person's own picture comes from Drive, stays on the device, and goes whe
 
   // The picture is an ordinary file in the person's Drive, in a folder of the Workbench. The desk only names it.
   const { picture } = await desk(request);
-  const files = await (await capability(request, "drive.file.list")).json() as { id: string; name: string; parentId: string | null }[];
-  const named = (id: string | null | undefined) => files.find(file => file.id === id);
+  const files = (await (await capability(request, "drive.file.list")).json()) as {
+    id: string;
+    name: string;
+    parentId: string | null;
+  }[];
+  const named = (id: string | null | undefined) => files.find((file) => file.id === id);
   const [file, folder] = [named(picture), named(named(picture)?.parentId)];
   expect([file?.name, folder?.name, named(folder?.parentId)?.name]).toEqual(["night.jpg", "Backgrounds", "Workbench"]);
 
@@ -368,12 +412,17 @@ test("a person's own picture comes from Drive, stays on the device, and goes whe
   for (const colorScheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator(":root")).toHaveAttribute("data-theme", colorScheme);
-    for (const text of await page.locator(".wd h1, .wd-head time:visible, .wb-entry, .wd .wk-note:visible, .wd .wk-title:visible").all()) await expectContrast(text);
+    for (const text of await page
+      .locator(".wd h1, .wd-head time:visible, .wb-entry, .wd .wk-note:visible, .wd .wk-title:visible")
+      .all())
+      await expectContrast(text);
   }
 
   // The device has it now: a page opened again does not read the file a second time, which Drive records as a download.
   const readings: string[] = [];
-  page.on("request", asked => { if (asked.url().includes(`/files/${picture}/content`)) readings.push(asked.url()); });
+  page.on("request", (asked) => {
+    if (asked.url().includes(`/files/${picture}/content`)) readings.push(asked.url());
+  });
   await expect.poll(() => page.evaluate(() => localStorage.getItem("open-workspace.workbench.picture"))).not.toBeNull();
   await page.reload();
   await expect(page.locator(".wd-picture > i")).toHaveCSS("background-image", /blob:/);
@@ -409,7 +458,9 @@ test("the desk is arranged from the keyboard, with each step announced", async (
   await expect(agenda).toHaveAccessibleDescription(/Arrow keys move/);
   await agenda.focus();
   await page.keyboard.press("ArrowRight");
-  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText("Calendar moved to position 2 of 2");
+  await expect(page.locator(".wd-note[role=status] .ow-ui-snackbar-text")).toHaveText(
+    "Calendar moved to position 2 of 2",
+  );
   await expect(agenda).toBeFocused();
   await expect.poll(() => order(request)).toEqual(["workbench.rhythm:medium", "calendar.agenda:small"]);
   await page.keyboard.press("+");
@@ -454,7 +505,8 @@ test("a removed widget is put back from the dialog, and an empty desk says how t
   // Everything the server offers is here, and nothing it does not.
   const { available } = await desk(request);
   await expect(dialog.locator('input[name="wd-widget"]')).toHaveCount(available.length);
-  for (const { label } of available) await expect(dialog.getByRole("radio", { name: label, exact: true })).toBeAttached();
+  for (const { label } of available)
+    await expect(dialog.getByRole("radio", { name: label, exact: true })).toBeAttached();
   for (const { label, sizes } of available) {
     await dialog.getByRole("radio", { name: label, exact: true }).check();
     for (const size of sizes) {
@@ -479,8 +531,14 @@ test("a removed widget is put back from the dialog, and an empty desk says how t
 test("an open desk follows a program, and a change made on an old one is refused", async ({ page, request }) => {
   await open(page);
   const { version } = await desk(request);
-  const rhythmFirst = [{ widget: "workbench.rhythm", size: "small" }, { widget: "calendar.agenda", size: "small" }];
-  const { version: next } = await tool(request, "workbench_desk_update", { widgets: rhythmFirst, expectedVersion: version }) as Desk;
+  const rhythmFirst = [
+    { widget: "workbench.rhythm", size: "small" },
+    { widget: "calendar.agenda", size: "small" },
+  ];
+  const { version: next } = (await tool(request, "workbench_desk_update", {
+    widgets: rhythmFirst,
+    expectedVersion: version,
+  })) as Desk;
   await expect(tile(page, "workbench.rhythm")).toHaveAttribute("data-size", "small");
 
   const stale = await capability(request, "workbench.desk.update", { widgets: [], expectedVersion: version });
@@ -488,10 +546,14 @@ test("an open desk follows a program, and a change made on an old one is refused
   expect(await stale.json()).toMatchObject({ code: "conflict", detail: { version: next } });
 
   // The page misses the news and saves on what it last read: it shows the other arrangement and says so.
-  await page.route("**/capabilities/workbench.desk.update", async route => {
-    await arrange(request, [{ widget: "calendar.agenda", size: "medium" }]);
-    await route.continue();
-  }, { times: 1 });
+  await page.route(
+    "**/capabilities/workbench.desk.update",
+    async (route) => {
+      await arrange(request, [{ widget: "calendar.agenda", size: "medium" }]);
+      await route.continue();
+    },
+    { times: 1 },
+  );
   await page.getByRole("button", { name: "Edit layout", exact: true }).click();
   await tile(page, "workbench.rhythm").hover();
   await page.getByRole("button", { name: "Options for Work rhythm" }).click();
@@ -503,7 +565,7 @@ test("an open desk follows a program, and a change made on an old one is refused
   expect(await order(request)).toEqual(["calendar.agenda:medium"]);
 
   // A save that does not arrive puts the desk back to what is saved.
-  await page.route("**/capabilities/workbench.desk.update", route => route.abort());
+  await page.route("**/capabilities/workbench.desk.update", (route) => route.abort());
   await tile(page, "calendar.agenda").hover();
   await page.getByRole("button", { name: "Options for Calendar" }).click();
   await page.getByRole("menuitemcheckbox", { name: "Small" }).click();
@@ -514,22 +576,37 @@ test("an open desk follows a program, and a change made on an old one is refused
 
 test("a widget of an app that is turned off leaves the desk and returns to its place", async ({ page, request }) => {
   const key = "workspace.servicesOff";
-  const own = async () => ((await (await capability(request, "admin.setting.list", { scope: "organization" })).json()) as { key: string; own?: { version: number } }[])
-    .find(setting => setting.key === key)?.own?.version ?? 0;
-  expect((await capability(request, "admin.setting.change", { key, value: ["calendar"], expectedVersion: await own() })).ok()).toBeTruthy();
+  const own = async () =>
+    (
+      (await (await capability(request, "admin.setting.list", { scope: "organization" })).json()) as {
+        key: string;
+        own?: { version: number };
+      }[]
+    ).find((setting) => setting.key === key)?.own?.version ?? 0;
+  expect(
+    (
+      await capability(request, "admin.setting.change", { key, value: ["calendar"], expectedVersion: await own() })
+    ).ok(),
+  ).toBeTruthy();
   try {
     await open(page);
     await expect(tile(page, "calendar.agenda")).toHaveCount(0);
     const { available, templates } = await desk(request);
     expect(available.map(({ id }) => id)).toContain("workbench.rhythm");
-    for (const id of [...available.map(({ id }) => id), ...templates.flatMap(({ widgets }) => widgets.map(({ widget }) => widget))]) expect(id).not.toMatch(/^calendar\./);
+    for (const id of [
+      ...available.map(({ id }) => id),
+      ...templates.flatMap(({ widgets }) => widgets.map(({ widget }) => widget)),
+    ])
+      expect(id).not.toMatch(/^calendar\./);
     await page.getByRole("button", { name: "Edit layout", exact: true }).click();
     await tile(page, "workbench.rhythm").hover();
     await page.getByRole("button", { name: "Options for Work rhythm" }).click();
     await page.getByRole("menuitemcheckbox", { name: "Small" }).click();
     await expect.poll(() => order(request)).toEqual(["calendar.agenda:small", "workbench.rhythm:small"]);
   } finally {
-    expect((await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: await own() })).ok()).toBeTruthy();
+    expect(
+      (await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: await own() })).ok(),
+    ).toBeTruthy();
   }
   await page.reload();
   await expect(tile(page, "calendar.agenda")).toBeVisible();
@@ -537,11 +614,20 @@ test("a widget of an app that is turned off leaves the desk and returns to its p
 
 test("a new background keeps the place of a widget whose app is off", async ({ page, request }) => {
   const key = "workspace.servicesOff";
-  const own = async () => ((await (await capability(request, "admin.setting.list", { scope: "organization" })).json()) as { key: string; own?: { version: number } }[])
-    .find(setting => setting.key === key)?.own?.version ?? 0;
+  const own = async () =>
+    (
+      (await (await capability(request, "admin.setting.list", { scope: "organization" })).json()) as {
+        key: string;
+        own?: { version: number };
+      }[]
+    ).find((setting) => setting.key === key)?.own?.version ?? 0;
   await clear(request);
   const before = await order(request);
-  expect((await capability(request, "admin.setting.change", { key, value: ["calendar"], expectedVersion: await own() })).ok()).toBeTruthy();
+  expect(
+    (
+      await capability(request, "admin.setting.change", { key, value: ["calendar"], expectedVersion: await own() })
+    ).ok(),
+  ).toBeTruthy();
   try {
     await page.goto("/#/workbench");
     await page.getByRole("button", { name: "Edit layout", exact: true }).click();
@@ -554,12 +640,17 @@ test("a new background keeps the place of a widget whose app is off", async ({ p
     await expect.poll(async () => (await desk(request)).backdrop).toBe("dunes");
     expect(await order(request)).toEqual(before);
   } finally {
-    expect((await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: await own() })).ok()).toBeTruthy();
+    expect(
+      (await capability(request, "admin.setting.change", { key, lock: null, expectedVersion: await own() })).ok(),
+    ).toBeTruthy();
   }
 });
 
 test("a widget leaves with the suite its app belongs to, and returns to its place", async ({ page, request }) => {
-  const suite = async (enabled: boolean) => expect((await capability(request, "admin.featureSuites.set", { suiteId: "projects.core", enabled })).ok()).toBeTruthy();
+  const suite = async (enabled: boolean) =>
+    expect(
+      (await capability(request, "admin.featureSuites.set", { suiteId: "projects.core", enabled })).ok(),
+    ).toBeTruthy();
   await arrange(request, [...pair, { widget: "projects.progress", size: "small" }]);
   await suite(false);
   try {
@@ -583,17 +674,26 @@ test("a widget leaves with the suite its app belongs to, and returns to its plac
   }
 });
 
-test("a slow answer does not put back an older desk, and an offer to undo goes when the desk changes elsewhere", async ({ page, request }) => {
+test("a slow answer does not put back an older desk, and an offer to undo goes when the desk changes elsewhere", async ({
+  page,
+  request,
+}) => {
   await open(page);
   let answer = () => {};
-  const held = new Promise<void>(resolve => { answer = resolve; });
+  const held = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
   let asked = false;
-  await page.route("**/capabilities/workbench.desk.get", async route => {
-    const response = await route.fetch();
-    asked = true;
-    await held;
-    await route.fulfill({ response });
-  }, { times: 1 });
+  await page.route(
+    "**/capabilities/workbench.desk.get",
+    async (route) => {
+      const response = await route.fetch();
+      asked = true;
+      await held;
+      await route.fulfill({ response });
+    },
+    { times: 1 },
+  );
   await arrange(request, [{ widget: "calendar.agenda", size: "icon" }]);
   await expect.poll(() => asked).toBe(true);
   await arrange(request, [{ widget: "calendar.agenda", size: "medium" }]);
@@ -601,7 +701,7 @@ test("a slow answer does not put back an older desk, and an offer to undo goes w
   const late = page.waitForResponse("**/capabilities/workbench.desk.get");
   answer();
   await late;
-  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await expect(tile(page, "calendar.agenda")).toHaveAttribute("data-size", "medium");
 
   await arrange(request, pair);
@@ -621,7 +721,7 @@ test("a slow answer does not put back an older desk, and an offer to undo goes w
 
 test("a widget that cannot be read says so and tries again, and the rest of the desk stays", async ({ page }) => {
   await emptyCalendar(page);
-  await page.route("**/capabilities/workbench.activity.list", route => route.abort());
+  await page.route("**/capabilities/workbench.activity.list", (route) => route.abort());
   await open(page);
   const rhythm = tile(page, "workbench.rhythm");
   await expect(rhythm).toContainText("This widget could not be loaded.");
@@ -634,7 +734,9 @@ test("a widget that cannot be read says so and tries again, and the rest of the 
 test("the desk and the responsibilities lead to each other, on a phone by a symbol", async ({ page }) => {
   await emptyCalendar(page);
   // Somebody waits for this person's decision.
-  await page.route("**/capabilities/workspace.request.list", route => route.fulfill({ json: [{ id: "r1", kind: "access", mayDecide: true, state: "waiting" }] }));
+  await page.route("**/capabilities/workspace.request.list", (route) =>
+    route.fulfill({ json: [{ id: "r1", kind: "access", mayDecide: true, state: "waiting" }] }),
+  );
   const link = (name: string) => page.getByRole("main").getByRole("link", { name });
   const title = (name: string) => page.getByRole("heading", { level: 1, name, exact: true });
   for (const width of [1280, 390]) {
@@ -660,7 +762,9 @@ test("the desk and the responsibilities lead to each other, on a phone by a symb
 test("work rhythm shows its totals once something was recorded, and a sentence until then", async ({ page }) => {
   await emptyCalendar(page);
   const facts: object[] = [];
-  await page.route("**/capabilities/workbench.activity.list", route => route.fulfill({ json: { facts, retentionDays: 90 } }));
+  await page.route("**/capabilities/workbench.activity.list", (route) =>
+    route.fulfill({ json: { facts, retentionDays: 90 } }),
+  );
   await open(page);
   const rhythm = tile(page, "workbench.rhythm");
   await expect(rhythm).toHaveAttribute("data-size", "medium");
@@ -674,25 +778,40 @@ test("work rhythm shows its totals once something was recorded, and a sentence u
   await expect(rhythm.getByRole("button", { name: "This week" })).toHaveCount(0);
 });
 
-test("the calendar widget shows the next event and joins a meeting that is about to begin", async ({ page, request }) => {
+test("the calendar widget shows the next event and joins a meeting that is about to begin", async ({
+  page,
+  request,
+}) => {
   const start = Date.now() + 10 * 60000;
   const at = (time: number) => new Date(time).toISOString();
-  const { meeting } = await tool(request, "meet_meeting_create", { title: "Release review", calendarEvent: false }) as { meeting: { id: string; code: string } };
-  const event = await tool(request, "calendar_event_create", {
-    title: "Release review", time: { kind: "instant", start: at(start), end: at(start + 30 * 60000) }, attachments: [{ type: "meet.meeting", id: meeting.id }],
-  }) as { id: string; version: number };
+  const { meeting } = (await tool(request, "meet_meeting_create", {
+    title: "Release review",
+    calendarEvent: false,
+  })) as { meeting: { id: string; code: string } };
+  const event = (await tool(request, "calendar_event_create", {
+    title: "Release review",
+    time: { kind: "instant", start: at(start), end: at(start + 30 * 60000) },
+    attachments: [{ type: "meet.meeting", id: meeting.id }],
+  })) as { id: string; version: number };
   // An event another test left running now would come first.
-  await page.route("**/capabilities/calendar.event.list", async route => {
+  await page.route("**/capabilities/calendar.event.list", async (route) => {
     const response = await route.fetch();
-    const listed = await response.json() as { occurrences: { event: string }[] };
-    await route.fulfill({ response, json: { ...listed, occurrences: listed.occurrences.filter(entry => entry.event === event.id) } });
+    const listed = (await response.json()) as { occurrences: { event: string }[] };
+    await route.fulfill({
+      response,
+      json: { ...listed, occurrences: listed.occurrences.filter((entry) => entry.event === event.id) },
+    });
   });
   try {
     await open(page);
     const agenda = tile(page, "calendar.agenda");
     await expect(agenda).toContainText(/in (9|10) min/);
     await expect(agenda.getByRole("link", { name: "Join meeting" })).toHaveAttribute("href", "#/meet/" + meeting.code);
-    await tool(request, "calendar_event_update", { event: event.id, expectedVersion: event.version, title: "Launch review" });
+    await tool(request, "calendar_event_update", {
+      event: event.id,
+      expectedVersion: event.version,
+      title: "Launch review",
+    });
     await expect(agenda.getByRole("link", { name: "Launch review" })).toBeVisible();
     await agenda.getByRole("link", { name: "Launch review" }).click();
     await expect(page).toHaveURL(/#\/calendar/);
@@ -773,7 +892,11 @@ test.describe("on a phone", () => {
     expect((await box(rhythm)).y).toBeGreaterThan((await box(agenda)).y);
     await page.getByRole("button", { name: "Edit layout", exact: true }).tap();
     const touch = await page.context().newCDPSession(page);
-    const send = (type: string, points: object[]) => touch.send("Input.dispatchTouchEvent", { type: type as "touchStart", touchPoints: points as { x: number; y: number }[] });
+    const send = (type: string, points: object[]) =>
+      touch.send("Input.dispatchTouchEvent", {
+        type: type as "touchStart",
+        touchPoints: points as { x: number; y: number }[],
+      });
     const from = await box(rhythm);
     const [x, y] = [from.x + 100, from.y + 90];
 
@@ -811,9 +934,10 @@ test.describe("on a phone", () => {
 for (const pack of ["google", "slack"]) {
   test(`the desk is readable in both themes and languages in ${pack}`, async ({ page, request }) => {
     const errors: string[] = [];
-    page.on("pageerror", error => errors.push(error.message));
+    page.on("pageerror", (error) => errors.push(error.message));
     for (const [language, theme, title, edit, add] of [
-      ["en-US", "light", "My work", "Edit layout", "Add widget"], ["zh-CN", "dark", "\u6211\u7684\u5de5\u4f5c", "\u7f16\u8f91\u5e03\u5c40", "\u6dfb\u52a0\u6302\u4ef6"],
+      ["en-US", "light", "My work", "Edit layout", "Add widget"],
+      ["zh-CN", "dark", "\u6211\u7684\u5de5\u4f5c", "\u7f16\u8f91\u5e03\u5c40", "\u6dfb\u52a0\u6302\u4ef6"],
     ] as const) {
       await setLanguage(request, language);
       await page.emulateMedia({ colorScheme: theme });
@@ -824,8 +948,13 @@ for (const pack of ["google", "slack"]) {
         await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
         await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
         // Widgets travel to their new places when the width changes.
-        await expect.poll(() => page.locator(".wd").evaluate(node => node.scrollWidth - node.clientWidth), `${pack} ${width}`).toBeLessThanOrEqual(1);
-        for (const text of await page.locator(".wd h1, .wd-head time:visible, .wb-entry, .wd-tile :is(a, dt, dd, small bdi, .aw-when)").all()) await expectContrast(text);
+        await expect
+          .poll(() => page.locator(".wd").evaluate((node) => node.scrollWidth - node.clientWidth), `${pack} ${width}`)
+          .toBeLessThanOrEqual(1);
+        for (const text of await page
+          .locator(".wd h1, .wd-head time:visible, .wb-entry, .wd-tile :is(a, dt, dd, small bdi, .aw-when)")
+          .all())
+          await expectContrast(text);
       }
       await page.setViewportSize({ width: 1440, height: 900 });
       await page.getByRole("button", { name: edit, exact: true }).click();
@@ -843,22 +972,27 @@ for (const pack of ["google", "slack"]) {
       const dialog = page.getByRole("dialog", { name: add });
       for (const text of await dialog.locator("legend, .wd-choice, .wd-about").all()) await expectContrast(text);
       expect(await dialog.innerText()).not.toMatch(/workbench\.|calendar\./);
-      if (language === "zh-CN") expect((await dialog.locator(".wd-about").innerText())).toMatch(/[\u4e00-\u9fff]/);
+      if (language === "zh-CN") expect(await dialog.locator(".wd-about").innerText()).toMatch(/[\u4e00-\u9fff]/);
       await page.keyboard.press("Escape");
     }
     expect(errors).toEqual([]);
   });
 }
 
-test("from right to left the desk begins at the right, and the pointer and the arrows keep their direction", async ({ page, request }) => {
+test("from right to left the desk begins at the right, and the pointer and the arrows keep their direction", async ({
+  page,
+  request,
+}) => {
   await setLanguage(request, "ar-SA");
   await open(page);
-  const calendar = tile(page, "calendar.agenda"), rhythm = tile(page, "workbench.rhythm");
+  const calendar = tile(page, "calendar.agenda"),
+    rhythm = tile(page, "workbench.rhythm");
   expect((await box(calendar)).x).toBeGreaterThan((await box(rhythm)).x);
   // The title begins at the right, and what can be done follows it to the left.
   expect((await box(page.locator(".wd-head h1"))).x).toBeGreaterThan((await box(page.locator(".wb-entry"))).x);
   await page.locator(".wd-actions button").last().click();
-  const from = await box(calendar), to = await box(rhythm);
+  const from = await box(calendar),
+    to = await box(rhythm);
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(to.x + 60, to.y + to.height / 2, { steps: 12 });
@@ -883,10 +1017,16 @@ test("each person has a desk of their own, and an open page follows a change mad
     await expect(tile(grace, "workbench.rhythm")).toBeVisible();
     const before = await call<Desk>(grace, "workbench.desk.get");
     const { version } = await call<Desk>(hedy, "workbench.desk.get");
-    await call(hedy, "workbench.desk.update", { widgets: [{ widget: "calendar.agenda", size: "medium" }], expectedVersion: version });
+    await call(hedy, "workbench.desk.update", {
+      widgets: [{ widget: "calendar.agenda", size: "medium" }],
+      expectedVersion: version,
+    });
     expect(await call<Desk>(grace, "workbench.desk.get")).toEqual(before);
     // Grace's own program changes her desk, and the page she has open shows it.
-    await call(grace, "workbench.desk.update", { widgets: [{ widget: "workbench.rhythm", size: "small" }], expectedVersion: before.version });
+    await call(grace, "workbench.desk.update", {
+      widgets: [{ widget: "workbench.rhythm", size: "small" }],
+      expectedVersion: before.version,
+    });
     await expect(tile(grace, "calendar.agenda")).toHaveCount(0);
     await expect(tile(grace, "workbench.rhythm")).toHaveAttribute("data-size", "small");
   } finally {

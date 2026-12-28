@@ -2,9 +2,7 @@
   "name": "Recording",
   "description": "Recordings of calls and meetings: separate tracks on one timeline, kept in private storage and authorized on their own.",
   "order": 35,
-  "requires": [
-    "rtc"
-  ],
+  "requires": ["rtc"],
   "translations": {
     "zh-CN": {
       "name": "录制",

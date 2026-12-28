@@ -1,12 +1,18 @@
 import { incompleteEvidence } from "./search-evidence.ts";
 
 export const operations = {
-  files: "drive_file_search", chat: "chat_message_search", mail: "mail_message_search",
-  calendar: "calendar_event_list", knowledge: "knowledge_search",
+  files: "drive_file_search",
+  chat: "chat_message_search",
+  mail: "mail_message_search",
+  calendar: "calendar_event_list",
+  knowledge: "knowledge_search",
 };
 export type Source = keyof typeof operations;
 
-const fields = new Map<string, string>([[operations.mail, "preview"], [operations.chat, "text"]]);
+const fields = new Map<string, string>([
+  [operations.mail, "preview"],
+  [operations.chat, "text"],
+]);
 
 /** Only payload fields from successful internal reads are eligible. No file
  * names, message metadata, model prose or public search snippets. */
@@ -15,7 +21,14 @@ export function payloads(name: string, rows: unknown[]) {
   const values: string[] = [];
   for (const row of rows) {
     if (name === "office_doc_read" && typeof row === "string") values.push(row);
-    if (!field || !row || typeof row !== "object" || Array.isArray(row) || incompleteEvidence(row as Record<string, unknown>)) continue;
+    if (
+      !field ||
+      !row ||
+      typeof row !== "object" ||
+      Array.isArray(row) ||
+      incompleteEvidence(row as Record<string, unknown>)
+    )
+      continue;
     const text = (row as Record<string, unknown>)[field];
     if (typeof text === "string") values.push(text);
   }
@@ -23,7 +36,9 @@ export function payloads(name: string, rows: unknown[]) {
 }
 
 export function recordDates(text: string, dates: Set<string>) {
-  for (const match of text.matchAll(/(?<!\d)(\d{4})(?:-(\d\d)-(\d\d)(?!\d)|\s*\u5e74\s*(\d{1,2})\s*\u6708\s*(\d{1,2})\s*\u65e5)/gu)) {
+  for (const match of text.matchAll(
+    /(?<!\d)(\d{4})(?:-(\d\d)-(\d\d)(?!\d)|\s*\u5e74\s*(\d{1,2})\s*\u6708\s*(\d{1,2})\s*\u65e5)/gu,
+  )) {
     dates.add([match[1], (match[2] ?? match[4]).padStart(2, "0"), (match[3] ?? match[5]).padStart(2, "0")].join("-"));
     if (dates.size > 1) break;
   }
@@ -32,8 +47,8 @@ export function recordDates(text: string, dates: Set<string>) {
 /** The planner selects a pair, never an argument path. Bind only a search
  * term between two explicitly requested and admitted internal sources. */
 export function joins(requested: Set<Source>, available: Source[]) {
-  const sources = available.filter(s => requested.has(s) && (s === "mail" || s === "chat" || s === "files"));
-  return sources.flatMap(from => sources.filter(s => s !== from).map(to => ({ from, to, id: from + "->" + to })));
+  const sources = available.filter((s) => requested.has(s) && (s === "mail" || s === "chat" || s === "files"));
+  return sources.flatMap((from) => sources.filter((s) => s !== from).map((to) => ({ from, to, id: from + "->" + to })));
 }
 
 export function bindings() {
@@ -60,8 +75,8 @@ export function bindings() {
         identifiers.set(source, values);
       }
     },
-    day: () => dates.size === 1 ? [...dates][0] : undefined,
-    clock: () => clocks.size === 1 ? [...clocks][0] : undefined,
+    day: () => (dates.size === 1 ? [...dates][0] : undefined),
+    clock: () => (clocks.size === 1 ? [...clocks][0] : undefined),
     identifier(source: Source) {
       const values = identifiers.get(source);
       return values?.size === 1 ? [...values][0] : undefined;
@@ -78,7 +93,11 @@ export function startDifference(answer: string, starts: string[], bodies: string
   if (records.length !== 1) return;
   const body = records[0];
   const times = [...body.matchAll(/(?<![\d:])(?:[01]\d|2[0-3]):[0-5]\d(?::\d\d)?/g)];
-  const dates = [...body.matchAll(/\b(?:\d{4}-\d\d-\d\d|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})(?=T|\b)/giu)];
+  const dates = [
+    ...body.matchAll(
+      /\b(?:\d{4}-\d\d-\d\d|\d{1,2} (?:January|February|March|April|May|June|July|August|September|October|November|December) \d{4})(?=T|\b)/giu,
+    ),
+  ];
   if (times.length !== 1 || dates.length !== 1) return;
   const date = dates[0][0];
   const rest = body.slice(dates[0].index + date.length);
@@ -90,7 +109,7 @@ export function startDifference(answer: string, starts: string[], bodies: string
   if (!Number.isFinite(time)) return;
   const day = new Date(time).toISOString().slice(0, 10);
   if (/^\d{4}-/.test(date) ? day !== date : Number(date.split(" ")[0]) !== Number(day.slice(8))) return;
-  const candidates = starts.filter(start => start.startsWith(day + "T"));
+  const candidates = starts.filter((start) => start.startsWith(day + "T"));
   if (candidates.length !== 1 || !/T\d\d:\d\d:00(?:\.000)?Z$/.test(candidates[0])) return;
   const start = candidates[0];
   const point = day + "T" + stamp[1] + ":00Z";

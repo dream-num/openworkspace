@@ -3,9 +3,7 @@
   "description": "Who may do what to which file or record, for every module.",
   "order": 3,
   "core": true,
-  "requires": [
-    "organization"
-  ],
+  "requires": ["organization"],
   "translations": {
     "zh-CN": {
       "name": "权限",

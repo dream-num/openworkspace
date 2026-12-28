@@ -59,12 +59,19 @@ async function searchProbe() {
   ];
   const allExpected = new Set();
   const seedStarted = performance.now();
-  await Promise.all(rooms.map(async (roomId, roomIndex) => {
-    for (let i = 1; i <= 350; i += 1) {
-      const eventId = await send(owner, roomId, "item" + roomIndex + "-" + i, documents[roomIndex] + " " + term + " " + i);
-      allExpected.add(eventId);
-    }
-  }));
+  await Promise.all(
+    rooms.map(async (roomId, roomIndex) => {
+      for (let i = 1; i <= 350; i += 1) {
+        const eventId = await send(
+          owner,
+          roomId,
+          "item" + roomIndex + "-" + i,
+          documents[roomIndex] + " " + term + " " + i,
+        );
+        allExpected.add(eventId);
+      }
+    }),
+  );
   const outside = await send(outsider, outsideRoom, "control", "Control conversation " + term);
   const seedMs = performance.now() - seedStarted;
   assert.equal(allExpected.size, 1050);
@@ -83,7 +90,9 @@ async function searchProbe() {
       firstPageMs = performance.now() - fullStarted;
       reportedCount = result.count;
     }
-    for (const { result: { room_id, event_id } } of result.results ?? []) {
+    for (const {
+      result: { room_id, event_id },
+    } of result.results ?? []) {
       assert.ok(rooms.includes(room_id), "search may only return member rooms");
       assert.ok(allExpected.has(event_id), "unexpected fixture event");
       assert.ok(!seen.has(event_id), "pagination returned a duplicate event");
@@ -99,7 +108,10 @@ async function searchProbe() {
   const fullMs = performance.now() - fullStarted;
   assert.deepEqual(seen, allExpected, "all expected messages must be searchable");
   const outsideHits = hits(await search(outsider, term));
-  assert.deepEqual(outsideHits.results.map((hit) => hit.result.event_id), [outside]);
+  assert.deepEqual(
+    outsideHits.results.map((hit) => hit.result.event_id),
+    [outside],
+  );
   const explicit = await search(outsider, term, [rooms[0]]);
   if (explicit.status === 200) assert.equal(hits(explicit).results?.length ?? 0, 0);
   else assert.ok([403, 404].includes(explicit.status), "unexpected unauthorized search status " + explicit.status);
@@ -111,26 +123,31 @@ async function searchProbe() {
     assert.equal(result.results.length, 50, "expected a full first page");
   }
   timings.sort((a, b) => a - b);
-  console.log(JSON.stringify({
-    probe: "search",
-    count: seen.size,
-    rooms: new Set(rooms).size,
-    pages,
-    totalIndexed: allExpected.size + 1,
-    reportedCount,
-    outsiderHits: outsideHits.results.length,
-    outsiderFilteredStatus: explicit.status,
-    seedMs: time(seedMs),
-    firstPageMs: time(firstPageMs),
-    allPagesMs: time(fullMs),
-    p50FirstPageMs: time(timings[9]),
-    p95FirstPageMs: time(timings[18]),
-    samples: timings.length,
-  }));
+  console.log(
+    JSON.stringify({
+      probe: "search",
+      count: seen.size,
+      rooms: new Set(rooms).size,
+      pages,
+      totalIndexed: allExpected.size + 1,
+      reportedCount,
+      outsiderHits: outsideHits.results.length,
+      outsiderFilteredStatus: explicit.status,
+      seedMs: time(seedMs),
+      firstPageMs: time(firstPageMs),
+      allPagesMs: time(fullMs),
+      p50FirstPageMs: time(timings[9]),
+      p95FirstPageMs: time(timings[18]),
+      samples: timings.length,
+    }),
+  );
 }
 
 async function sync(actor, since) {
-  return passed(await matrix("GET", api + "/sync?timeout=0" + (since ? "&since=" + encode(since) : ""), actor), "incremental sync");
+  return passed(
+    await matrix("GET", api + "/sync?timeout=0" + (since ? "&since=" + encode(since) : ""), actor),
+    "incremental sync",
+  );
 }
 async function prepareStream() {
   await mkdir(fixtures, { recursive: true });
@@ -150,7 +167,10 @@ async function consumeStream(interrupted) {
   const response = await sync(watcher, cursor);
   assert.ok(response.next_batch !== cursor);
   const events = response.rooms.join[roomId].timeline.events;
-  assert.deepEqual(events.filter((item) => item.type === "m.room.message").map((item) => item.event_id), [event]);
+  assert.deepEqual(
+    events.filter((item) => item.type === "m.room.message").map((item) => item.event_id),
+    [event],
+  );
   const effects = await load("effects.json");
   const alreadyHandled = Object.hasOwn(effects, event);
   if (!alreadyHandled) {
@@ -172,7 +192,20 @@ async function consumeStream(interrupted) {
   const after = await sync(watcher, (await load("checkpoint.json")).cursor);
   const later = after.rooms?.join?.[roomId]?.timeline?.events ?? [];
   assert.ok(!later.some((item) => item.event_id === event));
-  console.log(JSON.stringify({ probe: "stream-resume", replayed: 1, auditRecords: 1, notificationRecords: 1, duplicatesAfterCheckpoint: 0 }));
+  console.log(
+    JSON.stringify({
+      probe: "stream-resume",
+      replayed: 1,
+      auditRecords: 1,
+      notificationRecords: 1,
+      duplicatesAfterCheckpoint: 0,
+    }),
+  );
 }
 
-await ({ search: searchProbe, prepare: prepareStream, stage: () => consumeStream(true), resume: () => consumeStream(false) })[process.argv[2]]();
+await {
+  search: searchProbe,
+  prepare: prepareStream,
+  stage: () => consumeStream(true),
+  resume: () => consumeStream(false),
+}[process.argv[2]]();

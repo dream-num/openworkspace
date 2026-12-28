@@ -1,7 +1,9 @@
 // Measure the whole round trip, including transfer and scheduling. Never queue frames for a busy worker.
 export function backgroundBudget(cores: number) {
   const minimum = cores <= 4 ? 1 : 0;
-  let level = minimum, slow = 0, fast = 0;
+  let level = minimum,
+    slow = 0,
+    fast = 0;
   const rates = [
     { masks: 15, frames: 30, width: 1280 },
     { masks: 10, frames: 25, width: 960 },

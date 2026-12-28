@@ -1,5 +1,10 @@
-import type { IResourceImagePayload, IResourceRegistrationInput, IResourceRegistrationOptions } from "@univerjs-pro/resources";
-import { translate, type Locale } from "@open-workspace/client-core/i18n";
+import { translate } from "@open-workspace/client-core/i18n";
+import type { Locale } from "@open-workspace/client-core/i18n";
+import type {
+  IResourceImagePayload,
+  IResourceRegistrationInput,
+  IResourceRegistrationOptions,
+} from "@univerjs-pro/resources";
 
 export interface BoardResourceRegistration {
   input: IResourceRegistrationInput<IResourceImagePayload>;
@@ -27,7 +32,9 @@ const ITEMS = [
     labelKey: "office.boardResources.database",
     keywords: ["database", "storage", "sql"],
     color: "#0f766e",
-    svg: iconSvg('<ellipse cx="32" cy="16" rx="18" ry="7"/><path d="M14 16v32c0 3.9 8.1 7 18 7s18-3.1 18-7V16"/><path d="M14 32c0 3.9 8.1 7 18 7s18-3.1 18-7"/>'),
+    svg: iconSvg(
+      '<ellipse cx="32" cy="16" rx="18" ry="7"/><path d="M14 16v32c0 3.9 8.1 7 18 7s18-3.1 18-7V16"/><path d="M14 32c0 3.9 8.1 7 18 7s18-3.1 18-7"/>',
+    ),
   },
   {
     id: "server",
@@ -35,7 +42,9 @@ const ITEMS = [
     labelKey: "office.boardResources.server",
     keywords: ["server", "node", "api"],
     color: "#334155",
-    svg: iconSvg('<rect x="12" y="12" width="40" height="16" rx="4"/><rect x="12" y="36" width="40" height="16" rx="4"/><circle cx="21" cy="20" r="2" fill="currentColor"/><circle cx="21" cy="44" r="2" fill="currentColor"/><path d="M30 20h14M30 44h14"/>'),
+    svg: iconSvg(
+      '<rect x="12" y="12" width="40" height="16" rx="4"/><rect x="12" y="36" width="40" height="16" rx="4"/><circle cx="21" cy="20" r="2" fill="currentColor"/><circle cx="21" cy="44" r="2" fill="currentColor"/><path d="M30 20h14M30 44h14"/>',
+    ),
   },
   {
     id: "user",
@@ -51,7 +60,9 @@ const ITEMS = [
     labelKey: "office.boardResources.shield",
     keywords: ["security", "shield", "auth"],
     color: "#0369a1",
-    svg: iconSvg('<path d="M32 9 14 16v14c0 12.6 7.7 21.8 18 25 10.3-3.2 18-12.4 18-25V16L32 9z"/><path d="m24 31 6 6 11-11"/>'),
+    svg: iconSvg(
+      '<path d="M32 9 14 16v14c0 12.6 7.7 21.8 18 25 10.3-3.2 18-12.4 18-25V16L32 9z"/><path d="m24 31 6 6 11-11"/>',
+    ),
   },
   {
     id: "check",
@@ -67,7 +78,9 @@ const ITEMS = [
     labelKey: "office.boardResources.alert",
     keywords: ["warning", "risk", "alert"],
     color: "#d97706",
-    svg: iconSvg('<path d="M32 11 54 50H10L32 11z"/><path d="M32 25v12"/><circle cx="32" cy="43" r="1.8" fill="currentColor"/>'),
+    svg: iconSvg(
+      '<path d="M32 11 54 50H10L32 11z"/><path d="M32 25v12"/><circle cx="32" cy="43" r="1.8" fill="currentColor"/>',
+    ),
   },
   {
     id: "flag",
@@ -91,37 +104,41 @@ const ITEMS = [
     labelKey: "office.boardResources.target",
     keywords: ["target", "kpi", "objective"],
     color: "#9333ea",
-    svg: iconSvg('<circle cx="32" cy="32" r="21"/><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="4" fill="currentColor"/>'),
+    svg: iconSvg(
+      '<circle cx="32" cy="32" r="21"/><circle cx="32" cy="32" r="12"/><circle cx="32" cy="32" r="4" fill="currentColor"/>',
+    ),
   },
 ] as const;
 
 /** Built-in offline-safe vector resources offered in the Whiteboard Resources panel. */
 export function boardResourceRegistrations(locale: Locale): BoardResourceRegistration[] {
-  return [{
-    input: {
-      registryId: REGISTRY_ID,
-      defaultLocale: locale,
-      groups: [
-        { id: "architecture", label: translate("office.boardResources.group.architecture", locale) },
-        { id: "markers", label: translate("office.boardResources.group.markers", locale) },
-      ],
-      resources: ITEMS.map((item, order) => ({
-        id: item.id,
-        name: translate(item.labelKey, locale),
-        groupId: item.groupId,
-        keywords: item.keywords,
-        order,
-        preview: { type: "svgText", value: item.svg },
-        payload: {
-          type: "image",
-          source: { type: "svgText", value: item.svg },
-          intrinsicSize: { width: 96, height: 96 },
-          storagePolicy: "reference",
-          colorEditable: true,
-          initialColor: item.color,
-        },
-      })),
+  return [
+    {
+      input: {
+        registryId: REGISTRY_ID,
+        defaultLocale: locale,
+        groups: [
+          { id: "architecture", label: translate("office.boardResources.group.architecture", locale) },
+          { id: "markers", label: translate("office.boardResources.group.markers", locale) },
+        ],
+        resources: ITEMS.map((item, order) => ({
+          id: item.id,
+          name: translate(item.labelKey, locale),
+          groupId: item.groupId,
+          keywords: item.keywords,
+          order,
+          preview: { type: "svgText", value: item.svg },
+          payload: {
+            type: "image",
+            source: { type: "svgText", value: item.svg },
+            intrinsicSize: { width: 96, height: 96 },
+            storagePolicy: "reference",
+            colorEditable: true,
+            initialColor: item.color,
+          },
+        })),
+      },
+      options: { trusted: true },
     },
-    options: { trusted: true },
-  }];
+  ];
 }

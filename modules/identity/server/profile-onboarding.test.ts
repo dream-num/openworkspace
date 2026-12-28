@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import fastify from "fastify";
 import {
   accountCapabilities,
   accountEvents,
@@ -10,23 +9,20 @@ import {
   AVATAR_MAX_BYTES,
   avatarUrl,
   PROFILE_BIO_MAX,
-  type AvatarView,
-  type ProfileView,
 } from "@open-workspace/core/accounts";
+import type { AvatarView, ProfileView } from "@open-workspace/core/accounts";
 import type { Principal } from "@open-workspace/core/api";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import {
-  personalOnboardingCapabilities,
-  personalOnboardingChanged,
-  type PersonalOnboardingView,
-} from "@open-workspace/core/setup";
+import { personalOnboardingCapabilities, personalOnboardingChanged } from "@open-workspace/core/setup";
+import type { PersonalOnboardingView } from "@open-workspace/core/setup";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ServerContext } from "@open-workspace/server-core/module";
+import fastify from "fastify";
 import {
   detectRasterAvatarType,
   effectiveProfilePolicy,
@@ -57,12 +53,14 @@ interface PublishedEvent {
   subject?: string;
 }
 
-function makeHarness(options: {
-  settings?: Record<string, Record<string, ConfigValue>>;
-  sso?: Record<string, Partial<StoredSsoProvider>[]>;
-  scim?: Record<string, Partial<StoredScimToken>[]>;
-  memberships?: Record<string, { id: string; name: string; role: "owner" | "admin" | "member" | "guest" }[]>;
-} = {}) {
+function makeHarness(
+  options: {
+    settings?: Record<string, Record<string, ConfigValue>>;
+    sso?: Record<string, Partial<StoredSsoProvider>[]>;
+    scim?: Record<string, Partial<StoredScimToken>[]>;
+    memberships?: Record<string, { id: string; name: string; role: "owner" | "admin" | "member" | "guest" }[]>;
+  } = {},
+) {
   const profiles = new Map<string, StoredUserProfile>();
   const avatars = new Map<string, StoredUserAvatar>();
   const onboarding = new Map<string, StoredPersonalOnboarding>();
@@ -70,7 +68,7 @@ function makeHarness(options: {
   let clock = NOW;
 
   const repository = {
-    atomically: <T,>(change: (store: AccountsRepository) => Promise<T>) => change(repository),
+    atomically: <T>(change: (store: AccountsRepository) => Promise<T>) => change(repository),
     async putUser(user: { id: string; name: string; email?: string; picture?: string }) {
       const existing = profiles.get(user.id);
       if (existing) {
@@ -176,7 +174,12 @@ function makeHarness(options: {
   } as unknown as ConfigurationService;
 
   const events = {
-    publish: async (context: ExecutionContext, type: string, data: Record<string, unknown>, meta?: { subject?: string }) => {
+    publish: async (
+      context: ExecutionContext,
+      type: string,
+      data: Record<string, unknown>,
+      meta?: { subject?: string },
+    ) => {
       published.push({ workspace: context.workspace, type, data, subject: meta?.subject });
     },
   } as unknown as Events;
@@ -190,7 +193,7 @@ function makeHarness(options: {
   });
 
   const capMap = new Map<string, Capability>(service.capabilities.map((cap) => [cap.definition.id, cap]));
-  const call = <T,>(id: string, input: Record<string, unknown>, context: ExecutionContext) =>
+  const call = <T>(id: string, input: Record<string, unknown>, context: ExecutionContext) =>
     capMap.get(id)!.run(input, context) as Promise<T>;
 
   return {
@@ -200,11 +203,18 @@ function makeHarness(options: {
     service,
     published,
     call,
-    setNow: (value: number) => { clock = value; },
+    setNow: (value: number) => {
+      clock = value;
+    },
   };
 }
 
-const personContext = (workspace: string, id: string, name: string, more: Partial<ExecutionContext> = {}): ExecutionContext => ({
+const personContext = (
+  workspace: string,
+  id: string,
+  name: string,
+  more: Partial<ExecutionContext> = {},
+): ExecutionContext => ({
   workspace,
   role: "member",
   actor: { id, name, kind: "person" },
@@ -260,35 +270,58 @@ test("updateProfile validates input, enforces policy & in-person actor, marks na
 
   // Refused in org with explicit false or active SSO.
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "Ada New" }, personContext("org-locked", "u-ada", "Ada Initial")),
-    (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden" && /centrally/.test(error.message),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { name: "Ada New" },
+        personContext("org-locked", "u-ada", "Ada Initial"),
+      ),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "forbidden" && /centrally/.test(error.message),
   );
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "Ada New" }, personContext("org-sso", "u-ada", "Ada Initial")),
+    () =>
+      call(accountCapabilities.updateProfile.id, { name: "Ada New" }, personContext("org-sso", "u-ada", "Ada Initial")),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
   // Refused for delegated apps and agents.
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "Ada Bot" }, personContext("org-open", "u-ada", "Ada Initial", {
-      delegation: { grant: "g1", client: "app1", name: "App 1" },
-    })),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { name: "Ada Bot" },
+        personContext("org-open", "u-ada", "Ada Initial", {
+          delegation: { grant: "g1", client: "app1", name: "App 1" },
+        }),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "Ada Agent" }, personContext("org-open", "u-ada", "Ada Initial", {
-      actor: { id: "u-ada", name: "Ada", kind: "person", agent: { id: "agent-1", name: "Mochi" } },
-    })),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { name: "Ada Agent" },
+        personContext("org-open", "u-ada", "Ada Initial", {
+          actor: { id: "u-ada", name: "Ada", kind: "person", agent: { id: "agent-1", name: "Mochi" } },
+        }),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
   // Blank or overly long names refused.
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "   " }, personContext("org-open", "u-ada", "Ada Initial")),
+    () =>
+      call(accountCapabilities.updateProfile.id, { name: "   " }, personContext("org-open", "u-ada", "Ada Initial")),
     (error: unknown) => error instanceof WorkspaceError && error.code === "invalid_input",
   );
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "a".repeat(101) }, personContext("org-open", "u-ada", "Ada Initial")),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { name: "a".repeat(101) },
+        personContext("org-open", "u-ada", "Ada Initial"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "invalid_input",
   );
 
@@ -307,12 +340,14 @@ test("updateProfile validates input, enforces policy & in-person actor, marks na
   });
   await repository.putUser({ id: "u-ada", name: "IdP Sync Overwrite", email: "ada@example.com" }, NOW + 1000, true);
   assert.equal((await repository.userProfile("u-ada"))?.name, "Ada Lovelace");
-  assert.deepEqual(published, [{
-    workspace: "org-open",
-    type: accountEvents.profileChanged.type,
-    data: { account: "u-ada", fields: ["name"] },
-    subject: "u-ada",
-  }]);
+  assert.deepEqual(published, [
+    {
+      workspace: "org-open",
+      type: accountEvents.profileChanged.type,
+      data: { account: "u-ada", fields: ["name"] },
+      subject: "u-ada",
+    },
+  ]);
 });
 
 test("updateProfile supports self-service bio even when display name is locked, validates max length, and updates GET /workspace-api/identity/profile", async (t) => {
@@ -330,15 +365,25 @@ test("updateProfile supports self-service bio even when display name is locked, 
 
   // Bio exceeding PROFILE_BIO_MAX (160 chars) is rejected with invalid_input.
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { bio: "x".repeat(PROFILE_BIO_MAX + 1) }, personContext("org-locked", "u-ada", "Ada Initial")),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { bio: "x".repeat(PROFILE_BIO_MAX + 1) },
+        personContext("org-locked", "u-ada", "Ada Initial"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "invalid_input",
   );
 
   // Delegated apps and agents cannot update bio either.
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { bio: "Delegated bio" }, personContext("org-open", "u-ada", "Ada Initial", {
-      delegation: { grant: "g1", client: "app1", name: "App 1" },
-    })),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { bio: "Delegated bio" },
+        personContext("org-open", "u-ada", "Ada Initial", {
+          delegation: { grant: "g1", client: "app1", name: "App 1" },
+        }),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
@@ -374,8 +419,14 @@ test("updateProfile supports self-service bio even when display name is locked, 
 
   // Updating both name and bio is refused when identity.memberCanEditName is false (leaves profile unchanged).
   await assert.rejects(
-    () => call(accountCapabilities.updateProfile.id, { name: "Ada Blocked", bio: "Should not save" }, personContext("org-locked", "u-ada", "Ada Initial")),
-    (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden" && /centrally/.test(error.message),
+    () =>
+      call(
+        accountCapabilities.updateProfile.id,
+        { name: "Ada Blocked", bio: "Should not save" },
+        personContext("org-locked", "u-ada", "Ada Initial"),
+      ),
+    (error: unknown) =>
+      error instanceof WorkspaceError && error.code === "forbidden" && /centrally/.test(error.message),
   );
   const unchanged = await repository.userProfile("u-ada");
   assert.equal(unchanged?.name, "Ada Initial");
@@ -455,7 +506,10 @@ test("setAvatar & removeAvatar verify magic bytes, reject SVG/HTML/oversize payl
   assert.equal(detectRasterAvatarType(JPEG_BYTES), "image/jpeg");
   assert.equal(detectRasterAvatarType(GIF_BYTES), "image/gif");
   assert.equal(detectRasterAvatarType(WEBP_BYTES), "image/webp");
-  assert.equal(detectRasterAvatarType(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>")), undefined);
+  assert.equal(
+    detectRasterAvatarType(Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>")),
+    undefined,
+  );
   assert.equal(detectRasterAvatarType(Buffer.from("<?xml version='1.0'?><svg/>")), undefined);
   assert.equal(detectRasterAvatarType(Buffer.from("<!DOCTYPE html><html></html>")), undefined);
 
@@ -466,7 +520,9 @@ test("setAvatar & removeAvatar verify magic bytes, reject SVG/HTML/oversize payl
   const ctx = personContext("org-open", "u-ada", "Ada");
 
   // Rejects SVG even when spoofed as image/png.
-  const svgB64 = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>").toString("base64");
+  const svgB64 = Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'><script>alert(1)</script></svg>").toString(
+    "base64",
+  );
   await assert.rejects(
     () => call(accountCapabilities.setAvatar.id, { mediaType: "image/png", dataBase64: svgB64 }, ctx),
     (error: unknown) => error instanceof WorkspaceError && error.code === "invalid_input" && /SVG/i.test(error.message),
@@ -474,7 +530,12 @@ test("setAvatar & removeAvatar verify magic bytes, reject SVG/HTML/oversize payl
 
   // Rejects declared mediaType mismatch (PNG bytes claimed as image/jpeg).
   await assert.rejects(
-    () => call(accountCapabilities.setAvatar.id, { mediaType: "image/jpeg", dataBase64: Buffer.from(PNG_BYTES).toString("base64") }, ctx),
+    () =>
+      call(
+        accountCapabilities.setAvatar.id,
+        { mediaType: "image/jpeg", dataBase64: Buffer.from(PNG_BYTES).toString("base64") },
+        ctx,
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "invalid_input",
   );
 
@@ -488,16 +549,25 @@ test("setAvatar & removeAvatar verify magic bytes, reject SVG/HTML/oversize payl
 
   // Refused when org disables memberCanEditAvatar.
   await assert.rejects(
-    () => call(accountCapabilities.setAvatar.id, { mediaType: "image/png", dataBase64: Buffer.from(PNG_BYTES).toString("base64") }, personContext("org-badge", "u-ada", "Ada")),
+    () =>
+      call(
+        accountCapabilities.setAvatar.id,
+        { mediaType: "image/png", dataBase64: Buffer.from(PNG_BYTES).toString("base64") },
+        personContext("org-badge", "u-ada", "Ada"),
+      ),
     (error: unknown) => error instanceof WorkspaceError && error.code === "forbidden",
   );
 
   // Valid WebP upload persists bytes, computes SHA-256, sets picture URL, and emits profileChanged.
   const expectedSha = createHash("sha256").update(WEBP_BYTES).digest("hex");
-  const setResult = await call<AvatarView>(accountCapabilities.setAvatar.id, {
-    mediaType: "image/webp",
-    dataBase64: Buffer.from(WEBP_BYTES).toString("base64"),
-  }, ctx);
+  const setResult = await call<AvatarView>(
+    accountCapabilities.setAvatar.id,
+    {
+      mediaType: "image/webp",
+      dataBase64: Buffer.from(WEBP_BYTES).toString("base64"),
+    },
+    ctx,
+  );
   assert.deepEqual(setResult, {
     userId: "u-ada",
     picture: avatarUrl("u-ada", expectedSha.slice(0, 12)),
@@ -527,22 +597,57 @@ test("GET /workspace-api/identity/avatar/:userId enforces authentication, cachin
   await repository.putUser({ id: "u-ada", name: "Ada", email: "ada@a.example" }, NOW, true);
   await repository.putUser({ id: "u-eve", name: "Eve", email: "eve@b.example" }, NOW, true);
   const sha = createHash("sha256").update(PNG_BYTES).digest("hex");
-  await repository.putUserAvatar({ userId: "u-ada", mediaType: "image/png", data: PNG_BYTES, sha256: sha, updatedAt: NOW }, avatarUrl("u-ada", sha.slice(0, 12)));
+  await repository.putUserAvatar(
+    { userId: "u-ada", mediaType: "image/png", data: PNG_BYTES, sha256: sha, updatedAt: NOW },
+    avatarUrl("u-ada", sha.slice(0, 12)),
+  );
 
   const app = fastify();
   t.after(() => app.close());
   const principals = new Map<string, Principal>([
-    ["ada", { user: { id: "u-ada", name: "Ada", email: "ada@a.example" }, kind: "person", scopes: ["read", "write"], workspace: { id: "org-a", name: "Org A", role: "member" } }],
-    ["bob", { user: { id: "u-bob", name: "Bob", email: "bob@a.example" }, kind: "person", scopes: ["read", "write"], workspace: { id: "org-a", name: "Org A", role: "member" } }],
-    ["eve", { user: { id: "u-eve", name: "Eve", email: "eve@b.example" }, kind: "person", scopes: ["read", "write"], workspace: { id: "org-b", name: "Org B", role: "member" } }],
+    [
+      "ada",
+      {
+        user: { id: "u-ada", name: "Ada", email: "ada@a.example" },
+        kind: "person",
+        scopes: ["read", "write"],
+        workspace: { id: "org-a", name: "Org A", role: "member" },
+      },
+    ],
+    [
+      "bob",
+      {
+        user: { id: "u-bob", name: "Bob", email: "bob@a.example" },
+        kind: "person",
+        scopes: ["read", "write"],
+        workspace: { id: "org-a", name: "Org A", role: "member" },
+      },
+    ],
+    [
+      "eve",
+      {
+        user: { id: "u-eve", name: "Eve", email: "eve@b.example" },
+        kind: "person",
+        scopes: ["read", "write"],
+        workspace: { id: "org-b", name: "Org B", role: "member" },
+      },
+    ],
   ]);
   const serverContext = {
     app,
-    allow: () => async (request: { headers: Record<string, string | string[] | undefined>; principal: Principal | null }, reply: { code: (n: number) => { send: (b: unknown) => unknown } }) => {
-      const who = typeof request.headers["x-test-user"] === "string" ? principals.get(request.headers["x-test-user"]) : undefined;
-      if (!who) return reply.code(401).send({ message: "Sign in." });
-      request.principal = who;
-    },
+    allow:
+      () =>
+      async (
+        request: { headers: Record<string, string | string[] | undefined>; principal: Principal | null },
+        reply: { code: (n: number) => { send: (b: unknown) => unknown } },
+      ) => {
+        const who =
+          typeof request.headers["x-test-user"] === "string"
+            ? principals.get(request.headers["x-test-user"])
+            : undefined;
+        if (!who) return reply.code(401).send({ message: "Sign in." });
+        request.principal = who;
+      },
   } as unknown as ServerContext;
   app.decorateRequest("principal", null);
   service.serve(serverContext);
@@ -551,7 +656,11 @@ test("GET /workspace-api/identity/avatar/:userId enforces authentication, cachin
   assert.equal((await app.inject({ method: "GET", url: `${accountRoutes.avatar}/u-ada` })).statusCode, 401);
 
   // Self read returns binary with security & cache headers.
-  const selfRes = await app.inject({ method: "GET", url: `${accountRoutes.avatar}/u-ada`, headers: { "x-test-user": "ada" } });
+  const selfRes = await app.inject({
+    method: "GET",
+    url: `${accountRoutes.avatar}/u-ada`,
+    headers: { "x-test-user": "ada" },
+  });
   assert.equal(selfRes.statusCode, 200);
   assert.equal(selfRes.headers["content-type"], "image/png");
   assert.equal(selfRes.headers["x-content-type-options"], "nosniff");
@@ -568,11 +677,19 @@ test("GET /workspace-api/identity/avatar/:userId enforces authentication, cachin
   assert.equal(notModified.statusCode, 304);
 
   // Colleague in same active org can read avatar.
-  const sameOrg = await app.inject({ method: "GET", url: `${accountRoutes.avatar}/u-ada`, headers: { "x-test-user": "bob" } });
+  const sameOrg = await app.inject({
+    method: "GET",
+    url: `${accountRoutes.avatar}/u-ada`,
+    headers: { "x-test-user": "bob" },
+  });
   assert.equal(sameOrg.statusCode, 200);
 
   // User in a different organization receives 404 (zero cross-org leakage).
-  const crossOrg = await app.inject({ method: "GET", url: `${accountRoutes.avatar}/u-ada`, headers: { "x-test-user": "eve" } });
+  const crossOrg = await app.inject({
+    method: "GET",
+    url: `${accountRoutes.avatar}/u-ada`,
+    headers: { "x-test-user": "eve" },
+  });
   assert.equal(crossOrg.statusCode, 404);
   assert.equal(crossOrg.headers["cache-control"], "no-store");
 
@@ -607,7 +724,11 @@ test("personal onboarding capabilities track per-org state transitions and emit 
 
   // Completing first step transitions to in_progress.
   setNow(NOW + 100);
-  const step1 = await call<PersonalOnboardingView>(personalOnboardingCapabilities.completeStep.id, { step: "profile" }, orgA);
+  const step1 = await call<PersonalOnboardingView>(
+    personalOnboardingCapabilities.completeStep.id,
+    { step: "profile" },
+    orgA,
+  );
   assert.deepEqual(step1, {
     workspace: "org-a",
     userId: "u-grace",
@@ -631,13 +752,21 @@ test("personal onboarding capabilities track per-org state transitions and emit 
 
   // Completing remaining steps transitions to completed.
   setNow(NOW + 300);
-  const step2 = await call<PersonalOnboardingView>(personalOnboardingCapabilities.completeStep.id, { step: "skills" }, orgA);
+  const step2 = await call<PersonalOnboardingView>(
+    personalOnboardingCapabilities.completeStep.id,
+    { step: "skills" },
+    orgA,
+  );
   assert.equal(step2.state, "in_progress");
   assert.deepEqual(step2.completedSteps, ["profile", "skills"]);
   assert.deepEqual(step2.remainingSteps, ["agent"]);
 
   setNow(NOW + 400);
-  const step3 = await call<PersonalOnboardingView>(personalOnboardingCapabilities.completeStep.id, { step: "agent" }, orgA);
+  const step3 = await call<PersonalOnboardingView>(
+    personalOnboardingCapabilities.completeStep.id,
+    { step: "agent" },
+    orgA,
+  );
   assert.equal(step3.state, "completed");
   assert.deepEqual(step3.completedSteps, ["profile", "agent", "skills"]);
   assert.deepEqual(step3.remainingSteps, []);

@@ -25,18 +25,39 @@ test("The identity pages' Chinese catalog has every message, with its English so
   assert.deepEqual(await compareCatalogs(english, own), []);
   // The others translate the pages' names in the console's navigation, whose English is kept beside them in code.
   for (const [id, text] of Object.entries(chinese).filter(([id]) => !(id in english))) {
-    assert.ok(id === "identity.app.connect.name" || id === "identity.app.agents.name" || id === "identity.app.security.name" || id === "identity.app.platform-link.name" || id === "identity.app.requests.name" || id === "identity.app.platform-task.name" || /^identity\.admin\./.test(id), id);
+    assert.ok(
+      id === "identity.app.connect.name" ||
+        id === "identity.app.agents.name" ||
+        id === "identity.app.security.name" ||
+        id === "identity.app.platform-link.name" ||
+        id === "identity.app.requests.name" ||
+        id === "identity.app.platform-task.name" ||
+        id.startsWith("identity.admin."),
+      id,
+    );
     assert.equal((await argumentsOf(text)).size, 0, id);
   }
 });
 
 test("Linked chat accounts and both connection methods have localized platform and credential names", () => {
   for (const catalog of [english, chinese]) {
-    for (const platform of ["slack", "feishu", "lark", "dingtalk", "discord", "teams", "googlechat", "wecom"] as const) {
+    for (const platform of [
+      "slack",
+      "feishu",
+      "lark",
+      "dingtalk",
+      "discord",
+      "teams",
+      "googlechat",
+      "wecom",
+    ] as const) {
       assert.ok(catalog[`identity.platformName.${platform}`]);
     }
     for (const platform of ["slack", "feishu", "lark"] as const) {
-      const fields = platform === "slack" ? ["appToken", "botToken", "signingSecret"] : ["appId", "appSecret", "verificationToken", "encryptKey"];
+      const fields =
+        platform === "slack"
+          ? ["appToken", "botToken", "signingSecret"]
+          : ["appId", "appSecret", "verificationToken", "encryptKey"];
       for (const field of fields) assert.ok(Object.hasOwn(catalog, `identity.platformCredential.${platform}.${field}`));
     }
   }

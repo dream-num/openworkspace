@@ -179,7 +179,8 @@ export default {
   "approvals.route.exchange": "“{step}”缺少从 {from} 到 {to} 的汇率，无法核对审批额度。",
   "approvals.route.covered": "{step}（审批额度已满足）",
   "approvals.route.manager": "{step}（第 {level} 级主管）",
-  "approvals.route.limit": "审批额度 {amount} {currency}，{covers, select, yes {可覆盖} other {不足以覆盖}}申请金额 {required} {unit}",
+  "approvals.route.limit":
+    "审批额度 {amount} {currency}，{covers, select, yes {可覆盖} other {不足以覆盖}}申请金额 {required} {unit}",
   "approvals.route.escalate": "未设置审批额度，金额 {required} {unit} 将向上级提交",
   "approvals.route.authority": "{role}（有审批权限）",
   "approvals.route.roleCovers": "角色审批额度 {amount} {currency} 可覆盖申请金额 {required} {unit}",
@@ -220,10 +221,12 @@ export default {
   "approvals.summary.duplicate": "已自动跳过重复的审批人。",
   "approvals.summary.separation": "已禁止自我审批，并通过职责分离检查。",
   "approvals.summary.default": "审批",
-  "approvals.summary.description": "{requester} 提交了{template}“{title}”，状态为{status}，已完成 {completed, number}/{count, number} 个步骤{hasAmount, select, yes {，总金额为 {amount}} other {}}{waiting, select, yes {，等待“{step}”} other {}}。",
+  "approvals.summary.description":
+    "{requester} 提交了{template}“{title}”，状态为{status}，已完成 {completed, number}/{count, number} 个步骤{hasAmount, select, yes {，总金额为 {amount}} other {}}{waiting, select, yes {，等待“{step}”} other {}}。",
   "approvals.summary.confirm": "已审核“{title}”。请确认以下事项。{risk}",
   "approvals.summary.complete": "已审核“{title}”，表单填写完整，策略检查已完成。",
-  "approvals.summary.notice": "秘书可以生成摘要和发送提醒。除非已为此模板明确授予审批权限，否则仍需由本人决定批准或拒绝。",
+  "approvals.summary.notice":
+    "秘书可以生成摘要和发送提醒。除非已为此模板明确授予审批权限，否则仍需由本人决定批准或拒绝。",
   "approvals.summary.status.pending": "待审批",
   "approvals.summary.status.returned": "已退回",
   "approvals.summary.status.approved": "已批准",
@@ -234,7 +237,8 @@ export default {
   "approvals.notify.assigned": "待您审批：{title}（{step}）",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "抄送审批：{title}",
-  "approvals.notify.completed": "审批结果（{outcome, select, approved {已通过} declined {已拒绝} returned {已退回} expired {已过期} withdrawn {已撤回} other {已处理}}）：{title}",
+  "approvals.notify.completed":
+    "审批结果（{outcome, select, approved {已通过} declined {已拒绝} returned {已退回} expired {已过期} withdrawn {已撤回} other {已处理}}）：{title}",
   "approvals.notify.returned": "审批已退回修改：{title}",
   "approvals.notify.reminder": "审批提醒：{title}（{step}）待您处理",
   "approvals.attention.question": "批准“{title}”？",

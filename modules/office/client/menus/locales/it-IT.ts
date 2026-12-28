@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Bozza",
   "office.menu.view.watermark.name": "Nome file",
   "office.menu.view.watermark.none": "Nessuna filigrana",
-  "office.menu.view.zoom": "Zoom"
+  "office.menu.view.zoom": "Zoom",
 };

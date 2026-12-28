@@ -16,31 +16,34 @@
  */
 import assert from "node:assert/strict";
 import { mkdtempSync, writeFileSync } from "node:fs";
-import { cpus, platform, arch, totalmem } from "node:os";
+import { cpus, platform, arch, totalmem, tmpdir } from "node:os";
 import { join } from "node:path";
-import { tmpdir } from "node:os";
 import { monitorEventLoopDelay, performance } from "node:perf_hooks";
 import { setTimeout as sleep } from "node:timers/promises";
 import pg from "pg";
+import { WAKE_MIN_MINUTES_SETTING, WAKE_SCHEDULE_SETTING } from "../../modules/copilot/contracts/index.ts";
+import type { AgentProvider } from "../../modules/copilot/server/agent.ts";
+import { createPolicy, policySettings } from "../../modules/copilot/server/policy.ts";
+import { createRuns } from "../../modules/copilot/server/runs.ts";
+import { normalizeWakeSchedule, repeatIntervalMinutes } from "../../modules/copilot/server/wake-schedule.ts";
+import { createWork, QUEUE, WAKE, workSettings } from "../../modules/copilot/server/work.ts";
+import { createAgents } from "../../modules/copilot/server/workspace-agent.ts";
 import type { CatalogEntry } from "../../platform/core/src/capability.ts";
 import type { ExecutionContext } from "../../platform/core/src/context.ts";
 import type { LocalizationContext } from "../../platform/core/src/localization.ts";
 import type { TaskView } from "../../platform/core/src/task.ts";
-import { WAKE_MIN_MINUTES_SETTING, WAKE_SCHEDULE_SETTING } from "../../modules/copilot/contracts/index.ts";
+import { openWorkspaceDatabase } from "../../platform/database/src/open.ts";
+import type { DatabaseKind } from "../../platform/database/src/open.ts";
+import { removeTestDirectory } from "../../platform/database/src/testing/directory.ts";
+import { startTestPostgres } from "../../platform/database/src/testing/postgres.ts";
+import type { TestPostgres } from "../../platform/database/src/testing/postgres.ts";
 import { sealedSecrets } from "../../platform/server-core/src/config/secrets.ts";
-import { createConfiguration, type ConfigurationService } from "../../platform/server-core/src/config/service.ts";
+import { createConfiguration } from "../../platform/server-core/src/config/service.ts";
+import type { ConfigurationService } from "../../platform/server-core/src/config/service.ts";
 import type { Events } from "../../platform/server-core/src/events/bus.ts";
 import type { GenerateInput, ModelService } from "../../platform/server-core/src/models.ts";
-import { createTasks, type QueueDefinition, type TaskKind, type Tasks } from "../../platform/server-core/src/tasks/queue.ts";
-import { openWorkspaceDatabase, type DatabaseKind } from "../../platform/database/src/open.ts";
-import { removeTestDirectory } from "../../platform/database/src/testing/directory.ts";
-import { startTestPostgres, type TestPostgres } from "../../platform/database/src/testing/postgres.ts";
-import type { AgentProvider } from "../../modules/copilot/server/agent.ts";
-import { createPolicy, policySettings } from "../../modules/copilot/server/policy.ts";
-import { createRuns } from "../../modules/copilot/server/runs.ts";
-import { createWork, QUEUE, WAKE, workSettings } from "../../modules/copilot/server/work.ts";
-import { normalizeWakeSchedule, repeatIntervalMinutes } from "../../modules/copilot/server/wake-schedule.ts";
-import { createAgents } from "../../modules/copilot/server/workspace-agent.ts";
+import { createTasks } from "../../platform/server-core/src/tasks/queue.ts";
+import type { QueueDefinition, TaskKind, Tasks } from "../../platform/server-core/src/tasks/queue.ts";
 
 const WORKSPACE = "default";
 const WAKE_RULE = "FREQ=MINUTELY;INTERVAL=1";
@@ -154,7 +157,7 @@ function parseArgs(argv: string[]): CliOptions {
   let peopleArg = "200,1000";
   let ticks = 60;
   let activeRate = 0.05;
-  let triageActRate = 0.30;
+  let triageActRate = 0.3;
   let modelMs = 15;
   let connection = 8;
   let interactive = 20;
@@ -191,13 +194,37 @@ function parseArgs(argv: string[]): CliOptions {
     else throw new Error(`Unknown option: ${arg}`);
   }
 
-  const engines: DatabaseKind[] = engineArg === "both" ? ["sqlite", "postgres"]
-    : engineArg === "sqlite" || engineArg === "postgres" ? [engineArg]
-      : (() => { throw new Error(`Invalid --engine "${engineArg}" (expected sqlite, postgres, or both).`); })();
-  const peopleList = peopleArg.split(",").map((part) => Number(part.trim())).filter((n) => Number.isInteger(n) && n > 0);
+  const engines: DatabaseKind[] =
+    engineArg === "both"
+      ? ["sqlite", "postgres"]
+      : engineArg === "sqlite" || engineArg === "postgres"
+        ? [engineArg]
+        : (() => {
+            throw new Error(`Invalid --engine "${engineArg}" (expected sqlite, postgres, or both).`);
+          })();
+  const peopleList = peopleArg
+    .split(",")
+    .map((part) => Number(part.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
   if (!peopleList.length) throw new Error("At least one positive integer is required for --people.");
   if (!Number.isInteger(ticks) || ticks < 1) throw new Error("--ticks must be a positive integer.");
-  return { engines, peopleList, ticks, activeRate, triageActRate, modelMs, connection, interactive, interactiveBoundMs, concurrency, orgShare, pool, jsonOut, quiet, noModel };
+  return {
+    engines,
+    peopleList,
+    ticks,
+    activeRate,
+    triageActRate,
+    modelMs,
+    connection,
+    interactive,
+    interactiveBoundMs,
+    concurrency,
+    orgShare,
+    pool,
+    jsonOut,
+    quiet,
+    noModel,
+  };
 }
 
 function round(value: number, decimals = 2): number {
@@ -229,7 +256,7 @@ function percentileInt(values: readonly number[], p: number): number {
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
-    state = (state + 0x6D2B79F5) >>> 0;
+    state = (state + 0x6d2b79f5) >>> 0;
     let t = Math.imul(state ^ (state >>> 15), 1 | state);
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
@@ -256,7 +283,12 @@ async function readPostgresVersion(url: string): Promise<string | undefined> {
   }
 }
 
-async function runScenario(engine: DatabaseKind, people: number, options: CliOptions, postgres?: TestPostgres): Promise<ScenarioResult> {
+async function runScenario(
+  engine: DatabaseKind,
+  people: number,
+  options: CliOptions,
+  postgres?: TestPostgres,
+): Promise<ScenarioResult> {
   const dataDir = mkdtempSync(join(tmpdir(), `ow-wake-cap-${engine}-${people}-`));
   const url = engine === "postgres" ? await postgres!.database() : undefined;
   const database = await openWorkspaceDatabase(engine, {
@@ -297,10 +329,11 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       interactiveModelCalls: 0,
     };
 
-    const acquireSlot = (priority: "interactive" | "batch") => new Promise<number>((resolve) => {
-      waitingSlots.push({ priority, queuedAt: performance.now(), start: resolve });
-      pumpSlots();
-    });
+    const acquireSlot = (priority: "interactive" | "batch") =>
+      new Promise<number>((resolve) => {
+        waitingSlots.push({ priority, queuedAt: performance.now(), start: resolve });
+        pumpSlots();
+      });
     const pumpSlots = () => {
       while (busySlots < options.connection && waitingSlots.length) {
         const nextInteractive = waitingSlots.findIndex((entry) => entry.priority === "interactive");
@@ -310,58 +343,60 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       }
     };
 
-    const models = (options.noModel ? {
-      async generate() {
-        throw new Error("Model generate() must never be called when --no-model is active.");
-      },
-      async configured() {
-        return false;
-      },
-      async available() {
-        return { state: "not_configured" as const, reason: "No model configured." };
-      },
-    } : {
-      async generate(input: GenerateInput, context?: ExecutionContext) {
-        const priority = input.priority ?? (input.use === "copilot.chat" ? "interactive" : "batch");
-        const waitMs = await acquireSlot(priority);
-        try {
-          if (priority === "interactive") {
-            modelCalls.interactiveModelCalls++;
-            interactiveSlotWaits.push(waitMs);
-          } else {
-            const actorId = context?.actor.id ?? "";
-            if (!activePeopleThisTick.has(actorId)) {
-              modelCalls.idleModelCalls++;
-            }
-            if (input.output) modelCalls.activeTriageCalls++;
-            else modelCalls.activeAutonomousCalls++;
-          }
-          if (options.modelMs > 0) await sleep(options.modelMs);
-          if (input.output) {
-            // Deterministic evenly distributed triage decision (act or ignore for the whole burst).
-            const shouldAct = ((triageCounter++ * 37) % 100) < Math.round(options.triageActRate * 100);
-            const { decisions } = input.output.properties as { decisions: { minItems: number } };
-            return {
-              text: "",
-              output: { decisions: Array(decisions.minItems).fill(shouldAct ? "act" : "ignore") },
-              toolCalls: [],
-              finish: "stop" as const,
-              usage: {},
-            };
-          }
-          return { text: "Checked and noted.", toolCalls: [], finish: "stop" as const, usage: {} };
-        } finally {
-          busySlots--;
-          pumpSlots();
+    const models = (options.noModel
+      ? {
+          async generate() {
+            throw new Error("Model generate() must never be called when --no-model is active.");
+          },
+          async configured() {
+            return false;
+          },
+          async available() {
+            return { state: "not_configured" as const, reason: "No model configured." };
+          },
         }
-      },
-      async configured() {
-        return true;
-      },
-      async available() {
-        return { state: "ready" as const };
-      },
-    }) as unknown as ModelService;
+      : {
+          async generate(input: GenerateInput, context?: ExecutionContext) {
+            const priority = input.priority ?? (input.use === "copilot.chat" ? "interactive" : "batch");
+            const waitMs = await acquireSlot(priority);
+            try {
+              if (priority === "interactive") {
+                modelCalls.interactiveModelCalls++;
+                interactiveSlotWaits.push(waitMs);
+              } else {
+                const actorId = context?.actor.id ?? "";
+                if (!activePeopleThisTick.has(actorId)) {
+                  modelCalls.idleModelCalls++;
+                }
+                if (input.output) modelCalls.activeTriageCalls++;
+                else modelCalls.activeAutonomousCalls++;
+              }
+              if (options.modelMs > 0) await sleep(options.modelMs);
+              if (input.output) {
+                // Deterministic evenly distributed triage decision (act or ignore for the whole burst).
+                const shouldAct = (triageCounter++ * 37) % 100 < Math.round(options.triageActRate * 100);
+                const { decisions } = input.output.properties as { decisions: { minItems: number } };
+                return {
+                  text: "",
+                  output: { decisions: Array(decisions.minItems).fill(shouldAct ? "act" : "ignore") },
+                  toolCalls: [],
+                  finish: "stop" as const,
+                  usage: {},
+                };
+              }
+              return { text: "Checked and noted.", toolCalls: [], finish: "stop" as const, usage: {} };
+            } finally {
+              busySlots--;
+              pumpSlots();
+            }
+          },
+          async configured() {
+            return true;
+          },
+          async available() {
+            return { state: "ready" as const };
+          },
+        }) as unknown as ModelService;
 
     const baseConfiguration = createConfiguration({
       definitions: [...policySettings, ...workSettings],
@@ -371,14 +406,29 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
     });
 
     // Enable 1-minute scheduled wakes cleanly via K.7 (`WAKE_MIN_MINUTES_SETTING = 1`, then `WAKE_SCHEDULE_SETTING`).
-    await baseConfiguration.change(WAKE_MIN_MINUTES_SETTING, "organization", { organization: WORKSPACE }, {
-      value: 1, expectedVersion: 0, actor: "admin",
-    });
-    await baseConfiguration.change(WAKE_SCHEDULE_SETTING, "organization", { organization: WORKSPACE }, {
-      value: WAKE_RULE, expectedVersion: 0, actor: "admin",
-    });
+    await baseConfiguration.change(
+      WAKE_MIN_MINUTES_SETTING,
+      "organization",
+      { organization: WORKSPACE },
+      {
+        value: 1,
+        expectedVersion: 0,
+        actor: "admin",
+      },
+    );
+    await baseConfiguration.change(
+      WAKE_SCHEDULE_SETTING,
+      "organization",
+      { organization: WORKSPACE },
+      {
+        value: WAKE_RULE,
+        expectedVersion: 0,
+        actor: "admin",
+      },
+    );
     const storedSchedule = await baseConfiguration.value<string>(WAKE_SCHEDULE_SETTING, { organization: WORKSPACE });
-    const configuredScheduleInDb = storedSchedule === normalizeWakeSchedule(WAKE_RULE) && repeatIntervalMinutes(storedSchedule) === 1;
+    const configuredScheduleInDb =
+      storedSchedule === normalizeWakeSchedule(WAKE_RULE) && repeatIntervalMinutes(storedSchedule) === 1;
     const configuration: ConfigurationService = baseConfiguration;
 
     const freeBusy = { id: "calendar.freebusy.query" };
@@ -388,14 +438,18 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       register() {},
       async execute(_id: string, _input: unknown, context: ExecutionContext) {
         return {
-          calendars: [{
-            person: context.actor.id,
-            workingHours: {
-              calendar: "c", version: 1, timeZone: "UTC",
-              workingDays: [1, 2, 3, 4, 5, 6, 7],
-              hours: [{ start: "00:00", end: "23:59" }],
+          calendars: [
+            {
+              person: context.actor.id,
+              workingHours: {
+                calendar: "c",
+                version: 1,
+                timeZone: "UTC",
+                workingDays: [1, 2, 3, 4, 5, 6, 7],
+                hours: [{ start: "00:00", end: "23:59" }],
+              },
             },
-          }],
+          ],
         };
       },
     } as never;
@@ -405,7 +459,9 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       subscribe() {},
       definitions: () => [],
       async publish() {},
-      listen() { return () => {}; },
+      listen() {
+        return () => {};
+      },
     } as unknown as Events;
 
     // Instrumentation for every wake task execution.
@@ -423,8 +479,12 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
     const idleWakeExecSamples: number[] = [];
     const activeWakeExecSamples: number[] = [];
     let effectiveQueueConfig: QueueDefinition = {
-      name: QUEUE, concurrency: 4, timeoutMs: 10 * MINUTE_MS,
-      maxWaiting: 100_000, maxWaitingPerOrganization: 20_000, organizationShare: 2,
+      name: QUEUE,
+      concurrency: 4,
+      timeoutMs: 10 * MINUTE_MS,
+      maxWaiting: 100_000,
+      maxWaitingPerOrganization: 20_000,
+      organizationShare: 2,
     };
 
     const baseTasks = createTasks({
@@ -461,11 +521,14 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
     const tasks: Tasks = {
       ...baseTasks,
       defineQueue(queue: QueueDefinition) {
-        const applied: QueueDefinition = queue.name === QUEUE ? {
-          ...queue,
-          ...(options.concurrency !== undefined ? { concurrency: options.concurrency } : {}),
-          ...(options.orgShare !== undefined ? { organizationShare: options.orgShare } : {}),
-        } : queue;
+        const applied: QueueDefinition =
+          queue.name === QUEUE
+            ? {
+                ...queue,
+                ...(options.concurrency !== undefined ? { concurrency: options.concurrency } : {}),
+                ...(options.orgShare !== undefined ? { organizationShare: options.orgShare } : {}),
+              }
+            : queue;
         if (queue.name === QUEUE) effectiveQueueConfig = applied;
         baseTasks.defineQueue(applied);
       },
@@ -508,13 +571,12 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       id: "capacity-standin",
       supports: { streaming: true, tools: true, state: false, cancel: true, resume: false },
       start(task) {
-        const done = via().generate(
-          { use: task.use, messages: [{ role: "user", content: task.prompt }] },
-          task.context,
-        ).then(
-          () => ({ answer: "Done.", state: "done" as const }),
-          (error: Error) => ({ answer: "", state: "failed" as const, error: error.message }),
-        );
+        const done = via()
+          .generate({ use: task.use, messages: [{ role: "user", content: task.prompt }] }, task.context)
+          .then(
+            () => ({ answer: "Done.", state: "done" as const }),
+            (error: Error) => ({ answer: "", state: "failed" as const, error: error.message }),
+          );
         return { steer() {}, abort() {}, done };
       },
     });
@@ -658,12 +720,19 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       let tickTimer: NodeJS.Timeout | undefined;
       const allDone = new Promise<void>((resolve, reject) => {
         tickResolve = () => {
-          if (tickTimer) { clearTimeout(tickTimer); tickTimer = undefined; }
+          if (tickTimer) {
+            clearTimeout(tickTimer);
+            tickTimer = undefined;
+          }
           resolve();
         };
         tickTimer = setTimeout(() => {
           tickResolve = undefined;
-          reject(new Error(`Tick ${tick} timed out on ${engine}/${people}: completed ${tickCompleted}/${expectedCompletedThisTick}`));
+          reject(
+            new Error(
+              `Tick ${tick} timed out on ${engine}/${people}: completed ${tickCompleted}/${expectedCompletedThisTick}`,
+            ),
+          );
         }, 180_000);
         tickTimer.unref?.();
       });
@@ -675,18 +744,22 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
 
       // Fire interactive user conversations concurrently while background wakes are actively draining.
       const interactiveThisTick = interactivePerTick.get(tick) ?? 0;
-      const interactivePromise = interactiveThisTick > 0
-        ? (async () => {
-          for (let k = 0; k < interactiveThisTick; k++) {
-            interactiveUnderLoad.push(await converse(interactiveIndex++));
-          }
-        })()
-        : Promise.resolve();
+      const interactivePromise =
+        interactiveThisTick > 0
+          ? (async () => {
+              for (let k = 0; k < interactiveThisTick; k++) {
+                interactiveUnderLoad.push(await converse(interactiveIndex++));
+              }
+            })()
+          : Promise.resolve();
 
       try {
         await Promise.all([allDone, interactivePromise]);
       } finally {
-        if (tickTimer) { clearTimeout(tickTimer); tickTimer = undefined; }
+        if (tickTimer) {
+          clearTimeout(tickTimer);
+          tickTimer = undefined;
+        }
         tickResolve = undefined;
       }
       await tasks.idle();
@@ -695,7 +768,9 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
       tickWallSamples.push(tickElapsed);
       sampleMemory();
       if (!options.quiet && (tick + 1) % 15 === 0) {
-        process.stderr.write(`[wake-capacity] Progress engine=${engine} people=${people}: tick ${tick + 1}/${options.ticks} (${round(tickElapsed)}ms)\n`);
+        process.stderr.write(
+          `[wake-capacity] Progress engine=${engine} people=${people}: tick ${tick + 1}/${options.ticks} (${round(tickElapsed)}ms)\n`,
+        );
       }
     }
 
@@ -766,24 +841,66 @@ async function runScenario(engine: DatabaseKind, people: number, options: CliOpt
     };
 
     // Hard S.2 / P.3 assertions.
-    assert.equal(result.configuredScheduleInDb, true, `${engine}/${people}: K.7 1-minute wake schedule must be stored directly in database config`);
-    assert.equal(result.modelCalls.idleModelCalls, 0, `${engine}/${people}: idle wakes must make strictly zero model calls`);
+    assert.equal(
+      result.configuredScheduleInDb,
+      true,
+      `${engine}/${people}: K.7 1-minute wake schedule must be stored directly in database config`,
+    );
+    assert.equal(
+      result.modelCalls.idleModelCalls,
+      0,
+      `${engine}/${people}: idle wakes must make strictly zero model calls`,
+    );
     assert.equal(result.wakes.failed, 0, `${engine}/${people}: wake tasks must not fail`);
-    assert.equal(result.wakes.completed, expectedTotalWakes, `${engine}/${people}: every scheduled/event wake must complete`);
-    assert.ok(result.tickWallMs.p95Ms < MINUTE_MS, `${engine}/${people}: p95 per-minute tick (${result.tickWallMs.p95Ms} ms) exceeded the 60,000 ms minute budget`);
+    assert.equal(
+      result.wakes.completed,
+      expectedTotalWakes,
+      `${engine}/${people}: every scheduled/event wake must complete`,
+    );
+    assert.ok(
+      result.tickWallMs.p95Ms < MINUTE_MS,
+      `${engine}/${people}: p95 per-minute tick (${result.tickWallMs.p95Ms} ms) exceeded the 60,000 ms minute budget`,
+    );
     if (options.noModel) {
-      assert.equal(result.modelCalls.activeTriageCalls, 0, `${engine}/${people}: --no-model must make strictly zero triage model calls`);
-      assert.equal(result.modelCalls.activeAutonomousCalls, 0, `${engine}/${people}: --no-model must make strictly zero autonomous model calls`);
-      assert.equal(result.modelCalls.interactiveModelCalls, 0, `${engine}/${people}: --no-model must make strictly zero interactive model calls`);
-      assert.equal(result.wakes.skippedNoModel, result.wakes.completed, `${engine}/${people}: every wake in --no-model mode must skip cleanly without a model`);
+      assert.equal(
+        result.modelCalls.activeTriageCalls,
+        0,
+        `${engine}/${people}: --no-model must make strictly zero triage model calls`,
+      );
+      assert.equal(
+        result.modelCalls.activeAutonomousCalls,
+        0,
+        `${engine}/${people}: --no-model must make strictly zero autonomous model calls`,
+      );
+      assert.equal(
+        result.modelCalls.interactiveModelCalls,
+        0,
+        `${engine}/${people}: --no-model must make strictly zero interactive model calls`,
+      );
+      assert.equal(
+        result.wakes.skippedNoModel,
+        result.wakes.completed,
+        `${engine}/${people}: every wake in --no-model mode must skip cleanly without a model`,
+      );
       const residual = await database.work.tasks.list({ workspace: WORKSPACE, limit: 500 });
-      const activeResidual = residual.filter((task) => ["queued", "waiting", "retrying", "failed"].includes(task.state));
+      const activeResidual = residual.filter((task) =>
+        ["queued", "waiting", "retrying", "failed"].includes(task.state),
+      );
       assert.deepEqual(activeResidual, [], `${engine}/${people}: --no-model must leave zero queued/failed tasks`);
     } else {
-      assert.equal(result.modelCalls.interactiveModelCalls, options.interactive * 2, `${engine}/${people}: interactive model calls must equal baseline + under-load interactive conversations (no stray chat calls)`);
-      assert.equal(result.wakes.idleWakesWithZeroCalls, result.wakes.idleWakes, `${engine}/${people}: every idle wake must return calls === 0`);
+      assert.equal(
+        result.modelCalls.interactiveModelCalls,
+        options.interactive * 2,
+        `${engine}/${people}: interactive model calls must equal baseline + under-load interactive conversations (no stray chat calls)`,
+      );
+      assert.equal(
+        result.wakes.idleWakesWithZeroCalls,
+        result.wakes.idleWakes,
+        `${engine}/${people}: every idle wake must return calls === 0`,
+      );
       assert.ok(
-        result.interactive.underLoad.p95Ms <= result.interactive.baseline.p95Ms + options.modelMs * 2 + options.interactiveBoundMs,
+        result.interactive.underLoad.p95Ms <=
+          result.interactive.baseline.p95Ms + options.modelMs * 2 + options.interactiveBoundMs,
         `${engine}/${people}: interactive p95 (${result.interactive.underLoad.p95Ms} ms) degraded past baseline (${result.interactive.baseline.p95Ms} ms) + bound`,
       );
     }
@@ -851,7 +968,7 @@ async function main() {
         arch: arch(),
         cpuModel: cpuInfo[0]?.model ?? "unknown",
         cpuCores: cpuInfo.length,
-        totalMemoryGb: round(totalmem() / (1024 ** 3), 1),
+        totalMemoryGb: round(totalmem() / 1024 ** 3, 1),
         nodeVersion: process.version,
         ...(postgresVersion ? { postgresVersion } : {}),
       },

@@ -1,541 +1,2538 @@
 @layer ow-components {
-/*
+  /*
  * The pack's shared skin: the page, and the few components every page uses (messages, buttons, popover menus,
  * dialogs, the launcher, the account menu, sign-in). The products' bar and home pages are in home.css beside it;
  * stylesheets for chunk-loaded components (editor.css, sharing.css, people.css, panels.css, embed.css, voice.css,
  * knowledge.css) load on demand through skin.parts in index.ts.
  * The colors were read from the Google Drive and Google Sheets interfaces on 2026-11-19.
  */
-:root {
-  color: var(--ow-color-on-surface);
-  background: var(--ow-color-page);
-  font-family: var(--ow-font-family-display);
-  font-synthesis: none;
-}
-body { margin: 0; }
-/* A phone's page never scrolls sideways: a menu placed past the edge would otherwise drag the whole page with it. */
-:root[data-form-factor="mobile"], :root[data-form-factor="mobile"] body { overflow-x: clip; }
+  :root {
+    color: var(--ow-color-on-surface);
+    background: var(--ow-color-page);
+    font-family: var(--ow-font-family-display);
+    font-synthesis: none;
+  }
+  body {
+    margin: 0;
+  }
+  /* A phone's page never scrolls sideways: a menu placed past the edge would otherwise drag the whole page with it. */
+  :root[data-form-factor="mobile"],
+  :root[data-form-factor="mobile"] body {
+    overflow-x: clip;
+  }
 
-/* Product marks: a soft tile in a tint of the product color, with the glyph in a deeper shade of the same color. */
-.product-icon { display: inline-grid; place-items: center; flex: 0 0 auto; }
-.product-icon > span { display: grid; place-items: center; width: 100%; height: 100%; background: color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 14%, var(--ow-color-surface)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 16%, transparent); color: color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 82%, var(--ow-color-icon-shade)); }
-.product-icon.bare > span { background: transparent; box-shadow: none; color: color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 88%, var(--ow-color-icon-shade)); }
+  /* Product marks: a soft tile in a tint of the product color, with the glyph in a deeper shade of the same color. */
+  .product-icon {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+  .product-icon > span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 14%, var(--ow-color-surface));
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 16%, transparent);
+    color: color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 82%, var(--ow-color-icon-shade));
+  }
+  .product-icon.bare > span {
+    background: transparent;
+    box-shadow: none;
+    color: color-mix(in srgb, var(--product, var(--ow-color-on-surface-muted)) 88%, var(--ow-color-icon-shade));
+  }
 
-/* A file cover fills the width of its frame from the top; a taller page is cut off at the bottom, as in Drive.
+  /* A file cover fills the width of its frame from the top; a taller page is cut off at the bottom, as in Drive.
    A slide or a board is shown whole instead, on the color of its own edge. */
-.file-cover-icon { display: grid; width: 100%; height: 100%; place-items: center; }
-img.file-cover { display: block; width: 100%; height: auto; background: var(--ow-color-paper); }
-img.file-cover.whole { height: 100%; object-fit: contain; }
+  .file-cover-icon {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+  }
+  img.file-cover {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: var(--ow-color-paper);
+  }
+  img.file-cover.whole {
+    height: 100%;
+    object-fit: contain;
+  }
 
-/* Full-page messages: loading, a missing file, an editor that could not start. */
-.message { display: grid; justify-items: center; align-content: center; gap: 12px; min-height: 85dvh; padding: 28px 18px; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-14); text-align: center; }
-.message h1 { margin: 0; font: var(--ow-font-weight-regular) var(--ow-font-size-24)/var(--ow-font-line-32) var(--ow-font-family-display); color: var(--ow-color-on-surface); }
-.message a:not(.secondary) { color: var(--ow-color-primary); }
-.message *, .editor-shell * { box-sizing: border-box; }
-.message button, .editor-shell button { font: inherit; cursor: pointer; }
-.message a, .editor-shell a { text-decoration: none; }
-.message button:disabled, .editor-shell button:disabled { cursor: default; }
-.error { padding: 9px 12px; border-radius: var(--ow-radius-8); background: var(--ow-color-error-container); color: var(--ow-color-on-error-container); font-size: var(--ow-font-size-13); }
+  /* Full-page messages: loading, a missing file, an editor that could not start. */
+  .message {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 12px;
+    min-height: 85dvh;
+    padding: 28px 18px;
+    color: var(--ow-color-on-surface-variant);
+    font-size: var(--ow-font-size-14);
+    text-align: center;
+  }
+  .message h1 {
+    margin: 0;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-24)/var(--ow-font-line-32) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface);
+  }
+  .message a:not(.secondary) {
+    color: var(--ow-color-primary);
+  }
+  .message *,
+  .editor-shell * {
+    box-sizing: border-box;
+  }
+  .message button,
+  .editor-shell button {
+    font: inherit;
+    cursor: pointer;
+  }
+  .message a,
+  .editor-shell a {
+    text-decoration: none;
+  }
+  .message button:disabled,
+  .editor-shell button:disabled {
+    cursor: default;
+  }
+  .error {
+    padding: 9px 12px;
+    border-radius: var(--ow-radius-8);
+    background: var(--ow-color-error-container);
+    color: var(--ow-color-on-error-container);
+    font-size: var(--ow-font-size-13);
+  }
 
-/* Buttons */
-.primary, .secondary { display: inline-flex; align-items: center; justify-content: center; gap: var(--ow-control-gap-inline); min-height: var(--ow-control-height-default); padding: 0 24px; border-radius: var(--ow-radius-20); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); white-space: nowrap; cursor: pointer; text-decoration: none; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), border-color var(--ow-motion-duration-short) var(--ow-motion-easing), box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.primary { border: 0; background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
-.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ow-color-primary) 92%, var(--ow-color-primary-shade)); box-shadow: var(--ow-elevation-control); }
-.secondary { border: 1px solid var(--ow-color-outline); background: transparent; color: var(--ow-color-primary); }
-.secondary:hover:not(:disabled) { background: var(--ow-color-primary-hover); }
-.primary:focus-visible, .secondary:focus-visible, .icon-button:focus-visible, .popover > .popover-trigger:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.primary:disabled, .secondary:disabled { opacity: .5; cursor: default; }
-.icon-button { display: inline-grid; place-items: center; min-width: 28px; min-height: var(--ow-control-height-28); padding: 4px 6px; border: 0; border-radius: var(--ow-radius-14); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.icon-button:hover { background: var(--ow-color-state-hover); }
+  /* Buttons */
+  .primary,
+  .secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ow-control-gap-inline);
+    min-height: var(--ow-control-height-default);
+    padding: 0 24px;
+    border-radius: var(--ow-radius-20);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .primary {
+    border: 0;
+    background: var(--ow-color-primary);
+    color: var(--ow-color-on-primary);
+  }
+  .primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ow-color-primary) 92%, var(--ow-color-primary-shade));
+    box-shadow: var(--ow-elevation-control);
+  }
+  .secondary {
+    border: 1px solid var(--ow-color-outline);
+    background: transparent;
+    color: var(--ow-color-primary);
+  }
+  .secondary:hover:not(:disabled) {
+    background: var(--ow-color-primary-hover);
+  }
+  .primary:focus-visible,
+  .secondary:focus-visible,
+  .icon-button:focus-visible,
+  .popover > .popover-trigger:focus-visible {
+    outline: 2px solid var(--ow-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .primary:disabled,
+  .secondary:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .icon-button {
+    display: inline-grid;
+    place-items: center;
+    min-width: 28px;
+    min-height: var(--ow-control-height-28);
+    padding: 4px 6px;
+    border: 0;
+    border-radius: var(--ow-radius-14);
+    background: transparent;
+    color: var(--ow-color-on-surface-variant);
+    cursor: pointer;
+    transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .icon-button:hover {
+    background: var(--ow-color-state-hover);
+  }
 
-/* Popover menus: a button and, while open, the menu it is the anchor of (platform/client-core/src/overlays). */
-.popover { display: inline-block; position: relative; }
-.popover > .popover-trigger { display: flex; justify-content: center; align-items: center; padding: 4px; border: 0; border-radius: var(--ow-radius-6); background: transparent; font: inherit; color: var(--ow-color-on-surface-variant); cursor: pointer; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.popover > .popover-trigger:hover { background: var(--ow-color-state-hover); }
-.popover.open { z-index: 2; }
-/* Open header menus sit above sticky content and floating attention cards. */
-.ph-bar:has(.popover.open), header .popover.open { z-index: 40; }
-.popover-positioner { z-index: 90; }
-.popover-items { box-sizing: border-box; min-width: 169px; padding: 6px 0; border-radius: var(--ow-radius-sm); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-menu); text-align: start; }
-:root[data-theme="dark"] .popover-items { background: var(--ow-color-surface-tonal); border: 1px solid var(--ow-color-divider-soft); }
-.popover-items button, .popover-items a { box-sizing: border-box; display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--ow-control-height-36); padding: 6px 16px; border: 0; background: transparent; font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-on-surface); text-align: start; text-decoration: none; white-space: nowrap; cursor: pointer; }
-.popover-items button:hover:where(:enabled), .popover-items a:hover { background: var(--ow-color-state-hover); }
-.popover-items button:focus-visible, .popover-items a:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: -2px; }
-.popover-items button:disabled { color: var(--ow-color-on-surface-disabled); cursor: default; }
-.popover-items .destructive { color: var(--ow-color-error); }
+  /* Popover menus: a button and, while open, the menu it is the anchor of (platform/client-core/src/overlays). */
+  .popover {
+    display: inline-block;
+    position: relative;
+  }
+  .popover > .popover-trigger {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--ow-radius-6);
+    background: transparent;
+    font: inherit;
+    color: var(--ow-color-on-surface-variant);
+    cursor: pointer;
+    transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .popover > .popover-trigger:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .popover.open {
+    z-index: 2;
+  }
+  /* Open header menus sit above sticky content and floating attention cards. */
+  .ph-bar:has(.popover.open),
+  header .popover.open {
+    z-index: 40;
+  }
+  .popover-positioner {
+    z-index: 90;
+  }
+  .popover-items {
+    box-sizing: border-box;
+    min-width: 169px;
+    padding: 6px 0;
+    border-radius: var(--ow-radius-sm);
+    background: var(--ow-color-surface);
+    box-shadow: var(--ow-elevation-menu);
+    text-align: start;
+  }
+  :root[data-theme="dark"] .popover-items {
+    background: var(--ow-color-surface-tonal);
+    border: 1px solid var(--ow-color-divider-soft);
+  }
+  .popover-items button,
+  .popover-items a {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: var(--ow-control-height-36);
+    padding: 6px 16px;
+    border: 0;
+    background: transparent;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface);
+    text-align: start;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .popover-items button:hover:where(:enabled),
+  .popover-items a:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .popover-items button:focus-visible,
+  .popover-items a:focus-visible {
+    outline: 2px solid var(--ow-color-focus-ring);
+    outline-offset: -2px;
+  }
+  .popover-items button:disabled {
+    color: var(--ow-color-on-surface-disabled);
+    cursor: default;
+  }
+  .popover-items .destructive {
+    color: var(--ow-color-error);
+  }
 
-/* The launcher keeps workspace shortcuts above a grid of square app tiles. */
-.popover:is(.apps, .workspace-help) > .popover-trigger { width: 40px; height: var(--ow-control-height-40); padding: 0; border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.popover:is(.apps, .workspace-help) > .popover-trigger:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
-.popover:is(.apps, .workspace-help).open > .popover-trigger { background: var(--ow-color-state-active); color: var(--ow-color-on-surface); }
-.ow-help-trigger { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: var(--ow-control-height-40); border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); text-decoration: none; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.ow-help-trigger:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
-.ow-help-trigger:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.popover.apps .popover-items { width: 264px; max-width: calc(100vw - 16px); max-height: min(var(--available-height), calc(100dvh - 16px)); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; min-width: 0; padding: 10px; border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 82%, transparent); border-radius: var(--ow-radius-28);
-  background: color-mix(in srgb, var(--ow-color-surface-container) 92%, transparent); backdrop-filter: blur(22px) saturate(1.15); box-shadow: var(--ow-elevation-popup); }
-:root[data-theme="dark"] .popover.apps .popover-items { border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent); background: color-mix(in srgb, var(--ow-color-surface-tonal) 92%, transparent); }
-.popover.apps .apps-card { display: flex; flex-direction: column; gap: 8px; padding: 0; border: 0; background: transparent; }
-.popover.apps .apps-group:not([data-variant="row"]) { padding: 8px 4px 4px; border-radius: var(--ow-radius-20); border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent); background: var(--ow-color-surface); }
-:root[data-theme="dark"] .popover.apps .apps-group:not([data-variant="row"]) { border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent); }
-.popover.apps .apps-group-title { margin: 0 0 2px; padding-inline: 10px; font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ow-color-on-surface-variant); }
-.popover.apps .apps-group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); justify-items: center; gap: 2px; }
-.popover.apps .apps-group[data-variant="row"] .apps-group-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; }
-.popover.apps .apps-group a { position: relative; flex-direction: column; justify-content: center; gap: 4px; min-width: 0; aspect-ratio: 1; padding: 0; border: 1px solid transparent; border-radius: var(--ow-radius-16);
-  font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); text-align: center; white-space: nowrap; }
-.popover.apps .apps-group:not([data-variant="row"]) a > span:nth-child(2) { max-width: 72px; overflow: hidden; text-overflow: ellipsis; }
-.popover.apps .apps-group[data-variant="row"] a { flex-direction: row; gap: 4px; aspect-ratio: auto; min-height: var(--ow-control-height-48); padding: 6px 4px; border-radius: var(--ow-radius-pill);
-  background: var(--ow-color-surface); border-color: color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent);
-  font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); white-space: normal; overflow-wrap: anywhere; }
-.popover.apps .apps-group[data-variant="row"] a:hover:not([aria-current]) { background: color-mix(in srgb, var(--ow-color-primary) 8%, var(--ow-color-surface)); }
-.popover.apps .apps-group a[aria-current] { background: var(--ow-color-primary-container); border-color: color-mix(in srgb, var(--ow-color-primary) 34%, transparent); color: var(--ow-color-on-primary-container); }
-.popover.apps .apps-card .apps-count { position: absolute; top: 2px; inset-inline-end: 3px; min-width: 20px; height: var(--ow-control-height-20); padding: 0 6px; border-radius: var(--ow-radius-pill);
-  background: var(--ow-color-error); color: var(--ow-color-on-error); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-20) var(--ow-font-family-body); text-align: center; }
-/* Use the full grid whenever the offered rows fit. Narrower layouts keep the same three columns. */
-.popover.apps .popover-items[data-launcher-size="full"] {
-  width: 356px;
-  & .apps-group:not([data-variant="row"]) { padding: 10px 4px 8px; }
-  & .apps-group-title { margin-bottom: 6px; padding-inline: 14px; }
-  & .apps-group:not([data-variant="row"]) a { max-width: 84px; gap: 6px; font-size: var(--ow-font-size-13); }
-  & .apps-group a > span:nth-child(2) { max-width: 100%; }
-  & .apps-group[data-variant="row"] a { min-height: var(--ow-control-height-56); gap: 8px; font-size: var(--ow-font-size-14); }
-  & .apps-count { top: 6px; inset-inline-end: 10px; }
-}
+  /* The launcher keeps workspace shortcuts above a grid of square app tiles. */
+  .popover:is(.apps, .workspace-help) > .popover-trigger {
+    width: 40px;
+    height: var(--ow-control-height-40);
+    padding: 0;
+    border-radius: var(--ow-radius-circle);
+    color: var(--ow-color-on-surface-variant);
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .popover:is(.apps, .workspace-help) > .popover-trigger:hover {
+    background: var(--ow-color-state-hover-variant);
+    color: var(--ow-color-on-surface);
+  }
+  .popover:is(.apps, .workspace-help).open > .popover-trigger {
+    background: var(--ow-color-state-active);
+    color: var(--ow-color-on-surface);
+  }
+  .ow-help-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: var(--ow-control-height-40);
+    border-radius: var(--ow-radius-circle);
+    color: var(--ow-color-on-surface-variant);
+    text-decoration: none;
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .ow-help-trigger:hover {
+    background: var(--ow-color-state-hover-variant);
+    color: var(--ow-color-on-surface);
+  }
+  .ow-help-trigger:focus-visible {
+    outline: 2px solid var(--ow-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .popover.apps .popover-items {
+    width: 264px;
+    max-width: calc(100vw - 16px);
+    max-height: min(var(--available-height), calc(100dvh - 16px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 82%, transparent);
+    border-radius: var(--ow-radius-28);
+    background: color-mix(in srgb, var(--ow-color-surface-container) 92%, transparent);
+    backdrop-filter: blur(22px) saturate(1.15);
+    box-shadow: var(--ow-elevation-popup);
+  }
+  :root[data-theme="dark"] .popover.apps .popover-items {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface-tonal) 92%, transparent);
+  }
+  .popover.apps .apps-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .popover.apps .apps-group:not([data-variant="row"]) {
+    padding: 8px 4px 4px;
+    border-radius: var(--ow-radius-20);
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent);
+    background: var(--ow-color-surface);
+  }
+  :root[data-theme="dark"] .popover.apps .apps-group:not([data-variant="row"]) {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent);
+  }
+  .popover.apps .apps-group-title {
+    margin: 0 0 2px;
+    padding-inline: 10px;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .popover.apps .apps-group-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-items: center;
+    gap: 2px;
+  }
+  .popover.apps .apps-group[data-variant="row"] .apps-group-grid {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .popover.apps .apps-group a {
+    position: relative;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--ow-radius-16);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .popover.apps .apps-group:not([data-variant="row"]) a > span:nth-child(2) {
+    max-width: 72px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .popover.apps .apps-group[data-variant="row"] a {
+    flex-direction: row;
+    gap: 4px;
+    aspect-ratio: auto;
+    min-height: var(--ow-control-height-48);
+    padding: 6px 4px;
+    border-radius: var(--ow-radius-pill);
+    background: var(--ow-color-surface);
+    border-color: color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .popover.apps .apps-group[data-variant="row"] a:hover:not([aria-current]) {
+    background: color-mix(in srgb, var(--ow-color-primary) 8%, var(--ow-color-surface));
+  }
+  .popover.apps .apps-group a[aria-current] {
+    background: var(--ow-color-primary-container);
+    border-color: color-mix(in srgb, var(--ow-color-primary) 34%, transparent);
+    color: var(--ow-color-on-primary-container);
+  }
+  .popover.apps .apps-card .apps-count {
+    position: absolute;
+    top: 2px;
+    inset-inline-end: 3px;
+    min-width: 20px;
+    height: var(--ow-control-height-20);
+    padding: 0 6px;
+    border-radius: var(--ow-radius-pill);
+    background: var(--ow-color-error);
+    color: var(--ow-color-on-error);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-20) var(--ow-font-family-body);
+    text-align: center;
+  }
+  /* Use the full grid whenever the offered rows fit. Narrower layouts keep the same three columns. */
+  .popover.apps .popover-items[data-launcher-size="full"] {
+    width: 356px;
+    & .apps-group:not([data-variant="row"]) {
+      padding: 10px 4px 8px;
+    }
+    & .apps-group-title {
+      margin-bottom: 6px;
+      padding-inline: 14px;
+    }
+    & .apps-group:not([data-variant="row"]) a {
+      max-width: 84px;
+      gap: 6px;
+      font-size: var(--ow-font-size-13);
+    }
+    & .apps-group a > span:nth-child(2) {
+      max-width: 100%;
+    }
+    & .apps-group[data-variant="row"] a {
+      min-height: var(--ow-control-height-56);
+      gap: 8px;
+      font-size: var(--ow-font-size-14);
+    }
+    & .apps-count {
+      top: 6px;
+      inset-inline-end: 10px;
+    }
+  }
 
-/* Keep the label at its column width and the highlight on the icon as tiles shrink. */
-.popover.apps .popover-items:is([data-launcher-size="small"], [data-launcher-size="minimum"]) {
-  width: 256px;
-  padding-block: 8px;
-  & .apps-card { gap: 6px; }
-  & .apps-group:not([data-variant="row"]) { padding-block: 6px 2px; }
-  & .apps-group-title { margin-bottom: 0; }
-  & .apps-group[data-variant="row"] a { min-height: var(--ow-control-height-44); }
-  & .apps-group:not([data-variant="row"]) a { width: var(--apps-tile-size, clamp(54px, 8dvh, 72px)); background: transparent; border-color: transparent; }
-  & .apps-group:not([data-variant="row"]) .product-icon { max-width: 56%; max-height: 56%; border-radius: var(--ow-radius-12); }
-  & .apps-group:not([data-variant="row"]) a:hover .product-icon { box-shadow: 0 0 0 3px var(--ow-color-state-hover-variant); }
-  & .apps-group:not([data-variant="row"]) a[aria-current] { color: var(--ow-color-primary); }
-  & .apps-group:not([data-variant="row"]) a[aria-current] .product-icon { box-shadow: 0 0 0 1px var(--ow-color-surface), 0 0 0 3px var(--ow-color-primary); }
-  /* Some pages outline every focused descendant outside the skin layer. Keep one ring on the icon. */
-  & .apps-group:not([data-variant="row"]) a:focus-visible { outline: none !important; }
-  & .apps-group:not([data-variant="row"]) a:focus-visible .product-icon { box-shadow: none; outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-  &[data-launcher-size="minimum"] { --apps-tile-size: 50px; }
-}
-/* An app that is planned and not built yet is greyed, as Google's launcher shows an app that is not available. */
-.popover.apps .apps-group a.planned { color: var(--ow-color-on-surface-muted); }
-/* The links an organization adds (brand.ts): a second card under the apps, each with its initial where an app has its mark. */
-.popover.apps .apps-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 4px; padding: 10px 4px; border-radius: var(--ow-radius-20); border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent); background: var(--ow-color-surface); }
-:root[data-theme="dark"] .popover.apps .apps-links { border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent); }
-.popover.apps .apps-links a { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; width: auto; height: 84px; margin: 0 4px; padding: 10px 4px 4px; overflow: hidden; border: 1px solid transparent; border-radius: var(--ow-radius-16);
-  font: var(--ow-font-weight-regular) var(--ow-font-size-13)/var(--ow-font-line-16) var(--ow-font-family-body); color: var(--ow-color-on-surface); text-align: center; white-space: normal; }
-.popover.apps .apps-links a > span:last-child { display: -webkit-box; max-width: 100%; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.apps-link-mark { display: grid; place-items: center; flex: none; width: 40px; height: var(--ow-control-height-40); border-radius: var(--ow-radius-circle); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); font: var(--ow-font-weight-medium) var(--ow-font-size-18)/var(--ow-font-line-24) var(--ow-font-family-display); }
-.popover.apps .apps-group a.planned > :first-child { filter: grayscale(1); opacity: .55; }
-/* Pinnable side-panel tools listed in the Apps menu (e.g. Tasks): open panel, open full page, or pin to the top bar. */
-.popover.apps .apps-panels { display: flex; flex-direction: column; gap: 2px; padding: 6px; border-radius: var(--ow-radius-24); border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent); background: var(--ow-color-surface); }
-:root[data-theme="dark"] .popover.apps .apps-panels { border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent); }
-.popover.apps .apps-panel-row { display: flex; align-items: center; gap: 4px; border-radius: var(--ow-radius-16); padding-inline-end: 4px; }
-.popover.apps .apps-panel-row:hover { background: var(--ow-color-state-hover); }
-.popover.apps .apps-panel-open { flex: 1; min-width: 0; min-height: var(--ow-control-height-40); padding: 6px 12px; border-radius: var(--ow-radius-16); gap: 12px; font-weight: var(--ow-font-weight-medium); }
-.popover.apps .apps-panel-open:hover { background: transparent; }
-.popover.apps .apps-panel-actions { display: inline-flex; align-items: center; gap: 2px; flex: none; }
-.popover.apps .apps-panel-full, .popover.apps .apps-panel-pin { display: inline-grid; place-items: center; width: 32px; min-height: var(--ow-control-height-32); height: var(--ow-control-height-32); padding: 0; border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); }
-.popover.apps .apps-panel-pin.pinned { color: var(--ow-color-primary); background: var(--ow-color-primary-container); }
+  /* Keep the label at its column width and the highlight on the icon as tiles shrink. */
+  .popover.apps .popover-items:is([data-launcher-size="small"], [data-launcher-size="minimum"]) {
+    width: 256px;
+    padding-block: 8px;
+    & .apps-card {
+      gap: 6px;
+    }
+    & .apps-group:not([data-variant="row"]) {
+      padding-block: 6px 2px;
+    }
+    & .apps-group-title {
+      margin-bottom: 0;
+    }
+    & .apps-group[data-variant="row"] a {
+      min-height: var(--ow-control-height-44);
+    }
+    & .apps-group:not([data-variant="row"]) a {
+      width: var(--apps-tile-size, clamp(54px, 8dvh, 72px));
+      background: transparent;
+      border-color: transparent;
+    }
+    & .apps-group:not([data-variant="row"]) .product-icon {
+      max-width: 56%;
+      max-height: 56%;
+      border-radius: var(--ow-radius-12);
+    }
+    & .apps-group:not([data-variant="row"]) a:hover .product-icon {
+      box-shadow: 0 0 0 3px var(--ow-color-state-hover-variant);
+    }
+    & .apps-group:not([data-variant="row"]) a[aria-current] {
+      color: var(--ow-color-primary);
+    }
+    & .apps-group:not([data-variant="row"]) a[aria-current] .product-icon {
+      box-shadow:
+        0 0 0 1px var(--ow-color-surface),
+        0 0 0 3px var(--ow-color-primary);
+    }
+    /* Some pages outline every focused descendant outside the skin layer. Keep one ring on the icon. */
+    & .apps-group:not([data-variant="row"]) a:focus-visible {
+      outline: none !important;
+    }
+    & .apps-group:not([data-variant="row"]) a:focus-visible .product-icon {
+      box-shadow: none;
+      outline: 2px solid var(--ow-color-focus-ring);
+      outline-offset: 2px;
+    }
+    &[data-launcher-size="minimum"] {
+      --apps-tile-size: 50px;
+    }
+  }
+  /* An app that is planned and not built yet is greyed, as Google's launcher shows an app that is not available. */
+  .popover.apps .apps-group a.planned {
+    color: var(--ow-color-on-surface-muted);
+  }
+  /* The links an organization adds (brand.ts): a second card under the apps, each with its initial where an app has its mark. */
+  .popover.apps .apps-links {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 4px;
+    padding: 10px 4px;
+    border-radius: var(--ow-radius-20);
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent);
+    background: var(--ow-color-surface);
+  }
+  :root[data-theme="dark"] .popover.apps .apps-links {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent);
+  }
+  .popover.apps .apps-links a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    width: auto;
+    height: 84px;
+    margin: 0 4px;
+    padding: 10px 4px 4px;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: var(--ow-radius-16);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-13)/var(--ow-font-line-16) var(--ow-font-family-body);
+    color: var(--ow-color-on-surface);
+    text-align: center;
+    white-space: normal;
+  }
+  .popover.apps .apps-links a > span:last-child {
+    display: -webkit-box;
+    max-width: 100%;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .apps-link-mark {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: var(--ow-control-height-40);
+    border-radius: var(--ow-radius-circle);
+    background: var(--ow-color-primary-container);
+    color: var(--ow-color-on-primary-container);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-18)/var(--ow-font-line-24) var(--ow-font-family-display);
+  }
+  .popover.apps .apps-group a.planned > :first-child {
+    filter: grayscale(1);
+    opacity: 0.55;
+  }
+  /* Pinnable side-panel tools listed in the Apps menu (e.g. Tasks): open panel, open full page, or pin to the top bar. */
+  .popover.apps .apps-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    border-radius: var(--ow-radius-24);
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 58%, transparent);
+    background: var(--ow-color-surface);
+  }
+  :root[data-theme="dark"] .popover.apps .apps-panels {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface) 90%, transparent);
+  }
+  .popover.apps .apps-panel-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    border-radius: var(--ow-radius-16);
+    padding-inline-end: 4px;
+  }
+  .popover.apps .apps-panel-row:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .popover.apps .apps-panel-open {
+    flex: 1;
+    min-width: 0;
+    min-height: var(--ow-control-height-40);
+    padding: 6px 12px;
+    border-radius: var(--ow-radius-16);
+    gap: 12px;
+    font-weight: var(--ow-font-weight-medium);
+  }
+  .popover.apps .apps-panel-open:hover {
+    background: transparent;
+  }
+  .popover.apps .apps-panel-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    flex: none;
+  }
+  .popover.apps .apps-panel-full,
+  .popover.apps .apps-panel-pin {
+    display: inline-grid;
+    place-items: center;
+    width: 32px;
+    min-height: var(--ow-control-height-32);
+    height: var(--ow-control-height-32);
+    padding: 0;
+    border-radius: var(--ow-radius-circle);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .popover.apps .apps-panel-pin.pinned {
+    color: var(--ow-color-primary);
+    background: var(--ow-color-primary-container);
+  }
 
-/* The account picture and its panel: identity, quick actions and grouped links on a single surface. */
-.avatar { display: grid; place-items: center; flex: none; border-radius: var(--ow-radius-circle); object-fit: cover; color: var(--ow-color-on-avatar); font-family: var(--ow-font-family-display); font-weight: var(--ow-font-weight-medium); line-height: 1; user-select: none; }
-/* The organization's own mark before the account (brand.ts): its logo within the height of a header's controls. */
-.account-brand { display: inline-flex; align-items: center; flex: none; min-width: 0; margin-inline: 8px 4px; }
-.account-brand-logo { display: block; max-width: 160px; max-height: var(--ow-control-height-40); object-fit: contain; }
-.account-brand-name { max-width: 200px; overflow: hidden; font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display); color: var(--ow-color-on-surface-variant); text-overflow: ellipsis; white-space: nowrap; }
-.account-brand-mark { display: none; width: 32px; height: var(--ow-control-height-32); object-fit: contain; }
-@media (max-width: 600px) {
-  .account-brand { margin-inline: 4px 0; }
-  .account-brand-logo, .account-brand-name { display: none; }
-  .account-brand-mark { display: block; }
-}
-.popover.account > .popover-trigger { width: 40px; height: var(--ow-control-height-40); padding: 4px; border-radius: var(--ow-radius-circle); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), border-color var(--ow-motion-duration-short) var(--ow-motion-easing), box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.popover.account > .popover-trigger:hover { background: var(--ow-color-state-hover-variant); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ow-color-primary) 28%, transparent); }
-.popover.account.open > .popover-trigger { background: var(--ow-color-state-active); box-shadow: 0 0 0 2px color-mix(in srgb, var(--ow-color-primary) 42%, transparent); }
-/* Named account pill (`Name + Avatar`), collapsing back to a bare avatar on narrow screens. */
-.popover.account.account-named > .popover-trigger { width: auto; max-width: 196px; gap: 8px; padding-block: 3px; padding-inline: 14px 3px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-pill); background: var(--ow-color-surface); color: var(--ow-color-on-surface); }
-:root[data-theme="dark"] .popover.account.account-named > .popover-trigger { border-color: color-mix(in srgb, var(--ow-color-on-surface) 18%, transparent); background: color-mix(in srgb, var(--ow-color-surface-tonal) 88%, transparent); }
-.popover.account.account-named > .popover-trigger:hover { background: var(--ow-color-surface-hover); border-color: color-mix(in srgb, var(--ow-color-primary) 48%, var(--ow-color-outline-variant)); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ow-color-primary) 20%, transparent); }
-.popover.account.account-named.open > .popover-trigger { background: color-mix(in srgb, var(--ow-color-primary) 10%, var(--ow-color-surface)); border-color: var(--ow-color-primary); box-shadow: 0 0 0 1px color-mix(in srgb, var(--ow-color-primary) 38%, transparent); }
-.account-trigger-name { min-width: 0; max-width: 132px; overflow: hidden; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-on-surface); text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 600px) {
-  .popover.account.account-named > .popover-trigger,
-  :root[data-theme="dark"] .popover.account.account-named > .popover-trigger { width: 40px; max-width: 40px; gap: 0; padding: 4px; border: 0; border-radius: var(--ow-radius-circle); background: transparent; }
-  .popover.account.account-named > .popover-trigger:hover,
-  :root[data-theme="dark"] .popover.account.account-named > .popover-trigger:hover { background: var(--ow-color-state-hover-variant); }
-  .popover.account.account-named.open > .popover-trigger,
-  :root[data-theme="dark"] .popover.account.account-named.open > .popover-trigger { background: var(--ow-color-state-active); }
-  .account-trigger-name { display: none; }
-}
-:root[data-form-factor="mobile"] .popover.account.account-named > .popover-trigger { width: 40px; max-width: 40px; gap: 0; padding: 4px; border: 0; border-radius: var(--ow-radius-circle); background: transparent; }
-:root[data-form-factor="mobile"] .popover.account.account-named > .popover-trigger:hover { background: var(--ow-color-state-hover-variant); }
-:root[data-form-factor="mobile"] .popover.account.account-named.open > .popover-trigger { background: var(--ow-color-state-active); }
-:root[data-form-factor="mobile"] .account-trigger-name { display: none; }
-/* Rich multi-line hover/focus tooltip under the top-right account trigger. */
-.account-tooltip { position: fixed; z-index: 1100; pointer-events: none; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; min-width: 184px; max-width: min(300px, calc(100vw - 16px)); padding: 8px 12px; border-radius: var(--ow-radius-8);
-  background: var(--ow-color-inverse-surface); color: var(--ow-color-on-inverse-surface); box-shadow: var(--ow-elevation-menu); text-align: start;
-  transition: opacity var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.account-tooltip-org { overflow: hidden; font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-display); color: var(--ow-color-on-inverse-surface); text-overflow: ellipsis; white-space: nowrap; }
-.account-tooltip-person { overflow: hidden; font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); color: color-mix(in srgb, var(--ow-color-on-inverse-surface) 92%, transparent); text-overflow: ellipsis; white-space: nowrap; }
-.account-tooltip-line { overflow: hidden; font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); color: color-mix(in srgb, var(--ow-color-on-inverse-surface) 76%, transparent); text-overflow: ellipsis; white-space: nowrap; }
-.popover.account .popover-items { box-sizing: border-box; max-height: min(var(--available-height), calc(100dvh - 16px)); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; width: 360px; max-width: calc(100vw - 16px); min-width: 0; padding: 8px;
-  border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 82%, transparent); border-radius: var(--ow-radius-24);
-  background: var(--ow-color-surface); box-shadow: var(--ow-elevation-popup); }
-:root[data-theme="dark"] .popover.account .popover-items { background: var(--ow-color-surface-tonal); }
-.account-panel { box-sizing: border-box; display: flex; flex-direction: column; min-width: 0; color: var(--ow-color-on-surface); font-family: var(--ow-font-family-display); }
-.account-person { position: relative; box-sizing: border-box; display: flex; align-items: center; gap: 12px; margin-block-end: 6px; padding: 14px; border-radius: var(--ow-radius-lg); background: color-mix(in srgb, var(--ow-color-primary) 6%, var(--ow-color-surface)); }
-:root[data-theme="dark"] .account-person { background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent); }
-.account-person > .avatar { outline: 2px solid var(--ow-color-surface); }
-.account-person-meta { flex: 1; display: grid; gap: 2px; min-width: 0; }
-.account-person-meta > :is(strong, span) { margin-inline-end: 32px; }
-.account-person-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; margin-top: 2px; }
-.account-person strong { overflow: hidden; font-weight: var(--ow-font-weight-medium); font-size: var(--ow-font-size-18); line-height: var(--ow-font-line-24); text-overflow: ellipsis; white-space: nowrap; }
-.account-person span:not(.avatar):not(.account-pill) { overflow: hidden; font-size: var(--ow-font-size-13); line-height: var(--ow-font-line-18, 18px); color: var(--ow-color-on-surface-variant); text-overflow: ellipsis; white-space: nowrap; }
-.account-person .account-person-details { margin-top: 2px; font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); color: var(--ow-color-on-surface-muted); white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
-.account-pill { flex: none; padding: 2px 8px; border-radius: var(--ow-radius-pill); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); font-size: var(--ow-font-size-11); font-weight: var(--ow-font-weight-medium); line-height: var(--ow-font-line-16); white-space: nowrap; }
-.popover.account .popover-items .account-close { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; justify-content: center; width: 32px; height: var(--ow-control-height-32); min-height: var(--ow-control-height-32); padding: 0; border-radius: var(--ow-radius-circle); color: var(--ow-color-on-surface-variant); }
-.account-person .account-organization { display: inline-flex; align-items: center; gap: 5px; }
-.account-quick { display: flex; flex-direction: column; }
-.account-setup-count { display: grid; place-items: center; min-width: var(--ow-control-height-18); height: var(--ow-control-height-18); border-radius: var(--ow-radius-pill); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-body); }
-.account-section, .account-footer { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ow-color-divider-soft); }
-.account-section-label { margin: 0 0 2px; padding-inline: 10px; font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display); color: var(--ow-color-on-surface-variant); }
-.account-card { display: flex; flex-direction: column; }
-.popover.account .popover-items .account-row { box-sizing: border-box; gap: 12px; min-height: var(--ow-control-height-40); padding: 6px 14px; border: 0; border-radius: var(--ow-radius-12); background: transparent;
-  font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-on-surface); white-space: normal; }
-.popover.account .popover-items .account-row:hover { background: var(--ow-color-state-hover); }
-@media (pointer: coarse), (max-width: 600px) {
-  .popover.account .popover-items :is(.account-row, .account-group .account-row) { min-height: var(--ow-control-height-44); }
-}
-.account-row > svg { flex: none; color: var(--ow-color-on-surface-variant); }
-.account-row-label { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-.account-row > .account-chevron { color: color-mix(in srgb, var(--ow-color-on-surface-variant) 70%, transparent); }
-.account-row:hover .account-chevron { color: var(--ow-color-on-surface-variant); }
-.account-app-mark { display: inline-grid; place-items: center; flex: none; overflow: hidden; border-radius: var(--ow-radius-circle); }
-.popover.account .popover-items .account-footer .account-row.destructive:hover { background: color-mix(in srgb, var(--ow-color-error) 10%, transparent); color: var(--ow-color-error); }
-.account-footer .account-row.destructive:hover > svg { color: inherit; }
-.account-note { margin: 12px 0 0; padding: 14px 16px; border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 62%, transparent); border-radius: var(--ow-radius-16); background: var(--ow-color-surface); font-size: var(--ow-font-size-13); line-height: var(--ow-font-line-20); color: var(--ow-color-on-surface-variant); }
-:root[data-theme="dark"] .account-note { border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); }
-.account-group { display: flex; flex-direction: column; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--ow-color-divider-soft); }
-.account-group h3 { margin: 0; padding: 6px 14px; font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-on-surface-variant); }
-.popover.account .popover-items .account-group .account-row { min-height: var(--ow-control-height-36); margin: 0; border: 0; border-radius: 0; background: transparent; font-weight: var(--ow-font-weight-regular); font-size: var(--ow-font-size-14); }
-.popover.account .popover-items .account-group .account-row:hover { background: var(--ow-color-state-hover); }
-.account-group .account-row.current { display: flex; align-items: center; gap: 12px; min-height: var(--ow-control-height-36); padding: 8px 14px; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.account-group .account-row.current svg { color: var(--ow-color-primary); }
-.account-invitation { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin-top: 12px; padding: 14px; border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 62%, transparent); border-radius: var(--ow-radius-16); background: var(--ow-color-surface); }
-:root[data-theme="dark"] .account-invitation { border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); }
-.account-invitation > svg { color: var(--ow-color-primary); }
-.account-invitation p { margin: 0; font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); white-space: normal; }
-.account-invitation div { display: flex; grid-column: 2; justify-content: flex-end; gap: 8px; }
-.popover.account .popover-items .account-invitation .account-text { width: auto; padding: 8px 16px; border-radius: var(--ow-radius-20); font-weight: var(--ow-font-weight-medium); color: var(--ow-color-primary); }
-.popover.account .popover-items .account-invitation .account-text.primary { background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
+  /* The account picture and its panel: identity, quick actions and grouped links on a single surface. */
+  .avatar {
+    display: grid;
+    place-items: center;
+    flex: none;
+    border-radius: var(--ow-radius-circle);
+    object-fit: cover;
+    color: var(--ow-color-on-avatar);
+    font-family: var(--ow-font-family-display);
+    font-weight: var(--ow-font-weight-medium);
+    line-height: 1;
+    user-select: none;
+  }
+  /* The organization's own mark before the account (brand.ts): its logo within the height of a header's controls. */
+  .account-brand {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    min-width: 0;
+    margin-inline: 8px 4px;
+  }
+  .account-brand-logo {
+    display: block;
+    max-width: 160px;
+    max-height: var(--ow-control-height-40);
+    object-fit: contain;
+  }
+  .account-brand-name {
+    max-width: 200px;
+    overflow: hidden;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface-variant);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-brand-mark {
+    display: none;
+    width: 32px;
+    height: var(--ow-control-height-32);
+    object-fit: contain;
+  }
+  @media (max-width: 600px) {
+    .account-brand {
+      margin-inline: 4px 0;
+    }
+    .account-brand-logo,
+    .account-brand-name {
+      display: none;
+    }
+    .account-brand-mark {
+      display: block;
+    }
+  }
+  .popover.account > .popover-trigger {
+    width: 40px;
+    height: var(--ow-control-height-40);
+    padding: 4px;
+    border-radius: var(--ow-radius-circle);
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .popover.account > .popover-trigger:hover {
+    background: var(--ow-color-state-hover-variant);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ow-color-primary) 28%, transparent);
+  }
+  .popover.account.open > .popover-trigger {
+    background: var(--ow-color-state-active);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--ow-color-primary) 42%, transparent);
+  }
+  /* Named account pill (`Name + Avatar`), collapsing back to a bare avatar on narrow screens. */
+  .popover.account.account-named > .popover-trigger {
+    width: auto;
+    max-width: 196px;
+    gap: 8px;
+    padding-block: 3px;
+    padding-inline: 14px 3px;
+    border: 1px solid var(--ow-color-outline-variant);
+    border-radius: var(--ow-radius-pill);
+    background: var(--ow-color-surface);
+    color: var(--ow-color-on-surface);
+  }
+  :root[data-theme="dark"] .popover.account.account-named > .popover-trigger {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 18%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface-tonal) 88%, transparent);
+  }
+  .popover.account.account-named > .popover-trigger:hover {
+    background: var(--ow-color-surface-hover);
+    border-color: color-mix(in srgb, var(--ow-color-primary) 48%, var(--ow-color-outline-variant));
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ow-color-primary) 20%, transparent);
+  }
+  .popover.account.account-named.open > .popover-trigger {
+    background: color-mix(in srgb, var(--ow-color-primary) 10%, var(--ow-color-surface));
+    border-color: var(--ow-color-primary);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ow-color-primary) 38%, transparent);
+  }
+  .account-trigger-name {
+    min-width: 0;
+    max-width: 132px;
+    overflow: hidden;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  @media (max-width: 600px) {
+    .popover.account.account-named > .popover-trigger,
+    :root[data-theme="dark"] .popover.account.account-named > .popover-trigger {
+      width: 40px;
+      max-width: 40px;
+      gap: 0;
+      padding: 4px;
+      border: 0;
+      border-radius: var(--ow-radius-circle);
+      background: transparent;
+    }
+    .popover.account.account-named > .popover-trigger:hover,
+    :root[data-theme="dark"] .popover.account.account-named > .popover-trigger:hover {
+      background: var(--ow-color-state-hover-variant);
+    }
+    .popover.account.account-named.open > .popover-trigger,
+    :root[data-theme="dark"] .popover.account.account-named.open > .popover-trigger {
+      background: var(--ow-color-state-active);
+    }
+    .account-trigger-name {
+      display: none;
+    }
+  }
+  :root[data-form-factor="mobile"] .popover.account.account-named > .popover-trigger {
+    width: 40px;
+    max-width: 40px;
+    gap: 0;
+    padding: 4px;
+    border: 0;
+    border-radius: var(--ow-radius-circle);
+    background: transparent;
+  }
+  :root[data-form-factor="mobile"] .popover.account.account-named > .popover-trigger:hover {
+    background: var(--ow-color-state-hover-variant);
+  }
+  :root[data-form-factor="mobile"] .popover.account.account-named.open > .popover-trigger {
+    background: var(--ow-color-state-active);
+  }
+  :root[data-form-factor="mobile"] .account-trigger-name {
+    display: none;
+  }
+  /* Rich multi-line hover/focus tooltip under the top-right account trigger. */
+  .account-tooltip {
+    position: fixed;
+    z-index: 1100;
+    pointer-events: none;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 184px;
+    max-width: min(300px, calc(100vw - 16px));
+    padding: 8px 12px;
+    border-radius: var(--ow-radius-8);
+    background: var(--ow-color-inverse-surface);
+    color: var(--ow-color-on-inverse-surface);
+    box-shadow: var(--ow-elevation-menu);
+    text-align: start;
+    transition: opacity var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .account-tooltip-org {
+    overflow: hidden;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-display);
+    color: var(--ow-color-on-inverse-surface);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-tooltip-person {
+    overflow: hidden;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    color: color-mix(in srgb, var(--ow-color-on-inverse-surface) 92%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-tooltip-line {
+    overflow: hidden;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    color: color-mix(in srgb, var(--ow-color-on-inverse-surface) 76%, transparent);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .popover.account .popover-items {
+    box-sizing: border-box;
+    max-height: min(var(--available-height), calc(100dvh - 16px));
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    width: 360px;
+    max-width: calc(100vw - 16px);
+    min-width: 0;
+    padding: 8px;
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 82%, transparent);
+    border-radius: var(--ow-radius-24);
+    background: var(--ow-color-surface);
+    box-shadow: var(--ow-elevation-popup);
+  }
+  :root[data-theme="dark"] .popover.account .popover-items {
+    background: var(--ow-color-surface-tonal);
+  }
+  .account-panel {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--ow-color-on-surface);
+    font-family: var(--ow-font-family-display);
+  }
+  .account-person {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-block-end: 6px;
+    padding: 14px;
+    border-radius: var(--ow-radius-lg);
+    background: color-mix(in srgb, var(--ow-color-primary) 6%, var(--ow-color-surface));
+  }
+  :root[data-theme="dark"] .account-person {
+    background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
+  }
+  .account-person > .avatar {
+    outline: 2px solid var(--ow-color-surface);
+  }
+  .account-person-meta {
+    flex: 1;
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+  .account-person-meta > :is(strong, span) {
+    margin-inline-end: 32px;
+  }
+  .account-person-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+    margin-top: 2px;
+  }
+  .account-person strong {
+    overflow: hidden;
+    font-weight: var(--ow-font-weight-medium);
+    font-size: var(--ow-font-size-18);
+    line-height: var(--ow-font-line-24);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-person span:not(.avatar):not(.account-pill) {
+    overflow: hidden;
+    font-size: var(--ow-font-size-13);
+    line-height: var(--ow-font-line-18, 18px);
+    color: var(--ow-color-on-surface-variant);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .account-person .account-person-details {
+    margin-top: 2px;
+    font-size: var(--ow-font-size-12);
+    line-height: var(--ow-font-line-16);
+    color: var(--ow-color-on-surface-muted);
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .account-pill {
+    flex: none;
+    padding: 2px 8px;
+    border-radius: var(--ow-radius-pill);
+    background: var(--ow-color-primary-container);
+    color: var(--ow-color-on-primary-container);
+    font-size: var(--ow-font-size-11);
+    font-weight: var(--ow-font-weight-medium);
+    line-height: var(--ow-font-line-16);
+    white-space: nowrap;
+  }
+  .popover.account .popover-items .account-close {
+    position: absolute;
+    inset-block-start: 10px;
+    inset-inline-end: 10px;
+    justify-content: center;
+    width: 32px;
+    height: var(--ow-control-height-32);
+    min-height: var(--ow-control-height-32);
+    padding: 0;
+    border-radius: var(--ow-radius-circle);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .account-person .account-organization {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .account-quick {
+    display: flex;
+    flex-direction: column;
+  }
+  .account-setup-count {
+    display: grid;
+    place-items: center;
+    min-width: var(--ow-control-height-18);
+    height: var(--ow-control-height-18);
+    border-radius: var(--ow-radius-pill);
+    background: var(--ow-color-primary-container);
+    color: var(--ow-color-on-primary-container);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-body);
+  }
+  .account-section,
+  .account-footer {
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ow-color-divider-soft);
+  }
+  .account-section-label {
+    margin: 0 0 2px;
+    padding-inline: 10px;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .account-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .popover.account .popover-items .account-row {
+    box-sizing: border-box;
+    gap: 12px;
+    min-height: var(--ow-control-height-40);
+    padding: 6px 14px;
+    border: 0;
+    border-radius: var(--ow-radius-12);
+    background: transparent;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface);
+    white-space: normal;
+  }
+  .popover.account .popover-items .account-row:hover {
+    background: var(--ow-color-state-hover);
+  }
+  @media (pointer: coarse), (max-width: 600px) {
+    .popover.account .popover-items :is(.account-row, .account-group .account-row) {
+      min-height: var(--ow-control-height-44);
+    }
+  }
+  .account-row > svg {
+    flex: none;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .account-row-label {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .account-row > .account-chevron {
+    color: color-mix(in srgb, var(--ow-color-on-surface-variant) 70%, transparent);
+  }
+  .account-row:hover .account-chevron {
+    color: var(--ow-color-on-surface-variant);
+  }
+  .account-app-mark {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    overflow: hidden;
+    border-radius: var(--ow-radius-circle);
+  }
+  .popover.account .popover-items .account-footer .account-row.destructive:hover {
+    background: color-mix(in srgb, var(--ow-color-error) 10%, transparent);
+    color: var(--ow-color-error);
+  }
+  .account-footer .account-row.destructive:hover > svg {
+    color: inherit;
+  }
+  .account-note {
+    margin: 12px 0 0;
+    padding: 14px 16px;
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 62%, transparent);
+    border-radius: var(--ow-radius-16);
+    background: var(--ow-color-surface);
+    font-size: var(--ow-font-size-13);
+    line-height: var(--ow-font-line-20);
+    color: var(--ow-color-on-surface-variant);
+  }
+  :root[data-theme="dark"] .account-note {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
+  }
+  .account-group {
+    display: flex;
+    flex-direction: column;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--ow-color-divider-soft);
+  }
+  .account-group h3 {
+    margin: 0;
+    padding: 6px 14px;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .popover.account .popover-items .account-group .account-row {
+    min-height: var(--ow-control-height-36);
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-weight: var(--ow-font-weight-regular);
+    font-size: var(--ow-font-size-14);
+  }
+  .popover.account .popover-items .account-group .account-row:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .account-group .account-row.current {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ow-control-height-36);
+    padding: 8px 14px;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+  }
+  .account-group .account-row.current svg {
+    color: var(--ow-color-primary);
+  }
+  .account-invitation {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    margin-top: 12px;
+    padding: 14px;
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 62%, transparent);
+    border-radius: var(--ow-radius-16);
+    background: var(--ow-color-surface);
+  }
+  :root[data-theme="dark"] .account-invitation {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
+  }
+  .account-invitation > svg {
+    color: var(--ow-color-primary);
+  }
+  .account-invitation p {
+    margin: 0;
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+    white-space: normal;
+  }
+  .account-invitation div {
+    display: flex;
+    grid-column: 2;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .popover.account .popover-items .account-invitation .account-text {
+    width: auto;
+    padding: 8px 16px;
+    border-radius: var(--ow-radius-20);
+    font-weight: var(--ow-font-weight-medium);
+    color: var(--ow-color-primary);
+  }
+  .popover.account .popover-items .account-invitation .account-text.primary {
+    background: var(--ow-color-primary);
+    color: var(--ow-color-on-primary);
+  }
 
-/* Persistent left-navigation shell for personal configuration pages (AccountShell.tsx). */
-.ac-shell { display: flex; flex-direction: column; min-height: var(--ow-frame-height, 100dvh); background: var(--ow-color-page); }
-.ac-body { display: flex; flex: 1; min-width: 0; min-height: 0; }
-.ac-rail { width: 260px; flex: none; border-inline-end: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 62%, transparent); background: var(--ow-color-surface); }
-:root[data-theme="dark"] .ac-rail { border-inline-end-color: color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent); }
-.ac-nav { position: sticky; top: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; max-height: calc(var(--ow-frame-height, 100dvh) - 64px); overflow-y: auto; padding: 12px 12px 24px; }
-.ac-nav-head { display: flex; align-items: center; gap: 12px; padding: 8px 12px 14px; margin-bottom: 4px; border-bottom: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 55%, transparent); }
-.ac-nav-head > div { display: grid; gap: 1px; min-width: 0; }
-.ac-nav-head strong { overflow: hidden; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-on-surface); text-overflow: ellipsis; white-space: nowrap; }
-.ac-nav-head span:not(.avatar) { overflow: hidden; font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display); color: var(--ow-color-on-surface-variant); text-overflow: ellipsis; white-space: nowrap; }
-.ac-nav-section { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
-.ac-nav .ac-nav-label { margin: 0 0 4px; padding-inline: 12px; font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-display); letter-spacing: .04em; text-transform: uppercase; color: var(--ow-color-on-surface-variant); }
-.ac-nav .ac-nav-link { box-sizing: border-box; display: flex; align-items: center; gap: 12px; min-height: var(--ow-control-height-40); padding: 6px 12px; border-radius: var(--ow-radius-pill); color: var(--ow-color-on-surface); text-decoration: none;
-  font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.ac-nav-link > svg { flex: none; color: var(--ow-color-on-surface-variant); }
-.ac-nav-link > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ac-nav-link:hover { background: var(--ow-color-state-hover); }
-.ac-nav-link[aria-current="page"] { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.ac-nav-link[aria-current="page"] svg { color: var(--ow-color-on-primary-container); }
-.ac-nav-foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 55%, transparent); }
-.ac-content { flex: 1; min-width: 0; }
-.ac-drawer-toggle { display: none; }
-.ac-drawer .ac-nav { position: static; max-height: none; padding: 8px 12px 24px; }
-@media (max-width: 960px) {
-  .ac-rail { display: none; }
-  .ac-drawer-toggle { display: inline-grid; }
-}
-:root[data-form-factor="mobile"] .ac-rail { display: none; }
-:root[data-form-factor="mobile"] .ac-drawer-toggle { display: inline-grid; }
+  /* Persistent left-navigation shell for personal configuration pages (AccountShell.tsx). */
+  .ac-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: var(--ow-frame-height, 100dvh);
+    background: var(--ow-color-page);
+  }
+  .ac-body {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+  .ac-rail {
+    width: 260px;
+    flex: none;
+    border-inline-end: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 62%, transparent);
+    background: var(--ow-color-surface);
+  }
+  :root[data-theme="dark"] .ac-rail {
+    border-inline-end-color: color-mix(in srgb, var(--ow-color-on-surface) 10%, transparent);
+  }
+  .ac-nav {
+    position: sticky;
+    top: 0;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    max-height: calc(var(--ow-frame-height, 100dvh) - 64px);
+    overflow-y: auto;
+    padding: 12px 12px 24px;
+  }
+  .ac-nav-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px 14px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 55%, transparent);
+  }
+  .ac-nav-head > div {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+  }
+  .ac-nav-head strong {
+    overflow: hidden;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ac-nav-head span:not(.avatar) {
+    overflow: hidden;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface-variant);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ac-nav-section {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 10px;
+  }
+  .ac-nav .ac-nav-label {
+    margin: 0 0 4px;
+    padding-inline: 12px;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-display);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .ac-nav .ac-nav-link {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--ow-control-height-40);
+    padding: 6px 12px;
+    border-radius: var(--ow-radius-pill);
+    color: var(--ow-color-on-surface);
+    text-decoration: none;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .ac-nav-link > svg {
+    flex: none;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .ac-nav-link > span {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ac-nav-link:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .ac-nav-link[aria-current="page"] {
+    background: var(--ow-color-primary-container);
+    color: var(--ow-color-on-primary-container);
+  }
+  .ac-nav-link[aria-current="page"] svg {
+    color: var(--ow-color-on-primary-container);
+  }
+  .ac-nav-foot {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 55%, transparent);
+  }
+  .ac-content {
+    flex: 1;
+    min-width: 0;
+  }
+  .ac-drawer-toggle {
+    display: none;
+  }
+  .ac-drawer .ac-nav {
+    position: static;
+    max-height: none;
+    padding: 8px 12px 24px;
+  }
+  @media (max-width: 960px) {
+    .ac-rail {
+      display: none;
+    }
+    .ac-drawer-toggle {
+      display: inline-grid;
+    }
+  }
+  :root[data-form-factor="mobile"] .ac-rail {
+    display: none;
+  }
+  :root[data-form-factor="mobile"] .ac-drawer-toggle {
+    display: inline-grid;
+  }
 
-/* The sign-in page: architectural atmospheric backdrop; split-stage on desktop for SignInCard (.sign-in-staged), two-column card for consent and no-organization screens. */
-.sign-in { position: relative; isolation: isolate; display: grid; align-content: center; justify-items: center; box-sizing: border-box; min-height: 100dvh; padding: 32px 24px; background: var(--ow-color-page); color: var(--ow-color-on-surface); font-family: var(--ow-font-family-display); overflow-x: clip; }
-:root[data-theme="dark"] .sign-in { background: var(--ow-color-surface-container-lowest); }
-.sign-in * { box-sizing: border-box; }
-.sign-in-shell { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 460px); align-items: center; gap: 56px; width: min(1080px, 100%); }
-.sign-in-showcase { display: grid; gap: 20px; align-content: center; min-width: 0; }
-.sign-in-brand { display: inline-flex; align-items: center; gap: 12px; }
-.sign-in-brand-name { min-width: 0; overflow-wrap: anywhere; font: var(--ow-font-weight-medium) var(--ow-font-size-20)/var(--ow-font-line-28) var(--ow-font-family-display); letter-spacing: -0.015em; color: var(--ow-color-on-surface); }
-.sign-in-tagline { margin: 0; max-width: 44ch; font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-28) var(--ow-font-family-display); letter-spacing: -0.01em; color: var(--ow-color-on-surface-variant); }
-.sign-in-stage { width: 100%; }
-.sign-in-pillars { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.sign-in-pillars li { padding: 6px 12px; border-radius: var(--ow-radius-pill); border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 80%, transparent);
-  background: color-mix(in srgb, var(--ow-color-surface) 76%, transparent); backdrop-filter: blur(12px);
-  font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); color: var(--ow-color-on-surface-variant); }
-:root[data-theme="dark"] .sign-in-pillars li { border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent); background: color-mix(in srgb, var(--ow-color-surface) 64%, transparent); }
+  /* The sign-in page: architectural atmospheric backdrop; split-stage on desktop for SignInCard (.sign-in-staged), two-column card for consent and no-organization screens. */
+  .sign-in {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: 32px 24px;
+    background: var(--ow-color-page);
+    color: var(--ow-color-on-surface);
+    font-family: var(--ow-font-family-display);
+    overflow-x: clip;
+  }
+  :root[data-theme="dark"] .sign-in {
+    background: var(--ow-color-surface-container-lowest);
+  }
+  .sign-in * {
+    box-sizing: border-box;
+  }
+  .sign-in-shell {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 460px);
+    align-items: center;
+    gap: 56px;
+    width: min(1080px, 100%);
+  }
+  .sign-in-showcase {
+    display: grid;
+    gap: 20px;
+    align-content: center;
+    min-width: 0;
+  }
+  .sign-in-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .sign-in-brand-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-20)/var(--ow-font-line-28) var(--ow-font-family-display);
+    letter-spacing: -0.015em;
+    color: var(--ow-color-on-surface);
+  }
+  .sign-in-tagline {
+    margin: 0;
+    max-width: 44ch;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-18)/var(--ow-font-line-28) var(--ow-font-family-display);
+    letter-spacing: -0.01em;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .sign-in-stage {
+    width: 100%;
+  }
+  .sign-in-pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sign-in-pillars li {
+    padding: 6px 12px;
+    border-radius: var(--ow-radius-pill);
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 80%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface) 76%, transparent);
+    backdrop-filter: blur(12px);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    color: var(--ow-color-on-surface-variant);
+  }
+  :root[data-theme="dark"] .sign-in-pillars li {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent);
+    background: color-mix(in srgb, var(--ow-color-surface) 64%, transparent);
+  }
 
-.sign-in-card { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; column-gap: 48px; width: min(1040px, 100%); min-height: 384px; padding: 36px; border-radius: var(--ow-radius-28);
-  border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 78%, transparent); background: var(--ow-color-surface); box-shadow: var(--ow-elevation-dialog); }
-:root[data-theme="dark"] .sign-in-card { border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent); }
-.sign-in-staged .sign-in-card { grid-template-columns: minmax(0, 1fr); row-gap: 24px; width: 100%; min-height: 0; padding: 40px 36px; }
-.sign-in-head { display: grid; gap: 10px; justify-items: start; }
-.sign-in-staged .sign-in-head > .product-icon { display: none; }
-.sign-in-card h1 { margin: 24px 0 0; font-weight: var(--ow-font-weight-regular); font-size: var(--ow-font-size-36); line-height: var(--ow-control-height-44); letter-spacing: -0.02em; }
-.sign-in-staged .sign-in-card h1 { margin: 0; font-size: var(--ow-font-size-30); line-height: var(--ow-font-line-36); }
-.sign-in-card h1 + p { margin: 16px 0 0; font-size: var(--ow-font-size-16); line-height: var(--ow-control-height-24); }
-.sign-in-staged .sign-in-card .sign-in-lead { margin: 0; font-size: var(--ow-font-size-15); line-height: var(--ow-font-line-22); color: var(--ow-color-on-surface-variant); }
-.sign-in-ways { display: flex; flex-direction: column; justify-content: center; gap: 12px; }
-.sign-in-ways p { margin: 0; font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); color: var(--ow-color-on-surface-variant); }
-.sign-in-ways a { display: flex; align-items: center; justify-content: center; min-height: var(--ow-control-height-40); padding: 8px 24px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-20); font-weight: var(--ow-font-weight-medium); font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); color: var(--ow-color-primary); text-align: center; text-decoration: none; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), border-color var(--ow-motion-duration-short) var(--ow-motion-easing), box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.sign-in-ways a:hover { background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent); }
-.sign-in-ways a:first-of-type { border-color: var(--ow-color-primary); background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
-.sign-in-ways a:first-of-type:hover { background: color-mix(in srgb, var(--ow-color-primary) 92%, var(--ow-color-primary-shade)); box-shadow: var(--ow-elevation-control); }
-.sign-in-ways a:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: 2px; }
-.sign-in-ways .sign-in-error { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 4px; color: var(--ow-color-error); }
-.sign-in-error svg { flex: none; margin-top: 2px; }
-/* Who signed in, as Google's password step shows the account: a chip 32px high. */
-.sign-in-person { display: flex; align-items: center; gap: 8px; margin: 24px 0 0; padding-block: 3px; padding-inline: 3px 12px; width: fit-content; max-width: 100%; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-16); font-weight: var(--ow-font-weight-medium); font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); overflow-wrap: anywhere; }
-.sign-in-staged .sign-in-person { margin: 4px 0 0; }
-.sign-in-ways h2 { margin: 0; font-weight: var(--ow-font-weight-medium); font-size: var(--ow-font-size-16); line-height: var(--ow-control-height-24); }
-.sign-in-invitation { display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-16); }
-.sign-in-invitation > svg { color: var(--ow-color-primary); }
-.sign-in-invitation p { color: var(--ow-color-on-surface); }
-.sign-in-ways button { min-height: var(--ow-control-height-40); padding: 8px 24px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-20); background: transparent; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-primary); cursor: pointer; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), border-color var(--ow-motion-duration-short) var(--ow-motion-easing), box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.sign-in-ways button:hover { background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent); }
-.sign-in-ways button.primary { border-color: var(--ow-color-primary); background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
-.sign-in-ways button.primary:hover:not(:disabled) { background: color-mix(in srgb, var(--ow-color-primary) 92%, var(--ow-color-primary-shade)); box-shadow: var(--ow-elevation-control); }
-.sign-in-ways button:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: 2px; }
-.sign-in-ways .sign-in-out { align-self: flex-start; }
-/*
+  .sign-in-card {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+    width: min(1040px, 100%);
+    min-height: 384px;
+    padding: 36px;
+    border-radius: var(--ow-radius-28);
+    border: 1px solid color-mix(in srgb, var(--ow-color-outline-variant) 78%, transparent);
+    background: var(--ow-color-surface);
+    box-shadow: var(--ow-elevation-dialog);
+  }
+  :root[data-theme="dark"] .sign-in-card {
+    border-color: color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent);
+  }
+  .sign-in-staged .sign-in-card {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+    width: 100%;
+    min-height: 0;
+    padding: 40px 36px;
+  }
+  .sign-in-head {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+  }
+  .sign-in-staged .sign-in-head > .product-icon {
+    display: none;
+  }
+  .sign-in-card h1 {
+    margin: 24px 0 0;
+    font-weight: var(--ow-font-weight-regular);
+    font-size: var(--ow-font-size-36);
+    line-height: var(--ow-control-height-44);
+    letter-spacing: -0.02em;
+  }
+  .sign-in-staged .sign-in-card h1 {
+    margin: 0;
+    font-size: var(--ow-font-size-30);
+    line-height: var(--ow-font-line-36);
+  }
+  .sign-in-card h1 + p {
+    margin: 16px 0 0;
+    font-size: var(--ow-font-size-16);
+    line-height: var(--ow-control-height-24);
+  }
+  .sign-in-staged .sign-in-card .sign-in-lead {
+    margin: 0;
+    font-size: var(--ow-font-size-15);
+    line-height: var(--ow-font-line-22);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .sign-in-ways {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+  .sign-in-ways p {
+    margin: 0;
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .sign-in-ways a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--ow-control-height-40);
+    padding: 8px 24px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-20);
+    font-weight: var(--ow-font-weight-medium);
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+    color: var(--ow-color-primary);
+    text-align: center;
+    text-decoration: none;
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .sign-in-ways a:hover {
+    background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
+  }
+  .sign-in-ways a:first-of-type {
+    border-color: var(--ow-color-primary);
+    background: var(--ow-color-primary);
+    color: var(--ow-color-on-primary);
+  }
+  .sign-in-ways a:first-of-type:hover {
+    background: color-mix(in srgb, var(--ow-color-primary) 92%, var(--ow-color-primary-shade));
+    box-shadow: var(--ow-elevation-control);
+  }
+  .sign-in-ways a:focus-visible {
+    outline: 2px solid var(--ow-color-primary);
+    outline-offset: 2px;
+  }
+  .sign-in-ways .sign-in-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 4px;
+    color: var(--ow-color-error);
+  }
+  .sign-in-error svg {
+    flex: none;
+    margin-top: 2px;
+  }
+  /* Who signed in, as Google's password step shows the account: a chip 32px high. */
+  .sign-in-person {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 0;
+    padding-block: 3px;
+    padding-inline: 3px 12px;
+    width: fit-content;
+    max-width: 100%;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-16);
+    font-weight: var(--ow-font-weight-medium);
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+    overflow-wrap: anywhere;
+  }
+  .sign-in-staged .sign-in-person {
+    margin: 4px 0 0;
+  }
+  .sign-in-ways h2 {
+    margin: 0;
+    font-weight: var(--ow-font-weight-medium);
+    font-size: var(--ow-font-size-16);
+    line-height: var(--ow-control-height-24);
+  }
+  .sign-in-invitation {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-16);
+  }
+  .sign-in-invitation > svg {
+    color: var(--ow-color-primary);
+  }
+  .sign-in-invitation p {
+    color: var(--ow-color-on-surface);
+  }
+  .sign-in-ways button {
+    min-height: var(--ow-control-height-40);
+    padding: 8px 24px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-20);
+    background: transparent;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-primary);
+    cursor: pointer;
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      box-shadow var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .sign-in-ways button:hover {
+    background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
+  }
+  .sign-in-ways button.primary {
+    border-color: var(--ow-color-primary);
+    background: var(--ow-color-primary);
+    color: var(--ow-color-on-primary);
+  }
+  .sign-in-ways button.primary:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ow-color-primary) 92%, var(--ow-color-primary-shade));
+    box-shadow: var(--ow-elevation-control);
+  }
+  .sign-in-ways button:focus-visible {
+    outline: 2px solid var(--ow-color-primary);
+    outline-offset: 2px;
+  }
+  .sign-in-ways .sign-in-out {
+    align-self: flex-start;
+  }
+  /*
  * The steps of accounts of the workspace's own (K7), after Google's password step (docs/ui/sign-in.md): an outlined
  * field 52px high with radius 4px, 16px/24px and padding 12px 14px; text buttons 14px/20px/500 in the primary color;
  * the account as a chip 32px high with radius 16px; Next filled at the end of the row.
  */
-.sign-in-ways.own, .sign-in-card.own .sign-in-ways { justify-content: flex-start; padding-top: 24px; }
-.sign-in-staged .sign-in-card.own .sign-in-ways { padding-top: 0; }
-.sign-in-field { display: grid; gap: 4px; font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); color: var(--ow-color-on-surface-variant); }
-.sign-in-field input { box-sizing: border-box; width: 100%; height: var(--ow-control-height-52); padding: 12px 14px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); background: color-mix(in srgb, var(--ow-color-surface) 76%, transparent); font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-control-height-24) var(--ow-font-family-display); color: var(--ow-color-on-surface); transition: border-color var(--ow-motion-duration-short) var(--ow-motion-easing), background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.sign-in-field input:focus { outline: 2px solid var(--ow-color-primary); outline-offset: -2px; border-color: transparent; background: var(--ow-color-surface); box-shadow: none; }
-.sign-in-field small { font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
-.ow-checkbox { position: relative; display: inline-grid; flex: none; place-items: center; inline-size: var(--ow-control-height-18); block-size: var(--ow-control-height-18); }
-.ow-checkbox input { appearance: none; box-sizing: border-box; width: 100%; height: 100%; margin: 0; border: 2px solid var(--ow-color-on-surface-variant); border-radius: var(--ow-radius-2); background: var(--ow-color-surface); cursor: pointer; }
-.ow-checkbox input::after { display: none; }
-.ow-checkbox input:is(:checked, :indeterminate) { background: var(--ow-color-primary); border-color: var(--ow-color-primary); }
-.ow-checkbox input:focus-visible { outline: 2px solid var(--ow-color-primary); outline-offset: 2px; }
-.ow-checkbox input:disabled { opacity: .6; cursor: default; }
-.ow-checkbox svg { position: absolute; pointer-events: none; color: var(--ow-color-on-primary); visibility: hidden; }
-.ow-checkbox input:is(:checked, :indeterminate) + svg { visibility: visible; }
-@media (forced-colors: active) {
-  .ow-checkbox input { appearance: auto; }
-  .ow-checkbox svg { display: none; }
-}
-.sign-in-check { display: flex; align-items: center; gap: 12px; font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); }
-.sign-in-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.sign-in-actions .primary { margin-inline-start: auto; }
-.sign-in-ways button.sign-in-text { padding: 8px 12px; border: 0; background: transparent; color: var(--ow-color-primary); }
-.sign-in-ways button:disabled { opacity: .6; cursor: default; }
-.sign-in-or { text-align: center; }
-.sign-in-chip { padding-inline: 12px; }
-/* Beside the workspace's own Next, the provider's button is the other way, outlined. */
-.sign-in-card.own .sign-in-ways a:first-of-type { border-color: var(--ow-color-outline); background: transparent; color: var(--ow-color-primary); }
+  .sign-in-ways.own,
+  .sign-in-card.own .sign-in-ways {
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+  .sign-in-staged .sign-in-card.own .sign-in-ways {
+    padding-top: 0;
+  }
+  .sign-in-field {
+    display: grid;
+    gap: 4px;
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .sign-in-field input {
+    box-sizing: border-box;
+    width: 100%;
+    height: var(--ow-control-height-52);
+    padding: 12px 14px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-4);
+    background: color-mix(in srgb, var(--ow-color-surface) 76%, transparent);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-control-height-24) var(--ow-font-family-display);
+    color: var(--ow-color-on-surface);
+    transition:
+      border-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .sign-in-field input:focus {
+    outline: 2px solid var(--ow-color-primary);
+    outline-offset: -2px;
+    border-color: transparent;
+    background: var(--ow-color-surface);
+    box-shadow: none;
+  }
+  .sign-in-field small {
+    font-size: var(--ow-font-size-12);
+    line-height: var(--ow-font-line-16);
+  }
+  .ow-checkbox {
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    inline-size: var(--ow-control-height-18);
+    block-size: var(--ow-control-height-18);
+  }
+  .ow-checkbox input {
+    appearance: none;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border: 2px solid var(--ow-color-on-surface-variant);
+    border-radius: var(--ow-radius-2);
+    background: var(--ow-color-surface);
+    cursor: pointer;
+  }
+  .ow-checkbox input::after {
+    display: none;
+  }
+  .ow-checkbox input:is(:checked, :indeterminate) {
+    background: var(--ow-color-primary);
+    border-color: var(--ow-color-primary);
+  }
+  .ow-checkbox input:focus-visible {
+    outline: 2px solid var(--ow-color-primary);
+    outline-offset: 2px;
+  }
+  .ow-checkbox input:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .ow-checkbox svg {
+    position: absolute;
+    pointer-events: none;
+    color: var(--ow-color-on-primary);
+    visibility: hidden;
+  }
+  .ow-checkbox input:is(:checked, :indeterminate) + svg {
+    visibility: visible;
+  }
+  @media (forced-colors: active) {
+    .ow-checkbox input {
+      appearance: auto;
+    }
+    .ow-checkbox svg {
+      display: none;
+    }
+  }
+  .sign-in-check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+  }
+  .sign-in-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .sign-in-actions .primary {
+    margin-inline-start: auto;
+  }
+  .sign-in-ways button.sign-in-text {
+    padding: 8px 12px;
+    border: 0;
+    background: transparent;
+    color: var(--ow-color-primary);
+  }
+  .sign-in-ways button:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  .sign-in-or {
+    text-align: center;
+  }
+  .sign-in-chip {
+    padding-inline: 12px;
+  }
+  /* Beside the workspace's own Next, the provider's button is the other way, outlined. */
+  .sign-in-card.own .sign-in-ways a:first-of-type {
+    border-color: var(--ow-color-outline);
+    background: transparent;
+    color: var(--ow-color-primary);
+  }
 
-.sign-in-foot { position: relative; z-index: 1; display: flex; width: min(1080px, 100%); padding: 16px 20px 0; }
-.sign-in-foot .ow-ui-select { width: auto; max-width: 100%; }
-@media (max-width: 840px) {
-  .sign-in { align-content: start; padding: 24px 16px; }
-  .sign-in-shell { grid-template-columns: minmax(0, 1fr); gap: 20px; width: min(520px, 100%); }
-  .sign-in-showcase { gap: 8px; }
-  .sign-in-tagline { font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
-  .sign-in-stage, .sign-in-pillars { display: none; }
-  .sign-in-staged .sign-in-head > .product-icon { display: inline-grid; }
-  .sign-in-staged .sign-in-card { padding: 28px 20px; border-radius: var(--ow-radius-20); }
-  .sign-in-foot { width: min(520px, 100%); padding: 12px 4px 0; }
-}
-@media (max-width: 600px) {
-  .sign-in:not(.sign-in-staged) { align-content: start; justify-items: stretch; padding: 0; background: var(--ow-color-surface); }
-  .sign-in:not(.sign-in-staged) .sign-in-card { grid-template-columns: 1fr; row-gap: 32px; min-height: 0; padding: 24px; border: 0; border-radius: 0; box-shadow: none; }
-  .sign-in:not(.sign-in-staged) .sign-in-foot { padding: 0 24px 24px; }
-}
+  .sign-in-foot {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    width: min(1080px, 100%);
+    padding: 16px 20px 0;
+  }
+  .sign-in-foot .ow-ui-select {
+    width: auto;
+    max-width: 100%;
+  }
+  @media (max-width: 840px) {
+    .sign-in {
+      align-content: start;
+      padding: 24px 16px;
+    }
+    .sign-in-shell {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px;
+      width: min(520px, 100%);
+    }
+    .sign-in-showcase {
+      gap: 8px;
+    }
+    .sign-in-tagline {
+      font-size: var(--ow-font-size-14);
+      line-height: var(--ow-font-line-20);
+    }
+    .sign-in-stage,
+    .sign-in-pillars {
+      display: none;
+    }
+    .sign-in-staged .sign-in-head > .product-icon {
+      display: inline-grid;
+    }
+    .sign-in-staged .sign-in-card {
+      padding: 28px 20px;
+      border-radius: var(--ow-radius-20);
+    }
+    .sign-in-foot {
+      width: min(520px, 100%);
+      padding: 12px 4px 0;
+    }
+  }
+  @media (max-width: 600px) {
+    .sign-in:not(.sign-in-staged) {
+      align-content: start;
+      justify-items: stretch;
+      padding: 0;
+      background: var(--ow-color-surface);
+    }
+    .sign-in:not(.sign-in-staged) .sign-in-card {
+      grid-template-columns: 1fr;
+      row-gap: 32px;
+      min-height: 0;
+      padding: 24px;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .sign-in:not(.sign-in-staged) .sign-in-foot {
+      padding: 0 24px 24px;
+    }
+  }
 
-/* Snackbar */
-.toast { position: fixed; z-index: 12; inset-inline-start: 24px; bottom: 24px; display: flex; align-items: center; gap: 8px; min-height: var(--ow-control-height-48); padding: 0 16px; border-radius: var(--ow-radius-4); background: var(--ow-color-inverse-surface); color: var(--ow-color-on-inverse-surface); font-size: var(--ow-font-size-14); box-shadow: var(--ow-elevation-menu); }
+  /* Snackbar */
+  .toast {
+    position: fixed;
+    z-index: 12;
+    inset-inline-start: 24px;
+    bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ow-control-height-48);
+    padding: 0 16px;
+    border-radius: var(--ow-radius-4);
+    background: var(--ow-color-inverse-surface);
+    color: var(--ow-color-on-inverse-surface);
+    font-size: var(--ow-font-size-14);
+    box-shadow: var(--ow-elevation-menu);
+  }
 
-/*
+  /*
  * Dialogs, measured on Google Drive's "New folder" dialog: 405px wide, 28px corners, 24px padding, a 24px
  * title, a 56px outlined field and text buttons over a 32% scrim.
  */
-.app-dialog { position: fixed; top: 50%; left: 50%; /* physical: centred with translate */ z-index: 101; translate: -50% -50%; box-sizing: border-box; overflow: auto; border: 0; border-radius: var(--ow-radius-xl); background: var(--ow-color-surface); color: var(--ow-color-on-surface); font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); box-shadow: var(--ow-elevation-dialog); }
-:root[data-theme="dark"] .app-dialog { border: 1px solid var(--ow-color-divider-soft); }
-:where(.app-dialog) { width: min(405px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 24px; }
-.app-dialog-backdrop { position: fixed; inset: 0; z-index: 100; background: var(--ow-color-scrim); }
-.app-dialog * { box-sizing: border-box; }
-.app-dialog h2 { margin: 0 0 16px; font: var(--ow-font-weight-regular) var(--ow-font-size-24)/var(--ow-font-line-32) var(--ow-font-family-display); letter-spacing: 0; color: var(--ow-color-on-surface); overflow: hidden; text-overflow: ellipsis; }
-.app-dialog p { margin: 0; color: var(--ow-color-on-surface-variant); overflow-wrap: anywhere; }
-.app-dialog p strong { font-weight: var(--ow-font-weight-medium); color: var(--ow-color-on-surface); }
-.app-dialog a:not(.ow-ui-btn) { color: var(--ow-color-primary); }
-:where(.app-dialog label) { display: grid; gap: 6px; color: var(--ow-color-on-surface-variant); }
-:where(.app-dialog label:has(> input:is([type="checkbox"], [type="radio"]))) { display: flex; align-items: flex-start; gap: 10px; color: var(--ow-color-on-surface); }
-:where(.app-dialog label:has(> input:is([type="checkbox"], [type="radio"])) > input:is([type="checkbox"], [type="radio"])) { margin-block-start: 1px; }
-:where(.app-dialog :is(input:not([class*="univer-"]):not(body [class*="univer-"] *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]), select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size]))) { width: 100%; height: var(--ow-control-height-56); padding-inline: 16px; font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display); }
-:where(.app-dialog select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])) { padding-inline-end: 40px; }
-@supports (appearance: base-select) {
-  :where(.app-dialog select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])) { padding-inline-end: 12px; }
-}
-.app-dialog :is(input:not([class*="univer-"]):not(body [class*="univer-"] *):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]), textarea:not([class*="univer-"]):not(body [class*="univer-"] *), select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])):focus-visible { outline: 2px solid transparent; outline-offset: -2px; }
-.app-dialog .error { margin-top: 12px; }
-.dialog-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--ow-control-gap-inline); margin-top: 20px; }
-.text-button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: var(--ow-control-height-default); margin: 0; padding: 0 12px; border: 0; border-radius: var(--ow-radius-20); background: transparent; font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); color: var(--ow-color-primary); white-space: nowrap; cursor: pointer; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.text-button:hover:not(:disabled) { background: var(--ow-color-primary-hover); }
-.text-button:disabled { color: var(--ow-color-on-surface-disabled); cursor: default; }
-.text-button:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.move-place { display: flex; align-items: center; gap: 4px; min-height: var(--ow-control-height-40); margin: -4px 0 4px; }
-.move-place button { display: grid; place-items: center; width: 40px; height: var(--ow-control-height-40); margin-inline-start: -10px; border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; }
-.move-place button:hover, .move-list button:hover { background: var(--ow-color-state-hover); }
-.move-place strong { font-weight: var(--ow-font-weight-medium); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.move-list { height: 216px; margin: 0 -8px; border-block: 1px solid var(--ow-color-divider); overflow-y: auto; }
-.move-list button { display: flex; align-items: center; gap: 16px; width: 100%; height: var(--ow-control-height-40); padding-block: 0; padding-inline: 16px 12px; border: 0; background: transparent; font: inherit; color: var(--ow-color-on-surface); text-align: start; cursor: pointer; }
-.move-list button svg { flex: 0 0 auto; color: var(--ow-color-on-surface-variant); }
-.move-list button span { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.move-list p { padding: 32px 16px; text-align: center; }
-.dr-details dl { display: grid; grid-template-columns: auto 1fr; gap: 10px 24px; margin: 0; }
-.dr-details dt { color: var(--ow-color-on-surface-variant); }
-.dr-details dd { margin: 0; overflow-wrap: anywhere; }
-
-/* An app asking for access to the account (Consent.tsx): Google's consent screen on the sign-in card. */
-.consent .sign-in-ways { justify-content: flex-start; padding-top: 24px; }
-.consent-scopes { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--ow-color-outline-variant); }
-.consent-scopes li { display: flex; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--ow-color-outline-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); }
-.consent-scopes svg { flex: none; color: var(--ow-color-primary); }
-.sign-in-ways .consent-note { font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
-.consent-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: auto; padding-top: 24px; }
-.consent-actions button { min-height: var(--ow-control-height-40); padding: 0 24px; border-radius: var(--ow-radius-20); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); cursor: pointer; }
-.consent-actions .secondary { border: 0; background: transparent; color: var(--ow-color-primary); }
-.consent-actions .secondary:hover { background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent); }
-.consent-actions .primary { border: 0; background: var(--ow-color-primary); color: var(--ow-color-on-primary); }
-.consent-actions .primary:disabled { opacity: .38; cursor: default; }
-.consent-other { margin: 8px 0 0; padding: 0 12px; min-height: var(--ow-control-height-32); border: 0; border-radius: var(--ow-radius-16); background: transparent; color: var(--ow-color-primary); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); cursor: pointer; }
-.consent-other:hover { background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent); }
-.consent-organization { display: grid; gap: 8px; margin-bottom: 24px; }
-.consent-organization label { font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); font-weight: var(--ow-font-weight-medium); }
-.consent-organization select, .consent-organization output { min-height: var(--ow-control-height-40); padding-block: 0; padding-inline: 12px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); background-color: transparent; color: inherit; font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display); }
-.consent-organization select { padding-inline-end: 36px; }
-@supports (appearance: base-select) {
-  .consent-organization select { padding-inline-end: 10px; }
-}
-.consent-organization output { display: flex; align-items: center; border-color: var(--ow-color-outline-variant); }
-.consent-organization select:focus { outline: 2px solid var(--ow-color-primary); outline-offset: -1px; border-color: transparent; box-shadow: none; }
-.consent-code { display: grid; gap: 8px; }
-.consent-code label { font-size: var(--ow-font-size-14); line-height: var(--ow-control-height-20); }
-.consent-code input { height: var(--ow-control-height-56); padding: 0 16px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); font: var(--ow-font-weight-regular) var(--ow-font-size-20)/var(--ow-font-line-24) var(--ow-font-family-display); letter-spacing: 2px; text-transform: uppercase; }
-.consent-code input:focus { outline: 2px solid var(--ow-color-primary); outline-offset: -1px; border-color: transparent; box-shadow: none; }
-.consent-grants { grid-template-columns: repeat(2, minmax(0, 1fr)); overflow-wrap: anywhere; }
-.consent-grants > header { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; margin: -12px -36px 28px; padding: 0 24px 16px; border-bottom: 1px solid var(--ow-color-outline-variant); font-size: var(--ow-font-size-14); }
-.consent-grants h1 { margin-top: 8px; font-size: var(--ow-font-size-44); line-height: var(--ow-font-line-52); }
-.consent-grants .sign-in-ways { min-width: 0; padding-top: 0; }
-.consent-grants .consent-organization { margin-block: 24px 0; max-width: 100%; }
-.consent-grants .consent-organization .consent-note { margin: 0; color: var(--ow-color-on-surface-variant); font-size: var(--ow-font-size-12); line-height: var(--ow-font-line-16); }
-.consent-organization select { max-width: 100%; }
-.consent-grants .sign-in-person { max-width: 100%; }
-.consent-notice { display: flex; align-items: flex-start; gap: 12px; padding: 16px; margin-bottom: 8px; border-radius: var(--ow-radius-12); background: var(--ow-color-primary-container); }
-.consent-notice svg, .consent-grants h2 strong, .consent-items > li > svg { color: var(--ow-color-primary); }
-.consent-notice svg { flex: none; }
-.consent-notice p + p { margin-top: 8px; }
-.consent-grants .sign-in-check { min-height: var(--ow-control-height-40); }
-.consent-items { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ow-color-outline-variant); }
-.consent-items li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-content: center; align-items: start; gap: 16px; min-height: 81px; padding-block: 16px; border-bottom: 1px solid var(--ow-color-outline-variant); font-size: var(--ow-font-size-14); line-height: var(--ow-font-line-20); }
-.consent-items label strong { font-weight: var(--ow-font-weight-medium); }
-/* The scope-wide item follows the list of scopes, whose last line is its top line; its warning reads as the row's second line. */
-.consent-scopes + .consent-everything { border-top: 0; }
-.consent-wide { margin-block-start: 4px; color: var(--ow-color-on-surface-variant); }
-.consent-items summary { display: list-item; width: fit-content; margin-top: 4px; color: var(--ow-color-primary); cursor: pointer; }
-.consent-items details[open] p { margin-block-start: 6px; }
-.consent-duration { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
-.consent-duration select { min-height: var(--ow-control-height-32); padding-inline: 8px 32px; border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); background-color: var(--ow-color-surface); color: inherit; font: inherit; }
-@supports (appearance: base-select) {
-  .consent-duration select { padding-inline: 8px; }
-}
-/* Where supported, the open picker is part of the page and follows the same skin as the closed control. */
-@supports (appearance: base-select) {
-  .consent-items li { anchor-name: --consent-row; anchor-scope: --consent-row, --duration-field; }
-  .consent-duration select { anchor-name: --duration-field; }
-  .consent-duration select, .consent-duration select::picker(select) { appearance: base-select; }
-  .consent-duration select::picker(select) {
-    position-anchor: --duration-field; inset: auto; position-area: block-end span-inline-end; place-self: start;
-    min-block-size: max-content; position-try-order: normal; position-try-fallbacks: --above-consent-row, --scroll-duration;
-    border: 1px solid var(--ow-color-outline); border-radius: var(--ow-radius-4); background: var(--ow-color-surface); color: var(--ow-color-on-surface);
+  .app-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%; /* physical: centred with translate */
+    z-index: 101;
+    translate: -50% -50%;
+    box-sizing: border-box;
+    overflow: auto;
+    border: 0;
+    border-radius: var(--ow-radius-xl);
+    background: var(--ow-color-surface);
+    color: var(--ow-color-on-surface);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    box-shadow: var(--ow-elevation-dialog);
   }
-  /* If the list cannot fit below the field, keep the row's sentence and details visible below the list. */
-  @position-try --above-consent-row {
-    position-area: none; inset-inline-start: anchor(start); inset-block-end: anchor(--consent-row start); align-self: end;
+  :root[data-theme="dark"] .app-dialog {
+    border: 1px solid var(--ow-color-divider-soft);
   }
-  @position-try --scroll-duration { min-block-size: 0; max-block-size: 100%; }
-  .consent-duration option { min-height: var(--ow-control-height-32); padding-inline: 8px; font: inherit; }
-}
-.consent-grants .consent-actions { flex-wrap: wrap; }
-.consent-grants .consent-actions button { max-width: 100%; padding-block: 8px; overflow-wrap: anywhere; }
-@media (max-width: 720px) {
-  .consent-grants > header { margin: 0; padding-inline: 0; }
-  .consent-grants h1 { font-size: var(--ow-font-size-36); line-height: var(--ow-font-line-44); }
-}
-@media (max-width: 720px) { .sign-in-card.consent { grid-template-columns: 1fr; row-gap: 24px; } }
+  :where(.app-dialog) {
+    width: min(405px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    padding: 24px;
+  }
+  .app-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: var(--ow-color-scrim);
+  }
+  .app-dialog * {
+    box-sizing: border-box;
+  }
+  .app-dialog h2 {
+    margin: 0 0 16px;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-24)/var(--ow-font-line-32) var(--ow-font-family-display);
+    letter-spacing: 0;
+    color: var(--ow-color-on-surface);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .app-dialog p {
+    margin: 0;
+    color: var(--ow-color-on-surface-variant);
+    overflow-wrap: anywhere;
+  }
+  .app-dialog p strong {
+    font-weight: var(--ow-font-weight-medium);
+    color: var(--ow-color-on-surface);
+  }
+  .app-dialog a:not(.ow-ui-btn) {
+    color: var(--ow-color-primary);
+  }
+  :where(.app-dialog label) {
+    display: grid;
+    gap: 6px;
+    color: var(--ow-color-on-surface-variant);
+  }
+  :where(.app-dialog label:has(> input:is([type="checkbox"], [type="radio"]))) {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    color: var(--ow-color-on-surface);
+  }
+  :where(
+    .app-dialog label:has(> input:is([type="checkbox"], [type="radio"])) > input:is([type="checkbox"], [type="radio"])
+  ) {
+    margin-block-start: 1px;
+  }
+  :where(
+    .app-dialog
+      :is(
+        input:not([class*="univer-"]):not(body [class*="univer-"] *):not([type="checkbox"]):not([type="radio"]):not(
+            [type="range"]
+          ):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(
+            [type="reset"]
+          ),
+        select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])
+      )
+  ) {
+    width: 100%;
+    height: var(--ow-control-height-56);
+    padding-inline: 16px;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-display);
+  }
+  :where(.app-dialog select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])) {
+    padding-inline-end: 40px;
+  }
+  @supports (appearance: base-select) {
+    :where(.app-dialog select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])) {
+      padding-inline-end: 12px;
+    }
+  }
+  .app-dialog
+    :is(
+      input:not([class*="univer-"]):not(body [class*="univer-"] *):not([type="checkbox"]):not([type="radio"]):not(
+          [type="range"]
+        ):not([type="color"]):not([type="file"]):not([type="hidden"]):not([type="submit"]):not([type="button"]):not(
+          [type="reset"]
+        ),
+      textarea:not([class*="univer-"]):not(body [class*="univer-"] *),
+      select:not([class*="univer-"]):not(body [class*="univer-"] *):not([multiple]):not([size])
+    ):focus-visible {
+    outline: 2px solid transparent;
+    outline-offset: -2px;
+  }
+  .app-dialog .error {
+    margin-top: 12px;
+  }
+  .dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--ow-control-gap-inline);
+    margin-top: 20px;
+  }
+  .text-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: var(--ow-control-height-default);
+    margin: 0;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--ow-radius-20);
+    background: transparent;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    color: var(--ow-color-primary);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .text-button:hover:not(:disabled) {
+    background: var(--ow-color-primary-hover);
+  }
+  .text-button:disabled {
+    color: var(--ow-color-on-surface-disabled);
+    cursor: default;
+  }
+  .text-button:focus-visible {
+    outline: 2px solid var(--ow-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .move-place {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: var(--ow-control-height-40);
+    margin: -4px 0 4px;
+  }
+  .move-place button {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: var(--ow-control-height-40);
+    margin-inline-start: -10px;
+    border: 0;
+    border-radius: var(--ow-radius-circle);
+    background: transparent;
+    color: var(--ow-color-on-surface-variant);
+    cursor: pointer;
+  }
+  .move-place button:hover,
+  .move-list button:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .move-place strong {
+    font-weight: var(--ow-font-weight-medium);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .move-list {
+    height: 216px;
+    margin: 0 -8px;
+    border-block: 1px solid var(--ow-color-divider);
+    overflow-y: auto;
+  }
+  .move-list button {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    height: var(--ow-control-height-40);
+    padding-block: 0;
+    padding-inline: 16px 12px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    color: var(--ow-color-on-surface);
+    text-align: start;
+    cursor: pointer;
+  }
+  .move-list button svg {
+    flex: 0 0 auto;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .move-list button span {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .move-list p {
+    padding: 32px 16px;
+    text-align: center;
+  }
+  .dr-details dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 24px;
+    margin: 0;
+  }
+  .dr-details dt {
+    color: var(--ow-color-on-surface-variant);
+  }
+  .dr-details dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
 
-/* Quick panel actions inherit the header ink in both themes. */
-.ow-panel-button { display: inline-grid; place-items: center; flex: 0 0 auto; width: 40px; height: var(--ow-control-height-40); padding: 0; border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; transition: background-color var(--ow-motion-duration-short) var(--ow-motion-easing), color var(--ow-motion-duration-short) var(--ow-motion-easing); }
-.ow-panel-button:hover { background: var(--ow-color-state-hover-variant); color: var(--ow-color-on-surface); }
-.ow-panel-button.open { background: var(--ow-color-state-hover-variant); }
-.ow-panel-button:focus-visible { outline: 2px solid var(--ow-color-focus-ring); outline-offset: 2px; }
-.ow-panel { position: fixed; z-index: 30; top: 64px; inset-inline-end: 8px; bottom: 8px; display: flex; flex-direction: column; width: min(400px, calc(100vw - 16px)); border-radius: var(--ow-radius-lg); background: var(--ow-color-page); box-shadow: var(--ow-elevation-menu); color: var(--ow-color-on-surface); }
-:root[data-theme="dark"] .ow-panel { border: 1px solid var(--ow-color-divider-soft); }
-.ow-panel-head { display: flex; align-items: center; gap: 12px; padding-block: 12px 8px; padding-inline: 16px 8px; }
-.ow-panel-head h2 { flex: 1; margin: 0; font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-body); }
-.ow-panel-close { display: inline-flex; justify-content: center; align-items: center; width: 40px; height: var(--ow-control-height-40); border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: var(--ow-color-on-surface-variant); cursor: pointer; }
-.ow-panel-close:hover { background: var(--ow-color-state-hover); }
-.ow-panel-body { flex: 1; min-height: 0; overflow: auto; }
+  /* An app asking for access to the account (Consent.tsx): Google's consent screen on the sign-in card. */
+  .consent .sign-in-ways {
+    justify-content: flex-start;
+    padding-top: 24px;
+  }
+  .consent-scopes {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--ow-color-outline-variant);
+  }
+  .consent-scopes li {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ow-color-outline-variant);
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+  }
+  .consent-scopes svg {
+    flex: none;
+    color: var(--ow-color-primary);
+  }
+  .sign-in-ways .consent-note {
+    font-size: var(--ow-font-size-12);
+    line-height: var(--ow-font-line-16);
+  }
+  .consent-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+  .consent-actions button {
+    min-height: var(--ow-control-height-40);
+    padding: 0 24px;
+    border-radius: var(--ow-radius-20);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    cursor: pointer;
+  }
+  .consent-actions .secondary {
+    border: 0;
+    background: transparent;
+    color: var(--ow-color-primary);
+  }
+  .consent-actions .secondary:hover {
+    background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
+  }
+  .consent-actions .primary {
+    border: 0;
+    background: var(--ow-color-primary);
+    color: var(--ow-color-on-primary);
+  }
+  .consent-actions .primary:disabled {
+    opacity: 0.38;
+    cursor: default;
+  }
+  .consent-other {
+    margin: 8px 0 0;
+    padding: 0 12px;
+    min-height: var(--ow-control-height-32);
+    border: 0;
+    border-radius: var(--ow-radius-16);
+    background: transparent;
+    color: var(--ow-color-primary);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+    cursor: pointer;
+  }
+  .consent-other:hover {
+    background: color-mix(in srgb, var(--ow-color-primary) 8%, transparent);
+  }
+  .consent-organization {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .consent-organization label {
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+    font-weight: var(--ow-font-weight-medium);
+  }
+  .consent-organization select,
+  .consent-organization output {
+    min-height: var(--ow-control-height-40);
+    padding-block: 0;
+    padding-inline: 12px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-4);
+    background-color: transparent;
+    color: inherit;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-display);
+  }
+  .consent-organization select {
+    padding-inline-end: 36px;
+  }
+  @supports (appearance: base-select) {
+    .consent-organization select {
+      padding-inline-end: 10px;
+    }
+  }
+  .consent-organization output {
+    display: flex;
+    align-items: center;
+    border-color: var(--ow-color-outline-variant);
+  }
+  .consent-organization select:focus {
+    outline: 2px solid var(--ow-color-primary);
+    outline-offset: -1px;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .consent-code {
+    display: grid;
+    gap: 8px;
+  }
+  .consent-code label {
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-control-height-20);
+  }
+  .consent-code input {
+    height: var(--ow-control-height-56);
+    padding: 0 16px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-4);
+    font: var(--ow-font-weight-regular) var(--ow-font-size-20)/var(--ow-font-line-24) var(--ow-font-family-display);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .consent-code input:focus {
+    outline: 2px solid var(--ow-color-primary);
+    outline-offset: -1px;
+    border-color: transparent;
+    box-shadow: none;
+  }
+  .consent-grants {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow-wrap: anywhere;
+  }
+  .consent-grants > header {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -12px -36px 28px;
+    padding: 0 24px 16px;
+    border-bottom: 1px solid var(--ow-color-outline-variant);
+    font-size: var(--ow-font-size-14);
+  }
+  .consent-grants h1 {
+    margin-top: 8px;
+    font-size: var(--ow-font-size-44);
+    line-height: var(--ow-font-line-52);
+  }
+  .consent-grants .sign-in-ways {
+    min-width: 0;
+    padding-top: 0;
+  }
+  .consent-grants .consent-organization {
+    margin-block: 24px 0;
+    max-width: 100%;
+  }
+  .consent-grants .consent-organization .consent-note {
+    margin: 0;
+    color: var(--ow-color-on-surface-variant);
+    font-size: var(--ow-font-size-12);
+    line-height: var(--ow-font-line-16);
+  }
+  .consent-organization select {
+    max-width: 100%;
+  }
+  .consent-grants .sign-in-person {
+    max-width: 100%;
+  }
+  .consent-notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    margin-bottom: 8px;
+    border-radius: var(--ow-radius-12);
+    background: var(--ow-color-primary-container);
+  }
+  .consent-notice svg,
+  .consent-grants h2 strong,
+  .consent-items > li > svg {
+    color: var(--ow-color-primary);
+  }
+  .consent-notice svg {
+    flex: none;
+  }
+  .consent-notice p + p {
+    margin-top: 8px;
+  }
+  .consent-grants .sign-in-check {
+    min-height: var(--ow-control-height-40);
+  }
+  .consent-items {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--ow-color-outline-variant);
+  }
+  .consent-items li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    align-items: start;
+    gap: 16px;
+    min-height: 81px;
+    padding-block: 16px;
+    border-bottom: 1px solid var(--ow-color-outline-variant);
+    font-size: var(--ow-font-size-14);
+    line-height: var(--ow-font-line-20);
+  }
+  .consent-items label strong {
+    font-weight: var(--ow-font-weight-medium);
+  }
+  /* The scope-wide item follows the list of scopes, whose last line is its top line; its warning reads as the row's second line. */
+  .consent-scopes + .consent-everything {
+    border-top: 0;
+  }
+  .consent-wide {
+    margin-block-start: 4px;
+    color: var(--ow-color-on-surface-variant);
+  }
+  .consent-items summary {
+    display: list-item;
+    width: fit-content;
+    margin-top: 4px;
+    color: var(--ow-color-primary);
+    cursor: pointer;
+  }
+  .consent-items details[open] p {
+    margin-block-start: 6px;
+  }
+  .consent-duration {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .consent-duration select {
+    min-height: var(--ow-control-height-32);
+    padding-inline: 8px 32px;
+    border: 1px solid var(--ow-color-outline);
+    border-radius: var(--ow-radius-4);
+    background-color: var(--ow-color-surface);
+    color: inherit;
+    font: inherit;
+  }
+  @supports (appearance: base-select) {
+    .consent-duration select {
+      padding-inline: 8px;
+    }
+  }
+  /* Where supported, the open picker is part of the page and follows the same skin as the closed control. */
+  @supports (appearance: base-select) {
+    .consent-items li {
+      anchor-name: --consent-row;
+      anchor-scope: --consent-row, --duration-field;
+    }
+    .consent-duration select {
+      anchor-name: --duration-field;
+    }
+    .consent-duration select,
+    .consent-duration select::picker(select) {
+      appearance: base-select;
+    }
+    .consent-duration select::picker(select) {
+      position-anchor: --duration-field;
+      inset: auto;
+      position-area: block-end span-inline-end;
+      place-self: start;
+      min-block-size: max-content;
+      position-try-order: normal;
+      position-try-fallbacks: --above-consent-row, --scroll-duration;
+      border: 1px solid var(--ow-color-outline);
+      border-radius: var(--ow-radius-4);
+      background: var(--ow-color-surface);
+      color: var(--ow-color-on-surface);
+    }
+    /* If the list cannot fit below the field, keep the row's sentence and details visible below the list. */
+    @position-try --above-consent-row {
+      position-area: none;
+      inset-inline-start: anchor(start);
+      inset-block-end: anchor(--consent-row start);
+      align-self: end;
+    }
+    @position-try --scroll-duration {
+      min-block-size: 0;
+      max-block-size: 100%;
+    }
+    .consent-duration option {
+      min-height: var(--ow-control-height-32);
+      padding-inline: 8px;
+      font: inherit;
+    }
+  }
+  .consent-grants .consent-actions {
+    flex-wrap: wrap;
+  }
+  .consent-grants .consent-actions button {
+    max-width: 100%;
+    padding-block: 8px;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 720px) {
+    .consent-grants > header {
+      margin: 0;
+      padding-inline: 0;
+    }
+    .consent-grants h1 {
+      font-size: var(--ow-font-size-36);
+      line-height: var(--ow-font-line-44);
+    }
+  }
+  @media (max-width: 720px) {
+    .sign-in-card.consent {
+      grid-template-columns: 1fr;
+      row-gap: 24px;
+    }
+  }
 
-.app-dialog.phone-drawer { inset-block: 0; inset-inline: 0 auto; z-index: 101; translate: none; width: min(320px, calc(100vw - 48px)); max-height: 100dvh; padding: 0;
-  border-start-start-radius: 0; border-start-end-radius: var(--ow-radius-16); border-end-end-radius: var(--ow-radius-16); border-end-start-radius: 0; }
-.phone-drawer-head { display: flex; align-items: center; justify-content: space-between; padding-block: 4px; padding-inline: 20px 8px; }
-.phone-drawer-head button { display: grid; place-items: center; width: 48px; height: var(--ow-control-height-48); border: 0; border-radius: var(--ow-radius-circle); background: transparent; color: inherit; }
+  /* Quick panel actions inherit the header ink in both themes. */
+  .ow-panel-button {
+    display: inline-grid;
+    place-items: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: var(--ow-control-height-40);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ow-radius-circle);
+    background: transparent;
+    color: var(--ow-color-on-surface-variant);
+    cursor: pointer;
+    transition:
+      background-color var(--ow-motion-duration-short) var(--ow-motion-easing),
+      color var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
+  .ow-panel-button:hover {
+    background: var(--ow-color-state-hover-variant);
+    color: var(--ow-color-on-surface);
+  }
+  .ow-panel-button.open {
+    background: var(--ow-color-state-hover-variant);
+  }
+  .ow-panel-button:focus-visible {
+    outline: 2px solid var(--ow-color-focus-ring);
+    outline-offset: 2px;
+  }
+  .ow-panel {
+    position: fixed;
+    z-index: 30;
+    top: 64px;
+    inset-inline-end: 8px;
+    bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    width: min(400px, calc(100vw - 16px));
+    border-radius: var(--ow-radius-lg);
+    background: var(--ow-color-page);
+    box-shadow: var(--ow-elevation-menu);
+    color: var(--ow-color-on-surface);
+  }
+  :root[data-theme="dark"] .ow-panel {
+    border: 1px solid var(--ow-color-divider-soft);
+  }
+  .ow-panel-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-block: 12px 8px;
+    padding-inline: 16px 8px;
+  }
+  .ow-panel-head h2 {
+    flex: 1;
+    margin: 0;
+    font: var(--ow-font-weight-regular) var(--ow-font-size-16)/var(--ow-font-line-24) var(--ow-font-family-body);
+  }
+  .ow-panel-close {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: var(--ow-control-height-40);
+    border: 0;
+    border-radius: var(--ow-radius-circle);
+    background: transparent;
+    color: var(--ow-color-on-surface-variant);
+    cursor: pointer;
+  }
+  .ow-panel-close:hover {
+    background: var(--ow-color-state-hover);
+  }
+  .ow-panel-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
 
-/* Material Design 3 plain tooltip for icon-only controls (TooltipHost.tsx). */
-/* What the shell keeps across pages (kept.tsx): the elements take no room; what they hold places itself. */
-.ow-kept, .ow-kept-place, .ow-kept-dock { display: contents; }
-.ow-tooltip { position: fixed; z-index: 1100; pointer-events: none; max-width: 280px; padding: 4px 8px; border-radius: var(--ow-radius-4);
-  background: var(--ow-color-inverse-surface); color: var(--ow-color-on-inverse-surface); box-shadow: var(--ow-elevation-control);
-  font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  transition: opacity var(--ow-motion-duration-short) var(--ow-motion-easing); }
+  .app-dialog.phone-drawer {
+    inset-block: 0;
+    inset-inline: 0 auto;
+    z-index: 101;
+    translate: none;
+    width: min(320px, calc(100vw - 48px));
+    max-height: 100dvh;
+    padding: 0;
+    border-start-start-radius: 0;
+    border-start-end-radius: var(--ow-radius-16);
+    border-end-end-radius: var(--ow-radius-16);
+    border-end-start-radius: 0;
+  }
+  .phone-drawer-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 4px;
+    padding-inline: 20px 8px;
+  }
+  .phone-drawer-head button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: var(--ow-control-height-48);
+    border: 0;
+    border-radius: var(--ow-radius-circle);
+    background: transparent;
+    color: inherit;
+  }
 
-/* Personal appearance controls inside AccountPanel & shell theme popover (U8-6). */
-.account-appearance-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 10px; }
-.account-appearance-theme { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 2px; border-radius: var(--ow-radius-full); background: var(--ow-color-surface-container-low); border: 1px solid var(--ow-color-outline-variant); }
-.account-appearance-theme > button { display: inline-flex; width: auto; min-height: var(--ow-control-height-32); padding-block: 4px; align-items: center; gap: 4px; padding-inline: 8px; border: 0; border-radius: var(--ow-radius-full); background: transparent; color: var(--ow-color-on-surface-variant); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); cursor: pointer; }
-.account-appearance-theme > button:hover { background: var(--ow-color-state-hover); color: var(--ow-color-on-surface); }
-.account-appearance-theme > button.active { background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.account-theme-switch { padding: 8px 10px; }
-.account-theme-switch .account-appearance-theme { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: stretch; padding: 4px; border: 0; background: var(--ow-color-surface-container); }
-.account-theme-switch .account-appearance-theme > button { justify-content: center; gap: 6px; padding-inline: 4px; font-size: var(--ow-font-size-13); text-align: center; white-space: normal; overflow-wrap: anywhere; }
-.account-theme-switch .account-appearance-theme > button.active { background: var(--ow-color-surface); box-shadow: var(--ow-elevation-compact-menu); color: var(--ow-color-primary); }
-:root[data-theme="dark"] .account-theme-switch .account-appearance-theme { background: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent); }
-@media (pointer: coarse), (max-width: 600px) {
-  .account-theme-switch .account-appearance-theme > button { min-height: var(--ow-control-height-40); }
-}
-.account-appearance-palettes { display: flex; flex-direction: column; gap: 6px; padding-block-end: 10px; border-block-start: 1px solid var(--ow-color-outline-variant); }
-.account-appearance-locked { display: inline-flex; align-items: center; gap: 4px; font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-body); color: var(--ow-color-on-surface-variant); }
-.account-appearance-swatches { display: flex; flex-wrap: wrap; gap: 6px; padding-inline: 14px; }
-.account-appearance-swatches > .account-appearance-swatch { display: inline-flex; width: auto; min-height: var(--ow-control-height-32); align-items: center; gap: 6px; height: var(--ow-control-height-28); padding-inline: 8px 10px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-full); background: var(--ow-color-surface); color: var(--ow-color-on-surface); font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); cursor: pointer; }
-.account-appearance-swatch > span:first-child { width: 12px; height: 12px; border-radius: var(--ow-radius-circle); border: 1px solid var(--ow-color-outline-variant); flex: none; }
-.account-appearance-swatches > .account-appearance-swatch.active { border-color: var(--ow-color-primary); background: var(--ow-color-primary-container); color: var(--ow-color-on-primary-container); }
-.account-appearance-swatch:disabled { opacity: 0.55; cursor: default; }
-.ow-theme-popover .popover-items { min-width: 280px; padding: 6px; }
-.ow-interface-reload { border-radius: 0; border-block-end: 1px solid var(--ow-color-outline-variant); }
+  /* Material Design 3 plain tooltip for icon-only controls (TooltipHost.tsx). */
+  /* What the shell keeps across pages (kept.tsx): the elements take no room; what they hold places itself. */
+  .ow-kept,
+  .ow-kept-place,
+  .ow-kept-dock {
+    display: contents;
+  }
+  .ow-tooltip {
+    position: fixed;
+    z-index: 1100;
+    pointer-events: none;
+    max-width: 280px;
+    padding: 4px 8px;
+    border-radius: var(--ow-radius-4);
+    background: var(--ow-color-inverse-surface);
+    color: var(--ow-color-on-inverse-surface);
+    box-shadow: var(--ow-elevation-control);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: opacity var(--ow-motion-duration-short) var(--ow-motion-easing);
+  }
 
-/* Direction (GLB-044). Sides are named logically throughout, so a right-to-left language turns the layout by itself;
+  /* Personal appearance controls inside AccountPanel & shell theme popover (U8-6). */
+  .account-appearance-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 10px;
+  }
+  .account-appearance-theme {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    border-radius: var(--ow-radius-full);
+    background: var(--ow-color-surface-container-low);
+    border: 1px solid var(--ow-color-outline-variant);
+  }
+  .account-appearance-theme > button {
+    display: inline-flex;
+    width: auto;
+    min-height: var(--ow-control-height-32);
+    padding-block: 4px;
+    align-items: center;
+    gap: 4px;
+    padding-inline: 8px;
+    border: 0;
+    border-radius: var(--ow-radius-full);
+    background: transparent;
+    color: var(--ow-color-on-surface-variant);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    cursor: pointer;
+  }
+  .account-appearance-theme > button:hover {
+    background: var(--ow-color-state-hover);
+    color: var(--ow-color-on-surface);
+  }
+  .account-appearance-theme > button.active {
+    background: var(--ow-color-primary-container);
+    color: var(--ow-color-on-primary-container);
+  }
+  .account-theme-switch {
+    padding: 8px 10px;
+  }
+  .account-theme-switch .account-appearance-theme {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: stretch;
+    padding: 4px;
+    border: 0;
+    background: var(--ow-color-surface-container);
+  }
+  .account-theme-switch .account-appearance-theme > button {
+    justify-content: center;
+    gap: 6px;
+    padding-inline: 4px;
+    font-size: var(--ow-font-size-13);
+    text-align: center;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .account-theme-switch .account-appearance-theme > button.active {
+    background: var(--ow-color-surface);
+    box-shadow: var(--ow-elevation-compact-menu);
+    color: var(--ow-color-primary);
+  }
+  :root[data-theme="dark"] .account-theme-switch .account-appearance-theme {
+    background: color-mix(in srgb, var(--ow-color-on-surface) 9%, transparent);
+  }
+  @media (pointer: coarse), (max-width: 600px) {
+    .account-theme-switch .account-appearance-theme > button {
+      min-height: var(--ow-control-height-40);
+    }
+  }
+  .account-appearance-palettes {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-block-end: 10px;
+    border-block-start: 1px solid var(--ow-color-outline-variant);
+  }
+  .account-appearance-locked {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font: var(--ow-font-weight-medium) var(--ow-font-size-11)/var(--ow-font-line-16) var(--ow-font-family-body);
+    color: var(--ow-color-on-surface-variant);
+  }
+  .account-appearance-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding-inline: 14px;
+  }
+  .account-appearance-swatches > .account-appearance-swatch {
+    display: inline-flex;
+    width: auto;
+    min-height: var(--ow-control-height-32);
+    align-items: center;
+    gap: 6px;
+    height: var(--ow-control-height-28);
+    padding-inline: 8px 10px;
+    border: 1px solid var(--ow-color-outline-variant);
+    border-radius: var(--ow-radius-full);
+    background: var(--ow-color-surface);
+    color: var(--ow-color-on-surface);
+    font: var(--ow-font-weight-medium) var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body);
+    cursor: pointer;
+  }
+  .account-appearance-swatch > span:first-child {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ow-radius-circle);
+    border: 1px solid var(--ow-color-outline-variant);
+    flex: none;
+  }
+  .account-appearance-swatches > .account-appearance-swatch.active {
+    border-color: var(--ow-color-primary);
+    background: var(--ow-color-primary-container);
+    color: var(--ow-color-on-primary-container);
+  }
+  .account-appearance-swatch:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+  .ow-theme-popover .popover-items {
+    min-width: 280px;
+    padding: 6px;
+  }
+  .ow-interface-reload {
+    border-radius: 0;
+    border-block-end: 1px solid var(--ow-color-outline-variant);
+  }
+
+  /* Direction (GLB-044). Sides are named logically throughout, so a right-to-left language turns the layout by itself;
    the icons that point along the reading direction are turned by the client core's base.css. */
-@media (prefers-reduced-motion: reduce) {
-  .primary, .secondary, .icon-button, .text-button, .ow-panel-button, .ow-tooltip, .account-tooltip, .popover > .popover-trigger, .sign-in-ways a, .sign-in-ways button, .sign-in-field input { transition: none; }
-}
+  @media (prefers-reduced-motion: reduce) {
+    .primary,
+    .secondary,
+    .icon-button,
+    .text-button,
+    .ow-panel-button,
+    .ow-tooltip,
+    .account-tooltip,
+    .popover > .popover-trigger,
+    .sign-in-ways a,
+    .sign-in-ways button,
+    .sign-in-field input {
+      transition: none;
+    }
+  }
 }

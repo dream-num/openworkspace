@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "Yêu cầu mới",
   "projects.pulse.linked": "Tác vụ liên kết",
   "projects.pulse.structure": "Dùng lại bố cục dự án",
-  "projects.pulse.structureHelp": "Sao chép giai đoạn, định nghĩa trường, bố cục chế độ xem và cột mốc. Thành viên, tệp, phê duyệt, bộ lọc, bình luận và tác vụ vẫn giữ nguyên ở dự án gốc.",
+  "projects.pulse.structureHelp":
+    "Sao chép giai đoạn, định nghĩa trường, bố cục chế độ xem và cột mốc. Thành viên, tệp, phê duyệt, bộ lọc, bình luận và tác vụ vẫn giữ nguyên ở dự án gốc.",
   "projects.pulse.relative": "Dời cột mốc để kết thúc vào",
   "projects.pulse.blank": "Bắt đầu từ đầu",
   "projects.pulse.select": "Chọn dự án",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "Công việc",
   "projects.pulse.overlap": "Tác vụ trùng thời gian",
   "projects.pulse.duration": "Giờ dự kiến",
-  "projects.pulse.unique": "Mỗi tác vụ chỉ được tính một lần trong lựa chọn này. Thời gian dự kiến không bao gồm công việc chưa lên lịch.",
+  "projects.pulse.unique":
+    "Mỗi tác vụ chỉ được tính một lần trong lựa chọn này. Thời gian dự kiến không bao gồm công việc chưa lên lịch.",
   "projects.pulse.scope": "Dự án trong nhóm này",
   "projects.pulse.link": "Tổng quan nhóm",
-  "projects.pulse.shared": "Bao gồm dự án này và các dự án phụ thuộc có thể xem được. Chia sẻ liên kết này sẽ giữ nguyên quyền hiện có.",
+  "projects.pulse.shared":
+    "Bao gồm dự án này và các dự án phụ thuộc có thể xem được. Chia sẻ liên kết này sẽ giữ nguyên quyền hiện có.",
   "projects.pulse.copy": "Sao chép liên kết",
   "projects.pulse.copied": "Đã sao chép liên kết",
   "projects.pulse.downstream": "Tác vụ phụ thuộc",
@@ -41,7 +44,8 @@ export default {
   "projects.pulse.search": "Tìm trong các dự án này",
   "projects.pulse.projects": "Dự án",
   "projects.pulse.details": "Xem tác vụ",
-  "projects.pulse.loadHelp": "Tổng số giờ dự kiến của các tác vụ đang mở, bao gồm cả các khoảng thời gian trùng nhau. Đây không phải ước tính năng lực.",
+  "projects.pulse.loadHelp":
+    "Tổng số giờ dự kiến của các tác vụ đang mở, bao gồm cả các khoảng thời gian trùng nhau. Đây không phải ước tính năng lực.",
   "projects.work.inWeek": "Trong 7 ngày tới",
   "projects.work.today": "Hôm nay",
   "projects.work.link": "Sao chép liên kết tác vụ",
@@ -64,19 +68,22 @@ export default {
   "projects.work.unsaved": "Đã có thay đổi mới hơn. Hãy kiểm tra giá trị mới nhất trước khi thử lại.",
   "projects.work.pasteInvalid": "Kiểm tra hàng {row, number}, cột {column, number}. Chưa có thay đổi nào được lưu.",
   "projects.collab.only": "Chỉ xem cập nhật đã đăng",
-  "projects.collab.teamHint": "Các thành viên trong nhóm có quyền chỉnh sửa dự án và có thể được giao nhiệm vụ. Chat và email là tùy chọn.",
+  "projects.collab.teamHint":
+    "Các thành viên trong nhóm có quyền chỉnh sửa dự án và có thể được giao nhiệm vụ. Chat và email là tùy chọn.",
   "projects.collab.team": "Nhóm thực hiện",
   "projects.collab.direct": "Chỉ những người tham gia trực tiếp",
   "projects.collab.room": "Không gian thảo luận",
   "projects.collab.choose": "Chọn không gian",
-  "projects.collab.accessHint": "Chọn nhóm có quyền chỉnh sửa để giao nhiệm vụ. Việc chọn không gian liên kết sẽ không thêm bất kỳ ai vào Chat.",
+  "projects.collab.accessHint":
+    "Chọn nhóm có quyền chỉnh sửa để giao nhiệm vụ. Việc chọn không gian liên kết sẽ không thêm bất kỳ ai vào Chat.",
   "projects.collab.progress": "Tiến độ dự án",
   "projects.collab.facts": "Hoàn thành {done}/{total} · Chưa xong {open} · Quá hạn {late}",
   "projects.collab.waiting": "Đang chờ việc trước · {count}",
   "projects.collab.late": "Việc quá hạn · {count}",
   "projects.collab.chooseHealth": "Chọn trạng thái",
   "projects.collab.reviewRisk": "Xem lại rủi ro trước khi chọn. Chỉ bạn thấy ghi chú này.",
-  "projects.collab.changed": "Tiến độ đã thay đổi. Làm mới và kiểm tra trước khi chia sẻ. Các chỉnh sửa sẽ được giữ lại.",
+  "projects.collab.changed":
+    "Tiến độ đã thay đổi. Làm mới và kiểm tra trước khi chia sẻ. Các chỉnh sửa sẽ được giữ lại.",
   "projects.summary.myNext": "Bước tiếp theo của tôi",
   "projects.plan.previousTask": "Công việc trước",
   "projects.plan.nextTask": "Công việc tiếp theo",
@@ -84,7 +91,8 @@ export default {
   "projects.collab.auto": "Tổng hợp tự động · Chỉ bạn xem được",
   "projects.collab.since": "Hoàn thành từ lần chia sẻ trước · {done}",
   "projects.collab.shared": "Tiến độ đã chia sẻ",
-  "projects.collab.audience": "Tất cả những người có quyền xem dự án sẽ thấy nội dung bạn viết. Các nhiệm vụ đã đánh dấu sẽ được xóa khỏi hàng đợi. Các cuộc thảo luận vẫn được lưu trong Chat.",
+  "projects.collab.audience":
+    "Tất cả những người có quyền xem dự án sẽ thấy nội dung bạn viết. Các nhiệm vụ đã đánh dấu sẽ được xóa khỏi hàng đợi. Các cuộc thảo luận vẫn được lưu trong Chat.",
   "projects.collab.assist": "Soạn bằng AI",
   "projects.collab.publish": "Xác nhận và chia sẻ",
   "projects.collab.latest": "Chỉ hiển thị bản cập nhật mới nhất",
@@ -92,9 +100,11 @@ export default {
   "projects.collab.submit": "Gửi bản cập nhật",
   "projects.collab.withdraw": "Thu hồi bản cập nhật",
   "projects.collab.queued": "Đã gửi cho trưởng dự án xem xét. Chưa có nội dung nào được đăng.",
-  "projects.collab.noRoom": "Không có không gian thảo luận nào bạn có thể truy cập. Bạn vẫn có thể gửi nhiệm vụ này để xét duyệt.",
+  "projects.collab.noRoom":
+    "Không có không gian thảo luận nào bạn có thể truy cập. Bạn vẫn có thể gửi nhiệm vụ này để xét duyệt.",
   "projects.collab.history": "Lịch sử hoạt động",
-  "projects.collab.first": "Phản hồi đầu tiên sẽ tạo liên kết đến nhiệm vụ trong {room}. Mọi người trong không gian này đều có thể đọc nội dung thảo luận.",
+  "projects.collab.first":
+    "Phản hồi đầu tiên sẽ tạo liên kết đến nhiệm vụ trong {room}. Mọi người trong không gian này đều có thể đọc nội dung thảo luận.",
   "projects.collab.visible": "Mọi người trong {room} đều có thể xem các phản hồi.",
   "projects.updates.compose": "Chia sẻ tiến độ",
   "projects.updates.noUpdates": "Chưa chia sẻ tiến độ.",
@@ -119,7 +129,8 @@ export default {
   "projects.updates.flow": "Tạo bản nháp chưa bật trong Studio",
   "projects.updates.weekly": "Soạn báo cáo tuần",
   "projects.updates.suggest": "Đề xuất tác vụ",
-  "projects.updates.sources": "AI đọc nhóm trò chuyện liên kết, trích đoạn và các việc họp tùy chọn. Kiểm tra tiêu đề trước khi thêm.",
+  "projects.updates.sources":
+    "AI đọc nhóm trò chuyện liên kết, trích đoạn và các việc họp tùy chọn. Kiểm tra tiêu đề trước khi thêm.",
   "projects.updates.minutes": "Liên kết biên bản (tùy chọn)",
   "projects.work.personal": "Chỉ mình tôi",
   "projects.work.pasteError": "Kiểm tra giá trị đã dán và số hàng đang hiển thị.",
@@ -247,7 +258,8 @@ export default {
   "projects.brief.resolves": "Đã báo cáo giải quyết",
   "projects.brief.reopens": "Đã mở lại",
   "projects.brief.previous": "Cập nhật trước",
-  "projects.team.visibility": "Quyền truy cập dự án bao gồm lịch trình. Cuộc trò chuyện riêng và tệp vẫn giữ quyền riêng.",
+  "projects.team.visibility":
+    "Quyền truy cập dự án bao gồm lịch trình. Cuộc trò chuyện riêng và tệp vẫn giữ quyền riêng.",
   "projects.summary.context": "Nguồn và thảo luận",
   "projects.summary.records": "Thành viên và bản ghi liên quan",
   "projects.summary.booked": "Có {count, number} cuộc họp trong 30 ngày tới",
@@ -432,7 +444,8 @@ export default {
   "projects.graph.actual": "Thời gian gốc",
   "projects.graph.earlier": "Sớm hơn một giờ",
   "projects.graph.later": "Muộn hơn một giờ",
-  "projects.graph.overlap": "Khoảng trùng dự kiến từ {start} đến {end}. Kiểm tra sức chứa trước khi kết luận có xung đột.",
+  "projects.graph.overlap":
+    "Khoảng trùng dự kiến từ {start} đến {end}. Kiểm tra sức chứa trước khi kết luận có xung đột.",
   "projects.graph.separate": "Không có lịch đặt hiển thị nào bị trùng.",
   "projects.nav.graph": "Đồ thị quan hệ",
   "projects.graph.map": "Đồ thị",
@@ -471,7 +484,8 @@ export default {
   "projects.graph.next": "Tiếp theo",
   "projects.graph.count": "{count, number} đối tượng",
   "projects.graph.ask": "Hỏi thư ký",
-  "projects.graph.why": "Giải thích mối liên hệ giữa “{title}” và các dự án đã chọn. Trích dẫn hồ sơ gốc và phân biệt các phiên bản.",
+  "projects.graph.why":
+    "Giải thích mối liên hệ giữa “{title}” và các dự án đã chọn. Trích dẫn hồ sơ gốc và phân biệt các phiên bản.",
   "projects.context.ask": "Hỏi về dự án này",
   "projects.graph.current": "Dự án hiện tại",
   "projects.graph.compare": "So sánh",
@@ -504,7 +518,8 @@ export default {
   "projects.scope.event": "Chọn sự kiện",
   "projects.scope.calendar": "Toàn bộ lịch",
   "projects.scope.eventHelp": "Liên kết một sự kiện. Chọn sự kiện lặp lại sẽ bao gồm cả chuỗi.",
-  "projects.scope.calendarHelp": "Hiển thị các sự kiện hiện tại và sắp tới trong lịch này. Mỗi người chỉ thấy những sự kiện mình có thể mở.",
+  "projects.scope.calendarHelp":
+    "Hiển thị các sự kiện hiện tại và sắp tới trong lịch này. Mỗi người chỉ thấy những sự kiện mình có thể mở.",
   "projects.summary.tasks": "Trạng thái nhiệm vụ",
   "projects.summary.approvals": "Đang chờ phê duyệt",
   "projects.summary.activity": "Truyền thông",
@@ -524,9 +539,11 @@ export default {
   "projects.summary.channelCount": "{count, number} biên bản họp đã liên kết",
   "projects.summary.manageSchedule": "Quản lý lịch",
   "projects.secretary.start": "Lập kế hoạch với thư ký",
-  "projects.secretary.prompt": "Giúp tôi bắt đầu dự án. Hãy hỏi tôi muốn đạt điều gì rồi tìm các dự án tương tự đã lưu trữ mà tôi có quyền truy cập. Đề xuất tiêu đề, người tham gia, danh sách chuẩn bị và quy trình hữu ích. Cho tôi xem đề xuất trước khi tạo dự án hoặc mời bất cứ ai.",
+  "projects.secretary.prompt":
+    "Giúp tôi bắt đầu dự án. Hãy hỏi tôi muốn đạt điều gì rồi tìm các dự án tương tự đã lưu trữ mà tôi có quyền truy cập. Đề xuất tiêu đề, người tham gia, danh sách chuẩn bị và quy trình hữu ích. Cho tôi xem đề xuất trước khi tạo dự án hoặc mời bất cứ ai.",
   "projects.secretary.workflow": "Hỏi thư ký",
-  "projects.secretary.flowPrompt": "Giúp tôi lên quy trình cho dự án này. Hỏi về điều kiện kích hoạt, các bước và người nhận. Kiểm tra tham chiếu và quyền trước khi tạo bản nháp chưa bật trong Studio. Cho tôi xem lại trước khi kích hoạt.",
+  "projects.secretary.flowPrompt":
+    "Giúp tôi lên quy trình cho dự án này. Hỏi về điều kiện kích hoạt, các bước và người nhận. Kiểm tra tham chiếu và quyền trước khi tạo bản nháp chưa bật trong Studio. Cho tôi xem lại trước khi kích hoạt.",
   "projects.watchTarget": "Thời điểm nhắc tôi",
   "projects.watchChanges": "Khi {name} thay đổi",
   "projects.watchTime": "Vào thời gian cụ thể",
@@ -539,7 +556,8 @@ export default {
   "projects.month.today": "Hôm nay",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "Lịch sử sự kiện",
-  "projects.schedule.scope": "Xem sự kiện hiện có thể đọc từ khi được liên kết. Chọn ngày hoặc thời điểm gửi báo cáo hay yêu cầu phê duyệt. Thời gian là lúc Lịch ghi nhận thay đổi. Chế độ xem này chỉ để đọc.",
+  "projects.schedule.scope":
+    "Xem sự kiện hiện có thể đọc từ khi được liên kết. Chọn ngày hoặc thời điểm gửi báo cáo hay yêu cầu phê duyệt. Thời gian là lúc Lịch ghi nhận thay đổi. Chế độ xem này chỉ để đọc.",
   "projects.schedule.day": "Vào cuối ngày",
   "projects.schedule.moment": "Gửi báo cáo hoặc yêu cầu phê duyệt",
   "projects.schedule.all": "Tất cả thay đổi",
@@ -551,7 +569,8 @@ export default {
   "projects.schedule.unavailable": "Không có lịch sử có thể đọc. Thay đổi sự kiện cục bộ được ghi khi bật Kiến thức.",
   "projects.workspace.members": "Mọi người trong tổ chức",
   "projects.workspace.shareManager": "Quản trị viên",
-  "projects.workspace.allNotice": "Mọi người trong tổ chức sẽ xem được dự án này. Tệp, cuộc trò chuyện và phê duyệt vẫn giữ quyền riêng.",
+  "projects.workspace.allNotice":
+    "Mọi người trong tổ chức sẽ xem được dự án này. Tệp, cuộc trò chuyện và phê duyệt vẫn giữ quyền riêng.",
   "projects.nav.overview": "Tổng quan",
   "projects.nav.communication": "Trao đổi",
   "projects.nav.people": "Quyền truy cập và chia sẻ",
@@ -617,15 +636,18 @@ export default {
   "projects.head.docHint": "Chia sẻ cập nhật bằng văn bản",
   "projects.head.progressQuestion": "Tiến độ thế nào?",
   "projects.head.reviewQuestion": "Chúng ta học được gì?",
-  "projects.head.reviewLead": "So sánh kết quả với mục tiêu ban đầu, giải thích chênh lệch và quyết định điều cần thay đổi lần sau.",
+  "projects.head.reviewLead":
+    "So sánh kết quả với mục tiêu ban đầu, giải thích chênh lệch và quyết định điều cần thay đổi lần sau.",
   "projects.head.fallbackTitle": "Đã lưu mẫu",
-  "projects.head.fallback": "AI không tạo được bản nháp dùng được. Đã lưu mẫu từ hồ sơ dự án. Thử lại sẽ tạo tệp riêng.",
+  "projects.head.fallback":
+    "AI không tạo được bản nháp dùng được. Đã lưu mẫu từ hồ sơ dự án. Thử lại sẽ tạo tệp riêng.",
   "projects.head.retry": "Thử lại bằng AI",
   "projects.retro.ai": "Có AI hỗ trợ",
   "projects.retro.template": "Mẫu",
   "projects.head.reviewTemplate": "Chưa định cấu hình AI. Tài liệu sẽ gồm ghi chú và hồ sơ dự án có thể truy cập.",
   "projects.head.archiveTitle": "Lưu trữ “{name}”?",
-  "projects.head.archiveBody": "Dự án chuyển sang chỉ đọc. Bạn có thể mở lại từ mục Đã lưu trữ. Tệp và phê duyệt đã liên kết vẫn ở ứng dụng gốc.",
+  "projects.head.archiveBody":
+    "Dự án chuyển sang chỉ đọc. Bạn có thể mở lại từ mục Đã lưu trữ. Tệp và phê duyệt đã liên kết vẫn ở ứng dụng gốc.",
   "projects.head.archiveCounts": "{tasks, number} nhiệm vụ chưa xong · {issues, number} phát hiện chưa xử lý",
   "projects.head.archiveNote": "Ghi chú lưu trữ (không bắt buộc)",
   "projects.head.archiveHint": "Ghi kết quả hoặc lý do kết thúc",
@@ -665,9 +687,11 @@ export default {
   "projects.links.copyName": "Tên bản nháp",
   "projects.links.copyFrom": "Quy trình nguồn · {name}",
   "projects.links.copySuccess": "Đã liên kết bản nháp chưa bật vào Tự động hóa.",
-  "projects.links.flowHint": "Liên kết quy trình giữ nguyên trình kích hoạt và chế độ cài đặt hiện tại. Quản lý trong Studio.",
+  "projects.links.flowHint":
+    "Liên kết quy trình giữ nguyên trình kích hoạt và chế độ cài đặt hiện tại. Quản lý trong Studio.",
   "projects.links.referenceHint": "Chọn dự án đã lưu trữ để xem danh sách kiểm tra. Chỉ tạo nhiệm vụ bạn cần.",
-  "projects.links.relatedHint": "Dự án này phụ thuộc vào các dự án đã liên kết. Mỗi dự án giữ lịch và quyền truy cập riêng.",
+  "projects.links.relatedHint":
+    "Dự án này phụ thuộc vào các dự án đã liên kết. Mỗi dự án giữ lịch và quyền truy cập riêng.",
   "projects.links.historyPeople": "Người tham gia trước đây",
   "projects.links.workflows": "Quy trình có thể dùng lại",
   "projects.links.off": "Quy trình này đang tắt.",
@@ -704,7 +728,8 @@ export default {
   "projects.approval.stamped": "Phiên bản Drive {version} · Đã duyệt",
   "projects.approval.version": "Phiên bản Drive {version}",
   "projects.approval.unmapped": "Không có phiên bản Drive phù hợp",
-  "projects.approval.filesHelp": "Chỉ tham chiếu phiên bản đã chọn. Quyền truy cập tệp không đổi. Đảm bảo người duyệt mở được tệp.",
+  "projects.approval.filesHelp":
+    "Chỉ tham chiếu phiên bản đã chọn. Quyền truy cập tệp không đổi. Đảm bảo người duyệt mở được tệp.",
   "projects.approval.changed": "Nguồn đã chọn thay đổi hoặc không khả dụng. Mở lại biểu mẫu để xem lựa chọn.",
   "projects.approval.state.pending": "Đang chờ",
   "projects.approval.state.returned": "Đã trả lại để sửa",
@@ -728,13 +753,15 @@ export default {
   "projects.team.transfer": "Chuyển quyền sở hữu",
   "projects.team.confirmTransfer": "Đặt {name} làm chủ sở hữu “{title}”? Chủ sở hữu nhóm không đổi.",
   "projects.team.groups": "Nhóm và không gian trò chuyện",
-  "projects.team.independent": "Liên kết hoặc hủy liên kết nhóm không thay đổi thành viên nhóm hoặc quyền truy cập dự án.",
+  "projects.team.independent":
+    "Liên kết hoặc hủy liên kết nhóm không thay đổi thành viên nhóm hoặc quyền truy cập dự án.",
   "projects.team.link": "Liên kết nhóm hiện có",
   "projects.team.choose": "Chọn nhóm",
   "projects.team.noGroups": "Không có nhóm nào khác",
   "projects.team.create": "Tạo nhóm dự án",
   "projects.team.name": "Tên nhóm",
-  "projects.team.initial": "Nhóm riêng này ban đầu có {count, number} bên liên quan. Thay đổi dự án sau này không làm thay đổi thành viên.",
+  "projects.team.initial":
+    "Nhóm riêng này ban đầu có {count, number} bên liên quan. Thay đổi dự án sau này không làm thay đổi thành viên.",
   "projects.team.chat": "Tạo không gian trò chuyện và đồng bộ thành viên nhóm",
   "projects.team.mail": "Bật email nhóm",
   "projects.team.address": "Địa chỉ email nhóm (không bắt buộc)",
@@ -748,10 +775,12 @@ export default {
   "projects.team.welcome": "Chào mừng đến với {name}. Hãy dùng nhóm này để thảo luận dự án và chia sẻ cập nhật.",
   "projects.team.restricted": "Nhóm không khả dụng hoặc bị hạn chế",
   "projects.team.members": "{count, number} thành viên",
-  "projects.team.duplicate": "Đã có nhóm hiển thị dùng tên hoặc email này. Liên kết nhóm đó hoặc chọn tên và địa chỉ khác.",
+  "projects.team.duplicate":
+    "Đã có nhóm hiển thị dùng tên hoặc email này. Liên kết nhóm đó hoặc chọn tên và địa chỉ khác.",
   "projects.team.linkFailed": "Đã tạo nhóm {name}. Dùng Liên kết nhóm hiện có để kết nối nhóm với dự án này.",
   "projects.team.chatFailed": "Đã tạo nhóm. Kiểm tra không gian trò chuyện trong cài đặt nhóm trước khi thử lại.",
-  "projects.team.notificationFailed": "Đã tạo nhóm. Kiểm tra thảo luận của nhóm để xem lời chào mừng đã được đăng chưa.",
+  "projects.team.notificationFailed":
+    "Đã tạo nhóm. Kiểm tra thảo luận của nhóm để xem lời chào mừng đã được đăng chưa.",
   "projects.added": "Đã thêm {date}",
   "projects.saved": "Đã lưu phiên bản mới nhất {date}",
   "projects.accessNote": "Liên kết tệp không làm đổi quyền hiện tại.",
@@ -765,7 +794,8 @@ export default {
   "projects.context.choose": "Chọn dự án",
   "projects.context.change": "Đổi dự án",
   "projects.communication.saved": "Đã thêm vào Trao đổi trong {project}.",
-  "projects.communication.privacy": "Chỉ lưu văn bản hiển thị ở đây. Thành viên dự án cần quyền truy cập bản gốc để xem. Không lưu tệp đính kèm hay tin nhắn khác.",
+  "projects.communication.privacy":
+    "Chỉ lưu văn bản hiển thị ở đây. Thành viên dự án cần quyền truy cập bản gốc để xem. Không lưu tệp đính kèm hay tin nhắn khác.",
   "projects.communication.noText": "Chọn tin nhắn hoặc bình luận có văn bản.",
   "projects.communication.none": "Bạn không có dự án đang hoạt động nào để thêm vào.",
   "projects.communication.browse": "Đến dự án",
@@ -802,9 +832,11 @@ export default {
   "projects.panel.add.reference": "Chọn dự án trước",
   "projects.panel.add.flow": "Liên kết quy trình",
   "projects.panel.empty.progress": "Chưa liên kết nhiệm vụ, lịch hoặc sự kiện.",
-  "projects.panel.empty.communication": "Chọn Thêm vào dự án trên tin nhắn, đoạn email hoặc bình luận tài liệu để lưu trích dẫn tại đây.",
+  "projects.panel.empty.communication":
+    "Chọn Thêm vào dự án trên tin nhắn, đoạn email hoặc bình luận tài liệu để lưu trích dẫn tại đây.",
   "projects.panel.empty.related": "Chưa liên kết phần phụ thuộc nào. Mỗi dự án giữ lịch và quyền truy cập riêng.",
-  "projects.panel.empty.automation": "Chưa liên kết quy trình nào. Liên kết không thay đổi cài đặt hay điều kiện kích hoạt.",
+  "projects.panel.empty.automation":
+    "Chưa liên kết quy trình nào. Liên kết không thay đổi cài đặt hay điều kiện kích hoạt.",
   "projects.panel.empty.reference": "Chọn dự án đã lưu trữ để xem danh sách chuẩn bị và quy trình có thể dùng lại.",
   "projects.panel.status.active": "Đang thực hiện",
   "projects.panel.status.archived": "Đã lưu trữ",
@@ -828,7 +860,8 @@ export default {
   "projects.panel.previous": "120 ngày trước",
   "projects.panel.next": "120 ngày tiếp",
   "projects.panel.range": "{from} – {to}",
-  "projects.panel.permission": "Liên kết giữ nguyên quyền truy cập ban đầu. Mỗi người chỉ thấy nội dung mình có thể mở.",
+  "projects.panel.permission":
+    "Liên kết giữ nguyên quyền truy cập ban đầu. Mỗi người chỉ thấy nội dung mình có thể mở.",
   "projects.panel.search": "Tìm trong kết quả này",
   "projects.panel.loading": "Đang tải…",
   "projects.panel.noResults": "Không có mục phù hợp để liên kết.",
@@ -848,7 +881,8 @@ export default {
   "projects.panel.check.flows": "Xem lại quy trình và điều kiện kích hoạt",
   "projects.panel.precedent": "Số lượng trước · {count}",
   "projects.panel.noCopy": "Dùng số liệu này để lập kế hoạch. Thành viên, nội dung riêng và quyền vẫn thuộc dự án gốc.",
-  "projects.panel.flowCopyNotice": "Bản sao ban đầu ở trạng thái tắt. Kiểm tra từng bước, người nhận và tài nguyên trong Studio trước khi bật.",
+  "projects.panel.flowCopyNotice":
+    "Bản sao ban đầu ở trạng thái tắt. Kiểm tra từng bước, người nhận và tài nguyên trong Studio trước khi bật.",
   "projects.panel.copyFlow": "Sao chép thành bản nháp chưa bật",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Ghi chú lưu trữ · {note}",
@@ -980,7 +1014,8 @@ export default {
   "projects.workspace.watchDateLabel": "Giờ nhắc",
   "projects.workspace.addWatchSubmit": "Lưu lời nhắc",
   "projects.workspace.reportsHeading": "Tạo báo cáo tiến độ",
-  "projects.workspace.reportsLead": "Cập nhật cho nhóm về công việc đã hoàn thành, các mục chờ phê duyệt và kế hoạch tiếp theo.",
+  "projects.workspace.reportsLead":
+    "Cập nhật cho nhóm về công việc đã hoàn thành, các mục chờ phê duyệt và kế hoạch tiếp theo.",
   "projects.workspace.reportAudiencePlaceholder": "Ví dụ: nhóm ra mắt sản phẩm",
   "projects.workspace.reportPromptPlaceholder": "Ví dụ: tập trung vào trở ngại",
   "projects.workspace.generating": "Đang tạo…",
@@ -995,7 +1030,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "{count, number} nguồn đã xác minh",
   "projects.workspace.shareButton": "Chia sẻ",
   "projects.workspace.shareHeading": "Chia sẻ dự án",
-  "projects.workspace.shareLead": "Quyền truy cập áp dụng cho dự án này. Các tệp, tin nhắn và mục phê duyệt vẫn giữ quyền riêng.",
+  "projects.workspace.shareLead":
+    "Quyền truy cập áp dụng cho dự án này. Các tệp, tin nhắn và mục phê duyệt vẫn giữ quyền riêng.",
   "projects.workspace.shareTabUser": "Người dùng",
   "projects.workspace.shareTabGroup": "Nhóm",
   "projects.workspace.shareTabDepartment": "Phòng ban",
@@ -1029,7 +1065,8 @@ export default {
   "projects.workspace.reportPromptLabel": "Trọng tâm hoặc hướng dẫn (không bắt buộc)",
   "projects.workspace.accessButton": "Quyền truy cập",
   "projects.app.projects.name": "Dự án",
-  "projects.app.projects.description": "Tổ chức công việc, cộng tác, gửi yêu cầu phê duyệt và xem xét kết quả trong cùng một dự án.",
+  "projects.app.projects.description":
+    "Tổ chức công việc, cộng tác, gửi yêu cầu phê duyệt và xem xét kết quả trong cùng một dự án.",
   "projects.desk.allReached": "Đã đạt mọi cột mốc",
   "projects.desk.date": "Ngày",
   "projects.desk.deadline": "Đến hạn {date}",
@@ -1070,6 +1107,7 @@ export default {
   "projects.desk.tasksDone": "Mọi việc cần làm đã xong",
   "projects.desk.tasksLeft": "{count, plural, other {Còn # việc cần làm}}",
   "projects.desk.today": "Hôm nay",
-  "projects.widget.progress.description": "Các dự án của bạn đã đi đến đâu, tình trạng từng dự án và các cột mốc trong ba tháng tới.",
-  "projects.widget.progress.label": "Dự án"
+  "projects.widget.progress.description":
+    "Các dự án của bạn đã đi đến đâu, tình trạng từng dự án và các cột mốc trong ba tháng tới.",
+  "projects.widget.progress.label": "Dự án",
 };

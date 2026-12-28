@@ -16,4 +16,7 @@ export interface Mentionable {
   get(workspace: string, person: string, place: MentionPlace, id: string): Promise<MentionableConnector | undefined>;
 }
 
-export const MENTIONABLE = token<Mentionable>("workspace.mentionable", "the connectors admitted for a person and place");
+export const MENTIONABLE = token<Mentionable>(
+  "workspace.mentionable",
+  "the connectors admitted for a person and place",
+);

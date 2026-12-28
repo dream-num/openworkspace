@@ -1,29 +1,31 @@
-import { useAssistantAvailable } from "@open-workspace/client-core/panels";
-import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
-import { lazy, useEffect, useRef, useState } from "react";
 import { useFeatureSuite, useSession } from "@open-workspace/client-core/account";
+import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
+import { useAssistantAvailable } from "@open-workspace/client-core/panels";
 import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
 import { errorText } from "@open-workspace/client-core/shell";
+import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { UserText } from "@open-workspace/client-core/text";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { FolderKanban, Plus, Search } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import type { ProjectRecord } from "@open-workspace/core/projects";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { projectApi, type ProjectListScope } from "./project-api";
-import { FocusPage } from "./WorkReview";
+import { lazy, useEffect, useRef, useState } from "react";
 import { Portfolio } from "./Portfolio";
+import { projectApi } from "./project-api";
+import type { ProjectListScope } from "./project-api";
 import { ProjectDashboard } from "./ProjectDashboard";
 import { ProjectForm } from "./ProjectForm";
+import { FocusPage } from "./WorkReview";
 import "./records.css";
 import "./projects.css";
 
-const MyPoliciesView = lazy(() => import("./MyPoliciesView").then(module => ({ default: module.MyPoliciesView })));
+const MyPoliciesView = lazy(() => import("./MyPoliciesView").then((module) => ({ default: module.MyPoliciesView })));
 const home = "#/projects";
 const href = (id: string) => home + "/p/" + encodeURIComponent(id);
 
@@ -37,19 +39,48 @@ export default function Projects(props: AppPageProps) {
   const params = new URLSearchParams(route.split("?")[1]);
   const currentUserId = identity.snapshot?.userId ?? session?.principal?.user.id;
   const workspaceId = identity.snapshot?.workspaceId ?? session?.principal?.workspace?.id;
-  return <PageSurface mode="workspace" app={app} className="ph prj-page" chrome={{ bodyClassName: "prj-layout" }}>
-    <main className="prj-main">
-      {view === "policies" && policies ? <MyPoliciesView locale={locale} initialPolicyId={params.get("policy") ?? undefined}/>
-        : view === "focus" || view === "team" && id ? <FocusPage key={route} hub={view === "team" ? decodeURIComponent(id) : undefined}/>
-        : view === "portfolio" ? <Portfolio key={currentUserId}/>
-        : view === "p" && id ? <ProjectDashboard key={id} view={params.get("section")} projectId={decodeURIComponent(id)} files={files} locale={locale}
-        currentUserId={currentUserId} onBack={() => { location.hash = home; }}/>
-        : <ProjectList create={params.get("create") === "project"} workspaceId={workspaceId} currentUserId={currentUserId}/>}
-    </main>
-  </PageSurface>;
+  return (
+    <PageSurface mode="workspace" app={app} className="ph prj-page" chrome={{ bodyClassName: "prj-layout" }}>
+      <main className="prj-main">
+        {view === "policies" && policies ? (
+          <MyPoliciesView locale={locale} initialPolicyId={params.get("policy") ?? undefined} />
+        ) : view === "focus" || (view === "team" && id) ? (
+          <FocusPage key={route} hub={view === "team" ? decodeURIComponent(id) : undefined} />
+        ) : view === "portfolio" ? (
+          <Portfolio key={currentUserId} />
+        ) : view === "p" && id ? (
+          <ProjectDashboard
+            key={id}
+            view={params.get("section")}
+            projectId={decodeURIComponent(id)}
+            files={files}
+            locale={locale}
+            currentUserId={currentUserId}
+            onBack={() => {
+              location.hash = home;
+            }}
+          />
+        ) : (
+          <ProjectList
+            create={params.get("create") === "project"}
+            workspaceId={workspaceId}
+            currentUserId={currentUserId}
+          />
+        )}
+      </main>
+    </PageSurface>
+  );
 }
 
-function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: string; currentUserId?: string; create: boolean }) {
+function ProjectList({
+  workspaceId,
+  currentUserId,
+  create,
+}: {
+  workspaceId?: string;
+  currentUserId?: string;
+  create: boolean;
+}) {
   const t = useT();
   const locale = useLocale();
   const identity = useProjectIdentity();
@@ -58,6 +89,7 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
   const [creating, setCreating] = useState(false);
   useEffect(() => {
     if (!create || !workspaceId || !identity.canInitiateGoal) return;
+    // oxlint-disable-next-line react/set-state-in-effect -- Consume the creation URL and open its dialog once the workspace allows new projects.
     setCreating(true);
     window.history.replaceState(null, "", home);
   }, [create, workspaceId, identity.canInitiateGoal]);
@@ -78,7 +110,11 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
     try {
       const result = await projectApi.listCards({ scope, state, query, limit: 100, suggestionCursor: cursor });
       if (page !== generation.current) return;
-      setData(previous => cursor ? [...new Map([...(previous ?? []), ...result.cards].map(card => [card.id, card])).values()] : result.cards);
+      setData((previous) =>
+        cursor
+          ? [...new Map([...(previous ?? []), ...result.cards].map((card) => [card.id, card])).values()]
+          : result.cards,
+      );
       setNext(result.nextCursor);
     } catch (reason) {
       if (page === generation.current) setError(errorText(reason));
@@ -86,68 +122,148 @@ function ProjectList({ workspaceId, currentUserId, create }: { workspaceId?: str
       if (page === generation.current) setLoading(false);
     }
   }
-  useEffect(() => {
-    const page = ++generation.current;
-    setData(undefined);
-    setNext(undefined);
-    setError("");
-    const timer = window.setTimeout(() => void load(page), query ? 180 : 0);
-    return () => { generation.current++; window.clearTimeout(timer); };
-  }, [state, scope, query, attempt, workspaceId, currentUserId]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const page = ++generation.current;
+        setData(undefined);
+        setNext(undefined);
+        setError("");
+        const timer = window.setTimeout(() => void load(page), query ? 180 : 0);
+        return () => {
+          generation.current++;
+          window.clearTimeout(timer);
+        };
+      }),
+    [state, scope, query, attempt, workspaceId, currentUserId],
+  );
   const projects = data;
-  return <>
-    <header className="prj-heading">
-      <h1>{t("projects.mine")}</h1>
-      <div className="prj-actions">
-        <a href="#/projects/focus">{t("projects.pulse.focus")}</a>
-        <a href="#/projects/portfolio">{t("projects.updates.portfolio")}</a>
-        {policies && <a href="#/projects/policies">{t("projects.nav.myPolicies")}</a>}
-        {identity.canInitiateGoal && assistant && <button type="button" className="text-button"
-          onClick={() => focusSecretaryComposer({ starter: t("projects.secretary.prompt") })}>
-          <AgentEntryMark size={16}/>{t("projects.secretary.start")}
-        </button>}
-        {identity.canInitiateGoal && workspaceId && <button type="button" className="primary" onClick={() => setCreating(true)}>
-          <Plus size={18} aria-hidden/>{t("projects.create")}
-        </button>}
+  return (
+    <>
+      <header className="prj-heading">
+        <h1>{t("projects.mine")}</h1>
+        <div className="prj-actions">
+          <a href="#/projects/focus">{t("projects.pulse.focus")}</a>
+          <a href="#/projects/portfolio">{t("projects.updates.portfolio")}</a>
+          {policies && <a href="#/projects/policies">{t("projects.nav.myPolicies")}</a>}
+          {identity.canInitiateGoal && assistant && (
+            <button
+              type="button"
+              className="text-button"
+              onClick={() => focusSecretaryComposer({ starter: t("projects.secretary.prompt") })}
+            >
+              <AgentEntryMark size={16} />
+              {t("projects.secretary.start")}
+            </button>
+          )}
+          {identity.canInitiateGoal && workspaceId && (
+            <button type="button" className="primary" onClick={() => setCreating(true)}>
+              <Plus size={18} aria-hidden />
+              {t("projects.create")}
+            </button>
+          )}
+        </div>
+      </header>
+      <div className="prj-bar">
+        <div className="prj-actions">
+          <SelectControl
+            value={scope}
+            aria-label={t("projects.filter.scope")}
+            onChange={(e) => setScope(e.target.value as ProjectListScope)}
+          >
+            {(["all", "mine", "shared", "team"] as const).map((key) => (
+              <option key={key} value={key}>
+                {t(`projects.filter.${key}`)}
+              </option>
+            ))}
+          </SelectControl>
+          {(["active", "archived"] as const).map((filter) => (
+            <button
+              type="button"
+              className="text-button"
+              key={filter}
+              aria-pressed={state === filter}
+              onClick={() => setState(filter)}
+            >
+              {t(filter === "active" ? "projects.active" : "projects.archived")}
+            </button>
+          ))}
+        </div>
+        <label className="prj-search">
+          <Search size={18} aria-hidden />
+          <input
+            type="search"
+            maxLength={240}
+            placeholder={t("projects.search")}
+            aria-label={t("projects.search")}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </label>
       </div>
-    </header>
-    <div className="prj-bar">
-      <div className="prj-actions">
-        <SelectControl value={scope} aria-label={t("projects.filter.scope")} onChange={e => setScope(e.target.value as ProjectListScope)}>
-          {(["all", "mine", "shared", "team"] as const).map(key => <option key={key} value={key}>{t(`projects.filter.${key}`)}</option>)}
-        </SelectControl>
-        {(["active", "archived"] as const).map(filter => <button type="button" className="text-button"
-          key={filter} aria-pressed={state === filter} onClick={() => setState(filter)}>
-          {t(filter === "active" ? "projects.active" : "projects.archived")}
-        </button>)}
-      </div>
-      <label className="prj-search"><Search size={18} aria-hidden/>
-        <input type="search" maxLength={240} placeholder={t("projects.search")} aria-label={t("projects.search")}
-          value={search} onChange={event => setSearch(event.target.value)}/>
-      </label>
-    </div>
-    {!projects ? error ? <div className="error" role="alert">{error}
-      <button className="text-button" onClick={() => setAttempt(n => n + 1)}>{t("workspace.tryAgain")}</button>
-    </div> : <LoadingBar placement="list" label={t("projects.loading")}/> : projects.length ? <ul className="prj-list">
-      {projects.map(project => <li key={project.id}>
-        <a href={href(project.id)} className="prj-row">
-          <FolderKanban size={24} aria-hidden/>
-          <div className="prj-info">
-            <strong><UserText>{project.title}</UserText></strong>
-            {project.summary && <span><UserText>{project.summary}</UserText></span>}
+      {!projects ? (
+        error ? (
+          <div className="error" role="alert">
+            {error}
+            <button className="text-button" onClick={() => setAttempt((n) => n + 1)}>
+              {t("workspace.tryAgain")}
+            </button>
           </div>
-          <span className="prj-muted">{t("projects.updated", { date: displayDateTime(Date.parse(project.updatedAt), locale) })}</span>
-        </a>
-      </li>)}
-    </ul> : <div className="prj-empty">
-      <FolderKanban size={48} aria-hidden/>
-      <p>{t(query ? "projects.noMatches" : state === "active" ? "projects.empty" : "projects.noArchive")}</p>
-    </div>}
-    {next && <div className="prj-actions">
-      {error && <span role="alert">{error}</span>}
-      <button type="button" className="text-button" disabled={loading} onClick={() => void load(generation.current, next)}>{t("projects.work.more")}</button>
-    </div>}
-    {creating && workspaceId && <ProjectForm workspaceId={workspaceId} currentUserId={currentUserId}
-      close={() => setCreating(false)} saved={project => { location.hash = href(project.id); }}/>}
-  </>;
+        ) : (
+          <LoadingBar placement="list" label={t("projects.loading")} />
+        )
+      ) : projects.length ? (
+        <ul className="prj-list">
+          {projects.map((project) => (
+            <li key={project.id}>
+              <a href={href(project.id)} className="prj-row">
+                <FolderKanban size={24} aria-hidden />
+                <div className="prj-info">
+                  <strong>
+                    <UserText>{project.title}</UserText>
+                  </strong>
+                  {project.summary && (
+                    <span>
+                      <UserText>{project.summary}</UserText>
+                    </span>
+                  )}
+                </div>
+                <span className="prj-muted">
+                  {t("projects.updated", { date: displayDateTime(Date.parse(project.updatedAt), locale) })}
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div className="prj-empty">
+          <FolderKanban size={48} aria-hidden />
+          <p>{t(query ? "projects.noMatches" : state === "active" ? "projects.empty" : "projects.noArchive")}</p>
+        </div>
+      )}
+      {next && (
+        <div className="prj-actions">
+          {error && <span role="alert">{error}</span>}
+          <button
+            type="button"
+            className="text-button"
+            disabled={loading}
+            onClick={() => void load(generation.current, next)}
+          >
+            {t("projects.work.more")}
+          </button>
+        </div>
+      )}
+      {creating && workspaceId && (
+        <ProjectForm
+          workspaceId={workspaceId}
+          currentUserId={currentUserId}
+          close={() => setCreating(false)}
+          saved={(project) => {
+            location.hash = href(project.id);
+          }}
+        />
+      )}
+    </>
+  );
 }

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { UniverType } from "@univerjs/protocol";
-import { isPassageAnchor, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
 import { findQuoteInText } from "@open-workspace/core/anchors";
-import { officePassages } from "./knowledge.ts";
+import { isPassageAnchor, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import { UniverType } from "@univerjs/protocol";
 import { officeCanonicalPassages } from "./knowledge-canonical.ts";
+import { officePassages } from "./knowledge.ts";
 
 test("Office indexing captures normalized quotes (prefix/suffix <= 32 code points) on paragraphs, cells, and comments", () => {
   const longBefore = "P".repeat(50);
@@ -52,12 +52,14 @@ test("Office indexing captures normalized quotes (prefix/suffix <= 32 code point
         cellData: { 0: { 0: { v: "85% discount" }, 1: { v: 100, f: "=A1" } } },
       },
     },
-    resources: [{
-      name: "SHEET_UNIVER_THREAD_COMMENT_PLUGIN",
-      data: JSON.stringify({
-        s1: [{ id: "c1", threadId: "t1", ref: "A1", text: { dataStream: commentText } }],
-      }),
-    }],
+    resources: [
+      {
+        name: "SHEET_UNIVER_THREAD_COMMENT_PLUGIN",
+        data: JSON.stringify({
+          s1: [{ id: "c1", threadId: "t1", ref: "A1", text: { dataStream: commentText } }],
+        }),
+      },
+    ],
   });
   const cellPassage = sheet.find((p) => p.anchor.kind === "cell" && !p.field);
   assert.ok(cellPassage && cellPassage.anchor.kind === "cell");
@@ -67,7 +69,10 @@ test("Office indexing captures normalized quotes (prefix/suffix <= 32 code point
   const commentPassage = sheet.find((p) => p.anchor.kind === "comment");
   assert.ok(commentPassage && commentPassage.anchor.kind === "comment");
   assert.deepEqual(commentPassage.anchor.quote, { exact: commentText });
-  assert.equal(commentPassage.key, JSON.stringify([{ kind: "comment", subUnitId: "s1", threadId: "t1", commentId: "c1" }, "comment"]));
+  assert.equal(
+    commentPassage.key,
+    JSON.stringify([{ kind: "comment", subUnitId: "s1", threadId: "t1", commentId: "c1" }, "comment"]),
+  );
 });
 
 test("officeCanonicalPassages captures comment quotes and excludes unanchored private worktree comments", async () => {
@@ -82,12 +87,14 @@ test("officeCanonicalPassages captures comment quotes and excludes unanchored pr
         cellData: { 0: { 0: { v: "Standard 80%" } } },
       },
     },
-    resources: [{
-      name: "SHEET_UNIVER_THREAD_COMMENT_PLUGIN",
-      data: JSON.stringify({
-        "sheet-1": [{ id: "reply-1", threadId: "thread-main", ref: "A1" }],
-      }),
-    }],
+    resources: [
+      {
+        name: "SHEET_UNIVER_THREAD_COMMENT_PLUGIN",
+        data: JSON.stringify({
+          "sheet-1": [{ id: "reply-1", threadId: "thread-main", ref: "A1" }],
+        }),
+      },
+    ],
   };
   const fakeService = {
     dbAdapter: {
@@ -134,11 +141,7 @@ test("officeCanonicalPassages captures comment quotes and excludes unanchored pr
       ];
     },
   };
-  const canonical = officeCanonicalPassages(
-    fakeService as never,
-    fakeComments as never,
-    async () => snapshot,
-  );
+  const canonical = officeCanonicalPassages(fakeService as never, fakeComments as never, async () => snapshot);
   const resource = { workspace: "default", type: "drive.file", id: "file-quote" };
   const readRevision = () => canonical.threadRevision("default", "file-quote", "thread-main");
   const [revisions, visible, hidden, other] = await Promise.all([
@@ -149,7 +152,7 @@ test("officeCanonicalPassages captures comment quotes and excludes unanchored pr
   ]);
   const rev = revisions.get("file-quote");
   assert.ok(rev);
-  assert.ok(visible.every(version => version === rev));
+  assert.ok(visible.every((version) => version === rev));
   assert.equal(hidden, undefined);
   assert.equal(other, undefined);
   assert.equal(reads, 1);
@@ -165,7 +168,10 @@ test("officeCanonicalPassages captures comment quotes and excludes unanchored pr
     commentId: "reply-1",
     quote: { exact: commentQuote },
   });
-  assert.equal(passages.some((p) => p.text.includes("Secret worktree")), false);
+  assert.equal(
+    passages.some((p) => p.text.includes("Secret worktree")),
+    false,
+  );
   assert.equal(reads, 2);
   fail = true;
   await assert.rejects(readRevision(), /storage unavailable/);

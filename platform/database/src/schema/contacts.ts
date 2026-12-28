@@ -5,8 +5,12 @@ const table = `CREATE TABLE personal_contacts (
   owner_id TEXT NOT NULL, id TEXT NOT NULL, contact TEXT NOT NULL,
   PRIMARY KEY (workspace_id, owner_id, id)
 )`;
-export const contactTimeMigration: Migration = { id: 324, name: "known last modification time of a personal contact",
-  sqlite: "ALTER TABLE personal_contacts ADD COLUMN modified_at INTEGER;", postgres: "ALTER TABLE personal_contacts ADD COLUMN modified_at BIGINT;" };
+export const contactTimeMigration: Migration = {
+  id: 324,
+  name: "known last modification time of a personal contact",
+  sqlite: "ALTER TABLE personal_contacts ADD COLUMN modified_at INTEGER;",
+  postgres: "ALTER TABLE personal_contacts ADD COLUMN modified_at BIGINT;",
+};
 export const contactsMigration: Migration = { id: 312, name: "personal address books", sqlite: table, postgres: table };
 
 const bp50Schema = (bigint: "INTEGER" | "BIGINT") => `
@@ -100,6 +104,8 @@ CREATE TABLE dismissed_contact_pairs (
 );`;
 
 export const contactRecoveryMigration: Migration = {
-  id: 835, name: "recoverable personal contacts and dismissed duplicate suggestions",
-  sqlite: recoverySchema("INTEGER"), postgres: recoverySchema("BIGINT"),
+  id: 835,
+  name: "recoverable personal contacts and dismissed duplicate suggestions",
+  sqlite: recoverySchema("INTEGER"),
+  postgres: recoverySchema("BIGINT"),
 };

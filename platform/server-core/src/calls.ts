@@ -1,13 +1,22 @@
 import type {
-  AdmissionDecision, CallMode, CallOrigin, CallPolicy, CallSnapshot, CallView, InvitationView, JoinAnswer, ParticipantView,
+  AdmissionDecision,
+  CallMode,
+  CallOrigin,
+  CallPolicy,
+  CallSnapshot,
+  CallView,
+  InvitationView,
+  JoinAnswer,
+  ParticipantView,
 } from "@open-workspace/core/call";
-import type { CallLiveMessage } from "@open-workspace/core/call-agent";
-import type { MeetingAutoCapture } from "@open-workspace/core/call-management";
-import type { JoinCall } from "@open-workspace/core/call-invitations";
-import type { AttendanceChange, AttendanceReport, AttendanceSelection } from "@open-workspace/core/call-attendance";
 import type { CalendarEventAgenda } from "@open-workspace/core/call-agenda";
+import type { CallLiveMessage } from "@open-workspace/core/call-agent";
+import type { AttendanceChange, AttendanceReport, AttendanceSelection } from "@open-workspace/core/call-attendance";
+import type { JoinCall } from "@open-workspace/core/call-invitations";
+import type { MeetingAutoCapture } from "@open-workspace/core/call-management";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import type { EventSeries } from "@open-workspace/intl/recurrence";
 import { token } from "./module.ts";
 
 /*
@@ -28,7 +37,12 @@ export interface CallOriginRules {
   type: string;
   /** Answers using the origin's current rules. RTC supplies this actor's recorded admission, or "invited"
    * while validating a proposed invitation in the same transaction. Origin rules must not re-enter call authorization. */
-  admit(context: ExecutionContext, origin: CallOrigin, call: CallView, admission?: ParticipantView["admission"]): Promise<AdmissionDecision>;
+  admit(
+    context: ExecutionContext,
+    origin: CallOrigin,
+    call: CallView,
+    admission?: ParticipantView["admission"],
+  ): Promise<AdmissionDecision>;
   /** A title for the call, when the call has none of its own: the meeting's or the conversation's name. */
   title?(workspace: string, origin: CallOrigin): Promise<string | undefined>;
 }
@@ -76,7 +90,12 @@ export interface Calls {
   /** Asks to join a call: the origin's rules decide, and an admitted caller gets an endpoint and a join grant. */
   join(context: ExecutionContext, call: string, options?: JoinCall): Promise<JoinAnswer>;
   /** Resolves the current actor's offered invitation across all their endpoints. */
-  answer(context: ExecutionContext, call: string, accept: boolean, options?: JoinCall): Promise<JoinAnswer | { declined: true; call: CallView }>;
+  answer(
+    context: ExecutionContext,
+    call: string,
+    accept: boolean,
+    options?: JoinCall,
+  ): Promise<JoinAnswer | { declined: true; call: CallView }>;
   /** Only the unexpired invitations addressed to this actor in this workspace. */
   ringing(context: ExecutionContext): Promise<InvitationView[]>;
   /** The call of an origin that runs now, if one does. */
@@ -155,7 +174,10 @@ export interface OriginSchedules {
 }
 
 /** The recording module provides it; a module names it under `optional` and registers its origins while it starts. */
-export const CALL_SCHEDULES = token<OriginSchedules>("calls.schedules", "who organizes a call's origin, whom it invites and when it is scheduled");
+export const CALL_SCHEDULES = token<OriginSchedules>(
+  "calls.schedules",
+  "who organizes a call's origin, whom it invites and when it is scheduled",
+);
 
 /*
  * The calendar events an origin is held at (R5): Google Meet attaches a recording started at the scheduled time to its
@@ -166,7 +188,11 @@ export const CALL_SCHEDULES = token<OriginSchedules>("calls.schedules", "who org
  */
 
 /** An event something was attached to, with the people it invites by user id. */
-export interface OriginEvent { calendar: string; event: string; attendees: string[] }
+export interface OriginEvent {
+  calendar: string;
+  event: string;
+  attendees: string[];
+}
 
 export interface OriginEventAgenda {
   calendar: string;
@@ -185,20 +211,36 @@ export interface OriginEvents {
    * occurrence under way at `at` (milliseconds since 1970), as that actor, and answers those events. Asked again, it
    * adds nothing twice and answers the same events. Being invited to an event gives no access to what it links.
    */
-  attach(context: ExecutionContext, input: { origin: CallOrigin; at: number; file: { type: string; id: string } }): Promise<OriginEvent[]>;
+  attach(
+    context: ExecutionContext,
+    input: { origin: CallOrigin; at: number; file: { type: string; id: string } },
+  ): Promise<OriginEvent[]>;
   /**
    * Finds the organizer's Calendar event that links `origin` (around `at`, or the nearest scheduled event) and returns
    * its title, description, optional structured agenda and attendees so Meet can seed the meeting's agenda (MA5).
    */
-  agenda?(workspace: string, organizer: string, origin: CallOrigin, at?: number): Promise<OriginEventAgenda | undefined>;
+  agenda?(
+    workspace: string,
+    organizer: string,
+    origin: CallOrigin,
+    at?: number,
+  ): Promise<OriginEventAgenda | undefined>;
   /**
    * Finds invitees who responded "Send my agent" on the organizer's Calendar event linked to `origin` (MA10; AGH-190).
    */
-  attendingAgents?(workspace: string, organizer: string, origin: CallOrigin, at?: number): Promise<{ person: string; update?: string }[]>;
+  attendingAgents?(
+    workspace: string,
+    organizer: string,
+    origin: CallOrigin,
+    at?: number,
+  ): Promise<{ person: string; update?: string }[]>;
 }
 
 /** The calendar module provides it; the recording module names it under `optional`. */
-export const CALL_EVENTS = token<OriginEvents>("calls.events", "the calendar events a call's origin is held at, and what is attached to them");
+export const CALL_EVENTS = token<OriginEvents>(
+  "calls.events",
+  "the calendar events a call's origin is held at, and what is attached to them",
+);
 
 /**
  * Syncs an invitee's Calendar "Send my agent" response with a linked Meet meeting and verifies host/org allowance
@@ -208,17 +250,28 @@ export interface LinkedMeetingSchedule {
   event: string;
   organizer: string;
   title: string;
-  series: import("@open-workspace/intl/recurrence").EventSeries;
+  series: EventSeries;
   attendees: string[];
   cancelled?: boolean;
 }
 export interface MeetAttendeeSync {
-  splitSchedule?(context: ExecutionContext, meeting: string, previousEvent: string, nextEvent: string): Promise<string | undefined>;
+  splitSchedule?(
+    context: ExecutionContext,
+    meeting: string,
+    previousEvent: string,
+    nextEvent: string,
+  ): Promise<string | undefined>;
   applySchedule?(context: ExecutionContext, meeting: string, schedule: LinkedMeetingSchedule): Promise<void>;
-  syncFromEvent(context: ExecutionContext, input: { meeting: string; enabled: boolean; update?: string }): Promise<{ allowed: true; agentName?: string } | { allowed: false; reason: string }>;
+  syncFromEvent(
+    context: ExecutionContext,
+    input: { meeting: string; enabled: boolean; update?: string },
+  ): Promise<{ allowed: true; agentName?: string } | { allowed: false; reason: string }>;
   meetingAllowance(workspace: string, meeting: string): Promise<{ allowed: boolean; reason?: string }>;
   /** Checks the dual gate (admin attending feature enabled + AI model configured + active personal agent) for reminders and incoming-call ringing (ADR 0117). */
-  attendingAvailability?(context: ExecutionContext, meeting?: string): Promise<{
+  attendingAvailability?(
+    context: ExecutionContext,
+    meeting?: string,
+  ): Promise<{
     available: boolean;
     adminEnabled: boolean;
     modelConfigured: boolean;
@@ -227,13 +280,29 @@ export interface MeetAttendeeSync {
   }>;
 }
 
-export const MEET_ATTENDEE_SYNC = token<MeetAttendeeSync>("meet.attendee-sync", "syncs Calendar 'Send my agent' RSVPs with a linked Meet meeting", "on-use");
+export const MEET_ATTENDEE_SYNC = token<MeetAttendeeSync>(
+  "meet.attendee-sync",
+  "syncs Calendar 'Send my agent' RSVPs with a linked Meet meeting",
+  "on-use",
+);
 
 /** Calendar has checked the organizer and slot under its booking transaction. Meet creates its native meeting in that same transaction. */
 export interface AppointmentMeetings {
   /** Only Calendar's sealed outbound mail receives the passcode. The event retains the revocable invitation id. */
-  inviteGuest?(context: ExecutionContext, meeting: string, email: string, event?: { end?: number; previous?: string }): Promise<{ id: string; link: string; password: string } | undefined>;
+  inviteGuest?(
+    context: ExecutionContext,
+    meeting: string,
+    email: string,
+    event?: { end?: number; previous?: string },
+  ): Promise<{ id: string; link: string; password: string } | undefined>;
   withdrawGuest?(workspace: string, meeting: string, email: string, invite: string): Promise<void>;
-  reserve(context: ExecutionContext, input: { title: string; start: number; end: number; timeZone: string }): Promise<{ id: string; code: string }>;
+  reserve(
+    context: ExecutionContext,
+    input: { title: string; start: number; end: number; timeZone: string },
+  ): Promise<{ id: string; code: string }>;
 }
-export const APPOINTMENT_MEETINGS = token<AppointmentMeetings>("meet.appointments", "native meetings created with confirmed Calendar bookings", "on-use");
+export const APPOINTMENT_MEETINGS = token<AppointmentMeetings>(
+  "meet.appointments",
+  "native meetings created with confirmed Calendar bookings",
+  "on-use",
+);

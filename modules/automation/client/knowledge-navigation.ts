@@ -1,5 +1,6 @@
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { knowledgeCapabilities, type KnowledgePassage, type PassageAnchor } from "@open-workspace/core/knowledge";
+import { knowledgeCapabilities } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage, PassageAnchor } from "@open-workspace/core/knowledge";
 
 /*
  * Flows passage navigation for canonical `outsideRecord` anchors (BP78; Z.17 E.8, E.9).

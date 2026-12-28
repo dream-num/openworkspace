@@ -6,9 +6,13 @@ import { parseArgs } from "node:util";
 import { packageScratch, stageLinuxPayload } from "../linux/payload.mjs";
 
 // Build on the target architecture so npm selects the native libraries the service will load.
-const { values } = parseArgs({ options: {
-  tarball: { type: "string" }, output: { type: "string" }, revision: { type: "string", default: "1" },
-} });
+const { values } = parseArgs({
+  options: {
+    tarball: { type: "string" },
+    output: { type: "string" },
+    revision: { type: "string", default: "1" },
+  },
+});
 if (!values.tarball || !values.output || !/^[1-9][0-9]*$/u.test(values.revision)) {
   throw new Error("Supply --tarball FILE --output DIRECTORY and optionally --revision NUMBER.");
 }
@@ -21,12 +25,21 @@ try {
   const control = join(root, "DEBIAN");
   await mkdir(control, { recursive: true });
   await mkdir(output, { recursive: true });
-  const version = await stageLinuxPayload(root, values.tarball) + "-" + values.revision;
-  await writeFile(join(control, "control"), [
-    "Package: open-workspace-server", "Version: " + version, "Architecture: " + architecture, "Section: web", "Priority: optional",
-    "Maintainer: Open Workspace local build <root@localhost>", "Depends: systemd, libc6, libstdc++6, libgcc-s1",
-    "Description: Open Workspace server with its Node runtime and systemd service", "",
-  ].join("\n"));
+  const version = (await stageLinuxPayload(root, values.tarball)) + "-" + values.revision;
+  await writeFile(
+    join(control, "control"),
+    [
+      "Package: open-workspace-server",
+      "Version: " + version,
+      "Architecture: " + architecture,
+      "Section: web",
+      "Priority: optional",
+      "Maintainer: Open Workspace local build <root@localhost>",
+      "Depends: systemd, libc6, libstdc++6, libgcc-s1",
+      "Description: Open Workspace server with its Node runtime and systemd service",
+      "",
+    ].join("\n"),
+  );
   await writeFile(join(control, "conffiles"), "/etc/open-workspace/server.env\n");
   await copyFile(join(source, "../linux/preinstall"), join(control, "preinst"));
   await chmod(join(control, "preinst"), 0o755);

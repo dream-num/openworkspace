@@ -1,11 +1,15 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { downloadSnapshot, menu, openProduct, resource, saved, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
 async function blank(page: Page, product: string) {
   await openProduct(page, product);
-  await page.getByRole("button", { name: /^Blank / }).first().click();
+  await page
+    .getByRole("button", { name: /^Blank / })
+    .first()
+    .click();
   await saved(page, 30_000);
 }
 
@@ -19,7 +23,9 @@ async function reopen(page: Page) {
 }
 
 for (const product of ["Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables", "Whiteboard"]) {
-  test(`${product} opens and closes the localized Comments panel without changing the SDK sidebar snapshot`, async ({ page }) => {
+  test(`${product} opens and closes the localized Comments panel without changing the SDK sidebar snapshot`, async ({
+    page,
+  }) => {
     const errors: string[] = [];
     page.on("pageerror", (error) => errors.push(error.message));
     await blank(page, product);
@@ -36,7 +42,9 @@ for (const product of ["Docs", "Smart Docs", "Sheets", "Slides", "Smart Tables",
 }
 
 for (const product of ["Docs", "Smart Docs"]) {
-  test(`${product} enables SmartArt tools for the selected diagram and saves the design and nodes`, async ({ page }, info) => {
+  test(`${product} enables SmartArt tools for the selected diagram and saves the design and nodes`, async ({
+    page,
+  }, info) => {
     await blank(page, product);
     await menu(page, "Format");
     await expect(page.getByRole("menuitem", { name: "SmartArt", exact: true })).toBeDisabled();
@@ -120,8 +128,10 @@ for (const product of ["Docs", "Smart Docs", "Slides"]) {
     await search.press("Escape");
     const snapshot = await reopen(page);
     const { data } = snapshot;
-    const shape = product === "Slides" ? Object.values(data.slides[data.slideOrder[0]].elements)[0]
-      : JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"))[0];
+    const shape =
+      product === "Slides"
+        ? Object.values(data.slides[data.slideOrder[0]].elements)[0]
+        : JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"))[0];
     expect(shape.shapeData.smartArt.rootNodeIds).toHaveLength(4);
   });
 }
@@ -139,7 +149,7 @@ test("Docs removes the previous SmartArt extrusion when switching 3D styles", as
     const diagram = shape.shapeData.smartArt;
     const parts = Object.values<{ shapeData: { shape3d?: { extrusionHeight?: number } } }>(diagram.presentationShapes);
     expect(diagram.style.quickStyleId).toMatch(name === "Brick Scene" ? /\/3d5$/ : /\/3d2$/);
-    expect(parts.some(part => part.shapeData.shape3d?.extrusionHeight === 30)).toBe(name === "Brick Scene");
+    expect(parts.some((part) => part.shapeData.shape3d?.extrusionHeight === 30)).toBe(name === "Brick Scene");
   }
 });
 
@@ -194,7 +204,11 @@ test("Docs inserts Works Cited through the bibliography menu and exposes citatio
   await page.keyboard.press("End");
   await menu(page, "Tools", "Citations", "Bibliography", "Works Cited");
   // A new document has no sources. The editor reports this while inserting the field.
-  await page.getByRole("dialog", { name: "Reference warnings" }).getByRole("button", { name: "Close", exact: true }).first().click();
+  await page
+    .getByRole("dialog", { name: "Reference warnings" })
+    .getByRole("button", { name: "Close", exact: true })
+    .first()
+    .click();
   expect((await reopen(page)).data.body.dataStream).toContain("Works Cited");
 });
 
@@ -252,7 +266,9 @@ test("Sheets adds and removes the worksheet background image", async ({ page }) 
   await expect(page.getByRole("menuitem", { name: "Delete background image", exact: true })).toBeDisabled();
   const choosing = page.waitForEvent("filechooser");
   await page.getByText("Add background image", { exact: true }).click();
-  const uploaded = page.waitForResponse(response => response.url().includes("/universer-api/stream/file/upload") && response.ok());
+  const uploaded = page.waitForResponse(
+    (response) => response.url().includes("/universer-api/stream/file/upload") && response.ok(),
+  );
   await (await choosing).setFiles({ name: "background.png", mimeType: "image/png", buffer });
   await uploaded;
   await saved(page, 30_000);
@@ -318,7 +334,8 @@ test("Sheets keeps shrink to fit, opens print layout and reapplies and clears a 
   await grid.click({ position: { x: 127, y: 35 } });
   await page.getByRole("treeitem", { name: /Rome/ }).locator('[data-u-comp="checkbox"]').click();
   await page.getByRole("button", { name: "Confirm", exact: true }).click();
-  const criteria = async () => JSON.parse(resource(await downloadSnapshot(page), "SHEET_FILTER_PLUGIN"))[data.sheetOrder[0]];
+  const criteria = async () =>
+    JSON.parse(resource(await downloadSnapshot(page), "SHEET_FILTER_PLUGIN"))[data.sheetOrder[0]];
   await menu(page, "Data", "Re-calc filter conditions");
   expect((await criteria()).cachedFilteredOut).toEqual([1]);
   await menu(page, "Data", "Clear filter conditions");
@@ -350,17 +367,27 @@ test("Sheets extends a table when typing below it and keeps the new row after re
   const snapshot = await reopen(page);
   const id = snapshot.data.sheetOrder[0];
   expect(snapshot.data.sheets[id].cellData[3][0].v).toBe("Berlin");
-  expect(JSON.parse(resource(snapshot, "SHEET_TABLE_PLUGIN"))[id].tables[0].range)
-    .toMatchObject({ startRow: 0, endRow: 3, startColumn: 0, endColumn: 0 });
+  expect(JSON.parse(resource(snapshot, "SHEET_TABLE_PLUGIN"))[id].tables[0].range).toMatchObject({
+    startRow: 0,
+    endRow: 3,
+    startColumn: 0,
+    endColumn: 0,
+  });
 });
 
 for (const timeline of [false, true]) {
-  test(`Sheets inserts and saves a ${timeline ? "date timeline on a pivot table" : "slicer on a table"}`, async ({ page }) => {
+  test(`Sheets inserts and saves a ${timeline ? "date timeline on a pivot table" : "slicer on a table"}`, async ({
+    page,
+  }) => {
     await blank(page, "Sheets");
     const grid = page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]');
     await grid.click({ position: { x: 76, y: 35 } });
     const field = timeline ? "Date" : "City";
-    for (const [label, value] of [[field, "Sales"], [timeline ? "2026-01-01" : "Rome", "10"], [timeline ? "2026-03-02" : "Paris", "20"]]) {
+    for (const [label, value] of [
+      [field, "Sales"],
+      [timeline ? "2026-01-01" : "Rome", "10"],
+      [timeline ? "2026-03-02" : "Paris", "20"],
+    ]) {
       await page.keyboard.type(label);
       await page.keyboard.press("Tab");
       await page.keyboard.type(value);
@@ -377,7 +404,10 @@ for (const timeline of [false, true]) {
       await saved(page, 30_000);
     } else {
       await menu(page, "Format", "Convert to table");
-      await page.getByRole("dialog").getByRole("button", { name: /OK|Confirm/ }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /OK|Confirm/ })
+        .click();
     }
     await grid.last().click({ position: { x: 76, y: 60 } });
     await menu(page, "Data", timeline ? "Timeline" : "Add a slicer");
@@ -397,18 +427,25 @@ test("Sheets keeps the selected border style and color on all four edges", async
   await blank(page, "Sheets");
   await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: { x: 66, y: 32 } });
   const borders = page.getByRole("button", { name: "Borders", exact: true });
-  for (const [setting, value] of [["Border style", "Thick"], ["Border color", "#C81E1E"]]) {
+  for (const [setting, value] of [
+    ["Border style", "Thick"],
+    ["Border color", "#C81E1E"],
+  ]) {
     await borders.click();
     await page.getByRole("button", { name: setting, exact: true }).click();
     await page.getByRole("button", { name: value, exact: true }).first().click();
     await expect(page.locator(".office-native-panel")).toBeHidden();
   }
   await borders.click();
-  await info.attach("border-controls", { body: await page.locator(".office-native-panel").screenshot(), contentType: "image/png" });
+  await info.attach("border-controls", {
+    body: await page.locator(".office-native-panel").screenshot(),
+    contentType: "image/png",
+  });
   await page.getByRole("button", { name: "All borders", exact: true }).click();
   const { data } = await reopen(page);
   const cell = data.sheets[data.sheetOrder[0]].cellData[0][0];
-  for (const edge of ["t", "b", "l", "r"]) expect(data.styles[cell.s].bd[edge]).toMatchObject({ s: 13, cl: { rgb: "#c81e1e" } });
+  for (const edge of ["t", "b", "l", "r"])
+    expect(data.styles[cell.s].bd[edge]).toMatchObject({ s: 13, cl: { rgb: "#c81e1e" } });
 });
 
 test("Slides pastes plain text and an image separately from the same clipboard contents", async ({ page }) => {
@@ -416,8 +453,12 @@ test("Slides pastes plain text and an image separately from the same clipboard c
     const text = "Plain text from clipboard";
     const item = {
       types: ["text/plain", "image/png"],
-      getType: (type: string) => fetch(type === "text/plain"
-        ? "data:text/plain," + encodeURIComponent(text) : document.createElement("canvas").toDataURL()).then(response => response.blob()),
+      getType: (type: string) =>
+        fetch(
+          type === "text/plain"
+            ? "data:text/plain," + encodeURIComponent(text)
+            : document.createElement("canvas").toDataURL(),
+        ).then((response) => response.blob()),
     };
     Object.defineProperty(navigator, "clipboard", { value: { readText: async () => text, read: async () => [item] } });
   });
@@ -485,7 +526,10 @@ test("Slides edits the selected table cell and keeps the new row and theme", asy
 for (const product of ["Docs", "Smart Docs"]) {
   test(`${product} runs the menu shortcuts on selected text and leaves dialog input alone`, async ({ page }) => {
     await blank(page, product);
-    await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+    await page
+      .locator(".univer-host canvas:visible")
+      .last()
+      .click({ position: { x: 320, y: 100 } });
     await page.keyboard.type("Selected words");
     await page.keyboard.press("ControlOrMeta+a");
     const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
@@ -521,12 +565,18 @@ test("Docs keeps body, header and footer font sizes independent", async ({ page,
     await size.press("Enter");
     await saved(page, 30_000);
   };
-  await page.locator(".univer-host canvas:visible").last().click({ position: { x: 320, y: 100 } });
+  await page
+    .locator(".univer-host canvas:visible")
+    .last()
+    .click({ position: { x: 320, y: 100 } });
   await menu(page, "Edit", "Select all");
   await page.keyboard.press("ControlOrMeta+b");
   await setSize("15");
   await page.mouse.click(604, 245);
-  for (const [part, points] of [["Header", "18"], ["Footer", "24"]] as const) {
+  for (const [part, points] of [
+    ["Header", "18"],
+    ["Footer", "24"],
+  ] as const) {
     await menu(page, "Insert", "Page elements", part);
     await page.keyboard.type(part);
     await saved(page, 30_000);
@@ -538,8 +588,12 @@ test("Docs keeps body, header and footer font sizes independent", async ({ page,
   const { data } = await reopen(page);
   expect(data.body.dataStream.trim()).toBe("Body");
   expect(data.body.textRuns[0].ts).toMatchObject({ fs: 15, bl: 1 });
-  expect(Object.values(data.headers)).toMatchObject([{ body: { dataStream: "Header\r\n", textRuns: [{ ts: { fs: 18, it: 1 } }] } }]);
-  expect(Object.values(data.footers)).toMatchObject([{ body: { dataStream: "Footer\r\n", textRuns: [{ ts: { fs: 24, ul: { s: 1 } } }] } }]);
+  expect(Object.values(data.headers)).toMatchObject([
+    { body: { dataStream: "Header\r\n", textRuns: [{ ts: { fs: 18, it: 1 } }] } },
+  ]);
+  expect(Object.values(data.footers)).toMatchObject([
+    { body: { dataStream: "Footer\r\n", textRuns: [{ ts: { fs: 24, ul: { s: 1 } } }] } },
+  ]);
 });
 
 test("Sheets limits text formatting to the selected characters while editing a cell", async ({ page }) => {
@@ -560,7 +614,9 @@ test("Sheets limits text formatting to the selected characters while editing a c
   const { data } = await reopen(page);
   const cell = data.sheets[data.sheetOrder[0]].cellData[0][0];
   expect(cell.p.body.dataStream.trim()).toBe("Team");
-  expect(cell.p.body.textRuns).toContainEqual(expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ bl: 1, it: 1, fs: 21 }) }));
+  expect(cell.p.body.textRuns).toContainEqual(
+    expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ bl: 1, it: 1, fs: 21 }) }),
+  );
 });
 
 for (const product of ["Docs", "Smart Docs", "Slides"]) {
@@ -592,12 +648,13 @@ for (const product of ["Docs", "Smart Docs", "Slides"]) {
     if (product === "Slides") {
       const { tables } = JSON.parse(resource(await reopen(page), "SLIDE_TABLE_PLUGIN"));
       const [table] = Object.values(tables) as { rows: { cells: unknown[] }[] }[];
-      for (const row of table.rows) for (const cell of row.cells) {
-        expect(cell).toMatchObject({
-          textData: { documentStyle: { textStyle: { it: 1 } } },
-          style: { fill: { color: "#e06666" }, borders: { top: { color: "#0000ff", width: 3, dash: "dash" } } },
-        });
-      }
+      for (const row of table.rows)
+        for (const cell of row.cells) {
+          expect(cell).toMatchObject({
+            textData: { documentStyle: { textStyle: { it: 1 } } },
+            style: { fill: { color: "#e06666" }, borders: { top: { color: "#0000ff", width: 3, dash: "dash" } } },
+          });
+        }
     } else {
       await toolbar.getByLabel("Table options", { exact: true }).click();
       await page.getByText("Insert row below", { exact: true }).click();
@@ -606,7 +663,8 @@ for (const product of ["Docs", "Smart Docs", "Slides"]) {
       expect(table.tableRows).toHaveLength(4);
       const [first, next] = table.tableRows[0].tableCells;
       expect(first).toMatchObject({
-        backgroundColor: { rgb: "#e06666" }, borderTop: { color: { rgb: "#0000ff" }, width: { v: 3 }, dashStyle: 3 },
+        backgroundColor: { rgb: "#e06666" },
+        borderTop: { color: { rgb: "#0000ff" }, width: { v: 3 }, dashStyle: 3 },
       });
       expect(next).not.toHaveProperty("backgroundColor");
     }
@@ -628,7 +686,9 @@ test("Slides enables lists only while editing the shape text", async ({ page }) 
   expect(shapeData.shapeText.dataModel.doc.body.paragraphs[0].bullet).toBeTruthy();
 });
 
-test("Slides limits a table cell shortcut to the selected characters and vertical alignment to the cell", async ({ page }) => {
+test("Slides limits a table cell shortcut to the selected characters and vertical alignment to the cell", async ({
+  page,
+}) => {
   await blank(page, "Slides");
   await menu(page, "Insert", "Table");
   await page.locator('.office-table-cell[data-row="3"][data-col="3"]').click();
@@ -645,15 +705,21 @@ test("Slides limits a table cell shortcut to the selected characters and vertica
   await menu(page, "Format", "Align & indent", "Bottom");
   await page.mouse.click(1055, 686);
   const { tables } = JSON.parse(resource(await reopen(page), "SLIDE_TABLE_PLUGIN"));
-  const [table] = Object.values(tables) as { rows: { cells: { textData?: { body?: { dataStream: string; textRuns?: unknown[] } } }[] }[] }[];
-  const cells = table.rows.flatMap(row => row.cells);
-  const edited = cells.find(cell => cell.textData?.body?.dataStream.trim() === "Team");
-  expect(edited?.textData?.body?.textRuns).toContainEqual(expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ it: 1 }) }));
+  const [table] = Object.values(tables) as {
+    rows: { cells: { textData?: { body?: { dataStream: string; textRuns?: unknown[] } } }[] }[];
+  }[];
+  const cells = table.rows.flatMap((row) => row.cells);
+  const edited = cells.find((cell) => cell.textData?.body?.dataStream.trim() === "Team");
+  expect(edited?.textData?.body?.textRuns).toContainEqual(
+    expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ it: 1 }) }),
+  );
   expect(edited).toMatchObject({ style: { verticalAlign: "bottom" } });
-  expect(cells.filter(cell => cell !== edited)).not.toContainEqual(expect.objectContaining({
-    style: expect.objectContaining({ verticalAlign: "bottom" }),
-  }));
-  expect(cells.filter(cell => JSON.stringify(cell).includes('"it":1'))).toHaveLength(1);
+  expect(cells.filter((cell) => cell !== edited)).not.toContainEqual(
+    expect.objectContaining({
+      style: expect.objectContaining({ verticalAlign: "bottom" }),
+    }),
+  );
+  expect(cells.filter((cell) => JSON.stringify(cell).includes('"it":1'))).toHaveLength(1);
 });
 
 test("Slides selects a new group and lets the next shortcut ungroup it", async ({ page }) => {
@@ -700,10 +766,15 @@ test("Slides reopens the chart editor without applying text shortcuts to the sli
   await expect(page.getByText("Modify data", { exact: true })).toBeVisible();
 });
 
-test("Sheets protects the previous range from paste special and annotations while a drawing is selected", async ({ page }) => {
+test("Sheets protects the previous range from paste special and annotations while a drawing is selected", async ({
+  page,
+}) => {
   await page.addInitScript(() => {
     const html = "<table><tr><td style='font-weight: bold'>100</td></tr></table>";
-    const item = { types: ["text/html"], getType: () => fetch("data:text/html," + encodeURIComponent(html)).then(response => response.blob()) };
+    const item = {
+      types: ["text/html"],
+      getType: () => fetch("data:text/html," + encodeURIComponent(html)).then((response) => response.blob()),
+    };
     Object.defineProperty(navigator, "clipboard", { value: { readText: async () => "100", read: async () => [item] } });
   });
   await insertRectangle(page, "Sheets");
@@ -722,7 +793,9 @@ test("Sheets protects the previous range from paste special and annotations whil
   for (const name of ["Comment", "Note", "Link"]) {
     await expect(page.getByRole("menuitem", { name, exact: true })).toBeDisabled();
   }
-  await expect(page.locator('[id*="COMMENT_EDITOR"][contenteditable="true"], [data-u-comp="note-textarea"]')).toHaveCount(0);
+  await expect(
+    page.locator('[id*="COMMENT_EDITOR"][contenteditable="true"], [data-u-comp="note-textarea"]'),
+  ).toHaveCount(0);
   await page.keyboard.press("Escape");
   await menu(page, "Edit");
   await expect(page.getByRole("menuitem", { name: "Paste special", exact: true })).toBeDisabled();
@@ -762,7 +835,9 @@ test("Sheets keeps cell formatting when clearing a selection of characters", asy
   const style = typeof cell.s === "string" ? data.styles[cell.s] : cell.s;
   expect(style).toMatchObject({ bg: { rgb: "#e06666" } });
   expect(style.ht).not.toBe(2);
-  expect(cell.p.body.textRuns).toContainEqual(expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ it: 1 }) }));
+  expect(cell.p.body.textRuns).toContainEqual(
+    expect.objectContaining({ st: 2, ed: 4, ts: expect.objectContaining({ it: 1 }) }),
+  );
 });
 
 test("Sheets applies formatting shortcuts to the range after returning from a drawing", async ({ page }) => {
@@ -781,7 +856,11 @@ test("Sheets applies formatting shortcuts to the range after returning from a dr
   for (const column of [8, 9]) {
     const style = cells[0][column].s;
     expect(typeof style === "string" ? data.styles[style] : style).toMatchObject({
-      bl: 1, it: 1, ul: { s: 1 }, st: { s: 1 }, ht: 2,
+      bl: 1,
+      it: 1,
+      ul: { s: 1 },
+      st: { s: 1 },
+      ht: 2,
     });
   }
 });
@@ -859,7 +938,12 @@ test("Sheets disables range tools and shortcuts while a chart is selected", asyn
   await expect(bold).toHaveAttribute("aria-pressed", "true");
 });
 
-for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["Sheets", 155, 272], ["Slides", 515, 320]] as const) {
+for (const [product, x, y] of [
+  ["Docs", 425, 271],
+  ["Smart Docs", 425, 271],
+  ["Sheets", 155, 272],
+  ["Slides", 515, 320],
+] as const) {
   test(`${product} does not apply text shortcuts through an image`, async ({ page }) => {
     await blank(page, product);
     const buffer = await page.screenshot({ clip: { x: 68, y: 160, width: 260, height: 180 } });
@@ -945,7 +1029,12 @@ for (const product of ["Docs", "Smart Docs"]) {
 }
 
 // A point inside the default rectangle on each editor's canvas.
-for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["Sheets", 155, 272], ["Slides", 626, 464]] as const) {
+for (const [product, x, y] of [
+  ["Docs", 425, 271],
+  ["Smart Docs", 425, 271],
+  ["Sheets", 155, 272],
+  ["Slides", 626, 464],
+] as const) {
   test(`${product} formats a shape from the editing toolbar after one click`, async ({ page }, info) => {
     await insertRectangle(page, product);
     const toolbar = page.getByRole("toolbar", { name: "Editing toolbar" });
@@ -959,18 +1048,19 @@ for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["S
     const size = toolbar.getByLabel("Font size", { exact: true });
     await expect(line).toBeHidden();
     const originalSize = product === "Slides" ? undefined : await size.inputValue();
-    const pageToolName = product === "Slides" ? "Background" : product === "Sheets" ? "Format as currency" : "Paragraph style";
+    const pageToolName =
+      product === "Slides" ? "Background" : product === "Sheets" ? "Format as currency" : "Paragraph style";
     const pageTool = toolbar.getByLabel(pageToolName, { exact: true });
     await expect(pageTool).toBeVisible();
     if (product === "Slides") await expect(italic).toBeHidden();
     await info.attach("page-toolbar", { body: await toolbar.screenshot(), contentType: "image/png" });
-    const positions = () => Promise.all([fill, line, font, size, italic, comment].map(tool => tool.boundingBox()));
+    const positions = () => Promise.all([fill, line, font, size, italic, comment].map((tool) => tool.boundingBox()));
     await page.mouse.click(x, y);
     await expect(line).toBeVisible();
     await expect(pageTool).toBeHidden();
     await info.attach("shape-toolbar", { body: await toolbar.screenshot(), contentType: "image/png" });
     const shapePositions = await positions();
-    const left = shapePositions.map(box => box?.x ?? -1);
+    const left = shapePositions.map((box) => box?.x ?? -1);
     expect(Math.min(...left)).toBeGreaterThan(0);
     expect(left).toEqual([...left].sort((a, b) => a - b));
     if (product === "Docs" || product === "Smart Docs") {
@@ -981,7 +1071,11 @@ for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["S
 
     await size.fill("24");
     await size.press("Enter");
-    for (const [label, color] of [["Fill color", "#e06666"], ["Line color", "#ff9900"], ["Text color", "#073763"]]) {
+    for (const [label, color] of [
+      ["Fill color", "#e06666"],
+      ["Line color", "#ff9900"],
+      ["Text color", "#073763"],
+    ]) {
       await toolbar.getByRole("button", { name: label, exact: true }).click();
       await page.getByRole("button", { name: color, exact: true }).click();
     }
@@ -1043,12 +1137,20 @@ for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["S
     await page.mouse.click(1030, 800);
     await page.mouse.click(x, y);
     await expect(toolbar.getByLabel("Line color", { exact: true })).toBeVisible();
-    for (const [key, name] of [["b", "Bold"], ["i", "Italic"], ["u", "Underline"], ["Shift+x", "Strikethrough"]]) {
+    for (const [key, name] of [
+      ["b", "Bold"],
+      ["i", "Italic"],
+      ["u", "Underline"],
+      ["Shift+x", "Strikethrough"],
+    ]) {
       await page.keyboard.press(`ControlOrMeta+${key}`);
       await expect(toolbar.getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
     }
     await page.keyboard.press("ControlOrMeta+z");
-    await expect(toolbar.getByRole("button", { name: "Strikethrough", exact: true })).toHaveAttribute("aria-pressed", "false");
+    await expect(toolbar.getByRole("button", { name: "Strikethrough", exact: true })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
     await page.keyboard.press("ControlOrMeta+Shift+l");
     await page.keyboard.press("ControlOrMeta+Shift+e");
     await page.keyboard.press("ControlOrMeta+Shift+r");
@@ -1063,7 +1165,8 @@ for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["S
     const { body } = shapeData.shapeText.dataModel.doc;
     expect(body.textRuns[0].ts).toMatchObject({ bl: 1, it: 1, ul: { s: 1 } });
     expect(body.textRuns[0].ts.st?.s).toBeFalsy();
-    if (product === "Sheets") expect(snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData[0]?.[0]?.s).toBeUndefined();
+    if (product === "Sheets")
+      expect(snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData[0]?.[0]?.s).toBeUndefined();
     if (product === "Docs" || product === "Smart Docs") expect(snapshot.data.body.textRuns).toHaveLength(0);
   });
 
@@ -1109,8 +1212,13 @@ for (const [product, x, y] of [["Docs", 425, 271], ["Smart Docs", 425, 271], ["S
     expect(body.dataStream.trim()).toBe("Team");
     expect(body.textRuns[0]).toMatchObject({ st: 0, ed: 2, ts: { fs: 22 } });
     expect(body.textRuns[0].ts.bl).toBeFalsy();
-    expect(body.textRuns[1]).toMatchObject({ st: 2, ed: 4, ts: { bl: 1, it: 1, ul: { s: 1 }, fs: 21, cl: { rgb: "#ff0000" } } });
-    if (product === "Sheets") expect(snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData[0]?.[0]?.s).toBeUndefined();
+    expect(body.textRuns[1]).toMatchObject({
+      st: 2,
+      ed: 4,
+      ts: { bl: 1, it: 1, ul: { s: 1 }, fs: 21, cl: { rgb: "#ff0000" } },
+    });
+    if (product === "Sheets")
+      expect(snapshot.data.sheets[snapshot.data.sheetOrder[0]].cellData[0]?.[0]?.s).toBeUndefined();
     if (product === "Docs" || product === "Smart Docs") expect(snapshot.data.body.textRuns).toHaveLength(0);
   });
 }
@@ -1166,7 +1274,9 @@ for (const path of ["Format", "menu search"]) {
     await saved(page, 30_000);
     const { data } = await reopen(page);
     const [entry] = Object.values(data.editState.overlayObjects);
-    expect(entry).toMatchObject({ object: { type: "textBox", runs: [expect.objectContaining({ text: "Sample text", bold: true })] } });
+    expect(entry).toMatchObject({
+      object: { type: "textBox", runs: [expect.objectContaining({ text: "Sample text", bold: true })] },
+    });
   });
 }
 
@@ -1177,8 +1287,12 @@ test("PDF replaces an image in place and saves the new asset", async ({ page }) 
     const choosing = page.waitForEvent("filechooser");
     if (replace) await menu(page, "Format", "Image", "Replace image");
     else await page.getByRole("button", { name: "Image", exact: true }).click();
-    const uploaded = page.waitForResponse(response => response.url().includes("/universer-api/stream/file/upload") && response.ok());
-    await (await choosing).setFiles({ name: replace ? "replacement.png" : "original.png", mimeType: "image/png", buffer });
+    const uploaded = page.waitForResponse(
+      (response) => response.url().includes("/universer-api/stream/file/upload") && response.ok(),
+    );
+    await (
+      await choosing
+    ).setFiles({ name: replace ? "replacement.png" : "original.png", mimeType: "image/png", buffer });
     await uploaded;
     await saved(page, 30_000);
   };

@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { call, closeAccounts, prepareAccounts, sessionUserId, visit, workTogetherInNewOrganization } from "./support/accounts";
+import {
+  call,
+  closeAccounts,
+  prepareAccounts,
+  sessionUserId,
+  visit,
+  workTogetherInNewOrganization,
+} from "./support/accounts";
 import { SERVER, startEmpty } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -70,7 +77,7 @@ test("Admin previews, publishes and restores an organization ontology mapping", 
   await editor.getByRole("button", { name: "Confirm removal" }).click();
   await expect(editor.getByLabel("Organization term")).toHaveValue("org.Report");
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(() => editor.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
+  await expect.poll(() => editor.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test("Studio offers a private graph review and opens it as an inactive draft", async ({ page, request }) => {
@@ -81,7 +88,9 @@ test("Studio offers a private graph review and opens it as an inactive draft", a
   };
   const task = await call("todos.item.create", { title: "Private renewal", due: "2020-05-03" });
   try {
-    await expect.poll(async () => (await call("knowledge.graph.context", {})).risks.length, { timeout: 15_000 }).toBeGreaterThan(0);
+    await expect
+      .poll(async () => (await call("knowledge.graph.context", {})).risks.length, { timeout: 15_000 })
+      .toBeGreaterThan(0);
     await page.goto("/#/flows");
     const featured = page.getByRole("region", { name: "Featured templates" });
     await expect(featured.getByRole("heading", { name: "Review work that needs attention" })).toBeVisible();
@@ -97,7 +106,10 @@ test("Studio offers a private graph review and opens it as an inactive draft", a
   }
 });
 
-test("Admin controls indexing for a Drive folder and the organization without opening its content", async ({ page, request }) => {
+test("Admin controls indexing for a Drive folder and the organization without opening its content", async ({
+  page,
+  request,
+}) => {
   const api = async (id: string, input: object) => {
     const response = await request.post(SERVER + "/workspace-api/capabilities/" + id, { data: input });
     expect(response.status()).toBe(200);
@@ -107,7 +119,10 @@ test("Admin controls indexing for a Drive folder and the organization without op
   const nested = await api("drive.folder.create", { name: "IndexApproval", folder: folder.id });
   const other = await api("drive.folder.create", { name: "Vendor archive" });
   for (const parent of [folder, other]) await api("drive.folder.create", { name: "Shared name", folder: parent.id });
-  const search = async () => (await api("knowledge.search", { query: "IndexApproval" })).passages.map((p: { resource: { id: string } }) => p.resource.id);
+  const search = async () =>
+    (await api("knowledge.search", { query: "IndexApproval" })).passages.map(
+      (p: { resource: { id: string } }) => p.resource.id,
+    );
   await expect.poll(search, { timeout: 20_000 }).toContain(nested.id);
   await page.goto("/#/admin/knowledge");
   const controls = page.getByRole("region", { name: "Content indexing", exact: true });
@@ -116,9 +131,15 @@ test("Admin controls indexing for a Drive folder and the organization without op
   await find.fill("Shared name");
   await find.press("Enter");
   await expect(controls.getByRole("button", { name: "Vendor archive / Shared name" })).toBeVisible();
-  await page.route("**/capabilities/admin.indexing.get", route => route.fulfill({
-    status: 503, json: { code: "unavailable", message: "Scope unavailable" },
-  }), { times: 1 });
+  await page.route(
+    "**/capabilities/admin.indexing.get",
+    (route) =>
+      route.fulfill({
+        status: 503,
+        json: { code: "unavailable", message: "Scope unavailable" },
+      }),
+    { times: 1 },
+  );
   await controls.getByRole("button", { name: "Contract archive / Shared name" }).click();
   const selected = page.getByRole("switch", { name: "Index content in Contract archive / Shared name" });
   const card = controls.locator(".ad-indexing-switch").filter({ has: selected });
@@ -142,9 +163,15 @@ test("Admin controls indexing for a Drive folder and the organization without op
   await expect(controls.getByText(/Last search with a readable result/)).toBeVisible();
   await expect(controls.getByText(/Recent indexing jobs/).first()).toBeVisible();
   await expect(controls.getByRole("link").first()).toHaveAttribute("href", /#\//);
-  await page.route("**/workspace-api/capabilities/admin.indexing.change", route => route.fulfill({
-    status: 409, json: { code: "conflict", message: "This indexing setting changed. Read it again before saving." },
-  }), { times: 1 });
+  await page.route(
+    "**/workspace-api/capabilities/admin.indexing.change",
+    (route) =>
+      route.fulfill({
+        status: 409,
+        json: { code: "conflict", message: "This indexing setting changed. Read it again before saving." },
+      }),
+    { times: 1 },
+  );
   await scope.click();
   await page.getByRole("button", { name: "Stop indexing" }).click();
   await expect(controls.getByRole("alert")).toBeVisible();
@@ -157,7 +184,8 @@ test("Admin controls indexing for a Drive folder and the organization without op
   await controls.getByLabel("Folder or shared drive name").fill("Contract archive");
   await controls.getByRole("button", { name: "Find folders and shared drives" }).click();
   await controls.getByRole("button", { name: "Contract archive", exact: true }).click();
-  await expect(scope).toBeEnabled(); await expect(scope).not.toBeChecked();
+  await expect(scope).toBeEnabled();
+  await expect(scope).not.toBeChecked();
   await scope.click();
   await page.getByRole("button", { name: "Enable indexing" }).click();
   await expect.poll(search, { timeout: 20_000 }).toContain(nested.id);
@@ -175,7 +203,9 @@ test("Admin controls indexing for a Drive folder and the organization without op
 });
 
 // On the server with accounts, whose organization has a message server (tests/chat.spec.ts).
-test("KAT-05: an administrator turns off indexing of a space in Admin, and its messages stop being found", async ({ browser }) => {
+test("KAT-05: an administrator turns off indexing of a space in Admin, and its messages stop being found", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [hedy, ada, grace] = accounts;
@@ -186,9 +216,14 @@ test("KAT-05: an administrator turns off indexing of a space in Admin, and its m
     await workTogetherInNewOrganization(hedy, [ada, grace], `Space indexing ${stamp}`);
     const graceId = await sessionUserId(grace);
     const word = `Spaceword${stamp}`;
-    const room = await call<{ id: string; name: string }>(ada, "chat.conversation.create", { kind: "space", name: `Indexed ${stamp}`, people: [graceId] });
+    const room = await call<{ id: string; name: string }>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Indexed ${stamp}`,
+      people: [graceId],
+    });
     await call(ada, "chat.message.send", { conversation: room.id, text: `${word} stays with its members` });
-    const found = async (who = grace) => (await call<{ passages: unknown[] }>(who, "knowledge.search", { query: word })).passages.length;
+    const found = async (who = grace) =>
+      (await call<{ passages: unknown[] }>(who, "knowledge.search", { query: word })).passages.length;
     await expect.poll(() => found(), { timeout: 30_000 }).toBe(1);
     // The administrator is not in the space: Admin names it and switches it, and never finds its messages.
     expect(await found(hedy)).toBe(0);
@@ -221,8 +256,13 @@ test("KAT-05: an administrator turns off indexing of a space in Admin, and its m
     await call(ada, "chat.member.add", { conversation: room.id, people: [hedyId] });
     const shared = `Newexample${stamp}`;
     await call(ada, "chat.message.send", { conversation: room.id, text: shared });
-    await expect.poll(async () => (await call<{ entities: unknown[] }>(hedy, "knowledge.entity.search", { query: shared })).entities.length,
-      { timeout: 30_000 }).toBe(1);
+    await expect
+      .poll(
+        async () =>
+          (await call<{ entities: unknown[] }>(hedy, "knowledge.entity.search", { query: shared })).entities.length,
+        { timeout: 30_000 },
+      )
+      .toBe(1);
     await ontology.getByLabel("Search your accessible examples").fill(shared);
     const find = ontology.getByRole("button", { name: "Find examples" });
     await find.click();

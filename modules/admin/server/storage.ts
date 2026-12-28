@@ -1,10 +1,8 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import {
-  adminStorageCapabilities as definitions,
-  type SetStorageLimitsInput,
-} from "@open-workspace/core/storage-quota";
+import { adminStorageCapabilities as definitions } from "@open-workspace/core/storage-quota";
+import type { SetStorageLimitsInput } from "@open-workspace/core/storage-quota";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { StorageQuotaPort } from "@open-workspace/server-core/storage-quota";
 
@@ -16,12 +14,18 @@ import type { StorageQuotaPort } from "@open-workspace/server-core/storage-quota
 
 function requireAdmin(context: ExecutionContext): void {
   if (administers(context.role) || context.scopes.includes("admin")) return;
-  throw new WorkspaceError("forbidden", "Only the organization's administrators may inspect or configure pooled storage and quotas.");
+  throw new WorkspaceError(
+    "forbidden",
+    "Only the organization's administrators may inspect or configure pooled storage and quotas.",
+  );
 }
 
 function checkExpectedWorkspace(context: ExecutionContext, expectedWorkspace?: string): void {
   if (expectedWorkspace !== undefined && expectedWorkspace !== context.workspace) {
-    throw new WorkspaceError("conflict", "The active organization changed. Reload the page before changing storage limits.");
+    throw new WorkspaceError(
+      "conflict",
+      "The active organization changed. Reload the page before changing storage limits.",
+    );
   }
 }
 

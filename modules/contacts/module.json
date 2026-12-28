@@ -76,7 +76,5 @@
       "description": "مخاطبین شخصی، شامل دفترچه‌های نشانی واردشده."
     }
   },
-  "requires": [
-    "authorization"
-  ]
+  "requires": ["authorization"]
 }

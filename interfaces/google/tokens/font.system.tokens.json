@@ -3,8 +3,8 @@
   "font": {
     "family": {
       "$type": "fontFamily",
-      "display": {"$value": ["system-ui", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"]},
-      "body": {"$value": ["system-ui", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"]}
+      "display": { "$value": ["system-ui", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"] },
+      "body": { "$value": ["system-ui", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"] }
     }
   }
 }

@@ -1,16 +1,25 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { Link } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 
-registerMessages("identity", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "identity",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * "MCP / CLI settings", in the account menu among the person's own settings (AGF-016): the address to give an
  * assistant, the scopes it asks for, the command line, and the apps that have access. The page loads when it opens.
  */
 export const connectAssistant: AppManifest = {
-  id: "connect", service: "identity", name: "MCP / CLI settings", messages: "identity", color: "#1a73e8", icon: Link, account: () => true,
+  id: "connect",
+  service: "identity",
+  name: "MCP / CLI settings",
+  messages: "identity",
+  color: "#1a73e8",
+  icon: Link,
+  account: () => true,
   Page: lazy(() => import("./ConnectAssistant")),
 };

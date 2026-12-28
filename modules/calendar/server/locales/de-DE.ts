@@ -9,9 +9,11 @@ export default {
   "calendar.bookMail.heading": "Terminerinnerung",
   "calendar.bookMail.join": "Melden Sie sich an, um über Open Meet teilzunehmen:",
   "calendar.bookMail.passcode": "Besprechungscode: {password}",
-  "calendar.bookMail.privacy": "Behandeln Sie diese Nachricht vertraulich. Jeder mit dem Gastlink kann Ihren Termin absagen.",
+  "calendar.bookMail.privacy":
+    "Behandeln Sie diese Nachricht vertraulich. Jeder mit dem Gastlink kann Ihren Termin absagen.",
   "calendar.bookMail.reminder": "{title} — Terminerinnerung",
-  "calendar.bookMail.visitorReminder": "Verwenden Sie den privaten Besprechungslink und den Zugangscode aus Ihrer Buchungsbestätigung, um ohne Anmeldung teilzunehmen.",
+  "calendar.bookMail.visitorReminder":
+    "Verwenden Sie den privaten Besprechungslink und den Zugangscode aus Ihrer Buchungsbestätigung, um ohne Anmeldung teilzunehmen.",
   "calendar.import.booking": "Hotelbuchung",
   "calendar.import.confirmation": "Bestätigung: {code}",
   "calendar.import.event": "Termin",
@@ -21,29 +23,43 @@ export default {
   "calendar.import.invitation": "Kalendereinladung",
   "calendar.import.reservation": "Reservierung",
   "calendar.import.stay": "Aufenthalt im Hotel {hotel}",
-  "calendar.insightsDisabled": "Die Zeitanalyse ist für Ihre Organisation deaktiviert. Die Administration kann sie unter Verwaltung › Apps › Kalender aktivieren.",
+  "calendar.insightsDisabled":
+    "Die Zeitanalyse ist für Ihre Organisation deaktiviert. Die Administration kann sie unter Verwaltung › Apps › Kalender aktivieren.",
   "calendar.invitation.cancelled": "{actor} hat {hasTitle, select, yes {„{title}“} other {einen Termin}} abgesagt",
-  "calendar.invitation.cancelledOccurrence": "{actor} hat einen Einzeltermin der Serie {hasTitle, select, yes {„{title}“} other {im Kalender}} abgesagt",
-  "calendar.invitation.changed": "{actor} hat die Uhrzeit von {hasTitle, select, yes {„{title}“} other {einem Termin}} geändert",
-  "calendar.invitation.changedOccurrence": "{actor} hat die Uhrzeit für einen Einzeltermin der Serie {hasTitle, select, yes {„{title}“} other {im Kalender}} geändert",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} hat einen Einzeltermin der Serie {hasTitle, select, yes {„{title}“} other {im Kalender}} abgesagt",
+  "calendar.invitation.changed":
+    "{actor} hat die Uhrzeit von {hasTitle, select, yes {„{title}“} other {einem Termin}} geändert",
+  "calendar.invitation.changedOccurrence":
+    "{actor} hat die Uhrzeit für einen Einzeltermin der Serie {hasTitle, select, yes {„{title}“} other {im Kalender}} geändert",
   "calendar.invitation.new": "{actor} hat Sie zu {hasTitle, select, yes {„{title}“} other {einem Termin}} eingeladen",
-  "calendar.invitation.newOccurrence": "{actor} hat Sie zu einem Einzeltermin der Serie {hasTitle, select, yes {„{title}“} other {im Kalender}} eingeladen",
-  "calendar.invitation.when": "{allDay, select, yes {{start}, ganztägig} other {{start}}}{repeats, select, yes {, wiederkehrend} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} hat Sie zu einem Einzeltermin der Serie {hasTitle, select, yes {„{title}“} other {im Kalender}} eingeladen",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}, ganztägig} other {{start}}}{repeats, select, yes {, wiederkehrend} other {}}",
   "calendar.invitationMail.cancelled": "Abgesagt: {title}",
   "calendar.invitationMail.subject": "Einladung: {title}",
   "calendar.locationDisabled": "Arbeitsorte sind für Ihre Organisation deaktiviert.",
-  "calendar.reconnect.body": "Die Synchronisierung für {account} ist pausiert. Melden Sie sich erneut an, um sie fortzusetzen.",
+  "calendar.reconnect.body":
+    "Die Synchronisierung für {account} ist pausiert. Melden Sie sich erneut an, um sie fortzusetzen.",
   "calendar.reconnect.title": "{calendar} erneut verbinden",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Kalendertermin}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, ganztägig} other {Beginn: {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {Termin am {occurrence}. } other {}}Fügen Sie für jedes eingeladene Mitglied des Arbeitsbereichs eine E-Mail-Adresse hinzu, um die Besprechung zu synchronisieren.",
-  "calendar.syncConflict.body": "{dated, select, yes {Termin am {occurrence}. } other {}}In OWS und Google Kalender wurden unterschiedliche Änderungen vorgenommen. Beide Versionen bleiben erhalten. Andere Besprechungen werden weiterhin synchronisiert.",
-  "calendar.syncConflict.paused": "Synchronisierung pausiert · {named, select, yes {{title}} other {Unbenannte Besprechung}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {Termin am {occurrence}. } other {}}OWS kann diese Wiederholungsregel nicht importieren. Prüfen Sie die Terminserie in Google Kalender.",
-  "calendar.syncConflict.roster": "{dated, select, yes {Termin am {occurrence}. } other {}}Google hat eine unvollständige Gästeliste zurückgegeben. Aktualisieren Sie sie in Google Kalender.",
-  "calendar.syncConflict.title": "Konflikt bei der Kalendersynchronisierung · {named, select, yes {{title}} other {Unbenannte Besprechung}}",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {Termin am {occurrence}. } other {}}Fügen Sie für jedes eingeladene Mitglied des Arbeitsbereichs eine E-Mail-Adresse hinzu, um die Besprechung zu synchronisieren.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {Termin am {occurrence}. } other {}}In OWS und Google Kalender wurden unterschiedliche Änderungen vorgenommen. Beide Versionen bleiben erhalten. Andere Besprechungen werden weiterhin synchronisiert.",
+  "calendar.syncConflict.paused":
+    "Synchronisierung pausiert · {named, select, yes {{title}} other {Unbenannte Besprechung}}",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {Termin am {occurrence}. } other {}}OWS kann diese Wiederholungsregel nicht importieren. Prüfen Sie die Terminserie in Google Kalender.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {Termin am {occurrence}. } other {}}Google hat eine unvollständige Gästeliste zurückgegeben. Aktualisieren Sie sie in Google Kalender.",
+  "calendar.syncConflict.title":
+    "Konflikt bei der Kalendersynchronisierung · {named, select, yes {{title}} other {Unbenannte Besprechung}}",
   "calendar.refusal.calendar": "Diesen Kalender gibt es nicht, oder er ist nicht für Sie freigegeben.",
   "calendar.refusal.event": "Diesen Termin gibt es nicht, oder Sie können ihn nicht sehen.",
-  "calendar.refusal.resource": "Dieser Raum oder diese Ressource kann nicht mehr gebucht werden. Wählen Sie etwas anderes.",
+  "calendar.refusal.resource":
+    "Dieser Raum oder diese Ressource kann nicht mehr gebucht werden. Wählen Sie etwas anderes.",
   "calendar.refusal.external": "Sie haben noch keinen externen Kalender verbunden.",
 };

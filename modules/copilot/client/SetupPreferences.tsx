@@ -1,23 +1,29 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useModelsConfigured, useSession } from "@open-workspace/client-core/account";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Lock, SlidersHorizontal, X } from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { PROACTIVE_RULE } from "@open-workspace/copilot-contracts";
+import type { AgentRule } from "@open-workspace/copilot-contracts";
 import type { EffectiveSetting } from "@open-workspace/core/configuration";
 import { administers } from "@open-workspace/core/organization";
-import { PERSONAL_SKILLS_SETTING, skillCapabilities as skills, type SkillTemplate, type SkillView } from "@open-workspace/core/skills";
-import { PROACTIVE_RULE, type AgentRule } from "@open-workspace/copilot-contracts";
+import { PERSONAL_SKILLS_SETTING, skillCapabilities as skills } from "@open-workspace/core/skills";
+import type { SkillTemplate, SkillView } from "@open-workspace/core/skills";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { useRuleLevel } from "./rule-level";
-import { SkillIcon } from "./SkillChip";
 import { loadSkills } from "./skill-store";
+import { SkillIcon } from "./SkillChip";
 
 const SkillPickerModal = lazy(() => import("./SkillPickerModal"));
 
 const MAX_VISIBLE_CHIPS = 6;
 
-interface OrgSettingRow { key: string; effective: EffectiveSetting }
+interface OrgSettingRow {
+  key: string;
+  effective: EffectiveSetting;
+}
 
 /**
  * Compact 2-row summary card for personal agent preferences:
@@ -45,7 +51,9 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
       modelsConfigured ? callCapability<SkillTemplate[]>(skills.templates) : Promise.resolve<SkillTemplate[]>([]),
       modelsConfigured ? callCapability<SkillView[]>(skills.list) : Promise.resolve<SkillView[]>([]),
       admin && modelsConfigured
-        ? callCapability<OrgSettingRow[]>("admin.setting.list", { scope: "organization" }).catch(() => [] as OrgSettingRow[])
+        ? callCapability<OrgSettingRow[]>("admin.setting.list", { scope: "organization" }).catch(
+            () => [] as OrgSettingRow[],
+          )
         : Promise.resolve<OrgSettingRow[]>([]),
     ]);
     setRule(rules.find((entry) => entry.key === PROACTIVE_RULE));
@@ -55,9 +63,13 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
     if (personalSetting !== undefined) setPersonalSkills(personalSetting.effective.value !== false);
   }, [admin, modelsConfigured]);
 
-  useEffect(() => {
-    if (workspace) void read().catch((failure) => setError(errorText(failure)));
-  }, [read, workspace?.id, locale]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (workspace) void read().catch((failure) => setError(errorText(failure)));
+      }),
+    [read, workspace?.id, locale],
+  );
 
   async function runAction(action: () => Promise<void>) {
     setError("");
@@ -104,114 +116,152 @@ export function SetupPreferences({ agentId }: { agentId: string }) {
   const level = useRuleLevel(rule ? [rule] : []);
   const levelText = rule ? level(rule) : "";
 
-  return <section className="cp-pref-section" aria-label={t("copilot.setup.preferences.title")}>
-    <div className="cp-pref-header">
-      <h2>{t("copilot.setup.preferences.title")}</h2>
-      <p className="setup-note">{t("copilot.setup.preferences.explain")}</p>
-    </div>
+  return (
+    <section className="cp-pref-section" aria-label={t("copilot.setup.preferences.title")}>
+      <div className="cp-pref-header">
+        <h2>{t("copilot.setup.preferences.title")}</h2>
+        <p className="setup-note">{t("copilot.setup.preferences.explain")}</p>
+      </div>
 
-    <div className="cp-pref-card">
-      {/* Row 1: Work on its own */}
-      {rule && <div className="cp-pref-row">
-        <div className="cp-pref-info">
-          <span className="cp-pref-title">{t("copilot.setup.preferences.proactiveTitle")}</span>
-          <p className="cp-pref-desc">{t("copilot.setup.preferences.proactiveDesc")}</p>
-          {rule.locked && <p className="cp-pref-meta">
-            <Lock size={14} aria-hidden="true"/>
-            <span>{t("copilot.rules.locked", { reason: rule.locked.reason })}</span>
-          </p>}
-          {!rule.locked && rule.overridden && <p className="cp-pref-meta">
-            {t("copilot.rules.overridden", { value: t(`copilot.rules.value.${String(rule.own)}`) })}
-          </p>}
-          {!rule.locked && !rule.overridden && rule.own === undefined && <p className="cp-pref-meta">
-            {t("copilot.setup.preferences.inheritedState", {
-              value: t(`copilot.rules.value.${String(rule.value)}`),
-              level: levelText,
-            })}
-          </p>}
-        </div>
+      <div className="cp-pref-card">
+        {/* Row 1: Work on its own */}
+        {rule && (
+          <div className="cp-pref-row">
+            <div className="cp-pref-info">
+              <span className="cp-pref-title">{t("copilot.setup.preferences.proactiveTitle")}</span>
+              <p className="cp-pref-desc">{t("copilot.setup.preferences.proactiveDesc")}</p>
+              {rule.locked && (
+                <p className="cp-pref-meta">
+                  <Lock size={14} aria-hidden="true" />
+                  <span>{t("copilot.rules.locked", { reason: rule.locked.reason })}</span>
+                </p>
+              )}
+              {!rule.locked && rule.overridden && (
+                <p className="cp-pref-meta">
+                  {t("copilot.rules.overridden", { value: t(`copilot.rules.value.${String(rule.own)}`) })}
+                </p>
+              )}
+              {!rule.locked && !rule.overridden && rule.own === undefined && (
+                <p className="cp-pref-meta">
+                  {t("copilot.setup.preferences.inheritedState", {
+                    value: t(`copilot.rules.value.${String(rule.value)}`),
+                    level: levelText,
+                  })}
+                </p>
+              )}
+            </div>
 
-        <div className="cp-segmented" role="radiogroup" aria-label={t("copilot.setup.preferences.personal")}>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={!effectiveOn}
-            disabled={busy || Boolean(rule.locked) || (offChoice !== undefined && !offChoice.available)}
-            title={rule.locked?.reason ?? offChoice?.reason}
-            onClick={() => void setProactive(false)}
-          >
-            {t("copilot.rules.value.false")}
-          </button>
-          <button
-            type="button"
-            role="radio"
-            aria-checked={effectiveOn}
-            disabled={busy || Boolean(rule.locked) || (onChoice !== undefined && !onChoice.available)}
-            title={rule.locked?.reason ?? onChoice?.reason}
-            onClick={() => void setProactive(true)}
-          >
-            {t("copilot.rules.value.true")}
-          </button>
-        </div>
-      </div>}
-
-      {/* Row 2: Agent skills */}
-      <div className="cp-pref-row cp-pref-row-skills">
-        <div className="cp-pref-skills-top">
-          <div className="cp-pref-info">
-            <span className="cp-pref-title">{t("copilot.setup.preferences.skills")}</span>
-            <p className="cp-pref-desc">{t("copilot.setup.preferences.skillsDesc")}</p>
-          </div>
-          {modelsConfigured && <button
-            type="button"
-            className="secondary cp-pref-choose"
-            disabled={busy}
-            onClick={() => setPickerOpen(true)}
-          >
-            <SlidersHorizontal size={16} aria-hidden="true"/>
-            <span>{t("copilot.setup.preferences.chooseSkills")}</span>
-          </button>}
-        </div>
-
-        {!modelsConfigured ? <p className="cp-pref-meta">{t("copilot.setup.preferences.skillsNoModel")}</p> : <>
-          {!personalSkills && <p className="cp-pref-meta">{t("copilot.setup.preferences.skillsOff")}</p>}
-          {activeSkills.length > 0 ? <ul className="cp-skill-chips" aria-label={t("copilot.setup.preferences.activeSkills")}>
-            {visibleChips.map((skill) => <li key={skill.id} className="cp-skill-chip" data-scope={skill.scope}>
-              <SkillIcon size={14}/>
-              <span className="cp-skill-chip-name">{skill.name}</span>
-              {skill.scope === "organization" && <span className="cp-skill-chip-org">{t("copilot.skillPicker.badge.org")}</span>}
+            <div className="cp-segmented" role="radiogroup" aria-label={t("copilot.setup.preferences.personal")}>
               <button
                 type="button"
-                className="cp-skill-chip-remove"
-                disabled={busy}
-                aria-label={t("copilot.setup.preferences.turnOff", { name: skill.name })}
-                title={t("copilot.setup.preferences.turnOff", { name: skill.name })}
-                onClick={() => void turnOffSkill(skill)}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Activating an already selected default must still commit an explicit personal choice.
+                role="radio"
+                aria-checked={!effectiveOn}
+                disabled={busy || Boolean(rule.locked) || (offChoice !== undefined && !offChoice.available)}
+                title={rule.locked?.reason ?? offChoice?.reason}
+                onClick={() => void setProactive(false)}
               >
-                <X size={14} aria-hidden="true"/>
+                {t("copilot.rules.value.false")}
               </button>
-            </li>)}
-            {overflowCount > 0 && <li>
-              <button type="button" className="cp-skill-chip cp-skill-chip-more" onClick={() => setPickerOpen(true)}>
-                {t("copilot.setup.preferences.moreSkills", { count: overflowCount })}
+              <button
+                type="button"
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Activating an already selected default must still commit an explicit personal choice.
+                role="radio"
+                aria-checked={effectiveOn}
+                disabled={busy || Boolean(rule.locked) || (onChoice !== undefined && !onChoice.available)}
+                title={rule.locked?.reason ?? onChoice?.reason}
+                onClick={() => void setProactive(true)}
+              >
+                {t("copilot.rules.value.true")}
               </button>
-            </li>}
-          </ul> : <p className="cp-pref-meta">{t("copilot.setup.preferences.noActiveSkills")}</p>}
-        </>}
+            </div>
+          </div>
+        )}
+
+        {/* Row 2: Agent skills */}
+        <div className="cp-pref-row cp-pref-row-skills">
+          <div className="cp-pref-skills-top">
+            <div className="cp-pref-info">
+              <span className="cp-pref-title">{t("copilot.setup.preferences.skills")}</span>
+              <p className="cp-pref-desc">{t("copilot.setup.preferences.skillsDesc")}</p>
+            </div>
+            {modelsConfigured && (
+              <button
+                type="button"
+                className="secondary cp-pref-choose"
+                disabled={busy}
+                onClick={() => setPickerOpen(true)}
+              >
+                <SlidersHorizontal size={16} aria-hidden="true" />
+                <span>{t("copilot.setup.preferences.chooseSkills")}</span>
+              </button>
+            )}
+          </div>
+
+          {!modelsConfigured ? (
+            <p className="cp-pref-meta">{t("copilot.setup.preferences.skillsNoModel")}</p>
+          ) : (
+            <>
+              {!personalSkills && <p className="cp-pref-meta">{t("copilot.setup.preferences.skillsOff")}</p>}
+              {activeSkills.length > 0 ? (
+                <ul className="cp-skill-chips" aria-label={t("copilot.setup.preferences.activeSkills")}>
+                  {visibleChips.map((skill) => (
+                    <li key={skill.id} className="cp-skill-chip" data-scope={skill.scope}>
+                      <SkillIcon size={14} />
+                      <span className="cp-skill-chip-name">{skill.name}</span>
+                      {skill.scope === "organization" && (
+                        <span className="cp-skill-chip-org">{t("copilot.skillPicker.badge.org")}</span>
+                      )}
+                      <button
+                        type="button"
+                        className="cp-skill-chip-remove"
+                        disabled={busy}
+                        aria-label={t("copilot.setup.preferences.turnOff", { name: skill.name })}
+                        title={t("copilot.setup.preferences.turnOff", { name: skill.name })}
+                        onClick={() => void turnOffSkill(skill)}
+                      >
+                        <X size={14} aria-hidden="true" />
+                      </button>
+                    </li>
+                  ))}
+                  {overflowCount > 0 && (
+                    <li>
+                      <button
+                        type="button"
+                        className="cp-skill-chip cp-skill-chip-more"
+                        onClick={() => setPickerOpen(true)}
+                      >
+                        {t("copilot.setup.preferences.moreSkills", { count: overflowCount })}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              ) : (
+                <p className="cp-pref-meta">{t("copilot.setup.preferences.noActiveSkills")}</p>
+              )}
+            </>
+          )}
+        </div>
       </div>
-    </div>
 
-    {error && <p role="alert" className="setup-error">{error}</p>}
+      {error && (
+        <p role="alert" className="setup-error">
+          {error}
+        </p>
+      )}
 
-    {pickerOpen && modelsConfigured && <Suspense fallback={<LoadingBar placement="dialog"/>}>
-      <SkillPickerModal
-        agentId={agentId}
-        existing={existing}
-        templates={catalog}
-        personalSkillsAllowed={personalSkills}
-        onChanged={read}
-        onClose={() => setPickerOpen(false)}
-      />
-    </Suspense>}
-  </section>;
+      {pickerOpen && modelsConfigured && (
+        <Suspense fallback={<LoadingBar placement="dialog" />}>
+          <SkillPickerModal
+            agentId={agentId}
+            existing={existing}
+            templates={catalog}
+            personalSkillsAllowed={personalSkills}
+            onChanged={read}
+            onClose={() => setPickerOpen(false)}
+          />
+        </Suspense>
+      )}
+    </section>
+  );
 }

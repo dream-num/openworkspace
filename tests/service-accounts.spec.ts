@@ -1,7 +1,19 @@
 import { createHash, randomBytes } from "node:crypto";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
+import {
+  organizationDetails,
+  api,
+  call,
+  closeAccounts,
+  make,
+  PAGE,
+  prepareAccounts,
+  remove,
+  visit,
+  workIn,
+} from "./support/accounts";
 import { chooseAdminMember, openAdminPage } from "./support/admin";
-import { organizationDetails, api, call, closeAccounts, make, PAGE, prepareAccounts, remove, visit, workIn } from "./support/accounts";
 
 /*
  * Service accounts and consent (K6, decision 0056; AGF-030, AGF-031), on the server with accounts, as a person sees
@@ -14,37 +26,68 @@ import { organizationDetails, api, call, closeAccounts, make, PAGE, prepareAccou
  */
 
 const CALLBACK = "http://127.0.0.1:53998/callback";
-const form = (values: Record<string, string>) => ({ headers: { "Content-Type": "application/x-www-form-urlencoded" }, data: new URLSearchParams(values).toString() });
-const basic = (id: string, secret: string) => `Basic ${Buffer.from(`${encodeURIComponent(id)}:${encodeURIComponent(secret)}`).toString("base64")}`;
+const form = (values: Record<string, string>) => ({
+  headers: { "Content-Type": "application/x-www-form-urlencoded" },
+  data: new URLSearchParams(values).toString(),
+});
+const basic = (id: string, secret: string) =>
+  `Basic ${Buffer.from(`${encodeURIComponent(id)}:${encodeURIComponent(secret)}`).toString("base64")}`;
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Grace Hopper"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Grace Hopper");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
-test("the consent page names Hedy's account and the organization, lets her choose, and each grant is listed under its organization (AGT-24)", async ({ browser }) => {
+test("the consent page names Hedy's account and the organization, lets her choose, and each grant is listed under its organization (AGT-24)", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const [hedy] = accounts;
   // Hedy administers the deployment: she makes a second organization, which she then owns, and so is in two.
   const first = await call<{ id: string; name: string }>(hedy, "organization.organization.get");
-  const second = await call<{ id: string; name: string }>(hedy, "organization.organization.create", { name: `Second ${stamp}` });
+  const second = await call<{ id: string; name: string }>(hedy, "organization.organization.create", {
+    name: `Second ${stamp}`,
+  });
   const mine = await make(hedy, "folder", `In the first ${stamp}`);
   try {
-    const registered = await hedy.request.post(api("oauth/register"), { data: { client_name: `Assistant ${stamp}`, redirect_uris: [CALLBACK] } });
-    const { client_id: client, client_name: name } = await registered.json() as { client_id: string; client_name: string };
-    await hedy.route(`${CALLBACK}**`, (route) => route.fulfill({ status: 200, contentType: "text/plain", body: "You can close this tab." }));
+    const registered = await hedy.request.post(api("oauth/register"), {
+      data: { client_name: `Assistant ${stamp}`, redirect_uris: [CALLBACK] },
+    });
+    const { client_id: client, client_name: name } = (await registered.json()) as {
+      client_id: string;
+      client_name: string;
+    };
+    await hedy.route(`${CALLBACK}**`, (route) =>
+      route.fulfill({ status: 200, contentType: "text/plain", body: "You can close this tab." }),
+    );
 
     /** The assistant sends Hedy's browser to the workspace; what she chooses and allows there comes back as tokens. */
     async function connect(choose?: string, extra: Record<string, string> = {}) {
       const verifier = randomBytes(32).toString("base64url");
       const query = new URLSearchParams({
         // Listing files through the page's route is decided as drive.file.list is: the assistant asks for that too.
-        authorization_details: JSON.stringify([...JSON.parse(organizationDetails), { type: "open_workspace_grant", actions: ["reach"], resource: { kind: "drive.file" } }]), response_type: "code", client_id: client, redirect_uri: CALLBACK, scope: "read write", state: "s",
-        code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256", ...extra,
+        authorization_details: JSON.stringify([
+          ...JSON.parse(organizationDetails),
+          { type: "open_workspace_grant", actions: ["reach"], resource: { kind: "drive.file" } },
+        ]),
+        response_type: "code",
+        client_id: client,
+        redirect_uri: CALLBACK,
+        scope: "read write",
+        state: "s",
+        code_challenge: createHash("sha256").update(verifier).digest("base64url"),
+        code_challenge_method: "S256",
+        ...extra,
       });
       await hedy.goto("about:blank");
       await hedy.goto(`${PAGE}/workspace-api/oauth/authorize?${query}`);
-      await expect(hedy.getByRole("heading", { name: `${name} wants to access your Open Workspace account` })).toBeVisible();
+      await expect(
+        hedy.getByRole("heading", { name: `${name} wants to access your Open Workspace account` }),
+      ).toBeVisible();
       // The page names the account that is signed in, and offers to use another.
       await expect(hedy.getByLabel("Signed in as hedy@example.com")).toBeVisible();
       await expect(hedy.getByRole("button", { name: "Use another account" })).toBeVisible();
@@ -64,31 +107,49 @@ test("the consent page names Hedy's account and the organization, lets her choos
       await hedy.getByRole("button", { name: /^Allow / }).click();
       await hedy.waitForURL(`${CALLBACK}**`);
       const code = new URL(hedy.url()).searchParams.get("code")!;
-      return await (await hedy.request.post(api("oauth/token"), form({ grant_type: "authorization_code", client_id: client, code, redirect_uri: CALLBACK, code_verifier: verifier }))).json() as {
-        access_token: string; organization_id: string; organization_name: string;
+      return (await (
+        await hedy.request.post(
+          api("oauth/token"),
+          form({
+            grant_type: "authorization_code",
+            client_id: client,
+            code,
+            redirect_uri: CALLBACK,
+            code_verifier: verifier,
+          }),
+        )
+      ).json()) as {
+        access_token: string;
+        organization_id: string;
+        organization_name: string;
       };
     }
-    const as = async (token: string) => (await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${token}` } })).request;
+    const as = async (token: string) =>
+      (await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${token}` } })).request;
 
     // Nothing in the app's address answers for her: with approve, an account and an organization in it, the page
     // still asks, for the organization she works in, and nothing was granted.
     await connect(undefined, { approve: "true", account: "someone-else", workspace: second.id, prompt: "none" });
     expect(hedy.url()).not.toContain("approve");
     expect(hedy.url()).not.toContain("someone-else");
-    expect((await call<{ name: string }[]>(hedy, "identity.app.list")).some((entry) => entry.name === name)).toBe(false);
+    expect((await call<{ name: string }[]>(hedy, "identity.app.list")).some((entry) => entry.name === name)).toBe(
+      false,
+    );
 
     // She allows it in the first organization: the connection says which, and it sees the first organization's files.
     const inFirst = await allow((await connect()).verifier);
     expect([inFirst.organization_id, inFirst.organization_name]).toEqual([first.id, first.name]);
     const firstApp = await as(inFirst.access_token);
-    const seen = await (await firstApp.get(api("files"))).json() as { id: string }[];
+    const seen = (await (await firstApp.get(api("files"))).json()) as { id: string }[];
     expect(seen.some((file) => file.id === mine)).toBe(true);
 
     // She connects it again and chooses the second organization: a grant of its own, which reaches nothing of the first.
     const inSecond = await allow((await connect(second.name)).verifier);
     expect([inSecond.organization_id, inSecond.organization_name]).toEqual([second.id, second.name]);
     const secondApp = await as(inSecond.access_token);
-    expect((await (await secondApp.get(api("files"))).json() as { id: string }[]).some((file) => file.id === mine)).toBe(false);
+    expect(
+      ((await (await secondApp.get(api("files"))).json()) as { id: string }[]).some((file) => file.id === mine),
+    ).toBe(false);
     expect((await secondApp.post(api("capabilities/drive.access.explain"), { data: { id: mine } })).status()).toBe(404);
 
     // My agents lists the app once for each organization, under its name; disconnecting one leaves the other.
@@ -111,7 +172,9 @@ test("the consent page names Hedy's account and the organization, lets her choos
   }
 });
 
-test("Hedy creates the service account Invoices import in Admin, sees its secret once, rotates it and revokes it (AGT-25)", async ({ browser }) => {
+test("Hedy creates the service account Invoices import in Admin, sees its secret once, rotates it and revokes it (AGT-25)", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const [hedy] = accounts;
@@ -121,10 +184,17 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
   /** A program signs in with the account's credential, as RFC 6749 has it, and answers with the status and the token. */
   const signIn = async (id: string, secret: string) => {
     const program = (await browser.newContext()).request;
-    const response = await program.post(api("oauth/token"), { headers: { Authorization: basic(id, secret), "Content-Type": "application/x-www-form-urlencoded" }, data: "grant_type=client_credentials" });
-    return { status: response.status(), token: response.ok() ? (await response.json() as { access_token: string }).access_token : "" };
+    const response = await program.post(api("oauth/token"), {
+      headers: { Authorization: basic(id, secret), "Content-Type": "application/x-www-form-urlencoded" },
+      data: "grant_type=client_credentials",
+    });
+    return {
+      status: response.status(),
+      token: response.ok() ? ((await response.json()) as { access_token: string }).access_token : "",
+    };
   };
-  const as = async (token: string) => (await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${token}` } })).request;
+  const as = async (token: string) =>
+    (await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${token}` } })).request;
   let id = "";
   try {
     // Security › App access control shows the apps people use and the service accounts apart.
@@ -135,7 +205,9 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     const section = hedy.getByRole("region", { name: "Service accounts" });
     await expect(section.getByRole("heading", { name: "Service accounts", level: 2 })).toBeVisible();
     await expect(section.getByRole("button", { name: "Create service account" })).toBeEnabled();
-    await test.info().attach("service-accounts-enabled.png", { body: await section.screenshot(), contentType: "image/png" });
+    await test
+      .info()
+      .attach("service-accounts-enabled.png", { body: await section.screenshot(), contentType: "image/png" });
 
     // She creates it, with what it is for and who answers for it.
     await section.getByRole("button", { name: "Create service account" }).click();
@@ -154,7 +226,9 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await expect(issued.getByRole("alert")).toContainText("It is shown only this once");
     const secret = (await issued.getByText(/^ows_[\w-]{43}$/).textContent())!;
     await expect(issued.getByText(`${PAGE}/workspace-api/oauth/token`, { exact: true })).toBeVisible();
-    id = (await call<{ accounts: { id: string; name: string }[] }>(hedy, "identity.serviceaccount.list")).accounts.find((entry) => entry.name === name)!.id;
+    id = (await call<{ accounts: { id: string; name: string }[] }>(hedy, "identity.serviceaccount.list")).accounts.find(
+      (entry) => entry.name === name,
+    )!.id;
     await expect(issued.getByText(id, { exact: true })).toBeVisible();
     await issued.getByRole("button", { name: "Done" }).click();
     await expect(issued).toHaveCount(0);
@@ -166,15 +240,23 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await expect(row).toContainText("Never");
     await expect(row).toContainText("Active");
     await expect(hedy.getByText(secret)).toHaveCount(0);
-    await expect(hedy.getByRole("table", { name: "App access control" }).getByRole("row", { name: new RegExp(name) })).toHaveCount(0);
+    await expect(
+      hedy.getByRole("table", { name: "App access control" }).getByRole("row", { name: new RegExp(name) }),
+    ).toHaveCount(0);
 
     // Given write on one folder by name, the program signs in and writes there; elsewhere there is nothing for it.
     await call(hedy, "drive.access.grant", { id: folder, subject: { kind: "user", id }, role: "editor" });
     const first = await signIn(id, secret);
     expect(first.status).toBe(200);
     const program = await as(first.token);
-    expect((await program.post(api("capabilities/drive.folder.create"), { data: { name: "March", folder } })).status()).toBe(200);
-    expect((await program.post(api("capabilities/drive.folder.create"), { data: { name: "March", folder: elsewhere } })).status()).toBe(404);
+    expect(
+      (await program.post(api("capabilities/drive.folder.create"), { data: { name: "March", folder } })).status(),
+    ).toBe(200);
+    expect(
+      (
+        await program.post(api("capabilities/drive.folder.create"), { data: { name: "March", folder: elsewhere } })
+      ).status(),
+    ).toBe(404);
     await row.getByRole("button", { name: `What ${name} reaches` }).click();
     const reach = hedy.getByRole("dialog", { name: `What ${name} reaches` });
     await expect(reach.getByRole("row", { name: new RegExp(`Invoices ${stamp}`) })).toContainText("Editor");
@@ -215,8 +297,11 @@ test("Hedy creates the service account Invoices import in Admin, sees its secret
     await expect(row.getByRole("button", { name: `Enable ${name}` })).toBeVisible();
   } finally {
     if (id) {
-      const left = (await call<{ accounts: { id: string; version: number; state: string }[] }>(hedy, "identity.serviceaccount.list")).accounts.find((entry) => entry.id === id);
-      if (left?.state === "active") await call(hedy, "identity.serviceaccount.update", { id, expectedVersion: left.version, state: "disabled" });
+      const left = (
+        await call<{ accounts: { id: string; version: number; state: string }[] }>(hedy, "identity.serviceaccount.list")
+      ).accounts.find((entry) => entry.id === id);
+      if (left?.state === "active")
+        await call(hedy, "identity.serviceaccount.update", { id, expectedVersion: left.version, state: "disabled" });
     }
     await remove(hedy, folder, elsewhere);
   }
@@ -226,25 +311,39 @@ async function serviceAccountPicker(scope: Locator | Page, id: string) {
   const target = scope.getByRole("combobox", { name: "Choose a person or service account to add" });
   // The people and service account requests can finish in either order.
   await expect(target.locator(`option[value="service"], option[value="${id}"]`)).toHaveCount(1);
-  if (!await target.locator('option[value="service"]').count()) return target;
+  if (!(await target.locator('option[value="service"]').count())) return target;
   await target.selectOption("service");
   return scope.getByRole("combobox", { name: "Service accounts", exact: true });
 }
 
-test("a shared drive manager picks a service account, manages its role, and sees its edits in version history as an app (AGT-25)", async ({ browser }) => {
+test("a shared drive manager picks a service account, manages its role, and sees its edits in version history as an app (AGT-25)", async ({
+  browser,
+}) => {
   test.setTimeout(180_000);
   const stamp = Date.now();
   const [hedy, grace] = accounts;
   const name = `Invoices import ${stamp}`;
   const retiredName = `Retired import ${stamp}`;
   const hedyId = (await (await hedy.request.get(api("session"))).json()).principal.user.id as string;
-  const graceSession = await (await grace.request.get(api("session"))).json() as { principal: { workspace: { role: string } } };
+  const graceSession = (await (await grace.request.get(api("session"))).json()) as {
+    principal: { workspace: { role: string } };
+  };
   expect(graceSession.principal.workspace.role).toBe("member");
-  const created = await call<{ account: { id: string }; credential: { secret: string } }>(hedy, "identity.serviceaccount.create",
-    { name, purpose: "Brings the invoices in every night", responsible: hedyId });
-  const retired = await call<{ account: { id: string; version: number } }>(hedy, "identity.serviceaccount.create",
-    { name: retiredName, purpose: "No longer used", responsible: hedyId });
-  await call(hedy, "identity.serviceaccount.update", { id: retired.account.id, expectedVersion: retired.account.version, state: "disabled" });
+  const created = await call<{ account: { id: string }; credential: { secret: string } }>(
+    hedy,
+    "identity.serviceaccount.create",
+    { name, purpose: "Brings the invoices in every night", responsible: hedyId },
+  );
+  const retired = await call<{ account: { id: string; version: number } }>(hedy, "identity.serviceaccount.create", {
+    name: retiredName,
+    purpose: "No longer used",
+    responsible: hedyId,
+  });
+  await call(hedy, "identity.serviceaccount.update", {
+    id: retired.account.id,
+    expectedVersion: retired.account.version,
+    state: "disabled",
+  });
   const id = created.account.id;
   // Grace (a regular member, not an admin) creates a shared drive that keeps guests out.
   const driveName = `Accounting ${stamp}`;
@@ -279,14 +378,28 @@ test("a shared drive manager picks a service account, manages its role, and sees
     // The program signs in and makes a sheet in the drive, then changes it.
     const program = (await browser.newContext()).request;
     const signedIn = await program.post(api("oauth/token"), {
-      headers: { Authorization: basic(id, created.credential.secret), "Content-Type": "application/x-www-form-urlencoded" }, data: "grant_type=client_credentials",
+      headers: {
+        Authorization: basic(id, created.credential.secret),
+        "Content-Type": "application/x-www-form-urlencoded",
+      },
+      data: "grant_type=client_credentials",
     });
     expect(signedIn.ok(), await signedIn.text()).toBe(true);
-    const it = (await browser.newContext({ extraHTTPHeaders: { Authorization: `Bearer ${(await signedIn.json() as { access_token: string }).access_token}` } })).request;
-    const made = await it.post(api("capabilities/office.document.create"), { data: { kind: "sheet", name: `March invoices ${stamp}`, folder: drive.id, rows: [["Invoice", "Amount"]] } });
+    const it = (
+      await browser.newContext({
+        extraHTTPHeaders: {
+          Authorization: `Bearer ${((await signedIn.json()) as { access_token: string }).access_token}`,
+        },
+      })
+    ).request;
+    const made = await it.post(api("capabilities/office.document.create"), {
+      data: { kind: "sheet", name: `March invoices ${stamp}`, folder: drive.id, rows: [["Invoice", "Amount"]] },
+    });
     expect(made.ok(), await made.text()).toBe(true);
-    const sheet = (await made.json() as { id: string }).id;
-    const written = await it.post(api("capabilities/office.sheet.write"), { data: { id: sheet, cell: "A2", rows: [["INV-1", 120]] } });
+    const sheet = ((await made.json()) as { id: string }).id;
+    const written = await it.post(api("capabilities/office.sheet.write"), {
+      data: { id: sheet, cell: "A2", rows: [["INV-1", 120]] },
+    });
     expect(written.ok(), await written.text()).toBe(true);
 
     // The sheet's version history names the change by the account's name, as an app, not as an unknown person.
@@ -300,7 +413,9 @@ test("a shared drive manager picks a service account, manages its role, and sees
     await grace.getByRole("button", { name: "Manage members" }).click();
     await manage.getByRole("combobox", { name: `Role for ${name}` }).selectOption("remove");
     await expect(manage.getByRole("status")).toHaveText("Member removed.");
-    await expect(manage.getByRole("list", { name: "Members" }).getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
+    await expect(
+      manage.getByRole("list", { name: "Members" }).getByRole("listitem").filter({ hasText: name }),
+    ).toHaveCount(0);
     const restored = await serviceAccountPicker(manage, id);
     await expect(restored.locator("option", { hasText: `${name} (Service account)` })).toHaveCount(1);
     await manage.getByRole("button", { name: "Done" }).click();
@@ -309,7 +424,10 @@ test("a shared drive manager picks a service account, manages its role, and sees
     await visit(hedy, "#/admin");
     await openAdminPage(hedy, "Apps", "Files & documents", "Manage shared drives");
     await hedy.getByRole("searchbox", { name: "Name" }).fill(driveName);
-    await hedy.getByRole("table", { name: "Manage shared drives" }).getByRole("button", { name: driveName, exact: true }).click();
+    await hedy
+      .getByRole("table", { name: "Manage shared drives" })
+      .getByRole("button", { name: driveName, exact: true })
+      .click();
     const adminPicker = await serviceAccountPicker(hedy, id);
     await expect(adminPicker.locator("option", { hasText: `${name} (Service account)` })).toHaveCount(1);
     await expect(adminPicker.locator("option", { hasText: retiredName })).toHaveCount(0);
@@ -321,7 +439,10 @@ test("a shared drive manager picks a service account, manages its role, and sees
     await expect(adminRow.getByRole("combobox", { name: `Role for ${name}` })).toHaveValue("viewer");
   } finally {
     await call(grace, "drive.drive.delete", { id: drive.id });
-    const left = (await call<{ accounts: { id: string; version: number; state: string }[] }>(hedy, "identity.serviceaccount.list")).accounts.find((entry) => entry.id === id);
-    if (left?.state === "active") await call(hedy, "identity.serviceaccount.update", { id, expectedVersion: left.version, state: "disabled" });
+    const left = (
+      await call<{ accounts: { id: string; version: number; state: string }[] }>(hedy, "identity.serviceaccount.list")
+    ).accounts.find((entry) => entry.id === id);
+    if (left?.state === "active")
+      await call(hedy, "identity.serviceaccount.update", { id, expectedVersion: left.version, state: "disabled" });
   }
 });

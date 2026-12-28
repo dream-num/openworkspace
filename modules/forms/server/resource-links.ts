@@ -1,16 +1,10 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type {
-  ResolvedCard,
-  ResolvedCardReader,
-  ResourceLinkDeclaration,
-} from "@open-workspace/core/resource-links";
+import type { ResolvedCard, ResolvedCardReader, ResourceLinkDeclaration } from "@open-workspace/core/resource-links";
 import { FORM_RESOURCE_TYPE } from "@open-workspace/forms-contracts";
-import { callerOf, type Documents } from "@open-workspace/server-core/documents";
+import { callerOf } from "@open-workspace/server-core/documents";
+import type { Documents } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
-import type {
-  ResourceLinkModuleResolver,
-  ResourceLinkResolveItem,
-} from "@open-workspace/server-core/resource-links";
+import type { ResourceLinkModuleResolver, ResourceLinkResolveItem } from "@open-workspace/server-core/resource-links";
 import type { FormsRepository } from "./repository.ts";
 import type { FormsService } from "./service.ts";
 
@@ -55,7 +49,10 @@ export function formsResourceLinkResolver(options: {
 
   return {
     declaration: formsResourceLinks,
-    async resolve(context: ExecutionContext, items: readonly ResourceLinkResolveItem[]): Promise<readonly ResolvedCard[]> {
+    async resolve(
+      context: ExecutionContext,
+      items: readonly ResourceLinkResolveItem[],
+    ): Promise<readonly ResolvedCard[]> {
       const results: ResolvedCard[] = [];
       for (const item of items) {
         if (item.ref.type !== FORM_RESOURCE_TYPE) {
@@ -73,8 +70,9 @@ export function formsResourceLinkResolver(options: {
           continue;
         }
 
-        const stored = (await repository.getForm(context.workspace, item.ref.id))
-          ?? (await repository.getFormByFileId(context.workspace, item.ref.id));
+        const stored =
+          (await repository.getForm(context.workspace, item.ref.id)) ??
+          (await repository.getFormByFileId(context.workspace, item.ref.id));
         if (!stored || stored.workspaceId !== context.workspace) {
           results.push(restrictedOf(item));
           continue;

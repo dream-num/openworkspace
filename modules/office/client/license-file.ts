@@ -6,14 +6,17 @@ export interface LicenseFilePair {
 const MAX_ARCHIVE_BYTES = 256 * 1024;
 const MAX_ENTRIES = 32;
 const MAX_ENTRY_BYTES = 64 * 1024;
-const CONTROL_CHAR_RE = /[\u0000-\u001f\u007f]/;
+const CONTROL_CHAR_RE = /[^\x20-\x7e\u0080-\uffff]/;
 
 const decoder = new TextDecoder("utf-8", { fatal: true });
 
 function isZip(bytes: Uint8Array): boolean {
-  return bytes.byteLength >= 22
-    && bytes[0] === 0x50 && bytes[1] === 0x4b
-    && ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06));
+  return (
+    bytes.byteLength >= 22 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    ((bytes[2] === 0x03 && bytes[3] === 0x04) || (bytes[2] === 0x05 && bytes[3] === 0x06))
+  );
 }
 
 function isOsJunk(rawName: string): boolean {
@@ -120,8 +123,10 @@ export async function parseLicenseZipBytes(bytes: Uint8Array): Promise<LicenseFi
     if (!base) continue;
     const key = base.toLowerCase();
     if (key !== "license.txt" && key !== "licensekey.txt") continue;
-    if (uncompressedSize === 0 || uncompressedSize > MAX_ENTRY_BYTES || compressedSize > bytes.byteLength) throw new Error("invalid");
-    if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("invalid");
+    if (uncompressedSize === 0 || uncompressedSize > MAX_ENTRY_BYTES || compressedSize > bytes.byteLength)
+      throw new Error("invalid");
+    if (localOffset + 30 > bytes.byteLength || view.getUint32(localOffset, true) !== 0x04034b50)
+      throw new Error("invalid");
     const localNameLength = view.getUint16(localOffset + 26, true);
     const localExtraLength = view.getUint16(localOffset + 28, true);
     const dataStart = localOffset + 30 + localNameLength + localExtraLength;
@@ -157,7 +162,12 @@ export async function parseLicenseUpload(bytes: Uint8Array): Promise<LicenseFile
   if (isZip(bytes)) return parseLicenseZipBytes(bytes);
   const text = decoder.decode(bytes);
   const parsed = JSON.parse(text) as { license?: unknown; licenseKey?: unknown };
-  if (typeof parsed?.license !== "string" || !parsed.license.trim() || typeof parsed?.licenseKey !== "string" || !parsed.licenseKey.trim()) {
+  if (
+    typeof parsed?.license !== "string" ||
+    !parsed.license.trim() ||
+    typeof parsed?.licenseKey !== "string" ||
+    !parsed.licenseKey.trim()
+  ) {
     throw new Error("invalid");
   }
   return { license: parsed.license.trim(), licenseKey: parsed.licenseKey.trim() };

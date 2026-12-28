@@ -62,7 +62,11 @@ export function peopleOf(
 ) {
   const resolveAgents = () => (typeof agentAccounts === "function" ? agentAccounts() : agentAccounts);
 
-  return async (workspace: string, ids: string[], localization?: Pick<LocalizationContext, "uiLocale">): Promise<Person[]> => {
+  return async (
+    workspace: string,
+    ids: string[],
+    localization?: Pick<LocalizationContext, "uiLocale">,
+  ): Promise<Person[]> => {
     if (!ids.length) return [];
     const delegatedMap = new Map<string, { userId: string; appName: string }>();
     const directIds: string[] = [];

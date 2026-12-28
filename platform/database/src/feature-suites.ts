@@ -1,9 +1,12 @@
-import { isFeatureSuiteId, type FeatureSuiteOverride } from "@open-workspace/core/feature-suites";
+import { isFeatureSuiteId } from "@open-workspace/core/feature-suites";
+import type { FeatureSuiteOverride } from "@open-workspace/core/feature-suites";
 import type { FeatureSuitesRepository } from "@open-workspace/server-core/feature-suites";
 import { primaryBatch } from "./postgres/credential-reads.ts";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP93: Workspace Feature Suites (migration 801).
@@ -103,25 +106,29 @@ export function sqliteFeatureSuites(database: SqliteDatabase): FeatureSuitesRepo
       updated_at = excluded.updated_at
   `);
 
-  return sqliteRepositoryOf<FeatureSuitesRepository>(database, {
-    list: (workspace) =>
-      (listStmt.all(workspace) as SuiteRow[])
-        .map(mapRow)
-        .filter((entry): entry is FeatureSuiteOverride => Boolean(entry)),
-    putMany: (workspace, overrides) => {
-      if (!overrides.length) return;
-      const at = overrides[0]?.updatedAt ?? Date.now();
-      for (const item of overrides) {
-        upsertStmt.run(
-          workspace,
-          item.suiteId,
-          item.enabled ? 1 : 0,
-          item.updatedBy ?? "system",
-          item.updatedAt ?? at,
-        );
-      }
+  return sqliteRepositoryOf<FeatureSuitesRepository>(
+    database,
+    {
+      list: (workspace) =>
+        (listStmt.all(workspace) as SuiteRow[])
+          .map(mapRow)
+          .filter((entry): entry is FeatureSuiteOverride => Boolean(entry)),
+      putMany: (workspace, overrides) => {
+        if (!overrides.length) return;
+        const at = overrides[0]?.updatedAt ?? Date.now();
+        for (const item of overrides) {
+          upsertStmt.run(
+            workspace,
+            item.suiteId,
+            item.enabled ? 1 : 0,
+            item.updatedBy ?? "system",
+            item.updatedAt ?? at,
+          );
+        }
+      },
     },
-  }, { joins: true });
+    { joins: true },
+  );
 }
 
 export function postgresFeatureSuites(database: PostgresDatabase): FeatureSuitesRepository {
@@ -132,30 +139,30 @@ export function postgresFeatureSuites(database: PostgresDatabase): FeatureSuites
     );
     return result.rows;
   });
-  return pgRepositoryOf<FeatureSuitesRepository>(database, {
-    list: async (on, workspace) => {
-      return (await suites(on, workspace, workspace)).map(mapRow).filter((entry): entry is FeatureSuiteOverride => Boolean(entry));
-    },
-    putMany: async (on, workspace, overrides) => {
-      if (!overrides.length) return;
-      const at = overrides[0]?.updatedAt ?? Date.now();
-      for (const item of overrides) {
-        await on.query(
-          `INSERT INTO workspace_feature_suites (workspace_id, suite_id, enabled, updated_by, updated_at)
+  return pgRepositoryOf<FeatureSuitesRepository>(
+    database,
+    {
+      list: async (on, workspace) => {
+        return (await suites(on, workspace, workspace))
+          .map(mapRow)
+          .filter((entry): entry is FeatureSuiteOverride => Boolean(entry));
+      },
+      putMany: async (on, workspace, overrides) => {
+        if (!overrides.length) return;
+        const at = overrides[0]?.updatedAt ?? Date.now();
+        for (const item of overrides) {
+          await on.query(
+            `INSERT INTO workspace_feature_suites (workspace_id, suite_id, enabled, updated_by, updated_at)
            VALUES ($1, $2, $3, $4, $5)
            ON CONFLICT (workspace_id, suite_id) DO UPDATE SET
              enabled = EXCLUDED.enabled,
              updated_by = EXCLUDED.updated_by,
              updated_at = EXCLUDED.updated_at`,
-          [
-            workspace,
-            item.suiteId,
-            item.enabled ? 1 : 0,
-            item.updatedBy ?? "system",
-            item.updatedAt ?? at,
-          ],
-        );
-      }
+            [workspace, item.suiteId, item.enabled ? 1 : 0, item.updatedBy ?? "system", item.updatedAt ?? at],
+          );
+        }
+      },
     },
-  }, { joins: true });
+    { joins: true },
+  );
 }

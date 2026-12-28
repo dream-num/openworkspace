@@ -14,11 +14,19 @@ let clearTimer: ReturnType<typeof setTimeout> | undefined;
  */
 export function claimEditorFocus(element: HTMLElement | null | undefined, afterFocus?: () => void): void {
   if (!element) return;
-  const initialValue = element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? element.value : undefined;
-  const guarded = afterFocus ? () => {
-    if (initialValue !== undefined && (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) && element.value !== initialValue) return;
-    afterFocus();
-  } : undefined;
+  const initialValue =
+    element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement ? element.value : undefined;
+  const guarded = afterFocus
+    ? () => {
+        if (
+          initialValue !== undefined &&
+          (element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement) &&
+          element.value !== initialValue
+        )
+          return;
+        afterFocus();
+      }
+    : undefined;
   const claim: FocusClaim = { element, afterFocus: guarded };
   claimed = claim;
   if (clearTimer !== undefined) clearTimeout(clearTimer);
@@ -35,7 +43,10 @@ export function claimEditorFocus(element: HTMLElement | null | undefined, afterF
 export function consumeEditorFocusClaim(): HTMLElement | undefined {
   const next = claimed;
   claimed = undefined;
-  if (clearTimer !== undefined) { clearTimeout(clearTimer); clearTimer = undefined; }
+  if (clearTimer !== undefined) {
+    clearTimeout(clearTimer);
+    clearTimer = undefined;
+  }
   if (!next || !next.element.isConnected) return undefined;
   // Run right after Base UI applies finalFocus, before any subsequent key event is dispatched.
   if (next.afterFocus) queueMicrotask(() => next.afterFocus?.());

@@ -34,8 +34,11 @@ export function recognizer(binary: string, models: string) {
       signal.throwIfAborted();
       const path = join(directory, "source." + extension);
       await writeFile(path, image, { mode: 0o600 });
-      const { stdout } = await execute(binary, [path, "--models", models, "--tier", tier, "--no-cls", "--json", "--threads", "2"],
-        { signal, windowsHide: true, maxBuffer: 8 * 1024 * 1024 });
+      const { stdout } = await execute(
+        binary,
+        [path, "--models", models, "--tier", tier, "--no-cls", "--json", "--threads", "2"],
+        { signal, windowsHide: true, maxBuffer: 8 * 1024 * 1024 },
+      );
       const [result] = JSON.parse(stdout);
       const text = result.lines.map((line: { text: string }) => line.text).join("\n");
       return { page, text };
@@ -58,11 +61,19 @@ export function recognizer(binary: string, models: string) {
               if (!(originalWidth > 0 && originalHeight > 0 && scale > 0)) throw new Error("Invalid page size.");
               const rendered = await page.render({ scale, colorSpace: "RGBA" });
               results.push(await read(number, "bmp", bitmap(rendered)));
-            } finally { page.close(); }
+            } finally {
+              page.close();
+            }
           }
           return results;
-        } finally { document.destroy(); }
-      } finally { library.destroy(); }
-    } finally { await rm(directory, { recursive: true, force: true }); }
+        } finally {
+          document.destroy();
+        }
+      } finally {
+        library.destroy();
+      }
+    } finally {
+      await rm(directory, { recursive: true, force: true });
+    }
   };
 }

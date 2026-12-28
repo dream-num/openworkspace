@@ -12,7 +12,8 @@ export default {
   "projects.pulse.new": "New requests",
   "projects.pulse.linked": "Linked task",
   "projects.pulse.structure": "Reuse a project layout",
-  "projects.pulse.structureHelp": "Copy stages, field definitions, view layouts and milestones. People, files, approvals, filters, comments and tasks stay in the original.",
+  "projects.pulse.structureHelp":
+    "Copy stages, field definitions, view layouts and milestones. People, files, approvals, filters, comments and tasks stay in the original.",
   "projects.pulse.relative": "Shift milestones to end on",
   "projects.pulse.blank": "Start blank",
   "projects.pulse.select": "Choose a project",
@@ -30,7 +31,8 @@ export default {
   "projects.pulse.unique": "Each task is counted once in this selection. Planned time excludes unscheduled work.",
   "projects.pulse.scope": "Projects in this group",
   "projects.pulse.link": "Team overview",
-  "projects.pulse.shared": "Includes this project and its visible project dependencies. Sharing this link keeps existing permissions.",
+  "projects.pulse.shared":
+    "Includes this project and its visible project dependencies. Sharing this link keeps existing permissions.",
   "projects.pulse.copy": "Copy link",
   "projects.pulse.copied": "Link copied",
   "projects.pulse.downstream": "Dependent tasks",
@@ -42,7 +44,8 @@ export default {
   "projects.pulse.search": "Find in these projects",
   "projects.pulse.projects": "Projects",
   "projects.pulse.details": "View tasks",
-  "projects.pulse.loadHelp": "Total planned hours across open tasks, including overlapping intervals. Not a capacity estimate.",
+  "projects.pulse.loadHelp":
+    "Total planned hours across open tasks, including overlapping intervals. Not a capacity estimate.",
   "projects.work.inWeek": "In the next 7 days",
   "projects.work.today": "Today",
   "projects.work.link": "Copy task link",
@@ -65,27 +68,32 @@ export default {
   "projects.work.unsaved": "A newer change is available. Check the latest value before retrying.",
   "projects.work.pasteInvalid": "Check row {row, number}, column {column, number}. No changes were saved.",
   "projects.collab.only": "Published updates only",
-  "projects.collab.teamHint": "Group members receive project editing access and can be assigned tasks. Chat and email are optional.",
+  "projects.collab.teamHint":
+    "Group members receive project editing access and can be assigned tasks. Chat and email are optional.",
   "projects.collab.team": "Execution team",
   "projects.collab.direct": "Direct participants only",
   "projects.collab.room": "Discussion space",
   "projects.collab.choose": "Choose a space",
-  "projects.collab.accessHint": "Choose an editor group for assignments. Selecting a linked space does not add anyone to Chat.",
+  "projects.collab.accessHint":
+    "Choose an editor group for assignments. Selecting a linked space does not add anyone to Chat.",
   "projects.collab.progress": "Project progress",
   "projects.collab.facts": "Completed {done} of {total} · Open {open} · Overdue {late}",
   "projects.collab.auto": "Task changes are summarized automatically. Only confirmed updates are shared.",
-  "projects.collab.waiting": "{count, plural, one {# open task is waiting on earlier work.} other {# open tasks are waiting on earlier work.}}",
+  "projects.collab.waiting":
+    "{count, plural, one {# open task is waiting on earlier work.} other {# open tasks are waiting on earlier work.}}",
   "projects.collab.late": "{count, plural, one {# task is overdue.} other {# tasks are overdue.}}",
   "projects.collab.chooseHealth": "Choose status",
   "projects.collab.reviewRisk": "Review this risk before choosing a status. Only you see this note.",
-  "projects.collab.changed": "Progress changed. Refresh to keep your edits and check the latest numbers before sharing.",
+  "projects.collab.changed":
+    "Progress changed. Refresh to keep your edits and check the latest numbers before sharing.",
   "projects.summary.myNext": "My next step",
   "projects.plan.previousTask": "Previous task",
   "projects.plan.nextTask": "Next task",
   "projects.plan.taskActions": "More task actions",
   "projects.collab.since": "Completed since the last share · {done}",
   "projects.collab.shared": "Shared progress",
-  "projects.collab.audience": "Project members and update-only readers will see this summary and status. Checked tasks leave the queue. Messages stay in Chat.",
+  "projects.collab.audience":
+    "Project members and update-only readers will see this summary and status. Checked tasks leave the queue. Messages stay in Chat.",
   "projects.collab.assist": "Draft with AI",
   "projects.collab.publish": "Confirm and share",
   "projects.collab.latest": "Show latest only",
@@ -95,7 +103,8 @@ export default {
   "projects.collab.queued": "Submitted to the project lead for review. Nothing has been published.",
   "projects.collab.noRoom": "No accessible discussion space. You can still submit this task for review.",
   "projects.collab.history": "Activity history",
-  "projects.collab.first": "The first reply creates a task link in {room}. Everyone in the space can read the discussion.",
+  "projects.collab.first":
+    "The first reply creates a task link in {room}. Everyone in the space can read the discussion.",
   "projects.collab.visible": "Replies are visible to everyone in {room}.",
   "projects.updates.compose": "Share progress",
   "projects.updates.noUpdates": "No progress has been shared yet.",
@@ -103,7 +112,8 @@ export default {
   "projects.updates.rules": "Stage rules",
   "projects.updates.destination": "Move to",
   "projects.updates.contact": "Stage contact",
-  "projects.updates.ruleHint": "Choose a stage, then set what a task needs to enter it. Leave it blank to allow any move.",
+  "projects.updates.ruleHint":
+    "Choose a stage, then set what a task needs to enter it. Leave it blank to allow any move.",
   "projects.updates.inherit": "All-task rules also apply to this task.",
   "projects.updates.portfolio": "Portfolios",
   "projects.updates.follow": "Follow",
@@ -120,13 +130,15 @@ export default {
   "projects.updates.flow": "Create a disabled Studio draft",
   "projects.updates.weekly": "Draft weekly report",
   "projects.updates.suggest": "Suggest tasks",
-  "projects.updates.sources": "AI reads linked group discussions, pinned excerpts and optional meeting actions. Review each title before adding it to the project.",
+  "projects.updates.sources":
+    "AI reads linked group discussions, pinned excerpts and optional meeting actions. Review each title before adding it to the project.",
   "projects.updates.minutes": "Meeting minutes link (optional)",
   "projects.work.personal": "Only me",
   "projects.work.pasteError": "Check the pasted values and the number of visible task rows.",
   "projects.work.linkTask": "Add task to project",
   "projects.work.linked": "Task linked to {project}.",
-  "projects.work.privacy": "Only people who already have access can see this task. Its list and assignee stay the same.",
+  "projects.work.privacy":
+    "Only people who already have access can see this task. Its list and assignee stay the same.",
   "projects.work.board": "Board",
   "projects.work.title": "Task name",
   "projects.work.stage": "Stage",
@@ -248,7 +260,8 @@ export default {
   "projects.brief.resolves": "Resolution reported",
   "projects.brief.reopens": "Reopened",
   "projects.brief.previous": "Previous update",
-  "projects.team.visibility": "Project access includes its schedule. Private chats and files keep their own permissions.",
+  "projects.team.visibility":
+    "Project access includes its schedule. Private chats and files keep their own permissions.",
   "projects.summary.context": "Sources and discussion",
   "projects.summary.records": "Members and related records",
   "projects.summary.booked": "{count, number} scheduled meetings in the next 30 days",
@@ -420,8 +433,10 @@ export default {
   "projects.graph.arrange": "Arranging the graph…",
   "projects.review.share": "Review and share",
   "projects.review.shareTitle": "Share the review document",
-  "projects.review.check": "Open the document to check the text and citations. Remove any information your readers should not see.",
-  "projects.review.access": "Only this document will be shared. The project and its sources keep their own permissions.",
+  "projects.review.check":
+    "Open the document to check the text and citations. Remove any information your readers should not see.",
+  "projects.review.access":
+    "Only this document will be shared. The project and its sources keep their own permissions.",
   "projects.review.audience": "Choose readers",
   "projects.review.cannotShare": "This document is unavailable or you do not have permission to share it.",
   "projects.context.since": "Since your last visit",
@@ -472,7 +487,8 @@ export default {
   "projects.graph.next": "Next",
   "projects.graph.count": "{count, number} objects",
   "projects.graph.ask": "Ask the secretary",
-  "projects.graph.why": "Explain how “{title}” relates to the selected projects. Cite the original records and distinguish the versions.",
+  "projects.graph.why":
+    "Explain how “{title}” relates to the selected projects. Cite the original records and distinguish the versions.",
   "projects.context.ask": "Ask about this project",
   "projects.graph.current": "Current project",
   "projects.graph.compare": "Comparison",
@@ -505,7 +521,8 @@ export default {
   "projects.scope.event": "Select events",
   "projects.scope.calendar": "Entire calendar",
   "projects.scope.eventHelp": "Link one event. Selecting a recurring event includes the entire series.",
-  "projects.scope.calendarHelp": "Show current and future events from this calendar. Each person sees only the events they can open.",
+  "projects.scope.calendarHelp":
+    "Show current and future events from this calendar. Each person sees only the events they can open.",
   "projects.summary.tasks": "Task status",
   "projects.summary.approvals": "Pending approvals",
   "projects.summary.activity": "Communications",
@@ -525,9 +542,11 @@ export default {
   "projects.summary.channelCount": "{count, number} linked meeting records",
   "projects.summary.manageSchedule": "Manage schedule",
   "projects.secretary.start": "Plan with secretary",
-  "projects.secretary.prompt": "Help me start a project. Ask what I want to achieve, then find similar archived projects I can access. Suggest a title, people, preparation checklist and any useful workflows. Show the proposal before creating the project or inviting anyone.",
+  "projects.secretary.prompt":
+    "Help me start a project. Ask what I want to achieve, then find similar archived projects I can access. Suggest a title, people, preparation checklist and any useful workflows. Show the proposal before creating the project or inviting anyone.",
   "projects.secretary.workflow": "Ask secretary",
-  "projects.secretary.flowPrompt": "Help me plan a workflow for this project. Ask about the trigger, steps and recipients. Review references and permissions before creating a disabled draft in Studio. Let me review it before activation.",
+  "projects.secretary.flowPrompt":
+    "Help me plan a workflow for this project. Ask about the trigger, steps and recipients. Review references and permissions before creating a disabled draft in Studio. Let me review it before activation.",
   "projects.watchTarget": "When to remind me",
   "projects.watchChanges": "When {name} changes",
   "projects.watchTime": "At a specific time",
@@ -540,7 +559,8 @@ export default {
   "projects.month.today": "Today",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "Event history",
-  "projects.schedule.scope": "Review a currently visible event from the time it was linked. Choose a day or the time of a report or approval submission. Times reflect when Calendar recorded a change. This view is read-only.",
+  "projects.schedule.scope":
+    "Review a currently visible event from the time it was linked. Choose a day or the time of a report or approval submission. Times reflect when Calendar recorded a change. This view is read-only.",
   "projects.schedule.day": "At the end of",
   "projects.schedule.moment": "Report or approval submission",
   "projects.schedule.all": "All changes",
@@ -552,7 +572,8 @@ export default {
   "projects.schedule.unavailable": "No readable history. Local event changes are recorded while Knowledge is enabled.",
   "projects.workspace.members": "Everyone in the organization",
   "projects.workspace.shareManager": "Manager",
-  "projects.workspace.allNotice": "Everyone in your organization will be able to view this project. Files, conversations and approvals keep their own permissions.",
+  "projects.workspace.allNotice":
+    "Everyone in your organization will be able to view this project. Files, conversations and approvals keep their own permissions.",
   "projects.nav.overview": "Overview",
   "projects.nav.communication": "Communication",
   "projects.nav.people": "Members & access",
@@ -618,16 +639,21 @@ export default {
   "projects.head.docHint": "Share a written update",
   "projects.head.progressQuestion": "Where do things stand?",
   "projects.head.reviewQuestion": "What did we learn?",
-  "projects.head.reviewLead": "Compare results with the original goal, explain gaps and decide what to change next time.",
+  "projects.head.reviewLead":
+    "Compare results with the original goal, explain gaps and decide what to change next time.",
   "projects.head.fallbackTitle": "Template saved",
-  "projects.head.fallback": "AI couldn’t produce a usable draft. We saved a template from project records. Retrying creates a separate file.",
+  "projects.head.fallback":
+    "AI couldn’t produce a usable draft. We saved a template from project records. Retrying creates a separate file.",
   "projects.head.retry": "Retry with AI",
   "projects.retro.ai": "AI assisted",
   "projects.retro.template": "Template",
-  "projects.head.reviewTemplate": "AI is not configured. The document will include your notes and accessible project records.",
+  "projects.head.reviewTemplate":
+    "AI is not configured. The document will include your notes and accessible project records.",
   "projects.head.archiveTitle": "Archive “{name}”?",
-  "projects.head.archiveBody": "The project becomes read-only. You can reopen it from Archived. Linked files and approvals stay in their original apps.",
-  "projects.head.archiveCounts": "{tasks, plural, one {# unfinished task} other {# unfinished tasks}} · {issues, plural, one {# open finding} other {# open findings}}",
+  "projects.head.archiveBody":
+    "The project becomes read-only. You can reopen it from Archived. Linked files and approvals stay in their original apps.",
+  "projects.head.archiveCounts":
+    "{tasks, plural, one {# unfinished task} other {# unfinished tasks}} · {issues, plural, one {# open finding} other {# open findings}}",
   "projects.head.archiveNote": "Archive note (optional)",
   "projects.head.archiveHint": "Record the outcome or reason for closing",
   "projects.head.archiveConfirm": "Confirm archive",
@@ -658,7 +684,8 @@ export default {
   "projects.links.openFlow": "Open in Studio",
   "projects.links.openRun": "View run",
   "projects.links.unlink": "Unlink “{name}”?",
-  "projects.links.unlinkProject": "This only removes the link. The other project, its members and their access stay the same.",
+  "projects.links.unlinkProject":
+    "This only removes the link. The other project, its members and their access stay the same.",
   "projects.links.unlinkFlow": "The workflow stays in Studio. Unlinking it does not stop any triggers or runs.",
   "projects.links.keep": "Keep linked",
   "projects.links.remove": "Confirm unlink",
@@ -668,7 +695,8 @@ export default {
   "projects.links.copySuccess": "A disabled draft was linked to Automation.",
   "projects.links.flowHint": "Linking a workflow keeps its current triggers and settings. Manage it in Studio.",
   "projects.links.referenceHint": "Choose an archived project to see its checklist. Create only the tasks you need.",
-  "projects.links.relatedHint": "This project depends on the linked projects. Each keeps its own schedule and access settings.",
+  "projects.links.relatedHint":
+    "This project depends on the linked projects. Each keeps its own schedule and access settings.",
   "projects.links.historyPeople": "Past participants",
   "projects.links.workflows": "Reusable workflows",
   "projects.links.off": "This workflow is off.",
@@ -705,8 +733,10 @@ export default {
   "projects.approval.stamped": "Drive version {version} · Approved",
   "projects.approval.version": "Drive version {version}",
   "projects.approval.unmapped": "No matching Drive version",
-  "projects.approval.filesHelp": "Only checked versions are referenced. File access stays unchanged. Confirm that reviewers can open the files.",
-  "projects.approval.changed": "A selected source changed or is unavailable. Reopen the form to review your selections.",
+  "projects.approval.filesHelp":
+    "Only checked versions are referenced. File access stays unchanged. Confirm that reviewers can open the files.",
+  "projects.approval.changed":
+    "A selected source changed or is unavailable. Reopen the form to review your selections.",
   "projects.approval.state.pending": "Pending",
   "projects.approval.state.returned": "Returned for changes",
   "projects.approval.state.approved": "Approved",
@@ -735,7 +765,8 @@ export default {
   "projects.team.noGroups": "No other groups available",
   "projects.team.create": "Create project group",
   "projects.team.name": "Group name",
-  "projects.team.initial": "This private group starts with {count, plural, one {# stakeholder} other {# stakeholders}}. Later project changes will not change its membership.",
+  "projects.team.initial":
+    "This private group starts with {count, plural, one {# stakeholder} other {# stakeholders}}. Later project changes will not change its membership.",
   "projects.team.chat": "Create a Chat space and sync group members",
   "projects.team.mail": "Enable group email",
   "projects.team.address": "Group email address (optional)",
@@ -749,10 +780,12 @@ export default {
   "projects.team.welcome": "Welcome to {name}. Use this group to discuss the project and share updates.",
   "projects.team.restricted": "Group unavailable or restricted",
   "projects.team.members": "{count, plural, one {# member} other {# members}}",
-  "projects.team.duplicate": "A visible group already has this name or email. Link it or choose a different name and address.",
+  "projects.team.duplicate":
+    "A visible group already has this name or email. Link it or choose a different name and address.",
   "projects.team.linkFailed": "The group {name} was created. Use Link existing group to connect it to this project.",
   "projects.team.chatFailed": "The group was created. Check the Chat space in the group settings before trying again.",
-  "projects.team.notificationFailed": "The group was created. Check its discussions to see whether the welcome message was posted.",
+  "projects.team.notificationFailed":
+    "The group was created. Check its discussions to see whether the welcome message was posted.",
   "projects.added": "Added {date}",
   "projects.saved": "Latest version saved {date}",
   "projects.accessNote": "Linking a file keeps its existing permissions.",
@@ -766,7 +799,8 @@ export default {
   "projects.context.choose": "Choose a project",
   "projects.context.change": "Change project",
   "projects.communication.saved": "Added to {project} under Communication.",
-  "projects.communication.privacy": "Only the text shown here will be saved. Project members need access to the original to see it. Attachments and other messages stay out.",
+  "projects.communication.privacy":
+    "Only the text shown here will be saved. Project members need access to the original to see it. Attachments and other messages stay out.",
   "projects.communication.noText": "Choose a message or comment with text.",
   "projects.communication.none": "You have no active projects you can add to.",
   "projects.communication.browse": "Go to projects",
@@ -803,10 +837,14 @@ export default {
   "projects.panel.add.reference": "Choose past project",
   "projects.panel.add.flow": "Link workflow",
   "projects.panel.empty.progress": "No linked tasks, calendars or events.",
-  "projects.panel.empty.communication": "Choose Add to project on a chat message, email paragraph or document comment to save a quote here.",
-  "projects.panel.empty.related": "No dependencies linked. Each linked project keeps its own schedule and access settings.",
-  "projects.panel.empty.automation": "No workflows linked. Linking a workflow leaves its settings and triggers unchanged.",
-  "projects.panel.empty.reference": "Choose an archived project to see its preparation checklist and reusable workflows.",
+  "projects.panel.empty.communication":
+    "Choose Add to project on a chat message, email paragraph or document comment to save a quote here.",
+  "projects.panel.empty.related":
+    "No dependencies linked. Each linked project keeps its own schedule and access settings.",
+  "projects.panel.empty.automation":
+    "No workflows linked. Linking a workflow leaves its settings and triggers unchanged.",
+  "projects.panel.empty.reference":
+    "Choose an archived project to see its preparation checklist and reusable workflows.",
   "projects.panel.status.active": "Active",
   "projects.panel.status.archived": "Archived",
   "projects.panel.status.cancelled": "Cancelled",
@@ -848,8 +886,10 @@ export default {
   "projects.panel.check.approvals": "Confirm approval steps and signers",
   "projects.panel.check.flows": "Review workflows and triggers",
   "projects.panel.precedent": "Previous count · {count}",
-  "projects.panel.noCopy": "Use these counts for planning. People, private content and permissions stay with the original project.",
-  "projects.panel.flowCopyNotice": "Copies start disabled. Review every step, recipient and resource in Studio before enabling a copy.",
+  "projects.panel.noCopy":
+    "Use these counts for planning. People, private content and permissions stay with the original project.",
+  "projects.panel.flowCopyNotice":
+    "Copies start disabled. Review every step, recipient and resource in Studio before enabling a copy.",
   "projects.panel.copyFlow": "Copy as disabled draft",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Archive note · {note}",
@@ -884,7 +924,8 @@ export default {
   "projects.archive": "Archive",
   "projects.reopen": "Reopen",
   "projects.delete": "Delete project",
-  "projects.deleteNote": "This permanently deletes the project and its references. Files in Drive will remain unchanged.",
+  "projects.deleteNote":
+    "This permanently deletes the project and its references. Files in Drive will remain unchanged.",
   "projects.back": "Back to projects",
   "projects.loading": "Loading…",
   "projects.files": "Project files",
@@ -996,7 +1037,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "{count, plural, one {# verified source} other {# verified sources}}",
   "projects.workspace.shareButton": "Manage access",
   "projects.workspace.shareHeading": "Share project",
-  "projects.workspace.shareLead": "Access applies to this project. Files, messages and approvals keep their own permissions.",
+  "projects.workspace.shareLead":
+    "Access applies to this project. Files, messages and approvals keep their own permissions.",
   "projects.workspace.shareTabUser": "Person",
   "projects.workspace.shareTabGroup": "Group",
   "projects.workspace.shareTabDepartment": "Department",
@@ -1021,7 +1063,8 @@ export default {
   "projects.workspace.focusCountBadge": "{count, plural, one {# priority item} other {# priority items}}",
   "projects.workspace.runAdvisorShort": "Check now",
   "projects.workspace.advisorAllClear": "No urgent risks right now.",
-  "projects.workspace.advisorOtherToggle": "{count, plural, one {View 1 other update or resolved item} other {View # other updates & resolved items}}",
+  "projects.workspace.advisorOtherToggle":
+    "{count, plural, one {View 1 other update or resolved item} other {View # other updates & resolved items}}",
   "projects.workspace.briefingsRailHeading": "Reports and reviews ({count})",
   "projects.workspace.generateReportCta": "Create report",
   "projects.workspace.briefingShort": "Report",

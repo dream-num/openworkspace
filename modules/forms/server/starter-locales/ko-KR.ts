@@ -19,5 +19,5 @@ export default {
   fieldAccess: "수정할 수 있는 스마트 표를 선택하세요.",
   fieldChanged: "연결된 필드가 변경되었습니다. 양식 편집자가 다시 선택해야 합니다.",
   invalidBinding: "한 표에서 각 필드를 한 번만 선택하세요. 필드 유형과 선택지를 확인하세요.",
-  options: ["선택지 1","선택지 2"],
+  options: ["선택지 1", "선택지 2"],
 };

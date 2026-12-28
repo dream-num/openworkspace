@@ -42,7 +42,8 @@
   overflow-y: auto;
 }
 
-.office-native-panel, .office-gallery-panel {
+.office-native-panel,
+.office-gallery-panel {
   box-sizing: border-box;
   max-inline-size: calc(100vw - 24px);
   max-block-size: var(--available-height);
@@ -502,7 +503,10 @@
   border-radius: var(--ow-radius-pill);
   background: var(--ow-color-surface-container-low);
   color: var(--ow-color-on-surface-variant);
-  transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    background-color 120ms ease,
+    box-shadow 120ms ease;
 }
 .office-template-search:focus-within {
   border-color: var(--ow-color-primary);
@@ -567,7 +571,9 @@
   border-radius: var(--ow-radius-8);
   background: var(--ow-color-surface);
   overflow: hidden;
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
 }
 .office-template-grid[data-frame="sheet"] .office-template-thumb {
   aspect-ratio: 4 / 3;
@@ -667,7 +673,10 @@
   color: var(--ow-color-on-surface);
   cursor: pointer;
   text-align: center;
-  transition: border-color 120ms ease, background 120ms ease, box-shadow 120ms ease;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease,
+    box-shadow 120ms ease;
 }
 .office-chart-card:hover:not(:disabled):not(.is-selected) {
   background: var(--ow-color-surface);

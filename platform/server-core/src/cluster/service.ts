@@ -1,15 +1,32 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import {
-  clusterRoles, holdsStores, TOKEN_MINUTES, UNREACHABLE_MS, formatJoinToken, type ClusterRole, type ClusterView, type JoinAnswer, type JoinRefusal,
-  type JoinRequest, type NodeConfiguration, type NodeLoad, type NodeView, type TokenView,
+  clusterRoles,
+  holdsStores,
+  TOKEN_MINUTES,
+  UNREACHABLE_MS,
+  formatJoinToken,
 } from "@open-workspace/core/cluster";
-import { DEFAULT_WORKSPACE, SYSTEM_ACTOR, type Actor, type ExecutionContext } from "@open-workspace/core/context";
-import { WorkspaceError, type ErrorCode } from "@open-workspace/core/errors";
-import { texts } from "../texts.ts";
+import type {
+  ClusterRole,
+  ClusterView,
+  JoinAnswer,
+  JoinRefusal,
+  JoinRequest,
+  NodeConfiguration,
+  NodeLoad,
+  NodeView,
+  TokenView,
+} from "@open-workspace/core/cluster";
+import { DEFAULT_WORKSPACE, SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { Actor, ExecutionContext } from "@open-workspace/core/context";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import type { ErrorCode } from "@open-workspace/core/errors";
 import type { AuditRecord, AuditRepository } from "../audit.ts";
-import { noticeTopics, type Notices } from "../bus/notices.ts";
+import { noticeTopics } from "../bus/notices.ts";
+import type { Notices } from "../bus/notices.ts";
 import type { Sealer } from "../config/secrets.ts";
 import type { Events } from "../events/bus.ts";
+import { texts } from "../texts.ts";
 import { checkJoinRequest, lookupOf, makeJoinAnswer } from "./join.ts";
 import type { ClusterRecord, ClusterRepository, EndpointRecord, NodeRecord, TokenRecord } from "./repository.ts";
 import { fingerprintOf, issueCertificate, makeAuthority } from "./x509.ts";
@@ -31,9 +48,17 @@ export const LEAVE = "workspace.cluster.leave";
 export const CLUSTER_ACTOR: Actor = { id: "cluster", name: "The cluster", kind: "system" };
 
 const refusalCodes: Record<JoinRefusal, ErrorCode> = {
-  token_unknown: "forbidden", token_used: "forbidden", token_expired: "forbidden", token_revoked: "forbidden", role_not_allowed: "forbidden",
-  cluster_mismatch: "forbidden", proof_invalid: "forbidden", version_mismatch: "conflict", features_mismatch: "conflict",
-  needs_shared_stores: "precondition_failed", name_taken: "conflict",
+  token_unknown: "forbidden",
+  token_used: "forbidden",
+  token_expired: "forbidden",
+  token_revoked: "forbidden",
+  role_not_allowed: "forbidden",
+  cluster_mismatch: "forbidden",
+  proof_invalid: "forbidden",
+  version_mismatch: "conflict",
+  features_mismatch: "conflict",
+  needs_shared_stores: "precondition_failed",
+  name_taken: "conflict",
 };
 
 /** A join the cluster refused, with the reason as a code a program reads and a sentence a person reads. */
@@ -77,12 +102,21 @@ export interface ClusterOptions {
 export type Cluster = ReturnType<typeof createClusterService>;
 
 /** One process that answers people's requests for a role: its machine, the machine's name, and host:port. */
-export interface Endpoint { node: string; name: string; address: string }
+export interface Endpoint {
+  node: string;
+  name: string;
+  address: string;
+}
 /** Where the way in sends people's requests, by role (N5). */
-export interface Routes { api: Endpoint[]; collab: Endpoint[]; live?: Endpoint[] }
+export interface Routes {
+  api: Endpoint[];
+  collab: Endpoint[];
+  live?: Endpoint[];
+}
 
 const iso = (at: number) => new Date(at).toISOString();
-const sameSet = (left: readonly string[], right: readonly string[]) => left.length === right.length && [...left].sort().every((value, at) => value === [...right].sort()[at]);
+const sameSet = (left: readonly string[], right: readonly string[]) =>
+  left.length === right.length && [...left].sort().every((value, at) => value === [...right].sort()[at]);
 
 interface ClusterStores {
   database: string;
@@ -94,14 +128,16 @@ export function sharedStores(stores: ClusterStores) {
   return stores.database === "postgres" && stores.objects === "s3" && stores.bus === "redis";
 }
 
-const sharedStoreRequirement = "Store roles require PostgreSQL, S3-compatible storage and a shared Redis bus (WORKSPACE_BUS).";
+const sharedStoreRequirement =
+  "Store roles require PostgreSQL, S3-compatible storage and a shared Redis bus (WORKSPACE_BUS).";
 
 export function createClusterService(options: ClusterOptions) {
   const { repository, sealer } = options;
   const features = [...new Set(options.features)].sort();
-  const now = async () => options.now ? await options.now() : await repository.now();
+  const now = async () => (options.now ? await options.now() : await repository.now());
   const shared = sharedStores(options.stores);
-  const exchangeEnabled = features.includes("exchange") && (!options.enabledModules || options.enabledModules.includes("exchange"));
+  const exchangeEnabled =
+    features.includes("exchange") && (!options.enabledModules || options.enabledModules.includes("exchange"));
   const exchangeRequired = "Install and enable Office before adding an exchange machine.";
 
   /*
@@ -114,15 +150,37 @@ export function createClusterService(options: ClusterOptions) {
   const waiting = new Set<() => void>();
   options.notices?.on(noticeTopics.roster, () => {
     sequence += 1;
-    for (const wake of [...waiting]) wake();
+    for (const wake of Array.from(waiting)) wake();
   });
   const changed = (node: string) => options.notices?.notify(noticeTopics.roster, node);
   /** What each process of this one's serves, as last written, so that only a change is told. */
   const served = new Map<string, string>();
-  const contextIn = (workspace: string, actor: Actor = CLUSTER_ACTOR): ExecutionContext =>
-    ({ workspace, actor, scopes: [], channel: "http", requestId: randomUUID() });
-  async function audit(workspace: string, capability: string, outcome: AuditRecord["outcome"], cluster: NonNullable<AuditRecord["operation"]>["cluster"], actor: Actor = CLUSTER_ACTOR, channel: AuditRecord["channel"] = "http") {
-    await options.audit.add({ id: randomUUID(), workspace, at: await now(), actor, channel, capability, outcome, requestId: randomUUID(), operation: { service: "workspace", cluster } });
+  const contextIn = (workspace: string, actor: Actor = CLUSTER_ACTOR): ExecutionContext => ({
+    workspace,
+    actor,
+    scopes: [],
+    channel: "http",
+    requestId: randomUUID(),
+  });
+  async function audit(
+    workspace: string,
+    capability: string,
+    outcome: AuditRecord["outcome"],
+    cluster: NonNullable<AuditRecord["operation"]>["cluster"],
+    actor: Actor = CLUSTER_ACTOR,
+    channel: AuditRecord["channel"] = "http",
+  ) {
+    await options.audit.add({
+      id: randomUUID(),
+      workspace,
+      at: await now(),
+      actor,
+      channel,
+      capability,
+      outcome,
+      requestId: randomUUID(),
+      operation: { service: "workspace", cluster },
+    });
   }
 
   /** The cluster's row, made with a new authority the first time. Every installation is a cluster of one at first. */
@@ -133,8 +191,13 @@ export function createClusterService(options: ClusterOptions) {
     const at = await now();
     const authority = makeAuthority(id, at);
     return await repository.createCluster({
-      id, version: options.version, features, authority: { certificate: authority.certificate, sealedKey: sealer.seal(authority.privateKey) },
-      fingerprint: fingerprintOf(authority.certificate), createdAt: at, updatedAt: at,
+      id,
+      version: options.version,
+      features,
+      authority: { certificate: authority.certificate, sealedKey: sealer.seal(authority.privateKey) },
+      fingerprint: fingerprintOf(authority.certificate),
+      createdAt: at,
+      updatedAt: at,
     });
   }
 
@@ -150,8 +213,14 @@ export function createClusterService(options: ClusterOptions) {
     const cluster = await ensure();
     if (cluster.version === options.version && sameSet(cluster.features, features)) return cluster;
     const at = await now();
-    const others = (await repository.nodes()).filter((node) => node.id !== self && node.state === "active" && (node.heartbeatAt ?? 0) > at - UNREACHABLE_MS
-      && holdsStores(node.roles) && (node.version !== options.version || !sameSet(node.features, features)));
+    const others = (await repository.nodes()).filter(
+      (node) =>
+        node.id !== self &&
+        node.state === "active" &&
+        (node.heartbeatAt ?? 0) > at - UNREACHABLE_MS &&
+        holdsStores(node.roles) &&
+        (node.version !== options.version || !sameSet(node.features, features)),
+    );
     if (others.length) return cluster;
     await repository.updateCluster({ version: options.version, features, updatedAt: at });
     return { ...cluster, version: options.version, features, updatedAt: at };
@@ -162,57 +231,112 @@ export function createClusterService(options: ClusterOptions) {
     return { certificate: cluster.authority.certificate, privateKey: sealer.open(cluster.authority.sealedKey) };
   };
 
-  const reachable = (node: NodeRecord, at: number) => node.state === "active" && (node.heartbeatAt ?? node.joinedAt) > at - UNREACHABLE_MS;
+  const reachable = (node: NodeRecord, at: number) =>
+    node.state === "active" && (node.heartbeatAt ?? node.joinedAt) > at - UNREACHABLE_MS;
   const nodeView = (node: NodeRecord, at: number): NodeView => ({
-    id: node.id, name: node.name, roles: node.roles, address: node.address, version: node.version, features: node.features, state: node.state,
-    reachable: reachable(node, at), load: node.load, joinedAt: iso(node.joinedAt), ...(node.heartbeatAt !== undefined ? { heartbeatAt: iso(node.heartbeatAt) } : {}),
+    id: node.id,
+    name: node.name,
+    roles: node.roles,
+    address: node.address,
+    version: node.version,
+    features: node.features,
+    state: node.state,
+    reachable: reachable(node, at),
+    load: node.load,
+    joinedAt: iso(node.joinedAt),
+    ...(node.heartbeatAt !== undefined ? { heartbeatAt: iso(node.heartbeatAt) } : {}),
     ...(node.state === "removed" || node.state === "left" ? { removedAt: iso(node.changedAt) } : {}),
     certificate: { serial: node.serial, expiresAt: iso(node.expiresAt) },
   });
   const tokenView = (token: TokenRecord, at: number): TokenView => ({
-    id: token.id, roles: token.roles, createdAt: iso(token.createdAt), createdBy: token.createdBy, expiresAt: iso(token.expiresAt),
-    usesLeft: token.usesLeft, uses: token.uses, ...(token.note ? { note: token.note } : {}),
-    state: token.revokedAt !== undefined ? "revoked" : token.usesLeft <= 0 ? "used" : token.expiresAt <= at ? "expired" : "usable",
+    id: token.id,
+    roles: token.roles,
+    createdAt: iso(token.createdAt),
+    createdBy: token.createdBy,
+    expiresAt: iso(token.expiresAt),
+    usesLeft: token.usesLeft,
+    uses: token.uses,
+    ...(token.note ? { note: token.note } : {}),
+    state:
+      token.revokedAt !== undefined
+        ? "revoked"
+        : token.usesLeft <= 0
+          ? "used"
+          : token.expiresAt <= at
+            ? "expired"
+            : "usable",
   });
 
   /** Check both reservations under the roster lock before spending a token or issuing a certificate. */
   async function requireRoom(store: ClusterRepository, name: string, roles: ClusterRole[]) {
-    const members = (await store.nodes()).filter(node => node.state === "active" || node.state === "draining");
-    if (roles.includes("exchange") && members.some(node => node.roles.includes("exchange"))) {
-      throw new JoinRefused("role_not_allowed", "This cluster already has a dedicated exchange machine. Remove it before joining a replacement.");
+    const members = (await store.nodes()).filter((node) => node.state === "active" || node.state === "draining");
+    if (roles.includes("exchange") && members.some((node) => node.roles.includes("exchange"))) {
+      throw new JoinRefused(
+        "role_not_allowed",
+        "This cluster already has a dedicated exchange machine. Remove it before joining a replacement.",
+      );
     }
-    if (members.some(node => node.name === name)) {
-      throw new JoinRefused("name_taken", `A machine named ${name} is in the cluster already. Give this one another name, or remove that one first.`);
+    if (members.some((node) => node.name === name)) {
+      throw new JoinRefused(
+        "name_taken",
+        `A machine named ${name} is in the cluster already. Give this one another name, or remove that one first.`,
+      );
     }
   }
 
   /** A machine's certificate and its row in the roster, for a machine that joins and for the one `init` makes the first. */
-  async function admit(store: ClusterRepository, claims: { name: string; roles: ClusterRole[]; address: string; version: string; features: string[]; publicKey: string }, at: number, token?: string) {
+  async function admit(
+    store: ClusterRepository,
+    claims: {
+      name: string;
+      roles: ClusterRole[];
+      address: string;
+      version: string;
+      features: string[];
+      publicKey: string;
+    },
+    at: number,
+    token?: string,
+  ) {
     const id = randomUUID();
     const host = claims.address.replace(/:\d+$/, "").replace(/^\[|\]$/g, "");
     const issued = issueCertificate(await authority(), { node: id, publicKey: claims.publicKey, names: [host] }, at);
     const node: NodeRecord = {
-      id, name: claims.name, roles: claims.roles, address: claims.address, version: claims.version, features: [...claims.features].sort(), state: "active", load: {},
-      serial: issued.serial, certificate: issued.certificate, expiresAt: issued.expiresAt, joinedAt: at, heartbeatAt: at, changedAt: at, ...(token ? { token } : {}),
+      id,
+      name: claims.name,
+      roles: claims.roles,
+      address: claims.address,
+      version: claims.version,
+      features: [...claims.features].sort(),
+      state: "active",
+      load: {},
+      serial: issued.serial,
+      certificate: issued.certificate,
+      expiresAt: issued.expiresAt,
+      joinedAt: at,
+      heartbeatAt: at,
+      changedAt: at,
+      ...(token ? { token } : {}),
     };
     await store.addNode(node);
     return node;
   }
 
   /** Where a machine's events and audit records go: the organization its token was made in. */
-  const workspaceOf = async (node: NodeRecord) => (node.token && (await repository.token(node.token))?.workspace) || DEFAULT_WORKSPACE;
+  const workspaceOf = async (node: NodeRecord) =>
+    (node.token && (await repository.token(node.token))?.workspace) || DEFAULT_WORKSPACE;
 
   /** The control listeners of the machines that hold the stores: where a machine without them sends its heartbeat. */
-  const active = async (at: number) => (await repository.nodes()).filter(node => reachable(node, at));
+  const active = async (at: number) => (await repository.nodes()).filter((node) => reachable(node, at));
   async function controlPeers(at: number) {
-    const peers = (await active(at)).filter(node => holdsStores(node.roles));
-    return { control: peers.map(node => node.address), callers: [...new Set(peers.map(node => node.serial))] };
+    const peers = (await active(at)).filter((node) => holdsStores(node.roles));
+    return { control: peers.map((node) => node.address), callers: [...new Set(peers.map((node) => node.serial))] };
   }
 
   // Use the same roster and clock for all pools. Reading the roster once per
   // role would multiply database traffic as the number of roles grows.
   async function poolsFor(at: number, nodes: NodeRecord[]): Promise<Routes> {
-    const machines = new Map(nodes.map(node => [node.id, node]));
+    const machines = new Map(nodes.map((node) => [node.id, node]));
     const pools: Required<Routes> = { api: [], collab: [], live: [] };
     for (const entry of await repository.endpoints()) {
       const machine = machines.get(entry.node);
@@ -226,7 +350,9 @@ export function createClusterService(options: ClusterOptions) {
   }
 
   const service = {
-    ensure, adopt, authority,
+    ensure,
+    adopt,
+    authority,
     shared,
 
     /**
@@ -239,12 +365,24 @@ export function createClusterService(options: ClusterOptions) {
       const self = options.self;
       if (!self) return await adopt();
       const at = await now();
-      const others = (await repository.nodes()).filter((node) => node.id !== self && reachable(node, at) && holdsStores(node.roles));
+      const others = (await repository.nodes()).filter(
+        (node) => node.id !== self && reachable(node, at) && holdsStores(node.roles),
+      );
       const releases = [...new Set([options.version, ...others.map((node) => node.version)])];
       if (releases.length > 2) {
-        const running = releases.filter((release) => release !== options.version)
-          .map((release) => `${release} on ${others.filter((node) => node.version === release).map((node) => node.name).join(", ")}`);
-        throw new WorkspaceError("conflict", `This machine runs ${options.version}, and the cluster's machines run ${running.join(" and ")}: two releases run side by side while a cluster is upgraded one machine at a time, never three. Bring the machines of the older release to one of the others first.`);
+        const running = releases
+          .filter((release) => release !== options.version)
+          .map(
+            (release) =>
+              `${release} on ${others
+                .filter((node) => node.version === release)
+                .map((node) => node.name)
+                .join(", ")}`,
+          );
+        throw new WorkspaceError(
+          "conflict",
+          `This machine runs ${options.version}, and the cluster's machines run ${running.join(" and ")}: two releases run side by side while a cluster is upgraded one machine at a time, never three. Bring the machines of the older release to one of the others first.`,
+        );
       }
       await repository.setNodeRelease(self, { version: options.version, features });
       return await adopt(self);
@@ -254,33 +392,62 @@ export function createClusterService(options: ClusterOptions) {
       const cluster = await adopt(options.self);
       const at = await now();
       return {
-        id: cluster.id, version: cluster.version, features: cluster.features, fingerprint: cluster.fingerprint,
-        stores: { database: options.stores.database, objects: options.stores.objects, shared }, createdAt: iso(cluster.createdAt),
+        id: cluster.id,
+        version: cluster.version,
+        features: cluster.features,
+        fingerprint: cluster.fingerprint,
+        stores: { database: options.stores.database, objects: options.stores.objects, shared },
+        createdAt: iso(cluster.createdAt),
         nodes: (await repository.nodes()).map((node) => nodeView(node, at)),
       };
     },
 
-    async createToken(context: ExecutionContext, input: { roles: ClusterRole[]; expiresInMinutes?: number; uses?: number; note?: string }) {
+    async createToken(
+      context: ExecutionContext,
+      input: { roles: ClusterRole[]; expiresInMinutes?: number; uses?: number; note?: string },
+    ) {
       const cluster = await adopt(options.self);
       const roles = [...new Set(input.roles)];
-      if (!roles.length || roles.some((role) => !clusterRoles.includes(role))) throw new WorkspaceError("invalid_input", `Name the roles a machine may run with it: ${clusterRoles.join(", ")}.`);
-      if (roles.includes("exchange") && roles.length !== 1) throw new WorkspaceError("invalid_input", "Issue a separate token for the dedicated exchange role.");
-      if (roles.includes("exchange") && !exchangeEnabled) throw new WorkspaceError("precondition_failed", exchangeRequired);
+      if (!roles.length || roles.some((role) => !clusterRoles.includes(role)))
+        throw new WorkspaceError(
+          "invalid_input",
+          `Name the roles a machine may run with it: ${clusterRoles.join(", ")}.`,
+        );
+      if (roles.includes("exchange") && roles.length !== 1)
+        throw new WorkspaceError("invalid_input", "Issue a separate token for the dedicated exchange role.");
+      if (roles.includes("exchange") && !exchangeEnabled)
+        throw new WorkspaceError("precondition_failed", exchangeRequired);
       if (holdsStores(roles) && !shared) {
         throw new WorkspaceError("precondition_failed", sharedStoreRequirement);
       }
       const at = await now();
       const secret = randomBytes(32).toString("base64url");
       const record: TokenRecord = {
-        id: randomUUID(), lookup: lookupOf(secret), sealedSecret: sealer.seal(secret), roles, workspace: context.workspace,
-        createdBy: { id: context.actor.id, name: context.actor.name }, createdAt: at, expiresAt: at + (input.expiresInMinutes ?? TOKEN_MINUTES) * 60_000,
-        usesLeft: input.uses ?? 1, uses: 0, ...(input.note?.trim() ? { note: input.note.trim() } : {}),
+        id: randomUUID(),
+        lookup: lookupOf(secret),
+        sealedSecret: sealer.seal(secret),
+        roles,
+        workspace: context.workspace,
+        createdBy: { id: context.actor.id, name: context.actor.name },
+        createdAt: at,
+        expiresAt: at + (input.expiresInMinutes ?? TOKEN_MINUTES) * 60_000,
+        usesLeft: input.uses ?? 1,
+        uses: 0,
+        ...(input.note?.trim() ? { note: input.note.trim() } : {}),
       };
       await repository.atomically(async (store) => {
         await store.addToken(record);
-        await options.events?.publish(context, "workspace.cluster.token.created", { id: record.id, roles }, { subject: record.id });
+        await options.events?.publish(
+          context,
+          "workspace.cluster.token.created",
+          { id: record.id, roles },
+          { subject: record.id },
+        );
       });
-      return { token: formatJoinToken({ cluster: cluster.id, secret, fingerprint: cluster.fingerprint }), view: tokenView(record, at) };
+      return {
+        token: formatJoinToken({ cluster: cluster.id, secret, fingerprint: cluster.fingerprint }),
+        view: tokenView(record, at),
+      };
     },
 
     async listTokens(limit = 50) {
@@ -291,9 +458,19 @@ export function createClusterService(options: ClusterOptions) {
     async revokeToken(context: ExecutionContext, id: string) {
       return await repository.atomically(async (store) => {
         const before = await store.token(id);
-        if (!before) throw new WorkspaceError("not_found", (await texts(context))("workspace.refusal.joinToken"), { hint: "`workspace.cluster.token.list` names them.", hintCapabilities: ["workspace.cluster.token.list"] });
+        if (!before)
+          throw new WorkspaceError("not_found", (await texts(context))("workspace.refusal.joinToken"), {
+            hint: "`workspace.cluster.token.list` names them.",
+            hintCapabilities: ["workspace.cluster.token.list"],
+          });
         const after = (await store.revokeToken(id, await now()))!;
-        if (before.revokedAt === undefined) await options.events?.publish(context, "workspace.cluster.token.revoked", { id, roles: after.roles }, { subject: id });
+        if (before.revokedAt === undefined)
+          await options.events?.publish(
+            context,
+            "workspace.cluster.token.revoked",
+            { id, roles: after.roles },
+            { subject: id },
+          );
         return tokenView(after, await now());
       });
     },
@@ -302,10 +479,24 @@ export function createClusterService(options: ClusterOptions) {
     async join(request: JoinRequest, from?: string): Promise<JoinAnswer> {
       const cluster = await adopt(options.self);
       const claims = request?.claims;
-      if (!claims || typeof claims.name !== "string" || !Array.isArray(claims.roles) || typeof claims.address !== "string" || typeof claims.version !== "string"
-        || !Array.isArray(claims.features) || typeof claims.publicKey !== "string" || typeof claims.exchangeKey !== "string" || typeof claims.nonce !== "string"
-        || typeof request.lookup !== "string" || typeof request.proof !== "string" || typeof request.possession !== "string") {
-        throw new WorkspaceError("invalid_input", "That is not a join request. Join with ows join <address> --token <token>.");
+      if (
+        !claims ||
+        typeof claims.name !== "string" ||
+        !Array.isArray(claims.roles) ||
+        typeof claims.address !== "string" ||
+        typeof claims.version !== "string" ||
+        !Array.isArray(claims.features) ||
+        typeof claims.publicKey !== "string" ||
+        typeof claims.exchangeKey !== "string" ||
+        typeof claims.nonce !== "string" ||
+        typeof request.lookup !== "string" ||
+        typeof request.proof !== "string" ||
+        typeof request.possession !== "string"
+      ) {
+        throw new WorkspaceError(
+          "invalid_input",
+          "That is not a join request. Join with ows join <address> --token <token>.",
+        );
       }
       const name = claims.name.trim();
       const roles = [...new Set(claims.roles)] as ClusterRole[];
@@ -313,48 +504,126 @@ export function createClusterService(options: ClusterOptions) {
       let tokenId: string | undefined;
       const said = { name, roles, ...(from ? { from } : {}) };
       const refuse = async (refusal: JoinRefusal, message: string): Promise<never> => {
-        await audit(workspace, JOIN, refusalCodes[refusal], { ...said, refusal, ...(tokenId ? { token: tokenId } : {}) });
+        await audit(workspace, JOIN, refusalCodes[refusal], {
+          ...said,
+          refusal,
+          ...(tokenId ? { token: tokenId } : {}),
+        });
         throw new JoinRefused(refusal, message);
       };
-      if (!name || name.length > 120 || ((roles.includes("search") || roles.includes("live") || roles.includes("exchange")) && roles.length > 1) || !roles.length || roles.some((role) => !clusterRoles.includes(role)) || !/^[^\s/]+:\d{1,5}$/.test(claims.address)) {
-        throw new WorkspaceError("invalid_input", `A machine joins with a name, one or more of the roles ${clusterRoles.join(", ")}, and the host:port the others reach it at.`);
+      if (
+        !name ||
+        name.length > 120 ||
+        ((roles.includes("search") || roles.includes("live") || roles.includes("exchange")) && roles.length > 1) ||
+        !roles.length ||
+        roles.some((role) => !clusterRoles.includes(role)) ||
+        !/^[^\s/]+:\d{1,5}$/.test(claims.address)
+      ) {
+        throw new WorkspaceError(
+          "invalid_input",
+          `A machine joins with a name, one or more of the roles ${clusterRoles.join(", ")}, and the host:port the others reach it at.`,
+        );
       }
-      if (request.cluster !== cluster.id) return refuse("cluster_mismatch", "The token was made by another cluster. Make one in Admin › Cluster of the cluster this machine should join.");
+      if (request.cluster !== cluster.id)
+        return refuse(
+          "cluster_mismatch",
+          "The token was made by another cluster. Make one in Admin › Cluster of the cluster this machine should join.",
+        );
       const token = await repository.tokenByLookup(request.lookup);
-      if (!token) return refuse("token_unknown", "This cluster made no such token. Make one in Admin › Cluster, or with ows token create.");
+      if (!token)
+        return refuse(
+          "token_unknown",
+          "This cluster made no such token. Make one in Admin › Cluster, or with ows token create.",
+        );
       workspace = token.workspace;
       tokenId = token.id;
       let secret: string;
-      try { secret = sealer.open(token.sealedSecret); } catch { return refuse("token_unknown", "This token can no longer be read: the cluster's secret key changed. Make a new one."); }
-      if (!checkJoinRequest(request, secret)) return refuse("proof_invalid", "The request does not prove that the machine holds the token, or the key it asks a certificate for.");
+      try {
+        secret = sealer.open(token.sealedSecret);
+      } catch {
+        return refuse(
+          "token_unknown",
+          "This token can no longer be read: the cluster's secret key changed. Make a new one.",
+        );
+      }
+      if (!checkJoinRequest(request, secret))
+        return refuse(
+          "proof_invalid",
+          "The request does not prove that the machine holds the token, or the key it asks a certificate for.",
+        );
       const at = await now();
       if (token.revokedAt !== undefined) return refuse("token_revoked", "The token was revoked. Make a new one.");
-      if (token.expiresAt <= at) return refuse("token_expired", `The token expired at ${iso(token.expiresAt)}. Make a new one.`);
-      if (token.usesLeft <= 0) return refuse("token_used", "The token was used already; each is used once unless made for more. Make a new one.");
+      if (token.expiresAt <= at)
+        return refuse("token_expired", `The token expired at ${iso(token.expiresAt)}. Make a new one.`);
+      if (token.usesLeft <= 0)
+        return refuse(
+          "token_used",
+          "The token was used already; each is used once unless made for more. Make a new one.",
+        );
       const extra = roles.filter((role) => !token.roles.includes(role));
-      if (extra.length) return refuse("role_not_allowed", `The token allows ${token.roles.join(", ")}, not ${extra.join(", ")}. Make a token for the roles this machine runs.`);
-      if (claims.version !== cluster.version) return refuse("version_mismatch", `The cluster runs version ${cluster.version} and this machine ${claims.version}. Install ${cluster.version} on it, then join.`);
+      if (extra.length)
+        return refuse(
+          "role_not_allowed",
+          `The token allows ${token.roles.join(", ")}, not ${extra.join(", ")}. Make a token for the roles this machine runs.`,
+        );
+      if (claims.version !== cluster.version)
+        return refuse(
+          "version_mismatch",
+          `The cluster runs version ${cluster.version} and this machine ${claims.version}. Install ${cluster.version} on it, then join.`,
+        );
       const mine = [...new Set(claims.features)].sort();
       if (!sameSet(mine, cluster.features)) {
         const missing = cluster.features.filter((feature) => !mine.includes(feature));
         const more = mine.filter((feature) => !cluster.features.includes(feature));
-        return refuse("features_mismatch", `The cluster's features differ from this machine's.${missing.length ? ` It lacks ${missing.join(", ")}.` : ""}${more.length ? ` It has ${more.join(", ")}, which the cluster does not.` : ""} Choose the same features, then join.`);
+        return refuse(
+          "features_mismatch",
+          `The cluster's features differ from this machine's.${missing.length ? ` It lacks ${missing.join(", ")}.` : ""}${more.length ? ` It has ${more.join(", ")}, which the cluster does not.` : ""} Choose the same features, then join.`,
+        );
       }
       if (roles.includes("exchange") && !exchangeEnabled) return refuse("role_not_allowed", exchangeRequired);
       if (holdsStores(roles) && !shared) return refuse("needs_shared_stores", sharedStoreRequirement);
-      const node = await repository.atomically(async (store) => {
-        await requireRoom(store, name, roles);
-        // A token can expire while waiting for a concurrent join on another API.
-        const admittedAt = options.now ? await options.now() : await store.now();
-        if (token.expiresAt <= admittedAt) throw new JoinRefused("token_expired", `The token expired at ${iso(token.expiresAt)}. Make a new one.`);
-        if (!await store.spendToken(token.id, admittedAt)) throw new JoinRefused("token_used", "The token was used already; each is used once unless made for more. Make a new one.");
-        const admitted = await admit(store, { name, roles, address: claims.address, version: claims.version, features: mine, publicKey: claims.publicKey }, admittedAt, token.id);
-        await options.events?.publish(contextIn(workspace), "workspace.cluster.node.joined", { id: admitted.id, name, roles }, { subject: admitted.id });
-        return admitted;
-      }).catch(async (error: unknown) => {
-        if (error instanceof JoinRefused) await audit(workspace, JOIN, refusalCodes[error.refusal], { ...said, refusal: error.refusal, token: token.id });
-        throw error;
-      });
+      const node = await repository
+        .atomically(async (store) => {
+          await requireRoom(store, name, roles);
+          // A token can expire while waiting for a concurrent join on another API.
+          const admittedAt = options.now ? await options.now() : await store.now();
+          if (token.expiresAt <= admittedAt)
+            throw new JoinRefused("token_expired", `The token expired at ${iso(token.expiresAt)}. Make a new one.`);
+          if (!(await store.spendToken(token.id, admittedAt)))
+            throw new JoinRefused(
+              "token_used",
+              "The token was used already; each is used once unless made for more. Make a new one.",
+            );
+          const admitted = await admit(
+            store,
+            {
+              name,
+              roles,
+              address: claims.address,
+              version: claims.version,
+              features: mine,
+              publicKey: claims.publicKey,
+            },
+            admittedAt,
+            token.id,
+          );
+          await options.events?.publish(
+            contextIn(workspace),
+            "workspace.cluster.node.joined",
+            { id: admitted.id, name, roles },
+            { subject: admitted.id },
+          );
+          return admitted;
+        })
+        .catch(async (error: unknown) => {
+          if (error instanceof JoinRefused)
+            await audit(workspace, JOIN, refusalCodes[error.refusal], {
+              ...said,
+              refusal: error.refusal,
+              token: token.id,
+            });
+          throw error;
+        });
       await audit(workspace, JOIN, "done", { ...said, node: node.id, token: token.id });
       changed(node.id);
       const configuration: NodeConfiguration = {
@@ -362,22 +631,40 @@ export function createClusterService(options: ClusterOptions) {
         control: (await controlPeers(at)).control,
       };
       const keys = await authority();
-      return makeJoinAnswer({ node: node.id, cluster: cluster.id, authority: keys.certificate, authorityKey: keys.privateKey, certificate: node.certificate, configuration, claims });
+      return makeJoinAnswer({
+        node: node.id,
+        cluster: cluster.id,
+        authority: keys.certificate,
+        authorityKey: keys.privateKey,
+        certificate: node.certificate,
+        configuration,
+        claims,
+      });
     },
 
     /** The first machine of a cluster, which `init` registers with the stores it was started on: no token. */
-    async registerFirst(claims: { name: string; roles: ClusterRole[]; address: string; publicKey: string }, actor: Actor = SYSTEM_ACTOR,
-      install?: (first: { cluster: ClusterRecord; node: NodeRecord; authority: string }) => void | Promise<void>) {
+    async registerFirst(
+      claims: { name: string; roles: ClusterRole[]; address: string; publicKey: string },
+      actor: Actor = SYSTEM_ACTOR,
+      install?: (first: { cluster: ClusterRecord; node: NodeRecord; authority: string }) => void | Promise<void>,
+    ) {
       if (holdsStores(claims.roles) && !shared) throw new WorkspaceError("precondition_failed", sharedStoreRequirement);
       const cluster = await adopt();
       const at = await now();
-      const node = await repository.atomically(async store => {
+      const node = await repository.atomically(async (store) => {
         await requireRoom(store, claims.name, claims.roles);
         return admit(store, { ...claims, version: options.version, features }, at);
       });
       const first = { cluster, node, authority: cluster.authority.certificate };
       try {
-        await audit(DEFAULT_WORKSPACE, JOIN, "done", { node: node.id, name: claims.name, roles: claims.roles }, actor, "cli");
+        await audit(
+          DEFAULT_WORKSPACE,
+          JOIN,
+          "done",
+          { node: node.id, name: claims.name, roles: claims.roles },
+          actor,
+          "cli",
+        );
         await install?.(first);
       } catch (error) {
         // Only this registration can be abandoned. Never reclaim another machine by its name.
@@ -392,14 +679,19 @@ export function createClusterService(options: ClusterOptions) {
     async heartbeat(id: string, load: NodeLoad = {}) {
       const node = await repository.heartbeat(id, await now(), load);
       if (!node) throw new WorkspaceError("not_found", "This machine is not in the cluster's roster.");
-      if (node.state === "removed" || node.state === "left") throw new WorkspaceError("forbidden", "This machine was removed from the cluster. Join again with a new token to come back.");
+      if (node.state === "removed" || node.state === "left")
+        throw new WorkspaceError(
+          "forbidden",
+          "This machine was removed from the cluster. Join again with a new token to come back.",
+        );
       return node;
     },
 
     /** The machine a certificate's serial names, while it may act: active or draining, and its certificate holding. */
     async authenticate(serial: string) {
       const node = await repository.nodeBySerial(serial.toUpperCase());
-      if (!node || (node.state !== "active" && node.state !== "draining") || node.expiresAt <= await now()) return undefined;
+      if (!node || (node.state !== "active" && node.state !== "draining") || node.expiresAt <= (await now()))
+        return undefined;
       return node;
     },
 
@@ -412,7 +704,9 @@ export function createClusterService(options: ClusterOptions) {
     /** A silent or draining member keeps its dedicated queue until it leaves or is removed. */
     async canClaim(role: ClusterRole, dedicated: boolean) {
       if (!shared) return !dedicated;
-      const owner = (await repository.nodes()).find(node => node.roles.includes(role) && (node.state === "active" || node.state === "draining"));
+      const owner = (await repository.nodes()).find(
+        (node) => node.roles.includes(role) && (node.state === "active" || node.state === "draining"),
+      );
       if (!owner) return !dedicated;
       return dedicated && owner.id === options.self && reachable(owner, await now());
     },
@@ -430,7 +724,12 @@ export function createClusterService(options: ClusterOptions) {
       const workspace = await workspaceOf(node);
       const left = await repository.atomically(async (store) => {
         const after = (await store.setNodeState(id, "left", at))!;
-        await options.events?.publish(contextIn(workspace), "workspace.cluster.node.left", { id, name: node.name, roles: node.roles }, { subject: id });
+        await options.events?.publish(
+          contextIn(workspace),
+          "workspace.cluster.node.left",
+          { id, name: node.name, roles: node.roles },
+          { subject: id },
+        );
         return after;
       });
       changed(id);
@@ -444,10 +743,19 @@ export function createClusterService(options: ClusterOptions) {
       const at = await now();
       const removed = await repository.atomically(async (store) => {
         const node = await store.node(id);
-        if (!node) throw new WorkspaceError("not_found", (await texts(context))("workspace.refusal.machine"), { hint: "`workspace.cluster.get` lists them.", hintCapabilities: ["workspace.cluster.get"] });
+        if (!node)
+          throw new WorkspaceError("not_found", (await texts(context))("workspace.refusal.machine"), {
+            hint: "`workspace.cluster.get` lists them.",
+            hintCapabilities: ["workspace.cluster.get"],
+          });
         if (node.state === "removed") return node;
         const after = (await store.setNodeState(id, "removed", at))!;
-        await options.events?.publish(context, "workspace.cluster.node.removed", { id, name: node.name, roles: node.roles }, { subject: id });
+        await options.events?.publish(
+          context,
+          "workspace.cluster.node.removed",
+          { id, name: node.name, roles: node.roles },
+          { subject: id },
+        );
         return after;
       });
       // The machine hears it at once and stops; the others refuse it already, as they ask the roster on each call.
@@ -460,7 +768,12 @@ export function createClusterService(options: ClusterOptions) {
      * What one process of a machine serves, written with its heartbeat (N5): `ready`, or `draining` once it was asked to
      * stop. Rows of processes silent for an hour are forgotten as it writes.
      */
-    async serve(node: string, process: string, entries: { role: EndpointRecord["role"]; address: string }[], state: EndpointRecord["state"] = "ready") {
+    async serve(
+      node: string,
+      process: string,
+      entries: { role: EndpointRecord["role"]; address: string }[],
+      state: EndpointRecord["state"] = "ready",
+    ) {
       const at = await now();
       await repository.serve(node, process, entries, state, at, at - 3_600_000);
       const key = `${node}\n${process}`;
@@ -491,9 +804,14 @@ export function createClusterService(options: ClusterOptions) {
     async roster() {
       const at = await now();
       const machines = await active(at);
-      const nodes = Object.fromEntries(clusterRoles.map(role => [
-        role, machines.filter(node => node.roles.includes(role)).map(({ id, name, address, load }) => ({ id, name, address, load })),
-      ]));
+      const nodes = Object.fromEntries(
+        clusterRoles.map((role) => [
+          role,
+          machines
+            .filter((node) => node.roles.includes(role))
+            .map(({ id, name, address, load }) => ({ id, name, address, load })),
+        ]),
+      );
       return { nodes, routes: await poolsFor(at, machines) };
     },
 
@@ -509,7 +827,11 @@ export function createClusterService(options: ClusterOptions) {
      * else `changed: false` after `waitMs` or when `signal` aborts. An answer of another process, or none, counts as a
      * change, so that a reader that turns to another machine reads the roster again.
      */
-    async changes(since: string | undefined, waitMs: number, signal?: AbortSignal): Promise<{ changed: boolean; since: string }> {
+    async changes(
+      since: string | undefined,
+      waitMs: number,
+      signal?: AbortSignal,
+    ): Promise<{ changed: boolean; since: string }> {
       const mark = () => `${instance}:${sequence}`;
       if (since !== mark()) return { changed: true, since: mark() };
       // Without notices nothing wakes it: it answers after `waitMs`, and the reader reads the roster again then.

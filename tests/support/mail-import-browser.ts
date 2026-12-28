@@ -1,9 +1,11 @@
 import assert from "node:assert/strict";
-import { chromium, expect, type Locator } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
+import type { Locator } from "@playwright/test";
 
 /** Enroll using the real OWS form; intercept the one synthetic credential before it can leave the browser test. */
 export async function checkCloudImport(section: Locator, personal: boolean, target: string) {
-  const service = personal ? "microsoft" : "gmail", source = service + "@example.test";
+  const service = personal ? "microsoft" : "gmail",
+    source = service + "@example.test";
   const expectedHost = personal ? "outlook.office365.com" : "imap.gmail.com";
   const scope = personal ? "https://outlook.office.com/IMAP.AccessAsUser.All" : "https://mail.google.com/";
   const provider = section.getByLabel("Source mail service");
@@ -18,22 +20,43 @@ export async function checkCloudImport(section: Locator, personal: boolean, targ
   await section.getByRole("button", { name: "Continue to private sign-in" }).click();
   const item = section.getByRole("region", { name: source + " → " + target });
   await expect(item).toContainText(scope);
-  await expect(item.getByRole("link", { name: "Provider authorization guide" })).toHaveAttribute("href", personal ? /^https:\/\/learn\.microsoft\.com\// : /^https:\/\/developers\.google\.com\//);
+  await expect(item.getByRole("link", { name: "Provider authorization guide" })).toHaveAttribute(
+    "href",
+    personal ? /^https:\/\/learn\.microsoft\.com\// : /^https:\/\/developers\.google\.com\//,
+  );
   const credential = item.getByLabel("OAuth access token");
   await expect(credential).toBeHidden();
   await item.getByText("Use an existing IMAP access token", { exact: true }).click();
   await expect(credential).toHaveAttribute("type", "password");
-  const route = personal ? "/workspace-api/mail/import/personal/private-source" : "/workspace-api/mail/import/private-source";
+  const route = personal
+    ? "/workspace-api/mail/import/personal/private-source"
+    : "/workspace-api/mail/import/private-source";
   const intercepted = Promise.withResolvers<unknown>();
-  await section.page().route("**" + route, async request => {
-    intercepted.resolve(request.request().postDataJSON());
-    await request.fulfill({ status: 400, contentType: "application/json", body: JSON.stringify({ message: "Local test sign-in declined" }) });
-  }, { times: 1 });
+  await section.page().route(
+    "**" + route,
+    async (request) => {
+      intercepted.resolve(request.request().postDataJSON());
+      await request.fulfill({
+        status: 400,
+        contentType: "application/json",
+        body: JSON.stringify({ message: "Local test sign-in declined" }),
+      });
+    },
+    { times: 1 },
+  );
   await credential.fill("test-only");
   await item.getByRole("button", { name: "Test both mailboxes" }).click();
-  assert.deepEqual(await intercepted.promise, { id: await item.getAttribute("data-import-id"), revision: 0, login: source, authentication: "oauth", credential: "test-only" });
+  assert.deepEqual(await intercepted.promise, {
+    id: await item.getAttribute("data-import-id"),
+    revision: 0,
+    login: source,
+    authentication: "oauth",
+    credential: "test-only",
+  });
   await expect(item.getByRole("alert")).toHaveText("Local test sign-in declined");
-  await item.getByRole("button", { name: "Authorize this import with " + (personal ? "Microsoft 365" : "Gmail") }).click();
+  await item
+    .getByRole("button", { name: "Authorize this import with " + (personal ? "Microsoft 365" : "Gmail") })
+    .click();
   await expect(item).toContainText("Both mailboxes checked");
   await expect(item.getByRole("button", { name: "Start import" })).toBeVisible();
   await expect(credential).toHaveCount(0);
@@ -47,21 +70,34 @@ export async function checkCloudImport(section: Locator, personal: boolean, targ
   await provider.selectOption("");
 }
 
-
 /** Optional native fixture: the page and its worker share the same isolated native mail service and database as the HTTP and MCP checks. */
-export async function migrationPage(options: { origin: string; cookie: string; source: string; target: string; imapPort: number; privatePassword: string; screenshots?: string; engine: string }) {
+export async function migrationPage(options: {
+  origin: string;
+  cookie: string;
+  source: string;
+  target: string;
+  imapPort: number;
+  privatePassword: string;
+  screenshots?: string;
+  engine: string;
+}) {
   const browser = await chromium.launch({ channel: "chrome" });
   try {
     const page = await browser.newPage({ viewport: { width: 1280, height: 850 } });
     const [name, ...value] = options.cookie.split("=");
     await page.context().addCookies([{ name, value: value.join("="), url: options.origin, httpOnly: true }]);
-    const listed = Promise.withResolvers<void>(), show = Promise.withResolvers<void>();
-    await page.route("**/capabilities/mail.import.list", async route => {
-      const response = await route.fetch();
-      listed.resolve();
-      await show.promise;
-      await route.fulfill({ response });
-    }, { times: 1 });
+    const listed = Promise.withResolvers<void>(),
+      show = Promise.withResolvers<void>();
+    await page.route(
+      "**/capabilities/mail.import.list",
+      async (route) => {
+        const response = await route.fetch();
+        listed.resolve();
+        await show.promise;
+        await route.fulfill({ response });
+      },
+      { times: 1 },
+    );
     await page.goto(options.origin + "/#/admin/p/mail.settings");
     const section = page.getByRole("region", { name: "Bring mail in" });
     await expect(section).toBeVisible({ timeout: 20_000 });
@@ -106,7 +142,7 @@ export async function migrationPage(options: { origin: string; cookie: string; s
     const toggleBox = await toggle.boundingBox();
     assert.ok(toggleBox && toggleBox.x >= 0 && toggleBox.x + toggleBox.width <= 390 && toggleBox.height >= 44);
     await expect(cutover.getByRole("listitem").last()).toBeVisible();
-    assert.ok(await cutover.evaluate(element => element.scrollWidth <= element.clientWidth));
+    assert.ok(await cutover.evaluate((element) => element.scrollWidth <= element.clientWidth));
     if (options.screenshots) {
       await toggle.scrollIntoViewIfNeeded();
       await page.screenshot({ path: options.screenshots + "/mail-cutover-" + options.engine + "-phone.png" });
@@ -117,7 +153,8 @@ export async function migrationPage(options: { origin: string; cookie: string; s
     const phone = await end.boundingBox();
     assert.ok(phone && phone.x + phone.width <= 390);
     await expect(job.locator(".mail-import-count-label").first()).toBeVisible();
-    if (options.screenshots) await page.screenshot({ path: options.screenshots + "/mail-import-" + options.engine + "-phone.png" });
+    if (options.screenshots)
+      await page.screenshot({ path: options.screenshots + "/mail-import-" + options.engine + "-phone.png" });
     await end.click();
     await job.getByRole("button", { name: "Cancel" }).click();
     await expect(job).toContainText("Completed");
@@ -150,6 +187,12 @@ export async function migrationPage(options: { origin: string; cookie: string; s
     await one.getByRole("button", { name: "End import" }).click();
     await one.getByRole("button", { name: "Erase working copy and end" }).click();
     await expect(one).toContainText("Ended", { timeout: 30_000 });
-    console.log("Mail import controls (CSS px)", options.engine, { desktop: [desktop.width, desktop.height], phone: [phone.width, phone.height], cutover: [toggleBox.width, toggleBox.height] });
-  } finally { await browser.close(); }
+    console.log("Mail import controls (CSS px)", options.engine, {
+      desktop: [desktop.width, desktop.height],
+      phone: [phone.width, phone.height],
+      cutover: [toggleBox.width, toggleBox.height],
+    });
+  } finally {
+    await browser.close();
+  }
 }

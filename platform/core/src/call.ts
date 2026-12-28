@@ -13,8 +13,10 @@
  *   kind of media, subscribing, and each act on a recording, a transcript or the minutes.
  */
 
-import { agentFaceSchema, type AgentFace, type AgentOwnerState } from "./agent-face.ts";
-import { callPresentationSchema, type CallPresentation } from "./call-presentation.ts";
+import { agentFaceSchema } from "./agent-face.ts";
+import type { AgentFace, AgentOwnerState } from "./agent-face.ts";
+import { callPresentationSchema } from "./call-presentation.ts";
+import type { CallPresentation } from "./call-presentation.ts";
 
 /** The resource type of a call, as authorization and the live channel know it. */
 export const CALL_RESOURCE = "rtc.call";
@@ -22,7 +24,10 @@ export const CALL_RESOURCE = "rtc.call";
 export const LOBBY_RESOURCE = "rtc.lobby";
 
 /** What a call was started from, by the module that owns it: `meet.meeting`, `meet.call`, `chat.conversation`. */
-export interface CallOrigin { type: string; id: string }
+export interface CallOrigin {
+  type: string;
+  id: string;
+}
 
 /** Origins that support private voice requests from a participant's own microphone. */
 export function supportsPersonalAgent(origin: CallOrigin): boolean {
@@ -35,7 +40,8 @@ export type CallMode = (typeof callModes)[number];
 
 /** A state machine: from each state, the states it may move to. A state with none is an end. */
 export type Transitions<State extends string> = Record<State, readonly State[]>;
-export const mayMove = <State extends string>(table: Transitions<State>, from: State, to: State) => table[from].includes(to);
+export const mayMove = <State extends string>(table: Transitions<State>, from: State, to: State) =>
+  table[from].includes(to);
 export const isEnd = <State extends string>(table: Transitions<State>, state: State) => table[state].length === 0;
 
 /**
@@ -62,7 +68,10 @@ export const invitationStates = ["offered", "accepted", "declined", "expired", "
 export type InvitationState = (typeof invitationStates)[number];
 export const invitationTransitions: Transitions<InvitationState> = {
   offered: ["accepted", "declined", "expired", "cancelled"],
-  accepted: [], declined: [], expired: [], cancelled: [],
+  accepted: [],
+  declined: [],
+  expired: [],
+  cancelled: [],
 };
 
 /**
@@ -117,15 +126,26 @@ export type EndpointMode = (typeof endpointModes)[number];
 /** A track's source. Camera and screen are separate, and a screen never poses as a camera (RTC-011). */
 export const trackSources = ["microphone", "camera", "screen", "screen-audio"] as const;
 export type TrackSource = (typeof trackSources)[number];
-export const kindOfSource = (source: TrackSource): "audio" | "video" => source === "microphone" || source === "screen-audio" ? "audio" : "video";
+export const kindOfSource = (source: TrackSource): "audio" | "video" =>
+  source === "microphone" || source === "screen-audio" ? "audio" : "video";
 
 /*
  * Actions (RTC-021, section 5.1). Each is checked on its own: hanging up is not ending for everyone, recording does
  * not include downloading, and publishing audio, video and a screen are three acts.
  */
 export const callActions = [
-  "call.join", "call.invite", "call.admit", "call.remove", "call.end", "call.lock", "call.restrict", "call.mute",
-  "media.publishAudio", "media.publishVideo", "media.publishScreen", "media.subscribe",
+  "call.join",
+  "call.invite",
+  "call.admit",
+  "call.remove",
+  "call.end",
+  "call.lock",
+  "call.restrict",
+  "call.mute",
+  "media.publishAudio",
+  "media.publishVideo",
+  "media.publishScreen",
+  "media.subscribe",
 ] as const;
 export type CallAction = (typeof callActions)[number];
 
@@ -140,10 +160,17 @@ export interface CallPolicy {
   publish: { audio: PublishRule; video: PublishRule; screen: PublishRule };
   endsWithStarter: boolean;
 }
-export const defaultCallPolicy: CallPolicy = { locked: false, publish: { audio: "everyone", video: "everyone", screen: "everyone" }, endsWithStarter: false };
+export const defaultCallPolicy: CallPolicy = {
+  locked: false,
+  publish: { audio: "everyone", video: "everyone", screen: "everyone" },
+  endsWithStarter: false,
+};
 
 const publishAction: Record<TrackSource, CallAction> = {
-  microphone: "media.publishAudio", "screen-audio": "media.publishScreen", camera: "media.publishVideo", screen: "media.publishScreen",
+  microphone: "media.publishAudio",
+  "screen-audio": "media.publishScreen",
+  camera: "media.publishVideo",
+  screen: "media.publishScreen",
 };
 export const actionOfSource = (source: TrackSource) => publishAction[source];
 
@@ -160,45 +187,93 @@ export function callAllows(role: ParticipantRole, action: CallAction, policy: Ca
       return true;
     case "call.invite":
       return role === "participant";
-    case "media.publishAudio": return policy.publish.audio === "everyone";
-    case "media.publishVideo": return policy.publish.video === "everyone";
-    case "media.publishScreen": return policy.publish.screen === "everyone";
+    case "media.publishAudio":
+      return policy.publish.audio === "everyone";
+    case "media.publishVideo":
+      return policy.publish.video === "everyone";
+    case "media.publishScreen":
+      return policy.publish.screen === "everyone";
     default:
       return false;
   }
 }
 /** The actions a role has in a call, as a join grant carries them. */
-export const actionsOf = (role: ParticipantRole, policy: CallPolicy = defaultCallPolicy) => callActions.filter((action) => callAllows(role, action, policy));
+export const actionsOf = (role: ParticipantRole, policy: CallPolicy = defaultCallPolicy) =>
+  callActions.filter((action) => callAllows(role, action, policy));
 
 /*
  * The artifacts of a call (RTC-027, section 5.1): recordings, transcripts and minutes are authorized each on its own.
  * Being a host, an administrator, a member of the group or the one who started a recording gives no access to every
  * private artifact: an artifact has an owner and explicit grants, and nothing else reaches it.
  */
-export const recordingActions = ["recording.start", "recording.stop", "recording.read", "recording.export", "recording.share"] as const;
-export const transcriptActions = ["transcript.create", "transcript.read", "transcript.edit", "transcript.export", "transcript.share"] as const;
-export const minutesActions = ["minutes.generate", "minutes.read", "minutes.edit", "minutes.export", "minutes.share"] as const;
-export type ArtifactAction = (typeof recordingActions)[number] | (typeof transcriptActions)[number] | (typeof minutesActions)[number];
+export const recordingActions = [
+  "recording.start",
+  "recording.stop",
+  "recording.read",
+  "recording.export",
+  "recording.share",
+] as const;
+export const transcriptActions = [
+  "transcript.create",
+  "transcript.read",
+  "transcript.edit",
+  "transcript.export",
+  "transcript.share",
+] as const;
+export const minutesActions = [
+  "minutes.generate",
+  "minutes.read",
+  "minutes.edit",
+  "minutes.export",
+  "minutes.share",
+] as const;
+export type ArtifactAction =
+  | (typeof recordingActions)[number]
+  | (typeof transcriptActions)[number]
+  | (typeof minutesActions)[number];
 
 /** A role on one artifact. A viewer reads; an editor also exports and makes what is derived from it; a manager shares. */
 export const artifactRoles = ["viewer", "editor", "manager"] as const;
 export type ArtifactRole = (typeof artifactRoles)[number];
-export interface ArtifactGrant { user: string; role: ArtifactRole; grantedBy: string; grantedAt: number }
+export interface ArtifactGrant {
+  user: string;
+  role: ArtifactRole;
+  grantedBy: string;
+  grantedAt: number;
+}
 /** Who has an artifact: its owner, who manages it, and whom it was shared with. */
-export interface ArtifactAccess { owner: string; grants: ArtifactGrant[] }
+export interface ArtifactAccess {
+  owner: string;
+  grants: ArtifactGrant[];
+}
 
 const neededRole: Record<ArtifactAction, ArtifactRole | "call"> = {
   // Starting and stopping are acts on the call, decided by its role there (artifactAllows does not answer them).
-  "recording.start": "call", "recording.stop": "call",
-  "recording.read": "viewer", "recording.export": "editor", "recording.share": "manager",
-  "transcript.create": "editor", "transcript.read": "viewer", "transcript.edit": "editor", "transcript.export": "editor", "transcript.share": "manager",
-  "minutes.generate": "editor", "minutes.read": "viewer", "minutes.edit": "editor", "minutes.export": "editor", "minutes.share": "manager",
+  "recording.start": "call",
+  "recording.stop": "call",
+  "recording.read": "viewer",
+  "recording.export": "editor",
+  "recording.share": "manager",
+  "transcript.create": "editor",
+  "transcript.read": "viewer",
+  "transcript.edit": "editor",
+  "transcript.export": "editor",
+  "transcript.share": "manager",
+  "minutes.generate": "editor",
+  "minutes.read": "viewer",
+  "minutes.edit": "editor",
+  "minutes.export": "editor",
+  "minutes.share": "manager",
 };
 /** The role a person has on an artifact: its owner manages it; anyone else has what they were granted, or nothing. */
 export function artifactRole(access: ArtifactAccess, user: string): ArtifactRole | undefined {
   if (access.owner === user) return "manager";
-  return access.grants.filter((grant) => grant.user === user && artifactRoles.includes(grant.role))
-    .reduce<ArtifactRole | undefined>((best, grant) => !best || artifactRoles.indexOf(grant.role) > artifactRoles.indexOf(best) ? grant.role : best, undefined);
+  return access.grants
+    .filter((grant) => grant.user === user && artifactRoles.includes(grant.role))
+    .reduce<ArtifactRole | undefined>(
+      (best, grant) => (!best || artifactRoles.indexOf(grant.role) > artifactRoles.indexOf(best) ? grant.role : best),
+      undefined,
+    );
 }
 /** Whether a person may do an action on an artifact. Organization roles and call roles are not asked (RTC-027). */
 export function artifactAllows(access: ArtifactAccess, user: string, action: ArtifactAction): boolean {
@@ -292,7 +367,14 @@ export interface AgentParticipant {
  * participant, who turned it on and when, and whether notes are taken, which is when the live transcript is kept as
  * the host's (AGH-114). An attending agent hears without the host's act: `by` is then its own person (AGH-191).
  */
-export interface ListeningState { participant: string; by: string; since: number; notes: boolean; name?: string; face?: AgentFace }
+export interface ListeningState {
+  participant: string;
+  by: string;
+  since: number;
+  notes: boolean;
+  name?: string;
+  face?: AgentFace;
+}
 
 /** A participant as the others in the call see them. */
 export interface ParticipantView {
@@ -364,7 +446,11 @@ export interface JoinAnswer {
 }
 
 /** A server the browser's ICE agent uses, as `RTCIceServer` takes it. */
-export interface IceServer { urls: string[]; username?: string; credential?: string }
+export interface IceServer {
+  urls: string[];
+  username?: string;
+  credential?: string;
+}
 
 /*
  * The join grant (RTC-023): the workspace's own short-lived credential for setting up one signaling session, bound to
@@ -428,45 +514,107 @@ export const CALL_DEFAULTS = {
 const text = { type: "string", minLength: 1 } as const;
 const integer = { type: "integer" } as const;
 const policySchema = {
-  type: "object", required: ["locked", "publish", "endsWithStarter"],
+  type: "object",
+  required: ["locked", "publish", "endsWithStarter"],
   properties: {
     locked: { type: "boolean", description: "Nobody new comes in without a host letting them." },
     publish: {
-      type: "object", required: ["audio", "video", "screen"], description: "Who may publish each kind of media: everyone, or only the hosts.",
-      properties: { audio: { enum: ["everyone", "hosts"] }, video: { enum: ["everyone", "hosts"] }, screen: { enum: ["everyone", "hosts"] } },
+      type: "object",
+      required: ["audio", "video", "screen"],
+      description: "Who may publish each kind of media: everyone, or only the hosts.",
+      properties: {
+        audio: { enum: ["everyone", "hosts"] },
+        video: { enum: ["everyone", "hosts"] },
+        screen: { enum: ["everyone", "hosts"] },
+      },
     },
     endsWithStarter: { type: "boolean", description: "A group call ends when the one who started it leaves." },
   },
 } as const;
 export const listeningStateSchema = {
-  type: "object", required: ["participant", "by", "since", "notes"], description: "An agent that hears the whole room now.",
+  type: "object",
+  required: ["participant", "by", "since", "notes"],
+  description: "An agent that hears the whole room now.",
   properties: {
     participant: { type: "string", minLength: 1, description: "The listening agent's participant id in the call." },
-    by: { type: "string", minLength: 1, description: "Who turned hearing on, by user id; an attending agent's own person." },
+    by: {
+      type: "string",
+      minLength: 1,
+      description: "Who turned hearing on, by user id; an attending agent's own person.",
+    },
     since: { type: "integer", minimum: 0, description: "When it was turned on, in milliseconds since 1970." },
     notes: { type: "boolean", description: "Whether notes are taken: the live transcript is then kept as the host's." },
-    name: { type: "string", minLength: 1, description: "The listening agent's display name, so people before joining see who listens." },
+    name: {
+      type: "string",
+      minLength: 1,
+      description: "The listening agent's display name, so people before joining see who listens.",
+    },
     face: agentFaceSchema,
   },
 } as const;
 export const callViewSchema = {
-  type: "object", required: ["id", "workspace", "origin", "mode", "state", "createdBy", "createdAt", "policy", "policyRevision", "revision", "mediaEpoch"],
+  type: "object",
+  required: [
+    "id",
+    "workspace",
+    "origin",
+    "mode",
+    "state",
+    "createdBy",
+    "createdAt",
+    "policy",
+    "policyRevision",
+    "revision",
+    "mediaEpoch",
+  ],
   properties: {
-    id: { type: "string", description: "The call's id." }, workspace: text,
-    origin: { type: "object", required: ["type", "id"], description: "What the call was started from: a meeting, a conversation, a direct call.", properties: { type: text, id: text } },
-    mode: { enum: [...callModes] }, state: { enum: [...callStates] }, title: text, createdBy: text, createdAt: integer, startedAt: integer, endedAt: integer,
-    policy: policySchema, policyRevision: integer, revision: integer, mediaEpoch: integer,
-    listening: { type: "array", items: listeningStateSchema, description: "The agents that hear the room now; absent when none does." },
+    id: { type: "string", description: "The call's id." },
+    workspace: text,
+    origin: {
+      type: "object",
+      required: ["type", "id"],
+      description: "What the call was started from: a meeting, a conversation, a direct call.",
+      properties: { type: text, id: text },
+    },
+    mode: { enum: [...callModes] },
+    state: { enum: [...callStates] },
+    title: text,
+    createdBy: text,
+    createdAt: integer,
+    startedAt: integer,
+    endedAt: integer,
+    policy: policySchema,
+    policyRevision: integer,
+    revision: integer,
+    mediaEpoch: integer,
+    listening: {
+      type: "array",
+      items: listeningStateSchema,
+      description: "The agents that hear the room now; absent when none does.",
+    },
     presenting: callPresentationSchema,
-    maxDurationMinutes: { ...integer, minimum: 1, maximum: CALL_DEFAULTS.durationCeilingMinutes, description: "Maximum call duration in minutes (default 1440, up to 1800)." },
+    maxDurationMinutes: {
+      ...integer,
+      minimum: 1,
+      maximum: CALL_DEFAULTS.durationCeilingMinutes,
+      description: "Maximum call duration in minutes (default 1440, up to 1800).",
+    },
   },
 } as const;
 export const endpointViewSchema = {
-  type: "object", required: ["id", "clientKind", "mode", "state"],
-  properties: { id: text, clientKind: { enum: [...endpointClientKinds] }, mode: { enum: [...endpointModes] }, state: { enum: [...endpointStates] } },
+  type: "object",
+  required: ["id", "clientKind", "mode", "state"],
+  properties: {
+    id: text,
+    clientKind: { enum: [...endpointClientKinds] },
+    mode: { enum: [...endpointModes] },
+    state: { enum: [...endpointStates] },
+  },
 } as const;
 export const agentParticipantSchema = {
-  type: "object", required: ["of", "hosting"], description: "The agent a participant is, when its kind is agent.",
+  type: "object",
+  required: ["of", "hosting"],
+  description: "The agent a participant is, when its kind is agent.",
   properties: {
     of: { type: "string", minLength: 1, description: "The person the agent acts for, by user id." },
     forName: { type: "string", minLength: 1, description: "The display name of the person the agent acts for." },
@@ -477,40 +625,89 @@ export const agentParticipantSchema = {
   },
 } as const;
 export const participantViewSchema = {
-  type: "object", required: ["id", "user", "role", "admission", "endpoints", "stopped"],
+  type: "object",
+  required: ["id", "user", "role", "admission", "endpoints", "stopped"],
   properties: {
     id: { type: "string", description: "The participant's id in the call." },
     user: { type: "object", required: ["id", "name"], properties: { id: text, name: text, picture: text } },
-    kind: { enum: [...participantKinds], description: "person, or agent for a Workspace Agent that joined as a participant. Absent for a person." },
+    kind: {
+      enum: [...participantKinds],
+      description: "person, or agent for a Workspace Agent that joined as a participant. Absent for a person.",
+    },
     agent: agentParticipantSchema,
-    role: { enum: [...participantRoles] }, admission: { enum: [...admissionStates] },
+    role: { enum: [...participantRoles] },
+    admission: { enum: [...admissionStates] },
     endpoints: { type: "array", items: endpointViewSchema },
     hand: { type: "integer", description: "When the hand was raised, in milliseconds since 1970." },
-    handRevision: { type: "integer", minimum: 1, description: "The current participant revision for a raised hand. Submit it with rtc.hand.lower." },
-    stopped: { type: "object", required: ["audio", "video", "screen"], description: "What a host stopped.", properties: { audio: { type: "boolean" }, video: { type: "boolean" }, screen: { type: "boolean" } } },
+    handRevision: {
+      type: "integer",
+      minimum: 1,
+      description: "The current participant revision for a raised hand. Submit it with rtc.hand.lower.",
+    },
+    stopped: {
+      type: "object",
+      required: ["audio", "video", "screen"],
+      description: "What a host stopped.",
+      properties: { audio: { type: "boolean" }, video: { type: "boolean" }, screen: { type: "boolean" } },
+    },
     joinedAt: integer,
   },
 } as const;
 export const invitationViewSchema = {
-  type: "object", required: ["call", "invitee", "invitedBy", "state", "offeredAt", "expiresAt"],
+  type: "object",
+  required: ["call", "invitee", "invitedBy", "state", "offeredAt", "expiresAt"],
   properties: {
-    call: text, invitee: { type: "object", required: ["id", "name"], properties: { id: text, name: text } }, invitedBy: text, invitedByName: text, invitedByPicture: text, state: { enum: [...invitationStates] },
-    offeredAt: integer, expiresAt: integer, answeredAt: integer, answeredEndpoint: text,
+    call: text,
+    invitee: { type: "object", required: ["id", "name"], properties: { id: text, name: text } },
+    invitedBy: text,
+    invitedByName: text,
+    invitedByPicture: text,
+    state: { enum: [...invitationStates] },
+    offeredAt: integer,
+    expiresAt: integer,
+    answeredAt: integer,
+    answeredEndpoint: text,
   },
 } as const;
 export const admissionSchema = {
-  type: "object", required: ["outcome", "role", "reason", "source"],
-  properties: { outcome: { enum: ["admit", "wait", "deny"] }, role: { enum: [...participantRoles] }, reason: text, source: text },
+  type: "object",
+  required: ["outcome", "role", "reason", "source"],
+  properties: {
+    outcome: { enum: ["admit", "wait", "deny"] },
+    role: { enum: [...participantRoles] },
+    reason: text,
+    source: text,
+  },
 } as const;
 export const joinAnswerSchema = {
-  type: "object", required: ["admission", "call", "participant", "media"],
+  type: "object",
+  required: ["admission", "call", "participant", "media"],
   properties: {
-    admission: admissionSchema, call: callViewSchema, participant: text,
-    endpoint: { type: "string", description: "The device's endpoint, once admitted: name it to join again after a refresh." },
-    grant: { type: "string", description: "The join grant, for session.open on the signaling connection, within a minute and once." },
+    admission: admissionSchema,
+    call: callViewSchema,
+    participant: text,
+    endpoint: {
+      type: "string",
+      description: "The device's endpoint, once admitted: name it to join again after a refresh.",
+    },
+    grant: {
+      type: "string",
+      description: "The join grant, for session.open on the signaling connection, within a minute and once.",
+    },
     signaling: { type: "string", description: "The path of the signaling WebSocket, on the workspace's own address." },
-    iceServers: { type: "array", items: { type: "object", required: ["urls"], properties: { urls: { type: "array", items: text }, username: text, credential: text } } },
-    media: { type: "object", required: ["state"], properties: { state: { enum: ["ready", "not_configured", "unavailable"] }, reason: text } },
+    iceServers: {
+      type: "array",
+      items: {
+        type: "object",
+        required: ["urls"],
+        properties: { urls: { type: "array", items: text }, username: text, credential: text },
+      },
+    },
+    media: {
+      type: "object",
+      required: ["state"],
+      properties: { state: { enum: ["ready", "not_configured", "unavailable"] }, reason: text },
+    },
   },
 } as const;
 
@@ -525,15 +722,50 @@ export interface MediaObjectBinding {
   active: boolean;
 }
 export const mediaObjectBindingSchema = {
-  type: "object", required: ["workspace", "call", "endpoint", "epoch", "kind", "active"],
-  properties: { workspace: text, call: text, endpoint: text, epoch: { ...integer, minimum: 0 },
-    kind: { enum: ["transport", "producer", "consumer"] }, active: { type: "boolean" } },
+  type: "object",
+  required: ["workspace", "call", "endpoint", "epoch", "kind", "active"],
+  properties: {
+    workspace: text,
+    call: text,
+    endpoint: text,
+    epoch: { ...integer, minimum: 0 },
+    kind: { enum: ["transport", "producer", "consumer"] },
+    active: { type: "boolean" },
+  },
 } as const;
 export const joinGrantSchema = {
-  type: "object", required: ["v", "aud", "org", "call", "participant", "endpoint", "sub", "actions", "iat", "exp", "jti", "policy", "epoch"],
-  properties: { v: { const: 1 }, aud: { const: JOIN_GRANT_AUDIENCE }, org: text, call: text, participant: text, endpoint: text, sub: text,
+  type: "object",
+  required: [
+    "v",
+    "aud",
+    "org",
+    "call",
+    "participant",
+    "endpoint",
+    "sub",
+    "actions",
+    "iat",
+    "exp",
+    "jti",
+    "policy",
+    "epoch",
+  ],
+  properties: {
+    v: { const: 1 },
+    aud: { const: JOIN_GRANT_AUDIENCE },
+    org: text,
+    call: text,
+    participant: text,
+    endpoint: text,
+    sub: text,
     actions: { type: "array", items: { enum: [...callActions] }, uniqueItems: true },
-    iat: { ...integer, minimum: 0 }, exp: { ...integer, minimum: 0 }, jti: text, policy: { ...integer, minimum: 0 }, epoch: { ...integer, minimum: 0 }, connectionEpoch: { ...integer, minimum: 1 } },
+    iat: { ...integer, minimum: 0 },
+    exp: { ...integer, minimum: 0 },
+    jti: text,
+    policy: { ...integer, minimum: 0 },
+    epoch: { ...integer, minimum: 0 },
+    connectionEpoch: { ...integer, minimum: 1 },
+  },
 } as const;
 
 /** Control-plane records (RTC-015–017). Provider handles remain inside the server and never enter a join answer. */
@@ -556,7 +788,9 @@ export interface Participant extends ParticipantView {
   callId: string;
   permissionRevision: number;
 }
-export interface CallInvitation extends InvitationView { revision: number }
+export interface CallInvitation extends InvitationView {
+  revision: number;
+}
 export const trackStates = ["live", "paused", "ended"] as const;
 export interface TrackRef {
   id: string;
@@ -565,30 +799,64 @@ export interface TrackRef {
   kind: "audio" | "video";
   providerHandle: string;
   mediaEpoch: number;
-  state: typeof trackStates[number];
+  state: (typeof trackStates)[number];
 }
 const revision = { ...integer, minimum: 0 };
 export const rtcRoomBindingSchema = {
-  type: "object", required: ["callId", "providerId", "nodeId", "roomHandle", "mediaEpoch", "leaseExpiresAt"],
-  properties: { callId: text, providerId: text, nodeId: text, roomHandle: text, mediaEpoch: revision, leaseExpiresAt: revision },
+  type: "object",
+  required: ["callId", "providerId", "nodeId", "roomHandle", "mediaEpoch", "leaseExpiresAt"],
+  properties: {
+    callId: text,
+    providerId: text,
+    nodeId: text,
+    roomHandle: text,
+    mediaEpoch: revision,
+    leaseExpiresAt: revision,
+  },
 } as const;
 export const endpointSessionSchema = {
-  type: "object", required: [...endpointViewSchema.required, "participantId", "deviceRef", "protocolVersion", "connectionEpoch", "publishSeat"],
-  properties: { ...endpointViewSchema.properties, participantId: text, deviceRef: text, protocolVersion: { ...integer, minimum: 1 },
-    connectionEpoch: revision, publishSeat: { type: "boolean" } },
+  type: "object",
+  required: [
+    ...endpointViewSchema.required,
+    "participantId",
+    "deviceRef",
+    "protocolVersion",
+    "connectionEpoch",
+    "publishSeat",
+  ],
+  properties: {
+    ...endpointViewSchema.properties,
+    participantId: text,
+    deviceRef: text,
+    protocolVersion: { ...integer, minimum: 1 },
+    connectionEpoch: revision,
+    publishSeat: { type: "boolean" },
+  },
 } as const;
 export const participantSchema = {
-  type: "object", required: [...participantViewSchema.required, "callId", "permissionRevision"],
+  type: "object",
+  required: [...participantViewSchema.required, "callId", "permissionRevision"],
   properties: { ...participantViewSchema.properties, callId: text, permissionRevision: revision },
 } as const;
 export const callInvitationSchema = {
-  type: "object", required: [...invitationViewSchema.required, "revision"],
+  type: "object",
+  required: [...invitationViewSchema.required, "revision"],
   properties: { ...invitationViewSchema.properties, revision },
 } as const;
 export const trackRefSchema = {
-  type: "object", required: ["id", "endpointId", "source", "kind", "providerHandle", "mediaEpoch", "state"],
-  properties: { id: text, endpointId: text, source: { enum: [...trackSources] }, kind: { enum: ["audio", "video"] },
-    providerHandle: text, mediaEpoch: revision, state: { enum: [...trackStates] } },
-  oneOf: [{ properties: { source: { enum: ["microphone", "screen-audio"] }, kind: { const: "audio" } } },
-    { properties: { source: { enum: ["camera", "screen"] }, kind: { const: "video" } } }],
+  type: "object",
+  required: ["id", "endpointId", "source", "kind", "providerHandle", "mediaEpoch", "state"],
+  properties: {
+    id: text,
+    endpointId: text,
+    source: { enum: [...trackSources] },
+    kind: { enum: ["audio", "video"] },
+    providerHandle: text,
+    mediaEpoch: revision,
+    state: { enum: [...trackStates] },
+  },
+  oneOf: [
+    { properties: { source: { enum: ["microphone", "screen-audio"] }, kind: { const: "audio" } } },
+    { properties: { source: { enum: ["camera", "screen"] }, kind: { const: "video" } } },
+  ],
 } as const;

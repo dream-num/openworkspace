@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Všeobecná žiadosť",
-    "description": "Napíšte návrh a priložte podklady.",
+    name: "Všeobecná žiadosť",
+    description: "Napíšte návrh a priložte podklady.",
     "field.reason": "Návrh",
-    "node.manager": "Kontrola nadriadeným"
+    "node.manager": "Kontrola nadriadeným",
   },
   "simple-leave": {
-    "name": "Voľno",
-    "description": "Vyberte dátumy a dohodnite si zastupovanie.",
+    name: "Voľno",
+    description: "Vyberte dátumy a dohodnite si zastupovanie.",
     "field.startDate": "Dátum začiatku",
     "field.endDate": "Dátum ukončenia",
     "field.reason": "Poznámky k odovzdaniu",
-    "node.manager": "Kontrola nadriadeným"
+    "node.manager": "Kontrola nadriadeným",
   },
   "simple-expenses": {
-    "name": "Preplatenie nákladov",
-    "description": "Uveďte celkovú sumu a priložte účtenky.",
+    name: "Preplatenie nákladov",
+    description: "Uveďte celkovú sumu a priložte účtenky.",
     "field.reason": "Podrobnosti",
     "field.amount": "Suma",
     "field.currency": "Mena",
-    "node.manager": "Kontrola nadriadeným"
+    "node.manager": "Kontrola nadriadeným",
   },
   "simple-purchase": {
-    "name": "Nákup",
-    "description": "Opíšte, čo potrebujete, a odhadnite náklady.",
+    name: "Nákup",
+    description: "Opíšte, čo potrebujete, a odhadnite náklady.",
     "field.reason": "Podrobnosti nákupu",
     "field.amount": "Suma",
     "field.currency": "Mena",
-    "node.manager": "Kontrola nadriadeným"
+    "node.manager": "Kontrola nadriadeným",
   },
   "expense-claim": {
-    "name": "Žiadosť o preplatenie výdavkov",
-    "description": "Rozpíšte pracovné výdavky na preplatenie. Server vypočíta súčet. Žiadosti nad 10 000 po kontrole nadriadeného prejdú vedúcemu oddelenia.",
+    name: "Žiadosť o preplatenie výdavkov",
+    description:
+      "Rozpíšte pracovné výdavky na preplatenie. Server vypočíta súčet. Žiadosti nad 10 000 po kontrole nadriadeného prejdú vedúcemu oddelenia.",
     "field.title": "Názov výdavku",
     "field.title.placeholder": "Preplatenie ciest ku klientom za 4. štvrťrok",
     "field.currency": "Mena",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Postúpenie vysokých súm finančnému oddeleniu",
     "branch.over-10000": "Súčet nad 10 000",
     "node.step-finance-head": "Schválenie vedúcim oddelenia (nad 10 000)",
-    "node.step-finance-head.legacy": "Schválenie finančným oddelením (nad 10 000)"
+    "node.step-finance-head.legacy": "Schválenie finančným oddelením (nad 10 000)",
   },
   "leave-request": {
-    "name": "Žiadosť o voľno",
-    "description": "Požiadajte o dovolenku, práceneschopnosť, osobné alebo rodičovské voľno. Nad 5 dní sa žiadosť postúpi vedúcemu oddelenia.",
+    name: "Žiadosť o voľno",
+    description:
+      "Požiadajte o dovolenku, práceneschopnosť, osobné alebo rodičovské voľno. Nad 5 dní sa žiadosť postúpi vedúcemu oddelenia.",
     "field.leaveType": "Typ voľna",
     "field.leaveType.option.0": "Dovolenka",
     "field.leaveType.option.1": "Práceneschopnosť",
@@ -67,11 +69,11 @@ export default {
     "node.step-manager": "Schválenie priamym nadriadeným",
     "node.branch-long-leave": "Postúpenie dlhšieho voľna vyššie",
     "branch.over-5-days": "Viac ako 5 dní",
-    "node.step-dept-head": "Schválenie vedúcim oddelenia"
+    "node.step-dept-head": "Schválenie vedúcim oddelenia",
   },
   "business-trip": {
-    "name": "Služobná cesta",
-    "description": "Vopred schváľte itinerár a odhadovaný rozpočet. Nad 5 000 treba súhlas vedúceho oddelenia.",
+    name: "Služobná cesta",
+    description: "Vopred schváľte itinerár a odhadovaný rozpočet. Nad 5 000 treba súhlas vedúceho oddelenia.",
     "field.destination": "Cieľ cesty",
     "field.startDate": "Dátum odchodu",
     "field.endDate": "Dátum návratu",
@@ -81,11 +83,12 @@ export default {
     "node.step-manager": "Schválenie priamym nadriadeným",
     "node.branch-trip-cost": "Vysoký rozpočet cesty",
     "branch.over-5000": "Odhad nákladov nad 5 000",
-    "node.step-dept-head": "Schválenie vedúcim oddelenia"
+    "node.step-dept-head": "Schválenie vedúcim oddelenia",
   },
   "purchase-request": {
-    "name": "Žiadosť o nákup",
-    "description": "Nakúpte tovar alebo softvér s cenami po položkách a postupom cez nadriadených podľa limitov delegovaných právomocí (DoA).",
+    name: "Žiadosť o nákup",
+    description:
+      "Nakúpte tovar alebo softvér s cenami po položkách a postupom cez nadriadených podľa limitov delegovaných právomocí (DoA).",
     "field.vendor": "Názov dodávateľa",
     "field.category": "Kategória nákupu",
     "field.category.option.0": "Softvér",
@@ -100,11 +103,11 @@ export default {
     "field.items.column.subtotal": "Medzisúčet",
     "field.totalAmount": "Celková suma nákupu",
     "field.justification": "Obchodné odôvodnenie",
-    "node.step-doa-chain": "Reťazec schvaľovania DoA (po dostatočnú právomoc)"
+    "node.step-doa-chain": "Reťazec schvaľovania DoA (po dostatočnú právomoc)",
   },
   "contract-review": {
-    "name": "Kontrola zmluvy",
-    "description": "Pred podpísaním ide zmluva priamemu nadriadenému a potom vedúcemu oddelenia.",
+    name: "Kontrola zmluvy",
+    description: "Pred podpísaním ide zmluva priamemu nadriadenému a potom vedúcemu oddelenia.",
     "field.counterparty": "Protistrana",
     "field.contractType": "Typ zmluvy",
     "field.contractType.option.0": "MSA",
@@ -117,11 +120,12 @@ export default {
     "field.effectiveDate": "Dátum účinnosti",
     "field.summary": "Kľúčové podmienky a súhrn rizík",
     "node.step-manager": "Kontrola priamym nadriadeným",
-    "node.step-dept-head": "Kontrola vedúcim oddelenia"
+    "node.step-dept-head": "Kontrola vedúcim oddelenia",
   },
   "engagement-signoff-discount": {
-    "name": "Schválenie zákazky a zľavy",
-    "description": "Pred odoslaním klientovi schváľte nové zadania prác, záväzky s pevnou cenou a neštandardné zľavy z cenníka.",
+    name: "Schválenie zákazky a zľavy",
+    description:
+      "Pred odoslaním klientovi schváľte nové zadania prác, záväzky s pevnou cenou a neštandardné zľavy z cenníka.",
     "field.clientName": "Meno klienta",
     "field.engagementTitle": "Názov zákazky",
     "field.feeStructure": "Spôsob účtovania",
@@ -139,11 +143,12 @@ export default {
     "node.step-practice-lead": "Kontrola vedúcim oblasti",
     "node.branch-partner-signoff": "Partnerovi pri zľave > 15 % alebo hodnote > 50 000",
     "branch.partner-required": "Zľava > 15 % alebo hodnota > 50 000",
-    "node.step-partner": "Schválenie partnerom zákazky"
+    "node.step-partner": "Schválenie partnerom zákazky",
   },
   "campaign-budget-release": {
-    "name": "Schválenie rozpočtu kampane a externého zverejnenia",
-    "description": "Pred spustením schváľte rozpočty platených kampaní, kreatívne materiály a tlačové správy či príspevky na sociálnych sieťach.",
+    name: "Schválenie rozpočtu kampane a externého zverejnenia",
+    description:
+      "Pred spustením schváľte rozpočty platených kampaní, kreatívne materiály a tlačové správy či príspevky na sociálnych sieťach.",
     "field.campaignName": "Názov kampane alebo publikácie",
     "field.channel": "Hlavný kanál",
     "field.channel.option.0": "Platené vyhľadávanie / sociálne siete",
@@ -159,13 +164,15 @@ export default {
     "field.externalRelease.option.1": "Nie",
     "field.kpiAndBrief": "Cieľové KPI, publikum a súhrn materiálov",
     "node.step-campaign-lead": "Kontrola vedúcim kampane",
-    "node.branch-brand-director": "Súhlas riaditeľa značky pri výdavkoch > 10 000 alebo zverejnení tlačovej správy či loga",
+    "node.branch-brand-director":
+      "Súhlas riaditeľa značky pri výdavkoch > 10 000 alebo zverejnení tlačovej správy či loga",
     "branch.director-signoff": "Rozpočet > 10 000 alebo externá komunikácia",
-    "node.step-brand-director": "Súhlas riaditeľa značky"
+    "node.step-brand-director": "Súhlas riaditeľa značky",
   },
   "carrier-emergency-freight": {
-    "name": "Schválenie nových dopravcov a urgentnej prepravy",
-    "description": "Schváľte nových dopravcov alebo urgentnú leteckú či vyhradenú kamiónovú prepravu nad bežný rozpočet trasy.",
+    name: "Schválenie nových dopravcov a urgentnej prepravy",
+    description:
+      "Schváľte nových dopravcov alebo urgentnú leteckú či vyhradenú kamiónovú prepravu nad bežný rozpočet trasy.",
     "field.requestType": "Typ žiadosti",
     "field.requestType.option.0": "Registrácia dopravcu",
     "field.requestType.option.1": "Urgentná letecká preprava",
@@ -180,11 +187,11 @@ export default {
     "node.step-wh-supervisor": "Kontrola vedúcim skladu alebo expedície",
     "node.branch-sc-director": "Súhlas riaditeľa dodávateľského reťazca nad 5 000 alebo pri novom dopravcovi",
     "branch.director-required": "Náklady > 5 000 alebo nový dopravca",
-    "node.step-sc-director": "Súhlas riaditeľa dodávateľského reťazca"
+    "node.step-sc-director": "Súhlas riaditeľa dodávateľského reťazca",
   },
   "variation-order-payment-cert": {
-    "name": "Zmenový príkaz a potvrdenie o priebežnej platbe",
-    "description": "Po kontrole rozpočtárom schváľte zmeny stavby a potvrdenia o priebežnej platbe subdodávateľom.",
+    name: "Zmenový príkaz a potvrdenie o priebežnej platbe",
+    description: "Po kontrole rozpočtárom schváľte zmeny stavby a potvrdenia o priebežnej platbe subdodávateľom.",
     "field.projectCode": "Kód projektu / WBS",
     "field.certificateType": "Typ potvrdenia",
     "field.certificateType.option.0": "Zmenový príkaz (VO)",
@@ -198,11 +205,12 @@ export default {
     "node.step-qs-review": "Kontrola hlavným rozpočtárom alebo stavbyvedúcim",
     "node.branch-project-director": "Súhlas riaditeľa projektu nad 25 000 alebo pri omeškaní",
     "branch.director-approval": "Suma > 25 000 alebo omeškanie > 0 dní",
-    "node.step-project-director": "Súhlas riaditeľa projektu"
+    "node.step-project-director": "Súhlas riaditeľa projektu",
   },
   "medical-supply-requisition": {
-    "name": "Žiadosť o zdravotnícky materiál",
-    "description": "Požiadajte o doplnenie klinického materiálu, vakcín alebo diagnostických činidiel podľa požiadaviek na chladenie a naliehavosti.",
+    name: "Žiadosť o zdravotnícky materiál",
+    description:
+      "Požiadajte o doplnenie klinického materiálu, vakcín alebo diagnostických činidiel podľa požiadaviek na chladenie a naliehavosti.",
     "field.clinicUnit": "Klinické oddelenie",
     "field.clinicUnit.option.0": "Primárna starostlivosť",
     "field.clinicUnit.option.1": "Ošetrovanie a zákroky",
@@ -221,11 +229,12 @@ export default {
     "node.step-ops-manager": "Kontrola prevádzkou kliniky alebo lekárňou",
     "node.branch-medical-director": "Súhlas lekárskeho riaditeľa nad 3 000 alebo v núdzi",
     "branch.director-signoff": "Súčet > 3 000 alebo núdza",
-    "node.step-medical-director": "Súhlas lekárskeho riaditeľa"
+    "node.step-medical-director": "Súhlas lekárskeho riaditeľa",
   },
   "clinical-incident-review": {
-    "name": "Preskúmanie klinického incidentu",
-    "description": "Zaznamenajte anonymizované incidenty klinickej bezpečnosti alebo takmer vzniknuté udalosti a pošlite ich na kontrolu lekárskemu riaditeľovi a oddeleniu kvality.",
+    name: "Preskúmanie klinického incidentu",
+    description:
+      "Zaznamenajte anonymizované incidenty klinickej bezpečnosti alebo takmer vzniknuté udalosti a pošlite ich na kontrolu lekárskemu riaditeľovi a oddeleniu kvality.",
     "field.incidentDate": "Dátum incidentu",
     "field.severity": "Závažnosť",
     "field.severity.option.0": "Takmer vzniknutá udalosť",
@@ -233,16 +242,18 @@ export default {
     "field.severity.option.2": "Stredná",
     "field.severity.option.3": "Kritická / varovná udalosť",
     "field.departmentUnit": "Klinická oblasť",
-    "field.patientPrivacyCheck": "Potvrdzujete, že formulár neobsahuje identifikovateľné chránené zdravotné údaje (PHI)?",
+    "field.patientPrivacyCheck":
+      "Potvrdzujete, že formulár neobsahuje identifikovateľné chránené zdravotné údaje (PHI)?",
     "field.patientPrivacyCheck.option.0": "Áno, anonymizované",
     "field.summary": "Anonymizovaný súhrn a okamžité opatrenia",
     "field.preventiveAction": "Navrhovaná preventívna zmena",
     "node.step-nurse-ops": "Kontrola vedúcim pracoviska",
-    "node.step-med-director": "Uzavretie lekárskym riaditeľom a oddelením kvality"
+    "node.step-med-director": "Uzavretie lekárskym riaditeľom a oddelením kvality",
   },
   "course-launch-approval": {
-    "name": "Schválenie nového kurzu",
-    "description": "Pred otvorením prihlášok skontrolujte a schváľte osnovu nového kurzu, lektorov a plánovaný počet účastníkov.",
+    name: "Schválenie nového kurzu",
+    description:
+      "Pred otvorením prihlášok skontrolujte a schváľte osnovu nového kurzu, lektorov a plánovaný počet účastníkov.",
     "field.courseTitle": "Názov kurzu",
     "field.modality": "Forma výučby",
     "field.modality.option.0": "Prezenčne",
@@ -254,11 +265,11 @@ export default {
     "field.instructorLead": "Hlavný lektor",
     "field.syllabusSummary": "Výstupy vzdelávania, trvanie a zhrnutie hodnotenia",
     "node.step-faculty-lead": "Kontrola garantom programu",
-    "node.step-academic-dean": "Súhlas dekana pre vzdelávanie"
+    "node.step-academic-dean": "Súhlas dekana pre vzdelávanie",
   },
   "scholarship-refund-approval": {
-    "name": "Schválenie štipendia a vrátenia poplatku",
-    "description": "Schváľte prospechové alebo sociálne štipendiá a vrátenie školného podľa harmonogramu školy.",
+    name: "Schválenie štipendia a vrátenia poplatku",
+    description: "Schváľte prospechové alebo sociálne štipendiá a vrátenie školného podľa harmonogramu školy.",
     "field.requestKind": "Typ žiadosti",
     "field.requestKind.option.0": "Prospechové štipendium",
     "field.requestKind.option.1": "Sociálna podpora",
@@ -274,6 +285,6 @@ export default {
     "node.step-coordinator": "Kontrola koordinátorom programu alebo prijímacím oddelením",
     "node.branch-admissions-dean": "Postúpiť vyššie nad 1 000 alebo pri výnimke",
     "branch.escalate-high": "Suma > 1 000 alebo výnimka",
-    "node.step-dean-admissions": "Súhlas vedúceho prijímacieho oddelenia alebo dekana"
-  }
+    "node.step-dean-admissions": "Súhlas vedúceho prijímacieho oddelenia alebo dekana",
+  },
 };

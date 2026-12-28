@@ -1,6 +1,23 @@
-import { w7FlowUpgrade } from "./upgrade-flows.ts";
-import type { ConnectionUsageRow, Connector, ConnectorLink, Approval, CallbackWait, Connection, DocumentFlow, DocumentRun, Flow, FlowRevisionRecord, FlowRun, RunWait, StepRecord, StoredMentionTask, TableWatch, AgentWatch } from "@open-workspace/automation-server/repository";
+import type {
+  ConnectionUsageRow,
+  Connector,
+  ConnectorLink,
+  Approval,
+  CallbackWait,
+  Connection,
+  DocumentFlow,
+  DocumentRun,
+  Flow,
+  FlowRevisionRecord,
+  FlowRun,
+  RunWait,
+  StepRecord,
+  StoredMentionTask,
+  TableWatch,
+  AgentWatch,
+} from "@open-workspace/automation-server/repository";
 import type { Migration } from "./migration.ts";
+import { w7FlowUpgrade } from "./upgrade-flows.ts";
 
 /* Flows and their runs (modules/automation, W7). A flow's starter and steps are kept as JSON text in both databases. */
 
@@ -468,14 +485,44 @@ const connectionUsageTable = (big: string) => `
 
 export const automationMigrations: Migration[] = [
   { id: 9, name: "flows and their runs", sqlite: tables("INTEGER"), postgres: tables("BIGINT") },
-  { id: 70, name: "flows kept as files, their revisions, runs and steps", sqlite: documents("INTEGER"), postgres: documents("BIGINT") },
+  {
+    id: 70,
+    name: "flows kept as files, their revisions, runs and steps",
+    sqlite: documents("INTEGER"),
+    postgres: documents("BIGINT"),
+  },
   w7FlowUpgrade,
-  { id: 74, name: "outside connections for flows and their approvals", sqlite: connections("INTEGER"), postgres: connections("BIGINT") },
-  { id: 75, name: "addresses flows wait at for a callback", sqlite: callbacks("INTEGER"), postgres: callbacks("BIGINT") },
+  {
+    id: 74,
+    name: "outside connections for flows and their approvals",
+    sqlite: connections("INTEGER"),
+    postgres: connections("BIGINT"),
+  },
+  {
+    id: 75,
+    name: "addresses flows wait at for a callback",
+    sqlite: callbacks("INTEGER"),
+    postgres: callbacks("BIGINT"),
+  },
   { id: 77, name: "what the steps of durable runs wait for", sqlite: waits("INTEGER"), postgres: waits("BIGINT") },
-  { id: 78, name: "what flows that start on a table have seen of it", sqlite: watches("INTEGER"), postgres: watches("BIGINT") },
-  { id: 186, name: "what flows that start on their agent's judgment watch and what it decided", sqlite: agentWatches, postgres: agentWatches },
-  { id: 196, name: "connectors to outside MCP servers and the connections through them", sqlite: connectors, postgres: connectors },
+  {
+    id: 78,
+    name: "what flows that start on a table have seen of it",
+    sqlite: watches("INTEGER"),
+    postgres: watches("BIGINT"),
+  },
+  {
+    id: 186,
+    name: "what flows that start on their agent's judgment watch and what it decided",
+    sqlite: agentWatches,
+    postgres: agentWatches,
+  },
+  {
+    id: 196,
+    name: "connectors to outside MCP servers and the connections through them",
+    sqlite: connectors,
+    postgres: connectors,
+  },
   { id: 259, name: "a connector task for each mention in Chat", sqlite: mentionTasks, postgres: mentionTasks },
   {
     id: 680,
@@ -485,7 +532,8 @@ export const automationMigrations: Migration[] = [
     removes: { since: "0.1.0" },
     dataMigration: {
       strategy: "copy-table",
-      description: "Copies all copilot_connectors rows and sealed Decision 0012 secret references into automation_connectors and automation_connector_links before dropping copilot_connectors.",
+      description:
+        "Copies all copilot_connectors rows and sealed Decision 0012 secret references into automation_connectors and automation_connector_links before dropping copilot_connectors.",
     },
   },
   {
@@ -497,7 +545,8 @@ export const automationMigrations: Migration[] = [
   {
     id: 848,
     name: "decision inbox candidates by reviewer and ordered waits",
-    sqlite: "CREATE INDEX automation_waits_page ON automation_waits (workspace_id, kind, state, created_at DESC, id DESC);",
+    sqlite:
+      "CREATE INDEX automation_waits_page ON automation_waits (workspace_id, kind, state, created_at DESC, id DESC);",
     // Index each reviewer immediately so every inbox read avoids a scan of the pending GIN list.
     // Announcements resolve reviewers at read time. Keep unrepresentable JSON escapes in the candidate set too:
     // PostgreSQL jsonb rejects escaped NULs in otherwise valid messages stored as text.
@@ -518,158 +567,520 @@ export const automationMigrations: Migration[] = [
   },
 ];
 
-export interface MentionTaskRow { id: string; workspace_id: string; message_id: string; connector_id: string; sequence: number | string; body: string }
+export interface MentionTaskRow {
+  id: string;
+  workspace_id: string;
+  message_id: string;
+  connector_id: string;
+  sequence: number | string;
+  body: string;
+}
 export function mentionTaskValues(task: StoredMentionTask) {
   const { id, workspace, message, connector, sequence, ...body } = task;
   return [id, workspace, message, connector, sequence, JSON.stringify(body)] as const;
 }
 export function mentionTaskRow(row: MentionTaskRow): StoredMentionTask {
-  return { ...JSON.parse(row.body), id: row.id, workspace: row.workspace_id, message: row.message_id, connector: row.connector_id, sequence: Number(row.sequence) };
+  return {
+    ...JSON.parse(row.body),
+    id: row.id,
+    workspace: row.workspace_id,
+    message: row.message_id,
+    connector: row.connector_id,
+    sequence: Number(row.sequence),
+  };
 }
 
-export interface FlowRow { id: string; workspace_id: string; name: string; owner: string; starter_event: string; starter: string; steps: string; enabled: number | boolean; created_at: number }
-export const flowValues = (flow: Flow) => [flow.id, flow.workspace, flow.name, JSON.stringify(flow.owner), flow.starter.event, JSON.stringify(flow.starter), JSON.stringify(flow.steps), flow.enabled ? 1 : 0, flow.createdAt];
+export interface FlowRow {
+  id: string;
+  workspace_id: string;
+  name: string;
+  owner: string;
+  starter_event: string;
+  starter: string;
+  steps: string;
+  enabled: number | boolean;
+  created_at: number;
+}
+export const flowValues = (flow: Flow) => [
+  flow.id,
+  flow.workspace,
+  flow.name,
+  JSON.stringify(flow.owner),
+  flow.starter.event,
+  JSON.stringify(flow.starter),
+  JSON.stringify(flow.steps),
+  flow.enabled ? 1 : 0,
+  flow.createdAt,
+];
 export const flowRow = (row: FlowRow): Flow => ({
-  id: row.id, workspace: row.workspace_id, name: row.name, owner: JSON.parse(row.owner), starter: JSON.parse(row.starter), steps: JSON.parse(row.steps),
-  enabled: Boolean(row.enabled), createdAt: row.created_at,
+  id: row.id,
+  workspace: row.workspace_id,
+  name: row.name,
+  owner: JSON.parse(row.owner),
+  starter: JSON.parse(row.starter),
+  steps: JSON.parse(row.steps),
+  enabled: Boolean(row.enabled),
+  createdAt: row.created_at,
 });
 
-export interface RunRow { id: string; flow_id: string; workspace_id: string; event_id: string; correlation_id: string; task_id: string | null; suppressed: string | null; at: number }
-export const runValues = (run: FlowRun) => [run.id, run.flow, run.workspace, run.event, run.correlationId, run.task ?? null, run.suppressed ?? null, run.at];
+export interface RunRow {
+  id: string;
+  flow_id: string;
+  workspace_id: string;
+  event_id: string;
+  correlation_id: string;
+  task_id: string | null;
+  suppressed: string | null;
+  at: number;
+}
+export const runValues = (run: FlowRun) => [
+  run.id,
+  run.flow,
+  run.workspace,
+  run.event,
+  run.correlationId,
+  run.task ?? null,
+  run.suppressed ?? null,
+  run.at,
+];
 export const runRow = (row: RunRow): FlowRun => ({
-  id: row.id, flow: row.flow_id, workspace: row.workspace_id, event: row.event_id, correlationId: row.correlation_id,
-  ...(row.task_id !== null ? { task: row.task_id } : {}), ...(row.suppressed !== null ? { suppressed: row.suppressed as FlowRun["suppressed"] } : {}), at: row.at,
+  id: row.id,
+  flow: row.flow_id,
+  workspace: row.workspace_id,
+  event: row.event_id,
+  correlationId: row.correlation_id,
+  ...(row.task_id !== null ? { task: row.task_id } : {}),
+  ...(row.suppressed !== null ? { suppressed: row.suppressed as FlowRun["suppressed"] } : {}),
+  at: row.at,
 });
 
-const json = (value: unknown) => value === undefined ? null : JSON.stringify(value);
-const parsed = <T>(value: string | null): T | undefined => value === null ? undefined : JSON.parse(value) as T;
+const json = (value: unknown) => (value === undefined ? null : JSON.stringify(value));
+const parsed = <T>(value: string | null): T | undefined => (value === null ? undefined : (JSON.parse(value) as T));
 /** A row's BIGINT as a number: PostgreSQL's driver gives it as text. */
-const number = (value: number | string | null) => value === null ? undefined : Number(value);
+const number = (value: number | string | null) => (value === null ? undefined : Number(value));
 
 /** `schedule` came with step 166 (schema/calendar.ts): what a flow on a schedule runs by and its next planned occurrence, as JSON text. */
 export interface DocumentFlowRow {
-  id: string; workspace_id: string; name: string; owner: string; created_at: number | string; enabled: number | boolean; active_revision: number | string | null;
-  enabled_by: string | null; starter_event: string | null; paused: string | null; failing: string | null; schedule: string | null;
+  id: string;
+  workspace_id: string;
+  name: string;
+  owner: string;
+  created_at: number | string;
+  enabled: number | boolean;
+  active_revision: number | string | null;
+  enabled_by: string | null;
+  starter_event: string | null;
+  paused: string | null;
+  failing: string | null;
+  schedule: string | null;
 }
-export const documentFlowValues = (flow: DocumentFlow) => [flow.id, flow.workspace, flow.name, JSON.stringify(flow.owner), flow.createdAt, flow.enabled ? 1 : 0,
-  flow.activeRevision ?? null, json(flow.enabledBy ? { ...flow.enabledBy, ...(flow.personalActivation && { personalActivation: flow.personalActivation }), ...(flow.service ? { service: flow.service } : {}) } : undefined), flow.starterEvent ?? null, json(flow.paused), json(flow.failing), json(flow.schedule)];
+export const documentFlowValues = (flow: DocumentFlow) => [
+  flow.id,
+  flow.workspace,
+  flow.name,
+  JSON.stringify(flow.owner),
+  flow.createdAt,
+  flow.enabled ? 1 : 0,
+  flow.activeRevision ?? null,
+  json(
+    flow.enabledBy
+      ? {
+          ...flow.enabledBy,
+          ...(flow.personalActivation && { personalActivation: flow.personalActivation }),
+          ...(flow.service ? { service: flow.service } : {}),
+        }
+      : undefined,
+  ),
+  flow.starterEvent ?? null,
+  json(flow.paused),
+  json(flow.failing),
+  json(flow.schedule),
+];
 export const documentFlowRow = (row: DocumentFlowRow): DocumentFlow => {
   const activeRevision = number(row.active_revision);
   // An organization's flow keeps who had it run as a service account beside the account (F3).
   type Activation = { service?: DocumentFlow["service"]; personalActivation?: string };
-  const { service, personalActivation, ...enabledBy } = parsed<NonNullable<DocumentFlow["enabledBy"]> & Activation>(row.enabled_by) ?? {} as Activation;
+  const { service, personalActivation, ...enabledBy } =
+    parsed<NonNullable<DocumentFlow["enabledBy"]> & Activation>(row.enabled_by) ?? ({} as Activation);
   const paused = parsed<DocumentFlow["paused"]>(row.paused);
   const failing = parsed<DocumentFlow["failing"]>(row.failing);
   const schedule = parsed<DocumentFlow["schedule"]>(row.schedule ?? null);
   return {
-    id: row.id, workspace: row.workspace_id, name: row.name, owner: JSON.parse(row.owner), createdAt: Number(row.created_at), enabled: Boolean(row.enabled),
-    ...(activeRevision !== undefined ? { activeRevision } : {}), ...(row.enabled_by !== null ? { enabledBy: enabledBy as NonNullable<DocumentFlow["enabledBy"]> } : {}), ...(service ? { service } : {}), ...(row.starter_event !== null ? { starterEvent: row.starter_event } : {}),
-    ...(personalActivation && { personalActivation }), ...(paused ? { paused } : {}), ...(failing ? { failing } : {}), ...(schedule ? { schedule } : {}),
+    id: row.id,
+    workspace: row.workspace_id,
+    name: row.name,
+    owner: JSON.parse(row.owner),
+    createdAt: Number(row.created_at),
+    enabled: Boolean(row.enabled),
+    ...(activeRevision !== undefined ? { activeRevision } : {}),
+    ...(row.enabled_by !== null ? { enabledBy: enabledBy as NonNullable<DocumentFlow["enabledBy"]> } : {}),
+    ...(service ? { service } : {}),
+    ...(row.starter_event !== null ? { starterEvent: row.starter_event } : {}),
+    ...(personalActivation && { personalActivation }),
+    ...(paused ? { paused } : {}),
+    ...(failing ? { failing } : {}),
+    ...(schedule ? { schedule } : {}),
   };
 };
 
-export interface RevisionRow { flow_id: string; workspace_id: string; revision: number | string; definition: string; saved_at: number | string; saved_by: string | null; verified: number | boolean }
-export const revisionValues = (revision: FlowRevisionRecord) => [revision.flow, revision.workspace, revision.revision, JSON.stringify(revision.definition), revision.savedAt, json(revision.by), revision.verified ? 1 : 0];
+export interface RevisionRow {
+  flow_id: string;
+  workspace_id: string;
+  revision: number | string;
+  definition: string;
+  saved_at: number | string;
+  saved_by: string | null;
+  verified: number | boolean;
+}
+export const revisionValues = (revision: FlowRevisionRecord) => [
+  revision.flow,
+  revision.workspace,
+  revision.revision,
+  JSON.stringify(revision.definition),
+  revision.savedAt,
+  json(revision.by),
+  revision.verified ? 1 : 0,
+];
 export const revisionRow = (row: RevisionRow): FlowRevisionRecord => {
   const by = parsed<FlowRevisionRecord["by"]>(row.saved_by);
-  return { flow: row.flow_id, workspace: row.workspace_id, revision: Number(row.revision), definition: JSON.parse(row.definition), savedAt: Number(row.saved_at), ...(by ? { by } : {}), verified: Boolean(row.verified) };
+  return {
+    flow: row.flow_id,
+    workspace: row.workspace_id,
+    revision: Number(row.revision),
+    definition: JSON.parse(row.definition),
+    savedAt: Number(row.saved_at),
+    ...(by ? { by } : {}),
+    verified: Boolean(row.verified),
+  };
 };
 
 export interface DocumentRunRow {
-  id: string; flow_id: string; workspace_id: string; revision: number | string; mode: string; state: string; at: number | string; ended_at: number | string | null;
-  event_id: string | null; correlation_id: string; task_id: string | null; actor: string; actor_id: string; reason: string | null; error: string | null; input: string | null; confirmed: string | null;
+  id: string;
+  flow_id: string;
+  workspace_id: string;
+  revision: number | string;
+  mode: string;
+  state: string;
+  at: number | string;
+  ended_at: number | string | null;
+  event_id: string | null;
+  correlation_id: string;
+  task_id: string | null;
+  actor: string;
+  actor_id: string;
+  reason: string | null;
+  error: string | null;
+  input: string | null;
+  confirmed: string | null;
 }
-export const documentRunValues = (run: DocumentRun) => [run.id, run.flow, run.workspace, run.revision, run.mode, run.state, run.at, run.endedAt ?? null, run.event ?? null,
-  run.correlationId, run.task ?? null, JSON.stringify({ ...run.actor, ...(run.reportProposer && { reportProposer: run.reportProposer }), ...(run.reviewActivation && { reviewActivation: run.reviewActivation }), ...(run.personalActivation && { personalActivation: run.personalActivation }) }), run.actor.id, run.reason ?? null, json(run.error), json(run.input), json(run.confirmed)];
+export const documentRunValues = (run: DocumentRun) => [
+  run.id,
+  run.flow,
+  run.workspace,
+  run.revision,
+  run.mode,
+  run.state,
+  run.at,
+  run.endedAt ?? null,
+  run.event ?? null,
+  run.correlationId,
+  run.task ?? null,
+  JSON.stringify({
+    ...run.actor,
+    ...(run.reportProposer && { reportProposer: run.reportProposer }),
+    ...(run.reviewActivation && { reviewActivation: run.reviewActivation }),
+    ...(run.personalActivation && { personalActivation: run.personalActivation }),
+  }),
+  run.actor.id,
+  run.reason ?? null,
+  json(run.error),
+  json(run.input),
+  json(run.confirmed),
+];
 export const documentRunRow = (row: DocumentRunRow): DocumentRun => {
-  const { personalActivation, reviewActivation, reportProposer, ...actor } = JSON.parse(row.actor) as DocumentRun["actor"] & Pick<DocumentRun, "personalActivation" | "reviewActivation" | "reportProposer">;
+  const { personalActivation, reviewActivation, reportProposer, ...actor } = JSON.parse(
+    row.actor,
+  ) as DocumentRun["actor"] & Pick<DocumentRun, "personalActivation" | "reviewActivation" | "reportProposer">;
   const endedAt = number(row.ended_at);
   const error = parsed<DocumentRun["error"]>(row.error);
   const confirmed = parsed<string[]>(row.confirmed);
   return {
-    id: row.id, flow: row.flow_id, workspace: row.workspace_id, revision: Number(row.revision), mode: row.mode as DocumentRun["mode"], state: row.state as DocumentRun["state"],
-    at: Number(row.at), ...(endedAt !== undefined ? { endedAt } : {}), ...(row.event_id !== null ? { event: row.event_id } : {}), correlationId: row.correlation_id,
-    ...(row.task_id !== null ? { task: row.task_id } : {}), actor, ...(reportProposer && { reportProposer }), ...(reviewActivation && { reviewActivation }), ...(personalActivation && { personalActivation }), ...(row.reason !== null ? { reason: row.reason } : {}), ...(error ? { error } : {}),
-    ...(row.input !== null ? { input: JSON.parse(row.input) } : {}), ...(confirmed ? { confirmed } : {}),
+    id: row.id,
+    flow: row.flow_id,
+    workspace: row.workspace_id,
+    revision: Number(row.revision),
+    mode: row.mode as DocumentRun["mode"],
+    state: row.state as DocumentRun["state"],
+    at: Number(row.at),
+    ...(endedAt !== undefined ? { endedAt } : {}),
+    ...(row.event_id !== null ? { event: row.event_id } : {}),
+    correlationId: row.correlation_id,
+    ...(row.task_id !== null ? { task: row.task_id } : {}),
+    actor,
+    ...(reportProposer && { reportProposer }),
+    ...(reviewActivation && { reviewActivation }),
+    ...(personalActivation && { personalActivation }),
+    ...(row.reason !== null ? { reason: row.reason } : {}),
+    ...(error ? { error } : {}),
+    ...(row.input !== null ? { input: JSON.parse(row.input) } : {}),
+    ...(confirmed ? { confirmed } : {}),
   };
 };
 
 export interface StepRow {
-  run_id: string; step_key: string; position: number | string; pointer: string; name: string; iteration: string; state: string; attempt: number | string;
-  started_at: number | string | null; duration_ms: number | string | null; input: string | null; output: string | null; error: string | null; marks: string | null;
+  run_id: string;
+  step_key: string;
+  position: number | string;
+  pointer: string;
+  name: string;
+  iteration: string;
+  state: string;
+  attempt: number | string;
+  started_at: number | string | null;
+  duration_ms: number | string | null;
+  input: string | null;
+  output: string | null;
+  error: string | null;
+  marks: string | null;
 }
-export const stepValues = (step: StepRecord) => [step.run, step.key, step.position, step.pointer, step.name, JSON.stringify(step.iteration), step.state, step.attempt,
-  step.startedAt ?? null, step.durationMs ?? null, json(step.input), json(step.output), json(step.error),
+export const stepValues = (step: StepRecord) => [
+  step.run,
+  step.key,
+  step.position,
+  step.pointer,
+  step.name,
+  JSON.stringify(step.iteration),
+  step.state,
+  step.attempt,
+  step.startedAt ?? null,
+  step.durationMs ?? null,
+  json(step.input),
+  json(step.output),
+  json(step.error),
   step.preview || step.confirm || step.path !== undefined || step.wait || step.awaiting || step.caught
-    ? JSON.stringify({ preview: step.preview, confirm: step.confirm, path: step.path, wait: step.wait, awaiting: step.awaiting, caught: step.caught }) : null];
+    ? JSON.stringify({
+        preview: step.preview,
+        confirm: step.confirm,
+        path: step.path,
+        wait: step.wait,
+        awaiting: step.awaiting,
+        caught: step.caught,
+      })
+    : null,
+];
 export const stepRow = (row: StepRow): StepRecord => {
   const startedAt = number(row.started_at);
   const durationMs = number(row.duration_ms);
   const error = parsed<StepRecord["error"]>(row.error);
-  const marks = parsed<{ preview?: true; confirm?: true; path?: string; wait?: StepRecord["wait"]; awaiting?: StepRecord["awaiting"]; caught?: StepRecord["caught"] }>(row.marks) ?? {};
+  const marks =
+    parsed<{
+      preview?: true;
+      confirm?: true;
+      path?: string;
+      wait?: StepRecord["wait"];
+      awaiting?: StepRecord["awaiting"];
+      caught?: StepRecord["caught"];
+    }>(row.marks) ?? {};
   return {
-    run: row.run_id, key: row.step_key, position: Number(row.position), pointer: row.pointer, name: row.name, iteration: JSON.parse(row.iteration), state: row.state as StepRecord["state"],
-    attempt: Number(row.attempt), ...(startedAt !== undefined ? { startedAt } : {}), ...(durationMs !== undefined ? { durationMs } : {}),
-    ...(row.input !== null ? { input: JSON.parse(row.input) } : {}), ...(row.output !== null ? { output: JSON.parse(row.output) } : {}), ...(error ? { error } : {}),
-    ...(marks.preview ? { preview: true as const } : {}), ...(marks.confirm ? { confirm: true as const } : {}), ...(marks.path !== undefined ? { path: marks.path } : {}),
-    ...(marks.wait ? { wait: marks.wait } : {}), ...(marks.awaiting ? { awaiting: marks.awaiting } : {}), ...(marks.caught ? { caught: marks.caught } : {}),
+    run: row.run_id,
+    key: row.step_key,
+    position: Number(row.position),
+    pointer: row.pointer,
+    name: row.name,
+    iteration: JSON.parse(row.iteration),
+    state: row.state as StepRecord["state"],
+    attempt: Number(row.attempt),
+    ...(startedAt !== undefined ? { startedAt } : {}),
+    ...(durationMs !== undefined ? { durationMs } : {}),
+    ...(row.input !== null ? { input: JSON.parse(row.input) } : {}),
+    ...(row.output !== null ? { output: JSON.parse(row.output) } : {}),
+    ...(error ? { error } : {}),
+    ...(marks.preview ? { preview: true as const } : {}),
+    ...(marks.confirm ? { confirm: true as const } : {}),
+    ...(marks.path !== undefined ? { path: marks.path } : {}),
+    ...(marks.wait ? { wait: marks.wait } : {}),
+    ...(marks.awaiting ? { awaiting: marks.awaiting } : {}),
+    ...(marks.caught ? { caught: marks.caught } : {}),
   };
 };
 
 export interface ConnectionRow {
-  id: string; workspace_id: string; name: string; address: string; settings: string; secret_ref: string | null; signing_ref: string; previous_signing_ref: string | null;
-  previous_signing_until: number | string | null; enabled: number | boolean; version: number | string; created_at: number | string; changed_at: number | string; changed_by: string;
+  id: string;
+  workspace_id: string;
+  name: string;
+  address: string;
+  settings: string;
+  secret_ref: string | null;
+  signing_ref: string;
+  previous_signing_ref: string | null;
+  previous_signing_until: number | string | null;
+  enabled: number | boolean;
+  version: number | string;
+  created_at: number | string;
+  changed_at: number | string;
+  changed_by: string;
 }
-type ConnectionSettings = Pick<Connection, "description" | "proof" | "operations" | "users" | "data" | "approval" | "signedCallbacks" | "limits" | "health">;
-export const connectionColumns = "id, workspace_id, name, address, settings, secret_ref, signing_ref, previous_signing_ref, previous_signing_until, enabled, version, created_at, changed_at, changed_by";
+type ConnectionSettings = Pick<
+  Connection,
+  "description" | "proof" | "operations" | "users" | "data" | "approval" | "signedCallbacks" | "limits" | "health"
+>;
+export const connectionColumns =
+  "id, workspace_id, name, address, settings, secret_ref, signing_ref, previous_signing_ref, previous_signing_until, enabled, version, created_at, changed_at, changed_by";
 export const connectionValues = (connection: Connection) => {
   const { description, proof, operations, users, data, approval, signedCallbacks, limits, health } = connection;
-  const settings: ConnectionSettings = { ...(description !== undefined ? { description } : {}), proof, operations, users, data, approval, signedCallbacks, limits, ...(health ? { health } : {}) };
-  return [connection.id, connection.workspace, connection.name, connection.address, JSON.stringify(settings), connection.secretRef ?? null, connection.signingRef,
-    connection.previousSigningRef ?? null, connection.previousSigningUntil ?? null, connection.enabled ? 1 : 0, connection.version, connection.createdAt, connection.changedAt, connection.changedBy];
+  const settings: ConnectionSettings = {
+    ...(description !== undefined ? { description } : {}),
+    proof,
+    operations,
+    users,
+    data,
+    approval,
+    signedCallbacks,
+    limits,
+    ...(health ? { health } : {}),
+  };
+  return [
+    connection.id,
+    connection.workspace,
+    connection.name,
+    connection.address,
+    JSON.stringify(settings),
+    connection.secretRef ?? null,
+    connection.signingRef,
+    connection.previousSigningRef ?? null,
+    connection.previousSigningUntil ?? null,
+    connection.enabled ? 1 : 0,
+    connection.version,
+    connection.createdAt,
+    connection.changedAt,
+    connection.changedBy,
+  ];
 };
 export const connectionRow = (row: ConnectionRow): Connection => {
   const previousSigningUntil = number(row.previous_signing_until);
   return {
-    id: row.id, workspace: row.workspace_id, name: row.name, address: row.address, ...(JSON.parse(row.settings) as ConnectionSettings),
-    ...(row.secret_ref !== null ? { secretRef: row.secret_ref } : {}), signingRef: row.signing_ref,
-    ...(row.previous_signing_ref !== null ? { previousSigningRef: row.previous_signing_ref } : {}), ...(previousSigningUntil !== undefined ? { previousSigningUntil } : {}),
-    enabled: Boolean(row.enabled), version: Number(row.version), createdAt: Number(row.created_at), changedAt: Number(row.changed_at), changedBy: row.changed_by,
+    id: row.id,
+    workspace: row.workspace_id,
+    name: row.name,
+    address: row.address,
+    ...(JSON.parse(row.settings) as ConnectionSettings),
+    ...(row.secret_ref !== null ? { secretRef: row.secret_ref } : {}),
+    signingRef: row.signing_ref,
+    ...(row.previous_signing_ref !== null ? { previousSigningRef: row.previous_signing_ref } : {}),
+    ...(previousSigningUntil !== undefined ? { previousSigningUntil } : {}),
+    enabled: Boolean(row.enabled),
+    version: Number(row.version),
+    createdAt: Number(row.created_at),
+    changedAt: Number(row.changed_at),
+    changedBy: row.changed_by,
   };
 };
 
 export interface ApprovalRow {
-  id: string; workspace_id: string; connection_id: string; flow_id: string; scope: string; run_id: string | null; kinds: string | null; owner: string; state: string;
-  requested_at: number | string; decided_at: number | string | null; decided_by: string | null; note: string | null;
+  id: string;
+  workspace_id: string;
+  connection_id: string;
+  flow_id: string;
+  scope: string;
+  run_id: string | null;
+  kinds: string | null;
+  owner: string;
+  state: string;
+  requested_at: number | string;
+  decided_at: number | string | null;
+  decided_by: string | null;
+  note: string | null;
 }
-export const approvalColumns = "id, workspace_id, connection_id, flow_id, scope, run_id, kinds, owner, state, requested_at, decided_at, decided_by, note";
-export const approvalValues = (approval: Approval) => [approval.id, approval.workspace, approval.connection, approval.flow, approval.scope, approval.run ?? null, json(approval.kinds),
-  JSON.stringify(approval.owner), approval.state, approval.requestedAt, approval.decidedAt ?? null, json(approval.decidedBy), approval.note ?? null];
+export const approvalColumns =
+  "id, workspace_id, connection_id, flow_id, scope, run_id, kinds, owner, state, requested_at, decided_at, decided_by, note";
+export const approvalValues = (approval: Approval) => [
+  approval.id,
+  approval.workspace,
+  approval.connection,
+  approval.flow,
+  approval.scope,
+  approval.run ?? null,
+  json(approval.kinds),
+  JSON.stringify(approval.owner),
+  approval.state,
+  approval.requestedAt,
+  approval.decidedAt ?? null,
+  json(approval.decidedBy),
+  approval.note ?? null,
+];
 export const approvalRow = (row: ApprovalRow): Approval => {
   const kinds = parsed<string[]>(row.kinds);
   const decidedAt = number(row.decided_at);
   const decidedBy = parsed<Approval["decidedBy"]>(row.decided_by);
   return {
-    id: row.id, workspace: row.workspace_id, connection: row.connection_id, flow: row.flow_id, scope: row.scope, ...(row.run_id !== null ? { run: row.run_id } : {}),
-    ...(kinds ? { kinds } : {}), owner: JSON.parse(row.owner), state: row.state as Approval["state"], requestedAt: Number(row.requested_at),
-    ...(decidedAt !== undefined ? { decidedAt } : {}), ...(decidedBy ? { decidedBy } : {}), ...(row.note !== null ? { note: row.note } : {}),
+    id: row.id,
+    workspace: row.workspace_id,
+    connection: row.connection_id,
+    flow: row.flow_id,
+    scope: row.scope,
+    ...(row.run_id !== null ? { run: row.run_id } : {}),
+    ...(kinds ? { kinds } : {}),
+    owner: JSON.parse(row.owner),
+    state: row.state as Approval["state"],
+    requestedAt: Number(row.requested_at),
+    ...(decidedAt !== undefined ? { decidedAt } : {}),
+    ...(decidedBy ? { decidedBy } : {}),
+    ...(row.note !== null ? { note: row.note } : {}),
   };
 };
 
 export interface CallbackRow {
-  id: string; workspace_id: string; run_id: string; flow_id: string; step_key: string; connection_id: string; token_hash: string; state: string;
-  created_at: number | string; expires_at: number | string; settled_at: number | string | null; status: number | string; schema: string | null; body: string | null;
+  id: string;
+  workspace_id: string;
+  run_id: string;
+  flow_id: string;
+  step_key: string;
+  connection_id: string;
+  token_hash: string;
+  state: string;
+  created_at: number | string;
+  expires_at: number | string;
+  settled_at: number | string | null;
+  status: number | string;
+  schema: string | null;
+  body: string | null;
 }
-export const callbackColumns = "id, workspace_id, run_id, flow_id, step_key, connection_id, token_hash, state, created_at, expires_at, settled_at, status, schema, body";
-export const callbackValues = (wait: CallbackWait) => [wait.id, wait.workspace, wait.run, wait.flow, wait.step, wait.connection, wait.tokenHash, wait.state, wait.createdAt, wait.expiresAt,
-  wait.settledAt ?? null, wait.status, json(wait.schema), json(wait.body)];
+export const callbackColumns =
+  "id, workspace_id, run_id, flow_id, step_key, connection_id, token_hash, state, created_at, expires_at, settled_at, status, schema, body";
+export const callbackValues = (wait: CallbackWait) => [
+  wait.id,
+  wait.workspace,
+  wait.run,
+  wait.flow,
+  wait.step,
+  wait.connection,
+  wait.tokenHash,
+  wait.state,
+  wait.createdAt,
+  wait.expiresAt,
+  wait.settledAt ?? null,
+  wait.status,
+  json(wait.schema),
+  json(wait.body),
+];
 export const callbackRow = (row: CallbackRow): CallbackWait => {
   const settledAt = number(row.settled_at);
   const schema = parsed<Record<string, unknown>>(row.schema);
   return {
-    id: row.id, workspace: row.workspace_id, run: row.run_id, flow: row.flow_id, step: row.step_key, connection: row.connection_id, tokenHash: row.token_hash,
-    state: row.state as CallbackWait["state"], createdAt: Number(row.created_at), expiresAt: Number(row.expires_at), ...(settledAt !== undefined ? { settledAt } : {}),
-    status: Number(row.status), ...(schema ? { schema } : {}), ...(row.body !== null ? { body: JSON.parse(row.body) } : {}),
+    id: row.id,
+    workspace: row.workspace_id,
+    run: row.run_id,
+    flow: row.flow_id,
+    step: row.step_key,
+    connection: row.connection_id,
+    tokenHash: row.token_hash,
+    state: row.state as CallbackWait["state"],
+    createdAt: Number(row.created_at),
+    expiresAt: Number(row.expires_at),
+    ...(settledAt !== undefined ? { settledAt } : {}),
+    status: Number(row.status),
+    ...(schema ? { schema } : {}),
+    ...(row.body !== null ? { body: JSON.parse(row.body) } : {}),
   };
 };
 
@@ -681,49 +1092,134 @@ export const inboxPageSql = (page: string) => `
   ORDER BY w.created_at DESC, w.id DESC`;
 
 export interface WaitRow {
-  run_state?: string | null; flow_name?: string | null;
-  id: string; workspace_id: string; run_id: string; flow_id: string; step_key: string; kind: string; state: string; created_at: number | string; until_at: number | string;
-  event_type: string | null; details: string | null; body: string | null; settled_at: number | string | null; settled_by: string | null;
+  run_state?: string | null;
+  flow_name?: string | null;
+  id: string;
+  workspace_id: string;
+  run_id: string;
+  flow_id: string;
+  step_key: string;
+  kind: string;
+  state: string;
+  created_at: number | string;
+  until_at: number | string;
+  event_type: string | null;
+  details: string | null;
+  body: string | null;
+  settled_at: number | string | null;
+  settled_by: string | null;
 }
 type WaitDetails = Pick<RunWait, "announcement" | "filter" | "approvers" | "requirePerson" | "message" | "actor">;
-export const waitColumns = "id, workspace_id, run_id, flow_id, step_key, kind, state, created_at, until_at, event_type, details, body, settled_at, settled_by";
+export const waitColumns =
+  "id, workspace_id, run_id, flow_id, step_key, kind, state, created_at, until_at, event_type, details, body, settled_at, settled_by";
 export const waitValues = (wait: RunWait) => {
-  const details: WaitDetails = { ...(wait.announcement && { announcement: wait.announcement }), ...(wait.requirePerson && { requirePerson: true }), ...(wait.filter ? { filter: wait.filter } : {}), ...(wait.approvers ? { approvers: wait.approvers } : {}), ...(wait.message !== undefined ? { message: wait.message } : {}), ...(wait.actor ? { actor: wait.actor } : {}) };
-  return [wait.id, wait.workspace, wait.run, wait.flow, wait.step, wait.kind, wait.state, wait.createdAt, wait.until, wait.eventType ?? null,
-    Object.keys(details).length ? JSON.stringify(details) : null, json(wait.body), wait.settledAt ?? null, json(wait.settledBy)];
+  const details: WaitDetails = {
+    ...(wait.announcement && { announcement: wait.announcement }),
+    ...(wait.requirePerson && { requirePerson: true }),
+    ...(wait.filter ? { filter: wait.filter } : {}),
+    ...(wait.approvers ? { approvers: wait.approvers } : {}),
+    ...(wait.message !== undefined ? { message: wait.message } : {}),
+    ...(wait.actor ? { actor: wait.actor } : {}),
+  };
+  return [
+    wait.id,
+    wait.workspace,
+    wait.run,
+    wait.flow,
+    wait.step,
+    wait.kind,
+    wait.state,
+    wait.createdAt,
+    wait.until,
+    wait.eventType ?? null,
+    Object.keys(details).length ? JSON.stringify(details) : null,
+    json(wait.body),
+    wait.settledAt ?? null,
+    json(wait.settledBy),
+  ];
 };
 export const waitRow = (row: WaitRow): RunWait & { inbox?: { waiting: boolean; name?: string } } => {
   const details = parsed<WaitDetails>(row.details) ?? {};
   const settledAt = number(row.settled_at);
   const settledBy = parsed<RunWait["settledBy"]>(row.settled_by);
   return {
-    ...(row.run_state !== undefined ? { inbox: { waiting: row.run_state === "waiting", ...(row.flow_name != null ? { name: row.flow_name } : {}) } } : {}),
-    id: row.id, workspace: row.workspace_id, run: row.run_id, flow: row.flow_id, step: row.step_key, kind: row.kind as RunWait["kind"], state: row.state as RunWait["state"],
-    createdAt: Number(row.created_at), until: Number(row.until_at), ...(row.event_type !== null ? { eventType: row.event_type } : {}), ...details,
-    ...(row.body !== null ? { body: JSON.parse(row.body) } : {}), ...(settledAt !== undefined ? { settledAt } : {}), ...(settledBy ? { settledBy } : {}),
+    ...(row.run_state !== undefined
+      ? { inbox: { waiting: row.run_state === "waiting", ...(row.flow_name != null ? { name: row.flow_name } : {}) } }
+      : {}),
+    id: row.id,
+    workspace: row.workspace_id,
+    run: row.run_id,
+    flow: row.flow_id,
+    step: row.step_key,
+    kind: row.kind as RunWait["kind"],
+    state: row.state as RunWait["state"],
+    createdAt: Number(row.created_at),
+    until: Number(row.until_at),
+    ...(row.event_type !== null ? { eventType: row.event_type } : {}),
+    ...details,
+    ...(row.body !== null ? { body: JSON.parse(row.body) } : {}),
+    ...(settledAt !== undefined ? { settledAt } : {}),
+    ...(settledBy ? { settledBy } : {}),
   };
 };
 
 export interface WatchRow {
-  workspace_id: string; flow_id: string; revision: number | string; file_id: string; target: string; seen: number | string; added: number | string;
-  armed_at: number | string; checked_at: number | string; version: number | string;
+  workspace_id: string;
+  flow_id: string;
+  revision: number | string;
+  file_id: string;
+  target: string;
+  seen: number | string;
+  added: number | string;
+  armed_at: number | string;
+  checked_at: number | string;
+  version: number | string;
 }
-export const watchColumns = "workspace_id, flow_id, revision, file_id, target, seen, added, armed_at, checked_at, version";
-export const watchValues = (watch: TableWatch) =>
-  [watch.workspace, watch.flow, watch.revision, watch.file, JSON.stringify(watch.target), watch.seen, watch.added, watch.armedAt, watch.checkedAt, watch.version];
+export const watchColumns =
+  "workspace_id, flow_id, revision, file_id, target, seen, added, armed_at, checked_at, version";
+export const watchValues = (watch: TableWatch) => [
+  watch.workspace,
+  watch.flow,
+  watch.revision,
+  watch.file,
+  JSON.stringify(watch.target),
+  watch.seen,
+  watch.added,
+  watch.armedAt,
+  watch.checkedAt,
+  watch.version,
+];
 export const watchRow = (row: WatchRow): TableWatch => ({
-  workspace: row.workspace_id, flow: row.flow_id, revision: Number(row.revision), file: row.file_id, target: JSON.parse(row.target) as TableWatch["target"],
-  seen: Number(row.seen), added: Number(row.added), armedAt: Number(row.armed_at), checkedAt: Number(row.checked_at), version: Number(row.version),
+  workspace: row.workspace_id,
+  flow: row.flow_id,
+  revision: Number(row.revision),
+  file: row.file_id,
+  target: JSON.parse(row.target) as TableWatch["target"],
+  seen: Number(row.seen),
+  added: Number(row.added),
+  armedAt: Number(row.armed_at),
+  checkedAt: Number(row.checked_at),
+  version: Number(row.version),
 });
 
-export interface AgentWatchRow { workspace_id: string; flow_id: string; armed: number | boolean; version: number | string; body: string }
+export interface AgentWatchRow {
+  workspace_id: string;
+  flow_id: string;
+  armed: number | boolean;
+  version: number | string;
+  body: string;
+}
 export const agentWatchColumns = "workspace_id, flow_id, armed, version, body";
 export const agentWatchValues = (watch: AgentWatch) => {
   const { workspace: _workspace, flow: _flow, armed: _armed, version: _version, ...body } = watch;
   return [watch.workspace, watch.flow, watch.armed ? 1 : 0, watch.version, JSON.stringify(body)];
 };
 export const agentWatchRow = (row: AgentWatchRow): AgentWatch => ({
-  workspace: row.workspace_id, flow: row.flow_id, armed: Boolean(Number(row.armed)), version: Number(row.version), ...JSON.parse(row.body) as Omit<AgentWatch, "workspace" | "flow" | "armed" | "version">,
+  workspace: row.workspace_id,
+  flow: row.flow_id,
+  armed: Boolean(Number(row.armed)),
+  version: Number(row.version),
+  ...(JSON.parse(row.body) as Omit<AgentWatch, "workspace" | "flow" | "armed" | "version">),
 });
 
 function stripNulls<T extends Record<string, unknown>>(value: T): T {
@@ -734,28 +1230,76 @@ function stripNulls<T extends Record<string, unknown>>(value: T): T {
   return out as T;
 }
 
-export interface ConnectorRow { workspace_id: string; id: string; name: string; version: number | string; body: string }
+export interface ConnectorRow {
+  workspace_id: string;
+  id: string;
+  name: string;
+  version: number | string;
+  body: string;
+}
 export const connectorColumns = "workspace_id, id, name, version, body";
 export const connectorValues = (connector: Connector) => {
   const { workspace: _workspace, id: _id, name: _name, version: _version, ...body } = connector;
   return [connector.workspace, connector.id, connector.name, connector.version, JSON.stringify(body)];
 };
 export function connectorRow(row: ConnectorRow): Connector {
-  const body = stripNulls(JSON.parse(row.body) as Record<string, unknown>) as Omit<Connector, "workspace" | "id" | "name" | "version">;
+  const body = stripNulls(JSON.parse(row.body) as Record<string, unknown>) as Omit<
+    Connector,
+    "workspace" | "id" | "name" | "version"
+  >;
   // Both databases can still hold MCP connectors written before agent discovery added kind and places.
-  return { ...body, workspace: row.workspace_id, id: row.id, name: row.name, version: Number(row.version),
-    kind: body.kind ?? "mcp", audience: { ...body.audience, places: body.audience.places ?? [] } };
+  return {
+    ...body,
+    workspace: row.workspace_id,
+    id: row.id,
+    name: row.name,
+    version: Number(row.version),
+    kind: body.kind ?? "mcp",
+    audience: { ...body.audience, places: body.audience.places ?? [] },
+  };
 }
 
-export interface ConnectorLinkRow { workspace_id: string; id: string; connector_id: string; person_id: string | null; state_hash: string | null; changed_at: number | string; version: number | string; body: string }
+export interface ConnectorLinkRow {
+  workspace_id: string;
+  id: string;
+  connector_id: string;
+  person_id: string | null;
+  state_hash: string | null;
+  changed_at: number | string;
+  version: number | string;
+  body: string;
+}
 export const connectorLinkColumns = "workspace_id, id, connector_id, person_id, state_hash, changed_at, version, body";
 export const connectorLinkValues = (link: ConnectorLink) => {
-  const { workspace: _workspace, id: _id, connector: _connector, changedAt: _changed, version: _version, ...body } = link;
-  return [link.workspace, link.id, link.connector, link.person?.id ?? null, link.pending?.stateHash ?? null, link.changedAt, link.version, JSON.stringify(body)];
+  const {
+    workspace: _workspace,
+    id: _id,
+    connector: _connector,
+    changedAt: _changed,
+    version: _version,
+    ...body
+  } = link;
+  return [
+    link.workspace,
+    link.id,
+    link.connector,
+    link.person?.id ?? null,
+    link.pending?.stateHash ?? null,
+    link.changedAt,
+    link.version,
+    JSON.stringify(body),
+  ];
 };
 export const connectorLinkRow = (row: ConnectorLinkRow): ConnectorLink => ({
-  workspace: row.workspace_id, id: row.id, connector: row.connector_id, changedAt: Number(row.changed_at), version: Number(row.version),
-  ...stripNulls(JSON.parse(row.body) as Record<string, unknown>) as Omit<ConnectorLink, "workspace" | "id" | "connector" | "changedAt" | "version">,
+  workspace: row.workspace_id,
+  id: row.id,
+  connector: row.connector_id,
+  changedAt: Number(row.changed_at),
+  version: Number(row.version),
+  ...(stripNulls(JSON.parse(row.body) as Record<string, unknown>) as Omit<
+    ConnectorLink,
+    "workspace" | "id" | "connector" | "changedAt" | "version"
+  >),
 });
 
 export interface ConnectionUsageDbRow {

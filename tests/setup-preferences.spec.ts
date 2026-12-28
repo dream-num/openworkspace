@@ -1,9 +1,11 @@
-import { expect, test } from "@playwright/test";
 import type { AgentRule } from "@open-workspace/copilot-contracts";
 import type { SkillView } from "@open-workspace/core/skills";
+import { expect, test } from "@playwright/test";
 import { freshServer, makeAdministrator, openAgentSetup } from "./support/first-run";
 
-test("SUT-05: working independently and using a skill require the person's choice, within organization limits", async ({ page }) => {
+test("SUT-05: working independently and using a skill require the person's choice, within organization limits", async ({
+  page,
+}) => {
   test.setTimeout(90_000);
   const server = await freshServer();
   try {
@@ -15,7 +17,10 @@ test("SUT-05: working independently and using a skill require the person's choic
     await expect(page.getByRole("button", { name: "Skip AI setup for now" })).toBeVisible();
     await expect(agentStep).toHaveCount(0);
     const request = async <T>(id: string, data = {}): Promise<T> => {
-      const answer = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, { data, headers: { origin: server.origin } });
+      const answer = await page.request.post(`${server.origin}/workspace-api/capabilities/${id}`, {
+        data,
+        headers: { origin: server.origin },
+      });
       expect(answer.ok(), `${id}: ${await answer.text()}`).toBe(true);
       return answer.json();
     };
@@ -28,7 +33,8 @@ test("SUT-05: working independently and using a skill require the person's choic
     });
     await page.reload();
 
-    const personalRule = async () => (await request<AgentRule[]>("copilot.policy.get")).find(rule => rule.key === "copilot.agentProactive")!;
+    const personalRule = async () =>
+      (await request<AgentRule[]>("copilot.policy.get")).find((rule) => rule.key === "copilot.agentProactive")!;
     const made = () => request<SkillView[]>("copilot.skill.list");
 
     // 1. Organization AI safety boundaries live in Step O4 (Features): preview without saving, then defer leaves server untouched.
@@ -70,7 +76,12 @@ test("SUT-05: working independently and using a skill require the person's choic
     await expect(boundaries).toBeVisible();
     await orgAutonomy.selectOption("suggest");
     await expect(boundaries.getByRole("status")).toContainText("Suggest only");
-    await request("admin.setting.change", { key: "copilot.agentAutonomy", value: "forMe", expectedVersion: 0, lock: "Pilot team" });
+    await request("admin.setting.change", {
+      key: "copilot.agentAutonomy",
+      value: "forMe",
+      expectedVersion: 0,
+      lock: "Pilot team",
+    });
     await page.getByRole("button", { name: /^Turn on \d+ features?$/ }).click();
     await expect(page.getByRole("alert")).toBeVisible();
     await expect(boundaries).toContainText("Pilot team");
@@ -88,11 +99,15 @@ test("SUT-05: working independently and using a skill require the person's choic
     await expect(toggle).toBeVisible();
 
     // The server has committed the file when the browser loses the first response; clicking again recovers idempotently.
-    await page.route("**/workspace-api/capabilities/copilot.skill.create", async route => {
-      const answer = await route.fetch();
-      expect(answer.ok()).toBe(true);
-      await route.abort();
-    }, { times: 1 });
+    await page.route(
+      "**/workspace-api/capabilities/copilot.skill.create",
+      async (route) => {
+        const answer = await route.fetch();
+        expect(answer.ok()).toBe(true);
+        await route.abort();
+      },
+      { times: 1 },
+    );
     await toggle.click();
     await expect.poll(async () => (await made()).length).toBe(1);
     await expect(toggle).toBeEnabled();
@@ -107,6 +122,10 @@ test("SUT-05: working independently and using a skill require the person's choic
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(preferences).toBeVisible();
     expect(await page.evaluate(() => document.scrollingElement!.scrollWidth)).toBeLessThanOrEqual(390);
-    await test.info().attach("first-run-agent-preferences", { body: await preferences.screenshot(), contentType: "image/png" });
-  } finally { await server.stop(); }
+    await test
+      .info()
+      .attach("first-run-agent-preferences", { body: await preferences.screenshot(), contentType: "image/png" });
+  } finally {
+    await server.stop();
+  }
 });

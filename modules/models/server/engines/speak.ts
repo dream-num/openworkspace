@@ -1,8 +1,9 @@
 import { createOpenAI } from "@ai-sdk/openai";
-import { experimental_generateSpeech as generateSpeech } from "ai";
 import type { SpokenFormat } from "@open-workspace/server-core/models";
+import { experimental_generateSpeech as generateSpeech } from "ai";
 import { httpFailure } from "../providers/failures.ts";
-import { failureOf, ProviderFailure, type Endpoint } from "../providers/index.ts";
+import { failureOf, ProviderFailure } from "../providers/index.ts";
+import type { Endpoint } from "../providers/index.ts";
 import { pcmOf, resampler, wavOf } from "./audio.ts";
 
 /*
@@ -97,7 +98,7 @@ async function googleGenerateAudio(
     await response.body?.cancel().catch(() => undefined);
     throw httpFailure(response);
   }
-  const body = await response.json() as {
+  const body = (await response.json()) as {
     candidates?: Array<{
       content?: {
         parts?: Array<{
@@ -130,7 +131,9 @@ async function* geminiPcm(response: Response, signal: AbortSignal): AsyncGenerat
     throw invalid();
   }
   const reader = response.body.getReader();
-  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  const cancel = () => {
+    void reader.cancel().catch(() => undefined);
+  };
   signal.addEventListener("abort", cancel, { once: true });
   const decoder = new TextDecoder();
   let buffer = "";
@@ -152,8 +155,12 @@ async function* geminiPcm(response: Response, signal: AbortSignal): AsyncGenerat
           break;
         }
         scan = 0;
-        const data = buffer.slice(0, boundary.index).split(/\r?\n/).filter(line => line.startsWith("data:"))
-          .map(line => line.slice(5).trimStart()).join("\n");
+        const data = buffer
+          .slice(0, boundary.index)
+          .split(/\r?\n/)
+          .filter((line) => line.startsWith("data:"))
+          .map((line) => line.slice(5).trimStart())
+          .join("\n");
         buffer = buffer.slice(boundary.index + boundary[0].length);
         if (!data) continue;
         if (data === "[DONE]" && received) return;
@@ -182,16 +189,24 @@ async function* geminiPcm(response: Response, signal: AbortSignal): AsyncGenerat
   }
 }
 
-async function googleStream(endpoint: Endpoint, request: SynthesisStreamRequest, send: typeof fetch): Promise<SynthesisStreamResult | undefined> {
+async function googleStream(
+  endpoint: Endpoint,
+  request: SynthesisStreamRequest,
+  send: typeof fetch,
+): Promise<SynthesisStreamResult | undefined> {
   const model = request.model.replace(/^models\//, "");
   if (!/^gemini-3\.8-flash(?:-lite)?-tts$/.test(model)) return;
   let response: Response;
   try {
     response = await send(`${trimmed(endpoint.address)}/interactions`, {
-      method: "POST", redirect: "error", signal: request.signal,
+      method: "POST",
+      redirect: "error",
+      signal: request.signal,
       headers: { "content-type": "application/json", "x-goog-api-key": endpoint.key ?? "" },
       body: JSON.stringify({
-        model, stream: true, store: false,
+        model,
+        stream: true,
+        store: false,
         input: [{ type: "user_input", content: [{ type: "text", text: request.text }] }],
         response_format: { type: "audio" },
         generation_config: { speech_config: [{ voice: request.voice ?? "Zephyr" }] },
@@ -209,11 +224,19 @@ async function googleStream(endpoint: Endpoint, request: SynthesisStreamRequest,
   return { format: "pcm", sampleRate: OPENAI_PCM_RATE, audio: geminiPcm(response, request.signal) };
 }
 
-export function synthesisEngineFor(endpoint: Endpoint, send: typeof fetch = endpoint.transport?.send ?? fetch): SynthesisEngine {
+export function synthesisEngineFor(
+  endpoint: Endpoint,
+  send: typeof fetch = endpoint.transport?.send ?? fetch,
+): SynthesisEngine {
   const google = endpoint.family === "google";
   const speaks = endpoint.family === "openai" || endpoint.family === "openai-compatible" || google;
-  const isGeminiTts = (model: string) => endpoint.preset === "openrouter" && /^google\/gemini-.*-tts(?:[-:]|$)/.test(model);
-  const unsupported = () => new ProviderFailure("refused", "This kind of connection offers no speech synthesis the workspace can call: use an OpenAI, Google Gemini, or OpenAI-compatible one.");
+  const isGeminiTts = (model: string) =>
+    endpoint.preset === "openrouter" && /^google\/gemini-.*-tts(?:[-:]|$)/.test(model);
+  const unsupported = () =>
+    new ProviderFailure(
+      "refused",
+      "This kind of connection offers no speech synthesis the workspace can call: use an OpenAI, Google Gemini, or OpenAI-compatible one.",
+    );
   const localVoice = (model: string) => speaks && !google && model === "sherpa-melo-tts";
   const engine: SynthesisEngine = {
     async speak(request) {
@@ -232,11 +255,19 @@ export function synthesisEngineFor(endpoint: Endpoint, send: typeof fetch = endp
         // OpenRouter's Gemini speech models offer PCM and WAV. WAV carries the header a browser needs.
         const gemini = isGeminiTts(request.model);
         const answer = await generateSpeech({
-          model: createOpenAI({ fetch: send, baseURL: trimmed(endpoint.address), apiKey: endpoint.key ?? "" }).speech(request.model),
-          text: request.text, voice: request.voice ?? (gemini ? "Zephyr" : "alloy"), outputFormat: gemini ? "wav" : "mp3",
-          maxRetries: 0, abortSignal: request.signal,
+          model: createOpenAI({ fetch: send, baseURL: trimmed(endpoint.address), apiKey: endpoint.key ?? "" }).speech(
+            request.model,
+          ),
+          text: request.text,
+          voice: request.voice ?? (gemini ? "Zephyr" : "alloy"),
+          outputFormat: gemini ? "wav" : "mp3",
+          maxRetries: 0,
+          abortSignal: request.signal,
         });
-        return { bytes: answer.audio.uint8Array, mediaType: answer.audio.mediaType || (gemini ? "audio/wav" : "audio/mpeg") };
+        return {
+          bytes: answer.audio.uint8Array,
+          mediaType: answer.audio.mediaType || (gemini ? "audio/wav" : "audio/mpeg"),
+        };
       } catch (error) {
         throw failureOf(error, request.signal);
       }
@@ -246,7 +277,10 @@ export function synthesisEngineFor(endpoint: Endpoint, send: typeof fetch = endp
       if (!speaks) throw unsupported();
       if (google) {
         if (!request.formats.includes("pcm")) {
-          throw new ProviderFailure("refused", `This model does not speak in any of the requested formats (${request.formats.join(", ")}).`);
+          throw new ProviderFailure(
+            "refused",
+            `This model does not speak in any of the requested formats (${request.formats.join(", ")}).`,
+          );
         }
         const streamed = await googleStream(endpoint, request, send);
         if (streamed) return streamed;
@@ -261,14 +295,24 @@ export function synthesisEngineFor(endpoint: Endpoint, send: typeof fetch = endp
       const rawPcm = endpoint.preset === "openrouter" || localVoice(request.model);
       const offered: readonly SpokenFormat[] = rawPcm ? ["pcm"] : ["opus", "pcm"];
       const format = request.formats.find((entry) => offered.includes(entry));
-      if (!format) throw new ProviderFailure("refused", `This model does not speak in any of the requested formats (${request.formats.join(", ")}).`);
+      if (!format)
+        throw new ProviderFailure(
+          "refused",
+          `This model does not speak in any of the requested formats (${request.formats.join(", ")}).`,
+        );
       let response: Response;
       try {
         response = await send(`${trimmed(endpoint.address)}/audio/speech`, {
           method: "POST",
-          headers: { "content-type": "application/json", ...(endpoint.key ? { authorization: `Bearer ${endpoint.key}` } : {}) },
+          headers: {
+            "content-type": "application/json",
+            ...(endpoint.key ? { authorization: `Bearer ${endpoint.key}` } : {}),
+          },
           body: JSON.stringify({
-            model: request.model, input: request.text, voice: request.voice ?? (gemini ? "Zephyr" : "alloy"), response_format: format,
+            model: request.model,
+            input: request.text,
+            voice: request.voice ?? (gemini ? "Zephyr" : "alloy"),
+            response_format: format,
             ...(request.language ? { language: request.language } : {}),
           }),
           signal: request.signal,
@@ -297,7 +341,9 @@ export function synthesisEngineFor(endpoint: Endpoint, send: typeof fetch = endp
           return;
         }
         const reader = response.body.getReader();
-        const abort = () => { void reader.cancel().catch(() => undefined); };
+        const abort = () => {
+          void reader.cancel().catch(() => undefined);
+        };
         request.signal.addEventListener("abort", abort, { once: true });
         try {
           for (;;) {

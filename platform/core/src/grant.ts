@@ -3,7 +3,7 @@ import type { CapabilityAct } from "./capability.ts";
 
 export const authorizationDetailType = "open_workspace_grant";
 export const grantDurations = ["once", "P1D", "P7D", "P30D", "P90D", "until_revoked"] as const;
-export type GrantDuration = typeof grantDurations[number];
+export type GrantDuration = (typeof grantDurations)[number];
 
 /**
  * How long a person may trust a terminal, chosen when they confirm its device sign-in (requirements-agent-permissions.md,
@@ -11,12 +11,17 @@ export type GrantDuration = typeof grantDurations[number];
  * calls through that grant; a rule that forbids still forbids. The organization sets the default and the longest.
  */
 export const trustDurations = ["PT1H", "PT8H", "P1D", "P7D"] as const;
-export type TrustDuration = typeof trustDurations[number];
+export type TrustDuration = (typeof trustDurations)[number];
 const HOUR = 60 * 60 * 1000;
-export const trustDurationMs: Record<TrustDuration, number> = { PT1H: HOUR, PT8H: 8 * HOUR, P1D: 24 * HOUR, P7D: 7 * 24 * HOUR };
+export const trustDurationMs: Record<TrustDuration, number> = {
+  PT1H: HOUR,
+  PT8H: 8 * HOUR,
+  P1D: 24 * HOUR,
+  P7D: 7 * 24 * HOUR,
+};
 /** The organization's longest trust: one of the durations, or `off`, which offers none and ends every trust at its next call. */
 export const trustMaximums = ["off", ...trustDurations] as const;
-export type TrustMaximum = typeof trustMaximums[number];
+export type TrustMaximum = (typeof trustMaximums)[number];
 
 // Grants pair an act with a resource kind (AGP-021, AGP-025). Reuse the same act across kinds.
 export const grantActs = [
@@ -96,7 +101,7 @@ export const grantActs = [
   "translate", // Translate a message or document into another language.
   "undo", // Reverse a recorded act through its declared undo operation.
 ] as const;
-export type GrantAct = typeof grantActs[number];
+export type GrantAct = (typeof grantActs)[number];
 
 // A boolean says whether the resource is stored. The "fixture" marker denotes a stored kind reserved for tests.
 const resourceKindFlags = {
@@ -312,7 +317,7 @@ export type GrantResourceKind = keyof typeof resourceKindFlags;
 export const grantResourceKinds = Object.keys(resourceKindFlags) as readonly GrantResourceKind[];
 
 export function isGrantAct(value: string): value is GrantAct {
-  return grantActs.some(act => act === value);
+  return grantActs.some((act) => act === value);
 }
 
 export function isGrantResourceKind(value: string): value is GrantResourceKind {
@@ -369,14 +374,40 @@ const resource = { type: "object", additionalProperties: false, required: ["kind
 const audience = { anyOf: [{ const: "organization" }, names] };
 const time = { type: "integer", minimum: 0 };
 export const grantItemSchema = {
-  type: "object", additionalProperties: false, required: ["id", "grant", "acts", "resource", "confirm", "source", "grantedBy", "createdAt"],
-  properties: { id, grant: id, acts: names, resource, audience, expiresAt: time, confirm: { type: "boolean" },
-    source: { enum: ["consent", "administrator", "policy"] }, grantedBy: id, createdAt: time, usedAt: time, revokedAt: time },
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "grant", "acts", "resource", "confirm", "source", "grantedBy", "createdAt"],
+  properties: {
+    id,
+    grant: id,
+    acts: names,
+    resource,
+    audience,
+    expiresAt: time,
+    confirm: { type: "boolean" },
+    source: { enum: ["consent", "administrator", "policy"] },
+    grantedBy: id,
+    createdAt: time,
+    usedAt: time,
+    revokedAt: time,
+  },
 };
 export const authorizationDetailsSchema = {
-  type: "array", minItems: 1, uniqueItems: true, items: {
-    type: "object", additionalProperties: false, required: ["type", "actions", "resource"],
-    properties: { type: { const: authorizationDetailType }, actions: names, locations: names, resource, audience, duration: { enum: grantDurations } },
+  type: "array",
+  minItems: 1,
+  uniqueItems: true,
+  items: {
+    type: "object",
+    additionalProperties: false,
+    required: ["type", "actions", "resource"],
+    properties: {
+      type: { const: authorizationDetailType },
+      actions: names,
+      locations: names,
+      resource,
+      audience,
+      duration: { enum: grantDurations },
+    },
   },
 };
 const validate = new Ajv().compile<AuthorizationDetail[]>(authorizationDetailsSchema);
@@ -390,21 +421,40 @@ export function validAuthorizationDetails(value: unknown): value is Authorizatio
  * details. It is an item like any other, so it is listed, ends and is taken back; no request may name it.
  */
 export const everything = "*";
-export const scopeWideDetail: AuthorizationDetail = { type: authorizationDetailType, actions: [everything], resource: { kind: everything } };
-export const isScopeWide = (item: Pick<GrantItem, "acts" | "resource">) => item.resource.kind === everything && item.resource.id === undefined;
+export const scopeWideDetail: AuthorizationDetail = {
+  type: authorizationDetailType,
+  actions: [everything],
+  resource: { kind: everything },
+};
+export const isScopeWide = (item: Pick<GrantItem, "acts" | "resource">) =>
+  item.resource.kind === everything && item.resource.id === undefined;
 /** Whether an item allows the act on the kind. The scope-wide item allows each; its scopes still bound it. */
 export const itemAllows = (item: Pick<GrantItem, "acts" | "resource">, act: string, kind: string) =>
-  isScopeWide(item) ? item.acts.includes(everything) || item.acts.includes(act) : item.resource.kind === kind && item.acts.includes(act);
+  isScopeWide(item)
+    ? item.acts.includes(everything) || item.acts.includes(act)
+    : item.resource.kind === kind && item.acts.includes(act);
 
 export function grantEnd(duration: GrantDuration, now: () => number): number | undefined {
   if (duration === "once" || duration === "until_revoked") return undefined;
   return now() + Number(duration.slice(1, -1)) * 86_400_000;
 }
 
-export function approvedGrantItem(detail: AuthorizationDetail, duration: GrantDuration,
-  identity: Pick<GrantItem, "id" | "grant" | "grantedBy">, now: () => number): GrantItem {
+export function approvedGrantItem(
+  detail: AuthorizationDetail,
+  duration: GrantDuration,
+  identity: Pick<GrantItem, "id" | "grant" | "grantedBy">,
+  now: () => number,
+): GrantItem {
   const createdAt = now();
   const expiresAt = grantEnd(duration, () => createdAt);
-  return { ...identity, acts: [...detail.actions], resource: { ...detail.resource }, ...(detail.audience ? { audience: detail.audience } : {}),
-    ...(expiresAt === undefined ? {} : { expiresAt }), confirm: false, source: "consent", createdAt };
+  return {
+    ...identity,
+    acts: [...detail.actions],
+    resource: { ...detail.resource },
+    ...(detail.audience ? { audience: detail.audience } : {}),
+    ...(expiresAt === undefined ? {} : { expiresAt }),
+    confirm: false,
+    source: "consent",
+    createdAt,
+  };
 }

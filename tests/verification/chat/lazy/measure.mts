@@ -56,13 +56,19 @@ try {
   const lazy = [...new Set(loaded.slice(1))];
   assert.deepEqual(lazy, ["/" + chatChunk.file]);
   const footprint = (path) => ({ path, bytes: bytes(path), gzipBytes: gzipBytes(path) });
-  console.log(JSON.stringify({
-    initial: footprint(entryPath),
-    lazy: lazy.map(footprint),
-    lazyFiles: lazy.length,
-    lazyGzipBytes: lazy.reduce((sum, path) => sum + gzipBytes(path), 0),
-    unusedAssets: [...site.keys()].filter((path) => path !== "/" && !loaded.includes(path)).map(footprint),
-  }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        initial: footprint(entryPath),
+        lazy: lazy.map(footprint),
+        lazyFiles: lazy.length,
+        lazyGzipBytes: lazy.reduce((sum, path) => sum + gzipBytes(path), 0),
+        unusedAssets: [...site.keys()].filter((path) => path !== "/" && !loaded.includes(path)).map(footprint),
+      },
+      null,
+      2,
+    ),
+  );
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.close(resolve));

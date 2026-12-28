@@ -1,6 +1,7 @@
 import type { PlatformCredentials, PlatformDelivery } from "@open-workspace/core/chat-platform";
 
-export const record = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+export const record = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 export const id = (value: unknown): value is string => typeof value === "string" && value.trim().length > 0;
 
 /** A credential the installation has, or nothing while it was not entered. */

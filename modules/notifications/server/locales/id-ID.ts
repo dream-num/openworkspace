@@ -1,6 +1,7 @@
 export default {
   "notifications.digest.account": "{count, plural, other {# item informasi atau yang diciutkan dikumpulkan}}.",
-  "notifications.notice.delivery.upgrade": "Pengiriman dihentikan setelah peningkatan karena daftar penerima semula tidak dapat diverifikasi. Periksa siapa yang sudah menerima pengumuman sebelum mengirim ulang.",
+  "notifications.notice.delivery.upgrade":
+    "Pengiriman dihentikan setelah peningkatan karena daftar penerima semula tidak dapat diverifikasi. Periksa siapa yang sudah menerima pengumuman sebelum mengirim ulang.",
   "notifications.notice.delivery.audience": "Penerima berubah. Tinjau kembali pengumuman.",
   "notifications.notice.delivery.author": "Penulis tidak lagi dapat mengirim pengumuman.",
   "notifications.notice.delivery.cancelled": "Pengiriman dibatalkan.",
@@ -11,8 +12,10 @@ export default {
   "notifications.call.missed": "Panggilan tak terjawab dari {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} menelepon Anda",
-  "notifications.chat.title": "{reason, select, direct {{actor} mengirimi Anda pesan} mention {{actor} menyebut Anda di chat} thread {{actor} membalas rangkaian pesan yang Anda ikuti} other {{actor} memposting pesan}}",
-  "notifications.chat.unnamed": "{reason, select, direct {Pesan langsung baru} mention {Anda disebut di chat} thread {Balasan baru di rangkaian pesan yang Anda ikuti} other {Pesan baru di chat}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor} mengirimi Anda pesan} mention {{actor} menyebut Anda di chat} thread {{actor} membalas rangkaian pesan yang Anda ikuti} other {{actor} memposting pesan}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {Pesan langsung baru} mention {Anda disebut di chat} thread {Balasan baru di rangkaian pesan yang Anda ikuti} other {Pesan baru di chat}}",
   "notifications.commentAdded": "{actor} menambahkan komentar ke file yang Anda ikuti",
   "notifications.commentReply": "{actor} membalas komentar Anda",
   "notifications.delegateNeedsAccess": "Pilih rekan kerja yang berwenang menangani item ini.",
@@ -21,24 +24,32 @@ export default {
   "notifications.documentEdited": "{actor} mengedit file yang Anda ikuti",
   "notifications.fileShared": "{actor} membagikan file atau folder kepada Anda",
   "notifications.labelCount": "{label} ({count, number})",
-  "notifications.mail.footer": "Anda menerima email ini sesuai dengan pengaturan ruang kerja. Ubah preferensi di bagian Notifikasi.",
+  "notifications.mail.footer":
+    "Anda menerima email ini sesuai dengan pengaturan ruang kerja. Ubah preferensi di bagian Notifikasi.",
   "notifications.mail.open": "Buka: {link}",
-  "notifications.mention.hidden": "Anda belum dapat membuka konten yang menyebut Anda. Minta {actor} untuk membagikannya.",
-  "notifications.mention.title": "{where, select, comment {{actor} menyebut Anda dalam komentar} message {{actor} menyebut Anda dalam pesan} todo {{actor} menyebut Anda dalam tugas} other {{actor} menyebut Anda}}",
+  "notifications.mention.hidden":
+    "Anda belum dapat membuka konten yang menyebut Anda. Minta {actor} untuk membagikannya.",
+  "notifications.mention.title":
+    "{where, select, comment {{actor} menyebut Anda dalam komentar} message {{actor} menyebut Anda dalam pesan} todo {{actor} menyebut Anda dalam tugas} other {{actor} menyebut Anda}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}: {title}",
-  "notifications.outbound.problem.address": "Alamat pengirim belum ada. Verifikasi domain organisasi atau atur alamat pengirim.",
+  "notifications.outbound.problem.address":
+    "Alamat pengirim belum ada. Verifikasi domain organisasi atau atur alamat pengirim.",
   "notifications.outbound.problem.host": "Host relai SMTP belum diatur.",
   "notifications.outbound.problem.notReady": "Server email organisasi belum siap.",
   "notifications.outbound.problem.off": "Cara pengiriman belum dipilih. Pilih server email organisasi atau relai SMTP.",
   "notifications.outbound.problem.password": "Sandi relai SMTP belum diatur.",
   "notifications.outbound.problem.tls": "Tanpa TLS hanya relai lokal yang dapat diakses. Pilih STARTTLS atau TLS.",
-  "notifications.outbound.problem.unavailable": "Belum ada aplikasi yang menyediakan server email organisasi. Pilih relai SMTP.",
+  "notifications.outbound.problem.unavailable":
+    "Belum ada aplikasi yang menyediakan server email organisasi. Pilih relai SMTP.",
   "notifications.outbound.test.subject": "Pesan uji coba dari {organization}",
-  "notifications.outbound.test.text": "Pesan ini menguji pengiriman email dari ruang kerja {organization}. Pesan dikirim dari {from} {route, select, server {melalui server email milik organisasi} other {melalui relai SMTP {host}}}.\n\nJika Anda menerimanya, undangan, email notifikasi, dan pengumuman akan dikirim dengan cara yang sama. Anda tidak perlu melakukan apa pun lagi.",
+  "notifications.outbound.test.text":
+    "Pesan ini menguji pengiriman email dari ruang kerja {organization}. Pesan dikirim dari {from} {route, select, server {melalui server email milik organisasi} other {melalui relai SMTP {host}}}.\n\nJika Anda menerimanya, undangan, email notifikasi, dan pengumuman akan dikirim dengan cara yang sama. Anda tidak perlu melakukan apa pun lagi.",
   "notifications.request.about": "{text}",
-  "notifications.request.asked": "{kind, select, confirmation {{who} meminta Anda mengonfirmasi tindakan} access {{named, select, yes {{who} meminta akses ke {name}} other {{who} meminta akses ke file}}} grant {{who} meminta izin kepada Anda} exception {{who} meminta pengecualian terhadap aturan} other {{who} meminta keputusan Anda}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {Sekarang Anda memiliki akses ke {name}} other {Permintaan akses Anda disetujui}}} other {Permintaan Anda disetujui}}} declined {Permintaan Anda ditolak} lapsed {Permintaan Anda kedaluwarsa karena tidak ada keputusan tepat waktu} cancelled {Permintaan Anda ditarik kembali} other {Permintaan Anda berakhir}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} meminta Anda mengonfirmasi tindakan} access {{named, select, yes {{who} meminta akses ke {name}} other {{who} meminta akses ke file}}} grant {{who} meminta izin kepada Anda} exception {{who} meminta pengecualian terhadap aturan} other {{who} meminta keputusan Anda}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {Sekarang Anda memiliki akses ke {name}} other {Permintaan akses Anda disetujui}}} other {Permintaan Anda disetujui}}} declined {Permintaan Anda ditolak} lapsed {Permintaan Anda kedaluwarsa karena tidak ada keputusan tepat waktu} cancelled {Permintaan Anda ditarik kembali} other {Permintaan Anda berakhir}}",
   "notifications.request.reason": "Alasan: {text}",
   "notifications.someone": "Seseorang",
   "notifications.test.body": "Dikirim pukul {time}. Jika notifikasi ini muncul, perangkat sudah siap.",

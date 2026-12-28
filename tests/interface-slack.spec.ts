@@ -1,6 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { colors } from "./support/contrast";
 import { offerCapabilities, offerMailbox, openDriveDocument, saved, startEmpty, tool } from "./support/workspace";
 
@@ -23,12 +24,16 @@ async function snap(page: Page, name: string) {
 test.describe("U9: Slack interface pack", () => {
   test.beforeEach(startEmpty);
 
-  test("boots Slack with zero Google font/CSS/JS downloads and renders S1/S3/S4 templates cleanly", async ({ page }) => {
+  test("boots Slack with zero Google font/CSS/JS downloads and renders S1/S3/S4 templates cleanly", async ({
+    page,
+  }) => {
     test.slow();
     // Exercise the full default rail. Slack fills a missing Mail slot with an overflow app.
     await offerMailbox(page);
     const requests: string[] = [];
-    page.on("request", (req) => { requests.push(req.url()); });
+    page.on("request", (req) => {
+      requests.push(req.url());
+    });
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/?pack=slack#/files");
@@ -38,7 +43,9 @@ test.describe("U9: Slack interface pack", () => {
 
     // AC10: zero Google font downloads on Slack (0 KB webfont overhead)
     const googleFontRequests = requests.filter((url) => /google-sans|roboto|dm-sans|\.woff2/i.test(url));
-    expect(googleFontRequests, `Unexpected font requests under Slack pack: ${googleFontRequests.join(", ")}`).toEqual([]);
+    expect(googleFontRequests, `Unexpected font requests under Slack pack: ${googleFontRequests.join(", ")}`).toEqual(
+      [],
+    );
 
     // Verify 40px top bar, 70px rail, 260px sidebar, aligned 49px headers, and Blue default light chrome
     const metrics = await page.evaluate(() => {
@@ -147,7 +154,10 @@ test.describe("U9: Slack interface pack", () => {
     await expect(morePopup.getByRole("link", { name: "Slides", exact: true })).toHaveCount(0);
 
     // Pin Admin and Projects from `··· More`, verify it appears on the rail and persists across reload, then unpin via hover flyout.
-    const layoutSaved = () => page.waitForResponse(response => response.url().endsWith("/capabilities/admin.appearance.update") && response.ok());
+    const layoutSaved = () =>
+      page.waitForResponse(
+        (response) => response.url().endsWith("/capabilities/admin.appearance.update") && response.ok(),
+      );
     await Promise.all([layoutSaved(), morePopup.locator('[data-rail-pin="admin"]').click()]);
     await expect(rail.getByRole("link", { name: "Admin", exact: true })).toBeVisible();
     await Promise.all([layoutSaved(), morePopup.locator('[data-rail-pin="projects"]').click()]);
@@ -192,7 +202,9 @@ test.describe("U9: Slack interface pack", () => {
     const editor = await openDriveDocument(sampleDoc);
     await expect(editor.locator(".ow-slack-app[data-shell-mode='file']")).toBeVisible({ timeout: 20_000 });
     await expect(editor.locator(".ow-slack-surface[data-template='s4']")).toBeVisible();
-    const editorSheetBg = await editor.locator(".ow-slack-surface[data-template='s4'] .ow-slack-sheet").evaluate((el) => getComputedStyle(el).backgroundColor);
+    const editorSheetBg = await editor
+      .locator(".ow-slack-surface[data-template='s4'] .ow-slack-sheet")
+      .evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(editorSheetBg).toBe("rgb(255, 255, 255)");
     // Editor header omits global account menu because outer AppShell owns workspace places (`fileFrameOwnsWorkspacePlaces: false`)
     await expect(editor.locator(".editor-header .popover.account")).toHaveCount(0);
@@ -205,14 +217,18 @@ test.describe("U9: Slack interface pack", () => {
     await expect(editor.locator(".ow-slack-app[data-rail-collapsed='true']")).toBeVisible();
     await snap(editor, "05-editor-s4-rail-collapsed");
     await editor.reload();
-    await expect(editor.locator(".ow-slack-app[data-shell-mode='file'][data-rail-collapsed='true']")).toBeVisible({ timeout: 20_000 });
+    await expect(editor.locator(".ow-slack-app[data-shell-mode='file'][data-rail-collapsed='true']")).toBeVisible({
+      timeout: 20_000,
+    });
     await expect(editor.getByTestId("slack-rail")).toHaveCount(0);
     // Restore rail for subsequent checks
     await editor.getByTestId("slack-rail-toggle").click();
     await expect(editor.getByTestId("slack-rail")).toBeVisible();
   });
 
-  test("switches all 4 curated palettes in Light and Dark with matching chrome tokens and theme-color", async ({ page }) => {
+  test("switches all 4 curated palettes in Light and Dark with matching chrome tokens and theme-color", async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/?pack=slack#/files");
@@ -230,13 +246,19 @@ test.describe("U9: Slack interface pack", () => {
 
     for (const [palette, swatches] of Object.entries(expected)) {
       for (const theme of ["light", "dark"] as const) {
-        const chrome = await page.evaluate(({ p, t }) => {
-          document.documentElement.dataset.theme = t;
-          document.documentElement.style.colorScheme = t;
-          if (p === "blue") delete document.documentElement.dataset.palette;
-          else document.documentElement.dataset.palette = p;
-          return getComputedStyle(document.documentElement).getPropertyValue("--ow-color-chrome").trim().toLowerCase();
-        }, { p: palette, t: theme });
+        const chrome = await page.evaluate(
+          ({ p, t }) => {
+            document.documentElement.dataset.theme = t;
+            document.documentElement.style.colorScheme = t;
+            if (p === "blue") delete document.documentElement.dataset.palette;
+            else document.documentElement.dataset.palette = p;
+            return getComputedStyle(document.documentElement)
+              .getPropertyValue("--ow-color-chrome")
+              .trim()
+              .toLowerCase();
+          },
+          { p: palette, t: theme },
+        );
         expect(chrome, `${palette}/${theme} chrome token`).toBe(swatches[theme]);
         expect((await colors(badge)).fill.alpha).toBeCloseTo(0.08);
         await expect(mark).toHaveCSS("width", "22px");
@@ -257,14 +279,18 @@ test.describe("U9: Slack interface pack", () => {
     expect(darkSurface).toBe("#1a1d21");
   });
 
-  test("adapts cleanly across 1024px desktop, 390px phone drawer, @media print, /embed/picker, and stale cache", async ({ page }) => {
+  test("adapts cleanly across 1024px desktop, 390px phone drawer, @media print, /embed/picker, and stale cache", async ({
+    page,
+  }) => {
     // 1024x768 narrow desktop: sidebar narrows from 260px -> 228px, zero horizontal overflow
     await page.setViewportSize({ width: 1024, height: 768 });
     await page.goto("/?pack=slack#/files");
     await expect(page.getByTestId("slack-topbar")).toBeVisible();
     await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();
     const narrow = await page.evaluate(() => ({
-      sidebarW: Math.round(document.querySelector<HTMLElement>(".ow-slack-sidebar")?.getBoundingClientRect().width ?? 0),
+      sidebarW: Math.round(
+        document.querySelector<HTMLElement>(".ow-slack-sidebar")?.getBoundingClientRect().width ?? 0,
+      ),
       overflow: document.documentElement.scrollWidth - window.innerWidth,
     }));
     expect(narrow.sidebarW).toBe(228);
@@ -291,7 +317,9 @@ test.describe("U9: Slack interface pack", () => {
     await expect(home).toBeHidden();
     await page.getByTestId("slack-phone-menu").click();
     await expect(page.getByTestId("slack-phone-drawer")).toBeVisible();
-    await expect(page.getByTestId("slack-phone-drawer").getByRole("link", { name: "Open Workspace" }).locator("img")).toHaveCSS("width", "20px");
+    await expect(
+      page.getByTestId("slack-phone-drawer").getByRole("link", { name: "Open Workspace" }).locator("img"),
+    ).toHaveCSS("width", "20px");
     await snap(page, "09-phone-drawer-390px");
     await page.keyboard.press("Escape");
     await expect(page.getByTestId("slack-phone-drawer")).toHaveCount(0);
@@ -342,7 +370,9 @@ test.describe("U9: Slack interface pack", () => {
     });
   }
 
-  test("opens persistent aside panel as a 4px-gapped independent card that survives route navigation", async ({ page }) => {
+  test("opens persistent aside panel as a 4px-gapped independent card that survives route navigation", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/?pack=slack#/files");
     await expect(page.getByRole("searchbox", { name: "Search in Drive" })).toBeVisible();

@@ -1,14 +1,14 @@
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney, displayNumber } from "@open-workspace/client-core/localization";
-import { useState } from "react";
+import { errorText } from "@open-workspace/client-core/shell";
+import { RotateCw, TriangleAlert } from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type {
   OutsideAgentTelemetrySummary,
   OutsideConnectionHealthView,
 } from "@open-workspace/core/outside-health-telemetry";
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { useT } from "@open-workspace/client-core/i18n";
-import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { RotateCw, TriangleAlert } from "@open-workspace/client-core/ui/icons";
+import { useState } from "react";
 import { useLoaded } from "./api";
 
 /*
@@ -59,10 +59,12 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
         error?: string;
       }>("automation.health.probe", { connectionId: item.connectionId, force: true });
       if (res.ok) {
-        setFeedback(t("flows.health.probeRecovered", {
-          name: item.connectionName ?? item.connectionId,
-          resumed: res.resumedRunsCount,
-        }));
+        setFeedback(
+          t("flows.health.probeRecovered", {
+            name: item.connectionName ?? item.connectionId,
+            resumed: res.resumedRunsCount,
+          }),
+        );
       } else {
         setProblem(res.error ?? t("flows.health.probeFailed", { name: item.connectionName ?? item.connectionId }));
       }
@@ -82,10 +84,12 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
       const res = await callCapability<{ resumedRunsCount: number }>("automation.health.resetBreaker", {
         connectionId: item.connectionId,
       });
-      setFeedback(t("flows.health.resetDone", {
-        name: item.connectionName ?? item.connectionId,
-        resumed: res.resumedRunsCount,
-      }));
+      setFeedback(
+        t("flows.health.resetDone", {
+          name: item.connectionName ?? item.connectionId,
+          resumed: res.resumedRunsCount,
+        }),
+      );
       reloadAll();
     } catch (error) {
       setProblem(errorText(error));
@@ -110,34 +114,44 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
         </button>
       </div>
 
-      {feedback && <p className="fl-health-notice" role="status">{feedback}</p>}
-      {problem && <p className="ad-error" role="alert">{problem}</p>}
-      {health.error ? <p className="ad-error" role="alert">{errorText(health.error)}</p> : null}
+      {feedback && (
+        <p className="fl-health-notice">
+          <output>{feedback}</output>
+        </p>
+      )}
+      {problem && (
+        <p className="ad-error" role="alert">
+          {problem}
+        </p>
+      )}
+      {health.error ? (
+        <p className="ad-error" role="alert">
+          {errorText(health.error)}
+        </p>
+      ) : null}
 
       {!health.value ? (
-        !health.error && <LoadingBar label={t("flows.loading")}/>
+        !health.error && <LoadingBar label={t("flows.loading")} />
       ) : !healthList.length ? (
         <p className="ad-message">{t("flows.health.empty")}</p>
       ) : (
-        <div className="fl-health-grid" role="list" aria-labelledby="fl-health-heading">
+        <ul className="fl-health-grid" aria-labelledby="fl-health-heading">
           {healthList.map((item) => {
-            const badgeClass = item.breakerState === "open"
-              ? "fl-health-badge open"
-              : item.breakerState === "half_open"
-                ? "fl-health-badge half-open"
-                : "fl-health-badge closed";
+            const badgeClass =
+              item.breakerState === "open"
+                ? "fl-health-badge open"
+                : item.breakerState === "half_open"
+                  ? "fl-health-badge half-open"
+                  : "fl-health-badge closed";
             const stewardNames = (item.stewards ?? []).map((s) => s.name || s.userId);
             return (
-              <article
-                key={item.connectionId}
-                className="fl-health-card"
-                role="listitem"
-                data-testid={`health-card-${item.connectionId}`}
-              >
+              <li key={item.connectionId} className="fl-health-card" data-testid={`health-card-${item.connectionId}`}>
                 <div className="fl-health-card-head">
                   <div>
                     <strong>{item.connectionName ?? item.connectionId}</strong>
-                    <span className="fl-conn-sub"><code className="ad-code">{item.connectionId}</code></span>
+                    <span className="fl-conn-sub">
+                      <code className="ad-code">{item.connectionId}</code>
+                    </span>
                     {item.activeIncidentId && (
                       <span className="fl-conn-sub">
                         <a href={`#/admin/p/console.alerts?incident=${encodeURIComponent(item.activeIncidentId)}`}>
@@ -178,10 +192,10 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                   <div>
                     <span className="fl-health-metric-label">{t("flows.health.signalsCol")}</span>
                     {item.credentialIssueKind !== "none" ? (
-                      <span className="fl-health-cred-alert" role="status">
+                      <output className="fl-health-cred-alert">
                         <TriangleAlert size={14} />
                         {t(`flows.health.cred.${item.credentialIssueKind}`)}
-                      </span>
+                      </output>
                     ) : (
                       <span className="fl-conn-sub">{t("flows.health.cred.none")}</span>
                     )}
@@ -191,9 +205,7 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                       </span>
                     )}
                     {item.syncLagMs !== undefined && (
-                      <span className="fl-conn-sub">
-                        {t("flows.health.syncLag", { ms: item.syncLagMs })}
-                      </span>
+                      <span className="fl-conn-sub">{t("flows.health.syncLag", { ms: item.syncLagMs })}</span>
                     )}
                     {item.lastError && <span className="fl-conn-sub fl-health-error-text">{item.lastError}</span>}
                   </div>
@@ -239,18 +251,22 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                     </button>
                   )}
                 </div>
-              </article>
+              </li>
             );
           })}
-        </div>
+        </ul>
       )}
 
       <div className="fl-health-telemetry-section">
         <h2 id="fl-agent-telemetry-heading">{t("flows.health.telemetryHeading")}</h2>
         <p className="ad-lead">{t("flows.health.telemetryLead")}</p>
-        {telemetry.error ? <p className="ad-error" role="alert">{errorText(telemetry.error)}</p> : null}
+        {telemetry.error ? (
+          <p className="ad-error" role="alert">
+            {errorText(telemetry.error)}
+          </p>
+        ) : null}
         {!telemetry.value ? (
-          !telemetry.error && <LoadingBar label={t("flows.loading")}/>
+          !telemetry.error && <LoadingBar label={t("flows.loading")} />
         ) : !agents.length ? (
           <p className="ad-message">{t("flows.health.telemetryEmpty")}</p>
         ) : (
@@ -270,13 +286,15 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                 <tr key={agent.agentId} data-testid={`agent-telemetry-${agent.agentId}`}>
                   <td>
                     <strong>{agent.agentId}</strong>
-                    {agent.modelsSeen.length > 0 && (
-                      <span className="fl-conn-sub">{agent.modelsSeen.join(", ")}</span>
-                    )}
+                    {agent.modelsSeen.length > 0 && <span className="fl-conn-sub">{agent.modelsSeen.join(", ")}</span>}
                   </td>
                   <td>
                     <span
-                      className={agent.telemetryLabel === "no internal telemetry" ? "fl-health-chip neutral" : "fl-health-chip otel"}
+                      className={
+                        agent.telemetryLabel === "no internal telemetry"
+                          ? "fl-health-chip neutral"
+                          : "fl-health-chip otel"
+                      }
                       data-testid={`telemetry-chip-${agent.agentId}`}
                     >
                       {agent.telemetryLabel === "no internal telemetry"
@@ -321,7 +339,12 @@ export function ConnectionHealthPanel({ onMutated }: { onMutated?: () => void })
                           })}
                         </span>
                         {agent.totalCostUsd > 0 && (
-                          <span className="fl-conn-sub">{displayMoney(agent.totalCostUsd, "USD", { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</span>
+                          <span className="fl-conn-sub">
+                            {displayMoney(agent.totalCostUsd, "USD", {
+                              minimumFractionDigits: 4,
+                              maximumFractionDigits: 4,
+                            })}
+                          </span>
                         )}
                       </div>
                     ) : (

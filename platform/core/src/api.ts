@@ -7,7 +7,6 @@ import type { EffectiveInterface } from "./interface.ts";
  * platform/client-core/src/server.ts, the server from server/. Only types and plain constants live here, in syntax Node
  * runs as it is, so nothing in this folder may import from src/ or server/.
  */
-
 import type { PendingInvitation, WorkspaceSummary } from "./organization.ts";
 
 /** The server's own routes sit under this prefix. The Univer endpoints keep the paths the SDK gives them. */
@@ -162,7 +161,11 @@ const UPLOAD_COVER_BY_MIME: Readonly<Record<string, CoverTarget>> = {
   "text/csv": { render: "sheet", unit: "sheet" },
   "text/tab-separated-values": { render: "sheet", unit: "sheet" },
   "application/vnd.ms-powerpoint": { render: "slide", unit: "slide", whole: true },
-  "application/vnd.openxmlformats-officedocument.presentationml.presentation": { render: "slide", unit: "slide", whole: true },
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": {
+    render: "slide",
+    unit: "slide",
+    whole: true,
+  },
 };
 
 /** Resolves whether a Drive file can have a server-rendered cover (native Univer, Office original, or PDF). */
@@ -223,7 +226,6 @@ export interface RenderedLayoutReview {
 
 export type CoverServiceStatus = { ready: true } | { ready: false; reason: "page" | "browser" };
 
-
 /** Says what a file's content is: `snapshot` is an editor's JSON, `bytes` a file as it was uploaded. */
 export const CONTENT_KIND = "X-Content-Kind";
 export type ContentKind = "snapshot" | "bytes";
@@ -231,7 +233,12 @@ export type ContentKind = "snapshot" | "bytes";
 export const CONTENT_REVISION = "X-Content-Revision";
 
 /** A person, as the server knows them. The address and the picture come from where they signed in, if it gives them. */
-export interface User { id: string; name: string; email?: string; picture?: string }
+export interface User {
+  id: string;
+  name: string;
+  email?: string;
+  picture?: string;
+}
 
 /** What a caller may do: `read` looks at content, `write` changes it. */
 /** What a caller may do at all: read, change, and administer the deployment (Admin). */

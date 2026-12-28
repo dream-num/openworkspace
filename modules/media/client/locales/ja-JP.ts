@@ -10,7 +10,8 @@ export default {
   "images.change.background.working": "背景を削除しています…",
   "images.change.cancel": "キャンセル",
   "images.change.cancelling": "キャンセルしています…",
-  "images.change.conflict": "モデルの処理中に画像が別の場所で保存されたため、変更されませんでした。もう一度お試しください。",
+  "images.change.conflict":
+    "モデルの処理中に画像が別の場所で保存されたため、変更されませんでした。もう一度お試しください。",
   "images.change.dismiss": "閉じる",
   "images.change.failed": "画像を変更できませんでした。もう一度お試しください。",
   "images.change.prompt": "この画像に加えたい変更を説明してください",
@@ -26,12 +27,15 @@ export default {
   "images.import.animated": "アニメーション画像は最初のフレームしか残せないため、ここでは編集できません。",
   "images.import.bytes": "ワークスペースサーバーがない場合、編集できる画像は 24 MB までです。",
   "images.import.decode": "この画像を読み込めませんでした。",
-  "images.import.heic": "このワークスペースには HEIC 画像の読み込み機能がありません。管理者に追加を依頼するか、画像を JPEG または PNG で保存してアップロードしてください。",
+  "images.import.heic":
+    "このワークスペースには HEIC 画像の読み込み機能がありません。管理者に追加を依頼するか、画像を JPEG または PNG で保存してアップロードしてください。",
   "images.import.large": "画像が大きすぎるため、ここでは編集できません。",
   "images.import.pages": "複数ページの TIFF は最初のページしか残せないため、ここでは編集できません。",
-  "images.import.renderer": "TIFF の編集に必要な画像サービスがこのワークスペースで動作していません。管理者が設定できます。",
+  "images.import.renderer":
+    "TIFF の編集に必要な画像サービスがこのワークスペースで動作していません。管理者が設定できます。",
   "images.import.time": "この画像の読み込みには時間またはメモリがかかりすぎます。",
-  "images.import.type": "この種類の画像は編集できません。画像エディタで開ける形式は PNG、JPEG、WebP、BMP、AVIF、SVG、TIFF です。",
+  "images.import.type":
+    "この種類の画像は編集できません。画像エディタで開ける形式は PNG、JPEG、WebP、BMP、AVIF、SVG、TIFF です。",
   "images.kind.image.label": "画像",
   "images.kind.image.plural": "画像",
   "images.kind.image.title": "無題の画像",
@@ -78,5 +82,5 @@ export default {
   "images.transform.subtitle": "枠を調整",
   "images.transform.title": "変形",
   "images.transform.turn": "左に 90° 回転",
-  "images.unreadable": "このエディタで作成された画像ではないため、ファイルを表示できません。"
+  "images.unreadable": "このエディタで作成された画像ではないため、ファイルを表示できません。",
 };

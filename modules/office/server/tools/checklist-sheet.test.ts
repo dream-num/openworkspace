@@ -1,23 +1,31 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { UniverInstanceType, type IMutationInfo } from "@univerjs/core";
-import type { FUniver } from "@univerjs/core/facade";
 import { readConfig } from "@open-workspace/server-core/config";
+import { UniverInstanceType } from "@univerjs/core";
+import type { IMutationInfo } from "@univerjs/core";
+import type { FUniver } from "@univerjs/core/facade";
 import { checklistHeaders } from "./checklist-rows.ts";
 import { updateChecklist } from "./checklist-sheet.ts";
 import { withUniver } from "./headless.ts";
 import { initialContent } from "./initial-content.ts";
-import { MOST_ROWS, openWorkbook, reshape, type Workbook } from "./sheets.ts";
 import { ofUnit, recorded } from "./session.ts";
+import { MOST_ROWS, openWorkbook, reshape } from "./sheets.ts";
+import type { Workbook } from "./sheets.ts";
 
 const license = readConfig({ WORKSPACE_DATA: "/tmp/workspace-unused" }).browserLicense;
 const file = { id: "personal-checklist", name: "Setup checklist (sample)", kind: "sheet" as const };
-const first = ["Configure storage", "todo", ""], second = ["=1+1", "later", "=hidden"];
+const first = ["Configure storage", "todo", ""],
+  second = ["=1+1", "later", "=hidden"];
 const reopen = <T>(snapshot: unknown, work: (api: FUniver, workbook: Workbook) => Promise<T>, id = file.id) =>
-  withUniver(license, { id, type: UniverInstanceType.UNIVER_SHEET }, api => work(api, openWorkbook(api, id, "Renamed checklist", structuredClone(snapshot))));
+  withUniver(license, { id, type: UniverInstanceType.UNIVER_SHEET }, (api) =>
+    work(api, openWorkbook(api, id, "Renamed checklist", structuredClone(snapshot))),
+  );
 
 test("the checklist reconciles changed, ordered and removed rows and preserves personal cells through an editor save", async () => {
-  const { snapshot } = await initialContent(license, file, { firstDayChecklist: true, rows: [checklistHeaders, first] });
+  const { snapshot } = await initialContent(license, file, {
+    firstDayChecklist: true,
+    rows: [checklistHeaders, first],
+  });
   let original: unknown;
   let sent: IMutationInfo[] = [];
   const edited = await reopen(snapshot, async (api, workbook) => {
@@ -45,7 +53,11 @@ test("the checklist reconciles changed, ordered and removed rows and preserves p
   await reopen(original, async (api, workbook) => {
     for (const mutation of sent) await api.executeCommand(mutation.id, mutation.params, { fromCollab: true });
     assert.deepEqual(workbook.getSheetByName("My setup")!.getRange("A5:C5").getValues(), [first]);
-    assert.equal(await updateChecklist(api, workbook, [checklistHeaders, second, first]), false, "a peer replays the managed range and the rows");
+    assert.equal(
+      await updateChecklist(api, workbook, [checklistHeaders, second, first]),
+      false,
+      "a peer replays the managed range and the rows",
+    );
   });
   await reopen(edited, async (api, workbook) => {
     const sheet = workbook.getSheetByName("My setup")!;
@@ -65,7 +77,10 @@ test("the checklist reconciles changed, ordered and removed rows and preserves p
 });
 
 test("a missing or rebound checklist anchor and a copied workbook receive no updates", async () => {
-  const { snapshot } = await initialContent(license, file, { firstDayChecklist: true, rows: [checklistHeaders, first] });
+  const { snapshot } = await initialContent(license, file, {
+    firstDayChecklist: true,
+    rows: [checklistHeaders, first],
+  });
   const changed = [checklistHeaders, second];
   await reopen(snapshot, async (api, workbook) => {
     const sheet = workbook.getSheets()[0];
@@ -73,9 +88,18 @@ test("a missing or rebound checklist anchor and a copied workbook receive no upd
     name.setRef(`'${sheet.getSheetName()}'!$E$1:$G$1`);
     assert.equal(await updateChecklist(api, workbook, changed), false);
     assert.equal(sheet.getRange("E1").getValue(), null);
-    sheet.getRange("E3:G4").setValues(sheet.getRange("A1:C2").getCellDatas().map(row => row.map(cell => cell!)));
+    sheet.getRange("E3:G4").setValues(
+      sheet
+        .getRange("A1:C2")
+        .getCellDatas()
+        .map((row) => row.map((cell) => cell!)),
+    );
     name.setRef(`'${sheet.getSheetName()}'!$E$3:$G$3`);
-    assert.equal(await updateChecklist(api, workbook, changed), false, "a pasted header includes a copy of its metadata");
+    assert.equal(
+      await updateChecklist(api, workbook, changed),
+      false,
+      "a pasted header includes a copy of its metadata",
+    );
     assert.deepEqual(sheet.getRange("E4:G4").getValues(), [first]);
     name.setRef(`'${sheet.getSheetName()}'!$A$1:$C$2`);
     assert.equal(await updateChecklist(api, workbook, changed), false);
@@ -86,9 +110,13 @@ test("a missing or rebound checklist anchor and a copied workbook receive no upd
     workbook.deleteDefinedName("SetupChecklist");
     assert.equal(await updateChecklist(api, workbook, changed), false);
   });
-  await reopen(snapshot, async (api, workbook) => {
-    assert.equal(await updateChecklist(api, workbook, changed), false);
-  }, "ordinary-copy");
+  await reopen(
+    snapshot,
+    async (api, workbook) => {
+      assert.equal(await updateChecklist(api, workbook, changed), false);
+    },
+    "ordinary-copy",
+  );
   const ordinary = await initialContent(license, file, { rows: [checklistHeaders, first] });
   await reopen(ordinary.snapshot, async (api, workbook) => {
     assert.equal(await updateChecklist(api, workbook, changed), false);
@@ -96,7 +124,10 @@ test("a missing or rebound checklist anchor and a copied workbook receive no upd
 });
 
 test("the native anchors follow rows and columns inserted before the checklist and stop at unowned cells inside it", async () => {
-  const { snapshot } = await initialContent(license, file, { firstDayChecklist: true, rows: [checklistHeaders, first, second] });
+  const { snapshot } = await initialContent(license, file, {
+    firstDayChecklist: true,
+    rows: [checklistHeaders, first, second],
+  });
   await reopen(snapshot, async (api, workbook) => {
     const sheet = workbook.getSheets()[0];
     await reshape(api, workbook, undefined, "insert_rows", { at: 1 });
@@ -112,8 +143,11 @@ test("the native anchors follow rows and columns inserted before the checklist a
   });
 });
 
-test("growth past dense cells and a tall merge uses bounded native lookups and respects the sheet limit", async t => {
-  const { snapshot } = await initialContent(license, file, { firstDayChecklist: true, rows: [checklistHeaders, first] });
+test("growth past dense cells and a tall merge uses bounded native lookups and respects the sheet limit", async (t) => {
+  const { snapshot } = await initialContent(license, file, {
+    firstDayChecklist: true,
+    rows: [checklistHeaders, first],
+  });
   assert.ok("sheetOrder" in snapshot);
   const native = snapshot.sheets[snapshot.sheetOrder[0]];
   assert.ok(native?.cellData);
@@ -135,7 +169,11 @@ test("growth past dense cells and a tall merge uses bounded native lookups and r
     const sheet = workbook.getSheets()[0];
     const ranges = t.mock.method(Object.getPrototypeOf(sheet) as typeof sheet, "getRange");
     const edit = await recorded(api, () => updateChecklist(api, workbook, [checklistHeaders, second, first]));
-    assert.deepEqual([edit.result, ofUnit(edit.mutations, file.id)], [false, []], "no room for a safe append leaves even the existing rows intact");
+    assert.deepEqual(
+      [edit.result, ofUnit(edit.mutations, file.id)],
+      [false, []],
+      "no room for a safe append leaves even the existing rows intact",
+    );
     assert.ok(ranges.mock.callCount() < 48);
     assert.deepEqual(sheet.getRange("A2:C2").getValues(), [first]);
     assert.equal(sheet.getRange(MOST_ROWS - 1, 0, 1, 1).getValue(), "Last note");

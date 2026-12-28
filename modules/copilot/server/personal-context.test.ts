@@ -4,8 +4,22 @@ import { personalReads, personalResult } from "./personal-context.ts";
 
 test("custom personal sources omit linked files, cards, attendees and future fields before paging", () => {
   const linked = { id: "restricted", preview: "data:image/png;base64,restricted" };
-  const message = { id: "msg", text: "authorized", files: [linked], card: linked, task: linked, sender: linked, links: [linked] };
-  const event = { title: "authorized", time: { start: 1, end: 2, private: linked }, attachments: [linked], attendees: [linked], meeting: linked };
+  const message = {
+    id: "msg",
+    text: "authorized",
+    files: [linked],
+    card: linked,
+    task: linked,
+    sender: linked,
+    links: [linked],
+  };
+  const event = {
+    title: "authorized",
+    time: { start: 1, end: 2, private: linked },
+    attachments: [linked],
+    attendees: [linked],
+    meeting: linked,
+  };
   const file = { name: "authorized", source: linked, owner: linked, labels: [linked] };
   const payloads: Record<string, unknown> = {
     "chat.message.get": message,

@@ -21,5 +21,6 @@ export default {
   "todos.notify.reopened": "Používateľ {actor} znovu otvoril úlohu „{title}“",
   "todos.notify.spaceProposed": "Potvrďte úlohu: {title}",
   "todos.error.members": "Do úlohy možno pridať iba členov tejto organizácie.",
-  "todos.error.move": "Úlohu možno presúvať iba medzi zoznamami jej vlastníka. Ak ju chcete niekomu odovzdať, prideľte mu ju.",
+  "todos.error.move":
+    "Úlohu možno presúvať iba medzi zoznamami jej vlastníka. Ak ju chcete niekomu odovzdať, prideľte mu ju.",
 };

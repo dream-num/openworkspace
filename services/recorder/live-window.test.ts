@@ -12,7 +12,11 @@ function box(type: string, ...payload: Buffer[]) {
   return Buffer.concat([word(body.length + 8), Buffer.from(type), body]);
 }
 function init() {
-  const media = box("mdia", box("hdlr", Buffer.alloc(8), Buffer.from("vide")), box("mdhd", Buffer.alloc(12), word(90000)));
+  const media = box(
+    "mdia",
+    box("hdlr", Buffer.alloc(8), Buffer.from("vide")),
+    box("mdhd", Buffer.alloc(12), word(90000)),
+  );
   return Buffer.concat([box("ftyp"), box("moov", box("trak", box("tkhd", Buffer.alloc(12), word(1)), media))]);
 }
 function fragment(time: number) {

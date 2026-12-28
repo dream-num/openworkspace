@@ -26,12 +26,20 @@ const listeners = new Set<() => void>();
 export const keptCall = {
   get: (): KeptCall | undefined => current,
   /** The room is in its call. */
-  set(call: KeptCall) { current = call; for (const listener of listeners) listener(); },
+  set(call: KeptCall) {
+    current = call;
+    for (const listener of listeners) listener();
+  },
   /** The room `key` is no longer in a call. */
   clear(key: string) {
     if (current?.key !== key) return;
     current = undefined;
     for (const listener of listeners) listener();
   },
-  subscribe(listener: () => void) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => {
+      listeners.delete(listener);
+    };
+  },
 };

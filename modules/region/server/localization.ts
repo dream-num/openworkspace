@@ -1,10 +1,13 @@
 import { moduleMessages } from "@open-workspace/server-core/localization";
-import type { MigrationFinding } from "./repository.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
+import type { MigrationFinding } from "./repository.ts";
 
-export const regionMessages = moduleMessages(english, { "zh-CN": chinese },
-  locale => import(`./locales/${locale}.ts`));
+export const regionMessages = moduleMessages(
+  english,
+  { "zh-CN": chinese },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 export type RegionTranslator = Awaited<ReturnType<typeof regionMessages>>;
 

@@ -1,5 +1,6 @@
 import type { ConversationView } from "@open-workspace/chat-contracts";
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -25,7 +26,9 @@ const message = (scope: Page | Locator, text: string) =>
 
 /** An organization's setting, changed as Admin changes it: against the version it was read at. */
 async function setting(admin: Page, key: string, value: unknown) {
-  const own = (await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" })).find((entry) => entry.key === key);
+  const own = (
+    await call<{ key: string; own?: { version: number } }[]>(admin, "admin.setting.list", { scope: "organization" })
+  ).find((entry) => entry.key === key);
   await call(admin, "admin.setting.change", { key, value, expectedVersion: own?.own?.version ?? 0 });
 }
 
@@ -41,28 +44,41 @@ async function fakeScreen(page: Page) {
       const context = canvas.getContext("2d")!;
       let frame = 0;
       const paint = () => {
-        context.fillStyle = "#ffffff"; context.fillRect(0, 0, 1280, 720);
-        context.fillStyle = "#1a73e8"; context.fillRect(0, 0, 640, 360);
-        context.fillStyle = "#d93025"; context.fillRect(640, 360, 640, 360);
-        context.fillStyle = "#202124"; context.font = "600 40px sans-serif";
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, 1280, 720);
+        context.fillStyle = "#1a73e8";
+        context.fillRect(0, 0, 640, 360);
+        context.fillStyle = "#d93025";
+        context.fillRect(640, 360, 640, 360);
+        context.fillStyle = "#202124";
+        context.font = "600 40px sans-serif";
         context.fillText("PRIVATE NAME 4111-1111", 40, 600);
-        context.fillStyle = frame++ % 2 ? "#188038" : "#f9ab00"; context.fillRect(1200, 0, 80, 40);
+        context.fillStyle = frame++ % 2 ? "#188038" : "#f9ab00";
+        context.fillRect(1200, 0, 80, 40);
       };
       paint();
       const timer = setInterval(paint, 50);
       const stream = canvas.captureStream(20);
       stream.getVideoTracks()[0]!.addEventListener("ended", () => clearInterval(timer));
       // A stopped track of a canvas does not say so by itself: stopping is what the product does, and is what ends it.
-      const track = stream.getVideoTracks()[0]!, stop = track.stop.bind(track);
-      track.stop = () => { stop(); clearInterval(timer); };
+      const track = stream.getVideoTracks()[0]!,
+        stop = track.stop.bind(track);
+      track.stop = () => {
+        stop();
+        clearInterval(timer);
+      };
       streams.push(stream);
       return stream;
     };
   });
 }
 
-const capturedStates = (page: Page) => page.evaluate(() =>
-  (window as unknown as { __captured: MediaStream[] }).__captured.map((stream) => stream.getVideoTracks()[0]!.readyState));
+const capturedStates = (page: Page) =>
+  page.evaluate(() =>
+    (window as unknown as { __captured: MediaStream[] }).__captured.map(
+      (stream) => stream.getVideoTracks()[0]!.readyState,
+    ),
+  );
 
 async function openConversation(page: Page, conversation: string) {
   await visit(page, `#/chat/c/${conversation}`);
@@ -83,7 +99,9 @@ async function drag(page: Page, from: [number, number], to: [number, number]) {
   const box = (await page.getByRole("img", { name: "Picture to edit" }).boundingBox())!;
   await page.mouse.move(box.x + box.width * from[0], box.y + box.height * from[1]);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width * (from[0] + to[0]) / 2, box.y + box.height * (from[1] + to[1]) / 2, { steps: 4 });
+  await page.mouse.move(box.x + (box.width * (from[0] + to[0])) / 2, box.y + (box.height * (from[1] + to[1])) / 2, {
+    steps: 4,
+  });
   await page.mouse.move(box.x + box.width * to[0], box.y + box.height * to[1], { steps: 4 });
   await page.mouse.up();
 }
@@ -102,7 +120,8 @@ async function clipboardPicture(page: Page, squares: [number, number][]) {
     const colours = at.map(([x, y]) => {
       const { data } = context.getImageData(x, y, 8, 8);
       const seen = new Set<string>();
-      for (let index = 0; index < data.length; index += 4) seen.add(`${data[index]},${data[index + 1]},${data[index + 2]}`);
+      for (let index = 0; index < data.length; index += 4)
+        seen.add(`${data[index]},${data[index + 1]},${data[index + 2]}`);
       return [...seen];
     });
     return { width: bitmap.width, height: bitmap.height, colours };
@@ -135,9 +154,19 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
     test.setTimeout(180_000);
     const [, ada, grace] = accounts;
     const stamp = Date.now();
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Capture ${stamp}`, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Capture ${stamp}`,
+      people: [ids.grace],
+    });
     try {
-      expect(room.capture).toEqual({ screenshots: true, screenRecording: true, screenRecordingSeconds: 180, videoMessage: true, videoMessageSeconds: 180 });
+      expect(room.capture).toEqual({
+        screenshots: true,
+        screenRecording: true,
+        screenRecordingSeconds: 180,
+        videoMessage: true,
+        videoMessageSeconds: 180,
+      });
       await openConversation(ada, room.id);
       const capture = ada.getByTestId("chat-capture");
       await expect(capture.getByRole("button", { name: "Screenshot", exact: true })).toBeVisible();
@@ -147,10 +176,14 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await expect(add.getByRole("button", { name: "Upload from device" })).toBeVisible();
       await expect(add.getByRole("button", { name: /Screenshot|Screen recording|Video meeting/ })).toHaveCount(0);
       await ada.keyboard.press("Escape");
-      const [scissors, arrow, video] = await ada.locator(".ch-capture button > svg, .ch-video-message > svg").evaluateAll(icons => icons.map(icon => {
-        const box = icon.getBoundingClientRect();
-        return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: getComputedStyle(icon).width };
-      }));
+      const [scissors, arrow, video] = await ada
+        .locator(".ch-capture button > svg, .ch-video-message > svg")
+        .evaluateAll((icons) =>
+          icons.map((icon) => {
+            const box = icon.getBoundingClientRect();
+            return { x: box.x + box.width / 2, y: box.y + box.height / 2, width: getComputedStyle(icon).width };
+          }),
+        );
       expect(scissors.width).toBe("20px");
       expect(scissors.y).toBe(arrow.y);
       expect(Math.abs(arrow.x - scissors.x)).toBe(20);
@@ -216,7 +249,9 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await expect(annotator).toBeHidden();
       await expect(ada.getByText("Added to your message and copied")).toBeVisible();
 
-      const queued = ada.locator(".ch-queue-item").filter({ hasText: /^Screenshot \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}\.png/ });
+      const queued = ada
+        .locator(".ch-queue-item")
+        .filter({ hasText: /^Screenshot \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}\.png/ });
       await expect(queued).toHaveCount(1);
       await expect(queued).toHaveAttribute("data-upload-state", "ready", { timeout: 30_000 });
       expect(uploads).toBe(1);
@@ -224,7 +259,12 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
 
       // The clipboard holds the cropped picture. Inside the mosaic every square is one colour; the corner above it is
       // the blue quarter untouched, and the private line's dark text is nowhere in the covered strip.
-      const copied = await clipboardPicture(ada, [[40, 400], [200, 420], [400, 440], [20, 20]]);
+      const copied = await clipboardPicture(ada, [
+        [40, 400],
+        [200, 420],
+        [400, 440],
+        [20, 20],
+      ]);
       expect([copied.width, copied.height]).toEqual([960, 540]);
       for (const square of copied.colours.slice(0, 3)) expect(square.length).toBeLessThanOrEqual(4);
       expect(copied.colours[3]).toEqual(["26,115,232"]);
@@ -232,12 +272,14 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
         const [item] = await navigator.clipboard.read();
         const bitmap = await createImageBitmap(await item!.getType("image/png"));
         const canvas = document.createElement("canvas");
-        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        canvas.width = bitmap.width;
+        canvas.height = bitmap.height;
         const context = canvas.getContext("2d")!;
         context.drawImage(bitmap, 0, 0);
         const { data } = context.getImageData(30, 395, 430, 50);
         let dark = 0;
-        for (let index = 0; index < data.length; index += 4) if (data[index]! < 70 && data[index + 1]! < 70 && data[index + 2]! < 70) dark++;
+        for (let index = 0; index < data.length; index += 4)
+          if (data[index]! < 70 && data[index + 1]! < 70 && data[index + 2]! < 70) dark++;
         return dark;
       });
       expect(strip, "no pixel of the covered text survives").toBe(0);
@@ -270,7 +312,11 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
 
   test("a closed window or a failed encoder releases the capture and keeps the draft", async () => {
     const [, ada] = accounts;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Retry ${Date.now()}`, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Retry ${Date.now()}`,
+      people: [ids.grace],
+    });
     try {
       await openConversation(ada, room.id);
       const field = ada.getByRole("textbox", { name: "Message", exact: true });
@@ -283,7 +329,9 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
           stream.getVideoTracks()[0]!.stop();
           return stream;
         };
-        MediaRecorder.prototype.start = () => { throw Error("Encoder unavailable"); };
+        MediaRecorder.prototype.start = () => {
+          throw Error("Encoder unavailable");
+        };
       });
       await ada.getByTestId("chat-capture-main").click();
       await expect(ada.locator(".ch-composer").getByRole("alert")).toHaveText("The capture didn't work. Try again.");
@@ -306,7 +354,11 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
 
   test("cancelling while narration permission is pending releases both streams", async () => {
     const [, ada] = accounts;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Narration ${Date.now()}`, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Narration ${Date.now()}`,
+      people: [ids.grace],
+    });
     try {
       await openConversation(ada, room.id);
       // Reuse the injected stream factory so the test observes every released track without a real microphone.
@@ -335,7 +387,11 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
 
   test("a fallback encoder keeps the recording for review when the shared stream ends", async () => {
     const [, ada] = accounts;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Desktop ${Date.now()}`, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Desktop ${Date.now()}`,
+      people: [ids.grace],
+    });
     try {
       await openConversation(ada, room.id);
       await ada.evaluate(() => {
@@ -350,14 +406,16 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       const options = ada.getByTestId("chat-recording-options");
       await options.getByRole("checkbox", { name: "Narrate with your microphone" }).uncheck();
       await options.getByRole("button", { name: "Start recording" }).click();
-      await expect(ada.getByTestId("chat-capture-stop")).toHaveAccessibleName(/^Stop recording \(0:0[2-9]\)$/, { timeout: 15_000 });
+      await expect(ada.getByTestId("chat-capture-stop")).toHaveAccessibleName(/^Stop recording \(0:0[2-9]\)$/, {
+        timeout: 15_000,
+      });
       await ada.evaluate(() => {
         const stream = (window as unknown as { __captured: MediaStream[] }).__captured.at(-1)!;
         stream.getVideoTracks()[0]!.stop();
       });
       const review = ada.getByTestId("chat-recording-review");
       await expect(review).toContainText("1280 × 720");
-      await expect.poll(() => review.locator("video").evaluate(video => video.videoWidth)).toBe(1280);
+      await expect.poll(() => review.locator("video").evaluate((video) => video.videoWidth)).toBe(1280);
       await expect(ada.locator(".ch-queue-item")).toHaveCount(0);
       await review.getByRole("button", { name: "Discard" }).click();
     } finally {
@@ -369,7 +427,11 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
     test.setTimeout(240_000);
     const [, ada, grace] = accounts;
     const stamp = Date.now();
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Recording ${stamp}`, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Recording ${stamp}`,
+      people: [ids.grace],
+    });
     try {
       await openConversation(ada, room.id);
       const before = (await capturedStates(ada)).length;
@@ -397,7 +459,8 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await expect(review).toBeVisible({ timeout: 15_000 });
       expect((await capturedStates(ada))[before]).toBe("ended");
       const reviewed = await review.locator("video").evaluate(async (video: HTMLVideoElement) => {
-        if (video.readyState < 1) await new Promise((done) => video.addEventListener("loadedmetadata", done, { once: true }));
+        if (video.readyState < 1)
+          await new Promise((done) => video.addEventListener("loadedmetadata", done, { once: true }));
         return { duration: video.duration, width: video.videoWidth, height: video.videoHeight };
       });
       expect(Number.isFinite(reviewed.duration), "the recording says how long it is").toBe(true);
@@ -408,7 +471,10 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await review.getByRole("button", { name: "Add to message" }).click();
       await expect(review).toBeHidden();
       const queued = ada.locator('.ch-queue-item[data-file-name^="Screen recording "]');
-      await expect(queued).toHaveAttribute("data-file-name", /^Screen recording \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}\.(mp4|webm)$/);
+      await expect(queued).toHaveAttribute(
+        "data-file-name",
+        /^Screen recording \d{4}-\d{2}-\d{2} \d{2}\.\d{2}\.\d{2}\.(mp4|webm)$/,
+      );
       await expect(queued).toHaveAttribute("data-upload-state", "ready", { timeout: 60_000 });
       await expect(queued.getByRole("button", { name: /^Play video Screen recording / })).toBeVisible();
       const queuedName = await queued.getAttribute("data-file-name");
@@ -434,40 +500,59 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await openConversation(grace, room.id);
       const bubble = message(grace, text);
       await expect(bubble).toBeVisible({ timeout: 30_000 });
-      await expect(bubble.getByRole("button", { name: /^Play video Screen recording / })).toBeVisible({ timeout: 30_000 });
+      await expect(bubble.getByRole("button", { name: /^Play video Screen recording / })).toBeVisible({
+        timeout: 30_000,
+      });
       const fileId = decodeURIComponent(link.split("/#/file/")[1]!);
-      const played = await grace.evaluate(async (source) => {
-        const video = document.createElement("video");
-        video.muted = true;
-        video.preload = "metadata";
-        document.body.append(video);
-        const within = <T>(what: string, run: (resolve: (value: T) => void, reject: (reason: Error) => void) => void) => new Promise<T>((resolve, reject) => {
-          const timer = window.setTimeout(() => reject(new Error(`Timed out waiting for ${what}`)), 30_000);
-          const fail = () => { window.clearTimeout(timer); reject(new Error(`Video error ${video.error?.code}: ${video.error?.message}`)); };
-          video.addEventListener("error", fail, { once: true });
-          run((value) => { window.clearTimeout(timer); video.removeEventListener("error", fail); resolve(value); }, reject);
-        });
-        try {
-          const duration = await within<number>("the video's length", (resolve) => {
-            video.addEventListener("loadedmetadata", () => resolve(video.duration), { once: true });
-            video.src = source;
-          });
-          const at = await within<number>("the seek", (resolve) => {
-            video.addEventListener("seeked", () => resolve(video.currentTime), { once: true });
-            video.currentTime = Math.min(1.5, duration / 2);
-          });
-          return { duration, at, width: video.videoWidth, height: video.videoHeight };
-        } finally {
-          video.removeAttribute("src");
-          video.load();
-          video.remove();
-        }
-      }, api(`files/${encodeURIComponent(fileId)}/content`));
+      const played = await grace.evaluate(
+        async (source) => {
+          const video = document.createElement("video");
+          video.muted = true;
+          video.preload = "metadata";
+          document.body.append(video);
+          const within = <T>(
+            what: string,
+            run: (resolve: (value: T) => void, reject: (reason: Error) => void) => void,
+          ) =>
+            new Promise<T>((resolve, reject) => {
+              const timer = window.setTimeout(() => reject(new Error(`Timed out waiting for ${what}`)), 30_000);
+              const fail = () => {
+                window.clearTimeout(timer);
+                reject(new Error(`Video error ${video.error?.code}: ${video.error?.message}`));
+              };
+              video.addEventListener("error", fail, { once: true });
+              run((value) => {
+                window.clearTimeout(timer);
+                video.removeEventListener("error", fail);
+                resolve(value);
+              }, reject);
+            });
+          try {
+            const duration = await within<number>("the video's length", (resolve) => {
+              video.addEventListener("loadedmetadata", () => resolve(video.duration), { once: true });
+              video.src = source;
+            });
+            const at = await within<number>("the seek", (resolve) => {
+              video.addEventListener("seeked", () => resolve(video.currentTime), { once: true });
+              video.currentTime = Math.min(1.5, duration / 2);
+            });
+            return { duration, at, width: video.videoWidth, height: video.videoHeight };
+          } finally {
+            video.removeAttribute("src");
+            video.load();
+            video.remove();
+          }
+        },
+        api(`files/${encodeURIComponent(fileId)}/content`),
+      );
       expect(Number.isFinite(played.duration), "the reader's player is told the length").toBe(true);
       expect(Math.abs(played.duration - reviewed.duration)).toBeLessThan(0.5);
       expect(played.at).toBeGreaterThan(0.5);
       expect([played.width, played.height]).toEqual([1280, 720]);
-      console.log("[chat-capture] recording as the reader's player reads it:", JSON.stringify({ name: queuedName, ...played }));
+      console.log(
+        "[chat-capture] recording as the reader's player reads it:",
+        JSON.stringify({ name: queuedName, ...played }),
+      );
 
       // And the bubble's own player plays it: after Play its time moves, and it shows no error. The conversation goes
       // on meanwhile: another message arrives and the bubble is drawn again, and the player keeps its file. What the
@@ -479,21 +564,37 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await ada.getByRole("textbox", { name: "Message", exact: true }).fill(meanwhile);
       await ada.getByRole("button", { name: "Send message", exact: true }).click();
       await expect(message(grace, meanwhile)).toBeVisible({ timeout: 15_000 });
-      const player = () => card.evaluate((element) => {
-        const video = element.querySelector("video");
-        return {
-          state: element.getAttribute("data-video-state"),
-          plays: Boolean(video && (video.currentTime > 0.2 || video.ended)),
-          source: video?.hasAttribute("src") ?? false,
-          paused: video?.paused, ready: video?.readyState, network: video?.networkState, at: video?.currentTime, error: video?.error?.code ?? null,
-        };
-      });
-      await expect.poll(async () => { const now = await player(); return now.plays && now.source && now.state === "playing" ? "plays" : JSON.stringify(now); }, { timeout: 30_000 }).toBe("plays");
+      const player = () =>
+        card.evaluate((element) => {
+          const video = element.querySelector("video");
+          return {
+            state: element.getAttribute("data-video-state"),
+            plays: Boolean(video && (video.currentTime > 0.2 || video.ended)),
+            source: video?.hasAttribute("src") ?? false,
+            paused: video?.paused,
+            ready: video?.readyState,
+            network: video?.networkState,
+            at: video?.currentTime,
+            error: video?.error?.code ?? null,
+          };
+        });
+      await expect
+        .poll(
+          async () => {
+            const now = await player();
+            return now.plays && now.source && now.state === "playing" ? "plays" : JSON.stringify(now);
+          },
+          { timeout: 30_000 },
+        )
+        .toBe("plays");
 
       // Discard keeps nothing: a second recording is thrown away from its bar and the composer stays empty.
       await capture.getByRole("button", { name: "More ways to capture" }).click();
       await ada.getByRole("button", { name: "Screen recording", exact: true }).click();
-      await ada.getByTestId("chat-recording-options").getByRole("checkbox", { name: "Narrate with your microphone" }).uncheck();
+      await ada
+        .getByTestId("chat-recording-options")
+        .getByRole("checkbox", { name: "Narrate with your microphone" })
+        .uncheck();
       await ada.getByTestId("chat-recording-options").getByRole("button", { name: "Start recording" }).click();
       await expect(bar).toBeVisible({ timeout: 10_000 });
       await bar.getByRole("button", { name: "Discard" }).click();
@@ -511,8 +612,15 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
     test.setTimeout(180_000);
     const [, ada] = accounts;
     const stamp = Date.now();
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Recording that follows ${stamp}`, people: [ids.grace] });
-    const go = (route: string) => ada.evaluate((hash) => { location.hash = hash; }, route);
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Recording that follows ${stamp}`,
+      people: [ids.grace],
+    });
+    const go = (route: string) =>
+      ada.evaluate((hash) => {
+        location.hash = hash;
+      }, route);
     try {
       await visit(ada, "#/chat");
       const home = ada.getByRole("region", { name: "Home", exact: true });
@@ -535,7 +643,11 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await expect(dock).toBeVisible();
       await expect(dock.getByRole("timer")).toHaveAccessibleName(/^0:\d\d of 3:00$/);
       const box = (await dock.boundingBox())!;
-      expect([Math.round(box.height), Math.round(box.x), Math.round(ada.viewportSize()!.height - box.y - box.height)]).toEqual([64, 16, 16]);
+      expect([
+        Math.round(box.height),
+        Math.round(box.x),
+        Math.round(ada.viewportSize()!.height - box.y - box.height),
+      ]).toEqual([64, 16, 16]);
       await dock.getByRole("button", { name: "Pause recording" }).click();
       await expect(dock.getByRole("button", { name: "Resume recording" })).toBeVisible();
       await dock.getByRole("button", { name: "Resume recording" }).click();
@@ -568,7 +680,11 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
     test.setTimeout(240_000);
     const [hedy, ada] = accounts;
     const stamp = Date.now();
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: `Capture policy ${stamp}`, people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: `Capture policy ${stamp}`,
+      people: [ids.grace],
+    });
     try {
       // The shortest limit an administrator may set: the recording stops by itself and says why.
       await setting(hedy, "chat.screenRecording.maxSeconds", 10);
@@ -576,9 +692,14 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       const capture = ada.getByTestId("chat-capture");
       await capture.getByRole("button", { name: "More ways to capture" }).click();
       await ada.getByRole("button", { name: "Screen recording", exact: true }).click();
-      await ada.getByTestId("chat-recording-options").getByRole("checkbox", { name: "Narrate with your microphone" }).uncheck();
+      await ada
+        .getByTestId("chat-recording-options")
+        .getByRole("checkbox", { name: "Narrate with your microphone" })
+        .uncheck();
       await ada.getByTestId("chat-recording-options").getByRole("button", { name: "Start recording" }).click();
-      await expect(ada.getByTestId("chat-recording-bar").getByRole("timer")).toHaveAccessibleName(/ of 0:10$/, { timeout: 10_000 });
+      await expect(ada.getByTestId("chat-recording-bar").getByRole("timer")).toHaveAccessibleName(/ of 0:10$/, {
+        timeout: 10_000,
+      });
       const review = ada.getByTestId("chat-recording-review");
       await expect(review).toBeVisible({ timeout: 30_000 });
       await expect(review.getByText("Recording stopped at the limit of 0:10.")).toBeVisible();
@@ -604,7 +725,13 @@ test.describe("Captures from Chat's composer (CP1: CHAT-163 to CHAT-173)", () =>
       await expect(capture.getByRole("button", { name: "Screenshot", exact: true })).toBeVisible();
       await expect(capture.getByRole("button", { name: "More ways to capture" })).toHaveCount(0);
       const view = await call<ConversationView>(ada, "chat.conversation.get", { conversation: room.id });
-      expect(view.capture).toEqual({ screenshots: true, screenRecording: false, screenRecordingSeconds: 10, videoMessage: true, videoMessageSeconds: 180 });
+      expect(view.capture).toEqual({
+        screenshots: true,
+        screenRecording: false,
+        screenRecordingSeconds: 10,
+        videoMessage: true,
+        videoMessageSeconds: 180,
+      });
 
       // Screenshots off, recording on: the main part records.
       await setting(hedy, "chat.screenRecording.enabled", true);

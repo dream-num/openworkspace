@@ -1,11 +1,15 @@
 import { expect } from "@playwright/test";
-import { test } from "./support/project-work";
 import { addDays, calendarDays } from "../platform/intl/src/time";
+import { test } from "./support/project-work";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("a project field and a saved board track the same task through Tasks and Calendar", async ({ page, request, projects }, info) => {
+test("a project field and a saved board track the same task through Tasks and Calendar", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Spring release");
   const title = "Review launch brief";
   // Use a future civil date across the server and browser midnight boundary.
@@ -83,7 +87,11 @@ test("a project field and a saved board track the same task through Tasks and Ca
   await expect(page.locator(".pt-native .cal-app, .pt-native .cal-view-btn").first()).toBeVisible();
 });
 
-test("linking a Chat and a personal task preserves each source and its calendar dates", async ({ page, request, projects }, info) => {
+test("linking a Chat and a personal task preserves each source and its calendar dates", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Packaging");
   const room = await tool(request, "chat_conversation_create", { kind: "space", name: "Brand reviews", people: [] });
   const board = await tool(request, "chat_todos_board", { conversation: room.id });
@@ -139,7 +147,11 @@ test("linking a Chat and a personal task preserves each source and its calendar 
   await page.screenshot({ path: info.outputPath("project-calendar.png") });
 });
 
-test("stage drops, team defaults, quick add and filters survive a fresh page", async ({ page, request, projects }, info) => {
+test("stage drops, team defaults, quick add and filters survive a fresh page", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Documentation");
   const task = await tool(request, "todos_item_create", { title: "Review copy", list: project.scheduleId });
   const path = "/#/projects/p/" + project.id + "?section=progress";
@@ -180,32 +192,64 @@ test("stage drops, team defaults, quick add and filters survive a fresh page", a
   await page.screenshot({ path: info.outputPath("project-list.png") });
 });
 
-test("custom fields can be pasted, grouped, edited in bulk and recovered after a failed edit", async ({ page, request, projects }, info) => {
+test("custom fields can be pasted, grouped, edited in bulk and recovered after a failed edit", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Design handoff");
   const ids: string[] = [];
-  for (const title of ["Homepage illustrations", "Navigation icons", "Search states", "Empty states", "Accessibility pass", "Color tokens"]) {
-    const item = await tool(request, "todos_item_create", { title, list: project.scheduleId, due: calendarDays("UTC").today });
+  for (const title of [
+    "Homepage illustrations",
+    "Navigation icons",
+    "Search states",
+    "Empty states",
+    "Accessibility pass",
+    "Color tokens",
+  ]) {
+    const item = await tool(request, "todos_item_create", {
+      title,
+      list: project.scheduleId,
+      due: calendarDays("UTC").today,
+    });
     ids.push(item.id);
   }
   const current = await tool(request, "projects_project_get", { projectId: project.id });
   const stages = ["Planned", "In progress", "In review", "Ready"].map((name, index) => ({
-    name, id: String(index), color: ["slate", "blue", "purple", "teal"][index],
+    name,
+    id: String(index),
+    color: ["slate", "blue", "purple", "teal"][index],
   }));
-  const options = [{ id: "web", name: "Web", color: "blue" }, { id: "brand", name: "Brand", color: "pink" }];
-  const fields = [{ id: "team", name: "Team", kind: "single", options }, { id: "effort", name: "Effort", kind: "number", options: [] }];
-  const rows = ids.map((taskId, i) => ({ taskId, stage: String(i % 4), priority: ["medium", "high", "low"][i % 3],
-    values: [{ fieldId: "team", values: [i % 3 ? "web" : "brand"] }] }));
-  await tool(request, "projects_project_update", { projectId: project.id, expectedVersion: current.version, work: { stages, fields, rows, views: [] } });
+  const options = [
+    { id: "web", name: "Web", color: "blue" },
+    { id: "brand", name: "Brand", color: "pink" },
+  ];
+  const fields = [
+    { id: "team", name: "Team", kind: "single", options },
+    { id: "effort", name: "Effort", kind: "number", options: [] },
+  ];
+  const rows = ids.map((taskId, i) => ({
+    taskId,
+    stage: String(i % 4),
+    priority: ["medium", "high", "low"][i % 3],
+    values: [{ fieldId: "team", values: [i % 3 ? "web" : "brand"] }],
+  }));
+  await tool(request, "projects_project_update", {
+    projectId: project.id,
+    expectedVersion: current.version,
+    work: { stages, fields, rows, views: [] },
+  });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
   const tasks = page.locator(".pt-entry");
   await expect(tasks).toHaveCount(6);
   const effort = tasks.first().getByRole("button", { name: /Effort ·/ });
   await effort.focus();
-  const paste = (value: string) => effort.evaluate((element, value) => {
-    const clipboardData = new DataTransfer();
-    clipboardData.setData("text/plain", value);
-    element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, clipboardData }));
-  }, value);
+  const paste = (value: string) =>
+    effort.evaluate((element, value) => {
+      const clipboardData = new DataTransfer();
+      clipboardData.setData("text/plain", value);
+      element.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, clipboardData }));
+    }, value);
   await paste("3\n5\n8");
   await expect(tasks.nth(2).getByRole("button", { name: /Effort ·/ })).toHaveText("8");
   await paste("2\ninvalid");
@@ -264,16 +308,28 @@ test("Chat, Calendar and My Tasks work independently when Projects is disabled",
   }
 });
 
-test("a board edits fields and timed deadlines in place, moves with keys and keeps quick entry focused", async ({ page, request, projects }, info) => {
+test("a board edits fields and timed deadlines in place, moves with keys and keeps quick entry focused", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const project = await projects.create("Product launch");
   const item = await tool(request, "todos_item_create", {
-    title: "Write release notes", list: project.scheduleId, due: "2031-04-20T14:30", dueTimeZone: "Asia/Shanghai",
+    title: "Write release notes",
+    list: project.scheduleId,
+    due: "2031-04-20T14:30",
+    dueTimeZone: "Asia/Shanghai",
   });
   await tool(request, "projects_project_update", {
-    projectId: project.id, expectedVersion: (await tool(request, "projects_project_get", { projectId: project.id })).version,
+    projectId: project.id,
+    expectedVersion: (await tool(request, "projects_project_get", { projectId: project.id })).version,
     work: {
-      fields: [], views: [],
-      stages: [{ id: "start", name: "Drafting", color: "blue" }, { id: "review", name: "Editorial", color: "purple" }],
+      fields: [],
+      views: [],
+      stages: [
+        { id: "start", name: "Drafting", color: "blue" },
+        { id: "review", name: "Editorial", color: "purple" },
+      ],
       rows: [{ taskId: item.id, stage: "start", priority: "low", values: [] }],
     },
   });
@@ -290,7 +346,9 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await expect(card).toContainText("High");
   await card.getByRole("button", { name: /^Due date ·/ }).click();
   await page.locator(".pw-popup").getByRole("button", { name: "Tomorrow" }).click();
-  await expect.poll(async () => (await tool(request, "todos_item_get", { item: item.id })).due.date).not.toBe("2031-04-20");
+  await expect
+    .poll(async () => (await tool(request, "todos_item_get", { item: item.id })).due.date)
+    .not.toBe("2031-04-20");
   const updated = await tool(request, "todos_item_get", { item: item.id });
   expect(updated.due.timeZone).toBe("Asia/Shanghai");
   expect(updated.due.time).toMatch(/^14:30/);
@@ -323,7 +381,11 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await page.locator(".pw-extend input").press("Enter");
   await expect(page.locator(".pw-lane")).toHaveCount(3);
   await page.reload();
-  await expect(page.locator(".pw-lane").nth(1).locator(".pw-title")).toHaveText(["Verify instructions", "Proofread", updated.title]);
+  await expect(page.locator(".pw-lane").nth(1).locator(".pw-title")).toHaveText([
+    "Verify instructions",
+    "Proofread",
+    updated.title,
+  ]);
   await expect(page.locator(".pw-lane").last()).toContainText("Ready to publish");
   await expect(page.locator(".pw-drawer")).toHaveCount(0);
   await page.screenshot({ path: info.outputPath("board-inline.png"), animations: "disabled" });
@@ -335,7 +397,11 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
   await expect(last.locator(".pw-new input")).toHaveCount(0);
 });
 
-test("a long lane keeps its header visible while dragging, and the phone menu works without dragging", async ({ page, request, projects }) => {
+test("a long lane keeps its header visible while dragging, and the phone menu works without dragging", async ({
+  page,
+  request,
+  projects,
+}) => {
   const project = await projects.create("Copy desk");
   for (let n = 1; n <= 10; n++) {
     await tool(request, "todos_item_create", { title: "Article " + n, list: project.scheduleId });
@@ -352,7 +418,7 @@ test("a long lane keeps its header visible while dragging, and the phone menu wo
   await page.mouse.move(start.x + 16, start.y + start.height / 2);
   await page.mouse.down();
   await page.mouse.move(area.x + 60, area.y + area.height - 18, { steps: 12 });
-  await expect.poll(() => lane.evaluate(element => element.scrollTop)).toBeGreaterThan(60);
+  await expect.poll(() => lane.evaluate((element) => element.scrollTop)).toBeGreaterThan(60);
   await expect(lane.locator("header")).toBeInViewport({ ratio: 0.95 });
   await page.mouse.move(area.x + 66, area.y + area.height - 42);
   await page.mouse.up();
@@ -387,7 +453,9 @@ test("table and board share inline renaming and preserve keyboard focus", async 
   await editor.fill("Validate release candidate");
   await page.screenshot({ path: info.outputPath("table-rename.png") });
   await editor.press("Enter");
-  await expect.poll(async () => (await tool(request, "todos_item_get", { item: item.id })).title).toBe("Validate release candidate");
+  await expect
+    .poll(async () => (await tool(request, "todos_item_get", { item: item.id })).title)
+    .toBe("Validate release candidate");
   await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
   const titles = page.locator(".pw-title");
   await expect(titles).toHaveCount(2);
@@ -408,7 +476,9 @@ test("table and board share inline renaming and preserve keyboard focus", async 
   await move.hover();
   await page.screenshot({ path: info.outputPath("task-navigation.png") });
   await move.press("Enter");
-  await expect(drawer.locator(".pt-task-name")).toHaveText(first === "Review sample" ? "Validate release candidate" : "Review sample");
+  await expect(drawer.locator(".pt-task-name")).toHaveText(
+    first === "Review sample" ? "Validate release candidate" : "Review sample",
+  );
   await (forward ? previous : next).press("Enter");
   await expect(drawer.locator(".pt-task-name")).toHaveText(first);
 });

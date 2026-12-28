@@ -1,13 +1,15 @@
 import { createHash, randomUUID } from "node:crypto";
 import { once } from "node:events";
-import { createServer, type AddressInfo } from "node:net";
+import { createServer } from "node:net";
+import type { AddressInfo } from "node:net";
 import { compose, installed } from "../../apps/api/src/server.ts";
 import { ACCOUNTS_REPOSITORY } from "../../modules/identity/server/repository.ts";
 import { ORGANIZATION_REPOSITORY } from "../../modules/organization/server/repository.ts";
 import { readConfig } from "../../platform/server-core/src/config.ts";
-import { PLATFORM_API, type ServerModule } from "../../platform/server-core/src/module.ts";
-import { createHomeserver } from "./matrix-homeserver.mjs";
+import { PLATFORM_API } from "../../platform/server-core/src/module.ts";
+import type { ServerModule } from "../../platform/server-core/src/module.ts";
 import { turnOnWithDefaults } from "./features.ts";
+import { createHomeserver } from "./matrix-homeserver.mjs";
 import { STUB_KEY, startModelStub } from "./model-stub.mjs";
 
 /*
@@ -17,10 +19,19 @@ import { STUB_KEY, startModelStub } from "./model-stub.mjs";
  */
 
 const sessions: Record<string, string> = {};
-const people = [["ada", "Ada Lovelace", "owner"], ["grace", "Grace Hopper", "member"]] as const;
+const people = [
+  ["ada", "Ada Lovelace", "owner"],
+  ["grace", "Grace Hopper", "member"],
+] as const;
 
 const seed: ServerModule = {
-  manifest: { id: "placememoryseed", version: "0.0.0", platform: PLATFORM_API, testing: true, requires: [ACCOUNTS_REPOSITORY, ORGANIZATION_REPOSITORY] },
+  manifest: {
+    id: "placememoryseed",
+    version: "0.0.0",
+    platform: PLATFORM_API,
+    testing: true,
+    requires: [ACCOUNTS_REPOSITORY, ORGANIZATION_REPOSITORY],
+  },
   async start(_host, services) {
     const now = Date.now();
     const accounts = services.get(ACCOUNTS_REPOSITORY);
@@ -56,7 +67,8 @@ const config = readConfig({
   WORKSPACE_WORKER_INTERVAL: "50",
   WORKSPACE_WEB_ROOT: "dist",
   WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
-  WORKSPACE_MODULES: "files,drive,organization,authorization,admin,models,knowledge,rtc,meet,chat,notifications,copilot,placememoryseed",
+  WORKSPACE_MODULES:
+    "files,drive,organization,authorization,admin,models,knowledge,rtc,meet,chat,notifications,copilot,placememoryseed",
   WORKSPACE_CHAT_MATRIX_URL: `http://127.0.0.1:${matrixPort}`,
   WORKSPACE_CHAT_MATRIX_JWT_KEY: key,
 });
@@ -66,11 +78,21 @@ await server.app.listen({ port, host: "127.0.0.1" });
 // Configure the model stub and enable Copilot + Knowledge answers so "Agent for this space" is ready.
 const adaHeaders = { host: new URL(origin).host, cookie: `ow_session=${sessions.ada}`, origin };
 const cap = async (id: string, payload: object) => {
-  const res = await server.app.inject({ method: "POST", url: `/workspace-api/capabilities/${id}`, headers: adaHeaders, payload });
+  const res = await server.app.inject({
+    method: "POST",
+    url: `/workspace-api/capabilities/${id}`,
+    headers: adaHeaders,
+    payload,
+  });
   if (res.statusCode !== 200) throw new Error(`${id} failed (${res.statusCode}): ${res.body}`);
   return JSON.parse(res.body);
 };
-const conn = await cap("models.connection.create", { preset: "openai", name: "Stand-in", address: modelStub.url, key: STUB_KEY });
+const conn = await cap("models.connection.create", {
+  preset: "openai",
+  name: "Stand-in",
+  address: modelStub.url,
+  key: STUB_KEY,
+});
 await cap("models.connection.test", { id: conn.id });
 await cap("models.default.set", { kind: "chat", model: { connection: conn.id, model: "gpt-4.1" } });
 await turnOnWithDefaults((id, input) => cap(id, input), ["copilot.assistant", "knowledge.answers"]);

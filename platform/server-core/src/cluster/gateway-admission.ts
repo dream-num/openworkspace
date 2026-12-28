@@ -6,7 +6,14 @@ const refused = channel("open-workspace.gateway.admission");
 // budget across the roster, but keep each request on its selected owner.
 // A slow owner must not hold up a read or a different owner's work.
 export function gatewayAdmission(now = () => performance.now()) {
-  type Owner = { window: number; active: number; routes: Map<string, number>; queued: Map<string, number>; served: Map<string, number[]>; extra: number };
+  type Owner = {
+    window: number;
+    active: number;
+    routes: Map<string, number>;
+    queued: Map<string, number>;
+    served: Map<string, number[]>;
+    extra: number;
+  };
   type Waiter = { owner: Owner; route: string; admit(ok: boolean): void };
   const owners = new Map<string, Owner>();
   const waiting = new Set<Waiter>();
@@ -91,7 +98,8 @@ export function gatewayAdmission(now = () => performance.now()) {
       // reserved for unrelated routes. The active limit never increases.
       const queued = owner.queued.get(route) ?? 0;
       const reject = (reason: string) => {
-        if (refused.hasSubscribers) refused.publish({ reason, route, queued, window: owner.window, extra: owner.extra });
+        if (refused.hasSubscribers)
+          refused.publish({ reason, route, queued, window: owner.window, extra: owner.extra });
         return false as const;
       };
       if (buffered + bytes > 8 * 1024 * 1024) return reject("bytes");
@@ -104,10 +112,11 @@ export function gatewayAdmission(now = () => performance.now()) {
         owner.extra++;
         extra++;
       } else if (waiting.size - extra >= capacity * 2) return reject("reserve");
-      return new Promise<false | ((served?: boolean) => void)>(resolve => {
+      return new Promise<false | ((served?: boolean) => void)>((resolve) => {
         const cancel = () => waiter.admit(false);
         const waiter: Waiter = {
-          owner, route,
+          owner,
+          route,
           admit(ok) {
             if (!waiting.delete(waiter)) return;
             const depth = owner.queued.get(route)!;

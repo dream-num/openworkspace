@@ -13,7 +13,8 @@ export default {
   "approvals.limits.effective": "適用中の上限額",
   "approvals.limits.manage": "承認上限額を管理",
   "approvals.limits.sample": "テスト金額",
-  "approvals.limits.quickHelp": "他の項目は空欄で承認経路を確認します。フォーム全体のテストにはシミュレーションを使用してください。",
+  "approvals.limits.quickHelp":
+    "他の項目は空欄で承認経路を確認します。フォーム全体のテストにはシミュレーションを使用してください。",
   "approvals.limits.covered": "上限額以内",
   "approvals.limits.below": "上限額を超過",
   "approvals.limits.notReached": "この例では選択したステップを通りません。",
@@ -38,7 +39,8 @@ export default {
   "approvals.subject.definition": "業務定義",
   "approvals.definition.title": "業務定義を更新",
   "approvals.definition.review": "変更内容を確認",
-  "approvals.definition.notice": "組織の管理者が承認すると、変更が組織全体に適用されます。プロジェクト固有の取り決めはプロジェクト内に残してください。",
+  "approvals.definition.notice":
+    "組織の管理者が承認すると、変更が組織全体に適用されます。プロジェクト固有の取り決めはプロジェクト内に残してください。",
   "approvals.definition.type": "業務オブジェクト",
   "approvals.definition.description": "業務上の定義",
   "approvals.definition.aliases": "別名",
@@ -47,7 +49,8 @@ export default {
   "approvals.definition.watch": "注意が必要な状態",
   "approvals.definition.reason": "理由（任意）",
   "approvals.definition.submit": "承認を申請",
-  "approvals.definition.invalid": "重複しない名前を 16 件まで（各 120 文字以内）、状態を 32 件まで（各 80 文字以内）入力してください。",
+  "approvals.definition.invalid":
+    "重複しない名前を 16 件まで（各 120 文字以内）、状態を 32 件まで（各 80 文字以内）入力してください。",
   "approvals.definition.failed": "担当する業務定義を読み込めませんでした。もう一度お試しください。",
   "approvals.definition.retry": "再試行",
   "approvals.definition.failedSubmit": "変更を送信できませんでした。もう一度お試しください。",
@@ -56,7 +59,8 @@ export default {
   "approvals.author.again": "再実行",
   "approvals.author.examples": "サンプル値を試す",
   "approvals.author.overrideApplied": "{name} の部門ルールを適用しました",
-  "approvals.author.overrideHelp": "部門を選択して現在の経路をコピーし、個別に編集できます。申請者に近い部門が上位部門より優先されます。",
+  "approvals.author.overrideHelp":
+    "部門を選択して現在の経路をコピーし、個別に編集できます。申請者に近い部門が上位部門より優先されます。",
   "approvals.author.addOverride": "部門別経路を追加",
   "approvals.author.removeOverride": "部門の例外を削除",
   "approvals.author.inherited": "メイン経路を使用します。",
@@ -68,10 +72,12 @@ export default {
   "approvals.author.timing": "タイムアウトはリマインダーより後に設定してください。",
   "approvals.author.openRoute": "詳細設定で手順を編集",
   "approvals.author.insights": "選択した期間の提案",
-  "approvals.author.backlog": "{step} で {count, number} 件が期限超過です。審査担当者の予定とリマインダーの設定をご確認ください。",
+  "approvals.author.backlog":
+    "{step} で {count, number} 件が期限超過です。審査担当者の予定とリマインダーの設定をご確認ください。",
   "approvals.author.returns": "{template} で {count, number} 件が差し戻されました。説明と必須項目をご確認ください。",
   "approvals.author.details": "フィールドとワークフローのルール",
-  "approvals.author.schedule": "{reminder, number} 時間後に通知し、{escalation, number} 時間後にタイムアウト処理を行います。",
+  "approvals.author.schedule":
+    "{reminder, number} 時間後に通知し、{escalation, number} 時間後にタイムアウト処理を行います。",
   "approvals.author.awayOn": "不在時の委任が有効です。",
   "approvals.author.awayOff": "不在時の委任が無効です。",
   "approvals.author.include": "除外を解除",
@@ -96,8 +102,10 @@ export default {
   "approvals.author.help.users": "メンバーを指名します。チームが変わっても割り当ては変わりません。",
   "approvals.author.help.department_head": "申請者の部門か固定の部門を選択します。現在の部門長が審査します。",
   "approvals.author.help.department_heads": "部門を2つ以上選択します。親部門を選んでも子部門は含まれません。",
-  "approvals.author.help.branch": "上から順に確認し、最初に一致した経路だけを実行します。それ以外の申請は「その他」の経路に進みます。",
-  "approvals.author.help.organization_head": "指定された事業責任者を使用します。代替設定が有効でも、適格な審査担当者が必要です。",
+  "approvals.author.help.branch":
+    "上から順に確認し、最初に一致した経路だけを実行します。それ以外の申請は「その他」の経路に進みます。",
+  "approvals.author.help.organization_head":
+    "指定された事業責任者を使用します。代替設定が有効でも、適格な審査担当者が必要です。",
   "approvals.author.help.group": "提出時点で有効なグループメンバーを使用します。",
   "approvals.author.help.role": "提出時に選択した役割を持つ人を検索します。",
   "approvals.author.help.template_admins": "このテンプレートの管理者に送信します。",
@@ -109,16 +117,20 @@ export default {
   "approvals.author.headStop": "部門長で停止",
   "approvals.author.depth": "対象の深さ（ルートは 0）",
   "approvals.author.levels": "2階層の場合は直属の上司の後に、その上司が審査します。",
-  "approvals.author.until_title_or_role": "選択した役職、役割、部門長の条件のいずれかに該当する最初の上司で停止します。",
+  "approvals.author.until_title_or_role":
+    "選択した役職、役割、部門長の条件のいずれかに該当する最初の上司で停止します。",
   "approvals.author.until_department_level": "部門ツリーをルート方向へたどり、対象の階層まで含めます。",
-  "approvals.author.until_approval_limit": "承認者の権限額が申請額を満たすまで続けます。公開前に通貨を確認してください。",
+  "approvals.author.until_approval_limit":
+    "承認者の権限額が申請額を満たすまで続けます。公開前に通貨を確認してください。",
   "approvals.author.basis": "{field} の金額・{currency}",
-  "approvals.author.exceptions": "自分の申請は承認できません。役割が競合する審査担当者は制限される場合があります。リマインダーでは決定されません。不在時の委任は代理期間と範囲に従います。",
+  "approvals.author.exceptions":
+    "自分の申請は承認できません。役割が競合する審査担当者は制限される場合があります。リマインダーでは決定されません。不在時の委任は代理期間と範囲に従います。",
   "approvals.author.addCondition": "条件を追加",
   "approvals.author.assistant": "アシスタントで下書き",
   "approvals.author.goal": "追加または変更する内容を説明",
   "approvals.author.prompt": "例として、外部共有を含む申請では上司の審査後に法務審査を追加します。",
-  "approvals.author.notice": "設定済みの AI モデルに指示、テンプレート名、フィールド名、審査担当者のルールが送られます。適用前に提案を確認してください。",
+  "approvals.author.notice":
+    "設定済みの AI モデルに指示、テンプレート名、フィールド名、審査担当者のルールが送られます。適用前に提案を確認してください。",
   "approvals.author.generate": "変更を提案",
   "approvals.author.apply": "下書きに適用",
   "approvals.author.simulation": "シミュレート",
@@ -172,7 +184,8 @@ export default {
   "approvals.report.stageHint": "テンプレートの段階を決定までの平均時間で並べています。",
   "approvals.report.drill": "名前を選択すると、閲覧権限のある申請が表示されます。",
   "approvals.report.empty": "このフィルタに一致するアクティビティはありません。",
-  "approvals.report.note": "期限超過率は保留中の申請、平均時間は完了した申請で算出します。差し戻しは申請ごとに1回だけ数えます。",
+  "approvals.report.note":
+    "期限超過率は保留中の申請、平均時間は完了した申請で算出します。差し戻しは申請ごとに1回だけ数えます。",
   "approvals.report.export": "CSV をエクスポート",
   "approvals.report.save": "レポートを保存",
   "approvals.report.saved": "保存済みレポート",
@@ -183,7 +196,8 @@ export default {
   "approvals.report.off": "概要を送信しない",
   "approvals.report.weekly": "毎週",
   "approvals.report.monthly": "毎月",
-  "approvals.report.private": "レポートは自分だけが閲覧できます。概要には現在の権限が適用されます。日付を空欄にすると常に直近30日が対象です。",
+  "approvals.report.private":
+    "レポートは自分だけが閲覧できます。概要には現在の権限が適用されます。日付を空欄にすると常に直近30日が対象です。",
   "approvals.recordsHint": "開ける申請だけを表示します。分析には他の申請も含まれる場合があります。",
   "approvals.denied": "このレポートを閲覧する権限がありません。",
   "approvals.grouping": "カテゴリをグループ化",
@@ -217,8 +231,10 @@ export default {
   "approvals.catalog.merge": "カテゴリを統合",
   "approvals.catalog.disable": "無効にする",
   "approvals.catalog.enable": "有効にする",
-  "approvals.catalog.inUse": "{count, number} 個のテンプレートで使用中です。無効にする前にテンプレートを移動するかカテゴリを統合してください。",
-  "approvals.catalog.mergeHint": "「{name}」と {count, number} 個のテンプレートを別カテゴリに統合します。今後の申請と統合レポートには統合先が使われます。元に戻せません。",
+  "approvals.catalog.inUse":
+    "{count, number} 個のテンプレートで使用中です。無効にする前にテンプレートを移動するかカテゴリを統合してください。",
+  "approvals.catalog.mergeHint":
+    "「{name}」と {count, number} 個のテンプレートを別カテゴリに統合します。今後の申請と統合レポートには統合先が使われます。元に戻せません。",
   "approvals.catalog.target": "統合先",
   "approvals.catalog.choose": "カテゴリを選択",
   "approvals.catalog.confirmDisable": "新しい申請で「{name}」を非表示にしますか？レポートでは引き続き利用できます。",
@@ -245,7 +261,8 @@ export default {
   "approvals.batch.stats": "このリストの概要",
   "approvals.batch.counts": "表示 {count} 件・保留 {pending} 件・期限超過 {overdue} 件・完了 {resolved} 件",
   "approvals.batch.time": "平均完了時間・{minutes} 分",
-  "approvals.decision.final": "却下すると申請は終了します。修正を許可するには「修正のため差し戻す」を選択してください。",
+  "approvals.decision.final":
+    "却下すると申請は終了します。修正を許可するには「修正のため差し戻す」を選択してください。",
   "approvals.chooser.browse": "テンプレートを参照",
   "approvals.chooser.search": "テンプレートを検索",
   "approvals.chooser.drafts": "下書きの続きを書く",
@@ -308,7 +325,8 @@ export default {
   "approvals.cover.source": "承認済みの休暇を表示",
   "approvals.progress.notes": "経路の詳細",
   "approvals.cover.title": "休暇中の承認を委任",
-  "approvals.cover.hint": "休暇が承認されると、この期間の申請を代理人が処理します。ご自身の休暇は通常どおり審査されます。",
+  "approvals.cover.hint":
+    "休暇が承認されると、この期間の申請を代理人が処理します。ご自身の休暇は通常どおり審査されます。",
   "approvals.cover.limit": "選択したテンプレートに限定",
   "approvals.cover.transfer": "自分の承認待ちの申請を含める",
   "approvals.cover.choose": "テンプレートを1つ以上選択してください。",
@@ -325,8 +343,10 @@ export default {
   "approvals.setup.departments": "部門を2つ以上選択してください。全部門長の承認が必要な場合は「全員」を選びます。",
   "approvals.designer.fieldSettings": "フィールドの詳細設定",
   "approvals.materials.searchShort": "承認を検索",
-  "approvals.materials.downloadFailed": "添付ファイルをダウンロードできません。アクセス権を確認して再試行してください。",
-  "approvals.materials.skipped": "利用可能でダウンロードできるファイルのみ含まれます。バージョンのリンクは別のままです。",
+  "approvals.materials.downloadFailed":
+    "添付ファイルをダウンロードできません。アクセス権を確認して再試行してください。",
+  "approvals.materials.skipped":
+    "利用可能でダウンロードできるファイルのみ含まれます。バージョンのリンクは別のままです。",
   "approvals.materials.packing": "ZIP を準備中…",
   "approvals.materials.download": "ZIP をダウンロード（{count}）",
   "approvals.materials.loadMore": "さらに読み込む",
@@ -612,7 +632,8 @@ export default {
   "approvals.designer.condValue": "しきい値",
   "approvals.designer.specialCasesHeading": "特殊な場合と SLA ポリシー",
   "approvals.designer.reportingHeading": "読み取り専用のレポート用スマートテーブル（任意）",
-  "approvals.designer.reportingHelp": "承認記録は閲覧権限を個別に厳しく管理する専用ストレージに保持されます。必要に応じて、管理者が所有する Base スマートテーブルにダッシュボード用の読み取り専用の要約を同期できます。",
+  "approvals.designer.reportingHelp":
+    "承認記録は閲覧権限を個別に厳しく管理する専用ストレージに保持されます。必要に応じて、管理者が所有する Base スマートテーブルにダッシュボード用の読み取り専用の要約を同期できます。",
   "approvals.designer.reportingFileId": "Base スマートテーブルのファイル ID",
   "approvals.designer.reportingTableId": "テーブル ID（任意）",
   "approvals.designer.syncNow": "レポートを今すぐ同期",
@@ -644,7 +665,8 @@ export default {
   "approvals.delegation.title": "承認の委任",
   "approvals.delegation.awayTab": "不在時の代理人",
   "approvals.delegation.agentTab": "個人エージェント（AX1）",
-  "approvals.delegation.awayHelp": "不在中に届いた承認申請を同僚に転送します。同僚の判断はあなたに代わって行われたものとして記録されます。",
+  "approvals.delegation.awayHelp":
+    "不在中に届いた承認申請を同僚に転送します。同僚の判断はあなたに代わって行われたものとして記録されます。",
   "approvals.delegation.delegatePerson": "代理人",
   "approvals.delegation.delegatePlaceholder": "代理を依頼する同僚を検索…",
   "approvals.delegation.startDate": "開始日",
@@ -654,7 +676,8 @@ export default {
   "approvals.delegation.clear": "代理人を解除",
   "approvals.delegation.saved": "不在時の代理人を保存しました。",
   "approvals.delegation.cleared": "不在時の代理人を解除しました。",
-  "approvals.delegation.agentHelp": "デフォルトでは AI エージェントによる承認と却下はできません。個人の Workspace Agent に特定の低リスクな申請の判断を任せる場合にのみ、ここでテンプレートごとに明示的に権限を与えてください。",
+  "approvals.delegation.agentHelp":
+    "デフォルトでは AI エージェントによる承認と却下はできません。個人の Workspace Agent に特定の低リスクな申請の判断を任せる場合にのみ、ここでテンプレートごとに明示的に権限を与えてください。",
   "approvals.delegation.allowApprove": "承認を許可",
   "approvals.delegation.allowDecline": "却下を許可",
   "approvals.delegation.maxAmount": "金額の上限",
@@ -667,5 +690,6 @@ export default {
   "approvals.aiDisclosure.badge": "AI による生成",
   "approvals.app.approvals.name": "承認",
   "approvals.app.approvals.launcher": "承認センター",
-  "approvals.app.approvals.description": "すべての承認申請を確認、追跡し、テンプレート、条件分岐、権限委譲（DoA）の経路を設定します。"
+  "approvals.app.approvals.description":
+    "すべての承認申請を確認、追跡し、テンプレート、条件分岐、権限委譲（DoA）の経路を設定します。",
 };

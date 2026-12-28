@@ -1,7 +1,8 @@
 export default {
   "organization.trial.domain": "Thử miền ngoài",
   "organization.trial.summary": "Đối tác tin cậy {count} · Miền đã xác minh {own}",
-  "organization.trial.hint": "Chỉ thử quy tắc này. Giữ nguyên các chính sách khác và quyền hiện có. Không gửi gì hay đếm người bị ảnh hưởng.",
+  "organization.trial.hint":
+    "Chỉ thử quy tắc này. Giữ nguyên các chính sách khác và quyền hiện có. Không gửi gì hay đếm người bị ảnh hưởng.",
   "organization.trial.open": "Không giới hạn miền",
   "organization.trial.blocked": "Chặn · không khớp",
   "organization.trial.verified": "Cho phép · miền đã xác minh",
@@ -17,7 +18,8 @@ export default {
   "organization.share.entry": "Chia sẻ bản mẫu",
   "organization.share.title": "Chia sẻ tài khoản mẫu",
   "organization.share.people": "{count} thành viên",
-  "organization.share.scope": "Gửi riêng cho người đáng tin cậy. Họ có quyền thành viên của {organization} trong 24 giờ, gồm trò chuyện và tệp dùng chung. Khi bật điện thoại, chỉ có thể gọi các số máy lẻ trong tổ chức.",
+  "organization.share.scope":
+    "Gửi riêng cho người đáng tin cậy. Họ có quyền thành viên của {organization} trong 24 giờ, gồm trò chuyện và tệp dùng chung. Khi bật điện thoại, chỉ có thể gọi các số máy lẻ trong tổ chức.",
   "organization.share.searchExtension": "Tìm theo tên, chức vụ, phòng ban hoặc máy lẻ",
   "organization.share.search": "Tìm tên, chức vụ hoặc phòng ban",
   "organization.share.noMatch": "Không có tài khoản phù hợp.",
@@ -28,7 +30,8 @@ export default {
   "organization.share.copiedFor": "Đã sao chép thông tin của {name}. Hãy gửi riêng.",
   "organization.share.manualFor": "Chọn và sao chép thông tin của {name}",
   "organization.share.calls": "Số máy lẻ của bạn là {number}. Sau khi đăng nhập, hãy mở Cuộc gọi tại {link}.",
-  "organization.share.details": "{organization} · {name}\nĐăng nhập {link}\nTên đăng nhập {username}\nMật khẩu tạm thời {password}\nHết hạn {date}",
+  "organization.share.details":
+    "{organization} · {name}\nĐăng nhập {link}\nTên đăng nhập {username}\nMật khẩu tạm thời {password}\nHết hạn {date}",
   "organization.share.showDetails": "Hiện thông tin đăng nhập",
   "organization.share.hideDetails": "Ẩn thông tin đăng nhập",
   "organization.share.replace": "Mật khẩu chỉ hiện một lần. Hãy thu hồi quyền trước khi chia sẻ lại.",
@@ -49,12 +52,16 @@ export default {
   "organization.seats.enable": "Giới hạn số thành viên",
   "organization.admin.privilegeModule.rtc": "Cuộc gọi theo thời gian thực",
   "organization.admin.privilege.rtc.phone.manage.name": "Điện thoại doanh nghiệp",
-  "organization.admin.privilege.rtc.phone.manage.description": "Quản lý số máy lẻ, kết nối SIP và quyền gọi đi của tổ chức.",
+  "organization.admin.privilege.rtc.phone.manage.description":
+    "Quản lý số máy lẻ, kết nối SIP và quyền gọi đi của tổ chức.",
   "organization.previousStep": "Quay lại",
-  "organization.adminscopes.eligibleGroups": "Chỉ liệt kê các nhóm được quản lý thủ công. Nhóm này và mọi nhóm lồng bên trong phải được đặt thành chỉ cho phép người được mời tham gia.",
+  "organization.adminscopes.eligibleGroups":
+    "Chỉ liệt kê các nhóm được quản lý thủ công. Nhóm này và mọi nhóm lồng bên trong phải được đặt thành chỉ cho phép người được mời tham gia.",
   "organization.adminscopes.groupRecipient": "Nhóm · {name}",
-  "organization.adminscopes.groupHelp": "Các thành viên của nhóm này sẽ nhận được quyền bạn chọn ở bước tiếp theo. Hãy kiểm tra danh sách thành viên trước khi lưu.",
-  "organization.adminscopes.scopeHelp": "Ở bước tiếp theo, hãy chọn những gì người này có thể quản lý. Vai trò chỉ có hiệu lực trong phạm vi phòng ban đã chọn và không cấp quyền truy cập toàn tổ chức.",
+  "organization.adminscopes.groupHelp":
+    "Các thành viên của nhóm này sẽ nhận được quyền bạn chọn ở bước tiếp theo. Hãy kiểm tra danh sách thành viên trước khi lưu.",
+  "organization.adminscopes.scopeHelp":
+    "Ở bước tiếp theo, hãy chọn những gì người này có thể quản lý. Vai trò chỉ có hiệu lực trong phạm vi phòng ban đã chọn và không cấp quyền truy cập toàn tổ chức.",
   "organization.adminscopes.selected": "Quyền của phòng ban (đã chọn {count})",
   "organization.adminscopes.subtree": "Bao gồm các phòng ban trực thuộc",
   "organization.adminscopes.single": "Chỉ phòng ban này",
@@ -67,18 +74,23 @@ export default {
   "organization.groups.allSources": "Tất cả nguồn thành viên",
   "organization.groups.filterSource": "Lọc nhóm theo nguồn thành viên",
   "organization.groups.departmentMail": "Địa chỉ danh sách gửi thư của phòng ban",
-  "organization.groups.departmentHelp": "Thư được gửi vào phần thảo luận nhóm của phòng ban này và các phòng ban trực thuộc. Thành viên nhận thư theo chế độ đăng ký của mình. Không có hộp thư đến dùng chung.",
+  "organization.groups.departmentHelp":
+    "Thư được gửi vào phần thảo luận nhóm của phòng ban này và các phòng ban trực thuộc. Thành viên nhận thư theo chế độ đăng ký của mình. Không có hộp thư đến dùng chung.",
   "organization.organizations.search": "Tìm theo tên tổ chức",
   "organization.departments.removeManager": "Bỏ chọn {name} làm người quản lý không gian trò chuyện",
-  "organization.departments.managerHelp": "Người quản lý chỉ có thể quản lý thành viên và chế độ cài đặt của không gian trò chuyện này. Bạn có thể chọn nhiều người.",
+  "organization.departments.managerHelp":
+    "Người quản lý chỉ có thể quản lý thành viên và chế độ cài đặt của không gian trò chuyện này. Bạn có thể chọn nhiều người.",
   "organization.departments.adminsLimited": "Bạn không có quyền xem toàn bộ danh sách phân quyền.",
-  "organization.departments.adminsHelp": "Cấp quyền cụ thể, chẳng hạn như quản lý thành viên hoặc chính sách phòng ban. Trưởng phòng ban và người quản lý không gian trò chuyện cũng cần được cấp các quyền này riêng.",
+  "organization.departments.adminsHelp":
+    "Cấp quyền cụ thể, chẳng hạn như quản lý thành viên hoặc chính sách phòng ban. Trưởng phòng ban và người quản lý không gian trò chuyện cũng cần được cấp các quyền này riêng.",
   "organization.departments.directColumn": "Thành viên trực tiếp",
   "organization.departments.manageAdmins": "Xem vai trò quản trị viên",
   "organization.departments.noAdmins": "Chưa chỉ định quản trị viên phòng ban nào.",
   "organization.departments.addManagers": "Người quản lý không gian trò chuyện (không bắt buộc, đã chọn {count})",
-  "organization.departments.rolesHelp": "Chọn “Đồng bộ thành viên” để chuyển quyền sở hữu hoặc thêm người quản lý. Hãy gỡ người quản lý hiện có trong ứng dụng Trò chuyện.",
-  "organization.departments.spaceRolesLead": "Chọn một chủ sở hữu. Nếu thành viên cần chấp nhận lời mời trước, hãy phân vai trò sau khi họ tham gia.",
+  "organization.departments.rolesHelp":
+    "Chọn “Đồng bộ thành viên” để chuyển quyền sở hữu hoặc thêm người quản lý. Hãy gỡ người quản lý hiện có trong ứng dụng Trò chuyện.",
+  "organization.departments.spaceRolesLead":
+    "Chọn một chủ sở hữu. Nếu thành viên cần chấp nhận lời mời trước, hãy phân vai trò sau khi họ tham gia.",
   "organization.departments.chooseOwner": "Chọn chủ sở hữu",
   "organization.adminroles.showAll": "Hiện tất cả đặc quyền",
   "organization.adminroles.review": "Chỉ hiện các mục đã chọn",
@@ -118,7 +130,8 @@ export default {
   "organization.accessReview.colRole": "Vai trò trong hệ thống lõi và ứng dụng",
   "organization.accessReview.dimensions": "Chế độ xem xét quyền truy cập",
   "organization.accessReview.explanation": "Lý do có quyền truy cập",
-  "organization.accessReview.explicit": "Kiểm tra ai có thể truy cập tài nguyên, từng người được cấp quyền như thế nào và nội dung nào là công khai.",
+  "organization.accessReview.explicit":
+    "Kiểm tra ai có thể truy cập tài nguyên, từng người được cấp quyền như thế nào và nội dung nào là công khai.",
   "organization.accessReview.exportCsv": "Xuất CSV",
   "organization.accessReview.exportJson": "Xuất JSON",
   "organization.accessReview.filterResourceType": "Lọc theo loại tài nguyên (không bắt buộc)",
@@ -135,7 +148,8 @@ export default {
   "organization.accessReview.kind.department": "Phòng ban",
   "organization.accessReview.kind.group": "Nhóm (thông thường, phòng ban hoặc nhóm động)",
   "organization.accessReview.kind.orgRole": "Vai trò trong tổ chức",
-  "organization.accessReview.lead": "Xem ai có thể truy cập tài nguyên, họ có thể làm gì và vì sao họ có quyền truy cập.",
+  "organization.accessReview.lead":
+    "Xem ai có thể truy cập tài nguyên, họ có thể làm gì và vì sao họ có quyền truy cập.",
   "organization.accessReview.limit.agent": "Quy tắc của tác nhân",
   "organization.accessReview.limit.drive": "Quy tắc truy cập tài nguyên",
   "organization.accessReview.limit.part": "Nội dung được bảo vệ",
@@ -146,14 +160,17 @@ export default {
   "organization.accessReview.link.respond": "Mở biểu mẫu công khai và gửi câu trả lời",
   "organization.accessReview.link.view": "Xem trang web đã xuất bản",
   "organization.accessReview.link.view_closed_form": "Chỉ xem biểu mẫu · Đã đóng phần nhận câu trả lời",
-  "organization.accessReview.linkHint": "Bất kỳ ai có đường liên kết đều có thể dùng trang đã xuất bản. Đường liên kết này không cấp quyền truy cập vào tệp nguồn hay câu trả lời.",
+  "organization.accessReview.linkHint":
+    "Bất kỳ ai có đường liên kết đều có thể dùng trang đã xuất bản. Đường liên kết này không cấp quyền truy cập vào tệp nguồn hay câu trả lời.",
   "organization.accessReview.links": "Đường liên kết công khai",
   "organization.accessReview.more": "Hiện thêm ({count, number} trên {total, number})",
   "organization.accessReview.no": "Đã chặn",
   "organization.accessReview.noGrants": "Đối tượng này chưa được cấp quyền trực tiếp với tài nguyên nào.",
   "organization.accessReview.noLinks": "Không có đường liên kết công khai nào đang hoạt động cho mục đã chọn.",
-  "organization.accessReview.noPeople": "Hiện không có thành viên đang hoạt động nào được cấp quyền truy cập thông qua đối tượng này.",
-  "organization.accessReview.noResources": "Không tìm thấy quyền truy cập tài nguyên sau khi đăng nhập cho lựa chọn này.",
+  "organization.accessReview.noPeople":
+    "Hiện không có thành viên đang hoạt động nào được cấp quyền truy cập thông qua đối tượng này.",
+  "organization.accessReview.noResources":
+    "Không tìm thấy quyền truy cập tài nguyên sau khi đăng nhập cho lựa chọn này.",
   "organization.accessReview.owner": "Chủ sở hữu",
   "organization.accessReview.partInside": "trong",
   "organization.accessReview.peopleCount": "{count, number} thành viên đang hoạt động",
@@ -211,11 +228,14 @@ export default {
   "organization.accessReview.yes": "Được phép",
   "organization.account.created": "Tạo ngày {date}",
   "organization.account.groupMembers": "Ai có thể xem thành viên nhóm",
-  "organization.account.groupMembersLead": "Ai tìm thấy nhóm đều thấy tên, mô tả và số thành viên. Chọn những người cũng được xem danh sách thành viên. Quản trị viên tổ chức và quản trị viên nhóm luôn xem được danh sách này.",
+  "organization.account.groupMembersLead":
+    "Ai tìm thấy nhóm đều thấy tên, mô tả và số thành viên. Chọn những người cũng được xem danh sách thành viên. Quản trị viên tổ chức và quản trị viên nhóm luôn xem được danh sách này.",
   "organization.account.heads": "Người phụ trách nghiệp vụ của tổ chức",
-  "organization.account.headsLead": "Mẫu phê duyệt có thể chỉ định những người này làm người ký. Việc chỉ định không cấp quyền quản trị viên.",
+  "organization.account.headsLead":
+    "Mẫu phê duyệt có thể chỉ định những người này làm người ký. Việc chỉ định không cấp quyền quản trị viên.",
   "organization.account.joining": "Ai có thể tham gia",
-  "organization.account.joiningLead": "Người được mời luôn có thể tham gia. Chọn những người khác sẽ tham gia khi đăng nhập.",
+  "organization.account.joiningLead":
+    "Người được mời luôn có thể tham gia. Chọn những người khác sẽ tham gia khi đăng nhập.",
   "organization.account.lead": "Tên tổ chức và những người có thể tham gia.",
   "organization.account.name": "Tên tổ chức",
   "organization.account.nameLead": "Mọi người trong tổ chức đều thấy tên này trong trình đơn tài khoản và lời mời.",
@@ -223,16 +243,22 @@ export default {
   "organization.account.removeHead": "Gỡ vai trò người phụ trách nghiệp vụ của {name}",
   "organization.account.title": "Cài đặt tài khoản",
   "organization.actions": "Thao tác",
-  "organization.activation.batchLead": "Tạo mã kích hoạt 8 ký tự dùng một lần và liên kết trực tiếp cho {count, number} thành viên chưa kích hoạt tài khoản.",
+  "organization.activation.batchLead":
+    "Tạo mã kích hoạt 8 ký tự dùng một lần và liên kết trực tiếp cho {count, number} thành viên chưa kích hoạt tài khoản.",
   "organization.activation.batchTitle": "Cấp mã kích hoạt",
-  "organization.activation.copyMessageBody": "Tài khoản của bạn tại “{organization}” ({email}) đã sẵn sàng trên Open Workspace.\n\nKích hoạt trực tiếp qua liên kết dùng một lần này (có hiệu lực đến {expires}):\n{link}\n\nHoặc chọn “Kích hoạt tài khoản mới” trên trang đăng nhập rồi nhập email cùng mã sau: {code}",
-  "organization.activation.emailFailed": "Không thể gửi {count, number} email kích hoạt. Hãy chia sẻ trực tiếp thông tin kích hoạt bên dưới với từng thành viên.",
-  "organization.activation.emailPartial": "Đã gửi {sent, number} email kích hoạt nhưng không thể gửi cho {failed, number} thành viên. Hãy chia sẻ trực tiếp mã hoặc liên kết tương ứng trong danh sách bên dưới với họ.",
+  "organization.activation.copyMessageBody":
+    "Tài khoản của bạn tại “{organization}” ({email}) đã sẵn sàng trên Open Workspace.\n\nKích hoạt trực tiếp qua liên kết dùng một lần này (có hiệu lực đến {expires}):\n{link}\n\nHoặc chọn “Kích hoạt tài khoản mới” trên trang đăng nhập rồi nhập email cùng mã sau: {code}",
+  "organization.activation.emailFailed":
+    "Không thể gửi {count, number} email kích hoạt. Hãy chia sẻ trực tiếp thông tin kích hoạt bên dưới với từng thành viên.",
+  "organization.activation.emailPartial":
+    "Đã gửi {sent, number} email kích hoạt nhưng không thể gửi cho {failed, number} thành viên. Hãy chia sẻ trực tiếp mã hoặc liên kết tương ứng trong danh sách bên dưới với họ.",
   "organization.activation.emailSentCount": "Đã gửi email kích hoạt cho {count, number} thành viên.",
   "organization.activation.emailSentOne": "Đã gửi email kích hoạt đến {email}.",
-  "organization.activation.emailUnconfigured": "Chưa thiết lập thư đi. Hãy chia sẻ mã hoặc liên kết trực tiếp, hoặc thiết lập gửi email.",
+  "organization.activation.emailUnconfigured":
+    "Chưa thiết lập thư đi. Hãy chia sẻ mã hoặc liên kết trực tiếp, hoặc thiết lập gửi email.",
   "organization.activation.empIdCheckedBadge": "Cần có mã nhân viên",
-  "organization.activation.existingHiddenHint": "Mã không bao giờ được lưu dưới dạng văn bản thuần. Hãy thu hồi mã chưa dùng hoặc tạo mã mới bên dưới.",
+  "organization.activation.existingHiddenHint":
+    "Mã không bao giờ được lưu dưới dạng văn bản thuần. Hãy thu hồi mã chưa dùng hoặc tạo mã mới bên dưới.",
   "organization.activation.existingPending": "{count, number} mã kích hoạt đang chờ sử dụng",
   "organization.activation.expiresMeta": "Có hiệu lực đến {date}.",
   "organization.activation.expiry.24h": "24 giờ",
@@ -245,12 +271,15 @@ export default {
   "organization.activation.includeAlreadyIssued": "Thay cả mã đang chờ sử dụng của {count, number} thành viên",
   "organization.activation.mailNotReadyHint": "Thiết lập thư đi để tự động gửi email kích hoạt.",
   "organization.activation.permanent": "Thiết lập quyền truy cập lâu dài",
-  "organization.activation.permanentHint": "Nhập email của nhân viên và gửi riêng đường liên kết kích hoạt. Khi nhân viên đặt mật khẩu hoặc khoá truy cập, quyền truy cập tạm thời sẽ hết hạn và tài khoản vẫn được giữ khi xoá mẫu.",
-  "organization.activation.memberLead": "Tạo mã kích hoạt 8 ký tự dùng một lần và liên kết trực tiếp để thành viên này đặt khoá truy cập hoặc mật khẩu.",
+  "organization.activation.permanentHint":
+    "Nhập email của nhân viên và gửi riêng đường liên kết kích hoạt. Khi nhân viên đặt mật khẩu hoặc khoá truy cập, quyền truy cập tạm thời sẽ hết hạn và tài khoản vẫn được giữ khi xoá mẫu.",
+  "organization.activation.memberLead":
+    "Tạo mã kích hoạt 8 ký tự dùng một lần và liên kết trực tiếp để thành viên này đặt khoá truy cập hoặc mật khẩu.",
   "organization.activation.memberTitle": "Mã kích hoạt cho {name}",
   "organization.activation.noEmployeeIdHint": "Thành viên này chưa có mã nhân viên trong hồ sơ.",
   "organization.activation.noneHaveEmployeeId": "Không thành viên nào đã chọn có mã nhân viên trong hồ sơ.",
-  "organization.activation.partialEmployeeIdWarning": "Trong {total, number} thành viên đã chọn, {missing, number} người chưa có mã nhân viên. Chỉ thành viên đã có mã mới cần xác minh mã.",
+  "organization.activation.partialEmployeeIdWarning":
+    "Trong {total, number} thành viên đã chọn, {missing, number} người chưa có mã nhân viên. Chỉ thành viên đã có mã mới cần xác minh mã.",
   "organization.activation.pendingRecordMeta": "Đã cấp vào {created} · hết hạn vào {expires}",
   "organization.admin.console.roles.name": "Vai trò quản trị viên",
   "organization.admin.organization.accessReview.name": "Rà soát quyền truy cập",
@@ -267,183 +296,274 @@ export default {
   "organization.admin.organization.trustedDomains.name": "Miền đáng tin cậy",
   "organization.admin.organization.units.name": "Phòng ban",
   "organization.admin.organization.users.name": "Người dùng",
-  "organization.admin.privilege.admin.access.read.description": "Giải thích quyền truy cập tài nguyên thực tế của mọi thành viên tổ chức và xác định người có đặc quyền.",
+  "organization.admin.privilege.admin.access.read.description":
+    "Giải thích quyền truy cập tài nguyên thực tế của mọi thành viên tổ chức và xác định người có đặc quyền.",
   "organization.admin.privilege.admin.access.read.name": "Giải thích quyền truy cập",
-  "organization.admin.privilege.admin.brand.manage.description": "Xem và cập nhật tên, biểu trưng và cài đặt thương hiệu của tổ chức.",
+  "organization.admin.privilege.admin.brand.manage.description":
+    "Xem và cập nhật tên, biểu trưng và cài đặt thương hiệu của tổ chức.",
   "organization.admin.privilege.admin.brand.manage.name": "Nhận diện thương hiệu của không gian làm việc",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "Xem, kích hoạt và gỡ lệnh dừng khẩn cấp toàn tổ chức. Lệnh này tạm dừng mọi lượt đánh thức chủ động của tác nhân không gian làm việc và biện pháp khắc phục tự động của AIOps.",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "Xem, kích hoạt và gỡ lệnh dừng khẩn cấp toàn tổ chức. Lệnh này tạm dừng mọi lượt đánh thức chủ động của tác nhân không gian làm việc và biện pháp khắc phục tự động của AIOps.",
   "organization.admin.privilege.admin.emergencystop.manage.name": "Dừng khẩn cấp toàn tổ chức",
-  "organization.admin.privilege.admin.events.read.description": "Kiểm tra sự kiện của tổ chức, hàng đợi tác vụ và tác vụ nền.",
+  "organization.admin.privilege.admin.events.read.description":
+    "Kiểm tra sự kiện của tổ chức, hàng đợi tác vụ và tác vụ nền.",
   "organization.admin.privilege.admin.events.read.name": "Kiểm tra sự kiện, hàng đợi và tác vụ",
-  "organization.admin.privilege.admin.export.manage.description": "Tạo, theo dõi, hủy và xóa lượt xuất dữ liệu tổ chức, quản lý cài đặt xuất dữ liệu.",
+  "organization.admin.privilege.admin.export.manage.description":
+    "Tạo, theo dõi, hủy và xóa lượt xuất dữ liệu tổ chức, quản lý cài đặt xuất dữ liệu.",
   "organization.admin.privilege.admin.export.manage.name": "Xuất dữ liệu tổ chức",
-  "organization.admin.privilege.admin.incidents.manage.description": "Kiểm tra, liên kết, chẩn đoán, khắc phục và giải quyết sự cố vận hành, đồng thời chạy kiểm tra AIOps hằng ngày.",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "Kiểm tra, liên kết, chẩn đoán, khắc phục và giải quyết sự cố vận hành, đồng thời chạy kiểm tra AIOps hằng ngày.",
   "organization.admin.privilege.admin.incidents.manage.name": "Sự cố vận hành và kiểm tra hằng ngày",
-  "organization.admin.privilege.admin.indexing.manage.description": "Kiểm soát mô-đun và vị trí trong không gian làm việc được lập chỉ mục cho tìm kiếm và cơ sở kiến thức.",
+  "organization.admin.privilege.admin.indexing.manage.description":
+    "Kiểm soát mô-đun và vị trí trong không gian làm việc được lập chỉ mục cho tìm kiếm và cơ sở kiến thức.",
   "organization.admin.privilege.admin.indexing.manage.name": "Lập chỉ mục tìm kiếm và kiến thức",
-  "organization.admin.privilege.admin.interface.manage.description": "Xem và cập nhật gói bố cục giao diện và bảng màu mặc định của tổ chức.",
+  "organization.admin.privilege.admin.interface.manage.description":
+    "Xem và cập nhật gói bố cục giao diện và bảng màu mặc định của tổ chức.",
   "organization.admin.privilege.admin.interface.manage.name": "Gói giao diện không gian làm việc",
-  "organization.admin.privilege.admin.monitoring.read.description": "Xem tình trạng và trạng thái giám sát của môi trường triển khai.",
+  "organization.admin.privilege.admin.monitoring.read.description":
+    "Xem tình trạng và trạng thái giám sát của môi trường triển khai.",
   "organization.admin.privilege.admin.monitoring.read.name": "Giám sát tình trạng triển khai",
-  "organization.admin.privilege.admin.projects.manage.description": "Quản lý cài đặt dự án và chính sách không gian làm việc.",
+  "organization.admin.privilege.admin.projects.manage.description":
+    "Quản lý cài đặt dự án và chính sách không gian làm việc.",
   "organization.admin.privilege.admin.projects.manage.name": "Cấu hình dự án",
-  "organization.admin.privilege.admin.reports.read.description": "Xem báo cáo về mức độ áp dụng, hoạt động và xu hướng trong toàn tổ chức hoặc các phòng ban được giao.",
+  "organization.admin.privilege.admin.reports.read.description":
+    "Xem báo cáo về mức độ áp dụng, hoạt động và xu hướng trong toàn tổ chức hoặc các phòng ban được giao.",
   "organization.admin.privilege.admin.reports.read.name": "Báo cáo và phân tích quản trị",
-  "organization.admin.privilege.admin.retention.manage.description": "Thiết lập quy tắc lưu giữ dữ liệu, kiểm tra trạng thái lưu giữ và áp dụng hoặc gỡ lệnh lưu giữ pháp lý.",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "Thiết lập quy tắc lưu giữ dữ liệu, kiểm tra trạng thái lưu giữ và áp dụng hoặc gỡ lệnh lưu giữ pháp lý.",
   "organization.admin.privilege.admin.retention.manage.name": "Quy tắc lưu giữ và lệnh lưu giữ pháp lý",
-  "organization.admin.privilege.admin.roles.manage.description": "Liệt kê đặc quyền, tạo và sửa vai trò quản trị viên tùy chỉnh, giao hoặc thu hồi vai trò có phạm vi giới hạn trong quyền hạn của mình.",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "Liệt kê đặc quyền, tạo và sửa vai trò quản trị viên tùy chỉnh, giao hoặc thu hồi vai trò có phạm vi giới hạn trong quyền hạn của mình.",
   "organization.admin.privilege.admin.roles.manage.name": "Vai trò quản trị viên và việc giao vai trò",
-  "organization.admin.privilege.admin.security.manage.description": "Kiểm tra tín hiệu tình trạng bảo mật, đánh giá, liệt kê và phân loại ưu tiên cảnh báo bảo mật.",
+  "organization.admin.privilege.admin.security.manage.description":
+    "Kiểm tra tín hiệu tình trạng bảo mật, đánh giá, liệt kê và phân loại ưu tiên cảnh báo bảo mật.",
   "organization.admin.privilege.admin.security.manage.name": "Cảnh báo và tình trạng bảo mật",
-  "organization.admin.privilege.admin.settings.manage.description": "Xem, xem trước và cập nhật cài đặt chính sách của tổ chức, phòng ban, nhóm và thứ tự ưu tiên của ngoại lệ nhóm.",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "Xem, xem trước và cập nhật cài đặt chính sách của tổ chức, phòng ban, nhóm và thứ tự ưu tiên của ngoại lệ nhóm.",
   "organization.admin.privilege.admin.settings.manage.name": "Cài đặt tổ chức và ngoại lệ chính sách",
-  "organization.admin.privilege.admin.setup.manage.description": "Kiểm tra, trì hoãn, bỏ qua và mở lại các bước thiết lập không gian làm việc.",
+  "organization.admin.privilege.admin.setup.manage.description":
+    "Kiểm tra, trì hoãn, bỏ qua và mở lại các bước thiết lập không gian làm việc.",
   "organization.admin.privilege.admin.setup.manage.name": "Danh sách kiểm tra thiết lập ban đầu",
-  "organization.admin.privilege.admin.storage.manage.description": "Kiểm tra mức sử dụng bộ nhớ của tổ chức, người dùng và bộ nhớ dùng chung, đồng thời thiết lập giới hạn.",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "Kiểm tra mức sử dụng bộ nhớ của tổ chức, người dùng và bộ nhớ dùng chung, đồng thời thiết lập giới hạn.",
   "organization.admin.privilege.admin.storage.manage.name": "Hạn mức và mức sử dụng bộ nhớ",
-  "organization.admin.privilege.admin.tasks.manage.description": "Liệt kê, hủy, thử lại các tác vụ nền và kiểm tra hàng đợi tác vụ.",
+  "organization.admin.privilege.admin.tasks.manage.description":
+    "Liệt kê, hủy, thử lại các tác vụ nền và kiểm tra hàng đợi tác vụ.",
   "organization.admin.privilege.admin.tasks.manage.name": "Kiểm soát tác vụ nền",
-  "organization.admin.privilege.adminscopes.manage.description": "Cấp và thu hồi quyền quản trị phòng ban được ủy quyền trong giới hạn quyền và phòng ban của mình.",
+  "organization.admin.privilege.adminscopes.manage.description":
+    "Cấp và thu hồi quyền quản trị phòng ban được ủy quyền trong giới hạn quyền và phòng ban của mình.",
   "organization.admin.privilege.adminscopes.manage.name": "Ủy quyền lại việc quản trị phòng ban",
-  "organization.admin.privilege.approvals.analytics.read.description": "Xem thống kê phê duyệt tổng hợp của tổ chức hoặc các phòng ban gửi yêu cầu được giao. Không cấp quyền xem từng yêu cầu.",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "Xem thống kê phê duyệt tổng hợp của tổ chức hoặc các phòng ban gửi yêu cầu được giao. Không cấp quyền xem từng yêu cầu.",
   "organization.admin.privilege.approvals.analytics.read.name": "Phân tích phê duyệt",
-  "organization.admin.privilege.approvals.categories.manage.description": "Quản lý danh mục nghiệp vụ cho phê duyệt trên Drive và phê duyệt theo mẫu trong toàn tổ chức.",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "Quản lý danh mục nghiệp vụ cho phê duyệt trên Drive và phê duyệt theo mẫu trong toàn tổ chức.",
   "organization.admin.privilege.approvals.categories.manage.name": "Danh mục phê duyệt",
-  "organization.admin.privilege.approvals.templates.manage.description": "Tạo, sửa, công bố và lưu trữ mẫu phê duyệt, cấu hình đồng bộ báo cáo chỉ đọc và dọn dữ liệu theo quy tắc lưu giữ trong tổ chức hoặc phòng ban được chỉ định.",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "Tạo, sửa, công bố và lưu trữ mẫu phê duyệt, cấu hình đồng bộ báo cáo chỉ đọc và dọn dữ liệu theo quy tắc lưu giữ trong tổ chức hoặc phòng ban được chỉ định.",
   "organization.admin.privilege.approvals.templates.manage.name": "Mẫu phê duyệt",
-  "organization.admin.privilege.audit.read.description": "Đọc và xuất nhật ký kiểm tra không gian làm việc và kết quả rà soát quyền truy cập liên ứng dụng trong toàn tổ chức hoặc các phòng ban được giao.",
+  "organization.admin.privilege.audit.read.description":
+    "Đọc và xuất nhật ký kiểm tra không gian làm việc và kết quả rà soát quyền truy cập liên ứng dụng trong toàn tổ chức hoặc các phòng ban được giao.",
   "organization.admin.privilege.audit.read.name": "Nhật ký kiểm tra",
-  "organization.admin.privilege.authorization.decisionRights.manage.description": "Quy định ai có thể tạo dự án trong tổ chức.",
+  "organization.admin.privilege.authorization.decisionRights.manage.description":
+    "Quy định ai có thể tạo dự án trong tổ chức.",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "Chính sách tạo dự án",
-  "organization.admin.privilege.authorization.grants.read.description": "Liệt kê quyền truy cập đã cấp đối với tài nguyên trong không gian làm việc để rà soát bảo mật và tuân thủ.",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "Liệt kê quyền truy cập đã cấp đối với tài nguyên trong không gian làm việc để rà soát bảo mật và tuân thủ.",
   "organization.admin.privilege.authorization.grants.read.name": "Kiểm tra quyền truy cập đã cấp",
-  "organization.admin.privilege.authorization.review.read.description": "Xem và xuất kết quả rà soát quyền truy cập liên ứng dụng theo người, nhóm, vai trò trong tổ chức, phòng ban hoặc vai trò quản trị viên.",
+  "organization.admin.privilege.authorization.review.read.description":
+    "Xem và xuất kết quả rà soát quyền truy cập liên ứng dụng theo người, nhóm, vai trò trong tổ chức, phòng ban hoặc vai trò quản trị viên.",
   "organization.admin.privilege.authorization.review.read.name": "Rà soát quyền truy cập liên ứng dụng",
-  "organization.admin.privilege.automation.connections.manage.description": "Quản lý kết nối tự động hóa, trình kết nối, kết nối dữ liệu, chính sách kết nối cá nhân, nút dữ liệu đã công bố và quyền truy cập trong tổ chức.",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "Quản lý kết nối tự động hóa, trình kết nối, kết nối dữ liệu, chính sách kết nối cá nhân, nút dữ liệu đã công bố và quyền truy cập trong tổ chức.",
   "organization.admin.privilege.automation.connections.manage.name": "Kết nối, trình kết nối và nút dữ liệu",
-  "organization.admin.privilege.automation.flows.manage.description": "Giám sát và tạm dừng luồng của tổ chức, dọn lịch sử chạy, quản lý trình kích hoạt webhook đến, tạo mẫu đồng bộ dữ liệu và quyết định phê duyệt luồng cấp quản trị.",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "Giám sát và tạm dừng luồng của tổ chức, dọn lịch sử chạy, quản lý trình kích hoạt webhook đến, tạo mẫu đồng bộ dữ liệu và quyết định phê duyệt luồng cấp quản trị.",
   "organization.admin.privilege.automation.flows.manage.name": "Quản trị luồng, webhook đến và phê duyệt",
-  "organization.admin.privilege.calendar.providers.manage.description": "Cấu hình nhà cung cấp lịch bên ngoài (Google Calendar, Microsoft 365, CalDAV) và quy định thành viên có thể ghi sự kiện của không gian làm việc trở lại lịch ngoài hay không.",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "Cấu hình nhà cung cấp lịch bên ngoài (Google Calendar, Microsoft 365, CalDAV) và quy định thành viên có thể ghi sự kiện của không gian làm việc trở lại lịch ngoài hay không.",
   "organization.admin.privilege.calendar.providers.manage.name": "Nhà cung cấp lịch và chế độ dùng song song",
-  "organization.admin.privilege.calendar.resources.manage.description": "Tạo, sửa và xóa tòa nhà, phòng họp, tài nguyên và lịch làm việc của tổ chức.",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "Tạo, sửa và xóa tòa nhà, phòng họp, tài nguyên và lịch làm việc của tổ chức.",
   "organization.admin.privilege.calendar.resources.manage.name": "Tài nguyên lịch và lịch làm việc",
-  "organization.admin.privilege.chat.policy.manage.description": "Xem và cập nhật chính sách Trò chuyện cho tổ chức hoặc từng phòng ban về lịch sử mặc định, thời hạn tin nhắn, nhắn tin bên ngoài, chia sẻ tệp và ứng dụng bên thứ ba.",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "Xem và cập nhật chính sách Trò chuyện cho tổ chức hoặc từng phòng ban về lịch sử mặc định, thời hạn tin nhắn, nhắn tin bên ngoài, chia sẻ tệp và ứng dụng bên thứ ba.",
   "organization.admin.privilege.chat.policy.manage.name": "Chính sách và cài đặt Trò chuyện",
-  "organization.admin.privilege.chat.spaces.manage.description": "Liệt kê, sửa và xóa không gian Trò chuyện của tổ chức, quản lý người phụ trách, người đăng thông báo, liên kết với phòng ban, giám sát chuyển tiếp và dọn dữ liệu theo thời hạn lưu giữ.",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "Liệt kê, sửa và xóa không gian Trò chuyện của tổ chức, quản lý người phụ trách, người đăng thông báo, liên kết với phòng ban, giám sát chuyển tiếp và dọn dữ liệu theo thời hạn lưu giữ.",
   "organization.admin.privilege.chat.spaces.manage.name": "Không gian trò chuyện và giám sát",
-  "organization.admin.privilege.contacts.external.manage.description": "Tạo, sửa và xóa liên hệ ngoài trong danh bạ dùng chung toàn tổ chức.",
+  "organization.admin.privilege.contacts.external.manage.description":
+    "Tạo, sửa và xóa liên hệ ngoài trong danh bạ dùng chung toàn tổ chức.",
   "organization.admin.privilege.contacts.external.manage.name": "Liên hệ bên ngoài dùng chung",
-  "organization.admin.privilege.copilot.agents.manage.description": "Kiểm tra tác nhân không gian làm việc của tổ chức, hoàn tất thiết lập, xem xét cảnh báo chèn câu lệnh và quản lý cài đặt Copilot.",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "Kiểm tra tác nhân không gian làm việc của tổ chức, hoàn tất thiết lập, xem xét cảnh báo chèn câu lệnh và quản lý cài đặt Copilot.",
   "organization.admin.privilege.copilot.agents.manage.name": "Quản trị tác nhân không gian làm việc",
-  "organization.admin.privilege.copilot.skills.manage.description": "Công bố và hủy công bố kỹ năng tác nhân cho toàn tổ chức.",
+  "organization.admin.privilege.copilot.skills.manage.description":
+    "Công bố và hủy công bố kỹ năng tác nhân cho toàn tổ chức.",
   "organization.admin.privilege.copilot.skills.manage.name": "Danh mục kỹ năng của tổ chức",
-  "organization.admin.privilege.departments.connections.description": "Tạo, cập nhật, kiểm tra và xóa kết nối dữ liệu, xuất bản, cập nhật, xóa nút dữ liệu và cấp quyền truy cập trong các phòng ban được chỉ định.",
+  "organization.admin.privilege.departments.connections.description":
+    "Tạo, cập nhật, kiểm tra và xóa kết nối dữ liệu, xuất bản, cập nhật, xóa nút dữ liệu và cấp quyền truy cập trong các phòng ban được chỉ định.",
   "organization.admin.privilege.departments.connections.name": "Kết nối dữ liệu phòng ban",
-  "organization.admin.privilege.departments.manage.description": "Tạo, đổi tên, di chuyển, lưu trữ, nhập phòng ban và quản lý liên kết giữa phòng ban và không gian Trò chuyện.",
+  "organization.admin.privilege.departments.manage.description":
+    "Tạo, đổi tên, di chuyển, lưu trữ, nhập phòng ban và quản lý liên kết giữa phòng ban và không gian Trò chuyện.",
   "organization.admin.privilege.departments.manage.name": "Quản lý cây phòng ban",
-  "organization.admin.privilege.departments.membership.description": "Chỉ định và cập nhật phòng ban chính và kiêm nhiệm của những người thuộc phạm vi quản lý.",
+  "organization.admin.privilege.departments.membership.description":
+    "Chỉ định và cập nhật phòng ban chính và kiêm nhiệm của những người thuộc phạm vi quản lý.",
   "organization.admin.privilege.departments.membership.name": "Phân công thành viên phòng ban",
-  "organization.admin.privilege.departments.nodeGrants.description": "Cấp lại quyền truy cập nút dữ liệu đã xuất bản cho thành viên các phòng ban được chỉ định trong giới hạn quyền của mình.",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "Cấp lại quyền truy cập nút dữ liệu đã xuất bản cho thành viên các phòng ban được chỉ định trong giới hạn quyền của mình.",
   "organization.admin.privilege.departments.nodeGrants.name": "Cấp quyền nút dữ liệu phòng ban",
-  "organization.admin.privilege.drive.drives.manage.description": "Liệt kê và quản lý bộ nhớ dùng chung, tư cách thành viên, vai trò và cài đặt truy cập.",
+  "organization.admin.privilege.drive.drives.manage.description":
+    "Liệt kê và quản lý bộ nhớ dùng chung, tư cách thành viên, vai trò và cài đặt truy cập.",
   "organization.admin.privilege.drive.drives.manage.name": "Quản trị bộ nhớ dùng chung",
-  "organization.admin.privilege.drive.labels.manage.description": "Tạo, sửa và lưu trữ định nghĩa nhãn phân loại và độ nhạy cảm trên Drive.",
+  "organization.admin.privilege.drive.labels.manage.description":
+    "Tạo, sửa và lưu trữ định nghĩa nhãn phân loại và độ nhạy cảm trên Drive.",
   "organization.admin.privilege.drive.labels.manage.name": "Nhãn phân loại trên Drive",
-  "organization.admin.privilege.drive.sharing.manage.description": "Tìm tệp của tổ chức, quản lý chính sách chia sẻ và phê duyệt tệp trên Drive cùng quyền truy cập đã cấp, chuyển quyền sở hữu và bảo đảm có sẵn tệp khởi đầu.",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "Tìm tệp của tổ chức, quản lý chính sách chia sẻ và phê duyệt tệp trên Drive cùng quyền truy cập đã cấp, chuyển quyền sở hữu và bảo đảm có sẵn tệp khởi đầu.",
   "organization.admin.privilege.drive.sharing.manage.name": "Chia sẻ, phê duyệt và quản trị tệp trên Drive",
-  "organization.admin.privilege.exchange.collaboration.read.description": "Kiểm tra tình trạng và trạng thái hoạt động của dịch vụ cộng tác trên tài liệu.",
+  "organization.admin.privilege.exchange.collaboration.read.description":
+    "Kiểm tra tình trạng và trạng thái hoạt động của dịch vụ cộng tác trên tài liệu.",
   "organization.admin.privilege.exchange.collaboration.read.name": "Trạng thái hoạt động của dịch vụ cộng tác",
-  "organization.admin.privilege.exchange.license.manage.description": "Kiểm tra và định cấu hình giấy phép cộng tác Univer Pro ở cấp triển khai.",
+  "organization.admin.privilege.exchange.license.manage.description":
+    "Kiểm tra và định cấu hình giấy phép cộng tác Univer Pro ở cấp triển khai.",
   "organization.admin.privilege.exchange.license.manage.name": "Giấy phép Office của môi trường triển khai",
-  "organization.admin.privilege.forms.policy.manage.description": "Cấu hình chính sách biểu mẫu của tổ chức, phòng ban và nhóm, gồm xuất bản công khai, câu trả lời ẩn danh, tải lên từ bên ngoài, giới hạn dung lượng và lưu giữ câu trả lời.",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "Cấu hình chính sách biểu mẫu của tổ chức, phòng ban và nhóm, gồm xuất bản công khai, câu trả lời ẩn danh, tải lên từ bên ngoài, giới hạn dung lượng và lưu giữ câu trả lời.",
   "organization.admin.privilege.forms.policy.manage.name": "Quản trị và chính sách biểu mẫu",
-  "organization.admin.privilege.groups.department.description": "Quản lý chế độ cài đặt và thành viên nhóm phòng ban chưa bị bộ phận CNTT khóa.",
+  "organization.admin.privilege.groups.department.description":
+    "Quản lý chế độ cài đặt và thành viên nhóm phòng ban chưa bị bộ phận CNTT khóa.",
   "organization.admin.privilege.groups.department.name": "Quản lý nhóm phòng ban",
-  "organization.admin.privilege.identity.activations.manage.description": "Cấp, liệt kê và thu hồi mã và liên kết kích hoạt tài khoản dùng một lần khi tiếp nhận hàng loạt nhân viên.",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "Cấp, liệt kê và thu hồi mã và liên kết kích hoạt tài khoản dùng một lần khi tiếp nhận hàng loạt nhân viên.",
   "organization.admin.privilege.identity.activations.manage.name": "Mã kích hoạt tài khoản",
-  "organization.admin.privilege.identity.apps.manage.description": "Quản lý ứng dụng đã đăng ký, chính sách ứng dụng khách OAuth, quyền người dùng cấp, bản cài đặt nền tảng trò chuyện, đích, lịch và cài đặt danh tính.",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "Quản lý ứng dụng đã đăng ký, chính sách ứng dụng khách OAuth, quyền người dùng cấp, bản cài đặt nền tảng trò chuyện, đích, lịch và cài đặt danh tính.",
   "organization.admin.privilege.identity.apps.manage.name": "Ứng dụng, quyền đã cấp và nền tảng trò chuyện",
-  "organization.admin.privilege.identity.scim.manage.description": "Tạo, liệt kê và thu hồi mã thông báo Bearer cấp tài khoản danh bạ qua SCIM 2.0 và quản lý quyền sở hữu cây phòng ban SCIM.",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "Tạo, liệt kê và thu hồi mã thông báo Bearer cấp tài khoản danh bạ qua SCIM 2.0 và quản lý quyền sở hữu cây phòng ban SCIM.",
   "organization.admin.privilege.identity.scim.manage.name": "Mã thông báo cấp tài khoản qua SCIM",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "Tạo, cập nhật, luân chuyển, thu hồi và kiểm tra tài khoản dịch vụ cùng thông tin xác thực của tổ chức.",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "Tạo, cập nhật, luân chuyển, thu hồi và kiểm tra tài khoản dịch vụ cùng thông tin xác thực của tổ chức.",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "Tài khoản dịch vụ",
-  "organization.admin.privilege.identity.sessions.manage.description": "Liệt kê và kết thúc phiên đang hoạt động của toàn bộ thành viên tổ chức hoặc thành viên không phải quản trị viên trong các phòng ban được giao.",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "Liệt kê và kết thúc phiên đang hoạt động của toàn bộ thành viên tổ chức hoặc thành viên không phải quản trị viên trong các phòng ban được giao.",
   "organization.admin.privilege.identity.sessions.manage.name": "Kiểm soát phiên người dùng",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "Tạo và quản lý tác nhân dùng chung cùng người bảo trì trong các đơn vị được giao mà không có quyền truy cập thông tin xác thực.",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "Tạo và quản lý tác nhân dùng chung cùng người bảo trì trong các đơn vị được giao mà không có quyền truy cập thông tin xác thực.",
   "organization.admin.privilege.identity.sharedagents.manage.name": "Tác nhân dùng chung",
-  "organization.admin.privilege.identity.sso.manage.description": "Tạo, sửa và xóa nhà cung cấp danh tính SSO và ứng dụng dịch vụ IdP của tổ chức, đồng thời luân chuyển thông tin xác thực liên quan.",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "Tạo, sửa và xóa nhà cung cấp danh tính SSO và ứng dụng dịch vụ IdP của tổ chức, đồng thời luân chuyển thông tin xác thực liên quan.",
   "organization.admin.privilege.identity.sso.manage.name": "Nhà cung cấp SSO và ứng dụng SAML/OIDC",
-  "organization.admin.privilege.identity.transport.read.description": "Kiểm tra trạng thái kết nối mã hóa (HTTPS/TLS) và cấu hình proxy đáng tin cậy của tổ chức.",
+  "organization.admin.privilege.identity.transport.read.description":
+    "Kiểm tra trạng thái kết nối mã hóa (HTTPS/TLS) và cấu hình proxy đáng tin cậy của tổ chức.",
   "organization.admin.privilege.identity.transport.read.name": "Tình trạng bảo mật truyền tải",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "Xem đồ thị bản thể học của tổ chức, cấu hình ánh xạ bản thể học tri thức, rà soát và giải quyết xung đột tri thức, xóa tri thức về một người, xem trước kết quả trích xuất thực thể và kiểm tra kết nối OCR.",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "Xem đồ thị bản thể học của tổ chức, cấu hình ánh xạ bản thể học tri thức, rà soát và giải quyết xung đột tri thức, xóa tri thức về một người, xem trước kết quả trích xuất thực thể và kiểm tra kết nối OCR.",
   "organization.admin.privilege.knowledge.ontology.manage.name": "Bản thể học tri thức, xung đột và OCR",
-  "organization.admin.privilege.localization.packs.manage.description": "Xác thực, phát hành, khôi phục phiên bản trước của gói ngôn ngữ và quản lý bảng thuật ngữ dịch của tổ chức.",
+  "organization.admin.privilege.localization.packs.manage.description":
+    "Xác thực, phát hành, khôi phục phiên bản trước của gói ngôn ngữ và quản lý bảng thuật ngữ dịch của tổ chức.",
   "organization.admin.privilege.localization.packs.manage.name": "Gói ngôn ngữ và bảng thuật ngữ",
-  "organization.admin.privilege.mail.import.manage.description": "Tạo, giám sát, thử lại, dừng và hủy tác vụ nhập thư và nguồn đồng bộ bên ngoài của tổ chức.",
+  "organization.admin.privilege.mail.import.manage.description":
+    "Tạo, giám sát, thử lại, dừng và hủy tác vụ nhập thư và nguồn đồng bộ bên ngoài của tổ chức.",
   "organization.admin.privilege.mail.import.manage.name": "Di chuyển và nhập thư",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "Tạo hộp thư, quản lý bí danh, hộp thư dùng chung, liên kết tài khoản, lưu giữ và ngắt kết nối tài khoản đã liên kết.",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "Tạo hộp thư, quản lý bí danh, hộp thư dùng chung, liên kết tài khoản, lưu giữ và ngắt kết nối tài khoản đã liên kết.",
   "organization.admin.privilege.mail.mailboxes.manage.name": "Hộp thư, bí danh và hộp thư dùng chung",
-  "organization.admin.privilege.mail.policy.manage.description": "Quản lý cổng thư, quy tắc thư của tổ chức, kiểm tra khả năng gửi, chính sách truy cập, bảo mật và thư ngoài, tìm kiếm thông tin chuyển phát và cài đặt thư đến.",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "Quản lý cổng thư, quy tắc thư của tổ chức, kiểm tra khả năng gửi, chính sách truy cập, bảo mật và thư ngoài, tìm kiếm thông tin chuyển phát và cài đặt thư đến.",
   "organization.admin.privilege.mail.policy.manage.name": "Chính sách, định tuyến và khả năng gửi thư",
-  "organization.admin.privilege.models.assets.manage.description": "Đăng ký mô hình chuyên biệt đã huấn luyện và bộ điều hợp của tổ chức, xác thực giấy phép, nâng cấp, xuất và ngừng sử dụng các tài sản này.",
+  "organization.admin.privilege.models.assets.manage.description":
+    "Đăng ký mô hình chuyên biệt đã huấn luyện và bộ điều hợp của tổ chức, xác thực giấy phép, nâng cấp, xuất và ngừng sử dụng các tài sản này.",
   "organization.admin.privilege.models.assets.manage.name": "Tài sản mô hình chuyên biệt đã huấn luyện",
-  "organization.admin.privilege.models.budget.manage.description": "Định cấu hình vai trò mô hình, phân công mô hình mặc định, định tuyến theo mục đích sử dụng, báo cáo mức sử dụng mô hình và chính sách ngân sách AI.",
+  "organization.admin.privilege.models.budget.manage.description":
+    "Định cấu hình vai trò mô hình, phân công mô hình mặc định, định tuyến theo mục đích sử dụng, báo cáo mức sử dụng mô hình và chính sách ngân sách AI.",
   "organization.admin.privilege.models.budget.manage.name": "Chính sách và ngân sách mô hình AI",
-  "organization.admin.privilege.models.connections.manage.description": "Tạo, cập nhật, kiểm tra và xóa kết nối với nhà cung cấp mô hình AI và các mục mô hình.",
+  "organization.admin.privilege.models.connections.manage.description":
+    "Tạo, cập nhật, kiểm tra và xóa kết nối với nhà cung cấp mô hình AI và các mục mô hình.",
   "organization.admin.privilege.models.connections.manage.name": "Kết nối mô hình AI",
-  "organization.admin.privilege.models.disclosure.manage.description": "Định cấu hình chính sách và kiểu nhãn cho nội dung do AI tạo theo luật địa phương, kiểm tra siêu dữ liệu nguồn gốc và xem nhật ký kiểm tra việc gắn nhãn.",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "Định cấu hình chính sách và kiểu nhãn cho nội dung do AI tạo theo luật địa phương, kiểm tra siêu dữ liệu nguồn gốc và xem nhật ký kiểm tra việc gắn nhãn.",
   "organization.admin.privilege.models.disclosure.manage.name": "Gắn nhãn và nguồn gốc nội dung AI",
-  "organization.admin.privilege.models.features.manage.description": "Bật, tắt và xác nhận các tính năng AI của tổ chức.",
+  "organization.admin.privilege.models.features.manage.description":
+    "Bật, tắt và xác nhận các tính năng AI của tổ chức.",
   "organization.admin.privilege.models.features.manage.name": "Quản trị tính năng AI",
-  "organization.admin.privilege.models.learning.manage.description": "Định cấu hình chính sách thu thập dữ liệu học, chuẩn bị và phê duyệt các phiên bản tập dữ liệu, xuất gói huấn luyện, quản lý yêu cầu phản hồi về kết quả AI và ứng viên đánh giá, xem chỉ số phản hồi tổng hợp, đánh giá mô hình và quản lý triển khai mô hình theo giai đoạn.",
-  "organization.admin.privilege.models.learning.manage.name": "Dữ liệu học, đánh giá, phản hồi về AI và triển khai mô hình",
-  "organization.admin.privilege.models.process.manage.description": "Phát hiện và đăng ký quy trình kinh doanh, định cấu hình SLO, xem sơ đồ quy trình, nhập và xuất dữ liệu OCEL 2.0, XES và BPMN 2.0, quản lý thẻ tác vụ AI và thiết lập ghi đè mô hình chuyên biệt.",
+  "organization.admin.privilege.models.learning.manage.description":
+    "Định cấu hình chính sách thu thập dữ liệu học, chuẩn bị và phê duyệt các phiên bản tập dữ liệu, xuất gói huấn luyện, quản lý yêu cầu phản hồi về kết quả AI và ứng viên đánh giá, xem chỉ số phản hồi tổng hợp, đánh giá mô hình và quản lý triển khai mô hình theo giai đoạn.",
+  "organization.admin.privilege.models.learning.manage.name":
+    "Dữ liệu học, đánh giá, phản hồi về AI và triển khai mô hình",
+  "organization.admin.privilege.models.process.manage.description":
+    "Phát hiện và đăng ký quy trình kinh doanh, định cấu hình SLO, xem sơ đồ quy trình, nhập và xuất dữ liệu OCEL 2.0, XES và BPMN 2.0, quản lý thẻ tác vụ AI và thiết lập ghi đè mô hình chuyên biệt.",
   "organization.admin.privilege.models.process.manage.name": "Danh mục quy trình, SLO và thẻ tác vụ AI",
-  "organization.admin.privilege.models.release.promote.description": "Đề xuất phát hành cấu hình AI, chạy phát lại trong môi trường cách ly, quản lý triển khai theo phòng ban và A/B có biện pháp bảo vệ, triển khai cho toàn tổ chức và hoàn tác thay đổi.",
+  "organization.admin.privilege.models.release.promote.description":
+    "Đề xuất phát hành cấu hình AI, chạy phát lại trong môi trường cách ly, quản lý triển khai theo phòng ban và A/B có biện pháp bảo vệ, triển khai cho toàn tổ chức và hoàn tác thay đổi.",
   "organization.admin.privilege.models.release.promote.name": "Phát hành và triển khai cấu hình AI",
-  "organization.admin.privilege.models.trace.read.description": "Đọc dấu vết lệnh gọi mô hình được tự động che dữ liệu theo bản thể luận để chẩn đoán quy trình và đánh giá tác vụ chuyên biệt. Quyền truy cập được kiểm tra và không cho phép truy vấn theo từng người.",
+  "organization.admin.privilege.models.trace.read.description":
+    "Đọc dấu vết lệnh gọi mô hình được tự động che dữ liệu theo bản thể luận để chẩn đoán quy trình và đánh giá tác vụ chuyên biệt. Quyền truy cập được kiểm tra và không cho phép truy vấn theo từng người.",
   "organization.admin.privilege.models.trace.read.name": "Kiểm tra dấu vết lệnh gọi AI đã che dữ liệu",
-  "organization.admin.privilege.notifications.attention.admin.description": "Quản lý giới hạn P0 hằng ngày, tần suất chuyển cấp, chỉ số chú ý tổng hợp và cảnh báo điều chỉnh giới hạn P0.",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "Quản lý giới hạn P0 hằng ngày, tần suất chuyển cấp, chỉ số chú ý tổng hợp và cảnh báo điều chỉnh giới hạn P0.",
   "organization.admin.privilege.notifications.attention.admin.name": "Tần suất và điều chỉnh cảnh báo",
-  "organization.admin.privilege.notifications.gateway.read.description": "Kiểm tra kết nối tới cổng thông báo đẩy trên thiết bị di động ở cấp triển khai.",
+  "organization.admin.privilege.notifications.gateway.read.description":
+    "Kiểm tra kết nối tới cổng thông báo đẩy trên thiết bị di động ở cấp triển khai.",
   "organization.admin.privilege.notifications.gateway.read.name": "Chẩn đoán cổng thông báo đẩy",
-  "organization.admin.privilege.office.library.manage.description": "Duy trì các loại mẫu và mẫu của phòng ban được chỉ định hoặc toàn tổ chức.",
+  "organization.admin.privilege.office.library.manage.description":
+    "Duy trì các loại mẫu và mẫu của phòng ban được chỉ định hoặc toàn tổ chức.",
   "organization.admin.privilege.office.library.manage.name": "Thư viện mẫu",
-  "organization.admin.privilege.office.templates.manage.description": "Xuất bản, chỉnh sửa và xóa mẫu Office của tổ chức, đặt nhận diện thương hiệu mặc định cho Office.",
+  "organization.admin.privilege.office.templates.manage.description":
+    "Xuất bản, chỉnh sửa và xóa mẫu Office của tổ chức, đặt nhận diện thương hiệu mặc định cho Office.",
   "organization.admin.privilege.office.templates.manage.name": "Mẫu và nhận diện thương hiệu Office",
-  "organization.admin.privilege.office.worktrees.manage.description": "Quét tìm cây làm việc đã lỗi thời và kiểm tra tổng dung lượng lưu trữ cây làm việc của tổ chức.",
+  "organization.admin.privilege.office.worktrees.manage.description":
+    "Quét tìm cây làm việc đã lỗi thời và kiểm tra tổng dung lượng lưu trữ cây làm việc của tổ chức.",
   "organization.admin.privilege.office.worktrees.manage.name": "Thao tác trên cây làm việc Office",
-  "organization.admin.privilege.organization.directory.manage.description": "Quản lý cài đặt tổ chức, gói khởi đầu cho không gian làm việc, giới hạn số chỗ, miền đã xác minh, thuộc tính tùy chỉnh và cài đặt danh bạ.",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "Quản lý cài đặt tổ chức, gói khởi đầu cho không gian làm việc, giới hạn số chỗ, miền đã xác minh, thuộc tính tùy chỉnh và cài đặt danh bạ.",
   "organization.admin.privilege.organization.directory.manage.name": "Hồ sơ, miền và danh bạ tổ chức",
-  "organization.admin.privilege.organization.groups.manage.description": "Tạo, chỉnh sửa, xóa, xem trước và quản lý tất cả nhóm tiêu chuẩn và nhóm động của tổ chức, thành viên nhóm và đối tượng mục tiêu đặt sẵn khi chia sẻ.",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "Tạo, chỉnh sửa, xóa, xem trước và quản lý tất cả nhóm tiêu chuẩn và nhóm động của tổ chức, thành viên nhóm và đối tượng mục tiêu đặt sẵn khi chia sẻ.",
   "organization.admin.privilege.organization.groups.manage.name": "Nhóm và đối tượng mục tiêu của tổ chức",
-  "organization.admin.privilege.organization.privacy.manage.description": "Xem và thiết lập các biện pháp kiểm soát quyền riêng tư toàn tổ chức, như quy mô nhóm tối thiểu cho trang tổng quan và báo cáo nhân sự.",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "Xem và thiết lập các biện pháp kiểm soát quyền riêng tư toàn tổ chức, như quy mô nhóm tối thiểu cho trang tổng quan và báo cáo nhân sự.",
   "organization.admin.privilege.organization.privacy.manage.name": "Ngưỡng quyền riêng tư của tổ chức",
-  "organization.admin.privilege.organization.roles.manage.description": "Tạo và quản lý vai trò chức năng, hạn mức phê duyệt, người giữ vai trò trong phòng ban, hoạt động nhập CSV và quy tắc xung đột khi phân tách nhiệm vụ.",
-  "organization.admin.privilege.organization.roles.manage.name": "Vai trò chức năng của tổ chức và phân tách nhiệm vụ (SoD)",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "Liệt kê, thêm và xóa miền đối tác đáng tin cậy của tổ chức để cộng tác bên ngoài.",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "Tạo và quản lý vai trò chức năng, hạn mức phê duyệt, người giữ vai trò trong phòng ban, hoạt động nhập CSV và quy tắc xung đột khi phân tách nhiệm vụ.",
+  "organization.admin.privilege.organization.roles.manage.name":
+    "Vai trò chức năng của tổ chức và phân tách nhiệm vụ (SoD)",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "Liệt kê, thêm và xóa miền đối tác đáng tin cậy của tổ chức để cộng tác bên ngoài.",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "Miền đối tác đáng tin cậy",
-  "organization.admin.privilege.outbound.mail.manage.description": "Kiểm tra cài đặt người gửi thư giao dịch đi và gửi thư thử nghiệm để chẩn đoán.",
+  "organization.admin.privilege.outbound.mail.manage.description":
+    "Kiểm tra cài đặt người gửi thư giao dịch đi và gửi thư thử nghiệm để chẩn đoán.",
   "organization.admin.privilege.outbound.mail.manage.name": "Người gửi thư đi",
-  "organization.admin.privilege.people.manage.description": "Trong tổ chức hoặc phòng ban được chỉ định, cập nhật hồ sơ thành viên, quản lý vai trò, tạm ngưng, xóa thành viên, nghỉ việc, tuyển dụng lại và xóa dữ liệu, nhập thành viên từ CSV và quản lý lời mời.",
+  "organization.admin.privilege.people.manage.description":
+    "Trong tổ chức hoặc phòng ban được chỉ định, cập nhật hồ sơ thành viên, quản lý vai trò, tạm ngưng, xóa thành viên, nghỉ việc, tuyển dụng lại và xóa dữ liệu, nhập thành viên từ CSV và quản lý lời mời.",
   "organization.admin.privilege.people.manage.name": "Quản lý nhân sự và thành viên",
-  "organization.admin.privilege.projects.policies.draft.description": "Chuẩn bị bản nháp của mình cho các phòng ban đã chọn, không có quyền xuất bản hoặc đọc bản nháp riêng của người khác.",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "Chuẩn bị bản nháp của mình cho các phòng ban đã chọn, không có quyền xuất bản hoặc đọc bản nháp riêng của người khác.",
   "organization.admin.privilege.projects.policies.draft.name": "Bản nháp chính sách phòng ban",
-  "organization.admin.privilege.region.operations.read.description": "Xem trạng thái hoạt động lưu trữ và truyền dữ liệu khu vực ở cấp triển khai.",
+  "organization.admin.privilege.region.operations.read.description":
+    "Xem trạng thái hoạt động lưu trữ và truyền dữ liệu khu vực ở cấp triển khai.",
   "organization.admin.privilege.region.operations.read.name": "Chẩn đoán triển khai khu vực",
-  "organization.admin.privilege.region.residency.manage.description": "Định cấu hình khu vực dữ liệu, ngoại lệ về nơi lưu trữ theo phòng ban và việc chuyển khu vực của tổ chức.",
+  "organization.admin.privilege.region.residency.manage.description":
+    "Định cấu hình khu vực dữ liệu, ngoại lệ về nơi lưu trữ theo phòng ban và việc chuyển khu vực của tổ chức.",
   "organization.admin.privilege.region.residency.manage.name": "Khu vực dữ liệu và hoạt động di chuyển",
-  "organization.admin.privilege.reports.read.description": "Xem nhật ký kiểm tra và báo cáo mức độ tiếp nhận và hoạt động của thành viên thuộc phòng ban được chỉ định.",
+  "organization.admin.privilege.reports.read.description":
+    "Xem nhật ký kiểm tra và báo cáo mức độ tiếp nhận và hoạt động của thành viên thuộc phòng ban được chỉ định.",
   "organization.admin.privilege.reports.read.name": "Kiểm tra và báo cáo phòng ban",
-  "organization.admin.privilege.rtc.deployment.manage.description": "Kiểm tra và định cấu hình chuyển tiếp RTC và máy chủ TURN ở cấp triển khai.",
+  "organization.admin.privilege.rtc.deployment.manage.description":
+    "Kiểm tra và định cấu hình chuyển tiếp RTC và máy chủ TURN ở cấp triển khai.",
   "organization.admin.privilege.rtc.deployment.manage.name": "Triển khai RTC và TURN",
-  "organization.admin.privilege.settings.department.description": "Xem, xem trước và thay đổi cài đặt cấp phòng ban chưa khóa trong các phòng ban được chỉ định.",
+  "organization.admin.privilege.settings.department.description":
+    "Xem, xem trước và thay đổi cài đặt cấp phòng ban chưa khóa trong các phòng ban được chỉ định.",
   "organization.admin.privilege.settings.department.name": "Cài đặt phòng ban chưa khóa",
-  "organization.admin.privilege.sites.home.manage.description": "Chỉ định trang chủ công ty và định cấu hình đối tượng, thanh điều hướng, người xuất bản và cài đặt Trang web.",
+  "organization.admin.privilege.sites.home.manage.description":
+    "Chỉ định trang chủ công ty và định cấu hình đối tượng, thanh điều hướng, người xuất bản và cài đặt Trang web.",
   "organization.admin.privilege.sites.home.manage.name": "Quản lý trang chủ công ty và Trang web",
-  "organization.admin.privilege.workspace.deployment.manage.description": "Quản lý các nút cụm, mã thông báo tham gia và việc đăng ký HTTPS công khai cho môi trường triển khai.",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "Quản lý các nút cụm, mã thông báo tham gia và việc đăng ký HTTPS công khai cho môi trường triển khai.",
   "organization.admin.privilege.workspace.deployment.manage.name": "Môi trường triển khai và cụm",
-  "organization.admin.privilege.workspace.services.manage.description": "Bật hoặc tắt các mô-đun không gian làm việc tùy chọn cho tổ chức.",
+  "organization.admin.privilege.workspace.services.manage.description":
+    "Bật hoặc tắt các mô-đun không gian làm việc tùy chọn cho tổ chức.",
   "organization.admin.privilege.workspace.services.manage.name": "Dịch vụ không gian làm việc",
   "organization.admin.privilegeModule.admin": "Bảng điều khiển quản trị",
   "organization.admin.privilegeModule.approvals": "Phê duyệt",
@@ -469,27 +589,37 @@ export default {
   "organization.admin.privilegeModule.region": "Khu vực",
   "organization.admin.privilegeModule.sites": "Trang web",
   "organization.admin.privilegeModule.workspace": "Không gian làm việc",
-  "organization.admin.role.audit_reader.description": "Đọc và xuất nhật ký kiểm tra, xu hướng, báo cáo mức độ áp dụng ứng dụng, báo cáo hoạt động và sự kiện trong không gian làm việc mà không thay đổi cấu hình.",
+  "organization.admin.role.audit_reader.description":
+    "Đọc và xuất nhật ký kiểm tra, xu hướng, báo cáo mức độ áp dụng ứng dụng, báo cáo hoạt động và sự kiện trong không gian làm việc mà không thay đổi cấu hình.",
   "organization.admin.role.audit_reader.name": "Người xem nhật ký kiểm tra",
-  "organization.admin.role.department_admin.description": "Quản trị phòng ban theo ủy quyền, gồm chín đặc quyền BP51 có thể giới hạn theo phòng ban và quyền ra quyết định trong phòng ban.",
+  "organization.admin.role.department_admin.description":
+    "Quản trị phòng ban theo ủy quyền, gồm chín đặc quyền BP51 có thể giới hạn theo phòng ban và quyền ra quyết định trong phòng ban.",
   "organization.admin.role.department_admin.name": "Quản trị viên phòng ban",
-  "organization.admin.role.groups.description": "Tạo, chỉnh sửa, xóa và quản lý nhóm của tổ chức, tư cách thành viên và đối tượng chia sẻ đặt trước.",
+  "organization.admin.role.groups.description":
+    "Tạo, chỉnh sửa, xóa và quản lý nhóm của tổ chức, tư cách thành viên và đối tượng chia sẻ đặt trước.",
   "organization.admin.role.groups.name": "Quản lý nhóm",
-  "organization.admin.role.help_desk.description": "Hỗ trợ thành viên quản lý phiên đang hoạt động, khôi phục khả năng đăng nhập và cập nhật hồ sơ.",
+  "organization.admin.role.help_desk.description":
+    "Hỗ trợ thành viên quản lý phiên đang hoạt động, khôi phục khả năng đăng nhập và cập nhật hồ sơ.",
   "organization.admin.role.help_desk.name": "Bộ phận hỗ trợ",
-  "organization.admin.role.security.description": "Quản lý tình trạng bảo mật, cảnh báo, SSO, SCIM, miền đáng tin cậy, lưu giữ dữ liệu, lệnh lưu giữ pháp lý, ứng dụng, tài khoản dịch vụ, xuất dữ liệu, vai trò quản trị viên và nhật ký kiểm tra.",
+  "organization.admin.role.security.description":
+    "Quản lý tình trạng bảo mật, cảnh báo, SSO, SCIM, miền đáng tin cậy, lưu giữ dữ liệu, lệnh lưu giữ pháp lý, ứng dụng, tài khoản dịch vụ, xuất dữ liệu, vai trò quản trị viên và nhật ký kiểm tra.",
   "organization.admin.role.security.name": "Quản lý bảo mật",
-  "organization.admin.role.services.description": "Cấu hình ứng dụng và dịch vụ của không gian làm việc, gồm Drive, Office, Trò chuyện, Thư, Lịch, Danh bạ, Trang web, tự động hóa, Copilot, mô hình, cơ sở kiến thức, bản địa hóa và khu vực.",
+  "organization.admin.role.services.description":
+    "Cấu hình ứng dụng và dịch vụ của không gian làm việc, gồm Drive, Office, Trò chuyện, Thư, Lịch, Danh bạ, Trang web, tự động hóa, Copilot, mô hình, cơ sở kiến thức, bản địa hóa và khu vực.",
   "organization.admin.role.services.name": "Quản lý dịch vụ",
-  "organization.admin.role.super_admin.description": "Có toàn quyền quản trị các mô-đun, chế độ cài đặt, vai trò và dữ liệu của tổ chức.",
+  "organization.admin.role.super_admin.description":
+    "Có toàn quyền quản trị các mô-đun, chế độ cài đặt, vai trò và dữ liệu của tổ chức.",
   "organization.admin.role.super_admin.name": "Quản trị viên cấp cao",
-  "organization.admin.role.user_management.description": "Quản lý thành viên, lời mời, hồ sơ, phòng ban, vai trò của tổ chức và cài đặt danh bạ.",
+  "organization.admin.role.user_management.description":
+    "Quản lý thành viên, lời mời, hồ sơ, phòng ban, vai trò của tổ chức và cài đặt danh bạ.",
   "organization.admin.role.user_management.name": "Quản lý người dùng",
   "organization.adminroles.allPrivileges": "Tất cả đặc quyền",
   "organization.adminroles.assignments.assign": "Chỉ định vai trò quản trị viên",
-  "organization.adminroles.assignments.lead": "Chỉ định vai trò quản trị viên tạo sẵn hoặc tùy chỉnh cho cá nhân hay nhóm trong toàn tổ chức hoặc các phòng ban cụ thể.",
+  "organization.adminroles.assignments.lead":
+    "Chỉ định vai trò quản trị viên tạo sẵn hoặc tùy chỉnh cho cá nhân hay nhóm trong toàn tổ chức hoặc các phòng ban cụ thể.",
   "organization.adminroles.assignments.none": "Chưa có vai trò quản trị viên nào được chỉ định theo phạm vi.",
-  "organization.adminroles.assignments.revokeLead": "Chỉ xóa chỉ định này. Các quyền đã cấp khác vẫn có hiệu lực. Thay đổi được ghi vào nhật ký kiểm tra.",
+  "organization.adminroles.assignments.revokeLead":
+    "Chỉ xóa chỉ định này. Các quyền đã cấp khác vẫn có hiệu lực. Thay đổi được ghi vào nhật ký kiểm tra.",
   "organization.adminroles.assignments.revokeTitle": "Thu hồi vai trò đã chỉ định cho {name}?",
   "organization.adminroles.assignments.title": "Chỉ định vai trò quản trị viên",
   "organization.adminroles.create": "Tạo vai trò tùy chỉnh",
@@ -503,9 +633,11 @@ export default {
   "organization.adminroles.entireOrg": "Toàn bộ tổ chức",
   "organization.adminroles.filterPrivileges": "Lọc đặc quyền",
   "organization.adminroles.filterPrivilegesPlaceholder": "Tìm theo mô-đun, tên hoặc ID",
-  "organization.adminroles.lead": "Vai trò tạo sẵn chỉ đọc và vai trò tùy chỉnh kết hợp các đặc quyền do mô-đun khai báo.",
+  "organization.adminroles.lead":
+    "Vai trò tạo sẵn chỉ đọc và vai trò tùy chỉnh kết hợp các đặc quyền do mô-đun khai báo.",
   "organization.adminroles.morePrivileges": "Thêm {count, number} mục",
-  "organization.adminroles.orgOnlyHint": "Vai trò này gồm các đặc quyền trên toàn tổ chức nên chỉ có thể được chỉ định với phạm vi toàn tổ chức.",
+  "organization.adminroles.orgOnlyHint":
+    "Vai trò này gồm các đặc quyền trên toàn tổ chức nên chỉ có thể được chỉ định với phạm vi toàn tổ chức.",
   "organization.adminroles.prebuiltBadge": "Tạo sẵn",
   "organization.adminroles.readOnly": "Chỉ đọc",
   "organization.adminroles.scope": "Phạm vi",
@@ -519,7 +651,8 @@ export default {
   "organization.adminscopes.chooseDepartment": "Chọn phòng ban",
   "organization.adminscopes.department": "Phạm vi phòng ban",
   "organization.adminscopes.departments": "Phạm vi các phòng ban",
-  "organization.adminscopes.lead": "Ủy quyền quản trị CNTT trong một phòng ban và các đơn vị trực thuộc. Quản trị viên phòng ban không thể quản lý quản trị viên tổ chức hoặc các thiết lập khóa trên toàn tổ chức.",
+  "organization.adminscopes.lead":
+    "Ủy quyền quản trị CNTT trong một phòng ban và các đơn vị trực thuộc. Quản trị viên phòng ban không thể quản lý quản trị viên tổ chức hoặc các thiết lập khóa trên toàn tổ chức.",
   "organization.adminscopes.none": "Chưa ủy quyền cho quản trị viên phòng ban nào.",
   "organization.adminscopes.only": "chỉ phòng ban này",
   "organization.adminscopes.principal": "Quản trị viên",
@@ -531,27 +664,32 @@ export default {
   "organization.adminscopes.priv.departments.membership": "Quản lý tư cách thành viên",
   "organization.adminscopes.priv.departments.nodeGrants": "Cấp tiếp quyền truy cập nút của tổ chức",
   "organization.adminscopes.priv.groups.department": "Nhóm và không gian phòng ban",
-  "organization.adminscopes.priv.identity.sharedagents.manage": "Quản lý tác nhân dùng chung (không gồm thông tin xác thực)",
+  "organization.adminscopes.priv.identity.sharedagents.manage":
+    "Quản lý tác nhân dùng chung (không gồm thông tin xác thực)",
   "organization.adminscopes.priv.people.manage": "Quản lý nhân sự",
   "organization.adminscopes.priv.projects.policies.draft": "Soạn dự thảo chính sách phòng ban (không được xuất bản)",
   "organization.adminscopes.priv.reports.read": "Kiểm tra và báo cáo trong phạm vi",
   "organization.adminscopes.priv.settings.department": "Chính sách phòng ban",
   "organization.adminscopes.privileges": "Đặc quyền được ủy quyền",
   "organization.adminscopes.revoke": "Thu hồi",
-  "organization.adminscopes.revokeLead": "Việc chỉ định đã chọn sẽ bị xóa ngay. Các quyền trực tiếp và kế thừa khác vẫn có hiệu lực.",
+  "organization.adminscopes.revokeLead":
+    "Việc chỉ định đã chọn sẽ bị xóa ngay. Các quyền trực tiếp và kế thừa khác vẫn có hiệu lực.",
   "organization.adminscopes.revokeTitle": "Thu hồi phạm vi đã ủy quyền cho {name}?",
   "organization.adminscopes.title": "Quản trị viên phòng ban được ủy quyền",
-  "organization.app.groups.description": "Duyệt qua các nhóm, cuộc thảo luận và hộp thư cộng tác của tổ chức, đồng thời quản lý nhóm do bạn sở hữu.",
+  "organization.app.groups.description":
+    "Duyệt qua các nhóm, cuộc thảo luận và hộp thư cộng tác của tổ chức, đồng thời quản lý nhóm do bạn sở hữu.",
   "organization.app.groups.name": "Nhóm",
   "organization.audiences.andBelow": "và các phòng ban cấp dưới",
   "organization.audiences.create": "Tạo đối tượng mục tiêu",
   "organization.audiences.defaultBadge": "Khuyên dùng",
   "organization.audiences.delete": "Xóa",
-  "organization.audiences.deleteLead": "Các tài nguyên được chia sẻ với đối tượng này sẽ không còn truy cập được thông qua đối tượng đó.",
+  "organization.audiences.deleteLead":
+    "Các tài nguyên được chia sẻ với đối tượng này sẽ không còn truy cập được thông qua đối tượng đó.",
   "organization.audiences.deleteTitle": "Xóa đối tượng mục tiêu “{name}”?",
   "organization.audiences.edit": "Chỉnh sửa đối tượng mục tiêu",
   "organization.audiences.entireOrg": "Toàn bộ tổ chức",
-  "organization.audiences.lead": "Đối tượng chia sẻ có tên gồm các nhóm hoặc phòng ban, hiển thị trong hộp thoại chia sẻ của Drive và Lịch.",
+  "organization.audiences.lead":
+    "Đối tượng chia sẻ có tên gồm các nhóm hoặc phòng ban, hiển thị trong hộp thoại chia sẻ của Drive và Lịch.",
   "organization.audiences.members": "Nhóm và phòng ban được bao gồm",
   "organization.audiences.none": "Chưa tạo đối tượng mục tiêu nào.",
   "organization.audiences.recommendPreset": "Hiển thị dưới dạng lựa chọn đặt sẵn được đề xuất trong hộp thoại chia sẻ",
@@ -576,33 +714,40 @@ export default {
   "organization.csv.activation.downloadCsv": "Tải CSV để phân phát thông tin dùng một lần",
   "organization.csv.activation.generateButton": "Tạo liên kết và mã kích hoạt dùng một lần",
   "organization.csv.activation.generating": "Đang tạo…",
-  "organization.csv.activation.lead": "Cấp liên kết kích hoạt và mã 8 ký tự dùng một lần cho {count, number} thành viên mới tạo.",
-  "organization.csv.activation.manageInUsersHint": "Bạn có thể cấp lại hoặc thu hồi mã kích hoạt sau trên trang Người dùng.",
+  "organization.csv.activation.lead":
+    "Cấp liên kết kích hoạt và mã 8 ký tự dùng một lần cho {count, number} thành viên mới tạo.",
+  "organization.csv.activation.manageInUsersHint":
+    "Bạn có thể cấp lại hoặc thu hồi mã kích hoạt sau trên trang Người dùng.",
   "organization.csv.activation.openUsers": "Tổ chức và thành viên › Người dùng",
   "organization.csv.activation.requireEmployeeId": "Yêu cầu xác minh mã nhân viên khi kích hoạt",
-  "organization.csv.activation.securityWarning": "Thông tin này chỉ hiển thị một lần. Máy chủ không bao giờ lưu mã và liên kết kích hoạt dưới dạng văn bản thuần. Trước khi rời trang, hãy tải CSV phân phát hoặc sao chép thông tin vào nơi an toàn.",
+  "organization.csv.activation.securityWarning":
+    "Thông tin này chỉ hiển thị một lần. Máy chủ không bao giờ lưu mã và liên kết kích hoạt dưới dạng văn bản thuần. Trước khi rời trang, hãy tải CSV phân phát hoặc sao chép thông tin vào nơi an toàn.",
   "organization.csv.activation.sendEmail": "Tự động gửi email kích hoạt (khi đã thiết lập dịch vụ thư)",
   "organization.csv.activation.title": "Kích hoạt thành viên vừa nhập",
   "organization.csv.adminOnly": "Chỉ quản trị viên tổ chức mới có thể nhập hàng loạt bằng CSV.",
   "organization.csv.appliedHeading": "Đã áp dụng dữ liệu nhập",
-  "organization.csv.appliedSummary": "Đã xử lý {total, number} hàng: tạo {created, number}, cập nhật {updated, number}, tạm ngưng {suspended, number}, kích hoạt lại {reactivated, number}, có {errors, number} lỗi.",
+  "organization.csv.appliedSummary":
+    "Đã xử lý {total, number} hàng: tạo {created, number}, cập nhật {updated, number}, tạm ngưng {suspended, number}, kích hoạt lại {reactivated, number}, có {errors, number} lỗi.",
   "organization.csv.applyButton": "Áp dụng {count, number} thay đổi",
   "organization.csv.backToUsers": "Quay lại Người dùng",
   "organization.csv.colAction": "Thao tác",
   "organization.csv.colDetails": "Thay đổi / Lỗi",
   "organization.csv.colRow": "Hàng",
-  "organization.csv.columnsHint": "Cột được hỗ trợ: email (bắt buộc), name, role, status, title, department (ví dụ: /Engineering/Platform), groups (phân tách bằng dấu chấm phẩy), employee_id, cost_center, manager_email.",
+  "organization.csv.columnsHint":
+    "Cột được hỗ trợ: email (bắt buộc), name, role, status, title, department (ví dụ: /Engineering/Platform), groups (phân tách bằng dấu chấm phẩy), employee_id, cost_center, manager_email.",
   "organization.csv.createDepartments": "Tự động tạo phòng ban còn thiếu",
   "organization.csv.createGroups": "Tự động tạo nhóm còn thiếu",
   "organization.csv.downloadTemplate": "Tải mẫu CSV",
-  "organization.csv.lead": "Tải lên hoặc dán tệp CSV để thêm hoặc cập nhật thành viên tổ chức, chức danh, phòng ban, nhóm, vai trò và trạng thái. Chạy thử để xem trước thay đổi rồi mới áp dụng.",
+  "organization.csv.lead":
+    "Tải lên hoặc dán tệp CSV để thêm hoặc cập nhật thành viên tổ chức, chức danh, phòng ban, nhóm, vai trò và trạng thái. Chạy thử để xem trước thay đổi rồi mới áp dụng.",
   "organization.csv.loadSample": "Tải CSV mẫu",
   "organization.csv.newDepartments": "Phòng ban mới: {list}.",
   "organization.csv.newGroups": "Nhóm mới: {list}.",
   "organization.csv.pasteLabel": "Nội dung CSV",
   "organization.csv.previewButton": "Xem trước khi nhập (chạy thử)",
   "organization.csv.previewHeading": "Xem trước kết quả chạy thử",
-  "organization.csv.previewSummary": "Xem trước {total, number} hàng: sẽ tạo {created, number}, cập nhật {updated, number}, tạm ngưng {suspended, number}, kích hoạt lại {reactivated, number}, có {errors, number} lỗi. Chưa lưu thay đổi nào.",
+  "organization.csv.previewSummary":
+    "Xem trước {total, number} hàng: sẽ tạo {created, number}, cập nhật {updated, number}, tạm ngưng {suspended, number}, kích hoạt lại {reactivated, number}, có {errors, number} lỗi. Chưa lưu thay đổi nào.",
   "organization.csv.readError": "Không đọc được tệp CSV đã chọn.",
   "organization.csv.statCreated": "Đã tạo {count, number}",
   "organization.csv.statErrors": "{count, number} lỗi",
@@ -614,41 +759,49 @@ export default {
   "organization.csv.uploadFile": "Chọn tệp CSV",
   "organization.demo.audit": "Đánh dấu để kiểm toán",
   "organization.demo.booth": "Gian hàng hội nghị",
-  "organization.demo.boothReason": "Đã có hóa đơn. Số tiền vẫn vượt ngưỡng 2.000 USD nên cần bộ phận tài chính phê duyệt.",
+  "organization.demo.boothReason":
+    "Đã có hóa đơn. Số tiền vẫn vượt ngưỡng 2.000 USD nên cần bộ phận tài chính phê duyệt.",
   "organization.demo.both": "Ghi nhận cả hai khoản phí",
   "organization.demo.choose": "Chọn cách xử lý",
   "organization.demo.contract": "Hợp đồng doanh nghiệp",
-  "organization.demo.contractReason": "Chỉ cần giá trị hợp đồng hoặc điều khoản trách nhiệm không giới hạn là đã phải cùng xem xét. Hợp đồng này đáp ứng cả hai điều kiện.",
+  "organization.demo.contractReason":
+    "Chỉ cần giá trị hợp đồng hoặc điều khoản trách nhiệm không giới hạn là đã phải cùng xem xét. Hợp đồng này đáp ứng cả hai điều kiện.",
   "organization.demo.current": "Hiện tại",
   "organization.demo.decisionHint": "Bằng chứng, người phụ trách và lần kiểm tra tiếp theo",
   "organization.demo.dinner": "Ăn tối với khách hàng",
-  "organization.demo.dinnerReason": "Biên lai chi tiết đáp ứng quy định về chi phí ăn uống. Quản lý có thể trực tiếp xem xét khoản này.",
+  "organization.demo.dinnerReason":
+    "Biên lai chi tiết đáp ứng quy định về chi phí ăn uống. Quản lý có thể trực tiếp xem xét khoản này.",
   "organization.demo.directChat": "Trò chuyện riêng {number, number}",
   "organization.demo.doc": "Đọc bản ghi nhớ",
   "organization.demo.docHint": "Bằng chứng, người phụ trách và phản hồi của khách hàng",
-  "organization.demo.evidence": "Bộ phận kinh doanh dự kiến tháng 10. Phụ lục đã ký ghi tháng 11. Với mức 55 USD mỗi chỗ mỗi tháng, số tiền quý IV chênh lệch bao nhiêu?",
+  "organization.demo.evidence":
+    "Bộ phận kinh doanh dự kiến tháng 10. Phụ lục đã ký ghi tháng 11. Với mức 55 USD mỗi chỗ mỗi tháng, số tiền quý IV chênh lệch bao nhiêu?",
   "organization.demo.finance": "Bộ phận tài chính phê duyệt",
   "organization.demo.heading": "Northstar Meridian · Hộp thư quyết định",
   "organization.demo.hide": "Ẩn tình huống",
   "organization.demo.hotel": "Đề nghị hoàn tiền khách sạn",
-  "organization.demo.hotelReason": "Số tiền yêu cầu vượt hạn mức hai đêm 420 USD. Hãy đối chiếu với EXP-0988 để kiểm tra trùng lặp trước khi thanh toán.",
+  "organization.demo.hotelReason":
+    "Số tiền yêu cầu vượt hạn mức hai đêm 420 USD. Hãy đối chiếu với EXP-0988 để kiểm tra trùng lặp trước khi thanh toán.",
   "organization.demo.impact": "Chênh lệch một tháng phí",
   "organization.demo.inbox": "Chọn tình huống",
   "organization.demo.invoice": "Xuất hóa đơn tháng 10",
   "organization.demo.joint": "Pháp chế và tài chính cùng xem xét",
-  "organization.demo.lead": "{people, number} đồng nghiệp hư cấu, {cases, number} quyết định cần đưa ra. Thử tình huống mà không tạo tài khoản, thay đổi dữ liệu hay kết nối mô hình.",
+  "organization.demo.lead":
+    "{people, number} đồng nghiệp hư cấu, {cases, number} quyết định cần đưa ra. Thử tình huống mà không tạo tài khoản, thay đổi dữ liệu hay kết nối mô hình.",
   "organization.demo.manage": "Quản lý gói khởi đầu",
   "organization.demo.manager": "Quản lý phê duyệt",
   "organization.demo.match": "Khớp với kết quả xem xét tình huống",
   "organization.demo.modelHint": "Thay đổi F3 và so sánh tổng ở E8 và G8",
   "organization.demo.nda": "Thỏa thuận bảo mật song phương",
-  "organization.demo.ndaReason": "Bên mua đã đồng ý với nội dung chuẩn. Bộ phận vận hành kinh doanh có thể xử lý thỏa thuận mà không cần các bên cùng xem xét.",
+  "organization.demo.ndaReason":
+    "Bên mua đã đồng ý với nội dung chuẩn. Bộ phận vận hành kinh doanh có thể xử lý thỏa thuận mà không cần các bên cùng xem xét.",
   "organization.demo.next": "Tình huống tiếp theo",
   "organization.demo.november": "Ngày 1/11 · Phụ lục đã ký",
   "organization.demo.october": "Ngày 1/10 · Dự thảo của bộ phận kinh doanh",
   "organization.demo.open": "Mở tình huống",
   "organization.demo.outage": "Sự cố đăng nhập",
-  "organization.demo.outageReason": "Toàn bộ nhóm của khách hàng không thể đăng nhập. Hãy báo ngay cho kỹ sư trực, kèm thời điểm bắt đầu sự cố và số người dùng bị ảnh hưởng.",
+  "organization.demo.outageReason":
+    "Toàn bộ nhóm của khách hàng không thể đăng nhập. Hãy báo ngay cho kỹ sư trực, kèm thời điểm bắt đầu sự cố và số người dùng bị ảnh hưởng.",
   "organization.demo.page": "Báo khẩn cho kỹ sư trực · P0",
   "organization.demo.preview": "Xem trước gói Northstar",
   "organization.demo.previewMaterials": "Xem trước tệp của tình huống",
@@ -661,8 +814,10 @@ export default {
   "organization.demo.recommendation": "Xem đề xuất của nhóm",
   "organization.demo.reconcile": "Tạm hoãn để kiểm tra",
   "organization.demo.renewal": "Gia hạn hợp đồng với Globex",
-  "organization.demo.renewalPrompt": "Bộ phận kinh doanh muốn xuất hóa đơn tháng 10 cho Globex với giá 55 USD mỗi chỗ. Hôm nay gửi được không?",
-  "organization.demo.renewalReason": "Chi phí một tháng cho 250 chỗ là {amount}. Dự thảo của bộ phận kinh doanh bắt đầu từ tháng 10, nhưng phụ lục đã ký ghi tháng 11. Hãy nhờ bộ phận pháp chế và tài chính xác nhận ngày bắt đầu tính phí trước khi xuất hóa đơn.",
+  "organization.demo.renewalPrompt":
+    "Bộ phận kinh doanh muốn xuất hóa đơn tháng 10 cho Globex với giá 55 USD mỗi chỗ. Hôm nay gửi được không?",
+  "organization.demo.renewalReason":
+    "Chi phí một tháng cho 250 chỗ là {amount}. Dự thảo của bộ phận kinh doanh bắt đầu từ tháng 10, nhưng phụ lục đã ký ghi tháng 11. Hãy nhờ bộ phận pháp chế và tài chính xác nhận ngày bắt đầu tính phí trước khi xuất hóa đơn.",
   "organization.demo.restart": "Bắt đầu lại",
   "organization.demo.reviewed": "Đã xem xét",
   "organization.demo.sales": "Bộ phận vận hành kinh doanh xem xét",
@@ -673,42 +828,51 @@ export default {
   "organization.demo.slideHint": "6 trang chiếu có ghi chú cho người trình bày",
   "organization.demo.start": "Thử tình huống",
   "organization.demo.suggest": "Hành động đề xuất · {action}",
-  "organization.demo.teamCleanup": "Các thành viên mẫu và thông báo trò chuyện của họ cũng sẽ bị xóa. Tin nhắn riêng của bạn sẽ bị ẩn, bạn sẽ rời các cuộc trò chuyện và dự án sẽ được lưu trữ. Cuộc họp và quy trình làm việc sẽ bị xóa cùng mọi thay đổi. Lịch sử trò chuyện có thể được giữ lại.",
+  "organization.demo.teamCleanup":
+    "Các thành viên mẫu và thông báo trò chuyện của họ cũng sẽ bị xóa. Tin nhắn riêng của bạn sẽ bị ẩn, bạn sẽ rời các cuộc trò chuyện và dự án sẽ được lưu trữ. Cuộc họp và quy trình làm việc sẽ bị xóa cùng mọi thay đổi. Lịch sử trò chuyện có thể được giữ lại.",
   "organization.demo.teamDirect": "Nhắn tin cho {name}",
   "organization.demo.teamFlow": "Bản nháp quy trình làm việc",
   "organization.demo.teamGroup": "Trò chuyện nhóm",
   "organization.demo.teamHeading": "Tham gia nhóm Northstar",
-  "organization.demo.teamIntro": "Tham gia thảo luận gia hạn hợp đồng của Northstar hoặc chọn ngành khác. Thử một tình huống để tìm hiểu các quyết định mà không lưu gì cả.",
+  "organization.demo.teamIntro":
+    "Tham gia thảo luận gia hạn hợp đồng của Northstar hoặc chọn ngành khác. Thử một tình huống để tìm hiểu các quyết định mà không lưu gì cả.",
   "organization.demo.teamLead": "{count} nhân viên này tham gia với tư cách thành viên.",
   "organization.demo.teamMeetings": "Cuộc họp",
   "organization.demo.teamMembers": "Mọi người",
   "organization.demo.teamProject": "Dự án",
-  "organization.demo.teamRequirement": "Để dùng thử nhóm, hãy chọn tổ chức chỉ có bạn, đã bật các ứng dụng tích hợp Trò chuyện, Drive và Office, đồng thời tắt đồng bộ danh bạ.",
+  "organization.demo.teamRequirement":
+    "Để dùng thử nhóm, hãy chọn tổ chức chỉ có bạn, đã bật các ứng dụng tích hợp Trò chuyện, Drive và Office, đồng thời tắt đồng bộ danh bạ.",
   "organization.demo.teamSpace": "Thảo luận nhóm",
   "organization.demo.teamStart": "Mở không gian làm việc mẫu",
   "organization.demo.train": "Chỉ ghi nhận vé tàu",
   "organization.demo.transit": "Chi phí đi lại ở Tokyo",
-  "organization.demo.transitReason": "Vé tàu và vé xe buýt là hai khoản chi đi lại riêng biệt. Giữ cả hai dòng với tổng cộng 60,50 USD. Yêu cầu bổ sung ngày còn thiếu.",
+  "organization.demo.transitReason":
+    "Vé tàu và vé xe buýt là hai khoản chi đi lại riêng biệt. Giữ cả hai dòng với tổng cộng 60,50 USD. Yêu cầu bổ sung ngày còn thiếu.",
   "organization.demo.try": "Thử cả hai kịch bản tại đây. Tệp của bạn sẽ không thay đổi.",
   "organization.departments.addSub": "Thêm phòng ban trực thuộc",
   "organization.departments.addSubTitle": "Thêm phòng ban trực thuộc “{name}”",
   "organization.departments.adminInheritedFrom": "Kế thừa từ {path}",
   "organization.departments.adminsHeading": "Quản trị viên phòng ban",
-  "organization.departments.appointHeads": "Trong lần đồng bộ này, đặt các trưởng phòng ban đương nhiệm đã tham gia không gian làm người quản lý",
+  "organization.departments.appointHeads":
+    "Trong lần đồng bộ này, đặt các trưởng phòng ban đương nhiệm đã tham gia không gian làm người quản lý",
   "organization.departments.archive": "Lưu trữ",
   "organization.departments.archived": "Đã lưu trữ",
-  "organization.departments.archiveLead": "Nhật ký của phòng ban đã lưu trữ được giữ lại cho báo cáo và nhật ký kiểm tra. Chỉ có thể lưu trữ phòng ban sau khi chuyển hết thành viên và phòng ban trực thuộc đang hoạt động đi nơi khác.",
+  "organization.departments.archiveLead":
+    "Nhật ký của phòng ban đã lưu trữ được giữ lại cho báo cáo và nhật ký kiểm tra. Chỉ có thể lưu trữ phòng ban sau khi chuyển hết thành viên và phòng ban trực thuộc đang hoạt động đi nơi khác.",
   "organization.departments.archiveTitle": "Lưu trữ “{name}”?",
   "organization.departments.assignMember": "Chỉ định thành viên",
   "organization.departments.autoGroups": "Nhóm phòng ban tự động",
-  "organization.departments.autoGroupsLead": "Nhóm chỉ đọc do hệ thống quản lý, được đồng bộ với thành viên phòng ban để chia sẻ trong Drive, Lịch và Thư.",
+  "organization.departments.autoGroupsLead":
+    "Nhóm chỉ đọc do hệ thống quản lý, được đồng bộ với thành viên phòng ban để chia sẻ trong Drive, Lịch và Thư.",
   "organization.departments.autoSyncedBadge": "Tự động đồng bộ · Chỉ đọc",
-  "organization.departments.changeOwner": "Chủ sở hữu cũ sẽ mất quyền quản lý trừ khi cũng được chọn làm người quản lý.",
+  "organization.departments.changeOwner":
+    "Chủ sở hữu cũ sẽ mất quyền quản lý trừ khi cũng được chọn làm người quản lý.",
   "organization.departments.chatSpace": "Không gian trò chuyện của phòng ban",
   "organization.departments.chatSpaceActive": "Không gian trò chuyện đã liên kết đang hoạt động",
   "organization.departments.chatSpaceDisable": "Ngắt kết nối không gian trò chuyện",
   "organization.departments.chatSpaceEnable": "Bật không gian trò chuyện",
-  "organization.departments.chatSpaceLead": "Bạn có thể liên kết không gian trò chuyện để danh sách thành viên tự động cập nhật theo phòng ban.",
+  "organization.departments.chatSpaceLead":
+    "Bạn có thể liên kết không gian trò chuyện để danh sách thành viên tự động cập nhật theo phòng ban.",
   "organization.departments.chatSpaceOff": "Chưa bật không gian trò chuyện của phòng ban.",
   "organization.departments.chatSpaceSync": "Đồng bộ thành viên",
   "organization.departments.code": "Mã phòng ban (không bắt buộc)",
@@ -719,7 +883,8 @@ export default {
   "organization.departments.destinationParent": "Phòng ban cấp trên mới",
   "organization.departments.details": "Thông tin phòng ban",
   "organization.departments.directCount": "{count, number} thành viên trực tiếp",
-  "organization.departments.disconnectHelp": "Dừng đồng bộ thành viên của “{name}”? Không gian trò chuyện hiện có sẽ được giữ lại.",
+  "organization.departments.disconnectHelp":
+    "Dừng đồng bộ thành viên của “{name}”? Không gian trò chuyện hiện có sẽ được giữ lại.",
   "organization.departments.dropTopLevel": "Thả vào đây để chuyển lên cấp cao nhất",
   "organization.departments.edit": "Chỉnh sửa",
   "organization.departments.editMemberDepartments": "Phòng ban",
@@ -730,13 +895,15 @@ export default {
   "organization.departments.groupDirect": "Chỉ thành viên trực tiếp",
   "organization.departments.groupSubtree": "Phòng ban này và các đơn vị trực thuộc",
   "organization.departments.heads": "Trưởng phòng ban",
-  "organization.departments.headsLead": "Trưởng phòng ban là vai trò nghiệp vụ dùng trong sơ đồ tổ chức, phê duyệt và thông báo. Vai trò này không cấp đặc quyền quản trị.",
+  "organization.departments.headsLead":
+    "Trưởng phòng ban là vai trò nghiệp vụ dùng trong sơ đồ tổ chức, phê duyệt và thông báo. Vai trò này không cấp đặc quyền quản trị.",
   "organization.departments.headsTitle": "Người đứng đầu “{name}”",
   "organization.departments.importAction.create": "Tạo",
   "organization.departments.importAction.move": "Di chuyển",
   "organization.departments.importAction.unchanged": "Không thay đổi",
   "organization.departments.importAction.update": "Cập nhật",
-  "organization.departments.importApplied": "Đã nhập: tạo {created, number} phòng ban, cập nhật {updated, number}, di chuyển {moved, number}, cập nhật {members, number} thành viên.",
+  "organization.departments.importApplied":
+    "Đã nhập: tạo {created, number} phòng ban, cập nhật {updated, number}, di chuyển {moved, number}, cập nhật {members, number} thành viên.",
   "organization.departments.importApply": "Áp dụng dữ liệu nhập",
   "organization.departments.importChanges": "Thay đổi dự kiến",
   "organization.departments.importCsv": "Nhập CSV",
@@ -744,30 +911,37 @@ export default {
   "organization.departments.importErrors": "Lỗi xác thực",
   "organization.departments.importFile": "Tải tệp CSV",
   "organization.departments.importInput": "Nội dung CSV",
-  "organization.departments.importLead": "Dùng đường dẫn theo kiểu Google như /Sales/East. Chạy thử để xem trước thay đổi rồi mới áp dụng.",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Chuyên viên khách hàng,bob@example.com,E-101,CC-20",
-  "organization.departments.importSummary": "Chạy thử: tạo {created, number} phòng ban, cập nhật {updated, number}, di chuyển {moved, number}, giữ nguyên {unchanged, number}, cập nhật {members, number} thành viên ({errors, number} lỗi, {warnings, number} cảnh báo).",
+  "organization.departments.importLead":
+    "Dùng đường dẫn theo kiểu Google như /Sales/East. Chạy thử để xem trước thay đổi rồi mới áp dụng.",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,Chuyên viên khách hàng,bob@example.com,E-101,CC-20",
+  "organization.departments.importSummary":
+    "Chạy thử: tạo {created, number} phòng ban, cập nhật {updated, number}, di chuyển {moved, number}, giữ nguyên {unchanged, number}, cập nhật {members, number} thành viên ({errors, number} lỗi, {warnings, number} cảnh báo).",
   "organization.departments.importTitle": "Nhập phòng ban và thành viên (CSV)",
   "organization.departments.importWarnings": "Cảnh báo",
   "organization.departments.includeDescendants": "Bao gồm phòng ban trực thuộc",
   "organization.departments.keepOwner": "Giữ chủ sở hữu hiện tại",
-  "organization.departments.lead": "Sắp xếp thành viên theo cây phòng ban. Chính sách và quyền quản trị được ủy quyền dựa trên phòng ban chính. Phòng ban kiêm nhiệm áp dụng cho danh bạ và nhóm phòng ban.",
+  "organization.departments.lead":
+    "Sắp xếp thành viên theo cây phòng ban. Chính sách và quyền quản trị được ủy quyền dựa trên phòng ban chính. Phòng ban kiêm nhiệm áp dụng cho danh bạ và nhóm phòng ban.",
   "organization.departments.manageHeads": "Quản lý trưởng phòng ban",
   "organization.departments.manager": "Quản lý trực tiếp",
   "organization.departments.member": "Thành viên",
-  "organization.departments.memberDepartmentsLead": "Mỗi thành viên có một phòng ban chính và có thể có thêm một hay nhiều phòng ban kiêm nhiệm.",
+  "organization.departments.memberDepartmentsLead":
+    "Mỗi thành viên có một phòng ban chính và có thể có thêm một hay nhiều phòng ban kiêm nhiệm.",
   "organization.departments.memberDepartmentsTitle": "Phòng ban của {name}",
   "organization.departments.members": "Thành viên",
   "organization.departments.membership": "Phòng ban",
   "organization.departments.memberTitle": "Chức danh",
   "organization.departments.move": "Di chuyển",
-  "organization.departments.moveLead": "Chọn phòng ban cấp trên mới. Mọi phòng ban trực thuộc cũng sẽ được di chuyển và đường dẫn phân cấp sẽ được cập nhật.",
+  "organization.departments.moveLead":
+    "Chọn phòng ban cấp trên mới. Mọi phòng ban trực thuộc cũng sẽ được di chuyển và đường dẫn phân cấp sẽ được cập nhật.",
   "organization.departments.moveTitle": "Di chuyển “{name}”",
   "organization.departments.noHeads": "Chưa chỉ định trưởng phòng ban.",
   "organization.departments.noManager": "Không có người quản lý",
   "organization.departments.noMatches": "Không có phòng ban nào khớp với nội dung tìm kiếm.",
   "organization.departments.noMembers": "Không có thành viên trong chế độ xem này.",
-  "organization.departments.none": "Chưa có phòng ban. Mọi thành viên đều ở cấp gốc của tổ chức cho đến khi bạn thêm phòng ban.",
+  "organization.departments.none":
+    "Chưa có phòng ban. Mọi thành viên đều ở cấp gốc của tổ chức cho đến khi bạn thêm phòng ban.",
   "organization.departments.noSpaceMembers": "Thêm thành viên vào phòng ban này để chỉ định chủ sở hữu không gian.",
   "organization.departments.onlyNoManager": "Chỉ người không có quản lý ({count, number})",
   "organization.departments.openOrgChart": "Sơ đồ tổ chức",
@@ -795,11 +969,13 @@ export default {
   "organization.dirAdmin.attributes.keyPlaceholder": "Ví dụ: badge_number",
   "organization.dirAdmin.attributes.label": "Nhãn hiển thị",
   "organization.dirAdmin.attributes.labelPlaceholder": "Ví dụ: số thẻ nhân viên",
-  "organization.dirAdmin.attributes.lead": "Xác định các trường riêng của tổ chức hiển thị trong hồ sơ nhân viên và thẻ danh bạ.",
+  "organization.dirAdmin.attributes.lead":
+    "Xác định các trường riêng của tổ chức hiển thị trong hồ sơ nhân viên và thẻ danh bạ.",
   "organization.dirAdmin.attributes.none": "Chưa xác định thuộc tính tùy chỉnh nào của danh bạ.",
   "organization.dirAdmin.attributes.save": "Lưu thuộc tính",
   "organization.dirAdmin.attributes.selfEditable": "Có thể tự chỉnh sửa",
-  "organization.dirAdmin.attributes.selfEditableHint": "Cho phép thành viên chỉnh sửa thuộc tính tùy chỉnh này trong hồ sơ của mình",
+  "organization.dirAdmin.attributes.selfEditableHint":
+    "Cho phép thành viên chỉnh sửa thuộc tính tùy chỉnh này trong hồ sơ của mình",
   "organization.dirAdmin.attributes.title": "Thuộc tính tùy chỉnh của danh bạ",
   "organization.dirAdmin.attributes.type": "Kiểu giá trị",
   "organization.dirAdmin.attributes.visibility": "Chế độ hiển thị",
@@ -810,11 +986,13 @@ export default {
   "organization.dirAdmin.attrVis.admins_only": "Chỉ quản trị viên",
   "organization.dirAdmin.attrVis.organization": "Hiển thị trong tổ chức",
   "organization.dirAdmin.avatarStyle.initials": "Chữ cái đầu của tên",
-  "organization.dirAdmin.avatarStyle.lead": "Chọn hình ảnh hiển thị cho thành viên không có ảnh hồ sơ. Mỗi thành viên dùng cùng một ảnh chân dung 3D trong toàn không gian làm việc.",
+  "organization.dirAdmin.avatarStyle.lead":
+    "Chọn hình ảnh hiển thị cho thành viên không có ảnh hồ sơ. Mỗi thành viên dùng cùng một ảnh chân dung 3D trong toàn không gian làm việc.",
   "organization.dirAdmin.avatarStyle.portraits": "Ảnh chân dung 3D",
   "organization.dirAdmin.avatarStyle.title": "Ảnh đại diện mặc định của thành viên",
   "organization.dirAdmin.departmentScope": "Phạm vi hiển thị phòng ban trong danh bạ",
-  "organization.dirAdmin.departmentScopeLead": "Chọn các phòng ban mà thành viên thông thường có thể duyệt trong danh bạ và sơ đồ tổ chức.",
+  "organization.dirAdmin.departmentScopeLead":
+    "Chọn các phòng ban mà thành viên thông thường có thể duyệt trong danh bạ và sơ đồ tổ chức.",
   "organization.dirAdmin.deptScope.everyone": "Tất cả phòng ban trong tổ chức",
   "organization.dirAdmin.deptScope.own_and_descendants": "Chỉ phòng ban của mình và các đơn vị trực thuộc",
   "organization.dirAdmin.deptScope.selected_departments": "Chỉ các phòng ban đã chọn",
@@ -822,12 +1000,15 @@ export default {
   "organization.dirAdmin.editableFieldsLead": "Chọn các trường hồ sơ mà thành viên có thể tự cập nhật.",
   "organization.dirAdmin.external": "Chia sẻ danh bạ ra ngoài",
   "organization.dirAdmin.external.all_contacts": "Tất cả trường hồ sơ được hiển thị",
-  "organization.dirAdmin.external.all_contacts.lead": "Hiện tất cả các trường hồ sơ của người cùng cộng tác mà tổ chức có thể xem.",
+  "organization.dirAdmin.external.all_contacts.lead":
+    "Hiện tất cả các trường hồ sơ của người cùng cộng tác mà tổ chức có thể xem.",
   "organization.dirAdmin.external.none": "Chỉ tên",
   "organization.dirAdmin.external.none.lead": "Ẩn địa chỉ email và các trường hồ sơ với khách.",
   "organization.dirAdmin.external.organization_users": "Người dùng của tổ chức trong không gian chung",
-  "organization.dirAdmin.external.organization_users.lead": "Hiện tên, email, chức danh và phòng ban của người cùng cộng tác.",
-  "organization.dirAdmin.externalLead": "Chọn những thông tin hồ sơ mà khách bên ngoài có thể xem về thành viên cùng cộng tác.",
+  "organization.dirAdmin.external.organization_users.lead":
+    "Hiện tên, email, chức danh và phòng ban của người cùng cộng tác.",
+  "organization.dirAdmin.externalLead":
+    "Chọn những thông tin hồ sơ mà khách bên ngoài có thể xem về thành viên cùng cộng tác.",
   "organization.dirAdmin.field.costCenter": "Trung tâm chi phí",
   "organization.dirAdmin.field.customAttributes": "Thuộc tính tùy chỉnh",
   "organization.dirAdmin.field.department": "Phòng ban",
@@ -837,35 +1018,46 @@ export default {
   "organization.dirAdmin.field.phone": "Điện thoại cơ quan",
   "organization.dirAdmin.field.reading": "Cách đọc tên",
   "organization.dirAdmin.field.title": "Chức danh",
-  "organization.dirAdmin.identityEditing.avatarLead": "Thành viên có thể chọn ảnh chân dung có sẵn hoặc tải ảnh PNG, JPEG, GIF hay WebP lên. Mặc định bật.",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "Thành viên có thể chọn ảnh chân dung có sẵn hoặc tải ảnh PNG, JPEG, GIF hay WebP lên. Mặc định bật.",
   "organization.dirAdmin.identityEditing.avatarTitle": "Ảnh hồ sơ",
   "organization.dirAdmin.identityEditing.avatarToggle": "Cho phép thành viên tải lên hoặc thay đổi ảnh hồ sơ",
-  "organization.dirAdmin.identityEditing.lead": "Quy định thành viên tổ chức có thể tự chỉnh sửa tên hiển thị và ảnh hồ sơ hay không.",
-  "organization.dirAdmin.identityEditing.nameLead": "Khi tắt, tên vẫn được đồng bộ với danh bạ của tổ chức hoặc nhà cung cấp SSO.",
+  "organization.dirAdmin.identityEditing.lead":
+    "Quy định thành viên tổ chức có thể tự chỉnh sửa tên hiển thị và ảnh hồ sơ hay không.",
+  "organization.dirAdmin.identityEditing.nameLead":
+    "Khi tắt, tên vẫn được đồng bộ với danh bạ của tổ chức hoặc nhà cung cấp SSO.",
   "organization.dirAdmin.identityEditing.nameTitle": "Tên hiển thị",
   "organization.dirAdmin.identityEditing.nameToggle": "Cho phép thành viên chỉnh sửa tên hiển thị của mình",
   "organization.dirAdmin.identityEditing.title": "Chỉnh sửa thông tin nhận dạng tài khoản",
-  "organization.dirAdmin.lead": "Quản lý việc chia sẻ danh bạ nhân viên, thông tin khách bên ngoài được xem, quy tắc trường hồ sơ và thuộc tính tùy chỉnh của danh bạ.",
+  "organization.dirAdmin.lead":
+    "Quản lý việc chia sẻ danh bạ nhân viên, thông tin khách bên ngoài được xem, quy tắc trường hồ sơ và thuộc tính tùy chỉnh của danh bạ.",
   "organization.dirAdmin.no": "Không",
   "organization.dirAdmin.sharing": "Chia sẻ danh bạ",
   "organization.dirAdmin.sharing.disabled": "Đã tắt",
-  "organization.dirAdmin.sharing.disabled.lead": "Người không phải quản trị viên chỉ được xem mục của mình trong danh bạ.",
+  "organization.dirAdmin.sharing.disabled.lead":
+    "Người không phải quản trị viên chỉ được xem mục của mình trong danh bạ.",
   "organization.dirAdmin.sharing.enabled": "Đã bật",
-  "organization.dirAdmin.sharing.enabled.lead": "Thành viên có thể tìm đồng nghiệp đang hoạt động, nhóm và phòng ban mà quy tắc hiển thị cho phép.",
-  "organization.dirAdmin.sharingLead": "Chọn có cho phép thành viên không phải quản trị viên tìm kiếm và duyệt danh bạ tổ chức hay không.",
+  "organization.dirAdmin.sharing.enabled.lead":
+    "Thành viên có thể tìm đồng nghiệp đang hoạt động, nhóm và phòng ban mà quy tắc hiển thị cho phép.",
+  "organization.dirAdmin.sharingLead":
+    "Chọn có cho phép thành viên không phải quản trị viên tìm kiếm và duyệt danh bạ tổ chức hay không.",
   "organization.dirAdmin.title": "Cài đặt danh bạ",
   "organization.dirAdmin.visibleFields": "Các trường hồ sơ hiển thị",
-  "organization.dirAdmin.visibleFieldsLead": "Chọn các trường hồ sơ hiển thị trên thẻ danh bạ thành viên cho người không phải quản trị viên.",
+  "organization.dirAdmin.visibleFieldsLead":
+    "Chọn các trường hồ sơ hiển thị trên thẻ danh bạ thành viên cho người không phải quản trị viên.",
   "organization.dirAdmin.yes": "Có",
   "organization.domains.add": "Thêm miền",
-  "organization.domains.addLead": "Thêm miền thuộc sở hữu của tổ chức, chẳng hạn như example.com. Bạn sẽ nhận được bản ghi TXT để thêm vào DNS của miền.",
+  "organization.domains.addLead":
+    "Thêm miền thuộc sở hữu của tổ chức, chẳng hạn như example.com. Bạn sẽ nhận được bản ghi TXT để thêm vào DNS của miền.",
   "organization.domains.copy": "Sao chép bản ghi",
   "organization.domains.domain": "Miền",
-  "organization.domains.lead": "Các miền thuộc tổ chức. Xác minh miền bằng cách thêm bản ghi TXT vào DNS của miền. Nếu chế độ cài đặt tài khoản cho phép, người có địa chỉ đã xác minh thuộc miền đã xác minh có thể tham gia.",
+  "organization.domains.lead":
+    "Các miền thuộc tổ chức. Xác minh miền bằng cách thêm bản ghi TXT vào DNS của miền. Nếu chế độ cài đặt tài khoản cho phép, người có địa chỉ đã xác minh thuộc miền đã xác minh có thể tham gia.",
   "organization.domains.none": "Tổ chức của bạn chưa có miền nào.",
   "organization.domains.record": "Bản ghi TXT",
   "organization.domains.remove": "Xóa",
-  "organization.domains.removeLead": "Mọi người không thể tham gia qua miền này nữa. Những người đã tham gia vẫn là thành viên.",
+  "organization.domains.removeLead":
+    "Mọi người không thể tham gia qua miền này nữa. Những người đã tham gia vẫn là thành viên.",
   "organization.domains.removeTitle": "Xóa {domain}?",
   "organization.domains.title": "Miền",
   "organization.domains.unverified": "Chưa xác minh",
@@ -882,9 +1074,11 @@ export default {
   "organization.dynamic.attr.memberOf": "Thành viên của nhóm",
   "organization.dynamic.attr.title": "Chức danh",
   "organization.dynamic.attribute": "Thuộc tính",
-  "organization.dynamic.cannotSwitchVisual": "Không thể chuyển biểu thức lồng nhau này thành quy tắc trực quan một cấp. Hãy tiếp tục chỉnh sửa ở chế độ Biểu thức (CEL).",
-  "organization.dynamic.celExample": "title == \"Trưởng phòng kinh doanh\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "Với các thuộc tính mà thành viên không thể tự chỉnh sửa, bạn có thể dùng ==, !=, in [...], .contains(), .startsWith(), has(), &&, || và !.",
+  "organization.dynamic.cannotSwitchVisual":
+    "Không thể chuyển biểu thức lồng nhau này thành quy tắc trực quan một cấp. Hãy tiếp tục chỉnh sửa ở chế độ Biểu thức (CEL).",
+  "organization.dynamic.celExample": 'title == "Trưởng phòng kinh doanh" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "Với các thuộc tính mà thành viên không thể tự chỉnh sửa, bạn có thể dùng ==, !=, in [...], .contains(), .startsWith(), has(), &&, || và !.",
   "organization.dynamic.celLabel": "Biểu thức quy tắc (CEL)",
   "organization.dynamic.chooseDepartment": "Chọn phòng ban…",
   "organization.dynamic.chooseGroup": "Chọn nhóm…",
@@ -897,7 +1091,8 @@ export default {
   "organization.dynamic.editTitle": "Chỉnh sửa quy tắc nhóm động",
   "organization.dynamic.expressionPreview": "Biểu thức quy tắc",
   "organization.dynamic.inPlaceholder": "Các giá trị phân cách bằng dấu phẩy",
-  "organization.dynamic.lead": "Danh sách thành viên tự động cập nhật theo quy tắc nhóm và những thuộc tính trong danh bạ mà thành viên không thể tự sửa. Bạn không thể thay đổi danh sách theo cách thủ công.",
+  "organization.dynamic.lead":
+    "Danh sách thành viên tự động cập nhật theo quy tắc nhóm và những thuộc tính trong danh bạ mà thành viên không thể tự sửa. Bạn không thể thay đổi danh sách theo cách thủ công.",
   "organization.dynamic.matchAll": "Khớp tất cả điều kiện (AND)",
   "organization.dynamic.matchAny": "Khớp ít nhất một điều kiện (OR)",
   "organization.dynamic.matchLogic": "Logic kết hợp điều kiện",
@@ -929,17 +1124,21 @@ export default {
   "organization.former.departedOn": "Ngày nghỉ việc",
   "organization.former.departmentTitle": "Phòng ban / chức danh trước đây",
   "organization.former.erase": "Xóa dữ liệu cá nhân",
-  "organization.former.eraseConfirm": "Tôi hiểu rằng dữ liệu của cựu thành viên này sẽ được ẩn danh vĩnh viễn và không thể hoàn tác",
-  "organization.former.eraseLead": "Xóa vĩnh viễn tên, email, ảnh, chức danh và đường dẫn phòng ban đã lưu trữ trong toàn tổ chức. Lịch sử sẽ hiển thị “Người dùng đã xoá”. Thao tác này không thể hoàn tác và bị chặn khi thành viên đang thuộc diện lưu giữ dữ liệu theo yêu cầu pháp lý.",
+  "organization.former.eraseConfirm":
+    "Tôi hiểu rằng dữ liệu của cựu thành viên này sẽ được ẩn danh vĩnh viễn và không thể hoàn tác",
+  "organization.former.eraseLead":
+    "Xóa vĩnh viễn tên, email, ảnh, chức danh và đường dẫn phòng ban đã lưu trữ trong toàn tổ chức. Lịch sử sẽ hiển thị “Người dùng đã xoá”. Thao tác này không thể hoàn tác và bị chặn khi thành viên đang thuộc diện lưu giữ dữ liệu theo yêu cầu pháp lý.",
   "organization.former.eraseTitle": "Xóa vĩnh viễn dữ liệu cá nhân của {name}?",
   "organization.former.none": "Chưa lưu trữ cựu thành viên nào.",
   "organization.former.noneMatching": "Không có cựu thành viên nào khớp với tìm kiếm.",
   "organization.former.restore": "Khôi phục thành viên",
-  "organization.former.restoreLead": "Cựu thành viên này sẽ hoạt động trở lại với vai trò đã chọn và sử dụng một chỗ được cấp phép nếu cần.",
+  "organization.former.restoreLead":
+    "Cựu thành viên này sẽ hoạt động trở lại với vai trò đã chọn và sử dụng một chỗ được cấp phép nếu cần.",
   "organization.former.restoreTitle": "Khôi phục {name}?",
   "organization.former.searchPlaceholder": "Tìm cựu thành viên theo tên, email, chức danh hoặc phòng ban",
   "organization.former.showAvatar": "Hiển thị ảnh hồ sơ cuối cùng của cựu thành viên",
-  "organization.former.showAvatarLead": "Khi bật, ảnh hồ sơ cuối cùng của cựu thành viên hiển thị ở thang độ xám trong tin nhắn cũ, tài liệu và thẻ hồ sơ. Tắt để hiển thị chữ cái đầu của tên.",
+  "organization.former.showAvatarLead":
+    "Khi bật, ảnh hồ sơ cuối cùng của cựu thành viên hiển thị ở thang độ xám trong tin nhắn cũ, tài liệu và thẻ hồ sơ. Tắt để hiển thị chữ cái đầu của tên.",
   "organization.former.title": "Cựu thành viên",
   "organization.grants.allow": "Cho phép ủy quyền tiếp trong phạm vi đã chọn",
   "organization.grants.business": "Trách nhiệm nghiệp vụ",
@@ -967,9 +1166,11 @@ export default {
   "organization.grants.title": "Quyền của thành viên",
   "organization.grants.unavailable": "Thành viên này hiện không khả dụng.",
   "organization.groupMembers.members": "Chỉ thành viên nhóm",
-  "organization.groupMembers.members.lead": "Chỉ người tham gia nhóm trực tiếp hoặc thông qua nhóm con mới thấy các thành viên khác.",
+  "organization.groupMembers.members.lead":
+    "Chỉ người tham gia nhóm trực tiếp hoặc thông qua nhóm con mới thấy các thành viên khác.",
   "organization.groupMembers.organization": "Mọi người trong tổ chức",
-  "organization.groupMembers.organization.lead": "Mọi thành viên tổ chức đều thấy danh sách thành viên trên thẻ và trang của nhóm.",
+  "organization.groupMembers.organization.lead":
+    "Mọi thành viên tổ chức đều thấy danh sách thành viên trên thẻ và trang của nhóm.",
   "organization.groups.about": "Giới thiệu",
   "organization.groups.access": "Xem xét quyền truy cập",
   "organization.groups.addMembers": "Thêm thành viên",
@@ -1037,7 +1238,8 @@ export default {
   "organization.groups.archiveVisibility.owners_only": "Chỉ chủ sở hữu nhóm",
   "organization.groups.avatar": "Ảnh đại diện nhóm",
   "organization.groups.avatarError": "Chọn ảnh PNG, JPEG hoặc WebP hợp lệ có dung lượng tối đa 5 MB.",
-  "organization.groups.avatarHint": "Hình ảnh sẽ được cắt thành hình vuông. Theo mặc định, nhóm hiển thị ảnh ghép từ các thành viên mà bạn có thể xem.",
+  "organization.groups.avatarHint":
+    "Hình ảnh sẽ được cắt thành hình vuông. Theo mặc định, nhóm hiển thị ảnh ghép từ các thành viên mà bạn có thể xem.",
   "organization.groups.backToTopics": "Quay lại các cuộc trò chuyện",
   "organization.groups.browse": "Duyệt qua tất cả nhóm",
   "organization.groups.bulk": "Chỉnh sửa đăng ký",
@@ -1049,20 +1251,24 @@ export default {
   "organization.groups.create": "Tạo nhóm",
   "organization.groups.default": "Mặc định",
   "organization.groups.delete": "Xóa nhóm",
-  "organization.groups.deleteLead": "Nhóm sẽ bị xóa và mọi quyền chia sẻ qua nhóm sẽ bị thu hồi. Các thành viên vẫn thuộc tổ chức.",
+  "organization.groups.deleteLead":
+    "Nhóm sẽ bị xóa và mọi quyền chia sẻ qua nhóm sẽ bị thu hồi. Các thành viên vẫn thuộc tổ chức.",
   "organization.groups.deleteTitle": "Xoá “{name}”?",
   "organization.groups.delivery": "Gửi email",
   "organization.groups.department": "Phòng ban",
   "organization.groups.departmentBadge": "Phòng ban",
-  "organization.groups.departmentManaged": "Nhóm này tự động đồng bộ từ cây phòng ban. Danh sách thành viên chỉ cho phép đọc và được cập nhật khi có người gia nhập, chuyển công tác hoặc rời đi.",
+  "organization.groups.departmentManaged":
+    "Nhóm này tự động đồng bộ từ cây phòng ban. Danh sách thành viên chỉ cho phép đọc và được cập nhật khi có người gia nhập, chuyển công tác hoặc rời đi.",
   "organization.groups.departments": "Nhóm phòng ban",
   "organization.groups.disableMail": "Tắt danh sách gửi thư?",
-  "organization.groups.disableMailDetail": "Thao tác này xóa {address} khỏi nhóm phòng ban. Thành viên sẽ không còn nhận thư nhóm qua địa chỉ này nữa.",
+  "organization.groups.disableMailDetail":
+    "Thao tác này xóa {address} khỏi nhóm phòng ban. Thành viên sẽ không còn nhận thư nhóm qua địa chỉ này nữa.",
   "organization.groups.discard": "Huỷ thay đổi",
   "organization.groups.discardMessage": "Tiêu đề và nội dung tin nhắn sẽ bị mất.",
   "organization.groups.discardTitle": "Hủy cuộc trò chuyện này?",
   "organization.groups.dynamicBadge": "Nhóm động",
-  "organization.groups.dynamicManaged": "Quy tắc nhóm động tự động xác định thành viên, bạn không thể thay đổi theo cách thủ công:",
+  "organization.groups.dynamicManaged":
+    "Quy tắc nhóm động tự động xác định thành viên, bạn không thể thay đổi theo cách thủ công:",
   "organization.groups.edit": "Chỉnh sửa nhóm",
   "organization.groups.editNote": "Chỉnh sửa ghi chú",
   "organization.groups.empty": "Nhóm này chưa có thành viên.",
@@ -1081,9 +1287,12 @@ export default {
   "organization.groups.gone": "Nhóm này không còn tồn tại.",
   "organization.groups.group": "Nhóm",
   "organization.groups.groupDetails": "Thông tin chi tiết về nhóm",
-  "organization.groups.guide.collaboration": "Mọi người dùng các nhóm này để chia sẻ tệp, mời các đội và thảo luận qua email. Chính sách có thể giới hạn người được quản lý thành viên.",
-  "organization.groups.guide.departments": "Thành viên được cập nhật theo phân công phòng ban. Bật địa chỉ cho phòng ban và các đơn vị trực thuộc để dùng email và thảo luận.",
-  "organization.groups.guide.policy": "Chỉ quản trị viên thấy các nhóm này. Dùng nhóm để đặt ngoại lệ cho chính sách mà không cần công khai danh sách gửi thư hay đối tượng chia sẻ.",
+  "organization.groups.guide.collaboration":
+    "Mọi người dùng các nhóm này để chia sẻ tệp, mời các đội và thảo luận qua email. Chính sách có thể giới hạn người được quản lý thành viên.",
+  "organization.groups.guide.departments":
+    "Thành viên được cập nhật theo phân công phòng ban. Bật địa chỉ cho phòng ban và các đơn vị trực thuộc để dùng email và thảo luận.",
+  "organization.groups.guide.policy":
+    "Chỉ quản trị viên thấy các nhóm này. Dùng nhóm để đặt ngoại lệ cho chính sách mà không cần công khai danh sách gửi thư hay đối tượng chia sẻ.",
   "organization.groups.inboxHint": "Giao cuộc trò chuyện cho thành viên và theo dõi trạng thái cùng kết quả xử lý.",
   "organization.groups.initialSubscription": "Chế độ đăng ký cho thành viên mới",
   "organization.groups.insertEmoji": "Chèn biểu tượng cảm xúc",
@@ -1104,7 +1313,8 @@ export default {
   "organization.groups.manual": "Thủ công",
   "organization.groups.members": "Thành viên",
   "organization.groups.membersCount": "Thành viên ({count, number})",
-  "organization.groups.membershipLocked": "Chỉ quản trị viên CNTT mới có thể quản lý thành viên vì nhóm này có ngoại lệ về chính sách CNTT ({settings}).",
+  "organization.groups.membershipLocked":
+    "Chỉ quản trị viên CNTT mới có thể quản lý thành viên vì nhóm này có ngoại lệ về chính sách CNTT ({settings}).",
   "organization.groups.moderation.approved": "Đã phê duyệt",
   "organization.groups.moderation.pending": "Đang chờ kiểm duyệt",
   "organization.groups.moderation.rejected": "Đã từ chối",
@@ -1143,7 +1353,8 @@ export default {
   "organization.groups.rejectRequest": "Từ chối yêu cầu của {name}?",
   "organization.groups.rejectTitle": "Từ chối tin nhắn của {name}?",
   "organization.groups.remove": "Xóa khỏi nhóm",
-  "organization.groups.removeImpact": "Việc xóa tư cách thành viên này có thể thu hồi quyền truy cập vào các tệp và không gian được chia sẻ với “{group}”.",
+  "organization.groups.removeImpact":
+    "Việc xóa tư cách thành viên này có thể thu hồi quyền truy cập vào các tệp và không gian được chia sẻ với “{group}”.",
   "organization.groups.removeName": "Xóa {name} khỏi nhóm",
   "organization.groups.replyPlaceholder": "Viết phản hồi…",
   "organization.groups.replySent": "Đã gửi câu trả lời.",
@@ -1183,14 +1394,17 @@ export default {
   "organization.groups.subscription.digest": "Bản tổng hợp hằng ngày",
   "organization.groups.subscription.each": "Từng email",
   "organization.groups.subscription.none": "Không nhận email",
-  "organization.groups.subscriptionHint": "Khi chọn “Không nhận email”, bạn vẫn là thành viên nhóm và có quyền truy cập các tệp được chia sẻ.",
+  "organization.groups.subscriptionHint":
+    "Khi chọn “Không nhận email”, bạn vẫn là thành viên nhóm và có quyền truy cập các tệp được chia sẻ.",
   "organization.groups.sync": "Đồng bộ phòng ban",
   "organization.groups.title": "Nhóm",
   "organization.groups.transfer": "Xem trước việc điều chuyển",
-  "organization.groups.transferNote": "Bản xem trước gồm tư cách thành viên, giá trị chính sách và quyền đối với tài nguyên. Cần xem lại việc chỉ định vai trò quản trị viên riêng.",
+  "organization.groups.transferNote":
+    "Bản xem trước gồm tư cách thành viên, giá trị chính sách và quyền đối với tài nguyên. Cần xem lại việc chỉ định vai trò quản trị viên riêng.",
   "organization.groups.transferPartial": "Chỉ hiển thị một phần quyền đã cấp đối với tài nguyên.",
   "organization.groups.transferShort": "Thay đổi tư cách thành viên: {groups, number} · Chính sách: {settings, number}",
-  "organization.groups.transferSummary": "Thay đổi tư cách thành viên: {groups, number} · Chính sách: {settings, number} · Vai trò đối với tài nguyên: {resources, number}",
+  "organization.groups.transferSummary":
+    "Thay đổi tư cách thành viên: {groups, number} · Chính sách: {settings, number} · Vai trò đối với tài nguyên: {resources, number}",
   "organization.groups.uploadAvatar": "Tải hình ảnh lên",
   "organization.groups.user": "Người dùng",
   "organization.groups.visited": "Lần truy cập gần nhất",
@@ -1205,9 +1419,11 @@ export default {
   "organization.invitations.sent": "Thời gian gửi",
   "organization.invitations.title": "Lời mời",
   "organization.join.anyone": "Bất kỳ ai có thể đăng nhập",
-  "organization.join.anyone.lead": "Mọi người được phép đăng nhập vào bản triển khai này đều trở thành thành viên. Chỉ quản trị viên bản triển khai được chọn tùy chọn này.",
+  "organization.join.anyone.lead":
+    "Mọi người được phép đăng nhập vào bản triển khai này đều trở thành thành viên. Chỉ quản trị viên bản triển khai được chọn tùy chọn này.",
   "organization.join.domain": "Người thuộc các miền đã xác minh",
-  "organization.join.domain.lead": "Bất kỳ ai đăng nhập bằng địa chỉ đã xác minh thuộc một miền đã xác minh của bạn đều trở thành thành viên.",
+  "organization.join.domain.lead":
+    "Bất kỳ ai đăng nhập bằng địa chỉ đã xác minh thuộc một miền đã xác minh của bạn đều trở thành thành viên.",
   "organization.join.invitation": "Chỉ người được mời",
   "organization.join.invitation.lead": "Không ai có thể tham gia nếu không được mời.",
   "organization.joined": "Ngày tham gia",
@@ -1234,11 +1450,14 @@ export default {
   "organization.notAllowed": "Chỉ quản trị viên tổ chức mới có thể thực hiện thao tác này.",
   "organization.organizations.create": "Tạo tổ chức",
   "organization.organizations.created": "Ngày tạo",
-  "organization.organizations.createLead": "Chỉ người được mời mới có thể tham gia tổ chức mới cho đến khi quản trị viên xác minh một miền.",
+  "organization.organizations.createLead":
+    "Chỉ người được mời mới có thể tham gia tổ chức mới cho đến khi quản trị viên xác minh một miền.",
   "organization.organizations.current": "Tổ chức hiện tại",
-  "organization.organizations.deploymentOnly": "Chỉ quản trị viên bản triển khai mới có thể xem các tổ chức thuộc bản triển khai đó.",
+  "organization.organizations.deploymentOnly":
+    "Chỉ quản trị viên bản triển khai mới có thể xem các tổ chức thuộc bản triển khai đó.",
   "organization.organizations.failed": "Không thể chuyển tổ chức. Hãy tải lại trang để kiểm tra quyền truy cập.",
-  "organization.organizations.lead": "Tất cả tổ chức trong bản triển khai này. Bạn là chủ sở hữu đầu tiên của tổ chức mình tạo và có thể chuyển giao bằng cách mời người khác làm chủ sở hữu.",
+  "organization.organizations.lead":
+    "Tất cả tổ chức trong bản triển khai này. Bạn là chủ sở hữu đầu tiên của tổ chức mình tạo và có thể chuyển giao bằng cách mời người khác làm chủ sở hữu.",
   "organization.organizations.members": "Thành viên đang hoạt động",
   "organization.organizations.noMembership": "Không có tư cách thành viên đang hoạt động",
   "organization.organizations.open": "Chuyển sang tổ chức này",
@@ -1253,7 +1472,8 @@ export default {
   "organization.orgchart.filterDepartment": "Lọc theo phòng ban",
   "organization.orgchart.headBadge": "Trưởng phòng",
   "organization.orgchart.jumpPerson": "Xem thành viên",
-  "organization.orgchart.lead": "Xem tuyến báo cáo, đồng nghiệp cùng cấp, cấp dưới trực tiếp và trưởng phòng ban trong toàn tổ chức.",
+  "organization.orgchart.lead":
+    "Xem tuyến báo cáo, đồng nghiệp cùng cấp, cấp dưới trực tiếp và trưởng phòng ban trong toàn tổ chức.",
   "organization.orgchart.noDirectReports": "Không có cấp dưới trực tiếp.",
   "organization.orgchart.peers": "Đồng nghiệp cùng cấp",
   "organization.orgchart.reportingChain": "Tuyến báo cáo",
@@ -1268,32 +1488,39 @@ export default {
   "organization.orgRoles.csvApply": "Áp dụng dữ liệu nhập",
   "organization.orgRoles.csvImport": "Nhập CSV",
   "organization.orgRoles.csvLabel": "Nội dung CSV",
-  "organization.orgRoles.csvLead": "Dán các hàng CSV có cột role, email, department_path (/ cho cấp gốc) và scope (department_and_below hoặc department_only). Bản xem trước kiểm tra việc phân tách nhiệm vụ trước khi lưu.",
+  "organization.orgRoles.csvLead":
+    "Dán các hàng CSV có cột role, email, department_path (/ cho cấp gốc) và scope (department_and_below hoặc department_only). Bản xem trước kiểm tra việc phân tách nhiệm vụ trước khi lưu.",
   "organization.orgRoles.csvPreview": "Xem trước dữ liệu nhập",
-  "organization.orgRoles.csvSummary": "{total, number} hàng · {assigned, number} cần chỉ định · {unchanged, number} không đổi · {errors, number} lỗi",
+  "organization.orgRoles.csvSummary":
+    "{total, number} hàng · {assigned, number} cần chỉ định · {unchanged, number} không đổi · {errors, number} lỗi",
   "organization.orgRoles.csvTitle": "Nhập người đảm nhiệm vai trò tổ chức (CSV)",
   "organization.orgRoles.definitionsTitle": "Định nghĩa vai trò",
   "organization.orgRoles.delete": "Xóa",
-  "organization.orgRoles.deleteLead": "Xóa vai trò tổ chức này sẽ xóa mọi chỉ định người đảm nhiệm và quy tắc xung đột phân tách nhiệm vụ (SoD) liên quan.",
+  "organization.orgRoles.deleteLead":
+    "Xóa vai trò tổ chức này sẽ xóa mọi chỉ định người đảm nhiệm và quy tắc xung đột phân tách nhiệm vụ (SoD) liên quan.",
   "organization.orgRoles.deleteTitle": "Xóa vai trò tổ chức “{name}”?",
   "organization.orgRoles.department": "Phòng ban",
   "organization.orgRoles.edit": "Chỉnh sửa",
   "organization.orgRoles.editTitle": "Chỉnh sửa vai trò tổ chức “{name}”",
   "organization.orgRoles.holderPerson": "Người dùng",
   "organization.orgRoles.holdersCount": "Người đang đảm nhiệm",
-  "organization.orgRoles.holdersLead": "Chỉ định người đảm nhiệm vai trò cho một phòng ban, có hoặc không kế thừa xuống đơn vị trực thuộc, hoặc làm mặc định ở cấp gốc của tổ chức.",
+  "organization.orgRoles.holdersLead":
+    "Chỉ định người đảm nhiệm vai trò cho một phòng ban, có hoặc không kế thừa xuống đơn vị trực thuộc, hoặc làm mặc định ở cấp gốc của tổ chức.",
   "organization.orgRoles.holdersNone": "Chưa chỉ định người đảm nhiệm vai trò.",
   "organization.orgRoles.holdersTitle": "Người đảm nhiệm theo phòng ban",
   "organization.orgRoles.importAssign": "Chỉ định",
   "organization.orgRoles.inheritanceScope": "Kế thừa",
-  "organization.orgRoles.lead": "Xác định vai trò chức năng như đối tác tài chính, đối tác nhân sự, pháp chế, mua hàng. Chỉ định người đảm nhiệm theo phòng ban có kế thừa và áp dụng phân tách nhiệm vụ. Dùng các vai trò này khi chia sẻ trong Drive, tại nút dữ liệu và trong quy trình phê duyệt.",
+  "organization.orgRoles.lead":
+    "Xác định vai trò chức năng như đối tác tài chính, đối tác nhân sự, pháp chế, mua hàng. Chỉ định người đảm nhiệm theo phòng ban có kế thừa và áp dụng phân tách nhiệm vụ. Dùng các vai trò này khi chia sẻ trong Drive, tại nút dữ liệu và trong quy trình phê duyệt.",
   "organization.orgRoles.namePlaceholder": "Ví dụ: đối tác tài chính",
   "organization.orgRoles.none": "Chưa xác định vai trò chức năng nào trong tổ chức.",
   "organization.orgRoles.removeHolder": "Xóa",
-  "organization.orgRoles.removeHolderLead": "Người này sẽ mất ngay quyền truy cập tài nguyên được cấp riêng qua vai trò này.",
+  "organization.orgRoles.removeHolderLead":
+    "Người này sẽ mất ngay quyền truy cập tài nguyên được cấp riêng qua vai trò này.",
   "organization.orgRoles.removeHolderTitle": "Xóa vai trò đã chỉ định cho {name}?",
   "organization.orgRoles.resolveAction": "Xác định",
-  "organization.orgRoles.resolveLead": "Kiểm tra người đang đảm nhiệm vai trò tại phòng ban dựa trên chỉ định trực tiếp, kế thừa từ cấp trên gần nhất hoặc mặc định ở cấp gốc.",
+  "organization.orgRoles.resolveLead":
+    "Kiểm tra người đang đảm nhiệm vai trò tại phòng ban dựa trên chỉ định trực tiếp, kế thừa từ cấp trên gần nhất hoặc mặc định ở cấp gốc.",
   "organization.orgRoles.resolveNone": "Không tìm thấy người đang đảm nhiệm vai trò tại phòng ban này.",
   "organization.orgRoles.resolveResult": "{role} · {source} ({path})",
   "organization.orgRoles.resolveTitle": "Kiểm tra cách xác định vai trò",
@@ -1301,11 +1528,13 @@ export default {
   "organization.orgRoles.scopeAndBelow": "Phòng ban và đơn vị trực thuộc",
   "organization.orgRoles.scopeOnly": "Chỉ phòng ban này",
   "organization.orgRoles.sodAdd": "Thêm quy tắc xung đột",
-  "organization.orgRoles.sodLead": "Không cho phép một người đồng thời đảm nhiệm hai vai trò xung đột trong cùng phòng ban.",
+  "organization.orgRoles.sodLead":
+    "Không cho phép một người đồng thời đảm nhiệm hai vai trò xung đột trong cùng phòng ban.",
   "organization.orgRoles.sodNone": "Chưa xác định quy tắc xung đột phân tách nhiệm vụ nào.",
   "organization.orgRoles.sodReason": "Lý do",
   "organization.orgRoles.sodReasonPlaceholder": "Ví dụ: chính sách kiểm soát kép khi phê duyệt tài chính",
-  "organization.orgRoles.sodRemoveLead": "Khi xóa quy tắc này, bạn có thể chỉ định cả hai vai trò cho cùng một người trong cùng phòng ban.",
+  "organization.orgRoles.sodRemoveLead":
+    "Khi xóa quy tắc này, bạn có thể chỉ định cả hai vai trò cho cùng một người trong cùng phòng ban.",
   "organization.orgRoles.sodRemoveTitle": "Xóa quy tắc xung đột?",
   "organization.orgRoles.sodRoleA": "Vai trò thứ nhất",
   "organization.orgRoles.sodRoleB": "Vai trò xung đột",
@@ -1315,10 +1544,12 @@ export default {
   "organization.orgRoles.source.none": "Chưa chỉ định",
   "organization.orgRoles.source.root_default": "Mặc định ở cấp gốc của tổ chức",
   "organization.orgRoles.title": "Vai trò trong tổ chức",
-  "organization.privacy.lead": "Ẩn các chỉ số tổng hợp trên mọi trang tổng quan và báo cáo nhân sự khi số người trong nhóm thấp hơn ngưỡng (mặc định {defaultSize, number}, tối thiểu {floor, number}).",
+  "organization.privacy.lead":
+    "Ẩn các chỉ số tổng hợp trên mọi trang tổng quan và báo cáo nhân sự khi số người trong nhóm thấp hơn ngưỡng (mặc định {defaultSize, number}, tối thiểu {floor, number}).",
   "organization.privacy.minimumGroupSize": "Quy mô nhóm tối thiểu",
   "organization.privacy.minimumGroupSizeLabel": "Số người tối thiểu mỗi nhóm",
-  "organization.privacy.minimumGroupSizeLead": "Trang tổng quan và báo cáo sẽ ẩn tỷ lệ, số đếm và các hàng dữ liệu thô của nhóm có ít người hơn mức này sau khi lọc. Không thể đặt thấp hơn {floor, number}.",
+  "organization.privacy.minimumGroupSizeLead":
+    "Trang tổng quan và báo cáo sẽ ẩn tỷ lệ, số đếm và các hàng dữ liệu thô của nhóm có ít người hơn mức này sau khi lọc. Không thể đặt thấp hơn {floor, number}.",
   "organization.privacy.title": "Quyền riêng tư trong phân tích nhân sự",
   "organization.role": "Vai trò",
   "organization.role.admin": "Quản trị viên",
@@ -1326,20 +1557,25 @@ export default {
   "organization.role.member": "Thành viên",
   "organization.role.owner": "Chủ sở hữu",
   "organization.roleOf": "Vai trò của {name}",
-  "organization.roles.admin": "Mời và xóa người, thay đổi vai trò dưới cấp chủ sở hữu, tạm ngưng người dùng, quản lý nhóm và miền, thay đổi cài đặt tổ chức.",
+  "organization.roles.admin":
+    "Mời và xóa người, thay đổi vai trò dưới cấp chủ sở hữu, tạm ngưng người dùng, quản lý nhóm và miền, thay đổi cài đặt tổ chức.",
   "organization.roles.count": "{count, number} người dùng",
-  "organization.roles.guest": "Làm việc với nội dung được chia sẻ cho mình. Khách không thấy người hay nhóm của tổ chức.",
+  "organization.roles.guest":
+    "Làm việc với nội dung được chia sẻ cho mình. Khách không thấy người hay nhóm của tổ chức.",
   "organization.roles.held": "Người đảm nhiệm",
-  "organization.roles.lead": "Vai trò trong tổ chức và những người đảm nhiệm. Chỉ định vai trò trong mục “Tổ chức và thành viên › Người dùng”.",
+  "organization.roles.lead":
+    "Vai trò trong tổ chức và những người đảm nhiệm. Chỉ định vai trò trong mục “Tổ chức và thành viên › Người dùng”.",
   "organization.roles.may": "Có thể",
   "organization.roles.member": "Tạo và chia sẻ tệp trong tổ chức, xem nhân sự và nhóm của tổ chức.",
-  "organization.roles.owner": "Thực hiện mọi thao tác của quản trị viên, thêm hoặc thay đổi chủ sở hữu. Tổ chức luôn có ít nhất một chủ sở hữu.",
+  "organization.roles.owner":
+    "Thực hiện mọi thao tác của quản trị viên, thêm hoặc thay đổi chủ sở hữu. Tổ chức luôn có ít nhất một chủ sở hữu.",
   "organization.roles.title": "Vai trò quản trị viên",
   "organization.save": "Lưu",
   "organization.saved": "Đã lưu",
   "organization.seats.available": "Còn {count, number} chỗ",
   "organization.seats.enforcement.hard": "Giới hạn cứng",
-  "organization.seats.enforcement.hard.lead": "Khi đạt giới hạn, chặn việc mời, nhập hoặc kích hoạt lại thành viên không phải khách.",
+  "organization.seats.enforcement.hard.lead":
+    "Khi đạt giới hạn, chặn việc mời, nhập hoặc kích hoạt lại thành viên không phải khách.",
   "organization.seats.enforcement.soft": "Giới hạn mềm",
   "organization.seats.enforcement.soft.lead": "Cho phép vượt giới hạn và hiển thị cảnh báo cùng sự kiện về số chỗ.",
   "organization.seats.enforcementLabel": "Chế độ áp dụng",
@@ -1357,27 +1593,33 @@ export default {
   "organization.seats.status.warning": "Sắp đạt giới hạn",
   "organization.seats.suspended": "Đã tạm ngưng {count, number} người",
   "organization.seats.title": "Số thành viên",
-  "organization.seats.usage": "Đã dùng {active, number} trong số {limit, number} chỗ được cấp phép ({percent, number}%)",
+  "organization.seats.usage":
+    "Đã dùng {active, number} trong số {limit, number} chỗ được cấp phép ({percent, number}%)",
   "organization.seats.warningLabel": "Ngưỡng cảnh báo (%)",
   "organization.seats.warningLead": "Tỷ lệ phần trăm chỗ được cấp phép đã dùng (50–99) để kích hoạt cảnh báo.",
   "organization.setup.starterPack.description": "Chọn ví dụ theo ngành hoặc bắt đầu với không gian làm việc trống.",
   "organization.setup.starterPack.title": "Gói khởi đầu cho không gian làm việc",
   "organization.spaces.add": "Tự động thêm thành viên mới của nhóm",
   "organization.spaces.adding": "Sẽ thêm",
-  "organization.spaces.afterCreate": "Sau khi tạo nhóm, hãy kiểm tra những người sẽ tham gia không gian trước khi xác nhận.",
+  "organization.spaces.afterCreate":
+    "Sau khi tạo nhóm, hãy kiểm tra những người sẽ tham gia không gian trước khi xác nhận.",
   "organization.spaces.choose": "Chọn hoặc tạo không gian",
   "organization.spaces.configure": "Cài đặt đồng bộ",
   "organization.spaces.confirm": "Xác nhận đồng bộ",
   "organization.spaces.confirmRemoval": "Tôi đã xem lại các trường hợp xóa và hủy này",
   "organization.spaces.count": "{count, number}",
-  "organization.spaces.denied": "Hãy kiểm tra xem bạn có quản lý cả nhóm và không gian và mọi thành viên có đủ điều kiện tham gia hay không.",
-  "organization.spaces.description": "Đồng bộ thành viên với các không gian bạn quản lý. Bạn có thể chọn có liên kết hay không.",
+  "organization.spaces.denied":
+    "Hãy kiểm tra xem bạn có quản lý cả nhóm và không gian và mọi thành viên có đủ điều kiện tham gia hay không.",
+  "organization.spaces.description":
+    "Đồng bộ thành viên với các không gian bạn quản lý. Bạn có thể chọn có liên kết hay không.",
   "organization.spaces.destination": "Không gian",
   "organization.spaces.existing": "Liên kết không gian hiện có",
   "organization.spaces.failed": "Không thể đồng bộ thành viên. Hãy xem lại chế độ cài đặt rồi thử lại.",
-  "organization.spaces.history": "Thành viên mới phải tuân theo chính sách về lời mời và nhật ký trò chuyện. Thành viên hiện tại vẫn có quyền truy cập nhật ký như trước.",
+  "organization.spaces.history":
+    "Thành viên mới phải tuân theo chính sách về lời mời và nhật ký trò chuyện. Thành viên hiện tại vẫn có quyền truy cập nhật ký như trước.",
   "organization.spaces.incremental": "Giữ các thành viên khác",
-  "organization.spaces.incrementalHint": "Các thành viên hiện tại của nhóm sẽ được thêm vào. Những người đã được thêm trực tiếp hoặc thông qua nhóm khác vẫn sẽ ở lại.",
+  "organization.spaces.incrementalHint":
+    "Các thành viên hiện tại của nhóm sẽ được thêm vào. Những người đã được thêm trực tiếp hoặc thông qua nhóm khác vẫn sẽ ở lại.",
   "organization.spaces.inviting": "Sẽ mời",
   "organization.spaces.keeping": "Thành viên khác sẽ giữ lại",
   "organization.spaces.link": "Liên kết không gian",
@@ -1387,8 +1629,10 @@ export default {
   "organization.spaces.name": "Tên không gian",
   "organization.spaces.new": "Tạo không gian mới",
   "organization.spaces.none": "Không liên kết không gian",
-  "organization.spaces.noOptions": "Không có không gian nào khác. Chỉ hiển thị các không gian bạn quản lý và cho phép liên kết.",
-  "organization.spaces.pausedHint": "Tính năng tự động thêm đang tắt. Nếu bạn lưu các chế độ cài đặt này, thành viên mới của nhóm sẽ không được thêm vào không gian này.",
+  "organization.spaces.noOptions":
+    "Không có không gian nào khác. Chỉ hiển thị các không gian bạn quản lý và cho phép liên kết.",
+  "organization.spaces.pausedHint":
+    "Tính năng tự động thêm đang tắt. Nếu bạn lưu các chế độ cài đặt này, thành viên mới của nhóm sẽ không được thêm vào không gian này.",
   "organization.spaces.preview": "Xem trước thay đổi",
   "organization.spaces.remove": "Xóa người rời nhóm này trừ khi họ cũng được thêm bằng cách khác",
   "organization.spaces.removing": "Sẽ xóa",
@@ -1396,10 +1640,13 @@ export default {
   "organization.spaces.reviewRemoval": "Thành viên sẽ bị xóa hoặc lời mời sẽ bị hủy",
   "organization.spaces.reviewTitle": "Đồng bộ với “{name}”",
   "organization.spaces.saved": "Đã cập nhật chế độ đồng bộ không gian",
-  "organization.spaces.sharedHint": "Các nhóm khác cũng dùng không gian này. Thành viên các nhóm đó và những người được thêm trực tiếp sẽ ở lại. Không thể chỉ đồng bộ riêng nhóm này.",
-  "organization.spaces.stale": "Danh sách thành viên đã thay đổi. Hãy xem trước các thay đổi mới nhất trước khi xác nhận.",
+  "organization.spaces.sharedHint":
+    "Các nhóm khác cũng dùng không gian này. Thành viên các nhóm đó và những người được thêm trực tiếp sẽ ở lại. Không thể chỉ đồng bộ riêng nhóm này.",
+  "organization.spaces.stale":
+    "Danh sách thành viên đã thay đổi. Hãy xem trước các thay đổi mới nhất trước khi xác nhận.",
   "organization.spaces.strict": "Chỉ thành viên nhóm",
-  "organization.spaces.strictHint": "Danh sách thành viên không gian sẽ bị thay thế và lời mời dành cho người ngoài nhóm sẽ bị hủy. Chỉ thành viên nhóm mới có thể tham gia. Bạn cũng phải thuộc nhóm này.",
+  "organization.spaces.strictHint":
+    "Danh sách thành viên không gian sẽ bị thay thế và lời mời dành cho người ngoài nhóm sẽ bị hủy. Chỉ thành viên nhóm mới có thể tham gia. Bạn cũng phải thuộc nhóm này.",
   "organization.spaces.title": "Không gian trò chuyện",
   "organization.spaces.unlink": "Hủy liên kết",
   "organization.spaces.unlinked": "Đã hủy liên kết không gian",
@@ -1413,7 +1660,8 @@ export default {
   "organization.starterPack.applyBlank": "Bắt đầu từ đầu",
   "organization.starterPack.applying": "Đang áp dụng…",
   "organization.starterPack.back": "Quay lại phần bắt đầu nhanh",
-  "organization.starterPack.blankNote": "“Bắt đầu từ đầu” không thêm nội dung nào. Các gói, tệp và thành viên hiện có vẫn ở trong tổ chức này.",
+  "organization.starterPack.blankNote":
+    "“Bắt đầu từ đầu” không thêm nội dung nào. Các gói, tệp và thành viên hiện có vẫn ở trong tổ chức này.",
   "organization.starterPack.catalogLabel": "Gói khởi đầu có sẵn",
   "organization.starterPack.category.all": "Tất cả",
   "organization.starterPack.category.demo": "Bản minh họa đầy đủ",
@@ -1421,18 +1669,24 @@ export default {
   "organization.starterPack.category.general": "Chung",
   "organization.starterPack.category.industry": "Ngành",
   "organization.starterPack.category.operations": "Vận hành và tăng trưởng",
-  "organization.starterPack.cleanup": "Gói này theo dõi {count, number} mục. Các tệp trong gói cùng mọi chỉnh sửa sẽ được chuyển vào thùng rác. Hãy sao chép các tệp cần giữ trước. Mẫu và phòng ban trống sẽ được lưu trữ. Vai trò đã giao, phòng ban có thành viên và tệp khác sẽ được giữ lại.",
+  "organization.starterPack.cleanup":
+    "Gói này theo dõi {count, number} mục. Các tệp trong gói cùng mọi chỉnh sửa sẽ được chuyển vào thùng rác. Hãy sao chép các tệp cần giữ trước. Mẫu và phòng ban trống sẽ được lưu trữ. Vai trò đã giao, phòng ban có thành viên và tệp khác sẽ được giữ lại.",
   "organization.starterPack.clearFilters": "Xoá bộ lọc",
   "organization.starterPack.component.approvals": "Mẫu phê duyệt",
-  "organization.starterPack.component.approvals.lead": "Các mẫu phê duyệt có sẵn được công bố để thành viên gửi yêu cầu ngay.",
+  "organization.starterPack.component.approvals.lead":
+    "Các mẫu phê duyệt có sẵn được công bố để thành viên gửi yêu cầu ngay.",
   "organization.starterPack.component.departments": "Phòng ban và vai trò",
-  "organization.starterPack.component.departments.lead": "Cây phòng ban và vai trò theo chức năng trong tổ chức đã thiết lập sẵn, có thể đặt hạn mức phê duyệt.",
+  "organization.starterPack.component.departments.lead":
+    "Cây phòng ban và vai trò theo chức năng trong tổ chức đã thiết lập sẵn, có thể đặt hạn mức phê duyệt.",
   "organization.starterPack.component.policiesDrive": "Bộ nhớ dùng chung về chính sách",
-  "organization.starterPack.component.policiesDrive.lead": "Bộ nhớ dùng chung có sẵn các tài liệu chính sách cơ bản. Tất cả thành viên có thể đọc, quản trị viên có thể chỉnh sửa.",
+  "organization.starterPack.component.policiesDrive.lead":
+    "Bộ nhớ dùng chung có sẵn các tài liệu chính sách cơ bản. Tất cả thành viên có thể đọc, quản trị viên có thể chỉnh sửa.",
   "organization.starterPack.component.samples": "Tệp mẫu",
-  "organization.starterPack.component.samples.lead": "Tài liệu, bảng tính hoặc bản trình bày có thể chỉnh sửa trong Drive của tôi.",
+  "organization.starterPack.component.samples.lead":
+    "Tài liệu, bảng tính hoặc bản trình bày có thể chỉnh sửa trong Drive của tôi.",
   "organization.starterPack.component.skills": "Kỹ năng của tổ chức",
-  "organization.starterPack.component.skills.lead": "Các kỹ năng đã công bố của tổ chức được thêm vào phần chào mừng thành viên mới.",
+  "organization.starterPack.component.skills.lead":
+    "Các kỹ năng đã công bố của tổ chức được thêm vào phần chào mừng thành viên mới.",
   "organization.starterPack.componentsHeading": "Chọn thành phần cần thêm",
   "organization.starterPack.confirm": "Gỡ “{name}”?",
   "organization.starterPack.continueNow": "Tiếp tục ngay",
@@ -1450,24 +1704,29 @@ export default {
   "organization.starterPack.local": "Chế độ cục bộ chỉ có một tổ chức. Hãy bật tài khoản để tạo thêm tổ chức.",
   "organization.starterPack.needsFiles": "Cần có tệp mẫu",
   "organization.starterPack.new": "Bắt đầu trong tổ chức mới",
-  "organization.starterPack.newLead": "Bạn sẽ sở hữu tổ chức mới. Ban đầu, tổ chức này không có gói khởi đầu. Bạn có thể chuyển lại bất cứ lúc nào. Dữ liệu sẽ không bị sao chép hay xóa.",
+  "organization.starterPack.newLead":
+    "Bạn sẽ sở hữu tổ chức mới. Ban đầu, tổ chức này không có gói khởi đầu. Bạn có thể chuyển lại bất cứ lúc nào. Dữ liệu sẽ không bị sao chép hay xóa.",
   "organization.starterPack.noMatches": "Không có gói khởi đầu nào khớp với bộ lọc hiện tại.",
   "organization.starterPack.people": "{count} người",
   "organization.starterPack.preparingCovers": "Đang chuẩn bị bản xem trước {index, number}/{total, number}…",
-  "organization.starterPack.quickFiles": "Thêm tệp, phòng ban, vai trò, kỹ năng và mẫu phê duyệt vào “{name}”. Bạn có thể gỡ gói trong bảng quản trị.",
+  "organization.starterPack.quickFiles":
+    "Thêm tệp, phòng ban, vai trò, kỹ năng và mẫu phê duyệt vào “{name}”. Bạn có thể gỡ gói trong bảng quản trị.",
   "organization.starterPack.quickTeam": "Thêm {count} nhân viên, cuộc trò chuyện và tệp vào {name}.",
   "organization.starterPack.removeAction": "Gỡ gói khởi đầu",
   "organization.starterPack.removedNotice": "Đã gỡ gói khởi đầu “{name}”. Bạn có thể áp dụng lại hoặc chọn gói khác.",
   "organization.starterPack.removing": "Đang gỡ…",
-  "organization.starterPack.safetyNote": "Gỡ gói tại Bảng điều khiển quản trị › Tài khoản › Gói khởi đầu. Trước khi gỡ, hãy sao chép các tệp mẫu đã chỉnh sửa mà bạn muốn giữ.",
+  "organization.starterPack.safetyNote":
+    "Gỡ gói tại Bảng điều khiển quản trị › Tài khoản › Gói khởi đầu. Trước khi gỡ, hãy sao chép các tệp mẫu đã chỉnh sửa mà bạn muốn giữ.",
   "organization.starterPack.scope": "Tổ chức hiện tại · {name}",
   "organization.starterPack.scopeBadge": "Thiết lập tổ chức · Không bắt buộc, có thể gỡ bất cứ lúc nào",
   "organization.starterPack.searchLabel": "Tìm gói khởi đầu",
   "organization.starterPack.searchPlaceholder": "Tìm theo ngành, nhóm hoặc quy trình làm việc…",
   "organization.starterPack.showFiles": "Hiện tệp mẫu",
   "organization.starterPack.statusApplied": "Đã áp dụng",
-  "organization.starterPack.switch": "Chuyển giữa các tổ chức bạn đã tham gia từ trình đơn tài khoản. Mỗi tổ chức lưu giữ dữ liệu riêng.",
-  "organization.starterPack.switchFailed": "Đã tạo “{name}” nhưng không thể chuyển sang tổ chức này. Mở “Tổ chức” để thử chuyển lại.",
+  "organization.starterPack.switch":
+    "Chuyển giữa các tổ chức bạn đã tham gia từ trình đơn tài khoản. Mỗi tổ chức lưu giữ dữ liệu riêng.",
+  "organization.starterPack.switchFailed":
+    "Đã tạo “{name}” nhưng không thể chuyển sang tổ chức này. Mở “Tổ chức” để thử chuyển lại.",
   "organization.starterPack.target": "Thêm mục mới vào “{name}” bằng ngôn ngữ {language}.",
   "organization.starterPack.team": "Nhóm mẫu",
   "organization.state.active": "Đang hoạt động",
@@ -1476,19 +1735,25 @@ export default {
   "organization.status": "Trạng thái",
   "organization.trustedDomains.add": "Thêm miền đáng tin cậy",
   "organization.trustedDomains.added": "Ngày thêm",
-  "organization.trustedDomains.addLead": "Nhập tên miền bên ngoài được phép khi bật chế độ giới hạn theo miền đáng tin cậy.",
+  "organization.trustedDomains.addLead":
+    "Nhập tên miền bên ngoài được phép khi bật chế độ giới hạn theo miền đáng tin cậy.",
   "organization.trustedDomains.domain": "Miền",
-  "organization.trustedDomains.lead": "Cho phép miền của đối tác bên ngoài để chia sẻ tệp, mời khách và gửi tin nhắn ra ngoài.",
+  "organization.trustedDomains.lead":
+    "Cho phép miền của đối tác bên ngoài để chia sẻ tệp, mời khách và gửi tin nhắn ra ngoài.",
   "organization.trustedDomains.list": "Miền đối tác đáng tin cậy",
   "organization.trustedDomains.none": "Chưa có miền đối tác đáng tin cậy nào trong danh sách.",
   "organization.trustedDomains.note": "Ghi chú",
-  "organization.trustedDomains.only": "Chỉ cho phép chia sẻ ra ngoài, mời khách và nhắn tin ra ngoài với miền đáng tin cậy",
-  "organization.trustedDomains.onlyNote": "Khi bật, chỉ cho phép địa chỉ thuộc miền đã xác minh của tổ chức này, thành viên nội bộ và các miền đối tác bên dưới.",
+  "organization.trustedDomains.only":
+    "Chỉ cho phép chia sẻ ra ngoài, mời khách và nhắn tin ra ngoài với miền đáng tin cậy",
+  "organization.trustedDomains.onlyNote":
+    "Khi bật, chỉ cho phép địa chỉ thuộc miền đã xác minh của tổ chức này, thành viên nội bộ và các miền đối tác bên dưới.",
   "organization.trustedDomains.placeholder": "partner.example",
   "organization.trustedDomains.policy": "Chính sách cộng tác bên ngoài",
-  "organization.trustedDomains.policyLead": "Chọn có giới hạn việc chia sẻ ra ngoài, mời khách và nhắn tin ra ngoài trong các miền đáng tin cậy hay không.",
+  "organization.trustedDomains.policyLead":
+    "Chọn có giới hạn việc chia sẻ ra ngoài, mời khách và nhắn tin ra ngoài trong các miền đáng tin cậy hay không.",
   "organization.trustedDomains.remove": "Xóa",
-  "organization.trustedDomains.removeLead": "Khi bật giới hạn, các lượt chia sẻ tệp, lời mời khách và tin nhắn ra ngoài mới gửi đến miền này sẽ bị từ chối. Quyền và tư cách thành viên hiện có vẫn có hiệu lực cho đến khi bị thu hồi.",
+  "organization.trustedDomains.removeLead":
+    "Khi bật giới hạn, các lượt chia sẻ tệp, lời mời khách và tin nhắn ra ngoài mới gửi đến miền này sẽ bị từ chối. Quyền và tư cách thành viên hiện có vẫn có hiệu lực cho đến khi bị thu hồi.",
   "organization.trustedDomains.removeTitle": "Xóa {domain} khỏi danh sách miền đáng tin cậy?",
   "organization.trustedDomains.saved": "Đã lưu. Áp dụng từ yêu cầu tiếp theo.",
   "organization.trustedDomains.title": "Miền đáng tin cậy",
@@ -1512,47 +1777,64 @@ export default {
   "organization.users.filterPendingActivation": "Chờ kích hoạt ({count, number})",
   "organization.users.filterPendingShort": "Hiện tài khoản đang chờ",
   "organization.users.handover": "Trách nhiệm cần xem xét",
-  "organization.users.handoverRequired": "Trước tiên, hãy chỉ định một chủ sở hữu khác đang hoạt động cho từng nhóm được đánh dấu. Tạm ngưng tài khoản để thu hồi quyền truy cập ngay.",
+  "organization.users.handoverRequired":
+    "Trước tiên, hãy chỉ định một chủ sở hữu khác đang hoạt động cho từng nhóm được đánh dấu. Tạm ngưng tài khoản để thu hồi quyền truy cập ngay.",
   "organization.users.hiddenBadge": "Đã ẩn",
-  "organization.users.hideFromDirectory": "Ẩn người này khỏi kết quả tìm kiếm danh bạ của người không phải quản trị viên",
+  "organization.users.hideFromDirectory":
+    "Ẩn người này khỏi kết quả tìm kiếm danh bạ của người không phải quản trị viên",
   "organization.users.invite": "Mời người dùng mới",
   "organization.users.inviteByLink": "Tạo đường liên kết để chia sẻ thay vì gửi email",
-  "organization.users.inviteCopyMessageBody": "Bạn được mời tham gia “{organization}” trên Open Workspace ({email}).\n\nMở liên kết dùng một lần này để thiết lập tài khoản:\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "Bạn được mời tham gia “{organization}” trên Open Workspace ({email}).\n\nMở liên kết dùng một lần này để thiết lập tài khoản:\n{link}",
   "organization.users.inviteCreatedNotice": "Đã tạo lời mời cho {email}.",
-  "organization.users.inviteLead": "Người đăng nhập bằng địa chỉ này sau khi nhà cung cấp dịch vụ đăng nhập xác minh sẽ tham gia tổ chức với vai trò bạn chọn. Lời mời có hiệu lực trong 30 ngày.",
-  "organization.users.inviteLinkLead": "Gửi đường liên kết này cho người bạn đã mời. Liên kết chỉ dùng được một lần để tạo tài khoản cho họ và sẽ không hiển thị lại.",
-  "organization.users.inviteLinkRenewedLead": "Đã tạo liên kết mời dùng một lần mới và vô hiệu hóa liên kết cũ. Hãy gửi trực tiếp liên kết này cho người được mời. Liên kết sẽ không hiển thị lại.",
+  "organization.users.inviteLead":
+    "Người đăng nhập bằng địa chỉ này sau khi nhà cung cấp dịch vụ đăng nhập xác minh sẽ tham gia tổ chức với vai trò bạn chọn. Lời mời có hiệu lực trong 30 ngày.",
+  "organization.users.inviteLinkLead":
+    "Gửi đường liên kết này cho người bạn đã mời. Liên kết chỉ dùng được một lần để tạo tài khoản cho họ và sẽ không hiển thị lại.",
+  "organization.users.inviteLinkRenewedLead":
+    "Đã tạo liên kết mời dùng một lần mới và vô hiệu hóa liên kết cũ. Hãy gửi trực tiếp liên kết này cho người được mời. Liên kết sẽ không hiển thị lại.",
   "organization.users.inviteLinkTitle": "Chia sẻ đường liên kết mời này",
-  "organization.users.inviteMailReady": "Thư của không gian làm việc đã sẵn sàng. Hệ thống sẽ tự động gửi email mời có liên kết tham gia dùng một lần.",
+  "organization.users.inviteMailReady":
+    "Thư của không gian làm việc đã sẵn sàng. Hệ thống sẽ tự động gửi email mời có liên kết tham gia dùng một lần.",
   "organization.users.inviteMailSetupHint": "Thiết lập thư của không gian làm việc để tự động gửi lời mời.",
-  "organization.users.inviteNoMailSso": "Hệ thống sẽ không gửi email. Người được mời sẽ tự động tham gia khi đăng nhập qua dịch vụ đăng nhập của công ty.",
-  "organization.users.inviteNoMailWarning": "Thư của không gian làm việc chưa được thiết lập nên hệ thống sẽ không gửi email. Hãy chọn “Tạo đường liên kết để chia sẻ” hoặc thiết lập gửi email trước.",
-  "organization.users.inviteOwnEmailLead": "Mời địa chỉ này với vai trò bạn chọn. Lời mời có hiệu lực trong 30 ngày. Nếu đã thiết lập thư của không gian làm việc, hệ thống sẽ tự động gửi email chứa liên kết tham gia dùng một lần.",
-  "organization.users.inviteOwnLinkLead": "Tạo liên kết dùng một lần có hiệu lực trong 30 ngày. Chia sẻ trực tiếp để người được mời đặt tên và khoá truy cập hoặc mật khẩu rồi tham gia.",
+  "organization.users.inviteNoMailSso":
+    "Hệ thống sẽ không gửi email. Người được mời sẽ tự động tham gia khi đăng nhập qua dịch vụ đăng nhập của công ty.",
+  "organization.users.inviteNoMailWarning":
+    "Thư của không gian làm việc chưa được thiết lập nên hệ thống sẽ không gửi email. Hãy chọn “Tạo đường liên kết để chia sẻ” hoặc thiết lập gửi email trước.",
+  "organization.users.inviteOwnEmailLead":
+    "Mời địa chỉ này với vai trò bạn chọn. Lời mời có hiệu lực trong 30 ngày. Nếu đã thiết lập thư của không gian làm việc, hệ thống sẽ tự động gửi email chứa liên kết tham gia dùng một lần.",
+  "organization.users.inviteOwnLinkLead":
+    "Tạo liên kết dùng một lần có hiệu lực trong 30 ngày. Chia sẻ trực tiếp để người được mời đặt tên và khoá truy cập hoặc mật khẩu rồi tham gia.",
   "organization.users.inviteSentEmailNotice": "Đã gửi email mời đến {email}.",
   "organization.users.issueBatchActivation": "Cấp mã kích hoạt",
   "organization.users.lastOwner": "Chủ sở hữu nhóm duy nhất đang hoạt động",
-  "organization.users.lead": "Những người trong tổ chức. Người dùng bị tạm ngưng không thể làm việc tại đây nhưng vẫn giữ tệp. Việc xóa họ sẽ chấm dứt tư cách thành viên và mọi quyền truy cập đi kèm.",
+  "organization.users.lead":
+    "Những người trong tổ chức. Người dùng bị tạm ngưng không thể làm việc tại đây nhưng vẫn giữ tệp. Việc xóa họ sẽ chấm dứt tư cách thành viên và mọi quyền truy cập đi kèm.",
   "organization.users.link": "Đường liên kết",
   "organization.users.markDeparted": "Đánh dấu đã nghỉ việc",
   "organization.users.moreActions": "Thao tác khác cho {name}",
   "organization.users.noneMatching": "Không có người dùng nào khớp với bộ lọc này.",
-  "organization.users.offboardLead": "Đánh dấu thành viên này đã nghỉ việc, kết thúc phiên đang hoạt động, thu hồi ủy quyền cho tác nhân cá nhân và giải phóng chỗ được cấp phép. Tên và bản chụp hồ sơ vẫn được giữ trong lịch sử.",
+  "organization.users.offboardLead":
+    "Đánh dấu thành viên này đã nghỉ việc, kết thúc phiên đang hoạt động, thu hồi ủy quyền cho tác nhân cá nhân và giải phóng chỗ được cấp phép. Tên và bản chụp hồ sơ vẫn được giữ trong lịch sử.",
   "organization.users.offboardReason": "Ghi chú nghỉ việc (không bắt buộc)",
   "organization.users.offboardReasonPlaceholder": "Ví dụ: đã nghỉ việc, hết hợp đồng",
   "organization.users.offboardTitle": "Đánh dấu {name} đã nghỉ việc?",
   "organization.users.pendingBannerLabel": "Tài khoản chờ kích hoạt",
-  "organization.users.pendingBannerLead": "Cấp mã và liên kết kích hoạt dùng một lần để thành viên có tài khoản tạo sẵn đặt khoá truy cập hoặc mật khẩu.",
+  "organization.users.pendingBannerLead":
+    "Cấp mã và liên kết kích hoạt dùng một lần để thành viên có tài khoản tạo sẵn đặt khoá truy cập hoặc mật khẩu.",
   "organization.users.pendingBannerTitle": "{count, number} thành viên chưa kích hoạt tài khoản",
   "organization.users.reactivate": "Kích hoạt lại",
   "organization.users.reading": "Cách đọc",
-  "organization.users.readingLead": "Nhập tên bằng bính âm, kana hoặc chữ Latinh để mọi người tìm theo cách đọc và chữ cái đầu. Để trống nếu muốn xóa.",
+  "organization.users.readingLead":
+    "Nhập tên bằng bính âm, kana hoặc chữ Latinh để mọi người tìm theo cách đọc và chữ cái đầu. Để trống nếu muốn xóa.",
   "organization.users.readingOf": "Cách đọc tên {name}",
-  "organization.users.recoveryLead": "Gửi trực tiếp đường liên kết này cho người đó. Họ có thể đăng nhập một lần để thêm khóa truy cập hoặc chọn mật khẩu mới. Liên kết sẽ không hiển thị lại và việc sử dụng sẽ được ghi vào nhật ký kiểm tra.",
+  "organization.users.recoveryLead":
+    "Gửi trực tiếp đường liên kết này cho người đó. Họ có thể đăng nhập một lần để thêm khóa truy cập hoặc chọn mật khẩu mới. Liên kết sẽ không hiển thị lại và việc sử dụng sẽ được ghi vào nhật ký kiểm tra.",
   "organization.users.recoveryLink": "Đường liên kết khôi phục",
   "organization.users.recoveryTitle": "Đường liên kết khôi phục cho {name}",
   "organization.users.remove": "Xóa khỏi tổ chức",
-  "organization.users.removeLead": "Người này sẽ mất mọi quyền truy cập có được từ tư cách thành viên. Tài khoản và các tệp họ sở hữu tại đây vẫn được giữ lại.",
+  "organization.users.removeLead":
+    "Người này sẽ mất mọi quyền truy cập có được từ tư cách thành viên. Tài khoản và các tệp họ sở hữu tại đây vẫn được giữ lại.",
   "organization.users.removeName": "Xóa {name} khỏi tổ chức",
   "organization.users.removeTitle": "Xoá “{name}”?",
   "organization.users.searchLabel": "Lọc người dùng theo tên hoặc email",
@@ -1560,7 +1842,8 @@ export default {
   "organization.users.send": "Gửi lời mời",
   "organization.users.serviceMaintainer": "Người bảo trì dịch vụ (tự động xóa)",
   "organization.users.serviceOwner": "Chủ sở hữu tài khoản dịch vụ",
-  "organization.users.serviceTransfer": "Chuyển giao các tài khoản dịch vụ này trước. Tạm ngưng tài khoản thành viên để chặn quyền truy cập ngay.",
+  "organization.users.serviceTransfer":
+    "Chuyển giao các tài khoản dịch vụ này trước. Tạm ngưng tài khoản thành viên để chặn quyền truy cập ngay.",
   "organization.users.setReading": "Đặt cách đọc tên",
   "organization.users.statePendingActivation": "Chờ kích hoạt",
   "organization.users.suspend": "Tạm ngưng",
@@ -1569,14 +1852,18 @@ export default {
   "organization.users.thisOrganization": "tổ chức của bạn",
   "organization.users.title": "Người dùng",
   "organization.users.transferChoose": "Chọn thành viên",
-  "organization.users.transferDrive": "Drive và Tài liệu: tệp, thư mục, trang web, luồng và bộ nhớ dùng chung mà chỉ người này quản lý",
-  "organization.users.transferLead": "Đường liên kết và chế độ chia sẻ được giữ nguyên dưới tên chủ sở hữu mới. Từng tệp chuyển giao sẽ được ghi vào nhật ký kiểm tra. Không thể thu hồi các bản sao đã tải xuống hoặc in.",
-  "organization.users.transferNotYours": "Vai trò quản trị viên của bạn không cho phép chuyển giao tệp. Để giao tệp cho người khác, hãy nhờ quản trị viên tổ chức chuyển giao trước khi xóa người này.",
+  "organization.users.transferDrive":
+    "Drive và Tài liệu: tệp, thư mục, trang web, luồng và bộ nhớ dùng chung mà chỉ người này quản lý",
+  "organization.users.transferLead":
+    "Đường liên kết và chế độ chia sẻ được giữ nguyên dưới tên chủ sở hữu mới. Từng tệp chuyển giao sẽ được ghi vào nhật ký kiểm tra. Không thể thu hồi các bản sao đã tải xuống hoặc in.",
+  "organization.users.transferNotYours":
+    "Vai trò quản trị viên của bạn không cho phép chuyển giao tệp. Để giao tệp cho người khác, hãy nhờ quản trị viên tổ chức chuyển giao trước khi xóa người này.",
   "organization.users.transferred": "Đã chuyển {files, number} tệp và {drives, number} bộ nhớ dùng chung.",
-  "organization.users.transferredMore": "Đã chuyển thêm {count, number} luồng hoặc mục khác. Các luồng chạy dưới tên chủ sở hữu cũ sẽ tắt cho đến khi chủ sở hữu mới bật lại.",
+  "organization.users.transferredMore":
+    "Đã chuyển thêm {count, number} luồng hoặc mục khác. Các luồng chạy dưới tên chủ sở hữu cũ sẽ tắt cho đến khi chủ sở hữu mới bật lại.",
   "organization.users.transferTitle": "Chuyển dữ liệu",
   "organization.users.transferTo": "Chuyển cho",
   "organization.users.viewTabs": "Chế độ xem thành viên danh bạ",
   "organization.users.workspaceMail": "Thư của không gian làm việc",
-  "organization.you": "Bạn"
+  "organization.you": "Bạn",
 };

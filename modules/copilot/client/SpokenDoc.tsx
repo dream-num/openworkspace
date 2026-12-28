@@ -1,11 +1,12 @@
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
 import { readUpload } from "@open-workspace/client-core/storage";
 import { describeSurface, surfaceGeneration, watchSurface } from "@open-workspace/client-core/surface";
-import { openDocument } from "@open-workspace/copilot-contracts";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
+import { openDocument } from "@open-workspace/copilot-contracts";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { capability } from "./availability";
 import type { OpenDoc } from "./DocDraft";
 
@@ -15,7 +16,11 @@ import type { OpenDoc } from "./DocDraft";
  * moves past the revision the audio reads.
  */
 
-interface SpokenSection { index: number; heading: string; characters: number }
+interface SpokenSection {
+  index: number;
+  heading: string;
+  characters: number;
+}
 interface SpokenView {
   id: string;
   file: { id: string; name: string; mediaType?: string };
@@ -44,7 +49,7 @@ interface TaskView {
   error?: { code?: string; message?: string };
 }
 
-const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const message = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
 function liveDocRevision(doc: OpenDoc): number | undefined {
   const open = openDocument(describeSurface());
@@ -64,7 +69,9 @@ export function SpokenDoc({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
 
   useEffect(() => {
     mounted.current = true;
-    return () => { mounted.current = false; };
+    return () => {
+      mounted.current = false;
+    };
   }, []);
 
   // Track the open document's live saved revision so edits immediately mark earlier audio out of date.
@@ -79,41 +86,59 @@ export function SpokenDoc({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
   }, [doc, generation]);
 
   // Load any previously generated spoken audio for this document.
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    setError(undefined);
-    void callCapability<SpokenGetAnswer>(capability("office.doc.spoken.get"), { id: doc.id })
-      .then((answer) => {
-        if (!active) return;
-        setSpoken(answer.spoken);
-        setLiveRevision((current) => current ?? answer.source.currentRevision);
-      }, (failure) => {
-        if (active) setError(message(failure));
-      })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [doc.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        setLoading(true);
+        setError(undefined);
+        void callCapability<SpokenGetAnswer>(capability("office.doc.spoken.get"), { id: doc.id })
+          .then(
+            (answer) => {
+              if (!active) return;
+              setSpoken(answer.spoken);
+              setLiveRevision((current) => current ?? answer.source.currentRevision);
+            },
+            (failure) => {
+              if (active) setError(message(failure));
+            },
+          )
+          .finally(() => {
+            if (active) setLoading(false);
+          });
+        return () => {
+          active = false;
+        };
+      }),
+    [doc.id],
+  );
 
   // Fetch the uploaded audio bytes whenever the spoken audio file changes.
-  useEffect(() => {
-    let active = true;
-    let objectUrl: string | undefined;
-    setAudioUrl(undefined);
-    if (!spoken?.file.id) return;
-    void readUpload(spoken.file.id).then((blob) => {
-      if (!active || !blob) return;
-      const typed = blob.type ? blob : blob.slice(0, blob.size, spoken.mediaType);
-      objectUrl = URL.createObjectURL(typed);
-      setAudioUrl(objectUrl);
-    }, (failure) => {
-      if (active) setError(message(failure));
-    });
-    return () => {
-      active = false;
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [spoken?.file.id, spoken?.mediaType]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        let active = true;
+        let objectUrl: string | undefined;
+        setAudioUrl(undefined);
+        if (!spoken?.file.id) return;
+        void readUpload(spoken.file.id).then(
+          (blob) => {
+            if (!active || !blob) return;
+            const typed = blob.type ? blob : blob.slice(0, blob.size, spoken.mediaType);
+            objectUrl = URL.createObjectURL(typed);
+            setAudioUrl(objectUrl);
+          },
+          (failure) => {
+            if (active) setError(message(failure));
+          },
+        );
+        return () => {
+          active = false;
+          if (objectUrl) URL.revokeObjectURL(objectUrl);
+        };
+      }),
+    [spoken?.file.id, spoken?.mediaType],
+  );
 
   async function generate() {
     setGenerating(true);
@@ -135,7 +160,9 @@ export function SpokenDoc({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
             mediaType: out.mediaType,
             sections: out.sections,
           });
-          setLiveRevision((current) => current === undefined ? out.source.revision : Math.max(current, out.source.revision));
+          setLiveRevision((current) =>
+            current === undefined ? out.source.revision : Math.max(current, out.source.revision),
+          );
           break;
         }
         if (task.state === "failed") {
@@ -159,32 +186,68 @@ export function SpokenDoc({ doc, onClose }: { doc: OpenDoc; onClose(): void }) {
     }
   }
 
-  const outOfDate = Boolean(spoken && (spoken.outOfDate || (liveRevision !== undefined && liveRevision !== spoken.sourceRevision)));
+  const outOfDate = Boolean(
+    spoken && (spoken.outOfDate || (liveRevision !== undefined && liveRevision !== spoken.sourceRevision)),
+  );
 
-  return <section className="cp-plan" aria-label={t("copilot.spokenDoc.title")}>
-    <h2 className="cp-plan-title">{t("copilot.spokenDoc.title")}</h2>
-    <p className="cp-plan-note">{t("copilot.spokenDoc.intro")}</p>
-    {loading && <LoadingBar label={t("copilot.loading")}/>}
-    {spoken && <article className="cp-spoken-card" aria-label={t("copilot.spokenDoc.audioCard")}>
-      <div className="cp-spoken-head">
-        <a className="cp-link" href={`#/file/${encodeURIComponent(spoken.file.id)}`}>{spoken.file.name}</a>
-        <p className="cp-plan-note">{t("copilot.spokenDoc.meta", { revision: spoken.sourceRevision, count: spoken.sections.length })}</p>
+  return (
+    <section className="cp-plan" aria-label={t("copilot.spokenDoc.title")}>
+      <h2 className="cp-plan-title">{t("copilot.spokenDoc.title")}</h2>
+      <p className="cp-plan-note">{t("copilot.spokenDoc.intro")}</p>
+      {loading && <LoadingBar label={t("copilot.loading")} />}
+      {spoken && (
+        <article className="cp-spoken-card" aria-label={t("copilot.spokenDoc.audioCard")}>
+          <div className="cp-spoken-head">
+            <a className="cp-link" href={`#/file/${encodeURIComponent(spoken.file.id)}`}>
+              {spoken.file.name}
+            </a>
+            <p className="cp-plan-note">
+              {t("copilot.spokenDoc.meta", { revision: spoken.sourceRevision, count: spoken.sections.length })}
+            </p>
+          </div>
+          {outOfDate && (
+            <p className="cp-spoken-stale">
+              <output>{t("copilot.spokenDoc.outOfDate", { revision: spoken.sourceRevision })}</output>
+            </p>
+          )}
+          {audioUrl && (
+            // oxlint-disable-next-line jsx-a11y/media-has-caption -- The generated speech does not include timed cues for the source document.
+            <audio className="cp-spoken-player" controls src={audioUrl} aria-label={t("copilot.spokenDoc.player")} />
+          )}
+          {spoken.sections.length > 0 && (
+            <ol className="cp-spoken-sections">
+              {spoken.sections.map((section) => (
+                <li key={section.index}>
+                  <span>{section.heading || t("copilot.spokenDoc.untitledSection", { index: section.index })}</span>
+                </li>
+              ))}
+            </ol>
+          )}
+        </article>
+      )}
+      {generating && (
+        <p>
+          <output>{t("copilot.spokenDoc.generating")}</output>
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="cp-plan-error">
+          {error}
+        </p>
+      )}
+      <div className="cp-plan-actions">
+        <button
+          type="button"
+          className="cp-chip cp-plan-approve"
+          {...pendingButton(generating, loading)}
+          onClick={() => void generate()}
+        >
+          {t(spoken ? "copilot.spokenDoc.update" : "copilot.spokenDoc.create")}
+        </button>
+        <button type="button" className="cp-chip" onClick={onClose}>
+          {t("copilot.deck.close")}
+        </button>
       </div>
-      {outOfDate && <p role="status" className="cp-spoken-stale">{t("copilot.spokenDoc.outOfDate", { revision: spoken.sourceRevision })}</p>}
-      {audioUrl && <audio className="cp-spoken-player" controls src={audioUrl} aria-label={t("copilot.spokenDoc.player")}/>}
-      {spoken.sections.length > 0 && <ol className="cp-spoken-sections">
-        {spoken.sections.map((section) => <li key={section.index}>
-          <span>{section.heading || t("copilot.spokenDoc.untitledSection", { index: section.index })}</span>
-        </li>)}
-      </ol>}
-    </article>}
-    {generating && <p role="status">{t("copilot.spokenDoc.generating")}</p>}
-    {error && <p role="alert" className="cp-plan-error">{error}</p>}
-    <div className="cp-plan-actions">
-      <button type="button" className="cp-chip cp-plan-approve" {...pendingButton(generating, loading)} onClick={() => void generate()}>
-        {t(spoken ? "copilot.spokenDoc.update" : "copilot.spokenDoc.create")}
-      </button>
-      <button type="button" className="cp-chip" onClick={onClose}>{t("copilot.deck.close")}</button>
-    </div>
-  </section>;
+    </section>
+  );
 }

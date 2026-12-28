@@ -9,7 +9,8 @@ export interface TeamsKeys {
   keys: { kid: string; n: string; e: string; endorsements: string[] }[];
 }
 
-const answered = ({ status, body }: PlatformResponse) => status === 200 && typeof body === "string" ? parsed(body) : undefined;
+const answered = ({ status, body }: PlatformResponse) =>
+  status === 200 && typeof body === "string" ? parsed(body) : undefined;
 
 /** The metadata's own description of the keys document, or nothing when it is not the Bot Connector service's. */
 function metadata(answer: PlatformResponse) {
@@ -19,7 +20,15 @@ function metadata(answer: PlatformResponse) {
   if (!Array.isArray(algorithms) || !algorithms.includes("RS256")) return undefined;
   const keys = URL.parse(value.jwks_uri);
   // The document may name where the keys are, and only on the Bot Framework's own sign-in host.
-  if (!keys || keys.protocol !== "https:" || keys.hostname !== botFrameworkKeysHost || keys.username || keys.password || keys.port) return undefined;
+  if (
+    !keys ||
+    keys.protocol !== "https:" ||
+    keys.hostname !== botFrameworkKeysHost ||
+    keys.username ||
+    keys.password ||
+    keys.port
+  )
+    return undefined;
   return { issuer: value.issuer, keys: keys.href };
 }
 
@@ -49,6 +58,7 @@ export function teamsSigningKeys(answers: readonly PlatformResponse[]): Platform
 
 export function readKeys(text: string | undefined): TeamsKeys | undefined {
   const value = typeof text === "string" ? parsed(text) : undefined;
-  if (!value || value.issuer !== botFrameworkIssuer || !Array.isArray(value.algorithms) || !Array.isArray(value.keys)) return undefined;
+  if (!value || value.issuer !== botFrameworkIssuer || !Array.isArray(value.algorithms) || !Array.isArray(value.keys))
+    return undefined;
   return value as unknown as TeamsKeys;
 }

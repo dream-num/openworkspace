@@ -1,13 +1,13 @@
-import type { ComponentType, ReactNode } from "react";
 import type { PresentationViewOperation } from "@open-workspace/core/call-presentation";
-import type { KnowledgePassage } from "@open-workspace/core/knowledge";
 import type { EmbedMutation } from "@open-workspace/core/embedding";
+import type { KnowledgePassage } from "@open-workspace/core/knowledge";
+import type { ComponentType, ReactNode } from "react";
 import type { FormFactor } from "../formFactor";
 import type { Locale } from "../i18n";
 import type { Kind, WorkspaceFile } from "../model";
+import type { EditorSurface } from "../surface";
 import type { MenuGroup } from "../ui/menu";
 import type { ToolEntry } from "../ui/Toolbar";
-import type { EditorSurface } from "../surface";
 
 /*
  * The contract between the editor shell (Editor.tsx) and an editor. The shell is the frame around an open
@@ -112,7 +112,12 @@ export interface EditorSession {
   /** Optional inline-start offset (px) for floating editor chrome while a docked start panel is open. */
   floatingInsetStart?: (listener: (px: number) => void) => () => void;
   /** Optional editor-owned floating overlay rendered inside the shell's overlay layer (for example, live word count or non-modal review panel). */
-  overlay?: (context: { locale: Locale; file: WorkspaceFile; flush: () => Promise<void>; openDialog: AppActions["openDialog"] }) => ReactNode;
+  overlay?: (context: {
+    locale: Locale;
+    file: WorkspaceFile;
+    flush: () => Promise<void>;
+    openDialog: AppActions["openDialog"];
+  }) => ReactNode;
   /**
    * Present when mounted for an in-call file presentation (MA4; AGH-130 to AGH-135): captures and replays whitelisted
    * view operations over the file's collaboration room and exposes in-call deck controls for slide presentations.
@@ -254,8 +259,12 @@ export interface MountOptions {
   review?: boolean;
 }
 
-export type MountEditor<S = EditorSession> =
-  (container: HTMLElement, file: WorkspaceFile, data: unknown, options: MountOptions) => Promise<S>;
+export type MountEditor<S = EditorSession> = (
+  container: HTMLElement,
+  file: WorkspaceFile,
+  data: unknown,
+  options: MountOptions,
+) => Promise<S>;
 
 /** A product dialog can save the current editor before starting work on its server-side file. */
 export interface EditorDialogProps {

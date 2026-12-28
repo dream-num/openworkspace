@@ -125,10 +125,7 @@ function stripDataFlag(argv) {
 
 function runNode(nodeArgs, { env = process.env, withEnvFile = false } = {}) {
   const envFile = join(root, ".env.local");
-  const fullArgs = [
-    ...(withEnvFile && existsSync(envFile) ? [`--env-file-if-exists=${envFile}`] : []),
-    ...nodeArgs,
-  ];
+  const fullArgs = [...(withEnvFile && existsSync(envFile) ? [`--env-file-if-exists=${envFile}`] : []), ...nodeArgs];
   const result = spawnSync(process.execPath, fullArgs, {
     cwd: process.cwd(),
     env,
@@ -176,7 +173,12 @@ export async function runOws(rawArgs) {
   if (command === "admin" && sub === "first") {
     ensureServerModules();
     return runNode(
-      ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/api/src/first-administrator.ts"), ...args.slice(2)],
+      [
+        "--experimental-strip-types",
+        "--no-warnings=ExperimentalWarning",
+        join(root, "apps/api/src/first-administrator.ts"),
+        ...args.slice(2),
+      ],
       { withEnvFile: !wantsHelp(args.slice(2)) },
     );
   }
@@ -192,7 +194,12 @@ export async function runOws(rawArgs) {
     }
     ensureServerModules();
     return runNode(
-      ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/api/src/recover-account.ts"), ...args.slice(2)],
+      [
+        "--experimental-strip-types",
+        "--no-warnings=ExperimentalWarning",
+        join(root, "apps/api/src/recover-account.ts"),
+        ...args.slice(2),
+      ],
       { withEnvFile: !wantsHelp(args.slice(2)) },
     );
   }
@@ -207,7 +214,12 @@ export async function runOws(rawArgs) {
     if (parsed.explicit) env.WORKSPACE_DATA = resolve(parsed.explicit);
     ensureServerModules();
     return runNode(
-      ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", join(root, "apps/api/src/cluster-cli.ts"), ...parsed.rest],
+      [
+        "--experimental-strip-types",
+        "--no-warnings=ExperimentalWarning",
+        join(root, "apps/api/src/cluster-cli.ts"),
+        ...parsed.rest,
+      ],
       { env, withEnvFile: !wantsHelp(parsed.rest) },
     );
   }
@@ -232,7 +244,9 @@ export async function runOws(rawArgs) {
           options: { data: { type: "string" }, test: { type: "boolean" }, engine: { type: "string" } },
         });
         if (!values.test) {
-          console.error("Only the local test can be added on this machine for now: pnpm ows add mail --test. Connect a mail server of your own in Admin › Apps › Mail.");
+          console.error(
+            "Only the local test can be added on this machine for now: pnpm ows add mail --test. Connect a mail server of your own in Admin › Apps › Mail.",
+          );
           return 2;
         }
         if (values.engine && values.engine !== "native") {
@@ -251,10 +265,14 @@ export async function runOws(rawArgs) {
     }
     if (PACKAGED_ADD_ROLES.has(sub)) {
       if (wantsHelp(args.slice(2))) {
-        console.log(`Usage: ows add ${sub} [options]\n\nEnrolls the optional ${sub} companion service on a packaged openworkspace.io server installation.\nBuild the package with \`pnpm build && pnpm --filter openworkspace.io run build\`, or run \`pnpm ows start\` in a source checkout.`);
+        console.log(
+          `Usage: ows add ${sub} [options]\n\nEnrolls the optional ${sub} companion service on a packaged openworkspace.io server installation.\nBuild the package with \`pnpm build && pnpm --filter openworkspace.io run build\`, or run \`pnpm ows start\` in a source checkout.`,
+        );
         return 0;
       }
-      console.error(`"ows add ${sub}" enrolls a packaged companion service in an installed openworkspace.io deployment.\nBuild the server package with "pnpm build && pnpm --filter openworkspace.io run build", or use "pnpm ows start" in a source checkout.`);
+      console.error(
+        `"ows add ${sub}" enrolls a packaged companion service in an installed openworkspace.io deployment.\nBuild the server package with "pnpm build && pnpm --filter openworkspace.io run build", or use "pnpm ows start" in a source checkout.`,
+      );
       return 2;
     }
     console.error(`Unknown target "add ${sub}".\n\n${sourceSubHelp.add}`);
@@ -272,9 +290,11 @@ export async function runOws(rawArgs) {
 
   // All remaining commands (workspace HTTP capabilities, login/logout/status/whoami/setup/files/sites/skills/events,
   // backup/restore, install/https/firewall/upgrade/license) run through apps/cli/src/main.ts.
-  if (command === "install" && !wantsHelp(args) && !args.some(arg => arg === "--data" || arg.startsWith("--data="))) {
+  if (command === "install" && !wantsHelp(args) && !args.some((arg) => arg === "--data" || arg.startsWith("--data="))) {
     const file = join(root, ".env.local");
-    const data = process.env.WORKSPACE_DATA ?? (existsSync(file) ? parseEnv(readFileSync(file, "utf8")).WORKSPACE_DATA : undefined);
+    const data =
+      process.env.WORKSPACE_DATA ??
+      (existsSync(file) ? parseEnv(readFileSync(file, "utf8")).WORKSPACE_DATA : undefined);
     args.push("--data", resolve(root, data?.trim() || ".data"));
   }
   const hostNeedsEnv = ["backup", "restore", "upgrade", "install"].includes(command) && !wantsHelp(args.slice(1));

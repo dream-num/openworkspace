@@ -6,7 +6,8 @@ export default {
   "mail.access.appPasswords.disabledNote": "외부 IMAP 및 POP 액세스가 사용 중지되어 앱 비밀번호를 만들 수 없습니다.",
   "mail.access.appPasswords.empty": "아직 만든 앱 비밀번호가 없습니다.",
   "mail.access.appPasswords.heading": "앱 비밀번호",
-  "mail.access.appPasswords.help": "Apple Mail, Thunderbird 또는 다른 외부 메일 앱의 전용 비밀번호를 만드세요. 비밀번호는 한 번만 표시됩니다.",
+  "mail.access.appPasswords.help":
+    "Apple Mail, Thunderbird 또는 다른 외부 메일 앱의 전용 비밀번호를 만드세요. 비밀번호는 한 번만 표시됩니다.",
   "mail.access.appPasswords.nameLabel": "클라이언트 또는 기기 라벨",
   "mail.access.appPasswords.namePlaceholder": "MacBook Mail, Thunderbird…",
   "mail.access.appPasswords.prefix": "접두사: {prefix}",
@@ -14,7 +15,8 @@ export default {
   "mail.access.appPasswords.secretBanner": "지금 이 앱 비밀번호를 복사하세요. 다시 표시되지 않습니다.",
   "mail.access.disabled": "관리자가 사용 중지함",
   "mail.access.enabled": "허용됨",
-  "mail.access.help": "외부 메일 클라이언트에서 {mailbox}에 액세스하기 위한 연결 정보입니다. 2단계 인증을 사용 중이면 앱 비밀번호를 사용하세요.",
+  "mail.access.help":
+    "외부 메일 클라이언트에서 {mailbox}에 액세스하기 위한 연결 정보입니다. 2단계 인증을 사용 중이면 앱 비밀번호를 사용하세요.",
   "mail.access.hostNotSet": "메일 서버에 설정됨",
   "mail.access.imapDisabledNote": "조직 관리자가 외부 IMAP 액세스를 사용 중지했습니다.",
   "mail.access.imapHeading": "IMAP(받는 메일)",
@@ -29,7 +31,8 @@ export default {
   "mail.add.close": "닫기",
   "mail.add.delegated": "Gmail에서 내게 위임한 메일함",
   "mail.add.delegatedAddress": "위임받은 메일함",
-  "mail.add.delegatedHint": "Gmail에서 소유자가 메일함을 위임했고 내가 수락했는지 확인합니다. Gmail이 대리인에게 허용하는 범위에서 메일을 읽고 보내고 삭제할 수 있습니다. 직접 보낸 메일에는 내가 보낸사람으로 표시됩니다.",
+  "mail.add.delegatedHint":
+    "Gmail에서 소유자가 메일함을 위임했고 내가 수락했는지 확인합니다. Gmail이 대리인에게 허용하는 범위에서 메일을 읽고 보내고 삭제할 수 있습니다. 직접 보낸 메일에는 내가 보낸사람으로 표시됩니다.",
   "mail.add.detectedProvider": "{provider} 감지됨",
   "mail.add.finding": "공유 메일함 찾는 중…",
   "mail.add.found": "열 수 있는 공유 메일함",
@@ -45,11 +48,13 @@ export default {
   "mail.add.name": "이름",
   "mail.add.none": "없음(이 기기에서만)",
   "mail.add.notOffered": "조직에서 이 옵션을 제공하지 않습니다.",
-  "mail.add.oauthHint": "조직의 로그인 페이지에서 로그인합니다. 워크스페이스는 로그인 정보를 암호화하여 보관하고 비밀번호에는 접근하지 않습니다.",
+  "mail.add.oauthHint":
+    "조직의 로그인 페이지에서 로그인합니다. 워크스페이스는 로그인 정보를 암호화하여 보관하고 비밀번호에는 접근하지 않습니다.",
   "mail.add.open": "열기",
   "mail.add.opened": "메뉴에 추가됨",
   "mail.add.password": "앱 비밀번호",
-  "mail.add.passwordHint": "메일 서비스에서 생성한 앱 비밀번호를 사용하세요. 서버에 암호화하여 저장되며 다시 표시되지 않습니다.",
+  "mail.add.passwordHint":
+    "메일 서비스에서 생성한 앱 비밀번호를 사용하세요. 서버에 암호화하여 저장되며 다시 표시되지 않습니다.",
   "mail.add.port": "포트",
   "mail.add.presets": "주요 메일 제공업체",
   "mail.add.reconnect": "다시 연결",
@@ -75,7 +80,8 @@ export default {
   "mail.admin.add": "추가",
   "mail.admin.addMember": "읽기 권한이 있는 구성원 추가",
   "mail.admin.address": "주소",
-  "mail.admin.addressHint": "워크스페이스 서버가 메일 서버에 연결하는 주소입니다. 인증 정보는 서버에 보관되며 표시되지 않습니다.",
+  "mail.admin.addressHint":
+    "워크스페이스 서버가 메일 서버에 연결하는 주소입니다. 인증 정보는 서버에 보관되며 표시되지 않습니다.",
   "mail.admin.advanced": "연결 가이드 및 로컬 테스트",
   "mail.admin.aliases.add": "별칭 추가",
   "mail.admin.aliases.added": "별칭을 추가했습니다.",
@@ -87,7 +93,8 @@ export default {
   "mail.admin.aliases.title": "메일함 별칭",
   "mail.admin.allDepartments": "표시 가능한 모든 부서",
   "mail.admin.alreadyMember": "이미 이 메일함에 속한 사용자입니다. 구성원 목록에서 권한을 수정하세요.",
-  "mail.admin.appleGuide": "{imap} 및 {smtp} 모두 허용하세요. 메일에서 ‘기타 메일(IMAP)’을 선택한 후 iCloud Mail을 선택하고 앱 전용 비밀번호를 입력하세요.",
+  "mail.admin.appleGuide":
+    "{imap} 및 {smtp} 모두 허용하세요. 메일에서 ‘기타 메일(IMAP)’을 선택한 후 iCloud Mail을 선택하고 앱 전용 비밀번호를 입력하세요.",
   "mail.admin.askForDomain": "도메인 관리자에게 도메인을 추가하고 TXT 레코드를 공유해 달라고 요청하세요.",
   "mail.admin.check.domains": "데모 도메인만 허용",
   "mail.admin.check.outside": "다른 도메인으로 보내는 메일 거부",
@@ -100,7 +107,8 @@ export default {
   "mail.admin.chooseSender": "서비스 계정 선택",
   "mail.admin.connect": "기존 메일 서버 연결",
   "mail.admin.connected": "연결됨",
-  "mail.admin.connected.hint": "구성원이 Gmail, Microsoft 365 또는 IMAP 및 SMTP로 액세스할 수 있는 서버에 보유한 메일함입니다. 아래에서 조직의 앱과 허용할 서버를 설정하세요.",
+  "mail.admin.connected.hint":
+    "구성원이 Gmail, Microsoft 365 또는 IMAP 및 SMTP로 액세스할 수 있는 서버에 보유한 메일함입니다. 아래에서 조직의 앱과 허용할 서버를 설정하세요.",
   "mail.admin.connected.title": "구성원이 연결하는 메일함",
   "mail.admin.connectedMailboxes": "연결된 메일함",
   "mail.admin.connectHint": "조직에서 이미 운영 중이며 HTTPS로 액세스할 수 있는 인스턴스입니다.",
@@ -127,9 +135,11 @@ export default {
   "mail.admin.deliverability.mailHostPlaceholder": "mail.example.com",
   "mail.admin.deliverability.outboundIp": "발신 IP(선택사항)",
   "mail.admin.deliverability.outboundIpPlaceholder": "198.51.101.25",
-  "mail.admin.deliverability.preflightNote": "검토할 DNS 항목이 {count, number}개 있습니다. 수신자의 받은편지함에서 전송 여부를 확인하세요.",
+  "mail.admin.deliverability.preflightNote":
+    "검토할 DNS 항목이 {count, number}개 있습니다. 수신자의 받은편지함에서 전송 여부를 확인하세요.",
   "mail.admin.deliverability.recommended": "권장",
-  "mail.admin.deliverability.recordsHint": "이 레코드를 복사하여 DNS 제공업체 설정에 붙여넣고 변경사항이 전파되면 실시간 DNS 검사를 실행하세요.",
+  "mail.admin.deliverability.recordsHint":
+    "이 레코드를 복사하여 DNS 제공업체 설정에 붙여넣고 변경사항이 전파되면 실시간 DNS 검사를 실행하세요.",
   "mail.admin.deliverability.recordsTable": "예상 DNS 레코드",
   "mail.admin.deliverability.recordsTitle": "게시할 DNS 레코드",
   "mail.admin.deliverability.refreshRecords": "예상 레코드 표시",
@@ -144,7 +154,8 @@ export default {
   "mail.admin.deliverability.status.warn": "경고",
   "mail.admin.deliverability.testFrom": "보낸사람 주소(선택사항)",
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
-  "mail.admin.deliverability.testSendHint": "메일 서버 또는 발신 게이트웨이를 통해 진단 메일을 보내 전송 여부와 인증 헤더를 확인하세요.",
+  "mail.admin.deliverability.testSendHint":
+    "메일 서버 또는 발신 게이트웨이를 통해 진단 메일을 보내 전송 여부와 인증 헤더를 확인하세요.",
   "mail.admin.deliverability.testSendTitle": "진단 메일 테스트 전송",
   "mail.admin.deliverability.testTo": "받는사람 주소",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
@@ -154,7 +165,8 @@ export default {
   "mail.admin.delivery.before": "보낸 날짜 종료",
   "mail.admin.delivery.find": "검색",
   "mail.admin.delivery.from": "보낸사람",
-  "mail.admin.delivery.hint": "조직 메일 서버에서 보낸 메일의 수신자별 전송 결과입니다. 검색은 감사 로그에 기록되며 제목이나 본문은 보관되지 않습니다.",
+  "mail.admin.delivery.hint":
+    "조직 메일 서버에서 보낸 메일의 수신자별 전송 결과입니다. 검색은 감사 로그에 기록되며 제목이나 본문은 보관되지 않습니다.",
   "mail.admin.delivery.kept": "전송 기록은 {days}일 동안 보관됩니다(아래 mail.delivery.retentionDays 참고).",
   "mail.admin.delivery.messageId": "Message-ID",
   "mail.admin.delivery.nothing": "일치하는 보낸 메일이 없습니다.",
@@ -167,12 +179,14 @@ export default {
   "mail.admin.delivery.updated": "최근 변경",
   "mail.admin.department": "부서별 필터링",
   "mail.admin.domainAdd": "계정 › 도메인에서 도메인을 추가하고 TXT 레코드를 복사하세요.",
-  "mail.admin.domainRoute": "인증된 도메인을 메일 서버에 추가하고 서버의 MX 설정 안내를 따르세요. 소유권 인증만으로는 메일이 라우팅되지 않습니다.",
+  "mail.admin.domainRoute":
+    "인증된 도메인을 메일 서버에 추가하고 서버의 MX 설정 안내를 따르세요. 소유권 인증만으로는 메일이 라우팅되지 않습니다.",
   "mail.admin.domains": "도메인",
   "mail.admin.domainsHint": "서버에서 호스팅하는 메일 도메인입니다.",
   "mail.admin.domainUnverified": "인증되지 않음",
   "mail.admin.domainVerified": "인증됨",
-  "mail.admin.domainVerify": "DNS 제공업체에 이 TXT 레코드를 게시하세요. 레코드가 표시되면 도메인으로 돌아가 인증하세요.",
+  "mail.admin.domainVerify":
+    "DNS 제공업체에 이 TXT 레코드를 게시하세요. 레코드가 표시되면 도메인으로 돌아가 인증하세요.",
   "mail.admin.endAll": "{name} 님의 모든 연결 종료",
   "mail.admin.external.allow": "외부 메일 계정 허용",
   "mail.admin.external.lastSynced": "마지막 동기화",
@@ -201,12 +215,15 @@ export default {
   "mail.admin.gateway.title": "발신 메일 게이트웨이",
   "mail.admin.gateway.user": "사용자 이름(선택사항)",
   "mail.admin.give": "메일함 할당",
-  "mail.admin.googleGuide": "Google OAuth 클라이언트를 설정하고 아래 콜백을 등록하세요. 그러면 구성원이 Google로 로그인할 수 있습니다.",
+  "mail.admin.googleGuide":
+    "Google OAuth 클라이언트를 설정하고 아래 콜백을 등록하세요. 그러면 구성원이 Google로 로그인할 수 있습니다.",
   "mail.admin.imapServers": "허용된 IMAP 및 SMTP 서버: {servers}",
   "mail.admin.imapSettings": "iCloud 및 기타 IMAP 계정",
-  "mail.admin.importScopes": "이전 메일을 가져오려면 Google 앱에서 {google}을 허용하거나 Microsoft Entra에서 위임된 권한 {microsoft} 및 오프라인 액세스를 허용하세요.",
+  "mail.admin.importScopes":
+    "이전 메일을 가져오려면 Google 앱에서 {google}을 허용하거나 Microsoft Entra에서 위임된 권한 {microsoft} 및 오프라인 액세스를 허용하세요.",
   "mail.admin.incomplete": "설정 미완료",
-  "mail.admin.lead": "조직 메일 서버는 Open Workspace의 기본 메일 서비스이며 워크스페이스 서버에서만 액세스할 수 있습니다.",
+  "mail.admin.lead":
+    "조직 메일 서버는 Open Workspace의 기본 메일 서비스이며 워크스페이스 서버에서만 액세스할 수 있습니다.",
   "mail.admin.loading": "로드 중…",
   "mail.admin.mail.settings.name": "메일",
   "mail.admin.mailbox": "메일함",
@@ -214,7 +231,8 @@ export default {
   "mail.admin.manage": "관리",
   "mail.admin.manageDomains": "회사 도메인 관리",
   "mail.admin.membersOf": "{address} 구성원",
-  "mail.admin.microsoftGuide": "Microsoft 앱, 테넌트 및 콜백을 설정하세요. 그런 다음 구성원이 각자의 메일함 접근을 승인합니다.",
+  "mail.admin.microsoftGuide":
+    "Microsoft 앱, 테넌트 및 콜백을 설정하세요. 그런 다음 구성원이 각자의 메일함 접근을 승인합니다.",
   "mail.admin.needProvider": "메일함을 연결하기 전에 제공업체를 사용 설정하고 아래 설정을 완료하세요.",
   "mail.admin.nextPage": "다음 페이지",
   "mail.admin.noImapServers": "아직 허용된 IMAP 또는 SMTP 서버가 없습니다.",
@@ -223,14 +241,16 @@ export default {
   "mail.admin.none": "없음",
   "mail.admin.notAnswering": "응답 없음",
   "mail.admin.notConfigured": "설정되지 않음",
-  "mail.admin.notOffered": "이 배포 환경은 자체 호스팅 메일을 제공하지 않습니다. 배포 관리자가 WORKSPACE_MAIL_SELF_HOSTED로 활성화할 수 있습니다.",
+  "mail.admin.notOffered":
+    "이 배포 환경은 자체 호스팅 메일을 제공하지 않습니다. 배포 관리자가 WORKSPACE_MAIL_SELF_HOSTED로 활성화할 수 있습니다.",
   "mail.admin.notOfferedYet": "제공되지 않음",
   "mail.admin.offered": "제공됨",
   "mail.admin.openAdd": "메일에서 내 메일함 연결",
   "mail.admin.openWebMail": "웹메일에서 열기",
   "mail.admin.passed": "통과",
   "mail.admin.people": "구성원 메일함",
-  "mail.admin.peopleHint": "메일 서버에서 메일함이 누구에게 할당되었는지 확인합니다. 구성원은 웹메일에서 자신의 메일함을 열고 이를 통해 공유 메일함에 액세스합니다.",
+  "mail.admin.peopleHint":
+    "메일 서버에서 메일함이 누구에게 할당되었는지 확인합니다. 구성원은 웹메일에서 자신의 메일함을 열고 이를 통해 공유 메일함에 액세스합니다.",
   "mail.admin.person": "사용자",
   "mail.admin.previousPage": "이전 페이지",
   "mail.admin.production": "프로덕션 인스턴스 설정",
@@ -252,7 +272,8 @@ export default {
   "mail.admin.requiresServer": "조직 메일함을 관리하려면 정상 작동하는 메일 서버를 연결하세요.",
   "mail.admin.retain": "메일함 보존",
   "mail.admin.retainedDone": "후임자는 자신의 메일함 메뉴에서 보존된 메일함을 열 수 있습니다.",
-  "mail.admin.retainHelp": "퇴사하는 구성원을 조직에서 정지하고 메일함 직접 로그인을 사용 중지한 후 메일함을 보존으로 표시하고 후임자에게 읽기 전용 권한을 부여합니다.",
+  "mail.admin.retainHelp":
+    "퇴사하는 구성원을 조직에서 정지하고 메일함 직접 로그인을 사용 중지한 후 메일함을 보존으로 표시하고 후임자에게 읽기 전용 권한을 부여합니다.",
   "mail.admin.right.manage": "{name} 님이 이 메일함의 구성원을 관리할 수 있음",
   "mail.admin.right.read": "{name} 님이 이 메일함의 메일을 읽을 수 있음",
   "mail.admin.right.sendAs": "{name} 님이 이 주소를 발신자로 사용할 수 있음",
@@ -271,7 +292,8 @@ export default {
   "mail.admin.rules.dir.outbound": "발신",
   "mail.admin.rules.direction": "방향",
   "mail.admin.rules.domainPlaceholder": "example.com",
-  "mail.admin.rules.hint": "수신 메일 전달 또는 발신 메일 전송 전에 규칙을 자동으로 확인하여 일치하는 메일을 거부하거나 격리하거나 지정된 경로로 보내거나 태그를 지정합니다.",
+  "mail.admin.rules.hint":
+    "수신 메일 전달 또는 발신 메일 전송 전에 규칙을 자동으로 확인하여 일치하는 메일을 거부하거나 격리하거나 지정된 경로로 보내거나 태그를 지정합니다.",
   "mail.admin.rules.match": "일치 조건",
   "mail.admin.rules.name": "규칙 이름",
   "mail.admin.rules.senderDomain": "발신자 도메인",
@@ -287,8 +309,10 @@ export default {
   "mail.admin.security.action.reject": "메일 거부",
   "mail.admin.security.action.spam": "스팸함으로 전송",
   "mail.admin.security.blockExecutables": "실행 파일 첨부 차단(.exe, .bat, .vbs)",
-  "mail.admin.security.hint": "스팸 필터링, 감염된 첨부파일 차단, 첨부파일 크기 제한(기본 발신 25 MB, 수신 50 MB) 및 모든 발신 메일 끝에 추가할 필수 법적 고지를 설정하세요.",
-  "mail.admin.security.legalHint": "서버에서 일반 텍스트 및 HTML 발신 메일 끝에 자동으로 추가하며 발신자는 삭제할 수 없습니다.",
+  "mail.admin.security.hint":
+    "스팸 필터링, 감염된 첨부파일 차단, 첨부파일 크기 제한(기본 발신 25 MB, 수신 50 MB) 및 모든 발신 메일 끝에 추가할 필수 법적 고지를 설정하세요.",
+  "mail.admin.security.legalHint":
+    "서버에서 일반 텍스트 및 HTML 발신 메일 끝에 자동으로 추가하며 발신자는 삭제할 수 없습니다.",
   "mail.admin.security.legalPlaceholder": "모든 발신 메일에 추가할 기밀 유지 안내…",
   "mail.admin.security.legalSignature": "필수 법적 고지",
   "mail.admin.security.maxInboundMb": "수신 첨부파일 최대 크기(MB)",
@@ -303,7 +327,8 @@ export default {
   "mail.admin.senderAccount": "서비스 계정",
   "mail.admin.senderAddress": "전용 발신 주소",
   "mail.admin.senders": "조직 발신 주소",
-  "mail.admin.sendersHint": "이 서버의 전용 메일함을 선택하세요. 워크플로 검토자가 승인하면 서비스 계정으로 새 메일을 보낼 수 있습니다.",
+  "mail.admin.sendersHint":
+    "이 서버의 전용 메일함을 선택하세요. 워크플로 검토자가 승인하면 서비스 계정으로 새 메일을 보낼 수 있습니다.",
   "mail.admin.server": "상태",
   "mail.admin.serverHint": "조직에 메일 서버가 있는지와 현재 응답하는지 확인합니다.",
   "mail.admin.settings": "설정",
@@ -312,11 +337,14 @@ export default {
   "mail.admin.setupServer": "조직의 메일함을 호스팅하는 서비스를 설정하세요.",
   "mail.admin.shared": "공유 메일함",
   "mail.admin.sharedAddress": "주소",
-  "mail.admin.sharedHint": "구성원이 자신의 계정으로 여는 support@ 등의 메일함입니다. 읽기, 이 주소로 보내기, 구성원 관리 권한은 따로 부여합니다.",
+  "mail.admin.sharedHint":
+    "구성원이 자신의 계정으로 여는 support@ 등의 메일함입니다. 읽기, 이 주소로 보내기, 구성원 관리 권한은 따로 부여합니다.",
   "mail.admin.sharedName": "이름",
   "mail.admin.startTest": "로컬 테스트 시작",
-  "mail.admin.startTestHint": "이 컴퓨터에서 Alice와 Bob이 데모 도메인 openworkspace.test의 메일을 테스트합니다. 인터넷으로는 아무것도 전송되지 않습니다.",
-  "mail.admin.startTestThen": "워크스페이스가 실행 중인 컴퓨터의 터미널에서 실행한 후 워크스페이스를 다시 시작하세요. 다시 실행해도 기존 계정과 메일은 유지됩니다.",
+  "mail.admin.startTestHint":
+    "이 컴퓨터에서 Alice와 Bob이 데모 도메인 openworkspace.test의 메일을 테스트합니다. 인터넷으로는 아무것도 전송되지 않습니다.",
+  "mail.admin.startTestThen":
+    "워크스페이스가 실행 중인 컴퓨터의 터미널에서 실행한 후 워크스페이스를 다시 시작하세요. 다시 실행해도 기존 계정과 메일은 유지됩니다.",
   "mail.admin.state": "상태",
   "mail.admin.successorMailbox": "후임자의 메일함",
   "mail.admin.tabs.delivery": "전송",
@@ -324,13 +352,15 @@ export default {
   "mail.admin.tabs.domains": "도메인",
   "mail.admin.tabs.domainsHelp": "도메인 소유권을 인증하고 메일 서버가 해당 도메인으로 오는 메일을 받는지 확인하세요.",
   "mail.admin.tabs.external": "메일 서비스",
-  "mail.admin.tabs.externalHelp": "구성원이 연결할 수 있는 제공업체를 선택하세요. 각 구성원은 메일에서 자신의 메일함에 로그인합니다.",
+  "mail.admin.tabs.externalHelp":
+    "구성원이 연결할 수 있는 제공업체를 선택하세요. 각 구성원은 메일에서 자신의 메일함에 로그인합니다.",
   "mail.admin.tabs.mailboxes": "메일함",
   "mail.admin.tabs.mailboxesHelp": "구성원을 찾아 메일함을 할당하거나 공유 주소를 관리하거나 메일을 인계하세요.",
   "mail.admin.tabs.migration": "이전",
   "mail.admin.tabs.migrationHelp": "이전 메일을 조직 메일함으로 복사하세요. 개인 계정 연결은 별도로 진행합니다.",
   "mail.admin.tabs.overview": "설정",
-  "mail.admin.tabs.overviewHelp": "메일 수신 방법을 선택하세요. 조직 메일함에 자체 도메인을 사용하거나 구성원이 기존 계정을 연결하도록 허용하세요.",
+  "mail.admin.tabs.overviewHelp":
+    "메일 수신 방법을 선택하세요. 조직 메일함에 자체 도메인을 사용하거나 구성원이 기존 계정을 연결하도록 허용하세요.",
   "mail.admin.tabs.rules": "라우팅 및 보안",
   "mail.admin.tabs.rulesHelp": "조직 메일의 전송 규칙, 허용 클라이언트, 필터링 및 게이트웨이 정책을 설정하세요.",
   "mail.admin.tabs.server": "메일 서버",
@@ -339,7 +369,8 @@ export default {
   "mail.admin.test": "연결 테스트",
   "mail.admin.testing": "테스트 중…",
   "mail.admin.testMailboxes": "테스트 메일함",
-  "mail.admin.testMailboxesHint": "워크스페이스 관리자에게 연결된 데모 메일함입니다. Alice의 받은편지함이 먼저 열립니다.",
+  "mail.admin.testMailboxesHint":
+    "워크스페이스 관리자에게 연결된 데모 메일함입니다. Alice의 받은편지함이 먼저 열립니다.",
   "mail.admin.testResults": "연결 테스트 결과",
   "mail.admin.thisMachine": "이 컴퓨터에서만 사용할 수 있습니다.",
   "mail.admin.title": "메일",
@@ -413,10 +444,12 @@ export default {
   "mail.ai.tone.direct": "직설적",
   "mail.ai.tone.friendly": "친근한 어조",
   "mail.ai.tone.professional": "전문적인 어조",
-  "mail.ai.unavailable": "메일 AI 도우미를 사용할 수 없습니다. 관리자가 관리 › 앱 › AI 모델 및 정책에서 사용 설정할 수 있습니다.",
+  "mail.ai.unavailable":
+    "메일 AI 도우미를 사용할 수 없습니다. 관리자가 관리 › 앱 › AI 모델 및 정책에서 사용 설정할 수 있습니다.",
   "mail.aiDisclosure.containsAi": "AI 생성 콘텐츠 포함",
   "mail.aiDisclosure.sentByAi": "AI가 생성하고 AI 도우미가 전송함",
-  "mail.aliases.help": "이 별칭으로 보낸 메일은 {mailbox}에 전송됩니다. 관리자는 관리 › 앱 › 메일에서 별칭을 관리합니다.",
+  "mail.aliases.help":
+    "이 별칭으로 보낸 메일은 {mailbox}에 전송됩니다. 관리자는 관리 › 앱 › 메일에서 별칭을 관리합니다.",
   "mail.aliases.list": "메일함 별칭",
   "mail.aliases.none": "이 메일함에 할당된 별칭이 없습니다.",
   "mail.aliases.title": "내 별칭",
@@ -503,7 +536,8 @@ export default {
   "mail.compose.linkPlaceholder": "https://example.com",
   "mail.compose.linkText": "표시할 텍스트",
   "mail.compose.linkUrl": "웹 주소 또는 이메일 주소",
-  "mail.compose.localTestWarning": "이 테스트 메일함은 openworkspace.test 내부에서만 전송할 수 있습니다. 운영 메일 서버, 발신 SMTP 게이트웨이 또는 개인 메일함을 연결하지 않으면 외부 주소({addresses})는 거부됩니다.",
+  "mail.compose.localTestWarning":
+    "이 테스트 메일함은 openworkspace.test 내부에서만 전송할 수 있습니다. 운영 메일 서버, 발신 SMTP 게이트웨이 또는 개인 메일함을 연결하지 않으면 외부 주소({addresses})는 거부됩니다.",
   "mail.compose.minimize": "최소화",
   "mail.compose.notSaved": "임시저장 실패: {reason}",
   "mail.compose.numberedList": "번호 매기기 목록",
@@ -572,7 +606,8 @@ export default {
   "mail.desk.sample.notesText": "화요일 회의록이 준비되었습니다. 빠진 내용이 있나요?",
   "mail.desk.sample.offer": "견적 관련 문의 두 가지",
   "mail.desk.sample.offerFrom": "Globex 구매팀",
-  "mail.desk.sample.offerText": "견적을 보내 주셔서 감사합니다. 전반적으로 좋으며, 두 가지만 확인하고 싶습니다.\n대금은 두 번에 나눠 지급하나요, 아니면 납품 후 한 번에 지급하나요? 그리고 2월 20일까지 납품할 수 있나요?\n승인할 수 있도록 월요일까지 알려 주세요.",
+  "mail.desk.sample.offerText":
+    "견적을 보내 주셔서 감사합니다. 전반적으로 좋으며, 두 가지만 확인하고 싶습니다.\n대금은 두 번에 나눠 지급하나요, 아니면 납품 후 한 번에 지급하나요? 그리고 2월 20일까지 납품할 수 있나요?\n승인할 수 있도록 월요일까지 알려 주세요.",
   "mail.desk.send": "답장 보내기",
   "mail.desk.sent": "{name}에게 답장을 보냄",
   "mail.desk.text": "이메일 내용",
@@ -606,19 +641,26 @@ export default {
   "mail.import.allowedHost": "조직의 메일 설정에서 {host}에 대한 IMAP 연결을 허용해야 합니다.",
   "mail.import.authentication": "로그인 방법",
   "mail.import.authorize": "{service}에서 이 가져오기 승인",
-  "mail.import.authorizeAgain": "원본 메일함에서 IMAP 액세스를 허용하지 않았습니다. 가져오기를 다시 승인할 수 있습니다.",
+  "mail.import.authorizeAgain":
+    "원본 메일함에서 IMAP 액세스를 허용하지 않았습니다. 가져오기를 다시 승인할 수 있습니다.",
   "mail.import.cancel": "취소",
   "mail.import.choose": "연결된 메일함 선택",
   "mail.import.copied": "복사됨",
   "mail.import.credential": "전용 비밀번호 또는 토큰",
   "mail.import.customImap": "기타 IMAP 서버",
   "mail.import.cutover": "수신 메일을 이 서버로 전환",
-  "mail.import.cutover.delivery": "별도의 외부 메일함에서 메일을 보내고 웹메일에서 답장하세요. 양쪽 모두 메일을 받았는지 확인하고 두 메일함의 폴더별 메일 수와 일부 첨부파일을 비교하세요.",
-  "mail.import.cutover.end": "기존 서버에 더 이상 메일이 도착하지 않고 송수신이 모두 정상 작동하면 ‘가져오기 종료’를 선택하여 작업용 사본과 가져오기 전용 인증 정보를 삭제하세요.",
-  "mail.import.cutover.preflight": "메일 호스트 이름, 고정 공인 IP, 역방향 DNS(PTR), TLS 인증서, SPF, DKIM, DMARC를 확인하세요. 25번 포트에서 SMTP 수신을 테스트하고 발신 포트 25 또는 설정된 인증 릴레이를 테스트하세요.",
-  "mail.import.cutover.sample": "가져오기를 실행하고 웹메일에서 몇 개의 메일을 열어 첨부파일, 폴더 및 플래그를 확인하세요. 전송 경로를 전환하기 전에 오류를 해결하세요.",
-  "mail.import.cutover.switch": "도메인의 MX를 인증된 메일 호스트 이름으로 변경하고 기존 서버에서도 계속 메일을 받도록 하세요. 새로 복사한 메일이 0개이고 미해결 오류가 없을 때까지 ‘다시 실행’을 선택하세요.",
-  "mail.import.cutover.ttl": "현재 MX 대상, 우선순위, TTL을 기록하세요. DNS 제공업체에서 TTL을 낮추고 이전 TTL이 만료될 때까지 기다리세요.",
+  "mail.import.cutover.delivery":
+    "별도의 외부 메일함에서 메일을 보내고 웹메일에서 답장하세요. 양쪽 모두 메일을 받았는지 확인하고 두 메일함의 폴더별 메일 수와 일부 첨부파일을 비교하세요.",
+  "mail.import.cutover.end":
+    "기존 서버에 더 이상 메일이 도착하지 않고 송수신이 모두 정상 작동하면 ‘가져오기 종료’를 선택하여 작업용 사본과 가져오기 전용 인증 정보를 삭제하세요.",
+  "mail.import.cutover.preflight":
+    "메일 호스트 이름, 고정 공인 IP, 역방향 DNS(PTR), TLS 인증서, SPF, DKIM, DMARC를 확인하세요. 25번 포트에서 SMTP 수신을 테스트하고 발신 포트 25 또는 설정된 인증 릴레이를 테스트하세요.",
+  "mail.import.cutover.sample":
+    "가져오기를 실행하고 웹메일에서 몇 개의 메일을 열어 첨부파일, 폴더 및 플래그를 확인하세요. 전송 경로를 전환하기 전에 오류를 해결하세요.",
+  "mail.import.cutover.switch":
+    "도메인의 MX를 인증된 메일 호스트 이름으로 변경하고 기존 서버에서도 계속 메일을 받도록 하세요. 새로 복사한 메일이 0개이고 미해결 오류가 없을 때까지 ‘다시 실행’을 선택하세요.",
+  "mail.import.cutover.ttl":
+    "현재 MX 대상, 우선순위, TTL을 기록하세요. DNS 제공업체에서 TTL을 낮추고 이전 TTL이 만료될 때까지 기다리세요.",
   "mail.import.end": "가져오기 종료",
   "mail.import.erase": "작업용 사본 삭제 후 종료",
   "mail.import.eraseHelp": "종료하면 비공개 작업용 사본과 체크포인트가 삭제됩니다. 두 메일함의 메일은 모두 유지됩니다.",
@@ -668,7 +710,8 @@ export default {
   "mail.import.personalUnavailable": "조직에서 이 메일함에 개인 메일을 새로 가져오는 것을 허용하지 않습니다.",
   "mail.import.port": "IMAP 포트",
   "mail.import.prepare": "전용 로그인 정보 입력으로 이동",
-  "mail.import.providerToken": "제공업체를 통해 로그인하면 {host}에 대한 {scope} 권한이 부여되며 가져오는 동안 OWS가 접근 권한을 갱신할 수 있습니다.",
+  "mail.import.providerToken":
+    "제공업체를 통해 로그인하면 {host}에 대한 {scope} 권한이 부여되며 가져오는 동안 OWS가 접근 권한을 갱신할 수 있습니다.",
   "mail.import.reason.ambiguous": "원본 메일을 구분할 수 없습니다",
   "mail.import.reason.copy_failed": "복사 실패",
   "mail.import.reason.disk_full": "저장용량이 가득 찼습니다",
@@ -702,14 +745,16 @@ export default {
   "mail.import.wizard.csvApply": "CSV 행 로드",
   "mail.import.wizard.csvEmpty": "CSV에서 유효한 메일함 매핑 행을 찾을 수 없습니다.",
   "mail.import.wizard.csvFile": "CSV 파일",
-  "mail.import.wizard.csvHelp": "메일함당 한 행에 sourceAddress,targetAddress[,sourceUser[,password]] 형식으로 입력하세요. 작업당 메일함은 최대 100개입니다.",
+  "mail.import.wizard.csvHelp":
+    "메일함당 한 행에 sourceAddress,targetAddress[,sourceUser[,password]] 형식으로 입력하세요. 작업당 메일함은 최대 100개입니다.",
   "mail.import.wizard.csvLoaded": "CSV에서 메일함 매핑 {count, number}개를 불러왔습니다.",
   "mail.import.wizard.csvPaste": "CSV 행 붙여넣기",
   "mail.import.wizard.csvPlaceholder": "source@legacy.example,alice@openworkspace.test",
   "mail.import.wizard.csvToggle": "메일함 매핑 CSV 업로드 또는 붙여넣기",
   "mail.import.wizard.folderMap": "폴더 매핑(선택사항)",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
-  "mail.import.wizard.hint": "웹메일 또는 IMAP 서버에서 한 번에 최대 100개의 메일함을 이전합니다. 폴더 구조를 유지하고 중복을 제거하며 메일함별로 오류를 추적합니다.",
+  "mail.import.wizard.hint":
+    "웹메일 또는 IMAP 서버에서 한 번에 최대 100개의 메일함을 이전합니다. 폴더 구조를 유지하고 중복을 제거하며 메일함별로 오류를 추적합니다.",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "이전 이름",
   "mail.import.wizard.jobNamePlaceholder": "4분기 팀 메일 이전",
@@ -787,7 +832,8 @@ export default {
   "mail.merge.draftCleanupFailed": "초안을 삭제할 수 없습니다: {reason}",
   "mail.merge.emailColumn": "수신자 이메일",
   "mail.merge.emailPlaceholder": "user@example.com",
-  "mail.merge.help": "제목이나 본문에 '{{name}}', '{{company}}' 등의 자리표시자를 사용하세요. 각 수신자에게 개별 메일이 전송됩니다.",
+  "mail.merge.help":
+    "제목이나 본문에 '{{name}}', '{{company}}' 등의 자리표시자를 사용하세요. 각 수신자에게 개별 메일이 전송됩니다.",
   "mail.merge.importCsv": "CSV 붙여넣기(email,name,company)",
   "mail.merge.nameColumn": "수신자 이름",
   "mail.merge.namePlaceholder": "이름('{{name}}')",
@@ -821,12 +867,14 @@ export default {
   "mail.read.nextTry": "다음 시도: {time}",
   "mail.read.openMessage": "{name} 열기",
   "mail.read.original": "원본 메일",
-  "mail.read.protection.ordinary": "일반 메일: 양쪽 서버가 모두 지원하는 경우에만 서버 간에 암호화됩니다. 엔드 투 엔드 암호화는 적용되지 않습니다.",
+  "mail.read.protection.ordinary":
+    "일반 메일: 양쪽 서버가 모두 지원하는 경우에만 서버 간에 암호화됩니다. 엔드 투 엔드 암호화는 적용되지 않습니다.",
   "mail.read.showImages": "아래 이미지 표시",
   "mail.read.showOriginal": "원본 보기",
   "mail.read.someImagesFailed": "이미지 {count, number}개를 가져오지 못했습니다.",
   "mail.read.tries": "시도 {count, number}회",
-  "mail.routing.accessHelp": "구성원 권한을 펼쳐 역할과 메일함을 확인하세요. 발신 제한의 출처를 찾으려면 ‘사용자’를 선택하세요.",
+  "mail.routing.accessHelp":
+    "구성원 권한을 펼쳐 역할과 메일함을 확인하세요. 발신 제한의 출처를 찾으려면 ‘사용자’를 선택하세요.",
   "mail.routing.accessTitle": "구성원이 메일을 보낼 수 없는 이유 확인",
   "mail.routing.active": "활성",
   "mail.routing.activeHint": "그룹을 처음 활성화하면 내부 메일만 받습니다. 아래에서 허용할 외부 발신자를 선택하세요.",
@@ -834,7 +882,8 @@ export default {
   "mail.routing.addressError": "인증된 조직 도메인과 다른 메일함이나 별칭에서 사용하지 않는 주소를 사용하세요.",
   "mail.routing.addressHint": "이 그룹 주소만 변경됩니다. 구성원의 개인 메일함 규칙은 유지됩니다.",
   "mail.routing.addressSaved": "그룹 메일 활성화됨",
-  "mail.routing.addressSender": "관리자나 맞춤 주소를 선택하지 않으면 이 그룹 명의로 보낸 메일의 답장은 그룹 주소로 전송됩니다.",
+  "mail.routing.addressSender":
+    "관리자나 맞춤 주소를 선택하지 않으면 이 그룹 명의로 보낸 메일의 답장은 그룹 주소로 전송됩니다.",
   "mail.routing.all": "모든 발신자",
   "mail.routing.allow": "허용됨",
   "mail.routing.apply": "적용 대상",
@@ -847,16 +896,21 @@ export default {
   "mail.routing.copy": "어시스턴트에게 보낼 요청 복사",
   "mail.routing.copyFailed": "위의 요청을 선택하고 직접 복사하세요.",
   "mail.routing.custom": "맞춤 주소",
-  "mail.routing.customHint": "답장에 비공개 메시지가 포함될 수 있습니다. 이 주소가 의도한 수신자의 주소인지 확인하세요.",
+  "mail.routing.customHint":
+    "답장에 비공개 메시지가 포함될 수 있습니다. 이 주소가 의도한 수신자의 주소인지 확인하세요.",
   "mail.routing.default": "기본값",
   "mail.routing.denied": "이 작업은 제한됩니다. 가입 규칙과 발신 권한을 확인하세요.",
   "mail.routing.deny": "차단됨",
   "mail.routing.department": "부서",
   "mail.routing.departmentHint": "이 부서 및 하위 부서의 개인 메일함에 적용됩니다.",
-  "mail.routing.distributionOff": "배포가 사용 중지되었습니다. 구성원이 사본을 받도록 그룹 설정에서 배포를 사용 설정하세요.",
-  "mail.routing.distributionOn": "그룹이 메일을 수신하면 로컬 메일함이 있는 구독 구성원에게 사본이 전달됩니다. 표에 저장된 권한이 표시됩니다.",
-  "mail.routing.domainError": "유효한 도메인을 쉼표로 구분하여 최대 {limit, number}개까지 입력하세요. 이메일 주소, 와일드카드 및 링크는 삭제하세요.",
-  "mail.routing.domainHint": "example.com처럼 정확한 도메인을 입력하세요. 하위 도메인은 별도로 추가하세요. @ 및 *는 제외하세요.",
+  "mail.routing.distributionOff":
+    "배포가 사용 중지되었습니다. 구성원이 사본을 받도록 그룹 설정에서 배포를 사용 설정하세요.",
+  "mail.routing.distributionOn":
+    "그룹이 메일을 수신하면 로컬 메일함이 있는 구독 구성원에게 사본이 전달됩니다. 표에 저장된 권한이 표시됩니다.",
+  "mail.routing.domainError":
+    "유효한 도메인을 쉼표로 구분하여 최대 {limit, number}개까지 입력하세요. 이메일 주소, 와일드카드 및 링크는 삭제하세요.",
+  "mail.routing.domainHint":
+    "example.com처럼 정확한 도메인을 입력하세요. 하위 도메인은 별도로 추가하세요. @ 및 *는 제외하세요.",
   "mail.routing.domainList": "허용할 도메인(쉼표로 구분)",
   "mail.routing.domains": "선택한 도메인",
   "mail.routing.effective": "유효 권한",
@@ -873,20 +927,25 @@ export default {
   "mail.routing.groupReplyHint": "답장이 그룹으로 전송됩니다. 외부 답장에도 그룹 수신 규칙이 적용됩니다.",
   "mail.routing.groupSender": "그룹 명의로 보내기",
   "mail.routing.guide": "범위 선택 또는 어시스턴트에게 요청하는 방법",
-  "mail.routing.guideAgent": "비공개 채팅에서 어시스턴트에게 먼저 이 범위를 검토해 달라고 요청하세요. 어시스턴트는 내 계정의 권한을 사용합니다. 요청을 복사해도 전송되지는 않습니다.",
-  "mail.routing.guideScope": "목록 자체를 관리하려면 ‘그룹 주소’를 선택하세요. 개인 메일함을 변경하려면 ‘그룹 구성원’, ‘부서’ 또는 ‘사용자’를 선택하세요. 저장하기 전에 변경 사항을 확인하세요.",
-  "mail.routing.hint": "외부 메일을 주고받을 수 있는 사용자를 설정하세요. 그룹 주소에는 구성원 메일함과 별도의 규칙이 적용됩니다.",
+  "mail.routing.guideAgent":
+    "비공개 채팅에서 어시스턴트에게 먼저 이 범위를 검토해 달라고 요청하세요. 어시스턴트는 내 계정의 권한을 사용합니다. 요청을 복사해도 전송되지는 않습니다.",
+  "mail.routing.guideScope":
+    "목록 자체를 관리하려면 ‘그룹 주소’를 선택하세요. 개인 메일함을 변경하려면 ‘그룹 구성원’, ‘부서’ 또는 ‘사용자’를 선택하세요. 저장하기 전에 변경 사항을 확인하세요.",
+  "mail.routing.hint":
+    "외부 메일을 주고받을 수 있는 사용자를 설정하세요. 그룹 주소에는 구성원 메일함과 별도의 규칙이 적용됩니다.",
   "mail.routing.inactive": "외부 전송 비활성",
   "mail.routing.inbound": "수신 메일",
   "mail.routing.inherit": "상속",
-  "mail.routing.inheritHint": "상속을 선택하면 상위 규칙의 변경 사항을 따릅니다. 특정 값을 선택하면 여기에 해당 값이 고정됩니다.",
+  "mail.routing.inheritHint":
+    "상속을 선택하면 상위 규칙의 변경 사항을 따릅니다. 특정 값을 선택하면 여기에 해당 값이 고정됩니다.",
   "mail.routing.installation": "배포 설정",
   "mail.routing.internal": "조직 내부만",
   "mail.routing.internalBadge": "내부만",
   "mail.routing.loading": "메일 규칙 로드 중…",
   "mail.routing.manager": "관리자",
   "mail.routing.managers": "소유자 및 관리자",
-  "mail.routing.managersHint": "답장은 그룹 소유자와 관리자에게 전송됩니다. 수신자에게 이들의 주소가 표시될 수 있습니다.",
+  "mail.routing.managersHint":
+    "답장은 그룹 소유자와 관리자에게 전송됩니다. 수신자에게 이들의 주소가 표시될 수 있습니다.",
   "mail.routing.member": "구성원",
   "mail.routing.memberCheck": "구성원 권한 검토({count, number}명)",
   "mail.routing.memberName": "구성원",
@@ -901,12 +960,16 @@ export default {
   "mail.routing.organizationHint": "이 기본값은 조직 전체에 적용됩니다. 더 구체적인 규칙이 우선할 수 있습니다.",
   "mail.routing.outbound": "외부 수신자",
   "mail.routing.owner": "소유자",
-  "mail.routing.partial": "전체 {total, number}명 중 {shown, number}명을 표시합니다. 다른 구성원의 권한을 확인하려면 ‘사용자’를 선택하세요.",
-  "mail.routing.partnerHelp": "그룹 주소를 활성화하세요. ‘수신 메일’에서 ‘선택한 도메인’을 선택하고 파트너의 정확한 도메인을 입력하세요.",
+  "mail.routing.partial":
+    "전체 {total, number}명 중 {shown, number}명을 표시합니다. 다른 구성원의 권한을 확인하려면 ‘사용자’를 선택하세요.",
+  "mail.routing.partnerHelp":
+    "그룹 주소를 활성화하세요. ‘수신 메일’에서 ‘선택한 도메인’을 선택하고 파트너의 정확한 도메인을 입력하세요.",
   "mail.routing.partnerTitle": "파트너의 메일 수신",
   "mail.routing.paused": "일시중지됨",
-  "mail.routing.pausedSave": "주소는 계속 일시중지 상태로 유지됩니다. 이 규칙을 저장해도 외부 메일 전송이 활성화되지 않습니다.",
-  "mail.routing.pauseHint": "이 주소로 오는 외부 메일과 그룹 명의의 발신을 차단합니다. 그룹 내부 토론은 계속할 수 있습니다.",
+  "mail.routing.pausedSave":
+    "주소는 계속 일시중지 상태로 유지됩니다. 이 규칙을 저장해도 외부 메일 전송이 활성화되지 않습니다.",
+  "mail.routing.pauseHint":
+    "이 주소로 오는 외부 메일과 그룹 명의의 발신을 차단합니다. 그룹 내부 토론은 계속할 수 있습니다.",
   "mail.routing.pending": "저장할 변경 사항",
   "mail.routing.personalOutbound": "개인 외부 발신",
   "mail.routing.reload": "저장된 규칙 다시 로드",
@@ -916,12 +979,14 @@ export default {
   "mail.routing.replyGroup": "그룹에 답장",
   "mail.routing.replyHint": "원본 메일과 수신자를 확인합니다. 제목이 Re:로 시작하는 것만으로는 충분하지 않습니다.",
   "mail.routing.replySender": "발신자에게 답장",
-  "mail.routing.request": "@admin-group-mail {scope}({target})의 외부 메일 권한을 검토하세요. 누가 메일을 주고받을 수 있는지, 답장은 어디로 가는지, 어떤 규칙이 적용되는지 설명하세요. 변경 제안은 먼저 보여 주세요. 설정을 변경하거나 이메일을 보내지 마세요.",
+  "mail.routing.request":
+    "@admin-group-mail {scope}({target})의 외부 메일 권한을 검토하세요. 누가 메일을 주고받을 수 있는지, 답장은 어디로 가는지, 어떤 규칙이 적용되는지 설명하세요. 변경 제안은 먼저 보여 주세요. 설정을 변경하거나 이메일을 보내지 마세요.",
   "mail.routing.reset": "초기화",
   "mail.routing.reviewUnavailable": "구성원 권한을 확인하지 못했습니다. 그룹 디렉터리에서 액세스 권한을 검토하세요.",
   "mail.routing.save": "변경사항 저장",
   "mail.routing.saved": "메일 규칙 저장됨",
-  "mail.routing.selfJoin": "이 그룹에는 직접 가입할 수 있습니다. 소유자와 관리자만 그룹 명의로 메일을 보낼 수 있습니다.",
+  "mail.routing.selfJoin":
+    "이 그룹에는 직접 가입할 수 있습니다. 소유자와 관리자만 그룹 명의로 메일을 보낼 수 있습니다.",
   "mail.routing.sendAs": "그룹 명의로 메일을 보낼 수 있는 사용자",
   "mail.routing.sender": "원래 발신자",
   "mail.routing.sendHint": "외부로 보내려면 그룹 주소와 개인 메일함 모두에 외부 발신 권한이 있어야 합니다.",
@@ -929,13 +994,15 @@ export default {
   "mail.routing.status": "외부 메일 전송 및 그룹 발신",
   "mail.routing.subscribed": "구독 중",
   "mail.routing.target": "수신자 선택",
-  "mail.routing.teamHelp": "소유자와 관리자가 그룹 명의로 보낼 수 있도록 하세요. 답장 대상을 ‘전체 그룹’으로 설정하고 답장 수신을 허용하세요.",
+  "mail.routing.teamHelp":
+    "소유자와 관리자가 그룹 명의로 보낼 수 있도록 하세요. 답장 대상을 ‘전체 그룹’으로 설정하고 답장 수신을 허용하세요.",
   "mail.routing.teamTitle": "팀에서 답장 공유",
   "mail.routing.title": "외부 메일 및 그룹 주소",
   "mail.routing.unset": "사용할 수 없는 주소",
   "mail.routing.unverified": "저장되었지만 최신 권한을 확인하지 못했습니다. 추가 변경 전에 새로고침하세요.",
   "mail.routing.user": "사용자",
-  "mail.routing.userHint": "아래에서 이 사용자의 메일함 규칙과 그룹 발신자 정보를 확인하세요. 디렉터리 이메일 주소가 실제 수신 메일함과 다를 수 있습니다.",
+  "mail.routing.userHint":
+    "아래에서 이 사용자의 메일함 규칙과 그룹 발신자 정보를 확인하세요. 디렉터리 이메일 주소가 실제 수신 메일함과 다를 수 있습니다.",
   "mail.services.add": "메일 서비스 추가",
   "mail.services.additional": "이 도메인 외의 추가 메일함 허용",
   "mail.services.allProviders": "모든 공급자",
@@ -947,7 +1014,8 @@ export default {
   "mail.services.checkMx": "외부 메일이 허용됩니다. MX와 배달을 확인하세요.",
   "mail.services.confirm": "{domain} 서비스를 삭제할까요?",
   "mail.services.cutover": "수신 서비스 확인",
-  "mail.services.cutoverHint": "테스트 메일함을 확인하고 복구용 MX를 저장하세요. 도메인 공급자에서 DNS를 변경한 후 다시 확인하고 외부 주소에서 보낸 메일의 수신을 확인하세요.",
+  "mail.services.cutoverHint":
+    "테스트 메일함을 확인하고 복구용 MX를 저장하세요. 도메인 공급자에서 DNS를 변경한 후 다시 확인하고 외부 주소에서 보낸 메일의 수신을 확인하세요.",
   "mail.services.disable": "사용 중지",
   "mail.services.disabled": "사용 중지됨",
   "mail.services.discard": "초안 삭제",
@@ -971,15 +1039,19 @@ export default {
   "mail.services.save": "서비스 저장",
   "mail.services.scope": "사용 대상",
   "mail.services.missingDepartment": "사용할 수 없는 부서({id})",
-  "mail.services.scopeHint": "기본적으로 모두 사용할 수 있습니다. 부서(하위 부서 포함) 또는 구성원을 선택하면 액세스가 제한됩니다.",
+  "mail.services.scopeHint":
+    "기본적으로 모두 사용할 수 있습니다. 부서(하위 부서 포함) 또는 구성원을 선택하면 액세스가 제한됩니다.",
   "mail.services.scopeSend": "조직 기본값을 변경합니다. 부서 및 구성원 예외는 계속 적용됩니다.",
   "mail.services.sesApply": "SES SMTP 엔드포인트 사용",
-  "mail.services.sesHint": "SES에서 발신 도메인과 DKIM을 확인하세요. 해당 리전의 SMTP 자격 증명을 사용하고 미확인 주소로 보내기 전에 프로덕션 액세스를 요청하세요.",
-  "mail.services.sesReceive": "Amazon SES Mail Manager의 수신 엔드포인트를 MX 대상으로 설정하세요. 별도 OWS 호스트로 전달하는 규칙을 만들고 DNS 변경 전에 배달을 테스트하세요.",
+  "mail.services.sesHint":
+    "SES에서 발신 도메인과 DKIM을 확인하세요. 해당 리전의 SMTP 자격 증명을 사용하고 미확인 주소로 보내기 전에 프로덕션 액세스를 요청하세요.",
+  "mail.services.sesReceive":
+    "Amazon SES Mail Manager의 수신 엔드포인트를 MX 대상으로 설정하세요. 별도 OWS 호스트로 전달하는 규칙을 만들고 DNS 변경 전에 배달을 테스트하세요.",
   "mail.services.sesRegion": "Amazon SES 리전",
   "mail.services.setPrimary": "기본으로 설정",
   "mail.services.target": "예상 MX 호스트",
-  "mail.services.totals": "관리 서비스 {services, number} · 호스팅 {native, number} · 연결됨 {connected, number} · 공유 {shared, number} · 다시 연결 {reconnect, number}",
+  "mail.services.totals":
+    "관리 서비스 {services, number} · 호스팅 {native, number} · 연결됨 {connected, number} · 공유 {shared, number} · 다시 연결 {reconnect, number}",
   "mail.services.unfinished": "설정 중",
   "mail.setup.accepted": "SMTP 릴레이가 메일을 수락했습니다. {to}의 받은편지함을 확인하세요.",
   "mail.setup.access": "메일 클라이언트 액세스 허용",
@@ -988,7 +1060,8 @@ export default {
   "mail.setup.alibaba": "Alibaba Mail",
   "mail.setup.allowBoth": "직원이 이 서버를 통해 메일을 보내고 받고 가져올 수 있도록 허용하세요.",
   "mail.setup.allowed": "허용된 서버 · {hosts}",
-  "mail.setup.allowGateway": "TLS를 사용하고 게이트웨이의 IP 주소만 허용하세요. MX를 변경하기 전에 전달을 테스트하세요.",
+  "mail.setup.allowGateway":
+    "TLS를 사용하고 게이트웨이의 IP 주소만 허용하세요. MX를 변경하기 전에 전달을 테스트하세요.",
   "mail.setup.allowHint": "직원이 {hosts}에 연결하여 메일을 가져올 수 있도록 허용하세요.",
   "mail.setup.allowPublic": "TLS를 사용 설정하고 포트 25의 인바운드 TCP 트래픽을 허용하세요.",
   "mail.setup.allowServers": "허용 목록에 호스트 추가",
@@ -1013,7 +1086,8 @@ export default {
   "mail.setup.confirm": "조직 기본값",
   "mail.setup.connectServer": "주소를 할당하기 전에 OWS 메일 서비스를 연결하고 이 도메인을 호스팅하는지 확인하세요.",
   "mail.setup.copyFailed": "값을 선택하고 직접 복사하세요.",
-  "mail.setup.cutover": "라우팅이 정상적으로 작동할 때만 게이트웨이나 메일 호스트를 MX 대상으로 설정하세요. 기존 발신자 레코드를 유지하고 발송 서비스 제공업체에서 요구하는 변경 사항을 병합하세요.",
+  "mail.setup.cutover":
+    "라우팅이 정상적으로 작동할 때만 게이트웨이나 메일 호스트를 MX 대상으로 설정하세요. 기존 발신자 레코드를 유지하고 발송 서비스 제공업체에서 요구하는 변경 사항을 병합하세요.",
   "mail.setup.defaults": "직원에게 메일함 추천",
   "mail.setup.direct": "직접 수신",
   "mail.setup.directHelp": "OWS에서 인터넷으로 메일을 받습니다. 먼저 스팸 및 멀웨어 방지 설정을 확인하세요.",
@@ -1032,21 +1106,25 @@ export default {
   "mail.setup.employee.relay": "OWS에서 메일을 보내세요. 이 도메인으로 온 메일은 기존 받은편지함에서 확인하세요.",
   "mail.setup.employee.signIn": "직장 계정으로 로그인하고 액세스를 허용하세요.",
   "mail.setup.enable": "필요한 직원에게 IMAP 및 SMTP를 사용 설정하세요.",
-  "mail.setup.example": "예시 호스트를 서비스 주소로 바꾸세요. OWS 메일 서비스에 필요한 설정만 적용한 후 서비스를 다시 시작하고 로그를 확인하세요.",
+  "mail.setup.example":
+    "예시 호스트를 서비스 주소로 바꾸세요. OWS 메일 서비스에 필요한 설정만 적용한 후 서비스를 다시 시작하고 로그를 확인하세요.",
   "mail.setup.exceptions": "예외 검토",
   "mail.setup.existing": "기존 메일함 연결",
   "mail.setup.existingHint": "기존 제공업체가 계속 메일을 수신합니다. 직원은 OWS에서 메일을 읽고 보냅니다.",
   "mail.setup.expectedMx": "예상 MX 호스트(선택사항)",
   "mail.setup.explain": "‘{title}’ 도움말",
   "mail.setup.failing": "마지막 전송 실패",
-  "mail.setup.failMode": "Rspamd를 사용할 수 없으면 closed는 재시도할 수 있도록 임시 SMTP 오류를 반환합니다. 기본값인 open은 검사 결과 없이 전송을 계속합니다.",
+  "mail.setup.failMode":
+    "Rspamd를 사용할 수 없으면 closed는 재시도할 수 있도록 임시 SMTP 오류를 반환합니다. 기본값인 open은 검사 결과 없이 전송을 계속합니다.",
   "mail.setup.finish": "개요로 돌아가기",
   "mail.setup.flow": "메일 흐름",
   "mail.setup.forward": "수락한 메일을 OWS로 전달",
   "mail.setup.forwardHint": "OWS 전용 SMTP 호스트를 사용하세요. 공개 MX로 전달하면 무한 전달이 발생할 수 있습니다.",
-  "mail.setup.fromHint": "비워 두면 각 발신자의 주소가 유지됩니다. 고정 주소는 릴레이를 통해 발송되는 모든 메일에 적용됩니다.",
+  "mail.setup.fromHint":
+    "비워 두면 각 발신자의 주소가 유지됩니다. 고정 주소는 릴레이를 통해 발송되는 모든 메일에 적용됩니다.",
   "mail.setup.gateway": "보안 게이트웨이 사용",
-  "mail.setup.gatewayHelp": "게이트웨이는 메일을 필터링한 후 OWS로 전달합니다. Amazon SES Mail Manager와 Proofpoint Email Protection 등이 있습니다.",
+  "mail.setup.gatewayHelp":
+    "게이트웨이는 메일을 필터링한 후 OWS로 전달합니다. Amazon SES Mail Manager와 Proofpoint Email Protection 등이 있습니다.",
   "mail.setup.gatewayHost": "게이트웨이 MX 호스트",
   "mail.setup.heading.connect": "어떤 서비스에서 이메일을 호스팅하나요?",
   "mail.setup.heading.domain": "도메인 설정 및 메일함 할당",
@@ -1058,13 +1136,15 @@ export default {
   "mail.setup.hosted": "OWS에서 메일함 호스팅",
   "mail.setup.hostedHint": "메일함을 할당하고 수신 방식과 SMTP 발신 방식을 선택하세요.",
   "mail.setup.identity": "알림 발신자 승인",
-  "mail.setup.identityHint": "별도 SMTP 릴레이를 사용하는 경우 발신자 주소나 도메인을 인증하고 연결 정보를 받으세요. OWS 메일 서버를 사용하면 이 단계를 건너뛰세요.",
+  "mail.setup.identityHint":
+    "별도 SMTP 릴레이를 사용하는 경우 발신자 주소나 도메인을 인증하고 연결 정보를 받으세요. OWS 메일 서버를 사용하면 이 단계를 건너뛰세요.",
   "mail.setup.imapExample": "imap.example.com",
   "mail.setup.imapSettings": "IMAP 및 SMTP 설정",
   "mail.setup.ingress": "SMTP 리스너",
   "mail.setup.internal": "내부 메일만 수신",
   "mail.setup.internalActive": "내부 메일만 수신 중",
-  "mail.setup.internalHelp": "조직 멤버만 이 메일함으로 메일을 보낼 수 있습니다. SMTP 릴레이를 통한 발신은 계속 가능합니다.",
+  "mail.setup.internalHelp":
+    "조직 멤버만 이 메일함으로 메일을 보낼 수 있습니다. SMTP 릴레이를 통한 발신은 계속 가능합니다.",
   "mail.setup.internalHint": "MX를 변경할 필요가 없습니다. 발신 권한과 개별 예외 설정은 유지됩니다.",
   "mail.setup.internalTitle": "조직 기본값",
   "mail.setup.intro": "직원 메일함 또는 시스템 알림을 설정하세요.",
@@ -1103,7 +1183,8 @@ export default {
   "mail.setup.pending": "내부 메일 규칙 적용",
   "mail.setup.pickHint": "먼저 설정할 항목을 선택하세요. 여러 옵션을 함께 사용할 수 있습니다.",
   "mail.setup.pilot": "직원 계정 하나로 테스트",
-  "mail.setup.pilotHint": "직원 한 명에게 본인 메일함을 추가하고 메일을 보낸 후 답장을 확인하도록 요청하세요. 앱 비밀번호를 공유할 필요는 없습니다.",
+  "mail.setup.pilotHint":
+    "직원 한 명에게 본인 메일함을 추가하고 메일을 보낸 후 답장을 확인하도록 요청하세요. 앱 비밀번호를 공유할 필요는 없습니다.",
   "mail.setup.policy": "조직 액세스 확인",
   "mail.setup.publish": "추천 서버 저장",
   "mail.setup.ready": "준비됨",
@@ -1112,11 +1193,14 @@ export default {
   "mail.setup.register": "OAuth 애플리케이션을 등록하고 아래 리디렉션 URI를 추가하세요. 필요한 메일 권한을 부여하세요.",
   "mail.setup.relay": "SMTP 릴레이 사용",
   "mail.setup.relayDelivery": "SMTP 릴레이로 보내기",
-  "mail.setup.relayDeliveryHint": "다른 곳에서 메일을 받는 도메인에만 사용하세요. 웹메일은 로컬 받은편지함에 사본을 남기지 않고 릴레이를 통해 발송합니다.",
+  "mail.setup.relayDeliveryHint":
+    "다른 곳에서 메일을 받는 도메인에만 사용하세요. 웹메일은 로컬 받은편지함에 사본을 남기지 않고 릴레이를 통해 발송합니다.",
   "mail.setup.relayDns": "현재 MX, SPF 및 DMARC 레코드를 확인하세요. 릴레이 제공업체에 서명과 역방향 DNS를 확인하세요.",
-  "mail.setup.relayHelp": "릴레이가 직원을 대신해 메일을 보냅니다. From 주소가 직원 주소여도 수신자에게 ‘via’와 제공업체 도메인이 표시될 수 있습니다. 제공업체에 도메인 서명(DKIM)과 반송 주소(MAIL FROM)를 확인하세요.",
+  "mail.setup.relayHelp":
+    "릴레이가 직원을 대신해 메일을 보냅니다. From 주소가 직원 주소여도 수신자에게 ‘via’와 제공업체 도메인이 표시될 수 있습니다. 제공업체에 도메인 서명(DKIM)과 반송 주소(MAIL FROM)를 확인하세요.",
   "mail.setup.relayRecords": "변경하기 전에 이 예시를 제공업체의 레코드와 비교하세요.",
-  "mail.setup.relayTest": "이 테스트는 항상 릴레이를 사용합니다. 도메인 라우팅을 확인하려면 직원 메일함에서 메일을 보내세요.",
+  "mail.setup.relayTest":
+    "이 테스트는 항상 릴레이를 사용합니다. 도메인 라우팅을 확인하려면 직원 메일함에서 메일을 보내세요.",
   "mail.setup.remove": "추천 삭제",
   "mail.setup.removed": "추천을 삭제했습니다. 연결된 계정은 변경되지 않습니다.",
   "mail.setup.replace": "저장하면 {name}의 추천 설정이 대체됩니다. 연결된 메일함의 설정은 유지됩니다.",
@@ -1127,12 +1211,15 @@ export default {
   "mail.setup.route.smtp": "SMTP 릴레이",
   "mail.setup.saveTest": "저장 후 연결 테스트",
   "mail.setup.scan": "검사 서비스 연결",
-  "mail.setup.scanHelp": "OWS가 사용 중인 서비스에 수신 메일 검사를 요청합니다. Rspamd는 스팸을, ClamAV는 멀웨어를 검사합니다.",
+  "mail.setup.scanHelp":
+    "OWS가 사용 중인 서비스에 수신 메일 검사를 요청합니다. Rspamd는 스팸을, ClamAV는 멀웨어를 검사합니다.",
   "mail.setup.scanHint": "비공개 네트워크를 통해 검사 서비스를 연결하세요.",
   "mail.setup.scannerConfig": "고급 설정 · 검사 서비스 구성",
   "mail.setup.sender": "발신자 및 경로 선택",
-  "mail.setup.senderHint": "‘워크스페이스 메일’에서 OWS 서버 또는 별도 SMTP 릴레이를 선택하고 발신자 이름과 주소를 설정하세요. 직원 메일 전송 설정은 변경되지 않습니다.",
-  "mail.setup.sendTest": "‘워크스페이스 메일’에서 직접 관리하는 주소로 테스트 메일을 보내고 수신 여부를 확인하세요. 이 페이지를 새로고침해 발신자 상태를 확인하세요.",
+  "mail.setup.senderHint":
+    "‘워크스페이스 메일’에서 OWS 서버 또는 별도 SMTP 릴레이를 선택하고 발신자 이름과 주소를 설정하세요. 직원 메일 전송 설정은 변경되지 않습니다.",
+  "mail.setup.sendTest":
+    "‘워크스페이스 메일’에서 직접 관리하는 주소로 테스트 메일을 보내고 수신 여부를 확인하세요. 이 페이지를 새로고침해 발신자 상태를 확인하세요.",
   "mail.setup.smtp": "SMTP 설정",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "SMTP 호스트",
@@ -1156,16 +1243,19 @@ export default {
   "mail.setup.testHint": "직접 확인할 수 있는 주소로 메일 한 통을 보내세요.",
   "mail.setup.testSender": "알림 테스트",
   "mail.setup.title": "메일 설정 가이드",
-  "mail.setup.txt": "도메인에서 가져온 TXT 레코드를 루트 도메인에 추가하세요. 메일 라우팅이 준비될 때까지 MX를 변경하지 마세요.",
+  "mail.setup.txt":
+    "도메인에서 가져온 TXT 레코드를 루트 도메인에 추가하세요. 메일 라우팅이 준비될 때까지 MX를 변경하지 마세요.",
   "mail.setup.unsaved": "다른 단계로 이동하기 전에 변경사항을 저장하거나 삭제하세요.",
   "mail.setup.verify": "도메인 인증",
   "mail.setup.verifyDomain": "도메인 소유권 증명",
-  "mail.setup.verifyHint": "인증하기 전에 도메인 소유권을 확인하세요. 배포 관리자는 DNS 조회 없이 인증할 수 있습니다. 도메인은 조직 멤버 여부 확인에도 사용될 수 있습니다.",
+  "mail.setup.verifyHint":
+    "인증하기 전에 도메인 소유권을 확인하세요. 배포 관리자는 DNS 조회 없이 인증할 수 있습니다. 도메인은 조직 멤버 여부 확인에도 사용될 수 있습니다.",
   "mail.setup.virus": "멀웨어 검사",
   "mail.setup.work": "내 직장 메일함 연결",
   "mail.setup.workHint": "조직 추천 · {host}",
   "mail.setup.zoho": "Zoho Mail",
-  "mail.signature.help": "웹메일은 {mailbox}에서 보내는 새 메일, 답장, 전달 메일에 이 텍스트를 추가합니다. 서명을 삭제하려면 입력란을 비우세요.",
+  "mail.signature.help":
+    "웹메일은 {mailbox}에서 보내는 새 메일, 답장, 전달 메일에 이 텍스트를 추가합니다. 서명을 삭제하려면 입력란을 비우세요.",
   "mail.signature.missing": "서명 없이 임시보관 메일을 열었습니다. {reason}",
   "mail.signature.text": "서명 텍스트",
   "mail.signature.title": "서명",
@@ -1176,7 +1266,8 @@ export default {
   "mail.sync.onDemand": "필요할 때",
   "mail.sync.onDemandHint": "메일이 열려 있을 때만 새 메일을 확인합니다. 백그라운드 알림과 캐시는 꺼집니다.",
   "mail.sync.smart": "스마트 동기화",
-  "mail.sync.smartHint": "최근 요약과 열어본 메일만 임시로 캐시됩니다. 이전 메일도 검색할 수 있습니다. 첨부파일은 캐시되지 않습니다.",
+  "mail.sync.smartHint":
+    "최근 요약과 열어본 메일만 임시로 캐시됩니다. 이전 메일도 검색할 수 있습니다. 첨부파일은 캐시되지 않습니다.",
   "mail.sync.window": "최근 메일 캐시",
   "mail.undo.help": "이 시간만큼 기다린 후 메일을 전송합니다.",
   "mail.undo.inherit": "조직 설정 따르기({seconds}초)",
@@ -1185,7 +1276,8 @@ export default {
   "mail.undo.seconds": "{seconds}초",
   "mail.undo.sessionChanged": "워크스페이스 또는 계정이 변경되었습니다. 이 설정을 수정하려면 메일을 새로고침하세요.",
   "mail.undo.title": "보내기 취소",
-  "mail.vacation.filter": "사용 중인 메일 필터가 전송을 제어합니다. 부재중 자동응답을 수정하기 전에 해당 규칙을 변경하세요.",
+  "mail.vacation.filter":
+    "사용 중인 메일 필터가 전송을 제어합니다. 부재중 자동응답을 수정하기 전에 해당 규칙을 변경하세요.",
   "mail.vacation.first": "시작일(선택사항)",
   "mail.vacation.last": "종료일(선택사항)",
   "mail.vacation.message": "메시지",
@@ -1254,7 +1346,8 @@ export default {
   "mail.web.newMail": "새 메일이 도착했습니다.",
   "mail.web.noMailbox": "아직 메일함이 없습니다",
   "mail.web.noMailboxConnect": "Gmail, Microsoft 365 또는 다른 메일 서비스에서 사용 중인 메일함을 추가하세요.",
-  "mail.web.noMailboxHint": "관리자가 관리 › 앱 › 메일에서 메일함을 할당하거나 공유 메일함에 회원님을 추가할 수 있습니다.",
+  "mail.web.noMailboxHint":
+    "관리자가 관리 › 앱 › 메일에서 메일함을 할당하거나 공유 메일함에 회원님을 추가할 수 있습니다.",
   "mail.web.noRecipients": "받는사람 없음",
   "mail.web.noSubject": "(제목 없음)",
   "mail.web.nothingFound": "검색 조건과 일치하는 메일이 없습니다.",
@@ -1267,7 +1360,8 @@ export default {
   "mail.web.receivedAt": "받은 시간: {time}",
   "mail.web.reconnect": "다시 연결",
   "mail.web.reconnectNeeded": "다시 연결",
-  "mail.web.reconnectSays": "{address}을(를) 다시 연결해야 합니다. 제공업체에서 더 이상 기존 로그인 정보 또는 비밀번호를 허용하지 않습니다.",
+  "mail.web.reconnectSays":
+    "{address}을(를) 다시 연결해야 합니다. 제공업체에서 더 이상 기존 로그인 정보 또는 비밀번호를 허용하지 않습니다.",
   "mail.web.refresh": "새로고침",
   "mail.web.removeConfirm": "웹메일에서 {address}을(를) 삭제하시겠습니까? 메일은 원래 위치에 그대로 남습니다.",
   "mail.web.reply": "답장",
@@ -1292,7 +1386,8 @@ export default {
   "mail.web.sharedRead": "공유: 읽기 가능",
   "mail.web.sharedSend": "공유: 읽기 및 이 주소로 보내기 가능",
   "mail.web.spamCount": "스팸 메일 {count}개",
-  "mail.web.spamNote": "스팸으로 표시되었거나 차단된 발신자가 보낸 메일은 받은편지함으로 다시 옮길 때까지 여기에 보관됩니다.",
+  "mail.web.spamNote":
+    "스팸으로 표시되었거나 차단된 발신자가 보낸 메일은 받은편지함으로 다시 옮길 때까지 여기에 보관됩니다.",
   "mail.web.star": "메일에 별표 표시",
   "mail.web.starred": "별표 표시됨",
   "mail.web.subject": "제목",
@@ -1328,5 +1423,5 @@ export default {
   "mail.writing.tooLong": "교정할 수 있는 전체 초안 길이는 최대 {count, number}자입니다.",
   "mail.writing.unavailable": "메일 쓰기 도우미를 사용할 수 없습니다.",
   "mail.writing.unchanged": "수정 제안 없음",
-  "mail.writing.working": "작성 중…"
+  "mail.writing.working": "작성 중…",
 };

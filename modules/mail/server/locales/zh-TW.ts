@@ -1,5 +1,6 @@
 export default {
-  "mail.accounts.application": "貴組織尚未設定 {provider} 的應用程式。管理員可在「管理控制台 › 應用程式 › 郵件」中設定。",
+  "mail.accounts.application":
+    "貴組織尚未設定 {provider} 的應用程式。管理員可在「管理控制台 › 應用程式 › 郵件」中設定。",
   "mail.accounts.disabled": "貴組織的管理員已停用外部郵件帳戶。",
   "mail.accounts.imap": "貴組織尚未允許任何 IMAP 伺服器。管理員可在「管理控制台 › 應用程式 › 郵件」中指定。",
   "mail.accounts.providerDisabled": "貴組織不允許在這裡連結信箱。",
@@ -7,7 +8,8 @@ export default {
   "mail.delivery.gmail": "Gmail 接收郵件後，不會回報後續的處理結果。",
   "mail.delivery.imap": "SMTP 只會確認伺服器已接收郵件，不會回報後續處理結果。",
   "mail.delivery.microsoft": "Microsoft Graph 接收郵件後，不會回報後續的處理結果。",
-  "mail.delivery.missingRecord": "工作區沒有這封郵件的傳送記錄。可能並非透過工作區寄出，或已超過組織的傳送記錄保留期限。",
+  "mail.delivery.missingRecord":
+    "工作區沒有這封郵件的傳送記錄。可能並非透過工作區寄出，或已超過組織的傳送記錄保留期限。",
   "mail.gateway.connected": "已連線至 {host}:{port} ({security})。",
   "mail.gateway.failed": "無法與設定的閘道建立 SMTP 連線。",
   "mail.gateway.hostedOnly": "請選擇由此機構郵件伺服器代管的網域。",
@@ -23,7 +25,8 @@ export default {
   "mail.outbound.problem.notReady": "原生郵件伺服器回報尚未就緒。",
   "mail.outbound.problem.protocol": "請使用 unix://、HTTP 或 HTTPS 連線至原生郵件伺服器。",
   "mail.outbound.problem.remote": "請透過 HTTPS 或 unix:// 通訊端連線至其他機器上的執行個體。",
-  "mail.outbound.problem.socket": "unix:// 原生郵件伺服器位址必須指定通訊端的絕對路徑，例如 unix:///var/run/open-workspace-mail.sock。",
+  "mail.outbound.problem.socket":
+    "unix:// 原生郵件伺服器位址必須指定通訊端的絕對路徑，例如 unix:///var/run/open-workspace-mail.sock。",
   "mail.outbound.problem.space": "原生郵件伺服器位址 不能包含空白字元。",
   "mail.outbound.problem.syntax": "原生郵件伺服器位址 無效。",
   "mail.outbound.problem.unset": "尚未設定郵件伺服器位址。管理員可在「管理 › 應用程式 › 郵件」中設定。",
@@ -34,7 +37,8 @@ export default {
   "mail.welcome.people": "尋找同事",
   "mail.welcome.phone": "在手機上開啟工作區",
   "mail.welcome.subject": "歡迎來到你的 Open Workspace",
-  "mail.welcome.work": "管理員連接模型後，開啟「代理程式」即可請我閱讀你上傳的檔案、安排本週行程，或草擬邀請團隊的訊息。",
+  "mail.welcome.work":
+    "管理員連接模型後，開啟「代理程式」即可請我閱讀你上傳的檔案、安排本週行程，或草擬邀請團隊的訊息。",
   "mail.refusal.notConnected": "你尚未連結信箱 {address}。",
   "mail.refusal.gmailShared": "Gmail 不會列出與你共用的信箱。請直接輸入該信箱的地址。",
   "mail.refusal.mailbox": "你無權使用信箱 {address}。",

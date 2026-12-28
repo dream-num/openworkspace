@@ -14,9 +14,14 @@ interface Lease {
   atomic(start: string, text: string, values: (string | string[] | null)[]): Promise<string>;
   close(): Promise<string>;
 }
-interface Transport { pgLease(): Lease }
+interface Transport {
+  pgLease(): Lease;
+}
 type Parse = (text: string) => unknown;
-interface Settings { connectionString: string; types: { getTypeParser(oid: number): Parse } }
+interface Settings {
+  connectionString: string;
+  types: { getTypeParser(oid: number): Parse };
+}
 
 const require = createRequire(import.meta.url);
 const { prepareValue } = require("pg/lib/utils") as { prepareValue(value: unknown): string | Buffer | null };
@@ -24,7 +29,7 @@ const { prepareValue } = require("pg/lib/utils") as { prepareValue(value: unknow
 function parameter(value: unknown): string | string[] | null {
   // Let the native worker encode text vectors in a single pass. Other pg
   // types, including mixed arrays and binary parameters, keep pg semantics.
-  if (Array.isArray(value) && value.every(entry => typeof entry === "string")) return value;
+  if (Array.isArray(value) && value.every((entry) => typeof entry === "string")) return value;
   if (typeof value === "string" || value === null) return value;
   const text = prepareValue(value);
   return Buffer.isBuffer(text) ? "\\x" + text.toString("hex") : text;
@@ -41,7 +46,8 @@ function unpack(text: string, types: Settings["types"]) {
     const width = Number(fields[at++]);
     const command = fields[at++].split(" ", 1)[0];
     const affected = fields[at++];
-    const keys: string[] = [], parsers: (Parse | undefined)[] = [];
+    const keys: string[] = [],
+      parsers: (Parse | undefined)[] = [];
     for (let i = 0; i < width; i++) {
       keys.push(fields[at++]);
       const oid = Number(fields[at++]);
@@ -82,37 +88,49 @@ export function transportClient(binding: Transport, prepared: boolean) {
       super();
       this.options = options;
     }
-    isConnected() { return this._queryable; }
-    connect(done: (error?: Error) => void) {
-      this.tail = this.lease.open(this.options.connectionString).then(() => {
-        transportCounts.opened++;
-        this._queryable = true;
-        done();
-      }, error => done(failure(error)));
+    isConnected() {
+      return this._queryable;
     }
-    query(sql: string, values?: unknown[], done?: (error?: Error, result?: unknown) => void) {
+    connect(complete: (error?: Error) => void) {
+      this.tail = this.lease.open(this.options.connectionString).then(
+        () => {
+          transportCounts.opened++;
+          this._queryable = true;
+          complete();
+        },
+        (error) => complete(failure(error)),
+      );
+    }
+    query(sql: string, values?: unknown[], complete?: (error?: Error, result?: unknown) => void) {
       // A transaction can issue concurrent promises. A mutex alone cannot
       // preserve submission order when libuv runs tasks on different threads.
-      const result = this.tail.then(async () => {
-        if (!this._queryable) throw new Error("08006");
-        if (typeof sql !== "string") throw new Error("0A000");
-        transportCounts.statements++;
-        transportCounts.parameters += values?.length ?? 0;
-        if (sql === "COMMIT") transportCounts.commits++;
-        return unpack(await this.lease.execute(sql, values?.map(parameter) ?? [], prepared), this.options.types);
-      }).catch(error => {
-        const reason = failure(error);
-        if (reason.code.startsWith("08")) this._queryable = false;
-        throw reason;
-      });
-      this.tail = result.then(() => {}, () => {});
-      if (done) void result.then(rows => done(undefined, rows), done);
+      const result = this.tail
+        .then(async () => {
+          if (!this._queryable) throw new Error("08006");
+          if (typeof sql !== "string") throw new Error("0A000");
+          transportCounts.statements++;
+          transportCounts.parameters += values?.length ?? 0;
+          if (sql === "COMMIT") transportCounts.commits++;
+          return unpack(await this.lease.execute(sql, values?.map(parameter) ?? [], prepared), this.options.types);
+        })
+        .catch((error) => {
+          const reason = failure(error);
+          if (reason.code.startsWith("08")) this._queryable = false;
+          throw reason;
+        });
+      this.tail = result.then(
+        () => {},
+        () => {},
+      );
+      if (complete) void result.then((rows) => complete(undefined, rows), complete);
       return result;
     }
     async nativeBatch(locks: string, text: string, values: unknown[]) {
       await this.tail;
       const start = `BEGIN ISOLATION LEVEL READ COMMITTED; ${locks} WHERE current_setting('transaction_read_only') = 'off'`;
-      const packed = await this.lease.atomic(start, text, values.map(parameter)).catch(error => { throw failure(error); });
+      const packed = await this.lease.atomic(start, text, values.map(parameter)).catch((error) => {
+        throw failure(error);
+      });
       transportCounts.atomic++;
       transportCounts.commits++;
       transportCounts.statements += 3;
@@ -122,7 +140,9 @@ export function transportClient(binding: Transport, prepared: boolean) {
     }
     async nativeFinish(sql: string, values: unknown[]) {
       await this.tail;
-      const packed = await this.lease.finish(sql, values.map(parameter)).catch(error => { throw failure(error); });
+      const packed = await this.lease.finish(sql, values.map(parameter)).catch((error) => {
+        throw failure(error);
+      });
       transportCounts.projected++;
       transportCounts.commits++;
       transportCounts.statements += 2;
@@ -132,11 +152,13 @@ export function transportClient(binding: Transport, prepared: boolean) {
     }
     end(done?: () => void) {
       this._ending = true;
-      return this.tail.then(() => this.lease.close()).finally(() => {
-        this._queryable = false;
-        this.emit("end");
-        done?.();
-      });
+      return this.tail
+        .then(() => this.lease.close())
+        .finally(() => {
+          this._queryable = false;
+          this.emit("end");
+          done?.();
+        });
     }
   };
 }
@@ -177,8 +199,11 @@ if (path) {
     constructor(options?: pg.PoolConfig) {
       // pg-pool passes its settings to the client constructor even though
       // the declaration only describes the built-in no-argument constructor.
-      super(options?.types && options.connectionString
-        ? { ...options, Client: Client as unknown as pg.PoolConfig["Client"] } : options);
+      super(
+        options?.types && options.connectionString
+          ? { ...options, Client: Client as unknown as pg.PoolConfig["Client"] }
+          : options,
+      );
     }
   };
 }

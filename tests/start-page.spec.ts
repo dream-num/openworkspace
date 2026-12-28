@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
 import { call, closeAccounts, PAGE, prepareAccounts, visit } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * HP1: Configurable workspace start page (HOME-001 to HOME-004, acceptance scenarios 33–37):
@@ -24,7 +24,9 @@ test("the launcher gives Workbench the entire first row for a member without Adm
     await expect(workbench.locator(":scope > svg")).toHaveCount(0);
     await expect(workbench).toHaveCSS("justify-content", "center");
     await expect(workbench).toBeInViewport({ ratio: 1 });
-    expect(await workbench.evaluate(link => link.clientWidth / link.parentElement!.clientWidth)).toBeGreaterThan(0.97);
+    expect(await workbench.evaluate((link) => link.clientWidth / link.parentElement!.clientWidth)).toBeGreaterThan(
+      0.97,
+    );
     await info.attach("launcher-member", { body: await shortcuts.screenshot(), contentType: "image/png" });
   } finally {
     await closeAccounts(pages);
@@ -83,7 +85,8 @@ test("HP1 Admin Start page, Settings personal choice, root landing, and deep-lin
     // Add per-group override for Sales -> Mail.
     const selectGroup = hedy.getByLabel("Select a group");
     await expect(hedy.getByRole("button", { name: "Add group override" })).toBeDisabled();
-    if (await selectGroup.evaluate(node => node instanceof HTMLSelectElement)) await selectGroup.selectOption(groupId);
+    if (await selectGroup.evaluate((node) => node instanceof HTMLSelectElement))
+      await selectGroup.selectOption(groupId);
     else {
       await selectGroup.fill(groupName);
       await hedy.getByRole("option").filter({ hasText: groupName }).click();
@@ -139,7 +142,9 @@ test("HP1 Admin Start page, Settings personal choice, root landing, and deep-lin
     await expect(ada).toHaveURL(/#\/chat$/);
   } finally {
     // Restore clean workspace defaults so later tests are unaffected.
-    await call(hedy, "workspace.startpage.set", { scope: "organization", target: null, personalAllowed: true }).catch(() => {});
+    await call(hedy, "workspace.startpage.set", { scope: "organization", target: null, personalAllowed: true }).catch(
+      () => {},
+    );
     if (groupId) {
       await call(hedy, "workspace.startpage.set", { scope: "group", groupId, target: null }).catch(() => {});
       await call(hedy, "organization.group.delete", { id: groupId }).catch(() => {});

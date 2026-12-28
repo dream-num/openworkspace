@@ -4,7 +4,8 @@ export default {
   "drive.approvals.category": "دستهٔ کسب‌وکار",
   "drive.approvals.unclassified": "دسته‌بندی‌نشده",
   "drive.approvals.categoryLabel": "دستهٔ کسب‌وکار · {name}",
-  "drive.approvals.categoriesUnavailable": "بارگیری دسته‌ها ممکن نشد. همچنان می‌توانید بدون انتخاب دسته درخواست تأیید دهید.",
+  "drive.approvals.categoriesUnavailable":
+    "بارگیری دسته‌ها ممکن نشد. همچنان می‌توانید بدون انتخاب دسته درخواست تأیید دهید.",
   "drive.review.fitContent": "تناسب با محتوا",
   "drive.review.nextSlide": "اسلاید بعدی",
   "drive.review.previousSlide": "اسلاید قبلی",
@@ -42,7 +43,8 @@ export default {
   "drive.setup.samplesCreate": "ایجاد فایل‌های نمونه",
   "drive.setup.samplesCreating": "در حال ایجاد فایل‌ها…",
   "drive.setup.sampleGuide": "سند راهنمای شروع",
-  "drive.setup.sampleSnapshot": "این فهرست بررسی تصویری از یک لحظه است. سرور هنگام ذخیره به‌روزرسانی نمی‌تواند مشخص کند چه کسانی به آن دسترسی دیدن دارند.",
+  "drive.setup.sampleSnapshot":
+    "این فهرست بررسی تصویری از یک لحظه است. سرور هنگام ذخیره به‌روزرسانی نمی‌تواند مشخص کند چه کسانی به آن دسترسی دیدن دارند.",
   "drive.setup.samplePaused": "به‌روزرسانی خودکار این فهرست بررسی موقتاً متوقف است.",
   "drive.setup.sampleAdminSteps": "مشاهده مراحل فعلی در پنل مدیریت",
   "drive.setup.sampleChecklist": "برگه فهرست بررسی راه‌اندازی",
@@ -69,7 +71,8 @@ export default {
   "drive.adminFiles.choosePerson": "انتخاب فرد",
   "drive.adminFiles.created": "تاریخ ایجاد",
   "drive.adminFiles.details": "درباره فایل",
-  "drive.adminFiles.detailsLead": "اطلاعات فایل و افراد دارای دسترسی را اینجا می‌بینید. محتوای فایل نمایش داده نمی‌شود و مدیریت فایل به شما دسترسی به آن نمی‌دهد.",
+  "drive.adminFiles.detailsLead":
+    "اطلاعات فایل و افراد دارای دسترسی را اینجا می‌بینید. محتوای فایل نمایش داده نمی‌شود و مدیریت فایل به شما دسترسی به آن نمی‌دهد.",
   "drive.adminFiles.everyone": "همه افراد سازمان",
   "drive.adminFiles.excludedBy.drive": "در درایو مشترک مجاز نیست",
   "drive.adminFiles.excludedBy.folder": "در پوشه مجاز نیست",
@@ -81,7 +84,8 @@ export default {
   "drive.adminFiles.from.policy": "خط‌مشی سازمان شما",
   "drive.adminFiles.fromFolder": "پوشه بالادستی",
   "drive.adminFiles.inTrash": "در زباله‌دان",
-  "drive.adminFiles.lead": "هر فایل، پوشه یا درایو مشترکی در سازمان را صرف‌نظر از مالک آن پیدا کنید. بدون باز کردن مورد می‌توانید افراد دارای دسترسی و تنظیمات را ببینید، تنظیمات را تغییر دهید و قفل کنید، دسترسی افراد را بردارید و مالکیت را منتقل کنید. مشاهده‌ها و تغییرات شما در گزارش ممیزی ثبت می‌شوند.",
+  "drive.adminFiles.lead":
+    "هر فایل، پوشه یا درایو مشترکی در سازمان را صرف‌نظر از مالک آن پیدا کنید. بدون باز کردن مورد می‌توانید افراد دارای دسترسی و تنظیمات را ببینید، تنظیمات را تغییر دهید و قفل کنید، دسترسی افراد را بردارید و مالکیت را منتقل کنید. مشاهده‌ها و تغییرات شما در گزارش ممیزی ثبت می‌شوند.",
   "drive.adminFiles.location": "مکان",
   "drive.adminFiles.lock": "قفل کردن",
   "drive.adminFiles.lockName": "قفل کردن «{setting}»",
@@ -118,7 +122,8 @@ export default {
   "drive.adminFiles.top": "در بالاترین سطح فایل‌های مالک",
   "drive.adminFiles.transfer": "انتقال مالکیت",
   "drive.adminFiles.transferButton": "انتقال",
-  "drive.adminFiles.transferLead": "برای فایلی که مالک آن رفته یا در دسترس نیست. فایل به مالک جدید منتقل می‌شود و مالک قبلی تا زمانی که عضو سازمان است می‌تواند آن را ویرایش کند. مالکیت موارد داخل پوشه تغییری نمی‌کند.",
+  "drive.adminFiles.transferLead":
+    "برای فایلی که مالک آن رفته یا در دسترس نیست. فایل به مالک جدید منتقل می‌شود و مالک قبلی تا زمانی که عضو سازمان است می‌تواند آن را ویرایش کند. مالکیت موارد داخل پوشه تغییری نمی‌کند.",
   "drive.adminFiles.type": "نوع",
   "drive.adminFiles.unlock": "باز کردن قفل",
   "drive.adminFiles.value": "مجاز برای",
@@ -160,7 +165,8 @@ export default {
   "drive.filterDrivesByName": "فیلتر بر اساس نام",
   "drive.fileUpload": "بارگذاری فایل",
   "drive.fileUploaded": "فایل بارگذاری شد",
-  "drive.filesAreStoredInThisBrowser": "فایل‌ها در این مرورگر ذخیره می‌شوند. محدودیت فضا را مرورگر برای این سایت تعیین می‌کند.",
+  "drive.filesAreStoredInThisBrowser":
+    "فایل‌ها در این مرورگر ذخیره می‌شوند. محدودیت فضا را مرورگر برای این سایت تعیین می‌کند.",
   "drive.filesOthersShareAppearHere": "فایل‌ها و پوشه‌هایی که دیگران با شما هم‌رسانی می‌کنند اینجا ظاهر می‌شوند.",
   "drive.filesUploaded": "{count, number} فایل بارگذاری شد",
   "drive.folder": "پوشه",
@@ -174,7 +180,8 @@ export default {
   "drive.help": "راهنما",
   "drive.itemsDeletedForever": "{count, number} مورد برای همیشه حذف شد",
   "drive.itemsMoved": "{count, number} مورد منتقل شد",
-  "drive.itemsMovedToTheTrashAppear": "موارد منتقل‌شده به حذف‌شده‌ها تا زمانی که آن‌ها را برای همیشه حذف کنید اینجا نمایش داده می‌شوند.",
+  "drive.itemsMovedToTheTrashAppear":
+    "موارد منتقل‌شده به حذف‌شده‌ها تا زمانی که آن‌ها را برای همیشه حذف کنید اینجا نمایش داده می‌شوند.",
   "drive.itemsMovedToTrash": "{count, number} مورد به حذف‌شده‌ها منتقل شد",
   "drive.itemsRestored": "{count, number} مورد بازیابی شد",
   "drive.itemsStayInTheTrashUntil": "موارد تا هنگام حذف همیشگی در حذف‌شده‌ها باقی می‌مانند.",
@@ -238,21 +245,24 @@ export default {
   "drive.settings": "تنظیمات",
   "drive.share": "هم‌رسانی",
   "drive.askAccess.title": "درخواست دسترسی",
-  "drive.askAccess.hint": "اگر این فایل با شما به اشتراک گذاشته نشده، می‌توانید از افراد دارای مجوز اشتراک‌گذاری درخواست کنید.",
+  "drive.askAccess.hint":
+    "اگر این فایل با شما به اشتراک گذاشته نشده، می‌توانید از افراد دارای مجوز اشتراک‌گذاری درخواست کنید.",
   "drive.askAccess.role": "دسترسی",
   "drive.askAccess.role.viewer": "مشاهده",
   "drive.askAccess.role.commenter": "نظر دادن",
   "drive.askAccess.role.editor": "ویرایش",
   "drive.askAccess.message": "پیام (اختیاری)",
   "drive.askAccess.ask": "درخواست دسترسی",
-  "drive.askAccess.asked": "درخواست ارسال شد. وقتی فرد دارای مجوز اشتراک‌گذاری فایل تصمیم بگیرد، به شما اطلاع داده می‌شود.",
+  "drive.askAccess.asked":
+    "درخواست ارسال شد. وقتی فرد دارای مجوز اشتراک‌گذاری فایل تصمیم بگیرد، به شما اطلاع داده می‌شود.",
   "drive.askAccess.follow": "مشاهدهٔ درخواست",
   "drive.askAccess.quorumProgress": "تأییدشده توسط {approved} نفر از {required} تأییدکننده",
   "drive.askAccess.approvedBy": "تأییدکننده",
   "drive.askAccess.nothing": "اینجا فایلی برای درخواست دسترسی وجود ندارد.",
   "drive.askAccess.already": "شما از قبل دسترسی دارید. برای باز کردن فایل صفحه را دوباره بارگیری کنید.",
   "drive.askAccess.failed": "ارسال درخواست ممکن نشد. دوباره تلاش کنید.",
-  "drive.sharingNeedsTheServer": "اشتراک‌گذاری به سرور فضای کاری نیاز دارد. فقط شما به فایل‌های ذخیره‌شده در این مرورگر دسترسی دارید.",
+  "drive.sharingNeedsTheServer":
+    "اشتراک‌گذاری به سرور فضای کاری نیاز دارد. فقط شما به فایل‌های ذخیره‌شده در این مرورگر دسترسی دارید.",
   "drive.notificationSettings": "تنظیمات اعلان",
   "drive.notificationSettingsSaved": "تنظیمات اعلان ذخیره شد",
   "drive.someoneElse": "فردی دیگر",
@@ -323,7 +333,8 @@ export default {
   "drive.protected": "محافظت‌شده، فقط در مرورگر تأییدشده باز می‌شود",
   "drive.askForThisBrowser": "درخواست باز کردن در این مرورگر",
   "drive.protected.title": "فایل‌های محافظت‌شده",
-  "drive.protected.lead": "محتوای درایو مشترک، پوشه یا فایل محافظت‌شده فقط در مرورگرهایی باز می‌شود که تأییدکننده مجاز دانسته است. کلید امنیتی یا قفل دستگاه هر از گاهی دوباره بررسی می‌شود. برنامه‌ها، عامل‌ها و خط فرمان به محتوا دسترسی ندارند، اما نام‌ها در فهرست‌ها باقی می‌مانند.",
+  "drive.protected.lead":
+    "محتوای درایو مشترک، پوشه یا فایل محافظت‌شده فقط در مرورگرهایی باز می‌شود که تأییدکننده مجاز دانسته است. کلید امنیتی یا قفل دستگاه هر از گاهی دوباره بررسی می‌شود. برنامه‌ها، عامل‌ها و خط فرمان به محتوا دسترسی ندارند، اما نام‌ها در فهرست‌ها باقی می‌مانند.",
   "drive.protected.places": "مکان‌های محافظت‌شده",
   "drive.protected.place": "درایو مشترک، پوشه یا صفحه‌گسترده",
   "drive.protected.choose": "انتخاب…",
@@ -389,7 +400,8 @@ export default {
   "drive.labels.fieldType.date": "تاریخ",
   "drive.labels.fieldType.boolean": "بله / خیر",
   "drive.labels.admin.title": "برچسب‌های دسته‌بندی",
-  "drive.labels.admin.lead": "برچسب‌های سازمان و فیلدهایی با نوع مشخص تعریف کنید تا اعضا آن‌ها را به فایل‌های درایو اضافه و بر اساس آن‌ها فیلتر کنند.",
+  "drive.labels.admin.lead":
+    "برچسب‌های سازمان و فیلدهایی با نوع مشخص تعریف کنید تا اعضا آن‌ها را به فایل‌های درایو اضافه و بر اساس آن‌ها فیلتر کنند.",
   "drive.labels.admin.createHeading": "برچسب دسته‌بندی جدید",
   "drive.labels.admin.editHeading": "ویرایش برچسب دسته‌بندی",
   "drive.labels.admin.name": "نام برچسب",
@@ -457,7 +469,8 @@ export default {
   "drive.space.title": "فضای ذخیره‌سازی",
   "drive.space.loading": "در حال بررسی فضای اشغال‌شده توسط فایل…",
   "drive.space.used": "این فایل {size} فضا اشغال می‌کند.",
-  "drive.space.usedWithUnused": "این فایل {size} فضا اشغال می‌کند که {unused} آن مربوط به تصاویری است که فقط در نسخه‌های قبلی استفاده می‌شوند.",
+  "drive.space.usedWithUnused":
+    "این فایل {size} فضا اشغال می‌کند که {unused} آن مربوط به تصاویری است که فقط در نسخه‌های قبلی استفاده می‌شوند.",
   "drive.space.notJudged": "فعلاً تشخیص تصاویر در حال استفاده ممکن نیست، بنابراین فضایی آزاد نمی‌شود.",
   "drive.space.waiting": "موارد تازه‌افزوده‌شده به حجم {size} هنوز در فایل دیده نمی‌شوند و فعلاً حفظ می‌شوند.",
   "drive.space.free": "آزاد کردن فضا",
@@ -466,7 +479,8 @@ export default {
   "drive.space.nothing": "فضایی آزاد نشد چون فایل اکنون از همه تصاویر استفاده می‌کند.",
   "drive.space.confirmTitle": "{size} آزاد شود؟",
   "drive.space.confirmCurrent": "محتوای فعلی بدون تغییر باقی می‌ماند.",
-  "drive.space.confirmVersions": "این تصاویر در نسخه‌های قدیمی حذف‌شده نشان داده می‌شوند، حتی اگر نسخه‌ای را بازیابی کنید، حذف را برگردانید یا تصویری را که قبلاً بریده‌اید جای‌گذاری کنید.",
+  "drive.space.confirmVersions":
+    "این تصاویر در نسخه‌های قدیمی حذف‌شده نشان داده می‌شوند، حتی اگر نسخه‌ای را بازیابی کنید، حذف را برگردانید یا تصویری را که قبلاً بریده‌اید جای‌گذاری کنید.",
   "drive.space.confirmForGood": "این کار بازگشت‌پذیر نیست.",
   "drive.approvals.heading": "تأییدها و سابقه نسخه‌ها",
   "drive.approvals.requestAction": "درخواست تأیید",
@@ -579,7 +593,8 @@ export default {
   "drive.teamDrives.governance.addApproverPlaceholder": "جستجوی افراد برای افزودن به تأییدکنندگان…",
   "drive.teamDrives.governance.removeApprover": "حذف {name} از تأییدکنندگان",
   "drive.teamDrives.governance.requiredApprovals": "تعداد تأییدهای لازم (N)",
-  "drive.teamDrives.governance.accessQuorumHint": "پس از تأیید {count, plural, other {# نفر مجاز و متمایز}} دسترسی داده می‌شود.",
+  "drive.teamDrives.governance.accessQuorumHint":
+    "پس از تأیید {count, plural, other {# نفر مجاز و متمایز}} دسترسی داده می‌شود.",
   "drive.teamDrives.governance.allowCrossDepartment": "اجازه درخواست دسترسی بین بخش‌ها",
   "drive.teamDrives.governance.allowCrossOrganization": "اجازه درخواست دسترسی بین سازمان‌ها",
   "drive.teamDrives.governance.crossOrgGuestsHint": "«اجازه به مهمانان سازمان» نیز باید فعال باشد.",
@@ -587,7 +602,8 @@ export default {
   "drive.teamDrives.governance.publishEnabled": "اجازه ارسال پیش‌نویس برای انتشار به اعضا",
   "drive.teamDrives.governance.publishApproverSource": "منبع تأییدکنندگان انتشار",
   "drive.teamDrives.governance.publishRequiredApprovals": "تعداد تأییدهای لازم برای انتشار (N)",
-  "drive.teamDrives.governance.publishQuorumHint": "پس از تأیید {count, plural, other {# نفر مجاز و متمایز}} فایل‌ها در این درایو مشترک منتشر می‌شوند.",
+  "drive.teamDrives.governance.publishQuorumHint":
+    "پس از تأیید {count, plural, other {# نفر مجاز و متمایز}} فایل‌ها در این درایو مشترک منتشر می‌شوند.",
   "drive.teamDrives.governance.defaultLabel": "برچسب دسته‌بندی پیش‌فرض",
   "drive.teamDrives.governance.defaultLabelNone": "هیچ‌کدام",
   "drive.teamDrives.governance.lockOnPublish": "قفل خودکار فایل‌های منتشرشده در حالت فقط‌خواندنی",
@@ -616,7 +632,8 @@ export default {
   "drive.aiDisclosure.containsAi": "حاوی محتوای تولیدشده با هوش مصنوعی",
   "drive.aiDisclosure.means": "این فایل حاوی فراداده C2PA یا GB 45438 درباره منشأ محتوای تولیدشده با هوش مصنوعی است.",
   "drive.preview.originalBadge": "{format} · اصلی · فقط‌خواندنی",
-  "drive.preview.originalTooltip": "این پیش‌نمایش فقط‌خواندنی فایل اصلی است. ویرایش یک کپی جدا برای همکاری می‌سازد و فایل اصلی بدون تغییر می‌ماند.",
+  "drive.preview.originalTooltip":
+    "این پیش‌نمایش فقط‌خواندنی فایل اصلی است. ویرایش یک کپی جدا برای همکاری می‌سازد و فایل اصلی بدون تغییر می‌ماند.",
   "drive.preview.edit": "ویرایش",
   "drive.preview.editWithApp": "ویرایش در {app}",
   "drive.preview.editOptions": "برنامه‌های ویرایش بیشتر",
@@ -627,7 +644,8 @@ export default {
   "drive.preview.openOriginal": "پیش‌نمایش نسخه اصلی (فقط‌خواندنی)",
   "drive.preview.editAsCopy": "ویرایش در {app} (ایجاد کپی)",
   "drive.copyDialog.title": "کپی قابل‌ویرایش ایجاد شود؟",
-  "drive.copyDialog.body": "فایل اصلی «{name}» بدون تغییر می‌ماند. یک کپی قابل ویرایش در {app} در برگه‌ای جدید باز می‌شود.",
+  "drive.copyDialog.body":
+    "فایل اصلی «{name}» بدون تغییر می‌ماند. یک کپی قابل ویرایش در {app} در برگه‌ای جدید باز می‌شود.",
   "drive.copyDialog.nameLabel": "نام کپی",
   "drive.copyDialog.appLabel": "باز کردن با",
   "drive.copyDialog.confirm": "ایجاد و ویرایش کپی",
@@ -708,14 +726,17 @@ export default {
   "drive.desk.sample.launch": "ارائهٔ عرضه",
   "drive.desk.sample.person": "می تان",
   "drive.desk.sample.report": "گزارش آزمون بار",
-  "drive.desk.sample.reportText": "پایدار در ۱٬۲۴۰ درخواست در ثانیه، ۱۸٪ بالاتر از نسخهٔ قبل.\nنتیجه\nطبق برنامه آمادهٔ عرضه است. در اوج بار ۸۱٪ اتصال‌ها در حال استفاده بودند.",
+  "drive.desk.sample.reportText":
+    "پایدار در ۱٬۲۴۰ درخواست در ثانیه، ۱۸٪ بالاتر از نسخهٔ قبل.\nنتیجه\nطبق برنامه آمادهٔ عرضه است. در اوج بار ۸۱٪ اتصال‌ها در حال استفاده بودند.",
   "drive.desk.sample.scope": "دامنهٔ انتشار",
-  "drive.desk.sample.scopeText": "این انتشار سه چیز دارد. بقیه به ژانویه می‌رود.\nآنچه وارد می‌شود\nپرداخت: هر سه روش پرداخت کار می‌کنند، فقط متن صفحهٔ بازپرداخت مانده است.\nصفحهٔ اصلی: عنوان نهایی شده، تصویر منتظر تیم طراحی است.\nحافظهٔ نهان آفلاین: در شبکهٔ ضعیف در ۱٫۱ ثانیه باز می‌شود، پیش‌تر ۴٫۲ بود.",
+  "drive.desk.sample.scopeText":
+    "این انتشار سه چیز دارد. بقیه به ژانویه می‌رود.\nآنچه وارد می‌شود\nپرداخت: هر سه روش پرداخت کار می‌کنند، فقط متن صفحهٔ بازپرداخت مانده است.\nصفحهٔ اصلی: عنوان نهایی شده، تصویر منتظر تیم طراحی است.\nحافظهٔ نهان آفلاین: در شبکهٔ ضعیف در ۱٫۱ ثانیه باز می‌شود، پیش‌تر ۴٫۲ بود.",
   "drive.desk.sample.suppliers": "تأمین‌کنندگان",
   "drive.desk.sample.walk": "مرور گام‌به‌گام صفحهٔ اصلی",
   "drive.desk.star": "ستاره‌دار کردن «{name}»",
   "drive.desk.unstar": "برداشتن ستاره از «{name}»",
-  "drive.widget.recent.description": "فایلی که باید ادامه دهید، یا فایل‌هایی که آخرین بار رویشان کار کردید، به شکل صفحه‌هایی که می‌توانید باز کنید، ستاره‌دار کنید و نامشان را تغییر دهید.",
+  "drive.widget.recent.description":
+    "فایلی که باید ادامه دهید، یا فایل‌هایی که آخرین بار رویشان کار کردید، به شکل صفحه‌هایی که می‌توانید باز کنید، ستاره‌دار کنید و نامشان را تغییر دهید.",
   "drive.widget.recent.label": "فایل‌های اخیر",
   "drive.public.readOnly": "نمای متن عمومی · فقط خواندنی",
   "drive.public.limited": "تعداد تلاش‌ها بیش از حد است. بعداً دوباره تلاش کنید.",
@@ -729,5 +750,5 @@ export default {
   "drive.adminFiles.setting.download": "بارگیری",
   "drive.adminFiles.setting.export": "صادر کردن",
   "drive.adminFiles.setting.print": "چاپ",
-  "drive.adminFiles.setting.duplicate": "تهیه کپی"
+  "drive.adminFiles.setting.duplicate": "تهیه کپی",
 };

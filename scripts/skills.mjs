@@ -17,7 +17,15 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** The headings a skill for administrators has, in this order: what a runbook for an agent needs. */
-export const RUNBOOK_SECTIONS = ["Rules", "Check first", "Steps", "Outside the workspace", "Verify", "When it fails", "Undo"];
+export const RUNBOOK_SECTIONS = [
+  "Rules",
+  "Check first",
+  "Steps",
+  "Outside the workspace",
+  "Verify",
+  "When it fails",
+  "Undo",
+];
 /** The rules every skill for administrators states, by the words each starts with. */
 export const RUNBOOK_RULES = [
   "**Never ask for a secret, and never repeat one.**",
@@ -43,25 +51,41 @@ export const namedIn = (text) => ({
 export function skillProblems(skill, known) {
   const found = [];
   const { name, frontmatter = {}, text = "" } = skill;
-  if (!NAME.test(name) || name.length > 64) found.push("its name is lower case letters, digits and single hyphens, at most 64 characters");
-  if (frontmatter.name !== name) found.push(`its frontmatter names it ${String(frontmatter.name)}: a skill's name is its folder's`);
+  if (!NAME.test(name) || name.length > 64)
+    found.push("its name is lower case letters, digits and single hyphens, at most 64 characters");
+  if (frontmatter.name !== name)
+    found.push(`its frontmatter names it ${String(frontmatter.name)}: a skill's name is its folder's`);
   const description = typeof frontmatter.description === "string" ? frontmatter.description.trim() : "";
   if (!description) found.push("its frontmatter needs a description: what it is for and when to read it");
-  else if (description.length > DESCRIPTION_LIMIT) found.push(`its description has ${description.length} characters; the Agent Skills format takes at most ${DESCRIPTION_LIMIT}`);
-  const metadata = frontmatter.metadata !== null && typeof frontmatter.metadata === "object" ? frontmatter.metadata : {};
-  if (metadata.version !== known.version) found.push('metadata.version is "{{version}}": a skill is written for the server version it comes with');
-  if (!AUDIENCES.includes(metadata.audience)) found.push(`metadata.audience says who it is for: ${AUDIENCES.join(" or ")}`);
+  else if (description.length > DESCRIPTION_LIMIT)
+    found.push(
+      `its description has ${description.length} characters; the Agent Skills format takes at most ${DESCRIPTION_LIMIT}`,
+    );
+  const metadata =
+    frontmatter.metadata !== null && typeof frontmatter.metadata === "object" ? frontmatter.metadata : {};
+  if (metadata.version !== known.version)
+    found.push('metadata.version is "{{version}}": a skill is written for the server version it comes with');
+  if (!AUDIENCES.includes(metadata.audience))
+    found.push(`metadata.audience says who it is for: ${AUDIENCES.join(" or ")}`);
   const named = namedIn(text);
-  for (const id of named.capabilities) if (!known.capabilities.has(id)) found.push(`it names the capability ${id}, which the catalog does not have`);
-  for (const key of named.settings) if (!known.settings.has(key)) found.push(`it names the setting ${key}, which no part declares`);
+  for (const id of named.capabilities)
+    if (!known.capabilities.has(id)) found.push(`it names the capability ${id}, which the catalog does not have`);
+  for (const key of named.settings)
+    if (!known.settings.has(key)) found.push(`it names the setting ${key}, which no part declares`);
   for (const variable of named.variables) {
     // A name that ends in an underscore stands for a family of variables: WORKSPACE_S3_ for every setting of the object store.
-    const fits = variable.endsWith("_") ? [...known.variables].some((each) => each.startsWith(variable)) : known.variables.has(variable);
-    if (!fits) found.push(`it names the variable ${variable}, which is no setting's and which no optional service documents`);
+    const fits = variable.endsWith("_")
+      ? [...known.variables].some((each) => each.startsWith(variable))
+      : known.variables.has(variable);
+    if (!fits)
+      found.push(`it names the variable ${variable}, which is no setting's and which no optional service documents`);
   }
   // A capability or a setting named without its mark is not checked, and is not shown as each way in has it.
-  for (const id of unique([...text.matchAll(/`([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9_]*)+)`/g)].map((match) => match[1]))) {
-    if (known.capabilities.has(id)) found.push(`it names the capability ${id} without its mark: write \`capability:${id}\``);
+  for (const id of unique(
+    [...text.matchAll(/`([a-z][a-z0-9]*(?:\.[a-z][a-zA-Z0-9_]*)+)`/g)].map((match) => match[1]),
+  )) {
+    if (known.capabilities.has(id))
+      found.push(`it names the capability ${id} without its mark: write \`capability:${id}\``);
     else if (known.settings.has(id)) found.push(`it names the setting ${id} without its mark: write \`setting:${id}\``);
   }
   if (metadata.audience === "administrators") {
@@ -69,17 +93,25 @@ export function skillProblems(skill, known) {
     const headings = [...sections.keys()];
     const places = RUNBOOK_SECTIONS.map((section) => headings.indexOf(section));
     const missing = RUNBOOK_SECTIONS.filter((_, index) => places[index] < 0);
-    if (missing.length) found.push(`a skill for administrators is a runbook with the sections ${RUNBOOK_SECTIONS.join(", ")}: it lacks ${missing.join(", ")}`);
-    else if (places.some((place, index) => index > 0 && place < places[index - 1])) found.push(`its sections come in the order ${RUNBOOK_SECTIONS.join(", ")}`);
+    if (missing.length)
+      found.push(
+        `a skill for administrators is a runbook with the sections ${RUNBOOK_SECTIONS.join(", ")}: it lacks ${missing.join(", ")}`,
+      );
+    else if (places.some((place, index) => index > 0 && place < places[index - 1]))
+      found.push(`its sections come in the order ${RUNBOOK_SECTIONS.join(", ")}`);
     // A heading over nothing is a placeholder, not a runbook: each section says something, and the steps name what
     // an agent calls or sets, so that they can be held against the catalog.
-    for (const section of RUNBOOK_SECTIONS) if (sections.has(section) && !sections.get(section).trim()) found.push(`its section ${section} is empty`);
+    for (const section of RUNBOOK_SECTIONS)
+      if (sections.has(section) && !sections.get(section).trim()) found.push(`its section ${section} is empty`);
     const steps = namedIn(sections.get("Steps") ?? "");
     if (sections.has("Steps") && sections.get("Steps").trim() && !steps.capabilities.length && !steps.settings.length) {
-      found.push("its Steps name no `capability:` and no `setting:`: a runbook's steps are what an agent calls and sets");
+      found.push(
+        "its Steps name no `capability:` and no `setting:`: a runbook's steps are what an agent calls and sets",
+      );
     }
     const rules = sections.get("Rules") ?? "";
-    for (const rule of RUNBOOK_RULES) if (!rules.includes(rule)) found.push(`a skill for administrators states the rule ${rule} under its Rules`);
+    for (const rule of RUNBOOK_RULES)
+      if (!rules.includes(rule)) found.push(`a skill for administrators states the rule ${rule} under its Rules`);
   }
   return found.map((problem) => `${skill.part}: skills/${name}: ${problem}`);
 }
@@ -102,18 +134,24 @@ export function sectionsOf(text) {
  */
 export const EXEMPTIONS = {
   copilot: {
-    "copilot.agentApprovalFlows": "A person's own setting (scope user): the approvals their agent gives for them, chosen in their own settings and never by an administrator.",
+    "copilot.agentApprovalFlows":
+      "A person's own setting (scope user): the approvals their agent gives for them, chosen in their own settings and never by an administrator.",
   },
   models: {
-    "models.voice.language": "A person's own setting (scope user): the language they speak into composers, chosen in their own settings.",
-    "models.voice.shortcut": "A person's own setting (scope user): the push-to-talk shortcut for quick voice summon, chosen in their own settings.",
-    "models.personal.model": "A person's own setting (scope user): the model they chose for Copilot, within what the organization allows, which admin-models sets.",
+    "models.voice.language":
+      "A person's own setting (scope user): the language they speak into composers, chosen in their own settings.",
+    "models.voice.shortcut":
+      "A person's own setting (scope user): the push-to-talk shortcut for quick voice summon, chosen in their own settings.",
+    "models.personal.model":
+      "A person's own setting (scope user): the model they chose for Copilot, within what the organization allows, which admin-models sets.",
   },
   workbench: {
-    "workbench.desk.widgets": "A person's own setting (scope user): the widgets on their Workbench, arranged on the page or with workbench.desk.update and never by an administrator.",
+    "workbench.desk.widgets":
+      "A person's own setting (scope user): the widgets on their Workbench, arranged on the page or with workbench.desk.update and never by an administrator.",
   },
   workspace: {
-    "workspace.testing": "Only the end-to-end tests set it, to add what they need; a deployment never does, so no runbook may tell an agent to.",
+    "workspace.testing":
+      "Only the end-to-end tests set it, to add what they need; a deployment never does, so no runbook may tell an agent to.",
   },
 };
 
@@ -137,22 +175,34 @@ export function uncoveredItems(skills, capabilities, settings, exemptions = EXEM
   const exempt = (part, id) => Object.hasOwn(exemptions[part] ?? {}, id);
   for (const { key, part } of settings) if (!named.settings.has(key) && !exempt(part, key)) of(part).settings.push(key);
   for (const definition of capabilities) {
-    if (definition.administrative && !named.capabilities.has(definition.id) && !exempt(definition.module, definition.id)) of(definition.module).capabilities.push(definition.id);
+    if (
+      definition.administrative &&
+      !named.capabilities.has(definition.id) &&
+      !exempt(definition.module, definition.id)
+    )
+      of(definition.module).capabilities.push(definition.id);
   }
   return [...parts.values()].sort((left, right) => left.part.localeCompare(right.part));
 }
 
 /** What is wrong with the list of exemptions: an item no part declares, one a runbook names after all, a missing reason. */
 export function exemptionProblems(skills, capabilities, settings, exemptions = EXEMPTIONS) {
-  const declared = new Map([...settings.map(({ key, part }) => [key, part]), ...capabilities.filter((definition) => definition.administrative).map(({ id, module }) => [id, module])]);
+  const declared = new Map([
+    ...settings.map(({ key, part }) => [key, part]),
+    ...capabilities.filter((definition) => definition.administrative).map(({ id, module }) => [id, module]),
+  ]);
   const covered = uncoveredItems(skills, capabilities, settings, {});
   const open = new Set(covered.flatMap((entry) => [...entry.settings, ...entry.capabilities]));
   const found = [];
   for (const [part, items] of Object.entries(exemptions)) {
     for (const [id, reason] of Object.entries(items)) {
-      if (declared.get(id) !== part) found.push(`${part}: the exemption of ${id} names nothing ${part} declares as a setting or an administrative capability`);
+      if (declared.get(id) !== part)
+        found.push(
+          `${part}: the exemption of ${id} names nothing ${part} declares as a setting or an administrative capability`,
+        );
       else if (!open.has(id)) found.push(`${part}: ${id} is exempted and a runbook names it: remove the exemption`);
-      if (typeof reason !== "string" || reason.trim().length < 20) found.push(`${part}: the exemption of ${id} says why in a sentence`);
+      if (typeof reason !== "string" || reason.trim().length < 20)
+        found.push(`${part}: the exemption of ${id} says why in a sentence`);
     }
   }
   return found;
@@ -162,10 +212,20 @@ export function exemptionProblems(skills, capabilities, settings, exemptions = E
 export function serviceVariables(root) {
   const found = new Set();
   let services = [];
-  try { services = readdirSync(join(root, "services"), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name); } catch { /* a copy without optional services */ }
+  try {
+    services = readdirSync(join(root, "services"), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+  } catch {
+    /* a copy without optional services */
+  }
   for (const service of services) {
     let text = "";
-    try { text = readFileSync(join(root, "services", service, "README.md"), "utf8"); } catch { continue; }
+    try {
+      text = readFileSync(join(root, "services", service, "README.md"), "utf8");
+    } catch {
+      continue;
+    }
     for (const [variable] of text.matchAll(/\bWORKSPACE_[A-Z0-9_]*[A-Z0-9]/g)) found.add(variable);
   }
   return found;
@@ -184,8 +244,13 @@ export function checkSkills(server, exemptions = EXEMPTIONS) {
   };
   const problems = server.skills.flatMap((skill) => skillProblems(skill, known));
   for (const entry of uncoveredItems(server.skills, server.capabilities, server.settings, exemptions)) {
-    const items = [...entry.settings.map((key) => `setting:${key}`), ...entry.capabilities.map((id) => `capability:${id}`)];
-    problems.push(`${entry.part}: no runbook for administrators names ${items.join(", ")}: name each in the runbook that sets it up, or exempt it with its reason in scripts/skills.mjs (EXEMPTIONS)`);
+    const items = [
+      ...entry.settings.map((key) => `setting:${key}`),
+      ...entry.capabilities.map((id) => `capability:${id}`),
+    ];
+    problems.push(
+      `${entry.part}: no runbook for administrators names ${items.join(", ")}: name each in the runbook that sets it up, or exempt it with its reason in scripts/skills.mjs (EXEMPTIONS)`,
+    );
   }
   problems.push(...exemptionProblems(server.skills, server.capabilities, server.settings, exemptions));
   return { problems };

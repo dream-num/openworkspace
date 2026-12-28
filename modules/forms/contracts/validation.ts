@@ -15,12 +15,18 @@ export {
   type ValidationIssue,
 } from "@open-workspace/core/forms";
 
-import { isSafeHttpUrl, validateFormStructure as validateEngine, type ValidationIssue } from "@open-workspace/core/forms";
+import { isSafeHttpUrl, validateFormStructure as validateEngine } from "@open-workspace/core/forms";
+import type { ValidationIssue } from "@open-workspace/core/forms";
 import { templateById } from "./templates.ts";
-import { textSizes, type FormFormat, type FormImage, type FormQuestion, type FormSection, type FormTheme } from "./types.ts";
+import { textSizes } from "./types.ts";
+import type { FormFormat, FormImage, FormQuestion, FormSection, FormTheme } from "./types.ts";
 
 export function validImageData(data: unknown): data is string {
-  return typeof data === "string" && data.length <= 512 * 1024 && /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/u.test(data);
+  return (
+    typeof data === "string" &&
+    data.length <= 512 * 1024 &&
+    /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/]+=*$/u.test(data)
+  );
 }
 
 /** Standard Google Forms file-upload type categories mapped to disjoint file extensions. */
@@ -52,9 +58,7 @@ export function normalizeAllowedExtensions(allowedExtensions?: readonly string[]
 export function selectedUploadCategories(allowedExtensions?: readonly string[]): FormUploadFileCategoryId[] {
   const allowed = new Set(normalizeAllowedExtensions(allowedExtensions));
   if (!allowed.size) return [];
-  return formUploadFileCategories
-    .filter((cat) => cat.extensions.some((ext) => allowed.has(ext)))
-    .map((cat) => cat.id);
+  return formUploadFileCategories.filter((cat) => cat.extensions.some((ext) => allowed.has(ext))).map((cat) => cat.id);
 }
 
 export function toggleUploadCategory(
@@ -81,24 +85,38 @@ export function acceptAttributeForExtensions(allowedExtensions?: readonly string
 
 function validFormat(format: FormFormat | undefined, lists: boolean) {
   if (format === undefined) return true;
-  return Array.isArray(format) && format.every((line) =>
-    (line?.list === undefined || (lists && (line.list === "ul" || line.list === "ol"))) &&
-    Array.isArray(line?.runs) && line.runs.every((run, index, runs) =>
-      Number.isSafeInteger(run?.end) && run.end > (runs[index - 1]?.end ?? 0) &&
-      [run.bold, run.italic, run.underline].every((v) => v === undefined || typeof v === "boolean") &&
-      (run.link === undefined || isSafeHttpUrl(run.link))));
+  return (
+    Array.isArray(format) &&
+    format.every(
+      (line) =>
+        (line?.list === undefined || (lists && (line.list === "ul" || line.list === "ol"))) &&
+        Array.isArray(line?.runs) &&
+        line.runs.every(
+          (run, index, runs) =>
+            Number.isSafeInteger(run?.end) &&
+            run.end > (runs[index - 1]?.end ?? 0) &&
+            [run.bold, run.italic, run.underline].every((v) => v === undefined || typeof v === "boolean") &&
+            (run.link === undefined || isSafeHttpUrl(run.link)),
+        ),
+    )
+  );
 }
 
-export function validateFormStructure(form: {
-  sections: readonly FormSection[];
-  questions: readonly FormQuestion[];
-  theme?: FormTheme;
-}, messages?: { invalidImage: string; invalidFormat: string; invalidFiles: string; invalidStyle: string }): ValidationIssue[] {
+export function validateFormStructure(
+  form: {
+    sections: readonly FormSection[];
+    questions: readonly FormQuestion[];
+    theme?: FormTheme;
+  },
+  messages?: { invalidImage: string; invalidFormat: string; invalidFiles: string; invalidStyle: string },
+): ValidationIssue[] {
   const issues = validateEngine(form);
   if (issues.length) return issues;
   const checkImage = (image: FormImage) => {
-    if (!(image?.data ? validImageData(image.data) && !image.url : isSafeHttpUrl(image?.url)) ||
-        (image.alt !== undefined && typeof image.alt !== "string")) {
+    if (
+      !(image?.data ? validImageData(image.data) && !image.url : isSafeHttpUrl(image?.url)) ||
+      (image.alt !== undefined && typeof image.alt !== "string")
+    ) {
       issues.push({ field: "image", message: messages?.invalidImage ?? "Invalid form image." });
     }
   };
@@ -106,8 +124,13 @@ export function validateFormStructure(form: {
     if (!validFormat(copy.titleFormat, false) || !validFormat(copy.descriptionFormat, true)) {
       issues.push({ field: "format", message: messages?.invalidFormat ?? "Invalid form text formatting or link." });
     }
-    if (copy.attachments !== undefined && (!Array.isArray(copy.attachments) ||
-        !copy.attachments.every((file) => typeof file?.id === "string" && file.id && typeof file.name === "string" && file.name))) {
+    if (
+      copy.attachments !== undefined &&
+      (!Array.isArray(copy.attachments) ||
+        !copy.attachments.every(
+          (file) => typeof file?.id === "string" && file.id && typeof file.name === "string" && file.name,
+        ))
+    ) {
       issues.push({ field: "attachments", message: messages?.invalidFiles ?? "Expected Drive file IDs and names." });
     }
   };
@@ -120,13 +143,19 @@ export function validateFormStructure(form: {
     issues.push({ field: "theme.headerImageData", message: messages?.invalidImage ?? "Invalid header image." });
   }
   const position = form.theme?.headerPosition;
-  if (position != null && ![position.x, position.y].every(value => Number.isInteger(value) && value >= 0 && value <= 100)) {
+  if (
+    position != null &&
+    ![position.x, position.y].every((value) => Number.isInteger(value) && value >= 0 && value <= 100)
+  ) {
     issues.push({ field: "theme.headerPosition", message: messages?.invalidImage ?? "Invalid header image position." });
   }
   if (form.theme?.header) checkCopy(form.theme.header);
   for (const style of Object.values(form.theme?.typography ?? {})) {
-    if (!style || (style.size !== undefined && !textSizes.some((size) => size === style.size)) ||
-        (style.font !== undefined && !["default", "formal", "playful"].includes(style.font))) {
+    if (
+      !style ||
+      (style.size !== undefined && !textSizes.some((size) => size === style.size)) ||
+      (style.font !== undefined && !["default", "formal", "playful"].includes(style.font))
+    ) {
       issues.push({ field: "theme", message: messages?.invalidStyle ?? "Invalid form text style." });
     }
   }

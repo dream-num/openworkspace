@@ -1,5 +1,6 @@
-import { directionOfTag, type LanguageSource, type SiteInfo, type SiteLanguages } from "@open-workspace/sites-contracts";
 import { acceptedLanguages, negotiate } from "@open-workspace/intl/negotiate";
+import { directionOfTag } from "@open-workspace/sites-contracts";
+import type { LanguageSource, SiteInfo, SiteLanguages } from "@open-workspace/sites-contracts";
 
 /*
  * A Site's languages and its visitors' (G8; GLB-053, GLB-044). The author declares which languages the pages are in;
@@ -9,23 +10,33 @@ import { acceptedLanguages, negotiate } from "@open-workspace/intl/negotiate";
  */
 
 /** What a visitor brings: a language chosen on the page, the interface language of their settings, their browser's header. */
-export interface VisitorAsks { chosen?: string; settings?: string; accept?: string }
+export interface VisitorAsks {
+  chosen?: string;
+  settings?: string;
+  accept?: string;
+}
 
 /** The visitor's language within the Site's, how it was arrived at, and what the Site offers; `undefined` for a Site that declares none. */
 export function visitorLanguage(languages: SiteLanguages | undefined, asks: VisitorAsks): SiteInfo["language"] {
   if (!languages) return undefined;
   const supported = languages.supported.map((tag) => ({ tag, direction: directionOfTag(tag) }));
-  const tries: [LanguageSource, string[]][] = [["chosen", asks.chosen ? [asks.chosen] : []], ["settings", asks.settings ? [asks.settings] : []], ["browser", acceptedLanguages(asks.accept)]];
+  const tries: [LanguageSource, string[]][] = [
+    ["chosen", asks.chosen ? [asks.chosen] : []],
+    ["settings", asks.settings ? [asks.settings] : []],
+    ["browser", acceptedLanguages(asks.accept)],
+  ];
   for (const [source, requested] of tries) {
     if (!requested.length) continue;
     const found = negotiate(requested, languages.supported, languages.default);
     // A language the Site does not have is passed over for the next way of asking, never answered with one it lacks.
-    if (!found.fallbackReason || !found.fallbackReason.startsWith("none of")) return { tag: found.locale, direction: directionOfTag(found.locale), source, supported };
+    if (!found.fallbackReason || !found.fallbackReason.startsWith("none of"))
+      return { tag: found.locale, direction: directionOfTag(found.locale), source, supported };
   }
   return { tag: languages.default, direction: directionOfTag(languages.default), source: "default", supported };
 }
 
-const escaped = (value: string) => value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const escaped = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /**
  * A page marked with its language and direction, so that the browser, a screen reader and the page's own scripts know

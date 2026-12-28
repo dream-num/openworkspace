@@ -1,10 +1,13 @@
-import { lazy } from "react";
 import type { AdminPage } from "@open-workspace/client-core/admin";
-import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
 import { registerMessages } from "@open-workspace/client-core/i18n";
+import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
+import { lazy } from "react";
 
-registerMessages("office", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "office",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /*
  * Admin › Apps › Univer Office settings (N4): how the editors' collaboration runs across the deployment's machines
@@ -13,16 +16,34 @@ registerMessages("office", { "en-US": () => import("./messages"), "zh-CN": () =>
  */
 export const officePages: AdminPage[] = [
   {
-    id: "exchange.settings", section: "apps", name: "Univer Office settings", messages: "office", order: 50, deployment: true, managedSettings: ["exchange.clusterLicense"],
-    settingsInPage: true, Page: lazy(() => import("./AdminCollaboration")),
+    id: "exchange.settings",
+    section: "apps",
+    name: "Univer Office settings",
+    messages: "office",
+    order: 50,
+    deployment: true,
+    managedSettings: ["exchange.clusterLicense"],
+    settingsInPage: true,
+    Page: lazy(() => import("./AdminCollaboration")),
   },
   {
-    id: "office.document-management", section: "apps", name: "Template library", messages: "office", order: 51,
-    privileges: { organization: [ids.officeTemplatesManage, ids.officeLibraryManage], department: [ids.officeLibraryManage] },
+    id: "office.document-management",
+    section: "apps",
+    name: "Template library",
+    messages: "office",
+    order: 51,
+    privileges: {
+      organization: [ids.officeTemplatesManage, ids.officeLibraryManage],
+      department: [ids.officeLibraryManage],
+    },
     Page: lazy(() => import("./AdminDocumentManagement")),
   },
   {
-    id: "office.document-branding", section: "apps", name: "Document branding", messages: "office", order: 52,
+    id: "office.document-branding",
+    section: "apps",
+    name: "Document branding",
+    messages: "office",
+    order: 52,
     privileges: { organization: [ids.officeTemplatesManage] },
     Page: lazy(() => import("./AdminDocumentBranding")),
   },

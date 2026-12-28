@@ -8,7 +8,9 @@ import { expect, test } from "@playwright/test";
  * (CL-01) are apps/api/src/collaboration-nodes.test.ts's, on both databases.
  */
 
-test("Admin › Apps › Univer Office settings says how collaboration runs across machines, above the module's settings", async ({ page }) => {
+test("Admin › Apps › Univer Office settings says how collaboration runs across machines, above the module's settings", async ({
+  page,
+}) => {
   await page.goto("/#/admin/p/exchange.settings");
   await expect(page.getByRole("heading", { name: "Univer Office settings", exact: true, level: 1 })).toBeVisible();
   const row = page.getByRole("region", { name: "Collaboration servers" });
@@ -37,9 +39,17 @@ test("Admin › Apps › Univer Office settings says how collaboration runs acro
   const runtime = page.getByText("Where documents are worked on", { exact: true });
   await expect(runtime).toBeHidden();
   await advanced.press("Enter");
-  await expect(page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name: "Where documents are worked on", exact: true }) })).toBeVisible();
+  await expect(
+    page
+      .locator(".ad-setting")
+      .filter({ has: page.getByRole("heading", { name: "Where documents are worked on", exact: true }) }),
+  ).toBeVisible();
 
   // The console lists the module once, under its page's name.
   await page.goto("/#/admin");
-  await expect(page.getByRole("navigation", { name: "Admin" }).getByRole("link", { name: "Univer Office settings", exact: true, includeHidden: true })).toHaveCount(1);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Admin" })
+      .getByRole("link", { name: "Univer Office settings", exact: true, includeHidden: true }),
+  ).toHaveCount(1);
 });

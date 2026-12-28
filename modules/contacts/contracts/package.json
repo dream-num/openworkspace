@@ -5,6 +5,10 @@
   "private": true,
   "type": "module",
   "description": "Personal contacts and address-book provider contracts",
-  "exports": { ".": "./index.ts" },
-  "dependencies": { "@open-workspace/core": "workspace:*" }
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@open-workspace/core": "workspace:*"
+  }
 }

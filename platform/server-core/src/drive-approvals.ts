@@ -1,5 +1,9 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
-import type { FileApprovalStatus, FileApprovalView, FileVersionsAndApprovals } from "@open-workspace/core/drive-approvals";
+import type {
+  FileApprovalStatus,
+  FileApprovalView,
+  FileVersionsAndApprovals,
+} from "@open-workspace/core/drive-approvals";
 import { token } from "./module.ts";
 
 /*
@@ -12,23 +16,45 @@ import { token } from "./module.ts";
 
 export interface ApprovalRoleResolver {
   /** Resolves the workspace user ids currently holding `roleId` for `departmentId` (or root default). */
-  resolveRoleHolders(workspace: string, roleId: string, departmentId?: string): Promise<{ label?: string; userIds: string[] }>;
+  resolveRoleHolders(
+    workspace: string,
+    roleId: string,
+    departmentId?: string,
+  ): Promise<{ label?: string; userIds: string[] }>;
 }
 
 export interface DriveApprovalsPort {
   /** Internal aggregate input only. No file ids, names, participants or approval contents. */
-  metrics?(workspace: string): Promise<Pick<FileApprovalView, "classification" | "requesterDepartmentId" | "createdAt" | "completedAt" | "status" | "dueAt">[]>;
+  metrics?(
+    workspace: string,
+  ): Promise<
+    Pick<
+      FileApprovalView,
+      "classification" | "requesterDepartmentId" | "createdAt" | "completedAt" | "status" | "dueAt"
+    >[]
+  >;
   /** Lists file approval requests visible to the caller. */
   list(
     context: ExecutionContext,
-    filter?: { fileId?: string; status?: FileApprovalStatus; role?: "all" | "requested" | "awaiting" | "decided"; limit?: number },
+    filter?: {
+      fileId?: string;
+      status?: FileApprovalStatus;
+      role?: "all" | "requested" | "awaiting" | "decided";
+      limit?: number;
+    },
   ): Promise<FileApprovalView[]>;
   /** Reads a single file approval request visible to the caller. */
   get(context: ExecutionContext, id: string): Promise<FileApprovalView>;
   /** Records an approver's decision on an active step of a file approval request. */
   decide(
     context: ExecutionContext,
-    input: { id: string; decision: "approved" | "declined"; comment?: string; stepId?: string; expectedVersion?: number },
+    input: {
+      id: string;
+      decision: "approved" | "declined";
+      comment?: string;
+      stepId?: string;
+      expectedVersion?: number;
+    },
   ): Promise<FileApprovalView>;
   /** Cancels a pending file approval request on behalf of the requester or file manager. */
   cancel(context: ExecutionContext, id: string, reason?: string): Promise<FileApprovalView>;

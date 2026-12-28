@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { createHash, generateKeyPairSync, randomUUID } from "node:crypto";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 // Lightweight in-memory stand-in for `open-workspace-mail` (`/internal/v1/*`, decision 0105).
 // Implements the exact internal HTTP/SSE contract consumed by `nativeClient` / `nativeProvider` so
 // unit, API, and browser E2E tests exercise the real native mail adapter without compiling Rust.
@@ -10,8 +12,6 @@
 //   NATIVE_MAIL_SLOW_SUBMISSION_MS  Delays the first /send response after delivering (tests timeout/retry)
 //   NATIVE_MAIL_STATE_FILE          Optional JSON snapshot path to persist state across restarts
 import { createServer } from "node:http";
-import { createHash, generateKeyPairSync, randomUUID } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 
 const secret = process.env.NATIVE_MAIL_SECRET ?? "stand-in-secret";
@@ -34,9 +34,14 @@ let state = {
 if (stateFile && existsSync(stateFile)) {
   state = JSON.parse(readFileSync(stateFile, "utf8"));
 }
-const save = () => { if (stateFile) writeFileSync(stateFile, JSON.stringify(state)); };
+const save = () => {
+  if (stateFile) writeFileSync(stateFile, JSON.stringify(state));
+};
 const nextId = (prefix) => `${prefix}-${(state.next++).toString(36)}`;
-const bareId = (v) => String(v ?? "").trim().replace(/^<|>$/g, "");
+const bareId = (v) =>
+  String(v ?? "")
+    .trim()
+    .replace(/^<|>$/g, "");
 const domainOf = (addr) => addr.slice(addr.lastIndexOf("@") + 1).toLowerCase();
 
 /** @type {Map<string, Set<import("node:http").ServerResponse>>} */
@@ -47,7 +52,11 @@ function broadcast(mailboxId, event, payload) {
   if (!set?.size) return;
   const frame = `event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`;
   for (const res of set) {
-    try { res.write(frame); } catch { set.delete(res); }
+    try {
+      res.write(frame);
+    } catch {
+      set.delete(res);
+    }
   }
 }
 
@@ -116,7 +125,9 @@ function folderByRole(mailboxId, role) {
 
 function ensureCustomFolder(mailbox, name) {
   const trimmed = name.trim();
-  let f = state.folders.find((item) => item.mailboxId === mailbox.id && !item.role && item.name.toLowerCase() === trimmed.toLowerCase());
+  let f = state.folders.find(
+    (item) => item.mailboxId === mailbox.id && !item.role && item.name.toLowerCase() === trimmed.toLowerCase(),
+  );
   if (!f) {
     f = {
       id: nextId("lbl"),
@@ -135,7 +146,9 @@ function ensureCustomFolder(mailbox, name) {
 
 function createMailbox(workspaceId, domainId, address, kind = "personal", displayName = "") {
   const normalized = address.trim().toLowerCase();
-  let mbx = state.mailboxes.find((m) => m.workspaceId === workspaceId && m.address === normalized && m.status === "active");
+  let mbx = state.mailboxes.find(
+    (m) => m.workspaceId === workspaceId && m.address === normalized && m.status === "active",
+  );
   if (mbx) return mbx;
   mbx = {
     id: nextId("mbx"),
@@ -162,7 +175,10 @@ function createMailbox(workspaceId, domainId, address, kind = "personal", displa
 function findMailboxByAddress(workspaceId, address) {
   const wanted = address.trim().toLowerCase();
   return state.mailboxes.find(
-    (m) => m.workspaceId === workspaceId && m.status === "active" && (m.address === wanted || (m.aliases ?? []).includes(wanted)),
+    (m) =>
+      m.workspaceId === workspaceId &&
+      m.status === "active" &&
+      (m.address === wanted || (m.aliases ?? []).includes(wanted)),
   );
 }
 
@@ -217,7 +233,9 @@ function decodeRfc2047(text) {
     try {
       if (enc.toLowerCase() === "b") return Buffer.from(data, "base64").toString("utf8");
       return decodeQuotedPrintable(data.replaceAll("_", " ")).toString("utf8");
-    } catch { return data; }
+    } catch {
+      return data;
+    }
   });
 }
 
@@ -258,7 +276,10 @@ function decodePartBody(body, transferEncoding) {
 function extractMimeParts(headers, body, out) {
   if (headers["content-language"]?.length) {
     for (const v of headers["content-language"]) {
-      for (const lang of v.split(",").map((s) => s.trim()).filter(Boolean)) {
+      for (const lang of v
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean)) {
         if (!out.languages.includes(lang)) out.languages.push(lang);
       }
     }
@@ -281,16 +302,28 @@ function extractMimeParts(headers, body, out) {
   const bytes = decodePartBody(body, headers["content-transfer-encoding"]?.[0]);
   const disp = headers["content-disposition"]?.[0] ?? "";
   const dispLower = disp.toLowerCase();
-  const filenameMatch = /filename\s*=\s*(?:"([^"]+)"|([^\s;]+))/i.exec(disp) || /name\s*=\s*(?:"([^"]+)"|([^\s;]+))/i.exec(ct);
+  const filenameMatch =
+    /filename\s*=\s*(?:"([^"]+)"|([^\s;]+))/i.exec(disp) || /name\s*=\s*(?:"([^"]+)"|([^\s;]+))/i.exec(ct);
   const filename = filenameMatch ? decodeRfc2047(filenameMatch[1] ?? filenameMatch[2]) : undefined;
   const mimeType = ct.split(";")[0].trim().toLowerCase() || "application/octet-stream";
   const cid = headers["content-id"]?.[0]?.replace(/^<|>$/g, "").trim();
 
-  if (dispLower.startsWith("attachment") || (filename && !mimeType.startsWith("text/plain") && !mimeType.startsWith("text/html")) || (cid && !mimeType.startsWith("text/"))) {
+  if (
+    dispLower.startsWith("attachment") ||
+    (filename && !mimeType.startsWith("text/plain") && !mimeType.startsWith("text/html")) ||
+    (cid && !mimeType.startsWith("text/"))
+  ) {
     const inline = dispLower.startsWith("inline") || Boolean(cid && !dispLower.startsWith("attachment"));
     const name = filename || (cid ? `${cid}` : "attachment.bin");
     const stored = storeBlob(bytes, mimeType, name);
-    out.attachments.push({ blobId: stored.blobId, name, type: mimeType, size: stored.size, ...(cid ? { cid } : {}), ...(inline ? { inline: true } : {}) });
+    out.attachments.push({
+      blobId: stored.blobId,
+      name,
+      type: mimeType,
+      size: stored.size,
+      ...(cid ? { cid } : {}),
+      ...(inline ? { inline: true } : {}),
+    });
     return;
   }
   if (mimeType === "text/plain" && !out.text) {
@@ -299,7 +332,12 @@ function extractMimeParts(headers, body, out) {
     out.html = bytes.toString("utf8");
   } else if (mimeType === "text/calendar") {
     const stored = storeBlob(bytes, ct, filename || "invite.ics");
-    out.attachments.push({ blobId: stored.blobId, name: filename || "invite.ics", type: "text/calendar", size: stored.size });
+    out.attachments.push({
+      blobId: stored.blobId,
+      name: filename || "invite.ics",
+      type: "text/calendar",
+      size: stored.size,
+    });
   } else if (!out.text) {
     out.text = bytes.toString("utf8");
   }
@@ -309,7 +347,11 @@ function parseDateWithOffset(rawDate) {
   if (!rawDate) return { sentAt: undefined, sentOffset: undefined };
   const ms = Date.parse(rawDate);
   const offsetMatch = /([+-]\d{2}):?(\d{2})\s*(?:\([^)]*\))?\s*$/.exec(rawDate.trim());
-  const sentOffset = offsetMatch ? `${offsetMatch[1]}:${offsetMatch[2]}` : (/\b(?:GMT|UTC)\b/i.test(rawDate) ? "+00:00" : undefined);
+  const sentOffset = offsetMatch
+    ? `${offsetMatch[1]}:${offsetMatch[2]}`
+    : /\b(?:GMT|UTC)\b/i.test(rawDate)
+      ? "+00:00"
+      : undefined;
   return { sentAt: Number.isFinite(ms) ? ms : undefined, sentOffset };
 }
 
@@ -325,42 +367,80 @@ function parseRawRfc5322(rawBytes) {
   const replyTo = parseAddressHeader(headers["reply-to"]?.[0]);
   const subject = decodeRfc2047(headers["subject"]?.[0] ?? "");
   const messageId = bareId(headers["message-id"]?.[0] ?? `${randomUUID()}@openworkspace.test`);
-  const inReplyTo = (headers["in-reply-to"] ?? []).flatMap((v) => v.match(/<[^>]+>/g) ?? [v]).map(bareId).filter(Boolean);
-  const references = (headers["references"] ?? []).flatMap((v) => v.match(/<[^>]+>/g) ?? v.split(/\s+/)).map(bareId).filter(Boolean);
+  const inReplyTo = (headers["in-reply-to"] ?? [])
+    .flatMap((v) => v.match(/<[^>]+>/g) ?? [v])
+    .map(bareId)
+    .filter(Boolean);
+  const references = (headers["references"] ?? [])
+    .flatMap((v) => v.match(/<[^>]+>/g) ?? v.split(/\s+/))
+    .map(bareId)
+    .filter(Boolean);
   const { sentAt, sentOffset } = parseDateWithOffset(headers["date"]?.[0]);
   const languages = out.languages;
   const aiGenerated = /^(1|true|yes)$/i.test(headers["x-open-workspace-ai-generated"]?.[0] ?? "");
   const fileLinks = headers["x-open-workspace-file-links"]?.[0]?.trim() || undefined;
-  const bodyText = out.text || (out.html ? out.html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "");
+  const bodyText =
+    out.text ||
+    (out.html
+      ? out.html
+          .replace(/<[^>]+>/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+      : "");
   return {
-    from, to, cc, bcc, replyTo, subject, messageId, inReplyTo, references,
-    bodyText, bodyHtml: out.html, attachments: out.attachments, sentAt, sentOffset,
-    languages: languages.length ? languages : undefined, aiGenerated,
+    from,
+    to,
+    cc,
+    bcc,
+    replyTo,
+    subject,
+    messageId,
+    inReplyTo,
+    references,
+    bodyText,
+    bodyHtml: out.html,
+    attachments: out.attachments,
+    sentAt,
+    sentOffset,
+    languages: languages.length ? languages : undefined,
+    aiGenerated,
     ...(fileLinks ? { fileLinks } : {}),
   };
 }
 
 function buildRfc5322FromPayload(input) {
   const crlf = "\r\n";
-  const b64 = (buf) => (Buffer.from(buf).toString("base64").match(/.{1,76}/g) ?? [""]).join(crlf);
+  const b64 = (buf) =>
+    (
+      Buffer.from(buf)
+        .toString("base64")
+        .match(/.{1,76}/g) ?? [""]
+    ).join(crlf);
   const dateStr = new Date().toUTCString().replace("GMT", "+0000");
   const extra = [];
   for (const [k, v] of Object.entries(input.headers ?? {})) {
     if (!/^[A-Za-z][A-Za-z0-9-]{0,63}$/.test(k)) continue;
-    extra.push(`${k}: ${String(v).replace(/[\r\n\u0000]/g, " ").trim()}`);
+    extra.push(
+      `${k}: ${String(v)
+        .replace(/[\r\n\0]/g, " ")
+        .trim()}`,
+    );
   }
   if (input.aiGenerated) extra.push("X-Open-Workspace-AI-Generated: true");
   if (input.autoSubmitted) extra.push(`Auto-Submitted: ${input.autoSubmitted}`);
   if (input.language) extra.push(`Content-Language: ${input.language}`);
-  const fromHeader = typeof input.from === "string"
-    ? input.from
-    : (input.from.name ? `${input.from.name} <${input.from.email}>` : input.from.email);
+  const fromHeader =
+    typeof input.from === "string"
+      ? input.from
+      : input.from.name
+        ? `${input.from.name} <${input.from.email}>`
+        : input.from.email;
   const toList = Array.isArray(input.to) ? input.to : [input.to];
   const headers = [
     `From: ${fromHeader}`,
     `To: ${toList.join(", ")}`,
     ...(input.cc?.length ? [`Cc: ${input.cc.join(", ")}`] : []),
-    `Subject: ${String(input.subject ?? "").replace(/[\r\n\u0000]/g, " ")}`,
+    `Subject: ${String(input.subject ?? "").replace(/[\r\n\0]/g, " ")}`,
     `Date: ${dateStr}`,
     `Message-ID: <${bareId(input.messageId || `${randomUUID()}@openworkspace.test`)}>`,
     ...(input.inReplyTo ? [`In-Reply-To: <${bareId(input.inReplyTo)}>`] : []),
@@ -370,58 +450,92 @@ function buildRfc5322FromPayload(input) {
   ];
   const hasAtt = (input.attachments?.length ?? 0) > 0 || Boolean(input.calendar);
   if (!input.html && !hasAtt) {
-    return Buffer.from([...headers, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(Buffer.from(input.text ?? "", "utf8")), ""].join(crlf));
+    return Buffer.from(
+      [
+        ...headers,
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        b64(Buffer.from(input.text ?? "", "utf8")),
+        "",
+      ].join(crlf),
+    );
   }
   const mix = `ow-mix-${randomUUID().slice(0, 8)}`;
   const alt = `ow-alt-${randomUUID().slice(0, 8)}`;
   const parts = [];
   if (input.html) {
-    parts.push([
-      `Content-Type: multipart/alternative; boundary="${alt}"`, "",
-      `--${alt}`, "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(Buffer.from(input.text ?? "", "utf8")),
-      `--${alt}`, "Content-Type: text/html; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(Buffer.from(input.html, "utf8")),
-      `--${alt}--`,
-    ].join(crlf));
+    parts.push(
+      [
+        `Content-Type: multipart/alternative; boundary="${alt}"`,
+        "",
+        `--${alt}`,
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        b64(Buffer.from(input.text ?? "", "utf8")),
+        `--${alt}`,
+        "Content-Type: text/html; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        b64(Buffer.from(input.html, "utf8")),
+        `--${alt}--`,
+      ].join(crlf),
+    );
   } else {
-    parts.push(["Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", b64(Buffer.from(input.text ?? "", "utf8"))].join(crlf));
+    parts.push(
+      [
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: base64",
+        "",
+        b64(Buffer.from(input.text ?? "", "utf8")),
+      ].join(crlf),
+    );
   }
   if (input.calendar) {
-    parts.push([
-      `Content-Type: text/calendar; charset=UTF-8; method=${input.calendar.method}`,
-      "Content-Transfer-Encoding: base64",
-      'Content-Disposition: attachment; filename="invite.ics"',
-      "",
-      b64(Buffer.from(input.calendar.content, "utf8")),
-    ].join(crlf));
+    parts.push(
+      [
+        `Content-Type: text/calendar; charset=UTF-8; method=${input.calendar.method}`,
+        "Content-Transfer-Encoding: base64",
+        'Content-Disposition: attachment; filename="invite.ics"',
+        "",
+        b64(Buffer.from(input.calendar.content, "utf8")),
+      ].join(crlf),
+    );
   }
   for (const att of input.attachments ?? []) {
     const blob = getBlob(att.blobId);
     const bytes = blob?.bytes ?? Buffer.alloc(0);
     const disp = att.inline ? "inline" : "attachment";
-    parts.push([
-      `Content-Type: ${att.type || "application/octet-stream"}`,
-      "Content-Transfer-Encoding: base64",
-      `Content-Disposition: ${disp}; filename="${String(att.name || "file").replace(/[\r\n"\\]/g, "_")}"`,
-      ...(att.cid ? [`Content-ID: <${bareId(att.cid)}>`] : []),
-      "",
-      b64(bytes),
-    ].join(crlf));
+    parts.push(
+      [
+        `Content-Type: ${att.type || "application/octet-stream"}`,
+        "Content-Transfer-Encoding: base64",
+        `Content-Disposition: ${disp}; filename="${String(att.name || "file").replace(/[\r\n"\\]/g, "_")}"`,
+        ...(att.cid ? [`Content-ID: <${bareId(att.cid)}>`] : []),
+        "",
+        b64(bytes),
+      ].join(crlf),
+    );
   }
-  return Buffer.from([
-    ...headers,
-    `Content-Type: multipart/mixed; boundary="${mix}"`,
-    "",
-    ...parts.map((p) => `--${mix}${crlf}${p}`),
-    `--${mix}--`,
-    "",
-  ].join(crlf));
+  return Buffer.from(
+    [
+      ...headers,
+      `Content-Type: multipart/mixed; boundary="${mix}"`,
+      "",
+      ...parts.map((p) => `--${mix}${crlf}${p}`),
+      `--${mix}--`,
+      "",
+    ].join(crlf),
+  );
 }
 
-function resolveThreadId(mailboxId, inReplyTo, references, subject) {
+function resolveThreadId(mailboxId, inReplyTo, references, _subject) {
   const refs = new Set([...(inReplyTo ?? []), ...(references ?? [])].map(bareId).filter(Boolean));
   if (refs.size) {
     const match = state.messages.find(
-      (m) => m.mailboxId === mailboxId && (refs.has(bareId(m.messageId)) || m.references.some((r) => refs.has(bareId(r)))),
+      (m) =>
+        m.mailboxId === mailboxId && (refs.has(bareId(m.messageId)) || m.references.some((r) => refs.has(bareId(r)))),
     );
     if (match) return match.threadId;
   }
@@ -527,7 +641,9 @@ function toSummary(msg) {
     to: msg.to.map((a) => a.email),
     subject: msg.subject,
     receivedAt: msg.receivedAt,
-    ...(msg.sentAt !== undefined ? { sent: { at: msg.sentAt, ...(msg.sentOffset ? { offset: msg.sentOffset } : {}) } } : {}),
+    ...(msg.sentAt !== undefined
+      ? { sent: { at: msg.sentAt, ...(msg.sentOffset ? { offset: msg.sentOffset } : {}) } }
+      : {}),
     preview: msg.preview,
     unread: !msg.isSeen,
     starred: msg.isFlagged,
@@ -596,13 +712,28 @@ function deliverToRecipients(workspaceId, senderAddr, recipients, rawBytes, pars
       outcomes.push({ address: addr, state: "accepted", status: "delivered", reply: "250 2.0.0 Delivered" });
       deliveryRecords.push({ recipient: addr, status: "delivered" });
     } else {
-      outcomes.push({ address: addr, state: "refused", status: "bounced", reply: "550 5.1.1 Recipient address rejected" });
+      outcomes.push({
+        address: addr,
+        state: "refused",
+        status: "bounced",
+        reply: "550 5.1.1 Recipient address rejected",
+      });
       deliveryRecords.push({ recipient: addr, status: "bounced", reason: "550 5.1.1 Recipient address rejected" });
     }
   }
   const accepted = outcomes.filter((o) => o.state === "accepted").length;
-  const outState = accepted === outcomes.length && outcomes.length > 0 ? "submitted" : accepted > 0 ? "partial" : "refused";
-  const record = { workspaceId, sendId, envId, from: senderAddr, state: outState, recipients: deliveryRecords, outcomes, createdAt: now };
+  const outState =
+    accepted === outcomes.length && outcomes.length > 0 ? "submitted" : accepted > 0 ? "partial" : "refused";
+  const record = {
+    workspaceId,
+    sendId,
+    envId,
+    from: senderAddr,
+    state: outState,
+    recipients: deliveryRecords,
+    outcomes,
+    createdAt: now,
+  };
   state.deliveries.push(record);
   save();
   return { state: outState, outcomes };
@@ -627,7 +758,10 @@ if (seedEnabled && state.domains.length === 0) {
 
 function sendJson(res, status, data) {
   const body = data === undefined ? "" : JSON.stringify(data);
-  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "content-length": Buffer.byteLength(body) });
+  res.writeHead(status, {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": Buffer.byteLength(body),
+  });
   res.end(body);
 }
 
@@ -658,7 +792,14 @@ const server = createServer(async (req, res) => {
     if (queryWs) ensureSeeded(queryWs);
 
     if (method === "GET" && pathname === "/internal/v1/healthz") {
-      sendJson(res, 200, { ok: true, mode: "standalone", db: "memory", storage: "memory", bus: "memory", schemaVersion: 845 });
+      sendJson(res, 200, {
+        ok: true,
+        mode: "standalone",
+        db: "memory",
+        storage: "memory",
+        bus: "memory",
+        schemaVersion: 845,
+      });
       return;
     }
 
@@ -681,7 +822,10 @@ const server = createServer(async (req, res) => {
       const ws = url.searchParams.get("workspaceId") ?? workspaceId;
       const domName = decodeURIComponent(dkimMatch[1]).toLowerCase();
       const dom = state.domains.find((d) => d.workspaceId === ws && d.domain === domName);
-      if (!dom) { sendError(res, 404, "not_found", `Domain ${domName} not found.`); return; }
+      if (!dom) {
+        sendError(res, 404, "not_found", `Domain ${domName} not found.`);
+        return;
+      }
       sendJson(res, 200, { records: [{ selector: dom.dkimSelector, value: dom.dkimPublicKey }] });
       return;
     }
@@ -701,7 +845,9 @@ const server = createServer(async (req, res) => {
     if (method === "GET" && pathname === "/internal/v1/delivery") {
       const ws = url.searchParams.get("workspaceId") ?? workspaceId;
       const sendId = url.searchParams.get("sendId");
-      const items = state.deliveries.filter((d) => d.workspaceId === ws && (!sendId || d.sendId === sendId || d.envId === sendId));
+      const items = state.deliveries.filter(
+        (d) => d.workspaceId === ws && (!sendId || d.sendId === sendId || d.envId === sendId),
+      );
       sendJson(res, 200, { items });
       return;
     }
@@ -711,7 +857,10 @@ const server = createServer(async (req, res) => {
       const body = JSON.parse((await readBody(req)).toString("utf8"));
       const ws = body.workspaceId ?? workspaceId;
       const mbx = findMailboxByAddress(ws, body.address);
-      if (!mbx) { sendError(res, 404, "not_found", `Mailbox ${body.address} not found.`); return; }
+      if (!mbx) {
+        sendError(res, 404, "not_found", `Mailbox ${body.address} not found.`);
+        return;
+      }
       const raw = Buffer.from(body.rawBase64, "base64");
       const parsed = parseRawRfc5322(raw);
       const inbox = folderByRole(mbx.id, "inbox");
@@ -728,8 +877,23 @@ const server = createServer(async (req, res) => {
       const messageId = `${sendId}@${domainOf(body.from.email)}`;
       const raw = buildRfc5322FromPayload({ ...body, messageId });
       const parsed = parseRawRfc5322(raw);
-      const { state: outState, outcomes } = deliverToRecipients(ws, body.from.email, [body.to], raw, parsed, sendId, sendId);
-      sendJson(res, 200, { send: sendId, messageId, submission: sendId, envId: sendId, state: outState, recipients: outcomes });
+      const { state: outState, outcomes } = deliverToRecipients(
+        ws,
+        body.from.email,
+        [body.to],
+        raw,
+        parsed,
+        sendId,
+        sendId,
+      );
+      sendJson(res, 200, {
+        send: sendId,
+        messageId,
+        submission: sendId,
+        envId: sendId,
+        state: outState,
+        recipients: outcomes,
+      });
       return;
     }
 
@@ -761,7 +925,10 @@ const server = createServer(async (req, res) => {
       const mailboxId = decodeURIComponent(mbxMatch[1]);
       const rest = mbxMatch[2] ?? "";
       const mbx = state.mailboxes.find((m) => m.id === mailboxId);
-      if (!mbx) { sendError(res, 404, "not_found", `Mailbox ${mailboxId} not found.`); return; }
+      if (!mbx) {
+        sendError(res, 404, "not_found", `Mailbox ${mailboxId} not found.`);
+        return;
+      }
 
       if (method === "DELETE" && rest === "") {
         mbx.status = "disabled";
@@ -772,7 +939,9 @@ const server = createServer(async (req, res) => {
 
       if (method === "PUT" && rest === "/aliases") {
         const body = JSON.parse((await readBody(req)).toString("utf8"));
-        const alias = String(body.alias ?? "").trim().toLowerCase();
+        const alias = String(body.alias ?? "")
+          .trim()
+          .toLowerCase();
         mbx.aliases = (mbx.aliases ?? []).filter((a) => a !== alias);
         if (body.present) mbx.aliases.push(alias);
         save();
@@ -783,7 +952,9 @@ const server = createServer(async (req, res) => {
       if (method === "POST" && rest === "/retain") {
         const body = JSON.parse((await readBody(req)).toString("utf8"));
         mbx.status = "retained";
-        const via = String(body.via ?? "").trim().toLowerCase();
+        const via = String(body.via ?? "")
+          .trim()
+          .toLowerCase();
         if (via && !(mbx.retainedReaders ?? []).includes(via)) (mbx.retainedReaders ??= []).push(via);
         save();
         sendJson(res, 200, { mailboxId: mbx.id, status: mbx.status, readers: mbx.retainedReaders });
@@ -792,7 +963,8 @@ const server = createServer(async (req, res) => {
 
       if (method === "GET" && rest === "/retained-access") {
         const via = (url.searchParams.get("via") ?? "").trim().toLowerCase();
-        const readable = mbx.status === "retained" && (!mbx.retainedReaders?.length || mbx.retainedReaders.includes(via));
+        const readable =
+          mbx.status === "retained" && (!mbx.retainedReaders?.length || mbx.retainedReaders.includes(via));
         sendJson(res, 200, { mailboxId: mbx.id, address: mbx.address, status: mbx.status, readable });
         return;
       }
@@ -843,12 +1015,21 @@ const server = createServer(async (req, res) => {
       }
 
       if (method === "GET" && rest === "/events") {
-        res.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache", connection: "keep-alive" });
+        res.writeHead(200, {
+          "content-type": "text/event-stream",
+          "cache-control": "no-cache",
+          connection: "keep-alive",
+        });
         res.write(": connected\n\n");
         let set = sseClients.get(mailboxId);
-        if (!set) { set = new Set(); sseClients.set(mailboxId, set); }
+        if (!set) {
+          set = new Set();
+          sseClients.set(mailboxId, set);
+        }
         set.add(res);
-        req.on("close", () => { set?.delete(res); });
+        req.on("close", () => {
+          set?.delete(res);
+        });
         return;
       }
 
@@ -860,9 +1041,17 @@ const server = createServer(async (req, res) => {
       if (method === "POST" && rest === "/labels") {
         const body = JSON.parse((await readBody(req)).toString("utf8"));
         const name = String(body.name ?? "").trim();
-        if (!name) { sendError(res, 400, "invalid_input", "Label name is required."); return; }
-        const dup = state.folders.find((f) => f.mailboxId === mailboxId && !f.role && f.name.toLowerCase() === name.toLowerCase());
-        if (dup) { sendError(res, 409, "conflict", `Label ${name} already exists.`); return; }
+        if (!name) {
+          sendError(res, 400, "invalid_input", "Label name is required.");
+          return;
+        }
+        const dup = state.folders.find(
+          (f) => f.mailboxId === mailboxId && !f.role && f.name.toLowerCase() === name.toLowerCase(),
+        );
+        if (dup) {
+          sendError(res, 409, "conflict", `Label ${name} already exists.`);
+          return;
+        }
         const lbl = ensureCustomFolder(mbx, name);
         save();
         sendJson(res, 201, { ...lbl, totalCount: 0, unreadCount: 0 });
@@ -873,11 +1062,17 @@ const server = createServer(async (req, res) => {
       if (labelMatch) {
         const labelId = decodeURIComponent(labelMatch[1]);
         const lbl = state.folders.find((f) => f.mailboxId === mailboxId && f.id === labelId && !f.role);
-        if (!lbl) { sendError(res, 404, "not_found", `Label ${labelId} not found.`); return; }
+        if (!lbl) {
+          sendError(res, 404, "not_found", `Label ${labelId} not found.`);
+          return;
+        }
         if (method === "PATCH") {
           const body = JSON.parse((await readBody(req)).toString("utf8"));
           const name = String(body.name ?? "").trim();
-          if (!name) { sendError(res, 400, "invalid_input", "Label name is required."); return; }
+          if (!name) {
+            sendError(res, 400, "invalid_input", "Label name is required.");
+            return;
+          }
           lbl.name = name;
           save();
           const counts = folderCounts(mailboxId).find((f) => f.id === labelId);
@@ -901,16 +1096,25 @@ const server = createServer(async (req, res) => {
           sendError(res, 400, "invalid_input", "Specify between one and twenty message IDs.");
           return;
         }
-        const roles = new Map(state.folders.filter(f => f.mailboxId === mailboxId).map(f => [f.id, f.role]));
+        const roles = new Map(state.folders.filter((f) => f.mailboxId === mailboxId).map((f) => [f.id, f.role]));
         const messages = [];
         for (const row of state.messages) {
           if (mbx.workspaceId !== workspaceId || row.mailboxId !== mailboxId || !messageIds.includes(row.id)) continue;
-          const folders = row.folderIds.map(id => roles.get(id));
-          if (folders.some(role => ["trash", "spam", "junk"].includes(role))) continue;
+          const folders = row.folderIds.map((id) => roles.get(id));
+          if (folders.some((role) => ["trash", "spam", "junk"].includes(role))) continue;
           const sent = folders.includes("sent");
-          messages.push({ id: row.id, subject: row.subject, text: row.bodyText, html: row.bodyHtml,
-            from: row.from[0]?.email ?? "", to: row.to.map(a => a.email), cc: row.cc.map(a => a.email),
-            bcc: sent ? row.bcc.map(a => a.email) : [], folders: sent ? ["sent"] : [], receivedAt: row.receivedAt });
+          messages.push({
+            id: row.id,
+            subject: row.subject,
+            text: row.bodyText,
+            html: row.bodyHtml,
+            from: row.from[0]?.email ?? "",
+            to: row.to.map((a) => a.email),
+            cc: row.cc.map((a) => a.email),
+            bcc: sent ? row.bcc.map((a) => a.email) : [],
+            folders: sent ? ["sent"] : [],
+            receivedAt: row.receivedAt,
+          });
         }
         sendJson(res, 200, messages);
         return;
@@ -926,7 +1130,9 @@ const server = createServer(async (req, res) => {
         const textQ = url.searchParams.get("text")?.toLowerCase();
         const after = url.searchParams.has("after") ? Number(url.searchParams.get("after")) : undefined;
         const before = url.searchParams.has("before") ? Number(url.searchParams.get("before")) : undefined;
-        const hasAttachment = url.searchParams.has("hasAttachment") ? url.searchParams.get("hasAttachment") === "true" : undefined;
+        const hasAttachment = url.searchParams.has("hasAttachment")
+          ? url.searchParams.get("hasAttachment") === "true"
+          : undefined;
         const limit = Math.max(1, Number(url.searchParams.get("limit") ?? "50"));
         const position = Math.max(0, Number(url.searchParams.get("position") ?? "0"));
 
@@ -945,12 +1151,29 @@ const server = createServer(async (req, res) => {
             } else if (folder) {
               if (!targetFolderId || !m.folderIds.includes(targetFolderId)) return false;
             }
-            if (fromQ && !m.from.some((a) => a.email.toLowerCase().includes(fromQ) || (a.name ?? "").toLowerCase().includes(fromQ))) return false;
-            if (toQ && ![...m.to, ...m.cc].some((a) => a.email.toLowerCase().includes(toQ) || (a.name ?? "").toLowerCase().includes(toQ))) return false;
+            if (
+              fromQ &&
+              !m.from.some((a) => a.email.toLowerCase().includes(fromQ) || (a.name ?? "").toLowerCase().includes(fromQ))
+            )
+              return false;
+            if (
+              toQ &&
+              ![...m.to, ...m.cc].some(
+                (a) => a.email.toLowerCase().includes(toQ) || (a.name ?? "").toLowerCase().includes(toQ),
+              )
+            )
+              return false;
             if (subjectQ && !m.subject.toLowerCase().includes(subjectQ)) return false;
             if (bodyQ && !m.bodyText.toLowerCase().includes(bodyQ)) return false;
             if (textQ) {
-              const hay = [m.subject, m.bodyText, ...m.from.map((a) => `${a.name ?? ""} ${a.email}`), ...m.to.map((a) => `${a.name ?? ""} ${a.email}`)].join(" ").toLowerCase();
+              const hay = [
+                m.subject,
+                m.bodyText,
+                ...m.from.map((a) => `${a.name ?? ""} ${a.email}`),
+                ...m.to.map((a) => `${a.name ?? ""} ${a.email}`),
+              ]
+                .join(" ")
+                .toLowerCase();
               if (!hay.includes(textQ)) return false;
             }
             if (after !== undefined && m.receivedAt < after) return false;
@@ -958,7 +1181,7 @@ const server = createServer(async (req, res) => {
             if (hasAttachment !== undefined && m.hasAttachment !== hasAttachment) return false;
             return true;
           })
-          .sort((a, b) => b.receivedAt - a.receivedAt || (b.modseq - a.modseq));
+          .sort((a, b) => b.receivedAt - a.receivedAt || b.modseq - a.modseq);
 
         const pageRows = filtered.slice(position, position + limit);
         const slice = pageRows.map(toSummary);
@@ -979,7 +1202,10 @@ const server = createServer(async (req, res) => {
       if (method === "GET" && rawMatch) {
         const msgId = decodeURIComponent(rawMatch[1]);
         const msg = state.messages.find((m) => m.mailboxId === mailboxId && m.id === msgId);
-        if (!msg) { sendError(res, 404, "not_found", `Message ${msgId} not found.`); return; }
+        if (!msg) {
+          sendError(res, 404, "not_found", `Message ${msgId} not found.`);
+          return;
+        }
         const blob = getBlob(msg.rawBlobId);
         const bytes = blob?.bytes ?? Buffer.alloc(0);
         res.writeHead(200, { "content-type": "message/rfc822", "content-length": bytes.byteLength });
@@ -991,7 +1217,10 @@ const server = createServer(async (req, res) => {
       if (method === "GET" && msgMatch) {
         const msgId = decodeURIComponent(msgMatch[1]);
         const msg = state.messages.find((m) => m.mailboxId === mailboxId && m.id === msgId);
-        if (!msg) { sendError(res, 404, "not_found", `Message ${msgId} not found.`); return; }
+        if (!msg) {
+          sendError(res, 404, "not_found", `Message ${msgId} not found.`);
+          return;
+        }
         sendJson(res, 200, toMessageDetail(msg));
         return;
       }
@@ -1002,7 +1231,10 @@ const server = createServer(async (req, res) => {
         const msgs = state.messages
           .filter((m) => m.mailboxId === mailboxId && m.threadId === threadId)
           .sort((a, b) => a.receivedAt - b.receivedAt || a.modseq - b.modseq);
-        if (!msgs.length) { sendError(res, 404, "not_found", `Thread ${threadId} not found.`); return; }
+        if (!msgs.length) {
+          sendError(res, 404, "not_found", `Thread ${threadId} not found.`);
+          return;
+        }
         sendJson(res, 200, { threadId, subject: msgs[0].subject, messages: msgs.map(toMessageDetail) });
         return;
       }
@@ -1058,7 +1290,9 @@ const server = createServer(async (req, res) => {
         const ids = new Set(body.messageIds ?? []);
         const role = String(body.toRole ?? "");
         const target = folderByRole(mailboxId, role);
-        const roleFolderIds = new Set(state.folders.filter((f) => f.mailboxId === mailboxId && f.role).map((f) => f.id));
+        const roleFolderIds = new Set(
+          state.folders.filter((f) => f.mailboxId === mailboxId && f.role).map((f) => f.id),
+        );
         for (const m of state.messages) {
           if (m.mailboxId === mailboxId && ids.has(m.id)) {
             const customLabels = m.folderIds.filter((fid) => !roleFolderIds.has(fid));
@@ -1075,7 +1309,10 @@ const server = createServer(async (req, res) => {
       if (method === "GET" && blobMatch) {
         const blobId = decodeURIComponent(blobMatch[1]);
         const blob = getBlob(blobId);
-        if (!blob) { sendError(res, 404, "not_found", `Blob ${blobId} not found.`); return; }
+        if (!blob) {
+          sendError(res, 404, "not_found", `Blob ${blobId} not found.`);
+          return;
+        }
         res.writeHead(200, { "content-type": blob.contentType, "content-length": blob.bytes.byteLength });
         res.end(blob.bytes);
         return;
@@ -1090,7 +1327,9 @@ const server = createServer(async (req, res) => {
             sendError(res, 400, "invalid_input", `Message ${existingId} is not a draft.`);
             return;
           }
-          state.messages = state.messages.filter((m) => !(m.mailboxId === mailboxId && m.id === existingId && m.isDraft));
+          state.messages = state.messages.filter(
+            (m) => !(m.mailboxId === mailboxId && m.id === existingId && m.isDraft),
+          );
           save();
           sendJson(res, 200, { deleted: true });
           return;
@@ -1098,12 +1337,18 @@ const server = createServer(async (req, res) => {
         if (method === "PUT") {
           const body = JSON.parse((await readBody(req)).toString("utf8"));
           if (existingId) {
-            state.messages = state.messages.filter((m) => !(m.mailboxId === mailboxId && m.id === existingId && m.isDraft));
+            state.messages = state.messages.filter(
+              (m) => !(m.mailboxId === mailboxId && m.id === existingId && m.isDraft),
+            );
           }
           const raw = buildRfc5322FromPayload(body);
           const parsed = parseRawRfc5322(raw);
           const drafts = folderByRole(mailboxId, "drafts");
-          const msg = insertMessage(mbx, drafts ? [drafts.id] : [], raw, parsed, { isSeen: true, isDraft: true, aiGenerated: body.aiGenerated });
+          const msg = insertMessage(mbx, drafts ? [drafts.id] : [], raw, parsed, {
+            isSeen: true,
+            isDraft: true,
+            aiGenerated: body.aiGenerated,
+          });
           sendJson(res, 200, { draftId: msg.id, attachments: body.attachments ?? [] });
           return;
         }
@@ -1132,7 +1377,10 @@ const server = createServer(async (req, res) => {
       if (method === "POST" && rest === "/welcome") {
         const body = JSON.parse((await readBody(req)).toString("utf8"));
         const existing = state.messages.find((m) => m.mailboxId === mailboxId && m.welcomeId === body.id);
-        if (existing) { sendJson(res, 200, { messageId: existing.id }); return; }
+        if (existing) {
+          sendJson(res, 200, { messageId: existing.id });
+          return;
+        }
         const raw = buildRfc5322FromPayload({
           from: body.from,
           to: [body.address],
@@ -1155,20 +1403,29 @@ const server = createServer(async (req, res) => {
         if (body.retry) {
           const sentFolder = folderByRole(mailboxId, "sent");
           const existing = state.messages.find(
-            (m) => m.mailboxId === mailboxId && bareId(m.messageId) === msgId && (!sentFolder || m.folderIds.includes(sentFolder.id)),
+            (m) =>
+              m.mailboxId === mailboxId &&
+              bareId(m.messageId) === msgId &&
+              (!sentFolder || m.folderIds.includes(sentFolder.id)),
           );
           if (existing) {
-            const storedDelivery = state.deliveries.find((d) => d.workspaceId === mbx.workspaceId && d.sendId === (existing.sendId ?? body.send));
+            const storedDelivery = state.deliveries.find(
+              (d) => d.workspaceId === mbx.workspaceId && d.sendId === (existing.sendId ?? body.send),
+            );
             const foundRecipients = storedDelivery?.outcomes
               ? storedDelivery.outcomes
               : storedDelivery
-              ? storedDelivery.recipients.map((r) => ({
-                  address: r.recipient,
-                  state: r.status === "bounced" ? "refused" : "accepted",
-                  ...(r.status !== "bounced" ? { status: r.status } : {}),
-                  ...(r.reason ? { reply: r.reason } : {}),
-                }))
-              : allRecipients.map((address) => ({ address: address.toLowerCase(), state: "accepted", status: "delivered" }));
+                ? storedDelivery.recipients.map((r) => ({
+                    address: r.recipient,
+                    state: r.status === "bounced" ? "refused" : "accepted",
+                    ...(r.status !== "bounced" ? { status: r.status } : {}),
+                    ...(r.reason ? { reply: r.reason } : {}),
+                  }))
+                : allRecipients.map((address) => ({
+                    address: address.toLowerCase(),
+                    state: "accepted",
+                    status: "delivered",
+                  }));
             sendJson(res, 200, {
               send: body.send,
               messageId: msgId,
@@ -1183,14 +1440,26 @@ const server = createServer(async (req, res) => {
         }
         const raw = buildRfc5322FromPayload({ ...body, messageId: msgId });
         const parsed = parseRawRfc5322(raw);
-        const { state: outState, outcomes } = deliverToRecipients(mbx.workspaceId, body.from || mbx.address, allRecipients, raw, parsed, body.send, body.send);
+        const { state: outState, outcomes } = deliverToRecipients(
+          mbx.workspaceId,
+          body.from || mbx.address,
+          allRecipients,
+          raw,
+          parsed,
+          body.send,
+          body.send,
+        );
         if (outState !== "refused") {
           const sentFolder = folderByRole(mailboxId, "sent");
           const sentParsed = {
             ...parsed,
             bcc: (body.bcc ?? []).map((email) => ({ email: String(email).trim().toLowerCase() })),
           };
-          insertMessage(mbx, sentFolder ? [sentFolder.id] : [], raw, sentParsed, { isSeen: true, sendId: body.send, aiGenerated: body.aiGenerated });
+          insertMessage(mbx, sentFolder ? [sentFolder.id] : [], raw, sentParsed, {
+            isSeen: true,
+            sendId: body.send,
+            aiGenerated: body.aiGenerated,
+          });
         }
         if (slowMs > 0 && !slowedOnce) {
           slowedOnce = true;

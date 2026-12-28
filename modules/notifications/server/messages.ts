@@ -1,18 +1,22 @@
 // The texts of the notifications this module writes itself, in English, their source (ICU MessageFormat): for the
 // events it listens to, which carry no text of their own, and for its test notification.
 export default {
-  "notifications.notice.delivery.upgrade": "Delivery stopped during an upgrade because the original recipient list cannot be verified. Check who already received the notice before sending again.",
+  "notifications.notice.delivery.upgrade":
+    "Delivery stopped during an upgrade because the original recipient list cannot be verified. Check who already received the notice before sending again.",
   "notifications.notice.delivery.audience": "The audience changed. Review the notice again.",
   "notifications.notice.delivery.author": "The author can no longer send notices.",
   "notifications.notice.delivery.cancelled": "Delivery was cancelled.",
   "notifications.notice.delivery.stopped": "Delivery stopped. Check access and review the notice before trying again.",
-  "notifications.outbound.problem.off": "No way to send is chosen: choose the organization's own mail server or an SMTP relay.",
-  "notifications.outbound.problem.unavailable": "No app offers the organization's own mail server for the workspace's mail yet. Choose an SMTP relay instead.",
+  "notifications.outbound.problem.off":
+    "No way to send is chosen: choose the organization's own mail server or an SMTP relay.",
+  "notifications.outbound.problem.unavailable":
+    "No app offers the organization's own mail server for the workspace's mail yet. Choose an SMTP relay instead.",
   "notifications.outbound.problem.notReady": "The organization's mail server is not ready.",
   "notifications.outbound.problem.host": "The SMTP relay's host is not set.",
   "notifications.outbound.problem.tls": "Without TLS a relay is reached only on this machine: choose STARTTLS or TLS.",
   "notifications.outbound.problem.password": "The SMTP relay's password is not set.",
-  "notifications.outbound.problem.address": "There is no sender's address: verify a domain of the organization, or set the sender's address.",
+  "notifications.outbound.problem.address":
+    "There is no sender's address: verify a domain of the organization, or set the sender's address.",
   "notifications.fileShared": "{actor} shared a file or folder with you",
   "notifications.commentReply": "{actor} replied to your comment",
   "notifications.commentAdded": "{actor} added a comment to a file you follow",
@@ -22,34 +26,43 @@ export default {
   "notifications.someone": "Someone",
   "notifications.labelCount": "{label} ({count, number})",
   "notifications.time.origin": "{time} ({origin})",
-  "notifications.mention.title": "{where, select, comment {{actor} mentioned you in a comment} message {{actor} mentioned you in a message} todo {{actor} mentioned you in a to-do} other {{actor} mentioned you}}",
+  "notifications.mention.title":
+    "{where, select, comment {{actor} mentioned you in a comment} message {{actor} mentioned you in a message} todo {{actor} mentioned you in a to-do} other {{actor} mentioned you}}",
   "notifications.mention.hidden": "You cannot open where it was written yet. Ask {actor} to share it with you.",
-  "notifications.chat.title": "{reason, select, direct {{actor} sent you a message} mention {{actor} mentioned you in Chat} thread {{actor} replied in a thread you follow} other {{actor} posted a message}}",
-  "notifications.chat.unnamed": "{reason, select, direct {New direct message} mention {You were mentioned in Chat} thread {New reply in a thread you follow} other {New message in Chat}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor} sent you a message} mention {{actor} mentioned you in Chat} thread {{actor} replied in a thread you follow} other {{actor} posted a message}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {New direct message} mention {You were mentioned in Chat} thread {New reply in a thread you follow} other {New message in Chat}}",
   "notifications.call.ringing": "{actor} is calling you",
   "notifications.call.missed": "Missed call from {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.test.title": "Test notification",
   "notifications.test.body": "Sent {time}. This device is set up when it shows here.",
   "notifications.mail.open": "Open it: {link}",
-  "notifications.mail.footer": "You get this mail because the workspace tells you about it. Change what you are told under Notifications in the workspace.",
+  "notifications.mail.footer":
+    "You get this mail because the workspace tells you about it. Change what you are told under Notifications in the workspace.",
   "notifications.request.review": "{who} requested a review of {name}",
-  "notifications.request.asked": "{kind, select, confirmation {{who} asks you to confirm an act} access {{named, select, yes {{who} asks for access to {name}} other {{who} asks for access to a file}}} grant {{who} asks you for a permission} exception {{who} asks for an exception to a rule} other {{who} asks for your decision}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {You now have access to {name}} other {Your request for access was approved}}} other {Your request was approved}}} declined {Your request was declined} lapsed {Nobody decided your request in time, so it lapsed} cancelled {Your request was taken back} other {Your request ended}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} asks you to confirm an act} access {{named, select, yes {{who} asks for access to {name}} other {{who} asks for access to a file}}} grant {{who} asks you for a permission} exception {{who} asks for an exception to a rule} other {{who} asks for your decision}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {You now have access to {name}} other {Your request for access was approved}}} other {Your request was approved}}} declined {Your request was declined} lapsed {Nobody decided your request in time, so it lapsed} cancelled {Your request was taken back} other {Your request ended}}",
   "notifications.request.about": "{text}",
   "notifications.request.reason": "Reason: {text}",
   "notifications.notice.title": "{organization}: {title}",
   "notifications.notice.body": "{text}",
   "notifications.outbound.test.subject": "Test message from {organization}",
-  "notifications.outbound.test.text": "This message was sent to check how the workspace of {organization} sends its mail. It left from {from} {route, select, server {through the organization's own mail server} other {through the SMTP relay {host}}}.\n\nIf it reached you, the workspace's invitations, notification mail and notices reach people the same way. Nothing else needs to be done.",
+  "notifications.outbound.test.text":
+    "This message was sent to check how the workspace of {organization} sends its mail. It left from {from} {route, select, server {through the organization's own mail server} other {through the SMTP relay {host}}}.\n\nIf it reached you, the workspace's invitations, notification mail and notices reach people the same way. Nothing else needs to be done.",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Handed over: {title}",
   "notifications.digest.title": "Attention digest ({count} items)",
   "notifications.digest.body": "{summary}",
-  "notifications.digest.account": "Collected {count, plural, one {# informational or collapsed item} other {# informational or collapsed items}}.",
+  "notifications.digest.account":
+    "Collected {count, plural, one {# informational or collapsed item} other {# informational or collapsed items}}.",
   "notifications.attention.reason.delegated": "You are covering for a colleague who is out of office.",
   "notifications.attention.reason.delegatedWith": "You are covering for a colleague who is out of office. {reason}",
   "notifications.attention.reason.handedOver": "Handed over by {person}.",
   "notifications.attention.reason.handedOverNote": "Handed over by {person}: {note}",
-  "notifications.attention.reason.escalated": "Nobody handled this within {minutes, plural, one {# minute} other {# minutes}}.",
+  "notifications.attention.reason.escalated":
+    "Nobody handled this within {minutes, plural, one {# minute} other {# minutes}}.",
 } satisfies Record<string, string>;

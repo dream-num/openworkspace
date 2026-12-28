@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "跟隨這部裝置的時區",
   "localization.suggestion": "這部裝置建議使用 {values}。",
   "localization.useSuggestion": "採用裝置建議",
-  "localization.locked": "{by, select, department {已由部門鎖定。} group {已由群組政策鎖定。} other {已由機構鎖定。}} {reason}",
+  "localization.locked":
+    "{by, select, department {已由部門鎖定。} group {已由群組政策鎖定。} other {已由機構鎖定。}} {reason}",
   "localization.inherit": "使用機構預設值",
   "localization.source.default": "沿用產品設定",
   "localization.source.language": "依介面語言",
@@ -30,7 +31,8 @@ export default {
   "localization.conflict": "開啟頁面後，這些設定已變更。請重新載入後再儲存。",
   "localization.reload": "重新載入設定",
   "localization.packs.title": "語言套件",
-  "localization.packs.lead": "成員會優先看到機構自訂的介面文字。您可以修改產品名稱等幾段文字；如果部署環境採用受管理的語言套件，也能提供完整的語言版本。",
+  "localization.packs.lead":
+    "成員會優先看到機構自訂的介面文字。您可以修改產品名稱等幾段文字；如果部署環境採用受管理的語言套件，也能提供完整的語言版本。",
   "localization.packs.loading": "正在載入語言套件。",
   "localization.packs.mode.bundled": "使用內建語言套件時，貴組織可以修改已通過審校的語言譯文。",
   "localization.packs.mode.managed": "使用受管理的語言套件時，貴組織還可以為待審校的語言發布譯文。",
@@ -46,7 +48,8 @@ export default {
   "localization.packs.manage": "管理",
   "localization.packs.open": "管理「{language}」語言套件",
   "localization.packs.needsManaged": "需要受管理的語言套件",
-  "localization.packs.languageLead": "此處發布的文字會優先顯示給使用這種語言的機構成員。每段譯文都會保留對應的英文原文。新版更改原文後，該譯文會暫停顯示，直到更新為止。",
+  "localization.packs.languageLead":
+    "此處發布的文字會優先顯示給使用這種語言的機構成員。每段譯文都會保留對應的英文原文。新版更改原文後，該譯文會暫停顯示，直到更新為止。",
   "localization.packs.coverage": "涵蓋率",
   "localization.packs.current": "版本 {version}，於 {when} 發布",
   "localization.packs.notPublished": "機構尚未發布此語言的套件。",
@@ -99,7 +102,8 @@ export default {
   "localization.packs.restoreVersion": "重新發布版本 {version}",
   "localization.learning.title": "AI 學習資料公告",
   "localization.learning.contentOn": "您的部門已啟用下列應用程式的內容擷取功能：{apps}。",
-  "localization.learning.contentOff": "您的部門已停用內容擷取功能。除非您選擇退出，否則系統只會收集工作流程的結構訊號。",
+  "localization.learning.contentOff":
+    "您的部門已停用內容擷取功能。除非您選擇退出，否則系統只會收集工作流程的結構訊號。",
   "localization.learning.optOutContent": "拒絕擷取內容用於訓練模型",
   "localization.learning.optOutStructure": "拒絕僅擷取工作流程結構",
   "localization.learning.requestErasure": "清除我的學習資料",
@@ -112,5 +116,5 @@ export default {
   "localization.startPage.useOrganization": "使用機構的起始頁面",
   "localization.startPage.saved": "已儲存起始頁面偏好設定。",
   "localization.app.settings.name": "設定",
-  "localization.admin.localization.packs.name": "語言套件"
+  "localization.admin.localization.packs.name": "語言套件",
 };

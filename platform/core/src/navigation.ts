@@ -15,8 +15,11 @@ export const documentRoute = (id: string) => `/file/${encodeURIComponent(id)}`;
 
 /** The catalog uses the original opaque id. An old link may contain a literal percent sign. */
 export function fileIdInRoute(segment: string) {
-  try { return decodeURIComponent(segment); }
-  catch { return segment; }
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
 /** What the way back is called: "Back to thread", "Back to conversation", or "Back". */
@@ -45,6 +48,8 @@ export function readReturn(route: string): { path: string; target?: ReturnTarget
   if (at < 0) return { path: route };
   const query = new URLSearchParams(route.slice(at + 1));
   const from = query.get("from") ?? "";
-  const label = (returnLabels as readonly string[]).includes(query.get("back") ?? "") ? query.get("back") as ReturnLabel : "page";
+  const label = (returnLabels as readonly string[]).includes(query.get("back") ?? "")
+    ? (query.get("back") as ReturnLabel)
+    : "page";
   return { path: route.slice(0, at), ...(from && isInternalRoute(from) ? { target: { route: from, label } } : {}) };
 }

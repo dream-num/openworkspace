@@ -33,7 +33,10 @@ export function recentMail(now: () => number, budget = 64 * 1024 * 1024, perMail
     function get<T>(key: string): T | undefined {
       const item = items.get(key);
       if (!item) return;
-      if (item.expires <= now()) { remove(key); return; }
+      if (item.expires <= now()) {
+        remove(key);
+        return;
+      }
       items.delete(key);
       items.set(key, item);
       const group = owners.get(owner)!;
@@ -48,7 +51,8 @@ export function recentMail(now: () => number, budget = 64 * 1024 * 1024, perMail
       const bytes = Buffer.byteLength(data) + 2 * key.length + 256;
       if (bytes > Math.min(budget, perMailbox, 512 * 1024)) return;
       remove(key);
-      while ((owners.get(owner)?.size ?? 0) + bytes > perMailbox) remove(owners.get(owner)!.keys.values().next().value!);
+      while ((owners.get(owner)?.size ?? 0) + bytes > perMailbox)
+        remove(owners.get(owner)!.keys.values().next().value!);
       while (size + bytes > budget) remove(items.keys().next().value!);
       const group = owners.get(owner) ?? { size: 0, keys: new Set<string>() };
       group.keys.add(key);
@@ -70,8 +74,11 @@ export function recentMail(now: () => number, budget = 64 * 1024 * 1024, perMail
     };
   }
   return {
-    open, clear,
-    prune() { for (const [key, item] of items) if (item.expires <= now()) remove(key); },
+    open,
+    clear,
+    prune() {
+      for (const [key, item] of items) if (item.expires <= now()) remove(key);
+    },
     bytes: () => size,
   };
 }
@@ -81,6 +88,7 @@ export type RecentMailbox = ReturnType<ReturnType<typeof recentMail>["open"]>;
 /** Keep provider requests bounded even for long conversations or accounts with many labels. */
 export async function mapMail<T, U>(items: T[], read: (item: T) => Promise<U>) {
   const result: U[] = [];
-  for (let start = 0; start < items.length; start += 5) result.push(...await Promise.all(items.slice(start, start + 5).map(read)));
+  for (let start = 0; start < items.length; start += 5)
+    result.push(...(await Promise.all(items.slice(start, start + 5).map(read))));
   return result;
 }

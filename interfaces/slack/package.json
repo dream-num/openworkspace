@@ -107,12 +107,35 @@
       "preview": "./preview.svg",
       "defaultPalette": "blue",
       "palettes": [
-        { "id": "blue", "label": "Blue", "swatch": "#1d3c5c", "darkSwatch": "#0f2236" },
-        { "id": "slate", "label": "Slate", "swatch": "#eceef1", "darkSwatch": "#121417" },
-        { "id": "emerald", "label": "Emerald", "swatch": "#113b2e", "darkSwatch": "#0b241d" },
-        { "id": "plum", "label": "Plum", "swatch": "#3f0e40", "darkSwatch": "#1c091d" }
+        {
+          "id": "blue",
+          "label": "Blue",
+          "swatch": "#1d3c5c",
+          "darkSwatch": "#0f2236"
+        },
+        {
+          "id": "slate",
+          "label": "Slate",
+          "swatch": "#eceef1",
+          "darkSwatch": "#121417"
+        },
+        {
+          "id": "emerald",
+          "label": "Emerald",
+          "swatch": "#113b2e",
+          "darkSwatch": "#0b241d"
+        },
+        {
+          "id": "plum",
+          "label": "Plum",
+          "swatch": "#3f0e40",
+          "darkSwatch": "#1c091d"
+        }
       ],
-      "themeColor": { "light": "#1d3c5c", "dark": "#0f2236" }
+      "themeColor": {
+        "light": "#1d3c5c",
+        "dark": "#0f2236"
+      }
     }
   },
   "dependencies": {

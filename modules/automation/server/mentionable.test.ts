@@ -7,13 +7,28 @@ import type { Connector } from "./repository.ts";
 test("list and lookup expose only the reviewed connector admitted here for this person", async () => {
   const repository = memoryAutomation();
   let on = true;
-  const mentions = mentionableConnectors(repository, { groupsOf: async (_, person) => person === "bob" ? ["sales"] : [] }, async () => on);
+  const mentions = mentionableConnectors(
+    repository,
+    { groupsOf: async (_, person) => (person === "bob" ? ["sales"] : []) },
+    async () => on,
+  );
   const poll: Connector = {
-    workspace: "one", id: "poll", name: "Poll", kind: "agent", enabled: true, review: "allowed",
+    workspace: "one",
+    id: "poll",
+    name: "Poll",
+    kind: "agent",
+    enabled: true,
+    review: "allowed",
     card: { name: "Poll", description: "Create a poll\nin Chat", skills: [], fetchedAt: 1 },
-    address: "https://example.org", signIn: { kind: "none" }, operations: [], data: { kinds: [], private: false },
+    address: "https://example.org",
+    signIn: { kind: "none" },
+    operations: [],
+    data: { kinds: [], private: false },
     audience: { everyone: false, people: ["ada"], groups: ["sales"], places: ["chat"] },
-    createdAt: 1, changedAt: 1, changedBy: "admin", version: 1,
+    createdAt: 1,
+    changedAt: 1,
+    changedBy: "admin",
+    version: 1,
   };
   await repository.putConnector(poll);
   const offered = { id: "poll", name: "Poll", kind: "agent", description: "Create a poll in Chat" };
@@ -32,20 +47,35 @@ test("list and lookup expose only the reviewed connector admitted here for this 
   on = false;
   await hidden();
   on = true;
-  for (const change of [{ enabled: false }, { review: "waiting" }, { review: "changed" }, { kind: "mcp", review: undefined, card: undefined }, { audience: { ...poll.audience, places: [] } }] satisfies Partial<Connector>[]) {
+  for (const change of [
+    { enabled: false },
+    { review: "waiting" },
+    { review: "changed" },
+    { kind: "mcp", review: undefined, card: undefined },
+    { audience: { ...poll.audience, places: [] } },
+  ] satisfies Partial<Connector>[]) {
     await repository.putConnector({ ...poll, ...change }, poll.version);
     await hidden();
   }
-  const tool: Connector = { ...poll, id: "lookup", kind: "mcp", review: undefined, card: undefined,
-    operations: [{ name: "read", reads: true, input: { type: "object" }, state: "allowed", seenAt: 1 }] };
+  const tool: Connector = {
+    ...poll,
+    id: "lookup",
+    kind: "mcp",
+    review: undefined,
+    card: undefined,
+    operations: [{ name: "read", reads: true, input: { type: "object" }, state: "allowed", seenAt: 1 }],
+  };
   await repository.putConnector(poll, poll.version);
   await repository.putConnector(tool);
   const picker = mentionableConnectors(repository, undefined, async () => true);
-  const listed = async () => (await picker.list("one", "ada", "chat")).map(item => item.id).sort();
+  const listed = async () => (await picker.list("one", "ada", "chat")).map((item) => item.id).sort();
   assert.deepEqual(await listed(), ["lookup", "poll"]);
   assert.deepEqual(await picker.get("one", "ada", "chat", poll.id), offered);
   assert.equal((await picker.get("one", "ada", "chat", tool.id))?.kind, "mcp");
-  await repository.putConnector({ ...tool, operations: tool.operations.map(operation => ({ ...operation, state: "off" })) }, tool.version);
+  await repository.putConnector(
+    { ...tool, operations: tool.operations.map((operation) => ({ ...operation, state: "off" })) },
+    tool.version,
+  );
   assert.deepEqual(await listed(), ["poll"]);
   assert.equal(await picker.get("one", "ada", "chat", tool.id), undefined);
 });

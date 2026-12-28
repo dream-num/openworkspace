@@ -13,7 +13,8 @@ export default {
   "rtc.probe.open": "服务器无需凭据即可中继，任何人都可以使用。请启用身份验证（coturn: use-auth-secret）。",
   "rtc.probe.allocation": "服务器在请求凭据之前拒绝了分配请求{coded, select, yes {，状态码为 {status}} other {}}。",
   "rtc.probe.secret": "服务器要求提供凭据，但未设置生成凭据所需的 TURN 密钥（WORKSPACE_RTC_TURN_SECRET）。",
-  "rtc.probe.mismatch": "服务器拒绝了工作区生成的凭据。服务器密钥（coturn: static-auth-secret）与工作区密钥（WORKSPACE_RTC_TURN_SECRET）不一致。",
+  "rtc.probe.mismatch":
+    "服务器拒绝了工作区生成的凭据。服务器密钥（coturn: static-auth-secret）与工作区密钥（WORKSPACE_RTC_TURN_SECRET）不一致。",
   "rtc.probe.quota": "中继请求被拒绝{coded, select, yes {：{status}} other {}}。可能已达到配额或容量上限。",
   "rtc.probe.relays": "服务器使用工作区凭据通过 {way} 中继{mapped, select, yes {，中继地址为 {address}} other {}}。",
   "rtc.probe.silent": "通过 {way} 请求后 {seconds, number} 秒内未收到应答。可能被防火墙拦截，或没有服务在监听。",
@@ -26,7 +27,8 @@ export default {
   "rtc.media.missing": "此工作区没有媒体服务。通话会响铃，也可以加入，但没有音视频。",
   "rtc.media.incomplete": "媒体服务尚未配置完整。管理员可以在“管理 › 应用 › 通话”中查看缺少的设置。",
   "rtc.media.unavailable": "当前没有可用于新通话的媒体服务器。",
-  "rtc.media.undeclared": "媒体服务未声明区域，而你的组织限制了可处理数据的区域。在部署管理员设置 WORKSPACE_RTC_MEDIA_REGION 之前，通话将没有音视频。",
+  "rtc.media.undeclared":
+    "媒体服务未声明区域，而你的组织限制了可处理数据的区域。在部署管理员设置 WORKSPACE_RTC_MEDIA_REGION 之前，通话将没有音视频。",
   "rtc.media.forbidden": "你的组织不允许在 {region} 处理数据。通话可以继续，但没有音视频。",
   "rtc.media.restricted": "当前数据区域策略下无法处理媒体。通话可以继续，但没有音视频。",
   "rtc.voice.missing": "此工作区没有通话语音服务，智能体无法在通话中发言。请联系管理员设置服务地址和密钥。",
@@ -37,29 +39,43 @@ export default {
   "rtc.status.provider": "通话使用 {name}，信令协议为 {signaling}，媒体协议为 {media}。{clients}",
   "rtc.status.clients": "可加入的外部客户端有 {clients}。",
   "rtc.status.noClients": "不支持通过外部客户端加入通话，包括 Matrix 客户端、SIP 和电话网络。",
-  "rtc.status.mediaMissing": "未配置媒体服务（WORKSPACE_RTC_MEDIA_URL 和 WORKSPACE_RTC_MEDIA_SECRET）。用户能收到来电并加入通话，但没有音视频。",
-  "rtc.status.secretMissing": "媒体服务密钥（WORKSPACE_RTC_MEDIA_SECRET）未设置或长度不足 {length} 字节。所有通话均无音视频。",
+  "rtc.status.mediaMissing":
+    "未配置媒体服务（WORKSPACE_RTC_MEDIA_URL 和 WORKSPACE_RTC_MEDIA_SECRET）。用户能收到来电并加入通话，但没有音视频。",
+  "rtc.status.secretMissing":
+    "媒体服务密钥（WORKSPACE_RTC_MEDIA_SECRET）未设置或长度不足 {length} 字节。所有通话均无音视频。",
   "rtc.status.protocol": "媒体服务使用协议 {media}，工作区使用协议 {workspace}。",
-  "rtc.status.connected": "媒体服务已使用密钥签名响应。当前由 {engine} {version} 运行 {rooms} 个房间、{workers} 个工作进程，每个进程可容纳 {consumers} 个消费者。",
+  "rtc.status.connected":
+    "媒体服务已使用密钥签名响应。当前由 {engine} {version} 运行 {rooms} 个房间、{workers} 个工作进程，每个进程可容纳 {consumers} 个消费者。",
   "rtc.status.refused": "媒体服务拒绝了工作区密钥。请确保两端使用相同的密钥。",
   "rtc.status.timeout": "媒体服务未及时响应或密钥不匹配。恢复前用户可以留在通话中，但没有音视频。",
   "rtc.status.grant": "加入凭据由部署密钥签名，工作区的所有服务器共用该密钥。",
   "rtc.status.noGrant": "未配置至少 32 字节的加入凭据密钥（WORKSPACE_RTC_GRANT_KEY）。所有设备均无法访问通话媒体。",
-  "rtc.status.missingRegion": "媒体服务未声明区域（WORKSPACE_RTC_MEDIA_REGION）。限制数据处理位置的组织将无法使用通话音视频。",
+  "rtc.status.missingRegion":
+    "媒体服务未声明区域（WORKSPACE_RTC_MEDIA_REGION）。限制数据处理位置的组织将无法使用通话音视频。",
   "rtc.status.region": "媒体服务声明位于 {region}，组织允许在该区域处理数据。",
-  "rtc.status.network": "媒体服务未提供浏览器访问媒体端口的地址，无法检查连通性。端口须向通话参与者开放，优先使用 UDP，备用协议为 TCP。",
-  "rtc.status.allAddresses": "媒体服务监听所有地址，但未公布地址（WORKSPACE_RTC_ANNOUNCED_ADDRESS）。网络外的浏览器可能无法访问服务自身的地址。请开放 {open}。",
-  "rtc.status.private": "媒体服务公布的地址 {addresses} 仅在内网可达。没有 TURN 中继时，外部用户无法使用音视频。请公布公网地址（WORKSPACE_RTC_ANNOUNCED_ADDRESS）并开放 {open}。",
+  "rtc.status.network":
+    "媒体服务未提供浏览器访问媒体端口的地址，无法检查连通性。端口须向通话参与者开放，优先使用 UDP，备用协议为 TCP。",
+  "rtc.status.allAddresses":
+    "媒体服务监听所有地址，但未公布地址（WORKSPACE_RTC_ANNOUNCED_ADDRESS）。网络外的浏览器可能无法访问服务自身的地址。请开放 {open}。",
+  "rtc.status.private":
+    "媒体服务公布的地址 {addresses} 仅在内网可达。没有 TURN 中继时，外部用户无法使用音视频。请公布公网地址（WORKSPACE_RTC_ANNOUNCED_ADDRESS）并开放 {open}。",
   "rtc.status.reachable": "浏览器通过 {open} 访问媒体地址 {addresses}。请在防火墙中开放相关端口。",
-  "rtc.status.lease": "工作区超过 {seconds} 秒未续期时，媒体服务会停止设备的媒体传输。即使工作区无法连接服务，被移出通话的人也会在此期限内失去音视频访问权限。",
-  "rtc.status.noLease": "媒体服务未声明强制执行媒体授权租约。若工作区无法连接服务，被移出通话的人在恢复连接前仍可使用音视频。",
+  "rtc.status.lease":
+    "工作区超过 {seconds} 秒未续期时，媒体服务会停止设备的媒体传输。即使工作区无法连接服务，被移出通话的人也会在此期限内失去音视频访问权限。",
+  "rtc.status.noLease":
+    "媒体服务未声明强制执行媒体授权租约。若工作区无法连接服务，被移出通话的人在恢复连接前仍可使用音视频。",
   "rtc.status.invalid": "以下地址不是有效的 STUN 或 TURN 地址：{addresses}。",
   "rtc.status.turnSecret": "已设置 TURN 服务器，但未配置生成短期凭据所需的密钥（WORKSPACE_RTC_TURN_SECRET）。",
-  "rtc.status.noTurn": "未设置 STUN 或 TURN 服务器（WORKSPACE_RTC_TURN_URLS）。阻止 UDP 的网络中的设备无法访问媒体服务。",
-  "rtc.status.stun": "仅设置了 STUN 服务器。STUN 只能发现设备地址，无法中继媒体。请添加支持 TCP 或 TLS 的 TURN 服务器，以便阻止 UDP 的网络中的设备使用音视频。",
-  "rtc.status.udp": "TURN 仅支持 UDP。只允许 TCP 或 TLS 出站的网络无法访问媒体。请添加 turn:…?transport=tcp 或 turns:… 地址。设备凭据的有效期为 {lifetime}。",
-  "rtc.status.tls": "设备可获取 STUN 和 TURN 服务器地址，独立的 TURN 凭据有效期为 {lifetime}，每次重新连接时重新生成。TURN 支持 TCP 或 TLS，包括适用于严格代理的 443 端口 TLS 连接。",
-  "rtc.status.turn": "设备可获取 STUN 和 TURN 服务器地址，独立的 TURN 凭据有效期为 {lifetime}，每次重新连接时重新生成。TURN 也支持 TCP 或 TLS。",
+  "rtc.status.noTurn":
+    "未设置 STUN 或 TURN 服务器（WORKSPACE_RTC_TURN_URLS）。阻止 UDP 的网络中的设备无法访问媒体服务。",
+  "rtc.status.stun":
+    "仅设置了 STUN 服务器。STUN 只能发现设备地址，无法中继媒体。请添加支持 TCP 或 TLS 的 TURN 服务器，以便阻止 UDP 的网络中的设备使用音视频。",
+  "rtc.status.udp":
+    "TURN 仅支持 UDP。只允许 TCP 或 TLS 出站的网络无法访问媒体。请添加 turn:…?transport=tcp 或 turns:… 地址。设备凭据的有效期为 {lifetime}。",
+  "rtc.status.tls":
+    "设备可获取 STUN 和 TURN 服务器地址，独立的 TURN 凭据有效期为 {lifetime}，每次重新连接时重新生成。TURN 支持 TCP 或 TLS，包括适用于严格代理的 443 端口 TLS 连接。",
+  "rtc.status.turn":
+    "设备可获取 STUN 和 TURN 服务器地址，独立的 TURN 凭据有效期为 {lifetime}，每次重新连接时重新生成。TURN 也支持 TCP 或 TLS。",
   "rtc.status.hours": "{count} 小时",
   "rtc.status.minutes": "{count} 分钟",
   "rtc.status.port": "端口 {port}",

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { ExecutionContext } from "@open-workspace/core/context";
 import type { FileCapabilities, Role } from "@open-workspace/core/access";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import type { Authorization, Placement, Reach } from "@open-workspace/server-core/authorization";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { ModelService } from "@open-workspace/server-core/models";
@@ -42,10 +42,7 @@ function capabilitiesFor(role: Role): FileCapabilities {
   };
 }
 
-function fakeAuthorization(
-  grants: Map<string, Map<string, Role>>,
-  protectedSet = new Set<string>(),
-): Authorization {
+function fakeAuthorization(grants: Map<string, Map<string, Role>>, protectedSet = new Set<string>()): Authorization {
   return {
     register() {},
     async check() {},
@@ -75,12 +72,22 @@ function fakeAuthorization(
 }
 
 const fakeMemberships: Memberships = {
-  async of() { return []; },
+  async of() {
+    return [];
+  },
   async admit() {},
-  async invitations() { return []; },
-  async answer() { return undefined; },
-  async local() { return { id: "org-1", name: "Org 1", role: "owner" }; },
-  async groupsOf() { return []; },
+  async invitations() {
+    return [];
+  },
+  async answer() {
+    return undefined;
+  },
+  async local() {
+    return { id: "org-1", name: "Org 1", role: "owner" };
+  },
+  async groupsOf() {
+    return [];
+  },
   async people(_workspace, ids) {
     const directory: Record<string, { id: string; name: string; picture?: string }> = {
       ada: { id: "ada", name: "Ada Lovelace", picture: "https://cdn.example.test/ada.png" },
@@ -93,7 +100,13 @@ const fakeMemberships: Memberships = {
 test("Drive resource links parse all file and folder patterns and resolve per-reader cards with cover, activity, protection, labels, and restricted isolation (CHAT-129, CHAT-135)", async (t) => {
   const repository = memoryFiles();
   const grants = new Map<string, Map<string, Role>>([
-    ["doc-1", new Map([["bob", "editor"], ["carol", "viewer"]])],
+    [
+      "doc-1",
+      new Map([
+        ["bob", "editor"],
+        ["carol", "viewer"],
+      ]),
+    ],
     ["slide-1", new Map([["bob", "viewer"]])],
     ["pdf-1", new Map([["bob", "viewer"]])],
     ["fld-1", new Map([["bob", "viewer"]])],
@@ -111,22 +124,87 @@ test("Drive resource links parse all file and folder patterns and resolve per-re
   } as unknown as ModelService;
 
   const links = createResourceLinks(ORIGIN);
-  links.register(driveResourceLinkResolver({
-    repository,
-    access,
-    memberships: fakeMemberships,
-    models,
-    allowAccessRequests: true,
-  }));
+  links.register(
+    driveResourceLinkResolver({
+      repository,
+      access,
+      memberships: fakeMemberships,
+      models,
+      allowAccessRequests: true,
+    }),
+  );
 
-  await repository.put("org-1", "ada", { id: "doc-1", name: "Q1 Budget", kind: "doc", parentId: null, createdAt: 1000, modifiedAt: 2000, savedAt: 2500 });
-  await repository.put("org-1", "ada", { id: "slide-1", name: "Roadmap Deck", kind: "slide", parentId: null, createdAt: 1000, modifiedAt: 2100, savedAt: 2600 });
-  await repository.put("org-1", "ada", { id: "pdf-1", name: "Contract.pdf", kind: "pdf", parentId: null, createdAt: 1000, modifiedAt: 2200, savedAt: 2700 });
-  await repository.put("org-1", "ada", { id: "fld-1", name: "Finance", kind: "folder", parentId: null, createdAt: 1000, modifiedAt: 2300 });
-  await repository.put("org-1", "ada", { id: "protected-1", name: "Board Secrets", kind: "doc", parentId: null, createdAt: 1000, modifiedAt: 2400, savedAt: 2800 });
-  await repository.put("org-1", "ada", { id: "labelled-1", name: "Restricted Sheet", kind: "sheet", parentId: null, createdAt: 1000, modifiedAt: 2450, savedAt: 2900 });
-  await repository.put("org-1", "ada", { id: "trashed-1", name: "Old Draft", kind: "doc", parentId: null, createdAt: 1000, modifiedAt: 2500, trashedAt: 3000 });
-  await repository.put("org-1", "ada", { id: "private-1", name: "Secret Salary Plan", kind: "sheet", parentId: null, createdAt: 1000, modifiedAt: 2500, savedAt: 3100 });
+  await repository.put("org-1", "ada", {
+    id: "doc-1",
+    name: "Q1 Budget",
+    kind: "doc",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2000,
+    savedAt: 2500,
+  });
+  await repository.put("org-1", "ada", {
+    id: "slide-1",
+    name: "Roadmap Deck",
+    kind: "slide",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2100,
+    savedAt: 2600,
+  });
+  await repository.put("org-1", "ada", {
+    id: "pdf-1",
+    name: "Contract.pdf",
+    kind: "pdf",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2200,
+    savedAt: 2700,
+  });
+  await repository.put("org-1", "ada", {
+    id: "fld-1",
+    name: "Finance",
+    kind: "folder",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2300,
+  });
+  await repository.put("org-1", "ada", {
+    id: "protected-1",
+    name: "Board Secrets",
+    kind: "doc",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2400,
+    savedAt: 2800,
+  });
+  await repository.put("org-1", "ada", {
+    id: "labelled-1",
+    name: "Restricted Sheet",
+    kind: "sheet",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2450,
+    savedAt: 2900,
+  });
+  await repository.put("org-1", "ada", {
+    id: "trashed-1",
+    name: "Old Draft",
+    kind: "doc",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2500,
+    trashedAt: 3000,
+  });
+  await repository.put("org-1", "ada", {
+    id: "private-1",
+    name: "Secret Salary Plan",
+    kind: "sheet",
+    parentId: null,
+    createdAt: 1000,
+    modifiedAt: 2500,
+    savedAt: 3100,
+  });
 
   await repository.putMark("org-1", "bob", "doc-1", { openedAt: 4000 });
   await repository.putFileVersion("org-1", {
@@ -160,11 +238,31 @@ test("Drive resource links parse all file and folder patterns and resolve per-re
   });
 
   // Parse all 5 Drive URL patterns.
-  assert.deepEqual(links.parse(`${ORIGIN}/d/doc-1`, "org-1")?.ref, { workspace: "org-1", type: "drive.file", id: "doc-1" });
-  assert.deepEqual(links.parse(`${ORIGIN}/#/file/doc-1`, "org-1")?.ref, { workspace: "org-1", type: "drive.file", id: "doc-1" });
-  assert.deepEqual(links.parse(`${ORIGIN}/#/open/doc-1`, "org-1")?.ref, { workspace: "org-1", type: "drive.file", id: "doc-1" });
-  assert.deepEqual(links.parse(`${ORIGIN}/#/drive/folder/fld-1`, "org-1")?.ref, { workspace: "org-1", type: "drive.folder", id: "fld-1" });
-  assert.deepEqual(links.parse(`${ORIGIN}/#/folder/fld-1`, "org-1")?.ref, { workspace: "org-1", type: "drive.folder", id: "fld-1" });
+  assert.deepEqual(links.parse(`${ORIGIN}/d/doc-1`, "org-1")?.ref, {
+    workspace: "org-1",
+    type: "drive.file",
+    id: "doc-1",
+  });
+  assert.deepEqual(links.parse(`${ORIGIN}/#/file/doc-1`, "org-1")?.ref, {
+    workspace: "org-1",
+    type: "drive.file",
+    id: "doc-1",
+  });
+  assert.deepEqual(links.parse(`${ORIGIN}/#/open/doc-1`, "org-1")?.ref, {
+    workspace: "org-1",
+    type: "drive.file",
+    id: "doc-1",
+  });
+  assert.deepEqual(links.parse(`${ORIGIN}/#/drive/folder/fld-1`, "org-1")?.ref, {
+    workspace: "org-1",
+    type: "drive.folder",
+    id: "fld-1",
+  });
+  assert.deepEqual(links.parse(`${ORIGIN}/#/folder/fld-1`, "org-1")?.ref, {
+    workspace: "org-1",
+    type: "drive.folder",
+    id: "fld-1",
+  });
 
   // Resolve batch for Bob (editor on doc-1, viewer on slide-1/pdf-1/fld-1/protected-1/labelled-1/trashed-1, unauthorized on private-1).
   const marks = t.mock.method(repository, "marks");
@@ -186,8 +284,14 @@ test("Drive resource links parse all file and folder patterns and resolve per-re
   ]);
 
   const visible = ["doc-1", "slide-1", "pdf-1", "fld-1", "protected-1", "labelled-1"];
-  assert.deepEqual(marks.mock.calls.map((call) => call.arguments), [["org-1", "bob", visible]]);
-  assert.deepEqual(editors.mock.calls.map((call) => call.arguments), [["org-1", visible]]);
+  assert.deepEqual(
+    marks.mock.calls.map((call) => call.arguments),
+    [["org-1", "bob", visible]],
+  );
+  assert.deepEqual(
+    editors.mock.calls.map((call) => call.arguments),
+    [["org-1", visible]],
+  );
   assert.equal(versions.mock.callCount(), 0);
   assert.equal(allLabels.mock.callCount(), 0);
   assert.equal(rules.mock.callCount(), 2);
@@ -308,50 +412,82 @@ test("Drive cards keep partial activity on read errors but fail closed on previe
   const refs = ["first", "second"].map((id) => ({ workspace: "org-1", type: "drive.file", id }));
   for (const { id } of refs) {
     await repository.put("org-1", "ada", { id, name: id, kind: "doc", parentId: null, createdAt: 1, modifiedAt: 2 });
-    await repository.putFileVersion("org-1", { id, fileId: id, versionNumber: 1, contentRevision: 2, createdBy: "bob", createdAt: 2 });
+    await repository.putFileVersion("org-1", {
+      id,
+      fileId: id,
+      versionNumber: 1,
+      contentRevision: 2,
+      createdBy: "bob",
+      createdAt: 2,
+    });
   }
-  const fail = async () => { throw new Error("read failed"); };
+  const fail = async () => {
+    throw new Error("read failed");
+  };
   t.mock.method(repository, "marks", fail);
   t.mock.method(repository, "latestFileEditors", fail);
   t.mock.method(repository, "latestFileVersion").mock.mockImplementationOnce(fail);
   const cards = await links.resolve(ctx("ada"), refs);
-  assert.deepEqual(cards.map((card) => card.state === "ok" && card.activity), [
-    { savedAt: 2 }, { savedAt: 2, lastEditorName: "Bob Builder" },
-  ]);
+  assert.deepEqual(
+    cards.map((card) => card.state === "ok" && card.activity),
+    [{ savedAt: 2 }, { savedAt: 2, lastEditorName: "Bob Builder" }],
+  );
   // Access succeeds. The independent preview policy lookup fails.
   t.mock.method(repository, "fileLabelRules").mock.mockImplementationOnce(fail, 1);
-  assert.deepEqual(await links.resolve(ctx("ada"), refs), refs.map((ref) => ({ ref, state: "restricted" })));
+  assert.deepEqual(
+    await links.resolve(ctx("ada"), refs),
+    refs.map((ref) => ({ ref, state: "restricted" })),
+  );
 });
 
 test("image cards share one current OCR policy and archive cards honor the import limit", async () => {
   const repository = memoryFiles();
   const links = createResourceLinks(ORIGIN);
-  let enabled = false, checks = 0;
-  links.register(driveResourceLinkResolver({
-    repository,
-    access: filesAccess(repository, undefined),
-    models: { configured: async () => true } as unknown as ModelService,
-    uploadReader: {
-      version: async () => "version",
-      async ocrPolicy() {
-        checks++;
-        return (type, size) => enabled && type === "image/png" && size < 1024;
+  let enabled = false,
+    checks = 0;
+  links.register(
+    driveResourceLinkResolver({
+      repository,
+      access: filesAccess(repository, undefined),
+      models: { configured: async () => true } as unknown as ModelService,
+      uploadReader: {
+        version: async () => "version",
+        async ocrPolicy() {
+          checks++;
+          return (type, size) => enabled && type === "image/png" && size < 1024;
+        },
+        async read() {
+          assert.fail("resolving cards must not perform recognition");
+        },
       },
-      async read() { assert.fail("resolving cards must not perform recognition"); },
-    },
-  }));
+    }),
+  );
   const files = [
     { id: "small", mediaType: "image/png", size: 100 },
     { id: "large", mediaType: "image/png", size: 2048 },
     { id: "bundle", mediaType: "application/zip", size: 2048 },
     { id: "oversize", mediaType: "application/zip", size: 33 * 1024 * 1024 },
   ];
-  for (const file of files) await repository.put("org-1", "ada", {
-    ...file, name: file.id, kind: "upload", parentId: null, createdAt: 1000, modifiedAt: 2000,
-  });
-  const resolve = async () => (await links.resolve(ctx("ada"), files.map(({ id }) => ({
-    workspace: "org-1", type: "drive.file", id,
-  })))).map(card => card.state === "ok" && card.summarize);
+  for (const file of files)
+    await repository.put("org-1", "ada", {
+      ...file,
+      name: file.id,
+      kind: "upload",
+      parentId: null,
+      createdAt: 1000,
+      modifiedAt: 2000,
+    });
+  const resolve = async () =>
+    (
+      await links.resolve(
+        ctx("ada"),
+        files.map(({ id }) => ({
+          workspace: "org-1",
+          type: "drive.file",
+          id,
+        })),
+      )
+    ).map((card) => card.state === "ok" && card.summarize);
   assert.deepEqual(await resolve(), [false, false, true, false]);
   enabled = true;
   assert.deepEqual(await resolve(), [true, false, true, false]);

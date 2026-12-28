@@ -31,12 +31,14 @@ function makePng(width: number, height: number, colorType: 2 | 6, transparentBor
     }
     rows.push(row);
   }
-  return Uint8Array.from(Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", header),
-    chunk("IDAT", deflateSync(Buffer.concat(rows))),
-    chunk("IEND", Buffer.alloc(0)),
-  ]));
+  return Uint8Array.from(
+    Buffer.concat([
+      Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+      chunk("IHDR", header),
+      chunk("IDAT", deflateSync(Buffer.concat(rows))),
+      chunk("IEND", Buffer.alloc(0)),
+    ]),
+  );
 }
 
 test("inspectPngTransparency distinguishes opaque RGB PNG from transparent RGBA PNG", () => {
@@ -44,9 +46,24 @@ test("inspectPngTransparency distinguishes opaque RGB PNG from transparent RGBA 
   const rgbaOpaque = makePng(8, 8, 6, false);
   const rgbaTransparent = makePng(8, 8, 6, true);
 
-  assert.deepEqual(inspectPngTransparency(rgb), { isPng: true, colorType: 2, hasAlphaChannel: false, hasTransparentPixels: false });
-  assert.deepEqual(inspectPngTransparency(rgbaOpaque), { isPng: true, colorType: 6, hasAlphaChannel: true, hasTransparentPixels: false });
-  assert.deepEqual(inspectPngTransparency(rgbaTransparent), { isPng: true, colorType: 6, hasAlphaChannel: true, hasTransparentPixels: true });
+  assert.deepEqual(inspectPngTransparency(rgb), {
+    isPng: true,
+    colorType: 2,
+    hasAlphaChannel: false,
+    hasTransparentPixels: false,
+  });
+  assert.deepEqual(inspectPngTransparency(rgbaOpaque), {
+    isPng: true,
+    colorType: 6,
+    hasAlphaChannel: true,
+    hasTransparentPixels: false,
+  });
+  assert.deepEqual(inspectPngTransparency(rgbaTransparent), {
+    isPng: true,
+    colorType: 6,
+    hasAlphaChannel: true,
+    hasTransparentPixels: true,
+  });
 
   const validated = validateIsolatedOutput(rgbaTransparent, "image/png");
   assert.equal(validated.hasTransparency, true);

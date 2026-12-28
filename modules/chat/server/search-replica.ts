@@ -1,11 +1,18 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
-import { createChatSearchIndex, type ChatSearchEvent, type ChatSearchIndex } from "@open-workspace/engine-search";
+import { createChatSearchIndex } from "@open-workspace/engine-search";
+import type { ChatSearchEvent, ChatSearchIndex } from "@open-workspace/engine-search";
 import type { SearchReplicas } from "@open-workspace/server-core/search-replicas";
 import type { ChatRepository } from "./repository.ts";
 
 type Candidates = Awaited<ReturnType<ChatRepository["searchProviderEvents"]>>;
-interface Query { workspace: string; rooms: string[]; tokens: string[]; before?: number; limit: number }
+interface Query {
+  workspace: string;
+  rooms: string[];
+  tokens: string[];
+  before?: number;
+  limit: number;
+}
 const key = "chat.events";
 
 /** The replica returns identifiers only. Chat still reads the current message and verifies the audience. */
@@ -14,8 +21,13 @@ export function replicaCandidates(replicas: SearchReplicas, input: Query) {
 }
 
 /** Each independent copy reads the same transactionally ordered built-in provider stream as Chat sync. */
-export function serveChatSearch(replicas: SearchReplicas, repository: ChatRepository, data: string, interval: number,
-  open = createChatSearchIndex) {
+export function serveChatSearch(
+  replicas: SearchReplicas,
+  repository: ChatRepository,
+  data: string,
+  interval: number,
+  open = createChatSearchIndex,
+) {
   const indexes = new Map<string, ChatSearchIndex>();
   const checkpoints = new Map<string, number>();
   const requested = new Set<string>();
@@ -26,7 +38,9 @@ export function serveChatSearch(replicas: SearchReplicas, repository: ChatReposi
   let running: Promise<void> | undefined;
 
   replicas.metrics(() => {
-    let chatPending = 0, chatReady = 0, chatIndexed = 0;
+    let chatPending = 0,
+      chatReady = 0,
+      chatIndexed = 0;
     for (const { workspace, seq } of heads) {
       const cursor = checkpoints.get(workspace);
       chatIndexed += cursor ?? 0;
@@ -47,7 +61,7 @@ export function serveChatSearch(replicas: SearchReplicas, repository: ChatReposi
     // including an empty search and the first request after an edit, recall or node restart.
     const cursor = checkpoints.get(workspace);
     if (cursor === undefined) return;
-    const gap = await repository.latestProviderSeq(workspace) - cursor;
+    const gap = (await repository.latestProviderSeq(workspace)) - cursor;
     if (stopped || indexes.get(workspace) !== index || gap < 0 || gap > limit) return;
     indexes.delete(workspace);
     indexes.set(workspace, index);
@@ -57,13 +71,13 @@ export function serveChatSearch(replicas: SearchReplicas, repository: ChatReposi
     // events pending indexing by sequence, including redactions in every room.
     const tail = await repository.providerSearchChanges(workspace, cursor, gap);
     if (stopped || indexes.get(workspace) !== index || tail.length !== gap || tail.at(-1)?.seq !== cursor + gap) return;
-    const removed = new Set(tail.flatMap(row => row.remove ? [row.remove] : []));
+    const removed = new Set(tail.flatMap((row) => (row.remove ? [row.remove] : [])));
     const allowed = new Set(rooms);
     const recent: Candidates = [];
     for (const row of tail.reverse()) {
-      if (before !== undefined && row.seq >= before || !allowed.has(row.room) || removed.has(row.eventId)) continue;
+      if ((before !== undefined && row.seq >= before) || !allowed.has(row.room) || removed.has(row.eventId)) continue;
       const text = row.searchText;
-      if (text !== undefined && tokens.every(token => text.includes(token))) {
+      if (text !== undefined && tokens.every((token) => text.includes(token))) {
         recent.push({ room: row.room, eventId: row.eventId, seq: row.seq });
       }
     }
@@ -72,7 +86,7 @@ export function serveChatSearch(replicas: SearchReplicas, repository: ChatReposi
     // and the search. Never return those events both here and from the tail.
     const upper = Math.min(before ?? cursor + 1, cursor + 1);
     const older = await index.search(rooms, tokens, upper, limit - recent.length + removed.size);
-    return recent.concat(older.filter(hit => !removed.has(hit.eventId))).slice(0, limit);
+    return recent.concat(older.filter((hit) => !removed.has(hit.eventId))).slice(0, limit);
   });
 
   async function release(workspace: string) {
@@ -100,9 +114,11 @@ export function serveChatSearch(replicas: SearchReplicas, repository: ChatReposi
       const batch = await repository.providerSearchChanges(workspace, cursor, 4096);
       if (stopped) return;
       if (!batch.length) throw new Error("The provider stream ended before its counter.");
-      const documents: ChatSearchEvent[] = [], removed: string[] = [];
+      const documents: ChatSearchEvent[] = [],
+        removed: string[] = [];
       for (const row of batch) {
-        if (row.searchText !== undefined) documents.push({ room: row.room, seq: row.seq, eventId: row.eventId, searchText: row.searchText });
+        if (row.searchText !== undefined)
+          documents.push({ room: row.room, seq: row.seq, eventId: row.eventId, searchText: row.searchText });
         if (row.remove) removed.push(row.remove);
         cursor = row.seq;
       }
@@ -131,9 +147,13 @@ export function serveChatSearch(replicas: SearchReplicas, repository: ChatReposi
     }
   }
   function start() {
-    running = poll().catch(() => { failures++; }).finally(() => {
-      if (!stopped) timer = setTimeout(start, interval).unref();
-    });
+    running = poll()
+      .catch(() => {
+        failures++;
+      })
+      .finally(() => {
+        if (!stopped) timer = setTimeout(start, interval).unref();
+      });
   }
   function stop() {
     stopped = true;

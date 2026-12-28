@@ -10,10 +10,20 @@ import { token } from "./module.ts";
  */
 
 /** A skill ready to apply: its name and its instructions, as its person keeps them now. */
-export interface AppliedSkill { id: string; name: string; description: string; instructions: string; scope: SkillScope }
+export interface AppliedSkill {
+  id: string;
+  name: string;
+  description: string;
+  instructions: string;
+  scope: SkillScope;
+}
 
 /** A skill that cannot be applied, with why: gone, not the caller's, off, or switched off by the organization. */
-export interface RefusedSkill { id: string; name?: string; reason: string }
+export interface RefusedSkill {
+  id: string;
+  name?: string;
+  reason: string;
+}
 
 /** A resolved built-in or organization-published skill for hosting a meeting or managing a space (AX4; AGH-020, AGH-021). */
 export interface ResolvedRoleSkill {
@@ -43,7 +53,10 @@ export interface Skills {
    * The skills among `ids` that the context's person has turned on and the organization lets them use, read now, in
    * the order given; each other one is refused with why. Nothing is applied that the person could not turn on.
    */
-  applicable(context: ExecutionContext, ids: readonly string[]): Promise<{ applied: AppliedSkill[]; refused: RefusedSkill[] }>;
+  applicable(
+    context: ExecutionContext,
+    ids: readonly string[],
+  ): Promise<{ applied: AppliedSkill[]; refused: RefusedSkill[] }>;
   /**
    * Resolves the skill an appointed agent uses for `role` (`host` or `spaceAgent`) in `workspace` (AGH-020, AGH-021).
    * - When `skillId` is named, resolves only a selectable skill for that role in `workspace` (never another organization's).
@@ -55,7 +68,11 @@ export interface Skills {
   /** Lists all organization-published skills in `workspace` for AI release snapshotting (Part M.3). */
   listOrganizationSkills?(workspace: string): Promise<OrganizationSkillSnapshot[]>;
   /** Atomically restores organization-published skills in `workspace` from an AI release snapshot (Part M.3). */
-  restoreOrganizationSkills?(workspace: string, skills: readonly OrganizationSkillSnapshot[], actorId: string): Promise<void>;
+  restoreOrganizationSkills?(
+    workspace: string,
+    skills: readonly OrganizationSkillSnapshot[],
+    actorId: string,
+  ): Promise<void>;
 }
 
 export const SKILLS = token<Skills>("copilot.skills", "the skills a person turned on, for work done as them");

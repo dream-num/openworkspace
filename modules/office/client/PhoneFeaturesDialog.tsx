@@ -16,12 +16,19 @@ const unavailable: Record<string, string[]> = {
 
 export function PhoneFeaturesDialog({ file, onClose }: EditorDialogProps) {
   const t = useT();
-  return <Dialog className="office-phone-features" title={t("office.phoneFeatures.title")} onClose={onClose}>
-    <p id="phone-features-reason">{t("office.phoneFeatures.reason")}</p>
-    <ul className="office-phone-list" aria-describedby="phone-features-reason">
-      {unavailable[file.kind]?.map((feature) =>
-        <li key={feature} aria-disabled="true">{t(`office.phoneFeatures.${feature}`)}</li>)}
-    </ul>
-    <div className="dialog-actions"><button type="button" className="text-button" onClick={onClose}>{t("workspace.close")}</button></div>
-  </Dialog>;
+  return (
+    <Dialog className="office-phone-features" title={t("office.phoneFeatures.title")} onClose={onClose}>
+      <p id="phone-features-reason">{t("office.phoneFeatures.reason")}</p>
+      <ul className="office-phone-list" aria-describedby="phone-features-reason">
+        {unavailable[file.kind]?.map((feature) => (
+          <li key={feature}>{t(`office.phoneFeatures.${feature}`)}</li>
+        ))}
+      </ul>
+      <div className="dialog-actions">
+        <button type="button" className="text-button" onClick={onClose}>
+          {t("workspace.close")}
+        </button>
+      </div>
+    </Dialog>
+  );
 }

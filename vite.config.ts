@@ -1,15 +1,26 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import { defineConfig, type Plugin, type ViteDevServer, type PreviewServer } from "vite";
-import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vite";
+import type { Plugin, ViteDevServer, PreviewServer } from "vite";
 
 // The workspace server (pnpm serve) converts Office and PDF files. Development and preview reach it under the
 // page's own origin, so the exchange clients need no cross-origin setup.
 const server = process.env.WORKSPACE_SERVER ?? "http://127.0.0.1:3010";
 // The links to files (/d/<id>) and to published Sites (/s/<name>), and the files apps read to claim them, are the server's too. The live channel is a
 // WebSocket that keeps the page's host, which the server compares with the page's origin.
-const proxy = { "/universer-api": { target: server, ws: true }, "/workspace-api/live": { target: server, ws: true }, "/workspace-api/models/voice": { target: server, ws: true }, "/workspace-api/rtc/signaling": { target: server, ws: true }, "/workspace-api": server, "/d/": server, "/s/": server, "^/company$": server, "/.well-known/": server };
+const proxy = {
+  "/universer-api": { target: server, ws: true },
+  "/workspace-api/live": { target: server, ws: true },
+  "/workspace-api/models/voice": { target: server, ws: true },
+  "/workspace-api/rtc/signaling": { target: server, ws: true },
+  "/workspace-api": server,
+  "/d/": server,
+  "/s/": server,
+  "^/company$": server,
+  "/.well-known/": server,
+};
 
 // Static hosting serves each embedded directory index. Vite's SPA fallback would send the default
 // workspace home for an extensionless address without its trailing slash.
@@ -39,7 +50,9 @@ function interfacePackManifestPlugin(): Plugin {
         if (!match) continue;
         const dir = match[1];
         const pkgPath = join(process.cwd(), "interfaces", dir, "package.json");
-        const meta = existsSync(pkgPath) ? JSON.parse(readFileSync(pkgPath, "utf8")).openWorkspace?.interface : undefined;
+        const meta = existsSync(pkgPath)
+          ? JSON.parse(readFileSync(pkgPath, "utf8")).openWorkspace?.interface
+          : undefined;
         const id = meta?.id ?? dir;
         const css = [...(output.viteMetadata?.importedCss ?? [])];
         packs[id] = { css, ...(meta?.themeColor ? { themeColor: meta.themeColor } : {}) };
@@ -85,7 +98,8 @@ function retryCatalogImports(): Plugin {
     renderChunk(code) {
       if (!code.includes("__owImportCatalog(")) return null;
       return {
-        code: `const catalogRetries = new Map();
+        code:
+          `const catalogRetries = new Map();
 function __owImportCatalog(url) {
   const attempt = catalogRetries.get(url) ?? 0;
   return import(attempt ? url + "?retry=" + attempt : url).catch(error => {
@@ -106,7 +120,11 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    { name: "workspace-embedded-pages", configureServer: serveEmbeddedEntries, configurePreviewServer: serveEmbeddedEntries },
+    {
+      name: "workspace-embedded-pages",
+      configureServer: serveEmbeddedEntries,
+      configurePreviewServer: serveEmbeddedEntries,
+    },
     interfacePackManifestPlugin(),
     retryCatalogImports(),
   ],

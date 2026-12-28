@@ -1,5 +1,6 @@
-import { useState, type KeyboardEvent } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import { useState } from "react";
+import type { KeyboardEvent } from "react";
 import "./pickers.css";
 
 const MIN_COLS = 11;
@@ -12,7 +13,10 @@ const MAX_ROWS = 20;
  * starts at 11 × 5, expands dynamically up to 20 × 20 as the pointer approaches the edges,
  * and shows the live `cols × rows` (or `rows × cols`) size below the grid.
  */
-export function TableGridPicker({ onSelect, onClose }: {
+export function TableGridPicker({
+  onSelect,
+  onClose,
+}: {
   onSelect: (rows: number, cols: number) => void;
   onClose: () => void;
 }) {
@@ -48,22 +52,41 @@ export function TableGridPicker({ onSelect, onClose }: {
     }
   }
 
-  return <div className="office-table-picker" role="grid" aria-label={t("office.tablePicker.label")} tabIndex={0} onKeyDown={onKeyDown}>
-    <div className="office-table-grid" style={{ gridTemplateColumns: `repeat(${visibleCols}, 16px)` }}>
-      {Array.from({ length: visibleRows }, (_, r) => {
-        const row = r + 1;
-        return Array.from({ length: visibleCols }, (_, c) => {
-          const col = c + 1;
-          const selected = row <= hover.rows && col <= hover.cols;
-          return <button key={`${row}-${col}`} type="button" className="office-table-cell"
-            data-selected={selected ? "true" : "false"} data-row={row} data-col={col}
-            aria-label={`${col} × ${row}`} tabIndex={-1}
-            onMouseEnter={() => setHover({ rows: row, cols: col })}
-            onFocus={() => setHover({ rows: row, cols: col })}
-            onClick={() => commit(row, col)}/>;
-        });
-      })}
+  return (
+    <div
+      className="office-table-picker"
+      role="grid"
+      aria-label={t("office.tablePicker.label")}
+      tabIndex={0}
+      onKeyDown={onKeyDown}
+    >
+      <div className="office-table-grid" style={{ gridTemplateColumns: `repeat(${visibleCols}, 16px)` }}>
+        {Array.from({ length: visibleRows }, (_, r) => {
+          const row = r + 1;
+          return Array.from({ length: visibleCols }, (_, c) => {
+            const col = c + 1;
+            const selected = row <= hover.rows && col <= hover.cols;
+            return (
+              <button
+                key={`${row}-${col}`}
+                type="button"
+                className="office-table-cell"
+                data-selected={selected ? "true" : "false"}
+                data-row={row}
+                data-col={col}
+                aria-label={`${col} × ${row}`}
+                tabIndex={-1}
+                onMouseEnter={() => setHover({ rows: row, cols: col })}
+                onFocus={() => setHover({ rows: row, cols: col })}
+                onClick={() => commit(row, col)}
+              />
+            );
+          });
+        })}
+      </div>
+      <div className="office-table-size" aria-live="polite">
+        {hover.cols} × {hover.rows}
+      </div>
     </div>
-    <div className="office-table-size" aria-live="polite">{hover.cols} × {hover.rows}</div>
-  </div>;
+  );
 }

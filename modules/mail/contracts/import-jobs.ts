@@ -23,13 +23,31 @@ export type MailImportSourceKind = (typeof mailImportSourceKinds)[number];
 export const mailImportProviderPresets = ["gmail", "microsoft", "imap"] as const;
 export type MailImportProviderPreset = (typeof mailImportProviderPresets)[number];
 
-export const mailImportJobStates = ["queued", "running", "paused", "completed", "completed_with_errors", "failed", "cancelled"] as const;
+export const mailImportJobStates = [
+  "queued",
+  "running",
+  "paused",
+  "completed",
+  "completed_with_errors",
+  "failed",
+  "cancelled",
+] as const;
 export type MailImportJobState = (typeof mailImportJobStates)[number];
 
-export const mailImportItemStates = ["pending", "running", "completed", "completed_with_errors", "failed", "cancelled"] as const;
+export const mailImportItemStates = [
+  "pending",
+  "running",
+  "completed",
+  "completed_with_errors",
+  "failed",
+  "cancelled",
+] as const;
 export type MailImportItemState = (typeof mailImportItemStates)[number];
 
-export const MAIL_IMPORT_PRESET_SERVERS: Record<Exclude<MailImportProviderPreset, "imap">, { host: string; port: number; security: MailSecurity }> = {
+export const MAIL_IMPORT_PRESET_SERVERS: Record<
+  Exclude<MailImportProviderPreset, "imap">,
+  { host: string; port: number; security: MailSecurity }
+> = {
   gmail: { host: "imap.gmail.com", port: 993, security: "tls" },
   microsoft: { host: "outlook.office365.com", port: 993, security: "tls" },
 };
@@ -115,7 +133,11 @@ export interface ParsedMailboxMapping {
 /** Sanitizes an imported folder/label name by stripping ASCII control characters, collapsing whitespace, and capping length. */
 export function sanitizeFolderName(raw: string | undefined): string {
   // eslint-disable-next-line no-control-regex
-  const cleaned = (raw ?? "").replace(/[\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  const cleaned = (raw ?? "")
+    .replace(/[^\x20-\x7e\u0080-\uffff]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
   return cleaned || "INBOX";
 }
 
@@ -131,7 +153,15 @@ export function parseMailboxMappingCsv(csv: string): ParsedMailboxMapping[] {
     const cols = splitCsvRow(line).map((cell) => cell.trim());
     if (cols.length < 2) continue;
     const first = cols[0].toLowerCase();
-    if (rows.length === 0 && (first === "source" || first === "sourceemail" || first === "source_email" || first === "sourceaddress" || first === "source_address")) continue;
+    if (
+      rows.length === 0 &&
+      (first === "source" ||
+        first === "sourceemail" ||
+        first === "source_email" ||
+        first === "sourceaddress" ||
+        first === "source_address")
+    )
+      continue;
     const sourceAddress = cols[0].toLowerCase();
     const targetAddress = cols[1].toLowerCase();
     const sourceUser = (cols[2] || sourceAddress).trim();
@@ -148,8 +178,10 @@ function splitCsvRow(line: string): string[] {
   for (let i = 0; i < line.length; i++) {
     const ch = line[i];
     if (inQuotes) {
-      if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
-      else if (ch === '"') inQuotes = false;
+      if (ch === '"' && line[i + 1] === '"') {
+        current += '"';
+        i++;
+      } else if (ch === '"') inQuotes = false;
       else current += ch;
     } else if (ch === '"') {
       inQuotes = true;
@@ -170,11 +202,30 @@ const int = (description: string) => ({ type: "integer", description });
 const jobEventData = {
   type: "object" as const,
   additionalProperties: false,
-  required: ["jobId", "scope", "sourceKind", "state", "totalItems", "completedItems", "failedItems", "messagesCopied", "messagesSkipped", "messagesFailed"],
+  required: [
+    "jobId",
+    "scope",
+    "sourceKind",
+    "state",
+    "totalItems",
+    "completedItems",
+    "failedItems",
+    "messagesCopied",
+    "messagesSkipped",
+    "messagesFailed",
+  ],
   properties: {
     jobId: str("The mail import job ID."),
-    scope: { type: "string", enum: [...mailImportScopes], description: "Whether this is an organization bulk migration or a personal member import." },
-    sourceKind: { type: "string", enum: [...mailImportSourceKinds], description: "The source format or protocol: imap, mbox, or eml." },
+    scope: {
+      type: "string",
+      enum: [...mailImportScopes],
+      description: "Whether this is an organization bulk migration or a personal member import.",
+    },
+    sourceKind: {
+      type: "string",
+      enum: [...mailImportSourceKinds],
+      description: "The source format or protocol: imap, mbox, or eml.",
+    },
     state: { type: "string", enum: [...mailImportJobStates], description: "The current state of the import job." },
     totalItems: int("Total number of mailbox items in the job."),
     completedItems: int("Number of completed mailbox items."),
@@ -188,27 +239,36 @@ const jobEventData = {
 /** BP23 declared events for mail import jobs. Never carry credentials or message content. */
 export const mailImportJobEvents: EventDefinition[] = [
   {
-    type: "mail.import.job.created", version: 1,
-    description: "An administrator or member created a mail import job. Carries only identifiers, scope, source kind, and aggregate counts.",
+    type: "mail.import.job.created",
+    version: 1,
+    description:
+      "An administrator or member created a mail import job. Carries only identifiers, scope, source kind, and aggregate counts.",
     data: jobEventData,
   },
   {
-    type: "mail.import.job.updated", version: 1,
-    description: "A mail import job updated its progress, started running, or retried failed items. Carries no credentials or message content.",
+    type: "mail.import.job.updated",
+    version: 1,
+    description:
+      "A mail import job updated its progress, started running, or retried failed items. Carries no credentials or message content.",
     data: jobEventData,
   },
   {
-    type: "mail.import.job.completed", version: 1,
-    description: "A mail import job finished copying messages (either cleanly or with partial message errors). Carries only aggregate counts.",
+    type: "mail.import.job.completed",
+    version: 1,
+    description:
+      "A mail import job finished copying messages (either cleanly or with partial message errors). Carries only aggregate counts.",
     data: jobEventData,
   },
   {
-    type: "mail.import.job.failed", version: 1,
-    description: "A mail import job failed to complete due to a source or target error. Carries no credentials or message content.",
+    type: "mail.import.job.failed",
+    version: 1,
+    description:
+      "A mail import job failed to complete due to a source or target error. Carries no credentials or message content.",
     data: jobEventData,
   },
   {
-    type: "mail.import.job.cancelled", version: 1,
+    type: "mail.import.job.cancelled",
+    version: 1,
     description: "A mail import job was cancelled and its sealed source credentials were erased.",
     data: jobEventData,
   },

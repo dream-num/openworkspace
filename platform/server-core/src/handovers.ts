@@ -26,13 +26,21 @@ export interface Handover {
    * Hands everything of `from`'s in the context's organization to `to`, as one of its administrators asked. Running it
    * again hands over only what is still `from`'s. Answers what was handed over and what stayed, with why.
    */
-  handOver(context: ExecutionContext, from: string, to: { id: string; name: string }): Promise<{ handed: HandedItem[]; kept: HandedItem[] }>;
+  handOver(
+    context: ExecutionContext,
+    from: string,
+    to: { id: string; name: string },
+  ): Promise<{ handed: HandedItem[]; kept: HandedItem[] }>;
 }
 
 export interface Handovers {
   register(handover: Handover): void;
   /** Every module's handing over, one after another; one that fails is reported as kept, with its reason. */
-  run(context: ExecutionContext, from: string, to: { id: string; name: string }): Promise<{ handed: (HandedItem & { module: string })[]; kept: (HandedItem & { module: string })[] }>;
+  run(
+    context: ExecutionContext,
+    from: string,
+    to: { id: string; name: string },
+  ): Promise<{ handed: (HandedItem & { module: string })[]; kept: (HandedItem & { module: string })[] }>;
 }
 
 export function handovers(): Handovers {
@@ -50,7 +58,13 @@ export function handovers(): Handovers {
           handed.push(...answer.handed.map((item) => ({ ...item, module: handover.module })));
           kept.push(...answer.kept.map((item) => ({ ...item, module: handover.module })));
         } catch (error) {
-          kept.push({ module: handover.module, kind: handover.module, id: "", name: handover.module, reason: `It could not be handed over: ${error instanceof Error ? error.message : String(error)}. Run the transfer again.` });
+          kept.push({
+            module: handover.module,
+            kind: handover.module,
+            id: "",
+            name: handover.module,
+            reason: `It could not be handed over: ${error instanceof Error ? error.message : String(error)}. Run the transfer again.`,
+          });
         }
       }
       return { handed, kept };

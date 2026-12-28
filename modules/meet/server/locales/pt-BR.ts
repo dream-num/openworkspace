@@ -1,6 +1,7 @@
 export default {
   "meet.answer.withheld": "Não posso responder a essa pergunta aqui.",
-  "meet.guestMail.instructions": "Abra o link e informe seu nome de exibição e o código de acesso para participar sem fazer login.",
+  "meet.guestMail.instructions":
+    "Abra o link e informe seu nome de exibição e o código de acesso para participar sem fazer login.",
   "meet.guestMail.passcode": "Código de acesso à reunião: {password}",
   "meet.guestMail.title": "Convite para reunião",
   "meet.minutesPost.accepted": "aceito na reunião",
@@ -12,8 +13,10 @@ export default {
   "meet.minutesPost.recap": "Resumo de {name}: {title}",
   "meet.minutesPost.title": "Ata da reunião “{title}”",
   "meet.minutesPost.untitled": "Resumo da reunião de {name}",
-  "meet.narration.empty": "{kind, select, slide {Este é o slide} sheet {Esta é a planilha} other {Esta é a página}} {number, number} de {totalPages, number} em “{fileName}”.",
-  "meet.narration.page": "{kind, select, slide {Slide} sheet {Planilha} other {Página}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
+  "meet.narration.empty":
+    "{kind, select, slide {Este é o slide} sheet {Esta é a planilha} other {Esta é a página}} {number, number} de {totalPages, number} em “{fileName}”.",
+  "meet.narration.page":
+    "{kind, select, slide {Slide} sheet {Planilha} other {Página}} {number, number}{hasTitle, select, yes {: {title}} other {}}.",
   "meet.notify.agentMuted": "{agent} desativou seu microfone ({reason}). Você pode reativá-lo a qualquer momento.",
   "meet.notify.agentMutedDefault": "{agent} desativou seu microfone. Você pode reativá-lo a qualquer momento.",
   "meet.notify.followupDue": "Lembrete de {agent}: “{title}” vence em {due}",
@@ -21,5 +24,5 @@ export default {
   "meet.notify.followupOverdue": "{agent}: “{title}” ({owner}) está em atraso (prazo: {due})",
   "meet.notify.minutesReview": "A ata de “{title}” está pronta para revisão antes da publicação",
   "meet.notify.waitingGuest": "{name} aguarda para entrar na reunião. Analise a solicitação de entrada de {agent}.",
-  "meet.speech.introduction": "Sou {name}, o assistente de IA de {owner}."
+  "meet.speech.introduction": "Sou {name}, o assistente de IA de {owner}.",
 };

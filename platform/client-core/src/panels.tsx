@@ -1,22 +1,42 @@
-import { Component, createContext, Suspense, useCallback, useContext, useMemo, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { administers } from "@open-workspace/core/organization";
+import {
+  Component,
+  createContext,
+  Suspense,
+  useCallback,
+  useContext,
+  useMemo,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { PointerEvent as ReactPointerEvent, ReactNode } from "react";
 import { useSession } from "./account";
-import { appName, apps, panelLabel, StaticIdentity, type AppManifest } from "./apps";
+import { appName, apps, panelLabel, StaticIdentity } from "./apps";
+import type { AppManifest } from "./apps";
+import { getAppShellElement } from "./frames/shell-store";
 import { useLocale, useT } from "./i18n";
+import { currentPack, loadSkinPart } from "./interface";
+import { useOfferedApps } from "./offered-apps";
+import { registerPanelOpener } from "./surface";
 import { composing } from "./text";
 import { X } from "./ui/icons";
 import { LoadingBar } from "./ui/LoadingBar";
-import { currentPack, loadSkinPart } from "./interface";
-import { getAppShellElement } from "./frames/shell-store";
-import { useOfferedApps } from "./offered-apps";
-import { registerPanelOpener } from "./surface";
 
 void loadSkinPart("panels");
 
 /** Quick panels available to this person in the current app's header. */
-const panelled = (session: ReturnType<typeof useSession>, current: string) => apps().filter((app) => app.panel
-  && (!app.panelHosts || app.panelHosts.includes(current))
-  && (!app.scope || session?.principal?.scopes.includes(app.scope) || (app.scope === "admin" && administers(session?.principal?.workspace?.role))));
+const panelled = (session: ReturnType<typeof useSession>, current: string) =>
+  apps().filter(
+    (app) =>
+      app.panel &&
+      (!app.panelHosts || app.panelHosts.includes(current)) &&
+      (!app.scope ||
+        session?.principal?.scopes.includes(app.scope) ||
+        (app.scope === "admin" && administers(session?.principal?.workspace?.role))),
+  );
 
 /**
  * One panel open at a time, across the page: a header drawn again for the same app keeps it, and going to another
@@ -41,15 +61,25 @@ interface PanelBoundaryState {
 
 function PanelFailure({ onClose, retry }: { onClose(): void; retry?: () => void }) {
   const t = useT();
-  return <div className="side-panel-error" role="alert">
-    <p>{retry ? t("workspace.panelLoadFailed") : t("workspace.panelReloadRequired")}</p>
-    <div>
-      {retry
-        ? <button type="button" className="secondary" onClick={retry}>{t("workspace.tryAgain")}</button>
-        : <button type="button" className="secondary" onClick={() => location.reload()}>{t("workspace.interface.reloadNow")}</button>}
-      <button type="button" className="text-button" onClick={onClose}>{t("workspace.close")}</button>
+  return (
+    <div className="side-panel-error" role="alert">
+      <p>{retry ? t("workspace.panelLoadFailed") : t("workspace.panelReloadRequired")}</p>
+      <div>
+        {retry ? (
+          <button type="button" className="secondary" onClick={retry}>
+            {t("workspace.tryAgain")}
+          </button>
+        ) : (
+          <button type="button" className="secondary" onClick={() => location.reload()}>
+            {t("workspace.interface.reloadNow")}
+          </button>
+        )}
+        <button type="button" className="text-button" onClick={onClose}>
+          {t("workspace.close")}
+        </button>
+      </div>
     </div>
-  </div>;
+  );
 }
 
 /** Isolates lazy chunk or render failures inside a side panel so the main workspace never crashes. */
@@ -57,16 +87,26 @@ class PanelErrorBoundary extends Component<PanelBoundaryProps, PanelBoundaryStat
   state: PanelBoundaryState = { attempt: 0 };
   static getDerivedStateFromError(error: unknown): Partial<PanelBoundaryState> {
     // React.lazy caches a rejected import. Remounting the same panel only retries render failures.
-    const loadFailed = error instanceof Error && /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(error.message);
+    const loadFailed =
+      error instanceof Error &&
+      /Failed to fetch dynamically imported module|Importing a module script failed|error loading dynamically imported module|Unable to preload CSS/i.test(
+        error.message,
+      );
     return { recovery: loadFailed ? "reload" : "retry" };
   }
-  componentDidCatch(error: unknown) { console.error("Side panel error:", error); }
+  componentDidCatch(error: unknown) {
+    console.error("Side panel error:", error);
+  }
   render() {
     if (this.state.recovery) {
-      const retry = () => this.setState(prev => ({ recovery: undefined, attempt: prev.attempt + 1 }));
-      return <PanelFailure onClose={this.props.onClose} retry={this.state.recovery === "retry" ? retry : undefined}/>;
+      const retry = () => this.setState((prev) => ({ recovery: undefined, attempt: prev.attempt + 1 }));
+      return <PanelFailure onClose={this.props.onClose} retry={this.state.recovery === "retry" ? retry : undefined} />;
     }
-    return <span key={this.state.attempt} style={{ display: "contents" }}>{this.props.children}</span>;
+    return (
+      <span key={this.state.attempt} style={{ display: "contents" }}>
+        {this.props.children}
+      </span>
+    );
   }
 }
 
@@ -85,7 +125,9 @@ export function AppPanels({ current }: { current: string }) {
   useEffect(() => {
     if (!open) return;
     // Escape pressed while an input method composes discards its candidate, and closes nothing.
-    const close = (event: KeyboardEvent) => { if (event.key === "Escape" && !composing(event)) openPanel(undefined); };
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !composing(event)) openPanel(undefined);
+    };
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
   }, [open]);
@@ -94,26 +136,53 @@ export function AppPanels({ current }: { current: string }) {
   const products = currentPack()?.icons?.products;
   const shown: AppManifest | undefined = offered.find((app) => app.id === open);
   if (!offered.length) return null;
-  return <>
-    {offered.map((app) => <button key={app.id} type="button" className={`ow-panel-button ${open === app.id ? "open" : ""}`} aria-label={appName(app)} data-tooltip={appName(app)}
-        aria-pressed={open === app.id} aria-controls={open === app.id ? `ow-panel-${app.id}` : undefined}
-        onClick={() => openPanel(open === app.id ? undefined : app.id, current)}>{products?.panelSymbols?.[app.id]
-          ? <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden><use href={`${products.sprite}#${products.panelSymbols[app.id]}`}/></svg>
-          : <app.icon size={24}/>}</button>)}
-    {shown?.panel && <aside id={`ow-panel-${shown.id}`} className="ow-panel" aria-label={appName(shown)}>
-      <header className="ow-panel-head">
-        <h2>{appName(shown)}</h2>
-        <button type="button" className="ow-panel-close" aria-label={t("workspace.close")} data-tooltip={t("workspace.close")} onClick={() => openPanel(undefined)}><X size={20}/></button>
-      </header>
-      <div className="ow-panel-body">
-        <PanelErrorBoundary key={shown.id} onClose={() => openPanel(undefined)}>
-          <Suspense fallback={<LoadingBar label={t("workspace.panelLoading")}/>}>
-            <shown.panel current={current} onClose={() => openPanel(undefined)}/>
-          </Suspense>
-        </PanelErrorBoundary>
-      </div>
-    </aside>}
-  </>;
+  return (
+    <>
+      {offered.map((app) => (
+        <button
+          key={app.id}
+          type="button"
+          className={`ow-panel-button ${open === app.id ? "open" : ""}`}
+          aria-label={appName(app)}
+          data-tooltip={appName(app)}
+          aria-pressed={open === app.id}
+          aria-controls={open === app.id ? `ow-panel-${app.id}` : undefined}
+          onClick={() => openPanel(open === app.id ? undefined : app.id, current)}
+        >
+          {products?.panelSymbols?.[app.id] ? (
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden>
+              <use href={`${products.sprite}#${products.panelSymbols[app.id]}`} />
+            </svg>
+          ) : (
+            <app.icon size={24} />
+          )}
+        </button>
+      ))}
+      {shown?.panel && (
+        <aside id={`ow-panel-${shown.id}`} className="ow-panel" aria-label={appName(shown)}>
+          <header className="ow-panel-head">
+            <h2>{appName(shown)}</h2>
+            <button
+              type="button"
+              className="ow-panel-close"
+              aria-label={t("workspace.close")}
+              data-tooltip={t("workspace.close")}
+              onClick={() => openPanel(undefined)}
+            >
+              <X size={20} />
+            </button>
+          </header>
+          <div className="ow-panel-body">
+            <PanelErrorBoundary key={shown.id} onClose={() => openPanel(undefined)}>
+              <Suspense fallback={<LoadingBar label={t("workspace.panelLoading")} />}>
+                <shown.panel current={current} onClose={() => openPanel(undefined)} />
+              </Suspense>
+            </PanelErrorBoundary>
+          </div>
+        </aside>
+      )}
+    </>
+  );
 }
 
 /*
@@ -149,11 +218,18 @@ function PanelLoading({ id }: { id: string }) {
       notifyPanels();
     };
   }, [id]);
-  return <div className="side-panel-loading"><LoadingBar label={t("workspace.panelLoading")}/></div>;
+  return (
+    <div className="side-panel-loading">
+      <LoadingBar label={t("workspace.panelLoading")} />
+    </div>
+  );
 }
 
 export const closePanel = () => set(undefined);
-export const ensurePanelOpen = (id: string) => { openPanel(undefined); set(id); };
+export const ensurePanelOpen = (id: string) => {
+  openPanel(undefined);
+  set(id);
+};
 registerPanelOpener(ensurePanelOpen);
 export const togglePanel = (id: string) => {
   if (open === id && loading === id) return;
@@ -171,8 +247,10 @@ let pinnedOverrides: Record<string, boolean> = (() => {
     const raw = typeof localStorage !== "undefined" ? localStorage.getItem(PINNED_KEY) : null;
     if (!raw) return {};
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed as Record<string, boolean> : {};
-  } catch { return {}; }
+    return parsed && typeof parsed === "object" ? (parsed as Record<string, boolean>) : {};
+  } catch {
+    return {};
+  }
 })();
 const pinListeners = new Set<() => void>();
 
@@ -186,23 +264,33 @@ export function isPanelPinned(app: AppManifest): boolean {
 export function togglePanelPinned(app: AppManifest) {
   const next = !isPanelPinned(app);
   pinnedOverrides = { ...pinnedOverrides, [app.id]: next };
-  try { localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedOverrides)); } catch { /* ignore */ }
+  try {
+    localStorage.setItem(PINNED_KEY, JSON.stringify(pinnedOverrides));
+  } catch {
+    /* ignore */
+  }
   for (const listener of pinListeners) listener();
 }
 
 export function usePinnedPanels() {
-  return useSyncExternalStore((listener) => { pinListeners.add(listener); return () => pinListeners.delete(listener); }, () => pinnedOverrides);
+  return useSyncExternalStore(
+    (listener) => {
+      pinListeners.add(listener);
+      return () => pinListeners.delete(listener);
+    },
+    () => pinnedOverrides,
+  );
 }
 
 const PanelApps = createContext<readonly AppManifest[]>([]);
 
 /** Check once for the entire workspace, including editors, contextual actions and the open panel itself. */
 export function PanelAppsProvider({ children }: { children: ReactNode }) {
-  const candidates = useMemo(() => apps().filter(app => app.sidePanel), []);
+  const candidates = useMemo(() => apps().filter((app) => app.sidePanel), []);
   const offered = useOfferedApps(candidates);
   const current = useOpenPanel();
   useEffect(() => {
-    if (current && !offered.some(app => app.id === current)) closePanel();
+    if (current && !offered.some((app) => app.id === current)) closePanel();
   }, [current, offered]);
   return <PanelApps.Provider value={offered}>{children}</PanelApps.Provider>;
 }
@@ -212,7 +300,7 @@ export function usePanelApps() {
 }
 
 export function useAssistantAvailable() {
-  return usePanelApps().some(app => app.id === "copilot");
+  return usePanelApps().some((app) => app.id === "copilot");
 }
 
 /** Press-and-hold gesture handler registered by a panel's owner (such as Copilot's quick voice summon). */
@@ -245,9 +333,10 @@ export function registerPanelHold(id: string, handler: PanelHoldHandler): () => 
 export function setPanelVoiceState(id: string, next: PanelVoiceState): void {
   const current = panelVoiceStates[id] ?? "idle";
   if (current === next) return;
-  panelVoiceStates = next === "idle"
-    ? Object.fromEntries(Object.entries(panelVoiceStates).filter(([key]) => key !== id))
-    : { ...panelVoiceStates, [id]: next };
+  panelVoiceStates =
+    next === "idle"
+      ? Object.fromEntries(Object.entries(panelVoiceStates).filter(([key]) => key !== id))
+      : { ...panelVoiceStates, [id]: next };
   for (const listener of voiceStateListeners) listener();
 }
 
@@ -255,21 +344,48 @@ export function setPanelVoiceState(id: string, next: PanelVoiceState): void {
 export function setPanelHoldHint(id: string, hint: string | undefined): void {
   const normalized = hint?.trim() || undefined;
   if (panelHoldHints[id] === normalized) return;
-  panelHoldHints = normalized === undefined
-    ? Object.fromEntries(Object.entries(panelHoldHints).filter(([key]) => key !== id))
-    : { ...panelHoldHints, [id]: normalized };
+  panelHoldHints =
+    normalized === undefined
+      ? Object.fromEntries(Object.entries(panelHoldHints).filter(([key]) => key !== id))
+      : { ...panelHoldHints, [id]: normalized };
   for (const listener of holdHintListeners) listener();
 }
 
 function usePanelVoiceStates() {
-  return useSyncExternalStore((listener) => { voiceStateListeners.add(listener); return () => voiceStateListeners.delete(listener); }, () => panelVoiceStates);
+  return useSyncExternalStore(
+    (listener) => {
+      voiceStateListeners.add(listener);
+      return () => voiceStateListeners.delete(listener);
+    },
+    () => panelVoiceStates,
+  );
 }
 
 function usePanelHoldHints() {
-  return useSyncExternalStore((listener) => { holdHintListeners.add(listener); return () => holdHintListeners.delete(listener); }, () => panelHoldHints);
+  return useSyncExternalStore(
+    (listener) => {
+      holdHintListeners.add(listener);
+      return () => holdHintListeners.delete(listener);
+    },
+    () => panelHoldHints,
+  );
 }
 
-function PanelHeaderButton({ app, label, holdHint, current, busy, voiceState }: { app: AppManifest; label: string; holdHint?: string; current: string | undefined; busy: boolean; voiceState: PanelVoiceState }) {
+function PanelHeaderButton({
+  app,
+  label,
+  holdHint,
+  current,
+  busy,
+  voiceState,
+}: {
+  app: AppManifest;
+  label: string;
+  holdHint?: string;
+  current: string | undefined;
+  busy: boolean;
+  voiceState: PanelVoiceState;
+}) {
   const { icon: Icon } = app.sidePanel!;
   interface Hold {
     pointerId: number;
@@ -311,7 +427,9 @@ function PanelHeaderButton({ app, label, holdHint, current, busy, voiceState }: 
       clearHold();
       if (wasActive) {
         suppressClick.current = true;
-        setTimeout(() => { suppressClick.current = false; }, 0);
+        setTimeout(() => {
+          suppressClick.current = false;
+        }, 0);
         handler.onHoldEnd();
       }
     };
@@ -321,7 +439,9 @@ function PanelHeaderButton({ app, label, holdHint, current, busy, voiceState }: 
       clearHold();
       if (wasActive) {
         suppressClick.current = true;
-        setTimeout(() => { suppressClick.current = false; }, 0);
+        setTimeout(() => {
+          suppressClick.current = false;
+        }, 0);
         handler.onHoldCancel();
       }
     };
@@ -337,7 +457,10 @@ function PanelHeaderButton({ app, label, holdHint, current, busy, voiceState }: 
     state.timer = setTimeout(() => {
       if (holdRef.current !== state) return;
       state.timer = undefined;
-      if (!handler.canHold()) { clearHold(); return; }
+      if (!handler.canHold()) {
+        clearHold();
+        return;
+      }
       state.active = true;
       suppressClick.current = true;
       handler.onHoldStart();
@@ -347,15 +470,32 @@ function PanelHeaderButton({ app, label, holdHint, current, busy, voiceState }: 
 
   const tooltip = holdHint ? `${label} · ${holdHint}` : label;
 
-  return <button type="button" className="panel-button" aria-label={label} data-tooltip={tooltip} aria-pressed={current === app.id}
-    aria-busy={busy || undefined} aria-disabled={busy || undefined}
-    data-panel={app.id} data-voice-state={voiceState !== "idle" ? voiceState : undefined}
-    onPointerDown={onPointerDown}
-    onContextMenu={(event) => { if (holdRef.current) event.preventDefault(); }}
-    onClick={() => {
-      if (suppressClick.current) { suppressClick.current = false; return; }
-      togglePanel(app.id);
-    }}><Icon size={24}/></button>;
+  return (
+    <button
+      type="button"
+      className="panel-button"
+      aria-label={label}
+      data-tooltip={tooltip}
+      aria-pressed={current === app.id}
+      aria-busy={busy || undefined}
+      aria-disabled={busy || undefined}
+      data-panel={app.id}
+      data-voice-state={voiceState !== "idle" ? voiceState : undefined}
+      onPointerDown={onPointerDown}
+      onContextMenu={(event) => {
+        if (holdRef.current) event.preventDefault();
+      }}
+      onClick={() => {
+        if (suppressClick.current) {
+          suppressClick.current = false;
+          return;
+        }
+        togglePanel(app.id);
+      }}
+    >
+      <Icon size={24} />
+    </button>
+  );
 }
 
 /** The buttons that open the pinned panels, for a header. */
@@ -368,16 +508,33 @@ export function PanelButtons() {
   const pending = useSyncExternalStore(subscribePanel, () => loading);
   const voiceStates = usePanelVoiceStates();
   const holdHints = usePanelHoldHints();
-  return <>{shown.filter(isPanelPinned).map((app) => {
-    const { Identity = StaticIdentity, namedLabel } = app.sidePanel!;
-    const busy = current === app.id && pending === app.id;
-    const voiceState = voiceStates[app.id] ?? "idle";
-    const holdHint = holdHints[app.id];
-    return <Identity key={app.id}>{identity => {
-      const label = identity && namedLabel ? t(namedLabel, { name: identity.name }) : panelLabel(app, locale);
-      return <PanelHeaderButton app={app} label={label} holdHint={holdHint} current={current} busy={busy} voiceState={voiceState}/>;
-    }}</Identity>;
-  })}</>;
+  return (
+    <>
+      {shown.filter(isPanelPinned).map((app) => {
+        const { Identity = StaticIdentity, namedLabel } = app.sidePanel!;
+        const busy = current === app.id && pending === app.id;
+        const voiceState = voiceStates[app.id] ?? "idle";
+        const holdHint = holdHints[app.id];
+        return (
+          <Identity key={app.id}>
+            {(identity) => {
+              const label = identity && namedLabel ? t(namedLabel, { name: identity.name }) : panelLabel(app, locale);
+              return (
+                <PanelHeaderButton
+                  app={app}
+                  label={label}
+                  holdHint={holdHint}
+                  current={current}
+                  busy={busy}
+                  voiceState={voiceState}
+                />
+              );
+            }}
+          </Identity>
+        );
+      })}
+    </>
+  );
 }
 
 const PANEL_WIDTH_KEY = "ow:side-panel-width";
@@ -420,12 +577,17 @@ export function PanelHost() {
   const app = usePanelApps().find((entry) => entry.id === current);
   const [width, setWidth] = useState<number | undefined>(() => readSavedPanelWidth());
   const [expanded, setExpanded] = useState(false);
-  const dragRef = useRef<{ pointerId: number; startX: number; startWidth: number; rtl: boolean; latestWidth: number; rafId?: number } | undefined>(undefined);
-  const toggleExpand = useCallback(() => setExpanded((value) => !value), []);
+  const dragRef = useRef<
+    | { pointerId: number; startX: number; startWidth: number; rtl: boolean; latestWidth: number; rafId?: number }
+    | undefined
+  >(undefined);
+  const toggleExpand = useCallback(() => setExpanded((value) => !value), [setExpanded]);
 
-  useEffect(() => {
+  const [expandedContext, setExpandedContext] = useState([current, app?.id] as const);
+  if (!Object.is(expandedContext[0], current) || !Object.is(expandedContext[1], app?.id)) {
+    setExpandedContext([current, app?.id] as const);
     setExpanded(false);
-  }, [current, app?.id]);
+  }
 
   useEffect(() => {
     const active = Boolean(app);
@@ -460,7 +622,9 @@ export function PanelHost() {
   useEffect(() => {
     if (app && !expanded && width !== undefined) {
       applyAsideWidth(width);
-      return () => { applyAsideWidth(undefined); };
+      return () => {
+        applyAsideWidth(undefined);
+      };
     }
     applyAsideWidth(undefined);
   }, [app, expanded, width]);
@@ -493,6 +657,13 @@ export function PanelHost() {
 
   if (!app) return null;
 
+  function commitWidth(next: number) {
+    applyAsideWidth(next);
+    setWidth(next);
+    try {
+      sessionStorage.setItem(PANEL_WIDTH_KEY, String(next));
+    } catch {}
+  }
   const endResize = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
@@ -503,9 +674,7 @@ export function PanelHost() {
     const finalWidth = drag.latestWidth;
     dragRef.current = undefined;
     document.body.classList.remove("side-panel-resizing");
-    applyAsideWidth(finalWidth);
-    setWidth(finalWidth);
-    try { sessionStorage.setItem(PANEL_WIDTH_KEY, String(finalWidth)); } catch {}
+    commitWidth(finalWidth);
   };
 
   const onResizePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -540,27 +709,60 @@ export function PanelHost() {
   const onResizeDoubleClick = () => {
     setWidth(undefined);
     applyAsideWidth(undefined);
-    try { sessionStorage.removeItem(PANEL_WIDTH_KEY); } catch {}
+    try {
+      sessionStorage.removeItem(PANEL_WIDTH_KEY);
+    } catch {}
   };
 
   const { Panel, Identity = StaticIdentity, namedLabel } = app.sidePanel!;
-  return <Identity>{identity => <aside className="side-panel" aria-label={identity && namedLabel ? t(namedLabel, { name: identity.name }) : panelLabel(app)} data-panel={app.id} data-panel-expanded={expanded ? "true" : undefined}>
-    {!expanded && <div
-      className="side-panel-resizer"
-      role="separator"
-      aria-orientation="vertical"
-      aria-label={t("workspace.panelResize")}
-      onPointerDown={onResizePointerDown}
-      onPointerMove={onResizePointerMove}
-      onPointerUp={endResize}
-      onPointerCancel={endResize}
-      onLostPointerCapture={endResize}
-      onDoubleClick={onResizeDoubleClick}
-    />}
-    <PanelErrorBoundary key={app.id} onClose={closePanel}>
-      <Suspense fallback={<PanelLoading id={app.id}/>}>
-        <Panel app={app} close={closePanel} expanded={expanded} toggleExpand={toggleExpand}/>
-      </Suspense>
-    </PanelErrorBoundary>
-  </aside>}</Identity>;
+  return (
+    <Identity>
+      {(identity) => (
+        <aside
+          className="side-panel"
+          aria-label={identity && namedLabel ? t(namedLabel, { name: identity.name }) : panelLabel(app)}
+          data-panel={app.id}
+          data-panel-expanded={expanded ? "true" : undefined}
+        >
+          {!expanded && (
+            <div
+              className="side-panel-resizer"
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The adjustable splitter handles drag and arrow keys and must expose its value and orientation.
+              role="separator"
+              // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- Arrow keys resize this focusable splitter.
+              tabIndex={0}
+              aria-valuemin={PANEL_MIN_WIDTH}
+              aria-valuemax={PANEL_MAX_WIDTH}
+              aria-valuenow={width ?? 360}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  onResizeDoubleClick();
+                  return;
+                }
+                if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                event.preventDefault();
+                const shownWidth = event.currentTarget.parentElement?.getBoundingClientRect().width ?? width ?? 360;
+                const grow = (event.key === "ArrowLeft") !== (document.documentElement.dir === "rtl");
+                commitWidth(clampPanelWidth(shownWidth + (grow ? 16 : -16)));
+              }}
+              aria-orientation="vertical"
+              aria-label={t("workspace.panelResize")}
+              onPointerDown={onResizePointerDown}
+              onPointerMove={onResizePointerMove}
+              onPointerUp={endResize}
+              onPointerCancel={endResize}
+              onLostPointerCapture={endResize}
+              onDoubleClick={onResizeDoubleClick}
+            />
+          )}
+          <PanelErrorBoundary key={app.id} onClose={closePanel}>
+            <Suspense fallback={<PanelLoading id={app.id} />}>
+              <Panel app={app} close={closePanel} expanded={expanded} toggleExpand={toggleExpand} />
+            </Suspense>
+          </PanelErrorBoundary>
+        </aside>
+      )}
+    </Identity>
+  );
 }

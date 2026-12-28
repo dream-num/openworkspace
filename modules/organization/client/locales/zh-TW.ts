@@ -17,7 +17,8 @@ export default {
   "organization.share.entry": "分享示範",
   "organization.share.title": "分享示範帳號",
   "organization.share.people": "{count} 位範本成員",
-  "organization.share.scope": "請私下傳送給信任的人。對方能以成員身分存取「{organization}」的共用對話與檔案 24 小時。啟用電話後，僅限組織內分機互撥，無法使用外線。",
+  "organization.share.scope":
+    "請私下傳送給信任的人。對方能以成員身分存取「{organization}」的共用對話與檔案 24 小時。啟用電話後，僅限組織內分機互撥，無法使用外線。",
   "organization.share.searchExtension": "搜尋姓名、職稱、部門或分機",
   "organization.share.search": "搜尋姓名、職務或部門",
   "organization.share.noMatch": "找不到相符帳號。",
@@ -28,7 +29,8 @@ export default {
   "organization.share.copiedFor": "已複製 {name} 的登入資訊，請私下傳送。",
   "organization.share.manualFor": "選取並複製 {name} 的登入資訊",
   "organization.share.calls": "你的分機號碼是 {number}。登入後可在這裡撥打分機：{link}",
-  "organization.share.details": "{organization} · {name}\n登入 {link}\n使用者名稱 {username}\n臨時密碼 {password}\n到期時間 {date}",
+  "organization.share.details":
+    "{organization} · {name}\n登入 {link}\n使用者名稱 {username}\n臨時密碼 {password}\n到期時間 {date}",
   "organization.share.showDetails": "顯示登入資訊",
   "organization.share.hideDetails": "隱藏登入資訊",
   "organization.share.replace": "密碼只顯示一次。請先撤銷使用權再重新分享。",
@@ -54,7 +56,8 @@ export default {
   "organization.adminscopes.eligibleGroups": "只列出手動管理的群組。該群組和所有巢狀群組都必須設為僅限受邀者加入。",
   "organization.adminscopes.groupRecipient": "群組 · {name}",
   "organization.adminscopes.groupHelp": "此群組的成員會取得您在下一步選取的權限。請在儲存前核對成員名單。",
-  "organization.adminscopes.scopeHelp": "請在下一步選擇此人可管理的項目。部門角色只在所選部門範圍內生效，不授予全機構的存取權。",
+  "organization.adminscopes.scopeHelp":
+    "請在下一步選擇此人可管理的項目。部門角色只在所選部門範圍內生效，不授予全機構的存取權。",
   "organization.adminscopes.selected": "部門權限（已選取 {count} 項）",
   "organization.adminscopes.subtree": "包含子部門",
   "organization.adminscopes.single": "僅限此部門",
@@ -67,12 +70,14 @@ export default {
   "organization.groups.allSources": "所有成員來源",
   "organization.groups.filterSource": "依成員來源篩選群組",
   "organization.groups.departmentMail": "部門郵寄清單地址",
-  "organization.groups.departmentHelp": "郵件會送至此部門及其子部門的群組討論。成員依訂閱設定收信，此地址沒有共用收件匣。",
+  "organization.groups.departmentHelp":
+    "郵件會送至此部門及其子部門的群組討論。成員依訂閱設定收信，此地址沒有共用收件匣。",
   "organization.organizations.search": "依機構名稱搜尋",
   "organization.departments.removeManager": "取消選取 {name} 為聊天室管理員",
   "organization.departments.managerHelp": "管理員只能管理此聊天室的成員和設定。可選取多位管理員。",
   "organization.departments.adminsLimited": "目前的權限不足以查看完整的授權清單。",
-  "organization.departments.adminsHelp": "可分別授予管理成員或部門政策等權限。部門主管和聊天室管理員也需要另外取得授權。",
+  "organization.departments.adminsHelp":
+    "可分別授予管理成員或部門政策等權限。部門主管和聊天室管理員也需要另外取得授權。",
   "organization.departments.directColumn": "直屬成員人數",
   "organization.departments.manageAdmins": "查看管理員角色",
   "organization.departments.noAdmins": "尚未指派部門管理員。",
@@ -211,7 +216,8 @@ export default {
   "organization.accessReview.yes": "已允許",
   "organization.account.created": "建立於 {date}",
   "organization.account.groupMembers": "誰可以查看群組成員",
-  "organization.account.groupMembersLead": "找到群組的所有人都能看到群組名稱、說明和人數。請選擇誰也能查看成員名單。機構和群組管理員一律能查看。",
+  "organization.account.groupMembersLead":
+    "找到群組的所有人都能看到群組名稱、說明和人數。請選擇誰也能查看成員名單。機構和群組管理員一律能查看。",
   "organization.account.heads": "機構業務負責人",
   "organization.account.headsLead": "核准範本可指定這些人員為簽核人。此指派不會授予管理員權限。",
   "organization.account.joining": "誰可以加入",
@@ -225,14 +231,18 @@ export default {
   "organization.actions": "動作",
   "organization.activation.batchLead": "為 {count, number} 位尚未啟用帳戶的成員產生 8 個字元的一次性啟用碼和直接連結。",
   "organization.activation.batchTitle": "發放啟用碼",
-  "organization.activation.copyMessageBody": "您在 Open Workspace「{organization}」的帳戶（{email}）已建立。\n\n請開啟以下一次性連結啟用帳戶（有效期限至 {expires}）：\n{link}\n\n您也可以在登入頁面選擇「啟用新帳戶」，輸入電子郵件地址和啟用碼：{code}",
-  "organization.activation.emailFailed": "有 {count, number} 封啟用電子郵件寄送失敗。請直接將下方啟用資訊分享給對應的成員。",
-  "organization.activation.emailPartial": "已寄出 {sent, number} 封啟用電子郵件，另有 {failed, number} 位成員的郵件寄送失敗。請從下方清單直接將啟用碼或連結分享給這些成員。",
+  "organization.activation.copyMessageBody":
+    "您在 Open Workspace「{organization}」的帳戶（{email}）已建立。\n\n請開啟以下一次性連結啟用帳戶（有效期限至 {expires}）：\n{link}\n\n您也可以在登入頁面選擇「啟用新帳戶」，輸入電子郵件地址和啟用碼：{code}",
+  "organization.activation.emailFailed":
+    "有 {count, number} 封啟用電子郵件寄送失敗。請直接將下方啟用資訊分享給對應的成員。",
+  "organization.activation.emailPartial":
+    "已寄出 {sent, number} 封啟用電子郵件，另有 {failed, number} 位成員的郵件寄送失敗。請從下方清單直接將啟用碼或連結分享給這些成員。",
   "organization.activation.emailSentCount": "已寄送啟用電子郵件給 {count, number} 位成員。",
   "organization.activation.emailSentOne": "已寄送啟用電子郵件至 {email}。",
   "organization.activation.emailUnconfigured": "尚未設定外寄郵件。請直接分享啟用碼或連結，或先設定郵件傳送服務。",
   "organization.activation.empIdCheckedBadge": "須提供員工編號",
-  "organization.activation.existingHiddenHint": "系統不會以明文儲存啟用碼。您可以撤銷未使用的啟用碼，或在下方產生新的啟用碼。",
+  "organization.activation.existingHiddenHint":
+    "系統不會以明文儲存啟用碼。您可以撤銷未使用的啟用碼，或在下方產生新的啟用碼。",
   "organization.activation.existingPending": "{count, number} 個待使用的啟用碼",
   "organization.activation.expiresMeta": "有效期限至 {date}。",
   "organization.activation.expiry.24h": "24 小時",
@@ -245,12 +255,14 @@ export default {
   "organization.activation.includeAlreadyIssued": "同時為 {count, number} 位已有待使用啟用碼的成員換發新碼",
   "organization.activation.mailNotReadyHint": "設定外寄郵件即可自動寄送啟用電子郵件。",
   "organization.activation.permanent": "啟用長期登入",
-  "organization.activation.permanentHint": "填寫員工電子郵件地址，私下傳送啟用連結。員工設定密碼或通行金鑰後，臨時登入立即失效，移除範本時會保留該帳號。",
+  "organization.activation.permanentHint":
+    "填寫員工電子郵件地址，私下傳送啟用連結。員工設定密碼或通行金鑰後，臨時登入立即失效，移除範本時會保留該帳號。",
   "organization.activation.memberLead": "產生 8 個字元的一次性啟用碼和直接啟用連結，讓此成員設定密碼金鑰或密碼。",
   "organization.activation.memberTitle": "{name} 的啟用碼",
   "organization.activation.noEmployeeIdHint": "這位成員尚未登記員工編號。",
   "organization.activation.noneHaveEmployeeId": "所選成員皆未登記員工編號。",
-  "organization.activation.partialEmployeeIdWarning": "所選的 {total, number} 位成員中，有 {missing, number} 位未登記員工編號。只有已登記的成員需要驗證員工編號。",
+  "organization.activation.partialEmployeeIdWarning":
+    "所選的 {total, number} 位成員中，有 {missing, number} 位未登記員工編號。只有已登記的成員需要驗證員工編號。",
   "organization.activation.pendingRecordMeta": "發放日期：{created} · 到期日期：{expires}",
   "organization.admin.console.roles.name": "管理員角色",
   "organization.admin.organization.accessReview.name": "存取權審查",
@@ -267,17 +279,21 @@ export default {
   "organization.admin.organization.trustedDomains.name": "受信任的網域",
   "organization.admin.organization.units.name": "部門",
   "organization.admin.organization.users.name": "使用者",
-  "organization.admin.privilege.admin.access.read.description": "說明機構任一成員對資源的實際存取權，並查詢權限持有人。",
+  "organization.admin.privilege.admin.access.read.description":
+    "說明機構任一成員對資源的實際存取權，並查詢權限持有人。",
   "organization.admin.privilege.admin.access.read.name": "存取權說明",
   "organization.admin.privilege.admin.brand.manage.description": "檢視及更新機構名稱、標誌和品牌設定。",
   "organization.admin.privilege.admin.brand.manage.name": "工作區品牌形象",
-  "organization.admin.privilege.admin.emergencystop.manage.description": "檢視、啟用及解除全機構緊急停止。啟用時會暫停所有工作區代理程式的主動喚醒和 AIOps 自動修復。",
+  "organization.admin.privilege.admin.emergencystop.manage.description":
+    "檢視、啟用及解除全機構緊急停止。啟用時會暫停所有工作區代理程式的主動喚醒和 AIOps 自動修復。",
   "organization.admin.privilege.admin.emergencystop.manage.name": "全機構緊急停止",
   "organization.admin.privilege.admin.events.read.description": "檢查機構事件、工作佇列和背景工作。",
   "organization.admin.privilege.admin.events.read.name": "事件、佇列和工作檢查",
-  "organization.admin.privilege.admin.export.manage.description": "建立、監控、取消及刪除機構資料匯出工作，並管理匯出設定。",
+  "organization.admin.privilege.admin.export.manage.description":
+    "建立、監控、取消及刪除機構資料匯出工作，並管理匯出設定。",
   "organization.admin.privilege.admin.export.manage.name": "機構資料匯出",
-  "organization.admin.privilege.admin.incidents.manage.description": "檢查、關聯、診斷、修復並解決維運事故，執行 AIOps 每日巡檢。",
+  "organization.admin.privilege.admin.incidents.manage.description":
+    "檢查、關聯、診斷、修復並解決維運事故，執行 AIOps 每日巡檢。",
   "organization.admin.privilege.admin.incidents.manage.name": "維運事故與每日巡檢",
   "organization.admin.privilege.admin.indexing.manage.description": "控制要為搜尋和知識庫建立索引的工作區模組與位置。",
   "organization.admin.privilege.admin.indexing.manage.name": "搜尋與知識庫索引",
@@ -289,145 +305,200 @@ export default {
   "organization.admin.privilege.admin.projects.manage.name": "專案設定",
   "organization.admin.privilege.admin.reports.read.description": "檢視整個機構或指定部門的使用普及率、活動和趨勢報表。",
   "organization.admin.privilege.admin.reports.read.name": "管理報表與分析",
-  "organization.admin.privilege.admin.retention.manage.description": "設定資料保留規則、檢查保留狀態，以及實施或解除法律保留。",
+  "organization.admin.privilege.admin.retention.manage.description":
+    "設定資料保留規則、檢查保留狀態，以及實施或解除法律保留。",
   "organization.admin.privilege.admin.retention.manage.name": "資料保留規則與法律保留",
-  "organization.admin.privilege.admin.roles.manage.description": "列出權限目錄，建立和編輯自訂管理員角色，並在自身權限範圍內指派或撤銷有範圍限制的管理員角色。",
+  "organization.admin.privilege.admin.roles.manage.description":
+    "列出權限目錄，建立和編輯自訂管理員角色，並在自身權限範圍內指派或撤銷有範圍限制的管理員角色。",
   "organization.admin.privilege.admin.roles.manage.name": "管理員角色與角色指派",
-  "organization.admin.privilege.admin.security.manage.description": "檢查安全狀態訊號，並評估、列出及分級處理安全性警示。",
+  "organization.admin.privilege.admin.security.manage.description":
+    "檢查安全狀態訊號，並評估、列出及分級處理安全性警示。",
   "organization.admin.privilege.admin.security.manage.name": "安全性警示與安全狀態",
-  "organization.admin.privilege.admin.settings.manage.description": "檢視、預覽及更新機構、部門與群組的政策設定，以及群組例外的優先順序。",
+  "organization.admin.privilege.admin.settings.manage.description":
+    "檢視、預覽及更新機構、部門與群組的政策設定，以及群組例外的優先順序。",
   "organization.admin.privilege.admin.settings.manage.name": "機構設定與政策例外",
   "organization.admin.privilege.admin.setup.manage.description": "檢查、延後、關閉及重新開啟工作區設定步驟。",
   "organization.admin.privilege.admin.setup.manage.name": "首次設定檢查清單",
-  "organization.admin.privilege.admin.storage.manage.description": "檢查機構、使用者及共用雲端硬碟的儲存空間用量，並設定容量上限。",
+  "organization.admin.privilege.admin.storage.manage.description":
+    "檢查機構、使用者及共用雲端硬碟的儲存空間用量，並設定容量上限。",
   "organization.admin.privilege.admin.storage.manage.name": "儲存空間配額與用量",
   "organization.admin.privilege.admin.tasks.manage.description": "列出、取消及重試背景工作，並檢查工作佇列。",
   "organization.admin.privilege.admin.tasks.manage.name": "背景工作控制",
-  "organization.admin.privilege.adminscopes.manage.description": "在自己的權限和部門範圍內指派或撤銷委派的部門管理權限。",
+  "organization.admin.privilege.adminscopes.manage.description":
+    "在自己的權限和部門範圍內指派或撤銷委派的部門管理權限。",
   "organization.admin.privilege.adminscopes.manage.name": "部門管理權限再委派",
-  "organization.admin.privilege.approvals.analytics.read.description": "檢視全機構或指定申請部門的簽核彙總統計資料。此權限不允許查看個別申請。",
+  "organization.admin.privilege.approvals.analytics.read.description":
+    "檢視全機構或指定申請部門的簽核彙總統計資料。此權限不允許查看個別申請。",
   "organization.admin.privilege.approvals.analytics.read.name": "簽核分析",
-  "organization.admin.privilege.approvals.categories.manage.description": "管理全機構的雲端硬碟簽核及範本簽核業務類別。",
+  "organization.admin.privilege.approvals.categories.manage.description":
+    "管理全機構的雲端硬碟簽核及範本簽核業務類別。",
   "organization.admin.privilege.approvals.categories.manage.name": "簽核類別",
-  "organization.admin.privilege.approvals.templates.manage.description": "在全機構或指定部門建立、編輯、發布及封存簽核範本，設定唯讀報表同步，並依保留規則清理資料。",
+  "organization.admin.privilege.approvals.templates.manage.description":
+    "在全機構或指定部門建立、編輯、發布及封存簽核範本，設定唯讀報表同步，並依保留規則清理資料。",
   "organization.admin.privilege.approvals.templates.manage.name": "簽核範本",
-  "organization.admin.privilege.audit.read.description": "檢視及匯出全機構或指定部門的工作區稽核記錄與跨應用程式存取權審查結果。",
+  "organization.admin.privilege.audit.read.description":
+    "檢視及匯出全機構或指定部門的工作區稽核記錄與跨應用程式存取權審查結果。",
   "organization.admin.privilege.audit.read.name": "稽核記錄",
   "organization.admin.privilege.authorization.decisionRights.manage.description": "控制誰可以在機構中建立專案。",
   "organization.admin.privilege.authorization.decisionRights.manage.name": "專案建立政策",
-  "organization.admin.privilege.authorization.grants.read.description": "列出工作區各資源的存取授權，以供安全性和法規遵循審查。",
+  "organization.admin.privilege.authorization.grants.read.description":
+    "列出工作區各資源的存取授權，以供安全性和法規遵循審查。",
   "organization.admin.privilege.authorization.grants.read.name": "存取授權稽核",
-  "organization.admin.privilege.authorization.review.read.description": "依成員、群組、機構角色、部門或管理員角色檢查及匯出跨應用程式存取權審查結果。",
+  "organization.admin.privilege.authorization.review.read.description":
+    "依成員、群組、機構角色、部門或管理員角色檢查及匯出跨應用程式存取權審查結果。",
   "organization.admin.privilege.authorization.review.read.name": "跨應用程式存取權審查",
-  "organization.admin.privilege.automation.connections.manage.description": "管理機構的自動化連線、連接器、資料連線、個人連線政策，以及已發布的資料節點和授權。",
+  "organization.admin.privilege.automation.connections.manage.description":
+    "管理機構的自動化連線、連接器、資料連線、個人連線政策，以及已發布的資料節點和授權。",
   "organization.admin.privilege.automation.connections.manage.name": "連線、連接器與資料節點",
-  "organization.admin.privilege.automation.flows.manage.description": "監督及暫停機構工作流程、清理執行記錄、管理傳入 Webhook 觸發條件、建立資料同步範本及處理管理員簽核。",
+  "organization.admin.privilege.automation.flows.manage.description":
+    "監督及暫停機構工作流程、清理執行記錄、管理傳入 Webhook 觸發條件、建立資料同步範本及處理管理員簽核。",
   "organization.admin.privilege.automation.flows.manage.name": "工作流程、傳入 Webhook 與簽核管理",
-  "organization.admin.privilege.calendar.providers.manage.description": "設定外部日曆服務供應商（Google Calendar、Microsoft 365、CalDAV），並控制成員是否能將工作區活動寫回外部日曆。",
+  "organization.admin.privilege.calendar.providers.manage.description":
+    "設定外部日曆服務供應商（Google Calendar、Microsoft 365、CalDAV），並控制成員是否能將工作區活動寫回外部日曆。",
   "organization.admin.privilege.calendar.providers.manage.name": "日曆服務供應商與共存設定",
-  "organization.admin.privilege.calendar.resources.manage.description": "建立、編輯及刪除大樓、會議室、資源和機構工作日曆。",
+  "organization.admin.privilege.calendar.resources.manage.description":
+    "建立、編輯及刪除大樓、會議室、資源和機構工作日曆。",
   "organization.admin.privilege.calendar.resources.manage.name": "日曆資源與工作日曆",
-  "organization.admin.privilege.chat.policy.manage.description": "檢視及更新全機構或指定部門的即時通訊政策，包括預設對話記錄、訊息到期、對外通訊、檔案共用和第三方應用程式。",
+  "organization.admin.privilege.chat.policy.manage.description":
+    "檢視及更新全機構或指定部門的即時通訊政策，包括預設對話記錄、訊息到期、對外通訊、檔案共用和第三方應用程式。",
   "organization.admin.privilege.chat.policy.manage.name": "即時通訊政策與設定",
-  "organization.admin.privilege.chat.spaces.manage.description": "列出、修改及移除機構聊天室，管理聊天室管理員、公告發布者、部門聊天室連結、轉寄監督和保留期清理作業。",
+  "organization.admin.privilege.chat.spaces.manage.description":
+    "列出、修改及移除機構聊天室，管理聊天室管理員、公告發布者、部門聊天室連結、轉寄監督和保留期清理作業。",
   "organization.admin.privilege.chat.spaces.manage.name": "聊天室與監督",
   "organization.admin.privilege.contacts.external.manage.description": "建立、編輯及刪除全機構共用的外部通訊錄聯絡人。",
   "organization.admin.privilege.contacts.external.manage.name": "共用外部聯絡人",
-  "organization.admin.privilege.copilot.agents.manage.description": "檢查機構的工作區代理程式、完成代理程式設定、審查提示詞注入標記並管理 Copilot 設定。",
+  "organization.admin.privilege.copilot.agents.manage.description":
+    "檢查機構的工作區代理程式、完成代理程式設定、審查提示詞注入標記並管理 Copilot 設定。",
   "organization.admin.privilege.copilot.agents.manage.name": "工作區代理程式管理",
   "organization.admin.privilege.copilot.skills.manage.description": "發布或取消發布全機構的代理程式技能。",
   "organization.admin.privilege.copilot.skills.manage.name": "機構技能目錄",
-  "organization.admin.privilege.departments.connections.description": "在指定部門建立、更新、測試及刪除資料連線，發布、更新及刪除資料節點，並授予存取權。",
+  "organization.admin.privilege.departments.connections.description":
+    "在指定部門建立、更新、測試及刪除資料連線，發布、更新及刪除資料節點，並授予存取權。",
   "organization.admin.privilege.departments.connections.name": "部門資料連線",
-  "organization.admin.privilege.departments.manage.description": "建立、重新命名、移動、封存及匯入部門，並管理部門與聊天室的連結。",
+  "organization.admin.privilege.departments.manage.description":
+    "建立、重新命名、移動、封存及匯入部門，並管理部門與聊天室的連結。",
   "organization.admin.privilege.departments.manage.name": "部門樹狀結構管理",
   "organization.admin.privilege.departments.membership.description": "為授權範圍內的成員指派及更新主要部門和兼任部門。",
   "organization.admin.privilege.departments.membership.name": "部門成員指派",
-  "organization.admin.privilege.departments.nodeGrants.description": "在自己的授權範圍內，將已發布資料節點的存取權轉授給指定部門的成員。",
+  "organization.admin.privilege.departments.nodeGrants.description":
+    "在自己的授權範圍內，將已發布資料節點的存取權轉授給指定部門的成員。",
   "organization.admin.privilege.departments.nodeGrants.name": "部門資料節點授權",
   "organization.admin.privilege.drive.drives.manage.description": "列出及管理共用雲端硬碟、成員資格、角色與存取設定。",
   "organization.admin.privilege.drive.drives.manage.name": "共用雲端硬碟管理",
   "organization.admin.privilege.drive.labels.manage.description": "建立、編輯及封存雲端硬碟的分類和敏感度標籤定義。",
   "organization.admin.privilege.drive.labels.manage.name": "雲端硬碟分類標籤",
-  "organization.admin.privilege.drive.sharing.manage.description": "搜尋機構檔案，管理雲端硬碟共用政策、檔案簽核政策和存取授權，移轉檔案擁有權並確保入門檔案可用。",
+  "organization.admin.privilege.drive.sharing.manage.description":
+    "搜尋機構檔案，管理雲端硬碟共用政策、檔案簽核政策和存取授權，移轉檔案擁有權並確保入門檔案可用。",
   "organization.admin.privilege.drive.sharing.manage.name": "雲端硬碟共用、簽核與檔案治理",
   "organization.admin.privilege.exchange.collaboration.read.description": "檢查文件協作服務的健康情況與執行狀態。",
   "organization.admin.privilege.exchange.collaboration.read.name": "協作服務執行狀態",
   "organization.admin.privilege.exchange.license.manage.description": "檢視及設定部署層級的 Univer Pro 協作授權。",
   "organization.admin.privilege.exchange.license.manage.name": "部署的 Office 授權",
-  "organization.admin.privilege.forms.policy.manage.description": "設定機構、部門及群組的表單治理政策，包括公開發布、匿名回覆、外部上傳、上傳大小限制和回覆保留。",
+  "organization.admin.privilege.forms.policy.manage.description":
+    "設定機構、部門及群組的表單治理政策，包括公開發布、匿名回覆、外部上傳、上傳大小限制和回覆保留。",
   "organization.admin.privilege.forms.policy.manage.name": "表單治理與政策",
   "organization.admin.privilege.groups.department.description": "管理未經 IT 鎖定的部門群組設定和成員資格。",
   "organization.admin.privilege.groups.department.name": "部門群組管理",
-  "organization.admin.privilege.identity.activations.manage.description": "為員工批次到職作業發放、列出及撤銷一次性成員帳戶啟用碼和連結。",
+  "organization.admin.privilege.identity.activations.manage.description":
+    "為員工批次到職作業發放、列出及撤銷一次性成員帳戶啟用碼和連結。",
   "organization.admin.privilege.identity.activations.manage.name": "帳戶啟用碼",
-  "organization.admin.privilege.identity.apps.manage.description": "管理已註冊的應用程式、OAuth 用戶端政策、使用者授權、即時通訊平台安裝項目、目標、排程及身分設定。",
+  "organization.admin.privilege.identity.apps.manage.description":
+    "管理已註冊的應用程式、OAuth 用戶端政策、使用者授權、即時通訊平台安裝項目、目標、排程及身分設定。",
   "organization.admin.privilege.identity.apps.manage.name": "應用程式、授權與即時通訊平台",
-  "organization.admin.privilege.identity.scim.manage.description": "建立、列出及撤銷 SCIM 2.0 通訊錄佈建用的 Bearer 權杖，並管理 SCIM 部門樹的擁有權。",
+  "organization.admin.privilege.identity.scim.manage.description":
+    "建立、列出及撤銷 SCIM 2.0 通訊錄佈建用的 Bearer 權杖，並管理 SCIM 部門樹的擁有權。",
   "organization.admin.privilege.identity.scim.manage.name": "SCIM 佈建權杖",
-  "organization.admin.privilege.identity.serviceaccounts.manage.description": "建立、更新、輪替、撤銷及稽核機構服務帳戶和憑證。",
+  "organization.admin.privilege.identity.serviceaccounts.manage.description":
+    "建立、更新、輪替、撤銷及稽核機構服務帳戶和憑證。",
   "organization.admin.privilege.identity.serviceaccounts.manage.name": "服務帳戶",
-  "organization.admin.privilege.identity.sessions.manage.description": "列出及結束成員的有效工作階段，範圍涵蓋整個機構或限於指定部門中非管理員的成員。",
+  "organization.admin.privilege.identity.sessions.manage.description":
+    "列出及結束成員的有效工作階段，範圍涵蓋整個機構或限於指定部門中非管理員的成員。",
   "organization.admin.privilege.identity.sessions.manage.name": "使用者工作階段控制",
-  "organization.admin.privilege.identity.sharedagents.manage.description": "在指定單位建立及管理共用代理程式與維護人員，但無權存取憑證。",
+  "organization.admin.privilege.identity.sharedagents.manage.description":
+    "在指定單位建立及管理共用代理程式與維護人員，但無權存取憑證。",
   "organization.admin.privilege.identity.sharedagents.manage.name": "共用代理程式",
-  "organization.admin.privilege.identity.sso.manage.description": "建立、編輯及移除機構的 SSO 身分識別提供者和 IdP 服務應用程式，並輪替相關憑證。",
+  "organization.admin.privilege.identity.sso.manage.description":
+    "建立、編輯及移除機構的 SSO 身分識別提供者和 IdP 服務應用程式，並輪替相關憑證。",
   "organization.admin.privilege.identity.sso.manage.name": "SSO 供應商與 SAML/OIDC 應用程式",
-  "organization.admin.privilege.identity.transport.read.description": "檢查機構的加密連線（HTTPS/TLS）狀態和受信任的 Proxy 設定。",
+  "organization.admin.privilege.identity.transport.read.description":
+    "檢查機構的加密連線（HTTPS/TLS）狀態和受信任的 Proxy 設定。",
   "organization.admin.privilege.identity.transport.read.name": "傳輸安全狀態",
-  "organization.admin.privilege.knowledge.ontology.manage.description": "檢視機構本體圖譜、設定知識本體對應、審查和解決知識衝突、清除個人相關知識、預覽實體擷取結果，並測試 OCR 連線。",
+  "organization.admin.privilege.knowledge.ontology.manage.description":
+    "檢視機構本體圖譜、設定知識本體對應、審查和解決知識衝突、清除個人相關知識、預覽實體擷取結果，並測試 OCR 連線。",
   "organization.admin.privilege.knowledge.ontology.manage.name": "知識本體、衝突與 OCR",
-  "organization.admin.privilege.localization.packs.manage.description": "驗證、發布及還原語言套件，並管理機構翻譯詞彙表。",
+  "organization.admin.privilege.localization.packs.manage.description":
+    "驗證、發布及還原語言套件，並管理機構翻譯詞彙表。",
   "organization.admin.privilege.localization.packs.manage.name": "語言套件與詞彙表",
-  "organization.admin.privilege.mail.import.manage.description": "建立、監控、重試、停止及取消機構的郵件匯入工作和外部同步來源。",
+  "organization.admin.privilege.mail.import.manage.description":
+    "建立、監控、重試、停止及取消機構的郵件匯入工作和外部同步來源。",
   "organization.admin.privilege.mail.import.manage.name": "郵件移轉與匯入",
-  "organization.admin.privilege.mail.mailboxes.manage.description": "建立信箱，管理別名、共用信箱、帳戶綁定和保留設定，並中斷已連結帳戶的連線。",
+  "organization.admin.privilege.mail.mailboxes.manage.description":
+    "建立信箱，管理別名、共用信箱、帳戶綁定和保留設定，並中斷已連結帳戶的連線。",
   "organization.admin.privilege.mail.mailboxes.manage.name": "信箱、別名與共用信箱",
-  "organization.admin.privilege.mail.policy.manage.description": "管理郵件閘道、機構郵件規則、送達能力檢查、存取／安全性／外部郵件政策、郵件傳遞搜尋及收件設定。",
+  "organization.admin.privilege.mail.policy.manage.description":
+    "管理郵件閘道、機構郵件規則、送達能力檢查、存取／安全性／外部郵件政策、郵件傳遞搜尋及收件設定。",
   "organization.admin.privilege.mail.policy.manage.name": "郵件政策、路由與送達能力",
-  "organization.admin.privilege.models.assets.manage.description": "登記機構擁有的已訓練專用模型和配接器、驗證授權，並推廣、匯出及停用這些資產。",
+  "organization.admin.privilege.models.assets.manage.description":
+    "登記機構擁有的已訓練專用模型和配接器、驗證授權，並推廣、匯出及停用這些資產。",
   "organization.admin.privilege.models.assets.manage.name": "專用模型資產",
-  "organization.admin.privilege.models.budget.manage.description": "設定模型角色、預設模型指派、用途路由、模型用量報表和 AI 預算政策。",
+  "organization.admin.privilege.models.budget.manage.description":
+    "設定模型角色、預設模型指派、用途路由、模型用量報表和 AI 預算政策。",
   "organization.admin.privilege.models.budget.manage.name": "AI 模型政策與預算",
-  "organization.admin.privilege.models.connections.manage.description": "建立、更新、測試及移除 AI 模型供應商連線和模型項目。",
+  "organization.admin.privilege.models.connections.manage.description":
+    "建立、更新、測試及移除 AI 模型供應商連線和模型項目。",
   "organization.admin.privilege.models.connections.manage.name": "AI 模型連線",
-  "organization.admin.privilege.models.disclosure.manage.description": "依地區法規設定機構的 AI 生成內容標示政策和樣式，檢查來源中繼資料並審閱標示稽核記錄。",
+  "organization.admin.privilege.models.disclosure.manage.description":
+    "依地區法規設定機構的 AI 生成內容標示政策和樣式，檢查來源中繼資料並審閱標示稽核記錄。",
   "organization.admin.privilege.models.disclosure.manage.name": "AI 內容標示與來源",
   "organization.admin.privilege.models.features.manage.description": "啟用、停用及確認機構的 AI 功能。",
   "organization.admin.privilege.models.features.manage.name": "AI 功能治理",
-  "organization.admin.privilege.models.learning.manage.description": "設定學習資料收集政策，整理並核准資料集版本，匯出訓練套件，管理 AI 輸出意見回饋要求和評估候選項目，檢視彙總回饋指標、執行模型評估並分階段推出模型。",
+  "organization.admin.privilege.models.learning.manage.description":
+    "設定學習資料收集政策，整理並核准資料集版本，匯出訓練套件，管理 AI 輸出意見回饋要求和評估候選項目，檢視彙總回饋指標、執行模型評估並分階段推出模型。",
   "organization.admin.privilege.models.learning.manage.name": "學習資料、評估、AI 意見回饋與模型推出",
-  "organization.admin.privilege.models.process.manage.description": "探索及登記業務流程、設定流程 SLO、檢視流程圖、匯入及匯出 OCEL 2.0、XES 和 BPMN 2.0 資料，並管理 AI 工作卡和專用模型覆寫設定。",
+  "organization.admin.privilege.models.process.manage.description":
+    "探索及登記業務流程、設定流程 SLO、檢視流程圖、匯入及匯出 OCEL 2.0、XES 和 BPMN 2.0 資料，並管理 AI 工作卡和專用模型覆寫設定。",
   "organization.admin.privilege.models.process.manage.name": "流程目錄、SLO 與 AI 工作卡",
-  "organization.admin.privilege.models.release.promote.description": "提議發布 AI 設定、在隔離的沙箱中重播、依防護規則管理部門和 A/B 分階段推出作業、推廣至整個機構及復原變更。",
+  "organization.admin.privilege.models.release.promote.description":
+    "提議發布 AI 設定、在隔離的沙箱中重播、依防護規則管理部門和 A/B 分階段推出作業、推廣至整個機構及復原變更。",
   "organization.admin.privilege.models.release.promote.name": "AI 設定版本與推出",
-  "organization.admin.privilege.models.trace.read.description": "讀取依知識本體自動遮蔽敏感資料的模型呼叫追蹤記錄，以診斷流程及評估專項工作。存取會留下稽核記錄，無法按個人查詢。",
+  "organization.admin.privilege.models.trace.read.description":
+    "讀取依知識本體自動遮蔽敏感資料的模型呼叫追蹤記錄，以診斷流程及評估專項工作。存取會留下稽核記錄，無法按個人查詢。",
   "organization.admin.privilege.models.trace.read.name": "檢查已去識別化的 AI 呼叫追蹤記錄",
-  "organization.admin.privilege.notifications.attention.admin.description": "管理 P0 提醒每日上限、升級頻率、注意力彙總指標及 P0 上限調整提醒。",
+  "organization.admin.privilege.notifications.attention.admin.description":
+    "管理 P0 提醒每日上限、升級頻率、注意力彙總指標及 P0 上限調整提醒。",
   "organization.admin.privilege.notifications.attention.admin.name": "提醒頻率與調整",
   "organization.admin.privilege.notifications.gateway.read.description": "檢查部署層級的行動裝置推播通知閘道連線。",
   "organization.admin.privilege.notifications.gateway.read.name": "推播閘道診斷",
   "organization.admin.privilege.office.library.manage.description": "維護指定部門或整個機構的範本類型和範本。",
   "organization.admin.privilege.office.library.manage.name": "範本庫",
-  "organization.admin.privilege.office.templates.manage.description": "發布、編輯及移除機構的 Office 範本，並設定 Office 品牌預設值。",
+  "organization.admin.privilege.office.templates.manage.description":
+    "發布、編輯及移除機構的 Office 範本，並設定 Office 品牌預設值。",
   "organization.admin.privilege.office.templates.manage.name": "Office 範本與品牌設定",
-  "organization.admin.privilege.office.worktrees.manage.description": "掃描過期的工作樹，並檢視機構工作樹的儲存空間用量總計。",
+  "organization.admin.privilege.office.worktrees.manage.description":
+    "掃描過期的工作樹，並檢視機構工作樹的儲存空間用量總計。",
   "organization.admin.privilege.office.worktrees.manage.name": "Office 工作樹作業",
-  "organization.admin.privilege.organization.directory.manage.description": "管理機構設定、工作區入門套件、席位上限、已驗證網域、自訂通訊錄屬性和通訊錄設定。",
+  "organization.admin.privilege.organization.directory.manage.description":
+    "管理機構設定、工作區入門套件、席位上限、已驗證網域、自訂通訊錄屬性和通訊錄設定。",
   "organization.admin.privilege.organization.directory.manage.name": "機構資料、網域與通訊錄",
-  "organization.admin.privilege.organization.groups.manage.description": "建立、編輯、刪除、預覽及管理機構的所有標準群組、動態群組、群組成員和預設共用目標對象。",
+  "organization.admin.privilege.organization.groups.manage.description":
+    "建立、編輯、刪除、預覽及管理機構的所有標準群組、動態群組、群組成員和預設共用目標對象。",
   "organization.admin.privilege.organization.groups.manage.name": "機構群組與目標對象",
-  "organization.admin.privilege.organization.privacy.manage.description": "檢視及設定適用於整個機構的隱私權控制項，例如人員資訊主頁和報表的群體人數下限。",
+  "organization.admin.privilege.organization.privacy.manage.description":
+    "檢視及設定適用於整個機構的隱私權控制項，例如人員資訊主頁和報表的群體人數下限。",
   "organization.admin.privilege.organization.privacy.manage.name": "機構隱私權門檻",
-  "organization.admin.privilege.organization.roles.manage.description": "建立及管理職能角色、簽核限額、部門任職人員、CSV 匯入和職責分離衝突規則。",
+  "organization.admin.privilege.organization.roles.manage.description":
+    "建立及管理職能角色、簽核限額、部門任職人員、CSV 匯入和職責分離衝突規則。",
   "organization.admin.privilege.organization.roles.manage.name": "機構職能角色與職責分離 (SoD)",
-  "organization.admin.privilege.organization.trusteddomains.manage.description": "列出、新增及移除供機構對外協作的受信任合作夥伴網域。",
+  "organization.admin.privilege.organization.trusteddomains.manage.description":
+    "列出、新增及移除供機構對外協作的受信任合作夥伴網域。",
   "organization.admin.privilege.organization.trusteddomains.manage.name": "受信任的合作夥伴網域",
   "organization.admin.privilege.outbound.mail.manage.description": "檢視外寄交易郵件的寄件者設定，並傳送診斷測試郵件。",
   "organization.admin.privilege.outbound.mail.manage.name": "外寄郵件寄件者",
-  "organization.admin.privilege.people.manage.description": "在機構或指定部門更新成員資料，管理成員角色、停權、移除、離職、重新入職和資料清除，透過 CSV 匯入成員並管理邀請。",
+  "organization.admin.privilege.people.manage.description":
+    "在機構或指定部門更新成員資料，管理成員角色、停權、移除、離職、重新入職和資料清除，透過 CSV 匯入成員並管理邀請。",
   "organization.admin.privilege.people.manage.name": "人員與成員管理",
-  "organization.admin.privilege.projects.policies.draft.description": "為指定部門準備自己的政策草稿，無權發布或讀取他人的私人草稿。",
+  "organization.admin.privilege.projects.policies.draft.description":
+    "為指定部門準備自己的政策草稿，無權發布或讀取他人的私人草稿。",
   "organization.admin.privilege.projects.policies.draft.name": "部門政策草稿",
   "organization.admin.privilege.region.operations.read.description": "檢視部署層級的區域儲存及傳輸作業狀態。",
   "organization.admin.privilege.region.operations.read.name": "區域部署診斷",
@@ -439,9 +510,11 @@ export default {
   "organization.admin.privilege.rtc.deployment.manage.name": "RTC 與 TURN 部署",
   "organization.admin.privilege.settings.department.description": "檢視、預覽及變更指定部門中未鎖定的部門層級設定。",
   "organization.admin.privilege.settings.department.name": "未鎖定的部門設定",
-  "organization.admin.privilege.sites.home.manage.description": "指定公司首頁，並設定瀏覽對象、導覽、發布者和網站設定。",
+  "organization.admin.privilege.sites.home.manage.description":
+    "指定公司首頁，並設定瀏覽對象、導覽、發布者和網站設定。",
   "organization.admin.privilege.sites.home.manage.name": "公司首頁與網站治理",
-  "organization.admin.privilege.workspace.deployment.manage.description": "管理叢集節點、加入權杖和部署的公開 HTTPS 註冊。",
+  "organization.admin.privilege.workspace.deployment.manage.description":
+    "管理叢集節點、加入權杖和部署的公開 HTTPS 註冊。",
   "organization.admin.privilege.workspace.deployment.manage.name": "部署與叢集",
   "organization.admin.privilege.workspace.services.manage.description": "為機構開啟或關閉選用的工作區模組。",
   "organization.admin.privilege.workspace.services.manage.name": "工作區服務",
@@ -469,17 +542,21 @@ export default {
   "organization.admin.privilegeModule.region": "區域",
   "organization.admin.privilegeModule.sites": "網站",
   "organization.admin.privilegeModule.workspace": "工作區",
-  "organization.admin.role.audit_reader.description": "可檢視及匯出稽核記錄、趨勢、應用程式使用報表、活動報表及工作區事件，無法修改設定。",
+  "organization.admin.role.audit_reader.description":
+    "可檢視及匯出稽核記錄、趨勢、應用程式使用報表、活動報表及工作區事件，無法修改設定。",
   "organization.admin.role.audit_reader.name": "稽核檢視者",
-  "organization.admin.role.department_admin.description": "代理管理獲授權的部門，涵蓋 BP51 的九項部門層級權限及部門決策權。",
+  "organization.admin.role.department_admin.description":
+    "代理管理獲授權的部門，涵蓋 BP51 的九項部門層級權限及部門決策權。",
   "organization.admin.role.department_admin.name": "部門管理員",
   "organization.admin.role.groups.description": "建立、編輯、刪除及管理機構群組、成員資格和預設共用對象。",
   "organization.admin.role.groups.name": "群組管理",
   "organization.admin.role.help_desk.description": "協助成員處理有效工作階段、恢復登入及維護個人資料。",
   "organization.admin.role.help_desk.name": "服務台",
-  "organization.admin.role.security.description": "管理安全狀態、警示、SSO、SCIM、受信任的網域、資料保留、法律保留、應用程式、服務帳戶、資料匯出、管理員角色和稽核記錄。",
+  "organization.admin.role.security.description":
+    "管理安全狀態、警示、SSO、SCIM、受信任的網域、資料保留、法律保留、應用程式、服務帳戶、資料匯出、管理員角色和稽核記錄。",
   "organization.admin.role.security.name": "安全性管理",
-  "organization.admin.role.services.description": "設定工作區應用程式及服務，包括雲端硬碟、Office、即時通訊、郵件、日曆、聯絡人、網站、自動化、Copilot、模型、知識庫、在地化和區域。",
+  "organization.admin.role.services.description":
+    "設定工作區應用程式及服務，包括雲端硬碟、Office、即時通訊、郵件、日曆、聯絡人、網站、自動化、Copilot、模型、知識庫、在地化和區域。",
   "organization.admin.role.services.name": "服務管理",
   "organization.admin.role.super_admin.description": "擁有機構所有模組、設定、角色及資料的完整管理權限。",
   "organization.admin.role.super_admin.name": "超級管理員",
@@ -487,7 +564,8 @@ export default {
   "organization.admin.role.user_management.name": "使用者管理",
   "organization.adminroles.allPrivileges": "所有權限",
   "organization.adminroles.assignments.assign": "指派管理員角色",
-  "organization.adminroles.assignments.lead": "將預設或自訂的管理員角色指派給個人或群組，適用範圍可為整個機構或指定部門。",
+  "organization.adminroles.assignments.lead":
+    "將預設或自訂的管理員角色指派給個人或群組，適用範圍可為整個機構或指定部門。",
   "organization.adminroles.assignments.none": "尚未指派指定範圍的管理員角色。",
   "organization.adminroles.assignments.revokeLead": "只會移除此項指派，其他授權仍有效。此變更會記入稽核記錄。",
   "organization.adminroles.assignments.revokeTitle": "要撤銷對 {name} 的角色指派嗎？",
@@ -519,7 +597,8 @@ export default {
   "organization.adminscopes.chooseDepartment": "選擇部門",
   "organization.adminscopes.department": "部門管理範圍",
   "organization.adminscopes.departments": "部門管理範圍",
-  "organization.adminscopes.lead": "委派指定部門及其子部門的 IT 管理權限。部門管理員無法管理機構管理員或變更機構層級的鎖定設定。",
+  "organization.adminscopes.lead":
+    "委派指定部門及其子部門的 IT 管理權限。部門管理員無法管理機構管理員或變更機構層級的鎖定設定。",
   "organization.adminscopes.none": "尚未委派部門管理員。",
   "organization.adminscopes.only": "僅限此部門",
   "organization.adminscopes.principal": "管理員",
@@ -580,29 +659,34 @@ export default {
   "organization.csv.activation.manageInUsersHint": "之後您可隨時在「使用者」頁面重新發放或撤銷啟用碼。",
   "organization.csv.activation.openUsers": "機構與成員 › 使用者",
   "organization.csv.activation.requireEmployeeId": "啟用時須驗證員工編號",
-  "organization.csv.activation.securityWarning": "這些資訊只會顯示一次。伺服器不會以明文儲存啟用碼和連結。離開此頁面前，請下載分發用 CSV 或安全地複製這些資訊。",
+  "organization.csv.activation.securityWarning":
+    "這些資訊只會顯示一次。伺服器不會以明文儲存啟用碼和連結。離開此頁面前，請下載分發用 CSV 或安全地複製這些資訊。",
   "organization.csv.activation.sendEmail": "自動傳送啟用電子郵件（已設定郵件服務時）",
   "organization.csv.activation.title": "啟用新匯入的成員帳戶",
   "organization.csv.adminOnly": "只有機構管理員能批次匯入 CSV。",
   "organization.csv.appliedHeading": "已套用匯入內容",
-  "organization.csv.appliedSummary": "已處理 {total, number} 列。新增 {created, number} 人、更新 {updated, number} 人、停用 {suspended, number} 人、重新啟用 {reactivated, number} 人，有 {errors, number} 項錯誤。",
+  "organization.csv.appliedSummary":
+    "已處理 {total, number} 列。新增 {created, number} 人、更新 {updated, number} 人、停用 {suspended, number} 人、重新啟用 {reactivated, number} 人，有 {errors, number} 項錯誤。",
   "organization.csv.applyButton": "套用 {count, number} 項變更",
   "organization.csv.backToUsers": "返回使用者頁面",
   "organization.csv.colAction": "動作",
   "organization.csv.colDetails": "變更／錯誤",
   "organization.csv.colRow": "列",
-  "organization.csv.columnsHint": "支援欄位：email（必填）、name、role、status、title、department（例如 /Engineering/Platform）、groups（以分號分隔）、employee_id、cost_center、manager_email。",
+  "organization.csv.columnsHint":
+    "支援欄位：email（必填）、name、role、status、title、department（例如 /Engineering/Platform）、groups（以分號分隔）、employee_id、cost_center、manager_email。",
   "organization.csv.createDepartments": "自動建立缺少的部門",
   "organization.csv.createGroups": "自動建立缺少的群組",
   "organization.csv.downloadTemplate": "下載 CSV 範本",
-  "organization.csv.lead": "上傳或貼上 CSV 檔案，新增或更新機構成員、職稱、部門、群組、角色與狀態。套用前請先試執行以預覽變更。",
+  "organization.csv.lead":
+    "上傳或貼上 CSV 檔案，新增或更新機構成員、職稱、部門、群組、角色與狀態。套用前請先試執行以預覽變更。",
   "organization.csv.loadSample": "載入 CSV 範例",
   "organization.csv.newDepartments": "新部門：{list}。",
   "organization.csv.newGroups": "新群組：{list}。",
   "organization.csv.pasteLabel": "CSV 內容",
   "organization.csv.previewButton": "預覽匯入結果（試執行）",
   "organization.csv.previewHeading": "試執行預覽",
-  "organization.csv.previewSummary": "共預覽 {total, number} 列。將新增 {created, number} 人、更新 {updated, number} 人、停用 {suspended, number} 人、重新啟用 {reactivated, number} 人，有 {errors, number} 項錯誤。尚未儲存任何變更。",
+  "organization.csv.previewSummary":
+    "共預覽 {total, number} 列。將新增 {created, number} 人、更新 {updated, number} 人、停用 {suspended, number} 人、重新啟用 {reactivated, number} 人，有 {errors, number} 項錯誤。尚未儲存任何變更。",
   "organization.csv.readError": "無法讀取所選的 CSV 檔案。",
   "organization.csv.statCreated": "已建立 {count, number} 人",
   "organization.csv.statErrors": "{count, number} 項錯誤",
@@ -626,7 +710,8 @@ export default {
   "organization.demo.directChat": "私人對話 {number, number}",
   "organization.demo.doc": "閱讀決策備忘錄",
   "organization.demo.docHint": "佐證、負責人和客戶回覆",
-  "organization.demo.evidence": "業務部預計從 10 月起算，已簽署的補充協議卻寫明 11 月。以每個席次每月 55 美元計算，第四季的金額會差多少？",
+  "organization.demo.evidence":
+    "業務部預計從 10 月起算，已簽署的補充協議卻寫明 11 月。以每個席次每月 55 美元計算，第四季的金額會差多少？",
   "organization.demo.finance": "交由財務部核准",
   "organization.demo.heading": "Northstar Meridian · 待決事項收件匣",
   "organization.demo.hide": "隱藏案例",
@@ -636,7 +721,8 @@ export default {
   "organization.demo.inbox": "選擇案例",
   "organization.demo.invoice": "開立 10 月發票",
   "organization.demo.joint": "法務與財務共同審查",
-  "organization.demo.lead": "{people, number} 位虛構同事，{cases, number} 項待決事項。演練案例不必建立帳戶、變更資料或連線至模型。",
+  "organization.demo.lead":
+    "{people, number} 位虛構同事，{cases, number} 項待決事項。演練案例不必建立帳戶、變更資料或連線至模型。",
   "organization.demo.manage": "管理入門套件",
   "organization.demo.manager": "交由主管核准",
   "organization.demo.match": "符合案例審查結果",
@@ -648,7 +734,8 @@ export default {
   "organization.demo.october": "10 月 1 日 · 業務草稿",
   "organization.demo.open": "開啟案例",
   "organization.demo.outage": "登入服務中斷",
-  "organization.demo.outageReason": "客戶的整個團隊都無法登入。請立即通知值班工程師，並附上故障開始時間和受影響的使用者人數。",
+  "organization.demo.outageReason":
+    "客戶的整個團隊都無法登入。請立即通知值班工程師，並附上故障開始時間和受影響的使用者人數。",
   "organization.demo.page": "緊急通知值班工程師 · P0",
   "organization.demo.preview": "預覽 Northstar 入門套件",
   "organization.demo.previewMaterials": "預覽案例檔案",
@@ -662,7 +749,8 @@ export default {
   "organization.demo.reconcile": "暫緩開立並核對",
   "organization.demo.renewal": "Globex 續約",
   "organization.demo.renewalPrompt": "業務部想按每個席次 55 美元的價格，向 Globex 開立 10 月的發票。今天可以開立嗎？",
-  "organization.demo.renewalReason": "250 個席次每月的費用為 {amount}。業務草稿從 10 月起算，已簽署的補充協議則寫明 11 月。請法務部和財務部確認起算日期後再開立發票。",
+  "organization.demo.renewalReason":
+    "250 個席次每月的費用為 {amount}。業務草稿從 10 月起算，已簽署的補充協議則寫明 11 月。請法務部和財務部確認起算日期後再開立發票。",
   "organization.demo.restart": "重新開始",
   "organization.demo.reviewed": "已審查",
   "organization.demo.sales": "業務營運審查",
@@ -673,22 +761,26 @@ export default {
   "organization.demo.slideHint": "6 張投影片，附演講者備忘稿",
   "organization.demo.start": "演練案例",
   "organization.demo.suggest": "建議做法 · {action}",
-  "organization.demo.teamCleanup": "系統也會移除模擬成員及其即時通訊通知、隱藏您的私人訊息、讓您退出對話、封存專案，並刪除會議和工作流程，包括您所做的變更。對話記錄可能會保留。",
+  "organization.demo.teamCleanup":
+    "系統也會移除模擬成員及其即時通訊通知、隱藏您的私人訊息、讓您退出對話、封存專案，並刪除會議和工作流程，包括您所做的變更。對話記錄可能會保留。",
   "organization.demo.teamDirect": "傳訊息給 {name}",
   "organization.demo.teamFlow": "工作流程草稿",
   "organization.demo.teamGroup": "群組對話",
   "organization.demo.teamHeading": "加入 Northstar 團隊",
-  "organization.demo.teamIntro": "參與 Northstar 的續約討論，或選擇其他產業。試做案例，體驗決策過程，不會儲存任何內容。",
+  "organization.demo.teamIntro":
+    "參與 Northstar 的續約討論，或選擇其他產業。試做案例，體驗決策過程，不會儲存任何內容。",
   "organization.demo.teamLead": "{count} 位員工將以成員身分加入。",
   "organization.demo.teamMeetings": "會議",
   "organization.demo.teamMembers": "人員",
   "organization.demo.teamProject": "專案",
-  "organization.demo.teamRequirement": "若要體驗模擬團隊，請使用僅有您一位成員、已啟用內建即時通訊、雲端硬碟和 Office，且未啟用通訊錄同步功能的機構。",
+  "organization.demo.teamRequirement":
+    "若要體驗模擬團隊，請使用僅有您一位成員、已啟用內建即時通訊、雲端硬碟和 Office，且未啟用通訊錄同步功能的機構。",
   "organization.demo.teamSpace": "團隊討論",
   "organization.demo.teamStart": "開啟範例工作區",
   "organization.demo.train": "只記錄火車票",
   "organization.demo.transit": "東京交通費",
-  "organization.demo.transitReason": "火車和公車是兩筆不同的交通費。請保留兩筆明細，合計 60.50 美元，並要求補上缺少的日期。",
+  "organization.demo.transitReason":
+    "火車和公車是兩筆不同的交通費。請保留兩筆明細，合計 60.50 美元，並要求補上缺少的日期。",
   "organization.demo.try": "在這裡試算兩種情境，不會變更您的檔案。",
   "organization.departments.addSub": "新增子部門",
   "organization.departments.addSubTitle": "在「{name}」下新增子部門",
@@ -697,7 +789,8 @@ export default {
   "organization.departments.appointHeads": "這次同步時，將已加入聊天室的現任部門主管設為管理員",
   "organization.departments.archive": "封存",
   "organization.departments.archived": "已封存",
-  "organization.departments.archiveLead": "已封存的部門會保留歷史資料，供報表和稽核記錄使用。必須移出所有成員和使用中的子部門後，才能封存部門。",
+  "organization.departments.archiveLead":
+    "已封存的部門會保留歷史資料，供報表和稽核記錄使用。必須移出所有成員和使用中的子部門後，才能封存部門。",
   "organization.departments.archiveTitle": "要封存「{name}」嗎？",
   "organization.departments.assignMember": "指派成員",
   "organization.departments.autoGroups": "自動同步的部門群組",
@@ -736,7 +829,8 @@ export default {
   "organization.departments.importAction.move": "移動",
   "organization.departments.importAction.unchanged": "無變更",
   "organization.departments.importAction.update": "更新",
-  "organization.departments.importApplied": "匯入完成：已新增 {created, number} 個部門、更新 {updated, number} 個、移動 {moved, number} 個，並更新 {members, number} 位成員。",
+  "organization.departments.importApplied":
+    "匯入完成：已新增 {created, number} 個部門、更新 {updated, number} 個、移動 {moved, number} 個，並更新 {members, number} 位成員。",
   "organization.departments.importApply": "套用匯入內容",
   "organization.departments.importChanges": "預計變更",
   "organization.departments.importCsv": "匯入 CSV",
@@ -745,13 +839,16 @@ export default {
   "organization.departments.importFile": "載入 CSV 檔案",
   "organization.departments.importInput": "CSV 內容",
   "organization.departments.importLead": "請使用 Google 格式的路徑，例如 /Sales/East。套用前請先試執行以預覽變更。",
-  "organization.departments.importPlaceholder": "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,客戶經理,bob@example.com,E-101,CC-20",
-  "organization.departments.importSummary": "試執行預覽：將新增 {created, number} 個部門、更新 {updated, number} 個、移動 {moved, number} 個、保留 {unchanged, number} 個不變，更新 {members, number} 位成員（{errors, number} 項錯誤、{warnings, number} 項警告）。",
+  "organization.departments.importPlaceholder":
+    "department_path,department_code,email,title,manager_email,employee_id,cost_center\n/Sales/East,SLS-E,alice@example.com,客戶經理,bob@example.com,E-101,CC-20",
+  "organization.departments.importSummary":
+    "試執行預覽：將新增 {created, number} 個部門、更新 {updated, number} 個、移動 {moved, number} 個、保留 {unchanged, number} 個不變，更新 {members, number} 位成員（{errors, number} 項錯誤、{warnings, number} 項警告）。",
   "organization.departments.importTitle": "匯入部門與成員（CSV）",
   "organization.departments.importWarnings": "警告",
   "organization.departments.includeDescendants": "包含子部門",
   "organization.departments.keepOwner": "保留目前的擁有者",
-  "organization.departments.lead": "以樹狀結構管理部門和成員。政策與委派管理依成員的主要部門決定。兼任部門用於通訊錄和部門群組。",
+  "organization.departments.lead":
+    "以樹狀結構管理部門和成員。政策與委派管理依成員的主要部門決定。兼任部門用於通訊錄和部門群組。",
   "organization.departments.manageHeads": "管理部門主管",
   "organization.departments.manager": "直屬主管",
   "organization.departments.member": "成員",
@@ -810,7 +907,8 @@ export default {
   "organization.dirAdmin.attrVis.admins_only": "僅限系統管理員",
   "organization.dirAdmin.attrVis.organization": "機構內可見",
   "organization.dirAdmin.avatarStyle.initials": "姓名縮寫",
-  "organization.dirAdmin.avatarStyle.lead": "選擇未設定個人相片的成員要顯示的頭像。選用 3D 人像時，每位成員在整個工作區都會顯示同一張人像。",
+  "organization.dirAdmin.avatarStyle.lead":
+    "選擇未設定個人相片的成員要顯示的頭像。選用 3D 人像時，每位成員在整個工作區都會顯示同一張人像。",
   "organization.dirAdmin.avatarStyle.portraits": "3D 人像",
   "organization.dirAdmin.avatarStyle.title": "預設成員頭像",
   "organization.dirAdmin.departmentScope": "通訊錄中的部門可見範圍",
@@ -837,7 +935,8 @@ export default {
   "organization.dirAdmin.field.phone": "公司電話",
   "organization.dirAdmin.field.reading": "姓名讀音",
   "organization.dirAdmin.field.title": "職稱",
-  "organization.dirAdmin.identityEditing.avatarLead": "成員可以選擇內建人像，或上傳 PNG、JPEG、GIF 或 WebP 格式的相片。預設為啟用。",
+  "organization.dirAdmin.identityEditing.avatarLead":
+    "成員可以選擇內建人像，或上傳 PNG、JPEG、GIF 或 WebP 格式的相片。預設為啟用。",
   "organization.dirAdmin.identityEditing.avatarTitle": "個人相片",
   "organization.dirAdmin.identityEditing.avatarToggle": "允許成員上傳或變更個人相片",
   "organization.dirAdmin.identityEditing.lead": "設定是否允許機構成員自行編輯顯示名稱和個人相片。",
@@ -858,10 +957,12 @@ export default {
   "organization.dirAdmin.visibleFieldsLead": "選擇非管理員能在成員通訊錄名片上看到的個人資料欄位。",
   "organization.dirAdmin.yes": "是",
   "organization.domains.add": "新增網域",
-  "organization.domains.addLead": "新增機構擁有的網域，例如 example.com。您會取得一筆 TXT 記錄，請將它加入該網域的 DNS。",
+  "organization.domains.addLead":
+    "新增機構擁有的網域，例如 example.com。您會取得一筆 TXT 記錄，請將它加入該網域的 DNS。",
   "organization.domains.copy": "複製記錄",
   "organization.domains.domain": "網域",
-  "organization.domains.lead": "這些是機構擁有的網域。將 TXT 記錄加入網域的 DNS 即可驗證。若帳戶設定允許，使用已驗證網域下已驗證地址的人即可加入。",
+  "organization.domains.lead":
+    "這些是機構擁有的網域。將 TXT 記錄加入網域的 DNS 即可驗證。若帳戶設定允許，使用已驗證網域下已驗證地址的人即可加入。",
   "organization.domains.none": "您的機構尚未擁有任何網域。",
   "organization.domains.record": "TXT 記錄",
   "organization.domains.remove": "移除",
@@ -882,9 +983,11 @@ export default {
   "organization.dynamic.attr.memberOf": "所屬群組",
   "organization.dynamic.attr.title": "職稱",
   "organization.dynamic.attribute": "屬性",
-  "organization.dynamic.cannotSwitchVisual": "無法將這個巢狀運算式轉換成單層視覺化規則。請繼續在「運算式（CEL）」模式中編輯。",
-  "organization.dynamic.celExample": "title == \"業務經理\" && department_and_below == \"dept-sales\"",
-  "organization.dynamic.celHint": "對於成員無法自行編輯的屬性，可使用 ==、!=、in [...]、.contains()、.startsWith()、has()、&&、|| 和 !。",
+  "organization.dynamic.cannotSwitchVisual":
+    "無法將這個巢狀運算式轉換成單層視覺化規則。請繼續在「運算式（CEL）」模式中編輯。",
+  "organization.dynamic.celExample": 'title == "業務經理" && department_and_below == "dept-sales"',
+  "organization.dynamic.celHint":
+    "對於成員無法自行編輯的屬性，可使用 ==、!=、in [...]、.contains()、.startsWith()、has()、&&、|| 和 !。",
   "organization.dynamic.celLabel": "規則運算式（CEL）",
   "organization.dynamic.chooseDepartment": "選擇部門…",
   "organization.dynamic.chooseGroup": "選擇群組…",
@@ -897,7 +1000,8 @@ export default {
   "organization.dynamic.editTitle": "編輯動態群組規則",
   "organization.dynamic.expressionPreview": "規則運算式",
   "organization.dynamic.inPlaceholder": "以半形逗號分隔多個值",
-  "organization.dynamic.lead": "系統會根據成員無法自行編輯的通訊錄屬性和群組規則，自動更新成員名單。無法手動新增或移除成員。",
+  "organization.dynamic.lead":
+    "系統會根據成員無法自行編輯的通訊錄屬性和群組規則，自動更新成員名單。無法手動新增或移除成員。",
   "organization.dynamic.matchAll": "符合所有條件（AND）",
   "organization.dynamic.matchAny": "符合任一條件（OR）",
   "organization.dynamic.matchLogic": "條件組合邏輯",
@@ -930,7 +1034,8 @@ export default {
   "organization.former.departmentTitle": "原部門／職稱",
   "organization.former.erase": "清除個人資料",
   "organization.former.eraseConfirm": "我瞭解這項操作會將這位前成員的資料永久匿名化，且無法復原",
-  "organization.former.eraseLead": "此操作會永久清除整個機構中封存的姓名、電子郵件地址、相片、職稱及部門路徑。歷史記錄會顯示「已刪除的使用者」。此操作無法復原。若該成員仍受法律保留措施保護，則無法清除資料。",
+  "organization.former.eraseLead":
+    "此操作會永久清除整個機構中封存的姓名、電子郵件地址、相片、職稱及部門路徑。歷史記錄會顯示「已刪除的使用者」。此操作無法復原。若該成員仍受法律保留措施保護，則無法清除資料。",
   "organization.former.eraseTitle": "要永久清除 {name} 的個人資料嗎？",
   "organization.former.none": "目前尚未封存任何前成員資料。",
   "organization.former.noneMatching": "找不到符合搜尋條件的前成員。",
@@ -939,7 +1044,8 @@ export default {
   "organization.former.restoreTitle": "要還原 {name} 嗎？",
   "organization.former.searchPlaceholder": "依姓名、電子郵件地址、職稱或部門搜尋前成員",
   "organization.former.showAvatar": "顯示前成員最後使用的個人相片",
-  "organization.former.showAvatarLead": "開啟後，歷史訊息、文件和個人資訊卡會以灰階顯示前成員最後使用的個人相片。關閉後則會顯示姓名縮寫頭像。",
+  "organization.former.showAvatarLead":
+    "開啟後，歷史訊息、文件和個人資訊卡會以灰階顯示前成員最後使用的個人相片。關閉後則會顯示姓名縮寫頭像。",
   "organization.former.title": "前成員",
   "organization.grants.allow": "允許在所選範圍內再次委派",
   "organization.grants.business": "業務管理職責",
@@ -1054,7 +1160,8 @@ export default {
   "organization.groups.delivery": "郵件傳遞",
   "organization.groups.department": "部門",
   "organization.groups.departmentBadge": "部門",
-  "organization.groups.departmentManaged": "此群組由部門樹狀結構自動同步。成員名單為唯讀，會在人員加入、調動或離開時更新。",
+  "organization.groups.departmentManaged":
+    "此群組由部門樹狀結構自動同步。成員名單為唯讀，會在人員加入、調動或離開時更新。",
   "organization.groups.departments": "部門群組",
   "organization.groups.disableMail": "要停用郵寄清單嗎？",
   "organization.groups.disableMailDetail": "這會從部門群組移除 {address}，成員將無法再透過這個地址收到群組郵件。",
@@ -1081,8 +1188,10 @@ export default {
   "organization.groups.gone": "這個群組已不存在。",
   "organization.groups.group": "群組",
   "organization.groups.groupDetails": "群組詳細資料",
-  "organization.groups.guide.collaboration": "成員可用這些群組共用檔案、邀請團隊和透過電子郵件討論。您可以透過政策限制誰能管理成員。",
-  "organization.groups.guide.departments": "群組成員會隨部門歸屬自動更新。為部門及其子部門啟用電子郵件地址即可收發郵件及討論。",
+  "organization.groups.guide.collaboration":
+    "成員可用這些群組共用檔案、邀請團隊和透過電子郵件討論。您可以透過政策限制誰能管理成員。",
+  "organization.groups.guide.departments":
+    "群組成員會隨部門歸屬自動更新。為部門及其子部門啟用電子郵件地址即可收發郵件及討論。",
   "organization.groups.guide.policy": "只有管理員能看到這些群組。您可以設定政策例外，不必公開郵寄清單或共用對象。",
   "organization.groups.inboxHint": "將對話指派給成員，並追蹤處理狀態和解決結果。",
   "organization.groups.initialSubscription": "新成員的訂閱方式",
@@ -1190,7 +1299,8 @@ export default {
   "organization.groups.transferNote": "預覽包含群組成員資格、政策值和資源授權。請另行檢查管理員角色指派。",
   "organization.groups.transferPartial": "只顯示部分資源授權。",
   "organization.groups.transferShort": "成員異動 {groups, number} 項 · 政策變更 {settings, number} 項",
-  "organization.groups.transferSummary": "成員異動 {groups, number} 項 · 政策變更 {settings, number} 項 · 資源角色變更 {resources, number} 項",
+  "organization.groups.transferSummary":
+    "成員異動 {groups, number} 項 · 政策變更 {settings, number} 項 · 資源角色變更 {resources, number} 項",
   "organization.groups.uploadAvatar": "上傳圖片",
   "organization.groups.user": "使用者",
   "organization.groups.visited": "上次瀏覽",
@@ -1238,7 +1348,8 @@ export default {
   "organization.organizations.current": "目前的機構",
   "organization.organizations.deploymentOnly": "只有部署管理員能查看此部署中的機構。",
   "organization.organizations.failed": "無法切換機構。請重新整理頁面以確認存取權。",
-  "organization.organizations.lead": "這裡列出此部署的所有機構。您是所建立機構的第一位擁有者，可邀請他人成為擁有者以移交機構。",
+  "organization.organizations.lead":
+    "這裡列出此部署的所有機構。您是所建立機構的第一位擁有者，可邀請他人成為擁有者以移交機構。",
   "organization.organizations.members": "有效成員",
   "organization.organizations.noMembership": "沒有有效的成員資格",
   "organization.organizations.open": "切換至此機構",
@@ -1268,9 +1379,11 @@ export default {
   "organization.orgRoles.csvApply": "套用匯入內容",
   "organization.orgRoles.csvImport": "匯入 CSV",
   "organization.orgRoles.csvLabel": "CSV 內容",
-  "organization.orgRoles.csvLead": "貼上包含 role、email、department_path（/ 代表根節點）和 scope（department_and_below 或 department_only）欄位的 CSV 資料。預覽時會在儲存前檢查職責分離規則。",
+  "organization.orgRoles.csvLead":
+    "貼上包含 role、email、department_path（/ 代表根節點）和 scope（department_and_below 或 department_only）欄位的 CSV 資料。預覽時會在儲存前檢查職責分離規則。",
   "organization.orgRoles.csvPreview": "預覽匯入內容",
-  "organization.orgRoles.csvSummary": "共 {total, number} 列 · 待指派 {assigned, number} 列 · 無變更 {unchanged, number} 列 · 錯誤 {errors, number} 列",
+  "organization.orgRoles.csvSummary":
+    "共 {total, number} 列 · 待指派 {assigned, number} 列 · 無變更 {unchanged, number} 列 · 錯誤 {errors, number} 列",
   "organization.orgRoles.csvTitle": "匯入機構角色擔任者（CSV）",
   "organization.orgRoles.definitionsTitle": "角色定義",
   "organization.orgRoles.delete": "刪除",
@@ -1281,19 +1394,22 @@ export default {
   "organization.orgRoles.editTitle": "編輯機構角色「{name}」",
   "organization.orgRoles.holderPerson": "人員",
   "organization.orgRoles.holdersCount": "現任角色擔任者",
-  "organization.orgRoles.holdersLead": "指定人員擔任特定部門的角色，並選擇是否由子部門繼承，也可以指定為機構根節點的預設擔任者。",
+  "organization.orgRoles.holdersLead":
+    "指定人員擔任特定部門的角色，並選擇是否由子部門繼承，也可以指定為機構根節點的預設擔任者。",
   "organization.orgRoles.holdersNone": "尚未指派角色擔任者。",
   "organization.orgRoles.holdersTitle": "各部門的角色擔任者",
   "organization.orgRoles.importAssign": "指派",
   "organization.orgRoles.inheritanceScope": "繼承範圍",
-  "organization.orgRoles.lead": "定義財務夥伴、人資夥伴、法務或採購等職能角色，指定各部門的擔任者和繼承範圍，並落實職責分離。這些角色可用於雲端硬碟共用、資料節點和核准流程。",
+  "organization.orgRoles.lead":
+    "定義財務夥伴、人資夥伴、法務或採購等職能角色，指定各部門的擔任者和繼承範圍，並落實職責分離。這些角色可用於雲端硬碟共用、資料節點和核准流程。",
   "organization.orgRoles.namePlaceholder": "例如 財務夥伴",
   "organization.orgRoles.none": "尚未定義機構職能角色。",
   "organization.orgRoles.removeHolder": "移除",
   "organization.orgRoles.removeHolderLead": "此人會立即失去僅透過這個角色取得的資源存取權。",
   "organization.orgRoles.removeHolderTitle": "要移除對 {name} 的角色指派嗎？",
   "organization.orgRoles.resolveAction": "解析",
-  "organization.orgRoles.resolveLead": "查看指定角色和部門的有效擔任者，依序檢查直接指派、最近的可繼承上層部門和機構根節點預設值。",
+  "organization.orgRoles.resolveLead":
+    "查看指定角色和部門的有效擔任者，依序檢查直接指派、最近的可繼承上層部門和機構根節點預設值。",
   "organization.orgRoles.resolveNone": "此部門找不到有效的角色擔任者。",
   "organization.orgRoles.resolveResult": "{role} · {source}（{path}）",
   "organization.orgRoles.resolveTitle": "測試角色解析",
@@ -1315,10 +1431,12 @@ export default {
   "organization.orgRoles.source.none": "未指派",
   "organization.orgRoles.source.root_default": "機構根節點預設值",
   "organization.orgRoles.title": "機構角色",
-  "organization.privacy.lead": "當群體人數低於門檻時，在所有人員儀表板和報表中隱藏彙總指標（預設 {defaultSize, number} 人，下限 {floor, number} 人）。",
+  "organization.privacy.lead":
+    "當群體人數低於門檻時，在所有人員儀表板和報表中隱藏彙總指標（預設 {defaultSize, number} 人，下限 {floor, number} 人）。",
   "organization.privacy.minimumGroupSize": "群體人數下限",
   "organization.privacy.minimumGroupSizeLabel": "每個統計群體的最少人數",
-  "organization.privacy.minimumGroupSizeLead": "篩選後的群體人數若低於此值，儀表板和報表會隱藏比率、計數及原始資料列。此值不得低於 {floor, number}。",
+  "organization.privacy.minimumGroupSizeLead":
+    "篩選後的群體人數若低於此值，儀表板和報表會隱藏比率、計數及原始資料列。此值不得低於 {floor, number}。",
   "organization.privacy.title": "人員分析隱私權保護",
   "organization.role": "角色",
   "organization.role.admin": "管理員",
@@ -1396,10 +1514,12 @@ export default {
   "organization.spaces.reviewRemoval": "要移除的成員或要取消的邀請",
   "organization.spaces.reviewTitle": "與「{name}」同步",
   "organization.spaces.saved": "已更新聊天室同步設定",
-  "organization.spaces.sharedHint": "其他群組也在使用此聊天室，系統會保留這些群組的成員及直接加入的成員。無法只同步此群組。",
+  "organization.spaces.sharedHint":
+    "其他群組也在使用此聊天室，系統會保留這些群組的成員及直接加入的成員。無法只同步此群組。",
   "organization.spaces.stale": "成員名單已變更，請預覽最新變更後再確認。",
   "organization.spaces.strict": "僅限群組成員",
-  "organization.spaces.strictHint": "系統會取代聊天室的成員名單，並取消對群組以外人員的邀請。只有群組成員能加入，您也必須是群組成員。",
+  "organization.spaces.strictHint":
+    "系統會取代聊天室的成員名單，並取消對群組以外人員的邀請。只有群組成員能加入，您也必須是群組成員。",
   "organization.spaces.title": "聊天室",
   "organization.spaces.unlink": "取消連結",
   "organization.spaces.unlinked": "已取消連結聊天室",
@@ -1421,14 +1541,17 @@ export default {
   "organization.starterPack.category.general": "一般用途",
   "organization.starterPack.category.industry": "產業",
   "organization.starterPack.category.operations": "營運與成長",
-  "organization.starterPack.cleanup": "此套件追蹤 {count, number} 個項目。套件內的檔案會連同編輯內容移至垃圾桶，請先複製所需檔案。範本和空部門會封存。已指派的角色、有成員的部門和其他檔案會保留。",
+  "organization.starterPack.cleanup":
+    "此套件追蹤 {count, number} 個項目。套件內的檔案會連同編輯內容移至垃圾桶，請先複製所需檔案。範本和空部門會封存。已指派的角色、有成員的部門和其他檔案會保留。",
   "organization.starterPack.clearFilters": "清除篩選條件",
   "organization.starterPack.component.approvals": "簽核範本",
   "organization.starterPack.component.approvals.lead": "發布現成的入門簽核範本，讓成員立即提交申請。",
   "organization.starterPack.component.departments": "部門與角色",
-  "organization.starterPack.component.departments.lead": "預先設定的部門階層及依職能劃分的機構角色，可選擇設定核准額度。",
+  "organization.starterPack.component.departments.lead":
+    "預先設定的部門階層及依職能劃分的機構角色，可選擇設定核准額度。",
   "organization.starterPack.component.policiesDrive": "規章制度共用雲端硬碟",
-  "organization.starterPack.component.policiesDrive.lead": "內含基本規章文件的共用雲端硬碟，所有成員皆可讀取，管理員可編輯。",
+  "organization.starterPack.component.policiesDrive.lead":
+    "內含基本規章文件的共用雲端硬碟，所有成員皆可讀取，管理員可編輯。",
   "organization.starterPack.component.samples": "範例檔案",
   "organization.starterPack.component.samples.lead": "「我的雲端硬碟」中可編輯的文件、試算表或簡報。",
   "organization.starterPack.component.skills": "機構技能",
@@ -1450,16 +1573,19 @@ export default {
   "organization.starterPack.local": "本機模式只有一個機構。啟用帳戶功能即可建立更多機構。",
   "organization.starterPack.needsFiles": "需選取範例檔案",
   "organization.starterPack.new": "在新機構中開始",
-  "organization.starterPack.newLead": "您將成為新機構的擁有者。新機構一開始不會套用入門套件。您隨時可以切換回來，系統不會複製或刪除任何資料。",
+  "organization.starterPack.newLead":
+    "您將成為新機構的擁有者。新機構一開始不會套用入門套件。您隨時可以切換回來，系統不會複製或刪除任何資料。",
   "organization.starterPack.noMatches": "沒有符合目前篩選條件的入門套件。",
   "organization.starterPack.people": "{count} 人",
   "organization.starterPack.preparingCovers": "正在準備第 {index, number} 個預覽，共 {total, number} 個…",
-  "organization.starterPack.quickFiles": "在「{name}」中新增檔案、部門、角色、技能和簽核範本。您可以在管理控制台中移除套件。",
+  "organization.starterPack.quickFiles":
+    "在「{name}」中新增檔案、部門、角色、技能和簽核範本。您可以在管理控制台中移除套件。",
   "organization.starterPack.quickTeam": "將 {count} 位員工、對話和檔案加入「{name}」。",
   "organization.starterPack.removeAction": "移除入門套件",
   "organization.starterPack.removedNotice": "已移除入門套件「{name}」。您可以重新套用或選擇其他套件。",
   "organization.starterPack.removing": "正在移除…",
-  "organization.starterPack.safetyNote": "前往「管理控制台 › 帳戶 › 入門套件」即可移除套件。移除前請先複製想保留的已編輯範例。",
+  "organization.starterPack.safetyNote":
+    "前往「管理控制台 › 帳戶 › 入門套件」即可移除套件。移除前請先複製想保留的已編輯範例。",
   "organization.starterPack.scope": "目前機構 · {name}",
   "organization.starterPack.scopeBadge": "機構設定 · 選用，隨時可移除",
   "organization.starterPack.searchLabel": "搜尋入門套件",
@@ -1488,7 +1614,8 @@ export default {
   "organization.trustedDomains.policy": "外部協作政策",
   "organization.trustedDomains.policyLead": "設定是否將外部共用、訪客邀請和外部訊息限制在受信任的網域。",
   "organization.trustedDomains.remove": "移除",
-  "organization.trustedDomains.removeLead": "啟用受信任網域限制時，系統會拒絕對此網域新增檔案共用、訪客邀請及外部訊息。現有授權和成員資格在撤銷前仍有效。",
+  "organization.trustedDomains.removeLead":
+    "啟用受信任網域限制時，系統會拒絕對此網域新增檔案共用、訪客邀請及外部訊息。現有授權和成員資格在撤銷前仍有效。",
   "organization.trustedDomains.removeTitle": "要從受信任的網域中移除 {domain} 嗎？",
   "organization.trustedDomains.saved": "已儲存。下次請求時生效。",
   "organization.trustedDomains.title": "受信任的網域",
@@ -1512,32 +1639,42 @@ export default {
   "organization.users.filterPendingActivation": "待啟用（{count, number}）",
   "organization.users.filterPendingShort": "顯示待啟用帳戶",
   "organization.users.handover": "待確認的交接職責",
-  "organization.users.handoverRequired": "請先為每個標記的群組指派另一位帳戶有效的擁有者。如需立即撤銷存取權，請停用該帳戶。",
+  "organization.users.handoverRequired":
+    "請先為每個標記的群組指派另一位帳戶有效的擁有者。如需立即撤銷存取權，請停用該帳戶。",
   "organization.users.hiddenBadge": "已隱藏",
   "organization.users.hideFromDirectory": "非管理員搜尋通訊錄時隱藏此人",
   "organization.users.invite": "邀請新使用者",
   "organization.users.inviteByLink": "改為建立可分享的連結，不傳送電子郵件",
-  "organization.users.inviteCopyMessageBody": "誠摯邀請您使用 {email} 加入 Open Workspace 上的「{organization}」。\n\n請開啟以下一次性連結設定您的帳戶：\n{link}",
+  "organization.users.inviteCopyMessageBody":
+    "誠摯邀請您使用 {email} 加入 Open Workspace 上的「{organization}」。\n\n請開啟以下一次性連結設定您的帳戶：\n{link}",
   "organization.users.inviteCreatedNotice": "已為 {email} 建立邀請。",
-  "organization.users.inviteLead": "使用此地址登入且經登入服務供應商驗證的人，將以您選擇的角色加入機構。邀請有效期為 30 天。",
-  "organization.users.inviteLinkLead": "請將這個連結傳送給受邀者。連結只能使用一次，用來建立對方的帳戶，之後不會再次顯示。",
-  "organization.users.inviteLinkRenewedLead": "已建立新的一次性邀請連結，舊連結已失效。請直接傳給受邀者，此連結不會再次顯示。",
+  "organization.users.inviteLead":
+    "使用此地址登入且經登入服務供應商驗證的人，將以您選擇的角色加入機構。邀請有效期為 30 天。",
+  "organization.users.inviteLinkLead":
+    "請將這個連結傳送給受邀者。連結只能使用一次，用來建立對方的帳戶，之後不會再次顯示。",
+  "organization.users.inviteLinkRenewedLead":
+    "已建立新的一次性邀請連結，舊連結已失效。請直接傳給受邀者，此連結不會再次顯示。",
   "organization.users.inviteLinkTitle": "分享這個邀請連結",
   "organization.users.inviteMailReady": "工作區郵件已就緒。系統會自動寄出含有一次性加入連結的邀請電子郵件。",
   "organization.users.inviteMailSetupHint": "設定工作區郵件即可自動寄送邀請。",
   "organization.users.inviteNoMailSso": "系統不會寄送電子郵件。受邀者使用公司的登入服務登入時，就會自動加入。",
-  "organization.users.inviteNoMailWarning": "尚未設定工作區郵件，系統不會寄送電子郵件。請勾選「改為建立可分享的連結」，或先設定郵件傳送服務。",
-  "organization.users.inviteOwnEmailLead": "以所選角色邀請此電子郵件地址，邀請有效期為 30 天。設定工作區郵件後，系統會自動寄出一次性加入連結。",
-  "organization.users.inviteOwnLinkLead": "建立有效期為 30 天的一次性連結。請直接分享給受邀者，讓對方設定姓名和密碼金鑰或密碼後加入。",
+  "organization.users.inviteNoMailWarning":
+    "尚未設定工作區郵件，系統不會寄送電子郵件。請勾選「改為建立可分享的連結」，或先設定郵件傳送服務。",
+  "organization.users.inviteOwnEmailLead":
+    "以所選角色邀請此電子郵件地址，邀請有效期為 30 天。設定工作區郵件後，系統會自動寄出一次性加入連結。",
+  "organization.users.inviteOwnLinkLead":
+    "建立有效期為 30 天的一次性連結。請直接分享給受邀者，讓對方設定姓名和密碼金鑰或密碼後加入。",
   "organization.users.inviteSentEmailNotice": "已寄送邀請電子郵件至 {email}。",
   "organization.users.issueBatchActivation": "發放啟用碼",
   "organization.users.lastOwner": "唯一仍在職的群組擁有者",
-  "organization.users.lead": "這裡列出機構成員。停用使用者後，對方無法在此工作，但會保留檔案。移除成員後，對方會失去成員資格和因此取得的所有存取權。",
+  "organization.users.lead":
+    "這裡列出機構成員。停用使用者後，對方無法在此工作，但會保留檔案。移除成員後，對方會失去成員資格和因此取得的所有存取權。",
   "organization.users.link": "連結",
   "organization.users.markDeparted": "標記為已離職",
   "organization.users.moreActions": "{name} 的更多操作",
   "organization.users.noneMatching": "沒有符合此篩選條件的使用者。",
-  "organization.users.offboardLead": "將此成員標記為已離職，結束其有效工作階段、撤銷個人代理程式的委派授權，並釋出授權席次。歷史記錄會保留其姓名和個人資料快照。",
+  "organization.users.offboardLead":
+    "將此成員標記為已離職，結束其有效工作階段、撤銷個人代理程式的委派授權，並釋出授權席次。歷史記錄會保留其姓名和個人資料快照。",
   "organization.users.offboardReason": "離職備註（選填）",
   "organization.users.offboardReasonPlaceholder": "例如：已離職、合約到期",
   "organization.users.offboardTitle": "要將 {name} 標記為已離職嗎？",
@@ -1548,7 +1685,8 @@ export default {
   "organization.users.reading": "讀音",
   "organization.users.readingLead": "輸入姓名的拼音、假名或羅馬字，方便別人依讀音或首字母搜尋。留空即可移除。",
   "organization.users.readingOf": "{name} 的讀音",
-  "organization.users.recoveryLead": "請將此連結直接交給對方。對方可用它登入一次，以新增通行金鑰或設定新密碼。連結不會再次顯示，使用情況會記入稽核記錄。",
+  "organization.users.recoveryLead":
+    "請將此連結直接交給對方。對方可用它登入一次，以新增通行金鑰或設定新密碼。連結不會再次顯示，使用情況會記入稽核記錄。",
   "organization.users.recoveryLink": "帳戶復原連結",
   "organization.users.recoveryTitle": "{name} 的帳戶復原連結",
   "organization.users.remove": "從機構移除",
@@ -1570,13 +1708,15 @@ export default {
   "organization.users.title": "使用者",
   "organization.users.transferChoose": "選擇成員",
   "organization.users.transferDrive": "雲端硬碟和文件：檔案、資料夾、網站、工作流程，以及對方單獨管理的共用雲端硬碟",
-  "organization.users.transferLead": "連結和共用設定維持不變，改由新擁有者共用。每個移交的檔案都會記入稽核記錄。已下載或列印的副本無法收回。",
+  "organization.users.transferLead":
+    "連結和共用設定維持不變，改由新擁有者共用。每個移交的檔案都會記入稽核記錄。已下載或列印的副本無法收回。",
   "organization.users.transferNotYours": "您的管理員角色無法移交檔案。如需交給他人，請在移除此人之前請機構管理員移交。",
   "organization.users.transferred": "已移轉 {files, number} 個檔案和 {drives, number} 個共用雲端硬碟。",
-  "organization.users.transferredMore": "另已移轉 {count, number} 個工作流程或其他項目。以原擁有者身分執行的工作流程已停用，須由新擁有者重新啟用。",
+  "organization.users.transferredMore":
+    "另已移轉 {count, number} 個工作流程或其他項目。以原擁有者身分執行的工作流程已停用，須由新擁有者重新啟用。",
   "organization.users.transferTitle": "移轉資料",
   "organization.users.transferTo": "移轉給",
   "organization.users.viewTabs": "通訊錄成員檢視方式",
   "organization.users.workspaceMail": "工作區郵件",
-  "organization.you": "您"
+  "organization.you": "您",
 };

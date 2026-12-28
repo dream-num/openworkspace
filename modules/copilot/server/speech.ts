@@ -1,7 +1,9 @@
+import { COPILOT_SPEECH_USE, spokenText } from "@open-workspace/copilot-contracts";
+import type { ReadAloudChoice, SpokenAnswer } from "@open-workspace/copilot-contracts";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { COPILOT_SPEECH_USE, spokenText, type ReadAloudChoice, type SpokenAnswer } from "@open-workspace/copilot-contracts";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import type { ModelService } from "@open-workspace/server-core/models";
 import type { Runs } from "./runs.ts";
@@ -26,9 +28,15 @@ export const READ_ALOUD = "copilot.readAloud";
 
 /** Off unless a person turns it on (VOI-022); an organization may set its own default and lock it either way. */
 export const readAloudSetting: ServerConfigDefinition = {
-  key: READ_ALOUD, version: 1, type: "boolean", default: false, scopes: ["organization", "user"], effect: "live",
+  key: READ_ALOUD,
+  version: 1,
+  type: "boolean",
+  default: false,
+  scopes: ["organization", "user"],
+  effect: "live",
   label: "Read Copilot's answers aloud",
-  description: "Whether each new answer of Copilot is read aloud to the person as it arrives, by the organization's speech model or by the device's own voice where engines on the device are allowed. Off unless a person turns it on for themselves; the button under an answer reads that one answer either way.",
+  description:
+    "Whether each new answer of Copilot is read aloud to the person as it arrives, by the organization's speech model or by the device's own voice where engines on the device are allowed. Off unless a person turns it on for themselves; the button under an answer reads that one answer either way.",
 };
 
 export interface ReadAloudParts {
@@ -53,27 +61,63 @@ export function createReadAloud({ runs, models, configuration }: ReadAloudParts)
     async choose(readAloud: boolean | null, context: ExecutionContext): Promise<ReadAloudChoice> {
       const at = person(context);
       const own = await configuration.stored(READ_ALOUD, "user", at);
-      await configuration.changeMany("user", at, [{ key: READ_ALOUD, ...(readAloud === null ? {} : { value: readAloud }), expectedVersion: own.version, actor: context.actor.id }], context);
+      await configuration.changeMany(
+        "user",
+        at,
+        [
+          {
+            key: READ_ALOUD,
+            ...(readAloud === null ? {} : { value: readAloud }),
+            expectedVersion: own.version,
+            actor: context.actor.id,
+          },
+        ],
+        context,
+      );
       return choice(context);
     },
 
     /** One of the caller's answers, read by the organization's speech model. */
     async speak(run: string, context: ExecutionContext, signal?: AbortSignal): Promise<SpokenAnswer> {
       const view = await runs.read(run, context);
-      if (view.state === "running" || view.state === "waiting") throw new WorkspaceError("conflict", "Copilot is still writing this answer. It can be read aloud once it has ended.");
+      if (view.state === "running" || view.state === "waiting")
+        throw new WorkspaceError(
+          "conflict",
+          "Copilot is still writing this answer. It can be read aloud once it has ended.",
+        );
       const text = spokenText(view.answer);
-      if (!text) throw new WorkspaceError("invalid_input", "This run has no answer a voice could read: it gave no text, or only code.");
-      const authorize = (view.sourceSelection || view.searchSources) && (async () => {
-        const current = await runs.read(run, context);
-        if (current.state !== "done" || current.answer !== view.answer) throw new WorkspaceError("forbidden", "The sources of this answer are no longer available.");
-      });
-      const spoken = await models.speak({ use: COPILOT_SPEECH_USE, text, priority: "interactive", ...(authorize && { authorize }), ...(signal ? { signal } : {}) }, context);
+      if (!text)
+        throw new WorkspaceError(
+          "invalid_input",
+          "This run has no answer a voice could read: it gave no text, or only code.",
+        );
+      const authorize =
+        (view.sourceSelection || view.searchSources) &&
+        (async () => {
+          const current = await runs.read(run, context);
+          if (current.state !== "done" || current.answer !== view.answer)
+            throw new WorkspaceError("forbidden", "The sources of this answer are no longer available.");
+        });
+      const spoken = await models.speak(
+        {
+          use: COPILOT_SPEECH_USE,
+          text,
+          priority: "interactive",
+          ...(authorize && { authorize }),
+          ...(signal ? { signal } : {}),
+        },
+        context,
+      );
       // The source conversation or file can become private while the speech model works.
       if (authorize) await authorize();
       else if (view.session.startsWith("mention-")) await runs.read(run, context);
       return {
-        run: view.id, audio: Buffer.from(spoken.bytes).toString("base64"), mediaType: spoken.mediaType, size: spoken.bytes.byteLength,
-        characters: spoken.characters, complete: spoken.complete,
+        run: view.id,
+        audio: Buffer.from(spoken.bytes).toString("base64"),
+        mediaType: spoken.mediaType,
+        size: spoken.bytes.byteLength,
+        characters: spoken.characters,
+        complete: spoken.complete,
       };
     },
   };

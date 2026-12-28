@@ -130,7 +130,8 @@ export interface DriveSources {
  * which the contracts cannot import: they depend on the core alone.
  */
 export const DRIVE_SOURCES: { readonly key: string; readonly description: string; readonly type?: DriveSources } = {
-  key: "drive.sources", description: "the outside sources of files Drive mounts, by connector",
+  key: "drive.sources",
+  description: "the outside sources of files Drive mounts, by connector",
 };
 
 /** The ids a provider may have. */

@@ -7,9 +7,15 @@ import { join } from "node:path";
 import { fetchNativeAsset } from "../apps/cli/src/native-download.ts";
 import { asset, engineFilename, engineRelease, engines, hostPlatform, platforms, root } from "./engines.mjs";
 
-const checksum = bytes => "sha256:" + createHash("sha256").update(bytes).digest("hex");
+const checksum = (bytes) => "sha256:" + createHash("sha256").update(bytes).digest("hex");
 
-export async function fetchEngines({ optional, env = process.env, fetcher = fetch, base = root, platform = hostPlatform() }) {
+export async function fetchEngines({
+  optional,
+  env = process.env,
+  fetcher = fetch,
+  base = root,
+  platform = hostPlatform(),
+}) {
   if (!platforms.includes(platform)) return;
   const offline = optional && (env.CI || env.npm_config_offline === "true");
   const cache = join(base, ".data/engines-cache");
@@ -18,7 +24,12 @@ export async function fetchEngines({ optional, env = process.env, fetcher = fetc
     if (engine.onDemand) continue;
     if (existsSync(join(base, engine.dir, engineFilename(engine, platform)))) continue;
     const require = createRequire(join(base, engine.dir, "package.json"));
-    try { require.resolve(engine.npmPrefix + "-" + platform + "/package.json"); continue; } catch { /* Try the release cache. */ }
+    try {
+      require.resolve(engine.npmPrefix + "-" + platform + "/package.json");
+      continue;
+    } catch {
+      /* Try the release cache. */
+    }
     const name = asset(engine, platform, base);
     const file = join(cache, name);
     const temporary = file + "." + randomUUID();
@@ -37,11 +48,13 @@ export async function fetchEngines({ optional, env = process.env, fetcher = fetc
       const timeoutMs = optional ? 15_000 : 60_000;
       if (!metadata) {
         const signal = AbortSignal.timeout(timeoutMs);
-        const release = await fetcher("https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + tag, { signal });
+        const release = await fetcher("https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + tag, {
+          signal,
+        });
         if (!release.ok) throw new Error("release unavailable");
         metadata = await release.json();
       }
-      const entry = metadata.assets.find(value => value.name === name);
+      const entry = metadata.assets.find((value) => value.name === name);
       if (!entry?.digest?.match(/^sha256:[0-9a-f]{64}$/)) throw new Error("matching verified binary unavailable");
       const response = await fetchNativeAsset(fetcher, entry.browser_download_url, timeoutMs);
       if (!response.ok) throw new Error("asset unavailable");

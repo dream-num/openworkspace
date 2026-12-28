@@ -94,11 +94,7 @@ function mergeRanges(
     group.sort(compareWithinGroup);
     for (const range of group) {
       const previous = result[result.length - 1];
-      if (
-        previous !== undefined &&
-        groupKey(previous) === groupKey(range) &&
-        canMerge(previous, range)
-      ) {
+      if (previous !== undefined && groupKey(previous) === groupKey(range) && canMerge(previous, range)) {
         result[result.length - 1] = merge(previous, range);
       } else {
         result.push(range);

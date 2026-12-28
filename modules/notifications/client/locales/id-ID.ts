@@ -13,10 +13,12 @@ export default {
   "notifications.admin.alertAcked": "Peringatan batas P0 dikonfirmasi.",
   "notifications.admin.capAlertsEmpty": "Belum ada peringatan pelampauan batas P0 yang tercatat.",
   "notifications.admin.capAlertsHeading": "Peringatan batas P0 terlampaui",
-  "notifications.admin.capAlertsLead": "Peringatan muncul setiap kali seseorang menerima item P0 melebihi batas harian agar administrator dapat memperketat kriteria P0.",
+  "notifications.admin.capAlertsLead":
+    "Peringatan muncul setiap kali seseorang menerima item P0 melebihi batas harian agar administrator dapat memperketat kriteria P0.",
   "notifications.admin.cardCollapseSeconds": "Waktu default penciutan kartu otomatis dalam detik (5–300)",
   "notifications.admin.cardsEnabled": "Tampilkan kartu di kanan bawah halaman",
-  "notifications.admin.cardsNote": "Jika dinonaktifkan, tidak ada yang melihat kartu. Semua tetap ada di lonceng dan ponsel.",
+  "notifications.admin.cardsNote":
+    "Jika dinonaktifkan, tidak ada yang melihat kartu. Semua tetap ada di lonceng dan ponsel.",
   "notifications.admin.channel": "Saluran pengiriman",
   "notifications.admin.colAction": "Tindakan",
   "notifications.admin.colAvgDecision": "Rata-rata waktu keputusan",
@@ -38,13 +40,17 @@ export default {
   "notifications.admin.diagnostics": "Periksa layanan push dan uji pengiriman",
   "notifications.admin.findKind": "Filter jenis notifikasi",
   "notifications.admin.invalidRange": "Masukkan bilangan bulat antara {min} dan {max}.",
-  "notifications.admin.mentionDelayNote": "Waktu urungkan pengiriman di Gmail adalah 5 detik secara default dan maksimal 30 detik.",
-  "notifications.admin.mentionDelaySeconds": "Jeda notifikasi sebutan dalam detik (0–{most}, 0 untuk langsung memberi tahu)",
+  "notifications.admin.mentionDelayNote":
+    "Waktu urungkan pengiriman di Gmail adalah 5 detik secara default dan maksimal 30 detik.",
+  "notifications.admin.mentionDelaySeconds":
+    "Jeda notifikasi sebutan dalam detik (0–{most}, 0 untuk langsung memberi tahu)",
   "notifications.admin.mentionsHeading": "Sebutan dan kartu",
-  "notifications.admin.mentionsLead": "Sebutan diberitahukan setelah jeda agar pengirim dapat membatalkannya. Sesudahnya, sebutan muncul di lonceng dan juga sebagai kartu jika kartu diaktifkan.",
+  "notifications.admin.mentionsLead":
+    "Sebutan diberitahukan setelah jeda agar pengirim dapat membatalkannya. Sesudahnya, sebutan muncul di lonceng dan juga sebagai kartu jika kartu diaktifkan.",
   "notifications.admin.metricsEmpty": "Belum ada metrik peringatan agregat yang tercatat.",
   "notifications.admin.metricsHeading": "Metrik peringatan agregat",
-  "notifications.admin.metricsLead": "Hanya angka agregat menurut departemen dan jenis selama 30 hari terakhir. Kelompok di bawah ukuran minimum ({min}) selalu disembunyikan.",
+  "notifications.admin.metricsLead":
+    "Hanya angka agregat menurut departemen dan jenis selama 30 hari terakhir. Kelompok di bawah ukuran minimum ({min}) selalu disembunyikan.",
   "notifications.admin.notifications.push.name": "Push seluler",
   "notifications.admin.notifications.settings.name": "Notifikasi",
   "notifications.admin.orgUnassigned": "Seluruh organisasi",
@@ -54,23 +60,28 @@ export default {
   "notifications.admin.p0DailyCap": "Batas gangguan P0 harian (1–50)",
   "notifications.admin.p0EscalationMinutes": "Interval eskalasi P0 dalam menit (1–240)",
   "notifications.admin.policyHeading": "Kebijakan peringatan",
-  "notifications.admin.policyLead": "Atur batas gangguan P0 harian, waktu eskalasi, dan setelan default penciutan kartu. Bila perlu, ganti prioritas per jenis.",
+  "notifications.admin.policyLead":
+    "Atur batas gangguan P0 harian, waktu eskalasi, dan setelan default penciutan kartu. Bila perlu, ganti prioritas per jenis.",
   "notifications.admin.policySaved": "Kebijakan peringatan disimpan.",
   "notifications.admin.retry": "Coba lagi",
   "notifications.admin.runSweep": "Jalankan pemeriksaan eskalasi",
   "notifications.admin.save": "Simpan",
   "notifications.admin.suppressedCohort": "Kurang dari {count} orang",
-  "notifications.admin.sweepDone": "Pemeriksaan selesai. Dikirim ulang: {repushed}, dieskalasikan: {escalated}, diaktifkan kembali: {woken}, kedaluwarsa: {expired}.",
+  "notifications.admin.sweepDone":
+    "Pemeriksaan selesai. Dikirim ulang: {repushed}, dieskalasikan: {escalated}, diaktifkan kembali: {woken}, kedaluwarsa: {expired}.",
   "notifications.admin.tabs.alerts": "Peringatan batas",
   "notifications.admin.tabs.alertsHelp": "Tinjau batas harian yang dicapai anggota, lalu konfirmasi peringatannya.",
   "notifications.admin.tabs.attention": "Prioritas",
-  "notifications.admin.tabs.attentionHelp": "Tetapkan batas gangguan harian dan aturan eskalasi untuk setiap jenis notifikasi.",
+  "notifications.admin.tabs.attentionHelp":
+    "Tetapkan batas gangguan harian dan aturan eskalasi untuk setiap jenis notifikasi.",
   "notifications.admin.tabs.general": "Pengiriman",
   "notifications.admin.tabs.generalHelp": "Pilih cara penyampaian sebutan, kartu perhatian, dan email notifikasi.",
   "notifications.admin.tabs.metrics": "Metrik",
-  "notifications.admin.tabs.metricsHelp": "Lihat cara organisasi menangani notifikasi dan seberapa cepat orang merespons.",
+  "notifications.admin.tabs.metricsHelp":
+    "Lihat cara organisasi menangani notifikasi dan seberapa cepat orang merespons.",
   "notifications.admin.tabs.push": "Push seluler",
-  "notifications.admin.tabs.pushHelp": "Push memerlukan aplikasi terinstal dan perangkat terdaftar. Siapkan hanya layanan pengiriman yang digunakan aplikasi Anda.",
+  "notifications.admin.tabs.pushHelp":
+    "Push memerlukan aplikasi terinstal dan perangkat terdaftar. Siapkan hanya layanan pengiriman yang digunakan aplikasi Anda.",
   "notifications.admin.title": "Notifikasi dan peringatan",
   "notifications.admin.unacknowledged": "Belum dikonfirmasi",
   "notifications.admin.useDefault": "Default modul",
@@ -80,7 +91,8 @@ export default {
   "notifications.apps.app": "Aplikasi",
   "notifications.apps.inApp": "Di daftar",
   "notifications.apps.inAppFor": "{app}: di daftar",
-  "notifications.apps.note": "Aplikasi yang dinonaktifkan di daftar tidak mengirim notifikasi ke sini maupun ke ponsel Anda.",
+  "notifications.apps.note":
+    "Aplikasi yang dinonaktifkan di daftar tidak mengirim notifikasi ke sini maupun ke ponsel Anda.",
   "notifications.apps.push": "Di ponsel saya",
   "notifications.apps.pushFor": "{app}: di ponsel saya",
   "notifications.apps.pushNeedsList": "Aktifkan aplikasi di daftar terlebih dahulu.",
@@ -91,26 +103,32 @@ export default {
   "notifications.attention.addDigestTimeLabel": "Tambahkan waktu ringkasan",
   "notifications.attention.allKinds": "Semua jenis",
   "notifications.attention.allowP0OutsideHours": "Izinkan gangguan P0 di luar jam kerja",
-  "notifications.attention.allowP0OutsideHoursHint": "Nonaktif secara default. Aktifkan agar item P0 mendesak dapat mengganggu Anda di luar jam kerja kalender.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "Nonaktif secara default. Aktifkan agar item P0 mendesak dapat mengganggu Anda di luar jam kerja kalender.",
   "notifications.attention.buildDigest": "Buat ringkasan",
   "notifications.attention.cannotUndo": "Tidak dapat diurungkan setelah dikonfirmasi.",
   "notifications.attention.cardCollapseSeconds": "Waktu tunggu penciutan kartu otomatis (detik)",
-  "notifications.attention.cardCollapseSecondsHint": "Kartu P1/P2 yang tidak disentuh akan diciutkan ke ikon lonceng setelah waktu ini (5–300 detik). P0 tidak pernah diciutkan otomatis.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Kartu P1/P2 yang tidak disentuh akan diciutkan ke ikon lonceng setelah waktu ini (5–300 detik). P0 tidak pernah diciutkan otomatis.",
   "notifications.attention.contentTriggered": "Dipicu konten",
   "notifications.attention.delegateClear": "Hapus delegasi",
   "notifications.attention.delegateCurrent": "Delegasi saat ini: {name}",
   "notifications.attention.delegateHeading": "Delegasi saat absen dan eskalasi",
-  "notifications.attention.delegateHint": "Rekan yang menerima item P0 yang dieskalasikan atau peringatan selama Anda tidak di kantor.",
+  "notifications.attention.delegateHint":
+    "Rekan yang menerima item P0 yang dieskalasikan atau peringatan selama Anda tidak di kantor.",
   "notifications.attention.delegatePickerLabel": "Pilih delegasi peringatan",
   "notifications.attention.delegatePlaceholder": "Cari rekan kerja…",
   "notifications.attention.desktopKinds": "Jenis notifikasi desktop tambahan",
-  "notifications.attention.desktopKindsHint": "Item P0 otomatis memunculkan notifikasi desktop. Pilih jenis lain yang juga ingin Anda lihat di desktop.",
+  "notifications.attention.desktopKindsHint":
+    "Item P0 otomatis memunculkan notifikasi desktop. Pilih jenis lain yang juga ingin Anda lihat di desktop.",
   "notifications.attention.digestCreated": "Ringkasan dibuat dengan {count} item.",
   "notifications.attention.digestEmpty": "Tidak ada informasi atau item yang diciutkan yang menunggu untuk dirangkum.",
   "notifications.attention.digestMail": "Kirim ringkasan lewat email",
-  "notifications.attention.digestMailHint": "Terima juga ringkasan terjadwal untuk item P3 dan item yang diciutkan melalui email.",
+  "notifications.attention.digestMailHint":
+    "Terima juga ringkasan terjadwal untuk item P3 dan item yang diciutkan melalui email.",
   "notifications.attention.digestTimes": "Jadwal ringkasan",
-  "notifications.attention.digestTimesHint": "Waktu setempat saat item P3 dan item yang diciutkan digabungkan dalam ringkasan.",
+  "notifications.attention.digestTimesHint":
+    "Waktu setempat saat item P3 dan item yang diciutkan digabungkan dalam ringkasan.",
   "notifications.attention.dismiss": "Abaikan",
   "notifications.attention.externalContent": "Konten eksternal",
   "notifications.attention.factsCellsDeleted": "Sel dihapus: {count}",
@@ -168,10 +186,14 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet": "{count, plural, other {Semua (#) hanya masuk ke daftar}}",
-  "notifications.desk.day.app": "{app}: {count, plural, other {# mengganggu Anda}}, {quiet, plural, other {# hanya masuk ke daftar}}. Buka notifikasinya",
-  "notifications.desk.day.chart": "Hari ini per jam: {total, plural, other {# notifikasi}}, {count, plural, other {# mengganggu Anda}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, other {# mengganggu Anda}}, {quiet, plural, other {# hanya masuk ke daftar}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Tidak ada yang mengganggu Anda hari ini} other {Mengganggu Anda # kali}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, other {# mengganggu Anda}}, {quiet, plural, other {# hanya masuk ke daftar}}. Buka notifikasinya",
+  "notifications.desk.day.chart":
+    "Hari ini per jam: {total, plural, other {# notifikasi}}, {count, plural, other {# mengganggu Anda}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, other {# mengganggu Anda}}, {quiet, plural, other {# hanya masuk ke daftar}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Tidak ada yang mengganggu Anda hari ini} other {Mengganggu Anda # kali}}",
   "notifications.desk.day.listOnly": "Hanya daftar",
   "notifications.desk.day.loud": "Mengganggu Anda",
   "notifications.desk.day.means": "Ditampilkan sebagai kartu atau dikirim ke ponsel Anda",
@@ -180,8 +202,10 @@ export default {
   "notifications.desk.day.requests": "Permintaan",
   "notifications.desk.day.silence": "Kirim ke daftar saja",
   "notifications.desk.day.silenced": "{kind} kini hanya masuk ke daftar",
-  "notifications.desk.day.suggest": "{kind} mengganggu Anda {count, plural, other {# kali}}, dan {ignored} di antaranya Anda biarkan",
-  "notifications.desk.day.suggestAll": "{kind} mengganggu Anda {count, plural, other {# kali}}, dan semuanya Anda biarkan",
+  "notifications.desk.day.suggest":
+    "{kind} mengganggu Anda {count, plural, other {# kali}}, dan {ignored} di antaranya Anda biarkan",
+  "notifications.desk.day.suggestAll":
+    "{kind} mengganggu Anda {count, plural, other {# kali}}, dan semuanya Anda biarkan",
   "notifications.desk.day.times": "{count, plural, other {gangguan}}",
   "notifications.desk.day.total": "{count, plural, other {# notifikasi}} hari ini",
   "notifications.desk.decided": "{action}: {title}",
@@ -214,7 +238,8 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Kirim penawaran harga ke Globex sekarang?",
   "notifications.desk.sample.quoteLabel": "Total penawaran harga",
-  "notifications.desk.sample.quoteText": "Agen Anda menyarankan mengirim versi 3. Penawaran akan keluar dari perusahaan dan tidak bisa ditarik kembali.",
+  "notifications.desk.sample.quoteText":
+    "Agen Anda menyarankan mengirim versi 3. Penawaran akan keluar dari perusahaan dan tidak bisa ditarik kembali.",
   "notifications.desk.sample.sales": "Penjualan",
   "notifications.desk.sample.send": "Ya, kirim",
   "notifications.desk.sample.use": "Pakai",
@@ -222,13 +247,16 @@ export default {
   "notifications.desk.snoozed": "Muncul lagi {when}",
   "notifications.desk.waiting": "{count, plural, other {# keputusan menunggu Anda}}",
   "notifications.desktop.ask": "Browser akan meminta izin agar situs ini dapat menampilkan notifikasi.",
-  "notifications.desktop.blocked": "Browser ini memblokir notifikasi dari situs ini. Izinkan dahulu di setelan situs pada browser.",
+  "notifications.desktop.blocked":
+    "Browser ini memblokir notifikasi dari situs ini. Izinkan dahulu di setelan situs pada browser.",
   "notifications.desktop.label": "Tampilkan notifikasi di desktop",
-  "notifications.desktop.note": "Browser ini menampilkan setiap notifikasi baru selama ruang kerja terbuka di dalamnya.",
+  "notifications.desktop.note":
+    "Browser ini menampilkan setiap notifikasi baru selama ruang kerja terbuka di dalamnya.",
   "notifications.desktop.title": "Notifikasi desktop",
   "notifications.desktop.unsupported": "Browser ini tidak dapat menampilkan notifikasi desktop.",
   "notifications.devices.none": "Tidak ada ponsel terdaftar.",
-  "notifications.devices.note": "Aplikasi seluler mendaftarkan ponsel saat Anda masuk. Ponsel yang dihapus tidak akan menerima apa pun hingga aplikasi mendaftarkannya lagi.",
+  "notifications.devices.note":
+    "Aplikasi seluler mendaftarkan ponsel saat Anda masuk. Ponsel yang dihapus tidak akan menerima apa pun hingga aplikasi mendaftarkannya lagi.",
   "notifications.devices.remove": "Hapus",
   "notifications.devices.removeNamed": "Hapus {name}",
   "notifications.devices.revoked.grant": "aplikasinya tidak lagi memiliki akses ke akun Anda",
@@ -241,7 +269,8 @@ export default {
   "notifications.dismissed": "Notifikasi diabaikan",
   "notifications.feedError": "Tidak dapat memuat notifikasi.",
   "notifications.files.none": "Belum ada file yang menggunakan setelan notifikasi khusus.",
-  "notifications.files.note": "Dokumen, spreadsheet, dan file lain dengan notifikasi komentar atau pengeditan yang Anda sesuaikan.",
+  "notifications.files.note":
+    "Dokumen, spreadsheet, dan file lain dengan notifikasi komentar atau pengeditan yang Anda sesuaikan.",
   "notifications.files.reset": "Reset ke default",
   "notifications.files.resetDone": "Setelan notifikasi file direset ke default.",
   "notifications.files.summary": "Komentar: {comments} · Edit: {edits}",
@@ -270,8 +299,10 @@ export default {
   "notifications.push.gateway.unavailable": "Gateway sibuk atau tidak dapat dijangkau. Coba lagi.",
   "notifications.push.gatewayCheck": "Periksa gateway panggilan",
   "notifications.push.gatewayMissing": "Panggilan pabrikan aktif, tetapi URL gateway atau token Bearer belum tersedia.",
-  "notifications.push.gatewayOff": "Panggilan pabrikan menggunakan push biasa. Aktifkan gateway khusus untuk saluran panggilan bawaan yang disetujui.",
-  "notifications.push.gatewayOn": "Panggilan pabrikan menggunakan gateway khusus. Verifikasi saluran panggilan bawaan di tiap ponsel.",
+  "notifications.push.gatewayOff":
+    "Panggilan pabrikan menggunakan push biasa. Aktifkan gateway khusus untuk saluran panggilan bawaan yang disetujui.",
+  "notifications.push.gatewayOn":
+    "Panggilan pabrikan menggunakan gateway khusus. Verifikasi saluran panggilan bawaan di tiap ponsel.",
   "notifications.push.less": "Sembunyikan layanan yang tidak digunakan",
   "notifications.push.missing": "Belum lengkap",
   "notifications.push.more": "Tampilkan layanan Android lainnya",
@@ -283,10 +314,12 @@ export default {
   "notifications.push.receipt.gone": "Pendaftaran perangkat kedaluwarsa",
   "notifications.push.receipt.pending": "Menunggu konfirmasi penyedia",
   "notifications.push.refresh": "Muat ulang hasil",
-  "notifications.push.statusNote": "Status kredensial menunjukkan penyedia yang sudah memiliki semua setelan wajib. Kirim uji coba untuk memeriksa koneksi.",
+  "notifications.push.statusNote":
+    "Status kredensial menunjukkan penyedia yang sudah memiliki semua setelan wajib. Kirim uji coba untuk memeriksa koneksi.",
   "notifications.push.testHeading": "Uji pengiriman ke ponsel Anda",
   "notifications.push.testNotCreated": "Aktifkan notifikasi uji dalam aplikasi di setelan notifikasi, lalu coba lagi.",
-  "notifications.push.testNote": "Proses latar belakang mencatat respons setiap penyedia. Pastikan notifikasi diterima dan periksa perilaku panggilan masuk di ponsel.",
+  "notifications.push.testNote":
+    "Proses latar belakang mencatat respons setiap penyedia. Pastikan notifikasi diterima dan periksa perilaku panggilan masuk di ponsel.",
   "notifications.push.title": "Push seluler",
   "notifications.restore": "Pulihkan",
   "notifications.restoreFailed": "Tidak dapat memulihkan notifikasi. Periksa bagian Diabaikan dan coba lagi.",
@@ -308,8 +341,10 @@ export default {
   "notifications.title": "Notifikasi",
   "notifications.unread": "Belum dibaca",
   "notifications.unreadOnly": "Belum dibaca",
-  "notifications.widget.decisions.description": "Hal yang menunggu keputusan Anda: angka penentunya, pertanyaannya, dan tombol untuk memutuskannya di sini.",
+  "notifications.widget.decisions.description":
+    "Hal yang menunggu keputusan Anda: angka penentunya, pertanyaannya, dan tombol untuk memutuskannya di sini.",
   "notifications.widget.decisions.label": "Keputusan",
-  "notifications.widget.statistics.description": "Seberapa sering notifikasi mengganggu Anda hari ini, per jam dan per aplikasi, serta satu saran agar lebih tenang.",
-  "notifications.widget.statistics.label": "Statistik notifikasi"
+  "notifications.widget.statistics.description":
+    "Seberapa sering notifikasi mengganggu Anda hari ini, per jam dan per aplikasi, serta satu saran agar lebih tenang.",
+  "notifications.widget.statistics.label": "Statistik notifikasi",
 };

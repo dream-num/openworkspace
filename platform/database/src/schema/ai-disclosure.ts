@@ -1,13 +1,13 @@
-import {
-  normalizeStyles,
-  type AiContentKind,
-  type AiDisclosurePolicy,
-  type AiDisclosureRecord,
-  type AiDisclosureStyleConfig,
-  type AiDisclosureUserPreferences,
-  type AiProvenanceStandard,
-  type AiSourceOrigin,
-  type AiTextMark,
+import { normalizeStyles } from "@open-workspace/core/ai-disclosure";
+import type {
+  AiContentKind,
+  AiDisclosurePolicy,
+  AiDisclosureRecord,
+  AiDisclosureStyleConfig,
+  AiDisclosureUserPreferences,
+  AiProvenanceStandard,
+  AiSourceOrigin,
+  AiTextMark,
 } from "@open-workspace/core/ai-disclosure";
 import type { Migration } from "./migration.ts";
 
@@ -156,7 +156,11 @@ export interface AiTextMarkRow {
 
 function parseJson<T>(raw: string | null | undefined, fallback: T): T {
   if (!raw) return fallback;
-  try { return JSON.parse(raw) as T; } catch { return fallback; }
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
 }
 
 export function aiDisclosurePolicyFromRow(row: AiDisclosurePolicyRow): AiDisclosurePolicy {
@@ -200,7 +204,9 @@ export function aiDisclosureUserPrefsValues(prefs: AiDisclosureUserPreferences):
 }
 
 export function aiDisclosureRecordFromRow(row: AiDisclosureRecordRow): AiDisclosureRecord {
-  const details = row.details_json ? parseJson<Record<string, unknown> | undefined>(row.details_json, undefined) : undefined;
+  const details = row.details_json
+    ? parseJson<Record<string, unknown> | undefined>(row.details_json, undefined)
+    : undefined;
   return {
     id: row.id,
     workspace: row.workspace_id,
@@ -252,7 +258,11 @@ export function aiTextMarkFromRow(row: AiTextMarkRow): AiTextMark {
   };
 }
 
-export function aiTextMarkValues(workspace: string, mark: AiTextMark, timestamps: { createdAt: number; updatedAt: number }): unknown[] {
+export function aiTextMarkValues(
+  workspace: string,
+  mark: AiTextMark,
+  timestamps: { createdAt: number; updatedAt: number },
+): unknown[] {
   return [
     workspace,
     mark.id,

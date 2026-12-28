@@ -1,17 +1,33 @@
-import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
+import { expect, test } from "@playwright/test";
 import { knowledgePdf } from "../apps/api/src/knowledge-pdf.testing";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { cell, saved, menu, editorMenu, downloadSnapshot, startEmpty, openDriveDocument, importAndOpen, confirmEditCopy } from "./support/workspace";
+import {
+  cell,
+  saved,
+  menu,
+  editorMenu,
+  downloadSnapshot,
+  startEmpty,
+  openDriveDocument,
+  importAndOpen,
+  confirmEditCopy,
+} from "./support/workspace";
 
 // Office files in and out, through the workspace server.
 test.beforeEach(startEmpty);
 
-test("product homes offer just the formats their editor imports and leave cancelled choices on the device", async ({ page, request }) => {
+test("product homes offer just the formats their editor imports and leave cancelled choices on the device", async ({
+  page,
+  request,
+}) => {
   for (const [kind, [accept, label]] of Object.entries({
-    doc: [".docx,.doc", "document"], smartdoc: [".docx,.doc", "smart doc"],
-    sheet: [".xlsx,.xls,.csv,.tsv", "spreadsheet"], base: [".xlsx,.xls,.csv,.tsv", "smart table"],
-    slide: [".pptx,.ppt", "presentation"], pdf: [".pdf", "PDF"],
+    doc: [".docx,.doc", "document"],
+    smartdoc: [".docx,.doc", "smart doc"],
+    sheet: [".xlsx,.xls,.csv,.tsv", "spreadsheet"],
+    base: [".xlsx,.xls,.csv,.tsv", "smart table"],
+    slide: [".pptx,.ppt", "presentation"],
+    pdf: [".pdf", "PDF"],
   })) {
     await page.goto("/#/" + kind);
     await page.getByRole("button", { name: "Import", exact: true }).click();
@@ -23,7 +39,11 @@ test("product homes offer just the formats their editor imports and leave cancel
     await device.setInputFiles({ name: "cancelled.txt", mimeType: "application/pdf", buffer: Buffer.from("test") });
     await expect(confirm).toBeDisabled();
     await expect(dialog.getByText(/Choose one file in a supported format/)).toBeVisible();
-    await device.setInputFiles({ name: "cancelled" + accept.split(",")[0].toUpperCase(), mimeType: "", buffer: Buffer.from("test") });
+    await device.setInputFiles({
+      name: "cancelled" + accept.split(",")[0].toUpperCase(),
+      mimeType: "",
+      buffer: Buffer.from("test"),
+    });
     await expect(confirm).toBeEnabled();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -35,7 +55,10 @@ test("product homes offer just the formats their editor imports and leave cancel
   expect(files.some((file: { name: string }) => file.name.startsWith("cancelled"))).toBe(false);
 });
 
-test("Sheets imports an existing compatible Drive upload from list view without changing the original", async ({ page, request }) => {
+test("Sheets imports an existing compatible Drive upload from list view without changing the original", async ({
+  page,
+  request,
+}) => {
   await page.goto("/#/files");
   await page.getByLabel("File upload").setInputFiles([
     { name: "items.CSV", mimeType: "text/csv", buffer: Buffer.from("Item,Count\nCards,42\n") },
@@ -50,13 +73,18 @@ test("Sheets imports an existing compatible Drive upload from list view without 
   await expect(dialog.getByRole("option", { name: /items.txt/ })).toHaveCount(0);
   await dialog.getByRole("option", { name: /items.CSV/ }).press("Enter");
   await dialog.getByRole("button", { name: "Import as new spreadsheet" }).click();
-  await expect(page.getByRole("status").getByRole("button", { name: "Open in new tab" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("status").getByRole("button", { name: "Open in new tab" })).toBeVisible({
+    timeout: 30_000,
+  });
   await expect(page).toHaveURL(/#\/sheet$/);
   await expect(page.getByRole("link", { name: /^Open / }).first()).toHaveAccessibleName("Open items");
   const files = await (await request.get("/workspace-api/files")).json();
-  expect(files.filter((file: { name: string }) => file.name.startsWith("items"))).toEqual(expect.arrayContaining([
-    expect.objectContaining({ name: "items.CSV", kind: "upload" }), expect.objectContaining({ name: "items", kind: "sheet" }),
-  ]));
+  expect(files.filter((file: { name: string }) => file.name.startsWith("items"))).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ name: "items.CSV", kind: "upload" }),
+      expect.objectContaining({ name: "items", kind: "sheet" }),
+    ]),
+  );
 });
 
 test("a resized editor retains the selected import and the link to the result", async ({ page }) => {
@@ -68,7 +96,9 @@ test("a resized editor retains the selected import and the link to the result", 
   await menu(page, "File", "Import");
   const dialog = page.getByRole("dialog", { name: "Import into Sheets" });
   await dialog.locator('input[type="file"]').setInputFiles({
-    name: "Counts.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Count\nCards,42\n"),
+    name: "Counts.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Item,Count\nCards,42\n"),
   });
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("html")).toHaveAttribute("data-form-factor", "mobile");
@@ -80,7 +110,10 @@ test("a resized editor retains the selected import and the link to the result", 
   await expect(page).toHaveURL(original);
 });
 
-test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a failed upload", async ({ page, request }) => {
+test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a failed upload", async ({
+  page,
+  request,
+}) => {
   await setLanguage(request, "zh-CN");
   try {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -95,12 +128,20 @@ test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a fa
     await device.setInputFiles({ name: "Broken.pdf", mimeType: "application/pdf", buffer: Buffer.from("invalid PDF") });
     await confirm.click();
     await expect(dialog.getByRole("alert")).toHaveText("无法导入此文件。请检查文件格式，并确认工作区服务正在运行。");
-    await device.setInputFiles({ name: "Contract.PDF", mimeType: "application/pdf", buffer: Buffer.from(knowledgePdf()) });
+    await device.setInputFiles({
+      name: "Contract.PDF",
+      mimeType: "application/pdf",
+      buffer: Buffer.from(knowledgePdf()),
+    });
     const upload = Promise.withResolvers<void>();
-    await page.route("**/workspace-api/files/*/bytes", async route => {
-      await upload.promise;
-      await route.abort();
-    }, { times: 1 });
+    await page.route(
+      "**/workspace-api/files/*/bytes",
+      async (route) => {
+        await upload.promise;
+        await route.abort();
+      },
+      { times: 1 },
+    );
     try {
       await confirm.click();
       await expect(confirm).toHaveAttribute("aria-busy", "true");
@@ -110,11 +151,15 @@ test("PDF import on a narrow Chinese home rejects a spreadsheet and retries a fa
     }
     await expect(dialog.getByRole("alert")).toHaveText("无法连接到服务器。请检查网络连接，然后重试。");
     await confirm.click();
-    await expect(page.getByRole("status").getByRole("button", { name: "在新标签页中打开" })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("status").getByRole("button", { name: "在新标签页中打开" })).toBeVisible({
+      timeout: 30_000,
+    });
     await expect(page).toHaveURL(/#\/pdf$/);
     const files = await (await request.get("/workspace-api/files")).json();
     expect(files.some((file: { name: string }) => file.name === "Broken")).toBe(false);
-    expect(files.filter((file: { name: string }) => file.name === "Contract")).toEqual([expect.objectContaining({ kind: "pdf" })]);
+    expect(files.filter((file: { name: string }) => file.name === "Contract")).toEqual([
+      expect.objectContaining({ kind: "pdf" }),
+    ]);
   } finally {
     await resetPreferences({ request });
   }
@@ -125,7 +170,9 @@ test("opens an uploaded file with an editor and exports a board as PowerPoint", 
   expect(status.ok).toBe(true);
   await page.goto("/#/files");
   await page.getByLabel("File upload").setInputFiles({
-    name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Quantity\nPens,82\nCards,42\n"),
+    name: "stock.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Item,Quantity\nPens,82\nCards,42\n"),
   });
   // The upload stays as it is; editing creates a collaborative copy converted on the server.
   await cell(page, "stock.csv").dblclick();
@@ -188,7 +235,9 @@ test("imports and exports Office files through the workspace server", async ({ p
   await saved(page);
 
   const editor = await importAndOpen(page, {
-    name: "stock.csv", mimeType: "text/csv", buffer: Buffer.from("Item,Quantity\nPens,82\nCards,42\n"),
+    name: "stock.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from("Item,Quantity\nPens,82\nCards,42\n"),
   });
   await expect(page.getByLabel("File name")).toHaveValue("Untitled spreadsheet");
   await expect(editor.getByLabel("File name")).toHaveValue("stock");
@@ -210,7 +259,9 @@ test("imports and exports Office files through the workspace server", async ({ p
   await expect(editor.getByRole("alert")).toHaveCount(0);
 });
 
-test("imports an Excel workbook with a chart and displays the chart in preview, copy-and-edit, and File › Import", async ({ page }, info) => {
+test("imports an Excel workbook with a chart and displays the chart in preview, copy-and-edit, and File › Import", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const warnings: string[] = [];
   page.context().on("console", (msg) => {
@@ -222,7 +273,9 @@ test("imports an Excel workbook with a chart and displays the chart in preview, 
   await page.goto("/#/files");
   await page.getByLabel("File upload").setInputFiles("tests/fixtures/sales-chart.xlsx");
   await cell(page, "sales-chart.xlsx").dblclick();
-  await expect(page.locator('.dv-office-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.dv-office-host canvas[id^="univer-sheet-main-canvas_"]')).toBeVisible({
+    timeout: 30_000,
+  });
   await page.waitForTimeout(1500);
   expect(warnings).toEqual([]);
   await info.attach("xlsx-chart-preview", { body: await page.screenshot(), contentType: "image/png" });
@@ -258,8 +311,14 @@ test("imports an Excel workbook with a chart and displays the chart in preview, 
   expect(importedId).not.toBe(copyId);
   const importedSnap = await downloadSnapshot(editor);
   const importedSheetId = importedSnap.data.sheetOrder[0];
-  const importedDrawings = JSON.parse(importedSnap.data.resources.find((r: { name: string }) => r.name === "SHEET_DRAWING_PLUGIN").data)[importedSheetId]?.data ?? {};
-  const importedCharts = JSON.parse(importedSnap.data.resources.find((r: { name: string }) => r.name === "SHEET_CHART_PLUGIN").data)[importedSheetId] ?? [];
+  const importedDrawings =
+    JSON.parse(importedSnap.data.resources.find((r: { name: string }) => r.name === "SHEET_DRAWING_PLUGIN").data)[
+      importedSheetId
+    ]?.data ?? {};
+  const importedCharts =
+    JSON.parse(importedSnap.data.resources.find((r: { name: string }) => r.name === "SHEET_CHART_PLUGIN").data)[
+      importedSheetId
+    ] ?? [];
   expect(Object.keys(importedDrawings).length).toBeGreaterThan(0);
   expect(importedCharts.length).toBeGreaterThan(0);
   for (const drawing of Object.values(importedDrawings) as { unitId?: string }[]) {

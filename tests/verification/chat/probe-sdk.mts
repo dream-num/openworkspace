@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
 import { randomBytes } from "node:crypto";
 import { setTimeout as pause } from "node:timers/promises";
-import { createClient, EventStatus, EventType, PendingEventOrdering, ReceiptType, RelationType, SyncState } from "matrix-js-sdk";
 import loglevel from "loglevel";
+import {
+  createClient,
+  EventStatus,
+  EventType,
+  PendingEventOrdering,
+  ReceiptType,
+  RelationType,
+  SyncState,
+} from "matrix-js-sdk";
 import { logger } from "matrix-js-sdk/lib/logger.js";
 import { base as baseUrl, fixtureCredential } from "./http.mts";
 
@@ -11,7 +19,13 @@ logger.setLevel("silent");
 const fixtures = randomBytes(5).toString("hex");
 const password = randomBytes(16).toString("hex");
 const accounts = { alice: "m1sdkalice" + fixtures, bob: "m1sdkbob" + fixtures };
-const startup = { threadSupport: true, disablePresence: true, pollTimeout: 2000, initialSyncLimit: 100, pendingEventOrdering: PendingEventOrdering.Detached };
+const startup = {
+  threadSupport: true,
+  disablePresence: true,
+  pollTimeout: 2000,
+  initialSyncLimit: 100,
+  pendingEventOrdering: PendingEventOrdering.Detached,
+};
 const clients = [];
 const failures = [];
 const message = (body, content = {}) => ({ msgtype: "m.text", body, ...content });
@@ -54,7 +68,16 @@ async function register(username) {
 
 function connect(auth, fetchFn) {
   assert.ok(auth.access_token);
-  const quiet = { trace() {}, debug() {}, info() {}, warn() {}, error() {}, getChild() { return this; } };
+  const quiet = {
+    trace() {},
+    debug() {},
+    info() {},
+    warn() {},
+    error() {},
+    getChild() {
+      return this;
+    },
+  };
   const client = createClient({
     baseUrl,
     userId: auth.user_id,
@@ -113,7 +136,12 @@ try {
   });
   await until("real SDK invite", () => bob.getRoom(roomId)?.getMyMembership() === "invite");
   await bob.joinRoom(roomId);
-  await until("SDK room join on both devices", () => alice.getRoom(roomId)?.getMember(bobAuth.user_id)?.membership === "join" && bob.getRoom(roomId)?.getMyMembership() === "join");
+  await until(
+    "SDK room join on both devices",
+    () =>
+      alice.getRoom(roomId)?.getMember(bobAuth.user_id)?.membership === "join" &&
+      bob.getRoom(roomId)?.getMyMembership() === "join",
+  );
 
   const room = (client) => client.getRoom(roomId);
   const seen = (client, id) => until("SDK event " + id, () => room(client)?.findEventById(id));
@@ -144,8 +172,14 @@ try {
       const thread = await until("SDK thread model", () => room(client).getThread(threadRoot));
       const ordered = thread.events.map((event) => event.getId()).filter((id) => replied.includes(id));
       assert.deepEqual(ordered, replied);
-      const main = room(client).getLiveTimeline().getEvents().map((event) => event.getId());
-      assert.ok(replied.every((id) => !main.includes(id)), "Thread replies belong in the thread model");
+      const main = room(client)
+        .getLiveTimeline()
+        .getEvents()
+        .map((event) => event.getId());
+      assert.ok(
+        replied.every((id) => !main.includes(id)),
+        "Thread replies belong in the thread model",
+      );
     }
     return { deliveryMs };
   });
@@ -156,7 +190,11 @@ try {
     const mainId = await send(bob, "Main timeline after the thread");
     const main = await seen(alice, mainId);
     const oldThread = room(alice).getThread(threadRoot);
-    assert.equal(oldThread.getEventReadUpTo(aliceAuth.user_id, true), null, "No explicit thread receipt before reading");
+    assert.equal(
+      oldThread.getEventReadUpTo(aliceAuth.user_id, true),
+      null,
+      "No explicit thread receipt before reading",
+    );
     await alice.sendReadReceipt(earlier, ReceiptType.Read);
     await alice.sendReadReceipt(main, ReceiptType.Read);
 
@@ -168,17 +206,30 @@ try {
     await seen(second, mainId);
     await seen(second, replied[2]);
     const secondRoom = room(second);
-    await until("main receipt on fresh SDK device", () => secondRoom.getReadReceiptForUserId(aliceAuth.user_id, true)?.eventId === mainId);
+    await until(
+      "main receipt on fresh SDK device",
+      () => secondRoom.getReadReceiptForUserId(aliceAuth.user_id, true)?.eventId === mainId,
+    );
     const secondThread = await until("thread on fresh SDK device", () => secondRoom.getThread(threadRoot));
-    await until("independent thread receipt on fresh SDK device", () => secondThread.getReadReceiptForUserId(aliceAuth.user_id, true)?.eventId === replied[0]);
+    await until(
+      "independent thread receipt on fresh SDK device",
+      () => secondThread.getReadReceiptForUserId(aliceAuth.user_id, true)?.eventId === replied[0],
+    );
     assert.equal(secondRoom.hasUserReadEvent(aliceAuth.user_id, mainId), true);
-    assert.equal(secondRoom.hasUserReadEvent(aliceAuth.user_id, replied[2]), false, "Reading the main timeline cannot read the latest thread reply");
+    assert.equal(
+      secondRoom.hasUserReadEvent(aliceAuth.user_id, replied[2]),
+      false,
+      "Reading the main timeline cannot read the latest thread reply",
+    );
     const freshMainId = await send(bob, "A subsequent read receipt");
     const freshMain = await seen(alice, freshMainId);
     await seen(second, freshMainId);
     const begin = performance.now();
     await alice.sendReadReceipt(freshMain, ReceiptType.Read);
-    await until("updated main receipt on second device", () => secondRoom.getReadReceiptForUserId(aliceAuth.user_id, true)?.eventId === freshMainId);
+    await until(
+      "updated main receipt on second device",
+      () => secondRoom.getReadReceiptForUserId(aliceAuth.user_id, true)?.eventId === freshMainId,
+    );
     return { liveReceiptPropagationMs: Math.round(performance.now() - begin) };
   });
 
@@ -193,21 +244,32 @@ try {
     assert.equal(mentionPushActions?.tweaks?.highlight, true);
 
     const edited = "An edited message";
-    await alice.sendEvent(roomId, EventType.RoomMessage, message("* " + edited, {
-      "m.new_content": message(edited),
-      "m.relates_to": { rel_type: RelationType.Replace, event_id: id },
-    }));
+    await alice.sendEvent(
+      roomId,
+      EventType.RoomMessage,
+      message("* " + edited, {
+        "m.new_content": message(edited),
+        "m.relates_to": { rel_type: RelationType.Replace, event_id: id },
+      }),
+    );
     await until("replacement applied in Bob's SDK", () => original.getContent().body === edited);
 
     const { event_id: reactionId } = await bob.sendEvent(roomId, EventType.Reaction, {
       "m.relates_to": { rel_type: RelationType.Annotation, event_id: id, key: "ack" },
     });
     await until("reaction aggregated in Alice's SDK", () =>
-      room(alice).relations.getChildEventsForEvent(id, RelationType.Annotation, EventType.Reaction)?.getRelations().some((item) => item.getId() === reactionId));
+      room(alice)
+        .relations.getChildEventsForEvent(id, RelationType.Annotation, EventType.Reaction)
+        ?.getRelations()
+        .some((item) => item.getId() === reactionId),
+    );
     await alice.redactEvent(roomId, id);
     await until("redaction applied in Bob's SDK", () => original.isRedacted());
     assert.equal(original.getContent().body, undefined);
-    return { directMentionNotification: mentionPushActions.notify, directMentionHighlight: mentionPushActions.tweaks.highlight };
+    return {
+      directMentionNotification: mentionPushActions.notify,
+      directMentionHighlight: mentionPushActions.tweaks.highlight,
+    };
   });
 
   await probe("CAT-04 SDK offline pending event, catch-up and exactly-once retry", async () => {
@@ -216,7 +278,9 @@ try {
     const offlineText = "Offline message " + fixtures;
     const txn = "m1sdk-replay-" + fixtures;
     await assert.rejects(alice.sendEvent(roomId, EventType.RoomMessage, message(offlineText), txn), /fetch failed/i);
-    const pending = room(alice).getPendingEvents().find((event) => event.getTxnId() === txn);
+    const pending = room(alice)
+      .getPendingEvents()
+      .find((event) => event.getTxnId() === txn);
     assert.ok(pending);
     assert.equal(pending.status, EventStatus.NOT_SENT);
     const catchUpId = await send(bob, "Sent while the other transport was offline");
@@ -224,7 +288,11 @@ try {
     offline = false;
     dropSendReply = true;
     await assert.rejects(alice.resendEvent(pending, room(alice)), /fetch failed/i);
-    const findDelivered = () => room(bob).getLiveTimeline().getEvents().filter((event) => event.getContent().body === offlineText);
+    const findDelivered = () =>
+      room(bob)
+        .getLiveTimeline()
+        .getEvents()
+        .filter((event) => event.getContent().body === offlineText);
     const accepted = await until("peer receives the send whose response was lost", () => findDelivered()[0]);
     assert.equal(pending.status, EventStatus.NOT_SENT);
     const replay = await alice.resendEvent(pending, room(alice));

@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "このデバイスのタイムゾーンに合わせる",
   "localization.suggestion": "このデバイスの推奨設定は {values} です。",
   "localization.useSuggestion": "デバイスの推奨設定を使う",
-  "localization.locked": "{by, select, department {部門がロックしています。} group {グループポリシーでロックされています。} other {組織がロックしています。}} {reason}",
+  "localization.locked":
+    "{by, select, department {部門がロックしています。} group {グループポリシーでロックされています。} other {組織がロックしています。}} {reason}",
   "localization.inherit": "組織の既定値を使う",
   "localization.source.default": "製品の設定を継承",
   "localization.source.language": "表示言語に合わせています",
@@ -30,7 +31,8 @@ export default {
   "localization.conflict": "ページを開いた後に設定が変更されました。もう一度保存する前に設定を再読み込みしてください。",
   "localization.reload": "設定を再読み込み",
   "localization.packs.title": "言語パック",
-  "localization.packs.lead": "組織独自の画面表示を標準の訳文より優先してメンバーに表示します。製品名など一部の文言を変更できます。言語パックを管理する環境では、言語全体の翻訳も提供できます。",
+  "localization.packs.lead":
+    "組織独自の画面表示を標準の訳文より優先してメンバーに表示します。製品名など一部の文言を変更できます。言語パックを管理する環境では、言語全体の翻訳も提供できます。",
   "localization.packs.loading": "言語パックを読み込んでいます。",
   "localization.packs.mode.bundled": "同梱パックを使用する場合、組織は校閲済みの言語の訳文を編集できます。",
   "localization.packs.mode.managed": "管理対象パックを使用する場合、組織は校閲待ちの言語の訳文も公開できます。",
@@ -46,11 +48,13 @@ export default {
   "localization.packs.manage": "管理",
   "localization.packs.open": "{language} の言語パックを管理",
   "localization.packs.needsManaged": "言語パックの管理が必要です",
-  "localization.packs.languageLead": "ここで公開した訳文は、この言語を使う組織のメンバーに優先的に表示されます。各訳文には英語の原文が保存されます。リリースで原文が変わると、訳文を更新するまで表示されません。",
+  "localization.packs.languageLead":
+    "ここで公開した訳文は、この言語を使う組織のメンバーに優先的に表示されます。各訳文には英語の原文が保存されます。リリースで原文が変わると、訳文を更新するまで表示されません。",
   "localization.packs.coverage": "翻訳率",
   "localization.packs.current": "バージョン {version}（{when} 公開）",
   "localization.packs.notPublished": "組織はこの言語のパックを公開していません。",
-  "localization.packs.counts": "このリリースの翻訳済みメッセージ {translated}/{total} 件、確認済み {reviewed} 件、要更新 {stale} 件",
+  "localization.packs.counts":
+    "このリリースの翻訳済みメッセージ {translated}/{total} 件、確認済み {reviewed} 件、要更新 {stale} 件",
   "localization.packs.texts": "テキスト",
   "localization.packs.messageId": "メッセージ ID",
   "localization.packs.text": "テキスト",
@@ -99,7 +103,8 @@ export default {
   "localization.packs.restoreVersion": "バージョン {version} を再公開",
   "localization.learning.title": "AI 学習データに関するお知らせ",
   "localization.learning.contentOn": "所属部門では、次のアプリでコンテンツの収集が有効です：{apps}。",
-  "localization.learning.contentOff": "所属部門ではコンテンツの収集は無効です。収集を拒否しない限り、ワークフローの構造に関する情報のみが収集されます。",
+  "localization.learning.contentOff":
+    "所属部門ではコンテンツの収集は無効です。収集を拒否しない限り、ワークフローの構造に関する情報のみが収集されます。",
   "localization.learning.optOutContent": "モデルのトレーニング用のコンテンツ収集を拒否する",
   "localization.learning.optOutStructure": "ワークフローの構造のみの収集を拒否する",
   "localization.learning.requestErasure": "自分の学習データを消去",
@@ -112,5 +117,5 @@ export default {
   "localization.startPage.useOrganization": "組織のスタートページを使う",
   "localization.startPage.saved": "スタートページの設定を保存しました。",
   "localization.app.settings.name": "設定",
-  "localization.admin.localization.packs.name": "言語パック"
+  "localization.admin.localization.packs.name": "言語パック",
 };

@@ -7,7 +7,8 @@ export default {
   "contacts.address": "Righe indirizzo",
   "contacts.admin.allOrg": "Tutta l’organizzazione",
   "contacts.admin.ask": "Chiedi al mio assistente",
-  "contacts.admin.askPrompt": "Aiutami a organizzare i contatti esterni condivisi. Chiedimi l’elenco e chi può vederlo, verifica i duplicati e mostrami un’anteprima. Aspetta la mia conferma prima di aggiungere qualsiasi cosa.",
+  "contacts.admin.askPrompt":
+    "Aiutami a organizzare i contatti esterni condivisi. Chiedimi l’elenco e chi può vederlo, verifica i duplicati e mostrami un’anteprima. Aspetta la mia conferma prima di aggiungere qualsiasi cosa.",
   "contacts.admin.contacts.external.name": "Contatti",
   "contacts.admin.create": "Aggiungi contatto esterno",
   "contacts.admin.csv": "Importa CSV",
@@ -16,16 +17,21 @@ export default {
   "contacts.admin.csvConfirm": "Conferma importazione",
   "contacts.admin.csvDone": "Contatti aggiunti: {count}. Duplicati ignorati: {duplicates}.",
   "contacts.admin.csvFile": "File CSV",
-  "contacts.admin.csvInvalid": "Controlla le intestazioni del CSV, i dati dei contatti e le dimensioni del file, poi riprova.",
-  "contacts.admin.csvLimit": "Scegli un file CSV di Contatti Google o Outlook con massimo 500 contatti e dimensioni fino a 512 KiB. Prima di importarlo, verifica chi potrà vedere i contatti.",
+  "contacts.admin.csvInvalid":
+    "Controlla le intestazioni del CSV, i dati dei contatti e le dimensioni del file, poi riprova.",
+  "contacts.admin.csvLimit":
+    "Scegli un file CSV di Contatti Google o Outlook con massimo 500 contatti e dimensioni fino a 512 KiB. Prima di importarlo, verifica chi potrà vedere i contatti.",
   "contacts.admin.csvPreview": "Anteprima importazione",
-  "contacts.admin.csvSummary": "Da aggiungere: {count}. Duplicati da ignorare: {duplicates}. Sono mostrate fino a cinque voci.",
+  "contacts.admin.csvSummary":
+    "Da aggiungere: {count}. Duplicati da ignorare: {duplicates}. Sono mostrate fino a cinque voci.",
   "contacts.admin.delete": "Elimina contatto esterno",
   "contacts.admin.deleteConfirm": "Eliminare il contatto esterno condiviso “{name}”?",
   "contacts.admin.deleted": "Contatto esterno condiviso eliminato.",
-  "contacts.admin.departments": "Reparti che possono vedere il contatto (nessuna selezione per l’intera organizzazione)",
+  "contacts.admin.departments":
+    "Reparti che possono vedere il contatto (nessuna selezione per l’intera organizzazione)",
   "contacts.admin.edit": "Modifica contatto esterno",
-  "contacts.admin.lead": "Gestisci i contatti esterni (fornitori, partner e clienti) disponibili per tutta l’organizzazione in PeoplePicker e Contatti.",
+  "contacts.admin.lead":
+    "Gestisci i contatti esterni (fornitori, partner e clienti) disponibili per tutta l’organizzazione in PeoplePicker e Contatti.",
   "contacts.admin.moreContacts": "Carica altri contatti",
   "contacts.admin.saved": "Contatto esterno condiviso salvato.",
   "contacts.admin.title": "Contatti esterni condivisi",
@@ -38,7 +44,8 @@ export default {
   "contacts.cancel": "Annulla",
   "contacts.carddav.copied": "URL copiato",
   "contacts.carddav.copy": "Copia URL",
-  "contacts.carddav.lead": "Collega Contatti di Apple, Thunderbird o DAVx⁵ per Android per sincronizzare i tuoi contatti personali.",
+  "contacts.carddav.lead":
+    "Collega Contatti di Apple, Thunderbird o DAVx⁵ per Android per sincronizzare i tuoi contatti personali.",
   "contacts.carddav.title": "Sincronizzazione CardDAV",
   "contacts.carddav.url": "URL del server CardDAV",
   "contacts.carddavSource": "CardDAV",
@@ -69,7 +76,8 @@ export default {
   "contacts.directory.empty": "Nessun membro trovato nella directory",
   "contacts.directory.group": "Gruppo",
   "contacts.directory.includeDescendants": "e sottoreparti",
-  "contacts.directory.restricted": "L’amministratore ha limitato la consultazione della directory ai reparti a cui hai accesso.",
+  "contacts.directory.restricted":
+    "L’amministratore ha limitato la consultazione della directory ai reparti a cui hai accesso.",
   "contacts.directory.title": "Directory",
   "contacts.discard": "Ignora modifiche",
   "contacts.discardTitle": "Vuoi ignorare le modifiche non salvate?",
@@ -132,7 +140,8 @@ export default {
   "contacts.match": "Campi corrispondenti: {fields}",
   "contacts.merge": "Unisci contatti",
   "contacts.mergeAll": "Unisci tutto",
-  "contacts.mergeConfirm": "Vuoi mantenere {name} e unire {duplicate} a questa voce? I dati e le origini di entrambi i contatti verranno mantenuti.",
+  "contacts.mergeConfirm":
+    "Vuoi mantenere {name} e unire {duplicate} a questa voce? I dati e le origini di entrambi i contatti verranno mantenuti.",
   "contacts.mergeFix.empty": "Nessun contatto duplicato trovato.",
   "contacts.mergeFix.merge": "Unisci",
   "contacts.mergeFix.title": "Unisci e correggi",
@@ -201,5 +210,5 @@ export default {
   "contacts.undo": "Annulla",
   "contacts.vcard": "vCard importata",
   "contacts.video": "Video",
-  "contacts.year": "Anno (facoltativo)"
+  "contacts.year": "Anno (facoltativo)",
 };

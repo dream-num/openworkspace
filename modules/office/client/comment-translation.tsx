@@ -1,24 +1,42 @@
-import { useEffect, useMemo, useRef, useState } from "react";
 import { callCapability, capabilityAvailability } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { ChevronRight, X } from "@open-workspace/client-core/ui/icons";
 import { interfaceLanguages } from "@open-workspace/core/localization";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./comment-translation.css";
 
 interface Comment {
-  unitId: string; subUnitId: string; threadId: string; commentId: string; text: string;
+  unitId: string;
+  subUnitId: string;
+  threadId: string;
+  commentId: string;
+  text: string;
 }
-interface Answer { text: string; sameLanguage?: boolean }
-interface Translation { to: string; answer?: Answer; failed?: boolean }
+interface Answer {
+  text: string;
+  sameLanguage?: boolean;
+}
+interface Translation {
+  to: string;
+  answer?: Answer;
+  failed?: boolean;
+}
 
 export function useCommentTranslationAvailable() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     let active = true;
-    void capabilityAvailability("office.comment.translate").then(value => {
-      if (active) setReady(value?.state === "ready");
-    }, () => { if (active) setReady(false); });
-    return () => { active = false; };
+    void capabilityAvailability("office.comment.translate").then(
+      (value) => {
+        if (active) setReady(value?.state === "ready");
+      },
+      () => {
+        if (active) setReady(false);
+      },
+    );
+    return () => {
+      active = false;
+    };
   }, []);
   return ready;
 }
@@ -31,7 +49,8 @@ const listeners = new Set<Listener>();
 function translate(comment: Comment, to: string) {
   const { unitId: id, threadId, commentId } = comment;
   let pending: Promise<Answer> | undefined;
-  const request = () => pending ??= callCapability<Answer>("office.comment.translate", { id, threadId, commentId, to });
+  const request = () =>
+    (pending ??= callCapability<Answer>("office.comment.translate", { id, threadId, commentId, to }));
   for (const notify of listeners) notify(comment, to, request);
 }
 
@@ -45,7 +64,7 @@ export function CommentTranslationMenu(comment: Comment) {
   const t = useT();
   const locale = useLocale();
   const names = useMemo(() => new Intl.DisplayNames([locale], { type: "language" }), [locale]);
-  const target = interfaceLanguages.find(item => item.tag === locale)?.tag ?? "en-US";
+  const target = interfaceLanguages.find((item) => item.tag === locale)?.tag ?? "en-US";
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
@@ -72,21 +91,53 @@ export function CommentTranslationMenu(comment: Comment) {
     }
     if (focus) menu.querySelector("button")?.focus();
   }
-  return <li className="office-comment-translate" onPointerEnter={event => { if (event.pointerType === "mouse") show(); }}
-    onPointerLeave={event => { if (event.pointerType === "mouse" && !list.current?.contains(document.activeElement)) close(); }}
-    onKeyDown={event => {
-      if (event.key === "ArrowRight") { event.preventDefault(); show(true); }
-      if (event.key === "ArrowLeft" && open) { event.preventDefault(); close(); trigger.current?.focus(); }
-    }}>
-    <button type="button" onClick={() => choose(target)}>{t("office.comments.translate", { language: languageName(target, names) })}</button>
-    <button type="button" aria-label={t("office.translation.language")} title={t("office.translation.language")} aria-expanded={open} ref={trigger}
-      onClick={event => { event.stopPropagation(); show(true); }}><ChevronRight size={18}/></button>
-    <div ref={list} popover="manual" className="office-comment-languages" data-open={open}>
-      {interfaceLanguages.map(({ tag }) => <button key={tag} type="button" onClick={() => choose(tag)}>
-        {languageName(tag, names)}
-      </button>)}
-    </div>
-  </li>;
+  return (
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Pointer movement and focus track the lifetime of the nested translation submenu.
+    <li
+      className="office-comment-translate"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") show();
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse" && !list.current?.contains(document.activeElement)) close();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowRight") {
+          event.preventDefault();
+          show(true);
+        }
+        if (event.key === "ArrowLeft" && open) {
+          event.preventDefault();
+          close();
+          trigger.current?.focus();
+        }
+      }}
+    >
+      <button type="button" onClick={() => choose(target)}>
+        {t("office.comments.translate", { language: languageName(target, names) })}
+      </button>
+      <button
+        type="button"
+        aria-label={t("office.translation.language")}
+        title={t("office.translation.language")}
+        aria-expanded={open}
+        ref={trigger}
+        onClick={(event) => {
+          event.stopPropagation();
+          show(true);
+        }}
+      >
+        <ChevronRight size={18} />
+      </button>
+      <div ref={list} popover="manual" className="office-comment-languages" data-open={open}>
+        {interfaceLanguages.map(({ tag }) => (
+          <button key={tag} type="button" onClick={() => choose(tag)}>
+            {languageName(tag, names)}
+          </button>
+        ))}
+      </div>
+    </li>
+  );
 }
 
 export function CommentTranslationResult({ unitId, subUnitId, threadId, commentId, text }: Comment) {
@@ -94,32 +145,72 @@ export function CommentTranslationResult({ unitId, subUnitId, threadId, commentI
   const locale = useLocale();
   const [result, setResult] = useState<Translation>();
   const current = useRef<Promise<Answer> | undefined>(undefined);
-  const clear = () => { current.current = undefined; setResult(undefined); };
+  const clear = () => {
+    current.current = undefined;
+    setResult(undefined);
+  };
+  const [translated, setTranslated] = useState({ unitId, subUnitId, threadId, commentId, text });
+  if (
+    translated.unitId !== unitId ||
+    translated.subUnitId !== subUnitId ||
+    translated.threadId !== threadId ||
+    translated.commentId !== commentId ||
+    translated.text !== text
+  ) {
+    setTranslated({ unitId, subUnitId, threadId, commentId, text });
+    setResult(undefined);
+  }
   useEffect(() => {
-    clear();
     const listen: Listener = (comment, to, request) => {
-      if (comment.unitId !== unitId || comment.subUnitId !== subUnitId || comment.threadId !== threadId
-        || comment.commentId !== commentId || comment.text !== text) return;
+      if (
+        comment.unitId !== unitId ||
+        comment.subUnitId !== subUnitId ||
+        comment.threadId !== threadId ||
+        comment.commentId !== commentId ||
+        comment.text !== text
+      )
+        return;
       const answer = request();
       current.current = answer;
       setResult({ to });
-      void answer.then(value => {
-        if (current.current === answer) setResult({ to, answer: value });
-      }, () => {
-        if (current.current === answer) setResult({ to, failed: true });
-      });
+      void answer.then(
+        (value) => {
+          if (current.current === answer) setResult({ to, answer: value });
+        },
+        () => {
+          if (current.current === answer) setResult({ to, failed: true });
+        },
+      );
     };
     listeners.add(listen);
-    return () => { listeners.delete(listen); current.current = undefined; };
+    return () => {
+      listeners.delete(listen);
+      current.current = undefined;
+    };
   }, [unitId, subUnitId, threadId, commentId, text]);
   if (!result) return null;
   const { to, answer, failed } = result;
   let label = t("office.comments.translating");
   if (failed) label = t("office.comments.translationFailed");
   else if (answer?.sameLanguage) label = t("office.comments.sameLanguage");
-  else if (answer) label = t("office.comments.translated", { language: languageName(to, new Intl.DisplayNames([locale], { type: "language" })) });
-  return <div className="office-comment-translation" role="status">
-    <div>{label}<button type="button" aria-label={t("office.comments.hideTranslation")} onClick={clear}><X size={16}/></button></div>
-    {answer && !answer.sameLanguage && <span dir="auto" lang={to}>{answer.text}</span>}
-  </div>;
+  else if (answer)
+    label = t("office.comments.translated", {
+      language: languageName(to, new Intl.DisplayNames([locale], { type: "language" })),
+    });
+  return (
+    // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The translation groups its language, dismiss control and translated block.
+    <div className="office-comment-translation" role="status">
+      <div>
+        {label}
+        <button type="button" aria-label={t("office.comments.hideTranslation")} onClick={clear}>
+          <X size={16} />
+        </button>
+      </div>
+      {answer && !answer.sameLanguage && (
+        <span dir="auto" lang={to}>
+          {answer.text}
+        </span>
+      )}
+    </div>
+  );
 }

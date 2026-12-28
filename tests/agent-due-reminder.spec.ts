@@ -1,15 +1,21 @@
 import { expect, test } from "@playwright/test";
-import { addDays, createTimeService } from "../platform/intl/src/time.ts";
 import { accountRoutes } from "../platform/core/src/accounts.ts";
-import { firstDayInbox } from "./support/first-day-inbox";
+import { addDays, createTimeService } from "../platform/intl/src/time.ts";
 import { turnOnWithDefaults } from "./support/features";
+import { firstDayInbox } from "./support/first-day-inbox";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 
-test("the personal agent follows up on project progress without meetings and links tomorrow's task (WA2, WAT-03)", async ({ page, browser }) => {
+test("the personal agent follows up on project progress without meetings and links tomorrow's task (WA2, WAT-03)", async ({
+  page,
+  browser,
+}) => {
   test.setTimeout(220_000);
   page.setDefaultTimeout(25_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,calendar,todos,projects,models,copilot,chat,notifications,forms,automation,sites,approvals,mail`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,covers,features,calendar,todos,projects,models,copilot,chat,notifications,forms,automation,sites,approvals,mail`,
+    "embedded",
+  );
   const model = await startModelStub();
   let mail: Awaited<ReturnType<typeof firstDayInbox>> | undefined;
   try {
@@ -22,53 +28,117 @@ test("the personal agent follows up on project progress without meetings and lin
       return answer.json();
     };
     mail = await firstDayInbox();
-    for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", mail.url], ["mail.native.secret", mail.secret]]) {
+    for (const [key, value] of [
+      ["mail.native.mode", "test"],
+      ["mail.native.url", mail.url],
+      ["mail.native.secret", mail.secret],
+    ]) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
     const members: string[] = [];
     for (const name of ["Grace", "Linus"]) {
-      const invite = await call("organization.invitation.create", { email: name.toLowerCase() + "@example.com", role: "member", link: true });
+      const invite = await call("organization.invitation.create", {
+        email: name.toLowerCase() + "@example.com",
+        role: "member",
+        link: true,
+      });
       const token = invite.link.split("/join/").at(-1);
       const person = await browser.newContext();
       try {
         const created = await person.request.post(server.origin + accountRoutes.create, {
-          headers: { origin: server.origin }, data: { token, name, password: "copper lantern orchard river" },
+          headers: { origin: server.origin },
+          data: { token, name, password: "copper lantern orchard river" },
         });
         expect(created.ok()).toBe(true);
         const session = await person.request.get(server.origin + "/workspace-api/session");
         members.push((await session.json()).principal.user.id);
-      } finally { await person.close(); }
+      } finally {
+        await person.close();
+      }
     }
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Test model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Test model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
-    for (const [kind, name] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]]) await call("models.default.set", { kind, model: { connection: connection.id, model: name } });
+    for (const [kind, name] of [
+      ["chat", "gpt-4.1"],
+      ["fast", "gpt-4.1-mini"],
+    ])
+      await call("models.default.set", { kind, model: { connection: connection.id, model: name } });
     await turnOnWithDefaults(call, ["copilot.assistant", "copilot.agentWork"]);
     await call("copilot.agent.get");
     const workZone = new Date().getUTCHours() === 23 ? "Asia/Tokyo" : "UTC";
-    await call("calendar.workinghours.save", { expectedVersion: 0, rules: { timeZone: workZone, workingDays: [1, 2, 3, 4, 5, 6, 7], hours: [{ start: "00:00", end: "23:59" }], holidays: [], exceptions: [] } });
+    await call("calendar.workinghours.save", {
+      expectedVersion: 0,
+      rules: {
+        timeZone: workZone,
+        workingDays: [1, 2, 3, 4, 5, 6, 7],
+        hours: [{ start: "00:00", end: "23:59" }],
+        holidays: [],
+        exceptions: [],
+      },
+    });
     const { timeZone } = await call("todos.item.list");
     const title = "Prepare the weekly report";
     const task = await call("todos.item.create", { title, due: addDays(createTimeService().today(timeZone), 1) });
     const project = await call("projects.project.create", { title: "Supplier onboarding" });
     const projectId = project.id;
     const other = await call("projects.project.create", { title: "Warehouse move" });
-    const inventory = await call("todos.item.create", { list: other.scheduleId, title: "Verify stock", due: "2020-01-02" });
-    const late = await call("todos.item.create", { list: project.scheduleId, title: "Confirm quantities", due: "2020-01-01" });
+    const inventory = await call("todos.item.create", {
+      list: other.scheduleId,
+      title: "Verify stock",
+      due: "2020-01-02",
+    });
+    const late = await call("todos.item.create", {
+      list: project.scheduleId,
+      title: "Confirm quantities",
+      due: "2020-01-01",
+    });
     const shifted = await call("todos.item.create", { list: project.scheduleId, title: "Check pricing" });
-    const original = await call("office.document.create", { kind: "doc", name: "Status report", text: "First version" });
+    const original = await call("office.document.create", {
+      kind: "doc",
+      name: "Status report",
+      text: "First version",
+    });
     const id = original.id;
-    await call("projects.project.bind", { projectId, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "primary_artifact" });
+    await call("projects.project.bind", {
+      projectId,
+      resource: { workspace: project.workspaceId, type: "drive.file", id },
+      bindingRole: "primary_artifact",
+    });
     const template = await call("approvals.template.create", {
-      slug: "purchases", name: "Purchases", description: "Equipment approval",
+      slug: "purchases",
+      name: "Purchases",
+      description: "Equipment approval",
       formSchema: { fields: [{ id: "amount", label: "Amount", type: "number", required: true }] },
-      chainSpec: { nodes: [{ id: "s1", kind: "step", label: "Owner", mode: "any_one", target: { kind: "users", userIds: [members[0]] } }] },
+      chainSpec: {
+        nodes: [
+          { id: "s1", kind: "step", label: "Owner", mode: "any_one", target: { kind: "users", userIds: [members[0]] } },
+        ],
+      },
     });
     await call("approvals.template.publish", { id: template.id });
     const { version } = await call("projects.project.get", { projectId });
-    await call("projects.project.update", { projectId, expectedVersion: version, plan: {
-      baselines: [{ taskId: shifted.id, start: "2020-01-01", end: "2020-01-02" }], dependencies: [{ before: late.id, after: shifted.id }],
-      milestones: [{ id: "gate", title: "Acceptance", date: addDays(createTimeService().today(timeZone), 2), taskIds: [shifted.id], done: false }],
-    } });
+    await call("projects.project.update", {
+      projectId,
+      expectedVersion: version,
+      plan: {
+        baselines: [{ taskId: shifted.id, start: "2020-01-01", end: "2020-01-02" }],
+        dependencies: [{ before: late.id, after: shifted.id }],
+        milestones: [
+          {
+            id: "gate",
+            title: "Acceptance",
+            date: addDays(createTimeService().today(timeZone), 2),
+            taskIds: [shifted.id],
+            done: false,
+          },
+        ],
+      },
+    });
     await page.goto(server.origin + "/#/chat/agent");
     const settings = page.locator("details").filter({ has: page.getByText("Chat highlights", { exact: true }) });
     await settings.locator("summary").click();
@@ -76,7 +146,9 @@ test("the personal agent follows up on project progress without meetings and lin
     await settings.getByLabel("Messages that mention me").check();
     await settings.getByLabel("Group messages every").selectOption("15");
     await settings.getByRole("button", { name: "Save highlights" }).click();
-    await expect.poll(async () => (await call("copilot.agent.conversation.get", { includeNotices: false })).highlightPreferences).toEqual({ sources: ["mention"], minutes: 15, version: 1 });
+    await expect
+      .poll(async () => (await call("copilot.agent.conversation.get", { includeNotices: false })).highlightPreferences)
+      .toEqual({ sources: ["mention"], minutes: 15, version: 1 });
     await Promise.all([call("copilot.agent.wake"), call("copilot.agent.wake")]);
     const reminder = page.getByRole("link", { name: title, exact: true });
     await expect(reminder).toHaveCount(1, { timeout: 30_000 });
@@ -87,7 +159,9 @@ test("the personal agent follows up on project progress without meetings and lin
     const meeting = page.getByRole("dialog", { name: "Arrange a meeting" });
     await meeting.getByLabel("Title").fill("Personal review");
     await meeting.getByRole("button", { name: "Review in Calendar" }).click();
-    await expect(page.getByRole("dialog", { name: "New event" }).locator('input[value="Personal review"]')).toBeVisible();
+    await expect(
+      page.getByRole("dialog", { name: "New event" }).locator('input[value="Personal review"]'),
+    ).toBeVisible();
     await page.getByRole("dialog", { name: "New event" }).getByRole("button", { name: "Close", exact: true }).click();
     const notice = page.getByRole("article").filter({ hasText: "Your projects need attention" });
     await expect(notice).toHaveCount(1, { timeout: 30_000 });
@@ -95,11 +169,20 @@ test("the personal agent follows up on project progress without meetings and lin
     await expect(notice).toContainText("Behind schedule");
     await expect(notice).toContainText("Check pricing");
     await expect(notice).toContainText("Upcoming milestone · Acceptance");
-    await expect(notice.getByRole("link", { name: project.title })).toHaveAttribute("href", "#/projects/p/" + projectId + "?section=progress");
+    await expect(notice.getByRole("link", { name: project.title })).toHaveAttribute(
+      "href",
+      "#/projects/p/" + projectId + "?section=progress",
+    );
     await notice.locator(".cp-project-risk summary").first().click();
     await expect(notice.getByText("Check the unfinished prerequisite first.", { exact: false })).toBeVisible();
-    await expect(notice.locator("li").getByRole("link", { name: "Confirm quantities", exact: true })).toHaveAttribute("href", "#/calendar/tasks/item/" + late.id);
-    await expect(notice.locator("li").getByRole("link", { name: "Check pricing", exact: true })).toHaveAttribute("href", "#/calendar/tasks/item/" + shifted.id);
+    await expect(notice.locator("li").getByRole("link", { name: "Confirm quantities", exact: true })).toHaveAttribute(
+      "href",
+      "#/calendar/tasks/item/" + late.id,
+    );
+    await expect(notice.locator("li").getByRole("link", { name: "Check pricing", exact: true })).toHaveAttribute(
+      "href",
+      "#/calendar/tasks/item/" + shifted.id,
+    );
     const supplier = notice.locator(".cp-project-risk").filter({ hasText: project.title });
     const more = supplier.getByRole("button", { name: "More actions" });
     async function pick(step: string) {
@@ -115,12 +198,17 @@ test("the personal agent follows up on project progress without meetings and lin
     const open = result.getByRole("link", { name: "Open result" });
     await expect(open).toBeVisible();
     const createdTask = (await open.getAttribute("href"))!.split("/").at(-1);
-    expect(await call("todos.item.get", { item: createdTask })).toMatchObject({ title: "Ask for an equipment update", state: "open" });
+    expect(await call("todos.item.get", { item: createdTask })).toMatchObject({
+      title: "Ask for an equipment update",
+      state: "open",
+    });
     await page.keyboard.press("Escape");
     const report = await pick("Write a progress report");
     await report.getByLabel("Title").fill("Supplier progress");
     await report.getByRole("button", { name: "Save Smart Doc" }).click();
-    await expect(result.getByRole("link", { name: "Open Supplier progress in Drive" })).toBeVisible({ timeout: 30_000 });
+    await expect(result.getByRole("link", { name: "Open Supplier progress in Drive" })).toBeVisible({
+      timeout: 30_000,
+    });
     await page.keyboard.press("Escape");
     const edit = await pick("Update an existing file");
     await edit.getByRole("combobox").selectOption(id);
@@ -135,7 +223,11 @@ test("the personal agent follows up on project progress without meetings and lin
     });
     expect(wrong.ok()).toBe(false);
     await submit.click();
-    await expect(result.getByRole("link", { name: "Review changes before merging" })).toHaveAttribute("href", "#/copilot/approvals", { timeout: 30_000 });
+    await expect(result.getByRole("link", { name: "Review changes before merging" })).toHaveAttribute(
+      "href",
+      "#/copilot/approvals",
+      { timeout: 30_000 },
+    );
     await page.keyboard.press("Escape");
     const [change] = await call("office.worktree.list", { id });
     expect(change.state).toBe("submitted");
@@ -158,7 +250,9 @@ test("the personal agent follows up on project progress without meetings and lin
     await chat.getByRole("button", { name: "Open chat with draft" }).click();
     await expect(open).toHaveAttribute("href", /^#\/chat\/c\//);
     const room = (await open.getAttribute("href"))!.split("/").at(-1);
-    expect((await call("chat.message.list", { conversation: room })).messages).toMatchObject([{ notice: { kind: "created" }, text: "" }]);
+    expect((await call("chat.message.list", { conversation: room })).messages).toMatchObject([
+      { notice: { kind: "created" }, text: "" },
+    ]);
     await page.keyboard.press("Escape");
     const email = await pick("Draft an email");
     await expect(email.getByLabel("To", { exact: true })).toHaveValue("");
@@ -173,12 +267,17 @@ test("the personal agent follows up on project progress without meetings and lin
     await expect(open).toHaveAttribute("href", /\/drafts$/);
     expect(await drafts("sent")).toEqual(sent);
     const [saved] = await drafts("drafts");
-    expect((await call("mail.draft.get", { mailbox, draft: saved.id })).draft).toMatchObject({ subject: "Supply update", to: [address] });
+    expect((await call("mail.draft.get", { mailbox, draft: saved.id })).draft).toMatchObject({
+      subject: "Supply update",
+      to: [address],
+    });
     await page.keyboard.press("Escape");
     const appointment = await pick("Arrange a meeting");
     await appointment.getByLabel("Title").fill("Procurement checkpoint");
     await appointment.getByRole("button", { name: "Review in Calendar" }).click();
-    await expect(page.getByRole("dialog", { name: "New event" }).locator('input[value="Procurement checkpoint"]')).toBeVisible();
+    await expect(
+      page.getByRole("dialog", { name: "New event" }).locator('input[value="Procurement checkpoint"]'),
+    ).toBeVisible();
     await page.getByRole("dialog", { name: "New event" }).getByRole("button", { name: "Close", exact: true }).click();
     const approval = await pick("Start an approval");
     await approval.getByRole("button", { name: "Review approval form" }).click();
@@ -203,7 +302,10 @@ test("the personal agent follows up on project progress without meetings and lin
     }
     const materials = notice.locator(".cp-materials");
     await expect(materials).toContainText("Drafts ready for review");
-    for (const [label, kind] of [["Project follow-up tracker", "sheet"], ["Project review briefing", "slide"]]) {
+    for (const [label, kind] of [
+      ["Project follow-up tracker", "sheet"],
+      ["Project review briefing", "slide"],
+    ]) {
       const preview = materials.getByRole("button").filter({ hasText: label });
       await preview.click();
       const draft = page.getByRole("dialog", { name: label });
@@ -220,11 +322,23 @@ test("the personal agent follows up on project progress without meetings and lin
       const saved = await call("office." + kind + ".read", { id });
       expect(JSON.stringify(saved)).toContain("Confirm quantities");
       expect(JSON.stringify(saved)).toContain("Verify stock");
-      await call("projects.project.bind", { projectId, resource: { workspace: project.workspaceId, type: "drive.file", id }, bindingRole: "supporting" });
+      await call("projects.project.bind", {
+        projectId,
+        resource: { workspace: project.workspaceId, type: "drive.file", id },
+        bindingRole: "supporting",
+      });
       const linked = await call("projects.project.get", { projectId });
-      const source = (await call("copilot.agent.conversation.get")).notices.find((row: { projects?: unknown[] }) => row.projects?.length);
-      const staged = await call("copilot.agent.project.stage", { file: id, expectedVersion: linked.version,
-        projectId, notice: source.id, format: kind, text: "Purchasing update" });
+      const source = (await call("copilot.agent.conversation.get")).notices.find(
+        (row: { projects?: unknown[] }) => row.projects?.length,
+      );
+      const staged = await call("copilot.agent.project.stage", {
+        file: id,
+        expectedVersion: linked.version,
+        projectId,
+        notice: source.id,
+        format: kind,
+        text: "Purchasing update",
+      });
       const reference = { id, worktree: staged.worktree };
       const updated = await call("office.worktree.preview", { ...reference, content: true });
       expect(JSON.stringify(updated.content)).toContain("Purchasing update");
@@ -255,15 +369,33 @@ test("the personal agent follows up on project progress without meetings and lin
     const handoff = await call("projects.project.create", { title: "Regional launch", summary });
     const check = await call("todos.item.create", { list: handoff.scheduleId, title: "Check the release date" });
     const current = await call("projects.project.get", { projectId: handoff.id });
-    await call("projects.project.update", { projectId: handoff.id, expectedVersion: current.version, plan: {
-      baselines: [{ taskId: check.id, start: "2020-01-01", end: "2020-01-02" }], dependencies: [], milestones: [],
-    } });
+    await call("projects.project.update", {
+      projectId: handoff.id,
+      expectedVersion: current.version,
+      plan: {
+        baselines: [{ taskId: check.id, start: "2020-01-01", end: "2020-01-02" }],
+        dependencies: [],
+        milestones: [],
+      },
+    });
     for (const name of ["gpt-4.1-mini", "gpt-4.1"]) {
-      await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", { data: { model: name, responses: [
-        { promptIncludes: summary, text: JSON.stringify({ p0: {
-          first: "report · Draft a progress report", next: "mail · then prepare an email", last: "none",
-        } }) },
-      ] } });
+      await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", {
+        data: {
+          model: name,
+          responses: [
+            {
+              promptIncludes: summary,
+              text: JSON.stringify({
+                p0: {
+                  first: "report · Draft a progress report",
+                  next: "mail · then prepare an email",
+                  last: "none",
+                },
+              }),
+            },
+          ],
+        },
+      });
     }
     await call("copilot.agent.wake");
     const launch = page.locator(".cp-project-risk").filter({ hasText: handoff.title });
@@ -272,7 +404,9 @@ test("the personal agent follows up on project progress without meetings and lin
     const approved = "Delivery is scheduled for the end of the week.";
     await report.getByLabel("Editable draft").fill(approved);
     await report.getByRole("button", { name: "Save Smart Doc" }).click();
-    await expect(email.getByLabel("Editable draft")).toHaveValue(/Delivery is scheduled for the end of the week/, { timeout: 30_000 });
+    await expect(email.getByLabel("Editable draft")).toHaveValue(/Delivery is scheduled for the end of the week/, {
+      timeout: 30_000,
+    });
     await email.getByRole("button", { name: "Cancel" }).click();
     await expect(launch.getByRole("button", { name: "Review email draft" })).toBeVisible();
     expect(await drafts("sent")).toEqual(sent);
@@ -280,13 +414,20 @@ test("the personal agent follows up on project progress without meetings and lin
     await expect(page.getByRole("dialog", { name: "Task", exact: true }).getByPlaceholder("Title")).toHaveValue(title);
   } finally {
     await server.stop();
-    try { await mail?.stop(); } finally { await model.close(); }
+    try {
+      await mail?.stop();
+    } finally {
+      await model.close();
+    }
   }
 });
 
 test("finish a guided review from Drive and resume at the saved step in the bell (WA2, WAT-03)", async ({ page }) => {
   test.setTimeout(180_000);
-  const server = await freshServer(`${CORE},files,drive,office,exchange,covers,features,calendar,todos,projects,models,copilot,chat,notifications,mail`, "embedded");
+  const server = await freshServer(
+    `${CORE},files,drive,office,exchange,covers,features,calendar,todos,projects,models,copilot,chat,notifications,mail`,
+    "embedded",
+  );
   const model = await startModelStub();
   const mail = await firstDayInbox();
   try {
@@ -298,36 +439,76 @@ test("finish a guided review from Drive and resume at the saved step in the bell
       expect(response.status(), id).toBe(200);
       return response.json();
     };
-    for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", mail.url], ["mail.native.secret", mail.secret]]) {
+    for (const [key, value] of [
+      ["mail.native.mode", "test"],
+      ["mail.native.url", mail.url],
+      ["mail.native.secret", mail.secret],
+    ]) {
       await call("admin.setting.change", { key, value, expectedVersion: 0 });
     }
-    const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Test model", address: model.url, key: STUB_KEY });
+    const connection = await call("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Test model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await call("models.connection.test", { id: connection.id });
     const summary = "Draft a progress report, then prepare an email";
-    for (const [kind, name] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]]) {
+    for (const [kind, name] of [
+      ["chat", "gpt-4.1"],
+      ["fast", "gpt-4.1-mini"],
+    ]) {
       await call("models.default.set", { kind, model: { connection: connection.id, model: name } });
-      await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", { data: { model: name, responses: [
-        { promptIncludes: summary, text: JSON.stringify({ p0: {
-          first: "report · Draft a progress report", next: "mail · then prepare an email", last: "none",
-        } }) },
-      ] } });
+      await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", {
+        data: {
+          model: name,
+          responses: [
+            {
+              promptIncludes: summary,
+              text: JSON.stringify({
+                p0: {
+                  first: "report · Draft a progress report",
+                  next: "mail · then prepare an email",
+                  last: "none",
+                },
+              }),
+            },
+          ],
+        },
+      });
     }
     await turnOnWithDefaults(call, ["copilot.assistant", "copilot.agentWork"]);
     await call("copilot.agent.get");
     const timeZone = new Date().getUTCHours() === 23 ? "Asia/Tokyo" : "UTC";
-    await call("calendar.workinghours.save", { expectedVersion: 0, rules: { timeZone, workingDays: [1, 2, 3, 4, 5, 6, 7],
-      hours: [{ start: "00:00", end: "23:59" }], holidays: [], exceptions: [] } });
+    await call("calendar.workinghours.save", {
+      expectedVersion: 0,
+      rules: {
+        timeZone,
+        workingDays: [1, 2, 3, 4, 5, 6, 7],
+        hours: [{ start: "00:00", end: "23:59" }],
+        holidays: [],
+        exceptions: [],
+      },
+    });
     const project = await call("projects.project.create", { title: "Harbor launch", summary });
     const taskTitle = "Check **inventory** <em>Friday</em>";
     const item = await call("todos.item.create", { list: project.scheduleId, title: taskTitle });
     const { version } = await call("projects.project.get", { projectId: project.id });
-    await call("projects.project.update", { projectId: project.id, expectedVersion: version, plan: {
-      baselines: [{ taskId: item.id, start: "2020-01-01", end: "2020-01-02" }], dependencies: [], milestones: [],
-    } });
+    await call("projects.project.update", {
+      projectId: project.id,
+      expectedVersion: version,
+      plan: {
+        baselines: [{ taskId: item.id, start: "2020-01-01", end: "2020-01-02" }],
+        dependencies: [],
+        milestones: [],
+      },
+    });
     const drive = server.origin + "/#/drive";
     await page.goto(drive);
     const navigations: string[] = [];
-    page.on("framenavigated", frame => { if (frame === page.mainFrame()) navigations.push(frame.url()); });
+    page.on("framenavigated", (frame) => {
+      if (frame === page.mainFrame()) navigations.push(frame.url());
+    });
     await call("copilot.agent.wake");
     const card = page.getByTestId("attention-card");
     await expect(card.getByTestId("notice-review")).toHaveCount(1, { timeout: 35_000 });
@@ -340,9 +521,9 @@ test("finish a guided review from Drive and resume at the saved step in the bell
     await card.getByTestId("attention-card-later").click();
     await card.getByRole("button", { name: "Do not disturb", exact: true }).click();
     const quiet = page.getByRole("dialog", { name: "Do not disturb", exact: true });
-    await quiet.evaluate(element => element.setAttribute("dir", "rtl"));
+    await quiet.evaluate((element) => element.setAttribute("dir", "rtl"));
     await expect(quiet).toBeInViewport({ ratio: 0.99 });
-    await quiet.evaluate(element => element.removeAttribute("dir"));
+    await quiet.evaluate((element) => element.removeAttribute("dir"));
     await quiet.getByRole("radio", { name: /^1 hour/ }).click();
     await quiet.getByRole("button", { name: "Turn on" }).click();
     await expect(quiet).toBeHidden();
@@ -374,7 +555,7 @@ test("finish a guided review from Drive and resume at the saved step in the bell
       await expect(report).toBeVisible();
     };
     await fromBell();
-    const closed = page.waitForResponse(response => response.url().endsWith("/notifications.attention.collapse"));
+    const closed = page.waitForResponse((response) => response.url().endsWith("/notifications.attention.collapse"));
     await report.getByRole("button", { name: "Cancel" }).click();
     const snoozed = await (await closed).json();
     expect(snoozed.state).toBe("snoozed");
@@ -383,10 +564,14 @@ test("finish a guided review from Drive and resume at the saved step in the bell
     const desktop = page.viewportSize();
     await page.setViewportSize({ width: 390, height: 844 });
     await expect(report).toBeVisible();
-    await expect.poll(() => report.evaluate(node => {
-      const bounds = node.getBoundingClientRect();
-      return bounds.left >= 0 && bounds.right <= window.innerWidth && node.scrollWidth <= node.clientWidth;
-    })).toBe(true);
+    await expect
+      .poll(() =>
+        report.evaluate((node) => {
+          const bounds = node.getBoundingClientRect();
+          return bounds.left >= 0 && bounds.right <= window.innerWidth && node.scrollWidth <= node.clientWidth;
+        }),
+      )
+      .toBe(true);
     if (desktop) await page.setViewportSize(desktop);
     await report.getByLabel("Editable draft").fill("Inventory is available on Friday.");
     await report.getByRole("button", { name: "Save Smart Doc" }).click();
@@ -417,9 +602,13 @@ test("finish a guided review from Drive and resume at the saved step in the bell
     expect((await messages("drafts"))[0].subject).toContain(project.title);
     expect(await messages("sent")).toEqual(before);
     await expect(page).toHaveURL(drive);
-    expect(navigations.every(url => url === drive)).toBe(true);
+    expect(navigations.every((url) => url === drive)).toBe(true);
   } finally {
     await server.stop();
-    try { await mail.stop(); } finally { await model.close(); }
+    try {
+      await mail.stop();
+    } finally {
+      await model.close();
+    }
   }
 });

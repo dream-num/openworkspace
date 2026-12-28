@@ -14,6 +14,9 @@ import type {
   ApprovalTemplateStatus,
   ApprovalTimeoutConfig,
   DepartmentRouteOverride,
+  ApprovalLimitProposal,
+  ApprovalCategory,
+  ApprovalReportPreset,
 } from "@open-workspace/core/approvals";
 import { token } from "@open-workspace/server-core/module";
 
@@ -193,10 +196,10 @@ export interface ApprovalSettings {
   workspaceId: string;
   /** Empty for the organization catalog, a person id for reports, or a template key for draft proposals. */
   ownerId: string;
-  limitChanges?: import("@open-workspace/core/approvals").ApprovalLimitProposal[];
+  limitChanges?: ApprovalLimitProposal[];
   revision: number;
-  categories?: import("@open-workspace/core/approvals").ApprovalCategory[];
-  reports?: import("@open-workspace/core/approvals").ApprovalReportPreset[];
+  categories?: ApprovalCategory[];
+  reports?: ApprovalReportPreset[];
   dueAt?: number;
 }
 
@@ -215,7 +218,11 @@ export interface ApprovalsRepository {
   deleteTemplate(workspaceId: string, id: string): Promise<boolean>;
 
   listTemplateVersions(workspaceId: string, templateId: string): Promise<StoredApprovalTemplateVersion[]>;
-  getTemplateVersion(workspaceId: string, templateId: string, versionNumber: number): Promise<StoredApprovalTemplateVersion | undefined>;
+  getTemplateVersion(
+    workspaceId: string,
+    templateId: string,
+    versionNumber: number,
+  ): Promise<StoredApprovalTemplateVersion | undefined>;
   putTemplateVersion(version: StoredApprovalTemplateVersion): Promise<void>;
 
   // Requests & steps
@@ -250,7 +257,11 @@ export interface ApprovalsRepository {
   deleteAwayDelegate(workspaceId: string, userId: string): Promise<boolean>;
 
   // AX1 template-scoped agent approval delegations
-  getAgentDelegation(workspaceId: string, userId: string, templateId: string): Promise<StoredApprovalAgentDelegation | undefined>;
+  getAgentDelegation(
+    workspaceId: string,
+    userId: string,
+    templateId: string,
+  ): Promise<StoredApprovalAgentDelegation | undefined>;
   listAgentDelegations(workspaceId: string, userId?: string): Promise<StoredApprovalAgentDelegation[]>;
   putAgentDelegation(delegation: StoredApprovalAgentDelegation): Promise<void>;
   deleteAgentDelegation(workspaceId: string, userId: string, templateId: string): Promise<boolean>;

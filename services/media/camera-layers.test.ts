@@ -3,7 +3,10 @@ import { test } from "node:test";
 import { primaryLayer, watchPrimary } from "./camera-layers.ts";
 
 function reports(low: number, high: number, ssrc = 2) {
-  return [{ rid: "high", ssrc, packetCount: high }, { rid: "low", ssrc: 1, packetCount: low }];
+  return [
+    { rid: "high", ssrc, packetCount: high },
+    { rid: "low", ssrc: 1, packetCount: low },
+  ];
 }
 
 test("early fallback requires continuing thumbnails and stable HD recovery before promotion", () => {
@@ -44,7 +47,14 @@ test("a new high SSRC must establish its own cadence before early promotion", ()
 
 test("missing counters, replaced streams and packet resets cannot prove a stall or pin a thumbnail", () => {
   const choose = primaryLayer("low", "high");
-  for (const row of [reports(1, 20), reports(2, 20), reports(3, 20, 3), reports(4, 20, 3), reports(5, 1, 3), reports(6, 1, 3)]) {
+  for (const row of [
+    reports(1, 20),
+    reports(2, 20),
+    reports(3, 20, 3),
+    reports(4, 20, 3),
+    reports(5, 1, 3),
+    reports(6, 1, 3),
+  ]) {
     assert.equal(choose(row), 1);
   }
   assert.equal(choose(reports(7, 1, 3)), 0);
@@ -53,24 +63,39 @@ test("missing counters, replaced streams and packet resets cannot prove a stall 
   assert.equal(choose([]), 1);
 });
 
-test("primary receivers share one camera sample and the last close stops sampling", async t => {
+test("primary receivers share one camera sample and the last close stops sampling", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let reads = 0;
-  const watch = watchPrimary({ async getStats() { return reports(++reads, 10); } } as unknown as Parameters<typeof watchPrimary>[0], "low", "high");
+  const watch = watchPrimary(
+    {
+      async getStats() {
+        return reports(++reads, 10);
+      },
+    } as unknown as Parameters<typeof watchPrimary>[0],
+    "low",
+    "high",
+  );
   function receiver() {
     let close: () => void;
     const layers: number[] = [];
     watch({
-      observer: { once(_event: string, callback: () => void) { close = callback; } },
+      observer: {
+        once(_event: string, callback: () => void) {
+          close = callback;
+        },
+      },
       preferredLayers: { spatialLayer: 1 },
-      async setPreferredLayers({ spatialLayer }: { spatialLayer: number }) { layers.push(spatialLayer); },
+      async setPreferredLayers({ spatialLayer }: { spatialLayer: number }) {
+        layers.push(spatialLayer);
+      },
     } as unknown as Parameters<typeof watch>[0]);
     return { layers, close: () => close() };
   }
-  const first = receiver(), second = receiver();
+  const first = receiver(),
+    second = receiver();
   for (let i = 0; i < 3; i++) {
     t.mock.timers.tick(200);
-    await new Promise(resolve => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
   }
   assert.equal(reads, 3);
   assert.deepEqual(first.layers, [0]);

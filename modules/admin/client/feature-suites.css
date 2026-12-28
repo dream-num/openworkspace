@@ -56,7 +56,9 @@
   border-radius: var(--ow-radius-lg, 16px);
   background: var(--ow-color-surface);
   border: 1px solid var(--ow-color-outline-variant);
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease;
 }
 
 .fs-card.is-enabled {

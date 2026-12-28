@@ -47,7 +47,8 @@ export default {
   "approvals.definition.watch": "需要关注的状态",
   "approvals.definition.reason": "变更原因（选填）",
   "approvals.definition.submit": "提交审批",
-  "approvals.definition.invalid": "名称和状态不能重复。名称最多 16 个，每个不超过 120 字。状态最多 32 个，每个不超过 80 字。",
+  "approvals.definition.invalid":
+    "名称和状态不能重复。名称最多 16 个，每个不超过 120 字。状态最多 32 个，每个不超过 80 字。",
   "approvals.definition.failed": "未能加载你负责的业务定义，请重试。",
   "approvals.definition.retry": "重试",
   "approvals.definition.failedSubmit": "未能提交变更，请重试。",
@@ -113,7 +114,8 @@ export default {
   "approvals.author.until_department_level": "从申请人所在部门逐级向上找负责人，包含目标层级。",
   "approvals.author.until_approval_limit": "逐级审批，直到审批人的额度足以覆盖申请金额。",
   "approvals.author.basis": "金额取自「{field}」 · {currency}",
-  "approvals.author.exceptions": "申请人不能自审。职责分离会检查角色冲突。提醒不会自动批准，休假代理只在指定时间和范围内生效。",
+  "approvals.author.exceptions":
+    "申请人不能自审。职责分离会检查角色冲突。提醒不会自动批准，休假代理只在指定时间和范围内生效。",
   "approvals.author.addCondition": "添加条件",
   "approvals.author.assistant": "秘书编排",
   "approvals.author.goal": "描述需要新增或修改的审批流程",
@@ -218,7 +220,8 @@ export default {
   "approvals.catalog.disable": "停用",
   "approvals.catalog.enable": "启用",
   "approvals.catalog.inUse": "有 {count, number} 个模板正在使用此分类，请调整模板分类或合并后再停用。",
-  "approvals.catalog.mergeHint": "将“{name}”及其 {count, number} 个模板合并到目标分类。新申请和汇总统计将使用目标分类。合并后无法撤销。",
+  "approvals.catalog.mergeHint":
+    "将“{name}”及其 {count, number} 个模板合并到目标分类。新申请和汇总统计将使用目标分类。合并后无法撤销。",
   "approvals.catalog.target": "目标分类",
   "approvals.catalog.choose": "选择分类",
   "approvals.catalog.confirmDisable": "新申请将无法选择“{name}”，历史数据仍可查询。确定停用吗？",
@@ -615,7 +618,8 @@ export default {
   "approvals.designer.condValue": "阈值",
   "approvals.designer.specialCasesHeading": "六大特殊规则与超时策略",
   "approvals.designer.reportingHeading": "只读多维表格报表同步（可选）",
-  "approvals.designer.reportingHelp": "审批原始数据保存在严格记录级权限的专用存储中；可按需单向同步只读副本到管理员名下的多维表格用于统计看板。",
+  "approvals.designer.reportingHelp":
+    "审批原始数据保存在严格记录级权限的专用存储中；可按需单向同步只读副本到管理员名下的多维表格用于统计看板。",
   "approvals.designer.reportingFileId": "多维表格文件 ID",
   "approvals.designer.reportingTableId": "数据表 ID（可选）",
   "approvals.designer.syncNow": "立即同步报表",
@@ -657,7 +661,8 @@ export default {
   "approvals.delegation.clear": "取消代理",
   "approvals.delegation.saved": "外出代理已保存。",
   "approvals.delegation.cleared": "外出代理已取消。",
-  "approvals.delegation.agentHelp": "默认情况下，AI 智能体禁止执行“同意”和“拒绝”操作。仅在您于此处按具体审批模板显式授权后，您的个人工作区智能体方可在额度内代为审批。",
+  "approvals.delegation.agentHelp":
+    "默认情况下，AI 智能体禁止执行“同意”和“拒绝”操作。仅在您于此处按具体审批模板显式授权后，您的个人工作区智能体方可在额度内代为审批。",
   "approvals.delegation.allowApprove": "允许同意",
   "approvals.delegation.allowDecline": "允许拒绝",
   "approvals.delegation.maxAmount": "单笔最高金额上限",

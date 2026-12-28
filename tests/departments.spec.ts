@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "./support/accounts";
+import { openAdminPage } from "./support/admin";
 
 /*
  * BP51 Step A — Admin › Directory › Departments (DAT-04; DEP-030).
@@ -11,18 +12,27 @@ import { api, call, closeAccounts, PAGE, prepareAccounts, visit, workIn } from "
 const madePassword = () => `${randomBytes(24).toString("base64url")}A1!`;
 
 async function inviteMember(browser: Browser, admin: Page, email: string, name: string) {
-  const invited = await call<{ link: string }>(admin, "organization.invitation.create", { email, role: "member", link: true });
+  const invited = await call<{ link: string }>(admin, "organization.invitation.create", {
+    email,
+    role: "member",
+    link: true,
+  });
   const token = /#\/join\/([\w-]+)/.exec(invited.link)![1];
   const context = await browser.newContext();
   const page = await context.newPage();
-  const created = await page.request.post(api("account/create"), { data: { token, name, password: madePassword() }, headers: { origin: PAGE } });
+  const created = await page.request.post(api("account/create"), {
+    data: { token, name, password: madePassword() },
+    headers: { origin: PAGE },
+  });
   expect(created.ok(), await created.text()).toBe(true);
-  const session = await (await page.request.get(api("session"))).json() as { principal: { user: { id: string } } };
+  const session = (await (await page.request.get(api("session"))).json()) as { principal: { user: { id: string } } };
   await context.close();
   return { id: session.principal.user.id, name, email };
 }
 
-test("DAT-04: an administrator builds a 3-level department tree, assigns heads, primary/secondary membership and profile, and moves a subtree", async ({ browser }) => {
+test("DAT-04: an administrator builds a 3-level department tree, assigns heads, primary/secondary membership and profile, and moves a subtree", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser);
   const [hedy] = pages;

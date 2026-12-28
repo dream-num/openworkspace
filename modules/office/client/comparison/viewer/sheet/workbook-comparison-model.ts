@@ -41,8 +41,7 @@ export const WorkbookCompareTitleCode = {
   SheetRenamed: "sheet-renamed",
   WorkbookRenamed: "workbook-renamed",
 } as const;
-export type WorkbookCompareTitleCode =
-  (typeof WorkbookCompareTitleCode)[keyof typeof WorkbookCompareTitleCode];
+export type WorkbookCompareTitleCode = (typeof WorkbookCompareTitleCode)[keyof typeof WorkbookCompareTitleCode];
 
 export interface WorkbookCompareRangeTarget {
   readonly endColumn: number;
@@ -296,9 +295,7 @@ const WORKSHEET_CATEGORIES: Exclude<WorkbookCompareCategory, "workbook">[] = [
   "pivot",
 ];
 
-export function buildWorkbookCompareModel(
-  input: BuildWorkbookCompareModelInput,
-): WorkbookCompareModel {
+export function buildWorkbookCompareModel(input: BuildWorkbookCompareModelInput): WorkbookCompareModel {
   const compareInfo = input.compareInfo;
   const sheetOptions = deriveCompareSheetOptions({
     baseSnapshot: input.baseSnapshot,
@@ -367,15 +364,11 @@ export function deriveCompareSheetOptions(input: {
       };
     })
     .sort((left, right) =>
-      left.sortOrder === right.sortOrder
-        ? left.label.localeCompare(right.label)
-        : left.sortOrder - right.sortOrder,
+      left.sortOrder === right.sortOrder ? left.label.localeCompare(right.label) : left.sortOrder - right.sortOrder,
     );
 }
 
-export function getDefaultCompareSheetId(
-  sheetOptions: readonly WorkbookCompareSheetOption[],
-): string | null {
+export function getDefaultCompareSheetId(sheetOptions: readonly WorkbookCompareSheetOption[]): string | null {
   return (
     (
       sheetOptions.find((option) => option.currentSheet !== null && !option.currentSheet.hidden) ??
@@ -575,8 +568,7 @@ export function buildWorkbookCompareSidebarTree(input: {
   const activeWorksheet =
     input.activeSheetId === null
       ? null
-      : (input.model.worksheets.find((worksheet) => worksheet.sheetId === input.activeSheetId) ??
-        null);
+      : (input.model.worksheets.find((worksheet) => worksheet.sheetId === input.activeSheetId) ?? null);
   return [
     {
       children: categoryNodes,
@@ -628,9 +620,7 @@ function buildCellRowTreeNodes(
   ];
 }
 
-export function collectWorkbookCompareSidebarItemIds(
-  nodes: readonly WorkbookCompareSidebarTreeNode[],
-): string[] {
+export function collectWorkbookCompareSidebarItemIds(nodes: readonly WorkbookCompareSidebarTreeNode[]): string[] {
   return nodes.flatMap((node) => [
     ...(node.itemId !== null ? [node.itemId] : []),
     ...collectWorkbookCompareSidebarItemIds(node.children ?? []),
@@ -678,8 +668,7 @@ function buildSummary(compareInfo: WorkbookCompareInfo): WorkbookCompareSummary 
     grouped.table.length;
   return {
     changedCells: grouped.cell.length,
-    changedSheets: Object.values(compareInfo.worksheets).filter((sheet) => sheet.items.length > 0)
-      .length,
+    changedSheets: Object.values(compareInfo.worksheets).filter((sheet) => sheet.items.length > 0).length,
     deletedColumns,
     deletedRows,
     hasChanges: items.length > 0,
@@ -690,20 +679,13 @@ function buildSummary(compareInfo: WorkbookCompareInfo): WorkbookCompareSummary 
   };
 }
 
-function countAxisChanges(
-  compareInfo: WorkbookCompareInfo,
-  axis: "column" | "row",
-  kind: "insert" | "delete",
-): number {
+function countAxisChanges(compareInfo: WorkbookCompareInfo, axis: "column" | "row", kind: "insert" | "delete"): number {
   return Object.values(compareInfo.worksheets).reduce((total, sheet) => {
-    const alignment =
-      axis === "row" ? sheet.selectionMapping.rowAlignment : sheet.selectionMapping.columnAlignment;
+    const alignment = axis === "row" ? sheet.selectionMapping.rowAlignment : sheet.selectionMapping.columnAlignment;
     return (
       total +
       (alignment ?? []).reduce(
-        (sum, run) =>
-          sum +
-          ((kind === "insert" ? run.leftStart === null : run.rightStart === null) ? run.count : 0),
+        (sum, run) => sum + ((kind === "insert" ? run.leftStart === null : run.rightStart === null) ? run.count : 0),
         0,
       )
     );

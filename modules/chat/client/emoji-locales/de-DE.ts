@@ -1573,7 +1573,7 @@ export default {
   "🆑": "Taste CL",
   "🆒": "Taste COOL",
   "🆓": "Taste FREE",
-  "ℹ️": "Information",
+  ℹ️: "Information",
   "🆔": "Taste ID",
   "Ⓜ️": "eingekreistes M",
   "🆕": "Taste NEW",

@@ -28,5 +28,9 @@ test("only a prebuilt addon whose digest is recorded or given passes", (t) => {
   assert.equal(opusProblem(unknown, sha("binary")), undefined, "a build may name the digest it checked");
   assert.match(opusProblem(unknown, sha("other")), /not /);
   const known = installed(t, { "node-v127-napi-v3-linux-x64-glibc-2.36": "not the release's binary" });
-  assert.match(opusProblem(known), new RegExp(`not ${KNOWN["node-v127-napi-v3-linux-x64-glibc-2.36"]}`), "a recorded platform's binary must be the recorded one");
+  assert.match(
+    opusProblem(known),
+    new RegExp(`not ${KNOWN["node-v127-napi-v3-linux-x64-glibc-2.36"]}`),
+    "a recorded platform's binary must be the recorded one",
+  );
 });

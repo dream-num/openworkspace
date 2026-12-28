@@ -19,10 +19,14 @@ test("complete answer blocks keep editable lines and short distinct replies acro
 
 test("an unfinished, unknown, empty or ambiguous block offers no controls", () => {
   for (const block of [
-    "```workspace-draft\nStill writing", "```workspace-draft\n  \n```", "```workspace-approve\nSend\n```",
-    "```workspace-choices\nOne\n```", "```workspace-choices\nOne\nOne \n```",
+    "```workspace-draft\nStill writing",
+    "```workspace-draft\n  \n```",
+    "```workspace-approve\nSend\n```",
+    "```workspace-choices\nOne\n```",
+    "```workspace-choices\nOne\nOne \n```",
     "```workspace-choices\nOne\n" + "x".repeat(81) + "\n```",
-    "```workspace-choices\nOne\nTwo\nThree\nFour\n```", "```workspace-draft extra\nText\n```",
+    "```workspace-choices\nOne\nTwo\nThree\nFour\n```",
+    "```workspace-draft extra\nText\n```",
   ]) {
     assert.equal(answerBlock(block), undefined);
     assert.equal(answerText(block), block);

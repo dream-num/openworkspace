@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
-test("people see the raised-hand queue and the host lowers one hand or the observed queue", async ({ browser }, info) => {
+test("people see the raised-hand queue and the host lowers one hand or the observed queue", async ({
+  browser,
+}, info) => {
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [host, member] = pages;
   try {
@@ -11,7 +13,7 @@ test("people see the raised-hand queue and the host lowers one hand or the obser
       await page.getByRole("button", { name: "Join now" }).click();
       await page.getByRole("button", { name: "People", exact: true }).click();
     }
-    const queues = pages.map(page => page.getByRole("region", { name: "Raised hands" }));
+    const queues = pages.map((page) => page.getByRole("region", { name: "Raised hands" }));
     await member.getByRole("button", { name: "Raise hand" }).click();
     await expect(queues[0].getByRole("listitem")).toHaveText(["Ada Lovelace"]);
     await host.getByRole("button", { name: "Raise hand" }).click();
@@ -21,7 +23,10 @@ test("people see the raised-hand queue and the host lowers one hand or the obser
     const row = await queues[0].getByRole("listitem").first().boundingBox();
     const control = await queues[0].getByRole("button", { name: "Lower Ada Lovelace’s hand" }).boundingBox();
     expect(panel && row && control).toBeTruthy();
-    await info.attach("meet-raised-hand-measures", { body: JSON.stringify({ panel, row, control }), contentType: "application/json" });
+    await info.attach("meet-raised-hand-measures", {
+      body: JSON.stringify({ panel, row, control }),
+      contentType: "application/json",
+    });
     const screenshot = info.outputPath("meet-raised-hand-queue.png");
     await host.screenshot({ path: screenshot });
     await info.attach("meet-raised-hand-queue", { path: screenshot, contentType: "image/png" });
@@ -35,5 +40,7 @@ test("people see the raised-hand queue and the host lowers one hand or the obser
       await expect(queues[i]).toHaveCount(0);
       await expect(page.getByRole("button", { name: "Raise hand" })).toHaveAttribute("aria-pressed", "false");
     }
-  } finally { await closeAccounts(pages); }
+  } finally {
+    await closeAccounts(pages);
+  }
 });

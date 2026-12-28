@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
+import { useLayoutEffect, useRef } from "react";
+import type { ReactNode, RefObject } from "react";
 
 /** Keep the list in the combobox's focus scope, above any scrolling or translated dialog. */
 export function PeoplePopup({ anchor, children }: { anchor: RefObject<HTMLElement | null>; children: ReactNode }) {
@@ -55,5 +56,9 @@ export function PeoplePopup({ anchor, children }: { anchor: RefObject<HTMLElemen
       panel.hidePopover();
     };
   }, [anchor]);
-  return <div ref={popup} popover="manual" className="pp-popup">{children}</div>;
+  return (
+    <div ref={popup} popover="manual" className="pp-popup">
+      {children}
+    </div>
+  );
 }

@@ -2,16 +2,20 @@ import assert from "node:assert/strict";
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
 import { createSocket } from "node:dgram";
 import type { AddressInfo } from "node:net";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import type { JoinAnswer } from "@open-workspace/core/call";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
 import { turnStandIn } from "@open-workspace/rtc-server/testing/turn";
-import { CALLS, type Calls } from "@open-workspace/server-core/calls";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { CALLS } from "@open-workspace/server-core/calls";
+import type { Calls } from "@open-workspace/server-core/calls";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { mediaStandIn } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
 import { installed } from "./server.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP43 — Meetings through company networks (TURN relay) (TRN-001 to TRN-003; TRN-AT-01).
@@ -56,16 +60,22 @@ async function setup(t: TestContext, engine: "sqlite" | "postgres", variables: R
       return {};
     },
   };
-  const app = await accountsServer(t, {
-    WORKSPACE_TESTING: "1",
-    WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-bp43-turn-tests",
-    WORKSPACE_MODULES: "organization,authorization,admin,rtc,turnfixture",
-    WORKSPACE_RTC_MEDIA_URL: media.url,
-    WORKSPACE_RTC_MEDIA_SECRET: mediaSecret,
-    WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
-    ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
-    ...variables,
-  }, [...installed, fixture]).finally(() => { if (pg) t.after(() => pg.stop()); });
+  const app = await accountsServer(
+    t,
+    {
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-bp43-turn-tests",
+      WORKSPACE_MODULES: "organization,authorization,admin,rtc,turnfixture",
+      WORKSPACE_RTC_MEDIA_URL: media.url,
+      WORKSPACE_RTC_MEDIA_SECRET: mediaSecret,
+      WORKSPACE_RTC_MEDIA_TIMEOUT_SECONDS: "1",
+      ...(pg && { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pg.database() }),
+      ...variables,
+    },
+    [...installed, fixture],
+  ).finally(() => {
+    if (pg) t.after(() => pg.stop());
+  });
   await app.server.app.listen({ port: 0, host: "127.0.0.1" });
   const { port } = app.server.app.server.address() as AddressInfo;
   await app.database.accounts.addAdministrator("olga@example.com", Date.now());
@@ -95,7 +105,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: BP43 TURN relay test, SSRF checks, per-device network check, and MCP parity (TRN-AT-01)`, async (t) => {
     const turn = await turnStandIn({ secret: TURN_SECRET });
     t.after(() => turn.close());
-    const unconfiguredTurn = await turnStandIn({ secret: "different-external-host-secret-not-shared", host: "::1", udp: false });
+    const unconfiguredTurn = await turnStandIn({
+      secret: "different-external-host-secret-not-shared",
+      host: "::1",
+      udp: false,
+    });
     t.after(() => unconfiguredTurn.close());
     // UDP port that silently drops packets (simulates corporate firewall blocking UDP).
     const silentUdp = createSocket("udp4");
@@ -115,18 +129,45 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 2. SSRF metadata/link-local addresses are refused on both rtc.relay.update and rtc.turn.test.
     const initial = await http("rtc.relay.get", {}, operator);
-    assert.equal((await refusal("rtc.relay.update", {
-      versions: initial.versions,
-      urls: ["turn:169.254.169.254:3478?transport=tcp"],
-      lifetime: 600,
-      secret: TURN_SECRET,
-    }, operator)).code, "invalid_input");
-    assert.equal((await refusal("rtc.turn.test", {
-      urls: ["turn:metadata.google.internal:3478?transport=tcp"],
-    }, operator)).code, "invalid_input");
-    assert.equal((await refusal("rtc.turn.test", {
-      urls: ["http://127.0.0.1:8080"],
-    }, operator)).code, "invalid_input");
+    assert.equal(
+      (
+        await refusal(
+          "rtc.relay.update",
+          {
+            versions: initial.versions,
+            urls: ["turn:169.254.169.254:3478?transport=tcp"],
+            lifetime: 600,
+            secret: TURN_SECRET,
+          },
+          operator,
+        )
+      ).code,
+      "invalid_input",
+    );
+    assert.equal(
+      (
+        await refusal(
+          "rtc.turn.test",
+          {
+            urls: ["turn:metadata.google.internal:3478?transport=tcp"],
+          },
+          operator,
+        )
+      ).code,
+      "invalid_input",
+    );
+    assert.equal(
+      (
+        await refusal(
+          "rtc.turn.test",
+          {
+            urls: ["http://127.0.0.1:8080"],
+          },
+          operator,
+        )
+      ).code,
+      "invalid_input",
+    );
 
     // 3. Before TURN is configured, rtc.network.check reports no relay and keeps policy = "all".
     const beforeCheck = await http("rtc.network.check", { policy: "relay" }, member);
@@ -142,12 +183,16 @@ for (const engine of ["sqlite", "postgres"] as const) {
       `turn:127.0.0.1:${silentUdp.address().port}?transport=udp`,
       `turn:127.0.0.1:${turn.tcpPort}?transport=tcp`,
     ];
-    const saved = await http("rtc.relay.update", {
-      versions: initial.versions,
-      urls,
-      lifetime: 43200,
-      secret: TURN_SECRET,
-    }, operator);
+    const saved = await http(
+      "rtc.relay.update",
+      {
+        versions: initial.versions,
+        urls,
+        lifetime: 43200,
+        secret: TURN_SECRET,
+      },
+      operator,
+    );
     assert.equal(saved.secretSet, true);
     assert.equal(saved.managed, true);
     assert.equal(JSON.stringify(saved).includes(TURN_SECRET), false, "shared secret never returned");
@@ -172,9 +217,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.deepEqual(turn.released, turn.allocations, "every diagnostic allocation is released immediately");
 
     // 6. Probing an unconfigured candidate host must NEVER send HMAC credentials derived from the deployment secret.
-    const candidateProbe = await http("rtc.turn.test", {
-      urls: [`turn:[::1]:${unconfiguredTurn.tcpPort}?transport=tcp`],
-    }, operator);
+    const candidateProbe = await http(
+      "rtc.turn.test",
+      {
+        urls: [`turn:[::1]:${unconfiguredTurn.tcpPort}?transport=tcp`],
+      },
+      operator,
+    );
     assert.equal(candidateProbe.results[0].ok, false);
     assert.equal(candidateProbe.results[0].step, "credentials");
     assert.equal(unconfiguredTurn.allocations.length, 0);
@@ -192,9 +241,13 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(netHttp.iceTransportPolicy, "relay");
     assert.equal(netHttp.iceServers.length, 2);
     const relayEntry = netHttp.iceServers[1];
-    const [expiryText, deviceId] = relayEntry.username.split(":");
+    const [expiryText] = relayEntry.username.split(":");
     // Random hexadecimal digits can spell a short user id, so the whole shape is checked instead.
-    assert.match(relayEntry.username, /^\d+:check-[0-9a-f]{12}$/, "the username is an expiry and a random device, never a user id");
+    assert.match(
+      relayEntry.username,
+      /^\d+:check-[0-9a-f]{12}$/,
+      "the username is an expiry and a random device, never a user id",
+    );
     assert.ok(Number(expiryText) >= beforeTs + 298 && Number(expiryText) <= beforeTs + 305);
     assert.equal(relayEntry.credential, createHmac("sha1", TURN_SECRET).update(relayEntry.username).digest("base64"));
     assert.equal(JSON.stringify(netHttp).includes(TURN_SECRET), false);
@@ -203,17 +256,29 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const netMcp = await tool("rtc.network.check", { policy: "relay" }, memberApp.headers);
     assert.equal(netMcp.iceTransportPolicy, "relay");
     assert.equal(netMcp.turn.delivered, true);
-    assert.notEqual(netMcp.iceServers[1].username, relayEntry.username, "each network check mints a distinct per-device credential");
+    assert.notEqual(
+      netMcp.iceServers[1].username,
+      relayEntry.username,
+      "each network check mints a distinct per-device credential",
+    );
     assert.equal(JSON.stringify(netMcp).includes(TURN_SECRET), false);
 
     // 8. Admin enables workspace.mcpAdministration and invokes rtc.turn.test over MCP.
-    const settingList = await http<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, operator);
+    const settingList = await http<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      operator,
+    );
     const mcpSetting = settingList.find((s) => s.key === "workspace.mcpAdministration");
-    await http("admin.setting.change", {
-      key: "workspace.mcpAdministration",
-      value: true,
-      expectedVersion: mcpSetting?.own?.version ?? 0,
-    }, operator);
+    await http(
+      "admin.setting.change",
+      {
+        key: "workspace.mcpAdministration",
+        value: true,
+        expectedVersion: mcpSetting?.own?.version ?? 0,
+      },
+      operator,
+    );
     const adminApp = await app.app("Olga's admin assistant", operator, "read write administer");
     const mcpTurnTest = await tool("rtc.turn.test", {}, adminApp.headers);
     assert.equal(mcpTurnTest.summary.tcpOk, true);

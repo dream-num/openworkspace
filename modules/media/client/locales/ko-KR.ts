@@ -26,12 +26,15 @@ export default {
   "images.import.animated": "움직이는 이미지는 첫 프레임만 유지되므로 여기에서 편집할 수 없습니다.",
   "images.import.bytes": "워크스페이스 서버가 없으면 최대 24MB의 이미지만 편집할 수 있습니다.",
   "images.import.decode": "이미지를 읽지 못했습니다.",
-  "images.import.heic": "이 워크스페이스에는 HEIC 이미지 리더가 없습니다. 관리자에게 추가를 요청하거나 이미지를 JPEG 또는 PNG로 저장해 업로드하세요.",
+  "images.import.heic":
+    "이 워크스페이스에는 HEIC 이미지 리더가 없습니다. 관리자에게 추가를 요청하거나 이미지를 JPEG 또는 PNG로 저장해 업로드하세요.",
   "images.import.large": "이미지가 너무 커서 여기에서 편집할 수 없습니다.",
   "images.import.pages": "여러 페이지로 된 TIFF는 첫 페이지만 유지되므로 여기에서 편집할 수 없습니다.",
-  "images.import.renderer": "TIFF 편집에 필요한 이미지 서비스가 이 워크스페이스에서 실행되고 있지 않습니다. 관리자가 설정할 수 있습니다.",
+  "images.import.renderer":
+    "TIFF 편집에 필요한 이미지 서비스가 이 워크스페이스에서 실행되고 있지 않습니다. 관리자가 설정할 수 있습니다.",
   "images.import.time": "이미지를 읽는 데 시간이나 메모리가 너무 많이 필요합니다.",
-  "images.import.type": "이 유형의 이미지는 편집할 수 없습니다. 이미지 편집기에서 PNG, JPEG, WebP, BMP, AVIF, SVG, TIFF 파일을 열 수 있습니다.",
+  "images.import.type":
+    "이 유형의 이미지는 편집할 수 없습니다. 이미지 편집기에서 PNG, JPEG, WebP, BMP, AVIF, SVG, TIFF 파일을 열 수 있습니다.",
   "images.kind.image.label": "이미지",
   "images.kind.image.plural": "이미지",
   "images.kind.image.title": "제목 없는 이미지",
@@ -78,5 +81,5 @@ export default {
   "images.transform.subtitle": "프레임 조정",
   "images.transform.title": "변형",
   "images.transform.turn": "시계 반대 방향으로 90° 회전",
-  "images.unreadable": "이 편집기로 만든 이미지가 아니므로 파일을 표시할 수 없습니다."
+  "images.unreadable": "이 편집기로 만든 이미지가 아니므로 파일을 표시할 수 없습니다.",
 };

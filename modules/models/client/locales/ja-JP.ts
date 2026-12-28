@@ -1,21 +1,26 @@
 export default {
   "models.connections.start": "AI を設定",
   "models.connections.verify": "接続して続行",
-  "models.connections.guide": "モデルに短い挨拶を依頼し、返答があった場合のみ接続を保存します。次に、有効にする機能を選択します。",
+  "models.connections.guide":
+    "モデルに短い挨拶を依頼し、返答があった場合のみ接続を保存します。次に、有効にする機能を選択します。",
   "models.connections.startHint": "AI を設定してプロバイダをテストし、推奨モデルを確認して機能を選択します。",
   "models.connections.testHint": "接続をテストしてモデルを読み込み、「クイック設定」を開いてモデルと機能を選択します。",
   "models.tab.advanced": "詳細設定",
-  "models.usage.noPrice": "一部の呼び出しには費用の見積もりがありません。「モデル」で 100 万トークンあたりの入力料金と出力料金を設定すると、今後の費用を見積もれます。",
+  "models.usage.noPrice":
+    "一部の呼び出しには費用の見積もりがありません。「モデル」で 100 万トークンあたりの入力料金と出力料金を設定すると、今後の費用を見積もれます。",
   "models.usage.noMatch": "このフィルタに一致する呼び出しはありません。",
-  "models.usage.firstCall": "接続テストと設定時の挨拶は対象外です。AI 機能を有効にして使用すると、ここに呼び出しが表示されます。",
-  "models.setup.suggested": "メインモデルが質問に回答します。推奨モデルをそのまま使用し、次に有効にする機能を選べます。",
+  "models.usage.firstCall":
+    "接続テストと設定時の挨拶は対象外です。AI 機能を有効にして使用すると、ここに呼び出しが表示されます。",
+  "models.setup.suggested":
+    "メインモデルが質問に回答します。推奨モデルをそのまま使用し、次に有効にする機能を選べます。",
   "models.setup.otherRoles": "詳細設定（追加のロールを {count} 件割り当て済み）",
   "models.setup.chooseMain": "続行するにはメインモデルを選択してください。",
   "models.setup.customize": "機能を自分で選択",
   "models.setup.tryAssistant": "Copilot を試す",
   "models.setup.noCompatible": "利用可能な互換モデルはありません",
   "models.setup.chooseRole": "有効にできる機能を確認するには、モデルを 1 つ以上選択してください。",
-  "models.setup.enabled": "AI 機能を {count} 件有効にしました。機能を使用すると、呼び出しが「使用状況」に表示されます。",
+  "models.setup.enabled":
+    "AI 機能を {count} 件有効にしました。機能を使用すると、呼び出しが「使用状況」に表示されます。",
   "models.actions": "操作",
   "models.admin.models.ai.name": "AI モデルとポリシー",
   "models.admin.models.disclosure.name": "AI コンテンツの開示",
@@ -23,13 +28,16 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "Gemini 3.1 Flash TTS プレビュー版",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "低遅延で費用対効果の高い音声合成",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "スタジオ品質の多言語音声",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "中国語と英語の高速音声認識 ASR（SiliconFlow / FunASR）",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "中国語と英語の高速音声認識 ASR（SiliconFlow / FunASR）",
   "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "OpenAI 互換の調整可能な音声合成（TTS）",
-  "models.admin.preset.openai-compatible.model.kokoro.note": "オープンウェイト版 Kokoro TTS（Speaches / Kokoro-FastAPI）",
+  "models.admin.preset.openai-compatible.model.kokoro.note":
+    "オープンウェイト版 Kokoro TTS（Speaches / Kokoro-FastAPI）",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "OpenAI 互換の高音質音声合成（TTS）",
   "models.admin.preset.openai-compatible.model.tts-1.note": "OpenAI 互換の標準音声合成（TTS）",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "OpenAI 互換の標準 Whisper",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "高速な多言語版 Whisper（Groq / vLLM / SiliconFlow）",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "高速な多言語版 Whisper（Groq / vLLM / SiliconFlow）",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "高精度の多言語版 Whisper",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "高速、高精度、低コスト",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "自然で調整可能な音声、低コスト",
@@ -66,49 +74,70 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "高精度の多言語版 Whisper",
   "models.admin.use.approvals.design.description": "承認ステップと項目の変更案を提示して確認を求めます。",
   "models.admin.use.approvals.design.label": "承認デザイナー",
-  "models.admin.use.automation.document.description": "フローのステップの指示と前のステップの値から文書を作成し、所有者のドライブに新しいファイルとして保存します。",
+  "models.admin.use.automation.document.description":
+    "フローのステップの指示と前のステップの値から文書を作成し、所有者のドライブに新しいファイルとして保存します。",
   "models.admin.use.automation.document.label": "フローが作成する文書",
-  "models.admin.use.automation.draft.description": "目標と利用可能なカタログからフローの下書きやステップを提案します。採用する内容はユーザーが選びます。",
+  "models.admin.use.automation.draft.description":
+    "目標と利用可能なカタログからフローの下書きやステップを提案します。採用する内容はユーザーが選びます。",
   "models.admin.use.automation.draft.label": "文章からフローを作成",
-  "models.admin.use.automation.research.description": "フロー所有者が閲覧できるワークスペースのナレッジから、ステップの質問に関するレポートを作成します。",
+  "models.admin.use.automation.research.description":
+    "フロー所有者が閲覧できるワークスペースのナレッジから、ステップの質問に関するレポートを作成します。",
   "models.admin.use.automation.research.label": "フローでの調査",
-  "models.admin.use.automation.step.description": "ステップの指示とフローで収集したメール本文などに基づき、「質問する」「抽出」「要約」「分類」「執筆」「判断」を実行します。",
+  "models.admin.use.automation.step.description":
+    "ステップの指示とフローで収集したメール本文などに基づき、「質問する」「抽出」「要約」「分類」「執筆」「判断」を実行します。",
   "models.admin.use.automation.step.label": "フローの AI ステップ",
-  "models.admin.use.calendar.scheduling.description": "参加者全員の空き時間、勤務時間、勤務地に合わせて最適な会議時間、会議室、下書きを提案します。",
+  "models.admin.use.calendar.scheduling.description":
+    "参加者全員の空き時間、勤務時間、勤務地に合わせて最適な会議時間、会議室、下書きを提案します。",
   "models.admin.use.calendar.scheduling.label": "カレンダーの日程調整の提案",
-  "models.admin.use.chat.catchUp.description": "本人だけに、スペースで閲覧可能な未読メッセージを要約し、各要点の出典メッセージを示します。",
+  "models.admin.use.chat.catchUp.description":
+    "本人だけに、スペースで閲覧可能な未読メッセージを要約し、各要点の出典メッセージを示します。",
   "models.admin.use.chat.catchUp.label": "チャットの未読メッセージの要約",
-  "models.admin.use.chat.spaceAsync.description": "スペースの匿名アンケートの記述回答と毎日のスタンドアップの報告を要約します。投票やアンケートはモデルなしでも使えます。",
+  "models.admin.use.chat.spaceAsync.description":
+    "スペースの匿名アンケートの記述回答と毎日のスタンドアップの報告を要約します。投票やアンケートはモデルなしでも使えます。",
   "models.admin.use.chat.spaceAsync.label": "スペース エージェントのアンケートと朝会",
-  "models.admin.use.chat.spaceSummaries.description": "スペース エージェントの日次・週次要約や解決済みスレッドの結論は全員が閲覧できるメッセージのみから作成・投稿します。個人用要約には本人の閲覧権限を適用します。",
+  "models.admin.use.chat.spaceSummaries.description":
+    "スペース エージェントの日次・週次要約や解決済みスレッドの結論は全員が閲覧できるメッセージのみから作成・投稿します。個人用要約には本人の閲覧権限を適用します。",
   "models.admin.use.chat.spaceSummaries.label": "スペース エージェントの要約",
-  "models.admin.use.chat.spaceTodos.description": "スペースのメッセージから各自の約束を検出し、スペース エージェントが本人にタスクを提案して確認を求められるようにします。",
+  "models.admin.use.chat.spaceTodos.description":
+    "スペースのメッセージから各自の約束を検出し、スペース エージェントが本人にタスクを提案して確認を求められるようにします。",
   "models.admin.use.chat.spaceTodos.label": "スペース エージェントの ToDo",
-  "models.admin.use.chat.voice.description": "発話をチャットの入力欄に文字起こしします。ストリーミング対応時はリアルタイムで処理します。テキストは通常のメッセージとして送信され、音声は保存されません。",
+  "models.admin.use.chat.voice.description":
+    "発話をチャットの入力欄に文字起こしします。ストリーミング対応時はリアルタイムで処理します。テキストは通常のメッセージとして送信され、音声は保存されません。",
   "models.admin.use.chat.voice.label": "チャットの音声入力",
-  "models.admin.use.chat.voiceMessage.description": "送信後に音声メッセージをバックグラウンドで文字起こしします。結果はメッセージ本文として表示・検索できます。",
+  "models.admin.use.chat.voiceMessage.description":
+    "送信後に音声メッセージをバックグラウンドで文字起こしします。結果はメッセージ本文として表示・検索できます。",
   "models.admin.use.chat.voiceMessage.label": "チャットの音声メッセージの文字起こし",
-  "models.admin.use.copilot.autonomous.description": "ワークスペース エージェントが勤務時間内の予定に従い、また本人に関わる事柄があるときに、ルールの範囲内でワークスペースの機能を使って自律的に代理操作します。",
+  "models.admin.use.copilot.autonomous.description":
+    "ワークスペース エージェントが勤務時間内の予定に従い、また本人に関わる事柄があるときに、ルールの範囲内でワークスペースの機能を使って自律的に代理操作します。",
   "models.admin.use.copilot.autonomous.label": "ワークスペース エージェントの自律実行",
-  "models.admin.use.copilot.callHost.description": "通話中の進行エージェントの発言を生成します。全員が閲覧できる情報源と主催者から委任された操作だけを使います。",
+  "models.admin.use.copilot.callHost.description":
+    "通話中の進行エージェントの発言を生成します。全員が閲覧できる情報源と主催者から委任された操作だけを使います。",
   "models.admin.use.copilot.callHost.label": "通話の進行エージェント",
-  "models.admin.use.copilot.callTurn.description": "通話中に宛先のない発言に進行エージェントが応じるべきか判断し、進行に必要な場合だけメインモデルを呼び出します。",
+  "models.admin.use.copilot.callTurn.description":
+    "通話中に宛先のない発言に進行エージェントが応じるべきか判断し、進行に必要な場合だけメインモデルを呼び出します。",
   "models.admin.use.copilot.callTurn.label": "通話の進行役の発言判断",
-  "models.admin.use.copilot.chat.description": "Copilot パネルで質問に答え、アシスタントとしてワークスペースの機能を使いユーザーに代わって操作します。",
+  "models.admin.use.copilot.chat.description":
+    "Copilot パネルで質問に答え、アシスタントとしてワークスペースの機能を使いユーザーに代わって操作します。",
   "models.admin.use.copilot.chat.label": "Copilot の会話",
-  "models.admin.use.copilot.image.description": "Copilot のプロンプトに従い、組織の標準画像モデルで画像を生成・編集します。",
+  "models.admin.use.copilot.image.description":
+    "Copilot のプロンプトに従い、組織の標準画像モデルで画像を生成・編集します。",
   "models.admin.use.copilot.image.label": "Copilot の画像生成",
-  "models.admin.use.copilot.speech.description": "依頼に応じて Copilot の回答を読み上げます。回答文だけを渡し、ツール呼び出しやその結果は渡しません。音声は保存しません。モデル未設定の場合、組織が許可すれば端末の音声で読み上げます。",
+  "models.admin.use.copilot.speech.description":
+    "依頼に応じて Copilot の回答を読み上げます。回答文だけを渡し、ツール呼び出しやその結果は渡しません。音声は保存しません。モデル未設定の場合、組織が許可すれば端末の音声で読み上げます。",
   "models.admin.use.copilot.speech.label": "Copilot の回答の読み上げ",
-  "models.admin.use.copilot.triage.description": "前回の確認後に本人に関わる変更を整理し、エージェントの対応が必要な場合だけメインモデルを呼び出します。",
+  "models.admin.use.copilot.triage.description":
+    "前回の確認後に本人に関わる変更を整理し、エージェントの対応が必要な場合だけメインモデルを呼び出します。",
   "models.admin.use.copilot.triage.label": "ワークスペース エージェントによる変更の仕分け",
-  "models.admin.use.copilot.voice.description": "発話を Copilot の入力欄のプロンプトに変換します。ストリーミング対応時はリアルタイムで処理します。テキストは本人のメッセージとして送信され、音声は保存されません。",
+  "models.admin.use.copilot.voice.description":
+    "発話を Copilot の入力欄のプロンプトに変換します。ストリーミング対応時はリアルタイムで処理します。テキストは本人のメッセージとして送信され、音声は保存されません。",
   "models.admin.use.copilot.voice.label": "Copilot の音声入力",
-  "models.admin.use.drive.ai.description": "PDF に関する質問にページ番号を示して回答し、ドライブのファイルをフォルダやラベルで整理する方法を提案します。",
+  "models.admin.use.drive.ai.description":
+    "PDF に関する質問にページ番号を示して回答し、ドライブのファイルをフォルダやラベルで整理する方法を提案します。",
   "models.admin.use.drive.ai.label": "ドライブの AI アシスタント",
   "models.admin.use.drive.speech.description": "ドライブ内の PDF 文書の要約を合成音声で読み上げます。",
   "models.admin.use.drive.speech.label": "PDF の音声要約",
-  "models.admin.use.forms.draft.description": "自然言語の指示からセクション、質問、選択肢、入力規則、任意のテスト解答を含む構造化フォームを下書きします。",
+  "models.admin.use.forms.draft.description":
+    "自然言語の指示からセクション、質問、選択肢、入力規則、任意のテスト解答を含む構造化フォームを下書きします。",
   "models.admin.use.forms.draft.label": "説明からフォームの下書きを作成",
   "models.admin.use.forms.suggest.description": "既存のフォームに関連する追加の質問や改善点を提案します。",
   "models.admin.use.forms.suggest.label": "フォームの質問を提案",
@@ -118,11 +147,14 @@ export default {
   "models.admin.use.knowledge.answer.label": "ナレッジに基づく回答",
   "models.admin.use.knowledge.embedding.description": "索引付きの文章を意味検索用のベクトルに変換します。",
   "models.admin.use.knowledge.embedding.label": "ナレッジの埋め込み",
-  "models.admin.use.knowledge.extract.description": "議事録の出典付きの決定事項とアクション、閲覧可能なチャット メッセージに名前が出てくる対象を特定します。",
+  "models.admin.use.knowledge.extract.description":
+    "議事録の出典付きの決定事項とアクション、閲覧可能なチャット メッセージに名前が出てくる対象を特定します。",
   "models.admin.use.knowledge.extract.label": "ナレッジの抽出",
-  "models.admin.use.mail.assistant.description": "メールのスレッドを要約し、文脈に沿った返信を提案し、閲覧可能なメールに関する質問に答え、会議を予定する意図を検出します。",
+  "models.admin.use.mail.assistant.description":
+    "メールのスレッドを要約し、文脈に沿った返信を提案し、閲覧可能なメールに関する質問に答え、会議を予定する意図を検出します。",
   "models.admin.use.mail.assistant.label": "メール アシスタント",
-  "models.admin.use.mail.compose.description": "書き手の指示に沿ってメールの文面を提案し、語調や長さを調整したり、提出された下書き本文を校正したりします。",
+  "models.admin.use.mail.compose.description":
+    "書き手の指示に沿ってメールの文面を提案し、語調や長さを調整したり、提出された下書き本文を校正したりします。",
   "models.admin.use.mail.compose.label": "メール作成",
   "models.admin.use.media.background.description": "画像エディタで写真の背景を削除し、透明な背景に被写体を残します。",
   "models.admin.use.media.background.label": "画像の背景を削除",
@@ -134,43 +166,59 @@ export default {
   "models.admin.use.meet.agentSpeech.label": "会議の司会エージェントの音声",
   "models.admin.use.meet.captionTranslation.description": "ライブ字幕を参加者の希望する言語に翻訳します。",
   "models.admin.use.meet.captionTranslation.label": "会議の字幕翻訳",
-  "models.admin.use.meet.interpretation.description": "翻訳済みの会議字幕から通訳音声を合成し、機能を有効にした人だけに個別に届けます。",
+  "models.admin.use.meet.interpretation.description":
+    "翻訳済みの会議字幕から通訳音声を合成し、機能を有効にした人だけに個別に届けます。",
   "models.admin.use.meet.interpretation.label": "会議の音声通訳",
   "models.admin.use.meet.liveInterpretation.description": "発言を翻訳し、各リスナーだけに聞こえる音声で届けます。",
   "models.admin.use.meet.liveInterpretation.label": "音声の直接翻訳",
-  "models.admin.use.minutes.summary.description": "利用が許可された文字起こしの箇所から根拠を添えて議事録を作成します。",
+  "models.admin.use.minutes.summary.description":
+    "利用が許可された文字起こしの箇所から根拠を添えて議事録を作成します。",
   "models.admin.use.minutes.summary.label": "議事録",
-  "models.admin.use.models.voiceTidy.description": "組織がこの音声入力の整形を有効にすると、送信前に間投詞や言い直しを除き、句読点を修正します。発話だけを渡し、語が追加されていない結果だけを使います。",
+  "models.admin.use.models.voiceTidy.description":
+    "組織がこの音声入力の整形を有効にすると、送信前に間投詞や言い直しを除き、句読点を修正します。発話だけを渡し、語が追加されていない結果だけを使います。",
   "models.admin.use.models.voiceTidy.label": "音声入力の整形",
-  "models.admin.use.modelsfixture.document.description": "文書を 1 文に要約します。モデルモジュールのテスト用定義です。",
+  "models.admin.use.modelsfixture.document.description":
+    "文書を 1 文に要約します。モデルモジュールのテスト用定義です。",
   "models.admin.use.modelsfixture.document.label": "文書要約のテスト",
-  "models.admin.use.modelsfixture.index.description": "テキストをベクトルに変換します。モデルモジュールのテスト用定義です。",
+  "models.admin.use.modelsfixture.index.description":
+    "テキストをベクトルに変換します。モデルモジュールのテスト用定義です。",
   "models.admin.use.modelsfixture.index.label": "インデックスのテスト",
-  "models.admin.use.modelsfixture.picture.description": "説明に基づいて画像を描きます。モデルモジュールのテスト用定義です。",
+  "models.admin.use.modelsfixture.picture.description":
+    "説明に基づいて画像を描きます。モデルモジュールのテスト用定義です。",
   "models.admin.use.modelsfixture.picture.label": "画像生成のテスト",
-  "models.admin.use.modelsfixture.summary.description": "テキストを 1 文に要約します。モデルモジュールのテスト用定義です。",
+  "models.admin.use.modelsfixture.summary.description":
+    "テキストを 1 文に要約します。モデルモジュールのテスト用定義です。",
   "models.admin.use.modelsfixture.summary.label": "要約のテスト",
-  "models.admin.use.modelsfixture.voice.description": "話した内容を入力欄のテキストに変換します。モデルモジュールのテスト用定義です。",
+  "models.admin.use.modelsfixture.voice.description":
+    "話した内容を入力欄のテキストに変換します。モデルモジュールのテスト用定義です。",
   "models.admin.use.modelsfixture.voice.label": "音声入力のテスト",
-  "models.admin.use.office.draft.description": "ユーザーの指示と指定の資料からプレゼンの構成を作り、承認された構成に従って各スライドの本文とスピーカー ノートを作成します。スライド単位の作成や修正、文書の下書き、校正、短縮もできます。",
+  "models.admin.use.office.draft.description":
+    "ユーザーの指示と指定の資料からプレゼンの構成を作り、承認された構成に従って各スライドの本文とスピーカー ノートを作成します。スライド単位の作成や修正、文書の下書き、校正、短縮もできます。",
   "models.admin.use.office.draft.label": "プレゼンテーションの生成",
-  "models.admin.use.office.illustration.description": "説明に基づいてスライドや文書の挿絵を描きます。必要に応じて開いているスライドや文書の内容も使えます。",
+  "models.admin.use.office.illustration.description":
+    "説明に基づいてスライドや文書の挿絵を描きます。必要に応じて開いているスライドや文書の内容も使えます。",
   "models.admin.use.office.illustration.label": "イラストと画像",
-  "models.admin.use.office.imageIsolate.description": "画像から主な被写体を切り抜いて背景を除去し、ドキュメントやスライド用の透過 PNG にします。",
+  "models.admin.use.office.imageIsolate.description":
+    "画像から主な被写体を切り抜いて背景を除去し、ドキュメントやスライド用の透過 PNG にします。",
   "models.admin.use.office.imageIsolate.label": "画像の被写体を切り抜く",
-  "models.admin.use.office.sheetAi.description": "=AI() のセル内プロンプトと範囲を評価し、数式入りのスプレッドシートを作成・修正し、編集可能なシートのキャンバスを作成します。",
+  "models.admin.use.office.sheetAi.description":
+    "=AI() のセル内プロンプトと範囲を評価し、数式入りのスプレッドシートを作成・修正し、編集可能なシートのキャンバスを作成します。",
   "models.admin.use.office.sheetAi.label": "スプレッドシートの AI",
-  "models.admin.use.office.speech.description": "文書をセクションごとに読み上げ、音声ファイルをドライブの元の文書と同じ場所に保存します。各スライドのナレーション原稿も読み上げます。",
+  "models.admin.use.office.speech.description":
+    "文書をセクションごとに読み上げ、音声ファイルをドライブの元の文書と同じ場所に保存します。各スライドのナレーション原稿も読み上げます。",
   "models.admin.use.office.speech.label": "文書の読み上げとスライドのナレーション",
-  "models.admin.use.projects.brief.description": "閲覧者がアクセスできる情報源だけを使って進捗を要約し、プロジェクト報告書を下書きします。",
+  "models.admin.use.projects.brief.description":
+    "閲覧者がアクセスできる情報源だけを使って進捗を要約し、プロジェクト報告書を下書きします。",
   "models.admin.use.projects.brief.label": "プロジェクトの要約とレポート",
   "models.admin.use.transcription.live.description": "通話中に各自がマイクで話した内容をリアルタイムで認識します。",
   "models.admin.use.transcription.live.label": "ライブ字幕",
   "models.admin.use.transcription.speech.description": "各マイクの録音から音声を認識し、タイムスタンプを返します。",
   "models.admin.use.transcription.speech.label": "会議の文字起こし",
-  "models.admin.use.translation.document.description": "文書、スプレッドシート、プレゼンテーションのテキストを翻訳します。",
+  "models.admin.use.translation.document.description":
+    "文書、スプレッドシート、プレゼンテーションのテキストを翻訳します。",
   "models.admin.use.translation.document.label": "ドキュメント翻訳",
-  "models.admin.use.translation.message.description": "指定されたチャット メッセージを閲覧者向けに翻訳します。自動翻訳がオンの場合は他言語のメッセージも表示時に翻訳します。",
+  "models.admin.use.translation.message.description":
+    "指定されたチャット メッセージを閲覧者向けに翻訳します。自動翻訳がオンの場合は他言語のメッセージも表示時に翻訳します。",
   "models.admin.use.translation.message.label": "メッセージの翻訳",
   "models.app.my-learning.name": "学習に使われる自分の作業",
   "models.cancel": "キャンセル",
@@ -189,7 +237,8 @@ export default {
   "models.close": "閉じる",
   "models.connections.add": "接続を追加",
   "models.connections.addAction": "追加",
-  "models.connections.addLead": "モデルプロバイダ、中継サービス、または自社モデルサーバーのアカウントに接続し、接続をテストしてモデルを取得します。",
+  "models.connections.addLead":
+    "モデルプロバイダ、中継サービス、または自社モデルサーバーのアカウントに接続し、接続をテストしてモデルを取得します。",
   "models.connections.address": "アドレス",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "接続の詳細設定",
@@ -205,10 +254,12 @@ export default {
   "models.connections.keyNotSet": "未設定",
   "models.connections.keySet": "設定済み",
   "models.connections.kind": "プロバイダ",
-  "models.connections.lead": "このワークスペースから呼び出せるモデルプロバイダ、中継サービス、自社モデルサーバーです。追加や変更ができるのはデプロイ管理者のみです。",
+  "models.connections.lead":
+    "このワークスペースから呼び出せるモデルプロバイダ、中継サービス、自社モデルサーバーです。追加や変更ができるのはデプロイ管理者のみです。",
   "models.connections.leaves": "社外に送信",
   "models.connections.models": "モデル（任意）",
-  "models.connections.modelsHint": "/v1/models を公開しないサーバーでは、モデル ID をカンマ区切りで指定できます。接続テスト時にサーバーから一覧を更新します。",
+  "models.connections.modelsHint":
+    "/v1/models を公開しないサーバーでは、モデル ID をカンマ区切りで指定できます。接続テスト時にサーバーから一覧を更新します。",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "新しい API キー",
   "models.connections.none": "まだモデルプロバイダに接続していません。",
@@ -216,7 +267,8 @@ export default {
   "models.connections.private": "自社のマシンで実行",
   "models.connections.region": "地域",
   "models.connections.reload": "接続を再読み込み",
-  "models.connections.removeLead": "この接続のモデルとキーを削除します。これらのモデルを指定した用途は代替モデルに切り替わります。",
+  "models.connections.removeLead":
+    "この接続のモデルとキーを削除します。これらのモデルを指定した用途は代替モデルに切り替わります。",
   "models.connections.removeName": "「{name}」を削除",
   "models.connections.removeTitle": "「{name}」を削除しますか？",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -240,20 +292,23 @@ export default {
   "models.disclosure.auditColUse": "モデルの用途",
   "models.disclosure.auditEmpty": "このフィルタに一致する AI 開示記録はまだありません。",
   "models.disclosure.auditHeading": "生成と開示の監査",
-  "models.disclosure.auditPrivacyNote": "モデルの用途とコンテンツの種類ごとにのみ記録します。開示記録には個人のユーザー ID や氏名を保存しません。",
+  "models.disclosure.auditPrivacyNote":
+    "モデルの用途とコンテンツの種類ごとにのみ記録します。開示記録には個人のユーザー ID や氏名を保存しません。",
   "models.disclosure.auditTotal": "総記録数",
   "models.disclosure.colCustomLabel": "カスタムラベル",
   "models.disclosure.colKind": "コンテンツの種類",
   "models.disclosure.colPlacement": "配置",
   "models.disclosure.colStyle": "スタイル",
   "models.disclosure.defaultLabelPlaceholder": "AI による生成",
-  "models.disclosure.explicitHelp": "AI で生成した画像、ドキュメント、音声、公開ページにわかりやすいラベルを表示します。",
+  "models.disclosure.explicitHelp":
+    "AI で生成した画像、ドキュメント、音声、公開ページにわかりやすいラベルを表示します。",
   "models.disclosure.explicitLabel": "明示的な可視ラベル",
   "models.disclosure.filterApply": "絞り込む",
   "models.disclosure.filterContentKind": "コンテンツの種類で絞り込む",
   "models.disclosure.filterModelUse": "モデルの用途で絞り込む（例：office.slide.illustrate）",
   "models.disclosure.forbidden": "AI コンテンツの開示を管理するには組織の管理者権限が必要です。",
-  "models.disclosure.implicitHelp": "生成・エクスポートしたファイルに C2PA JUMBF コンテンツ認証情報と GB 45438-2025 の AIGC メタデータを埋め込みます。",
+  "models.disclosure.implicitHelp":
+    "生成・エクスポートしたファイルに C2PA JUMBF コンテンツ認証情報と GB 45438-2025 の AIGC メタデータを埋め込みます。",
   "models.disclosure.implicitLabel": "機械可読の不可視メタデータ（C2PA + GB 45438）",
   "models.disclosure.inspectAction": "ファイルを調べる",
   "models.disclosure.inspectDetected": "AI 生成コンテンツを含む",
@@ -262,10 +317,12 @@ export default {
   "models.disclosure.inspectModelUse": "モデルの用途",
   "models.disclosure.inspectNone": "AI の来歴メタデータは検出されませんでした",
   "models.disclosure.inspectorHeading": "ファイルの来歴チェッカー",
-  "models.disclosure.inspectorLead": "ドライブのファイルまたはアップロードしたファイルの C2PA コンテンツ認証情報、GB 45438-2025 の AIGC メタデータ、IPTC/XMP の来歴情報を調べます。",
+  "models.disclosure.inspectorLead":
+    "ドライブのファイルまたはアップロードしたファイルの C2PA コンテンツ認証情報、GB 45438-2025 の AIGC メタデータ、IPTC/XMP の来歴情報を調べます。",
   "models.disclosure.inspectStandards": "検出した規格",
   "models.disclosure.inspectUploadAction": "ローカルファイルを調べる…",
-  "models.disclosure.interactionHelp": "会議、チャット、メール、承認、コメント、連携中のチャットプラットフォームで AI アシスタントであることを明示します。",
+  "models.disclosure.interactionHelp":
+    "会議、チャット、メール、承認、コメント、連携中のチャットプラットフォームで AI アシスタントであることを明示します。",
   "models.disclosure.interactionLabel": "AI とのやり取りの開示",
   "models.disclosure.kind.audio": "音声と読み上げ用の要約",
   "models.disclosure.kind.interaction": "AI とのやり取り（会議、チャット、メール、プラットフォーム）",
@@ -273,16 +330,20 @@ export default {
   "models.disclosure.kind.published": "公開済みのサイト、フォーム、共有リンク",
   "models.disclosure.kind.text": "エディタ内の AI が書いた文章",
   "models.disclosure.labelFor": "{kind}のカスタムラベル",
-  "models.disclosure.lead": "AI 生成コンテンツと AI とのやり取りに付ける可視ラベル、C2PA コンテンツ認証情報、中国の GB 45438-2025 に基づく不可視メタデータを設定します。",
+  "models.disclosure.lead":
+    "AI 生成コンテンツと AI とのやり取りに付ける可視ラベル、C2PA コンテンツ認証情報、中国の GB 45438-2025 に基づく不可視メタデータを設定します。",
   "models.disclosure.loading": "AI コンテンツ開示ポリシーを読み込んでいます…",
   "models.disclosure.lockedByPolicy": "地域ポリシーによりロックされています",
   "models.disclosure.no": "いいえ",
-  "models.disclosure.noModelNotice": "AI モデルが未設定のため、このワークスペースではコンテンツの生成やラベル付けを行いません。下の来歴チェッカーでは受信ファイルの C2PA と GB 45438 のマークを読み取れます。",
-  "models.disclosure.noRemovalNote": "Open Workspace には AI ラベルや C2PA と GB 45438 の来歴メタデータを削除するオプションはありません。",
+  "models.disclosure.noModelNotice":
+    "AI モデルが未設定のため、このワークスペースではコンテンツの生成やラベル付けを行いません。下の来歴チェッカーでは受信ファイルの C2PA と GB 45438 のマークを読み取れます。",
+  "models.disclosure.noRemovalNote":
+    "Open Workspace には AI ラベルや C2PA と GB 45438 の来歴メタデータを削除するオプションはありません。",
   "models.disclosure.origin.exported": "エクスポート済み",
   "models.disclosure.origin.generated": "プラットフォームで生成",
   "models.disclosure.origin.uploaded": "外部からアップロード",
-  "models.disclosure.ownViewBoundary": "自分の画面だけに適用されます。他の人と共有または送信するコンテンツには組織の開示ラベルと C2PA / GB 45438 メタデータが常に残ります。",
+  "models.disclosure.ownViewBoundary":
+    "自分の画面だけに適用されます。他の人と共有または送信するコンテンツには組織の開示ラベルと C2PA / GB 45438 メタデータが常に残ります。",
   "models.disclosure.ownViewLead": "自分のワークスペース画面で控えめな AI 開示バッジを非表示にするかを選択します。",
   "models.disclosure.ownViewSaved": "自分の画面の AI バッジ表示設定を保存しました。",
   "models.disclosure.ownViewTitle": "AI 開示の表示設定",
@@ -295,7 +356,8 @@ export default {
   "models.disclosure.placement.top-right": "右上",
   "models.disclosure.placementFor": "{kind}の配置",
   "models.disclosure.policyHeading": "組織の開示ルール",
-  "models.disclosure.providerCodeHelp": "GB 45438-2025 の不可視メタデータに埋め込みます。個人のユーザー ID や氏名は含まれません。",
+  "models.disclosure.providerCodeHelp":
+    "GB 45438-2025 の不可視メタデータに埋め込みます。個人のユーザー ID や氏名は含まれません。",
   "models.disclosure.providerCodeLabel": "サービス提供者コード（ContentProducer / ContentPropagator）",
   "models.disclosure.providerCodePlaceholder": "例：OW-CN-0001",
   "models.disclosure.providerCodeRequired": "中国本土では必須",
@@ -321,7 +383,8 @@ export default {
   "models.disclosure.title": "AI 生成コンテンツの表示と開示",
   "models.disclosure.yes": "はい",
   "models.edit": "編集",
-  "models.features.arrived": "{count, plural, other {新しい AI 機能 # 件（{names}）が利用可能です。オンにするまで無効のままです。}}",
+  "models.features.arrived":
+    "{count, plural, other {新しい AI 機能 # 件（{names}）が利用可能です。オンにするまで無効のままです。}}",
   "models.features.calls": "呼び出し（30 日間）",
   "models.features.callsValue": "{count, plural, other {# 回}}",
   "models.features.choose": "モデルを選択",
@@ -333,7 +396,8 @@ export default {
   "models.features.followRoleUse": "「{use}」をロールに従う設定に戻す",
   "models.features.followsRole": "「{role}」に従う",
   "models.features.gotIt": "了解",
-  "models.features.lead": "インストール済みの全モジュールの AI 機能、モデルに送る内容、実行のタイミングを示します。各機能はオンにしてモデルを確認するまで無効です。",
+  "models.features.lead":
+    "インストール済みの全モジュールの AI 機能、モデルに送る内容、実行のタイミングを示します。各機能はオンにしてモデルを確認するまで無効です。",
   "models.features.manageRoles": "ロールを管理",
   "models.features.needsModel": "機能をオンにするには用途ごとにモデルが必要です。",
   "models.features.new": "新着",
@@ -352,7 +416,8 @@ export default {
   "models.features.proposedFollows": "提案：「{role}」に従う（{model}）",
   "models.features.ready": "準備完了",
   "models.features.review": "確認",
-  "models.features.rolesNotice": "有効な機能は、上書きしない限りロールのモデルを使用します。「ロール」タブで設定してください。",
+  "models.features.rolesNotice":
+    "有効な機能は、上書きしない限りロールのモデルを使用します。「ロール」タブで設定してください。",
   "models.features.runs.asked": "リクエスト時",
   "models.features.runs.asked.about": "ユーザーまたはプログラムからのリクエストで実行されます。",
   "models.features.runs.itself": "自動実行",
@@ -383,7 +448,8 @@ export default {
   "models.feedback.candidateAccepted": "サンドボックスでの再現チェック用に候補を承諾しました。",
   "models.feedback.candidateDismissed": "候補を無視しました。",
   "models.feedback.candidateFilter": "ステータス",
-  "models.feedback.candidatesLead": "コメント付きの低評価を、プライバシーを保護したサンドボックス再現用の回帰テスト候補として提示します。投稿者の身元は表示されず、出力の抜粋は内容の収集が有効だった場合のみ表示されます。",
+  "models.feedback.candidatesLead":
+    "コメント付きの低評価を、プライバシーを保護したサンドボックス再現用の回帰テスト候補として提示します。投稿者の身元は表示されず、出力の抜粋は内容の収集が有効だった場合のみ表示されます。",
   "models.feedback.candidateState.accepted": "承諾済み",
   "models.feedback.candidateState.dismissed": "無視済み",
   "models.feedback.candidateState.none": "なし",
@@ -426,7 +492,8 @@ export default {
   "models.feedback.questionText": "質問（任意）",
   "models.feedback.refresh": "更新",
   "models.feedback.requestCreated": "対象を絞ったフィードバック依頼を開始しました。",
-  "models.feedback.requestsLead": "特定の機能、タスク、スキル、リリースの展開について、選択した部門やグループに作業を妨げない短いフィードバックを依頼します。通知は引き続き 1 人 1 日 1 回までで、会議中、集中時間、通知の停止時間には表示されません。",
+  "models.feedback.requestsLead":
+    "特定の機能、タスク、スキル、リリースの展開について、選択した部門やグループに作業を妨げない短いフィードバックを依頼します。通知は引き続き 1 人 1 日 1 回までで、会議中、集中時間、通知の停止時間には表示されません。",
   "models.feedback.requestStatus.active": "進行中",
   "models.feedback.requestStatus.ended": "終了",
   "models.feedback.requestStatus.stopped": "停止中",
@@ -434,11 +501,13 @@ export default {
   "models.feedback.requestStopped": "フィードバック依頼を停止しました。",
   "models.feedback.selectDepartment": "部門を選択",
   "models.feedback.selectGroup": "グループを選択",
-  "models.feedback.statsLead": "タスク、リリース、スキル、部門、フィードバック依頼ごとに高評価と低評価の割合と主な理由を集計します。プライバシー保護のため最低人数未満のグループは自動的に非表示になり、個人の情報は開示されません。",
+  "models.feedback.statsLead":
+    "タスク、リリース、スキル、部門、フィードバック依頼ごとに高評価と低評価の割合と主な理由を集計します。プライバシー保護のため最低人数未満のグループは自動的に非表示になり、個人の情報は開示されません。",
   "models.feedback.statsTitle": "AI 出力の評価と理由",
   "models.feedback.stopRequest": "停止",
   "models.feedback.suppressed": "非表示（{count, plural, other {# 人未満}}）",
-  "models.feedback.suppressedBreakdowns": "ワークスペースがプライバシー保護に必要な人数に達するまで、タスク、リリース、スキル、部門、フィードバック依頼ごとの内訳は表示されません。",
+  "models.feedback.suppressedBreakdowns":
+    "ワークスペースがプライバシー保護に必要な人数に達するまで、タスク、リリース、スキル、部門、フィードバック依頼ごとの内訳は表示されません。",
   "models.feedback.tagRelease": "リリース：{id}",
   "models.feedback.tagSkill": "スキル：{id}",
   "models.feedback.tagTask": "タスク：{id}",
@@ -464,7 +533,8 @@ export default {
   "models.keys.drive": "ドライブ",
   "models.keys.everyone": "すべてのメンバー",
   "models.keys.full": "Copilot の全アクセス権",
-  "models.keys.hint": "プロバイダへの支払いはメンバーが負担します。既存のワークスペースの権限と承認ルールが適用されます。",
+  "models.keys.hint":
+    "プロバイダへの支払いはメンバーが負担します。既存のワークスペースの権限と承認ルールが適用されます。",
   "models.keys.limited": "組織の接続許可リストにより、個人用サービスの利用がブロックされています。",
   "models.keys.mail": "メール",
   "models.keys.notice": "メンバーはアクセス権のあるワークスペースのデータを選択したプロバイダに送信できます。",
@@ -540,7 +610,8 @@ export default {
   "models.learning.kind.org_style": "組織のスタイルとテンプレート",
   "models.learning.kind.preference_pairs": "選好ペア（編集と承認）",
   "models.learning.kind.trajectories": "ツール使用履歴（教師あり学習）",
-  "models.learning.lead": "組織の学習データセットを整備し、人による審査後に TRL と Croissant-RAI 形式でエクスポートします。学習済みモデルを比較評価し、部門ごとに展開して即時にロールバックできます。",
+  "models.learning.lead":
+    "組織の学習データセットを整備し、人による審査後に TRL と Croissant-RAI 形式でエクスポートします。学習済みモデルを比較評価し、部門ごとに展開して即時にロールバックできます。",
   "models.learning.manageReleases": "「リリース」を開く",
   "models.learning.mode.content": "コンテンツ",
   "models.learning.mode.structure_only": "構造のみ",
@@ -552,11 +623,13 @@ export default {
   "models.learning.on": "オン",
   "models.learning.ontologyVersion": "オントロジー",
   "models.learning.openReviewQueue": "サンプルを審査",
-  "models.learning.overviewLead": "組織と部門別の確認率、編集率、破棄率を集計します。プライバシー基準の人数に満たないグループは非表示です。",
+  "models.learning.overviewLead":
+    "組織と部門別の確認率、編集率、破棄率を集計します。プライバシー基準の人数に満たないグループは非表示です。",
   "models.learning.overviewTitle": "学習ループの概要",
   "models.learning.periodEnd": "期間の終了（UTC）",
   "models.learning.periodStart": "期間の開始（UTC）",
-  "models.learning.policyLead": "既定では構造だけを収集し、プロンプトや内容は保存しません。内容の収集は既定でオフです。部門とアプリごとに有効にします。",
+  "models.learning.policyLead":
+    "既定では構造だけを収集し、プロンプトや内容は保存しません。内容の収集は既定でオフです。部門とアプリごとに有効にします。",
   "models.learning.policySaved": "収集ポリシーを保存しました。",
   "models.learning.policyTitle": "収集ポリシー",
   "models.learning.proposalAccept": "承認して下書きを作成",
@@ -568,18 +641,22 @@ export default {
   "models.learning.proposalsTitle": "高速ループのスキルとフローの提案",
   "models.learning.readinessCost": "現在の支出：月 {cost} · 推定節約額：月 {saving}",
   "models.learning.readinessKeepFast": "高速ループを継続",
-  "models.learning.readinessLead": "小規模な組織では、専門モデルの学習が採算に合うまで、通常は高速ループ（スキル、プロンプト、フロー）を数か月使います。",
+  "models.learning.readinessLead":
+    "小規模な組織では、専門モデルの学習が採算に合うまで、通常は高速ループ（スキル、プロンプト、フロー）を数か月使います。",
   "models.learning.readinessQuality": "現在の品質 {current}% → 専門モデルの推定値 {est}%",
   "models.learning.readinessReady": "学習開始可能",
-  "models.learning.readinessSamples": "{confirmed, plural, other {確認済みサンプル # 件}} · {pairs, plural, other {選好ペア # 組}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, other {確認済みサンプル # 件}} · {pairs, plural, other {選好ペア # 組}}",
   "models.learning.readinessTitle": "タスク別の専門モデル学習の準備状況",
   "models.learning.recentReleasesTitle": "最近の AI 設定リリース",
   "models.learning.regionalDutiesConfirm": "EU の従業員代表との協議と日本の APPI に基づく従業員への通知を確認",
-  "models.learning.regionalDutiesLead": "内容の収集を有効にする前に、EU の該当法域での従業員代表または従業員評議会への協議と、日本の個人情報保護法（APPI）に基づく従業員への通知が完了していることを確認してください。",
+  "models.learning.regionalDutiesLead":
+    "内容の収集を有効にする前に、EU の該当法域での従業員代表または従業員評議会への協議と、日本の個人情報保護法（APPI）に基づく従業員への通知が完了していることを確認してください。",
   "models.learning.regionalDutiesTitle": "地域の法的義務の履行確認が必要です（L.6 項）",
   "models.learning.rejectSample": "却下",
   "models.learning.releaseApproved": "リリースのエクスポートを承認しました。",
-  "models.learning.releaseBuilt": "リリース v{version} を作成しました（{count, plural, other {非識別化したサンプル # 件}}）。",
+  "models.learning.releaseBuilt":
+    "リリース v{version} を作成しました（{count, plural, other {非識別化したサンプル # 件}}）。",
   "models.learning.releaseCol": "リリース",
   "models.learning.releasesTitle": "リリース",
   "models.learning.reviewQueue": "手動審査キュー",
@@ -602,7 +679,8 @@ export default {
   "models.learning.selectRelease": "リリースを選択",
   "models.learning.selectUse": "AI の用途を選択",
   "models.learning.startExport": "パッケージをエクスポート",
-  "models.learning.structureCapture": "構造のみ収集（機能 ID、オントロジーのオブジェクト型、結果、所要時間。内容は含めません）",
+  "models.learning.structureCapture":
+    "構造のみ収集（機能 ID、オントロジーのオブジェクト型、結果、所要時間。内容は含めません）",
   "models.learning.structureCaptureShort": "構造の収集",
   "models.learning.target.download": "ダウンロード",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +702,12 @@ export default {
   "models.mine.contentState": "内容の収集：{state}",
   "models.mine.department": "所属部門：{name}",
   "models.mine.erasedActive": "消去が有効です。あなたの作業は学習データセットから除外されます",
-  "models.mine.erasureLead": "学習用に収集された記録の消去を申請します。収集した生データはすぐに削除され、未エクスポートのリリースは置き換えられます。今後のデータセットにはあなたのデータが含まれません。",
+  "models.mine.erasureLead":
+    "学習用に収集された記録の消去を申請します。収集した生データはすぐに削除され、未エクスポートのリリースは置き換えられます。今後のデータセットにはあなたのデータが含まれません。",
   "models.mine.erasureReason": "理由（任意）",
   "models.mine.erasureReasonPlaceholder": "消去記録へのメモ（任意）",
-  "models.mine.erasureRequested": "消去を記録しました。{purged, plural, other {生データ # 件を削除}}、{affected, plural, other {影響を受けるリリースは # 件}}です。",
+  "models.mine.erasureRequested":
+    "消去を記録しました。{purged, plural, other {生データ # 件を削除}}、{affected, plural, other {影響を受けるリリースは # 件}}です。",
   "models.mine.erasureTitle": "自分の学習データを消去",
   "models.mine.feedbackColNote": "メモ",
   "models.mine.feedbackColOutput": "AI 出力",
@@ -636,18 +716,24 @@ export default {
   "models.mine.feedbackDelete": "削除",
   "models.mine.feedbackDeleted": "すべてのデータセットからフィードバックを削除しました。",
   "models.mine.feedbackEmpty": "AI 出力へのフィードバックはまだ送信していません。",
-  "models.mine.feedbackListLead": "自分が送信した AI 出力へのフィードバックを確認または削除できます。削除すると、すべての学習・評価データセットから完全に消去されます。",
+  "models.mine.feedbackListLead":
+    "自分が送信した AI 出力へのフィードバックを確認または削除できます。削除すると、すべての学習・評価データセットから完全に消去されます。",
   "models.mine.feedbackListTitle": "自分の AI フィードバック",
-  "models.mine.feedbackPrefsLead": "AI 出力の末尾に組織がときどきフィードバック依頼を表示できるようにするか選択します。",
+  "models.mine.feedbackPrefsLead":
+    "AI 出力の末尾に組織がときどきフィードバック依頼を表示できるようにするか選択します。",
   "models.mine.feedbackPrefsSaved": "フィードバック依頼の設定を保存しました。",
   "models.mine.feedbackPrefsTitle": "フィードバック依頼の通知",
-  "models.mine.feedbackRequestsHint": "フィードバック依頼をオフにすると個別の通知は止まります。AI 出力の「良い」「悪い」ボタンは引き続き通知なしで使えます。",
+  "models.mine.feedbackRequestsHint":
+    "フィードバック依頼をオフにすると個別の通知は止まります。AI 出力の「良い」「悪い」ボタンは引き続き通知なしで使えます。",
   "models.mine.feedbackRequestsToggle": "対象を絞ったフィードバック依頼を許可",
-  "models.mine.flowDisabledNote": "「フロー」に無効な下書きとして保存しました。内容を確認し、準備ができたら有効にしてください。",
+  "models.mine.flowDisabledNote":
+    "「フロー」に無効な下書きとして保存しました。内容を確認し、準備ができたら有効にしてください。",
   "models.mine.flowDraftCreated": "フローの下書きを作成しました",
-  "models.mine.lead": "作業内容が個人の評価に使われることはありません。部門に適用される収集設定の確認、収集拒否の管理、個人スキルやフローの提案の確認ができます。",
+  "models.mine.lead":
+    "作業内容が個人の評価に使われることはありません。部門に適用される収集設定の確認、収集拒否の管理、個人スキルやフローの提案の確認ができます。",
   "models.mine.noContentApps": "すべてのアプリで内容の収集が無効です。",
-  "models.mine.noModelBody": "このワークスペースには AI モデルが設定されていないため、学習データの収集、提案、フィードバックの管理は無効です。",
+  "models.mine.noModelBody":
+    "このワークスペースには AI モデルが設定されていないため、学習データの収集、提案、フィードバックの管理は無効です。",
   "models.mine.noModelTitle": "AI モデル未設定",
   "models.mine.noProposals": "確認待ちの個人スキルやフローの提案はありません。",
   "models.mine.openFlowEditor": "フローエディタで開く",
@@ -670,10 +756,12 @@ export default {
   "models.models.can": "機能",
   "models.models.connection": "接続",
   "models.models.corrected": "管理者が設定",
-  "models.models.editLead": "カタログに誤りがあればモデルの機能を修正し、利用料金の見積もりに使う単価を設定してください。接続テスト後も設定は保持されます。",
+  "models.models.editLead":
+    "カタログに誤りがあればモデルの機能を修正し、利用料金の見積もりに使う単価を設定してください。接続テスト後も設定は保持されます。",
   "models.models.editName": "「{name}」を編集",
   "models.models.editTitle": "「{name}」を編集",
-  "models.models.lead": "接続で利用できるモデルとその機能です。モデルをオフにすると、どの用途でも使用されなくなります。",
+  "models.models.lead":
+    "接続で利用できるモデルとその機能です。モデルをオフにすると、どの用途でも使用されなくなります。",
   "models.models.model": "モデル",
   "models.models.none": "モデルがありません。接続をテストしてモデルを取得してください。",
   "models.models.on": "オン",
@@ -686,16 +774,22 @@ export default {
   "models.name": "名前",
   "models.network.default": "サーバーのデフォルト",
   "models.network.direct": "直接接続",
-  "models.network.envHint": "サーバーの HTTPS_PROXY または HTTP_PROXY を使用します。NO_PROXY に一致する宛先には直接接続します。",
-  "models.network.help": "OWS サーバー上のこのプロバイダ接続にのみ適用されます。保存後にテストし、モデル一覧の取得時間を比較してください。",
+  "models.network.envHint":
+    "サーバーの HTTPS_PROXY または HTTP_PROXY を使用します。NO_PROXY に一致する宛先には直接接続します。",
+  "models.network.help":
+    "OWS サーバー上のこのプロバイダ接続にのみ適用されます。保存後にテストし、モデル一覧の取得時間を比較してください。",
   "models.network.label": "プロキシ設定",
-  "models.network.macHint": "OWS を実行する Mac のローカル HTTPS プロキシを使用します。ポートの変更は新しいリクエストに適用されます。プロキシが停止するとリクエストは失敗します。",
+  "models.network.macHint":
+    "OWS を実行する Mac のローカル HTTPS プロキシを使用します。ポートの変更は新しいリクエストに適用されます。プロキシが停止するとリクエストは失敗します。",
   "models.network.macos": "ローカルの macOS プロキシを使用",
   "models.network.missing": "経路を使用できません。別の経路を選択してください",
   "models.network.named": "保存済みのプロキシを選択",
-  "models.network.namedHint": "プロキシのアドレスと認証情報はサーバーに保存されます。保存してから接続をテストしてください。",
-  "models.network.none": "OWS を実行する Mac でローカル HTTPS プロキシを有効にしてこのダイアログを開き直すか、サーバーで HTTPS_PROXY を設定してください。",
-  "models.network.private": "プロキシを使用するには公開 HTTPS 接続を選択してください。サーバーのプロキシを経由しない場合は「直接接続」を選択します。",
+  "models.network.namedHint":
+    "プロキシのアドレスと認証情報はサーバーに保存されます。保存してから接続をテストしてください。",
+  "models.network.none":
+    "OWS を実行する Mac でローカル HTTPS プロキシを有効にしてこのダイアログを開き直すか、サーバーで HTTPS_PROXY を設定してください。",
+  "models.network.private":
+    "プロキシを使用するには公開 HTTPS 接続を選択してください。サーバーのプロキシを経由しない場合は「直接接続」を選択します。",
   "models.network.profile": "プロキシ · {name}",
   "models.network.profileName": "保存済みプロキシ",
   "models.network.system": "サーバーの環境変数のプロキシを使用",
@@ -713,7 +807,8 @@ export default {
   "models.outcome.rate_limited": "レート制限中",
   "models.outcome.timeout": "タイムアウト",
   "models.outcome.waited": "待機時間が長すぎます",
-  "models.policies.agentLimits": "エージェントの各費目は個別の上限で停止します。上限を設ける費目にはモデルの料金設定が必要です。自律作業には 1 日の呼び出し回数制限も適用されます。",
+  "models.policies.agentLimits":
+    "エージェントの各費目は個別の上限で停止します。上限を設ける費目にはモデルの料金設定が必要です。自律作業には 1 日の呼び出し回数制限も適用されます。",
   "models.policies.allow": "{connection} の {name} を許可",
   "models.policies.allowance.docStyleImitation": "文書の書式や文体の模倣（月間）",
   "models.policies.allowance.driveOrganize": "モデルによるドライブのファイル整理（月間）",
@@ -723,33 +818,40 @@ export default {
   "models.policies.allowance.sheetCanvas": "スプレッドシートのキャンバス作成（月間）",
   "models.policies.allowance.sheetGeneration": "スプレッドシートの生成と修正（月間）",
   "models.policies.allowances": "AI 利用枠",
-  "models.policies.allowancesLead": "コンテンツ生成機能の個人別上限です。既定値は Google Workspace Business Plus の利用枠です。毎月または毎日の開始時（UTC）にリセットされます。0 で一時停止します。",
+  "models.policies.allowancesLead":
+    "コンテンツ生成機能の個人別上限です。既定値は Google Workspace Business Plus の利用枠です。毎月または毎日の開始時（UTC）にリセットされます。0 で一時停止します。",
   "models.policies.allowed": "許可",
   "models.policies.budget": "予算",
-  "models.policies.budgetLead": "予算は UTC の暦月単位です。組織予算または個人の総割り当てに達するとバックグラウンド作業が一時停止します。対話式の処理には上の設定が適用されます。",
+  "models.policies.budgetLead":
+    "予算は UTC の暦月単位です。組織予算または個人の総割り当てに達するとバックグラウンド作業が一時停止します。対話式の処理には上の設定が適用されます。",
   "models.policies.byMeter": "今月の費用内訳",
   "models.policies.conversationLimit": "1 人あたりの月間会話（米ドル）",
   "models.policies.data": "許可されるデータの送信先",
   "models.policies.dataKinds": "自社サーバーに保持",
-  "models.policies.dataLead": "選択した種類のデータは、自社機器で非公開と指定した接続だけに送られます。送信時に外部プロバイダに切り替わることはなく、待機するか理由を示して失敗します。",
+  "models.policies.dataLead":
+    "選択した種類のデータは、自社機器で非公開と指定した接続だけに送られます。送信時に外部プロバイダに切り替わることはなく、待機するか理由を示して失敗します。",
   "models.policies.diagnosis": "プロンプトと回答はどこにも保存されません。診断用の一時保存にはまだ対応していません。",
   "models.policies.interactive": "予算到達時にユーザーが待っている処理",
   "models.policies.interactive.refuse": "拒否",
   "models.policies.interactive.warn": "警告して続行",
-  "models.policies.lead": "組織が許可する AI モデル、個人による選択の可否、自社サーバーに限定するデータ、月間支出上限を設定します。各組織設定とその適用元は「管理コンソール › アプリ › モデル」で確認できます。",
+  "models.policies.lead":
+    "組織が許可する AI モデル、個人による選択の可否、自社サーバーに限定するデータ、月間支出上限を設定します。各組織設定とその適用元は「管理コンソール › アプリ › モデル」で確認できます。",
   "models.policies.limit": "月間予算（米ドル）",
   "models.policies.limitModels": "以下でオンにしたモデルだけを許可",
   "models.policies.locked": "デプロイ環境で設定済み：{reason}",
   "models.policies.meetingLimit": "会議ごとの予算（米ドル）",
   "models.policies.models": "許可されたモデル",
-  "models.policies.modelsLead": "各用途、代替モデル、個人の選択にはここで許可したモデルだけを使えます。すべてのモデルが除外された用途は利用できず、理由が表示されます。",
+  "models.policies.modelsLead":
+    "各用途、代替モデル、個人の選択にはここで許可したモデルだけを使えます。すべてのモデルが除外された用途は利用できず、理由が表示されます。",
   "models.policies.no": "許可されていません",
   "models.policies.none": "なし",
   "models.policies.ownWorkLimit": "1 人あたりの月間自律作業（米ドル）",
   "models.policies.personal": "ユーザー自身がモデルを選択",
-  "models.policies.personalLead": "Copilot と文章作成支援には許可されたモデルから選べます。選んだモデルが許可されなくなると、組織のモデルに戻り、本人に通知されます。",
+  "models.policies.personalLead":
+    "Copilot と文章作成支援には許可されたモデルから選べます。選んだモデルが許可されなくなると、組織のモデルに戻り、本人に通知されます。",
   "models.policies.quota": "1 人あたりの月間割り当て（米ドル）",
-  "models.policies.regions": "データの処理・送信が可能な地域は組織のデータ所在地ポリシー（管理コンソール › アカウント › データ リージョン）で決まります。モデル呼び出しのたびに確認されます。",
+  "models.policies.regions":
+    "データの処理・送信が可能な地域は組織のデータ所在地ポリシー（管理コンソール › アカウント › データ リージョン）で決まります。モデル呼び出しのたびに確認されます。",
   "models.policies.replayLimit": "月間サンドボックス再現実行予算（USD）",
   "models.policies.spaceLimit": "スペースごとの月間予算（米ドル）",
   "models.policies.spent": "モデル料金に基づく {month} の推定支出は {spent}、上限は {limit} です。",
@@ -761,7 +863,8 @@ export default {
   "models.policies.yes": "許可",
   "models.preset.anthropic.description": "Anthropic の Claude モデル。",
   "models.preset.anthropic.name": "Anthropic",
-  "models.preset.deepl.description": "DeepL API による機械翻訳。Free アカウントでは https://api-free.deepl.com/v2 を使用します。",
+  "models.preset.deepl.description":
+    "DeepL API による機械翻訳。Free アカウントでは https://api-free.deepl.com/v2 を使用します。",
   "models.preset.deepl.name": "DeepL",
   "models.preset.deepseek.description": "DeepSeek のチャットモデルと推論モデル。",
   "models.preset.deepseek.name": "DeepSeek",
@@ -769,7 +872,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "xAI の Grok モデル。",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "OpenAI 互換 API を備えたサービスや自前のモデルサーバー（vLLM、SGLang、Ollama、Xinference など）。",
+  "models.preset.openai-compatible.description":
+    "OpenAI 互換 API を備えたサービスや自前のモデルサーバー（vLLM、SGLang、Ollama、Xinference など）。",
   "models.preset.openai-compatible.name": "OpenAI 互換サーバー",
   "models.preset.openai.description": "OpenAI の GPT モデル、埋め込み、音声サービス。",
   "models.preset.openai.name": "OpenAI",
@@ -777,7 +881,8 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "Alibaba Cloud Model Studio の互換 API で利用する Qwen モデル。",
   "models.preset.qwen.name": "Alibaba Qwen（Bailian）",
-  "models.preset.self-hosted.description": "組織が運用するモデルサーバー（vLLM、SGLang、Ollama、Xinference、または Open Workspace のローカル services/llm）。プライベート限定のポリシーでもデータの送信先にできます。",
+  "models.preset.self-hosted.description":
+    "組織が運用するモデルサーバー（vLLM、SGLang、Ollama、Xinference、または Open Workspace のローカル services/llm）。プライベート限定のポリシーでもデータの送信先にできます。",
   "models.preset.self-hosted.name": "セルフホスト型モデルサーバー",
   "models.processes.aiBadge": "AI タスク",
   "models.processes.aiopsOutsideErrors": "外部システムエラー（AIOps）：{count}",
@@ -793,7 +898,8 @@ export default {
   "models.processes.firstPassYield": "初回合格率",
   "models.processes.hideTraces": "トレースを非表示",
   "models.processes.inspect": "マップと指標を確認",
-  "models.processes.lead": "アプリをまたぐ業務プロセス、成果指標、SLO 目標を監視し、プロセスマップでボトルネックや AI タスクの関与を確認します。",
+  "models.processes.lead":
+    "アプリをまたぐ業務プロセス、成果指標、SLO 目標を監視し、プロセスマップでボトルネックや AI タスクの関与を確認します。",
   "models.processes.llmopsErrorRate": "AI エラー率（LLMOps）：{percent}%（{count}）",
   "models.processes.mapTitle": "プロセスマップ",
   "models.processes.metricsTitle": "成果指標",
@@ -825,8 +931,10 @@ export default {
   "models.processes.standards.colSummary": "概要",
   "models.processes.standards.downloadFile": "ファイルをダウンロード",
   "models.processes.standards.exportButton": "プロセス分析ツール用にエクスポート",
-  "models.processes.standards.exportCounts": "{events, plural, other {イベント # 件}} · {objects, plural, other {オブジェクト # 件}} · {cases, plural, other {ケース # 件}} · {decisions, plural, other {決定 # 件}} · {evidence, plural, other {証拠 # 件}}",
-  "models.processes.standards.exportHint": "外部のプロセス分析ツール用にワークスペースのアクティビティ、決定、証拠をダウンロードするか、部分的なプロセス図をエクスポートします。個人識別子は既定で非識別化されます。",
+  "models.processes.standards.exportCounts":
+    "{events, plural, other {イベント # 件}} · {objects, plural, other {オブジェクト # 件}} · {cases, plural, other {ケース # 件}} · {decisions, plural, other {決定 # 件}} · {evidence, plural, other {証拠 # 件}}",
+  "models.processes.standards.exportHint":
+    "外部のプロセス分析ツール用にワークスペースのアクティビティ、決定、証拠をダウンロードするか、部分的なプロセス図をエクスポートします。個人識別子は既定で非識別化されます。",
   "models.processes.standards.exportReady": "エクスポート準備完了：{fileName}（{bytes, plural, other {# バイト}}）",
   "models.processes.standards.exportScopeAll": "ワークスペースの全アクティビティ",
   "models.processes.standards.exportScopeLabel": "エクスポート対象",
@@ -843,10 +951,13 @@ export default {
   "models.processes.standards.format.xes": "ケース別イベントログ（XES）",
   "models.processes.standards.formatLabel": "ファイル形式（詳細）",
   "models.processes.standards.importButton": "プロセスのログまたは図をインポート",
-  "models.processes.standards.importDone": "「{process}」をインポートしました（{cases, plural, other {ケース # 件}}、{events, plural, other {イベント # 件}}、{objects, plural, other {オブジェクト # 件}}）。",
-  "models.processes.standards.importHint": "別のツールからアクティビティログまたはプロセス図を取り込み、カタログのプロセスを追加または更新します。",
+  "models.processes.standards.importDone":
+    "「{process}」をインポートしました（{cases, plural, other {ケース # 件}}、{events, plural, other {イベント # 件}}、{objects, plural, other {オブジェクト # 件}}）。",
+  "models.processes.standards.importHint":
+    "別のツールからアクティビティログまたはプロセス図を取り込み、カタログのプロセスを追加または更新します。",
   "models.processes.standards.importTitle": "プロセスのログまたは図をインポート",
-  "models.processes.standards.partialNotice": "図の一部のみをエクスポートしました。実行可能な形式は引き続き Open Workflow です。省略した詳細：",
+  "models.processes.standards.partialNotice":
+    "図の一部のみをエクスポートしました。実行可能な形式は引き続き Open Workflow です。省略した詳細：",
   "models.processes.standards.payloadLabel": "またはファイルの内容を貼り付け（JSON、XML、Base64 エンコードの SQLite）",
   "models.processes.standards.processNameLabel": "プロセス名（任意）",
   "models.processes.standards.recentImports": "最近のインポート",
@@ -857,15 +968,18 @@ export default {
   "models.processes.traceCost": "費用",
   "models.processes.traceDetailTitle": "トレースの詳細",
   "models.processes.traceFallbackUsed": "フォールバックを使用",
-  "models.processes.traceIoWithheld": "この部門では内容の収集が無効なため、マスキング済みの入出力の概要は表示されません。",
+  "models.processes.traceIoWithheld":
+    "この部門では内容の収集が無効なため、マスキング済みの入出力の概要は表示されません。",
   "models.processes.traceLatency": "レイテンシ",
   "models.processes.traceLatencyValue": "{ms} ミリ秒",
-  "models.processes.traceMeta": "モデル {model} · 入力／出力トークン：{tokensIn, number} / {tokensOut, number} · {latency, number} ミリ秒 · {cost}",
+  "models.processes.traceMeta":
+    "モデル {model} · 入力／出力トークン：{tokensIn, number} / {tokensOut, number} · {latency, number} ミリ秒 · {cost}",
   "models.processes.traceModel": "モデル",
   "models.processes.traceOutput": "マスキング済み出力の概要",
   "models.processes.tracePrompt": "マスキング済みプロンプトの概要",
   "models.processes.tracesAllStatuses": "すべてのステータス",
-  "models.processes.tracesPrivacyHint": "トレースはオントロジーに基づきマスキングされ、監査を受けます。個人別の絞り込みは無効です。",
+  "models.processes.tracesPrivacyHint":
+    "トレースはオントロジーに基づきマスキングされ、監査を受けます。個人別の絞り込みは無効です。",
   "models.processes.tracesRefresh": "トレースを更新",
   "models.processes.tracesScope": "トレースの範囲",
   "models.processes.tracesScopeAll": "すべてのプロセス",
@@ -894,7 +1008,8 @@ export default {
   "models.releases.assetSensitivity": "秘密度ラベル ID",
   "models.releases.assetsTitle": "学習済み専門モデルのアセット",
   "models.releases.baseline": "基準リリース",
-  "models.releases.budgetPreview": "再現実行の推定予算：{cost}、{total, plural, other {全 # 件}}（収集 {captured, number} 件、模擬 {simulated, number} 件）。実際の影響はありません。",
+  "models.releases.budgetPreview":
+    "再現実行の推定予算：{cost}、{total, plural, other {全 # 件}}（収集 {captured, number} 件、模擬 {simulated, number} 件）。実際の影響はありません。",
   "models.releases.candidate": "候補リリース",
   "models.releases.checkGuardrails": "ガードレールを確認",
   "models.releases.compare": "比較",
@@ -904,13 +1019,16 @@ export default {
   "models.releases.evaluateAb": "A/B の統計的有意性を確認",
   "models.releases.failingCases": "再現に失敗したケース",
   "models.releases.feedbackDefaultAsker": "AI リリースチーム",
-  "models.releases.feedbackOfferLead": "「{release}」の展開を開始しました。ガードレールを監視しながら、展開対象の部門に短いフィードバックを依頼できます。",
+  "models.releases.feedbackOfferLead":
+    "「{release}」の展開を開始しました。ガードレールを監視しながら、展開対象の部門に短いフィードバックを依頼できます。",
   "models.releases.feedbackOfferTitle": "展開に関するフィードバックを収集",
   "models.releases.feedbackRequestStarted": "展開対象の部門へのフィードバック依頼を開始しました。",
-  "models.releases.guardrailsBreached": "ガードレール違反：{count, plural, other {# 件の展開を自動でロールバックし、P0 アラートを発行しました。}}",
+  "models.releases.guardrailsBreached":
+    "ガードレール違反：{count, plural, other {# 件の展開を自動でロールバックし、P0 アラートを発行しました。}}",
   "models.releases.guardrailsOk": "進行中の展開のガードレールはすべて正常です。",
   "models.releases.keepCurrent": "現在のモデルを維持",
-  "models.releases.lead": "組織の AI 設定全体（モデルのロール、上書き、スキル、プロンプト、ポリシー）をバージョン管理します。隔離されたサンドボックスで変更を再現し、ガードレールや A/B テストを使って部門ごとに展開し、ワンステップで戻せます。",
+  "models.releases.lead":
+    "組織の AI 設定全体（モデルのロール、上書き、スキル、プロンプト、ポリシー）をバージョン管理します。隔離されたサンドボックスで変更を再現し、ガードレールや A/B テストを使って部門ごとに展開し、ワンステップで戻せます。",
   "models.releases.listTitle": "AI 設定リリース",
   "models.releases.maxAttentionP0": "1 人あたり 1 日の最大 P0 アラート数",
   "models.releases.maxBadFeedbackPlaceholder": "例：25",
@@ -945,9 +1063,11 @@ export default {
   "models.releases.proposeTitle": "新規リリースを提案",
   "models.releases.registerAsset": "学習済みアセットを登録",
   "models.releases.replayBudgetCapNote": "月間再現実行予算：{limit} のうち {spent} を使用（残り {remaining}）。",
-  "models.releases.replayFailed": "サンドボックスでの再現が基準を満たしませんでした（{failed, plural, other {# 件で結果が悪化}}）。昇格はブロックされました。",
+  "models.releases.replayFailed":
+    "サンドボックスでの再現が基準を満たしませんでした（{failed, plural, other {# 件で結果が悪化}}）。昇格はブロックされました。",
   "models.releases.replayFailedSummary": "{acc}%（不合格、{count, plural, other {# 件}}）",
-  "models.releases.replayPassed": "サンドボックスでの再現に合格しました（精度 {acc}%、{intercepted, plural, other {副作用 # 件を模擬}}、実行 0 件）。",
+  "models.releases.replayPassed":
+    "サンドボックスでの再現に合格しました（精度 {acc}%、{intercepted, plural, other {副作用 # 件を模擬}}、実行 0 件）。",
   "models.releases.replayPassedSummary": "{acc}%（合格、{count, plural, other {# 件}}）",
   "models.releases.replayScore": "最新の再現実行",
   "models.releases.replayShortFail": "{acc}%（不合格）",
@@ -959,7 +1079,8 @@ export default {
   "models.releases.rolloutTitle": "部門別展開と A/B 実験",
   "models.releases.runReplay": "サンドボックスで再現実行",
   "models.releases.selectRelease": "再現実行に合格したリリースを選択",
-  "models.releases.smallOrgProcessNote": "小規模な組織ではリアルタイムのプロセス指標に遅延やばらつきが出ることがあります。統計的な A/B テストの前に、サンドボックスでの再現とガードレール付きの部門別展開で確認してください。",
+  "models.releases.smallOrgProcessNote":
+    "小規模な組織ではリアルタイムのプロセス指標に遅延やばらつきが出ることがあります。統計的な A/B テストの前に、サンドボックスでの再現とガードレール付きの部門別展開で確認してください。",
   "models.releases.startFeedbackRequest": "展開対象の部門にフィードバックを依頼",
   "models.releases.startRollout": "展開を開始",
   "models.releases.status": "ステータス",
@@ -969,7 +1090,8 @@ export default {
   "models.roles.changeName": "「{role}」を変更",
   "models.roles.chat": "メインモデル",
   "models.roles.chat.about": "秘書のモデル。Copilot、自律作業、文章作成支援、議事録、フロー、ナレッジ回答に使用",
-  "models.roles.editLead": "このロールを変更すると、ロールに従う有効な機能が一括更新されます。明示的に上書きしたモデルは維持されます。",
+  "models.roles.editLead":
+    "このロールを変更すると、ロールに従う有効な機能が一括更新されます。明示的に上書きしたモデルは維持されます。",
   "models.roles.editTitle": "「{role}」を変更",
   "models.roles.embedding": "埋め込み",
   "models.roles.embedding.about": "知識検索のためにテキストをベクトル化",
@@ -987,12 +1109,15 @@ export default {
   "models.roles.impactCost": "30 日間の推定費用：{current} → {projected}（{delta}）",
   "models.roles.impactLoading": "影響を計算しています…",
   "models.roles.impactNone": "現在このロールに従う有効な機能はありません。保存しても機能はオンになりません。",
-  "models.roles.impactNoPrice": "現在の 30 日間の支出は {current} です。「モデル」で料金を設定すると費用の変動を見積もれます。",
+  "models.roles.impactNoPrice":
+    "現在の 30 日間の支出は {current} です。「モデル」で料金を設定すると費用の変動を見積もれます。",
   "models.roles.impactOverrides": "{count, plural, other {明示的に上書きした # 件のモデルは変わりません。}}",
   "models.roles.impactTitle": "影響の概要",
-  "models.roles.lead": "各ロールのモデルを選択します。個別に上書きしない限り、AI 機能はロールのモデルを使用します。ロールを設定しても機能はオンになりません。",
+  "models.roles.lead":
+    "各ロールのモデルを選択します。個別に上書きしない限り、AI 機能はロールのモデルを使用します。ロールを設定しても機能はオンになりません。",
   "models.roles.model": "モデル",
-  "models.roles.noConnections": "接続済みのモデルプロバイダがありません。接続を追加してからロールにモデルを割り当ててください。",
+  "models.roles.noConnections":
+    "接続済みのモデルプロバイダがありません。接続を追加してからロールにモデルを割り当ててください。",
   "models.roles.noFallback": "なし",
   "models.roles.overrideBy": "設定者：{who}",
   "models.roles.overrideNoReason": "理由の記載なし",
@@ -1000,8 +1125,10 @@ export default {
   "models.roles.overridesOf": "「{role}」の上書きを表示",
   "models.roles.reasoningEffortBadge": "推論：{effort}",
   "models.roles.replayFirst": "先に再現実行",
-  "models.roles.replayFirstFailed": "候補リリース v{version} がサンドボックスでの再現に不合格でした（{failed, plural, other {# 件で結果が悪化}}）。昇格前に以下の失敗したケースを確認してください。",
-  "models.roles.replayFirstPassed": "候補リリース v{version} がサンドボックスでの再現に合格しました（精度 {acc}%、{intercepted, plural, other {副作用 # 件を模擬}}）。以下で確認して展開または昇格してください。",
+  "models.roles.replayFirstFailed":
+    "候補リリース v{version} がサンドボックスでの再現に不合格でした（{failed, plural, other {# 件で結果が悪化}}）。昇格前に以下の失敗したケースを確認してください。",
+  "models.roles.replayFirstPassed":
+    "候補リリース v{version} がサンドボックスでの再現に合格しました（精度 {acc}%、{intercepted, plural, other {副作用 # 件を模擬}}）。以下で確認して展開または昇格してください。",
   "models.roles.replaying": "再現実行中…",
   "models.roles.replayReleaseDescription": "「{role}」を {model} に変更する候補リリース",
   "models.roles.replayReleaseName": "「{role}」を更新",
@@ -1033,7 +1160,8 @@ export default {
   "models.setup.boundaries.currentEffect": "現在の設定：{value}",
   "models.setup.boundaries.inherit": "ワークスペースの既定値を使用",
   "models.setup.boundaries.locked": "デプロイポリシーでロックされています：{reason}",
-  "models.setup.boundaries.note": "エージェントは準備と提案を行います。自律的な操作は既定で確認待ちの変更として保留されます。",
+  "models.setup.boundaries.note":
+    "エージェントは準備と提案を行います。自律的な操作は既定で確認待ちの変更として保留されます。",
   "models.setup.boundaries.personalSkills.false": "組織のスキルのみ — 個人スキルは無効",
   "models.setup.boundaries.personalSkills.label": "メンバーが作成する個人スキル",
   "models.setup.boundaries.personalSkills.true": "許可 — メンバーは個人スキルを作成・使用できます",
@@ -1045,9 +1173,11 @@ export default {
   "models.setup.confirm": "選択した機能をオンにする",
   "models.setup.confirmMain": "メインモデルを確定",
   "models.setup.connect": "接続",
-  "models.setup.connection.description": "プロバイダのキーやローカルモデルをお持ちの場合は、以下で接続してください。モデルが応答してから接続を保存します。",
+  "models.setup.connection.description":
+    "プロバイダのキーやローカルモデルをお持ちの場合は、以下で接続してください。モデルが応答してから接続を保存します。",
   "models.setup.connection.meanwhile": "エージェントは応答できず、AI 機能は有効にできません。",
-  "models.setup.connection.optionalNote": "AI がなくてもワークスペースの利用や業界別の例の確認ができます。後でアシスタントを追加するには「管理コンソール › アプリ › AI モデルとポリシー」を開きます。",
+  "models.setup.connection.optionalNote":
+    "AI がなくてもワークスペースの利用や業界別の例の確認ができます。後でアシスタントを追加するには「管理コンソール › アプリ › AI モデルとポリシー」を開きます。",
   "models.setup.connection.skip": "今は AI 設定をスキップ",
   "models.setup.connection.title": "利用可能なモデル",
   "models.setup.fast": "高速モデル（任意）",
@@ -1059,19 +1189,23 @@ export default {
   "models.setup.features.clear": "クリア",
   "models.setup.features.clearGroup": "「{group}」の選択を解除",
   "models.setup.features.confirm": "{count, plural, other {# 件の機能をオンにする}}",
-  "models.setup.features.description": "おすすめ機能と送信されるデータを確認してください。確定するとメンバーが利用できるようになります。マイクは通話で使うまでオフのままです。おすすめの組み合わせを選ぶか、機能を個別に選択してください。",
+  "models.setup.features.description":
+    "おすすめ機能と送信されるデータを確認してください。確定するとメンバーが利用できるようになります。マイクは通話で使うまでオフのままです。おすすめの組み合わせを選ぶか、機能を個別に選択してください。",
   "models.setup.features.followsRole": "「{role}」に従う（{model}）",
   "models.setup.features.groupBackground": "自動バックグラウンド機能",
-  "models.setup.features.groupBackgroundHint": "スケジュールやイベントに応じて自動実行します。初期状態では未選択です。有効にする前に各機能の送信データを確認してください。",
+  "models.setup.features.groupBackgroundHint":
+    "スケジュールやイベントに応じて自動実行します。初期状態では未選択です。有効にする前に各機能の送信データを確認してください。",
   "models.setup.features.groupOnDemand": "オンデマンド AI 機能",
   "models.setup.features.groupOnDemandHint": "メンバーまたはプログラムから明示的な要求があったときだけ実行します。",
   "models.setup.features.itself": "自動実行され、{sends}を送信します。あらかじめ選択されることはありません。",
   "models.setup.features.meanwhile": "有効な AI 機能はありません。",
-  "models.setup.features.missingCapabilities": "{needs} が必要です（現在の「{role}」モデル {model} は対応を明示していません）",
+  "models.setup.features.missingCapabilities":
+    "{needs} が必要です（現在の「{role}」モデル {model} は対応を明示していません）",
   "models.setup.features.missingRole": "「{role}」のモデルが必要です",
   "models.setup.features.model": "{model} を使用",
   "models.setup.features.noModel": "利用可能なモデルはまだありません",
-  "models.setup.features.noneReady": "現在のモデルで利用可能な追加の AI 機能はまだありません。このまま進み、後で「管理コンソール › アプリ › AI モデルとポリシー」で有効にできます。",
+  "models.setup.features.noneReady":
+    "現在のモデルで利用可能な追加の AI 機能はまだありません。このまま進み、後で「管理コンソール › アプリ › AI モデルとポリシー」で有効にできます。",
   "models.setup.features.selectAll": "すべて選択",
   "models.setup.features.selectAllGroup": "「{group}」をすべて選択",
   "models.setup.features.selectedCount": "利用可能な {ready} 件中 {selected} 件を選択",
@@ -1081,25 +1215,32 @@ export default {
   "models.setup.keyHint": "サーバーに暗号化して保管し、再表示しません。",
   "models.setup.keyOptional": "API キー（必要な場合）",
   "models.setup.later": "後で",
-  "models.setup.lead": "各機能が送信する内容を確認してください。推奨機能を有効にするか、自分で選択できます。バックグラウンド機能は初期状態では選択されていません。",
+  "models.setup.lead":
+    "各機能が送信する内容を確認してください。推奨機能を有効にするか、自分で選択できます。バックグラウンド機能は初期状態では選択されていません。",
   "models.setup.main": "メインモデル",
   "models.setup.mainHint": "Copilot との会話、文章作成支援、詳細な分析、議事録に使います。",
-  "models.setup.mainLead": "{connection} からの提案です。機能をオンにするとこのモデルが使われます。確認だけで機能がオンになることはありません。",
+  "models.setup.mainLead":
+    "{connection} からの提案です。機能をオンにするとこのモデルが使われます。確認だけで機能がオンになることはありません。",
   "models.setup.mainTitle": "メインモデル",
-  "models.setup.moreLead": "確定前に提案されたモデルを確認してください。「管理コンソール › アプリ › AI モデルとポリシー」でモデルの変更や代替モデルの設定ができます。",
+  "models.setup.moreLead":
+    "確定前に提案されたモデルを確認してください。「管理コンソール › アプリ › AI モデルとポリシー」でモデルの変更や代替モデルの設定ができます。",
   "models.setup.nextFeatures": "ロールを保存して続行",
   "models.setup.none": "今はなし",
-  "models.setup.offer": "接続を追加しても AI 機能はオンになりません。クイック設定でオンにする機能とモデルを選んでください。",
+  "models.setup.offer":
+    "接続を追加しても AI 機能はオンになりません。クイック設定でオンにする機能とモデルを選んでください。",
   "models.setup.open": "クイック設定",
   "models.setup.provider": "プロバイダ",
   "models.setup.reasoningEffort": "推論の強度",
-  "models.setup.reasoningEffortHint": "回答前にモデルが考える深さを調整します。後で「管理コンソール › アプリ › AI モデルとポリシー」からロールごとに変更できます。",
-  "models.setup.recommendations.allowRecording": "すべての組織で権限のある主催者に会議の録画を許可します。この独立したデプロイ設定で録画が自動的に開始されることはありません。",
+  "models.setup.reasoningEffortHint":
+    "回答前にモデルが考える深さを調整します。後で「管理コンソール › アプリ › AI モデルとポリシー」からロールごとに変更できます。",
+  "models.setup.recommendations.allowRecording":
+    "すべての組織で権限のある主催者に会議の録画を許可します。この独立したデプロイ設定で録画が自動的に開始されることはありません。",
   "models.setup.recommendations.data": "これらの機能は {data} を {models} に送信することがあります。",
   "models.setup.recommendations.done": "おすすめの機能を有効にしました。",
   "models.setup.recommendations.enable": "おすすめの機能を有効にする",
   "models.setup.recommendations.list": "組織におすすめの機能：{names}。",
-  "models.setup.recommendations.meetings": "会議の文字起こしと議事録の作成は、リクエストに応じて、または既存の自動化ポリシーに従って実行されます。自動録画の設定は変わりません。",
+  "models.setup.recommendations.meetings":
+    "会議の文字起こしと議事録の作成は、リクエストに応じて、または既存の自動化ポリシーに従って実行されます。自動録画の設定は変わりません。",
   "models.setup.rolesLead": "まず組織のロールにモデルを選択します。ロールを設定しても機能はオンになりません。",
   "models.setup.scope.deployment": "デプロイ設定・ワークスペース全体に適用",
   "models.setup.scope.organization": "組織の設定・全メンバーに適用",
@@ -1107,25 +1248,30 @@ export default {
   "models.setup.speech.connectDedicated": "専用の音声プロバイダに接続",
   "models.setup.speech.continue": "続行",
   "models.setup.speech.customModelId": "カスタム文字起こしモデル ID",
-  "models.setup.speech.customModelIdHint": "このプロバイダの /audio/transcriptions エンドポイントが対応する文字起こしモデルの ID を入力してください。",
-  "models.setup.speech.description": "音声入力や会議の録音をテキストに変換します。既存の接続からモデルを選ぶか、音声認識専用のプロバイダに接続してください。後からでも設定できます。",
+  "models.setup.speech.customModelIdHint":
+    "このプロバイダの /audio/transcriptions エンドポイントが対応する文字起こしモデルの ID を入力してください。",
+  "models.setup.speech.description":
+    "音声入力や会議の録音をテキストに変換します。既存の接続からモデルを選ぶか、音声認識専用のプロバイダに接続してください。後からでも設定できます。",
   "models.setup.speech.meanwhile": "音声入力は利用できず、音声モデルが必要であることが表示されます。",
   "models.setup.speech.model": "音声認識モデル",
   "models.setup.speech.modelAuto": "プロバイダから自動検出",
   "models.setup.speech.modelChoice": "文字起こしモデル",
-  "models.setup.speech.modelChoiceHint": "このプロバイダの組み込みモデルを選ぶか、モデル一覧から自動検出するか、カスタム モデル ID を入力します。",
+  "models.setup.speech.modelChoiceHint":
+    "このプロバイダの組み込みモデルを選ぶか、モデル一覧から自動検出するか、カスタム モデル ID を入力します。",
   "models.setup.speech.modelCustomOption": "カスタム モデル ID…",
   "models.setup.speech.modelIdPlaceholder": "例：whisper-large-v3-turbo、gpt-4o-mini-transcribe、qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id}（推奨）— {note}",
-  "models.setup.speech.none": "現在の接続に音声認識モデルはありません（例：DeepSeek と Anthropic は /audio/transcriptions を提供していません）。以下で専用の音声サービスに接続するか、後で設定してください。",
+  "models.setup.speech.none":
+    "現在の接続に音声認識モデルはありません（例：DeepSeek と Anthropic は /audio/transcriptions を提供していません）。以下で専用の音声サービスに接続するか、後で設定してください。",
   "models.setup.speech.probing": "保存前に 0.5 秒の無音データで /audio/transcriptions を実際にテストしています…",
   "models.setup.speech.provider": "音声認識プロバイダ",
   "models.setup.speech.testAndConnect": "確認して接続",
   "models.setup.speech.testing": "文字起こしを確認しています…",
   "models.setup.speech.title": "音声認識モデル",
   "models.setup.speech.useExisting": "既存の接続から選択",
-  "models.setup.speech.verifiedDetail": "{connection} の {model} は文字起こしの実動テストに {ms} ミリ秒で応答し、音声入力と会議の文字起こし用に設定されました。",
+  "models.setup.speech.verifiedDetail":
+    "{connection} の {model} は文字起こしの実動テストに {ms} ミリ秒で応答し、音声入力と会議の文字起こし用に設定されました。",
   "models.setup.speech.verifiedTitle": "音声認識モデルを確認しました",
   "models.setup.stepFeatures": "ステップ 2/2：機能を選択",
   "models.setup.stepRoles": "ステップ 1/2：モデルの確認",
@@ -1136,14 +1282,17 @@ export default {
   "models.setup.tts.connectOption": "音声合成プロバイダに接続…",
   "models.setup.tts.customModelId": "カスタム音声合成モデル ID",
   "models.setup.tts.customModelIdHint": "このプロバイダが対応する音声合成モデルの ID を入力してください。",
-  "models.setup.tts.description": "任意です。読み上げ、会議の音声通訳、エージェントの音声に使います。「なし」で音声合成をスキップします。",
+  "models.setup.tts.description":
+    "任意です。読み上げ、会議の音声通訳、エージェントの音声に使います。「なし」で音声合成をスキップします。",
   "models.setup.tts.key": "音声合成 API キー",
   "models.setup.tts.keyOptional": "音声合成 API キー（必要な場合）",
   "models.setup.tts.model": "読み上げモデル",
   "models.setup.tts.modelChoice": "音声合成モデル",
-  "models.setup.tts.modelChoiceHint": "このプロバイダの組み込み読み上げモデルを選ぶか、モデル一覧から自動検出するか、カスタム モデル ID を入力します。",
+  "models.setup.tts.modelChoiceHint":
+    "このプロバイダの組み込み読み上げモデルを選ぶか、モデル一覧から自動検出するか、カスタム モデル ID を入力します。",
   "models.setup.tts.modelIdPlaceholder": "例：gpt-4o-mini-tts、gemini-3.8-flash-tts、google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "現在の接続には音声合成モデルがありません。OpenAI、Google Gemini、OpenRouter、OpenAI 互換サーバーは読み上げに対応しています。今はスキップするか、上で「音声合成プロバイダに接続…」を選択してください。",
+  "models.setup.tts.noneHint":
+    "現在の接続には音声合成モデルがありません。OpenAI、Google Gemini、OpenRouter、OpenAI 互換サーバーは読み上げに対応しています。今はスキップするか、上で「音声合成プロバイダに接続…」を選択してください。",
   "models.setup.tts.noneOption": "なし（今はスキップ）",
   "models.setup.tts.probing": "保存前に短い音声合成の実動テストを行っています…",
   "models.setup.tts.provider": "音声合成プロバイダ",
@@ -1153,7 +1302,8 @@ export default {
   "models.setup.tts.testAndConnect": "音声サービスを確認して接続",
   "models.setup.tts.testing": "音声合成を確認しています…",
   "models.setup.tts.title": "読み上げ（音声合成）",
-  "models.setup.tts.verifiedDetail": "{connection} の {model} は音声合成の実動テストに {ms} ミリ秒で応答し、読み上げ用に設定されました。",
+  "models.setup.tts.verifiedDetail":
+    "{connection} の {model} は音声合成の実動テストに {ms} ミリ秒で応答し、読み上げ用に設定されました。",
   "models.setup.tts.verifiedTitle": "読み上げモデルを確認しました",
   "models.state.accepted": "承諾済み",
   "models.state.active": "有効",
@@ -1185,7 +1335,8 @@ export default {
   "models.state.unavailable": "利用不可",
   "models.state.unsupported": "未対応",
   "models.suiteDisabledTab.action": "機能セットを開く",
-  "models.suiteDisabledTab.body": "「学習データ」と「リリース」を使うには、「管理コンソール › アカウント › 機能スイート」で「AI 運用とデータセット」を有効にしてください。",
+  "models.suiteDisabledTab.body":
+    "「学習データ」と「リリース」を使うには、「管理コンソール › アカウント › 機能スイート」で「AI 運用とデータセット」を有効にしてください。",
   "models.tab.connections": "接続",
   "models.tab.features": "機能",
   "models.tab.learning": "学習データ",
@@ -1204,7 +1355,8 @@ export default {
   "models.usage.more": "もっと表示",
   "models.usage.none": "モデルはまだ呼び出されていません。",
   "models.usage.outcome": "結果",
-  "models.usage.outside": "外部エージェントは独自のモデルを使うため、組織にモデル利用料はかかりません。呼び出したワークスペース サービスだけがアプリ別に表示されます。",
+  "models.usage.outside":
+    "外部エージェントは独自のモデルを使うため、組織にモデル利用料はかかりません。呼び出したワークスペース サービスだけがアプリ別に表示されます。",
   "models.usage.refresh": "更新",
   "models.usage.seconds": "{seconds} 秒",
   "models.usage.through": "{app} 経由",
@@ -1221,5 +1373,5 @@ export default {
   "models.uses.removeFallback": "代替モデル {model} を削除",
   "models.uses.status": "ステータス",
   "models.uses.turn": "「{use}」に AI を使用",
-  "models.uses.use": "用途"
+  "models.uses.use": "用途",
 };

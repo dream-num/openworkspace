@@ -124,7 +124,8 @@ export default {
   "chat.spaceAgent.defaultName": "群助手",
   "chat.agentStopped.title": "空间的智能体已停止",
   "chat.agentStopped.stopped": "{agent} 已被停止，不再在该空间中行动。管理员可以重新委任智能体。",
-  "chat.agentStopped.appointerLeft": "{agent} 不再在该空间中行动：委任它的人已离开或不再是管理员。其他管理员可以委任智能体。",
+  "chat.agentStopped.appointerLeft":
+    "{agent} 不再在该空间中行动：委任它的人已离开或不再是管理员。其他管理员可以委任智能体。",
   "chat.agentStopped.expired": "{agent} 在该空间的委任已到期。管理员可以再次委任。",
   "chat.agentStopped.other": "{agent} 不再在该空间中行动。管理员可以重新委任智能体。",
   "chat.digestReady.title": "你的聊天室摘要已生成",

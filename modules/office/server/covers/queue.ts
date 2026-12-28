@@ -87,7 +87,7 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
     if (rendering < concurrency) rendering++;
     else {
       if (waiting.length >= 32) throw new WorkspaceError("rate_limited", "The cover queue is full.", { retryAfter: 2 });
-      await new Promise<void>(resolve => waiting.push(resolve));
+      await new Promise<void>((resolve) => waiting.push(resolve));
     }
     try {
       if (closed) throw new WorkspaceError("unavailable", "The cover service is stopping.");
@@ -99,7 +99,12 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
     }
   }
 
-  async function renderAndStore(workspace: string, fileId: string, source: CoverSource, followSave = true): Promise<StoredCover> {
+  async function renderAndStore(
+    workspace: string,
+    fileId: string,
+    source: CoverSource,
+    followSave = true,
+  ): Promise<StoredCover> {
     const cached = await store.read(workspace, fileId, source.revision, source.kind);
     if (cached) return cached;
 
@@ -115,7 +120,11 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
         rendered = await renderWhenReady(source, workspace);
       } catch (error) {
         // Keep an older layout readable during a renderer outage, but only for the same live form.
-        if (source.kind === "form" && error instanceof WorkspaceError && (error.code === "not_configured" || error.code === "unavailable")) {
+        if (
+          source.kind === "form" &&
+          error instanceof WorkspaceError &&
+          (error.code === "not_configured" || error.code === "unavailable")
+        ) {
           const legacy = await store.read(workspace, fileId, source.revision);
           if (legacy && epochOf(fKey) === startEpoch) {
             const current = await loadSource(workspace, fileId);
@@ -134,13 +143,19 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
       const current = await loadSource(workspace, fileId).catch(() => undefined);
       if (!current || current.inTrash || current.protected) {
         await store.remove(workspace, fileId).catch(() => undefined);
-        throw new WorkspaceError(current?.protected ? "forbidden" : "not_found", current?.protected ? "This file is protected." : "File not found.");
+        throw new WorkspaceError(
+          current?.protected ? "forbidden" : "not_found",
+          current?.protected ? "This file is protected." : "File not found.",
+        );
       }
       // A person or an agent can finish a write while Chromium draws the previous revision.
       // Join the new draw once. Further edits are coalesced by the ordinary save queue.
       if (current.revision > source.revision && (current.snapshot || current.blobKey)) {
         if (followSave) return renderAndStore(workspace, fileId, current, false);
-        throw new WorkspaceError("unavailable", "The file was updated while drawing its cover. Retry with the newest revision.");
+        throw new WorkspaceError(
+          "unavailable",
+          "The file was updated while drawing its cover. Retry with the newest revision.",
+        );
       }
       await store.write(workspace, fileId, source.revision, rendered, source.kind);
       return { ...rendered, revision: source.revision };
@@ -175,7 +190,9 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
           await renderAndStore(next.workspace, next.fileId, source);
         } catch (error) {
           // Background pre-rendering is best-effort: outages or unrenderable files never crash the server.
-          log(`cover background render skipped for ${next.fileId}: ${error instanceof Error ? error.message : String(error)}`);
+          log(
+            `cover background render skipped for ${next.fileId}: ${error instanceof Error ? error.message : String(error)}`,
+          );
         } finally {
           bgActive--;
           drainBackground();
@@ -219,12 +236,15 @@ export function createCoverQueue(options: CoverQueueOptions): CoverQueue {
         return;
       }
       // First-ever cover for a file renders immediately; subsequent edits debounce by `debounceMs`.
-      void store.has(workspace, fileId).then((exists) => {
-        if (closed) return;
-        armTimer(workspace, fileId, exists ? debounceMs : 0);
-      }).catch(() => {
-        if (!closed) armTimer(workspace, fileId, debounceMs);
-      });
+      void store
+        .has(workspace, fileId)
+        .then((exists) => {
+          if (closed) return;
+          armTimer(workspace, fileId, exists ? debounceMs : 0);
+        })
+        .catch(() => {
+          if (!closed) armTimer(workspace, fileId, debounceMs);
+        });
     },
     invalidate(workspace, fileId) {
       const key = fileKey(workspace, fileId);

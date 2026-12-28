@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "일반 요청",
-    "description": "제안서를 작성하고 증빙 서류를 첨부하세요.",
+    name: "일반 요청",
+    description: "제안서를 작성하고 증빙 서류를 첨부하세요.",
     "field.reason": "제안",
-    "node.manager": "관리자 검토"
+    "node.manager": "관리자 검토",
   },
   "simple-leave": {
-    "name": "휴가",
-    "description": "날짜를 선택하고 부재중 대리 업무를 정하세요.",
+    name: "휴가",
+    description: "날짜를 선택하고 부재중 대리 업무를 정하세요.",
     "field.startDate": "시작일",
     "field.endDate": "종료일",
     "field.reason": "인수인계 메모",
-    "node.manager": "관리자 검토"
+    "node.manager": "관리자 검토",
   },
   "simple-expenses": {
-    "name": "비용 정산",
-    "description": "총액을 입력하고 영수증을 첨부하세요.",
+    name: "비용 정산",
+    description: "총액을 입력하고 영수증을 첨부하세요.",
     "field.reason": "세부정보",
     "field.amount": "금액",
     "field.currency": "통화",
-    "node.manager": "관리자 검토"
+    "node.manager": "관리자 검토",
   },
   "simple-purchase": {
-    "name": "구매",
-    "description": "필요한 항목과 예상 비용을 설명하세요.",
+    name: "구매",
+    description: "필요한 항목과 예상 비용을 설명하세요.",
     "field.reason": "구매 세부정보",
     "field.amount": "금액",
     "field.currency": "통화",
-    "node.manager": "관리자 검토"
+    "node.manager": "관리자 검토",
   },
   "expense-claim": {
-    "name": "비용 정산 요청",
-    "description": "업무 비용 내역을 입력하면 서버가 합계를 계산합니다. 10,000을 초과하는 요청은 관리자 검토 후 부서장에게 전달됩니다.",
+    name: "비용 정산 요청",
+    description:
+      "업무 비용 내역을 입력하면 서버가 합계를 계산합니다. 10,000을 초과하는 요청은 관리자 검토 후 부서장에게 전달됩니다.",
     "field.title": "비용 제목",
     "field.title.placeholder": "4분기 고객 방문 출장비 정산",
     "field.currency": "통화",
@@ -49,11 +50,11 @@ export default {
     "node.branch-high-value.legacy": "고액 신청 재무팀 이관",
     "branch.over-10000": "총액 10,000 초과",
     "node.step-finance-head": "부서장 승인(10,000 초과)",
-    "node.step-finance-head.legacy": "재무팀 승인(10,000 초과)"
+    "node.step-finance-head.legacy": "재무팀 승인(10,000 초과)",
   },
   "leave-request": {
-    "name": "휴가 신청",
-    "description": "연차, 병가, 개인 휴가, 육아 휴가를 신청합니다. 5일을 초과하면 부서장에게 전달됩니다.",
+    name: "휴가 신청",
+    description: "연차, 병가, 개인 휴가, 육아 휴가를 신청합니다. 5일을 초과하면 부서장에게 전달됩니다.",
     "field.leaveType": "휴가 유형",
     "field.leaveType.option.0": "연차",
     "field.leaveType.option.1": "병가",
@@ -67,11 +68,11 @@ export default {
     "node.step-manager": "직속 관리자 승인",
     "node.branch-long-leave": "장기 휴가 상위 이관",
     "branch.over-5-days": "5일 초과",
-    "node.step-dept-head": "부서장 승인"
+    "node.step-dept-head": "부서장 승인",
   },
   "business-trip": {
-    "name": "출장",
-    "description": "출장 일정과 예상 예산을 사전 승인합니다. 5,000을 초과하면 부서장 승인이 필요합니다.",
+    name: "출장",
+    description: "출장 일정과 예상 예산을 사전 승인합니다. 5,000을 초과하면 부서장 승인이 필요합니다.",
     "field.destination": "목적지",
     "field.startDate": "출발일",
     "field.endDate": "귀국일",
@@ -81,11 +82,12 @@ export default {
     "node.step-manager": "직속 관리자 승인",
     "node.branch-trip-cost": "고액 출장 예산",
     "branch.over-5000": "예상 비용 5,000 초과",
-    "node.step-dept-head": "부서장 승인"
+    "node.step-dept-head": "부서장 승인",
   },
   "purchase-request": {
-    "name": "구매 요청",
-    "description": "물품이나 소프트웨어 가격을 항목별로 기입하고 위임 전결(DoA) 한도에 따라 상급자에게 순차적으로 승인을 요청합니다.",
+    name: "구매 요청",
+    description:
+      "물품이나 소프트웨어 가격을 항목별로 기입하고 위임 전결(DoA) 한도에 따라 상급자에게 순차적으로 승인을 요청합니다.",
     "field.vendor": "공급업체 이름",
     "field.category": "구매 분류",
     "field.category.option.0": "소프트웨어",
@@ -100,11 +102,11 @@ export default {
     "field.items.column.subtotal": "소계",
     "field.totalAmount": "총 구매 금액",
     "field.justification": "업무상 사유",
-    "node.step-doa-chain": "DoA 승인 단계(충분한 권한까지)"
+    "node.step-doa-chain": "DoA 승인 단계(충분한 권한까지)",
   },
   "contract-review": {
-    "name": "계약 검토",
-    "description": "서명 전에 직속 관리자와 부서장이 차례로 계약을 검토합니다.",
+    name: "계약 검토",
+    description: "서명 전에 직속 관리자와 부서장이 차례로 계약을 검토합니다.",
     "field.counterparty": "계약 상대방",
     "field.contractType": "계약 유형",
     "field.contractType.option.0": "MSA",
@@ -117,11 +119,11 @@ export default {
     "field.effectiveDate": "발효일",
     "field.summary": "주요 조항 및 위험 요약",
     "node.step-manager": "직속 관리자 검토",
-    "node.step-dept-head": "부서장 검토"
+    "node.step-dept-head": "부서장 검토",
   },
   "engagement-signoff-discount": {
-    "name": "프로젝트 및 할인 승인",
-    "description": "고객에게 보내기 전에 신규 작업 명세서(SOW), 고정 요금 약정, 비표준 요율 할인을 승인합니다.",
+    name: "프로젝트 및 할인 승인",
+    description: "고객에게 보내기 전에 신규 작업 명세서(SOW), 고정 요금 약정, 비표준 요율 할인을 승인합니다.",
     "field.clientName": "고객 이름",
     "field.engagementTitle": "프로젝트명",
     "field.feeStructure": "요금 체계",
@@ -139,11 +141,11 @@ export default {
     "node.step-practice-lead": "사업 책임자 검토",
     "node.branch-partner-signoff": "할인율 15% 또는 금액 50,000 초과 시 파트너에게 이관",
     "branch.partner-required": "할인율 > 15% 또는 금액 > 50,000",
-    "node.step-partner": "프로젝트 파트너 승인"
+    "node.step-partner": "프로젝트 파트너 승인",
   },
   "campaign-budget-release": {
-    "name": "캠페인 예산 및 외부 공개 승인",
-    "description": "외부 공개 전에 유료 캠페인 예산, 광고 소재, 보도 자료나 소셜 게시물을 승인합니다.",
+    name: "캠페인 예산 및 외부 공개 승인",
+    description: "외부 공개 전에 유료 캠페인 예산, 광고 소재, 보도 자료나 소셜 게시물을 승인합니다.",
     "field.campaignName": "캠페인 또는 발표 제목",
     "field.channel": "주요 채널",
     "field.channel.option.0": "검색 광고 / 소셜 광고",
@@ -161,11 +163,11 @@ export default {
     "node.step-campaign-lead": "캠페인 책임자 검토",
     "node.branch-brand-director": "지출 10,000 초과 또는 보도 자료·로고 외부 공개 시 브랜드 이사 승인",
     "branch.director-signoff": "예산 > 10,000 또는 외부 홍보",
-    "node.step-brand-director": "브랜드 이사 승인"
+    "node.step-brand-director": "브랜드 이사 승인",
   },
   "carrier-emergency-freight": {
-    "name": "운송사 등록 및 긴급 운임 승인",
-    "description": "신규 운송사 또는 표준 노선 예산을 초과한 긴급 항공·전용 트럭 운임을 승인합니다.",
+    name: "운송사 등록 및 긴급 운임 승인",
+    description: "신규 운송사 또는 표준 노선 예산을 초과한 긴급 항공·전용 트럭 운임을 승인합니다.",
     "field.requestType": "요청 유형",
     "field.requestType.option.0": "운송사 등록",
     "field.requestType.option.1": "긴급 항공 화물",
@@ -180,11 +182,11 @@ export default {
     "node.step-wh-supervisor": "창고 / 배차 관리자 검토",
     "node.branch-sc-director": "5,000 초과 또는 신규 운송사인 경우 공급망 이사 승인",
     "branch.director-required": "비용 > 5,000 또는 운송사 등록",
-    "node.step-sc-director": "공급망 이사 승인"
+    "node.step-sc-director": "공급망 이사 승인",
   },
   "variation-order-payment-cert": {
-    "name": "설계 변경 지시서 및 기성금 지급 증명서",
-    "description": "물량 산출 담당자가 확인한 후 공사 변경 지시서와 하도급 업체의 중간 기성금 지급 증명서를 승인합니다.",
+    name: "설계 변경 지시서 및 기성금 지급 증명서",
+    description: "물량 산출 담당자가 확인한 후 공사 변경 지시서와 하도급 업체의 중간 기성금 지급 증명서를 승인합니다.",
     "field.projectCode": "프로젝트 / WBS 코드",
     "field.certificateType": "증명서 유형",
     "field.certificateType.option.0": "변경 지시서(VO)",
@@ -198,11 +200,11 @@ export default {
     "node.step-qs-review": "물량 산출 책임자 / 현장 소장 확인",
     "node.branch-project-director": "25,000 초과 또는 일정 영향이 0일 초과 시 프로젝트 이사 승인",
     "branch.director-approval": "금액 > 25,000 또는 공기 영향 > 0일",
-    "node.step-project-director": "프로젝트 이사 승인"
+    "node.step-project-director": "프로젝트 이사 승인",
   },
   "medical-supply-requisition": {
-    "name": "의료용품 구매 요청",
-    "description": "의료 소모품, 백신 또는 진단 시약의 보충을 요청하고 저온 유통 요건과 긴급도에 따라 전달합니다.",
+    name: "의료용품 구매 요청",
+    description: "의료 소모품, 백신 또는 진단 시약의 보충을 요청하고 저온 유통 요건과 긴급도에 따라 전달합니다.",
     "field.clinicUnit": "진료 부서",
     "field.clinicUnit.option.0": "일차 진료",
     "field.clinicUnit.option.1": "간호 및 처치",
@@ -221,11 +223,11 @@ export default {
     "node.step-ops-manager": "진료 운영팀 / 약국 검토",
     "node.branch-medical-director": "3,000 초과 또는 긴급 요청 시 의료 책임자 승인",
     "branch.director-signoff": "총액 > 3,000 또는 긴급",
-    "node.step-medical-director": "의료 책임자 승인"
+    "node.step-medical-director": "의료 책임자 승인",
   },
   "clinical-incident-review": {
-    "name": "임상 사고 검토",
-    "description": "비식별 처리한 임상 안전 사고나 근접 오류를 기록하고 의료 책임자와 품질 관리팀에 검토를 요청합니다.",
+    name: "임상 사고 검토",
+    description: "비식별 처리한 임상 안전 사고나 근접 오류를 기록하고 의료 책임자와 품질 관리팀에 검토를 요청합니다.",
     "field.incidentDate": "사고 발생일",
     "field.severity": "심각도",
     "field.severity.option.0": "근접 오류",
@@ -238,11 +240,11 @@ export default {
     "field.summary": "비식별 사건 요약 및 즉각적인 통제 조치",
     "field.preventiveAction": "예방 조치 개선안",
     "node.step-nurse-ops": "부서 관리자 검토",
-    "node.step-med-director": "의료 책임자 및 품질 관리팀 종결"
+    "node.step-med-director": "의료 책임자 및 품질 관리팀 종결",
   },
   "course-launch-approval": {
-    "name": "신규 강좌 개설 승인",
-    "description": "모집 전에 새 강좌의 강의 계획서, 강사 배치 및 목표 수강 인원을 검토하고 승인합니다.",
+    name: "신규 강좌 개설 승인",
+    description: "모집 전에 새 강좌의 강의 계획서, 강사 배치 및 목표 수강 인원을 검토하고 승인합니다.",
     "field.courseTitle": "강좌명",
     "field.modality": "수업 방식",
     "field.modality.option.0": "대면",
@@ -254,11 +256,11 @@ export default {
     "field.instructorLead": "담당 강사",
     "field.syllabusSummary": "학습 성과, 기간 및 평가 요약",
     "node.step-faculty-lead": "교육과정 책임자 검토",
-    "node.step-academic-dean": "교무처장 승인"
+    "node.step-academic-dean": "교무처장 승인",
   },
   "scholarship-refund-approval": {
-    "name": "장학금 및 환불 승인",
-    "description": "기관의 환불 일정에 따라 성적·가계 형편에 따른 장학금과 수업료 환불을 승인합니다.",
+    name: "장학금 및 환불 승인",
+    description: "기관의 환불 일정에 따라 성적·가계 형편에 따른 장학금과 수업료 환불을 승인합니다.",
     "field.requestKind": "요청 유형",
     "field.requestKind.option.0": "성적 장학금",
     "field.requestKind.option.1": "가계 지원 장학금",
@@ -274,6 +276,6 @@ export default {
     "node.step-coordinator": "과정 담당자 / 입학처 검토",
     "node.branch-admissions-dean": "1,000 초과 또는 정책 예외 시 상위 이관",
     "branch.escalate-high": "금액 > 1,000 또는 정책 예외",
-    "node.step-dean-admissions": "입학처장 / 학장 승인"
-  }
+    "node.step-dean-admissions": "입학처장 / 학장 승인",
+  },
 };

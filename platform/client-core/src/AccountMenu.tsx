@@ -1,10 +1,11 @@
-import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { LoadingBar } from "./ui/LoadingBar";
-import { Avatar } from "./PersonAvatar";
 import type { User } from "@open-workspace/core/api";
+import { lazy, Suspense, useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { useSession, useSessionAccountItem } from "./account";
+import type * as AccountPanelModule from "./AccountPanel";
 import { useBrand } from "./brand";
 import { useT } from "./i18n";
+import { Avatar } from "./PersonAvatar";
 import {
   accountDisplayName,
   accountPillName,
@@ -15,6 +16,7 @@ import {
 } from "./self-identity";
 import { Popover } from "./shell";
 import { UserText } from "./text";
+import { LoadingBar } from "./ui/LoadingBar";
 
 const loadAccountPanel = () => import("./AccountPanel");
 const LazyAccountPanel = lazy(loadAccountPanel);
@@ -33,10 +35,18 @@ function OrganizationMark() {
   const brand = useBrand();
   if (!brand?.logo && !brand?.mark && !brand?.name) return null;
   const name = brand.name ?? "";
-  return <span className="account-brand" title={name || undefined}>
-    {brand.logo ? <img className="account-brand-logo" src={brand.logo.url} alt={name}/> : name ? <span className="account-brand-name"><UserText>{name}</UserText></span> : null}
-    {brand.mark && <img className="account-brand-mark" src={brand.mark.url} alt={name}/>}
-  </span>;
+  return (
+    <span className="account-brand" title={name || undefined}>
+      {brand.logo ? (
+        <img className="account-brand-logo" src={brand.logo.url} alt={name} />
+      ) : name ? (
+        <span className="account-brand-name">
+          <UserText>{name}</UserText>
+        </span>
+      ) : null}
+      {brand.mark && <img className="account-brand-mark" src={brand.mark.url} alt={name} />}
+    </span>
+  );
 }
 
 interface TooltipPosition {
@@ -53,7 +63,11 @@ interface TooltipPosition {
  * structured dark tooltip with organization, name & role, department/title, and email; the directory metadata
  * is silently prefetched after sign-in so hover and panel opening show it with zero latency.
  */
-export function AccountMenu({ organization = true, status, children }: {
+export function AccountMenu({
+  organization = true,
+  status,
+  children,
+}: {
   organization?: boolean;
   status?: { icon: ReactNode; label: string };
   children?: ReactNode;
@@ -64,9 +78,15 @@ export function AccountMenu({ organization = true, status, children }: {
   const tooltipId = useId();
   const [menuOpen, setMenuOpen] = useState(false);
   // Start the split chunk on intent so opening a warm menu needs no Suspense fallback.
-  const [AccountPanel, setAccountPanel] = useState<typeof LazyAccountPanel | typeof import("./AccountPanel").default>(() => LazyAccountPanel);
+  const [AccountPanel, setAccountPanel] = useState<typeof LazyAccountPanel | typeof AccountPanelModule.default>(
+    () => LazyAccountPanel,
+  );
   const preparePanel = () => {
-    if (AccountPanel === LazyAccountPanel) void loadAccountPanel().then(module => setAccountPanel(() => module.default), () => {});
+    if (AccountPanel === LazyAccountPanel)
+      void loadAccountPanel().then(
+        (module) => setAccountPanel(() => module.default),
+        () => {},
+      );
   };
   const [tip, setTip] = useState<TooltipPosition | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -91,26 +111,34 @@ export function AccountMenu({ organization = true, status, children }: {
     setTip(null);
   }, []);
 
-  const scheduleTooltip = useCallback((trigger: HTMLElement, immediate: boolean) => {
-    if (menuOpen) return;
-    window.clearTimeout(timerRef.current);
-    const open = () => {
-      if (!trigger.isConnected || trigger.getAttribute("aria-expanded") === "true") return;
-      const rect = trigger.getBoundingClientRect();
-      if (rect.width === 0 && rect.height === 0) return;
-      setTip({ trigger, left: rect.right, top: rect.bottom + TOOLTIP_GAP_PX, ready: false });
-    };
-    if (immediate) open();
-    else timerRef.current = window.setTimeout(open, TOOLTIP_DELAY_MS);
-  }, [menuOpen]);
+  const scheduleTooltip = useCallback(
+    (trigger: HTMLElement, immediate: boolean) => {
+      if (menuOpen) return;
+      window.clearTimeout(timerRef.current);
+      const open = () => {
+        if (!trigger.isConnected || trigger.getAttribute("aria-expanded") === "true") return;
+        const rect = trigger.getBoundingClientRect();
+        if (rect.width === 0 && rect.height === 0) return;
+        setTip({ trigger, left: rect.right, top: rect.bottom + TOOLTIP_GAP_PX, ready: false });
+      };
+      if (immediate) open();
+      else timerRef.current = window.setTimeout(open, TOOLTIP_DELAY_MS);
+    },
+    [menuOpen],
+  );
 
-  useEffect(() => () => {
-    window.clearTimeout(timerRef.current);
-  }, []);
+  useEffect(
+    () => () => {
+      window.clearTimeout(timerRef.current);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!tip) return;
-    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") hideTooltip(); };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hideTooltip();
+    };
     window.addEventListener("keydown", onKeyDown, true);
     window.addEventListener("scroll", hideTooltip, true);
     window.addEventListener("resize", hideTooltip);
@@ -127,7 +155,11 @@ export function AccountMenu({ organization = true, status, children }: {
 
   useLayoutEffect(() => {
     if (!tip || !tipRef.current) return;
-    if (!tip.trigger.isConnected) { setTip(null); return; }
+    if (!tip.trigger.isConnected) {
+      // oxlint-disable-next-line react/set-state-in-effect -- Only the layout pass can tell whether the tooltip anchor is still attached.
+      setTip(null);
+      return;
+    }
     const trigger = tip.trigger.getBoundingClientRect();
     const box = tipRef.current.getBoundingClientRect();
     const rtl = getComputedStyle(tip.trigger).direction === "rtl";
@@ -139,48 +171,100 @@ export function AccountMenu({ organization = true, status, children }: {
       top = Math.round(Math.max(VIEWPORT_MARGIN_PX, trigger.top - box.height - TOOLTIP_GAP_PX));
     }
     if (tip.ready && tip.left === left && tip.top === top) return;
-    setTip((prev) => prev && prev.trigger === tip.trigger ? { ...prev, left, top, ready: true } : prev);
+    setTip((prev) => (prev && prev.trigger === tip.trigger ? { ...prev, left, top, ready: true } : prev));
   }, [tip, orgLine, personLine, detailLine, user.email]);
 
-  const tooltip = tip && !menuOpen ? (
-    <div
-      ref={tipRef}
-      id={tooltipId}
-      className="account-tooltip"
-      role="tooltip"
-      style={{ left: tip.left, top: tip.top, opacity: tip.ready ? 1 : 0 }}
-    >
-      <span className="account-tooltip-org"><UserText>{orgLine}</UserText></span>
-      <span className="account-tooltip-person"><UserText>{personLine}</UserText></span>
-      {detailLine && <span className="account-tooltip-line"><UserText>{detailLine}</UserText></span>}
-      {user.email && <span className="account-tooltip-line"><UserText>{user.email}</UserText></span>}
-    </div>
-  ) : null;
+  const tooltip =
+    tip && !menuOpen ? (
+      <div
+        ref={tipRef}
+        id={tooltipId}
+        className="account-tooltip"
+        role="tooltip"
+        style={{ left: tip.left, top: tip.top, opacity: tip.ready ? 1 : 0 }}
+      >
+        <span className="account-tooltip-org">
+          <UserText>{orgLine}</UserText>
+        </span>
+        <span className="account-tooltip-person">
+          <UserText>{personLine}</UserText>
+        </span>
+        {detailLine && (
+          <span className="account-tooltip-line">
+            <UserText>{detailLine}</UserText>
+          </span>
+        )}
+        {user.email && (
+          <span className="account-tooltip-line">
+            <UserText>{user.email}</UserText>
+          </span>
+        )}
+      </div>
+    ) : null;
 
-  const triggerIcon = pillName
-    ? <><span className="account-trigger-name"><UserText>{pillName}</UserText></span><Avatar user={user} name={name} size={32}/></>
-    : <Avatar user={user} name={name} size={32}/>;
+  const triggerIcon = pillName ? (
+    <>
+      <span className="account-trigger-name">
+        <UserText>{pillName}</UserText>
+      </span>
+      <Avatar user={user} name={name} size={32} />
+    </>
+  ) : (
+    <Avatar user={user} name={name} size={32} />
+  );
 
-  return <>{organization && <OrganizationMark/>}<Popover
-    className={pillName ? "account account-named" : "account"}
-    label={`${t("workspace.account")}: ${name}${user.email ? ` (${user.email})` : ""}${status ? `, ${status.label}` : ""}${shared?.status ? `, ${shared.status.label}` : ""}`}
-    icon={<>{triggerIcon}{status?.icon}{shared?.status?.icon}</>}
-    customTooltip
-    tooltip={tooltip}
-    describedBy={tooltip ? tooltipId : undefined}
-    onOpenChange={(open) => { setMenuOpen(open); if (open) hideTooltip(); }}
-    onTriggerPointerEnter={(event) => { preparePanel(); if (event.pointerType !== "touch") scheduleTooltip(event.currentTarget, false); }}
-    onTriggerPointerLeave={hideTooltip}
-    onTriggerPointerDown={hideTooltip}
-    onTriggerFocus={(event) => {
-      let keyboardFocus = false;
-      try { keyboardFocus = event.currentTarget.matches(":focus-visible"); } catch { keyboardFocus = false; }
-      if (keyboardFocus) { preparePanel(); scheduleTooltip(event.currentTarget, true); }
-    }}
-    onTriggerBlur={hideTooltip}
-    offset={10}
-    inset={0}
-  >
-    <Suspense fallback={<div className="account-panel"><LoadingBar/></div>}><AccountPanel workspaceItem={shared?.item}>{children}</AccountPanel></Suspense>
-  </Popover></>;
+  return (
+    <>
+      {organization && <OrganizationMark />}
+      <Popover
+        className={pillName ? "account account-named" : "account"}
+        label={`${t("workspace.account")}: ${name}${user.email ? ` (${user.email})` : ""}${status ? `, ${status.label}` : ""}${shared?.status ? `, ${shared.status.label}` : ""}`}
+        icon={
+          <>
+            {triggerIcon}
+            {status?.icon}
+            {shared?.status?.icon}
+          </>
+        }
+        customTooltip
+        tooltip={tooltip}
+        describedBy={tooltip ? tooltipId : undefined}
+        onOpenChange={(open) => {
+          setMenuOpen(open);
+          if (open) hideTooltip();
+        }}
+        onTriggerPointerEnter={(event) => {
+          preparePanel();
+          if (event.pointerType !== "touch") scheduleTooltip(event.currentTarget, false);
+        }}
+        onTriggerPointerLeave={hideTooltip}
+        onTriggerPointerDown={hideTooltip}
+        onTriggerFocus={(event) => {
+          let keyboardFocus = false;
+          try {
+            keyboardFocus = event.currentTarget.matches(":focus-visible");
+          } catch {
+            keyboardFocus = false;
+          }
+          if (keyboardFocus) {
+            preparePanel();
+            scheduleTooltip(event.currentTarget, true);
+          }
+        }}
+        onTriggerBlur={hideTooltip}
+        offset={10}
+        inset={0}
+      >
+        <Suspense
+          fallback={
+            <div className="account-panel">
+              <LoadingBar />
+            </div>
+          }
+        >
+          <AccountPanel workspaceItem={shared?.item}>{children}</AccountPanel>
+        </Suspense>
+      </Popover>
+    </>
+  );
 }

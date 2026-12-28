@@ -27,6 +27,19 @@
   color: var(--ow-color-on-surface);
   box-shadow: var(--ow-elevation-popup);
 }
-.meet-incoming h2 { margin: 0; font: 500 20px/28px var(--ow-font-family-display); overflow-wrap: anywhere; }
-.meet-incoming p { margin: 2px 0 0; font: 400 14px/20px var(--ow-font-family-body); }
-.meet-incoming-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.meet-incoming h2 {
+  margin: 0;
+  font: 500 20px/28px var(--ow-font-family-display);
+  overflow-wrap: anywhere;
+}
+.meet-incoming p {
+  margin: 2px 0 0;
+  font: 400 14px/20px var(--ow-font-family-body);
+}
+.meet-incoming-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}

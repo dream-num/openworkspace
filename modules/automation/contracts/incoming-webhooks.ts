@@ -74,13 +74,17 @@ export interface FlowIncomingWebhookMeta {
 }
 
 /** Whether a flow definition declares an incoming-webhook starter. */
-export function startsOnIncomingWebhook(definition: { document?: { metadata?: Record<string, unknown> } } | undefined): boolean {
+export function startsOnIncomingWebhook(
+  definition: { document?: { metadata?: Record<string, unknown> } } | undefined,
+): boolean {
   const meta = definition?.document?.metadata?.[INCOMING_WEBHOOK_STARTER_KEY];
   return Boolean(meta && typeof meta === "object" && (meta as { enabled?: unknown }).enabled === true);
 }
 
 /** Reads the incoming-webhook starter metadata from a flow definition, if present. */
-export function incomingWebhookMetaOf(definition: { document?: { metadata?: Record<string, unknown> } } | undefined): FlowIncomingWebhookMeta | undefined {
+export function incomingWebhookMetaOf(
+  definition: { document?: { metadata?: Record<string, unknown> } } | undefined,
+): FlowIncomingWebhookMeta | undefined {
   if (!startsOnIncomingWebhook(definition)) return undefined;
   const raw = definition!.document!.metadata![INCOMING_WEBHOOK_STARTER_KEY] as { webhookId?: unknown };
   return {
@@ -139,13 +143,30 @@ export const providerHmacConfigSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   properties: {
-    signatureHeader: { ...headerName, description: "HTTP header carrying the HMAC signature, e.g. X-Hub-Signature-256." },
+    signatureHeader: {
+      ...headerName,
+      description: "HTTP header carrying the HMAC signature, e.g. X-Hub-Signature-256.",
+    },
     signaturePrefix: { type: "string", maxLength: 64, description: "Optional prefix before the digest, e.g. sha256=." },
     encoding: { enum: [...incomingWebhookEncodings], description: "Digest encoding: hex (default) or base64." },
-    timestampHeader: { ...headerName, description: "Optional HTTP header carrying a timestamp for freshness verification." },
-    timestampPayloadFormat: { enum: [...providerTimestampFormats], description: "Signed payload layout when timestampHeader is set: timestamp.raw (default) or raw." },
-    toleranceSeconds: { type: "integer", minimum: 1, maximum: MAX_TIMESTAMP_TOLERANCE_SECONDS, description: "Allowed clock skew in seconds when timestampHeader is set (default 300)." },
-    replayIdHeader: { ...headerName, description: "Optional HTTP header carrying a unique delivery identifier for replay rejection." },
+    timestampHeader: {
+      ...headerName,
+      description: "Optional HTTP header carrying a timestamp for freshness verification.",
+    },
+    timestampPayloadFormat: {
+      enum: [...providerTimestampFormats],
+      description: "Signed payload layout when timestampHeader is set: timestamp.raw (default) or raw.",
+    },
+    toleranceSeconds: {
+      type: "integer",
+      minimum: 1,
+      maximum: MAX_TIMESTAMP_TOLERANCE_SECONDS,
+      description: "Allowed clock skew in seconds when timestampHeader is set (default 300).",
+    },
+    replayIdHeader: {
+      ...headerName,
+      description: "Optional HTTP header carrying a unique delivery identifier for replay rejection.",
+    },
   },
 };
 
@@ -153,29 +174,65 @@ export const incomingWebhookViewSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
   required: [
-    "id", "flowId", "url", "hmacMode", "hmacConfig", "payloadSchema", "maxBodyBytes", "rateLimitPerMinute",
-    "runAsKind", "runAsId", "runAsName", "enabled", "secretConfigured", "createdBy", "createdAt", "updatedAt",
+    "id",
+    "flowId",
+    "url",
+    "hmacMode",
+    "hmacConfig",
+    "payloadSchema",
+    "maxBodyBytes",
+    "rateLimitPerMinute",
+    "runAsKind",
+    "runAsId",
+    "runAsName",
+    "enabled",
+    "secretConfigured",
+    "createdBy",
+    "createdAt",
+    "updatedAt",
   ],
   properties: {
     id,
     flowId: id,
     url: { ...text, description: "Unique unauthenticated endpoint URL third-party systems POST signed payloads to." },
-    hmacMode: { enum: [...incomingWebhookHmacModes], description: "HMAC verification mode: standard_webhooks (default) or provider_hmac." },
-    hmacConfig: { type: "object", description: "Provider HMAC header, prefix, encoding and optional timestamp settings." },
-    payloadSchema: { type: "object", description: "JSON Schema validated against every incoming webhook JSON payload." },
+    hmacMode: {
+      enum: [...incomingWebhookHmacModes],
+      description: "HMAC verification mode: standard_webhooks (default) or provider_hmac.",
+    },
+    hmacConfig: {
+      type: "object",
+      description: "Provider HMAC header, prefix, encoding and optional timestamp settings.",
+    },
+    payloadSchema: {
+      type: "object",
+      description: "JSON Schema validated against every incoming webhook JSON payload.",
+    },
     maxBodyBytes: { type: "integer", minimum: MIN_WEBHOOK_MAX_BODY_BYTES, maximum: MAX_WEBHOOK_BODY_BYTES },
-    rateLimitPerMinute: { type: "integer", minimum: MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE, maximum: MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE },
-    runAsKind: { enum: [...incomingWebhookRunAsKinds], description: "Execution identity kind: flow owner or explicitly bound service account." },
+    rateLimitPerMinute: {
+      type: "integer",
+      minimum: MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+      maximum: MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+    },
+    runAsKind: {
+      enum: [...incomingWebhookRunAsKinds],
+      description: "Execution identity kind: flow owner or explicitly bound service account.",
+    },
     runAsId: id,
     runAsName: text,
     enabled: { type: "boolean" },
-    secretConfigured: { type: "boolean", description: "Whether a sealed signing secret is stored. The plaintext secret is never returned on reads." },
+    secretConfigured: {
+      type: "boolean",
+      description: "Whether a sealed signing secret is stored. The plaintext secret is never returned on reads.",
+    },
     createdBy: id,
     createdAt: time,
     updatedAt: time,
     rotatedAt: time,
     lastTriggeredAt: time,
-    policyAllowed: { type: "boolean", description: "Whether organization and department policy currently permits incoming webhooks." },
+    policyAllowed: {
+      type: "boolean",
+      description: "Whether organization and department policy currently permits incoming webhooks.",
+    },
     policyReason: { ...text, description: "Reason when organization or department policy blocks incoming webhooks." },
   },
 };
@@ -185,27 +242,61 @@ export const incomingWebhookWithSecretSchema: JsonSchema = {
   required: [...(incomingWebhookViewSchema.required as string[]), "secret"],
   properties: {
     ...(incomingWebhookViewSchema.properties as Record<string, JsonSchema>),
-    secret: { ...text, minLength: 1, description: "Plaintext HMAC signing secret returned ONCE on creation or rotation and never shown again." },
+    secret: {
+      ...text,
+      minLength: 1,
+      description: "Plaintext HMAC signing secret returned ONCE on creation or rotation and never shown again.",
+    },
   },
 };
 
 export const incomingWebhookOperations = {
   create: {
     id: "automation.webhook.create",
-    description: "Creates a unique unauthenticated incoming-webhook endpoint bound to an editable flow, seals a newly generated signing secret, and returns the plaintext secret ONCE (never returned again). Enforces organization and department policy and binds execution strictly to the flow owner or an administrator-selected active service account.",
+    description:
+      "Creates a unique unauthenticated incoming-webhook endpoint bound to an editable flow, seals a newly generated signing secret, and returns the plaintext secret ONCE (never returned again). Enforces organization and department policy and binds execution strictly to the flow owner or an administrator-selected active service account.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["flowId"],
       properties: {
         flowId: { ...id, description: "The flow id that this incoming webhook triggers." },
-        hmacMode: { enum: [...incomingWebhookHmacModes], description: "HMAC signature scheme: standard_webhooks (default) or provider_hmac." },
-        hmacConfig: { ...providerHmacConfigSchema, description: "Required when hmacMode is provider_hmac: signature header, optional prefix, encoding, timestampHeader and replayIdHeader." },
-        payloadSchema: { type: "object", description: "JSON Schema the incoming JSON payload must match before starting a run (defaults to {\"type\":\"object\"})." },
-        maxBodyBytes: { type: "integer", minimum: MIN_WEBHOOK_MAX_BODY_BYTES, maximum: MAX_WEBHOOK_BODY_BYTES, description: `Maximum request body size in bytes (default ${DEFAULT_WEBHOOK_MAX_BODY_BYTES}, max ${MAX_WEBHOOK_BODY_BYTES}).` },
-        rateLimitPerMinute: { type: "integer", minimum: MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE, maximum: MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE, description: `Maximum requests accepted per minute for this webhook (default ${DEFAULT_WEBHOOK_RATE_LIMIT_PER_MINUTE}, max ${MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE}).` },
-        runAsKind: { enum: [...incomingWebhookRunAsKinds], description: "Execution identity: owner (default, must be the flow owner) or service_account (organization administrators only)." },
-        runAsId: { ...id, description: "Required when runAsKind is service_account: active service account id in this organization. Never accepts another human user." },
+        hmacMode: {
+          enum: [...incomingWebhookHmacModes],
+          description: "HMAC signature scheme: standard_webhooks (default) or provider_hmac.",
+        },
+        hmacConfig: {
+          ...providerHmacConfigSchema,
+          description:
+            "Required when hmacMode is provider_hmac: signature header, optional prefix, encoding, timestampHeader and replayIdHeader.",
+        },
+        payloadSchema: {
+          type: "object",
+          description:
+            'JSON Schema the incoming JSON payload must match before starting a run (defaults to {"type":"object"}).',
+        },
+        maxBodyBytes: {
+          type: "integer",
+          minimum: MIN_WEBHOOK_MAX_BODY_BYTES,
+          maximum: MAX_WEBHOOK_BODY_BYTES,
+          description: `Maximum request body size in bytes (default ${DEFAULT_WEBHOOK_MAX_BODY_BYTES}, max ${MAX_WEBHOOK_BODY_BYTES}).`,
+        },
+        rateLimitPerMinute: {
+          type: "integer",
+          minimum: MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+          maximum: MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+          description: `Maximum requests accepted per minute for this webhook (default ${DEFAULT_WEBHOOK_RATE_LIMIT_PER_MINUTE}, max ${MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE}).`,
+        },
+        runAsKind: {
+          enum: [...incomingWebhookRunAsKinds],
+          description:
+            "Execution identity: owner (default, must be the flow owner) or service_account (organization administrators only).",
+        },
+        runAsId: {
+          ...id,
+          description:
+            "Required when runAsKind is service_account: active service account id in this organization. Never accepts another human user.",
+        },
         enabled: { type: "boolean", description: "Whether the webhook accepts deliveries immediately (default true)." },
       },
     },
@@ -213,7 +304,8 @@ export const incomingWebhookOperations = {
   },
   get: {
     id: "automation.webhook.get",
-    description: "Reads one incoming-webhook endpoint by id (without ever returning its signing secret), including its unique URL, HMAC configuration, payload JSON Schema, limits, execution identity and current organization/department policy state.",
+    description:
+      "Reads one incoming-webhook endpoint by id (without ever returning its signing secret), including its unique URL, HMAC configuration, payload JSON Schema, limits, execution identity and current organization/department policy state.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -226,7 +318,8 @@ export const incomingWebhookOperations = {
   },
   list: {
     id: "automation.webhook.list",
-    description: "Lists incoming-webhook endpoints visible to the caller, optionally filtered by flowId, without ever returning signing secrets, together with whether organization and department policy allows incoming webhooks.",
+    description:
+      "Lists incoming-webhook endpoints visible to the caller, optionally filtered by flowId, without ever returning signing secrets, together with whether organization and department policy allows incoming webhooks.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -247,18 +340,29 @@ export const incomingWebhookOperations = {
   },
   update: {
     id: "automation.webhook.update",
-    description: "Updates an incoming-webhook endpoint's HMAC mode or provider header settings, payload JSON Schema, body size limit, rate limit, execution identity (within the caller's authority) or enabled state. Never returns the signing secret.",
+    description:
+      "Updates an incoming-webhook endpoint's HMAC mode or provider header settings, payload JSON Schema, body size limit, rate limit, execution identity (within the caller's authority) or enabled state. Never returns the signing secret.",
     input: {
       type: "object",
       additionalProperties: false,
       required: ["id"],
       properties: {
         id: { ...id, description: "The incoming webhook id to update." },
-        hmacMode: { enum: [...incomingWebhookHmacModes], description: "HMAC signature scheme: standard_webhooks or provider_hmac." },
-        hmacConfig: { ...providerHmacConfigSchema, description: "Provider HMAC configuration when hmacMode is provider_hmac." },
+        hmacMode: {
+          enum: [...incomingWebhookHmacModes],
+          description: "HMAC signature scheme: standard_webhooks or provider_hmac.",
+        },
+        hmacConfig: {
+          ...providerHmacConfigSchema,
+          description: "Provider HMAC configuration when hmacMode is provider_hmac.",
+        },
         payloadSchema: { type: "object", description: "Updated JSON Schema for validating incoming JSON payloads." },
         maxBodyBytes: { type: "integer", minimum: MIN_WEBHOOK_MAX_BODY_BYTES, maximum: MAX_WEBHOOK_BODY_BYTES },
-        rateLimitPerMinute: { type: "integer", minimum: MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE, maximum: MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE },
+        rateLimitPerMinute: {
+          type: "integer",
+          minimum: MIN_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+          maximum: MAX_WEBHOOK_RATE_LIMIT_PER_MINUTE,
+        },
         runAsKind: { enum: [...incomingWebhookRunAsKinds] },
         runAsId: { ...id, description: "Active service account id when runAsKind is service_account." },
         enabled: { type: "boolean" },
@@ -268,7 +372,8 @@ export const incomingWebhookOperations = {
   },
   rotateSecret: {
     id: "automation.webhook.rotatesecret",
-    description: "Rotates an incoming-webhook endpoint's signing secret, immediately invalidating and forgetting the previous secret by default, auditing the rotation, and returning the new plaintext secret ONCE.",
+    description:
+      "Rotates an incoming-webhook endpoint's signing secret, immediately invalidating and forgetting the previous secret by default, auditing the rotation, and returning the new plaintext secret ONCE.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -281,7 +386,8 @@ export const incomingWebhookOperations = {
   },
   delete: {
     id: "automation.webhook.delete",
-    description: "Deletes an incoming-webhook endpoint, forgets its sealed signing secret, clears its replay records, and stops any further HTTP deliveries to its URL.",
+    description:
+      "Deletes an incoming-webhook endpoint, forgets its sealed signing secret, clears its replay records, and stops any further HTTP deliveries to its URL.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -304,7 +410,8 @@ export const incomingWebhookEvents = {
     type: "automation.webhook.created",
     version: 1,
     resource: "automation.webhook",
-    description: "An incoming-webhook endpoint was created for a flow. Carries only identifiers and execution mode, never the signing secret or URL token.",
+    description:
+      "An incoming-webhook endpoint was created for a flow. Carries only identifiers and execution mode, never the signing secret or URL token.",
     data: {
       type: "object",
       required: ["id", "flowId", "hmacMode", "runAsKind", "runAsId"],
@@ -365,7 +472,8 @@ export const incomingWebhookEvents = {
     type: "automation.webhook.triggered",
     version: 1,
     resource: "automation.webhook",
-    description: "A verified incoming-webhook delivery passed signature, replay, limit and schema checks and queued a flow run. Carries identifiers only, never payload contents or secrets.",
+    description:
+      "A verified incoming-webhook delivery passed signature, replay, limit and schema checks and queued a flow run. Carries identifiers only, never payload contents or secrets.",
     data: {
       type: "object",
       required: ["webhookId", "flowId", "runId", "deliveryId"],
@@ -381,7 +489,8 @@ export const incomingWebhookEvents = {
     type: "automation.webhook.rejected",
     version: 1,
     resource: "automation.webhook",
-    description: "An incoming-webhook delivery was rejected before starting a flow run, naming the reason (policy, signature, replay, schema, size or rate limit).",
+    description:
+      "An incoming-webhook delivery was rejected before starting a flow run, naming the reason (policy, signature, replay, schema, size or rate limit).",
     data: {
       type: "object",
       required: ["webhookId", "flowId", "reason", "status"],
@@ -400,9 +509,17 @@ const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
 
 /** JSON Schema keywords disallowed in user-defined webhook payload schemas to prevent cross-tenant Ajv $id collisions, remote/recursive refs, and regex-key DoS. */
 const FORBIDDEN_SCHEMA_KEYWORDS = new Set([
-  "$ref", "$dynamicRef", "$recursiveRef",
-  "$id", "id", "$anchor", "$dynamicAnchor", "$schema",
-  "$defs", "definitions", "patternProperties",
+  "$ref",
+  "$dynamicRef",
+  "$recursiveRef",
+  "$id",
+  "id",
+  "$anchor",
+  "$dynamicAnchor",
+  "$schema",
+  "$defs",
+  "definitions",
+  "patternProperties",
 ]);
 
 /** Schema keywords whose values are literal data (not subschemas) so nested data keys are not mistaken for schema keywords. */
@@ -435,7 +552,9 @@ export function isSafeRegexPattern(pattern: string): boolean {
     afterUnbounded: boolean;
     parentPrevUnbounded: boolean;
   }
-  const stack: GroupFrame[] = [{ hasQuantifier: false, hasAlternation: false, afterUnbounded: false, parentPrevUnbounded: false }];
+  const stack: GroupFrame[] = [
+    { hasQuantifier: false, hasAlternation: false, afterUnbounded: false, parentPrevUnbounded: false },
+  ];
   let inClass = false;
   let currentClassNegated = false;
   let lastAtomWasGroup: GroupFrame | undefined;

@@ -4,7 +4,14 @@ import type { PendingMention } from "@open-workspace/core/mention";
 import { inScope, mentionMade, noticeAt, noticeText, onMentionMade } from "./mention-notice.ts";
 
 const held = (id: string, change: Partial<PendingMention> = {}): PendingMention => ({
-  id, person: { id: "lina", name: "Lina" }, app: "chat", resource: { type: "chat.conversation", id: "room" }, anchor: { kind: "message", id: "m1" }, createdAt: 1000, dueAt: 11_000, ...change,
+  id,
+  person: { id: "lina", name: "Lina" },
+  app: "chat",
+  resource: { type: "chat.conversation", id: "room" },
+  anchor: { kind: "message", id: "m1" },
+  createdAt: 1000,
+  dueAt: 11_000,
+  ...change,
 });
 
 test("the notice names who is still to be told and counts whole seconds down to the first, by the server's clock", () => {
@@ -16,7 +23,10 @@ test("the notice names who is still to be told and counts whole seconds down to 
   assert.equal(noticeAt([held("a")], 10_001)!.seconds, 1);
   assert.equal(noticeAt([held("a")], 11_000), undefined);
   // Several: the soonest decides the seconds, and people are counted once however often each is named.
-  const several = noticeAt([held("b", { dueAt: 14_000, person: { id: "omar", name: "Omar" } }), held("a"), held("c", { dueAt: 12_000 })], 5000)!;
+  const several = noticeAt(
+    [held("b", { dueAt: 14_000, person: { id: "omar", name: "Omar" } }), held("a"), held("c", { dueAt: 12_000 })],
+    5000,
+  )!;
   assert.deepEqual([several.mentions.map((mention) => mention.id), several.seconds], [["a", "c", "b"], 6]);
   assert.deepEqual(noticeText(several), { id: "workspace.mention.willNotifyMany", params: { count: 2, seconds: 6 } });
 });
@@ -28,12 +38,17 @@ test("an app's notice is about its own mentions, and about one resource where it
   assert.equal(inScope(todo, { app: "chat" }), false);
   assert.equal(inScope(held("a"), { resource: { type: "chat.conversation" } }), true);
   assert.equal(inScope(held("a"), { resource: { type: "chat.conversation", id: "other" } }), false);
-  assert.deepEqual(noticeAt([held("a"), todo], 1000, { app: "todos" })!.mentions.map((mention) => mention.id), ["t"]);
+  assert.deepEqual(
+    noticeAt([held("a"), todo], 1000, { app: "todos" })!.mentions.map((mention) => mention.id),
+    ["t"],
+  );
 });
 
 test("an app says a mention was made, and whoever listens is told until it stops listening", () => {
   let heard = 0;
-  const stop = onMentionMade(() => { heard += 1; });
+  const stop = onMentionMade(() => {
+    heard += 1;
+  });
   mentionMade();
   mentionMade();
   stop();

@@ -1,19 +1,25 @@
 import { randomUUID } from "node:crypto";
-import { texts } from "./texts.ts";
-import { currentRelays } from "./relay-settings.ts";
-import { CALL_DEFAULTS, type IceServer } from "@open-workspace/core/call";
+import { CALL_DEFAULTS } from "@open-workspace/core/call";
+import type { IceServer } from "@open-workspace/core/call";
 import { administrationLeftOut } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { MEDIA_RPC, type MediaNode } from "@open-workspace/core/media-service";
+import { MEDIA_RPC } from "@open-workspace/core/media-service";
+import type { MediaNode } from "@open-workspace/core/media-service";
 import { administers } from "@open-workspace/core/organization";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import { placesOf, type ConfigurationService } from "@open-workspace/server-core/config/service";
-import { chooseMediaNode, type MediaNodes } from "./media-cluster.ts";
+import { placesOf } from "@open-workspace/server-core/config/service";
+import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import { MediaServiceError, mediaServiceClient } from "./media-client.ts";
-import { providerSchema, rtcProviders, type RtcProviderDescription } from "./providers.ts";
-import { probeIceServer, type IceProbe } from "./probe.ts";
+import { chooseMediaNode } from "./media-cluster.ts";
+import type { MediaNodes } from "./media-cluster.ts";
+import { probeIceServer } from "./probe.ts";
+import type { IceProbe } from "./probe.ts";
+import { providerSchema, rtcProviders } from "./providers.ts";
+import type { RtcProviderDescription } from "./providers.ts";
+import { currentRelays } from "./relay-settings.ts";
 import type { MediaResidency } from "./residency.ts";
+import { texts } from "./texts.ts";
 import { iceServersFor, iceUrlSafetyProblem, parseIceUrl, summarizeIceUrls } from "./turn.ts";
 
 /*
@@ -28,11 +34,17 @@ import { iceServersFor, iceUrlSafetyProblem, parseIceUrl, summarizeIceUrls } fro
  */
 
 type CheckState = "ok" | "degraded" | "failed";
-export interface DeploymentCheck { id: string; state: CheckState; affects: "display" | "business"; message: string }
+export interface DeploymentCheck {
+  id: string;
+  state: CheckState;
+  affects: "display" | "business";
+  message: string;
+}
 
 const SECRET_BYTES = MEDIA_RPC.secretBytes;
 /** Addresses only a private network reaches (RFC 1918, RFC 4193, loopback and link-local). */
-const PRIVATE = /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$|::1?$|f[cd][0-9a-f]{2}:|fe80:|localhost$)/i;
+const PRIVATE =
+  /^(10\.|127\.|169\.254\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.0\.0\.0$|::1?$|f[cd][0-9a-f]{2}:|fe80:|localhost$)/i;
 type DescribedNode = Omit<MediaNode, "nodeId" | "bootId">;
 
 export interface StatusOptions {
@@ -47,9 +59,16 @@ export interface StatusOptions {
   allowLoopback?: boolean;
 }
 
-export function rtcStatus({ configuration, residency, cluster, describe, probe = probeIceServer, allowLoopback = false }: StatusOptions) {
+export function rtcStatus({
+  configuration,
+  residency,
+  cluster,
+  describe,
+  probe = probeIceServer,
+  allowLoopback = false,
+}: StatusOptions) {
   async function provider(): Promise<RtcProviderDescription> {
-    const id = await configuration.value<string>("rtc.provider") ?? "mediasoup";
+    const id = (await configuration.value<string>("rtc.provider")) ?? "mediasoup";
     return rtcProviders.find((entry) => entry.id === id) ?? rtcProviders[0];
   }
   async function deployment() {
@@ -59,7 +78,13 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
     const { urls: turn, secret: turnSecret, lifetime: credentialSeconds } = await currentRelays(configuration);
     const timeoutMs = ((await configuration.value<number>("rtc.mediaTimeoutSeconds")) ?? 5) * 1000;
     return {
-      url, secret, timeoutMs, turn, turnSecret: Boolean(turnSecret), turnKey: turnSecret, credentialSeconds,
+      url,
+      secret,
+      timeoutMs,
+      turn,
+      turnSecret: Boolean(turnSecret),
+      turnKey: turnSecret,
+      credentialSeconds,
       secretOk: Boolean(secret && Buffer.byteLength(secret) >= SECRET_BYTES),
       grantKeyOk: Boolean(grantKey && Buffer.byteLength(grantKey) >= 32),
     };
@@ -69,9 +94,11 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
   async function media(context: ExecutionContext) {
     const settings = await deployment();
     const region = await residency.region();
-    if (!cluster && !settings.url) return { state: "not_configured" as const, reason: (await texts(context))("rtc.media.missing") };
-    if (!settings.secretOk || !settings.grantKeyOk) return { state: "not_configured" as const, reason: (await texts(context))("rtc.media.incomplete") };
-    if (cluster && !(await cluster(settings.secret!, settings.timeoutMs)).some(node => !node.draining)) {
+    if (!cluster && !settings.url)
+      return { state: "not_configured" as const, reason: (await texts(context))("rtc.media.missing") };
+    if (!settings.secretOk || !settings.grantKeyOk)
+      return { state: "not_configured" as const, reason: (await texts(context))("rtc.media.incomplete") };
+    if (cluster && !(await cluster(settings.secret!, settings.timeoutMs)).some((node) => !node.draining)) {
       return { state: "unavailable" as const, reason: (await texts(context))("rtc.media.unavailable") };
     }
     const refused = await residency.refusal(context, undefined, false);
@@ -85,26 +112,45 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
       provider: await provider(),
       media: await media(context),
       // Devices are given what can be used: STUN as it is, TURN only with the secret its credentials are made with.
-      turn: { configured: settings.turn.length > 0, delivered: settings.turn.length > 0 && (settings.turnSecret || !settings.turn.some((url) => parseIceUrl(url)?.relay)) },
+      turn: {
+        configured: settings.turn.length > 0,
+        delivered:
+          settings.turn.length > 0 && (settings.turnSecret || !settings.turn.some((url) => parseIceUrl(url)?.relay)),
+      },
       defaults: {
-        screenSharing: await configuration.value<string>("rtc.screenSharing", placesOf(context.workspace)) ?? "everyone",
-        maxDurationMinutes: await configuration.value<number>("rtc.maxCallDurationMinutes", placesOf(context.workspace)) ?? CALL_DEFAULTS.maxDurationMinutes,
+        screenSharing:
+          (await configuration.value<string>("rtc.screenSharing", placesOf(context.workspace))) ?? "everyone",
+        maxDurationMinutes:
+          (await configuration.value<number>("rtc.maxCallDurationMinutes", placesOf(context.workspace))) ??
+          CALL_DEFAULTS.maxDurationMinutes,
       },
     };
   }
 
-  async function check(context: ExecutionContext): Promise<{ provider: RtcProviderDescription; checks: DeploymentCheck[]; node?: unknown }> {
-    if (!administers(context.role) && !context.scopes.includes("admin")) throw new WorkspaceError("forbidden", "Only administrators check how calls are set up.");
+  async function check(
+    context: ExecutionContext,
+  ): Promise<{ provider: RtcProviderDescription; checks: DeploymentCheck[]; node?: unknown }> {
+    if (!administers(context.role) && !context.scopes.includes("admin"))
+      throw new WorkspaceError("forbidden", "Only administrators check how calls are set up.");
     const settings = await deployment();
     const chosen = await provider();
     const t = await texts(context);
     const checks: DeploymentCheck[] = [];
-    const add = (id: string, state: CheckState, affects: DeploymentCheck["affects"], message: string) => checks.push({ id, state, affects, message });
-    add("provider", "ok", "business", t("rtc.status.provider", {
-      name: chosen.name, signaling: chosen.protocols.signaling, media: chosen.protocols.media,
-      clients: chosen.interoperation.length
-        ? t("rtc.status.clients", { clients: chosen.interoperation.join(", ") }) : t("rtc.status.noClients"),
-    }));
+    const add = (id: string, state: CheckState, affects: DeploymentCheck["affects"], message: string) =>
+      checks.push({ id, state, affects, message });
+    add(
+      "provider",
+      "ok",
+      "business",
+      t("rtc.status.provider", {
+        name: chosen.name,
+        signaling: chosen.protocols.signaling,
+        media: chosen.protocols.media,
+        clients: chosen.interoperation.length
+          ? t("rtc.status.clients", { clients: chosen.interoperation.join(", ") })
+          : t("rtc.status.noClients"),
+      }),
+    );
 
     let node: DescribedNode | undefined;
     if (!cluster && !settings.url) {
@@ -113,18 +159,41 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
       add("media", "failed", "business", t("rtc.status.secretMissing", { length: SECRET_BYTES }));
     } else {
       try {
-        node = cluster ? (await chooseMediaNode(await cluster(settings.secret!, settings.timeoutMs))).description
+        node = cluster
+          ? (await chooseMediaNode(await cluster(settings.secret!, settings.timeoutMs))).description
           : await (describe ?? defaultDescribe)(settings.url!, settings.secret!, settings.timeoutMs);
-        if (node.protocol !== MEDIA_RPC.version) add("media", "failed", "business", t("rtc.status.protocol", { media: node.protocol, workspace: MEDIA_RPC.version }));
-        else add("media", "ok", "business", t("rtc.status.connected", { engine: node.engine.name, version: node.engine.version, rooms: node.rooms, workers: node.capacity.workers, consumers: node.capacity.consumersPerWorker }));
+        if (node.protocol !== MEDIA_RPC.version)
+          add(
+            "media",
+            "failed",
+            "business",
+            t("rtc.status.protocol", { media: node.protocol, workspace: MEDIA_RPC.version }),
+          );
+        else
+          add(
+            "media",
+            "ok",
+            "business",
+            t("rtc.status.connected", {
+              engine: node.engine.name,
+              version: node.engine.version,
+              rooms: node.rooms,
+              workers: node.capacity.workers,
+              consumers: node.capacity.consumersPerWorker,
+            }),
+          );
       } catch (error) {
         const refused = error instanceof MediaServiceError && error.code === "unauthenticated";
         add("media", "failed", "business", refused ? t("rtc.status.refused") : t("rtc.status.timeout"));
       }
     }
-    if (cluster || settings.url) add("grantKey", settings.grantKeyOk ? "ok" : "failed", "business", settings.grantKeyOk
-      ? t("rtc.status.grant")
-      : t("rtc.status.noGrant"));
+    if (cluster || settings.url)
+      add(
+        "grantKey",
+        settings.grantKeyOk ? "ok" : "failed",
+        "business",
+        settings.grantKeyOk ? t("rtc.status.grant") : t("rtc.status.noGrant"),
+      );
 
     // Without the region module there is no residency policy to hold the media to, and nothing to say about it.
     if ((cluster || settings.url) && residency.enforced) {
@@ -146,37 +215,70 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
         const open = t(network.webRtcServer ? "rtc.status.worker" : "rtc.status.connection", { protocols, ports });
         const inside = network.addresses.filter((address) => PRIVATE.test(address));
         if (!network.addresses.length) add("network", "degraded", "display", t("rtc.status.allAddresses", { open }));
-        else if (inside.length === network.addresses.length) add("network", "degraded", "display", t("rtc.status.private", { addresses: inside.join(", "), open }));
-        else add("network", "ok", "display", t("rtc.status.reachable", { addresses: network.addresses.join(", "), open }));
+        else if (inside.length === network.addresses.length)
+          add("network", "degraded", "display", t("rtc.status.private", { addresses: inside.join(", "), open }));
+        else
+          add("network", "ok", "display", t("rtc.status.reachable", { addresses: network.addresses.join(", "), open }));
       }
-      add("lease", node.leases ? "ok" : "degraded", "display", node.leases
-        ? t("rtc.status.lease", { seconds: (await configuration.value<number>("rtc.mediaLeaseSeconds")) ?? CALL_DEFAULTS.leaseSeconds })
-        : t("rtc.status.noLease"));
+      add(
+        "lease",
+        node.leases ? "ok" : "degraded",
+        "display",
+        node.leases
+          ? t("rtc.status.lease", {
+              seconds: (await configuration.value<number>("rtc.mediaLeaseSeconds")) ?? CALL_DEFAULTS.leaseSeconds,
+            })
+          : t("rtc.status.noLease"),
+      );
     }
 
     const parsed = settings.turn.map((address) => ({ address, parsed: parseIceUrl(address) }));
     const invalid = parsed.filter((entry) => !entry.parsed).map((entry) => entry.address);
-    const relays = parsed.flatMap((entry) => entry.parsed?.relay ? [entry.parsed] : []);
-    const lifetime = settings.credentialSeconds >= 3600
-      ? t("rtc.status.hours", { count: Math.round(settings.credentialSeconds / 3600) })
-      : t("rtc.status.minutes", { count: Math.round(settings.credentialSeconds / 60) });
+    const relays = parsed.flatMap((entry) => (entry.parsed?.relay ? [entry.parsed] : []));
+    const lifetime =
+      settings.credentialSeconds >= 3600
+        ? t("rtc.status.hours", { count: Math.round(settings.credentialSeconds / 3600) })
+        : t("rtc.status.minutes", { count: Math.round(settings.credentialSeconds / 60) });
     if (invalid.length) add("turn", "failed", "business", t("rtc.status.invalid", { addresses: invalid.join(", ") }));
     else if (relays.length && !settings.turnSecret) add("turn", "failed", "business", t("rtc.status.turnSecret"));
     else if (!settings.turn.length) add("turn", "degraded", "display", t("rtc.status.noTurn"));
     else if (!relays.length) add("turn", "degraded", "display", t("rtc.status.stun"));
-    else if (!relays.some((relay) => relay.transport !== "udp")) add("turn", "degraded", "display", t("rtc.status.udp", { lifetime }));
-    else if (relays.some((relay) => relay.transport === "tls" && relay.port === 443)) add("turn", "ok", "display", t("rtc.status.tls", { lifetime }));
+    else if (!relays.some((relay) => relay.transport !== "udp"))
+      add("turn", "degraded", "display", t("rtc.status.udp", { lifetime }));
+    else if (relays.some((relay) => relay.transport === "tls" && relay.port === 443))
+      add("turn", "ok", "display", t("rtc.status.tls", { lifetime }));
     else add("turn", "ok", "display", t("rtc.status.turn", { lifetime }));
 
     // Each address asked as a browser would, so that what is blocked is located, not guessed (RAT-16).
     if (settings.turn.length && !invalid.length) {
-      const probes = await Promise.all(settings.turn.map((address) => probe(address, { t, secret: settings.turnKey, timeoutMs: settings.timeoutMs, allowLoopback })));
+      const probes = await Promise.all(
+        settings.turn.map((address) =>
+          probe(address, { t, secret: settings.turnKey, timeoutMs: settings.timeoutMs, allowLoopback }),
+        ),
+      );
       const said = (entry: IceProbe) => `${entry.url}: ${entry.detail}`;
-      const working = probes.filter((entry) => entry.ok), relaying = working.filter((entry) => entry.relay);
-      const state: CheckState = working.length === probes.length ? "ok" : relays.length && !relaying.length ? "failed" : "degraded";
+      const working = probes.filter((entry) => entry.ok),
+        relaying = working.filter((entry) => entry.relay);
+      const state: CheckState =
+        working.length === probes.length ? "ok" : relays.length && !relaying.length ? "failed" : "degraded";
       add("relay", state, "display", probes.map(said).join(" "));
     }
-    return { provider: chosen, checks, ...(node ? { node: { engine: node.engine, protocol: node.protocol, rooms: node.rooms, consumers: node.consumers, capacity: node.capacity, leases: node.leases === true } } : {}) };
+    return {
+      provider: chosen,
+      checks,
+      ...(node
+        ? {
+            node: {
+              engine: node.engine,
+              protocol: node.protocol,
+              rooms: node.rooms,
+              consumers: node.consumers,
+              capacity: node.capacity,
+              leases: node.leases === true,
+            },
+          }
+        : {}),
+    };
   }
 
   /** Pre-call per-device network check: mints bounded diagnostic ICE credentials without exposing shared secrets (TRN-002). */
@@ -192,16 +294,17 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
       ? iceServersFor(settings.turn, settings.turnKey, diagnosticDevice, Date.now(), credentialTtlSeconds)
       : [];
     const relayAvailable = delivered && summary.relayCount > 0;
-    const iceTransportPolicy = input.policy === "relay" && relayAvailable ? "relay" as const : "all" as const;
-    const guidance = mediaState.state !== "ready"
-      ? (mediaState.reason ?? "The media service is not ready for audio and video calls.")
-      : !relayAvailable
-        ? "No TURN relay is configured: direct calls work on open networks, while company firewalls blocking UDP require an administrator to configure TURN."
-        : summary.hasTls443Relay
-          ? "TURN over TLS on port 443 is ready for networks behind strict NATs and 443-only corporate proxies."
-          : summary.hasTcpRelay || summary.hasTlsRelay
-            ? "TURN over TCP or TLS is ready for UDP-blocked networks; add a turns: relay on port 443 for proxies that allow only port 443."
-            : "TURN is configured over UDP only: networks blocking UDP require turn:?transport=tcp or turns: on port 443.";
+    const iceTransportPolicy = input.policy === "relay" && relayAvailable ? ("relay" as const) : ("all" as const);
+    const guidance =
+      mediaState.state !== "ready"
+        ? (mediaState.reason ?? "The media service is not ready for audio and video calls.")
+        : !relayAvailable
+          ? "No TURN relay is configured: direct calls work on open networks, while company firewalls blocking UDP require an administrator to configure TURN."
+          : summary.hasTls443Relay
+            ? "TURN over TLS on port 443 is ready for networks behind strict NATs and 443-only corporate proxies."
+            : summary.hasTcpRelay || summary.hasTlsRelay
+              ? "TURN over TCP or TLS is ready for UDP-blocked networks; add a turns: relay on port 443 for proxies that allow only port 443."
+              : "TURN is configured over UDP only: networks blocking UDP require turn:?transport=tcp or turns: on port 443.";
     return {
       media: mediaState,
       turn: {
@@ -228,7 +331,12 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
     const settings = await deployment();
     const explicit = input.urls && input.urls.length > 0;
     const targets = explicit ? input.urls!.map((entry) => entry.trim()).filter(Boolean) : settings.turn;
-    const knownHosts = new Set(settings.turn.map(parseIceUrl).filter((item) => item?.relay).map((item) => item!.host.toLowerCase()));
+    const knownHosts = new Set(
+      settings.turn
+        .map(parseIceUrl)
+        .filter((item) => item?.relay)
+        .map((item) => item!.host.toLowerCase()),
+    );
     if (explicit) {
       if (new Set(targets).size !== targets.length) {
         throw new WorkspaceError("invalid_input", t("rtc.probe.distinct"));
@@ -238,27 +346,34 @@ export function rtcStatus({ configuration, residency, cluster, describe, probe =
         if (problem) throw new WorkspaceError("invalid_input", `${target}: ${t(problem)}`);
       }
     }
-    const probes = await Promise.all(targets.map(async (target) => {
-      const parsed = parseIceUrl(target);
-      // Never send HMAC credentials derived from the deployment secret to an unconfigured candidate host.
-      const mayUseSecret = !explicit || (parsed?.relay === true && knownHosts.has(parsed.host.toLowerCase()));
-      const result = await probe(target, { t, secret: mayUseSecret ? settings.turnKey : undefined, timeoutMs: settings.timeoutMs, allowLoopback });
-      const scheme = parsed?.scheme ?? "stun";
-      const port = parsed?.port ?? 3478;
-      const tls443 = result.relay && result.transport === "tls" && port === 443;
-      return {
-        url: result.url,
-        scheme,
-        transport: result.transport,
-        port,
-        relay: result.relay,
-        tls443,
-        ok: result.ok,
-        ...(result.step ? { step: result.step } : {}),
-        latencyMs: result.latencyMs,
-        detail: result.detail,
-      };
-    }));
+    const probes = await Promise.all(
+      targets.map(async (target) => {
+        const parsed = parseIceUrl(target);
+        // Never send HMAC credentials derived from the deployment secret to an unconfigured candidate host.
+        const mayUseSecret = !explicit || (parsed?.relay === true && knownHosts.has(parsed.host.toLowerCase()));
+        const result = await probe(target, {
+          t,
+          secret: mayUseSecret ? settings.turnKey : undefined,
+          timeoutMs: settings.timeoutMs,
+          allowLoopback,
+        });
+        const scheme = parsed?.scheme ?? "stun";
+        const port = parsed?.port ?? 3478;
+        const tls443 = result.relay && result.transport === "tls" && port === 443;
+        return {
+          url: result.url,
+          scheme,
+          transport: result.transport,
+          port,
+          relay: result.relay,
+          tls443,
+          ok: result.ok,
+          ...(result.step ? { step: result.step } : {}),
+          latencyMs: result.latencyMs,
+          detail: result.detail,
+        };
+      }),
+    );
     const okCount = probes.filter((entry) => entry.ok).length;
     return {
       configured: settings.turn.length > 0,
@@ -283,21 +398,38 @@ async function defaultDescribe(url: string, secret: string, timeoutMs: number) {
   return mediaServiceClient({ url, secret, timeoutMs }).call("node.describe", {});
 }
 
-const reads = { channels: ["http", "mcp", "cli", "automation"], requires: { scopes: ["read"] }, openWorld: false, kind: "query", effect: "none", idempotent: true, execution: "inline" } as const;
+const reads = {
+  channels: ["http", "mcp", "cli", "automation"],
+  requires: { scopes: ["read"] },
+  openWorld: false,
+  kind: "query",
+  effect: "none",
+  idempotent: true,
+  execution: "inline",
+} as const;
 const mediaSchema = {
-  type: "object", required: ["state"],
+  type: "object",
+  required: ["state"],
   properties: {
-    state: { enum: ["ready", "not_configured", "unavailable"], description: "ready: a call joined now carries audio and video. Otherwise people still join calls, without media, and reason says why." },
+    state: {
+      enum: ["ready", "not_configured", "unavailable"],
+      description:
+        "ready: a call joined now carries audio and video. Otherwise people still join calls, without media, and reason says why.",
+    },
     reason: { type: "string" },
     region: { type: "string", description: "The region the media service is declared in, when it is." },
   },
 } as const;
 const checkSchema = {
-  type: "object", required: ["id", "state", "affects", "message"],
+  type: "object",
+  required: ["id", "state", "affects", "message"],
   properties: {
     id: { enum: ["provider", "media", "grantKey", "region", "network", "lease", "turn", "relay"] },
     state: { enum: ["ok", "degraded", "failed"] },
-    affects: { enum: ["display", "business"], description: "display: people get less, such as calls without media; business: work that should go on does not." },
+    affects: {
+      enum: ["display", "business"],
+      description: "display: people get less, such as calls without media; business: work that should go on does not.",
+    },
     message: { type: "string" },
   },
 } as const;
@@ -305,16 +437,40 @@ const checkSchema = {
 export function statusCapabilities(status: ReturnType<typeof rtcStatus>): Capability[] {
   const get: Capability = {
     definition: {
-      ...reads, id: "rtc.service.get", version: 1, module: "rtc",
+      ...reads,
+      id: "rtc.service.get",
+      version: 1,
+      module: "rtc",
       acts: [{ act: "read", resource: "workspace.module" }],
-      description: "Answers what calls can do for your organization now: the media provider they are bound to and the outside clients it declares (none: only the workspace's own), whether a call joined now would carry audio and video and why not, whether STUN and TURN servers are set and given to devices with short-lived credentials, and the organization's defaults for new calls. Calls turned off for the organization are refused as not_enabled.",
+      description:
+        "Answers what calls can do for your organization now: the media provider they are bound to and the outside clients it declares (none: only the workspace's own), whether a call joined now would carry audio and video and why not, whether STUN and TURN servers are set and given to devices with short-lived credentials, and the organization's defaults for new calls. Calls turned off for the organization are refused as not_enabled.",
       input: { type: "object", additionalProperties: false, properties: {} },
       output: {
-        type: "object", required: ["provider", "media", "turn", "defaults"],
+        type: "object",
+        required: ["provider", "media", "turn", "defaults"],
         properties: {
-          provider: providerSchema, media: mediaSchema,
-          turn: { type: "object", required: ["configured", "delivered"], properties: { configured: { type: "boolean" }, delivered: { type: "boolean", description: "Whether devices joining a call are given the servers, each TURN server with a credential of their own that expires." } } },
-          defaults: { type: "object", required: ["screenSharing"], properties: { screenSharing: { enum: ["everyone", "hosts"] }, maxDurationMinutes: { type: "integer", minimum: 1, maximum: CALL_DEFAULTS.durationCeilingMinutes } } },
+          provider: providerSchema,
+          media: mediaSchema,
+          turn: {
+            type: "object",
+            required: ["configured", "delivered"],
+            properties: {
+              configured: { type: "boolean" },
+              delivered: {
+                type: "boolean",
+                description:
+                  "Whether devices joining a call are given the servers, each TURN server with a credential of their own that expires.",
+              },
+            },
+          },
+          defaults: {
+            type: "object",
+            required: ["screenSharing"],
+            properties: {
+              screenSharing: { enum: ["everyone", "hosts"] },
+              maxDurationMinutes: { type: "integer", minimum: 1, maximum: CALL_DEFAULTS.durationCeilingMinutes },
+            },
+          },
         },
       },
     },
@@ -322,26 +478,46 @@ export function statusCapabilities(status: ReturnType<typeof rtcStatus>): Capabi
   };
   const check: Capability = {
     definition: {
-      ...reads, channels: ["http", "cli"], leftOut: administrationLeftOut, administrative: true, id: "rtc.deployment.check", version: 1, module: "rtc",
+      ...reads,
+      channels: ["http", "cli"],
+      leftOut: administrationLeftOut,
+      administrative: true,
+      id: "rtc.deployment.check",
+      version: 1,
+      module: "rtc",
       acts: [{ act: "read", resource: "workspace.deployment", reaches: ["outside"] }],
-      description: "Checks how calls are set up, for an administrator: the provider, whether the media service answers with the workspace's secret and the protocol it speaks, the join grant key, the media service's region against the organization's residency policy, where browsers reach its media ports and whether it enforces the media authorization lease, and the STUN and TURN servers, each asked over UDP, TCP or TLS as a browser would, with a TURN credential made as a device's is. Each check says ok, degraded or failed, and whether it affects only what people get or stops work. Never answers the media service's address or a secret.",
+      description:
+        "Checks how calls are set up, for an administrator: the provider, whether the media service answers with the workspace's secret and the protocol it speaks, the join grant key, the media service's region against the organization's residency policy, where browsers reach its media ports and whether it enforces the media authorization lease, and the STUN and TURN servers, each asked over UDP, TCP or TLS as a browser would, with a TURN credential made as a device's is. Each check says ok, degraded or failed, and whether it affects only what people get or stops work. Never answers the media service's address or a secret.",
       input: { type: "object", additionalProperties: false, properties: {} },
       output: {
-        type: "object", required: ["provider", "checks"],
+        type: "object",
+        required: ["provider", "checks"],
         properties: {
-          provider: providerSchema, checks: { type: "array", items: checkSchema },
-          node: { type: "object", description: "What the media service said of itself, when it answered.", properties: {
-            engine: { type: "object", properties: { name: { type: "string" }, version: { type: "string" } } }, protocol: { type: "integer" },
-            rooms: { type: "integer" }, consumers: { type: "integer" }, leases: { type: "boolean" },
-            capacity: { type: "object", properties: { workers: { type: "integer" }, consumersPerWorker: { type: "integer" } } },
-          } },
+          provider: providerSchema,
+          checks: { type: "array", items: checkSchema },
+          node: {
+            type: "object",
+            description: "What the media service said of itself, when it answered.",
+            properties: {
+              engine: { type: "object", properties: { name: { type: "string" }, version: { type: "string" } } },
+              protocol: { type: "integer" },
+              rooms: { type: "integer" },
+              consumers: { type: "integer" },
+              leases: { type: "boolean" },
+              capacity: {
+                type: "object",
+                properties: { workers: { type: "integer" }, consumersPerWorker: { type: "integer" } },
+              },
+            },
+          },
         },
       },
     },
     run: (_input, context) => status.check(context),
   };
   const iceServerSchema = {
-    type: "object", required: ["urls"],
+    type: "object",
+    required: ["urls"],
     properties: {
       urls: { type: "array", items: { type: "string" } },
       username: { type: "string" },
@@ -350,21 +526,40 @@ export function statusCapabilities(status: ReturnType<typeof rtcStatus>): Capabi
   } as const;
   const network: Capability<{ policy?: "all" | "relay" }> = {
     definition: {
-      ...reads, id: "rtc.network.check", version: 1, module: "rtc",
+      ...reads,
+      id: "rtc.network.check",
+      version: 1,
+      module: "rtc",
       acts: [{ act: "read", resource: "workspace.module" }],
-      description: "Prepares a per-device pre-call network check for Meet and Calls: reports whether the media service is ready, whether UDP, TCP, and TLS port-443 TURN relays are configured, and mints bounded short-lived HMAC-SHA1 per-device diagnostic ICE servers without exposing the shared TURN secret or user identity.",
+      description:
+        "Prepares a per-device pre-call network check for Meet and Calls: reports whether the media service is ready, whether UDP, TCP, and TLS port-443 TURN relays are configured, and mints bounded short-lived HMAC-SHA1 per-device diagnostic ICE servers without exposing the shared TURN secret or user identity.",
       input: {
-        type: "object", additionalProperties: false,
+        type: "object",
+        additionalProperties: false,
         properties: {
-          policy: { enum: ["all", "relay"], description: "Optional ICE transport policy preference for the check (use relay to test 443-only corporate firewall traversal)." },
+          policy: {
+            enum: ["all", "relay"],
+            description:
+              "Optional ICE transport policy preference for the check (use relay to test 443-only corporate firewall traversal).",
+          },
         },
       },
       output: {
-        type: "object", required: ["media", "turn", "iceServers", "iceTransportPolicy", "guidance"],
+        type: "object",
+        required: ["media", "turn", "iceServers", "iceTransportPolicy", "guidance"],
         properties: {
           media: mediaSchema,
           turn: {
-            type: "object", required: ["configured", "delivered", "hasUdpRelay", "hasTcpRelay", "hasTlsRelay", "hasTls443Relay", "credentialTtlSeconds"],
+            type: "object",
+            required: [
+              "configured",
+              "delivered",
+              "hasUdpRelay",
+              "hasTcpRelay",
+              "hasTlsRelay",
+              "hasTls443Relay",
+              "credentialTtlSeconds",
+            ],
             properties: {
               configured: { type: "boolean" },
               delivered: { type: "boolean" },
@@ -385,23 +580,38 @@ export function statusCapabilities(status: ReturnType<typeof rtcStatus>): Capabi
   };
   const turnTest: Capability<{ urls?: string[] }> = {
     definition: {
-      ...reads, channels: ["http", "cli"], leftOut: administrationLeftOut, administrative: true, openWorld: true,
-      id: "rtc.turn.test", version: 1, module: "rtc",
+      ...reads,
+      channels: ["http", "cli"],
+      leftOut: administrationLeftOut,
+      administrative: true,
+      openWorld: true,
+      id: "rtc.turn.test",
+      version: 1,
+      module: "rtc",
       acts: [{ act: "read", resource: "workspace.deployment", reaches: ["outside"] }],
-      description: "Tests configured or supplied STUN, TURN, and TURNS relay URLs for administrators by performing live RFC 8489/8656 Binding or authenticated Allocate probes over UDP, TCP, and TLS (including port 443 readiness and latency), enforcing SSRF and URL safety checks and never exposing the shared TURN secret.",
+      description:
+        "Tests configured or supplied STUN, TURN, and TURNS relay URLs for administrators by performing live RFC 8489/8656 Binding or authenticated Allocate probes over UDP, TCP, and TLS (including port 443 readiness and latency), enforcing SSRF and URL safety checks and never exposing the shared TURN secret.",
       input: {
-        type: "object", additionalProperties: false,
+        type: "object",
+        additionalProperties: false,
         properties: {
-          urls: { type: "array", maxItems: 16, items: { type: "string", minLength: 1, maxLength: 512 }, description: "Optional STUN/TURN URLs to probe; omits to probe the currently configured call relays." },
+          urls: {
+            type: "array",
+            maxItems: 16,
+            items: { type: "string", minLength: 1, maxLength: 512 },
+            description: "Optional STUN/TURN URLs to probe; omits to probe the currently configured call relays.",
+          },
         },
       },
       output: {
-        type: "object", required: ["configured", "secretSet", "summary", "results"],
+        type: "object",
+        required: ["configured", "secretSet", "summary", "results"],
         properties: {
           configured: { type: "boolean" },
           secretSet: { type: "boolean" },
           summary: {
-            type: "object", required: ["total", "ok", "failed", "udpOk", "tcpOk", "tlsOk", "tls443Ok"],
+            type: "object",
+            required: ["total", "ok", "failed", "udpOk", "tcpOk", "tlsOk", "tls443Ok"],
             properties: {
               total: { type: "integer" },
               ok: { type: "integer" },
@@ -415,7 +625,8 @@ export function statusCapabilities(status: ReturnType<typeof rtcStatus>): Capabi
           results: {
             type: "array",
             items: {
-              type: "object", required: ["url", "scheme", "transport", "port", "relay", "tls443", "ok", "latencyMs", "detail"],
+              type: "object",
+              required: ["url", "scheme", "transport", "port", "relay", "tls443", "ok", "latencyMs", "detail"],
               properties: {
                 url: { type: "string" },
                 scheme: { enum: ["stun", "stuns", "turn", "turns"] },

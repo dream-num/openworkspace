@@ -15,13 +15,19 @@ export type CursorValue = string | number | boolean | null;
 
 /** One string for a sort context: the same for the same parts, whatever order they are given in. */
 export function sortContext(parts: Record<string, CursorValue | undefined>): string {
-  return JSON.stringify(Object.keys(parts).sort().filter((key) => parts[key] !== undefined).map((key) => [key, parts[key]]));
+  return JSON.stringify(
+    Object.keys(parts)
+      .sort()
+      .filter((key) => parts[key] !== undefined)
+      .map((key) => [key, parts[key]]),
+  );
 }
 
 // FNV-1a over UTF-16 units, twice with different seeds: enough to tell two contexts apart, and the same in a
 // browser and on the server. It protects nothing.
 function fingerprint(value: string) {
-  let a = 0x811c9dc5, b = 0x01000193;
+  let a = 0x811c9dc5,
+    b = 0x01000193;
   for (let index = 0; index < value.length; index++) {
     const unit = value.charCodeAt(index);
     a = Math.imul(a ^ unit, 0x01000193);
@@ -37,7 +43,9 @@ const toBase64Url = (value: string) => {
 };
 const fromBase64Url = (value: string) => {
   const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
-  return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(binary, (character) => character.charCodeAt(0)));
+  return new TextDecoder("utf-8", { fatal: true }).decode(
+    Uint8Array.from(binary, (character) => character.charCodeAt(0)),
+  );
 };
 
 /** A cursor for the place after an item with these sort values, in this context. */
@@ -54,15 +62,28 @@ export const CURSOR_EXPIRED = "cursor_expired";
  */
 export function decodeCursor(context: string, cursor: string): CursorValue[] {
   let read: unknown;
-  try { read = JSON.parse(fromBase64Url(cursor)); } catch { read = undefined; }
+  try {
+    read = JSON.parse(fromBase64Url(cursor));
+  } catch {
+    read = undefined;
+  }
   const plain = (value: unknown) => value === null || ["string", "number", "boolean"].includes(typeof value);
   if (!Array.isArray(read) || read[0] !== 1 || typeof read[1] !== "string" || !read.every(plain)) {
-    throw new WorkspaceError("invalid_input", "This is not a cursor. Use the nextCursor of the page before, as it was given.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "This is not a cursor. Use the nextCursor of the page before, as it was given.",
+    );
   }
   if (read[1] !== fingerprint(context)) {
-    throw new WorkspaceError("precondition_failed", "This cursor was made for another order: the sorting, its language, the release of its rules or the question changed. Start again from the first page.", {
-      detail: { reason: CURSOR_EXPIRED }, hint: "Ask again without a cursor.", retryable: false,
-    });
+    throw new WorkspaceError(
+      "precondition_failed",
+      "This cursor was made for another order: the sorting, its language, the release of its rules or the question changed. Start again from the first page.",
+      {
+        detail: { reason: CURSOR_EXPIRED },
+        hint: "Ask again without a cursor.",
+        retryable: false,
+      },
+    );
   }
   return read.slice(2) as CursorValue[];
 }
@@ -87,15 +108,22 @@ export function pageOf<T>(sorted: readonly T[], options: PageOptions<T>): { item
   let start = 0;
   if (options.cursor !== undefined) {
     const place = decodeCursor(options.context, options.cursor);
-    let low = 0, high = sorted.length;
+    let low = 0,
+      high = sorted.length;
     while (low < high) {
       const middle = (low + high) >>> 1;
-      if (options.compare(sorted[middle], place) > 0) high = middle; else low = middle + 1;
+      if (options.compare(sorted[middle], place) > 0) high = middle;
+      else low = middle + 1;
     }
     start = low;
   }
   const limit = Math.max(1, Math.floor(options.limit));
   const items = sorted.slice(start, start + limit);
   const more = start + limit < sorted.length;
-  return { items, ...(more && items.length ? { nextCursor: encodeCursor(options.context, options.position(items[items.length - 1])) } : {}) };
+  return {
+    items,
+    ...(more && items.length
+      ? { nextCursor: encodeCursor(options.context, options.position(items[items.length - 1])) }
+      : {}),
+  };
 }

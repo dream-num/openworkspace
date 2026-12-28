@@ -41,14 +41,21 @@ export function flowHandover(options: {
       const legacy = new Map<string, Flow>((await repository.flows(context.workspace)).map((flow) => [flow.id, flow]));
       const documents = await repository.documentFlows(context.workspace);
       // Hers, or on and running as her; once handed and off, running it again finds nothing more.
-      const ids = new Set([...documents.filter((flow) => flow.owner.id === from || (flow.enabled && runsAs(flow, from))).map((flow) => flow.id),
-        ...[...legacy.values()].filter((flow) => flow.owner.id === from).map((flow) => flow.id)]);
+      const ids = new Set([
+        ...documents
+          .filter((flow) => flow.owner.id === from || (flow.enabled && runsAs(flow, from)))
+          .map((flow) => flow.id),
+        ...[...legacy.values()].filter((flow) => flow.owner.id === from).map((flow) => flow.id),
+      ]);
       for (const id of ids) {
         const document = documents.find((flow) => flow.id === id);
         const single = legacy.get(id);
-        const stops = Boolean((document && document.enabled && runsAs(document, from)) || (!document && single?.enabled));
+        const stops = Boolean(
+          (document && document.enabled && runsAs(document, from)) || (!document && single?.enabled),
+        );
         await repository.atomically(async (store) => {
-          if (single && single.owner.id === from) await store.putFlow({ ...single, owner: { ...to }, enabled: single.enabled && !stops });
+          if (single && single.owner.id === from)
+            await store.putFlow({ ...single, owner: { ...to }, enabled: single.enabled && !stops });
           if (document && document.owner.id === from) await store.putDocumentFlow({ ...document, owner: { ...to } });
           // Owner-bound incoming webhooks must never keep firing as the departing owner or silently run as the successor.
           for (const webhook of await store.incomingWebhooks(context.workspace, { flowId: id })) {
@@ -59,15 +66,24 @@ export function flowHandover(options: {
           await events.publish(context, flowEvents.transferred.type, { id, from, to: to.id }, { subject: id });
         });
         if (stops && document) await options.turnOff(id, context, { reason, at, by: context.actor.id });
-        handed.push({ kind: "flow", id, name: document?.name ?? single?.name ?? id, ...(stops ? { reason: "Turned off: it ran as the leaver." } : {}) });
+        handed.push({
+          kind: "flow",
+          id,
+          name: document?.name ?? single?.name ?? id,
+          ...(stops ? { reason: "Turned off: it ran as the leaver." } : {}),
+        });
       }
       // Personal data connections are NEVER transferred to a successor (BP52 section 4.1).
-      const personalConnections = await repository.dataConnections(context.workspace, { layer: "personal", ownerUserId: from });
+      const personalConnections = await repository.dataConnections(context.workspace, {
+        layer: "personal",
+        ownerUserId: from,
+      });
       const kept = personalConnections.map((conn) => ({
         kind: "data_connection",
         id: conn.id,
         name: conn.name,
-        reason: "Personal data connections and their sealed credentials are never transferred; the successor must connect their own credentials.",
+        reason:
+          "Personal data connections and their sealed credentials are never transferred; the successor must connect their own credentials.",
       }));
       return { handed, kept };
     },

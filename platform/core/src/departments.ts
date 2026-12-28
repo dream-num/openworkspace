@@ -1,5 +1,7 @@
-import { Ajv, type ValidateFunction } from "ajv";
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { Ajv } from "ajv";
+import type { ValidateFunction } from "ajv";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -295,8 +297,8 @@ export interface DepartmentAudience {
   includeDescendants?: boolean;
 }
 
-const CONTROL_CHARS = /[\u0000-\u001f\u007f]/;
-const CODE_PATTERN = /^[^\s\u0000-\u001f\u007f/]+$/;
+const CONTROL_CHARS = /[^\x20-\x7e\u0080-\uffff]/;
+const CODE_PATTERN = /^(?:(?![\s/])[\x20-\x7e\u0080-\uffff])+$/;
 
 /** Returns true when `segment` is a valid single department name segment. */
 export function isValidDepartmentSegment(segment: string): boolean {
@@ -429,16 +431,23 @@ export function mapScimDepartmentPath(
  * `costCenter`, `title`) from either a flat `ScimEnterpriseUserInput` or a full SCIM 2.0 User payload carrying
  * `urn:ietf:params:scim:schemas:extension:enterprise:2.0:User` (BP51 Step C; DEP-027, DAT-12).
  */
-export function mapScimEnterpriseUser(input: ScimEnterpriseUserInput | Record<string, unknown>): MappedScimEnterpriseUser {
+export function mapScimEnterpriseUser(
+  input: ScimEnterpriseUserInput | Record<string, unknown>,
+): MappedScimEnterpriseUser {
   const record = input as Record<string, unknown>;
   const extRaw = record[SCIM_ENTERPRISE_USER_SCHEMA];
-  const ext = extRaw && typeof extRaw === "object" && !Array.isArray(extRaw) ? (extRaw as ScimEnterpriseUserInput) : undefined;
+  const ext =
+    extRaw && typeof extRaw === "object" && !Array.isArray(extRaw) ? (extRaw as ScimEnterpriseUserInput) : undefined;
   const flat = input as ScimEnterpriseUserInput;
 
-  const rawDept = ext?.department !== undefined ? ext.department
-    : flat.department !== undefined ? flat.department
-    : ext?.division !== undefined ? ext.division
-    : flat.division;
+  const rawDept =
+    ext?.department !== undefined
+      ? ext.department
+      : flat.department !== undefined
+        ? flat.department
+        : ext?.division !== undefined
+          ? ext.division
+          : flat.division;
   const mappedDept = mapScimDepartmentPath(rawDept);
 
   const rawCode = ext?.departmentCode ?? flat.departmentCode;
@@ -469,7 +478,9 @@ export function mapScimEnterpriseUser(input: ScimEnterpriseUserInput | Record<st
   }
 
   return {
-    ...(mappedDept ? { departmentPath: mappedDept.displayPath, departmentSegments: mappedDept.segments } : { departmentSegments: [] }),
+    ...(mappedDept
+      ? { departmentPath: mappedDept.displayPath, departmentSegments: mappedDept.segments }
+      : { departmentSegments: [] }),
     ...(departmentCode ? { departmentCode } : {}),
     ...(title !== undefined ? { title } : {}),
     ...(employeeId !== undefined ? { employeeId } : {}),
@@ -481,7 +492,9 @@ export function mapScimEnterpriseUser(input: ScimEnterpriseUserInput | Record<st
 // Runtime JSON Schemas
 
 export const departmentHeadSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["departmentId", "memberId", "sortOrder"],
+  type: "object",
+  additionalProperties: false,
+  required: ["departmentId", "memberId", "sortOrder"],
   properties: {
     departmentId: { type: "string", minLength: 1, description: "Department id." },
     memberId: { type: "string", minLength: 1, description: "User id of the department head." },
@@ -493,14 +506,36 @@ export const departmentHeadSchema: JsonSchema = {
 };
 
 export const departmentSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["id", "workspaceId", "parentId", "name", "sortOrder", "path", "state", "createdAt", "updatedAt", "version"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "id",
+    "workspaceId",
+    "parentId",
+    "name",
+    "sortOrder",
+    "path",
+    "state",
+    "createdAt",
+    "updatedAt",
+    "version",
+  ],
   properties: {
     id: { type: "string", minLength: 1, description: "Department id." },
     workspaceId: { type: "string", minLength: 1, description: "Organization id." },
     parentId: { type: ["string", "null"], description: "Parent department id, or null for a top-level department." },
-    name: { type: "string", minLength: 1, maxLength: DEPARTMENT_NAME_MAX, description: "Department name, unique among active siblings." },
-    code: { type: "string", minLength: 1, maxLength: DEPARTMENT_CODE_MAX, description: "Optional stable code unique within the organization." },
+    name: {
+      type: "string",
+      minLength: 1,
+      maxLength: DEPARTMENT_NAME_MAX,
+      description: "Department name, unique among active siblings.",
+    },
+    code: {
+      type: "string",
+      minLength: 1,
+      maxLength: DEPARTMENT_CODE_MAX,
+      description: "Optional stable code unique within the organization.",
+    },
     sortOrder: { type: "integer", description: "Sort order among sibling departments." },
     path: { type: "string", minLength: 2, description: "Indexed ancestor id path from root to this department." },
     displayPath: { type: "string", minLength: 1, description: "Google-style name path, such as /Sales/East." },
@@ -508,17 +543,37 @@ export const departmentSchema: JsonSchema = {
     createdAt: { type: "integer", minimum: 0, description: "Creation timestamp in milliseconds." },
     updatedAt: { type: "integer", minimum: 0, description: "Last update timestamp in milliseconds." },
     version: { type: "integer", minimum: 1, description: "Optimistic concurrency version." },
-    heads: { type: "array", items: departmentHeadSchema, description: "Ordered business-role heads of this department." },
+    heads: {
+      type: "array",
+      items: departmentHeadSchema,
+      description: "Ordered business-role heads of this department.",
+    },
     directMemberCount: { type: "integer", minimum: 0, description: "Number of direct primary and secondary members." },
-    groupId: { type: "string", minLength: 1, description: "Automatic department group id covering this department and all descendants (DEP-022)." },
-    directGroupId: { type: "string", minLength: 1, description: "Automatic department group id covering direct members of this department only (DEP-022)." },
-    chatSpaceId: { type: ["string", "null"], description: "Optional linked Chat space conversation id, or null when disabled (DEP-023)." },
-    chatSpaceIncludeDescendants: { type: "boolean", description: "Whether the linked Chat space tracks descendant departments (defaults to true)." },
+    groupId: {
+      type: "string",
+      minLength: 1,
+      description: "Automatic department group id covering this department and all descendants (DEP-022).",
+    },
+    directGroupId: {
+      type: "string",
+      minLength: 1,
+      description: "Automatic department group id covering direct members of this department only (DEP-022).",
+    },
+    chatSpaceId: {
+      type: ["string", "null"],
+      description: "Optional linked Chat space conversation id, or null when disabled (DEP-023).",
+    },
+    chatSpaceIncludeDescendants: {
+      type: "boolean",
+      description: "Whether the linked Chat space tracks descendant departments (defaults to true).",
+    },
   },
 };
 
 export const orgChartDepartmentRefSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["id", "name"],
+  type: "object",
+  additionalProperties: false,
+  required: ["id", "name"],
   properties: {
     id: { type: "string", minLength: 1 },
     name: { type: "string", minLength: 1 },
@@ -527,7 +582,9 @@ export const orgChartDepartmentRefSchema: JsonSchema = {
 };
 
 export const orgChartPersonSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["userId", "name", "directReportCount"],
+  type: "object",
+  additionalProperties: false,
+  required: ["userId", "name", "directReportCount"],
   properties: {
     userId: { type: "string", minLength: 1 },
     name: { type: "string" },
@@ -545,7 +602,9 @@ export const orgChartPersonSchema: JsonSchema = {
 };
 
 export const orgChartViewSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["managers", "peers", "directReports", "roots"],
+  type: "object",
+  additionalProperties: false,
+  required: ["managers", "peers", "directReports", "roots"],
   properties: {
     focus: orgChartPersonSchema,
     managers: { type: "array", items: orgChartPersonSchema },
@@ -553,7 +612,9 @@ export const orgChartViewSchema: JsonSchema = {
     directReports: { type: "array", items: orgChartPersonSchema },
     roots: { type: "array", items: orgChartPersonSchema },
     department: {
-      type: "object", additionalProperties: false, required: ["id", "name", "heads"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "name", "heads"],
       properties: {
         id: { type: "string", minLength: 1 },
         name: { type: "string", minLength: 1 },
@@ -566,14 +627,26 @@ export const orgChartViewSchema: JsonSchema = {
 };
 
 export const csvDepartmentImportResultSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["dryRun", "applied", "summary", "departments", "members", "warnings", "errors"],
   properties: {
     dryRun: { type: "boolean" },
     applied: { type: "boolean" },
     summary: {
-      type: "object", additionalProperties: false,
-      required: ["rows", "departmentsCreated", "departmentsUpdated", "departmentsMoved", "departmentsUnchanged", "membersUpdated", "membersUnchanged", "warningCount", "errorCount"],
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "rows",
+        "departmentsCreated",
+        "departmentsUpdated",
+        "departmentsMoved",
+        "departmentsUnchanged",
+        "membersUpdated",
+        "membersUnchanged",
+        "warningCount",
+        "errorCount",
+      ],
       properties: {
         rows: { type: "integer", minimum: 0 },
         departmentsCreated: { type: "integer", minimum: 0 },
@@ -589,7 +662,9 @@ export const csvDepartmentImportResultSchema: JsonSchema = {
     departments: {
       type: "array",
       items: {
-        type: "object", additionalProperties: false, required: ["row", "action", "displayPath"],
+        type: "object",
+        additionalProperties: false,
+        required: ["row", "action", "displayPath"],
         properties: {
           row: { type: "integer", minimum: 1 },
           action: { enum: ["create", "update", "move", "unchanged"] },
@@ -603,7 +678,9 @@ export const csvDepartmentImportResultSchema: JsonSchema = {
     members: {
       type: "array",
       items: {
-        type: "object", additionalProperties: false, required: ["row", "action", "userId", "fieldsChanged"],
+        type: "object",
+        additionalProperties: false,
+        required: ["row", "action", "userId", "fieldsChanged"],
         properties: {
           row: { type: "integer", minimum: 1 },
           action: { enum: ["update", "unchanged"] },
@@ -618,22 +695,37 @@ export const csvDepartmentImportResultSchema: JsonSchema = {
     warnings: {
       type: "array",
       items: {
-        type: "object", additionalProperties: false, required: ["row", "code", "message"],
-        properties: { row: { type: "integer", minimum: 0 }, column: { type: "string" }, code: { type: "string" }, message: { type: "string" } },
+        type: "object",
+        additionalProperties: false,
+        required: ["row", "code", "message"],
+        properties: {
+          row: { type: "integer", minimum: 0 },
+          column: { type: "string" },
+          code: { type: "string" },
+          message: { type: "string" },
+        },
       },
     },
     errors: {
       type: "array",
       items: {
-        type: "object", additionalProperties: false, required: ["row", "code", "message"],
-        properties: { row: { type: "integer", minimum: 0 }, column: { type: "string" }, code: { type: "string" }, message: { type: "string" } },
+        type: "object",
+        additionalProperties: false,
+        required: ["row", "code", "message"],
+        properties: {
+          row: { type: "integer", minimum: 0 },
+          column: { type: "string" },
+          code: { type: "string" },
+          message: { type: "string" },
+        },
       },
     },
   },
 };
 
 export const departmentMemberSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["departmentId", "memberId", "isPrimary", "addedAt", "name"],
   properties: {
     departmentId: { type: "string", minLength: 1, description: "Department id this membership record belongs to." },
@@ -653,60 +745,129 @@ export const departmentMemberSchema: JsonSchema = {
 };
 
 export const memberProfileFieldsSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   properties: {
-    title: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Job title; null or empty string clears it." },
-    managerId: { type: ["string", "null"], description: "User id of the member's manager in the same organization; null clears it." },
-    employeeId: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Employee identifier; null or empty string clears it." },
-    costCenter: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Cost center; null or empty string clears it." },
-    employeeType: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Employee type (e.g. full_time, contractor); null or empty string clears it." },
+    title: {
+      type: ["string", "null"],
+      maxLength: PROFILE_FIELD_MAX,
+      description: "Job title; null or empty string clears it.",
+    },
+    managerId: {
+      type: ["string", "null"],
+      description: "User id of the member's manager in the same organization; null clears it.",
+    },
+    employeeId: {
+      type: ["string", "null"],
+      maxLength: PROFILE_FIELD_MAX,
+      description: "Employee identifier; null or empty string clears it.",
+    },
+    costCenter: {
+      type: ["string", "null"],
+      maxLength: PROFILE_FIELD_MAX,
+      description: "Cost center; null or empty string clears it.",
+    },
+    employeeType: {
+      type: ["string", "null"],
+      maxLength: PROFILE_FIELD_MAX,
+      description: "Employee type (e.g. full_time, contractor); null or empty string clears it.",
+    },
   },
 };
 
 export const memberDepartmentsSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["userId", "primaryDepartmentId", "secondaryDepartmentIds"],
   properties: {
     userId: { type: "string", minLength: 1, description: "User id of the organization member." },
     primaryDepartmentId: { type: ["string", "null"], description: "Primary department id, or null when unassigned." },
-    secondaryDepartmentIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Ordered secondary department ids." },
+    secondaryDepartmentIds: {
+      type: "array",
+      items: { type: "string", minLength: 1 },
+      description: "Ordered secondary department ids.",
+    },
   },
 };
 
 export const departmentAudienceSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["departmentId"],
+  type: "object",
+  additionalProperties: false,
+  required: ["departmentId"],
   properties: {
     departmentId: { type: "string", minLength: 1, description: "Target department id." },
-    includeDescendants: { type: "boolean", default: true, description: "Whether to include descendant departments (defaults to true)." },
+    includeDescendants: {
+      type: "boolean",
+      default: true,
+      description: "Whether to include descendant departments (defaults to true).",
+    },
   },
 };
 
 export const departmentPathSchema: JsonSchema = {
-  type: "string", minLength: 1, pattern: "^/(?:[^/\\x00-\\x1f\\x7f]+(?:/[^/\\x00-\\x1f\\x7f]+)*)?$",
+  type: "string",
+  minLength: 1,
+  pattern: "^/(?:[^/\\x00-\\x1f\\x7f]+(?:/[^/\\x00-\\x1f\\x7f]+)*)?$",
   description: "Google-style department path, such as /Sales/East or / for the root.",
 };
 
 export const adminScopeTargetSchema: JsonSchema = {
-  type: "object", additionalProperties: false, required: ["departmentId", "includeDescendants"],
+  type: "object",
+  additionalProperties: false,
+  required: ["departmentId", "includeDescendants"],
   properties: {
     departmentId: { type: "string", minLength: 1, description: "Department id covered by this administrative scope." },
-    includeDescendants: { type: "boolean", description: "Whether descendant departments under this department are included." },
+    includeDescendants: {
+      type: "boolean",
+      description: "Whether descendant departments under this department are included.",
+    },
   },
 };
 
 export const adminScopeSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
-  required: ["id", "workspaceId", "principalKind", "principalId", "role", "scopes", "privileges", "createdAt", "createdBy", "updatedAt", "version"],
+  type: "object",
+  additionalProperties: false,
+  required: [
+    "id",
+    "workspaceId",
+    "principalKind",
+    "principalId",
+    "role",
+    "scopes",
+    "privileges",
+    "createdAt",
+    "createdBy",
+    "updatedAt",
+    "version",
+  ],
   properties: {
     id: { type: "string", minLength: 1, description: "Unique admin scope assignment id." },
     workspaceId: { type: "string", minLength: 1, description: "Organization id." },
-    principalKind: { enum: ["user", "group"], description: "Whether the delegated administrator is a user or a group." },
+    principalKind: {
+      enum: ["user", "group"],
+      description: "Whether the delegated administrator is a user or a group.",
+    },
     principalId: { type: "string", minLength: 1, description: "User id or group id receiving the delegated scope." },
     principalName: { type: "string", description: "Display name of the user or group." },
     principalEmail: { type: "string", description: "Email address of the user or group, when set." },
-    role: { type: "string", minLength: 1, maxLength: 80, description: "Named delegated administrative role, such as department_admin." },
-    scopes: { type: "array", minItems: 1, items: adminScopeTargetSchema, description: "Departments covered by this administrative scope." },
-    privileges: { type: "array", minItems: 1, items: { enum: [...delegatableAdminPrivileges] }, description: "Scoped privileges granted to this administrator." },
+    role: {
+      type: "string",
+      minLength: 1,
+      maxLength: 80,
+      description: "Named delegated administrative role, such as department_admin.",
+    },
+    scopes: {
+      type: "array",
+      minItems: 1,
+      items: adminScopeTargetSchema,
+      description: "Departments covered by this administrative scope.",
+    },
+    privileges: {
+      type: "array",
+      minItems: 1,
+      items: { enum: [...delegatableAdminPrivileges] },
+      description: "Scoped privileges granted to this administrator.",
+    },
     createdAt: { type: "integer", minimum: 0, description: "Creation timestamp in milliseconds." },
     createdBy: { type: "string", minLength: 1, description: "User id of the administrator who created this scope." },
     updatedAt: { type: "integer", minimum: 0, description: "Last update timestamp in milliseconds." },
@@ -730,16 +891,24 @@ export const isValidMemberProfileFields = lazyValidator<MemberProfileFields>(mem
 export const isValidDepartmentAudience = lazyValidator<DepartmentAudience>(departmentAudienceSchema);
 export const isValidAdminScope = lazyValidator<AdminScope>(adminScopeSchema);
 export const isValidOrgChartView = lazyValidator<OrgChartView>(orgChartViewSchema);
-export const isValidCsvDepartmentImportResult = lazyValidator<CsvDepartmentImportResult>(csvDepartmentImportResultSchema);
+export const isValidCsvDepartmentImportResult = lazyValidator<CsvDepartmentImportResult>(
+  csvDepartmentImportResultSchema,
+);
 
 // Capabilities & Events
 
 const base = { version: 1, module: "organization", execution: "inline", openWorld: false } as const;
 const directoryChannels = { channels: ["http", "mcp", "cli", "automation"], requires: { scopes: ["read"] } } as const;
-const adminChannels = { channels: ["http", "cli"], leftOut: administrationLeftOut, administrative: true, requires: { scopes: ["write"] } } as const;
+const adminChannels = {
+  channels: ["http", "cli"],
+  leftOut: administrationLeftOut,
+  administrative: true,
+  requires: { scopes: ["write"] },
+} as const;
 
 const memberProfileOutputSchema: JsonSchema = {
-  type: "object", additionalProperties: false,
+  type: "object",
+  additionalProperties: false,
   required: ["userId", "name", "role", "state", "source", "joinedAt"],
   properties: {
     userId: { type: "string" },
@@ -763,106 +932,229 @@ const memberProfileOutputSchema: JsonSchema = {
 
 export const departmentCapabilities = {
   list: {
-    ...base, ...directoryChannels, id: "organization.department.list", kind: "query", effect: "none", idempotent: true,
+    ...base,
+    ...directoryChannels,
+    id: "organization.department.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
     acts: [{ act: "read", resource: DEPARTMENT_RESOURCE }],
-    description: "Lists departments in the caller's organization with their ancestor path, Google-style display path, heads and direct member counts. Supports optional filtering by parentId, search query, and whether archived departments are included. Guests do not see the directory.",
+    description:
+      "Lists departments in the caller's organization with their ancestor path, Google-style display path, heads and direct member counts. Supports optional filtering by parentId, search query, and whether archived departments are included. Guests do not see the directory.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        parentId: { type: ["string", "null"], description: "Filter to direct children of this department id, or null for top-level departments. Omit to list the entire tree." },
-        search: { type: "string", maxLength: 200, description: "Optional case-insensitive filter matching department name, code or display path." },
-        includeArchived: { type: "boolean", description: "Include archived departments alongside active ones. Defaults to false." },
+        parentId: {
+          type: ["string", "null"],
+          description:
+            "Filter to direct children of this department id, or null for top-level departments. Omit to list the entire tree.",
+        },
+        search: {
+          type: "string",
+          maxLength: 200,
+          description: "Optional case-insensitive filter matching department name, code or display path.",
+        },
+        includeArchived: {
+          type: "boolean",
+          description: "Include archived departments alongside active ones. Defaults to false.",
+        },
       },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["departments"],
+      type: "object",
+      additionalProperties: false,
+      required: ["departments"],
       properties: { departments: { type: "array", items: departmentSchema } },
     },
   },
   get: {
-    ...base, ...directoryChannels, id: "organization.department.get", kind: "query", effect: "none", idempotent: true,
+    ...base,
+    ...directoryChannels,
+    id: "organization.department.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
     acts: [{ act: "read", resource: DEPARTMENT_RESOURCE, target: "id" }],
-    description: "Returns a single department in the caller's organization by id, including its ancestor path, Google-style display path, ordered department heads and direct member count. Guests do not see the directory.",
+    description:
+      "Returns a single department in the caller's organization by id, including its ancestor path, Google-style display path, ordered department heads and direct member count. Guests do not see the directory.",
     input: {
-      type: "object", additionalProperties: false, required: ["id"],
-      properties: { id: { type: "string", minLength: 1, description: "Department id, as returned by organization.department.list." } },
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
+      properties: {
+        id: {
+          type: "string",
+          minLength: 1,
+          description: "Department id, as returned by organization.department.list.",
+        },
+      },
     },
     output: departmentSchema,
   },
   create: {
-    ...base, ...adminChannels, id: "organization.department.create", kind: "command", effect: "write", idempotent: false,
+    ...base,
+    ...adminChannels,
+    id: "organization.department.create",
+    kind: "command",
+    effect: "write",
+    idempotent: false,
     acts: [{ act: "create", resource: DEPARTMENT_RESOURCE }],
-    description: "Creates a new active department at the top level or under an active parent department. Enforces sibling name uniqueness, optional unique department code per organization, and the organization's department depth limit (organization.departmentDepthLimit, default 15). For organization administrators.",
+    description:
+      "Creates a new active department at the top level or under an active parent department. Enforces sibling name uniqueness, optional unique department code per organization, and the organization's department depth limit (organization.departmentDepthLimit, default 15). For organization administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["name"],
+      type: "object",
+      additionalProperties: false,
+      required: ["name"],
       properties: {
-        name: { type: "string", minLength: 1, maxLength: DEPARTMENT_NAME_MAX, description: "Department name, unique among active siblings." },
-        parentId: { type: ["string", "null"], description: "Parent department id, or null/omitted for a top-level department." },
-        code: { type: ["string", "null"], maxLength: DEPARTMENT_CODE_MAX, description: "Optional unique code for stable imports across renames." },
+        name: {
+          type: "string",
+          minLength: 1,
+          maxLength: DEPARTMENT_NAME_MAX,
+          description: "Department name, unique among active siblings.",
+        },
+        parentId: {
+          type: ["string", "null"],
+          description: "Parent department id, or null/omitted for a top-level department.",
+        },
+        code: {
+          type: ["string", "null"],
+          maxLength: DEPARTMENT_CODE_MAX,
+          description: "Optional unique code for stable imports across renames.",
+        },
         sortOrder: { type: "integer", description: "Optional sort order among siblings; defaults to 0." },
-        headIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Optional ordered list of organization member user ids to designate as department heads." },
+        headIds: {
+          type: "array",
+          items: { type: "string", minLength: 1 },
+          description: "Optional ordered list of organization member user ids to designate as department heads.",
+        },
       },
     },
     output: departmentSchema,
   },
   update: {
-    ...base, ...adminChannels, id: "organization.department.update", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.department.update",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "edit", resource: DEPARTMENT_RESOURCE, target: "id" }],
-    description: "Updates an active department's name, optional code, sort order or ordered list of department heads. Enforces sibling name uniqueness, code uniqueness and optional optimistic version check. For organization administrators.",
+    description:
+      "Updates an active department's name, optional code, sort order or ordered list of department heads. Enforces sibling name uniqueness, code uniqueness and optional optimistic version check. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["id"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
       properties: {
         id: { type: "string", minLength: 1, description: "Department id to update." },
-        name: { type: "string", minLength: 1, maxLength: DEPARTMENT_NAME_MAX, description: "New department name, unique among active siblings." },
-        code: { type: ["string", "null"], maxLength: DEPARTMENT_CODE_MAX, description: "New department code, or null to clear it." },
+        name: {
+          type: "string",
+          minLength: 1,
+          maxLength: DEPARTMENT_NAME_MAX,
+          description: "New department name, unique among active siblings.",
+        },
+        code: {
+          type: ["string", "null"],
+          maxLength: DEPARTMENT_CODE_MAX,
+          description: "New department code, or null to clear it.",
+        },
         sortOrder: { type: "integer", description: "New sort order among siblings." },
-        headIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Replaces the ordered list of department head user ids." },
-        expectedVersion: { type: "integer", minimum: 1, description: "Optional expected version for optimistic concurrency." },
+        headIds: {
+          type: "array",
+          items: { type: "string", minLength: 1 },
+          description: "Replaces the ordered list of department head user ids.",
+        },
+        expectedVersion: {
+          type: "integer",
+          minimum: 1,
+          description: "Optional expected version for optimistic concurrency.",
+        },
       },
     },
     output: departmentSchema,
   },
   move: {
-    ...base, ...adminChannels, id: "organization.department.move", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.department.move",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "move", resource: DEPARTMENT_RESOURCE, target: "id" }],
-    description: "Re-parents an active department and its entire subtree under another active department or the organization root (parentId: null). Atomically rewrites ancestor paths for the whole subtree while refusing cycles, sibling name collisions and moves that would exceed organization.departmentDepthLimit. For organization administrators.",
+    description:
+      "Re-parents an active department and its entire subtree under another active department or the organization root (parentId: null). Atomically rewrites ancestor paths for the whole subtree while refusing cycles, sibling name collisions and moves that would exceed organization.departmentDepthLimit. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["id", "parentId"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "parentId"],
       properties: {
         id: { type: "string", minLength: 1, description: "Department id to move." },
-        parentId: { type: ["string", "null"], description: "New parent department id, or null to move to the top level." },
+        parentId: {
+          type: ["string", "null"],
+          description: "New parent department id, or null to move to the top level.",
+        },
         sortOrder: { type: "integer", description: "Optional new sort order among the destination siblings." },
-        expectedVersion: { type: "integer", minimum: 1, description: "Optional expected version for optimistic concurrency." },
+        expectedVersion: {
+          type: "integer",
+          minimum: 1,
+          description: "Optional expected version for optimistic concurrency.",
+        },
       },
     },
     output: departmentSchema,
   },
   archive: {
-    ...base, ...adminChannels, id: "organization.department.archive", kind: "command", effect: "destructive", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.department.archive",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
     acts: [{ act: "disable", resource: DEPARTMENT_RESOURCE, target: "id" }],
-    description: "Archives a department while preserving its history for reports and the audit log. Refused while the department still has assigned members or active sub-departments. Permanent deletion is not offered. For organization administrators.",
+    description:
+      "Archives a department while preserving its history for reports and the audit log. Refused while the department still has assigned members or active sub-departments. Permanent deletion is not offered. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["id"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
       properties: {
         id: { type: "string", minLength: 1, description: "Department id to archive." },
-        expectedVersion: { type: "integer", minimum: 1, description: "Optional expected version for optimistic concurrency." },
+        expectedVersion: {
+          type: "integer",
+          minimum: 1,
+          description: "Optional expected version for optimistic concurrency.",
+        },
       },
     },
     output: departmentSchema,
   },
   members: {
-    ...base, ...directoryChannels, id: "organization.department.members", kind: "query", effect: "none", idempotent: true,
+    ...base,
+    ...directoryChannels,
+    id: "organization.department.members",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
     acts: [{ act: "read", resource: DEPARTMENT_RESOURCE, target: "id" }],
-    description: "Lists members assigned to a department, including their primary/secondary flag and profile fields. By default includeDescendants is true, returning members in this department and all descendant departments; set includeDescendants to false for direct members only. Guests do not see the directory.",
+    description:
+      "Lists members assigned to a department, including their primary/secondary flag and profile fields. By default includeDescendants is true, returning members in this department and all descendant departments; set includeDescendants to false for direct members only. Guests do not see the directory.",
     input: {
-      type: "object", additionalProperties: false, required: ["id"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
       properties: {
         id: { type: "string", minLength: 1, description: "Department id whose members to list." },
-        includeDescendants: { type: "boolean", description: "Include members of descendant departments (defaults to true)." },
+        includeDescendants: {
+          type: "boolean",
+          description: "Include members of descendant departments (defaults to true).",
+        },
       },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["departmentId", "includeDescendants", "members"],
+      type: "object",
+      additionalProperties: false,
+      required: ["departmentId", "includeDescendants", "members"],
       properties: {
         departmentId: { type: "string" },
         includeDescendants: { type: "boolean" },
@@ -871,97 +1163,226 @@ export const departmentCapabilities = {
     },
   },
   setMemberDepartments: {
-    ...base, ...adminChannels, id: "organization.member.departments.set", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.member.departments.set",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "edit", resource: "organization.member", target: "userId", reaches: ["people"] }],
-    description: "Sets an organization member's primary department and zero or more secondary departments in one transaction. Enforces that a member has exactly one primary department whenever any secondary departments are assigned, and emits organization.member.changed with the updated departments. For organization administrators.",
+    description:
+      "Sets an organization member's primary department and zero or more secondary departments in one transaction. Enforces that a member has exactly one primary department whenever any secondary departments are assigned, and emits organization.member.changed with the updated departments. For organization administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["userId", "primaryDepartmentId"],
+      type: "object",
+      additionalProperties: false,
+      required: ["userId", "primaryDepartmentId"],
       properties: {
         userId: { type: "string", minLength: 1, description: "Member user id." },
-        primaryDepartmentId: { type: ["string", "null"], description: "Primary department id, or null to clear all department memberships." },
-        secondaryDepartmentIds: { type: "array", items: { type: "string", minLength: 1 }, description: "Optional list of additional active secondary department ids." },
+        primaryDepartmentId: {
+          type: ["string", "null"],
+          description: "Primary department id, or null to clear all department memberships.",
+        },
+        secondaryDepartmentIds: {
+          type: "array",
+          items: { type: "string", minLength: 1 },
+          description: "Optional list of additional active secondary department ids.",
+        },
       },
     },
     output: memberDepartmentsSchema,
   },
   updateMemberProfile: {
-    ...base, ...adminChannels, id: "organization.member.profile.update", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.member.profile.update",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "edit", resource: "organization.member", target: "userId", reaches: ["people"] }],
-    description: "Updates an organization member's profile fields (title, managerId, employeeId, costCenter). Validates that managerId belongs to the same organization and refuses self-management or transitive reporting cycles, emitting organization.member.changed. For organization or scoped department administrators.",
+    description:
+      "Updates an organization member's profile fields (title, managerId, employeeId, costCenter). Validates that managerId belongs to the same organization and refuses self-management or transitive reporting cycles, emitting organization.member.changed. For organization or scoped department administrators.",
     input: {
-      type: "object", additionalProperties: false, required: ["userId"],
+      type: "object",
+      additionalProperties: false,
+      required: ["userId"],
       properties: {
         userId: { type: "string", minLength: 1, description: "Member user id." },
-        title: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Job title; null or empty clears it." },
-        managerId: { type: ["string", "null"], description: "Manager's user id in the same organization; null clears it." },
-        employeeId: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Employee identifier; null or empty clears it." },
-        costCenter: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Cost center; null or empty clears it." },
-        employeeType: { type: ["string", "null"], maxLength: PROFILE_FIELD_MAX, description: "Employee type (e.g. full_time, contractor); null or empty clears it." },
+        title: {
+          type: ["string", "null"],
+          maxLength: PROFILE_FIELD_MAX,
+          description: "Job title; null or empty clears it.",
+        },
+        managerId: {
+          type: ["string", "null"],
+          description: "Manager's user id in the same organization; null clears it.",
+        },
+        employeeId: {
+          type: ["string", "null"],
+          maxLength: PROFILE_FIELD_MAX,
+          description: "Employee identifier; null or empty clears it.",
+        },
+        costCenter: {
+          type: ["string", "null"],
+          maxLength: PROFILE_FIELD_MAX,
+          description: "Cost center; null or empty clears it.",
+        },
+        employeeType: {
+          type: ["string", "null"],
+          maxLength: PROFILE_FIELD_MAX,
+          description: "Employee type (e.g. full_time, contractor); null or empty clears it.",
+        },
       },
     },
     output: memberProfileOutputSchema,
   },
   exportDirectory: {
-    ...base, ...directoryChannels, id: "organization.directory.export", kind: "query", effect: "none", idempotent: true, audited: true,
+    ...base,
+    ...directoryChannels,
+    id: "organization.directory.export",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    audited: true,
     acts: [{ act: "export", resource: "organization.directory" }],
-    description: "Exports the visible organization member directory as OWASP-safe CSV. Enforces directory visibility (organization.directoryVisibility): callers who may not see the department structure receive no department columns.",
+    description:
+      "Exports the visible organization member directory as OWASP-safe CSV. Enforces directory visibility (organization.directoryVisibility): callers who may not see the department structure receive no department columns.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        departmentId: { type: "string", minLength: 1, description: "Optional visible department id to filter exported members." },
-        includeDescendants: { type: "boolean", description: "When filtering by departmentId, include descendant departments (defaults to true)." },
+        departmentId: {
+          type: "string",
+          minLength: 1,
+          description: "Optional visible department id to filter exported members.",
+        },
+        includeDescendants: {
+          type: "boolean",
+          description: "When filtering by departmentId, include descendant departments (defaults to true).",
+        },
       },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["csv", "columns", "includeDepartments", "rowCount"],
+      type: "object",
+      additionalProperties: false,
+      required: ["csv", "columns", "includeDepartments", "rowCount"],
       properties: {
         csv: { type: "string", description: "RFC 4180 CSV text with OWASP spreadsheet formula protection." },
         columns: { type: "array", items: { type: "string" }, description: "Column headers included in the CSV." },
-        includeDepartments: { type: "boolean", description: "Whether department columns were included under the caller's directory visibility." },
+        includeDepartments: {
+          type: "boolean",
+          description: "Whether department columns were included under the caller's directory visibility.",
+        },
         rowCount: { type: "integer", minimum: 0, description: "Number of member rows exported." },
       },
     },
   },
   orgChart: {
-    ...base, ...directoryChannels, id: "organization.orgchart.get", kind: "query", effect: "none", idempotent: true,
+    ...base,
+    ...directoryChannels,
+    id: "organization.orgchart.get",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
     acts: [{ act: "read", resource: "organization.directory" }],
-    description: "Returns the interactive organizational chart centered on a person (or filtered by a visible department): manager reporting chain up to root, peers, direct reports, primary and secondary departments, department heads, job title, employee ID and cost center. Strictly enforces organization.directoryVisibility and cross-organization isolation. Guests do not see the directory.",
+    description:
+      "Returns the interactive organizational chart centered on a person (or filtered by a visible department): manager reporting chain up to root, peers, direct reports, primary and secondary departments, department heads, job title, employee ID and cost center. Strictly enforces organization.directoryVisibility and cross-organization isolation. Guests do not see the directory.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        userId: { type: "string", minLength: 1, description: "User id to focus the reporting chain on; defaults to the caller when omitted and no departmentId is supplied." },
-        departmentId: { type: "string", minLength: 1, description: "Optional visible department id to filter the org chart and show its heads and reporting roots." },
+        userId: {
+          type: "string",
+          minLength: 1,
+          description:
+            "User id to focus the reporting chain on; defaults to the caller when omitted and no departmentId is supplied.",
+        },
+        departmentId: {
+          type: "string",
+          minLength: 1,
+          description: "Optional visible department id to filter the org chart and show its heads and reporting roots.",
+        },
       },
     },
     output: orgChartViewSchema,
   },
   setChatSpace: {
-    ...base, ...adminChannels, id: "organization.department.space.set", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.department.space.set",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "edit", resource: DEPARTMENT_RESOURCE, target: "id" }],
-    description: "Enables, synchronizes or disables the optional department Chat space linked to an active department (DEP-023). Creating or syncing a space respects organization chat.* policies and automatically adds department members and removes departed members. For organization administrators or department administrators with groups.department over the department.",
+    description:
+      "Enables, synchronizes or disables the optional department Chat space linked to an active department (DEP-023). Creating or syncing a space respects organization chat.* policies and automatically adds department members and removes departed members. For organization administrators or department administrators with groups.department over the department.",
     input: {
-      type: "object", additionalProperties: false, required: ["id", "enabled"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id", "enabled"],
       properties: {
         id: { type: "string", minLength: 1, description: "Active department id." },
-        ownerId: { type: "string", minLength: 1, description: "Choose an eligible department member. Required for a new nonempty space with automatic acceptance. Otherwise appoint the owner after they join." },
-        managerIds: { type: "array", uniqueItems: true, items: { type: "string", minLength: 1 }, description: "Appoint these department members as space managers." },
-        appointHeads: { type: "boolean", description: "Also appoint current department heads who are active space members as managers on this sync only." },
-        enabled: { type: "boolean", description: "True to enable or re-sync the department Chat space; false to unlink automatic sync." },
-        includeDescendants: { type: "boolean", description: "Include subdepartments. Defaults to the current link or, for a new link, true for organization admins and false for delegates." },
-        name: { type: "string", minLength: 1, maxLength: DEPARTMENT_NAME_MAX, description: "Optional custom space name when creating the Chat space; defaults to the department name." },
+        ownerId: {
+          type: "string",
+          minLength: 1,
+          description:
+            "Choose an eligible department member. Required for a new nonempty space with automatic acceptance. Otherwise appoint the owner after they join.",
+        },
+        managerIds: {
+          type: "array",
+          uniqueItems: true,
+          items: { type: "string", minLength: 1 },
+          description: "Appoint these department members as space managers.",
+        },
+        appointHeads: {
+          type: "boolean",
+          description:
+            "Also appoint current department heads who are active space members as managers on this sync only.",
+        },
+        enabled: {
+          type: "boolean",
+          description: "True to enable or re-sync the department Chat space; false to unlink automatic sync.",
+        },
+        includeDescendants: {
+          type: "boolean",
+          description:
+            "Include subdepartments. Defaults to the current link or, for a new link, true for organization admins and false for delegates.",
+        },
+        name: {
+          type: "string",
+          minLength: 1,
+          maxLength: DEPARTMENT_NAME_MAX,
+          description: "Optional custom space name when creating the Chat space; defaults to the department name.",
+        },
       },
     },
     output: departmentSchema,
   },
   importCsv: {
-    ...base, ...adminChannels, id: "organization.department.import.csv", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.department.import.csv",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "import", resource: DEPARTMENT_RESOURCE, reaches: ["people"] }],
-    description: "Imports departments and member department/profile fields (primary and secondary Google-style /Sales/East paths, code, title, manager, employeeId, costCenter) from RFC 4180 CSV. With dryRun true (default), previews exact creates, updates, moves, warnings and errors with zero database writes. With dryRun false, applies all changes atomically and idempotently while enforcing depth limits, reporting-cycle checks, CSV formula-injection guards and delegated admin scopes.",
+    description:
+      "Imports departments and member department/profile fields (primary and secondary Google-style /Sales/East paths, code, title, manager, employeeId, costCenter) from RFC 4180 CSV. With dryRun true (default), previews exact creates, updates, moves, warnings and errors with zero database writes. With dryRun false, applies all changes atomically and idempotently while enforcing depth limits, reporting-cycle checks, CSV formula-injection guards and delegated admin scopes.",
     input: {
-      type: "object", additionalProperties: false, required: ["csv"],
+      type: "object",
+      additionalProperties: false,
+      required: ["csv"],
       properties: {
-        csv: { type: "string", minLength: 1, maxLength: CSV_IMPORT_MAX_BYTES, description: "RFC 4180 CSV text using Google-style /Sales/East department paths." },
-        dryRun: { type: "boolean", description: "When true (default), validates and previews exact changes without writing to the database. Set to false to apply atomically." },
+        csv: {
+          type: "string",
+          minLength: 1,
+          maxLength: CSV_IMPORT_MAX_BYTES,
+          description: "RFC 4180 CSV text using Google-style /Sales/East department paths.",
+        },
+        dryRun: {
+          type: "boolean",
+          description:
+            "When true (default), validates and previews exact changes without writing to the database. Set to false to apply atomically.",
+        },
       },
     },
     output: csvDepartmentImportResultSchema,
@@ -970,61 +1391,127 @@ export const departmentCapabilities = {
 
 export const adminScopeCapabilities = {
   list: {
-    ...base, ...directoryChannels, id: "organization.adminscope.list", kind: "query", effect: "none", idempotent: true,
+    ...base,
+    ...directoryChannels,
+    id: "organization.adminscope.list",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
     acts: [{ act: "read", resource: ADMIN_SCOPE_RESOURCE }],
-    description: "Lists delegated department administrator scopes in the caller's organization. Organization administrators see all scopes; department administrators see their own active scopes and scopes within departments where they hold adminscopes.manage.",
+    description:
+      "Lists delegated department administrator scopes in the caller's organization. Organization administrators see all scopes; department administrators see their own active scopes and scopes within departments where they hold adminscopes.manage.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        departmentId: { type: "string", minLength: 1, description: "Optional department id to filter scopes that cover this department." },
+        departmentId: {
+          type: "string",
+          minLength: 1,
+          description: "Optional department id to filter scopes that cover this department.",
+        },
         principalId: { type: "string", minLength: 1, description: "Optional user or group id to filter scopes." },
-        mine: { type: "boolean", description: "When true, returns only the active delegated scopes that apply to the caller." },
+        mine: {
+          type: "boolean",
+          description: "When true, returns only the active delegated scopes that apply to the caller.",
+        },
       },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["scopes"],
+      type: "object",
+      additionalProperties: false,
+      required: ["scopes"],
       properties: { scopes: { type: "array", items: adminScopeSchema } },
     },
   },
   assign: {
-    ...base, ...adminChannels, id: "organization.adminscope.assign", kind: "command", effect: "write", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.adminscope.assign",
+    kind: "command",
+    effect: "write",
+    idempotent: true,
     acts: [{ act: "change_role", resource: ADMIN_SCOPE_RESOURCE, reaches: ["people"] }],
-    description: "Assigns or updates a delegated department administrator scope over one or more department subtrees with explicit delegatable privileges. Department administrators may only assign inside their own scope and never with privileges they lack.",
+    description:
+      "Assigns or updates a delegated department administrator scope over one or more department subtrees with explicit delegatable privileges. Department administrators may only assign inside their own scope and never with privileges they lack.",
     input: {
-      type: "object", additionalProperties: false, required: ["principalKind", "principalId", "scopes", "privileges"],
+      type: "object",
+      additionalProperties: false,
+      required: ["principalKind", "principalId", "scopes", "privileges"],
       properties: {
         id: { type: "string", minLength: 1, description: "Optional existing scope id to update." },
-        principalKind: { enum: ["user", "group"], description: "Whether the delegated administrator is a user or a group." },
-        principalId: { type: "string", minLength: 1, description: "User id or group id receiving the delegated scope." },
-        role: { type: "string", minLength: 1, maxLength: 80, description: "Role name, defaulting to department_admin." },
+        principalKind: {
+          enum: ["user", "group"],
+          description: "Whether the delegated administrator is a user or a group.",
+        },
+        principalId: {
+          type: "string",
+          minLength: 1,
+          description: "User id or group id receiving the delegated scope.",
+        },
+        role: {
+          type: "string",
+          minLength: 1,
+          maxLength: 80,
+          description: "Role name, defaulting to department_admin.",
+        },
         scopes: {
-          type: "array", minItems: 1, description: "Departments covered by this scope.",
+          type: "array",
+          minItems: 1,
+          description: "Departments covered by this scope.",
           items: {
-            type: "object", additionalProperties: false, required: ["departmentId"],
+            type: "object",
+            additionalProperties: false,
+            required: ["departmentId"],
             properties: {
               departmentId: { type: "string", minLength: 1, description: "Target department id." },
-              includeDescendants: { type: "boolean", description: "Include descendant departments (defaults to false)." },
+              includeDescendants: {
+                type: "boolean",
+                description: "Include descendant departments (defaults to false).",
+              },
             },
           },
         },
-        privileges: { type: "array", minItems: 1, items: { enum: [...delegatableAdminPrivileges] }, description: "Explicit department privileges to grant." },
-        expectedVersion: { type: "integer", minimum: 1, description: "Optional expected version when updating an existing scope." },
+        privileges: {
+          type: "array",
+          minItems: 1,
+          items: { enum: [...delegatableAdminPrivileges] },
+          description: "Explicit department privileges to grant.",
+        },
+        expectedVersion: {
+          type: "integer",
+          minimum: 1,
+          description: "Optional expected version when updating an existing scope.",
+        },
       },
     },
     output: adminScopeSchema,
   },
   revoke: {
-    ...base, ...adminChannels, id: "organization.adminscope.revoke", kind: "command", effect: "destructive", idempotent: true,
+    ...base,
+    ...adminChannels,
+    id: "organization.adminscope.revoke",
+    kind: "command",
+    effect: "destructive",
+    idempotent: true,
     acts: [{ act: "revoke", resource: ADMIN_SCOPE_RESOURCE, target: "id" }],
-    description: "Revokes a delegated department administrator scope by id. Takes effect immediately on all subsequent calls (within 5 seconds) and emits organization.adminscope.changed.",
+    description:
+      "Revokes a delegated department administrator scope by id. Takes effect immediately on all subsequent calls (within 5 seconds) and emits organization.adminscope.changed.",
     input: {
-      type: "object", additionalProperties: false, required: ["id"],
+      type: "object",
+      additionalProperties: false,
+      required: ["id"],
       properties: {
-        id: { type: "string", minLength: 1, description: "Admin scope id to revoke, as returned by organization.adminscope.list." },
+        id: {
+          type: "string",
+          minLength: 1,
+          description: "Admin scope id to revoke, as returned by organization.adminscope.list.",
+        },
       },
     },
     output: {
-      type: "object", additionalProperties: false, required: ["revoked"],
+      type: "object",
+      additionalProperties: false,
+      required: ["revoked"],
       properties: { revoked: { type: "string", description: "Id of the revoked admin scope." } },
     },
   },
@@ -1032,10 +1519,14 @@ export const adminScopeCapabilities = {
 
 export const departmentEvents = {
   created: {
-    type: "organization.department.created", version: 1, resource: DEPARTMENT_RESOURCE,
+    type: "organization.department.created",
+    version: 1,
+    resource: DEPARTMENT_RESOURCE,
     description: "A new department was created in the organization's department tree.",
     data: {
-      type: "object", additionalProperties: false, required: ["departmentId", "parentId", "name", "path", "sortOrder", "version"],
+      type: "object",
+      additionalProperties: false,
+      required: ["departmentId", "parentId", "name", "path", "sortOrder", "version"],
       properties: {
         departmentId: { type: "string", description: "Id of the created department." },
         parentId: { type: ["string", "null"], description: "Parent department id, or null if top-level." },
@@ -1048,44 +1539,74 @@ export const departmentEvents = {
     },
   },
   changed: {
-    type: "organization.department.changed", version: 1, resource: DEPARTMENT_RESOURCE,
+    type: "organization.department.changed",
+    version: 1,
+    resource: DEPARTMENT_RESOURCE,
     description: "A department's name, code, sort order or heads were updated.",
     data: {
-      type: "object", additionalProperties: false, required: ["departmentId", "fields", "version"],
+      type: "object",
+      additionalProperties: false,
+      required: ["departmentId", "fields", "version"],
       properties: {
         departmentId: { type: "string", description: "Id of the updated department." },
-        fields: { type: "array", items: { enum: ["name", "code", "sortOrder", "heads", "chatSpace"] }, description: "Which fields changed." },
+        fields: {
+          type: "array",
+          items: { enum: ["name", "code", "sortOrder", "heads", "chatSpace"] },
+          description: "Which fields changed.",
+        },
         name: { type: "string", description: "Updated department name." },
         code: { type: ["string", "null"], description: "Updated department code, or null if cleared." },
         sortOrder: { type: "integer", description: "Updated sort order." },
         headIds: { type: "array", items: { type: "string" }, description: "Updated ordered head user ids." },
-        chatSpaceId: { type: ["string", "null"], description: "Linked Chat space conversation id, or null when unlinked." },
+        chatSpaceId: {
+          type: ["string", "null"],
+          description: "Linked Chat space conversation id, or null when unlinked.",
+        },
         version: { type: "integer", description: "Version number after the change." },
       },
     },
   },
   moved: {
-    type: "organization.department.moved", version: 1, resource: DEPARTMENT_RESOURCE,
+    type: "organization.department.moved",
+    version: 1,
+    resource: DEPARTMENT_RESOURCE,
     description: "A department and its subtree were moved to a new parent in the department tree.",
     data: {
-      type: "object", additionalProperties: false,
-      required: ["departmentId", "previousParentId", "parentId", "previousPath", "path", "affectedDepartmentIds", "version"],
+      type: "object",
+      additionalProperties: false,
+      required: [
+        "departmentId",
+        "previousParentId",
+        "parentId",
+        "previousPath",
+        "path",
+        "affectedDepartmentIds",
+        "version",
+      ],
       properties: {
         departmentId: { type: "string", description: "Id of the moved department." },
         previousParentId: { type: ["string", "null"], description: "Previous parent department id, or null." },
         parentId: { type: ["string", "null"], description: "New parent department id, or null." },
         previousPath: { type: "string", description: "Previous ancestor id path." },
         path: { type: "string", description: "New ancestor id path." },
-        affectedDepartmentIds: { type: "array", items: { type: "string" }, description: "All department ids in the moved subtree whose paths changed." },
+        affectedDepartmentIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "All department ids in the moved subtree whose paths changed.",
+        },
         version: { type: "integer", description: "Version number of the moved department." },
       },
     },
   },
   archived: {
-    type: "organization.department.archived", version: 1, resource: DEPARTMENT_RESOURCE,
+    type: "organization.department.archived",
+    version: 1,
+    resource: DEPARTMENT_RESOURCE,
     description: "An empty department with no active sub-departments was archived.",
     data: {
-      type: "object", additionalProperties: false, required: ["departmentId", "parentId", "path", "version"],
+      type: "object",
+      additionalProperties: false,
+      required: ["departmentId", "parentId", "path", "version"],
       properties: {
         departmentId: { type: "string", description: "Id of the archived department." },
         parentId: { type: ["string", "null"], description: "Parent department id, or null." },
@@ -1095,31 +1616,58 @@ export const departmentEvents = {
     },
   },
   policyChanged: {
-    type: "organization.department.policy.changed", version: 1, resource: DEPARTMENT_RESOURCE,
+    type: "organization.department.policy.changed",
+    version: 1,
+    resource: DEPARTMENT_RESOURCE,
     description: "Moving a person or department changed the effective settings of one or more members.",
     data: {
-      type: "object", additionalProperties: false, required: ["reason", "affectedUserIds", "affectedSettings"],
+      type: "object",
+      additionalProperties: false,
+      required: ["reason", "affectedUserIds", "affectedSettings"],
       properties: {
         reason: { enum: ["member_moved", "department_moved"], description: "Why effective policies changed." },
         departmentId: { type: ["string", "null"], description: "Department involved in the move, if any." },
-        affectedUserIds: { type: "array", items: { type: "string" }, description: "Members whose effective settings changed." },
-        affectedSettings: { type: "array", items: { type: "string" }, description: "Setting keys whose effective values changed." },
+        affectedUserIds: {
+          type: "array",
+          items: { type: "string" },
+          description: "Members whose effective settings changed.",
+        },
+        affectedSettings: {
+          type: "array",
+          items: { type: "string" },
+          description: "Setting keys whose effective values changed.",
+        },
       },
     },
   },
   adminScopeChanged: {
-    type: "organization.adminscope.changed", version: 1, resource: ADMIN_SCOPE_RESOURCE,
+    type: "organization.adminscope.changed",
+    version: 1,
+    resource: ADMIN_SCOPE_RESOURCE,
     description: "A delegated department administrator scope was assigned, updated or revoked.",
     data: {
-      type: "object", additionalProperties: false, required: ["action", "scopeId", "principalKind", "principalId", "role", "scopes", "privileges", "version"],
+      type: "object",
+      additionalProperties: false,
+      required: ["action", "scopeId", "principalKind", "principalId", "role", "scopes", "privileges", "version"],
       properties: {
-        action: { enum: ["assigned", "updated", "revoked"], description: "Whether the admin scope was assigned, updated or revoked." },
+        action: {
+          enum: ["assigned", "updated", "revoked"],
+          description: "Whether the admin scope was assigned, updated or revoked.",
+        },
         scopeId: { type: "string", description: "Id of the admin scope." },
         principalKind: { enum: ["user", "group"], description: "Whether the principal is a user or a group." },
         principalId: { type: "string", description: "User id or group id of the delegated administrator." },
         role: { type: "string", description: "Named delegated role." },
-        scopes: { type: "array", items: adminScopeTargetSchema, description: "Department targets covered by this scope." },
-        privileges: { type: "array", items: { enum: [...delegatableAdminPrivileges] }, description: "Privileges granted or revoked." },
+        scopes: {
+          type: "array",
+          items: adminScopeTargetSchema,
+          description: "Department targets covered by this scope.",
+        },
+        privileges: {
+          type: "array",
+          items: { enum: [...delegatableAdminPrivileges] },
+          description: "Privileges granted or revoked.",
+        },
         version: { type: "integer", description: "Version of the admin scope record." },
       },
     },

@@ -1,7 +1,11 @@
 import type { DriveOrganizePlan } from "@open-workspace/core/drive-ai";
-import {
-  defaultTeamDriveSettings, normalizeTeamDriveGovernance,
-  type DrivePublishStatus, type DrivePublishSubmission, type TeamDrive, type TeamDriveMember, type TeamDriveRole,
+import { defaultTeamDriveSettings, normalizeTeamDriveGovernance } from "@open-workspace/core/team-drives";
+import type {
+  DrivePublishStatus,
+  DrivePublishSubmission,
+  TeamDrive,
+  TeamDriveMember,
+  TeamDriveRole,
 } from "@open-workspace/core/team-drives";
 import type { StoredOrganizePlan, StoredTeamDrive } from "@open-workspace/drive-server/repository";
 import type { Migration } from "./migration.ts";
@@ -108,8 +112,18 @@ export const driveMigrations: Migration[] = [
   { id: 16, name: "team drives and their members", sqlite: teamDrives, postgres: teamDrives },
   { id: 282, name: "personal first-day file pairs", sqlite: firstDayFiles, postgres: firstDayFiles },
   { id: 283, name: "withdrawn personal first-day files", sqlite: firstDayWithdrawals, postgres: firstDayWithdrawals },
-  { id: 291, name: "personal document copied from an exact minutes revision", sqlite: minutesDocuments, postgres: minutesDocuments },
-  { id: 555, name: "drive AI organization preview plans (BP32)", sqlite: aiOrganizePlans("INTEGER"), postgres: aiOrganizePlans("BIGINT") },
+  {
+    id: 291,
+    name: "personal document copied from an exact minutes revision",
+    sqlite: minutesDocuments,
+    postgres: minutesDocuments,
+  },
+  {
+    id: 555,
+    name: "drive AI organization preview plans (BP32)",
+    sqlite: aiOrganizePlans("INTEGER"),
+    postgres: aiOrganizePlans("BIGINT"),
+  },
   {
     id: 701,
     name: "shared drive governance policy and controlled publishing submissions",
@@ -135,7 +149,7 @@ export const teamDriveRow = (row: TeamDriveRow): StoredTeamDrive => ({
   id: row.drive_id,
   name: row.name,
   trashedAt: row.trashed_at ?? undefined,
-  settings: { ...defaultTeamDriveSettings, ...JSON.parse(row.settings_json) as Partial<TeamDrive["settings"]> },
+  settings: { ...defaultTeamDriveSettings, ...(JSON.parse(row.settings_json) as Partial<TeamDrive["settings"]>) },
   settingsVersion: row.settings_version,
   locks: JSON.parse(row.locks_json) as TeamDrive["locks"],
   governance: normalizeTeamDriveGovernance(row.governance_json ? JSON.parse(row.governance_json) : undefined),
@@ -144,8 +158,11 @@ export const teamDriveRow = (row: TeamDriveRow): StoredTeamDrive => ({
 });
 
 export type TeamDriveMemberRow = Omit<TeamDriveMember, "name"> & { name: string | null };
-export const teamDriveMember = ({ userId, role, name }: TeamDriveMemberRow): TeamDriveMember =>
-  ({ userId, role, ...(name ? { name } : {}) });
+export const teamDriveMember = ({ userId, role, name }: TeamDriveMemberRow): TeamDriveMember => ({
+  userId,
+  role,
+  ...(name ? { name } : {}),
+});
 
 export interface OrganizePlanRow {
   id: string;
@@ -192,10 +209,27 @@ export interface PublishSubmissionRow {
 }
 
 export const publishSubmissionColumns = [
-  "workspace_id", "id", "request_id", "source_file_id", "source_file_name", "source_revision",
-  "target_drive_id", "target_drive_name", "target_folder_id", "label_id", "supersedes_file_id",
-  "published_file_id", "submitter_id", "submitter_name", "note", "status", "required_approvals",
-  "approved_count", "created_at", "updated_at", "decided_at",
+  "workspace_id",
+  "id",
+  "request_id",
+  "source_file_id",
+  "source_file_name",
+  "source_revision",
+  "target_drive_id",
+  "target_drive_name",
+  "target_folder_id",
+  "label_id",
+  "supersedes_file_id",
+  "published_file_id",
+  "submitter_id",
+  "submitter_name",
+  "note",
+  "status",
+  "required_approvals",
+  "approved_count",
+  "created_at",
+  "updated_at",
+  "decided_at",
 ] as const;
 
 export const publishSubmissionValues = (submission: DrivePublishSubmission) => [

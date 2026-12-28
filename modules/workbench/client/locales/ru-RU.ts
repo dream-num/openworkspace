@@ -9,7 +9,8 @@ export default {
   "workbench.desk.edit": "Изменить расположение",
   "workbench.desk.empty": "Здесь пока нет виджетов.",
   "workbench.desk.general": "Общие",
-  "workbench.desk.help": "Клавиши со стрелками перемещают виджет. В меню параметров можно изменить размер виджета или удалить его.",
+  "workbench.desk.help":
+    "Клавиши со стрелками перемещают виджет. В меню параметров можно изменить размер виджета или удалить его.",
   "workbench.desk.later": "Переместить позже",
   "workbench.desk.moved": "{widget}: место {position} из {count}",
   "workbench.desk.arrange": "Перетащите для перемещения. В меню ⋯ можно изменить размер или убрать.",
@@ -53,11 +54,13 @@ export default {
   "workbench.rhythm.files": "Изменено файлов",
   "workbench.rhythm.none": "Здесь появится ваша учтённая работа",
   "workbench.rhythm.tasks": "Выполнено задач",
-  "workbench.rhythm.total": "{count, plural, one {# дело сделано} few {# дела сделано} many {# дел сделано} other {# дела сделано}} за {weeks, plural, one {# неделю} few {# недели} many {# недель} other {# недели}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# дело сделано} few {# дела сделано} many {# дел сделано} other {# дела сделано}} за {weeks, plural, one {# неделю} few {# недели} many {# недель} other {# недели}}",
   "workbench.rhythm.week": "Эта неделя",
   "workbench.rhythm.ask": "Подведи итоги моей работы за эту неделю",
   "workbench.noDesk": "Раздел «Моя работа» недоступен для этого аккаунта.",
-  "workbench.widget.rhythm.description": "Двенадцать недель вашей учтённой работы на тепловой карте, один квадрат на день.",
+  "workbench.widget.rhythm.description":
+    "Двенадцать недель вашей учтённой работы на тепловой карте, один квадрат на день.",
   "workbench.widget.rhythm.label": "Ритм работы",
   "workbench.app.workbench.name": "Рабочая область",
   "workbench.backdrop.alps": "Заснеженная вершина",
@@ -97,7 +100,8 @@ export default {
   "workbench.manage.manager": "Администратор",
   "workbench.manage.moderate": "Публикации на проверку ({count})",
   "workbench.manage.moreProjects": "Все проекты",
-  "workbench.manage.moreRequests": "Показаны последние 200 заявок. Чтобы просмотреть остальные, откройте раздел «Заявки».",
+  "workbench.manage.moreRequests":
+    "Показаны последние 200 заявок. Чтобы просмотреть остальные, откройте раздел «Заявки».",
   "workbench.manage.noMatch": "Подходящих обязанностей нет.",
   "workbench.manage.noTransfer": "У всех общих агентов под вашим управлением есть активный владелец.",
   "workbench.manage.openGroups": "Обзор групп",
@@ -118,15 +122,20 @@ export default {
   "workbench.template.everyday.label": "На каждый день",
   "workbench.template.lead.description": "Для тех, кого ждут другие: сначала решения, затем состояние проектов.",
   "workbench.template.lead.label": "Руководитель",
-  "workbench.template.maker.description": "Для дизайна и разработки: сначала время без встреч, своя работа крупно, остальное мелко.",
+  "workbench.template.maker.description":
+    "Для дизайна и разработки: сначала время без встреч, своя работа крупно, остальное мелко.",
   "workbench.template.maker.label": "Созидание",
-  "workbench.template.people.description": "Для продаж, поддержки и кадровиков: крупные чат и почта, рядом следующая встреча.",
+  "workbench.template.people.description":
+    "Для продаж, поддержки и кадровиков: крупные чат и почта, рядом следующая встреча.",
   "workbench.template.people.label": "Общение",
-  "workbench.template.project.description": "Для продуктовой и проектной работы: состояние проектов, следующие шаги и файлы.",
+  "workbench.template.project.description":
+    "Для продуктовой и проектной работы: состояние проектов, следующие шаги и файлы.",
   "workbench.template.project.label": "Проекты",
-  "workbench.template.quiet.description": "Ваш список, следующая встреча и файл, с которым вы работали. Остальное — несколько цифр.",
+  "workbench.template.quiet.description":
+    "Ваш список, следующая встреча и файл, с которым вы работали. Остальное — несколько цифр.",
   "workbench.template.quiet.label": "Тишина",
-  "workbench.template.week.description": "Для дней, полных встреч: неделя в виде расписания и свободное место в каждом дне.",
+  "workbench.template.week.description":
+    "Для дней, полных встреч: неделя в виде расписания и свободное место в каждом дне.",
   "workbench.template.week.label": "Плотный календарь",
   "workbench.untitled": "Без названия",
 };

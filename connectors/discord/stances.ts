@@ -3,16 +3,14 @@ import {
   encodeCompactStanceKey,
   PLATFORM_STANCE_BUTTONS,
   platformStanceFooter,
-  type PlatformStanceAction,
-  type PlatformStanceProposalPrompt,
 } from "@open-workspace/core/chat-platform";
+import type { PlatformStanceAction, PlatformStanceProposalPrompt } from "@open-workspace/core/chat-platform";
 
 /*
  * BP90 — Discord ActionRow (`type: 1`) + Button (`type: 2`) 4-stance builder & interaction parser (Z.17 E.15).
  */
 
-const isRecord = (v: unknown): v is Record<string, unknown> =>
-  typeof v === "object" && v !== null && !Array.isArray(v);
+const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 
 export function buildDiscordStanceMessage(prompt: PlatformStanceProposalPrompt): Record<string, unknown> {
@@ -89,8 +87,7 @@ export function parseDiscordStanceAction(
     decoded.conditionText ??
     (decoded.stance === "agree_with_conditions" ? "Condition to be added in thread" : undefined);
   const questionText =
-    decoded.questionText ??
-    (decoded.stance === "question" ? "Question to be added in thread" : undefined);
+    decoded.questionText ?? (decoded.stance === "question" ? "Question to be added in thread" : undefined);
 
   return {
     installation,

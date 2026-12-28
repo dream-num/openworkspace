@@ -1,4 +1,5 @@
-import { INTERFACE_CONTRACT, type InterfacePack } from "@open-workspace/client-core/interface";
+import { INTERFACE_CONTRACT } from "@open-workspace/client-core/interface";
+import type { InterfacePack } from "@open-workspace/client-core/interface";
 import { navigation } from "./arrange/navigation";
 import { AppShell } from "./frames/AppShell";
 import { EditorFrame } from "./frames/EditorFrame";
@@ -61,12 +62,28 @@ export const google: InterfacePack = {
       sprite: productSprite,
       panelSymbols: { flows: "panel-flows" },
       colors: {
-        company: "#5069ca", mail: "#f56858", meet: "#097f96", chat: "#1aab73",
-        contacts: "#4f89fa", groups: "#7746c0", drive: "#22a2b2", calendar: "#3267da", tasks: "#3267da",
-        flows: "#b37af6", media: "#e878ab", approvals: "#148b5b",
-        admin: "#465979", notifications: "#bc7510", settings: "#69799c",
-        security: "#148b5b", connections: "#097f96", connect: "#7746c0",
-        "my-learning": "#98602d", "platform-link": "#4f89fa", "platform-task": "#5069ca", requests: "#be8b4f",
+        company: "#5069ca",
+        mail: "#f56858",
+        meet: "#097f96",
+        chat: "#1aab73",
+        contacts: "#4f89fa",
+        groups: "#7746c0",
+        drive: "#22a2b2",
+        calendar: "#3267da",
+        tasks: "#3267da",
+        flows: "#b37af6",
+        media: "#e878ab",
+        approvals: "#148b5b",
+        admin: "#465979",
+        notifications: "#bc7510",
+        settings: "#69799c",
+        security: "#148b5b",
+        connections: "#097f96",
+        connect: "#7746c0",
+        "my-learning": "#98602d",
+        "platform-link": "#4f89fa",
+        "platform-task": "#5069ca",
+        requests: "#be8b4f",
       },
     },
   },

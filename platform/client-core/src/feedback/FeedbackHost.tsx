@@ -15,8 +15,8 @@ export function FeedbackHost() {
 
   if (!request.open) return null;
   return (
-    <Suspense fallback={<LoadingBar placement="dialog"/>}>
-      <FeedbackDialog pagePath={request.pagePath} onClose={closeFeedbackDialog}/>
+    <Suspense fallback={<LoadingBar placement="dialog" />}>
+      <FeedbackDialog pagePath={request.pagePath} onClose={closeFeedbackDialog} />
     </Suspense>
   );
 }

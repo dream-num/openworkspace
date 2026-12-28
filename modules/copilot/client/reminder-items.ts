@@ -1,5 +1,6 @@
 import type { AgentNotice, ProjectSlot } from "@open-workspace/copilot-contracts";
-import { suggestions, type Step, type StepSource } from "./next-steps.ts";
+import { suggestions } from "./next-steps.ts";
+import type { Step, StepSource } from "./next-steps.ts";
 
 export interface ReminderItem {
   source: StepSource;
@@ -10,7 +11,7 @@ export interface ReminderItem {
 
 /** Quiet updates may replace one project in a previous delivery. Never borrow work from a different delivery. */
 export function reminderItems(notices: AgentNotice[], reference: string): ReminderItem[] {
-  const slots = notices.flatMap(notice => notice.agenda ?? []);
+  const slots = notices.flatMap((notice) => notice.agenda ?? []);
   const projects: ReminderItem[] = [];
   const due: ReminderItem[] = [];
   for (const notice of notices) {
@@ -28,20 +29,20 @@ export function reminderItems(notices: AgentNotice[], reference: string): Remind
     }
   }
   const rank = (row: ReminderItem) => {
-    const index = slots.findIndex(slot => slot.projectId === row.source.project?.id);
+    const index = slots.findIndex((slot) => slot.projectId === row.source.project?.id);
     return index < 0 ? slots.length : index;
   };
   const ordered = projects.sort((a, b) => rank(a) - rank(b));
-  const calendar = slots.flatMap(slot => {
-    const row = projects.find(row => row.source.project?.id === slot.projectId);
+  const calendar = slots.flatMap((slot) => {
+    const row = projects.find((row) => row.source.project?.id === slot.projectId);
     return row && slot.block ? [{ source: row.source, plan: [], slot }] : [];
   });
   // Preserve agenda priority even when the first project only needs time reserved.
-  const primary = ordered.map(row => {
+  const primary = ordered.map((row) => {
     if (row.plan.length) return row;
-    return calendar.find(item => item.source === row.source) ?? row;
+    return calendar.find((item) => item.source === row.source) ?? row;
   });
-  return [...primary, ...due, ...calendar.filter(item => !primary.includes(item))];
+  return [...primary, ...due, ...calendar.filter((item) => !primary.includes(item))];
 }
 
 export interface ReviewReceipt {
@@ -69,11 +70,16 @@ export function receipt(key: string): ReviewReceipt {
       ...(typeof saved.step === "string" && { step: saved.step }),
       finished: saved.finished === true,
     };
-  } catch { return {}; }
+  } catch {
+    return {};
+  }
 }
 
 export function recordReceipt(key: string, value: ReviewReceipt) {
   memory.set(key, value);
-  try { sessionStorage.setItem("ows-notice-review:" + key, JSON.stringify(value)); }
-  catch { /* A storage restriction still leaves the current tab's in-memory receipt. */ }
+  try {
+    sessionStorage.setItem("ows-notice-review:" + key, JSON.stringify(value));
+  } catch {
+    /* A storage restriction still leaves the current tab's in-memory receipt. */
+  }
 }

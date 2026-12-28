@@ -510,14 +510,26 @@ export function evaluateAbExperiment(config: ReleaseAbConfig): {
 } {
   const minSampleSizePerArm = Math.max(
     30,
-    config.minSampleSizePerArm || computeAbMinSampleSizePerArm(config.baselineRate, config.minimumDetectableEffect, config.alpha, config.power),
+    config.minSampleSizePerArm ||
+      computeAbMinSampleSizePerArm(config.baselineRate, config.minimumDetectableEffect, config.alpha, config.power),
   );
-  const rawObs = config.observations ?? { baselineTrials: 0, baselineSuccesses: 0, candidateTrials: 0, candidateSuccesses: 0 };
+  const rawObs = config.observations ?? {
+    baselineTrials: 0,
+    baselineSuccesses: 0,
+    candidateTrials: 0,
+    candidateSuccesses: 0,
+  };
   const obs = {
     baselineTrials: Math.max(0, Math.floor(rawObs.baselineTrials)),
-    baselineSuccesses: Math.min(Math.max(0, Math.floor(rawObs.baselineTrials)), Math.max(0, Math.floor(rawObs.baselineSuccesses))),
+    baselineSuccesses: Math.min(
+      Math.max(0, Math.floor(rawObs.baselineTrials)),
+      Math.max(0, Math.floor(rawObs.baselineSuccesses)),
+    ),
     candidateTrials: Math.max(0, Math.floor(rawObs.candidateTrials)),
-    candidateSuccesses: Math.min(Math.max(0, Math.floor(rawObs.candidateTrials)), Math.max(0, Math.floor(rawObs.candidateSuccesses))),
+    candidateSuccesses: Math.min(
+      Math.max(0, Math.floor(rawObs.candidateTrials)),
+      Math.max(0, Math.floor(rawObs.candidateSuccesses)),
+    ),
   };
   const baselineRate = obs.baselineTrials > 0 ? obs.baselineSuccesses / obs.baselineTrials : 0;
   const candidateRate = obs.candidateTrials > 0 ? obs.candidateSuccesses / obs.candidateTrials : 0;
@@ -535,7 +547,10 @@ export function evaluateAbExperiment(config: ReleaseAbConfig): {
     };
   }
 
-  const pooled = Math.min(1, Math.max(0, (obs.baselineSuccesses + obs.candidateSuccesses) / (obs.baselineTrials + obs.candidateTrials)));
+  const pooled = Math.min(
+    1,
+    Math.max(0, (obs.baselineSuccesses + obs.candidateSuccesses) / (obs.baselineTrials + obs.candidateTrials)),
+  );
   const variance = Math.max(0, pooled * (1 - pooled) * (1 / obs.baselineTrials + 1 / obs.candidateTrials));
   const se = Math.sqrt(variance);
   const z = se > 0 ? (candidateRate - baselineRate) / se : 0;
@@ -570,14 +585,7 @@ export function evaluateAbExperiment(config: ReleaseAbConfig): {
  * - Preferred permissive licenses: Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC
  * - Strictly refused: non-commercial, source-available, GPL, AGPL, LGPL, SSPL, BUSL, CC-BY-NC, proprietary/restricted.
  */
-const ALLOWED_BASE_MODEL_LICENSES = new Set([
-  "apache-2.0",
-  "mit",
-  "bsd-2-clause",
-  "bsd-3-clause",
-  "isc",
-  "cc0-1.0",
-]);
+const ALLOWED_BASE_MODEL_LICENSES = new Set(["apache-2.0", "mit", "bsd-2-clause", "bsd-3-clause", "isc", "cc0-1.0"]);
 
 const FORBIDDEN_LICENSE_TOKENS = [
   "non-commercial",
@@ -602,7 +610,12 @@ export function validateBaseModelLicense(license: string): {
 } {
   const normalized = license.trim().toLowerCase();
   if (!normalized) {
-    return { allowed: false, preferred: false, normalized: "", reason: "Base model license identifier is required (L.7 / ADR 0019)." };
+    return {
+      allowed: false,
+      preferred: false,
+      normalized: "",
+      reason: "Base model license identifier is required (L.7 / ADR 0019).",
+    };
   }
   if (ALLOWED_BASE_MODEL_LICENSES.has(normalized)) {
     return {
@@ -635,7 +648,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.release.proposed",
     version: 1,
     resource: "models.release",
-    description: "An administrator proposed a new AI configuration release snapshot (roles, overrides, skills, prompts, and policies).",
+    description:
+      "An administrator proposed a new AI configuration release snapshot (roles, overrides, skills, prompts, and policies).",
     data: {
       type: "object",
       required: ["releaseId", "versionNumber", "name"],
@@ -651,7 +665,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.release.replayed",
     version: 1,
     resource: "models.release",
-    description: "An isolated sandbox replay completed for a candidate AI configuration release against captured and simulated company cases.",
+    description:
+      "An isolated sandbox replay completed for a candidate AI configuration release against captured and simulated company cases.",
     data: {
       type: "object",
       required: ["releaseId", "replayId", "passed", "caseCount"],
@@ -668,7 +683,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.release.rolledout",
     version: 1,
     resource: "models.release",
-    description: "A replay-passed AI configuration release started rolling out to selected departments or an A/B experiment.",
+    description:
+      "A replay-passed AI configuration release started rolling out to selected departments or an A/B experiment.",
     data: {
       type: "object",
       required: ["releaseId", "rolloutId", "mode", "departmentIds"],
@@ -684,7 +700,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.release.promoted",
     version: 1,
     resource: "models.release",
-    description: "An administrator holding models.release.promote promoted an AI configuration release to the entire organization.",
+    description:
+      "An administrator holding models.release.promote promoted an AI configuration release to the entire organization.",
     data: {
       type: "object",
       required: ["releaseId", "versionNumber"],
@@ -699,7 +716,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.release.rolledback",
     version: 1,
     resource: "models.release",
-    description: "An AI configuration release or department rollout was rolled back in one step, manually or automatically by a guardrail breach.",
+    description:
+      "An AI configuration release or department rollout was rolled back in one step, manually or automatically by a guardrail breach.",
     data: {
       type: "object",
       required: ["releaseId", "automatic"],
@@ -746,7 +764,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.learning.proposal.changed",
     version: 1,
     resource: "models.learning",
-    description: "A fast-loop skill or flow proposal was detected from confirmed work or accepted/declined by its recipient.",
+    description:
+      "A fast-loop skill or flow proposal was detected from confirmed work or accepted/declined by its recipient.",
     data: {
       type: "object",
       required: ["proposalId", "kind", "targetScope", "status"],
@@ -762,7 +781,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.asset.changed",
     version: 1,
     resource: "models.asset",
-    description: "An organization-owned trained specialist model asset was registered, evaluated, promoted, exported, or retired.",
+    description:
+      "An organization-owned trained specialist model asset was registered, evaluated, promoted, exported, or retired.",
     data: {
       type: "object",
       required: ["assetId", "action", "status"],
@@ -778,7 +798,8 @@ export const processOpsEvents: EventDefinition[] = [
     type: "models.provider.degraded",
     version: 1,
     resource: "models.use",
-    description: "All configured model providers for a declared use failed and the workspace degraded cleanly to rules-only mode (M.8).",
+    description:
+      "All configured model providers for a declared use failed and the workspace degraded cleanly to rules-only mode (M.8).",
     data: {
       type: "object",
       additionalProperties: false,

@@ -40,7 +40,9 @@ function sampleFromSchema(node) {
   if (Array.isArray(node.enum) && node.enum.length) return node.enum[0];
   if ("const" in node) return node.const;
   if (node.type === "object") {
-    return Object.fromEntries(Object.entries(node.properties ?? {}).map(([key, value]) => [key, sampleFromSchema(value)]));
+    return Object.fromEntries(
+      Object.entries(node.properties ?? {}).map(([key, value]) => [key, sampleFromSchema(value)]),
+    );
   }
   if (node.type === "array") return node.minItems ? [sampleFromSchema(node.items)] : [];
   if (node.type === "integer" || node.type === "number") return 1;
@@ -77,7 +79,11 @@ export async function startLlmStub({ port = 0, key = LLM_STUB_KEY, ids = catalog
         text = JSON.stringify({ ok: true, model: body.model });
       } else if (tools && Object.keys(tools).length && /use the tool/i.test(user)) {
         const [firstName] = Object.keys(tools);
-        calls.push({ id: "call_private_1", type: "function", function: { name: firstName, arguments: JSON.stringify({}) } });
+        calls.push({
+          id: "call_private_1",
+          type: "function",
+          function: { name: firstName, arguments: JSON.stringify({}) },
+        });
         text = "";
       } else if (hasSystemMention(conversation, /tidy the transcript/i)) {
         text = tidyText(user);
@@ -96,7 +102,11 @@ export async function startLlmStub({ port = 0, key = LLM_STUB_KEY, ids = catalog
         text,
         calls,
         finish: calls.length ? "tool_calls" : "stop",
-        usage: { prompt_tokens: inputTokens, completion_tokens: outputTokens, total_tokens: inputTokens + outputTokens },
+        usage: {
+          prompt_tokens: inputTokens,
+          completion_tokens: outputTokens,
+          total_tokens: inputTokens + outputTokens,
+        },
       };
     },
     async embed(body, signal) {
@@ -104,13 +114,20 @@ export async function startLlmStub({ port = 0, key = LLM_STUB_KEY, ids = catalog
         throw new InvalidInput("Select an installed embedding model.");
       }
       const inputs = typeof body.input === "string" ? [body.input] : body.input;
-      if (!Array.isArray(inputs) || !inputs.length || inputs.length > 64 || !inputs.every((value) => typeof value === "string" && value.trim())) {
+      if (
+        !Array.isArray(inputs) ||
+        !inputs.length ||
+        inputs.length > 64 ||
+        !inputs.every((value) => typeof value === "string" && value.trim())
+      ) {
         throw new InvalidInput("Supply 1 to 64 nonempty texts.");
       }
       signal.throwIfAborted();
       seen.push({ operation: "embed", model: body.model, count: inputs.length });
       const data = inputs.map((text, index) => {
-        const vector = Array.from({ length: 768 }, (_, slot) => Number((((text.length + slot + 1) % 17) / 17).toFixed(6)));
+        const vector = Array.from({ length: 768 }, (_, slot) =>
+          Number((((text.length + slot + 1) % 17) / 17).toFixed(6)),
+        );
         return { object: "embedding", index, embedding: vector };
       });
       const tokens = inputs.reduce((sum, text) => sum + Math.max(1, Math.ceil(text.length / 4)), 0);
@@ -134,7 +151,9 @@ export async function startLlmStub({ port = 0, key = LLM_STUB_KEY, ids = catalog
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const started = await startLlmStub({ key: process.env.WORKSPACE_LLM_SECRET || LLM_STUB_KEY });
   process.stdout.write(JSON.stringify({ port: started.port, url: started.url, key: started.key }) + "\n");
-  const stop = () => { void started.close().then(() => process.exit(0)); };
+  const stop = () => {
+    void started.close().then(() => process.exit(0));
+  };
   process.once("SIGTERM", stop);
   process.once("SIGINT", stop);
 }

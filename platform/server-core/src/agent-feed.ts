@@ -55,8 +55,16 @@ export interface InsideAgentFeed {
   /** The rules in effect for the person's agent, each with the level that set it and whether it is locked (decision 0042, item 5). */
   rules(context: ExecutionContext): Promise<AgentRuleView[]>;
   /** The agent's notes on its person's tasks, the latest first: all of those tasks' when `tasks` is given, else those before `before`. */
-  notes(workspace: string, person: string, filter: { tasks?: string[]; before?: number; limit: number }): Promise<AgentWorkNote[]>;
+  notes(
+    workspace: string,
+    person: string,
+    filter: { tasks?: string[]; before?: number; limit: number },
+  ): Promise<AgentWorkNote[]>;
 }
 
 /** Looked up when used: the module that provides it starts after identity, which it needs. */
-export const INSIDE_AGENT_FEED = token<InsideAgentFeed>("workspace.inside-agent-feed", "what the inside agent's module tells My agents", "on-use");
+export const INSIDE_AGENT_FEED = token<InsideAgentFeed>(
+  "workspace.inside-agent-feed",
+  "what the inside agent's module tells My agents",
+  "on-use",
+);

@@ -12,7 +12,8 @@ test("product homes keep a single starter row until the gallery is expanded", as
     const starters = page.getByRole("tabpanel").locator(".ph-template");
     // The blank file is separate from the twenty built-ins in each product.
     await expect(starters).toHaveCount(21);
-    const lines = () => starters.evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().top)).size);
+    const lines = () =>
+      starters.evaluateAll((items) => new Set(items.map((item) => item.getBoundingClientRect().top)).size);
     for (const width of [1440, 1000]) {
       await page.setViewportSize({ width, height: 860 });
       await expect.poll(lines).toBe(1);
@@ -21,13 +22,15 @@ test("product homes keep a single starter row until the gallery is expanded", as
     await expect.poll(lines).toBeGreaterThan(1);
     const reset = filter.getByRole("button", { name: "All categories", exact: true });
     await expect(reset).toHaveAttribute("aria-pressed", "true");
-    const selectedFill = await reset.evaluate(button => getComputedStyle(button).backgroundColor);
+    const selectedFill = await reset.evaluate((button) => getComputedStyle(button).backgroundColor);
     await reset.hover();
     await expect(reset).toHaveCSS("background-color", selectedFill);
     const categories = filter.getByRole("button");
     const labels = await categories.allTextContents();
     expect(labels.length, product).toBeGreaterThan(1);
-    expect(await categories.evaluateAll(items => new Set(items.map(item => item.getBoundingClientRect().top)).size)).toBe(1);
+    expect(
+      await categories.evaluateAll((items) => new Set(items.map((item) => item.getBoundingClientRect().top)).size),
+    ).toBe(1);
     const titles = page.locator(".ph-template-choice .ph-template-caption strong");
     const all = await titles.allTextContents();
     const grouped: string[] = [];
@@ -48,13 +51,16 @@ test("product homes keep a single starter row until the gallery is expanded", as
   }
 });
 
-test("leaving a pending starter and creating another shares the download and only saves the second file", async ({ page, request }) => {
+test("leaving a pending starter and creating another shares the download and only saves the second file", async ({
+  page,
+  request,
+}) => {
   test.slow();
   await startEmpty({ request });
   const pending = Promise.withResolvers<void>();
   let downloads = 0;
   const initialized: string[] = [];
-  await page.route("**/assets/en-US-*.js*", async route => {
+  await page.route("**/assets/en-US-*.js*", async (route) => {
     const response = await route.fetch();
     if ((await response.text()).includes("Enter targets and sales by region below.")) {
       downloads++;
@@ -62,7 +68,7 @@ test("leaving a pending starter and creating another shares the download and onl
     }
     await route.fulfill({ response });
   });
-  page.on("request", request => {
+  page.on("request", (request) => {
     if (request.url().endsWith("/unit") && request.postDataJSON()?.initial) initialized.push(request.url());
   });
 
@@ -74,7 +80,9 @@ test("leaving a pending starter and creating another shares the download and onl
     await starter.click();
     await expect.poll(() => downloads).toBe(1);
     const first = page.url();
-    await page.evaluate(() => { location.hash = "#/sheet"; });
+    await page.evaluate(() => {
+      location.hash = "#/sheet";
+    });
     await starter.click();
     await expect(page.locator(".editor-shell").getByRole("progressbar")).toBeVisible();
     expect(page.url()).not.toBe(first);

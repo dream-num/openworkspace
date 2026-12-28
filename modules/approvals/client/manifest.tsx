@@ -1,13 +1,16 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { CircleCheckBig } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 
-registerMessages("approvals", {
-  "en-US": () => import("./messages"),
-  "zh-CN": () => import("./messages.zh-CN"),
-},
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "approvals",
+  {
+    "en-US": () => import("./messages"),
+    "zh-CN": () => import("./messages.zh-CN"),
+  },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Approvals Hub & Templates (BP55 Step 2; Part B.2–B.4): unified list across template approvals,
@@ -27,8 +30,7 @@ export const approvals: AppManifest = {
   approvalMaterials: lazy(() => import("./ApprovalMaterials")),
   approvalForm: lazy(() => import("./RequestModal").then((m) => ({ default: m.RequestModal }))),
   embeddedPages: { inbox: lazy(() => import("./Approvals").then((m) => ({ default: m.ApprovalInbox }))) },
-  title: (route, _files, t) =>
-    route.startsWith("/approvals/templates") ? t("approvals.nav.templates") : undefined,
+  title: (route, _files, t) => (route.startsWith("/approvals/templates") ? t("approvals.nav.templates") : undefined),
   count: async () => {
     try {
       const { callCapability } = await import("@open-workspace/client-core/capabilities");

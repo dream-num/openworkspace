@@ -1,11 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  emptyExportImportCounts,
-  type ExportImportItem,
-  type ExportImportJob,
-  type ExportImportStatus,
-} from "@open-workspace/core/export-import";
+import { emptyExportImportCounts } from "@open-workspace/core/export-import";
+import type { ExportImportItem, ExportImportJob, ExportImportStatus } from "@open-workspace/core/export-import";
 import { token } from "../module.ts";
 import type { BlobStorage } from "../storage.ts";
 
@@ -21,10 +17,20 @@ export interface StoredExportImportJob extends ExportImportJob {
   payloadKey?: string;
 }
 
-export type ExportImportJobPatch = Partial<Omit<
-  StoredExportImportJob,
-  "id" | "workspace" | "sourceRequested" | "sourceDetected" | "archiveName" | "requestedBy" | "targetUser" | "createdAt" | "items"
->>;
+export type ExportImportJobPatch = Partial<
+  Omit<
+    StoredExportImportJob,
+    | "id"
+    | "workspace"
+    | "sourceRequested"
+    | "sourceDetected"
+    | "archiveName"
+    | "requestedBy"
+    | "targetUser"
+    | "createdAt"
+    | "items"
+  >
+>;
 
 export interface ExportImportJobUpdateOptions {
   /** Atomic CAS guard on current status. */
@@ -33,10 +39,9 @@ export interface ExportImportJobUpdateOptions {
   expectedRequestedById?: string;
 }
 
-export type ExportImportItemPatch = Partial<Pick<
-  ExportImportItem,
-  "status" | "reason" | "createdId" | "createdCount" | "skippedCount" | "failedCount"
->>;
+export type ExportImportItemPatch = Partial<
+  Pick<ExportImportItem, "status" | "reason" | "createdId" | "createdCount" | "skippedCount" | "failedCount">
+>;
 
 export interface ExportImportRepository {
   createJob(job: StoredExportImportJob, items: readonly ExportImportItem[]): Promise<void>;
@@ -79,7 +84,10 @@ export function memoryExportImports(): ExportImportRepository {
       if (jobs.has(k)) throw new Error(`Import job ${job.id} already exists in ${job.workspace}.`);
       const { items: _ignored, ...stored } = job;
       jobs.set(k, clone(stored));
-      itemsByJob.set(k, items.map(clone).sort((a, b) => a.index - b.index));
+      itemsByJob.set(
+        k,
+        items.map(clone).sort((a, b) => a.index - b.index),
+      );
     },
     async getJob(workspace, id, includeItems = false) {
       const k = key(workspace, id);
@@ -92,11 +100,12 @@ export function memoryExportImports(): ExportImportRepository {
     async listJobs(workspace, options = {}) {
       const limit = options.limit ?? 50;
       return [...jobs.values()]
-        .filter((entry) =>
-          entry.workspace === workspace
-          && (!options.requestedById || entry.requestedBy.id === options.requestedById)
-          && (!options.targetUserId || entry.targetUser.id === options.targetUserId)
-          && (!options.status || entry.status === options.status),
+        .filter(
+          (entry) =>
+            entry.workspace === workspace &&
+            (!options.requestedById || entry.requestedBy.id === options.requestedById) &&
+            (!options.targetUserId || entry.targetUser.id === options.targetUserId) &&
+            (!options.status || entry.status === options.status),
         )
         .sort((left, right) => right.createdAt - left.createdAt || left.id.localeCompare(right.id))
         .slice(0, limit)
@@ -154,10 +163,10 @@ export function memoryExportImports(): ExportImportRepository {
       let count = 0;
       for (const entry of jobs.values()) {
         if (
-          entry.workspace === workspace
-          && entry.requestedBy.id === requestedById
-          && entry.status === "preview"
-          && (entry.expiresAt === undefined || entry.expiresAt > now)
+          entry.workspace === workspace &&
+          entry.requestedBy.id === requestedById &&
+          entry.status === "preview" &&
+          (entry.expiresAt === undefined || entry.expiresAt > now)
         ) {
           count++;
         }
@@ -261,21 +270,27 @@ export function exportImportRepositoryContract(
     ];
 
     await repo.createJob(jobA, itemsA);
-    await repo.createJob({
-      ...jobA,
-      id: "imp-2",
-      requestedBy: { id: "u-grace", name: "Grace" },
-      targetUser: { id: "u-grace", name: "Grace" },
-      createdAt: 2000,
-    }, []);
-    await repo.createJob({
-      ...jobA,
-      id: "imp-other",
-      workspace: "org-b",
-      requestedBy: { id: "u-bob", name: "Bob" },
-      targetUser: { id: "u-bob", name: "Bob" },
-      createdAt: 1500,
-    }, []);
+    await repo.createJob(
+      {
+        ...jobA,
+        id: "imp-2",
+        requestedBy: { id: "u-grace", name: "Grace" },
+        targetUser: { id: "u-grace", name: "Grace" },
+        createdAt: 2000,
+      },
+      [],
+    );
+    await repo.createJob(
+      {
+        ...jobA,
+        id: "imp-other",
+        workspace: "org-b",
+        requestedBy: { id: "u-bob", name: "Bob" },
+        targetUser: { id: "u-bob", name: "Bob" },
+        createdAt: 1500,
+      },
+      [],
+    );
 
     // Strict workspace isolation.
     assert.equal(await repo.getJob("org-b", "imp-1", true), undefined);
@@ -287,9 +302,18 @@ export function exportImportRepositoryContract(
     assert.equal(loaded.items?.[1].reason, "Chat history is not imported.");
 
     // List filters & newest-first ordering.
-    assert.deepEqual((await repo.listJobs("org-a")).map((j) => j.id), ["imp-2", "imp-1"]);
-    assert.deepEqual((await repo.listJobs("org-a", { requestedById: "u-ada" })).map((j) => j.id), ["imp-1"]);
-    assert.deepEqual((await repo.listJobs("org-b")).map((j) => j.id), ["imp-other"]);
+    assert.deepEqual(
+      (await repo.listJobs("org-a")).map((j) => j.id),
+      ["imp-2", "imp-1"],
+    );
+    assert.deepEqual(
+      (await repo.listJobs("org-a", { requestedById: "u-ada" })).map((j) => j.id),
+      ["imp-1"],
+    );
+    assert.deepEqual(
+      (await repo.listJobs("org-b")).map((j) => j.id),
+      ["imp-other"],
+    );
 
     // Active preview count & expiry lookup.
     assert.equal(await repo.countActivePreviews("org-a", "u-ada", 4999), 1);

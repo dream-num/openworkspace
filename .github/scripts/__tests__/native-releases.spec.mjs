@@ -8,10 +8,10 @@ import { PassThrough, Readable } from "node:stream";
 import { test } from "node:test";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import { fetchNativeAsset } from "../../../apps/cli/src/native-download.ts";
-import { recorderAsset } from "../../../apps/cli/src/recorder-tools.ts";
 import { recorderRelease } from "../../../apps/cli/src/recorder-build.ts";
-import { asset, engineRelease, engines, platforms, root } from "../../../scripts/engines.mjs";
+import { recorderAsset } from "../../../apps/cli/src/recorder-tools.ts";
 import { fetchEngines } from "../../../scripts/engines-fetch.mjs";
+import { asset, engineRelease, engines, platforms, root } from "../../../scripts/engines.mjs";
 import { prepareRelease, publishRelease, releasePlan } from "../../../scripts/publish-native.ts";
 
 function fixture(t) {
@@ -25,14 +25,14 @@ function fixture(t) {
   return { base, put };
 }
 
-test("native releases use distinct tags and collect only the expected binaries and notices", t => {
+test("native releases use distinct tags and collect only the expected binaries and notices", (t) => {
   const recorder = releasePlan("recorder");
   assert.match(recorder.tag, /^recorder-ffmpeg-/);
   assert.equal(recorder.tag, recorderRelease);
   assert.ok(recorder.files.has(recorderAsset));
-  assert.equal([...recorder.files.keys()].filter(name => name.startsWith(recorder.tag)).length, 5);
+  assert.equal([...recorder.files.keys()].filter((name) => name.startsWith(recorder.tag)).length, 5);
   assert.ok(recorder.files.has("recorder-build.ts"));
-  assert.ok(![...recorder.files.keys()].some(name => /\.(dylib|dll|so|bz2)$/.test(name)));
+  assert.ok(![...recorder.files.keys()].some((name) => /\.(dylib|dll|so|bz2)$/.test(name)));
   const { base, put } = fixture(t);
   const rust = releasePlan("engines");
   assert.match(rust.tag, /^engines-/);
@@ -43,21 +43,23 @@ test("native releases use distinct tags and collect only the expected binaries a
   const plan = prepareRelease("engines", base, output);
   assert.ok(!existsSync(join(output, "unrelated")));
   assert.equal(plan.hashes.size, engines().length * (platforms.length + 2) + 1);
-  for (const engine of engines()) for (const platform of platforms) {
-    const name = asset(engine, platform);
-    assert.equal(plan.hashes.get(name), createHash("sha256").update(name).digest("hex"));
-  }
+  for (const engine of engines())
+    for (const platform of platforms) {
+      const name = asset(engine, platform);
+      assert.equal(plan.hashes.get(name), createHash("sha256").update(name).digest("hex"));
+    }
   assert.ok(plan.hashes.has("SHA256SUMS"));
 });
 
-test("only a complete verified draft can go public and retries preserve a published tag", t => {
+test("only a complete verified draft can go public and retries preserve a published tag", (t) => {
   const { base, put } = fixture(t);
   for (const file of releasePlan("engines").files.values()) put(file, file);
   const plan = prepareRelease("engines", base, join(base, "out"));
   const sha = "b".repeat(40);
-  let draft, assets = [];
+  let draft,
+    assets = [];
   const calls = [];
-  const run = args => {
+  const run = (args) => {
     calls.push(args);
     if (args[0] === "api") return JSON.stringify(assets);
     assert.equal(args[2], plan.tag);
@@ -85,10 +87,13 @@ test("only a complete verified draft can go public and retries preserve a publis
   assert.equal(draft.isDraft, false);
   calls.length = 0;
   publishRelease(plan, sha, run);
-  assert.deepEqual(calls.map(args => args[1]), ["view"]);
+  assert.deepEqual(
+    calls.map((args) => args[1]),
+    ["view"],
+  );
 });
 
-test("binary downloads keep making progress past the idle deadline and release their timers", async t => {
+test("binary downloads keep making progress past the idle deadline and release their timers", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const source = PassThrough();
   let signal;
@@ -112,7 +117,7 @@ test("binary downloads keep making progress past the idle deadline and release t
   assert.equal(signal.aborted, false);
 });
 
-test("the idle timeout also covers a server that never sends headers", async t => {
+test("the idle timeout also covers a server that never sends headers", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const fetcher = async (_url, { signal }) => {
     await once(signal, "abort");
@@ -123,7 +128,7 @@ test("the idle timeout also covers a server that never sends headers", async t =
   await assert.rejects(request, /stopped making progress/);
 });
 
-test("a stalled binary aborts a pending read without accepting the partial body", async t => {
+test("a stalled binary aborts a pending read without accepting the partial body", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const source = PassThrough();
   const fetcher = async () => ({ ok: true, body: Readable.toWeb(source) });
@@ -137,9 +142,16 @@ test("a stalled binary aborts a pending read without accepting the partial body"
   assert.ok(source.destroyed);
 });
 
-test("checkout fetches the exact Rust release, skips CI and refreshes on a source-only change", async t => {
+test("checkout fetches the exact Rust release, skips CI and refreshes on a source-only change", async (t) => {
   const { base, put } = fixture(t);
-  for (const file of ["scripts/build-engines.mjs", "scripts/engine-licenses.mjs", "scripts/engines.mjs", "scripts/licenses.mjs", "LICENSE", "engines/search/package.json"]) {
+  for (const file of [
+    "scripts/build-engines.mjs",
+    "scripts/engine-licenses.mjs",
+    "scripts/engines.mjs",
+    "scripts/licenses.mjs",
+    "LICENSE",
+    "engines/search/package.json",
+  ]) {
     cpSync(join(root, file), join(base, file));
   }
   put("pnpm-workspace.yaml", "packages:\n  - engines/*\n");
@@ -150,16 +162,22 @@ test("checkout fetches the exact Rust release, skips CI and refreshes on a sourc
   const name = asset(engines(base)[0], platform, base);
   const file = join(base, ".data/engines-cache", name);
   const requests = [];
-  const options = { base, platform, optional: true, env: {}, async fetcher(url) {
-    requests.push(url);
-    const current = engineRelease(base);
-    if (url === "https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + current) {
-      const digest = "sha256:" + createHash("sha256").update(current).digest("hex");
-      return Response.json({ assets: [{ name, digest, browser_download_url: "https://example.com/" + name }] });
-    }
-    assert.equal(url, "https://example.com/" + name);
-    return new Response(current);
-  } };
+  const options = {
+    base,
+    platform,
+    optional: true,
+    env: {},
+    async fetcher(url) {
+      requests.push(url);
+      const current = engineRelease(base);
+      if (url === "https://api.github.com/repos/dream-num/openworkspace/releases/tags/" + current) {
+        const digest = "sha256:" + createHash("sha256").update(current).digest("hex");
+        return Response.json({ assets: [{ name, digest, browser_download_url: "https://example.com/" + name }] });
+      }
+      assert.equal(url, "https://example.com/" + name);
+      return new Response(current);
+    },
+  };
   await fetchEngines({ ...options, env: { CI: "true" } });
   await fetchEngines({ ...options, env: { npm_config_offline: "true" } });
   assert.equal(requests.length, 0);
@@ -181,7 +199,14 @@ test("checkout fetches the exact Rust release, skips CI and refreshes on a sourc
   assert.equal(readFileSync(file, "utf8"), engineRelease(base));
   assert.equal(requests.length, 4);
   writeFileSync(file, "corrupt");
-  await assert.rejects(fetchEngines({ ...options, optional: false, fetcher: async url =>
-    url.startsWith("https://api.github.com/") ? options.fetcher(url) : new Response("wrong") }), /invalid checksum/);
+  await assert.rejects(
+    fetchEngines({
+      ...options,
+      optional: false,
+      fetcher: async (url) =>
+        url.startsWith("https://api.github.com/") ? options.fetcher(url) : new Response("wrong"),
+    }),
+    /invalid checksum/,
+  );
   assert.equal(existsSync(file), false);
 });

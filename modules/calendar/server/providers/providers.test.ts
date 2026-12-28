@@ -33,7 +33,10 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 test("calendarProviderCatalog declares all four providers with their six abilities", () => {
   const catalog = calendarProviderCatalog();
-  assert.deepEqual(catalog.map((p) => p.kind), ["workspace", "google", "microsoft", "caldav"]);
+  assert.deepEqual(
+    catalog.map((p) => p.kind),
+    ["workspace", "google", "microsoft", "caldav"],
+  );
   for (const entry of catalog) {
     assert.equal(typeof entry.abilities.readEvents, "boolean");
     assert.equal(typeof entry.abilities.writeEvents, "boolean");
@@ -81,7 +84,12 @@ test("googleCalendarProvider requests narrow fields, strips titles, falls back t
     const url = String(input);
     const method = init?.method ?? "GET";
     const headers = new Headers(init?.headers);
-    calls.push({ url, method, body: typeof init?.body === "string" ? init.body : undefined, auth: headers.get("authorization") });
+    calls.push({
+      url,
+      method,
+      body: typeof init?.body === "string" ? init.body : undefined,
+      auth: headers.get("authorization"),
+    });
     if (url.includes("/calendar/v3/freeBusy")) {
       return jsonResponse({
         calendars: { "bob@example.com": { busy: [{ start: instant(T1), end: instant(T2) }] } },
@@ -89,17 +97,44 @@ test("googleCalendarProvider requests narrow fields, strips titles, falls back t
     }
     if (url.includes("/calendars/bob%40example.com/events") && method === "GET") {
       if (forbidEventsList) return jsonResponse({ error: { message: "Forbidden" } }, 403);
-      if (new URL(url).searchParams.get("pageToken") === "second") return jsonResponse({
-        items: [{ eventType: "outOfOffice", start: { dateTime: instant(T3) }, end: { dateTime: instant(T4) } }],
-      });
+      if (new URL(url).searchParams.get("pageToken") === "second")
+        return jsonResponse({
+          items: [{ eventType: "outOfOffice", start: { dateTime: instant(T3) }, end: { dateTime: instant(T4) } }],
+        });
       return jsonResponse({
         nextPageToken: "second",
         items: [
-          { status: "confirmed", eventType: "default", summary: "SECRET_GOOGLE_TITLE", start: { dateTime: instant(T1) }, end: { dateTime: instant(T2) } },
-          { status: "confirmed", eventType: "focusTime", summary: "DEEP_WORK_SECRET", start: { dateTime: instant(T2) }, end: { dateTime: instant(T3) } },
-          { status: "cancelled", eventType: "default", start: { dateTime: instant(T0) }, end: { dateTime: instant(T1) } },
-          { attendees: [{ self: true, responseStatus: "declined" }], start: { dateTime: instant(T0) }, end: { dateTime: instant(T1) } },
-          { status: "confirmed", transparency: "transparent", start: { dateTime: instant(T0) }, end: { dateTime: instant(T1) } },
+          {
+            status: "confirmed",
+            eventType: "default",
+            summary: "SECRET_GOOGLE_TITLE",
+            start: { dateTime: instant(T1) },
+            end: { dateTime: instant(T2) },
+          },
+          {
+            status: "confirmed",
+            eventType: "focusTime",
+            summary: "DEEP_WORK_SECRET",
+            start: { dateTime: instant(T2) },
+            end: { dateTime: instant(T3) },
+          },
+          {
+            status: "cancelled",
+            eventType: "default",
+            start: { dateTime: instant(T0) },
+            end: { dateTime: instant(T1) },
+          },
+          {
+            attendees: [{ self: true, responseStatus: "declined" }],
+            start: { dateTime: instant(T0) },
+            end: { dateTime: instant(T1) },
+          },
+          {
+            status: "confirmed",
+            transparency: "transparent",
+            start: { dateTime: instant(T0) },
+            end: { dateTime: instant(T1) },
+          },
         ],
       });
     }
@@ -122,14 +157,23 @@ test("googleCalendarProvider requests narrow fields, strips titles, falls back t
   assert.equal(JSON.stringify(spans).includes("SECRET"), false);
   const listCall = calls.find((c) => c.url.includes("/calendars/bob%40example.com/events") && c.method === "GET");
   assert.equal(new URL(listCall!.url).searchParams.get("maxAttendees"), "1");
-  assert.equal(new URL(listCall!.url).searchParams.get("fields"), "nextPageToken,timeZone,items(status,transparency,eventType,start,end,attendees(self,responseStatus))");
+  assert.equal(
+    new URL(listCall!.url).searchParams.get("fields"),
+    "nextPageToken,timeZone,items(status,transparency,eventType,start,end,attendees(self,responseStatus))",
+  );
 
   forbidEventsList = true;
   const fallback = await provider.listWindowBusy(ctx, { from: T0, to: T4 });
   assert.deepEqual(fallback, [{ startAt: T1, endAt: T2, busyKind: "busy" }]);
 
-  const written = await provider.writeEvent(ctx, { title: "Review", startAt: T1, endAt: T2, timeZone: "UTC",
-    allDay: { start: "2026-12-08", end: "2026-12-09" }, recurrence: "FREQ=DAILY;COUNT=3" });
+  const written = await provider.writeEvent(ctx, {
+    title: "Review",
+    startAt: T1,
+    endAt: T2,
+    timeZone: "UTC",
+    allDay: { start: "2026-12-08", end: "2026-12-09" },
+    recurrence: "FREQ=DAILY;COUNT=3",
+  });
   assert.equal(written.externalEventId, "g-evt-1");
   const body = JSON.parse(calls.at(-1)!.body!);
   assert.deepEqual(body.recurrence, ["RRULE:FREQ=DAILY;COUNT=3"]);
@@ -138,12 +182,26 @@ test("googleCalendarProvider requests narrow fields, strips titles, falls back t
 });
 
 test("Google per-calendar free/busy errors do not replace availability with an empty result", async () => {
-  const provider = googleCalendarProvider({ fetch: async () => jsonResponse({ calendars: {
-    primary: { errors: [{ reason: "notFound" }], busy: [] },
-  } }) });
-  await assert.rejects(provider.fetchFreeBusy({
-    workspace: "w1", userId: "bob", accountLabel: "primary", credential: { accessToken: "g-tok" },
-  }, { from: T0, to: T4 }), { code: "unavailable" });
+  const provider = googleCalendarProvider({
+    fetch: async () =>
+      jsonResponse({
+        calendars: {
+          primary: { errors: [{ reason: "notFound" }], busy: [] },
+        },
+      }),
+  });
+  await assert.rejects(
+    provider.fetchFreeBusy(
+      {
+        workspace: "w1",
+        userId: "bob",
+        accountLabel: "primary",
+        credential: { accessToken: "g-tok" },
+      },
+      { from: T0, to: T4 },
+    ),
+    { code: "unavailable" },
+  );
 });
 
 test("microsoftCalendarProvider queries calendarView with narrow $select, parses Graph UTC datetimes, and writes events", async () => {
@@ -189,12 +247,18 @@ test("microsoftCalendarProvider queries calendarView with narrow $select, parses
     }
     if (url.includes("/v1.0/me/calendar/getSchedule")) {
       return jsonResponse({
-        value: [{
-          scheduleId: "bob@contoso.com",
-          scheduleItems: [
-            { status: "busy", start: { dateTime: "2026-12-08T10:00:00", timeZone: "UTC" }, end: { dateTime: "2026-12-08T11:00:00", timeZone: "UTC" } },
-          ],
-        }],
+        value: [
+          {
+            scheduleId: "bob@contoso.com",
+            scheduleItems: [
+              {
+                status: "busy",
+                start: { dateTime: "2026-12-08T10:00:00", timeZone: "UTC" },
+                end: { dateTime: "2026-12-08T11:00:00", timeZone: "UTC" },
+              },
+            ],
+          },
+        ],
       });
     }
     if (url.includes("/v1.0/me/events") && method === "POST") {
@@ -204,7 +268,12 @@ test("microsoftCalendarProvider queries calendarView with narrow $select, parses
   };
 
   const provider = microsoftCalendarProvider({ fetch: mockFetch, baseUrl: "https://graph.standin.test" });
-  const ctx = { workspace: "w1", userId: "bob", accountLabel: "bob@contoso.com", credential: { accessToken: "ms-tok" } };
+  const ctx = {
+    workspace: "w1",
+    userId: "bob",
+    accountLabel: "bob@contoso.com",
+    credential: { accessToken: "ms-tok" },
+  };
 
   assert.equal((await provider.testConnection(ctx)).ok, true);
   const spans = await provider.listWindowBusy(ctx, { from: T0, to: T4 });
@@ -305,7 +374,12 @@ END:VCALENDAR</C:calendar-data>
   ]);
   assert.equal(JSON.stringify(spans).includes("SECRET"), false);
 
-  const written = await provider.writeEvent(ctx, { title: "Review Sync", startAt: T1, endAt: T2, uid: "review-1@open-workspace" });
+  const written = await provider.writeEvent(ctx, {
+    title: "Review Sync",
+    startAt: T1,
+    endAt: T2,
+    uid: "review-1@open-workspace",
+  });
   assert.equal(written.externalEventId, "review-1@open-workspace");
   const putCall = calls.find((c) => c.method === "PUT");
   assert.ok(putCall?.url.endsWith("/review-1%40open-workspace.ics"));
@@ -382,12 +456,24 @@ test("SSRF & plaintext HTTP protection refuses metadata, loopback, private IP, I
     caldavCalendarProvider({ fetch: neverFetch }),
   ];
   for (const provider of providers) {
-    for (const badUrl of ["https://169.254.169.254", "https://[::ffff:169.254.169.254]", "http://127.0.0.1:9999", "http://public.example.com"]) {
+    for (const badUrl of [
+      "https://169.254.169.254",
+      "https://[::ffff:169.254.169.254]",
+      "http://127.0.0.1:9999",
+      "http://public.example.com",
+    ]) {
       await assert.rejects(
-        () => provider.listWindowBusy(
-          { workspace: "w1", userId: "u1", accountLabel: "u@example.com", endpointUrl: badUrl, credential: { accessToken: "tok" } },
-          { from: T0, to: T4 },
-        ),
+        () =>
+          provider.listWindowBusy(
+            {
+              workspace: "w1",
+              userId: "u1",
+              accountLabel: "u@example.com",
+              endpointUrl: badUrl,
+              credential: { accessToken: "tok" },
+            },
+            { from: T0, to: T4 },
+          ),
         (err: unknown) => err instanceof WorkspaceError && err.code === "invalid_input",
         `Expected ${provider.kind} to reject ${badUrl}`,
       );
@@ -439,7 +525,8 @@ test("guardedProviderFetch refuses redirects, enforces loopback rule, and enforc
   mode = "oversized";
   await assert.rejects(
     () => testFetch(`${baseUrl}/test`),
-    (err: unknown) => err instanceof WorkspaceError && err.code === "unavailable" && /maximum allowed size/i.test(err.message),
+    (err: unknown) =>
+      err instanceof WorkspaceError && err.code === "unavailable" && /maximum allowed size/i.test(err.message),
   );
 
   // Normal small response succeeds.
@@ -473,18 +560,21 @@ test("Google, Microsoft, and CalDAV providers bound streamed response bodies and
   for (const kind of ["google", "microsoft", "caldav"] as const) {
     const tracker = makeOversizedStreamResponse();
     const mockFetch: typeof fetch = async () => tracker.response;
-    const provider = kind === "google"
-      ? googleCalendarProvider({ fetch: mockFetch, baseUrl: "https://google.standin.test" })
-      : kind === "microsoft"
-        ? microsoftCalendarProvider({ fetch: mockFetch, baseUrl: "https://graph.standin.test" })
-        : caldavCalendarProvider({ fetch: mockFetch, baseUrl: "https://caldav.standin.test/cal" });
+    const provider =
+      kind === "google"
+        ? googleCalendarProvider({ fetch: mockFetch, baseUrl: "https://google.standin.test" })
+        : kind === "microsoft"
+          ? microsoftCalendarProvider({ fetch: mockFetch, baseUrl: "https://graph.standin.test" })
+          : caldavCalendarProvider({ fetch: mockFetch, baseUrl: "https://caldav.standin.test/cal" });
 
     await assert.rejects(
-      () => provider.listWindowBusy(
-        { workspace: "w1", userId: "u1", accountLabel: "u@example.com", credential: { accessToken: "tok" } },
-        { from: T0, to: T4 },
-      ),
-      (err: unknown) => err instanceof WorkspaceError && err.code === "unavailable" && /maximum allowed size/i.test(err.message),
+      () =>
+        provider.listWindowBusy(
+          { workspace: "w1", userId: "u1", accountLabel: "u@example.com", credential: { accessToken: "tok" } },
+          { from: T0, to: T4 },
+        ),
+      (err: unknown) =>
+        err instanceof WorkspaceError && err.code === "unavailable" && /maximum allowed size/i.test(err.message),
       `${kind} must reject oversized streamed body`,
     );
     assert.equal(tracker.wasCancelled(), true, `${kind} must cancel oversized body stream`);
@@ -499,7 +589,7 @@ test("extractCalendarDataBlocks & parseCaldavBusyPayload scan pathological repea
   assert.deepEqual(blocks, []);
   assert.ok(elapsedMs < 500, `Expected linear-time scan (<500ms), took ${elapsedMs.toFixed(1)}ms`);
 
-  const pathologicalPrefixed = "<C:calendar-data xmlns:C=\"urn:ietf:params:xml:ns:caldav\">".repeat(20_000);
+  const pathologicalPrefixed = '<C:calendar-data xmlns:C="urn:ietf:params:xml:ns:caldav">'.repeat(20_000);
   const start2 = performance.now();
   const spans = parseCaldavBusyPayload(pathologicalPrefixed, { from: T0, to: T4 });
   const elapsedMs2 = performance.now() - start2;
@@ -513,7 +603,9 @@ DTSTART:20261208T100000Z
 DTEND:20261208T110000Z
 END:VEVENT
 END:VCALENDAR]]></C:calendar-data></D:prop></D:multistatus>`;
-  assert.deepEqual(parseCaldavBusyPayload(mixed, { from: T0, to: T4 }), [{ startAt: T1, endAt: T2, busyKind: "meeting" }]);
+  assert.deepEqual(parseCaldavBusyPayload(mixed, { from: T0, to: T4 }), [
+    { startAt: T1, endAt: T2, busyKind: "meeting" },
+  ]);
 });
 
 test("caldavCalendarProvider rejects CRLF/control-character injection in UID and attendees", async () => {
@@ -523,7 +615,12 @@ test("caldavCalendarProvider rejects CRLF/control-character injection in UID and
     return new Response("", { status: 201 });
   };
   const provider = caldavCalendarProvider({ fetch: mockFetch, baseUrl: "https://caldav.standin.test/cal" });
-  const ctx = { workspace: "w1", userId: "carol", accountLabel: "carol@caldav.test", credential: { accessToken: "tok" } };
+  const ctx = {
+    workspace: "w1",
+    userId: "carol",
+    accountLabel: "carol@caldav.test",
+    credential: { accessToken: "tok" },
+  };
 
   for (const badUid of ["ok\r\nSUMMARY:Injected", "ok\nX-EVIL:1", "has space", "nul\x00byte"]) {
     await assert.rejects(
@@ -571,7 +668,10 @@ test("parseExternalDateTime & CalDAV TZID resolve non-UTC IANA and Windows time 
   // America/New_York in winter (December) is EST (UTC-5): 09:00 EST == 14:00 UTC.
   assert.equal(parseExternalDateTime("2026-12-08T09:00:00", "America/New_York"), Date.UTC(2026, 11, 8, 14, 0, 0));
   // Microsoft Graph 7-digit fractional seconds with Windows TZ name.
-  assert.equal(parseExternalDateTime("2026-12-08T09:00:00.0000000", "Eastern Standard Time"), Date.UTC(2026, 11, 8, 14, 0, 0));
+  assert.equal(
+    parseExternalDateTime("2026-12-08T09:00:00.0000000", "Eastern Standard Time"),
+    Date.UTC(2026, 11, 8, 14, 0, 0),
+  );
   // America/New_York in summer (July) is EDT (UTC-4): 09:00 EDT == 13:00 UTC.
   assert.equal(parseExternalDateTime("2026-07-08T09:00:00", "America/New_York"), Date.UTC(2026, 6, 8, 13, 0, 0));
   // Asia/Tokyo is JST (UTC+9): 19:00 JST == 10:00 UTC.

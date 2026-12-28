@@ -3,8 +3,8 @@ import { chmodSync, mkdtempSync } from "node:fs";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { removeTestDirectory } from "./directory.ts";
 import pg from "pg";
+import { removeTestDirectory } from "./directory.ts";
 
 /*
  * A PostgreSQL for tests. WORKSPACE_TEST_DATABASE_URL names one to use, as CI's service does: the tests make
@@ -20,20 +20,29 @@ export interface TestPostgres {
   stop(): Promise<void>;
 }
 
-const freePort = () => new Promise<number>((done, fail) => {
-  const server = createServer().once("error", fail).listen(0, "127.0.0.1", () => {
-    const { port } = server.address() as { port: number };
-    server.close(() => done(port));
+const freePort = () =>
+  new Promise<number>((done, fail) => {
+    const server = createServer()
+      .once("error", fail)
+      .listen(0, "127.0.0.1", () => {
+        const { port } = server.address() as { port: number };
+        server.close(() => done(port));
+      });
   });
-});
 
 async function run(url: string, statement: string) {
   const client = new pg.Client({ connectionString: url });
   await client.connect();
-  try { await client.query(statement); } finally { await client.end(); }
+  try {
+    await client.query(statement);
+  } finally {
+    await client.end();
+  }
 }
 
-export async function startTestPostgres(given = process.env.WORKSPACE_TEST_DATABASE_URL?.trim()): Promise<TestPostgres> {
+export async function startTestPostgres(
+  given = process.env.WORKSPACE_TEST_DATABASE_URL?.trim(),
+): Promise<TestPostgres> {
   let admin: string;
   let end: () => Promise<void>;
   if (given) {
@@ -47,10 +56,16 @@ export async function startTestPostgres(given = process.env.WORKSPACE_TEST_DATAB
     const port = await freePort();
     const server = new EmbeddedPostgres({
       // The fixture removes the whole directory after stop, including files Windows still has open.
-      databaseDir: join(directory, "data"), port, user: "workspace", password: "workspace", persistent: true,
+      databaseDir: join(directory, "data"),
+      port,
+      user: "workspace",
+      password: "workspace",
+      persistent: true,
       // On Windows an orphaned I/O worker can keep the test process's output pipes open after stop().
       postgresFlags: process.platform === "win32" ? ["-c", "io_method=sync"] : [],
-      createPostgresUser: process.getuid?.() === 0, onLog: () => {}, onError: () => {},
+      createPostgresUser: process.getuid?.() === 0,
+      onLog: () => {},
+      onError: () => {},
     });
     await server.initialise();
     await server.start();
@@ -70,7 +85,10 @@ export async function startTestPostgres(given = process.env.WORKSPACE_TEST_DATAB
   return {
     async database(locale) {
       const name = `workspace_test_${randomBytes(6).toString("hex")}`;
-      await run(admin, `CREATE DATABASE ${name}${locale ? ` TEMPLATE template0 ENCODING 'UTF8' LOCALE '${locale}'` : ""}`);
+      await run(
+        admin,
+        `CREATE DATABASE ${name}${locale ? ` TEMPLATE template0 ENCODING 'UTF8' LOCALE '${locale}'` : ""}`,
+      );
       made.add(name);
       const url = new URL(admin);
       url.pathname = `/${name}`;

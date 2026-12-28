@@ -1,5 +1,10 @@
 // Each prebuilt asset gets its own idle deadline, including the wait for response headers.
-export async function fetchNativeAsset(fetcher: typeof fetch, url: Parameters<typeof fetch>[0], idleMs: number, redirect?: RequestInit["redirect"]) {
+export async function fetchNativeAsset(
+  fetcher: typeof fetch,
+  url: Parameters<typeof fetch>[0],
+  idleMs: number,
+  redirect?: RequestInit["redirect"],
+) {
   const controller = new AbortController();
   const abort = () => controller.abort(new Error("The native download stopped making progress."));
   let timer = setTimeout(abort, idleMs).unref();

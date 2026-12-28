@@ -116,6 +116,7 @@
     "./ui/Toolbar": "./src/ui/Toolbar.tsx",
     "./ui/Tooltip": "./src/ui/Tooltip.tsx",
     "./ui/icons": "./src/ui/icons/index.ts",
+    "./ui/lifecycle": "./src/ui/lifecycle.ts",
     "./ui/menu": "./src/ui/menu.ts",
     "./ui/symbol": "./src/ui/symbol.tsx",
     "./uploads": "./src/uploads.ts",

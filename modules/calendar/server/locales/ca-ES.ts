@@ -9,9 +9,11 @@ export default {
   "calendar.bookMail.heading": "Recordatori de cita",
   "calendar.bookMail.join": "Inicia la sessió per unir-t’hi amb Open Meet:",
   "calendar.bookMail.passcode": "Codi d’accés a la reunió: {password}",
-  "calendar.bookMail.privacy": "No comparteixis aquest missatge. Qualsevol persona amb l’enllaç de convidat pot cancel·lar la cita.",
+  "calendar.bookMail.privacy":
+    "No comparteixis aquest missatge. Qualsevol persona amb l’enllaç de convidat pot cancel·lar la cita.",
   "calendar.bookMail.reminder": "{title} — Recordatori de cita",
-  "calendar.bookMail.visitorReminder": "Fes servir l’enllaç privat i el codi d’accés de la confirmació de la reserva per unir-te a la reunió sense iniciar la sessió.",
+  "calendar.bookMail.visitorReminder":
+    "Fes servir l’enllaç privat i el codi d’accés de la confirmació de la reserva per unir-te a la reunió sense iniciar la sessió.",
   "calendar.import.booking": "Reserva d’hotel",
   "calendar.import.confirmation": "Confirmació: {code}",
   "calendar.import.event": "Esdeveniment",
@@ -21,14 +23,20 @@ export default {
   "calendar.import.invitation": "Invitació del calendari",
   "calendar.import.reservation": "Reserva",
   "calendar.import.stay": "Estada a {hotel}",
-  "calendar.insightsDisabled": "L’anàlisi del temps està desactivada a la teva organització. Un administrador pot activar-la a Administració › Aplicacions › Calendari.",
+  "calendar.insightsDisabled":
+    "L’anàlisi del temps està desactivada a la teva organització. Un administrador pot activar-la a Administració › Aplicacions › Calendari.",
   "calendar.invitation.cancelled": "{actor} ha cancel·lat {hasTitle, select, yes {«{title}»} other {un esdeveniment}}",
-  "calendar.invitation.cancelledOccurrence": "{actor} ha cancel·lat una repetició de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
-  "calendar.invitation.changed": "{actor} ha canviat l’hora de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
-  "calendar.invitation.changedOccurrence": "{actor} ha canviat l’hora d’una repetició de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
+  "calendar.invitation.cancelledOccurrence":
+    "{actor} ha cancel·lat una repetició de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
+  "calendar.invitation.changed":
+    "{actor} ha canviat l’hora de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
+  "calendar.invitation.changedOccurrence":
+    "{actor} ha canviat l’hora d’una repetició de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
   "calendar.invitation.new": "{actor} t’ha convidat a {hasTitle, select, yes {«{title}»} other {un esdeveniment}}",
-  "calendar.invitation.newOccurrence": "{actor} t’ha convidat a una repetició de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
-  "calendar.invitation.when": "{allDay, select, yes {{start}, tot el dia} other {{start}}}{repeats, select, yes {, es repeteix} other {}}",
+  "calendar.invitation.newOccurrence":
+    "{actor} t’ha convidat a una repetició de {hasTitle, select, yes {«{title}»} other {l’esdeveniment}}",
+  "calendar.invitation.when":
+    "{allDay, select, yes {{start}, tot el dia} other {{start}}}{repeats, select, yes {, es repeteix} other {}}",
   "calendar.invitationMail.cancelled": "Cancel·lació: {title}",
   "calendar.invitationMail.subject": "Invitació: {title}",
   "calendar.locationDisabled": "Les ubicacions de treball estan desactivades a la teva organització.",
@@ -36,12 +44,17 @@ export default {
   "calendar.reconnect.title": "Torna a connectar {calendar}",
   "calendar.reminder.title": "{named, select, yes {{title}} other {Esdeveniment del calendari}}",
   "calendar.reminder.when": "{allDay, select, yes {{start}, tot el dia} other {Inici: {start}}}",
-  "calendar.syncConflict.address": "{dated, select, yes {Repetició del {occurrence}. } other {}}Per sincronitzar la reunió, afegeix l’adreça electrònica de cada membre convidat de l’espai de treball.",
-  "calendar.syncConflict.body": "{dated, select, yes {Repetició del {occurrence}. } other {}}Els canvis a OWS i Google Calendar són diferents. Es conserven les dues versions. Les altres reunions es continuen sincronitzant.",
+  "calendar.syncConflict.address":
+    "{dated, select, yes {Repetició del {occurrence}. } other {}}Per sincronitzar la reunió, afegeix l’adreça electrònica de cada membre convidat de l’espai de treball.",
+  "calendar.syncConflict.body":
+    "{dated, select, yes {Repetició del {occurrence}. } other {}}Els canvis a OWS i Google Calendar són diferents. Es conserven les dues versions. Les altres reunions es continuen sincronitzant.",
   "calendar.syncConflict.paused": "Sincronització en pausa · {named, select, yes {{title}} other {Reunió sense títol}}",
-  "calendar.syncConflict.recurrence": "{dated, select, yes {Repetició del {occurrence}. } other {}}OWS no pot importar aquesta regla de repetició. Revisa la sèrie a Google Calendar.",
-  "calendar.syncConflict.roster": "{dated, select, yes {Repetició del {occurrence}. } other {}}Google només ha retornat una part de la llista de convidats. Actualitza-la a Google Calendar.",
-  "calendar.syncConflict.title": "Conflicte en sincronitzar el calendari · {named, select, yes {{title}} other {Reunió sense títol}}",
+  "calendar.syncConflict.recurrence":
+    "{dated, select, yes {Repetició del {occurrence}. } other {}}OWS no pot importar aquesta regla de repetició. Revisa la sèrie a Google Calendar.",
+  "calendar.syncConflict.roster":
+    "{dated, select, yes {Repetició del {occurrence}. } other {}}Google només ha retornat una part de la llista de convidats. Actualitza-la a Google Calendar.",
+  "calendar.syncConflict.title":
+    "Conflicte en sincronitzar el calendari · {named, select, yes {{title}} other {Reunió sense títol}}",
   "calendar.refusal.calendar": "Aquest calendari no existeix o no s’ha compartit amb tu.",
   "calendar.refusal.event": "Aquest esdeveniment no existeix o no el pots veure.",
   "calendar.refusal.resource": "Aquesta sala o recurs ja no es pot reservar. Tria-ne un altre.",

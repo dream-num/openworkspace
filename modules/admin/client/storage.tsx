@@ -1,19 +1,29 @@
-import { useAdminList } from "@open-workspace/client-core/admin";
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { displayStorageBytes } from "@open-workspace/client-core/model";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { useCallback, useEffect, useId, useState } from "react";
 import { useSession } from "@open-workspace/client-core/account";
+import { useAdminList } from "@open-workspace/client-core/admin";
 import { callCapability as capability } from "@open-workspace/client-core/capabilities";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
+import { displayStorageBytes } from "@open-workspace/client-core/model";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import {
-  BYTES_PER_GB, BYTES_PER_KB, BYTES_PER_MB, BYTES_PER_TB, adminStorageCapabilities,
-  type StorageDriveUsage, type StorageLimitsView, type StoragePoolOverview, type StorageUserUsage,
+  BYTES_PER_GB,
+  BYTES_PER_KB,
+  BYTES_PER_MB,
+  BYTES_PER_TB,
+  adminStorageCapabilities,
 } from "@open-workspace/core/storage-quota";
+import type {
+  StorageDriveUsage,
+  StorageLimitsView,
+  StoragePoolOverview,
+  StorageUserUsage,
+} from "@open-workspace/core/storage-quota";
+import { useCallback, useEffect, useId, useState } from "react";
 import "./storage.css";
 
 /*
@@ -67,17 +77,33 @@ function useUsageList<T>(capabilityId: string, overview: StoragePoolOverview | u
     if (!overview) return;
     const controller = new AbortController();
     const { signal } = controller;
-    const timer = setTimeout(() => {
-      void capability<T[]>(capabilityId, { limit: usageLimit, ...(term ? { query: term } : {}) }, { signal }).then(
-        rows => { if (!signal.aborted) setAnswer({ term, overview, rows }); },
-        error => { if (!signal.aborted) setAnswer({ term, overview, rows: [], failure: errorText(error) }); },
-      );
-    }, term ? 250 : 0);
-    return () => { clearTimeout(timer); controller.abort(); };
+    const timer = setTimeout(
+      () => {
+        void capability<T[]>(capabilityId, { limit: usageLimit, ...(term ? { query: term } : {}) }, { signal }).then(
+          (rows) => {
+            if (!signal.aborted) setAnswer({ term, overview, rows });
+          },
+          (error) => {
+            if (!signal.aborted) setAnswer({ term, overview, rows: [], failure: errorText(error) });
+          },
+        );
+      },
+      term ? 250 : 0,
+    );
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [term, capabilityId, overview]);
   const result = answer && answer.term === term && answer.overview === overview ? answer : undefined;
-  return { query, setQuery, busy: !result, failure: result?.failure, rows: result?.rows ?? [],
-    atLimit: result?.rows.length === usageLimit };
+  return {
+    query,
+    setQuery,
+    busy: !result,
+    failure: result?.failure,
+    rows: result?.rows ?? [],
+    atLimit: result?.rows.length === usageLimit,
+  };
 }
 
 export default function Storage() {
@@ -147,13 +173,24 @@ export default function Storage() {
     }
   }, [syncForm]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load();
+      }),
+    [load],
+  );
 
   async function saveOrgPolicy(event: React.FormEvent) {
     event.preventDefault();
-    const perSeatBytes = !perSeatDirty && overview ? overview.limits.perSeatBytes : parseBytesInput(perSeatValue, perSeatUnit);
-    const extraPoolBytes = !extraPoolDirty && overview ? overview.limits.extraPoolBytes : parseBytesInput(extraPoolValue, extraPoolUnit);
-    const defaultUserLimitBytes = !defaultUserDirty && overview ? overview.limits.defaultUserLimitBytes : parseBytesInput(defaultUserValue, defaultUserUnit);
+    const perSeatBytes =
+      !perSeatDirty && overview ? overview.limits.perSeatBytes : parseBytesInput(perSeatValue, perSeatUnit);
+    const extraPoolBytes =
+      !extraPoolDirty && overview ? overview.limits.extraPoolBytes : parseBytesInput(extraPoolValue, extraPoolUnit);
+    const defaultUserLimitBytes =
+      !defaultUserDirty && overview
+        ? overview.limits.defaultUserLimitBytes
+        : parseBytesInput(defaultUserValue, defaultUserUnit);
     const warn = Number(warningPercent);
     const crit = Number(criticalPercent);
     if (perSeatBytes === null || Number.isNaN(perSeatBytes) || perSeatBytes < 1) {
@@ -250,322 +287,542 @@ export default function Storage() {
 
   const appTotal = overview ? Math.max(1, overview.usedBytes) : 1;
 
-  return <>
-    <h1>{t("admin.storage.title")}</h1>
-    <p className="ad-lead">{t("admin.storage.lead")}</p>
-    {failure && <p className="ad-message" role="alert">{failure}</p>}
-    {notice && <p className="ad-message" role="status">{notice}</p>}
-    {!overview && !failure && <LoadingBar label={t("admin.loading")}/>}
+  return (
+    <>
+      <h1>{t("admin.storage.title")}</h1>
+      <p className="ad-lead">{t("admin.storage.lead")}</p>
+      {failure && (
+        <p className="ad-message" role="alert">
+          {failure}
+        </p>
+      )}
+      {notice && (
+        <p className="ad-message">
+          <output>{notice}</output>
+        </p>
+      )}
+      {!overview && !failure && <LoadingBar label={t("admin.loading")} />}
 
-    {overview && <>
-      <div className="stg-grid">
-        <section className="stg-card" aria-label={t("admin.storage.poolHeading")}>
-          <div className="stg-card-head">
-            <h2>{t("admin.storage.poolHeading")}</h2>
-            <span className={`stg-badge ${overview.status}`}>{t(`admin.storage.status.${overview.status}`)}</span>
-          </div>
-          <div className="stg-big-stat">
-            <strong>{displayStorageBytes(overview.usedBytes)}</strong>
-            <span className="stg-muted">
-              {t("admin.storage.ofPoolTotal", { total: displayStorageBytes(overview.poolTotalBytes), percent: displayNumber(overview.percentUsed / 100, { style: "percent", maximumFractionDigits: 1 }) })}
-            </span>
-          </div>
-          <div
-            className="stg-meter"
-            role="progressbar"
-            aria-label={t("admin.storage.poolHeading")}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-valuenow={Math.min(100, Math.round(overview.percentUsed))}
-          >
-            <div className={`stg-meter-fill ${overview.status}`} style={{ width: `${Math.min(100, Math.max(overview.usedBytes > 0 ? 1 : 0, overview.percentUsed))}%` }}/>
-          </div>
-          <p className="stg-muted">
-            {t("admin.storage.poolFormula", {
-              seats: overview.licensedSeats,
-              perSeat: displayStorageBytes(overview.perSeatBytes),
-              extra: displayStorageBytes(overview.extraPoolBytes),
-              remaining: displayStorageBytes(overview.remainingBytes),
-            })}
-          </p>
-        </section>
+      {overview && (
+        <>
+          <div className="stg-grid">
+            <section className="stg-card" aria-label={t("admin.storage.poolHeading")}>
+              <div className="stg-card-head">
+                <h2>{t("admin.storage.poolHeading")}</h2>
+                <span className={`stg-badge ${overview.status}`}>{t(`admin.storage.status.${overview.status}`)}</span>
+              </div>
+              <div className="stg-big-stat">
+                <strong>{displayStorageBytes(overview.usedBytes)}</strong>
+                <span className="stg-muted">
+                  {t("admin.storage.ofPoolTotal", {
+                    total: displayStorageBytes(overview.poolTotalBytes),
+                    percent: displayNumber(overview.percentUsed / 100, { style: "percent", maximumFractionDigits: 1 }),
+                  })}
+                </span>
+              </div>
+              <progress
+                className="ad-hidden"
+                aria-label={t("admin.storage.poolHeading")}
+                max={100}
+                value={Math.min(100, Math.round(overview.percentUsed))}
+              />
+              <div className="stg-meter" aria-hidden="true">
+                <div
+                  className={`stg-meter-fill ${overview.status}`}
+                  style={{ width: `${Math.min(100, Math.max(overview.usedBytes > 0 ? 1 : 0, overview.percentUsed))}%` }}
+                />
+              </div>
+              <p className="stg-muted">
+                {t("admin.storage.poolFormula", {
+                  seats: overview.licensedSeats,
+                  perSeat: displayStorageBytes(overview.perSeatBytes),
+                  extra: displayStorageBytes(overview.extraPoolBytes),
+                  remaining: displayStorageBytes(overview.remainingBytes),
+                })}
+              </p>
+            </section>
 
-        <section className="stg-card" aria-label={t("admin.storage.appsHeading")}>
-          <div className="stg-card-head">
-            <h2>{t("admin.storage.appsHeading")}</h2>
-            <span className="stg-muted">{displayStorageBytes(overview.usedBytes)}</span>
+            <section className="stg-card" aria-label={t("admin.storage.appsHeading")}>
+              <div className="stg-card-head">
+                <h2>{t("admin.storage.appsHeading")}</h2>
+                <span className="stg-muted">{displayStorageBytes(overview.usedBytes)}</span>
+              </div>
+              <div className="stg-stack" aria-hidden="true">
+                {overview.byApp.drive > 0 && (
+                  <div className="stg-seg-drive" style={{ width: `${(overview.byApp.drive / appTotal) * 100}%` }} />
+                )}
+                {overview.byApp.mail > 0 && (
+                  <div className="stg-seg-mail" style={{ width: `${(overview.byApp.mail / appTotal) * 100}%` }} />
+                )}
+                {overview.byApp.chat > 0 && (
+                  <div className="stg-seg-chat" style={{ width: `${(overview.byApp.chat / appTotal) * 100}%` }} />
+                )}
+                {overview.byApp.meet > 0 && (
+                  <div className="stg-seg-meet" style={{ width: `${(overview.byApp.meet / appTotal) * 100}%` }} />
+                )}
+              </div>
+              <div className="stg-app-list">
+                {(["drive", "mail", "chat", "meet"] as const).map((app) => (
+                  <div key={app} className="stg-app-item">
+                    <span className={`stg-dot stg-seg-${app}`} aria-hidden="true" />
+                    <div className="stg-app-meta">
+                      <span className="stg-muted">{t(`admin.storage.app.${app}`)}</span>
+                      <strong>{displayStorageBytes(overview.byApp[app])}</strong>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
           </div>
-          <div className="stg-stack" aria-hidden="true">
-            {overview.byApp.drive > 0 && <div className="stg-seg-drive" style={{ width: `${(overview.byApp.drive / appTotal) * 100}%` }}/>}
-            {overview.byApp.mail > 0 && <div className="stg-seg-mail" style={{ width: `${(overview.byApp.mail / appTotal) * 100}%` }}/>}
-            {overview.byApp.chat > 0 && <div className="stg-seg-chat" style={{ width: `${(overview.byApp.chat / appTotal) * 100}%` }}/>}
-            {overview.byApp.meet > 0 && <div className="stg-seg-meet" style={{ width: `${(overview.byApp.meet / appTotal) * 100}%` }}/>}
-          </div>
-          <div className="stg-app-list">
-            {(["drive", "mail", "chat", "meet"] as const).map((app) => (
-              <div key={app} className="stg-app-item">
-                <span className={`stg-dot stg-seg-${app}`} aria-hidden="true"/>
-                <div className="stg-app-meta">
-                  <span className="stg-muted">{t(`admin.storage.app.${app}`)}</span>
-                  <strong>{displayStorageBytes(overview.byApp[app])}</strong>
+
+          <section className="stg-card stg-card-full" aria-label={t("admin.storage.policyHeading")}>
+            <div className="stg-card-head">
+              <h2>{t("admin.storage.policyHeading")}</h2>
+            </div>
+            <form onSubmit={(event) => void saveOrgPolicy(event)}>
+              <div className="stg-form-grid">
+                <div className="ad-field">
+                  <label htmlFor="stg-per-seat">{t("admin.storage.perSeatLabel")}</label>
+                  <div className="stg-amount">
+                    <input
+                      id="stg-per-seat"
+                      className="ad-input"
+                      type="number"
+                      min={0}
+                      step="any"
+                      value={perSeatValue}
+                      onChange={(e) => {
+                        setPerSeatValue(e.target.value);
+                        setPerSeatDirty(true);
+                      }}
+                      disabled={busy}
+                    />
+                    <SelectControl
+                      aria-label={t("admin.storage.perSeatUnit")}
+                      className="ad-input"
+                      value={perSeatUnit}
+                      onChange={(e) => {
+                        setPerSeatUnit(e.target.value as SizeUnit);
+                        setPerSeatDirty(true);
+                      }}
+                      disabled={busy}
+                    >
+                      <option value="B">B</option>
+                      <option value="KB">KB</option>
+                      <option value="MB">MB</option>
+                      <option value="GB">GB</option>
+                      <option value="TB">TB</option>
+                    </SelectControl>
+                  </div>
+                </div>
+                <div className="ad-field">
+                  <label htmlFor="stg-extra-pool">{t("admin.storage.extraPoolLabel")}</label>
+                  <div className="stg-amount">
+                    <input
+                      id="stg-extra-pool"
+                      className="ad-input"
+                      type="number"
+                      min={0}
+                      step="any"
+                      value={extraPoolValue}
+                      onChange={(e) => {
+                        setExtraPoolValue(e.target.value);
+                        setExtraPoolDirty(true);
+                      }}
+                      disabled={busy}
+                    />
+                    <SelectControl
+                      aria-label={t("admin.storage.extraPoolUnit")}
+                      className="ad-input"
+                      value={extraPoolUnit}
+                      onChange={(e) => {
+                        setExtraPoolUnit(e.target.value as SizeUnit);
+                        setExtraPoolDirty(true);
+                      }}
+                      disabled={busy}
+                    >
+                      <option value="B">B</option>
+                      <option value="KB">KB</option>
+                      <option value="MB">MB</option>
+                      <option value="GB">GB</option>
+                      <option value="TB">TB</option>
+                    </SelectControl>
+                  </div>
+                </div>
+                <div className="ad-field">
+                  <label htmlFor="stg-default-user">{t("admin.storage.defaultUserLabel")}</label>
+                  <div className="stg-amount">
+                    <input
+                      id="stg-default-user"
+                      className="ad-input"
+                      type="number"
+                      min={0}
+                      step="any"
+                      placeholder={t("admin.storage.unlimited")}
+                      value={defaultUserValue}
+                      onChange={(e) => {
+                        setDefaultUserValue(e.target.value);
+                        setDefaultUserDirty(true);
+                      }}
+                      disabled={busy}
+                    />
+                    <SelectControl
+                      aria-label={t("admin.storage.defaultUserUnit")}
+                      className="ad-input"
+                      value={defaultUserUnit}
+                      onChange={(e) => {
+                        setDefaultUserUnit(e.target.value as SizeUnit);
+                        setDefaultUserDirty(true);
+                      }}
+                      disabled={busy}
+                    >
+                      <option value="B">B</option>
+                      <option value="KB">KB</option>
+                      <option value="MB">MB</option>
+                      <option value="GB">GB</option>
+                      <option value="TB">TB</option>
+                    </SelectControl>
+                  </div>
+                </div>
+                <div className="ad-field">
+                  <label htmlFor="stg-warn-pct">{t("admin.storage.warningPercentLabel")}</label>
+                  <input
+                    id="stg-warn-pct"
+                    className="ad-input"
+                    type="number"
+                    min={1}
+                    max={99}
+                    value={warningPercent}
+                    onChange={(e) => setWarningPercent(e.target.value)}
+                    disabled={busy}
+                  />
+                </div>
+                <div className="ad-field">
+                  <label htmlFor="stg-crit-pct">{t("admin.storage.criticalPercentLabel")}</label>
+                  <input
+                    id="stg-crit-pct"
+                    className="ad-input"
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={criticalPercent}
+                    onChange={(e) => setCriticalPercent(e.target.value)}
+                    disabled={busy}
+                  />
                 </div>
               </div>
-            ))}
-          </div>
-        </section>
-      </div>
-
-      <section className="stg-card stg-card-full" aria-label={t("admin.storage.policyHeading")}>
-        <div className="stg-card-head">
-          <h2>{t("admin.storage.policyHeading")}</h2>
-        </div>
-        <form onSubmit={(event) => void saveOrgPolicy(event)}>
-          <div className="stg-form-grid">
-            <div className="ad-field">
-              <label htmlFor="stg-per-seat">{t("admin.storage.perSeatLabel")}</label>
-              <div className="stg-amount">
-                <input id="stg-per-seat" className="ad-input" type="number" min={0} step="any" value={perSeatValue} onChange={(e) => { setPerSeatValue(e.target.value); setPerSeatDirty(true); }} disabled={busy}/>
-                <SelectControl aria-label={t("admin.storage.perSeatUnit")} className="ad-input" value={perSeatUnit} onChange={(e) => { setPerSeatUnit(e.target.value as SizeUnit); setPerSeatDirty(true); }} disabled={busy}>
-                  <option value="B">B</option>
-                  <option value="KB">KB</option>
-                  <option value="MB">MB</option>
-                  <option value="GB">GB</option>
-                  <option value="TB">TB</option>
-                </SelectControl>
+              <label className="stg-check-row">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={enforceHardLimit}
+                  aria-checked={enforceHardLimit}
+                  onChange={(e) => setEnforceHardLimit(e.target.checked)}
+                  disabled={busy}
+                />
+                <span>{t("admin.storage.enforceHardLimit")}</span>
+              </label>
+              <div className="stg-actions" style={{ marginBlockStart: "14px" }}>
+                <button type="submit" className="ad-button primary" disabled={busy}>
+                  {t("admin.storage.saveSettings")}
+                </button>
+                <button type="button" className="ad-button" disabled={busy} onClick={() => void load()}>
+                  {t("admin.storage.refresh")}
+                </button>
               </div>
-            </div>
-            <div className="ad-field">
-              <label htmlFor="stg-extra-pool">{t("admin.storage.extraPoolLabel")}</label>
-              <div className="stg-amount">
-                <input id="stg-extra-pool" className="ad-input" type="number" min={0} step="any" value={extraPoolValue} onChange={(e) => { setExtraPoolValue(e.target.value); setExtraPoolDirty(true); }} disabled={busy}/>
-                <SelectControl aria-label={t("admin.storage.extraPoolUnit")} className="ad-input" value={extraPoolUnit} onChange={(e) => { setExtraPoolUnit(e.target.value as SizeUnit); setExtraPoolDirty(true); }} disabled={busy}>
-                  <option value="B">B</option>
-                  <option value="KB">KB</option>
-                  <option value="MB">MB</option>
-                  <option value="GB">GB</option>
-                  <option value="TB">TB</option>
-                </SelectControl>
-              </div>
-            </div>
-            <div className="ad-field">
-              <label htmlFor="stg-default-user">{t("admin.storage.defaultUserLabel")}</label>
-              <div className="stg-amount">
-                <input id="stg-default-user" className="ad-input" type="number" min={0} step="any" placeholder={t("admin.storage.unlimited")} value={defaultUserValue} onChange={(e) => { setDefaultUserValue(e.target.value); setDefaultUserDirty(true); }} disabled={busy}/>
-                <SelectControl aria-label={t("admin.storage.defaultUserUnit")} className="ad-input" value={defaultUserUnit} onChange={(e) => { setDefaultUserUnit(e.target.value as SizeUnit); setDefaultUserDirty(true); }} disabled={busy}>
-                  <option value="B">B</option>
-                  <option value="KB">KB</option>
-                  <option value="MB">MB</option>
-                  <option value="GB">GB</option>
-                  <option value="TB">TB</option>
-                </SelectControl>
-              </div>
-            </div>
-            <div className="ad-field">
-              <label htmlFor="stg-warn-pct">{t("admin.storage.warningPercentLabel")}</label>
-              <input id="stg-warn-pct" className="ad-input" type="number" min={1} max={99} value={warningPercent} onChange={(e) => setWarningPercent(e.target.value)} disabled={busy}/>
-            </div>
-            <div className="ad-field">
-              <label htmlFor="stg-crit-pct">{t("admin.storage.criticalPercentLabel")}</label>
-              <input id="stg-crit-pct" className="ad-input" type="number" min={1} max={100} value={criticalPercent} onChange={(e) => setCriticalPercent(e.target.value)} disabled={busy}/>
-            </div>
-          </div>
-          <label className="stg-check-row">
-            <input type="checkbox" role="switch" checked={enforceHardLimit} onChange={(e) => setEnforceHardLimit(e.target.checked)} disabled={busy}/>
-            <span>{t("admin.storage.enforceHardLimit")}</span>
-          </label>
-          <div className="stg-actions" style={{ marginBlockStart: "14px" }}>
-            <button type="submit" className="ad-button primary" disabled={busy}>{t("admin.storage.saveSettings")}</button>
-            <button type="button" className="ad-button" disabled={busy} onClick={() => void load()}>{t("admin.storage.refresh")}</button>
-          </div>
-        </form>
-      </section>
+            </form>
+          </section>
 
-      <section className="stg-card stg-card-full" aria-labelledby={usersHeadingId}>
-        <div className="stg-card-head">
-          <h2 id={usersHeadingId}>{t("admin.storage.usersHeading")}</h2>
-          <input type="search" className="ad-input" maxLength={120} aria-label={t("admin.storage.searchUsers")}
-            placeholder={t("admin.storage.searchUsers")} value={users.query} onChange={event => users.setQuery(event.target.value)}/>
-        </div>
-        {userPage.controls}
-        {users.atLimit && <p className="ad-hint">{t("admin.storage.firstPage", { count: usageLimit })}</p>}
-        {users.busy ? <LoadingBar label={t("admin.loading")}/>
-          : users.failure ? <p role="alert" className="ad-error">{users.failure}</p>
-          : !users.rows.length ? <p className="stg-muted" role="status">{t(users.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noUsers")}</p>
-          : <div className="stg-scroll">
-            <table className="ad-table ad-records" aria-label={t("admin.storage.usersHeading")}>
-              <thead>
-                <tr>
-                  <th>{t("admin.storage.col.user")}</th>
-                  <th>{t("admin.storage.app.drive")}</th>
-                  <th>{t("admin.storage.app.mail")}</th>
-                  <th>{t("admin.storage.app.chat")}</th>
-                  <th>{t("admin.storage.app.meet")}</th>
-                  <th>{t("admin.storage.col.total")}</th>
-                  <th>{t("admin.storage.col.limit")}</th>
-                  <th>{t("admin.storage.col.status")}</th>
-                  <th>{t("admin.storage.col.actions")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {userPage.rows.map((user) => (
-                  <tr key={user.userId}>
-                    <td className="ad-record-title">
-                      <div><PersonChip id={user.userId} name={user.name} size={22}/></div>
-                      {user.email && <div className="stg-muted">{user.email}</div>}
-                    </td>
-                    <td data-label={t("admin.storage.app.drive")}>{displayStorageBytes(user.byApp.drive)}</td>
-                    <td data-label={t("admin.storage.app.mail")}>{displayStorageBytes(user.byApp.mail)}</td>
-                    <td data-label={t("admin.storage.app.chat")}>{displayStorageBytes(user.byApp.chat)}</td>
-                    <td data-label={t("admin.storage.app.meet")}>{displayStorageBytes(user.byApp.meet)}</td>
-                    <td data-label={t("admin.storage.col.total")}><strong>{displayStorageBytes(user.usedBytes)}</strong></td>
-                    <td data-label={t("admin.storage.col.limit")}>{user.effectiveLimitBytes !== null ? displayStorageBytes(user.effectiveLimitBytes) : t("admin.storage.poolShared")}</td>
-                    <td className="ad-record-status"><span className={`stg-badge ${user.status}`}>{t(`admin.storage.status.${user.status}`)}</span></td>
-                    <td>
-                      <button type="button" className="ad-button" onClick={() => openUserEditor(user)}>
-                        {t("admin.storage.setLimit")}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>}
-      </section>
-
-      <section className="stg-card stg-card-full" aria-labelledby={drivesHeadingId}>
-        <div className="stg-card-head">
-          <h2 id={drivesHeadingId}>{t("admin.storage.drivesHeading")}</h2>
-          <input type="search" className="ad-input" maxLength={120} aria-label={t("admin.storage.searchDrives")}
-            placeholder={t("admin.storage.searchDrives")} value={drives.query} onChange={event => drives.setQuery(event.target.value)}/>
-        </div>
-        {drivePage.controls}
-        {drives.atLimit && <p className="ad-hint">{t("admin.storage.firstPage", { count: usageLimit })}</p>}
-        {drives.busy ? <LoadingBar label={t("admin.loading")}/>
-          : drives.failure ? <p role="alert" className="ad-error">{drives.failure}</p>
-          : !drives.rows.length ? <p className="stg-muted" role="status">{t(drives.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noDrives")}</p>
-          : <div className="stg-scroll">
-            <table className="ad-table ad-records" aria-label={t("admin.storage.drivesHeading")}>
-              <thead>
-                <tr>
-                  <th>{t("admin.storage.col.drive")}</th>
-                  <th>{t("admin.storage.col.files")}</th>
-                  <th>{t("admin.storage.col.trash")}</th>
-                  <th>{t("admin.storage.col.total")}</th>
-                  <th>{t("admin.storage.col.limit")}</th>
-                  <th>{t("admin.storage.col.status")}</th>
-                  <th>{t("admin.storage.col.actions")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {drivePage.rows.map((drive) => (
-                  <tr key={drive.driveId}>
-                    <td className="ad-record-title">{drive.name}</td>
-                    <td data-label={t("admin.storage.col.files")}>{displayNumber(drive.fileCount)}</td>
-                    <td data-label={t("admin.storage.col.trash")}>{displayStorageBytes(drive.trashedBytes)}</td>
-                    <td data-label={t("admin.storage.col.total")}><strong>{displayStorageBytes(drive.usedBytes)}</strong></td>
-                    <td data-label={t("admin.storage.col.limit")}>{drive.limitBytes !== null ? displayStorageBytes(drive.limitBytes) : t("admin.storage.poolShared")}</td>
-                    <td className="ad-record-status"><span className={`stg-badge ${drive.status}`}>{t(`admin.storage.status.${drive.status}`)}</span></td>
-                    <td>
-                      <button type="button" className="ad-button" onClick={() => openDriveEditor(drive)}>
-                        {t("admin.storage.setLimit")}
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>}
-      </section>
-
-      <section className="stg-card stg-card-full" aria-labelledby={cleanupHeadingId}>
-        <div className="stg-card-head">
-          <h2 id={cleanupHeadingId}>{t("admin.storage.cleanupHeading")}</h2>
-        </div>
-        <div className="stg-cleanup-kpis">
-          <div className="stg-kpi">
-            <span className="stg-muted">{t("admin.storage.reclaimable")}</span>
-            <strong>{displayStorageBytes(overview.cleanup.totalReclaimableBytes)}</strong>
-          </div>
-          <div className="stg-kpi">
-            <span className="stg-muted">{t("admin.storage.trashItems", { count: overview.cleanup.trashedCount })}</span>
-            <strong>{displayStorageBytes(overview.cleanup.trashedBytes)}</strong>
-          </div>
-          <div className="stg-kpi">
-            <span className="stg-muted">{t("admin.storage.draftItems", { count: overview.cleanup.draftsCount })}</span>
-            <strong>{displayStorageBytes(overview.cleanup.draftsBytes)}</strong>
-          </div>
-        </div>
-        {overview.cleanup.largestFiles.length === 0
-          ? <p className="stg-muted">{t("admin.storage.noLargestFiles")}</p>
-          : <div className="stg-scroll">
-            <table className="ad-table ad-records" aria-label={t("admin.storage.largestFilesHeading")}>
-              <thead>
-                <tr>
-                  <th>{t("admin.storage.col.file")}</th>
-                  <th>{t("admin.storage.col.owner")}</th>
-                  <th>{t("admin.storage.col.size")}</th>
-                  <th>{t("admin.storage.col.recommendation")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {overview.cleanup.largestFiles.map((item) => (
-                  <tr key={item.id}>
-                    <td className="ad-record-title">{item.name}</td>
-                    <td data-label={t("admin.storage.col.owner")}>{item.ownerId ? <PersonChip id={item.ownerId} name={item.ownerName} size={22}/> : "—"}</td>
-                    <td data-label={t("admin.storage.col.size")}><strong>{displayStorageBytes(item.bytes)}</strong></td>
-                    <td className="stg-muted">{item.kind === "trash" ? t("admin.storage.removeTrash")
-                      : item.kind === "large_file" ? t("admin.storage.reviewFile") : item.recommendation}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>}
-      </section>
-    </>}
-
-    {(editingUser || editingDrive) && (
-      <Dialog
-        title={editingUser
-          ? t("admin.storage.editUserLimitTitle", { name: editingUser.name })
-          : t("admin.storage.editDriveLimitTitle", { name: editingDrive!.name })}
-        onClose={() => { setEditingUser(undefined); setEditingDrive(undefined); setDialogFailure(""); }}
-      >
-        <form className="ad-edit" onSubmit={(event) => void saveOverride(event)}>
-          {dialogFailure && <p className="ad-message" role="alert">{dialogFailure}</p>}
-          <div className="ad-field">
-            <label htmlFor="stg-override-val">{t("admin.storage.overrideLimitLabel")}</label>
-            <div className="stg-amount">
+          <section className="stg-card stg-card-full" aria-labelledby={usersHeadingId}>
+            <div className="stg-card-head">
+              <h2 id={usersHeadingId}>{t("admin.storage.usersHeading")}</h2>
               <input
-                id="stg-override-val"
+                type="search"
                 className="ad-input"
-                type="number"
-                min={0}
-                step="any"
-                placeholder={t("admin.storage.unlimited")}
-                value={overrideValue}
-                onChange={(e) => setOverrideValue(e.target.value)}
+                maxLength={120}
+                aria-label={t("admin.storage.searchUsers")}
+                placeholder={t("admin.storage.searchUsers")}
+                value={users.query}
+                onChange={(event) => users.setQuery(event.target.value)}
+              />
+            </div>
+            {userPage.controls}
+            {users.atLimit && <p className="ad-hint">{t("admin.storage.firstPage", { count: usageLimit })}</p>}
+            {users.busy ? (
+              <LoadingBar label={t("admin.loading")} />
+            ) : users.failure ? (
+              <p role="alert" className="ad-error">
+                {users.failure}
+              </p>
+            ) : !users.rows.length ? (
+              <p className="stg-muted">
+                <output>{t(users.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noUsers")}</output>
+              </p>
+            ) : (
+              <div className="stg-scroll">
+                <table className="ad-table ad-records" aria-label={t("admin.storage.usersHeading")}>
+                  <thead>
+                    <tr>
+                      <th>{t("admin.storage.col.user")}</th>
+                      <th>{t("admin.storage.app.drive")}</th>
+                      <th>{t("admin.storage.app.mail")}</th>
+                      <th>{t("admin.storage.app.chat")}</th>
+                      <th>{t("admin.storage.app.meet")}</th>
+                      <th>{t("admin.storage.col.total")}</th>
+                      <th>{t("admin.storage.col.limit")}</th>
+                      <th>{t("admin.storage.col.status")}</th>
+                      <th>{t("admin.storage.col.actions")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {userPage.rows.map((user) => (
+                      <tr key={user.userId}>
+                        <td className="ad-record-title">
+                          <div>
+                            <PersonChip id={user.userId} name={user.name} size={22} />
+                          </div>
+                          {user.email && <div className="stg-muted">{user.email}</div>}
+                        </td>
+                        <td data-label={t("admin.storage.app.drive")}>{displayStorageBytes(user.byApp.drive)}</td>
+                        <td data-label={t("admin.storage.app.mail")}>{displayStorageBytes(user.byApp.mail)}</td>
+                        <td data-label={t("admin.storage.app.chat")}>{displayStorageBytes(user.byApp.chat)}</td>
+                        <td data-label={t("admin.storage.app.meet")}>{displayStorageBytes(user.byApp.meet)}</td>
+                        <td data-label={t("admin.storage.col.total")}>
+                          <strong>{displayStorageBytes(user.usedBytes)}</strong>
+                        </td>
+                        <td data-label={t("admin.storage.col.limit")}>
+                          {user.effectiveLimitBytes !== null
+                            ? displayStorageBytes(user.effectiveLimitBytes)
+                            : t("admin.storage.poolShared")}
+                        </td>
+                        <td className="ad-record-status">
+                          <span className={`stg-badge ${user.status}`}>{t(`admin.storage.status.${user.status}`)}</span>
+                        </td>
+                        <td>
+                          <button type="button" className="ad-button" onClick={() => openUserEditor(user)}>
+                            {t("admin.storage.setLimit")}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="stg-card stg-card-full" aria-labelledby={drivesHeadingId}>
+            <div className="stg-card-head">
+              <h2 id={drivesHeadingId}>{t("admin.storage.drivesHeading")}</h2>
+              <input
+                type="search"
+                className="ad-input"
+                maxLength={120}
+                aria-label={t("admin.storage.searchDrives")}
+                placeholder={t("admin.storage.searchDrives")}
+                value={drives.query}
+                onChange={(event) => drives.setQuery(event.target.value)}
+              />
+            </div>
+            {drivePage.controls}
+            {drives.atLimit && <p className="ad-hint">{t("admin.storage.firstPage", { count: usageLimit })}</p>}
+            {drives.busy ? (
+              <LoadingBar label={t("admin.loading")} />
+            ) : drives.failure ? (
+              <p role="alert" className="ad-error">
+                {drives.failure}
+              </p>
+            ) : !drives.rows.length ? (
+              <p className="stg-muted">
+                <output>{t(drives.query.trim() ? "workspace.admin.noMatches" : "admin.storage.noDrives")}</output>
+              </p>
+            ) : (
+              <div className="stg-scroll">
+                <table className="ad-table ad-records" aria-label={t("admin.storage.drivesHeading")}>
+                  <thead>
+                    <tr>
+                      <th>{t("admin.storage.col.drive")}</th>
+                      <th>{t("admin.storage.col.files")}</th>
+                      <th>{t("admin.storage.col.trash")}</th>
+                      <th>{t("admin.storage.col.total")}</th>
+                      <th>{t("admin.storage.col.limit")}</th>
+                      <th>{t("admin.storage.col.status")}</th>
+                      <th>{t("admin.storage.col.actions")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {drivePage.rows.map((drive) => (
+                      <tr key={drive.driveId}>
+                        <td className="ad-record-title">{drive.name}</td>
+                        <td data-label={t("admin.storage.col.files")}>{displayNumber(drive.fileCount)}</td>
+                        <td data-label={t("admin.storage.col.trash")}>{displayStorageBytes(drive.trashedBytes)}</td>
+                        <td data-label={t("admin.storage.col.total")}>
+                          <strong>{displayStorageBytes(drive.usedBytes)}</strong>
+                        </td>
+                        <td data-label={t("admin.storage.col.limit")}>
+                          {drive.limitBytes !== null
+                            ? displayStorageBytes(drive.limitBytes)
+                            : t("admin.storage.poolShared")}
+                        </td>
+                        <td className="ad-record-status">
+                          <span className={`stg-badge ${drive.status}`}>
+                            {t(`admin.storage.status.${drive.status}`)}
+                          </span>
+                        </td>
+                        <td>
+                          <button type="button" className="ad-button" onClick={() => openDriveEditor(drive)}>
+                            {t("admin.storage.setLimit")}
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+
+          <section className="stg-card stg-card-full" aria-labelledby={cleanupHeadingId}>
+            <div className="stg-card-head">
+              <h2 id={cleanupHeadingId}>{t("admin.storage.cleanupHeading")}</h2>
+            </div>
+            <div className="stg-cleanup-kpis">
+              <div className="stg-kpi">
+                <span className="stg-muted">{t("admin.storage.reclaimable")}</span>
+                <strong>{displayStorageBytes(overview.cleanup.totalReclaimableBytes)}</strong>
+              </div>
+              <div className="stg-kpi">
+                <span className="stg-muted">
+                  {t("admin.storage.trashItems", { count: overview.cleanup.trashedCount })}
+                </span>
+                <strong>{displayStorageBytes(overview.cleanup.trashedBytes)}</strong>
+              </div>
+              <div className="stg-kpi">
+                <span className="stg-muted">
+                  {t("admin.storage.draftItems", { count: overview.cleanup.draftsCount })}
+                </span>
+                <strong>{displayStorageBytes(overview.cleanup.draftsBytes)}</strong>
+              </div>
+            </div>
+            {overview.cleanup.largestFiles.length === 0 ? (
+              <p className="stg-muted">{t("admin.storage.noLargestFiles")}</p>
+            ) : (
+              <div className="stg-scroll">
+                <table className="ad-table ad-records" aria-label={t("admin.storage.largestFilesHeading")}>
+                  <thead>
+                    <tr>
+                      <th>{t("admin.storage.col.file")}</th>
+                      <th>{t("admin.storage.col.owner")}</th>
+                      <th>{t("admin.storage.col.size")}</th>
+                      <th>{t("admin.storage.col.recommendation")}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overview.cleanup.largestFiles.map((item) => (
+                      <tr key={item.id}>
+                        <td className="ad-record-title">{item.name}</td>
+                        <td data-label={t("admin.storage.col.owner")}>
+                          {item.ownerId ? <PersonChip id={item.ownerId} name={item.ownerName} size={22} /> : "—"}
+                        </td>
+                        <td data-label={t("admin.storage.col.size")}>
+                          <strong>{displayStorageBytes(item.bytes)}</strong>
+                        </td>
+                        <td className="stg-muted">
+                          {item.kind === "trash"
+                            ? t("admin.storage.removeTrash")
+                            : item.kind === "large_file"
+                              ? t("admin.storage.reviewFile")
+                              : item.recommendation}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {(editingUser || editingDrive) && (
+        <Dialog
+          title={
+            editingUser
+              ? t("admin.storage.editUserLimitTitle", { name: editingUser.name })
+              : t("admin.storage.editDriveLimitTitle", { name: editingDrive!.name })
+          }
+          onClose={() => {
+            setEditingUser(undefined);
+            setEditingDrive(undefined);
+            setDialogFailure("");
+          }}
+        >
+          <form className="ad-edit" onSubmit={(event) => void saveOverride(event)}>
+            {dialogFailure && (
+              <p className="ad-message" role="alert">
+                {dialogFailure}
+              </p>
+            )}
+            <div className="ad-field">
+              <label htmlFor="stg-override-val">{t("admin.storage.overrideLimitLabel")}</label>
+              <div className="stg-amount">
+                <input
+                  id="stg-override-val"
+                  className="ad-input"
+                  type="number"
+                  min={0}
+                  step="any"
+                  placeholder={t("admin.storage.unlimited")}
+                  value={overrideValue}
+                  onChange={(e) => setOverrideValue(e.target.value)}
+                  disabled={busy}
+                />
+                <SelectControl
+                  aria-label={t("admin.storage.overrideUnit")}
+                  className="ad-input"
+                  value={overrideUnit}
+                  onChange={(e) => setOverrideUnit(e.target.value as SizeUnit)}
+                  disabled={busy}
+                >
+                  <option value="B">B</option>
+                  <option value="KB">KB</option>
+                  <option value="MB">MB</option>
+                  <option value="GB">GB</option>
+                  <option value="TB">TB</option>
+                </SelectControl>
+              </div>
+              <p className="stg-muted">{t("admin.storage.overrideBlankHint")}</p>
+            </div>
+            <div className="ad-field">
+              <label htmlFor="stg-override-note">{t("admin.storage.overrideNoteLabel")}</label>
+              <input
+                id="stg-override-note"
+                className="ad-input"
+                type="text"
+                value={overrideNote}
+                onChange={(e) => setOverrideNote(e.target.value)}
                 disabled={busy}
               />
-              <SelectControl aria-label={t("admin.storage.overrideUnit")} className="ad-input" value={overrideUnit} onChange={(e) => setOverrideUnit(e.target.value as SizeUnit)} disabled={busy}>
-                <option value="B">B</option>
-                <option value="KB">KB</option>
-                <option value="MB">MB</option>
-                <option value="GB">GB</option>
-                <option value="TB">TB</option>
-              </SelectControl>
             </div>
-            <p className="stg-muted">{t("admin.storage.overrideBlankHint")}</p>
-          </div>
-          <div className="ad-field">
-            <label htmlFor="stg-override-note">{t("admin.storage.overrideNoteLabel")}</label>
-            <input id="stg-override-note" className="ad-input" type="text" value={overrideNote} onChange={(e) => setOverrideNote(e.target.value)} disabled={busy}/>
-          </div>
-          <div className="stg-dialog-actions">
-            <button type="button" className="ad-button" onClick={() => { setEditingUser(undefined); setEditingDrive(undefined); setDialogFailure(""); }}>{t("admin.storage.cancel")}</button>
-            <button type="submit" className="ad-button primary" disabled={busy}>{t("admin.storage.saveLimit")}</button>
-          </div>
-        </form>
-      </Dialog>
-    )}
-  </>;
+            <div className="stg-dialog-actions">
+              <button
+                type="button"
+                className="ad-button"
+                onClick={() => {
+                  setEditingUser(undefined);
+                  setEditingDrive(undefined);
+                  setDialogFailure("");
+                }}
+              >
+                {t("admin.storage.cancel")}
+              </button>
+              <button type="submit" className="ad-button primary" disabled={busy}>
+                {t("admin.storage.saveLimit")}
+              </button>
+            </div>
+          </form>
+        </Dialog>
+      )}
+    </>
+  );
 }

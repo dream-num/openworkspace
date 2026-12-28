@@ -15,11 +15,15 @@ export default {
   "copilot.starter.noSettings": "이 페이지의 조직 설정을 확인할 수 없습니다. 설정을 선택해 세부정보를 확인하세요.",
   "copilot.starter.unavailable": "{sources} 확인 실패",
   "copilot.adminReview.ownership": "도메인 · DNS로 소유권을 확인하세요. 신뢰할 수 있는 파트너로 추가되지 않습니다.",
-  "copilot.adminReview.shortcut": "바로 가기를 숨기면 내 화면만 바뀝니다. 서비스를 끄면 모두에게 영향을 줍니다. 어떤 홈 화면 또는 사이드바를 말씀하시나요? 변경 사항은 없습니다.",
-  "copilot.adminReview.urgency": "대상에 따라 공지 수신자가 정해집니다. 긴급 알림은 휴대전화를 깨울 수 있지만 수신을 확인해 주지는 않습니다. 아직 보내지 않았습니다.",
-  "copilot.adminReview.indexHelp": "본인 계정으로 원본 파일을 여세요. 액세스할 수 없으면 소유자에게 문의하세요. 열리면 소스의 색인 생성 및 업데이트 상태를 확인하세요. 재구축은 시작하지 않았습니다.",
+  "copilot.adminReview.shortcut":
+    "바로 가기를 숨기면 내 화면만 바뀝니다. 서비스를 끄면 모두에게 영향을 줍니다. 어떤 홈 화면 또는 사이드바를 말씀하시나요? 변경 사항은 없습니다.",
+  "copilot.adminReview.urgency":
+    "대상에 따라 공지 수신자가 정해집니다. 긴급 알림은 휴대전화를 깨울 수 있지만 수신을 확인해 주지는 않습니다. 아직 보내지 않았습니다.",
+  "copilot.adminReview.indexHelp":
+    "본인 계정으로 원본 파일을 여세요. 액세스할 수 없으면 소유자에게 문의하세요. 열리면 소스의 색인 생성 및 업데이트 상태를 확인하세요. 재구축은 시작하지 않았습니다.",
   "copilot.adminReview.myNotifications": "내 알림 설정",
-  "copilot.adminReview.signIn": "공식 앱이나 웹사이트에서 직접 이메일에 로그인하세요. 채팅으로 비밀번호나 인증 코드를 공유하지 마세요.",
+  "copilot.adminReview.signIn":
+    "공식 앱이나 웹사이트에서 직접 이메일에 로그인하세요. 채팅으로 비밀번호나 인증 코드를 공유하지 마세요.",
   "copilot.adminReview.ask": "관리자에게 요청",
   "copilot.adminReview.preview": "조직 관리자 한 명에게 다음 요약만 보냅니다. 대화와 파일은 제외됩니다. {summary}",
   "copilot.adminReview.unverified": "결과를 확인할 수 없습니다. 관리자 화면에서 확인하세요.",
@@ -36,7 +40,8 @@ export default {
   "copilot.adminReview.notice": "수신자, 채널, 긴급도를 확인하세요. 발송 후 취소할 수 없습니다. 미발송 상태입니다.",
   "copilot.adminReview.service": "조직 전체에 영향을 줍니다. 종속 항목과 작업을 확인하세요. 변경은 없습니다.",
   "copilot.adminReview.suite": "연동 항목 및 필요 모델을 확인하세요. 변경은 없습니다.",
-  "copilot.adminReview.domains": "공유, 초대, 메시지 제한 전에 도메인을 확인하세요. 인원은 알 수 없습니다. 변경은 없습니다.",
+  "copilot.adminReview.domains":
+    "공유, 초대, 메시지 제한 전에 도메인을 확인하세요. 인원은 알 수 없습니다. 변경은 없습니다.",
   "copilot.adminReview.transport": "HTTPS 강제 시 접근이 차단될 수 있습니다. 연결을 확인하세요. 변경은 없습니다.",
   "copilot.adminReview.account": "로그인과 동기화 규칙을 개별 검토하세요. 변경은 없습니다.",
   "copilot.adminReview.attention": "앱과 유형을 선택하세요. P0는 긴급 알림입니다. 변경은 없습니다.",
@@ -46,32 +51,46 @@ export default {
   "copilot.source.scheduled": "결과가 확인될 때까지 기다리세요. ‘{plan}’은 예정된 일정입니다.\n{rule}",
   "copilot.source.taskDone": "‘{title}’ 작업이 완료로 표시되어 작업 요건이 충족되었습니다.",
   "copilot.source.approved": "‘{title}’이 승인되어 승인 요건이 충족되었습니다.",
-  "copilot.source.separate": "기록마다 적용 대상이 다릅니다. 다른 대상에 조건을 적용하기 전에 각 기록을 따로 확인하세요.",
+  "copilot.source.separate":
+    "기록마다 적용 대상이 다릅니다. 다른 대상에 조건을 적용하기 전에 각 기록을 따로 확인하세요.",
   "copilot.source.scope": "계속하기 전에 동일한 프로젝트에서 요건과 현재 기록을 대조하세요.",
-  "copilot.source.alternative": "대체 조건 중 하나라도 충족되었는지 확인할 수 없습니다. 어떤 조건을 충족했는지 확인하세요.",
-  "copilot.source.requestedPeriod": "집계 기간이 다릅니다. 순위를 매기기 전에 {period} 기간의 비교 가능한 실적을 확보하세요. 다른 기간의 합계나 평균으로 대체할 수 없습니다.",
-  "copilot.source.taskOpen": "‘{title}’ 작업이 아직 완료되지 않았습니다. 계속하기 전에 작업 결과를 확인하고 완료로 표시하세요.",
+  "copilot.source.alternative":
+    "대체 조건 중 하나라도 충족되었는지 확인할 수 없습니다. 어떤 조건을 충족했는지 확인하세요.",
+  "copilot.source.requestedPeriod":
+    "집계 기간이 다릅니다. 순위를 매기기 전에 {period} 기간의 비교 가능한 실적을 확보하세요. 다른 기간의 합계나 평균으로 대체할 수 없습니다.",
+  "copilot.source.taskOpen":
+    "‘{title}’ 작업이 아직 완료되지 않았습니다. 계속하기 전에 작업 결과를 확인하고 완료로 표시하세요.",
   "copilot.source.approvalOpen": "‘{title}’의 승인 기록이 없습니다. 계속하기 전에 승인 요청과 결과를 확인하세요.",
   "copilot.source.ambiguous": "같은 이름의 기록이 여러 개 있습니다. 계속하기 전에 어떤 기록이 해당하는지 확인하세요.",
   "copilot.source.verify": "자료만으로는 ‘{condition}’ 충족 여부를 확인할 수 없습니다. 이 선행 조건을 먼저 확인하세요.",
   "copilot.source.revision": "수정 버전 #{revision}",
-  "copilot.source.period": "선택한 자료로는 {subject}의 {period} 수치를 확인할 수 없습니다. 해당 기간의 실제 수치를 확보하세요. 다른 기간의 합계나 평균으로 대체할 수 없습니다.",
+  "copilot.source.period":
+    "선택한 자료로는 {subject}의 {period} 수치를 확인할 수 없습니다. 해당 기간의 실제 수치를 확보하세요. 다른 기간의 합계나 평균으로 대체할 수 없습니다.",
   "copilot.source.periods": "수치의 집계 기간이 다릅니다. 비교하려면 같은 기간의 데이터가 필요합니다.",
   "copilot.source.gap": "판단할 근거가 부족합니다.",
   "copilot.source.units": "단위가 다르며 공통 환산 기준을 확인할 수 없습니다.",
-  "copilot.source.watch": "‘{alias}’의 원문에 조직에서 검토 대상으로 지정한 ‘{state}’ 상태가 언급되어 있습니다. 계속하기 전에 현재 상태를 확인하세요.",
-  "copilot.source.pending": "현재 기록만으로는 모든 요건이 충족되었는지 확인할 수 없습니다. 계속하기 전에 남은 조건을 확인하세요.",
+  "copilot.source.watch":
+    "‘{alias}’의 원문에 조직에서 검토 대상으로 지정한 ‘{state}’ 상태가 언급되어 있습니다. 계속하기 전에 현재 상태를 확인하세요.",
+  "copilot.source.pending":
+    "현재 기록만으로는 모든 요건이 충족되었는지 확인할 수 없습니다. 계속하기 전에 남은 조건을 확인하세요.",
   "copilot.source.year": "날짜에 연도가 없습니다. 날짜를 비교하기 전에 연도를 확인하세요.",
-  "copilot.source.outside": "원문에 나온 날짜({estimate})는 지정 기간의 마지막 날({end})보다 {days}일 늦습니다. 결론을 내리기 전에 현재 일정을 확인하세요.",
-  "copilot.source.window": "예상 날짜({estimate})는 정해진 기간의 마지막 날({end})보다 {days}일 늦습니다. 실제 결과는 아직 불확실합니다. 변경 사항이 있다면 확정되었는지 확인한 후에 반영하세요.",
+  "copilot.source.outside":
+    "원문에 나온 날짜({estimate})는 지정 기간의 마지막 날({end})보다 {days}일 늦습니다. 결론을 내리기 전에 현재 일정을 확인하세요.",
+  "copilot.source.window":
+    "예상 날짜({estimate})는 정해진 기간의 마지막 날({end})보다 {days}일 늦습니다. 실제 결과는 아직 불확실합니다. 변경 사항이 있다면 확정되었는지 확인한 후에 반영하세요.",
   "copilot.source.forecast": "결과는 아직 불확실합니다. 예측값을 확인해야 합니다.",
   "copilot.source.delta": " 예상 차이는 {delta}입니다.",
   "copilot.source.unverified": "선택한 자료에서 답변의 근거를 확인할 수 없었습니다. 아래 발췌문을 확인하세요.",
-  "copilot.output.editNotSaved": "수정 사항이 저장되었는지 확인할 수 없었습니다. 선택한 부분을 확인하고 다시 시도하세요.",
-  "copilot.output.reviewDraft": "수정 사항을 초안에 저장했습니다. 원문은 그대로입니다. ‘대기 중인 변경 사항’에서 버전을 비교한 후 적용 여부를 결정하세요.",
-  "copilot.output.memoryNotSaved": "이 내용은 메모리에 저장되지 않아 이후에 따르지 않습니다. ‘설정’의 ‘메모리’에서 추가할 수 있습니다.",
-  "copilot.output.memoryOff": "메모리가 꺼져 있어 이 내용은 저장되지 않았으며 이후에 따르지 않습니다. 조직에서 허용하면 ‘설정’의 ‘메모리’에서 켤 수 있습니다.",
-  "copilot.attachment.noText": "파일에서 읽을 수 있는 텍스트를 찾지 못했습니다. 스캔본의 OCR 설정을 확인하거나 텍스트 선택이 가능한 사본을 제공하세요.",
+  "copilot.output.editNotSaved":
+    "수정 사항이 저장되었는지 확인할 수 없었습니다. 선택한 부분을 확인하고 다시 시도하세요.",
+  "copilot.output.reviewDraft":
+    "수정 사항을 초안에 저장했습니다. 원문은 그대로입니다. ‘대기 중인 변경 사항’에서 버전을 비교한 후 적용 여부를 결정하세요.",
+  "copilot.output.memoryNotSaved":
+    "이 내용은 메모리에 저장되지 않아 이후에 따르지 않습니다. ‘설정’의 ‘메모리’에서 추가할 수 있습니다.",
+  "copilot.output.memoryOff":
+    "메모리가 꺼져 있어 이 내용은 저장되지 않았으며 이후에 따르지 않습니다. 조직에서 허용하면 ‘설정’의 ‘메모리’에서 켤 수 있습니다.",
+  "copilot.attachment.noText":
+    "파일에서 읽을 수 있는 텍스트를 찾지 못했습니다. 스캔본의 OCR 설정을 확인하거나 텍스트 선택이 가능한 사본을 제공하세요.",
   "copilot.briefing.calendar": "캘린더",
   "copilot.briefing.clear": "{day} 일일 브리핑: 일정과 워크스페이스 받은편지함에 처리할 항목이 없습니다.",
   "copilot.briefing.contacts": "연락처",
@@ -93,13 +112,16 @@ export default {
   "copilot.briefing.task": "미완료 할 일",
   "copilot.briefing.today": "오늘 예정",
   "copilot.briefing.todos": "작업",
-  "copilot.call.budget": "회의 에이전트 예산을 모두 사용해 이 통화에서 모델 답변을 중지했습니다. 자막과 호스트 제어 기능은 계속 사용할 수 있습니다.",
+  "copilot.call.budget":
+    "회의 에이전트 예산을 모두 사용해 이 통화에서 모델 답변을 중지했습니다. 자막과 호스트 제어 기능은 계속 사용할 수 있습니다.",
   "copilot.call.decisions": "지난 결정 사항: {items}",
-  "copilot.call.limit": "시간당 발언 한도에 도달하여 이번 시간에는 자발적 발언을 중단합니다. 답변이 필요하면 에이전트의 이름을 불러 주세요.",
+  "copilot.call.limit":
+    "시간당 발언 한도에 도달하여 이번 시간에는 자발적 발언을 중단합니다. 답변이 필요하면 에이전트의 이름을 불러 주세요.",
   "copilot.call.notes": "반복 회의 메모: {items}",
   "copilot.call.openItems": "미완료 조치 사항: {items}",
   "copilot.call.parked": "보류된 안건: {items}",
-  "copilot.call.privateUnknown": "질문자와 호스트가 모두 읽을 수 있는 자료에서 답을 찾을 수 없습니다. 개인 파일이나 메일은 본인의 작업공간 에이전트에게 물어보세요.",
+  "copilot.call.privateUnknown":
+    "질문자와 호스트가 모두 읽을 수 있는 자료에서 답을 찾을 수 없습니다. 개인 파일이나 메일은 본인의 작업공간 에이전트에게 물어보세요.",
   "copilot.call.unknown": "잘 모르겠습니다. 회의 자료에서 답을 찾을 수 없습니다. 회의록에 미해결 질문으로 남길까요?",
   "copilot.call.withheld": "여기서는 그 질문에 답할 수 없습니다.",
   "copilot.context.unavailable": "고정한 출처를 더 이상 사용할 수 없습니다.",
@@ -109,13 +131,16 @@ export default {
   "copilot.firstHour.star": "‘{name}’에 별표 표시",
   "copilot.firstHour.starReason": "방금 업로드한 파일입니다. 별표를 표시하면 중요 문서함에서 찾을 수 있습니다.",
   "copilot.firstHour.starUpload": "업로드한 파일에 별표 표시",
-  "copilot.firstHour.text": "이 작업공간에서 선제적 도움을 켰습니다. ‘요청’에서 제안을 검토하고 승인하거나 거절하세요. ‘권한 및 승인’에서 활동을 확인하고 지원되는 작업을 실행 취소할 수 있습니다.",
+  "copilot.firstHour.text":
+    "이 작업공간에서 선제적 도움을 켰습니다. ‘요청’에서 제안을 검토하고 승인하거나 거절하세요. ‘권한 및 승인’에서 활동을 확인하고 지원되는 작업을 실행 취소할 수 있습니다.",
   "copilot.firstHour.title": "‘작업공간 에이전트와 함께하는 첫날’을 내 파일에 저장",
   "copilot.firstHour.why": "선제적 도움을 켰습니다. 에이전트의 작업을 확인할 수 있는 위치를 비공개 메모로 남겨 보세요.",
-  "copilot.flow.auditUnavailable": "이 무인 흐름은 관리 감사 로그를 읽거나 관리 계획을 요청할 수 없습니다. 감사 기록을 읽지 않았습니다.",
+  "copilot.flow.auditUnavailable":
+    "이 무인 흐름은 관리 감사 로그를 읽거나 관리 계획을 요청할 수 없습니다. 감사 기록을 읽지 않았습니다.",
   "copilot.flow.failed": "흐름이 시작되지 않았습니다. 입력 내용과 흐름이 켜져 있는지 확인하세요.",
   "copilot.flow.inputs": "흐름이 시작되지 않았습니다. 필수 입력란({fields})을 작성하거나 확인하세요.",
-  "copilot.flow.inspectReason": "처리가 필요한 미완료 작업이 있을 수 있습니다. 수동으로 실행하면 현재 접근할 수 있는 관련 작업을 확인합니다. 변경 사항은 없습니다.",
+  "copilot.flow.inspectReason":
+    "처리가 필요한 미완료 작업이 있을 수 있습니다. 수동으로 실행하면 현재 접근할 수 있는 관련 작업을 확인합니다. 변경 사항은 없습니다.",
   "copilot.flow.inspectTitle": "관련 작업의 장애 요인 확인",
   "copilot.flow.partial": "일부 흐름 요청이 대기열에 추가되었습니다. 다시 시도하기 전에 ‘흐름’의 활동을 확인하세요.",
   "copilot.flow.proposed": "흐름을 시작하려면 확인이 필요합니다.",
@@ -143,14 +168,16 @@ export default {
   "copilot.invalidSkill.nameLength": "스킬 이름은 {limit, number}자 이하여야 합니다.",
   "copilot.lookup.cells": "요청한 셀을 확인할 수 없습니다. 시트와 범위를 확인하세요.",
   "copilot.lookup.chat": "채팅",
-  "copilot.lookup.clockComparison": "{date}의 현지 시각을 비교하면 출처의 {point}은(는) 캘린더 시작 시각 {start}와(과) {same, select, true {일치합니다} other {다릅니다}}. 캘린더의 {start}~{end}({zone}) 구간에 {inside, select, true {포함됩니다} other {포함되지 않습니다}}.",
+  "copilot.lookup.clockComparison":
+    "{date}의 현지 시각을 비교하면 출처의 {point}은(는) 캘린더 시작 시각 {start}와(과) {same, select, true {일치합니다} other {다릅니다}}. 캘린더의 {start}~{end}({zone}) 구간에 {inside, select, true {포함됩니다} other {포함되지 않습니다}}.",
   "copilot.lookup.confirmExternal": "이 작업으로 워크스페이스 외부에 데이터를 보내기 전에 확인하세요.",
   "copilot.lookup.drive": "드라이브",
   "copilot.lookup.editRequired": "현재 권한으로는 이 파일을 수정할 수 없습니다. 소유자에게 편집자 권한을 요청하세요.",
   "copilot.lookup.empty": "일치하는 기록이 없습니다.",
   "copilot.lookup.emptyCell": "요청한 셀이 비어 있습니다.",
   "copilot.lookup.incomplete": "어시스턴트가 선택한 콘텐츠로 작업을 완료할 수 없습니다.",
-  "copilot.chat.turnLimit": "이번 답변의 모델 호출 한도({limit, number}회)에 도달했습니다. 위 단계에서 진행 상황을 확인한 후 계속 진행해 달라고 요청하세요.",
+  "copilot.chat.turnLimit":
+    "이번 답변의 모델 호출 한도({limit, number}회)에 도달했습니다. 위 단계에서 진행 상황을 확인한 후 계속 진행해 달라고 요청하세요.",
   "copilot.chat.repeated": "같은 작업이 반복되지 않도록 중지했습니다. 계속하기 전에 완료된 단계를 확인하세요.",
   "copilot.lookup.knowledge": "지식",
   "copilot.lookup.mail": "메일",
@@ -198,9 +225,11 @@ export default {
   "copilot.notify.conversation.proposal": "에이전트가 승인을 기다리는 제안을 보냈습니다.",
   "copilot.notify.conversation.work": "에이전트가 요청한 작업을 완료했습니다.",
   "copilot.notify.failure.budget": "{agent}이(가) 오늘 예산을 모두 사용했습니다. 내일 자율 작업을 재개합니다",
-  "copilot.notify.failure.modelUnavailable": "{agent}이(가) 조직의 AI 모델에 연결할 수 없습니다. 나중에 다시 시도합니다",
+  "copilot.notify.failure.modelUnavailable":
+    "{agent}이(가) 조직의 AI 모델에 연결할 수 없습니다. 나중에 다시 시도합니다",
   "copilot.notify.failure.moduleOff": "{agent}은(는) 사용 중지된 앱을 사용할 수 없습니다",
-  "copilot.notify.failure.monthlyBudget": "월간 AI 예산 한도로 작업이 일시중지되었습니다. {agent}이(가) 일정에 따라 다시 시도합니다.",
+  "copilot.notify.failure.monthlyBudget":
+    "월간 AI 예산 한도로 작업이 일시중지되었습니다. {agent}이(가) 일정에 따라 다시 시도합니다.",
   "copilot.notify.failure.noAccess": "{agent}이(가) 더 이상 {subject}을(를) 읽을 수 없습니다. 액세스 권한을 요청하세요",
   "copilot.notify.failure.notConfigured": "조직이 AI 모델을 설정하지 않아 {agent}이(가) 자율적으로 작업할 수 없습니다",
   "copilot.notify.failure.other": "{agent}이(가) 작업을 완료하지 못했습니다",
@@ -214,7 +243,8 @@ export default {
   "copilot.notify.feedback.reason.unsafe_or_inappropriate": "안전하지 않거나 부적절함",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.notify.feedback.resolved.title": "AI 품질 업데이트",
-  "copilot.notify.feedback.spike.body": "지난 7일 동안 {target}의 부정적 평가 비율이 두 배로 늘었습니다(현재 {rate}, 기준 {baseline}). 주요 사유: {reasons}. 수집된 예시: {examples}.",
+  "copilot.notify.feedback.spike.body":
+    "지난 7일 동안 {target}의 부정적 평가 비율이 두 배로 늘었습니다(현재 {rate}, 기준 {baseline}). 주요 사유: {reasons}. 수집된 예시: {examples}.",
   "copilot.notify.feedback.spike.title": "{target}에 대한 AI 부정적 피드백 급증",
   "copilot.notify.meetingRecapLink": "참석하지 못한 회의의 회의록이 준비되었습니다",
   "copilot.notify.pendingChange.body": "{facts}",
@@ -226,7 +256,8 @@ export default {
   "copilot.notify.pendingChange.paragraphsChanged": "단락 변경: {count, number}",
   "copilot.notify.pendingChange.paragraphsRemoved": "단락 삭제: {count, number}",
   "copilot.notify.pendingChange.review": "병합하기 전에 초안을 원본과 비교하세요.",
-  "copilot.notify.pendingChange.request.recipients": "받는 사람: {names}{more, plural, =0 {} other { (외 {more, number}명)}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "받는 사람: {names}{more, plural, =0 {} other { (외 {more, number}명)}}",
   "copilot.notify.pendingChange.request.external": "조직 외부에 전달됨",
   "copilot.notify.pendingChange.request.externalNames": "조직 외부에 전달됨 ({names})",
   "copilot.notify.pendingChange.request.amounts": "금액: {amounts}",
@@ -245,16 +276,24 @@ export default {
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body": "카드로만 확인된 이 작업은 사람이 검토할 표본으로 선정되었습니다.",
   "copilot.notify.sampledReview.title": "표본 검토: {summary}",
-  "copilot.output.circular": "{row}행 {column}열의 합계에 해당 셀이 포함됩니다. 파일은 저장되지 않았습니다. 헤더를 포함해 1부터 행을 세고 범위를 수정한 후 다시 시도하세요.",
-  "copilot.output.creating": "생성 중입니다. 결과를 기다리세요. 별도의 결과물이 필요한 경우에만 다른 이름을 사용하세요.",
-  "copilot.output.exists": "이미 파일 {id}(으)로 저장했습니다. 해당 파일을 읽고 직접 수정하세요. 별도의 결과물이 필요한 경우에만 다른 이름을 사용하세요.",
-  "copilot.output.newSite": "새 사이트 생성 요청입니다. sites_project_create를 사용하고 이번 실행에서 반환된 ID의 사이트만 수정하세요.",
-  "copilot.output.reviewRequired": "이 파일은 검토가 필요하지만 조직에서 작업 트리를 꺼 두었습니다. 변경 사항이 저장되지 않았습니다. 편집을 중단하세요. 다른 도구로 재시도하거나 설정을 변경하거나 사본을 만들지 마세요. 차단된 편집은 성공한 변경 사항과 별도로 보고하세요.",
-  "copilot.output.incompleteCall": "마지막 도구 요청이 불완전하여 실행되지 않았습니다. 계속하기 전에 이전 단계를 확인하세요.",
+  "copilot.output.circular":
+    "{row}행 {column}열의 합계에 해당 셀이 포함됩니다. 파일은 저장되지 않았습니다. 헤더를 포함해 1부터 행을 세고 범위를 수정한 후 다시 시도하세요.",
+  "copilot.output.creating":
+    "생성 중입니다. 결과를 기다리세요. 별도의 결과물이 필요한 경우에만 다른 이름을 사용하세요.",
+  "copilot.output.exists":
+    "이미 파일 {id}(으)로 저장했습니다. 해당 파일을 읽고 직접 수정하세요. 별도의 결과물이 필요한 경우에만 다른 이름을 사용하세요.",
+  "copilot.output.newSite":
+    "새 사이트 생성 요청입니다. sites_project_create를 사용하고 이번 실행에서 반환된 ID의 사이트만 수정하세요.",
+  "copilot.output.reviewRequired":
+    "이 파일은 검토가 필요하지만 조직에서 작업 트리를 꺼 두었습니다. 변경 사항이 저장되지 않았습니다. 편집을 중단하세요. 다른 도구로 재시도하거나 설정을 변경하거나 사본을 만들지 마세요. 차단된 편집은 성공한 변경 사항과 별도로 보고하세요.",
+  "copilot.output.incompleteCall":
+    "마지막 도구 요청이 불완전하여 실행되지 않았습니다. 계속하기 전에 이전 단계를 확인하세요.",
   "copilot.output.unverified": "초안을 저장했습니다. 요청한 변경 사항을 모두 확인하기 전에 한도에 도달했습니다.",
-  "copilot.policy.asks": "{effect, select, external {작업공간 외부에 영향을 줍니다. } destructive {되돌릴 수 없는 작업입니다. } other {}}에이전트가 먼저 확인을 요청합니다. {basis}",
+  "copilot.policy.asks":
+    "{effect, select, external {작업공간 외부에 영향을 줍니다. } destructive {되돌릴 수 없는 작업입니다. } other {}}에이전트가 먼저 확인을 요청합니다. {basis}",
   "copilot.policy.basis": "‘{rule}’ 설정은 ‘{value}’입니다. 설정한 곳: {level}{locked, select, yes {(잠김)} other {}}.",
-  "copilot.policy.explains": "{decision, select, allowed {에이전트가 사용할 수 있습니다.} ask {에이전트가 먼저 본인에게 확인합니다.} other {에이전트가 사용할 수 없습니다.}} {basis}",
+  "copilot.policy.explains":
+    "{decision, select, allowed {에이전트가 사용할 수 있습니다.} ask {에이전트가 먼저 본인에게 확인합니다.} other {에이전트가 사용할 수 없습니다.}} {basis}",
   "copilot.policy.forbidden": "{level}에서 금지했습니다.",
   "copilot.policy.forbids": "에이전트 규칙에서 금지한 작업입니다. {basis} 다시 시도하지 마세요.",
   "copilot.policy.group": "그룹",
@@ -267,7 +306,8 @@ export default {
   "copilot.policy.limit": "{level}에서 허용하는 최대 수준은 ‘{value}’입니다.",
   "copilot.policy.locked": "{level}에서 잠금: {reason}",
   "copilot.policy.refused": "이 에이전트의 {key} 값을 {value}(으)로 설정할 수 없습니다. {reason}",
-  "copilot.policy.refuses": "{what, select, appointing {여기에서는 에이전트에게 이 역할을 맡길 수 없습니다.} hearing {여기에서는 에이전트가 회의를 들을 수 없습니다.} guests {게스트가 있는 동안에는 에이전트가 회의를 들을 수 없습니다.} managed {여기에서는 스페이스 에이전트를 관리 모드로 실행할 수 없습니다.} other {여기에서는 조직 에이전트를 스페이스에 지정할 수 없습니다.}} {basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {여기에서는 에이전트에게 이 역할을 맡길 수 없습니다.} hearing {여기에서는 에이전트가 회의를 들을 수 없습니다.} guests {게스트가 있는 동안에는 에이전트가 회의를 들을 수 없습니다.} managed {여기에서는 스페이스 에이전트를 관리 모드로 실행할 수 없습니다.} other {여기에서는 조직 에이전트를 스페이스에 지정할 수 없습니다.}} {basis}",
   "copilot.policy.unknown": "{key}은(는) 에이전트 규칙이 아닙니다.",
   "copilot.policy.value.ask": "먼저 묻기",
   "copilot.policy.value.change": "변경 가능",
@@ -304,11 +344,14 @@ export default {
   "copilot.secretary.reply": "{recipients}에게 답장",
   "copilot.secretary.report": "주간 보고서",
   "copilot.secretary.review": "작성한 답장을 검토하세요.",
-  "copilot.secretary.reviewMinutes": "실제 참석자와 보낼 내용을 정확히 확인하세요. 수신자마다 워크스페이스 알림을 하나씩 받습니다.",
+  "copilot.secretary.reviewMinutes":
+    "실제 참석자와 보낼 내용을 정확히 확인하세요. 수신자마다 워크스페이스 알림을 하나씩 받습니다.",
   "copilot.secretary.shareMinutes": "참석자에게 회의 주요 내용 보내기",
-  "copilot.secretary.shorten": "답장이 너무 길어 승인 화면에 전체를 표시할 수 없습니다. 여기서 줄인 후 ‘보내기 전에 검토’를 다시 선택하세요.",
+  "copilot.secretary.shorten":
+    "답장이 너무 길어 승인 화면에 전체를 표시할 수 없습니다. 여기서 줄인 후 ‘보내기 전에 검토’를 다시 선택하세요.",
   "copilot.secretary.unavailable": "승인 기록을 볼 수 없음",
-  "copilot.secretary.unverified": "완료된 작업이나 승인된 요청을 확인하지 못했습니다. 확인된 결과물과 출처를 추가하세요.",
+  "copilot.secretary.unverified":
+    "완료된 작업이나 승인된 요청을 확인하지 못했습니다. 확인된 결과물과 출처를 추가하세요.",
   "copilot.secretary.workingDays": "내 캘린더의 근무일",
   "copilot.skill.cannotEnable": "조직에서 개인 스킬을 사용 중지하여 이 스킬을 켤 수 없습니다.",
   "copilot.skill.disabled": "조직에서 개인 스킬을 껐습니다. 관리자가 다시 켤 때까지 사용할 수 없습니다.",

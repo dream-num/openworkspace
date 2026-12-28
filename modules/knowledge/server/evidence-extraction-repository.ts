@@ -111,12 +111,15 @@ export function memoryEvidenceExtractionRepository(): EvidenceExtractionReposito
       const key = batchWindowKeyOf(batch.workspaceId, batch.decisionId, batch.ownerUserId, batch.windowKey);
       const existing = batches.get(key);
       if (existing) {
-        batches.set(key, cloneBatch({
-          ...existing,
-          attentionItemId: batch.attentionItemId,
-          proposedEvidenceIds: [...batch.proposedEvidenceIds],
-          updatedAt: batch.updatedAt,
-        }));
+        batches.set(
+          key,
+          cloneBatch({
+            ...existing,
+            attentionItemId: batch.attentionItemId,
+            proposedEvidenceIds: [...batch.proposedEvidenceIds],
+            updatedAt: batch.updatedAt,
+          }),
+        );
       } else {
         batches.set(key, cloneBatch(batch));
       }

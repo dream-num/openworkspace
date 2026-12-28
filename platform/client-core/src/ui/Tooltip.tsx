@@ -14,9 +14,15 @@ export function Tooltip({ content, side = "top", align = "center", delay = 300, 
   return (
     <BaseTooltip.Provider delay={delay}>
       <BaseTooltip.Root>
-        <BaseTooltip.Trigger render={children}/>
+        <BaseTooltip.Trigger render={children} />
         <BaseTooltip.Portal>
-          <BaseTooltip.Positioner className="ow-ui-tooltip-positioner" side={side} align={align} sideOffset={6} collisionPadding={8}>
+          <BaseTooltip.Positioner
+            className="ow-ui-tooltip-positioner"
+            side={side}
+            align={align}
+            sideOffset={6}
+            collisionPadding={8}
+          >
             <BaseTooltip.Popup className="ow-ui-tooltip">{content}</BaseTooltip.Popup>
           </BaseTooltip.Positioner>
         </BaseTooltip.Portal>

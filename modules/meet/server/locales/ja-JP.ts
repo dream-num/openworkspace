@@ -12,14 +12,17 @@ export default {
   "meet.minutesPost.recap": "{name} のまとめ：{title}",
   "meet.minutesPost.title": "「{title}」の議事録",
   "meet.minutesPost.untitled": "{name} の会議のまとめ",
-  "meet.narration.empty": "「{fileName}」の全 {totalPages, number} {kind, select, slide {枚中 {number, number} 枚目のスライド} sheet {シート中 {number, number} 番目のシート} other {ページ中 {number, number} ページ目}}です。",
-  "meet.narration.page": "{kind, select, slide {スライド} sheet {シート} other {ページ}} {number, number}{hasTitle, select, yes {：{title}} other {}}。",
+  "meet.narration.empty":
+    "「{fileName}」の全 {totalPages, number} {kind, select, slide {枚中 {number, number} 枚目のスライド} sheet {シート中 {number, number} 番目のシート} other {ページ中 {number, number} ページ目}}です。",
+  "meet.narration.page":
+    "{kind, select, slide {スライド} sheet {シート} other {ページ}} {number, number}{hasTitle, select, yes {：{title}} other {}}。",
   "meet.notify.agentMuted": "{agent} がマイクをミュートしました（{reason}）。いつでも自分で解除できます。",
   "meet.notify.agentMutedDefault": "{agent} がマイクをミュートしました。いつでも自分で解除できます。",
   "meet.notify.followupDue": "{agent} からのリマインダー：「{title}」の期限は {due} です",
   "meet.notify.followupMuted": "{owner} さんが {agent} に「{title}」のリマインダー停止を依頼しました",
   "meet.notify.followupOverdue": "{agent}：「{title}」（担当：{owner}）は期限の {due} を過ぎています",
   "meet.notify.minutesReview": "「{title}」の議事録ができました。投稿前に確認してください",
-  "meet.notify.waitingGuest": "{name} さんが会議への参加を待っています。{agent} からの入室リクエストを確認してください。",
-  "meet.speech.introduction": "私は{owner}のAIアシスタント、{name}です。"
+  "meet.notify.waitingGuest":
+    "{name} さんが会議への参加を待っています。{agent} からの入室リクエストを確認してください。",
+  "meet.speech.introduction": "私は{owner}のAIアシスタント、{name}です。",
 };

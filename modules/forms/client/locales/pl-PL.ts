@@ -114,7 +114,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Nagłówek formularza",
   "forms.header.hint": "Ten obraz pojawi się nad tytułem i na miniaturach formularza.",
-  "forms.header.external": "Nagłówek używa obrazu zewnętrznego. Wybierz „Więcej opcji → Z adresu URL”, aby skopiować go do miniatur.",
+  "forms.header.external":
+    "Nagłówek używa obrazu zewnętrznego. Wybierz „Więcej opcji → Z adresu URL”, aby skopiować go do miniatur.",
   "forms.header.crop": "Formularz zapisuje cały obraz. Wykadruj go tutaj lub zmień kadr później.",
   "forms.header.respondent": "W formularzu",
   "forms.header.thumbnail": "Miniatura",
@@ -198,14 +199,16 @@ export default {
   "forms.builder.changeArt": "Zmień nagłówek",
   "forms.builder.chooseArt": "Dodaj nagłówek",
   "forms.builder.removeArt": "Usuń nagłówek",
-  "forms.gallery.summary": "{category} · {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}",
+  "forms.gallery.summary":
+    "{category} · {count, plural, one {# pytanie} few {# pytania} many {# pytań} other {# pytania}}",
   "forms.home.aiDraftButton": "Utwórz szkic z AI",
   "forms.home.aiPromptPlaceholder": "Opisz formularz…",
   "forms.home.blankForm": "Pusty formularz",
   "forms.home.blankSubtitle": "Zacznij od zera",
   "forms.home.emptyList": "Nie ma jeszcze formularzy. Wybierz powyżej pusty formularz lub szablon.",
   "forms.home.recentForms": "Ostatnie formularze",
-  "forms.home.responseCount": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+  "forms.home.responseCount":
+    "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
   "forms.home.searchPlaceholder": "Szukaj formularzy",
   "forms.home.startNew": "Utwórz nowy formularz",
   "forms.home.untitledTitle": "Formularz bez tytułu",
@@ -222,7 +225,8 @@ export default {
   "forms.publish.audienceLabel": "Kto może odpowiadać",
   "forms.publish.closeForm": "Zamknij formularz",
   "forms.publish.closedNotice": "Zamknięto formularz i zablokowano zapisy odpowiedzi.",
-  "forms.publish.collaboratorsHint": "Współpracownicy mogą edytować pytania i wyświetlać odpowiedzi zgodnie z uprawnieniami na Dysku.",
+  "forms.publish.collaboratorsHint":
+    "Współpracownicy mogą edytować pytania i wyświetlać odpowiedzi zgodnie z uprawnieniami na Dysku.",
   "forms.publish.copyLink": "Kopiuj link",
   "forms.publish.generatePrefill": "Utwórz link ze wstępnie wypełnionymi polami",
   "forms.publish.includeDescendants": "Uwzględnij podległe działy",
@@ -230,10 +234,12 @@ export default {
   "forms.publish.manageCollaborators": "Zarządzaj edytorami i czytelnikami",
   "forms.publish.prefillFailed": "Nie udało się utworzyć linku ze wstępnie wypełnionymi polami.",
   "forms.publish.prefillHeading": "Link ze wstępnie wypełnionymi polami",
-  "forms.publish.publicPolicyDisabledHint": "Zasady organizacji wyłączają linki publiczne. Administrator może je włączyć w sekcji Administracja › Aplikacje › Formularze.",
+  "forms.publish.publicPolicyDisabledHint":
+    "Zasady organizacji wyłączają linki publiczne. Administrator może je włączyć w sekcji Administracja › Aplikacje › Formularze.",
   "forms.publish.publishButton": "Opublikuj formularz",
   "forms.publish.publishedNotice": "Opublikowano formularz.",
-  "forms.publish.signInRequiredWarning": "Bieżące ustawienia lub pytania z przesyłaniem plików wymagają logowania. Dostęp publiczny zostanie odrzucony.",
+  "forms.publish.signInRequiredWarning":
+    "Bieżące ustawienia lub pytania z przesyłaniem plików wymagają logowania. Dostęp publiczny zostanie odrzucony.",
   "forms.publish.targetIdsLabel": "Identyfikatory docelowe (rozdzielone przecinkami)",
   "forms.publish.title": "Publikuj i udostępniaj",
   "forms.qtype.checkboxGrid": "Siatka pól wyboru",
@@ -269,13 +275,15 @@ export default {
   "forms.responses.acceptingLabel": "Przyjmuj odpowiedzi",
   "forms.responses.acceptingOff": "Wstrzymano przyjmowanie odpowiedzi.",
   "forms.responses.acceptingOn": "Trwa przyjmowanie odpowiedzi.",
-  "forms.responses.aiNeedsText": "Dodaj pytanie z krótką odpowiedzią lub akapitem i zbierz pisemną odpowiedź do podsumowania.",
+  "forms.responses.aiNeedsText":
+    "Dodaj pytanie z krótką odpowiedzią lub akapitem i zbierz pisemną odpowiedź do podsumowania.",
   "forms.responses.aiSummarize": "Podsumuj z pomocą AI",
   "forms.responses.aiSummaryHeading": "Podsumowanie odpowiedzi przez AI",
   "forms.responses.anonymousRespondent": "Anonimowy respondent",
   "forms.responses.answeredCount": "Liczba odpowiedzi: {count}",
   "forms.responses.avgScore": "Średni wynik: {score}",
-  "forms.responses.countHeading": "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
+  "forms.responses.countHeading":
+    "{count, plural, one {# odpowiedź} few {# odpowiedzi} many {# odpowiedzi} other {# odpowiedzi}}",
   "forms.responses.distributionChart": "Wykres rozkładu odpowiedzi",
   "forms.responses.empty": "Nie ma jeszcze odpowiedzi.",
   "forms.responses.gridRowHeader": "Wiersz",
@@ -290,14 +298,16 @@ export default {
   "forms.responses.recordLocked": "Rekord zablokowany",
   "forms.responses.recordLockedDeleteHint": "Nie można usuwać zablokowanych odpowiedzi.",
   "forms.responses.sheetLinked": "Liczba odpowiedzi zsynchronizowanych z połączonym arkuszem: {count}.",
-  "forms.responses.smartTableOneWayHint": "Nowe odpowiedzi są automatycznie synchronizowane z połączoną inteligentną tabelą. Zmiany w samej tabeli nie wpływają na oryginalny rejestr przesłanych odpowiedzi tutaj.",
+  "forms.responses.smartTableOneWayHint":
+    "Nowe odpowiedzi są automatycznie synchronizowane z połączoną inteligentną tabelą. Zmiany w samej tabeli nie wpływają na oryginalny rejestr przesłanych odpowiedzi tutaj.",
   "forms.responses.statAvg": "Średnia: {value}",
   "forms.responses.statMax": "Maks.: {value}",
   "forms.responses.statMin": "Min.: {value}",
   "forms.responses.tabIndividual": "Pojedyncze",
   "forms.responses.tabQuestion": "Pytanie",
   "forms.responses.tabSummary": "Podsumowanie",
-  "forms.runner.anonymousBanner": "Anonimowy formularz wewnętrzny. Weryfikujemy Twoją tożsamość, aby ograniczyć liczbę odpowiedzi do jednej na osobę. Nigdy nie ujawniamy jej czytającym odpowiedzi.",
+  "forms.runner.anonymousBanner":
+    "Anonimowy formularz wewnętrzny. Weryfikujemy Twoją tożsamość, aby ograniczyć liczbę odpowiedzi do jednej na osobę. Nigdy nie ujawniamy jej czytającym odpowiedzi.",
   "forms.runner.challengeAnswerLabel": "Odpowiedź weryfikacyjna",
   "forms.runner.challengeFailed": "Nie udało się wczytać pytania weryfikacyjnego.",
   "forms.runner.challengeHeading": "Wymagana szybka weryfikacja",
@@ -321,7 +331,8 @@ export default {
   "forms.runner.uploadLimitSize": "Do {size} MB na plik",
   "forms.runner.uploadLimitTypes": "Dozwolone typy: {types}",
   "forms.runner.uploadTooLarge": "Plik „{name}” przekracza limit {size} MB.",
-  "forms.runner.uploadTooMany": "Możesz przesłać maksymalnie {count, plural, one {# plik} few {# pliki} other {# plików}}.",
+  "forms.runner.uploadTooMany":
+    "Możesz przesłać maksymalnie {count, plural, one {# plik} few {# pliki} other {# plików}}.",
   "forms.runner.uploadWrongType": "Typ pliku „{name}” nie jest dozwolony.",
   "forms.runner.uploading": "Przesyłanie…",
   "forms.runner.yourEmail": "Twój adres e-mail",
@@ -449,5 +460,5 @@ export default {
   "forms.share.manager": "Zarządzanie dostępem do tabeli",
   "forms.share.commenter": "Komentowanie tabeli",
   "forms.share.viewerHint": "Odczyt całej powiązanej tabeli wraz ze wszystkimi odpowiedziami.",
-  "forms.share.editorHint": "Edytowanie pytań i powiązanej tabeli wraz z odpowiedziami."
+  "forms.share.editorHint": "Edytowanie pytań i powiązanej tabeli wraz z odpowiedziami.",
 };

@@ -52,7 +52,11 @@ export const formEvents = {
       required: ["formId", "audienceKind"],
       properties: {
         formId: { ...idProp, description: "Form identifier." },
-        audienceKind: { type: "string", description: "Configured respondent audience kind (organization, users, groups, org_roles, departments, public)." },
+        audienceKind: {
+          type: "string",
+          description:
+            "Configured respondent audience kind (organization, users, groups, org_roles, departments, public).",
+        },
         requiresSignIn: { type: "boolean", description: "Whether mandatory sign-in rules apply to respondents." },
       },
     },
@@ -100,7 +104,10 @@ export const formEvents = {
         baseFileId: { ...idProp, description: "Bound smart table file identifier." },
         baseRecordId: { ...idProp, description: "Record identifier written into the bound smart table." },
         anonymous: { type: "boolean", description: "True when submitted under anonymous internal or public mode." },
-        gradeStatus: { type: "string", description: "Initial quiz grading status (none, pending_review, auto_graded, released)." },
+        gradeStatus: {
+          type: "string",
+          description: "Initial quiz grading status (none, pending_review, auto_graded, released).",
+        },
       },
     },
   },
@@ -108,7 +115,8 @@ export const formEvents = {
     type: "forms.response.changed",
     version: 1,
     resource: FORM_RESPONSE_RESOURCE_TYPE,
-    description: "An editable form response was updated by its signed-in respondent and synced to the bound smart table.",
+    description:
+      "An editable form response was updated by its signed-in respondent and synced to the bound smart table.",
     data: {
       type: "object",
       required: ["formId", "responseId", "baseRecordId", "version"],
@@ -139,7 +147,8 @@ export const formEvents = {
     type: "forms.quiz.graded",
     version: 1,
     resource: FORM_RESPONSE_RESOURCE_TYPE,
-    description: "A quiz response was manually graded or had its grades released, locking its bound smart table record read-only.",
+    description:
+      "A quiz response was manually graded or had its grades released, locking its bound smart table record read-only.",
     data: {
       type: "object",
       required: ["formId", "responseId", "gradeStatus"],

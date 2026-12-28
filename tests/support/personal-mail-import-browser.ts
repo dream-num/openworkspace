@@ -4,7 +4,14 @@ import { checkCloudImport } from "./mail-import-browser.ts";
 
 /** Use a member's signed-in Web Mail and the same private native worker as the API qualification. */
 export async function personalMigrationPage(options: {
-  origin: string; cookie: string; source: string; target: string; engine: string; imapPort: number; privatePassword: string; screenshots?: string;
+  origin: string;
+  cookie: string;
+  source: string;
+  target: string;
+  engine: string;
+  imapPort: number;
+  privatePassword: string;
+  screenshots?: string;
   allowImport(value: boolean): Promise<unknown>;
 }) {
   const browser = await chromium.launch({ channel: "chrome" });
@@ -34,7 +41,8 @@ export async function personalMigrationPage(options: {
     await expect(dialog.getByLabel("Target mailbox")).toHaveCount(0);
     const desktop = await dialog.boundingBox();
     assert.ok(desktop && desktop.width < 1440);
-    if (options.screenshots) await page.screenshot({ path: options.screenshots + "/personal-import-" + options.engine + "-desktop.png" });
+    if (options.screenshots)
+      await page.screenshot({ path: options.screenshots + "/personal-import-" + options.engine + "-desktop.png" });
     await page.setViewportSize({ width: 390, height: 844 });
     await checkCloudImport(dialog, true, options.target);
     await dialog.getByLabel("Old email address").fill(options.source);
@@ -55,19 +63,27 @@ export async function personalMigrationPage(options: {
     const start = job.getByRole("button", { name: "Start import" });
     await expect(start).toBeVisible();
     await expect(secret).toHaveCount(0);
-    const phone = await dialog.boundingBox(), action = await start.boundingBox();
+    const phone = await dialog.boundingBox(),
+      action = await start.boundingBox();
     assert.ok(phone && action && phone.x >= 0 && phone.x + phone.width <= 390 && action.x + action.width <= 390);
     await start.click();
     await expect(job).toContainText("Completed", { timeout: 35_000 });
     await expect(job.getByRole("table")).toBeVisible();
-    await job.getByRole("heading").evaluate(element => element.scrollIntoView({ block: "start" }));
+    await job.getByRole("heading").evaluate((element) => element.scrollIntoView({ block: "start" }));
     await expect(dialog.getByRole("button", { name: "Dismiss" })).toBeInViewport();
-    if (options.screenshots) await page.screenshot({ path: options.screenshots + "/personal-import-" + options.engine + "-phone.png" });
+    if (options.screenshots)
+      await page.screenshot({ path: options.screenshots + "/personal-import-" + options.engine + "-phone.png" });
     await job.getByRole("button", { name: "End import" }).click();
     await job.getByRole("button", { name: "Erase working copy and end" }).click();
     await expect(job).toContainText("Ended", { timeout: 30_000 });
     await page.keyboard.press("Escape");
     await expect(settings).toBeFocused();
-    console.log("Personal mail import (CSS px)", options.engine, { desktop: desktop.width, phone: phone.width, start: [action.width, action.height] });
-  } finally { await browser.close(); }
+    console.log("Personal mail import (CSS px)", options.engine, {
+      desktop: desktop.width,
+      phone: phone.width,
+      start: [action.width, action.height],
+    });
+  } finally {
+    await browser.close();
+  }
 }

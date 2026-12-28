@@ -35,9 +35,11 @@ export default {
   "workspace.prose.expand": "Expand editor",
   "workspace.prose.collapse": "Return to form",
   ...actions,
-  "workspace.learning.notice": "Open Workspace records structure-only AI usage signals (capability IDs, ontology object types, acceptance/edit/rejection outcomes, and timings) by default to help improve your organization's workflows. No prompts, drafts, edits, or document contents are captured unless an administrator enables content capture for your department and app. You can opt out or request erasure at any time.",
+  "workspace.learning.notice":
+    "Open Workspace records structure-only AI usage signals (capability IDs, ontology object types, acceptance/edit/rejection outcomes, and timings) by default to help improve your organization's workflows. No prompts, drafts, edits, or document contents are captured unless an administrator enables content capture for your department and app. You can opt out or request erasure at any time.",
   "workspace.learning.eraseTitle": "Erase learning data?",
-  "workspace.learning.eraseBody": "This immediately deletes your raw learning records and excludes them from future datasets. You can’t undo this action.",
+  "workspace.learning.eraseBody":
+    "This immediately deletes your raw learning records and excludes them from future datasets. You can’t undo this action.",
   "workspace.learning.erase": "Erase data",
   "workspace.date.choose": "Choose date",
   "workspace.time.choose": "Choose time",
@@ -216,9 +218,11 @@ export default {
   "workspace.attention.document.cellsRemoved": "{count, plural, one {# cell removed} other {# cells removed}}",
   "workspace.attention.document.formulasChanged": "{count, plural, one {# formula changed} other {# formulas changed}}",
   "workspace.attention.document.tablesDeleted": "{count, plural, one {# table removed} other {# tables removed}}",
-  "workspace.attention.document.paragraphsRemoved": "{count, plural, one {# paragraph removed} other {# paragraphs removed}}",
+  "workspace.attention.document.paragraphsRemoved":
+    "{count, plural, one {# paragraph removed} other {# paragraphs removed}}",
   "workspace.attention.document.paragraphsAdded": "{count, plural, one {# paragraph added} other {# paragraphs added}}",
-  "workspace.attention.document.paragraphsChanged": "{count, plural, one {# paragraph changed} other {# paragraphs changed}}",
+  "workspace.attention.document.paragraphsChanged":
+    "{count, plural, one {# paragraph changed} other {# paragraphs changed}}",
   "workspace.attention.document.slidesRemoved": "{count, plural, one {# slide removed} other {# slides removed}}",
   "workspace.attention.document.slidesAdded": "{count, plural, one {# slide added} other {# slides added}}",
   "workspace.attention.document.slidesChanged": "{count, plural, one {# slide changed} other {# slides changed}}",
@@ -251,7 +255,8 @@ export default {
   "workspace.attention.defaultText.noUndoConfirmed": "Cannot be undone once confirmed.",
   "workspace.attention.defaultText.undoDocument": "Confirmed document changes can be undone in one step.",
   "workspace.attention.defaultText.reopenDecision": "Decided decisions can be reopened if conditions change.",
-  "workspace.attention.defaultText.expiredDraft": "Expired drafts cannot be restored; ask the agent to generate a fresh draft if needed.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Expired drafts cannot be restored; ask the agent to generate a fresh draft if needed.",
   "workspace.attention.factType.request": "Request",
   "workspace.attention.factType.document": "Document",
   "workspace.attention.trigger.person": "Person",
@@ -344,7 +349,8 @@ export default {
   "workspace.editor.otherPeople": "Other people in this file",
   "workspace.firstDay.findColleague": "Find a colleague",
   "workspace.firstDay.guide": "Getting started with Open Workspace",
-  "workspace.firstDay.guideText": "Your files live in Drive. Open a file to work on it, or use Share to invite someone to that file. Open Agent to review its proposals. You decide which ones it carries out.",
+  "workspace.firstDay.guideText":
+    "Your files live in Drive. Open a file to work on it, or use Share to invite someone to that file. Open Agent to review its proposals. You decide which ones it carries out.",
   "workspace.firstDay.unavailable": "This link is unavailable in your workspace.",
   "workspace.editorActions": "More actions",
   "workspace.embedConflict": "The file has changed. Reload to open the latest version.",
@@ -387,18 +393,22 @@ export default {
   "workspace.voice.reviewed": "Transcript ready to review",
   "workspace.voice.limit": "Voice input reached its time limit. Review the transcript before sending.",
   "workspace.voice.cancelled": "Voice input cancelled",
-  "workspace.voice.permission": "Microphone access was denied. Allow the microphone in this site's browser settings, then try again.",
+  "workspace.voice.permission":
+    "Microphone access was denied. Allow the microphone in this site's browser settings, then try again.",
   "workspace.voice.microphone": "No microphone is available. Connect one and try again.",
   "workspace.voice.interrupted": "The microphone stopped. Recognized words are available for review.",
   "workspace.voice.connection": "The connection was lost. Recognized words are available for review.",
   "workspace.voice.unavailable": "Voice input is unavailable.",
-  "workspace.voice.deviceFailed": "This browser could not recognize speech on this device. Recognized words are available for review.",
-  "workspace.voice.packNeeded": "Speech recognition for {language} is not on this device yet. Download it in the voice input settings.",
+  "workspace.voice.deviceFailed":
+    "This browser could not recognize speech on this device. Recognized words are available for review.",
+  "workspace.voice.packNeeded":
+    "Speech recognition for {language} is not on this device yet. Download it in the voice input settings.",
   "workspace.voice.install": "Download speech recognition for {language}",
   "workspace.voice.installing": "Downloading speech recognition for {language}",
   "workspace.voice.installFailed": "The download did not finish. Try again.",
   "workspace.accessRemoved": "You no longer have access to this file",
-  "workspace.accessRemovedHint": "Its owner or a manager changed who can open it. Ask them for access to keep working on it.",
+  "workspace.accessRemovedHint":
+    "Its owner or a manager changed who can open it. Ask them for access to keep working on it.",
   "workspace.localUser": "Local user",
   "workspace.account": "Account",
   "workspace.actionsForName": "Actions for {name}",
@@ -444,7 +454,8 @@ export default {
   "workspace.pauseDurationHours": "{count, plural, one {# hour} other {# hours}}",
   "workspace.doNotDisturb": "Do not disturb",
   "workspace.doNotDisturbOn": "Do not disturb is on",
-  "workspace.quiet.hint": "Pause workspace pop-ups and push notifications. Messages stay available and your assistant keeps working.",
+  "workspace.quiet.hint":
+    "Pause workspace pop-ups and push notifications. Messages stay available and your assistant keeps working.",
   "workspace.quiet.minutesLeft": "About {minutes} min left",
   "workspace.quiet.hoursLeft": "About {hours} hr left",
   "workspace.quiet.hoursMinutesLeft": "About {hours} hr {minutes} min left",
@@ -506,7 +517,8 @@ export default {
   "workspace.clearSearch": "Clear search",
   "workspace.close": "Close",
   "workspace.commentOnly": "Comment only",
-  "workspace.commentOnlyMeans": "You can view and comment on this file but not change it. Ask the owner for edit access.",
+  "workspace.commentOnlyMeans":
+    "You can view and comment on this file but not change it. Ask the owner for edit access.",
   "workspace.comments": "Comments",
   "workspace.connectADevice": "Connect a device",
   "workspace.connecting": "Trying to connect…",
@@ -519,9 +531,11 @@ export default {
   "workspace.consentDone": "You're signed in",
   "workspace.consentIn": "In {name}",
   "workspace.consentOrganization": "Organization",
-  "workspace.consentOrganizationOnly": "{app} will work in {organization} only. To use it in another of your organizations, allow it there as well.",
+  "workspace.consentOrganizationOnly":
+    "{app} will work in {organization} only. To use it in another of your organizations, allow it there as well.",
   "workspace.grantDuration": "Duration",
-  "workspace.grantNotice": "This app can only do what you select below, within your own permissions. You can remove access to each item later in your account.",
+  "workspace.grantNotice":
+    "This app can only do what you select below, within your own permissions. You can remove access to each item later in your account.",
   "workspace.grantSelect": "Select what {app} can access",
   "workspace.grantSelectAll": "Select all",
   "workspace.grantDetails": "See access details",
@@ -540,8 +554,10 @@ export default {
   "workspace.grantAllowOnce": "Allow {action} once",
   "workspace.grantAllowDays": "Allow {action} for {count, plural, one {# day} other {# days}}",
   "workspace.grantAllowUntilRevoked": "Allow {action} until revoked",
-  "workspace.grantEverything": "Let {app} do everything the permissions above cover, on everything you can reach in {organization}",
-  "workspace.grantEverythingWarning": "This is wide. {app} named nothing in particular, so it would not ask again: it could read, change, send and delete whatever those permissions cover, in every app, for as long as this lasts. Untick it to connect {app} with no access; it then has to ask you for each thing it needs.",
+  "workspace.grantEverything":
+    "Let {app} do everything the permissions above cover, on everything you can reach in {organization}",
+  "workspace.grantEverythingWarning":
+    "This is wide. {app} named nothing in particular, so it would not ask again: it could read, change, send and delete whatever those permissions cover, in every app, for as long as this lasts. Untick it to connect {app} with no access; it then has to ask you for each thing it needs.",
   "workspace.grantEverythingAction": "everything these permissions cover",
   "workspace.grantConnectOnly": "Connect with no access",
   "workspace.grantAct.reach": "{form, select, allow {browsing} other {Browse}} {resource}",
@@ -556,35 +572,48 @@ export default {
   "workspace.grantAct.delete": "{form, select, allow {permanently deleting} other {Permanently delete}} {resource}",
   "workspace.grantAct.import": "{form, select, allow {importing into} other {Import into}} {resource}",
   "workspace.grantAct.export": "{form, select, allow {exporting} other {Export}} {resource}",
-  "workspace.grantAct.bulk_export": "{form, select, allow {exporting in bulk from} other {Export in bulk from}} {resource}",
-  "workspace.grantAct.bulk_edit": "{form, select, allow {making bulk changes to} other {Make bulk changes to}} {resource}",
+  "workspace.grantAct.bulk_export":
+    "{form, select, allow {exporting in bulk from} other {Export in bulk from}} {resource}",
+  "workspace.grantAct.bulk_edit":
+    "{form, select, allow {making bulk changes to} other {Make bulk changes to}} {resource}",
   "workspace.grantAct.share": "{form, select, allow {sharing} other {Share}} {resource}",
   "workspace.grantAct.revoke": "{form, select, allow {revoking} other {Revoke}} {resource}",
-  "workspace.grantAct.narrow": "{form, select, allow {limiting the access granted by} other {Limit the access granted by}} {resource}",
+  "workspace.grantAct.narrow":
+    "{form, select, allow {limiting the access granted by} other {Limit the access granted by}} {resource}",
   "workspace.grantAct.manage_access": "{form, select, allow {managing access to} other {Manage access to}} {resource}",
-  "workspace.grantAct.transfer_ownership": "{form, select, allow {transferring ownership of} other {Transfer ownership of}} {resource}",
+  "workspace.grantAct.transfer_ownership":
+    "{form, select, allow {transferring ownership of} other {Transfer ownership of}} {resource}",
   "workspace.grantAct.add_member": "{form, select, allow {adding members to} other {Add members to}} {resource}",
-  "workspace.grantAct.remove_member": "{form, select, allow {removing members from} other {Remove members from}} {resource}",
-  "workspace.grantAct.change_role": "{form, select, allow {changing member roles in} other {Change member roles in}} {resource}",
+  "workspace.grantAct.remove_member":
+    "{form, select, allow {removing members from} other {Remove members from}} {resource}",
+  "workspace.grantAct.change_role":
+    "{form, select, allow {changing member roles in} other {Change member roles in}} {resource}",
   "workspace.grantAct.write_worktree": "{form, select, allow {saving changes to} other {Save changes to}} {resource}",
-  "workspace.grantAct.merge_worktree": "{form, select, allow {merging changes from} other {Merge changes from}} {resource}",
+  "workspace.grantAct.merge_worktree":
+    "{form, select, allow {merging changes from} other {Merge changes from}} {resource}",
   "workspace.grantAct.write_draft": "{form, select, allow {writing a draft in} other {Write a draft in}} {resource}",
   "workspace.grantAct.preview": "{form, select, allow {previewing} other {Preview}} {resource}",
   "workspace.grantAct.publish": "{form, select, allow {publishing} other {Publish}} {resource}",
   "workspace.grantAct.unpublish": "{form, select, allow {unpublishing} other {Unpublish}} {resource}",
   "workspace.grantAct.send_as": "{form, select, allow {sending mail as} other {Send mail as}} {resource}",
   "workspace.grantAct.forward": "{form, select, allow {forwarding} other {Forward}} {resource}",
-  "workspace.grantAct.read_freebusy": "{form, select, allow {seeing busy times on} other {See busy times on}} {resource}",
+  "workspace.grantAct.read_freebusy":
+    "{form, select, allow {seeing busy times on} other {See busy times on}} {resource}",
   "workspace.grantAct.add_guest": "{form, select, allow {adding guests to} other {Add guests to}} {resource}",
-  "workspace.grantAct.remove_guest": "{form, select, allow {removing guests from} other {Remove guests from}} {resource}",
-  "workspace.grantAct.send_invitation": "{form, select, allow {sending invitations for} other {Send invitations for}} {resource}",
-  "workspace.grantAct.cancel_invitation": "{form, select, allow {canceling invitations for} other {Cancel invitations for}} {resource}",
+  "workspace.grantAct.remove_guest":
+    "{form, select, allow {removing guests from} other {Remove guests from}} {resource}",
+  "workspace.grantAct.send_invitation":
+    "{form, select, allow {sending invitations for} other {Send invitations for}} {resource}",
+  "workspace.grantAct.cancel_invitation":
+    "{form, select, allow {canceling invitations for} other {Cancel invitations for}} {resource}",
   "workspace.grantAct.respond": "{form, select, allow {responding to} other {Respond to}} {resource}",
   "workspace.grantAct.post": "{form, select, allow {posting to} other {Post to}} {resource}",
   "workspace.grantAct.reply": "{form, select, allow {replying in} other {Reply in}} {resource}",
   "workspace.grantAct.react": "{form, select, allow {changing reactions to} other {Change reactions to}} {resource}",
-  "workspace.grantAct.mark_read": "{form, select, allow {changing the read status of} other {Change the read status of}} {resource}",
-  "workspace.grantAct.follow": "{form, select, allow {changing subscriptions to} other {Change subscriptions to}} {resource}",
+  "workspace.grantAct.mark_read":
+    "{form, select, allow {changing the read status of} other {Change the read status of}} {resource}",
+  "workspace.grantAct.follow":
+    "{form, select, allow {changing subscriptions to} other {Change subscriptions to}} {resource}",
   "workspace.grantAct.join": "{form, select, allow {joining} other {Join}} {resource}",
   "workspace.grantAct.leave": "{form, select, allow {leaving} other {Leave}} {resource}",
   "workspace.grantAct.participate": "{form, select, allow {participating in} other {Participate in}} {resource}",
@@ -599,27 +628,38 @@ export default {
   "workspace.grantAct.resume": "{form, select, allow {resuming} other {Resume}} {resource}",
   "workspace.grantAct.cancel": "{form, select, allow {canceling} other {Cancel}} {resource}",
   "workspace.grantAct.use_connection": "{form, select, allow {using} other {Use}} {resource}",
-  "workspace.grantAct.send_external": "{form, select, allow {sending data outside the workspace through} other {Send data outside the workspace through}} {resource}",
+  "workspace.grantAct.send_external":
+    "{form, select, allow {sending data outside the workspace through} other {Send data outside the workspace through}} {resource}",
   "workspace.grantAct.call_paid": "{form, select, allow {using {resource} for a fee} other {Use {resource} for a fee}}",
   "workspace.grantAct.connect": "{form, select, allow {connecting} other {Connect}} {resource}",
   "workspace.grantAct.disconnect": "{form, select, allow {disconnecting} other {Disconnect}} {resource}",
-  "workspace.grantAct.test_connection": "{form, select, allow {testing the connection to} other {Test the connection to}} {resource}",
-  "workspace.grantAct.verify_domain": "{form, select, allow {verifying ownership of} other {Verify ownership of}} {resource}",
-  "workspace.grantAct.issue_recovery_link": "{form, select, allow {issuing a recovery link for} other {Issue a recovery link for}} {resource}",
-  "workspace.grantAct.rotate": "{form, select, allow {replacing the credentials for} other {Replace the credentials for}} {resource}",
+  "workspace.grantAct.test_connection":
+    "{form, select, allow {testing the connection to} other {Test the connection to}} {resource}",
+  "workspace.grantAct.verify_domain":
+    "{form, select, allow {verifying ownership of} other {Verify ownership of}} {resource}",
+  "workspace.grantAct.issue_recovery_link":
+    "{form, select, allow {issuing a recovery link for} other {Issue a recovery link for}} {resource}",
+  "workspace.grantAct.rotate":
+    "{form, select, allow {replacing the credentials for} other {Replace the credentials for}} {resource}",
   "workspace.grantAct.approve": "{form, select, allow {approving} other {Approve}} {resource}",
   "workspace.grantAct.decline": "{form, select, allow {declining} other {Decline}} {resource}",
-  "workspace.grantAct.set_policy": "{form, select, allow {setting the policy for} other {Set the policy for}} {resource}",
-  "workspace.grantAct.set_budget": "{form, select, allow {setting the budget for} other {Set the budget for}} {resource}",
-  "workspace.grantAct.notify": "{form, select, allow {sending a notification for} other {Send a notification for}} {resource}",
+  "workspace.grantAct.set_policy":
+    "{form, select, allow {setting the policy for} other {Set the policy for}} {resource}",
+  "workspace.grantAct.set_budget":
+    "{form, select, allow {setting the budget for} other {Set the budget for}} {resource}",
+  "workspace.grantAct.notify":
+    "{form, select, allow {sending a notification for} other {Send a notification for}} {resource}",
   "workspace.grantAct.translate": "{form, select, allow {translating} other {Translate}} {resource}",
   "workspace.grantAct.undo": "{form, select, allow {undoing} other {Undo}} {resource}",
-  "workspace.grantAct.change_guests": "{form, select, allow {changing the guest list for} other {Change the guest list for}} {resource}",
-  "workspace.grantAct.spend": "{form, select, allow {spending model budget on} other {Spend model budget on}} {resource}",
+  "workspace.grantAct.change_guests":
+    "{form, select, allow {changing the guest list for} other {Change the guest list for}} {resource}",
+  "workspace.grantAct.spend":
+    "{form, select, allow {spending model budget on} other {Spend model budget on}} {resource}",
   "workspace.grantAct.speak": "{form, select, allow {speaking in} other {Speak in}} {resource}",
   "workspace.grantAct.change": "{form, select, allow {changing} other {Change}} {resource}",
   "workspace.grantAct.turn": "{form, select, allow {turning {resource} on or off} other {Turn {resource} on or off}}",
-  "workspace.grantAct.other": "{form, select, allow {performing the requested action on} other {Perform the requested action on}} {resource}",
+  "workspace.grantAct.other":
+    "{form, select, allow {performing the requested action on} other {Perform the requested action on}} {resource}",
   "workspace.grantOnce": "Once",
   "workspace.grantUntilRevoked": "Until revoked",
   "workspace.grantDays": "{count, plural, one {# day} other {# days}}",
@@ -629,7 +669,8 @@ export default {
   "workspace.consentRead": "See your files and what is in them, and your organization's directory",
   "workspace.consentTrust": "Make sure you trust {app}. You can see and remove its access in your account at any time.",
   "workspace.trustTerminal": "Trust this terminal",
-  "workspace.trustTerminalHelp": "While you trust it, {app} does without asking you what would ask you first, such as deleting for good or sending outside the workspace. What your organization forbids stays forbidden. Stop trusting it in Permissions & approvals at any time.",
+  "workspace.trustTerminalHelp":
+    "While you trust it, {app} does without asking you what would ask you first, such as deleting for good or sending outside the workspace. What your organization forbids stays forbidden. Stop trusting it in Permissions & approvals at any time.",
   "workspace.trustFor": "For",
   "workspace.trust.PT1H": "1 hour",
   "workspace.trust.PT8H": "8 hours",
@@ -643,13 +684,15 @@ export default {
   "workspace.consentOpenid": "Know who you are in {product}",
   "workspace.consentProfile": "See your name and profile picture",
   "workspace.consentSignInAgain": "{app} asks you to sign in again before it signs you in. You'll come back here.",
-  "workspace.consentSignInOnly": "{app} was added by the administrators of {organization} and signs in its members only.",
+  "workspace.consentSignInOnly":
+    "{app} was added by the administrators of {organization} and signs in its members only.",
   "workspace.consentSignInTo": "Sign in to {app}",
   "workspace.consentSigningIn": "Signing you in to {app}…",
   "workspace.consentWillShare": "{product} will share with {app}:",
   "workspace.endSessionFailed": "You could not be signed out. Try again.",
   "workspace.endSessionLead": "An app you signed in to asked to sign you out of {product} too.",
-  "workspace.endSessionNote": "Signing out here ends your {product} session in this browser. Other apps you signed in to keep their own.",
+  "workspace.endSessionNote":
+    "Signing out here ends your {product} session in this browser. Other apps you signed in to keep their own.",
   "workspace.endSessionSignOut": "Sign out",
   "workspace.endSessionStay": "Stay signed in",
   "workspace.endSessionTitle": "Sign out of {product}?",
@@ -687,8 +730,10 @@ export default {
   "workspace.fileName": "File name",
   "workspace.fileUnavailable": "File unavailable",
   "workspace.fileWillBeDeleted": "{name} will be deleted forever and you won't be able to restore it.",
-  "workspace.filesOwnedByOtherPeopleAppear": "Files owned by other people appear here once the workspace is connected to a server.",
-  "workspace.folderWillBeDeleted": "{name} and everything in it will be deleted forever and you won't be able to restore it.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "Files owned by other people appear here once the workspace is connected to a server.",
+  "workspace.folderWillBeDeleted":
+    "{name} and everything in it will be deleted forever and you won't be able to restore it.",
   "workspace.gridView": "Grid view",
   "workspace.helpFeedback": "Help & Feedback",
   "workspace.hideAllTemplates": "Hide all templates",
@@ -704,7 +749,8 @@ export default {
   "workspace.importing": "Importing…",
   "workspace.invitationTo": "Invitation to {name}",
   "workspace.invitedBy": "{name} invited you to join {organization}.",
-  "workspace.itemsWillBeDeleted": "{count, plural, one {# item will be deleted forever and you won't be able to restore it.} other {# items will be deleted forever and you won't be able to restore them.}}",
+  "workspace.itemsWillBeDeleted":
+    "{count, plural, one {# item will be deleted forever and you won't be able to restore it.} other {# items will be deleted forever and you won't be able to restore them.}}",
   "workspace.join": "Join",
   "workspace.kind.folder.label": "Folder",
   "workspace.kind.folder.plural": "Folders",
@@ -753,7 +799,8 @@ export default {
   "workspace.noKindsYet": "No {lowerNoun} yet",
   "workspace.noMatchingKinds": "No matching {lowerNoun}",
   "workspace.noOrganization": "You're not in an organization yet",
-  "workspace.noOrganizationLead": "You signed in, and no organization in this workspace has you as a member. Ask an administrator to invite the address you signed in with.",
+  "workspace.noOrganizationLead":
+    "You signed in, and no organization in this workspace has you as a member. Ask an administrator to invite the address you signed in with.",
   "workspace.notSupportedByTheInstalledEditor": "Not supported by the installed editor yet",
   "workspace.oK": "OK",
   "workspace.offline": "Offline",
@@ -774,10 +821,12 @@ export default {
   "workspace.place.local.saved": "Saved locally",
   "workspace.place.server.kept": "Kept by the server",
   "workspace.place.server.name": "Workspace server",
-  "workspace.place.server.note": "Files in this workspace are kept by the workspace server and open in any browser that reaches it.",
+  "workspace.place.server.note":
+    "Files in this workspace are kept by the workspace server and open in any browser that reaches it.",
   "workspace.place.server.saved": "Saved to Drive",
   "workspace.planned.notYet": "Not available yet",
-  "workspace.planned.note": "Its place in the workspace is ready, and it is not built yet. Nothing here keeps any data.",
+  "workspace.planned.note":
+    "Its place in the workspace is ready, and it is not built yet. Nothing here keeps any data.",
   "workspace.planned.title": "{app} is coming",
   "workspace.productHome": "{name} home",
   "workspace.productMenu": "{name} menu",
@@ -786,7 +835,8 @@ export default {
   "workspace.removeStar": "Remove star",
   "workspace.rename": "Rename",
   "workspace.retrySave": "Retry save",
-  "workspace.coversUnconfigured": "File icons are shown. A deployment administrator can connect the optional cover service.",
+  "workspace.coversUnconfigured":
+    "File icons are shown. A deployment administrator can connect the optional cover service.",
   "workspace.coversUnavailable": "The cover service is unavailable. File icons are shown until it returns.",
   "workspace.runPnpmBuildRenderOnceAnd": "The cover service needs its render page. Build it with pnpm build:render.",
   "workspace.saving": "Saving…",
@@ -827,7 +877,8 @@ export default {
   "workspace.public.enabled": "Active",
   "workspace.public.stopped": "Inactive",
   "workspace.public.title": "Public link · Read only",
-  "workspace.public.explain": "Anyone with the link can read the visible text without signing in. Saving a new revision invalidates the link. Copy it before closing.",
+  "workspace.public.explain":
+    "Anyone with the link can read the visible text without signing in. Saving a new revision invalidates the link. Copy it before closing.",
   "workspace.public.disabled": "Your organization has disabled public links.",
   "workspace.public.active": "Expires {date}",
   "workspace.public.inactive": "Inactive · {date}",
@@ -843,8 +894,10 @@ export default {
   "workspace.public.warning": "Replacing the link immediately invalidates the previous one.",
   "workspace.public.failed": "Check file access, visible text, password and expiry.",
   "workspace.share.generalAccess": "General access",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name} ({email}) is not a workspace member, and {domain} is not in your organization's trusted partner domains. Add {domain} in Admin › Security › Trusted domains before inviting them as a guest.",
-  "workspace.share.inviteAsGuestFirst": "Invite as guest first: {name} ({email}) is not yet a member of this workspace. Invite them as a guest (subject to your organization's Trusted domains policy) before sharing this file.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name} ({email}) is not a workspace member, and {domain} is not in your organization's trusted partner domains. Add {domain} in Admin › Security › Trusted domains before inviting them as a guest.",
+  "workspace.share.inviteAsGuestFirst":
+    "Invite as guest first: {name} ({email}) is not yet a member of this workspace. Invite them as a guest (subject to your organization's Trusted domains policy) before sharing this file.",
   "workspace.share.limitedByDrive": "Limited by the shared drive",
   "workspace.share.limitedByFolder": "Limited by “{name}”",
   "workspace.share.limitedByPolicy": "Limited by your organization's policy",
@@ -857,7 +910,8 @@ export default {
   "workspace.share.onlyPeopleWithAccess": "Only people with access can open with the link",
   "workspace.share.owner": "Owner",
   "workspace.share.peopleWithAccess": "People with access",
-  "workspace.share.projectAccessRemains": "People with access through the shared drive keep it when you remove direct access here.",
+  "workspace.share.projectAccessRemains":
+    "People with access through the shared drive keep it when you remove direct access here.",
   "workspace.share.removeAccess": "Remove access",
   "workspace.share.removeDirectAccess": "Remove direct access",
   "workspace.share.removeName": "Remove {name}",
@@ -875,8 +929,10 @@ export default {
   "workspace.share.parts": "Manage protected parts",
   "workspace.share.ask": "Ask Copilot about access",
   "workspace.share.help": "About permissions",
-  "workspace.share.helpText": "Editors and above includes editors and managers. Copying content covers selected text or cells. Downloading, exporting, printing and making a copy apply to the whole file. Inviting people does not grant control over these settings.",
-  "workspace.share.askPrompt": "@sharing-permissions Check access to this file. Who can copy content, download the file or invite people? Explain any restrictions. Only suggest changes. Do not change access or send anything.",
+  "workspace.share.helpText":
+    "Editors and above includes editors and managers. Copying content covers selected text or cells. Downloading, exporting, printing and making a copy apply to the whole file. Inviting people does not grant control over these settings.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Check access to this file. Who can copy content, download the file or invite people? Explain any restrictions. Only suggest changes. Do not change access or send anything.",
   "workspace.share.collaboration": "Sharing and visibility",
   "workspace.share.settingsHint": "Choose the minimum role for each action. Changes take effect immediately.",
   "workspace.share.setting.collaborators_invite": "Who can invite others",
@@ -917,16 +973,21 @@ export default {
   "workspace.sort.title": "Title",
   "workspace.sortOptions": "Sort options",
   "workspace.startANewKind": "Start a new {lowerNoun}",
-  "workspace.startTheWorkspaceServerPnpmServe": "Start the workspace server (pnpm serve) to see covers drawn from each file's content.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Start the workspace server (pnpm serve) to see covers drawn from each file's content.",
   "workspace.switchOrganization": "Switch organization",
   "workspace.templateGallery": "Template gallery",
   "workspace.theAppThatOpensThisFile": "The app that opens this file is not installed",
-  "workspace.theFileCouldNotBeExported": "The file could not be exported. Check that the workspace server is running and has export quota left.",
-  "workspace.theFileCouldNotBeImported": "The file could not be imported. Check its format and that the workspace server is running.",
-  "workspace.theWorkspaceServerDrawsAFiles": "The workspace server draws a file's cover from its saved content after the file is edited and closed.",
+  "workspace.theFileCouldNotBeExported":
+    "The file could not be exported. Check that the workspace server is running and has export quota left.",
+  "workspace.theFileCouldNotBeImported":
+    "The file could not be imported. Check its format and that the workspace server is running.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "The workspace server draws a file's cover from its saved content after the file is edited and closed.",
   "workspace.theWorkspaceServerNeedsChromeChromium": "The cover service needs Chrome or Chromium to draw file covers.",
   "workspace.thisActionIsUnavailableForThe": "This action is unavailable for the current selection.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "This workspace has no accounts: everyone who opens it works as the same person.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "This workspace has no accounts: everyone who opens it works as the same person.",
   "workspace.thisWorkspaceHasNoWayOf": "This workspace has no way of signing in set up.",
   "workspace.toContinueToOpenWorkspace": "to continue to {product}",
   "workspace.panelLoading": "Opening panel…",
@@ -958,15 +1019,18 @@ export default {
   "workspace.viewOnlyMeans": "You can view this file but not change it. Ask the owner for edit access.",
   "workspace.waitingInvitations": "Invitations waiting for you",
   "workspace.whereFilesAreSaved": "Where files are saved",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Word, Excel and PowerPoint files become editor files when they are uploaded. Otherwise they are kept as they are and can be opened with an editor later.",
-  "workspace.yourBrowserBlockedAccessToThe": "Your browser blocked access to the clipboard. Use the keyboard shortcuts to cut, copy and paste.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Word, Excel and PowerPoint files become editor files when they are uploaded. Otherwise they are kept as they are and can be opened with an editor later.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "Your browser blocked access to the clipboard. Use the keyboard shortcuts to cut, copy and paste.",
   "workspace.account.passkeyCancelled": "The passkey wasn't used. Try again, or use your password.",
   "workspace.account.wrong": "Wrong password. Try again or click Forgot password to reset it.",
   "workspace.account.slowDown": "Too many attempts. Wait a few minutes, then try again.",
   "workspace.account.provider": "Your organization signs you in with {provider}. Continue with {provider} instead.",
   "workspace.account.used": "This link was used already, was withdrawn, or has ended. Ask for a new one.",
   "workspace.account.exists": "There's an account with this address already. Sign in with it.",
-  "workspace.account.passwordShort": "This password is too short for your organization. A few words together are easy to remember.",
+  "workspace.account.passwordShort":
+    "This password is too short for your organization. A few words together are easy to remember.",
   "workspace.account.passwordLong": "This password is too long for your organization.",
   "workspace.account.passwordCommon": "This password is too common. Choose one others wouldn't guess.",
   "workspace.account.passwordPersonal": "Don't use your name or email address as your password.",
@@ -989,10 +1053,12 @@ export default {
   "workspace.account.forgotPassword": "Forgot password?",
   "workspace.account.twoStep": "2-Step Verification",
   "workspace.owed.twoStepTitle": "Turn on 2-Step Verification",
-  "workspace.owed.twoStepLead": "{organization} requires 2-Step Verification. Add a passkey, or set up an authenticator app, before you continue.",
+  "workspace.owed.twoStepLead":
+    "{organization} requires 2-Step Verification. Add a passkey, or set up an authenticator app, before you continue.",
   "workspace.owed.keyTitle": "Add a security key",
   "workspace.owed.keyLead": "{organization} requires you to sign in with a security key. Add one before you continue.",
-  "workspace.owed.keyNote": "Use a physical security key. A passkey that your phone or computer syncs to your other devices does not count.",
+  "workspace.owed.keyNote":
+    "Use a physical security key. A passkey that your phone or computer syncs to your other devices does not count.",
   "workspace.owed.addPasskey": "Add a passkey",
   "workspace.owed.addKey": "Add a security key",
   "workspace.owed.useApp": "Use an authenticator app",
@@ -1006,28 +1072,38 @@ export default {
   "workspace.owed.openInApp": "Open in your authenticator app",
   "workspace.owed.turnOn": "Turn on",
   "workspace.owed.codesTitle": "Your backup codes",
-  "workspace.owed.codesLead": "Keep these codes somewhere safe. Each one signs you in once if you lose your authenticator. They are shown only now.",
+  "workspace.owed.codesLead":
+    "Keep these codes somewhere safe. Each one signs you in once if you lose your authenticator. They are shown only now.",
   "workspace.owed.continue": "Continue",
-  "workspace.owed.presentLead": "{organization} requires 2-Step Verification. Enter a code from your authenticator app, or one of your backup codes.",
-  "workspace.owed.signInWithPasskey": "{organization} requires 2-Step Verification. Your account has a passkey: sign in again with it.",
-  "workspace.owed.signInWithKey": "{organization} requires a security key. Your account has one: sign in again with it.",
+  "workspace.owed.presentLead":
+    "{organization} requires 2-Step Verification. Enter a code from your authenticator app, or one of your backup codes.",
+  "workspace.owed.signInWithPasskey":
+    "{organization} requires 2-Step Verification. Your account has a passkey: sign in again with it.",
+  "workspace.owed.signInWithKey":
+    "{organization} requires a security key. Your account has one: sign in again with it.",
   "workspace.owed.signInAgain": "Sign in again",
   "workspace.owed.signOut": "Sign out",
   "workspace.owed.changeTitle": "Change your password",
-  "workspace.owed.changeExpired": "Your password has expired. {organization} asks you to choose a new one before you continue.",
-  "workspace.owed.changePolicy": "{organization} changed its password rules, and your password no longer meets them. Choose a new one before you continue.",
+  "workspace.owed.changeExpired":
+    "Your password has expired. {organization} asks you to choose a new one before you continue.",
+  "workspace.owed.changePolicy":
+    "{organization} changed its password rules, and your password no longer meets them. Choose a new one before you continue.",
   "workspace.owed.currentPassword": "Current password",
   "workspace.owed.newPassword": "New password",
   "workspace.owed.changePassword": "Change password",
-  "workspace.owed.signInAgainReason": "Your account has a stronger way of signing in than this session used. Sign in again with it.",
+  "workspace.owed.signInAgainReason":
+    "Your account has a stronger way of signing in than this session used. Sign in again with it.",
   "workspace.account.passwordReused": "You used this password before. Choose a new one.",
   "workspace.account.twoStepLead": "Enter the 6-digit code from your authenticator app, or one of your backup codes.",
   "workspace.account.enterCode": "Enter code",
   "workspace.account.recovery": "Account recovery",
-  "workspace.account.recoveryLead": "Get a link by email that signs you in once, so you can add a passkey or choose a new password.",
+  "workspace.account.recoveryLead":
+    "Get a link by email that signs you in once, so you can add a passkey or choose a new password.",
   "workspace.account.sendLink": "Send link",
-  "workspace.account.linkOnItsWay": "If an account uses this address, a link is on its way. It works once, for a short time.",
-  "workspace.account.noMail": "This workspace can't send email. Ask an administrator of your organization for a recovery link.",
+  "workspace.account.linkOnItsWay":
+    "If an account uses this address, a link is on its way. It works once, for a short time.",
+  "workspace.account.noMail":
+    "This workspace can't send email. Ask an administrator of your organization for a recovery link.",
   "workspace.account.openingLink": "Opening the link…",
   "workspace.account.linkEnded": "This link doesn't work",
   "workspace.account.toSignIn": "Go to sign in",
@@ -1040,25 +1116,30 @@ export default {
   "workspace.account.invitedLead": "{name} invited you to {product}. Create your account to join.",
   "workspace.account.setupLead": "You're the workspace's first administrator. Create your account to start.",
   "workspace.account.signedInAlready": "You're signed in already. This link is for a new account.",
-  "workspace.account.signInToJoin": "You have an account with this address. Sign in, then open this link again to join.",
+  "workspace.account.signInToJoin":
+    "You have an account with this address. Sign in, then open this link again to join.",
   "workspace.account.enterName": "Enter your name.",
   "workspace.account.passwordsDiffer": "Those passwords didn't match. Try again.",
   "workspace.account.firstPasskey": "First passkey",
   "workspace.account.yourName": "Your name",
   "workspace.account.createPassword": "Create a password",
-  "workspace.account.passwordHint": "Use 8 or more characters, or as many as your organization asks. A few words together are easy to remember.",
+  "workspace.account.passwordHint":
+    "Use 8 or more characters, or as many as your organization asks. A few words together are easy to remember.",
   "workspace.account.confirmPassword": "Confirm",
-  "workspace.account.passkeyLead": "A passkey signs you in with your fingerprint, face or screen lock. Nothing to remember, and nobody can phish it.",
+  "workspace.account.passkeyLead":
+    "A passkey signs you in with your fingerprint, face or screen lock. Nothing to remember, and nobody can phish it.",
   "workspace.account.usePasskeyInstead": "Use a passkey instead",
   "workspace.account.usePasswordInstead": "Use a password instead",
   "workspace.account.createAccount": "Create account",
   "workspace.account.createPasskey": "Create a passkey",
   "workspace.account.recoverTitle": "Get back into your account",
-  "workspace.account.recoverLead": "Hi {name}. This link signs you in once. Then add a passkey or choose a new password.",
+  "workspace.account.recoverLead":
+    "Hi {name}. This link signs you in once. Then add a passkey or choose a new password.",
   "workspace.account.continue": "Continue",
   "workspace.account.activateAccount": "Activate a new account",
   "workspace.account.activateTitle": "Activate your account",
-  "workspace.account.activateLookupLead": "Enter your work email and the 8-character activation code from your administrator.",
+  "workspace.account.activateLookupLead":
+    "Enter your work email and the 8-character activation code from your administrator.",
   "workspace.account.activationCode": "Activation code",
   "workspace.account.enterActivationCode": "Enter the 8-character activation code.",
   "workspace.account.activateJoinTitle": "Activate {organization} account",
@@ -1121,9 +1202,11 @@ export default {
   "workspace.onboarding.step.agent": "Meet your agent",
   "workspace.onboarding.step.skills": "Work & skills",
   "workspace.onboarding.profileTitle": "Set up your profile",
-  "workspace.onboarding.profileLead": "Choose how teammates see you across {organization}. You can change this anytime from your account menu.",
+  "workspace.onboarding.profileLead":
+    "Choose how teammates see you across {organization}. You can change this anytime from your account menu.",
   "workspace.onboarding.guestBadge": "Guest access",
-  "workspace.onboarding.guestHint": "You joined {organization} as an external guest. Confirm how you appear to collaborators, then enter the workspace.",
+  "workspace.onboarding.guestHint":
+    "You joined {organization} as an external guest. Confirm how you appear to collaborators, then enter the workspace.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF, or WebP up to 2 MiB. Square-cropped automatically.",
   "workspace.onboarding.emailLabel": "Work email",
   "workspace.onboarding.jobTitle": "Job title (optional)",
@@ -1132,7 +1215,8 @@ export default {
   "workspace.onboarding.continue": "Continue",
   "workspace.onboarding.saveAndEnter": "Save & enter workspace",
   "workspace.onboarding.readyTitle": "You're ready to get started",
-  "workspace.onboarding.readyLead": "Your personal setup for {organization} is complete. You can revisit your profile anytime from your account menu.",
+  "workspace.onboarding.readyLead":
+    "Your personal setup for {organization} is complete. You can revisit your profile anytime from your account menu.",
   "workspace.onboarding.organizationSkillsHint": "Recommended for you in {organization}:",
   "workspace.people.agentOf": "{name}'s agent",
   "workspace.people.formerAgentOf": "Formerly {name}'s agent · Inactive",
@@ -1201,10 +1285,12 @@ export default {
   "workspace.people.moreMembers": "And more members",
   "workspace.people.manageInAdmin": "Manage in Admin",
   "workspace.mention.willNotifyOne": "{name} will be notified in {seconds, plural, one {# second} other {# seconds}}",
-  "workspace.mention.willNotifyMany": "{count, plural, one {# person} other {# people}} will be notified in {seconds, plural, one {# second} other {# seconds}}",
+  "workspace.mention.willNotifyMany":
+    "{count, plural, one {# person} other {# people}} will be notified in {seconds, plural, one {# second} other {# seconds}}",
   "workspace.mention.undo": "Undo",
   "workspace.mention.undone": "Undone. Nobody was notified.",
-  "workspace.mention.undoneDelivered": "{count, plural, one {Undone. {name} won't be notified of the mention, but can still see the message.} other {Undone. Nobody will be notified of the mention, but they can still see the message.}}",
+  "workspace.mention.undoneDelivered":
+    "{count, plural, one {Undone. {name} won't be notified of the mention, but can still see the message.} other {Undone. Nobody will be notified of the mention, but they can still see the message.}}",
   "workspace.mention.undoKeys": "Undo with {keys}",
   "workspace.mention.tooLate": "Too late to undo: already notified.",
   "workspace.recipients.me": "Me",
@@ -1214,7 +1300,8 @@ export default {
   "workspace.recipients.meDetail": "{name} · Your own conversation in Chat",
   "workspace.recipients.meOn": "Me on {platform}",
   "workspace.recipients.space": "{count, plural, one {Space · # member} other {Space · # members}}",
-  "workspace.recipients.group": "{count, plural, one {Group conversation · # person} other {Group conversation · # people}}",
+  "workspace.recipients.group":
+    "{count, plural, one {Group conversation · # person} other {Group conversation · # people}}",
   "workspace.recipients.outsideOn": "Outside conversation on {platform}",
   "workspace.recipients.encrypted": "This conversation is encrypted, so its messages stay in the workspace.",
   "workspace.recipients.failed": "Recipients can't be found right now. Try again.",
@@ -1223,11 +1310,16 @@ export default {
   "workspace.draft.label": "Your draft",
   "workspace.draft.keptTitle": "Your changes are kept as a draft",
   "workspace.draft.unsavedTitle": "Your changes could not be saved",
-  "workspace.draft.conflictText": "This file changed somewhere else while you were editing it, so your last changes could not be saved. They are kept as your draft beside the file, which only you can see.",
-  "workspace.draft.failedText": "Saving kept failing, so your last changes are kept as your draft beside the file, which only you can see.",
-  "workspace.draft.pendingText": "Your changes are not kept on the server yet. This tab holds them and keeps trying; don't close it until they are kept.",
-  "workspace.draft.protectedText": "This file is protected, so your changes are not kept anywhere: not in this browser and not on the server. Note what you changed before you go on with the file as it is now.",
-  "workspace.draft.localText": "Your changes could not be saved in this browser. Download them to keep them, then go on with the file as it is now.",
+  "workspace.draft.conflictText":
+    "This file changed somewhere else while you were editing it, so your last changes could not be saved. They are kept as your draft beside the file, which only you can see.",
+  "workspace.draft.failedText":
+    "Saving kept failing, so your last changes are kept as your draft beside the file, which only you can see.",
+  "workspace.draft.pendingText":
+    "Your changes are not kept on the server yet. This tab holds them and keeps trying; don't close it until they are kept.",
+  "workspace.draft.protectedText":
+    "This file is protected, so your changes are not kept anywhere: not in this browser and not on the server. Note what you changed before you go on with the file as it is now.",
+  "workspace.draft.localText":
+    "Your changes could not be saved in this browser. Download them to keep them, then go on with the file as it is now.",
   "workspace.draft.compare": "Compare",
   "workspace.draft.compareLabel": "Your draft compared with the file",
   "workspace.draft.comparing": "Comparing…",
@@ -1238,7 +1330,8 @@ export default {
   "workspace.draft.theirs": "In the file now",
   "workspace.draft.mine": "In your draft",
   "workspace.draft.download": "Download my changes",
-  "workspace.draft.downloadNotAllowed": "The file's settings don't let you download it. Your draft stays until you keep the file as it is or keep your changes as a copy.",
+  "workspace.draft.downloadNotAllowed":
+    "The file's settings don't let you download it. Your draft stays until you keep the file as it is or keep your changes as a copy.",
   "workspace.draft.keepMine": "Keep mine as a copy",
   "workspace.draft.copyNeedsServer": "Available once the server has your draft",
   "workspace.draft.later": "Later",
@@ -1254,21 +1347,25 @@ export default {
   "workspace.setup.progress": "{done} of {total} done",
   "workspace.setup.track.workspace": "Workspace",
   "workspace.setup.track.personal": "Your agent",
-  "workspace.setup.insecureMedia": "This browser blocks the camera and microphone at this address. Open the workspace over trusted HTTPS to use them.",
+  "workspace.setup.insecureMedia":
+    "This browser blocks the camera and microphone at this address. Open the workspace over trusted HTTPS to use them.",
   "workspace.setup.insecureMediaLink": "Set up local HTTPS trust and phone QR code",
   "workspace.setup.opening": "Opening the set-up…",
   "workspace.setup.unavailable": "The set-up can't be reached. Check that the workspace server runs, then reload.",
   "workspace.setup.resume": "Resume setup",
-  "workspace.setup.resumeLead": "Return to the tab where you started, or paste the full link from server startup below. Opening the link again won’t use it up.",
+  "workspace.setup.resumeLead":
+    "Return to the tab where you started, or paste the full link from server startup below. Opening the link again won’t use it up.",
   "workspace.setup.fullLink": "Full setup link",
   "workspace.setup.invalidLink": "Paste the full link for this server, including the part after #/setup/.",
-  "workspace.setup.linkRejected": "The server no longer accepts that link. Continue in the tab where you submitted the administrator form, or use the latest link from server startup.",
+  "workspace.setup.linkRejected":
+    "The server no longer accepts that link. Continue in the tab where you submitted the administrator form, or use the latest link from server startup.",
   "workspace.setup.continue": "Continue setup",
   "workspace.setup.signIn": "Sign in to go on with the set-up",
   "workspace.setup.notAdministrator": "Only the workspace's administrators set it up.",
   "workspace.setup.finishedTitle": "Your workspace is ready",
   "workspace.setup.finishedLead": "Every step is done.",
-  "workspace.setup.leftLead": "Steps left for later: {count}. Admin lists them at the top, with what each keeps waiting.",
+  "workspace.setup.leftLead":
+    "Steps left for later: {count}. Admin lists them at the top, with what each keeps waiting.",
   "workspace.setup.open": "Open the workspace",
   "workspace.setup.personalize": "Personalize your profile & agent",
   "workspace.setup.personalizeProfile": "Personalize your profile",
@@ -1281,13 +1378,15 @@ export default {
   "workspace.setup.state.dismissed": "Dismissed",
   "workspace.setup.state.waiting": "Waiting",
   "workspace.setup.administrator.title": "The administrator and the organization",
-  "workspace.setup.administrator.lead": "You'll administer this workspace. Choose how you sign in, and name your organization.",
+  "workspace.setup.administrator.lead":
+    "You'll administer this workspace. Choose how you sign in, and name your organization.",
   "workspace.setup.administrator.email": "Your email address",
   "workspace.setup.administrator.organization": "Organization name",
   "workspace.setup.administrator.enterEmail": "Enter the email address you'll sign in with.",
   "workspace.setup.administrator.enterOrganization": "Enter your organization's name.",
   "workspace.setup.personal.language": "Your interface language",
-  "workspace.setup.personal.saveFailed": "Your account is ready. We couldn't save your interface language. Try again or change it later from your account menu.",
+  "workspace.setup.personal.saveFailed":
+    "Your account is ready. We couldn't save your interface language. Try again or change it later from your account menu.",
   "workspace.setup.administrator.wayIn": "Your account, {email}, is made. Choose how you sign in to finish.",
   "workspace.sso.companySso": "Sign in with company SSO",
   "workspace.sso.noneForDomain": "No single sign-on provider is configured for that domain.",
@@ -1331,7 +1430,8 @@ export default {
   "workspace.templates.organizationEmpty": "No organization templates have been published for this product yet.",
   "workspace.creationDisabled": "Creating new files is turned off by your organization.",
   "workspace.import.stepUpload": "Select export archive or files",
-  "workspace.import.lead": "Import files, calendars (.ics), and contacts (.vcf, .csv, .xlsx) from Google Takeout, Feishu, DingTalk, or any folder. Every import runs a dry-run preview first before queuing.",
+  "workspace.import.lead":
+    "Import files, calendars (.ics), and contacts (.vcf, .csv, .xlsx) from Google Takeout, Feishu, DingTalk, or any folder. Every import runs a dry-run preview first before queuing.",
   "workspace.import.sourceLabel": "Source format",
   "workspace.import.source.auto": "Auto-detect",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -1345,10 +1445,11 @@ export default {
   "workspace.import.filePickerLabel": "Export archive (.zip) or files",
   "workspace.import.selectedSummary": "{count} file(s) selected ({size})",
   "workspace.import.convertOffice": "Convert Office files (.docx, .xlsx, .pptx) for native editors",
-  "workspace.import.chatExcludedNote": "Chat history files are never imported and will be marked skipped during dry-run preview.",
+  "workspace.import.chatExcludedNote":
+    "Chat history files are never imported and will be marked skipped during dry-run preview.",
   "workspace.import.pickFilesFirst": "Select a .zip archive or at least one file before running dry-run preview.",
   "workspace.import.archiveTooLarge": "The selected .zip archive exceeds the maximum size of {limit}.",
-  "workspace.import.fileTooLarge": "File \"{name}\" exceeds the maximum single-file size of {limit}.",
+  "workspace.import.fileTooLarge": 'File "{name}" exceeds the maximum single-file size of {limit}.',
   "workspace.import.batchTooLarge": "Selected files exceed the maximum combined size of {limit}.",
   "workspace.import.tooManyFiles": "Select at most {limit} files per import.",
   "workspace.import.runPreview": "Run dry-run preview",
@@ -1449,7 +1550,8 @@ export default {
   "workspace.attention.canUndoHint": "This action can be undone from the confirmation snackbar.",
   "workspace.attention.provenanceInitiation": "Initiation: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Triggered by content",
-  "workspace.attention.outsideOrgWarning": "Triggered by content outside your organization. Review carefully before confirming.",
+  "workspace.attention.outsideOrgWarning":
+    "Triggered by content outside your organization. Review carefully before confirming.",
   "workspace.attention.askChanges": "Ask for changes",
   "workspace.attention.askChangesPlaceholder": "Describe the revisions you want…",
   "workspace.attention.sendChanges": "Send revision note",
@@ -1474,14 +1576,18 @@ export default {
   "workspace.attention.snoozed": "Snoozed for later.",
   "workspace.attention.dismissed": "Item dismissed.",
   "workspace.emergencyStop.active": "Emergency Stop is active",
-  "workspace.emergencyStop.detail": "All proactive agent wakes and automatic AIOps actions are paused until an administrator lifts it.",
+  "workspace.emergencyStop.detail":
+    "All proactive agent wakes and automatic AIOps actions are paused until an administrator lifts it.",
   "workspace.emergencyStop.manage": "Manage in Admin",
   "workspace.aiDisclosure.activeText": "AI-generated text",
-  "workspace.aiDisclosure.activeTextMeans": "Contains AI-written text. This mark clears once you edit, while provenance stays in history.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Contains AI-written text. This mark clears once you edit, while provenance stays in history.",
   "workspace.aiDisclosure.editedHistory": "AI-assisted (edited)",
-  "workspace.aiDisclosure.editedHistoryMeans": "This document originally included AI-generated text that has since been edited by a person. Provenance remains in history and exports.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "This document originally included AI-generated text that has since been edited by a person. Provenance remains in history and exports.",
   "workspace.aiDisclosure.containsAi": "Contains AI-generated content",
-  "workspace.aiDisclosure.containsAiMeans": "This document contains embedded AI-generated media with C2PA / GB 45438 provenance metadata.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "This document contains embedded AI-generated media with C2PA / GB 45438 provenance metadata.",
   "workspace.feedback.controlsLabel": "Rate this AI output",
   "workspace.feedback.good": "Good",
   "workspace.feedback.bad": "Bad",
@@ -1523,7 +1629,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Summarize this file",
   "workspace.resourceCard.restricted": "You don't have access",
   "workspace.parts.refusedTitle": "This file has protected parts",
-  "workspace.parts.refused": "A copy or a download would take parts you can't change out of their protection. Ask for access to them, or ask someone who has it.",
+  "workspace.parts.refused":
+    "A copy or a download would take parts you can't change out of their protection. Ask for access to them, or ask someone who has it.",
   "workspace.parts.list": "Protected parts you can't change",
   "workspace.parts.unnamed": "Unnamed protected part",
   "workspace.parts.ask": "Ask for access",
@@ -1564,7 +1671,8 @@ export default {
   "workspace.account.section.help": "Help & feedback",
   "workspace.productFeedback.menuEntry": "Send feedback",
   "workspace.productFeedback.title": "Send feedback",
-  "workspace.productFeedback.lead": "Share a bug report, usability note, or suggestion. No personal data is sent unless you choose to include your name.",
+  "workspace.productFeedback.lead":
+    "Share a bug report, usability note, or suggestion. No personal data is sent unless you choose to include your name.",
   "workspace.productFeedback.category": "Category",
   "workspace.productFeedback.category.bug": "Bug report",
   "workspace.productFeedback.category.suggestion": "Suggestion",
@@ -1582,7 +1690,8 @@ export default {
   "workspace.productFeedback.toolHighlight": "Highlight",
   "workspace.productFeedback.undo": "Undo",
   "workspace.productFeedback.reset": "Reset",
-  "workspace.productFeedback.canvasHint": "Drag on the preview to black out sensitive information or highlight an area.",
+  "workspace.productFeedback.canvasHint":
+    "Drag on the preview to black out sensitive information or highlight an area.",
   "workspace.productFeedback.screenshotEditedBadge": "Edited",
   "workspace.productFeedback.includeReporter": "Include my name so admins can follow up",
   "workspace.productFeedback.whatWillBeSent": "What will be sent",
@@ -1605,8 +1714,10 @@ export default {
   "workspace.help.title": "Help Centre",
   "workspace.help.gettingStartedMenu": "Getting started guide",
   "workspace.help.heroTitle": "How Open Workspace works",
-  "workspace.help.heroLead": "Explore Projects, your Secretary, Pending Changes, Attention, Flows and Feature Suites. Use the checklists to get started or set up your workspace.",
-  "workspace.help.modelFreeNote": "Model-free mode active — every core collaboration, Decision, Flow, and export feature works without connecting an AI model.",
+  "workspace.help.heroLead":
+    "Explore Projects, your Secretary, Pending Changes, Attention, Flows and Feature Suites. Use the checklists to get started or set up your workspace.",
+  "workspace.help.modelFreeNote":
+    "Model-free mode active — every core collaboration, Decision, Flow, and export feature works without connecting an AI model.",
   "workspace.help.searchPlaceholder": "Search concepts, guides, or features…",
   "workspace.help.filterLabel": "Filter guides by audience",
   "workspace.help.filter.all": "All",
@@ -1616,71 +1727,104 @@ export default {
   "workspace.help.audience.member": "Members",
   "workspace.help.audience.admin": "Administrators",
   "workspace.help.conceptsHeading": "Core concepts",
-  "workspace.help.conceptsLead": "Start with the six building blocks that connect everyday work to durable organizational decisions.",
-  "workspace.help.noResults": "No guides matched \"{query}\". Try Projects, Attention, Flows or Feature Suites.",
+  "workspace.help.conceptsLead":
+    "Start with the six building blocks that connect everyday work to durable organizational decisions.",
+  "workspace.help.noResults": 'No guides matched "{query}". Try Projects, Attention, Flows or Feature Suites.',
   "workspace.help.open": "Open",
   "workspace.help.concept.projects.title": "Projects",
-  "workspace.help.concept.projects.summary": "Collect material, coordinate with people, track approvals and prepare a review.",
-  "workspace.help.concept.projects.bullet.0": "Choose an archived project when creating a project to see a preparation checklist.",
-  "workspace.help.concept.projects.bullet.1": "Select a file revision or add a conversation from the source app. Access follows the original permissions.",
+  "workspace.help.concept.projects.summary":
+    "Collect material, coordinate with people, track approvals and prepare a review.",
+  "workspace.help.concept.projects.bullet.0":
+    "Choose an archived project when creating a project to see a preparation checklist.",
+  "workspace.help.concept.projects.bullet.1":
+    "Select a file revision or add a conversation from the source app. Access follows the original permissions.",
   "workspace.help.concept.projects.keywords": "project file version report approval workflow calendar review",
   "workspace.help.concept.projects.action": "Open Projects",
   "workspace.help.concept.secretary.title": "Your Secretary & AI Disclosure",
-  "workspace.help.concept.secretary.summary": "When your organization connects an AI model, your personal secretary helps prepare briefs and drafts with clear AI disclosure marks and quiet feedback.",
-  "workspace.help.concept.secretary.bullet.0": "AI-generated passages carry visible and provenance marks so colleagues always know what was drafted by AI.",
-  "workspace.help.concept.secretary.bullet.1": "No model configured? Open Workspace runs cleanly in full model-free mode with zero AI noise.",
+  "workspace.help.concept.secretary.summary":
+    "When your organization connects an AI model, your personal secretary helps prepare briefs and drafts with clear AI disclosure marks and quiet feedback.",
+  "workspace.help.concept.secretary.bullet.0":
+    "AI-generated passages carry visible and provenance marks so colleagues always know what was drafted by AI.",
+  "workspace.help.concept.secretary.bullet.1":
+    "No model configured? Open Workspace runs cleanly in full model-free mode with zero AI noise.",
   "workspace.help.concept.secretary.keywords": "secretary copilot agent ai disclosure marks quiet feedback model free",
   "workspace.help.concept.secretary.action": "Open Assistant",
   "workspace.help.concept.pendingChanges.title": "Pending Changes & Approvals",
-  "workspace.help.concept.pendingChanges.summary": "Agents propose edits and actions before changing shared documents or external systems, so people stay in control.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Inspect exact differences and provenance before confirming or asking for revisions.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Formal approvals follow your organization's roles, delegation rules, and separation of duties.",
+  "workspace.help.concept.pendingChanges.summary":
+    "Agents propose edits and actions before changing shared documents or external systems, so people stay in control.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Inspect exact differences and provenance before confirming or asking for revisions.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Formal approvals follow your organization's roles, delegation rules, and separation of duties.",
   "workspace.help.concept.pendingChanges.keywords": "pending changes approvals proposal review confirm worktree agent",
   "workspace.help.concept.pendingChanges.action": "Open Approvals",
   "workspace.help.concept.attention.title": "Attention & Daily Brief",
-  "workspace.help.concept.attention.summary": "Calm, priority-based triage keeps urgent decisions visible while batching routine updates out of your way.",
-  "workspace.help.concept.attention.bullet.0": "Items are triaged as P0 (immediate), P1 (same day), or P2 (batched digest) with quiet hours support.",
-  "workspace.help.concept.attention.bullet.1": "Configure delegates and escalation paths so urgent items never stall while you are away.",
-  "workspace.help.concept.attention.keywords": "attention daily brief notifications p0 p1 p2 quiet hours delegate escalation",
+  "workspace.help.concept.attention.summary":
+    "Calm, priority-based triage keeps urgent decisions visible while batching routine updates out of your way.",
+  "workspace.help.concept.attention.bullet.0":
+    "Items are triaged as P0 (immediate), P1 (same day), or P2 (batched digest) with quiet hours support.",
+  "workspace.help.concept.attention.bullet.1":
+    "Configure delegates and escalation paths so urgent items never stall while you are away.",
+  "workspace.help.concept.attention.keywords":
+    "attention daily brief notifications p0 p1 p2 quiet hours delegate escalation",
   "workspace.help.concept.attention.action": "Open Preferences",
   "workspace.help.concept.flows.title": "Flows & Outside Connections",
-  "workspace.help.concept.flows.summary": "Connect CRM, ERP, and external tools through durable Flows with per-connection health checks, circuit breakers, and open process standards.",
-  "workspace.help.concept.flows.bullet.0": "Receive CloudEvents 1.0 webhooks, write back outcomes safely, and follow one trace across systems.",
-  "workspace.help.concept.flows.bullet.1": "Export full process traces as OCEL 2.0 JSON or SQLite without requiring an AI model.",
-  "workspace.help.concept.flows.keywords": "flows automation outside connections webhook health circuit breaker ocel cloudevents trace",
+  "workspace.help.concept.flows.summary":
+    "Connect CRM, ERP, and external tools through durable Flows with per-connection health checks, circuit breakers, and open process standards.",
+  "workspace.help.concept.flows.bullet.0":
+    "Receive CloudEvents 1.0 webhooks, write back outcomes safely, and follow one trace across systems.",
+  "workspace.help.concept.flows.bullet.1":
+    "Export full process traces as OCEL 2.0 JSON or SQLite without requiring an AI model.",
+  "workspace.help.concept.flows.keywords":
+    "flows automation outside connections webhook health circuit breaker ocel cloudevents trace",
   "workspace.help.concept.flows.action": "Open Flows",
   "workspace.help.concept.featureSuites.title": "Feature Suites & Policies",
-  "workspace.help.concept.featureSuites.summary": "Start with a clean everyday workspace and turn on advanced Governance, Policies in Force, AI Operations, or Evidence Extraction when your team is ready.",
-  "workspace.help.concept.featureSuites.bullet.0": "Manage all 8 canonical suites in Admin › Account › Feature suites with automatic dependency checks.",
-  "workspace.help.concept.featureSuites.bullet.1": "Suites that require an AI model stay automatically hidden until a model connection is enabled.",
-  "workspace.help.concept.featureSuites.keywords": "feature suites policies governance admin progressive enablement model",
+  "workspace.help.concept.featureSuites.summary":
+    "Start with a clean everyday workspace and turn on advanced Governance, Policies in Force, AI Operations, or Evidence Extraction when your team is ready.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Manage all 8 canonical suites in Admin › Account › Feature suites with automatic dependency checks.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Suites that require an AI model stay automatically hidden until a model connection is enabled.",
+  "workspace.help.concept.featureSuites.keywords":
+    "feature suites policies governance admin progressive enablement model",
   "workspace.help.concept.featureSuites.action": "Open Feature suites",
   "workspace.help.guidesHeading": "Getting started checklists",
-  "workspace.help.guidesLead": "Interactive step-by-step guides saved in this browser — never blocking popups over your work.",
+  "workspace.help.guidesLead":
+    "Interactive step-by-step guides saved in this browser — never blocking popups over your work.",
   "workspace.help.memberGuide.title": "First sign-in guide (Members)",
   "workspace.help.memberGuide.lead": "Five quick steps to feel at home in Open Workspace.",
   "workspace.help.memberGuide.step.drive.title": "Explore Drive & Office",
-  "workspace.help.memberGuide.step.drive.desc": "Open My files or a Shared drive and create a Doc, Sheet, Slide, or Smart table.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Open My files or a Shared drive and create a Doc, Sheet, Slide, or Smart table.",
   "workspace.help.memberGuide.step.attention.title": "Check your Attention & quiet hours",
-  "workspace.help.memberGuide.step.attention.desc": "Review notification preferences so P0 alerts reach you while routine items stay calm.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Review notification preferences so P0 alerts reach you while routine items stay calm.",
   "workspace.help.memberGuide.step.decision.title": "Add a message to a project",
-  "workspace.help.memberGuide.step.decision.desc": "Find a project you can edit. In Chat or Mail, open a message menu and choose Add to project.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Find a project you can edit. In Chat or Mail, open a message menu and choose Add to project.",
   "workspace.help.memberGuide.step.personalize.title": "Personalize language & start page",
-  "workspace.help.memberGuide.step.personalize.desc": "Choose your interface language and the first page to open after sign-in.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "Choose your interface language and the first page to open after sign-in.",
   "workspace.help.memberGuide.step.feedback.title": "Try Send feedback",
-  "workspace.help.memberGuide.step.feedback.desc": "Report an issue or suggestion anytime from your account menu with optional redacted screenshots.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "Report an issue or suggestion anytime from your account menu with optional redacted screenshots.",
   "workspace.help.adminGuide.title": "First set-up guide (Administrators)",
   "workspace.help.adminGuide.lead": "Five milestones for rolling out a four-week team trial.",
   "workspace.help.adminGuide.step.suites.title": "Review Feature Suites",
-  "workspace.help.adminGuide.step.suites.desc": "Inspect Admin › Account › Feature suites and keep advanced suites off until teams need them.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Inspect Admin › Account › Feature suites and keep advanced suites off until teams need them.",
   "workspace.help.adminGuide.step.models.title": "Connect an AI model (optional)",
-  "workspace.help.adminGuide.step.models.desc": "Add a model connection if desired — or run a full model-free trial with zero AI setup.",
+  "workspace.help.adminGuide.step.models.desc":
+    "Add a model connection if desired — or run a full model-free trial with zero AI setup.",
   "workspace.help.adminGuide.step.people.title": "Invite people & organize departments",
-  "workspace.help.adminGuide.step.people.desc": "Add team members, set departments, and review delegated administrator roles.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Add team members, set departments, and review delegated administrator roles.",
   "workspace.help.adminGuide.step.connections.title": "Connect outside services & calendar coexistence",
-  "workspace.help.adminGuide.step.connections.desc": "Set up webhooks, MCP apps, or external calendar coexistence for existing tools.",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Set up webhooks, MCP apps, or external calendar coexistence for existing tools.",
   "workspace.help.adminGuide.step.trial.title": "Run the team trial & quick-start checklist",
-  "workspace.help.adminGuide.step.trial.desc": "Open the workspace quick-start checklist to finish any remaining setup items.",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Open the workspace quick-start checklist to finish any remaining setup items.",
   "workspace.annotator.title": "Edit picture",
   "workspace.annotator.tools": "Tools",
   "workspace.annotator.tool.crop": "Crop",
@@ -1732,7 +1876,8 @@ export default {
   "workspace.picker.protected": "Protected: open it in an approved browser",
   "workspace.picker.already": "Already added",
   "workspace.picker.limitReached": "{limit, plural, one {You can add # file} other {You can add up to # files}}",
-  "workspace.picker.notUploaded": "You can add up to {limit, plural, one {# file} other {# files}}. {count, plural, one {# file wasn't uploaded.} other {# files weren't uploaded.}}",
+  "workspace.picker.notUploaded":
+    "You can add up to {limit, plural, one {# file} other {# files}}. {count, plural, one {# file wasn't uploaded.} other {# files weren't uploaded.}}",
   "workspace.picker.oneOnly": "You can add one file. Only the first was uploaded.",
   "workspace.picker.drive": "Shared drive",
   "workspace.picker.me": "me",
@@ -1778,7 +1923,8 @@ export default {
   "workspace.appearance.palette.slack.plum": "Plum",
   "workspace.appearance.paletteLocked": "Locked",
   "workspace.appearance.paletteLockedHint": "Managed by your organization",
-  "workspace.interface.packChanged": "Your organization switched the workspace interface to {pack}. Reload when ready to apply the new layout.",
+  "workspace.interface.packChanged":
+    "Your organization switched the workspace interface to {pack}. Reload when ready to apply the new layout.",
   "workspace.interface.reloadNow": "Reload now",
   "workspace.interface.later": "Later",
   "workspace.interface.toggleRail": "Toggle navigation rail",

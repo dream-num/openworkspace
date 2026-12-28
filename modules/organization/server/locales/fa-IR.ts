@@ -5,7 +5,8 @@ export default {
   "organization.csv.changeName": "نام: از {before} به {after}",
   "organization.csv.changeRole": "نقش: از {before} به {after}",
   "organization.csv.changeState": "وضعیت: از {before} به {after}",
-  "organization.csv.computedGroup": "عضویت گروه پویای «{name}» بر اساس قاعدهٔ آن خودکار تعیین می‌شود و از طریق واردسازی CSV قابل ویرایش نیست.",
+  "organization.csv.computedGroup":
+    "عضویت گروه پویای «{name}» بر اساس قاعدهٔ آن خودکار تعیین می‌شود و از طریق واردسازی CSV قابل ویرایش نیست.",
   "organization.csv.control": "{label} دارای نویسه‌های کنترلی است.",
   "organization.csv.cost": "مرکز هزینه: {value}",
   "organization.csv.create": "ایجاد عضو ({role})",
@@ -13,12 +14,14 @@ export default {
   "organization.csv.department": "بخش: {value}",
   "organization.csv.depth": "مسیر بخش «{path}» از حداکثر عمق {limit} فراتر می‌رود.",
   "organization.csv.duplicate": "نشانی ایمیل «{email}» در CSV تکراری است.",
-  "organization.csv.dynamicGroup": "«{name}» گروهی پویاست که بر اساس قاعدهٔ خودکارش مدیریت می‌شود و قابل ویرایش دستی نیست.",
+  "organization.csv.dynamicGroup":
+    "«{name}» گروهی پویاست که بر اساس قاعدهٔ خودکارش مدیریت می‌شود و قابل ویرایش دستی نیست.",
   "organization.csv.email": "نشانی ایمیل نامعتبر است یا وارد نشده است.",
   "organization.csv.employee": "شناسهٔ کارمند: {value}",
   "organization.csv.empty": "محتوای CSV نمی‌تواند خالی باشد.",
   "organization.csv.forbidden": "فقط مدیران سازمان می‌توانند اعضا را به‌صورت گروهی از CSV وارد کنند.",
-  "organization.csv.formula": "{label} با نویسهٔ فرمول صفحه‌گسترده («{character}») آغاز می‌شود. این مقدار برای جلوگیری از تزریق فرمول به CSV رد شد.",
+  "organization.csv.formula":
+    "{label} با نویسهٔ فرمول صفحه‌گسترده («{character}») آغاز می‌شود. این مقدار برای جلوگیری از تزریق فرمول به CSV رد شد.",
   "organization.csv.groupMissing": "گروه «{name}» وجود ندارد و createGroups غیرفعال است.",
   "organization.csv.groups": "گروه‌ها: {value}",
   "organization.csv.header": "سرستون CSV باید دارای ستون email باشد.",
@@ -55,7 +58,8 @@ export default {
   "organization.departmentCsv.add": "ردیف {row}: افزودن بخش فرعی خارج از محدودهٔ واگذارشده به شما مجاز نیست.",
   "organization.departmentCsv.admin": "ردیف {row}: مدیران بخش نمی‌توانند مدیران سازمان را ویرایش کنند.",
   "organization.departmentCsv.archived": "ردیف {row}: کد «{code}» به بخشی بایگانی‌شده تعلق دارد.",
-  "organization.departmentCsv.broader": "ردیف {row}: نمی‌توانید «{member}» را به بخشی منتقل کنید که اختیارات مدیریتی شما در آن گسترده‌تر از بخش کنونی این عضو است.",
+  "organization.departmentCsv.broader":
+    "ردیف {row}: نمی‌توانید «{member}» را به بخشی منتقل کنید که اختیارات مدیریتی شما در آن گسترده‌تر از بخش کنونی این عضو است.",
   "organization.departmentCsv.code": "ردیف {row}: کد بخش «{code}» نامعتبر است.",
   "organization.departmentCsv.cost": "ردیف {row}: مقدار cost_center بیش از {limit} نویسه است.",
   "organization.departmentCsv.create": "ردیف {row}: ایجاد بخش «{path}» خارج از محدودهٔ مدیریت واگذارشده به شماست.",
@@ -66,22 +70,29 @@ export default {
   "organization.departmentCsv.duplicate": "ردیف {row}: بخش دیگری در همین سطح از قبل نام «{name}» را دارد.",
   "organization.departmentCsv.employee": "ردیف {row}: مقدار employee_id بیش از {limit} نویسه است.",
   "organization.departmentCsv.formula": "ردیف {row}، ستون «{column}» با نویسهٔ غیرمجاز فرمول صفحه‌گسترده آغاز می‌شود.",
-  "organization.departmentCsv.header": "سرستون CSV باید دست‌کم یکی از این ستون‌ها را داشته باشد: department_path (یا org_unit_path / primary_department_path)، email یا user_id.",
+  "organization.departmentCsv.header":
+    "سرستون CSV باید دست‌کم یکی از این ستون‌ها را داشته باشد: department_path (یا org_unit_path / primary_department_path)، email یا user_id.",
   "organization.departmentCsv.inactive": "ردیف {row}: «{member}» باید عضو فعال غیرمهمان باشد.",
-  "organization.departmentCsv.invalid": "ردیف {row}: مسیر بخش «{path}» با قالب Google معتبر نیست. از قالبی مانند /Sales/East استفاده کنید.",
+  "organization.departmentCsv.invalid":
+    "ردیف {row}: مسیر بخش «{path}» با قالب Google معتبر نیست. از قالبی مانند /Sales/East استفاده کنید.",
   "organization.departmentCsv.manager": "ردیف {row}: سرپرست «{manager}» در میان اعضای فعال غیرمهمان پیدا نشد.",
-  "organization.departmentCsv.memberMove": "ردیف {row}: جابه‌جایی عضو «{member}» خارج از محدودهٔ بخش‌های واگذارشده به شماست.",
+  "organization.departmentCsv.memberMove":
+    "ردیف {row}: جابه‌جایی عضو «{member}» خارج از محدودهٔ بخش‌های واگذارشده به شماست.",
   "organization.departmentCsv.missing": "ردیف {row}: عضو «{member}» در این سازمان پیدا نشد.",
   "organization.departmentCsv.move": "ردیف {row}: جابه‌جایی بخش «{name}» خارج از محدودهٔ مدیریت واگذارشده به شماست.",
   "organization.departmentCsv.moveDepth": "ردیف {row}: با جابه‌جایی «{name}» عمق از حد مجاز {limit} فراتر می‌رود.",
   "organization.departmentCsv.order": "ردیف {row}: مقدار «{order}» برای sort_order باید عدد صحیح باشد.",
-  "organization.departmentCsv.primary": "ردیف {row}: نمی‌توان برای «{member}» بدون تعیین بخش اصلی، بخش‌های فرعی تعیین کرد.",
-  "organization.departmentCsv.profile": "ردیف {row}: به‌روزرسانی نمایهٔ «{member}» خارج از محدودهٔ بخش‌های واگذارشده به شماست.",
+  "organization.departmentCsv.primary":
+    "ردیف {row}: نمی‌توان برای «{member}» بدون تعیین بخش اصلی، بخش‌های فرعی تعیین کرد.",
+  "organization.departmentCsv.profile":
+    "ردیف {row}: به‌روزرسانی نمایهٔ «{member}» خارج از محدودهٔ بخش‌های واگذارشده به شماست.",
   "organization.departmentCsv.refused": "واردسازی CSV به‌دلیل {count} خطای اعتبارسنجی رد شد. {first}",
   "organization.departmentCsv.remove": "ردیف {row}: مدیران بخش نمی‌توانند عضوی را از همهٔ بخش‌ها حذف کنند.",
   "organization.departmentCsv.removeSecondary": "ردیف {row}: حذف بخش فرعی خارج از محدودهٔ واگذارشده به شما مجاز نیست.",
-  "organization.departmentCsv.repeat": "ردیف {row}: عضو «{member}» در ردیف {previous} هم آمده است. ردیف بعدی اولویت دارد.",
-  "organization.departmentCsv.reportCycle": "ردیف {row}: تعیین این سرپرست برای «{member}» در سلسله‌مراتب گزارش‌دهی چرخه ایجاد می‌کند.",
+  "organization.departmentCsv.repeat":
+    "ردیف {row}: عضو «{member}» در ردیف {previous} هم آمده است. ردیف بعدی اولویت دارد.",
+  "organization.departmentCsv.reportCycle":
+    "ردیف {row}: تعیین این سرپرست برای «{member}» در سلسله‌مراتب گزارش‌دهی چرخه ایجاد می‌کند.",
   "organization.departmentCsv.rows": "فایل CSV دارای {rows} ردیف است که از حداکثر {limit} ردیف فراتر می‌رود.",
   "organization.departmentCsv.scim": "ساختار درختی بخش‌ها با سرویس تأمین SCIM مدیریت می‌شود.",
   "organization.departmentCsv.secondary": "ردیف {row}: بخش فرعی «{path}» با بخش اصلی یکسان است و نادیده گرفته شد.",
@@ -93,7 +104,8 @@ export default {
   "organization.departmentCsv.update": "ردیف {row}: به‌روزرسانی بخش «{name}» خارج از محدودهٔ مدیریت واگذارشده به شماست.",
   "organization.groupMail.body": "(پیام خالی)",
   "organization.groupMail.subject": "(بدون موضوع)",
-  "organization.inviteMail.body": "{name} شما را به {organization} در Open Workspace دعوت کرده است.\n\nبرای پیوستن این پیوند را باز کنید. پیوند یک‌بارمصرف است و تا {expiry} اعتبار دارد:\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} شما را به {organization} در Open Workspace دعوت کرده است.\n\nبرای پیوستن این پیوند را باز کنید. پیوند یک‌بارمصرف است و تا {expiry} اعتبار دارد:\n{link}\n",
   "organization.inviteMail.subject": "{name} شما را به {organization} دعوت کرده است",
   "organization.parse.empty": "فایل CSV باید شامل ردیف سرستون و حداقل یک ردیف داده باشد.",
   "organization.parse.quote": "علامت نقل‌قول پیش‌بینی‌نشده در فیلد CSV بدون نقل‌قول.",
@@ -106,14 +118,20 @@ export default {
   "organization.roleCsv.path": "مسیر بخش «{path}» نامعتبر است.",
   "organization.roleCsv.role": "نقش سازمانی «{role}» ناشناخته است.",
   "organization.roleCsv.rows": "فایل CSV دارای {rows} ردیف است که از حداکثر {limit} ردیف فراتر می‌رود.",
-  "organization.roleCsv.scope": "محدودهٔ «{scope}» نامعتبر است. از department_only یا department_and_below استفاده کنید.",
+  "organization.roleCsv.scope":
+    "محدودهٔ «{scope}» نامعتبر است. از department_only یا department_and_below استفاده کنید.",
   "organization.roleCsv.size": "حجم محتوای CSV بیش از حد مجاز {limit} بایت است.",
-  "organization.sod.nested": "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در {parent} با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
+  "organization.sod.nested":
+    "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در {parent} با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
   "organization.sod.root": "ریشهٔ سازمان (/)",
-  "organization.sod.same": "تعارض تفکیک وظایف: این فرد نمی‌تواند هم‌زمان هر دو نقش «{first}» و «{second}» را در {place} داشته باشد{suffix}.",
-  "organization.sod.wide": "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در کل سازمان با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
-  "organization.refusal.lockedGroup": "این گروه نقش‌های مدیر دارد. فقط مدیری که مجوزهای آن نقش‌ها را دارد می‌تواند اعضای آن را تغییر دهد.",
-  "organization.refusal.selfEditable": "افراد می‌توانند {attribute, select, title {عنوان شغلی} other {محل}} خود را ویرایش کنند، پس این فیلد نمی‌تواند اعضای گروه را تعیین کند. ابتدا این ویرایش را خاموش کنید.",
+  "organization.sod.same":
+    "تعارض تفکیک وظایف: این فرد نمی‌تواند هم‌زمان هر دو نقش «{first}» و «{second}» را در {place} داشته باشد{suffix}.",
+  "organization.sod.wide":
+    "تعارض تفکیک وظایف: محدودهٔ نقش «{first}» این فرد در کل سازمان با نقش «{second}» در {place} هم‌پوشانی دارد{suffix}.",
+  "organization.refusal.lockedGroup":
+    "این گروه نقش‌های مدیر دارد. فقط مدیری که مجوزهای آن نقش‌ها را دارد می‌تواند اعضای آن را تغییر دهد.",
+  "organization.refusal.selfEditable":
+    "افراد می‌توانند {attribute, select, title {عنوان شغلی} other {محل}} خود را ویرایش کنند، پس این فیلد نمی‌تواند اعضای گروه را تعیین کند. ابتدا این ویرایش را خاموش کنید.",
   "organization.refusal.groupCreation": "در سازمان شما فقط مدیران می‌توانند گروه بسازند.",
   "organization.refusal.alreadyMember": "این فرد از قبل در گروه است. نقش او را در فهرست اعضا تغییر دهید.",
   "organization.refusal.departed": "این فرد سازمان را ترک کرده است. پیش از هر تغییری او را بازگردانید.",

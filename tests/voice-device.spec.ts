@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { fork } from "node:child_process";
 import { once } from "node:events";
 import { resolve } from "node:path";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { SERVER } from "./support/workspace";
 
@@ -25,108 +26,206 @@ test.beforeAll(async () => {
   // data where the run does (WORKSPACE_DATABASE); VOICE_FIXTURE_DATABASE=postgres puts this server alone on PostgreSQL.
   const database = process.env.VOICE_FIXTURE_DATABASE ?? process.env.WORKSPACE_DATABASE;
   const child = fork(resolve("tests/support/voice-server.mjs"), {
-    execArgv: ["--experimental-strip-types"], stdio: ["ignore", "inherit", "inherit", "ipc"],
-    env: { ...process.env, VOICE_FIXTURE_ENGINES: "server,device,vendor", ...(database ? { WORKSPACE_DATABASE: database } : {}) },
+    execArgv: ["--experimental-strip-types"],
+    stdio: ["ignore", "inherit", "inherit", "ipc"],
+    env: {
+      ...process.env,
+      VOICE_FIXTURE_ENGINES: "server,device,vendor",
+      ...(database ? { WORKSPACE_DATABASE: database } : {}),
+    },
   });
   const exited = once(child, "exit");
-  close = async () => { if (child.connected) child.send("stop"); await exited; };
-  heard = async () => { child.send("heard"); const [answer] = await once(child, "message"); return (answer as { heard: { sockets: number } }).heard; };
-  const ready = await Promise.race([once(child, "message"), exited.then(([code]) => { throw new Error(`Voice fixture exited ${code}`); })]);
+  close = async () => {
+    if (child.connected) child.send("stop");
+    await exited;
+  };
+  heard = async () => {
+    child.send("heard");
+    const [answer] = await once(child, "message");
+    return (answer as { heard: { sockets: number } }).heard;
+  };
+  const ready = await Promise.race([
+    once(child, "message"),
+    exited.then(([code]) => {
+      throw new Error(`Voice fixture exited ${code}`);
+    }),
+  ]);
   ({ origin, speech } = ready[0]);
-  const { id } = await call("models.connection.create", { name: "Local voice stand-in", preset: "openai", address: speech, key: "stub-speech-key-for-tests" });
+  const { id } = await call("models.connection.create", {
+    name: "Local voice stand-in",
+    preset: "openai",
+    address: speech,
+    key: "stub-speech-key-for-tests",
+  });
   assert.equal((await call("models.connection.test", { id })).ok, true);
   await call("models.default.set", { kind: "transcription", model: { connection: id, model: "gpt-realtime-whisper" } });
   // A default is only proposed (decision 0054): the fixture's voice input is turned on with it.
   await turnOnWithDefaults(call, ["modelsfixture.dictation"]);
 });
-test.afterAll(async () => { await close?.(); });
+test.afterAll(async () => {
+  await close?.();
+});
 test.describe.configure({ mode: "serial" });
 
 const USE = "modelsfixture.voice";
 async function call(id: string, input: object = {}) {
-  const response = await fetch(origin + "/workspace-api/capabilities/" + id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input) });
+  const response = await fetch(origin + "/workspace-api/capabilities/" + id, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
   const body = await response.json();
   assert.equal(response.status, 200, JSON.stringify(body));
   return body;
 }
 /** An organization's setting, changed as Admin changes it: against the version it was read at. */
 async function setting(key: string, value: unknown) {
-  const own = (await call("admin.setting.list", { scope: "organization" }) as { key: string; own?: { version: number } }[]).find((entry) => entry.key === key);
+  const own = (
+    (await call("admin.setting.list", { scope: "organization" })) as { key: string; own?: { version: number } }[]
+  ).find((entry) => entry.key === key);
   await call("admin.setting.change", { key, value, expectedVersion: own?.own?.version ?? 0 });
 }
-type AuditRecord = { outcome: string; operation: { engine: string; ending: string; seconds: number; use: string; connection?: string } };
-const audit = async () => await call("admin.audit.list", { capability: "models.voice.session" }) as AuditRecord[];
-const asked = async () => await (await fetch(new URL("/stub/requests", speech))).json() as { path: string }[];
+type AuditRecord = {
+  outcome: string;
+  operation: { engine: string; ending: string; seconds: number; use: string; connection?: string };
+};
+const audit = async () => (await call("admin.audit.list", { capability: "models.voice.session" })) as AuditRecord[];
+const asked = async () => (await (await fetch(new URL("/stub/requests", speech))).json()) as { path: string }[];
 
-type Fixture = { pack: string; asked: { langs: string[]; processLocally: boolean }[]; installs: number; starts: { lang: string; continuous: boolean; interim: boolean; local?: boolean }[]; current?: { say(text: string, final: boolean): void; finish(error?: string): void } };
+type Fixture = {
+  pack: string;
+  asked: { langs: string[]; processLocally: boolean }[];
+  installs: number;
+  starts: { lang: string; continuous: boolean; interim: boolean; local?: boolean }[];
+  current?: { say(text: string, final: boolean): void; finish(error?: string): void };
+};
 /**
  * The browser the page runs in: `local` has the Web Speech API with recognition on the device (Chrome 139, Edge),
  * `vendor` the API without it (Safari, an older Chrome), `none` no recognizer at all (Firefox).
  */
-async function browser(page: Page, kind: "local" | "vendor" | "none", pack: "available" | "downloadable" | "unavailable" = "available") {
-  await page.addInitScript(({ kind, pack }) => {
-    const fixture: Fixture = { pack, asked: [], installs: 0, starts: [] };
-    type Result = { isFinal: boolean; length: 1; 0: { transcript: string } };
-    class Recognition {
-      lang = ""; continuous = false; interimResults = false; maxAlternatives = 1;
-      onstart: (() => void) | null = null; onend: (() => void) | null = null;
-      onresult: ((event: { resultIndex: number; results: Result[] }) => void) | null = null;
-      onerror: ((event: { error: string }) => void) | null = null;
-      results: Result[] = [];
-      ended = false;
-      start() {
-        fixture.current = this;
-        fixture.starts.push({ lang: this.lang, continuous: this.continuous, interim: this.interimResults, local: (this as { processLocally?: boolean }).processLocally });
-        setTimeout(() => this.onstart?.(), 0);
+async function browser(
+  page: Page,
+  kind: "local" | "vendor" | "none",
+  pack: "available" | "downloadable" | "unavailable" = "available",
+) {
+  await page.addInitScript(
+    ({ kind, pack }) => {
+      const fixture: Fixture = { pack, asked: [], installs: 0, starts: [] };
+      type Result = { isFinal: boolean; length: 1; 0: { transcript: string } };
+      class Recognition {
+        lang = "";
+        continuous = false;
+        interimResults = false;
+        maxAlternatives = 1;
+        onstart: (() => void) | null = null;
+        onend: (() => void) | null = null;
+        onresult: ((event: { resultIndex: number; results: Result[] }) => void) | null = null;
+        onerror: ((event: { error: string }) => void) | null = null;
+        results: Result[] = [];
+        ended = false;
+        start() {
+          fixture.current = this;
+          fixture.starts.push({
+            lang: this.lang,
+            continuous: this.continuous,
+            interim: this.interimResults,
+            local: (this as { processLocally?: boolean }).processLocally,
+          });
+          setTimeout(() => this.onstart?.(), 0);
+        }
+        /** Words recognized so far in the current segment, or the segment's final text. */
+        say(text: string, final: boolean) {
+          const entry: Result = { isFinal: final, length: 1, 0: { transcript: text } };
+          const last = this.results[this.results.length - 1];
+          if (last && !last.isFinal) this.results[this.results.length - 1] = entry;
+          else this.results.push(entry);
+          this.onresult?.({ resultIndex: this.results.length - 1, results: this.results });
+        }
+        finish(error?: string) {
+          if (this.ended) return;
+          this.ended = true;
+          if (error) this.onerror?.({ error });
+          this.onend?.();
+        }
+        stop() {
+          setTimeout(() => {
+            const last = this.results[this.results.length - 1];
+            if (last && !last.isFinal) this.say(last[0].transcript, true);
+            this.finish();
+          }, 0);
+        }
+        abort() {
+          setTimeout(() => this.finish("aborted"), 0);
+        }
       }
-      /** Words recognized so far in the current segment, or the segment's final text. */
-      say(text: string, final: boolean) {
-        const entry: Result = { isFinal: final, length: 1, 0: { transcript: text } };
-        const last = this.results[this.results.length - 1];
-        if (last && !last.isFinal) this.results[this.results.length - 1] = entry; else this.results.push(entry);
-        this.onresult?.({ resultIndex: this.results.length - 1, results: this.results });
+      if (kind === "local") {
+        Object.assign(Recognition.prototype, { processLocally: false });
+        Object.assign(Recognition, {
+          available: (options: { langs: string[]; processLocally: boolean }) => {
+            fixture.asked.push(options);
+            return Promise.resolve(options.processLocally ? fixture.pack : "available");
+          },
+          install: () => {
+            fixture.installs++;
+            fixture.pack = "available";
+            return Promise.resolve(true);
+          },
+        });
       }
-      finish(error?: string) {
-        if (this.ended) return;
-        this.ended = true;
-        if (error) this.onerror?.({ error });
-        this.onend?.();
-      }
-      stop() { setTimeout(() => { const last = this.results[this.results.length - 1]; if (last && !last.isFinal) this.say(last[0].transcript, true); this.finish(); }, 0); }
-      abort() { setTimeout(() => this.finish("aborted"), 0); }
-    }
-    if (kind === "local") {
-      Object.assign(Recognition.prototype, { processLocally: false });
-      Object.assign(Recognition, {
-        available: (options: { langs: string[]; processLocally: boolean }) => { fixture.asked.push(options); return Promise.resolve(options.processLocally ? fixture.pack : "available"); },
-        install: () => { fixture.installs++; fixture.pack = "available"; return Promise.resolve(true); },
-      });
-    }
-    for (const name of ["SpeechRecognition", "webkitSpeechRecognition"]) Object.defineProperty(window, name, { configurable: true, value: kind === "none" ? undefined : Recognition });
-    Object.defineProperty(window, "fixtureSpeech", { value: fixture });
+      for (const name of ["SpeechRecognition", "webkitSpeechRecognition"])
+        Object.defineProperty(window, name, { configurable: true, value: kind === "none" ? undefined : Recognition });
+      Object.defineProperty(window, "fixtureSpeech", { value: fixture });
 
-    // The microphone: a tone, which the capture measures as speech until the test makes it silent.
-    Object.defineProperty(navigator.mediaDevices, "getUserMedia", { configurable: true, value: async () => {
-      const audio = new AudioContext({ sampleRate: 16000 });
-      await audio.resume();
-      const gain = audio.createGain();
-      gain.gain.value = .16;
-      const tone = audio.createOscillator();
-      const output = audio.createMediaStreamDestination();
-      tone.connect(gain).connect(output);
-      tone.start();
-      Object.defineProperty(window, "fixtureSilence", { configurable: true, value: () => { gain.gain.value = 0; } });
-      const [track] = output.stream.getAudioTracks();
-      const stop = track.stop.bind(track);
-      track.stop = () => { stop(); tone.stop(); tone.disconnect(); gain.disconnect(); void audio.close(); };
-      return output.stream;
-    } });
-  }, { kind, pack });
+      // The microphone: a tone, which the capture measures as speech until the test makes it silent.
+      Object.defineProperty(navigator.mediaDevices, "getUserMedia", {
+        configurable: true,
+        value: async () => {
+          const audio = new AudioContext({ sampleRate: 16000 });
+          await audio.resume();
+          const gain = audio.createGain();
+          gain.gain.value = 0.16;
+          const tone = audio.createOscillator();
+          const output = audio.createMediaStreamDestination();
+          tone.connect(gain).connect(output);
+          tone.start();
+          Object.defineProperty(window, "fixtureSilence", {
+            configurable: true,
+            value: () => {
+              gain.gain.value = 0;
+            },
+          });
+          const [track] = output.stream.getAudioTracks();
+          const stop = track.stop.bind(track);
+          track.stop = () => {
+            stop();
+            tone.stop();
+            tone.disconnect();
+            gain.disconnect();
+            void audio.close();
+          };
+          return output.stream;
+        },
+      });
+    },
+    { kind, pack },
+  );
   await page.context().grantPermissions(["microphone"], { origin });
 }
-const fixture = (page: Page) => page.evaluate(() => { const { pack, asked, installs, starts } = (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech; return { pack, asked, installs, starts }; });
-const say = (page: Page, text: string, final = false) => page.evaluate(({ text, final }) => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.current!.say(text, final), { text, final });
-const recognizerEnds = (page: Page, error?: string) => page.evaluate((error) => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.current!.finish(error), error);
+const fixture = (page: Page) =>
+  page.evaluate(() => {
+    const { pack, asked, installs, starts } = (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech;
+    return { pack, asked, installs, starts };
+  });
+const say = (page: Page, text: string, final = false) =>
+  page.evaluate(
+    ({ text, final }) => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.current!.say(text, final),
+    { text, final },
+  );
+const recognizerEnds = (page: Page, error?: string) =>
+  page.evaluate(
+    (error) => (window as unknown as { fixtureSpeech: Fixture }).fixtureSpeech.current!.finish(error),
+    error,
+  );
 
 /** Everything the page sends from now on: its requests with their bodies, and the sockets it opens. */
 function traffic(page: Page) {
@@ -135,9 +234,16 @@ function traffic(page: Page) {
   page.on("request", (request) => {
     const url = new URL(request.url());
     if (url.origin !== origin || !url.pathname.startsWith("/workspace-api/")) return;
-    requests.push({ method: request.method(), path: url.pathname, type: request.headers()["content-type"] ?? "", body: request.postData() ?? "" });
+    requests.push({
+      method: request.method(),
+      path: url.pathname,
+      type: request.headers()["content-type"] ?? "",
+      body: request.postData() ?? "",
+    });
   });
-  page.on("websocket", (socket) => { sockets.push(socket.url()); });
+  page.on("websocket", (socket) => {
+    sockets.push(socket.url());
+  });
   return { requests, sockets };
 }
 const microphone = (page: Page) => page.getByRole("button", { name: "Start voice input" });
@@ -154,7 +260,9 @@ test.beforeEach(async () => {
   await call("models.voice.set", { use: USE, engine: null, ending: "send", silenceSeconds: 0, language: "en-US" });
 });
 
-test("an encrypted conversation: disabled with the reason while only the server's engines are allowed; with the device allowed, speech is recognized on the device and no audio or text reaches the server (VAT-11)", async ({ page }) => {
+test("an encrypted conversation: disabled with the reason while only the server's engines are allowed; with the device allowed, speech is recognized on the device and no audio or text reaches the server (VAT-11)", async ({
+  page,
+}) => {
   await browser(page, "local");
   await setting("models.voice.onDevice", false);
   const sent = traffic(page);
@@ -185,7 +293,9 @@ test("an encrypted conversation: disabled with the reason while only the server'
   await say(page, "Bring the numbers.", true);
   await expect(page.locator(".ow-voice-time")).toHaveText(/[1-9]/);
   await page.getByRole("button", { name: "Send transcript" }).click();
-  await expect(page.getByRole("listitem")).toHaveText("Agenda: Remind the team about the review on Friday. Bring the numbers.");
+  await expect(page.getByRole("listitem")).toHaveText(
+    "Agenda: Remind the team about the review on Friday. Bring the numbers.",
+  );
   await expect(status(page)).toHaveText("Sent");
   await expect(field).toHaveValue("");
 
@@ -194,12 +304,19 @@ test("an encrypted conversation: disabled with the reason while only the server'
   // The server was asked to start the session and told how it ended; it has that in its audit, and nothing else.
   await expect.poll(async () => (await audit())[0]?.operation.ending).toBe("sent");
   const [record] = await audit();
-  expect([record.outcome, record.operation.engine, record.operation.use, record.operation.connection]).toEqual(["done", "device", USE, undefined]);
+  expect([record.outcome, record.operation.engine, record.operation.use, record.operation.connection]).toEqual([
+    "done",
+    "device",
+    USE,
+    undefined,
+  ]);
   expect(record.operation.seconds).toBeGreaterThan(0);
   const voice = sent.requests.filter((request) => request.path.includes("/models/voice"));
-  expect(voice.map((request) => `${request.method} ${request.path.replace(/sessions\/[^/]+\/end$/, "sessions/:session/end")}`)).toEqual([
-    "POST /workspace-api/models/voice/sessions", "POST /workspace-api/models/voice/sessions/:session/end",
-  ]);
+  expect(
+    voice.map(
+      (request) => `${request.method} ${request.path.replace(/sessions\/[^/]+\/end$/, "sessions/:session/end")}`,
+    ),
+  ).toEqual(["POST /workspace-api/models/voice/sessions", "POST /workspace-api/models/voice/sessions/:session/end"]);
   expect(JSON.parse(voice[0].body)).toEqual({ use: USE, encrypted: true, recognizers: ["device", "vendor"] });
   expect(Object.keys(JSON.parse(voice[1].body)).sort()).toEqual(["outcome", "seconds"]);
   // No socket for audio was opened, by the page's account and by the server's; no request held audio or a word.
@@ -211,7 +328,9 @@ test("an encrypted conversation: disabled with the reason while only the server'
   expect((await asked()).filter((entry) => entry.path !== "/v1/models")).toEqual([]);
 });
 
-test("on the device, Stop leaves the text to review, Cancel drops it, a pause does not end listening, and a recognizer that fails keeps the words unsent", async ({ page }) => {
+test("on the device, Stop leaves the text to review, Cancel drops it, a pause does not end listening, and a recognizer that fails keeps the words unsent", async ({
+  page,
+}) => {
   await browser(page, "local");
   await page.goto(encryptedPage());
   const mic = microphone(page);
@@ -259,7 +378,9 @@ test("on the device, Stop leaves the text to review, Cancel drops it, a pause do
   expect((await heard()).sockets).toBe(0);
 });
 
-test("the longest duration and the silence rule hold on the device as they do with the server's engine", async ({ page }) => {
+test("the longest duration and the silence rule hold on the device as they do with the server's engine", async ({
+  page,
+}) => {
   test.slow();
   await browser(page, "local");
   await setting("models.voice.maxSeconds", 5);
@@ -290,15 +411,21 @@ test("the longest duration and the silence rule hold on the device as they do wi
   expect((await heard()).sockets).toBe(0);
 });
 
-test("a language whose pack is not on the device yet is the reason, and the person fetches it from the voice input's settings", async ({ page }) => {
+test("a language whose pack is not on the device yet is the reason, and the person fetches it from the voice input's settings", async ({
+  page,
+}) => {
   await browser(page, "local", "downloadable");
   await page.goto(encryptedPage());
   const mic = microphone(page);
   await expect(mic).toHaveAttribute("aria-disabled", "true");
-  await expect(status(page)).toHaveText("Speech recognition for en-US is not on this device yet. Download it in the voice input settings.");
+  await expect(status(page)).toHaveText(
+    "Speech recognition for en-US is not on this device yet. Download it in the voice input settings.",
+  );
   // Nothing is fetched until the person says so.
   expect((await fixture(page)).installs).toBe(0);
-  expect((await fixture(page)).asked.every((options) => options.processLocally && options.langs[0] === "en-US")).toBe(true);
+  expect((await fixture(page)).asked.every((options) => options.processLocally && options.langs[0] === "en-US")).toBe(
+    true,
+  );
   await page.getByLabel("Voice input settings").click();
   await page.getByRole("button", { name: "Download speech recognition for en-US" }).click();
   await expect(mic).toHaveAttribute("aria-disabled", "false");
@@ -310,7 +437,9 @@ test("a language whose pack is not on the device yet is the reason, and the pers
   await page.getByRole("button", { name: "Cancel voice input" }).click();
 });
 
-test("the vendor's service is behind the organization's switch, is said to the person, and never hears an encrypted conversation (VOI-007)", async ({ page }) => {
+test("the vendor's service is behind the organization's switch, is said to the person, and never hears an encrypted conversation (VOI-007)", async ({
+  page,
+}) => {
   // A browser whose recognizer cannot be held to the device: what it hears may go to its maker.
   await browser(page, "vendor");
   await call("models.voice.set", { use: USE, engine: "vendor" });
@@ -345,7 +474,9 @@ test("the vendor's service is behind the organization's switch, is said to the p
   expect((await fixture(page)).starts).toEqual([]);
 });
 
-test("a browser without a recognizer says why in an encrypted conversation and uses the server's engine elsewhere (VOI-054)", async ({ page }) => {
+test("a browser without a recognizer says why in an encrypted conversation and uses the server's engine elsewhere (VOI-054)", async ({
+  page,
+}) => {
   await browser(page, "none");
   const sent = traffic(page);
   await page.goto(encryptedPage());
@@ -361,13 +492,20 @@ test("a browser without a recognizer says why in an encrypted conversation and u
   expect(JSON.parse(start.body)).toEqual({ use: USE });
 });
 
-test("an administrator finds the two switches beside the other voice settings in Admin and turns one, and the next microphone follows", async ({ page }) => {
+test("an administrator finds the two switches beside the other voice settings in Admin and turns one, and the next microphone follows", async ({
+  page,
+}) => {
   // The page and the server every other test of the suite uses: Admin draws a module's settings from their definitions.
   const state = async (input: object) => {
-    const response = await fetch(`${SERVER}/workspace-api/capabilities/models.voice.get`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ use: USE, ...input }) });
-    return await response.json() as { state: string; refusal?: string; engine?: string; engines: string[] };
+    const response = await fetch(`${SERVER}/workspace-api/capabilities/models.voice.get`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ use: USE, ...input }),
+    });
+    return (await response.json()) as { state: string; refusal?: string; engine?: string; engines: string[] };
   };
-  const row = (name: string) => page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
+  const row = (name: string) =>
+    page.locator(".ad-setting").filter({ has: page.getByRole("heading", { name, exact: true }) });
   const device = () => row("Voice input: recognition on the device");
   const vendor = () => row("Voice input: the browser's or phone's vendor service");
   await page.goto("/#/admin/models");

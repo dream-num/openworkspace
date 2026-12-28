@@ -189,7 +189,8 @@ export default {
   "chat.spaceQuestion.empty": "我在有權讀取的共用檔案中找不到答案。",
   "chat.spaceQuestion.source": "開啟來源檔案",
   "chat.spaceQuestion.withMessages": "向 {name} 詢問這個聊天室的內容",
-  "chat.spaceQuestion.messagesPrivate": "只有您能看到這個回答。回答可能會引用目前所有聊天室成員都能看到的共用檔案和訊息。",
+  "chat.spaceQuestion.messagesPrivate":
+    "只有您能看到這個回答。回答可能會引用目前所有聊天室成員都能看到的共用檔案和訊息。",
   "chat.spaceQuestion.messagesEmpty": "我在這個聊天室的共用檔案或訊息中找不到答案。",
   "chat.spaceQuestion.message": "開啟原始訊息",
   "chat.spaceQuestion.extractTopics": "擷取知識主題時納入這個聊天室的訊息",
@@ -251,7 +252,8 @@ export default {
   "chat.settings.fromDeployment": "已為這個工作區設定。",
   "chat.settings.fromOrganization": "由您的機構設定。",
   "chat.settings.fromYou": "由您設定。",
-  "chat.settings.locked": "{level, select, deployment {這個工作區已鎖定此設定：{reason}} other {您的機構已鎖定此設定：{reason}}}",
+  "chat.settings.locked":
+    "{level, select, deployment {這個工作區已鎖定此設定：{reason}} other {您的機構已鎖定此設定：{reason}}}",
   "chat.accessRole": "存取權",
   "chat.add": "新增",
   "chat.addButton": "新增",
@@ -327,7 +329,8 @@ export default {
   "chat.dm.deleteTitle": "要刪除這段對話嗎？",
   "chat.dm.deleteHint": "刪除後，您和 {name} 的對話將從您的記錄中永久移除。對方仍可查看對話。",
   "chat.dm.blockTitle": "封鎖 {name}",
-  "chat.dm.blockHint": "{name} 將無法再傳送私人訊息給您。您不會看到對方在共同聊天室和群組中傳送的訊息，但對方仍可閱讀您在其中發布的內容。",
+  "chat.dm.blockHint":
+    "{name} 將無法再傳送私人訊息給您。您不會看到對方在共同聊天室和群組中傳送的訊息，但對方仍可閱讀您在其中發布的內容。",
   "chat.dm.blocked": "您已封鎖 {name}。",
   "chat.dm.hiddenPost": "來自已封鎖使用者的訊息",
   "chat.dm.showPost": "顯示訊息",
@@ -367,7 +370,8 @@ export default {
   "chat.emoji.upload": "上傳表情符號",
   "chat.emoji.file": "選擇表情符號圖片",
   "chat.emoji.name": "表情符號名稱",
-  "chat.emoji.hint": "使用 PNG、GIF、WebP 或 JPEG，大小上限為 256 KB，尺寸上限為 1024 × 1024。名稱須為 2–32 個小寫英文字母、數字或底線。",
+  "chat.emoji.hint":
+    "使用 PNG、GIF、WebP 或 JPEG，大小上限為 256 KB，尺寸上限為 1024 × 1024。名稱須為 2–32 個小寫英文字母、數字或底線。",
   "chat.emoji.pending": "待審核",
   "chat.emoji.requiresReview": "管理員將審核您上傳的內容。",
   "chat.emoji.approve": "核准",
@@ -644,7 +648,8 @@ export default {
   "chat.shared.viewer": "可檢視",
   "chat.shared.editor": "可編輯",
   "chat.digest.title": "摘要",
-  "chat.digest.means": "摘要包含決策、待解決的問題、新檔案與待辦事項，每一項都會連到所屬討論串。沒有內容時就不產生摘要。",
+  "chat.digest.means":
+    "摘要包含決策、待解決的問題、新檔案與待辦事項，每一項都會連到所屬討論串。沒有內容時就不產生摘要。",
   "chat.digest.frequency": "頻率",
   "chat.digest.off": "關閉",
   "chat.digest.daily": "每天",
@@ -781,12 +786,14 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "管理此聊天室的選填指示（僅供參考，不會擴大權限）",
   "chat.spaceAgent.skillSecurityNote": "技能和指示絕不會擴大代理程式的權限。",
   "chat.spaceAgent.sources": "資料來源",
-  "chat.spaceAgent.sourcesMeans": "除了此聊天室的訊息和檔案外，代理程式還可以使用這些資料來源。只要有成員無法開啟某個來源，就不會公開使用該來源。",
+  "chat.spaceAgent.sourcesMeans":
+    "除了此聊天室的訊息和檔案外，代理程式還可以使用這些資料來源。只要有成員無法開啟某個來源，就不會公開使用該來源。",
   "chat.spaceAgent.noSources": "除了此聊天室，沒有其他資料來源。",
   "chat.spaceAgent.addSource": "從雲端硬碟新增",
   "chat.spaceAgent.removeSource": "移除「{name}」",
   "chat.spaceAgent.sourceRestricted": "您無法開啟的資料來源",
-  "chat.spaceAgent.unreadableBy": "{count, plural, =0 {所有成員都能開啟} other {有 # 位成員無法開啟，因此不會公開使用}}",
+  "chat.spaceAgent.unreadableBy":
+    "{count, plural, =0 {所有成員都能開啟} other {有 # 位成員無法開啟，因此不會公開使用}}",
   "chat.spaceAgent.appointedBy": "由 {name} 委派",
   "chat.spaceAgent.whom": "如有疑問，請洽詢 {name} 或此聊天室的其他管理員。",
   "chat.spaceAgent.until": "委派有效期限至 {date}。",
@@ -801,7 +808,8 @@ export default {
   "chat.notice.agentManaged": "{by} 已開啟管理模式。現在即使未被提及，{agent} 也會回答問題並履行職責。",
   "chat.notice.agentMentioned": "{by} 已關閉管理模式。{agent} 只在成員提及時執行操作。",
   "chat.notice.agentStoppedBy": "{by} 已停止 {agent}。代理程式不再於此聊天室執行操作。",
-  "chat.notice.agentStopped": "{agent} 不再於此聊天室執行操作。{reason, select, appointer_left {委派人已離開或不再擔任管理員。} expired {委派已到期。} agent_paused {代理程式已暫停。} removed {機構已收回此聊天室的管理權。} other {}}",
+  "chat.notice.agentStopped":
+    "{agent} 不再於此聊天室執行操作。{reason, select, appointer_left {委派人已離開或不再擔任管理員。} expired {委派已到期。} agent_paused {代理程式已暫停。} removed {機構已收回此聊天室的管理權。} other {}}",
   "chat.notice.agentName": "{agent} · {whose}",
   "chat.why.agentEncrypted": "加密聊天室無法使用代理程式，因為工作區無法代它讀取這裡的內容。",
   "chat.why.agentsNotInstalled": "此工作區未安裝聊天室代理程式。",
@@ -886,7 +894,8 @@ export default {
   "chat.todoReminder.card": "工作提醒",
   "chat.meeting.arrange": "安排會議",
   "chat.meeting.arrangeTitle": "安排會議",
-  "chat.meeting.arrangeMeans": "聊天室代理程式只會查看成員的忙碌狀態和工作時間，不會讀取任何行程標題，並會提出最多三個時段供投票。",
+  "chat.meeting.arrangeMeans":
+    "聊天室代理程式只會查看成員的忙碌狀態和工作時間，不會讀取任何行程標題，並會提出最多三個時段供投票。",
   "chat.meeting.titleField": "會議標題",
   "chat.meeting.titlePlaceholder": "例如：第四季發布協調會議",
   "chat.meeting.duration": "持續時間",
@@ -1000,7 +1009,8 @@ export default {
   "chat.survey.descriptionField": "說明（選填）",
   "chat.survey.descriptionPlaceholder": "提供給填答成員的問卷背景說明",
   "chat.survey.anonymous": "匿名問卷",
-  "chat.survey.anonymousMeans": "系統儲存答案時不會記錄填答者姓名或時間戳記，因此任何人（包括管理員）都無法追查是哪位成員填答。",
+  "chat.survey.anonymousMeans":
+    "系統儲存答案時不會記錄填答者姓名或時間戳記，因此任何人（包括管理員）都無法追查是哪位成員填答。",
   "chat.survey.anonymousNotice": "這是匿名問卷。系統儲存答案時不會記錄您的姓名或提交時間。",
   "chat.survey.questionNumber": "第 {number} 題",
   "chat.survey.questionPrompt": "第 {number} 題的題目",
@@ -1025,7 +1035,8 @@ export default {
   "chat.survey.submitAnswer": "私下送出",
   "chat.survey.noTextAnswers": "沒有文字回覆。",
   "chat.spaceMemory.title": "聊天室記憶",
-  "chat.spaceMemory.intro": "共用筆記取自聊天室所有成員都能閱讀的內容。筆記與每位成員的個人記憶分開儲存，即使改由其他管理員的代理程式接手也會保留。",
+  "chat.spaceMemory.intro":
+    "共用筆記取自聊天室所有成員都能閱讀的內容。筆記與每位成員的個人記憶分開儲存，即使改由其他管理員的代理程式接手也會保留。",
   "chat.spaceMemory.empty": "此聊天室尚未儲存任何記憶。",
   "chat.spaceMemory.categoryLabel": "類別",
   "chat.spaceMemory.category.decision": "決策",
@@ -1069,7 +1080,8 @@ export default {
   "chat.offline.banner": "您目前離線。草稿和訊息已儲存在這部裝置上，重新連線後會自動傳送。",
   "chat.offline.queued": "您目前離線。這部裝置上有 {count, number} 則訊息等待傳送，重新連線後會自動傳送。",
   "chat.policy.title": "即時通訊政策",
-  "chat.policy.lead": "設定機構預設的對話記錄、透過保留介面自動讓訊息到期、接受邀請、外部訊息和聊天室、檔案共用限制及第三方即時通訊應用程式。",
+  "chat.policy.lead":
+    "設定機構預設的對話記錄、透過保留介面自動讓訊息到期、接受邀請、外部訊息和聊天室、檔案共用限制及第三方即時通訊應用程式。",
   "chat.policy.saved": "已儲存即時通訊政策。",
   "chat.policy.saving": "儲存中…",
   "chat.policy.save": "儲存政策",
@@ -1101,14 +1113,17 @@ export default {
   "chat.policy.thirdPartyAppsAllowlist": "受信任的第三方應用程式 ID",
   "chat.policy.thirdPartyAppsAllowlistHint": "以半形逗號分隔連接器或應用程式 ID",
   "chat.policy.trustedDomainsActive": "機構已啟用僅限受信任合作夥伴網域的限制，此限制也適用於即時通訊。",
-  "chat.policy.identityTrustedAppsActive": "「安全性 › 應用程式存取權控管」已將機構的存取權限制為僅允許受信任的應用程式。",
+  "chat.policy.identityTrustedAppsActive":
+    "「安全性 › 應用程式存取權控管」已將機構的存取權限制為僅允許受信任的應用程式。",
   "chat.policy.previewSweep": "預覽到期清理",
   "chat.policy.runSweep": "立即清理到期訊息",
   "chat.policy.confirmSweepPrompt": "要永久清除符合條件且未受法律保全保護的訊息嗎？",
   "chat.policy.confirmSweep": "確認清理到期訊息",
   "chat.policy.openRetention": "管理保留規則與法律保全措施",
-  "chat.policy.sweepPreviewResult": "預覽：已檢查 {checked} 則候選訊息。將清除 {removed} 則，依法律保全措施保留 {holds} 則，依保留規則保留 {rules} 則。",
-  "chat.policy.sweepResult": "清理完成：已檢查 {checked} 則候選訊息。已清除 {removed} 則，依法律保全措施保留 {holds} 則，依保留規則保留 {rules} 則。",
+  "chat.policy.sweepPreviewResult":
+    "預覽：已檢查 {checked} 則候選訊息。將清除 {removed} 則，依法律保全措施保留 {holds} 則，依保留規則保留 {rules} 則。",
+  "chat.policy.sweepResult":
+    "清理完成：已檢查 {checked} 則候選訊息。已清除 {removed} 則，依法律保全措施保留 {holds} 則，依保留規則保留 {rules} 則。",
   "chat.approvalCard.card": "核准申請卡片",
   "chat.approvalCard.approve": "核准",
   "chat.approvalCard.decline": "拒絕",
@@ -1154,11 +1169,15 @@ export default {
   "chat.policy.takeBack.windowHint": "可設為 2 分鐘到 7 天（預設為 24 小時）。",
   "chat.policy.takeBack.reeditLabel": "允許作者重新編輯已收回的文字",
   "chat.policy.takeBack.reeditMinutesLabel": "重新編輯時限（分鐘，1 到 60）",
-  "chat.policy.takeBack.note": "聊天室管理員仍可隨時移除任何訊息。已收回的訊息適用您的保留規則和訴訟保留措施。變更即刻生效。",
+  "chat.policy.takeBack.note":
+    "聊天室管理員仍可隨時移除任何訊息。已收回的訊息適用您的保留規則和訴訟保留措施。變更即刻生效。",
   "chat.policy.takeBack.helpSummary": "瞭解移除和收回模式",
-  "chat.policy.takeBack.helpModes": "「移除」模式與 Google Chat 相同，作者可隨時刪除自己的訊息，其他人會看到「訊息已移除」。「收回」模式與 WeChat、Feishu 和 DingTalk 相同，作者只能在時限內收回訊息，所有人都能看到收回者。切換模式不會變更先前的訊息。",
-  "chat.policy.takeBack.helpDefaults": "預設值依照常見辦公慣例設定。24 小時（1,440 分鐘）是 Feishu 的機構預設時限，最短收回時限 2 分鐘和重新編輯時限 5 分鐘與 WeChat 相同。最長可設為 7 天（10,080 分鐘）。",
-  "chat.policy.takeBack.helpGuide": "如需瞭解保留規則、訴訟保留和跨平台橋接收回訊息的運作方式，請參閱即時通訊管理員指南。",
+  "chat.policy.takeBack.helpModes":
+    "「移除」模式與 Google Chat 相同，作者可隨時刪除自己的訊息，其他人會看到「訊息已移除」。「收回」模式與 WeChat、Feishu 和 DingTalk 相同，作者只能在時限內收回訊息，所有人都能看到收回者。切換模式不會變更先前的訊息。",
+  "chat.policy.takeBack.helpDefaults":
+    "預設值依照常見辦公慣例設定。24 小時（1,440 分鐘）是 Feishu 的機構預設時限，最短收回時限 2 分鐘和重新編輯時限 5 分鐘與 WeChat 相同。最長可設為 7 天（10,080 分鐘）。",
+  "chat.policy.takeBack.helpGuide":
+    "如需瞭解保留規則、訴訟保留和跨平台橋接收回訊息的運作方式，請參閱即時通訊管理員指南。",
   "chat.dropFilesHint": "將檔案拖放至此以附加",
   "chat.attachmentsQueue": "佇列中的附件",
   "chat.upload.ready": "就緒",
@@ -1196,7 +1215,8 @@ export default {
   "chat.searchType.file": "檔案",
   "chat.clearHistory.action": "清除我的對話記錄",
   "chat.clearHistory.title": "要清除「{name}」中的記錄嗎？",
-  "chat.clearHistory.text": "這只會清除您在所有裝置上可見的這段對話記錄。其他成員的記錄會保留，之後傳送的新訊息也會正常顯示。",
+  "chat.clearHistory.text":
+    "這只會清除您在所有裝置上可見的這段對話記錄。其他成員的記錄會保留，之後傳送的新訊息也會正常顯示。",
   "chat.clearHistory.confirm": "清除記錄",
   "chat.edit.disabled": "您的機構不允許編輯已傳送的訊息。",
   "chat.edit.expiredMinutes": "可在傳送後 {count, number} 分鐘內編輯訊息",
@@ -1220,7 +1240,8 @@ export default {
   "chat.notice.ephemeralEnded": "{by} 已為雙方結束這段閱後即焚對話",
   "chat.ephemeral.start": "開始閱後即焚對話",
   "chat.ephemeral.dialogTitle": "開始閱後即焚對話",
-  "chat.ephemeral.dialogLead": "這是一對一的純文字對話，與一般私人訊息分開。訊息無論已讀或未讀，都會在指定時間後自動消失。",
+  "chat.ephemeral.dialogLead":
+    "這是一對一的純文字對話，與一般私人訊息分開。訊息無論已讀或未讀，都會在指定時間後自動消失。",
   "chat.ephemeral.personLabel": "收件人",
   "chat.ephemeral.readTimerLabel": "已讀後消失時間（秒）",
   "chat.ephemeral.unreadLifetimeLabel": "未讀時消失時間（秒）",
@@ -1239,7 +1260,8 @@ export default {
   "chat.ephemeral.timersNote": "變更只適用於後續傳送的訊息。現有訊息仍會在原定時間消失。",
   "chat.ephemeral.endAction": "為雙方結束",
   "chat.ephemeral.endTitle": "要為雙方結束閱後即焚對話嗎？",
-  "chat.ephemeral.endText": "結束對話後，雙方將立即無法再傳送訊息，這段對話的訊息也會從雙方的對話中移除。您與 {name} 的一般私人對話不受影響。",
+  "chat.ephemeral.endText":
+    "結束對話後，雙方將立即無法再傳送訊息，這段對話的訊息也會從雙方的對話中移除。您與 {name} 的一般私人對話不受影響。",
   "chat.ephemeral.countdownRead": "將於 {remaining} 後消失",
   "chat.ephemeral.countdownUnread": "未讀 · 剩餘 {remaining}",
   "chat.ephemeral.plainTextPlaceholder": "撰寫給 {name} 的閱後即焚純文字訊息",
@@ -1255,7 +1277,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "未讀訊息最短保留時間（秒）",
   "chat.policy.ephemeral.defaultUnread": "未讀訊息預設保留時間（秒）",
   "chat.policy.ephemeral.maxUnread": "未讀訊息最長保留時間（秒）",
-  "chat.policy.ephemeral.note": "預設為關閉。閱後即焚對話與一般私人訊息分開，僅允許純文字，並一律遵守生效中的訴訟保留措施與保留規則。",
+  "chat.policy.ephemeral.note":
+    "預設為關閉。閱後即焚對話與一般私人訊息分開，僅允許純文字，並一律遵守生效中的訴訟保留措施與保留規則。",
   "chat.useAsEvidence": "新增至專案…",
   "chat.removeLinkPreview": "移除連結預覽",
   "chat.preview.card": "[{kind}] {title}",
@@ -1449,5 +1472,5 @@ export default {
   "chat.secretary.invalidPost": "您的秘書無法建立圖文卡片。請重新提出要求。",
   "chat.widget.messages.description": "別人傳給您的訊息，一人一個對話泡泡，可直接回覆。",
   "chat.widget.messages.label": "即時通訊",
-  "chat.shared.commenter": "可留言"
+  "chat.shared.commenter": "可留言",
 };

@@ -1,38 +1,62 @@
-import { projectPeople } from "./project-groups";
-import { workspaceOrigin } from "@open-workspace/client-core/server";
-import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
-import { ArchiveProject, GenerateBriefingModal, ReportFormatIcon, ShareGoalModal } from "./ProjectActions";
-import { SourceLink } from "./ProjectLinks";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { displayTimeZone } from "@open-workspace/client-core/localization";
-import { groupBusinessEvents } from "@open-workspace/core/groups";
-import { useLiveEvents } from "@open-workspace/client-core/live";
-import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
-import { useT } from "@open-workspace/client-core/i18n";
-import { projectRetention, reminderInstant, sourceKind } from "./project-sources";
-import { displayDate } from "@open-workspace/client-core/model";
-import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { errorText } from "@open-workspace/client-core/shell";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { AppWindow, Archive, ArrowLeft, ChevronDown, ChevronRight, Clock3, Copy, FactCheck, FolderKanban, Link as LinkIcon, Pencil, Plus, RefreshCw, Share2, TriangleAlert, X } from "@open-workspace/client-core/ui/icons";
-import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { passageAnchorHref } from "@open-workspace/core/anchors";
-import { PROJECT_CAPABILITIES, PROJECT_EVENTS, PROJECT_RESOURCE_TYPE, type ProjectRecord, type GoalAdvisorFinding, type GoalReportArtifact, type GoalShareGrantView, type GoalWatch } from "@open-workspace/core/projects";
-import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
-import { FILE_RESOURCE } from "@open-workspace/core/surface";
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
+import { useT } from "@open-workspace/client-core/i18n";
+import { useLiveEvents } from "@open-workspace/client-core/live";
+import { displayTimeZone } from "@open-workspace/client-core/localization";
+import { displayDate } from "@open-workspace/client-core/model";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
-import { projectApi } from "./project-api";
-import { Materials } from "./Materials";
-import { ProjectForm } from "./ProjectForm";
+import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
+import { useProjectIdentity } from "@open-workspace/client-core/project-identity";
+import { workspaceOrigin } from "@open-workspace/client-core/server";
+import { errorText } from "@open-workspace/client-core/shell";
+import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
+import {
+  AppWindow,
+  Archive,
+  ArrowLeft,
+  ChevronDown,
+  ChevronRight,
+  Clock3,
+  Copy,
+  FactCheck,
+  FolderKanban,
+  Link as LinkIcon,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Share2,
+  TriangleAlert,
+  X,
+} from "@open-workspace/client-core/ui/icons";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
-import { ProjectGraph } from "./ProjectGraph";
-import { PublishedProgress } from "./ProjectProgress";
-import { ProjectOverview } from "./ProjectOverview";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
+import { passageAnchorHref } from "@open-workspace/core/anchors";
+import { groupBusinessEvents } from "@open-workspace/core/groups";
+import { PROJECT_CAPABILITIES, PROJECT_EVENTS, PROJECT_RESOURCE_TYPE } from "@open-workspace/core/projects";
+import type {
+  ProjectRecord,
+  GoalAdvisorFinding,
+  GoalReportArtifact,
+  GoalShareGrantView,
+  GoalWatch,
+} from "@open-workspace/core/projects";
+import { FILE_RESOURCE } from "@open-workspace/core/surface";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Materials } from "./Materials";
+import { projectApi } from "./project-api";
+import { projectPeople } from "./project-groups";
+import { projectRetention, reminderInstant, sourceKind } from "./project-sources";
+import { ArchiveProject, GenerateBriefingModal, ReportFormatIcon, ShareGoalModal } from "./ProjectActions";
 import { ProjectApprovals } from "./ProjectApprovals";
+import { ProjectForm } from "./ProjectForm";
+import { ProjectGraph } from "./ProjectGraph";
+import { SourceLink } from "./ProjectLinks";
+import { ProjectOverview } from "./ProjectOverview";
+import { PublishedProgress } from "./ProjectProgress";
 import { ProjectSections } from "./ProjectSections";
-import { Stakeholders } from "./Stakeholders";
 import { ProjectTabs, projectTabs } from "./ProjectTabs";
+import { Stakeholders } from "./Stakeholders";
 import { CurrentProjectPreferences, useProjectPreferences } from "./use-project-preferences";
 
 function formatWhen(value: string | number | undefined, locale: string): string {
@@ -110,7 +134,8 @@ function buildDisplayFindings(findings: GoalAdvisorFinding[]): {
       summary: f.summary,
       anchors: f.anchors,
     };
-    const isFocus = f.status === "open" && (f.severity === "high" || f.severity === "warning" || f.sourcePath === "model");
+    const isFocus =
+      f.status === "open" && (f.severity === "high" || f.severity === "warning" || f.sourcePath === "model");
     if (isFocus) focus.push(item);
     else other.push(item);
   }
@@ -141,12 +166,15 @@ export function ProjectDashboard({
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 680px)").matches);
   useEffect(() => {
     const query = window.matchMedia("(max-width: 680px)");
-    const change = () => { setCompact(query.matches); setActionsOpen(false); };
+    const change = () => {
+      setCompact(query.matches);
+      setActionsOpen(false);
+    };
     query.addEventListener("change", change);
     return () => query.removeEventListener("change", change);
   }, []);
-  const section = projectTabs.find(tab => tab === view) ?? "overview";
-  function setSection(tab: typeof projectTabs[number]) {
+  const section = projectTabs.find((tab) => tab === view) ?? "overview";
+  function setSection(tab: (typeof projectTabs)[number]) {
     const path = "#/projects/p/" + encodeURIComponent(projectId);
     location.hash = tab === "overview" ? path : path + "?section=" + tab;
   }
@@ -189,7 +217,9 @@ export function ProjectDashboard({
         projectApi.getGoal(projectId, displayTimeZone()),
         overview ? projectApi.listFindings(projectId).catch(() => ({ findings: [] })) : { findings: [] },
         overview ? projectApi.listWatches(projectId).catch(() => ({ watches: [] })) : { watches: [] },
-        overview ? projectApi.listReports(projectId).catch(() => ({ reports: [] as GoalReportArtifact[] })) : { reports: [] },
+        overview
+          ? projectApi.listReports(projectId).catch(() => ({ reports: [] as GoalReportArtifact[] }))
+          : { reports: [] },
         projectApi.listShares(projectId).catch(() => undefined),
       ]);
       if (generation === request.current) setGoal(g);
@@ -208,7 +238,6 @@ export function ProjectDashboard({
     }
   }, [projectId, overview]);
 
-
   // A cold socket also validates the session. Give it time to start the first
   // read before falling back to HTTP, then revalidate after any coverage gap.
   const initial = useRef<number | undefined>(undefined);
@@ -223,31 +252,49 @@ export function ProjectDashboard({
   // A share or role can be removed in another window while this dashboard is open.
   const verifyAccess = useCallback(() => {
     const generation = ++request.current;
-    void projectApi.getGoal(projectId, displayTimeZone()).then(result => {
-      if (generation === request.current) setGoal(result);
-    }, () => {
-      if (generation !== request.current) return;
-      detailsRequest.current = 0;
-      setGoal(undefined);
-    }).finally(() => { if (generation === request.current) setLoading(false); });
+    void projectApi
+      .getGoal(projectId, displayTimeZone())
+      .then(
+        (result) => {
+          if (generation === request.current) setGoal(result);
+        },
+        () => {
+          if (generation !== request.current) return;
+          detailsRequest.current = 0;
+          setGoal(undefined);
+        },
+      )
+      .finally(() => {
+        if (generation === request.current) setLoading(false);
+      });
   }, [projectId]);
-  useLiveEvents(["authorization.access.changed", groupBusinessEvents.groupMemberChanged.type, ...Object.values(PROJECT_EVENTS)], verifyAccess, () => {
-    clearTimeout(initial.current);
-    initial.current = undefined;
-    void loadAll();
-  });
+  useLiveEvents(
+    ["authorization.access.changed", groupBusinessEvents.groupMemberChanged.type, ...Object.values(PROJECT_EVENTS)],
+    verifyAccess,
+    () => {
+      clearTimeout(initial.current);
+      initial.current = undefined;
+      void loadAll();
+    },
+  );
   // A burst of task edits should refresh the projection once, even for a large import.
   const [taskRevision, setTaskRevision] = useState(0);
-  const tasks = useMemo(() => new Set(goal?.bindings.filter(b => b.resource.type === "todos.item").map(b => b.resource.id)), [goal]);
-  const events = useMemo(() => new Set(goal?.bindings.filter(b => sourceKind(b) === "event").map(b => b.resource.id)), [goal]);
-  const followsCalendar = goal?.bindings.some(b => sourceKind(b) === "calendar");
-  useLiveEvents(events.size || followsCalendar ? ["calendar.event.*"] : [], event => {
+  const tasks = useMemo(
+    () => new Set(goal?.bindings.filter((b) => b.resource.type === "todos.item").map((b) => b.resource.id)),
+    [goal],
+  );
+  const events = useMemo(
+    () => new Set(goal?.bindings.filter((b) => sourceKind(b) === "event").map((b) => b.resource.id)),
+    [goal],
+  );
+  const followsCalendar = goal?.bindings.some((b) => sourceKind(b) === "calendar");
+  useLiveEvents(events.size || followsCalendar ? ["calendar.event.*"] : [], (event) => {
     const data = event.data as { event?: string };
-    if (followsCalendar || events.has(data.event ?? "")) setTaskRevision(n => n + 1);
+    if (followsCalendar || events.has(data.event ?? "")) setTaskRevision((n) => n + 1);
   });
-  useLiveEvents(tasks.size ? ["todos.item.*"] : [], event => {
+  useLiveEvents(tasks.size ? ["todos.item.*"] : [], (event) => {
     const data = event.data as { item?: string; id?: string };
-    if (tasks.has(data.item ?? data.id ?? "")) setTaskRevision(n => n + 1);
+    if (tasks.has(data.item ?? data.id ?? "")) setTaskRevision((n) => n + 1);
   });
   useEffect(() => {
     if (!taskRevision) return;
@@ -264,15 +311,24 @@ export function ProjectDashboard({
   useEffect(() => {
     if (!workspaceId) return;
     const resource = { workspace: workspaceId, type: PROJECT_RESOURCE_TYPE, id: projectId };
-    return provideSurface(() => ({
-      moduleId: "projects", providerId: providerId("projects", "project"),
-      surfaceId: "#/projects/p/" + encodeURIComponent(projectId) + "?section=" + section,
-      resources: [resource],
-      contentRefs: [{ resource, ...capability(PROJECT_CAPABILITIES.goalGet, { projectId }, "Current project and its accessible references") }],
-    }), "editor");
+    return provideSurface(
+      () => ({
+        moduleId: "projects",
+        providerId: providerId("projects", "project"),
+        surfaceId: "#/projects/p/" + encodeURIComponent(projectId) + "?section=" + section,
+        resources: [resource],
+        contentRefs: [
+          {
+            resource,
+            ...capability(PROJECT_CAPABILITIES.goalGet, { projectId }, "Current project and its accessible references"),
+          },
+        ],
+      }),
+      "editor",
+    );
   }, [workspaceId, projectId, section]);
 
-  const myParticipant = goal?.participants.find(person => person.userId === currentUserId);
+  const myParticipant = goal?.participants.find((person) => person.userId === currentUserId);
   const isOwner = goal?.ownerId === currentUserId;
   const canManage = goal?.canManage ?? isOwner;
   const canCollect = goal?.state === "active" && (goal.canEdit ?? canManage);
@@ -303,76 +359,103 @@ export function ProjectDashboard({
     }
   }
 
-  if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")}/>;
-  if (!goal) return <PublishedProgress key={projectId} projectId={projectId}/>;
+  if (loading && !goal) return <LoadingBar label={t("projects.workspace.loading")} />;
+  if (!goal) return <PublishedProgress key={projectId} projectId={projectId} />;
 
-  const watchFiles = new Map(goal.bindings.filter(item => item.resource.type === FILE_RESOURCE)
-    .map(item => [item.resource.id, item.title ?? files.find(file => file.id === item.resource.id)?.name ?? t("projects.file")]));
+  const watchFiles = new Map(
+    goal.bindings
+      .filter((item) => item.resource.type === FILE_RESOURCE)
+      .map((item) => [
+        item.resource.id,
+        item.title ?? files.find((file) => file.id === item.resource.id)?.name ?? t("projects.file"),
+      ]),
+  );
   const selectedFile = watchFiles.has(watchFile) ? watchFile : "";
   const { focus: focusFindings, other: otherFindings } = buildDisplayFindings(findings);
   const collaborators = projectPeople(goal);
   const visibleAvatars = collaborators.slice(0, 3);
   const extraCollaborators = collaborators.length - visibleAvatars.length;
 
-  const actions = <>
-    {canManage && goal.state === "active" && <button type="button" className="dg-btn dg-btn-ghost prj-edit"
-      aria-label={t("projects.edit")} title={t("projects.edit")} onClick={() => setEditing(true)}>
-      <Pencil size={16} aria-hidden/><span>{t("projects.edit")}</span>
-    </button>}
-    {isOwner && goal.state === "archived" && !projectRetention(goal)?.held && <button type="button" className="dg-btn dg-btn-ghost"
-      onClick={() => setRemoving(true)}>{t("projects.delete")}</button>}
-    {canCollect && (
-      <button
-        type="button"
-        className="dg-btn dg-btn-ghost prj-briefing"
-        disabled={busy !== ""}
-        data-testid="goal-open-report-modal-btn"
-        aria-label={t("projects.workspace.generateReportCta")}
-        onClick={() => setReportModalOpen(true)}
-      >
-        <AppWindow size={16} aria-hidden />
-        <span>{t("projects.workspace.generateReportCta")}</span>
-        <span>{t("projects.workspace.briefingShort")}</span>
-      </button>
-    )}
-    {canManage && goal.state === "active" && (
-      <button
-        type="button"
-        className="dg-btn dg-btn-ghost prj-archive"
-        disabled={busy !== ""}
-        data-testid="goal-archive-btn"
-        aria-label={t("projects.archive")}
-        title={t("projects.archive")}
-        onClick={() => setArchiving(true)}
-      >
-        <Archive size={16} aria-hidden />
-        <span>{t("projects.archive")}</span>
-      </button>
-    )}
-    {canManage && goal.state !== "active" && (
-      <button
-        type="button"
-        className="dg-btn dg-btn-ghost"
-        disabled={busy !== ""}
-        data-testid="goal-reopen-btn"
-        onClick={() => void runBusy("reopen", async () => { await projectApi.reopenGoal(goal.id); }, t("projects.workspace.reopenedNotice"))}
-      >
-        <RefreshCw size={16} aria-hidden />
-        <span>{t("projects.reopen")}</span>
-      </button>
-    )}
-    {!isOwner && !canCollect && (
-      <button
-        type="button"
-        className="dg-btn dg-btn-ghost"
-        data-testid="goal-copy-link-btn"
-        onClick={() => void handleCopyGoalLink()}
-      >
-        <Copy size={16} aria-hidden />
-        <span>{t("projects.workspace.shareCopyLink")}</span>
-      </button>
-    )}
-  </>;
+  const actions = (
+    <>
+      {canManage && goal.state === "active" && (
+        <button
+          type="button"
+          className="dg-btn dg-btn-ghost prj-edit"
+          aria-label={t("projects.edit")}
+          title={t("projects.edit")}
+          onClick={() => setEditing(true)}
+        >
+          <Pencil size={16} aria-hidden />
+          <span>{t("projects.edit")}</span>
+        </button>
+      )}
+      {isOwner && goal.state === "archived" && !projectRetention(goal)?.held && (
+        <button type="button" className="dg-btn dg-btn-ghost" onClick={() => setRemoving(true)}>
+          {t("projects.delete")}
+        </button>
+      )}
+      {canCollect && (
+        <button
+          type="button"
+          className="dg-btn dg-btn-ghost prj-briefing"
+          disabled={busy !== ""}
+          data-testid="goal-open-report-modal-btn"
+          aria-label={t("projects.workspace.generateReportCta")}
+          onClick={() => setReportModalOpen(true)}
+        >
+          <AppWindow size={16} aria-hidden />
+          <span>{t("projects.workspace.generateReportCta")}</span>
+          <span>{t("projects.workspace.briefingShort")}</span>
+        </button>
+      )}
+      {canManage && goal.state === "active" && (
+        <button
+          type="button"
+          className="dg-btn dg-btn-ghost prj-archive"
+          disabled={busy !== ""}
+          data-testid="goal-archive-btn"
+          aria-label={t("projects.archive")}
+          title={t("projects.archive")}
+          onClick={() => setArchiving(true)}
+        >
+          <Archive size={16} aria-hidden />
+          <span>{t("projects.archive")}</span>
+        </button>
+      )}
+      {canManage && goal.state !== "active" && (
+        <button
+          type="button"
+          className="dg-btn dg-btn-ghost"
+          disabled={busy !== ""}
+          data-testid="goal-reopen-btn"
+          onClick={() =>
+            void runBusy(
+              "reopen",
+              async () => {
+                await projectApi.reopenGoal(goal.id);
+              },
+              t("projects.workspace.reopenedNotice"),
+            )
+          }
+        >
+          <RefreshCw size={16} aria-hidden />
+          <span>{t("projects.reopen")}</span>
+        </button>
+      )}
+      {!isOwner && !canCollect && (
+        <button
+          type="button"
+          className="dg-btn dg-btn-ghost"
+          data-testid="goal-copy-link-btn"
+          onClick={() => void handleCopyGoalLink()}
+        >
+          <Copy size={16} aria-hidden />
+          <span>{t("projects.workspace.shareCopyLink")}</span>
+        </button>
+      )}
+    </>
+  );
 
   const renderFindingCard = (f: DisplayFinding) => (
     <article key={f.id} className={`dg-finding dg-finding-${f.severity}`} data-testid={`goal-finding-${f.kind}`}>
@@ -403,9 +486,11 @@ export function ProjectDashboard({
               type="button"
               className="dg-btn dg-btn-sm dg-btn-ghost"
               disabled={busy !== ""}
-              onClick={() => void runBusy(`find-${f.id}`, async () => {
-                for (const fid of f.ids) await projectApi.updateFindingStatus(goal.id, fid, "acknowledged");
-              })}
+              onClick={() =>
+                void runBusy(`find-${f.id}`, async () => {
+                  for (const fid of f.ids) await projectApi.updateFindingStatus(goal.id, fid, "acknowledged");
+                })
+              }
             >
               {t("projects.workspace.acknowledge")}
             </button>
@@ -413,9 +498,11 @@ export function ProjectDashboard({
               type="button"
               className="dg-btn dg-btn-sm dg-btn-ghost"
               disabled={busy !== ""}
-              onClick={() => void runBusy(`find-${f.id}`, async () => {
-                for (const fid of f.ids) await projectApi.updateFindingStatus(goal.id, fid, "resolved");
-              })}
+              onClick={() =>
+                void runBusy(`find-${f.id}`, async () => {
+                  for (const fid of f.ids) await projectApi.updateFindingStatus(goal.id, fid, "resolved");
+                })
+              }
             >
               {t("projects.workspace.resolve")}
             </button>
@@ -430,7 +517,9 @@ export function ProjectDashboard({
             return href ? (
               <a key={idx} href={href} className="dg-source-chip">
                 <LinkIcon size={14} aria-hidden />
-                <span>{t("projects.workspace.openSourceLink")} #{idx + 1}</span>
+                <span>
+                  {t("projects.workspace.openSourceLink")} #{idx + 1}
+                </span>
               </a>
             ) : null;
           })}
@@ -443,13 +532,23 @@ export function ProjectDashboard({
     <section className="dg-dashboard" data-testid="goal-dashboard" aria-labelledby="goal-dash-title">
       <header className="dg-hero">
         <div className="dg-hero-main">
-          <button type="button" className="dg-back-link" aria-label={t("projects.back")} title={t("projects.back")} onClick={onBack}>
+          <button
+            type="button"
+            className="dg-back-link"
+            aria-label={t("projects.back")}
+            title={t("projects.back")}
+            onClick={onBack}
+          >
             <ArrowLeft size={16} aria-hidden />
             <span>{t("projects.back")}</span>
           </button>
           <div className="dg-hero-title-row">
-            <span className="prj-project-symbol"><FolderKanban size={20} aria-hidden/></span>
-            <h1 id="goal-dash-title" className="dg-hero-title" data-testid="goal-dashboard-title">{goal.title}</h1>
+            <span className="prj-project-symbol">
+              <FolderKanban size={20} aria-hidden />
+            </span>
+            <h1 id="goal-dash-title" className="dg-hero-title" data-testid="goal-dashboard-title">
+              {goal.title}
+            </h1>
             <span className={goalStateBadgeClass(goal.state)} data-testid="goal-dashboard-state">
               {t(`projects.workspace.state.${goal.state}`)}
             </span>
@@ -471,265 +570,424 @@ export function ProjectDashboard({
         <div className="dg-hero-actions">
           <div className="dg-share-pill">
             <span className="dg-avatar-stack">
-              {visibleAvatars.map(person => <PersonChip key={person.userId} id={person.userId}
-                name={person.name ?? person.email} avatarOnly className="prj-avatar"/>)}
+              {visibleAvatars.map((person) => (
+                <PersonChip
+                  key={person.userId}
+                  id={person.userId}
+                  name={person.name ?? person.email}
+                  avatarOnly
+                  className="prj-avatar"
+                />
+              ))}
             </span>
-            <button type="button" data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
-              onClick={() => setShareOpen(true)} title={t("projects.workspace.participantsHeading")}>
+            <button
+              type="button"
+              data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
+              onClick={() => setShareOpen(true)}
+              title={t("projects.workspace.participantsHeading")}
+            >
               {extraCollaborators > 0 && <span className="dg-avatar-more">+{extraCollaborators}</span>}
-              <Share2 size={14} aria-hidden/>
+              <Share2 size={14} aria-hidden />
               <span>{canManage ? t("projects.workspace.shareButton") : t("projects.workspace.accessButton")}</span>
             </button>
           </div>
 
-          {compact ? <Popover open={actionsOpen} onOpenChange={setActionsOpen} align="end"
-            triggerClassName="dg-btn dg-btn-ghost" trigger={<>{t("projects.workspace.actions")}<ChevronDown size={16}/></>}>
-            <div className="prj-menu" onClick={() => setActionsOpen(false)}>{actions}</div>
-          </Popover> : actions}
+          {compact ? (
+            <Popover
+              open={actionsOpen}
+              onOpenChange={setActionsOpen}
+              align="end"
+              triggerClassName="dg-btn dg-btn-ghost"
+              trigger={
+                <>
+                  {t("projects.workspace.actions")}
+                  <ChevronDown size={16} />
+                </>
+              }
+            >
+              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The container closes the menu when a child action is activated with mouse or keyboard. */}
+              <div className="prj-menu" onClick={() => setActionsOpen(false)}>
+                {actions}
+              </div>
+            </Popover>
+          ) : (
+            actions
+          )}
         </div>
       </header>
 
-      {notice && <p className="dc-status" role="status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>{notice}
-        <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}><X size={16}/></button>
-      </p>}
-      {error && <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>{error}</p>}
+      {notice && (
+        <output className="dc-status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>
+          {notice}
+          <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}>
+            <X size={16} />
+          </button>
+        </output>
+      )}
+      {error && (
+        <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>
+          {error}
+        </p>
+      )}
       <CurrentProjectPreferences.Provider value={preferences}>
-      <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection}/>
-      <div className="prj-body" key={section} role="region" aria-label={goal.title + " · " + t(`projects.nav.${section}`)} tabIndex={0}>
-      {section === "related" && <div className="prj-actions">
-        <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>{t("projects.pulse.link")}<ChevronRight size={16}/></a>
-      </div>}
-      {section === "overview" ? (
-        <ProjectOverview reload={loadAll} goal={goal} files={files} watches={watches} select={setSection}
-          materials={<Materials goal={goal} files={files} canEdit={canCollect} reload={loadAll}/>}
-          checks={<section className="dg-card" data-testid="goal-advisor-section">
-            <div className="dg-card-head">
-              <div>
-                <h2 className="dg-card-heading">
-                  <FactCheck size={18} aria-hidden />
-                  <span>{t("projects.workspace.advisorFocusHeading")}</span>
-                </h2>
-              </div>
-              <div className="dc-chip-row">
-                {focusFindings.length > 0 && (
-                  <span className="dg-badge dg-badge-danger">
-                    {t("projects.workspace.focusCountBadge", { count: focusFindings.length })}
-                  </span>
-                )}
-                {canCollect && goal.state === "active" && (
-                  <button
-                    type="button"
-                    className="dg-btn dg-btn-sm dg-btn-ghost"
-                    disabled={busy !== ""}
-                    data-testid="goal-run-advisor-btn"
-                    onClick={() => void runBusy("advisor", async () => { await projectApi.runAdvisor(goal.id); }, t("projects.workspace.advisorCompleted"))}
-                  >
-                    <RefreshCw size={16} aria-hidden />
-                    <span>{t("projects.workspace.runAdvisorShort")}</span>
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {focusFindings.length === 0 && otherFindings.length === 0 ? (
-              <p className="dg-item-meta">{t("projects.workspace.advisorEmpty")}</p>
-            ) : (
-              <>
-                {focusFindings.length === 0 ? (
-                  <p className="dg-item-meta">{t("projects.workspace.advisorAllClear")}</p>
-                ) : (
-                  <div className="dg-list">
-                    {focusFindings.map(renderFindingCard)}
-                  </div>
-                )}
-
-                {otherFindings.length > 0 && (
-                  <div className="dg-disclosure-wrap">
-                    <button
-                      type="button"
-                      className="dg-disclosure-btn"
-                      aria-expanded={otherFindingsOpen}
-                      data-testid="goal-advisor-other-toggle"
-                      onClick={() => setOtherFindingsOpen((v) => !v)}
-                    >
-                      {otherFindingsOpen ? <ChevronDown size={16} aria-hidden /> : <ChevronRight size={16} aria-hidden />}
-                      <span>{t("projects.workspace.advisorOtherToggle", { count: otherFindings.length })}</span>
-                    </button>
-                    {otherFindingsOpen && (
-                      <div className="dg-list" style={{ marginTop: "10px" }}>
-                        {otherFindings.map(renderFindingCard)}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </>
-            )}
-          </section>}
+        <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection} />
+        <section
+          className="prj-body"
+          key={section}
+          aria-label={goal.title + " · " + t(`projects.nav.${section}`)}
+          // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The project pane must be focusable so keyboard users can scroll its content.
+          tabIndex={0}
         >
-          <section className="dg-card">
-          <div data-testid="goal-reports-section" className="dg-subblock">
-            <div className="dg-subhead">
-              <span className="dg-subhead-label">
-                {t("projects.workspace.briefingsRailHeading", { count: reports.length })}
-              </span>
-              {canCollect && (
-                <button
-                  type="button"
-                  className="dg-btn dg-btn-xs dg-btn-ghost"
-                  onClick={() => setReportModalOpen(true)}
-                >
-                  <Plus size={16} aria-hidden />
-                  <span>{t("projects.workspace.generateReportShort")}</span>
-                </button>
-              )}
+          {section === "related" && (
+            <div className="prj-actions">
+              <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>
+                {t("projects.pulse.link")}
+                <ChevronRight size={16} />
+              </a>
             </div>
-
-            {!!reports.length && (
-              <div className="dg-list">
-                {reports.map((r) => (
-                  <article key={r.id} className="dg-item" data-testid={`goal-report-card-${r.format}`}>
-                    <div className="dg-item-top">
-                      <div className="dc-chip-row" style={{ minWidth: 0 }}>
-                        <ReportFormatIcon format={r.format} />
-                        <span className="dg-item-title" data-testid={`goal-report-link-${r.format}`}>
-                          <SourceLink href={r.href} title={r.title}>{r.title}</SourceLink>
-                        </span>
-                      </div>
-                      <span className="dg-badge dg-badge-primary">{t(`projects.workspace.reportFormat.${r.format}`)}</span>
+          )}
+          {section === "overview" ? (
+            <ProjectOverview
+              reload={loadAll}
+              goal={goal}
+              files={files}
+              watches={watches}
+              select={setSection}
+              materials={<Materials goal={goal} files={files} canEdit={canCollect} reload={loadAll} />}
+              checks={
+                <section className="dg-card" data-testid="goal-advisor-section">
+                  <div className="dg-card-head">
+                    <div>
+                      <h2 className="dg-card-heading">
+                        <FactCheck size={18} aria-hidden />
+                        <span>{t("projects.workspace.advisorFocusHeading")}</span>
+                      </h2>
                     </div>
-                    <p className="dg-item-meta">
-                      {t("projects.workspace.evidenceRefsCount", { count: r.evidenceRefs.length })} · {formatWhen(r.createdAt, locale)}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-          </section>
-          <section className="dg-card">
-            <div className="dg-subhead">
-              <h2 id="project-reminders" tabIndex={-1} className="dg-subhead-label">{t("projects.watchList")}</h2>
-              {canCollect && <button type="button" className="dg-btn dg-btn-xs dg-btn-ghost" onClick={() => setWatchFormOpen(value => !value)}>
-                <Plus size={16} aria-hidden/>{t("projects.workspace.addWatchToggle")}
-              </button>}
-            </div>
-            <div className="dg-list">
-              {watches.map((w) => (
-                <div key={w.id} className={`dg-item ${w.status === "triggered" ? "dg-item-triggered" : ""}`} data-testid={`goal-watch-${w.status}`}>
-                  <div className="dg-item-top">
-                    <strong className="dg-item-title">{w.conditionSummary}</strong>
-                    <span className={watchStatusBadgeClass(w.status)}>{t(`projects.workspace.watchStatus.${w.status}`)}</span>
+                    <div className="dc-chip-row">
+                      {focusFindings.length > 0 && (
+                        <span className="dg-badge dg-badge-danger">
+                          {t("projects.workspace.focusCountBadge", { count: focusFindings.length })}
+                        </span>
+                      )}
+                      {canCollect && goal.state === "active" && (
+                        <button
+                          type="button"
+                          className="dg-btn dg-btn-sm dg-btn-ghost"
+                          disabled={busy !== ""}
+                          data-testid="goal-run-advisor-btn"
+                          onClick={() =>
+                            void runBusy(
+                              "advisor",
+                              async () => {
+                                await projectApi.runAdvisor(goal.id);
+                              },
+                              t("projects.workspace.advisorCompleted"),
+                            )
+                          }
+                        >
+                          <RefreshCw size={16} aria-hidden />
+                          <span>{t("projects.workspace.runAdvisorShort")}</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <div className="dc-chip-row">
-                    <span className="dg-badge dg-badge-neutral">{t(`projects.workspace.watchKind.${w.kind}`)}</span>
-                    {typeof w.target.triggerAt === "string" && <time dateTime={w.target.triggerAt}>{formatWhen(w.target.triggerAt, locale)}</time>}
-                    {canCollect && w.status === "watching" && (
+
+                  {focusFindings.length === 0 && otherFindings.length === 0 ? (
+                    <p className="dg-item-meta">{t("projects.workspace.advisorEmpty")}</p>
+                  ) : (
+                    <>
+                      {focusFindings.length === 0 ? (
+                        <p className="dg-item-meta">{t("projects.workspace.advisorAllClear")}</p>
+                      ) : (
+                        <div className="dg-list">{focusFindings.map(renderFindingCard)}</div>
+                      )}
+
+                      {otherFindings.length > 0 && (
+                        <div className="dg-disclosure-wrap">
+                          <button
+                            type="button"
+                            className="dg-disclosure-btn"
+                            aria-expanded={otherFindingsOpen}
+                            data-testid="goal-advisor-other-toggle"
+                            onClick={() => setOtherFindingsOpen((v) => !v)}
+                          >
+                            {otherFindingsOpen ? (
+                              <ChevronDown size={16} aria-hidden />
+                            ) : (
+                              <ChevronRight size={16} aria-hidden />
+                            )}
+                            <span>{t("projects.workspace.advisorOtherToggle", { count: otherFindings.length })}</span>
+                          </button>
+                          {otherFindingsOpen && (
+                            <div className="dg-list" style={{ marginTop: "10px" }}>
+                              {otherFindings.map(renderFindingCard)}
+                            </div>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </section>
+              }
+            >
+              <section className="dg-card">
+                <div data-testid="goal-reports-section" className="dg-subblock">
+                  <div className="dg-subhead">
+                    <span className="dg-subhead-label">
+                      {t("projects.workspace.briefingsRailHeading", { count: reports.length })}
+                    </span>
+                    {canCollect && (
                       <button
                         type="button"
                         className="dg-btn dg-btn-xs dg-btn-ghost"
-                        onClick={() => void runBusy(`dismiss-${w.id}`, async () => { await projectApi.dismissWatch(goal.id, w.id); })}
+                        onClick={() => setReportModalOpen(true)}
                       >
-                        {t("projects.workspace.dismissWatch")}
+                        <Plus size={16} aria-hidden />
+                        <span>{t("projects.workspace.generateReportShort")}</span>
                       </button>
                     )}
                   </div>
+
+                  {!!reports.length && (
+                    <div className="dg-list">
+                      {reports.map((r) => (
+                        <article key={r.id} className="dg-item" data-testid={`goal-report-card-${r.format}`}>
+                          <div className="dg-item-top">
+                            <div className="dc-chip-row" style={{ minWidth: 0 }}>
+                              <ReportFormatIcon format={r.format} />
+                              <span className="dg-item-title" data-testid={`goal-report-link-${r.format}`}>
+                                <SourceLink href={r.href} title={r.title}>
+                                  {r.title}
+                                </SourceLink>
+                              </span>
+                            </div>
+                            <span className="dg-badge dg-badge-primary">
+                              {t(`projects.workspace.reportFormat.${r.format}`)}
+                            </span>
+                          </div>
+                          <p className="dg-item-meta">
+                            {t("projects.workspace.evidenceRefsCount", { count: r.evidenceRefs.length })} ·{" "}
+                            {formatWhen(r.createdAt, locale)}
+                          </p>
+                        </article>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
-            {watchFormOpen && canCollect && (
-              <form
-                className="dg-inline-form"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (!watchSummary.trim()) return;
-                  void runBusy("add-watch", async () => {
-                    await projectApi.createWatch({
-                      projectId: goal.id,
-                      kind: selectedFile ? "file_change" : "date",
-                      target: selectedFile
-                        ? { resourceType: FILE_RESOURCE, resourceId: selectedFile }
-                        : { triggerAt: reminderInstant(watchDue) },
-                      conditionSummary: watchSummary.trim(),
-                    });
-                    setWatchSummary("");
-                    setWatchFile("");
-                    setWatchDue("");
-                    setWatchFormOpen(false);
-                  });
-                }}
-              >
-                <input
-                  type="text"
-                  className="dg-input"
-                  value={watchSummary}
-                  placeholder={t("projects.workspace.watchPlaceholder")}
-                  onChange={(e) => setWatchSummary(e.target.value)}
-                />
-                {watchFiles.size > 0 && <SelectControl aria-label={t("projects.watchTarget")} value={selectedFile}
-                  onChange={event => setWatchFile(event.target.value)}>
-                  <option value="">{t("projects.watchTime")}</option>
-                  {[...watchFiles].map(([id, name]) => <option key={id} value={id}>{t("projects.watchChanges", { name })}</option>)}
-                </SelectControl>}
-                {!selectedFile && <LocalDateField required
-                  type="datetime-local"
-                  className="dg-input"
-                  value={watchDue}
-                  aria-label={t("projects.workspace.watchDateLabel")}
-                  onChange={(e) => setWatchDue(e.target.value)}
-                />}
-                <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
-                  <button type="button" className="dg-btn dg-btn-sm dg-btn-ghost" onClick={() => setWatchFormOpen(false)}>
-                    {t("projects.workspace.cancel")}
-                  </button>
-                  <button type="submit" className="dc-primary dg-btn dg-btn-sm" disabled={busy !== "" || !watchSummary.trim() || (!selectedFile && !watchDue)}>
-                    {t("projects.workspace.addWatchSubmit")}
-                  </button>
+              </section>
+              <section className="dg-card">
+                <div className="dg-subhead">
+                  <h2 id="project-reminders" tabIndex={-1} className="dg-subhead-label">
+                    {t("projects.watchList")}
+                  </h2>
+                  {canCollect && (
+                    <button
+                      type="button"
+                      className="dg-btn dg-btn-xs dg-btn-ghost"
+                      onClick={() => setWatchFormOpen((value) => !value)}
+                    >
+                      <Plus size={16} aria-hidden />
+                      {t("projects.workspace.addWatchToggle")}
+                    </button>
+                  )}
                 </div>
-              </form>
-            )}
-          </section>
-        </ProjectOverview>
-      ) : section === "graph" ? (
-        <ProjectGraph key={goal.id} goal={goal} refresh={verifyAccess}/>
-      ) : section === "people" ? (
-        <Stakeholders share={() => setShareOpen(true)} goal={goal} currentUserId={currentUserId} reload={loadAll}/>
-      ) : section === "approvals" ? (
-        <ProjectApprovals goal={goal} canEdit={canCollect} reload={loadAll}/>
-      ) : <ProjectSections editProject={() => setEditing(true)} section={section} goal={goal} canEdit={canCollect}
-        reviewNotes={reviewNotes} setReviewNotes={setReviewNotes} reload={loadAll}/>}
-      </div>
+                <div className="dg-list">
+                  {watches.map((w) => (
+                    <div
+                      key={w.id}
+                      className={`dg-item ${w.status === "triggered" ? "dg-item-triggered" : ""}`}
+                      data-testid={`goal-watch-${w.status}`}
+                    >
+                      <div className="dg-item-top">
+                        <strong className="dg-item-title">{w.conditionSummary}</strong>
+                        <span className={watchStatusBadgeClass(w.status)}>
+                          {t(`projects.workspace.watchStatus.${w.status}`)}
+                        </span>
+                      </div>
+                      <div className="dc-chip-row">
+                        <span className="dg-badge dg-badge-neutral">{t(`projects.workspace.watchKind.${w.kind}`)}</span>
+                        {typeof w.target.triggerAt === "string" && (
+                          <time dateTime={w.target.triggerAt}>{formatWhen(w.target.triggerAt, locale)}</time>
+                        )}
+                        {canCollect && w.status === "watching" && (
+                          <button
+                            type="button"
+                            className="dg-btn dg-btn-xs dg-btn-ghost"
+                            onClick={() =>
+                              void runBusy(`dismiss-${w.id}`, async () => {
+                                await projectApi.dismissWatch(goal.id, w.id);
+                              })
+                            }
+                          >
+                            {t("projects.workspace.dismissWatch")}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                {watchFormOpen && canCollect && (
+                  <form
+                    className="dg-inline-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!watchSummary.trim()) return;
+                      void runBusy("add-watch", async () => {
+                        await projectApi.createWatch({
+                          projectId: goal.id,
+                          kind: selectedFile ? "file_change" : "date",
+                          target: selectedFile
+                            ? { resourceType: FILE_RESOURCE, resourceId: selectedFile }
+                            : { triggerAt: reminderInstant(watchDue) },
+                          conditionSummary: watchSummary.trim(),
+                        });
+                        setWatchSummary("");
+                        setWatchFile("");
+                        setWatchDue("");
+                        setWatchFormOpen(false);
+                      });
+                    }}
+                  >
+                    <input
+                      type="text"
+                      className="dg-input"
+                      value={watchSummary}
+                      placeholder={t("projects.workspace.watchPlaceholder")}
+                      onChange={(e) => setWatchSummary(e.target.value)}
+                    />
+                    {watchFiles.size > 0 && (
+                      <SelectControl
+                        aria-label={t("projects.watchTarget")}
+                        value={selectedFile}
+                        onChange={(event) => setWatchFile(event.target.value)}
+                      >
+                        <option value="">{t("projects.watchTime")}</option>
+                        {[...watchFiles].map(([id, name]) => (
+                          <option key={id} value={id}>
+                            {t("projects.watchChanges", { name })}
+                          </option>
+                        ))}
+                      </SelectControl>
+                    )}
+                    {!selectedFile && (
+                      <LocalDateField
+                        required
+                        type="datetime-local"
+                        className="dg-input"
+                        value={watchDue}
+                        aria-label={t("projects.workspace.watchDateLabel")}
+                        onChange={(e) => setWatchDue(e.target.value)}
+                      />
+                    )}
+                    <div style={{ display: "flex", justifyContent: "flex-end", gap: "8px" }}>
+                      <button
+                        type="button"
+                        className="dg-btn dg-btn-sm dg-btn-ghost"
+                        onClick={() => setWatchFormOpen(false)}
+                      >
+                        {t("projects.workspace.cancel")}
+                      </button>
+                      <button
+                        type="submit"
+                        className="dc-primary dg-btn dg-btn-sm"
+                        disabled={busy !== "" || !watchSummary.trim() || (!selectedFile && !watchDue)}
+                      >
+                        {t("projects.workspace.addWatchSubmit")}
+                      </button>
+                    </div>
+                  </form>
+                )}
+              </section>
+            </ProjectOverview>
+          ) : section === "graph" ? (
+            <ProjectGraph key={goal.id} goal={goal} refresh={verifyAccess} />
+          ) : section === "people" ? (
+            <Stakeholders share={() => setShareOpen(true)} goal={goal} currentUserId={currentUserId} reload={loadAll} />
+          ) : section === "approvals" ? (
+            <ProjectApprovals goal={goal} canEdit={canCollect} reload={loadAll} />
+          ) : (
+            <ProjectSections
+              editProject={() => setEditing(true)}
+              section={section}
+              goal={goal}
+              canEdit={canCollect}
+              reviewNotes={reviewNotes}
+              setReviewNotes={setReviewNotes}
+              reload={loadAll}
+            />
+          )}
+        </section>
       </CurrentProjectPreferences.Provider>
-      {editing && <ProjectForm workspaceId={goal.workspaceId} project={goal} close={() => setEditing(false)}
-        saved={() => { setEditing(false); void loadAll(); }}/>}
-      {removing && <Dialog title={t("projects.delete")} className="prj-dialog" onClose={() => setRemoving(false)}>
-        <p>{t("projects.deleteNote")}</p>
-        <div className="dialog-actions">
-          <button type="button" className="text-button" disabled={!!busy} onClick={() => setRemoving(false)}>{t("workspace.cancel")}</button>
-          <button type="button" className="primary" disabled={!!busy} onClick={async () => {
-            setBusy("delete");
-            try {
-              await projectApi.remove(goal.id, goal.version);
-              void identity.refresh();
-              onBack();
-            } catch (reason) {
-              setBusy("");
-              setRemoving(false);
-              setError(errorText(reason));
-            }
-          }}>{t("projects.delete")}</button>
-        </div>
-      </Dialog>}
-      {archiving && canManage && goal.state === "active" && <ArchiveProject goal={goal} close={() => setArchiving(false)}
-        archived={project => {
-          setGoal(project);
-          setArchiving(false);
-          setNotice(t("projects.workspace.archivedNotice"));
-          void identity.refresh();
-        }}/>}
-      {reportModalOpen && canCollect && <GenerateBriefingModal goal={goal} refresh={loadAll} close={() => setReportModalOpen(false)}/>}
-      {shareOpen && <ShareGoalModal goal={goal} shares={shares} canManage={canManage} link={link}
-        updated={grants => { setShares(grants); void loadAll(); }} onClose={() => setShareOpen(false)}
-        unavailable={accessUnavailable} retry={loadAll}/>}
+      {editing && (
+        <ProjectForm
+          workspaceId={goal.workspaceId}
+          project={goal}
+          close={() => setEditing(false)}
+          saved={() => {
+            setEditing(false);
+            void loadAll();
+          }}
+        />
+      )}
+      {removing && (
+        <Dialog title={t("projects.delete")} className="prj-dialog" onClose={() => setRemoving(false)}>
+          <p>{t("projects.deleteNote")}</p>
+          <div className="dialog-actions">
+            <button type="button" className="text-button" disabled={!!busy} onClick={() => setRemoving(false)}>
+              {t("workspace.cancel")}
+            </button>
+            <button
+              type="button"
+              className="primary"
+              disabled={!!busy}
+              onClick={async () => {
+                setBusy("delete");
+                try {
+                  await projectApi.remove(goal.id, goal.version);
+                  void identity.refresh();
+                  onBack();
+                } catch (reason) {
+                  setBusy("");
+                  setRemoving(false);
+                  setError(errorText(reason));
+                }
+              }}
+            >
+              {t("projects.delete")}
+            </button>
+          </div>
+        </Dialog>
+      )}
+      {archiving && canManage && goal.state === "active" && (
+        <ArchiveProject
+          goal={goal}
+          close={() => setArchiving(false)}
+          archived={(project) => {
+            setGoal(project);
+            setArchiving(false);
+            setNotice(t("projects.workspace.archivedNotice"));
+            void identity.refresh();
+          }}
+        />
+      )}
+      {reportModalOpen && canCollect && (
+        <GenerateBriefingModal goal={goal} refresh={loadAll} close={() => setReportModalOpen(false)} />
+      )}
+      {shareOpen && (
+        <ShareGoalModal
+          goal={goal}
+          shares={shares}
+          canManage={canManage}
+          link={link}
+          updated={(grants) => {
+            setShares(grants);
+            void loadAll();
+          }}
+          onClose={() => setShareOpen(false)}
+          unavailable={accessUnavailable}
+          retry={loadAll}
+        />
+      )}
     </section>
   );
 }

@@ -9,15 +9,17 @@ export type TestProjects = {
 
 // The file reset leaves active projects in the header and in Chat's project picker.
 export const test = base.extend<{ projects: TestProjects }>({
-  projects: async ({ request }, use) => {
+  projects: async ({ request }, provide) => {
     const ids: string[] = [];
-    await use({
+    await provide({
       async create(title) {
         const project = await tool(request, "projects_project_create", { title });
         ids.push(project.id);
         return project;
       },
-      track(id) { ids.push(id); },
+      track(id) {
+        ids.push(id);
+      },
     });
     for (const projectId of ids.reverse()) await tool(request, "projects_project_archive", { projectId });
   },

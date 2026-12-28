@@ -190,17 +190,18 @@ export function memoryCrossSystemOutcomes(): CrossSystemOutcomesRepository {
     async listStageTimings(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(5000, filter.limit ?? 1000));
       return [...stages.values()]
-        .filter((r) =>
-          r.workspaceId === workspaceId
-          && (!filter.correlationId || r.correlationId === filter.correlationId)
-          && (!filter.decisionId || r.decisionId === filter.decisionId)
-          && (!filter.flowRunId || r.flowRunId === filter.flowRunId)
-          && (!filter.connectionId || r.connectionId === filter.connectionId)
-          && (!filter.modelUse || r.modelUse === filter.modelUse)
-          && (!filter.stageTimeClass || r.stageTimeClass === filter.stageTimeClass)
-          && (!filter.failureClass || r.failureClass === filter.failureClass)
-          && (filter.sinceMs === undefined || r.startedAt >= filter.sinceMs)
-          && (filter.untilMs === undefined || r.endedAt <= filter.untilMs),
+        .filter(
+          (r) =>
+            r.workspaceId === workspaceId &&
+            (!filter.correlationId || r.correlationId === filter.correlationId) &&
+            (!filter.decisionId || r.decisionId === filter.decisionId) &&
+            (!filter.flowRunId || r.flowRunId === filter.flowRunId) &&
+            (!filter.connectionId || r.connectionId === filter.connectionId) &&
+            (!filter.modelUse || r.modelUse === filter.modelUse) &&
+            (!filter.stageTimeClass || r.stageTimeClass === filter.stageTimeClass) &&
+            (!filter.failureClass || r.failureClass === filter.failureClass) &&
+            (filter.sinceMs === undefined || r.startedAt >= filter.sinceMs) &&
+            (filter.untilMs === undefined || r.endedAt <= filter.untilMs),
         )
         .sort((a, b) => b.startedAt - a.startedAt || a.id.localeCompare(b.id))
         .slice(0, limit)
@@ -221,18 +222,19 @@ export function memoryCrossSystemOutcomes(): CrossSystemOutcomesRepository {
     async listGradedOutcomes(workspaceId, filter = {}) {
       const limit = Math.max(1, Math.min(5000, filter.limit ?? 1000));
       return [...outcomes.values()]
-        .filter((r) =>
-          r.workspaceId === workspaceId
-          && (!filter.correlationId || r.correlationId === filter.correlationId)
-          && (!filter.decisionId || r.decisionId === filter.decisionId)
-          && (!filter.connectionId || r.connectionId === filter.connectionId)
-          && (!filter.operationId || r.operationId === filter.operationId)
-          && (!filter.gradedOutcome || r.gradedOutcome === filter.gradedOutcome)
-          && (!filter.aiOutputId || r.aiOutputId === filter.aiOutputId)
-          && (!filter.taskId || r.taskId === filter.taskId)
-          && (filter.includeSuperseded === true || r.supersededAt === undefined)
-          && (filter.sinceMs === undefined || r.recordedAt >= filter.sinceMs)
-          && (filter.untilMs === undefined || r.recordedAt <= filter.untilMs),
+        .filter(
+          (r) =>
+            r.workspaceId === workspaceId &&
+            (!filter.correlationId || r.correlationId === filter.correlationId) &&
+            (!filter.decisionId || r.decisionId === filter.decisionId) &&
+            (!filter.connectionId || r.connectionId === filter.connectionId) &&
+            (!filter.operationId || r.operationId === filter.operationId) &&
+            (!filter.gradedOutcome || r.gradedOutcome === filter.gradedOutcome) &&
+            (!filter.aiOutputId || r.aiOutputId === filter.aiOutputId) &&
+            (!filter.taskId || r.taskId === filter.taskId) &&
+            (filter.includeSuperseded === true || r.supersededAt === undefined) &&
+            (filter.sinceMs === undefined || r.recordedAt >= filter.sinceMs) &&
+            (filter.untilMs === undefined || r.recordedAt <= filter.untilMs),
         )
         .sort((a, b) => b.recordedAt - a.recordedAt || a.id.localeCompare(b.id))
         .slice(0, limit)
@@ -242,11 +244,11 @@ export function memoryCrossSystemOutcomes(): CrossSystemOutcomesRepository {
       let changed = 0;
       for (const r of outcomes.values()) {
         if (
-          r.workspaceId === workspaceId
-          && r.correlationId === match.correlationId
-          && r.connectionId === match.connectionId
-          && r.operationId === match.operationId
-          && r.supersededAt === undefined
+          r.workspaceId === workspaceId &&
+          r.correlationId === match.correlationId &&
+          r.connectionId === match.connectionId &&
+          r.operationId === match.operationId &&
+          r.supersededAt === undefined
         ) {
           r.supersededAt = supersededAt;
           changed += 1;
@@ -283,7 +285,13 @@ export function memoryCrossSystemOutcomes(): CrossSystemOutcomesRepository {
           }
           return true;
         })
-        .sort((a, b) => a.stepOrder - b.stepOrder || a.validFrom - b.validFrom || a.recordedAt - b.recordedAt || a.id.localeCompare(b.id))
+        .sort(
+          (a, b) =>
+            a.stepOrder - b.stepOrder ||
+            a.validFrom - b.validFrom ||
+            a.recordedAt - b.recordedAt ||
+            a.id.localeCompare(b.id),
+        )
         .map(clone);
     },
     async supersedeOutcomeStep(workspaceId, id, supersededAt) {

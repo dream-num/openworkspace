@@ -1,11 +1,27 @@
 import type { SiteFileInput } from "@open-workspace/sites-contracts";
-import { photos } from "./starter-art.ts";
 import type words from "./showcase-words.ts";
+import { photos } from "./starter-art.ts";
 
-export const showcases = ["services", "negative", "lightbox", "type", "cinema", "projects", "advisor", "tower", "mood", "crimson", "puppet", "valley", "blueprint", "citrus", "launch"] as const;
+export const showcases = [
+  "services",
+  "negative",
+  "lightbox",
+  "type",
+  "cinema",
+  "projects",
+  "advisor",
+  "tower",
+  "mood",
+  "crimson",
+  "puppet",
+  "valley",
+  "blueprint",
+  "citrus",
+  "launch",
+] as const;
 type Showcase = (typeof showcases)[number];
 export function isShowcase(id: string): id is Showcase {
-  return showcases.some(key => key === id);
+  return showcases.some((key) => key === id);
 }
 
 type Copy = (typeof words)[Showcase];
@@ -39,8 +55,10 @@ footer a:first-child { font-size: 1.35rem; }
 
 const contact = (w: Copy) => `<a href="mailto:hello@example.com">${w.action} ↗</a>`;
 const header = (w: Copy) => `<header><strong>${w.name}</strong>${contact(w)}</header>`;
-const intro = (w: Copy) => `<div class="intro"><h1>${w.title}</h1><p class="lead">${w.intro}</p><a class="jump" href="#more">${w.more} ↓</a></div>`;
-const tiles = (count: number) => `<div class="art" aria-hidden="true">${Array.from({ length: count }, () => "<i></i>").join("")}</div>`;
+const intro = (w: Copy) =>
+  `<div class="intro"><h1>${w.title}</h1><p class="lead">${w.intro}</p><a class="jump" href="#more">${w.more} ↓</a></div>`;
+const tiles = (count: number) =>
+  `<div class="art" aria-hidden="true">${Array.from({ length: count }, () => "<i></i>").join("")}</div>`;
 
 function page(hero: string, style: string, assets: SiteFileInput[] = []) {
   return { hero, style, assets };
@@ -105,7 +123,11 @@ const frameGrid = `.art { display: grid; grid-template-columns: repeat(2, 1fr); 
 function gallery(id: "negative" | "lightbox" | "type" | "projects" | "advisor" | "mood", w: Copy) {
   const mast = header(w) + intro(w);
   switch (id) {
-    case "negative": return page(mast + tiles(4), frameGrid + `body { background: #151312; color: #f1eee8; }
+    case "negative":
+      return page(
+        mast + tiles(4),
+        frameGrid +
+          `body { background: #151312; color: #f1eee8; }
 .hero { padding: 1.5vw; display: grid; grid-template-columns: 30% 1fr; gap: 2vw; }
 .hero > header { align-self: start; }
 .intro { align-self: end; }
@@ -114,8 +136,14 @@ h1 { font-size: clamp(3.4rem,6vw,10rem); }
 .art { grid-column: 2; grid-row: 1 / 3; gap: .6vw; }
 .art i { border-radius: 8px; }
 @media (max-width: 800px) { .hero { padding: 0 4vw; display: flex; flex-direction: column; } header { width: 100%; } .intro { align-self: start; } .art { margin-top: 1.5rem; } }
-`, photos("frames"));
-    case "lightbox": return page(header(w) + tiles(4) + intro(w), frameGrid + `body { background: #0d0c0b; color: #f2ebdf; }
+`,
+        photos("frames"),
+      );
+    case "lightbox":
+      return page(
+        header(w) + tiles(4) + intro(w),
+        frameGrid +
+          `body { background: #0d0c0b; color: #f2ebdf; }
 .hero { position: relative; min-height: max(670px,100svh); isolation: isolate; overflow: hidden; display: flex; flex-direction: column; }
 .intro { display: grid; justify-items: center; margin-block: auto 0; text-align: center; }
 h1 { font-size: 18vw; line-height: .95; margin: 4vw 0 16vh; font-weight: 600; text-shadow: 0 .04em .3em #1116; }
@@ -126,8 +154,13 @@ h1 { font-size: 18vw; line-height: .95; margin: 4vw 0 16vh; font-weight: 600; te
 .art i:nth-child(3) { transform: translateY(24%) rotateY(-17deg); }
 .art i:nth-child(4) { transform: translateY(-14%) rotateY(-32deg); }
 @media (max-width: 760px) { .art { display: grid; inset: 14% 8% auto; transform: rotate(-9deg); } .art i:nth-child(n) { width: 100%; transform: none; opacity: .82; } h1 { margin-bottom: 12vh; } }
-`, photos("frames", "crimson"));
-    case "type": return page(mast + tiles(2), `body { background: white; color: #111; }
+`,
+        photos("frames", "crimson"),
+      );
+    case "type":
+      return page(
+        mast + tiles(2),
+        `body { background: white; color: #111; }
 .hero { padding: 0 3vw; }
 header { border-bottom: 2px solid; }
 h1 { font-size: 21.5vw; letter-spacing: -.095em; line-height: 1.03; grid-column: 1 / -1; }
@@ -138,8 +171,13 @@ h1:lang(zh) { font-size: 18vw; }
 .art i { aspect-ratio: 1.5; background: url(folio.webp) left center / 302% auto; }
 .art i + i { background-position: right center; }
 @media (max-width: 700px) { .intro, .art { grid-template-columns: 1fr; gap: .6rem; } .jump { justify-self: start; } }
-`, photos("folio"));
-    case "projects": return page(mast + tiles(3), `body { background: #f4f0e8; }
+`,
+        photos("folio"),
+      );
+    case "projects":
+      return page(
+        mast + tiles(3),
+        `body { background: #f4f0e8; }
 .hero { padding: 0 3vw; }
 header { border-bottom: 1px solid; }
 h1 { font-size: 11.8vw; font-weight: 550; text-transform: uppercase; line-height: 1.25; grid-column: 1 / -1; }
@@ -152,8 +190,13 @@ h1:lang(zh) { font-size: 12vw; margin-block: .15em; }
 .art i:nth-child(2) { background-position: center; }
 .art i:last-child { background-position: right center; }
 @media (max-width: 700px) { .intro { display: block; } .art { grid-template-columns: 1fr 1fr; } .art i { height: 62vw; } .art i:first-child { grid-column: span 2; } }
-`, photos("spaces"));
-    case "advisor": return page(mast + tiles(1), `body { background: #f6f6f2; color: #3a362e; }
+`,
+        photos("spaces"),
+      );
+    case "advisor":
+      return page(
+        mast + tiles(1),
+        `body { background: #f6f6f2; color: #3a362e; }
 .hero { min-height: 97svh; padding: 2vw; display: grid; grid-template-columns: 1fr 48%; column-gap: 4vw; }
 header { padding-inline: 2vw; align-self: start; }
 header strong { font-weight: 400; }
@@ -162,8 +205,13 @@ h1 { font: 400 clamp(4rem, 8vw, 12rem)/.96 Georgia, serif; }
 .lead { margin-top: 2rem; }
 .art { grid-row: 1 / 3; grid-column: 2; background: url(spaces.webp) center / max(304%, 74vh) auto; }
 @media (max-width: 760px) { .hero { display: block; } .intro { margin-block: 1.1rem; } .art { height: 65svh; } }
-`, photos("spaces"));
-    case "mood": return page(mast + tiles(6), `body { background: #faf4e8; }
+`,
+        photos("spaces"),
+      );
+    case "mood":
+      return page(
+        mast + tiles(6),
+        `body { background: #faf4e8; }
 .hero { overflow: hidden; position: relative; isolation: isolate; min-height: max(720px, 98svh); display: flex; flex-direction: column; background-image: linear-gradient(#77653c15 1px, transparent 1px), linear-gradient(90deg,#77653c15 1px, transparent 1px); background-size: 6vw 6vw; }
 header strong::before { content: "✱ "; color: #f14c10; }
 .intro { margin: auto; text-align: center; }
@@ -181,13 +229,17 @@ h1:lang(zh) { font-family: Georgia, serif; color: #c73f14; }
 .art i:last-child { bottom: 16%; right: 8%; }
 .art i:nth-child(n+5)::before { content: "✳"; }
 @media (max-width: 820px) { .art i:nth-child(-n+4) { width: min(25vw, 152px); } .art i:nth-child(-n+2) { top: 13%; } .art i:nth-child(n+5) { bottom: 2%; top: auto; } }
-`, photos("frames", "folio"));
+`,
+        photos("frames", "folio"),
+      );
   }
 }
 
 function services(w: Copy, empty: string) {
   const leaf = `<div class="leaves" aria-hidden="true">${"<i></i>".repeat(8)}</div>`;
-  const hero = header(w) + `<section>${leaf}<div><p>${w.intro}</p><h1>${w.title}</h1>
+  const hero =
+    header(w) +
+    `<section>${leaf}<div><p>${w.intro}</p><h1>${w.title}</h1>
   <input type="search" placeholder="${w.more}" aria-label="${w.more}">
   <nav>${w.items.map(([title], i) => `<a href="#item-${i}">${title} ↘</a>`).join("")}</nav>
   <p hidden role="status">${empty}</p></div>${leaf}</section><script src="search.js" defer></script>`;
@@ -204,7 +256,9 @@ search.oninput = () => {
   });
   document.querySelector("[role=status]").hidden = topics.some(topic => !topic.hidden);
 };`;
-  return page(hero, `body { color: #133838; }
+  return page(
+    hero,
+    `body { color: #133838; }
 .hero { padding: 0; }
 header { margin: 0 5vw; }
 header strong::before { content: "◒ "; color: #178769; }
@@ -220,7 +274,9 @@ nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6rem; marg
 .leaves i:nth-child(4n) { border-radius: 50%; background: #50b799; }
 #more { padding-top: 3rem; }
 @media (max-width: 840px) { .leaves { opacity: .3; } section { padding-block: 3rem; } }
-`, [{ path: "search.js", content }]);
+`,
+    [{ path: "search.js", content }],
+  );
 }
 
 function product(id: "valley" | "blueprint" | "citrus" | "launch", w: Copy, labels: typeof words) {
@@ -232,8 +288,12 @@ li a { display: block; padding: .7rem 1.1rem; border-radius: .45rem; border: 1px
 .jump { color: white; border-radius: .55rem; border: none; background: #1e2023; padding: .85rem 1.6rem; }
 `;
   switch (id) {
-    case "valley": return page(mast + `<ol>${labels.routes.map((route, i) => `<li>${route}<b>${[4, 7, 11][i]} ${labels.unit}</b></li>`).join("")}</ol>`,
-      links + `.hero { min-height: max(680px, 100svh); color: #103542; background: url(valley.webp) center / cover; }
+    case "valley":
+      return page(
+        mast +
+          `<ol>${labels.routes.map((route, i) => `<li>${route}<b>${[4, 7, 11][i]} ${labels.unit}</b></li>`).join("")}</ol>`,
+        links +
+          `.hero { min-height: max(680px, 100svh); color: #103542; background: url(valley.webp) center / cover; }
 .intro { text-align: center; margin-top: 4vh; }
 h1 { font-size: clamp(3rem, 7vw, 11rem); font-weight: 600; }
 .lead { margin-inline: auto; max-width: 45ch; }
@@ -243,14 +303,19 @@ li { padding-inline: 2.5vw; flex: 1; }
 li + li { border-left: 1px solid #2445; }
 li b { display: block; font-size: clamp(1.3rem,3vw,3rem); letter-spacing: -.03em; white-space: nowrap; }
 @media (max-width: 600px) { ol { padding: 1rem; } }
-`, photos("valley"));
+`,
+        photos("valley"),
+      );
     case "blueprint": {
       const layer = (offset: number, color: string) => `<g transform="translate(0 ${offset})" fill="${color}">
   <path d="M40 128l180 94 180-94v46L220 268 40 174Z"/><path d="M40 128 220 34l180 94-180 94Z"/>
   <path fill="none" d="M100 97l180 94v46m-120-171 180 94v46M100 206v-46l180-94M160 237v-46l180-94M220 222v46"/></g>`;
       const blocks = `<svg aria-hidden="true" viewBox="0 0 440 470" stroke="#172033" stroke-width="1.4">
   ${layer(172, "#f5f5ea")}${layer(94, "#3858ff")}${layer(0, "#fff")}</svg>`;
-      return page(mast + blocks, links + `body { background: #fdfdfa; }
+      return page(
+        mast + blocks,
+        links +
+          `body { background: #fdfdfa; }
 .hero { display: grid; grid-template-columns: 1fr 45%; align-items: center; border-bottom: 1px solid; padding-bottom: 0; }
 header { grid-column: 1 / -1; border-bottom: 1px solid; }
 header strong::before { content: "⬡ "; color: #1c43ed; }
@@ -259,9 +324,14 @@ h1 { font: 400 clamp(3.4rem, 7.2vw, 10rem)/1.03 Georgia, serif; max-width: 10ch;
 .jump { background: #2449e9; }
 svg { width: 100%; padding: 2vw; background: repeating-linear-gradient(30deg,#17203312 0 1px,transparent 1px 35px), repeating-linear-gradient(-30deg,#17203312 0 1px,transparent 1px 35px); }
 @media (max-width: 720px) { .hero { display: block; } .intro { padding-block: 2rem; } }
-`);
+`,
+      );
     }
-    case "citrus": return page(mast + stages, links + `body { background: #fff6e9; }
+    case "citrus":
+      return page(
+        mast + stages,
+        links +
+          `body { background: #fff6e9; }
 .hero { background: #f95f1e; padding-bottom: 5vw; }
 header strong { font: 400 2.25rem Georgia, serif; }
 header a { color: white; background: #151614; border-color: #151614; }
@@ -274,8 +344,13 @@ li { font-size: clamp(1rem, 2vw, 2rem); background: #c0e4c6; transform: rotate(-
 li:nth-child(2) { transform: translateY(-12%); background: #ffb0b8; }
 li:last-child { transform: rotate(4deg); background: #9dbaf5; }
 @media (max-width: 600px) { .intro { padding: 4rem 1rem 3rem; } ol { padding-bottom: 2rem; } }
-`);
-    case "launch": return page(mast + stages, links + `body { background: #f6f5f1; }
+`,
+      );
+    case "launch":
+      return page(
+        mast + stages,
+        links +
+          `body { background: #f6f5f1; }
 .hero { margin: 0 4vw; border-inline: 1px solid #ccc; padding: 0; }
 header { border-bottom: 1px solid #ccc; padding-inline: 3vw; }
 header strong::before { content: "✳ "; color: #e74100; }
@@ -290,7 +365,8 @@ li a { font-size: clamp(1.1rem,2vw,2rem); background: #ffd8be; border-color: #ff
 li a::before { content: "↗　"; }
 details:has(:target) { color: #aa3400; }
 @media (max-width: 650px) { ol { padding-inline: 0; } li a { padding: .4rem; } }
-`);
+`,
+      );
   }
 }
 
@@ -299,13 +375,17 @@ function layout(id: Showcase, w: Copy, labels: typeof words) {
     case "cinema":
     case "tower":
     case "crimson":
-    case "puppet": return poster(id, w);
-    case "services": return services(w, labels.empty);
+    case "puppet":
+      return poster(id, w);
+    case "services":
+      return services(w, labels.empty);
     case "blueprint":
     case "citrus":
     case "launch":
-    case "valley": return product(id, w, labels);
-    default: return gallery(id, w);
+    case "valley":
+      return product(id, w, labels);
+    default:
+      return gallery(id, w);
   }
 }
 
@@ -314,8 +394,12 @@ export function showcaseHome(id: Showcase, labels: typeof words) {
   const { hero, style, assets } = layout(id, w, labels);
   const body = `<main id="top">
 <div class="hero">${hero}</div>
-<div id="more"><h2>${w.more}</h2>${w.items.map(([title, text], i) => `
-  <details id="item-${i}"><summary id="step-${i}"><small>0${i + 1}</small>${title}</summary><p>${text}</p></details>`).join("")}
+<div id="more"><h2>${w.more}</h2>${w.items
+    .map(
+      ([title, text], i) => `
+  <details id="item-${i}"><summary id="step-${i}"><small>0${i + 1}</small>${title}</summary><p>${text}</p></details>`,
+    )
+    .join("")}
 </div>
 <footer>${contact(w)}<a href="#top">${labels.back} ↑</a></footer>
 </main>`;

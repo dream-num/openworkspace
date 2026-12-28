@@ -11,7 +11,17 @@ import type { EventDefinition } from "./event.ts";
 
 /* ---- DOCM-001: Document creation controls ---- */
 
-export const CREATION_KINDS = ["doc", "smartdoc", "sheet", "slide", "base", "board", "pdf", "folder", "upload"] as const;
+export const CREATION_KINDS = [
+  "doc",
+  "smartdoc",
+  "sheet",
+  "slide",
+  "base",
+  "board",
+  "pdf",
+  "folder",
+  "upload",
+] as const;
 export type CreationKind = (typeof CREATION_KINDS)[number];
 
 export const isCreationKind = (value: string): value is CreationKind =>
@@ -42,7 +52,10 @@ export function normalizeCreationKinds(list: readonly string[]): CreationKind[] 
   for (const item of list) {
     const trimmed = item.trim();
     if (!isCreationKind(trimmed)) {
-      throw new WorkspaceError("invalid_input", `Unknown creation kind "${trimmed}". Allowed kinds are: ${CREATION_KINDS.join(", ")}.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Unknown creation kind "${trimmed}". Allowed kinds are: ${CREATION_KINDS.join(", ")}.`,
+      );
     }
     if (!result.includes(trimmed)) result.push(trimmed);
   }
@@ -131,7 +144,11 @@ export function isValidIsoDate(value: string): boolean {
 }
 
 export function slugifyLabelKey(raw: string, fallbackPrefix: string, index: number): string {
-  const slug = raw.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40);
+  const slug = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 40);
   if (slug && FIELD_ID_PATTERN.test(slug)) return slug;
   return `${fallbackPrefix}_${index + 1}`;
 }
@@ -152,11 +169,13 @@ export function validateLabelRules(raw: unknown): LabelPolicyRules | undefined {
   const input = raw as Record<string, unknown>;
   const rules: LabelPolicyRules = {};
   if (input.noExternalSharing !== undefined) {
-    if (typeof input.noExternalSharing !== "boolean") throw new WorkspaceError("invalid_input", "rules.noExternalSharing must be true or false.");
+    if (typeof input.noExternalSharing !== "boolean")
+      throw new WorkspaceError("invalid_input", "rules.noExternalSharing must be true or false.");
     if (input.noExternalSharing) rules.noExternalSharing = true;
   }
   if (input.noDownload !== undefined) {
-    if (typeof input.noDownload !== "boolean") throw new WorkspaceError("invalid_input", "rules.noDownload must be true or false.");
+    if (typeof input.noDownload !== "boolean")
+      throw new WorkspaceError("invalid_input", "rules.noDownload must be true or false.");
     if (input.noDownload) rules.noDownload = true;
   }
   return Object.keys(rules).length ? rules : undefined;
@@ -172,19 +191,30 @@ export function validateLabelFields(rawFields: unknown): LabelFieldDefinition[] 
   const fields: LabelFieldDefinition[] = [];
   for (let index = 0; index < rawFields.length; index++) {
     const entry = rawFields[index] as Partial<LabelFieldDefinition> | null | undefined;
-    if (!entry || typeof entry !== "object") throw new WorkspaceError("invalid_input", `Field #${index + 1} must be an object.`);
+    if (!entry || typeof entry !== "object")
+      throw new WorkspaceError("invalid_input", `Field #${index + 1} must be an object.`);
     const name = typeof entry.name === "string" ? entry.name.trim() : "";
     if (!name || name.length > MAX_FIELD_NAME) {
-      throw new WorkspaceError("invalid_input", `Field #${index + 1} needs a name between 1 and ${MAX_FIELD_NAME} characters.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Field #${index + 1} needs a name between 1 and ${MAX_FIELD_NAME} characters.`,
+      );
     }
-    const id = typeof entry.id === "string" && entry.id.trim() ? entry.id.trim() : slugifyLabelKey(name, "field", index);
+    const id =
+      typeof entry.id === "string" && entry.id.trim() ? entry.id.trim() : slugifyLabelKey(name, "field", index);
     if (!FIELD_ID_PATTERN.test(id)) {
-      throw new WorkspaceError("invalid_input", `Field id "${id}" must match lowercase letters, digits, underscores or hyphens.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Field id "${id}" must match lowercase letters, digits, underscores or hyphens.`,
+      );
     }
     if (seenIds.has(id)) throw new WorkspaceError("invalid_input", `Duplicate field id "${id}".`);
     seenIds.add(id);
     if (typeof entry.type !== "string" || !(LABEL_FIELD_TYPES as readonly string[]).includes(entry.type)) {
-      throw new WorkspaceError("invalid_input", `Field "${name}" has invalid type. Allowed types: ${LABEL_FIELD_TYPES.join(", ")}.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Field "${name}" has invalid type. Allowed types: ${LABEL_FIELD_TYPES.join(", ")}.`,
+      );
     }
     const type = entry.type as LabelFieldType;
     const required = Boolean(entry.required);
@@ -193,22 +223,34 @@ export function validateLabelFields(rawFields: unknown): LabelFieldDefinition[] 
         throw new WorkspaceError("invalid_input", `Selection field "${name}" needs at least one option.`);
       }
       if (entry.options.length > MAX_SELECTION_OPTIONS) {
-        throw new WorkspaceError("invalid_input", `Selection field "${name}" may have at most ${MAX_SELECTION_OPTIONS} options.`);
+        throw new WorkspaceError(
+          "invalid_input",
+          `Selection field "${name}" may have at most ${MAX_SELECTION_OPTIONS} options.`,
+        );
       }
       const seenOptions = new Set<string>();
       const options: LabelFieldOption[] = [];
       for (let optIdx = 0; optIdx < entry.options.length; optIdx++) {
         const opt = entry.options[optIdx] as Partial<LabelFieldOption> | null | undefined;
-        if (!opt || typeof opt !== "object") throw new WorkspaceError("invalid_input", `Option #${optIdx + 1} of "${name}" must be an object.`);
+        if (!opt || typeof opt !== "object")
+          throw new WorkspaceError("invalid_input", `Option #${optIdx + 1} of "${name}" must be an object.`);
         const optLabel = typeof opt.label === "string" ? opt.label.trim() : "";
         if (!optLabel || optLabel.length > MAX_FIELD_NAME) {
-          throw new WorkspaceError("invalid_input", `Option #${optIdx + 1} of "${name}" needs a label between 1 and ${MAX_FIELD_NAME} characters.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Option #${optIdx + 1} of "${name}" needs a label between 1 and ${MAX_FIELD_NAME} characters.`,
+          );
         }
-        const optId = typeof opt.id === "string" && opt.id.trim() ? opt.id.trim() : slugifyLabelKey(optLabel, "option", optIdx);
+        const optId =
+          typeof opt.id === "string" && opt.id.trim() ? opt.id.trim() : slugifyLabelKey(optLabel, "option", optIdx);
         if (!FIELD_ID_PATTERN.test(optId)) {
-          throw new WorkspaceError("invalid_input", `Option id "${optId}" in "${name}" must match lowercase letters, digits, underscores or hyphens.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Option id "${optId}" in "${name}" must match lowercase letters, digits, underscores or hyphens.`,
+          );
         }
-        if (seenOptions.has(optId)) throw new WorkspaceError("invalid_input", `Duplicate option id "${optId}" in "${name}".`);
+        if (seenOptions.has(optId))
+          throw new WorkspaceError("invalid_input", `Duplicate option id "${optId}" in "${name}".`);
         seenOptions.add(optId);
         const color = validateLabelColor(opt.color);
         options.push({ id: optId, label: optLabel, ...(color ? { color } : {}) });
@@ -253,7 +295,10 @@ export function validateLabelFieldValues(
         if (typeof value !== "string") throw new WorkspaceError("invalid_input", `Field "${field.name}" must be text.`);
         const trimmed = value.trim();
         if (trimmed.length > MAX_TEXT_FIELD_VALUE) {
-          throw new WorkspaceError("invalid_input", `Field "${field.name}" is at most ${MAX_TEXT_FIELD_VALUE} characters.`);
+          throw new WorkspaceError(
+            "invalid_input",
+            `Field "${field.name}" is at most ${MAX_TEXT_FIELD_VALUE} characters.`,
+          );
         }
         if (trimmed) result[key] = trimmed;
         break;
@@ -283,7 +328,10 @@ export function validateLabelFieldValues(
   }
   for (const field of definition.fields) {
     if (field.required && result[field.id] === undefined) {
-      throw new WorkspaceError("invalid_input", `Required field "${field.name}" is missing for label "${definition.name}".`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Required field "${field.name}" is missing for label "${definition.name}".`,
+      );
     }
   }
   return result;
@@ -325,7 +373,15 @@ export const driveLabelEvents = {
 /* ---- DOCM-003: Default branded documents and themes ---- */
 
 export const BRANDING_FONTS = [
-  "inherit", "Arial", "Roboto", "DM Sans", "Google Sans", "Georgia", "Times New Roman", "Courier New", "Noto Sans SC",
+  "inherit",
+  "Arial",
+  "Roboto",
+  "DM Sans",
+  "Google Sans",
+  "Georgia",
+  "Times New Roman",
+  "Courier New",
+  "Noto Sans SC",
 ] as const;
 export type BrandingFontChoice = (typeof BRANDING_FONTS)[number];
 
@@ -468,7 +524,8 @@ export const officeTemplateEvents = {
     resource: "office.template",
     description: "An administrator removed or restored a built-in gallery entry for an audience.",
     data: {
-      type: "object", required: ["id", "kind", "scope", "hidden"],
+      type: "object",
+      required: ["id", "kind", "scope", "hidden"],
       properties: {
         id: { type: "string", description: "The starter id." },
         kind: { enum: [...STARTER_KINDS], description: "The starter editor." },
@@ -491,7 +548,10 @@ export const officeTemplateEvents = {
         scope: { enum: [...TEMPLATE_SCOPES], description: "The publication scope." },
         departmentId: { type: "string", description: "The target department when scoped to one." },
         kind: { enum: [...STARTER_KINDS], description: "The editor of entries of this type." },
-        action: { enum: ["created", "updated", "retired", "restored"], description: "What happened to the template type." },
+        action: {
+          enum: ["created", "updated", "retired", "restored"],
+          description: "What happened to the template type.",
+        },
         version: { type: "integer", description: "The template type version." },
       },
     },

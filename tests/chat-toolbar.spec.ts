@@ -1,6 +1,7 @@
 import type { ChatEmojiList, ConversationView } from "@open-workspace/chat-contracts";
 import type { ProjectIdentitySnapshot } from "@open-workspace/core/projects";
-import { expect, test, type Locator, type Page, type Request } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -75,7 +76,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(quickButtons.nth(2)).toHaveText("❤️");
 
       const tools = toolbar.getByRole("group", { name: "More actions" }).getByRole("button");
-      expect(await tools.evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-label")))).toEqual([
+      expect(await tools.evaluateAll((buttons) => buttons.map((button) => button.getAttribute("aria-label")))).toEqual([
         "Add reaction",
         "Reply in thread",
         "Quote in reply",
@@ -171,7 +172,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(graceMenu.getByRole("menuitem", { name: "Delete" })).toHaveCount(0);
       await graceMenu.getByRole("menuitem", { name: "Mark as unread" }).click();
       await expect(grace.getByTestId("chat-toast")).toHaveText("Marked as unread");
-      await expect(timeline(grace).getByRole("separator", { name: "Unread" }).or(timeline(grace).locator(".ch-unread-line"))).toBeVisible();
+      await expect(
+        timeline(grace).getByRole("separator", { name: "Unread" }).or(timeline(grace).locator(".ch-unread-line")),
+      ).toBeVisible();
 
       // Star Alpha message as Grace -> appears in Starred messages view, clicking opens it, Unstar removes it.
       await otherMsg.locator("[data-message-content]").hover();
@@ -205,7 +208,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
   test("More on the last incoming message stays above the composer and scrolls independently in a short window", async () => {
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `More menu ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `More menu ${Date.now()}`,
+      people: [ids.grace],
     });
     const viewport = grace.viewportSize()!;
     try {
@@ -216,13 +221,13 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       const row = message(log, "Last line");
       await row.locator("[data-message-content]").hover();
       const trigger = row.getByRole("button", { name: "More options" });
-      const height = await log.evaluate(element => element.scrollHeight);
+      const height = await log.evaluate((element) => element.scrollHeight);
       await trigger.click();
       const menu = row.getByTestId("chat-more-menu");
       await expect(menu).toBeInViewport({ ratio: 1 });
       const bounds = (await menu.boundingBox())!;
       expect(bounds.y + bounds.height).toBeLessThanOrEqual((await trigger.boundingBox())!.y);
-      expect(await log.evaluate(element => element.scrollHeight)).toBe(height);
+      expect(await log.evaluate((element) => element.scrollHeight)).toBe(height);
 
       await grace.setViewportSize({ width: 1024, height: 420 });
       await expect(menu).toBeInViewport({ ratio: 1 });
@@ -241,7 +246,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
   test("CHAT-010, CHAT-012: search the same emoji in a draft and a reaction, preserving text and reduced motion", async () => {
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Emoji ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Emoji ${Date.now()}`,
+      people: [ids.grace],
     });
     try {
       await openConversation(ada, room.id);
@@ -263,7 +270,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await picker.getByRole("button", { name: "People & body" }).click();
       await picker.getByRole("combobox", { name: "Skin tone" }).selectOption("🏾");
       await expect(picker.locator(".ch-emoji-grid button")).toHaveCount(64);
-      await picker.locator(".ch-emoji-scroll").evaluate(element => { element.scrollTop = element.scrollHeight; });
+      await picker.locator(".ch-emoji-scroll").evaluate((element) => {
+        element.scrollTop = element.scrollHeight;
+      });
       await expect(picker.locator(".ch-emoji-grid button")).toHaveCount(128);
       await search.fill("technologist");
       await picker.getByRole("button", { name: "👩🏾‍💻", exact: true }).click();
@@ -281,7 +290,10 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await openConversation(grace, room.id);
       const received = message(timeline(grace), "Launch 🚀👩🏾‍💻");
       await expect(received.locator(".ch-text")).toHaveText("Launch 🚀👩🏾‍💻");
-      await expect(received.getByRole("button", { name: "🚀 1" }).locator(".launch")).toHaveCSS("animation-name", "none");
+      await expect(received.getByRole("button", { name: "🚀 1" }).locator(".launch")).toHaveCSS(
+        "animation-name",
+        "none",
+      );
       await expect(sent.locator(".ch-text .launch")).toHaveCSS("animation-name", "ch-launch");
       await sent.getByRole("button", { name: "🚀 1" }).click();
       await expect(sent.getByRole("button", { name: "🚀 1" })).toHaveCount(0);
@@ -311,7 +323,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
   test("CHAT-010, CHAT-011: inline emoji completion, clipboard, IME and formatting preserve a picked mention", async () => {
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Inline emoji ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Inline emoji ${Date.now()}`,
+      people: [ids.grace],
     });
     const input = await ada.context().newCDPSession(ada);
     try {
@@ -341,7 +355,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(art.locator('img[alt=":anim_wave:"]')).toBeVisible();
       await box.press("ControlOrMeta+Shift+z");
       await expect(art.locator("img")).toHaveCount(1);
-      await ada.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
+      await ada
+        .context()
+        .grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
       await box.press("ControlOrMeta+a");
       await box.press("ControlOrMeta+x");
       await expect(box).toHaveValue("");
@@ -373,7 +389,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       const fire = await received.locator('img[alt=":3d_fire:"]').boundingBox();
       expect(Math.abs(rocket!.y + rocket!.height / 2 - fire!.y - fire!.height / 2)).toBeLessThan(1);
       await grace.bringToFront();
-      await received.evaluate(element => {
+      await received.evaluate((element) => {
         const range = document.createRange();
         range.selectNodeContents(element);
         window.getSelection()!.removeAllRanges();
@@ -395,7 +411,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
   test("CHAT-010: type formatted text, confirm an IME candidate and delete a whole rich emoji", async () => {
     const [, ada] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Rich typing ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Rich typing ${Date.now()}`,
+      people: [ids.grace],
     });
     const session = await ada.context().newCDPSession(ada);
     try {
@@ -433,22 +451,32 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
   test("CHAT-010, CHAT-041: rich paste, copy, inline editing and queued attachments", async () => {
     const [, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Rich paste ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Rich paste ${Date.now()}`,
+      people: [ids.grace],
     });
     try {
       await openConversation(ada, room.id);
       await ada.bringToFront();
-      await ada.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
+      await ada
+        .context()
+        .grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(ada.url()).origin });
       const box = ada.getByRole("textbox", { name: "Message", exact: true });
       const paste = async (html: string, plain: string) => {
-        await ada.evaluate(async ({ html, plain }) => {
-          const data: Record<string, Blob> = { "text/plain": new Blob([plain], { type: "text/plain" }) };
-          if (html) data["text/html"] = new Blob([html], { type: "text/html" });
-          await navigator.clipboard.write([new ClipboardItem(data)]);
-        }, { html, plain });
+        await ada.evaluate(
+          async ({ html, plain }) => {
+            const data: Record<string, Blob> = { "text/plain": new Blob([plain], { type: "text/plain" }) };
+            if (html) data["text/html"] = new Blob([html], { type: "text/html" });
+            await navigator.clipboard.write([new ClipboardItem(data)]);
+          },
+          { html, plain },
+        );
         await box.press("ControlOrMeta+v");
       };
-      await paste("<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> 🚀 :3d_fire:</p><ul><li>Design</li><li>QA</li></ul><script>bad()</script>", "Release today beta v2.1");
+      await paste(
+        "<p><b>Release</b> <i>today</i> <del>beta</del> <code>v2.1</code> 🚀 :3d_fire:</p><ul><li>Design</li><li>QA</li></ul><script>bad()</script>",
+        "Release today beta v2.1",
+      );
       await expect(box.locator("strong")).toHaveText("Release");
       await expect(box.locator("em")).toHaveText("today");
       await expect(box.locator("s")).toHaveText("beta");
@@ -472,13 +500,23 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       const sent = message(timeline(ada), "Release");
       await expect(sent.locator(".ch-text li")).toHaveText(["Design", "QA ready"]);
       await expect(sent.locator(".ch-text code")).toHaveText("v2.1");
-      await paste('<span style="font-weight:700">Launch notes</span> <span style="font-style:italic">for review</span> 🚀', "Launch notes for review 🚀");
+      await paste(
+        '<span style="font-weight:700">Launch notes</span> <span style="font-style:italic">for review</span> 🚀',
+        "Launch notes for review 🚀",
+      );
       await expect(box.locator("strong")).toHaveText("Launch notes");
       await expect(box.locator("em")).toHaveText("for review");
       await ada.getByRole("button", { name: "Formatting options" }).click();
       await ada.locator('input[type="file"][aria-label="Upload from device"]').setInputFiles([
         { name: "Launch notes.txt", mimeType: "text/plain", buffer: Buffer.from("Review checklist") },
-        { name: "Launch.png", mimeType: "image/png", buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=", "base64") },
+        {
+          name: "Launch.png",
+          mimeType: "image/png",
+          buffer: Buffer.from(
+            "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=",
+            "base64",
+          ),
+        },
       ]);
       await expect(ada.locator(".ch-queue-item.ready")).toHaveCount(2, { timeout: 20000 });
       await expect(box.locator("strong")).toHaveText("Launch notes");
@@ -500,13 +538,18 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
     test.setTimeout(90_000);
     const [hedy, ada, grace] = accounts;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: `Emoji policy ${Date.now()}`, people: [ids.grace],
+      kind: "space",
+      name: `Emoji policy ${Date.now()}`,
+      people: [ids.grace],
     });
     const previous = await call<{ quickReactions: string[] }>(grace, "chat.status.get", {});
     const name = `wave_${Date.now()}`;
     const token = `:org_${name}:`;
     const frame = "21f904000a0000002c0000000001000100000202440100";
-    const gif = Buffer.from("47494638396101000100800000000000ffffff" + frame + frame.replace("4401", "4c01") + "3b", "hex");
+    const gif = Buffer.from(
+      "47494638396101000100800000000000ffffff" + frame + frame.replace("4401", "4c01") + "3b",
+      "hex",
+    );
     try {
       await call(grace, "chat.preference.update", { quickReactions: ["👍", "😂", "❤️"] });
       await visit(hedy, "#/admin/p/chat.overview");
@@ -524,7 +567,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await organization.click();
       const upload = picker.getByRole("button", { name: "Upload emoji" });
       await upload.click();
-      await picker.locator("input[type=file]").setInputFiles({ name: name + ".gif", mimeType: "image/gif", buffer: gif });
+      await picker
+        .locator("input[type=file]")
+        .setInputFiles({ name: name + ".gif", mimeType: "image/gif", buffer: gif });
       await upload.click();
       await expect(picker.getByText("Pending review")).toBeVisible();
       await expect(picker.getByRole("button", { name: token })).toHaveCount(0);
@@ -541,11 +586,23 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await trigger.click();
       await organization.click();
       await picker.getByRole("button", { name: token }).click();
-      for (const [pack, shortcode] of [["3D", ":3d_fire:"], ["Animated", ":anim_wave:"]]) {
+      for (const [pack, shortcode] of [
+        ["3D", ":3d_fire:"],
+        ["Animated", ":anim_wave:"],
+      ]) {
         await trigger.click();
         await picker.getByRole("button", { name: pack, exact: true }).click();
         await expect(picker.locator("img")).toHaveCount(20);
-        await expect.poll(() => picker.locator("img").evaluateAll(images => images.length === 20 && images.every(image => (image as HTMLImageElement).naturalWidth > 0))).toBe(true);
+        await expect
+          .poll(() =>
+            picker
+              .locator("img")
+              .evaluateAll(
+                (images) =>
+                  images.length === 20 && images.every((image) => (image as HTMLImageElement).naturalWidth > 0),
+              ),
+          )
+          .toBe(true);
         await test.info().attach(pack, { body: await picker.screenshot(), contentType: "image/png" });
         await picker.getByRole("button", { name: pack === "3D" ? "Celebrations" : "Gestures", exact: true }).click();
         await expect(picker.locator(".ch-emoji-grid button")).toHaveCount(20);
@@ -573,7 +630,7 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(shortcuts.locator(`img[alt="${token}"]`)).toHaveJSProperty("naturalWidth", 1);
       // A single unavailable image must not leak its shortcode or leave a gap in either toolbar.
       const image = api("chat/emoji/" + name);
-      await grace.route(image, route => route.abort());
+      await grace.route(image, (route) => route.abort());
       await openConversation(grace, room.id);
       await received.locator("[data-message-content]").hover();
       await expect(shortcuts).toHaveCount(3);
@@ -601,11 +658,18 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
 
   test("CHAT-010: the picker and inline suggestions share the selected language", async () => {
     const [, ada, grace] = accounts;
-    const preferences = () => call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
+    const preferences = () =>
+      call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
     const initial = (await preferences()).preferences.uiLocale;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: "Product", people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: "Product",
+      people: [ids.grace],
+    });
     try {
-      await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: "de-DE", expectedVersion: initial.version } } });
+      await call(grace, "localization.preferences.update", {
+        changes: { uiLocale: { value: "de-DE", expectedVersion: initial.version } },
+      });
       await visit(grace, `#/chat/c/${room.id}`);
       await grace.getByRole("button", { name: "Emoji hinzufügen", exact: true }).click();
       const picker = grace.getByRole("dialog", { name: "Emoji", exact: true });
@@ -620,7 +684,10 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await expect(box).toHaveValue("🤝");
     } finally {
       const version = (await preferences()).preferences.uiLocale.version;
-      if (initial.own) await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: initial.own, expectedVersion: version } } });
+      if (initial.own)
+        await call(grace, "localization.preferences.update", {
+          changes: { uiLocale: { value: initial.own, expectedVersion: version } },
+        });
       else await call(grace, "localization.preferences.reset", { expectedVersions: { uiLocale: version } });
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }
@@ -628,21 +695,30 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
 
   test("CHAT-010: Chinese formatting controls fit a narrow composer", async () => {
     const [, ada, grace] = accounts;
-    const preferences = () => call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
+    const preferences = () =>
+      call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
     const initial = (await preferences()).preferences.uiLocale;
-    const room = await call<ConversationView>(ada, "chat.conversation.create", { kind: "space", name: "Design", people: [ids.grace] });
+    const room = await call<ConversationView>(ada, "chat.conversation.create", {
+      kind: "space",
+      name: "Design",
+      people: [ids.grace],
+    });
     const viewport = grace.viewportSize();
     try {
-      await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: initial.version } } });
+      await call(grace, "localization.preferences.update", {
+        changes: { uiLocale: { value: "zh-CN", expectedVersion: initial.version } },
+      });
       await grace.setViewportSize({ width: 390, height: 844 });
       await visit(grace, `#/chat/c/${room.id}`);
       await grace.getByRole("button", { name: "格式选项" }).click();
       const tools = grace.getByRole("toolbar", { name: "格式选项" });
       await expect(tools.getByRole("button", { name: "代码块" })).toBeVisible();
-      expect(await tools.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+      expect(await tools.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
       await tools.getByRole("button", { name: "文字颜色" }).click();
       await expect(tools.getByRole("button", { name: "蓝色" })).toBeVisible();
-      await test.info().attach("Formatting-ZH", { body: await grace.locator(".ch-field").screenshot(), contentType: "image/png" });
+      await test
+        .info()
+        .attach("Formatting-ZH", { body: await grace.locator(".ch-field").screenshot(), contentType: "image/png" });
       await grace.keyboard.press("Escape");
       await tools.getByRole("button", { name: "编号列表" }).click();
       await grace.keyboard.insertText("第一项");
@@ -651,7 +727,10 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
     } finally {
       if (viewport) await grace.setViewportSize(viewport);
       const version = (await preferences()).preferences.uiLocale.version;
-      if (initial.own) await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: initial.own, expectedVersion: version } } });
+      if (initial.own)
+        await call(grace, "localization.preferences.update", {
+          changes: { uiLocale: { value: initial.own, expectedVersion: version } },
+        });
       else await call(grace, "localization.preferences.reset", { expectedVersions: { uiLocale: version } });
       await call(ada, "chat.conversation.delete", { conversation: room.id }).catch(() => {});
     }
@@ -659,13 +738,18 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
 
   test("emoji categories in Chinese load one page of artwork at a time on desktop and phone", async ({ browser }) => {
     const [, ada, grace] = accounts;
-    const preferences = () => call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
+    const preferences = () =>
+      call<{ preferences: { uiLocale: { version: number; own?: string } } }>(grace, "localization.preferences.get");
     const initial = (await preferences()).preferences.uiLocale;
     const room = await call<ConversationView>(ada, "chat.conversation.create", {
-      kind: "space", name: "Design", people: [ids.grace],
+      kind: "space",
+      name: "Design",
+      people: [ids.grace],
     });
     const context = await browser.newContext({
-      viewport: { width: 390, height: 844 }, hasTouch: true, storageState: await grace.context().storageState(),
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      storageState: await grace.context().storageState(),
     });
     // The full workspace can fill the browser's resource timing buffer before the picker opens.
     const artwork: string[] = [];
@@ -674,7 +758,9 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
     };
     grace.on("request", trackArt);
     try {
-      await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: "zh-CN", expectedVersion: initial.version } } });
+      await call(grace, "localization.preferences.update", {
+        changes: { uiLocale: { value: "zh-CN", expectedVersion: initial.version } },
+      });
       await visit(grace, `#/chat/c/${room.id}`);
       await grace.getByRole("button", { name: "添加表情符号", exact: true }).click();
       const picker = grace.getByRole("dialog", { name: "表情符号", exact: true });
@@ -685,17 +771,26 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
         await picker.getByRole("button", { name: label, exact: true }).click();
         const art = picker.locator(".ch-emoji-grid img");
         await expect(art).toHaveCount(20);
-        await art.evaluateAll(elements => Promise.all(elements.map(image => (image as HTMLImageElement).decode())));
+        await art.evaluateAll((elements) => Promise.all(elements.map((image) => (image as HTMLImageElement).decode())));
         const collection = label === "3D" ? "3D" : "Animated";
         await test.info().attach(collection + "-ZH", { body: await picker.screenshot(), contentType: "image/png" });
         if (label === "动态") {
           expect(artwork).toHaveLength(20);
         }
-        for (const [category, key] of [["笑脸", "Smiles"], ["互动", "Gestures"], ["心情", "Moods"], ["庆祝", "Party"]]) {
+        for (const [category, key] of [
+          ["笑脸", "Smiles"],
+          ["互动", "Gestures"],
+          ["心情", "Moods"],
+          ["庆祝", "Party"],
+        ]) {
           await picker.getByRole("button", { name: category, exact: true }).click();
           await expect(art).toHaveCount(20);
-          await art.evaluateAll(elements => Promise.all(elements.map(image => (image as HTMLImageElement).decode())));
-          await test.info().attach(`${collection}-${key}-ZH`, { body: await picker.screenshot(), contentType: "image/png" });
+          await art.evaluateAll((elements) =>
+            Promise.all(elements.map((image) => (image as HTMLImageElement).decode())),
+          );
+          await test
+            .info()
+            .attach(`${collection}-${key}-ZH`, { body: await picker.screenshot(), contentType: "image/png" });
         }
       }
       const phone = await context.newPage();
@@ -705,19 +800,26 @@ test.describe("Chat message toolbar and More menu (LK5: CHAT-139 to CHAT-146)", 
       await mobile.getByRole("button", { name: "3D", exact: true }).click();
       await mobile.getByRole("button", { name: "互动", exact: true }).click();
       await expect(mobile).toBeInViewport({ ratio: 1 });
-      await mobile.locator(".ch-emoji-grid img").evaluateAll(elements => Promise.all(elements.map(image => (image as HTMLImageElement).decode())));
+      await mobile
+        .locator(".ch-emoji-grid img")
+        .evaluateAll((elements) => Promise.all(elements.map((image) => (image as HTMLImageElement).decode())));
       await test.info().attach("Phone-ZH", { body: await phone.screenshot(), contentType: "image/png" });
     } finally {
       grace.off("request", trackArt);
       await context.close();
       const version = (await preferences()).preferences.uiLocale.version;
-      if (initial.own) await call(grace, "localization.preferences.update", { changes: { uiLocale: { value: initial.own, expectedVersion: version } } });
+      if (initial.own)
+        await call(grace, "localization.preferences.update", {
+          changes: { uiLocale: { value: initial.own, expectedVersion: version } },
+        });
       else await call(grace, "localization.preferences.reset", { expectedVersions: { uiLocale: version } });
       await call(ada, "chat.conversation.delete", { conversation: room.id });
     }
   });
 
-  test("phone 390×844 long-press opens bottom sheet with quick reactions and More items in order (CHAT-146)", async ({ browser }) => {
+  test("phone 390×844 long-press opens bottom sheet with quick reactions and More items in order (CHAT-146)", async ({
+    browser,
+  }) => {
     test.setTimeout(90_000);
     const [, ada] = accounts;
     const space = await call<ConversationView>(ada, "chat.conversation.create", {

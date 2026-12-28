@@ -5,16 +5,20 @@ import {
   isFeatureSuiteId,
   planFeatureSuiteToggle,
   resolveFeatureSuites,
-  suiteDisabledReason,
-  suiteForCapability,
-  type FeatureSuiteId,
-  type FeatureSuiteOverride,
-  type ResolvedFeatureSuite,
-  type ResolvedFeatureSuitesState,
+} from "@open-workspace/core/feature-suites";
+import type {
+  FeatureSuiteId,
+  FeatureSuiteOverride,
+  ResolvedFeatureSuite,
+  ResolvedFeatureSuitesState,
 } from "@open-workspace/core/feature-suites";
 import { token } from "./module.ts";
 
-export { disabledSuiteForCapability, suiteDisabledReason, suiteForCapability } from "@open-workspace/core/feature-suites";
+export {
+  disabledSuiteForCapability,
+  suiteDisabledReason,
+  suiteForCapability,
+} from "@open-workspace/core/feature-suites";
 
 /*
  * Workspace Feature Suites service and repository port (BP93).
@@ -104,8 +108,17 @@ export function createFeatureSuitesService(options: {
     modelsConfigured: boolean,
     changedSuites?: FeatureSuiteId[],
   ): ResolvedFeatureSuitesState {
-    const dependencies = suites.map(suite => [suite.id, suite.enabled, suite.updatedAt, suite.requires, suite.requiresModel, suite.locked]);
-    const revision = createHash("sha256").update(JSON.stringify([workspace, modelsConfigured, dependencies])).digest("hex");
+    const dependencies = suites.map((suite) => [
+      suite.id,
+      suite.enabled,
+      suite.updatedAt,
+      suite.requires,
+      suite.requiresModel,
+      suite.locked,
+    ]);
+    const revision = createHash("sha256")
+      .update(JSON.stringify([workspace, modelsConfigured, dependencies]))
+      .digest("hex");
     return {
       workspace,
       revision,
@@ -159,8 +172,14 @@ export function createFeatureSuitesService(options: {
       const { refreshed, changedSuites } = await repository.atomically(async (tx) => {
         const existing = await tx.list(workspace);
         const current = resolveFeatureSuites(existing, { modelsConfigured });
-        if (opts?.expectedRevision !== undefined && opts.expectedRevision !== buildState(workspace, current, modelsConfigured).revision) {
-          throw new WorkspaceError("conflict", "The organization, feature suites or model availability changed. Review the new impact.");
+        if (
+          opts?.expectedRevision !== undefined &&
+          opts.expectedRevision !== buildState(workspace, current, modelsConfigured).revision
+        ) {
+          throw new WorkspaceError(
+            "conflict",
+            "The organization, feature suites or model availability changed. Review the new impact.",
+          );
         }
         const planned = planFeatureSuiteToggle(current, suiteId, enabled);
         const at = now();
@@ -177,12 +196,7 @@ export function createFeatureSuitesService(options: {
           changedSuites: planned.map((entry) => entry.suiteId),
         };
       });
-      return buildState(
-        workspace,
-        refreshed,
-        modelsConfigured,
-        changedSuites,
-      );
+      return buildState(workspace, refreshed, modelsConfigured, changedSuites);
     },
   };
 }

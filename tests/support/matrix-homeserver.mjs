@@ -40,7 +40,11 @@ export function createHomeserver(options = {}) {
   /** Everything the server keeps. Events are in one stream across rooms, numbered from 1. */
   let state = { stream: 0, users: {}, tokens: {}, rooms: {}, transactions: {}, media: {} };
   if (dataFile) {
-    try { state = JSON.parse(readFileSync(dataFile, "utf8")); } catch (error) { if (error.code !== "ENOENT") throw error; }
+    try {
+      state = JSON.parse(readFileSync(dataFile, "utf8"));
+    } catch (error) {
+      if (error.code !== "ENOENT") throw error;
+    }
   }
   // A state file written before the stand-in kept media.
   state.media ??= {};
@@ -61,7 +65,7 @@ export function createHomeserver(options = {}) {
   // Long polls waiting for something new.
   const waiting = new Set();
   function wake() {
-    for (const resolve of [...waiting]) resolve();
+    for (const resolve of Array.from(waiting)) resolve();
     waiting.clear();
   }
 
@@ -85,18 +89,21 @@ export function createHomeserver(options = {}) {
     if (header.alg !== "HS256") throw forbidden("Invalid JWT algorithm.");
     const expected = createHmac("sha256", key).update(`${parts[0]}.${parts[1]}`).digest();
     const given = Buffer.from(parts[2], "base64url");
-    if (given.length !== expected.length || !timingSafeEqual(given, expected)) throw forbidden("Invalid JWT signature.");
+    if (given.length !== expected.length || !timingSafeEqual(given, expected))
+      throw forbidden("Invalid JWT signature.");
     const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString());
     if (issuer && claims.iss !== issuer) throw forbidden("Invalid JWT issuer.");
     const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
     if (audience && !audiences.includes(audience)) throw forbidden("Invalid JWT audience.");
     if (typeof claims.exp !== "number" || claims.exp * 1000 < Date.now()) throw forbidden("JWT expired.");
-    if (typeof claims.sub !== "string" || !/^[a-z0-9._=\-/]+$/.test(claims.sub)) throw forbidden("Invalid JWT subject.");
+    if (typeof claims.sub !== "string" || !/^[a-z0-9._=\-/]+$/.test(claims.sub))
+      throw forbidden("Invalid JWT subject.");
     return claims;
   }
 
   function login(body) {
-    if (body.type !== "org.matrix.login.jwt") throw new MatrixError(400, "M_UNKNOWN", "Only JWT login is enabled here.");
+    if (body.type !== "org.matrix.login.jwt")
+      throw new MatrixError(400, "M_UNKNOWN", "Only JWT login is enabled here.");
     const claims = verifyJwt(body.token);
     const user = `@${claims.sub}:${serverName}`;
     state.users[user] ??= { devices: {}, displayname: claims.sub };
@@ -113,7 +120,8 @@ export function createHomeserver(options = {}) {
 
   function who(request) {
     const header = request.headers.authorization ?? "";
-    const token = /^Bearer (.+)$/.exec(header)?.[1] ?? new URL(request.url, "http://x").searchParams.get("access_token");
+    const token =
+      /^Bearer (.+)$/.exec(header)?.[1] ?? new URL(request.url, "http://x").searchParams.get("access_token");
     if (!token) throw new MatrixError(401, "M_MISSING_TOKEN", "Missing access token.");
     const found = state.tokens[token];
     if (!found) throw new MatrixError(401, "M_UNKNOWN_TOKEN", "Unknown access token.", { soft_logout: false });
@@ -140,7 +148,7 @@ export function createHomeserver(options = {}) {
   };
   const neededFor = (target, type, isState) => {
     const levels = powerLevels(target);
-    return levels.events?.[type] ?? (isState ? levels.state_default ?? 50 : levels.events_default ?? 0);
+    return levels.events?.[type] ?? (isState ? (levels.state_default ?? 50) : (levels.events_default ?? 0));
   };
   /** Whether a user was a member when an event happened: what history visibility `joined` lets them read. */
   function visibleTo(target, user, event) {
@@ -151,19 +159,29 @@ export function createHomeserver(options = {}) {
     for (const change of history) if (change.stream <= event.stream) at = change.membership;
     if (at === "join") return true;
     if (visibility === "world_readable") return true;
-    if (visibility === "shared") return history.some((change) => change.membership === "join") && membershipOf(target, user) === "join";
+    if (visibility === "shared")
+      return history.some((change) => change.membership === "join") && membershipOf(target, user) === "join";
     if (visibility === "invited") return at === "invite";
     return false;
   }
 
   function append(target, sender, type, content, extra = {}) {
     const event = {
-      event_id: id("$"), type, sender, room_id: target.id, content, origin_server_ts: Date.now(), stream: ++state.stream, unsigned: {}, ...extra,
+      event_id: id("$"),
+      type,
+      sender,
+      room_id: target.id,
+      content,
+      origin_server_ts: Date.now(),
+      stream: ++state.stream,
+      unsigned: {},
+      ...extra,
     };
     target.events.push(event);
     if (event.state_key !== undefined) {
       target.state[stateKey(type, event.state_key)] = event;
-      if (type === "m.room.member") (target.memberships[event.state_key] ??= []).push({ stream: event.stream, membership: content.membership });
+      if (type === "m.room.member")
+        (target.memberships[event.state_key] ??= []).push({ stream: event.stream, membership: content.membership });
     }
     changed();
     return event;
@@ -178,19 +196,32 @@ export function createHomeserver(options = {}) {
     const roomId = `!${randomBytes(12).toString("base64url")}:${serverName}`;
     const target = { id: roomId, events: [], state: {}, memberships: {} };
     state.rooms[roomId] = target;
-    setState(target, user, "m.room.create", "", { creator: user, room_version: "11", ...(body.creation_content ?? {}) });
+    setState(target, user, "m.room.create", "", {
+      creator: user,
+      room_version: "11",
+      ...body.creation_content,
+    });
     setState(target, user, "m.room.member", user, { membership: "join" });
     const levels = {
-      users: { [user]: 100 }, users_default: 0, events: {}, events_default: 0, state_default: 50, ban: 50, kick: 50, redact: 50, invite: 0,
-      ...(body.power_level_content_override ?? {}),
+      users: { [user]: 100 },
+      users_default: 0,
+      events: {},
+      events_default: 0,
+      state_default: 50,
+      ban: 50,
+      kick: 50,
+      redact: 50,
+      invite: 0,
+      ...body.power_level_content_override,
     };
-    levels.users = { [user]: 100, ...(body.power_level_content_override?.users ?? {}) };
+    levels.users = { [user]: 100, ...body.power_level_content_override?.users };
     setState(target, user, "m.room.power_levels", "", levels);
     const preset = body.preset ?? (body.visibility === "public" ? "public_chat" : "private_chat");
     setState(target, user, "m.room.join_rules", "", { join_rule: preset === "public_chat" ? "public" : "invite" });
     setState(target, user, "m.room.history_visibility", "", { history_visibility: "shared" });
     setState(target, user, "m.room.guest_access", "", { guest_access: "forbidden" });
-    for (const event of body.initial_state ?? []) setState(target, user, event.type, event.state_key ?? "", event.content);
+    for (const event of body.initial_state ?? [])
+      setState(target, user, event.type, event.state_key ?? "", event.content);
     if (body.name) setState(target, user, "m.room.name", "", { name: body.name });
     if (body.topic) setState(target, user, "m.room.topic", "", { topic: body.topic });
     for (const invited of body.invite ?? []) setState(target, user, "m.room.member", invited, { membership: "invite" });
@@ -198,33 +229,61 @@ export function createHomeserver(options = {}) {
   }
 
   /** Whether a value holds a number that is not an integer: canonical JSON has none, and a homeserver refuses the event. */
-  const fraction = (value) => typeof value === "number" ? !Number.isInteger(value)
-    : value !== null && typeof value === "object" ? Object.values(value).some(fraction) : false;
+  const fraction = (value) =>
+    typeof value === "number"
+      ? !Number.isInteger(value)
+      : value !== null && typeof value === "object"
+        ? Object.values(value).some(fraction)
+        : false;
 
   function sendEvent(caller, roomId, type, txn, content) {
     const target = room(roomId);
-    if (fraction(content)) throw bad("Failed to convert PDU to canonical JSON: float cannot be serialized as canonical JSON");
+    if (fraction(content))
+      throw bad("Failed to convert PDU to canonical JSON: float cannot be serialized as canonical JSON");
     const remembered = `${caller.user}\u0000${caller.device}\u0000${roomId}\u0000${txn}`;
     if (state.transactions[remembered]) return { event_id: state.transactions[remembered] };
     requireJoined(target, caller.user);
-    if (levelOf(target, caller.user) < neededFor(target, type, false)) throw forbidden("You do not have permission to send this event.");
+    if (levelOf(target, caller.user) < neededFor(target, type, false))
+      throw forbidden("You do not have permission to send this event.");
     const event = append(target, caller.user, type, content, { unsigned: { transaction_id: txn } });
     state.transactions[remembered] = event.event_id;
     return { event_id: event.event_id };
   }
 
   // What a redaction keeps of an event (room version 11).
-  const keptKeys = { "m.room.member": ["membership"], "m.room.create": ["creator"], "m.room.join_rules": ["join_rule"], "m.room.history_visibility": ["history_visibility"],
-    "m.room.power_levels": ["ban", "events", "events_default", "kick", "redact", "state_default", "users", "users_default", "invite"] };
+  const keptKeys = {
+    "m.room.member": ["membership"],
+    "m.room.create": ["creator"],
+    "m.room.join_rules": ["join_rule"],
+    "m.room.history_visibility": ["history_visibility"],
+    "m.room.power_levels": [
+      "ban",
+      "events",
+      "events_default",
+      "kick",
+      "redact",
+      "state_default",
+      "users",
+      "users_default",
+      "invite",
+    ],
+  };
   function redact(caller, roomId, eventId, txn, body) {
     const target = room(roomId);
     requireJoined(target, caller.user);
     const original = target.events.find((event) => event.event_id === eventId);
     if (!original) throw notFound();
-    if (original.sender !== caller.user && levelOf(target, caller.user) < needed(target, "redact")) throw forbidden("You do not have permission to redact this event.");
+    if (original.sender !== caller.user && levelOf(target, caller.user) < needed(target, "redact"))
+      throw forbidden("You do not have permission to redact this event.");
     const remembered = `${caller.user}\u0000${caller.device}\u0000${roomId}\u0000redact\u0000${txn}`;
     if (state.transactions[remembered]) return { event_id: state.transactions[remembered] };
-    const event = append(target, caller.user, "m.room.redaction", { ...(body.reason ? { reason: body.reason } : {}), redacts: eventId }, { redacts: eventId });
+    const event = append(
+      target,
+      caller.user,
+      "m.room.redaction",
+      { ...(body.reason ? { reason: body.reason } : {}), redacts: eventId },
+      { redacts: eventId },
+    );
     const keep = keptKeys[original.type] ?? [];
     original.content = Object.fromEntries(Object.entries(original.content).filter(([name]) => keep.includes(name)));
     original.unsigned = { ...original.unsigned, redacted_because: client(event) };
@@ -247,8 +306,12 @@ export function createHomeserver(options = {}) {
     const from = query.get("from");
     const at = from ? Number(from.slice(1)) : dir === "b" ? Number.MAX_SAFE_INTEGER : 0;
     const filter = query.get("filter") ? JSON.parse(query.get("filter")) : {};
-    const typeOk = (event) => (!filter.types || filter.types.includes(event.type)) && !(filter.not_types ?? []).includes(event.type);
-    const ordered = dir === "b" ? [...target.events].reverse().filter((event) => event.stream < at) : target.events.filter((event) => event.stream >= at);
+    const typeOk = (event) =>
+      (!filter.types || filter.types.includes(event.type)) && !(filter.not_types ?? []).includes(event.type);
+    const ordered =
+      dir === "b"
+        ? [...target.events].reverse().filter((event) => event.stream < at)
+        : target.events.filter((event) => event.stream >= at);
     const chunk = [];
     let last;
     for (const event of ordered) {
@@ -256,22 +319,34 @@ export function createHomeserver(options = {}) {
       last = event;
       if (typeOk(event) && visibleTo(target, caller.user, event)) chunk.push(event);
     }
-    const end = last && ordered.indexOf(last) < ordered.length - 1 ? `s${dir === "b" ? last.stream : last.stream + 1}` : undefined;
+    const end =
+      last && ordered.indexOf(last) < ordered.length - 1
+        ? `s${dir === "b" ? last.stream : last.stream + 1}`
+        : undefined;
     return { chunk: chunk.map(client), start: from ?? `s${at}`, ...(end ? { end } : {}) };
   }
 
   function relations(caller, roomId, eventId, relType) {
     const target = room(roomId);
     if (!target.memberships[caller.user]) throw forbidden("You are not in this room.");
-    const chunk = target.events.filter((event) => event.content["m.relates_to"]?.event_id === eventId
-      && (!relType || event.content["m.relates_to"].rel_type === relType) && visibleTo(target, caller.user, event)).reverse();
+    const chunk = target.events
+      .filter(
+        (event) =>
+          event.content["m.relates_to"]?.event_id === eventId &&
+          (!relType || event.content["m.relates_to"].rel_type === relType) &&
+          visibleTo(target, caller.user, event),
+      )
+      .reverse();
     return { chunk: chunk.map(client) };
   }
 
   function search(caller, body, nextBatch) {
     const room_events = body.search_categories?.room_events;
     if (!room_events) throw bad("Only room events can be searched here.");
-    const words = String(room_events.search_term ?? "").toLowerCase().split(/\s+/).filter(Boolean);
+    const words = String(room_events.search_term ?? "")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter(Boolean);
     const rooms = room_events.filter?.rooms;
     const limit = Math.min(room_events.filter?.limit ?? 10, 100);
     const hits = [];
@@ -281,7 +356,8 @@ export function createHomeserver(options = {}) {
       for (const event of target.events) {
         if (event.type !== "m.room.message" || typeof event.content.body !== "string") continue;
         const text = event.content.body.toLowerCase();
-        if (words.length && words.every((word) => text.includes(word)) && visibleTo(target, caller.user, event)) hits.push(event);
+        if (words.length && words.every((word) => text.includes(word)) && visibleTo(target, caller.user, event))
+          hits.push(event);
       }
     }
     hits.sort((left, right) => right.stream - left.stream);
@@ -290,7 +366,8 @@ export function createHomeserver(options = {}) {
     return {
       search_categories: {
         room_events: {
-          count: hits.length, results: page.map((event) => ({ rank: 1, result: client(event) })),
+          count: hits.length,
+          results: page.map((event) => ({ rank: 1, result: client(event) })),
           ...(offset + limit < hits.length ? { next_batch: String(offset + limit) } : {}),
         },
       },
@@ -309,7 +386,10 @@ export function createHomeserver(options = {}) {
       for (const target of Object.values(state.rooms)) {
         const membership = membershipOf(target, caller.user);
         const fresh = target.events.filter((event) => event.stream > since);
-        if (membership === "invite" && fresh.some((event) => event.type === "m.room.member" && event.state_key === caller.user)) {
+        if (
+          membership === "invite" &&
+          fresh.some((event) => event.type === "m.room.member" && event.state_key === caller.user)
+        ) {
           invite[target.id] = { invite_state: { events: Object.values(target.state).map(client) } };
           continue;
         }
@@ -317,8 +397,14 @@ export function createHomeserver(options = {}) {
         if (!seen.length) continue;
         const shown = since ? seen.slice(-limit) : limit === 0 ? [] : seen.slice(-limit);
         const entry = {
-          timeline: { events: shown.map(client), limited: shown.length < seen.length, prev_batch: `s${shown[0]?.stream ?? state.stream}` },
-          state: { events: since ? [] : Object.values(target.state).map(client) }, ephemeral: { events: [] }, account_data: { events: [] },
+          timeline: {
+            events: shown.map(client),
+            limited: shown.length < seen.length,
+            prev_batch: `s${shown[0]?.stream ?? state.stream}`,
+          },
+          state: { events: since ? [] : Object.values(target.state).map(client) },
+          ephemeral: { events: [] },
+          account_data: { events: [] },
           unread_notifications: { notification_count: 0, highlight_count: 0 },
         };
         if (membership === "join") join[target.id] = entry;
@@ -327,25 +413,41 @@ export function createHomeserver(options = {}) {
       return { join, leave, invite };
     };
     let rooms = collect();
-    const empty = () => !Object.keys(rooms.join).length && !Object.keys(rooms.leave).length && !Object.keys(rooms.invite).length;
+    const empty = () =>
+      !Object.keys(rooms.join).length && !Object.keys(rooms.leave).length && !Object.keys(rooms.invite).length;
     if (since && empty() && timeout > 0) {
       await new Promise((resolve) => {
-        const done = () => { clearTimeout(timer); waiting.delete(done); resolve(); };
+        const done = () => {
+          clearTimeout(timer);
+          waiting.delete(done);
+          resolve();
+        };
         const timer = setTimeout(done, timeout);
         waiting.add(done);
         signal.addEventListener("abort", done, { once: true });
       });
       rooms = collect();
     }
-    return { next_batch: `s${state.stream}`, rooms, account_data: { events: [] }, presence: { events: [] }, to_device: { events: [] } };
+    return {
+      next_batch: `s${state.stream}`,
+      rooms,
+      account_data: { events: [] },
+      presence: { events: [] },
+      to_device: { events: [] },
+    };
   }
 
   async function handle(request, url, body, signal) {
     const path = url.pathname;
     const method = request.method;
     const match = (pattern) => pattern.exec(path)?.slice(1).map(decodeURIComponent);
-    if (path === "/_matrix/client/versions") return { versions: ["v1.1", "v1.2", "v1.3", "v1.4", "v1.5", "v1.6", "v1.7", "v1.8", "v1.9", "v1.10", "v1.11"], unstable_features: {} };
-    if (path === "/_matrix/federation/v1/version") return { server: { name: "Open Workspace Matrix stand-in", version: "1.0.0" } };
+    if (path === "/_matrix/client/versions")
+      return {
+        versions: ["v1.1", "v1.2", "v1.3", "v1.4", "v1.5", "v1.6", "v1.7", "v1.8", "v1.9", "v1.10", "v1.11"],
+        unstable_features: {},
+      };
+    if (path === "/_matrix/federation/v1/version")
+      return { server: { name: "Open Workspace Matrix stand-in", version: "1.0.0" } };
     const v3 = "/_matrix/client/v3";
     if (path === `${v3}/login`) return method === "GET" ? { flows: [{ type: "org.matrix.login.jwt" }] } : login(body);
     if (path === `${v3}/register`) throw forbidden("Registration has been disabled.");
@@ -364,7 +466,12 @@ export function createHomeserver(options = {}) {
       return {};
     }
     if (path === `${v3}/createRoom` && method === "POST") return createRoom(caller.user, body);
-    if (path === `${v3}/joined_rooms`) return { joined_rooms: Object.values(state.rooms).filter((target) => membershipOf(target, caller.user) === "join").map((target) => target.id) };
+    if (path === `${v3}/joined_rooms`)
+      return {
+        joined_rooms: Object.values(state.rooms)
+          .filter((target) => membershipOf(target, caller.user) === "join")
+          .map((target) => target.id),
+      };
     if (path === `${v3}/sync`) return sync(caller, url.searchParams, signal);
     if (path === `${v3}/search` && method === "POST") return search(caller, body, url.searchParams.get("next_batch"));
     let found;
@@ -378,11 +485,15 @@ export function createHomeserver(options = {}) {
       }
       return { displayname: state.users[user]?.displayname };
     }
-    if ((found = match(/^\/_matrix\/client\/v3\/join\/([^/]+)$/)) || (found = match(/^\/_matrix\/client\/v3\/rooms\/([^/]+)\/join$/))) {
+    if (
+      (found = match(/^\/_matrix\/client\/v3\/join\/([^/]+)$/)) ||
+      (found = match(/^\/_matrix\/client\/v3\/rooms\/([^/]+)\/join$/))
+    ) {
       const target = room(found[0]);
       const membership = membershipOf(target, caller.user);
       if (membership === "join") return { room_id: target.id };
-      if (membership !== "invite" && current(target, "m.room.join_rules")?.content.join_rule !== "public") throw forbidden("You are not invited to this room.");
+      if (membership !== "invite" && current(target, "m.room.join_rules")?.content.join_rule !== "public")
+        throw forbidden("You are not invited to this room.");
       setState(target, caller.user, "m.room.member", caller.user, { membership: "join" });
       return { room_id: target.id };
     }
@@ -397,15 +508,23 @@ export function createHomeserver(options = {}) {
       requireJoined(target, caller.user);
       const user = body.user_id;
       if (action === "invite") {
-        if (levelOf(target, caller.user) < needed(target, "invite")) throw forbidden("You do not have permission to invite.");
+        if (levelOf(target, caller.user) < needed(target, "invite"))
+          throw forbidden("You do not have permission to invite.");
         const membership = membershipOf(target, user);
         if (membership === "join" || membership === "invite") return {};
         setState(target, caller.user, "m.room.member", user, { membership: "invite" });
         return {};
       }
-      if (levelOf(target, caller.user) < needed(target, "kick") || levelOf(target, caller.user) <= levelOf(target, user)) throw forbidden("You do not have permission to kick.");
+      if (
+        levelOf(target, caller.user) < needed(target, "kick") ||
+        levelOf(target, caller.user) <= levelOf(target, user)
+      )
+        throw forbidden("You do not have permission to kick.");
       if (membershipOf(target, user) === "leave") return {};
-      setState(target, caller.user, "m.room.member", user, { membership: "leave", ...(body.reason ? { reason: body.reason } : {}) });
+      setState(target, caller.user, "m.room.member", user, {
+        membership: "leave",
+        ...(body.reason ? { reason: body.reason } : {}),
+      });
       return {};
     }
     if ((found = match(/^\/_matrix\/client\/v3\/rooms\/([^/]+)\/state\/([^/]+)(?:\/([^/]*))?$/))) {
@@ -413,14 +532,16 @@ export function createHomeserver(options = {}) {
       const target = room(roomId);
       if (method === "PUT") {
         requireJoined(target, caller.user);
-        if (levelOf(target, caller.user) < neededFor(target, type, true)) throw forbidden("You do not have permission to change the room's state.");
+        if (levelOf(target, caller.user) < neededFor(target, type, true))
+          throw forbidden("You do not have permission to change the room's state.");
         if (type === "m.room.power_levels") {
           // Nobody gives more than they have, or changes someone at or above them.
           const mine = levelOf(target, caller.user);
           const before = powerLevels(target).users ?? {};
-          for (const [user, level] of Object.entries({ ...before, ...(body.users ?? {}) })) {
+          for (const [user, level] of Object.entries({ ...before, ...body.users })) {
             const changing = (before[user] ?? 0) !== (body.users?.[user] ?? 0);
-            if (changing && user !== caller.user && ((body.users?.[user] ?? 0) > mine || (before[user] ?? 0) >= mine)) throw forbidden("You cannot change that power level.");
+            if (changing && user !== caller.user && ((body.users?.[user] ?? 0) > mine || (before[user] ?? 0) >= mine))
+              throw forbidden("You cannot change that power level.");
             void level;
           }
         }
@@ -450,12 +571,17 @@ export function createHomeserver(options = {}) {
       if (!event || !visibleTo(target, caller.user, event)) throw notFound();
       return client(event);
     }
-    if ((found = match(/^\/_matrix\/client\/v3\/rooms\/([^/]+)\/messages$/))) return messages(caller, found[0], url.searchParams);
+    if ((found = match(/^\/_matrix\/client\/v3\/rooms\/([^/]+)\/messages$/)))
+      return messages(caller, found[0], url.searchParams);
     if ((found = match(/^\/_matrix\/client\/v3\/rooms\/([^/]+)\/joined_members$/))) {
       const target = room(found[0]);
       requireJoined(target, caller.user);
       const joined = Object.keys(target.memberships).filter((user) => membershipOf(target, user) === "join");
-      return { joined: Object.fromEntries(joined.map((user) => [user, { display_name: state.users[user]?.displayname ?? null }])) };
+      return {
+        joined: Object.fromEntries(
+          joined.map((user) => [user, { display_name: state.users[user]?.displayname ?? null }]),
+        ),
+      };
     }
     if ((found = match(/^\/_matrix\/client\/v1\/rooms\/([^/]+)\/relations\/([^/]+)(?:\/([^/]+))?(?:\/[^/]+)?$/))) {
       return relations(caller, found[0], found[1], found[2]);
@@ -465,15 +591,24 @@ export function createHomeserver(options = {}) {
 
   /** Media: the one place where a body, or an answer, is bytes and not JSON. Answers whether the request was one. */
   function media(request, url, bytes, response) {
-    const fail = (error) => { throw error; };
+    const fail = (error) => {
+      throw error;
+    };
     if (url.pathname === "/_matrix/media/v3/upload" && request.method === "POST") {
       const caller = who(request);
       if (!bytes.byteLength) fail(bad("An upload needs a body."));
-      if (bytes.byteLength > MAX_UPLOAD) fail(new MatrixError(413, "M_TOO_LARGE", "The upload is larger than this server takes."));
+      if (bytes.byteLength > MAX_UPLOAD)
+        fail(new MatrixError(413, "M_TOO_LARGE", "The upload is larger than this server takes."));
       const mediaId = randomBytes(18).toString("base64url");
-      state.media[mediaId] = { type: String(request.headers["content-type"] ?? "application/octet-stream"), by: caller.user, data: bytes.toString("base64") };
+      state.media[mediaId] = {
+        type: String(request.headers["content-type"] ?? "application/octet-stream"),
+        by: caller.user,
+        data: bytes.toString("base64"),
+      };
       changed();
-      response.writeHead(200, { "Content-Type": "application/json", Server: "matrix-stand-in" }).end(JSON.stringify({ content_uri: `mxc://${serverName}/${mediaId}` }));
+      response
+        .writeHead(200, { "Content-Type": "application/json", Server: "matrix-stand-in" })
+        .end(JSON.stringify({ content_uri: `mxc://${serverName}/${mediaId}` }));
       return true;
     }
     const found = /^\/_matrix\/client\/v1\/media\/download\/([^/]+)\/([^/]+)$/.exec(url.pathname);
@@ -481,11 +616,14 @@ export function createHomeserver(options = {}) {
       who(request);
       const kept = decodeURIComponent(found[1]) === serverName ? state.media[decodeURIComponent(found[2])] : undefined;
       if (!kept) fail(notFound("Media not found."));
-      response.writeHead(200, { "Content-Type": kept.type, "Cache-Control": "no-store", Server: "matrix-stand-in" }).end(Buffer.from(kept.data, "base64"));
+      response
+        .writeHead(200, { "Content-Type": kept.type, "Cache-Control": "no-store", Server: "matrix-stand-in" })
+        .end(Buffer.from(kept.data, "base64"));
       return true;
     }
     // Media without a token is no longer served (Matrix 1.11): the earlier address answers as a homeserver that froze it does.
-    if (/^\/_matrix\/media\/v3\/download\//.test(url.pathname)) fail(notFound("Media is served to signed-in clients only."));
+    if (url.pathname.startsWith("/_matrix/media/v3/download/"))
+      fail(notFound("Media is served to signed-in clients only."));
     return false;
   }
 
@@ -498,7 +636,13 @@ export function createHomeserver(options = {}) {
     response.on("close", () => abort.abort());
     const send = (status, body) => {
       if (response.writableEnded) return;
-      response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", Server: "matrix-stand-in" }).end(JSON.stringify(body));
+      response
+        .writeHead(status, {
+          "Content-Type": "application/json",
+          "Cache-Control": "no-store",
+          Server: "matrix-stand-in",
+        })
+        .end(JSON.stringify(body));
     };
     try {
       if (media(request, url, bytes, response)) return;
@@ -506,15 +650,22 @@ export function createHomeserver(options = {}) {
       const body = text ? JSON.parse(text) : {};
       send(200, await handle(request, url, body, abort.signal));
     } catch (error) {
-      if (error instanceof MatrixError) return send(error.status, { errcode: error.errcode, error: error.message, ...error.extra });
+      if (error instanceof MatrixError)
+        return send(error.status, { errcode: error.errcode, error: error.message, ...error.extra });
       if (error instanceof SyntaxError) return send(400, { errcode: "M_NOT_JSON", error: "The body is not JSON." });
       send(500, { errcode: "M_UNKNOWN", error: String(error?.message ?? error) });
     }
   });
   return {
     server,
-    listen: (port, host = "127.0.0.1") => new Promise((resolve) => server.listen(port, host, () => resolve(server.address().port))),
-    close: () => new Promise((resolve) => { wake(); server.closeAllConnections?.(); server.close(() => resolve()); }),
+    listen: (port, host = "127.0.0.1") =>
+      new Promise((resolve) => server.listen(port, host, () => resolve(server.address().port))),
+    close: () =>
+      new Promise((resolve) => {
+        wake();
+        server.closeAllConnections?.();
+        server.close(() => resolve());
+      }),
   };
 }
 
@@ -523,8 +674,11 @@ export function createHomeserver(options = {}) {
 // stand-in ended before it listened.
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const homeserver = createHomeserver({
-    serverName: process.env.MATRIX_SERVER_NAME, jwtKey: process.env.MATRIX_JWT_KEY, jwtIssuer: process.env.MATRIX_JWT_ISSUER,
-    jwtAudience: process.env.MATRIX_JWT_AUDIENCE, data: process.env.MATRIX_DATA,
+    serverName: process.env.MATRIX_SERVER_NAME,
+    jwtKey: process.env.MATRIX_JWT_KEY,
+    jwtIssuer: process.env.MATRIX_JWT_ISSUER,
+    jwtAudience: process.env.MATRIX_JWT_AUDIENCE,
+    data: process.env.MATRIX_DATA,
   });
   const port = await homeserver.listen(Number(process.env.PORT ?? 3013));
   console.log(`Matrix stand-in on http://127.0.0.1:${port}`);

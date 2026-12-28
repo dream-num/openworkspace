@@ -1,17 +1,18 @@
+import { callCapability } from "@open-workspace/client-core/capabilities";
+import { getLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayNumber } from "@open-workspace/client-core/localization";
 import { displayDate, displayDateTime } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useCallback, useEffect, useState } from "react";
-import { callCapability } from "@open-workspace/client-core/capabilities";
-import { displayNumber } from "@open-workspace/client-core/localization";
-import { getLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import type {
   BitemporalFact,
   ConflictListResult,
   ConflictResolveResult,
   KnowledgeConflict,
 } from "@open-workspace/core/knowledge";
+import { useCallback, useEffect, useState } from "react";
 
 type ConflictFilter = "open" | "resolved" | "all";
 
@@ -68,9 +69,13 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
     }
   }, []);
 
-  useEffect(() => {
-    void load(filter);
-  }, [workspace, filter, load]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void load(filter);
+      }),
+    [workspace, filter, load],
+  );
 
   async function resolve(conflict: KnowledgeConflict, winningFactId: string) {
     setBusyId(conflict.id);
@@ -103,7 +108,13 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
     <section className="ad-section ad-conflicts" aria-label={t("admin.conflicts.title")}>
       <div className="ad-onto-head">
         <div>
-          <h2>{t("admin.conflicts.title")}{!loading && !failure && filter === "open" && " · " + (conflicts.length === 100 ? "100+" : displayNumber(conflicts.length))}</h2>
+          <h2>
+            {t("admin.conflicts.title")}
+            {!loading &&
+              !failure &&
+              filter === "open" &&
+              " · " + (conflicts.length === 100 ? "100+" : displayNumber(conflicts.length))}
+          </h2>
           <p className="ad-lead">{t("admin.conflicts.lead")}</p>
         </div>
         <div className="ad-conflicts-controls">
@@ -127,14 +138,24 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
         </div>
       </div>
 
-      {failure && <p role="alert" className="ad-error">{failure}</p>}
-      {notice && <p role="status" className="ad-conflicts-notice">{notice}</p>}
+      {failure && (
+        <p role="alert" className="ad-error">
+          {failure}
+        </p>
+      )}
+      {notice && (
+        <p className="ad-conflicts-notice">
+          <output>{notice}</output>
+        </p>
+      )}
 
       {loading ? (
-        <LoadingBar label={t("admin.conflicts.loading")}/>
+        <LoadingBar label={t("admin.conflicts.loading")} />
       ) : conflicts.length === 0 ? (
         <div className="ad-card">
-          <p role="status">{t("admin.conflicts.empty")}</p>
+          <p>
+            <output>{t("admin.conflicts.empty")}</output>
+          </p>
         </div>
       ) : (
         <div className="ad-conflicts-list">
@@ -142,10 +163,17 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
             const isOpen = conflict.status === "open";
             const busy = busyId === conflict.id;
             return (
-              <article key={conflict.id} className="ad-card ad-conflict-card" data-conflict-id={conflict.id} data-conflict-status={conflict.status}>
+              <article
+                key={conflict.id}
+                className="ad-card ad-conflict-card"
+                data-conflict-id={conflict.id}
+                data-conflict-status={conflict.status}
+              >
                 <header className="ad-conflict-head">
                   <div>
-                    <h3>{conflict.entityType} · {conflict.predicate}</h3>
+                    <h3>
+                      {conflict.entityType} · {conflict.predicate}
+                    </h3>
                     <div className="ad-code">{conflict.factKey}</div>
                   </div>
                   <span className={`ad-conflict-badge ${isOpen ? "is-open" : "is-resolved"}`}>
@@ -155,19 +183,32 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
 
                 <dl className="ad-detail-list ad-conflict-meta">
                   <dt>{t("admin.conflicts.overlap")}</dt>
-                  <dd>{formatDate(conflict.overlapStart, openEnded)} → {formatDate(conflict.overlapEnd, openEnded)}</dd>
-                  {conflict.assignedToOwnerId && <>
-                    <dt>{t("admin.conflicts.owner")}</dt>
-                    <dd><PersonChip id={conflict.assignedToOwnerId} size={22}/></dd>
-                  </>}
-                  {conflict.resolvedAt !== undefined && <>
-                    <dt>{t("admin.conflicts.resolvedAt")}</dt>
-                    <dd>{formatDateTime(conflict.resolvedAt)}{conflict.resolvedBy ? ` · ${conflict.resolvedBy}` : ""}</dd>
-                  </>}
-                  {conflict.resolutionNote && <>
-                    <dt>{t("admin.conflicts.note")}</dt>
-                    <dd>{conflict.resolutionNote}</dd>
-                  </>}
+                  <dd>
+                    {formatDate(conflict.overlapStart, openEnded)} → {formatDate(conflict.overlapEnd, openEnded)}
+                  </dd>
+                  {conflict.assignedToOwnerId && (
+                    <>
+                      <dt>{t("admin.conflicts.owner")}</dt>
+                      <dd>
+                        <PersonChip id={conflict.assignedToOwnerId} size={22} />
+                      </dd>
+                    </>
+                  )}
+                  {conflict.resolvedAt !== undefined && (
+                    <>
+                      <dt>{t("admin.conflicts.resolvedAt")}</dt>
+                      <dd>
+                        {formatDateTime(conflict.resolvedAt)}
+                        {conflict.resolvedBy ? ` · ${conflict.resolvedBy}` : ""}
+                      </dd>
+                    </>
+                  )}
+                  {conflict.resolutionNote && (
+                    <>
+                      <dt>{t("admin.conflicts.note")}</dt>
+                      <dd>{conflict.resolutionNote}</dd>
+                    </>
+                  )}
                 </dl>
 
                 <div className="ad-conflicts-grid">
@@ -175,22 +216,40 @@ export default function KnowledgeConflicts({ workspace }: { workspace: string })
                     const isWinner = conflict.resolvedWinningFactId === fact.id;
                     const primarySource = fact.sources[0];
                     return (
-                      <div key={fact.id} className={`ad-conflict-candidate${isWinner ? " is-winner" : ""}`} data-fact-id={fact.id}>
+                      <div
+                        key={fact.id}
+                        className={`ad-conflict-candidate${isWinner ? " is-winner" : ""}`}
+                        data-fact-id={fact.id}
+                      >
                         <div className="ad-conflict-value">
                           <strong>{factDisplayValue(fact)}</strong>
-                          {isWinner && <span className="ad-conflict-badge is-resolved">{t("admin.conflicts.winner")}</span>}
+                          {isWinner && (
+                            <span className="ad-conflict-badge is-resolved">{t("admin.conflicts.winner")}</span>
+                          )}
                         </div>
                         <div className="ad-conflict-details">
-                          <span>{t("admin.conflicts.validRange", { from: formatDate(fact.validFrom, openEnded), to: formatDate(fact.validTo, openEnded) })}</span>
+                          <span>
+                            {t("admin.conflicts.validRange", {
+                              from: formatDate(fact.validFrom, openEnded),
+                              to: formatDate(fact.validTo, openEnded),
+                            })}
+                          </span>
                           <span>{t("admin.conflicts.recordedAt", { at: formatDateTime(fact.recordedAt) })}</span>
                           <span>
                             {fact.extracted
-                              ? t("admin.conflicts.extracted", { confidence: fact.confidence !== undefined ? displayNumber(fact.confidence, { style: "percent" }) : "—" })
+                              ? t("admin.conflicts.extracted", {
+                                  confidence:
+                                    fact.confidence !== undefined
+                                      ? displayNumber(fact.confidence, { style: "percent" })
+                                      : "—",
+                                })
                               : t("admin.conflicts.declared")}
                           </span>
                           {primarySource && (
                             <span className="ad-code">
-                              {t("admin.conflicts.source", { source: `${primarySource.resource.type}:${primarySource.resource.id}` })}
+                              {t("admin.conflicts.source", {
+                                source: `${primarySource.resource.type}:${primarySource.resource.id}`,
+                              })}
                             </span>
                           )}
                         </div>

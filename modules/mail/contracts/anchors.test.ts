@@ -59,7 +59,8 @@ test("splitMailParagraphs produces exact UTF-16 offsets and bounded 32-code-poin
 });
 
 test("extractMailMessageParagraphs extracts HTML MIME part paragraphs and deduplicates matching plain text", () => {
-  const html = "<p>First HTML paragraph.</p><p>Second HTML paragraph with <strong>bold</strong> terms.</p><p>Third HTML paragraph.</p>";
+  const html =
+    "<p>First HTML paragraph.</p><p>Second HTML paragraph with <strong>bold</strong> terms.</p><p>Third HTML paragraph.</p>";
   const matchingPlain = "First HTML paragraph.\n\nSecond HTML paragraph with bold terms.\n\nThird HTML paragraph.";
   const same = extractMailMessageParagraphs({ text: matchingPlain, html });
   assert.equal(same.paragraphs.length, 3);

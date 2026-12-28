@@ -1,14 +1,26 @@
-import {
-  BoardBackgroundType, BoardConnectorSiteBySide, createBoardContainerElement, createBoardConnectorElement, createBoardImageElement,
-  createBoardShapeElement, createBoardStickyElement, createBoardTextBoxShapeElement,
-  type IBoardConnectorEndpoint, type IBoardData, type IBoardPageElement,
-} from "@univerjs-pro/boards";
-import { BooleanNumber, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
-import { applyShapeTextStyle, applyTextToShapeText, ShapeFillEnum, ShapeLineTypeEnum } from "@univerjs-pro/engine-shape";
 import { formatMessage } from "@open-workspace/intl/messages";
-import { printedPhoto, type Photograph } from "./starter-photos";
-import { directionOf } from "./locale";
+import {
+  BoardBackgroundType,
+  BoardConnectorSiteBySide,
+  createBoardContainerElement,
+  createBoardConnectorElement,
+  createBoardImageElement,
+  createBoardShapeElement,
+  createBoardStickyElement,
+  createBoardTextBoxShapeElement,
+} from "@univerjs-pro/boards";
+import type { IBoardConnectorEndpoint, IBoardData, IBoardPageElement } from "@univerjs-pro/boards";
+import {
+  applyShapeTextStyle,
+  applyTextToShapeText,
+  ShapeFillEnum,
+  ShapeLineTypeEnum,
+} from "@univerjs-pro/engine-shape";
+import { BooleanNumber, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
 import { ink } from "./board-surface.ts";
+import { directionOf } from "./locale";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 type Side = keyof typeof BoardConnectorSiteBySide;
 
@@ -27,7 +39,15 @@ export function surface(data: IBoardData, name: string, background: string, loca
 
   let parentId: string | undefined;
 
-  function group(title: string, left: number, top: number, width: number, height: number, fillColor: string, draw: () => void) {
+  function group(
+    title: string,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    fillColor: string,
+    draw: () => void,
+  ) {
     const element = createBoardContainerElement({ title, left, top, width, height, fillColor, strokeColor: fillColor });
     element.containerData.titlePosition = "inside";
     element.containerData.style = { titleStyle: { bold: true, color: ink, fontSize: 16 } };
@@ -50,33 +70,63 @@ export function surface(data: IBoardData, name: string, background: string, loca
     return element.id;
   }
 
-  function box(x: number, y: number, width: number, height: number, fill: string, text = "", size = 14, color = ink, type = "rect", bold = true) {
+  function box(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    fill: string,
+    text = "",
+    size = 14,
+    color = ink,
+    type = "rect",
+    bold = true,
+  ) {
     const bounds = { left: x, top: y, width, height };
-    const shape = type === "sticky"
-      ? createBoardStickyElement({ ...bounds, fillColor: fill })
-      : createBoardShapeElement({ ...bounds, shapeType: type, fillColor: fill, strokeWidth: 0 });
+    const shape =
+      type === "sticky"
+        ? createBoardStickyElement({ ...bounds, fillColor: fill })
+        : createBoardShapeElement({ ...bounds, shapeType: type, fillColor: fill, strokeWidth: 0 });
     shape.shapeData.stroke = { lineStrokeType: ShapeLineTypeEnum.NoLine };
     if (text) {
       // Keep long translations inside their original node so the connector sites stay fixed.
       context.font = `${bold ? "bold " : ""}${size}pt Arial`;
       const available = width * (type === "diamond" ? 0.5 : type === "ellipse" ? 0.7 : 1) - 16;
       const lines = Math.max(1, Math.floor((height - 10) / (size * 1.7)));
-      const longest = Math.max(...text.split(/\s+/).map(word => context.measureText(word).width));
+      const longest = Math.max(...text.split(/\s+/).map((word) => context.measureText(word).width));
       const needed = Math.max(longest, context.measureText(text).width / lines);
-      size = Math.max(8, Math.min(size, Math.floor(size * available / needed)));
+      size = Math.max(8, Math.min(size, Math.floor((size * available) / needed)));
       shape.name = text;
-      shape.shapeData.shapeText = applyShapeTextStyle(applyTextToShapeText(shape.shapeData.shapeText, text),
-        { fs: size, ff: "Arial", cl: { rgb: color }, bl: bold ? BooleanNumber.TRUE : BooleanNumber.FALSE });
+      shape.shapeData.shapeText = applyShapeTextStyle(applyTextToShapeText(shape.shapeData.shapeText, text), {
+        fs: size,
+        ff: "Arial",
+        cl: { rgb: color },
+        bl: bold ? BooleanNumber.TRUE : BooleanNumber.FALSE,
+      });
     }
     return add(shape);
   }
 
-  function label(text: string, left: number, top: number, width: number, size: number, color = ink, bold = false, face = "Arial") {
+  function label(
+    text: string,
+    left: number,
+    top: number,
+    width: number,
+    size: number,
+    color = ink,
+    bold = false,
+    face = "Arial",
+  ) {
     context.font = `${bold ? "bold " : ""}${size}pt "${face}"`;
-    size = Math.min(size, Math.floor(size * (width - 8) / context.measureText(text).width));
+    size = Math.min(size, Math.floor((size * (width - 8)) / context.measureText(text).width));
     const shape = createBoardTextBoxShapeElement({
-      left, top, width, height: Math.ceil(size * 1.65) + 6, text,
-      horizontalAlign: rtl ? HorizontalAlign.RIGHT : HorizontalAlign.LEFT, verticalAlign: VerticalAlign.MIDDLE,
+      left,
+      top,
+      width,
+      height: Math.ceil(size * 1.65) + 6,
+      text,
+      horizontalAlign: rtl ? HorizontalAlign.RIGHT : HorizontalAlign.LEFT,
+      verticalAlign: VerticalAlign.MIDDLE,
       textStyle: { fs: size, ff: face, cl: { rgb: color }, bl: bold ? BooleanNumber.TRUE : BooleanNumber.FALSE },
     });
     shape.name = text;
@@ -88,16 +138,39 @@ export function surface(data: IBoardData, name: string, background: string, loca
     return box(x, y, width, height, fill, text, size, ink, "sticky", false);
   }
 
-  function line(start: IBoardConnectorEndpoint, end: IBoardConnectorEndpoint, color: string, thickness: number, arrow = false) {
-    return add(createBoardConnectorElement({
-      start, end, routing: "straight",
-      style: { stroke: color, strokeWidth: thickness, endMarker: { type: arrow ? "filledArrow" : "none" } },
-    }));
+  function line(
+    start: IBoardConnectorEndpoint,
+    end: IBoardConnectorEndpoint,
+    color: string,
+    thickness: number,
+    arrow = false,
+  ) {
+    return add(
+      createBoardConnectorElement({
+        start,
+        end,
+        routing: "straight",
+        style: { stroke: color, strokeWidth: thickness, endMarker: { type: arrow ? "filledArrow" : "none" } },
+      }),
+    );
   }
 
-  function connect(from: string, to: string, color = ink, a: Side = "right", b: Side = "left", arrow = true, thickness = 3) {
-    return line({ kind: "shapeSite", shapeId: from, connectionSiteId: BoardConnectorSiteBySide[a] },
-      { kind: "shapeSite", shapeId: to, connectionSiteId: BoardConnectorSiteBySide[b] }, color, thickness, arrow);
+  function connect(
+    from: string,
+    to: string,
+    color = ink,
+    a: Side = "right",
+    b: Side = "left",
+    arrow = true,
+    thickness = 3,
+  ) {
+    return line(
+      { kind: "shapeSite", shapeId: from, connectionSiteId: BoardConnectorSiteBySide[a] },
+      { kind: "shapeSite", shapeId: to, connectionSiteId: BoardConnectorSiteBySide[b] },
+      color,
+      thickness,
+      arrow,
+    );
   }
 
   function rule(x: number, y: number, x2: number, y2: number, color: string, thickness = 2) {
@@ -105,9 +178,16 @@ export function surface(data: IBoardData, name: string, background: string, loca
   }
 
   async function photo(key: Photograph, left: number, top: number, width: number, height: number) {
-    return add(createBoardImageElement({
-      left, top, width, height, source: await printedPhoto(key, width, height), imageSourceType: ImageSourceType.BASE64,
-    }));
+    return add(
+      createBoardImageElement({
+        left,
+        top,
+        width,
+        height,
+        source: await printedPhoto(key, width, height),
+        imageSourceType: ImageSourceType.BASE64,
+      }),
+    );
   }
 
   return { week, box, label, note, connect, rule, photo, group };

@@ -20,7 +20,11 @@ test("a message's own date is shown on the reader's clock, with its sender's whe
   assert.match(space(inNewYork.time) ?? "", /Dec 2, 2026, 8:00 PM/);
   assert.equal(space(inNewYork.sender), "9:00 AM UTC+08:00");
   assert.equal(sentText(sent, "en-US", "Asia/Shanghai")?.sender, undefined, "the same clock as the sender's");
-  assert.equal(sentText({ at }, "en-US", "America/New_York")?.sender, undefined, "no offset kept, as from Microsoft 365: nothing named");
+  assert.equal(
+    sentText({ at }, "en-US", "America/New_York")?.sender,
+    undefined,
+    "no offset kept, as from Microsoft 365: nothing named",
+  );
   assert.equal(space(sentText({ at, offset: "+05:45" }, "en-US", "UTC")?.sender), "6:45 AM UTC+05:45");
   assert.equal(sentText(undefined, "en-US", "UTC"), undefined);
 });

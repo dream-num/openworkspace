@@ -19,7 +19,13 @@ test("trusted domains service allows all when off, and enforces allowlist + own 
   await repository.putMember("default", "u-partner", "guest", "active", "invitation", 2);
   await repository.putMember("default", "u-other", "guest", "active", "invitation", 3);
   await repository.putMember("default", "u-noemail", "guest", "active", "invitation", 4);
-  await repository.putDomain({ domain: "company.example", workspace: "default", verification: "v", verifiedAt: 5, addedAt: 5 });
+  await repository.putDomain({
+    domain: "company.example",
+    workspace: "default",
+    verification: "v",
+    verifiedAt: 5,
+    addedAt: 5,
+  });
   await repository.putTrustedDomain("default", { domain: "partner.example", addedBy: "u-ada", addedAt: 6 });
 
   const configRepo = memoryConfig();
@@ -27,10 +33,14 @@ test("trusted domains service allows all when off, and enforces allowlist + own 
     definitions: trustedDomainSettings,
     deployment: loadDeployment(trustedDomainSettings, {}),
     repository: configRepo,
-    secrets: sealedSecrets(configRepo, sealer(() => Buffer.alloc(32, 1))),
+    secrets: sealedSecrets(
+      configRepo,
+      sealer(() => Buffer.alloc(32, 1)),
+    ),
   });
   const { port } = createTrustedDomains({
-    repository, configuration,
+    repository,
+    configuration,
     memberships: { membersByAddress: async () => new Map([["ada@example.com", "owner"]]) },
   });
 
@@ -39,7 +49,12 @@ test("trusted domains service allows all when off, and enforces allowlist + own 
   await port.checkAddress("default", "stranger@untrusted.example", "invite");
 
   // Turn policy on.
-  await configuration.change(trustedDomainSettingKeys.only, "organization", { organization: "default" }, { value: true, expectedVersion: 0, actor: "u-ada" });
+  await configuration.change(
+    trustedDomainSettingKeys.only,
+    "organization",
+    { organization: "default" },
+    { value: true, expectedVersion: 0, actor: "u-ada" },
+  );
 
   // Internal member, trusted guest, and verified org domain pass.
   await port.checkUser("default", "u-ada", "share");
@@ -49,8 +64,17 @@ test("trusted domains service allows all when off, and enforces allowlist + own 
   await port.checkAddresses("default", ["ada@example.com", "grace@partner.example"], "message");
 
   // Unlisted domain and guest without email are refused with clear reasons.
-  await assert.rejects(() => port.checkUser("default", "u-other", "share"), /untrusted\.example is not on the trusted domains list/);
+  await assert.rejects(
+    () => port.checkUser("default", "u-other", "share"),
+    /untrusted\.example is not on the trusted domains list/,
+  );
   await assert.rejects(() => port.checkUser("default", "u-noemail", "share"), /no verified domain/);
-  await assert.rejects(() => port.checkAddress("default", "stranger@untrusted.example", "invite"), /guest invitations.*untrusted\.example/);
-  await assert.rejects(() => port.checkAddresses("default", ["grace@partner.example", "stranger@untrusted.example"], "message"), /messaging outside.*untrusted\.example/);
+  await assert.rejects(
+    () => port.checkAddress("default", "stranger@untrusted.example", "invite"),
+    /guest invitations.*untrusted\.example/,
+  );
+  await assert.rejects(
+    () => port.checkAddresses("default", ["grace@partner.example", "stranger@untrusted.example"], "message"),
+    /messaging outside.*untrusted\.example/,
+  );
 });

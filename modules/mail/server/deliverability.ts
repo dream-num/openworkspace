@@ -92,7 +92,7 @@ export function normalizeDomain(raw: string): string {
   if (!trimmed || trimmed.length > 253) {
     throw new WorkspaceError("invalid_input", "Enter a valid domain name (1 to 253 characters).");
   }
-  if (/[\s/\\:@?#,;*'"<>|()[\]{}\x00-\x1f\x7f]/.test(trimmed)) {
+  if (/(?:[^\x20-\x7e\u0080-\uffff]|[\s/\\:@?#,;*'"<>|()[\]{}])/.test(trimmed)) {
     throw new WorkspaceError("invalid_input", `Invalid domain name "${raw}": contains disallowed characters.`);
   }
   if (isIP(trimmed) !== 0) {
@@ -100,7 +100,10 @@ export function normalizeDomain(raw: string): string {
   }
   const labels = trimmed.split(".");
   if (labels.length < 2) {
-    throw new WorkspaceError("invalid_input", `Invalid domain name "${raw}": must include at least one dot (e.g. example.com).`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `Invalid domain name "${raw}": must include at least one dot (e.g. example.com).`,
+    );
   }
   for (const label of labels) {
     if (!DOMAIN_LABEL.test(label)) {
@@ -214,7 +217,7 @@ function ipMatchesCidr(ip: string, network: string, prefix: number): boolean {
     if (prefix < 0 || prefix > 32) return false;
     if (prefix === 0) return true;
     const mask = (0xffffffff << (32 - prefix)) >>> 0;
-    return ((ipV4 & mask) >>> 0) === ((netV4 & mask) >>> 0);
+    return (ipV4 & mask) >>> 0 === (netV4 & mask) >>> 0;
   }
   const ipV6 = parseIpv6Groups(ip);
   const netV6 = parseIpv6Groups(network);
@@ -222,7 +225,7 @@ function ipMatchesCidr(ip: string, network: string, prefix: number): boolean {
     if (prefix < 0 || prefix > 128) return false;
     if (prefix === 0) return true;
     const shift = BigInt(128 - prefix);
-    return (ipv6ToBigInt(ipV6) >> shift) === (ipv6ToBigInt(netV6) >> shift);
+    return ipv6ToBigInt(ipV6) >> shift === ipv6ToBigInt(netV6) >> shift;
   }
   return false;
 }
@@ -296,11 +299,19 @@ const DNS_NOT_FOUND = new Set(["ENOTFOUND", "ENODATA", "ENOENT", "NXDOMAIN"]);
 
 function withTimeout<T>(work: Promise<T>, timeoutMs: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(Object.assign(new Error("DNS lookup timed out."), { code: "ETIMEOUT" })), timeoutMs);
-    work.then(
-      (value) => { clearTimeout(timer); resolve(value); },
-      (error) => { clearTimeout(timer); reject(error); },
+    const timer = setTimeout(
+      () => reject(Object.assign(new Error("DNS lookup timed out."), { code: "ETIMEOUT" })),
+      timeoutMs,
     );
+    work
+      .then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((error) => {
+        clearTimeout(timer);
+        reject(error);
+      });
   });
 }
 
@@ -337,10 +348,16 @@ export function createFakeDnsResolver(fixture: FakeDnsFixture): DnsResolver {
   const policyMap = new Map<string, string>();
 
   for (const [k, v] of Object.entries(fixture.mx ?? {})) {
-    mxMap.set(norm(k), v.map((entry) => ({ exchange: entry.exchange, priority: entry.priority })));
+    mxMap.set(
+      norm(k),
+      v.map((entry) => ({ exchange: entry.exchange, priority: entry.priority })),
+    );
   }
   for (const [k, v] of Object.entries(fixture.txt ?? {})) {
-    txtMap.set(norm(k), v.map((entry) => (Array.isArray(entry) ? [...entry] : [entry])));
+    txtMap.set(
+      norm(k),
+      v.map((entry) => (Array.isArray(entry) ? [...entry] : [entry])),
+    );
   }
   for (const [k, v] of Object.entries(fixture.a ?? {})) {
     aMap.set(norm(k), [...v]);
@@ -356,22 +373,40 @@ export function createFakeDnsResolver(fixture: FakeDnsFixture): DnsResolver {
   }
 
   return {
-    async resolveMx(hostname) { return (mxMap.get(norm(hostname)) ?? []).map((entry) => ({ ...entry })); },
-    async resolveTxt(hostname) { return (txtMap.get(norm(hostname)) ?? []).map((chunks) => [...chunks]); },
-    async resolve4(hostname) { return [...(aMap.get(norm(hostname)) ?? [])]; },
-    async resolve6(hostname) { return [...(aaaaMap.get(norm(hostname)) ?? [])]; },
-    async reverse(ip) { return [...(ptrMap.get(canonicalizeIp(ip)) ?? [])]; },
-    ...(fixture.mtaStsPolicies ? {
-      async fetchMtaStsPolicy(domain: string) { return policyMap.get(norm(domain)); },
-    } : {}),
+    async resolveMx(hostname) {
+      return (mxMap.get(norm(hostname)) ?? []).map((entry) => ({ ...entry }));
+    },
+    async resolveTxt(hostname) {
+      return (txtMap.get(norm(hostname)) ?? []).map((chunks) => [...chunks]);
+    },
+    async resolve4(hostname) {
+      return [...(aMap.get(norm(hostname)) ?? [])];
+    },
+    async resolve6(hostname) {
+      return [...(aaaaMap.get(norm(hostname)) ?? [])];
+    },
+    async reverse(ip) {
+      return [...(ptrMap.get(canonicalizeIp(ip)) ?? [])];
+    },
+    ...(fixture.mtaStsPolicies
+      ? {
+          async fetchMtaStsPolicy(domain: string) {
+            return policyMap.get(norm(domain));
+          },
+        }
+      : {}),
   };
 }
 
 /** Only offer records the administrator can derive from the selected delivery route. */
 function applicableRecords(records: DeliverabilityDnsRecord[], input: DeliverabilityInput) {
   if (!input.viaRelay) return records;
-  return records.filter(record => record.purpose === "dmarc" || record.purpose === "tls_rpt"
-    || (input.mailHost && (record.purpose === "mx" || record.purpose === "mta_sts")));
+  return records.filter(
+    (record) =>
+      record.purpose === "dmarc" ||
+      record.purpose === "tls_rpt" ||
+      (input.mailHost && (record.purpose === "mx" || record.purpose === "mta_sts")),
+  );
 }
 
 export function buildExpectedDnsRecords(options: DeliverabilityInput & { stsId?: string }): DeliverabilityDnsRecord[] {
@@ -413,8 +448,9 @@ function dnsTemplates(options: DeliverabilityInput & { stsId?: string }): Delive
     : [{ selector: options.dkimSelector ?? "default", keyType: "rsa" as const }];
 
   for (const key of keys) {
-    const value = key.recordValue
-      ?? (key.publicKey
+    const value =
+      key.recordValue ??
+      (key.publicKey
         ? `v=DKIM1; k=${key.keyType ?? "rsa"}; p=${key.publicKey}`
         : `v=DKIM1; k=${key.keyType ?? "rsa"}; p=<paste-public-key-from-mail-server>`);
     records.push({
@@ -522,7 +558,9 @@ async function checkMx(
     };
   }
 
-  const badPriority = valid.find((entry) => !Number.isInteger(entry.priority) || entry.priority < 0 || entry.priority > 65535);
+  const badPriority = valid.find(
+    (entry) => !Number.isInteger(entry.priority) || entry.priority < 0 || entry.priority > 65535,
+  );
   if (badPriority) {
     return {
       primaryExchanges: valid.map((e) => stripTrailingDot(e.exchange)),
@@ -689,7 +727,16 @@ async function auditSpfRecord(
           const childTxt = (await resolver.resolveTxt(val)).map((c) => c.join(""));
           const childSpf = childTxt.find((t) => /^v=spf1(?:\s|$)/i.test(t.trim()));
           if (childSpf) {
-            const child = await auditSpfRecord(val, childSpf, resolver, mailHost, outboundIps, ancestors, budget, allowPrivateIps);
+            const child = await auditSpfRecord(
+              val,
+              childSpf,
+              resolver,
+              mailHost,
+              outboundIps,
+              ancestors,
+              budget,
+              allowPrivateIps,
+            );
             result.lookups = budget.lookups;
             result.hasPtr ||= child.hasPtr;
             result.authorizesMailHost ||= child.authorizesMailHost;
@@ -768,7 +815,16 @@ async function auditSpfRecord(
         const childTxt = (await resolver.resolveTxt(target)).map((c) => c.join(""));
         const childSpf = childTxt.find((t) => /^v=spf1(?:\s|$)/i.test(t.trim()));
         if (childSpf) {
-          const child = await auditSpfRecord(target, childSpf, resolver, mailHost, outboundIps, ancestors, budget, allowPrivateIps);
+          const child = await auditSpfRecord(
+            target,
+            childSpf,
+            resolver,
+            mailHost,
+            outboundIps,
+            ancestors,
+            budget,
+            allowPrivateIps,
+          );
           result.lookups = budget.lookups;
           result.hasPtr ||= child.hasPtr;
           result.syntaxErrors.push(...child.syntaxErrors);
@@ -788,12 +844,14 @@ async function auditSpfRecord(
         } else if (!aHost.includes("%") && isSafeDnsTarget(aHost) && (allowPrivateIps || !isInternalHostname(aHost))) {
           const [v4, v6] = await Promise.all([resolver.resolve4(aHost), resolver.resolve6(aHost)]);
           const resolved = [...v4, ...v6];
-          if (resolved.some((ip) => {
-            if (canonicalIpSet.has(canonicalizeIp(ip))) return true;
-            if (prefix1 !== undefined && isIPv4(ip)) return outboundIps.some((o) => ipMatchesCidr(o, ip, prefix1));
-            if (prefix2 !== undefined && isIPv6(ip)) return outboundIps.some((o) => ipMatchesCidr(o, ip, prefix2));
-            return false;
-          })) {
+          if (
+            resolved.some((ip) => {
+              if (canonicalIpSet.has(canonicalizeIp(ip))) return true;
+              if (prefix1 !== undefined && isIPv4(ip)) return outboundIps.some((o) => ipMatchesCidr(o, ip, prefix1));
+              if (prefix2 !== undefined && isIPv6(ip)) return outboundIps.some((o) => ipMatchesCidr(o, ip, prefix2));
+              return false;
+            })
+          ) {
             result.authorizesMailHost = true;
           }
         }
@@ -860,7 +918,8 @@ async function checkSpf(
       status: "fail",
       required: true,
       summary: `Multiple SPF records found (${spfRecords.length}).`,
-      detail: "RFC 7208 section 3.2 forbids multiple v=spf1 TXT records on one domain; receivers return PermError and reject or spam-folder mail.",
+      detail:
+        "RFC 7208 section 3.2 forbids multiple v=spf1 TXT records on one domain; receivers return PermError and reject or spam-folder mail.",
       remediation: `Merge all sending mechanisms into a single v=spf1 TXT record at ${domain} and delete the duplicates.`,
       observed: spfRecords,
       expected,
@@ -869,7 +928,16 @@ async function checkSpf(
 
   const spf = spfRecords[0].trim();
   const budget = { lookups: 0 };
-  const audit = await auditSpfRecord(domain, spf, resolver, mailHost, outboundIps, new Set([domain]), budget, allowPrivateIps);
+  const audit = await auditSpfRecord(
+    domain,
+    spf,
+    resolver,
+    mailHost,
+    outboundIps,
+    new Set([domain]),
+    budget,
+    allowPrivateIps,
+  );
 
   if (audit.syntaxErrors.length) {
     return {
@@ -894,8 +962,10 @@ async function checkSpf(
       summary: audit.cycleDetected
         ? "SPF record contains an include/redirect loop."
         : `SPF exceeds RFC 7208 limit of 10 DNS lookups (>${SPF_MAX_LOOKUPS} lookups).`,
-      detail: "RFC 7208 section 4.6.4 limits SPF evaluation to 10 DNS-querying mechanisms; exceeding 10 produces PermError at Gmail and Microsoft 365.",
-      remediation: "Flatten unused includes or replace redundant a/mx/include lookups with ip4:/ip6: mechanisms so total DNS lookups stay at or below 10.",
+      detail:
+        "RFC 7208 section 4.6.4 limits SPF evaluation to 10 DNS-querying mechanisms; exceeding 10 produces PermError at Gmail and Microsoft 365.",
+      remediation:
+        "Flatten unused includes or replace redundant a/mx/include lookups with ip4:/ip6: mechanisms so total DNS lookups stay at or below 10.",
       observed: spfRecords,
       expected,
     };
@@ -917,9 +987,11 @@ async function checkSpf(
 
   const warnings: string[] = [];
   if (audit.allQualifier === "?") warnings.push("SPF ends with neutral ?all instead of ~all or -all.");
-  else if (!audit.allQualifier && !audit.hasRedirect) warnings.push("SPF has no terminal all mechanism (~all or -all).");
+  else if (!audit.allQualifier && !audit.hasRedirect)
+    warnings.push("SPF has no terminal all mechanism (~all or -all).");
   if (audit.hasPtr) warnings.push("SPF uses the deprecated ptr mechanism (RFC 7208 §5.5).");
-  if (mailHost && !audit.authorizesMailHost) warnings.push(`SPF does not explicitly authorize configured mail host ${mailHost} or its IP.`);
+  if (mailHost && !audit.authorizesMailHost)
+    warnings.push(`SPF does not explicitly authorize configured mail host ${mailHost} or its IP.`);
 
   if (warnings.length) {
     return {
@@ -956,9 +1028,7 @@ async function checkDkim(
   expectedKeys: ExpectedDkimKey[],
   fallbackSelector: string,
 ): Promise<DeliverabilityCheck> {
-  const targets: ExpectedDkimKey[] = expectedKeys.length
-    ? expectedKeys
-    : [{ selector: fallbackSelector }];
+  const targets: ExpectedDkimKey[] = expectedKeys.length ? expectedKeys : [{ selector: fallbackSelector }];
   const primaryExpected = expectedRecords.find((r) => r.purpose === "dkim");
   const observedAll: string[] = [];
   const failures: string[] = [];
@@ -1021,7 +1091,9 @@ async function checkDkim(
     }
 
     if (keyType === "rsa" && decoded.byteLength < 256) {
-      warnings.push(`DKIM RSA key at ${host} is smaller than 2048 bits; Gmail and Microsoft 365 recommend 2048-bit RSA or Ed25519 keys.`);
+      warnings.push(
+        `DKIM RSA key at ${host} is smaller than 2048 bits; Gmail and Microsoft 365 recommend 2048-bit RSA or Ed25519 keys.`,
+      );
     }
 
     passedSelectors.push(target.selector);
@@ -1051,7 +1123,8 @@ async function checkDkim(
       required: true,
       summary: warnings[0],
       detail: warnings.join(" "),
-      remediation: "Rotate to a 2048-bit RSA or Ed25519 DKIM signing key in the mail server and publish the new selector.",
+      remediation:
+        "Rotate to a 2048-bit RSA or Ed25519 DKIM signing key in the mail server and publish the new selector.",
       observed: observedAll,
       expected: primaryExpected,
     };
@@ -1176,7 +1249,12 @@ async function checkDmarc(
   }
 
   const rua = tags.get("rua");
-  const ruaUris = rua ? rua.split(",").map((u) => u.trim()).filter(Boolean) : [];
+  const ruaUris = rua
+    ? rua
+        .split(",")
+        .map((u) => u.trim())
+        .filter(Boolean)
+    : [];
   const invalidRua = ruaUris.find((u) => !/^mailto:[^\s@]+@[^\s@]+$/i.test(u));
   if (invalidRua) {
     return {
@@ -1198,7 +1276,9 @@ async function checkDmarc(
   const enforcing = (policy === "quarantine" || policy === "reject") && pct === 100;
   const warnings: string[] = [];
   if (policy === "none") {
-    warnings.push("DMARC policy is monitoring-only (p=none); upgrade to p=quarantine or p=reject to protect domain reputation.");
+    warnings.push(
+      "DMARC policy is monitoring-only (p=none); upgrade to p=quarantine or p=reject to protect domain reputation.",
+    );
   } else if (pct < 100) {
     warnings.push(`DMARC enforcement applies to only ${pct}% of messages (pct=${pct}); raise to pct=100 when ready.`);
   }
@@ -1269,7 +1349,8 @@ async function checkPtr(
       status: "fail",
       required: true,
       summary: "Outbound IP is private or non-routable.",
-      detail: "Internet receivers (Gmail, Microsoft 365) require a public static IP with forward-confirmed reverse DNS.",
+      detail:
+        "Internet receivers (Gmail, Microsoft 365) require a public static IP with forward-confirmed reverse DNS.",
       remediation: `Assign a public static IP to ${mailHost ?? expected.value} and ask your hosting/ISP provider to set its PTR record to ${expected.value}.`,
       observed: [],
       expected,
@@ -1320,9 +1401,7 @@ async function checkPtr(
     };
   }
 
-  const forwardIps = isIPv6(targetIp)
-    ? await resolver.resolve6(ptrHost)
-    : await resolver.resolve4(ptrHost);
+  const forwardIps = isIPv6(targetIp) ? await resolver.resolve6(ptrHost) : await resolver.resolve4(ptrHost);
   const canonicalTarget = canonicalizeIp(targetIp);
   const confirmed = forwardIps.some((ip) => canonicalizeIp(ip) === canonicalTarget);
 
@@ -1422,7 +1501,10 @@ async function checkMtaSts(
         expected,
       };
     }
-    const lines = policyText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+    const lines = policyText
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
     const hasVersion = lines.some((line) => /^version:\s*STSv1$/i.test(line));
     const modeMatch = lines.map((line) => /^mode:\s*(enforce|testing|none)$/i.exec(line)).find(Boolean);
     const hasMx = lines.some((line) => /^mx:\s*\S+$/i.test(line));
@@ -1519,7 +1601,12 @@ async function checkTlsRpt(
 
   const tags = parseTagList(rptRecords[0]);
   const rua = tags.get("rua");
-  const uris = rua ? rua.split(",").map((u) => u.trim()).filter(Boolean) : [];
+  const uris = rua
+    ? rua
+        .split(",")
+        .map((u) => u.trim())
+        .filter(Boolean)
+    : [];
   if (!uris.length || uris.some((u) => !/^(?:mailto:[^\s@]+@[^\s@]+|https:\/\/\S+)$/i.test(u))) {
     return {
       id: "tls_rpt",
@@ -1546,11 +1633,7 @@ async function checkTlsRpt(
   };
 }
 
-async function checkBimi(
-  domain: string,
-  resolver: DnsResolver,
-  dmarcEnforcing: boolean,
-): Promise<DeliverabilityCheck> {
+async function checkBimi(domain: string, resolver: DnsResolver, dmarcEnforcing: boolean): Promise<DeliverabilityCheck> {
   const host = `default._bimi.${domain}`;
   const expected: DeliverabilityDnsRecord = {
     purpose: "bimi",
@@ -1650,22 +1733,28 @@ export async function verifyDeliverability(
   const domain = normalizeDomain(input.domain);
   const mailHost = normalizeHostname(input.mailHost);
   const outboundIp = normalizeIp(input.outboundIp);
-  const dkimKeys = input.viaRelay ? [] : input.dkimKeys ?? [];
+  const dkimKeys = input.viaRelay ? [] : (input.dkimKeys ?? []);
   const dkimSelector = normalizeSelector(input.dkimSelector) ?? dkimKeys[0]?.selector ?? "default";
   const allowPrivateIps = Boolean(input.allowPrivateIps);
 
   if (!allowPrivateIps) {
     if (isInternalHostname(domain)) {
-      throw new WorkspaceError("invalid_input", `Domain "${domain}" uses a reserved or internal suffix and cannot be checked for public deliverability.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Domain "${domain}" uses a reserved or internal suffix and cannot be checked for public deliverability.`,
+      );
     }
     if (mailHost && isInternalHostname(mailHost)) {
-      throw new WorkspaceError("invalid_input", `Mail host "${mailHost}" uses a reserved or internal suffix and cannot be checked for public deliverability.`);
+      throw new WorkspaceError(
+        "invalid_input",
+        `Mail host "${mailHost}" uses a reserved or internal suffix and cannot be checked for public deliverability.`,
+      );
     }
   }
 
   const templates = dnsTemplates({ domain, mailHost, outboundIp, dkimSelector, dkimKeys });
   const records = applicableRecords(templates, input);
-  const recordBy = (purpose: DeliverabilityCheck["id"]) => templates.find(r => r.purpose === purpose)!;
+  const recordBy = (purpose: DeliverabilityCheck["id"]) => templates.find((r) => r.purpose === purpose)!;
 
   const mxResult = await checkMx(domain, resolver, recordBy("mx"), mailHost, allowPrivateIps);
 
@@ -1679,12 +1768,14 @@ export async function verifyDeliverability(
     outboundIps = mxResult.resolvedIps;
   }
 
-  const outboundHost = input.viaRelay ? undefined : mailHost ?? mxResult.primaryExchanges[0];
+  const outboundHost = input.viaRelay ? undefined : (mailHost ?? mxResult.primaryExchanges[0]);
   const [spfCheck, dkimCheck, dmarcResult, ptrCheck, mtaStsCheck, tlsRptCheck] = await Promise.all([
     checkSpf(domain, resolver, recordBy("spf"), outboundHost, outboundIps, allowPrivateIps),
     !input.viaRelay || input.dkimSelector ? checkDkim(domain, resolver, templates, dkimKeys, dkimSelector) : undefined,
     checkDmarc(domain, resolver, recordBy("dmarc")),
-    !input.viaRelay || outboundIp ? checkPtr(resolver, recordBy("ptr"), outboundHost, outboundIps, allowPrivateIps) : undefined,
+    !input.viaRelay || outboundIp
+      ? checkPtr(resolver, recordBy("ptr"), outboundHost, outboundIps, allowPrivateIps)
+      : undefined,
     checkMtaSts(domain, resolver, recordBy("mta_sts"), Boolean(input.checkMtaStsPolicy ?? resolver.fetchMtaStsPolicy)),
     checkTlsRpt(domain, resolver, recordBy("tls_rpt")),
   ]);
@@ -1705,7 +1796,7 @@ export async function verifyDeliverability(
   let possible = 0;
   for (const check of checks) {
     // Never suggest replacing an existing provider's records with local server defaults.
-    if (input.viaRelay && check.expected && !records.some(record => record.purpose === check.id)) {
+    if (input.viaRelay && check.expected && !records.some((record) => record.purpose === check.id)) {
       delete check.expected;
       delete check.remediation;
     }
@@ -1714,7 +1805,7 @@ export async function verifyDeliverability(
     if (check.status === "pass") score += weight;
     else if (check.status === "warn") score += Math.round(weight * 0.5);
   }
-  score = Math.round(100 * score / possible);
+  score = Math.round((100 * score) / possible);
   // If optional BIMI is explicitly published and malformed, deduct 5 points without exceeding 0 floor.
   if (bimiCheck.status === "fail") score = Math.max(0, score - 5);
 

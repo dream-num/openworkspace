@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (OA-Genehmigung · {state})",
   "projects.report.intro": "Das Projekt „{title}“ hat den Status „{state}“. Verantwortlich: {owner}.",
-  "projects.report.archiveIntro": "Das Projekt „{title}“ hat den Status „{state}“ (archiviert am {date}). Verantwortlich: {owner}.",
+  "projects.report.archiveIntro":
+    "Das Projekt „{title}“ hat den Status „{state}“ (archiviert am {date}). Verantwortlich: {owner}.",
   "projects.report.evidence": "Verknüpfte Ressourcen: {resources}. Geprüfte Belege: {items}{refs}.",
   "projects.report.state.active": "In Bearbeitung",
   "projects.report.state.archived": "Archiviert",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Zielübersicht öffnen",
   "projects.report.advisor": "Projektberater und Erinnerungen",
   "projects.report.steps": "Nächste Schritte",
-  "projects.report.access": "Für alle folgenden Verweise gelten beim Öffnen die aktuellen Arbeitsbereichsrechte des Besuchers. Angeheftete frühere Stände sind schreibgeschützt.",
+  "projects.report.access":
+    "Für alle folgenden Verweise gelten beim Öffnen die aktuellen Arbeitsbereichsrechte des Besuchers. Angeheftete frühere Stände sind schreibgeschützt.",
   "projects.report.tailored": "Abgestimmt auf: {audience}.",
   "projects.report.trigger": "[ÜBERWACHUNG AUSGELÖST] {summary}",
   "projects.report.clear": "Keine offenen Beraterhinweise oder ausgelösten Erinnerungen.",
-  "projects.report.monitor": "Prüfen Sie aktive Erinnerungen ({count, number}) auf Abweichungen und Anlässe für eine Nachprüfung.",
-  "projects.report.review": "Prüfen Sie die bestätigten Beleglinks in den angehängten Projektquellen und teilen Sie sie mit Beteiligten gemäß den aktuellen Zugriffsrechten.",
+  "projects.report.monitor":
+    "Prüfen Sie aktive Erinnerungen ({count, number}) auf Abweichungen und Anlässe für eine Nachprüfung.",
+  "projects.report.review":
+    "Prüfen Sie die bestätigten Beleglinks in den angehängten Projektquellen und teilen Sie sie mit Beteiligten gemäß den aktuellen Zugriffsrechten.",
   "projects.report.meta": "Ziel: {goal} · Status: {state} · Verantwortlich: {owner} · Erstellt am {date}",
   "projects.report.audience": "Zielgruppe: {audience}",
   "projects.report.snapshot": "Archivierter Stand: {date}",
-  "projects.report.sourceInfo": "Jeder Eintrag verweist auf die maßgebliche Quelle im Arbeitsbereich oder einen früheren Stand. Beim Öffnen gelten die aktuellen Rechte des Besuchers.",
+  "projects.report.sourceInfo":
+    "Jeder Eintrag verweist auf die maßgebliche Quelle im Arbeitsbereich oder einen früheren Stand. Beim Öffnen gelten die aktuellen Rechte des Besuchers.",
   "projects.report.noBound": "Beim Erstellen des Berichts waren keine verknüpften Ressourcen oder Belege angehängt.",
   "projects.report.slideTitle": "Projekt: {goal} ({state})",
   "projects.report.owner": "Verantwortlich: {owner} · Datum: {date}",
@@ -76,13 +81,16 @@ export default {
   "projects.watch.due": "Projektnachverfolgung fällig",
   "projects.watch.summary": "Einzelheiten finden Sie in Ihren Projekterinnerungen.",
   "projects.checks.pin": "Keine Version des Hauptergebnisses angeheftet",
-  "projects.checks.pinHint": "Heften Sie die Dateiversion an, damit Prüfende später dieselben Unterlagen öffnen können.",
+  "projects.checks.pinHint":
+    "Heften Sie die Dateiversion an, damit Prüfende später dieselben Unterlagen öffnen können.",
   "projects.checks.discount": "Ein Rabatt überschreitet die Richtliniengrenze",
-  "projects.checks.discountHint": "Prüfen Sie vor dem Einreichen die Rabattrichtlinie und dokumentieren Sie etwaige Ausnahmen.",
+  "projects.checks.discountHint":
+    "Prüfen Sie vor dem Einreichen die Rabattrichtlinie und dokumentieren Sie etwaige Ausnahmen.",
   "projects.checks.amount": "Ein Betrag überschreitet den Richtlinienschwellenwert",
   "projects.checks.amountHint": "Prüfen Sie, wer diesen Betrag genehmigen darf, oder erfassen Sie eine Ausnahme.",
   "projects.checks.terms": "Die besprochenen Bedingungen weichen von der aktuellen Option oder dem Angebot ab",
-  "projects.checks.termsHint": "Gleichen Sie vor dem Einreichen Zahlungsbedingungen, Beträge und Rabatte mit der Quelle ab.",
+  "projects.checks.termsHint":
+    "Gleichen Sie vor dem Einreichen Zahlungsbedingungen, Beträge und Rabatte mit der Quelle ab.",
   "projects.progress.cover": "Fortschrittsbericht",
   "projects.progress.summary": "Fortschritt im Überblick",
   "projects.progress.awaiting": "Genehmigung erforderlich",
@@ -135,5 +143,5 @@ export default {
   "projects.notify.policyUpdated": "Richtlinie aktualisiert: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Gültig ab {effectiveFrom}: {summary}",
   "projects.availability.guest": "Gäste haben keinen Zugriff auf Projektabläufe im Arbeitsbereich.",
-  "projects.availability.service": "Dienstkonten haben keinen Zugriff auf Projektabläufe der Mitglieder."
+  "projects.availability.service": "Dienstkonten haben keinen Zugriff auf Projektabläufe der Mitglieder.",
 };

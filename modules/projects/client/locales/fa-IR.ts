@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "درخواست‌های جدید",
   "projects.pulse.linked": "وظیفه مرتبط",
   "projects.pulse.structure": "استفاده مجدد از چیدمان پروژه",
-  "projects.pulse.structureHelp": "مراحل، تعریف فیلدها، چیدمان نماها و نقاط عطف کپی می‌شوند. افراد، فایل‌ها، تأییدیه‌ها، فیلترها، نظرات و وظایف در پروژه اصلی باقی می‌مانند.",
+  "projects.pulse.structureHelp":
+    "مراحل، تعریف فیلدها، چیدمان نماها و نقاط عطف کپی می‌شوند. افراد، فایل‌ها، تأییدیه‌ها، فیلترها، نظرات و وظایف در پروژه اصلی باقی می‌مانند.",
   "projects.pulse.relative": "جابه‌جایی نقاط عطف برای پایان در",
   "projects.pulse.blank": "شروع از صفر",
   "projects.pulse.select": "انتخاب پروژه",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "کار",
   "projects.pulse.overlap": "وظایف هم‌پوشان",
   "projects.pulse.duration": "ساعات برنامه‌ریزی‌شده",
-  "projects.pulse.unique": "هر وظیفه در این انتخاب فقط یک بار شمارش می‌شود. زمان برنامه‌ریزی‌شده شامل کارهای زمان‌بندی‌نشده نمی‌شود.",
+  "projects.pulse.unique":
+    "هر وظیفه در این انتخاب فقط یک بار شمارش می‌شود. زمان برنامه‌ریزی‌شده شامل کارهای زمان‌بندی‌نشده نمی‌شود.",
   "projects.pulse.scope": "پروژه‌های این گروه",
   "projects.pulse.link": "نمای کلی تیم",
-  "projects.pulse.shared": "شامل این پروژه و پروژه‌های وابسته قابل‌مشاهده آن است. اشتراک‌گذاری این لینک، دسترسی‌های فعلی را حفظ می‌کند.",
+  "projects.pulse.shared":
+    "شامل این پروژه و پروژه‌های وابسته قابل‌مشاهده آن است. اشتراک‌گذاری این لینک، دسترسی‌های فعلی را حفظ می‌کند.",
   "projects.pulse.copy": "کپی لینک",
   "projects.pulse.copied": "لینک کپی شد",
   "projects.pulse.downstream": "وظایف وابسته",
@@ -41,7 +44,8 @@ export default {
   "projects.pulse.search": "جستجو در این پروژه‌ها",
   "projects.pulse.projects": "پروژه‌ها",
   "projects.pulse.details": "مشاهده وظایف",
-  "projects.pulse.loadHelp": "مجموع ساعات برنامه‌ریزی‌شده برای وظایف باز، شامل بازه‌های هم‌پوشان. این مقدار برآورد ظرفیت نیست.",
+  "projects.pulse.loadHelp":
+    "مجموع ساعات برنامه‌ریزی‌شده برای وظایف باز، شامل بازه‌های هم‌پوشان. این مقدار برآورد ظرفیت نیست.",
   "projects.work.inWeek": "در ۷ روز آینده",
   "projects.work.today": "امروز",
   "projects.work.link": "کپی لینک وظیفه",
@@ -64,12 +68,14 @@ export default {
   "projects.work.unsaved": "تغییر جدیدتری موجود است. پیش از تلاش مجدد، آخرین مقدار را بررسی کنید.",
   "projects.work.pasteInvalid": "ردیف {row, number}، ستون {column, number} را بررسی کنید. هیچ تغییری ذخیره نشد.",
   "projects.collab.only": "فقط به‌روزرسانی‌های منتشرشده",
-  "projects.collab.teamHint": "اعضای گروه دسترسی ویرایش پروژه را دریافت می‌کنند و می‌توان به آن‌ها وظیفه محول کرد. استفاده از چت و ایمیل اختیاری است.",
+  "projects.collab.teamHint":
+    "اعضای گروه دسترسی ویرایش پروژه را دریافت می‌کنند و می‌توان به آن‌ها وظیفه محول کرد. استفاده از چت و ایمیل اختیاری است.",
   "projects.collab.team": "تیم اجرایی",
   "projects.collab.direct": "فقط مشارکت‌کنندگان مستقیم",
   "projects.collab.room": "فضای گفتگو",
   "projects.collab.choose": "یک فضا انتخاب کنید",
-  "projects.collab.accessHint": "برای محول کردن وظایف، یک گروه از ویرایشگران را انتخاب کنید. انتخاب فضای مرتبط، کسی را به چت اضافه نمی‌کند.",
+  "projects.collab.accessHint":
+    "برای محول کردن وظایف، یک گروه از ویرایشگران را انتخاب کنید. انتخاب فضای مرتبط، کسی را به چت اضافه نمی‌کند.",
   "projects.collab.progress": "پیشرفت پروژه",
   "projects.collab.facts": "تکمیل‌شده {done} از {total} · باز {open} · عقب‌افتاده {late}",
   "projects.collab.waiting": "در انتظار کارهای قبلی · {count}",
@@ -84,7 +90,8 @@ export default {
   "projects.collab.auto": "خلاصهٔ خودکار فقط برای شما",
   "projects.collab.since": "تکمیل‌شده از آخرین اشتراک · {done}",
   "projects.collab.shared": "پیشرفت به‌اشتراک‌گذاشته‌شده",
-  "projects.collab.audience": "همه افرادی که دسترسی خواندن پروژه را دارند، متن شما را خواهند دید. وظایف علامت‌خورده از صف خارج می‌شوند. گفتگوها در چت باقی می‌مانند.",
+  "projects.collab.audience":
+    "همه افرادی که دسترسی خواندن پروژه را دارند، متن شما را خواهند دید. وظایف علامت‌خورده از صف خارج می‌شوند. گفتگوها در چت باقی می‌مانند.",
   "projects.collab.assist": "پیش‌نویس با هوش مصنوعی",
   "projects.collab.publish": "تأیید و اشتراک",
   "projects.collab.latest": "فقط نمایش آخرین به‌روزرسانی",
@@ -94,7 +101,8 @@ export default {
   "projects.collab.queued": "برای بررسی به مسئول پروژه ارسال شد. هنوز چیزی منتشر نشده است.",
   "projects.collab.noRoom": "هیچ فضای گفتگویی در دسترس نیست. همچنان می‌توانید این وظیفه را برای بررسی ارسال کنید.",
   "projects.collab.history": "تاریخچه فعالیت‌ها",
-  "projects.collab.first": "با اولین پاسخ، پیوندی به وظیفه در {room} ایجاد می‌شود. همه اعضای فضا می‌توانند گفتگو را بخوانند.",
+  "projects.collab.first":
+    "با اولین پاسخ، پیوندی به وظیفه در {room} ایجاد می‌شود. همه اعضای فضا می‌توانند گفتگو را بخوانند.",
   "projects.collab.visible": "پاسخ‌ها برای همه اعضای {room} قابل مشاهده‌اند.",
   "projects.updates.compose": "اشتراک پیشرفت",
   "projects.updates.noUpdates": "هنوز پیشرفتی به اشتراک گذاشته نشده است.",
@@ -119,7 +127,8 @@ export default {
   "projects.updates.flow": "ایجاد پیش‌نویس غیرفعال در Studio",
   "projects.updates.weekly": "پیش‌نویس گزارش هفتگی",
   "projects.updates.suggest": "پیشنهاد وظایف",
-  "projects.updates.sources": "هوش مصنوعی گفتگوهای گروهی مرتبط، گزیده‌ها و اقدامات اختیاری جلسه را می‌خواند. عنوان‌ها را پیش از افزودن بررسی کنید.",
+  "projects.updates.sources":
+    "هوش مصنوعی گفتگوهای گروهی مرتبط، گزیده‌ها و اقدامات اختیاری جلسه را می‌خواند. عنوان‌ها را پیش از افزودن بررسی کنید.",
   "projects.updates.minutes": "پیوند صورت‌جلسه (اختیاری)",
   "projects.work.personal": "فقط من",
   "projects.work.pasteError": "مقادیر و تعداد ردیف‌های قابل مشاهده را بررسی کنید.",
@@ -247,7 +256,8 @@ export default {
   "projects.brief.resolves": "رفع مشکل گزارش شد",
   "projects.brief.reopens": "دوباره باز شد",
   "projects.brief.previous": "به‌روزرسانی قبلی",
-  "projects.team.visibility": "دسترسی به پروژه شامل زمان‌بندی آن است. گفت‌وگوهای خصوصی و فایل‌ها مجوزهای خود را حفظ می‌کنند.",
+  "projects.team.visibility":
+    "دسترسی به پروژه شامل زمان‌بندی آن است. گفت‌وگوهای خصوصی و فایل‌ها مجوزهای خود را حفظ می‌کنند.",
   "projects.summary.context": "منابع و گفت‌وگو",
   "projects.summary.records": "اعضا و سوابق مرتبط",
   "projects.summary.booked": "جلسه‌های برنامه‌ریزی‌شده در ۳۰ روز آینده: {count, number}",
@@ -419,7 +429,8 @@ export default {
   "projects.graph.arrange": "در حال چیدمان نمودار…",
   "projects.review.share": "بازبینی و اشتراک‌گذاری",
   "projects.review.shareTitle": "اشتراک‌گذاری سند بازنگری",
-  "projects.review.check": "سند را باز کنید و متن و استنادها را بررسی کنید. اطلاعاتی را که خوانندگان نباید ببینند حذف کنید.",
+  "projects.review.check":
+    "سند را باز کنید و متن و استنادها را بررسی کنید. اطلاعاتی را که خوانندگان نباید ببینند حذف کنید.",
   "projects.review.access": "فقط این سند به اشتراک گذاشته می‌شود. مجوزهای پروژه و منابع آن حفظ می‌شوند.",
   "projects.review.audience": "انتخاب خوانندگان",
   "projects.review.cannotShare": "سند در دسترس نیست یا اجازه اشتراک‌گذاری آن را ندارید.",
@@ -432,7 +443,8 @@ export default {
   "projects.graph.actual": "زمان اصلی",
   "projects.graph.earlier": "یک ساعت زودتر",
   "projects.graph.later": "یک ساعت دیرتر",
-  "projects.graph.overlap": "هم‌پوشانی محاسبه‌شده از {start} تا {end} است. پیش از نتیجه‌گیری درباره تداخل، ظرفیت را بررسی کنید.",
+  "projects.graph.overlap":
+    "هم‌پوشانی محاسبه‌شده از {start} تا {end} است. پیش از نتیجه‌گیری درباره تداخل، ظرفیت را بررسی کنید.",
   "projects.graph.separate": "بین این رزروهای قابل مشاهده هم‌پوشانی نیست.",
   "projects.nav.graph": "نمودار روابط",
   "projects.graph.map": "نمودار",
@@ -471,7 +483,8 @@ export default {
   "projects.graph.next": "بعدی",
   "projects.graph.count": "{count, number} شیء",
   "projects.graph.ask": "پرسش از منشی",
-  "projects.graph.why": "رابطه «{title}» با پروژه‌های انتخابی را توضیح دهید. به سوابق اصلی استناد کنید و نسخه‌ها را از هم متمایز کنید.",
+  "projects.graph.why":
+    "رابطه «{title}» با پروژه‌های انتخابی را توضیح دهید. به سوابق اصلی استناد کنید و نسخه‌ها را از هم متمایز کنید.",
   "projects.context.ask": "پرسش درباره این پروژه",
   "projects.graph.current": "پروژه فعلی",
   "projects.graph.compare": "مقایسه",
@@ -504,7 +517,8 @@ export default {
   "projects.scope.event": "انتخاب رویدادها",
   "projects.scope.calendar": "کل تقویم",
   "projects.scope.eventHelp": "یک رویداد را پیوند دهید. انتخاب رویداد تکرارشونده شامل کل مجموعه می‌شود.",
-  "projects.scope.calendarHelp": "رویدادهای کنونی و آینده این تقویم نمایش داده می‌شوند. هر فرد فقط رویدادهایی را می‌بیند که اجازه باز کردنشان را دارد.",
+  "projects.scope.calendarHelp":
+    "رویدادهای کنونی و آینده این تقویم نمایش داده می‌شوند. هر فرد فقط رویدادهایی را می‌بیند که اجازه باز کردنشان را دارد.",
   "projects.summary.tasks": "وضعیت کار",
   "projects.summary.approvals": "در انتظار تأیید",
   "projects.summary.activity": "ارتباطات",
@@ -524,9 +538,11 @@ export default {
   "projects.summary.channelCount": "{count, number} سابقه جلسه پیوندشده",
   "projects.summary.manageSchedule": "مدیریت زمان‌بندی",
   "projects.secretary.start": "برنامه‌ریزی با منشی",
-  "projects.secretary.prompt": "کمکم کن پروژه‌ای را شروع کنم. هدفم را بپرس و سپس پروژه‌های بایگانی‌شده مشابهی را که به آن‌ها دسترسی دارم پیدا کن. عنوان، افراد، فهرست آمادگی و گردش‌های کاری مفید پیشنهاد بده. پیش از ایجاد پروژه یا دعوت کسی، پیشنهاد را نشانم بده.",
+  "projects.secretary.prompt":
+    "کمکم کن پروژه‌ای را شروع کنم. هدفم را بپرس و سپس پروژه‌های بایگانی‌شده مشابهی را که به آن‌ها دسترسی دارم پیدا کن. عنوان، افراد، فهرست آمادگی و گردش‌های کاری مفید پیشنهاد بده. پیش از ایجاد پروژه یا دعوت کسی، پیشنهاد را نشانم بده.",
   "projects.secretary.workflow": "پرسش از منشی",
-  "projects.secretary.flowPrompt": "برای برنامه‌ریزی گردش کار پروژه کمکم کن. درباره محرک، مراحل و گیرندگان بپرس. پیش از ایجاد پیش‌نویس غیرفعال در Studio، ارجاع‌ها و مجوزها را بررسی کن. بگذار قبل از فعال‌سازی بازبینی کنم.",
+  "projects.secretary.flowPrompt":
+    "برای برنامه‌ریزی گردش کار پروژه کمکم کن. درباره محرک، مراحل و گیرندگان بپرس. پیش از ایجاد پیش‌نویس غیرفعال در Studio، ارجاع‌ها و مجوزها را بررسی کن. بگذار قبل از فعال‌سازی بازبینی کنم.",
   "projects.watchTarget": "زمان یادآوری",
   "projects.watchChanges": "هنگام تغییر {name}",
   "projects.watchTime": "در زمان مشخص",
@@ -539,7 +555,8 @@ export default {
   "projects.month.today": "امروز",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "سابقه رویداد",
-  "projects.schedule.scope": "رویدادی را که اکنون می‌بینید از زمان پیوند بررسی کنید. روز یا زمان ارسال گزارش یا درخواست تأیید را انتخاب کنید. زمان‌ها نشان می‌دهند تقویم چه زمانی تغییر را ثبت کرده است. این نما فقط‌خواندنی است.",
+  "projects.schedule.scope":
+    "رویدادی را که اکنون می‌بینید از زمان پیوند بررسی کنید. روز یا زمان ارسال گزارش یا درخواست تأیید را انتخاب کنید. زمان‌ها نشان می‌دهند تقویم چه زمانی تغییر را ثبت کرده است. این نما فقط‌خواندنی است.",
   "projects.schedule.day": "در پایان",
   "projects.schedule.moment": "ارسال گزارش یا درخواست تأیید",
   "projects.schedule.all": "همه تغییرات",
@@ -551,7 +568,8 @@ export default {
   "projects.schedule.unavailable": "سابقه قابل‌خواندنی نیست. تغییرات رویدادهای محلی هنگام فعال بودن دانش ثبت می‌شوند.",
   "projects.workspace.members": "همهٔ افراد سازمان",
   "projects.workspace.shareManager": "مدیر",
-  "projects.workspace.allNotice": "همه افراد سازمان می‌توانند این پروژه را ببینند. مجوزهای فایل‌ها، گفت‌وگوها و تأییدها حفظ می‌شوند.",
+  "projects.workspace.allNotice":
+    "همه افراد سازمان می‌توانند این پروژه را ببینند. مجوزهای فایل‌ها، گفت‌وگوها و تأییدها حفظ می‌شوند.",
   "projects.nav.overview": "نمای کلی",
   "projects.nav.communication": "ارتباطات",
   "projects.nav.people": "دسترسی و اشتراک‌گذاری",
@@ -617,15 +635,18 @@ export default {
   "projects.head.docHint": "اشتراک‌گذاری گزارش کتبی",
   "projects.head.progressQuestion": "در چه مرحله‌ای هستیم؟",
   "projects.head.reviewQuestion": "چه آموختیم؟",
-  "projects.head.reviewLead": "نتایج را با هدف اولیه مقایسه کنید، تفاوت‌ها را توضیح دهید و درباره تغییرات دفعه بعد تصمیم بگیرید.",
+  "projects.head.reviewLead":
+    "نتایج را با هدف اولیه مقایسه کنید، تفاوت‌ها را توضیح دهید و درباره تغییرات دفعه بعد تصمیم بگیرید.",
   "projects.head.fallbackTitle": "الگو ذخیره شد",
-  "projects.head.fallback": "هوش مصنوعی پیش‌نویس قابل استفاده‌ای نساخت. الگویی از سوابق پروژه ذخیره شد. تلاش دوباره فایل جداگانه‌ای می‌سازد.",
+  "projects.head.fallback":
+    "هوش مصنوعی پیش‌نویس قابل استفاده‌ای نساخت. الگویی از سوابق پروژه ذخیره شد. تلاش دوباره فایل جداگانه‌ای می‌سازد.",
   "projects.head.retry": "تلاش دوباره با هوش مصنوعی",
   "projects.retro.ai": "با کمک هوش مصنوعی",
   "projects.retro.template": "الگو",
   "projects.head.reviewTemplate": "هوش مصنوعی تنظیم نشده است. سند شامل یادداشت‌ها و سوابق در دسترس پروژه خواهد بود.",
   "projects.head.archiveTitle": "«{name}» بایگانی شود؟",
-  "projects.head.archiveBody": "پروژه فقط‌خواندنی می‌شود. می‌توانید آن را از بایگانی دوباره باز کنید. فایل‌ها و تأییدهای پیوندشده در برنامه‌های اصلی می‌مانند.",
+  "projects.head.archiveBody":
+    "پروژه فقط‌خواندنی می‌شود. می‌توانید آن را از بایگانی دوباره باز کنید. فایل‌ها و تأییدهای پیوندشده در برنامه‌های اصلی می‌مانند.",
   "projects.head.archiveCounts": "کارهای ناتمام: {tasks, number} · یافته‌های باز: {issues, number}",
   "projects.head.archiveNote": "یادداشت بایگانی (اختیاری)",
   "projects.head.archiveHint": "ثبت نتیجه یا دلیل بستن",
@@ -667,7 +688,8 @@ export default {
   "projects.links.copySuccess": "پیش‌نویس غیرفعال به خودکارسازی پیوند داده شد.",
   "projects.links.flowHint": "پیوند گردش کار محرک‌ها و تنظیمات فعلی را حفظ می‌کند. آن را در Studio مدیریت کنید.",
   "projects.links.referenceHint": "برای دیدن فهرست بررسی، پروژه‌ای بایگانی‌شده انتخاب کنید. فقط کارهای لازم را بسازید.",
-  "projects.links.relatedHint": "این پروژه به پروژه‌های پیوندشده وابسته است. هرکدام زمان‌بندی و تنظیمات دسترسی خود را حفظ می‌کند.",
+  "projects.links.relatedHint":
+    "این پروژه به پروژه‌های پیوندشده وابسته است. هرکدام زمان‌بندی و تنظیمات دسترسی خود را حفظ می‌کند.",
   "projects.links.historyPeople": "شرکت‌کنندگان قبلی",
   "projects.links.workflows": "گردش‌های کاری قابل استفاده مجدد",
   "projects.links.off": "این گردش کار غیرفعال است.",
@@ -704,8 +726,10 @@ export default {
   "projects.approval.stamped": "نسخه درایو {version} · تأییدشده",
   "projects.approval.version": "نسخه درایو {version}",
   "projects.approval.unmapped": "نسخه منطبق در درایو نیست",
-  "projects.approval.filesHelp": "فقط نسخه‌های علامت‌خورده ارجاع می‌شوند. دسترسی فایل تغییر نمی‌کند. مطمئن شوید بازبینان می‌توانند فایل‌ها را باز کنند.",
-  "projects.approval.changed": "منبع انتخابی تغییر کرده یا در دسترس نیست. برای بازبینی انتخاب‌ها فرم را دوباره باز کنید.",
+  "projects.approval.filesHelp":
+    "فقط نسخه‌های علامت‌خورده ارجاع می‌شوند. دسترسی فایل تغییر نمی‌کند. مطمئن شوید بازبینان می‌توانند فایل‌ها را باز کنند.",
+  "projects.approval.changed":
+    "منبع انتخابی تغییر کرده یا در دسترس نیست. برای بازبینی انتخاب‌ها فرم را دوباره باز کنید.",
   "projects.approval.state.pending": "در انتظار",
   "projects.approval.state.returned": "برگشت برای اصلاح",
   "projects.approval.state.approved": "تأیید شد",
@@ -734,7 +758,8 @@ export default {
   "projects.team.noGroups": "گروه دیگری در دسترس نیست",
   "projects.team.create": "ایجاد گروه پروژه",
   "projects.team.name": "نام گروه",
-  "projects.team.initial": "این گروه خصوصی با {count, number} ذی‌نفع آغاز می‌شود. تغییرات بعدی پروژه روی عضویت آن اثری ندارد.",
+  "projects.team.initial":
+    "این گروه خصوصی با {count, number} ذی‌نفع آغاز می‌شود. تغییرات بعدی پروژه روی عضویت آن اثری ندارد.",
   "projects.team.chat": "ایجاد فضای گفت‌وگو و همگام‌سازی اعضای گروه",
   "projects.team.mail": "فعال‌سازی ایمیل گروه",
   "projects.team.address": "نشانی ایمیل گروه (اختیاری)",
@@ -748,7 +773,8 @@ export default {
   "projects.team.welcome": "به {name} خوش آمدید. در این گروه درباره پروژه گفت‌وگو کنید و تازه‌ها را به اشتراک بگذارید.",
   "projects.team.restricted": "گروه در دسترس نیست یا محدود است",
   "projects.team.members": "{count, number} عضو",
-  "projects.team.duplicate": "گروهی قابل مشاهده این نام یا ایمیل را دارد. آن را پیوند دهید یا نام و نشانی دیگری انتخاب کنید.",
+  "projects.team.duplicate":
+    "گروهی قابل مشاهده این نام یا ایمیل را دارد. آن را پیوند دهید یا نام و نشانی دیگری انتخاب کنید.",
   "projects.team.linkFailed": "گروه {name} ایجاد شد. برای اتصال آن به پروژه از «پیوند گروه موجود» استفاده کنید.",
   "projects.team.chatFailed": "گروه ایجاد شد. پیش از تلاش دوباره، فضای گفت‌وگو را در تنظیمات گروه بررسی کنید.",
   "projects.team.notificationFailed": "گروه ایجاد شد. در بحث‌ها بررسی کنید که پیام خوشامدگویی ارسال شده باشد.",
@@ -765,7 +791,8 @@ export default {
   "projects.context.choose": "انتخاب پروژه",
   "projects.context.change": "تغییر پروژه",
   "projects.communication.saved": "به بخش ارتباطات {project} اضافه شد.",
-  "projects.communication.privacy": "فقط متن نمایش‌داده‌شده ذخیره می‌شود. اعضای پروژه برای دیدن آن به اصل پیام نیاز دارند. پیوست‌ها و پیام‌های دیگر ذخیره نمی‌شوند.",
+  "projects.communication.privacy":
+    "فقط متن نمایش‌داده‌شده ذخیره می‌شود. اعضای پروژه برای دیدن آن به اصل پیام نیاز دارند. پیوست‌ها و پیام‌های دیگر ذخیره نمی‌شوند.",
   "projects.communication.noText": "پیام یا نظری دارای متن را انتخاب کنید.",
   "projects.communication.none": "پروژه فعالی برای افزودن این مورد ندارید.",
   "projects.communication.browse": "رفتن به پروژه‌ها",
@@ -802,10 +829,12 @@ export default {
   "projects.panel.add.reference": "انتخاب پروژه قبلی",
   "projects.panel.add.flow": "پیوند گردش کار",
   "projects.panel.empty.progress": "کار، تقویم یا رویدادی پیوند داده نشده است.",
-  "projects.panel.empty.communication": "برای ذخیره نقل‌قول، روی پیام، بند ایمیل یا نظر سند «افزودن به پروژه» را انتخاب کنید.",
+  "projects.panel.empty.communication":
+    "برای ذخیره نقل‌قول، روی پیام، بند ایمیل یا نظر سند «افزودن به پروژه» را انتخاب کنید.",
   "projects.panel.empty.related": "وابستگی‌ای پیوند نشده است. هر پروژه زمان‌بندی و تنظیمات دسترسی خود را حفظ می‌کند.",
   "projects.panel.empty.automation": "گردش کاری پیوند نشده است. پیوند تنظیمات و محرک‌ها را تغییر نمی‌دهد.",
-  "projects.panel.empty.reference": "برای دیدن فهرست آمادگی و گردش‌های کاری قابل استفاده مجدد، پروژه‌ای بایگانی‌شده انتخاب کنید.",
+  "projects.panel.empty.reference":
+    "برای دیدن فهرست آمادگی و گردش‌های کاری قابل استفاده مجدد، پروژه‌ای بایگانی‌شده انتخاب کنید.",
   "projects.panel.status.active": "در حال انجام",
   "projects.panel.status.archived": "بایگانی شد",
   "projects.panel.status.cancelled": "لغو شد",
@@ -847,8 +876,10 @@ export default {
   "projects.panel.check.approvals": "تأیید مراحل و امضاکنندگان",
   "projects.panel.check.flows": "بررسی گردش‌های کاری و محرک‌ها",
   "projects.panel.precedent": "تعداد قبلی · {count}",
-  "projects.panel.noCopy": "از این اعداد برای برنامه‌ریزی استفاده کنید. افراد، محتوای خصوصی و مجوزها در پروژه اصلی می‌مانند.",
-  "projects.panel.flowCopyNotice": "نسخه‌ها ابتدا غیرفعال‌اند. پیش از فعال‌سازی هر مرحله، گیرنده و منبع را در Studio بررسی کنید.",
+  "projects.panel.noCopy":
+    "از این اعداد برای برنامه‌ریزی استفاده کنید. افراد، محتوای خصوصی و مجوزها در پروژه اصلی می‌مانند.",
+  "projects.panel.flowCopyNotice":
+    "نسخه‌ها ابتدا غیرفعال‌اند. پیش از فعال‌سازی هر مرحله، گیرنده و منبع را در Studio بررسی کنید.",
   "projects.panel.copyFlow": "کپی به‌عنوان پیش‌نویس غیرفعال",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "یادداشت بایگانی · {note}",
@@ -932,7 +963,8 @@ export default {
   "projects.editorBar.working": "در حال پردازش…",
   "projects.editorBar.attachedChain": "مشاهده منابع ({count})",
   "projects.editorBar.drawerHeading": "منابع گزارش",
-  "projects.editorBar.drawerLead": "منابع در برگه جدید باز می‌شوند. فایل‌های سنجاق‌شده با نسخه مورد استناد گزارش باز می‌شوند.",
+  "projects.editorBar.drawerLead":
+    "منابع در برگه جدید باز می‌شوند. فایل‌های سنجاق‌شده با نسخه مورد استناد گزارش باز می‌شوند.",
   "projects.editorBar.openGoalFromReport": "باز کردن پروژه",
   "projects.editorBar.noEvidenceRefs": "ارجاع تأییدشده‌ای به شواهد در این گزارش پیوست نشده است.",
   "projects.editorBar.jumpToSource": "مشاهده منبع",
@@ -995,7 +1027,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "{count, number} منبع تأییدشده",
   "projects.workspace.shareButton": "هم‌رسانی",
   "projects.workspace.shareHeading": "اشتراک‌گذاری پروژه",
-  "projects.workspace.shareLead": "دسترسی به این پروژه اعمال می‌شود. مجوزهای جداگانه فایل‌ها، پیام‌ها و تأییدها حفظ می‌شود.",
+  "projects.workspace.shareLead":
+    "دسترسی به این پروژه اعمال می‌شود. مجوزهای جداگانه فایل‌ها، پیام‌ها و تأییدها حفظ می‌شود.",
   "projects.workspace.shareTabUser": "شخص",
   "projects.workspace.shareTabGroup": "گروه",
   "projects.workspace.shareTabDepartment": "بخش",
@@ -1029,7 +1062,8 @@ export default {
   "projects.workspace.reportPromptLabel": "موضوع اصلی یا دستورالعمل‌ها (اختیاری)",
   "projects.workspace.accessButton": "دسترسی",
   "projects.app.projects.name": "پروژه‌ها",
-  "projects.app.projects.description": "کارها را سامان دهید، همکاری کنید، درخواست تأیید بفرستید و نتایج را در یک پروژه بررسی کنید.",
+  "projects.app.projects.description":
+    "کارها را سامان دهید، همکاری کنید، درخواست تأیید بفرستید و نتایج را در یک پروژه بررسی کنید.",
   "projects.desk.allReached": "به همهٔ نقاط عطف رسیده‌اید",
   "projects.desk.date": "تاریخ",
   "projects.desk.deadline": "سررسید {date}",
@@ -1070,6 +1104,7 @@ export default {
   "projects.desk.tasksDone": "همهٔ کارها انجام شده",
   "projects.desk.tasksLeft": "{count, plural, one {# کار باقی مانده} other {# کار باقی مانده}}",
   "projects.desk.today": "امروز",
-  "projects.widget.progress.description": "پروژه‌هایتان تا کجا پیش رفته‌اند، هرکدام در چه وضعی است و نقاط عطف سه ماه آینده.",
-  "projects.widget.progress.label": "پروژه‌ها"
+  "projects.widget.progress.description":
+    "پروژه‌هایتان تا کجا پیش رفته‌اند، هرکدام در چه وضعی است و نقاط عطف سه ماه آینده.",
+  "projects.widget.progress.label": "پروژه‌ها",
 };

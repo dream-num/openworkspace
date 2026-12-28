@@ -2,7 +2,12 @@ import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
-import type { ProviderPlacement, RegionPolicyService, ResidencyAction, ResidencyTarget } from "@open-workspace/server-core/region";
+import type {
+  ProviderPlacement,
+  RegionPolicyService,
+  ResidencyAction,
+  ResidencyTarget,
+} from "@open-workspace/server-core/region";
 
 /*
  * Where a recording is made and kept, against the organization's residency policy (R8 for recording; RAT-28,
@@ -20,18 +25,29 @@ import type { ProviderPlacement, RegionPolicyService, ResidencyAction, Residency
 
 export const RECORDER_PLACEMENT = "recording.recorder";
 
-const undeclared = "Recording is refused: the recorder's region is not declared, and your organization limits where its data may be processed and stored. A deployment administrator sets WORKSPACE_RECORDING_REGION.";
+const undeclared =
+  "Recording is refused: the recorder's region is not declared, and your organization limits where its data may be processed and stored. A deployment administrator sets WORKSPACE_RECORDING_REGION.";
 
 export function recordingResidency(configuration: ConfigurationService, region: RegionPolicyService | undefined) {
-  const recorderRegion = async () => (await configuration.value<string>("recording.recorderRegion"))?.trim() || undefined;
-  const of = (call: string | undefined, workspace: string): ResourceRef[] | undefined => call ? [{ workspace, type: "rtc.call", id: call }] : undefined;
+  const recorderRegion = async () =>
+    (await configuration.value<string>("recording.recorderRegion"))?.trim() || undefined;
+  const of = (call: string | undefined, workspace: string): ResourceRef[] | undefined =>
+    call ? [{ workspace, type: "rtc.call", id: call }] : undefined;
 
   /** The questions a recording asks: the recorder processes and keeps segments in its region; the store keeps the result here. */
-  async function questions(workspace: string, call?: string): Promise<{ action: ResidencyAction; target: ResidencyTarget; recorder: boolean }[]> {
-    const where = await recorderRegion(), resources = of(call, workspace);
+  async function questions(
+    workspace: string,
+    call?: string,
+  ): Promise<{ action: ResidencyAction; target: ResidencyTarget; recorder: boolean }[]> {
+    const where = await recorderRegion(),
+      resources = of(call, workspace);
     const recorder = { service: "recording", ...(where ? { region: where } : {}), ...(resources ? { resources } : {}) };
     const store = { service: "recording", ...(resources ? { resources } : {}) };
-    return [{ action: "process", target: recorder, recorder: true }, { action: "store", target: recorder, recorder: true }, { action: "store", target: store, recorder: false }];
+    return [
+      { action: "process", target: recorder, recorder: true },
+      { action: "store", target: recorder, recorder: true },
+      { action: "store", target: store, recorder: false },
+    ];
   }
 
   /**
@@ -47,12 +63,20 @@ export function recordingResidency(configuration: ConfigurationService, region: 
         // Nobody said where the recorder runs: it meets no policy that limits, and is this deployment's where none does.
         const decision = await region.decide(context, action, target);
         if (decision.limited) return new WorkspaceError("not_configured", undeclared);
-        if (!decision.allowed) return new WorkspaceError(decision.code === "unavailable" ? "unavailable" : "forbidden", `Recording is refused: ${decision.reason}`);
+        if (!decision.allowed)
+          return new WorkspaceError(
+            decision.code === "unavailable" ? "unavailable" : "forbidden",
+            `Recording is refused: ${decision.reason}`,
+          );
         continue;
       }
       if (!record) {
         const decision = await region.decide(context, action, target);
-        if (!decision.allowed) return new WorkspaceError(decision.code === "unavailable" ? "unavailable" : "forbidden", `Recording is refused: ${decision.reason}`);
+        if (!decision.allowed)
+          return new WorkspaceError(
+            decision.code === "unavailable" ? "unavailable" : "forbidden",
+            `Recording is refused: ${decision.reason}`,
+          );
         continue;
       }
       try {
@@ -81,7 +105,16 @@ export function recordingResidency(configuration: ConfigurationService, region: 
   async function placements(configured: boolean): Promise<ProviderPlacement[]> {
     if (!configured) return [];
     const where = await recorderRegion();
-    return [{ id: RECORDER_PLACEMENT, name: "Recorder", kind: "recorder", ...(where ? { region: where } : {}), stores: true, processes: true }];
+    return [
+      {
+        id: RECORDER_PLACEMENT,
+        name: "Recorder",
+        kind: "recorder",
+        ...(where ? { region: where } : {}),
+        stores: true,
+        processes: true,
+      },
+    ];
   }
 
   return { refusal, storing, placements, region: recorderRegion };

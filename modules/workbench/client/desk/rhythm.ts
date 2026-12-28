@@ -24,7 +24,13 @@ export function firstShown(zone: string, now: number, firstDay: WeekDay, retenti
  * A person's recorded work by day. A file saved many times in a day, or a conversation with many messages, is one
  * piece of work that day.
  */
-export function rhythm(facts: readonly Fact[], zone: string, now: number, firstDay: WeekDay, retentionDays: number): Rhythm {
+export function rhythm(
+  facts: readonly Fact[],
+  zone: string,
+  now: number,
+  firstDay: WeekDay,
+  retentionDays: number,
+): Rhythm {
   const calendar = calendarDays(zone, now);
   const { today, week, weeks, from } = firstShown(zone, now, firstDay, retentionDays);
   const byDay = new Map<string, Set<string>>();
@@ -37,19 +43,22 @@ export function rhythm(facts: readonly Fact[], zone: string, now: number, firstD
     day.add(source === "drive" || source === "chat" ? source + id : [source, id, action, at].join());
     if (date < week) continue;
     // The square keeps what was done that day. A task that is open again is not among the week's results.
-    if (source === "tasks") { if (!reopened) thisWeek.tasks.add(id); }
-    else if (source === "drive") thisWeek.files.add(id);
+    if (source === "tasks") {
+      if (!reopened) thisWeek.tasks.add(id);
+    } else if (source === "drive") thisWeek.files.add(id);
     else if (source === "approvals" && action !== "submitted") thisWeek.decisions.add(id);
   }
   const days: Rhythm["days"] = [];
   for (let date = from; date <= today; date = addDays(date, 1)) days.push({ date, count: byDay.get(date)?.size ?? 0 });
   return {
-    days, weeks, total: days.reduce((sum, { count }) => sum + count, 0),
+    days,
+    weeks,
+    total: days.reduce((sum, { count }) => sum + count, 0),
     week: { tasks: thisWeek.tasks.size, files: thisWeek.files.size, decisions: thisWeek.decisions.size },
   };
 }
 
 /** Four depths of color above none. A quiet twelve weeks is not drawn as if one task were a busy day. */
 export function depth(count: number, most: number) {
-  return count ? Math.min(4, Math.ceil(count / Math.max(4, most) * 4)) : 0;
+  return count ? Math.min(4, Math.ceil((count / Math.max(4, most)) * 4)) : 0;
 }

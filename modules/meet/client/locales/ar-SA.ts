@@ -147,7 +147,8 @@ export default {
   "meet.effects.missing": "تعذّر تحميل الخلفية. أعِد المحاولة.",
   "meet.effects.colors": "الألوان",
   "meet.agent.awaiting": "سمعك {name}. ماذا تريد أن تفعل؟",
-  "meet.agent.disclosure": "يسمعك المشاركون الآخرون. أثناء الاستماع تحوّل خدمة الصوت في مساحة العمل صوت الميكروفون إلى نص. لا تصل إلى محادثتك الخاصة إلا الطلبات الموجهة إلى وكيلك.",
+  "meet.agent.disclosure":
+    "يسمعك المشاركون الآخرون. أثناء الاستماع تحوّل خدمة الصوت في مساحة العمل صوت الميكروفون إلى نص. لا تصل إلى محادثتك الخاصة إلا الطلبات الموجهة إلى وكيلك.",
   "meet.agent.tools": "أدوات الوكيل الخاصة بـ {name}",
   "meet.agent.stopNow": "إيقاف الاستماع",
   "meet.agent.start": "السماح لـ {name} بالاستماع إلى الميكروفون",
@@ -207,7 +208,8 @@ export default {
   "meet.home.viewInvitation": "عرض الدعوة",
   "meet.home.manageSchedule": "إدارة الحدث",
   "meet.home.openCalendar": "فتح التقويم",
-  "meet.home.callsOff": "أوقفت مؤسستك المكالمات. ما زال بإمكانك جدولة الاجتماعات ومشاركتها. لا يمكن لأحد البدء أو الانضمام حتى يفعّل المشرف المكالمات في الإدارة › التطبيقات.",
+  "meet.home.callsOff":
+    "أوقفت مؤسستك المكالمات. ما زال بإمكانك جدولة الاجتماعات ومشاركتها. لا يمكن لأحد البدء أو الانضمام حتى يفعّل المشرف المكالمات في الإدارة › التطبيقات.",
   "meet.home.nothingToday": "لا توجد اجتماعات مجدولة اليوم",
   "meet.home.nothingTodayText": "تظهر هنا الاجتماعات التي تنشئها وتلك التي تُدعى إليها.",
   "meet.home.now": "الآن",
@@ -242,7 +244,8 @@ export default {
   "meet.green.more": "آخرون ({count})",
   "meet.recording.unavailable": "تعذر بدء التسجيل التلقائي. افتح ملاحظات الاجتماع بالذكاء الاصطناعي للتفاصيل.",
   "meet.green.bothHint": "سيُسجّل الاجتماع بالفيديو لإعداد ملاحظات الذكاء الاصطناعي والنص المكتوب.",
-  "meet.green.recordingAccess": "لا يرى الملاحظات والنصوص المكتوبة إلا المنظّم افتراضيًا. قد يُسمح للزملاء المدعوين بمشاهدة التسجيل.",
+  "meet.green.recordingAccess":
+    "لا يرى الملاحظات والنصوص المكتوبة إلا المنظّم افتراضيًا. قد يُسمح للزملاء المدعوين بمشاهدة التسجيل.",
   "meet.green.legacyVideo": "سيُسجّل الفيديو حسب إعداد سابق. فعّل الملاحظات لإضافة ملخص ونص مكتوب.",
   "meet.green.scheduledVideo": "تمت جدولة تسجيل الفيديو. ملاحظات الاجتماع بالذكاء الاصطناعي غير متاحة.",
   "meet.green.scheduledAudio": "تمت جدولة تسجيل الصوت. ملاحظات الاجتماع بالذكاء الاصطناعي غير متاحة.",
@@ -260,7 +263,8 @@ export default {
   "meet.green.microphone": "الميكروفون",
   "meet.green.speaker": "مكبّرات الصوت",
   "meet.green.systemSpeaker": "إعداد النظام التلقائي",
-  "meet.green.speakerWhy": "لا يتيح هذا المتصفح للصفحة اختيار مكبرات الصوت. سيُشغّل الصوت عبر المكبرات التي يستخدمها النظام.",
+  "meet.green.speakerWhy":
+    "لا يتيح هذا المتصفح للصفحة اختيار مكبرات الصوت. سيُشغّل الصوت عبر المكبرات التي يستخدمها النظام.",
   "meet.green.camera": "الكاميرا",
   "meet.camera.paused": "الكاميرا متوقفة مؤقتًا.",
   "meet.camera.ended": "توقفت الكاميرا. أوقفها وشغّلها مجددًا لإعادة المحاولة.",
@@ -354,7 +358,8 @@ export default {
   "meet.call.stoppedByHost": "أوقف مضيف الميكروفون أو الكاميرا لديك. يمكنك إعادة التشغيل إذا سمحت قواعد المكالمة.",
   "meet.call.trackUnsupported": "لا يمكن للمتصفح عرض تنسيق الفيديو هذا",
   "meet.call.micOff": "الميكروفون متوقف",
-  "meet.call.waiting": "{count, plural, =1 {يريد {name} الانضمام} two {يريد شخصان الانضمام} few {يريد # أشخاص الانضمام} other {يريد # شخصًا الانضمام}}",
+  "meet.call.waiting":
+    "{count, plural, =1 {يريد {name} الانضمام} two {يريد شخصان الانضمام} few {يريد # أشخاص الانضمام} other {يريد # شخصًا الانضمام}}",
   "meet.call.view": "عرض",
   "meet.role.host": "مضيف الاجتماع",
   "meet.role.cohost": "مضيف مشارك",
@@ -371,7 +376,8 @@ export default {
   "meet.recording.noMicrophone": "لم يُسجّل صوت الميكروفون لذا لا يتوفر نص مكتوب ولا ملخص.",
   "meet.recording.preparingNotes": "جارٍ إعداد النص المكتوب والملخص…",
   "meet.recording.audioActive": "جارٍ حفظ الصوت لإعادة تشغيله.",
-  "meet.recording.upgradeHint": "سيُحفظ الصوت المسجّل حتى الآن. من الآن ستُضاف الكاميرات والشاشات المشتركة إلى التسجيل نفسه. سيتزامن النص مع الفيديو.",
+  "meet.recording.upgradeHint":
+    "سيُحفظ الصوت المسجّل حتى الآن. من الآن ستُضاف الكاميرات والشاشات المشتركة إلى التسجيل نفسه. سيتزامن النص مع الفيديو.",
   "meet.recording.addVideo": "إضافة فيديو إلى الملاحظات",
   "meet.recording.startNotes": "بدء تدوين ملاحظات الاجتماع بالذكاء الاصطناعي",
   "meet.recording.videoNotesPill": "تسجيل فيديو · ملاحظات بالذكاء الاصطناعي",
@@ -383,7 +389,8 @@ export default {
   "meet.recording.stopNotesText": "سيتوقف التسجيل. سيحصل المنظّم على ملخص الاجتماع ونصّه وتسجيله حتى الآن.",
   "meet.recording.notesUnavailable": "تتطلب الملاحظات تفعيل النسخ النصي ومحاضر الاجتماعات.",
   "meet.recording.title": "تسجيل مكالمة الفيديو",
-  "meet.recording.tracks": "يجمع تسجيل الفيديو الصوت والكاميرات والشاشات المشتركة. عند غياب مصدر الفيديو يُحفظ الصوت فقط.",
+  "meet.recording.tracks":
+    "يجمع تسجيل الفيديو الصوت والكاميرات والشاشات المشتركة. عند غياب مصدر الفيديو يُحفظ الصوت فقط.",
   "meet.recording.private": "يملك التسجيل من يبدأه. لا يمكن لغيره تشغيله أو تنزيله قبل أن يشاركه.",
   "meet.recording.encryption": "تُشفّر المكالمات أثناء النقل من دون تشفير من طرف إلى طرف، ما يتيح لمساحة العمل تسجيلها.",
   "meet.recording.requestNotes": "طلب ملاحظات خاصة",
@@ -393,7 +400,8 @@ export default {
   "meet.recording.stop": "إيقاف التسجيل",
   "meet.recording.saving": "توقف التسجيل وجارٍ حفظه.",
   "meet.recording.confirmTitle": "تأكد من استعداد الجميع",
-  "meet.recording.confirmText": "سيرى جميع المشاركين الآن ومن ينضمون لاحقًا أن المكالمة تُسجّل. تأكد من موافقتهم على التسجيل.",
+  "meet.recording.confirmText":
+    "سيرى جميع المشاركين الآن ومن ينضمون لاحقًا أن المكالمة تُسجّل. تأكد من موافقتهم على التسجيل.",
   "meet.recording.confirmStart": "بدء",
   "meet.recording.stopTitle": "هل تريد إيقاف التسجيل؟",
   "meet.recording.stopText": "سيُحفظ التسجيل ويُفحص. بعدها يستطيع مالكه تشغيله ومشاركته.",
@@ -419,7 +427,8 @@ export default {
   "meet.recording.state.ready": "جاهز",
   "meet.recording.state.partial": "محفوظ جزئيًا",
   "meet.recording.state.failed": "غير محفوظ",
-  "meet.recording.drive": "يُحفظ التسجيل في مجلد «Meet Recordings» ضمن Drive الخاص بالمنظّم. إذا بدأ في الوقت المحدد للاجتماع فيمكن للمدعوين من مؤسستك تشغيله. ويحتاج الآخرون إلى مشاركة المنظّم له معهم.",
+  "meet.recording.drive":
+    "يُحفظ التسجيل في مجلد «Meet Recordings» ضمن Drive الخاص بالمنظّم. إذا بدأ في الوقت المحدد للاجتماع فيمكن للمدعوين من مؤسستك تشغيله. ويحتاج الآخرون إلى مشاركة المنظّم له معهم.",
   "meet.minutes.edit": "تعديل النقطة",
   "meet.minutes.editText": "نص النقطة",
   "meet.minutes.save": "حفظ التغييرات",
@@ -439,7 +448,8 @@ export default {
   "meet.minutes.openTask": "فتح المهمة",
   "meet.minutes.proposeTasks": "اقتراح الإجراءات على المسؤولين عنها",
   "meet.minutes.evidenceAccess": "مشاركة أدلة الاجتماع",
-  "meet.minutes.evidenceScope": "يمكن للموظف فتح التسجيل والنص والمحضر بالكامل. تبقى الأدوار الأخرى وصلاحيات المجموعات والمجلدات عند إلغاء حق العرض المباشر.",
+  "meet.minutes.evidenceScope":
+    "يمكن للموظف فتح التسجيل والنص والمحضر بالكامل. تبقى الأدوار الأخرى وصلاحيات المجموعات والمجلدات عند إلغاء حق العرض المباشر.",
   "meet.minutes.evidenceEmployee": "اختيار موظف",
   "meet.minutes.shareEvidence": "مشاركة مع {name}",
   "meet.minutes.unshareEvidence": "إلغاء حق العرض لـ {name}",
@@ -463,7 +473,8 @@ export default {
   "meet.minutes.state.running": "جارٍ إعداد مسودة المحضر",
   "meet.minutes.state.ready": "محضر الاجتماع جاهز",
   "meet.minutes.state.partial": "بعض أجزاء المحضر غير مكتملة.",
-  "meet.minutes.modelDenied": "رفض المزوّد الوصول إلى النموذج. يمكن للمشرف فحص الاتصال أو تعيين نموذج احتياطي متاح للمحاضر.",
+  "meet.minutes.modelDenied":
+    "رفض المزوّد الوصول إلى النموذج. يمكن للمشرف فحص الاتصال أو تعيين نموذج احتياطي متاح للمحاضر.",
   "meet.minutes.state.failed": "تعذّر إنشاء المحضر. تحقق من أذونات النموذج والمصادر.",
   "meet.minutes.state.cancelled": "أُلغي إنشاء المحضر",
   "meet.minutes.kind.topic": "الموضوع",
@@ -506,21 +517,26 @@ export default {
   "meet.transcript.estimatedVoice": "الصوت المقدّر {voice}",
   "meet.transcript.endpoint": "الميكروفون {endpoint}",
   "meet.transcript.silence": "لم يتم التعرف على أي كلام.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {التالي في قائمة النسخ النصي} other {مهام النسخ النصي التي تسبقك: #}}",
-  "meet.transcript.retryTime": "النسخ النصي قيد الانتظار. المحاولة التالية في {time, date, medium} الساعة {time, time, medium} على أقرب تقدير.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {التالي في قائمة النسخ النصي} other {مهام النسخ النصي التي تسبقك: #}}",
+  "meet.transcript.retryTime":
+    "النسخ النصي قيد الانتظار. المحاولة التالية في {time, date, medium} الساعة {time, time, medium} على أقرب تقدير.",
   "meet.transcript.state.queued": "بانتظار النسخ النصي",
   "meet.transcript.state.running": "جارٍ نسخ التسجيل نصيًا",
   "meet.transcript.state.ready": "اكتمل النسخ النصي",
   "meet.transcript.state.partial": "لم يُنسخ إلا بعض مسارات الميكروفون.",
-  "meet.transcript.historicalIncomplete": "مسار الميكروفون الأصلي مفقود أو لا يطابق توقيت التسجيل. استعد الأصل كاملًا لنسخه نصيًا.",
-  "meet.transcript.historicalRecorder": "يتطلب مسار الميكروفون القديم هذا المسجّل الخاص. تحقق من اتصاله في إعدادات النشر.",
+  "meet.transcript.historicalIncomplete":
+    "مسار الميكروفون الأصلي مفقود أو لا يطابق توقيت التسجيل. استعد الأصل كاملًا لنسخه نصيًا.",
+  "meet.transcript.historicalRecorder":
+    "يتطلب مسار الميكروفون القديم هذا المسجّل الخاص. تحقق من اتصاله في إعدادات النشر.",
   "meet.transcript.state.failed": "فشل النسخ النصي. تحقق من نموذج الصوت وأذونات المصادر.",
   "meet.transcript.state.cancelled": "أُلغي النسخ النصي",
   "meet.recordingFile.back": "رجوع",
   "meet.recordingFile.loading": "جارٍ فتح التسجيل",
   "meet.recordingFile.download": "تنزيل",
   "meet.ended.accessChanged": "لم يعد بإمكانك الوصول إلى هذه المكالمة",
-  "meet.people.inviteUnavailable": "لا يمكن إضافة أشخاص أثناء المكالمة. ابدأ مكالمة جماعية من «المكالمات» أو شارك رابط اجتماع.",
+  "meet.people.inviteUnavailable":
+    "لا يمكن إضافة أشخاص أثناء المكالمة. ابدأ مكالمة جماعية من «المكالمات» أو شارك رابط اجتماع.",
   "meet.people.add": "إضافة أشخاص",
   "meet.people.waiting": "بانتظار الانضمام",
   "meet.people.admit": "السماح بالدخول",
@@ -613,7 +629,8 @@ export default {
   "meet.present.lectureNotice": "سيقرأ الوكيل ملاحظات المتحدث أو يشرح كل صفحة بصوت مسموع للجميع.",
   "meet.present.lectureAppoint": "سينضم وكيلك كمضيف مشارك ويقرأ ملاحظات المتحدث أو يشرح كل صفحة بصوت مسموع للجميع.",
   "meet.present.voiceChoice": "السماح للوكيل بالاستماع إلى الاجتماع لتلقي الأوامر الصوتية",
-  "meet.present.voiceHint": "يُحوَّل صوت الاجتماع إلى نص. قل اسم الوكيل ثم «اعرض الملف Q4 Brief» للعثور على الملف، أو «أوقف الشرح مؤقتًا» أو «استأنف الشرح». يستمر الاستماع حتى توقفه من عناصر تحكم المضيف.",
+  "meet.present.voiceHint":
+    "يُحوَّل صوت الاجتماع إلى نص. قل اسم الوكيل ثم «اعرض الملف Q4 Brief» للعثور على الملف، أو «أوقف الشرح مؤقتًا» أو «استأنف الشرح». يستمر الاستماع حتى توقفه من عناصر تحكم المضيف.",
   "meet.present.preparingLecture": "جارٍ تجهيز الشرح…",
   "meet.present.startLecture": "بدء الشرح بالذكاء الاصطناعي",
   "meet.present.pauseLecture": "إيقاف الشرح مؤقتًا",
@@ -652,7 +669,8 @@ export default {
   "meet.hosting.owner": "{name} · وكيل {owner}",
   "meet.hosting.pill": "يدير {name} الاجتماع",
   "meet.hosting.title": "الوكيل المضيف",
-  "meet.hosting.explain": "ينضم وكيل مساحة العمل كمضيف مشارك يحمل علامة الذكاء الاصطناعي ويبقى عند إغلاق الصفحة. يمكنك تولّي الإدارة أو إيقافه في أي وقت.",
+  "meet.hosting.explain":
+    "ينضم وكيل مساحة العمل كمضيف مشارك يحمل علامة الذكاء الاصطناعي ويبقى عند إغلاق الصفحة. يمكنك تولّي الإدارة أو إيقافه في أي وقت.",
   "meet.hosting.appoint": "السماح لوكيلي بإدارة الاجتماع",
   "meet.hosting.hold": "تولي التحكم",
   "meet.hosting.resume": "استئناف",
@@ -661,13 +679,15 @@ export default {
   "meet.hosting.refusal.not_host": "لا يحق إلا لمضيف الاجتماع تعيين وكيل، وعلى أن يكون وكيله الخاص.",
   "meet.hosting.refusal.not_meeting": "لا يمكن للوكيل إدارة المكالمات إلا في الاجتماعات.",
   "meet.hosting.refusal.organization": "لا تسمح مؤسستك للوكلاء بإدارة الاجتماعات. يمكن للمشرف تغيير ذلك في قسم الإدارة.",
-  "meet.hosting.refusal.no_media": "لا توجد خدمة وسائط في مساحة العمل، لذا لا يمكن للوكيل الانضمام إلى المكالمة. يمكن للمشرف ربط خدمة في الإدارة › التطبيقات › المكالمات.",
+  "meet.hosting.refusal.no_media":
+    "لا توجد خدمة وسائط في مساحة العمل، لذا لا يمكن للوكيل الانضمام إلى المكالمة. يمكن للمشرف ربط خدمة في الإدارة › التطبيقات › المكالمات.",
   "meet.hosting.refusal.not_installed": "هذا التثبيت لا يشمل الوكلاء في المكالمات.",
   "meet.hosting.refusal.no_agent": "ليس لديك وكيل مساحة عمل بعد. افتح وكيلك مرة واحدة ثم عيّنه.",
   "meet.hosting.refusal.agent_paused": "وكيلك متوقف مؤقتًا. أعد تشغيله في قسم «وكلائي» ثم عيّنه.",
   "meet.hosting.refusal.another_agent": "يدير وكيل آخر هذه المكالمة.",
   "meet.hosting.refusal.agent": "لا يمكن لوكيل تعيين وكيل آخر.",
-  "meet.hosting.refusal.not_in_person": "عليك تنفيذ ذلك بنفسك. لا يمكن لتطبيق يعمل نيابة عنك تعيين وكيلك أو تولّي الإدارة أو إيقاف الوكيل.",
+  "meet.hosting.refusal.not_in_person":
+    "عليك تنفيذ ذلك بنفسك. لا يمكن لتطبيق يعمل نيابة عنك تعيين وكيلك أو تولّي الإدارة أو إيقاف الوكيل.",
   "meet.hosting.lobbyTitle": "السماح لوكيلك بإدارة الاجتماع",
   "meet.hosting.lobbyLine": "ينضم كمضيف مشارك يحمل علامة الذكاء الاصطناعي",
   "meet.hosting.lobbyAppoint": "تعيين",
@@ -756,7 +776,8 @@ export default {
   "meet.sources.scopeLabel": "من يمكنه رؤية الإجابة",
   "meet.sources.scopePublic": "الجميع",
   "meet.sources.scopePrivate": "خاصة (أنت فقط)",
-  "meet.sources.privateNote": "تظهر الإجابة لك وحدك، ولا تُقرأ بصوت عالٍ ولا تُضاف إلى المحضر. لا تستخدم إلا ما يمكنك أنت والمضيف قراءته.",
+  "meet.sources.privateNote":
+    "تظهر الإجابة لك وحدك، ولا تُقرأ بصوت عالٍ ولا تُضاف إلى المحضر. لا تستخدم إلا ما يمكنك أنت والمضيف قراءته.",
   "meet.sources.ownAgent": "اسأل وكيلك الخاص عن ملفاتك وبريدك",
   "meet.sources.askPlaceholder": "اسأل وكيل الاجتماع…",
   "meet.sources.askPrivatePlaceholder": "اسأل الوكيل على انفراد…",
@@ -808,7 +829,8 @@ export default {
   "meet.interaction.quizEmpty": "لا توجد اختبارات سريعة بعد. يمكن للمضيفين بدء اختبار وإظهار الدرجات عند إغلاقه.",
   "meet.interaction.stateLive": "جارٍ",
   "meet.interaction.stateClosed": "منتهٍ",
-  "meet.interaction.voteCount": "{count, plural, zero {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}",
+  "meet.interaction.voteCount":
+    "{count, plural, zero {لا أصوات} one {صوت واحد} two {صوتان} few {# أصوات} many {# صوتًا} other {# صوت}}",
   "meet.interaction.anonymousBadge": "مجهول الهوية",
   "meet.interaction.votedBadge": "تم التصويت",
   "meet.interaction.pollVote": "تصويت",
@@ -835,7 +857,8 @@ export default {
   "meet.interaction.breakoutTimerMinutes": "المؤقت (بالدقائق)",
   "meet.interaction.breakoutCreateShuffle": "إنشاء الغرف والتوزيع عشوائيًا",
   "meet.interaction.breakoutOpen": "فتح الغرف",
-  "meet.interaction.breakoutPeopleHint": "{count, plural, zero {لا أحد في المكالمة} one {شخص واحد في المكالمة} two {شخصان في المكالمة} few {# أشخاص في المكالمة} many {# شخصًا في المكالمة} other {# شخص في المكالمة}}",
+  "meet.interaction.breakoutPeopleHint":
+    "{count, plural, zero {لا أحد في المكالمة} one {شخص واحد في المكالمة} two {شخصان في المكالمة} few {# أشخاص في المكالمة} many {# شخصًا في المكالمة} other {# شخص في المكالمة}}",
   "meet.interaction.broadcastPlaceholder": "بث رسالة إلى كل الغرف الفرعية…",
   "meet.interaction.broadcastSend": "إرسال",
   "meet.interaction.broadcastLabel": "إعلان المضيف",
@@ -847,7 +870,8 @@ export default {
   "meet.interaction.breakoutManage": "الغرف الفرعية",
   "meet.interaction.breakoutCountdown": "تُغلق الغرف الفرعية خلال {seconds} ث",
   "meet.interaction.breakoutInRoom": "وُزّعت على {name}",
-  "meet.interaction.breakoutOpenCount": "{count, plural, zero {لا غرف فرعية مفتوحة} one {غرفة فرعية واحدة مفتوحة} two {غرفتان فرعيتان مفتوحتان} few {# غرف فرعية مفتوحة} many {# غرفة فرعية مفتوحة} other {# غرفة فرعية مفتوحة}}",
+  "meet.interaction.breakoutOpenCount":
+    "{count, plural, zero {لا غرف فرعية مفتوحة} one {غرفة فرعية واحدة مفتوحة} two {غرفتان فرعيتان مفتوحتان} few {# غرف فرعية مفتوحة} many {# غرفة فرعية مفتوحة} other {# غرفة فرعية مفتوحة}}",
   "meet.interaction.breakoutRemaining": "متبقٍ {seconds} ث",
   "meet.interaction.breakoutHelpAlert": "طلب {name} المساعدة في {room}",
   "meet.hosting.confirmRegion": "إجراءات الوكيل بانتظار التأكيد",
@@ -883,7 +907,8 @@ export default {
   "meet.hosting.act.attendance": "حدّث {agent} متابعة الحضور",
   "meet.hosting.act.generic": "نفّذ {agent} الإجراء {capability}",
   "meet.seriesMemory.title": "ذاكرة سلسلة الاجتماعات",
-  "meet.seriesMemory.intro": "تُستعاد القرارات والإجراءات المفتوحة والبنود المؤجلة وتفضيلات الإدارة في بداية الاجتماع التالي. تُحفظ منفصلة عن الذاكرة الشخصية لكل مشارك.",
+  "meet.seriesMemory.intro":
+    "تُستعاد القرارات والإجراءات المفتوحة والبنود المؤجلة وتفضيلات الإدارة في بداية الاجتماع التالي. تُحفظ منفصلة عن الذاكرة الشخصية لكل مشارك.",
   "meet.seriesMemory.empty": "لم يُحفظ شيء في ذاكرة سلسلة الاجتماعات هذه بعد.",
   "meet.seriesMemory.categoryLabel": "الفئة",
   "meet.seriesMemory.category.decision": "القرار",
@@ -907,7 +932,8 @@ export default {
   "meet.afterMeeting.conversation": "نشر المحضر في المحادثة",
   "meet.afterMeeting.noConversation": "لا شيء",
   "meet.afterMeeting.reviewBeforePost": "إظهار المحضر لي قبل نشره",
-  "meet.afterMeeting.reviewHint": "عند الإيقاف، يُنشر المحضر تلقائيًا في المحادثة المرتبطة فور جاهزيته. عند التشغيل، ينتظر موافقتك.",
+  "meet.afterMeeting.reviewHint":
+    "عند الإيقاف، يُنشر المحضر تلقائيًا في المحادثة المرتبطة فور جاهزيته. عند التشغيل، ينتظر موافقتك.",
   "meet.afterMeeting.shareAccess": "وصول أعضاء المحادثة",
   "meet.afterMeeting.shareViewer": "يمكنه العرض",
   "meet.afterMeeting.shareEditor": "يمكنه التعديل",
@@ -945,7 +971,8 @@ export default {
   "meet.enhance.appearance.off": "متوقف",
   "meet.enhance.appearance.subtle": "خفيف",
   "meet.enhance.appearance.smooth": "ناعم",
-  "meet.assistant.intro": "اسأل عن الاجتماع الجاري أو اطّلع على ما فاتك بالاستناد إلى ما قيل وجدول الأعمال وملفات الاجتماع المتاحة لك.",
+  "meet.assistant.intro":
+    "اسأل عن الاجتماع الجاري أو اطّلع على ما فاتك بالاستناد إلى ما قيل وجدول الأعمال وملفات الاجتماع المتاحة لك.",
   "meet.assistant.quickActions": "مساعدة الذكاء الاصطناعي في المكالمة",
   "meet.assistant.mode.ask": "اسأل عن الاجتماع",
   "meet.assistant.mode.summary": "تلخيص ما جرى حتى الآن",
@@ -989,19 +1016,26 @@ export default {
   "meet.network.state.degraded": "محدود",
   "meet.network.state.failed": "غير متاح",
   "meet.network.code.media_ready": "خدمة الصوت والفيديو جاهزة.",
-  "meet.network.code.media_not_configured": "لم تُضبط خدمة وسائط. ترن المكالمات ويمكن الانضمام إليها من دون صوت أو فيديو.",
+  "meet.network.code.media_not_configured":
+    "لم تُضبط خدمة وسائط. ترن المكالمات ويمكن الانضمام إليها من دون صوت أو فيديو.",
   "meet.network.code.media_unavailable": "خدمة الوسائط غير متاحة بموجب سياسة المؤسسة.",
   "meet.network.code.direct_srflx": "نجح اجتياز NAT مباشرةً (STUN) من هذا المتصفح.",
   "meet.network.code.direct_host": "واجهة الشبكة المحلية متاحة. تعمل المكالمات المباشرة على الشبكات المفتوحة.",
   "meet.network.code.direct_none": "لم يُعثر على مرشحين مباشرين لاتصال ICE. يُنصح باستخدام مرحّل TURN على هذه الشبكة.",
   "meet.network.code.webrtc_unsupported": "لا يتوفر WebRTC في هذا المتصفح.",
-  "meet.network.code.relay_gathered_tls443": "عُثر على مرشح ترحيل TURN. الترحيل عبر TLS على المنفذ 443 جاهز لجدران الحماية الصارمة في الشركات.",
+  "meet.network.code.relay_gathered_tls443":
+    "عُثر على مرشح ترحيل TURN. الترحيل عبر TLS على المنفذ 443 جاهز لجدران الحماية الصارمة في الشركات.",
   "meet.network.code.relay_gathered": "عُثر على مرشح ترحيل TURN من هذا المتصفح.",
-  "meet.network.code.relay_tls443_configured": "ضُبط TURN عبر TLS على المنفذ 443 ببيانات اعتماد لكل جهاز للخوادم الوكيلة التي لا تسمح إلا بالمنفذ 443.",
-  "meet.network.code.relay_tcp_configured": "ضُبط TURN عبر TCP أو TLS. أضف مرحّل turns: على المنفذ 443 للخوادم الوكيلة التي لا تسمح إلا بالمنفذ 443.",
-  "meet.network.code.relay_udp_only": "ضُبط TURN عبر UDP فقط. تحتاج الشبكات التي تحظر UDP إلى TCP أو TLS على المنفذ 443.",
-  "meet.network.code.relay_misconfigured": "ضُبطت عناوين TURN من دون سر مشترك. يجب على المشرف ضبطه في الإدارة › التطبيقات › المكالمات.",
-  "meet.network.code.relay_not_configured": "لم يُضبط مرحّل TURN. تعمل المكالمات على الشبكات المفتوحة، وتحتاج الشبكات التي تحظر UDP إلى مرحّل TURN.",
+  "meet.network.code.relay_tls443_configured":
+    "ضُبط TURN عبر TLS على المنفذ 443 ببيانات اعتماد لكل جهاز للخوادم الوكيلة التي لا تسمح إلا بالمنفذ 443.",
+  "meet.network.code.relay_tcp_configured":
+    "ضُبط TURN عبر TCP أو TLS. أضف مرحّل turns: على المنفذ 443 للخوادم الوكيلة التي لا تسمح إلا بالمنفذ 443.",
+  "meet.network.code.relay_udp_only":
+    "ضُبط TURN عبر UDP فقط. تحتاج الشبكات التي تحظر UDP إلى TCP أو TLS على المنفذ 443.",
+  "meet.network.code.relay_misconfigured":
+    "ضُبطت عناوين TURN من دون سر مشترك. يجب على المشرف ضبطه في الإدارة › التطبيقات › المكالمات.",
+  "meet.network.code.relay_not_configured":
+    "لم يُضبط مرحّل TURN. تعمل المكالمات على الشبكات المفتوحة، وتحتاج الشبكات التي تحظر UDP إلى مرحّل TURN.",
   "meet.network.candidates": "المرشحون خلال {durationMs} مللي ثانية: محلي {host}، NAT ‏{srflx}، ترحيل {relay}.",
   "meet.network.relayOnlyLabel": "استخدام الترحيل فقط (جدار حماية صارم / المنفذ 443)",
   "meet.network.relayOnlyDisabled": "غير متاح حتى يضبط المشرف مرحّل TURN في الإدارة › التطبيقات › المكالمات.",
@@ -1022,7 +1056,8 @@ export default {
   "meet.float.choice.always": "دائمًا",
   "meet.settings.title": "الإعدادات",
   "meet.settings.general": "عام",
-  "meet.settings.floatingHint": "أبقِ المكالمة في نافذة عائمة عند تبديل علامات التبويب أو مشاركة نافذة أو شاشة. تتوفر الميزة في Chrome على الكمبيوتر.",
+  "meet.settings.floatingHint":
+    "أبقِ المكالمة في نافذة عائمة عند تبديل علامات التبويب أو مشاركة نافذة أو شاشة. تتوفر الميزة في Chrome على الكمبيوتر.",
   "meet.float.back": "العودة إلى علامة التبويب",
   "meet.float.presenting": "يقدّم {name} العرض",
   "meet.float.unsupported": "يتوفر وضع صورة داخل صورة في Chrome على الكمبيوتر.",
@@ -1036,5 +1071,5 @@ export default {
   "meet.kind.recording.title": "تسجيل",
   "meet.afterMeeting.shareCommenter": "يمكنه التعليق",
   "meet.sound.mute": "كتم أصوات الاجتماع",
-  "meet.sound.unmute": "تشغيل أصوات الاجتماع"
+  "meet.sound.unmute": "تشغيل أصوات الاجتماع",
 };

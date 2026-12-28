@@ -1,5 +1,6 @@
 import { personInPerson } from "@open-workspace/core/agent-delegation";
-import { callAgentCapabilities, type Caption } from "@open-workspace/core/call-agent";
+import { callAgentCapabilities } from "@open-workspace/core/call-agent";
+import type { Caption } from "@open-workspace/core/call-agent";
 import type { Availability } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
@@ -21,7 +22,11 @@ import type { ModelService } from "@open-workspace/server-core/models";
 export const LIVE_CAPTIONS_USE = "transcription.live";
 
 const forPerson = (context: ExecutionContext) => {
-  if (!personInPerson(context)) throw new WorkspaceError("forbidden", "Captions are read by a person in the call, for themselves: an agent or an app cannot turn them on or read them.");
+  if (!personInPerson(context))
+    throw new WorkspaceError(
+      "forbidden",
+      "Captions are read by a person in the call, for themselves: an agent or an app cannot turn them on or read them.",
+    );
 };
 
 export function captionCapabilities(
@@ -31,7 +36,8 @@ export function captionCapabilities(
 ): Capability[] {
   async function availability(context: ExecutionContext): Promise<Availability> {
     const current = agents();
-    if (!current) return { state: "not_configured", reason: "Calls are not installed, so a call has nothing to caption." };
+    if (!current)
+      return { state: "not_configured", reason: "Calls are not installed, so a call has nothing to caption." };
     const hearing = await current.hearingAvailable?.(context);
     if (hearing && hearing.state !== "ready") return hearing;
     const service = models();
@@ -40,7 +46,8 @@ export function captionCapabilities(
   }
   const port = () => {
     const found = agents();
-    if (!found) throw new WorkspaceError("not_configured", "Calls are not installed, so a call has nothing to caption.");
+    if (!found)
+      throw new WorkspaceError("not_configured", "Calls are not installed, so a call has nothing to caption.");
     return found;
   };
   const set: Capability<{ call: string; on: boolean }, { on: boolean }> = {
@@ -51,15 +58,16 @@ export function captionCapabilities(
       return { on: await port().captions(context, call, on) };
     },
   };
-  const list: Capability<{ call: string; after?: number; limit?: number }, { captions: Caption[]; position: number }> = {
-    definition: callAgentCapabilities.captionList,
-    availability,
-    async run({ call, after, limit }, context, signal) {
-      forPerson(context);
-      const result = await port().captionsAfter(context, call, after, limit);
-      if (!enrich || !result.captions.length) return result;
-      return { captions: await enrich(context, call, result.captions, signal), position: result.position };
-    },
-  };
+  const list: Capability<{ call: string; after?: number; limit?: number }, { captions: Caption[]; position: number }> =
+    {
+      definition: callAgentCapabilities.captionList,
+      availability,
+      async run({ call, after, limit }, context, signal) {
+        forPerson(context);
+        const result = await port().captionsAfter(context, call, after, limit);
+        if (!enrich || !result.captions.length) return result;
+        return { captions: await enrich(context, call, result.captions, signal), position: result.position };
+      },
+    };
   return [set, list] as Capability[];
 }

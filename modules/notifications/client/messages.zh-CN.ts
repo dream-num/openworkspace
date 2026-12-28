@@ -178,7 +178,8 @@ export default {
   "notifications.attention.allowP0OutsideHours": "工作时间外允许 P0 打扰",
   "notifications.attention.allowP0OutsideHoursHint": "默认关闭。开启后，紧急 P0 事项可在日历工作时间外立即提醒。",
   "notifications.attention.cardCollapseSeconds": "卡片自动收起时长（秒）",
-  "notifications.attention.cardCollapseSecondsHint": "未操作的 P1/P2 卡片在此秒数后自动收起到铃铛（5–300；P0 永不自动收起）。",
+  "notifications.attention.cardCollapseSecondsHint":
+    "未操作的 P1/P2 卡片在此秒数后自动收起到铃铛（5–300；P0 永不自动收起）。",
   "notifications.attention.digestMail": "通过邮件发送摘要",
   "notifications.attention.digestMailHint": "将 P3 与未查看收起的事项摘要同步发送到邮箱。",
   "notifications.attention.digestTimes": "摘要发送时间",
@@ -202,7 +203,8 @@ export default {
   "notifications.admin.title": "通知与注意力",
   "notifications.admin.policyHeading": "注意力策略",
   "notifications.admin.mentionsHeading": "提及与卡片",
-  "notifications.admin.mentionsLead": "提及某人后，会延迟一段时间才通知对方，以便提及者先行撤销。延迟结束后，通知会出现在铃铛中；若已开启卡片，还会以卡片显示。",
+  "notifications.admin.mentionsLead":
+    "提及某人后，会延迟一段时间才通知对方，以便提及者先行撤销。延迟结束后，通知会出现在铃铛中；若已开启卡片，还会以卡片显示。",
   "notifications.admin.mentionDelaySeconds": "提及通知前的延迟（秒，0–{most}；0 表示立即通知）",
   "notifications.admin.mentionDelayNote": "5 秒是 Gmail“撤销发送”的默认值，30 秒是其最长时限。",
   "notifications.admin.cardsEnabled": "在页面右下角显示卡片",
@@ -225,7 +227,8 @@ export default {
   "notifications.admin.capAlertsLead": "当成员单日收到的 P0 事项超过上限时触发，便于管理员收紧 P0 判定标准。",
   "notifications.admin.capAlertsEmpty": "暂无 P0 上限突破告警。",
   "notifications.admin.runSweep": "立即执行升级巡检",
-  "notifications.admin.sweepDone": "巡检完成：再次推送 {repushed} 条，已升级 {escalated} 条，已唤醒 {woken} 条，已过期 {expired} 条。",
+  "notifications.admin.sweepDone":
+    "巡检完成：再次推送 {repushed} 条，已升级 {escalated} 条，已唤醒 {woken} 条，已过期 {expired} 条。",
   "notifications.admin.colDay": "日期",
   "notifications.admin.colP0Count": "P0 数 / 上限",
   "notifications.admin.colTopKinds": "主要类型",
@@ -236,7 +239,8 @@ export default {
   "notifications.admin.acknowledge": "确认",
   "notifications.admin.alertAcked": "已确认 P0 上限告警。",
   "notifications.admin.metricsHeading": "聚合注意力指标",
-  "notifications.admin.metricsLead": "近 30 天按部门与类型统计的纯聚合指标。人数低于最小群组规模（{min}）的分组已严格隐藏。",
+  "notifications.admin.metricsLead":
+    "近 30 天按部门与类型统计的纯聚合指标。人数低于最小群组规模（{min}）的分组已严格隐藏。",
   "notifications.admin.metricsEmpty": "暂无聚合注意力指标。",
   "notifications.admin.colDepartment": "部门",
   "notifications.admin.colPeople": "人数",
@@ -298,9 +302,11 @@ export default {
   "notifications.desk.day.noneQuiet": "今天来的都打断了你",
   "notifications.desk.day.times": "{count, plural, other {次打断}}",
   "notifications.desk.day.total": "{count, plural, other {今天共 # 条}}",
-  "notifications.desk.day.chart": "今天各小时的通知：共 {total, plural, other {# 条}}，{count, plural, other {# 次打断了你}}",
+  "notifications.desk.day.chart":
+    "今天各小时的通知：共 {total, plural, other {# 条}}，{count, plural, other {# 次打断了你}}",
   "notifications.desk.day.hour": "{hour}：{count, plural, other {打断 # 次}}，{quiet, plural, other {# 条只进列表}}",
-  "notifications.desk.day.app": "{app}：{count, plural, other {打断 # 次}}，{quiet, plural, other {# 条只进列表}}。打开它的通知",
+  "notifications.desk.day.app":
+    "{app}：{count, plural, other {打断 # 次}}，{quiet, plural, other {# 条只进列表}}。打开它的通知",
   "notifications.desk.day.loud": "打断了你",
   "notifications.desk.day.listOnly": "只进列表",
   "notifications.desk.day.means": "弹出了卡片，或推送到了你的手机",
@@ -312,5 +318,6 @@ export default {
   "notifications.widget.decisions.label": "待拍板",
   "notifications.widget.decisions.description": "等你做决定的事：关键数字、要定什么，以及当场决定的按钮。",
   "notifications.widget.statistics.label": "通知统计",
-  "notifications.widget.statistics.description": "今天来了多少通知，其中几次打断了你，还能把最常打断你的一种改成只进列表。",
+  "notifications.widget.statistics.description":
+    "今天来了多少通知，其中几次打断了你，还能把最常打断你的一种改成只进列表。",
 } satisfies Record<string, string>;

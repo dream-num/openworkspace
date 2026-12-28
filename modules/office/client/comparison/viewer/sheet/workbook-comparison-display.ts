@@ -14,9 +14,7 @@ const COMPARISON_FREEZE = { startColumn: -1, startRow: -1, xSplit: 0, ySplit: 0 
  * Semantic comparison always uses the original snapshots. Keep geometry, formulas,
  * table identities and unrelated plugin data; diff colors are separate native overlays.
  */
-export function createContentComparisonSnapshot(
-  source: IWorkbookData | null,
-): IWorkbookData | null {
+export function createContentComparisonSnapshot(source: IWorkbookData | null): IWorkbookData | null {
   if (source === null) return null;
   const snapshot = structuredClone(source);
   snapshot.styles = {};
@@ -45,9 +43,7 @@ export function createContentComparisonSnapshot(
   if (snapshot.resources) {
     // These resources only supply visual styles; leaving them would repaint the cells.
     snapshot.resources = snapshot.resources.filter(
-      (resource) =>
-        resource.name !== SHEET_CONDITIONAL_FORMATTING_PLUGIN &&
-        resource.name !== RANGE_THEME_RESOURCE,
+      (resource) => resource.name !== SHEET_CONDITIONAL_FORMATTING_PLUGIN && resource.name !== RANGE_THEME_RESOURCE,
     );
     let hasTables = false;
     for (const resource of snapshot.resources) {

@@ -33,7 +33,11 @@ export function photos(...names: (keyof typeof artwork)[]): SiteFileInput[] {
   return names.map((name) => {
     const cached = bundled.get(name);
     if (cached) return cached;
-    const photo = Object.freeze({ path: `${name}.webp`, encoding: "base64", content: readFileSync(artwork[name], "base64") });
+    const photo = Object.freeze({
+      path: `${name}.webp`,
+      encoding: "base64",
+      content: readFileSync(artwork[name], "base64"),
+    });
     originals.add(photo);
     bundled.set(name, photo);
     return photo;

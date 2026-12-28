@@ -1573,7 +1573,7 @@ export default {
   "🆑": "pulsante CL",
   "🆒": "pulsante COOL",
   "🆓": "pulsante FREE",
-  "ℹ️": "informazione",
+  ℹ️: "informazione",
   "🆔": "pulsante ID",
   "Ⓜ️": "M cerchiata",
   "🆕": "pulsante NEW",

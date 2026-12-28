@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, prepareAccounts, visit } from "./support/accounts";
 
 /*
@@ -6,7 +7,8 @@ import { api, call, closeAccounts, prepareAccounts, visit } from "./support/acco
  * (`chat.conversation.browse`, `chat.conversation.join`, `chat.join.request`, CHAT-006, CHAT-064).
  */
 
-const idOf = async (page: Page): Promise<string> => (await (await page.request.get(api("session"))).json()).principal.user.id;
+const idOf = async (page: Page): Promise<string> =>
+  (await (await page.request.get(api("session"))).json()).principal.user.id;
 
 let accounts: Page[];
 let ids: Record<"hedy" | "ada" | "grace" | "katherine", string>;
@@ -53,7 +55,11 @@ test("members browse and join discoverable spaces, request access to approval-ga
   // Create a private space (not discoverable) and an approval-gated discoverable space.
   await call(ada, "chat.conversation.create", { kind: "space", name: privateName, people: [], discoverable: false });
   const gated = await call<{ id: string }>(ada, "chat.conversation.create", {
-    kind: "space", name: gatedName, description: "Requires manager approval", people: [], discoverable: true,
+    kind: "space",
+    name: gatedName,
+    description: "Requires manager approval",
+    people: [],
+    discoverable: true,
   });
   await call(ada, "chat.conversation.update", { conversation: gated.id, settings: { joinApproval: true } });
 
@@ -81,9 +87,13 @@ test("members browse and join discoverable spaces, request access to approval-ga
   // Returning to Browse spaces now offers "Open" for the space Grace joined.
   await grace.getByRole("button", { name: "New chat" }).click();
   await grace.getByRole("link", { name: "Browse spaces" }).click();
-  await expect(browse.getByRole("listitem").filter({ hasText: openName }).getByRole("link", { name: "Open" })).toBeVisible();
+  await expect(
+    browse.getByRole("listitem").filter({ hasText: openName }).getByRole("link", { name: "Open" }),
+  ).toBeVisible();
 
   // 5. Guest Katherine cannot browse spaces (CHAT-064).
   await visit(katherine, "#/chat/browse");
-  await expect(katherine.getByRole("region", { name: "Browse spaces" }).getByRole("alert")).toContainText(/Guests can't browse spaces/);
+  await expect(katherine.getByRole("region", { name: "Browse spaces" }).getByRole("alert")).toContainText(
+    /Guests can't browse spaces/,
+  );
 });

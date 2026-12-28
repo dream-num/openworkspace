@@ -1,6 +1,4 @@
 import { createHmac } from "node:crypto";
-import english from "./messages.ts";
-import chinese from "./messages.zh-CN.ts";
 import { join } from "node:path";
 import type { Role } from "@open-workspace/core/access";
 import { translateSettings } from "@open-workspace/core/configuration";
@@ -10,9 +8,11 @@ import {
   FORM_RESOURCE_TYPE,
   FORM_RESPONSE_RESOURCE_TYPE,
 } from "@open-workspace/forms-contracts";
-import { AUTHORIZATION, type Placement } from "@open-workspace/server-core/authorization";
-import { secretKey } from "@open-workspace/server-core/config/secrets";
+import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
+import { AUTHORIZATION } from "@open-workspace/server-core/authorization";
+import type { Placement } from "@open-workspace/server-core/authorization";
 import { sealer } from "@open-workspace/server-core/config/sealer";
+import { secretKey } from "@open-workspace/server-core/config/secrets";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { FILE_LABELS } from "@open-workspace/server-core/data-sync";
@@ -21,8 +21,8 @@ import { EVENTS } from "@open-workspace/server-core/events";
 import { MALWARE_SCANNER } from "@open-workspace/server-core/malware";
 import { MEMBERSHIPS } from "@open-workspace/server-core/memberships";
 import { MODELS, translateFeatures } from "@open-workspace/server-core/models";
-import { AI_DISCLOSURE_PORT } from "@open-workspace/server-core/ai-disclosure";
-import { PLATFORM_API, token, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API, token } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { NOTIFICATIONS } from "@open-workspace/server-core/notifications";
 import { BASE_RECORD_LOCKS, OFFICE_FORMS_PORT } from "@open-workspace/server-core/office-tables";
 import { ORGANIZATION_ROLES } from "@open-workspace/server-core/org-roles";
@@ -33,7 +33,10 @@ import { SERVER_SKILLS } from "@open-workspace/server-core/server-skills";
 import { formsAiFeatures, formsModelUses } from "./ai.ts";
 import { formCapabilities } from "./capabilities.ts";
 import featuresTranslations from "./features.translations.ts";
-import { FORMS_REPOSITORY, type StoredForm, type StoredFormResponse } from "./repository.ts";
+import english from "./messages.ts";
+import chinese from "./messages.zh-CN.ts";
+import { FORMS_REPOSITORY } from "./repository.ts";
+import type { StoredForm, StoredFormResponse } from "./repository.ts";
 import { formsResourceLinkResolver, formsResourceLinks } from "./resource-links.ts";
 import { registerFormsRoutes } from "./routes.ts";
 import { createFormsService } from "./service.ts";
@@ -56,7 +59,8 @@ export const formsSettings: ServerConfigDefinition[] = [
     version: 1,
     type: "boolean",
     label: "Allow public forms (anyone with the link)",
-    description: "Whether form editors may publish forms publicly to unauthenticated visitors without an account. Off by default; sensitivity labels forbidding external sharing always block public forms.",
+    description:
+      "Whether form editors may publish forms publicly to unauthenticated visitors without an account. Off by default; sensitivity labels forbidding external sharing always block public forms.",
     default: false,
     scopes: layeredScopes,
     restrictiveUnorderedGroups: true,
@@ -67,7 +71,8 @@ export const formsSettings: ServerConfigDefinition[] = [
     version: 1,
     type: "boolean",
     label: "Allow anonymous internal forms",
-    description: "Whether organization members may create internal anonymous forms (respondents sign in for one-response HMAC deduplication while readers never see identities).",
+    description:
+      "Whether organization members may create internal anonymous forms (respondents sign in for one-response HMAC deduplication while readers never see identities).",
     default: true,
     scopes: layeredScopes,
     narrows: true,
@@ -78,7 +83,8 @@ export const formsSettings: ServerConfigDefinition[] = [
     version: 1,
     type: "boolean",
     label: "Allow external guests to upload files on forms",
-    description: "Whether guest accounts may upload files on form file_upload questions. Unauthenticated visitors can never upload files.",
+    description:
+      "Whether guest accounts may upload files on form file_upload questions. Unauthenticated visitors can never upload files.",
     default: false,
     scopes: layeredScopes,
     restrictiveUnorderedGroups: true,
@@ -89,7 +95,8 @@ export const formsSettings: ServerConfigDefinition[] = [
     version: 1,
     type: "integer",
     label: "Maximum form file upload size (bytes)",
-    description: "Largest file a respondent may upload to a form file_upload question, in bytes. Defaults to 10 MB (10485760).",
+    description:
+      "Largest file a respondent may upload to a form file_upload question, in bytes. Defaults to 10 MB (10485760).",
     default: 10 * 1024 * 1024,
     minimum: 1024 * 1024,
     maximum: 100 * 1024 * 1024,
@@ -102,7 +109,8 @@ export const formsSettings: ServerConfigDefinition[] = [
     version: 1,
     type: "integer",
     label: "Default response retention (days)",
-    description: "Default number of days form responses and response uploads are retained before retention policies apply.",
+    description:
+      "Default number of days form responses and response uploads are retained before retention policies apply.",
     default: 365,
     minimum: 1,
     maximum: 3650,
@@ -139,7 +147,8 @@ export const formsSettings: ServerConfigDefinition[] = [
     version: 1,
     type: "integer",
     label: "Public form local challenge threshold",
-    description: "Number of submissions from one client IP in a minute before the built-in local verification challenge is required (no external CAPTCHA needed).",
+    description:
+      "Number of submissions from one client IP in a minute before the built-in local verification challenge is required (no external CAPTCHA needed).",
     default: 2,
     minimum: 1,
     maximum: 100,
@@ -184,7 +193,8 @@ export const forms: ServerModule = {
       {
         id: "forms.policy.manage",
         name: "Forms governance & policy",
-        description: "Configures Forms organization, department, and group governance policies including public publishing, anonymous responses, external uploads, upload size limits, and response retention.",
+        description:
+          "Configures Forms organization, department, and group governance policies including public publishing, anonymous responses, external uploads, upload size limits, and response retention.",
         acts: ["read", "edit", "change", "set_policy"],
         resourceKinds: [FORM_POLICY_RESOURCE_TYPE, FORM_RESOURCE_TYPE],
         settingPrefixes: ["forms."],
@@ -196,22 +206,61 @@ export const forms: ServerModule = {
         resourceKind: FORM_RESOURCE_TYPE,
         label: "Form bound to a smart table",
         roles: [
-          { role: "reader", coreRole: "viewer", description: "Smart-table readers: view the form definition and collected responses without editing." },
-          { role: "respondent", coreRole: "commenter", description: "Write-only respondent grant: submit responses without reading the bound smart table or other responses." },
-          { role: "editor", coreRole: "editor", description: "Smart-table editors: edit questions, branching rules, publish settings, and manage responses." },
-          { role: "manager", coreRole: "manager", description: "Smart-table managers: govern permissions, locks, and form lifecycle." },
+          {
+            role: "reader",
+            coreRole: "viewer",
+            description: "Smart-table readers: view the form definition and collected responses without editing.",
+          },
+          {
+            role: "respondent",
+            coreRole: "commenter",
+            description:
+              "Write-only respondent grant: submit responses without reading the bound smart table or other responses.",
+          },
+          {
+            role: "editor",
+            coreRole: "editor",
+            description:
+              "Smart-table editors: edit questions, branching rules, publish settings, and manage responses.",
+          },
+          {
+            role: "manager",
+            coreRole: "manager",
+            description: "Smart-table managers: govern permissions, locks, and form lifecycle.",
+          },
         ],
-        notes: "Forms editors are smart-table editors, readers are smart-table readers, and respondents hold a write-only grant that never reads the bound smart table.",
+        notes:
+          "Forms editors are smart-table editors, readers are smart-table readers, and respondents hold a write-only grant that never reads the bound smart table.",
       },
       {
         resourceKind: FORM_RESPONSE_RESOURCE_TYPE,
         label: "Form response",
         roles: [
-          { role: "own_respondent", coreRole: "viewer", description: "View own submitted response receipt and edit own response when the form allows it." },
-          { role: "respondent", coreRole: "commenter", description: "Submit a response without reading other people's responses or the bound smart table." },
-          { role: "reader", coreRole: "viewer", description: "Smart-table readers: read collected responses (redacted when anonymous)." },
-          { role: "editor", coreRole: "editor", description: "Smart-table editors: review, export, and manage collected responses." },
-          { role: "manager", coreRole: "manager", description: "Smart-table managers: govern response retention and deletion." },
+          {
+            role: "own_respondent",
+            coreRole: "viewer",
+            description: "View own submitted response receipt and edit own response when the form allows it.",
+          },
+          {
+            role: "respondent",
+            coreRole: "commenter",
+            description: "Submit a response without reading other people's responses or the bound smart table.",
+          },
+          {
+            role: "reader",
+            coreRole: "viewer",
+            description: "Smart-table readers: read collected responses (redacted when anonymous).",
+          },
+          {
+            role: "editor",
+            coreRole: "editor",
+            description: "Smart-table editors: review, export, and manage collected responses.",
+          },
+          {
+            role: "manager",
+            coreRole: "manager",
+            description: "Smart-table managers: govern response retention and deletion.",
+          },
         ],
       },
       {
@@ -219,7 +268,11 @@ export const forms: ServerModule = {
         label: "Forms governance policy",
         roles: [
           { role: "viewer", coreRole: "viewer", description: "Read effective Forms governance policies." },
-          { role: "manager", coreRole: "manager", description: "Configure organization, department, and group Forms governance policies." },
+          {
+            role: "manager",
+            coreRole: "manager",
+            description: "Configure organization, department, and group Forms governance policies.",
+          },
         ],
       },
     ],
@@ -250,15 +303,17 @@ export const forms: ServerModule = {
   async start(context, services) {
     services.find(SERVER_SKILLS)?.add("forms", new URL("../skills/", import.meta.url));
     const region = services.find(REGION_POLICY);
-    region?.declareProviders("forms", async () => [{
-      id: "forms.store",
-      name: "Forms definitions, responses, and challenge store",
-      kind: "database",
-      region: region.homeRegion?.() ?? "local-primary",
-      stores: true,
-      processes: true,
-      private: true,
-    }]);
+    region?.declareProviders("forms", async () => [
+      {
+        id: "forms.store",
+        name: "Forms definitions, responses, and challenge store",
+        kind: "database",
+        region: region.homeRegion?.() ?? "local-primary",
+        stores: true,
+        processes: true,
+        private: true,
+      },
+    ]);
 
     const repository = services.get(FORMS_REPOSITORY);
     const documents = services.get(DOCUMENTS);
@@ -287,11 +342,17 @@ export const forms: ServerModule = {
       },
     });
 
-    notifications?.catalog("forms", { "en-US": english, "zh-CN": chinese }, locale => import(`./locales/${locale}.ts`));
+    notifications?.catalog(
+      "forms",
+      { "en-US": english, "zh-CN": chinese },
+      (locale) => import(`./locales/${locale}.ts`),
+    );
 
     // Register `forms.form` and `forms.response` with the single workspace authorization service (decision 0076 / A.3.6).
     // Derives caller capabilities from the bound smart table (`drive.file`) via `boundary.role` (matching sites/access.ts).
-    const roleFromBase = (capabilities: { canRead?: boolean; canEdit?: boolean; canManageAccess?: boolean } | undefined): Role | undefined => {
+    const roleFromBase = (
+      capabilities: { canRead?: boolean; canEdit?: boolean; canManageAccess?: boolean } | undefined,
+    ): Role | undefined => {
       if (!capabilities?.canRead) return undefined;
       if (capabilities.canManageAccess) return "manager";
       if (capabilities.canEdit) return "editor";
@@ -300,13 +361,19 @@ export const forms: ServerModule = {
 
     function formPlacement(id: string, owner: string, capabilities: Parameters<typeof roleFromBase>[0]): Placement {
       const role = roleFromBase(capabilities);
-      return { owner, parents: [], boundary: { id, role, actions: { delete: Boolean(capabilities?.canEdit), trash: false, move: false } } };
+      return {
+        owner,
+        parents: [],
+        boundary: { id, role, actions: { delete: Boolean(capabilities?.canEdit), trash: false, move: false } },
+      };
     }
     authorization?.register({
       type: FORM_RESOURCE_TYPE,
       reviewActions: ["read", "edit", "delete"],
       async reviewCatalog(context, id, _departments, source) {
-        const forms = id ? [await repository.getForm(context.workspace, id)] : await repository.listForms(context.workspace);
+        const forms = id
+          ? [await repository.getForm(context.workspace, id)]
+          : await repository.listForms(context.workspace);
         const names = new Map<string, string>();
         const origins = new Map<string, string>();
         const placements = new Map<string, Placement>();
@@ -327,25 +394,37 @@ export const forms: ServerModule = {
           const form = await repository.getForm(workspace, id);
           if (!form) continue;
           const baseEntry = await documents.entry(workspace, form.baseFileId);
-          const baseCaps = authContext.actor.kind === "system"
-            ? undefined
-            : await authorization.check(authContext, { workspace, type: "drive.file", id: form.baseFileId }, "read")
-              .then((reach) => reach.capabilities, () => undefined);
+          const baseCaps =
+            authContext.actor.kind === "system"
+              ? undefined
+              : await authorization
+                  .check(authContext, { workspace, type: "drive.file", id: form.baseFileId }, "read")
+                  .then(
+                    (reach) => reach.capabilities,
+                    () => undefined,
+                  );
           placed.set(id, formPlacement(id, baseEntry?.accessOwner ?? form.createdBy, baseCaps));
         }
         return placed;
       },
     });
     function responsePlacement(
-      form: StoredForm, response: StoredFormResponse, actor: { kind: string; id: string },
-      owner: string | undefined, capabilities: Parameters<typeof roleFromBase>[0],
+      form: StoredForm,
+      response: StoredFormResponse,
+      actor: { kind: string; id: string },
+      owner: string | undefined,
+      capabilities: Parameters<typeof roleFromBase>[0],
     ): Placement {
       const base = roleFromBase(capabilities);
-      const own = actor.kind !== "system" && !form.publishing.anonymousInternal && response.respondentUserId === actor.id;
+      const own =
+        actor.kind !== "system" && !form.publishing.anonymousInternal && response.respondentUserId === actor.id;
       return {
-        owner: owner ?? form.createdBy, parents: [],
+        owner: owner ?? form.createdBy,
+        parents: [],
         boundary: {
-          id: response.id, role: base ?? (own ? "viewer" : undefined), reviewSource: base ? "parent" : "respondent",
+          id: response.id,
+          role: base ?? (own ? "viewer" : undefined),
+          reviewSource: base ? "parent" : "respondent",
           actions: { delete: Boolean(capabilities?.canEdit) && !response.recordLocked, trash: false, move: false },
         },
       };
@@ -356,7 +435,11 @@ export const forms: ServerModule = {
       async reviewCatalog(context, id, _departments, source) {
         const { workspace, actor } = context;
         const selected = id ? await repository.getResponse(workspace, id) : undefined;
-        const forms = selected ? [await repository.getForm(workspace, selected.formId)] : id ? [] : await repository.listForms(workspace);
+        const forms = selected
+          ? [await repository.getForm(workspace, selected.formId)]
+          : id
+            ? []
+            : await repository.listForms(workspace);
         const names = new Map<string, string>();
         const origins = new Map<string, string>();
         const placements = new Map<string, Placement>();
@@ -365,16 +448,19 @@ export const forms: ServerModule = {
           const base = await source("drive.file", form.baseFileId);
           // Never discover respondents through an anonymous submission or return answers in the review.
           if (!base.capabilities?.canRead && form.publishing.anonymousInternal) continue;
-          const responses = selected ? [selected] : base.capabilities?.canRead
-            ? await repository.listResponses(workspace, form.id, { limit: Number.MAX_SAFE_INTEGER })
-            : await repository.listResponsesByRespondent(workspace, form.id, actor.id);
+          const responses = selected
+            ? [selected]
+            : base.capabilities?.canRead
+              ? await repository.listResponses(workspace, form.id, { limit: Number.MAX_SAFE_INTEGER })
+              : await repository.listResponsesByRespondent(workspace, form.id, actor.id);
           for (const response of responses) {
             const placement = responsePlacement(form, response, actor, base.owner, base.capabilities);
             if (!placement.boundary?.role) continue;
-            if (base.capabilities?.canEdit) placement.restrictions = await service.reviewRestrictions(context, form, response);
+            if (base.capabilities?.canEdit)
+              placement.restrictions = await service.reviewRestrictions(context, form, response);
             placements.set(response.id, placement);
             names.set(response.id, form.title);
-            origins.set(response.id, base.capabilities?.canRead ? base.name ?? form.baseFileId : form.title);
+            origins.set(response.id, base.capabilities?.canRead ? (base.name ?? form.baseFileId) : form.title);
           }
         }
         return { names, origins, placements };
@@ -387,10 +473,15 @@ export const forms: ServerModule = {
           const form = await repository.getForm(workspace, resp.formId);
           if (!form) continue;
           const baseEntry = await documents.entry(workspace, form.baseFileId);
-          const baseCaps = authContext.actor.kind === "system"
-            ? undefined
-            : await authorization.check(authContext, { workspace, type: "drive.file", id: form.baseFileId }, "read")
-              .then((reach) => reach.capabilities, () => undefined);
+          const baseCaps =
+            authContext.actor.kind === "system"
+              ? undefined
+              : await authorization
+                  .check(authContext, { workspace, type: "drive.file", id: form.baseFileId }, "read")
+                  .then(
+                    (reach) => reach.capabilities,
+                    () => undefined,
+                  );
           placed.set(id, responsePlacement(form, resp, authContext.actor, baseEntry?.accessOwner, baseCaps));
         }
         return placed;
@@ -420,27 +511,32 @@ export const forms: ServerModule = {
       now: context.now,
     });
 
-    authorization?.registerPublications?.(async workspace => {
-      if (!await context.isOn(workspace)) return [];
-      return (await service.publicForms(workspace)).map(form => ({
-        type: FORM_RESOURCE_TYPE, id: form.id, name: form.name, action: form.closed ? "view_closed_form" : "respond", related: { type: "drive.file", id: form.fileId },
+    authorization?.registerPublications?.(async (workspace) => {
+      if (!(await context.isOn(workspace))) return [];
+      return (await service.publicForms(workspace)).map((form) => ({
+        type: FORM_RESOURCE_TYPE,
+        id: form.id,
+        name: form.name,
+        action: form.closed ? "view_closed_form" : "respond",
+        related: { type: "drive.file", id: form.fileId },
       }));
     });
     services.provide(FORM_COVER_PAGES, service.coverPages);
     services.provide(FORMS_RETENTION_SWEEP, (workspaceId, atMs) => service.sweepRetention(workspaceId, atMs));
-    services.find(RESOURCE_LINKS)?.register(formsResourceLinkResolver({
-      repository,
-      documents,
-      service,
-      memberships: services.find(MEMBERSHIPS),
-    }));
+    services.find(RESOURCE_LINKS)?.register(
+      formsResourceLinkResolver({
+        repository,
+        documents,
+        service,
+        memberships: services.find(MEMBERSHIPS),
+      }),
+    );
 
     const RETENTION_SWEEP_MS = 60 * 60 * 1000;
     let retentionSweeper: NodeJS.Timeout | undefined;
     if (context.config.worker !== "off" && repository.listWorkspacesWithForms) {
       retentionSweeper = setInterval(() => {
-        void repository
-          .listWorkspacesWithForms!()
+        void repository.listWorkspacesWithForms!()
           .then(async (workspaces) => {
             for (const workspaceId of workspaces) {
               await service.sweepRetention(workspaceId).catch(() => undefined);

@@ -6,14 +6,16 @@ export default {
   "approvals.limits.stage": "Fixer le plafond du modèle à la publication",
   "approvals.limits.before": "Avant modification",
   "approvals.limits.after": "Après modification",
-  "approvals.limits.ceiling": "Les demandes dépassant {amount} sont bloquées. Certains circuits ont un plafond inférieur.",
+  "approvals.limits.ceiling":
+    "Les demandes dépassant {amount} sont bloquées. Certains circuits ont un plafond inférieur.",
   "approvals.target.amount": "Approbation selon le montant",
   "approvals.limits.start": "Commencer par",
   "approvals.limits.byRole": "Rôles par plafond croissant",
   "approvals.limits.effective": "Plafonds en vigueur",
   "approvals.limits.manage": "Gérer les plafonds",
   "approvals.limits.sample": "Montant à tester",
-  "approvals.limits.quickHelp": "Aperçu du circuit avec les autres champs vides. Utilisez la simulation pour tester tout le formulaire.",
+  "approvals.limits.quickHelp":
+    "Aperçu du circuit avec les autres champs vides. Utilisez la simulation pour tester tout le formulaire.",
   "approvals.limits.covered": "Sous le plafond ou égal",
   "approvals.limits.below": "Plafond insuffisant",
   "approvals.limits.notReached": "Cet exemple ignore l’étape sélectionnée.",
@@ -31,14 +33,16 @@ export default {
   "approvals.limits.empty": "Aucun plafond d’approbation défini.",
   "approvals.limits.remove": "Supprimer le plafond",
   "approvals.limits.edit": "Modifier le plafond",
-  "approvals.limits.confirm": "Supprimer le plafond de {amount} pour {name} ? Le rôle et ses titulaires seront conservés.",
+  "approvals.limits.confirm":
+    "Supprimer le plafond de {amount} pour {name} ? Le rôle et ses titulaires seront conservés.",
   "approvals.limits.maximum": "Montant maximal",
   "approvals.limits.impact": "Workflows publiés visibles qui pourraient être concernés ({count})",
   "approvals.limits.stale": "Le rôle ou le plafond a changé. Rechargez les valeurs.",
   "approvals.subject.definition": "Définition métier",
   "approvals.definition.title": "Mettre à jour une définition métier",
   "approvals.definition.review": "Examiner les modifications",
-  "approvals.definition.notice": "Un administrateur examine la modification avant son application à toute l’organisation. Conservez les accords propres à un projet dans ce projet.",
+  "approvals.definition.notice":
+    "Un administrateur examine la modification avant son application à toute l’organisation. Conservez les accords propres à un projet dans ce projet.",
   "approvals.definition.type": "Objet métier",
   "approvals.definition.description": "Définition métier",
   "approvals.definition.aliases": "Autres noms",
@@ -47,7 +51,8 @@ export default {
   "approvals.definition.watch": "États à surveiller",
   "approvals.definition.reason": "Motif (facultatif)",
   "approvals.definition.submit": "Envoyer pour approbation",
-  "approvals.definition.invalid": "Utilisez au maximum 16 noms distincts de 120 caractères chacun et 32 états distincts de 80 caractères chacun.",
+  "approvals.definition.invalid":
+    "Utilisez au maximum 16 noms distincts de 120 caractères chacun et 32 états distincts de 80 caractères chacun.",
   "approvals.definition.failed": "Impossible de charger vos définitions métier. Réessayez.",
   "approvals.definition.retry": "Réessayer",
   "approvals.definition.failedSubmit": "Impossible d’envoyer la modification. Réessayez.",
@@ -56,7 +61,8 @@ export default {
   "approvals.author.again": "Relancer",
   "approvals.author.examples": "Essayer un exemple de valeur",
   "approvals.author.overrideApplied": "Règles du service appliquées pour {name}",
-  "approvals.author.overrideHelp": "Choisissez un service pour copier le circuit actuel et le modifier séparément. Le service le plus proche prime sur ses parents.",
+  "approvals.author.overrideHelp":
+    "Choisissez un service pour copier le circuit actuel et le modifier séparément. Le service le plus proche prime sur ses parents.",
   "approvals.author.addOverride": "Ajouter un circuit de service",
   "approvals.author.removeOverride": "Supprimer l’exception de service",
   "approvals.author.inherited": "Utilise le circuit principal.",
@@ -68,10 +74,13 @@ export default {
   "approvals.author.timing": "Fixez l’expiration après le rappel.",
   "approvals.author.openRoute": "Modifier ces étapes dans les paramètres avancés",
   "approvals.author.insights": "Suggestions pour la période choisie",
-  "approvals.author.backlog": "{step} compte {count, number} demandes en retard. Vérifiez la disponibilité des réviseurs et les rappels.",
-  "approvals.author.returns": "{template} compte {count, number} demandes renvoyées. Vérifiez les consignes et les champs obligatoires.",
+  "approvals.author.backlog":
+    "{step} compte {count, number} demandes en retard. Vérifiez la disponibilité des réviseurs et les rappels.",
+  "approvals.author.returns":
+    "{template} compte {count, number} demandes renvoyées. Vérifiez les consignes et les champs obligatoires.",
   "approvals.author.details": "Champs et règles du processus",
-  "approvals.author.schedule": "Rappel après {reminder, number} h. Gestion de l’expiration après {escalation, number} h.",
+  "approvals.author.schedule":
+    "Rappel après {reminder, number} h. Gestion de l’expiration après {escalation, number} h.",
   "approvals.author.awayOn": "La délégation en cas d’absence est activée.",
   "approvals.author.awayOff": "La délégation en cas d’absence est désactivée.",
   "approvals.author.include": "Retirer l’exclusion",
@@ -91,13 +100,20 @@ export default {
   "approvals.author.redo": "Rétablir",
   "approvals.author.back": "Retour au flux",
   "approvals.author.guide": "Choisissez une étape à modifier ou sélectionnez + pour en insérer une ici.",
-  "approvals.author.help.manager": "Envoyer uniquement au responsable désigné. Le niveau 1 vise le responsable direct, le niveau 2 le saute.",
-  "approvals.author.help.manager_chain": "Chaque responsable examine la demande à tour de rôle jusqu’à la condition d’arrêt.",
-  "approvals.author.help.users": "Choisissez des membres nommément. Leur affectation reste fixe si les équipes changent.",
-  "approvals.author.help.department_head": "Utilisez le service du demandeur ou un service fixe. Son responsable actuel examine la demande.",
-  "approvals.author.help.department_heads": "Choisissez au moins deux services. La sélection d’un service parent n’inclut pas ses sous-services.",
-  "approvals.author.help.branch": "Vérification de haut en bas. Seul le premier chemin correspondant s’exécute. Les autres demandes suivent le chemin Sinon.",
-  "approvals.author.help.organization_head": "Utilisez le responsable métier désigné. Un réviseur admissible est requis même si le recours est activé.",
+  "approvals.author.help.manager":
+    "Envoyer uniquement au responsable désigné. Le niveau 1 vise le responsable direct, le niveau 2 le saute.",
+  "approvals.author.help.manager_chain":
+    "Chaque responsable examine la demande à tour de rôle jusqu’à la condition d’arrêt.",
+  "approvals.author.help.users":
+    "Choisissez des membres nommément. Leur affectation reste fixe si les équipes changent.",
+  "approvals.author.help.department_head":
+    "Utilisez le service du demandeur ou un service fixe. Son responsable actuel examine la demande.",
+  "approvals.author.help.department_heads":
+    "Choisissez au moins deux services. La sélection d’un service parent n’inclut pas ses sous-services.",
+  "approvals.author.help.branch":
+    "Vérification de haut en bas. Seul le premier chemin correspondant s’exécute. Les autres demandes suivent le chemin Sinon.",
+  "approvals.author.help.organization_head":
+    "Utilisez le responsable métier désigné. Un réviseur admissible est requis même si le recours est activé.",
   "approvals.author.help.group": "Utiliser les membres actifs du groupe lors de l’envoi.",
   "approvals.author.help.role": "Rechercher les personnes ayant le rôle choisi lors de l’envoi.",
   "approvals.author.help.template_admins": "Envoyer aux administrateurs de ce modèle.",
@@ -109,24 +125,32 @@ export default {
   "approvals.author.headStop": "Arrêter au chef de service",
   "approvals.author.depth": "Profondeur cible (racine à 0)",
   "approvals.author.levels": "Deux niveaux désignent le responsable direct puis son supérieur.",
-  "approvals.author.until_title_or_role": "Arrêter au premier responsable répondant à un critère de poste, de rôle ou de direction sélectionné.",
-  "approvals.author.until_department_level": "Remonter l’arborescence des services vers la racine, niveau cible inclus.",
-  "approvals.author.until_approval_limit": "Continuer jusqu’à ce que le plafond délégué couvre le montant. Vérifiez les devises avant publication.",
+  "approvals.author.until_title_or_role":
+    "Arrêter au premier responsable répondant à un critère de poste, de rôle ou de direction sélectionné.",
+  "approvals.author.until_department_level":
+    "Remonter l’arborescence des services vers la racine, niveau cible inclus.",
+  "approvals.author.until_approval_limit":
+    "Continuer jusqu’à ce que le plafond délégué couvre le montant. Vérifiez les devises avant publication.",
   "approvals.author.basis": "Montant de {field} · {currency}",
-  "approvals.author.exceptions": "Nul ne peut approuver sa propre demande. Un conflit de rôles peut bloquer un réviseur. Les rappels ne décident jamais. Le remplacement dépend des dates et du périmètre de délégation.",
+  "approvals.author.exceptions":
+    "Nul ne peut approuver sa propre demande. Un conflit de rôles peut bloquer un réviseur. Les rappels ne décident jamais. Le remplacement dépend des dates et du périmètre de délégation.",
   "approvals.author.addCondition": "Ajouter une condition",
   "approvals.author.assistant": "Rédiger avec l’assistant",
   "approvals.author.goal": "Décrivez les ajouts ou modifications",
-  "approvals.author.prompt": "Par exemple, ajoutez une vérification juridique après celle du responsable en cas de partage externe.",
-  "approvals.author.notice": "Le modèle IA configuré reçoit vos consignes, le nom du modèle, les libellés et les règles de révision. Vérifiez ses suggestions avant de les appliquer.",
+  "approvals.author.prompt":
+    "Par exemple, ajoutez une vérification juridique après celle du responsable en cas de partage externe.",
+  "approvals.author.notice":
+    "Le modèle IA configuré reçoit vos consignes, le nom du modèle, les libellés et les règles de révision. Vérifiez ses suggestions avant de les appliquer.",
   "approvals.author.generate": "Suggérer des modifications",
   "approvals.author.apply": "Appliquer au brouillon",
   "approvals.author.simulation": "Simuler",
   "approvals.author.review": "Examiner les modifications",
   "approvals.author.publish": "Confirmer la publication",
-  "approvals.author.version": "Version actuelle {version, number}. Seules les nouvelles demandes utiliseront cette modification.",
+  "approvals.author.version":
+    "Version actuelle {version, number}. Seules les nouvelles demandes utiliseront cette modification.",
   "approvals.author.unpublished": "La première version publiée sera créée. Aucune demande ne sera envoyée.",
-  "approvals.author.testHelp": "Utilise les données et délégataires actuels de l’organisation. Aucune demande, tâche ou notification ne sera créée.",
+  "approvals.author.testHelp":
+    "Utilise les données et délégataires actuels de l’organisation. Aucune demande, tâche ou notification ne sera créée.",
   "approvals.author.run": "Lancer la simulation",
   "approvals.author.me": "Me désigner comme demandeur",
   "approvals.author.as": "Demandeur type",
@@ -144,7 +168,8 @@ export default {
   "approvals.author.group": "Combiner les conditions",
   "approvals.author.undoPlan": "Annuler les modifications de l’assistant",
   "approvals.author.cc": "Mettre les membres en copie",
-  "approvals.author.ccHelp": "Ces membres pourront lire les demandes envoyées. Vérifiez les accès avant de les ajouter.",
+  "approvals.author.ccHelp":
+    "Ces membres pourront lire les demandes envoyées. Vérifiez les accès avant de les ajouter.",
   "approvals.page.previous": "Précédent",
   "approvals.page.next": "Suivant",
   "approvals.page.number": "Page {page, number}",
@@ -172,7 +197,8 @@ export default {
   "approvals.report.stageHint": "Étapes des modèles classées par délai moyen de décision.",
   "approvals.report.drill": "Choisissez un nom pour voir les demandes auxquelles vous avez accès.",
   "approvals.report.empty": "Aucune activité ne correspond à ces filtres.",
-  "approvals.report.note": "Le taux de retard repose sur les demandes en attente et la durée moyenne sur les demandes terminées. Chaque demande renvoyée compte une fois.",
+  "approvals.report.note":
+    "Le taux de retard repose sur les demandes en attente et la durée moyenne sur les demandes terminées. Chaque demande renvoyée compte une fois.",
   "approvals.report.export": "Exporter en CSV",
   "approvals.report.save": "Enregistrer le rapport",
   "approvals.report.saved": "Rapports enregistrés",
@@ -183,7 +209,8 @@ export default {
   "approvals.report.off": "Aucune synthèse",
   "approvals.report.weekly": "Chaque semaine",
   "approvals.report.monthly": "Chaque mois",
-  "approvals.report.private": "Ce rapport n’est visible que par vous. Les synthèses utilisent vos droits actuels. Laissez les dates vides pour les 30 derniers jours glissants.",
+  "approvals.report.private":
+    "Ce rapport n’est visible que par vous. Les synthèses utilisent vos droits actuels. Laissez les dates vides pour les 30 derniers jours glissants.",
   "approvals.recordsHint": "Seules les demandes accessibles sont listées. L’analyse peut en inclure d’autres.",
   "approvals.denied": "Vous n’avez pas accès à ce rapport.",
   "approvals.grouping": "Regrouper les catégories",
@@ -193,7 +220,8 @@ export default {
   "approvals.manage": "Gestion des approbations",
   "approvals.adminRoles": "Gérer les autorisations",
   "approvals.categories": "Catégories métier",
-  "approvals.noCategories": "La gestion des catégories métier requiert un accès aux catégories de toute l’organisation.",
+  "approvals.noCategories":
+    "La gestion des catégories métier requiert un accès aux catégories de toute l’organisation.",
   "approvals.analytics": "Statistiques",
   "approvals.records": "Historique des approbations",
   "approvals.unclassified": "Sans catégorie",
@@ -211,17 +239,21 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# modèle} other {# modèles}}",
   "approvals.catalog.inactive": "Désactivé",
   "approvals.catalog.saved": "Catégories mises à jour",
-  "approvals.catalog.history": "Les demandes existantes gardent le nom affiché à l’envoi. Les anciennes demandes sans catégorie restent non classées.",
+  "approvals.catalog.history":
+    "Les demandes existantes gardent le nom affiché à l’envoi. Les anciennes demandes sans catégorie restent non classées.",
   "approvals.catalog.name": "Nom de catégorie",
   "approvals.catalog.icon": "Icône",
   "approvals.catalog.merge": "Fusionner la catégorie",
   "approvals.catalog.disable": "Désactiver",
   "approvals.catalog.enable": "Activer",
-  "approvals.catalog.inUse": "Utilisée par {count, number} modèles. Déplacez-les ou fusionnez la catégorie avant de la désactiver.",
-  "approvals.catalog.mergeHint": "Fusionnez « {name} » et ses {count, number} modèles dans une autre catégorie. Les demandes futures et rapports combinés utiliseront la destination. Cette action est irréversible.",
+  "approvals.catalog.inUse":
+    "Utilisée par {count, number} modèles. Déplacez-les ou fusionnez la catégorie avant de la désactiver.",
+  "approvals.catalog.mergeHint":
+    "Fusionnez « {name} » et ses {count, number} modèles dans une autre catégorie. Les demandes futures et rapports combinés utiliseront la destination. Cette action est irréversible.",
   "approvals.catalog.target": "Fusionner dans",
   "approvals.catalog.choose": "Choisir une catégorie",
-  "approvals.catalog.confirmDisable": "Masquer « {name} » pour les nouvelles demandes ? La catégorie restera disponible dans les rapports.",
+  "approvals.catalog.confirmDisable":
+    "Masquer « {name} » pour les nouvelles demandes ? La catégorie restera disponible dans les rapports.",
   "approvals.catalog.confirmEnable": "Rétablir « {name} » dans les modèles et Drive ?",
   "approvals.category.administration": "Administration",
   "approvals.category.project": "Projets",
@@ -245,7 +277,8 @@ export default {
   "approvals.batch.stats": "Résumé de cette liste",
   "approvals.batch.counts": "Affichées {count} · En attente {pending} · En retard {overdue} · Terminées {resolved}",
   "approvals.batch.time": "Durée moyenne · {minutes} min",
-  "approvals.decision.final": "Un refus clôt la demande. Pour autoriser une révision, choisissez Renvoyer pour modification.",
+  "approvals.decision.final":
+    "Un refus clôt la demande. Pour autoriser une révision, choisissez Renvoyer pour modification.",
   "approvals.chooser.browse": "Parcourir les modèles",
   "approvals.chooser.search": "Rechercher des modèles",
   "approvals.chooser.drafts": "Reprendre un brouillon",
@@ -270,7 +303,8 @@ export default {
   "approvals.routing.up": "Monter",
   "approvals.routing.down": "Descendre",
   "approvals.routing.test": "Tester ce circuit",
-  "approvals.routing.sample": "Entrez des exemples pour vérifier l’ordre. Les noms et exceptions sont déterminés au lancement de la demande.",
+  "approvals.routing.sample":
+    "Entrez des exemples pour vérifier l’ordre. Les noms et exceptions sont déterminés au lancement de la demande.",
   "approvals.routing.empty": "Aucune étape ne correspond à ces valeurs.",
   "approvals.routing.sequence": "Responsable puis chef de service",
   "approvals.routing.method": "Qui examine la demande ?",
@@ -304,11 +338,13 @@ export default {
   "approvals.routing.deleted": "Supprimé",
   "approvals.routing.fieldMissing": "Choisir un champ existant",
   "approvals.routing.count": "Étape {index}",
-  "approvals.routing.validation": "Vérifiez les étapes en surbrillance et complétez chaque condition avant d’enregistrer.",
+  "approvals.routing.validation":
+    "Vérifiez les étapes en surbrillance et complétez chaque condition avant d’enregistrer.",
   "approvals.cover.source": "Voir le congé approuvé",
   "approvals.progress.notes": "Détails du circuit",
   "approvals.cover.title": "Déléguer les approbations pendant le congé",
-  "approvals.cover.hint": "Après approbation, votre délégataire traite les demandes reçues pendant ces dates. Votre congé suit le circuit normal.",
+  "approvals.cover.hint":
+    "Après approbation, votre délégataire traite les demandes reçues pendant ces dates. Votre congé suit le circuit normal.",
   "approvals.cover.limit": "Limiter aux modèles sélectionnés",
   "approvals.cover.transfer": "Inclure mes approbations en attente",
   "approvals.cover.choose": "Choisissez au moins un modèle.",
@@ -319,14 +355,17 @@ export default {
   "approvals.setup.simple": "Configuration rapide",
   "approvals.setup.advanced": "Configuration avancée",
   "approvals.setup.progress": "Montrer le nombre d’étapes aux futurs réviseurs sans partager la demande",
-  "approvals.setup.preserved": "Étapes configurées ({count}). Ouvrez la configuration avancée pour modifier le circuit.",
+  "approvals.setup.preserved":
+    "Étapes configurées ({count}). Ouvrez la configuration avancée pour modifier le circuit.",
   "approvals.setup.quick": "Démarrage rapide pour petites équipes",
   "approvals.target.department_heads": "Révision interservices",
-  "approvals.setup.departments": "Sélectionnez au moins deux services. Choisissez « Tous » pour exiger l’accord de chaque chef.",
+  "approvals.setup.departments":
+    "Sélectionnez au moins deux services. Choisissez « Tous » pour exiger l’accord de chaque chef.",
   "approvals.designer.fieldSettings": "Paramètres avancés des champs",
   "approvals.materials.searchShort": "Rechercher des approbations",
   "approvals.materials.downloadFailed": "Impossible de télécharger les pièces jointes. Vérifiez l’accès et réessayez.",
-  "approvals.materials.skipped": "Seuls les fichiers accessibles et téléchargeables sont inclus. Les liens de versions restent séparés.",
+  "approvals.materials.skipped":
+    "Seuls les fichiers accessibles et téléchargeables sont inclus. Les liens de versions restent séparés.",
   "approvals.materials.packing": "Préparation du ZIP…",
   "approvals.materials.download": "Télécharger le ZIP ({count})",
   "approvals.materials.loadMore": "Charger plus",
@@ -349,7 +388,8 @@ export default {
   "approvals.materials.hiddenFile": "Fichier restreint ou indisponible",
   "approvals.materials.hiddenRequest": "Approbation restreinte ou indisponible",
   "approvals.materials.access": "Les fichiers et approbations liés conservent leurs droits d’accès.",
-  "approvals.materials.driveAccess": "L’accès aux fichiers est vérifié avant envoi. Les approbations liées gardent leurs autorisations.",
+  "approvals.materials.driveAccess":
+    "L’accès aux fichiers est vérifié avant envoi. Les approbations liées gardent leurs autorisations.",
   "approvals.designer.chooseUser": "Sélectionnez au moins un approbateur.",
   "approvals.target.users": "Personnes spécifiques",
   "approvals.detail.openReference": "Ouvrir l’approbation référencée",
@@ -369,7 +409,8 @@ export default {
   "approvals.draft.branch": "Branche conditionnelle",
   "approvals.draft.escalated": "Approbation hiérarchique",
   "approvals.new.openTemplates": "Accéder aux modèles",
-  "approvals.new.askAdmin": "Aucun modèle publié. Demandez à un administrateur d’en publier un avant de lancer une demande.",
+  "approvals.new.askAdmin":
+    "Aucun modèle publié. Demandez à un administrateur d’en publier un avant de lancer une demande.",
   "approvals.loading": "Chargement des approbations…",
   "approvals.yes": "Oui",
   "approvals.no": "Non",
@@ -521,7 +562,8 @@ export default {
   "approvals.preview.title": "Aperçu du circuit d’approbation",
   "approvals.preview.loading": "Recherche des approbateurs et des plafonds applicables…",
   "approvals.preview.total": "Total calculé par le serveur : {amount}",
-  "approvals.preview.autoPassHint": "Cet approbateur figure déjà plus haut dans le circuit. Cette étape sera validée automatiquement.",
+  "approvals.preview.autoPassHint":
+    "Cet approbateur figure déjà plus haut dans le circuit. Cette étape sera validée automatiquement.",
   "approvals.preview.copyToList": "En copie",
   "approvals.detail.requester": "Demande soumise par {name}",
   "approvals.detail.template": "Modèle : {name}",
@@ -551,7 +593,8 @@ export default {
   "approvals.secretary.checks": "Vérification des règles",
   "approvals.secretary.useComment": "Utiliser comme commentaire",
   "approvals.templates.heading": "Modèles d’approbation",
-  "approvals.templates.subtitle": "Choisissez un modèle à une étape ou personnalisez le formulaire et les étapes d’approbation.",
+  "approvals.templates.subtitle":
+    "Choisissez un modèle à une étape ou personnalisez le formulaire et les étapes d’approbation.",
   "approvals.templates.create": "Nouveau modèle",
   "approvals.templates.yourTemplates": "Modèles de l’organisation et des services",
   "approvals.templates.empty": "Aucun modèle d’approbation créé. Choisissez un modèle ci-dessous ou partez de zéro.",
@@ -561,7 +604,8 @@ export default {
   "approvals.templates.savedNotice": "Brouillon du modèle enregistré.",
   "approvals.templates.publishedNotice": "Version du modèle publiée.",
   "approvals.templates.archivedNotice": "Modèle archivé.",
-  "approvals.templates.syncedNotice": "Enregistrements en lecture seule synchronisés avec la table intelligente de rapports : {count}.",
+  "approvals.templates.syncedNotice":
+    "Enregistrements en lecture seule synchronisés avec la table intelligente de rapports : {count}.",
   "approvals.designer.nav.basics": "Détails",
   "approvals.designer.nav.fields": "Champs",
   "approvals.designer.nav.chain": "Circuit d’approbation",
@@ -612,7 +656,8 @@ export default {
   "approvals.designer.condValue": "Seuil",
   "approvals.designer.specialCasesHeading": "Cas particuliers et règles SLA",
   "approvals.designer.reportingHeading": "Tableau intelligent de rapports en lecture seule (facultatif)",
-  "approvals.designer.reportingHelp": "Les données d’approbation restent dans un espace dédié avec un accès strict à chaque enregistrement. Pour les tableaux de bord, vous pouvez synchroniser une copie du résumé en lecture seule avec un tableau intelligent Base appartenant à un administrateur.",
+  "approvals.designer.reportingHelp":
+    "Les données d’approbation restent dans un espace dédié avec un accès strict à chaque enregistrement. Pour les tableaux de bord, vous pouvez synchroniser une copie du résumé en lecture seule avec un tableau intelligent Base appartenant à un administrateur.",
   "approvals.designer.reportingFileId": "ID du fichier du tableau intelligent Base",
   "approvals.designer.reportingTableId": "ID du tableau (facultatif)",
   "approvals.designer.syncNow": "Synchroniser les rapports maintenant",
@@ -644,7 +689,8 @@ export default {
   "approvals.delegation.title": "Délégations d’approbation",
   "approvals.delegation.awayTab": "Délégué en cas d’absence",
   "approvals.delegation.agentTab": "Agent personnel (AX1)",
-  "approvals.delegation.awayHelp": "Transmettez à un collègue les demandes reçues pendant votre absence. Ses décisions seront consignées comme prises en votre nom.",
+  "approvals.delegation.awayHelp":
+    "Transmettez à un collègue les demandes reçues pendant votre absence. Ses décisions seront consignées comme prises en votre nom.",
   "approvals.delegation.delegatePerson": "Délégué",
   "approvals.delegation.delegatePlaceholder": "Rechercher un collègue pour vous représenter…",
   "approvals.delegation.startDate": "Date de début",
@@ -654,7 +700,8 @@ export default {
   "approvals.delegation.clear": "Supprimer le délégué",
   "approvals.delegation.saved": "Délégué en cas d’absence enregistré.",
   "approvals.delegation.cleared": "Délégué en cas d’absence supprimé.",
-  "approvals.delegation.agentHelp": "Par défaut, les agents IA ne peuvent ni approuver ni refuser. N’accordez ici une délégation explicite par modèle que si votre Workspace Agent personnel doit statuer sur des demandes précises à faible risque.",
+  "approvals.delegation.agentHelp":
+    "Par défaut, les agents IA ne peuvent ni approuver ni refuser. N’accordez ici une délégation explicite par modèle que si votre Workspace Agent personnel doit statuer sur des demandes précises à faible risque.",
   "approvals.delegation.allowApprove": "Autoriser l’approbation",
   "approvals.delegation.allowDecline": "Autoriser le refus",
   "approvals.delegation.maxAmount": "Montant plafond",
@@ -667,5 +714,6 @@ export default {
   "approvals.aiDisclosure.badge": "Généré par IA",
   "approvals.app.approvals.name": "Approbations",
   "approvals.app.approvals.launcher": "Centre d’approbation",
-  "approvals.app.approvals.description": "Examinez et suivez les demandes d’approbation, configurez les modèles, les circuits conditionnels et les chaînes de délégation de pouvoirs (DoA)."
+  "approvals.app.approvals.description":
+    "Examinez et suivez les demandes d’approbation, configurez les modèles, les circuits conditionnels et les chaînes de délégation de pouvoirs (DoA).",
 };

@@ -1,18 +1,29 @@
 import type { PendingChangesRepository, ReviewReference } from "@open-workspace/server-core/pending-changes";
 import {
-  directSecretaryEditColumns, directSecretaryEditFromRow, directSecretaryEditValues,
-  pendingChangeColumns, pendingChangeFromRow, pendingChangeValues,
-  promptInjectionFlagColumns, promptInjectionFlagFromRow, promptInjectionFlagValues,
+  directSecretaryEditColumns,
+  directSecretaryEditFromRow,
+  directSecretaryEditValues,
+  pendingChangeColumns,
+  pendingChangeFromRow,
+  pendingChangeValues,
+  promptInjectionFlagColumns,
+  promptInjectionFlagFromRow,
+  promptInjectionFlagValues,
   reviewReferenceColumns,
-  type DirectSecretaryEditRow, type PendingChangeRow, type PromptInjectionFlagRow,
 } from "../schema/pending-changes.ts";
-import { repositoryOf, type SqliteDatabase } from "./database.ts";
+import type { DirectSecretaryEditRow, PendingChangeRow, PromptInjectionFlagRow } from "../schema/pending-changes.ts";
+import { repositoryOf } from "./database.ts";
+import type { SqliteDatabase } from "./database.ts";
 
 export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRepository {
   const sql = (text: string) => database.prepare(text);
   const getPending = sql("SELECT * FROM pending_changes WHERE workspace_id = ? AND id = ?");
-  const getByWorktree = sql("SELECT * FROM pending_changes WHERE workspace_id = ? AND worktree_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1");
-  const getByRequest = sql("SELECT * FROM pending_changes WHERE workspace_id = ? AND request_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1");
+  const getByWorktree = sql(
+    "SELECT * FROM pending_changes WHERE workspace_id = ? AND worktree_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1",
+  );
+  const getByRequest = sql(
+    "SELECT * FROM pending_changes WHERE workspace_id = ? AND request_id = ? ORDER BY updated_at DESC, id DESC LIMIT 1",
+  );
   const upsertPending = sql(`INSERT INTO pending_changes (${pendingChangeColumns.join(", ")})
     VALUES (${pendingChangeColumns.map(() => "?").join(", ")})
     ON CONFLICT (workspace_id, id) DO UPDATE SET
@@ -50,7 +61,9 @@ export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRe
       updated_at = excluded.updated_at`);
 
   const getFlag = sql("SELECT * FROM prompt_injection_flags WHERE workspace_id = ? AND id = ?");
-  const getFlagBySource = sql("SELECT * FROM prompt_injection_flags WHERE workspace_id = ? AND source_kind = ? AND source_id = ? ORDER BY flagged_at DESC, id DESC LIMIT 1");
+  const getFlagBySource = sql(
+    "SELECT * FROM prompt_injection_flags WHERE workspace_id = ? AND source_kind = ? AND source_id = ? ORDER BY flagged_at DESC, id DESC LIMIT 1",
+  );
   const upsertFlag = sql(`INSERT INTO prompt_injection_flags (${promptInjectionFlagColumns.join(", ")})
     VALUES (${promptInjectionFlagColumns.map(() => "?").join(", ")})
     ON CONFLICT (workspace_id, id) DO UPDATE SET
@@ -68,20 +81,34 @@ export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRe
   const insertDirectEdit = sql(`INSERT INTO office_direct_secretary_edits (${directSecretaryEditColumns.join(", ")})
     VALUES (${directSecretaryEditColumns.map(() => "?").join(", ")})
     ON CONFLICT (workspace_id, id) DO UPDATE SET undone_at = excluded.undone_at`);
-  const markDirectUndone = sql("UPDATE office_direct_secretary_edits SET undone_at = ? WHERE workspace_id = ? AND id = ? AND undone_at IS NULL");
+  const markDirectUndone = sql(
+    "UPDATE office_direct_secretary_edits SET undone_at = ? WHERE workspace_id = ? AND id = ? AND undone_at IS NULL",
+  );
 
   return repositoryOf<PendingChangesRepository>(database, {
     reviewReferences: (workspace, owner, projectId) =>
       sql(`SELECT ${reviewReferenceColumns} FROM copilot_review_references
-        WHERE workspace_id = ? AND owner_user_id = ?${projectId ? " AND project_id = ?" : ""} ORDER BY id`)
-        .all(workspace, owner, ...(projectId ? [projectId] : [])) as unknown as ReviewReference[],
+        WHERE workspace_id = ? AND owner_user_id = ?${projectId ? " AND project_id = ?" : ""} ORDER BY id`).all(
+        workspace,
+        owner,
+        ...(projectId ? [projectId] : []),
+      ) as unknown as ReviewReference[],
     addReviewReference: (workspace, owner, ref) =>
       sql(`INSERT INTO copilot_review_references (workspace_id, owner_user_id, id, project_id, document_binding, source_binding)
-        VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
-        .run(workspace, owner, ref.id, ref.projectId, ref.documentBinding, ref.sourceBinding).changes > 0,
+        VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`).run(
+        workspace,
+        owner,
+        ref.id,
+        ref.projectId,
+        ref.documentBinding,
+        ref.sourceBinding,
+      ).changes > 0,
     removeReviewReference: (workspace, owner, id) =>
-      sql("DELETE FROM copilot_review_references WHERE workspace_id = ? AND owner_user_id = ? AND id = ?")
-        .run(workspace, owner, id).changes > 0,
+      sql("DELETE FROM copilot_review_references WHERE workspace_id = ? AND owner_user_id = ? AND id = ?").run(
+        workspace,
+        owner,
+        id,
+      ).changes > 0,
     getPendingChange: (workspaceId, id) => {
       const row = getPending.get(workspaceId, id) as PendingChangeRow | undefined;
       return row && pendingChangeFromRow(row);
@@ -98,16 +125,27 @@ export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRe
       // Exclude retired project reviews before the limit so they cannot hide active requests.
       const clauses = ["workspace_id = ?", "target_kind <> 'projects.decision'"];
       const params: unknown[] = [workspaceId];
-      if (filter.ownerUserId) { clauses.push("owner_user_id = ?"); params.push(filter.ownerUserId); }
+      if (filter.ownerUserId) {
+        clauses.push("owner_user_id = ?");
+        params.push(filter.ownerUserId);
+      }
       if (filter.statuses && filter.statuses.length > 0) {
         clauses.push(`status IN (${filter.statuses.map(() => "?").join(", ")})`);
         params.push(...filter.statuses);
       }
-      if (filter.targetKind) { clauses.push("target_kind = ?"); params.push(filter.targetKind); }
-      if (filter.targetId) { clauses.push("target_id = ?"); params.push(filter.targetId); }
+      if (filter.targetKind) {
+        clauses.push("target_kind = ?");
+        params.push(filter.targetKind);
+      }
+      if (filter.targetId) {
+        clauses.push("target_id = ?");
+        params.push(filter.targetId);
+      }
       const limit = Math.max(1, Math.min(500, filter.limit ?? 100));
       params.push(limit);
-      const rows = sql(`SELECT * FROM pending_changes WHERE ${clauses.join(" AND ")} ORDER BY updated_at DESC, id DESC LIMIT ?`).all(...params) as PendingChangeRow[];
+      const rows = sql(
+        `SELECT * FROM pending_changes WHERE ${clauses.join(" AND ")} ORDER BY updated_at DESC, id DESC LIMIT ?`,
+      ).all(...params) as PendingChangeRow[];
       return rows.map(pendingChangeFromRow);
     },
     savePendingChange: (record) => {
@@ -124,11 +162,17 @@ export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRe
     },
     listInjectionFlags: (workspaceId, status) => {
       if (status) {
-        return (sql("SELECT * FROM prompt_injection_flags WHERE workspace_id = ? AND status = ? ORDER BY flagged_at DESC, id DESC")
-          .all(workspaceId, status) as PromptInjectionFlagRow[]).map(promptInjectionFlagFromRow);
+        return (
+          sql(
+            "SELECT * FROM prompt_injection_flags WHERE workspace_id = ? AND status = ? ORDER BY flagged_at DESC, id DESC",
+          ).all(workspaceId, status) as PromptInjectionFlagRow[]
+        ).map(promptInjectionFlagFromRow);
       }
-      return (sql("SELECT * FROM prompt_injection_flags WHERE workspace_id = ? ORDER BY flagged_at DESC, id DESC")
-        .all(workspaceId) as PromptInjectionFlagRow[]).map(promptInjectionFlagFromRow);
+      return (
+        sql("SELECT * FROM prompt_injection_flags WHERE workspace_id = ? ORDER BY flagged_at DESC, id DESC").all(
+          workspaceId,
+        ) as PromptInjectionFlagRow[]
+      ).map(promptInjectionFlagFromRow);
     },
     saveInjectionFlag: (record) => {
       upsertFlag.run(...promptInjectionFlagValues(record));
@@ -141,15 +185,22 @@ export function sqlitePendingChanges(database: SqliteDatabase): PendingChangesRe
     listDirectSecretaryEdits: (workspaceId, userId, options = {}) => {
       const clauses = ["workspace_id = ?", "user_id = ?"];
       const params: unknown[] = [workspaceId, userId];
-      if (options.fileId) { clauses.push("file_id = ?"); params.push(options.fileId); }
+      if (options.fileId) {
+        clauses.push("file_id = ?");
+        params.push(options.fileId);
+      }
       const limit = Math.max(1, Math.min(200, options.limit ?? 50));
       params.push(limit);
-      return (sql(`SELECT * FROM office_direct_secretary_edits WHERE ${clauses.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`)
-        .all(...params) as DirectSecretaryEditRow[]).map(directSecretaryEditFromRow);
+      return (
+        sql(
+          `SELECT * FROM office_direct_secretary_edits WHERE ${clauses.join(" AND ")} ORDER BY created_at DESC, id DESC LIMIT ?`,
+        ).all(...params) as DirectSecretaryEditRow[]
+      ).map(directSecretaryEditFromRow);
     },
     saveDirectSecretaryEdit: (record) => {
       insertDirectEdit.run(...directSecretaryEditValues(record));
     },
-    markDirectSecretaryEditUndone: (workspaceId, id, undoneAt) => markDirectUndone.run(undoneAt, workspaceId, id).changes > 0,
+    markDirectSecretaryEditUndone: (workspaceId, id, undoneAt) =>
+      markDirectUndone.run(undoneAt, workspaceId, id).changes > 0,
   });
 }

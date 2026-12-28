@@ -23,17 +23,24 @@ test("a stalled Matrix send reports provider unavailability and a caller can sti
   await once(server, "listening");
   context.after(() => {
     server.closeAllConnections();
-    return new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+    return new Promise<void>((resolve, reject) => server.close((error) => (error ? reject(error) : resolve())));
   });
   const address = server.address();
   assert.ok(address && typeof address === "object");
   const provider = matrixProvider(async () => ({
-    url: `http://127.0.0.1:${address.port}`, jwtKey: "deadline-test", issuer: "workspace", audience: "chat",
+    url: `http://127.0.0.1:${address.port}`,
+    jwtKey: "deadline-test",
+    issuer: "workspace",
+    audience: "chat",
   }));
   context.after(() => provider.close());
   const message = { id: "once", text: "Hello", mentions: [], everyone: false, files: [] };
-  await assert.rejects(provider.send("default", "!room:chat.test", "sender", message, message.id),
-    error => isWorkspaceError(error) && error.code === "unavailable");
-  await assert.rejects(provider.sync("default", "previous", 10_000, stop.signal),
-    error => error instanceof Error && error.name === "AbortError");
+  await assert.rejects(
+    provider.send("default", "!room:chat.test", "sender", message, message.id),
+    (error) => isWorkspaceError(error) && error.code === "unavailable",
+  );
+  await assert.rejects(
+    provider.sync("default", "previous", 10_000, stop.signal),
+    (error) => error instanceof Error && error.name === "AbortError",
+  );
 });

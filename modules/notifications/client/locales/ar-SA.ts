@@ -13,7 +13,8 @@ export default {
   "notifications.admin.alertAcked": "تم تأكيد الاطلاع على تنبيه حد P0.",
   "notifications.admin.capAlertsEmpty": "لم تُسجّل تنبيهات بتجاوز حد P0.",
   "notifications.admin.capAlertsHeading": "تنبيهات تجاوز حد P0",
-  "notifications.admin.capAlertsLead": "يصدر التنبيه كلما تلقّى شخص عناصر P0 تتجاوز الحد اليومي، ليتمكن المشرفون من تشديد معايير P0.",
+  "notifications.admin.capAlertsLead":
+    "يصدر التنبيه كلما تلقّى شخص عناصر P0 تتجاوز الحد اليومي، ليتمكن المشرفون من تشديد معايير P0.",
   "notifications.admin.cardCollapseSeconds": "مهلة طيّ البطاقات التلقائية بالثواني (5–300)",
   "notifications.admin.cardsEnabled": "عرض البطاقات أسفل يسار الصفحة",
   "notifications.admin.cardsNote": "عند الإيقاف لن يرى أحد البطاقات. ستبقى كل الإشعارات في الجرس وعلى الهواتف.",
@@ -41,10 +42,12 @@ export default {
   "notifications.admin.mentionDelayNote": "المهلة التلقائية للتراجع عن الإرسال في Gmail هي 5 ثوانٍ والحد الأقصى 30 ثانية.",
   "notifications.admin.mentionDelaySeconds": "تأخير إشعار الإشارة بالثواني (0–{most}، 0 للإرسال الفوري)",
   "notifications.admin.mentionsHeading": "الإشارات والبطاقات",
-  "notifications.admin.mentionsLead": "يُؤجَّل إشعار الشخص بالإشارة إليه ليتمكن صاحب الإشارة من التراجع عنها. بعد ذلك تظهر في الجرس وعلى بطاقة إذا كانت البطاقات مفعّلة.",
+  "notifications.admin.mentionsLead":
+    "يُؤجَّل إشعار الشخص بالإشارة إليه ليتمكن صاحب الإشارة من التراجع عنها. بعد ذلك تظهر في الجرس وعلى بطاقة إذا كانت البطاقات مفعّلة.",
   "notifications.admin.metricsEmpty": "لم تُسجّل بعد مقاييس مجمّعة للتنبيهات.",
   "notifications.admin.metricsHeading": "مقاييس التنبيهات المجمّعة",
-  "notifications.admin.metricsLead": "أرقام مجمّعة فقط حسب القسم والنوع لآخر 30 يومًا. تُحجب دائمًا المجموعات الأصغر من الحد الأدنى ({min}).",
+  "notifications.admin.metricsLead":
+    "أرقام مجمّعة فقط حسب القسم والنوع لآخر 30 يومًا. تُحجب دائمًا المجموعات الأصغر من الحد الأدنى ({min}).",
   "notifications.admin.notifications.push.name": "إشعارات الهاتف الفورية",
   "notifications.admin.notifications.settings.name": "الإشعارات",
   "notifications.admin.orgUnassigned": "المؤسسة بأكملها",
@@ -54,13 +57,15 @@ export default {
   "notifications.admin.p0DailyCap": "الحد اليومي لمقاطعات P0 ‏(1–50)",
   "notifications.admin.p0EscalationMinutes": "فاصل تصعيد P0 بالدقائق (1–240)",
   "notifications.admin.policyHeading": "سياسة التنبيهات",
-  "notifications.admin.policyLead": "اضبط الحدود اليومية لمقاطعات P0 ووقت التصعيد والإعدادات التلقائية لطيّ البطاقات. يمكنك تخصيص الأولوية لكل نوع.",
+  "notifications.admin.policyLead":
+    "اضبط الحدود اليومية لمقاطعات P0 ووقت التصعيد والإعدادات التلقائية لطيّ البطاقات. يمكنك تخصيص الأولوية لكل نوع.",
   "notifications.admin.policySaved": "تم حفظ سياسة التنبيهات.",
   "notifications.admin.retry": "إعادة المحاولة",
   "notifications.admin.runSweep": "تشغيل فحص التصعيد",
   "notifications.admin.save": "حفظ",
   "notifications.admin.suppressedCohort": "أقل من {count} أشخاص",
-  "notifications.admin.sweepDone": "انتهى الفحص. أُعيد الإرسال: {repushed}، صُعّد: {escalated}، أُعيد التنشيط: {woken}، انتهت الصلاحية: {expired}.",
+  "notifications.admin.sweepDone":
+    "انتهى الفحص. أُعيد الإرسال: {repushed}، صُعّد: {escalated}، أُعيد التنشيط: {woken}، انتهت الصلاحية: {expired}.",
   "notifications.admin.tabs.alerts": "تنبيهات الحدود",
   "notifications.admin.tabs.alertsHelp": "راجع الحدود اليومية التي بلغها الأعضاء ثم أكّد الاطلاع على التنبيهات.",
   "notifications.admin.tabs.attention": "الأولوية",
@@ -70,7 +75,8 @@ export default {
   "notifications.admin.tabs.metrics": "المقاييس",
   "notifications.admin.tabs.metricsHelp": "اطّلع على كيفية تعامل المؤسسة مع الإشعارات وسرعة استجابة الأشخاص.",
   "notifications.admin.tabs.push": "إشعارات الهاتف الفورية",
-  "notifications.admin.tabs.pushHelp": "تتطلب الإشعارات الفورية تطبيقًا مثبّتًا وجهازًا مسجّلًا. اضبط فقط خدمات التسليم التي تستخدمها تطبيقاتك.",
+  "notifications.admin.tabs.pushHelp":
+    "تتطلب الإشعارات الفورية تطبيقًا مثبّتًا وجهازًا مسجّلًا. اضبط فقط خدمات التسليم التي تستخدمها تطبيقاتك.",
   "notifications.admin.title": "الإشعارات والتنبيهات",
   "notifications.admin.unacknowledged": "لم يتم الإقرار",
   "notifications.admin.useDefault": "الإعداد التلقائي للوحدة",
@@ -91,11 +97,13 @@ export default {
   "notifications.attention.addDigestTimeLabel": "إضافة وقت للملخص",
   "notifications.attention.allKinds": "كل الأنواع",
   "notifications.attention.allowP0OutsideHours": "السماح بمقاطعات P0 خارج ساعات العمل",
-  "notifications.attention.allowP0OutsideHoursHint": "متوقف تلقائيًا. فعّله للسماح لعناصر P0 العاجلة بمقاطعتك خارج ساعات العمل المحددة في التقويم.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "متوقف تلقائيًا. فعّله للسماح لعناصر P0 العاجلة بمقاطعتك خارج ساعات العمل المحددة في التقويم.",
   "notifications.attention.buildDigest": "إنشاء ملخص",
   "notifications.attention.cannotUndo": "لا يمكن التراجع بعد التأكيد.",
   "notifications.attention.cardCollapseSeconds": "مهلة طيّ البطاقات تلقائيًا (بالثواني)",
-  "notifications.attention.cardCollapseSecondsHint": "تُطوى بطاقات P1/P2 التي لم تتفاعل معها داخل الجرس بعد المدة المحددة (5–300 ثانية). لا تُطوى بطاقات P0 تلقائيًا أبدًا.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "تُطوى بطاقات P1/P2 التي لم تتفاعل معها داخل الجرس بعد المدة المحددة (5–300 ثانية). لا تُطوى بطاقات P0 تلقائيًا أبدًا.",
   "notifications.attention.contentTriggered": "ناتج عن المحتوى",
   "notifications.attention.delegateClear": "إزالة المفوّض",
   "notifications.attention.delegateCurrent": "المفوّض الحالي: {name}",
@@ -104,7 +112,8 @@ export default {
   "notifications.attention.delegatePickerLabel": "اختيار مفوّض التنبيهات",
   "notifications.attention.delegatePlaceholder": "البحث عن زميل…",
   "notifications.attention.desktopKinds": "أنواع إضافية لإشعارات سطح المكتب",
-  "notifications.attention.desktopKindsHint": "تظهر إشعارات عناصر P0 على سطح المكتب تلقائيًا. اختر الأنواع الإضافية التي تريد عرضها هناك.",
+  "notifications.attention.desktopKindsHint":
+    "تظهر إشعارات عناصر P0 على سطح المكتب تلقائيًا. اختر الأنواع الإضافية التي تريد عرضها هناك.",
   "notifications.attention.digestCreated": "تم إنشاء الملخص. عدد العناصر: {count}.",
   "notifications.attention.digestEmpty": "لا توجد عناصر إعلامية أو مطوية بانتظار التلخيص.",
   "notifications.attention.digestMail": "إرسال الملخص بالبريد الإلكتروني",
@@ -167,29 +176,40 @@ export default {
   "notifications.channel.oppo": "OPPO",
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
-  "notifications.desk.day.allQuiet": "{count, plural, zero {لم يُضَف شيء إلى القائمة} one {الإشعار الوحيد أُضيف إلى القائمة فقط} two {الإشعاران أُضيفا إلى القائمة فقط} few {الإشعارات الـ# أُضيفت إلى القائمة فقط} many {الإشعارات الـ# أُضيفت إلى القائمة فقط} other {الإشعارات الـ# أُضيفت إلى القائمة فقط}}",
-  "notifications.desk.day.app": "{app}: {count, plural, zero {# قاطعك} one {واحد قاطعك} two {اثنان قاطعاك} few {# قاطعتك} many {# قاطعك} other {# قاطعك}}، {quiet, plural, zero {# في القائمة فقط} one {واحد في القائمة فقط} two {اثنان في القائمة فقط} few {# في القائمة فقط} many {# في القائمة فقط} other {# في القائمة فقط}}. فتح إشعارات التطبيق",
-  "notifications.desk.day.chart": "اليوم حسب الساعة: {total, plural, zero {# إشعار} one {إشعار واحد} two {إشعاران} few {# إشعارات} many {# إشعارًا} other {# إشعار}}، {count, plural, zero {# قاطعك} one {واحد قاطعك} two {اثنان قاطعاك} few {# قاطعتك} many {# قاطعك} other {# قاطعك}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, zero {# قاطعك} one {واحد قاطعك} two {اثنان قاطعاك} few {# قاطعتك} many {# قاطعك} other {# قاطعك}}، {quiet, plural, zero {# في القائمة فقط} one {واحد في القائمة فقط} two {اثنان في القائمة فقط} few {# في القائمة فقط} many {# في القائمة فقط} other {# في القائمة فقط}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {لم يقاطعك شيء اليوم} zero {لم يقاطعك شيء اليوم} one {قاطعك مرة واحدة} two {قاطعك مرتين} few {قاطعك # مرات} many {قاطعك # مرة} other {قاطعك # مرة}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, zero {لم يُضَف شيء إلى القائمة} one {الإشعار الوحيد أُضيف إلى القائمة فقط} two {الإشعاران أُضيفا إلى القائمة فقط} few {الإشعارات الـ# أُضيفت إلى القائمة فقط} many {الإشعارات الـ# أُضيفت إلى القائمة فقط} other {الإشعارات الـ# أُضيفت إلى القائمة فقط}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, zero {# قاطعك} one {واحد قاطعك} two {اثنان قاطعاك} few {# قاطعتك} many {# قاطعك} other {# قاطعك}}، {quiet, plural, zero {# في القائمة فقط} one {واحد في القائمة فقط} two {اثنان في القائمة فقط} few {# في القائمة فقط} many {# في القائمة فقط} other {# في القائمة فقط}}. فتح إشعارات التطبيق",
+  "notifications.desk.day.chart":
+    "اليوم حسب الساعة: {total, plural, zero {# إشعار} one {إشعار واحد} two {إشعاران} few {# إشعارات} many {# إشعارًا} other {# إشعار}}، {count, plural, zero {# قاطعك} one {واحد قاطعك} two {اثنان قاطعاك} few {# قاطعتك} many {# قاطعك} other {# قاطعك}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, zero {# قاطعك} one {واحد قاطعك} two {اثنان قاطعاك} few {# قاطعتك} many {# قاطعك} other {# قاطعك}}، {quiet, plural, zero {# في القائمة فقط} one {واحد في القائمة فقط} two {اثنان في القائمة فقط} few {# في القائمة فقط} many {# في القائمة فقط} other {# في القائمة فقط}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {لم يقاطعك شيء اليوم} zero {لم يقاطعك شيء اليوم} one {قاطعك مرة واحدة} two {قاطعك مرتين} few {قاطعك # مرات} many {قاطعك # مرة} other {قاطعك # مرة}}",
   "notifications.desk.day.listOnly": "القائمة فقط",
   "notifications.desk.day.loud": "قاطعك",
   "notifications.desk.day.means": "ظهر كبطاقة أو أُرسل إلى هاتفك",
   "notifications.desk.day.noneQuiet": "كل ما وصل قاطعك",
-  "notifications.desk.day.quiet": "{count, plural, zero {# إشعار آخر أُضيف إلى القائمة فقط} one {إشعار آخر أُضيف إلى القائمة فقط} two {إشعاران آخران أُضيفا إلى القائمة فقط} few {# إشعارات أخرى أُضيفت إلى القائمة فقط} many {# إشعارًا آخر أُضيف إلى القائمة فقط} other {# إشعار آخر أُضيف إلى القائمة فقط}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, zero {# إشعار آخر أُضيف إلى القائمة فقط} one {إشعار آخر أُضيف إلى القائمة فقط} two {إشعاران آخران أُضيفا إلى القائمة فقط} few {# إشعارات أخرى أُضيفت إلى القائمة فقط} many {# إشعارًا آخر أُضيف إلى القائمة فقط} other {# إشعار آخر أُضيف إلى القائمة فقط}}",
   "notifications.desk.day.requests": "الطلبات",
   "notifications.desk.day.silence": "الإرسال إلى القائمة فقط",
   "notifications.desk.day.silenced": "أصبح «{kind}» يُضاف إلى القائمة فقط",
-  "notifications.desk.day.suggest": "قاطعك «{kind}» {count, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}، وتجاهلت {ignored} منها",
-  "notifications.desk.day.suggestAll": "قاطعك «{kind}» {count, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}، وتجاهلتها كلها",
-  "notifications.desk.day.times": "{count, plural, zero {مقاطعة} one {مقاطعة} two {مقاطعتان} few {مقاطعات} many {مقاطعة} other {مقاطعة}}",
-  "notifications.desk.day.total": "{count, plural, zero {# إشعار} one {إشعار واحد} two {إشعاران} few {# إشعارات} many {# إشعارًا} other {# إشعار}} اليوم",
+  "notifications.desk.day.suggest":
+    "قاطعك «{kind}» {count, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}، وتجاهلت {ignored} منها",
+  "notifications.desk.day.suggestAll":
+    "قاطعك «{kind}» {count, plural, zero {# مرة} one {مرة واحدة} two {مرتين} few {# مرات} many {# مرة} other {# مرة}}، وتجاهلتها كلها",
+  "notifications.desk.day.times":
+    "{count, plural, zero {مقاطعة} one {مقاطعة} two {مقاطعتان} few {مقاطعات} many {مقاطعة} other {مقاطعة}}",
+  "notifications.desk.day.total":
+    "{count, plural, zero {# إشعار} one {إشعار واحد} two {إشعاران} few {# إشعارات} many {# إشعارًا} other {# إشعار}} اليوم",
   "notifications.desk.decided": "{action}: {title}",
   "notifications.desk.due": "قبل {when}",
   "notifications.desk.first": "ابتّ في هذا أولاً: {title}",
   "notifications.desk.inDay": "غدًا في مثل هذا الوقت",
   "notifications.desk.inHour": "بعد ساعة",
-  "notifications.desk.more": "{count, plural, zero {# أخرى} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}",
+  "notifications.desk.more":
+    "{count, plural, zero {# أخرى} one {واحد آخر} two {اثنان آخران} few {# أخرى} many {# أخرى} other {# أخرى}}",
   "notifications.desk.none": "تم البتّ في كل شيء",
   "notifications.desk.noneText": "تظهر هنا الأمور التي تحتاج إلى قرارك.",
   "notifications.desk.note": "إضافة ملاحظة: {action}",
@@ -220,7 +240,8 @@ export default {
   "notifications.desk.sample.use": "اعتماده",
   "notifications.desk.short": "بانتظار قرارك",
   "notifications.desk.snoozed": "تذكير مجددًا {when}",
-  "notifications.desk.waiting": "{count, plural, zero {لا قرارات بانتظارك} one {قرار واحد بانتظارك} two {قراران بانتظارك} few {# قرارات بانتظارك} many {# قرارًا بانتظارك} other {# قرار بانتظارك}}",
+  "notifications.desk.waiting":
+    "{count, plural, zero {لا قرارات بانتظارك} one {قرار واحد بانتظارك} two {قراران بانتظارك} few {# قرارات بانتظارك} many {# قرارًا بانتظارك} other {# قرار بانتظارك}}",
   "notifications.desktop.ask": "سيسألك المتصفح إن كنت تسمح لهذا الموقع بعرض الإشعارات.",
   "notifications.desktop.blocked": "يحظر هذا المتصفح إشعارات الموقع. اسمح بها أولًا في إعدادات الموقع في المتصفح.",
   "notifications.desktop.label": "عرض الإشعارات على سطح المكتب",
@@ -228,7 +249,8 @@ export default {
   "notifications.desktop.title": "إشعارات سطح المكتب",
   "notifications.desktop.unsupported": "لا يمكن لهذا المتصفح عرض إشعارات سطح المكتب.",
   "notifications.devices.none": "لا يوجد هاتف مسجّل.",
-  "notifications.devices.note": "عند تسجيل الدخول يسجّل تطبيق الهاتف الجهاز الذي يعمل عليه. لن يتلقى الهاتف الذي تزيله أي شيء حتى يعيد التطبيق تسجيله.",
+  "notifications.devices.note":
+    "عند تسجيل الدخول يسجّل تطبيق الهاتف الجهاز الذي يعمل عليه. لن يتلقى الهاتف الذي تزيله أي شيء حتى يعيد التطبيق تسجيله.",
   "notifications.devices.remove": "إزالة",
   "notifications.devices.removeNamed": "إزالة {name}",
   "notifications.devices.revoked.grant": "لم يعُد التطبيق قادرًا على الوصول إلى حسابك",
@@ -270,8 +292,10 @@ export default {
   "notifications.push.gateway.unavailable": "البوابة مشغولة أو يتعذر الوصول إليها. حاول مجددًا.",
   "notifications.push.gatewayCheck": "التحقق من بوابة المكالمات",
   "notifications.push.gatewayMissing": "مكالمات الشركة المصنّعة مفعّلة، لكن عنوان URL للبوابة أو رمز Bearer مفقود.",
-  "notifications.push.gatewayOff": "تستخدم مكالمات الشركة المصنّعة الإشعارات الفورية العادية. فعّل بوابة مخصصة لقنوات الاتصال الأصلية المعتمدة.",
-  "notifications.push.gatewayOn": "تستخدم مكالمات الشركة المصنّعة البوابة المخصصة. تحقّق من قناة الاتصال الأصلية في كل هاتف.",
+  "notifications.push.gatewayOff":
+    "تستخدم مكالمات الشركة المصنّعة الإشعارات الفورية العادية. فعّل بوابة مخصصة لقنوات الاتصال الأصلية المعتمدة.",
+  "notifications.push.gatewayOn":
+    "تستخدم مكالمات الشركة المصنّعة البوابة المخصصة. تحقّق من قناة الاتصال الأصلية في كل هاتف.",
   "notifications.push.less": "إخفاء الخدمات غير المستخدمة",
   "notifications.push.missing": "غير مكتمل",
   "notifications.push.more": "عرض خدمات Android الأخرى",
@@ -283,10 +307,12 @@ export default {
   "notifications.push.receipt.gone": "انتهت صلاحية تسجيل الجهاز",
   "notifications.push.receipt.pending": "بانتظار إيصال المزوّد",
   "notifications.push.refresh": "تحديث النتائج",
-  "notifications.push.statusNote": "توضح حالة بيانات الاعتماد المزوّدين الذين اكتملت إعداداتهم المطلوبة. أرسل إشعارًا تجريبيًا للتحقق من الاتصال.",
+  "notifications.push.statusNote":
+    "توضح حالة بيانات الاعتماد المزوّدين الذين اكتملت إعداداتهم المطلوبة. أرسل إشعارًا تجريبيًا للتحقق من الاتصال.",
   "notifications.push.testHeading": "اختبار التسليم إلى هواتفك",
   "notifications.push.testNotCreated": "فعّل الإشعارات التجريبية داخل التطبيق في إعدادات الإشعارات، ثم حاول مجددًا.",
-  "notifications.push.testNote": "تسجّل عملية الخلفية استجابة كل مزوّد. تحقّق من الاستلام وسلوك المكالمات الواردة على الهاتف.",
+  "notifications.push.testNote":
+    "تسجّل عملية الخلفية استجابة كل مزوّد. تحقّق من الاستلام وسلوك المكالمات الواردة على الهاتف.",
   "notifications.push.title": "إشعارات الهاتف الفورية",
   "notifications.restore": "استعادة",
   "notifications.restoreFailed": "تعذّرت استعادة الإشعار. راجع الإشعارات التي تم تجاهلها وحاول مجددًا.",
@@ -308,8 +334,10 @@ export default {
   "notifications.title": "الإشعارات",
   "notifications.unread": "غير مقروءة",
   "notifications.unreadOnly": "غير مقروءة",
-  "notifications.widget.decisions.description": "ما ينتظر قرارك: الرقم الذي يتوقف عليه القرار، والسؤال، وأزرار البتّ فيه من هنا.",
+  "notifications.widget.decisions.description":
+    "ما ينتظر قرارك: الرقم الذي يتوقف عليه القرار، والسؤال، وأزرار البتّ فيه من هنا.",
   "notifications.widget.decisions.label": "القرارات",
-  "notifications.widget.statistics.description": "عدد المرات التي قاطعتك فيها الإشعارات اليوم، حسب الساعة وحسب التطبيق، مع اقتراح واحد لمزيد من الهدوء.",
-  "notifications.widget.statistics.label": "إحصاءات الإشعارات"
+  "notifications.widget.statistics.description":
+    "عدد المرات التي قاطعتك فيها الإشعارات اليوم، حسب الساعة وحسب التطبيق، مع اقتراح واحد لمزيد من الهدوء.",
+  "notifications.widget.statistics.label": "إحصاءات الإشعارات",
 };

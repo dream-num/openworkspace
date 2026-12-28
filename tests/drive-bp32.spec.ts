@@ -1,9 +1,9 @@
-import { makeMinimalPdf } from "./support/pdf";
 import { expect, test } from "@playwright/test";
 import { openAdminPage } from "./support/admin";
 import { turnOff, turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
+import { makeMinimalPdf } from "./support/pdf";
 import { row, saved } from "./support/workspace";
 
 /*
@@ -19,7 +19,9 @@ import { row, saved } from "./support/workspace";
  * shard (including team-drives.spec.ts and spoken-docs.spec.ts) are never polluted.
  */
 
-test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations, plays spoken PDF summary, previews and applies AI organization, and renders cleanly on desktop, phone, and zh-CN", async ({ page }) => {
+test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations, plays spoken PDF summary, previews and applies AI organization, and renders cleanly on desktop, phone, and zh-CN", async ({
+  page,
+}) => {
   test.setTimeout(150_000);
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
@@ -36,7 +38,10 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
     };
 
     const connection = await call("models.connection.create", {
-      preset: "openai-compatible", name: "BP32 Stand-in", address: model.url, key: STUB_KEY,
+      preset: "openai-compatible",
+      name: "BP32 Stand-in",
+      address: model.url,
+      key: STUB_KEY,
     });
     await call("models.connection.test", { id: connection.id });
     await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
@@ -54,10 +59,16 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
       "Operations Readiness: Security signoff completes November 5 under team Platform.",
     ]);
     const pdfCreate = await page.request.post(`${site.origin}/workspace-api/files`, {
-      data: { kind: "upload", name: "LaunchBrief.pdf", parentId: null, mediaType: "application/pdf", size: pdfBytes.byteLength },
+      data: {
+        kind: "upload",
+        name: "LaunchBrief.pdf",
+        parentId: null,
+        mediaType: "application/pdf",
+        size: pdfBytes.byteLength,
+      },
     });
     expect(pdfCreate.status()).toBe(201);
-    const pdfEntry = await pdfCreate.json() as { id: string };
+    const pdfEntry = (await pdfCreate.json()) as { id: string };
     const pdfPut = await page.request.put(`${site.origin}/workspace-api/files/${pdfEntry.id}/bytes`, {
       headers: { "content-type": "application/octet-stream", "content-length": String(pdfBytes.byteLength) },
       data: pdfBytes,
@@ -65,13 +76,19 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
     expect(pdfPut.status()).toBe(200);
 
     // Create a folder with files + classification label for AI Organize preview-before-apply
-    const inbox = await call("drive.folder.create", { name: "Quarterly Inbox" }) as { id: string };
-    const budgetDoc = await call("office.document.create", {
-      kind: "doc", name: "Q4 Budget Summary", folder: inbox.id, text: "Budget summary for Q4.",
-    }) as { id: string };
-    const financeLabel = await call("drive.label.definition.create", {
-      name: "Finance", description: "Financial documents", color: "green", fields: [],
-    }) as { id: string };
+    const inbox = (await call("drive.folder.create", { name: "Quarterly Inbox" })) as { id: string };
+    const budgetDoc = (await call("office.document.create", {
+      kind: "doc",
+      name: "Q4 Budget Summary",
+      folder: inbox.id,
+      text: "Budget summary for Q4.",
+    })) as { id: string };
+    const financeLabel = (await call("drive.label.definition.create", {
+      name: "Finance",
+      description: "Financial documents",
+      color: "green",
+      fields: [],
+    })) as { id: string };
 
     // 1. Open Drive, select LaunchBrief.pdf, open Copilot side panel.
     await page.goto(`${site.origin}/#/files`);
@@ -90,22 +107,25 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
     await page.request.post(`${control}script`, {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            answer: "The release target is November 12 with a 320,000 USD budget, and security signoff completes November 5.",
-            citations: [
-              { page: 1, excerpt: "Release target is November 12 with a 320000 USD marketing budget." },
-              { page: 2, excerpt: "Security signoff completes November 5 under team Platform." },
-            ],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              answer:
+                "The release target is November 12 with a 320,000 USD budget, and security signoff completes November 5.",
+              citations: [
+                { page: 1, excerpt: "Release target is November 12 with a 320000 USD marketing budget." },
+                { page: 2, excerpt: "Security signoff completes November 5 under team Platform." },
+              ],
+            }),
+          },
+        ],
       },
     });
     await panel.getByRole("button", { name: "Ask about this PDF" }).click();
     const pdfRegion = panel.getByRole("region", { name: "Ask about this PDF" });
     await pdfRegion.getByLabel("Question about this PDF").fill("When is release and security signoff?");
     const ask = pdfRegion.getByRole("button", { name: "Ask PDF" });
-    const primary = await ask.evaluate(element => getComputedStyle(element).backgroundColor);
+    const primary = await ask.evaluate((element) => getComputedStyle(element).backgroundColor);
     await ask.click();
 
     const answerCard = pdfRegion.getByRole("article", { name: "PDF answer" });
@@ -128,12 +148,15 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
     await page.request.post(`${control}script`, {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            summary: "LaunchBrief targets a November 12 release with a 320 thousand dollar budget and November 5 security signoff.",
-            citations: [{ page: 1, excerpt: "Release target is November 12" }],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              summary:
+                "LaunchBrief targets a November 12 release with a 320 thousand dollar budget and November 5 security signoff.",
+              citations: [{ page: 1, excerpt: "Release target is November 12" }],
+            }),
+          },
+        ],
       },
     });
     await panel.getByRole("button", { name: "Spoken PDF summary" }).click();
@@ -146,7 +169,11 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
     await expect(spokenCard.getByRole("link", { name: "LaunchBrief (Audio summary).wav" })).toBeVisible();
     const audioEl = spokenCard.locator("audio");
     await expect(audioEl).toBeVisible();
-    await expect.poll(async () => audioEl.evaluate((el: HTMLAudioElement) => Number.isFinite(el.duration) ? el.duration : 0), { timeout: 15_000 }).toBeGreaterThan(0.5);
+    await expect
+      .poll(async () => audioEl.evaluate((el: HTMLAudioElement) => (Number.isFinite(el.duration) ? el.duration : 0)), {
+        timeout: 15_000,
+      })
+      .toBeGreaterThan(0.5);
     await test.info().attach("pdf-audio", { body: await panel.screenshot(), contentType: "image/png" });
     await spokenRegion.getByRole("button", { name: "Done" }).click();
 
@@ -156,18 +183,22 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
     await page.request.post(`${control}script`, {
       data: {
         model: "gpt-4.1",
-        responses: [{
-          text: JSON.stringify({
-            summary: "Move Q4 Budget Summary into a new Finance Reports folder and apply the Finance label.",
-            newFolders: [{ tempId: "nf-fin", name: "Finance Reports", parentId: inbox.id }],
-            actions: [{
-              fileId: budgetDoc.id,
-              targetNewFolderTempId: "nf-fin",
-              labelId: financeLabel.id,
-              reason: "Quarterly budget report belongs in Finance Reports.",
-            }],
-          }),
-        }],
+        responses: [
+          {
+            text: JSON.stringify({
+              summary: "Move Q4 Budget Summary into a new Finance Reports folder and apply the Finance label.",
+              newFolders: [{ tempId: "nf-fin", name: "Finance Reports", parentId: inbox.id }],
+              actions: [
+                {
+                  fileId: budgetDoc.id,
+                  targetNewFolderTempId: "nf-fin",
+                  labelId: financeLabel.id,
+                  reason: "Quarterly budget report belongs in Finance Reports.",
+                },
+              ],
+            }),
+          },
+        ],
       },
     });
 
@@ -207,7 +238,9 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
       ["zh-CN", "向此 PDF 提问", "PDF 语音摘要", "使用 AI 整理"],
       ["de-DE", "Frage zu dieser PDF-Datei stellen", "Audiozusammenfassung der PDF-Datei", "Mit KI organisieren"],
     ]) {
-      const { preferences } = await call("localization.preferences.get", {}) as { preferences: { uiLocale: { version: number } } };
+      const { preferences } = (await call("localization.preferences.get", {})) as {
+        preferences: { uiLocale: { version: number } };
+      };
       await call("localization.preferences.update", {
         changes: { uiLocale: { value: language, expectedVersion: preferences.uiLocale.version } },
       });
@@ -222,11 +255,17 @@ test("DRV-BP-AT-01..04: Drive AI side panel answers PDF questions with citations
       await expect(localized.getByRole("button", { name: organize })).toBeVisible();
     }
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });
 
-test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-drive moves, and browser editors work on desktop and phone", async ({ page }) => {
+test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-drive moves, and browser editors work on desktop and phone", async ({
+  page,
+}) => {
   test.setTimeout(150_000);
   const site = await freshServer(WITH_AI, "embedded");
   try {
@@ -242,8 +281,8 @@ test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-dri
     };
 
     // 1. Create two shared drives and upload a 2.5 KB file into Engineering Drive.
-    const driveA = await call("drive.drive.create", { name: "Engineering Drive" }) as { id: string };
-    const driveB = await call("drive.drive.create", { name: "Operations Drive" }) as { id: string };
+    const driveA = (await call("drive.drive.create", { name: "Engineering Drive" })) as { id: string };
+    const driveB = (await call("drive.drive.create", { name: "Operations Drive" })) as { id: string };
 
     const upload = async (name: string, parentId: string | null, byteSize: number) => {
       const payload = Buffer.alloc(byteSize, 65);
@@ -251,7 +290,7 @@ test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-dri
         data: { kind: "upload", name, parentId, mediaType: "application/octet-stream", size: payload.byteLength },
       });
       if (created.status() !== 201) return { status: created.status(), body: await created.json() };
-      const entry = await created.json() as { id: string };
+      const entry = (await created.json()) as { id: string };
       const put = await page.request.put(`${site.origin}/workspace-api/files/${entry.id}/bytes`, {
         headers: { "content-type": "application/octet-stream", "content-length": String(payload.byteLength) },
         data: payload,
@@ -276,7 +315,9 @@ test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-dri
     await limitsRegion.getByRole("button", { name: "Set quota" }).click();
     await expect(limitsRegion).toContainText("3 KB");
 
-    const adminDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+    const adminDesktopOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > window.innerWidth + 1,
+    );
     expect(adminDesktopOverflow).toBe(false);
 
     // 3. Open Engineering Drive in Drive UI -> verify live storage pill & quota warning banner!
@@ -299,7 +340,10 @@ test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-dri
     expect((await overMove.json()).detail?.reason).toBe("STORAGE_QUOTA_EXCEEDED");
 
     // 4. Cross-drive batch move out of Engineering Drive into Operations Drive works cleanly!
-    const movedBatch = await call("drive.file.move.batch", { ids: [up1.id!], folder: driveB.id }) as { moved: { id: string; driveId: string }[]; failed: unknown[] };
+    const movedBatch = (await call("drive.file.move.batch", { ids: [up1.id!], folder: driveB.id })) as {
+      moved: { id: string; driveId: string }[];
+      failed: unknown[];
+    };
     expect(movedBatch.moved).toHaveLength(1);
     expect(movedBatch.moved[0].driveId).toBe(driveB.id);
     expect(movedBatch.failed).toHaveLength(0);
@@ -313,9 +357,24 @@ test("DRV-BP-AT-05..07: Shared-drive per-drive storage quotas, limits, cross-dri
 
     // 6. Browser editors parity (Docs, Sheets, Slides stored in Drive and opening cleanly in desktop Chrome)
     await page.setViewportSize({ width: 1440, height: 900 });
-    const doc = await call("office.document.create", { kind: "doc", name: "BP32 Doc", text: "Browser doc editor ready." }) as { id: string };
-    const sheet = await call("office.document.create", { kind: "sheet", name: "BP32 Sheet", rows: [["Metric", "Value"], ["Parity", "100%"]] }) as { id: string };
-    const slide = await call("office.document.create", { kind: "slide", name: "BP32 Slide", slides: [{ layout: "title", title: "BP32 Deck", body: "Ready" }] }) as { id: string };
+    const doc = (await call("office.document.create", {
+      kind: "doc",
+      name: "BP32 Doc",
+      text: "Browser doc editor ready.",
+    })) as { id: string };
+    const sheet = (await call("office.document.create", {
+      kind: "sheet",
+      name: "BP32 Sheet",
+      rows: [
+        ["Metric", "Value"],
+        ["Parity", "100%"],
+      ],
+    })) as { id: string };
+    const slide = (await call("office.document.create", {
+      kind: "slide",
+      name: "BP32 Slide",
+      slides: [{ layout: "title", title: "BP32 Deck", body: "Ready" }],
+    })) as { id: string };
 
     for (const entry of [doc, sheet, slide]) {
       await page.goto(`${site.origin}/#/file/${entry.id}`);

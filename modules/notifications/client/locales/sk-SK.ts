@@ -13,7 +13,8 @@ export default {
   "notifications.admin.alertAcked": "Upozornenie na limit P0 potvrdené.",
   "notifications.admin.capAlertsEmpty": "Nie sú zaznamenané upozornenia na prekročenie limitu P0.",
   "notifications.admin.capAlertsHeading": "Upozornenia na prekročenie limitu P0",
-  "notifications.admin.capAlertsLead": "Upozornenie sa zobrazí vždy, keď niekto za deň dostane viac položiek P0, než povoľuje limit. Správcovia tak môžu sprísniť kritériá P0.",
+  "notifications.admin.capAlertsLead":
+    "Upozornenie sa zobrazí vždy, keď niekto za deň dostane viac položiek P0, než povoľuje limit. Správcovia tak môžu sprísniť kritériá P0.",
   "notifications.admin.cardCollapseSeconds": "Predvolený čas automatického zbalenia karty v sekundách (5–300)",
   "notifications.admin.cardsEnabled": "Zobraziť karty vpravo dole na stránke",
   "notifications.admin.cardsNote": "Po vypnutí nikto neuvidí karty. Všetko zostane pod zvončekom a v telefónoch.",
@@ -38,13 +39,16 @@ export default {
   "notifications.admin.diagnostics": "Skontrolovať služby push a otestovať doručenie",
   "notifications.admin.findKind": "Filtrovať typy oznámení",
   "notifications.admin.invalidRange": "Zadajte celé číslo od {min} do {max}.",
-  "notifications.admin.mentionDelayNote": "Gmail predvolene umožňuje zrušiť odoslanie do 5 sekúnd, najviac do 30 sekúnd.",
+  "notifications.admin.mentionDelayNote":
+    "Gmail predvolene umožňuje zrušiť odoslanie do 5 sekúnd, najviac do 30 sekúnd.",
   "notifications.admin.mentionDelaySeconds": "Oneskorenie zmienok v sekundách (0–{most}, 0 znamená ihneď)",
   "notifications.admin.mentionsHeading": "Zmienky a karty",
-  "notifications.admin.mentionsLead": "O zmienke sa informuje s oneskorením, aby ju autor mohol zrušiť. Potom sa zobrazí pod zvončekom a pri zapnutých kartách aj ako karta.",
+  "notifications.admin.mentionsLead":
+    "O zmienke sa informuje s oneskorením, aby ju autor mohol zrušiť. Potom sa zobrazí pod zvončekom a pri zapnutých kartách aj ako karta.",
   "notifications.admin.metricsEmpty": "Zatiaľ nie sú zaznamenané súhrnné metriky upozornení.",
   "notifications.admin.metricsHeading": "Súhrnné metriky upozornení",
-  "notifications.admin.metricsLead": "Len súhrnné údaje podľa oddelenia a typu za posledných 30 dní. Skupiny menšie ako minimum ({min}) sa vždy skryjú.",
+  "notifications.admin.metricsLead":
+    "Len súhrnné údaje podľa oddelenia a typu za posledných 30 dní. Skupiny menšie ako minimum ({min}) sa vždy skryjú.",
   "notifications.admin.notifications.push.name": "Mobilné oznámenia push",
   "notifications.admin.notifications.settings.name": "Upozornenia",
   "notifications.admin.orgUnassigned": "Celá organizácia",
@@ -54,23 +58,28 @@ export default {
   "notifications.admin.p0DailyCap": "Denný limit vyrušení P0 (1–50)",
   "notifications.admin.p0EscalationMinutes": "Interval eskalácie P0 v minútach (1–240)",
   "notifications.admin.policyHeading": "Pravidlá upozornení",
-  "notifications.admin.policyLead": "Nastavte denné limity vyrušení P0, čas eskalácie a predvolené automatické zbalenie kariet. Voliteľne zmeňte prioritu podľa typu.",
+  "notifications.admin.policyLead":
+    "Nastavte denné limity vyrušení P0, čas eskalácie a predvolené automatické zbalenie kariet. Voliteľne zmeňte prioritu podľa typu.",
   "notifications.admin.policySaved": "Pravidlá upozornení sa uložili.",
   "notifications.admin.retry": "Skúsiť znova",
   "notifications.admin.runSweep": "Spustiť kontrolu eskalácií",
   "notifications.admin.save": "Uložiť",
   "notifications.admin.suppressedCohort": "Menej ako {count} osôb",
-  "notifications.admin.sweepDone": "Kontrola dokončená. Znova odoslané: {repushed}, eskalované: {escalated}, znova aktivované: {woken}, po platnosti: {expired}.",
+  "notifications.admin.sweepDone":
+    "Kontrola dokončená. Znova odoslané: {repushed}, eskalované: {escalated}, znova aktivované: {woken}, po platnosti: {expired}.",
   "notifications.admin.tabs.alerts": "Upozornenia na limity",
   "notifications.admin.tabs.alertsHelp": "Skontrolujte denné limity dosiahnuté členmi a potom potvrďte upozornenia.",
   "notifications.admin.tabs.attention": "Priorita",
-  "notifications.admin.tabs.attentionHelp": "Nastavte denné limity vyrušení a pravidlá eskalácie pre každý typ oznámenia.",
+  "notifications.admin.tabs.attentionHelp":
+    "Nastavte denné limity vyrušení a pravidlá eskalácie pre každý typ oznámenia.",
   "notifications.admin.tabs.general": "Doručenie",
-  "notifications.admin.tabs.generalHelp": "Vyberte spôsob doručenia zmienok, kariet vyžadujúcich pozornosť a e-mailových oznámení.",
+  "notifications.admin.tabs.generalHelp":
+    "Vyberte spôsob doručenia zmienok, kariet vyžadujúcich pozornosť a e-mailových oznámení.",
   "notifications.admin.tabs.metrics": "Metriky",
   "notifications.admin.tabs.metricsHelp": "Pozrite si, ako organizácia spracúva oznámenia a ako rýchlo ľudia reagujú.",
   "notifications.admin.tabs.push": "Mobilné oznámenia push",
-  "notifications.admin.tabs.pushHelp": "Oznámenia push vyžadujú nainštalovanú aplikáciu a zaregistrované zariadenie. Nastavte iba služby doručenia, ktoré aplikácie používajú.",
+  "notifications.admin.tabs.pushHelp":
+    "Oznámenia push vyžadujú nainštalovanú aplikáciu a zaregistrované zariadenie. Nastavte iba služby doručenia, ktoré aplikácie používajú.",
   "notifications.admin.title": "Oznámenia a upozornenia",
   "notifications.admin.unacknowledged": "Nepotvrdené",
   "notifications.admin.useDefault": "Predvolené nastavenie modulu",
@@ -91,20 +100,24 @@ export default {
   "notifications.attention.addDigestTimeLabel": "Pridať čas súhrnu",
   "notifications.attention.allKinds": "Všetky typy",
   "notifications.attention.allowP0OutsideHours": "Povoliť vyrušenia P0 mimo pracovného času",
-  "notifications.attention.allowP0OutsideHoursHint": "Predvolene vypnuté. Zapnite, ak vás môžu naliehavé položky P0 vyrušiť mimo pracovného času v kalendári.",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "Predvolene vypnuté. Zapnite, ak vás môžu naliehavé položky P0 vyrušiť mimo pracovného času v kalendári.",
   "notifications.attention.buildDigest": "Vytvoriť súhrn",
   "notifications.attention.cannotUndo": "Po potvrdení sa akcia nedá vrátiť späť.",
   "notifications.attention.cardCollapseSeconds": "Čas do automatického zbalenia karty (sekundy)",
-  "notifications.attention.cardCollapseSecondsHint": "Karty P1/P2 bez interakcie sa po zadanom čase (5–300 sekúnd) zbalia do zvončeka. Karty P0 sa nikdy nezbalia automaticky.",
+  "notifications.attention.cardCollapseSecondsHint":
+    "Karty P1/P2 bez interakcie sa po zadanom čase (5–300 sekúnd) zbalia do zvončeka. Karty P0 sa nikdy nezbalia automaticky.",
   "notifications.attention.contentTriggered": "Spustené obsahom",
   "notifications.attention.delegateClear": "Odstrániť zástupcu",
   "notifications.attention.delegateCurrent": "Aktuálny zástupca: {name}",
   "notifications.attention.delegateHeading": "Zástupca pri neprítomnosti a eskalácii",
-  "notifications.attention.delegateHint": "Kolega, ktorý za vás dostáva eskalované položky P0 alebo upozornenia počas neprítomnosti.",
+  "notifications.attention.delegateHint":
+    "Kolega, ktorý za vás dostáva eskalované položky P0 alebo upozornenia počas neprítomnosti.",
   "notifications.attention.delegatePickerLabel": "Vybrať zástupcu pre upozornenia",
   "notifications.attention.delegatePlaceholder": "Hľadať kolegu…",
   "notifications.attention.desktopKinds": "Ďalšie typy oznámení na ploche",
-  "notifications.attention.desktopKindsHint": "Položky P0 sa oznamujú na ploche automaticky. Vyberte ďalšie typy, ktoré chcete vidieť na ploche.",
+  "notifications.attention.desktopKindsHint":
+    "Položky P0 sa oznamujú na ploche automaticky. Vyberte ďalšie typy, ktoré chcete vidieť na ploche.",
   "notifications.attention.digestCreated": "Súhrn vytvorený. Počet položiek: {count}.",
   "notifications.attention.digestEmpty": "Na súhrn nečakajú žiadne informačné ani zbalené položky.",
   "notifications.attention.digestMail": "Odoslať súhrn e-mailom",
@@ -167,23 +180,32 @@ export default {
   "notifications.channel.oppo": "OPPO",
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
-  "notifications.desk.day.allQuiet": "{count, plural, one {Jediné, ktoré prišlo, išlo len do zoznamu} few {Všetky # išli len do zoznamu} many {Všetkých # išlo len do zoznamu} other {Všetkých # išlo len do zoznamu}}",
-  "notifications.desk.day.app": "{app}: {count, plural, one {# vás vyrušilo} few {# vás vyrušili} many {# vás vyrušilo} other {# vás vyrušilo}}, {quiet, plural, one {# išlo len do zoznamu} few {# išli len do zoznamu} many {# išlo len do zoznamu} other {# išlo len do zoznamu}}. Otvoriť upozornenia",
-  "notifications.desk.day.chart": "Dnes po hodinách: {total, plural, one {# upozornenie} few {# upozornenia} many {# upozornenia} other {# upozornení}}, {count, plural, one {# vás vyrušilo} few {# vás vyrušili} many {# vás vyrušilo} other {# vás vyrušilo}}",
-  "notifications.desk.day.hour": "{hour}: {count, plural, one {# vás vyrušilo} few {# vás vyrušili} many {# vás vyrušilo} other {# vás vyrušilo}}, {quiet, plural, one {# išlo len do zoznamu} few {# išli len do zoznamu} many {# išlo len do zoznamu} other {# išlo len do zoznamu}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {Dnes vás nič nevyrušilo} one {Vyrušili vás raz} few {Vyrušili vás # razy} many {Vyrušili vás # razy} other {Vyrušili vás # ráz}}",
+  "notifications.desk.day.allQuiet":
+    "{count, plural, one {Jediné, ktoré prišlo, išlo len do zoznamu} few {Všetky # išli len do zoznamu} many {Všetkých # išlo len do zoznamu} other {Všetkých # išlo len do zoznamu}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, one {# vás vyrušilo} few {# vás vyrušili} many {# vás vyrušilo} other {# vás vyrušilo}}, {quiet, plural, one {# išlo len do zoznamu} few {# išli len do zoznamu} many {# išlo len do zoznamu} other {# išlo len do zoznamu}}. Otvoriť upozornenia",
+  "notifications.desk.day.chart":
+    "Dnes po hodinách: {total, plural, one {# upozornenie} few {# upozornenia} many {# upozornenia} other {# upozornení}}, {count, plural, one {# vás vyrušilo} few {# vás vyrušili} many {# vás vyrušilo} other {# vás vyrušilo}}",
+  "notifications.desk.day.hour":
+    "{hour}: {count, plural, one {# vás vyrušilo} few {# vás vyrušili} many {# vás vyrušilo} other {# vás vyrušilo}}, {quiet, plural, one {# išlo len do zoznamu} few {# išli len do zoznamu} many {# išlo len do zoznamu} other {# išlo len do zoznamu}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {Dnes vás nič nevyrušilo} one {Vyrušili vás raz} few {Vyrušili vás # razy} many {Vyrušili vás # razy} other {Vyrušili vás # ráz}}",
   "notifications.desk.day.listOnly": "Len zoznam",
   "notifications.desk.day.loud": "Vyrušili vás",
   "notifications.desk.day.means": "Zobrazené ako karta alebo odoslané do telefónu",
   "notifications.desk.day.noneQuiet": "Všetko, čo prišlo, vás vyrušilo",
-  "notifications.desk.day.quiet": "{count, plural, one {Ešte # išlo len do zoznamu} few {Ešte # išli len do zoznamu} many {Ešte # išlo len do zoznamu} other {Ešte # išlo len do zoznamu}}",
+  "notifications.desk.day.quiet":
+    "{count, plural, one {Ešte # išlo len do zoznamu} few {Ešte # išli len do zoznamu} many {Ešte # išlo len do zoznamu} other {Ešte # išlo len do zoznamu}}",
   "notifications.desk.day.requests": "Žiadosti",
   "notifications.desk.day.silence": "Posielať len do zoznamu",
   "notifications.desk.day.silenced": "„{kind}“ teraz pôjdu len do zoznamu",
-  "notifications.desk.day.suggest": "„{kind}“: vyrušenie {count, plural, one {raz} few {# razy} many {# razy} other {# ráz}}, z toho bez reakcie {ignored}",
-  "notifications.desk.day.suggestAll": "„{kind}“: vyrušenie {count, plural, one {raz} few {# razy} many {# razy} other {# ráz}}, vždy bez reakcie",
+  "notifications.desk.day.suggest":
+    "„{kind}“: vyrušenie {count, plural, one {raz} few {# razy} many {# razy} other {# ráz}}, z toho bez reakcie {ignored}",
+  "notifications.desk.day.suggestAll":
+    "„{kind}“: vyrušenie {count, plural, one {raz} few {# razy} many {# razy} other {# ráz}}, vždy bez reakcie",
   "notifications.desk.day.times": "{count, plural, one {vyrušenie} few {vyrušenia} many {vyrušenia} other {vyrušení}}",
-  "notifications.desk.day.total": "{count, plural, one {# upozornenie} few {# upozornenia} many {# upozornenia} other {# upozornení}} dnes",
+  "notifications.desk.day.total":
+    "{count, plural, one {# upozornenie} few {# upozornenia} many {# upozornenia} other {# upozornení}} dnes",
   "notifications.desk.decided": "{action}: {title}",
   "notifications.desk.due": "Do {when}",
   "notifications.desk.first": "Najprv rozhodnite o tomto: {title}",
@@ -220,15 +242,19 @@ export default {
   "notifications.desk.sample.use": "Použiť",
   "notifications.desk.short": "Na rozhodnutie",
   "notifications.desk.snoozed": "Vráti sa {when}",
-  "notifications.desk.waiting": "{count, plural, one {# rozhodnutie čaká na vás} few {# rozhodnutia čakajú na vás} many {# rozhodnutia čaká na vás} other {# rozhodnutí čaká na vás}}",
+  "notifications.desk.waiting":
+    "{count, plural, one {# rozhodnutie čaká na vás} few {# rozhodnutia čakajú na vás} many {# rozhodnutia čaká na vás} other {# rozhodnutí čaká na vás}}",
   "notifications.desktop.ask": "Prehliadač sa opýta, či táto stránka môže zobrazovať oznámenia.",
-  "notifications.desktop.blocked": "Prehliadač blokuje oznámenia z tejto stránky. Najprv ich povoľte v nastaveniach stránky v prehliadači.",
+  "notifications.desktop.blocked":
+    "Prehliadač blokuje oznámenia z tejto stránky. Najprv ich povoľte v nastaveniach stránky v prehliadači.",
   "notifications.desktop.label": "Zobrazovať oznámenia na ploche",
-  "notifications.desktop.note": "Tento prehliadač zobrazuje každé nové oznámenie, kým je v ňom otvorený pracovný priestor.",
+  "notifications.desktop.note":
+    "Tento prehliadač zobrazuje každé nové oznámenie, kým je v ňom otvorený pracovný priestor.",
   "notifications.desktop.title": "Oznámenia na ploche",
   "notifications.desktop.unsupported": "Tento prehliadač nedokáže zobraziť oznámenia na ploche.",
   "notifications.devices.none": "Nie je zaregistrovaný žiadny telefón.",
-  "notifications.devices.note": "Pri prihlásení mobilná aplikácia zaregistruje telefón. Odstránený telefón nič nedostáva, kým ho aplikácia znova nezaregistruje.",
+  "notifications.devices.note":
+    "Pri prihlásení mobilná aplikácia zaregistruje telefón. Odstránený telefón nič nedostáva, kým ho aplikácia znova nezaregistruje.",
   "notifications.devices.remove": "Odstrániť",
   "notifications.devices.removeNamed": "Odstrániť {name}",
   "notifications.devices.revoked.grant": "aplikácia už nemá prístup k vášmu účtu",
@@ -241,7 +267,8 @@ export default {
   "notifications.dismissed": "Oznámenie ignorované",
   "notifications.feedError": "Oznámenia sa nepodarilo načítať.",
   "notifications.files.none": "Žiadne súbory zatiaľ nemajú vlastné nastavenia oznámení.",
-  "notifications.files.note": "Dokumenty, tabuľky a iné súbory, pri ktorých ste prispôsobili oznámenia o komentároch alebo úpravách.",
+  "notifications.files.note":
+    "Dokumenty, tabuľky a iné súbory, pri ktorých ste prispôsobili oznámenia o komentároch alebo úpravách.",
   "notifications.files.reset": "Obnoviť predvolené",
   "notifications.files.resetDone": "Obnovili sa predvolené nastavenia oznámení súboru.",
   "notifications.files.summary": "Komentáre: {comments} · Úpravy: {edits}",
@@ -266,12 +293,15 @@ export default {
   "notifications.push.gateway.checking": "Kontroluje sa brána…",
   "notifications.push.gateway.incomplete": "Nastavte URL brány a token Bearer a znova ju skontrolujte.",
   "notifications.push.gateway.ready": "Brána prijala prihlasovacie údaje a podporuje natívny protokol hovorov.",
-  "notifications.push.gateway.rejected": "Brána odmietla prihlasovacie údaje alebo protokol. Skontrolujte jej nastavenia.",
+  "notifications.push.gateway.rejected":
+    "Brána odmietla prihlasovacie údaje alebo protokol. Skontrolujte jej nastavenia.",
   "notifications.push.gateway.unavailable": "Brána je zaneprázdnená alebo nedostupná. Skúste to znova.",
   "notifications.push.gatewayCheck": "Skontrolovať bránu hovorov",
   "notifications.push.gatewayMissing": "Hovory cez výrobcu sú povolené, ale chýba URL brány alebo token Bearer.",
-  "notifications.push.gatewayOff": "Hovory cez výrobcu používajú bežné oznámenia push. Pre schválené natívne kanály hovorov zapnite vyhradenú bránu.",
-  "notifications.push.gatewayOn": "Hovory cez výrobcu používajú vyhradenú bránu. Overte natívny kanál hovorov v každom telefóne.",
+  "notifications.push.gatewayOff":
+    "Hovory cez výrobcu používajú bežné oznámenia push. Pre schválené natívne kanály hovorov zapnite vyhradenú bránu.",
+  "notifications.push.gatewayOn":
+    "Hovory cez výrobcu používajú vyhradenú bránu. Overte natívny kanál hovorov v každom telefóne.",
   "notifications.push.less": "Skryť nepoužívané služby",
   "notifications.push.missing": "Neúplné",
   "notifications.push.more": "Zobraziť ďalšie služby Android",
@@ -283,13 +313,17 @@ export default {
   "notifications.push.receipt.gone": "Registrácia zariadenia vypršala",
   "notifications.push.receipt.pending": "Čaká sa na potvrdenie poskytovateľa",
   "notifications.push.refresh": "Obnoviť výsledky",
-  "notifications.push.statusNote": "Stav prihlasovacích údajov ukazuje, ktorí poskytovatelia majú všetky povinné nastavenia. Overte pripojenie skúšobným odoslaním.",
+  "notifications.push.statusNote":
+    "Stav prihlasovacích údajov ukazuje, ktorí poskytovatelia majú všetky povinné nastavenia. Overte pripojenie skúšobným odoslaním.",
   "notifications.push.testHeading": "Otestovať doručenie do vašich telefónov",
-  "notifications.push.testNotCreated": "V nastaveniach oznámení zapnite skúšobné oznámenia v aplikácii a skúste to znova.",
-  "notifications.push.testNote": "Proces na pozadí zaznamená odpoveď každého poskytovateľa. Na telefóne overte prijatie a správanie pri prichádzajúcich hovoroch.",
+  "notifications.push.testNotCreated":
+    "V nastaveniach oznámení zapnite skúšobné oznámenia v aplikácii a skúste to znova.",
+  "notifications.push.testNote":
+    "Proces na pozadí zaznamená odpoveď každého poskytovateľa. Na telefóne overte prijatie a správanie pri prichádzajúcich hovoroch.",
   "notifications.push.title": "Mobilné oznámenia push",
   "notifications.restore": "Obnoviť",
-  "notifications.restoreFailed": "Oznámenie sa nepodarilo obnoviť. Skontrolujte ignorované oznámenia a skúste to znova.",
+  "notifications.restoreFailed":
+    "Oznámenie sa nepodarilo obnoviť. Skontrolujte ignorované oznámenia a skúste to znova.",
   "notifications.review.hide": "Ponechať v oznámeniach",
   "notifications.scrollMore": "Posunutím nadol načítate ďalšie",
   "notifications.seeAll": "Zobraziť všetky oznámenia",
@@ -304,12 +338,15 @@ export default {
   "notifications.source.todos": "Úlohy",
   "notifications.test.send": "Odoslať skúšobné oznámenie",
   "notifications.test.sent": "Odoslané. Oznámenie sa zobrazí v zozname.",
-  "notifications.test.sentDevices": "Pridané do zoznamu. Čaká na odoslanie do {count, plural, one {# telefónu} other {# telefónov}}.",
+  "notifications.test.sentDevices":
+    "Pridané do zoznamu. Čaká na odoslanie do {count, plural, one {# telefónu} other {# telefónov}}.",
   "notifications.title": "Oznámenia",
   "notifications.unread": "Neprečítané",
   "notifications.unreadOnly": "Neprečítané",
-  "notifications.widget.decisions.description": "Čo čaká na vaše rozhodnutie: kľúčový údaj, otázka a tlačidlá, ktorými rozhodnete priamo tu.",
+  "notifications.widget.decisions.description":
+    "Čo čaká na vaše rozhodnutie: kľúčový údaj, otázka a tlačidlá, ktorými rozhodnete priamo tu.",
   "notifications.widget.decisions.label": "Rozhodnutia",
-  "notifications.widget.statistics.description": "Ako často vás dnes upozornenia vyrušili, podľa hodín a aplikácií, a jeden návrh, ako ich stíšiť.",
-  "notifications.widget.statistics.label": "Štatistiky upozornení"
+  "notifications.widget.statistics.description":
+    "Ako často vás dnes upozornenia vyrušili, podľa hodín a aplikácií, a jeden návrh, ako ich stíšiť.",
+  "notifications.widget.statistics.label": "Štatistiky upozornení",
 };

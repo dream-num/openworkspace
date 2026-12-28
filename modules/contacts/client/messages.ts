@@ -1,6 +1,7 @@
 export default {
   "contacts.admin.csv": "Import CSV",
-  "contacts.admin.csvLimit": "Choose a Google Contacts or Outlook CSV file with up to 500 contacts and 512 KiB. Confirm who can see the contacts before importing.",
+  "contacts.admin.csvLimit":
+    "Choose a Google Contacts or Outlook CSV file with up to 500 contacts and 512 KiB. Confirm who can see the contacts before importing.",
   "contacts.admin.csvFile": "CSV file",
   "contacts.admin.csvInvalid": "Check the CSV headers, contact details and file size, then try again.",
   "contacts.admin.csvAudience": "Visible to",
@@ -10,7 +11,8 @@ export default {
   "contacts.admin.csvSummary": "{count} to add, {duplicates} duplicates to skip. Showing up to five entries.",
   "contacts.admin.csvDone": "Added {count} contacts and skipped {duplicates} duplicates.",
   "contacts.admin.ask": "Ask my secretary",
-  "contacts.admin.askPrompt": "Help me organize shared external contacts. Ask for the list and audience, check duplicates, and show me a preview. Wait for my confirmation before adding anything.",
+  "contacts.admin.askPrompt":
+    "Help me organize shared external contacts. Ask for the list and audience, check duplicates, and show me a preview. Wait for my confirmation before adding anything.",
   "contacts.admin.moreContacts": "Load more contacts",
   "contacts.callingCode": "Calling code",
   "contacts.chooseRegion": "Country or region",
@@ -138,7 +140,8 @@ export default {
   "contacts.match": "Matching fields: {fields}",
   "contacts.review": "Review match",
   "contacts.merge": "Merge contacts",
-  "contacts.mergeConfirm": "Keep {name} and merge {duplicate} into this entry? Both sets of contact details and their sources will be kept.",
+  "contacts.mergeConfirm":
+    "Keep {name} and merge {duplicate} into this entry? Both sets of contact details and their sources will be kept.",
   "contacts.empty": "No contacts yet",
   "contacts.noSearch": "No matching contacts",
   "contacts.loading": "Loading contacts…",
@@ -185,12 +188,14 @@ export default {
   "contacts.quickLookup.label": "Quick lookup across the workspace",
   "contacts.quickLookup.placeholder": "Jump to a person, contact, external or label…",
   "contacts.carddav.title": "CardDAV sync",
-  "contacts.carddav.lead": "Connect Apple Contacts, Thunderbird or Android DAVx⁵ to synchronize your personal contacts.",
+  "contacts.carddav.lead":
+    "Connect Apple Contacts, Thunderbird or Android DAVx⁵ to synchronize your personal contacts.",
   "contacts.carddav.url": "CardDAV server URL",
   "contacts.carddav.copy": "Copy URL",
   "contacts.carddav.copied": "URL copied",
   "contacts.admin.title": "Shared external contacts",
-  "contacts.admin.lead": "Manage organization-wide external contacts (vendors, partners, clients) available across PeoplePicker and Contacts.",
+  "contacts.admin.lead":
+    "Manage organization-wide external contacts (vendors, partners, clients) available across PeoplePicker and Contacts.",
   "contacts.admin.create": "Add external contact",
   "contacts.admin.edit": "Edit external contact",
   "contacts.admin.delete": "Delete external contact",

@@ -1,5 +1,6 @@
 import { useSession } from "@open-workspace/client-core/account";
-import { appById, type FileViewProps } from "@open-workspace/client-core/apps";
+import { appById } from "@open-workspace/client-core/apps";
+import type { FileViewProps } from "@open-workspace/client-core/apps";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { FlowEditor } from "./Editor";
 import "./flows.css";
@@ -8,5 +9,9 @@ import "./flows.css";
 export default function FlowFile({ file, back }: FileViewProps) {
   const me = useSession()?.principal?.user.id;
   const app = appById("flows")!;
-  return <PageSurface mode="file" app={app} title={file.name} className="ph fl-shell"><FlowEditor id={file.id} back={back} me={me}/></PageSurface>;
+  return (
+    <PageSurface mode="file" app={app} title={file.name} className="ph fl-shell">
+      <FlowEditor id={file.id} back={back} me={me} />
+    </PageSurface>
+  );
 }

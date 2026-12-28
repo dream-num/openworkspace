@@ -26,15 +26,21 @@
   position: absolute;
   inset: 0;
   opacity: 0.65;
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent) 1px, transparent 0);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--ow-color-on-surface) 14%, transparent) 1px,
+    transparent 0
+  );
   background-size: 24px 24px;
   mask-image: radial-gradient(ellipse 78% 66% at 50% 34%, var(--ow-color-on-surface) 12%, transparent 92%);
 }
 :root[data-theme="dark"] .atmo-aurora-grid {
   opacity: 0.42;
-  background-image:
-    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ow-color-on-surface) 18%, transparent) 1px, transparent 0);
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    color-mix(in srgb, var(--ow-color-on-surface) 18%, transparent) 1px,
+    transparent 0
+  );
 }
 
 .atmo-aurora-field {
@@ -116,32 +122,62 @@
   );
 }
 
-.atmo-aurora-subtle .atmo-aurora-field-a { opacity: 0.42; }
-.atmo-aurora-subtle .atmo-aurora-field-b { opacity: 0.3; }
-.atmo-aurora-subtle .atmo-aurora-field-c { opacity: 0.2; }
+.atmo-aurora-subtle .atmo-aurora-field-a {
+  opacity: 0.42;
+}
+.atmo-aurora-subtle .atmo-aurora-field-b {
+  opacity: 0.3;
+}
+.atmo-aurora-subtle .atmo-aurora-field-c {
+  opacity: 0.2;
+}
 
 .atmo-aurora-vivid .atmo-aurora-field-a,
-.atmo-aurora-alive .atmo-aurora-field-a { opacity: 0.86; }
+.atmo-aurora-alive .atmo-aurora-field-a {
+  opacity: 0.86;
+}
 .atmo-aurora-vivid .atmo-aurora-field-b,
-.atmo-aurora-alive .atmo-aurora-field-b { opacity: 0.72; }
+.atmo-aurora-alive .atmo-aurora-field-b {
+  opacity: 0.72;
+}
 .atmo-aurora-vivid .atmo-aurora-field-c,
-.atmo-aurora-alive .atmo-aurora-field-c { opacity: 0.54; }
+.atmo-aurora-alive .atmo-aurora-field-c {
+  opacity: 0.54;
+}
 
-:root[data-theme="dark"] .atmo-aurora-alive .atmo-aurora-field-a { opacity: 0.72; }
-:root[data-theme="dark"] .atmo-aurora-alive .atmo-aurora-field-b { opacity: 0.6; }
-:root[data-theme="dark"] .atmo-aurora-alive .atmo-aurora-field-c { opacity: 0.48; }
+:root[data-theme="dark"] .atmo-aurora-alive .atmo-aurora-field-a {
+  opacity: 0.72;
+}
+:root[data-theme="dark"] .atmo-aurora-alive .atmo-aurora-field-b {
+  opacity: 0.6;
+}
+:root[data-theme="dark"] .atmo-aurora-alive .atmo-aurora-field-c {
+  opacity: 0.48;
+}
 
 @keyframes atmo-drift-a {
-  from { transform: translate3d(-2%, 0, 0) scale(1); }
-  to { transform: translate3d(3%, 2%, 0) scale(1.06); }
+  from {
+    transform: translate3d(-2%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.06);
+  }
 }
 @keyframes atmo-drift-b {
-  from { transform: translate3d(2%, 0, 0) scale(1); }
-  to { transform: translate3d(-3%, 2.5%, 0) scale(1.07); }
+  from {
+    transform: translate3d(2%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(-3%, 2.5%, 0) scale(1.07);
+  }
 }
 @keyframes atmo-drift-c {
-  from { transform: translate3d(0, 0, 0) scale(0.96); }
-  to { transform: translate3d(2%, -2%, 0) scale(1.06); }
+  from {
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  to {
+    transform: translate3d(2%, -2%, 0) scale(1.06);
+  }
 }
 
 /* Pointer-Tracking 1px Hairline Spotlight Surface */
@@ -156,7 +192,8 @@
   box-shadow:
     0 1px 0 0 color-mix(in srgb, var(--ow-color-surface) 88%, transparent) inset,
     var(--ow-elevation-dialog);
-  transition: border-color var(--ow-motion-duration-medium) var(--ow-motion-easing),
+  transition:
+    border-color var(--ow-motion-duration-medium) var(--ow-motion-easing),
     box-shadow var(--ow-motion-duration-medium) var(--ow-motion-easing);
 }
 
@@ -182,9 +219,13 @@
     color-mix(in srgb, var(--ow-color-secondary) 28%, transparent) 44%,
     transparent 74%
   );
-  -webkit-mask: linear-gradient(var(--ow-color-on-surface) 0 0) content-box, linear-gradient(var(--ow-color-on-surface) 0 0);
+  -webkit-mask:
+    linear-gradient(var(--ow-color-on-surface) 0 0) content-box,
+    linear-gradient(var(--ow-color-on-surface) 0 0);
   -webkit-mask-composite: xor;
-  mask: linear-gradient(var(--ow-color-on-surface) 0 0) content-box, linear-gradient(var(--ow-color-on-surface) 0 0);
+  mask:
+    linear-gradient(var(--ow-color-on-surface) 0 0) content-box,
+    linear-gradient(var(--ow-color-on-surface) 0 0);
   mask-composite: exclude;
   transition: opacity var(--ow-motion-duration-medium) var(--ow-motion-easing);
 }
@@ -292,8 +333,12 @@
 }
 
 @keyframes atmo-pulse {
-  from { opacity: 0.48; }
-  to { opacity: 1; }
+  from {
+    opacity: 0.48;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Kinetic Blur-to-Sharp Display Heading */

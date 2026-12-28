@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { deflateSync } from "node:zlib";
 import { test } from "node:test";
+import { deflateSync } from "node:zlib";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { assertSharedDrivePlacementLimits, driveDepthOf, sharedDriveStats, subtreeStats } from "./limits.ts";
 import { extractPdfPagesFromBytes, extractPdfPagesFromSnapshot, extractPdfTextFallback, hasPdfHeader } from "./pdf.ts";
@@ -35,13 +35,17 @@ function makeMinimalPdf(pages: string[], compress = false): Buffer {
     const streamObjId = nextId();
     if (compress) {
       const deflated = deflateSync(Buffer.from(streamBody, "latin1"));
-      objects.push(`<< /Length ${deflated.length} /Filter /FlateDecode >>\nstream\n${deflated.toString("latin1")}\nendstream`);
+      objects.push(
+        `<< /Length ${deflated.length} /Filter /FlateDecode >>\nstream\n${deflated.toString("latin1")}\nendstream`,
+      );
     } else {
       objects.push(`<< /Length ${streamBody.length} >>\nstream\n${streamBody}\nendstream`);
     }
     const pageObjId = nextId();
     pageIds.push(pageObjId);
-    objects.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${streamObjId} 0 R >>`);
+    objects.push(
+      `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents ${streamObjId} 0 R >>`,
+    );
   }
 
   objects[0] = "<< /Type /Catalog /Pages 2 0 R >>";
@@ -95,7 +99,12 @@ test("PDF snapshot extraction skips redacted pages and hidden layers", () => {
       pages: [
         { layers: [{ visible: true, objectIds: ["t1"] }] },
         { layers: [{ visible: true, objectIds: ["t2", "r1"] }] },
-        { layers: [{ visible: false, objectIds: ["t3"] }, { visible: true, objectIds: ["t4"] }] },
+        {
+          layers: [
+            { visible: false, objectIds: ["t3"] },
+            { visible: true, objectIds: ["t4"] },
+          ],
+        },
       ],
       objects: {
         t1: { type: "text_box", visible: true, runs: [{ text: "Public summary" }] },
@@ -117,7 +126,13 @@ test("PDF snapshot extraction skips redacted pages and hidden layers", () => {
 
 test("shared-drive placement limits enforce item counts and nested folder depth", () => {
   const entry = (id: string, kind: string, parentId: string | null): OwnedFile => ({
-    id, kind, name: id, parentId, owner: "ada", createdAt: 1, modifiedAt: 1,
+    id,
+    kind,
+    name: id,
+    parentId,
+    owner: "ada",
+    createdAt: 1,
+    modifiedAt: 1,
   });
   const catalog: OwnedFile[] = [
     entry("drive-1", "project", null),
@@ -139,7 +154,8 @@ test("shared-drive placement limits enforce item counts and nested folder depth"
 
   // Item limit hit when adding 1 item to a 3-item drive with limit 3.
   assert.throws(
-    () => assertSharedDrivePlacementLimits(catalog, "drive-1", { items: 1, folderDepth: 0 }, { maxItems: 3, maxDepth: 20 }),
+    () =>
+      assertSharedDrivePlacementLimits(catalog, "drive-1", { items: 1, folderDepth: 0 }, { maxItems: 3, maxDepth: 20 }),
     (err: unknown) => errorReason(err) === "SHARED_DRIVE_ITEM_LIMIT",
   );
 
@@ -150,7 +166,12 @@ test("shared-drive placement limits enforce item counts and nested folder depth"
   );
 
   // Same-drive move does not double-count existing items, but still checks nesting depth.
-  assertSharedDrivePlacementLimits(catalog, "drive-1", { items: 2, folderDepth: 1, sameDrive: true }, { maxItems: 3, maxDepth: 2 });
+  assertSharedDrivePlacementLimits(
+    catalog,
+    "drive-1",
+    { items: 2, folderDepth: 1, sameDrive: true },
+    { maxItems: 3, maxDepth: 2 },
+  );
 });
 
 test("PDF extraction resists multi-stream FlateDecode zip bombs, repeated-<< ReDoS, and ignores non-text string operands", () => {
@@ -176,7 +197,8 @@ test("PDF extraction resists multi-stream FlateDecode zip bombs, repeated-<< ReD
   assert.equal(advResult.pages.length, 0);
 
   // 3. Only text-showing operators (Tj, ', ", TJ) are extracted; non-text operands like BDC metadata strings are ignored.
-  const stream = "BT /Span << /ActualText (ignored) >> BDC (NotShown) /Foo (VisibleOne) Tj [(PartA) -20 (PartB)] TJ (LineTwo) ' ET";
+  const stream =
+    "BT /Span << /ActualText (ignored) >> BDC (NotShown) /Foo (VisibleOne) Tj [(PartA) -20 (PartB)] TJ (LineTwo) ' ET";
   const operatorPdf = `%PDF-1.4\n1 0 obj\n<< /Length ${stream.length} >>\nstream\n${stream}\nendstream\nendobj\n%%EOF\n`;
   const opResult = extractPdfTextFallback(Buffer.from(operatorPdf, "latin1"));
   assert.equal(opResult.pages.length, 1);
@@ -185,7 +207,14 @@ test("PDF extraction resists multi-stream FlateDecode zip bombs, repeated-<< ReD
 
 test("subtreeStats excludes descendants of trashed subfolders and counts restored trashed roots accurately", () => {
   const entry = (id: string, kind: string, parentId: string | null, trashedAt?: number): OwnedFile => ({
-    id, kind, name: id, parentId, owner: "ada", createdAt: 1, modifiedAt: 1, ...(trashedAt !== undefined ? { trashedAt } : {}),
+    id,
+    kind,
+    name: id,
+    parentId,
+    owner: "ada",
+    createdAt: 1,
+    modifiedAt: 1,
+    ...(trashedAt !== undefined ? { trashedAt } : {}),
   });
   const errorReason = (err: unknown): string | undefined => {
     if (!(err instanceof WorkspaceError)) return undefined;
@@ -231,12 +260,24 @@ test("subtreeStats excludes descendants of trashed subfolders and counts restore
 
   // Hits maxItems = 3 when drive-2 already has 1 item (1 + 3 > 3).
   assert.throws(
-    () => assertSharedDrivePlacementLimits(trashedRootCatalog, "drive-2", { items: restored.itemCount, folderDepth: restored.folderDepth }, { maxItems: 3, maxDepth: 10 }),
+    () =>
+      assertSharedDrivePlacementLimits(
+        trashedRootCatalog,
+        "drive-2",
+        { items: restored.itemCount, folderDepth: restored.folderDepth },
+        { maxItems: 3, maxDepth: 10 },
+      ),
     (err: unknown) => errorReason(err) === "SHARED_DRIVE_ITEM_LIMIT",
   );
   // Hits maxDepth = 2 when moving into d2-f1 (depth 1 + subtree depth 2 = 3 > 2).
   assert.throws(
-    () => assertSharedDrivePlacementLimits(trashedRootCatalog, "d2-f1", { items: restored.itemCount, folderDepth: restored.folderDepth }, { maxItems: 10, maxDepth: 2 }),
+    () =>
+      assertSharedDrivePlacementLimits(
+        trashedRootCatalog,
+        "d2-f1",
+        { items: restored.itemCount, folderDepth: restored.folderDepth },
+        { maxItems: 10, maxDepth: 2 },
+      ),
     (err: unknown) => errorReason(err) === "SHARED_DRIVE_DEPTH_LIMIT",
   );
 });

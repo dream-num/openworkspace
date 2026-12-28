@@ -1,20 +1,26 @@
-import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
-import type { ResolvedCard, ResolvedCardKind } from "@open-workspace/core/resource-links";
-import type { JsonSchema } from "@open-workspace/core/capability";
-import { agentFaceSchema, agentOwnerBadgeSchema, type AgentFace, type AgentOwnerBadge } from "@open-workspace/core/agent-face";
-import { directoryMemberStates, type DirectoryMemberState } from "@open-workspace/core/people";
-import { conversationRoute } from "@open-workspace/core/navigation";
-import { organizationGoalAddressed } from "@open-workspace/core/mention";
 import type { DelegationEnd } from "@open-workspace/core/agent-delegation";
+import { agentFaceSchema, agentOwnerBadgeSchema } from "@open-workspace/core/agent-face";
+import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
+import type { FileAiDisclosureSummary } from "@open-workspace/core/ai-disclosure";
+import type { JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
+import { organizationGoalAddressed } from "@open-workspace/core/mention";
+import { answerKeptReasons, chatTaskStates } from "@open-workspace/core/mention-task";
+import type { AnswerKept, ChatTaskState } from "@open-workspace/core/mention-task";
+import { conversationRoute } from "@open-workspace/core/navigation";
+import { directoryMemberStates } from "@open-workspace/core/people";
+import type { DirectoryMemberState } from "@open-workspace/core/people";
+import type { ResolvedCard, ResolvedCardKind } from "@open-workspace/core/resource-links";
 import type { SpaceAgentDuty, SpaceAgentMode } from "@open-workspace/core/space-agent";
-import { CHAT_SPACE_TODOS_USE, type SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
+import { CHAT_SPACE_ASYNC_USE } from "@open-workspace/core/space-async";
+import type { ChatPollView, ChatSurveyView } from "@open-workspace/core/space-async";
 import type { SpaceMeetingView } from "@open-workspace/core/space-meeting";
-import { CHAT_SPACE_ASYNC_USE, type ChatPollView, type ChatSurveyView } from "@open-workspace/core/space-async";
-import { answerKeptReasons, chatTaskStates, type AnswerKept, type ChatTaskState } from "@open-workspace/core/mention-task";
+import { CHAT_SPACE_TODOS_USE } from "@open-workspace/core/space-todos";
+import type { SpaceTodoReminderKind } from "@open-workspace/core/space-todos";
 import { forwardRuleChanged, forwardRuleMessage } from "./forward-rules.ts";
 import type { ChatPost } from "./post.ts";
-import { snippet, type Mention } from "./text.ts";
+import { snippet } from "./text.ts";
+import type { Mention } from "./text.ts";
 
 /*
  * Chat's contract between its server and its page, and what programs read in its capabilities' schemas (M1;
@@ -32,7 +38,12 @@ export * from "./forward-rules.ts";
 
 /** A page of shared rooms, without message previews or membership lists. */
 export interface CommonConversations {
-  items: { id: string; name: string; avatarUrl?: string; avatarPeople?: Pick<ChatPerson, "id" | "name" | "picture">[] }[];
+  items: {
+    id: string;
+    name: string;
+    avatarUrl?: string;
+    avatarPeople?: Pick<ChatPerson, "id" | "name" | "picture">[];
+  }[];
   next?: { lastActivityAt: number; id: string };
 }
 
@@ -55,7 +66,10 @@ export type NotifyLevel = (typeof notifyLevels)[number];
 /** How much of what was written before someone was added they may read (CHAT-004). */
 export const historyModes = ["none", "last", "all"] as const;
 export type HistoryMode = (typeof historyModes)[number];
-export interface HistoryGrant { mode: HistoryMode; count?: number }
+export interface HistoryGrant {
+  mode: HistoryMode;
+  count?: number;
+}
 
 /** The resource types Chat registers with the authorization service. */
 export const CONVERSATION = "chat.conversation";
@@ -69,7 +83,14 @@ export const INBOX = "chat.inbox";
 export const CONVERSATION_SUBJECT = "chat.conversation";
 
 /** A person as Chat shows them. A guest of the organization is `external`, labeled so wherever their name appears (CHAT-063). */
-export interface ChatPerson { id: string; name: string; email?: string; picture?: string; external?: boolean; state?: DirectoryMemberState }
+export interface ChatPerson {
+  id: string;
+  name: string;
+  email?: string;
+  picture?: string;
+  external?: boolean;
+  state?: DirectoryMemberState;
+}
 
 export type ReceiptStatus = "read" | "unread";
 export type ReceiptListInput = {
@@ -91,43 +112,106 @@ export interface ReceiptPage {
 }
 
 const personProperties = {
-  id: { type: "string" }, name: { type: "string" }, email: { type: "string" }, picture: { type: "string" },
+  id: { type: "string" },
+  name: { type: "string" },
+  email: { type: "string" },
+  picture: { type: "string" },
   external: { type: "boolean", description: "A guest of the organization." },
-  state: { type: "string", enum: [...directoryMemberStates], description: "Lifecycle standing of the person in this organization." },
+  state: {
+    type: "string",
+    enum: [...directoryMemberStates],
+    description: "Lifecycle standing of the person in this organization.",
+  },
 };
 export const chatPersonSchema: JsonSchema = { type: "object", required: ["id", "name"], properties: personProperties };
 
 /** An app's sender id is its connector id. A person keeps their directory profile. */
-export type ChatAuthor = (ChatPerson & { kind: "person" }) | { kind: "app"; id: string; name: string; spaceAgent?: true; organizationAgent?: true; personalAgent?: true; /** Whose agent a personal agent is, by name (WSA-031). */ of?: string; /** Who an agent belongs to, carried for composite agent avatars (AGV1). */ owner?: AgentOwnerBadge; face?: AgentFace; platform?: string };
+export type ChatAuthor =
+  | (ChatPerson & { kind: "person" })
+  | {
+      kind: "app";
+      id: string;
+      name: string;
+      spaceAgent?: true;
+      organizationAgent?: true;
+      personalAgent?: true;
+      /** Whose agent a personal agent is, by name (WSA-031). */ of?: string;
+      /** Who an agent belongs to, carried for composite agent avatars (AGV1). */ owner?: AgentOwnerBadge;
+      face?: AgentFace;
+      platform?: string;
+    };
 export const chatAuthorSchema: JsonSchema = {
   oneOf: [
-    { type: "object", required: ["kind", "id", "name"], properties: { ...personProperties, kind: { const: "person" } } },
-    { type: "object", required: ["kind", "id", "name"], additionalProperties: false,
-      properties: { kind: { const: "app" }, spaceAgent: { const: true }, organizationAgent: { const: true }, personalAgent: { const: true }, of: { type: "string", description: "Whose agent a personal agent is, by name." }, owner: agentOwnerBadgeSchema, face: agentFaceSchema, platform: { type: "string", minLength: 1 }, id: { type: "string", description: "The connector id." }, name: { type: "string" } } },
+    {
+      type: "object",
+      required: ["kind", "id", "name"],
+      properties: { ...personProperties, kind: { const: "person" } },
+    },
+    {
+      type: "object",
+      required: ["kind", "id", "name"],
+      additionalProperties: false,
+      properties: {
+        kind: { const: "app" },
+        spaceAgent: { const: true },
+        organizationAgent: { const: true },
+        personalAgent: { const: true },
+        of: { type: "string", description: "Whose agent a personal agent is, by name." },
+        owner: agentOwnerBadgeSchema,
+        face: agentFaceSchema,
+        platform: { type: "string", minLength: 1 },
+        id: { type: "string", description: "The connector id." },
+        name: { type: "string" },
+      },
+    },
   ],
 };
 
 /** What the caller may see about a connector offered in this conversation's picker. */
-export interface ChatConnector { id: string; name: string; kind: "agent" | "mcp"; description: string }
+export interface ChatConnector {
+  id: string;
+  name: string;
+  kind: "agent" | "mcp";
+  description: string;
+}
 export const chatConnectorSchema: JsonSchema = {
-  type: "object", required: ["id", "name", "kind", "description"], additionalProperties: false,
-  properties: { id: { type: "string" }, name: { type: "string" }, kind: { enum: ["agent", "mcp"] },
-    description: { type: "string", description: "One line approved for the picker." } },
+  type: "object",
+  required: ["id", "name", "kind", "description"],
+  additionalProperties: false,
+  properties: {
+    id: { type: "string" },
+    name: { type: "string" },
+    kind: { enum: ["agent", "mcp"] },
+    description: { type: "string", description: "One line approved for the picker." },
+  },
 };
 
 export { answerKeptReasons, chatTaskStates, type AnswerKept, type ChatTaskState };
 
 /** The task id opens its view. Only the requester may cancel, while the task can still be cancelled. */
 export interface ThreadTask {
-  task: string; state: ChatTaskState; requester: string; canCancel: boolean;
+  task: string;
+  state: ChatTaskState;
+  requester: string;
+  canCancel: boolean;
   /** Why the answer is in the task's page rather than in the thread (CHAT-103). */
   kept?: AnswerKept;
 }
 export const threadTaskSchema: JsonSchema = {
-  type: "object", required: ["task", "state", "requester", "canCancel"], additionalProperties: false,
-  properties: { task: { type: "string" }, state: { enum: [...chatTaskStates] }, requester: { type: "string" },
+  type: "object",
+  required: ["task", "state", "requester", "canCancel"],
+  additionalProperties: false,
+  properties: {
+    task: { type: "string" },
+    state: { enum: [...chatTaskStates] },
+    requester: { type: "string" },
     canCancel: { type: "boolean", description: "Whether this reader can cancel the task now." },
-    kept: { enum: [...answerKeptReasons], description: "Why the answer is in the task's page and not in the thread: audience, someone here is outside the people the app may reply to; files, someone here cannot open what it was made from." } },
+    kept: {
+      enum: [...answerKeptReasons],
+      description:
+        "Why the answer is in the task's page and not in the thread: audience, someone here is outside the people the app may reply to; files, someone here cannot open what it was made from.",
+    },
+  },
 };
 
 /** A Drive file in a message, as Drive resolves it for the reader (CHAT-040). A restricted card says nothing of the file. */
@@ -155,7 +239,14 @@ export const sharedRoles = ["viewer", "commenter", "editor"] as const;
 export type SharedRole = (typeof sharedRoles)[number];
 
 /** A meeting in a message (CHAT-073, AGH-252): it starts or joins a meeting where Meet provides one. */
-export interface MeetingCard { title?: string; link?: string; code?: string; start?: string; end?: string; agenda?: string }
+export interface MeetingCard {
+  title?: string;
+  link?: string;
+  code?: string;
+  start?: string;
+  end?: string;
+  agenda?: string;
+}
 
 /** Authenticated route prefix serving custom conversation cover avatars from workspace blob storage. */
 export const CHAT_CONVERSATION_AVATARS = "/workspace-api/chat/avatars";
@@ -227,11 +318,24 @@ export const outsideLinkPreviewSchema: JsonSchema = {
   additionalProperties: false,
   properties: {
     url: { type: "string", minLength: 10, maxLength: 2048, description: "The outside https URL that was previewed." },
-    title: { type: "string", minLength: 1, maxLength: 300, description: "Page title from Open Graph, Twitter card, or HTML <title>." },
+    title: {
+      type: "string",
+      minLength: 1,
+      maxLength: 300,
+      description: "Page title from Open Graph, Twitter card, or HTML <title>.",
+    },
     description: { type: "string", maxLength: 600, description: "Optional short description from page metadata." },
     siteName: { type: "string", maxLength: 120, description: "Site name or host of the outside page." },
-    faviconUrl: { type: "string", maxLength: 256, description: "Workspace-hosted path to the cached raster favicon, if available." },
-    imageKey: { type: "string", pattern: CHAT_LINK_PREVIEW_IMAGE_KEY.source, description: "Blob key of the workspace-hosted preview image." },
+    faviconUrl: {
+      type: "string",
+      maxLength: 256,
+      description: "Workspace-hosted path to the cached raster favicon, if available.",
+    },
+    imageKey: {
+      type: "string",
+      pattern: CHAT_LINK_PREVIEW_IMAGE_KEY.source,
+      description: "Blob key of the workspace-hosted preview image.",
+    },
   },
 };
 
@@ -271,7 +375,7 @@ export function extractFirstOutsideUrl(text: string, publicOrigin?: string): str
   }
   candidates.sort((a, b) => a.index - b.index);
   for (const candidate of candidates) {
-    if (candidate.url.length > 2048 || /[\u0000-\u001f\u007f]/.test(candidate.url)) continue;
+    if (candidate.url.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(candidate.url)) continue;
     try {
       const parsed = new URL(candidate.url);
       if (parsed.protocol !== "https:" || parsed.username || parsed.password) continue;
@@ -290,61 +394,189 @@ export const CHAT_EMOJI_NAME = /^[a-z0-9][a-z0-9_]{1,31}$/;
 // The first row of each category also makes up the featured page. Use the
 // corresponding Unicode entry for localized names and search synonyms.
 export const emojiPacks = {
-  "anim": {
+  anim: {
     faces: {
-      joy: "😂", smile: "😊", giggle: "🤭", sunglasses: "😎", wink: "😉",
-      grin: "😁", tonguewink: "😜", smilehappy: "😄", angel: "😇", derpyhappy: "🤪",
-      owo: "😮", aww: "🥺", uwu: "🥰", nwn: "☺️", derpy: "🙃",
-      surpriseblush: "😳", hearteyes: "😍", whistle: "😗", squish: "🫠", drool: "🤤",
+      joy: "😂",
+      smile: "😊",
+      giggle: "🤭",
+      sunglasses: "😎",
+      wink: "😉",
+      grin: "😁",
+      tonguewink: "😜",
+      smilehappy: "😄",
+      angel: "😇",
+      derpyhappy: "🤪",
+      owo: "😮",
+      aww: "🥺",
+      uwu: "🥰",
+      nwn: "☺️",
+      derpy: "🙃",
+      surpriseblush: "😳",
+      hearteyes: "😍",
+      whistle: "😗",
+      squish: "🫠",
+      drool: "🤤",
     },
     gestures: {
-      wave: "👋", nod: "🙂‍↕️", headshake: "🙂‍↔️", salute: "🫡", pats: "🫳",
-      shrug: "🤷", peek: "🫣", thinking: "🤔", raisehand: "🙋", attention: "👀",
-      kiss: "😘", smooch: "😚", couple: "💑", sadpats: "🫂", thinkingeyes: "🧐",
-      nomcookie: "🍪", popcorn: "🍿", nom: "😋", lurk: "🫥", stare: "👁️",
+      wave: "👋",
+      nod: "🙂‍↕️",
+      headshake: "🙂‍↔️",
+      salute: "🫡",
+      pats: "🫳",
+      shrug: "🤷",
+      peek: "🫣",
+      thinking: "🤔",
+      raisehand: "🙋",
+      attention: "👀",
+      kiss: "😘",
+      smooch: "😚",
+      couple: "💑",
+      sadpats: "🫂",
+      thinkingeyes: "🧐",
+      nomcookie: "🍪",
+      popcorn: "🍿",
+      nom: "😋",
+      lurk: "🫥",
+      stare: "👁️",
     },
     moods: {
-      cry: "😭", sadrain: "😢", panic: "😱", nervous: "😰", rage: "😡",
-      melt: "🫠", sleepy: "😪", woah: "😲", unamused: "😒", rollingeyes: "🙄",
-      sigh: "😮‍💨", sweating: "😓", dizzy: "😵", flushed: "😳", grimace: "😬",
-      scream: "😨", sleeping: "😴", goodnight: "🌙", weary: "😩", painrain: "🌧️",
+      cry: "😭",
+      sadrain: "😢",
+      panic: "😱",
+      nervous: "😰",
+      rage: "😡",
+      melt: "🫠",
+      sleepy: "😪",
+      woah: "😲",
+      unamused: "😒",
+      rollingeyes: "🙄",
+      sigh: "😮‍💨",
+      sweating: "😓",
+      dizzy: "😵",
+      flushed: "😳",
+      grimace: "😬",
+      scream: "😨",
+      sleeping: "😴",
+      goodnight: "🌙",
+      weary: "😩",
+      painrain: "🌧️",
     },
     party: {
-      cheer: "🙌", jam: "🎧", bounce: "🥳", party: "🎉", hype: "🤩",
-      guitar: "🎸", saxophone: "🎷", drum: "🥁", microphone: "🎤", keyboard: "🎹",
-      dancer: "💃", maracas: "🪇", note: "🎵", whee: "😆", hop: "🐇",
-      blastoff: "🚀", wobroll: "🤸", enjoyrain: "🌈", caramelldansen: "🕺", gift: "🎁",
+      cheer: "🙌",
+      jam: "🎧",
+      bounce: "🥳",
+      party: "🎉",
+      hype: "🤩",
+      guitar: "🎸",
+      saxophone: "🎷",
+      drum: "🥁",
+      microphone: "🎤",
+      keyboard: "🎹",
+      dancer: "💃",
+      maracas: "🪇",
+      note: "🎵",
+      whee: "😆",
+      hop: "🐇",
+      blastoff: "🚀",
+      wobroll: "🤸",
+      enjoyrain: "🌈",
+      caramelldansen: "🕺",
+      gift: "🎁",
     },
   },
   "3d": {
     faces: {
-      face_with_tears_of_joy: "😂", rolling_on_the_floor_laughing: "🤣", grinning_face: "😀", smiling_face_with_hearts: "🥰", smiling_face_with_sunglasses: "😎",
-      beaming_face_with_smiling_eyes: "😁", winking_face: "😉", zany_face: "🤪", upside_down_face: "🙃", face_savoring_food: "😋",
-      grinning_face_with_sweat: "😅", hugging_face: "🤗", smiling_face_with_halo: "😇", nerd_face: "🤓", smirking_face: "😏",
-      face_with_tongue: "😛", winking_face_with_tongue: "😜", face_blowing_a_kiss: "😘", smiling_face_with_heart_eyes: "😍", cowboy_hat_face: "🤠",
+      face_with_tears_of_joy: "😂",
+      rolling_on_the_floor_laughing: "🤣",
+      grinning_face: "😀",
+      smiling_face_with_hearts: "🥰",
+      smiling_face_with_sunglasses: "😎",
+      beaming_face_with_smiling_eyes: "😁",
+      winking_face: "😉",
+      zany_face: "🤪",
+      upside_down_face: "🙃",
+      face_savoring_food: "😋",
+      grinning_face_with_sweat: "😅",
+      hugging_face: "🤗",
+      smiling_face_with_halo: "😇",
+      nerd_face: "🤓",
+      smirking_face: "😏",
+      face_with_tongue: "😛",
+      winking_face_with_tongue: "😜",
+      face_blowing_a_kiss: "😘",
+      smiling_face_with_heart_eyes: "😍",
+      cowboy_hat_face: "🤠",
     },
     gestures: {
-      thumbs_up: "👍", thumbs_down: "👎", waving_hand: "👋", clapping_hands: "👏", folded_hands: "🙏",
-      heart_hands: "🫶", handshake: "🤝", victory_hand: "✌️", ok_hand: "👌", flexed_biceps: "💪",
-      crossed_fingers: "🤞", call_me_hand: "🤙", raising_hands: "🙌", raised_fist: "✊", oncoming_fist: "👊",
-      person_facepalming: "🤦", person_raising_hand: "🙋", eyes: "👀", shushing_face: "🤫", thinking_face: "🤔",
+      thumbs_up: "👍",
+      thumbs_down: "👎",
+      waving_hand: "👋",
+      clapping_hands: "👏",
+      folded_hands: "🙏",
+      heart_hands: "🫶",
+      handshake: "🤝",
+      victory_hand: "✌️",
+      ok_hand: "👌",
+      flexed_biceps: "💪",
+      crossed_fingers: "🤞",
+      call_me_hand: "🤙",
+      raising_hands: "🙌",
+      raised_fist: "✊",
+      oncoming_fist: "👊",
+      person_facepalming: "🤦",
+      person_raising_hand: "🙋",
+      eyes: "👀",
+      shushing_face: "🤫",
+      thinking_face: "🤔",
     },
     moods: {
-      melting_face: "🫠", loudly_crying_face: "😭", angry_face: "😠", pleading_face: "🥺", astonished_face: "😲",
-      face_with_rolling_eyes: "🙄", yawning_face: "🥱", face_with_monocle: "🧐", face_with_spiral_eyes: "😵‍💫", cold_face: "🥶",
-      anxious_face_with_sweat: "😰", face_screaming_in_fear: "😱", unamused_face: "😒", grimacing_face: "😬", face_holding_back_tears: "🥹",
-      flushed_face: "😳", sleepy_face: "😪", face_with_medical_mask: "😷", drooling_face: "🤤", pouting_face: "😡",
+      melting_face: "🫠",
+      loudly_crying_face: "😭",
+      angry_face: "😠",
+      pleading_face: "🥺",
+      astonished_face: "😲",
+      face_with_rolling_eyes: "🙄",
+      yawning_face: "🥱",
+      face_with_monocle: "🧐",
+      face_with_spiral_eyes: "😵‍💫",
+      cold_face: "🥶",
+      anxious_face_with_sweat: "😰",
+      face_screaming_in_fear: "😱",
+      unamused_face: "😒",
+      grimacing_face: "😬",
+      face_holding_back_tears: "🥹",
+      flushed_face: "😳",
+      sleepy_face: "😪",
+      face_with_medical_mask: "😷",
+      drooling_face: "🤤",
+      pouting_face: "😡",
     },
     party: {
-      fire: "🔥", party_popper: "🎉", rocket: "🚀", star: "⭐", beating_heart: "💓",
-      birthday_cake: "🎂", clinking_glasses: "🥂", partying_face: "🥳", star_struck: "🤩", rainbow: "🌈",
-      heart_on_fire: "❤️‍🔥", musical_notes: "🎶", man_dancing: "🕺", woman_dancing: "💃", glowing_star: "🌟",
-      heart_with_arrow: "💘", revolving_hearts: "💞", heart_with_ribbon: "💝", sparkling_heart: "💖", shooting_star: "🌠",
+      fire: "🔥",
+      party_popper: "🎉",
+      rocket: "🚀",
+      star: "⭐",
+      beating_heart: "💓",
+      birthday_cake: "🎂",
+      clinking_glasses: "🥂",
+      partying_face: "🥳",
+      star_struck: "🤩",
+      rainbow: "🌈",
+      heart_on_fire: "❤️‍🔥",
+      musical_notes: "🎶",
+      man_dancing: "🕺",
+      woman_dancing: "💃",
+      glowing_star: "🌟",
+      heart_with_arrow: "💘",
+      revolving_hearts: "💞",
+      heart_with_ribbon: "💝",
+      sparkling_heart: "💖",
+      shooting_star: "🌠",
     },
   },
 };
 export type ImagePack = keyof typeof emojiPacks;
-export type ImageCategory = keyof typeof emojiPacks[ImagePack];
+export type ImageCategory = keyof (typeof emojiPacks)[ImagePack];
 
 export const imageEmojiPattern = /:(3d|anim|fluent|blob|org)_([a-z0-9][a-z0-9_]{1,31}):/g;
 const imageEmojiToken = new RegExp(`^${imageEmojiPattern.source}$`);
@@ -356,7 +588,7 @@ export function imageEmojiUrl(value: string) {
   // Earlier messages used the source collection as their prefix.
   const threeD = pack === "3d" || pack === "fluent";
   const groups = emojiPacks[threeD ? "3d" : "anim"];
-  if (Object.values(groups).some(group => Object.hasOwn(group, name))) {
+  if (Object.values(groups).some((group) => Object.hasOwn(group, name))) {
     return `/emoji/${threeD ? "fluent" : "blob"}/${name}.webp`;
   }
 }
@@ -371,7 +603,12 @@ export interface ChatEmojiList {
   requiresReview: boolean;
 }
 
-export interface Reaction { emoji: string; count: number; mine: boolean; people: string[] }
+export interface Reaction {
+  emoji: string;
+  count: number;
+  mine: boolean;
+  people: string[];
+}
 
 // ---------------------------------------------------------------------------------------------------------------
 // Voice (V3; docs/design/voice-input.md, section 8). Two uses of the models module, declared by Chat's server so that
@@ -411,15 +648,23 @@ export const SCREEN_RECORDING_SECONDS_LIMIT = 1800;
 export const VIDEO_MESSAGE_SECONDS = 180;
 /** What a conversation's composer may capture (CHAT-169), and whether it records video messages (CHAT-166). */
 export interface ConversationCapture {
-  screenshots: boolean; screenRecording: boolean; screenRecordingSeconds: number;
+  screenshots: boolean;
+  screenRecording: boolean;
+  screenRecordingSeconds: number;
   /** Video messages are offered here, up to `videoMessageSeconds`. Absent from a server older than VM1. */
-  videoMessage?: boolean; videoMessageSeconds?: number;
+  videoMessage?: boolean;
+  videoMessageSeconds?: number;
 }
 /**
  * A video message (CHAT-166): a message whose one file is a recording of the sender's camera, shown as a video message
  * and played inline. The file is an ordinary Drive file; `clip` says what it is.
  */
-export interface MessageClip { kind: "video"; seconds: number; width: number; height: number }
+export interface MessageClip {
+  kind: "video";
+  seconds: number;
+  width: number;
+  height: number;
+}
 /** The most bytes a second of a recording may take: what 16 kHz 16-bit mono PCM takes, above any speech codec. */
 export const VOICE_BYTES_PER_SECOND = 32_000;
 
@@ -523,7 +768,15 @@ export interface CallNotice {
 export const callEnds = ["ended", "missed", "declined", "cancelled", "empty", "failed", "left"] as const;
 export type CallEnd = (typeof callEnds)[number];
 /** What a card says to its reader: ringing for the caller is "calling", for the others "incoming"; after that the call runs or is over. */
-export type CallCardState = "calling" | "incoming" | "active" | "ended" | "missed" | "noAnswer" | "declined" | "cancelled";
+export type CallCardState =
+  | "calling"
+  | "incoming"
+  | "active"
+  | "ended"
+  | "missed"
+  | "noAnswer"
+  | "declined"
+  | "cancelled";
 export function callCardState(notice: CallNotice, reader: string): CallCardState {
   const own = notice.by === reader;
   if (notice.endedAt === undefined) return notice.startedAt !== undefined ? "active" : own ? "calling" : "incoming";
@@ -533,16 +786,48 @@ export function callCardState(notice: CallNotice, reader: string): CallCardState
   return own ? "noAnswer" : "missed";
 }
 
-export interface ForwardedMessage { platform?: string; conversationName: string; authorName: string; sentAt: number; source?: ChatLink }
+export interface ForwardedMessage {
+  platform?: string;
+  conversationName: string;
+  authorName: string;
+  sentAt: number;
+  source?: ChatLink;
+}
 /** A single quoted source as this reader may see it now. An unavailable source discloses no identifiers or text. */
-export type MessageQuote = { state: "unavailable" } | {
-  state: "available"; message: string; thread?: string; expiresAt?: number; sender: ChatAuthor; text: string; kind: "text" | "file" | "voice" | "meeting";
-};
+export type MessageQuote =
+  | { state: "unavailable" }
+  | {
+      state: "available";
+      message: string;
+      thread?: string;
+      expiresAt?: number;
+      sender: ChatAuthor;
+      text: string;
+      kind: "text" | "file" | "voice" | "meeting";
+    };
 
-export function quoteOf(source: Pick<ChatMessage, "id" | "thread" | "sender" | "text" | "removed" | "unavailable" | "pendingCards"> & { voice?: unknown; meeting?: unknown; files: readonly unknown[] }): MessageQuote {
+export function quoteOf(
+  source: Pick<ChatMessage, "id" | "thread" | "sender" | "text" | "removed" | "unavailable" | "pendingCards"> & {
+    voice?: unknown;
+    meeting?: unknown;
+    files: readonly unknown[];
+  },
+): MessageQuote {
   if (source.removed || source.unavailable) return { state: "unavailable" };
-  return { state: "available", message: source.id, ...(source.thread && { thread: source.thread }), sender: source.sender,
-    text: snippet(source.text), kind: source.voice ? "voice" : source.files.length || source.pendingCards?.files ? "file" : source.meeting ? "meeting" : "text" };
+  return {
+    state: "available",
+    message: source.id,
+    ...(source.thread && { thread: source.thread }),
+    sender: source.sender,
+    text: snippet(source.text),
+    kind: source.voice
+      ? "voice"
+      : source.files.length || source.pendingCards?.files
+        ? "file"
+        : source.meeting
+          ? "meeting"
+          : "text",
+  };
 }
 
 /** Live interactive approval card posted into Chat: approvers decide directly from the card (BP55 Step 2; B.2). */
@@ -735,7 +1020,16 @@ export interface ConversationPermissions {
  * shows the others disabled with the reason, never as if they worked. CA2 adds answering, CA3 welcoming and
  * housekeeping, CA4 todos, CA5 summaries, CA6 meetings.
  */
-export const spaceAgentDutiesBuilt: readonly SpaceAgentDuty[] = ["answering", "welcoming", "housekeeping", "todos", "summaries", "meetings", "polls", "standups"];
+export const spaceAgentDutiesBuilt: readonly SpaceAgentDuty[] = [
+  "answering",
+  "welcoming",
+  "housekeeping",
+  "todos",
+  "summaries",
+  "meetings",
+  "polls",
+  "standups",
+];
 
 export { CHAT_SPACE_TODOS_USE, CHAT_SPACE_ASYNC_USE };
 export const TODO_REMINDER_EVENT = "chat.todos.reminded";
@@ -756,8 +1050,14 @@ export interface TodoReminderCard {
 /** The board posts one picked person and one task reference. The task title stays with Todos. */
 export function isTaskMention(message: Pick<ChatMessage, "text" | "mentions">, links?: { ref: { type: string } }[]) {
   const [mention] = message.mentions;
-  return links?.length === 1 && links[0].ref.type === "todos.item" && message.mentions.length === 1
-    && mention.ref.kind === "person" && mention.start === 0 && mention.length === message.text.length;
+  return (
+    links?.length === 1 &&
+    links[0].ref.type === "todos.item" &&
+    message.mentions.length === 1 &&
+    mention.ref.kind === "person" &&
+    mention.start === 0 &&
+    mention.length === message.text.length
+  );
 }
 
 /** One to-do on a space's shared task board (AGH-231). */
@@ -772,7 +1072,12 @@ export interface SpaceTodoBoardItem {
   state: "pending" | "open" | "done" | "dismissed";
   due?: { date: string; time?: string; timeZone?: string; at?: string };
   overdue: boolean;
-  source?: { type: string; id?: string; anchor?: { kind: string; id: string; at?: number; thread?: string }; available: boolean };
+  source?: {
+    type: string;
+    id?: string;
+    anchor?: { kind: string; id: string; at?: number; thread?: string };
+    available: boolean;
+  };
   version: number;
   access: "manage" | "edit" | "read";
 }
@@ -838,10 +1143,22 @@ export interface InactiveMemberView {
 }
 
 /** A frequent question of a space (AGH-214), as chat.faq.list answers it: proposed ones to the managers alone. */
-export interface FaqEntry { id: string; state: "proposed" | "accepted"; thread: string; question: string; answer: string; by: string; at: number; version: number }
+export interface FaqEntry {
+  id: string;
+  state: "proposed" | "accepted";
+  thread: string;
+  question: string;
+  answer: string;
+  by: string;
+  at: number;
+  version: number;
+}
 
 /** What a reader is told of an answer the space's agent posted (AGH-215): whether it is disputed, and what they said of it. */
-export interface AgentAnswerState { disputed?: true; mine?: "helpful" | "wrong" | "corrected" }
+export interface AgentAnswerState {
+  disputed?: true;
+  mine?: "helpful" | "wrong" | "corrected";
+}
 
 /**
  * The agent appointed to a space, as its header and its member list show it (AGH-203): which agent, whose it is, and
@@ -878,7 +1195,10 @@ export interface ConversationAgent {
 export const CHAT_CATCH_UP_USE = "chat.catchUp";
 
 /** A point of a catch-up, with the messages it rests on, each opened under its reader's own access. */
-export interface CatchUpPoint { text: string; links: { message: string; thread?: string }[] }
+export interface CatchUpPoint {
+  text: string;
+  links: { message: string; thread?: string }[];
+}
 
 /** A reader's private catch-up on their unread messages, as chat.agent.catchup answers it (AGH-240). */
 export interface CatchUp {
@@ -923,12 +1243,30 @@ export interface DigestView {
 export const digestItemKinds = ["decision", "question", "file", "action"] as const;
 export type DigestItemKind = (typeof digestItemKinds)[number];
 /** One line of a digest, linked to its thread (AGH-241). */
-export interface DigestItem { kind: DigestItemKind; text: string; thread: string }
+export interface DigestItem {
+  kind: DigestItemKind;
+  text: string;
+  thread: string;
+}
 /** A digest made: the one posted in the space, or a member's own. */
-export interface SpaceDigest { id: string; conversation: string; period: string; items: DigestItem[]; files: string[]; message?: string; at: number }
+export interface SpaceDigest {
+  id: string;
+  conversation: string;
+  period: string;
+  items: DigestItem[];
+  files: string[];
+  message?: string;
+  at: number;
+}
 
 /** What may be given to someone added, by the organization's settings (CHAT-004, CHAT-064). */
-export interface HistoryPolicy { offers: HistoryMode[]; mode: HistoryMode; count: number; maxCount: number; locked: boolean }
+export interface HistoryPolicy {
+  offers: HistoryMode[];
+  mode: HistoryMode;
+  count: number;
+  maxCount: number;
+  locked: boolean;
+}
 
 export interface SpaceSettings {
   /** Personal secretaries may be addressed here only after a manager opts in. */
@@ -1181,9 +1519,15 @@ export function effectiveMessageExpiry(input: {
 }): number | undefined {
   const candidates: number[] = [];
   if (typeof input.expiresAt === "number" && Number.isFinite(input.expiresAt)) candidates.push(input.expiresAt);
-  if (typeof input.unreadExpiresAt === "number" && Number.isFinite(input.unreadExpiresAt)) candidates.push(input.unreadExpiresAt);
-  if (typeof input.readTriggeredAt === "number" && Number.isFinite(input.readTriggeredAt)
-    && typeof input.readSeconds === "number" && Number.isFinite(input.readSeconds) && input.readSeconds > 0) {
+  if (typeof input.unreadExpiresAt === "number" && Number.isFinite(input.unreadExpiresAt))
+    candidates.push(input.unreadExpiresAt);
+  if (
+    typeof input.readTriggeredAt === "number" &&
+    Number.isFinite(input.readTriggeredAt) &&
+    typeof input.readSeconds === "number" &&
+    Number.isFinite(input.readSeconds) &&
+    input.readSeconds > 0
+  ) {
     candidates.push(input.readTriggeredAt + input.readSeconds * 1000);
   }
   return candidates.length ? Math.min(...candidates) : undefined;
@@ -1198,7 +1542,11 @@ export function validateEphemeralTimers(
   if (!Number.isInteger(readSeconds) || readSeconds < policy.minReadSeconds || readSeconds > policy.maxReadSeconds) {
     return `Read timer must be between ${policy.minReadSeconds} and ${policy.maxReadSeconds} seconds.`;
   }
-  if (!Number.isInteger(unreadSeconds) || unreadSeconds < policy.minUnreadSeconds || unreadSeconds > policy.maxUnreadSeconds) {
+  if (
+    !Number.isInteger(unreadSeconds) ||
+    unreadSeconds < policy.minUnreadSeconds ||
+    unreadSeconds > policy.maxUnreadSeconds
+  ) {
     return `Unread lifetime must be between ${policy.minUnreadSeconds} and ${policy.maxUnreadSeconds} seconds.`;
   }
   return undefined;
@@ -1322,7 +1670,12 @@ export type NotificationReason = ChatNotification["reason"];
 // Links (CHAT-013, CHAT-023). A link names the conversation, the thread's root where there is one, and the message;
 // opening it checks access then.
 
-export interface ChatLink { conversation: string; thread?: string; message?: string; ask?: string }
+export interface ChatLink {
+  conversation: string;
+  thread?: string;
+  message?: string;
+  ask?: string;
+}
 
 /** The page's address of a conversation, a thread, or a message in either. */
 export function chatRoute(link: ChatLink) {
@@ -1332,14 +1685,36 @@ export function chatRoute(link: ChatLink) {
 
 export type ChatPlace =
   | { view: "app"; id: string }
-  | { view: "home" } | { view: "mentions" } | { view: "starred" } | { view: "browse" } | { view: "threads" }
-  | { view: "search"; query: string; type?: SearchMessageType; conversation?: string; sender?: string; after?: string; before?: string }
+  | { view: "home" }
+  | { view: "mentions" }
+  | { view: "starred" }
+  | { view: "browse" }
+  | { view: "threads" }
+  | {
+      view: "search";
+      query: string;
+      type?: SearchMessageType;
+      conversation?: string;
+      sender?: string;
+      after?: string;
+      before?: string;
+    }
   | ({ view: "conversation" } & ChatLink);
 
 /** What an address of the Chat app shows. */
 export function chatPlace(route: string): ChatPlace {
   const [path, search = ""] = route.split("?");
-  const parts = path.split("/").filter(Boolean).slice(1).map((part) => { try { return decodeURIComponent(part); } catch { return part; } });
+  const parts = path
+    .split("/")
+    .filter(Boolean)
+    .slice(1)
+    .map((part) => {
+      try {
+        return decodeURIComponent(part);
+      } catch {
+        return part;
+      }
+    });
   if (parts[0] === "apps" && parts[1]) return { view: "app", id: parts[1] };
   if (parts[0] === "c" && parts[1]) {
     const link: ChatLink = { conversation: parts[1] };
@@ -1355,10 +1730,22 @@ export function chatPlace(route: string): ChatPlace {
     const query = new URLSearchParams(search);
     const value = (name: string) => query.get(name) || undefined;
     const rawType = value("type");
-    const type = rawType && (searchMessageTypes as readonly string[]).includes(rawType) ? rawType as SearchMessageType : undefined;
-    return { view: "search", query: query.get("q") ?? "", ...(type ? { type } : {}), conversation: value("conversation"), sender: value("sender"), after: value("after"), before: value("before") };
+    const type =
+      rawType && (searchMessageTypes as readonly string[]).includes(rawType)
+        ? (rawType as SearchMessageType)
+        : undefined;
+    return {
+      view: "search",
+      query: query.get("q") ?? "",
+      ...(type ? { type } : {}),
+      conversation: value("conversation"),
+      sender: value("sender"),
+      after: value("after"),
+      before: value("before"),
+    };
   }
-  if (parts[0] === "mentions" || parts[0] === "starred" || parts[0] === "browse" || parts[0] === "threads") return { view: parts[0] };
+  if (parts[0] === "mentions" || parts[0] === "starred" || parts[0] === "browse" || parts[0] === "threads")
+    return { view: parts[0] };
   return { view: "home" };
 }
 
@@ -1367,94 +1754,309 @@ export function chatPlace(route: string): ChatPlace {
 // `chat.message.get` under the reader's own access (CHAT-081). Notifications and read positions are about the
 // person's inbox, which only they read: K3 delivers `chat.notification.created` to phones.
 
-const conversationEvent = (type: string, description: string, properties: Record<string, unknown>, required = Object.keys(properties)): EventDefinition =>
-  ({ type, version: 1, description, resource: CONVERSATION, data: { type: "object", required, properties, additionalProperties: false } });
-const inboxEvent = (type: string, description: string, properties: Record<string, unknown>, required = Object.keys(properties)): EventDefinition =>
-  ({ type, version: 1, description, resource: INBOX, liveRecipient: "subject", data: { type: "object", required, properties, additionalProperties: false } });
+const conversationEvent = (
+  type: string,
+  description: string,
+  properties: Record<string, unknown>,
+  required = Object.keys(properties),
+): EventDefinition => ({
+  type,
+  version: 1,
+  description,
+  resource: CONVERSATION,
+  data: { type: "object", required, properties, additionalProperties: false },
+});
+const inboxEvent = (
+  type: string,
+  description: string,
+  properties: Record<string, unknown>,
+  required = Object.keys(properties),
+): EventDefinition => ({
+  type,
+  version: 1,
+  description,
+  resource: INBOX,
+  liveRecipient: "subject",
+  data: { type: "object", required, properties, additionalProperties: false },
+});
 const id = (description: string) => ({ type: "string", description });
 const conversation = id("The conversation, as chat.conversation.list gives it.");
 const message = id("The message, as chat.message.list gives it.");
 const thread = { type: ["string", "null"], description: "The root of the thread, or null for the main timeline." };
 
 export const chatEvents: EventDefinition[] = [
-  inboxEvent("chat.emoji.changed", "The status of a custom emoji submission changed. Its image is only available through the protected Chat route.",
-    { emoji: id("Submission identifier."), status: { enum: ["pending", "approved", "rejected", "removed"] } }),
-  conversationEvent(organizationGoalAddressed, "An employee addressed one message to the approved organization agent in this space. Only its published flow revision may receive that message.",
-    { conversation, message, author: id("The employee who selected the agent."), address: id("The approved agent address in this space.") }),
-  conversationEvent(forwardRuleMessage, "The ordered Chat cursor offers one posted message to this rule's own Flow. Its current reader must fetch the message separately.",
-    { conversation, rule: id("The forwarding rule."), flow: id("The only Flow that may start."), message: id("The posted message."), sender: id("The message sender.") }),
-  conversationEvent("chat.forwardrule.progressed", "An automatic forwarding rule advanced its delivery position. The event carries no message content, destination address, or credential.",
-    { conversation, rule: id("The forwarding rule.") }),
-  conversationEvent(forwardRuleChanged, "A source member may reread this rule's current settings and destinations after creation, pause, resume, stop or removal.",
-    { conversation, rule: id("The fixed forwarding rule."), version: { type: "integer", minimum: 1 }, state: { enum: ["active", "paused", "stopped", "removed"] } }),
-  inboxEvent("chat.message.forwarded", "The sender's receipt for forwarding one message to one destination. No text, file name or address is published.",
-    { message, state: { enum: ["queued", "sent", "refused"] } }),
-  conversationEvent("chat.conversation.created", "A direct message, group conversation or space was made, or a person's conversation with themselves the first time it was used. Its first members are in chat.member.added events.",
-    { conversation, kind: { type: "string", enum: [...conversationKinds] } }),
-  conversationEvent("chat.conversation.changed", "A conversation's name, description, cover avatar or settings changed, or a group conversation became a space. `fields` names what changed.",
-    { conversation, fields: { type: "array", items: { type: "string" } } }),
-  conversationEvent("chat.conversation.deleted", "A space was deleted, with its messages, by its owner or an administrator.", { conversation }),
-  conversationEvent("chat.member.added", "Someone was added to a conversation or joined it, with how much earlier history they may read.",
-    { conversation, user: id("Who was added."), role: { type: "string", enum: ["member", "manager"] }, history: { type: "string", enum: [...historyModes] }, count: { type: ["integer", "null"] } }),
-  conversationEvent("chat.member.removed", "Someone left a conversation, was removed from it, or lost it with their membership of the organization.",
-    { conversation, user: id("Who is no longer a member."), reason: { type: "string", enum: ["left", "removed", "membership", "guests_off"] } }),
-  conversationEvent("chat.member.changed", "A member's role in a group or space changed.", { conversation, user: id("Whose role changed."), role: { type: "string", enum: ["member", "manager"] } }),
-  conversationEvent(MESSAGE_CREATED, "A message was posted, in the main timeline or as a reply in a thread. Read its text with chat.message.get.",
-    { conversation, message, thread, sender: id("Who wrote it.") }),
-  conversationEvent("chat.message.edited", "A message's text was changed by its author.", { conversation, message, thread }),
-  conversationEvent("chat.message.removed", "A message was removed, recalled or expired by its author, a manager, an administrator, the retention policy or its expiry timer.",
-    { conversation, message, thread, by: { type: "string", enum: ["author", "manager", "administrator", "retention", "expiry"] }, kind: { type: "string", enum: ["remove", "recall"] } }),
-  conversationEvent("chat.message.transcribed", "A voice message's transcript was made, or could not be. With `ready` the message's text is the transcript: read it with chat.message.get.",
-    { conversation, message, thread, state: { type: "string", enum: ["ready", "none", "failed"] } }),
-  ...(["added", "removed"] as const).map(change => conversationEvent("chat.reaction." + change, "A specific emoji reaction was " + change + " on a readable Chat message.",
-    { conversation, message, thread, emoji: id("The exact emoji."), reactor: id("The person whose reaction changed.") })),
-  conversationEvent("chat.reaction.changed", "Someone added or took back an emoji reaction to a message.", { conversation, message, thread }),
-  conversationEvent("chat.thread.resolved", "A thread was taken as done by whoever started it or a manager. Its root is the thread.", { conversation, thread: id("The thread's root message.") }),
-  conversationEvent("chat.faq.changed", "A frequent question of a space was proposed by its agent, accepted, edited or removed by a manager. Read it with chat.faq.list.",
-    { conversation, faq: id("The entry."), state: { type: "string", enum: ["proposed", "accepted", "removed"] } }),
-  conversationEvent("chat.agent.disputed", "A member marked an answer of the space's agent wrong, or a manager marked it corrected. The managers are told.",
-    { conversation, message, disputed: { type: "boolean" } }),
-  conversationEvent("chat.call.changed", "A call started from the conversation was answered or ended: its card in the timeline changed. Read the card with chat.message.get.",
-    { conversation, message, call: id("The call, as rtc.call.get reads it."), state: { type: "string", enum: ["active", "ended"] } }),
-  inboxEvent("chat.read.changed", "The person read a conversation's main timeline or a thread up to a message, on one of their devices.",
-    { conversation, thread }),
-  inboxEvent("chat.message.starred", "The person privately starred or unstarred a Chat message.",
-    { conversation, message, starred: { type: "boolean", description: "Whether the message is now starred by the caller." } }),
-  inboxEvent("chat.notification.created", "Something in Chat should reach the person: a direct message, a mention, a reply in a thread they follow, or any message where they chose All. K3 delivers it to their phone. Where the organization holds mentions, the one with the reason `mention` comes when the delay ends, or never when the mention was undone or edited out first; a notification of the same message with its plain reason may come before it.",
-    { notification: id("The notification, as chat.notification.list gives it."), conversation, thread, message, reason: { type: "string", enum: ["direct", "mention", "thread", "all"] } }),
-  inboxEvent("chat.preference.changed", "The person hid a direct conversation, changed a block, starred, muted or chose what notifies them in a conversation, followed or unfollowed a thread, or paused notifications.",
-    { conversation: { type: ["string", "null"] }, thread: { type: ["string", "null"] } }),
-  inboxEvent("chat.section.changed", "The person created, updated, deleted, reordered or assigned a conversation to a personal Chat sidebar section.",
+  inboxEvent(
+    "chat.emoji.changed",
+    "The status of a custom emoji submission changed. Its image is only available through the protected Chat route.",
+    { emoji: id("Submission identifier."), status: { enum: ["pending", "approved", "rejected", "removed"] } },
+  ),
+  conversationEvent(
+    organizationGoalAddressed,
+    "An employee addressed one message to the approved organization agent in this space. Only its published flow revision may receive that message.",
+    {
+      conversation,
+      message,
+      author: id("The employee who selected the agent."),
+      address: id("The approved agent address in this space."),
+    },
+  ),
+  conversationEvent(
+    forwardRuleMessage,
+    "The ordered Chat cursor offers one posted message to this rule's own Flow. Its current reader must fetch the message separately.",
+    {
+      conversation,
+      rule: id("The forwarding rule."),
+      flow: id("The only Flow that may start."),
+      message: id("The posted message."),
+      sender: id("The message sender."),
+    },
+  ),
+  conversationEvent(
+    "chat.forwardrule.progressed",
+    "An automatic forwarding rule advanced its delivery position. The event carries no message content, destination address, or credential.",
+    { conversation, rule: id("The forwarding rule.") },
+  ),
+  conversationEvent(
+    forwardRuleChanged,
+    "A source member may reread this rule's current settings and destinations after creation, pause, resume, stop or removal.",
+    {
+      conversation,
+      rule: id("The fixed forwarding rule."),
+      version: { type: "integer", minimum: 1 },
+      state: { enum: ["active", "paused", "stopped", "removed"] },
+    },
+  ),
+  inboxEvent(
+    "chat.message.forwarded",
+    "The sender's receipt for forwarding one message to one destination. No text, file name or address is published.",
+    { message, state: { enum: ["queued", "sent", "refused"] } },
+  ),
+  conversationEvent(
+    "chat.conversation.created",
+    "A direct message, group conversation or space was made, or a person's conversation with themselves the first time it was used. Its first members are in chat.member.added events.",
+    { conversation, kind: { type: "string", enum: [...conversationKinds] } },
+  ),
+  conversationEvent(
+    "chat.conversation.changed",
+    "A conversation's name, description, cover avatar or settings changed, or a group conversation became a space. `fields` names what changed.",
+    { conversation, fields: { type: "array", items: { type: "string" } } },
+  ),
+  conversationEvent(
+    "chat.conversation.deleted",
+    "A space was deleted, with its messages, by its owner or an administrator.",
+    { conversation },
+  ),
+  conversationEvent(
+    "chat.member.added",
+    "Someone was added to a conversation or joined it, with how much earlier history they may read.",
+    {
+      conversation,
+      user: id("Who was added."),
+      role: { type: "string", enum: ["member", "manager"] },
+      history: { type: "string", enum: [...historyModes] },
+      count: { type: ["integer", "null"] },
+    },
+  ),
+  conversationEvent(
+    "chat.member.removed",
+    "Someone left a conversation, was removed from it, or lost it with their membership of the organization.",
+    {
+      conversation,
+      user: id("Who is no longer a member."),
+      reason: { type: "string", enum: ["left", "removed", "membership", "guests_off"] },
+    },
+  ),
+  conversationEvent("chat.member.changed", "A member's role in a group or space changed.", {
+    conversation,
+    user: id("Whose role changed."),
+    role: { type: "string", enum: ["member", "manager"] },
+  }),
+  conversationEvent(
+    MESSAGE_CREATED,
+    "A message was posted, in the main timeline or as a reply in a thread. Read its text with chat.message.get.",
+    { conversation, message, thread, sender: id("Who wrote it.") },
+  ),
+  conversationEvent("chat.message.edited", "A message's text was changed by its author.", {
+    conversation,
+    message,
+    thread,
+  }),
+  conversationEvent(
+    "chat.message.removed",
+    "A message was removed, recalled or expired by its author, a manager, an administrator, the retention policy or its expiry timer.",
+    {
+      conversation,
+      message,
+      thread,
+      by: { type: "string", enum: ["author", "manager", "administrator", "retention", "expiry"] },
+      kind: { type: "string", enum: ["remove", "recall"] },
+    },
+  ),
+  conversationEvent(
+    "chat.message.transcribed",
+    "A voice message's transcript was made, or could not be. With `ready` the message's text is the transcript: read it with chat.message.get.",
+    { conversation, message, thread, state: { type: "string", enum: ["ready", "none", "failed"] } },
+  ),
+  ...(["added", "removed"] as const).map((change) =>
+    conversationEvent(
+      "chat.reaction." + change,
+      "A specific emoji reaction was " + change + " on a readable Chat message.",
+      {
+        conversation,
+        message,
+        thread,
+        emoji: id("The exact emoji."),
+        reactor: id("The person whose reaction changed."),
+      },
+    ),
+  ),
+  conversationEvent("chat.reaction.changed", "Someone added or took back an emoji reaction to a message.", {
+    conversation,
+    message,
+    thread,
+  }),
+  conversationEvent(
+    "chat.thread.resolved",
+    "A thread was taken as done by whoever started it or a manager. Its root is the thread.",
+    { conversation, thread: id("The thread's root message.") },
+  ),
+  conversationEvent(
+    "chat.faq.changed",
+    "A frequent question of a space was proposed by its agent, accepted, edited or removed by a manager. Read it with chat.faq.list.",
+    { conversation, faq: id("The entry."), state: { type: "string", enum: ["proposed", "accepted", "removed"] } },
+  ),
+  conversationEvent(
+    "chat.agent.disputed",
+    "A member marked an answer of the space's agent wrong, or a manager marked it corrected. The managers are told.",
+    { conversation, message, disputed: { type: "boolean" } },
+  ),
+  conversationEvent(
+    "chat.call.changed",
+    "A call started from the conversation was answered or ended: its card in the timeline changed. Read the card with chat.message.get.",
+    {
+      conversation,
+      message,
+      call: id("The call, as rtc.call.get reads it."),
+      state: { type: "string", enum: ["active", "ended"] },
+    },
+  ),
+  inboxEvent(
+    "chat.read.changed",
+    "The person read a conversation's main timeline or a thread up to a message, on one of their devices.",
+    { conversation, thread },
+  ),
+  inboxEvent("chat.message.starred", "The person privately starred or unstarred a Chat message.", {
+    conversation,
+    message,
+    starred: { type: "boolean", description: "Whether the message is now starred by the caller." },
+  }),
+  inboxEvent(
+    "chat.notification.created",
+    "Something in Chat should reach the person: a direct message, a mention, a reply in a thread they follow, or any message where they chose All. K3 delivers it to their phone. Where the organization holds mentions, the one with the reason `mention` comes when the delay ends, or never when the mention was undone or edited out first; a notification of the same message with its plain reason may come before it.",
+    {
+      notification: id("The notification, as chat.notification.list gives it."),
+      conversation,
+      thread,
+      message,
+      reason: { type: "string", enum: ["direct", "mention", "thread", "all"] },
+    },
+  ),
+  inboxEvent(
+    "chat.preference.changed",
+    "The person hid a direct conversation, changed a block, starred, muted or chose what notifies them in a conversation, followed or unfollowed a thread, or paused notifications.",
+    { conversation: { type: ["string", "null"] }, thread: { type: ["string", "null"] } },
+  ),
+  inboxEvent(
+    "chat.section.changed",
+    "The person created, updated, deleted, reordered or assigned a conversation to a personal Chat sidebar section.",
     {
       action: { type: "string", enum: ["created", "updated", "deleted", "reordered", "assigned"] },
       section: { type: ["string", "null"] },
       conversation: { type: ["string", "null"] },
-    }),
-  inboxEvent("chat.membership.changed", "The person was added to a conversation, or no longer belongs to one: their list of conversations changed.",
-    { conversation, member: { type: "boolean" } }),
-  conversationEvent("chat.conversation.history.changed", "Per-conversation history was turned on or off for a Chat space, group or direct message.",
-    { conversation, historyEnabled: { type: "boolean", description: "Whether history is now enabled." }, changedBy: id("Who changed the conversation history setting.") }),
-  inboxEvent("chat.invitation.created", "A member was invited to a Chat conversation and must accept before joining because automatic acceptance is off.",
-    { invitation: id("The invitation id."), conversation, user: id("The invited user."), invitedBy: id("Who sent the invitation.") }),
-  inboxEvent("chat.invitation.responded", "A member accepted or declined a pending Chat invitation.",
-    { invitation: id("The invitation id."), conversation, user: id("The invited user."), accepted: { type: "boolean", description: "True if accepted, false if declined." } }),
-  conversationEvent("chat.policy.changed", "An organization administrator updated one or more Chat policy settings.",
-    { keys: { type: "array", items: { type: "string" }, description: "The Chat policy setting keys that were changed." }, changedBy: id("The administrator who changed the policy.") }),
-  inboxEvent("chat.conversation.cleared", "The person cleared their own visible history in a conversation up to a server-side position across their devices.",
-    { conversation, clearedBeforePosition: { type: "integer", minimum: 0, description: "Messages at or before this position stay hidden for this reader." } }),
-  conversationEvent("chat.ephemeral.timer.changed", "The initiator of an ephemeral conversation updated the read or unread duration for future messages. Content-free.",
-    { conversation, readSeconds: { type: "integer", minimum: 1 }, unreadSeconds: { type: "integer", minimum: 1 }, changedBy: id("The initiator who updated the timers.") }),
-  conversationEvent("chat.ephemeral.displayed", "An ephemeral message's read countdown started on first confirmed recipient display. Content-free.",
-    { conversation, message, expiresAt: { type: "integer", minimum: 0, description: "Effective expiry timestamp in epoch milliseconds." } }),
-  conversationEvent("chat.ephemeral.ended", "Either participant explicitly ended an ephemeral conversation for both participants. Content-free.",
-    { conversation, endedBy: id("Who ended the ephemeral conversation.") }),
+    },
+  ),
+  inboxEvent(
+    "chat.membership.changed",
+    "The person was added to a conversation, or no longer belongs to one: their list of conversations changed.",
+    { conversation, member: { type: "boolean" } },
+  ),
+  conversationEvent(
+    "chat.conversation.history.changed",
+    "Per-conversation history was turned on or off for a Chat space, group or direct message.",
+    {
+      conversation,
+      historyEnabled: { type: "boolean", description: "Whether history is now enabled." },
+      changedBy: id("Who changed the conversation history setting."),
+    },
+  ),
+  inboxEvent(
+    "chat.invitation.created",
+    "A member was invited to a Chat conversation and must accept before joining because automatic acceptance is off.",
+    {
+      invitation: id("The invitation id."),
+      conversation,
+      user: id("The invited user."),
+      invitedBy: id("Who sent the invitation."),
+    },
+  ),
+  inboxEvent("chat.invitation.responded", "A member accepted or declined a pending Chat invitation.", {
+    invitation: id("The invitation id."),
+    conversation,
+    user: id("The invited user."),
+    accepted: { type: "boolean", description: "True if accepted, false if declined." },
+  }),
+  conversationEvent("chat.policy.changed", "An organization administrator updated one or more Chat policy settings.", {
+    keys: { type: "array", items: { type: "string" }, description: "The Chat policy setting keys that were changed." },
+    changedBy: id("The administrator who changed the policy."),
+  }),
+  inboxEvent(
+    "chat.conversation.cleared",
+    "The person cleared their own visible history in a conversation up to a server-side position across their devices.",
+    {
+      conversation,
+      clearedBeforePosition: {
+        type: "integer",
+        minimum: 0,
+        description: "Messages at or before this position stay hidden for this reader.",
+      },
+    },
+  ),
+  conversationEvent(
+    "chat.ephemeral.timer.changed",
+    "The initiator of an ephemeral conversation updated the read or unread duration for future messages. Content-free.",
+    {
+      conversation,
+      readSeconds: { type: "integer", minimum: 1 },
+      unreadSeconds: { type: "integer", minimum: 1 },
+      changedBy: id("The initiator who updated the timers."),
+    },
+  ),
+  conversationEvent(
+    "chat.ephemeral.displayed",
+    "An ephemeral message's read countdown started on first confirmed recipient display. Content-free.",
+    {
+      conversation,
+      message,
+      expiresAt: { type: "integer", minimum: 0, description: "Effective expiry timestamp in epoch milliseconds." },
+    },
+  ),
+  conversationEvent(
+    "chat.ephemeral.ended",
+    "Either participant explicitly ended an ephemeral conversation for both participants. Content-free.",
+    { conversation, endedBy: id("Who ended the ephemeral conversation.") },
+  ),
 ];
 
 // ---------------------------------------------------------------------------------------------------------------
 // History when adding people (CHAT-004, CHAT-064, CAT-26).
 
 /** What the organization's settings for history allow when adding people, members or guests. */
-export interface HistorySettings { mode: HistoryMode; count: number; maxCount: number; locked: boolean }
+export interface HistorySettings {
+  mode: HistoryMode;
+  count: number;
+  maxCount: number;
+  locked: boolean;
+}
 
 /** The choices offered when adding someone, and the one a request may make. */
 export function historyPolicy(settings: HistorySettings): HistoryPolicy {
@@ -1469,16 +2071,22 @@ export function historyPolicy(settings: HistorySettings): HistoryPolicy {
 export function chosenHistory(policy: HistoryPolicy, asked: HistoryGrant | undefined): HistoryGrant | string {
   const wanted = asked ?? { mode: policy.mode, ...(policy.mode === "last" ? { count: policy.count } : {}) };
   if (!policy.offers.includes(wanted.mode)) {
-    return policy.locked ? `Your organization sets what new people read: ${describeHistory({ mode: policy.mode, count: policy.count })}.`
+    return policy.locked
+      ? `Your organization sets what new people read: ${describeHistory({ mode: policy.mode, count: policy.count })}.`
       : `${wanted.mode} is not offered here.`;
   }
   if (wanted.mode !== "last") return { mode: wanted.mode };
   const count = wanted.count ?? policy.count;
   if (!Number.isInteger(count) || count < 1) return "Say how many earlier messages, 1 or more.";
-  if (count > policy.maxCount) return `Your organization lets new people read at most the last ${policy.maxCount} messages.`;
+  if (count > policy.maxCount)
+    return `Your organization lets new people read at most the last ${policy.maxCount} messages.`;
   return { mode: "last", count };
 }
 
 export function describeHistory(grant: HistoryGrant) {
-  return grant.mode === "none" ? "no earlier messages" : grant.mode === "all" ? "all earlier messages" : `the last ${grant.count} messages`;
+  return grant.mode === "none"
+    ? "no earlier messages"
+    : grant.mode === "all"
+      ? "all earlier messages"
+      : `the last ${grant.count} messages`;
 }

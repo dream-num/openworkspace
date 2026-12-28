@@ -24,7 +24,15 @@ test("audio is resampled as it streams, the same whatever the pieces it comes in
   const pieces = resampler(16_000, 24_000);
   const bytes = pcm(ramp);
   // Cut at an odd byte, in the middle of a sample.
-  const joined = [...samples(Uint8Array.from([...pieces(bytes.subarray(0, 101)), ...pieces(bytes.subarray(101, 400)), ...pieces(bytes.subarray(400))]))];
+  const joined = [
+    ...samples(
+      Uint8Array.from([
+        ...pieces(bytes.subarray(0, 101)),
+        ...pieces(bytes.subarray(101, 400)),
+        ...pieces(bytes.subarray(400)),
+      ]),
+    ),
+  ];
   assert.deepEqual(joined, whole);
   assert.deepEqual(resampler(16_000, 16_000)(bytes), bytes);
 });
@@ -36,10 +44,15 @@ test("a recording with an invalid rate, channel count, incomplete sample or over
     assert.throws(() => resampler(rate, 16000), RangeError);
   }
   assert.equal(recordingPcm(pcm.subarray(1), "audio/pcm"), undefined);
-  for (const [offset, value] of [[22, 0], [24, 2], [40, 1000]]) {
+  for (const [offset, value] of [
+    [22, 0],
+    [24, 2],
+    [40, 1000],
+  ]) {
     const wav = wavOf(pcm, 16000);
     const header = new DataView(wav.buffer);
-    if (offset === 22) header.setUint16(offset, value, true); else header.setUint32(offset, value, true);
+    if (offset === 22) header.setUint16(offset, value, true);
+    else header.setUint32(offset, value, true);
     assert.equal(recordingPcm(wav, "audio/wav"), undefined);
   }
 });

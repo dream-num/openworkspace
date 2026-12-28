@@ -1,8 +1,10 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Browser, type Page } from "@playwright/test";
-import { openAdminPage } from "./support/admin";
+import { expect, test } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { call, closeAccounts, PAGE, prepareAccounts, signInAs, visit, workIn } from "./support/accounts";
-import { startRelyingParty, type RelyingParty } from "./support/relying-party";
+import { openAdminPage } from "./support/admin";
+import { startRelyingParty } from "./support/relying-party";
+import type { RelyingParty } from "./support/relying-party";
 
 /*
  * The workspace as a sign-in service for other tools (K8, ACC-009), on the server with accounts that
@@ -51,7 +53,9 @@ test.describe.serial("the workspace as a sign-in service for other tools", () =>
     await tool?.close();
   });
 
-  test("an administrator registers a tool with the details it may receive, and its secret is shown once", async ({ browser }) => {
+  test("an administrator registers a tool with the details it may receive, and its secret is shown once", async ({
+    browser,
+  }) => {
     const hedy = await admin(browser);
     await hedy.getByRole("button", { name: "Add app" }).click();
     const dialog = hedy.getByRole("dialog", { name: "Add app" });
@@ -75,28 +79,36 @@ test.describe.serial("the workspace as a sign-in service for other tools", () =>
     tool.configure({ id: client, secret });
 
     // The list names the tool and what it receives, never the secret.
-    const row = hedy.getByRole("table", { name: "Apps that sign people in with Open Workspace" }).getByRole("row", { name: new RegExp(name) });
+    const row = hedy
+      .getByRole("table", { name: "Apps that sign people in with Open Workspace" })
+      .getByRole("row", { name: new RegExp(name) });
     await expect(row).toContainText("Name and profile picture · Email address");
     await expect(row).toContainText("On");
     await expect(hedy.getByText(secret)).toHaveCount(0);
     await hedy.close();
   });
 
-  test("Ada signs in to the tool with her workspace account; it receives the details allowed and no others (ACT-06)", async ({ browser }) => {
+  test("Ada signs in to the tool with her workspace account; it receives the details allowed and no others (ACT-06)", async ({
+    browser,
+  }) => {
     const page = await ada(browser);
     await page.goto(`${tool.url}/login`);
     // The workspace's own page asks her, naming the tool, her account, the organization and the details.
     await expect(page.getByRole("heading", { name: `Sign in to ${name}` })).toBeVisible();
     await expect(page.getByText(`${name} was added by the administrators of`)).toBeVisible();
     const shared = page.getByRole("list");
-    await expect(shared.getByRole("listitem")).toHaveText(["Know who you are in Open Workspace", "See your name and profile picture", "See your email address"]);
+    await expect(shared.getByRole("listitem")).toHaveText([
+      "Know who you are in Open Workspace",
+      "See your name and profile picture",
+      "See your email address",
+    ]);
     await page.getByRole("button", { name: "Allow" }).click();
 
     // Back at the tool, which checked the ID token and shows what it received.
     await expect(page.getByRole("heading", { name: "Signed in as Ada Lovelace" })).toBeVisible();
     const received = page.getByLabel("What the tool received");
-    await expect(received).toContainText("\"email\": \"ada@example.com\"");
-    await expect(received).toContainText("\"name\": \"Ada Lovelace\"");
+    await expect(received).toContainText('"email": "ada@example.com"');
+    await expect(received).toContainText('"name": "Ada Lovelace"');
     await expect(received).not.toContainText("groups");
 
     // Allowed once, the next sign-in asks nothing.
@@ -107,12 +119,16 @@ test.describe.serial("the workspace as a sign-in service for other tools", () =>
     await visit(page, "#/agents");
     const listed = page.getByRole("region", { name, exact: true });
     await expect(listed).toBeVisible();
-    await expect(listed.getByText("Signs you in · Sees your name and picture · Sees your email address", { exact: false })).toBeVisible();
+    await expect(
+      listed.getByText("Signs you in · Sees your name and picture · Sees your email address", { exact: false }),
+    ).toBeVisible();
     await expect(listed.getByText("It can do nothing in the workspace.", { exact: false })).toBeVisible();
     await page.close();
   });
 
-  test("a tool that asks to sign Ada out without her ID token asks her first; with it, she is signed out and sent back", async ({ browser }) => {
+  test("a tool that asks to sign Ada out without her ID token asks her first; with it, she is signed out and sent back", async ({
+    browser,
+  }) => {
     const page = await ada(browser);
     await page.goto(`${tool.url}/login`);
     await expect(page.getByRole("heading", { name: "Signed in as Ada Lovelace" })).toBeVisible();
@@ -132,10 +148,17 @@ test.describe.serial("the workspace as a sign-in service for other tools", () =>
   });
 
   test("a tool nobody registered is refused before anything is shown", async ({ page }) => {
-    await page.goto(`${PAGE}/workspace-api/oauth/authorize?${new URLSearchParams({
-      response_type: "code", client_id: "not-registered", redirect_uri: tool.callback, scope: "openid email", state: "s",
-      code_challenge: randomBytes(32).toString("base64url"), code_challenge_method: "S256",
-    })}`);
+    await page.goto(
+      `${PAGE}/workspace-api/oauth/authorize?${new URLSearchParams({
+        response_type: "code",
+        client_id: "not-registered",
+        redirect_uri: tool.callback,
+        scope: "openid email",
+        state: "s",
+        code_challenge: randomBytes(32).toString("base64url"),
+        code_challenge_method: "S256",
+      })}`,
+    );
     await expect(page.getByText(/This app's request cannot be used: there is no app with this id/)).toBeVisible();
     expect(new URL(page.url()).origin).toBe(PAGE);
   });
@@ -143,11 +166,17 @@ test.describe.serial("the workspace as a sign-in service for other tools", () =>
   test("turned off, the tool signs nobody in", async ({ browser }) => {
     const hedy = await admin(browser);
     await hedy.getByRole("button", { name: `Turn off ${name}` }).click();
-    await expect(hedy.getByRole("table", { name: "Apps that sign people in with Open Workspace" }).getByRole("row", { name: new RegExp(name) })).toContainText("Off");
+    await expect(
+      hedy
+        .getByRole("table", { name: "Apps that sign people in with Open Workspace" })
+        .getByRole("row", { name: new RegExp(name) }),
+    ).toContainText("Off");
     await hedy.close();
     const page = await ada(browser);
     await page.goto(`${tool.url}/login`);
-    await expect(page.getByText(/This app's request cannot be used: your organization's administrators turned this app off/)).toBeVisible();
+    await expect(
+      page.getByText(/This app's request cannot be used: your organization's administrators turned this app off/),
+    ).toBeVisible();
     await page.close();
   });
 });

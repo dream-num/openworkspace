@@ -1,5 +1,9 @@
 import type { DataExportManifest, DataExportScope, DataExportStatus } from "@open-workspace/core/data-export";
-import type { DataExportPatch, DataExportUpdateOptions, StoredDataExport } from "@open-workspace/server-core/data-export";
+import type {
+  DataExportPatch,
+  DataExportUpdateOptions,
+  StoredDataExport,
+} from "@open-workspace/server-core/data-export";
 import type { Migration } from "./migration.ts";
 
 /*
@@ -92,19 +96,31 @@ export const insertDataExport = `INSERT INTO data_exports (
 
 export function insertDataExportValues(entry: StoredDataExport) {
   return [
-    entry.workspace, entry.id, entry.scope ?? "organization", entry.status, JSON.stringify(entry.apps),
-    entry.users ? JSON.stringify(entry.users) : null, JSON.stringify(entry.requestedBy),
-    entry.taskId ?? null, entry.createdAt, entry.startedAt ?? null, entry.completedAt ?? null,
-    entry.expiresAt ?? null, entry.archiveKey ?? null, entry.archiveSize ?? null,
-    entry.archiveSha256 ?? null, entry.fileCount ?? null,
-    entry.manifest ? JSON.stringify(entry.manifest) : null, entry.error ?? null,
+    entry.workspace,
+    entry.id,
+    entry.scope ?? "organization",
+    entry.status,
+    JSON.stringify(entry.apps),
+    entry.users ? JSON.stringify(entry.users) : null,
+    JSON.stringify(entry.requestedBy),
+    entry.taskId ?? null,
+    entry.createdAt,
+    entry.startedAt ?? null,
+    entry.completedAt ?? null,
+    entry.expiresAt ?? null,
+    entry.archiveKey ?? null,
+    entry.archiveSize ?? null,
+    entry.archiveSha256 ?? null,
+    entry.fileCount ?? null,
+    entry.manifest ? JSON.stringify(entry.manifest) : null,
+    entry.error ?? null,
   ];
 }
 
 const patchColumns: readonly { field: keyof DataExportPatch; column: string; encode: (value: unknown) => unknown }[] = [
   { field: "status", column: "status", encode: (value) => value },
   { field: "apps", column: "apps", encode: (value) => JSON.stringify(value) },
-  { field: "users", column: "users", encode: (value) => value === undefined ? null : JSON.stringify(value) },
+  { field: "users", column: "users", encode: (value) => (value === undefined ? null : JSON.stringify(value)) },
   { field: "taskId", column: "task_id", encode: (value) => value ?? null },
   { field: "startedAt", column: "started_at", encode: (value) => value ?? null },
   { field: "completedAt", column: "completed_at", encode: (value) => value ?? null },
@@ -113,7 +129,7 @@ const patchColumns: readonly { field: keyof DataExportPatch; column: string; enc
   { field: "archiveSize", column: "archive_size", encode: (value) => value ?? null },
   { field: "archiveSha256", column: "archive_sha256", encode: (value) => value ?? null },
   { field: "fileCount", column: "file_count", encode: (value) => value ?? null },
-  { field: "manifest", column: "manifest", encode: (value) => value === undefined ? null : JSON.stringify(value) },
+  { field: "manifest", column: "manifest", encode: (value) => (value === undefined ? null : JSON.stringify(value)) },
   { field: "error", column: "error", encode: (value) => value ?? null },
 ];
 

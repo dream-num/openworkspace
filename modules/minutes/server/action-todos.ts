@@ -8,9 +8,13 @@ import type { MeetingSummaryRecord } from "./repository.ts";
 export type QuotedName = { phrase: string; segmentId: string };
 
 /** A model supplies words, never a user ID. Searching must include all exact matches to disambiguate a name. */
-export async function suggestedOwner(quote: QuotedName, cited: TranscriptSegment[], find: (name: string) => Promise<PeopleSearchResult>): Promise<SummaryItem["suggestedOwner"]> {
+export async function suggestedOwner(
+  quote: QuotedName,
+  cited: TranscriptSegment[],
+  find: (name: string) => Promise<PeopleSearchResult>,
+): Promise<SummaryItem["suggestedOwner"]> {
   const name = quote.phrase.trim();
-  const passage = cited.find(segment => segment.segmentId === quote.segmentId);
+  const passage = cited.find((segment) => segment.segmentId === quote.segmentId);
   if (!name || !passage) return;
   // Latin names must be whole words even when the surrounding sentence uses another script.
   const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -21,12 +25,16 @@ export async function suggestedOwner(quote: QuotedName, cited: TranscriptSegment
   const matches = await find(name);
   const normalize = (value: string) => value.trim().normalize("NFKC").toLowerCase();
   const label = normalize(name);
-  const exact = matches.results.filter(person => {
+  const exact = matches.results.filter((person) => {
     if (person.kind !== "person") return false;
     const full = normalize(person.name);
     return full === label || full.split(/\s+/u)[0] === label || (person.email && normalize(person.email) === label);
   });
-  return { name, segmentId: quote.segmentId, ...(!matches.more && exact.length === 1 && !exact[0].guest && { user: exact[0].id }) };
+  return {
+    name,
+    segmentId: quote.segmentId,
+    ...(!matches.more && exact.length === 1 && !exact[0].guest && { user: exact[0].id }),
+  };
 }
 
 export function indexAgendaActions(agenda: AgendaActionItem[], items: SummaryItem[]) {
@@ -54,7 +62,7 @@ function actions(items: SummaryItem[]) {
   const positions = new Map<string, number>();
   return items.flatMap((point, item) => {
     if (point.kind !== "action" || !point.evidence.length) return [];
-    const evidence = JSON.stringify(point.evidence.map(cite => cite.segmentId).sort());
+    const evidence = JSON.stringify(point.evidence.map((cite) => cite.segmentId).sort());
     const occurrence = positions.get(evidence) ?? 0;
     positions.set(evidence, occurrence + 1);
     return [{ point, item, evidence, slot: point.actionSlot ?? occurrence }];
@@ -62,7 +70,10 @@ function actions(items: SummaryItem[]) {
 }
 
 /** Exact earlier labels survive reordering. Remaining active slots follow edits; left-out slots stay reserved. */
-export function anchorActions(items: SummaryItem[], previous?: Pick<MeetingSummaryRecord, "actionHistory" | "structuredResult">) {
+export function anchorActions(
+  items: SummaryItem[],
+  previous?: Pick<MeetingSummaryRecord, "actionHistory" | "structuredResult">,
+) {
   const prior = actions(previous?.structuredResult ?? []);
   const history = [...(previous?.actionHistory ?? [])];
   // Group once by evidence. A long meeting can have hundreds of unrelated actions,
@@ -139,12 +150,18 @@ export function anchorActions(items: SummaryItem[], previous?: Pick<MeetingSumma
 }
 
 /** A person's owner correction follows the same action through proofreading of other passages. */
-export function retainOwners(items: SummaryItem[], previous: SummaryItem[], before: TranscriptSegment[], after: TranscriptSegment[]) {
+export function retainOwners(
+  items: SummaryItem[],
+  previous: SummaryItem[],
+  before: TranscriptSegment[],
+  after: TranscriptSegment[],
+) {
   const unchanged = new Set<string>();
-  const original = new Map(before.map(segment => [segment.segmentId, segment]));
+  const original = new Map(before.map((segment) => [segment.segmentId, segment]));
   for (const segment of after) {
     const old = original.get(segment.segmentId);
-    if (old && old.text === segment.text && old.speaker.confirmedUserId === segment.speaker.confirmedUserId) unchanged.add(segment.segmentId);
+    if (old && old.text === segment.text && old.speaker.confirmedUserId === segment.speaker.confirmedUserId)
+      unchanged.add(segment.segmentId);
   }
   function unique(points: SummaryItem[]) {
     const result = new Map<string, SummaryItem | undefined>();
@@ -157,7 +174,7 @@ export function retainOwners(items: SummaryItem[], previous: SummaryItem[], befo
   const earlier = unique(previous);
   for (const [key, point] of unique(items)) {
     const prior = earlier.get(key);
-    if (!point || !prior || !point.evidence.every(cite => unchanged.has(cite.segmentId))) continue;
+    if (!point || !prior || !point.evidence.every((cite) => unchanged.has(cite.segmentId))) continue;
     if (prior.ownerCleared) point.ownerCleared = true;
     else if (prior.assigneeId) point.assigneeId = prior.assigneeId;
   }
@@ -165,9 +182,19 @@ export function retainOwners(items: SummaryItem[], previous: SummaryItem[], befo
 
 export function actionProposals(summary: MeetingSummary): MeetingActionProposal[] {
   return actions(summary.structuredResult).map(({ item, point, evidence, slot }) => {
-    const id = "minutes-" + createHash("sha256").update(JSON.stringify([summary.transcriptRef.id, evidence, slot])).digest("hex");
-    return { id, item, at: point.evidence[0].startMs, title: point.text, owner: point.assigneeId ?? point.suggestedOwner?.user,
+    const id =
+      "minutes-" +
+      createHash("sha256")
+        .update(JSON.stringify([summary.transcriptRef.id, evidence, slot]))
+        .digest("hex");
+    return {
+      id,
+      item,
+      at: point.evidence[0].startMs,
+      title: point.text,
+      owner: point.assigneeId ?? point.suggestedOwner?.user,
       due: point.dueDate ?? (point.dueCleared ? undefined : point.suggestedDue?.date),
-      ...(point.acceptedInMeeting ? { acceptedInMeeting: true } : {}) };
+      ...(point.acceptedInMeeting ? { acceptedInMeeting: true } : {}),
+    };
   });
 }

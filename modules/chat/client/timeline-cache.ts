@@ -8,9 +8,19 @@ const STORE = "timelines";
 const LIMIT = 50;
 const MAX_PAGE_BYTES = 256 * 1024;
 const LIFETIME = 24 * 60 * 60 * 1000;
-interface Sealed { iv: Uint8Array<ArrayBuffer>; bytes: ArrayBuffer; saved: number }
-interface Cached { page: Page; saved: number }
-type TimelineView = Pick<ConversationView, "id" | "kind" | "encrypted" | "historyEnabled" | "timelineRevision" | "people">;
+interface Sealed {
+  iv: Uint8Array<ArrayBuffer>;
+  bytes: ArrayBuffer;
+  saved: number;
+}
+interface Cached {
+  page: Page;
+  saved: number;
+}
+type TimelineView = Pick<
+  ConversationView,
+  "id" | "kind" | "encrypted" | "historyEnabled" | "timelineRevision" | "people"
+>;
 
 function fresh(saved: number, now: number) {
   return saved <= now && saved > now - LIFETIME;
@@ -25,7 +35,13 @@ export function mergeTimeline(id: string, previous: Page | undefined, answer: Pa
   for (const slot of answer.reuse) {
     if (!Number.isInteger(slot) || slot < -2) return;
     const entry = slot < 0 ? answer.messages[next++] : previous?.messages[slot];
-    if (!entry || entry.conversation !== id || entry.position < answer.firstPosition || entry.position <= (messages.at(-1)?.position ?? -1)) return;
+    if (
+      !entry ||
+      entry.conversation !== id ||
+      entry.position < answer.firstPosition ||
+      entry.position <= (messages.at(-1)?.position ?? -1)
+    )
+      return;
     messages.push(entry);
   }
   if (next !== answer.messages.length) return;
@@ -60,7 +76,7 @@ async function access<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) 
 }
 
 export function clearTimelines(scope: string) {
-  void access("readwrite", store => store.delete(IDBKeyRange.bound([scope], [scope, []]))).catch(() => {});
+  void access("readwrite", (store) => store.delete(IDBKeyRange.bound([scope], [scope, []]))).catch(() => {});
 }
 
 // Scan keys only. Enforce the shared limit in the write transaction, including across tabs.
@@ -84,13 +100,11 @@ export function timelineReader(snapshot: Promise<Page | undefined>) {
   let pending: Promise<Page | undefined> | undefined;
   return () => {
     if (!pending) {
-      pending = new Promise<Page | undefined>(resolve => {
-        const timer = setTimeout(() => resolve(undefined), 80);
-        available.then(page => {
-          clearTimeout(timer);
-          resolve(page);
-        });
+      let timer: number;
+      const fallback = new Promise<undefined>((resolve) => {
+        timer = setTimeout(resolve, 80);
       });
+      pending = Promise.race([available, fallback]).finally(() => clearTimeout(timer));
     }
     return pending;
   };
@@ -104,7 +118,9 @@ export function timelineCache(scope: string, now = Date.now) {
     for (const [id, key] of JSON.parse(sessionStorage.getItem(prefix) ?? "[]").slice(-LIMIT)) {
       if (typeof id === "string" && typeof key?.key === "string" && fresh(key.saved, now())) keys.set(id, key);
     }
-  } catch { /* storage off */ }
+  } catch {
+    /* storage off */
+  }
 
   function remember(id: string, entry: Cached) {
     memory.delete(id);
@@ -117,13 +133,15 @@ export function timelineCache(scope: string, now = Date.now) {
     try {
       if (keys.size) sessionStorage.setItem(prefix, JSON.stringify([...keys]));
       else sessionStorage.removeItem(prefix);
-    } catch { /* storage off */ }
+    } catch {
+      /* storage off */
+    }
   }
 
   function forget(id: string) {
     if (!memory.delete(id) && !keys.has(id)) return;
     if (keys.delete(id)) persistKeys();
-    void access("readwrite", store => store.delete([scope, id])).catch(() => {});
+    void access("readwrite", (store) => store.delete([scope, id])).catch(() => {});
   }
 
   function reconcile(retained: IDBValidKey[]) {
@@ -149,7 +167,7 @@ export function timelineCache(scope: string, now = Date.now) {
       const bytes = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, data);
       const { k } = await crypto.subtle.exportKey("jwk", key);
       if (!k || !current()) return;
-      const retained = await access("readwrite", store => {
+      const retained = await access("readwrite", (store) => {
         if (current()) store.put({ bytes, iv, saved }, [scope, id]);
         return trim(store, now());
       });
@@ -157,12 +175,14 @@ export function timelineCache(scope: string, now = Date.now) {
       keys.delete(id);
       keys.set(id, { key: k, plain: Boolean(entry.page.timelineRevision), saved });
       reconcile(retained);
-    } catch { /* WebCrypto or IndexedDB unavailable: keep the memory entry. */ }
+    } catch {
+      /* WebCrypto or IndexedDB unavailable: keep the memory entry. */
+    }
   }
 
   async function restore(id: string, k: string) {
     const [sealed, key] = await Promise.all([
-      access<Sealed | undefined>("readonly", store => store.get([scope, id])),
+      access<Sealed | undefined>("readonly", (store) => store.get([scope, id])),
       crypto.subtle.importKey("jwk", { kty: "oct", k }, "AES-GCM", false, ["decrypt"]),
     ]);
     if (!sealed || !fresh(sealed.saved, now()) || sealed.bytes.byteLength > MAX_PAGE_BYTES) return;
@@ -173,7 +193,9 @@ export function timelineCache(scope: string, now = Date.now) {
   return {
     forget,
     prune() {
-      void access("readwrite", store => trim(store, now())).then(reconcile).catch(() => {});
+      void access("readwrite", (store) => trim(store, now()))
+        .then(reconcile)
+        .catch(() => {});
     },
     changed(id: string) {
       // Keep the individual versions for a diff, but skip the whole-page check on the next open.
@@ -204,16 +226,33 @@ export function timelineCache(scope: string, now = Date.now) {
         read,
         checkTimeline: page ? Boolean(page.timelineRevision) : Boolean(key?.plain),
         async restore(view: TimelineView) {
-          if (view.id !== id || !view.timelineRevision || view.encrypted || !view.historyEnabled || view.kind === "ephemeral") return;
+          if (
+            view.id !== id ||
+            !view.timelineRevision ||
+            view.encrypted ||
+            !view.historyEnabled ||
+            view.kind === "ephemeral"
+          )
+            return;
           const found = await read();
-          if (!found || !currentTimelineScope(scope) || !fresh(saved, now()) || view.timelineRevision !== found.timelineRevision ||
-              (page ? memory.get(id)?.page !== page : keys.get(id) !== key || !key?.plain)) return;
-          const people = new Map(view.people.map(person => [person.id, person]));
-          if (found.messages.some(message => message.conversation !== id || !people.has(message.sender.id))) return;
+          if (
+            !found ||
+            !currentTimelineScope(scope) ||
+            !fresh(saved, now()) ||
+            view.timelineRevision !== found.timelineRevision ||
+            (page ? memory.get(id)?.page !== page : keys.get(id) !== key || !key?.plain)
+          )
+            return;
+          const people = new Map(view.people.map((person) => [person.id, person]));
+          if (found.messages.some((message) => message.conversation !== id || !people.has(message.sender.id))) return;
           remember(id, entry ?? { page: found, saved });
-          return { ...found, messages: found.messages.map(message => ({
-            ...message, sender: { kind: "person" as const, ...people.get(message.sender.id)! },
-          })) };
+          return {
+            ...found,
+            messages: found.messages.map((message) => ({
+              ...message,
+              sender: { kind: "person" as const, ...people.get(message.sender.id)! },
+            })),
+          };
         },
       };
     },
@@ -225,12 +264,27 @@ export function timelineCache(scope: string, now = Date.now) {
       }
       // Compact indices refer only to retained rows. Never persist a transient row or a resolved attachment.
       const messages = page.messages.filter((_, i) => page.reuse?.[i] !== -2);
-      if (!messages.length || messages.length > LIMIT || messages.some(message => message.sender.kind !== "person" ||
-          message.expiresAt !== undefined || message.conversation !== view.id || message.files.length || message.links?.length)) return forget(view.id);
+      if (
+        !messages.length ||
+        messages.length > LIMIT ||
+        messages.some(
+          (message) =>
+            message.sender.kind !== "person" ||
+            message.expiresAt !== undefined ||
+            message.conversation !== view.id ||
+            message.files.length ||
+            message.links?.length,
+        )
+      )
+        return forget(view.id);
       page = { ...page, messages, reuse: undefined };
       const previous = memory.get(view.id);
-      if (previous && previous.page.windowToken === page.windowToken && previous.page.timelineRevision === page.timelineRevision &&
-          fresh(previous.saved, now())) {
+      if (
+        previous &&
+        previous.page.windowToken === page.windowToken &&
+        previous.page.timelineRevision === page.timelineRevision &&
+        fresh(previous.saved, now())
+      ) {
         remember(view.id, previous);
         return;
       }

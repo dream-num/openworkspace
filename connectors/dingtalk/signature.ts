@@ -7,16 +7,20 @@ export const signatureWindow = 3_600_000;
 
 /** DingTalk's signature: the Base64 of an HMAC-SHA256 under the client secret, over the timestamp, a line break and the client secret. */
 export function dingtalkSign(timestamp: string, clientSecret: string): string {
-  return createHmac("sha256", clientSecret).update(timestamp + "\n" + clientSecret, "utf8").digest("base64");
+  return createHmac("sha256", clientSecret)
+    .update(timestamp + "\n" + clientSecret, "utf8")
+    .digest("base64");
 }
 
 function signed(delivery: PlatformDelivery): { timestamp: string; sign: string } | undefined {
   if (!delivery?.headers || typeof delivery.headers !== "object") return undefined;
-  const timestamp = header(delivery.headers, "timestamp"), sign = header(delivery.headers, "sign");
+  const timestamp = header(delivery.headers, "timestamp"),
+    sign = header(delivery.headers, "sign");
   // A timestamp in milliseconds, and the 32 bytes of an HMAC-SHA256 in Base64. The last character before the padding
   // carries two bits that encode nothing, and a decoder ignores them, so four strings decode to the same bytes: only
   // the one whose unused bits are zero, the one an encoder writes, is accepted.
-  if (!timestamp || !sign || !/^\d{1,16}$/.test(timestamp) || !/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/.test(sign)) return undefined;
+  if (!timestamp || !sign || !/^\d{1,16}$/.test(timestamp) || !/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/.test(sign))
+    return undefined;
   return { timestamp, sign };
 }
 
@@ -25,13 +29,19 @@ function signed(delivery: PlatformDelivery): { timestamp: string; sign: string }
  * DingTalk sent something with this signature: the caller takes the signature with the first delivery that carries
  * it (`dingtalkSignatureId`), and no other body is accepted under it.
  */
-export function validDingtalkDelivery(delivery: PlatformDelivery, credentials: PlatformCredentials, now: number): boolean {
+export function validDingtalkDelivery(
+  delivery: PlatformDelivery,
+  credentials: PlatformCredentials,
+  now: number,
+): boolean {
   if (typeof delivery?.rawBody !== "string" || !Number.isFinite(now)) return false;
   const clientSecret = entered(credentials, "clientSecret");
   const found = signed(delivery);
   if (clientSecret === undefined || !found) return false;
   if (Math.abs(now - Number(found.timestamp)) > signatureWindow) return false;
-  const expected = createHmac("sha256", clientSecret).update(found.timestamp + "\n" + clientSecret, "utf8").digest();
+  const expected = createHmac("sha256", clientSecret)
+    .update(found.timestamp + "\n" + clientSecret, "utf8")
+    .digest();
   const received = Buffer.from(found.sign, "base64");
   return received.length === expected.length && timingSafeEqual(expected, received);
 }

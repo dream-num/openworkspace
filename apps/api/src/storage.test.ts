@@ -1,11 +1,12 @@
 import assert from "node:assert/strict";
-import { createHash, randomUUID } from "node:crypto";
 import { spawn } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { after, before, test, type TestContext } from "node:test";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { openBlobStores } from "@open-workspace/connector-storage";
 import { CONTENT_KIND, routes } from "@open-workspace/core/api";
@@ -38,8 +39,13 @@ before(async () => {
 after(() => standIn?.stop());
 
 const s3 = () => ({
-  WORKSPACE_STORAGE: "s3", WORKSPACE_S3_FORCE_PATH_STYLE: "true", WORKSPACE_S3_ENDPOINT: standIn.url, WORKSPACE_S3_BUCKET: "workspace", WORKSPACE_S3_PREFIX: `n1-${Date.now()}`,
-  WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key", WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
+  WORKSPACE_STORAGE: "s3",
+  WORKSPACE_S3_FORCE_PATH_STYLE: "true",
+  WORKSPACE_S3_ENDPOINT: standIn.url,
+  WORKSPACE_S3_BUCKET: "workspace",
+  WORKSPACE_S3_PREFIX: `n1-${Date.now()}`,
+  WORKSPACE_S3_ACCESS_KEY_ID: "stand-in-key",
+  WORKSPACE_S3_SECRET_ACCESS_KEY: "stand-in-secret",
 });
 
 /** A server on one store, with what that store holds of Drive's bytes. */
@@ -75,7 +81,14 @@ for (const store of ["local", "s3"] as const) {
 
     // An upload, kept with its size and hash, read whole and in a range.
     const text = "Measurements of the north field, taken on Monday.";
-    const notes = (await call("POST", routes.files, { kind: "upload", name: "Notes.txt", mediaType: "text/plain", parentId: null }, json(ada))).body as FileView;
+    const notes = (
+      await call(
+        "POST",
+        routes.files,
+        { kind: "upload", name: "Notes.txt", mediaType: "text/plain", parentId: null },
+        json(ada),
+      )
+    ).body as FileView;
     const stored = await call("PUT", routes.fileBytes(notes.id), text, octets(ada));
     assert.equal(stored.status, 200, JSON.stringify(stored.body));
     assert.equal((stored.body as FileView).size, text.length);
@@ -90,7 +103,10 @@ for (const store of ["local", "s3"] as const) {
     assert.equal(part.status, 206);
     assert.equal(part.body, "Measurements");
     assert.equal(part.headers["content-range"], `bytes 0-11/${text.length}`);
-    assert.equal((await call("GET", routes.fileContent(notes.id), undefined, { ...ada, range: "bytes=900-" })).status, 416);
+    assert.equal(
+      (await call("GET", routes.fileContent(notes.id), undefined, { ...ada, range: "bytes=900-" })).status,
+      416,
+    );
     // A program reads it the same way, over HTTP and MCP.
     assert.equal(JSON.parse((await capability("drive.file.read", { id: notes.id }, ada)).body), text);
     const overMcp = await mcp("tools/call", { name: "drive_file_read", arguments: { id: notes.id } }, ada);
@@ -122,15 +138,35 @@ for (const store of ["local", "s3"] as const) {
     assert.notDeepEqual(after, before);
 
     // An Office file opened with an editor holds the upload's bytes until its editor saves the converted content.
-    const workbook = (await call("POST", routes.files, { kind: "upload", name: "Budget.xlsx", mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", parentId: null }, json(ada))).body as FileView;
-    assert.equal((await call("PUT", routes.fileBytes(workbook.id), "PK-not-really-a-workbook", octets(ada))).status, 200);
+    const workbook = (
+      await call(
+        "POST",
+        routes.files,
+        {
+          kind: "upload",
+          name: "Budget.xlsx",
+          mediaType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          parentId: null,
+        },
+        json(ada),
+      )
+    ).body as FileView;
+    assert.equal(
+      (await call("PUT", routes.fileBytes(workbook.id), "PK-not-really-a-workbook", octets(ada))).status,
+      200,
+    );
     const sheet = await call("POST", routes.fileConversion(workbook.id), { kind: "sheet" }, json(ada));
     assert.equal(sheet.status, 201, JSON.stringify(sheet.body));
     const waiting = await call("GET", routes.fileContent(sheet.body.id), undefined, ada);
     assert.equal(waiting.headers[CONTENT_KIND.toLowerCase()], "bytes");
     assert.equal(waiting.body, "PK-not-really-a-workbook");
     assert.equal((await held()).length, 4);
-    const converted = await call("PUT", routes.fileContent(sheet.body.id), { content: { id: sheet.body.id, sheets: {} }, preview: "Budget" }, json(ada));
+    const converted = await call(
+      "PUT",
+      routes.fileContent(sheet.body.id),
+      { content: { id: sheet.body.id, sheets: {} }, preview: "Budget" },
+      json(ada),
+    );
     assert.equal(converted.status, 200, JSON.stringify(converted.body));
     assert.equal((await held()).length, 3, "the bytes the editor file held went with its first save");
 
@@ -147,13 +183,26 @@ test("replacing a file preserves the old bytes when another organization still r
   await organization("other", "Other organization");
   await person("lin", "member", "other");
   const ada = await person("ada", "member");
-  const made = await call("POST", routes.files, { kind: "upload", name: "Notes", parentId: null }, { ...ada, "content-type": "application/json" });
+  const made = await call(
+    "POST",
+    routes.files,
+    { kind: "upload", name: "Notes", parentId: null },
+    { ...ada, "content-type": "application/json" },
+  );
   const { id } = made.body as FileView;
-  const send = (text: string) => call("PUT", routes.fileBytes(id), text, { ...ada, "content-type": "application/octet-stream" });
+  const send = (text: string) =>
+    call("PUT", routes.fileBytes(id), text, { ...ada, "content-type": "application/octet-stream" });
   assert.equal((await send("First")).status, 200);
   const previous = await database.files.content("default", id);
   assert.ok(previous?.blob);
-  await database.files.put("other", "lin", { id: "retained", name: "Retained", kind: "upload", parentId: null, createdAt: 1, modifiedAt: 1 });
+  await database.files.put("other", "lin", {
+    id: "retained",
+    name: "Retained",
+    kind: "upload",
+    parentId: null,
+    createdAt: 1,
+    modifiedAt: 1,
+  });
   await database.files.putContent("other", "retained", previous);
   assert.equal((await send("Second")).status, 200);
   const current = await database.files.content("default", id);
@@ -164,12 +213,21 @@ test("replacing a file preserves the old bytes when another organization still r
 test("two simultaneous replacements publish one complete file and release the other bytes", async (context) => {
   const { call, person, held, database } = await on(context, "s3");
   const ada = await person("ada", "member");
-  const made = await call("POST", routes.files, { kind: "upload", name: "Notes", parentId: null }, { ...ada, "content-type": "application/json" });
+  const made = await call(
+    "POST",
+    routes.files,
+    { kind: "upload", name: "Notes", parentId: null },
+    { ...ada, "content-type": "application/json" },
+  );
   const { id } = made.body as FileView;
-  const send = (text: string) => call("PUT", routes.fileBytes(id), text, { ...ada, "content-type": "application/octet-stream" });
+  const send = (text: string) =>
+    call("PUT", routes.fileBytes(id), text, { ...ada, "content-type": "application/octet-stream" });
   const texts = ["first body".repeat(100), "second body".repeat(100)];
   const responses = await Promise.all(texts.map(send));
-  assert.deepEqual(responses.map(({ status }) => status), [200, 200]);
+  assert.deepEqual(
+    responses.map(({ status }) => status),
+    [200, 200],
+  );
   const content = await database.files.content("default", id);
   assert.ok(content?.blob);
   assert.deepEqual(await held(), [content.blob]);
@@ -181,10 +239,19 @@ test("two simultaneous replacements publish one complete file and release the ot
 test("an upload whose bytes are not all there is refused and leaves nothing (DRV-09)", async (context) => {
   const { server, person, call, held } = await on(context, "s3");
   const ada = await person("ada", "member");
-  const notes = (await call("POST", routes.files, { kind: "upload", name: "Notes.txt", mediaType: "text/plain", parentId: null }, { ...ada, "content-type": "application/json" })).body as FileView;
+  const notes = (
+    await call(
+      "POST",
+      routes.files,
+      { kind: "upload", name: "Notes.txt", mediaType: "text/plain", parentId: null },
+      { ...ada, "content-type": "application/json" },
+    )
+  ).body as FileView;
   // The request says ten bytes and sends five: what arrived is not the file.
   const short = await server.app.inject({
-    method: "PUT", url: routes.fileBytes(notes.id), payload: Buffer.from("short"),
+    method: "PUT",
+    url: routes.fileBytes(notes.id),
+    payload: Buffer.from("short"),
     headers: { ...ada, host: "127.0.0.1:4999", "content-type": "application/octet-stream", "content-length": "10" },
   });
   assert.equal(short.statusCode, 400);
@@ -199,27 +266,63 @@ test("on PostgreSQL with an object store, a sheet's blocks are objects, and read
   const data = mkdtempSync(join(tmpdir(), "workspace-blocks-"));
   let running: Awaited<ReturnType<typeof compose>> | undefined;
   context.after(async () => {
-    try { await running?.close(); } finally {
-      try { await postgres.stop(); } finally { rmSync(data, { recursive: true, force: true }); }
+    try {
+      await running?.close();
+    } finally {
+      try {
+        await postgres.stop();
+      } finally {
+        rmSync(data, { recursive: true, force: true });
+      }
     }
   });
-  const variables = { ...s3(), WORKSPACE_DATA: data, WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: url, WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process", WORKSPACE_WORKER: "embedded", WORKSPACE_WORKER_INTERVAL: "50" };
-  const call = async (server: Awaited<ReturnType<typeof compose>>, method: "GET" | "POST", path: string, payload?: object) => {
+  const variables = {
+    ...s3(),
+    WORKSPACE_DATA: data,
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: url,
+    WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
+    WORKSPACE_WORKER: "embedded",
+    WORKSPACE_WORKER_INTERVAL: "50",
+  };
+  const call = async (
+    server: Awaited<ReturnType<typeof compose>>,
+    method: "GET" | "POST",
+    path: string,
+    payload?: object,
+  ) => {
     const response = await server.app.inject({ method, url: path, payload });
     return { status: response.statusCode, body: response.body ? JSON.parse(response.body) : undefined };
   };
-  const blocks = async () => Object.keys(await (await fetch(`${standIn.url}/_stand-in/objects?bucket=workspace`)).json() as Record<string, number>)
-    .filter((key) => key.startsWith(`${variables.WORKSPACE_S3_PREFIX}/univer/blocks/`));
+  const blocks = async () =>
+    Object.keys(
+      (await (await fetch(`${standIn.url}/_stand-in/objects?bucket=workspace`)).json()) as Record<string, number>,
+    ).filter((key) => key.startsWith(`${variables.WORKSPACE_S3_PREFIX}/univer/blocks/`));
 
   running = await compose(readConfig(variables));
   const made = await call(running, "POST", "/workspace-api/files", { kind: "sheet", name: "Budget", parentId: null });
   const id = made.body.id as string;
   assert.equal((await call(running, "POST", `/workspace-api/files/${id}/unit`, {})).status, 200);
-  const written = await call(running, "POST", "/workspace-api/capabilities/office.sheet.write", { id, rows: [["Item", "Cost"], ["Paper", 12]] });
+  const written = await call(running, "POST", "/workspace-api/capabilities/office.sheet.write", {
+    id,
+    rows: [
+      ["Item", "Cost"],
+      ["Paper", 12],
+    ],
+  });
   assert.equal(written.status, 200, JSON.stringify(written.body));
   // The service keeps a snapshot every 50 revisions, with the cells in blocks.
   for (let round = 0; round < 55; round += 1) {
-    assert.equal((await call(running, "POST", "/workspace-api/capabilities/office.sheet.write", { id, cell: "C1", rows: [[round]] })).status, 200);
+    assert.equal(
+      (
+        await call(running, "POST", "/workspace-api/capabilities/office.sheet.write", {
+          id,
+          cell: "C1",
+          rows: [[round]],
+        })
+      ).status,
+      200,
+    );
   }
   assert.ok((await blocks()).length > 0, "the sheet's blocks are objects in the store");
   assert.deepEqual(await running.notes().then((notes) => notes.filter((note) => /blocks of sheets/.test(note))), []);
@@ -229,7 +332,10 @@ test("on PostgreSQL with an object store, a sheet's blocks are objects, and read
   running = await compose(readConfig(variables));
   const read = await call(running, "POST", "/workspace-api/capabilities/office.sheet.read", { id, range: "A1:C2" });
   assert.equal(read.status, 200, JSON.stringify(read.body));
-  assert.deepEqual(read.body.values, [["Item", "Cost", 54], ["Paper", 12, null]]);
+  assert.deepEqual(read.body.values, [
+    ["Item", "Cost", 54],
+    ["Paper", 12, null],
+  ]);
 });
 
 test("a database whose sheet blocks are objects does not start without its object store", async (context) => {
@@ -238,7 +344,13 @@ test("a database whose sheet blocks are objects does not start without its objec
   const url = await postgres.database();
   const data = mkdtempSync(join(tmpdir(), "workspace-blocks-"));
   context.after(() => rmSync(data, { recursive: true, force: true }));
-  const base = { WORKSPACE_DATA: data, WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: url, WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process", WORKSPACE_WORKER: "off" };
+  const base = {
+    WORKSPACE_DATA: data,
+    WORKSPACE_DATABASE: "postgres",
+    WORKSPACE_DATABASE_URL: url,
+    WORKSPACE_EXCHANGE_UNIT_RUNTIME: "in-process",
+    WORKSPACE_WORKER: "off",
+  };
   // Made before the deployment had an object store: the blocks stay in PostgreSQL, and the server says so.
   await (await compose(readConfig(base))).close();
   const withStore = await compose(readConfig({ ...base, ...s3() }));

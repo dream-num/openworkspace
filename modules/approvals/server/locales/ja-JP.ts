@@ -1,6 +1,7 @@
 export default {
   "approvals.error.authorityStep": "このステップには承認権限が必要です。確認者はこのステップの後に追加してください。",
-  "approvals.design.limitChanged": "下書きの限度額がロールまたは経路に一致しません。変更を取り消して現在の限度額を確認してください。",
+  "approvals.design.limitChanged":
+    "下書きの限度額がロールまたは経路に一致しません。変更を取り消して現在の限度額を確認してください。",
   "approvals.route.fallbackRole": "{role}（予備承認）",
   "approvals.design.limitManager": "保留中の限度額はロール管理者が確認して公開してください。",
   "approvals.design.fallback": "予備ロール「{role}」に有効な担当者と比較可能な限度額を設定してください。",
@@ -20,7 +21,8 @@ export default {
   "approvals.structure.questionSection": "質問「{title}」の参照先のセクション「{id}」が見つかりません。",
   "approvals.structure.pattern": "検証パターンが無効か、安全ではありません。",
   "approvals.structure.option": "選択肢「{title}」の分岐先のセクション「{id}」が見つかりません。",
-  "approvals.design.unconfirmed": "指示と照合しても承認者を特定できません。氏名か勤務先のメールアドレスを入力して再試行してください。",
+  "approvals.design.unconfirmed":
+    "指示と照合しても承認者を特定できません。氏名か勤務先のメールアドレスを入力して再試行してください。",
   "approvals.design.requester": "このユーザーはこのテンプレートで申請できません。申請可能なユーザーを選んでください。",
   "approvals.design.override": "部門ごとに有効な経路は 1 つです。重複する経路を統合してください。",
   "approvals.design.person": "有効な承認者を 1 人に絞るため、{name} の勤務先メールアドレスを入力してください。",
@@ -42,8 +44,10 @@ export default {
   "approvals.design.repeat": "連続するステップの承認者ルールが同じです。両方必要か確認してください。",
   "approvals.design.empty": "承認ステップを追加してください。",
   "approvals.design.changed": "テンプレートが変更されました。保存前に開き直して最新の変更を確認してください。",
-  "approvals.design.model": "アシスタントが変更案を作成できませんでした。ステップと承認者を指定するか、手動で編集してください。",
-  "approvals.design.noModel": "管理者に AI モデルで承認フローの下書き作成を有効にするよう依頼するか、手動で編集してください。",
+  "approvals.design.model":
+    "アシスタントが変更案を作成できませんでした。ステップと承認者を指定するか、手動で編集してください。",
+  "approvals.design.noModel":
+    "管理者に AI モデルで承認フローの下書き作成を有効にするよう依頼するか、手動で編集してください。",
   "approvals.design.missing": "選択したステップは利用できなくなりました。下書きを再読み込みしてください。",
   "approvals.design.ambiguous": "組織ディレクトリで部門を 1 つに特定してください。",
   "approvals.design.review": "公開前にこのバージョンの下書きを確認してください。",
@@ -68,7 +72,8 @@ export default {
   "approvals.error.reportName": "重複しないレポート名を入力してください。",
   "approvals.error.reportDates": "終了日は開始日以降にしてください。",
   "approvals.error.reportingNotifications": "レポートの概要を受け取るには通知を有効にしてください。",
-  "approvals.route.departments": "「{step}」には 2 部門以上の適格な承認者が必要です。各部門の責任者と割り当ての重複を確認してください。",
+  "approvals.route.departments":
+    "「{step}」には 2 部門以上の適格な承認者が必要です。各部門の責任者と割り当ての重複を確認してください。",
   "approvals.error.awayConflict": "選択した代理人はこの期間に不在です。別の人を選択してください。",
   "approvals.error.coverScope": "委任する公開済みのテンプレートを選択してください。",
   "approvals.error.existingCover": "委任の予定があります。新たな代理を設定する前に承認センターで確認してください。",
@@ -86,7 +91,8 @@ export default {
   "approvals.error.attachment": "添付するファイルを選択してください。",
   "approvals.error.requestMissing": "承認申請が見つからないか、表示する権限がありません。",
   "approvals.error.management": "承認テンプレートの管理には approvals.templates.manage 権限が必要です。",
-  "approvals.error.departmentScope": "部門管理者が管理できるのは委任された部門のテンプレートのみです（scopeDepartmentId を指定してください）。",
+  "approvals.error.departmentScope":
+    "部門管理者が管理できるのは委任された部門のテンプレートのみです（scopeDepartmentId を指定してください）。",
   "approvals.error.departmentMissing": "対象の部門が存在しません。",
   "approvals.error.name": "テンプレート名は必須です。",
   "approvals.error.fields": "テンプレートの formSchema にはフィールドまたは質問を 1 つ以上定義してください。",
@@ -123,7 +129,8 @@ export default {
   "approvals.error.comment": "コメント本文は必須です。",
   "approvals.error.noPending": "現在、対応待ちの有効な承認者はいません。",
   "approvals.error.allDecided": "このステップの承認者は全員、判断済みです。",
-  "approvals.error.reporting": "レポート用スマートテーブルのファイル ID（baseFileId）を指定するか、先にテンプレートに紐付けてください。",
+  "approvals.error.reporting":
+    "レポート用スマートテーブルのファイル ID（baseFileId）を指定するか、先にテンプレートに紐付けてください。",
   "approvals.error.office": "スマートテーブルのレポート同期には Office モジュールが必要です。",
   "approvals.error.away": "不在時の委任は本人が設定してください。エージェントは設定できません。",
   "approvals.error.delegateSelf": "承認を自分に委任することはできません。",
@@ -145,9 +152,11 @@ export default {
   "approvals.error.scope": "部門「{scopeDepartmentId}」は委任された管理範囲外です。",
   "approvals.error.duplicateSlug": "スラッグ「{slug}」の承認テンプレートがすでにあります。",
   "approvals.error.currency": "委任通貨（{expectedCurrency}）と申請通貨（{reqCurrency}）が一致しません。",
-  "approvals.error.exceeded": "申請額（{reqAmount} {reqCurrency}）がエージェントへの委任上限（{maxAmount} {expectedCurrency}）を超えています。",
+  "approvals.error.exceeded":
+    "申請額（{reqAmount} {reqCurrency}）がエージェントへの委任上限（{maxAmount} {expectedCurrency}）を超えています。",
   "approvals.error.agentDenied": "このテンプレートに明示的な委任がない限り、エージェントによる承認と却下は禁止です。",
-  "approvals.error.sod": "競合する役割のステップを承認済みのため、職務分掌によりこのステップでは判断できません{reason}。",
+  "approvals.error.sod":
+    "競合する役割のステップを承認済みのため、職務分掌によりこのステップでは判断できません{reason}。",
   "approvals.error.sodAdd": "職務分掌に抵触するため承認者を追加できません（{reason}）。",
   "approvals.error.roleConflict": "役割の競合",
   "approvals.record.autoComment": "自動承認：{name} がこの申請の前のステップで承認済みです。",
@@ -163,7 +172,8 @@ export default {
   "approvals.record.added": "{actor} が承認者に {user} を追加しました",
   "approvals.record.inserted": "{actor} が挿入",
   "approvals.record.additional": "追加審査",
-  "approvals.record.addedNote": "承認者を追加しました（{position, select, current_step {現在のステップ} other {次のステップ}}）。",
+  "approvals.record.addedNote":
+    "承認者を追加しました（{position, select, current_step {現在のステップ} other {次のステップ}}）。",
   "approvals.record.reminded": "「{step}」で未対応の承認者にリマインダーを送りました。",
   "approvals.record.none": "申請者以外に適格な承認者がいません。自己承認は禁止です。",
   "approvals.record.noneAfter": "再提出後、申請者以外に適格な承認者がいません。自己承認は禁止です。",
@@ -177,14 +187,17 @@ export default {
   "approvals.route.top": "ステップ「{step}」は停止条件を満たす前に指揮系統の最上位に達しました。",
   "approvals.route.depth": "{step}（部門階層 {level}）",
   "approvals.route.negative": "ステップ「{step}」：DoA 承認限度額の確認には負の金額を使用できません。",
-  "approvals.route.exchange": "ステップ「{step}」：為替レートが未設定のため申請額を {from} から DoA 通貨 {to} に換算できません。",
+  "approvals.route.exchange":
+    "ステップ「{step}」：為替レートが未設定のため申請額を {from} から DoA 通貨 {to} に換算できません。",
   "approvals.route.covered": "{step}（DoA 権限を満たす）",
   "approvals.route.manager": "{step}（上司レベル {level}）",
-  "approvals.route.limit": "承認上限 {amount} {currency}（{required} {unit} {covers, select, yes {をカバー} other {未満}}）",
+  "approvals.route.limit":
+    "承認上限 {amount} {currency}（{required} {unit} {covers, select, yes {をカバー} other {未満}}）",
   "approvals.route.escalate": "DoA 承認枠なし。{required} {unit} を上位に回付",
   "approvals.route.authority": "{role}（DoA 権限）",
   "approvals.route.roleCovers": "DoA ロール上限 {amount} {currency} は {required} {unit} をカバー",
-  "approvals.route.compare": "ステップ「{step}」：為替レートがないため {amount} {from} と {currencies} 建ての DoA ロール上限を比較できません。",
+  "approvals.route.compare":
+    "ステップ「{step}」：為替レートがないため {amount} {from} と {currencies} 建ての DoA ロール上限を比較できません。",
   "approvals.route.noLimit": "経路内に DoA 上限が {required} {unit} 以上の承認者はいません。",
   "approvals.route.roleLimit": "ロール上限 {amount} {currency}",
   "approvals.route.noHolder": "DoA ロールの上位にも承認上限が {required} {unit} 以上の有効な担当者がいません。",
@@ -202,7 +215,8 @@ export default {
   "approvals.route.conflict": "ステップ「{step}」：{user} を除外しました。理由：{reason}。",
   "approvals.route.excluded": "除外理由：{reason}",
   "approvals.route.skipped": "承認者が申請者本人（スキップ）",
-  "approvals.route.missing": "ステップ「{step}」に適格な承認者がいません。申請前に上司やロール担当者を割り当てるか、テンプレートの経路ルールを更新してください。",
+  "approvals.route.missing":
+    "ステップ「{step}」に適格な承認者がいません。申請前に上司やロール担当者を割り当てるか、テンプレートの経路ルールを更新してください。",
   "approvals.route.fallback": "ステップ「{step}」に直接の承認者がいないため代替経路を使用しました。",
   "approvals.route.unresolved": "ステップ「{step}」では代替経路でも申請者以外に適格な承認者が見つかりませんでした。",
   "approvals.route.duplicate": "自動承認の対象：前のステップと承認者が重複",
@@ -221,10 +235,12 @@ export default {
   "approvals.summary.duplicate": "重複する承認者のステップを正常に自動承認しました。",
   "approvals.summary.separation": "自己承認をブロックし、職務分掌を確認しました。",
   "approvals.summary.default": "承認",
-  "approvals.summary.description": "{requester} が {template}「{title}」を申請しました（状態：{status}、完了：{completed, number}/{count, number} ステップ{hasAmount, select, yes {、合計：{amount}} other {}}{waiting, select, yes {、「{step}」待ち} other {}}）。",
+  "approvals.summary.description":
+    "{requester} が {template}「{title}」を申請しました（状態：{status}、完了：{completed, number}/{count, number} ステップ{hasAmount, select, yes {、合計：{amount}} other {}}{waiting, select, yes {、「{step}」待ち} other {}}）。",
   "approvals.summary.confirm": "「{title}」を確認しました。次の点をご確認ください：{risk}",
   "approvals.summary.complete": "「{title}」を確認しました。フォームの記入とポリシーチェックは完了しているようです。",
-  "approvals.summary.notice": "秘書は要約やリマインダーを作成できます。このテンプレートで明示的に委任しない限り、承認や却下は本人が判断します。",
+  "approvals.summary.notice":
+    "秘書は要約やリマインダーを作成できます。このテンプレートで明示的に委任しない限り、承認や却下は本人が判断します。",
   "approvals.summary.status.pending": "保留中",
   "approvals.summary.status.returned": "差し戻し済み",
   "approvals.summary.status.approved": "承認しました",
@@ -235,7 +251,8 @@ export default {
   "approvals.notify.assigned": "承認が必要です：{title}（{step}）",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "承認申請のコピーが届きました：{title}",
-  "approvals.notify.completed": "承認結果：{outcome, select, approved {承認済み} declined {却下} returned {差し戻し} expired {期限切れ} withdrawn {取り下げ済み} other {処理済み}} · {title}",
+  "approvals.notify.completed":
+    "承認結果：{outcome, select, approved {承認済み} declined {却下} returned {差し戻し} expired {期限切れ} withdrawn {取り下げ済み} other {処理済み}} · {title}",
   "approvals.notify.returned": "承認申請が修正のため差し戻されました：{title}",
-  "approvals.notify.reminder": "承認のリマインダー：{title}（{step}）が対応待ちです"
+  "approvals.notify.reminder": "承認のリマインダー：{title}（{step}）が対応待ちです",
 };

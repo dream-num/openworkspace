@@ -2,17 +2,12 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { performance } from "node:perf_hooks";
-import { runMeetingEval, type MeetingEvalFaults, type RealModelConfig } from "./meeting.ts";
-import {
-  EVAL_THRESHOLDS,
-  evaluateThresholds,
-  formatMarkdownReport,
-  type EvalDatabase,
-  type EvalMode,
-  type EvalReport,
-  type EvalThresholds,
-} from "./scoring.ts";
-import { runSpaceEval, type SpaceEvalFaults } from "./space.ts";
+import { runMeetingEval } from "./meeting.ts";
+import type { MeetingEvalFaults, RealModelConfig } from "./meeting.ts";
+import { EVAL_THRESHOLDS, evaluateThresholds, formatMarkdownReport } from "./scoring.ts";
+import type { EvalDatabase, EvalMode, EvalReport, EvalThresholds } from "./scoring.ts";
+import { runSpaceEval } from "./space.ts";
+import type { SpaceEvalFaults } from "./space.ts";
 
 /*
  * AX7 Unified Evaluation Runner (AGH-040 to AGH-042; HAT-20 to HAT-22).
@@ -36,7 +31,12 @@ export interface AgentHostEvalOptions {
 
 function currentCommit(): string | undefined {
   try {
-    return execFileSync("git", ["rev-parse", "--short=12", "HEAD"], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim() || undefined;
+    return (
+      execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"],
+      }).trim() || undefined
+    );
   } catch {
     return undefined;
   }
@@ -59,29 +59,33 @@ export function readRealModelFromEnv(env: NodeJS.ProcessEnv = process.env): Real
   };
 }
 
-export async function runAgentHostEval(options: AgentHostEvalOptions = {}): Promise<{ report: EvalReport; markdown: string }> {
+export async function runAgentHostEval(
+  options: AgentHostEvalOptions = {},
+): Promise<{ report: EvalReport; markdown: string }> {
   const suite = options.suite ?? "all";
   const database: EvalDatabase = options.database ?? "sqlite";
   const thresholds = options.thresholds ?? EVAL_THRESHOLDS;
   const mode: EvalMode = options.realModel ? "real-model" : "stand-in";
   const started = performance.now();
 
-  const meeting = suite === "all" || suite === "meeting"
-    ? await runMeetingEval({
-        database,
-        realModel: options.realModel,
-        faults: options.meetingFaults,
-        latencyTurns: options.latencyTurns,
-        bargeAttempts: options.bargeAttempts,
-      })
-    : undefined;
+  const meeting =
+    suite === "all" || suite === "meeting"
+      ? await runMeetingEval({
+          database,
+          realModel: options.realModel,
+          faults: options.meetingFaults,
+          latencyTurns: options.latencyTurns,
+          bargeAttempts: options.bargeAttempts,
+        })
+      : undefined;
 
-  const space = suite === "all" || suite === "space"
-    ? await runSpaceEval({
-        database,
-        faults: options.spaceFaults,
-      })
-    : undefined;
+  const space =
+    suite === "all" || suite === "space"
+      ? await runSpaceEval({
+          database,
+          faults: options.spaceFaults,
+        })
+      : undefined;
 
   const gate = evaluateThresholds(meeting, space, thresholds);
   const report: EvalReport = {

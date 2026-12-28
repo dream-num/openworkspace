@@ -33,14 +33,22 @@ test("a large upload broken off at half goes on from there", async ({ page, requ
     await route.continue();
   });
   await page.goto("/#/files");
-  await page.getByLabel("File upload").setInputFiles({ name: "survey.bin", mimeType: "application/octet-stream", buffer: bytes });
-  await expect(page.getByRole("status")).toContainText(/Connection lost\. Uploading survey\.bin goes on from/, { timeout: 30_000 });
+  await page
+    .getByLabel("File upload")
+    .setInputFiles({ name: "survey.bin", mimeType: "application/octet-stream", buffer: bytes });
+  await expect(page.getByRole("status")).toContainText(/Connection lost\. Uploading survey\.bin goes on from/, {
+    timeout: 30_000,
+  });
   await expect(cell(page, "survey.bin")).toBeVisible({ timeout: 60_000 });
 
   // The first part went once; after the break the page went on from the offset the server kept.
   expect(offsets.filter((offset) => offset === "0")).toHaveLength(1);
   expect(offsets).toEqual(["0", String(PART), String(PART)]);
-  const files = await (await request.get(`${SERVER}/workspace-api/files`)).json() as { id: string; name: string; size?: number }[];
+  const files = (await (await request.get(`${SERVER}/workspace-api/files`)).json()) as {
+    id: string;
+    name: string;
+    size?: number;
+  }[];
   const survey = files.find((file) => file.name === "survey.bin")!;
   expect(survey.size).toBe(bytes.length);
   const content = await request.get(`${SERVER}/workspace-api/files/${survey.id}/content`);
@@ -49,9 +57,15 @@ test("a large upload broken off at half goes on from there", async ({ page, requ
 
 test("a small upload still goes in one request", async ({ page }) => {
   const sessions: string[] = [];
-  page.on("request", (sent) => { if (sent.url().includes("/workspace-api/uploads")) sessions.push(sent.url()); });
+  page.on("request", (sent) => {
+    if (sent.url().includes("/workspace-api/uploads")) sessions.push(sent.url());
+  });
   await page.goto("/#/files");
-  await page.getByLabel("File upload").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Measurements of the north field.") });
+  await page.getByLabel("File upload").setInputFiles({
+    name: "notes.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("Measurements of the north field."),
+  });
   await expect(cell(page, "notes.txt")).toBeVisible();
   expect(sessions).toEqual([]);
 });

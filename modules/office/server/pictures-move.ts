@@ -1,6 +1,7 @@
 import { setTimeout as wait } from "node:timers/promises";
-import { FileSource, type FileRecord, type IFileBlobStore, type IFileDatabaseAdapter } from "@univerjs-pro/collaboration-file-service";
 import type { Documents } from "@open-workspace/server-core/documents";
+import { FileSource } from "@univerjs-pro/collaboration-file-service";
+import type { FileRecord, IFileBlobStore, IFileDatabaseAdapter } from "@univerjs-pro/collaboration-file-service";
 
 /*
  * The pictures the Univer SDK's file service kept before pictures were parts move onto parts of their documents' Drive
@@ -80,21 +81,38 @@ export async function movePictures(options: PicturesMoveOptions): Promise<Pictur
   let cursor = mark?.name || undefined;
   for (;;) {
     if (signal?.aborted) return done;
-    const page = await legacy.database.list({ source: FileSource.UnitEmbedded, limit, ...(cursor ? { cursor } : {}) }, { ...context, request: { source: FileSource.UnitEmbedded, limit } });
+    const page = await legacy.database.list(
+      { source: FileSource.UnitEmbedded, limit, ...(cursor ? { cursor } : {}) },
+      { ...context, request: { source: FileSource.UnitEmbedded, limit } },
+    );
     for (const record of page.records) {
       if (signal?.aborted) return done;
       done.scanned += 1;
       try {
         const workspace = await workspaceOf(record.assign);
-        if (!workspace) { done.orphans += 1; continue; }
+        if (!workspace) {
+          done.orphans += 1;
+          continue;
+        }
         // A part someone freed since (OD2) was moved too, and does not come back from here.
-        if (await documents.partEntry(workspace, record.assign, record.fileID)
-          || await documents.freedPart?.(workspace, record.assign, record.fileID)) { done.present += 1; continue; }
+        if (
+          (await documents.partEntry(workspace, record.assign, record.fileID)) ||
+          (await documents.freedPart?.(workspace, record.assign, record.fileID))
+        ) {
+          done.present += 1;
+          continue;
+        }
         const content = await legacy.blobStore.open(record.blobKey, { ...context, request: { fileID: record.fileID } });
         const part = await documents.adoptPart(workspace, record.assign, {
-          bytes: content, mediaType: record.contentType, name: record.fileID, fileName: record.name, by: MOVED_BY, createdAt: record.createdAt,
+          bytes: content,
+          mediaType: record.contentType,
+          name: record.fileID,
+          fileName: record.name,
+          by: MOVED_BY,
+          createdAt: record.createdAt,
         });
-        if (part) done.moved += 1; else done.orphans += 1;
+        if (part) done.moved += 1;
+        else done.orphans += 1;
       } catch (error) {
         done.failed += 1;
         options.onError?.(error, record);
@@ -105,10 +123,21 @@ export async function movePictures(options: PicturesMoveOptions): Promise<Pictur
       // had such a record gets no mark, so its store stays empty.
       if (!done.failed && done.scanned && !signal?.aborted && !(mark && mark.name === (cursor ?? ""))) {
         if (mark) await legacy.database.delete(MOVE_DONE, markContext);
-        await legacy.database.create({
-          fileID: MOVE_DONE, name: cursor ?? "", size: 0, contentType: "application/octet-stream",
-          source: FileSource.Undefined, assign: MOVED_BY, blobKey: "", createdAt: Date.now(),
-        }, markContext).catch((error: unknown) => options.onError?.(error, { fileID: MOVE_DONE } as FileRecord));
+        await legacy.database
+          .create(
+            {
+              fileID: MOVE_DONE,
+              name: cursor ?? "",
+              size: 0,
+              contentType: "application/octet-stream",
+              source: FileSource.Undefined,
+              assign: MOVED_BY,
+              blobKey: "",
+              createdAt: Date.now(),
+            },
+            markContext,
+          )
+          .catch((error: unknown) => options.onError?.(error, { fileID: MOVE_DONE } as FileRecord));
       }
       return done;
     }

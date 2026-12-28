@@ -33,7 +33,8 @@ function codeFiles(dir) {
 }
 
 /** Comments may name the calls: they explain why the call is elsewhere. */
-const withoutComments = (text) => text.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " ")).replace(/(^|[^:])\/\/[^\n]*/g, "$1");
+const withoutComments = (text) =>
+  text.replace(/\/\*[\s\S]*?\*\//g, (block) => block.replace(/[^\n]/g, " ")).replace(/(^|[^:])\/\/[^\n]*/g, "$1");
 
 export function verifyCapture(root = defaultRoot) {
   const problems = [];
@@ -46,7 +47,10 @@ export function verifyCapture(root = defaultRoot) {
       const lines = withoutComments(readFileSync(file, "utf8")).split("\n");
       lines.forEach((line, index) => {
         for (const [pattern, name] of CALLS) {
-          if (pattern.test(line)) problems.push(`${path}:${index + 1} calls ${name}; reach it through @open-workspace/client-core (capture, recorder or floating)`);
+          if (pattern.test(line))
+            problems.push(
+              `${path}:${index + 1} calls ${name}; reach it through @open-workspace/client-core (capture, recorder or floating)`,
+            );
         }
       });
     }
@@ -60,5 +64,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     for (const problem of problems) console.error(problem);
     process.exit(1);
   }
-  console.log(`Capture, recording and floating windows are reached through client-core alone (${files} files checked).`);
+  console.log(
+    `Capture, recording and floating windows are reached through client-core alone (${files} files checked).`,
+  );
 }

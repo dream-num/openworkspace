@@ -6,8 +6,12 @@ import { startSearchCluster } from "./testing-search-cluster.ts";
 
 // Keyword continuations bind all three empty vector fields and the ranker ID into their signed payload.
 // Inspect only cursors the API issues. The opaque signature is passed back unchanged.
-const ranker = (id?: string) => createHash("sha256").update(JSON.stringify([null, null, null, ...(id ? [id] : [])])).digest("hex");
-const sql = ranker(), tantivy = ranker("local:tantivy:v1");
+const ranker = (id?: string) =>
+  createHash("sha256")
+    .update(JSON.stringify([null, null, null, ...(id ? [id] : [])]))
+    .digest("hex");
+const sql = ranker(),
+  tantivy = ranker("local:tantivy:v1");
 function cursorModel(cursor: string): string {
   const [payload, signature] = cursor.split(".");
   assert.ok(signature);
@@ -16,9 +20,13 @@ function cursorModel(cursor: string): string {
   return model;
 }
 
-test("two API nodes rank locally, switch to OpenSearch and enforce grants through an outage and recovery", async t => {
-  const { first, second, person, proxy } = await startSearchCluster(t, process.env.OPENSEARCH_TEST_URL ?? "http://127.0.0.1:9200");
-  const owner = await person("ada", "owner", true), reader = await person("bob", "member");
+test("two API nodes rank locally, switch to OpenSearch and enforce grants through an outage and recovery", async (t) => {
+  const { first, second, person, proxy } = await startSearchCluster(
+    t,
+    process.env.OPENSEARCH_TEST_URL ?? "http://127.0.0.1:9200",
+  );
+  const owner = await person("ada", "owner", true),
+    reader = await person("bob", "member");
   const nodes = [first, second];
   const settle = { timeout: 120_000, interval: 400 };
   async function ok<T>(node: typeof first, id: string, input: object, who = owner): Promise<T> {
@@ -28,13 +36,18 @@ test("two API nodes rank locally, switch to OpenSearch and enforce grants throug
   }
   const term = "Jasperite";
   const search = (node: typeof first, who: typeof reader, limit: number, cursor?: string) =>
-    ok<KnowledgeSearchPage>(node, "knowledge.search", { query: term, ranking: "keyword", type: "drive.file", limit, cursor }, who);
+    ok<KnowledgeSearchPage>(
+      node,
+      "knowledge.search",
+      { query: term, ranking: "keyword", type: "drive.file", limit, cursor },
+      who,
+    );
   const status = (node: typeof first) => ok<KnowledgeSearchBackend>(node, "knowledge.searchbackend.status", {});
   const subject = { kind: "user", id: "bob" };
   const grant = (node: typeof first, id: string) => ok(node, "drive.access.grant", { id, subject, role: "viewer" });
   async function visible(node: typeof first, ids: string[]) {
     const { passages, nextCursor } = await search(node, reader, 20);
-    assert.deepEqual(passages.map(hit => hit.resource.id).sort(), [...ids].sort(), node.url);
+    assert.deepEqual(passages.map((hit) => hit.resource.id).sort(), [...ids].sort(), node.url);
     assert.equal(nextCursor, undefined);
     return passages;
   }
@@ -70,7 +83,8 @@ test("two API nodes rank locally, switch to OpenSearch and enforce grants throug
     files.push((await ok<{ id: string }>(first, "drive.folder.create", { name: term + " " + name })).id);
   }
   const [one, two, previous, added] = files;
-  const initial = [one, two, previous], final = [one, two, added];
+  const initial = [one, two, previous],
+    final = [one, two, added];
   for (const id of initial) await grant(first, id);
   async function synchronized(remote: boolean) {
     await t.waitFor(async () => {
@@ -92,7 +106,8 @@ test("two API nodes rank locally, switch to OpenSearch and enforce grants throug
   }
   t.diagnostic("Both nodes ranked all authorized pages with their local indexes before OpenSearch was configured.");
 
-  const configure = (key: string, value: unknown) => ok(first, "admin.setting.change", { key, value, expectedVersion: 0 });
+  const configure = (key: string, value: unknown) =>
+    ok(first, "admin.setting.change", { key, value, expectedVersion: 0 });
   await configure("knowledge.openSearchUrl", proxy.url);
   assert.deepEqual(await ok(first, "knowledge.searchbackend.test", {}), { ok: true, state: "ready" });
   proxy.online(false); // Hold the first synchronization after the real connection probe succeeds.
@@ -118,7 +133,7 @@ test("two API nodes rank locally, switch to OpenSearch and enforce grants throug
   t.diagnostic("Both nodes returned complete authorized pages from OpenSearch after its first synchronization.");
 
   proxy.online(false);
-  const oldCitation = (await visible(first, initial)).find(hit => hit.resource.id === previous)!;
+  const oldCitation = (await visible(first, initial)).find((hit) => hit.resource.id === previous)!;
   for (const node of nodes) await rankedOn(node, reader, initial, "tantivy");
   await grant(first, added);
   await visible(second, [...initial, added]); // First read on the other node, before waiting for its writer.
@@ -137,7 +152,9 @@ test("two API nodes rank locally, switch to OpenSearch and enforce grants throug
     }
   }, settle);
 
-  t.diagnostic("Both nodes ranked locally during the outage. Cross-node grants and revocations applied on the first read.");
+  t.diagnostic(
+    "Both nodes ranked locally during the outage. Cross-node grants and revocations applied on the first read.",
+  );
   proxy.online(true);
   for (const node of nodes) await visible(node, final); // The first recovery reads must already honor the new grants.
   await synchronized(true);
@@ -146,5 +163,7 @@ test("two API nodes rank locally, switch to OpenSearch and enforce grants throug
     await rankedOn(node, owner, files, "opensearch");
     assert.equal((await node.capability("knowledge.passage.get", { id: oldCitation.id }, reader)).status, 404);
   }
-  t.diagnostic("Both nodes resumed OpenSearch ranking with the updated grants. The revoked citation remained inaccessible.");
+  t.diagnostic(
+    "Both nodes resumed OpenSearch ranking with the updated grants. The revoked citation remained inaccessible.",
+  );
 });

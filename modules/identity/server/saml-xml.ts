@@ -1,4 +1,5 @@
-import { createHash, sign, timingSafeEqual, verify, type KeyObject } from "node:crypto";
+import { createHash, sign, timingSafeEqual, verify } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 
 /*
  * Strict, zero-dependency XML parser, Exclusive/Inclusive XML Canonicalizer (c14n / exc-c14n), and XMLDSig
@@ -71,16 +72,18 @@ const PREDEFINED_ENTITIES: Record<string, string> = {
   amp: "&",
   lt: "<",
   gt: ">",
-  quot: "\"",
+  quot: '"',
   apos: "'",
 };
 
 /** Legal XML 1.0 Section 2.2 character code points (forbids NUL, control chars other than TAB/LF/CR, surrogates, and non-characters). */
 const validXmlCodePoint = (code: number) =>
-  code === 0x9 || code === 0xa || code === 0xd
-  || (code >= 0x20 && code <= 0xd7ff)
-  || (code >= 0xe000 && code <= 0xfffd)
-  || (code >= 0x10000 && code <= 0x10ffff);
+  code === 0x9 ||
+  code === 0xa ||
+  code === 0xd ||
+  (code >= 0x20 && code <= 0xd7ff) ||
+  (code >= 0xe000 && code <= 0xfffd) ||
+  (code >= 0x10000 && code <= 0x10ffff);
 
 /**
  * Single-pass O(N) XML entity decoder. Rejects bare '&', malformed numeric references,
@@ -168,7 +171,9 @@ export function parseXml(source: string): XmlElement {
   // Strip UTF-8 BOM if present.
   if (xml.charCodeAt(0) === 0xfeff) pos = 1;
 
-  const skipWs = () => { while (pos < len && (xml[pos] === " " || xml[pos] === "\t" || xml[pos] === "\n")) pos++; };
+  const skipWs = () => {
+    while (pos < len && (xml[pos] === " " || xml[pos] === "\t" || xml[pos] === "\n")) pos++;
+  };
 
   skipWs();
   // Allow an optional leading <?xml ...?> declaration only.
@@ -239,8 +244,15 @@ export function parseXml(source: string): XmlElement {
 
       while (pos < len) {
         skipWs();
-        if (xml[pos] === ">") { pos++; break; }
-        if (xml[pos] === "/" && xml[pos + 1] === ">") { selfClosing = true; pos += 2; break; }
+        if (xml[pos] === ">") {
+          pos++;
+          break;
+        }
+        if (xml[pos] === "/" && xml[pos + 1] === ">") {
+          selfClosing = true;
+          pos += 2;
+          break;
+        }
         const attrStart = pos;
         while (pos < len && !/[\s=/>]/.test(xml[pos])) pos++;
         const attrName = xml.slice(attrStart, pos);
@@ -256,7 +268,7 @@ export function parseXml(source: string): XmlElement {
         pos++;
         skipWs();
         const quote = xml[pos];
-        if (quote !== "\"" && quote !== "'") {
+        if (quote !== '"' && quote !== "'") {
           throw new XmlSecurityError("malformed_xml", `Expected quoted value for attribute ${attrName}.`);
         }
         pos++;
@@ -309,12 +321,26 @@ export function parseXml(source: string): XmlElement {
           throw new XmlSecurityError("malformed_xml", `Duplicate expanded attribute {${attrNs}}${part.localName}.`);
         }
         seenExpanded.add(expandedKey);
-        attributes.push({ name: attr.name, prefix: part.prefix, localName: part.localName, namespaceUri: attrNs ?? "", value: attr.value });
+        attributes.push({
+          name: attr.name,
+          prefix: part.prefix,
+          localName: part.localName,
+          namespaceUri: attrNs ?? "",
+          value: attr.value,
+        });
       }
 
       const element: XmlElement = {
-        kind: "element", name: tagName, prefix, localName, namespaceUri: namespaceUri ?? "",
-        attributes, declaredNamespaces, namespaces, children: [], parent,
+        kind: "element",
+        name: tagName,
+        prefix,
+        localName,
+        namespaceUri: namespaceUri ?? "",
+        attributes,
+        declaredNamespaces,
+        namespaces,
+        children: [],
+        parent,
       };
       if (parent) parent.children.push(element);
       else root = element;
@@ -327,7 +353,8 @@ export function parseXml(source: string): XmlElement {
       const textRaw = nextTag === -1 ? xml.slice(pos) : xml.slice(pos, nextTag);
       pos = nextTag === -1 ? len : nextTag;
       if (stack.length === 0) {
-        if (textRaw.trim().length > 0) throw new XmlSecurityError("malformed_xml", "Unexpected character data outside root element.");
+        if (textRaw.trim().length > 0)
+          throw new XmlSecurityError("malformed_xml", "Unexpected character data outside root element.");
       } else {
         if (textRaw.includes("]]>")) throw new XmlSecurityError("malformed_xml", "Invalid ']]>' sequence in text.");
         stack[stack.length - 1].children.push({ kind: "text", value: decodeEntities(textRaw) });
@@ -335,17 +362,20 @@ export function parseXml(source: string): XmlElement {
     }
   }
 
-  if (stack.length > 0) throw new XmlSecurityError("malformed_xml", `Unclosed XML element <${stack[stack.length - 1].name}>.`);
+  if (stack.length > 0)
+    throw new XmlSecurityError("malformed_xml", `Unclosed XML element <${stack[stack.length - 1].name}>.`);
   if (!root) throw new XmlSecurityError("malformed_xml", "XML document has no root element.");
   return root;
 }
 
 /** Direct child elements matching localName and optional namespaceUri. */
 export function childElements(element: XmlElement, localName?: string, namespaceUri?: string): XmlElement[] {
-  return element.children.filter((child): child is XmlElement =>
-    child.kind === "element"
-    && (localName === undefined || child.localName === localName)
-    && (namespaceUri === undefined || child.namespaceUri === namespaceUri));
+  return element.children.filter(
+    (child): child is XmlElement =>
+      child.kind === "element" &&
+      (localName === undefined || child.localName === localName) &&
+      (namespaceUri === undefined || child.namespaceUri === namespaceUri),
+  );
 }
 
 /** All descendant elements (including root) matching a predicate. */
@@ -379,11 +409,7 @@ export function textContent(element: XmlElement): string {
 /* ---- Exclusive & Inclusive XML Canonicalization (W3C exc-c14n / xml-c14n) ---- */
 
 function escapeText(text: string): string {
-  return text
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/\r/g, "&#xD;");
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\r/g, "&#xD;");
 }
 
 function escapeAttr(value: string): string {
@@ -462,8 +488,10 @@ export function canonicalize(root: XmlElement, options: CanonicalizeOptions): st
       return codePointCompare(left[0], right[0]);
     });
 
-    const sortedAttrs = [...node.attributes].sort((left, right) =>
-      codePointCompare(left.namespaceUri, right.namespaceUri) || codePointCompare(left.localName, right.localName));
+    const sortedAttrs = [...node.attributes].sort(
+      (left, right) =>
+        codePointCompare(left.namespaceUri, right.namespaceUri) || codePointCompare(left.localName, right.localName),
+    );
 
     let out = `<${node.name}`;
     for (const [prefix, uri] of nsToEmit) {
@@ -476,8 +504,9 @@ export function canonicalize(root: XmlElement, options: CanonicalizeOptions): st
 
     for (const child of node.children) {
       if (child.kind === "text") out += escapeText(child.value);
-      else if (child.kind === "comment") { if (withComments) out += `<!--${child.value}-->`; }
-      else out += render(child, nextRendered);
+      else if (child.kind === "comment") {
+        if (withComments) out += `<!--${child.value}-->`;
+      } else out += render(child, nextRendered);
     }
     out += `</${node.name}>`;
     return out;
@@ -505,18 +534,28 @@ const DIGEST_ALGORITHMS: Record<string, "sha256" | "sha384" | "sha512"> = {
 
 function c14nMode(algorithm: string | undefined): { exclusive: boolean; withComments: boolean } | undefined {
   switch (algorithm) {
-    case EXC_C14N_NS: return { exclusive: true, withComments: false };
-    case EXC_C14N_WITH_COMMENTS: return { exclusive: true, withComments: true };
-    case INC_C14N_NS: return { exclusive: false, withComments: false };
-    case INC_C14N_WITH_COMMENTS: return { exclusive: false, withComments: true };
-    default: return undefined;
+    case EXC_C14N_NS:
+      return { exclusive: true, withComments: false };
+    case EXC_C14N_WITH_COMMENTS:
+      return { exclusive: true, withComments: true };
+    case INC_C14N_NS:
+      return { exclusive: false, withComments: false };
+    case INC_C14N_WITH_COMMENTS:
+      return { exclusive: false, withComments: true };
+    default:
+      return undefined;
   }
 }
 
 function inclusivePrefixesOf(element: XmlElement): Set<string> {
   const inc = childElements(element, "InclusiveNamespaces", EXC_C14N_NS)[0];
   const raw = inc ? attrValue(inc, "PrefixList") : undefined;
-  return new Set((raw ?? "").split(/\s+/).map((entry) => entry.trim()).filter(Boolean));
+  return new Set(
+    (raw ?? "")
+      .split(/\s+/)
+      .map((entry) => entry.trim())
+      .filter(Boolean),
+  );
 }
 
 /**
@@ -534,14 +573,20 @@ export function verifyEnvelopedSignature(documentRoot: XmlElement, target: XmlEl
   const signedInfos = childElements(signature, "SignedInfo", XMLDSIG_NS);
   const signatureValues = childElements(signature, "SignatureValue", XMLDSIG_NS);
   if (signedInfos.length !== 1 || signatureValues.length !== 1) {
-    throw new XmlSecurityError("invalid_signature", "XML signature must contain exactly one SignedInfo and SignatureValue.");
+    throw new XmlSecurityError(
+      "invalid_signature",
+      "XML signature must contain exactly one SignedInfo and SignatureValue.",
+    );
   }
   const signedInfo = signedInfos[0];
   const c14nEls = childElements(signedInfo, "CanonicalizationMethod", XMLDSIG_NS);
   const sigMethodEls = childElements(signedInfo, "SignatureMethod", XMLDSIG_NS);
   const references = childElements(signedInfo, "Reference", XMLDSIG_NS);
   if (c14nEls.length !== 1 || sigMethodEls.length !== 1) {
-    throw new XmlSecurityError("invalid_signature", "SignedInfo must contain exactly one CanonicalizationMethod and one SignatureMethod.");
+    throw new XmlSecurityError(
+      "invalid_signature",
+      "SignedInfo must contain exactly one CanonicalizationMethod and one SignatureMethod.",
+    );
   }
   const c14nEl = c14nEls[0];
   const sigMethodEl = sigMethodEls[0];
@@ -552,7 +597,10 @@ export function verifyEnvelopedSignature(documentRoot: XmlElement, target: XmlEl
   }
   const sigAlg = SIGNATURE_ALGORITHMS[attrValue(sigMethodEl, "Algorithm") ?? ""];
   if (!sigAlg) {
-    throw new XmlSecurityError("invalid_signature", "Unsupported or weak XML signature algorithm (SHA-256/384/512 RSA or ECDSA required).");
+    throw new XmlSecurityError(
+      "invalid_signature",
+      "Unsupported or weak XML signature algorithm (SHA-256/384/512 RSA or ECDSA required).",
+    );
   }
   if (references.length !== 1) {
     throw new XmlSecurityError("invalid_signature", "XML signature must contain exactly one Reference.");
@@ -566,7 +614,11 @@ export function verifyEnvelopedSignature(documentRoot: XmlElement, target: XmlEl
   }
   // Defeat duplicate-ID XML Signature Wrapping: ensure no other element anywhere carries this ID.
   const matchingIds = findAllElements(documentRoot, (node) =>
-    node.attributes.some((attr) => (attr.localName === "ID" || attr.localName === "Id" || attr.localName === "id") && attr.value === targetId));
+    node.attributes.some(
+      (attr) =>
+        (attr.localName === "ID" || attr.localName === "Id" || attr.localName === "id") && attr.value === targetId,
+    ),
+  );
   if (matchingIds.length !== 1 || matchingIds[0] !== target) {
     throw new XmlSecurityError("xsw_rejected", "Duplicate or ambiguous XML ID attribute detected.");
   }
@@ -582,7 +634,8 @@ export function verifyEnvelopedSignature(documentRoot: XmlElement, target: XmlEl
       hasEnveloped = true;
     } else {
       const mode = c14nMode(alg);
-      if (!mode) throw new XmlSecurityError("invalid_signature", `Unsupported XMLDSig transform: ${alg ?? "(missing)"}`);
+      if (!mode)
+        throw new XmlSecurityError("invalid_signature", `Unsupported XMLDSig transform: ${alg ?? "(missing)"}`);
       refC14n = mode;
       refInclusive = inclusivePrefixesOf(transform);
     }
@@ -594,13 +647,19 @@ export function verifyEnvelopedSignature(documentRoot: XmlElement, target: XmlEl
   const digestMethodEls = childElements(reference, "DigestMethod", XMLDSIG_NS);
   const digestValueEls = childElements(reference, "DigestValue", XMLDSIG_NS);
   if (digestMethodEls.length !== 1 || digestValueEls.length !== 1) {
-    throw new XmlSecurityError("invalid_signature", "XML signature Reference must contain exactly one DigestMethod and one DigestValue.");
+    throw new XmlSecurityError(
+      "invalid_signature",
+      "XML signature Reference must contain exactly one DigestMethod and one DigestValue.",
+    );
   }
   const digestMethodEl = digestMethodEls[0];
   const digestValueEl = digestValueEls[0];
   const digestAlg = DIGEST_ALGORITHMS[attrValue(digestMethodEl, "Algorithm") ?? ""];
   if (!digestAlg) {
-    throw new XmlSecurityError("invalid_signature", "Unsupported or weak XML digest algorithm (SHA-256/384/512 required).");
+    throw new XmlSecurityError(
+      "invalid_signature",
+      "Unsupported or weak XML digest algorithm (SHA-256/384/512 required).",
+    );
   }
 
   // Step 1: Verify Reference Digest over the exact target element (excluding this <ds:Signature>).
@@ -649,18 +708,19 @@ export function signEnvelopedXml(
   const digest = createHash("sha256").update(canonicalElement, "utf8").digest("base64");
   const sigMethodUri = `http://www.w3.org/2001/04/xmldsig-more#${algorithm}`;
 
-  const signedInfoXml = `<ds:SignedInfo xmlns:ds="${XMLDSIG_NS}">`
-    + `<ds:CanonicalizationMethod Algorithm="${EXC_C14N_NS}"></ds:CanonicalizationMethod>`
-    + `<ds:SignatureMethod Algorithm="${sigMethodUri}"></ds:SignatureMethod>`
-    + `<ds:Reference URI="#${id}">`
-    + `<ds:Transforms>`
-    + `<ds:Transform Algorithm="${ENVELOPED_SIG_TRANSFORM}"></ds:Transform>`
-    + `<ds:Transform Algorithm="${EXC_C14N_NS}"></ds:Transform>`
-    + `</ds:Transforms>`
-    + `<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod>`
-    + `<ds:DigestValue>${digest}</ds:DigestValue>`
-    + `</ds:Reference>`
-    + `</ds:SignedInfo>`;
+  const signedInfoXml =
+    `<ds:SignedInfo xmlns:ds="${XMLDSIG_NS}">` +
+    `<ds:CanonicalizationMethod Algorithm="${EXC_C14N_NS}"></ds:CanonicalizationMethod>` +
+    `<ds:SignatureMethod Algorithm="${sigMethodUri}"></ds:SignatureMethod>` +
+    `<ds:Reference URI="#${id}">` +
+    `<ds:Transforms>` +
+    `<ds:Transform Algorithm="${ENVELOPED_SIG_TRANSFORM}"></ds:Transform>` +
+    `<ds:Transform Algorithm="${EXC_C14N_NS}"></ds:Transform>` +
+    `</ds:Transforms>` +
+    `<ds:DigestMethod Algorithm="http://www.w3.org/2001/04/xmlenc#sha256"></ds:DigestMethod>` +
+    `<ds:DigestValue>${digest}</ds:DigestValue>` +
+    `</ds:Reference>` +
+    `</ds:SignedInfo>`;
 
   const canonicalSignedInfo = canonicalize(parseXml(signedInfoXml), { exclusive: true });
   const keyArg = algorithm === "ecdsa-sha256" ? { key: privateKey, dsaEncoding: "ieee-p1363" as const } : privateKey;

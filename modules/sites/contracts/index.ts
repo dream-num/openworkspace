@@ -55,7 +55,8 @@ export interface SitePublicationReview {
 }
 
 /** A file as a person or a program sends it. Media references a Drive file. Inline text is UTF-8 and other inline bytes use base64. */
-export type SiteFileInput = { path: string; content: string; encoding?: "utf8" | "base64"; driveFile?: never }
+export type SiteFileInput =
+  | { path: string; content: string; encoding?: "utf8" | "base64"; driveFile?: never }
   | { path: string; driveFile: string; sha256?: string; content?: never; encoding?: never };
 
 /** The colors and the font a Site is drawn in, handed to its pages as CSS custom properties through the bridge. */
@@ -73,21 +74,57 @@ export interface SiteTheme {
  * are not measured (docs/ui/sites.md).
  */
 export const siteThemes: readonly SiteTheme[] = [
-  { name: "Simple", primary: "#1a73e8", surface: "#ffffff", text: "#202124", font: "\"Google Sans\", Roboto, Arial, sans-serif" },
-  { name: "Aristotle", primary: "#0b8043", surface: "#ffffff", text: "#1e1e1e", font: "Georgia, \"Times New Roman\", serif" },
-  { name: "Diplomat", primary: "#174ea6", surface: "#f8f9fa", text: "#202124", font: "\"Playfair Display\", Georgia, serif" },
-  { name: "Vision", primary: "#c5221f", surface: "#ffffff", text: "#1f1f1f", font: "\"Google Sans\", Roboto, Arial, sans-serif" },
-  { name: "Level", primary: "#e37400", surface: "#fffbf5", text: "#3c2a00", font: "\"Roboto Slab\", Georgia, serif" },
-  { name: "Impression", primary: "#7b1fa2", surface: "#faf5ff", text: "#2a1033", font: "\"Google Sans\", Roboto, Arial, sans-serif" },
+  {
+    name: "Simple",
+    primary: "#1a73e8",
+    surface: "#ffffff",
+    text: "#202124",
+    font: '"Google Sans", Roboto, Arial, sans-serif',
+  },
+  {
+    name: "Aristotle",
+    primary: "#0b8043",
+    surface: "#ffffff",
+    text: "#1e1e1e",
+    font: 'Georgia, "Times New Roman", serif',
+  },
+  {
+    name: "Diplomat",
+    primary: "#174ea6",
+    surface: "#f8f9fa",
+    text: "#202124",
+    font: '"Playfair Display", Georgia, serif',
+  },
+  {
+    name: "Vision",
+    primary: "#c5221f",
+    surface: "#ffffff",
+    text: "#1f1f1f",
+    font: '"Google Sans", Roboto, Arial, sans-serif',
+  },
+  { name: "Level", primary: "#e37400", surface: "#fffbf5", text: "#3c2a00", font: '"Roboto Slab", Georgia, serif' },
+  {
+    name: "Impression",
+    primary: "#7b1fa2",
+    surface: "#faf5ff",
+    text: "#2a1033",
+    font: '"Google Sans", Roboto, Arial, sans-serif',
+  },
 ];
 export const defaultTheme: SiteTheme = siteThemes[0];
 
 /** Where an item of a Site's navigation leads: one of its pages, a resource of the workspace or an outside address. */
 export type NavigationTarget = { page: string } | { resource: ResourceRef } | { url: string };
-export interface SiteNavigationItem { label: string; target: NavigationTarget }
+export interface SiteNavigationItem {
+  label: string;
+  target: NavigationTarget;
+}
 
 /** Someone, as a Site's history names them. */
-export interface SitePerson { id: string; name: string }
+export interface SitePerson {
+  id: string;
+  name: string;
+}
 
 /** A version of the draft: what it holds, who made it and through which app. */
 export interface SiteVersion {
@@ -256,9 +293,11 @@ export function sitePathProblem(path: string): string | undefined {
   if (!path) return "A file needs a path, such as index.html or images/logo.png.";
   if (path.length > 200) return `${path.slice(0, 40)}… is longer than 200 characters.`;
   if (path.startsWith("/")) return `${path} starts with /. Paths are relative to the Site, such as index.html.`;
-  if (!PATH.test(path)) return `${path} is not a path a Site can hold: use letters, digits, . _ ~ - and / between folders.`;
+  if (!PATH.test(path))
+    return `${path} is not a path a Site can hold: use letters, digits, . _ ~ - and / between folders.`;
   if (path.split("/").some((part) => part === "." || part === "..")) return `${path} names . or .. as a folder.`;
-  if (path === RESERVED_FOLDER || path.startsWith(`${RESERVED_FOLDER}/`)) return `${RESERVED_FOLDER}/ is the workspace's own folder on a Site's origin.`;
+  if (path === RESERVED_FOLDER || path.startsWith(`${RESERVED_FOLDER}/`))
+    return `${RESERVED_FOLDER}/ is the workspace's own folder on a Site's origin.`;
   return undefined;
 }
 
@@ -267,7 +306,8 @@ export const ADDRESS_NAME = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 /** What is wrong with an address's name, or `undefined`. A Site's own id is never a name, so that the two never clash. */
 export function addressProblem(name: string): string | undefined {
-  if (!ADDRESS_NAME.test(name)) return "A web address is 1 to 63 lower-case letters, digits and hyphens, and does not start or end with a hyphen.";
+  if (!ADDRESS_NAME.test(name))
+    return "A web address is 1 to 63 lower-case letters, digits and hyphens, and does not start or end with a hyphen.";
   if (UUID.test(name)) return "That web address looks like a Site's id. Choose a name.";
   return undefined;
 }
@@ -288,16 +328,40 @@ export function customDomainProblem(domain: string): string | undefined {
 /** What is wrong with a Site's analytics measurement id, or `undefined` when valid. */
 export function analyticsIdProblem(id: string): string | undefined {
   const normalized = id.trim();
-  if (!ANALYTICS_ID.test(normalized)) return "An analytics ID must be 3 to 40 letters, digits, hyphens or underscores (for example G-XXXXXXXXXX).";
+  if (!ANALYTICS_ID.test(normalized))
+    return "An analytics ID must be 3 to 40 letters, digits, hyphens or underscores (for example G-XXXXXXXXXX).";
   return undefined;
 }
 
 const types: Record<string, string> = {
-  html: "text/html; charset=utf-8", htm: "text/html; charset=utf-8", css: "text/css; charset=utf-8", js: "text/javascript; charset=utf-8",
-  mjs: "text/javascript; charset=utf-8", json: "application/json", txt: "text/plain; charset=utf-8", md: "text/markdown; charset=utf-8",
-  svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", avif: "image/avif",
-  ico: "image/x-icon", woff: "font/woff", woff2: "font/woff2", ttf: "font/ttf", otf: "font/otf", mp3: "audio/mpeg", wav: "audio/wav",
-  mp4: "video/mp4", webm: "video/webm", pdf: "application/pdf", xml: "application/xml", csv: "text/csv; charset=utf-8", map: "application/json",
+  html: "text/html; charset=utf-8",
+  htm: "text/html; charset=utf-8",
+  css: "text/css; charset=utf-8",
+  js: "text/javascript; charset=utf-8",
+  mjs: "text/javascript; charset=utf-8",
+  json: "application/json",
+  txt: "text/plain; charset=utf-8",
+  md: "text/markdown; charset=utf-8",
+  svg: "image/svg+xml",
+  png: "image/png",
+  jpg: "image/jpeg",
+  jpeg: "image/jpeg",
+  gif: "image/gif",
+  webp: "image/webp",
+  avif: "image/avif",
+  ico: "image/x-icon",
+  woff: "font/woff",
+  woff2: "font/woff2",
+  ttf: "font/ttf",
+  otf: "font/otf",
+  mp3: "audio/mpeg",
+  wav: "audio/wav",
+  mp4: "video/mp4",
+  webm: "video/webm",
+  pdf: "application/pdf",
+  xml: "application/xml",
+  csv: "text/csv; charset=utf-8",
+  map: "application/json",
 };
 /** The media type a Site's file is served with, by its extension. */
 export function siteFileType(path: string): string {
@@ -351,7 +415,18 @@ export const BRIDGE = "open-workspace.sites/1";
  * What a page may ask: its own display information, and for each binding of the Site what the visitor may do with it,
  * its records, one more record and a download. A request names a binding and never a file, a worksheet or a range.
  */
-export const bridgeActions = ["site.info", "binding.list", "binding.query", "binding.append", "binding.export", "binding.check", "binding.try", "binding.live", "binding.cell.read", "binding.cell.write"] as const;
+export const bridgeActions = [
+  "site.info",
+  "binding.list",
+  "binding.query",
+  "binding.append",
+  "binding.export",
+  "binding.check",
+  "binding.try",
+  "binding.live",
+  "binding.cell.read",
+  "binding.cell.write",
+] as const;
 export type BridgeAction = (typeof bridgeActions)[number];
 
 /**
@@ -383,7 +458,13 @@ export interface BindingWatch {
 export const bindingLiveEvents = ["files.file.saved", "office.document.changed"] as const;
 
 export const siteEventTypes = [
-  "sites.project.updated", "sites.release.published", "sites.release.restored", "sites.release.unpublished", "sites.proposal.created", "sites.proposal.decided", "sites.binding.changed",
+  "sites.project.updated",
+  "sites.release.published",
+  "sites.release.restored",
+  "sites.release.unpublished",
+  "sites.proposal.created",
+  "sites.proposal.decided",
+  "sites.binding.changed",
 ] as const;
 /** What changes about the company home: which Site it is, and how the workspace draws it and for whom. */
 export const homeEventTypes = ["sites.home.designated", "sites.home.updated"] as const;
@@ -426,7 +507,12 @@ export interface SiteInfo {
    * The language this visitor is shown, its direction and how it was arrived at, with the languages the Site offers
    * (G8, GLB-053): the visitor's, worked out within the Site's, never its author's. Absent where the Site declares none.
    */
-  language?: { tag: string; direction: "ltr" | "rtl"; source: LanguageSource; supported: { tag: string; direction: "ltr" | "rtl" }[] };
+  language?: {
+    tag: string;
+    direction: "ltr" | "rtl";
+    source: LanguageSource;
+    supported: { tag: string; direction: "ltr" | "rtl" }[];
+  };
   /** Optional announcement banner configured for the Site (BP38). */
   announcementBanner?: SiteAnnouncementBanner | null;
   /** Whether the frame is serving an anonymous public view (BP38). */
@@ -435,7 +521,10 @@ export interface SiteInfo {
 
 /** The theme as the CSS custom properties a Site's pages read. */
 export const themeProperties = (theme: SiteTheme): Record<string, string> => ({
-  "--ow-site-primary": theme.primary, "--ow-site-surface": theme.surface, "--ow-site-text": theme.text, "--ow-site-font": theme.font,
+  "--ow-site-primary": theme.primary,
+  "--ow-site-surface": theme.surface,
+  "--ow-site-text": theme.text,
+  "--ow-site-font": theme.font,
 });
 
 /*
@@ -525,7 +614,8 @@ export const homeLogoTypes = ["image/png", "image/jpeg", "image/webp", "image/gi
 
 /** The company home's colors and logo as the CSS custom properties its pages read. */
 export const homeProperties = (home: { theme: HomeTheme; logo: string | null }): Record<string, string> => ({
-  "--ow-home-primary": home.theme.primary, ...(home.theme.surface ? { "--ow-home-surface": home.theme.surface } : {}),
+  "--ow-home-primary": home.theme.primary,
+  ...(home.theme.surface ? { "--ow-home-surface": home.theme.surface } : {}),
   ...(home.logo ? { "--ow-home-logo": `url("${home.logo}")` } : {}),
 });
 
@@ -650,14 +740,32 @@ export interface BoundRecords {
 }
 
 /** A workbook's own settings, as bound values are read by them. */
-export interface BoundFormat { dateSystem: "1900" | "1904"; contentLanguage: string; calculationLocale: string; calculationTimeZone: string }
+export interface BoundFormat {
+  dateSystem: "1900" | "1904";
+  contentLanguage: string;
+  calculationLocale: string;
+  calculationTimeZone: string;
+}
 
 export const filterOperators = ["equals", "contains", "above", "below"] as const;
-export interface BoundFilter { field: string; operator: (typeof filterOperators)[number]; value: string | number | boolean }
-export interface BoundSort { field: string; direction?: "ascending" | "descending" }
+export interface BoundFilter {
+  field: string;
+  operator: (typeof filterOperators)[number];
+  value: string | number | boolean;
+}
+export interface BoundSort {
+  field: string;
+  direction?: "ascending" | "descending";
+}
 
 /** What a list asks for. It names fields of the binding and nothing of the sheet. */
-export interface BoundQuery { fields?: string[]; page?: number; pageSize?: number; sort?: BoundSort; filters?: BoundFilter[] }
+export interface BoundQuery {
+  fields?: string[];
+  page?: number;
+  pageSize?: number;
+  sort?: BoundSort;
+  filters?: BoundFilter[];
+}
 
 /** The most records a page of a list holds, and how many it holds when none is said. */
 export const MOST_PAGE_RECORDS = 200;

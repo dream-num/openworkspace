@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (persetujuan OA · {state})",
   "projects.report.intro": "Proyek “{title}” saat ini berstatus “{state}” dan dimiliki oleh {owner}.",
-  "projects.report.archiveIntro": "Proyek “{title}” saat ini berstatus “{state}” (diarsipkan pada {date}) dan dimiliki oleh {owner}.",
+  "projects.report.archiveIntro":
+    "Proyek “{title}” saat ini berstatus “{state}” (diarsipkan pada {date}) dan dimiliki oleh {owner}.",
   "projects.report.evidence": "Sumber daya tertaut: {resources}. Bukti terverifikasi: {items}{refs}.",
   "projects.report.state.active": "Sedang berlangsung",
   "projects.report.state.archived": "Diarsipkan",
@@ -52,16 +53,20 @@ export default {
   "projects.report.openDashboard": "Buka dasbor tujuan",
   "projects.report.advisor": "Penasihat proyek dan pengingat",
   "projects.report.steps": "Langkah berikutnya",
-  "projects.report.access": "Semua kutipan di bawah dibuka sesuai izin ruang kerja pengunjung saat ini. Cuplikan riwayat yang disematkan dibuka hanya untuk dibaca.",
+  "projects.report.access":
+    "Semua kutipan di bawah dibuka sesuai izin ruang kerja pengunjung saat ini. Cuplikan riwayat yang disematkan dibuka hanya untuk dibaca.",
   "projects.report.tailored": "Disesuaikan untuk: {audience}.",
   "projects.report.trigger": "[PEMANTAUAN TERPICU] {summary}",
   "projects.report.clear": "Tidak ada temuan penasihat yang belum selesai atau pengingat yang terpicu.",
-  "projects.report.monitor": "Pantau {count, number} pengingat aktif untuk mendeteksi penyimpangan atau pemicu tinjauan lanjutan.",
-  "projects.report.review": "Periksa tautan bukti terverifikasi di sumber proyek terlampir dan bagikan kepada pemangku kepentingan sesuai hak akses saat ini.",
+  "projects.report.monitor":
+    "Pantau {count, number} pengingat aktif untuk mendeteksi penyimpangan atau pemicu tinjauan lanjutan.",
+  "projects.report.review":
+    "Periksa tautan bukti terverifikasi di sumber proyek terlampir dan bagikan kepada pemangku kepentingan sesuai hak akses saat ini.",
   "projects.report.meta": "Tujuan: {goal} · Status: {state} · Pemilik: {owner} · Dibuat: {date}",
   "projects.report.audience": "Audiens: {audience}",
   "projects.report.snapshot": "Cuplikan arsip: {date}",
-  "projects.report.sourceInfo": "Setiap item menautkan sumber resmi di ruang kerja atau cuplikan versi lama. Izin pengunjung saat ini diterapkan saat dibuka.",
+  "projects.report.sourceInfo":
+    "Setiap item menautkan sumber resmi di ruang kerja atau cuplikan versi lama. Izin pengunjung saat ini diterapkan saat dibuka.",
   "projects.report.noBound": "Tidak ada sumber daya tertaut atau bukti yang dilampirkan saat laporan dibuat.",
   "projects.report.slideTitle": "Proyek: {goal} ({state})",
   "projects.report.owner": "Pemilik: {owner} · Tanggal: {date}",
@@ -117,7 +122,8 @@ export default {
   "projects.review.files": "File pendukung",
   "projects.review.issues": "Kesenjangan dan penyebab",
   "projects.review.next": "Hal yang perlu diubah lain kali",
-  "projects.review.gaps": "Apa yang berjalan sesuai rencana? Apa yang berubah? Apa yang akan Anda lakukan secara berbeda lain kali?",
+  "projects.review.gaps":
+    "Apa yang berjalan sesuai rencana? Apa yang berubah? Apa yang akan Anda lakukan secara berbeda lain kali?",
   "projects.review.pending": "Menunggu persetujuan",
   "projects.review.returned": "Dikembalikan untuk revisi",
   "projects.review.approved": "Disetujui",
@@ -135,5 +141,5 @@ export default {
   "projects.notify.policyUpdated": "Kebijakan diperbarui: {title} (v{version})",
   "projects.notify.policyUpdatedBody": "Berlaku mulai {effectiveFrom}: {summary}",
   "projects.availability.guest": "Tamu tidak dapat mengakses alur kerja proyek di ruang kerja.",
-  "projects.availability.service": "Akun layanan tidak dapat mengakses alur kerja proyek anggota."
+  "projects.availability.service": "Akun layanan tidak dapat mengakses alur kerja proyek anggota.",
 };

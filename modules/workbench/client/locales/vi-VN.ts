@@ -3,13 +3,15 @@ export default {
   "workbench.desk.added": "Đã thêm {widget}",
   "workbench.desk.already": "Đã thêm",
   "workbench.desk.apps": "Ứng dụng",
-  "workbench.desk.changed": "Bố cục đã được thay đổi ở cửa sổ khác hoặc bởi tác nhân của bạn. Bạn đang xem phiên bản mới nhất.",
+  "workbench.desk.changed":
+    "Bố cục đã được thay đổi ở cửa sổ khác hoặc bởi tác nhân của bạn. Bạn đang xem phiên bản mới nhất.",
   "workbench.desk.done": "Xong",
   "workbench.desk.earlier": "Chuyển lên trước",
   "workbench.desk.edit": "Sửa bố cục",
   "workbench.desk.empty": "Chưa có tiện ích nào ở đây.",
   "workbench.desk.general": "Chung",
-  "workbench.desk.help": "Phím mũi tên di chuyển tiện ích này. Dùng trình đơn tuỳ chọn để đổi kích thước hoặc gỡ tiện ích.",
+  "workbench.desk.help":
+    "Phím mũi tên di chuyển tiện ích này. Dùng trình đơn tuỳ chọn để đổi kích thước hoặc gỡ tiện ích.",
   "workbench.desk.later": "Chuyển ra sau",
   "workbench.desk.moved": "Đã chuyển {widget} đến vị trí {position} trong số {count}",
   "workbench.desk.arrange": "Kéo để di chuyển. Dùng ⋯ để đổi kích thước hoặc gỡ.",
@@ -57,7 +59,8 @@ export default {
   "workbench.rhythm.week": "Tuần này",
   "workbench.rhythm.ask": "Tóm tắt những việc tôi đã làm trong tuần này",
   "workbench.noDesk": "Tài khoản này không dùng được “Công việc của tôi”.",
-  "workbench.widget.rhythm.description": "Mười hai tuần công việc đã ghi nhận của bạn dưới dạng bản đồ nhiệt, mỗi ngày một ô.",
+  "workbench.widget.rhythm.description":
+    "Mười hai tuần công việc đã ghi nhận của bạn dưới dạng bản đồ nhiệt, mỗi ngày một ô.",
   "workbench.widget.rhythm.label": "Nhịp làm việc",
   "workbench.app.workbench.name": "Không gian làm việc",
   "workbench.backdrop.alps": "Đỉnh núi tuyết",
@@ -116,17 +119,23 @@ export default {
   "workbench.search": "Tìm trong không gian làm việc này",
   "workbench.template.everyday.description": "Mỗi thứ một ít: việc chờ bạn, lịch trong ngày, con người và tệp.",
   "workbench.template.everyday.label": "Hằng ngày",
-  "workbench.template.lead.description": "Dành cho người được nhiều người chờ đợi: quyết định trước, rồi đến tình hình dự án.",
+  "workbench.template.lead.description":
+    "Dành cho người được nhiều người chờ đợi: quyết định trước, rồi đến tình hình dự án.",
   "workbench.template.lead.label": "Dẫn dắt",
-  "workbench.template.maker.description": "Dành cho thiết kế và kỹ thuật: thời gian không họp xếp trước, việc của bạn cỡ lớn, phần còn lại thu nhỏ.",
+  "workbench.template.maker.description":
+    "Dành cho thiết kế và kỹ thuật: thời gian không họp xếp trước, việc của bạn cỡ lớn, phần còn lại thu nhỏ.",
   "workbench.template.maker.label": "Sáng tạo",
-  "workbench.template.people.description": "Dành cho bộ phận bán hàng, hỗ trợ và nhân sự: trò chuyện và thư cỡ lớn, cuộc họp tiếp theo ở bên cạnh.",
+  "workbench.template.people.description":
+    "Dành cho bộ phận bán hàng, hỗ trợ và nhân sự: trò chuyện và thư cỡ lớn, cuộc họp tiếp theo ở bên cạnh.",
   "workbench.template.people.label": "Trao đổi",
-  "workbench.template.project.description": "Dành cho công việc sản phẩm và dự án: tình hình các dự án, bước tiếp theo và tệp.",
+  "workbench.template.project.description":
+    "Dành cho công việc sản phẩm và dự án: tình hình các dự án, bước tiếp theo và tệp.",
   "workbench.template.project.label": "Dự án",
-  "workbench.template.quiet.description": "Danh sách của bạn, cuộc họp tiếp theo và tệp bạn vừa mở. Còn lại chỉ là vài con số.",
+  "workbench.template.quiet.description":
+    "Danh sách của bạn, cuộc họp tiếp theo và tệp bạn vừa mở. Còn lại chỉ là vài con số.",
   "workbench.template.quiet.label": "Yên tĩnh",
-  "workbench.template.week.description": "Dành cho những ngày nhiều cuộc họp: cả tuần dưới dạng thời khóa biểu, kèm thời gian còn trống của mỗi ngày.",
+  "workbench.template.week.description":
+    "Dành cho những ngày nhiều cuộc họp: cả tuần dưới dạng thời khóa biểu, kèm thời gian còn trống của mỗi ngày.",
   "workbench.template.week.label": "Lịch kín",
   "workbench.untitled": "Chưa có tiêu đề",
 };

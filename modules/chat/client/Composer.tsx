@@ -1,58 +1,136 @@
-import { workspaceOrigin } from "@open-workspace/client-core/server";
-import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
-import { googleMeeting } from "./meeting-link";
-import { extractFirstOutsideUrl, quoteOf, type MessageQuote, CONVERSATION, CHAT_VOICE_USE, SCREEN_RECORDING_SECONDS, VIDEO_MESSAGE_SECONDS, VOICE_MESSAGE_SECONDS, type ChatMessage, type ChatPerson, type ConversationView, type MeetingCard, type OutsideLinkPreview, type RecalledText } from "@open-workspace/chat-contracts";
-import { EVERYONE, MESSAGE_LIMIT, type InlineMark } from "@open-workspace/chat-contracts/text";
+import {
+  extractFirstOutsideUrl,
+  quoteOf,
+  CONVERSATION,
+  CHAT_VOICE_USE,
+  SCREEN_RECORDING_SECONDS,
+  VIDEO_MESSAGE_SECONDS,
+  VOICE_MESSAGE_SECONDS,
+} from "@open-workspace/chat-contracts";
+import type {
+  MessageQuote,
+  ChatMessage,
+  ChatPerson,
+  ConversationView,
+  MeetingCard,
+  OutsideLinkPreview,
+  RecalledText,
+} from "@open-workspace/chat-contracts";
+import { EVERYONE, MESSAGE_LIMIT } from "@open-workspace/chat-contracts/text";
+import type { InlineMark } from "@open-workspace/chat-contracts/text";
+import type * as AnnotatorModule from "@open-workspace/client-core/annotator";
 import { captureFileName } from "@open-workspace/client-core/annotator/model";
 import { appById } from "@open-workspace/client-core/apps";
+import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { canCapture, captureSource, grabFrame, stopCapture } from "@open-workspace/client-core/capture";
 import { inCall, watchInCall } from "@open-workspace/client-core/capture/call-presence";
 import { pastedContent, pastedFileName, workspaceClipboard } from "@open-workspace/client-core/clipboard";
+import { takeFileDraft } from "@open-workspace/client-core/files/draft";
+import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
-import { canRecord, type Recording } from "@open-workspace/client-core/recorder";
-import { parseResourceLink } from "@open-workspace/client-core/resource-links";
-import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useT } from "@open-workspace/client-core/i18n";
+import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import { canRecord } from "@open-workspace/client-core/recorder";
+import type { Recording } from "@open-workspace/client-core/recorder";
+import {
+  parseResourceLink,
+  extractWorkspaceLinks,
+  isDriveFileCardType,
+} from "@open-workspace/client-core/resource-links";
 import { opensResourceInNewTab, ResourceCard } from "@open-workspace/client-core/ResourceCard";
-import { extractWorkspaceLinks, isDriveFileCardType } from "@open-workspace/client-core/resource-links";
+import { workspaceOrigin } from "@open-workspace/client-core/server";
 import { errorText, Popover, PopoverPlacement } from "@open-workspace/client-core/shell";
-import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/resource-links";
-import { capability, provideSurface } from "@open-workspace/client-core/surface";
 import { createFile, fileAsNow } from "@open-workspace/client-core/storage";
+import { capability, provideSurface } from "@open-workspace/client-core/surface";
 import { composing as isComposing } from "@open-workspace/client-core/text";
+import { EmojiPicker } from "@open-workspace/client-core/ui/EmojiPicker";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { Check, CircleCheck, ClipboardPaste, ClipboardType, ListChecks, FileText, ChevronDown, Copy, DriveAdd, FolderOpen, Mic, Paperclip, Plus, RefreshCw, ScreenRecord, Scissors, Send, Smile, SpeechToText, Type, Upload, VideoCall, X } from "@open-workspace/client-core/ui/icons";
+import {
+  Check,
+  CircleCheck,
+  ClipboardPaste,
+  ClipboardType,
+  ListChecks,
+  FileText,
+  ChevronDown,
+  Copy,
+  DriveAdd,
+  FolderOpen,
+  Mic,
+  Paperclip,
+  Plus,
+  RefreshCw,
+  ScreenRecord,
+  Scissors,
+  Send,
+  Smile,
+  SpeechToText,
+  Type,
+  Upload,
+  VideoCall,
+  X,
+} from "@open-workspace/client-core/ui/icons";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { shortcutText } from "@open-workspace/client-core/ui/menu";
 import { viewerFor } from "@open-workspace/client-core/uploads";
-import { VOICE_LIMITS, type VoiceEnding } from "@open-workspace/core/voice";
-import { Fragment, lazy, Suspense, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ClipboardEvent, type DragEvent, type RefObject, type KeyboardEvent } from "react";
-import { Quote } from "./Quote";
-import { chatApi, type Draft, type VoiceDraft } from "./api";
-import { nameOf } from "./conversation-name";
-import { CaptureButton, RecordingOptions, RecordingPanel, type CaptureOffer } from "./Capture";
-import { useHomePane } from "./home-pane";
-import { sameRecordingPlace, screenRecording } from "./capture-recording";
-import { FilePicker } from "@open-workspace/client-core/files/FilePicker";
-import { takeFileDraft } from "@open-workspace/client-core/files/draft";
-import type { WorkspaceFile } from "@open-workspace/client-core/model";
+import type { AgentFace, AgentOwnerBadge } from "@open-workspace/core/agent-face";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { ConversationFileAccess } from "./Dialogs";
-import { EmojiPicker } from "@open-workspace/client-core/ui/EmojiPicker";
-import { AttachmentButton } from "./AttachmentPreview";
+import type { ResolvedCard, StoredResourceLink } from "@open-workspace/core/resource-links";
+import { VOICE_LIMITS } from "@open-workspace/core/voice";
+import type { VoiceEnding } from "@open-workspace/core/voice";
+import {
+  useImperativeHandle,
+  Fragment,
+  lazy,
+  Suspense,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import type { ClipboardEvent, DragEvent, RefObject, KeyboardEvent } from "react";
 import { animatedEmoji, EmojiGlyph } from "./AnimatedEmoji";
-import { useEmojiCompletion } from "./EmojiCompletion";
+import { chatApi } from "./api";
+import type { Draft, VoiceDraft } from "./api";
+import { AttachmentButton } from "./AttachmentPreview";
+import { CaptureButton, RecordingOptions, RecordingPanel } from "./Capture";
+import type { CaptureOffer } from "./Capture";
+import { sameRecordingPlace, screenRecording } from "./capture-recording";
+import { nameOf } from "./conversation-name";
+import { ConversationFileAccess } from "./Dialogs";
 import { draftPattern, emojiDraft, emojiSpace } from "./emoji-draft";
-import { Formatting, InsertLink } from "./FormattingToolbar";
-import { breakLine, formatLines, lineFormat, type LineFormat } from "./rich-lines";
+import { useEmojiCompletion } from "./EmojiCompletion";
 import { formatSelection } from "./formatting";
-import { RichEditor, placeRange, readRange, type EditorRange } from "./RichEditor";
-import { changeRich, readRich, styled, toggleMark, withMark, writeRich, type RichDraft } from "./rich-draft";
-import { pastedRich } from "./rich-clipboard";
+import { Formatting, InsertLink } from "./FormattingToolbar";
+import { useHomePane } from "./home-pane";
 import type { ChatStorage, VoiceMode } from "./local";
-import { createInputHistory, editMessage, readDraft, replaceText, spokenInto, type ComposerDraft, type TextSelection } from "./mentions";
+import { googleMeeting } from "./meeting-link";
+import { createInputHistory, editMessage, readDraft, replaceText, spokenInto } from "./mentions";
+import type { ComposerDraft, TextSelection } from "./mentions";
 import { agentPortrait, Avatar, External } from "./Message";
-import { canSendAttachments, createUploadRunner, MAX_ATTACHMENTS, MAX_CONCURRENT_UPLOADS, readyAttachmentIds, restoreAttachments, savedAttachments, type QueuedAttachment, type UploadRunner } from "./upload-queue";
 import { OutsideLinkPreviewCard } from "./OutsideLinkPreviewCard";
+import { Quote } from "./Quote";
+import { pastedRich } from "./rich-clipboard";
+import { changeRich, readRich, styled, toggleMark, withMark, writeRich } from "./rich-draft";
+import type { RichDraft } from "./rich-draft";
+import { breakLine, formatLines, lineFormat } from "./rich-lines";
+import type { LineFormat } from "./rich-lines";
+import { RichEditor, placeRange, readRange } from "./RichEditor";
+import type { EditorRange } from "./RichEditor";
+import {
+  canSendAttachments,
+  createUploadRunner,
+  MAX_ATTACHMENTS,
+  MAX_CONCURRENT_UPLOADS,
+  readyAttachmentIds,
+  restoreAttachments,
+  savedAttachments,
+} from "./upload-queue";
+import type { QueuedAttachment, UploadRunner } from "./upload-queue";
+import type * as VideoMessageModule from "./VideoMessage";
 
 /*
  * The composer, as Google Chat's: a rounded field with formatting, emoji, files from Drive or the device, and
@@ -70,7 +148,16 @@ const VoiceRecorder = lazy(() => import("./VoiceRecorder"));
 
 const emojiPattern = draftPattern(animatedEmoji);
 
-interface MentionOption extends ChatPerson { secretary?: true; kind: "person" | "connector" | "organizationAgent" | "agent" | "everyone"; detail?: string; disabled?: boolean; face?: AgentFace; owner?: AgentOwnerBadge; personalAgent?: boolean; organizationAgent?: boolean }
+interface MentionOption extends ChatPerson {
+  secretary?: true;
+  kind: "person" | "connector" | "organizationAgent" | "agent" | "everyone";
+  detail?: string;
+  disabled?: boolean;
+  face?: AgentFace;
+  owner?: AgentOwnerBadge;
+  personalAgent?: boolean;
+  organizationAgent?: boolean;
+}
 
 function hasDraggedFiles(transfer: DataTransfer | null): boolean {
   if (!transfer) return false;
@@ -78,44 +165,95 @@ function hasDraggedFiles(transfer: DataTransfer | null): boolean {
   return [...transfer.types].includes("Files");
 }
 
-export function Composer({ workspace, activeSurface, appPicker, meetingPicker, onCreateTask, onCreateActivity, drafts, voiceMode, onVoiceMode, conversation, thread, me, people, editing, quotePick, reedit, onReeditApplied, onSend, onVoice, onEdit, onCancelEdit, onNotice, label, placeholder }: {
+export function Composer({
+  workspace,
+  activeSurface,
+  appPicker,
+  meetingPicker,
+  onCreateTask,
+  onCreateActivity,
+  drafts,
+  voiceMode,
+  onVoiceMode,
+  conversation,
+  thread,
+  me,
+  people,
+  editing,
+  quotePick,
+  reedit,
+  onReeditApplied,
+  onSend,
+  onVoice,
+  onEdit,
+  onCancelEdit,
+  onNotice,
+  label,
+  placeholder,
+}: {
   meetingPicker?: RefObject<(() => void) | null>;
   onCreateTask?(): void;
   onCreateActivity?(kind: "poll" | "survey"): void;
-  appPicker?: RefObject<(() => void) | null>; workspace: string; activeSurface: boolean; drafts: ChatStorage["drafts"]; conversation: ConversationView; thread?: string; me: string; people: ChatPerson[];
-  voiceMode: VoiceMode; onVoiceMode(mode: VoiceMode): void;
-  quotePick?: { message: ChatMessage }; editing?: ChatMessage; reedit?: { key: number; draft: RecalledText }; onReeditApplied?(): void; onSend(draft: Draft): Promise<void>; onVoice(clip: VoiceDraft): Promise<void>; onEdit(message: ChatMessage, draft: Draft): Promise<void>; onCancelEdit(): void;
+  appPicker?: RefObject<(() => void) | null>;
+  workspace: string;
+  activeSurface: boolean;
+  drafts: ChatStorage["drafts"];
+  conversation: ConversationView;
+  thread?: string;
+  me: string;
+  people: ChatPerson[];
+  voiceMode: VoiceMode;
+  onVoiceMode(mode: VoiceMode): void;
+  quotePick?: { message: ChatMessage };
+  editing?: ChatMessage;
+  reedit?: { key: number; draft: RecalledText };
+  onReeditApplied?(): void;
+  onSend(draft: Draft): Promise<void>;
+  onVoice(clip: VoiceDraft): Promise<void>;
+  onEdit(message: ChatMessage, draft: Draft): Promise<void>;
+  onCancelEdit(): void;
   /** Says something short to the person without taking the focus, as the conversation's own notices do. */
   onNotice?(text: string): void;
-  label: string; placeholder: string;
+  label: string;
+  placeholder: string;
 }) {
   const t = useT();
   const isEphemeral = conversation.kind === "ephemeral";
-  const [composing, setComposing] = useState<ComposerDraft>(() => isEphemeral ? { text: "", picked: [] } : readDraft(drafts.get(conversation.id, thread)));
-  const [quoteId, setQuoteId] = useState(() => isEphemeral ? undefined : drafts.get(conversation.id, thread)?.quote);
+  const [composing, setComposing] = useState<ComposerDraft>(() =>
+    isEphemeral ? { text: "", picked: [] } : readDraft(drafts.get(conversation.id, thread)),
+  );
+  const [quoteId, setQuoteId] = useState(() => (isEphemeral ? undefined : drafts.get(conversation.id, thread)?.quote));
   const [quotePreview, setQuotePreview] = useState<MessageQuote>();
   const [edited, setEdited] = useState<{ id: string; draft: ComposerDraft }>();
-  const writing = editing ? edited?.id === editing.id ? edited.draft : editMessage(editing) : composing;
-  const { text, picked } = writing;
+  const writing = editing ? (edited?.id === editing.id ? edited.draft : editMessage(editing)) : composing;
+  const { text } = writing;
   function write(next: ComposerDraft) {
     if (editing) setEdited({ id: editing.id, draft: next });
     else setComposing(next);
   }
   const uploads = appById("drive")?.draftUploads;
-  const [attached, setAttached] = useState<QueuedAttachment[]>(() => isEphemeral ? [] :
-    restoreAttachments(drafts.get(conversation.id, thread)?.attachments, t("chat.upload.interrupted")));
+  const [attached, setAttached] = useState<QueuedAttachment[]>(() =>
+    isEphemeral
+      ? []
+      : restoreAttachments(drafts.get(conversation.id, thread)?.attachments, t("chat.upload.interrupted")),
+  );
   const [paste, setPaste] = useState<{
-    before: ComposerDraft; after: ComposerDraft; plain?: ComposerDraft; position: number;
-    keys: string[]; rendition?: File; formatted: boolean; start: number; end: number;
+    before: ComposerDraft;
+    after: ComposerDraft;
+    plain?: ComposerDraft;
+    position: number;
+    keys: string[];
+    rendition?: File;
+    formatted: boolean;
+    start: number;
+    end: number;
   }>();
   const [showPaste, setShowPaste] = useState(false);
-  useEffect(() => {
-    if (paste && writing !== paste.after) setPaste(undefined);
-  }, [writing, paste]);
+  if (paste && writing !== paste.after) setPaste(undefined);
   const [dragging, setDragging] = useState(false);
   const dragDepth = useRef(0);
   const runnerRef = useRef<UploadRunner | null>(null);
-  if (!runnerRef.current) runnerRef.current = createUploadRunner(MAX_CONCURRENT_UPLOADS);
+
   const folderRef = useRef<Promise<string> | undefined>(undefined);
   /** Who waits for an upload's file: a recording's link goes on the clipboard once its file exists (CHAT-173). */
   const uploadWaiters = useRef(new Map<string, { resolve(id: string): void; reject(reason: unknown): void }>());
@@ -129,17 +267,25 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       runner.enqueue(entry.key, async () => {
         const file = await fileAsNow(id).catch(() => undefined);
         if (runner.isCancelled(entry.key)) return;
-        setAttached(current => current.map(item => item.key !== entry.key ? item : file
-          ? { ...item, drive: file, name: file.name, state: "ready" }
-          : { ...item, state: "failed", error: t("chat.attachment.unavailable") }));
+        setAttached((current) =>
+          current.map((item) =>
+            item.key !== entry.key
+              ? item
+              : file
+                ? { ...item, drive: file, name: file.name, state: "ready" }
+                : { ...item, state: "failed", error: t("chat.attachment.unavailable") },
+          ),
+        );
       });
     }
-    return () => { runner.dispose(); };
+    return () => {
+      runner.dispose();
+    };
   }, [conversation.id]);
   const [meeting, setMeeting] = useState<MeetingCard>();
   const [dismissedLinks, setDismissedLinks] = useState<Set<string>>(() => new Set());
   const [resolvedLinks, setResolvedLinks] = useState<Map<string, ResolvedCard>>(() => new Map());
-  const [linkPreview, setLinkPreview] = useState<OutsideLinkPreview | null | undefined>(undefined);
+  const [linkPreview, setLinkPreview] = useState<OutsideLinkPreview | null | undefined>(editing?.linkPreview);
   const [dismissedPreviewUrl, setDismissedPreviewUrl] = useState<string>();
   const [formatting, setFormatting] = useState(false);
   const emojiTrigger = useRef<HTMLButtonElement>(null);
@@ -151,26 +297,45 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const [mention, setMention] = useState<{ query: string; start: number; index: number }>();
   const [modelStatus, setModel] = useState<"checking" | "ready" | "missing" | "off" | "unavailable">("checking");
   const checksModel = Boolean(mention && conversation.mentionableConnectors.some((app) => app.kind === "mcp"));
-  useEffect(() => {
-    if (!checksModel) { setModel("checking"); return; }
-    let live = true;
-    void chatApi.modelAvailability().then((availability) => {
-      if (!live) return;
-      if (!availability || availability.state === "not_configured") setModel("missing");
-      else if (availability.state === "not_enabled") setModel("off");
-      else setModel(availability.state === "ready" ? "ready" : "unavailable");
-    }, () => { if (live) setModel("unavailable"); });
-    return () => { live = false; };
-  }, [checksModel]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (!checksModel) {
+          setModel("checking");
+          return;
+        }
+        let live = true;
+        void chatApi.modelAvailability().then(
+          (availability) => {
+            if (!live) return;
+            if (!availability || availability.state === "not_configured") setModel("missing");
+            else if (availability.state === "not_enabled") setModel("off");
+            else setModel(availability.state === "ready" ? "ready" : "unavailable");
+          },
+          () => {
+            if (live) setModel("unavailable");
+          },
+        );
+        return () => {
+          live = false;
+        };
+      }),
+    [checksModel],
+  );
   const pickerId = useId();
   const toolbarId = useId();
   const field = useRef<HTMLTextAreaElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const composingText = useRef(false);
   const editor = useRef<HTMLDivElement>(null);
-  const saved = useRef<EditorRange>({ start: 0, end: 0, direction: "none" });
+  const [cursor, setCursor] = useState<EditorRange>({ start: 0, end: 0, direction: "none" });
+  const nextSelection = useRef<
+    | { start: number; end: number; direction: HTMLTextAreaElement["selectionDirection"]; nativeValue?: string }
+    | undefined
+  >(undefined);
+  const saved = useRef<EditorRange>(cursor);
   const [pending, setPending] = useState<string>();
-  const [cursor, setCursor] = useState(saved.current);
+
   const [linkRange, setLinkRange] = useState<EditorRange>();
   const model = useMemo(() => readRich(writing), [writing]);
   const rich = styled(model) || pending !== undefined;
@@ -178,92 +343,153 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const view = useMemo(() => emojiDraft(model.text, emojiPattern), [model.text]);
   const undo = useRef<ComposerDraft[]>([]);
   const redo = useRef<ComposerDraft[]>([]);
-  function focusEditor() { (editor.current ?? field.current)?.focus(); }
+  function focusEditor() {
+    (editor.current ?? field.current)?.focus();
+  }
   const completion = useEmojiCompletion(insert);
   function selection(): EditorRange {
     if (editor.current) return readRange(editor.current) ?? saved.current;
     const element = field.current!;
-    return { start: view.toSource(element.selectionStart), end: view.toSource(element.selectionEnd), direction: element.selectionDirection };
+    return {
+      start: view.toSource(element.selectionStart),
+      end: view.toSource(element.selectionEnd),
+      direction: element.selectionDirection,
+    };
   }
   const upload = useRef<HTMLInputElement>(null);
   const currentDraft = useRef(composing);
-  currentDraft.current = composing;
+  useLayoutEffect(() => {
+    currentDraft.current = composing;
+  });
   const canDraft = conversation.may.post.allowed && !editing && !busy;
   const conversationName = nameOf(conversation, me, t);
   useEffect(() => {
     if (!activeSurface || conversation.encrypted || isEphemeral) return;
     const resource = { workspace, type: CONVERSATION, id: conversation.id };
-    return provideSurface(() => ({
-      moduleId: "chat", surfaceId: thread ? "chat:thread" : "chat:conversation", providerId: "chat.conversation", resources: [resource],
-      contentRefs: [{ resource, ...capability("chat.message.list", { conversation: conversation.id, ...(thread && { thread }), forAssistant: true }, "the open Chat conversation or thread") }],
-      viewState: { canDraftReply: canDraft, conversationName },
-    }), "editor", canDraft ? (reply) => {
-      const draft = currentDraft.current;
-      const end = draft.text.length;
-      const next = replaceText(draft, end, end, (end ? "\n\n" : "") + reply);
-      if (next.text.length > MESSAGE_LIMIT) return false;
-      setComposing(next);
-      focusEditor();
-      return true;
-    } : undefined);
-  }, [activeSurface, workspace, me, conversation.id, conversation.encrypted, isEphemeral, conversationName, thread, canDraft]);
+    return provideSurface(
+      () => ({
+        moduleId: "chat",
+        surfaceId: thread ? "chat:thread" : "chat:conversation",
+        providerId: "chat.conversation",
+        resources: [resource],
+        contentRefs: [
+          {
+            resource,
+            ...capability(
+              "chat.message.list",
+              { conversation: conversation.id, ...(thread && { thread }), forAssistant: true },
+              "the open Chat conversation or thread",
+            ),
+          },
+        ],
+        viewState: { canDraftReply: canDraft, conversationName },
+      }),
+      "editor",
+      canDraft
+        ? (reply) => {
+            const draft = currentDraft.current;
+            const end = draft.text.length;
+            const next = replaceText(draft, end, end, (end ? "\n\n" : "") + reply);
+            if (next.text.length > MESSAGE_LIMIT) return false;
+            setComposing(next);
+            focusEditor();
+            return true;
+          }
+        : undefined,
+    );
+  }, [
+    activeSurface,
+    workspace,
+    me,
+    conversation.id,
+    conversation.encrypted,
+    isEphemeral,
+    conversationName,
+    thread,
+    canDraft,
+  ]);
 
   const meetReady = Boolean(appById("meet") && appById("meet")!.state !== "planned");
-  const [trackInput] = useState(() => createInputHistory(source => emojiDraft(source, emojiPattern).value));
+  const [trackInput] = useState(() => createInputHistory((source) => emojiDraft(source, emojiPattern).value));
   const beforeInput = useRef<TextSelection | undefined>(undefined);
   useEffect(() => {
     const element = field.current!;
     function remember(event: Event) {
-      beforeInput.current = { start: element.selectionStart, end: element.selectionEnd, type: (event as InputEvent).inputType };
+      beforeInput.current = {
+        start: element.selectionStart,
+        end: element.selectionEnd,
+        type: (event as InputEvent).inputType,
+      };
     }
     element.addEventListener("beforeinput", remember);
     return () => element.removeEventListener("beforeinput", remember);
   }, []);
-  useEffect(() => {
+  const [editingId, setEditingId] = useState(editing?.id);
+  if (editingId !== editing?.id) {
+    setEditingId(editing?.id);
     setEdited(undefined);
     setMention(undefined);
     setLinkPreview(editing?.linkPreview);
     setDismissedPreviewUrl(undefined);
+    setPending(undefined);
+  }
+  useEffect(() => {
     undo.current = [];
     redo.current = [];
-    setPending(undefined);
     if (editing) focusEditor();
   }, [editing?.id]);
 
   // Detect the first outside https URL (excluding workspace links) after a 500 ms typing pause (CHAT-131).
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (conversation.encrypted || isEphemeral) {
+          setLinkPreview(undefined);
+          return;
+        }
+        const origin = typeof window !== "undefined" ? workspaceOrigin() : undefined;
+        const detected = extractFirstOutsideUrl(text, origin);
+        const outsideUrl =
+          detected && !googleMeeting(detected) && !parseResourceLink(detected, origin) ? detected : undefined;
+        if (!outsideUrl) {
+          setLinkPreview(editing?.linkPreview ? null : undefined);
+          setDismissedPreviewUrl(undefined);
+          return;
+        }
+        if (outsideUrl === dismissedPreviewUrl) {
+          setLinkPreview(null);
+          return;
+        }
+        if (linkPreview && linkPreview.url === outsideUrl) return;
+        let active = true;
+        const timer = window.setTimeout(() => {
+          void chatApi.previewLink(outsideUrl, conversation.id).then(
+            (result) => {
+              if (active) setLinkPreview(result.preview ?? undefined);
+            },
+            () => {
+              if (active) setLinkPreview(undefined);
+            },
+          );
+        }, 500);
+        return () => {
+          active = false;
+          window.clearTimeout(timer);
+        };
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [text, conversation.id, conversation.encrypted, isEphemeral, dismissedPreviewUrl],
+  );
+  const [lastQuote, setLastQuote] = useState<typeof quotePick>();
+  if (lastQuote !== quotePick) {
+    setLastQuote(quotePick);
+    if (quotePick) {
+      setQuoteId(quotePick.message.id);
+      setQuotePreview(quoteOf(quotePick.message));
+    }
+  }
   useEffect(() => {
-    if (conversation.encrypted || isEphemeral) {
-      setLinkPreview(undefined);
-      return;
-    }
-    const origin = typeof window !== "undefined" ? workspaceOrigin() : undefined;
-    const detected = extractFirstOutsideUrl(text, origin);
-    const outsideUrl = detected && !googleMeeting(detected) && !parseResourceLink(detected, origin) ? detected : undefined;
-    if (!outsideUrl) {
-      setLinkPreview(editing?.linkPreview ? null : undefined);
-      setDismissedPreviewUrl(undefined);
-      return;
-    }
-    if (outsideUrl === dismissedPreviewUrl) {
-      setLinkPreview(null);
-      return;
-    }
-    if (linkPreview && linkPreview.url === outsideUrl) return;
-    let active = true;
-    const timer = window.setTimeout(() => {
-      void chatApi.previewLink(outsideUrl, conversation.id).then(
-        (result) => { if (active) setLinkPreview(result.preview ?? undefined); },
-        () => { if (active) setLinkPreview(undefined); },
-      );
-    }, 500);
-    return () => { active = false; window.clearTimeout(timer); };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [text, conversation.id, conversation.encrypted, isEphemeral, dismissedPreviewUrl]);
-  useEffect(() => {
-    if (!quotePick) return;
-    setQuoteId(quotePick.message.id);
-    setQuotePreview(quoteOf(quotePick.message));
-    focusEditor();
+    if (quotePick) focusEditor();
   }, [quotePick]);
   useEffect(() => {
     if (!reedit) return;
@@ -274,6 +500,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     };
     const restored = editMessage(unanchored);
     const end = restored.text.length;
+    // oxlint-disable-next-line react/set-state-in-effect -- A recalled draft is consumed once while restoring the editor selection and notifying its owner.
     setEdited(undefined);
     setMention(undefined);
     setComposing(restored);
@@ -285,20 +512,33 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       field.current.setSelectionRange(at, at);
     });
     onReeditApplied?.();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [reedit?.key]);
   useEffect(() => {
     if (!quoteId) return;
     let here = true;
-    void chatApi.message(conversation.id, quoteId).then(source => {
-      if (here) setQuotePreview(quoteOf(source));
-    }, () => { if (here) setQuotePreview({ state: "unavailable" }); });
-    return () => { here = false; };
+    void chatApi.message(conversation.id, quoteId).then(
+      (source) => {
+        if (here) setQuotePreview(quoteOf(source));
+      },
+      () => {
+        if (here) setQuotePreview({ state: "unavailable" });
+      },
+    );
+    return () => {
+      here = false;
+    };
   }, [conversation.id, quoteId]);
   useEffect(() => {
-    if (isEphemeral) { drafts.clear(conversation.id, thread); return; }
-    drafts.set(conversation.id, thread, { ...composing, ...(quoteId && { quote: quoteId }),
-      ...(attached.length && { attachments: savedAttachments(attached) }) });
+    if (isEphemeral) {
+      drafts.clear(conversation.id, thread);
+      return;
+    }
+    drafts.set(conversation.id, thread, {
+      ...composing,
+      ...(quoteId && { quote: quoteId }),
+      ...(attached.length && { attachments: savedAttachments(attached) }),
+    });
   }, [drafts, composing, conversation.id, thread, quoteId, isEphemeral, attached]);
   // The field grows with what is written, up to a third of the window.
   useLayoutEffect(() => {
@@ -314,7 +554,9 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const options: MentionOption[] = [];
   if (mention) {
     const query = mention.query.toLowerCase();
-    const matches = people.filter((person) => person.id !== me && person.name.toLowerCase().includes(query)).slice(0, 8);
+    const matches = people
+      .filter((person) => person.id !== me && person.name.toLowerCase().includes(query))
+      .slice(0, 8);
     for (const person of matches) {
       const duplicate = matches.some((other) => other.id !== person.id && other.name === person.name);
       options.push({ ...person, kind: "person", detail: person.email ?? (duplicate ? person.id : undefined) });
@@ -322,57 +564,100 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     if (!isEphemeral && conversation.may.mentionEveryone.allowed && "all".startsWith(query)) {
       options.push({ kind: "everyone", id: "all", name: t("chat.everyone") });
     }
-    const secretary = !editing && !isEphemeral && !writing.picked.some(pick => pick.secretary) && conversation.secretary;
+    const secretary =
+      !editing && !isEphemeral && !writing.picked.some((pick) => pick.secretary) && conversation.secretary;
     if (secretary && secretary.name.toLowerCase().includes(query)) {
-      options.push({ ...secretary, kind: "agent", secretary: true, personalAgent: true, detail: t("chat.secretary.pick") });
+      options.push({
+        ...secretary,
+        kind: "agent",
+        secretary: true,
+        personalAgent: true,
+        detail: t("chat.secretary.pick"),
+      });
     }
     // The space's own agent acts on a member's message that mentions it (AGH-202).
     const own = isEphemeral ? undefined : conversation.agent;
     if (own && own.name.toLowerCase().includes(query)) {
-      options.push({ id: own.id, name: own.name, kind: "agent", detail: t("chat.spaceAgent.mention"), ...agentPortrait(own) });
+      options.push({
+        id: own.id,
+        name: own.name,
+        kind: "agent",
+        detail: t("chat.spaceAgent.mention"),
+        ...agentPortrait(own),
+      });
     }
     for (const agent of isEphemeral ? [] : (conversation.mentionableOrganizationAgents ?? [])) {
-      if (agent.name.toLowerCase().includes(query)) options.push({ ...agent, kind: "organizationAgent", detail: t("chat.organizationAgent"), organizationAgent: true, owner: { kind: "organization" } });
+      if (agent.name.toLowerCase().includes(query))
+        options.push({
+          ...agent,
+          kind: "organizationAgent",
+          detail: t("chat.organizationAgent"),
+          organizationAgent: true,
+          owner: { kind: "organization" },
+        });
     }
     for (const app of isEphemeral ? [] : conversation.mentionableConnectors) {
       if (!app.name.toLowerCase().includes(query)) continue;
       const disabled = app.kind === "mcp" && modelStatus !== "ready";
-      const detail = !disabled ? app.description : modelStatus === "checking" ? t("chat.loading")
-        : modelStatus === "missing" ? t("chat.task.noModel") : modelStatus === "off" ? t("chat.task.modelOff") : t("chat.task.agentUnavailable");
+      const detail = !disabled
+        ? app.description
+        : modelStatus === "checking"
+          ? t("chat.loading")
+          : modelStatus === "missing"
+            ? t("chat.task.noModel")
+            : modelStatus === "off"
+              ? t("chat.task.modelOff")
+              : t("chat.task.agentUnavailable");
       options.push({ kind: "connector", id: app.id, name: app.name, detail, disabled });
     }
   }
-  const firstAgent = options.findIndex(option => option.kind === "agent" || option.kind === "organizationAgent");
-  const firstApp = options.findIndex(option => option.kind === "connector");
+  const firstAgent = options.findIndex((option) => option.kind === "agent" || option.kind === "organizationAgent");
+  const firstApp = options.findIndex((option) => option.kind === "connector");
   const active = Math.min(mention?.index ?? 0, options.length - 1);
   useEffect(() => {
     if (active >= 0) document.getElementById(`${pickerId}-${active}`)?.scrollIntoView({ block: "nearest" });
   }, [active, pickerId]);
 
   function suggest(value: string, caret: number, end = caret) {
-    if (composingText.current || end !== caret) { setMention(undefined); completion.close(); return; }
+    if (composingText.current || end !== caret) {
+      setMention(undefined);
+      completion.close();
+      return;
+    }
     completion.suggest(value, caret);
     const before = value.slice(0, caret);
     const found = /(^|\s)@([^\s@]{0,30})$/.exec(before);
-    if (!found) { setMention(undefined); return; }
+    if (!found) {
+      setMention(undefined);
+      return;
+    }
     const query = found[2];
     const start = caret - query.length - 1;
     // A selection event after an arrow key can report the same caret and query.
-    setMention((current) => current?.start === start && current.query === query ? current : { query, start, index: 0 });
+    setMention((current) =>
+      current?.start === start && current.query === query ? current : { query, start, index: 0 },
+    );
   }
   function choose(option: MentionOption) {
     if (!mention || option.disabled) return;
     const name = option.kind === "everyone" ? EVERYONE.slice(1) : option.name;
     const caret = mention.start + mention.query.length + 1;
     const next = editedRange(mention.start, caret, `@${name} `);
-    const ref = option.kind === "everyone" ? undefined : { kind: option.kind, id: option.id, resource: { workspace, type: CONVERSATION, id: conversation.id } };
-    next.picked.push({ ref, ...(option.secretary && { secretary: true as const }), start: mention.start, length: name.length + 1 });
+    const ref =
+      option.kind === "everyone"
+        ? undefined
+        : { kind: option.kind, id: option.id, resource: { workspace, type: CONVERSATION, id: conversation.id } };
+    next.picked.push({
+      ref,
+      ...(option.secretary && { secretary: true as const }),
+      start: mention.start,
+      length: name.length + 1,
+    });
     const at = mention.start + name.length + 2;
     commit(next, at);
     setMention(undefined);
   }
 
-  const nextSelection = useRef<{ start: number; end: number; direction: HTMLTextAreaElement["selectionDirection"]; nativeValue?: string } | undefined>(undefined);
   useLayoutEffect(() => {
     const range = nextSelection.current;
     if (!range || !field.current) return;
@@ -488,16 +773,12 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     suggest(input.text, input.caret);
   }
 
-  useEffect(() => {
-    if (!appPicker || !activeSurface) return;
-    appPicker.current = () => {
-      const at = model.text.length;
-      const prefix = at && !/\s$/.test(model.text) ? " @" : "@";
-      insert(prefix, at, at);
-      suggest(model.text + prefix, at + prefix.length);
-    };
-    return () => { appPicker.current = null; };
-  }, [activeSurface, appPicker, editing, writing]);
+  useImperativeHandle(activeSurface ? appPicker : null, () => () => {
+    const at = model.text.length;
+    const prefix = at && !/\s$/.test(model.text) ? " @" : "@";
+    insert(prefix, at, at);
+    suggest(model.text + prefix, at + prefix.length);
+  });
 
   /** Uploads files from the device into the sender's Drive, in the conversation's folder (CHAT-042, CHAT-151). */
   const shareFiles = conversation.may.shareFiles ?? { allowed: true as const };
@@ -505,15 +786,22 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const shareFilesReason = shareFiles.allowed ? undefined : t(`chat.why.${shareFiles.why}`);
   const postPermission = conversation.may.post ?? { allowed: true as const };
   const canPickFiles = canAttachFiles && postPermission.allowed;
-  useEffect(() => { if (!canPickFiles) setPicking(false); }, [canPickFiles]);
+  if (!canPickFiles && picking) setPicking(false);
 
   function addDriveFiles(files: WorkspaceFile[], oneTime = false) {
-    setAttached(current => [
+    setAttached((current) => [
       ...current,
-      ...files.filter(file => !current.some(entry => entry.id === file.id)).map((file): QueuedAttachment => ({
-        key: `drive-${file.id}`, drive: file, id: file.id, name: file.name, state: "ready", oneTime,
-        preview: file.preview?.startsWith("data:image/") ? file.preview : undefined,
-      })),
+      ...files
+        .filter((file) => !current.some((entry) => entry.id === file.id))
+        .map((file): QueuedAttachment => ({
+          key: `drive-${file.id}`,
+          drive: file,
+          id: file.id,
+          name: file.name,
+          state: "ready",
+          oneTime,
+          preview: file.preview?.startsWith("data:image/") ? file.preview : undefined,
+        })),
     ]);
   }
   useEffect(() => {
@@ -531,31 +819,41 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     accept();
     window.addEventListener("hashchange", accept);
     return () => window.removeEventListener("hashchange", accept);
-  }, [conversation.id, activeSurface, thread, canAttachFiles, postPermission.allowed, shareFilesReason, busy, attached.length, t]);
+  }, [
+    conversation.id,
+    activeSurface,
+    thread,
+    canAttachFiles,
+    postPermission.allowed,
+    shareFilesReason,
+    busy,
+    attached.length,
+    t,
+  ]);
   function addMeeting() {
     setMeeting({ title: t("chat.meeting") });
     requestAnimationFrame(focusEditor);
   }
-  useEffect(() => {
-    if (!meetingPicker || !activeSurface || !meetReady || !postPermission.allowed || editing || isEphemeral) return;
-    meetingPicker.current = addMeeting;
-    return () => { meetingPicker.current = null; };
-  }, [meetingPicker, activeSurface, meetReady, postPermission.allowed, editing, isEphemeral, t]);
+  useImperativeHandle(
+    activeSurface && meetReady && postPermission.allowed && !editing && !isEphemeral ? meetingPicker : null,
+    () => addMeeting,
+  );
   const postReason = postPermission.allowed ? undefined : t(`chat.why.${postPermission.why}`);
 
   function resolveUploadFolder() {
-    return folderRef.current ??= chatApi.uploadFolder(conversation.id)
+    return (folderRef.current ??= chatApi
+      .uploadFolder(conversation.id)
       .then((result) => result.folder)
       .catch((failure) => {
         folderRef.current = undefined;
         throw failure;
-      });
+      }));
   }
 
   function scheduleUpload(key: string, file: File, name: string) {
     const runner = runnerRef.current;
     if (!runner) return;
-    runner.enqueue(key, async signal => {
+    runner.enqueue(key, async (signal) => {
       try {
         const folder = await resolveUploadFolder();
         if (runner.isCancelled(key)) return;
@@ -563,37 +861,65 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
         let preview: string | undefined;
         if (viewer === "image" || viewer === "video") {
           const thumbs = await import("@open-workspace/client-core/thumbnails");
-          preview = await (viewer === "image" ? thumbs.imageThumbnail(file) : thumbs.videoThumbnail(file)).catch(() => undefined);
+          preview = await (viewer === "image" ? thumbs.imageThumbnail(file) : thumbs.videoThumbnail(file)).catch(
+            () => undefined,
+          );
         }
         if (runner.isCancelled(key)) return;
         // A recording is already a saved file because the capture action also copies its link.
         if (!uploadWaiters.current.has(key)) {
           if (!uploads) throw new Error(t("chat.attachment.unavailable"));
-          const staged = await uploads.stage(file, name, folder, preview, progress => {
-            if (!runner.isCancelled(key)) setAttached(current => current.map(item => item.key === key ? { ...item, progress } : item));
-          }, signal);
+          const staged = await uploads.stage(
+            file,
+            name,
+            folder,
+            preview,
+            (progress) => {
+              if (!runner.isCancelled(key))
+                setAttached((current) => current.map((item) => (item.key === key ? { ...item, progress } : item)));
+            },
+            signal,
+          );
           if (runner.isCancelled(key)) {
             void uploads.discard(staged).catch(() => undefined);
             return;
           }
-          setAttached(current => current.map(item => item.key === key
-            ? { ...item, staged, id: staged.fileId, state: "ready", preview, error: undefined } : item));
+          setAttached((current) =>
+            current.map((item) =>
+              item.key === key
+                ? { ...item, staged, id: staged.fileId, state: "ready", preview, error: undefined }
+                : item,
+            ),
+          );
           return;
         }
         const made = await createFile("upload", folder, { name, blob: file, preview });
         if (runner.isCancelled(key)) return;
         uploadWaiters.current.get(key)?.resolve(made.id);
         uploadWaiters.current.delete(key);
-        setAttached((current) => current.map((entry) => entry.key === key
-          ? { ...entry, id: made.id, name: made.name, state: "ready", preview: preview ?? entry.preview, error: undefined }
-          : entry));
+        setAttached((current) =>
+          current.map((entry) =>
+            entry.key === key
+              ? {
+                  ...entry,
+                  id: made.id,
+                  name: made.name,
+                  state: "ready",
+                  preview: preview ?? entry.preview,
+                  error: undefined,
+                }
+              : entry,
+          ),
+        );
       } catch (failure) {
         uploadWaiters.current.get(key)?.reject(failure);
         uploadWaiters.current.delete(key);
         if (runner.isCancelled(key)) return;
-        setAttached((current) => current.map((entry) => entry.key === key
-          ? { ...entry, state: "failed", error: errorText(failure) }
-          : entry));
+        setAttached((current) =>
+          current.map((entry) =>
+            entry.key === key ? { ...entry, state: "failed", error: errorText(failure) } : entry,
+          ),
+        );
       }
     });
   }
@@ -626,9 +952,9 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       if (!runner || runner.isCancelled(replaces)) return [];
       runner.cancel(replaces);
       discardStaged(replaces);
-      setAttached(current => current.flatMap(entry => entry.key === replaces ? entries : [entry]));
+      setAttached((current) => current.flatMap((entry) => (entry.key === replaces ? entries : [entry])));
     } else {
-      setAttached(current => [...current, ...entries]);
+      setAttached((current) => [...current, ...entries]);
     }
     for (const entry of entries) {
       if (entry.file) scheduleUpload(entry.key, entry.file, entry.name);
@@ -642,18 +968,24 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     setError("");
     if (found.staged) {
       setBusy(true);
-      void saveAttachment(found).catch(failure => setError(errorText(failure))).finally(() => setBusy(false));
+      void saveAttachment(found)
+        .catch((failure) => setError(errorText(failure)))
+        .finally(() => setBusy(false));
       return;
     }
     if (!found.file) return;
-    setAttached((current) => current.map((entry) => entry.key === key
-      ? { ...entry, state: "uploading", id: undefined, staged: undefined, progress: undefined, error: undefined }
-      : entry));
+    setAttached((current) =>
+      current.map((entry) =>
+        entry.key === key
+          ? { ...entry, state: "uploading", id: undefined, staged: undefined, progress: undefined, error: undefined }
+          : entry,
+      ),
+    );
     scheduleUpload(found.key, found.file, found.name);
   }
 
   function discardStaged(key: string) {
-    const staged = attached.find(entry => entry.key === key)?.staged;
+    const staged = attached.find((entry) => entry.key === key)?.staged;
     if (staged) void uploads?.discard(staged).catch(() => undefined);
   }
   async function saveAttachment(entry: QueuedAttachment) {
@@ -662,16 +994,25 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       if (!uploads) throw new Error(t("chat.attachment.unavailable"));
       const drive = await uploads.finish(entry.staged);
       if (!drive) {
-        setAttached(current => current.map(item => item.key === entry.key
-          ? { ...item, staged: undefined, id: undefined } : item));
+        setAttached((current) =>
+          current.map((item) => (item.key === entry.key ? { ...item, staged: undefined, id: undefined } : item)),
+        );
         throw new Error(t("chat.upload.interrupted"));
       }
       if (drive.id !== entry.id) throw new Error(t("chat.attachment.unavailable"));
-      setAttached(current => current.map(item => item.key === entry.key
-        ? { ...item, staged: undefined, drive, name: drive.name, file: undefined, state: "ready", error: undefined } : item));
+      setAttached((current) =>
+        current.map((item) =>
+          item.key === entry.key
+            ? { ...item, staged: undefined, drive, name: drive.name, file: undefined, state: "ready", error: undefined }
+            : item,
+        ),
+      );
     } catch (failure) {
-      setAttached(current => current.map(item => item.key === entry.key
-        ? { ...item, state: "failed", error: errorText(failure) } : item));
+      setAttached((current) =>
+        current.map((item) =>
+          item.key === entry.key ? { ...item, state: "failed", error: errorText(failure) } : item,
+        ),
+      );
       throw failure;
     }
   }
@@ -692,14 +1033,26 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const recordingState = useSyncExternalStore(screenRecording.subscribe, screenRecording.state);
   const calling = useSyncExternalStore(watchInCall, inCall);
   const inHome = useHomePane();
-  const place = useMemo(() => ({ conversation: conversation.id, ...(thread ? { thread } : {}) }), [conversation.id, thread]);
-  const recordingHere = recordingState.phase !== "idle" && sameRecordingPlace(recordingState, place) ? recordingState : undefined;
+  const place = useMemo(
+    () => ({ conversation: conversation.id, ...(thread ? { thread } : {}) }),
+    [conversation.id, thread],
+  );
+  const recordingHere =
+    recordingState.phase !== "idle" && sameRecordingPlace(recordingState, place) ? recordingState : undefined;
   // While this composer is shown, a recording made here is seen in its panel; elsewhere it stands in the dock (CAP-003).
   useEffect(() => screenRecording.show(place), [place]);
-  const [shot, setShot] = useState<{ Annotator: typeof import("@open-workspace/client-core/annotator").default; image: HTMLCanvasElement | ImageBitmap; replaces?: QueuedAttachment }>();
+  const [shot, setShot] = useState<{
+    Annotator: typeof AnnotatorModule.default;
+    image: HTMLCanvasElement | ImageBitmap;
+    replaces?: QueuedAttachment;
+  }>();
   const [recordingOptions, setRecordingOptions] = useState(false);
   const capturable = canAttachFiles && postPermission.allowed && form !== "mobile" && canCapture();
-  const recordingReason = calling ? t("chat.capture.inCall") : recordingState.phase !== "idle" && !recordingHere ? t("chat.capture.elsewhere") : undefined;
+  const recordingReason = calling
+    ? t("chat.capture.inCall")
+    : recordingState.phase !== "idle" && !recordingHere
+      ? t("chat.capture.elsewhere")
+      : undefined;
   // A page newer than its server, during an upgrade, is told nothing about captures: then none is offered.
   const allowed = conversation.capture as ConversationView["capture"] | undefined;
   const offer: CaptureOffer = {
@@ -709,7 +1062,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   };
   const fileLink = (id: string) => new URL(`/#/file/${encodeURIComponent(id)}`, workspaceOrigin()).href;
   // Video messages (CHAT-166): the sender's camera from the button beside the microphone, where the organization offers them.
-  const [VideoMessage, setVideoMessage] = useState<typeof import("./VideoMessage").VideoMessage>();
+  const [VideoMessage, setVideoMessage] = useState<typeof VideoMessageModule.VideoMessage>();
   // Resolve optional tools before rendering so a failed chunk stays local to the draft.
   async function openVideoMessage() {
     setError("");
@@ -722,12 +1075,18 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   }
   async function needsFileAccess(files: string[]) {
     const check = await chatApi.checkFiles(conversation.id, files);
-    return check.external || check.files.some(entry => entry.cannotOpen.length);
+    return check.external || check.files.some((entry) => entry.cannotOpen.length);
   }
 
   const [standaloneChecking, setStandaloneChecking] = useState<Draft>();
   // Not on a phone, where the microphone stands in Send's place and the row has no room, as for the captures.
-  const videoMessages = form !== "mobile" && canAttachFiles && postPermission.allowed && Boolean(allowed?.videoMessage) && canRecord() && Boolean(navigator.mediaDevices?.getUserMedia);
+  const videoMessages =
+    form !== "mobile" &&
+    canAttachFiles &&
+    postPermission.allowed &&
+    Boolean(allowed?.videoMessage) &&
+    canRecord() &&
+    Boolean(navigator.mediaDevices?.getUserMedia);
   /** Uploads the recording to the sender's Drive as any upload is, then sends it as a video message from the composer. */
   async function sendVideoMessage(recording: Recording) {
     const name = captureFileName(t("chat.video.fileName"), new Date(), recording.extension);
@@ -736,17 +1095,25 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     const thumbs = await import("@open-workspace/client-core/thumbnails");
     const preview = await thumbs.videoThumbnail(file).catch(() => undefined);
     const made = await createFile("upload", folder, { name, blob: file, ...(preview ? { preview } : {}) });
-    const draft: Draft = { text: "", files: [made.id], clip: { kind: "video", seconds: recording.seconds, width: recording.width, height: recording.height }, ...(quoteId ? { quote: quoteId } : {}) };
+    const draft: Draft = {
+      text: "",
+      files: [made.id],
+      clip: { kind: "video", seconds: recording.seconds, width: recording.width, height: recording.height },
+      ...(quoteId ? { quote: quoteId } : {}),
+    };
     // Who cannot open it, and whether people from outside are here, is asked as for any file (CHAT-041); the composer's
     // own text and attachments stay as they were.
     const needsAccess = await needsFileAccess([made.id]);
     setVideoMessage(undefined);
-    if (needsAccess) { setStandaloneChecking(draft); return; }
+    if (needsAccess) {
+      setStandaloneChecking(draft);
+      return;
+    }
     await sendStandaloneDraft(draft);
   }
   // Only the files confirmed in the picker go out. The composer may hold an unfinished message.
   async function sendDriveFiles(files: WorkspaceFile[]) {
-    const ids = files.map(file => file.id);
+    const ids = files.map((file) => file.id);
     const draft: Draft = { text: "", files: ids };
     if (await needsFileAccess(ids)) {
       setStandaloneChecking(draft);
@@ -759,7 +1126,7 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   async function sendStandaloneDraft(draft: Draft) {
     try {
       await onSend(draft);
-      setQuoteId((current) => current === draft.quote ? undefined : current);
+      setQuoteId((current) => (current === draft.quote ? undefined : current));
     } catch (failure) {
       setError(errorText(failure));
     }
@@ -800,18 +1167,30 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       const { key, name } = taken.replaces;
       // Keep the old attachment until export succeeds and never send the original during export.
       setBusy(true);
-      void png.then((blob) => {
-        const file = new File([blob], `${name.replace(/\.[^.]+$/, "")}.png`, { type: "image/png" });
-        enqueueFiles([file], taken.replaces?.captured, key);
-      }).catch(() => setError(t("chat.capture.problem.failed"))).finally(() => setBusy(false));
+      void png
+        .then((blob) => {
+          const file = new File([blob], `${name.replace(/\.[^.]+$/, "")}.png`, { type: "image/png" });
+          enqueueFiles([file], taken.replaces?.captured, key);
+        })
+        .catch(() => setError(t("chat.capture.problem.failed")))
+        .finally(() => setBusy(false));
       return;
     }
     // Still inside the click that confirmed, which is when a browser lets a page write to the clipboard.
     const copied = workspaceClipboard().copyImage(png);
-    void png.then(async (blob) => {
-      enqueueFiles([new File([blob], captureFileName(t("chat.capture.screenshotName"), new Date(), "png"), { type: "image/png" })], "screenshot");
-      onNotice?.(t((await copied) ? "chat.capture.addedAndCopied" : "chat.capture.addedNotCopied"));
-    }).catch(() => setError(t("chat.capture.problem.failed")));
+    void png
+      .then(async (blob) => {
+        enqueueFiles(
+          [
+            new File([blob], captureFileName(t("chat.capture.screenshotName"), new Date(), "png"), {
+              type: "image/png",
+            }),
+          ],
+          "screenshot",
+        );
+        onNotice?.(t((await copied) ? "chat.capture.addedAndCopied" : "chat.capture.addedNotCopied"));
+      })
+      .catch(() => setError(t("chat.capture.problem.failed")));
     focusEditor();
   }
 
@@ -826,7 +1205,12 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   async function startScreenRecording(options: { narrate: boolean; sound: boolean }) {
     setRecordingOptions(false);
     setError("");
-    const outcome = await screenRecording.start({ ...place, inHome, ...options, maxSeconds: allowed?.screenRecordingSeconds ?? SCREEN_RECORDING_SECONDS });
+    const outcome = await screenRecording.start({
+      ...place,
+      inHome,
+      ...options,
+      maxSeconds: allowed?.screenRecordingSeconds ?? SCREEN_RECORDING_SECONDS,
+    });
     if (!outcome.started) {
       if (outcome.problem && outcome.problem !== "recording") setError(t(`chat.capture.problem.${outcome.problem}`));
       return;
@@ -837,23 +1221,36 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   function addRecording() {
     const recording = screenRecording.take();
     if (!recording) return;
-    const file = new File([recording.blob], captureFileName(t("chat.capture.recordingName"), new Date(), recording.extension), { type: recording.mediaType });
+    const file = new File(
+      [recording.blob],
+      captureFileName(t("chat.capture.recordingName"), new Date(), recording.extension),
+      { type: recording.mediaType },
+    );
     const [key] = enqueueFiles([file], "recording");
     if (!key) return;
     // The link exists once the file is uploaded; the clipboard is given it as a promise inside this click.
-    const link = new Promise<string>((resolve, reject) => uploadWaiters.current.set(key, { resolve: (id) => resolve(fileLink(id)), reject }));
+    const link = new Promise<string>((resolve, reject) =>
+      uploadWaiters.current.set(key, { resolve: (id) => resolve(fileLink(id)), reject }),
+    );
     link.catch(() => {});
-    void workspaceClipboard().copyFile(file, link).then((copied) => onNotice?.(t(copied ? "chat.capture.addedLinkCopied" : "chat.capture.addedNotCopied")));
+    void workspaceClipboard()
+      .copyFile(file, link)
+      .then((copied) => onNotice?.(t(copied ? "chat.capture.addedLinkCopied" : "chat.capture.addedNotCopied")));
     focusEditor();
   }
 
   function copyRecordingLink(entry: QueuedAttachment) {
     if (!entry.id || !entry.file) return;
-    void workspaceClipboard().copyFile(entry.file, fileLink(entry.id)).then((copied) => onNotice?.(t(copied ? "chat.capture.linkCopied" : "chat.capture.notCopied")));
+    void workspaceClipboard()
+      .copyFile(entry.file, fileLink(entry.id))
+      .then((copied) => onNotice?.(t(copied ? "chat.capture.linkCopied" : "chat.capture.notCopied")));
   }
 
   function pasted(event: ClipboardEvent<HTMLElement>) {
-    const { fragment, plain, files, rendition, missing, overflow } = pastedContent(event.clipboardData, MAX_ATTACHMENTS - attached.length);
+    const { fragment, plain, files, rendition, missing, overflow } = pastedContent(
+      event.clipboardData,
+      MAX_ATTACHMENTS - attached.length,
+    );
     if (canAttachFiles && overflow) {
       event.preventDefault();
       setError(t("chat.upload.tooMany", { max: MAX_ATTACHMENTS }));
@@ -871,17 +1268,23 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       if (missing) setError(t("chat.paste.missing"));
       return;
     }
-    if (!rich && !imported && !files.length && !rendition && !missing && text.length + plain.length <= MESSAGE_LIMIT) return;
+    if (!rich && !imported && !files.length && !rendition && !missing && text.length + plain.length <= MESSAGE_LIMIT)
+      return;
     event.preventDefault();
     if (busy) return;
     const { start, end } = selection();
     const available = MESSAGE_LIMIT - model.text.length + (end - start);
-    if (value.length > available) { setError(t("chat.tooLong")); return; }
-    const insert = (next: string, styles?: string[]) => next
-      ? writeRich(editedRange(start, end, next, styles ?? Array<string>(next.length).fill("")))
-      : writing;
+    if (value.length > available) {
+      setError(t("chat.tooLong"));
+      return;
+    }
+    const insert = (next: string, styles?: string[]) =>
+      next ? writeRich(editedRange(start, end, next, styles ?? Array<string>(next.length).fill(""))) : writing;
     const after = insert(value, imported?.styles);
-    if (after.text.length > MESSAGE_LIMIT) { setError(t("chat.tooLong")); return; }
+    if (after.text.length > MESSAGE_LIMIT) {
+      setError(t("chat.tooLong"));
+      return;
+    }
     const keys = canAttachFiles ? enqueueFiles(files) : [];
     if (files.length && !canAttachFiles) setError(shareFilesReason ?? t("chat.attachment.unavailable"));
     else if (missing) setError(t("chat.paste.missing"));
@@ -891,16 +1294,31 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     const stripped = unformatted.length > available ? undefined : insert(unformatted);
     const formatted = stripped?.text !== after.text;
     const picture = canAttachFiles ? rendition : undefined;
-    setPaste({ before: writing, after, plain: stripped, position: start + unformatted.length,
-      start, end, keys, formatted, rendition: picture });
+    setPaste({
+      before: writing,
+      after,
+      plain: stripped,
+      position: start + unformatted.length,
+      start,
+      end,
+      keys,
+      formatted,
+      rendition: picture,
+    });
     setShowPaste(Boolean(value && (formatted || keys.length || picture)));
   }
 
   function changePaste(mode: "original" | "plain" | "text" | "picture" | "undo") {
     if (!paste || paste.after !== writing || busy) return;
     setShowPaste(false);
-    if (mode === "original") { focusEditor(); return; }
-    if (mode === "plain" && (!paste.plain || paste.plain.text.length > MESSAGE_LIMIT)) { setError(t("chat.tooLong")); return; }
+    if (mode === "original") {
+      focusEditor();
+      return;
+    }
+    if (mode === "plain" && (!paste.plain || paste.plain.text.length > MESSAGE_LIMIT)) {
+      setError(t("chat.tooLong"));
+      return;
+    }
     if (mode === "picture" && attached.length >= MAX_ATTACHMENTS) {
       setError(t("chat.upload.tooMany", { max: MAX_ATTACHMENTS }));
       return;
@@ -956,8 +1374,12 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     if (dropped.length) enqueueFiles(dropped);
   }
 
-  const linkKeyOf = (link: Pick<StoredResourceLink, "ref" | "target">) => JSON.stringify([link.ref.type, link.ref.id, link.target ?? null]);
-  const extractedLinks = useMemo(() => isEphemeral ? [] : extractWorkspaceLinks(text, { limit: 5 }), [isEphemeral, text]);
+  const linkKeyOf = (link: Pick<StoredResourceLink, "ref" | "target">) =>
+    JSON.stringify([link.ref.type, link.ref.id, link.target ?? null]);
+  const extractedLinks = useMemo(
+    () => (isEphemeral ? [] : extractWorkspaceLinks(text, { limit: 5 })),
+    [isEphemeral, text],
+  );
   const activeLinks = useMemo(
     () => extractedLinks.filter((link) => !dismissedLinks.has(linkKeyOf(link))),
     [extractedLinks, dismissedLinks],
@@ -968,36 +1390,50 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     let live = true;
     const urls = activeUrlsKey.split("\n");
     const timer = window.setTimeout(() => {
-      void chatApi.resolveLinks(urls, conversation.id).then((res) => {
-        if (!live) return;
-        setResolvedLinks((prev) => {
-          const next = new Map(prev);
-          for (const card of res.cards) next.set(linkKeyOf(card), card);
-          return next;
-        });
-      }, () => {});
+      void chatApi.resolveLinks(urls, conversation.id).then(
+        (res) => {
+          if (!live) return;
+          setResolvedLinks((prev) => {
+            const next = new Map(prev);
+            for (const card of res.cards) next.set(linkKeyOf(card), card);
+            return next;
+          });
+        },
+        () => {},
+      );
     }, 180);
-    return () => { live = false; window.clearTimeout(timer); };
+    return () => {
+      live = false;
+      window.clearTimeout(timer);
+    };
   }, [activeUrlsKey, conversation.id]);
 
   function draftOf(from: ComposerDraft = writing): Draft {
     const { text, picked } = from;
     const everyone = conversation.may.mentionEveryone.allowed && picked.some((entry) => entry.ref === undefined);
-    const mentions = picked.flatMap(({ ref, start, length, secretary }) => ref ? [{ ref, start, length, ...(secretary && { secretary }) }] : []).sort((a, b) => a.start - b.start);
+    const mentions = picked
+      .flatMap(({ ref, start, length, secretary }) =>
+        ref ? [{ ref, start, length, ...(secretary && { secretary }) }] : [],
+      )
+      .sort((a, b) => a.start - b.start);
     const readyFiles = isEphemeral || editing ? [] : readyAttachmentIds(attached);
     const detected = isEphemeral ? [] : extractWorkspaceLinks(text, { limit: 5 });
-    const keptLinks: StoredResourceLink[] | undefined = detected.length > 0
-      ? detected
-        .filter((link) => !dismissedLinks.has(linkKeyOf(link)))
-        .map((link) => ({ url: link.url, ref: link.ref, ...(link.target ? { target: link.target } : {}) }))
-      : undefined;
+    const keptLinks: StoredResourceLink[] | undefined =
+      detected.length > 0
+        ? detected
+            .filter((link) => !dismissedLinks.has(linkKeyOf(link)))
+            .map((link) => ({ url: link.url, ref: link.ref, ...(link.target ? { target: link.target } : {}) }))
+        : undefined;
     return {
-      text: text.trim() ? text : "", mentions, ...(everyone ? { everyone: true } : {}),
+      text: text.trim() ? text : "",
+      mentions,
+      ...(everyone ? { everyone: true } : {}),
       ...(readyFiles.length ? { files: readyFiles } : {}),
       ...(keptLinks !== undefined ? { links: keptLinks } : {}),
       ...(meeting && !isEphemeral ? { meeting } : {}),
       ...(!isEphemeral && linkPreview !== undefined ? { linkPreview } : {}),
-      ...(thread && !isEphemeral ? { thread } : {}), ...(!editing && !isEphemeral && quoteId && { quote: quoteId }),
+      ...(thread && !isEphemeral ? { thread } : {}),
+      ...(!editing && !isEphemeral && quoteId && { quote: quoteId }),
     };
   }
   const uploadsSettled = canSendAttachments(attached);
@@ -1008,7 +1444,10 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const [canDictate, setCanDictate] = useState(false);
   const dictating = !canRecordVoice || (canDictate && voiceMode === "dictate");
   // Names likely to be said, for engines that take hints: the conversation's people (VOI-009).
-  const hints = people.map((person) => person.name.slice(0, VOICE_LIMITS.hintLength)).filter(Boolean).slice(0, VOICE_LIMITS.hints);
+  const hints = people
+    .map((person) => person.name.slice(0, VOICE_LIMITS.hintLength))
+    .filter(Boolean)
+    .slice(0, VOICE_LIMITS.hints);
   function heard(next: string, _ending: VoiceEnding, cursor: number) {
     if (!postPermission.allowed) return;
     const transcript = view.read(next, cursor);
@@ -1032,9 +1471,13 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     setError("");
     if (editing) {
       setBusy(true);
-      try { await onEdit(editing, draft); }
-      catch (failure) { setError(errorText(failure)); }
-      finally { setBusy(false); }
+      try {
+        await onEdit(editing, draft);
+      } catch (failure) {
+        setError(errorText(failure));
+      } finally {
+        setBusy(false);
+      }
       return;
     }
     // Before a card goes out, who cannot open it, and whether people from outside are here (CHAT-041, CHAT-063, CHAT-130).
@@ -1074,15 +1517,24 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
     drafts.clear(conversation.id, thread);
     try {
       await onSend(draft);
-      setQuoteId(current => current === draft.quote ? undefined : current);
+      setQuoteId((current) => (current === draft.quote ? undefined : current));
     } catch (failure) {
       if (failure instanceof CapabilityRefusal) {
-        setAttached(current => [...attached, ...current.filter(item => !attached.some(sent => sent.key === item.key))]);
+        setAttached((current) => [
+          ...attached,
+          ...current.filter((item) => !attached.some((sent) => sent.key === item.key)),
+        ]);
         // Refused for a reason the sender can act on: the text comes back to the field.
         setComposing((current) => {
           if (!current.text) return sentText;
           const prefix = sentText.text + "\n";
-          return { text: prefix + current.text, picked: [...sentText.picked, ...current.picked.map((entry) => ({ ...entry, start: entry.start + prefix.length }))] };
+          return {
+            text: prefix + current.text,
+            picked: [
+              ...sentText.picked,
+              ...current.picked.map((entry) => ({ ...entry, start: entry.start + prefix.length })),
+            ],
+          };
         });
         setError(failure.message);
       }
@@ -1092,7 +1544,13 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   function keyDown(event: KeyboardEvent<HTMLElement>) {
     // While the microphone listens, Enter and Escape end the listening and are the voice input's: it has taken the key already.
     if (composingText.current || isComposing(event) || event.defaultPrevented) return;
-    if (paste && paste.after === writing && (event.metaKey || event.ctrlKey) && !event.shiftKey && event.key.toLowerCase() === "z") {
+    if (
+      paste &&
+      paste.after === writing &&
+      (event.metaKey || event.ctrlKey) &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === "z"
+    ) {
       event.preventDefault();
       changePaste("undo");
       return;
@@ -1113,7 +1571,12 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
       }
       return;
     }
-    if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && (event.code === "Digit8" || event.key.toLowerCase() === "x")) {
+    if (
+      (event.ctrlKey || event.metaKey) &&
+      event.shiftKey &&
+      !event.altKey &&
+      (event.code === "Digit8" || event.key.toLowerCase() === "x")
+    ) {
       event.preventDefault();
       if (!event.repeat && currentLine !== "pre") {
         setFormatting(true);
@@ -1142,14 +1605,23 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
         return;
       }
       if (event.key === "Enter" || event.key === "Tab") {
-        if (options[active].disabled && event.key === "Tab") { setMention(undefined); return; }
+        if (options[active].disabled && event.key === "Tab") {
+          setMention(undefined);
+          return;
+        }
         event.preventDefault();
         choose(options[active]);
         return;
       }
-      if (event.key === "Escape") { setMention(undefined); return; }
+      if (event.key === "Escape") {
+        setMention(undefined);
+        return;
+      }
     }
-    if (event.key === "Escape" && editing) { onCancelEdit(); return; }
+    if (event.key === "Escape" && editing) {
+      onCancelEdit();
+      return;
+    }
     if (event.key === "Enter") {
       if (!event.shiftKey && (!multiline || event.ctrlKey || event.metaKey)) {
         event.preventDefault();
@@ -1167,226 +1639,655 @@ export function Composer({ workspace, activeSurface, appPicker, meetingPicker, o
   const action = editing ? t("chat.saveEdit") : t("chat.send");
   const controls = completion.selected ? completion.id : active >= 0 ? pickerId : undefined;
   const selected = completion.selected ?? (active >= 0 ? `${pickerId}-${active}` : undefined);
-  return <div
-    className={`ch-composer ${editing ? "editing" : ""} ${dragging ? "drag-over" : ""}`}
-    data-drag-over={dragging ? "true" : undefined}
-    onDragEnter={onDragEnter}
-    onDragOver={onDragOver}
-    onDragLeave={onDragLeave}
-    onDrop={onDrop}
-  >
-    {!editing && quoteId && <div className="ch-draft-quote">
-      {quotePreview && <Quote quote={quotePreview} me={me}/>}
-      <button type="button" aria-label={t("chat.quote.cancel")} onClick={() => { setQuoteId(undefined); setQuotePreview(undefined); focusEditor(); }}><X size={16}/></button>
-    </div>}
-    {editing && <div className="ch-editing">{t("chat.editingMessage")}<button type="button" onClick={onCancelEdit}>{t("chat.cancel")}</button></div>}
-    {completion.menu}
-    {mention && options.length > 0 && <div className="ch-mentions" role="listbox" id={pickerId} aria-label={t("chat.mentionSomeone")}>
-      {options.map((option, index) => {
-        const heading = index === firstAgent ? "chat.agents" : index === firstApp ? "chat.mentionApps" : index === 0 ? "chat.people" : undefined;
-        return <Fragment key={`${option.secretary ? "secretary" : option.kind}:${option.id}`}>
-          {heading && <div className="ch-mention-heading" role="presentation">{t(heading)}</div>}
-          <div id={`${pickerId}-${index}`} role="option" aria-selected={index === active && !option.disabled} aria-disabled={option.disabled || undefined} title={option.disabled ? option.detail : undefined}
-            onMouseDown={(event) => event.preventDefault()} onClick={() => choose(option)}>
-            {option.kind === "everyone" ? <span className="ch-avatar" aria-hidden>@</span> : <span aria-hidden><Avatar person={option}/></span>}
-            <span className="ch-mention-who"><span>{option.name}</span>{option.detail && <small>{option.detail}</small>}</span>
-            {option.external && <External/>}
-          </div>
-        </Fragment>;
-      })}
-    </div>}
-    <div className="ch-field">
-      {formatting && <Formatting id={toolbarId} style={currentStyle} line={currentLine} wrap={wrap} format={format} link={openLink}/>}
-      {linkRange && <InsertLink initial={model.text.slice(linkRange.start, linkRange.end)}
-        onClose={() => { setLinkRange(undefined); focusEditor(); }}
-        onInsert={value => {
-          const { start, end } = linkRange;
-          const prefix = !value.startsWith("[") && start && !/\s/.test(model.text[start - 1]) ? " " : "";
-          const suffix = !value.startsWith("[") && end < model.text.length && !/\s/.test(model.text[end]) ? " " : "";
-          const link = prefix + value + suffix;
-          commit(changeRich(model, start, end, link, Array<string>(link.length).fill("")), start + link.length);
-          setLinkRange(undefined);
-        }}/>}
-      {dragging && <div className="ch-drop-banner" role="status"><Upload size={16} aria-hidden="true"/><span>{t("chat.dropFilesHint")}</span></div>}
-      {!editing && (attached.length > 0 || meeting) && <div className="ch-attached" role="list" aria-label={t("chat.attachmentsQueue")}>
-        {attached.map((entry) => {
-          return <div key={entry.key} role="listitem" className={`ch-queue-item ${entry.state}`} data-upload-state={entry.state} data-file-name={entry.name}>
-            <AttachmentButton entry={entry} onEdit={picture => void editPicture(entry, picture)}/>
-            {entry.state === "failed" && (entry.file || entry.staged) && (
-              <button type="button" className="ch-queue-retry" disabled={busy} aria-label={t("chat.upload.retryAttachment", { name: entry.name })} title={t("chat.retry")} onClick={() => retryAttachment(entry.key)}>
-                <RefreshCw size={14} aria-hidden="true"/><span>{t("chat.retry")}</span>
-              </button>
-            )}
-            <span className="ch-queue-actions">
-              {entry.captured === "recording" && entry.state === "ready" && entry.id && (
-                <IconButton size="sm" icon={Copy} label={t("chat.capture.copyLink", { name: entry.name })} onClick={() => copyRecordingLink(entry)}/>
-              )}
-              {entry.staged && entry.state === "ready" && (
-                <IconButton size="sm" icon={DriveAdd} disabled={busy} label={t("chat.upload.save", { name: entry.name })}
-                  onClick={() => {
-                    setBusy(true);
-                    void saveAttachment(entry).catch(failure => setError(errorText(failure))).finally(() => setBusy(false));
-                  }}/>
-              )}
-              <IconButton size="sm" icon={X} disabled={busy} label={t("chat.removeAttachment", { name: entry.name })} onClick={() => removeAttachment(entry.key)}/>
-            </span>
-          </div>;
-        })}
-        {meeting && <span className="ch-chip file" role="listitem"><VideoCall size={14}/>{t("chat.meeting")}<button type="button" aria-label={t("chat.removeMeeting")} onClick={() => setMeeting(undefined)}><X size={14}/></button></span>}
-      </div>}
-      <div className="ch-draft" onPointerDown={event => {
-        if (!(event.target as Element).closest(".ch-paste")) setShowPaste(false);
-      }}>
-        {showPaste && paste && paste.after === writing && !busy && <PopoverPlacement side="top">
-          <Popover className="ch-paste" label={t("chat.paste.options")} title={t("chat.paste.options")} icon={<ClipboardPaste size={18}/>}>
-            <button type="button" onClick={() => changePaste("original")}><Check size={18}/>{t(paste.keys.length ? "chat.paste.all" : "chat.paste.keep")}</button>
-            {!!paste.keys.length && paste.formatted && <button type="button" onClick={() => changePaste("text")}><Type size={18}/>{t("chat.paste.formatted")}</button>}
-            {(paste.formatted || !!paste.keys.length) && <button type="button" onClick={() => changePaste("plain")}><ClipboardType size={18}/>{t("chat.paste.plain")}</button>}
-            {paste.rendition && <button type="button" onClick={() => changePaste("picture")}><ClipboardPaste size={18}/>{t("chat.paste.picture")}</button>}
-          </Popover>
-        </PopoverPlacement>}
-        {rich && <RichEditor editor={editor} draft={model} slots={view.slots} label={label} disabled={!postPermission.allowed || busy}
-          composing={composingText} controls={controls} selected={selected} onKeyDown={keyDown} onPaste={pasted}
-          onEdit={editRich} onBreak={newLine} onSelect={range => {
-            const moved = saved.current.start !== range.start || saved.current.end !== range.end;
-            if (moved && styled(model)) setPending(undefined);
-            saved.current = range;
-            setCursor(range);
-            field.current?.setSelectionRange(view.toField(range.start), view.toField(range.end));
-            suggest(model.text, range.start, range.end);
-          }} onBlur={() => { setMention(undefined); completion.close(); }}/>}
-        <textarea hidden={rich} ref={field} rows={1} aria-label={label} placeholder={postReason ?? placeholder} value={view.value}
-          maxLength={MESSAGE_LIMIT - (text.length - view.value.length)} disabled={!postPermission.allowed || busy}
-          aria-autocomplete="list" aria-controls={controls} aria-activedescendant={selected}
-          onBlur={() => { setMention(undefined); completion.close(); }}
-          onCompositionStart={() => { composingText.current = true; setMention(undefined); completion.close(); }}
-          onCompositionEnd={event => {
-            composingText.current = false;
-            suggest(text, view.toSource(event.currentTarget.selectionStart));
-          }}
-          onInput={event => typed(event.currentTarget, (event.nativeEvent as InputEvent).inputType)}
-          onCopy={copySelection} onCut={copySelection} onPaste={pasted} onKeyDown={keyDown}
-          onScroll={event => { if (overlay.current) overlay.current.scrollTop = event.currentTarget.scrollTop; }}
-          onSelect={() => { const { start, end } = selection(); suggest(text, start, end); }}/>
-        {!rich && view.slots.length > 0 && <div className="ch-draft-art" ref={overlay} aria-hidden="true">
-          {view.slots.map(({ at, token }, index) => <Fragment key={index}>
-            {view.value.slice(index ? view.slots[index - 1].at + 1 : 0, at)}
-            <span className="ch-draft-slot">{emojiSpace}<EmojiGlyph value={token}/></span>
-          </Fragment>)}
-          {view.value.slice(view.slots[view.slots.length - 1].at + 1)}{"\u200b"}
-        </div>}
-      </div>
-      {activeLinks.length > 0 && (
-        <div className="ch-composer-links" data-testid="composer-link-previews">
-          {activeLinks.map((link) => {
-            const key = linkKeyOf(link);
-            const card = resolvedLinks.get(key);
+  return (
+    <div
+      className={`ch-composer ${editing ? "editing" : ""} ${dragging ? "drag-over" : ""}`}
+      data-drag-over={dragging ? "true" : undefined}
+      onDragEnter={onDragEnter}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
+      {!editing && quoteId && (
+        <div className="ch-draft-quote">
+          {quotePreview && <Quote quote={quotePreview} me={me} />}
+          <button
+            type="button"
+            aria-label={t("chat.quote.cancel")}
+            onClick={() => {
+              setQuoteId(undefined);
+              setQuotePreview(undefined);
+              focusEditor();
+            }}
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+      {editing && (
+        <div className="ch-editing">
+          {t("chat.editingMessage")}
+          <button type="button" onClick={onCancelEdit}>
+            {t("chat.cancel")}
+          </button>
+        </div>
+      )}
+      {completion.menu}
+      {mention && options.length > 0 && (
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer handles keyboard selection of rich mention suggestions without moving the caret.
+        <div className="ch-mentions" role="listbox" id={pickerId} aria-label={t("chat.mentionSomeone")}>
+          {options.map((option, index) => {
+            const heading =
+              index === firstAgent
+                ? "chat.agents"
+                : index === firstApp
+                  ? "chat.mentionApps"
+                  : index === 0
+                    ? "chat.people"
+                    : undefined;
             return (
-              <div key={key} className="ch-composer-link-item">
-                <ResourceCard
-                  card={card ?? { ref: link.ref, state: "restricted", url: link.url }}
-                  compact
-                  openInNewTab={card && opensResourceInNewTab(card)}
-                  loading={!card}
-                />
-                <button
-                  type="button"
-                  className="ch-composer-link-dismiss"
-                  aria-label={t("chat.removeLinkPreview")}
-                  title={t("chat.removeLinkPreview")}
-                  onClick={() => setDismissedLinks((prev) => new Set([...prev, key]))}
+              <Fragment key={`${option.secretary ? "secretary" : option.kind}:${option.id}`}>
+                {heading && (
+                  <div className="ch-mention-heading" role="presentation">
+                    {t(heading)}
+                  </div>
+                )}
+                {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events -- The active mention is chosen with Enter from the focused composer. */}
+                <div
+                  tabIndex={-1}
+                  id={`${pickerId}-${index}`}
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The composer handles keyboard selection of rich mention suggestions without moving the caret.
+                  role="option"
+                  aria-selected={index === active && !option.disabled}
+                  aria-disabled={option.disabled || undefined}
+                  title={option.disabled ? option.detail : undefined}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => choose(option)}
                 >
-                  <X size={16} aria-hidden="true"/>
-                </button>
-              </div>
+                  {option.kind === "everyone" ? (
+                    <span className="ch-avatar" aria-hidden>
+                      @
+                    </span>
+                  ) : (
+                    <span aria-hidden>
+                      <Avatar person={option} />
+                    </span>
+                  )}
+                  <span className="ch-mention-who">
+                    <span>{option.name}</span>
+                    {option.detail && <small>{option.detail}</small>}
+                  </span>
+                  {option.external && <External />}
+                </div>
+              </Fragment>
             );
           })}
         </div>
       )}
-      {recordingOptions && !recordingHere && <RecordingOptions canNarrate={Boolean(navigator.mediaDevices?.getUserMedia)}
-        onStart={(options) => void startScreenRecording(options)} onCancel={() => setRecordingOptions(false)}/>}
-      {recordingHere && <RecordingPanel state={recordingHere} onPause={screenRecording.pause} onResume={screenRecording.resume} onStop={screenRecording.stop}
-        onDiscard={screenRecording.discard} onAdd={addRecording} onAgain={() => { screenRecording.discard(); setRecordingOptions(true); }}/>}
-      <div className="ch-tools" data-empty={empty}>
-        {!isEphemeral && <PopoverPlacement side="top">
-          <Popover className="ch-plus" label={t("chat.add")} icon={<Plus size={24}/>} align="start">
-            <button type="button" disabled={!canAttachFiles} title={shareFilesReason} onClick={() => upload.current?.click()}><Paperclip size={20}/>{t("chat.uploadFromDevice")}</button>
-            <button type="button" disabled={!canPickFiles} title={shareFilesReason ?? postReason} onClick={() => setPicking(true)}><FolderOpen size={20}/>{t("chat.addFromDrive")}</button>
-            {!editing && (onCreateTask || onCreateActivity) && <>
-              <hr/>
-              {onCreateTask && <button type="button" onClick={onCreateTask}><CircleCheck size={20}/>{t("chat.tasks.new")}</button>}
-              {onCreateActivity && <>
-                <button type="button" onClick={() => onCreateActivity("poll")}><ListChecks size={20}/>{t("chat.poll.create")}</button>
-                <button type="button" onClick={() => onCreateActivity("survey")}><FileText size={20}/>{t("chat.survey.create")}</button>
-              </>}
-            </>}
-            {/* A composer too narrow for the capture button keeps its two entries here (CHAT-172). */}
-            {!editing && offer.screenshot && <button type="button" className="ch-narrow-only" onClick={() => void takeScreenshot()}><Scissors className="ch-screenshot-icon" size={20}/>{t("chat.capture.screenshot")}</button>}
-            {!editing && offer.recording && <button type="button" className="ch-narrow-only" disabled={Boolean(offer.recordingReason)} title={offer.recordingReason} onClick={() => setRecordingOptions(true)}><ScreenRecord size={20}/>{t("chat.capture.recording")}</button>}
-          </Popover>
-        </PopoverPlacement>}
-        <button type="button" className={formatting ? "on" : undefined} aria-pressed={formatting} aria-expanded={formatting} aria-controls={formatting ? toolbarId : undefined} aria-label={t("chat.formatting")} title={t("chat.formatting")} onMouseDown={event => event.preventDefault()} onClick={() => { setFormatting(!formatting); focusEditor(); }}><Type size={24}/></button>
-        <span className="ch-emoji-holder">
-          <button ref={emojiTrigger} type="button" aria-expanded={emoji} aria-label={t("chat.addEmoji")} title={t("chat.addEmoji")} onClick={() => setEmoji(!emoji)}><Smile size={24}/></button>
-          {emoji && <EmojiPicker trigger={emojiTrigger} onPick={(value) => { setEmoji(false); insert(value); }} onClose={() => setEmoji(false)}/>}
-        </span>
-        {!isEphemeral && !editing && <CaptureButton offer={offer}
-          {...(recordingHere?.phase === "recording" ? { running: { seconds: recordingHere.seconds } } : {})}
-          onScreenshot={() => void takeScreenshot()} onRecording={() => setRecordingOptions(true)} onStop={screenRecording.stop}/>}
-        {!isEphemeral && !editing && videoMessages && <button type="button" className="ch-video-message" aria-label={t("chat.video.record")} title={t("chat.video.record")}
-          onClick={() => void openVideoMessage()}>
-          <svg width="24" height="24" viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="3">
-            <rect x="3" y="9" width="19.5" height="18" rx="4"/>
-            <path d="M27 16q0-1 .7-1.7l3.6-3.6a1 1 0 0 1 1.7.7v13.2a1 1 0 0 1-1.7.7l-3.6-3.6Q27 21 27 20Z"/>
-          </svg>
-        </button>}
-        {voice && <div className="ch-voice-tools">
-          {canRecordVoice && <Suspense fallback={null}>
-            <VoiceRecorder selected={!dictating} maxSeconds={conversation.voiceMessageSeconds ?? VOICE_MESSAGE_SECONDS} onSend={async clip => {
-              await onVoice({ ...clip, ...(quoteId && { quote: quoteId }) });
-              setQuoteId(current => current === quoteId ? undefined : current);
-            }}/>
-          </Suspense>}
-          <Suspense fallback={null}>
-            <VoiceInput use={CHAT_VOICE_USE} editor={field} onText={heard}
-              dictation={{ label: t("chat.voice.dictate"), editor, selected: dictating, onAvailable: setCanDictate }}
-              {...(hints.length ? { hints } : {})} {...(conversation.encrypted ? { encrypted: true } : {})}/>
-          </Suspense>
-          {canRecordVoice && canDictate && <Popover className="ch-voice-more" label={t("chat.voice.choose")} icon={<ChevronDown size={16}/>}>
-            <button type="button" aria-pressed={!dictating} onClick={() => onVoiceMode("record")}>
-              <Mic size={20}/><span>{t("chat.voice.messageMode")}<small>{t("chat.voice.messageHelp")}</small></span>
-              {!dictating && <Check size={18}/>}
+      <div className="ch-field">
+        {formatting && (
+          <Formatting
+            id={toolbarId}
+            style={currentStyle}
+            line={currentLine}
+            wrap={wrap}
+            format={format}
+            link={openLink}
+          />
+        )}
+        {linkRange && (
+          <InsertLink
+            initial={model.text.slice(linkRange.start, linkRange.end)}
+            onClose={() => {
+              setLinkRange(undefined);
+              focusEditor();
+            }}
+            onInsert={(value) => {
+              const { start, end } = linkRange;
+              const prefix = !value.startsWith("[") && start && !/\s/.test(model.text[start - 1]) ? " " : "";
+              const suffix =
+                !value.startsWith("[") && end < model.text.length && !/\s/.test(model.text[end]) ? " " : "";
+              const link = prefix + value + suffix;
+              commit(changeRich(model, start, end, link, Array<string>(link.length).fill("")), start + link.length);
+              setLinkRange(undefined);
+            }}
+          />
+        )}
+        {dragging && (
+          <output className="ch-drop-banner">
+            <Upload size={16} aria-hidden="true" />
+            <span>{t("chat.dropFilesHint")}</span>
+          </output>
+        )}
+        {!editing && (attached.length > 0 || meeting) && (
+          <ul className="ch-attached" aria-label={t("chat.attachmentsQueue")}>
+            {attached.map((entry) => {
+              return (
+                <li
+                  key={entry.key}
+                  className={`ch-queue-item ${entry.state}`}
+                  data-upload-state={entry.state}
+                  data-file-name={entry.name}
+                >
+                  <AttachmentButton entry={entry} onEdit={(picture) => void editPicture(entry, picture)} />
+                  {entry.state === "failed" && (entry.file || entry.staged) && (
+                    <button
+                      type="button"
+                      className="ch-queue-retry"
+                      disabled={busy}
+                      aria-label={t("chat.upload.retryAttachment", { name: entry.name })}
+                      title={t("chat.retry")}
+                      onClick={() => retryAttachment(entry.key)}
+                    >
+                      <RefreshCw size={14} aria-hidden="true" />
+                      <span>{t("chat.retry")}</span>
+                    </button>
+                  )}
+                  <span className="ch-queue-actions">
+                    {entry.captured === "recording" && entry.state === "ready" && entry.id && (
+                      <IconButton
+                        size="sm"
+                        icon={Copy}
+                        label={t("chat.capture.copyLink", { name: entry.name })}
+                        onClick={() => copyRecordingLink(entry)}
+                      />
+                    )}
+                    {entry.staged && entry.state === "ready" && (
+                      <IconButton
+                        size="sm"
+                        icon={DriveAdd}
+                        disabled={busy}
+                        label={t("chat.upload.save", { name: entry.name })}
+                        onClick={() => {
+                          setBusy(true);
+                          void saveAttachment(entry)
+                            .catch((failure) => setError(errorText(failure)))
+                            .finally(() => setBusy(false));
+                        }}
+                      />
+                    )}
+                    <IconButton
+                      size="sm"
+                      icon={X}
+                      disabled={busy}
+                      label={t("chat.removeAttachment", { name: entry.name })}
+                      onClick={() => removeAttachment(entry.key)}
+                    />
+                  </span>
+                </li>
+              );
+            })}
+            {meeting && (
+              <li className="ch-chip file">
+                <VideoCall size={14} />
+                {t("chat.meeting")}
+                <button type="button" aria-label={t("chat.removeMeeting")} onClick={() => setMeeting(undefined)}>
+                  <X size={14} />
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+        <div
+          className="ch-draft"
+          onPointerDown={(event) => {
+            if (!(event.target as Element).closest(".ch-paste")) setShowPaste(false);
+          }}
+        >
+          {showPaste && paste && paste.after === writing && !busy && (
+            <PopoverPlacement side="top">
+              <Popover
+                className="ch-paste"
+                label={t("chat.paste.options")}
+                title={t("chat.paste.options")}
+                icon={<ClipboardPaste size={18} />}
+              >
+                <button type="button" onClick={() => changePaste("original")}>
+                  <Check size={18} />
+                  {t(paste.keys.length ? "chat.paste.all" : "chat.paste.keep")}
+                </button>
+                {!!paste.keys.length && paste.formatted && (
+                  <button type="button" onClick={() => changePaste("text")}>
+                    <Type size={18} />
+                    {t("chat.paste.formatted")}
+                  </button>
+                )}
+                {(paste.formatted || !!paste.keys.length) && (
+                  <button type="button" onClick={() => changePaste("plain")}>
+                    <ClipboardType size={18} />
+                    {t("chat.paste.plain")}
+                  </button>
+                )}
+                {paste.rendition && (
+                  <button type="button" onClick={() => changePaste("picture")}>
+                    <ClipboardPaste size={18} />
+                    {t("chat.paste.picture")}
+                  </button>
+                )}
+              </Popover>
+            </PopoverPlacement>
+          )}
+          {rich && (
+            <RichEditor
+              editor={editor}
+              draft={model}
+              slots={view.slots}
+              label={label}
+              disabled={!postPermission.allowed || busy}
+              composing={composingText}
+              onComposing={(composingNow) => {
+                composingText.current = composingNow;
+              }}
+              controls={controls}
+              selected={selected}
+              onKeyDown={keyDown}
+              onPaste={pasted}
+              onEdit={editRich}
+              onBreak={newLine}
+              onSelect={(range) => {
+                const moved = saved.current.start !== range.start || saved.current.end !== range.end;
+                if (moved && styled(model)) setPending(undefined);
+                saved.current = range;
+                setCursor(range);
+                field.current?.setSelectionRange(view.toField(range.start), view.toField(range.end));
+                suggest(model.text, range.start, range.end);
+              }}
+              onBlur={() => {
+                setMention(undefined);
+                completion.close();
+              }}
+            />
+          )}
+          <textarea
+            hidden={rich}
+            ref={field}
+            rows={1}
+            aria-label={label}
+            placeholder={postReason ?? placeholder}
+            value={view.value}
+            maxLength={MESSAGE_LIMIT - (text.length - view.value.length)}
+            disabled={!postPermission.allowed || busy}
+            aria-autocomplete="list"
+            aria-controls={controls}
+            aria-activedescendant={selected}
+            onBlur={() => {
+              setMention(undefined);
+              completion.close();
+            }}
+            onCompositionStart={() => {
+              composingText.current = true;
+              setMention(undefined);
+              completion.close();
+            }}
+            onCompositionEnd={(event) => {
+              composingText.current = false;
+              suggest(text, view.toSource(event.currentTarget.selectionStart));
+            }}
+            onInput={(event) => typed(event.currentTarget, (event.nativeEvent as InputEvent).inputType)}
+            onCopy={copySelection}
+            onCut={copySelection}
+            onPaste={pasted}
+            onKeyDown={keyDown}
+            onScroll={(event) => {
+              if (overlay.current) overlay.current.scrollTop = event.currentTarget.scrollTop;
+            }}
+            onSelect={() => {
+              const { start, end } = selection();
+              suggest(text, start, end);
+            }}
+          />
+          {!rich && view.slots.length > 0 && (
+            <div className="ch-draft-art" ref={overlay} aria-hidden="true">
+              {view.slots.map(({ at, token }, index) => (
+                <Fragment key={index}>
+                  {view.value.slice(index ? view.slots[index - 1].at + 1 : 0, at)}
+                  <span className="ch-draft-slot">
+                    {emojiSpace}
+                    <EmojiGlyph value={token} />
+                  </span>
+                </Fragment>
+              ))}
+              {view.value.slice(view.slots[view.slots.length - 1].at + 1)}
+              {"\u200b"}
+            </div>
+          )}
+        </div>
+        {activeLinks.length > 0 && (
+          <div className="ch-composer-links" data-testid="composer-link-previews">
+            {activeLinks.map((link) => {
+              const key = linkKeyOf(link);
+              const card = resolvedLinks.get(key);
+              return (
+                <div key={key} className="ch-composer-link-item">
+                  <ResourceCard
+                    card={card ?? { ref: link.ref, state: "restricted", url: link.url }}
+                    compact
+                    openInNewTab={card && opensResourceInNewTab(card)}
+                    loading={!card}
+                  />
+                  <button
+                    type="button"
+                    className="ch-composer-link-dismiss"
+                    aria-label={t("chat.removeLinkPreview")}
+                    title={t("chat.removeLinkPreview")}
+                    onClick={() => setDismissedLinks((prev) => new Set([...prev, key]))}
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {recordingOptions && !recordingHere && (
+          <RecordingOptions
+            canNarrate={Boolean(navigator.mediaDevices?.getUserMedia)}
+            onStart={(options) => void startScreenRecording(options)}
+            onCancel={() => setRecordingOptions(false)}
+          />
+        )}
+        {recordingHere && (
+          <RecordingPanel
+            state={recordingHere}
+            onPause={screenRecording.pause}
+            onResume={screenRecording.resume}
+            onStop={screenRecording.stop}
+            onDiscard={screenRecording.discard}
+            onAdd={addRecording}
+            onAgain={() => {
+              screenRecording.discard();
+              setRecordingOptions(true);
+            }}
+          />
+        )}
+        <div className="ch-tools" data-empty={empty}>
+          {!isEphemeral && (
+            <PopoverPlacement side="top">
+              <Popover className="ch-plus" label={t("chat.add")} icon={<Plus size={24} />} align="start">
+                <button
+                  type="button"
+                  disabled={!canAttachFiles}
+                  title={shareFilesReason}
+                  onClick={() => upload.current?.click()}
+                >
+                  <Paperclip size={20} />
+                  {t("chat.uploadFromDevice")}
+                </button>
+                <button
+                  type="button"
+                  disabled={!canPickFiles}
+                  title={shareFilesReason ?? postReason}
+                  onClick={() => setPicking(true)}
+                >
+                  <FolderOpen size={20} />
+                  {t("chat.addFromDrive")}
+                </button>
+                {!editing && (onCreateTask || onCreateActivity) && (
+                  <>
+                    <hr />
+                    {onCreateTask && (
+                      <button type="button" onClick={onCreateTask}>
+                        <CircleCheck size={20} />
+                        {t("chat.tasks.new")}
+                      </button>
+                    )}
+                    {onCreateActivity && (
+                      <>
+                        <button type="button" onClick={() => onCreateActivity("poll")}>
+                          <ListChecks size={20} />
+                          {t("chat.poll.create")}
+                        </button>
+                        <button type="button" onClick={() => onCreateActivity("survey")}>
+                          <FileText size={20} />
+                          {t("chat.survey.create")}
+                        </button>
+                      </>
+                    )}
+                  </>
+                )}
+                {/* A composer too narrow for the capture button keeps its two entries here (CHAT-172). */}
+                {!editing && offer.screenshot && (
+                  <button type="button" className="ch-narrow-only" onClick={() => void takeScreenshot()}>
+                    <Scissors className="ch-screenshot-icon" size={20} />
+                    {t("chat.capture.screenshot")}
+                  </button>
+                )}
+                {!editing && offer.recording && (
+                  <button
+                    type="button"
+                    className="ch-narrow-only"
+                    disabled={Boolean(offer.recordingReason)}
+                    title={offer.recordingReason}
+                    onClick={() => setRecordingOptions(true)}
+                  >
+                    <ScreenRecord size={20} />
+                    {t("chat.capture.recording")}
+                  </button>
+                )}
+              </Popover>
+            </PopoverPlacement>
+          )}
+          <button
+            type="button"
+            className={formatting ? "on" : undefined}
+            aria-pressed={formatting}
+            aria-expanded={formatting}
+            aria-controls={formatting ? toolbarId : undefined}
+            aria-label={t("chat.formatting")}
+            title={t("chat.formatting")}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              setFormatting(!formatting);
+              focusEditor();
+            }}
+          >
+            <Type size={24} />
+          </button>
+          <span className="ch-emoji-holder">
+            <button
+              ref={emojiTrigger}
+              type="button"
+              aria-expanded={emoji}
+              aria-label={t("chat.addEmoji")}
+              title={t("chat.addEmoji")}
+              onClick={() => setEmoji(!emoji)}
+            >
+              <Smile size={24} />
             </button>
-            <button type="button" aria-pressed={dictating} onClick={() => onVoiceMode("dictate")}>
-              <SpeechToText size={20}/><span>{t("chat.voice.dictate")}<small>{t("chat.voice.dictateHelp")}</small></span>
-              {dictating && <Check size={18}/>}
+            {emoji && (
+              <EmojiPicker
+                trigger={emojiTrigger}
+                onPick={(value) => {
+                  setEmoji(false);
+                  insert(value);
+                }}
+                onClose={() => setEmoji(false)}
+              />
+            )}
+          </span>
+          {!isEphemeral && !editing && (
+            <CaptureButton
+              offer={offer}
+              {...(recordingHere?.phase === "recording" ? { running: { seconds: recordingHere.seconds } } : {})}
+              onScreenshot={() => void takeScreenshot()}
+              onRecording={() => setRecordingOptions(true)}
+              onStop={screenRecording.stop}
+            />
+          )}
+          {!isEphemeral && !editing && videoMessages && (
+            <button
+              type="button"
+              className="ch-video-message"
+              aria-label={t("chat.video.record")}
+              title={t("chat.video.record")}
+              onClick={() => void openVideoMessage()}
+            >
+              <svg
+                width="24"
+                height="24"
+                viewBox="0 0 36 36"
+                aria-hidden="true"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+              >
+                <rect x="3" y="9" width="19.5" height="18" rx="4" />
+                <path d="M27 16q0-1 .7-1.7l3.6-3.6a1 1 0 0 1 1.7.7v13.2a1 1 0 0 1-1.7.7l-3.6-3.6Q27 21 27 20Z" />
+              </svg>
             </button>
-          </Popover>}
-        </div>}
-        <span className="ch-grow"/>
-        <button type="button" className="ch-send" aria-label={action} aria-keyshortcuts={multiline ? "Control+Enter Meta+Enter" : "Enter"}
-          title={postReason ?? (multiline ? `${action} (${shortcutText("Mod+Enter")})` : action)}
-          disabled={!postPermission.allowed || empty || busy || (!editing && !uploadsSettled)} onClick={() => void submit()}>{editing ? <Check size={24}/> : <Send size={24} filled={!empty}/>}</button>
+          )}
+          {voice && (
+            <div className="ch-voice-tools">
+              {canRecordVoice && (
+                <Suspense fallback={null}>
+                  <VoiceRecorder
+                    selected={!dictating}
+                    maxSeconds={conversation.voiceMessageSeconds ?? VOICE_MESSAGE_SECONDS}
+                    onSend={async (clip) => {
+                      await onVoice({ ...clip, ...(quoteId && { quote: quoteId }) });
+                      setQuoteId((current) => (current === quoteId ? undefined : current));
+                    }}
+                  />
+                </Suspense>
+              )}
+              <Suspense fallback={null}>
+                <VoiceInput
+                  use={CHAT_VOICE_USE}
+                  editor={field}
+                  onText={heard}
+                  dictation={{
+                    label: t("chat.voice.dictate"),
+                    editor,
+                    selected: dictating,
+                    onAvailable: setCanDictate,
+                  }}
+                  {...(hints.length ? { hints } : {})}
+                  {...(conversation.encrypted ? { encrypted: true } : {})}
+                />
+              </Suspense>
+              {canRecordVoice && canDictate && (
+                <Popover className="ch-voice-more" label={t("chat.voice.choose")} icon={<ChevronDown size={16} />}>
+                  <button type="button" aria-pressed={!dictating} onClick={() => onVoiceMode("record")}>
+                    <Mic size={20} />
+                    <span>
+                      {t("chat.voice.messageMode")}
+                      <small>{t("chat.voice.messageHelp")}</small>
+                    </span>
+                    {!dictating && <Check size={18} />}
+                  </button>
+                  <button type="button" aria-pressed={dictating} onClick={() => onVoiceMode("dictate")}>
+                    <SpeechToText size={20} />
+                    <span>
+                      {t("chat.voice.dictate")}
+                      <small>{t("chat.voice.dictateHelp")}</small>
+                    </span>
+                    {dictating && <Check size={18} />}
+                  </button>
+                </Popover>
+              )}
+            </div>
+          )}
+          <span className="ch-grow" />
+          <button
+            type="button"
+            className="ch-send"
+            aria-label={action}
+            aria-keyshortcuts={multiline ? "Control+Enter Meta+Enter" : "Enter"}
+            title={postReason ?? (multiline ? `${action} (${shortcutText("Mod+Enter")})` : action)}
+            disabled={!postPermission.allowed || empty || busy || (!editing && !uploadsSettled)}
+            onClick={() => void submit()}
+          >
+            {editing ? <Check size={24} /> : <Send size={24} filled={!empty} />}
+          </button>
+        </div>
+        <input
+          ref={upload}
+          type="file"
+          multiple
+          hidden
+          aria-label={t("chat.uploadFromDevice")}
+          onChange={(event) => {
+            enqueueFiles([...(event.target.files ?? [])]);
+            event.target.value = "";
+          }}
+        />
       </div>
-      <input ref={upload} type="file" multiple hidden aria-label={t("chat.uploadFromDevice")} onChange={(event) => { enqueueFiles([...event.target.files ?? []]); event.target.value = ""; }}/>
+      {linkPreview && (
+        <OutsideLinkPreviewCard
+          preview={linkPreview}
+          onRemove={() => {
+            setDismissedPreviewUrl(linkPreview.url);
+            setLinkPreview(null);
+          }}
+        />
+      )}
+      {error && (
+        <p className="ch-error" role="alert">
+          {error}
+        </p>
+      )}
+      {VideoMessage && (
+        <VideoMessage
+          maxSeconds={allowed?.videoMessageSeconds ?? VIDEO_MESSAGE_SECONDS}
+          onSend={sendVideoMessage}
+          onClose={() => setVideoMessage(undefined)}
+        />
+      )}
+      {shot && (
+        <shot.Annotator
+          image={shot.image}
+          {...(shot.replaces ? {} : { confirmLabel: t("chat.capture.addToMessage") })}
+          onDone={annotated}
+          onCancel={() => {
+            setShot(undefined);
+            focusEditor();
+          }}
+        />
+      )}
+      {/* The workspace's one picker (OD3): a message carries at most 20 files, those still uploading among them; uploads go to Chat/<conversation>. */}
+      {picking && canPickFiles && (
+        <FilePicker
+          title={t("chat.addFromDrive")}
+          previews
+          multiple
+          protectedFiles
+          action={t("chat.capture.addToMessage")}
+          primaryAction={{ label: (count) => t("chat.sendFiles", { count }), run: sendDriveFiles }}
+          limit={Math.max(0, MAX_ATTACHMENTS - attached.filter((entry) => !entry.id).length)}
+          already={attached.flatMap((entry) => (entry.id ? [entry.id] : []))}
+          uploadFolder={resolveUploadFolder}
+          onClose={() => setPicking(false)}
+          onPick={({ files }) => {
+            setPicking(false);
+            addDriveFiles(files);
+            requestAnimationFrame(focusEditor);
+          }}
+        />
+      )}
+      {standaloneChecking && (
+        <ConversationFileAccess
+          conversation={conversation}
+          files={standaloneChecking.files ?? []}
+          onClose={() => setStandaloneChecking(undefined)}
+          onSend={async () => {
+            const draft = standaloneChecking;
+            setStandaloneChecking(undefined);
+            await sendStandaloneDraft(draft);
+          }}
+        />
+      )}
+      {checking && (
+        <ConversationFileAccess
+          conversation={conversation}
+          files={checking.files}
+          onClose={() => setChecking(undefined)}
+          onSend={async () => {
+            const { draft, writing: sentText } = checking;
+            setChecking(undefined);
+            await submit(draft, true, sentText);
+          }}
+        />
+      )}
     </div>
-    {linkPreview && <OutsideLinkPreviewCard preview={linkPreview} onRemove={() => { setDismissedPreviewUrl(linkPreview.url); setLinkPreview(null); }}/>}
-    {error && <p className="ch-error" role="alert">{error}</p>}
-    {VideoMessage && <VideoMessage maxSeconds={allowed?.videoMessageSeconds ?? VIDEO_MESSAGE_SECONDS} onSend={sendVideoMessage} onClose={() => setVideoMessage(undefined)}/>}
-    {shot && <shot.Annotator image={shot.image} {...(shot.replaces ? {} : { confirmLabel: t("chat.capture.addToMessage") })} onDone={annotated} onCancel={() => { setShot(undefined); focusEditor(); }}/>}
-    {/* The workspace's one picker (OD3): a message carries at most 20 files, those still uploading among them; uploads go to Chat/<conversation>. */}
-    {picking && canPickFiles && <FilePicker title={t("chat.addFromDrive")} previews multiple protectedFiles
-      action={t("chat.capture.addToMessage")} primaryAction={{ label: count => t("chat.sendFiles", { count }), run: sendDriveFiles }}
-      limit={Math.max(0, MAX_ATTACHMENTS - attached.filter(entry => !entry.id).length)}
-      already={attached.flatMap(entry => entry.id ? [entry.id] : [])} uploadFolder={resolveUploadFolder}
-      onClose={() => setPicking(false)} onPick={({ files }) => {
-        setPicking(false);
-        addDriveFiles(files);
-        requestAnimationFrame(focusEditor);
-      }}/>}
-    {standaloneChecking && <ConversationFileAccess conversation={conversation} files={standaloneChecking.files ?? []} onClose={() => setStandaloneChecking(undefined)}
-      onSend={async () => { const draft = standaloneChecking; setStandaloneChecking(undefined); await sendStandaloneDraft(draft); }}/>}
-    {checking && <ConversationFileAccess conversation={conversation} files={checking.files} onClose={() => setChecking(undefined)}
-      onSend={async () => { const { draft, writing: sentText } = checking; setChecking(undefined); await submit(draft, true, sentText); }}/>}
-  </div>;
+  );
 }

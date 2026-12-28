@@ -1,9 +1,12 @@
-import { useModelFeature } from "@open-workspace/client-core/shell";
-import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
-import { displayInputNumber, displayLocalField, displayMoney, displayNumber } from "@open-workspace/client-core/localization";
-import { useEffect, useState } from "react";
 import { useT } from "@open-workspace/client-core/i18n";
+import {
+  displayInputNumber,
+  displayLocalField,
+  displayMoney,
+  displayNumber,
+} from "@open-workspace/client-core/localization";
+import { useModelFeature } from "@open-workspace/client-core/shell";
 import {
   ChartColumn,
   Check,
@@ -16,7 +19,9 @@ import {
   Table,
   Trash2,
 } from "@open-workspace/client-core/ui/icons";
+import { useInputsChanged, scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
+import { pendingButton } from "@open-workspace/client-core/ui/usePendingAction";
 import type {
   CurrencyAnswer,
   FileUploadAnswerItem,
@@ -27,6 +32,7 @@ import type {
   FormResponseView,
   LineItemsAnswer,
 } from "@open-workspace/forms-contracts";
+import { useEffect, useState } from "react";
 import { formsApi } from "./api";
 
 interface ResponsesTabProps {
@@ -39,7 +45,8 @@ interface ResponsesTabProps {
 function formatBytes(bytes?: number): string {
   if (!bytes || !Number.isFinite(bytes)) return "";
   if (bytes < 1024) return `${displayNumber(bytes)} B`;
-  if (bytes < 1024 * 1024) return `${displayNumber(bytes / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB`;
+  if (bytes < 1024 * 1024)
+    return `${displayNumber(bytes / 1024, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} KB`;
   return `${displayNumber(bytes / (1024 * 1024), { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB`;
 }
 
@@ -90,7 +97,9 @@ function FormattedAnswer({
     return (
       <div className="fm-chip-list">
         {items.map((item, idx) => (
-          <span key={`${item}-${idx}`} className="fm-chip">{item}</span>
+          <span key={`${item}-${idx}`} className="fm-chip">
+            {item}
+          </span>
         ))}
       </div>
     );
@@ -105,7 +114,12 @@ function FormattedAnswer({
     return (
       <div className="fm-row" style={{ gap: 4 }}>
         {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
-          <Star key={n} size={16} filled={n <= value} style={{ color: n <= value ? "#f59e0b" : "var(--ow-color-outline-variant)" }} />
+          <Star
+            key={n}
+            size={16}
+            filled={n <= value}
+            style={{ color: n <= value ? "#f59e0b" : "var(--ow-color-outline-variant)" }}
+          />
         ))}
         <span style={{ fontSize: 13, color: "var(--ow-color-on-surface-variant)", marginInlineStart: 4 }}>
           {value} / {max}
@@ -145,7 +159,9 @@ function FormattedAnswer({
             <Paperclip size={14} />
             <span>{item.fileName}</span>
             {item.sizeBytes ? (
-              <span style={{ fontSize: 11, color: "var(--ow-color-on-surface-variant)" }}>{formatBytes(item.sizeBytes)}</span>
+              <span style={{ fontSize: 11, color: "var(--ow-color-on-surface-variant)" }}>
+                {formatBytes(item.sizeBytes)}
+              </span>
             ) : null}
             {item.driveFileId && <ExternalLink size={14} />}
           </a>
@@ -154,7 +170,11 @@ function FormattedAnswer({
     );
   }
 
-  if ((q.type === "multiple_choice_grid" || q.type === "checkbox_grid") && typeof value === "object" && !Array.isArray(value)) {
+  if (
+    (q.type === "multiple_choice_grid" || q.type === "checkbox_grid") &&
+    typeof value === "object" &&
+    !Array.isArray(value)
+  ) {
     const entries = Object.entries(value as Record<string, string | string[]>);
     if (!entries.length) return <span style={{ color: "var(--ow-color-on-surface-variant)" }}>—</span>;
     return (
@@ -172,7 +192,11 @@ function FormattedAnswer({
               <td>
                 {Array.isArray(chosen) ? (
                   <div className="fm-chip-list">
-                    {chosen.map((c) => <span key={c} className="fm-chip">{c}</span>)}
+                    {chosen.map((c) => (
+                      <span key={c} className="fm-chip">
+                        {c}
+                      </span>
+                    ))}
                   </div>
                 ) : (
                   <span className="fm-chip">{String(chosen)}</span>
@@ -199,7 +223,7 @@ function FormattedAnswer({
       if (typeof value !== "number") return displayLocalField(type, value) ?? value ?? "—";
       return displayInputNumber(value, type === "currency" ? currency : undefined);
     };
-    const total = (value: number) => currency ? displayMoney(value, currency) : displayNumber(value);
+    const total = (value: number) => (currency ? displayMoney(value, currency) : displayNumber(value));
     const amountCol = q.lineItemAmountColumn ?? "amount";
     const visibleCols = cols.filter((c) => c.id !== amountCol);
     return (
@@ -207,15 +231,21 @@ function FormattedAnswer({
         <table className="fm-line-table">
           <thead>
             <tr>
-              {visibleCols.map((c) => <th key={c.id}>{c.label}</th>)}
+              {visibleCols.map((c) => (
+                <th key={c.id}>{c.label}</th>
+              ))}
               <th style={{ textAlign: "end" }}>{lineAmountLabel}</th>
             </tr>
           </thead>
           <tbody>
             {(data.rows ?? []).map((row, idx) => (
               <tr key={idx}>
-                {visibleCols.map((c) => <td key={c.id}>{cell(row[c.id], c.type)}</td>)}
-                <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>{total(Number(row[amountCol] ?? 0))}</td>
+                {visibleCols.map((c) => (
+                  <td key={c.id}>{cell(row[c.id], c.type)}</td>
+                ))}
+                <td style={{ textAlign: "end", fontVariantNumeric: "tabular-nums" }}>
+                  {total(Number(row[amountCol] ?? 0))}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -243,7 +273,13 @@ const PIE_COLORS = [
   "#f06292",
 ];
 
-function SummaryPieChart({ items, ariaLabel }: { items: { label: string; count: number; percent: number }[]; ariaLabel: string }) {
+function SummaryPieChart({
+  items,
+  ariaLabel,
+}: {
+  items: { label: string; count: number; percent: number }[];
+  ariaLabel: string;
+}) {
   const [hovered, setHovered] = useState<number | null>(null);
   const nonZero = items
     .map((item, idx) => ({ ...item, color: PIE_COLORS[idx % PIE_COLORS.length], origIdx: idx }))
@@ -254,7 +290,8 @@ function SummaryPieChart({ items, ariaLabel }: { items: { label: string; count: 
   const r = 82;
 
   let accAngle = -Math.PI / 2;
-  const slices = nonZero.map((item) => {
+  const slices: Array<(typeof nonZero)[number] & { frac: number; d: string; lx: number; ly: number }> = [];
+  for (const item of nonZero) {
     const frac = total > 0 ? item.count / total : 0;
     const startAngle = accAngle;
     const sweep = frac * Math.PI * 2;
@@ -269,24 +306,14 @@ function SummaryPieChart({ items, ariaLabel }: { items: { label: string; count: 
     const d = `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
     const lx = cx + r * 0.62 * Math.cos(midAngle);
     const ly = cy + r * 0.62 * Math.sin(midAngle);
-    return { ...item, frac, d, lx, ly };
-  });
+    slices.push({ ...item, frac, d, lx, ly });
+  }
 
   return (
     <div className="fm-pie-layout">
-      <svg
-        className="fm-pie-svg"
-        viewBox="0 0 184 184"
-        width={184}
-        height={184}
-        role="img"
-        aria-label={ariaLabel}
-      >
+      <svg className="fm-pie-svg" viewBox="0 0 184 184" width={184} height={184} role="img" aria-label={ariaLabel}>
         {slices.length === 1 ? (
-          <g
-            onMouseEnter={() => setHovered(slices[0].origIdx)}
-            onMouseLeave={() => setHovered(null)}
-          >
+          <g onMouseEnter={() => setHovered(slices[0].origIdx)} onMouseLeave={() => setHovered(null)}>
             <circle cx={cx} cy={cy} r={r} fill={slices[0].color} />
             <text x={cx} y={cy + 4} textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="600">
               100%
@@ -335,8 +362,12 @@ function SummaryPieChart({ items, ariaLabel }: { items: { label: string; count: 
               onMouseLeave={() => setHovered(null)}
             >
               <span className="fm-pie-dot" style={{ background: color }} aria-hidden />
-              <span className="fm-pie-label" title={item.label}>{item.label}</span>
-              <span className="fm-bar-val">{item.count} ({item.percent}%)</span>
+              <span className="fm-pie-label" title={item.label}>
+                {item.label}
+              </span>
+              <span className="fm-bar-val">
+                {item.count} ({item.percent}%)
+              </span>
             </div>
           );
         })}
@@ -355,7 +386,10 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
   const [gradeDrafts, setGradeDrafts] = useState<Record<string, { points: number; feedback: string }>>({});
   const [summarizing, setSummarizing] = useState(false);
   const canSummarize = useModelFeature("forms.ai.summarize");
-  const [aiResult, setAiResult] = useState<{ overview: string; themes: { theme: string; count: number; examples: string[] }[] } | null>(null);
+  const [aiResult, setAiResult] = useState<{
+    overview: string;
+    themes: { theme: string; count: number; examples: string[] }[];
+  } | null>(null);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -363,10 +397,7 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
   const loadData = async () => {
     setError(null);
     try {
-      const [sumRes, listRes] = await Promise.all([
-        formsApi.summary(form.id),
-        formsApi.listResponses(form.id),
-      ]);
+      const [sumRes, listRes] = await Promise.all([formsApi.summary(form.id), formsApi.listResponses(form.id)]);
       setAiResult(null);
       setSummary(sumRes);
       setResponses(listRes.responses);
@@ -377,33 +408,43 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
     }
   };
 
-  useEffect(() => {
-    void loadData();
-  }, [form.id]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        void loadData();
+      }),
+    [form.id],
+  );
 
   const current = responses[selectedIdx];
   const currentQuestion = form.questions[selectedQIdx];
 
-  useEffect(() => {
+  if (useInputsChanged(current?.id, form.questions)) {
     if (!current) {
       setGradeDrafts({});
-      return;
+    } else {
+      const next: Record<string, { points: number; feedback: string }> = {};
+      for (const q of form.questions) {
+        const manual = current.manualGrades?.[q.id];
+        const existing = current.questionGrades?.find((g) => g.questionId === q.id);
+        next[q.id] = {
+          points: manual?.points ?? existing?.pointsEarned ?? 0,
+          feedback: manual?.feedback ?? existing?.feedback ?? "",
+        };
+      }
+      setGradeDrafts(next);
     }
-    const next: Record<string, { points: number; feedback: string }> = {};
-    for (const q of form.questions) {
-      const manual = current.manualGrades?.[q.id];
-      const existing = current.questionGrades?.find((g) => g.questionId === q.id);
-      next[q.id] = {
-        points: manual?.points ?? existing?.pointsEarned ?? 0,
-        feedback: manual?.feedback ?? existing?.feedback ?? "",
-      };
-    }
-    setGradeDrafts(next);
-  }, [current?.id, form.questions]);
+  }
 
   const respondentLabel = (resp: FormResponseView): string => {
     if (resp.respondentName && resp.respondentEmail) return `${resp.respondentName} (${resp.respondentEmail})`;
-    return resp.respondentName || resp.respondentEmail || resp.respondentInputEmail || resp.respondentUserId || t("forms.responses.anonymousRespondent");
+    return (
+      resp.respondentName ||
+      resp.respondentEmail ||
+      resp.respondentInputEmail ||
+      resp.respondentUserId ||
+      t("forms.responses.anonymousRespondent")
+    );
   };
 
   const handleToggleAccepting = async () => {
@@ -417,7 +458,9 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
         publishing: { acceptingResponses: !form.publishing.acceptingResponses },
       });
       onFormUpdated(updated);
-      setNotice(updated.publishing.acceptingResponses ? t("forms.responses.acceptingOn") : t("forms.responses.acceptingOff"));
+      setNotice(
+        updated.publishing.acceptingResponses ? t("forms.responses.acceptingOn") : t("forms.responses.acceptingOff"),
+      );
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err));
     } finally {
@@ -513,11 +556,13 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
   };
 
   const totalCount = summary?.totalResponses ?? responses.length;
-  const hasOpenAnswers = form.questions.some((q) =>
-    (q.type === "short_answer" || q.type === "paragraph") && responses.some((r) => {
-      const answer = r.answers[q.id];
-      return typeof answer === "string" && answer.trim();
-    }),
+  const hasOpenAnswers = form.questions.some(
+    (q) =>
+      (q.type === "short_answer" || q.type === "paragraph") &&
+      responses.some((r) => {
+        const answer = r.answers[q.id];
+        return typeof answer === "string" && answer.trim();
+      }),
   );
 
   return (
@@ -547,14 +592,28 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 <FileSpreadsheet size={16} /> {t("forms.responses.linkSheet")}
               </button>
             ) : null}
-            {canSummarize && <button type="button" className="fm-btn fm-btn-sm" {...pendingButton(summarizing, busy || !hasOpenAnswers, t("forms.builder.generating"))}
-              title={hasOpenAnswers ? undefined : t("forms.responses.aiNeedsText")} onClick={() => void handleAiSummarize()}>
-              <AgentEntryMark size={16}/> {t("forms.responses.aiSummarize")}
-            </button>}
+            {canSummarize && (
+              <button
+                type="button"
+                className="fm-btn fm-btn-sm"
+                {...pendingButton(summarizing, busy || !hasOpenAnswers, t("forms.builder.generating"))}
+                title={hasOpenAnswers ? undefined : t("forms.responses.aiNeedsText")}
+                onClick={() => void handleAiSummarize()}
+              >
+                <AgentEntryMark size={16} /> {t("forms.responses.aiSummarize")}
+              </button>
+            )}
           </div>
         </div>
 
-        <div className="fm-row" style={{ justifyContent: "space-between", paddingBlockStart: 6, borderBlockStart: "1px solid var(--ow-color-divider-soft)" }}>
+        <div
+          className="fm-row"
+          style={{
+            justifyContent: "space-between",
+            paddingBlockStart: 6,
+            borderBlockStart: "1px solid var(--ow-color-divider-soft)",
+          }}
+        >
           <div className="fm-row" role="tablist">
             <button
               type="button"
@@ -587,7 +646,12 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
 
           <div className="fm-row">
             {canEdit && form.quizConfig.enabled && responses.length > 0 && (
-              <button type="button" className="fm-btn fm-btn-sm" disabled={busy} onClick={() => void handleReleaseAll()}>
+              <button
+                type="button"
+                className="fm-btn fm-btn-sm"
+                disabled={busy}
+                onClick={() => void handleReleaseAll()}
+              >
                 <Check size={16} /> {t("forms.quiz.releaseAll")}
               </button>
             )}
@@ -598,6 +662,7 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                   type="checkbox"
                   role="switch"
                   checked={form.publishing.acceptingResponses}
+                  aria-checked={form.publishing.acceptingResponses}
                   disabled={busy}
                   onChange={() => void handleToggleAccepting()}
                 />
@@ -610,14 +675,18 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
           <Info size={16} /> <span>{t("forms.responses.smartTableOneWayHint")}</span>
         </div>
 
-        {notice && <div className="fm-banner fm-banner-success" role="status">{notice}</div>}
-        {error && <div className="fm-banner fm-banner-error" role="alert">{error}</div>}
+        {notice && <output className="fm-banner fm-banner-success">{notice}</output>}
+        {error && (
+          <div className="fm-banner fm-banner-error" role="alert">
+            {error}
+          </div>
+        )}
       </div>
 
       {aiResult && (
         <div className="fm-card fm-col">
           <h3 style={{ margin: 0, fontSize: 16, display: "inline-flex", alignItems: "center", gap: 6 }}>
-            <AgentEntryMark size={16}/> {t("forms.responses.aiSummaryHeading")}
+            <AgentEntryMark size={16} /> {t("forms.responses.aiSummaryHeading")}
           </h3>
           <p style={{ margin: 0, fontSize: 14 }}>{aiResult.overview}</p>
           <div className="fm-ai-themes">
@@ -630,7 +699,9 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 {th.examples.length > 0 && (
                   <div className="fm-ai-theme-examples">
                     {th.examples.slice(0, 2).map((ex, j) => (
-                      <span key={j} className="fm-ai-theme-quote">“{ex}”</span>
+                      <span key={j} className="fm-ai-theme-quote">
+                        “{ex}”
+                      </span>
                     ))}
                   </div>
                 )}
@@ -640,49 +711,58 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
         </div>
       )}
 
-      {view === "summary" && summary && (
-        summary.totalResponses === 0 ? (
+      {view === "summary" &&
+        summary &&
+        (summary.totalResponses === 0 ? (
           <div className="fm-card">
-            <p className="fm-q-desc" style={{ margin: 0 }}>{t("forms.responses.empty")}</p>
+            <p className="fm-q-desc" style={{ margin: 0 }}>
+              {t("forms.responses.empty")}
+            </p>
           </div>
         ) : (
           summary.questions.map((qs) => {
             const qDef = form.questions.find((q) => q.id === qs.questionId);
             const gridRows = qs.gridDistribution ? Object.entries(qs.gridDistribution) : [];
-            const gridCols = gridRows.length
-              ? [...new Set(gridRows.flatMap(([, cols]) => Object.keys(cols)))]
-              : [];
+            const gridCols = gridRows.length ? [...new Set(gridRows.flatMap(([, cols]) => Object.keys(cols)))] : [];
             return (
               <div key={qs.questionId} className="fm-card fm-col">
                 <div className="fm-row" style={{ justifyContent: "space-between" }}>
                   <strong style={{ fontSize: 15 }}>{qs.title}</strong>
-                  <span className="fm-badge">{t("forms.responses.answeredCount", { count: String(qs.answeredCount) })}</span>
+                  <span className="fm-badge">
+                    {t("forms.responses.answeredCount", { count: String(qs.answeredCount) })}
+                  </span>
                 </div>
 
-                {qs.distribution && qs.distribution.length > 0 && (
-                  (qs.type === "multiple_choice" || qs.type === "dropdown") ? (
+                {qs.distribution &&
+                  qs.distribution.length > 0 &&
+                  (qs.type === "multiple_choice" || qs.type === "dropdown" ? (
                     <SummaryPieChart items={qs.distribution} ariaLabel={t("forms.responses.distributionChart")} />
                   ) : (
                     <div>
                       {qs.distribution.map((item) => (
                         <div key={item.label} className="fm-bar-row">
-                          <span className="fm-bar-label" title={item.label}>{item.label}</span>
+                          <span className="fm-bar-label" title={item.label}>
+                            {item.label}
+                          </span>
                           <div className="fm-bar-track">
                             <div className="fm-bar-fill" style={{ width: `${Math.min(100, item.percent)}%` }} />
                           </div>
-                          <span className="fm-bar-val">{item.count} ({item.percent}%)</span>
+                          <span className="fm-bar-val">
+                            {item.count} ({item.percent}%)
+                          </span>
                         </div>
                       ))}
                     </div>
-                  )
-                )}
+                  ))}
 
                 {gridRows.length > 0 && gridCols.length > 0 && (
                   <table className="fm-grid-table">
                     <thead>
                       <tr>
                         <th>{t("forms.responses.gridRowHeader")}</th>
-                        {gridCols.map((col) => <th key={col}>{col}</th>)}
+                        {gridCols.map((col) => (
+                          <th key={col}>{col}</th>
+                        ))}
                       </tr>
                     </thead>
                     <tbody>
@@ -690,9 +770,7 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                         <tr key={rowLabel}>
                           <td style={{ fontWeight: 500 }}>{rowLabel}</td>
                           {gridCols.map((col) => (
-                            <td key={col}>
-                              {counts[col] ? <span className="fm-badge">{counts[col]}</span> : "0"}
-                            </td>
+                            <td key={col}>{counts[col] ? <span className="fm-badge">{counts[col]}</span> : "0"}</td>
                           ))}
                         </tr>
                       ))}
@@ -703,32 +781,46 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 {qs.numeric && (
                   <div className="fm-row">
                     <span className="fm-badge">{t("forms.responses.statMin", { value: String(qs.numeric.min) })}</span>
-                    <span className="fm-badge">{t("forms.responses.statAvg", { value: String(qs.numeric.average) })}</span>
+                    <span className="fm-badge">
+                      {t("forms.responses.statAvg", { value: String(qs.numeric.average) })}
+                    </span>
                     <span className="fm-badge">{t("forms.responses.statMax", { value: String(qs.numeric.max) })}</span>
                   </div>
                 )}
 
                 {qs.type === "file_upload" && qs.recentText && qs.recentText.length > 0 ? (
                   <div className="fm-chip-list">
-                    {qs.recentText.flatMap((rawTxt) => parseFileItems(rawTxt)).map((item, idx) => (
-                      <a
-                        key={`${item.uploadId || item.fileName}-${idx}`}
-                        className="fm-file-chip"
-                        href={item.driveFileId ? `#/file/${encodeURIComponent(item.driveFileId)}` : undefined}
-                      >
-                        <Paperclip size={14} />
-                        <span>{item.fileName}</span>
-                        {item.sizeBytes ? (
-                          <span style={{ fontSize: 11, color: "var(--ow-color-on-surface-variant)" }}>{formatBytes(item.sizeBytes)}</span>
-                        ) : null}
-                        {item.driveFileId && <ExternalLink size={14} />}
-                      </a>
-                    ))}
+                    {qs.recentText
+                      .flatMap((rawTxt) => parseFileItems(rawTxt))
+                      .map((item, idx) => (
+                        <a
+                          key={`${item.uploadId || item.fileName}-${idx}`}
+                          className="fm-file-chip"
+                          href={item.driveFileId ? `#/file/${encodeURIComponent(item.driveFileId)}` : undefined}
+                        >
+                          <Paperclip size={14} />
+                          <span>{item.fileName}</span>
+                          {item.sizeBytes ? (
+                            <span style={{ fontSize: 11, color: "var(--ow-color-on-surface-variant)" }}>
+                              {formatBytes(item.sizeBytes)}
+                            </span>
+                          ) : null}
+                          {item.driveFileId && <ExternalLink size={14} />}
+                        </a>
+                      ))}
                   </div>
                 ) : qs.recentText && qs.recentText.length > 0 ? (
                   <div className="fm-col" style={{ gap: 6 }}>
                     {qs.recentText.map((txt, idx) => (
-                      <div key={idx} style={{ padding: "8px 12px", background: "var(--ow-color-surface-container-low)", borderRadius: 8, fontSize: 13 }}>
+                      <div
+                        key={idx}
+                        style={{
+                          padding: "8px 12px",
+                          background: "var(--ow-color-surface-container-low)",
+                          borderRadius: 8,
+                          fontSize: 13,
+                        }}
+                      >
                         {qDef?.type === "line_items" ? txt : txt}
                       </div>
                     ))}
@@ -737,13 +829,14 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
               </div>
             );
           })
-        )
-      )}
+        ))}
 
-      {view === "question" && (
-        responses.length === 0 || !currentQuestion ? (
+      {view === "question" &&
+        (responses.length === 0 || !currentQuestion ? (
           <div className="fm-card">
-            <p className="fm-q-desc" style={{ margin: 0 }}>{t("forms.responses.empty")}</p>
+            <p className="fm-q-desc" style={{ margin: 0 }}>
+              {t("forms.responses.empty")}
+            </p>
           </div>
         ) : (
           <div className="fm-col">
@@ -756,7 +849,9 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 onChange={(e) => setSelectedQIdx(Number(e.target.value))}
               >
                 {form.questions.map((q, idx) => (
-                  <option key={q.id} value={idx}>{idx + 1}. {q.title}</option>
+                  <option key={q.id} value={idx}>
+                    {idx + 1}. {q.title}
+                  </option>
                 ))}
               </SelectControl>
               <div className="fm-row">
@@ -769,7 +864,10 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                   {t("forms.responses.prev")}
                 </button>
                 <span style={{ fontSize: 13 }}>
-                  {t("forms.responses.questionIndexOf", { current: String(selectedQIdx + 1), total: String(form.questions.length) })}
+                  {t("forms.responses.questionIndexOf", {
+                    current: String(selectedQIdx + 1),
+                    total: String(form.questions.length),
+                  })}
                 </span>
                 <button
                   type="button"
@@ -805,13 +903,14 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
               </div>
             ))}
           </div>
-        )
-      )}
+        ))}
 
-      {view === "individual" && (
-        responses.length === 0 ? (
+      {view === "individual" &&
+        (responses.length === 0 ? (
           <div className="fm-card">
-            <p className="fm-q-desc" style={{ margin: 0 }}>{t("forms.responses.empty")}</p>
+            <p className="fm-q-desc" style={{ margin: 0 }}>
+              {t("forms.responses.empty")}
+            </p>
           </div>
         ) : current ? (
           <div className="fm-col">
@@ -851,7 +950,9 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                     type="button"
                     className="fm-btn fm-btn-sm fm-btn-danger"
                     disabled={busy || current.recordLocked}
-                    title={current.recordLocked ? t("forms.responses.recordLockedDeleteHint") : t("forms.action.delete")}
+                    title={
+                      current.recordLocked ? t("forms.responses.recordLockedDeleteHint") : t("forms.action.delete")
+                    }
                     onClick={() => void handleDeleteResponse(current.id)}
                   >
                     <Trash2 size={16} /> {t("forms.action.delete")}
@@ -862,7 +963,10 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
 
             {form.questions.map((q) => {
               const draft = gradeDrafts[q.id];
-              const gradable = canEdit && form.quizConfig.enabled && (q.type === "paragraph" || q.type === "short_answer" || (q.quiz && q.quiz.points > 0));
+              const gradable =
+                canEdit &&
+                form.quizConfig.enabled &&
+                (q.type === "paragraph" || q.type === "short_answer" || (q.quiz && q.quiz.points > 0));
               return (
                 <div key={q.id} className="fm-card fm-col">
                   <strong style={{ fontSize: 15 }}>{q.title}</strong>
@@ -875,7 +979,10 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                     gridRowHeader={t("forms.responses.gridRowHeader")}
                   />
                   {gradable && draft && (
-                    <div className="fm-row" style={{ borderBlockStart: "1px solid var(--ow-color-divider-soft)", paddingBlockStart: 12 }}>
+                    <div
+                      className="fm-row"
+                      style={{ borderBlockStart: "1px solid var(--ow-color-divider-soft)", paddingBlockStart: 12 }}
+                    >
                       <div className="fm-field" style={{ maxWidth: 140 }}>
                         <label htmlFor={`fm-grade-pts-${q.id}`}>{t("forms.quiz.pointsAwarded")}</label>
                         <input
@@ -919,14 +1026,18 @@ export function ResponsesTab({ form, canEdit, onFormUpdated, onCountChange }: Re
                 <button type="button" className="fm-btn" disabled={busy} onClick={() => void handleSaveGrades(false)}>
                   {t("forms.quiz.saveGrades")}
                 </button>
-                <button type="button" className="fm-btn fm-btn-primary" disabled={busy} onClick={() => void handleSaveGrades(true)}>
+                <button
+                  type="button"
+                  className="fm-btn fm-btn-primary"
+                  disabled={busy}
+                  onClick={() => void handleSaveGrades(true)}
+                >
                   <Check size={16} /> {t("forms.quiz.gradeAndRelease")}
                 </button>
               </div>
             )}
           </div>
-        ) : null
-      )}
+        ) : null)}
     </div>
   );
 }

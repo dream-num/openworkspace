@@ -22,7 +22,10 @@ export interface FileLabelsPort {
   /** Lists active organization sensitivity label definitions. */
   listDefinitions(workspace: string): Promise<FileLabelDefinitionSummary[]>;
   /** Lists sensitivity labels currently attached to a file (BP30/BP56: enforces noExternalSharing before public publishing). */
-  fileLabels?(workspace: string, fileId: string): Promise<{ labelId: string; labelName: string; rules?: LabelPolicyRules }[]>;
+  fileLabels?(
+    workspace: string,
+    fileId: string,
+  ): Promise<{ labelId: string; labelName: string; rules?: LabelPolicyRules }[]>;
   /** Attaches an active organization sensitivity label to a Drive file written by a labelled data node (BP52 section 4.2). */
   attachLabel(
     caller: Caller,
@@ -33,7 +36,10 @@ export interface FileLabelsPort {
 }
 
 /** Drive provides it; Automation consumes it so sensitivity labels follow synced data. */
-export const FILE_LABELS = token<FileLabelsPort>("drive.file-labels", "listing and attaching organization sensitivity labels on files");
+export const FILE_LABELS = token<FileLabelsPort>(
+  "drive.file-labels",
+  "listing and attaching organization sensitivity labels on files",
+);
 
 export interface FileFreshnessPort {
   /** Reads sync freshness metadata for a file if it has been synced by a flow. */
@@ -43,7 +49,10 @@ export interface FileFreshnessPort {
 }
 
 /** Automation provides it for synced spreadsheets and smart tables. */
-export const FILE_FRESHNESS_PORT = token<FileFreshnessPort>("automation.file-freshness", "sync freshness metadata on synced spreadsheets and smart tables");
+export const FILE_FRESHNESS_PORT = token<FileFreshnessPort>(
+  "automation.file-freshness",
+  "sync freshness metadata on synced spreadsheets and smart tables",
+);
 
 export interface DataNodesPort {
   /** Lists published data nodes permitted for the caller (name, description, parameterSchema; never credentials/SQL/address). */
@@ -56,4 +65,7 @@ export interface DataNodesPort {
 }
 
 /** Automation provides it; Copilot consumes it to discover and invoke permitted data nodes. */
-export const DATA_NODES_PORT = token<DataNodesPort>("automation.data-nodes", "permitted data sync nodes for Copilot and Workspace Agent");
+export const DATA_NODES_PORT = token<DataNodesPort>(
+  "automation.data-nodes",
+  "permitted data sync nodes for Copilot and Workspace Agent",
+);

@@ -22,8 +22,9 @@ const NESTING = 256;
 const COMPRESSED = 0x75465a4c;
 const UNCOMPRESSED = 0x414c454d;
 /** [MS-OXRTFCP] 2.1.2.1: the dictionary every compressed stream starts from (207 bytes). */
-const INITIAL = "{\\rtf1\\ansi\\mac\\deff0\\deftab720{\\fonttbl;}{\\f0\\fnil \\froman \\fswiss \\fmodern \\fscript \\fdecor MS Sans SerifSymbolArialTimes New RomanCourier"
-  + "{\\colortbl\\red0\\green0\\blue0\r\n\\par \\pard\\plain\\f0\\fs20\\b\\i\\u\\tab\\tx";
+const INITIAL =
+  "{\\rtf1\\ansi\\mac\\deff0\\deftab720{\\fonttbl;}{\\f0\\fnil \\froman \\fswiss \\fmodern \\fscript \\fdecor MS Sans SerifSymbolArialTimes New RomanCourier" +
+  "{\\colortbl\\red0\\green0\\blue0\r\n\\par \\pard\\plain\\f0\\fs20\\b\\i\\u\\tab\\tx";
 
 const CRC_TABLE = (() => {
   const table = new Uint32Array(256);
@@ -45,9 +46,13 @@ export function rtfCrc(bytes: Uint8Array) {
 export function decompressRtf(stream: Uint8Array, limit = RTF_LIMIT): Uint8Array {
   if (stream.byteLength < 16) throw new RtfError("its body, kept as compressed RTF, is shorter than its header.");
   const view = new DataView(stream.buffer, stream.byteOffset, stream.byteLength);
-  const compressedSize = view.getUint32(0, true), rawSize = view.getUint32(4, true), type = view.getUint32(8, true), crc = view.getUint32(12, true);
+  const compressedSize = view.getUint32(0, true),
+    rawSize = view.getUint32(4, true),
+    type = view.getUint32(8, true),
+    crc = view.getUint32(12, true);
   // COMPSIZE counts what follows it: the rest of the header and the data.
-  if (compressedSize < 12 || compressedSize + 4 > stream.byteLength) throw new RtfError("its body, kept as compressed RTF, says it holds more than it does.");
+  if (compressedSize < 12 || compressedSize + 4 > stream.byteLength)
+    throw new RtfError("its body, kept as compressed RTF, says it holds more than it does.");
   if (rawSize > limit) throw new RtfError("its body, kept as compressed RTF, is larger than the workspace reads.");
   const data = stream.subarray(16, compressedSize + 4);
   if (type === UNCOMPRESSED) {
@@ -55,7 +60,8 @@ export function decompressRtf(stream: Uint8Array, limit = RTF_LIMIT): Uint8Array
     return data.slice(0, rawSize);
   }
   if (type !== COMPRESSED) throw new RtfError("its body is kept in a form of RTF the workspace does not read.");
-  if (rtfCrc(data) !== crc) throw new RtfError("its body, kept as compressed RTF, is damaged: its checksum does not match.");
+  if (rtfCrc(data) !== crc)
+    throw new RtfError("its body, kept as compressed RTF, is damaged: its checksum does not match.");
 
   const dictionary = new Uint8Array(4096);
   for (let index = 0; index < INITIAL.length; index += 1) dictionary[index] = INITIAL.charCodeAt(index);
@@ -71,9 +77,14 @@ export function decompressRtf(stream: Uint8Array, limit = RTF_LIMIT): Uint8Array
   while (at < data.byteLength && size < rawSize) {
     const control = data[at++];
     for (let bit = 0; bit < 8 && at < data.byteLength; bit += 1) {
-      if (!(control & (1 << bit))) { put(data[at++]); continue; }
-      if (at + 1 >= data.byteLength) throw new RtfError("its body, kept as compressed RTF, ends in the middle of a reference.");
-      const high = data[at++], low = data[at++];
+      if (!(control & (1 << bit))) {
+        put(data[at++]);
+        continue;
+      }
+      if (at + 1 >= data.byteLength)
+        throw new RtfError("its body, kept as compressed RTF, ends in the middle of a reference.");
+      const high = data[at++],
+        low = data[at++];
       const offset = (high << 4) | (low >> 4);
       // A reference to where the next byte would be written ends the stream (2.1.3.1.4).
       if (offset === write) return out.slice(0, size);
@@ -88,12 +99,32 @@ export function decompressRtf(stream: Uint8Array, limit = RTF_LIMIT): Uint8Array
 // --- Reading the RTF ([MS-OXRTFEX]; the RTF specification 1.9.1) ------------------------------------------------------
 
 /** The body an RTF gives: the HTML or text it encapsulates, or its own text. */
-export interface RtfBody { kind: "html" | "text"; content: string }
+export interface RtfBody {
+  kind: "html" | "text";
+  content: string;
+}
 
 /** Windows code pages as TextDecoder names them. */
 const NAMED: Record<number, string> = {
-  65001: "utf-8", 1200: "utf-16le", 20127: "us-ascii", 932: "shift_jis", 936: "gbk", 54936: "gb18030", 949: "euc-kr", 950: "big5", 10000: "macintosh",
-  51932: "euc-jp", 50220: "iso-2022-jp", 20866: "koi8-r", 21866: "koi8-u", 28591: "iso-8859-1", 28592: "iso-8859-2", 28595: "iso-8859-5", 28597: "iso-8859-7", 28599: "iso-8859-9", 28605: "iso-8859-15",
+  65001: "utf-8",
+  1200: "utf-16le",
+  20127: "us-ascii",
+  932: "shift_jis",
+  936: "gbk",
+  54936: "gb18030",
+  949: "euc-kr",
+  950: "big5",
+  10000: "macintosh",
+  51932: "euc-jp",
+  50220: "iso-2022-jp",
+  20866: "koi8-r",
+  21866: "koi8-u",
+  28591: "iso-8859-1",
+  28592: "iso-8859-2",
+  28595: "iso-8859-5",
+  28597: "iso-8859-7",
+  28599: "iso-8859-9",
+  28605: "iso-8859-15",
   866: "ibm866",
 };
 const decoders = new Map<string, { decode(bytes: Uint8Array): string }>();
@@ -104,25 +135,96 @@ export function decoderOf(codepage: number | undefined, fallback = "utf-8") {
   if (!found) {
     const page = codepage ?? 65001;
     const label = NAMED[page] ?? (page === 874 || (page >= 1250 && page <= 1258) ? `windows-${page}` : fallback);
-    try { found = new TextDecoder(label); } catch { found = new TextDecoder(fallback); }
+    try {
+      found = new TextDecoder(label);
+    } catch {
+      found = new TextDecoder(fallback);
+    }
     decoders.set(key, found);
   }
   return found;
 }
 /** A font's \fcharset as its Windows code page. */
 const CHARSETS: Record<number, number> = {
-  0: 1252, 2: 1252, 77: 10000, 128: 932, 129: 949, 130: 1361, 134: 936, 136: 950, 161: 1253, 162: 1254, 163: 1258, 177: 1255, 178: 1256, 186: 1257, 204: 1251, 222: 874, 238: 1250, 254: 437, 255: 850,
+  0: 1252,
+  2: 1252,
+  77: 10000,
+  128: 932,
+  129: 949,
+  130: 1361,
+  134: 936,
+  136: 950,
+  161: 1253,
+  162: 1254,
+  163: 1258,
+  177: 1255,
+  178: 1256,
+  186: 1257,
+  204: 1251,
+  222: 874,
+  238: 1250,
+  254: 437,
+  255: 850,
 };
 /** Destinations that draw nothing: their groups are skipped whole. The font table is read for its code pages. */
 const HIDDEN = new Set([
-  "colortbl", "stylesheet", "info", "pict", "object", "header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr", "footerf", "footnote", "listtable", "listoverridetable",
-  "revtbl", "rsidtbl", "xmlnstbl", "themedata", "colorschememapping", "datastore", "latentstyles", "generator", "fldinst", "bkmkstart", "bkmkend", "nonshppict", "shpinst", "filetbl",
-  "pgdsctbl", "private", "userprops", "docvar", "mmathPr", "listtext", "atnid", "atnauthor", "annotation", "template",
+  "colortbl",
+  "stylesheet",
+  "info",
+  "pict",
+  "object",
+  "header",
+  "headerl",
+  "headerr",
+  "headerf",
+  "footer",
+  "footerl",
+  "footerr",
+  "footerf",
+  "footnote",
+  "listtable",
+  "listoverridetable",
+  "revtbl",
+  "rsidtbl",
+  "xmlnstbl",
+  "themedata",
+  "colorschememapping",
+  "datastore",
+  "latentstyles",
+  "generator",
+  "fldinst",
+  "bkmkstart",
+  "bkmkend",
+  "nonshppict",
+  "shpinst",
+  "filetbl",
+  "pgdsctbl",
+  "private",
+  "userprops",
+  "docvar",
+  "mmathPr",
+  "listtext",
+  "atnid",
+  "atnauthor",
+  "annotation",
+  "template",
 ]);
 /** Control words that stand for a character. */
 const SYMBOLS: Record<string, string> = {
-  emdash: "—", endash: "–", emspace: " ", enspace: " ", qmspace: " ", bullet: "•",
-  lquote: "‘", rquote: "’", ldblquote: "“", rdblquote: "”", zwj: "‍", zwnj: "‌", ltrmark: "‎", rtlmark: "‏",
+  emdash: "—",
+  endash: "–",
+  emspace: " ",
+  enspace: " ",
+  qmspace: " ",
+  bullet: "•",
+  lquote: "‘",
+  rquote: "’",
+  ldblquote: "“",
+  rdblquote: "”",
+  zwj: "‍",
+  zwnj: "‌",
+  ltrmark: "‎",
+  rtlmark: "‏",
 };
 
 interface Group {
@@ -186,14 +288,17 @@ export function rtfBody(rtf: Uint8Array, limit = RTF_LIMIT): RtfBody {
   /** Characters still to skip after a \u: the stand-ins for readers without Unicode. */
   let skipping = 0;
   const visible = () => !group.skip && !group.fonts && (!encapsulated || group.tag || !group.suppressed);
-  const pageNow = () => group.tag ? ansi : group.codepage ?? ansi;
-  const text = (value: string) => { if (visible()) emit(value); };
+  const pageNow = () => (group.tag ? ansi : (group.codepage ?? ansi));
+  const text = (value: string) => {
+    if (visible()) emit(value);
+  };
 
   let at = 0;
   const end = rtf.byteLength;
   while (at < end) {
     const byte = rtf[at];
-    if (byte === 0x7b) { // {
+    if (byte === 0x7b) {
+      // {
       if (stack.length >= NESTING) throw new RtfError("its body nests deeper than a message does.");
       stack.push(group);
       group = { ...group, first: true, star: false };
@@ -201,20 +306,30 @@ export function rtfBody(rtf: Uint8Array, limit = RTF_LIMIT): RtfBody {
       at += 1;
       continue;
     }
-    if (byte === 0x7d) { // }
-      if (group.fonts && group.font !== undefined && group.codepage !== undefined) fonts.set(group.font, group.codepage);
+    if (byte === 0x7d) {
+      // }
+      if (group.fonts && group.font !== undefined && group.codepage !== undefined)
+        fonts.set(group.font, group.codepage);
       const inner = group;
       group = stack.pop() ?? group;
       // A font's own group inside the table ends its entry; the table keeps reading the next one.
-      if (inner.fonts && !group.fonts) group.codepage = group.font !== undefined ? fonts.get(group.font) ?? group.codepage : group.codepage;
+      if (inner.fonts && !group.fonts)
+        group.codepage = group.font !== undefined ? (fonts.get(group.font) ?? group.codepage) : group.codepage;
       skipping = 0;
       at += 1;
       continue;
     }
-    if (byte === 0x0d || byte === 0x0a) { at += 1; continue; }
-    if (byte !== 0x5c) { // text
+    if (byte === 0x0d || byte === 0x0a) {
       at += 1;
-      if (skipping > 0) { skipping -= 1; continue; }
+      continue;
+    }
+    if (byte !== 0x5c) {
+      // text
+      at += 1;
+      if (skipping > 0) {
+        skipping -= 1;
+        continue;
+      }
       group.first = false;
       if (visible()) emitByte(byte, pageNow());
       continue;
@@ -222,21 +337,34 @@ export function rtfBody(rtf: Uint8Array, limit = RTF_LIMIT): RtfBody {
     // A control word or symbol.
     const next = rtf[at + 1];
     if (next === undefined) break;
-    if (next === 0x27) { // \'hh
+    if (next === 0x27) {
+      // \'hh
       const hex = Buffer.from(rtf.subarray(at + 2, at + 4)).toString("latin1");
       at += 4;
       if (!/^[0-9a-f]{2}$/i.test(hex)) continue;
-      if (skipping > 0) { skipping -= 1; continue; }
+      if (skipping > 0) {
+        skipping -= 1;
+        continue;
+      }
       group.first = false;
       if (visible()) emitByte(Number.parseInt(hex, 16), pageNow());
       continue;
     }
     if (!((next >= 0x61 && next <= 0x7a) || (next >= 0x41 && next <= 0x5a))) {
       at += 2;
-      if (next === 0x2a) { group.star = true; continue; } // \*
-      if (skipping > 0) { skipping -= 1; continue; }
+      if (next === 0x2a) {
+        group.star = true;
+        continue;
+      } // \*
+      if (skipping > 0) {
+        skipping -= 1;
+        continue;
+      }
       group.first = false;
-      if (next === 0x7b || next === 0x7d || next === 0x5c) { if (visible()) emitByte(next, pageNow()); continue; }
+      if (next === 0x7b || next === 0x7d || next === 0x5c) {
+        if (visible()) emitByte(next, pageNow());
+        continue;
+      }
       if (next === 0x7e) text(" "); // \~
       else if (next === 0x5f) text("‑"); // \_
       else if ((next === 0x0d || next === 0x0a) && !group.tag) text("\r\n"); // a line break after a backslash is \par
@@ -244,7 +372,12 @@ export function rtfBody(rtf: Uint8Array, limit = RTF_LIMIT): RtfBody {
     }
     // \word, an optional signed number, and a space that only ends it.
     let cursor = at + 1;
-    while (cursor < end && cursor - at <= 32 && ((rtf[cursor] >= 0x61 && rtf[cursor] <= 0x7a) || (rtf[cursor] >= 0x41 && rtf[cursor] <= 0x5a))) cursor += 1;
+    while (
+      cursor < end &&
+      cursor - at <= 32 &&
+      ((rtf[cursor] >= 0x61 && rtf[cursor] <= 0x7a) || (rtf[cursor] >= 0x41 && rtf[cursor] <= 0x5a))
+    )
+      cursor += 1;
     const word = Buffer.from(rtf.subarray(at + 1, cursor)).toString("latin1");
     let digits = "";
     if (rtf[cursor] === 0x2d || (rtf[cursor] >= 0x30 && rtf[cursor] <= 0x39)) {
@@ -257,20 +390,31 @@ export function rtfBody(rtf: Uint8Array, limit = RTF_LIMIT): RtfBody {
     at = cursor;
     const parameter = digits && digits !== "-" ? Number.parseInt(digits, 10) : undefined;
 
-    if (word === "bin") { // binary data: skipped as bytes, since it may hold braces
+    if (word === "bin") {
+      // binary data: skipped as bytes, since it may hold braces
       at += Math.max(0, Math.min(parameter ?? 0, end - at));
       continue;
     }
     if (group.first) {
       group.first = false;
-      if (word === "htmltag" && kind === "html") { group.tag = true; continue; }
-      if (word === "fonttbl") { group.fonts = true; continue; }
-      if (group.star || HIDDEN.has(word)) { group.skip = true; continue; }
+      if (word === "htmltag" && kind === "html") {
+        group.tag = true;
+        continue;
+      }
+      if (word === "fonttbl") {
+        group.fonts = true;
+        continue;
+      }
+      if (group.star || HIDDEN.has(word)) {
+        group.skip = true;
+        continue;
+      }
     }
     if (group.skip) continue;
     if (group.fonts) {
       if (word === "f" && parameter !== undefined) group.font = parameter;
-      else if (word === "fcharset" && parameter !== undefined && CHARSETS[parameter]) group.codepage = CHARSETS[parameter];
+      else if (word === "fcharset" && parameter !== undefined && CHARSETS[parameter])
+        group.codepage = CHARSETS[parameter];
       else if (word === "cpg" && parameter !== undefined && parameter > 0) group.codepage = parameter;
       continue;
     }
@@ -280,24 +424,57 @@ export function rtfBody(rtf: Uint8Array, limit = RTF_LIMIT): RtfBody {
       skipping = group.uc;
       continue;
     }
-    if (skipping > 0) { skipping -= 1; continue; }
+    if (skipping > 0) {
+      skipping -= 1;
+      continue;
+    }
     switch (word) {
-      case "ansicpg": if (parameter && parameter > 0) ansi = parameter; break;
-      case "uc": group.uc = Math.max(0, Math.min(parameter ?? 1, 10)); break;
+      case "ansicpg":
+        if (parameter && parameter > 0) ansi = parameter;
+        break;
+      case "uc":
+        group.uc = Math.max(0, Math.min(parameter ?? 1, 10));
+        break;
       // The current font, tracked even where \htmlrtf suppresses the rest ([MS-OXRTFEX] 2.2.1).
-      case "f": if (parameter !== undefined && !group.tag) group.codepage = fonts.get(parameter) ?? group.codepage; break;
-      case "htmlrtf": if (!group.tag) group.suppressed = parameter !== 0; break;
+      case "f":
+        if (parameter !== undefined && !group.tag) group.codepage = fonts.get(parameter) ?? group.codepage;
+        break;
+      case "htmlrtf":
+        if (!group.tag) group.suppressed = parameter !== 0;
+        break;
       // Inside an HTMLTAG group only characters are taken; outside it, breaks and tabs as the specification says.
-      case "par": case "line": if (!group.tag) text("\r\n"); break;
-      case "sect": case "page": case "row": if (!group.tag && !encapsulated) text("\r\n"); break;
-      case "tab": if (!group.tag) text("\t"); break;
-      case "cell": if (!group.tag && !encapsulated) text("\t"); break;
-      default: if (SYMBOLS[word]) text(SYMBOLS[word]);
+      case "par":
+      case "line":
+        if (!group.tag) text("\r\n");
+        break;
+      case "sect":
+      case "page":
+      case "row":
+        if (!group.tag && !encapsulated) text("\r\n");
+        break;
+      case "tab":
+        if (!group.tag) text("\t");
+        break;
+      case "cell":
+        if (!group.tag && !encapsulated) text("\t");
+        break;
+      default:
+        if (SYMBOLS[word]) text(SYMBOLS[word]);
     }
   }
   flush();
   const content = parts.join("");
-  return { kind, content: kind === "html" ? content : content.replace(/\r\n?/g, "\n").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim() };
+  return {
+    kind,
+    content:
+      kind === "html"
+        ? content
+        : content
+            .replace(/\r\n?/g, "\n")
+            .replace(/[ \t]+\n/g, "\n")
+            .replace(/\n{3,}/g, "\n\n")
+            .trim(),
+  };
 }
 
 /** The body of a PidTagRtfCompressed stream: decompressed, then read. */

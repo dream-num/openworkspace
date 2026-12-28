@@ -1,13 +1,11 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type { ResourceRef } from "@open-workspace/core/resource";
-import {
-  extractResourceLinks,
-  matchResourceLink,
-  sanitizeResolvedCard,
-  type ParsedResourceLink,
-  type ResolvedCard,
-  type ResourceLinkDeclaration,
-  type ResourceLinkTarget,
+import { extractResourceLinks, matchResourceLink, sanitizeResolvedCard } from "@open-workspace/core/resource-links";
+import type {
+  ParsedResourceLink,
+  ResolvedCard,
+  ResourceLinkDeclaration,
+  ResourceLinkTarget,
 } from "@open-workspace/core/resource-links";
 import { token } from "./module.ts";
 
@@ -59,7 +57,9 @@ export function createResourceLinks(publicUrl: string): ResourceLinks {
   return {
     register(resolver) {
       if (!resolver.declaration.patterns.length || !resolver.declaration.types.length) {
-        throw new Error(`Resource link declaration for "${resolver.declaration.module}" must list at least one pattern and one type.`);
+        throw new Error(
+          `Resource link declaration for "${resolver.declaration.module}" must list at least one pattern and one type.`,
+        );
       }
       registered.push(resolver);
       declarationsList.push(resolver.declaration);
@@ -79,14 +79,12 @@ export function createResourceLinks(publicUrl: string): ResourceLinks {
     async resolve(context, refs) {
       if (!refs.length) return [];
       const items = refs.map(toResolveItem);
-      const output = new Array<ResolvedCard>(items.length);
+      const output: ResolvedCard[] = [];
       const groups = new Map<ResourceLinkModuleResolver, { index: number; item: ResourceLinkResolveItem }[]>();
 
       for (let i = 0; i < items.length; i++) {
         const item = items[i]!;
-        const ref: ResourceRef = item.ref.workspace
-          ? item.ref
-          : { ...item.ref, workspace: context.workspace };
+        const ref: ResourceRef = item.ref.workspace ? item.ref : { ...item.ref, workspace: context.workspace };
         // Cross-organization references never leave the boundary; return restricted without querying any module.
         if (ref.workspace !== context.workspace) {
           output[i] = sanitizeResolvedCard({
@@ -112,31 +110,36 @@ export function createResourceLinks(publicUrl: string): ResourceLinks {
         groups.set(resolver, bucket);
       }
 
-      await Promise.all([...groups.entries()].map(async ([resolver, entries]) => {
-        let resolved: readonly ResolvedCard[];
-        try {
-          resolved = await resolver.resolve(context, entries.map((e) => e.item));
-        } catch {
-          resolved = [];
-        }
-        for (let k = 0; k < entries.length; k++) {
-          const entry = entries[k]!;
-          const card = resolved[k];
-          output[entry.index] = card
-            ? sanitizeResolvedCard({
-              ...card,
-              ref: entry.item.ref,
-              ...(entry.item.target && !card.target ? { target: entry.item.target } : {}),
-              ...(entry.item.url && !card.url ? { url: entry.item.url } : {}),
-            })
-            : sanitizeResolvedCard({
-              ref: entry.item.ref,
-              ...(entry.item.target ? { target: entry.item.target } : {}),
-              ...(entry.item.url ? { url: entry.item.url } : {}),
-              state: "restricted",
-            });
-        }
-      }));
+      await Promise.all(
+        [...groups.entries()].map(async ([resolver, entries]) => {
+          let resolved: readonly ResolvedCard[];
+          try {
+            resolved = await resolver.resolve(
+              context,
+              entries.map((e) => e.item),
+            );
+          } catch {
+            resolved = [];
+          }
+          for (let k = 0; k < entries.length; k++) {
+            const entry = entries[k]!;
+            const card = resolved[k];
+            output[entry.index] = card
+              ? sanitizeResolvedCard({
+                  ...card,
+                  ref: entry.item.ref,
+                  ...(entry.item.target && !card.target ? { target: entry.item.target } : {}),
+                  ...(entry.item.url && !card.url ? { url: entry.item.url } : {}),
+                })
+              : sanitizeResolvedCard({
+                  ref: entry.item.ref,
+                  ...(entry.item.target ? { target: entry.item.target } : {}),
+                  ...(entry.item.url ? { url: entry.item.url } : {}),
+                  state: "restricted",
+                });
+          }
+        }),
+      );
 
       return output;
     },
@@ -144,4 +147,7 @@ export function createResourceLinks(publicUrl: string): ResourceLinks {
 }
 
 /** Bound by the server host; modules register their resource links and resolvers when starting. */
-export const RESOURCE_LINKS = token<ResourceLinks>("workspace.resource-links", "resource link parser and per-reader card resolver");
+export const RESOURCE_LINKS = token<ResourceLinks>(
+  "workspace.resource-links",
+  "resource link parser and per-reader card resolver",
+);

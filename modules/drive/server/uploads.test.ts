@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { createHash, randomBytes } from "node:crypto";
 import { test } from "node:test";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
-import type { BlobStorage, PendingBlob } from "@open-workspace/server-core/storage";
 import type { Caller } from "@open-workspace/server-core/documents";
-import { fileWriter } from "./projects.ts";
+import type { BlobStorage, PendingBlob } from "@open-workspace/server-core/storage";
+import { memoryBlobStores } from "@open-workspace/server-core/storage/memory";
 import { filesAccess } from "./access.ts";
 import { releasing, sweepBlobs, SWEEP_GRACE, UPLOAD_LIFETIME } from "./blobs.ts";
 import { memoryFiles } from "./memory.ts";
+import { fileWriter } from "./projects.ts";
 import { sweepUploads, uploadsOf } from "./uploads.ts";
 
 /*
@@ -25,7 +25,9 @@ const elsewhere: Caller = { workspace: "other", user: "ada" };
 /** An area that keeps whole parts of `granularity` bytes until the last write, as an S3 store does. */
 function inParts(area: BlobStorage, granularity: number): BlobStorage {
   const wrap = (pending: PendingBlob): PendingBlob => ({
-    get state() { return pending.state; },
+    get state() {
+      return pending.state;
+    },
     async write(bytes, options) {
       const kept: Uint8Array[] = [];
       let complete = false;
@@ -44,7 +46,12 @@ function inParts(area: BlobStorage, granularity: number): BlobStorage {
     commit: (expect) => pending.commit(expect),
     abort: () => pending.abort(),
   });
-  return { ...area, granularity, begin: async (key) => wrap(await area.begin(key)), resume: async (state) => wrap(await area.resume(state)) };
+  return {
+    ...area,
+    granularity,
+    begin: async (key) => wrap(await area.begin(key)),
+    resume: async (state) => wrap(await area.resume(state)),
+  };
 }
 
 async function* breaksOff(bytes: Uint8Array, after: number) {
@@ -53,8 +60,15 @@ async function* breaksOff(bytes: Uint8Array, after: number) {
 }
 
 async function refused(promise: Promise<unknown>) {
-  try { await promise; } catch (error) {
-    if (error instanceof WorkspaceError) return { code: error.code, message: error.message, detail: error.toBody().detail as Record<string, unknown> | undefined };
+  try {
+    await promise;
+  } catch (error) {
+    if (error instanceof WorkspaceError)
+      return {
+        code: error.code,
+        message: error.message,
+        detail: error.toBody().detail as Record<string, unknown> | undefined,
+      };
     throw error;
   }
   assert.fail("it was not refused");
@@ -73,8 +87,22 @@ function setup(granularity = 1, limit = 64 * 1024 * 1024) {
   const events: { type: string; data: Record<string, unknown> }[] = [];
   const settings = { limit };
   const access = filesAccess(repository, undefined);
-  const uploads = uploadsOf({ putNewFile: fileWriter(async () => true), repository, access, blobs, release, largest: async () => settings.limit, announce: async (_caller, type, data) => { events.push({ type, data }); } });
-  const keys = async () => { const found: string[] = []; for await (const object of memory.list()) found.push(object.key); return found; };
+  const uploads = uploadsOf({
+    putNewFile: fileWriter(async () => true),
+    repository,
+    access,
+    blobs,
+    release,
+    largest: async () => settings.limit,
+    announce: async (_caller, type, data) => {
+      events.push({ type, data });
+    },
+  });
+  const keys = async () => {
+    const found: string[] = [];
+    for await (const object of memory.list()) found.push(object.key);
+    return found;
+  };
   const bytesOf = async (id: string) => {
     const stored = await base.content("default", id);
     const chunks: Buffer[] = [];
@@ -84,13 +112,25 @@ function setup(granularity = 1, limit = 64 * 1024 * 1024) {
   return { uploads, repository: base, blobs, memory, events, settings, keys, bytesOf };
 }
 
-for (const [store, granularity] of [["the data directory", 1], ["an object store", 4096]] as const) {
+for (const [store, granularity] of [
+  ["the data directory", 1],
+  ["an object store", 4096],
+] as const) {
   test(`K4 on ${store}: draft bytes can be discarded or committed exactly once`, async () => {
     const { uploads, events, bytesOf } = setup(granularity);
     const bytes = randomBytes(granularity + 23);
     async function stage() {
       const session = await uploads.start(ada, { name: "Draft.pdf", size: bytes.length, sha256: sha256(bytes) });
-      const staged = await uploads.append(ada, session.id, 0, bytes.length, (async function* () { yield bytes; })(), true);
+      const staged = await uploads.append(
+        ada,
+        session.id,
+        0,
+        bytes.length,
+        (async function* () {
+          yield bytes;
+        })(),
+        true,
+      );
       assert.equal(staged.file, undefined);
       assert.equal((await uploads.status(ada, session.id)).offset, bytes.length);
       assert.equal(events.length, 0);
@@ -111,7 +151,12 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
   test(`K4 on ${store}: an upload broken off at half goes on from there`, async () => {
     const { uploads, events, bytesOf, keys } = setup(granularity);
     const bytes = randomBytes(granularity * 6 + 1234);
-    const session = await uploads.start(ada, { name: "Survey.bin", mediaType: "application/octet-stream", size: bytes.length, sha256: sha256(bytes) });
+    const session = await uploads.start(ada, {
+      name: "Survey.bin",
+      mediaType: "application/octet-stream",
+      size: bytes.length,
+      sha256: sha256(bytes),
+    });
     assert.equal(session.offset, 0);
     assert.equal(session.partSize, granularity);
     assert.equal(session.finished, false);
@@ -125,7 +170,9 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
     assert.ok(after.offset > 0);
 
     // The rest, from where the server says it stopped: nothing before it is sent again.
-    const done = await uploads.append(ada, session.id, after.offset, bytes.length - after.offset, [bytes.subarray(after.offset)] as unknown as AsyncIterable<Uint8Array>);
+    const done = await uploads.append(ada, session.id, after.offset, bytes.length - after.offset, [
+      bytes.subarray(after.offset),
+    ] as unknown as AsyncIterable<Uint8Array>);
     assert.equal(done.session.finished, true);
     assert.equal(done.session.offset, bytes.length);
     assert.ok(done.file);
@@ -133,7 +180,10 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
     assert.equal(done.file.size, bytes.length);
     assert.equal(done.file.id, session.fileId);
     assert.deepEqual(await bytesOf(session.fileId), bytes);
-    assert.deepEqual(events.map((event) => event.type), ["files.file.created", "files.file.saved"]);
+    assert.deepEqual(
+      events.map((event) => event.type),
+      ["files.file.created", "files.file.saved"],
+    );
     assert.equal((await keys()).length, 1);
   });
 
@@ -142,16 +192,24 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
     const bytes = randomBytes(granularity * 4 + 10);
     const part = granularity * 2;
     const session = await uploads.start(ada, { name: "Twice.bin", size: bytes.length, sha256: sha256(bytes) });
-    const first = await uploads.append(ada, session.id, 0, part, [bytes.subarray(0, part)] as unknown as AsyncIterable<Uint8Array>);
+    const first = await uploads.append(ada, session.id, 0, part, [
+      bytes.subarray(0, part),
+    ] as unknown as AsyncIterable<Uint8Array>);
     assert.equal(first.session.offset, part);
     // The answer was lost and the part comes again: refused with the offset kept, and nothing is written twice.
-    const again = await refused(uploads.append(ada, session.id, 0, part, [bytes.subarray(0, part)] as unknown as AsyncIterable<Uint8Array>));
+    const again = await refused(
+      uploads.append(ada, session.id, 0, part, [bytes.subarray(0, part)] as unknown as AsyncIterable<Uint8Array>),
+    );
     assert.equal(again.code, "conflict");
     assert.deepEqual(again.detail, { reason: "offset", offset: part });
     assert.equal((await uploads.status(ada, session.id)).offset, part);
     const rest = bytes.subarray(part);
-    const done = await uploads.append(ada, session.id, part, rest.length, [rest] as unknown as AsyncIterable<Uint8Array>);
-    const repeated = await uploads.append(ada, session.id, part, rest.length, [rest] as unknown as AsyncIterable<Uint8Array>);
+    const done = await uploads.append(ada, session.id, part, rest.length, [
+      rest,
+    ] as unknown as AsyncIterable<Uint8Array>);
+    const repeated = await uploads.append(ada, session.id, part, rest.length, [
+      rest,
+    ] as unknown as AsyncIterable<Uint8Array>);
     assert.equal(repeated.file?.id, done.file?.id);
     assert.equal((await repository.list("default", "ada")).length, 1);
     assert.equal(events.filter((event) => event.type === "files.file.created").length, 1);
@@ -161,8 +219,14 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
   test(`K4 on ${store}: a wrong checksum or size is refused, and nothing of it is kept`, async () => {
     const { uploads, repository, keys } = setup(granularity);
     const bytes = randomBytes(granularity * 2 + 5);
-    const session = await uploads.start(ada, { name: "Wrong.bin", size: bytes.length, sha256: sha256(randomBytes(10)) });
-    const wrong = await refused(uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>));
+    const session = await uploads.start(ada, {
+      name: "Wrong.bin",
+      size: bytes.length,
+      sha256: sha256(randomBytes(10)),
+    });
+    const wrong = await refused(
+      uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>),
+    );
     assert.equal(wrong.code, "invalid_input");
     assert.match(wrong.message, /SHA-256/);
     assert.equal((await refused(uploads.status(ada, session.id))).code, "not_found");
@@ -170,14 +234,29 @@ for (const [store, granularity] of [["the data directory", 1], ["an object store
     assert.deepEqual(await keys(), []);
 
     const sized = await uploads.start(ada, { name: "Sized.bin", size: bytes.length, sha256: sha256(bytes) });
-    assert.equal((await refused(uploads.append(ada, sized.id, 0, bytes.length + 1, [bytes] as unknown as AsyncIterable<Uint8Array>))).code, "invalid_input");
+    assert.equal(
+      (
+        await refused(
+          uploads.append(ada, sized.id, 0, bytes.length + 1, [bytes] as unknown as AsyncIterable<Uint8Array>),
+        )
+      ).code,
+      "invalid_input",
+    );
     // A part that says more than it carries ends early, and is not the file.
-    const short = await refused(uploads.append(ada, sized.id, 0, bytes.length, [bytes.subarray(0, granularity)] as unknown as AsyncIterable<Uint8Array>));
+    const short = await refused(
+      uploads.append(ada, sized.id, 0, bytes.length, [
+        bytes.subarray(0, granularity),
+      ] as unknown as AsyncIterable<Uint8Array>),
+    );
     assert.equal(short.code, "invalid_input");
     // What arrived of it is kept, a whole part on an object store.
     assert.equal((await uploads.status(ada, sized.id)).offset, granularity);
     if (granularity > 1) {
-      const odd = await refused(uploads.append(ada, sized.id, 0, granularity + 1, [bytes.subarray(0, granularity + 1)] as unknown as AsyncIterable<Uint8Array>));
+      const odd = await refused(
+        uploads.append(ada, sized.id, 0, granularity + 1, [
+          bytes.subarray(0, granularity + 1),
+        ] as unknown as AsyncIterable<Uint8Array>),
+      );
       assert.match(odd.message, new RegExp(`multiple of ${granularity} bytes`));
     }
   });
@@ -189,7 +268,14 @@ test("K4: only the caller who started an upload finds it, adds to it or gives it
   const session = await uploads.start(ada, { name: "Mine.bin", size: bytes.length, sha256: sha256(bytes) });
   for (const someone of [grace, elsewhere]) {
     assert.equal((await refused(uploads.status(someone, session.id))).code, "not_found");
-    assert.equal((await refused(uploads.append(someone, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>))).code, "not_found");
+    assert.equal(
+      (
+        await refused(
+          uploads.append(someone, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>),
+        )
+      ).code,
+      "not_found",
+    );
     assert.equal((await refused(uploads.cancel(someone, session.id))).code, "not_found");
   }
   assert.equal((await refused(uploads.status(ada, "not-an-upload"))).code, "not_found");
@@ -207,12 +293,24 @@ test("K4: one request writes to an upload at a time", async () => {
   const { uploads, repository } = setup();
   const bytes = randomBytes(100);
   const session = await uploads.start(ada, { name: "Busy.bin", size: bytes.length, sha256: sha256(bytes) });
-  assert.equal(await repository.claimUpload("default", session.id, "another-request", Date.now(), Date.now() + 60_000), true);
-  const busy = await refused(uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>));
+  assert.equal(
+    await repository.claimUpload("default", session.id, "another-request", Date.now(), Date.now() + 60_000),
+    true,
+  );
+  const busy = await refused(
+    uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>),
+  );
   assert.equal(busy.code, "conflict");
   assert.deepEqual(busy.detail, { reason: "locked" });
-  await repository.recordUpload("default", session.id, "another-request", { received: 0, pending: (await repository.upload("default", session.id))!.pending });
-  assert.equal((await uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>)).session.finished, true);
+  await repository.recordUpload("default", session.id, "another-request", {
+    received: 0,
+    pending: (await repository.upload("default", session.id))!.pending,
+  });
+  assert.equal(
+    (await uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>)).session
+      .finished,
+    true,
+  );
 });
 
 test("K4: the largest upload is asked when an upload starts and again before it becomes the file's", async () => {
@@ -223,7 +321,9 @@ test("K4: the largest upload is asked when an upload starts and again before it 
   const session = await uploads.start(ada, { name: "Big.bin", size: bytes.length, sha256: sha256(bytes) });
   await uploads.append(ada, session.id, 0, 400, [bytes.subarray(0, 400)] as unknown as AsyncIterable<Uint8Array>);
   settings.limit = 500;
-  const lowered = await refused(uploads.append(ada, session.id, 400, 400, [bytes.subarray(400)] as unknown as AsyncIterable<Uint8Array>));
+  const lowered = await refused(
+    uploads.append(ada, session.id, 400, 400, [bytes.subarray(400)] as unknown as AsyncIterable<Uint8Array>),
+  );
   assert.equal(lowered.detail?.reason, "too_large");
   assert.equal((await refused(uploads.status(ada, session.id))).code, "not_found");
   assert.deepEqual(await repository.list("default", "ada"), []);
@@ -232,22 +332,58 @@ test("K4: the largest upload is asked when an upload starts and again before it 
 
 test("K4: an upload replaces the bytes of a file its caller may edit, and is refused one they may not", async () => {
   const { uploads, repository, bytesOf, events } = setup();
-  await repository.put("default", "ada", { id: "notes", name: "Notes.txt", kind: "upload", parentId: null, createdAt: 1, modifiedAt: 1, mediaType: "text/plain" });
-  await repository.put("default", "ada", { id: "plans", name: "Plans", kind: "folder", parentId: null, createdAt: 1, modifiedAt: 1 });
+  await repository.put("default", "ada", {
+    id: "notes",
+    name: "Notes.txt",
+    kind: "upload",
+    parentId: null,
+    createdAt: 1,
+    modifiedAt: 1,
+    mediaType: "text/plain",
+  });
+  await repository.put("default", "ada", {
+    id: "plans",
+    name: "Plans",
+    kind: "folder",
+    parentId: null,
+    createdAt: 1,
+    modifiedAt: 1,
+  });
   const bytes = Buffer.from("Second reading of the north field.");
-  assert.equal((await refused(uploads.start(grace, { file: "notes", size: bytes.length, sha256: sha256(bytes) }))).code, "not_found");
-  assert.equal((await refused(uploads.start(ada, { file: "plans", size: 1, sha256: sha256(bytes) }))).code, "invalid_input");
-  assert.equal((await refused(uploads.start(ada, { file: "notes", name: "Other", size: 1, sha256: sha256(bytes) }))).code, "invalid_input");
-  assert.equal((await refused(uploads.start(grace, { name: "In Ada's folder", folder: "plans", size: 1, sha256: sha256(bytes) }))).code, "not_found");
+  assert.equal(
+    (await refused(uploads.start(grace, { file: "notes", size: bytes.length, sha256: sha256(bytes) }))).code,
+    "not_found",
+  );
+  assert.equal(
+    (await refused(uploads.start(ada, { file: "plans", size: 1, sha256: sha256(bytes) }))).code,
+    "invalid_input",
+  );
+  assert.equal(
+    (await refused(uploads.start(ada, { file: "notes", name: "Other", size: 1, sha256: sha256(bytes) }))).code,
+    "invalid_input",
+  );
+  assert.equal(
+    (await refused(uploads.start(grace, { name: "In Ada's folder", folder: "plans", size: 1, sha256: sha256(bytes) })))
+      .code,
+    "not_found",
+  );
   const session = await uploads.start(ada, { file: "notes", size: bytes.length, sha256: sha256(bytes) });
   assert.equal(session.fileId, "notes");
   const done = await uploads.append(ada, session.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>);
   assert.equal(done.file?.size, bytes.length);
   assert.ok(done.file?.savedAt);
   assert.deepEqual(await bytesOf("notes"), bytes);
-  assert.deepEqual(events.map((event) => event.type), ["files.file.saved"]);
+  assert.deepEqual(
+    events.map((event) => event.type),
+    ["files.file.saved"],
+  );
   // A new file in a folder of one's own.
-  const inFolder = await uploads.start(ada, { name: "Inside.txt", folder: "plans", size: bytes.length, sha256: sha256(bytes) });
+  const inFolder = await uploads.start(ada, {
+    name: "Inside.txt",
+    folder: "plans",
+    size: bytes.length,
+    sha256: sha256(bytes),
+  });
   const made = await uploads.append(ada, inFolder.id, 0, bytes.length, [bytes] as unknown as AsyncIterable<Uint8Array>);
   assert.equal(made.file?.parentId, "plans");
 });

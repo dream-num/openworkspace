@@ -1,11 +1,28 @@
 import { randomUUID } from "node:crypto";
-import { namesAgent, personInPerson, type AgentDelegation } from "@open-workspace/core/agent-delegation";
-import { CALL_RESOURCE, callOver, hosts, type CallView, type ParticipantView } from "@open-workspace/core/call";
+import { namesAgent, personInPerson } from "@open-workspace/core/agent-delegation";
+import type { AgentDelegation } from "@open-workspace/core/agent-delegation";
+import { CALL_RESOURCE, callOver, hosts } from "@open-workspace/core/call";
+import type { CallView, ParticipantView } from "@open-workspace/core/call";
 import {
-  AGENDA_DEFAULTS, callAgendaCapabilities, computeTimekeeping, formatClosingSummary, formatDecisionAnnouncement,
-  missingInviteeIds, parseCalendarAgenda, raisedHandQueue,
-  type AgendaActionItem, type AgendaDecision, type AgendaItem, type MeetingAgenda, type MeetingAgendaView,
-  type MissingInvitee, type ParkedItem, type PreviousOpenSummary, type RaisedHandEntry,
+  AGENDA_DEFAULTS,
+  callAgendaCapabilities,
+  computeTimekeeping,
+  formatClosingSummary,
+  formatDecisionAnnouncement,
+  missingInviteeIds,
+  parseCalendarAgenda,
+  raisedHandQueue,
+} from "@open-workspace/core/call-agenda";
+import type {
+  AgendaActionItem,
+  AgendaDecision,
+  AgendaItem,
+  MeetingAgenda,
+  MeetingAgendaView,
+  MissingInvitee,
+  ParkedItem,
+  PreviousOpenSummary,
+  RaisedHandEntry,
 } from "@open-workspace/core/call-agenda";
 import type { ConfigScope } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -13,7 +30,8 @@ import { WorkspaceError } from "@open-workspace/core/errors";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import { isPlainDate } from "@open-workspace/intl/time";
 import { appointmentMark, carryAppointment } from "@open-workspace/server-core/agent-delegations";
-import { readableNow, type Audiences } from "@open-workspace/server-core/audiences";
+import { readableNow } from "@open-workspace/server-core/audiences";
+import type { Audiences } from "@open-workspace/server-core/audiences";
 import type { CallAgendaNotes, CallAgents, CallPromptSource } from "@open-workspace/server-core/call-agents";
 import type { Calls, OriginEvents } from "@open-workspace/server-core/calls";
 import type { Capability, CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -40,19 +58,37 @@ import { MEETING_ORIGIN } from "./service.ts";
 const orgScope = { scopes: ["organization"] as ConfigScope[], version: 1, effect: "live" as const };
 export const meetAgendaSettings: ServerConfigDefinition[] = [
   {
-    ...orgScope, key: "meet.agendaWarningPercent", type: "integer", default: AGENDA_DEFAULTS.warningPercent, minimum: 50, maximum: 95,
+    ...orgScope,
+    key: "meet.agendaWarningPercent",
+    type: "integer",
+    default: AGENDA_DEFAULTS.warningPercent,
+    minimum: 50,
+    maximum: 95,
     label: "Agenda item time warning (%)",
-    description: "Percentage of an agenda item's time budget at which the hosting agent gives a time warning (default 80%).",
+    description:
+      "Percentage of an agenda item's time budget at which the hosting agent gives a time warning (default 80%).",
   },
   {
-    ...orgScope, key: "meet.agendaClosingMinutes", type: "integer", default: AGENDA_DEFAULTS.closingMinutes, minimum: 1, maximum: 30,
+    ...orgScope,
+    key: "meet.agendaClosingMinutes",
+    type: "integer",
+    default: AGENDA_DEFAULTS.closingMinutes,
+    minimum: 1,
+    maximum: 30,
     label: "Minutes before end to begin closing",
-    description: "How many minutes before a meeting's scheduled end the hosting agent moves to closing (default 5 minutes).",
+    description:
+      "How many minutes before a meeting's scheduled end the hosting agent moves to closing (default 5 minutes).",
   },
   {
-    ...orgScope, key: "meet.agendaOffTopicSeconds", type: "integer", default: AGENDA_DEFAULTS.offTopicSeconds, minimum: 30, maximum: 600,
+    ...orgScope,
+    key: "meet.agendaOffTopicSeconds",
+    type: "integer",
+    default: AGENDA_DEFAULTS.offTopicSeconds,
+    minimum: 30,
+    maximum: 600,
     label: "Off-topic duration before parking (s)",
-    description: "Seconds of off-topic discussion before the hosting agent offers to park the point (default 120 seconds).",
+    description:
+      "Seconds of off-topic discussion before the hosting agent offers to park the point (default 120 seconds).",
   },
 ];
 
@@ -65,8 +101,14 @@ export interface MeetAgendaOptions {
   agents?(): CallAgents | undefined;
   audiences?(): Audiences | undefined;
   capabilities?(): Pick<CapabilityRegistry, "execute"> | undefined;
-  inForce(workspace: string, call: string): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
-  followupStatuses?(workspace: string, meeting: string): Promise<Map<string, { todoId: string; status: "pending" | "open" | "done" | "overdue" | "dismissed" }>>;
+  inForce(
+    workspace: string,
+    call: string,
+  ): Promise<{ row: AgentAppointmentRecord; delegation: AgentDelegation; meeting?: MeetingRecord } | undefined>;
+  followupStatuses?(
+    workspace: string,
+    meeting: string,
+  ): Promise<Map<string, { todoId: string; status: "pending" | "open" | "done" | "overdue" | "dismissed" }>>;
   settings(workspace: string): Promise<{ warningPercent: number; closingMinutes: number; offTopicSeconds: number }>;
   log(error: unknown, message: string): void;
   now?: () => number;
@@ -74,7 +116,15 @@ export interface MeetAgendaOptions {
 }
 
 type WhichInput = { call?: string; meeting?: string };
-type UpdateItemInput = { id?: string; title: string; minutes?: number; owner?: string; ownerName?: string; notes?: string; materials?: ResourceRef[] };
+type UpdateItemInput = {
+  id?: string;
+  title: string;
+  minutes?: number;
+  owner?: string;
+  ownerName?: string;
+  notes?: string;
+  materials?: ResourceRef[];
+};
 type UpdateInput = WhichInput & {
   goal?: string;
   items?: UpdateItemInput[];
@@ -116,16 +166,18 @@ function summarizePrevious(
 ): PreviousOpenSummary | undefined {
   if (!previous) return undefined;
   const decisions = previous.items.flatMap((item) => item.decisions.map((d) => d.text));
-  const actions = previous.items.flatMap((item) => item.actions.map((a) => {
-    const live = statuses?.get(a.text.trim().toLowerCase());
-    return {
-      text: a.text,
-      ...(a.owner ? { owner: a.owner } : {}),
-      ...(a.ownerName ? { ownerName: a.ownerName } : {}),
-      ...(a.dueDate ? { dueDate: a.dueDate } : {}),
-      ...(live ? { todoId: live.todoId, status: live.status } : {}),
-    };
-  }));
+  const actions = previous.items.flatMap((item) =>
+    item.actions.map((a) => {
+      const live = statuses?.get(a.text.trim().toLowerCase());
+      return {
+        text: a.text,
+        ...(a.owner ? { owner: a.owner } : {}),
+        ...(a.ownerName ? { ownerName: a.ownerName } : {}),
+        ...(a.dueDate ? { dueDate: a.dueDate } : {}),
+        ...(live ? { todoId: live.todoId, status: live.status } : {}),
+      };
+    }),
+  );
   const parked = previous.parked.map((p) => ({
     text: p.text,
     ...(p.raisedByName ? { raisedByName: p.raisedByName } : {}),
@@ -147,7 +199,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
   function wake(workspace: string, callId: string) {
     const set = waiters.get(keyOf(workspace, callId));
     if (!set) return;
-    for (const resolve of [...set]) resolve();
+    for (const resolve of Array.from(set)) resolve();
   }
 
   const MAX_QUEUED_PROMPTS = 32;
@@ -170,7 +222,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
     return new Map(people.map((person) => [person.id, person.name]));
   }
 
-  async function resolvePlace(context: ExecutionContext, which: WhichInput): Promise<{ meeting: MeetingRecord; call?: CallView }> {
+  async function resolvePlace(
+    context: ExecutionContext,
+    which: WhichInput,
+  ): Promise<{ meeting: MeetingRecord; call?: CallView }> {
     if (!which.call && !which.meeting) {
       throw new WorkspaceError("invalid_input", "Name either a call or a meeting.");
     }
@@ -200,7 +255,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
     const meeting = await repository.meeting(context.workspace, which.meeting!);
     const user = context.actor.id;
     const isAdmin = context.role === "owner" || context.role === "admin";
-    if (!meeting || !(isAdmin || meeting.host === user || meeting.cohosts.includes(user) || meeting.invitees.includes(user))) {
+    if (
+      !meeting ||
+      !(isAdmin || meeting.host === user || meeting.cohosts.includes(user) || meeting.invitees.includes(user))
+    ) {
       throw new WorkspaceError("not_found", "This meeting is unavailable to you.");
     }
     const running = await calls.running(context.workspace, { type: MEETING_ORIGIN, id: meeting.id });
@@ -211,9 +269,17 @@ export function meetAgenda(options: MeetAgendaOptions) {
    * Authorizes agenda mutations: allowed for a meeting host/co-host (person) OR the call's appointed, non-held
    * hosting agent with a matching AX1 appointmentMark. Never allows non-hosts, guests, or unappointed/held agents.
    */
-  async function requireEditor(context: ExecutionContext, meeting: MeetingRecord, call?: CallView): Promise<{ isAgent: boolean; delegation?: AgentDelegation }> {
+  async function requireEditor(
+    context: ExecutionContext,
+    meeting: MeetingRecord,
+    call?: CallView,
+  ): Promise<{ isAgent: boolean; delegation?: AgentDelegation }> {
     if (namesAgent(context)) {
-      if (!call) throw new WorkspaceError("forbidden", "An agent may only manage an agenda inside a live call it is appointed to host.");
+      if (!call)
+        throw new WorkspaceError(
+          "forbidden",
+          "An agent may only manage an agenda inside a live call it is appointed to host.",
+        );
       const current = await options.inForce(context.workspace, call.id);
       if (!current) throw new WorkspaceError("forbidden", "No hosting agent is appointed to this call.");
       const { delegation } = current;
@@ -226,7 +292,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
       }
       const place = await options.agents?.()?.get(context.workspace, call.id, delegation.id);
       if (place?.held) {
-        throw new WorkspaceError("conflict", "A host took over from the agent, so it is held and cannot change the agenda.");
+        throw new WorkspaceError(
+          "conflict",
+          "A host took over from the agent, so it is held and cannot change the agenda.",
+        );
       }
       return { isAgent: true, delegation };
     }
@@ -240,11 +309,21 @@ export function meetAgenda(options: MeetAgendaOptions) {
         return { isAgent: false };
       }
     }
-    throw new WorkspaceError("forbidden", "Only a host, co-host, or the call's appointed hosting agent may change the agenda.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Only a host, co-host, or the call's appointed hosting agent may change the agenda.",
+    );
   }
 
-  async function seedFromCalendar(workspace: string, meeting: MeetingRecord, at?: number): Promise<{ goal?: string; items: AgendaItem[]; meetingEnd?: number } | undefined> {
-    const linked = await options.calendarEvents?.()?.agenda?.(workspace, meeting.host, { type: MEETING_ORIGIN, id: meeting.id }, at ?? meeting.start ?? now()).catch(() => undefined);
+  async function seedFromCalendar(
+    workspace: string,
+    meeting: MeetingRecord,
+    at?: number,
+  ): Promise<{ goal?: string; items: AgendaItem[]; meetingEnd?: number } | undefined> {
+    const linked = await options
+      .calendarEvents?.()
+      ?.agenda?.(workspace, meeting.host, { type: MEETING_ORIGIN, id: meeting.id }, at ?? meeting.start ?? now())
+      .catch(() => undefined);
     if (!linked) return undefined;
     const raw = linked.agenda ?? parseCalendarAgenda(linked.description);
     if (!raw) return undefined;
@@ -254,18 +333,30 @@ export function meetAgenda(options: MeetAgendaOptions) {
       id: randomUUID(),
       title: item.title.trim(),
       minutes: Math.max(1, Math.min(480, Math.round(item.minutes || AGENDA_DEFAULTS.defaultItemMinutes))),
-      ...(item.owner ? { owner: item.owner, ownerName: item.ownerName ?? names.get(item.owner) } : item.ownerName ? { ownerName: item.ownerName } : {}),
+      ...(item.owner
+        ? { owner: item.owner, ownerName: item.ownerName ?? names.get(item.owner) }
+        : item.ownerName
+          ? { ownerName: item.ownerName }
+          : {}),
       ...(item.notes ? { notes: item.notes } : {}),
       ...(item.materials?.length ? { materials: item.materials } : {}),
       status: "upcoming",
       decisions: [],
       actions: [],
     }));
-    return { ...(raw.goal ? { goal: raw.goal } : {}), items, ...(linked.end !== undefined ? { meetingEnd: linked.end } : {}) };
+    return {
+      ...(raw.goal ? { goal: raw.goal } : {}),
+      items,
+      ...(linked.end !== undefined ? { meetingEnd: linked.end } : {}),
+    };
   }
 
   /** Loads the current agenda for `call` or `meeting`, seeding cleanly from planned agenda / Calendar / prior call. */
-  async function loadAgenda(workspace: string, meeting: MeetingRecord, call?: CallView): Promise<{ agenda: MeetingAgenda; scopeKey: string; persisted: boolean }> {
+  async function loadAgenda(
+    workspace: string,
+    meeting: MeetingRecord,
+    call?: CallView,
+  ): Promise<{ agenda: MeetingAgenda; scopeKey: string; persisted: boolean }> {
     const liveStatuses = await options.followupStatuses?.(workspace, meeting.id).catch(() => undefined);
     const refreshPrevious = (agenda: MeetingAgenda): MeetingAgenda => {
       if (!agenda.previousOpen?.actions.length || !liveStatuses?.size) return agenda;
@@ -345,9 +436,15 @@ export function meetAgenda(options: MeetAgendaOptions) {
     return { agenda: seeded, scopeKey: meetingScope(meeting.id), persisted: false };
   }
 
-  async function buildView(workspace: string, meeting: MeetingRecord, agenda: MeetingAgenda, call?: CallView): Promise<MeetingAgendaView> {
+  async function buildView(
+    workspace: string,
+    meeting: MeetingRecord,
+    agenda: MeetingAgenda,
+    call?: CallView,
+  ): Promise<MeetingAgendaView> {
     const cfg = await options.settings(workspace);
-    const participants: ParticipantView[] = call && calls.participants ? await calls.participants(workspace, call.id).catch(() => []) : [];
+    const participants: ParticipantView[] =
+      call && calls.participants ? await calls.participants(workspace, call.id).catch(() => []) : [];
     const hands: RaisedHandEntry[] = call ? raisedHandQueue(participants) : [];
     const missingIds = call ? missingInviteeIds(meeting, participants) : [];
     const missingNames = await resolveNames(workspace, missingIds);
@@ -389,7 +486,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
       await requireEditor(context, meeting, call);
       const { agenda: current, scopeKey } = await loadAgenda(context.workspace, meeting, call);
       if (input.expectedRevision !== undefined && current.revision !== input.expectedRevision) {
-        throw new WorkspaceError("conflict", `The agenda is at revision ${current.revision}. Read it again before updating.`);
+        throw new WorkspaceError(
+          "conflict",
+          `The agenda is at revision ${current.revision}. Read it again before updating.`,
+        );
       }
       const cfg = await options.settings(context.workspace);
       let next: MeetingAgenda = { ...current, items: current.items.map((item) => ({ ...item })) };
@@ -403,7 +503,8 @@ export function meetAgenda(options: MeetAgendaOptions) {
       }
       if (input.goal !== undefined) {
         const trimmed = input.goal.trim();
-        if (trimmed) next.goal = trimmed; else delete next.goal;
+        if (trimmed) next.goal = trimmed;
+        else delete next.goal;
       }
       if (input.autoAdvance !== undefined) next.autoAdvance = input.autoAdvance;
 
@@ -413,14 +514,33 @@ export function meetAgenda(options: MeetAgendaOptions) {
         const names = await resolveNames(context.workspace, ownerIds);
         next.items = input.items.slice(0, AGENDA_DEFAULTS.maxItems).map((item) => {
           const prev = item.id ? byId.get(item.id) : undefined;
-          const minutes = Math.max(1, Math.min(480, Math.round(item.minutes ?? prev?.minutes ?? AGENDA_DEFAULTS.defaultItemMinutes)));
+          const minutes = Math.max(
+            1,
+            Math.min(480, Math.round(item.minutes ?? prev?.minutes ?? AGENDA_DEFAULTS.defaultItemMinutes)),
+          );
           return {
             id: prev?.id ?? item.id ?? randomUUID(),
             title: item.title.trim(),
             minutes,
-            ...(item.owner ? { owner: item.owner, ownerName: item.ownerName ?? names.get(item.owner) ?? prev?.ownerName } : item.ownerName ? { ownerName: item.ownerName } : {}),
-            ...(item.notes !== undefined ? (item.notes.trim() ? { notes: item.notes.trim() } : {}) : prev?.notes ? { notes: prev.notes } : {}),
-            ...(item.materials !== undefined ? (item.materials.length ? { materials: item.materials } : {}) : prev?.materials ? { materials: prev.materials } : {}),
+            ...(item.owner
+              ? { owner: item.owner, ownerName: item.ownerName ?? names.get(item.owner) ?? prev?.ownerName }
+              : item.ownerName
+                ? { ownerName: item.ownerName }
+                : {}),
+            ...(item.notes !== undefined
+              ? item.notes.trim()
+                ? { notes: item.notes.trim() }
+                : {}
+              : prev?.notes
+                ? { notes: prev.notes }
+                : {}),
+            ...(item.materials !== undefined
+              ? item.materials.length
+                ? { materials: item.materials }
+                : {}
+              : prev?.materials
+                ? { materials: prev.materials }
+                : {}),
             status: prev?.status ?? "upcoming",
             ...(prev?.startedAt !== undefined ? { startedAt: prev.startedAt } : {}),
             ...(prev?.endedAt !== undefined ? { endedAt: prev.endedAt } : {}),
@@ -461,11 +581,16 @@ export function meetAgenda(options: MeetAgendaOptions) {
       }
 
       const saved = await saveAgenda(scopeKey, next);
-      await events?.publish(context, "meet.agenda.updated", {
-        meeting: meeting.id,
-        ...(call ? { call: call.id } : {}),
-        revision: saved.revision,
-      }, { subject: call?.id ?? meeting.id });
+      await events?.publish(
+        context,
+        "meet.agenda.updated",
+        {
+          meeting: meeting.id,
+          ...(call ? { call: call.id } : {}),
+          revision: saved.revision,
+        },
+        { subject: call?.id ?? meeting.id },
+      );
       if (call) wake(context.workspace, call.id);
       return buildView(context.workspace, meeting, saved, call);
     },
@@ -488,7 +613,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
       if (action === "closing" || action === "close") {
         if (next.currentItemId) {
           const cur = next.items.find((item) => item.id === next.currentItemId);
-          if (cur && cur.status === "current") { cur.status = "done"; cur.endedAt = at; }
+          if (cur && cur.status === "current") {
+            cur.status = "done";
+            cur.endedAt = at;
+          }
           delete next.currentItemId;
         }
         next.phase = action === "close" ? "closed" : "closing";
@@ -523,19 +651,25 @@ export function meetAgenda(options: MeetAgendaOptions) {
       }
 
       const saved = await saveAgenda(scopeKey, next);
-      await events?.publish(context, "meet.agenda.advanced", {
-        meeting: meeting.id,
-        ...(call ? { call: call.id } : {}),
-        phase: saved.phase,
-        ...(saved.currentItemId ? { itemId: saved.currentItemId } : {}),
-        ...(previousItemId ? { previousItemId } : {}),
-        revision: saved.revision,
-      }, { subject: call?.id ?? meeting.id });
+      await events?.publish(
+        context,
+        "meet.agenda.advanced",
+        {
+          meeting: meeting.id,
+          ...(call ? { call: call.id } : {}),
+          phase: saved.phase,
+          ...(saved.currentItemId ? { itemId: saved.currentItemId } : {}),
+          ...(previousItemId ? { previousItemId } : {}),
+          revision: saved.revision,
+        },
+        { subject: call?.id ?? meeting.id },
+      );
       if (call) wake(context.workspace, call.id);
       const view = await buildView(context.workspace, meeting, saved, call);
-      const closingSummary = saved.phase === "closing" || saved.phase === "closed"
-        ? formatClosingSummary(saved, nextOccurrenceLabel(meeting))
-        : undefined;
+      const closingSummary =
+        saved.phase === "closing" || saved.phase === "closed"
+          ? formatClosingSummary(saved, nextOccurrenceLabel(meeting))
+          : undefined;
       return { ...view, ...(closingSummary ? { closingSummary } : {}) };
     },
   };
@@ -549,14 +683,19 @@ export function meetAgenda(options: MeetAgendaOptions) {
       if (!text) throw new WorkspaceError("invalid_input", "Enter the off-topic point to park.");
       const { agenda: current, scopeKey } = await loadAgenda(context.workspace, meeting, call);
       if (current.parked.length >= AGENDA_DEFAULTS.maxParked) {
-        throw new WorkspaceError("conflict", `At most ${AGENDA_DEFAULTS.maxParked} parked items can be kept on one agenda.`);
+        throw new WorkspaceError(
+          "conflict",
+          `At most ${AGENDA_DEFAULTS.maxParked} parked items can be kept on one agenda.`,
+        );
       }
       let raisedByName = input.raisedByName?.trim();
       if (input.raisedBy && !raisedByName) {
         const names = await resolveNames(context.workspace, [input.raisedBy]);
         raisedByName = names.get(input.raisedBy);
         if (!raisedByName && call && calls.participants) {
-          const found = (await calls.participants(context.workspace, call.id).catch(() => [])).find((p) => p.user.id === input.raisedBy);
+          const found = (await calls.participants(context.workspace, call.id).catch(() => [])).find(
+            (p) => p.user.id === input.raisedBy,
+          );
           raisedByName = found?.user.name;
         }
       }
@@ -575,19 +714,27 @@ export function meetAgenda(options: MeetAgendaOptions) {
       delete next.offTopicSince;
       delete next.offTopicSuggestedAt;
       const saved = await saveAgenda(scopeKey, next);
-      await events?.publish(context, "meet.agenda.parked", {
-        meeting: meeting.id,
-        ...(call ? { call: call.id } : {}),
-        parkedId: parked.id,
-        ...(parked.raisedBy ? { raisedBy: parked.raisedBy } : {}),
-        revision: saved.revision,
-      }, { subject: call?.id ?? meeting.id });
+      await events?.publish(
+        context,
+        "meet.agenda.parked",
+        {
+          meeting: meeting.id,
+          ...(call ? { call: call.id } : {}),
+          parkedId: parked.id,
+          ...(parked.raisedBy ? { raisedBy: parked.raisedBy } : {}),
+          revision: saved.revision,
+        },
+        { subject: call?.id ?? meeting.id },
+      );
       if (call) wake(context.workspace, call.id);
       return { parked, agenda: saved };
     },
   };
 
-  const decideCap: Capability<DecideInput, { kind: "decision" | "action"; entry: AgendaDecision | AgendaActionItem; agenda: MeetingAgenda; announced?: string }> = {
+  const decideCap: Capability<
+    DecideInput,
+    { kind: "decision" | "action"; entry: AgendaDecision | AgendaActionItem; agenda: MeetingAgenda; announced?: string }
+  > = {
     definition: callAgendaCapabilities.decide,
     async run(input, context) {
       const { meeting, call } = await resolvePlace(context, input);
@@ -598,11 +745,20 @@ export function meetAgenda(options: MeetAgendaOptions) {
       const { agenda: current, scopeKey } = await loadAgenda(context.workspace, meeting, call);
       const next: MeetingAgenda = {
         ...current,
-        items: current.items.map((item) => ({ ...item, decisions: item.decisions.map((d) => ({ ...d })), actions: item.actions.map((a) => ({ ...a })) })),
+        items: current.items.map((item) => ({
+          ...item,
+          decisions: item.decisions.map((d) => ({ ...d })),
+          actions: item.actions.map((a) => ({ ...a })),
+        })),
       };
-      const targetId = input.itemId ?? next.currentItemId ?? [...next.items].reverse().find((item) => item.status === "done")?.id ?? next.items[0]?.id;
+      const targetId =
+        input.itemId ??
+        next.currentItemId ??
+        [...next.items].reverse().find((item) => item.status === "done")?.id ??
+        next.items[0]?.id;
       const item = next.items.find((entry) => entry.id === targetId);
-      if (!item) throw new WorkspaceError("not_found", "No agenda item exists to attach this decision or action item to.");
+      if (!item)
+        throw new WorkspaceError("not_found", "No agenda item exists to attach this decision or action item to.");
 
       const at = now();
       let resultEntry: AgendaDecision | AgendaActionItem;
@@ -620,7 +776,8 @@ export function meetAgenda(options: MeetAgendaOptions) {
           }
           if (input.confirmed !== undefined) {
             found.confirmed = input.confirmed;
-            if (input.confirmed) found.confirmedAt = at; else delete found.confirmedAt;
+            if (input.confirmed) found.confirmedAt = at;
+            else delete found.confirmedAt;
           }
           resultEntry = found;
         } else {
@@ -641,7 +798,9 @@ export function meetAgenda(options: MeetAgendaOptions) {
           resultEntry = created;
         }
       } else {
-        const ownerNames = input.owner ? await resolveNames(context.workspace, [input.owner]) : new Map<string, string>();
+        const ownerNames = input.owner
+          ? await resolveNames(context.workspace, [input.owner])
+          : new Map<string, string>();
         if (input.entryId) {
           const found = item.actions.find((a) => a.id === input.entryId);
           if (!found) throw new WorkspaceError("not_found", "That action item does not exist on this agenda item.");
@@ -669,20 +828,28 @@ export function meetAgenda(options: MeetAgendaOptions) {
           }
           if (input.confirmed !== undefined) {
             found.confirmed = input.confirmed;
-            if (input.confirmed) found.confirmedAt = at; else delete found.confirmedAt;
+            if (input.confirmed) found.confirmedAt = at;
+            else delete found.confirmedAt;
           }
           if (input.acceptedInMeeting !== undefined) {
             if (input.acceptedInMeeting && !found.owner) {
-              throw new WorkspaceError("invalid_input", "An action item marked accepted in the meeting must name its owner.");
+              throw new WorkspaceError(
+                "invalid_input",
+                "An action item marked accepted in the meeting must name its owner.",
+              );
             }
-            if (input.acceptedInMeeting) found.acceptedInMeeting = true; else delete found.acceptedInMeeting;
+            if (input.acceptedInMeeting) found.acceptedInMeeting = true;
+            else delete found.acceptedInMeeting;
           }
           resultEntry = found;
         } else {
           const text = input.text?.trim();
           if (!text) throw new WorkspaceError("invalid_input", "Enter the action item text.");
           if (input.acceptedInMeeting && !input.owner) {
-            throw new WorkspaceError("invalid_input", "An action item marked accepted in the meeting must name its owner.");
+            throw new WorkspaceError(
+              "invalid_input",
+              "An action item marked accepted in the meeting must name its owner.",
+            );
           }
           if (item.actions.length >= AGENDA_DEFAULTS.maxActionsPerItem) {
             throw new WorkspaceError("conflict", "Too many action items on this agenda item.");
@@ -707,7 +874,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
       if (input.announce && call && item.materials?.length) {
         const audiences = options.audiences?.();
         if (!audiences) {
-          throw new WorkspaceError("forbidden", "The audience service is unavailable, so sources cannot be checked for everyone in the call.");
+          throw new WorkspaceError(
+            "forbidden",
+            "The audience service is unavailable, so sources cannot be checked for everyone in the call.",
+          );
         }
         const check = await readableNow(
           audiences,
@@ -720,35 +890,45 @@ export function meetAgenda(options: MeetAgendaOptions) {
       }
 
       const saved = await saveAgenda(scopeKey, next);
-      await events?.publish(context, "meet.agenda.decided", {
-        meeting: meeting.id,
-        ...(call ? { call: call.id } : {}),
-        itemId: item.id,
-        kind: input.kind,
-        entryId: resultEntry.id,
-        confirmed: resultEntry.confirmed,
-        revision: saved.revision,
-      }, { subject: call?.id ?? meeting.id });
+      await events?.publish(
+        context,
+        "meet.agenda.decided",
+        {
+          meeting: meeting.id,
+          ...(call ? { call: call.id } : {}),
+          itemId: item.id,
+          kind: input.kind,
+          entryId: resultEntry.id,
+          confirmed: resultEntry.confirmed,
+          revision: saved.revision,
+        },
+        { subject: call?.id ?? meeting.id },
+      );
 
       let announced: string | undefined;
       if (input.announce && call) {
         const cap = options.capabilities?.();
         if (cap) {
-          const spokenText = input.kind === "decision"
-            ? formatDecisionAnnouncement(item.title, { kind: "decision", text: resultEntry.text })
-            : formatDecisionAnnouncement(item.title, {
-              kind: "action",
-              text: resultEntry.text,
-              ownerName: (resultEntry as AgendaActionItem).ownerName,
-              dueDate: (resultEntry as AgendaActionItem).dueDate,
-              corrected,
-            });
-          const res = await cap.execute("meet.agent.say", {
-            call: call.id,
-            text: spokenText,
-            interrupt: true,
-            ...(item.materials?.length ? { sources: item.materials } : {}),
-          }, carryAppointment(context, { ...context, requestId: randomUUID() })) as { utterance?: string };
+          const spokenText =
+            input.kind === "decision"
+              ? formatDecisionAnnouncement(item.title, { kind: "decision", text: resultEntry.text })
+              : formatDecisionAnnouncement(item.title, {
+                  kind: "action",
+                  text: resultEntry.text,
+                  ownerName: (resultEntry as AgendaActionItem).ownerName,
+                  dueDate: (resultEntry as AgendaActionItem).dueDate,
+                  corrected,
+                });
+          const res = (await cap.execute(
+            "meet.agent.say",
+            {
+              call: call.id,
+              text: spokenText,
+              interrupt: true,
+              ...(item.materials?.length ? { sources: item.materials } : {}),
+            },
+            carryAppointment(context, { ...context, requestId: randomUUID() }),
+          )) as { utterance?: string };
           announced = res?.utterance;
         }
       }
@@ -769,17 +949,26 @@ export function meetAgenda(options: MeetAgendaOptions) {
       const called = queue[0];
       const cap = options.capabilities?.();
       if (!cap) throw new WorkspaceError("not_configured", "Capability registry unavailable to lower raised hand.");
-      await cap.execute("rtc.hand.lower", {
-        call: call.id,
-        hands: [{ user: called.user.id, revision: called.handRevision }],
-      }, carryAppointment(context, { ...context, requestId: randomUUID() }));
+      await cap.execute(
+        "rtc.hand.lower",
+        {
+          call: call.id,
+          hands: [{ user: called.user.id, revision: called.handRevision }],
+        },
+        carryAppointment(context, { ...context, requestId: randomUUID() }),
+      );
       const remaining = queue.slice(1).map((entry, index) => ({ ...entry, position: index + 1 }));
-      await events?.publish(context, "meet.hand.called", {
-        call: call.id,
-        participant: called.participant,
-        user: called.user.id,
-        remaining: remaining.length,
-      }, { subject: call.id });
+      await events?.publish(
+        context,
+        "meet.hand.called",
+        {
+          call: call.id,
+          participant: called.participant,
+          user: called.user.id,
+          remaining: remaining.length,
+        },
+        { subject: call.id },
+      );
       wake(context.workspace, call.id);
       return { called, remaining };
     },
@@ -799,7 +988,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
       const current = await options.inForce(context.workspace, call.id);
       if (!current) throw new WorkspaceError("not_found", "No hosting agent is appointed to this call.");
       if (current.delegation.appointedBy !== context.actor.id && meeting.host !== context.actor.id) {
-        throw new WorkspaceError("forbidden", "Only the meeting's host or the person who appointed the agent may instruct it.");
+        throw new WorkspaceError(
+          "forbidden",
+          "Only the meeting's host or the person who appointed the agent may instruct it.",
+        );
       }
       const place = await options.agents?.()?.get(context.workspace, call.id, current.delegation.id);
       if (place?.held) {
@@ -820,7 +1012,12 @@ export function meetAgenda(options: MeetAgendaOptions) {
 
   /* ---- Prompt source registered with CALL_VOICE_SESSIONS (AGH-140 to AGH-147) ---- */
 
-  async function evaluatePrompts(workspace: string, call: CallView, seenHands: Set<string>, openedNotified: { value: boolean }): Promise<QueuedPrompt[]> {
+  async function evaluatePrompts(
+    workspace: string,
+    call: CallView,
+    seenHands: Set<string>,
+    openedNotified: { value: boolean },
+  ): Promise<QueuedPrompt[]> {
     if (call.origin.type !== MEETING_ORIGIN) return [];
     const meeting = await repository.meeting(workspace, call.origin.id);
     if (!meeting) return [];
@@ -837,7 +1034,11 @@ export function meetAgenda(options: MeetAgendaOptions) {
     const next: MeetingAgenda = { ...agenda, items: agenda.items.map((item) => ({ ...item })) };
 
     // 1. Opening prompt (AGH-140, AGH-141, HAT-42) when agenda starts in `planned` phase.
-    if (next.phase === "planned" && !openedNotified.value && (next.items.length > 0 || next.goal || next.previousOpen)) {
+    if (
+      next.phase === "planned" &&
+      !openedNotified.value &&
+      (next.items.length > 0 || next.goal || next.previousOpen)
+    ) {
       openedNotified.value = true;
       if (!persisted) {
         dirty = true;
@@ -847,15 +1048,27 @@ export function meetAgenda(options: MeetAgendaOptions) {
       const missingNames = await resolveNames(workspace, missingIds);
       const missingList = missingIds.map((id) => missingNames.get(id) ?? id);
       const itemsSummary = next.items.length
-        ? next.items.map((item, i) => `${i + 1}. ${item.title} (${item.minutes} min${item.ownerName ? `, owner: ${item.ownerName}` : ""})`).join("; ")
+        ? next.items
+            .map(
+              (item, i) =>
+                `${i + 1}. ${item.title} (${item.minutes} min${item.ownerName ? `, owner: ${item.ownerName}` : ""})`,
+            )
+            .join("; ")
         : "No items set yet — propose a brief agenda from the goal for the host to approve.";
       const prevParts: string[] = [];
-      if (next.previousOpen?.decisions.length) prevParts.push(`Last decisions: ${next.previousOpen.decisions.join("; ")}`);
-      if (next.previousOpen?.actions.length) prevParts.push(`Action items from last time: ${next.previousOpen.actions.map((a) => {
-        const meta = [a.ownerName, a.status ? `status: ${a.status}` : undefined].filter(Boolean).join(", ");
-        return `${a.text}${meta ? ` (${meta})` : ""}`;
-      }).join("; ")}`);
-      if (next.previousOpen?.parked.length) prevParts.push(`Previously parked: ${next.previousOpen.parked.map((p) => p.text).join("; ")}`);
+      if (next.previousOpen?.decisions.length)
+        prevParts.push(`Last decisions: ${next.previousOpen.decisions.join("; ")}`);
+      if (next.previousOpen?.actions.length)
+        prevParts.push(
+          `Action items from last time: ${next.previousOpen.actions
+            .map((a) => {
+              const meta = [a.ownerName, a.status ? `status: ${a.status}` : undefined].filter(Boolean).join(", ");
+              return `${a.text}${meta ? ` (${meta})` : ""}`;
+            })
+            .join("; ")}`,
+        );
+      if (next.previousOpen?.parked.length)
+        prevParts.push(`Previously parked: ${next.previousOpen.parked.map((p) => p.text).join("; ")}`);
       const prompt = [
         `Open the meeting "${meeting.title ?? meeting.code}".`,
         next.goal ? `Goal: ${next.goal}.` : "",
@@ -863,7 +1076,9 @@ export function meetAgenda(options: MeetAgendaOptions) {
         missingList.length ? `Missing invitees: ${missingList.join(", ")}.` : "All invited participants are present.",
         prevParts.length ? `From last time: ${prevParts.join(". ")}.` : "",
         `Greet everyone, confirm you are listening, state the goal, items, allocated times, who is missing, and any open items from last time, then call meet.agenda.advance with action "open" to start the first item.`,
-      ].filter(Boolean).join(" ");
+      ]
+        .filter(Boolean)
+        .join(" ");
       generated.push({ id: `open:${call.id}`, prompt, kind: "agenda", instructs: true });
     }
 
@@ -873,7 +1088,9 @@ export function meetAgenda(options: MeetAgendaOptions) {
       closingMinutes: cfg.closingMinutes,
       ...(meeting.end !== undefined ? { meetingEnd: meeting.end } : {}),
     });
-    const currentItem = next.currentItemId ? next.items.find((item) => item.id === next.currentItemId && item.status === "current") : undefined;
+    const currentItem = next.currentItemId
+      ? next.items.find((item) => item.id === next.currentItemId && item.status === "current")
+      : undefined;
     if (currentItem) {
       if (tk.overrun && currentItem.overrunWarnedAt === undefined) {
         const at = now();
@@ -934,7 +1151,7 @@ export function meetAgenda(options: MeetAgendaOptions) {
     // 4. Raised-hand queue notification in strict order (AGH-144, HAT-44).
     const queue = raisedHandQueue(participants);
     const activeHandKeys = new Set(queue.map((entry) => `${entry.participant}:${entry.raisedAt}`));
-    for (const old of [...seenHands]) {
+    for (const old of Array.from(seenHands)) {
       if (!activeHandKeys.has(old)) seenHands.delete(old);
     }
     const newlyRaised = queue.filter((entry) => !seenHands.has(`${entry.participant}:${entry.raisedAt}`));
@@ -954,7 +1171,13 @@ export function meetAgenda(options: MeetAgendaOptions) {
       await repository.atomically(async (store) => {
         const live = await store.agenda(workspace, scopeKey);
         if (!live) {
-          if (seedIfMissing || itemWarned.size || itemOverrunWarned.size || setClosingWarnedAt !== undefined || setOffTopicSuggestedAt !== undefined) {
+          if (
+            seedIfMissing ||
+            itemWarned.size ||
+            itemOverrunWarned.size ||
+            setClosingWarnedAt !== undefined ||
+            setOffTopicSuggestedAt !== undefined
+          ) {
             await store.putAgenda(scopeKey, { ...next, revision: Math.max(1, next.revision), updatedAt: now() });
           }
           return;
@@ -963,7 +1186,10 @@ export function meetAgenda(options: MeetAgendaOptions) {
         const mergedItems = live.items.map((item) => {
           const warnedAt = itemWarned.get(item.id);
           const overrunWarnedAt = itemOverrunWarned.get(item.id);
-          if ((warnedAt !== undefined && item.warnedAt === undefined) || (overrunWarnedAt !== undefined && item.overrunWarnedAt === undefined)) {
+          if (
+            (warnedAt !== undefined && item.warnedAt === undefined) ||
+            (overrunWarnedAt !== undefined && item.overrunWarnedAt === undefined)
+          ) {
             changed = true;
             return {
               ...item,
@@ -1004,21 +1230,25 @@ export function meetAgenda(options: MeetAgendaOptions) {
       const seenHands = new Set<string>();
       const openedNotified = { value: false };
 
-      const waitNext = () => new Promise<void>((resolve) => {
-        if (signal.aborted) return resolve();
-        let set = waiters.get(key);
-        if (!set) { set = new Set(); waiters.set(key, set); }
-        const onWake = () => {
-          clearTimeout(timer);
-          signal.removeEventListener("abort", onWake);
-          set!.delete(onWake);
-          resolve();
-        };
-        set.add(onWake);
-        const timer = setTimeout(onWake, pollMs);
-        timer.unref?.();
-        signal.addEventListener("abort", onWake, { once: true });
-      });
+      const waitNext = () =>
+        new Promise<void>((resolve) => {
+          if (signal.aborted) return resolve();
+          let set = waiters.get(key);
+          if (!set) {
+            set = new Set();
+            waiters.set(key, set);
+          }
+          const onWake = () => {
+            clearTimeout(timer);
+            signal.removeEventListener("abort", onWake);
+            set!.delete(onWake);
+            resolve();
+          };
+          set.add(onWake);
+          const timer = setTimeout(onWake, pollMs);
+          timer.unref?.();
+          signal.addEventListener("abort", onWake, { once: true });
+        });
 
       try {
         while (!signal.aborted) {

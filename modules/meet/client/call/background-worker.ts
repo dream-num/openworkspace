@@ -13,10 +13,13 @@ async function asset(url: string, cache?: Cache) {
 
 async function start() {
   let cache: Cache | undefined;
-  try { cache = await self.caches.open("ows-meet-segmentation-v1"); }
-  catch { /* Private browsing may deny persistent storage. HTTP caching still works. */ }
+  try {
+    cache = await self.caches.open("ows-meet-segmentation-v1");
+  } catch {
+    /* Private browsing may deny persistent storage. HTTP caching still works. */
+  }
   const [savedRuntime, savedWeights] = await Promise.all(
-    [binary, model].map(url => cache?.match(url).catch(() => undefined)),
+    [binary, model].map((url) => cache?.match(url).catch(() => undefined)),
   );
   const cached = savedRuntime && savedWeights;
   self.postMessage(cached ? "cached" : "fetching");
@@ -27,31 +30,43 @@ async function start() {
   if (!cached) self.postMessage("initializing");
   const wasmBinaryPath = URL.createObjectURL(new Blob([await runtime.arrayBuffer()], { type: "application/wasm" }));
   try {
-    return await ImageSegmenter.createFromOptions({ wasmLoaderPath: loader, wasmBinaryPath }, {
-      baseOptions: { modelAssetBuffer: new Uint8Array(await weights.arrayBuffer()), delegate: "CPU" },
-      runningMode: "VIDEO", outputConfidenceMasks: true, outputCategoryMask: false,
-    });
+    return await ImageSegmenter.createFromOptions(
+      { wasmLoaderPath: loader, wasmBinaryPath },
+      {
+        baseOptions: { modelAssetBuffer: new Uint8Array(await weights.arrayBuffer()), delegate: "CPU" },
+        runningMode: "VIDEO",
+        outputConfidenceMasks: true,
+        outputCategoryMask: false,
+      },
+    );
   } catch (error) {
     // Do not keep serving a corrupt download when the user retries.
     if (cache) await Promise.allSettled([cache.delete(binary), cache.delete(model)]);
     throw error;
-  } finally { URL.revokeObjectURL(wasmBinaryPath); }
+  } finally {
+    URL.revokeObjectURL(wasmBinaryPath);
+  }
 }
 
-void start().then(segmenter => {
-  self.onmessage = ({ data }: MessageEvent<ImageBitmap>) => {
-    try {
-      segmenter.segmentForVideo(data, performance.now(), result => {
-        const mask = result.confidenceMasks?.[0];
-        if (!mask) throw Error("Missing foreground mask");
-        const values = mask.getAsFloat32Array();
-        // A narrow feather around the person keeps weak detections in the background.
-        const pixels = new Uint8ClampedArray(values.length * 4);
-        for (let i = 0; i < values.length; i++) pixels[4 * i + 3] = (values[i] - 0.45) * 850;
-        self.postMessage(new ImageData(pixels, mask.width, mask.height), { transfer: [pixels.buffer] });
-      });
-    } catch { self.postMessage("failed"); }
-    finally { data.close(); }
-  };
-  self.postMessage("ready");
-}).catch(() => self.postMessage("failed"));
+void start()
+  .then((segmenter) => {
+    self.onmessage = ({ data }: MessageEvent<ImageBitmap>) => {
+      try {
+        segmenter.segmentForVideo(data, performance.now(), (result) => {
+          const mask = result.confidenceMasks?.[0];
+          if (!mask) throw Error("Missing foreground mask");
+          const values = mask.getAsFloat32Array();
+          // A narrow feather around the person keeps weak detections in the background.
+          const pixels = new Uint8ClampedArray(values.length * 4);
+          for (let i = 0; i < values.length; i++) pixels[4 * i + 3] = (values[i] - 0.45) * 850;
+          self.postMessage(new ImageData(pixels, mask.width, mask.height), { transfer: [pixels.buffer] });
+        });
+      } catch {
+        self.postMessage("failed");
+      } finally {
+        data.close();
+      }
+    };
+    self.postMessage("ready");
+  })
+  .catch(() => self.postMessage("failed"));

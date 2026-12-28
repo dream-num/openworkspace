@@ -20,24 +20,59 @@ const table = `
     PRIMARY KEY (workspace_id, locale, version)
   );
 `;
-export const languagePackMigration: Migration = { id: 201, name: "the organizations' published language packs", sqlite: table, postgres: table };
+export const languagePackMigration: Migration = {
+  id: 201,
+  name: "the organizations' published language packs",
+  sqlite: table,
+  postgres: table,
+};
 export const languagePackTables = ["language_packs"] as const;
 
 export interface LanguagePackRow {
-  locale: string; version: number | string; kind: string; hash: string; entries?: string; entry_count: number | string; reviewed_count: number | string;
-  glossary: string | null; restores: number | string | null; published_by: string; published_at: string;
+  locale: string;
+  version: number | string;
+  kind: string;
+  hash: string;
+  entries?: string;
+  entry_count: number | string;
+  reviewed_count: number | string;
+  glossary: string | null;
+  restores: number | string | null;
+  published_by: string;
+  published_at: string;
 }
-export const versionColumns = "locale, version, kind, hash, entry_count, reviewed_count, glossary, restores, published_by, published_at";
+export const versionColumns =
+  "locale, version, kind, hash, entry_count, reviewed_count, glossary, restores, published_by, published_at";
 export function versionOf(row: LanguagePackRow): LanguagePackVersion {
   return {
-    locale: row.locale, version: Number(row.version), kind: row.kind as LanguagePackVersion["kind"], hash: row.hash,
-    entries: Number(row.entry_count), reviewed: Number(row.reviewed_count), ...(row.glossary ? { glossary: row.glossary } : {}),
-    ...(row.restores !== null ? { restores: Number(row.restores) } : {}), publishedBy: row.published_by, publishedAt: row.published_at,
+    locale: row.locale,
+    version: Number(row.version),
+    kind: row.kind as LanguagePackVersion["kind"],
+    hash: row.hash,
+    entries: Number(row.entry_count),
+    reviewed: Number(row.reviewed_count),
+    ...(row.glossary ? { glossary: row.glossary } : {}),
+    ...(row.restores !== null ? { restores: Number(row.restores) } : {}),
+    publishedBy: row.published_by,
+    publishedAt: row.published_at,
   };
 }
-export const packOf = (row: LanguagePackRow): StoredPack => ({ version: versionOf(row), entries: JSON.parse(row.entries ?? "{}") });
+export const packOf = (row: LanguagePackRow): StoredPack => ({
+  version: versionOf(row),
+  entries: JSON.parse(row.entries ?? "{}"),
+});
 export const packColumns = `workspace_id, ${versionColumns}, entries`;
 export const packValues = (workspace: string, { version: pack, entries }: StoredPack) => [
-  workspace, pack.locale, pack.version, pack.kind, pack.hash, pack.entries, pack.reviewed, pack.glossary ?? null, pack.restores ?? null,
-  pack.publishedBy, pack.publishedAt, JSON.stringify(entries),
+  workspace,
+  pack.locale,
+  pack.version,
+  pack.kind,
+  pack.hash,
+  pack.entries,
+  pack.reviewed,
+  pack.glossary ?? null,
+  pack.restores ?? null,
+  pack.publishedBy,
+  pack.publishedAt,
+  JSON.stringify(entries),
 ];

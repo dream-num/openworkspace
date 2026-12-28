@@ -17,7 +17,12 @@ const KEY_MARK = "ow-browser-key";
 const needsProof = (method: string, url: string) => {
   try {
     const address = new URL(url, window.location.origin);
-    return address.origin === window.location.origin && PROVED.some((pattern) => pattern.test(address.pathname)) && Boolean(localStorage.getItem(KEY_MARK)) && Boolean(method);
+    return (
+      address.origin === window.location.origin &&
+      PROVED.some((pattern) => pattern.test(address.pathname)) &&
+      Boolean(localStorage.getItem(KEY_MARK)) &&
+      Boolean(method)
+    );
   } catch {
     return false;
   }
@@ -50,7 +55,12 @@ export function installProofs() {
   const open = XMLHttpRequest.prototype.open;
   const send = XMLHttpRequest.prototype.send;
   const target = new WeakMap<XMLHttpRequest, { method: string; url: string }>();
-  XMLHttpRequest.prototype.open = function (this: XMLHttpRequest, method: string, url: string | URL, ...rest: unknown[]) {
+  XMLHttpRequest.prototype.open = function (
+    this: XMLHttpRequest,
+    method: string,
+    url: string | URL,
+    ...rest: unknown[]
+  ) {
     target.set(this, { method: method.toUpperCase(), url: String(url) });
     return (open as (...values: unknown[]) => void).call(this, method, url, ...rest);
   } as typeof XMLHttpRequest.prototype.open;

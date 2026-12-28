@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Wniosek ogólny",
-    "description": "Opisz propozycję i dołącz dokumenty potwierdzające.",
+    name: "Wniosek ogólny",
+    description: "Opisz propozycję i dołącz dokumenty potwierdzające.",
     "field.reason": "Propozycja",
-    "node.manager": "Weryfikacja przełożonego"
+    "node.manager": "Weryfikacja przełożonego",
   },
   "simple-leave": {
-    "name": "Wolne",
-    "description": "Wybierz daty i ustal zastępstwo na czas nieobecności.",
+    name: "Wolne",
+    description: "Wybierz daty i ustal zastępstwo na czas nieobecności.",
     "field.startDate": "Data rozpoczęcia",
     "field.endDate": "Data zakończenia",
     "field.reason": "Notatki do przekazania zadań",
-    "node.manager": "Weryfikacja przełożonego"
+    "node.manager": "Weryfikacja przełożonego",
   },
   "simple-expenses": {
-    "name": "Zwrot kosztów",
-    "description": "Podaj łączną kwotę i dołącz rachunki.",
+    name: "Zwrot kosztów",
+    description: "Podaj łączną kwotę i dołącz rachunki.",
     "field.reason": "Szczegóły",
     "field.amount": "Kwota",
     "field.currency": "Waluta",
-    "node.manager": "Weryfikacja przełożonego"
+    "node.manager": "Weryfikacja przełożonego",
   },
   "simple-purchase": {
-    "name": "Zakup",
-    "description": "Opisz, czego potrzebujesz, i podaj szacunkowy koszt.",
+    name: "Zakup",
+    description: "Opisz, czego potrzebujesz, i podaj szacunkowy koszt.",
     "field.reason": "Szczegóły zakupu",
     "field.amount": "Kwota",
     "field.currency": "Waluta",
-    "node.manager": "Weryfikacja przełożonego"
+    "node.manager": "Weryfikacja przełożonego",
   },
   "expense-claim": {
-    "name": "Wniosek o zwrot kosztów",
-    "description": "Wyszczególnij koszty służbowe do zwrotu. Serwer obliczy sumę. Po sprawdzeniu przez przełożonego wnioski powyżej 10 000 trafiają do kierownika działu.",
+    name: "Wniosek o zwrot kosztów",
+    description:
+      "Wyszczególnij koszty służbowe do zwrotu. Serwer obliczy sumę. Po sprawdzeniu przez przełożonego wnioski powyżej 10 000 trafiają do kierownika działu.",
     "field.title": "Tytuł wydatku",
     "field.title.placeholder": "Zwrot kosztów podróży do klientów w IV kwartale",
     "field.currency": "Waluta",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Przekazanie wysokich kwot do działu finansów",
     "branch.over-10000": "Suma powyżej 10 000",
     "node.step-finance-head": "Zatwierdzenie przez kierownika działu (powyżej 10 000)",
-    "node.step-finance-head.legacy": "Zatwierdzenie przez dział finansów (powyżej 10 000)"
+    "node.step-finance-head.legacy": "Zatwierdzenie przez dział finansów (powyżej 10 000)",
   },
   "leave-request": {
-    "name": "Wniosek o urlop",
-    "description": "Złóż wniosek o urlop roczny, chorobowy, osobisty lub rodzicielski. Powyżej 5 dni wniosek trafia do kierownika działu.",
+    name: "Wniosek o urlop",
+    description:
+      "Złóż wniosek o urlop roczny, chorobowy, osobisty lub rodzicielski. Powyżej 5 dni wniosek trafia do kierownika działu.",
     "field.leaveType": "Rodzaj urlopu",
     "field.leaveType.option.0": "Wypoczynkowy",
     "field.leaveType.option.1": "Chorobowy",
@@ -67,11 +69,12 @@ export default {
     "node.step-manager": "Zatwierdzenie przez bezpośredniego przełożonego",
     "node.branch-long-leave": "Przekazanie długiego urlopu wyżej",
     "branch.over-5-days": "Ponad 5 dni",
-    "node.step-dept-head": "Zatwierdzenie przez kierownika działu"
+    "node.step-dept-head": "Zatwierdzenie przez kierownika działu",
   },
   "business-trip": {
-    "name": "Podróż służbowa",
-    "description": "Uzyskaj wstępną zgodę na plan podróży i szacowany budżet. Powyżej 5000 potrzebna jest zgoda kierownika działu.",
+    name: "Podróż służbowa",
+    description:
+      "Uzyskaj wstępną zgodę na plan podróży i szacowany budżet. Powyżej 5000 potrzebna jest zgoda kierownika działu.",
     "field.destination": "Cel podróży",
     "field.startDate": "Data wyjazdu",
     "field.endDate": "Data powrotu",
@@ -81,11 +84,12 @@ export default {
     "node.step-manager": "Zatwierdzenie przez bezpośredniego przełożonego",
     "node.branch-trip-cost": "Wysoki budżet podróży",
     "branch.over-5000": "Szacunkowy koszt powyżej 5000",
-    "node.step-dept-head": "Zatwierdzenie przez kierownika działu"
+    "node.step-dept-head": "Zatwierdzenie przez kierownika działu",
   },
   "purchase-request": {
-    "name": "Wniosek o zakup",
-    "description": "Kupuj towary lub oprogramowanie z cenami za pozycję i przekazywaniem do kolejnych przełożonych według limitów delegowania uprawnień (DoA).",
+    name: "Wniosek o zakup",
+    description:
+      "Kupuj towary lub oprogramowanie z cenami za pozycję i przekazywaniem do kolejnych przełożonych według limitów delegowania uprawnień (DoA).",
     "field.vendor": "Nazwa dostawcy",
     "field.category": "Kategoria zakupu",
     "field.category.option.0": "Oprogramowanie",
@@ -100,11 +104,11 @@ export default {
     "field.items.column.subtotal": "Suma częściowa",
     "field.totalAmount": "Łączna kwota zakupu",
     "field.justification": "Uzasadnienie biznesowe",
-    "node.step-doa-chain": "Ścieżka zatwierdzania DoA (do wystarczających uprawnień)"
+    "node.step-doa-chain": "Ścieżka zatwierdzania DoA (do wystarczających uprawnień)",
   },
   "contract-review": {
-    "name": "Weryfikacja umowy",
-    "description": "Przed podpisaniem umowa trafia do bezpośredniego przełożonego, a następnie do kierownika działu.",
+    name: "Weryfikacja umowy",
+    description: "Przed podpisaniem umowa trafia do bezpośredniego przełożonego, a następnie do kierownika działu.",
     "field.counterparty": "Kontrahent",
     "field.contractType": "Typ umowy",
     "field.contractType.option.0": "MSA",
@@ -117,11 +121,12 @@ export default {
     "field.effectiveDate": "Data wejścia w życie",
     "field.summary": "Główne warunki i podsumowanie ryzyka",
     "node.step-manager": "Weryfikacja przez bezpośredniego przełożonego",
-    "node.step-dept-head": "Weryfikacja przez kierownika działu"
+    "node.step-dept-head": "Weryfikacja przez kierownika działu",
   },
   "engagement-signoff-discount": {
-    "name": "Zatwierdzenie zlecenia i rabatu",
-    "description": "Przed wysłaniem klientowi zatwierdź nowe zakresy prac, zobowiązania ze stałą opłatą i niestandardowe rabaty od cen katalogowych.",
+    name: "Zatwierdzenie zlecenia i rabatu",
+    description:
+      "Przed wysłaniem klientowi zatwierdź nowe zakresy prac, zobowiązania ze stałą opłatą i niestandardowe rabaty od cen katalogowych.",
     "field.clientName": "Nazwa klienta",
     "field.engagementTitle": "Tytuł zlecenia",
     "field.feeStructure": "Model rozliczeń",
@@ -139,11 +144,12 @@ export default {
     "node.step-practice-lead": "Weryfikacja przez lidera obszaru",
     "node.branch-partner-signoff": "Do partnera, gdy rabat > 15% lub kwota > 50 000",
     "branch.partner-required": "Rabat > 15% lub kwota > 50 000",
-    "node.step-partner": "Zatwierdzenie przez partnera projektu"
+    "node.step-partner": "Zatwierdzenie przez partnera projektu",
   },
   "campaign-budget-release": {
-    "name": "Zatwierdzenie budżetu kampanii i publikacji zewnętrznej",
-    "description": "Przed publikacją zatwierdź budżety płatnych kampanii, kreacje oraz komunikaty prasowe i wpisy społecznościowe.",
+    name: "Zatwierdzenie budżetu kampanii i publikacji zewnętrznej",
+    description:
+      "Przed publikacją zatwierdź budżety płatnych kampanii, kreacje oraz komunikaty prasowe i wpisy społecznościowe.",
     "field.campaignName": "Tytuł kampanii lub publikacji",
     "field.channel": "Główny kanał",
     "field.channel.option.0": "Płatne wyszukiwanie / media społecznościowe",
@@ -161,11 +167,12 @@ export default {
     "node.step-campaign-lead": "Weryfikacja przez lidera kampanii",
     "node.branch-brand-director": "Zgoda dyrektora marki przy wydatkach > 10 000 lub publikacji komunikatu czy logo",
     "branch.director-signoff": "Budżet > 10 000 lub komunikat zewnętrzny",
-    "node.step-brand-director": "Zgoda dyrektora marki"
+    "node.step-brand-director": "Zgoda dyrektora marki",
   },
   "carrier-emergency-freight": {
-    "name": "Zatwierdzenie nowych przewoźników i pilnego transportu",
-    "description": "Zatwierdź nowych przewoźników lub pilny transport lotniczy albo dedykowaną ciężarówką ponad budżet trasy.",
+    name: "Zatwierdzenie nowych przewoźników i pilnego transportu",
+    description:
+      "Zatwierdź nowych przewoźników lub pilny transport lotniczy albo dedykowaną ciężarówką ponad budżet trasy.",
     "field.requestType": "Typ wniosku",
     "field.requestType.option.0": "Rejestracja przewoźnika",
     "field.requestType.option.1": "Pilny fracht lotniczy",
@@ -180,11 +187,12 @@ export default {
     "node.step-wh-supervisor": "Weryfikacja przez kierownika magazynu lub wysyłki",
     "node.branch-sc-director": "Zgoda dyrektora łańcucha dostaw powyżej 5000 lub dla nowego przewoźnika",
     "branch.director-required": "Koszt > 5000 lub nowy przewoźnik",
-    "node.step-sc-director": "Zgoda dyrektora łańcucha dostaw"
+    "node.step-sc-director": "Zgoda dyrektora łańcucha dostaw",
   },
   "variation-order-payment-cert": {
-    "name": "Zlecenie zmiany i świadectwo płatności za postęp prac",
-    "description": "Po weryfikacji kosztorysanta zatwierdź zmiany budowlane i przejściowe świadectwa płatności dla podwykonawców.",
+    name: "Zlecenie zmiany i świadectwo płatności za postęp prac",
+    description:
+      "Po weryfikacji kosztorysanta zatwierdź zmiany budowlane i przejściowe świadectwa płatności dla podwykonawców.",
     "field.projectCode": "Kod projektu / WBS",
     "field.certificateType": "Typ świadectwa",
     "field.certificateType.option.0": "Zlecenie zmiany (VO)",
@@ -198,11 +206,12 @@ export default {
     "node.step-qs-review": "Weryfikacja przez głównego kosztorysanta lub kierownika budowy",
     "node.branch-project-director": "Zgoda dyrektora projektu powyżej 25 000 lub przy opóźnieniu",
     "branch.director-approval": "Kwota > 25 000 lub opóźnienie > 0 dni",
-    "node.step-project-director": "Zgoda dyrektora projektu"
+    "node.step-project-director": "Zgoda dyrektora projektu",
   },
   "medical-supply-requisition": {
-    "name": "Zapotrzebowanie na materiały medyczne",
-    "description": "Zamów materiały kliniczne, szczepionki lub odczynniki diagnostyczne z kierowaniem według wymogów chłodniczych i pilności.",
+    name: "Zapotrzebowanie na materiały medyczne",
+    description:
+      "Zamów materiały kliniczne, szczepionki lub odczynniki diagnostyczne z kierowaniem według wymogów chłodniczych i pilności.",
     "field.clinicUnit": "Jednostka kliniczna",
     "field.clinicUnit.option.0": "Podstawowa opieka zdrowotna",
     "field.clinicUnit.option.1": "Pielęgniarstwo i zabiegi",
@@ -221,11 +230,12 @@ export default {
     "node.step-ops-manager": "Weryfikacja przez administrację kliniki lub aptekę",
     "node.branch-medical-director": "Zgoda dyrektora medycznego powyżej 3000 lub w nagłym przypadku",
     "branch.director-signoff": "Suma > 3000 lub nagły przypadek",
-    "node.step-medical-director": "Zgoda dyrektora medycznego"
+    "node.step-medical-director": "Zgoda dyrektora medycznego",
   },
   "clinical-incident-review": {
-    "name": "Przegląd incydentu klinicznego",
-    "description": "Zapisz pozbawione danych identyfikujących incydenty kliniczne lub zdarzenia niedoszłe i skieruj je do dyrektora medycznego oraz działu jakości.",
+    name: "Przegląd incydentu klinicznego",
+    description:
+      "Zapisz pozbawione danych identyfikujących incydenty kliniczne lub zdarzenia niedoszłe i skieruj je do dyrektora medycznego oraz działu jakości.",
     "field.incidentDate": "Data incydentu",
     "field.severity": "Poziom dotkliwości",
     "field.severity.option.0": "Zdarzenie niedoszłe",
@@ -233,16 +243,18 @@ export default {
     "field.severity.option.2": "Umiarkowany",
     "field.severity.option.3": "Krytyczny / alarmowy",
     "field.departmentUnit": "Obszar kliniczny",
-    "field.patientPrivacyCheck": "Czy potwierdzono brak identyfikowalnych chronionych danych zdrowotnych (PHI) w formularzu?",
+    "field.patientPrivacyCheck":
+      "Czy potwierdzono brak identyfikowalnych chronionych danych zdrowotnych (PHI) w formularzu?",
     "field.patientPrivacyCheck.option.0": "Tak, usunięto dane identyfikujące",
     "field.summary": "Zanonimizowany opis i działania natychmiastowe",
     "field.preventiveAction": "Proponowana zmiana zapobiegawcza",
     "node.step-nurse-ops": "Weryfikacja przez kierownika jednostki",
-    "node.step-med-director": "Zamknięcie przez dyrektora medycznego i dział jakości"
+    "node.step-med-director": "Zamknięcie przez dyrektora medycznego i dział jakości",
   },
   "course-launch-approval": {
-    "name": "Zatwierdzenie nowego kursu",
-    "description": "Przed otwarciem zapisów sprawdź i zatwierdź program nowego kursu, kadrę i docelową liczbę uczestników.",
+    name: "Zatwierdzenie nowego kursu",
+    description:
+      "Przed otwarciem zapisów sprawdź i zatwierdź program nowego kursu, kadrę i docelową liczbę uczestników.",
     "field.courseTitle": "Tytuł kursu",
     "field.modality": "Forma zajęć",
     "field.modality.option.0": "Stacjonarnie",
@@ -254,11 +266,11 @@ export default {
     "field.instructorLead": "Główny wykładowca",
     "field.syllabusSummary": "Efekty nauki, czas trwania i opis oceniania",
     "node.step-faculty-lead": "Weryfikacja przez kierownika programu",
-    "node.step-academic-dean": "Zgoda dziekana ds. dydaktycznych"
+    "node.step-academic-dean": "Zgoda dziekana ds. dydaktycznych",
   },
   "scholarship-refund-approval": {
-    "name": "Zatwierdzenie stypendiów i zwrotów",
-    "description": "Zatwierdź stypendia naukowe lub socjalne i zwroty czesnego zgodnie z harmonogramem uczelni.",
+    name: "Zatwierdzenie stypendiów i zwrotów",
+    description: "Zatwierdź stypendia naukowe lub socjalne i zwroty czesnego zgodnie z harmonogramem uczelni.",
     "field.requestKind": "Typ wniosku",
     "field.requestKind.option.0": "Stypendium naukowe",
     "field.requestKind.option.1": "Pomoc socjalna",
@@ -274,6 +286,6 @@ export default {
     "node.step-coordinator": "Weryfikacja przez koordynatora programu lub dział rekrutacji",
     "node.branch-admissions-dean": "Przekaż wyżej powyżej 1000 lub w razie wyjątku",
     "branch.escalate-high": "Kwota > 1000 lub wyjątek",
-    "node.step-dean-admissions": "Zgoda kierownika rekrutacji lub dziekana"
-  }
+    "node.step-dean-admissions": "Zgoda kierownika rekrutacji lub dziekana",
+  },
 };

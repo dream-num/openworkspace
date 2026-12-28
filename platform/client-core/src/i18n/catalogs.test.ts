@@ -2,13 +2,33 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { grantActs } from "@open-workspace/core/grant";
 import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
-import { interfaceLanguages, type LocaleTag } from "@open-workspace/core/localization";
-import { computeDocumentFacts, computeRequestFacts, documentCount, requestFact } from "@open-workspace/core/pending-changes";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { LocaleTag } from "@open-workspace/core/localization";
+import {
+  computeDocumentFacts,
+  computeRequestFacts,
+  documentCount,
+  requestFact,
+} from "@open-workspace/core/pending-changes";
 import { deriveContext } from "@open-workspace/intl/context";
 import { formatInputNumber, formatters } from "@open-workspace/intl/format";
-import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime, nounParams } from "@open-workspace/intl/messages";
+import {
+  argumentsOf,
+  compareCatalogs,
+  formatMessage,
+  loadMessageRuntime,
+  nounParams,
+} from "@open-workspace/intl/messages";
 import { capabilityLabel, capabilityText } from "../capabilities.ts";
-import { englishMessages, loadLocale, missingMessages, pickLocalized, registerMessages, setOrganizationTexts, translate } from "./index.ts";
+import {
+  englishMessages,
+  loadLocale,
+  missingMessages,
+  pickLocalized,
+  registerMessages,
+  setOrganizationTexts,
+  translate,
+} from "./index.ts";
 import english from "./messages.ts";
 import chinese from "./zh-CN.ts";
 
@@ -19,12 +39,32 @@ test("Office action labels describe the affected content or permission and keep 
     for (const [id, en, zh, de] of [
       ["office.board.add", "Add whiteboard elements", "添加白板元素", "Whiteboard-Elemente hinzufügen"],
       ["office.board.change", "Edit a whiteboard element", "编辑白板元素", "Whiteboard-Element bearbeiten"],
-      ["office.part.grant", "Grant edit access to a protected part", "授予受保护区域的编辑权限", "Bearbeitungsrecht für geschützten Bereich erteilen"],
-      ["office.range.append", "Append a record to a range or table", "向区域或表格追加记录", "Datensatz an Bereich oder Tabelle anhängen"],
+      [
+        "office.part.grant",
+        "Grant edit access to a protected part",
+        "授予受保护区域的编辑权限",
+        "Bearbeitungsrecht für geschützten Bereich erteilen",
+      ],
+      [
+        "office.range.append",
+        "Append a record to a range or table",
+        "向区域或表格追加记录",
+        "Datensatz an Bereich oder Tabelle anhängen",
+      ],
       ["office.range.remove", "Remove a range name", "移除区域名称", "Bereichsnamen entfernen"],
-      ["office.review.get", "View review settings for agent changes", "查看智能体改动审核设置", "Prüfeinstellungen für Änderungen durch Agenten anzeigen"],
+      [
+        "office.review.get",
+        "View review settings for agent changes",
+        "查看智能体改动审核设置",
+        "Prüfeinstellungen für Änderungen durch Agenten anzeigen",
+      ],
       ["office.sheet.ai.cell", "Process cells with AI", "使用 AI 处理单元格", "Zellen mit KI verarbeiten"],
-      ["office.sheet.canvas", "Create or refine a spreadsheet canvas", "新建或完善电子表格画布", "Tabellenarbeitsfläche erstellen oder verfeinern"],
+      [
+        "office.sheet.canvas",
+        "Create or refine a spreadsheet canvas",
+        "新建或完善电子表格画布",
+        "Tabellenarbeitsfläche erstellen oder verfeinern",
+      ],
     ]) {
       assert.equal(capabilityLabel(t, id), locale === "en-US" ? en : locale === "zh-CN" ? zh : de, id);
     }
@@ -50,7 +90,8 @@ test("the import action names the new file type and keeps PDF capitalized in eve
   assert.equal(formatMessage("en-US", english[id], nounParams("Spreadsheet")), "Import as new spreadsheet");
   assert.equal(formatMessage("zh-CN", chinese[id], nounParams("电子表格")), "导入为新电子表格");
   for (const { tag } of interfaceLanguages) {
-    const catalog = tag === "en-US" ? english : tag === "zh-CN" ? chinese : (await import(`./locales/${tag}.ts`)).default;
+    const catalog =
+      tag === "en-US" ? english : tag === "zh-CN" ? chinese : (await import(`./locales/${tag}.ts`)).default;
     const label = formatMessage(tag, catalog[id], nounParams("PDF"));
     assert.match(label, /PDF/, tag);
     if (tag !== "en-US") assert.doesNotMatch(label, /Import as new/, tag);
@@ -72,13 +113,16 @@ test("document counts retain their meaning in both languages, without interpreti
 test("the facts of a request read in every language, with amounts in the reader's format (GLB-021)", async () => {
   await loadMessageRuntime();
   const facts = computeRequestFacts({
-    capability: "mail.message.send", effect: "external", organizationDomains: ["example.com"],
+    capability: "mail.message.send",
+    effect: "external",
+    organizationDomains: ["example.com"],
     shown: { to: ["ada@example.com", "vendor@outside.example"], text: "Pay USD 12500." },
   });
   const lines = async (tag: LocaleTag, computed = facts) => {
-    const catalog: Record<string, string> = tag === "en-US" ? english : tag === "zh-CN" ? chinese : (await import(`./locales/${tag}.ts`)).default;
+    const catalog: Record<string, string> =
+      tag === "en-US" ? english : tag === "zh-CN" ? chinese : (await import(`./locales/${tag}.ts`)).default;
     const display = formatters(deriveContext({ uiLocale: tag, formatLocale: tag, timeZone: "UTC" }).context);
-    return computed.summaryLines.map(line => {
+    return computed.summaryLines.map((line) => {
       const fact = requestFact(computed, line, (amount, currency) => formatInputNumber(display, amount, currency))!;
       const id = `workspace.attention.request.${fact.key}`;
       assert.ok(catalog[id], tag + " " + id);
@@ -86,29 +130,44 @@ test("the facts of a request read in every language, with amounts in the reader'
     });
   };
   assert.deepEqual(await lines("en-US"), [
-    "Recipients: ada@example.com, vendor@outside.example", "Reaches outside organization (vendor@outside.example)",
-    "Amounts: $12,500.00", "Affects 2 people", "Cannot be undone once confirmed",
+    "Recipients: ada@example.com, vendor@outside.example",
+    "Reaches outside organization (vendor@outside.example)",
+    "Amounts: $12,500.00",
+    "Affects 2 people",
+    "Cannot be undone once confirmed",
   ]);
   assert.deepEqual(await lines("zh-CN"), [
-    "收件人：ada@example.com, vendor@outside.example", "涉及组织外部（vendor@outside.example）",
-    "金额：US$12,500.00", "影响 2 人", "确认后不可撤销",
+    "收件人：ada@example.com, vendor@outside.example",
+    "涉及组织外部（vendor@outside.example）",
+    "金额：US$12,500.00",
+    "影响 2 人",
+    "确认后不可撤销",
   ]);
-  const many = computeRequestFacts({ effect: "external", shown: { to: Array.from({ length: 6 }, (_, index) => `p${index}@example.com`) } });
+  const many = computeRequestFacts({
+    effect: "external",
+    shown: { to: Array.from({ length: 6 }, (_, index) => `p${index}@example.com`) },
+  });
   const unnamed = computeRequestFacts({ effect: "external" });
   assert.match((await lines("en-US", many))[0], /, p4@example\.com \(\+1 more\)$/);
   assert.match((await lines("zh-CN", many))[0], /, p4@example\.com（另有 1 人）$/);
   assert.equal((await lines("zh-CN", unnamed))[0], "涉及组织外部");
   for (const { tag } of interfaceLanguages) {
-    const read = [...await lines(tag), ...await lines(tag, many), ...await lines(tag, unnamed)];
-    if (tag !== "en-US") for (const line of read) assert.doesNotMatch(line, /Recipients|Reaches|Amounts|Affects|Cannot/, tag);
+    const read = [...(await lines(tag)), ...(await lines(tag, many)), ...(await lines(tag, unnamed))];
+    if (tag !== "en-US")
+      for (const line of read) assert.doesNotMatch(line, /Recipients|Reaches|Amounts|Affects|Cannot/, tag);
   }
 });
 
 test("every grant act has a consent phrase in English and Chinese (AGP-030)", () => {
   const prefix = "workspace.grantAct.";
-  const expected = [...grantActs, "other"].map(act => prefix + act).sort();
+  const expected = [...grantActs, "other"].map((act) => prefix + act).sort();
   for (const catalog of [english, chinese]) {
-    assert.deepEqual(Object.keys(catalog).filter(id => id.startsWith(prefix)).sort(), expected);
+    assert.deepEqual(
+      Object.keys(catalog)
+        .filter((id) => id.startsWith(prefix))
+        .sort(),
+      expected,
+    );
   }
 });
 
@@ -139,15 +198,24 @@ test("pickLocalized honors organization language packs, registers English source
     setOrganizationTexts(undefined);
 
     // (b) BCP-47 fallback chains: zh-Hans-CN -> zh-CN, en-GB -> English.
-    assert.equal(pickLocalized("Document tools", { "zh-CN": "文档工具" }, "zh-Hans-CN", "admin.module.office"), "文档工具");
-    assert.equal(pickLocalized("Document tools", { "zh-CN": "文档工具" }, "en-GB", "admin.module.office"), "Document tools");
+    assert.equal(
+      pickLocalized("Document tools", { "zh-CN": "文档工具" }, "zh-Hans-CN", "admin.module.office"),
+      "文档工具",
+    );
+    assert.equal(
+      pickLocalized("Document tools", { "zh-CN": "文档工具" }, "en-GB", "admin.module.office"),
+      "Document tools",
+    );
 
     // (c) missingMessages("zh-CN") records missing translations when translations is empty/undefined AND when only a fallback tag (en-US) matches.
     const emptyId = "admin.setting.widgets.empty.label";
     const fallbackOnlyId = "admin.setting.widgets.fallback.label";
     const translatedId = "admin.setting.widgets.translated.label";
     assert.equal(pickLocalized("Empty setting", undefined, "zh-CN", emptyId), "Empty setting");
-    assert.equal(pickLocalized("Fallback setting", { "en-US": "Fallback setting (US)" }, "zh-CN", fallbackOnlyId), "Fallback setting (US)");
+    assert.equal(
+      pickLocalized("Fallback setting", { "en-US": "Fallback setting (US)" }, "zh-CN", fallbackOnlyId),
+      "Fallback setting (US)",
+    );
     assert.equal(pickLocalized("Translated setting", { "zh-CN": "已翻译设置" }, "zh-CN", translatedId), "已翻译设置");
 
     const missing = missingMessages("zh-CN").map((entry) => entry.id);
@@ -156,7 +224,15 @@ test("pickLocalized honors organization language packs, registers English source
     assert.ok(!missing.includes(translatedId), `did not expect ${translatedId} in missingMessages`);
 
     // Once a matching zh-CN translation is provided, the entry is cleared from missingMessages.
-    assert.equal(pickLocalized("Fallback setting", { "zh-CN": "回退设置", "en-US": "Fallback setting (US)" }, "zh-CN", fallbackOnlyId), "回退设置");
+    assert.equal(
+      pickLocalized(
+        "Fallback setting",
+        { "zh-CN": "回退设置", "en-US": "Fallback setting (US)" },
+        "zh-CN",
+        fallbackOnlyId,
+      ),
+      "回退设置",
+    );
     assert.ok(!missingMessages("zh-CN").some((entry) => entry.id === fallbackOnlyId));
   } finally {
     setOrganizationTexts(undefined);
@@ -170,7 +246,9 @@ test("The localized learning notice tracks the default notice served to employee
 test("a failed English catalog waits for other modules before first paint and can be retried", async () => {
   let fail = true;
   let release!: () => void;
-  const slow = new Promise<void>(resolve => { release = resolve; });
+  const slow = new Promise<void>((resolve) => {
+    release = resolve;
+  });
   registerMessages("missingChunk", {
     "en-US": async () => {
       if (fail) throw new Error("unavailable");
@@ -189,7 +267,7 @@ test("a failed English catalog waits for other modules before first paint and ca
     assert.equal(error.message, "unavailable");
     return translate("delayedChunk.title", "zh-CN");
   });
-  await new Promise(resolve => setTimeout(resolve, 0));
+  await new Promise((resolve) => setTimeout(resolve, 0));
   release();
   assert.equal(await painting, "标题");
   fail = false;
@@ -200,8 +278,12 @@ test("a failed English catalog waits for other modules before first paint and ca
 test("a language switch includes catalogs registered while the organization pack is pending (GAT-11)", async () => {
   let release!: () => void;
   let entered!: () => void;
-  const pack = new Promise<void>(resolve => { release = resolve; });
-  const started = new Promise<void>(resolve => { entered = resolve; });
+  const pack = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const started = new Promise<void>((resolve) => {
+    entered = resolve;
+  });
   let attempts = 0;
   registerMessages("offlineModule", {
     "de-DE": async () => {

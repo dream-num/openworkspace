@@ -1,8 +1,16 @@
-import { sanitizePackLayout, type EffectiveInterface, type InterfacePackLayout, type InterfaceThemeMode } from "@open-workspace/core/interface";
+import { sanitizePackLayout } from "@open-workspace/core/interface";
+import type { EffectiveInterface, InterfacePackLayout, InterfaceThemeMode } from "@open-workspace/core/interface";
 import {
-  applyLayout, applyPalette, applyThemeMode, currentPack, installPack, packDescriptor, registerInstalledPacks, syncThemeColor,
-  type PackDescriptor,
+  applyLayout,
+  applyPalette,
+  applyThemeMode,
+  currentPack,
+  installPack,
+  packDescriptor,
+  registerInstalledPacks,
+  syncThemeColor,
 } from "./interface.ts";
+import type { PackDescriptor } from "./interface.ts";
 import { serverStatus } from "./server.ts";
 
 /*
@@ -28,13 +36,19 @@ let appearanceChannel: BroadcastChannel | undefined;
 let syncWired = false;
 
 function storageGet(key: string): string | undefined {
-  try { return localStorage.getItem(key) ?? undefined; } catch { return undefined; }
+  try {
+    return localStorage.getItem(key) ?? undefined;
+  } catch {
+    return undefined;
+  }
 }
 function storageSet(key: string, value: string | undefined): void {
   try {
     if (value === undefined) localStorage.removeItem(key);
     else localStorage.setItem(key, value);
-  } catch { /* Private mode or storage quota full: fall back silently. */ }
+  } catch {
+    /* Private mode or storage quota full: fall back silently. */
+  }
 }
 
 /** Resolves a valid pack id from the installed allowlist, self-healing any stale or uninstalled cached id (AC17). */
@@ -93,13 +107,13 @@ export function persistLocalLayout(packId: string, layout: InterfacePackLayout |
   }
   try {
     appearanceChannel?.postMessage({ layoutPack: packId, layout: clean ?? null });
-  } catch { /* BroadcastChannel unavailable */ }
+  } catch {
+    /* BroadcastChannel unavailable */
+  }
 }
 
 /** Persists personal theme and/or palette to localStorage and broadcasts to sibling tabs immediately (AC17). */
-export function persistLocalAppearance(
-  change: { theme?: InterfaceThemeMode; palette?: string; orgId?: string },
-): void {
+export function persistLocalAppearance(change: { theme?: InterfaceThemeMode; palette?: string; orgId?: string }): void {
   const scope = change.orgId ?? activeOrgScope ?? storageGet(CACHE_LAST_ORG);
   if (change.theme) {
     storageSet(CACHE_THEME, change.theme);
@@ -112,7 +126,9 @@ export function persistLocalAppearance(
   }
   try {
     appearanceChannel?.postMessage({ theme: change.theme, palette: change.palette, orgId: scope });
-  } catch { /* BroadcastChannel unavailable */ }
+  } catch {
+    /* BroadcastChannel unavailable */
+  }
 }
 
 /** Persists the organization's pack into org-scoped localStorage cache for instant zero-waterfall next load. */
@@ -130,7 +146,15 @@ function wireMultiTabSync(): void {
   syncWired = true;
   if (typeof BroadcastChannel === "function") {
     appearanceChannel = new BroadcastChannel(BROADCAST_CHANNEL);
-    appearanceChannel.onmessage = (event: MessageEvent<{ theme?: InterfaceThemeMode; palette?: string; orgId?: string; layoutPack?: string; layout?: InterfacePackLayout | null }>) => {
+    appearanceChannel.onmessage = (
+      event: MessageEvent<{
+        theme?: InterfaceThemeMode;
+        palette?: string;
+        orgId?: string;
+        layoutPack?: string;
+        layout?: InterfacePackLayout | null;
+      }>,
+    ) => {
       const data = event.data;
       if (!data) return;
       if (data.theme) applyThemeMode(data.theme);
@@ -144,9 +168,15 @@ function wireMultiTabSync(): void {
   }
   window.addEventListener("storage", (event) => {
     const mounted = currentPack()?.id ?? activePackId;
-    if (event.key === CACHE_THEME && (event.newValue === "system" || event.newValue === "light" || event.newValue === "dark")) {
+    if (
+      event.key === CACHE_THEME &&
+      (event.newValue === "system" || event.newValue === "light" || event.newValue === "dark")
+    ) {
       applyThemeMode(event.newValue);
-    } else if (event.key === CACHE_LAST_PALETTE || (activeOrgScope && event.key === `${CACHE_PALETTE_PREFIX}${activeOrgScope}`)) {
+    } else if (
+      event.key === CACHE_LAST_PALETTE ||
+      (activeOrgScope && event.key === `${CACHE_PALETTE_PREFIX}${activeOrgScope}`)
+    ) {
       if (event.newValue) applyPalette(event.newValue);
     } else if (mounted && event.key === `${CACHE_LAYOUT_PREFIX}${mounted}`) {
       applyLayout(event.newValue ? readCachedLayout(mounted) : undefined);
@@ -220,9 +250,8 @@ export async function bootInterfacePack(
   registerInstalledPacks(descriptors);
   wireMultiTabSync();
 
-  const queryPack = typeof location !== "undefined"
-    ? new URLSearchParams(location.search).get("pack") ?? undefined
-    : undefined;
+  const queryPack =
+    typeof location !== "undefined" ? (new URLSearchParams(location.search).get("pack") ?? undefined) : undefined;
   const cachedPack = readCachedPack(descriptors);
   const explicit = options?.overridePack || queryPack;
 

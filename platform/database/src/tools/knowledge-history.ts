@@ -26,7 +26,9 @@ async function expand(session: Session, postgres: boolean, apply: boolean) {
       : `(COALESCE(json_extract(passage,'$.currentOnly'),0)=1
           OR COALESCE(json_extract(passage,'$.anchor.kind'),'')='comment')`;
     const live = await session.count(`SELECT COUNT(*) AS n FROM knowledge_passages WHERE ${currentOnly}`);
-    const archived = await session.count(`SELECT COUNT(*) AS n FROM knowledge_passage_versions WHERE retained=1 AND ${currentOnly}`);
+    const archived = await session.count(
+      `SELECT COUNT(*) AS n FROM knowledge_passage_versions WHERE retained=1 AND ${currentOnly}`,
+    );
     if (apply && (live || archived)) {
       await session.run("UPDATE knowledge_epochs SET generation=generation+1");
       await session.run(`UPDATE knowledge_resources SET term_counts=NULL,source_checkpoint=NULL,history_generation=NULL
@@ -46,7 +48,9 @@ async function expand(session: Session, postgres: boolean, apply: boolean) {
       const columns = `workspace_id,id,passage_id,resource_key,module,resource_type,document_version,
         version_valid_from,version_valid_to,recorded_at,retained,purged_at,passage,words,field`;
       // Generations are workspace-wide, so different windows of the same value remain distinct.
-      const before = await session.count("SELECT COUNT(*) AS n FROM knowledge_passage_versions WHERE first_generation IS NULL");
+      const before = await session.count(
+        "SELECT COUNT(*) AS n FROM knowledge_passage_versions WHERE first_generation IS NULL",
+      );
       await session.run(`INSERT INTO knowledge_passage_versions(${columns})
         SELECT workspace_id,'expanded.' || generation || '.' || passage_id,passage_id,resource_key,module,resource_type,
           document_version,version_valid_from,version_valid_to,recorded_at,1,NULL,${passage},words,field
@@ -55,7 +59,9 @@ async function expand(session: Session, postgres: boolean, apply: boolean) {
         SELECT workspace_id,'purged.' || generation,'',resource_key,module,resource_type,document_version,
           version_valid_from,version_valid_to,recorded_at,0,purged_at,'{"text":""}','','body'
         FROM knowledge_document_versions WHERE retained=0`);
-      const after = await session.count("SELECT COUNT(*) AS n FROM knowledge_passage_versions WHERE first_generation IS NULL");
+      const after = await session.count(
+        "SELECT COUNT(*) AS n FROM knowledge_passage_versions WHERE first_generation IS NULL",
+      );
       if (after !== before + retained + purged) throw new Error("Incomplete history expansion.");
       await session.run(`UPDATE knowledge_passages AS p SET document_version=d.document_version,
           version_valid_from=d.version_valid_from,recorded_at=d.recorded_at,first_generation=NULL
@@ -67,7 +73,8 @@ async function expand(session: Session, postgres: boolean, apply: boolean) {
       await session.run("DELETE FROM knowledge_passage_versions WHERE first_generation IS NOT NULL");
       await session.run("DELETE FROM knowledge_document_versions");
     }
-    if (apply) await session.run("UPDATE knowledge_resources SET history_generation=NULL WHERE history_generation IS NOT NULL");
+    if (apply)
+      await session.run("UPDATE knowledge_resources SET history_generation=NULL WHERE history_generation IS NOT NULL");
     await session.run(apply ? "COMMIT" : "ROLLBACK");
     return { versions, retained, purged, excluded: live + archived };
   } catch (error) {
@@ -81,21 +88,41 @@ export async function expandKnowledgeHistory(target: Target, apply = false) {
     const client = new pg.Client({ connectionString: target.url });
     await client.connect();
     try {
-      return await expand({
-        async run(sql) { await client.query(sql); },
-        async count(sql) { return Number((await client.query(sql)).rows[0].n); },
-      }, true, apply);
-    } finally { await client.end(); }
+      return await expand(
+        {
+          async run(sql) {
+            await client.query(sql);
+          },
+          async count(sql) {
+            return Number((await client.query(sql)).rows[0].n);
+          },
+        },
+        true,
+        apply,
+      );
+    } finally {
+      await client.end();
+    }
   }
   const filename = resolve(target.directory, "workspace.sqlite");
   if (!existsSync(filename)) throw new Error("The selected data directory has no workspace.sqlite.");
   const db = new Database(filename);
   try {
-    return await expand({
-      async run(sql) { db.exec(sql); },
-      async count(sql) { return Number((db.prepare(sql).get() as { n: number }).n); },
-    }, false, apply);
-  } finally { db.close(); }
+    return await expand(
+      {
+        async run(sql) {
+          db.exec(sql);
+        },
+        async count(sql) {
+          return Number((db.prepare(sql).get() as { n: number }).n);
+        },
+      },
+      false,
+      apply,
+    );
+  } finally {
+    db.close();
+  }
 }
 
 if (import.meta.main) {
@@ -104,8 +131,12 @@ if (import.meta.main) {
   if (process.argv.length !== 3 || (mode !== "--plan" && mode !== "--apply")) {
     throw new Error("Use --plan to estimate the expansion or --apply on a stopped installation.");
   }
-  const target = WORKSPACE_DATABASE === "postgres" && WORKSPACE_DATABASE_URL ? { url: WORKSPACE_DATABASE_URL }
-    : WORKSPACE_DATABASE === "sqlite" && WORKSPACE_DATA ? { directory: WORKSPACE_DATA } : undefined;
+  const target =
+    WORKSPACE_DATABASE === "postgres" && WORKSPACE_DATABASE_URL
+      ? { url: WORKSPACE_DATABASE_URL }
+      : WORKSPACE_DATABASE === "sqlite" && WORKSPACE_DATA
+        ? { directory: WORKSPACE_DATA }
+        : undefined;
   if (!target) throw new Error("Set WORKSPACE_DATABASE and its explicit WORKSPACE_DATABASE_URL or WORKSPACE_DATA.");
   console.log(await expandKnowledgeHistory(target, mode === "--apply"));
 }

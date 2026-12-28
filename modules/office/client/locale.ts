@@ -1,9 +1,11 @@
-import { LocaleType } from "@univerjs/core";
-import { interfaceLanguages, type Direction } from "@open-workspace/core/localization";
-import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
-import { officeLocaleCapabilities, type DocumentLocaleSettings } from "@open-workspace/core/office-locale";
 import { callCapability } from "@open-workspace/client-core/capabilities";
 import type { Locale } from "@open-workspace/client-core/i18n";
+import { interfaceLanguages } from "@open-workspace/core/localization";
+import type { Direction } from "@open-workspace/core/localization";
+import type { LocalizationPreferencesView } from "@open-workspace/core/localization-settings";
+import { officeLocaleCapabilities } from "@open-workspace/core/office-locale";
+import type { DocumentLocaleSettings } from "@open-workspace/core/office-locale";
+import { LocaleType } from "@univerjs/core";
 
 /*
  * What an editor is told about language, region and direction (G6; design/globalization.md, section 4). Univer takes
@@ -22,28 +24,41 @@ const univerTypes = Object.values(LocaleType) as string[];
 export function univerRegion(tag: string): LocaleType | undefined {
   if (univerTypes.includes(tag)) return tag as LocaleType;
   let wanted: Intl.Locale;
-  try { wanted = new Intl.Locale(tag).maximize(); } catch { return undefined; }
-  const candidates = univerTypes.map((type) => {
-    const locale = new Intl.Locale(type).maximize();
-    return { type, locale };
-  }).filter(({ locale }) => locale.language === wanted.language && locale.script === wanted.script);
-  return (candidates.find(({ locale }) => locale.region === wanted.region) ?? candidates[0])?.type as LocaleType | undefined;
+  try {
+    wanted = new Intl.Locale(tag).maximize();
+  } catch {
+    return undefined;
+  }
+  const candidates = univerTypes
+    .map((type) => {
+      const locale = new Intl.Locale(type).maximize();
+      return { type, locale };
+    })
+    .filter(({ locale }) => locale.language === wanted.language && locale.script === wanted.script);
+  return (candidates.find(({ locale }) => locale.region === wanted.region) ?? candidates[0])?.type as
+    | LocaleType
+    | undefined;
 }
 
-export const directionOf = (locale: Locale): Direction => interfaceLanguages.find(({ tag }) => tag === locale)?.direction ?? "ltr";
+export const directionOf = (locale: Locale): Direction =>
+  interfaceLanguages.find(({ tag }) => tag === locale)?.direction ?? "ltr";
 
 /** The region and direction a new Univer is created with. Without a workspace server the region follows the locale. */
 export async function editorLocale(locale: Locale): Promise<{ region?: LocaleType; direction: Direction }> {
   const direction = directionOf(locale);
-  const view = await callCapability<LocalizationPreferencesView>("localization.preferences.get", {}).catch(() => undefined);
+  const view = await callCapability<LocalizationPreferencesView>("localization.preferences.get", {}).catch(
+    () => undefined,
+  );
   const region = view?.context.formatLocale ? univerRegion(view.context.formatLocale) : undefined;
   return region ? { region, direction } : { direction };
 }
 
 /** Puts the document's content language on the editor's element, once the server answers it. */
 export function markContentLanguage(container: HTMLElement, id: string) {
-  void callCapability<DocumentLocaleSettings>(officeLocaleCapabilities.get, { id }).then((settings) => {
-    // An empty lang says the language is unknown, where `und` is not one browsers act on.
-    container.lang = settings.contentLanguage === "und" ? "" : settings.contentLanguage;
-  }).catch(() => undefined);
+  void callCapability<DocumentLocaleSettings>(officeLocaleCapabilities.get, { id })
+    .then((settings) => {
+      // An empty lang says the language is unknown, where `und` is not one browsers act on.
+      container.lang = settings.contentLanguage === "und" ? "" : settings.contentLanguage;
+    })
+    .catch(() => undefined);
 }

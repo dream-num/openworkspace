@@ -4,7 +4,8 @@ import type { SettingTranslation } from "@open-workspace/core/configuration";
 export default {
   "rtc.callVoiceAddresses": {
     label: "通话语音服务地址列表",
-    description: "媒体服务可将通话麦克风发送给通话语音服务收听的地址：IP 地址和 IPv4 网段。通话语音服务请求的其他地址会被拒绝，不会向其发送任何内容。",
+    description:
+      "媒体服务可将通话麦克风发送给通话语音服务收听的地址：IP 地址和 IPv4 网段。通话语音服务请求的其他地址会被拒绝，不会向其发送任何内容。",
   },
   "rtc.callVoiceSecret": {
     label: "通话语音服务密钥",
@@ -12,7 +13,8 @@ export default {
   },
   "rtc.callVoiceUrl": {
     label: "通话语音服务地址",
-    description: "工作区所用可选通话语音服务的专用地址，字幕和受委派的智能体通过它收听通话：使用 HTTPS，或仅在环回地址上使用 HTTP，因为其数据流承载人们的发言。",
+    description:
+      "工作区所用可选通话语音服务的专用地址，字幕和受委派的智能体通过它收听通话：使用 HTTPS，或仅在环回地址上使用 HTTP，因为其数据流承载人们的发言。",
   },
   "rtc.grantKey": {
     label: "加入通话的签名密钥",
@@ -24,11 +26,13 @@ export default {
   },
   "rtc.mediaLeaseSeconds": {
     label: "媒体授权租约",
-    description: "工作区未续期时，媒体服务允许设备的音视频继续的时长（秒）：工作区无法连接媒体服务时，移除成员后最长需要这么久才会停止其媒体。",
+    description:
+      "工作区未续期时，媒体服务允许设备的音视频继续的时长（秒）：工作区无法连接媒体服务时，移除成员后最长需要这么久才会停止其媒体。",
   },
   "rtc.mediaRegion": {
     label: "媒体服务所在区域",
-    description: "媒体服务运行所在的区域，使用“管理 › 账号 › 数据区域”中的名称。留空时，限制数据处理位置的组织在通话中没有音频和视频。",
+    description:
+      "媒体服务运行所在的区域，使用“管理 › 账号 › 数据区域”中的名称。留空时，限制数据处理位置的组织在通话中没有音频和视频。",
   },
   "rtc.mediaSecret": {
     label: "媒体服务密钥",
@@ -49,7 +53,7 @@ export default {
   "rtc.provider": {
     label: "媒体提供方",
     description: "承载通话媒体的已注册实现，工作区通过自己的媒体协议在媒体服务地址上访问它。",
-    options: { "mediasoup": "媒体服务（mediasoup）" },
+    options: { mediasoup: "媒体服务（mediasoup）" },
   },
   "rtc.reconnectGraceSeconds": {
     label: "重新连接宽限期",
@@ -57,12 +61,14 @@ export default {
   },
   "rtc.screenSharing": {
     label: "新通话中的屏幕共享",
-    description: "新开始的通话中谁可以共享屏幕：通话中的所有人（Google Meet 的默认设置），或仅主持人。主持人可以为自己的通话更改。",
-    options: { "everyone": "所有人", "hosts": "仅主持人" },
+    description:
+      "新开始的通话中谁可以共享屏幕：通话中的所有人（Google Meet 的默认设置），或仅主持人。主持人可以为自己的通话更改。",
+    options: { everyone: "所有人", hosts: "仅主持人" },
   },
   "rtc.maxCallDurationMinutes": {
     label: "最长会议时长（分钟）",
-    description: "单场会议通话可运行的最长分钟数，默认 1440 分钟（24 小时），最高 1800 分钟（30 小时）。达到时长上限的进行中通话将自动结束。",
+    description:
+      "单场会议通话可运行的最长分钟数，默认 1440 分钟（24 小时），最高 1800 分钟（30 小时）。达到时长上限的进行中通话将自动结束。",
   },
   "rtc.signalingBurst": {
     label: "可连续发送的信令请求数",
@@ -82,11 +88,13 @@ export default {
   },
   "rtc.turnUrls": {
     label: "STUN 和 TURN 服务器",
-    description: "建立媒体连接所用的地址，例如 stun:stun.example.com:3478 或 turns:turn.example.com:443?transport=tcp。",
+    description:
+      "建立媒体连接所用的地址，例如 stun:stun.example.com:3478 或 turns:turn.example.com:443?transport=tcp。",
   },
   "rtc.voiceLeaseSeconds": {
     label: "智能体会话租约",
-    description: "持有通话中智能体的工作进程在不续约的情况下保留它的时长（秒），每个租约期内续约三次。租约到期后由另一个工作进程接管，最长为一个租约加一次续约的时间；最大值 7 可确保接管不超过人们等待的 10 秒。",
+    description:
+      "持有通话中智能体的工作进程在不续约的情况下保留它的时长（秒），每个租约期内续约三次。租约到期后由另一个工作进程接管，最长为一个租约加一次续约的时间；最大值 7 可确保接管不超过人们等待的 10 秒。",
   },
   "rtc.meetingParticipants": {
     label: "每场会议人数上限",

@@ -6,7 +6,8 @@ export default {
   "meet.phone.cardExtension": "Extension: {number}",
   "meet.phone.callExtension": "Call extension {number} from {from}",
   "meet.phone.extensionUnavailable": "This extension is no longer available. Check the person's card and try again.",
-  "meet.phone.refused": "Call failed. Check the number and contact your administrator with the time and any code shown.",
+  "meet.phone.refused":
+    "Call failed. Check the number and contact your administrator with the time and any code shown.",
   "meet.phone.hold": "Hold",
   "meet.phone.resume": "Resume",
   "meet.phone.held": "On hold",
@@ -148,7 +149,8 @@ export default {
   "meet.effects.missing": "Could not load this background. Try again.",
   "meet.effects.colors": "Colors",
   "meet.agent.awaiting": "{name} heard you. What would you like to do?",
-  "meet.agent.disclosure": "Others in the call can hear you. Your workspace speech service transcribes your microphone while listening. Only requests addressed to your agent go into your private chat.",
+  "meet.agent.disclosure":
+    "Others in the call can hear you. Your workspace speech service transcribes your microphone while listening. Only requests addressed to your agent go into your private chat.",
   "meet.agent.tools": "Private agent tools for {name}",
   "meet.agent.stopNow": "Stop listening",
   "meet.agent.start": "Let {name} listen to my microphone",
@@ -208,7 +210,8 @@ export default {
   "meet.home.viewInvitation": "View invitation",
   "meet.home.manageSchedule": "Manage event",
   "meet.home.openCalendar": "Open Calendar",
-  "meet.home.callsOff": "Your organization has turned calls off. Meetings can still be planned and shared; nobody can start or join one until an administrator turns Calls on in Admin › Apps.",
+  "meet.home.callsOff":
+    "Your organization has turned calls off. Meetings can still be planned and shared; nobody can start or join one until an administrator turns Calls on in Admin › Apps.",
   "meet.home.nothingToday": "No meetings scheduled for today",
   "meet.home.nothingTodayText": "Meetings you make, and the ones you are invited to, show here.",
   "meet.home.now": "Now",
@@ -243,7 +246,8 @@ export default {
   "meet.green.more": "{count} more",
   "meet.recording.unavailable": "Automatic recording could not start. Open AI meeting notes for details.",
   "meet.green.bothHint": "This meeting will be recorded with video for AI notes and a transcript.",
-  "meet.green.recordingAccess": "Notes and transcripts are private to the organizer by default. Invited coworkers may have replay access.",
+  "meet.green.recordingAccess":
+    "Notes and transcripts are private to the organizer by default. Invited coworkers may have replay access.",
   "meet.green.legacyVideo": "An earlier setting will record video. Turn on notes to add a summary and transcript.",
   "meet.green.scheduledVideo": "Video recording is scheduled. AI meeting notes are unavailable.",
   "meet.green.scheduledAudio": "Audio recording is scheduled. AI meeting notes are unavailable.",
@@ -261,7 +265,8 @@ export default {
   "meet.green.microphone": "Microphone",
   "meet.green.speaker": "Speakers",
   "meet.green.systemSpeaker": "System default",
-  "meet.green.speakerWhy": "This browser does not let a page choose the speakers: sound plays through the one your system uses.",
+  "meet.green.speakerWhy":
+    "This browser does not let a page choose the speakers: sound plays through the one your system uses.",
   "meet.green.camera": "Camera",
   "meet.camera.paused": "The camera is paused.",
   "meet.camera.ended": "The camera stopped. Turn it off and on to retry.",
@@ -302,7 +307,8 @@ export default {
   "meet.translation.originalLanguage": "Original language",
   "meet.translation.unavailable": "Translated captions are not configured for this organization.",
   "meet.translation.interpretation": "Spoken interpretation",
-  "meet.translation.interpretationHint": "Plays translated speech privately for you; speakers' voices stay low beneath it.",
+  "meet.translation.interpretationHint":
+    "Plays translated speech privately for you; speakers' voices stay low beneath it.",
   "meet.translation.interpretationUnavailable": "Spoken interpretation needs both a translator and a speech model.",
   "meet.translation.chooseLanguageFirst": "Choose a target language first to hear spoken interpretation.",
   "meet.translation.transcriptNote": "The meeting transcript always keeps the original spoken language.",
@@ -321,7 +327,8 @@ export default {
   "meet.call.you": "You",
   "meet.call.handRaised": "Hand raised",
   "meet.call.mediaUnavailable": "Audio, video and screen sharing are unavailable for this call.",
-  "meet.call.mediaUnreachable": "Audio and video are unavailable right now. You are in the call; leave and join again to try once more.",
+  "meet.call.mediaUnreachable":
+    "Audio and video are unavailable right now. You are in the call; leave and join again to try once more.",
   "meet.call.mediaConnecting": "Setting up audio and video…",
   "meet.call.media.reconnecting": "Reconnecting audio and video…",
   "meet.call.personReconnecting": "Reconnecting…",
@@ -352,7 +359,8 @@ export default {
   "meet.call.screenOf": "{name} (presentation)",
   "meet.call.soundBlocked": "The browser is holding back the call's sound until you allow it here.",
   "meet.call.soundOn": "Turn on sound",
-  "meet.call.stoppedByHost": "A host turned off your microphone or camera. You can turn it on again where the call's rules allow.",
+  "meet.call.stoppedByHost":
+    "A host turned off your microphone or camera. You can turn it on again where the call's rules allow.",
   "meet.call.trackUnsupported": "This browser cannot show this video's format",
   "meet.call.micOff": "Microphone off",
   "meet.call.waiting": "{count, plural, one {{name} wants to join} other {# people want to join}}",
@@ -372,7 +380,8 @@ export default {
   "meet.recording.noMicrophone": "No microphone audio was recorded, so a transcript and summary are unavailable.",
   "meet.recording.preparingNotes": "Preparing your transcript and summary…",
   "meet.recording.audioActive": "Saving audio for replay.",
-  "meet.recording.upgradeHint": "Keep the audio captured so far. From now on, include cameras and shared screens in the same replay. The transcript will follow the video.",
+  "meet.recording.upgradeHint":
+    "Keep the audio captured so far. From now on, include cameras and shared screens in the same replay. The transcript will follow the video.",
   "meet.recording.addVideo": "Add video to notes",
   "meet.recording.startNotes": "Start AI meeting notes",
   "meet.recording.videoNotesPill": "Recording video · AI notes",
@@ -381,20 +390,26 @@ export default {
   "meet.recording.notesTitle": "Summary, transcript and replay",
   "meet.recording.stopNotes": "Stop taking notes",
   "meet.recording.stopNotesTitle": "Stop taking notes?",
-  "meet.recording.stopNotesText": "Recording will stop. The organizer will get a summary, transcript and replay of the meeting so far.",
+  "meet.recording.stopNotesText":
+    "Recording will stop. The organizer will get a summary, transcript and replay of the meeting so far.",
   "meet.recording.notesUnavailable": "Meeting notes require transcription and meeting minutes to be enabled.",
   "meet.recording.title": "Record your video call",
-  "meet.recording.tracks": "Video recording saves sound, cameras and shared screens together. Without a video source, you get audio only.",
-  "meet.recording.private": "The recording belongs to whoever starts it. Nobody else can play or download it until they share it.",
-  "meet.recording.encryption": "Calls are encrypted in transit, not end to end, which is what lets the workspace record them.",
+  "meet.recording.tracks":
+    "Video recording saves sound, cameras and shared screens together. Without a video source, you get audio only.",
+  "meet.recording.private":
+    "The recording belongs to whoever starts it. Nobody else can play or download it until they share it.",
+  "meet.recording.encryption":
+    "Calls are encrypted in transit, not end to end, which is what lets the workspace record them.",
   "meet.recording.requestNotes": "Request private notes",
-  "meet.recording.notesScope": "Get a private summary and transcript of this entire recording. Select a passage to replay it.",
+  "meet.recording.notesScope":
+    "Get a private summary and transcript of this entire recording. Select a passage to replay it.",
   "meet.recording.notesRequested": "Private notes requested for this recording.",
   "meet.recording.start": "Start recording",
   "meet.recording.stop": "Stop recording",
   "meet.recording.saving": "The recording stopped and is being saved.",
   "meet.recording.confirmTitle": "Make sure everyone is ready",
-  "meet.recording.confirmText": "Everyone in the call, and everyone who joins later, will see that it is being recorded. Make sure they agree to be recorded.",
+  "meet.recording.confirmText":
+    "Everyone in the call, and everyone who joins later, will see that it is being recorded. Make sure they agree to be recorded.",
   "meet.recording.confirmStart": "Start",
   "meet.recording.stopTitle": "Stop recording?",
   "meet.recording.stopText": "The recording will be saved and checked. Its owner can then play it and share it.",
@@ -420,7 +435,8 @@ export default {
   "meet.recording.state.ready": "Ready",
   "meet.recording.state.partial": "Partly saved",
   "meet.recording.state.failed": "Not saved",
-  "meet.recording.drive": "When it is saved, the recording goes to the meeting organizer's Drive, in Meet Recordings. If it started at the meeting's scheduled time, invited people in your organization can play it; anyone else needs the organizer to share it.",
+  "meet.recording.drive":
+    "When it is saved, the recording goes to the meeting organizer's Drive, in Meet Recordings. If it started at the meeting's scheduled time, invited people in your organization can play it; anyone else needs the organizer to share it.",
   "meet.minutes.edit": "Edit point",
   "meet.minutes.editText": "Point text",
   "meet.minutes.save": "Save changes",
@@ -440,7 +456,8 @@ export default {
   "meet.minutes.openTask": "Open task",
   "meet.minutes.proposeTasks": "Propose actions to their owners",
   "meet.minutes.evidenceAccess": "Share meeting evidence",
-  "meet.minutes.evidenceScope": "The employee can open the entire recording, transcript and minutes. Removing direct viewer access keeps other roles and access through groups or folders.",
+  "meet.minutes.evidenceScope":
+    "The employee can open the entire recording, transcript and minutes. Removing direct viewer access keeps other roles and access through groups or folders.",
   "meet.minutes.evidenceEmployee": "Choose an employee",
   "meet.minutes.shareEvidence": "Share with {name}",
   "meet.minutes.unshareEvidence": "Remove viewer access for {name}",
@@ -456,7 +473,8 @@ export default {
   "meet.minutes.download": "Download Markdown",
   "meet.minutes.sourcePassages": "Jump to replay",
   "meet.minutes.title": "Meeting minutes",
-  "meet.minutes.destination": "Your workspace’s text model will receive the transcript passages to draft these minutes.",
+  "meet.minutes.destination":
+    "Your workspace’s text model will receive the transcript passages to draft these minutes.",
   "meet.minutes.generate": "Generate meeting minutes",
   "meet.minutes.empty": "These minutes contain no summary points.",
   "meet.minutes.uncited": "Uncited transcript passages ({count})",
@@ -464,7 +482,8 @@ export default {
   "meet.minutes.state.running": "Drafting meeting minutes",
   "meet.minutes.state.ready": "Meeting minutes ready",
   "meet.minutes.state.partial": "Some minutes are incomplete.",
-  "meet.minutes.modelDenied": "The provider denied model access. Your administrator can check the connection or assign an available backup model for meeting minutes.",
+  "meet.minutes.modelDenied":
+    "The provider denied model access. Your administrator can check the connection or assign an available backup model for meeting minutes.",
   "meet.minutes.state.failed": "Minutes could not be generated. Check the model and source permissions.",
   "meet.minutes.state.cancelled": "Minutes generation cancelled",
   "meet.minutes.kind.topic": "Topic",
@@ -496,7 +515,8 @@ export default {
   "meet.transcript.download": "Download subtitles (.vtt)",
   "meet.transcript.title": "Transcript",
   "meet.transcript.destination": "Your organization’s speech model will process this recording’s microphones.",
-  "meet.transcript.queueFull": "The automatic transcript could not be queued. Request a transcript again when space is available.",
+  "meet.transcript.queueFull":
+    "The automatic transcript could not be queued. Request a transcript again when space is available.",
   "meet.transcript.generate": "Generate transcript",
   "meet.transcript.mark.overlap": "Overlapping speech",
   "meet.transcript.mark.inaudible": "Inaudible passage",
@@ -507,21 +527,26 @@ export default {
   "meet.transcript.estimatedVoice": "Estimated voice {voice}",
   "meet.transcript.endpoint": "Microphone {endpoint}",
   "meet.transcript.silence": "No speech was recognized.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {Next in the transcription queue} one {# task ahead in the transcription queue} other {# tasks ahead in the transcription queue}}",
-  "meet.transcript.retryTime": "Transcription is waiting. Next attempt no earlier than {time, date, medium}, {time, time, medium}.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {Next in the transcription queue} one {# task ahead in the transcription queue} other {# tasks ahead in the transcription queue}}",
+  "meet.transcript.retryTime":
+    "Transcription is waiting. Next attempt no earlier than {time, date, medium}, {time, time, medium}.",
   "meet.transcript.state.queued": "Waiting for transcription",
   "meet.transcript.state.running": "Transcribing recording",
   "meet.transcript.state.ready": "Transcription complete",
   "meet.transcript.state.partial": "Only some microphone tracks could be transcribed.",
-  "meet.transcript.historicalIncomplete": "The original microphone is missing or its audio does not match the recording timeline. Restore the intact original to transcribe it.",
-  "meet.transcript.historicalRecorder": "This historical microphone needs the private recorder. Check the recorder connection in deployment settings.",
+  "meet.transcript.historicalIncomplete":
+    "The original microphone is missing or its audio does not match the recording timeline. Restore the intact original to transcribe it.",
+  "meet.transcript.historicalRecorder":
+    "This historical microphone needs the private recorder. Check the recorder connection in deployment settings.",
   "meet.transcript.state.failed": "Transcription failed. Check the speech model and source permissions.",
   "meet.transcript.state.cancelled": "Transcription cancelled",
   "meet.recordingFile.back": "Back",
   "meet.recordingFile.loading": "Opening the recording",
   "meet.recordingFile.download": "Download",
   "meet.ended.accessChanged": "You no longer have access to this call",
-  "meet.people.inviteUnavailable": "Adding people during a call is unavailable. Start a group call from Calls, or share a meeting link.",
+  "meet.people.inviteUnavailable":
+    "Adding people during a call is unavailable. Start a group call from Calls, or share a meeting link.",
   "meet.people.add": "Add people",
   "meet.people.waiting": "Waiting to join",
   "meet.people.admit": "Admit",
@@ -550,7 +575,8 @@ export default {
   "meet.info.copy": "Copy joining info",
   "meet.info.code": "Meeting code: {code}",
   "meet.info.files": "Being in a meeting gives no access to its files or conversations: each is shared on its own.",
-  "meet.host.intro": "Use these settings to keep control of your meeting. Only hosts and co-hosts have access to these controls.",
+  "meet.host.intro":
+    "Use these settings to keep control of your meeting. Only hosts and co-hosts have access to these controls.",
   "meet.host.lock": "Lock the meeting",
   "meet.host.letEveryone": "Let everyone",
   "meet.host.screen": "Share their screen",
@@ -574,7 +600,8 @@ export default {
   "meet.present.resumeAfterQuestions": "Resume the lecture after answering a question",
   "meet.present.pickTitle": "Present a workspace file",
   "meet.present.startPresenting": "Start presenting",
-  "meet.present.takeoverNote": "{name} is presenting now. Starting your presentation will take over presentation controls.",
+  "meet.present.takeoverNote":
+    "{name} is presenting now. Starting your presentation will take over presentation controls.",
   "meet.present.loadingFiles": "Loading your files…",
   "meet.present.noFiles": "No presentations, spreadsheets, documents or PDFs found in your Drive.",
   "meet.present.kind.slide": "Slides",
@@ -612,9 +639,11 @@ export default {
   "meet.present.noNotes": "No speaker notes for this slide.",
   "meet.present.lectureChoice": "Start an AI lecture with the presentation",
   "meet.present.lectureNotice": "The agent will read speaker notes or explain each page aloud to everyone.",
-  "meet.present.lectureAppoint": "Your agent will join as co-host and read speaker notes or explain each page aloud to everyone.",
+  "meet.present.lectureAppoint":
+    "Your agent will join as co-host and read speaker notes or explain each page aloud to everyone.",
   "meet.present.voiceChoice": "Let the agent listen to the meeting for voice controls",
-  "meet.present.voiceHint": "Meeting audio is transcribed. Say the agent’s name, then “present Q4 Brief” to find a file, “pause lecture” or “resume lecture”. Listening stays on until you turn it off in Host controls.",
+  "meet.present.voiceHint":
+    "Meeting audio is transcribed. Say the agent’s name, then “present Q4 Brief” to find a file, “pause lecture” or “resume lecture”. Listening stays on until you turn it off in Host controls.",
   "meet.present.preparingLecture": "Preparing your lecture…",
   "meet.present.startLecture": "Start AI lecture",
   "meet.present.pauseLecture": "Pause lecture",
@@ -653,7 +682,8 @@ export default {
   "meet.hosting.owner": "{name} · {owner}'s agent",
   "meet.hosting.pill": "{name} is hosting",
   "meet.hosting.title": "Hosting agent",
-  "meet.hosting.explain": "Your Workspace Agent joins as a co-host, marked as AI, and stays when you close this page. You can take over or stop it at any time.",
+  "meet.hosting.explain":
+    "Your Workspace Agent joins as a co-host, marked as AI, and stays when you close this page. You can take over or stop it at any time.",
   "meet.hosting.appoint": "Let my agent host",
   "meet.hosting.hold": "Take over",
   "meet.hosting.resume": "Resume",
@@ -661,14 +691,17 @@ export default {
   "meet.hosting.onlyAppointer": "Only the person who appointed the agent lets it host again.",
   "meet.hosting.refusal.not_host": "Only the meeting's host appoints an agent, and only their own.",
   "meet.hosting.refusal.not_meeting": "Only a meeting's call has a hosting agent.",
-  "meet.hosting.refusal.organization": "Your organization doesn't let agents host meetings. An administrator can change that in Admin.",
-  "meet.hosting.refusal.no_media": "This workspace has no media service, so an agent can't join a call. An administrator can connect one in Admin › Apps › Calls.",
+  "meet.hosting.refusal.organization":
+    "Your organization doesn't let agents host meetings. An administrator can change that in Admin.",
+  "meet.hosting.refusal.no_media":
+    "This workspace has no media service, so an agent can't join a call. An administrator can connect one in Admin › Apps › Calls.",
   "meet.hosting.refusal.not_installed": "Agents in calls aren't part of this installation.",
   "meet.hosting.refusal.no_agent": "You don't have a Workspace Agent yet. Open your agent once, then appoint it.",
   "meet.hosting.refusal.agent_paused": "Your agent is paused. Resume it in My agents, then appoint it.",
   "meet.hosting.refusal.another_agent": "Another agent hosts this call.",
   "meet.hosting.refusal.agent": "An agent can't appoint an agent.",
-  "meet.hosting.refusal.not_in_person": "Only you can do this, in person: an app acting for you can't appoint, take over or stop your agent.",
+  "meet.hosting.refusal.not_in_person":
+    "Only you can do this, in person: an app acting for you can't appoint, take over or stop your agent.",
   "meet.hosting.lobbyTitle": "Let your agent host",
   "meet.hosting.lobbyLine": "It joins as a co-host, marked as AI",
   "meet.hosting.lobbyAppoint": "Appoint",
@@ -684,7 +717,8 @@ export default {
   "meet.hosting.listeningStopped": "{name} stopped listening",
   "meet.hosting.hearLabel": "Let the agent hear the room",
   "meet.hosting.notesLabel": "Take notes",
-  "meet.hosting.notesHint": "Keeps the live transcript as your transcript of this meeting and tells everyone notes are taken.",
+  "meet.hosting.notesHint":
+    "Keeps the live transcript as your transcript of this meeting and tells everyone notes are taken.",
   "meet.hosting.skillLabel": "Hosting skill",
   "meet.hosting.skillChoose": "Skill version",
   "meet.hosting.skillDefault": "Organization default",
@@ -753,11 +787,13 @@ export default {
   "meet.agenda.instructHeading": "Instruct hosting agent",
   "meet.agenda.instructPlaceholder": "e.g. Give five more minutes",
   "meet.agenda.send": "Send",
-  "meet.sources.intro": "Public answers use only sources everyone in the call may read. Each citation opens under your own access.",
+  "meet.sources.intro":
+    "Public answers use only sources everyone in the call may read. Each citation opens under your own access.",
   "meet.sources.scopeLabel": "Who sees the answer",
   "meet.sources.scopePublic": "Everyone",
   "meet.sources.scopePrivate": "Private (only you)",
-  "meet.sources.privateNote": "Visible only to you, never spoken aloud or added to minutes. Uses only what both you and the host may read.",
+  "meet.sources.privateNote":
+    "Visible only to you, never spoken aloud or added to minutes. Uses only what both you and the host may read.",
   "meet.sources.ownAgent": "Ask your own agent for your files and mail",
   "meet.sources.askPlaceholder": "Ask the meeting agent…",
   "meet.sources.askPrivatePlaceholder": "Ask the agent in private…",
@@ -884,7 +920,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} updated attendance tracking",
   "meet.hosting.act.generic": "{agent} performed {capability}",
   "meet.seriesMemory.title": "Meeting series memory",
-  "meet.seriesMemory.intro": "Decisions, open action items, parked items and hosting preferences recalled at the next occurrence's opening. Kept apart from anyone's personal memory.",
+  "meet.seriesMemory.intro":
+    "Decisions, open action items, parked items and hosting preferences recalled at the next occurrence's opening. Kept apart from anyone's personal memory.",
   "meet.seriesMemory.empty": "Nothing remembered for this meeting series yet.",
   "meet.seriesMemory.categoryLabel": "Category",
   "meet.seriesMemory.category.decision": "Decision",
@@ -908,7 +945,8 @@ export default {
   "meet.afterMeeting.conversation": "Post minutes to conversation",
   "meet.afterMeeting.noConversation": "None",
   "meet.afterMeeting.reviewBeforePost": "Show me minutes before posting",
-  "meet.afterMeeting.reviewHint": "Off posts minutes to the linked conversation automatically when ready. On holds them until you approve.",
+  "meet.afterMeeting.reviewHint":
+    "Off posts minutes to the linked conversation automatically when ready. On holds them until you approve.",
   "meet.afterMeeting.shareAccess": "Conversation members' access",
   "meet.afterMeeting.shareViewer": "Can view",
   "meet.afterMeeting.shareCommenter": "Can comment",
@@ -922,7 +960,8 @@ export default {
   "meet.hosting.releaseFloor": "Return floor",
   "meet.host.allowAttendingAgents": "Allow attending agents",
   "meet.attend.lobbyTitle": "Send my agent",
-  "meet.attend.lobbyLine": "Your agent joins, reads only your prepared update if called on, and sends private notes back to you.",
+  "meet.attend.lobbyLine":
+    "Your agent joins, reads only your prepared update if called on, and sends private notes back to you.",
   "meet.attend.send": "Send my agent",
   "meet.attend.cancel": "Cancel agent",
   "meet.attend.save": "Save update",
@@ -947,7 +986,8 @@ export default {
   "meet.enhance.appearance.off": "Off",
   "meet.enhance.appearance.subtle": "Subtle",
   "meet.enhance.appearance.smooth": "Smooth",
-  "meet.assistant.intro": "Ask about the meeting in progress or catch up using what was said, the agenda and meeting files you can access.",
+  "meet.assistant.intro":
+    "Ask about the meeting in progress or catch up using what was said, the agenda and meeting files you can access.",
   "meet.assistant.quickActions": "In-call AI assistance",
   "meet.assistant.mode.ask": "Ask about meeting",
   "meet.assistant.mode.summary": "Summarize so far",
@@ -963,7 +1003,8 @@ export default {
   "meet.recording.quality.screen_hd": "High-detail shared screen (1080p)",
   "meet.transcript.openInDrive": "Open in Drive: {name}",
   "meet.transcript.shareDocument": "Share transcript document",
-  "meet.transcript.saveAudience": "Saving does not add viewers. Use Share transcript document to review access and choose recipients.",
+  "meet.transcript.saveAudience":
+    "Saving does not add viewers. Use Share transcript document to review access and choose recipients.",
   "meet.transcript.saveToDrive": "Save transcript to Drive",
   "meet.transcript.updateDrive": "Update transcript in Drive",
   "meet.people.inviteExternal": "Invite external guest",
@@ -991,22 +1032,31 @@ export default {
   "meet.network.state.degraded": "Limited",
   "meet.network.state.failed": "Unavailable",
   "meet.network.code.media_ready": "Audio and video media service is ready.",
-  "meet.network.code.media_not_configured": "No media service is configured: calls ring and join without audio or video.",
+  "meet.network.code.media_not_configured":
+    "No media service is configured: calls ring and join without audio or video.",
   "meet.network.code.media_unavailable": "Media service is unavailable under the organization's policy.",
   "meet.network.code.direct_srflx": "Direct NAT traversal (STUN) succeeded from this browser.",
   "meet.network.code.direct_host": "Local network interface is reachable; direct calls work on open networks.",
-  "meet.network.code.direct_none": "No direct ICE candidates were gathered; a TURN relay is recommended on this network.",
+  "meet.network.code.direct_none":
+    "No direct ICE candidates were gathered; a TURN relay is recommended on this network.",
   "meet.network.code.webrtc_unsupported": "WebRTC is not available in this browser.",
-  "meet.network.code.relay_gathered_tls443": "TURN relay candidate gathered and TLS port 443 relay is ready for strict corporate firewalls.",
+  "meet.network.code.relay_gathered_tls443":
+    "TURN relay candidate gathered and TLS port 443 relay is ready for strict corporate firewalls.",
   "meet.network.code.relay_gathered": "TURN relay candidate gathered from this browser.",
-  "meet.network.code.relay_tls443_configured": "TURN over TLS on port 443 is configured with per-device credentials for 443-only proxies.",
-  "meet.network.code.relay_tcp_configured": "TURN over TCP or TLS is configured; add a turns: relay on port 443 for strict 443-only proxies.",
-  "meet.network.code.relay_udp_only": "TURN is configured over UDP only: networks that block UDP need TCP or TLS on port 443.",
-  "meet.network.code.relay_misconfigured": "TURN addresses are set without a shared secret; an administrator must configure the secret in Admin › Apps › Calls.",
-  "meet.network.code.relay_not_configured": "No TURN relay is configured. Calls work on open networks; networks blocking UDP require a TURN relay.",
+  "meet.network.code.relay_tls443_configured":
+    "TURN over TLS on port 443 is configured with per-device credentials for 443-only proxies.",
+  "meet.network.code.relay_tcp_configured":
+    "TURN over TCP or TLS is configured; add a turns: relay on port 443 for strict 443-only proxies.",
+  "meet.network.code.relay_udp_only":
+    "TURN is configured over UDP only: networks that block UDP need TCP or TLS on port 443.",
+  "meet.network.code.relay_misconfigured":
+    "TURN addresses are set without a shared secret; an administrator must configure the secret in Admin › Apps › Calls.",
+  "meet.network.code.relay_not_configured":
+    "No TURN relay is configured. Calls work on open networks; networks blocking UDP require a TURN relay.",
   "meet.network.candidates": "Gathered {host} local, {srflx} NAT, {relay} relay candidates in {durationMs} ms.",
   "meet.network.relayOnlyLabel": "Use relay only (strict firewall / port 443)",
-  "meet.network.relayOnlyDisabled": "Unavailable until an administrator configures a TURN relay in Admin › Apps › Calls.",
+  "meet.network.relayOnlyDisabled":
+    "Unavailable until an administrator configures a TURN relay in Admin › Apps › Calls.",
   "meet.green.elsewhere": "You're in a call in another tab of this browser. Leave it there to join here.",
   "meet.window.minimize": "Minimize call",
   "meet.window.expand": "Open full call",
@@ -1026,7 +1076,8 @@ export default {
   "meet.float.choice.always": "Always",
   "meet.settings.title": "Settings",
   "meet.settings.general": "General",
-  "meet.settings.floatingHint": "Keep the call in a floating window when you switch tabs or share a window or screen. Available in Chrome on a computer.",
+  "meet.settings.floatingHint":
+    "Keep the call in a floating window when you switch tabs or share a window or screen. Available in Chrome on a computer.",
   "meet.float.back": "Back to tab",
   "meet.float.presenting": "{name} is presenting",
   "meet.float.unsupported": "Picture-in-picture is available in Chrome on a computer.",

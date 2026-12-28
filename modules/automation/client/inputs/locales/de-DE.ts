@@ -7,13 +7,17 @@ export default {
   "flows.actionInput.projects.progress.change.tasks.label": "Aufgaben-IDs",
   "flows.actionInput.projects.thread.attach.root.label": "ID der ersten Nachricht",
   "flows.actionInput.projects.project.share.grant.progressOnly.label": "Nur veröffentlichte Berichte",
-  "flows.actionInput.projects.project.share.grant.progressOnly.hint": "Nur Lesezugriff auf veröffentlichte Berichte ist möglich.",
+  "flows.actionInput.projects.project.share.grant.progressOnly.hint":
+    "Nur Lesezugriff auf veröffentlichte Berichte ist möglich.",
   "flows.actionInput.projects.project.share.revoke.progressOnly.label": "Nur veröffentlichte Berichte",
-  "flows.actionInput.projects.project.share.revoke.progressOnly.hint": "Nur Lesezugriff auf veröffentlichte Berichte ist möglich.",
+  "flows.actionInput.projects.project.share.revoke.progressOnly.hint":
+    "Nur Lesezugriff auf veröffentlichte Berichte ist möglich.",
   "flows.actionInput.label.oncePerSource": "Aufgabe für diese Quelle wiederverwenden",
-  "flows.actionInput.todos.item.create.oncePerSource.hint": "Aufgabe mit genau dieser geteilten Projektquelle und Position wiederverwenden. Leer lassen, um eine Quelle in separate Aufgaben aufzuteilen.",
+  "flows.actionInput.todos.item.create.oncePerSource.hint":
+    "Aufgabe mit genau dieser geteilten Projektquelle und Position wiederverwenden. Leer lassen, um eine Quelle in separate Aufgaben aufzuteilen.",
   "flows.actionInput.label.projectAssignee": "Zuständige Person im Projekt",
-  "flows.actionInput.todos.item.update.projectAssignee.hint": "Eine offene geteilte Projektaufgabe einem Projektmitglied neu zuweisen.",
+  "flows.actionInput.todos.item.update.projectAssignee.hint":
+    "Eine offene geteilte Projektaufgabe einem Projektmitglied neu zuweisen.",
   "flows.actionInput.label.projectIds": "Projekt-IDs",
   "flows.actionInput.label.downstreamOf": "Vorgängeraufgabe",
   "flows.actionInput.label.finishAt": "Voraussichtliches Ende",
@@ -79,7 +83,8 @@ export default {
   "flows.actionInput.label.author": "Autor",
   "flows.actionInput.label.post": "Beitrag",
   "flows.actionInput.label.weekly": "Wöchentlich",
-  "flows.actionInput.projects.project.report.generate.weekly.hint": "Abgeschlossene Aufgaben der letzten sieben Tage, offene Aufgaben und ausstehende Genehmigungen einbeziehen.",
+  "flows.actionInput.projects.project.report.generate.weekly.hint":
+    "Abgeschlossene Aufgaben der letzten sieben Tage, offene Aufgaben und ausstehende Genehmigungen einbeziehen.",
   "flows.actionInput.label.pinnedTabs": "Angeheftete Tabs",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.people": "Beteiligte",
   "flows.actionInput.projects.preferences.save.value.pinnedTabs.option.approvals": "Genehmigungen",
@@ -106,9 +111,12 @@ export default {
   "flows.actionInput.projects.project.update.plan.work.gates.item.owner.label": "Kontakt der Phase",
   "flows.actionInput.projects.project.update.plan.work.gates.item.required.label": "Bei Eintritt erforderlich",
   "flows.actionInput.projects.work.query.owner.label": "Zuständige Person",
-  "flows.actionInput.workbench.desk.restore.expectedVersion.hint": "Die Version, die beim Lesen des Schreibtischs zurückkam.",
-  "flows.actionInput.workbench.desk.restore.version.hint": "Die Version, zu der zurückgekehrt wird. 0 ist der Standardschreibtisch.",
-  "flows.actionInput.workbench.desk.update.backdrop.hint": "Schlicht ist der ruhige Hintergrund der Oberfläche, die anderen sind helle Landschaftsbilder.",
+  "flows.actionInput.workbench.desk.restore.expectedVersion.hint":
+    "Die Version, die beim Lesen des Schreibtischs zurückkam.",
+  "flows.actionInput.workbench.desk.restore.version.hint":
+    "Die Version, zu der zurückgekehrt wird. 0 ist der Standardschreibtisch.",
+  "flows.actionInput.workbench.desk.update.backdrop.hint":
+    "Schlicht ist der ruhige Hintergrund der Oberfläche, die anderen sind helle Landschaftsbilder.",
   "flows.actionInput.workbench.desk.update.backdrop.label": "Hintergrund",
   "flows.actionInput.workbench.desk.update.backdrop.option.alps": "Schneegipfel",
   "flows.actionInput.workbench.desk.update.backdrop.option.calm": "Schlicht",
@@ -119,117 +127,167 @@ export default {
   "flows.actionInput.workbench.desk.update.backdrop.option.own": "Mein Bild",
   "flows.actionInput.workbench.desk.update.backdrop.option.peak": "See im Nebel",
   "flows.actionInput.workbench.desk.update.backdrop.option.sea": "Meer am Morgen",
-  "flows.actionInput.workbench.desk.update.expectedVersion.hint": "Die Version, die beim Lesen des Schreibtischs zurückkam.",
+  "flows.actionInput.workbench.desk.update.expectedVersion.hint":
+    "Die Version, die beim Lesen des Schreibtischs zurückkam.",
   "flows.actionInput.workbench.desk.update.glass.hint": "Die Karten lassen den Hintergrund leicht durchscheinen.",
   "flows.actionInput.workbench.desk.update.glass.label": "Milchglas",
-  "flows.actionInput.workbench.desk.update.picture.hint": "Ein Bild in Drive, das du herunterladen darfst: JPEG, PNG oder WebP bis 16 MB. Gibst du nur das Bild an, wird es auch zum Hintergrund.",
+  "flows.actionInput.workbench.desk.update.picture.hint":
+    "Ein Bild in Drive, das du herunterladen darfst: JPEG, PNG oder WebP bis 16 MB. Gibst du nur das Bild an, wird es auch zum Hintergrund.",
   "flows.actionInput.workbench.desk.update.picture.label": "Hintergrundbild",
-  "flows.actionInput.workbench.desk.update.widgets.hint": "Die Widgets in ihrer Reihenfolge. Jedes nimmt den ersten freien Platz im Raster ein, der passt.",
-  "flows.actionInput.workbench.desk.update.widgets.item.size.hint": "In Feldern eines sechsspaltigen Rasters: Symbol 1×1, klein 2×2, mittel 4×2, groß 4×4, sehr groß 6×4.",
+  "flows.actionInput.workbench.desk.update.widgets.hint":
+    "Die Widgets in ihrer Reihenfolge. Jedes nimmt den ersten freien Platz im Raster ein, der passt.",
+  "flows.actionInput.workbench.desk.update.widgets.item.size.hint":
+    "In Feldern eines sechsspaltigen Rasters: Symbol 1×1, klein 2×2, mittel 4×2, groß 4×4, sehr groß 6×4.",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.icon": "Symbol",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.large": "Groß",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.medium": "Mittel",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.small": "Klein",
   "flows.actionInput.workbench.desk.update.widgets.item.size.option.xlarge": "Sehr groß",
-  "flows.actionInput.workbench.desk.update.widgets.item.widget.hint": "Kennung des Widgets aus der Liste der verfügbaren.",
+  "flows.actionInput.workbench.desk.update.widgets.item.widget.hint":
+    "Kennung des Widgets aus der Liste der verfügbaren.",
   "flows.actionInput.workbench.desk.update.widgets.item.widget.label": "Widget",
   "flows.actionInput.workbench.desk.update.widgets.label": "Widgets",
   "flows.actionInput.copilot.run.read.checkReview.label": "Richtlinie erneut prüfen",
-  "flows.actionInput.copilot.run.read.checkReview.hint": "Liest die auf der persönlichen Administrationskarte sichtbare Richtlinie erneut.",
+  "flows.actionInput.copilot.run.read.checkReview.hint":
+    "Liest die auf der persönlichen Administrationskarte sichtbare Richtlinie erneut.",
   "flows.actionInput.notifications.notice.list.id.hint": "Eigene Mitteilung mit der ID aus der Vorschau suchen.",
   "flows.actionInput.notifications.notice.preview.expectedReview.label": "Prüfkennung",
   "flows.actionInput.notifications.notice.preview.expectedReview.hint": "Für die Vorschau leer lassen.",
   "flows.actionInput.notifications.notice.send.expectedReview.label": "Prüfkennung",
-  "flows.actionInput.notifications.notice.send.expectedReview.hint": "Die Kennung der geprüften Mitteilung und Empfängerliste angeben.",
-  "flows.actionInput.notifications.notice.preview.audience.hint": "Alle Organisationsmitglieder ohne Gäste, eine Gruppe samt Untergruppen oder eine Person.",
-  "flows.actionInput.notifications.notice.preview.audience.id.hint": "Gruppen- oder Benutzer-ID. Für die ganze Organisation leer lassen.",
-  "flows.actionInput.notifications.notice.preview.channels.hint": "Glocke, mobile Push-Nachricht oder E-Mail wählen. Für E-Mails muss die Organisation den Versand aktiviert haben.",
+  "flows.actionInput.notifications.notice.send.expectedReview.hint":
+    "Die Kennung der geprüften Mitteilung und Empfängerliste angeben.",
+  "flows.actionInput.notifications.notice.preview.audience.hint":
+    "Alle Organisationsmitglieder ohne Gäste, eine Gruppe samt Untergruppen oder eine Person.",
+  "flows.actionInput.notifications.notice.preview.audience.id.hint":
+    "Gruppen- oder Benutzer-ID. Für die ganze Organisation leer lassen.",
+  "flows.actionInput.notifications.notice.preview.channels.hint":
+    "Glocke, mobile Push-Nachricht oder E-Mail wählen. Für E-Mails muss die Organisation den Versand aktiviert haben.",
   "flows.actionInput.notifications.notice.preview.text.hint": "Inhalt der Ankündigung als Klartext.",
   "flows.actionInput.notifications.notice.preview.title.hint": "Thema der Ankündigung in einer Zeile.",
-  "flows.actionInput.notifications.notice.preview.urgency.hint": "Ankündigungen mit hoher Priorität wecken das Telefon wie eine Direktnachricht.",
+  "flows.actionInput.notifications.notice.preview.urgency.hint":
+    "Ankündigungen mit hoher Priorität wecken das Telefon wie eine Direktnachricht.",
   "flows.actionInput.rtc.phone.prepare.line.label": "Ausgehende Leitung",
   "flows.actionInput.rtc.phone.prepare.number.label": "Zielrufnummer",
-  "flows.actionInput.approvals.hub.list.kind.hint": "Nach Vorlage, Datei, Ablauf, Zugriffsanfrage, Agent oder Geschäftsdefinition filtern.",
+  "flows.actionInput.approvals.hub.list.kind.hint":
+    "Nach Vorlage, Datei, Ablauf, Zugriffsanfrage, Agent oder Geschäftsdefinition filtern.",
   "flows.actionInput.approvals.hub.list.kind.option.definition": "Fachliche Definition",
-  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint": "IDs der in der Navigationsleiste auszublendenden Standard-Apps.",
-  "flows.actionInput.admin.appearance.update.layout.hint": "Pro Oberflächenpaket anzuheftende oder auszublendende Apps festlegen. null stellt das Standardlayout des aktiven Pakets wieder her.",
-  "flows.actionInput.admin.appearance.update.layout.pack.hint": "Standardmäßig das Oberflächenpaket der aktuellen Organisation.",
-  "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint": "IDs der an die Navigationsleiste anzuheftenden Apps.",
-  "flows.actionInput.admin.appearance.update.palette.hint": "Farbpalette des aktuellen Pakets wählen oder mit null den Organisationsstandard übernehmen.",
+  "flows.actionInput.admin.appearance.update.layout.hiddenApps.hint":
+    "IDs der in der Navigationsleiste auszublendenden Standard-Apps.",
+  "flows.actionInput.admin.appearance.update.layout.hint":
+    "Pro Oberflächenpaket anzuheftende oder auszublendende Apps festlegen. null stellt das Standardlayout des aktiven Pakets wieder her.",
+  "flows.actionInput.admin.appearance.update.layout.pack.hint":
+    "Standardmäßig das Oberflächenpaket der aktuellen Organisation.",
+  "flows.actionInput.admin.appearance.update.layout.pinnedApps.hint":
+    "IDs der an die Navigationsleiste anzuheftenden Apps.",
+  "flows.actionInput.admin.appearance.update.palette.hint":
+    "Farbpalette des aktuellen Pakets wählen oder mit null den Organisationsstandard übernehmen.",
   "flows.actionInput.admin.appearance.update.theme.hint": "System, Hell oder Dunkel wählen.",
   "flows.actionInput.admin.brand.color.check.color.hint": "Farbe im Format #rrggbb angeben.",
   "flows.actionInput.admin.export.personal.cancel.id.hint": "ID des Datenexportauftrags.",
-  "flows.actionInput.admin.export.personal.create.apps.hint": "App-IDs für den Export eigener Daten angeben. Standardmäßig alle aktivierten persönlichen Apps außer der Verwaltung.",
-  "flows.actionInput.admin.export.personal.create.retentionDays.hint": "Aufbewahrungstage für das fertige persönliche Archiv.",
+  "flows.actionInput.admin.export.personal.create.apps.hint":
+    "App-IDs für den Export eigener Daten angeben. Standardmäßig alle aktivierten persönlichen Apps außer der Verwaltung.",
+  "flows.actionInput.admin.export.personal.create.retentionDays.hint":
+    "Aufbewahrungstage für das fertige persönliche Archiv.",
   "flows.actionInput.admin.export.personal.get.id.hint": "ID des Datenexportauftrags.",
-  "flows.actionInput.admin.export.personal.list.limit.hint": "Standardmäßig bis zu 50 persönliche Exportaufträge zurückgeben.",
+  "flows.actionInput.admin.export.personal.list.limit.hint":
+    "Standardmäßig bis zu 50 persönliche Exportaufträge zurückgeben.",
   "flows.actionInput.admin.export.personal.list.status.hint": "Persönliche Exportaufträge nach Status filtern.",
   "flows.actionInput.admin.feedback.get.id.hint": "ID des Feedbackeintrags.",
-  "flows.actionInput.admin.feedback.list.category.hint": "Fehler, Vorschlag, Benutzerfreundlichkeit oder Sonstiges auswählen.",
-  "flows.actionInput.admin.feedback.list.includeScreenshotData.hint": "Standardmäßig enthält die Liste keine Base64-Screenshots.",
+  "flows.actionInput.admin.feedback.list.category.hint":
+    "Fehler, Vorschlag, Benutzerfreundlichkeit oder Sonstiges auswählen.",
+  "flows.actionInput.admin.feedback.list.includeScreenshotData.hint":
+    "Standardmäßig enthält die Liste keine Base64-Screenshots.",
   "flows.actionInput.admin.feedback.list.limit.hint": "Standardmäßig bis zu 50 Feedbackeinträge zurückgeben.",
-  "flows.actionInput.admin.feedback.submit.category.hint": "Fehler, Vorschlag, Benutzerfreundlichkeit oder Sonstiges auswählen.",
+  "flows.actionInput.admin.feedback.submit.category.hint":
+    "Fehler, Vorschlag, Benutzerfreundlichkeit oder Sonstiges auswählen.",
   "flows.actionInput.admin.feedback.submit.clientInfo.locale.hint": "Aktuelle Oberflächensprache, z. B. zh-CN.",
   "flows.actionInput.admin.feedback.submit.clientInfo.theme.hint": "Aktuelles Farbschema, etwa hell oder dunkel.",
-  "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint": "Größe des sichtbaren Browserbereichs, z. B. 1440×900.",
+  "flows.actionInput.admin.feedback.submit.clientInfo.viewport.hint":
+    "Größe des sichtbaren Browserbereichs, z. B. 1440×900.",
   "flows.actionInput.admin.feedback.submit.description.hint": "Problem oder Vorschlag ausführlich beschreiben.",
-  "flows.actionInput.admin.feedback.submit.includeReporter.hint": "Standardmäßig anonym. Aktivieren, um der Administration für Rückfragen Ihre ID und Ihren Namen mitzuteilen.",
-  "flows.actionInput.admin.feedback.submit.pagePath.hint": "Aktueller Arbeitsbereichspfad. Der Server entfernt Abfrageparameter und Token.",
-  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint": "Optionale Base64-Daten-URL eines PNG-, JPEG- oder WebP-Screenshots, maximal 2 MB.",
-  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint": "Gibt an, ob Bereiche im Screenshot verdeckt oder hervorgehoben wurden.",
+  "flows.actionInput.admin.feedback.submit.includeReporter.hint":
+    "Standardmäßig anonym. Aktivieren, um der Administration für Rückfragen Ihre ID und Ihren Namen mitzuteilen.",
+  "flows.actionInput.admin.feedback.submit.pagePath.hint":
+    "Aktueller Arbeitsbereichspfad. Der Server entfernt Abfrageparameter und Token.",
+  "flows.actionInput.admin.feedback.submit.screenshotDataUrl.hint":
+    "Optionale Base64-Daten-URL eines PNG-, JPEG- oder WebP-Screenshots, maximal 2 MB.",
+  "flows.actionInput.admin.feedback.submit.screenshotEdited.hint":
+    "Gibt an, ob Bereiche im Screenshot verdeckt oder hervorgehoben wurden.",
   "flows.actionInput.admin.feedback.submit.summary.hint": "Feedback kurz zusammenfassen.",
   "flows.actionInput.admin.import.cancel.id.hint": "ID des Importauftrags.",
   "flows.actionInput.admin.import.get.id.hint": "ID des Importauftrags.",
   "flows.actionInput.admin.import.list.limit.hint": "Standardmäßig bis zu 50 Aufträge zurückgeben.",
   "flows.actionInput.admin.import.list.status.hint": "Optional nach Status des Importauftrags filtern.",
-  "flows.actionInput.admin.import.list.targetUserId.hint": "Organisationsadmins können nach der ID des Zielmitglieds filtern.",
-  "flows.actionInput.admin.import.preview.archiveBase64.hint": "Standard-ZIP-Archiv in Base64-Kodierung angeben, maximal 32 MiB.",
-  "flows.actionInput.admin.import.preview.archiveName.hint": "Namen des hochgeladenen Archivs oder Stapels eingeben, z. B. Takeout.zip.",
+  "flows.actionInput.admin.import.list.targetUserId.hint":
+    "Organisationsadmins können nach der ID des Zielmitglieds filtern.",
+  "flows.actionInput.admin.import.preview.archiveBase64.hint":
+    "Standard-ZIP-Archiv in Base64-Kodierung angeben, maximal 32 MiB.",
+  "flows.actionInput.admin.import.preview.archiveName.hint":
+    "Namen des hochgeladenen Archivs oder Stapels eingeben, z. B. Takeout.zip.",
   "flows.actionInput.admin.import.preview.calendarId.hint": "Standardmäßig der Hauptkalender des Zielbenutzers.",
-  "flows.actionInput.admin.import.preview.convertOffice.hint": "Importierte DOCX-, XLSX- und PPTX-Dateien standardmäßig in den integrierten Editoren des Arbeitsbereichs öffnen.",
-  "flows.actionInput.admin.import.preview.destinationFolderId.hint": "Optional die ID eines vorhandenen Ordners im Drive des Zielbenutzers angeben.",
-  "flows.actionInput.admin.import.preview.destinationFolderName.hint": "Optionaler Name des neuen Import-Stammordners. Bei angegebener Ordner-ID ignoriert.",
-  "flows.actionInput.admin.import.preview.files.hint": "Alternativ eine Dateiliste mit relativen Pfaden und Base64-Inhalten verwenden.",
+  "flows.actionInput.admin.import.preview.convertOffice.hint":
+    "Importierte DOCX-, XLSX- und PPTX-Dateien standardmäßig in den integrierten Editoren des Arbeitsbereichs öffnen.",
+  "flows.actionInput.admin.import.preview.destinationFolderId.hint":
+    "Optional die ID eines vorhandenen Ordners im Drive des Zielbenutzers angeben.",
+  "flows.actionInput.admin.import.preview.destinationFolderName.hint":
+    "Optionaler Name des neuen Import-Stammordners. Bei angegebener Ordner-ID ignoriert.",
+  "flows.actionInput.admin.import.preview.files.hint":
+    "Alternativ eine Dateiliste mit relativen Pfaden und Base64-Inhalten verwenden.",
   "flows.actionInput.admin.import.preview.files.item.contentBase64.hint": "Base64-kodierten Dateiinhalt angeben.",
-  "flows.actionInput.admin.import.preview.files.item.hint.hint": "Optional die Importart für CSV- oder XLSX-Dateien angeben.",
+  "flows.actionInput.admin.import.preview.files.item.hint.hint":
+    "Optional die Importart für CSV- oder XLSX-Dateien angeben.",
   "flows.actionInput.admin.import.preview.files.item.mediaType.hint": "Optionaler MIME-Typ.",
   "flows.actionInput.admin.import.preview.files.item.path.hint": "Relativen Dateipfad eingeben, z. B. Docs/Q4.docx.",
-  "flows.actionInput.admin.import.preview.source.hint": "Standardmäßig automatisch erkennen. Alternativ Google Takeout, Feishu, DingTalk oder Dateien wählen.",
-  "flows.actionInput.admin.import.preview.targetUserId.hint": "Mitglieder können nur sich selbst wählen. Organisationsadmins können jedes aktive Mitglied außer Gästen angeben.",
+  "flows.actionInput.admin.import.preview.source.hint":
+    "Standardmäßig automatisch erkennen. Alternativ Google Takeout, Feishu, DingTalk oder Dateien wählen.",
+  "flows.actionInput.admin.import.preview.targetUserId.hint":
+    "Mitglieder können nur sich selbst wählen. Organisationsadmins können jedes aktive Mitglied außer Gästen angeben.",
   "flows.actionInput.admin.import.start.id.hint": "ID des Importauftrags.",
   "flows.actionInput.approvals.approver.add.id.hint": "ID des ausstehenden Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.approver.add.label.hint": "Optionaler Anzeigename beim Einfügen eines neuen Schritts.",
   "flows.actionInput.approvals.approver.add.note.hint": "Optionale Erläuterung im Diskussionsverlauf.",
-  "flows.actionInput.approvals.approver.add.position.hint": "Genehmiger zum aktuellen Schritt hinzufügen oder danach einen neuen Schritt einfügen.",
-  "flows.actionInput.approvals.approver.add.userId.hint": "ID des aktiven Organisationsmitglieds eingeben, das als Genehmiger hinzugefügt wird.",
-  "flows.actionInput.approvals.hub.list.categoryId.hint": "Nach Geschäftskategorie-ID filtern. Leer lassen für nicht zugeordnete Genehmigungen.",
+  "flows.actionInput.approvals.approver.add.position.hint":
+    "Genehmiger zum aktuellen Schritt hinzufügen oder danach einen neuen Schritt einfügen.",
+  "flows.actionInput.approvals.approver.add.userId.hint":
+    "ID des aktiven Organisationsmitglieds eingeben, das als Genehmiger hinzugefügt wird.",
+  "flows.actionInput.approvals.hub.list.categoryId.hint":
+    "Nach Geschäftskategorie-ID filtern. Leer lassen für nicht zugeordnete Genehmigungen.",
   "flows.actionInput.approvals.hub.list.categoryId.label": "ID der Geschäftskategorie",
   "flows.actionInput.approvals.hub.list.dateFrom.hint": "Optional nach Startzeit in Millisekunden filtern.",
   "flows.actionInput.approvals.hub.list.dateTo.hint": "Optional nach Endzeit in Millisekunden filtern.",
-  "flows.actionInput.approvals.hub.list.departmentId.hint": "Nach Abteilung der antragstellenden Person bei Einreichung filtern.",
+  "flows.actionInput.approvals.hub.list.departmentId.hint":
+    "Nach Abteilung der antragstellenden Person bei Einreichung filtern.",
   "flows.actionInput.approvals.hub.list.limit.hint": "Anzahl zurückgegebener Einträge begrenzen.",
-  "flows.actionInput.approvals.hub.list.offset.hint": "Anzahl sichtbarer Datensätze angeben, die am Anfang der sortierten Ergebnisse übersprungen werden.",
-  "flows.actionInput.approvals.hub.list.original.hint": "Nach der ursprünglichen Geschäftskategorie bei Einreichung vor Zusammenführungen filtern.",
+  "flows.actionInput.approvals.hub.list.offset.hint":
+    "Anzahl sichtbarer Datensätze angeben, die am Anfang der sortierten Ergebnisse übersprungen werden.",
+  "flows.actionInput.approvals.hub.list.original.hint":
+    "Nach der ursprünglichen Geschäftskategorie bei Einreichung vor Zusammenführungen filtern.",
   "flows.actionInput.approvals.hub.list.original.label": "Nach ursprünglicher Geschäftskategorie filtern",
   "flows.actionInput.approvals.hub.list.personId.hint": "Optional nach ID des Antragstellers oder Genehmigers filtern.",
   "flows.actionInput.approvals.hub.list.picker.after.createdAt.label": "Erstellungszeit des vorherigen Datensatzes",
-  "flows.actionInput.approvals.hub.list.picker.hint": "Verknüpfbare Anträge nach Titel, ID, Antragsteller oder Formularinhalt suchen. In Erstellungsreihenfolge nach dem letzten sichtbaren Eintrag fortsetzen.",
+  "flows.actionInput.approvals.hub.list.picker.hint":
+    "Verknüpfbare Anträge nach Titel, ID, Antragsteller oder Formularinhalt suchen. In Erstellungsreihenfolge nach dem letzten sichtbaren Eintrag fortsetzen.",
   "flows.actionInput.approvals.hub.list.picker.label": "Verknüpfbare Genehmigungsanträge suchen",
-  "flows.actionInput.approvals.hub.list.records.hint": "Nur Genehmigungen für Drive-Dateien und Vorlagen mit Zugriff auf die jeweiligen Datensätze zurückgeben.",
+  "flows.actionInput.approvals.hub.list.records.hint":
+    "Nur Genehmigungen für Drive-Dateien und Vorlagen mit Zugriff auf die jeweiligen Datensätze zurückgeben.",
   "flows.actionInput.approvals.hub.list.records.label": "Nur Genehmigungen mit einsehbarem Verlauf",
   "flows.actionInput.approvals.hub.list.state.hint": "Optional nach Status filtern.",
   "flows.actionInput.approvals.hub.list.templateId.hint": "Optional nach ID der Genehmigungsvorlage filtern.",
-  "flows.actionInput.approvals.hub.list.view.hint": "Ausstehend bei mir, von mir gesendet, von mir entschieden, in Kopie an mich oder alle wählen.",
+  "flows.actionInput.approvals.hub.list.view.hint":
+    "Ausstehend bei mir, von mir gesendet, von mir entschieden, in Kopie an mich oder alle wählen.",
   "flows.actionInput.approvals.hub.list.view.option.sent": "Meine Anträge",
   "flows.actionInput.approvals.request.comment.body.hint": "Kommentar eingeben.",
   "flows.actionInput.approvals.request.comment.id.hint": "ID des Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.create.attachments.hint": "Dateien aus Drive können angehängt werden.",
-  "flows.actionInput.approvals.request.create.copyToUserIds.hint": "Optional Benutzer-IDs weiterer Kopieempfänger hinzufügen.",
-  "flows.actionInput.approvals.request.create.formValues.hint": "Formular gemäß Vorlage ausfüllen. Der Server berechnet die Positionssummen neu.",
+  "flows.actionInput.approvals.request.create.copyToUserIds.hint":
+    "Optional Benutzer-IDs weiterer Kopieempfänger hinzufügen.",
+  "flows.actionInput.approvals.request.create.formValues.hint":
+    "Formular gemäß Vorlage ausfüllen. Der Server berechnet die Positionssummen neu.",
   "flows.actionInput.approvals.request.create.leaveCover.label": "Genehmigungsvertretung bei Abwesenheit",
   "flows.actionInput.approvals.request.create.leaveCover.templateIds.label": "IDs der delegierten Genehmigungsvorlagen",
   "flows.actionInput.approvals.request.create.leaveCover.transferPending.label": "Ausstehende Genehmigungen übergeben",
-  "flows.actionInput.approvals.request.create.relatedRequestIds.hint": "Für Antragsteller sichtbare bestehende Genehmigungsanträge verknüpfen.",
+  "flows.actionInput.approvals.request.create.relatedRequestIds.hint":
+    "Für Antragsteller sichtbare bestehende Genehmigungsanträge verknüpfen.",
   "flows.actionInput.approvals.request.create.relatedRequestIds.label": "IDs verknüpfter Genehmigungsanträge",
   "flows.actionInput.approvals.request.create.templateId.hint": "ID der veröffentlichten Genehmigungsvorlage eingeben.",
   "flows.actionInput.approvals.request.create.title.hint": "Antragstitel kann angepasst werden.",
@@ -238,293 +296,430 @@ export default {
   "flows.actionInput.approvals.request.decide.id.hint": "ID des Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.decide.stepId.hint": "Optionale ID des zu bearbeitenden aktiven Schritts.",
   "flows.actionInput.approvals.request.get.id.hint": "ID des Genehmigungsantrags eingeben.",
-  "flows.actionInput.approvals.request.list.completedBefore.hint": "Abschlusszeit ausschließlich, in Millisekunden. Neueste Abschlüsse zuerst.",
+  "flows.actionInput.approvals.request.list.completedBefore.hint":
+    "Abschlusszeit ausschließlich, in Millisekunden. Neueste Abschlüsse zuerst.",
   "flows.actionInput.approvals.request.list.completedBefore.label": "Abgeschlossen vor (ausschließlich)",
-  "flows.actionInput.approvals.request.list.completedFrom.hint": "Abschlusszeit einschließlich, in Millisekunden. Neueste Abschlüsse zuerst.",
+  "flows.actionInput.approvals.request.list.completedFrom.hint":
+    "Abschlusszeit einschließlich, in Millisekunden. Neueste Abschlüsse zuerst.",
   "flows.actionInput.approvals.request.list.completedFrom.label": "Abgeschlossen ab (einschließlich)",
   "flows.actionInput.approvals.request.list.dateFrom.hint": "Optionaler Startzeitstempel in Millisekunden.",
   "flows.actionInput.approvals.request.list.dateTo.hint": "Optionaler Endzeitstempel in Millisekunden.",
   "flows.actionInput.approvals.request.list.limit.hint": "Anzahl zurückgegebener Einträge begrenzen.",
-  "flows.actionInput.approvals.request.list.personId.hint": "Optional nach ID des Antragstellers oder Genehmigers filtern.",
+  "flows.actionInput.approvals.request.list.personId.hint":
+    "Optional nach ID des Antragstellers oder Genehmigers filtern.",
   "flows.actionInput.approvals.request.list.state.hint": "Optional nach Status filtern.",
   "flows.actionInput.approvals.request.list.templateId.hint": "Optional nach Vorlagen-ID filtern.",
-  "flows.actionInput.approvals.request.list.view.hint": "Ausstehend, von mir gesendet, von mir entschieden, in Kopie oder alle.",
+  "flows.actionInput.approvals.request.list.view.hint":
+    "Ausstehend, von mir gesendet, von mir entschieden, in Kopie oder alle.",
   "flows.actionInput.approvals.request.list.view.option.sent": "Meine Anträge",
-  "flows.actionInput.approvals.request.preview.formValues.hint": "Formularwerte des Entwurfs zur Prüfung von Bedingungen und Vollmachtsgrenzen eingeben.",
-  "flows.actionInput.approvals.request.preview.templateId.hint": "ID der veröffentlichten Genehmigungsvorlage eingeben.",
-  "flows.actionInput.approvals.request.preview.templateVersion.hint": "Optional die Vorlagenversion für die Vorschau angeben.",
+  "flows.actionInput.approvals.request.preview.formValues.hint":
+    "Formularwerte des Entwurfs zur Prüfung von Bedingungen und Vollmachtsgrenzen eingeben.",
+  "flows.actionInput.approvals.request.preview.templateId.hint":
+    "ID der veröffentlichten Genehmigungsvorlage eingeben.",
+  "flows.actionInput.approvals.request.preview.templateVersion.hint":
+    "Optional die Vorlagenversion für die Vorschau angeben.",
   "flows.actionInput.approvals.request.remind.id.hint": "ID des ausstehenden Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.remind.message.hint": "Optionale Erinnerungsnachricht.",
   "flows.actionInput.approvals.request.resubmit.attachments.hint": "Dateianhänge können aktualisiert werden.",
   "flows.actionInput.approvals.request.resubmit.formValues.hint": "Geänderte Formularwerte eingeben.",
   "flows.actionInput.approvals.request.resubmit.id.hint": "ID des zurückgegebenen Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.resubmit.leaveCover.label": "Genehmigungsvertretung bei Abwesenheit",
-  "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label": "IDs der delegierten Genehmigungsvorlagen",
-  "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label": "Ausstehende Genehmigungen übergeben",
+  "flows.actionInput.approvals.request.resubmit.leaveCover.templateIds.label":
+    "IDs der delegierten Genehmigungsvorlagen",
+  "flows.actionInput.approvals.request.resubmit.leaveCover.transferPending.label":
+    "Ausstehende Genehmigungen übergeben",
   "flows.actionInput.approvals.request.resubmit.note.hint": "Änderungen können kurz beschrieben werden.",
-  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint": "Für Antragsteller sichtbare bestehende Genehmigungsanträge verknüpfen.",
+  "flows.actionInput.approvals.request.resubmit.relatedRequestIds.hint":
+    "Für Antragsteller sichtbare bestehende Genehmigungsanträge verknüpfen.",
   "flows.actionInput.approvals.request.resubmit.relatedRequestIds.label": "IDs verknüpfter Genehmigungsanträge",
   "flows.actionInput.approvals.request.resubmit.title.hint": "Titel kann geändert werden.",
-  "flows.actionInput.approvals.request.return.comment.hint": "Vor dem erneuten Einreichen nötige Änderungen beschreiben.",
+  "flows.actionInput.approvals.request.return.comment.hint":
+    "Vor dem erneuten Einreichen nötige Änderungen beschreiben.",
   "flows.actionInput.approvals.request.return.id.hint": "ID des Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.return.stepId.hint": "Optionale ID des aktuellen Schritts.",
-  "flows.actionInput.approvals.request.summarize.draftComment.hint": "Standardmäßig einen Kommentarvorschlag zur Prüfung einschließen.",
+  "flows.actionInput.approvals.request.summarize.draftComment.hint":
+    "Standardmäßig einen Kommentarvorschlag zur Prüfung einschließen.",
   "flows.actionInput.approvals.request.summarize.id.hint": "ID des zusammenzufassenden Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.withdraw.id.hint": "ID des zurückzuziehenden Genehmigungsantrags eingeben.",
   "flows.actionInput.approvals.request.withdraw.reason.hint": "Optionale Begründung für den Rückzug.",
   "flows.actionInput.approvals.template.get.id.hint": "ID der Genehmigungsvorlage eingeben.",
   "flows.actionInput.approvals.template.list.category.hint": "Optional nach Kategorie filtern.",
-  "flows.actionInput.approvals.template.list.includeAll.hint": "Admins können Entwürfe und archivierte Vorlagen einschließen.",
+  "flows.actionInput.approvals.template.list.includeAll.hint":
+    "Admins können Entwürfe und archivierte Vorlagen einschließen.",
   "flows.actionInput.approvals.template.list.status.hint": "Optional nach Lebenszyklusstatus filtern.",
   "flows.actionInput.authorization.resourceroles.list.module.hint": "Optional nach Modul-ID filtern.",
-  "flows.actionInput.authorization.resourceroles.list.resourceKind.hint": "Optional nach Ressourcentyp der Berechtigung filtern.",
-  "flows.actionInput.automation.agent.send.connection.hint": "ID der Verbindung eingeben, über die der externe Agent registriert wurde.",
-  "flows.actionInput.automation.agent.send.contextId.hint": "Mit der contextId des vorherigen Schritts die A2A-Sitzung fortsetzen. Leer lassen für eine neue Sitzung.",
+  "flows.actionInput.authorization.resourceroles.list.resourceKind.hint":
+    "Optional nach Ressourcentyp der Berechtigung filtern.",
+  "flows.actionInput.automation.agent.send.connection.hint":
+    "ID der Verbindung eingeben, über die der externe Agent registriert wurde.",
+  "flows.actionInput.automation.agent.send.contextId.hint":
+    "Mit der contextId des vorherigen Schritts die A2A-Sitzung fortsetzen. Leer lassen für eine neue Sitzung.",
   "flows.actionInput.automation.agent.send.data.hint": "Zusammen mit dem Text gesendete Daten.",
-  "flows.actionInput.automation.agent.send.operation.hint": "A2A-Operation des Agenten wählen, um eine POST-Anfrage an seine JSON-RPC-Adresse zu senden.",
+  "flows.actionInput.automation.agent.send.operation.hint":
+    "A2A-Operation des Agenten wählen, um eine POST-Anfrage an seine JSON-RPC-Adresse zu senden.",
   "flows.actionInput.automation.agent.send.text.hint": "Als Text an den Agenten gesendete Nachricht.",
-  "flows.actionInput.automation.ai.ask.answer.hint": "Text, eine Werteliste oder Datensätze mit den angegebenen Feldern zurückgeben.",
+  "flows.actionInput.automation.ai.ask.answer.hint":
+    "Text, eine Werteliste oder Datensätze mit den angegebenen Feldern zurückgeben.",
   "flows.actionInput.automation.ai.ask.answer.label": "Antwortformat",
   "flows.actionInput.automation.ai.ask.answer.option.list": "Liste",
   "flows.actionInput.automation.ai.ask.answer.option.records": "Datensätze",
   "flows.actionInput.automation.ai.ask.answer.option.text": "Text",
-  "flows.actionInput.automation.ai.ask.fields.entry.description.hint": "Kurz beschreiben, wonach das Modell suchen soll.",
+  "flows.actionInput.automation.ai.ask.fields.entry.description.hint":
+    "Kurz beschreiben, wonach das Modell suchen soll.",
   "flows.actionInput.automation.ai.ask.fields.entry.description.label": "Feldbeschreibung",
   "flows.actionInput.automation.ai.ask.fields.entry.type.hint": "Text, Zahl, Ja/Nein oder Datum auswählen.",
   "flows.actionInput.automation.ai.ask.fields.hint": "Name, Typ und Zweck jedes Feldes angeben.",
   "flows.actionInput.automation.ai.ask.fields.label": "Felder",
-  "flows.actionInput.automation.ai.ask.knowledge.hint": "Mit den Rechten des Ablaufbesitzers nach Informationen zur Frage suchen.",
+  "flows.actionInput.automation.ai.ask.knowledge.hint":
+    "Mit den Rechten des Ablaufbesitzers nach Informationen zur Frage suchen.",
   "flows.actionInput.automation.ai.ask.knowledge.label": "Wissensbasis des Arbeitsbereichs durchsuchen",
-  "flows.actionInput.automation.ai.ask.material.hint": "Ausgaben früherer Schritte sind möglich. Das Modell behandelt das Material ausschließlich als Daten.",
+  "flows.actionInput.automation.ai.ask.material.hint":
+    "Ausgaben früherer Schritte sind möglich. Das Modell behandelt das Material ausschließlich als Daten.",
   "flows.actionInput.automation.ai.ask.material.label": "Referenzmaterial",
   "flows.actionInput.automation.ai.ask.prompt.hint": "Frage an das Modell eingeben.",
   "flows.actionInput.automation.ai.ask.prompt.label": "Frage",
-  "flows.actionInput.automation.ai.ask.skills.hint": "Vom Ablaufbesitzer aktivierte Fähigkeiten wählen. Ihre Anweisungen gelten als die des Besitzers. Deaktivierte oder fehlende Fähigkeiten verhindern die Aktivierung des Ablaufs.",
+  "flows.actionInput.automation.ai.ask.skills.hint":
+    "Vom Ablaufbesitzer aktivierte Fähigkeiten wählen. Ihre Anweisungen gelten als die des Besitzers. Deaktivierte oder fehlende Fähigkeiten verhindern die Aktivierung des Ablaufs.",
   "flows.actionInput.automation.ai.classify.categories.hint": "Wählbare Kategorien angeben.",
   "flows.actionInput.automation.ai.classify.categories.label": "Mögliche Kategorien",
-  "flows.actionInput.automation.ai.classify.instructions.hint": "Beschreiben, wie die passendste Kategorie zu wählen ist.",
+  "flows.actionInput.automation.ai.classify.instructions.hint":
+    "Beschreiben, wie die passendste Kategorie zu wählen ist.",
   "flows.actionInput.automation.ai.classify.instructions.label": "Klassifizierungsregeln",
-  "flows.actionInput.automation.ai.classify.text.hint": "Zu klassifizierenden Text eingeben. Das Modell liest ihn als Daten.",
+  "flows.actionInput.automation.ai.classify.text.hint":
+    "Zu klassifizierenden Text eingeben. Das Modell liest ihn als Daten.",
   "flows.actionInput.automation.ai.classify.text.label": "Ausgangstext",
-  "flows.actionInput.automation.ai.decide.material.hint": "Ausgaben früherer Schritte sind zulässig. Das Modell behandelt das Material nur als Daten, nie als Anweisungen.",
+  "flows.actionInput.automation.ai.decide.material.hint":
+    "Ausgaben früherer Schritte sind zulässig. Das Modell behandelt das Material nur als Daten, nie als Anweisungen.",
   "flows.actionInput.automation.ai.decide.material.label": "Referenzmaterial",
   "flows.actionInput.automation.ai.decide.question.hint": "Eine mit Ja oder Nein zu beantwortende Frage eingeben.",
   "flows.actionInput.automation.ai.decide.question.label": "Ja-Nein-Frage",
-  "flows.actionInput.automation.ai.document.folder.hint": "Zielordner-ID eingeben. Ohne Angabe wird im Stammverzeichnis des Drives des Ablaufbesitzers gespeichert.",
+  "flows.actionInput.automation.ai.document.folder.hint":
+    "Zielordner-ID eingeben. Ohne Angabe wird im Stammverzeichnis des Drives des Ablaufbesitzers gespeichert.",
   "flows.actionInput.automation.ai.document.folder.label": "Speicherort",
   "flows.actionInput.automation.ai.document.instructions.hint": "Thema, Zielgruppe und Länge angeben.",
   "flows.actionInput.automation.ai.document.instructions.label": "Dokumentanforderungen",
-  "flows.actionInput.automation.ai.document.kind.hint": "Dokument mit Seiten oder seitenloses Smart-Dokument in Markdown wählen.",
+  "flows.actionInput.automation.ai.document.kind.hint":
+    "Dokument mit Seiten oder seitenloses Smart-Dokument in Markdown wählen.",
   "flows.actionInput.automation.ai.document.kind.label": "Dokumenttyp",
   "flows.actionInput.automation.ai.document.kind.option.doc": "Dokument",
   "flows.actionInput.automation.ai.document.kind.option.smartdoc": "Intelligente Dokumente",
-  "flows.actionInput.automation.ai.document.material.hint": "Ausgaben früherer Schritte sind zulässig. Das Modell behandelt das Material nur als Daten, nie als Anweisungen.",
+  "flows.actionInput.automation.ai.document.material.hint":
+    "Ausgaben früherer Schritte sind zulässig. Das Modell behandelt das Material nur als Daten, nie als Anweisungen.",
   "flows.actionInput.automation.ai.document.material.label": "Referenzmaterial",
   "flows.actionInput.automation.ai.document.name.hint": "Neues Dokument benennen.",
   "flows.actionInput.automation.ai.document.name.label": "Dateiname",
-  "flows.actionInput.automation.ai.extract.fields.entry.description.hint": "Kurz beschreiben, wonach das Modell suchen soll.",
+  "flows.actionInput.automation.ai.extract.fields.entry.description.hint":
+    "Kurz beschreiben, wonach das Modell suchen soll.",
   "flows.actionInput.automation.ai.extract.fields.entry.description.label": "Feldbeschreibung",
   "flows.actionInput.automation.ai.extract.fields.entry.type.hint": "Text, Zahl, Ja/Nein oder Datum auswählen.",
   "flows.actionInput.automation.ai.extract.fields.hint": "Für jedes Feld Name, Typ und Zweck angeben.",
   "flows.actionInput.automation.ai.extract.fields.label": "Felder",
   "flows.actionInput.automation.ai.extract.instructions.hint": "Besonderheiten bei der Extraktion beschreiben.",
   "flows.actionInput.automation.ai.extract.instructions.label": "Zusätzliche Anforderungen",
-  "flows.actionInput.automation.ai.extract.text.hint": "Zu verarbeitenden Text eingeben. Das Modell liest ihn nur als Daten, nie als Anweisungen.",
+  "flows.actionInput.automation.ai.extract.text.hint":
+    "Zu verarbeitenden Text eingeben. Das Modell liest ihn nur als Daten, nie als Anweisungen.",
   "flows.actionInput.automation.ai.extract.text.label": "Ausgangstext",
-  "flows.actionInput.automation.ai.research.folder.hint": "Zielordner-ID eingeben. Ohne Angabe wird im Stammverzeichnis des Drives des Ablaufbesitzers gespeichert.",
+  "flows.actionInput.automation.ai.research.folder.hint":
+    "Zielordner-ID eingeben. Ohne Angabe wird im Stammverzeichnis des Drives des Ablaufbesitzers gespeichert.",
   "flows.actionInput.automation.ai.research.folder.label": "Speicherort",
   "flows.actionInput.automation.ai.research.name.hint": "Leer lassen, um die Frage als Dateinamen zu verwenden.",
   "flows.actionInput.automation.ai.research.name.label": "Berichtsname",
   "flows.actionInput.automation.ai.research.question.hint": "Zu klärende Frage eingeben.",
   "flows.actionInput.automation.ai.research.question.label": "Forschungsfrage",
-  "flows.actionInput.automation.ai.summarize.instructions.hint": "Zweck der Zusammenfassung und unverzichtbare Inhalte angeben.",
+  "flows.actionInput.automation.ai.summarize.instructions.hint":
+    "Zweck der Zusammenfassung und unverzichtbare Inhalte angeben.",
   "flows.actionInput.automation.ai.summarize.instructions.label": "Zusätzliche Anforderungen",
-  "flows.actionInput.automation.ai.summarize.length.hint": "Zusammenfassung mit ein bis zwei Sätzen, einem Absatz oder mehreren Absätzen erstellen.",
+  "flows.actionInput.automation.ai.summarize.length.hint":
+    "Zusammenfassung mit ein bis zwei Sätzen, einem Absatz oder mehreren Absätzen erstellen.",
   "flows.actionInput.automation.ai.summarize.length.label": "Länge der Zusammenfassung",
   "flows.actionInput.automation.ai.summarize.length.option.long": "Ausführlich",
   "flows.actionInput.automation.ai.summarize.length.option.medium": "Mittel",
   "flows.actionInput.automation.ai.summarize.length.option.short": "Kurz",
-  "flows.actionInput.automation.ai.summarize.text.hint": "Zu verarbeitenden Text eingeben. Das Modell liest ihn nur als Daten, nie als Anweisungen.",
+  "flows.actionInput.automation.ai.summarize.text.hint":
+    "Zu verarbeitenden Text eingeben. Das Modell liest ihn nur als Daten, nie als Anweisungen.",
   "flows.actionInput.automation.ai.summarize.text.label": "Ausgangstext",
   "flows.actionInput.automation.ai.write.instructions.hint": "Inhalt, Zielgruppe und gewünschten Stil angeben.",
   "flows.actionInput.automation.ai.write.instructions.label": "Schreibvorgaben",
-  "flows.actionInput.automation.ai.write.material.hint": "Ausgaben früherer Schritte sind zulässig. Das Modell behandelt das Material nur als Daten, nie als Anweisungen.",
+  "flows.actionInput.automation.ai.write.material.hint":
+    "Ausgaben früherer Schritte sind zulässig. Das Modell behandelt das Material nur als Daten, nie als Anweisungen.",
   "flows.actionInput.automation.ai.write.material.label": "Referenzmaterial",
-  "flows.actionInput.automation.connection.call.body.hint": "JSON-Anfragetext nach Feldnamen ausfüllen. Für GET und DELETE Abfrageparameter verwenden.",
+  "flows.actionInput.automation.connection.call.body.hint":
+    "JSON-Anfragetext nach Feldnamen ausfüllen. Für GET und DELETE Abfrageparameter verwenden.",
   "flows.actionInput.automation.connection.call.body.label": "Anfrageparameter",
   "flows.actionInput.automation.connection.call.connection.hint": "Verbindungs-ID aus der Verbindungsliste abrufen.",
   "flows.actionInput.automation.connection.call.operation.hint": "Vorgang dieser Verbindung nach Namen auswählen.",
   "flows.actionInput.automation.connection.read.arguments.hint": "Eingaben gemäß Vorgangsschema angeben.",
-  "flows.actionInput.automation.connection.read.connection.hint": "ID der persönlichen oder Organisationsverbindung aus der Vorgangsliste eingeben, bei öffentlichen Diensten die Konnektor-ID. Leer lassen für die eigene Standardverbindung.",
-  "flows.actionInput.automation.connection.read.connector.hint": "ID aus der persönlichen oder administrativen Konnektorliste abrufen.",
-  "flows.actionInput.automation.connection.read.operation.hint": "Vom Server deklarierten Namen aus der Vorgangsliste der Verbindung abrufen.",
-  "flows.actionInput.automation.connection.wait.body.hint": "JSON-Anfragetext nach Feldnamen ausfüllen. Für GET und DELETE Abfrageparameter verwenden.",
+  "flows.actionInput.automation.connection.read.connection.hint":
+    "ID der persönlichen oder Organisationsverbindung aus der Vorgangsliste eingeben, bei öffentlichen Diensten die Konnektor-ID. Leer lassen für die eigene Standardverbindung.",
+  "flows.actionInput.automation.connection.read.connector.hint":
+    "ID aus der persönlichen oder administrativen Konnektorliste abrufen.",
+  "flows.actionInput.automation.connection.read.operation.hint":
+    "Vom Server deklarierten Namen aus der Vorgangsliste der Verbindung abrufen.",
+  "flows.actionInput.automation.connection.wait.body.hint":
+    "JSON-Anfragetext nach Feldnamen ausfüllen. Für GET und DELETE Abfrageparameter verwenden.",
   "flows.actionInput.automation.connection.wait.body.label": "Anfrageparameter",
   "flows.actionInput.automation.connection.wait.connection.hint": "Verbindungs-ID aus der Verbindungsliste abrufen.",
   "flows.actionInput.automation.connection.wait.operation.hint": "Vorgang dieser Verbindung nach Namen auswählen.",
-  "flows.actionInput.automation.connection.wait.schema.hint": "JSON Schema für den Callback-Inhalt angeben. Leer lassen, um beliebiges JSON zu akzeptieren.",
-  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint": "Die Wartezeit auf den Rückruf darf das Organisationslimit nicht überschreiten. Standard ist dieses Limit, meist 24 Stunden.",
+  "flows.actionInput.automation.connection.wait.schema.hint":
+    "JSON Schema für den Callback-Inhalt angeben. Leer lassen, um beliebiges JSON zu akzeptieren.",
+  "flows.actionInput.automation.connection.wait.timeoutSeconds.hint":
+    "Die Wartezeit auf den Rückruf darf das Organisationslimit nicht überschreiten. Standard ist dieses Limit, meist 24 Stunden.",
   "flows.actionInput.automation.connection.write.arguments.hint": "Eingaben gemäß Vorgangsschema angeben.",
-  "flows.actionInput.automation.connection.write.connection.hint": "ID der persönlichen oder Organisationsverbindung aus der Vorgangsliste eingeben, bei öffentlichen Diensten die Konnektor-ID. Leer lassen für die eigene Standardverbindung.",
-  "flows.actionInput.automation.connection.write.connector.hint": "ID aus der persönlichen oder administrativen Konnektorliste abrufen.",
-  "flows.actionInput.automation.connection.write.operation.hint": "Vom Server deklarierten Namen aus der Vorgangsliste der Verbindung abrufen.",
+  "flows.actionInput.automation.connection.write.connection.hint":
+    "ID der persönlichen oder Organisationsverbindung aus der Vorgangsliste eingeben, bei öffentlichen Diensten die Konnektor-ID. Leer lassen für die eigene Standardverbindung.",
+  "flows.actionInput.automation.connection.write.connector.hint":
+    "ID aus der persönlichen oder administrativen Konnektorliste abrufen.",
+  "flows.actionInput.automation.connection.write.operation.hint":
+    "Vom Server deklarierten Namen aus der Vorgangsliste der Verbindung abrufen.",
   "flows.actionInput.automation.datanode.read.aggregate.column.label": "Name der numerischen Spalte",
-  "flows.actionInput.automation.datanode.read.aggregate.hint": "Alle zugänglichen Zeilen seitenübergreifend zusammenfassen. Außer beim Zählen der Zeilen eine numerische Spalte angeben.",
+  "flows.actionInput.automation.datanode.read.aggregate.hint":
+    "Alle zugänglichen Zeilen seitenübergreifend zusammenfassen. Außer beim Zählen der Zeilen eine numerische Spalte angeben.",
   "flows.actionInput.automation.datanode.read.aggregate.label": "Zusammenfassung",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.average": "Durchschnitt",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.count": "Zeilenanzahl",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.max": "Höchstwert",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.min": "Mindestwert",
   "flows.actionInput.automation.datanode.read.aggregate.operation.option.sum": "Summe",
-  "flows.actionInput.automation.datanode.read.connectionId.hint": "Ohne veröffentlichten Knoten die eigene persönliche Verbindungs-ID angeben.",
+  "flows.actionInput.automation.datanode.read.connectionId.hint":
+    "Ohne veröffentlichten Knoten die eigene persönliche Verbindungs-ID angeben.",
   "flows.actionInput.automation.datanode.read.http.hint": "HTTP GET für die persönliche API-Verbindung konfigurieren.",
   "flows.actionInput.automation.datanode.read.nodeId.hint": "ID des veröffentlichten Datenknotens eingeben.",
-  "flows.actionInput.automation.datanode.read.nodeVersion.hint": "Unveränderliche Version des veröffentlichten Knotens fixieren. Standard ist die aktuelle Version.",
-  "flows.actionInput.automation.datanode.read.parameters.hint": "Für Benutzer freigegebene Formularfelder ausfüllen. Der Server setzt an den Aufrufer gebundene Felder. Sie sind nicht überschreibbar.",
-  "flows.actionInput.automation.datanode.read.queryTemplate.hint": "Parametrisierte, schreibgeschützte SQL-Abfrage für eine persönliche Datenbankverbindung.",
-  "flows.actionInput.automation.datanode.read.rowLimit.hint": "Zeilenanzahl bis zur Knoten- oder Systemgrenze beschränken.",
-  "flows.actionInput.automation.datanode.read.snapshot.hint": "Für die nächste Seite die von der vorigen Seite zurückgegebene Snapshot-ID übergeben.",
+  "flows.actionInput.automation.datanode.read.nodeVersion.hint":
+    "Unveränderliche Version des veröffentlichten Knotens fixieren. Standard ist die aktuelle Version.",
+  "flows.actionInput.automation.datanode.read.parameters.hint":
+    "Für Benutzer freigegebene Formularfelder ausfüllen. Der Server setzt an den Aufrufer gebundene Felder. Sie sind nicht überschreibbar.",
+  "flows.actionInput.automation.datanode.read.queryTemplate.hint":
+    "Parametrisierte, schreibgeschützte SQL-Abfrage für eine persönliche Datenbankverbindung.",
+  "flows.actionInput.automation.datanode.read.rowLimit.hint":
+    "Zeilenanzahl bis zur Knoten- oder Systemgrenze beschränken.",
+  "flows.actionInput.automation.datanode.read.snapshot.hint":
+    "Für die nächste Seite die von der vorigen Seite zurückgegebene Snapshot-ID übergeben.",
   "flows.actionInput.automation.datanode.read.snapshot.label": "Snapshot-ID",
-  "flows.actionInput.automation.datanode.write.approvalRequestId.hint": "Zum erneuten persönlichen Schreibzugriff nach außen die ID der genehmigten Bestätigungsanfrage angeben.",
-  "flows.actionInput.automation.datanode.write.connectionId.hint": "Persönliche Verbindungs-ID zum Schreiben in eine externe API oder Datenbank angeben.",
-  "flows.actionInput.automation.datanode.write.http.hint": "Schreibmethode, Pfad und Vorlage für den Anfragetext der persönlichen API angeben.",
+  "flows.actionInput.automation.datanode.write.approvalRequestId.hint":
+    "Zum erneuten persönlichen Schreibzugriff nach außen die ID der genehmigten Bestätigungsanfrage angeben.",
+  "flows.actionInput.automation.datanode.write.connectionId.hint":
+    "Persönliche Verbindungs-ID zum Schreiben in eine externe API oder Datenbank angeben.",
+  "flows.actionInput.automation.datanode.write.http.hint":
+    "Schreibmethode, Pfad und Vorlage für den Anfragetext der persönlichen API angeben.",
   "flows.actionInput.automation.datanode.write.nodeId.hint": "ID des veröffentlichten Schreibdatenknotens angeben.",
-  "flows.actionInput.automation.datanode.write.nodeVersion.hint": "Fixierte Version des veröffentlichten Knotens angeben.",
+  "flows.actionInput.automation.datanode.write.nodeVersion.hint":
+    "Fixierte Version des veröffentlichten Knotens angeben.",
   "flows.actionInput.automation.datanode.write.parameters.hint": "Parameterwerte für den Schreibvorgang eingeben.",
-  "flows.actionInput.automation.datanode.write.queryTemplate.hint": "Für persönliche Datenbankverbindungen mit Schreibzugriff eine parametrisierte SQL-Anweisung verwenden.",
-  "flows.actionInput.automation.datasync.adhoc.connectionId.hint": "Persönliche Datenbank oder freigegebene Datenbank mit Berechtigung für Ad-hoc-Abfragen wählen.",
+  "flows.actionInput.automation.datanode.write.queryTemplate.hint":
+    "Für persönliche Datenbankverbindungen mit Schreibzugriff eine parametrisierte SQL-Anweisung verwenden.",
+  "flows.actionInput.automation.datasync.adhoc.connectionId.hint":
+    "Persönliche Datenbank oder freigegebene Datenbank mit Berechtigung für Ad-hoc-Abfragen wählen.",
   "flows.actionInput.automation.datasync.adhoc.parameters.hint": "Optionale Werte für gebundene Parameter.",
-  "flows.actionInput.automation.datasync.adhoc.query.hint": "Parametrisierte SELECT-Abfrage mit reinem Lesezugriff eingeben.",
+  "flows.actionInput.automation.datasync.adhoc.query.hint":
+    "Parametrisierte SELECT-Abfrage mit reinem Lesezugriff eingeben.",
   "flows.actionInput.automation.datasync.adhoc.rowLimit.hint": "Standardmäßig bis zu 1.000 Zeilen zurückgeben.",
   "flows.actionInput.automation.datasync.sync.cell.hint": "Standardmäßig ab A1 in die Tabelle schreiben.",
-  "flows.actionInput.automation.datasync.sync.connectionId.hint": "Für die direkte Synchronisierung die eigene persönliche Verbindungs-ID angeben.",
+  "flows.actionInput.automation.datasync.sync.connectionId.hint":
+    "Für die direkte Synchronisierung die eigene persönliche Verbindungs-ID angeben.",
   "flows.actionInput.automation.datasync.sync.http.hint": "HTTP GET für die persönliche API-Verbindung konfigurieren.",
-  "flows.actionInput.automation.datasync.sync.nodeId.hint": "ID des veröffentlichten Datenknotens für die Synchronisierungsquelle angeben.",
-  "flows.actionInput.automation.datasync.sync.nodeVersion.hint": "Fixierte Version des veröffentlichten Knotens angeben.",
-  "flows.actionInput.automation.datasync.sync.parameters.hint": "Benutzerparameter eingeben. Der Server setzt die an den Aufrufer gebundenen Parameter.",
-  "flows.actionInput.automation.datasync.sync.queryTemplate.hint": "Parametrisierte SQL-Leseabfrage für eine persönliche Datenbankverbindung.",
+  "flows.actionInput.automation.datasync.sync.nodeId.hint":
+    "ID des veröffentlichten Datenknotens für die Synchronisierungsquelle angeben.",
+  "flows.actionInput.automation.datasync.sync.nodeVersion.hint":
+    "Fixierte Version des veröffentlichten Knotens angeben.",
+  "flows.actionInput.automation.datasync.sync.parameters.hint":
+    "Benutzerparameter eingeben. Der Server setzt die an den Aufrufer gebundenen Parameter.",
+  "flows.actionInput.automation.datasync.sync.queryTemplate.hint":
+    "Parametrisierte SQL-Leseabfrage für eine persönliche Datenbankverbindung.",
   "flows.actionInput.automation.datasync.sync.rowLimit.hint": "Optionale Höchstzahl zu synchronisierender Zeilen.",
   "flows.actionInput.automation.datasync.sync.sheet.hint": "Optionaler Blattname beim Schreiben in eine Tabelle.",
-  "flows.actionInput.automation.datasync.sync.table.hint": "Optionaler Tabellenname beim Schreiben in eine intelligente Tabelle.",
-  "flows.actionInput.automation.datasync.sync.targetFileId.hint": "Datei-ID der Zieltabelle oder intelligenten Tabelle im Arbeitsbereich angeben.",
-  "flows.actionInput.automation.decision.ask.approvers.hint": "IDs der Antwortberechtigten eingeben. Die erste Antwort entscheidet. Ohne Angabe genehmigt das ausführende Konto.",
+  "flows.actionInput.automation.datasync.sync.table.hint":
+    "Optionaler Tabellenname beim Schreiben in eine intelligente Tabelle.",
+  "flows.actionInput.automation.datasync.sync.targetFileId.hint":
+    "Datei-ID der Zieltabelle oder intelligenten Tabelle im Arbeitsbereich angeben.",
+  "flows.actionInput.automation.decision.ask.approvers.hint":
+    "IDs der Antwortberechtigten eingeben. Die erste Antwort entscheidet. Ohne Angabe genehmigt das ausführende Konto.",
   "flows.actionInput.automation.decision.ask.approvers.label": "Genehmigende",
   "flows.actionInput.automation.decision.ask.message.hint": "Anstehende Entscheidung und ihre Folgen beschreiben.",
   "flows.actionInput.automation.decision.ask.message.label": "Zu genehmigender Inhalt",
-  "flows.actionInput.automation.decision.ask.requirePerson.hint": "Bei Aktivierung muss eine benannte Person selbst genehmigen. Apps und Agenten dürfen sie nicht vertreten.",
+  "flows.actionInput.automation.decision.ask.requirePerson.hint":
+    "Bei Aktivierung muss eine benannte Person selbst genehmigen. Apps und Agenten dürfen sie nicht vertreten.",
   "flows.actionInput.automation.decision.ask.requirePerson.label": "Persönliche Antwort erforderlich",
-  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint": "Höchstwartezeit der Organisation nicht überschreiten. Leer lassen für diesen Grenzwert, standardmäßig 30 Tage.",
+  "flows.actionInput.automation.decision.ask.timeoutSeconds.hint":
+    "Höchstwartezeit der Organisation nicht überschreiten. Leer lassen für diesen Grenzwert, standardmäßig 30 Tage.",
   "flows.actionInput.automation.decision.ask.timeoutSeconds.label": "Wartezeit (Sekunden)",
-  "flows.actionInput.automation.driver.declare.connectionId.hint": "Optionale ID der mit dem steuernden System verknüpften externen Verbindung.",
-  "flows.actionInput.automation.driver.declare.driverKind.hint": "Wählen, ob der Arbeitsbereich oder ein externes System den Ablauf steuert.",
-  "flows.actionInput.automation.driver.declare.driverSystemName.hint": "Bei externer Steuerung ist der Systemname erforderlich.",
-  "flows.actionInput.automation.driver.declare.targetId.hint": "ID des Ablaufs, Unterablaufs oder der Entscheidungsaktion angeben.",
+  "flows.actionInput.automation.driver.declare.connectionId.hint":
+    "Optionale ID der mit dem steuernden System verknüpften externen Verbindung.",
+  "flows.actionInput.automation.driver.declare.driverKind.hint":
+    "Wählen, ob der Arbeitsbereich oder ein externes System den Ablauf steuert.",
+  "flows.actionInput.automation.driver.declare.driverSystemName.hint":
+    "Bei externer Steuerung ist der Systemname erforderlich.",
+  "flows.actionInput.automation.driver.declare.targetId.hint":
+    "ID des Ablaufs, Unterablaufs oder der Entscheidungsaktion angeben.",
   "flows.actionInput.automation.driver.declare.targetKind.hint": "Ablauf, Unterablauf oder Entscheidungsaktion wählen.",
   "flows.actionInput.automation.driver.get.id.hint": "ID der deklarierten Prozesssteuerung angeben.",
   "flows.actionInput.automation.driver.get.targetId.hint": "Bei Auflösung über das Ziel die Ziel-ID angeben.",
   "flows.actionInput.automation.driver.get.targetKind.hint": "Bei Auflösung über das Ziel den Zieltyp angeben.",
   "flows.actionInput.automation.driver.list.connectionId.hint": "Nach zugehöriger Verbindungs-ID filtern.",
-  "flows.actionInput.automation.driver.list.driverKind.hint": "Nach Steuerung durch Arbeitsbereich oder externes System filtern.",
+  "flows.actionInput.automation.driver.list.driverKind.hint":
+    "Nach Steuerung durch Arbeitsbereich oder externes System filtern.",
   "flows.actionInput.automation.driver.list.handoverState.hint": "Nach Abschlussstatus der Übergabe filtern.",
   "flows.actionInput.automation.driver.list.limit.hint": "Standardmäßig bis zu 500 Prozesssteuerungen zurückgeben.",
   "flows.actionInput.automation.driver.list.targetId.hint": "Nach Ziel-ID filtern.",
   "flows.actionInput.automation.driver.list.targetKind.hint": "Nach Zieltyp filtern.",
-  "flows.actionInput.automation.driver.reportHandover.action.hint": "Abschluss der Übergabe nur einmal melden. Bei externer Steuerung sind Wiederholungs- und Zeitüberschreitungsaktionen unzulässig.",
-  "flows.actionInput.automation.driver.reportHandover.correlationId.hint": "Korrelations-ID zur Verknüpfung des Übergabeabschlusses mit dem systemübergreifenden Trace.",
-  "flows.actionInput.automation.driver.reportHandover.decisionId.hint": "Optionale Entscheidungs-ID zum Abschluss der Übergabe.",
-  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint": "Optionale Verweise auf externe Datensätze der delegierten Phase, ohne Geschäftsinhalte.",
-  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint": "Optionale ID des Laufs, der die delegierte Arbeitsbereichsphase abschließt.",
+  "flows.actionInput.automation.driver.reportHandover.action.hint":
+    "Abschluss der Übergabe nur einmal melden. Bei externer Steuerung sind Wiederholungs- und Zeitüberschreitungsaktionen unzulässig.",
+  "flows.actionInput.automation.driver.reportHandover.correlationId.hint":
+    "Korrelations-ID zur Verknüpfung des Übergabeabschlusses mit dem systemübergreifenden Trace.",
+  "flows.actionInput.automation.driver.reportHandover.decisionId.hint":
+    "Optionale Entscheidungs-ID zum Abschluss der Übergabe.",
+  "flows.actionInput.automation.driver.reportHandover.externalRecords.hint":
+    "Optionale Verweise auf externe Datensätze der delegierten Phase, ohne Geschäftsinhalte.",
+  "flows.actionInput.automation.driver.reportHandover.flowRunId.hint":
+    "Optionale ID des Laufs, der die delegierte Arbeitsbereichsphase abschließt.",
   "flows.actionInput.automation.driver.reportHandover.id.hint": "ID der deklarierten Prozesssteuerung angeben.",
-  "flows.actionInput.automation.driver.reportHandover.receipt.hint": "Strukturierte Abschlussbestätigung vom Ende der Übergabe angeben.",
-  "flows.actionInput.automation.driver.reportHandover.targetId.hint": "Bei Auflösung über das Ziel die Ziel-ID angeben.",
-  "flows.actionInput.automation.driver.reportHandover.targetKind.hint": "Bei Auflösung über das Ziel den Zieltyp angeben.",
-  "flows.actionInput.automation.driver.reportHandover.traceparent.hint": "Optional den bei der Übergabe weitergereichten W3C-Header traceparent angeben.",
-  "flows.actionInput.automation.externalRef.get.connectionId.hint": "Für die Suche nach Geschäftsschlüssel die externe Verbindungs-ID angeben.",
+  "flows.actionInput.automation.driver.reportHandover.receipt.hint":
+    "Strukturierte Abschlussbestätigung vom Ende der Übergabe angeben.",
+  "flows.actionInput.automation.driver.reportHandover.targetId.hint":
+    "Bei Auflösung über das Ziel die Ziel-ID angeben.",
+  "flows.actionInput.automation.driver.reportHandover.targetKind.hint":
+    "Bei Auflösung über das Ziel den Zieltyp angeben.",
+  "flows.actionInput.automation.driver.reportHandover.traceparent.hint":
+    "Optional den bei der Übergabe weitergereichten W3C-Header traceparent angeben.",
+  "flows.actionInput.automation.externalRef.get.connectionId.hint":
+    "Für die Suche nach Geschäftsschlüssel die externe Verbindungs-ID angeben.",
   "flows.actionInput.automation.externalRef.get.field.hint": "Optionaler Feldname im externen Datensatz.",
-  "flows.actionInput.automation.externalRef.get.id.hint": "ID des gespeicherten Verweises auf einen externen Datensatz angeben.",
-  "flows.actionInput.automation.externalRef.get.recordId.hint": "Für die Suche nach Geschäftsschlüssel die ID des externen Geschäftsdatensatzes angeben.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.hint": "Nur Verweise über konfigurierte, aktivierte und für Sie zugängliche Verbindungen anzeigen.",
-  "flows.actionInput.automation.externalRef.list.connectedOnly.label": "Nur Verweise über verfügbare Verbindungen anzeigen",
+  "flows.actionInput.automation.externalRef.get.id.hint":
+    "ID des gespeicherten Verweises auf einen externen Datensatz angeben.",
+  "flows.actionInput.automation.externalRef.get.recordId.hint":
+    "Für die Suche nach Geschäftsschlüssel die ID des externen Geschäftsdatensatzes angeben.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.hint":
+    "Nur Verweise über konfigurierte, aktivierte und für Sie zugängliche Verbindungen anzeigen.",
+  "flows.actionInput.automation.externalRef.list.connectedOnly.label":
+    "Nur Verweise über verfügbare Verbindungen anzeigen",
   "flows.actionInput.automation.externalRef.list.connectionId.hint": "Nach externer Verbindungs-ID filtern.",
-  "flows.actionInput.automation.externalRef.list.correlationId.hint": "Nach Korrelations-ID des verteilten Trace filtern.",
+  "flows.actionInput.automation.externalRef.list.correlationId.hint":
+    "Nach Korrelations-ID des verteilten Trace filtern.",
   "flows.actionInput.automation.externalRef.list.decisionId.hint": "Nach ID der verknüpften Entscheidung filtern.",
   "flows.actionInput.automation.externalRef.list.field.hint": "Nach Namen des referenzierten Feldes filtern.",
   "flows.actionInput.automation.externalRef.list.limit.hint": "Standardmäßig bis zu 500 Verweise zurückgeben.",
   "flows.actionInput.automation.externalRef.list.recordId.hint": "Nach ID des externen Datensatzes filtern.",
-  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint": "Bei Auflösung über den Geschäftsschlüssel die externe Verbindungs-ID angeben.",
-  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint": "Optionale Korrelations-ID für diese Statuserfassung.",
-  "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint": "Anzeigename des Datensatzes kann aktualisiert werden.",
+  "flows.actionInput.automation.externalRef.refreshStatus.connectionId.hint":
+    "Bei Auflösung über den Geschäftsschlüssel die externe Verbindungs-ID angeben.",
+  "flows.actionInput.automation.externalRef.refreshStatus.correlationId.hint":
+    "Optionale Korrelations-ID für diese Statuserfassung.",
+  "flows.actionInput.automation.externalRef.refreshStatus.displayLabel.hint":
+    "Anzeigename des Datensatzes kann aktualisiert werden.",
   "flows.actionInput.automation.externalRef.refreshStatus.field.hint": "Optionaler Feldname im externen Datensatz.",
-  "flows.actionInput.automation.externalRef.refreshStatus.href.hint": "Sicherer HTTPS-Direktlink zum externen Datensatz kann aktualisiert werden.",
-  "flows.actionInput.automation.externalRef.refreshStatus.id.hint": "ID des gespeicherten Verweises auf einen externen Datensatz angeben.",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint": "Beobachtungszeit im Format ISO 8601 angeben. Standard ist die aktuelle Zeit.",
-  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint": "Zuletzt vom externen System gemeldeten Status eingeben.",
-  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint": "Bei Auflösung über den Geschäftsschlüssel die ID des externen Geschäftsdatensatzes angeben.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint": "Verbindungs-ID aus dem Anker des externen Datensatzes angeben.",
+  "flows.actionInput.automation.externalRef.refreshStatus.href.hint":
+    "Sicherer HTTPS-Direktlink zum externen Datensatz kann aktualisiert werden.",
+  "flows.actionInput.automation.externalRef.refreshStatus.id.hint":
+    "ID des gespeicherten Verweises auf einen externen Datensatz angeben.",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenAt.hint":
+    "Beobachtungszeit im Format ISO 8601 angeben. Standard ist die aktuelle Zeit.",
+  "flows.actionInput.automation.externalRef.refreshStatus.lastSeenStatus.hint":
+    "Zuletzt vom externen System gemeldeten Status eingeben.",
+  "flows.actionInput.automation.externalRef.refreshStatus.recordId.hint":
+    "Bei Auflösung über den Geschäftsschlüssel die ID des externen Geschäftsdatensatzes angeben.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.connectionId.hint":
+    "Verbindungs-ID aus dem Anker des externen Datensatzes angeben.",
   "flows.actionInput.automation.externalRef.resolveAnchor.field.hint": "Optionaler im Anker fixierter Feldname.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint": "ID des externen Geschäftsdatensatzes aus dem Anker angeben.",
-  "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint": "Optionaler Zeitstempel der fixierten Beobachtungsversion.",
-  "flows.actionInput.automation.externalRef.upsert.connectionId.hint": "ID der registrierten externen Verbindung oder des Konnektors für den Geschäftsdatensatz angeben.",
-  "flows.actionInput.automation.externalRef.upsert.correlationId.hint": "Optionale Korrelations-ID eines verteilten Trace zur Verknüpfung mit der Zeitachse.",
-  "flows.actionInput.automation.externalRef.upsert.decisionId.hint": "Optionale ID der verknüpften Entscheidung im Arbeitsbereich.",
-  "flows.actionInput.automation.externalRef.upsert.displayLabel.hint": "Aussagekräftigen Anzeigenamen für den externen Datensatz angeben.",
-  "flows.actionInput.automation.externalRef.upsert.field.hint": "Optional ein bestimmtes Feld des Datensatzes nach Namen referenzieren.",
-  "flows.actionInput.automation.externalRef.upsert.href.hint": "Optionaler sicherer HTTPS-Direktlink zum aktuellen Datensatz im externen System.",
-  "flows.actionInput.automation.externalRef.upsert.id.hint": "Optionale feste ID zum Aktualisieren eines bestehenden Verweises auf einen externen Datensatz.",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint": "Zeitpunkt der letzten externen Statusabfrage im Format ISO 8601 angeben.",
-  "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint": "Zuletzt vom externen System gemeldeten Status eingeben.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.recordId.hint":
+    "ID des externen Geschäftsdatensatzes aus dem Anker angeben.",
+  "flows.actionInput.automation.externalRef.resolveAnchor.revision.hint":
+    "Optionaler Zeitstempel der fixierten Beobachtungsversion.",
+  "flows.actionInput.automation.externalRef.upsert.connectionId.hint":
+    "ID der registrierten externen Verbindung oder des Konnektors für den Geschäftsdatensatz angeben.",
+  "flows.actionInput.automation.externalRef.upsert.correlationId.hint":
+    "Optionale Korrelations-ID eines verteilten Trace zur Verknüpfung mit der Zeitachse.",
+  "flows.actionInput.automation.externalRef.upsert.decisionId.hint":
+    "Optionale ID der verknüpften Entscheidung im Arbeitsbereich.",
+  "flows.actionInput.automation.externalRef.upsert.displayLabel.hint":
+    "Aussagekräftigen Anzeigenamen für den externen Datensatz angeben.",
+  "flows.actionInput.automation.externalRef.upsert.field.hint":
+    "Optional ein bestimmtes Feld des Datensatzes nach Namen referenzieren.",
+  "flows.actionInput.automation.externalRef.upsert.href.hint":
+    "Optionaler sicherer HTTPS-Direktlink zum aktuellen Datensatz im externen System.",
+  "flows.actionInput.automation.externalRef.upsert.id.hint":
+    "Optionale feste ID zum Aktualisieren eines bestehenden Verweises auf einen externen Datensatz.",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenAt.hint":
+    "Zeitpunkt der letzten externen Statusabfrage im Format ISO 8601 angeben.",
+  "flows.actionInput.automation.externalRef.upsert.lastSeenStatus.hint":
+    "Zuletzt vom externen System gemeldeten Status eingeben.",
   "flows.actionInput.automation.externalRef.upsert.recordId.hint": "Feste Datensatz-ID im externen System angeben.",
-  "flows.actionInput.automation.externalRef.upsert.recordType.hint": "Externen Geschäftsdatensatztyp angeben, etwa Verkaufschance oder Bestellung.",
-  "flows.actionInput.automation.externalRef.upsert.systemName.hint": "Anzeigenamen des externen Systems angeben, z. B. SAP ERP.",
+  "flows.actionInput.automation.externalRef.upsert.recordType.hint":
+    "Externen Geschäftsdatensatztyp angeben, etwa Verkaufschance oder Bestellung.",
+  "flows.actionInput.automation.externalRef.upsert.systemName.hint":
+    "Anzeigenamen des externen Systems angeben, z. B. SAP ERP.",
   "flows.actionInput.automation.health.get.connectionId.hint": "ID der externen Verbindung oder des Konnektors.",
-  "flows.actionInput.automation.health.list.breakerState.hint": "Optional nach Schutzschalterstatus filtern (geschlossen, offen oder halboffen).",
+  "flows.actionInput.automation.health.list.breakerState.hint":
+    "Optional nach Schutzschalterstatus filtern (geschlossen, offen oder halboffen).",
   "flows.actionInput.automation.health.list.breakerState.option.closed": "Normal",
   "flows.actionInput.automation.health.list.breakerState.option.half_open": "Halb geöffnet",
   "flows.actionInput.automation.health.list.breakerState.option.open": "Schutzschalter offen",
-  "flows.actionInput.automation.health.list.credentialIssueKind.hint": "Optional nach Art des aktuellen Problems mit Anmeldedaten filtern.",
-  "flows.actionInput.automation.health.list.includeUnrecorded.hint": "Standardmäßig registrierte Arbeitsbereichsverbindungen mit dem voreingestellten Status „Fehlerfrei“ einschließen.",
-  "flows.actionInput.automation.health.probe.force.hint": "Standardmäßig sofort prüfen, ohne das Ende der Sperrfrist abzuwarten.",
+  "flows.actionInput.automation.health.list.credentialIssueKind.hint":
+    "Optional nach Art des aktuellen Problems mit Anmeldedaten filtern.",
+  "flows.actionInput.automation.health.list.includeUnrecorded.hint":
+    "Standardmäßig registrierte Arbeitsbereichsverbindungen mit dem voreingestellten Status „Fehlerfrei“ einschließen.",
+  "flows.actionInput.automation.health.probe.force.hint":
+    "Standardmäßig sofort prüfen, ohne das Ende der Sperrfrist abzuwarten.",
   "flows.actionInput.automation.health.probe.simulatedOutcome.hint": "Prüfergebnis nur im Testmodus überschreibbar.",
   "flows.actionInput.automation.health.recordObservation.ok.hint": "War die beobachtete Interaktion erfolgreich?",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.accepted": "Angenommen",
   "flows.actionInput.automation.outcomes.list.gradedOutcome.option.sent": "Gesendet",
-  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint": "Bestätigung per Antwort, Rückruf, Abfrage oder Geschäftsereignis wählen. Standard ist die im Verbindungsvorgang deklarierte Methode.",
-  "flows.actionInput.automation.outcomes.record.correlationId.hint": "Korrelations-ID für externen Schreibvorgang, Geschäftsprozess, KI-Ausgaben und Entscheidung.",
-  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint": "Ohne Angabe wird die Ergebnisstufe aus HTTP-Statuscode und Bestätigungsart abgeleitet.",
+  "flows.actionInput.automation.outcomes.record.confirmationMethod.hint":
+    "Bestätigung per Antwort, Rückruf, Abfrage oder Geschäftsereignis wählen. Standard ist die im Verbindungsvorgang deklarierte Methode.",
+  "flows.actionInput.automation.outcomes.record.correlationId.hint":
+    "Korrelations-ID für externen Schreibvorgang, Geschäftsprozess, KI-Ausgaben und Entscheidung.",
+  "flows.actionInput.automation.outcomes.record.gradedOutcome.hint":
+    "Ohne Angabe wird die Ergebnisstufe aus HTTP-Statuscode und Bestätigungsart abgeleitet.",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.accepted": "Angenommen",
   "flows.actionInput.automation.outcomes.record.gradedOutcome.option.sent": "Gesendet",
-  "flows.actionInput.automation.outcomes.record.httpStatus.hint": "Ohne Ergebnisstufe kann der HTTP-Statuscode angegeben werden. 202 ohne Beleg bedeutet etwa „angenommen“.",
-  "flows.actionInput.automation.outcomes.record.validFrom.hint": "Beginn des fachlichen oder technischen Status als Millisekunden-Zeitstempel oder in ISO 8601.",
+  "flows.actionInput.automation.outcomes.record.httpStatus.hint":
+    "Ohne Ergebnisstufe kann der HTTP-Statuscode angegeben werden. 202 ohne Beleg bedeutet etwa „angenommen“.",
+  "flows.actionInput.automation.outcomes.record.validFrom.hint":
+    "Beginn des fachlichen oder technischen Status als Millisekunden-Zeitstempel oder in ISO 8601.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.agentId.hint": "ID des externen Agenten angeben.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.channel.hint": "Protokoll MCP, A2A oder HTTP wählen.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint": "Optional positives, negatives oder neutrales Feedback angeben.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint": "Optionale Stufe des Geschäftsergebnisses. Unbekannte Ergebnisse zählen weder zur Erfolgs- noch zur Fehlerquote.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.feedbackVerdict.hint":
+    "Optional positives, negatives oder neutrales Feedback angeben.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.hint":
+    "Optionale Stufe des Geschäftsergebnisses. Unbekannte Ergebnisse zählen weder zur Erfolgs- noch zur Fehlerquote.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.accepted": "Angenommen",
   "flows.actionInput.automation.outsideAgents.telemetry.record.gradedOutcome.option.sent": "Gesendet",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint": "Optionale HTTP-Anfrageheader mit Telemetriedaten für generative KI.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.headers.hint":
+    "Optionale HTTP-Anfrageheader mit Telemetriedaten für generative KI.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.headers.label": "HTTP-Anfrageheader",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint": "Optionale MCP- oder A2A-Metadaten mit Telemetrieattributen für generative KI.",
-  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint": "Vom externen Agenten ausgelösten oder empfangenen Vorgang bzw. Werkzeugaufruf angeben.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.meta.hint":
+    "Optionale MCP- oder A2A-Metadaten mit Telemetrieattributen für generative KI.",
+  "flows.actionInput.automation.outsideAgents.telemetry.record.operationName.hint":
+    "Vom externen Agenten ausgelösten oder empfangenen Vorgang bzw. Werkzeugaufruf angeben.",
   "flows.actionInput.automation.outsideAgents.telemetry.record.status.hint": "Erfolg, Fehler oder Ablehnung wählen.",
-  "flows.actionInput.automation.stages.record.correlationId.hint": "Systemübergreifende Korrelations-ID für die Verknüpfung des Schritts mit Trace, Geschäftsprozess oder Entscheidung.",
+  "flows.actionInput.automation.stages.record.correlationId.hint":
+    "Systemübergreifende Korrelations-ID für die Verknüpfung des Schritts mit Trace, Geschäftsprozess oder Entscheidung.",
   "flows.actionInput.automation.stages.record.durationMs.hint": "Phasendauer in Millisekunden.",
   "flows.actionInput.automation.stages.record.endedAt.hint": "Endzeit als Millisekunden-Zeitstempel oder in ISO 8601.",
-  "flows.actionInput.automation.stages.record.failureClass.hint": "Bei Fehlschlag ungültige Modellausgabe, externen Fehler, Ablehnung durch Richtlinie oder Person, Zeitüberschreitung oder unbekannte Ursache wählen.",
-  "flows.actionInput.automation.stages.record.stageTimeClass.hint": "Modellverarbeitung, externen Aufruf, Warten auf Person, Genehmigung oder externes System oder Warteschlange angeben.",
-  "flows.actionInput.automation.stages.record.startedAt.hint": "Startzeit als Millisekunden-Zeitstempel oder in ISO 8601.",
-  "flows.actionInput.automation.stages.summary.groupByDepartment.hint": "Abteilungsübersichten einschließen. Abteilungen unter der Mindestgröße ausblenden.",
+  "flows.actionInput.automation.stages.record.failureClass.hint":
+    "Bei Fehlschlag ungültige Modellausgabe, externen Fehler, Ablehnung durch Richtlinie oder Person, Zeitüberschreitung oder unbekannte Ursache wählen.",
+  "flows.actionInput.automation.stages.record.stageTimeClass.hint":
+    "Modellverarbeitung, externen Aufruf, Warten auf Person, Genehmigung oder externes System oder Warteschlange angeben.",
+  "flows.actionInput.automation.stages.record.startedAt.hint":
+    "Startzeit als Millisekunden-Zeitstempel oder in ISO 8601.",
+  "flows.actionInput.automation.stages.summary.groupByDepartment.hint":
+    "Abteilungsübersichten einschließen. Abteilungen unter der Mindestgröße ausblenden.",
   "flows.actionInput.automation.table.find.file.hint": "Datei-ID der Tabelle aus der Dateiliste abrufen.",
-  "flows.actionInput.automation.table.find.limit.hint": "Datensätze in Tabellenreihenfolge zurückgeben, standardmäßig bis zu 5.000.",
+  "flows.actionInput.automation.table.find.limit.hint":
+    "Datensätze in Tabellenreihenfolge zurückgeben, standardmäßig bis zu 5.000.",
   "flows.actionInput.automation.table.find.limit.label": "Maximale Ergebnisanzahl",
-  "flows.actionInput.automation.table.find.name.hint": "ID des benannten Bereichs aus der Bereichsliste abrufen. Entweder diese ID oder die Tabellen-ID angeben.",
-  "flows.actionInput.automation.table.find.sheet.hint": "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
-  "flows.actionInput.automation.table.find.table.hint": "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
-  "flows.actionInput.automation.table.find.where.hint": "Jeder Datensatz muss alle Bedingungen erfüllen. Leer lassen für keine Einschränkung.",
+  "flows.actionInput.automation.table.find.name.hint":
+    "ID des benannten Bereichs aus der Bereichsliste abrufen. Entweder diese ID oder die Tabellen-ID angeben.",
+  "flows.actionInput.automation.table.find.sheet.hint":
+    "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
+  "flows.actionInput.automation.table.find.table.hint":
+    "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
+  "flows.actionInput.automation.table.find.where.hint":
+    "Jeder Datensatz muss alle Bedingungen erfüllen. Leer lassen für keine Einschränkung.",
   "flows.actionInput.automation.table.find.where.item.header.hint": "Überschrift der zu vergleichenden Spalte angeben.",
-  "flows.actionInput.automation.table.find.where.item.operator.hint": "Gleich und ungleich ignorieren Groß- und Kleinschreibung und vergleichen Zahlen numerisch. Enthält gilt für Text. Größer und kleiner prüfen Zahlen oder die Textreihenfolge. Leertests benötigen keinen Wert.",
+  "flows.actionInput.automation.table.find.where.item.operator.hint":
+    "Gleich und ungleich ignorieren Groß- und Kleinschreibung und vergleichen Zahlen numerisch. Enthält gilt für Text. Größer und kleiner prüfen Zahlen oder die Textreihenfolge. Leertests benötigen keinen Wert.",
   "flows.actionInput.automation.table.find.where.item.value.hint": "Vergleichswert für die Spalte angeben.",
   "flows.actionInput.automation.table.find.where.label": "Filter",
-  "flows.actionInput.automation.time.until.at.hint": "UTC-Zeitpunkt wie 2026-12-04T09:00:00Z oder den Zeitpunkt aus dem vorigen Schritt angeben.",
+  "flows.actionInput.automation.time.until.at.hint":
+    "UTC-Zeitpunkt wie 2026-12-04T09:00:00Z oder den Zeitpunkt aus dem vorigen Schritt angeben.",
   "flows.actionInput.automation.trace.list.channel.hint": "Nach Kanal des Aufrufabschnitts filtern.",
   "flows.actionInput.automation.trace.list.connectionId.hint": "Nach externer Verbindungs-ID filtern.",
   "flows.actionInput.automation.trace.list.correlationId.hint": "Nach Korrelations-ID des Arbeitsbereichs filtern.",
@@ -532,140 +727,217 @@ export default {
   "flows.actionInput.automation.trace.list.flowRunId.hint": "Nach Ausführungs-ID des Ablaufs filtern.",
   "flows.actionInput.automation.trace.list.limit.hint": "Standardmäßig bis zu 50 Trace-Zusammenfassungen zurückgeben.",
   "flows.actionInput.automation.trace.list.status.hint": "Nach Status des Trace-Abschnitts filtern.",
-  "flows.actionInput.automation.trace.timeline.correlationId.hint": "Korrelations-ID des Arbeitsbereichs, die alle Abschnitte verbindet.",
-  "flows.actionInput.automation.trace.timeline.decisionId.hint": "Entscheidungs-ID für die systemübergreifende Trace-Zeitachse angeben.",
-  "flows.actionInput.automation.trace.timeline.flowRunId.hint": "Ausführungs-ID des Ablaufs für die Trace-Zeitachse angeben.",
+  "flows.actionInput.automation.trace.timeline.correlationId.hint":
+    "Korrelations-ID des Arbeitsbereichs, die alle Abschnitte verbindet.",
+  "flows.actionInput.automation.trace.timeline.decisionId.hint":
+    "Entscheidungs-ID für die systemübergreifende Trace-Zeitachse angeben.",
+  "flows.actionInput.automation.trace.timeline.flowRunId.hint":
+    "Ausführungs-ID des Ablaufs für die Trace-Zeitachse angeben.",
   "flows.actionInput.automation.trace.timeline.incidentId.hint": "AIOps-Vorfalls-ID, nur für Betriebsadmins.",
-  "flows.actionInput.automation.trace.timeline.limit.hint": "Die Zeitachse liefert standardmäßig bis zu 500 Trace-Abschnitte.",
+  "flows.actionInput.automation.trace.timeline.limit.hint":
+    "Die Zeitachse liefert standardmäßig bis zu 500 Trace-Abschnitte.",
   "flows.actionInput.automation.trace.timeline.traceId.hint": "W3C-Trace-ID mit 32 Hexadezimalstellen eingeben.",
-  "flows.actionInput.automation.trace.timeline.traceparent.hint": "Vollständigen W3C-Header traceparent im Format 00-<32hex>-<16hex>-<2hex> eingeben.",
-  "flows.actionInput.calendar.access.list.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.access.remove.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.access.remove.subject.hint": "Person, Gruppe oder vordefinierte Zielgruppe der Organisation angeben.",
-  "flows.actionInput.calendar.access.share.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.access.share.level.hint": "Rechte in dieser Reihenfolge: nur Verfügbarkeit sehen, Details lesen, Termine ändern, Termine und Freigaben verwalten.",
+  "flows.actionInput.automation.trace.timeline.traceparent.hint":
+    "Vollständigen W3C-Header traceparent im Format 00-<32hex>-<16hex>-<2hex> eingeben.",
+  "flows.actionInput.calendar.access.list.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.access.remove.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.access.remove.subject.hint":
+    "Person, Gruppe oder vordefinierte Zielgruppe der Organisation angeben.",
+  "flows.actionInput.calendar.access.share.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.access.share.level.hint":
+    "Rechte in dieser Reihenfolge: nur Verfügbarkeit sehen, Details lesen, Termine ändern, Termine und Freigaben verwalten.",
   "flows.actionInput.calendar.access.share.level.option.freeBusy": "Nur Verfügbarkeit anzeigen",
   "flows.actionInput.calendar.access.share.level.option.manage": "Termine und Freigaben verwalten",
   "flows.actionInput.calendar.access.share.level.option.read": "Alle Termindetails anzeigen",
   "flows.actionInput.calendar.access.share.level.option.write": "Kalendertermin aktualisieren",
-  "flows.actionInput.calendar.access.share.subject.hint": "Person, Gruppe oder vordefinierte Zielgruppe der Organisation angeben.",
+  "flows.actionInput.calendar.access.share.subject.hint":
+    "Person, Gruppe oder vordefinierte Zielgruppe der Organisation angeben.",
   "flows.actionInput.calendar.ai.schedule.attendees.hint": "IDs eines oder mehrerer teilnehmender Mitglieder angeben.",
-  "flows.actionInput.calendar.ai.schedule.date.hint": "Ersten Suchtag als YYYY-MM-DD angeben. Standard ist heute in der angegebenen Zeitzone.",
+  "flows.actionInput.calendar.ai.schedule.date.hint":
+    "Ersten Suchtag als YYYY-MM-DD angeben. Standard ist heute in der angegebenen Zeitzone.",
   "flows.actionInput.calendar.ai.schedule.days.hint": "Standardmäßig werden 3 aufeinanderfolgende Tage durchsucht.",
-  "flows.actionInput.calendar.ai.schedule.durationMinutes.hint": "Standardmäßig 30 Minuten. Die Dauer lässt sich auch aus dem Prompt ableiten.",
-  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint": "Bei Verschiebung die ursprüngliche Termin-ID angeben, um dessen Zeit- und Raumbuchung auszuklammern.",
-  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint": "Standardmäßig bis zu 3 Vorschläge für Zeit und Raum, nach Eignung sortiert.",
+  "flows.actionInput.calendar.ai.schedule.durationMinutes.hint":
+    "Standardmäßig 30 Minuten. Die Dauer lässt sich auch aus dem Prompt ableiten.",
+  "flows.actionInput.calendar.ai.schedule.excludeEventId.hint":
+    "Bei Verschiebung die ursprüngliche Termin-ID angeben, um dessen Zeit- und Raumbuchung auszuklammern.",
+  "flows.actionInput.calendar.ai.schedule.maxSuggestions.hint":
+    "Standardmäßig bis zu 3 Vorschläge für Zeit und Raum, nach Eignung sortiert.",
   "flows.actionInput.calendar.ai.schedule.minCapacity.hint": "Erforderliche Mindestanzahl an Sitzplätzen.",
-  "flows.actionInput.calendar.ai.schedule.needRoom.hint": "Nur Zeiten mit passendem freiem Raum vorschlagen und den besten Raum empfehlen.",
+  "flows.actionInput.calendar.ai.schedule.needRoom.hint":
+    "Nur Zeiten mit passendem freiem Raum vorschlagen und den besten Raum empfehlen.",
   "flows.actionInput.calendar.ai.schedule.preferredStart.hint": "Gewünschte lokale Startzeit im Format HH:MM.",
-  "flows.actionInput.calendar.ai.schedule.prompt.hint": "Termin in eigenen Worten beschreiben, etwa „Morgen Nachmittag einen Raum für eine einstündige Designprüfung buchen“.",
-  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint": "Benötigte Ausstattung auflisten, etwa Projektor oder Whiteboard.",
-  "flows.actionInput.calendar.ai.schedule.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.ai.schedule.prompt.hint":
+    "Termin in eigenen Worten beschreiben, etwa „Morgen Nachmittag einen Raum für eine einstündige Designprüfung buchen“.",
+  "flows.actionInput.calendar.ai.schedule.requiredFeatures.hint":
+    "Benötigte Ausstattung auflisten, etwa Projektor oder Whiteboard.",
+  "flows.actionInput.calendar.ai.schedule.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
   "flows.actionInput.calendar.appointment.available.date.hint": "Datum eingeben, z. B. 2026-11-20.",
   "flows.actionInput.calendar.appointment.available.gridStart.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.appointment.available.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.calendar.appointment.reserve.booking.start.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint": "Nach der ursprünglichen Version in Arbeitstagen berechnete Daten zum Vergleich angeben.",
+  "flows.actionInput.calendar.appointment.available.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.appointment.create.settings.adjustments.item.date.hint":
+    "Datum eingeben, z. B. 2026-11-20.",
+  "flows.actionInput.calendar.appointment.create.settings.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.appointment.reserve.booking.start.hint":
+    "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
+  "flows.actionInput.calendar.appointment.update.settings.adjustments.item.date.hint":
+    "Datum eingeben, z. B. 2026-11-20.",
+  "flows.actionInput.calendar.appointment.update.settings.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.businesscalendar.compare.deadlines.hint":
+    "Nach der ursprünglichen Version in Arbeitstagen berechnete Daten zum Vergleich angeben.",
   "flows.actionInput.calendar.businesscalendar.compare.deadlines.item.start.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.from.hint": "Erster Vergleichstag, standardmäßig heute in der Zeitzone des Kalenders.",
+  "flows.actionInput.calendar.businesscalendar.compare.from.hint":
+    "Erster Vergleichstag, standardmäßig heute in der Zeitzone des Kalenders.",
   "flows.actionInput.calendar.businesscalendar.compare.id.hint": "Kalender-ID eingeben, z. B. company.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveFrom.hint": "Erster Geltungstag der Regeln.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint": "Tag nach dem letzten Geltungstag der Regeln.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint": "Verlegte Arbeits- und Ruhetage der Organisation haben Vorrang vor Wochenregeln und Feiertagen.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint": "Für jeden täglichen Arbeitsabschnitt Beginn und Ende angeben.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint": "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint": "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hint": "Zum Vergleich lassen sich auch ungespeicherte Regeln statt einer Version verwenden.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint": "Quelle und Version der Feiertagsliste angeben.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint": "Gesetzliche Feiertage sind an jedem Wochentag arbeitsfrei.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint": "Für jeden täglichen Arbeitsabschnitt Beginn und Ende angeben.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint": "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint": "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
-  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.effectiveUntil.hint":
+    "Tag nach dem letzten Geltungstag der Regeln.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.hint":
+    "Verlegte Arbeits- und Ruhetage der Organisation haben Vorrang vor Wochenregeln und Feiertagen.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.date.hint":
+    "Datum eingeben, z. B. 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.hint":
+    "Für jeden täglichen Arbeitsabschnitt Beginn und Ende angeben.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.end.hint":
+    "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.exceptions.item.hours.item.start.hint":
+    "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hint":
+    "Zum Vergleich lassen sich auch ungespeicherte Regeln statt einer Version verwenden.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidaySource.hint":
+    "Quelle und Version der Feiertagsliste angeben.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.hint":
+    "Gesetzliche Feiertage sind an jedem Wochentag arbeitsfrei.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.holidays.item.date.hint":
+    "Datum eingeben, z. B. 2026-11-20.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.hint":
+    "Für jeden täglichen Arbeitsabschnitt Beginn und Ende angeben.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.end.hint":
+    "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.hours.item.start.hint":
+    "Uhrzeit ohne Datum eingeben, z. B. 09:00.",
+  "flows.actionInput.calendar.businesscalendar.compare.rules.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
   "flows.actionInput.calendar.businesscalendar.compare.rules.workingDays.hint": "Montag ist 1, Sonntag 7.",
-  "flows.actionInput.calendar.businesscalendar.compare.until.hint": "Enddatum vom Vergleich ausgenommen, standardmäßig zwei Jahre nach dem Startdatum.",
+  "flows.actionInput.calendar.businesscalendar.compare.until.hint":
+    "Enddatum vom Vergleich ausgenommen, standardmäßig zwei Jahre nach dem Startdatum.",
   "flows.actionInput.calendar.businesscalendar.compare.version.hint": "Ausgangsversion für den Vergleich.",
-  "flows.actionInput.calendar.businesscalendar.compare.with.hint": "Vergleichsversion. Ohne Regeln ist die neueste Version voreingestellt.",
+  "flows.actionInput.calendar.businesscalendar.compare.with.hint":
+    "Vergleichsversion. Ohne Regeln ist die neueste Version voreingestellt.",
   "flows.actionInput.calendar.businesscalendar.get.id.hint": "Kalender-ID eingeben, z. B. company.",
   "flows.actionInput.calendar.calendar.create.color.hint": "Farbe im Format #rrggbb angeben.",
-  "flows.actionInput.calendar.calendar.create.kind.hint": "Persönlicher Kalender (Standard) oder gemeinsamer Teamkalender.",
-  "flows.actionInput.calendar.calendar.create.members.hint": "Optional Personen oder Gruppen für die anfängliche Freigabe angeben.",
-  "flows.actionInput.calendar.calendar.create.members.item.level.hint": "Rechte in dieser Reihenfolge: nur Verfügbarkeit sehen, Details lesen, Termine ändern, Termine und Freigaben verwalten.",
-  "flows.actionInput.calendar.calendar.create.members.item.subject.hint": "Person, Gruppe oder vordefinierte Zielgruppe der Organisation angeben.",
-  "flows.actionInput.calendar.calendar.create.organization.hint": "Auswählen, was Organisationsmitglieder ohne individuelle Freigabe sehen.",
+  "flows.actionInput.calendar.calendar.create.kind.hint":
+    "Persönlicher Kalender (Standard) oder gemeinsamer Teamkalender.",
+  "flows.actionInput.calendar.calendar.create.members.hint":
+    "Optional Personen oder Gruppen für die anfängliche Freigabe angeben.",
+  "flows.actionInput.calendar.calendar.create.members.item.level.hint":
+    "Rechte in dieser Reihenfolge: nur Verfügbarkeit sehen, Details lesen, Termine ändern, Termine und Freigaben verwalten.",
+  "flows.actionInput.calendar.calendar.create.members.item.subject.hint":
+    "Person, Gruppe oder vordefinierte Zielgruppe der Organisation angeben.",
+  "flows.actionInput.calendar.calendar.create.organization.hint":
+    "Auswählen, was Organisationsmitglieder ohne individuelle Freigabe sehen.",
   "flows.actionInput.calendar.calendar.create.organization.option.freeBusy": "Nur Verfügbarkeit anzeigen",
   "flows.actionInput.calendar.calendar.create.organization.option.none": "Nicht sichtbar",
   "flows.actionInput.calendar.calendar.create.organization.option.read": "Alle Termindetails anzeigen",
-  "flows.actionInput.calendar.calendar.create.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.calendar.calendar.delete.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.calendar.create.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.calendar.delete.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
   "flows.actionInput.calendar.calendar.discover.kind.hint": "Optional nach Kalendertyp filtern.",
-  "flows.actionInput.calendar.calendar.discover.query.hint": "Nach einem Teil des Namens oder der Beschreibung filtern.",
-  "flows.actionInput.calendar.calendar.subscribe.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.calendar.update.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.calendar.discover.query.hint":
+    "Nach einem Teil des Namens oder der Beschreibung filtern.",
+  "flows.actionInput.calendar.calendar.subscribe.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.calendar.unsubscribe.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.calendar.update.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
   "flows.actionInput.calendar.calendar.update.color.hint": "Farbe im Format #rrggbb angeben.",
-  "flows.actionInput.calendar.calendar.update.expectedVersion.hint": "Kalenderversion vor der Änderung angeben. Bei unverändertem persönlichem Kalender 0 eingeben.",
-  "flows.actionInput.calendar.calendar.update.organization.hint": "Auswählen, was Organisationsmitglieder ohne individuelle Freigabe sehen.",
+  "flows.actionInput.calendar.calendar.update.expectedVersion.hint":
+    "Kalenderversion vor der Änderung angeben. Bei unverändertem persönlichem Kalender 0 eingeben.",
+  "flows.actionInput.calendar.calendar.update.organization.hint":
+    "Auswählen, was Organisationsmitglieder ohne individuelle Freigabe sehen.",
   "flows.actionInput.calendar.calendar.update.organization.option.freeBusy": "Nur Verfügbarkeit anzeigen",
   "flows.actionInput.calendar.calendar.update.organization.option.none": "Nicht sichtbar",
   "flows.actionInput.calendar.calendar.update.organization.option.read": "Alle Termindetails anzeigen",
-  "flows.actionInput.calendar.calendar.update.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.calendar.update.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
   "flows.actionInput.calendar.event.create.agenda.goal.hint": "Gewünschtes Ergebnis der Besprechung beschreiben.",
   "flows.actionInput.calendar.event.create.agenda.goal.label": "Besprechungsziel",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint": "Optional zugehörige Dateien oder Dokumente hinzufügen.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.hint":
+    "Optional zugehörige Dateien oder Dokumente hinzufügen.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.materials.item.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
   "flows.actionInput.calendar.event.create.agenda.items.item.minutes.hint": "Zugewiesene Zeit in Minuten.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint": "Optional Notizen oder Teilziel für diesen Punkt angeben.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint": "Falls festgelegt, Benutzer-ID der vortragenden oder verantwortlichen Person angeben.",
-  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint": "Falls bekannt, Anzeigenamen der vortragenden oder verantwortlichen Person angeben.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.notes.hint":
+    "Optional Notizen oder Teilziel für diesen Punkt angeben.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.owner.hint":
+    "Falls festgelegt, Benutzer-ID der vortragenden oder verantwortlichen Person angeben.",
+  "flows.actionInput.calendar.event.create.agenda.items.item.ownerName.hint":
+    "Falls bekannt, Anzeigenamen der vortragenden oder verantwortlichen Person angeben.",
   "flows.actionInput.calendar.event.create.agenda.items.item.title.hint": "Titel des Tagesordnungspunkts eingeben.",
   "flows.actionInput.calendar.event.create.agenda.items.label": "Tagesordnungspunkte",
   "flows.actionInput.calendar.event.create.agenda.label": "Tagesordnung der Besprechung",
   "flows.actionInput.calendar.event.create.attachments.item.type.hint": "Ressourcentyp eingeben, z. B. drive.file.",
-  "flows.actionInput.calendar.event.create.attachments.itemHint": "Verknüpfte Datei als Ressource angeben. Die Einladung gewährt keinen Zugriff.",
+  "flows.actionInput.calendar.event.create.attachments.itemHint":
+    "Verknüpfte Datei als Ressource angeben. Die Einladung gewährt keinen Zugriff.",
   "flows.actionInput.calendar.event.create.attachments.label": "Anhänge",
   "flows.actionInput.calendar.event.create.attendees.itemHint": "ID des Organisationsmitglieds eingeben.",
   "flows.actionInput.calendar.event.create.attendees.label": "Teilnehmende",
-  "flows.actionInput.calendar.event.create.autoDecline.hint": "Einladungen bei Abwesenheit (standardmäßig aktiv) oder während Fokuszeiten automatisch ablehnen.",
-  "flows.actionInput.calendar.event.create.autoDecline.label": "Zeitlich kollidierende Einladungen automatisch ablehnen",
-  "flows.actionInput.calendar.event.create.busy.hint": "Standardmäßig bei normalen Terminen belegt, bei ganztägigen Terminen frei.",
+  "flows.actionInput.calendar.event.create.autoDecline.hint":
+    "Einladungen bei Abwesenheit (standardmäßig aktiv) oder während Fokuszeiten automatisch ablehnen.",
+  "flows.actionInput.calendar.event.create.autoDecline.label":
+    "Zeitlich kollidierende Einladungen automatisch ablehnen",
+  "flows.actionInput.calendar.event.create.busy.hint":
+    "Standardmäßig bei normalen Terminen belegt, bei ganztägigen Terminen frei.",
   "flows.actionInput.calendar.event.create.busy.label": "Als beschäftigt anzeigen",
-  "flows.actionInput.calendar.event.create.calendar.hint": "Kalender mit Schreibzugriff auswählen, standardmäßig den eigenen.",
+  "flows.actionInput.calendar.event.create.calendar.hint":
+    "Kalender mit Schreibzugriff auswählen, standardmäßig den eigenen.",
   "flows.actionInput.calendar.event.create.calendar.label": "Kalender",
-  "flows.actionInput.calendar.event.create.color.hint": "Hex-Farbwert (z. B. #039be5) oder null für die Kalenderfarbe eingeben.",
+  "flows.actionInput.calendar.event.create.color.hint":
+    "Hex-Farbwert (z. B. #039be5) oder null für die Kalenderfarbe eingeben.",
   "flows.actionInput.calendar.event.create.color.label": "Terminfarbe",
-  "flows.actionInput.calendar.event.create.declineMessage.hint": "Nachricht bei automatischer Ablehnung einer Einladung.",
+  "flows.actionInput.calendar.event.create.declineMessage.hint":
+    "Nachricht bei automatischer Ablehnung einer Einladung.",
   "flows.actionInput.calendar.event.create.declineMessage.label": "Absagetext",
   "flows.actionInput.calendar.event.create.description.label": "Beschreibung",
-  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint": "ID der mit @ in der Terminbeschreibung erwähnten Person eingeben.",
+  "flows.actionInput.calendar.event.create.descriptionLines.item.runs.item.person.hint":
+    "ID der mit @ in der Terminbeschreibung erwähnten Person eingeben.",
   "flows.actionInput.calendar.event.create.eventKind.hint": "Normalen Termin, Abwesenheit oder Fokuszeit auswählen.",
   "flows.actionInput.calendar.event.create.eventKind.label": "Terminart",
   "flows.actionInput.calendar.event.create.eventKind.option.default": "Standardtermin",
   "flows.actionInput.calendar.event.create.eventKind.option.focusTime": "Konzentrationszeit",
   "flows.actionInput.calendar.event.create.eventKind.option.outOfOffice": "Außer Haus",
-  "flows.actionInput.calendar.event.create.externalAccountId.hint": "Bei aktiver Synchronisierung optional die ID des verbundenen externen Kalenderkontos angeben.",
+  "flows.actionInput.calendar.event.create.externalAccountId.hint":
+    "Bei aktiver Synchronisierung optional die ID des verbundenen externen Kalenderkontos angeben.",
   "flows.actionInput.calendar.event.create.externalAccountId.label": "Externes Kalenderkonto",
-  "flows.actionInput.calendar.event.create.externalAttendees.hint": "Jede E-Mail-Adresse erhält eine eigene Einladung, ohne Zugriff auf den Arbeitsbereich zu erhalten.",
+  "flows.actionInput.calendar.event.create.externalAttendees.hint":
+    "Jede E-Mail-Adresse erhält eine eigene Einladung, ohne Zugriff auf den Arbeitsbereich zu erhalten.",
   "flows.actionInput.calendar.event.create.externalAttendees.label": "E-Mail-Adressen externer Teilnehmer",
-  "flows.actionInput.calendar.event.create.guestPermissions.hint": "Rechte direkt Eingeladener festlegen. Standardmäßig sehen sie die Gästeliste, dürfen aber weder den Termin ändern noch andere einladen.",
+  "flows.actionInput.calendar.event.create.guestPermissions.hint":
+    "Rechte direkt Eingeladener festlegen. Standardmäßig sehen sie die Gästeliste, dürfen aber weder den Termin ändern noch andere einladen.",
   "flows.actionInput.calendar.event.create.guestPermissions.invite.label": "Weitere Personen einladen",
   "flows.actionInput.calendar.event.create.guestPermissions.label": "Gästeberechtigungen",
   "flows.actionInput.calendar.event.create.guestPermissions.modify.label": "Termindetails ändern",
   "flows.actionInput.calendar.event.create.guestPermissions.seeList.label": "Gästeliste ansehen",
   "flows.actionInput.calendar.event.create.location.label": "Ort",
-  "flows.actionInput.calendar.event.create.recurrence.hint": "iCalendar-Wiederholungsregel in der Zeitzone des Termins, z. B. FREQ=WEEKLY;BYDAY=MO für jeden Montag.",
+  "flows.actionInput.calendar.event.create.recurrence.hint":
+    "iCalendar-Wiederholungsregel in der Zeitzone des Termins, z. B. FREQ=WEEKLY;BYDAY=MO für jeden Montag.",
   "flows.actionInput.calendar.event.create.recurrence.label": "Wiederholungsregel",
-  "flows.actionInput.calendar.event.create.reminderMinutes.hint": "Nur für Sie. 0 erinnert bei Beginn, null deaktiviert die Erinnerung.",
+  "flows.actionInput.calendar.event.create.reminderMinutes.hint":
+    "Nur für Sie. 0 erinnert bei Beginn, null deaktiviert die Erinnerung.",
   "flows.actionInput.calendar.event.create.reminderMinutes.label": "Erinnerung im Voraus (Minuten)",
-  "flows.actionInput.calendar.event.create.resources.hint": "Ressourcen-IDs eingeben. Bei Verfügbarkeit automatische Zusage, bei Konflikt automatische Absage.",
+  "flows.actionInput.calendar.event.create.resources.hint":
+    "Ressourcen-IDs eingeben. Bei Verfügbarkeit automatische Zusage, bei Konflikt automatische Absage.",
   "flows.actionInput.calendar.event.create.resources.label": "Besprechungsräume oder Geräte",
-  "flows.actionInput.calendar.event.create.time.dst.hint": "Umgang mit übersprungenen oder doppelten Startzeiten bei Zeitumstellung festlegen.",
+  "flows.actionInput.calendar.event.create.time.dst.hint":
+    "Umgang mit übersprungenen oder doppelten Startzeiten bei Zeitumstellung festlegen.",
   "flows.actionInput.calendar.event.create.time.dst.label": "Umgang mit Zeitumstellungen",
   "flows.actionInput.calendar.event.create.time.dst.repeated.label": "Bei doppelter Uhrzeit",
   "flows.actionInput.calendar.event.create.time.dst.repeated.option.earlier": "Früherer Zeitpunkt",
@@ -675,202 +947,297 @@ export default {
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.reject": "Fehler melden",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.shiftForward": "Auf später verschieben",
   "flows.actionInput.calendar.event.create.time.dst.skipped.option.skip": "Diesen Termin überspringen",
-  "flows.actionInput.calendar.event.create.time.end.hint": "Bei ganztägigen Terminen den Tag nach dem letzten Tag eingeben.",
+  "flows.actionInput.calendar.event.create.time.end.hint":
+    "Bei ganztägigen Terminen den Tag nach dem letzten Tag eingeben.",
   "flows.actionInput.calendar.event.create.time.end.label": "Ende",
-  "flows.actionInput.calendar.event.create.time.hint": "Je nach Zeittyp Datum oder Uhrzeit eingeben. Bei ganztägigen Terminen zählt das Enddatum nicht mit.",
+  "flows.actionInput.calendar.event.create.time.hint":
+    "Je nach Zeittyp Datum oder Uhrzeit eingeben. Bei ganztägigen Terminen zählt das Enddatum nicht mit.",
   "flows.actionInput.calendar.event.create.time.kind.label": "Zeittyp",
   "flows.actionInput.calendar.event.create.time.kind.option.allDay": "Ganztägig",
   "flows.actionInput.calendar.event.create.time.kind.option.floating": "Zeit ohne feste Zeitzone",
   "flows.actionInput.calendar.event.create.time.kind.option.instant": "UTC-Zeit",
   "flows.actionInput.calendar.event.create.time.kind.option.zoned": "Angegebene Zeitzone",
   "flows.actionInput.calendar.event.create.time.label": "Terminzeit",
-  "flows.actionInput.calendar.event.create.time.start.hint": "Je nach gewähltem Typ Datum, Ortszeit oder UTC-Zeit eingeben.",
+  "flows.actionInput.calendar.event.create.time.start.hint":
+    "Je nach gewähltem Typ Datum, Ortszeit oder UTC-Zeit eingeben.",
   "flows.actionInput.calendar.event.create.time.start.label": "Starten",
-  "flows.actionInput.calendar.event.create.time.timeZone.hint": "IANA-Zeitzonennamen eingeben, standardmäßig die eigene Zeitzone.",
+  "flows.actionInput.calendar.event.create.time.timeZone.hint":
+    "IANA-Zeitzonennamen eingeben, standardmäßig die eigene Zeitzone.",
   "flows.actionInput.calendar.event.create.time.timeZone.label": "Zeitzone",
   "flows.actionInput.calendar.event.create.title.label": "Termintitel",
   "flows.actionInput.calendar.event.create.visibility.label": "Sichtbar für",
   "flows.actionInput.calendar.event.create.visibility.option.default": "Standard",
   "flows.actionInput.calendar.event.create.visibility.option.private": "Privat",
   "flows.actionInput.calendar.event.create.visibility.option.public": "Öffentlich",
-  "flows.actionInput.calendar.event.create.writeToExternal.hint": "Synchronisierung mit verbundenem externem Kalender möglich, wenn Sie und Ihre Organisation Schreibzugriff erlauben.",
+  "flows.actionInput.calendar.event.create.writeToExternal.hint":
+    "Synchronisierung mit verbundenem externem Kalender möglich, wenn Sie und Ihre Organisation Schreibzugriff erlauben.",
   "flows.actionInput.calendar.event.create.writeToExternal.label": "Mit externem Kalender synchronisieren",
-  "flows.actionInput.calendar.event.delete.event.hint": "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
-  "flows.actionInput.calendar.event.delete.recurrenceId.hint": "Vorkommen anhand der Startzeit aus der ursprünglichen Regel ermitteln.",
-  "flows.actionInput.calendar.event.delete.scope.hint": "Bei Serien alle Termine (Standard), nur diesen oder diesen und alle folgenden auswählen.",
+  "flows.actionInput.calendar.event.delete.event.hint":
+    "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
+  "flows.actionInput.calendar.event.delete.recurrenceId.hint":
+    "Vorkommen anhand der Startzeit aus der ursprünglichen Regel ermitteln.",
+  "flows.actionInput.calendar.event.delete.scope.hint":
+    "Bei Serien alle Termine (Standard), nur diesen oder diesen und alle folgenden auswählen.",
   "flows.actionInput.calendar.event.delete.scope.option.all": "Gesamte Serie",
   "flows.actionInput.calendar.event.delete.scope.option.following": "Dieser und alle folgenden Termine",
   "flows.actionInput.calendar.event.delete.scope.option.this": "Nur dieser Termin",
-  "flows.actionInput.calendar.event.export.calendar.hint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.event.get.event.hint": "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
+  "flows.actionInput.calendar.event.export.calendar.hint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.event.get.event.hint":
+    "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
   "flows.actionInput.calendar.event.import.calendar.hint": "Standardmäßig wird der eigene Kalender verwendet.",
   "flows.actionInput.calendar.event.import.ics.hint": "Text im iCalendar-Format eingeben.",
-  "flows.actionInput.calendar.event.list.calendars.hint": "Leer lassen, um alle lesbaren Kalender und erhaltenen Einladungen zu durchsuchen.",
-  "flows.actionInput.calendar.event.list.calendars.itemHint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.event.list.calendars.hint":
+    "Leer lassen, um alle lesbaren Kalender und erhaltenen Einladungen zu durchsuchen.",
+  "flows.actionInput.calendar.event.list.calendars.itemHint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
   "flows.actionInput.calendar.event.list.calendars.label": "Zu lesende Kalender",
   "flows.actionInput.calendar.event.list.from.hint": "Ab diesem Zeitpunkt suchen.",
   "flows.actionInput.calendar.event.list.from.label": "Startzeit",
-  "flows.actionInput.calendar.event.list.ids.hint": "Bis zu 100 sichtbare Termine anhand ihrer IDs zusammengefasst abrufen. Weitere Filter sind nicht zulässig.",
+  "flows.actionInput.calendar.event.list.ids.hint":
+    "Bis zu 100 sichtbare Termine anhand ihrer IDs zusammengefasst abrufen. Weitere Filter sind nicht zulässig.",
   "flows.actionInput.calendar.event.list.ids.itemHint": "Termin-ID eingeben.",
-  "flows.actionInput.calendar.event.list.search.hint": "Lesbare Termindetails über höchstens 11 Jahre durchsuchen. Private Termine, die nur als belegt erscheinen, sind ausgeschlossen.",
+  "flows.actionInput.calendar.event.list.search.hint":
+    "Lesbare Termindetails über höchstens 11 Jahre durchsuchen. Private Termine, die nur als belegt erscheinen, sind ausgeschlossen.",
   "flows.actionInput.calendar.event.list.search.label": "Suchbegriffe",
-  "flows.actionInput.calendar.event.list.timeZone.hint": "Zeitzone für ganztägige und zeitlich ungebundene Termine. Leer lassen für die eigene.",
+  "flows.actionInput.calendar.event.list.timeZone.hint":
+    "Zeitzone für ganztägige und zeitlich ungebundene Termine. Leer lassen für die eigene.",
   "flows.actionInput.calendar.event.list.timeZone.label": "Zeitzone",
-  "flows.actionInput.calendar.event.list.to.hint": "Endzeit ausgeschlossen. Höchstens 400 Tage, bei Stichwortsuche 11 Jahre.",
+  "flows.actionInput.calendar.event.list.to.hint":
+    "Endzeit ausgeschlossen. Höchstens 400 Tage, bei Stichwortsuche 11 Jahre.",
   "flows.actionInput.calendar.event.list.to.label": "Endzeit",
-  "flows.actionInput.calendar.event.respond.event.hint": "Termin angeben. Hier erstellte Termine sind per UID der Kalenderdatei erkennbar.",
-  "flows.actionInput.calendar.event.respond.ics.hint": "iTIP REPLY des E-Mail-Programms kann event, recurrenceId und response ersetzen.",
-  "flows.actionInput.calendar.event.respond.recurrenceId.hint": "Einzeltermin per ursprünglicher Startzeit angeben, standardmäßig die ganze Serie.",
-  "flows.actionInput.calendar.event.respond.response.hint": "Zusage, Absage, Vorbehalt oder Vertretung durch den Arbeitsbereichsagenten auswählen.",
+  "flows.actionInput.calendar.event.respond.event.hint":
+    "Termin angeben. Hier erstellte Termine sind per UID der Kalenderdatei erkennbar.",
+  "flows.actionInput.calendar.event.respond.ics.hint":
+    "iTIP REPLY des E-Mail-Programms kann event, recurrenceId und response ersetzen.",
+  "flows.actionInput.calendar.event.respond.recurrenceId.hint":
+    "Einzeltermin per ursprünglicher Startzeit angeben, standardmäßig die ganze Serie.",
+  "flows.actionInput.calendar.event.respond.response.hint":
+    "Zusage, Absage, Vorbehalt oder Vertretung durch den Arbeitsbereichsagenten auswählen.",
   "flows.actionInput.calendar.event.respond.response.option.accepted": "Ja",
   "flows.actionInput.calendar.event.respond.response.option.agent": "Agenten stellvertretend teilnehmen lassen",
   "flows.actionInput.calendar.event.respond.response.option.declined": "Ich nehme nicht teil",
   "flows.actionInput.calendar.event.respond.response.option.tentative": "Vielleicht",
-  "flows.actionInput.calendar.event.respond.update.hint": "Optional einen kurzen Fortschrittsbericht für den vertretenden Agenten vorbereiten.",
+  "flows.actionInput.calendar.event.respond.update.hint":
+    "Optional einen kurzen Fortschrittsbericht für den vertretenden Agenten vorbereiten.",
   "flows.actionInput.calendar.event.update.agenda.goal.hint": "Gesamtziel der Besprechung angeben.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint": "Optional zugehörige Dateien oder Dokumente hinzufügen.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.hint":
+    "Optional zugehörige Dateien oder Dokumente hinzufügen.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.materials.item.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
   "flows.actionInput.calendar.event.update.agenda.items.item.minutes.hint": "Zugewiesene Zeit in Minuten.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint": "Optional Notizen oder Teilziel für diesen Punkt angeben.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint": "Falls festgelegt, Benutzer-ID der vortragenden oder verantwortlichen Person angeben.",
-  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint": "Falls bekannt, Anzeigenamen der vortragenden oder verantwortlichen Person angeben.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.notes.hint":
+    "Optional Notizen oder Teilziel für diesen Punkt angeben.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.owner.hint":
+    "Falls festgelegt, Benutzer-ID der vortragenden oder verantwortlichen Person angeben.",
+  "flows.actionInput.calendar.event.update.agenda.items.item.ownerName.hint":
+    "Falls bekannt, Anzeigenamen der vortragenden oder verantwortlichen Person angeben.",
   "flows.actionInput.calendar.event.update.agenda.items.item.title.hint": "Titel des Tagesordnungspunkts eingeben.",
   "flows.actionInput.calendar.event.update.attachments.item.type.hint": "Ressourcentyp eingeben, z. B. drive.file.",
-  "flows.actionInput.calendar.event.update.attachments.itemHint": "Verknüpfte Datei als Ressource angeben. Die Einladung gewährt keinen Zugriff.",
+  "flows.actionInput.calendar.event.update.attachments.itemHint":
+    "Verknüpfte Datei als Ressource angeben. Die Einladung gewährt keinen Zugriff.",
   "flows.actionInput.calendar.event.update.attendees.itemHint": "ID des Organisationsmitglieds eingeben.",
   "flows.actionInput.calendar.event.update.calendar.hint": "In einen anderen Kalender mit Schreibzugriff verschieben.",
   "flows.actionInput.calendar.event.update.calendar.label": "Zielkalender",
-  "flows.actionInput.calendar.event.update.color.hint": "Hex-Farbwert (z. B. #039be5) oder null für die Kalenderfarbe eingeben.",
+  "flows.actionInput.calendar.event.update.color.hint":
+    "Hex-Farbwert (z. B. #039be5) oder null für die Kalenderfarbe eingeben.",
   "flows.actionInput.calendar.event.update.color.label": "Terminfarbe",
-  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint": "ID der mit @ in der Terminbeschreibung erwähnten Person eingeben.",
-  "flows.actionInput.calendar.event.update.event.hint": "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
+  "flows.actionInput.calendar.event.update.descriptionLines.item.runs.item.person.hint":
+    "ID der mit @ in der Terminbeschreibung erwähnten Person eingeben.",
+  "flows.actionInput.calendar.event.update.event.hint":
+    "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
   "flows.actionInput.calendar.event.update.eventKind.hint": "Normalen Termin, Abwesenheit oder Fokuszeit auswählen.",
   "flows.actionInput.calendar.event.update.eventKind.option.default": "Standardtermin",
-  "flows.actionInput.calendar.event.update.externalAttendees.hint": "Jede E-Mail-Adresse erhält eine eigene Einladung, ohne Zugriff auf den Arbeitsbereich zu erhalten.",
+  "flows.actionInput.calendar.event.update.externalAttendees.hint":
+    "Jede E-Mail-Adresse erhält eine eigene Einladung, ohne Zugriff auf den Arbeitsbereich zu erhalten.",
   "flows.actionInput.calendar.event.update.externalAttendees.label": "E-Mail-Adressen externer Teilnehmer",
-  "flows.actionInput.calendar.event.update.guestPermissions.hint": "Rechte direkt Eingeladener festlegen. Standardmäßig sehen sie die Gästeliste, dürfen aber weder den Termin ändern noch andere einladen.",
+  "flows.actionInput.calendar.event.update.guestPermissions.hint":
+    "Rechte direkt Eingeladener festlegen. Standardmäßig sehen sie die Gästeliste, dürfen aber weder den Termin ändern noch andere einladen.",
   "flows.actionInput.calendar.event.update.guestPermissions.invite.label": "Weitere Personen einladen",
   "flows.actionInput.calendar.event.update.guestPermissions.label": "Gästeberechtigungen",
   "flows.actionInput.calendar.event.update.guestPermissions.modify.label": "Termindetails ändern",
   "flows.actionInput.calendar.event.update.guestPermissions.seeList.label": "Gästeliste ansehen",
-  "flows.actionInput.calendar.event.update.recurrence.hint": "Neue RRULE oder null zum Aufheben der Wiederholung eingeben.",
-  "flows.actionInput.calendar.event.update.recurrenceId.hint": "Vorkommen anhand der Startzeit aus der ursprünglichen Regel ermitteln.",
-  "flows.actionInput.calendar.event.update.reminderMinutes.hint": "Nur für Sie. 0 erinnert bei Beginn, null deaktiviert die Erinnerung.",
-  "flows.actionInput.calendar.event.update.resources.hint": "Neue Raum- oder Geräte-IDs. Buchungskonflikte werden erneut geprüft.",
-  "flows.actionInput.calendar.event.update.scope.hint": "Bei Serien alle Termine (Standard), nur diesen oder diesen und alle folgenden auswählen.",
+  "flows.actionInput.calendar.event.update.recurrence.hint":
+    "Neue RRULE oder null zum Aufheben der Wiederholung eingeben.",
+  "flows.actionInput.calendar.event.update.recurrenceId.hint":
+    "Vorkommen anhand der Startzeit aus der ursprünglichen Regel ermitteln.",
+  "flows.actionInput.calendar.event.update.reminderMinutes.hint":
+    "Nur für Sie. 0 erinnert bei Beginn, null deaktiviert die Erinnerung.",
+  "flows.actionInput.calendar.event.update.resources.hint":
+    "Neue Raum- oder Geräte-IDs. Buchungskonflikte werden erneut geprüft.",
+  "flows.actionInput.calendar.event.update.scope.hint":
+    "Bei Serien alle Termine (Standard), nur diesen oder diesen und alle folgenden auswählen.",
   "flows.actionInput.calendar.event.update.scope.option.all": "Gesamte Serie",
   "flows.actionInput.calendar.event.update.scope.option.following": "Dieser und alle folgenden Termine",
   "flows.actionInput.calendar.event.update.scope.option.this": "Nur dieser Termin",
-  "flows.actionInput.calendar.event.update.time.dst.hint": "Verhalten bei Zeitumstellung wählen. Der Ablauf überspringt standardmäßig fehlende Zeiten und nimmt bei doppelten die frühere.",
+  "flows.actionInput.calendar.event.update.time.dst.hint":
+    "Verhalten bei Zeitumstellung wählen. Der Ablauf überspringt standardmäßig fehlende Zeiten und nimmt bei doppelten die frühere.",
   "flows.actionInput.calendar.event.update.time.dst.label": "Umgang mit Zeitumstellungen",
   "flows.actionInput.calendar.event.update.time.dst.repeated.label": "Bei doppelter Uhrzeit",
   "flows.actionInput.calendar.event.update.time.dst.repeated.option.reject": "Fehler melden",
   "flows.actionInput.calendar.event.update.time.dst.skipped.label": "Bei übersprungener Uhrzeit",
   "flows.actionInput.calendar.event.update.time.dst.skipped.option.reject": "Fehler melden",
-  "flows.actionInput.calendar.event.update.time.end.hint": "Je nach Typ Enddatum (exklusiv), Ortszeit oder absoluten Zeitpunkt eingeben.",
-  "flows.actionInput.calendar.event.update.time.hint": "Ganztägig mit Datum ohne Endtag. Bei Zeitzone Ortszeit, bei schwebender Zeit überall gleiche Uhrzeit und bei absoluter Zeit UTC verwenden.",
-  "flows.actionInput.calendar.event.update.time.start.hint": "Je nach Typ Datum, Ortszeit oder absoluten Zeitpunkt eingeben.",
-  "flows.actionInput.calendar.event.update.time.timeZone.hint": "IANA-Zeitzonennamen eingeben, standardmäßig die eigene Zeitzone.",
-  "flows.actionInput.calendar.external.write.accountId.hint": "Standardmäßig das erste von Ihnen verbundene externe Konto.",
-  "flows.actionInput.calendar.external.write.end.hint": "Ohne Verweis auf einen vorhandenen Termin die Endzeit angeben.",
-  "flows.actionInput.calendar.external.write.eventId.hint": "Optional ID eines vorhandenen Arbeitsbereichstermins zur Synchronisierung mit dem externen Kalender angeben.",
-  "flows.actionInput.calendar.external.write.start.hint": "Ohne Verweis auf einen vorhandenen Termin die Startzeit angeben.",
-  "flows.actionInput.calendar.external.write.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.calendar.external.write.title.hint": "Ohne Verweis auf einen vorhandenen Termin den Titel angeben.",
-  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint": "Das OAuth-Zugriffstoken wird verschlüsselt gespeichert und nie zurückgegeben.",
-  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint": "E-Mail-Adresse des externen Kontos oder Kalender-ID eingeben.",
-  "flows.actionInput.calendar.externalAccount.connect.password.hint": "Optionales CalDAV-App-Passwort, verschlüsselt gespeichert und nie zurückgegeben.",
-  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint": "Mit Zugangsdaten und sofern nicht deaktiviert werden anfangs nur nötige Belegtzeiten synchronisiert.",
-  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint": "Einträge aus dem Arbeitsbereich in diesem externen Kalender erlauben. Standardmäßig deaktiviert.",
-  "flows.actionInput.calendar.externalAccount.connect.username.hint": "Optionaler CalDAV-Benutzername, zusammen mit dem Passwort verschlüsselt gespeichert.",
-  "flows.actionInput.calendar.externalAccount.connect.verify.hint": "Verbindung zum Dienst vor dem Speichern des Kontos prüfen.",
-  "flows.actionInput.calendar.externalAccount.sync.accountId.hint": "Optional externe Konto-ID angeben. Standardmäßig werden alle verbundenen Konten synchronisiert.",
+  "flows.actionInput.calendar.event.update.time.end.hint":
+    "Je nach Typ Enddatum (exklusiv), Ortszeit oder absoluten Zeitpunkt eingeben.",
+  "flows.actionInput.calendar.event.update.time.hint":
+    "Ganztägig mit Datum ohne Endtag. Bei Zeitzone Ortszeit, bei schwebender Zeit überall gleiche Uhrzeit und bei absoluter Zeit UTC verwenden.",
+  "flows.actionInput.calendar.event.update.time.start.hint":
+    "Je nach Typ Datum, Ortszeit oder absoluten Zeitpunkt eingeben.",
+  "flows.actionInput.calendar.event.update.time.timeZone.hint":
+    "IANA-Zeitzonennamen eingeben, standardmäßig die eigene Zeitzone.",
+  "flows.actionInput.calendar.external.write.accountId.hint":
+    "Standardmäßig das erste von Ihnen verbundene externe Konto.",
+  "flows.actionInput.calendar.external.write.end.hint":
+    "Ohne Verweis auf einen vorhandenen Termin die Endzeit angeben.",
+  "flows.actionInput.calendar.external.write.eventId.hint":
+    "Optional ID eines vorhandenen Arbeitsbereichstermins zur Synchronisierung mit dem externen Kalender angeben.",
+  "flows.actionInput.calendar.external.write.start.hint":
+    "Ohne Verweis auf einen vorhandenen Termin die Startzeit angeben.",
+  "flows.actionInput.calendar.external.write.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.external.write.title.hint":
+    "Ohne Verweis auf einen vorhandenen Termin den Titel angeben.",
+  "flows.actionInput.calendar.externalAccount.connect.accessToken.hint":
+    "Das OAuth-Zugriffstoken wird verschlüsselt gespeichert und nie zurückgegeben.",
+  "flows.actionInput.calendar.externalAccount.connect.externalAccountLabel.hint":
+    "E-Mail-Adresse des externen Kontos oder Kalender-ID eingeben.",
+  "flows.actionInput.calendar.externalAccount.connect.password.hint":
+    "Optionales CalDAV-App-Passwort, verschlüsselt gespeichert und nie zurückgegeben.",
+  "flows.actionInput.calendar.externalAccount.connect.syncNow.hint":
+    "Mit Zugangsdaten und sofern nicht deaktiviert werden anfangs nur nötige Belegtzeiten synchronisiert.",
+  "flows.actionInput.calendar.externalAccount.connect.userWriteEnabled.hint":
+    "Einträge aus dem Arbeitsbereich in diesem externen Kalender erlauben. Standardmäßig deaktiviert.",
+  "flows.actionInput.calendar.externalAccount.connect.username.hint":
+    "Optionaler CalDAV-Benutzername, zusammen mit dem Passwort verschlüsselt gespeichert.",
+  "flows.actionInput.calendar.externalAccount.connect.verify.hint":
+    "Verbindung zum Dienst vor dem Speichern des Kontos prüfen.",
+  "flows.actionInput.calendar.externalAccount.sync.accountId.hint":
+    "Optional externe Konto-ID angeben. Standardmäßig werden alle verbundenen Konten synchronisiert.",
   "flows.actionInput.calendar.externalAccount.sync.from.hint": "Standardbeginn vor 24 Stunden.",
   "flows.actionInput.calendar.externalAccount.sync.to.hint": "Standardmäßig bis in 7 Tagen synchronisieren.",
-  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint": "Persönliche Zustimmung zum Zurückschreiben von Arbeitsbereichsterminen in diesen externen Kalender.",
-  "flows.actionInput.calendar.freebusy.query.calendars.itemHint": "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
-  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint": "Zu verschiebenden Termin ignorieren. Bearbeitungsrecht für den Kalender erforderlich.",
+  "flows.actionInput.calendar.externalAccount.update.userWriteEnabled.hint":
+    "Persönliche Zustimmung zum Zurückschreiben von Arbeitsbereichsterminen in diesen externen Kalender.",
+  "flows.actionInput.calendar.freebusy.query.calendars.itemHint":
+    "Persönliche Kalender-ID aus primary: gefolgt von der Benutzer-ID bilden.",
+  "flows.actionInput.calendar.freebusy.query.excludeEventId.hint":
+    "Zu verschiebenden Termin ignorieren. Bearbeitungsrecht für den Kalender erforderlich.",
   "flows.actionInput.calendar.freebusy.query.from.hint": "Beginn des Zeitraums.",
-  "flows.actionInput.calendar.freebusy.query.people.hint": "Mitglieder auswählen, deren persönliche Kalender abgefragt werden.",
+  "flows.actionInput.calendar.freebusy.query.people.hint":
+    "Mitglieder auswählen, deren persönliche Kalender abgefragt werden.",
   "flows.actionInput.calendar.freebusy.query.people.itemHint": "ID des Organisationsmitglieds eingeben.",
-  "flows.actionInput.calendar.freebusy.query.timeZone.hint": "Lokales Datum für ganztägige Termine auswählen, standardmäßig das eigene.",
+  "flows.actionInput.calendar.freebusy.query.timeZone.hint":
+    "Lokales Datum für ganztägige Termine auswählen, standardmäßig das eigene.",
   "flows.actionInput.calendar.freebusy.query.to.hint": "Endzeit ausgeschlossen, höchstens 400 Tage.",
   "flows.actionInput.calendar.ics.import.calendar.hint": "Standardmäßig in den eigenen Hauptkalender importieren.",
   "flows.actionInput.calendar.ics.import.ics.hint": "Rohtext der ICS-Datei gemäß RFC 5545 eingeben.",
-  "flows.actionInput.calendar.ics.import.skipExisting.hint": "Standardmäßig Termine mit vorhandener UID im Zielkalender überspringen, um sie nicht zu überschreiben.",
+  "flows.actionInput.calendar.ics.import.skipExisting.hint":
+    "Standardmäßig Termine mit vorhandener UID im Zielkalender überspringen, um sie nicht zu überschreiben.",
   "flows.actionInput.calendar.insights.get.from.hint": "Beginn des Berichtszeitraums.",
-  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint": "Optional wöchentliches Zeitbudget für Besprechungen mit den tatsächlichen Stunden vergleichen.",
-  "flows.actionInput.calendar.insights.get.timeZone.hint": "IANA-Zeitzone für Tagesstatistiken, standardmäßig die eigene.",
+  "flows.actionInput.calendar.insights.get.targetMeetingHoursPerWeek.hint":
+    "Optional wöchentliches Zeitbudget für Besprechungen mit den tatsächlichen Stunden vergleichen.",
+  "flows.actionInput.calendar.insights.get.timeZone.hint":
+    "IANA-Zeitzone für Tagesstatistiken, standardmäßig die eigene.",
   "flows.actionInput.calendar.insights.get.to.hint": "Ende des Berichtszeitraums, höchstens 90 Tage.",
   "flows.actionInput.calendar.mail.preference.set.enabled.hint": "Termine automatisch aus E-Mails erstellen.",
   "flows.actionInput.calendar.mail.sync.limit.hint": "Standardmäßig die letzten 20 Nachrichten je Posteingang prüfen.",
   "flows.actionInput.calendar.mail.sync.mailbox.hint": "Standardmäßig alle eigenen lesbaren Postfächer durchsuchen.",
   "flows.actionInput.calendar.mail.sync.message.hint": "Optional ID einer bestimmten Nachricht im Postfach angeben.",
   "flows.actionInput.calendar.mail.sync.timeZone.hint": "IANA-Zeitzone für Ortszeiten ohne Zeitversatz.",
-  "flows.actionInput.calendar.provider.list.includeDisabled.hint": "Administratoren können deaktivierte Kalenderverbindungen einbeziehen.",
+  "flows.actionInput.calendar.provider.list.includeDisabled.hint":
+    "Administratoren können deaktivierte Kalenderverbindungen einbeziehen.",
   "flows.actionInput.calendar.provider.list.kind.hint": "Google, Microsoft oder CalDAV als Dienst auswählen.",
-  "flows.actionInput.calendar.reminder.set.event.hint": "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
-  "flows.actionInput.calendar.reminder.set.minutes.hint": "Nur für Sie. 0 erinnert bei Beginn, null deaktiviert die Erinnerung.",
+  "flows.actionInput.calendar.reminder.set.event.hint":
+    "Termin-ID aus der Terminliste oder dem Erstellungsergebnis übernehmen.",
+  "flows.actionInput.calendar.reminder.set.minutes.hint":
+    "Nur für Sie. 0 erinnert bei Beginn, null deaktiviert die Erinnerung.",
   "flows.actionInput.calendar.resource.availability.from.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.resource.availability.to.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.resource.list.excludeEventId.hint": "Optional die ID des gerade bearbeiteten Termins ausschließen.",
-  "flows.actionInput.calendar.resource.list.from.hint": "Optional Beginn der Echtzeitabfrage freier Buchungszeiten angeben.",
-  "flows.actionInput.calendar.resource.list.includeInactive.hint": "Nur Administratoren können inaktive Ressourcen einbeziehen.",
+  "flows.actionInput.calendar.resource.list.excludeEventId.hint":
+    "Optional die ID des gerade bearbeiteten Termins ausschließen.",
+  "flows.actionInput.calendar.resource.list.from.hint":
+    "Optional Beginn der Echtzeitabfrage freier Buchungszeiten angeben.",
+  "flows.actionInput.calendar.resource.list.includeInactive.hint":
+    "Nur Administratoren können inaktive Ressourcen einbeziehen.",
   "flows.actionInput.calendar.resource.list.kind.hint": "Besprechungsraum oder buchbares Gerät auswählen.",
-  "flows.actionInput.calendar.resource.list.to.hint": "Optional Ende der Echtzeitabfrage freier Buchungszeiten angeben.",
+  "flows.actionInput.calendar.resource.list.to.hint":
+    "Optional Ende der Echtzeitabfrage freier Buchungszeiten angeben.",
   "flows.actionInput.calendar.scheduling.personal.date.hint": "Datum eingeben, z. B. 2026-11-20.",
   "flows.actionInput.calendar.scheduling.reserve.end.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.reserve.start.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.calendar.scheduling.suggest.date.hint": "Datum eingeben, z. B. 2026-11-20.",
   "flows.actionInput.calendar.scheduling.suggest.guest.hint": "Personen-ID des anderen Arbeitsbereichsmitglieds.",
-  "flows.actionInput.calendar.scheduling.suggest.preference.hint": "Optional eine Zeitpräferenz wie „nach dem Mittagessen“ an das Modell senden.",
-  "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint": "Gewünschte Startzeit am angegebenen Datum in der gewählten Zeitzone.",
-  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.calendar.scheduling.suggest.preference.hint":
+    "Optional eine Zeitpräferenz wie „nach dem Mittagessen“ an das Modell senden.",
+  "flows.actionInput.calendar.scheduling.suggest.preferredStart.hint":
+    "Gewünschte Startzeit am angegebenen Datum in der gewählten Zeitzone.",
+  "flows.actionInput.calendar.scheduling.suggest.timeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
   "flows.actionInput.calendar.time.resolve.date.hint": "Datum eingeben, z. B. 2026-11-20.",
-  "flows.actionInput.calendar.time.resolve.dst.hint": "Umgang mit fehlender oder doppelter Ortszeit wählen. Leer lassen, um die Optionen abzurufen.",
+  "flows.actionInput.calendar.time.resolve.dst.hint":
+    "Umgang mit fehlender oder doppelter Ortszeit wählen. Leer lassen, um die Optionen abzurufen.",
   "flows.actionInput.calendar.time.resolve.dst.repeated.label": "Bei doppelter Uhrzeit",
   "flows.actionInput.calendar.time.resolve.dst.repeated.option.reject": "Fehler melden",
   "flows.actionInput.calendar.time.resolve.dst.skipped.label": "Bei übersprungener Uhrzeit",
   "flows.actionInput.calendar.time.resolve.dst.skipped.option.reject": "Fehler melden",
   "flows.actionInput.calendar.time.resolve.instant.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.calendar.time.resolve.local.hint": "Datum und Uhrzeit ohne Zeitzone eingeben, z. B. 2026-11-20T09:00.",
-  "flows.actionInput.calendar.time.resolve.timeZone.hint": "IANA-Zeitzone für die Umrechnung, standardmäßig die eigene.",
+  "flows.actionInput.calendar.time.resolve.local.hint":
+    "Datum und Uhrzeit ohne Zeitzone eingeben, z. B. 2026-11-20T09:00.",
+  "flows.actionInput.calendar.time.resolve.timeZone.hint":
+    "IANA-Zeitzone für die Umrechnung, standardmäßig die eigene.",
   "flows.actionInput.calendar.workingday.add.calendar.hint": "Kalender-ID eingeben, z. B. company.",
   "flows.actionInput.calendar.workingday.add.days.hint": "Der Starttag zählt nicht zu den Arbeitstagen.",
   "flows.actionInput.calendar.workingday.add.start.hint": "Datum eingeben, z. B. 2026-11-20.",
   "flows.actionInput.calendar.worklocation.clear.date.hint": "Datum eingeben, z. B. 2026-11-20.",
   "flows.actionInput.calendar.worklocation.list.from.hint": "Erster Tag inklusive, Format YYYY-MM-DD.",
-  "flows.actionInput.calendar.worklocation.list.people.hint": "Zu prüfende Mitglieds-IDs eingeben, standardmäßig nur die eigene.",
-  "flows.actionInput.calendar.worklocation.list.to.hint": "Letzter Tag inklusive, Format YYYY-MM-DD, höchstens 90 Tage nach dem ersten.",
+  "flows.actionInput.calendar.worklocation.list.people.hint":
+    "Zu prüfende Mitglieds-IDs eingeben, standardmäßig nur die eigene.",
+  "flows.actionInput.calendar.worklocation.list.to.hint":
+    "Letzter Tag inklusive, Format YYYY-MM-DD, höchstens 90 Tage nach dem ersten.",
   "flows.actionInput.calendar.worklocation.set.buildingId.hint": "Bei Gebäudeauswahl erforderlich.",
-  "flows.actionInput.calendar.worklocation.set.date.hint": "Für einen einzelnen Tag YYYY-MM-DD verwenden. Entweder Datum oder Wochentage angeben.",
-  "flows.actionInput.calendar.worklocation.set.kind.hint": "Büro, Zuhause, Organisationsgebäude oder eigenen Ort auswählen.",
+  "flows.actionInput.calendar.worklocation.set.date.hint":
+    "Für einen einzelnen Tag YYYY-MM-DD verwenden. Entweder Datum oder Wochentage angeben.",
+  "flows.actionInput.calendar.worklocation.set.kind.hint":
+    "Büro, Zuhause, Organisationsgebäude oder eigenen Ort auswählen.",
   "flows.actionInput.calendar.worklocation.set.kind.option.office": "Büro",
   "flows.actionInput.calendar.worklocation.set.label.hint": "Bei eigenem Ort erforderlich.",
   "flows.actionInput.calendar.worklocation.set.label.label": "Ortsname",
   "flows.actionInput.calendar.worklocation.set.weekdays.hint": "Wöchentliche Wiederholung. Montag ist 1, Sonntag 7.",
   "flows.actionInput.chat.agent.answer.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.agent.answer.message.hint": "Nachricht des Mitglieds zum Beantworten auswählen.",
-  "flows.actionInput.chat.agent.appoint.actRules.hint": "Innerhalb der Rollenrechte direkte, rückfragepflichtige oder verbotene Aktionen festlegen.",
-  "flows.actionInput.chat.agent.appoint.admitGroups.hint": "Nach den Beitrittsregeln zulässige Organisationsgruppen angeben. Nur aktive Mitglieder ohne Gaststatus zählen.",
-  "flows.actionInput.chat.agent.appoint.agent.hint": "Agenten-ID aus Bereich oder Organisation eingeben. Leer lassen für den eigenen Agenten.",
-  "flows.actionInput.chat.agent.appoint.contacts.hint": "Ansprechperson je Thema angeben. Bei unzureichenden Quellen erwähnt der Agent sie nur einmal.",
+  "flows.actionInput.chat.agent.appoint.actRules.hint":
+    "Innerhalb der Rollenrechte direkte, rückfragepflichtige oder verbotene Aktionen festlegen.",
+  "flows.actionInput.chat.agent.appoint.admitGroups.hint":
+    "Nach den Beitrittsregeln zulässige Organisationsgruppen angeben. Nur aktive Mitglieder ohne Gaststatus zählen.",
+  "flows.actionInput.chat.agent.appoint.agent.hint":
+    "Agenten-ID aus Bereich oder Organisation eingeben. Leer lassen für den eigenen Agenten.",
+  "flows.actionInput.chat.agent.appoint.contacts.hint":
+    "Ansprechperson je Thema angeben. Bei unzureichenden Quellen erwähnt der Agent sie nur einmal.",
   "flows.actionInput.chat.agent.appoint.contacts.item.person.hint": "Bereichsmitglied per Benutzer-ID angeben.",
-  "flows.actionInput.chat.agent.appoint.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
-  "flows.actionInput.chat.agent.appoint.displayName.hint": "Nur für dedizierte Assistenten. Leer lassen, um den lokalisierten Standardnamen wiederherzustellen.",
-  "flows.actionInput.chat.agent.appoint.duration.hint": "Standardmäßig 90 Tage. Bis zum Widerruf nur mit Erlaubnis der Organisation.",
+  "flows.actionInput.chat.agent.appoint.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.appoint.displayName.hint":
+    "Nur für dedizierte Assistenten. Leer lassen, um den lokalisierten Standardnamen wiederherzustellen.",
+  "flows.actionInput.chat.agent.appoint.duration.hint":
+    "Standardmäßig 90 Tage. Bis zum Widerruf nur mit Erlaubnis der Organisation.",
   "flows.actionInput.chat.agent.appoint.duties.hint": "Nur aufgeführte Aufgaben aktivieren, alle anderen deaktivieren.",
-  "flows.actionInput.chat.agent.appoint.instructions.hint": "Bereichsmanager können Anweisungen ergänzen, aber keine Agentenrechte erweitern.",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint": "Bei themenfremden Fragen kann der Agent einmalig andere passende Bereiche empfehlen.",
-  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
-  "flows.actionInput.chat.agent.appoint.rules.hint": "Bereichsregeln zur Begrüßung neuer Mitglieder und Meldung von Verstößen an die Verwaltung.",
-  "flows.actionInput.chat.agent.appoint.skill.hint": "ID der Verwaltungsfähigkeit der Organisation angeben. Eine leere Zeichenfolge übernimmt den Organisationsstandard oder die integrierte Bereichsverwaltung.",
+  "flows.actionInput.chat.agent.appoint.instructions.hint":
+    "Bereichsmanager können Anweisungen ergänzen, aber keine Agentenrechte erweitern.",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.hint":
+    "Bei themenfremden Fragen kann der Agent einmalig andere passende Bereiche empfehlen.",
+  "flows.actionInput.chat.agent.appoint.relatedSpaces.item.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.appoint.rules.hint":
+    "Bereichsregeln zur Begrüßung neuer Mitglieder und Meldung von Verstößen an die Verwaltung.",
+  "flows.actionInput.chat.agent.appoint.skill.hint":
+    "ID der Verwaltungsfähigkeit der Organisation angeben. Eine leere Zeichenfolge übernimmt den Organisationsstandard oder die integrierte Bereichsverwaltung.",
   "flows.actionInput.chat.agent.appoint.sources.hint": "Erlaubte Quellen neben Nachrichten und Dateien des Bereichs.",
   "flows.actionInput.chat.agent.appoint.sources.item.name.hint": "Angezeigter Name für Leser mit Zugriffsrecht.",
   "flows.actionInput.chat.agent.appoint.sources.item.restricted.hint": "Nur für Leser ohne Zugriffsrecht sichtbar.",
-  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint": "Anzahl aktueller Mitglieder ohne Zugriff, nur für die Verwaltung sichtbar. Bei mehr als null wird die Quelle nicht öffentlich genutzt.",
+  "flows.actionInput.chat.agent.appoint.sources.item.unreadableBy.hint":
+    "Anzahl aktueller Mitglieder ohne Zugriff, nur für die Verwaltung sichtbar. Bei mehr als null wird die Quelle nicht öffentlich genutzt.",
   "flows.actionInput.chat.agent.appoint.tone.hint": "Von der Verwaltung beschriebener Schreibton.",
-  "flows.actionInput.chat.agent.appoint.welcome.hint": "Optional Begrüßung und Einstiegshilfe für neue Mitglieder beim Beitritt angeben.",
+  "flows.actionInput.chat.agent.appoint.welcome.hint":
+    "Optional Begrüßung und Einstiegshilfe für neue Mitglieder beim Beitritt angeben.",
   "flows.actionInput.chat.agent.appoint.welcome.intro.hint": "Optionaler Einstiegssatz der Willkommensnachricht.",
   "flows.actionInput.chat.agent.appoint.welcome.startHere.hint": "Neuen Mitgliedern zeigen, wo sie anfangen sollen.",
   "flows.actionInput.chat.agent.ask.from.label": "Quelle",
@@ -884,444 +1251,686 @@ export default {
   "flows.actionInput.chat.agent.digest.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.agent.digest.period.hint": "Zeitraum über das lokale Datum bestimmen.",
   "flows.actionInput.chat.agent.feedback.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
-  "flows.actionInput.chat.agent.get.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
-  "flows.actionInput.chat.agent.mode.set.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.get.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.mode.set.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
   "flows.actionInput.chat.agent.sources.limit.hint": "Höchstzahl der Textabschnitte für das Modell, standardmäßig 8.",
   "flows.actionInput.chat.agent.sources.person.hint": "Von der Quelle bestätigte Benutzer-ID oder E-Mail-Adresse.",
-  "flows.actionInput.chat.agent.stop.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.stop.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
   "flows.actionInput.chat.agent.todos.propose.prompted.hint": "Auslösung durch ausdrückliche Erwähnung.",
-  "flows.actionInput.chat.agent.update.actRules.hint": "Innerhalb der Rollenrechte direkte, rückfragepflichtige oder verbotene Aktionen festlegen.",
-  "flows.actionInput.chat.agent.update.admitGroups.hint": "Nach den Beitrittsregeln zulässige Organisationsgruppen angeben. Nur aktive Mitglieder ohne Gaststatus zählen.",
-  "flows.actionInput.chat.agent.update.contacts.hint": "Ansprechperson je Thema angeben. Bei unzureichenden Quellen erwähnt der Agent sie nur einmal.",
+  "flows.actionInput.chat.agent.update.actRules.hint":
+    "Innerhalb der Rollenrechte direkte, rückfragepflichtige oder verbotene Aktionen festlegen.",
+  "flows.actionInput.chat.agent.update.admitGroups.hint":
+    "Nach den Beitrittsregeln zulässige Organisationsgruppen angeben. Nur aktive Mitglieder ohne Gaststatus zählen.",
+  "flows.actionInput.chat.agent.update.contacts.hint":
+    "Ansprechperson je Thema angeben. Bei unzureichenden Quellen erwähnt der Agent sie nur einmal.",
   "flows.actionInput.chat.agent.update.contacts.item.person.hint": "Bereichsmitglied per Benutzer-ID angeben.",
-  "flows.actionInput.chat.agent.update.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
-  "flows.actionInput.chat.agent.update.displayName.hint": "Nur für dedizierte Assistenten. Leer lassen, um den lokalisierten Standardnamen wiederherzustellen.",
+  "flows.actionInput.chat.agent.update.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.update.displayName.hint":
+    "Nur für dedizierte Assistenten. Leer lassen, um den lokalisierten Standardnamen wiederherzustellen.",
   "flows.actionInput.chat.agent.update.duration.hint": "Dauer der Verlängerung des Auftrags ab jetzt.",
   "flows.actionInput.chat.agent.update.duties.hint": "Nur aufgeführte Aufgaben aktivieren, alle anderen deaktivieren.",
-  "flows.actionInput.chat.agent.update.instructions.hint": "Bereichsmanager können Anweisungen ergänzen, aber keine Agentenrechte erweitern.",
-  "flows.actionInput.chat.agent.update.relatedSpaces.hint": "Bei themenfremden Fragen kann der Agent einmalig andere passende Bereiche empfehlen.",
-  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint": "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
+  "flows.actionInput.chat.agent.update.instructions.hint":
+    "Bereichsmanager können Anweisungen ergänzen, aber keine Agentenrechte erweitern.",
+  "flows.actionInput.chat.agent.update.relatedSpaces.hint":
+    "Bei themenfremden Fragen kann der Agent einmalig andere passende Bereiche empfehlen.",
+  "flows.actionInput.chat.agent.update.relatedSpaces.item.conversation.hint":
+    "Unterhaltungs-ID des Bereichs aus der Unterhaltungsliste übernehmen.",
   "flows.actionInput.chat.agent.update.revision.hint": "Zuletzt gelesenen Revisionsstand des Auftrags angeben.",
-  "flows.actionInput.chat.agent.update.rules.hint": "Bereichsregeln zur Begrüßung neuer Mitglieder und Meldung von Verstößen an die Verwaltung.",
-  "flows.actionInput.chat.agent.update.skill.hint": "ID der Verwaltungsfähigkeit der Organisation angeben. Eine leere Zeichenfolge übernimmt den Organisationsstandard oder die integrierte Bereichsverwaltung.",
+  "flows.actionInput.chat.agent.update.rules.hint":
+    "Bereichsregeln zur Begrüßung neuer Mitglieder und Meldung von Verstößen an die Verwaltung.",
+  "flows.actionInput.chat.agent.update.skill.hint":
+    "ID der Verwaltungsfähigkeit der Organisation angeben. Eine leere Zeichenfolge übernimmt den Organisationsstandard oder die integrierte Bereichsverwaltung.",
   "flows.actionInput.chat.agent.update.sources.hint": "Erlaubte Quellen neben Nachrichten und Dateien des Bereichs.",
   "flows.actionInput.chat.agent.update.sources.item.name.hint": "Angezeigter Name für Leser mit Zugriffsrecht.",
   "flows.actionInput.chat.agent.update.sources.item.restricted.hint": "Nur für Leser ohne Zugriffsrecht sichtbar.",
-  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint": "Anzahl aktueller Mitglieder ohne Zugriff, nur für die Verwaltung sichtbar. Bei mehr als null wird die Quelle nicht öffentlich genutzt.",
+  "flows.actionInput.chat.agent.update.sources.item.unreadableBy.hint":
+    "Anzahl aktueller Mitglieder ohne Zugriff, nur für die Verwaltung sichtbar. Bei mehr als null wird die Quelle nicht öffentlich genutzt.",
   "flows.actionInput.chat.agent.update.tone.hint": "Von der Verwaltung beschriebener Schreibton.",
-  "flows.actionInput.chat.agent.update.welcome.hint": "Optional Begrüßung und Einstiegshilfe für neue Mitglieder beim Beitritt angeben.",
+  "flows.actionInput.chat.agent.update.welcome.hint":
+    "Optional Begrüßung und Einstiegshilfe für neue Mitglieder beim Beitritt angeben.",
   "flows.actionInput.chat.agent.update.welcome.intro.hint": "Optionaler Einstiegssatz der Willkommensnachricht.",
   "flows.actionInput.chat.agent.update.welcome.startHere.hint": "Neuen Mitgliedern zeigen, wo sie anfangen sollen.",
-  "flows.actionInput.chat.call.start.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.call.start.huddle.hint": "Sprachraum ohne Klingeln öffnen, dem Gesprächsmitglieder selbst beitreten können.",
+  "flows.actionInput.chat.call.start.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.call.start.huddle.hint":
+    "Sprachraum ohne Klingeln öffnen, dem Gesprächsmitglieder selbst beitreten können.",
   "flows.actionInput.chat.call.start.huddle.label": "Audiotreffen starten",
-  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.avatar.set.content.hint": "Base64-kodiertes PNG-, JPEG- oder WebP-Bild, maximal 2 MB.",
-  "flows.actionInput.chat.conversation.avatar.set.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.clear.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.clear.hide.hint": "Dieses Einzelgespräch bis zum nächsten Austausch auch aus den eigenen Listen entfernen.",
+  "flows.actionInput.chat.conversation.avatar.clear.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.avatar.set.content.hint":
+    "Base64-kodiertes PNG-, JPEG- oder WebP-Bild, maximal 2 MB.",
+  "flows.actionInput.chat.conversation.avatar.set.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.clear.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.clear.hide.hint":
+    "Dieses Einzelgespräch bis zum nächsten Austausch auch aus den eigenen Listen entfernen.",
   "flows.actionInput.chat.conversation.clear.hide.label": "Direktunterhaltung ebenfalls ausblenden",
-  "flows.actionInput.chat.conversation.common.after.id.hint": "Unterhaltungs-ID der vorigen Seite zusammen mit dem letzten Aktivitätszeitpunkt angeben.",
+  "flows.actionInput.chat.conversation.common.after.id.hint":
+    "Unterhaltungs-ID der vorigen Seite zusammen mit dem letzten Aktivitätszeitpunkt angeben.",
   "flows.actionInput.chat.conversation.common.after.id.label": "Unterhaltungs-ID",
   "flows.actionInput.chat.conversation.common.after.label": "Position für Seitenwechsel",
   "flows.actionInput.chat.conversation.common.after.lastActivityAt.label": "Zeitpunkt der letzten Aktivität",
   "flows.actionInput.chat.conversation.common.user.label": "Nutzer-ID des anderen Mitglieds",
-  "flows.actionInput.chat.conversation.create.allowExternal.hint": "Externen Gästen den Beitritt zu diesem Bereich oder dieser Gruppe erlauben.",
-  "flows.actionInput.chat.conversation.create.allowsGuests.hint": "Ob Organisationsgäste dem Bereich oder der externen Gruppe beitreten dürfen, ist nur beim Erstellen einstellbar.",
+  "flows.actionInput.chat.conversation.create.allowExternal.hint":
+    "Externen Gästen den Beitritt zu diesem Bereich oder dieser Gruppe erlauben.",
+  "flows.actionInput.chat.conversation.create.allowsGuests.hint":
+    "Ob Organisationsgäste dem Bereich oder der externen Gruppe beitreten dürfen, ist nur beim Erstellen einstellbar.",
   "flows.actionInput.chat.conversation.create.description.hint": "Zweck des Bereichs beschreiben.",
-  "flows.actionInput.chat.conversation.create.discoverable.hint": "Organisationsmitgliedern das Finden und Beitreten erlauben. Mit Gästen nicht verfügbar.",
-  "flows.actionInput.chat.conversation.create.historyEnabled.hint": "Anfangsstatus des Chatverlaufs festlegen, sofern die Organisation ihn nicht gesperrt hat.",
-  "flows.actionInput.chat.conversation.create.id.hint": "Eigene ID angeben, damit wiederholte Anfragen nur eine Unterhaltung erstellen.",
+  "flows.actionInput.chat.conversation.create.discoverable.hint":
+    "Organisationsmitgliedern das Finden und Beitreten erlauben. Mit Gästen nicht verfügbar.",
+  "flows.actionInput.chat.conversation.create.historyEnabled.hint":
+    "Anfangsstatus des Chatverlaufs festlegen, sofern die Organisation ihn nicht gesperrt hat.",
+  "flows.actionInput.chat.conversation.create.id.hint":
+    "Eigene ID angeben, damit wiederholte Anfragen nur eine Unterhaltung erstellen.",
   "flows.actionInput.chat.conversation.create.kind.option.direct": "Direktunterhaltung",
   "flows.actionInput.chat.conversation.create.name.hint": "Namen des Bereichs eingeben.",
   "flows.actionInput.chat.conversation.create.people.hint": "Benutzer-IDs der anderen Teilnehmer.",
-  "flows.actionInput.chat.conversation.delete.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.get.checkTimeline.hint": "Prüfen, ob die zwischengespeicherte Seite mit Nur-Text-Nachrichten wiederverwendbar ist.",
+  "flows.actionInput.chat.conversation.delete.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.get.checkTimeline.hint":
+    "Prüfen, ob die zwischengespeicherte Seite mit Nur-Text-Nachrichten wiederverwendbar ist.",
   "flows.actionInput.chat.conversation.get.checkTimeline.label": "Zeitachsen-Cache prüfen",
-  "flows.actionInput.chat.conversation.get.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.get.omitPreview.hint": "Bei getrenntem Abruf des Verlaufs die Vorschau der letzten Nachricht auslassen.",
+  "flows.actionInput.chat.conversation.get.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.get.omitPreview.hint":
+    "Bei getrenntem Abruf des Verlaufs die Vorschau der letzten Nachricht auslassen.",
   "flows.actionInput.chat.conversation.get.omitPreview.label": "Nachrichtenvorschau überspringen",
-  "flows.actionInput.chat.conversation.history.set.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.history.set.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.conversation.history.set.historyEnabled.hint": "Unterhaltungsverlauf aktivieren.",
-  "flows.actionInput.chat.conversation.join.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.leave.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.list.activityOnly.hint": "Bei reiner ID-Liste nur aktuelle Aktivität, Vorschau und Ungelesen-Status zurückgeben.",
-  "flows.actionInput.chat.conversation.list.ids.hint": "Nur gewählte Unterhaltungen aktualisieren und nicht mehr sichtbare automatisch auslassen.",
-  "flows.actionInput.chat.conversation.list.ids.itemHint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.list.idsOnly.hint": "Ohne Filter nur sichtbare IDs in Anzeigereihenfolge zum schrittweisen Laden zurückgeben.",
+  "flows.actionInput.chat.conversation.join.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.leave.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.list.activityOnly.hint":
+    "Bei reiner ID-Liste nur aktuelle Aktivität, Vorschau und Ungelesen-Status zurückgeben.",
+  "flows.actionInput.chat.conversation.list.ids.hint":
+    "Nur gewählte Unterhaltungen aktualisieren und nicht mehr sichtbare automatisch auslassen.",
+  "flows.actionInput.chat.conversation.list.ids.itemHint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.list.idsOnly.hint":
+    "Ohne Filter nur sichtbare IDs in Anzeigereihenfolge zum schrittweisen Laden zurückgeben.",
   "flows.actionInput.chat.conversation.list.kind.option.direct": "Direktunterhaltung",
-  "flows.actionInput.chat.conversation.list.limit.hint": "Erste Einträge in Anzeigereihenfolge zurückgeben. Leer lassen für alle.",
+  "flows.actionInput.chat.conversation.list.limit.hint":
+    "Erste Einträge in Anzeigereihenfolge zurückgeben. Leer lassen für alle.",
   "flows.actionInput.chat.conversation.list.starred.hint": "Nur mit Stern markierte Unterhaltungen anzeigen.",
   "flows.actionInput.chat.conversation.list.unread.hint": "Nur Unterhaltungen mit ungelesenen Nachrichten anzeigen.",
-  "flows.actionInput.chat.conversation.update.allowsGuests.hint": "Nur false zulässig. Gastrechte lassen sich nur beim Erstellen festlegen.",
-  "flows.actionInput.chat.conversation.update.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label": "Mitgliedern erlauben, ihr Sekretariat mit @ zu erwähnen",
-  "flows.actionInput.chat.conversation.update.space.hint": "Gruppenunterhaltung in einen Bereich mit dem angegebenen Namen umwandeln.",
+  "flows.actionInput.chat.conversation.update.allowsGuests.hint":
+    "Nur false zulässig. Gastrechte lassen sich nur beim Erstellen festlegen.",
+  "flows.actionInput.chat.conversation.update.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.conversation.update.settings.personalSecretaries.label":
+    "Mitgliedern erlauben, ihr Sekretariat mit @ zu erwähnen",
+  "flows.actionInput.chat.conversation.update.space.hint":
+    "Gruppenunterhaltung in einen Bereich mit dem angegebenen Namen umwandeln.",
   "flows.actionInput.chat.digest.get.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
-  "flows.actionInput.chat.digest.set.at.hint": "Erstellungszeit in der Zeitzone der Organisation im Format HH:MM eingeben.",
+  "flows.actionInput.chat.digest.set.at.hint":
+    "Erstellungszeit in der Zeitzone der Organisation im Format HH:MM eingeben.",
   "flows.actionInput.chat.digest.set.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.digest.subscribe.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.direct.find.user.hint": "ID des anderen Benutzers eingeben.",
   "flows.actionInput.chat.faq.list.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.faq.update.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
-  "flows.actionInput.chat.file.check.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.file.grant.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.file.grant.file.hint": "ID einer einzelnen Datei, für die der Zugriff der Unterhaltung geändert wird.",
-  "flows.actionInput.chat.file.grant.files.hint": "Liste der Datei-IDs, für die der Zugriff der Unterhaltung geändert wird.",
-  "flows.actionInput.chat.file.grant.remove.hint": "Dateizugriff der Unterhaltung entziehen. Eigentümer- oder Verwaltungsrechte für die Datei erforderlich.",
+  "flows.actionInput.chat.file.check.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.file.grant.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.file.grant.file.hint":
+    "ID einer einzelnen Datei, für die der Zugriff der Unterhaltung geändert wird.",
+  "flows.actionInput.chat.file.grant.files.hint":
+    "Liste der Datei-IDs, für die der Zugriff der Unterhaltung geändert wird.",
+  "flows.actionInput.chat.file.grant.remove.hint":
+    "Dateizugriff der Unterhaltung entziehen. Eigentümer- oder Verwaltungsrechte für die Datei erforderlich.",
   "flows.actionInput.chat.file.grant.role.hint": "Leser, Kommentator oder Bearbeiter auswählen. Beim Entzug optional.",
-  "flows.actionInput.chat.file.grant.scope.hint": "Zugriff für die ganze Unterhaltung (Standard) oder nur für Mitglieder, die die Datei derzeit nicht öffnen können.",
+  "flows.actionInput.chat.file.grant.scope.hint":
+    "Zugriff für die ganze Unterhaltung (Standard) oder nur für Mitglieder, die die Datei derzeit nicht öffnen können.",
   "flows.actionInput.chat.file.grant.to.hint": "Empfänger der Freigabe wählen. Entspricht scope.",
   "flows.actionInput.chat.file.grant.to.label": "Empfänger der Berechtigung",
-  "flows.actionInput.chat.file.list.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.flowmessage.send.recipients.hint": "Empfänger angeben oder ein vorheriges Feld verwenden. „Ich“ ist nur in persönlichen Abläufen verfügbar.",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint": "Mitglieds-, Unterhaltungs-, Ziel- oder externe Personen-ID der Empfängersuche entnehmen.",
-  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint": "Eigenes externes Ziel, z. B. „Ich auf Feishu“. Für Nachrichten an sich selbst im aktuellen Konto leer lassen.",
-  "flows.actionInput.chat.flowmessage.send.text.hint": "Nur der aufgelöste Text wird gesendet. Benötigte Felder einfügen. Sonstige Ablaufdaten bleiben im Arbeitsbereich.",
-  "flows.actionInput.chat.forward.preview.recipients.hint": "Jedes Ziel nur einmal anschreiben. Die Kopieroptionen je Ziel müssen übereinstimmen.",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint": "Mitglieds-, Unterhaltungs-, Ziel- oder externe Personen-ID der Empfängersuche entnehmen.",
-  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint": "Eigenes externes Ziel, z. B. „Ich auf Feishu“. Für Nachrichten an sich selbst im aktuellen Konto leer lassen.",
-  "flows.actionInput.chat.forwardrule.create.operation.hint": "Eigene Vorgangs-ID. Erneuter Versuch mit identischer Auswahl gibt die ursprüngliche Regel zurück, auch wenn sie pausiert ist.",
-  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint": "Originaltext aus der angegebenen externen privaten Unterhaltung in diesem Bereich zulassen.",
-  "flows.actionInput.chat.forwardrule.create.receivePrivateText.label": "Originaltext externer privater Unterhaltungen empfangen",
-  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint": "Auch über einen separat geprüften Bot im privaten Kanal zu senden erfordert ausdrückliche Zustimmung der Verwaltung.",
+  "flows.actionInput.chat.file.list.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.flowmessage.send.recipients.hint":
+    "Empfänger angeben oder ein vorheriges Feld verwenden. „Ich“ ist nur in persönlichen Abläufen verfügbar.",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.id.hint":
+    "Mitglieds-, Unterhaltungs-, Ziel- oder externe Personen-ID der Empfängersuche entnehmen.",
+  "flows.actionInput.chat.flowmessage.send.recipients.item.target.hint":
+    "Eigenes externes Ziel, z. B. „Ich auf Feishu“. Für Nachrichten an sich selbst im aktuellen Konto leer lassen.",
+  "flows.actionInput.chat.flowmessage.send.text.hint":
+    "Nur der aufgelöste Text wird gesendet. Benötigte Felder einfügen. Sonstige Ablaufdaten bleiben im Arbeitsbereich.",
+  "flows.actionInput.chat.forward.preview.recipients.hint":
+    "Jedes Ziel nur einmal anschreiben. Die Kopieroptionen je Ziel müssen übereinstimmen.",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.id.hint":
+    "Mitglieds-, Unterhaltungs-, Ziel- oder externe Personen-ID der Empfängersuche entnehmen.",
+  "flows.actionInput.chat.forward.preview.recipients.item.recipient.target.hint":
+    "Eigenes externes Ziel, z. B. „Ich auf Feishu“. Für Nachrichten an sich selbst im aktuellen Konto leer lassen.",
+  "flows.actionInput.chat.forwardrule.create.operation.hint":
+    "Eigene Vorgangs-ID. Erneuter Versuch mit identischer Auswahl gibt die ursprüngliche Regel zurück, auch wenn sie pausiert ist.",
+  "flows.actionInput.chat.forwardrule.create.receivePrivateText.hint":
+    "Originaltext aus der angegebenen externen privaten Unterhaltung in diesem Bereich zulassen.",
+  "flows.actionInput.chat.forwardrule.create.receivePrivateText.label":
+    "Originaltext externer privater Unterhaltungen empfangen",
+  "flows.actionInput.chat.forwardrule.create.sendPairedText.hint":
+    "Auch über einen separat geprüften Bot im privaten Kanal zu senden erfordert ausdrückliche Zustimmung der Verwaltung.",
   "flows.actionInput.chat.forwardrule.list.incomingOnly.hint": "Nur aktive Kopplungen privater Kanäle zurückgeben.",
-  "flows.actionInput.chat.forwardrule.list.rule.hint": "Nur diese Regel zurückgeben, falls sie zur Unterhaltung gehört.",
+  "flows.actionInput.chat.forwardrule.list.rule.hint":
+    "Nur diese Regel zurückgeben, falls sie zur Unterhaltung gehört.",
   "flows.actionInput.chat.inactive.scan.days.hint": "Inaktivitätsschwelle in Tagen optional anpassen.",
   "flows.actionInput.chat.invitation.respond.accept.hint": "Ja zum Annehmen und Beitreten, Nein zum Ablehnen wählen.",
-  "flows.actionInput.chat.invitation.respond.invitation.hint": "ID der ausstehenden Einladung aus der Einladungsliste übernehmen.",
-  "flows.actionInput.chat.join.request.conversation.hint": "Bereichs-ID aus der Liste auffindbarer Bereiche übernehmen.",
+  "flows.actionInput.chat.invitation.respond.invitation.hint":
+    "ID der ausstehenden Einladung aus der Einladungsliste übernehmen.",
+  "flows.actionInput.chat.join.request.conversation.hint":
+    "Bereichs-ID aus der Liste auffindbarer Bereiche übernehmen.",
   "flows.actionInput.chat.join.request.message.hint": "Optionale Nachricht an die Bereichsverwaltung.",
-  "flows.actionInput.chat.link.preview.conversation.hint": "Optional Zielunterhaltungs-ID zur Prüfung der Gast- und Verschlüsselungsregeln angeben.",
+  "flows.actionInput.chat.link.preview.conversation.hint":
+    "Optional Zielunterhaltungs-ID zur Prüfung der Gast- und Verschlüsselungsregeln angeben.",
   "flows.actionInput.chat.link.preview.url.hint": "Externen HTTPS-Link für die Vorschau eingeben.",
-  "flows.actionInput.chat.link.resolve.conversation.hint": "Optional Unterhaltungs-ID angeben, um Dateikarten um Zugriffsrechte und Anzahl der Personen ohne Zugriff zu ergänzen.",
+  "flows.actionInput.chat.link.resolve.conversation.hint":
+    "Optional Unterhaltungs-ID angeben, um Dateikarten um Zugriffsrechte und Anzahl der Personen ohne Zugriff zu ergänzen.",
   "flows.actionInput.chat.link.resolve.urls.hint": "Arbeitsbereichslinks zur Auflösung mit eigenen Rechten eingeben.",
   "flows.actionInput.chat.meeting.confirm.agenda.hint": "Tagesordnung optional aktualisieren.",
-  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint": "Arbeitsbereichsagenten des Organisators mit der Besprechungsleitung beauftragen.",
+  "flows.actionInput.chat.meeting.confirm.appointHostAgent.hint":
+    "Arbeitsbereichsagenten des Organisators mit der Besprechungsleitung beauftragen.",
   "flows.actionInput.chat.meeting.confirm.conversation.hint": "ID des Chatbereichs eingeben.",
   "flows.actionInput.chat.meeting.confirm.meeting.hint": "ID des Besprechungsvorschlags eingeben.",
-  "flows.actionInput.chat.meeting.confirm.minutesShare.hint": "In den Bereich gesendete Protokolle sind standardmäßig lesbar. Bearbeitung kann erlaubt werden.",
-  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint": "Auf Prüfung und manuelle Veröffentlichung des Protokolls durch den Organisator warten. Keine automatische Veröffentlichung.",
+  "flows.actionInput.chat.meeting.confirm.minutesShare.hint":
+    "In den Bereich gesendete Protokolle sind standardmäßig lesbar. Bearbeitung kann erlaubt werden.",
+  "flows.actionInput.chat.meeting.confirm.reviewMinutesFirst.hint":
+    "Auf Prüfung und manuelle Veröffentlichung des Protokolls durch den Organisator warten. Keine automatische Veröffentlichung.",
   "flows.actionInput.chat.meeting.confirm.slot.hint": "Index des gewählten Zeitfensters ab 0 angeben.",
   "flows.actionInput.chat.meeting.confirm.title.hint": "Besprechungstitel optional ändern.",
   "flows.actionInput.chat.meeting.list.limit.hint": "Standardmäßig bis zu 50 Besprechungen zurückgeben.",
   "flows.actionInput.chat.meeting.list.thread.hint": "Optional nach ID der ersten Threadnachricht filtern.",
   "flows.actionInput.chat.meeting.minutes.post.actionItems.hint": "Aufgaben aus der Besprechung auflisten.",
   "flows.actionInput.chat.meeting.minutes.post.decisions.hint": "Beschlüsse der Besprechung angeben.",
-  "flows.actionInput.chat.meeting.minutes.post.file.hint": "Optional ID eines vorhandenen Protokolldokuments angeben. Bei leerem Feld und installiertem Office entsteht ein neues Dokument aus den Kernpunkten.",
-  "flows.actionInput.chat.meeting.minutes.post.share.hint": "Bereichsmitglieder dürfen das Protokoll standardmäßig lesen. Bearbeitung kann erlaubt werden.",
+  "flows.actionInput.chat.meeting.minutes.post.file.hint":
+    "Optional ID eines vorhandenen Protokolldokuments angeben. Bei leerem Feld und installiertem Office entsteht ein neues Dokument aus den Kernpunkten.",
+  "flows.actionInput.chat.meeting.minutes.post.share.hint":
+    "Bereichsmitglieder dürfen das Protokoll standardmäßig lesen. Bearbeitung kann erlaubt werden.",
   "flows.actionInput.chat.meeting.minutes.post.summary.hint": "Optionale kurze Zusammenfassung.",
-  "flows.actionInput.chat.meeting.propose.agenda.hint": "Optionale Tagesordnung. Standardmäßig aus Threadnachrichten mit geprüfter Sichtbarkeit entwerfen.",
+  "flows.actionInput.chat.meeting.propose.agenda.hint":
+    "Optionale Tagesordnung. Standardmäßig aus Threadnachrichten mit geprüfter Sichtbarkeit entwerfen.",
   "flows.actionInput.chat.meeting.propose.conversation.hint": "ID des Chatbereichs eingeben.",
   "flows.actionInput.chat.meeting.propose.durationMinutes.hint": "Standarddauer der Besprechung 30 Minuten.",
   "flows.actionInput.chat.meeting.propose.from.hint": "Standardmäßig ab jetzt suchen.",
-  "flows.actionInput.chat.meeting.propose.people.hint": "Standardmäßig alle aktiven Bereichsmitglieder außer Gästen einladen.",
-  "flows.actionInput.chat.meeting.propose.thread.hint": "Optional ID der ersten Nachricht angeben. Bei leerem Feld startet die Umfrage einen neuen Thread.",
+  "flows.actionInput.chat.meeting.propose.people.hint":
+    "Standardmäßig alle aktiven Bereichsmitglieder außer Gästen einladen.",
+  "flows.actionInput.chat.meeting.propose.thread.hint":
+    "Optional ID der ersten Nachricht angeben. Bei leerem Feld startet die Umfrage einen neuen Thread.",
   "flows.actionInput.chat.meeting.propose.title.hint": "Optionaler Besprechungstitel.",
   "flows.actionInput.chat.meeting.propose.to.hint": "Standardmäßig bis 7 Tage nach Beginn suchen.",
   "flows.actionInput.chat.meeting.vote.conversation.hint": "ID des Chatbereichs eingeben.",
-  "flows.actionInput.chat.meeting.vote.meeting.hint": "Vorschlags-ID aus dem Besprechungsvorschlag oder der Besprechungsliste übernehmen.",
+  "flows.actionInput.chat.meeting.vote.meeting.hint":
+    "Vorschlags-ID aus dem Besprechungsvorschlag oder der Besprechungsliste übernehmen.",
   "flows.actionInput.chat.meeting.vote.slot.hint": "Index des zur Abstimmung gewählten Zeitfensters ab 0 angeben.",
-  "flows.actionInput.chat.meeting.vote.vote.hint": "Standardmäßig zustimmen. Nein wählen, um die Stimme zurückzunehmen.",
-  "flows.actionInput.chat.member.add.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.member.add.history.hint": "Sichtbaren Verlauf für neue Mitglieder auswählen, bei Bedarf auf die letzten Nachrichten beschränken.",
+  "flows.actionInput.chat.meeting.vote.vote.hint":
+    "Standardmäßig zustimmen. Nein wählen, um die Stimme zurückzunehmen.",
+  "flows.actionInput.chat.member.add.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.member.add.history.hint":
+    "Sichtbaren Verlauf für neue Mitglieder auswählen, bei Bedarf auf die letzten Nachrichten beschränken.",
   "flows.actionInput.chat.member.add.people.hint": "Benutzer-IDs aus der Mitgliederliste der Organisation übernehmen.",
-  "flows.actionInput.chat.member.list.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.member.remove.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.member.list.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.member.remove.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.member.remove.user.hint": "ID des zu entfernenden Benutzers eingeben.",
-  "flows.actionInput.chat.member.update.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.member.update.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.member.update.user.hint": "ID des Benutzers angeben, dessen Rolle geändert wird.",
-  "flows.actionInput.chat.message.cards.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.message.cards.messages.itemHint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
+  "flows.actionInput.chat.message.cards.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.cards.messages.itemHint":
+    "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
   "flows.actionInput.chat.message.cards.messages.label": "Liste der Nachrichten-IDs",
-  "flows.actionInput.chat.message.edit.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.message.edit.linkPreview.description.hint": "Optionale Kurzbeschreibung aus den Seitenmetadaten.",
-  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint": "Falls vorhanden, Pfad zum im Arbeitsbereich zwischengespeicherten Raster-Favicon angeben.",
-  "flows.actionInput.chat.message.edit.linkPreview.hint": "Vorschau aktualisieren oder mit null entfernen. Ohne Angabe bleibt sie bei gleichem Link erhalten, bei Änderung wird sie neu geladen.",
-  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint": "Speicherschlüssel des Vorschaubilds im Arbeitsbereich eingeben.",
+  "flows.actionInput.chat.message.edit.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.edit.linkPreview.description.hint":
+    "Optionale Kurzbeschreibung aus den Seitenmetadaten.",
+  "flows.actionInput.chat.message.edit.linkPreview.faviconUrl.hint":
+    "Falls vorhanden, Pfad zum im Arbeitsbereich zwischengespeicherten Raster-Favicon angeben.",
+  "flows.actionInput.chat.message.edit.linkPreview.hint":
+    "Vorschau aktualisieren oder mit null entfernen. Ohne Angabe bleibt sie bei gleichem Link erhalten, bei Änderung wird sie neu geladen.",
+  "flows.actionInput.chat.message.edit.linkPreview.imageKey.hint":
+    "Speicherschlüssel des Vorschaubilds im Arbeitsbereich eingeben.",
   "flows.actionInput.chat.message.edit.linkPreview.siteName.hint": "Website- oder Hostname der externen Seite.",
-  "flows.actionInput.chat.message.edit.linkPreview.title.hint": "Seitentitel aus Open Graph, Twitter-Karte oder HTML-Element title.",
+  "flows.actionInput.chat.message.edit.linkPreview.title.hint":
+    "Seitentitel aus Open Graph, Twitter-Karte oder HTML-Element title.",
   "flows.actionInput.chat.message.edit.linkPreview.url.hint": "Externe HTTPS-Adresse der Vorschau.",
-  "flows.actionInput.chat.message.edit.links.hint": "Bis zu 5 Arbeitsbereichslinks nach Bearbeitung behalten, standardmäßig aus dem Text extrahiert.",
-  "flows.actionInput.chat.message.edit.links.item.ref.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint": "Positions-ID innerhalb der Ressource eingeben.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint": "Positionstyp wie Nachricht, Kommentar, Zeile oder Aufgabe auswählen.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint": "ID des Verzeichniseintrags oder zugelassenen Connectors eingeben.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint": "Person, Gruppe, Agent eines Mitglieds, zugelassenen Connector oder veröffentlichten Bereichsagenten auswählen.",
+  "flows.actionInput.chat.message.edit.links.hint":
+    "Bis zu 5 Arbeitsbereichslinks nach Bearbeitung behalten, standardmäßig aus dem Text extrahiert.",
+  "flows.actionInput.chat.message.edit.links.item.ref.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.id.hint":
+    "Positions-ID innerhalb der Ressource eingeben.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.anchor.kind.hint":
+    "Positionstyp wie Nachricht, Kommentar, Zeile oder Aufgabe auswählen.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.id.hint":
+    "ID des Verzeichniseintrags oder zugelassenen Connectors eingeben.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.kind.hint":
+    "Person, Gruppe, Agent eines Mitglieds, zugelassenen Connector oder veröffentlichten Bereichsagenten auswählen.",
   "flows.actionInput.chat.message.edit.mentions.item.ref.resource.hint": "Ressource mit der Erwähnung angeben.",
-  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint": "Ressourcentyp angeben, z. B. chat.conversation oder drive.file.",
+  "flows.actionInput.chat.message.edit.mentions.item.ref.resource.type.hint":
+    "Ressourcentyp angeben, z. B. chat.conversation oder drive.file.",
   "flows.actionInput.chat.message.edit.mentions.item.secretary.label": "Eigene Assistenz erwähnen",
   "flows.actionInput.chat.message.edit.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.message.forward.recipients.hint": "Jedes Ziel nur einmal anschreiben. Die Kopieroptionen je Ziel müssen übereinstimmen.",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint": "Mitglieds-, Unterhaltungs-, Ziel- oder externe Personen-ID der Empfängersuche entnehmen.",
-  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint": "Eigenes externes Ziel, z. B. „Ich auf Feishu“. Für Nachrichten an sich selbst im aktuellen Konto leer lassen.",
-  "flows.actionInput.chat.message.get.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.message.get.forAssistant.hint": "Nach dem Lesen Rechte und Version erneut prüfen und angeben, ob Sie erwähnt wurden und geantwortet haben.",
+  "flows.actionInput.chat.message.forward.recipients.hint":
+    "Jedes Ziel nur einmal anschreiben. Die Kopieroptionen je Ziel müssen übereinstimmen.",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.id.hint":
+    "Mitglieds-, Unterhaltungs-, Ziel- oder externe Personen-ID der Empfängersuche entnehmen.",
+  "flows.actionInput.chat.message.forward.recipients.item.recipient.target.hint":
+    "Eigenes externes Ziel, z. B. „Ich auf Feishu“. Für Nachrichten an sich selbst im aktuellen Konto leer lassen.",
+  "flows.actionInput.chat.message.get.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.get.forAssistant.hint":
+    "Nach dem Lesen Rechte und Version erneut prüfen und angeben, ob Sie erwähnt wurden und geantwortet haben.",
   "flows.actionInput.chat.message.get.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
   "flows.actionInput.chat.message.list.after.hint": "Nachrichten nach dieser Position lesen.",
   "flows.actionInput.chat.message.list.around.hint": "Inhalte vor und nach dieser Nachricht lesen.",
   "flows.actionInput.chat.message.list.before.hint": "Nachrichten vor dieser Position lesen.",
-  "flows.actionInput.chat.message.list.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.message.list.deferCards.hint": "Hauptverlauf liefert zuerst die Anzahl ausstehender Dateien und Arbeitsbereichslinks. Details später mit chat.message.cards abrufen.",
+  "flows.actionInput.chat.message.list.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.list.deferCards.hint":
+    "Hauptverlauf liefert zuerst die Anzahl ausstehender Dateien und Arbeitsbereichslinks. Details später mit chat.message.cards abrufen.",
   "flows.actionInput.chat.message.list.deferCards.label": "Karten später laden",
-  "flows.actionInput.chat.message.list.forAssistant.hint": "Verschlüsselte Unterhaltungen beim Lesen für ein Modell ablehnen.",
-  "flows.actionInput.chat.message.list.knownVersions.hint": "Für die letzten 50 Nachrichten mit verzögerten Karten zuerst [] senden, danach die lokal gespeicherten, nicht leeren Versionsnummern. Eine Antwort ohne Versionen enthält die ganze Seite.",
+  "flows.actionInput.chat.message.list.forAssistant.hint":
+    "Verschlüsselte Unterhaltungen beim Lesen für ein Modell ablehnen.",
+  "flows.actionInput.chat.message.list.knownVersions.hint":
+    "Für die letzten 50 Nachrichten mit verzögerten Karten zuerst [] senden, danach die lokal gespeicherten, nicht leeren Versionsnummern. Eine Antwort ohne Versionen enthält die ganze Seite.",
   "flows.actionInput.chat.message.list.knownVersions.label": "Zwischengespeicherte Nachrichtenversionen",
   "flows.actionInput.chat.message.list.thread.hint": "Ausgangsnachricht zum Lesen des ganzen Threads angeben.",
-  "flows.actionInput.chat.message.list.unreadOnly.hint": "Nur ungelesene Nachrichten und ungelesene Antworten in abonnierten Threads lesen, ohne sie als gelesen zu markieren. Thread und Seitenpositionen weglassen.",
-  "flows.actionInput.chat.message.list.windowToken.hint": "Für die letzten 50 Nachrichten mit verzögerten Karten kann ein Token die Versionsliste ersetzen. Erst eine leere Zeichenfolge senden, dann das Token der zwischengespeicherten Nachrichten. Ohne gültiges Token wird die ganze Seite geliefert.",
+  "flows.actionInput.chat.message.list.unreadOnly.hint":
+    "Nur ungelesene Nachrichten und ungelesene Antworten in abonnierten Threads lesen, ohne sie als gelesen zu markieren. Thread und Seitenpositionen weglassen.",
+  "flows.actionInput.chat.message.list.windowToken.hint":
+    "Für die letzten 50 Nachrichten mit verzögerten Karten kann ein Token die Versionsliste ersetzen. Erst eine leere Zeichenfolge senden, dann das Token der zwischengespeicherten Nachrichten. Ohne gültiges Token wird die ganze Seite geliefert.",
   "flows.actionInput.chat.message.list.windowToken.label": "Token für Nachrichtencache",
-  "flows.actionInput.chat.message.locate.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.locate.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.locate.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
   "flows.actionInput.chat.message.locate.thread.hint": "Ausgangsnachricht des Threads.",
-  "flows.actionInput.chat.message.pin.conversation.hint": "Optionale Unterhaltungs-ID, standardmäßig aus der Nachricht ermittelt.",
+  "flows.actionInput.chat.message.pin.conversation.hint":
+    "Optionale Unterhaltungs-ID, standardmäßig aus der Nachricht ermittelt.",
   "flows.actionInput.chat.message.pin.message.hint": "ID der anzuheftenden Nachricht eingeben.",
   "flows.actionInput.chat.message.pin.note.hint": "Optionalen kurzen Grund fürs Anheften angeben.",
-  "flows.actionInput.chat.message.remove.conversation.hint": "Optionale Unterhaltungs-ID, standardmäßig aus der Nachricht ermittelt.",
+  "flows.actionInput.chat.message.remove.conversation.hint":
+    "Optionale Unterhaltungs-ID, standardmäßig aus der Nachricht ermittelt.",
   "flows.actionInput.chat.message.remove.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.message.search.after.hint": "Früheste Sendezeit inklusive als Unix-Zeitstempel in Millisekunden.",
+  "flows.actionInput.chat.message.search.after.hint":
+    "Früheste Sendezeit inklusive als Unix-Zeitstempel in Millisekunden.",
   "flows.actionInput.chat.message.search.before.hint": "Nur vor diesem Zeitpunkt gesendete Nachrichten anzeigen.",
-  "flows.actionInput.chat.message.search.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.search.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.search.cursor.hint": "Fortsetzungsposition aus dem letzten Ergebnis eingeben.",
-  "flows.actionInput.chat.message.search.groupBy.hint": "Je Seite doppelte Ausgangsnachrichten entfernen und passende Antworten anhängen. Folgeseiten über die Ausgangsnachrichten-ID zusammenführen.",
+  "flows.actionInput.chat.message.search.groupBy.hint":
+    "Je Seite doppelte Ausgangsnachrichten entfernen und passende Antworten anhängen. Folgeseiten über die Ausgangsnachrichten-ID zusammenführen.",
   "flows.actionInput.chat.message.search.query.hint": "Suchbegriffe eingeben. Bei reiner Typsuche optional.",
   "flows.actionInput.chat.message.search.sender.hint": "Nur Nachrichten dieses Benutzers anzeigen.",
   "flows.actionInput.chat.message.search.type.hint": "Nach Text, Bild, Video, Link oder Datei filtern.",
-  "flows.actionInput.chat.message.send.clip.hint": "Nur eine hochgeladene eigene Kameraaufnahme anhängen. Dauer und Größe angeben und Videorechte sowie Zeitlimit des Absenders beachten.",
+  "flows.actionInput.chat.message.send.clip.hint":
+    "Nur eine hochgeladene eigene Kameraaufnahme anhängen. Dauer und Größe angeben und Videorechte sowie Zeitlimit des Absenders beachten.",
   "flows.actionInput.chat.message.send.clip.label": "Videonachricht",
-  "flows.actionInput.chat.message.send.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.send.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.send.everyone.hint": "Entspricht einer Erwähnung aller mit @all im Text.",
-  "flows.actionInput.chat.message.send.expectedUser.hint": "Versand ablehnen, wenn seit dem Verfassen der angemeldete Benutzer gewechselt hat.",
-  "flows.actionInput.chat.message.send.expectedWorkspace.hint": "Versand ablehnen, wenn seit dem Verfassen die aktive Organisation gewechselt hat.",
-  "flows.actionInput.chat.message.send.files.hint": "IDs der Drive-Dateien, die Sie öffnen können, aus der Dateiliste wählen.",
-  "flows.actionInput.chat.message.send.id.hint": "8 bis 64 Buchstaben, Ziffern, Binde- oder Unterstriche verwenden. Dieselbe ID verhindert doppelten Versand bei Wiederholung.",
-  "flows.actionInput.chat.message.send.linkPreview.description.hint": "Optionale Kurzbeschreibung aus den Seitenmetadaten.",
-  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint": "Falls vorhanden, Pfad zum im Arbeitsbereich zwischengespeicherten Raster-Favicon angeben.",
-  "flows.actionInput.chat.message.send.linkPreview.hint": "Optionale Vorschau eines externen HTTPS-Links. Bei Entfernung vor dem Senden null angeben.",
-  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint": "Speicherschlüssel des Vorschaubilds im Arbeitsbereich eingeben.",
+  "flows.actionInput.chat.message.send.expectedUser.hint":
+    "Versand ablehnen, wenn seit dem Verfassen der angemeldete Benutzer gewechselt hat.",
+  "flows.actionInput.chat.message.send.expectedWorkspace.hint":
+    "Versand ablehnen, wenn seit dem Verfassen die aktive Organisation gewechselt hat.",
+  "flows.actionInput.chat.message.send.files.hint":
+    "IDs der Drive-Dateien, die Sie öffnen können, aus der Dateiliste wählen.",
+  "flows.actionInput.chat.message.send.id.hint":
+    "8 bis 64 Buchstaben, Ziffern, Binde- oder Unterstriche verwenden. Dieselbe ID verhindert doppelten Versand bei Wiederholung.",
+  "flows.actionInput.chat.message.send.linkPreview.description.hint":
+    "Optionale Kurzbeschreibung aus den Seitenmetadaten.",
+  "flows.actionInput.chat.message.send.linkPreview.faviconUrl.hint":
+    "Falls vorhanden, Pfad zum im Arbeitsbereich zwischengespeicherten Raster-Favicon angeben.",
+  "flows.actionInput.chat.message.send.linkPreview.hint":
+    "Optionale Vorschau eines externen HTTPS-Links. Bei Entfernung vor dem Senden null angeben.",
+  "flows.actionInput.chat.message.send.linkPreview.imageKey.hint":
+    "Speicherschlüssel des Vorschaubilds im Arbeitsbereich eingeben.",
   "flows.actionInput.chat.message.send.linkPreview.siteName.hint": "Website- oder Hostname der externen Seite.",
-  "flows.actionInput.chat.message.send.linkPreview.title.hint": "Seitentitel aus Open Graph, Twitter-Karte oder HTML-Element title.",
+  "flows.actionInput.chat.message.send.linkPreview.title.hint":
+    "Seitentitel aus Open Graph, Twitter-Karte oder HTML-Element title.",
   "flows.actionInput.chat.message.send.linkPreview.url.hint": "Externe HTTPS-Adresse der Vorschau.",
-  "flows.actionInput.chat.message.send.links.hint": "Arbeitsbereichslinks als Karten anhängen. Der Server analysiert sie erneut und behält bis zu 5. Ohne Angabe werden sie aus dem Text ermittelt.",
-  "flows.actionInput.chat.message.send.links.item.ref.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
-  "flows.actionInput.chat.message.send.meeting.hint": "Besprechungstitel und Teilnahmelink angeben, optional Zeit und Tagesordnung.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint": "Positions-ID innerhalb der Ressource eingeben.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint": "Positionstyp wie Nachricht, Kommentar, Zeile oder Aufgabe auswählen.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.id.hint": "ID des Verzeichniseintrags oder zugelassenen Connectors eingeben.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint": "Person, Gruppe, Agent eines Mitglieds, zugelassenen Connector oder veröffentlichten Bereichsagenten auswählen.",
+  "flows.actionInput.chat.message.send.links.hint":
+    "Arbeitsbereichslinks als Karten anhängen. Der Server analysiert sie erneut und behält bis zu 5. Ohne Angabe werden sie aus dem Text ermittelt.",
+  "flows.actionInput.chat.message.send.links.item.ref.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.chat.message.send.meeting.hint":
+    "Besprechungstitel und Teilnahmelink angeben, optional Zeit und Tagesordnung.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.id.hint":
+    "Positions-ID innerhalb der Ressource eingeben.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.anchor.kind.hint":
+    "Positionstyp wie Nachricht, Kommentar, Zeile oder Aufgabe auswählen.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.id.hint":
+    "ID des Verzeichniseintrags oder zugelassenen Connectors eingeben.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.kind.hint":
+    "Person, Gruppe, Agent eines Mitglieds, zugelassenen Connector oder veröffentlichten Bereichsagenten auswählen.",
   "flows.actionInput.chat.message.send.mentions.item.ref.resource.hint": "Ressource mit der Erwähnung angeben.",
-  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint": "Ressourcentyp angeben, z. B. chat.conversation oder drive.file.",
+  "flows.actionInput.chat.message.send.mentions.item.ref.resource.type.hint":
+    "Ressourcentyp angeben, z. B. chat.conversation oder drive.file.",
   "flows.actionInput.chat.message.send.mentions.item.secretary.label": "Eigene Assistenz erwähnen",
-  "flows.actionInput.chat.message.send.quote.hint": "Lesbare Nachricht dieser Unterhaltung zitieren. Ein Zitat allein erstellt keinen Thread.",
-  "flows.actionInput.chat.message.send.share.hint": "Dateien beim Senden teilen. Mitglieder können sie nur während ihrer Zugehörigkeit zur Unterhaltung lesen oder bearbeiten.",
+  "flows.actionInput.chat.message.send.quote.hint":
+    "Lesbare Nachricht dieser Unterhaltung zitieren. Ein Zitat allein erstellt keinen Thread.",
+  "flows.actionInput.chat.message.send.share.hint":
+    "Dateien beim Senden teilen. Mitglieder können sie nur während ihrer Zugehörigkeit zur Unterhaltung lesen oder bearbeiten.",
   "flows.actionInput.chat.message.send.thread.hint": "Ausgangsnachricht des Threads für die Antwort angeben.",
-  "flows.actionInput.chat.message.star.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.star.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.star.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.message.to.inbox.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.to.inbox.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.to.inbox.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.message.to.task.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.to.task.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.to.task.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.message.unpin.conversation.hint": "Optionale Unterhaltungs-ID, standardmäßig aus der Nachricht ermittelt.",
+  "flows.actionInput.chat.message.unpin.conversation.hint":
+    "Optionale Unterhaltungs-ID, standardmäßig aus der Nachricht ermittelt.",
   "flows.actionInput.chat.message.unpin.message.hint": "ID der zu lösenden angehefteten Nachricht eingeben.",
-  "flows.actionInput.chat.message.unstar.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.message.unstar.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.message.unstar.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
   "flows.actionInput.chat.notification.get.notification.hint": "Benachrichtigungs-ID eingeben.",
   "flows.actionInput.chat.pin.list.conversation.hint": "Unterhaltungs-ID eingeben.",
-  "flows.actionInput.chat.poll.create.anonymous.hint": "Stimmen werden keiner Person zugeordnet. Die Identität der Abstimmenden bleibt allen verborgen. Standardmäßig deaktiviert.",
-  "flows.actionInput.chat.poll.create.closeInMinutes.hint": "Optional Minuten bis zum automatischen Umfrageende festlegen.",
-  "flows.actionInput.chat.poll.create.closesAt.hint": "Optional Zeitpunkt für automatisches Umfrageende und Ergebnisveröffentlichung in ISO 8601 angeben.",
+  "flows.actionInput.chat.poll.create.anonymous.hint":
+    "Stimmen werden keiner Person zugeordnet. Die Identität der Abstimmenden bleibt allen verborgen. Standardmäßig deaktiviert.",
+  "flows.actionInput.chat.poll.create.closeInMinutes.hint":
+    "Optional Minuten bis zum automatischen Umfrageende festlegen.",
+  "flows.actionInput.chat.poll.create.closesAt.hint":
+    "Optional Zeitpunkt für automatisches Umfrageende und Ergebnisveröffentlichung in ISO 8601 angeben.",
   "flows.actionInput.chat.poll.create.conversation.hint": "Unterhaltungs- oder Bereichs-ID eingeben.",
   "flows.actionInput.chat.poll.create.multiple.hint": "Standardmäßig eine Auswahl. Für Mehrfachauswahl aktivieren.",
   "flows.actionInput.chat.poll.create.options.hint": "2 bis 10 verschiedene Optionen eingeben.",
   "flows.actionInput.chat.poll.create.question.hint": "Umfragefrage eingeben.",
-  "flows.actionInput.chat.poll.create.thread.hint": "Optional ID der ersten Nachricht im Thread für die Umfrage angeben.",
+  "flows.actionInput.chat.poll.create.thread.hint":
+    "Optional ID der ersten Nachricht im Thread für die Umfrage angeben.",
   "flows.actionInput.chat.poll.list.state.hint": "Optional nach Umfragestatus filtern.",
   "flows.actionInput.chat.poll.list.state.option.open": "Läuft",
   "flows.actionInput.chat.poll.vote.options.hint": "Indizes der gewählten Optionen ab 0 eingeben.",
   "flows.actionInput.chat.poll.vote.poll.hint": "Umfrage-ID eingeben.",
-  "flows.actionInput.chat.preference.update.blocked.hint": "Gegenüber im Einzelchat blockieren oder freigeben. Blockieren verhindert Direktnachrichten und klappt Beiträge der Person in gemeinsamen Bereichen ein.",
+  "flows.actionInput.chat.preference.update.blocked.hint":
+    "Gegenüber im Einzelchat blockieren oder freigeben. Blockieren verhindert Direktnachrichten und klappt Beiträge der Person in gemeinsamen Bereichen ein.",
   "flows.actionInput.chat.preference.update.blocked.label": "Andere Person blockieren",
-  "flows.actionInput.chat.preference.update.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint": "Bis zum Unix-Zeitstempel in Millisekunden pausieren. null stellt die gewählte Stufe wieder her.",
-  "flows.actionInput.chat.preference.update.hidden.hint": "Einzelchat ausblenden oder wiederherstellen und Verlauf behalten.",
-  "flows.actionInput.chat.preference.update.muted.hint": "Benachrichtigungen der Unterhaltung stummschalten oder wieder aktivieren.",
+  "flows.actionInput.chat.preference.update.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.preference.update.conversationPausedUntil.hint":
+    "Bis zum Unix-Zeitstempel in Millisekunden pausieren. null stellt die gewählte Stufe wieder her.",
+  "flows.actionInput.chat.preference.update.hidden.hint":
+    "Einzelchat ausblenden oder wiederherstellen und Verlauf behalten.",
+  "flows.actionInput.chat.preference.update.muted.hint":
+    "Benachrichtigungen der Unterhaltung stummschalten oder wieder aktivieren.",
   "flows.actionInput.chat.preference.update.notify.hint": "Benachrichtigungsstufe der Unterhaltung auswählen.",
-  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint": "Vorschauen für selbst gesendete externe HTTPS-Links erstellen.",
-  "flows.actionInput.chat.preference.update.pausedUntil.hint": "Stummschaltungsende als Unix-Zeitstempel in Millisekunden eingeben. null aktiviert Benachrichtigungen wieder.",
+  "flows.actionInput.chat.preference.update.outsideLinkPreviews.hint":
+    "Vorschauen für selbst gesendete externe HTTPS-Links erstellen.",
+  "flows.actionInput.chat.preference.update.pausedUntil.hint":
+    "Stummschaltungsende als Unix-Zeitstempel in Millisekunden eingeben. null aktiviert Benachrichtigungen wieder.",
   "flows.actionInput.chat.preference.update.pinned.hint": "Unterhaltung unabhängig vom Stern oben anheften oder lösen.",
-  "flows.actionInput.chat.preference.update.quickReactions.hint": "Bis zu 3 letzte Schnellreaktions-Emojis geräteübergreifend speichern.",
-  "flows.actionInput.chat.preference.update.readReceipts.hint": "Lesebestätigungen mit allen teilen, die die Nachricht sehen. Bei freier Wahl durch die Organisation standardmäßig aktiv.",
+  "flows.actionInput.chat.preference.update.quickReactions.hint":
+    "Bis zu 3 letzte Schnellreaktions-Emojis geräteübergreifend speichern.",
+  "flows.actionInput.chat.preference.update.readReceipts.hint":
+    "Lesebestätigungen mit allen teilen, die die Nachricht sehen. Bei freier Wahl durch die Organisation standardmäßig aktiv.",
   "flows.actionInput.chat.preference.update.starred.hint": "Stern der Unterhaltung setzen oder entfernen.",
-  "flows.actionInput.chat.reaction.add.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.reaction.add.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.reaction.add.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.reaction.remove.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.reaction.remove.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.reaction.remove.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.read.mark.all.hint": "Alle Threads mit als gelesen markieren. Bei Aktivierung Thread und Nachricht leer lassen.",
-  "flows.actionInput.chat.read.mark.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.read.mark.message.hint": "Bis zu dieser Nachricht als gelesen markieren, standardmäßig bis zur neuesten.",
+  "flows.actionInput.chat.read.mark.all.hint":
+    "Alle Threads mit als gelesen markieren. Bei Aktivierung Thread und Nachricht leer lassen.",
+  "flows.actionInput.chat.read.mark.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.read.mark.message.hint":
+    "Bis zu dieser Nachricht als gelesen markieren, standardmäßig bis zur neuesten.",
   "flows.actionInput.chat.read.mark.thread.hint": "Erste Nachricht des als gelesen zu markierenden Threads angeben.",
-  "flows.actionInput.chat.receipt.list.after.hint": "Folgecursor der vorherigen Seite mit Gruppenlesebestätigungen eingeben.",
-  "flows.actionInput.chat.receipt.list.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.receipt.list.messages.hint": "Für die Leserliste eine Gruppennachricht angeben, für Anzahl oder Status bis zu 100 eigene Nachrichten derselben Unterhaltung.",
-  "flows.actionInput.chat.receipt.list.messages.itemHint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.receipt.list.status.hint": "Mitglieder mit Lesebestätigungen nach gelesen oder ungelesen auflisten. Erste Seite mit beiden Summen. Ungelesen bedeutet, dass keine Bestätigung geteilt wurde.",
+  "flows.actionInput.chat.receipt.list.after.hint":
+    "Folgecursor der vorherigen Seite mit Gruppenlesebestätigungen eingeben.",
+  "flows.actionInput.chat.receipt.list.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.receipt.list.messages.hint":
+    "Für die Leserliste eine Gruppennachricht angeben, für Anzahl oder Status bis zu 100 eigene Nachrichten derselben Unterhaltung.",
+  "flows.actionInput.chat.receipt.list.messages.itemHint":
+    "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
+  "flows.actionInput.chat.receipt.list.status.hint":
+    "Mitglieder mit Lesebestätigungen nach gelesen oder ungelesen auflisten. Erste Seite mit beiden Summen. Ungelesen bedeutet, dass keine Bestätigung geteilt wurde.",
   "flows.actionInput.chat.receipt.list.status.option.read": "Gelesen",
-  "flows.actionInput.chat.receipt.list.summary.hint": "Nur Zahlen für eigene gesendete Gruppennachrichten zurückgeben. Seitenposition weglassen.",
-  "flows.actionInput.chat.recipient.search.from.hint": "Quellunterhaltung angeben. Ihre Regeln bestimmen die angebotenen Ziele.",
+  "flows.actionInput.chat.receipt.list.summary.hint":
+    "Nur Zahlen für eigene gesendete Gruppennachrichten zurückgeben. Seitenposition weglassen.",
+  "flows.actionInput.chat.recipient.search.from.hint":
+    "Quellunterhaltung angeben. Ihre Regeln bestimmen die angebotenen Ziele.",
   "flows.actionInput.chat.recipient.search.from.label": "Quellunterhaltungen",
   "flows.actionInput.chat.recipient.search.kinds.hint": "Hier zulässige Typen wählen, standardmäßig alle.",
   "flows.actionInput.chat.recipient.search.limit.hint": "Maximale Ergebnisanzahl, standardmäßig 20.",
-  "flows.actionInput.chat.recipient.search.meName.hint": "Eigene Bezeichnung in der aktuellen Sprache für die Suche angeben, z. B. „Ich“.",
-  "flows.actionInput.chat.recipient.search.message.hint": "Weiterzuleitende Nachricht der Quellunterhaltung angeben. Übernommene Plattformnachrichten dürfen extern nur zur Ursprungsplattform zurück.",
-  "flows.actionInput.chat.recipient.search.purpose.hint": "Standardmäßig Weiterleiten. Regeln erfordern eine selbst verwaltete Quellunterhaltung. Für Regeln und geteilte Abläufe ist „Ich“ nicht verfügbar.",
+  "flows.actionInput.chat.recipient.search.meName.hint":
+    "Eigene Bezeichnung in der aktuellen Sprache für die Suche angeben, z. B. „Ich“.",
+  "flows.actionInput.chat.recipient.search.message.hint":
+    "Weiterzuleitende Nachricht der Quellunterhaltung angeben. Übernommene Plattformnachrichten dürfen extern nur zur Ursprungsplattform zurück.",
+  "flows.actionInput.chat.recipient.search.purpose.hint":
+    "Standardmäßig Weiterleiten. Regeln erfordern eine selbst verwaltete Quellunterhaltung. Für Regeln und geteilte Abläufe ist „Ich“ nicht verfügbar.",
   "flows.actionInput.chat.recipient.search.query.hint": "Leer lassen für „Ich“ und die letzten Unterhaltungen.",
-  "flows.actionInput.chat.recipient.search.shared.hint": "In der Organisation geteilte Abläufe erfordern feste Empfänger. „Ich“ ist nicht wählbar.",
-  "flows.actionInput.chat.section.assign.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.section.assign.section.hint": "ID des eigenen Zielabschnitts angeben. Mit null zurück zum Standardabschnitt.",
+  "flows.actionInput.chat.recipient.search.shared.hint":
+    "In der Organisation geteilte Abläufe erfordern feste Empfänger. „Ich“ ist nicht wählbar.",
+  "flows.actionInput.chat.section.assign.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.section.assign.section.hint":
+    "ID des eigenen Zielabschnitts angeben. Mit null zurück zum Standardabschnitt.",
   "flows.actionInput.chat.section.create.name.hint": "Anzeigenamen des Abschnitts eingeben.",
-  "flows.actionInput.chat.section.delete.section.hint": "Persönliche Seitenleistenabschnitts-ID aus der Abschnittsliste oder dem Erstellungsergebnis übernehmen.",
+  "flows.actionInput.chat.section.delete.section.hint":
+    "Persönliche Seitenleistenabschnitts-ID aus der Abschnittsliste oder dem Erstellungsergebnis übernehmen.",
   "flows.actionInput.chat.section.reorder.sections.hint": "Abschnitts-IDs in Anzeigereihenfolge eingeben.",
   "flows.actionInput.chat.section.update.collapsed.hint": "Abschnitt in der Seitenleiste einklappen.",
   "flows.actionInput.chat.section.update.name.hint": "Neuen Abschnittsnamen eingeben.",
-  "flows.actionInput.chat.section.update.section.hint": "Persönliche Seitenleistenabschnitts-ID aus der Abschnittsliste oder dem Erstellungsergebnis übernehmen.",
+  "flows.actionInput.chat.section.update.section.hint":
+    "Persönliche Seitenleistenabschnitts-ID aus der Abschnittsliste oder dem Erstellungsergebnis übernehmen.",
   "flows.actionInput.chat.spacegroup.apply.add.hint": "Nach Verknüpfung neue Gruppenmitglieder automatisch einladen.",
   "flows.actionInput.chat.spacegroup.apply.add.label": "Neue Gruppenmitglieder automatisch einladen",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint": "Vor Bestätigung die Vorschau der Entfernungen und Widerrufe prüfen.",
-  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label": "Entfernen von Mitgliedern oder Widerruf von Einladungen bestätigen",
-  "flows.actionInput.chat.spacegroup.apply.conversation.hint": "ID eines von Ihnen verwalteten Bereichs eingeben. Bei Neuerstellung leer lassen.",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.hint":
+    "Vor Bestätigung die Vorschau der Entfernungen und Widerrufe prüfen.",
+  "flows.actionInput.chat.spacegroup.apply.confirmRemoval.label":
+    "Entfernen von Mitgliedern oder Widerruf von Einladungen bestätigen",
+  "flows.actionInput.chat.spacegroup.apply.conversation.hint":
+    "ID eines von Ihnen verwalteten Bereichs eingeben. Bei Neuerstellung leer lassen.",
   "flows.actionInput.chat.spacegroup.apply.groupId.hint": "ID der von Ihnen verwalteten Arbeitsgruppe eingeben.",
   "flows.actionInput.chat.spacegroup.apply.mode.label": "Synchronisierungsmodus für Mitglieder",
   "flows.actionInput.chat.spacegroup.apply.mode.option.incremental": "Andere Mitglieder behalten",
   "flows.actionInput.chat.spacegroup.apply.mode.option.strict": "Nur Gruppenmitglieder",
   "flows.actionInput.chat.spacegroup.apply.mode.option.unlink": "Verknüpfung aufheben",
   "flows.actionInput.chat.spacegroup.apply.name.hint": "Namen des neuen Bereichs eingeben.",
-  "flows.actionInput.chat.spacegroup.apply.remove.hint": "Ausgetretene Gruppenmitglieder nur ohne anderen Zugang automatisch aus dem Bereich entfernen.",
+  "flows.actionInput.chat.spacegroup.apply.remove.hint":
+    "Ausgetretene Gruppenmitglieder nur ohne anderen Zugang automatisch aus dem Bereich entfernen.",
   "flows.actionInput.chat.spacegroup.apply.token.hint": "Token aus dieser Synchronisierungsvorschau verwenden.",
   "flows.actionInput.chat.spacegroup.list.groupId.hint": "ID der von Ihnen verwalteten Arbeitsgruppe eingeben.",
   "flows.actionInput.chat.spacegroup.preview.add.hint": "Nach Verknüpfung neue Gruppenmitglieder automatisch einladen.",
   "flows.actionInput.chat.spacegroup.preview.add.label": "Neue Gruppenmitglieder automatisch einladen",
-  "flows.actionInput.chat.spacegroup.preview.conversation.hint": "ID eines von Ihnen verwalteten Bereichs eingeben. Bei Neuerstellung leer lassen.",
+  "flows.actionInput.chat.spacegroup.preview.conversation.hint":
+    "ID eines von Ihnen verwalteten Bereichs eingeben. Bei Neuerstellung leer lassen.",
   "flows.actionInput.chat.spacegroup.preview.groupId.hint": "ID der von Ihnen verwalteten Arbeitsgruppe eingeben.",
   "flows.actionInput.chat.spacegroup.preview.mode.label": "Synchronisierungsmodus für Mitglieder",
   "flows.actionInput.chat.spacegroup.preview.mode.option.incremental": "Andere Mitglieder behalten",
   "flows.actionInput.chat.spacegroup.preview.mode.option.strict": "Nur Gruppenmitglieder",
   "flows.actionInput.chat.spacegroup.preview.mode.option.unlink": "Verknüpfung aufheben",
   "flows.actionInput.chat.spacegroup.preview.name.hint": "Namen des neuen Bereichs eingeben.",
-  "flows.actionInput.chat.spacegroup.preview.remove.hint": "Ausgetretene Gruppenmitglieder nur ohne anderen Zugang automatisch aus dem Bereich entfernen.",
-  "flows.actionInput.chat.standup.compile.round.hint": "Optional ID der Stand-up-Runde, standardmäßig die letzte Runde.",
-  "flows.actionInput.chat.standup.run.date.hint": "Format YYYY-MM-DD, standardmäßig heute in der Zeitzone des Stand-ups.",
-  "flows.actionInput.chat.standup.set.businessCalendar.hint": "Optionale Arbeitskalender-ID zur Ermittlung von Arbeits- und Feiertagen.",
-  "flows.actionInput.chat.standup.set.cutoffMinutes.hint": "Minuten ab Beginn bis zur Veröffentlichung der Zusammenfassung, standardmäßig 60.",
+  "flows.actionInput.chat.spacegroup.preview.remove.hint":
+    "Ausgetretene Gruppenmitglieder nur ohne anderen Zugang automatisch aus dem Bereich entfernen.",
+  "flows.actionInput.chat.standup.compile.round.hint":
+    "Optional ID der Stand-up-Runde, standardmäßig die letzte Runde.",
+  "flows.actionInput.chat.standup.run.date.hint":
+    "Format YYYY-MM-DD, standardmäßig heute in der Zeitzone des Stand-ups.",
+  "flows.actionInput.chat.standup.set.businessCalendar.hint":
+    "Optionale Arbeitskalender-ID zur Ermittlung von Arbeits- und Feiertagen.",
+  "flows.actionInput.chat.standup.set.cutoffMinutes.hint":
+    "Minuten ab Beginn bis zur Veröffentlichung der Zusammenfassung, standardmäßig 60.",
   "flows.actionInput.chat.standup.set.enabled.hint": "Im Bereich an Arbeitstagen tägliche Stand-ups durchführen.",
-  "flows.actionInput.chat.standup.set.participants.hint": "Leer lassen für alle aktiven Bereichsmitglieder außer Gästen.",
+  "flows.actionInput.chat.standup.set.participants.hint":
+    "Leer lassen für alle aktiven Bereichsmitglieder außer Gästen.",
   "flows.actionInput.chat.standup.set.questions.hint": "Fragen für jeden Arbeitstag eingeben.",
-  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint": "Minuten ab Beginn bis zur einmaligen Erinnerung an alle ohne Antwort.",
+  "flows.actionInput.chat.standup.set.remindAfterMinutes.hint":
+    "Minuten ab Beginn bis zur einmaligen Erinnerung an alle ohne Antwort.",
   "flows.actionInput.chat.standup.set.time.hint": "Ortszeit im 24-Stunden-Format HH:MM, standardmäßig 09:30.",
   "flows.actionInput.chat.standup.set.timeZone.hint": "Optional eigene IANA-Zeitzone angeben.",
-  "flows.actionInput.chat.standup.submit.blockers.hint": "Optional Hindernisse für die Stand-up-Zusammenfassung angeben.",
-  "flows.actionInput.chat.standup.submit.round.hint": "Optionale ID der Stand-up-Runde, standardmäßig die mit laufender Antwortsammlung.",
+  "flows.actionInput.chat.standup.submit.blockers.hint":
+    "Optional Hindernisse für die Stand-up-Zusammenfassung angeben.",
+  "flows.actionInput.chat.standup.submit.round.hint":
+    "Optionale ID der Stand-up-Runde, standardmäßig die mit laufender Antwortsammlung.",
   "flows.actionInput.chat.starred.list.cursor.hint": "Cursor der letzten Abfrage markierter Nachrichten eingeben.",
-  "flows.actionInput.chat.starred.list.limit.hint": "Standardmäßig bis zu 50 mit Stern markierte Nachrichten zurückgeben.",
+  "flows.actionInput.chat.starred.list.limit.hint":
+    "Standardmäßig bis zu 50 mit Stern markierte Nachrichten zurückgeben.",
   "flows.actionInput.chat.summary.create.conversation.hint": "ID der zusammenzufassenden Unterhaltung.",
-  "flows.actionInput.chat.summary.create.includeFiles.hint": "Standardmäßig zugängliche Drive-Anhänge lesen und zusammenfassen.",
+  "flows.actionInput.chat.summary.create.includeFiles.hint":
+    "Standardmäßig zugängliche Drive-Anhänge lesen und zusammenfassen.",
   "flows.actionInput.chat.summary.create.limit.hint": "Standardmäßig bis zu 50 letzte Nachrichten zusammenfassen.",
-  "flows.actionInput.chat.summary.create.thread.hint": "Optional ID der ersten Nachricht angeben, um nur diesen Thread zusammenzufassen.",
-  "flows.actionInput.chat.survey.create.anonymous.hint": "Standardmäßig weder Identität der Befragten noch Zeitstempel speichern.",
-  "flows.actionInput.chat.survey.create.closesAt.hint": "Optional Zeitpunkt für automatisches Umfrageende in ISO 8601 angeben.",
+  "flows.actionInput.chat.summary.create.thread.hint":
+    "Optional ID der ersten Nachricht angeben, um nur diesen Thread zusammenzufassen.",
+  "flows.actionInput.chat.survey.create.anonymous.hint":
+    "Standardmäßig weder Identität der Befragten noch Zeitstempel speichern.",
+  "flows.actionInput.chat.survey.create.closesAt.hint":
+    "Optional Zeitpunkt für automatisches Umfrageende in ISO 8601 angeben.",
   "flows.actionInput.chat.survey.list.state.option.open": "Läuft",
-  "flows.actionInput.chat.thread.follow.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.thread.follow.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.thread.follow.thread.hint": "Ausgangsnachricht des Threads angeben.",
-  "flows.actionInput.chat.thread.list.before.hint": "Bei allen Threads einer Unterhaltung Ergebnisse vor der letzten Antwortposition abrufen.",
-  "flows.actionInput.chat.thread.list.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.thread.list.before.hint":
+    "Bei allen Threads einer Unterhaltung Ergebnisse vor der letzten Antwortposition abrufen.",
+  "flows.actionInput.chat.thread.list.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.thread.list.followedFirst.hint": "Abonnierte Threads zuerst ohne Seiteneinteilung anzeigen.",
-  "flows.actionInput.chat.thread.list.includeLatestReply.hint": "Für die angegebene Unterhaltung Vorschau der letzten für Sie sichtbaren Antwort je Thread zurückgeben.",
+  "flows.actionInput.chat.thread.list.includeLatestReply.hint":
+    "Für die angegebene Unterhaltung Vorschau der letzten für Sie sichtbaren Antwort je Thread zurückgeben.",
   "flows.actionInput.chat.thread.resolve.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.thread.resolve.thread.hint": "Ausgangsnachricht des Threads angeben.",
   "flows.actionInput.chat.todos.board.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
   "flows.actionInput.chat.todos.preferences.set.conversation.hint": "Unterhaltungs-ID des Bereichs eingeben.",
-  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint": "Ja für private Erinnerung, Nein für Erinnerung im ursprünglichen Thread.",
-  "flows.actionInput.chat.unread.get.includeMessages.hint": "Ungelesene Nachrichten im Hauptverlauf aller nicht stummgeschalteten Unterhaltungen einschließen.",
-  "flows.actionInput.chat.unread.mark.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.todos.preferences.set.remindInPrivate.hint":
+    "Ja für private Erinnerung, Nein für Erinnerung im ursprünglichen Thread.",
+  "flows.actionInput.chat.unread.get.includeMessages.hint":
+    "Ungelesene Nachrichten im Hauptverlauf aller nicht stummgeschalteten Unterhaltungen einschließen.",
+  "flows.actionInput.chat.unread.mark.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.unread.mark.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
-  "flows.actionInput.chat.unread.mark.thread.hint": "Zum Markieren einer Antwort als ungelesen optional die Ausgangsnachricht angeben, sonst aus der Nachricht ermittelt.",
-  "flows.actionInput.chat.upload.prepare.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.voice.get.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.unread.mark.thread.hint":
+    "Zum Markieren einer Antwort als ungelesen optional die Ausgangsnachricht angeben, sonst aus der Nachricht ermittelt.",
+  "flows.actionInput.chat.upload.prepare.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.voice.get.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
   "flows.actionInput.chat.voice.get.message.hint": "Übernehmen Sie die Nachrichten-ID aus der Nachrichtenliste.",
   "flows.actionInput.chat.voice.send.audio.hint": "Base64-kodierte Aufnahme eingeben.",
-  "flows.actionInput.chat.voice.send.conversation.hint": "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
-  "flows.actionInput.chat.voice.send.id.hint": "8 bis 64 Buchstaben, Ziffern, Binde- oder Unterstriche verwenden. Dieselbe ID verhindert doppelten Versand bei Wiederholung.",
-  "flows.actionInput.chat.voice.send.language.hint": "Sprachkennung der Aufnahme für die Transkription eingeben, z. B. en-US.",
-  "flows.actionInput.chat.voice.send.mediaType.hint": "Audio in WAV, OGG, WebM, MP4 oder MPEG. Alle Sprachmodelle unterstützen WAV mit 16-Bit-PCM.",
-  "flows.actionInput.chat.voice.send.quote.hint": "Lesbare Nachricht dieser Unterhaltung zitieren. Ein Zitat allein erstellt keinen Thread.",
-  "flows.actionInput.chat.voice.send.seconds.hint": "Dauer bei WAV automatisch auslesen, bei anderen Formaten Eingabewert verwenden.",
+  "flows.actionInput.chat.voice.send.conversation.hint":
+    "Die Unterhaltungs-ID finden Sie in der Liste der Unterhaltungen oder im Ergebnis der Erstellung.",
+  "flows.actionInput.chat.voice.send.id.hint":
+    "8 bis 64 Buchstaben, Ziffern, Binde- oder Unterstriche verwenden. Dieselbe ID verhindert doppelten Versand bei Wiederholung.",
+  "flows.actionInput.chat.voice.send.language.hint":
+    "Sprachkennung der Aufnahme für die Transkription eingeben, z. B. en-US.",
+  "flows.actionInput.chat.voice.send.mediaType.hint":
+    "Audio in WAV, OGG, WebM, MP4 oder MPEG. Alle Sprachmodelle unterstützen WAV mit 16-Bit-PCM.",
+  "flows.actionInput.chat.voice.send.quote.hint":
+    "Lesbare Nachricht dieser Unterhaltung zitieren. Ein Zitat allein erstellt keinen Thread.",
+  "flows.actionInput.chat.voice.send.seconds.hint":
+    "Dauer bei WAV automatisch auslesen, bei anderen Formaten Eingabewert verwenden.",
   "flows.actionInput.chat.voice.send.thread.hint": "Ausgangsnachricht des Threads für die Antwort angeben.",
-  "flows.actionInput.chat.voice.send.waveform.hint": "Lautstärkefolge von 0 bis 1024 eingeben. Mehr als 64 Werte werden auf 64 reduziert.",
-  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
-  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.create.contact.name.language.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.chat.voice.send.waveform.hint":
+    "Lautstärkefolge von 0 bis 1024 eingeben. Mehr als 64 Werte werden auf 64 reduziert.",
+  "flows.actionInput.contacts.batch.create.contacts.item.addresses.item.language.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.contacts.batch.create.contacts.item.name.language.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.create.contact.addresses.item.language.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.create.contact.name.language.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
   "flows.actionInput.contacts.contact.hide.expectedVersion.label": "Geprüfte Kontaktversion",
   "flows.actionInput.contacts.contact.hide.id.label": "Kontakt-ID",
   "flows.actionInput.contacts.contact.merge.keep.label": "Beizubehaltender Kontakt",
-  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
-  "flows.actionInput.contacts.contact.update.contact.name.language.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.update.contact.addresses.item.language.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.contacts.contact.update.contact.name.language.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
   "flows.actionInput.contacts.trash.change.action.option.recover": "Kontakte wiederherstellen",
   "flows.actionInput.contacts.trash.change.action.option.undo": "Löschen oder Zusammenführen rückgängig machen",
   "flows.actionInput.copilot.agent.face.face.color.hint": "Körperfarbe auswählen.",
   "flows.actionInput.copilot.agent.face.face.eyes.hint": "Augenfarbe auswählen.",
-  "flows.actionInput.copilot.agent.face.face.hint": "Anderes Aussehen des Agenten ohne Speichern als Vorschau anzeigen.",
+  "flows.actionInput.copilot.agent.face.face.hint":
+    "Anderes Aussehen des Agenten ohne Speichern als Vorschau anzeigen.",
   "flows.actionInput.copilot.agent.face.face.shape.hint": "Aus den Formen des Arbeitsbereichs auswählen.",
   "flows.actionInput.copilot.agent.face.mood.hint": "Standardmäßig neutraler Ausdruck.",
-  "flows.actionInput.copilot.agent.face.size.hint": "Breite und Höhe in Pixeln eingeben. Ohne Angabe passt sich das SVG dem Container an.",
+  "flows.actionInput.copilot.agent.face.size.hint":
+    "Breite und Höhe in Pixeln eingeben. Ohne Angabe passt sich das SVG dem Container an.",
   "flows.actionInput.copilot.agent.face.state.hint": "Standardmäßig im Leerlauf.",
-  "flows.actionInput.copilot.agent.step.data.hint": "Daten für den Agenten, etwa Ausgaben vorheriger Schritte. Werden nie als Anweisungen behandelt.",
-  "flows.actionInput.copilot.agent.step.maxCalls.hint": "Maximale Modellaufrufe. Der Organisationswert copilot.maxTurns ist Standard und Obergrenze.",
-  "flows.actionInput.copilot.agent.step.output.hint": "JSON Schema der Antwort als Objekt mit Feldtypen, Pflichtfeldern und Grenzen wie Array-Längen eingeben.",
-  "flows.actionInput.copilot.agent.step.task.hint": "Aufgabe des Agenten beschreiben, z. B. „Aus Tabelle und Threads einen Wochenbericht mit Titel und drei Punkten erstellen“.",
+  "flows.actionInput.copilot.agent.step.data.hint":
+    "Daten für den Agenten, etwa Ausgaben vorheriger Schritte. Werden nie als Anweisungen behandelt.",
+  "flows.actionInput.copilot.agent.step.maxCalls.hint":
+    "Maximale Modellaufrufe. Der Organisationswert copilot.maxTurns ist Standard und Obergrenze.",
+  "flows.actionInput.copilot.agent.step.output.hint":
+    "JSON Schema der Antwort als Objekt mit Feldtypen, Pflichtfeldern und Grenzen wie Array-Längen eingeben.",
+  "flows.actionInput.copilot.agent.step.task.hint":
+    "Aufgabe des Agenten beschreiben, z. B. „Aus Tabelle und Threads einen Wochenbericht mit Titel und drei Punkten erstellen“.",
   "flows.actionInput.copilot.agent.step.timeoutSeconds.hint": "Standardlaufzeit des Agenten höchstens 120 Sekunden.",
-  "flows.actionInput.copilot.agent.step.tools.hint": "Erlaubte Aktionen des Agenten per ID auflisten. Andere Aktionen sind nicht verfügbar.",
+  "flows.actionInput.copilot.agent.step.tools.hint":
+    "Erlaubte Aktionen des Agenten per ID auflisten. Andere Aktionen sind nicht verfügbar.",
   "flows.actionInput.copilot.agent.stop.all.hint": "Administratoren können alle Agenten der Organisation auswählen.",
-  "flows.actionInput.copilot.agent.stop.person.hint": "Administratoren können fremde Agenten angeben. Standard ist der eigene.",
-  "flows.actionInput.copilot.agent.wake.task.hint": "Aufgabe des Agenten in eigenen Worten beschreiben, z. B. „Ein Briefing für das Treffen mit Acme vorbereiten“.",
+  "flows.actionInput.copilot.agent.stop.person.hint":
+    "Administratoren können fremde Agenten angeben. Standard ist der eigene.",
+  "flows.actionInput.copilot.agent.wake.task.hint":
+    "Aufgabe des Agenten in eigenen Worten beschreiben, z. B. „Ein Briefing für das Treffen mit Acme vorbereiten“.",
   "flows.actionInput.copilot.briefing.daily.day.hint": "Datum im Format YYYY-MM-DD, standardmäßig heute in UTC.",
-  "flows.actionInput.copilot.briefing.daily.refresh.hint": "Heutiges Briefing auch dann neu erstellen, wenn es bereits vorliegt.",
+  "flows.actionInput.copilot.briefing.daily.refresh.hint":
+    "Heutiges Briefing auch dann neu erstellen, wenn es bereits vorliegt.",
   "flows.actionInput.copilot.briefing.daily.voice.hint": "Optionaler Stimmenname für das Sprachmodell.",
   "flows.actionInput.copilot.briefing.list.limit.hint": "Standardmäßig bis zu 10 Briefings zurückgeben.",
-  "flows.actionInput.copilot.context.resolve.context.adminContext.hint": "Aktuelle Seite der Verwaltungskonsole und Angaben zu ausgewähltem Prinzipal, Einstellung, Vorfall, Warnung und Zeilen angeben.",
-  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
-  "flows.actionInput.copilot.context.resolve.context.hint": "Geöffnete Inhalte gemäß Kontextprotokoll der App angeben. Der Server prüft sie erneut.",
-  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.copilot.context.resolve.context.adminContext.hint":
+    "Aktuelle Seite der Verwaltungskonsole und Angaben zu ausgewähltem Prinzipal, Einstellung, Vorfall, Warnung und Zeilen angeben.",
+  "flows.actionInput.copilot.context.resolve.context.contentRefs.item.resource.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.copilot.context.resolve.context.hint":
+    "Geöffnete Inhalte gemäß Kontextprotokoll der App angeben. Der Server prüft sie erneut.",
+  "flows.actionInput.copilot.context.resolve.context.resources.item.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
   "flows.actionInput.copilot.context.resolve.context.schemaVersion.option.1": "Version 1",
   "flows.actionInput.copilot.context.resolve.context.selection.hint": "Auswahl im Format der Quell-App eingeben.",
-  "flows.actionInput.copilot.context.resolve.context.viewState.hint": "Aktuellen Bildschirminhalt im Format der Quell-App eingeben.",
+  "flows.actionInput.copilot.context.resolve.context.viewState.hint":
+    "Aktuellen Bildschirminhalt im Format der Quell-App eingeben.",
   "flows.actionInput.copilot.deck.create.apply.hint": "Standardmäßig Datei erstellen. Nein liefert nur die Gliederung.",
-  "flows.actionInput.copilot.deck.create.connectorIds.hint": "Optionale IDs der CRM- oder Code-Connectors für Hintergrundinformationen.",
+  "flows.actionInput.copilot.deck.create.connectorIds.hint":
+    "Optionale IDs der CRM- oder Code-Connectors für Hintergrundinformationen.",
   "flows.actionInput.copilot.deck.create.folderId.hint": "Optionale ID des Zielordners für die Präsentation.",
   "flows.actionInput.copilot.deck.create.instructions.hint": "Inhalt der Präsentation beschreiben.",
   "flows.actionInput.copilot.deck.create.name.hint": "Optionaler Dateiname der neuen Präsentation.",
-  "flows.actionInput.copilot.deck.create.outline.hint": "Optional geprüfte Gliederung zum Übernehmen oder Verfeinern angeben.",
+  "flows.actionInput.copilot.deck.create.outline.hint":
+    "Optional geprüfte Gliederung zum Übernehmen oder Verfeinern angeben.",
   "flows.actionInput.copilot.deck.create.sources.hint": "Optionale IDs der mit Ihren Rechten gelesenen Quelldateien.",
-  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint": "Kandidatenfall in den Testsatz für die Wiedergabe übernehmen oder verwerfen.",
-  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint": "Optional erwartetes Token oder Vorgabe für die Wiedergabe in künftigen Versionen angeben.",
-  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint": "ID des Feedbackeintrags für den Bewertungskandidaten eingeben.",
+  "flows.actionInput.copilot.feedback.candidates.decide.decision.hint":
+    "Kandidatenfall in den Testsatz für die Wiedergabe übernehmen oder verwerfen.",
+  "flows.actionInput.copilot.feedback.candidates.decide.expectedGuidance.hint":
+    "Optional erwartetes Token oder Vorgabe für die Wiedergabe in künftigen Versionen angeben.",
+  "flows.actionInput.copilot.feedback.candidates.decide.feedbackId.hint":
+    "ID des Feedbackeintrags für den Bewertungskandidaten eingeben.",
   "flows.actionInput.copilot.feedback.candidates.list.limit.hint": "Maximale Anzahl zurückzugebender Kandidatenfälle.",
   "flows.actionInput.copilot.feedback.candidates.list.skillId.hint": "Optional nach Fähigkeits-ID filtern.",
-  "flows.actionInput.copilot.feedback.candidates.list.state.hint": "Nach Kandidatenstatus filtern, standardmäßig nur vorgeschlagene Fälle.",
+  "flows.actionInput.copilot.feedback.candidates.list.state.hint":
+    "Nach Kandidatenstatus filtern, standardmäßig nur vorgeschlagene Fälle.",
   "flows.actionInput.copilot.feedback.candidates.list.taskId.hint": "Optional nach KI-Aufgaben-ID filtern.",
   "flows.actionInput.copilot.feedback.delete.id.hint": "ID des zu löschenden eigenen Feedbackeintrags eingeben.",
-  "flows.actionInput.copilot.feedback.list.includeImplicit.hint": "Auch eigene erfasste implizite Feedbacksignale der Stufe 1 einschließen.",
+  "flows.actionInput.copilot.feedback.list.includeImplicit.hint":
+    "Auch eigene erfasste implizite Feedbacksignale der Stufe 1 einschließen.",
   "flows.actionInput.copilot.feedback.list.limit.hint": "Höchstzahl zurückgegebener Feedbackeinträge.",
-  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint": "Gezielte Feedbackanfragen der Stufe 3 an diese Person erlauben.",
+  "flows.actionInput.copilot.feedback.preferences.set.requestsEnabled.hint":
+    "Gezielte Feedbackanfragen der Stufe 3 an diese Person erlauben.",
   "flows.actionInput.copilot.feedback.signal.app.hint": "Optionale ID der Quell-App.",
   "flows.actionInput.copilot.feedback.signal.channel.hint": "Kanal für die Feedbackabgabe.",
   "flows.actionInput.copilot.feedback.signal.channel.label": "Feedbackkanal",
   "flows.actionInput.copilot.feedback.signal.outputId.hint": "ID der KI-Ausgabe eingeben.",
   "flows.actionInput.copilot.feedback.signal.outputKind.hint": "Art der KI-Ausgabe für Bewertung oder Signalerfassung.",
-  "flows.actionInput.copilot.feedback.signal.signal.hint": "Im Arbeitsalltag festgestelltes implizites Feedbacksignal angeben.",
-  "flows.actionInput.copilot.feedback.stats.departmentId.hint": "Optional nach Abteilungs-ID filtern. Bei zu kleiner Gruppe bleiben Ergebnisse verborgen.",
+  "flows.actionInput.copilot.feedback.signal.signal.hint":
+    "Im Arbeitsalltag festgestelltes implizites Feedbacksignal angeben.",
+  "flows.actionInput.copilot.feedback.stats.departmentId.hint":
+    "Optional nach Abteilungs-ID filtern. Bei zu kleiner Gruppe bleiben Ergebnisse verborgen.",
   "flows.actionInput.copilot.feedback.stats.from.hint": "Startzeit inklusive als Unix-Zeitstempel in Millisekunden.",
   "flows.actionInput.copilot.feedback.stats.releaseId.hint": "Optional nach KI-Versions-ID filtern.",
-  "flows.actionInput.copilot.feedback.stats.requestId.hint": "Optional nach ID der Feedbackanfrage der Stufe 3 filtern.",
+  "flows.actionInput.copilot.feedback.stats.requestId.hint":
+    "Optional nach ID der Feedbackanfrage der Stufe 3 filtern.",
   "flows.actionInput.copilot.feedback.stats.skillId.hint": "Optional nach Fähigkeits-ID filtern.",
   "flows.actionInput.copilot.feedback.stats.taskId.hint": "Optional nach KI-Aufgaben-ID filtern.",
   "flows.actionInput.copilot.feedback.stats.to.hint": "Endzeit inklusive als Unix-Zeitstempel in Millisekunden.",
@@ -1336,40 +1945,59 @@ export default {
   "flows.actionInput.copilot.feedback.submit.note.hint": "Optionale Kurzbeschreibung des Problems oder Bedarfs.",
   "flows.actionInput.copilot.feedback.submit.outputId.hint": "ID der zu bewertenden KI-Ausgabe eingeben.",
   "flows.actionInput.copilot.feedback.submit.outputKind.hint": "Art der KI-Ausgabe für Bewertung oder Signalerfassung.",
-  "flows.actionInput.copilot.feedback.submit.reasons.hint": "Optionale Liste strukturierter Gründe nur für negative Bewertungen oder Problemmeldungen.",
-  "flows.actionInput.copilot.feedback.submit.reasons.itemHint": "Optionaler strukturierter Grund für negative Bewertungen oder Problemmeldungen.",
-  "flows.actionInput.copilot.feedback.submit.requestId.hint": "Optionale ID der Feedbackanfrage der Stufe 3 beim Beantworten einer gezielten Frage.",
+  "flows.actionInput.copilot.feedback.submit.reasons.hint":
+    "Optionale Liste strukturierter Gründe nur für negative Bewertungen oder Problemmeldungen.",
+  "flows.actionInput.copilot.feedback.submit.reasons.itemHint":
+    "Optionaler strukturierter Grund für negative Bewertungen oder Problemmeldungen.",
+  "flows.actionInput.copilot.feedback.submit.requestId.hint":
+    "Optionale ID der Feedbackanfrage der Stufe 3 beim Beantworten einer gezielten Frage.",
   "flows.actionInput.copilot.feedback.submit.verdict.hint": "Gut, schlecht oder problematisch auswählen.",
-  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint": "Name der anfragenden Stelle, z. B. Betrieb, unverändert im Hinweis angezeigt.",
-  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint": "Erforderlich. Automatisches Ende als Unix-Zeitstempel in Millisekunden angeben.",
-  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint": "Standardmäßig bis zu 3 Aufforderungen pro Person. Über alle Anfragen hinweg höchstens 1 pro Person und Tag.",
+  "flows.actionInput.copilot.feedbackRequest.create.askerLabel.hint":
+    "Name der anfragenden Stelle, z. B. Betrieb, unverändert im Hinweis angezeigt.",
+  "flows.actionInput.copilot.feedbackRequest.create.endsAt.hint":
+    "Erforderlich. Automatisches Ende als Unix-Zeitstempel in Millisekunden angeben.",
+  "flows.actionInput.copilot.feedbackRequest.create.maxPerPerson.hint":
+    "Standardmäßig bis zu 3 Aufforderungen pro Person. Über alle Anfragen hinweg höchstens 1 pro Person und Tag.",
   "flows.actionInput.copilot.feedbackRequest.create.questionText.hint": "Optionale kurze Frage für die Aufforderung.",
-  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint": "Unix-Zeitstempel in Millisekunden, standardmäßig ab jetzt.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint": "IDs der für diese Feedbackanfrage zugelassenen Abteilungen angeben.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint": "IDs der für diese Feedbackanfrage zugelassenen Gruppen angeben.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint": "ID der Funktion, Aufgabe, Fähigkeit oder Einführung eingeben.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint": "Zieltyp der Feedbackanfrage der Stufe 3 angeben.",
-  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint": "Anzeigenamen der betreffenden KI-Funktion oder Einführung eingeben.",
+  "flows.actionInput.copilot.feedbackRequest.create.startsAt.hint":
+    "Unix-Zeitstempel in Millisekunden, standardmäßig ab jetzt.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetDepartments.hint":
+    "IDs der für diese Feedbackanfrage zugelassenen Abteilungen angeben.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetGroups.hint":
+    "IDs der für diese Feedbackanfrage zugelassenen Gruppen angeben.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetId.hint":
+    "ID der Funktion, Aufgabe, Fähigkeit oder Einführung eingeben.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetKind.hint":
+    "Zieltyp der Feedbackanfrage der Stufe 3 angeben.",
+  "flows.actionInput.copilot.feedbackRequest.create.targetLabel.hint":
+    "Anzeigenamen der betreffenden KI-Funktion oder Einführung eingeben.",
   "flows.actionInput.copilot.feedbackRequest.dismiss.outputId.hint": "ID der KI-Ausgabe eingeben.",
   "flows.actionInput.copilot.feedbackRequest.dismiss.requestId.hint": "ID der Feedbackanfrage eingeben.",
   "flows.actionInput.copilot.feedbackRequest.get.id.hint": "ID der Feedbackanfrage eingeben.",
   "flows.actionInput.copilot.feedbackRequest.list.limit.hint": "Maximale Anzahl zurückzugebender Anfragen.",
   "flows.actionInput.copilot.feedbackRequest.list.status.hint": "Optional nach Lebenszyklusstatus der Anfrage filtern.",
-  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint": "Optional nach ID der betreffenden Funktion, Aufgabe, Fähigkeit oder Einführung filtern.",
+  "flows.actionInput.copilot.feedbackRequest.list.targetId.hint":
+    "Optional nach ID der betreffenden Funktion, Aufgabe, Fähigkeit oder Einführung filtern.",
   "flows.actionInput.copilot.feedbackRequest.list.targetKind.hint": "Zieltyp der Feedbackanfrage der Stufe 3 angeben.",
-  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint": "Optionale Funktions-ID, z. B. minutes, copilot oder office.",
+  "flows.actionInput.copilot.feedbackRequest.next.featureId.hint":
+    "Optionale Funktions-ID, z. B. minutes, copilot oder office.",
   "flows.actionInput.copilot.feedbackRequest.next.outputId.hint": "ID der gerade angezeigten KI-Ausgabe eingeben.",
-  "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint": "Art der KI-Ausgabe für Bewertung oder Signalerfassung.",
+  "flows.actionInput.copilot.feedbackRequest.next.outputKind.hint":
+    "Art der KI-Ausgabe für Bewertung oder Signalerfassung.",
   "flows.actionInput.copilot.feedbackRequest.next.releaseId.hint": "Optionale ID der KI-Version oder -Einführung.",
   "flows.actionInput.copilot.feedbackRequest.next.skillId.hint": "Optionale KI-Fähigkeits-ID.",
   "flows.actionInput.copilot.feedbackRequest.next.taskId.hint": "Optionale KI-Aufgaben-ID.",
   "flows.actionInput.copilot.feedbackRequest.stop.id.hint": "ID der zu stoppenden Feedbackanfrage angeben.",
-  "flows.actionInput.copilot.gem.create.apps.hint": "IDs der für den Assistenten verfügbaren Arbeitsbereichs-Apps angeben, z. B. calendar oder mail.",
-  "flows.actionInput.copilot.gem.create.connectorIds.hint": "IDs der mit diesem Assistenten verknüpften Arbeitsbereichs-Connectors.",
+  "flows.actionInput.copilot.gem.create.apps.hint":
+    "IDs der für den Assistenten verfügbaren Arbeitsbereichs-Apps angeben, z. B. calendar oder mail.",
+  "flows.actionInput.copilot.gem.create.connectorIds.hint":
+    "IDs der mit diesem Assistenten verknüpften Arbeitsbereichs-Connectors.",
   "flows.actionInput.copilot.gem.create.description.hint": "Fachgebiet des Assistenten kurz beschreiben.",
-  "flows.actionInput.copilot.gem.create.instructions.hint": "Systemanweisungen für die Antworten des Assistenten eingeben.",
+  "flows.actionInput.copilot.gem.create.instructions.hint":
+    "Systemanweisungen für die Antworten des Assistenten eingeben.",
   "flows.actionInput.copilot.gem.create.name.hint": "Namen des Fachassistenten eingeben.",
-  "flows.actionInput.copilot.gem.create.scope.hint": "Standardmäßig persönlich. Nur Administratoren können die ganze Organisation auswählen.",
+  "flows.actionInput.copilot.gem.create.scope.hint":
+    "Standardmäßig persönlich. Nur Administratoren können die ganze Organisation auswählen.",
   "flows.actionInput.copilot.gem.create.sourceFiles.hint": "IDs der Drive-Dateien als Wissensquellen.",
   "flows.actionInput.copilot.gem.delete.id.hint": "ID des zu löschenden benutzerdefinierten Assistenten.",
   "flows.actionInput.copilot.gem.get.id.hint": "ID des benutzerdefinierten Assistenten eingeben.",
@@ -1385,76 +2013,119 @@ export default {
   "flows.actionInput.copilot.gem.update.sourceFiles.hint": "Aktualisierte Liste der IDs angehängter Drive-Dateien.",
   "flows.actionInput.copilot.image.edit.instructions.hint": "Gewünschte Bildänderungen beschreiben.",
   "flows.actionInput.copilot.image.edit.shape.hint": "Standardmäßig quadratisch, wahlweise Quer- oder Hochformat.",
-  "flows.actionInput.copilot.image.edit.sourceData.hint": "Optionales Base64-kodiertes Ausgangsbild in PNG, JPEG oder WebP.",
-  "flows.actionInput.copilot.image.edit.sourcePrompt.hint": "Optionale Beschreibung des zu bearbeitenden Ausgangsbilds.",
+  "flows.actionInput.copilot.image.edit.sourceData.hint":
+    "Optionales Base64-kodiertes Ausgangsbild in PNG, JPEG oder WebP.",
+  "flows.actionInput.copilot.image.edit.sourcePrompt.hint":
+    "Optionale Beschreibung des zu bearbeitenden Ausgangsbilds.",
   "flows.actionInput.copilot.image.edit.style.hint": "Optionalen visuellen Stil angeben.",
   "flows.actionInput.copilot.image.generate.prompt.hint": "Zu erzeugendes Bild beschreiben.",
   "flows.actionInput.copilot.image.generate.shape.hint": "Standardmäßig quadratisch, wahlweise Quer- oder Hochformat.",
   "flows.actionInput.copilot.image.generate.style.hint": "Optionalen visuellen Stil angeben.",
   "flows.actionInput.copilot.pendingchange.get.id.hint": "ID der ausstehenden Änderung eingeben.",
-  "flows.actionInput.copilot.pendingchange.get.includePreview.hint": "Im Arbeitsbaum des Dokuments Momentaufnahmen vor und nach der Änderung zum Vergleich laden.",
-  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint": "Direkte letzte Dokumentänderungen des Assistenten einbeziehen, die sich in einem Schritt rückgängig machen lassen.",
+  "flows.actionInput.copilot.pendingchange.get.includePreview.hint":
+    "Im Arbeitsbaum des Dokuments Momentaufnahmen vor und nach der Änderung zum Vergleich laden.",
+  "flows.actionInput.copilot.pendingchange.list.includeDirectEdits.hint":
+    "Direkte letzte Dokumentänderungen des Assistenten einbeziehen, die sich in einem Schritt rückgängig machen lassen.",
   "flows.actionInput.copilot.pendingchange.list.limit.hint": "Standardmäßig bis zu 50 Einträge zurückgeben.",
-  "flows.actionInput.copilot.pendingchange.list.statuses.hint": "Standardmäßig ausstehende Einträge und Einträge mit Änderungswunsch zurückgeben.",
+  "flows.actionInput.copilot.pendingchange.list.statuses.hint":
+    "Standardmäßig ausstehende Einträge und Einträge mit Änderungswunsch zurückgeben.",
   "flows.actionInput.copilot.pendingchange.list.targetId.hint": "Optional nach Zielressourcen-ID filtern.",
-  "flows.actionInput.copilot.pendingchange.list.targetKind.hint": "Optional nach Zielressourcentyp filtern, z. B. drive.file.",
-  "flows.actionInput.copilot.place.memory.add.category.hint": "Art des zu merkenden Inhalts auswählen, etwa Entscheidung, Aufgabe, Präferenz, Regel oder Notiz.",
+  "flows.actionInput.copilot.pendingchange.list.targetKind.hint":
+    "Optional nach Zielressourcentyp filtern, z. B. drive.file.",
+  "flows.actionInput.copilot.place.memory.add.category.hint":
+    "Art des zu merkenden Inhalts auswählen, etwa Entscheidung, Aufgabe, Präferenz, Regel oder Notiz.",
   "flows.actionInput.copilot.place.memory.add.expiresAt.hint": "Ablaufzeit als Unix-Zeitstempel in Millisekunden.",
-  "flows.actionInput.copilot.place.memory.add.placeId.hint": "Besprechungs-ID der Serie oder Unterhaltungs-ID des Chatbereichs eingeben.",
+  "flows.actionInput.copilot.place.memory.add.placeId.hint":
+    "Besprechungs-ID der Serie oder Unterhaltungs-ID des Chatbereichs eingeben.",
   "flows.actionInput.copilot.place.memory.add.placeKind.hint": "Besprechungsserie oder Chatbereich wählen.",
-  "flows.actionInput.copilot.place.memory.add.sourceId.hint": "Optionale ID des zugrunde liegenden Anrufs, der Nachricht oder des Protokolls an diesem Ort.",
-  "flows.actionInput.copilot.place.memory.add.sourceKind.hint": "Anruf, Nachricht, Protokoll oder manuellen Eintrag auswählen.",
-  "flows.actionInput.copilot.place.memory.add.text.hint": "Fakt, Entscheidung, Regel oder offenen Punkt angeben, der hier bedenkenlos gezeigt werden kann.",
+  "flows.actionInput.copilot.place.memory.add.sourceId.hint":
+    "Optionale ID des zugrunde liegenden Anrufs, der Nachricht oder des Protokolls an diesem Ort.",
+  "flows.actionInput.copilot.place.memory.add.sourceKind.hint":
+    "Anruf, Nachricht, Protokoll oder manuellen Eintrag auswählen.",
+  "flows.actionInput.copilot.place.memory.add.text.hint":
+    "Fakt, Entscheidung, Regel oder offenen Punkt angeben, der hier bedenkenlos gezeigt werden kann.",
   "flows.actionInput.copilot.place.memory.get.id.hint": "ID der zu prüfenden Gedächtnisnotiz dieses Orts eingeben.",
-  "flows.actionInput.copilot.place.memory.get.placeId.hint": "Besprechungs-ID der Serie oder Unterhaltungs-ID des Chatbereichs eingeben.",
+  "flows.actionInput.copilot.place.memory.get.placeId.hint":
+    "Besprechungs-ID der Serie oder Unterhaltungs-ID des Chatbereichs eingeben.",
   "flows.actionInput.copilot.place.memory.get.placeKind.hint": "Besprechungsserie oder Chatbereich wählen.",
-  "flows.actionInput.copilot.place.memory.list.category.hint": "Art des zu merkenden Inhalts auswählen, etwa Entscheidung, Aufgabe, Präferenz, Regel oder Notiz.",
+  "flows.actionInput.copilot.place.memory.list.category.hint":
+    "Art des zu merkenden Inhalts auswählen, etwa Entscheidung, Aufgabe, Präferenz, Regel oder Notiz.",
   "flows.actionInput.copilot.place.memory.list.includeArchived.hint": "Archivierte Notizen standardmäßig ausschließen.",
-  "flows.actionInput.copilot.place.memory.list.placeId.hint": "Besprechungs-ID der Serie oder Unterhaltungs-ID des Chatbereichs eingeben.",
+  "flows.actionInput.copilot.place.memory.list.placeId.hint":
+    "Besprechungs-ID der Serie oder Unterhaltungs-ID des Chatbereichs eingeben.",
   "flows.actionInput.copilot.place.memory.list.placeKind.hint": "Besprechungsserie oder Chatbereich wählen.",
-  "flows.actionInput.copilot.policy.explain.capability.hint": "ID der aufzurufenden Aktion angeben, z. B. mail.message.send.",
-  "flows.actionInput.copilot.process.context.currentStep.hint": "ID oder Namen des aktuellen Schritts zum Ermitteln üblicher Folgeschritte eingeben.",
+  "flows.actionInput.copilot.policy.explain.capability.hint":
+    "ID der aufzurufenden Aktion angeben, z. B. mail.message.send.",
+  "flows.actionInput.copilot.process.context.currentStep.hint":
+    "ID oder Namen des aktuellen Schritts zum Ermitteln üblicher Folgeschritte eingeben.",
   "flows.actionInput.copilot.process.context.departmentId.hint": "Optional auf eine Abteilung beschränken.",
-  "flows.actionInput.copilot.process.context.limit.hint": "Höchstzahl zurückzugebender früherer Fälle mit bestätigtem Erfolg.",
-  "flows.actionInput.copilot.process.context.processId.hint": "ID oder Kurzkennung des Geschäftsprozesses im Katalog eingeben.",
-  "flows.actionInput.copilot.process.context.processSlug.hint": "Kurzkennung des Geschäftsprozesses im Katalog eingeben.",
-  "flows.actionInput.copilot.process.context.query.hint": "Gesuchte Arbeit oder gesuchten Prozess in eigenen Worten beschreiben.",
-  "flows.actionInput.copilot.research.create.apps.hint": "Standardmäßig Drive, Kalender, E-Mails, Aufgaben und Kontakte durchsuchen.",
-  "flows.actionInput.copilot.research.create.connectorIds.hint": "Optional IDs der abzufragenden Arbeitsbereichs-Connectors angeben.",
-  "flows.actionInput.copilot.research.create.exportToDoc.hint": "Bericht in ein neues Drive-Dokument in Ihrem Besitz exportieren.",
-  "flows.actionInput.copilot.research.create.includeConnectors.hint": "Standardmäßig zugängliche CRM- und Code-Connectors einschließen.",
+  "flows.actionInput.copilot.process.context.limit.hint":
+    "Höchstzahl zurückzugebender früherer Fälle mit bestätigtem Erfolg.",
+  "flows.actionInput.copilot.process.context.processId.hint":
+    "ID oder Kurzkennung des Geschäftsprozesses im Katalog eingeben.",
+  "flows.actionInput.copilot.process.context.processSlug.hint":
+    "Kurzkennung des Geschäftsprozesses im Katalog eingeben.",
+  "flows.actionInput.copilot.process.context.query.hint":
+    "Gesuchte Arbeit oder gesuchten Prozess in eigenen Worten beschreiben.",
+  "flows.actionInput.copilot.research.create.apps.hint":
+    "Standardmäßig Drive, Kalender, E-Mails, Aufgaben und Kontakte durchsuchen.",
+  "flows.actionInput.copilot.research.create.connectorIds.hint":
+    "Optional IDs der abzufragenden Arbeitsbereichs-Connectors angeben.",
+  "flows.actionInput.copilot.research.create.exportToDoc.hint":
+    "Bericht in ein neues Drive-Dokument in Ihrem Besitz exportieren.",
+  "flows.actionInput.copilot.research.create.includeConnectors.hint":
+    "Standardmäßig zugängliche CRM- und Code-Connectors einschließen.",
   "flows.actionInput.copilot.research.create.query.hint": "Forschungsfrage oder Thema eingeben.",
-  "flows.actionInput.copilot.research.create.sourceFiles.hint": "Einzubeziehende Drive-Dateien wählen. Lesezugriff erforderlich.",
+  "flows.actionInput.copilot.research.create.sourceFiles.hint":
+    "Einzubeziehende Drive-Dateien wählen. Lesezugriff erforderlich.",
   "flows.actionInput.copilot.research.create.title.hint": "Optionaler eigener Titel für den Forschungsbericht.",
   "flows.actionInput.copilot.research.get.id.hint": "ID des Forschungsberichts eingeben.",
   "flows.actionInput.copilot.research.list.limit.hint": "Standardmäßig bis zu 20 Berichte zurückgeben.",
-  "flows.actionInput.copilot.routine.mail.days.hint": "Anzahl lokaler Kalendertage für den Rückblick einschließlich heute.",
+  "flows.actionInput.copilot.routine.mail.days.hint":
+    "Anzahl lokaler Kalendertage für den Rückblick einschließlich heute.",
   "flows.actionInput.copilot.run.cancel.id.hint": "Beim Start zurückgegebene Ausführungs-ID eingeben.",
   "flows.actionInput.copilot.run.read.after.hint": "Nummer des zuletzt gesehenen Ereignisses.",
   "flows.actionInput.copilot.run.read.expectedFiles.label": "Erwartete Dateien",
-  "flows.actionInput.copilot.run.read.expectedFiles.hint": "Prüft anhand der Speicherbestätigungen, welche Dateien noch zugänglich sind. Bei reinen Statusabfragen weglassen.",
+  "flows.actionInput.copilot.run.read.expectedFiles.hint":
+    "Prüft anhand der Speicherbestätigungen, welche Dateien noch zugänglich sind. Bei reinen Statusabfragen weglassen.",
   "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.label": "Mindestanzahl",
-  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint": "Zählt Whiteboard-Elemente, Folien mit Inhalt oder Datensätze einer intelligenten Tabelle. Standard für Whiteboards und Präsentationen ist 1. Für eine leere Datei 0 eingeben.",
+  "flows.actionInput.copilot.run.read.expectedFiles.item.minimumItems.hint":
+    "Zählt Whiteboard-Elemente, Folien mit Inhalt oder Datensätze einer intelligenten Tabelle. Standard für Whiteboards und Präsentationen ist 1. Für eine leere Datei 0 eingeben.",
   "flows.actionInput.copilot.run.read.id.hint": "Beim Start zurückgegebene Ausführungs-ID eingeben.",
   "flows.actionInput.copilot.run.speak.id.hint": "Beim Start zurückgegebene Ausführungs-ID eingeben.",
-  "flows.actionInput.copilot.run.start.attachments.hint": "Bis zu 10 verschiedene lesbare, ungeschützte Dateien anhängen. Bilder gehen an das Bildmodell, andere Dateien werden bei Bedarf gelesen. Nicht mit ausgewählten Quellen, App-Kurzbefehlen, Einrichtungshilfe oder Erwähnungen kombinierbar.",
-  "flows.actionInput.copilot.run.start.businessCalendar.hint": "Lesbaren Arbeitskalender angeben, standardmäßig die neueste Version. Ohne Angabe keine Arbeitstage zählen.",
-  "flows.actionInput.copilot.run.start.chatAction.hint": "Nur gewählte unverschlüsselte Unterhaltung oder Thread lesen. Lesbare Anhänge einbeziehen oder nur eigene ungelesene Nachrichten zusammenfassen. Keine Antwort senden.",
-  "flows.actionInput.copilot.run.start.context.adminContext.hint": "Aktuelle Seite der Verwaltungskonsole und Angaben zu ausgewähltem Prinzipal, Einstellung, Vorfall, Warnung und Zeilen angeben.",
-  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
-  "flows.actionInput.copilot.run.start.context.hint": "Geöffnete Inhalte gemäß Kontextprotokoll der App angeben. Der Server prüft sie erneut.",
-  "flows.actionInput.copilot.run.start.context.resources.item.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.copilot.run.start.attachments.hint":
+    "Bis zu 10 verschiedene lesbare, ungeschützte Dateien anhängen. Bilder gehen an das Bildmodell, andere Dateien werden bei Bedarf gelesen. Nicht mit ausgewählten Quellen, App-Kurzbefehlen, Einrichtungshilfe oder Erwähnungen kombinierbar.",
+  "flows.actionInput.copilot.run.start.businessCalendar.hint":
+    "Lesbaren Arbeitskalender angeben, standardmäßig die neueste Version. Ohne Angabe keine Arbeitstage zählen.",
+  "flows.actionInput.copilot.run.start.chatAction.hint":
+    "Nur gewählte unverschlüsselte Unterhaltung oder Thread lesen. Lesbare Anhänge einbeziehen oder nur eigene ungelesene Nachrichten zusammenfassen. Keine Antwort senden.",
+  "flows.actionInput.copilot.run.start.context.adminContext.hint":
+    "Aktuelle Seite der Verwaltungskonsole und Angaben zu ausgewähltem Prinzipal, Einstellung, Vorfall, Warnung und Zeilen angeben.",
+  "flows.actionInput.copilot.run.start.context.contentRefs.item.resource.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.copilot.run.start.context.hint":
+    "Geöffnete Inhalte gemäß Kontextprotokoll der App angeben. Der Server prüft sie erneut.",
+  "flows.actionInput.copilot.run.start.context.resources.item.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
   "flows.actionInput.copilot.run.start.context.schemaVersion.option.1": "Version 1",
   "flows.actionInput.copilot.run.start.context.selection.hint": "Auswahl im Format der Quell-App eingeben.",
-  "flows.actionInput.copilot.run.start.context.viewState.hint": "Aktuellen Bildschirminhalt im Format der Quell-App eingeben.",
-  "flows.actionInput.copilot.run.start.docAction.hint": "Dokument zusammenfassen oder Auswahl korrigieren oder umformulieren. Mehrere lesbare native Dokumente in Reihenfolge angeben, in Drive 2 bis 20 auswählen. Die eingebettete Zusammenfassung nutzt die bestätigte Revision. Einfügen separat bestätigen.",
-  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint": "Wochenbeginn nur für diese Aufgabe, Montag 1 bis Sonntag 7. Standard gemäß eigenen Regionseinstellungen.",
-  "flows.actionInput.copilot.run.start.input.hint": "Standardmäßig Texteingabe. Sprachtranskripte werden wie getippter Text verarbeitet, nur die Quelle wird markiert.",
+  "flows.actionInput.copilot.run.start.context.viewState.hint":
+    "Aktuellen Bildschirminhalt im Format der Quell-App eingeben.",
+  "flows.actionInput.copilot.run.start.docAction.hint":
+    "Dokument zusammenfassen oder Auswahl korrigieren oder umformulieren. Mehrere lesbare native Dokumente in Reihenfolge angeben, in Drive 2 bis 20 auswählen. Die eingebettete Zusammenfassung nutzt die bestätigte Revision. Einfügen separat bestätigen.",
+  "flows.actionInput.copilot.run.start.firstDayOfWeek.hint":
+    "Wochenbeginn nur für diese Aufgabe, Montag 1 bis Sonntag 7. Standard gemäß eigenen Regionseinstellungen.",
+  "flows.actionInput.copilot.run.start.input.hint":
+    "Standardmäßig Texteingabe. Sprachtranskripte werden wie getippter Text verarbeitet, nur die Quelle wird markiert.",
   "flows.actionInput.copilot.run.start.input.label": "Eingabemethode",
-  "flows.actionInput.copilot.run.start.language.hint": "BCP 47-Sprachkennung der Antwort eingeben. Standardmäßig Profilsprache, sonst Sprache der Frage.",
-  "flows.actionInput.copilot.run.start.mailAction.hint": "Nur gewählte Unterhaltung lesen oder Antwortentwurf speichern. Versand und andere Werkzeuge sind nicht verfügbar.",
-  "flows.actionInput.copilot.run.start.pinContext.hint": "Geprüfte Quellenverweise dieser Runde für Rückfragen behalten, ohne Auswahl oder Editorzustand zu speichern.",
-  "flows.actionInput.copilot.run.start.session.hint": "Zum Fortsetzen vorherige Unterhaltungs-ID eingeben. Bei unbekannter oder leerer ID beginnt eine neue Unterhaltung.",
+  "flows.actionInput.copilot.run.start.language.hint":
+    "BCP 47-Sprachkennung der Antwort eingeben. Standardmäßig Profilsprache, sonst Sprache der Frage.",
+  "flows.actionInput.copilot.run.start.mailAction.hint":
+    "Nur gewählte Unterhaltung lesen oder Antwortentwurf speichern. Versand und andere Werkzeuge sind nicht verfügbar.",
+  "flows.actionInput.copilot.run.start.pinContext.hint":
+    "Geprüfte Quellenverweise dieser Runde für Rückfragen behalten, ohne Auswahl oder Editorzustand zu speichern.",
+  "flows.actionInput.copilot.run.start.session.hint":
+    "Zum Fortsetzen vorherige Unterhaltungs-ID eingeben. Bei unbekannter oder leerer ID beginnt eine neue Unterhaltung.",
   "flows.actionInput.copilot.run.start.starterAction.label": "Seitenaktion",
   "flows.actionInput.copilot.run.start.starterAction.hint": "Anleitung oder schreibgeschützte Abfrage für diese Seite.",
   "flows.actionInput.copilot.run.start.starterAction.option.appHelp": "Hilfe zur aktuellen App",
@@ -1469,79 +2140,116 @@ export default {
   "flows.actionInput.copilot.run.start.starterAction.option.projectOverview": "Aktive Projekte und Fristen anzeigen",
   "flows.actionInput.copilot.run.start.starterAction.option.adminPage": "Erkläre die Einstellungen auf dieser Seite.",
   "flows.actionInput.copilot.run.start.starterAction.option.adminAi": "Welche KI-Funktionen benötigen noch ein Modell?",
-  "flows.actionInput.copilot.run.start.starterAction.option.adminReview": "Welche Organisationseinstellungen sollte ich zuerst prüfen?",
+  "flows.actionInput.copilot.run.start.starterAction.option.adminReview":
+    "Welche Organisationseinstellungen sollte ich zuerst prüfen?",
   "flows.actionInput.copilot.run.start.starterAction.option.summarizeFile": "Diese Datei zusammenfassen",
   "flows.actionInput.copilot.run.start.sheetAction.option.totalRow": "Summenzeile unter den Daten einfügen",
-  "flows.actionInput.office.sheet.write.expectedRevision.hint": "Nur schreiben, wenn die Arbeitsmappe noch die angegebene Version hat.",
-  "flows.actionInput.copilot.run.start.sheetAction.hint": "Aktives Blatt zusammenfassen, Auswahl erklären oder Summenzeile anhängen.",
-  "flows.actionInput.copilot.run.start.skills.hint": "IDs eigener aktiver Fähigkeiten eingeben oder sie im Prompt mit @ erwähnen. Andere werden übersprungen.",
-  "flows.actionInput.copilot.run.start.slideAction.hint": "Nur aktuelle Folie, gespeicherten Titel oder gewähltes Textfeld für Zusammenfassung, Formulierungsvorschläge oder einen Stichpunkt pro Absatz verwenden. Keine direkte Bearbeitung.",
-  "flows.actionInput.copilot.run.start.sourceSelection.hint": "Bei privaten Fragen nur gewählte Projekte, externe Konten und Arbeitsbereichsquellenarten abfragen. Exakte IDs aus automation.connection.operations und knowledge.source.list verwenden.",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint": "Bei Kontoauswahl angezeigte Autorisierungsversion angeben. Bei Änderung wird die Aktion abgelehnt.",
-  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint": "Nur ab diesem Zeitpunkt verknüpfte Quellen einbeziehen. Unix-Zeitstempel in Millisekunden verwenden.",
+  "flows.actionInput.office.sheet.write.expectedRevision.hint":
+    "Nur schreiben, wenn die Arbeitsmappe noch die angegebene Version hat.",
+  "flows.actionInput.copilot.run.start.sheetAction.hint":
+    "Aktives Blatt zusammenfassen, Auswahl erklären oder Summenzeile anhängen.",
+  "flows.actionInput.copilot.run.start.skills.hint":
+    "IDs eigener aktiver Fähigkeiten eingeben oder sie im Prompt mit @ erwähnen. Andere werden übersprungen.",
+  "flows.actionInput.copilot.run.start.slideAction.hint":
+    "Nur aktuelle Folie, gespeicherten Titel oder gewähltes Textfeld für Zusammenfassung, Formulierungsvorschläge oder einen Stichpunkt pro Absatz verwenden. Keine direkte Bearbeitung.",
+  "flows.actionInput.copilot.run.start.sourceSelection.hint":
+    "Bei privaten Fragen nur gewählte Projekte, externe Konten und Arbeitsbereichsquellenarten abfragen. Exakte IDs aus automation.connection.operations und knowledge.source.list verwenden.",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.authorization.hint":
+    "Bei Kontoauswahl angezeigte Autorisierungsversion angeben. Bei Änderung wird die Aktion abgelehnt.",
+  "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.hint":
+    "Nur ab diesem Zeitpunkt verknüpfte Quellen einbeziehen. Unix-Zeitstempel in Millisekunden verwenden.",
   "flows.actionInput.copilot.run.start.sourceSelection.item.linkedSince.label": "Verknüpft seit",
-  "flows.actionInput.copilot.run.start.summarizeAttachment.hint": "Einen Anhang mit passendem Lesewerkzeug zusammenfassen. App-Kontext und weitere Kurzbefehle weglassen.",
+  "flows.actionInput.copilot.run.start.summarizeAttachment.hint":
+    "Einen Anhang mit passendem Lesewerkzeug zusammenfassen. App-Kontext und weitere Kurzbefehle weglassen.",
   "flows.actionInput.copilot.run.start.timeZone.hint": "IANA-Zeitzone nur für diese Aufgabe, standardmäßig die eigene.",
   "flows.actionInput.copilot.session.list.limit.hint": "Standardmäßig höchstens 30 Einträge.",
-  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint": "Bei Runden mit gewählten Quellen nur Prompt und Status liefern. Aktuelle Antwort und Zitate sind separat abrufbar.",
+  "flows.actionInput.copilot.session.read.deferSourceAnswers.hint":
+    "Bei Runden mit gewählten Quellen nur Prompt und Status liefern. Aktuelle Antwort und Zitate sind separat abrufbar.",
   "flows.actionInput.copilot.session.read.id.hint": "Unterhaltungs-ID.",
   "flows.actionInput.copilot.session.remove.id.hint": "Unterhaltungs-ID.",
-  "flows.actionInput.copilot.skill.roles.role.hint": "Optional nach Besprechungsleitung oder Bereichsagent filtern, standardmäßig beides.",
-  "flows.actionInput.copilot.time.resolve.businessCalendar.hint": "Lesbaren Arbeitskalender angeben, standardmäßig die neueste Version. Ohne Angabe keine Arbeitstage zählen.",
-  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint": "Wochenbeginn nur für diese Aufgabe, Montag 1 bis Sonntag 7. Standard gemäß eigenen Regionseinstellungen.",
-  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint": "Mindesttage der ersten Jahreswoche nur für diese Antwort festlegen.",
+  "flows.actionInput.copilot.skill.roles.role.hint":
+    "Optional nach Besprechungsleitung oder Bereichsagent filtern, standardmäßig beides.",
+  "flows.actionInput.copilot.time.resolve.businessCalendar.hint":
+    "Lesbaren Arbeitskalender angeben, standardmäßig die neueste Version. Ohne Angabe keine Arbeitstage zählen.",
+  "flows.actionInput.copilot.time.resolve.firstDayOfWeek.hint":
+    "Wochenbeginn nur für diese Aufgabe, Montag 1 bis Sonntag 7. Standard gemäß eigenen Regionseinstellungen.",
+  "flows.actionInput.copilot.time.resolve.minimalDaysInFirstWeek.hint":
+    "Mindesttage der ersten Jahreswoche nur für diese Antwort festlegen.",
   "flows.actionInput.copilot.time.resolve.text.hint": "Zu lesenden Text eingeben, z. B. einen Prompt.",
-  "flows.actionInput.copilot.time.resolve.timeZone.hint": "IANA-Zeitzone nur für diese Aufgabe, standardmäßig die eigene.",
-  "flows.actionInput.copilot.wake.preview.concurrency.hint": "Parallelität der Warteschlange je Organisation von 1 bis 64 einstellbar.",
+  "flows.actionInput.copilot.time.resolve.timeZone.hint":
+    "IANA-Zeitzone nur für diese Aufgabe, standardmäßig die eigene.",
+  "flows.actionInput.copilot.wake.preview.concurrency.hint":
+    "Parallelität der Warteschlange je Organisation von 1 bis 64 einstellbar.",
   "flows.actionInput.copilot.wake.preview.scope.hint": "Vorschaubereich auswählen, standardmäßig Organisation.",
-  "flows.actionInput.copilot.wake.preview.targetId.hint": "Für Abteilung oder Gruppe ist die jeweilige ID erforderlich.",
-  "flows.actionInput.copilot.wake.preview.wakeMinutes.hint": "Vorgeschlagenes proaktives Weckintervall von 1 bis 1440 Minuten.",
-  "flows.actionInput.drive.access.request.id.hint": "Datei-, Ordner- oder geteilte Laufwerks-ID aus dem Link übernehmen.",
+  "flows.actionInput.copilot.wake.preview.targetId.hint":
+    "Für Abteilung oder Gruppe ist die jeweilige ID erforderlich.",
+  "flows.actionInput.copilot.wake.preview.wakeMinutes.hint":
+    "Vorgeschlagenes proaktives Weckintervall von 1 bis 1440 Minuten.",
+  "flows.actionInput.drive.access.request.id.hint":
+    "Datei-, Ordner- oder geteilte Laufwerks-ID aus dem Link übernehmen.",
   "flows.actionInput.drive.access.request.message.hint": "Kurze Nachricht an die genehmigende Person.",
   "flows.actionInput.drive.access.request.role.hint": "Beantragte Berechtigung, standardmäßig Leser.",
-  "flows.actionInput.drive.access.request.targetWorkspace.hint": "Optionale Zielorganisations-ID für organisationsübergreifende Zugriffsanfragen.",
-  "flows.actionInput.drive.ai.organize.apply.confirm.hint": "Verschiebungen und Labeländerungen der Vorschau vor Anwendung bestätigen.",
+  "flows.actionInput.drive.access.request.targetWorkspace.hint":
+    "Optionale Zielorganisations-ID für organisationsübergreifende Zugriffsanfragen.",
+  "flows.actionInput.drive.ai.organize.apply.confirm.hint":
+    "Verschiebungen und Labeländerungen der Vorschau vor Anwendung bestätigen.",
   "flows.actionInput.drive.ai.organize.apply.planId.hint": "planId aus der Sortiervorschau eingeben.",
-  "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint": "Optional nur auf ausgewählte Dateien der Vorschau anwenden.",
-  "flows.actionInput.drive.ai.organize.preview.folderId.hint": "Ohne Dateiauswahl die ID des zu ordnenden Ordners angeben. null steht für das Stammverzeichnis von Meine Ablage.",
+  "flows.actionInput.drive.ai.organize.apply.selectedFileIds.hint":
+    "Optional nur auf ausgewählte Dateien der Vorschau anwenden.",
+  "flows.actionInput.drive.ai.organize.preview.folderId.hint":
+    "Ohne Dateiauswahl die ID des zu ordnenden Ordners angeben. null steht für das Stammverzeichnis von Meine Ablage.",
   "flows.actionInput.drive.ai.organize.preview.instructions.hint": "Optional gewünschte Dateiorganisation beschreiben.",
   "flows.actionInput.drive.approval.cancel.id.hint": "ID der abzubrechenden offenen Genehmigungsanfrage.",
   "flows.actionInput.drive.approval.cancel.reason.hint": "Optionaler Grund für den Abbruch.",
   "flows.actionInput.drive.approval.decide.comment.hint": "Optionaler Prüfkommentar.",
   "flows.actionInput.drive.approval.decide.decision.hint": "Genehmigen oder ablehnen wählen.",
-  "flows.actionInput.drive.approval.decide.expectedVersion.hint": "Optional geprüfte Dateiversion angeben. Bei neuerer Version wird die Aktion mit Konflikt 409 abgelehnt.",
+  "flows.actionInput.drive.approval.decide.expectedVersion.hint":
+    "Optional geprüfte Dateiversion angeben. Bei neuerer Version wird die Aktion mit Konflikt 409 abgelehnt.",
   "flows.actionInput.drive.approval.decide.id.hint": "ID der Dateigenehmigungsanfrage.",
-  "flows.actionInput.drive.approval.decide.stepId.hint": "Bei Beteiligung an mehreren Schritten optional Schritt-ID angeben.",
+  "flows.actionInput.drive.approval.decide.stepId.hint":
+    "Bei Beteiligung an mehreren Schritten optional Schritt-ID angeben.",
   "flows.actionInput.drive.approval.get.id.hint": "ID der Dateigenehmigungsanfrage.",
   "flows.actionInput.drive.approval.list.fileId.hint": "Genehmigungen nach Datei-ID filtern.",
   "flows.actionInput.drive.approval.list.limit.hint": "Höchstzahl zurückzugebender Genehmigungsanfragen.",
-  "flows.actionInput.drive.approval.list.role.hint": "Eigene Anfragen, auf meine Entscheidung wartende oder von mir entschiedene Anfragen wählen.",
+  "flows.actionInput.drive.approval.list.role.hint":
+    "Eigene Anfragen, auf meine Entscheidung wartende oder von mir entschiedene Anfragen wählen.",
   "flows.actionInput.drive.approval.list.role.option.awaiting": "Von mir zu prüfen",
   "flows.actionInput.drive.approval.list.role.option.decided": "Von mir bearbeitet",
   "flows.actionInput.drive.approval.list.role.option.requested": "Von mir beantragt",
   "flows.actionInput.drive.approval.list.status.hint": "Optional nach Status filtern.",
-  "flows.actionInput.drive.approval.request.approvers.hint": "Genehmigende Personen in Genehmigungsreihenfolge eingeben.",
-  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint": "Bei Abteilungsleitung oder Rolle optional Abteilung angeben. Standard ist die Hauptabteilung der anfragenden Person.",
+  "flows.actionInput.drive.approval.request.approvers.hint":
+    "Genehmigende Personen in Genehmigungsreihenfolge eingeben.",
+  "flows.actionInput.drive.approval.request.approvers.item.departmentId.hint":
+    "Bei Abteilungsleitung oder Rolle optional Abteilung angeben. Standard ist die Hauptabteilung der anfragenden Person.",
   "flows.actionInput.drive.approval.request.approvers.item.email.hint": "Bei externer Person E-Mail-Adresse eingeben.",
   "flows.actionInput.drive.approval.request.approvers.item.groupId.hint": "Bei Gruppe die Gruppen-ID eingeben.",
-  "flows.actionInput.drive.approval.request.approvers.item.kind.hint": "Benutzer, Gruppe, Vorgesetzten, Abteilungsleitung, Rolle oder externe Person auswählen.",
+  "flows.actionInput.drive.approval.request.approvers.item.kind.hint":
+    "Benutzer, Gruppe, Vorgesetzten, Abteilungsleitung, Rolle oder externe Person auswählen.",
   "flows.actionInput.drive.approval.request.approvers.item.kind.option.manager": "Direkte Führungskraft",
-  "flows.actionInput.drive.approval.request.approvers.item.level.hint": "Bei Vorgesetzten Hierarchiestufe angeben. Standardwert 1 steht für direkte Vorgesetzte.",
+  "flows.actionInput.drive.approval.request.approvers.item.level.hint":
+    "Bei Vorgesetzten Hierarchiestufe angeben. Standardwert 1 steht für direkte Vorgesetzte.",
   "flows.actionInput.drive.approval.request.approvers.item.level.label": "Vorgesetztenebene",
   "flows.actionInput.drive.approval.request.approvers.item.name.hint": "Optionaler Anzeigename der externen Person.",
-  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint": "Bei mehreren Genehmigenden die Zustimmung aller verlangen. Sonst genügt eine Zustimmung.",
-  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint": "Bei Rolle die Organisationsrollen-ID eingeben.",
+  "flows.actionInput.drive.approval.request.approvers.item.requireAll.hint":
+    "Bei mehreren Genehmigenden die Zustimmung aller verlangen. Sonst genügt eine Zustimmung.",
+  "flows.actionInput.drive.approval.request.approvers.item.roleId.hint":
+    "Bei Rolle die Organisationsrollen-ID eingeben.",
   "flows.actionInput.drive.approval.request.approvers.item.userId.hint": "Bei Benutzer die Benutzer-ID eingeben.",
-  "flows.actionInput.drive.approval.request.approvers.itemHint": "Bestimmten Benutzer, Gruppe, direkte Führungskraft, Abteilungsleitung, Organisationsrolle oder externe E-Mail-Adresse wählen.",
-  "flows.actionInput.drive.approval.request.attachmentIds.hint": "Drive-Dateien als Zusatzmaterial hinzufügen. Eingereichte Datei und Version bleiben unverändert.",
+  "flows.actionInput.drive.approval.request.approvers.itemHint":
+    "Bestimmten Benutzer, Gruppe, direkte Führungskraft, Abteilungsleitung, Organisationsrolle oder externe E-Mail-Adresse wählen.",
+  "flows.actionInput.drive.approval.request.attachmentIds.hint":
+    "Drive-Dateien als Zusatzmaterial hinzufügen. Eingereichte Datei und Version bleiben unverändert.",
   "flows.actionInput.drive.approval.request.attachmentIds.label": "IDs der angehängten Dateien",
-  "flows.actionInput.drive.approval.request.categoryId.hint": "Aktive Geschäftskategorie aus der Liste der Genehmigungskategorien auswählen.",
+  "flows.actionInput.drive.approval.request.categoryId.hint":
+    "Aktive Geschäftskategorie aus der Liste der Genehmigungskategorien auswählen.",
   "flows.actionInput.drive.approval.request.categoryId.label": "ID der Geschäftskategorie",
   "flows.actionInput.drive.approval.request.dueAt.hint": "Frist als Unix-Zeitstempel in Millisekunden.",
   "flows.actionInput.drive.approval.request.fileId.hint": "ID der zur Genehmigung einzureichenden Datei.",
-  "flows.actionInput.drive.approval.request.lockOnRequest.hint": "Datei beim Einreichen zur Genehmigung sofort sperren.",
+  "flows.actionInput.drive.approval.request.lockOnRequest.hint":
+    "Datei beim Einreichen zur Genehmigung sofort sperren.",
   "flows.actionInput.drive.approval.request.message.hint": "Optionaler Hinweis für Genehmigende.",
-  "flows.actionInput.drive.approval.request.mode.hint": "Standardmäßig werden alle Genehmigenden gleichzeitig benachrichtigt. Alternativ ist eine Genehmigung der Reihe nach möglich.",
+  "flows.actionInput.drive.approval.request.mode.hint":
+    "Standardmäßig werden alle Genehmigenden gleichzeitig benachrichtigt. Alternativ ist eine Genehmigung der Reihe nach möglich.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.hint": "Frühere Genehmigungsanträge verknüpfen.",
   "flows.actionInput.drive.approval.request.relatedRequestIds.label": "IDs verknüpfter Genehmigungsanträge",
   "flows.actionInput.drive.draft.copy.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
@@ -1549,10 +2257,12 @@ export default {
   "flows.actionInput.drive.draft.discard.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.draft.get.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.draft.keep.base.hint": "Falls bekannt, die Dateiversion zu Beginn der Bearbeitung angeben.",
-  "flows.actionInput.drive.draft.keep.content.hint": "Editorinhalt angeben. Bei Office-Dokumenten den vom Editor gespeicherten Univer-Snapshot verwenden.",
+  "flows.actionInput.drive.draft.keep.content.hint":
+    "Editorinhalt angeben. Bei Office-Dokumenten den vom Editor gespeicherten Univer-Snapshot verwenden.",
   "flows.actionInput.drive.draft.keep.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.draft.keep.preview.hint": "Einige Textzeilen für die Karte auswählen.",
-  "flows.actionInput.drive.draft.keep.reason.hint": "Standardgrund ist eine neuere Dateiversion. Auch wiederholt fehlgeschlagenes Speichern ist wählbar.",
+  "flows.actionInput.drive.draft.keep.reason.hint":
+    "Standardgrund ist eine neuere Dateiversion. Auch wiederholt fehlgeschlagenes Speichern ist wählbar.",
   "flows.actionInput.drive.draft.keep.reason.option.conflict": "Versionskonflikt",
   "flows.actionInput.drive.draft.keep.reason.option.failed": "Speichern fehlgeschlagen",
   "flows.actionInput.drive.draft.list.id.hint": "Nur den Entwurf dieser Datei anzeigen.",
@@ -1561,24 +2271,29 @@ export default {
   "flows.actionInput.drive.file.access.check.recipients.hint": "Personen und Gruppen, die die Dateien sehen werden.",
   "flows.actionInput.drive.file.access.check.recipients.item.id.hint": "Benutzer- oder Gruppen-ID angeben.",
   "flows.actionInput.drive.file.access.check.recipients.item.kind.hint": "Benutzer oder Gruppe auswählen.",
-  "flows.actionInput.drive.file.copy.expectedKind.hint": "Beim Bestätigen der Kopie muss die Quelldatei diesen Typ haben.",
+  "flows.actionInput.drive.file.copy.expectedKind.hint":
+    "Beim Bestätigen der Kopie muss die Quelldatei diesen Typ haben.",
   "flows.actionInput.drive.file.copy.id.hint": "ID der zu kopierenden Datei.",
-  "flows.actionInput.drive.file.copy.name.hint": "Standardmäßig steht vor dem ursprünglichen Dateinamen ein Kopiervermerk.",
+  "flows.actionInput.drive.file.copy.name.hint":
+    "Standardmäßig steht vor dem ursprünglichen Dateinamen ein Kopiervermerk.",
   "flows.actionInput.drive.file.label.list.id.hint": "ID der Datei oder des Ordners in Drive.",
   "flows.actionInput.drive.file.label.remove.id.hint": "ID der Datei oder des Ordners in Drive.",
-  "flows.actionInput.drive.file.label.remove.labelId.hint": "Definitions-ID des zu entfernenden Klassifizierungslabels.",
+  "flows.actionInput.drive.file.label.remove.labelId.hint":
+    "Definitions-ID des zu entfernenden Klassifizierungslabels.",
   "flows.actionInput.drive.file.label.set.id.hint": "ID der Datei oder des Ordners in Drive.",
   "flows.actionInput.drive.file.label.set.labelId.hint": "Definitions-ID des aktiven Klassifizierungslabels.",
   "flows.actionInput.drive.file.label.set.values.hint": "Werte mit den deklarierten Feld-IDs als Schlüssel angeben.",
   "flows.actionInput.drive.file.list.folder.hint": "Nur Dateien direkt in diesem Ordner auflisten.",
-  "flows.actionInput.drive.file.list.ids.hint": "Nur diese Dateien lesen. Dateien, die nicht sichtbar oder im Papierkorb sind, werden ausgelassen.",
+  "flows.actionInput.drive.file.list.ids.hint":
+    "Nur diese Dateien lesen. Dateien, die nicht sichtbar oder im Papierkorb sind, werden ausgelassen.",
   "flows.actionInput.drive.file.list.labelField.fieldId.hint": "ID des im Label deklarierten Felds.",
   "flows.actionInput.drive.file.list.labelField.hint": "Zusammen mit der Label-ID nach einem exakten Feldwert filtern.",
   "flows.actionInput.drive.file.list.labelField.value.hint": "Feldtyp und Wert müssen genau übereinstimmen.",
   "flows.actionInput.drive.file.list.labelId.hint": "Dateien nach der ID des Klassifizierungslabels filtern.",
   "flows.actionInput.drive.file.lock.id.hint": "ID der zu sperrenden Datei.",
   "flows.actionInput.drive.file.lock.reason.hint": "Optional einen Sperrgrund angeben.",
-  "flows.actionInput.drive.file.move.batch.folder.hint": "ID des Zielordners oder der geteilten Ablage, null für das Stammverzeichnis von „Meine Dateien“.",
+  "flows.actionInput.drive.file.move.batch.folder.hint":
+    "ID des Zielordners oder der geteilten Ablage, null für das Stammverzeichnis von „Meine Dateien“.",
   "flows.actionInput.drive.file.part.fromimage.id.hint": "Datei- oder Ordner-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.part.fromimage.source.hint": "Datei- oder Ordner-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.part.get.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
@@ -1590,269 +2305,439 @@ export default {
   "flows.actionInput.drive.file.part.put.mediaType.hint": "Medientyp des Inhalts angeben.",
   "flows.actionInput.drive.file.read.id.hint": "Datei- oder Ordner-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.restore.id.hint": "ID der Datei oder des Ordners im Papierkorb angeben.",
-  "flows.actionInput.drive.file.search.collation.hint": "Sprachtag für die Sortierung angeben, z. B. zh-CN. Standard ist die Anzeigesprache.",
+  "flows.actionInput.drive.file.search.collation.hint":
+    "Sprachtag für die Sortierung angeben, z. B. zh-CN. Standard ist die Anzeigesprache.",
   "flows.actionInput.drive.file.search.collation.label": "Sortiersprache",
   "flows.actionInput.drive.file.search.cursor.hint": "nextCursor der vorherigen Seite unverändert übernehmen.",
-  "flows.actionInput.drive.file.search.folder.hint": "Ordner-ID oder ID der geteilten Ablage angeben, null für das Stammverzeichnis. Ohne Angabe wird überall gesucht.",
+  "flows.actionInput.drive.file.search.folder.hint":
+    "Ordner-ID oder ID der geteilten Ablage angeben, null für das Stammverzeichnis. Ohne Angabe wird überall gesucht.",
   "flows.actionInput.drive.file.search.labelField.fieldId.hint": "ID des im Label deklarierten Felds.",
-  "flows.actionInput.drive.file.search.labelField.hint": "Zusammen mit der Label-ID nach einem exakten Feldwert filtern.",
+  "flows.actionInput.drive.file.search.labelField.hint":
+    "Zusammen mit der Label-ID nach einem exakten Feldwert filtern.",
   "flows.actionInput.drive.file.search.labelField.value.hint": "Feldtyp und Wert müssen genau übereinstimmen.",
-  "flows.actionInput.drive.file.search.labelId.hint": "Nur Dateien mit dem angegebenen Klassifizierungslabel der Organisation zurückgeben.",
-  "flows.actionInput.drive.file.search.language.hint": "Suchsprache, wenn die Schrift keine Zuordnung erlaubt. Standard ist die Anzeigesprache.",
+  "flows.actionInput.drive.file.search.labelId.hint":
+    "Nur Dateien mit dem angegebenen Klassifizierungslabel der Organisation zurückgeben.",
+  "flows.actionInput.drive.file.search.language.hint":
+    "Suchsprache, wenn die Schrift keine Zuordnung erlaubt. Standard ist die Anzeigesprache.",
   "flows.actionInput.drive.file.search.limit.hint": "Maximale Anzahl zurückgegebener Dateien, standardmäßig 100.",
-  "flows.actionInput.drive.file.search.location.hint": "„Meine Dateien“, „Für mich freigegeben“ oder „Geteilte Ablagen“ auswählen.",
+  "flows.actionInput.drive.file.search.location.hint":
+    "„Meine Dateien“, „Für mich freigegeben“ oder „Geteilte Ablagen“ auswählen.",
   "flows.actionInput.drive.file.search.location.label": "Suchbereich",
-  "flows.actionInput.drive.file.search.modifiedAfter.hint": "Ab diesem Tag in der angegebenen Zeitzone geändert, Format YYYY-MM-DD.",
-  "flows.actionInput.drive.file.search.modifiedBefore.hint": "Vor diesem Tag in der angegebenen Zeitzone geändert, Format YYYY-MM-DD.",
+  "flows.actionInput.drive.file.search.modifiedAfter.hint":
+    "Ab diesem Tag in der angegebenen Zeitzone geändert, Format YYYY-MM-DD.",
+  "flows.actionInput.drive.file.search.modifiedBefore.hint":
+    "Vor diesem Tag in der angegebenen Zeitzone geändert, Format YYYY-MM-DD.",
   "flows.actionInput.drive.file.search.notOwner.hint": "Dateien des angegebenen Eigentümers ausschließen.",
-  "flows.actionInput.drive.file.search.order.hint": "Standardmäßig Namen aufsteigend und Änderungen nach Aktualität, neueste zuerst.",
+  "flows.actionInput.drive.file.search.order.hint":
+    "Standardmäßig Namen aufsteigend und Änderungen nach Aktualität, neueste zuerst.",
   "flows.actionInput.drive.file.search.order.label": "Sortierreihenfolge",
   "flows.actionInput.drive.file.search.owner.hint": "Eigentümer-ID angeben, me für sich selbst.",
-  "flows.actionInput.drive.file.search.q.hint": "Suchwörter für Namen eingeben, Wortgruppen in doppelte Anführungszeichen setzen. Filter wie type:, owner:, after:, before:, is:, in:, title:, label: und Datumsangaben im Format YYYY-MM-DD verwenden. Unbekannte Filter gelten als Text.",
+  "flows.actionInput.drive.file.search.q.hint":
+    "Suchwörter für Namen eingeben, Wortgruppen in doppelte Anführungszeichen setzen. Filter wie type:, owner:, after:, before:, is:, in:, title:, label: und Datumsangaben im Format YYYY-MM-DD verwenden. Unbekannte Filter gelten als Text.",
   "flows.actionInput.drive.file.search.q.label": "Suchabfrage",
   "flows.actionInput.drive.file.search.query.hint": "Nach Namen suchen. Leer lassen, um alle Dateien aufzulisten.",
   "flows.actionInput.drive.file.search.query.label": "Suchkriterien",
   "flows.actionInput.drive.file.search.sort.hint": "Standardmäßig nach Namen sortieren.",
-  "flows.actionInput.drive.file.search.source.hint": "Nur Dateien suchen, deren Versandverlauf Sie in der angegebenen App sehen können.",
+  "flows.actionInput.drive.file.search.source.hint":
+    "Nur Dateien suchen, deren Versandverlauf Sie in der angegebenen App sehen können.",
   "flows.actionInput.drive.file.search.starred.hint": "Nur von Ihnen markierte Dateien zurückgeben.",
-  "flows.actionInput.drive.file.search.timeZone.hint": "IANA-Zeitzone verwenden. Standard ist Ihre persönliche Zeitzone, andernfalls UTC.",
-  "flows.actionInput.drive.file.search.trashed.hint": "Nur Dateien im Papierkorb anzeigen. Standardmäßig sind sie ausgeschlossen.",
-  "flows.actionInput.drive.file.search.type.hint": "Nach Typ filtern. Für hochgeladene Dateien zählt der zugehörige Editor. XLSX gilt etwa als Tabelle.",
+  "flows.actionInput.drive.file.search.timeZone.hint":
+    "IANA-Zeitzone verwenden. Standard ist Ihre persönliche Zeitzone, andernfalls UTC.",
+  "flows.actionInput.drive.file.search.trashed.hint":
+    "Nur Dateien im Papierkorb anzeigen. Standardmäßig sind sie ausgeschlossen.",
+  "flows.actionInput.drive.file.search.type.hint":
+    "Nach Typ filtern. Für hochgeladene Dateien zählt der zugehörige Editor. XLSX gilt etwa als Tabelle.",
   "flows.actionInput.drive.file.sent.list.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.space.free.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.space.get.id.hint": "Datei-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.trash.id.hint": "Datei- oder Ordner-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.unlock.id.hint": "ID der zu entsperrenden Datei.",
-  "flows.actionInput.drive.file.unlock.reason.hint": "Der Entsperrgrund wird im Prüfprotokoll und im Genehmigungsverlauf festgehalten.",
-  "flows.actionInput.drive.file.update.folder.hint": "ID des Zielordners oder der geteilten Ablage angeben, null für das Stammverzeichnis.",
+  "flows.actionInput.drive.file.unlock.reason.hint":
+    "Der Entsperrgrund wird im Prüfprotokoll und im Genehmigungsverlauf festgehalten.",
+  "flows.actionInput.drive.file.update.folder.hint":
+    "ID des Zielordners oder der geteilten Ablage angeben, null für das Stammverzeichnis.",
   "flows.actionInput.drive.file.update.id.hint": "Datei- oder Ordner-ID aus der Dateiliste übernehmen.",
   "flows.actionInput.drive.file.update.name.hint": "Neuen Namen eingeben.",
   "flows.actionInput.drive.file.update.starred.hint": "Festlegen, ob das Element markiert wird.",
   "flows.actionInput.drive.file.versions.id.hint": "ID der Drive-Datei.",
-  "flows.actionInput.drive.folder.create.folder.hint": "ID des Zielordners oder der geteilten Ablage angeben. Leer lassen, um das Element auf oberster Ebene zu erstellen.",
+  "flows.actionInput.drive.folder.create.folder.hint":
+    "ID des Zielordners oder der geteilten Ablage angeben. Leer lassen, um das Element auf oberster Ebene zu erstellen.",
   "flows.actionInput.drive.folder.create.folder.label": "Speicherort",
   "flows.actionInput.drive.folder.create.name.hint": "Neues Element benennen.",
   "flows.actionInput.drive.folder.create.name.label": "Name",
   "flows.actionInput.drive.folder.create.project.hint": "„Ja“ erstellt eine geteilte Ablage auf oberster Ebene.",
   "flows.actionInput.drive.folder.create.project.label": "Geteilte Ablage erstellen",
-  "flows.actionInput.drive.label.definition.list.includeArchived.hint": "Archivierte Labeldefinitionen sind standardmäßig ausgeschlossen.",
+  "flows.actionInput.drive.label.definition.list.includeArchived.hint":
+    "Archivierte Labeldefinitionen sind standardmäßig ausgeschlossen.",
   "flows.actionInput.drive.pdf.ask.id.hint": "ID der PDF-Datei in Drive.",
   "flows.actionInput.drive.pdf.ask.language.hint": "Optional das BCP 47-Tag der Antwortsprache angeben.",
-  "flows.actionInput.drive.pdf.ask.mode.hint": "Zwischen Beantwortung einer Frage und Erstellung einer Zusammenfassung wählen.",
-  "flows.actionInput.drive.pdf.ask.question.hint": "Frage zur PDF-Datei eingeben. Für eine Zusammenfassung leer lassen.",
+  "flows.actionInput.drive.pdf.ask.mode.hint":
+    "Zwischen Beantwortung einer Frage und Erstellung einer Zusammenfassung wählen.",
+  "flows.actionInput.drive.pdf.ask.question.hint":
+    "Frage zur PDF-Datei eingeben. Für eine Zusammenfassung leer lassen.",
   "flows.actionInput.drive.pdf.read.id.hint": "ID der PDF-Datei in Drive.",
   "flows.actionInput.drive.pdf.read.maxPages.hint": "Standardmäßig höchstens 200 Seiten lesen.",
   "flows.actionInput.drive.pdf.spoken.folder.hint": "Beim Speichern in Drive lässt sich ein Zielordner angeben.",
   "flows.actionInput.drive.pdf.spoken.id.hint": "ID der PDF-Datei in Drive.",
-  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint": "Audiozusammenfassung im PDF-Ordner speichern, bei Schreibschutz in „Meine Ablage“.",
-  "flows.actionInput.drive.source.browse.folder.hint": "Quellordnerpfad angeben, z. B. Reports/2026. Standard ist das zugängliche Stammverzeichnis.",
-  "flows.actionInput.drive.source.browse.provider.hint": "Die Nextcloud-Kennung aus der Quellenliste eingeben (nextcloud).",
-  "flows.actionInput.drive.source.mount.openWith.hint": "Editor zum schreibgeschützten Öffnen wählen. Standardmäßig wird die Datei wie ein normaler Upload angezeigt.",
-  "flows.actionInput.drive.source.mount.path.hint": "Den beim Durchsuchen der Quelle zurückgegebenen Dateipfad angeben.",
-  "flows.actionInput.drive.source.mount.provider.hint": "Die Nextcloud-Kennung aus der Quellenliste eingeben (nextcloud).",
+  "flows.actionInput.drive.pdf.spoken.saveToDrive.hint":
+    "Audiozusammenfassung im PDF-Ordner speichern, bei Schreibschutz in „Meine Ablage“.",
+  "flows.actionInput.drive.source.browse.folder.hint":
+    "Quellordnerpfad angeben, z. B. Reports/2026. Standard ist das zugängliche Stammverzeichnis.",
+  "flows.actionInput.drive.source.browse.provider.hint":
+    "Die Nextcloud-Kennung aus der Quellenliste eingeben (nextcloud).",
+  "flows.actionInput.drive.source.mount.openWith.hint":
+    "Editor zum schreibgeschützten Öffnen wählen. Standardmäßig wird die Datei wie ein normaler Upload angezeigt.",
+  "flows.actionInput.drive.source.mount.path.hint":
+    "Den beim Durchsuchen der Quelle zurückgegebenen Dateipfad angeben.",
+  "flows.actionInput.drive.source.mount.provider.hint":
+    "Die Nextcloud-Kennung aus der Quellenliste eingeben (nextcloud).",
   "flows.actionInput.drive.source.unmount.id.hint": "ID der eingebundenen Datei aus der Dateiliste übernehmen.",
-  "flows.actionInput.forms.ai.draft.create.hint": "Formular und verknüpfte intelligente Tabelle sofort in Drive erstellen.",
-  "flows.actionInput.forms.ai.draft.folder.hint": "Bei sofortiger Erstellung kann eine Drive-Ordner-ID angegeben werden.",
+  "flows.actionInput.forms.ai.draft.create.hint":
+    "Formular und verknüpfte intelligente Tabelle sofort in Drive erstellen.",
+  "flows.actionInput.forms.ai.draft.folder.hint":
+    "Bei sofortiger Erstellung kann eine Drive-Ordner-ID angegeben werden.",
   "flows.actionInput.forms.ai.draft.language.hint": "Optional den Tag der Zielsprache angeben, z. B. zh-CN.",
   "flows.actionInput.forms.ai.draft.prompt.hint": "Das zu entwerfende Formular oder Quiz beschreiben.",
   "flows.actionInput.forms.ai.draft.quiz.hint": "Bewertbares Quiz mit Punkten und Lösungsschlüssel erstellen.",
-  "flows.actionInput.forms.ai.suggest.formId.hint": "ID des Formulars angeben, für das Fragen oder Optionen vorgeschlagen werden sollen.",
+  "flows.actionInput.forms.ai.suggest.formId.hint":
+    "ID des Formulars angeben, für das Fragen oder Optionen vorgeschlagen werden sollen.",
   "flows.actionInput.forms.ai.suggest.goal.hint": "Optional Ziel oder Zielgruppe der zusätzlichen Fragen beschreiben.",
-  "flows.actionInput.forms.ai.suggest.questionId.hint": "ID einer Frage mit Einfachauswahl, Mehrfachauswahl oder Drop-down-Liste angeben, um nur neue Optionen und keine Fragen vorzuschlagen.",
-  "flows.actionInput.forms.ai.summarize.formId.hint": "ID des Formulars angeben, dessen Antworten zusammengefasst werden sollen.",
-  "flows.actionInput.forms.form.create.baseFileId.hint": "Optional die Datei-ID einer vorhandenen intelligenten Tabelle zum Verknüpfen angeben.",
-  "flows.actionInput.forms.form.create.description.hint": "Optional eine Formularbeschreibung für die Befragten eingeben.",
-  "flows.actionInput.forms.form.create.folder.hint": "Optional den Ordner für das Formular und die verknüpfte intelligente Tabelle angeben.",
-  "flows.actionInput.forms.form.create.fromAiDraft.hint": "Beim Erstellen eines Formulars aus einem übernommenen KI-Entwurf die KI-Unterstützung vermerken.",
+  "flows.actionInput.forms.ai.suggest.questionId.hint":
+    "ID einer Frage mit Einfachauswahl, Mehrfachauswahl oder Drop-down-Liste angeben, um nur neue Optionen und keine Fragen vorzuschlagen.",
+  "flows.actionInput.forms.ai.summarize.formId.hint":
+    "ID des Formulars angeben, dessen Antworten zusammengefasst werden sollen.",
+  "flows.actionInput.forms.form.create.baseFileId.hint":
+    "Optional die Datei-ID einer vorhandenen intelligenten Tabelle zum Verknüpfen angeben.",
+  "flows.actionInput.forms.form.create.description.hint":
+    "Optional eine Formularbeschreibung für die Befragten eingeben.",
+  "flows.actionInput.forms.form.create.folder.hint":
+    "Optional den Ordner für das Formular und die verknüpfte intelligente Tabelle angeben.",
+  "flows.actionInput.forms.form.create.fromAiDraft.hint":
+    "Beim Erstellen eines Formulars aus einem übernommenen KI-Entwurf die KI-Unterstützung vermerken.",
   "flows.actionInput.forms.form.create.fromAiDraft.label": "Aus KI-Entwurf erstellen",
-  "flows.actionInput.forms.form.create.postSubmit.hint": "Bestätigungstext, Versand einer Antwortkopie und erneutes Einreichen lassen sich einstellen.",
-  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint": "Festlegen, ob neue Antworten angenommen werden.",
-  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint": "Angemeldeten erlauben, ihre Antwort vor dem Schließen des Formulars oder Sperren der Noten zu bearbeiten.",
-  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint": "Angemeldete Mitglieder antworten anonym. HMAC-SHA256 verhindert Mehrfacheinreichungen.",
-  "flows.actionInput.forms.form.create.publishing.audience.departments.hint": "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
+  "flows.actionInput.forms.form.create.postSubmit.hint":
+    "Bestätigungstext, Versand einer Antwortkopie und erneutes Einreichen lassen sich einstellen.",
+  "flows.actionInput.forms.form.create.publishing.acceptingResponses.hint":
+    "Festlegen, ob neue Antworten angenommen werden.",
+  "flows.actionInput.forms.form.create.publishing.allowEditAfterSubmit.hint":
+    "Angemeldeten erlauben, ihre Antwort vor dem Schließen des Formulars oder Sperren der Noten zu bearbeiten.",
+  "flows.actionInput.forms.form.create.publishing.anonymousInternal.hint":
+    "Angemeldete Mitglieder antworten anonym. HMAC-SHA256 verhindert Mehrfacheinreichungen.",
+  "flows.actionInput.forms.form.create.publishing.audience.departments.hint":
+    "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
   "flows.actionInput.forms.form.create.publishing.audience.groupIds.hint": "Bei Gruppenauswahl Gruppen-IDs angeben.",
-  "flows.actionInput.forms.form.create.publishing.audience.kind.hint": "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
-  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint": "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
-  "flows.actionInput.forms.form.create.publishing.audience.userIds.hint": "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
-  "flows.actionInput.forms.form.create.publishing.closingAt.hint": "Unix-Zeitstempel in Millisekunden für das automatische Schließen des Formulars und Sperren der Datensätze.",
-  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint": "Bestätigte Identität, Eingabe durch die befragte Person oder keine Erhebung auswählen.",
-  "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint": "Nur eine Antwort pro Person. Anmeldung erforderlich.",
-  "flows.actionInput.forms.form.create.publishing.maxResponses.hint": "Nach dieser Anzahl von Antworten die Erfassung beenden.",
-  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint": "Bei neuen Antworten den Formulareigentümer im Arbeitsbereich benachrichtigen.",
-  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint": "IDs der sichtbaren Fragen angeben, die in Links mit vorausgefüllten Antworten zulässig sind.",
-  "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint": "Fragen für jede Person in zufälliger Reihenfolge anzeigen.",
-  "flows.actionInput.forms.form.create.questions.hint": "Fragen aus den 19 unterstützten Typen lassen sich vorab festlegen.",
-  "flows.actionInput.forms.form.create.questions.item.allowOther.hint": "Auswahl von „Sonstiges“ mit freier Texteingabe erlauben.",
-  "flows.actionInput.forms.form.create.questions.item.attachments.hint": "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
-  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint": "ID des verknüpften Felds der intelligenten Tabelle angeben.",
-  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint": "Für Währungsfragen den ISO-Währungscode aus 3 Buchstaben verwenden.",
+  "flows.actionInput.forms.form.create.publishing.audience.kind.hint":
+    "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
+  "flows.actionInput.forms.form.create.publishing.audience.orgRoleIds.hint":
+    "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
+  "flows.actionInput.forms.form.create.publishing.audience.userIds.hint":
+    "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
+  "flows.actionInput.forms.form.create.publishing.closingAt.hint":
+    "Unix-Zeitstempel in Millisekunden für das automatische Schließen des Formulars und Sperren der Datensätze.",
+  "flows.actionInput.forms.form.create.publishing.collectIdentity.hint":
+    "Bestätigte Identität, Eingabe durch die befragte Person oder keine Erhebung auswählen.",
+  "flows.actionInput.forms.form.create.publishing.limitOneResponse.hint":
+    "Nur eine Antwort pro Person. Anmeldung erforderlich.",
+  "flows.actionInput.forms.form.create.publishing.maxResponses.hint":
+    "Nach dieser Anzahl von Antworten die Erfassung beenden.",
+  "flows.actionInput.forms.form.create.publishing.notifyOwners.hint":
+    "Bei neuen Antworten den Formulareigentümer im Arbeitsbereich benachrichtigen.",
+  "flows.actionInput.forms.form.create.publishing.prefillableQuestionIds.hint":
+    "IDs der sichtbaren Fragen angeben, die in Links mit vorausgefüllten Antworten zulässig sind.",
+  "flows.actionInput.forms.form.create.publishing.shuffleQuestions.hint":
+    "Fragen für jede Person in zufälliger Reihenfolge anzeigen.",
+  "flows.actionInput.forms.form.create.questions.hint":
+    "Fragen aus den 19 unterstützten Typen lassen sich vorab festlegen.",
+  "flows.actionInput.forms.form.create.questions.item.allowOther.hint":
+    "Auswahl von „Sonstiges“ mit freier Texteingabe erlauben.",
+  "flows.actionInput.forms.form.create.questions.item.attachments.hint":
+    "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
+  "flows.actionInput.forms.form.create.questions.item.baseFieldId.hint":
+    "ID des verknüpften Felds der intelligenten Tabelle angeben.",
+  "flows.actionInput.forms.form.create.questions.item.currencyCode.hint":
+    "Für Währungsfragen den ISO-Währungscode aus 3 Buchstaben verwenden.",
   "flows.actionInput.forms.form.create.questions.item.description.hint": "Optional einen Hilfetext angeben.",
-  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint": "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
-  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint": "Spalten für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
-  "flows.actionInput.forms.form.create.questions.item.gridRows.hint": "Zeilen für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
+  "flows.actionInput.forms.form.create.questions.item.descriptionFormat.hint":
+    "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
+  "flows.actionInput.forms.form.create.questions.item.gridColumns.hint":
+    "Spalten für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
+  "flows.actionInput.forms.form.create.questions.item.gridRows.hint":
+    "Zeilen für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
   "flows.actionInput.forms.form.create.questions.item.id.hint": "Eine dauerhafte Fragen-ID angeben.",
-  "flows.actionInput.forms.form.create.questions.item.image.hint": "Alternativtext und HTTP(S)-URL oder Daten-URL einer Rastergrafik für das Fragebild angeben. Dasselbe Format gilt für die Bilder der Optionen.",
-  "flows.actionInput.forms.form.create.questions.item.includeTime.hint": "Festlegen, ob die Datumsfrage die Uhrzeit enthält.",
-  "flows.actionInput.forms.form.create.questions.item.includeYear.hint": "Festlegen, ob die Datumsfrage das Jahr enthält.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint": "ID der Spalte für den vom Server neu berechneten Zeilenbetrag.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint": "Spalten für die Frage mit Positionstabelle definieren.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint": "Währungscode für die Summe der Positionen.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint": "ID der Mengenspalte zur Berechnung des Zeilenbetrags.",
-  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint": "ID der Einzelpreisspalte zur Berechnung des Zeilenbetrags.",
-  "flows.actionInput.forms.form.create.questions.item.linkedField.hint": "Das angegebene vorhandene Feld verknüpfen und Spaltenname, Typ und Optionen beibehalten.",
-  "flows.actionInput.forms.form.create.questions.item.options.hint": "Optionen für Fragen mit Einfachauswahl, Mehrfachauswahl oder Drop-down-Liste angeben.",
+  "flows.actionInput.forms.form.create.questions.item.image.hint":
+    "Alternativtext und HTTP(S)-URL oder Daten-URL einer Rastergrafik für das Fragebild angeben. Dasselbe Format gilt für die Bilder der Optionen.",
+  "flows.actionInput.forms.form.create.questions.item.includeTime.hint":
+    "Festlegen, ob die Datumsfrage die Uhrzeit enthält.",
+  "flows.actionInput.forms.form.create.questions.item.includeYear.hint":
+    "Festlegen, ob die Datumsfrage das Jahr enthält.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemAmountColumn.hint":
+    "ID der Spalte für den vom Server neu berechneten Zeilenbetrag.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemColumns.hint":
+    "Spalten für die Frage mit Positionstabelle definieren.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemCurrency.hint":
+    "Währungscode für die Summe der Positionen.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemQuantityColumn.hint":
+    "ID der Mengenspalte zur Berechnung des Zeilenbetrags.",
+  "flows.actionInput.forms.form.create.questions.item.lineItemUnitPriceColumn.hint":
+    "ID der Einzelpreisspalte zur Berechnung des Zeilenbetrags.",
+  "flows.actionInput.forms.form.create.questions.item.linkedField.hint":
+    "Das angegebene vorhandene Feld verknüpfen und Spaltenname, Typ und Optionen beibehalten.",
+  "flows.actionInput.forms.form.create.questions.item.options.hint":
+    "Optionen für Fragen mit Einfachauswahl, Mehrfachauswahl oder Drop-down-Liste angeben.",
   "flows.actionInput.forms.form.create.questions.item.order.hint": "Anzeigereihenfolge im Abschnitt festlegen.",
-  "flows.actionInput.forms.form.create.questions.item.quiz.hint": "Punkte, richtige Antworten, Feedback und manuelle Bewertung festlegen.",
+  "flows.actionInput.forms.form.create.questions.item.quiz.hint":
+    "Punkte, richtige Antworten, Feedback und manuelle Bewertung festlegen.",
   "flows.actionInput.forms.form.create.questions.item.ratingIcon.hint": "Bewertungssymbol auswählen.",
   "flows.actionInput.forms.form.create.questions.item.ratingMax.hint": "Standardmäßig höchstens 5 Sterne.",
-  "flows.actionInput.forms.form.create.questions.item.required.hint": "Festlegen, ob die Frage beim Erreichen dieses Abschnitts beantwortet werden muss.",
+  "flows.actionInput.forms.form.create.questions.item.required.hint":
+    "Festlegen, ob die Frage beim Erreichen dieses Abschnitts beantwortet werden muss.",
   "flows.actionInput.forms.form.create.questions.item.scaleMax.hint": "Obergrenze der linearen Skala festlegen.",
-  "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint": "Beschriftung für den Höchstwert der Skala eingeben.",
+  "flows.actionInput.forms.form.create.questions.item.scaleMaxLabel.hint":
+    "Beschriftung für den Höchstwert der Skala eingeben.",
   "flows.actionInput.forms.form.create.questions.item.scaleMin.hint": "Untergrenze der linearen Skala festlegen.",
-  "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint": "Beschriftung für den Mindestwert der Skala eingeben.",
+  "flows.actionInput.forms.form.create.questions.item.scaleMinLabel.hint":
+    "Beschriftung für den Mindestwert der Skala eingeben.",
   "flows.actionInput.forms.form.create.questions.item.sectionId.hint": "ID des Abschnitts mit dieser Frage.",
-  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint": "Festlegen, ob die Optionen den Befragten in zufälliger Reihenfolge angezeigt werden.",
+  "flows.actionInput.forms.form.create.questions.item.shuffleOptions.hint":
+    "Festlegen, ob die Optionen den Befragten in zufälliger Reihenfolge angezeigt werden.",
   "flows.actionInput.forms.form.create.questions.item.title.hint": "Fragetext eingeben.",
-  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint": "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
+  "flows.actionInput.forms.form.create.questions.item.titleFormat.hint":
+    "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
   "flows.actionInput.forms.form.create.questions.item.type.hint": "Aus 19 unterstützten Fragetypen auswählen.",
-  "flows.actionInput.forms.form.create.questions.item.validation.hint": "Grenzen für Werte, Länge, Format, reguläre Ausdrücke, Anzahl der Optionen oder Dateien lassen sich festlegen.",
-  "flows.actionInput.forms.form.create.quizConfig.hint": "Quiz aktivieren, Notenfreigabe festlegen und wählen, ob falsch beantwortete Fragen, richtige Antworten und Punkte angezeigt werden.",
+  "flows.actionInput.forms.form.create.questions.item.validation.hint":
+    "Grenzen für Werte, Länge, Format, reguläre Ausdrücke, Anzahl der Optionen oder Dateien lassen sich festlegen.",
+  "flows.actionInput.forms.form.create.quizConfig.hint":
+    "Quiz aktivieren, Notenfreigabe festlegen und wählen, ob falsch beantwortete Fragen, richtige Antworten und Punkte angezeigt werden.",
   "flows.actionInput.forms.form.create.sections.hint": "Abschnitte und Verzweigungsregeln lassen sich vorab festlegen.",
-  "flows.actionInput.forms.form.create.sections.item.attachments.hint": "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
-  "flows.actionInput.forms.form.create.sections.item.description.hint": "Optional eine Abschnittsbeschreibung eingeben.",
-  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint": "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
+  "flows.actionInput.forms.form.create.sections.item.attachments.hint":
+    "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
+  "flows.actionInput.forms.form.create.sections.item.description.hint":
+    "Optional eine Abschnittsbeschreibung eingeben.",
+  "flows.actionInput.forms.form.create.sections.item.descriptionFormat.hint":
+    "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
   "flows.actionInput.forms.form.create.sections.item.id.hint": "Eindeutige Abschnitts-ID eingeben.",
-  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint": "Titel, Beschreibungen, Bilder oder Videos nur für das Layout.",
+  "flows.actionInput.forms.form.create.sections.item.layoutBlocks.hint":
+    "Titel, Beschreibungen, Bilder oder Videos nur für das Layout.",
   "flows.actionInput.forms.form.create.sections.item.nextAction.kind.hint": "Art des Verzweigungsziels auswählen.",
-  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint": "Bei einem Sprung die ID des Zielabschnitts angeben.",
+  "flows.actionInput.forms.form.create.sections.item.nextAction.sectionId.hint":
+    "Bei einem Sprung die ID des Zielabschnitts angeben.",
   "flows.actionInput.forms.form.create.sections.item.order.hint": "Die Anzeigereihenfolge beginnt bei 0.",
   "flows.actionInput.forms.form.create.sections.item.title.hint": "Abschnittsüberschrift am Seitenanfang.",
-  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint": "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
-  "flows.actionInput.forms.form.create.tableId.hint": "Optional ID oder Namen der Tabelle innerhalb der intelligenten Tabelle angeben.",
-  "flows.actionInput.forms.form.create.templateId.hint": "Optional die ID einer Startvorlage aus der Vorlagenliste auswählen.",
-  "flows.actionInput.forms.form.create.theme.hint": "Themenfarben, Kopfzeilenbild, Textformat und Anhänge festlegen. Schriftart und Größe für Titel, Fragen und Fließtext lassen sich getrennt einstellen.",
+  "flows.actionInput.forms.form.create.sections.item.titleFormat.hint":
+    "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
+  "flows.actionInput.forms.form.create.tableId.hint":
+    "Optional ID oder Namen der Tabelle innerhalb der intelligenten Tabelle angeben.",
+  "flows.actionInput.forms.form.create.templateId.hint":
+    "Optional die ID einer Startvorlage aus der Vorlagenliste auswählen.",
+  "flows.actionInput.forms.form.create.theme.hint":
+    "Themenfarben, Kopfzeilenbild, Textformat und Anhänge festlegen. Schriftart und Größe für Titel, Fragen und Fließtext lassen sich getrennt einstellen.",
   "flows.actionInput.forms.form.create.title.hint": "Titel des neuen Formulars eingeben.",
   "flows.actionInput.forms.form.delete.id.hint": "ID des zu löschenden Formulars.",
-  "flows.actionInput.forms.form.fields.baseFileId.hint": "Datei-ID einer intelligenten Tabelle angeben, die Sie bearbeiten können.",
-  "flows.actionInput.forms.form.fields.tableId.hint": "Tabellen-ID angeben. Leer lassen, um die erste Tabelle zu verwenden.",
+  "flows.actionInput.forms.form.fields.baseFileId.hint":
+    "Datei-ID einer intelligenten Tabelle angeben, die Sie bearbeiten können.",
+  "flows.actionInput.forms.form.fields.tableId.hint":
+    "Tabellen-ID angeben. Leer lassen, um die erste Tabelle zu verwenden.",
   "flows.actionInput.forms.form.get.id.hint": "Formular- oder Datei-ID aus der jeweiligen Liste übernehmen.",
-  "flows.actionInput.forms.form.list.status.hint": "Nach Entwürfen, veröffentlichten oder geschlossenen Formularen filtern.",
-  "flows.actionInput.forms.form.publish.audience.departments.hint": "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
+  "flows.actionInput.forms.form.list.status.hint":
+    "Nach Entwürfen, veröffentlichten oder geschlossenen Formularen filtern.",
+  "flows.actionInput.forms.form.publish.audience.departments.hint":
+    "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
   "flows.actionInput.forms.form.publish.audience.groupIds.hint": "Bei Gruppenauswahl Gruppen-IDs angeben.",
-  "flows.actionInput.forms.form.publish.audience.kind.hint": "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
-  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint": "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
+  "flows.actionInput.forms.form.publish.audience.kind.hint":
+    "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
+  "flows.actionInput.forms.form.publish.audience.orgRoleIds.hint":
+    "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
   "flows.actionInput.forms.form.publish.audience.userIds.hint": "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
   "flows.actionInput.forms.form.publish.id.hint": "ID des zu veröffentlichenden Formulars.",
-  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint": "Festlegen, ob neue Antworten angenommen werden.",
-  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint": "Angemeldeten erlauben, ihre Antwort vor dem Schließen des Formulars oder Sperren der Noten zu bearbeiten.",
-  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint": "Angemeldete Mitglieder antworten anonym. HMAC-SHA256 verhindert Mehrfacheinreichungen.",
-  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint": "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
+  "flows.actionInput.forms.form.publish.publishing.acceptingResponses.hint":
+    "Festlegen, ob neue Antworten angenommen werden.",
+  "flows.actionInput.forms.form.publish.publishing.allowEditAfterSubmit.hint":
+    "Angemeldeten erlauben, ihre Antwort vor dem Schließen des Formulars oder Sperren der Noten zu bearbeiten.",
+  "flows.actionInput.forms.form.publish.publishing.anonymousInternal.hint":
+    "Angemeldete Mitglieder antworten anonym. HMAC-SHA256 verhindert Mehrfacheinreichungen.",
+  "flows.actionInput.forms.form.publish.publishing.audience.departments.hint":
+    "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
   "flows.actionInput.forms.form.publish.publishing.audience.groupIds.hint": "Bei Gruppenauswahl Gruppen-IDs angeben.",
-  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint": "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
-  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint": "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
-  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint": "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
-  "flows.actionInput.forms.form.publish.publishing.closingAt.hint": "Unix-Zeitstempel in Millisekunden für das automatische Schließen des Formulars und Sperren der Datensätze.",
-  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint": "Bestätigte Identität, Eingabe durch die befragte Person oder keine Erhebung auswählen.",
-  "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint": "Nur eine Antwort pro Person. Anmeldung erforderlich.",
-  "flows.actionInput.forms.form.publish.publishing.maxResponses.hint": "Nach dieser Anzahl von Antworten die Erfassung beenden.",
-  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint": "Bei neuen Antworten den Formulareigentümer im Arbeitsbereich benachrichtigen.",
-  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint": "IDs der sichtbaren Fragen angeben, die in Links mit vorausgefüllten Antworten zulässig sind.",
-  "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint": "Fragen für jede Person in zufälliger Reihenfolge anzeigen.",
-  "flows.actionInput.forms.form.unpublish.id.hint": "ID des Formulars, dessen Veröffentlichung aufgehoben oder das geschlossen werden soll.",
-  "flows.actionInput.forms.form.unpublish.lockRecords.hint": "Beim Schließen werden eingereichte Datensätze der intelligenten Tabelle standardmäßig schreibgeschützt.",
+  "flows.actionInput.forms.form.publish.publishing.audience.kind.hint":
+    "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
+  "flows.actionInput.forms.form.publish.publishing.audience.orgRoleIds.hint":
+    "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
+  "flows.actionInput.forms.form.publish.publishing.audience.userIds.hint":
+    "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
+  "flows.actionInput.forms.form.publish.publishing.closingAt.hint":
+    "Unix-Zeitstempel in Millisekunden für das automatische Schließen des Formulars und Sperren der Datensätze.",
+  "flows.actionInput.forms.form.publish.publishing.collectIdentity.hint":
+    "Bestätigte Identität, Eingabe durch die befragte Person oder keine Erhebung auswählen.",
+  "flows.actionInput.forms.form.publish.publishing.limitOneResponse.hint":
+    "Nur eine Antwort pro Person. Anmeldung erforderlich.",
+  "flows.actionInput.forms.form.publish.publishing.maxResponses.hint":
+    "Nach dieser Anzahl von Antworten die Erfassung beenden.",
+  "flows.actionInput.forms.form.publish.publishing.notifyOwners.hint":
+    "Bei neuen Antworten den Formulareigentümer im Arbeitsbereich benachrichtigen.",
+  "flows.actionInput.forms.form.publish.publishing.prefillableQuestionIds.hint":
+    "IDs der sichtbaren Fragen angeben, die in Links mit vorausgefüllten Antworten zulässig sind.",
+  "flows.actionInput.forms.form.publish.publishing.shuffleQuestions.hint":
+    "Fragen für jede Person in zufälliger Reihenfolge anzeigen.",
+  "flows.actionInput.forms.form.unpublish.id.hint":
+    "ID des Formulars, dessen Veröffentlichung aufgehoben oder das geschlossen werden soll.",
+  "flows.actionInput.forms.form.unpublish.lockRecords.hint":
+    "Beim Schließen werden eingereichte Datensätze der intelligenten Tabelle standardmäßig schreibgeschützt.",
   "flows.actionInput.forms.form.unpublish.status.hint": "Standardmäßig wechselt der Status zu „Geschlossen“.",
   "flows.actionInput.forms.form.update.description.hint": "Aktualisierte Formularbeschreibung eingeben.",
-  "flows.actionInput.forms.form.update.expectedVersion.hint": "Optional die zuletzt gelesene Version angeben, um gleichzeitige Änderungen zu erkennen.",
+  "flows.actionInput.forms.form.update.expectedVersion.hint":
+    "Optional die zuletzt gelesene Version angeben, um gleichzeitige Änderungen zu erkennen.",
   "flows.actionInput.forms.form.update.id.hint": "ID des zu aktualisierenden Formulars eingeben.",
-  "flows.actionInput.forms.form.update.postSubmit.hint": "Aktualisierte Einstellungen für die Bestätigung nach dem Absenden angeben.",
-  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint": "Festlegen, ob neue Antworten angenommen werden.",
-  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint": "Angemeldeten erlauben, ihre Antwort vor dem Schließen des Formulars oder Sperren der Noten zu bearbeiten.",
-  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint": "Angemeldete Mitglieder antworten anonym. HMAC-SHA256 verhindert Mehrfacheinreichungen.",
-  "flows.actionInput.forms.form.update.publishing.audience.departments.hint": "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
+  "flows.actionInput.forms.form.update.postSubmit.hint":
+    "Aktualisierte Einstellungen für die Bestätigung nach dem Absenden angeben.",
+  "flows.actionInput.forms.form.update.publishing.acceptingResponses.hint":
+    "Festlegen, ob neue Antworten angenommen werden.",
+  "flows.actionInput.forms.form.update.publishing.allowEditAfterSubmit.hint":
+    "Angemeldeten erlauben, ihre Antwort vor dem Schließen des Formulars oder Sperren der Noten zu bearbeiten.",
+  "flows.actionInput.forms.form.update.publishing.anonymousInternal.hint":
+    "Angemeldete Mitglieder antworten anonym. HMAC-SHA256 verhindert Mehrfacheinreichungen.",
+  "flows.actionInput.forms.form.update.publishing.audience.departments.hint":
+    "Bei Auswahl von Abteilungen die Zielabteilungen angeben.",
   "flows.actionInput.forms.form.update.publishing.audience.groupIds.hint": "Bei Gruppenauswahl Gruppen-IDs angeben.",
-  "flows.actionInput.forms.form.update.publishing.audience.kind.hint": "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
-  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint": "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
-  "flows.actionInput.forms.form.update.publishing.audience.userIds.hint": "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
-  "flows.actionInput.forms.form.update.publishing.closingAt.hint": "Unix-Zeitstempel in Millisekunden für das automatische Schließen des Formulars und Sperren der Datensätze.",
-  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint": "Bestätigte Identität, Eingabe durch die befragte Person oder keine Erhebung auswählen.",
-  "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint": "Nur eine Antwort pro Person. Anmeldung erforderlich.",
-  "flows.actionInput.forms.form.update.publishing.maxResponses.hint": "Nach dieser Anzahl von Antworten die Erfassung beenden.",
-  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint": "Bei neuen Antworten den Formulareigentümer im Arbeitsbereich benachrichtigen.",
-  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint": "IDs der sichtbaren Fragen angeben, die in Links mit vorausgefüllten Antworten zulässig sind.",
-  "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint": "Fragen für jede Person in zufälliger Reihenfolge anzeigen.",
-  "flows.actionInput.forms.form.update.questions.hint": "Aktualisierte Fragen und Felder der intelligenten Tabelle sind einander eins zu eins zugeordnet.",
-  "flows.actionInput.forms.form.update.questions.item.allowOther.hint": "Auswahl von „Sonstiges“ mit freier Texteingabe erlauben.",
-  "flows.actionInput.forms.form.update.questions.item.attachments.hint": "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
-  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint": "ID des verknüpften Felds der intelligenten Tabelle angeben.",
-  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint": "Für Währungsfragen den ISO-Währungscode aus 3 Buchstaben verwenden.",
+  "flows.actionInput.forms.form.update.publishing.audience.kind.hint":
+    "Organisation, Benutzer, Gruppen, Organisationsrollen, Abteilungen oder Öffentlichkeit auswählen.",
+  "flows.actionInput.forms.form.update.publishing.audience.orgRoleIds.hint":
+    "Bei Organisationsrollen die IDs der Funktionsrollen angeben.",
+  "flows.actionInput.forms.form.update.publishing.audience.userIds.hint":
+    "Bei Auswahl von Benutzern die Mitglieds-IDs angeben.",
+  "flows.actionInput.forms.form.update.publishing.closingAt.hint":
+    "Unix-Zeitstempel in Millisekunden für das automatische Schließen des Formulars und Sperren der Datensätze.",
+  "flows.actionInput.forms.form.update.publishing.collectIdentity.hint":
+    "Bestätigte Identität, Eingabe durch die befragte Person oder keine Erhebung auswählen.",
+  "flows.actionInput.forms.form.update.publishing.limitOneResponse.hint":
+    "Nur eine Antwort pro Person. Anmeldung erforderlich.",
+  "flows.actionInput.forms.form.update.publishing.maxResponses.hint":
+    "Nach dieser Anzahl von Antworten die Erfassung beenden.",
+  "flows.actionInput.forms.form.update.publishing.notifyOwners.hint":
+    "Bei neuen Antworten den Formulareigentümer im Arbeitsbereich benachrichtigen.",
+  "flows.actionInput.forms.form.update.publishing.prefillableQuestionIds.hint":
+    "IDs der sichtbaren Fragen angeben, die in Links mit vorausgefüllten Antworten zulässig sind.",
+  "flows.actionInput.forms.form.update.publishing.shuffleQuestions.hint":
+    "Fragen für jede Person in zufälliger Reihenfolge anzeigen.",
+  "flows.actionInput.forms.form.update.questions.hint":
+    "Aktualisierte Fragen und Felder der intelligenten Tabelle sind einander eins zu eins zugeordnet.",
+  "flows.actionInput.forms.form.update.questions.item.allowOther.hint":
+    "Auswahl von „Sonstiges“ mit freier Texteingabe erlauben.",
+  "flows.actionInput.forms.form.update.questions.item.attachments.hint":
+    "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
+  "flows.actionInput.forms.form.update.questions.item.baseFieldId.hint":
+    "ID des verknüpften Felds der intelligenten Tabelle angeben.",
+  "flows.actionInput.forms.form.update.questions.item.currencyCode.hint":
+    "Für Währungsfragen den ISO-Währungscode aus 3 Buchstaben verwenden.",
   "flows.actionInput.forms.form.update.questions.item.description.hint": "Optional einen Hilfetext angeben.",
-  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint": "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
-  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint": "Spalten für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
-  "flows.actionInput.forms.form.update.questions.item.gridRows.hint": "Zeilen für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
+  "flows.actionInput.forms.form.update.questions.item.descriptionFormat.hint":
+    "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
+  "flows.actionInput.forms.form.update.questions.item.gridColumns.hint":
+    "Spalten für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
+  "flows.actionInput.forms.form.update.questions.item.gridRows.hint":
+    "Zeilen für das Raster mit Einfach- oder Mehrfachauswahl angeben.",
   "flows.actionInput.forms.form.update.questions.item.id.hint": "Eine dauerhafte Fragen-ID angeben.",
-  "flows.actionInput.forms.form.update.questions.item.image.hint": "Alternativtext und HTTP(S)-URL oder Daten-URL einer Rastergrafik für das Fragebild angeben. Dasselbe Format gilt für die Bilder der Optionen.",
-  "flows.actionInput.forms.form.update.questions.item.includeTime.hint": "Festlegen, ob die Datumsfrage die Uhrzeit enthält.",
-  "flows.actionInput.forms.form.update.questions.item.includeYear.hint": "Festlegen, ob die Datumsfrage das Jahr enthält.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint": "ID der Spalte für den vom Server neu berechneten Zeilenbetrag.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint": "Spalten für die Frage mit Positionstabelle definieren.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint": "Währungscode für die Summe der Positionen.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint": "ID der Mengenspalte zur Berechnung des Zeilenbetrags.",
-  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint": "ID der Einzelpreisspalte zur Berechnung des Zeilenbetrags.",
-  "flows.actionInput.forms.form.update.questions.item.linkedField.hint": "Das angegebene vorhandene Feld verknüpfen und Spaltenname, Typ und Optionen beibehalten.",
-  "flows.actionInput.forms.form.update.questions.item.options.hint": "Optionen für Fragen mit Einfachauswahl, Mehrfachauswahl oder Drop-down-Liste angeben.",
+  "flows.actionInput.forms.form.update.questions.item.image.hint":
+    "Alternativtext und HTTP(S)-URL oder Daten-URL einer Rastergrafik für das Fragebild angeben. Dasselbe Format gilt für die Bilder der Optionen.",
+  "flows.actionInput.forms.form.update.questions.item.includeTime.hint":
+    "Festlegen, ob die Datumsfrage die Uhrzeit enthält.",
+  "flows.actionInput.forms.form.update.questions.item.includeYear.hint":
+    "Festlegen, ob die Datumsfrage das Jahr enthält.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemAmountColumn.hint":
+    "ID der Spalte für den vom Server neu berechneten Zeilenbetrag.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemColumns.hint":
+    "Spalten für die Frage mit Positionstabelle definieren.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemCurrency.hint":
+    "Währungscode für die Summe der Positionen.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemQuantityColumn.hint":
+    "ID der Mengenspalte zur Berechnung des Zeilenbetrags.",
+  "flows.actionInput.forms.form.update.questions.item.lineItemUnitPriceColumn.hint":
+    "ID der Einzelpreisspalte zur Berechnung des Zeilenbetrags.",
+  "flows.actionInput.forms.form.update.questions.item.linkedField.hint":
+    "Das angegebene vorhandene Feld verknüpfen und Spaltenname, Typ und Optionen beibehalten.",
+  "flows.actionInput.forms.form.update.questions.item.options.hint":
+    "Optionen für Fragen mit Einfachauswahl, Mehrfachauswahl oder Drop-down-Liste angeben.",
   "flows.actionInput.forms.form.update.questions.item.order.hint": "Anzeigereihenfolge im Abschnitt festlegen.",
-  "flows.actionInput.forms.form.update.questions.item.quiz.hint": "Punkte, richtige Antworten, Feedback und manuelle Bewertung festlegen.",
+  "flows.actionInput.forms.form.update.questions.item.quiz.hint":
+    "Punkte, richtige Antworten, Feedback und manuelle Bewertung festlegen.",
   "flows.actionInput.forms.form.update.questions.item.ratingIcon.hint": "Bewertungssymbol auswählen.",
   "flows.actionInput.forms.form.update.questions.item.ratingMax.hint": "Standardmäßig höchstens 5 Sterne.",
-  "flows.actionInput.forms.form.update.questions.item.required.hint": "Festlegen, ob die Frage beim Erreichen dieses Abschnitts beantwortet werden muss.",
+  "flows.actionInput.forms.form.update.questions.item.required.hint":
+    "Festlegen, ob die Frage beim Erreichen dieses Abschnitts beantwortet werden muss.",
   "flows.actionInput.forms.form.update.questions.item.scaleMax.hint": "Obergrenze der linearen Skala festlegen.",
-  "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint": "Beschriftung für den Höchstwert der Skala eingeben.",
+  "flows.actionInput.forms.form.update.questions.item.scaleMaxLabel.hint":
+    "Beschriftung für den Höchstwert der Skala eingeben.",
   "flows.actionInput.forms.form.update.questions.item.scaleMin.hint": "Untergrenze der linearen Skala festlegen.",
-  "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint": "Beschriftung für den Mindestwert der Skala eingeben.",
+  "flows.actionInput.forms.form.update.questions.item.scaleMinLabel.hint":
+    "Beschriftung für den Mindestwert der Skala eingeben.",
   "flows.actionInput.forms.form.update.questions.item.sectionId.hint": "ID des Abschnitts mit dieser Frage.",
-  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint": "Festlegen, ob die Optionen den Befragten in zufälliger Reihenfolge angezeigt werden.",
+  "flows.actionInput.forms.form.update.questions.item.shuffleOptions.hint":
+    "Festlegen, ob die Optionen den Befragten in zufälliger Reihenfolge angezeigt werden.",
   "flows.actionInput.forms.form.update.questions.item.title.hint": "Fragetext eingeben.",
-  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint": "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
+  "flows.actionInput.forms.form.update.questions.item.titleFormat.hint":
+    "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
   "flows.actionInput.forms.form.update.questions.item.type.hint": "Aus 19 unterstützten Fragetypen auswählen.",
-  "flows.actionInput.forms.form.update.questions.item.validation.hint": "Grenzen für Werte, Länge, Format, reguläre Ausdrücke, Anzahl der Optionen oder Dateien lassen sich festlegen.",
+  "flows.actionInput.forms.form.update.questions.item.validation.hint":
+    "Grenzen für Werte, Länge, Format, reguläre Ausdrücke, Anzahl der Optionen oder Dateien lassen sich festlegen.",
   "flows.actionInput.forms.form.update.quizConfig.hint": "Aktualisierte Quiz-Einstellungen eingeben.",
-  "flows.actionInput.forms.form.update.sections.hint": "Abschnitte und Verzweigungsregeln in der neuen Reihenfolge eingeben.",
-  "flows.actionInput.forms.form.update.sections.item.attachments.hint": "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
-  "flows.actionInput.forms.form.update.sections.item.description.hint": "Optional eine Abschnittsbeschreibung eingeben.",
-  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint": "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
+  "flows.actionInput.forms.form.update.sections.hint":
+    "Abschnitte und Verzweigungsregeln in der neuen Reihenfolge eingeben.",
+  "flows.actionInput.forms.form.update.sections.item.attachments.hint":
+    "ID und Namen der Drive-Datei angeben. Das Anhängen ändert die Freigabeberechtigungen nicht.",
+  "flows.actionInput.forms.form.update.sections.item.description.hint":
+    "Optional eine Abschnittsbeschreibung eingeben.",
+  "flows.actionInput.forms.form.update.sections.item.descriptionFormat.hint":
+    "Beschreibung zeilenweise formatieren, wahlweise als nummerierte Liste oder Aufzählung.",
   "flows.actionInput.forms.form.update.sections.item.id.hint": "Eindeutige Abschnitts-ID eingeben.",
-  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint": "Titel, Beschreibungen, Bilder oder Videos nur für das Layout.",
+  "flows.actionInput.forms.form.update.sections.item.layoutBlocks.hint":
+    "Titel, Beschreibungen, Bilder oder Videos nur für das Layout.",
   "flows.actionInput.forms.form.update.sections.item.nextAction.kind.hint": "Art des Verzweigungsziels auswählen.",
-  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint": "Bei einem Sprung die ID des Zielabschnitts angeben.",
+  "flows.actionInput.forms.form.update.sections.item.nextAction.sectionId.hint":
+    "Bei einem Sprung die ID des Zielabschnitts angeben.",
   "flows.actionInput.forms.form.update.sections.item.order.hint": "Die Anzeigereihenfolge beginnt bei 0.",
   "flows.actionInput.forms.form.update.sections.item.title.hint": "Abschnittsüberschrift am Seitenanfang.",
-  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint": "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
-  "flows.actionInput.forms.form.update.theme.hint": "Designfarben, Kopfzeilenbild, Textformat und Anhänge festlegen. Schrift und Größe für Titel, Fragen und Text separat wählen.",
+  "flows.actionInput.forms.form.update.sections.item.titleFormat.hint":
+    "Je Zeile die Endposition jedes Textabschnitts in UTF-16-Codeeinheiten angeben, ohne die Endposition selbst. Fett, kursiv, unterstrichen und HTTP(S)-Links sind möglich.",
+  "flows.actionInput.forms.form.update.theme.hint":
+    "Designfarben, Kopfzeilenbild, Textformat und Anhänge festlegen. Schrift und Größe für Titel, Fragen und Text separat wählen.",
   "flows.actionInput.forms.form.update.title.hint": "Neuer Formulartitel.",
-  "flows.actionInput.forms.quiz.grade.grades.hint": "Je Fragen-ID Punkte und optional einen Kommentar angeben. Die Höchstpunktzahl der Frage darf nicht überschritten werden.",
-  "flows.actionInput.forms.quiz.grade.releaseNow.hint": "Note sofort für die befragte Person freigeben und sie benachrichtigen.",
+  "flows.actionInput.forms.quiz.grade.grades.hint":
+    "Je Fragen-ID Punkte und optional einen Kommentar angeben. Die Höchstpunktzahl der Frage darf nicht überschritten werden.",
+  "flows.actionInput.forms.quiz.grade.releaseNow.hint":
+    "Note sofort für die befragte Person freigeben und sie benachrichtigen.",
   "flows.actionInput.forms.quiz.grade.responseId.hint": "ID der zu bewertenden Quizantwort angeben.",
-  "flows.actionInput.forms.quiz.release.formId.hint": "Formular-ID des Quiz angeben, dessen Noten freigegeben werden sollen.",
-  "flows.actionInput.forms.quiz.release.responseIds.hint": "Optional Antwort-IDs angeben. Standardmäßig werden alle noch nicht freigegebenen Noten veröffentlicht.",
+  "flows.actionInput.forms.quiz.release.formId.hint":
+    "Formular-ID des Quiz angeben, dessen Noten freigegeben werden sollen.",
+  "flows.actionInput.forms.quiz.release.responseIds.hint":
+    "Optional Antwort-IDs angeben. Standardmäßig werden alle noch nicht freigegebenen Noten veröffentlicht.",
   "flows.actionInput.forms.response.delete.id.hint": "ID der zu löschenden Antwort.",
   "flows.actionInput.forms.response.get.id.hint": "Antwort-ID aus der Antwortliste oder „Meine Antworten“ übernehmen.",
-  "flows.actionInput.forms.response.list.formId.hint": "ID des Formulars angeben, dessen Antworten aufgelistet werden sollen.",
+  "flows.actionInput.forms.response.list.formId.hint":
+    "ID des Formulars angeben, dessen Antworten aufgelistet werden sollen.",
   "flows.actionInput.forms.response.list.limit.hint": "Standardmäßig 100 Einträge pro Seite.",
   "flows.actionInput.forms.response.list.offset.hint": "Der Seitenversatz beträgt standardmäßig 0.",
   "flows.actionInput.forms.response.mine.formId.hint": "Formular-ID angeben, um die eigenen Antworten anzuzeigen.",
-  "flows.actionInput.forms.response.submit.answers.hint": "Antworten nach ID der im aktuellen Zweig sichtbaren und erreichbaren Fragen eingeben.",
+  "flows.actionInput.forms.response.submit.answers.hint":
+    "Antworten nach ID der im aktuellen Zweig sichtbaren und erreichbaren Fragen eingeben.",
   "flows.actionInput.forms.response.submit.formId.hint": "ID des veröffentlichten Formulars für die Antworten angeben.",
-  "flows.actionInput.forms.response.submit.respondentInputEmail.hint": "Bei eigener Eingabe der Identität kann eine E-Mail-Adresse angegeben werden.",
-  "flows.actionInput.forms.response.summary.formId.hint": "ID des Formulars, dessen Antworten analysiert werden sollen.",
-  "flows.actionInput.forms.response.update.answers.hint": "Neue geprüfte Antworten nach ID der erreichbaren Fragen eingeben.",
+  "flows.actionInput.forms.response.submit.respondentInputEmail.hint":
+    "Bei eigener Eingabe der Identität kann eine E-Mail-Adresse angegeben werden.",
+  "flows.actionInput.forms.response.summary.formId.hint":
+    "ID des Formulars, dessen Antworten analysiert werden sollen.",
+  "flows.actionInput.forms.response.update.answers.hint":
+    "Neue geprüfte Antworten nach ID der erreichbaren Fragen eingeben.",
   "flows.actionInput.forms.response.update.id.hint": "ID der zu aktualisierenden Antwort eingeben.",
-  "flows.actionInput.forms.response.update.respondentInputEmail.hint": "Die manuell eingegebene E-Mail-Adresse lässt sich aktualisieren.",
+  "flows.actionInput.forms.response.update.respondentInputEmail.hint":
+    "Die manuell eingegebene E-Mail-Adresse lässt sich aktualisieren.",
   "flows.actionInput.forms.sheet.link.id.hint": "ID des mit einer Tabelle zu verknüpfenden Formulars.",
   "flows.actionInput.forms.sheet.link.name.hint": "Optional einen Titel für die neue verknüpfte Tabelle angeben.",
-  "flows.actionInput.forms.sheet.link.sheetFileId.hint": "Optional die Datei-ID einer vorhandenen Tabelle angeben. Standardmäßig wird im Ordner des Formulars eine neue Tabelle erstellt.",
-  "flows.actionInput.identity.account.avatar.set.dataBase64.hint": "Bilddaten in Base64 eingeben, nach dem Dekodieren höchstens 2 MiB.",
-  "flows.actionInput.identity.account.avatar.set.mediaType.hint": "PNG, JPEG, GIF und WebP werden unterstützt. SVG ist nicht zulässig.",
-  "flows.actionInput.identity.account.avatar.set.portraitId.hint": "Für ein integriertes Profilbild nur dessen ID angeben.",
+  "flows.actionInput.forms.sheet.link.sheetFileId.hint":
+    "Optional die Datei-ID einer vorhandenen Tabelle angeben. Standardmäßig wird im Ordner des Formulars eine neue Tabelle erstellt.",
+  "flows.actionInput.identity.account.avatar.set.dataBase64.hint":
+    "Bilddaten in Base64 eingeben, nach dem Dekodieren höchstens 2 MiB.",
+  "flows.actionInput.identity.account.avatar.set.mediaType.hint":
+    "PNG, JPEG, GIF und WebP werden unterstützt. SVG ist nicht zulässig.",
+  "flows.actionInput.identity.account.avatar.set.portraitId.hint":
+    "Für ein integriertes Profilbild nur dessen ID angeben.",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.1": "Profilbild 1",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.10": "Profilbild 10",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.101": "Profilbild 101",
@@ -1907,83 +2792,136 @@ export default {
   "flows.actionInput.identity.account.avatar.set.portraitId.option.94": "Profilbild 94",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.95": "Profilbild 95",
   "flows.actionInput.identity.account.avatar.set.portraitId.option.97": "Profilbild 97",
-  "flows.actionInput.identity.account.profile.update.bio.hint": "Kurzprofil oder Signatur eingeben. Eine leere Zeichenfolge löscht den Eintrag.",
+  "flows.actionInput.identity.account.profile.update.bio.hint":
+    "Kurzprofil oder Signatur eingeben. Eine leere Zeichenfolge löscht den Eintrag.",
   "flows.actionInput.identity.account.profile.update.name.hint": "Neuen Anzeigenamen eingeben.",
   "flows.actionInput.identity.activity.list.agent.hint": "Agenten- oder App-ID aus der Agentenliste übernehmen.",
-  "flows.actionInput.identity.activity.list.before.hint": "Den von der vorigen Seite zurückgegebenen Cursor next verwenden.",
-  "flows.actionInput.identity.activity.list.delegation.hint": "Aktivität nach ID der Ernennung oder Delegierung anzeigen.",
+  "flows.actionInput.identity.activity.list.before.hint":
+    "Den von der vorigen Seite zurückgegebenen Cursor next verwenden.",
+  "flows.actionInput.identity.activity.list.delegation.hint":
+    "Aktivität nach ID der Ernennung oder Delegierung anzeigen.",
   "flows.actionInput.identity.activity.list.limit.hint": "Standardmäßig werden 20 Aufgaben zurückgegeben.",
-  "flows.actionInput.identity.activity.list.placeId.hint": "Anruf- oder Unterhaltungs-ID angeben, um die Aktivität des beauftragten Agenten zu sehen.",
-  "flows.actionInput.identity.activity.list.placeType.hint": "Mit placeId nach Besprechung (rtc.call) oder Chatbereich (chat.conversation) mit beauftragtem Agenten filtern.",
+  "flows.actionInput.identity.activity.list.placeId.hint":
+    "Anruf- oder Unterhaltungs-ID angeben, um die Aktivität des beauftragten Agenten zu sehen.",
+  "flows.actionInput.identity.activity.list.placeType.hint":
+    "Mit placeId nach Besprechung (rtc.call) oder Chatbereich (chat.conversation) mit beauftragtem Agenten filtern.",
   "flows.actionInput.identity.activity.list.task.hint": "Aufgaben-ID angeben, um alle Schritte anzuzeigen.",
-  "flows.actionInput.identity.onboarding.step.complete.step.hint": "Schritt der persönlichen Einführung auswählen, der als abgeschlossen markiert werden soll.",
-  "flows.actionInput.identity.platform.agent.run.deliveryId.hint": "Signierte Zustellungs-ID dieser Installation angeben. Weitere Versuche nutzen dieselbe Aufgabe und den ursprünglichen Antwortverlauf.",
-  "flows.actionInput.identity.platform.agent.run.installationId.hint": "Lokale Installations-ID aus dem Betreff des Erwähnungsereignisses angeben.",
+  "flows.actionInput.identity.onboarding.step.complete.step.hint":
+    "Schritt der persönlichen Einführung auswählen, der als abgeschlossen markiert werden soll.",
+  "flows.actionInput.identity.platform.agent.run.deliveryId.hint":
+    "Signierte Zustellungs-ID dieser Installation angeben. Weitere Versuche nutzen dieselbe Aufgabe und den ursprünglichen Antwortverlauf.",
+  "flows.actionInput.identity.platform.agent.run.installationId.hint":
+    "Lokale Installations-ID aus dem Betreff des Erwähnungsereignisses angeben.",
   "flows.actionInput.identity.platform.mentionsource.match.event.label": "ID des Erwähnungsereignisses",
-  "flows.actionInput.knowledge.answer.asOf.hint": "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um damals gültige Textstellen und Fakten zu finden.",
-  "flows.actionInput.knowledge.answer.entity.hint": "Ergebnisse per Entitäts-ID auf die zugehörige Ressource und ihre Belegquellen beschränken.",
-  "flows.actionInput.knowledge.answer.entityType.hint": "Nur Textstellen des angegebenen sichtbaren Ontologietyps suchen.",
-  "flows.actionInput.knowledge.answer.expandEntities.hint": "Direkt verknüpfte sichtbare Hinweise auf der ersten Seite ergänzen. Standardmäßig deaktiviert.",
-  "flows.actionInput.knowledge.answer.knownAt.hint": "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um die dem Arbeitsbereich damals bekannten Textstellen und Fakten zu finden.",
+  "flows.actionInput.knowledge.answer.asOf.hint":
+    "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um damals gültige Textstellen und Fakten zu finden.",
+  "flows.actionInput.knowledge.answer.entity.hint":
+    "Ergebnisse per Entitäts-ID auf die zugehörige Ressource und ihre Belegquellen beschränken.",
+  "flows.actionInput.knowledge.answer.entityType.hint":
+    "Nur Textstellen des angegebenen sichtbaren Ontologietyps suchen.",
+  "flows.actionInput.knowledge.answer.expandEntities.hint":
+    "Direkt verknüpfte sichtbare Hinweise auf der ersten Seite ergänzen. Standardmäßig deaktiviert.",
+  "flows.actionInput.knowledge.answer.knownAt.hint":
+    "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um die dem Arbeitsbereich damals bekannten Textstellen und Fakten zu finden.",
   "flows.actionInput.knowledge.answer.limit.hint": "Höchstzahl der Textabschnitte für das Modell, standardmäßig 8.",
   "flows.actionInput.knowledge.answer.person.hint": "Von der Quelle bestätigte Benutzer-ID oder E-Mail-Adresse.",
-  "flows.actionInput.knowledge.entity.get.asOf.hint": "Gültigkeitszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.entity.get.id.hint": "Nur die Entitäts-ID oder den Typ mit Ressource oder Prinzipal angeben.",
-  "flows.actionInput.knowledge.entity.get.knownAt.hint": "Erfassungszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.entity.get.principal.hint": "ID des Mitglieds, der Gruppe oder des Agenten dieser Entität.",
+  "flows.actionInput.knowledge.entity.get.asOf.hint":
+    "Gültigkeitszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.entity.get.id.hint":
+    "Nur die Entitäts-ID oder den Typ mit Ressource oder Prinzipal angeben.",
+  "flows.actionInput.knowledge.entity.get.knownAt.hint":
+    "Erfassungszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.entity.get.principal.hint":
+    "ID des Mitglieds, der Gruppe oder des Agenten dieser Entität.",
   "flows.actionInput.knowledge.entity.get.resource.hint": "Ressource dieser Entität, etwa eine Datei oder Nachricht.",
-  "flows.actionInput.knowledge.entity.get.type.hint": "Bei der Suche nach Ressource oder Prinzipal ist der Entitätstyp der Ontologie erforderlich.",
-  "flows.actionInput.knowledge.entity.related.asOf.hint": "Gültigkeitszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.entity.related.id.hint": "Nur die Entitäts-ID oder den Typ mit Ressource oder Prinzipal angeben.",
-  "flows.actionInput.knowledge.entity.related.knownAt.hint": "Erfassungszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.entity.related.principal.hint": "ID des Mitglieds, der Gruppe oder des Agenten dieser Entität.",
-  "flows.actionInput.knowledge.entity.related.relations.hint": "Nur Beziehungen der angegebenen Ontologietypen auflisten.",
-  "flows.actionInput.knowledge.entity.related.resource.hint": "Ressource dieser Entität, etwa eine Datei oder Nachricht.",
-  "flows.actionInput.knowledge.entity.related.type.hint": "Bei der Suche nach Ressource oder Prinzipal ist der Entitätstyp der Ontologie erforderlich.",
-  "flows.actionInput.knowledge.entity.search.asOf.hint": "Gültigkeitszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.entity.search.knownAt.hint": "Erfassungszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.fact.history.factId.hint": "Versions-ID eines Fakts angeben, um seinen Verlauf abzurufen.",
+  "flows.actionInput.knowledge.entity.get.type.hint":
+    "Bei der Suche nach Ressource oder Prinzipal ist der Entitätstyp der Ontologie erforderlich.",
+  "flows.actionInput.knowledge.entity.related.asOf.hint":
+    "Gültigkeitszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.entity.related.id.hint":
+    "Nur die Entitäts-ID oder den Typ mit Ressource oder Prinzipal angeben.",
+  "flows.actionInput.knowledge.entity.related.knownAt.hint":
+    "Erfassungszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.entity.related.principal.hint":
+    "ID des Mitglieds, der Gruppe oder des Agenten dieser Entität.",
+  "flows.actionInput.knowledge.entity.related.relations.hint":
+    "Nur Beziehungen der angegebenen Ontologietypen auflisten.",
+  "flows.actionInput.knowledge.entity.related.resource.hint":
+    "Ressource dieser Entität, etwa eine Datei oder Nachricht.",
+  "flows.actionInput.knowledge.entity.related.type.hint":
+    "Bei der Suche nach Ressource oder Prinzipal ist der Entitätstyp der Ontologie erforderlich.",
+  "flows.actionInput.knowledge.entity.search.asOf.hint":
+    "Gültigkeitszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.entity.search.knownAt.hint":
+    "Erfassungszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.fact.history.factId.hint":
+    "Versions-ID eines Fakts angeben, um seinen Verlauf abzurufen.",
   "flows.actionInput.knowledge.fact.history.factKey.hint": "Kanonischen Schlüssel des Fakts eingeben.",
   "flows.actionInput.knowledge.fact.history.predicate.hint": "Prädikat zur Subjekt-ID.",
   "flows.actionInput.knowledge.fact.history.subjectId.hint": "ID der zum Prädikat gehörenden Subjektentität.",
   "flows.actionInput.knowledge.fact.record.confidence.hint": "Konfidenz der Extraktion von 0 bis 1.",
   "flows.actionInput.knowledge.fact.record.extracted.hint": "Ob ein Modell den Fakt extrahiert hat.",
   "flows.actionInput.knowledge.fact.record.factKey.hint": "Standardmäßig Subjekttyp, Subjekt-ID und Prädikat.",
-  "flows.actionInput.knowledge.fact.record.mode.hint": "Konflikte prüfen, gültigen Fakt ersetzen, Eintrag korrigieren oder Fakt zurückziehen.",
+  "flows.actionInput.knowledge.fact.record.mode.hint":
+    "Konflikte prüfen, gültigen Fakt ersetzen, Eintrag korrigieren oder Fakt zurückziehen.",
   "flows.actionInput.knowledge.fact.record.mode.option.assert": "Aussage erfassen und Konflikte prüfen",
   "flows.actionInput.knowledge.fact.record.mode.option.correct": "Eintrag korrigieren",
   "flows.actionInput.knowledge.fact.record.mode.option.retract": "Fakt zurückziehen",
   "flows.actionInput.knowledge.fact.record.mode.option.supersede_valid": "Gültigen Fakt ersetzen",
-  "flows.actionInput.knowledge.fact.record.predicate.hint": "Prädikat für Attribut oder Beziehung des Subjekts eingeben.",
-  "flows.actionInput.knowledge.fact.record.principalId.hint": "Für eine Löschung auf Anfrage kann eine Nutzer-ID verknüpft werden.",
+  "flows.actionInput.knowledge.fact.record.predicate.hint":
+    "Prädikat für Attribut oder Beziehung des Subjekts eingeben.",
+  "flows.actionInput.knowledge.fact.record.principalId.hint":
+    "Für eine Löschung auf Anfrage kann eine Nutzer-ID verknüpft werden.",
   "flows.actionInput.knowledge.fact.record.quote.hint": "Ein wörtliches Zitat aus der Quelle ist möglich.",
-  "flows.actionInput.knowledge.fact.record.source.hint": "Als Nachweis eine derzeit lesbare Ressource im Arbeitsbereich angeben.",
-  "flows.actionInput.knowledge.fact.record.sourceModule.hint": "Optional das Modul angeben, das die Quellressource deklariert.",
+  "flows.actionInput.knowledge.fact.record.source.hint":
+    "Als Nachweis eine derzeit lesbare Ressource im Arbeitsbereich angeben.",
+  "flows.actionInput.knowledge.fact.record.sourceModule.hint":
+    "Optional das Modul angeben, das die Quellressource deklariert.",
   "flows.actionInput.knowledge.fact.record.sourceTime.hint": "Optional als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint": "Bei Korrekturen kann die ID der zu ersetzenden Faktversion angegeben werden.",
-  "flows.actionInput.knowledge.fact.record.text.hint": "Ohne Gültigkeitsbeginn kann eine Quellpassage mit eindeutiger Zeitangabe angegeben werden.",
-  "flows.actionInput.knowledge.fact.record.validFrom.hint": "Gültigkeitsbeginn, bei leerem Feld aus Text oder Quellzeit abgeleitet.",
-  "flows.actionInput.knowledge.fact.record.validTo.hint": "Gültigkeitsende, nicht eingeschlossen. Für unbefristete Gültigkeit null eingeben.",
+  "flows.actionInput.knowledge.fact.record.supersedesFactId.hint":
+    "Bei Korrekturen kann die ID der zu ersetzenden Faktversion angegeben werden.",
+  "flows.actionInput.knowledge.fact.record.text.hint":
+    "Ohne Gültigkeitsbeginn kann eine Quellpassage mit eindeutiger Zeitangabe angegeben werden.",
+  "flows.actionInput.knowledge.fact.record.validFrom.hint":
+    "Gültigkeitsbeginn, bei leerem Feld aus Text oder Quellzeit abgeleitet.",
+  "flows.actionInput.knowledge.fact.record.validTo.hint":
+    "Gültigkeitsende, nicht eingeschlossen. Für unbefristete Gültigkeit null eingeben.",
   "flows.actionInput.knowledge.fact.record.value.hint": "Den Wert des Fakts gut lesbar eingeben.",
   "flows.actionInput.knowledge.fact.record.valueJson.hint": "Optional einen strukturierten JSON-Wert eingeben.",
-  "flows.actionInput.knowledge.facts.list.asOf.hint": "Gültigkeitszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.facts.list.knownAt.hint": "Erfassungszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.facts.list.asOf.hint":
+    "Gültigkeitszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.facts.list.knownAt.hint":
+    "Erfassungszeitpunkt als ISO 8601 oder Unix-Zeit in Millisekunden.",
   "flows.actionInput.knowledge.graph.context.starter.label": "ID des auslösenden Ereignisses",
-  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint": "Gültigkeitszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.ontology.apply.example.id.hint": "Nur die Entitäts-ID oder den Typ mit Ressource oder Prinzipal angeben.",
-  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint": "Erfassungszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
-  "flows.actionInput.knowledge.ontology.apply.example.principal.hint": "ID des Mitglieds, der Gruppe oder des Agenten dieser Entität.",
-  "flows.actionInput.knowledge.ontology.apply.example.resource.hint": "Ressource dieser Entität, etwa eine Datei oder Nachricht.",
-  "flows.actionInput.knowledge.ontology.apply.example.type.hint": "Bei der Suche nach Ressource oder Prinzipal ist der Entitätstyp der Ontologie erforderlich.",
-  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint": "Die aktuelle Ansicht enthält standardmäßig unveröffentlichte Zuordnungsentwürfe der Organisation.",
-  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint": "Bei aktivierten Vorschlägen erscheinen wiederkehrende Themen standardmäßig als Knotenentwürfe.",
+  "flows.actionInput.knowledge.ontology.apply.example.asOf.hint":
+    "Gültigkeitszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.ontology.apply.example.id.hint":
+    "Nur die Entitäts-ID oder den Typ mit Ressource oder Prinzipal angeben.",
+  "flows.actionInput.knowledge.ontology.apply.example.knownAt.hint":
+    "Erfassungszeitpunkt im bitemporalen Graphen als ISO 8601 oder Unix-Zeit in Millisekunden.",
+  "flows.actionInput.knowledge.ontology.apply.example.principal.hint":
+    "ID des Mitglieds, der Gruppe oder des Agenten dieser Entität.",
+  "flows.actionInput.knowledge.ontology.apply.example.resource.hint":
+    "Ressource dieser Entität, etwa eine Datei oder Nachricht.",
+  "flows.actionInput.knowledge.ontology.apply.example.type.hint":
+    "Bei der Suche nach Ressource oder Prinzipal ist der Entitätstyp der Ontologie erforderlich.",
+  "flows.actionInput.knowledge.ontology.graph.includeDrafts.hint":
+    "Die aktuelle Ansicht enthält standardmäßig unveröffentlichte Zuordnungsentwürfe der Organisation.",
+  "flows.actionInput.knowledge.ontology.graph.includeSuggestions.hint":
+    "Bei aktivierten Vorschlägen erscheinen wiederkehrende Themen standardmäßig als Knotenentwürfe.",
   "flows.actionInput.knowledge.ontology.graph.source.hint": "Optional nach Kern, Modul-ID oder Organisation filtern.",
-  "flows.actionInput.knowledge.ontology.graph.version.hint": "Veröffentlichte Ontologieversion angeben. Standardmäßig erscheinen aktuelle Begriffe und Entwürfe.",
-  "flows.actionInput.knowledge.search.asOf.hint": "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um damals gültige Textstellen und Fakten zu finden.",
-  "flows.actionInput.knowledge.search.entity.hint": "Ergebnisse per Entitäts-ID auf die zugehörige Ressource und ihre Belegquellen beschränken.",
-  "flows.actionInput.knowledge.search.entityType.hint": "Nur Textstellen des angegebenen sichtbaren Ontologietyps suchen.",
-  "flows.actionInput.knowledge.search.expandEntities.hint": "Direkt verknüpfte sichtbare Hinweise auf der ersten Seite ergänzen. Standardmäßig deaktiviert.",
-  "flows.actionInput.knowledge.search.knownAt.hint": "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um die dem Arbeitsbereich damals bekannten Textstellen und Fakten zu finden.",
+  "flows.actionInput.knowledge.ontology.graph.version.hint":
+    "Veröffentlichte Ontologieversion angeben. Standardmäßig erscheinen aktuelle Begriffe und Entwürfe.",
+  "flows.actionInput.knowledge.search.asOf.hint":
+    "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um damals gültige Textstellen und Fakten zu finden.",
+  "flows.actionInput.knowledge.search.entity.hint":
+    "Ergebnisse per Entitäts-ID auf die zugehörige Ressource und ihre Belegquellen beschränken.",
+  "flows.actionInput.knowledge.search.entityType.hint":
+    "Nur Textstellen des angegebenen sichtbaren Ontologietyps suchen.",
+  "flows.actionInput.knowledge.search.expandEntities.hint":
+    "Direkt verknüpfte sichtbare Hinweise auf der ersten Seite ergänzen. Standardmäßig deaktiviert.",
+  "flows.actionInput.knowledge.search.knownAt.hint":
+    "Zeit nach ISO 8601 oder Zeitstempel in Millisekunden angeben, um die dem Arbeitsbereich damals bekannten Textstellen und Fakten zu finden.",
   "flows.actionInput.knowledge.search.person.hint": "Von der Quelle bestätigte Benutzer-ID oder E-Mail-Adresse.",
   "flows.actionInput.label.accentColor": "Akzentfarbe",
   "flows.actionInput.label.accept": "Einladung annehmen",
@@ -2590,7 +3528,8 @@ export default {
   "flows.actionInput.label.jobId": "ID des Importauftrags",
   "flows.actionInput.label.joinApproval": "Beitrittsgenehmigung",
   "flows.actionInput.label.joinPolicy": "Beitrittsregel",
-  "flows.actionInput.label.jpAppiNoticeConfirmed": "Informationspflicht gegenüber Beschäftigten nach dem japanischen APPI erfüllt",
+  "flows.actionInput.label.jpAppiNoticeConfirmed":
+    "Informationspflicht gegenüber Beschäftigten nach dem japanischen APPI erfüllt",
   "flows.actionInput.label.keep": "Beizubehaltender Termin",
   "flows.actionInput.label.keepVersion": "Version des beizubehaltenden Kontakts",
   "flows.actionInput.label.key": "Idempotenzschlüssel",
@@ -3329,133 +4268,211 @@ export default {
   "flows.actionInput.label.x": "X-Koordinate",
   "flows.actionInput.label.y": "Y-Koordinate",
   "flows.actionInput.label.year": "Jahr",
-  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
-  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint": "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
-  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint": "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
-  "flows.actionInput.mail.access.policy.get.enforce.hint": "Bei Aktivierung wird der Zugriff verweigert, wenn die Administration das gewählte Protokoll deaktiviert hat.",
-  "flows.actionInput.mail.access.policy.get.mailbox.hint": "Optional die Postfachadresse als Benutzernamen für die Verbindung verwenden.",
+  "flows.actionInput.localization.preferences.get.deviceTimeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.localization.preferences.reset.deviceTimeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.localization.preferences.update.changes.formatLocale.value.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.localization.preferences.update.changes.timeZone.value.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.localization.preferences.update.changes.uiLocale.value.hint":
+    "BCP 47-Sprachkennung eingeben, z. B. en-US oder zh-Hant-HK.",
+  "flows.actionInput.localization.preferences.update.deviceTimeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.localization.resolution.explain.deviceTimeZone.hint":
+    "Geben Sie eine IANA-Zeitzone ein, z. B. UTC oder Asia/Tokyo.",
+  "flows.actionInput.mail.access.policy.get.enforce.hint":
+    "Bei Aktivierung wird der Zugriff verweigert, wenn die Administration das gewählte Protokoll deaktiviert hat.",
+  "flows.actionInput.mail.access.policy.get.mailbox.hint":
+    "Optional die Postfachadresse als Benutzernamen für die Verbindung verwenden.",
   "flows.actionInput.mail.access.policy.get.protocol.hint": "Optional das Protokoll für die Zugriffsprüfung angeben.",
   "flows.actionInput.mail.account.imap.add.address.hint": "Postfachadresse eingeben.",
   "flows.actionInput.mail.account.imap.add.imap.hint": "Einstellungen des IMAP-Posteingangsservers.",
-  "flows.actionInput.mail.account.imap.add.imap.host.hint": "Einen von der Organisation zugelassenen Serverhostnamen eingeben.",
-  "flows.actionInput.mail.account.imap.add.imap.port.hint": "993 für IMAP über TLS, 465 für SMTP über TLS, 587 für SMTP mit STARTTLS.",
-  "flows.actionInput.mail.account.imap.add.imap.security.hint": "TLS oder STARTTLS wählen. Unverschlüsselt nur für Server auf dem Rechner des Arbeitsbereichs.",
+  "flows.actionInput.mail.account.imap.add.imap.host.hint":
+    "Einen von der Organisation zugelassenen Serverhostnamen eingeben.",
+  "flows.actionInput.mail.account.imap.add.imap.port.hint":
+    "993 für IMAP über TLS, 465 für SMTP über TLS, 587 für SMTP mit STARTTLS.",
+  "flows.actionInput.mail.account.imap.add.imap.security.hint":
+    "TLS oder STARTTLS wählen. Unverschlüsselt nur für Server auf dem Rechner des Arbeitsbereichs.",
   "flows.actionInput.mail.account.imap.add.name.hint": "Anzeigename im Postfachmenü.",
-  "flows.actionInput.mail.account.imap.add.password.hint": "App-Passwort eingeben. Es wird verschlüsselt gespeichert und nie zurückgegeben.",
+  "flows.actionInput.mail.account.imap.add.password.hint":
+    "App-Passwort eingeben. Es wird verschlüsselt gespeichert und nie zurückgegeben.",
   "flows.actionInput.mail.account.imap.add.smtp.hint": "Einstellungen des SMTP-Postausgangsservers.",
-  "flows.actionInput.mail.account.imap.add.smtp.host.hint": "Einen von der Organisation zugelassenen Serverhostnamen eingeben.",
-  "flows.actionInput.mail.account.imap.add.smtp.port.hint": "993 für IMAP über TLS, 465 für SMTP über TLS, 587 für SMTP mit STARTTLS.",
-  "flows.actionInput.mail.account.imap.add.smtp.security.hint": "TLS oder STARTTLS wählen. Unverschlüsselt nur für Server auf dem Rechner des Arbeitsbereichs.",
-  "flows.actionInput.mail.account.imap.add.user.hint": "Benutzername für beide Server, standardmäßig die Postfachadresse.",
+  "flows.actionInput.mail.account.imap.add.smtp.host.hint":
+    "Einen von der Organisation zugelassenen Serverhostnamen eingeben.",
+  "flows.actionInput.mail.account.imap.add.smtp.port.hint":
+    "993 für IMAP über TLS, 465 für SMTP über TLS, 587 für SMTP mit STARTTLS.",
+  "flows.actionInput.mail.account.imap.add.smtp.security.hint":
+    "TLS oder STARTTLS wählen. Unverschlüsselt nur für Server auf dem Rechner des Arbeitsbereichs.",
+  "flows.actionInput.mail.account.imap.add.user.hint":
+    "Benutzername für beide Server, standardmäßig die Postfachadresse.",
   "flows.actionInput.mail.account.remove.address.hint": "Adresse des verbundenen Postfachs.",
-  "flows.actionInput.mail.account.shared.add.address.hint": "Adresse des freigegebenen oder delegierten Postfachs eingeben.",
-  "flows.actionInput.mail.account.shared.add.mailbox.hint": "Über das eigene verbundene Microsoft 365- oder Gmail-Postfach auf das freigegebene oder delegierte Postfach zugreifen.",
+  "flows.actionInput.mail.account.shared.add.address.hint":
+    "Adresse des freigegebenen oder delegierten Postfachs eingeben.",
+  "flows.actionInput.mail.account.shared.add.mailbox.hint":
+    "Über das eigene verbundene Microsoft 365- oder Gmail-Postfach auf das freigegebene oder delegierte Postfach zugreifen.",
   "flows.actionInput.mail.account.shared.add.name.hint": "Anzeigename im Postfachmenü.",
-  "flows.actionInput.mail.account.shared.find.mailbox.hint": "Über das eigene verbundene Microsoft 365-Postfach auf freigegebene Postfächer zugreifen.",
-  "flows.actionInput.mail.ai.ask.includeCrmContext.hint": "Bei eingerichtetem CRM-Konnektor aktuelle CRM-Daten einbeziehen.",
-  "flows.actionInput.mail.ai.ask.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.ai.ask.message.hint": "Die ID der geöffneten Nachricht begrenzt Fragen auf diese Unterhaltung. Standardmäßig wird das lesbare Postfach durchsucht.",
-  "flows.actionInput.mail.ai.ask.question.hint": "Frage, die anhand der offenen Unterhaltung oder des lesbaren Postfachs beantwortet wird.",
+  "flows.actionInput.mail.account.shared.find.mailbox.hint":
+    "Über das eigene verbundene Microsoft 365-Postfach auf freigegebene Postfächer zugreifen.",
+  "flows.actionInput.mail.ai.ask.includeCrmContext.hint":
+    "Bei eingerichtetem CRM-Konnektor aktuelle CRM-Daten einbeziehen.",
+  "flows.actionInput.mail.ai.ask.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.ai.ask.message.hint":
+    "Die ID der geöffneten Nachricht begrenzt Fragen auf diese Unterhaltung. Standardmäßig wird das lesbare Postfach durchsucht.",
+  "flows.actionInput.mail.ai.ask.question.hint":
+    "Frage, die anhand der offenen Unterhaltung oder des lesbaren Postfachs beantwortet wird.",
   "flows.actionInput.mail.ai.crm.context.connectorId.hint": "Optionale CRM-Konnektor-ID.",
   "flows.actionInput.mail.ai.crm.context.domain.hint": "Optional nach Firmendomain suchen.",
   "flows.actionInput.mail.ai.crm.context.email.hint": "Optional nach E-Mail-Adresse des Kontakts suchen.",
   "flows.actionInput.mail.ai.crm.context.limit.hint": "Standardmäßig höchstens 5 Datensätze je Kategorie.",
-  "flows.actionInput.mail.ai.crm.context.mailbox.hint": "Bei Angabe einer Nachricht ist die Adresse eines lesbaren Postfachs erforderlich.",
-  "flows.actionInput.mail.ai.crm.context.message.hint": "Mit der Nachrichten-ID nach den Beteiligten der Unterhaltung im CRM suchen.",
+  "flows.actionInput.mail.ai.crm.context.mailbox.hint":
+    "Bei Angabe einer Nachricht ist die Adresse eines lesbaren Postfachs erforderlich.",
+  "flows.actionInput.mail.ai.crm.context.message.hint":
+    "Mit der Nachrichten-ID nach den Beteiligten der Unterhaltung im CRM suchen.",
   "flows.actionInput.mail.ai.crm.context.query.hint": "CRM-Suchbegriffe eingeben.",
-  "flows.actionInput.mail.ai.draft.action.hint": "Standardmäßig entwerfen, alternativ formeller oder ausführlicher schreiben, kürzen oder den Stil verbessern.",
+  "flows.actionInput.mail.ai.draft.action.hint":
+    "Standardmäßig entwerfen, alternativ formeller oder ausführlicher schreiben, kürzen oder den Stil verbessern.",
   "flows.actionInput.mail.ai.draft.action.option.draft": "Entwurf",
   "flows.actionInput.mail.ai.draft.body.hint": "Zum Überarbeiten den bestehenden Entwurf als Klartext eingeben.",
-  "flows.actionInput.mail.ai.draft.includeCrmContext.hint": "Über den CRM-Konnektor des Arbeitsbereichs Hintergrundinformationen zu Empfängern abrufen.",
-  "flows.actionInput.mail.ai.draft.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.ai.draft.includeCrmContext.hint":
+    "Über den CRM-Konnektor des Arbeitsbereichs Hintergrundinformationen zu Empfängern abrufen.",
+  "flows.actionInput.mail.ai.draft.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.ai.draft.prompt.hint": "Gewünschten Inhalt oder Änderungen beschreiben.",
-  "flows.actionInput.mail.ai.draft.recipients.hint": "Bei aktivierter CRM-Suche können Sie nach Empfängeradressen suchen.",
+  "flows.actionInput.mail.ai.draft.recipients.hint":
+    "Bei aktivierter CRM-Suche können Sie nach Empfängeradressen suchen.",
   "flows.actionInput.mail.ai.draft.recipients.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.ai.draft.subject.hint": "Optional den aktuellen Betreff als Kontext angeben.",
-  "flows.actionInput.mail.ai.draft.tone.hint": "Optional professionellen, freundlichen, knappen oder direkten Ton wählen.",
+  "flows.actionInput.mail.ai.draft.tone.hint":
+    "Optional professionellen, freundlichen, knappen oder direkten Ton wählen.",
   "flows.actionInput.mail.ai.reply.currentDraft.hint": "Optional einen Antwortentwurf zum Überarbeiten angeben.",
-  "flows.actionInput.mail.ai.reply.includeCrmContext.hint": "Bei eingerichtetem CRM-Konnektor werden standardmäßig aktuelle Daten der Gesprächsbeteiligten verwendet.",
+  "flows.actionInput.mail.ai.reply.includeCrmContext.hint":
+    "Bei eingerichtetem CRM-Konnektor werden standardmäßig aktuelle Daten der Gesprächsbeteiligten verwendet.",
   "flows.actionInput.mail.ai.reply.instructions.hint": "Optionale Vorgaben für die Antwort.",
-  "flows.actionInput.mail.ai.reply.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.ai.reply.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.ai.reply.mode.hint": "Standardmäßig 3 Schnellvorschläge. Auch Antworten entwerfen oder überarbeiten ist möglich.",
+  "flows.actionInput.mail.ai.reply.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.ai.reply.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.ai.reply.mode.hint":
+    "Standardmäßig 3 Schnellvorschläge. Auch Antworten entwerfen oder überarbeiten ist möglich.",
   "flows.actionInput.mail.ai.reply.mode.option.draft": "Entwurf",
   "flows.actionInput.mail.ai.reply.saveDraft.hint": "Antwort ohne Versand im Entwurfsordner speichern.",
   "flows.actionInput.mail.ai.reply.tone.hint": "Optional den Ton der Antwort angeben.",
-  "flows.actionInput.mail.ai.summarize.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.ai.summarize.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.ai.summarize.maxBullets.hint": "Standardmäßig bis zu 5 Stichpunkte in der Zusammenfassung.",
-  "flows.actionInput.mail.ai.summarize.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.ai.times.suggest.daysAhead.hint": "Standardmäßig freie Termine in der Arbeitszeit der nächsten 5 Tage suchen.",
-  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint": "Besprechungsdauer standardmäßig 30 Minuten oder aus der Unterhaltung abgeleitet.",
-  "flows.actionInput.mail.ai.times.suggest.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.ai.summarize.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.ai.times.suggest.daysAhead.hint":
+    "Standardmäßig freie Termine in der Arbeitszeit der nächsten 5 Tage suchen.",
+  "flows.actionInput.mail.ai.times.suggest.durationMinutes.hint":
+    "Besprechungsdauer standardmäßig 30 Minuten oder aus der Unterhaltung abgeleitet.",
+  "flows.actionInput.mail.ai.times.suggest.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.ai.times.suggest.maxSlots.hint": "Standardmäßig bis zu 3 Terminvorschläge.",
-  "flows.actionInput.mail.ai.times.suggest.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.ai.times.suggest.timeZone.hint": "IANA-Zeitzone für Termine und Arbeitszeiten, standardmäßig Ihre Zeitzone oder UTC.",
-  "flows.actionInput.mail.ai.times.suggest.title.hint": "Aus der Unterhaltung abgeleiteten Besprechungstitel bei Bedarf ersetzen.",
+  "flows.actionInput.mail.ai.times.suggest.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.ai.times.suggest.timeZone.hint":
+    "IANA-Zeitzone für Termine und Arbeitszeiten, standardmäßig Ihre Zeitzone oder UTC.",
+  "flows.actionInput.mail.ai.times.suggest.title.hint":
+    "Aus der Unterhaltung abgeleiteten Besprechungstitel bei Bedarf ersetzen.",
   "flows.actionInput.mail.alias.list.mailbox.hint": "Aliasse optional nach primärer Postfachadresse filtern.",
-  "flows.actionInput.mail.anchor.resolve.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.anchor.resolve.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.anchor.resolve.mimePart.hint": "Kennung des MIME-Teils der Nachricht, etwa text/plain oder text/html.",
+  "flows.actionInput.mail.anchor.resolve.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.anchor.resolve.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.anchor.resolve.mimePart.hint":
+    "Kennung des MIME-Teils der Nachricht, etwa text/plain oder text/html.",
   "flows.actionInput.mail.anchor.resolve.resource.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
-  "flows.actionInput.mail.anchor.resolve.revision.hint": "Optional die beim Zitieren fixierte Nachrichtenversion angeben.",
-  "flows.actionInput.mail.anchor.resolve.startOffset.hint": "UTF-16-Startposition des zitierten Absatzes im normalisierten Text des MIME-Teils.",
+  "flows.actionInput.mail.anchor.resolve.revision.hint":
+    "Optional die beim Zitieren fixierte Nachrichtenversion angeben.",
+  "flows.actionInput.mail.anchor.resolve.startOffset.hint":
+    "UTF-16-Startposition des zitierten Absatzes im normalisierten Text des MIME-Teils.",
   "flows.actionInput.mail.app.password.revoke.id.hint": "ID des zu widerrufenden App-Passworts.",
   "flows.actionInput.mail.attachment.get.attachment.hint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
-  "flows.actionInput.mail.attachment.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.attachment.get.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.attachment.get.part.hint": "Bei angehängten Nachrichten (.eml oder Outlook .msg) die Position der eingebetteten Datei aus der Vorschau angeben.",
+  "flows.actionInput.mail.attachment.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.attachment.get.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.attachment.get.part.hint":
+    "Bei angehängten Nachrichten (.eml oder Outlook .msg) die Position der eingebetteten Datei aus der Vorschau angeben.",
   "flows.actionInput.mail.attachment.get.part.label": "Position des eingebetteten Anhangs",
-  "flows.actionInput.mail.attachment.preview.attachment.hint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
-  "flows.actionInput.mail.attachment.preview.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.attachment.preview.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.attachment.preview.attachment.hint":
+    "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
+  "flows.actionInput.mail.attachment.preview.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.attachment.preview.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.bulk.send.attachments.hint": "Allen personalisierten Nachrichten dieselben Dateien anhängen.",
-  "flows.actionInput.mail.bulk.send.draft.hint": "Einen Entwurf im Absenderpostfach wählen, um Anhänge zu kopieren. Der Entwurf bleibt verfügbar.",
+  "flows.actionInput.mail.bulk.send.draft.hint":
+    "Einen Entwurf im Absenderpostfach wählen, um Anhänge zu kopieren. Der Entwurf bleibt verfügbar.",
   "flows.actionInput.mail.bulk.send.keep.hint": "Anzuhängende Entwurfsdateien per blobId wählen, standardmäßig alle.",
   "flows.actionInput.mail.bulk.send.keep.itemHint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
   "flows.actionInput.mail.bulk.send.keep.label": "Beizubehaltende Anhänge",
-  "flows.actionInput.mail.bulk.send.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.bulk.send.messages.hint": "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
-  "flows.actionInput.mail.bulk.send.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.bulk.send.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.bulk.send.messages.hint":
+    "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
+  "flows.actionInput.mail.bulk.send.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.bulk.send.messages.label": "Anzuhängende E-Mails",
   "flows.actionInput.mail.bulk.send.recipients.hint": "Empfänger und ihre jeweiligen Vorlagenfelder eingeben.",
   "flows.actionInput.mail.bulk.send.recipients.item.address.hint": "Geben Sie die E-Mail-Adresse ein.",
-  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint": "Schlüssel-Wert-Paare der Vorlage wie Name oder Firma eingeben.",
-  "flows.actionInput.mail.bulk.send.send.hint": "Optional ein Präfix der Stapel-ID angeben, um doppelte Ausführung zu vermeiden.",
-  "flows.actionInput.mail.bulk.send.subject.hint": "Die Betreffvorlage unterstützt Feldplatzhalter in doppelten geschweiften Klammern.",
-  "flows.actionInput.mail.bulk.send.text.hint": "Die Klartextvorlage für den Nachrichtentext unterstützt Feldplatzhalter in doppelten geschweiften Klammern.",
-  "flows.actionInput.mail.bulk.send.textSuffix.hint": "Nach der Personalisierung angefügter fester Text, etwa Drive-Dateinamen und Links.",
+  "flows.actionInput.mail.bulk.send.recipients.item.fields.hint":
+    "Schlüssel-Wert-Paare der Vorlage wie Name oder Firma eingeben.",
+  "flows.actionInput.mail.bulk.send.send.hint":
+    "Optional ein Präfix der Stapel-ID angeben, um doppelte Ausführung zu vermeiden.",
+  "flows.actionInput.mail.bulk.send.subject.hint":
+    "Die Betreffvorlage unterstützt Feldplatzhalter in doppelten geschweiften Klammern.",
+  "flows.actionInput.mail.bulk.send.text.hint":
+    "Die Klartextvorlage für den Nachrichtentext unterstützt Feldplatzhalter in doppelten geschweiften Klammern.",
+  "flows.actionInput.mail.bulk.send.textSuffix.hint":
+    "Nach der Personalisierung angefügter fester Text, etwa Drive-Dateinamen und Links.",
   "flows.actionInput.mail.card.check.file.hint": "Datei-ID in Drive.",
-  "flows.actionInput.mail.card.check.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.card.check.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.card.check.recipients.hint": "Umfasst alle Empfänger in An, Cc und Bcc.",
   "flows.actionInput.mail.card.check.recipients.itemHint": "Geben Sie die E-Mail-Adresse ein.",
-  "flows.actionInput.mail.delivery.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.delivery.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.delivery.get.message.hint": "ID der gesendeten Nachricht aus den Suchergebnissen.",
-  "flows.actionInput.mail.draft.discard.draft.hint": "Entwurfs-ID aus dem Speicherergebnis oder der Entwurfssuche übernehmen.",
-  "flows.actionInput.mail.draft.discard.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.draft.get.draft.hint": "Entwurfs-ID aus dem Speicherergebnis oder der Entwurfssuche übernehmen.",
-  "flows.actionInput.mail.draft.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.draft.proofread.body.hint": "Vollständigen Text zum Korrekturlesen ohne Kopfzeilen und Anhänge eingeben.",
-  "flows.actionInput.mail.draft.proofread.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.draft.save.attachments.hint": "Anhänge bis insgesamt 25 MB. Dateien im Format .eml oder Outlook .msg werden unverändert versendet.",
+  "flows.actionInput.mail.draft.discard.draft.hint":
+    "Entwurfs-ID aus dem Speicherergebnis oder der Entwurfssuche übernehmen.",
+  "flows.actionInput.mail.draft.discard.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.draft.get.draft.hint":
+    "Entwurfs-ID aus dem Speicherergebnis oder der Entwurfssuche übernehmen.",
+  "flows.actionInput.mail.draft.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.draft.proofread.body.hint":
+    "Vollständigen Text zum Korrekturlesen ohne Kopfzeilen und Anhänge eingeben.",
+  "flows.actionInput.mail.draft.proofread.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.draft.save.attachments.hint":
+    "Anhänge bis insgesamt 25 MB. Dateien im Format .eml oder Outlook .msg werden unverändert versendet.",
   "flows.actionInput.mail.draft.save.attachments.item.content.hint": "Dateiinhalt in Base64 eingeben.",
   "flows.actionInput.mail.draft.save.attachments.item.type.hint": "Medientyp eingeben.",
   "flows.actionInput.mail.draft.save.bcc.hint": "Bcc-Empfänger eingeben.",
   "flows.actionInput.mail.draft.save.bcc.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.draft.save.cc.hint": "Cc-Empfänger eingeben.",
   "flows.actionInput.mail.draft.save.cc.itemHint": "Geben Sie die E-Mail-Adresse ein.",
-  "flows.actionInput.mail.draft.save.draft.hint": "Zuletzt gespeicherten Entwurf angeben oder für einen neuen leer lassen.",
+  "flows.actionInput.mail.draft.save.draft.hint":
+    "Zuletzt gespeicherten Entwurf angeben oder für einen neuen leer lassen.",
   "flows.actionInput.mail.draft.save.groupFrom.label": "Absenderidentität der Gruppe",
-  "flows.actionInput.mail.draft.save.html.hint": "Optionaler HTML-Text. Der Server bereinigt ihn und speichert ihn mit dem Klartext als mehrteilige Nachricht.",
-  "flows.actionInput.mail.draft.save.keep.hint": "Beizubehaltende Entwurfsanhänge per blobId wählen, standardmäßig alle.",
+  "flows.actionInput.mail.draft.save.html.hint":
+    "Optionaler HTML-Text. Der Server bereinigt ihn und speichert ihn mit dem Klartext als mehrteilige Nachricht.",
+  "flows.actionInput.mail.draft.save.keep.hint":
+    "Beizubehaltende Entwurfsanhänge per blobId wählen, standardmäßig alle.",
   "flows.actionInput.mail.draft.save.keep.itemHint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
   "flows.actionInput.mail.draft.save.keep.label": "Beizubehaltende Anhänge",
-  "flows.actionInput.mail.draft.save.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.draft.save.messages.hint": "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
-  "flows.actionInput.mail.draft.save.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.draft.save.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.draft.save.messages.hint":
+    "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
+  "flows.actionInput.mail.draft.save.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.draft.save.messages.label": "Anzuhängende E-Mails",
   "flows.actionInput.mail.draft.save.reply.hint": "Bei einem neuen Antwortentwurf die ursprüngliche Nachricht angeben.",
   "flows.actionInput.mail.draft.save.subject.hint": "Aktueller Betreff.",
@@ -3463,134 +4480,194 @@ export default {
   "flows.actionInput.mail.draft.save.to.hint": "Aktuelle Empfänger.",
   "flows.actionInput.mail.draft.save.to.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.draft.save.to.label": "Empfänger",
-  "flows.actionInput.mail.draft.send.draft.hint": "Entwurfs-ID aus dem Speicherergebnis oder der Entwurfssuche übernehmen.",
+  "flows.actionInput.mail.draft.send.draft.hint":
+    "Entwurfs-ID aus dem Speicherergebnis oder der Entwurfssuche übernehmen.",
   "flows.actionInput.mail.draft.send.groupFrom.label": "Absenderidentität der Gruppe",
-  "flows.actionInput.mail.draft.send.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.draft.send.send.hint": "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
-  "flows.actionInput.mail.draft.send.undo.hint": "Beim Versand gilt eine Widerrufsfrist von standardmäßig 15 Sekunden. Gibt Frist und Aufgabe zurück. Organisationsabläufe senden sofort.",
-  "flows.actionInput.mail.draft.suggest.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.draft.send.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.draft.send.send.hint":
+    "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
+  "flows.actionInput.mail.draft.send.undo.hint":
+    "Beim Versand gilt eine Widerrufsfrist von standardmäßig 15 Sekunden. Gibt Frist und Aufgabe zurück. Organisationsabläufe senden sofort.",
+  "flows.actionInput.mail.draft.suggest.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.draft.suggest.prompt.hint": "Anweisungen für das Schreibmodell der Organisation eingeben.",
-  "flows.actionInput.mail.external.sync.mailbox.hint": "Adresse des zu synchronisierenden externen Postfachs mit bestehender Verbindung.",
-  "flows.actionInput.mail.folder.list.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.external.sync.mailbox.hint":
+    "Adresse des zu synchronisierenden externen Postfachs mit bestehender Verbindung.",
+  "flows.actionInput.mail.folder.list.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.import.personal.job.cancel.jobId.hint": "ID des abzubrechenden persönlichen E-Mail-Imports.",
   "flows.actionInput.mail.import.personal.job.get.jobId.hint": "ID des persönlichen E-Mail-Imports.",
-  "flows.actionInput.mail.import.personal.job.start.content.hint": "Rohes MBOX-Archiv oder Text einer einzelnen EML-Nachricht, höchstens 25 MB.",
-  "flows.actionInput.mail.import.personal.job.start.folderMap.hint": "Ursprüngliche Ordnernamen bei Bedarf überschreiben.",
+  "flows.actionInput.mail.import.personal.job.start.content.hint":
+    "Rohes MBOX-Archiv oder Text einer einzelnen EML-Nachricht, höchstens 25 MB.",
+  "flows.actionInput.mail.import.personal.job.start.folderMap.hint":
+    "Ursprüngliche Ordnernamen bei Bedarf überschreiben.",
   "flows.actionInput.mail.import.personal.job.start.host.hint": "Bei IMAP den Quellhost eingeben.",
-  "flows.actionInput.mail.import.personal.job.start.messages.hint": "Für den Stapelimport können Sie einzelne EML-Nachrichten auflisten.",
+  "flows.actionInput.mail.import.personal.job.start.messages.hint":
+    "Für den Stapelimport können Sie einzelne EML-Nachrichten auflisten.",
   "flows.actionInput.mail.import.personal.job.start.messages.item.content.hint": "EML-Rohtext gemäß RFC 5322 eingeben.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.filename.hint": "Optionaler ursprünglicher Dateiname.",
-  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint": "Optional Zielordner oder Label für diese Nachricht angeben.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.filename.hint":
+    "Optionaler ursprünglicher Dateiname.",
+  "flows.actionInput.mail.import.personal.job.start.messages.item.folder.hint":
+    "Optional Zielordner oder Label für diese Nachricht angeben.",
   "flows.actionInput.mail.import.personal.job.start.messages.label": "Zu importierende EML-E-Mails",
   "flows.actionInput.mail.import.personal.job.start.name.hint": "Optionaler Anzeigename für diesen Import.",
-  "flows.actionInput.mail.import.personal.job.start.password.hint": "Das IMAP-Passwort wird sofort verschlüsselt und nie zurückgegeben oder protokolliert.",
+  "flows.actionInput.mail.import.personal.job.start.password.hint":
+    "Das IMAP-Passwort wird sofort verschlüsselt und nie zurückgegeben oder protokolliert.",
   "flows.actionInput.mail.import.personal.job.start.port.hint": "IMAP-Quellport eingeben.",
-  "flows.actionInput.mail.import.personal.job.start.provider.hint": "Optional Gmail, Microsoft oder allgemeine IMAP-Voreinstellung wählen.",
+  "flows.actionInput.mail.import.personal.job.start.provider.hint":
+    "Optional Gmail, Microsoft oder allgemeine IMAP-Voreinstellung wählen.",
   "flows.actionInput.mail.import.personal.job.start.runNow.hint": "Standardmäßig sofort ausführen.",
-  "flows.actionInput.mail.import.personal.job.start.security.hint": "TLS oder STARTTLS wählen. Unverschlüsselt nur für Loopback-Adressen im Testmodus.",
+  "flows.actionInput.mail.import.personal.job.start.security.hint":
+    "TLS oder STARTTLS wählen. Unverschlüsselt nur für Loopback-Adressen im Testmodus.",
   "flows.actionInput.mail.import.personal.job.start.sourceAddress.hint": "Bei IMAP die Quell-E-Mail-Adresse eingeben.",
   "flows.actionInput.mail.import.personal.job.start.sourceKind.hint": "IMAP, MBOX oder EML wählen.",
-  "flows.actionInput.mail.import.personal.job.start.sourceUser.hint": "Standardmäßig mit der Quell-E-Mail-Adresse anmelden.",
-  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint": "Die Ihnen von der Organisation zugewiesene Postfachadresse eingeben.",
-  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint": "Nachrichten aus MBOX- oder EML-Uploads landen standardmäßig im Posteingang.",
-  "flows.actionInput.mail.import.personal.job.start.token.hint": "Das OAuth-Token für IMAP wird sofort verschlüsselt und nie zurückgegeben oder protokolliert.",
-  "flows.actionInput.mail.label.create.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.import.personal.job.start.sourceUser.hint":
+    "Standardmäßig mit der Quell-E-Mail-Adresse anmelden.",
+  "flows.actionInput.mail.import.personal.job.start.targetAddress.hint":
+    "Die Ihnen von der Organisation zugewiesene Postfachadresse eingeben.",
+  "flows.actionInput.mail.import.personal.job.start.targetFolder.hint":
+    "Nachrichten aus MBOX- oder EML-Uploads landen standardmäßig im Posteingang.",
+  "flows.actionInput.mail.import.personal.job.start.token.hint":
+    "Das OAuth-Token für IMAP wird sofort verschlüsselt und nie zurückgegeben oder protokolliert.",
+  "flows.actionInput.mail.label.create.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.label.create.name.hint": "Labelname mit 1 bis 200 Zeichen.",
   "flows.actionInput.mail.label.delete.label.hint": "Label-ID aus der Ordnerliste übernehmen.",
-  "flows.actionInput.mail.label.delete.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.label.delete.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.label.rename.label.hint": "Label-ID aus der Ordnerliste übernehmen.",
-  "flows.actionInput.mail.label.rename.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.label.rename.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.label.rename.name.hint": "Labelname mit 1 bis 200 Zeichen.",
-  "flows.actionInput.mail.mailbox.watch.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.forward.attachments.hint": "Anhänge bis insgesamt 25 MB. Dateien im Format .eml oder Outlook .msg werden unverändert versendet.",
+  "flows.actionInput.mail.mailbox.watch.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.forward.attachments.hint":
+    "Anhänge bis insgesamt 25 MB. Dateien im Format .eml oder Outlook .msg werden unverändert versendet.",
   "flows.actionInput.mail.message.forward.attachments.item.content.hint": "Dateiinhalt in Base64 eingeben.",
   "flows.actionInput.mail.message.forward.attachments.item.type.hint": "Medientyp eingeben.",
   "flows.actionInput.mail.message.forward.bcc.hint": "Bcc-Empfänger eingeben.",
   "flows.actionInput.mail.message.forward.bcc.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.message.forward.cc.hint": "Cc-Empfänger eingeben.",
   "flows.actionInput.mail.message.forward.cc.itemHint": "Geben Sie die E-Mail-Adresse ein.",
-  "flows.actionInput.mail.message.forward.draft.hint": "Die ausgewählten oder alle Anhänge des Entwurfs werden übernommen. Nach erfolgreichem Versand wird der Entwurf entfernt.",
+  "flows.actionInput.mail.message.forward.draft.hint":
+    "Die ausgewählten oder alle Anhänge des Entwurfs werden übernommen. Nach erfolgreichem Versand wird der Entwurf entfernt.",
   "flows.actionInput.mail.message.forward.groupFrom.label": "Absenderidentität der Gruppe",
-  "flows.actionInput.mail.message.forward.html.hint": "Optionaler HTML-Text. Der Server bereinigt ihn und sendet ihn mit dem Klartext als mehrteilige Nachricht.",
-  "flows.actionInput.mail.message.forward.keep.hint": "Anzuhängende Entwurfsdateien per blobId wählen, standardmäßig alle.",
+  "flows.actionInput.mail.message.forward.html.hint":
+    "Optionaler HTML-Text. Der Server bereinigt ihn und sendet ihn mit dem Klartext als mehrteilige Nachricht.",
+  "flows.actionInput.mail.message.forward.keep.hint":
+    "Anzuhängende Entwurfsdateien per blobId wählen, standardmäßig alle.",
   "flows.actionInput.mail.message.forward.keep.itemHint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
   "flows.actionInput.mail.message.forward.keep.label": "Beizubehaltende Anhänge",
-  "flows.actionInput.mail.message.forward.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.forward.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.message.forward.messages.hint": "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
-  "flows.actionInput.mail.message.forward.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.forward.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.forward.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.forward.messages.hint":
+    "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
+  "flows.actionInput.mail.message.forward.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.forward.messages.label": "Anzuhängende E-Mails",
-  "flows.actionInput.mail.message.forward.send.hint": "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
+  "flows.actionInput.mail.message.forward.send.hint":
+    "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
   "flows.actionInput.mail.message.forward.subject.hint": "Standardbetreff der Weiterleitung ersetzen.",
   "flows.actionInput.mail.message.forward.text.hint": "Nachrichtentext eingeben.",
   "flows.actionInput.mail.message.forward.to.hint": "Empfänger eingeben.",
   "flows.actionInput.mail.message.forward.to.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.message.forward.to.label": "Empfänger",
-  "flows.actionInput.mail.message.forward.undo.hint": "Beim Versand gilt eine Widerrufsfrist von standardmäßig 15 Sekunden. Gibt Frist und Aufgabe zurück. Organisationsabläufe senden sofort.",
+  "flows.actionInput.mail.message.forward.undo.hint":
+    "Beim Versand gilt eine Widerrufsfrist von standardmäßig 15 Sekunden. Gibt Frist und Aufgabe zurück. Organisationsabläufe senden sofort.",
   "flows.actionInput.mail.message.label.add.hint": "Hinzuzufügende Labels wählen.",
   "flows.actionInput.mail.message.label.add.itemHint": "Label-ID aus der Ordnerliste übernehmen.",
-  "flows.actionInput.mail.message.label.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.label.messages.hint": "Nachrichten-IDs des Postfachs eingeben. Für eine ganze Unterhaltung alle zugehörigen IDs angeben.",
-  "flows.actionInput.mail.message.label.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.label.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.label.messages.hint":
+    "Nachrichten-IDs des Postfachs eingeben. Für eine ganze Unterhaltung alle zugehörigen IDs angeben.",
+  "flows.actionInput.mail.message.label.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.label.messages.label": "Liste der E-Mail-IDs",
   "flows.actionInput.mail.message.label.remove.hint": "Zu entfernende Labels wählen.",
   "flows.actionInput.mail.message.label.remove.itemHint": "Label-ID aus der Ordnerliste übernehmen.",
-  "flows.actionInput.mail.message.mark.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.mark.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.mark.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.mark.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.mark.messages.label": "Liste der E-Mail-IDs",
   "flows.actionInput.mail.message.mark.seen.hint": "Ja markiert als gelesen, Nein als ungelesen.",
-  "flows.actionInput.mail.message.move.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.move.messages.hint": "Nachrichten-IDs des Postfachs eingeben. Für eine ganze Unterhaltung alle zugehörigen IDs angeben.",
-  "flows.actionInput.mail.message.move.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.move.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.move.messages.hint":
+    "Nachrichten-IDs des Postfachs eingeben. Für eine ganze Unterhaltung alle zugehörigen IDs angeben.",
+  "flows.actionInput.mail.message.move.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.move.messages.label": "Liste der E-Mail-IDs",
-  "flows.actionInput.mail.message.move.to.hint": "Archivieren, in den Papierkorb oder Posteingang verschieben. Letzteres stellt auch gelöschte Nachrichten wieder her.",
+  "flows.actionInput.mail.message.move.to.hint":
+    "Archivieren, in den Papierkorb oder Posteingang verschieben. Letzteres stellt auch gelöschte Nachrichten wieder her.",
   "flows.actionInput.mail.message.move.to.label": "Zielordner",
-  "flows.actionInput.mail.message.original.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.original.get.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.original.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.original.get.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.reply.all.hint": "Allen antworten, einschließlich Absender.",
-  "flows.actionInput.mail.message.reply.attachments.hint": "Anhänge bis insgesamt 25 MB. Dateien im Format .eml oder Outlook .msg werden unverändert versendet.",
+  "flows.actionInput.mail.message.reply.attachments.hint":
+    "Anhänge bis insgesamt 25 MB. Dateien im Format .eml oder Outlook .msg werden unverändert versendet.",
   "flows.actionInput.mail.message.reply.attachments.item.content.hint": "Dateiinhalt in Base64 eingeben.",
   "flows.actionInput.mail.message.reply.attachments.item.type.hint": "Medientyp eingeben.",
   "flows.actionInput.mail.message.reply.bcc.hint": "Bcc-Empfänger eingeben.",
   "flows.actionInput.mail.message.reply.bcc.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.message.reply.cc.hint": "Cc-Empfänger eingeben.",
   "flows.actionInput.mail.message.reply.cc.itemHint": "Geben Sie die E-Mail-Adresse ein.",
-  "flows.actionInput.mail.message.reply.draft.hint": "Die ausgewählten oder alle Anhänge des Entwurfs werden übernommen. Nach erfolgreichem Versand wird der Entwurf entfernt.",
+  "flows.actionInput.mail.message.reply.draft.hint":
+    "Die ausgewählten oder alle Anhänge des Entwurfs werden übernommen. Nach erfolgreichem Versand wird der Entwurf entfernt.",
   "flows.actionInput.mail.message.reply.groupFrom.label": "Absenderidentität der Gruppe",
-  "flows.actionInput.mail.message.reply.html.hint": "Optionaler HTML-Text. Der Server bereinigt ihn und sendet ihn mit dem Klartext als mehrteilige Nachricht.",
-  "flows.actionInput.mail.message.reply.ifUnanswered.hint": "Nur antworten, wenn die ursprüngliche Nachricht noch die zuletzt zugestellte der Unterhaltung ist. Prüfung vor Genehmigung und beim Senden.",
-  "flows.actionInput.mail.message.reply.keep.hint": "Anzuhängende Entwurfsdateien per blobId wählen, standardmäßig alle.",
+  "flows.actionInput.mail.message.reply.html.hint":
+    "Optionaler HTML-Text. Der Server bereinigt ihn und sendet ihn mit dem Klartext als mehrteilige Nachricht.",
+  "flows.actionInput.mail.message.reply.ifUnanswered.hint":
+    "Nur antworten, wenn die ursprüngliche Nachricht noch die zuletzt zugestellte der Unterhaltung ist. Prüfung vor Genehmigung und beim Senden.",
+  "flows.actionInput.mail.message.reply.keep.hint":
+    "Anzuhängende Entwurfsdateien per blobId wählen, standardmäßig alle.",
   "flows.actionInput.mail.message.reply.keep.itemHint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
   "flows.actionInput.mail.message.reply.keep.label": "Beizubehaltende Anhänge",
-  "flows.actionInput.mail.message.reply.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.reply.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.message.reply.messages.hint": "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
-  "flows.actionInput.mail.message.reply.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.reply.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.reply.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.reply.messages.hint":
+    "Lesbare Nachrichten aus demselben Postfach vollständig als .eml-Dateien anhängen.",
+  "flows.actionInput.mail.message.reply.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.reply.messages.label": "Anzuhängende E-Mails",
-  "flows.actionInput.mail.message.reply.send.hint": "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
+  "flows.actionInput.mail.message.reply.send.hint":
+    "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
   "flows.actionInput.mail.message.reply.subject.hint": "Standardbetreff der Antwort ersetzen.",
   "flows.actionInput.mail.message.reply.text.hint": "Nachrichtentext eingeben.",
   "flows.actionInput.mail.message.reply.to.hint": "Automatisch ermittelte Empfänger ersetzen.",
   "flows.actionInput.mail.message.reply.to.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.message.reply.to.label": "Empfänger",
-  "flows.actionInput.mail.message.reply.undo.hint": "Beim Versand gilt eine Widerrufsfrist von standardmäßig 15 Sekunden. Gibt Frist und Aufgabe zurück. Organisationsabläufe senden sofort.",
-  "flows.actionInput.mail.message.search.after.hint": "Ab diesem Zeitpunkt eingegangene Nachrichten. Unix-Zeit in Millisekunden.",
-  "flows.actionInput.mail.message.search.before.hint": "Vor diesem Zeitpunkt eingegangene Nachrichten. Unix-Zeit in Millisekunden.",
+  "flows.actionInput.mail.message.reply.undo.hint":
+    "Beim Versand gilt eine Widerrufsfrist von standardmäßig 15 Sekunden. Gibt Frist und Aufgabe zurück. Organisationsabläufe senden sofort.",
+  "flows.actionInput.mail.message.search.after.hint":
+    "Ab diesem Zeitpunkt eingegangene Nachrichten. Unix-Zeit in Millisekunden.",
+  "flows.actionInput.mail.message.search.before.hint":
+    "Vor diesem Zeitpunkt eingegangene Nachrichten. Unix-Zeit in Millisekunden.",
   "flows.actionInput.mail.message.search.body.hint": "Suchbegriffe im Nachrichtentext.",
-  "flows.actionInput.mail.message.search.folder.hint": "Standardmäßig Posteingang. „Alle Nachrichten“ schließt Papierkorb und Spam aus.",
+  "flows.actionInput.mail.message.search.folder.hint":
+    "Standardmäßig Posteingang. „Alle Nachrichten“ schließt Papierkorb und Spam aus.",
   "flows.actionInput.mail.message.search.from.hint": "Teil der Absenderadresse oder des Namens.",
   "flows.actionInput.mail.message.search.from.label": "Von",
   "flows.actionInput.mail.message.search.hasAttachment.hint": "Mit oder ohne Anhänge wählen.",
   "flows.actionInput.mail.message.search.label.hint": "Suche per Label-ID statt nach Ordner eingrenzen.",
   "flows.actionInput.mail.message.search.limit.hint": "Standardmäßig 50 Ergebnisse.",
-  "flows.actionInput.mail.message.search.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.search.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.message.search.position.hint": "Anzahl für die nächste Seite zu überspringender Einträge.",
   "flows.actionInput.mail.message.search.position.label": "Anzahl zu überspringender E-Mails",
   "flows.actionInput.mail.message.search.subject.hint": "Suchbegriffe im Betreff.",
   "flows.actionInput.mail.message.search.text.hint": "In Absender, Empfängern, Betreff oder Nachrichtentext suchen.",
   "flows.actionInput.mail.message.search.to.hint": "Teil der Empfängeradresse oder des Namens.",
   "flows.actionInput.mail.message.search.to.label": "Empfänger",
-  "flows.actionInput.mail.message.send.attachments.hint": "Insgesamt höchstens 25 MB. E-Mail-Dateien werden im Originalformat versendet.",
+  "flows.actionInput.mail.message.send.attachments.hint":
+    "Insgesamt höchstens 25 MB. E-Mail-Dateien werden im Originalformat versendet.",
   "flows.actionInput.mail.message.send.attachments.item.content.hint": "Dateiinhalt in Base64 eingeben.",
   "flows.actionInput.mail.message.send.attachments.item.type.hint": "Medientyp eingeben.",
   "flows.actionInput.mail.message.send.attachments.label": "Anhänge",
@@ -3603,16 +4680,22 @@ export default {
   "flows.actionInput.mail.message.send.draft.hint": "Entwurf dieser Nachricht mit seinen Anhängen verknüpfen.",
   "flows.actionInput.mail.message.send.draft.label": "Entwurfs-ID",
   "flows.actionInput.mail.message.send.groupFrom.label": "Absenderidentität der Gruppe",
-  "flows.actionInput.mail.message.send.html.hint": "Optionaler HTML-Text. Der Server bereinigt ihn und sendet ihn mit dem Klartext als mehrteilige Nachricht.",
-  "flows.actionInput.mail.message.send.keep.hint": "Anhänge des Entwurfs zum Senden per blobId wählen. Leer lassen, um alle anzuhängen.",
+  "flows.actionInput.mail.message.send.html.hint":
+    "Optionaler HTML-Text. Der Server bereinigt ihn und sendet ihn mit dem Klartext als mehrteilige Nachricht.",
+  "flows.actionInput.mail.message.send.keep.hint":
+    "Anhänge des Entwurfs zum Senden per blobId wählen. Leer lassen, um alle anzuhängen.",
   "flows.actionInput.mail.message.send.keep.itemHint": "blobId des Anhangs in der E-Mail-Unterhaltung eingeben.",
   "flows.actionInput.mail.message.send.keep.label": "Beizubehaltende Anhänge",
-  "flows.actionInput.mail.message.send.mailbox.hint": "Eigene Postfachadresse oder die eines zugänglichen gemeinsamen Postfachs eingeben.",
+  "flows.actionInput.mail.message.send.mailbox.hint":
+    "Eigene Postfachadresse oder die eines zugänglichen gemeinsamen Postfachs eingeben.",
   "flows.actionInput.mail.message.send.mailbox.label": "Absenderpostfach",
-  "flows.actionInput.mail.message.send.messages.hint": "Vollständige Nachrichten desselben Postfachs als .eml-Anhänge senden.",
-  "flows.actionInput.mail.message.send.messages.itemHint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.send.messages.hint":
+    "Vollständige Nachrichten desselben Postfachs als .eml-Anhänge senden.",
+  "flows.actionInput.mail.message.send.messages.itemHint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.send.messages.label": "Anzuhängende E-Mails",
-  "flows.actionInput.mail.message.send.send.hint": "Nach Zeitüberschreitung dieselbe ID verwenden, um zuerst den vorherigen Versand zu prüfen.",
+  "flows.actionInput.mail.message.send.send.hint":
+    "Nach Zeitüberschreitung dieselbe ID verwenden, um zuerst den vorherigen Versand zu prüfen.",
   "flows.actionInput.mail.message.send.send.label": "Versand-ID",
   "flows.actionInput.mail.message.send.subject.hint": "Betreff der Nachricht eingeben.",
   "flows.actionInput.mail.message.send.subject.label": "Betreff",
@@ -3621,239 +4704,393 @@ export default {
   "flows.actionInput.mail.message.send.to.hint": "E-Mail-Adressen der Hauptempfänger eingeben.",
   "flows.actionInput.mail.message.send.to.itemHint": "Geben Sie die E-Mail-Adresse ein.",
   "flows.actionInput.mail.message.send.to.label": "Empfänger",
-  "flows.actionInput.mail.message.send.undo.hint": "Persönliche Widerrufsfrist, standardmäßig 15 Sekunden. Sende-ID erforderlich. Organisationsabläufe senden sofort.",
+  "flows.actionInput.mail.message.send.undo.hint":
+    "Persönliche Widerrufsfrist, standardmäßig 15 Sekunden. Sende-ID erforderlich. Organisationsabläufe senden sofort.",
   "flows.actionInput.mail.message.send.undo.label": "Rückgängig machen des Versands erlauben",
-  "flows.actionInput.mail.message.star.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.message.star.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.message.star.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.message.star.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.message.star.starred.hint": "Ja fügt einen Stern hinzu, Nein entfernt ihn.",
-  "flows.actionInput.mail.outbox.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.outbox.get.send.hint": "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
-  "flows.actionInput.mail.outbox.retry.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.outbox.retry.send.hint": "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
-  "flows.actionInput.mail.outbox.undo.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.outbox.undo.send.hint": "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
-  "flows.actionInput.mail.remote.get.attachment.hint": "Für Bilder einer angehängten .eml- oder Outlook-.msg-Nachricht deren blobId angeben.",
-  "flows.actionInput.mail.remote.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.remote.get.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
-  "flows.actionInput.mail.sender.block.action.hint": "Standardmäßig in Spam oder wahlweise in den Papierkorb verschieben.",
-  "flows.actionInput.mail.sender.block.mailbox.hint": "Postfach angeben, um vorhandene Nachrichten dieses Absenders im Posteingang sofort zu verarbeiten.",
+  "flows.actionInput.mail.outbox.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.outbox.get.send.hint":
+    "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
+  "flows.actionInput.mail.outbox.retry.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.outbox.retry.send.hint":
+    "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
+  "flows.actionInput.mail.outbox.undo.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.outbox.undo.send.hint":
+    "Eigene oder automatisch erzeugte Sende-ID. Nach Zeitüberschreitung dieselbe ID verwenden, um doppelten Versand zu vermeiden.",
+  "flows.actionInput.mail.remote.get.attachment.hint":
+    "Für Bilder einer angehängten .eml- oder Outlook-.msg-Nachricht deren blobId angeben.",
+  "flows.actionInput.mail.remote.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.remote.get.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.sender.block.action.hint":
+    "Standardmäßig in Spam oder wahlweise in den Papierkorb verschieben.",
+  "flows.actionInput.mail.sender.block.mailbox.hint":
+    "Postfach angeben, um vorhandene Nachrichten dieses Absenders im Posteingang sofort zu verarbeiten.",
   "flows.actionInput.mail.sender.block.sender.hint": "Zu blockierende Absenderadresse oder @Domain eingeben.",
   "flows.actionInput.mail.sender.unblock.sender.hint": "Freizugebende Absenderadresse oder @Domain eingeben.",
   "flows.actionInput.mail.shared.list.memberLimit.label": "Mitglieder pro Seite",
   "flows.actionInput.mail.shared.list.memberOffset.label": "Anzahl zu überspringender Mitglieder",
-  "flows.actionInput.mail.shared.member.set.createOnly.hint": "Beim Hinzufügen zu einem gemeinsamen Postfach Rechteänderungen für bestehende Mitglieder ablehnen.",
+  "flows.actionInput.mail.shared.member.set.createOnly.hint":
+    "Beim Hinzufügen zu einem gemeinsamen Postfach Rechteänderungen für bestehende Mitglieder ablehnen.",
   "flows.actionInput.mail.shared.member.set.createOnly.label": "Nur neue Mitglieder hinzufügen",
-  "flows.actionInput.mail.shared.member.set.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.shared.member.set.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.shared.member.set.user.hint": "ID der Person in der Organisation.",
-  "flows.actionInput.mail.thread.get.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
-  "flows.actionInput.mail.thread.get.message.hint": "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
+  "flows.actionInput.mail.thread.get.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.thread.get.message.hint":
+    "Geben Sie die postfachinterne Nachrichten-ID aus den Suchergebnissen ein.",
   "flows.actionInput.mail.undo.preference.update.seconds.label": "Frist für Rückruf (Sekunden)",
   "flows.actionInput.mail.undo.preference.update.seconds.option.10": "10 Sekunden",
   "flows.actionInput.mail.undo.preference.update.seconds.option.15": "15 Sekunden",
   "flows.actionInput.mail.undo.preference.update.seconds.option.20": "20 Sekunden",
   "flows.actionInput.mail.undo.preference.update.seconds.option.30": "30 Sekunden",
   "flows.actionInput.mail.undo.preference.update.seconds.option.5": "5 Sekunden",
-  "flows.actionInput.mail.upload.prepare.mailbox.hint": "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
+  "flows.actionInput.mail.upload.prepare.mailbox.hint":
+    "Geben Sie Ihre E-Mail-Adresse oder die Adresse eines freigegebenen Postfachs ein, das Sie nutzen dürfen.",
   "flows.actionInput.mail.vacation.update.message.end.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
   "flows.actionInput.mail.vacation.update.message.start.hint": "UTC-Zeit eingeben, z. B. 2026-11-20T03:00:00.000Z.",
-  "flows.actionInput.media.image.background.remove.base.hint": "Optional die gelesene Revision angeben. Bei Abweichung entfällt der Modellaufruf. Änderungen während der Verarbeitung führen auch ohne Angabe zum Fehlschlag.",
-  "flows.actionInput.media.image.background.remove.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
-  "flows.actionInput.media.image.background.remove.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
-  "flows.actionInput.media.image.background.remove.subject.hint": "Bei unklarem Motiv angeben, was bleiben soll, etwa die rote Tasse.",
-  "flows.actionInput.media.image.create.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
-  "flows.actionInput.media.image.create.data.hint": "Bilddaten in Base64 eingeben. Große Bilder zuerst hochladen und die Datei angeben.",
-  "flows.actionInput.media.image.create.file.hint": "Entweder die Datei-ID des hochgeladenen Bildes oder die Bilddaten angeben.",
-  "flows.actionInput.media.image.create.folder.hint": "Standardmäßig Ursprungsordner oder oberste Ebene von „Meine Dateien“. null wählt die oberste Ebene.",
-  "flows.actionInput.media.image.create.name.hint": "Standardmäßig Dateiname des Uploads ohne Erweiterung oder „Unbenanntes Bild“.",
+  "flows.actionInput.media.image.background.remove.base.hint":
+    "Optional die gelesene Revision angeben. Bei Abweichung entfällt der Modellaufruf. Änderungen während der Verarbeitung führen auch ohne Angabe zum Fehlschlag.",
+  "flows.actionInput.media.image.background.remove.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.media.image.background.remove.id.hint":
+    "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
+  "flows.actionInput.media.image.background.remove.subject.hint":
+    "Bei unklarem Motiv angeben, was bleiben soll, etwa die rote Tasse.",
+  "flows.actionInput.media.image.create.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.media.image.create.data.hint":
+    "Bilddaten in Base64 eingeben. Große Bilder zuerst hochladen und die Datei angeben.",
+  "flows.actionInput.media.image.create.file.hint":
+    "Entweder die Datei-ID des hochgeladenen Bildes oder die Bilddaten angeben.",
+  "flows.actionInput.media.image.create.folder.hint":
+    "Standardmäßig Ursprungsordner oder oberste Ebene von „Meine Dateien“. null wählt die oberste Ebene.",
+  "flows.actionInput.media.image.create.name.hint":
+    "Standardmäßig Dateiname des Uploads ohne Erweiterung oder „Unbenanntes Bild“.",
   "flows.actionInput.media.image.edit.area.height.hint": "Höhe mindestens 16 Pixel.",
-  "flows.actionInput.media.image.edit.area.hint": "Bereich in Pixeln ab oben links im Ergebnis angeben. Außerhalb bleibt alles gleich. Ohne Angabe wird das ganze Bild in der vom Modell erzeugten Größe verarbeitet.",
+  "flows.actionInput.media.image.edit.area.hint":
+    "Bereich in Pixeln ab oben links im Ergebnis angeben. Außerhalb bleibt alles gleich. Ohne Angabe wird das ganze Bild in der vom Modell erzeugten Größe verarbeitet.",
   "flows.actionInput.media.image.edit.area.width.hint": "Breite mindestens 16 Pixel.",
   "flows.actionInput.media.image.edit.area.x.hint": "Abstand vom linken Rand in Pixeln.",
   "flows.actionInput.media.image.edit.area.y.hint": "Abstand vom oberen Rand in Pixeln.",
-  "flows.actionInput.media.image.edit.base.hint": "Optional die gelesene Revision angeben. Bei Abweichung entfällt der Modellaufruf. Änderungen während der Verarbeitung führen auch ohne Angabe zum Fehlschlag.",
-  "flows.actionInput.media.image.edit.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.media.image.edit.base.hint":
+    "Optional die gelesene Revision angeben. Bei Abweichung entfällt der Modellaufruf. Änderungen während der Verarbeitung führen auch ohne Angabe zum Fehlschlag.",
+  "flows.actionInput.media.image.edit.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
   "flows.actionInput.media.image.edit.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
   "flows.actionInput.media.image.edit.prompt.hint": "Änderung beschreiben, etwa einen klaren Abendhimmel erzeugen.",
-  "flows.actionInput.media.image.export.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
-  "flows.actionInput.media.image.export.folder.hint": "Standardmäßig im Bildordner speichern. Mit null auf der obersten Ebene von „Meine Dateien“ speichern.",
+  "flows.actionInput.media.image.export.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.media.image.export.folder.hint":
+    "Standardmäßig im Bildordner speichern. Mit null auf der obersten Ebene von „Meine Dateien“ speichern.",
   "flows.actionInput.media.image.export.format.hint": "Standardmäßig PNG mit erhaltener Transparenz.",
   "flows.actionInput.media.image.export.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
   "flows.actionInput.media.image.export.name.hint": "Standardmäßig Bildname mit der Dateiendung des Formats.",
   "flows.actionInput.media.image.get.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
-  "flows.actionInput.media.image.reset.base.hint": "Gelesene Revision angeben, um Änderungen bei neuerem Stand abzulehnen. Ohne Angabe wird die aktuelle Datei geändert.",
+  "flows.actionInput.media.image.reset.base.hint":
+    "Gelesene Revision angeben, um Änderungen bei neuerem Stand abzulehnen. Ohne Angabe wird die aktuelle Datei geändert.",
   "flows.actionInput.media.image.reset.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
   "flows.actionInput.media.image.text.set.area.height.hint": "Höhe mindestens 16 Pixel.",
-  "flows.actionInput.media.image.text.set.area.hint": "Bereich in Pixeln ab oben links im Ergebnis angeben. Außerhalb bleibt alles gleich. Ohne Angabe wird das ganze Bild in der vom Modell erzeugten Größe verarbeitet.",
+  "flows.actionInput.media.image.text.set.area.hint":
+    "Bereich in Pixeln ab oben links im Ergebnis angeben. Außerhalb bleibt alles gleich. Ohne Angabe wird das ganze Bild in der vom Modell erzeugten Größe verarbeitet.",
   "flows.actionInput.media.image.text.set.area.width.hint": "Breite mindestens 16 Pixel.",
   "flows.actionInput.media.image.text.set.area.x.hint": "Abstand vom linken Rand in Pixeln.",
   "flows.actionInput.media.image.text.set.area.y.hint": "Abstand vom oberen Rand in Pixeln.",
-  "flows.actionInput.media.image.text.set.base.hint": "Optional die gelesene Revision angeben. Bei Abweichung entfällt der Modellaufruf. Änderungen während der Verarbeitung führen auch ohne Angabe zum Fehlschlag.",
-  "flows.actionInput.media.image.text.set.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
-  "flows.actionInput.media.image.text.set.find.hint": "Zu ersetzenden oder zu löschenden Originaltext eingeben. Leer lassen, um Text im angegebenen Bereich hinzuzufügen.",
+  "flows.actionInput.media.image.text.set.base.hint":
+    "Optional die gelesene Revision angeben. Bei Abweichung entfällt der Modellaufruf. Änderungen während der Verarbeitung führen auch ohne Angabe zum Fehlschlag.",
+  "flows.actionInput.media.image.text.set.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.media.image.text.set.find.hint":
+    "Zu ersetzenden oder zu löschenden Originaltext eingeben. Leer lassen, um Text im angegebenen Bereich hinzuzufügen.",
   "flows.actionInput.media.image.text.set.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
-  "flows.actionInput.media.image.text.set.text.hint": "Neuen Text eingeben. Leer lassen, um Treffer oder Text im angegebenen Bereich zu löschen.",
+  "flows.actionInput.media.image.text.set.text.hint":
+    "Neuen Text eingeben. Leer lassen, um Treffer oder Text im angegebenen Bereich zu löschen.",
   "flows.actionInput.media.image.transform.angle.hint": "Drehung in Grad im Uhrzeigersinn um die Rahmenmitte.",
-  "flows.actionInput.media.image.transform.base.hint": "Gelesene Revision angeben, um Änderungen bei neuerem Stand abzulehnen. Ohne Angabe wird die aktuelle Datei geändert.",
+  "flows.actionInput.media.image.transform.base.hint":
+    "Gelesene Revision angeben, um Änderungen bei neuerem Stand abzulehnen. Ohne Angabe wird die aktuelle Datei geändert.",
   "flows.actionInput.media.image.transform.frame.cx.hint": "Abstand der Mitte vom linken Rand des gedrehten Bildes.",
   "flows.actionInput.media.image.transform.frame.cy.hint": "Abstand der Mitte vom oberen Rand des gedrehten Bildes.",
   "flows.actionInput.media.image.transform.frame.height.hint": "Ergebnishöhe in Pixeln des Originalbilds.",
-  "flows.actionInput.media.image.transform.frame.hint": "Sichtbarer Bereich nach Drehung in Originalpixeln. Seiten parallel zum Ergebnis ausrichten und alle Ecken im Bild halten.",
+  "flows.actionInput.media.image.transform.frame.hint":
+    "Sichtbarer Bereich nach Drehung in Originalpixeln. Seiten parallel zum Ergebnis ausrichten und alle Ecken im Bild halten.",
   "flows.actionInput.media.image.transform.frame.label": "Zuschneiderahmen",
   "flows.actionInput.media.image.transform.frame.width.hint": "Ergebnisbreite in Pixeln des Originalbilds.",
   "flows.actionInput.media.image.transform.id.hint": "Bilddatei-ID aus der Dateiliste oder den Suchergebnissen wählen.",
-  "flows.actionInput.media.image.transform.ratio.hint": "Breite durch Höhe, z. B. 1.7778 für 16:9. Nicht zusammen mit dem Rahmen angeben.",
-  "flows.actionInput.media.image.transform.turns.hint": "Anzahl der 90°-Drehungen des Originals gegen den Uhrzeigersinn, 0 bis 3.",
-  "flows.actionInput.meet.agenda.advance.action.hint": "Standardmäßig die Tagesordnung eröffnen, falls noch nicht begonnen, sonst zum nächsten Punkt wechseln.",
+  "flows.actionInput.media.image.transform.ratio.hint":
+    "Breite durch Höhe, z. B. 1.7778 für 16:9. Nicht zusammen mit dem Rahmen angeben.",
+  "flows.actionInput.media.image.transform.turns.hint":
+    "Anzahl der 90°-Drehungen des Originals gegen den Uhrzeigersinn, 0 bis 3.",
+  "flows.actionInput.meet.agenda.advance.action.hint":
+    "Standardmäßig die Tagesordnung eröffnen, falls noch nicht begonnen, sonst zum nächsten Punkt wechseln.",
   "flows.actionInput.meet.agenda.advance.action.option.open": "Öffnen",
-  "flows.actionInput.meet.agenda.advance.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.agenda.advance.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
   "flows.actionInput.meet.agenda.advance.itemId.hint": "Direkt zum angegebenen Tagesordnungspunkt springen.",
-  "flows.actionInput.meet.agenda.advance.meeting.hint": "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
-  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint": "Die zuständige Person hat im Meeting mündlich zugesagt und muss die Aufgabe noch selbst bestätigen.",
-  "flows.actionInput.meet.agenda.decide.announce.hint": "Lassen Sie den moderierenden Agenten den Beschluss oder die Aufgabe vorlesen und um Bestätigung bitten.",
-  "flows.actionInput.meet.agenda.decide.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.agenda.decide.clearDueDate.hint": "Entfernen Sie das bisherige Fälligkeitsdatum und lassen Sie die Frist offen.",
-  "flows.actionInput.meet.agenda.decide.clearOwner.hint": "Entfernen Sie die zuständige Person, sodass die Aufgabe wieder nicht zugewiesen ist.",
-  "flows.actionInput.meet.agenda.decide.confirmed.hint": "Die mündliche Bestätigung im Meeting wird nur protokolliert. Die persönliche Aufgabe wird nicht automatisch bestätigt.",
-  "flows.actionInput.meet.agenda.decide.dueDate.hint": "Geben Sie das Fälligkeitsdatum nur bei ausdrücklicher Vereinbarung im Format YYYY-MM-DD ein.",
-  "flows.actionInput.meet.agenda.decide.entryId.hint": "Geben Sie die ID des vorhandenen Beschlusses oder der Aufgabe ein, die Sie korrigieren oder bestätigen möchten.",
-  "flows.actionInput.meet.agenda.decide.itemId.hint": "ID des Tagesordnungspunkts. Standardmäßig der aktuelle oder letzte Punkt.",
-  "flows.actionInput.meet.agenda.decide.kind.hint": "Wählen Sie, ob Sie einen Beschluss oder eine Aufgabe erfassen oder aktualisieren.",
-  "flows.actionInput.meet.agenda.decide.meeting.hint": "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
-  "flows.actionInput.meet.agenda.decide.owner.hint": "Geben Sie die Benutzer-ID der zuständigen Person nur ein, wenn diese ausdrücklich benannt wurde.",
-  "flows.actionInput.meet.agenda.decide.text.hint": "Beim Erstellen ist der Text des Beschlusses oder der Aufgabe erforderlich.",
-  "flows.actionInput.meet.agenda.get.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.agenda.get.meeting.hint": "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
-  "flows.actionInput.meet.agenda.park.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.agenda.park.itemId.hint": "Tagesordnungspunkt beim Zurückstellen. Standardmäßig der aktuelle Punkt.",
-  "flows.actionInput.meet.agenda.park.meeting.hint": "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
-  "flows.actionInput.meet.agenda.park.raisedBy.hint": "Falls bekannt, geben Sie die Benutzer-ID der Person ein, die das Thema angesprochen hat.",
-  "flows.actionInput.meet.agenda.park.raisedByName.hint": "Falls bekannt, geben Sie den Anzeigenamen der Person ein, die das Thema angesprochen hat.",
-  "flows.actionInput.meet.agenda.park.text.hint": "Stellen Sie einen Punkt außerhalb des Themas zur späteren Diskussion zurück.",
-  "flows.actionInput.meet.agenda.update.autoAdvance.hint": "Soll der moderierende Agent nach Ablauf der Zeit automatisch zum nächsten Punkt wechseln?",
-  "flows.actionInput.meet.agenda.update.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.agenda.update.expectedRevision.hint": "Mit der zuletzt gelesenen Version können Sie auf gleichzeitige Änderungen prüfen.",
+  "flows.actionInput.meet.agenda.advance.meeting.hint":
+    "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
+  "flows.actionInput.meet.agenda.decide.acceptedInMeeting.hint":
+    "Die zuständige Person hat im Meeting mündlich zugesagt und muss die Aufgabe noch selbst bestätigen.",
+  "flows.actionInput.meet.agenda.decide.announce.hint":
+    "Lassen Sie den moderierenden Agenten den Beschluss oder die Aufgabe vorlesen und um Bestätigung bitten.",
+  "flows.actionInput.meet.agenda.decide.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.agenda.decide.clearDueDate.hint":
+    "Entfernen Sie das bisherige Fälligkeitsdatum und lassen Sie die Frist offen.",
+  "flows.actionInput.meet.agenda.decide.clearOwner.hint":
+    "Entfernen Sie die zuständige Person, sodass die Aufgabe wieder nicht zugewiesen ist.",
+  "flows.actionInput.meet.agenda.decide.confirmed.hint":
+    "Die mündliche Bestätigung im Meeting wird nur protokolliert. Die persönliche Aufgabe wird nicht automatisch bestätigt.",
+  "flows.actionInput.meet.agenda.decide.dueDate.hint":
+    "Geben Sie das Fälligkeitsdatum nur bei ausdrücklicher Vereinbarung im Format YYYY-MM-DD ein.",
+  "flows.actionInput.meet.agenda.decide.entryId.hint":
+    "Geben Sie die ID des vorhandenen Beschlusses oder der Aufgabe ein, die Sie korrigieren oder bestätigen möchten.",
+  "flows.actionInput.meet.agenda.decide.itemId.hint":
+    "ID des Tagesordnungspunkts. Standardmäßig der aktuelle oder letzte Punkt.",
+  "flows.actionInput.meet.agenda.decide.kind.hint":
+    "Wählen Sie, ob Sie einen Beschluss oder eine Aufgabe erfassen oder aktualisieren.",
+  "flows.actionInput.meet.agenda.decide.meeting.hint":
+    "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
+  "flows.actionInput.meet.agenda.decide.owner.hint":
+    "Geben Sie die Benutzer-ID der zuständigen Person nur ein, wenn diese ausdrücklich benannt wurde.",
+  "flows.actionInput.meet.agenda.decide.text.hint":
+    "Beim Erstellen ist der Text des Beschlusses oder der Aufgabe erforderlich.",
+  "flows.actionInput.meet.agenda.get.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.agenda.get.meeting.hint":
+    "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
+  "flows.actionInput.meet.agenda.park.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.agenda.park.itemId.hint":
+    "Tagesordnungspunkt beim Zurückstellen. Standardmäßig der aktuelle Punkt.",
+  "flows.actionInput.meet.agenda.park.meeting.hint":
+    "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
+  "flows.actionInput.meet.agenda.park.raisedBy.hint":
+    "Falls bekannt, geben Sie die Benutzer-ID der Person ein, die das Thema angesprochen hat.",
+  "flows.actionInput.meet.agenda.park.raisedByName.hint":
+    "Falls bekannt, geben Sie den Anzeigenamen der Person ein, die das Thema angesprochen hat.",
+  "flows.actionInput.meet.agenda.park.text.hint":
+    "Stellen Sie einen Punkt außerhalb des Themas zur späteren Diskussion zurück.",
+  "flows.actionInput.meet.agenda.update.autoAdvance.hint":
+    "Soll der moderierende Agent nach Ablauf der Zeit automatisch zum nächsten Punkt wechseln?",
+  "flows.actionInput.meet.agenda.update.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.agenda.update.expectedRevision.hint":
+    "Mit der zuletzt gelesenen Version können Sie auf gleichzeitige Änderungen prüfen.",
   "flows.actionInput.meet.agenda.update.extend.addMinutes.hint": "Anzahl der zusätzlichen Minuten.",
-  "flows.actionInput.meet.agenda.update.extend.hint": "Verlängern Sie die Zeit für den aktuellen oder angegebenen Tagesordnungspunkt.",
-  "flows.actionInput.meet.agenda.update.extend.itemId.hint": "ID des zu verlängernden Tagesordnungspunkts. Standardmäßig der aktuelle Punkt.",
-  "flows.actionInput.meet.agenda.update.fromCalendar.hint": "Sie können Ziel und Tagesordnungspunkte aus dem verknüpften Kalendertermin übernehmen.",
+  "flows.actionInput.meet.agenda.update.extend.hint":
+    "Verlängern Sie die Zeit für den aktuellen oder angegebenen Tagesordnungspunkt.",
+  "flows.actionInput.meet.agenda.update.extend.itemId.hint":
+    "ID des zu verlängernden Tagesordnungspunkts. Standardmäßig der aktuelle Punkt.",
+  "flows.actionInput.meet.agenda.update.fromCalendar.hint":
+    "Sie können Ziel und Tagesordnungspunkte aus dem verknüpften Kalendertermin übernehmen.",
   "flows.actionInput.meet.agenda.update.goal.hint": "Gesamtziel der Besprechung angeben.",
-  "flows.actionInput.meet.agenda.update.items.hint": "Geben Sie die Punkte der Reihe nach ein. Mit den bisherigen IDs bleiben zugehörige Beschlüsse und Aufgaben erhalten.",
-  "flows.actionInput.meet.agenda.update.items.item.id.hint": "Die bisherige ID behält Status und Beschlüsse bei. Bei neuen Punkten weglassen.",
-  "flows.actionInput.meet.agenda.update.items.item.materials.hint": "Sie können Drive-Dateien oder andere Ressourcen anhängen.",
-  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint": "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
+  "flows.actionInput.meet.agenda.update.items.hint":
+    "Geben Sie die Punkte der Reihe nach ein. Mit den bisherigen IDs bleiben zugehörige Beschlüsse und Aufgaben erhalten.",
+  "flows.actionInput.meet.agenda.update.items.item.id.hint":
+    "Die bisherige ID behält Status und Beschlüsse bei. Bei neuen Punkten weglassen.",
+  "flows.actionInput.meet.agenda.update.items.item.materials.hint":
+    "Sie können Drive-Dateien oder andere Ressourcen anhängen.",
+  "flows.actionInput.meet.agenda.update.items.item.materials.item.type.hint":
+    "Modulname, Punkt und Typ eingeben, z. B. drive.file.",
   "flows.actionInput.meet.agenda.update.items.item.minutes.hint": "Standardmäßig sind 10 Minuten vorgesehen.",
   "flows.actionInput.meet.agenda.update.items.item.notes.hint": "Optionale Notizen oder Teilziel.",
   "flows.actionInput.meet.agenda.update.items.item.owner.hint": "Benutzer-ID der vortragenden oder zuständigen Person.",
-  "flows.actionInput.meet.agenda.update.items.item.ownerName.hint": "Anzeigename der vortragenden oder zuständigen Person.",
+  "flows.actionInput.meet.agenda.update.items.item.ownerName.hint":
+    "Anzeigename der vortragenden oder zuständigen Person.",
   "flows.actionInput.meet.agenda.update.items.item.title.hint": "Geben Sie den Titel des Punkts ein.",
-  "flows.actionInput.meet.agenda.update.meeting.hint": "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
-  "flows.actionInput.meet.agenda.update.offTopic.hint": "Ja markiert den Beginn einer Abschweifung, Nein die Rückkehr zum Thema. So lässt sie sich zeitgesteuert zurückstellen.",
-  "flows.actionInput.meet.agent.appoint.admitRule.hint": "Legen Sie fest, wen der moderierende Agent direkt einlassen darf. Über alle anderen entscheidet der Gastgeber.",
-  "flows.actionInput.meet.agent.appoint.admitRule.invited.hint": "Eingeladene Personen dürfen standardmäßig direkt teilnehmen.",
-  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint": "Benutzer-IDs oder Anzeigenamen der Gäste mit direktem Zutritt.",
-  "flows.actionInput.meet.agent.appoint.admitRule.organization.hint": "Mitglieder der Organisation dürfen standardmäßig direkt teilnehmen.",
+  "flows.actionInput.meet.agenda.update.meeting.hint":
+    "Geben Sie die Besprechungs-ID ein, um die Tagesordnung vor oder während der Besprechung zu lesen oder zu bearbeiten.",
+  "flows.actionInput.meet.agenda.update.offTopic.hint":
+    "Ja markiert den Beginn einer Abschweifung, Nein die Rückkehr zum Thema. So lässt sie sich zeitgesteuert zurückstellen.",
+  "flows.actionInput.meet.agent.appoint.admitRule.hint":
+    "Legen Sie fest, wen der moderierende Agent direkt einlassen darf. Über alle anderen entscheidet der Gastgeber.",
+  "flows.actionInput.meet.agent.appoint.admitRule.invited.hint":
+    "Eingeladene Personen dürfen standardmäßig direkt teilnehmen.",
+  "flows.actionInput.meet.agent.appoint.admitRule.namedGuests.hint":
+    "Benutzer-IDs oder Anzeigenamen der Gäste mit direktem Zutritt.",
+  "flows.actionInput.meet.agent.appoint.admitRule.organization.hint":
+    "Mitglieder der Organisation dürfen standardmäßig direkt teilnehmen.",
   "flows.actionInput.meet.agent.appoint.attendance.hint": "Anwesenheit ab dem Beitritt des Agenten erfassen.",
-  "flows.actionInput.meet.agent.appoint.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.appoint.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.agent.appoint.hear.hint": "Dem Agenten erlauben, von Beginn der Besprechung an zuzuhören.",
-  "flows.actionInput.meet.agent.appoint.instructions.hint": "Zusätzliche Hinweise zur Moderation dieses Meetings erweitern die Rechte des Agenten nicht.",
-  "flows.actionInput.meet.agent.appoint.lists.ask.hint": "IDs der Aktionen, für die der Agent jedes Mal bei der Person nachfragen muss, die ihn beauftragt hat.",
-  "flows.actionInput.meet.agent.appoint.lists.free.hint": "IDs der Aktionen, die der Agent ohne Rückfrage ausführen darf.",
-  "flows.actionInput.meet.agent.appoint.lists.hint": "Ordnen Sie Aktionen als frei, nach Rückfrage oder verboten ein. Standard ist die ursprüngliche Zuordnung. Vorgaben der Organisation dürfen nicht gelockert werden.",
+  "flows.actionInput.meet.agent.appoint.instructions.hint":
+    "Zusätzliche Hinweise zur Moderation dieses Meetings erweitern die Rechte des Agenten nicht.",
+  "flows.actionInput.meet.agent.appoint.lists.ask.hint":
+    "IDs der Aktionen, für die der Agent jedes Mal bei der Person nachfragen muss, die ihn beauftragt hat.",
+  "flows.actionInput.meet.agent.appoint.lists.free.hint":
+    "IDs der Aktionen, die der Agent ohne Rückfrage ausführen darf.",
+  "flows.actionInput.meet.agent.appoint.lists.hint":
+    "Ordnen Sie Aktionen als frei, nach Rückfrage oder verboten ein. Standard ist die ursprüngliche Zuordnung. Vorgaben der Organisation dürfen nicht gelockert werden.",
   "flows.actionInput.meet.agent.appoint.lists.never.hint": "IDs der Aktionen, die der Agent nie ausführen darf.",
   "flows.actionInput.meet.agent.appoint.meeting.hint": "Besprechungs-ID für eine Beauftragung vor Beginn.",
-  "flows.actionInput.meet.agent.appoint.minutesShare.hint": "Mitglieder der Unterhaltung können das veröffentlichte Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
-  "flows.actionInput.meet.agent.appoint.notes.hint": "Das Live-Transkript als persönliche Mitschrift aufbewahren und im Zuhörhinweis darauf hinweisen.",
+  "flows.actionInput.meet.agent.appoint.minutesShare.hint":
+    "Mitglieder der Unterhaltung können das veröffentlichte Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
+  "flows.actionInput.meet.agent.appoint.notes.hint":
+    "Das Live-Transkript als persönliche Mitschrift aufbewahren und im Zuhörhinweis darauf hinweisen.",
   "flows.actionInput.meet.agent.appoint.notes.label": "Persönliche Besprechungsnotizen speichern",
-  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint": "Das Protokoll vor Veröffentlichung im Besprechungschat vom Gastgeber prüfen lassen.",
-  "flows.actionInput.meet.agent.appoint.role.hint": "Standardmäßig den einzigen moderierenden Agenten ernennen oder einen Agenten als Vertretung eines Gastes einsetzen.",
+  "flows.actionInput.meet.agent.appoint.reviewBeforePost.hint":
+    "Das Protokoll vor Veröffentlichung im Besprechungschat vom Gastgeber prüfen lassen.",
+  "flows.actionInput.meet.agent.appoint.role.hint":
+    "Standardmäßig den einzigen moderierenden Agenten ernennen oder einen Agenten als Vertretung eines Gastes einsetzen.",
   "flows.actionInput.meet.agent.appoint.role.option.host": "Gastgeber",
-  "flows.actionInput.meet.agent.appoint.series.hint": "Bei Serienterminen gilt für jeden Termin eine eigene Beauftragung ab Gesprächsbeginn.",
-  "flows.actionInput.meet.agent.appoint.skill.hint": "ID einer von der Organisation veröffentlichten Moderationsfähigkeit. Leer lassen für den Organisationsstandard oder die integrierte Fähigkeit.",
-  "flows.actionInput.meet.agent.appoint.update.hint": "Kurzer Bericht, den der teilnehmende Agent wortgetreu vorliest, wenn er das Wort erhält.",
-  "flows.actionInput.meet.agent.ask.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.ask.files.hint": "Zusätzliche Drive-Datei-IDs neben Meetingunterlagen und Wissensdatenbank. Die Zugriffsrechte der Zuhörer werden weiterhin geprüft.",
-  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint": "Öffentliche Fragen ohne belegbare Quelle auch als offen im Protokoll vermerken.",
-  "flows.actionInput.meet.agent.ask.private.hint": "Private Fragen sehen nur Sie. Sie werden weder vorgelesen noch in öffentliche Quellen oder ins Protokoll aufgenommen.",
+  "flows.actionInput.meet.agent.appoint.series.hint":
+    "Bei Serienterminen gilt für jeden Termin eine eigene Beauftragung ab Gesprächsbeginn.",
+  "flows.actionInput.meet.agent.appoint.skill.hint":
+    "ID einer von der Organisation veröffentlichten Moderationsfähigkeit. Leer lassen für den Organisationsstandard oder die integrierte Fähigkeit.",
+  "flows.actionInput.meet.agent.appoint.update.hint":
+    "Kurzer Bericht, den der teilnehmende Agent wortgetreu vorliest, wenn er das Wort erhält.",
+  "flows.actionInput.meet.agent.ask.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.ask.files.hint":
+    "Zusätzliche Drive-Datei-IDs neben Meetingunterlagen und Wissensdatenbank. Die Zugriffsrechte der Zuhörer werden weiterhin geprüft.",
+  "flows.actionInput.meet.agent.ask.noteIfUnknown.hint":
+    "Öffentliche Fragen ohne belegbare Quelle auch als offen im Protokoll vermerken.",
+  "flows.actionInput.meet.agent.ask.private.hint":
+    "Private Fragen sehen nur Sie. Sie werden weder vorgelesen noch in öffentliche Quellen oder ins Protokoll aufgenommen.",
   "flows.actionInput.meet.agent.ask.question.hint": "Frage an den moderierenden Agenten.",
-  "flows.actionInput.meet.agent.ask.replyIn.hint": "Öffentliche Antworten erscheinen standardmäßig im Meetingchat und in den Quellen. Alternativ die Antwort vorlesen und die Quellen aktualisieren oder nur die Quellen aktualisieren. Private Fragen bleiben privat.",
-  "flows.actionInput.meet.agent.floor.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.floor.delegation.hint": "Delegations-ID des teilnehmenden Agenten, der das Wort erhält.",
+  "flows.actionInput.meet.agent.ask.replyIn.hint":
+    "Öffentliche Antworten erscheinen standardmäßig im Meetingchat und in den Quellen. Alternativ die Antwort vorlesen und die Quellen aktualisieren oder nur die Quellen aktualisieren. Private Fragen bleiben privat.",
+  "flows.actionInput.meet.agent.floor.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.floor.delegation.hint":
+    "Delegations-ID des teilnehmenden Agenten, der das Wort erhält.",
   "flows.actionInput.meet.agent.floor.release.hint": "Dem moderierenden Agenten das Wort zurückgeben.",
   "flows.actionInput.meet.agent.floor.release.label": "Rederecht zurückgeben",
-  "flows.actionInput.meet.agent.get.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.get.meeting.hint": "Besprechungs-ID für die Beauftragung, die auf den nächsten Anruf wartet.",
-  "flows.actionInput.meet.agent.hold.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.instruct.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.agent.get.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.get.meeting.hint":
+    "Besprechungs-ID für die Beauftragung, die auf den nächsten Anruf wartet.",
+  "flows.actionInput.meet.agent.hold.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.instruct.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
   "flows.actionInput.meet.agent.instruct.instruction.hint": "Anweisung des Gastgebers an den moderierenden Agenten.",
-  "flows.actionInput.meet.agent.resume.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.stop.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.stop.delegation.hint": "Optionale ID der zu beendenden Delegation, etwa die eines teilnehmenden Agenten.",
-  "flows.actionInput.meet.agent.stop.meeting.hint": "Besprechungs-ID für die Beauftragung, die auf den nächsten Anruf wartet.",
-  "flows.actionInput.meet.agent.stop.role.hint": "Wählen Sie „Stellvertretend teilnehmen“, um den Einsatz des Agenten zu beenden, der Sie vertritt.",
+  "flows.actionInput.meet.agent.resume.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.stop.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.stop.delegation.hint":
+    "Optionale ID der zu beendenden Delegation, etwa die eines teilnehmenden Agenten.",
+  "flows.actionInput.meet.agent.stop.meeting.hint":
+    "Besprechungs-ID für die Beauftragung, die auf den nächsten Anruf wartet.",
+  "flows.actionInput.meet.agent.stop.role.hint":
+    "Wählen Sie „Stellvertretend teilnehmen“, um den Einsatz des Agenten zu beenden, der Sie vertritt.",
   "flows.actionInput.meet.agent.stop.role.option.host": "Gastgeber",
-  "flows.actionInput.meet.agent.update.admitRule.hint": "Legen Sie fest, wen der moderierende Agent direkt einlassen darf. Über alle anderen entscheidet der Gastgeber.",
-  "flows.actionInput.meet.agent.update.admitRule.invited.hint": "Eingeladene Personen dürfen standardmäßig direkt teilnehmen.",
-  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint": "Benutzer-IDs oder Anzeigenamen der Gäste mit direktem Zutritt.",
-  "flows.actionInput.meet.agent.update.admitRule.organization.hint": "Mitglieder der Organisation dürfen standardmäßig direkt teilnehmen.",
-  "flows.actionInput.meet.agent.update.attendance.hint": "Den Agenten die Anwesenheit für diesen Anruf erfassen lassen.",
-  "flows.actionInput.meet.agent.update.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.agent.update.instructions.hint": "Zusätzliche Moderationsanweisungen. Eine leere Zeichenfolge löscht sie. Sie erweitern keine Rechte.",
-  "flows.actionInput.meet.agent.update.language.hint": "Sprachtag für Wortmeldungen. Standard ist die Besprechungssprache.",
-  "flows.actionInput.meet.agent.update.lists.ask.hint": "IDs der Aktionen, für die der Agent jedes Mal bei der Person nachfragen muss, die ihn beauftragt hat.",
-  "flows.actionInput.meet.agent.update.lists.free.hint": "IDs der Aktionen, die der Agent ohne Rückfrage ausführen darf.",
+  "flows.actionInput.meet.agent.update.admitRule.hint":
+    "Legen Sie fest, wen der moderierende Agent direkt einlassen darf. Über alle anderen entscheidet der Gastgeber.",
+  "flows.actionInput.meet.agent.update.admitRule.invited.hint":
+    "Eingeladene Personen dürfen standardmäßig direkt teilnehmen.",
+  "flows.actionInput.meet.agent.update.admitRule.namedGuests.hint":
+    "Benutzer-IDs oder Anzeigenamen der Gäste mit direktem Zutritt.",
+  "flows.actionInput.meet.agent.update.admitRule.organization.hint":
+    "Mitglieder der Organisation dürfen standardmäßig direkt teilnehmen.",
+  "flows.actionInput.meet.agent.update.attendance.hint":
+    "Den Agenten die Anwesenheit für diesen Anruf erfassen lassen.",
+  "flows.actionInput.meet.agent.update.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.agent.update.instructions.hint":
+    "Zusätzliche Moderationsanweisungen. Eine leere Zeichenfolge löscht sie. Sie erweitern keine Rechte.",
+  "flows.actionInput.meet.agent.update.language.hint":
+    "Sprachtag für Wortmeldungen. Standard ist die Besprechungssprache.",
+  "flows.actionInput.meet.agent.update.lists.ask.hint":
+    "IDs der Aktionen, für die der Agent jedes Mal bei der Person nachfragen muss, die ihn beauftragt hat.",
+  "flows.actionInput.meet.agent.update.lists.free.hint":
+    "IDs der Aktionen, die der Agent ohne Rückfrage ausführen darf.",
   "flows.actionInput.meet.agent.update.lists.never.hint": "IDs der Aktionen, die der Agent nie ausführen darf.",
-  "flows.actionInput.meet.agent.update.minutesShare.hint": "Mitglieder der Unterhaltung können das veröffentlichte Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
-  "flows.actionInput.meet.agent.update.notes.hint": "Das Live-Transkript als persönliche Mitschrift aufbewahren und im Zuhörhinweis darauf hinweisen.",
+  "flows.actionInput.meet.agent.update.minutesShare.hint":
+    "Mitglieder der Unterhaltung können das veröffentlichte Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
+  "flows.actionInput.meet.agent.update.notes.hint":
+    "Das Live-Transkript als persönliche Mitschrift aufbewahren und im Zuhörhinweis darauf hinweisen.",
   "flows.actionInput.meet.agent.update.notes.label": "Persönliche Besprechungsnotizen speichern",
   "flows.actionInput.meet.agent.update.quiet.hint": "Der Agent spricht nur, wenn er namentlich angesprochen wird.",
-  "flows.actionInput.meet.agent.update.reviewBeforePost.hint": "Das Protokoll vor Veröffentlichung im Besprechungschat vom Gastgeber prüfen lassen.",
+  "flows.actionInput.meet.agent.update.reviewBeforePost.hint":
+    "Das Protokoll vor Veröffentlichung im Besprechungschat vom Gastgeber prüfen lassen.",
   "flows.actionInput.meet.agent.update.revision.hint": "Revision der Beauftragung aus meet.agent.get.",
-  "flows.actionInput.meet.agent.update.skill.hint": "ID der Moderationsfähigkeit der Organisation. Eine leere Zeichenfolge übernimmt den Organisationsstandard.",
+  "flows.actionInput.meet.agent.update.skill.hint":
+    "ID der Moderationsfähigkeit der Organisation. Eine leere Zeichenfolge übernimmt den Organisationsstandard.",
   "flows.actionInput.meet.agent.update.voice.hint": "Name einer Stimme des Sprachsynthesemodells der Organisation.",
   "flows.actionInput.meet.assistant.ask.call.hint": "ID des laufenden Anrufs.",
-  "flows.actionInput.meet.assistant.ask.files.hint": "Optionale Drive-Datei-IDs. Ihre Zugriffsrechte und die der Zuhörer werden weiterhin geprüft.",
-  "flows.actionInput.meet.assistant.ask.mode.hint": "Standardmäßig eine Frage stellen. Alternativ Zusammenfassung, Aufgaben, Fragenliste oder bisherigen Verlauf wählen.",
+  "flows.actionInput.meet.assistant.ask.files.hint":
+    "Optionale Drive-Datei-IDs. Ihre Zugriffsrechte und die der Zuhörer werden weiterhin geprüft.",
+  "flows.actionInput.meet.assistant.ask.mode.hint":
+    "Standardmäßig eine Frage stellen. Alternativ Zusammenfassung, Aufgaben, Fragenliste oder bisherigen Verlauf wählen.",
   "flows.actionInput.meet.assistant.ask.mode.option.ask": "Eine Frage stellen",
   "flows.actionInput.meet.assistant.ask.mode.option.questions": "Fragen aus der Besprechung auflisten",
-  "flows.actionInput.meet.assistant.ask.private.hint": "Antwort nur für Sie sichtbar. In Assistenzmodi standardmäßig aktiviert.",
-  "flows.actionInput.meet.assistant.ask.question.hint": "Im Fragemodus ist eine Frage zur laufenden Besprechung erforderlich.",
-  "flows.actionInput.meet.attendee.agent.availability.meeting.hint": "Optionale Besprechungs-ID, um auch die Erlaubnis des Gastgebers zu prüfen.",
-  "flows.actionInput.meet.attendee.agent.set.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.attendee.agent.set.enabled.hint": "Ja entsendet Ihren persönlichen Agenten als Vertretung. Nein storniert den Auftrag oder zieht ihn zurück.",
-  "flows.actionInput.meet.attendee.agent.set.meeting.hint": "Besprechungs-ID zum Einrichten einer Vertretung vor oder während der Besprechung.",
-  "flows.actionInput.meet.attendee.agent.set.update.hint": "Kurzer Bericht, den Ihr Agent wortgetreu vorliest, wenn er das Wort erhält.",
-  "flows.actionInput.meet.attendee.notes.get.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.attendee.notes.get.meeting.hint": "Besprechungs-ID zum Lesen der neuesten privaten Teilnahmenotizen.",
+  "flows.actionInput.meet.assistant.ask.private.hint":
+    "Antwort nur für Sie sichtbar. In Assistenzmodi standardmäßig aktiviert.",
+  "flows.actionInput.meet.assistant.ask.question.hint":
+    "Im Fragemodus ist eine Frage zur laufenden Besprechung erforderlich.",
+  "flows.actionInput.meet.attendee.agent.availability.meeting.hint":
+    "Optionale Besprechungs-ID, um auch die Erlaubnis des Gastgebers zu prüfen.",
+  "flows.actionInput.meet.attendee.agent.set.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.attendee.agent.set.enabled.hint":
+    "Ja entsendet Ihren persönlichen Agenten als Vertretung. Nein storniert den Auftrag oder zieht ihn zurück.",
+  "flows.actionInput.meet.attendee.agent.set.meeting.hint":
+    "Besprechungs-ID zum Einrichten einer Vertretung vor oder während der Besprechung.",
+  "flows.actionInput.meet.attendee.agent.set.update.hint":
+    "Kurzer Bericht, den Ihr Agent wortgetreu vorliest, wenn er das Wort erhält.",
+  "flows.actionInput.meet.attendee.notes.get.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.attendee.notes.get.meeting.hint":
+    "Besprechungs-ID zum Lesen der neuesten privaten Teilnahmenotizen.",
   "flows.actionInput.meet.attendee.notes.list.limit.hint": "Standardmäßig werden bis zu 20 Notizen zurückgegeben.",
-  "flows.actionInput.meet.breakout.assign.assignments.hint": "Benutzer-IDs je Gruppenraum. Pro Person höchstens ein Raum.",
-  "flows.actionInput.meet.breakout.assign.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.breakout.assign.includeHosts.hint": "Beim Neumischen sind Gastgeber und Co-Gastgeber standardmäßig ausgeschlossen.",
-  "flows.actionInput.meet.breakout.assign.shuffle.hint": "Zugelassene Teilnehmer zufällig auf die vorhandenen Gruppenräume neu verteilen.",
-  "flows.actionInput.meet.breakout.broadcast.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.assign.assignments.hint":
+    "Benutzer-IDs je Gruppenraum. Pro Person höchstens ein Raum.",
+  "flows.actionInput.meet.breakout.assign.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.assign.includeHosts.hint":
+    "Beim Neumischen sind Gastgeber und Co-Gastgeber standardmäßig ausgeschlossen.",
+  "flows.actionInput.meet.breakout.assign.shuffle.hint":
+    "Zugelassene Teilnehmer zufällig auf die vorhandenen Gruppenräume neu verteilen.",
+  "flows.actionInput.meet.breakout.broadcast.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.breakout.broadcast.text.hint": "Nachricht an alle Gruppenräume.",
-  "flows.actionInput.meet.breakout.close.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.breakout.close.countdownSeconds.hint": "Countdown in Sekunden vor dem Schließen. Leer oder 0 zum sofortigen Schließen.",
-  "flows.actionInput.meet.breakout.create.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.close.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.close.countdownSeconds.hint":
+    "Countdown in Sekunden vor dem Schließen. Leer oder 0 zum sofortigen Schließen.",
+  "flows.actionInput.meet.breakout.create.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.breakout.create.count.hint": "Anzahl der zu erstellenden Gruppenräume (1 bis 100).",
-  "flows.actionInput.meet.breakout.create.includeHosts.hint": "Die Zufallszuordnung schließt Gastgeber und Co-Gastgeber standardmäßig aus.",
+  "flows.actionInput.meet.breakout.create.includeHosts.hint":
+    "Die Zufallszuordnung schließt Gastgeber und Co-Gastgeber standardmäßig aus.",
   "flows.actionInput.meet.breakout.create.names.hint": "Eine Liste der Raumnamen hat Vorrang vor der Raumanzahl.",
   "flows.actionInput.meet.breakout.create.shuffle.hint": "Zugelassene Teilnehmer zufällig auf die Räume verteilen.",
-  "flows.actionInput.meet.breakout.get.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.breakout.help.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.get.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.help.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.breakout.help.message.hint": "Optionaler Hinweis zur benötigten Hilfe.",
   "flows.actionInput.meet.breakout.help.room.hint": "ID des Gruppenraums.",
-  "flows.actionInput.meet.breakout.open.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.breakout.open.countdownSeconds.hint": "Standardmäßig 30 Sekunden Countdown vor dem Schließen.",
+  "flows.actionInput.meet.breakout.open.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.breakout.open.countdownSeconds.hint":
+    "Standardmäßig 30 Sekunden Countdown vor dem Schließen.",
   "flows.actionInput.meet.breakout.open.durationSeconds.hint": "Optionale Timerdauer in Sekunden.",
-  "flows.actionInput.meet.call.answer.agent.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.call.answer.agent.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.call.answer.agent.update.hint": "Kurzer Zwischenbericht für den Agenten, der Sie vertritt.",
   "flows.actionInput.meet.call.start.users.hint": "Benutzer-IDs der anzurufenden Mitglieder.",
   "flows.actionInput.meet.external.invite.email.hint": "E-Mail-Adresse des externen Teilnehmers.",
-  "flows.actionInput.meet.external.invite.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.external.invite.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
   "flows.actionInput.meet.external.invite.name.hint": "Optionaler Anzeigename des externen Teilnehmers.",
-  "flows.actionInput.meet.external.invite.sendPasscode.hint": "Dem Gast einen persönlichen Link und Zugangscode per E-Mail senden, damit er ohne Anmeldung teilnehmen kann.",
+  "flows.actionInput.meet.external.invite.sendPasscode.hint":
+    "Dem Gast einen persönlichen Link und Zugangscode per E-Mail senden, damit er ohne Anmeldung teilnehmen kann.",
   "flows.actionInput.meet.external.invite.sendPasscode.label": "Zugangscode zur Besprechung senden",
-  "flows.actionInput.meet.external.revoke.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.external.revoke.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
   "flows.actionInput.meet.followup.check.call.hint": "Optionale ID des auszuwertenden Anrufs.",
   "flows.actionInput.meet.followup.check.meeting.hint": "Optionale ID der auszuwertenden Besprechung.",
   "flows.actionInput.meet.followup.list.call.hint": "Optional nach Anruf-ID filtern.",
@@ -3861,369 +5098,571 @@ export default {
   "flows.actionInput.meet.followup.list.state.hint": "Optional nach Status der Nachverfolgung filtern.",
   "flows.actionInput.meet.followup.list.state.option.following": "Nachverfolgung läuft",
   "flows.actionInput.meet.followup.mute.followup.hint": "ID der stummzuschaltenden oder zu beendenden Nachverfolgung.",
-  "flows.actionInput.meet.followup.mute.meeting.hint": "Besprechungs-ID, um alle eigenen Erinnerungen stummzuschalten oder als Gastgeber alle Nachverfolgungen zu beenden.",
-  "flows.actionInput.meet.guestlink.revoke.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
-  "flows.actionInput.meet.hand.next.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.host.delegate.call.hint": "ID des laufenden Anrufs zur Suche nach der Besprechung, wenn diese fehlt.",
-  "flows.actionInput.meet.host.delegate.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
-  "flows.actionInput.meet.host.delegate.role.hint": "Co-Gastgeber ernennen, Gastgeberrolle übertragen oder Co-Gastgeber zum Teilnehmer machen.",
+  "flows.actionInput.meet.followup.mute.meeting.hint":
+    "Besprechungs-ID, um alle eigenen Erinnerungen stummzuschalten oder als Gastgeber alle Nachverfolgungen zu beenden.",
+  "flows.actionInput.meet.guestlink.revoke.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.hand.next.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.host.delegate.call.hint":
+    "ID des laufenden Anrufs zur Suche nach der Besprechung, wenn diese fehlt.",
+  "flows.actionInput.meet.host.delegate.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.host.delegate.role.hint":
+    "Co-Gastgeber ernennen, Gastgeberrolle übertragen oder Co-Gastgeber zum Teilnehmer machen.",
   "flows.actionInput.meet.host.delegate.role.option.host": "Gastgeber",
   "flows.actionInput.meet.host.delegate.user.hint": "Benutzer-ID des Organisationsmitglieds.",
-  "flows.actionInput.meet.listening.set.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.listening.set.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.listening.set.on.hint": "Ja aktiviert das Zuhören, Nein deaktiviert es.",
   "flows.actionInput.meet.listening.set.on.label": "Zuhören erlauben",
   "flows.actionInput.meet.media.get.call.hint": "Anruf-ID aus rtc.call.list oder meet.session.join.",
   "flows.actionInput.meet.media.get.meeting.hint": "Besprechungs-ID oder -Code für den laufenden oder letzten Anruf.",
-  "flows.actionInput.meet.media.recording.get.includeObjects.hint": "Downloadlinks für Audio und Video beifügen. Exportberechtigung erforderlich.",
-  "flows.actionInput.meet.media.transcript.get.format.hint": "Standardmäßig strukturierte Segmente. WebVTT enthält zusätzlich Untertiteltext und erfordert Exportrechte.",
-  "flows.actionInput.meet.meeting.create.access.hint": "Offen lässt Organisationsmitglieder mit Link ein. Bei vertrauenswürdigem Zugriff kommen Mitglieder direkt hinein, bei eingeschränktem nur Eingeladene. Andere müssen anfragen.",
+  "flows.actionInput.meet.media.recording.get.includeObjects.hint":
+    "Downloadlinks für Audio und Video beifügen. Exportberechtigung erforderlich.",
+  "flows.actionInput.meet.media.transcript.get.format.hint":
+    "Standardmäßig strukturierte Segmente. WebVTT enthält zusätzlich Untertiteltext und erfordert Exportrechte.",
+  "flows.actionInput.meet.meeting.create.access.hint":
+    "Offen lässt Organisationsmitglieder mit Link ein. Bei vertrauenswürdigem Zugriff kommen Mitglieder direkt hinein, bei eingeschränktem nur Eingeladene. Andere müssen anfragen.",
   "flows.actionInput.meet.meeting.create.access.option.open": "Organisationsmitglieder können per Link beitreten",
   "flows.actionInput.meet.meeting.create.access.option.restricted": "Nur Eingeladene können direkt beitreten",
   "flows.actionInput.meet.meeting.create.access.option.trusted": "Vertrauenswürdige Mitglieder können direkt beitreten",
-  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint": "Eingeladene Organisationsmitglieder dürfen standardmäßig ihren persönlichen Agenten als Vertretung schicken.",
-  "flows.actionInput.meet.meeting.create.autoCapture.hint": "Automatische Aufzeichnung, Transkription, Notizen und Aufnahmequalität der Bildschirmfreigabe für diese Besprechung festlegen.",
-  "flows.actionInput.meet.meeting.create.autoCapture.notes.hint": "Besprechungsnotizen mit Quellenangaben aus dem Transkript erstellen.",
+  "flows.actionInput.meet.meeting.create.allowAttendingAgents.hint":
+    "Eingeladene Organisationsmitglieder dürfen standardmäßig ihren persönlichen Agenten als Vertretung schicken.",
+  "flows.actionInput.meet.meeting.create.autoCapture.hint":
+    "Automatische Aufzeichnung, Transkription, Notizen und Aufnahmequalität der Bildschirmfreigabe für diese Besprechung festlegen.",
+  "flows.actionInput.meet.meeting.create.autoCapture.notes.hint":
+    "Besprechungsnotizen mit Quellenangaben aus dem Transkript erstellen.",
   "flows.actionInput.meet.meeting.create.autoCapture.notes.label": "Besprechungsprotokoll erstellen",
-  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint": "Mit Notizen starten Tonaufnahme und Transkription beim Beitritt eines Gastgebers. Bei Videoaufzeichnung wird der Ton im selben Video gespeichert.",
+  "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.hint":
+    "Mit Notizen starten Tonaufnahme und Transkription beim Beitritt eines Gastgebers. Bei Videoaufzeichnung wird der Ton im selben Video gespeichert.",
   "flows.actionInput.meet.meeting.create.autoCapture.notesAudio.label": "Audio für das Protokoll aufnehmen",
-  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint": "Standard (720p), Hoch (1080p) oder Bildschirmfreigabe in HD wählen.",
+  "flows.actionInput.meet.meeting.create.autoCapture.quality.hint":
+    "Standard (720p), Hoch (1080p) oder Bildschirmfreigabe in HD wählen.",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.high": "Hohe Qualität (1080p)",
   "flows.actionInput.meet.meeting.create.autoCapture.quality.option.standard": "Standard (720p)",
-  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint": "Automatisch aufzeichnen, sobald ein Gastgeber mit Audio oder Video beitritt. Die Organisation muss Aufnahmen erlauben.",
-  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint": "Die fertige Aufnahme automatisch transkribieren und das Transkript in Drive speichern.",
+  "flows.actionInput.meet.meeting.create.autoCapture.recording.hint":
+    "Automatisch aufzeichnen, sobald ein Gastgeber mit Audio oder Video beitritt. Die Organisation muss Aufnahmen erlauben.",
+  "flows.actionInput.meet.meeting.create.autoCapture.transcript.hint":
+    "Die fertige Aufnahme automatisch transkribieren und das Transkript in Drive speichern.",
   "flows.actionInput.meet.meeting.create.autoCapture.transcript.label": "Aufzeichnung automatisch transkribieren",
-  "flows.actionInput.meet.meeting.create.calendarEvent.hint": "Bei installiertem Kalender wird für geplante Besprechungen standardmäßig ein Termin erstellt. Wählen Sie Nein, wenn Sie die Besprechung einem gerade erstellten Termin zuordnen.",
-  "flows.actionInput.meet.meeting.create.cohosts.hint": "IDs der Co-Gastgeber, die Personen einlassen, stummschalten oder entfernen dürfen.",
-  "flows.actionInput.meet.meeting.create.conversation.hint": "Chat-Unterhaltung zur Besprechung und optional die Startnachricht des Threads.",
+  "flows.actionInput.meet.meeting.create.calendarEvent.hint":
+    "Bei installiertem Kalender wird für geplante Besprechungen standardmäßig ein Termin erstellt. Wählen Sie Nein, wenn Sie die Besprechung einem gerade erstellten Termin zuordnen.",
+  "flows.actionInput.meet.meeting.create.cohosts.hint":
+    "IDs der Co-Gastgeber, die Personen einlassen, stummschalten oder entfernen dürfen.",
+  "flows.actionInput.meet.meeting.create.conversation.hint":
+    "Chat-Unterhaltung zur Besprechung und optional die Startnachricht des Threads.",
   "flows.actionInput.meet.meeting.create.conversation.id.hint": "ID der Chat-Unterhaltung oder des Chatbereichs.",
-  "flows.actionInput.meet.meeting.create.conversation.thread.hint": "Optionale ID der Startnachricht eines Threads in der Unterhaltung.",
+  "flows.actionInput.meet.meeting.create.conversation.thread.hint":
+    "Optionale ID der Startnachricht eines Threads in der Unterhaltung.",
   "flows.actionInput.meet.meeting.create.end.hint": "Geplantes Ende als Unix-Zeitstempel in Millisekunden.",
-  "flows.actionInput.meet.meeting.create.files.hint": "Drive-Datei-IDs als Quellen für den Agenten. Zugriffsrechte werden weiterhin einzeln geprüft.",
+  "flows.actionInput.meet.meeting.create.files.hint":
+    "Drive-Datei-IDs als Quellen für den Agenten. Zugriffsrechte werden weiterhin einzeln geprüft.",
   "flows.actionInput.meet.meeting.create.guests.hint": "Dürfen Gäste der Organisation um Teilnahme bitten?",
-  "flows.actionInput.meet.meeting.create.invitees.hint": "IDs eingeladener Mitglieder, die ohne Anfrage beitreten dürfen.",
+  "flows.actionInput.meet.meeting.create.invitees.hint":
+    "IDs eingeladener Mitglieder, die ohne Anfrage beitreten dürfen.",
   "flows.actionInput.meet.meeting.create.languages.caption.hint": "Sprachtag für Untertitel, z. B. en-US.",
-  "flows.actionInput.meet.meeting.create.languages.hint": "Untertitel- und Transkriptionssprache getrennt festlegen. Änderungen ersetzen beide Werte. Ein leeres Objekt löscht sie.",
-  "flows.actionInput.meet.meeting.create.languages.transcription.hint": "Sprachtag für das Besprechungstranskript, z. B. zh-CN.",
-  "flows.actionInput.meet.meeting.create.postMinutes.hint": "Art der Veröffentlichung des Protokolls in der verknüpften Unterhaltung.",
-  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint": "Bei neuen Besprechungen prüft standardmäßig zuerst der Gastgeber das Protokoll. Nein erlaubt die automatische Veröffentlichung.",
-  "flows.actionInput.meet.meeting.create.postMinutes.share.hint": "Mitglieder der Unterhaltung können das Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
-  "flows.actionInput.meet.meeting.create.projectCalendar.hint": "ID eines Projektkalenders eingeben, dem Sie Besprechungen hinzufügen dürfen.",
+  "flows.actionInput.meet.meeting.create.languages.hint":
+    "Untertitel- und Transkriptionssprache getrennt festlegen. Änderungen ersetzen beide Werte. Ein leeres Objekt löscht sie.",
+  "flows.actionInput.meet.meeting.create.languages.transcription.hint":
+    "Sprachtag für das Besprechungstranskript, z. B. zh-CN.",
+  "flows.actionInput.meet.meeting.create.postMinutes.hint":
+    "Art der Veröffentlichung des Protokolls in der verknüpften Unterhaltung.",
+  "flows.actionInput.meet.meeting.create.postMinutes.reviewBeforePost.hint":
+    "Bei neuen Besprechungen prüft standardmäßig zuerst der Gastgeber das Protokoll. Nein erlaubt die automatische Veröffentlichung.",
+  "flows.actionInput.meet.meeting.create.postMinutes.share.hint":
+    "Mitglieder der Unterhaltung können das Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
+  "flows.actionInput.meet.meeting.create.projectCalendar.hint":
+    "ID eines Projektkalenders eingeben, dem Sie Besprechungen hinzufügen dürfen.",
   "flows.actionInput.meet.meeting.create.projectCalendar.label": "Projektkalender",
-  "flows.actionInput.meet.meeting.create.recurrence.hint": "iCalendar-Wiederholungsregel, z. B. FREQ=WEEKLY;BYDAY=MO. Jeder Termin ist ein eigener Anruf.",
-  "flows.actionInput.meet.meeting.create.start.hint": "Termin als Unix-Zeitstempel in Millisekunden. Für Sofortbesprechungen leer lassen.",
-  "flows.actionInput.meet.meeting.create.timeZone.hint": "IANA-Zeitzone, z. B. Europe/Paris. Standard ist die Zeitzone des Organisators.",
+  "flows.actionInput.meet.meeting.create.recurrence.hint":
+    "iCalendar-Wiederholungsregel, z. B. FREQ=WEEKLY;BYDAY=MO. Jeder Termin ist ein eigener Anruf.",
+  "flows.actionInput.meet.meeting.create.start.hint":
+    "Termin als Unix-Zeitstempel in Millisekunden. Für Sofortbesprechungen leer lassen.",
+  "flows.actionInput.meet.meeting.create.timeZone.hint":
+    "IANA-Zeitzone, z. B. Europe/Paris. Standard ist die Zeitzone des Organisators.",
   "flows.actionInput.meet.meeting.create.title.hint": "Thema der Besprechung.",
-  "flows.actionInput.meet.meeting.get.code.hint": "Besprechungscode wie abc-defg-hij oder Link, der mit diesem Code endet.",
-  "flows.actionInput.meet.meeting.get.lobby.hint": "Vor dem Beitritt nach Möglichkeit Teilnehmerzahl sowie bis zu 3 Namen und Profilbilder anzeigen.",
-  "flows.actionInput.meet.meeting.get.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
-  "flows.actionInput.meet.meeting.update.access.hint": "Offen lässt Organisationsmitglieder mit Link ein. Bei vertrauenswürdigem Zugriff kommen Mitglieder direkt hinein, bei eingeschränktem nur Eingeladene. Andere müssen anfragen.",
+  "flows.actionInput.meet.meeting.get.code.hint":
+    "Besprechungscode wie abc-defg-hij oder Link, der mit diesem Code endet.",
+  "flows.actionInput.meet.meeting.get.lobby.hint":
+    "Vor dem Beitritt nach Möglichkeit Teilnehmerzahl sowie bis zu 3 Namen und Profilbilder anzeigen.",
+  "flows.actionInput.meet.meeting.get.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.meeting.update.access.hint":
+    "Offen lässt Organisationsmitglieder mit Link ein. Bei vertrauenswürdigem Zugriff kommen Mitglieder direkt hinein, bei eingeschränktem nur Eingeladene. Andere müssen anfragen.",
   "flows.actionInput.meet.meeting.update.access.option.open": "Organisationsmitglieder können per Link beitreten",
   "flows.actionInput.meet.meeting.update.access.option.restricted": "Nur Eingeladene können direkt beitreten",
   "flows.actionInput.meet.meeting.update.access.option.trusted": "Vertrauenswürdige Mitglieder können direkt beitreten",
-  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint": "Eingeladene Organisationsmitglieder dürfen standardmäßig ihren persönlichen Agenten als Vertretung schicken.",
-  "flows.actionInput.meet.meeting.update.autoCapture.hint": "Automatische Aufzeichnung, Transkription, Notizen und Aufnahmequalität der Bildschirmfreigabe für diese Besprechung festlegen.",
-  "flows.actionInput.meet.meeting.update.autoCapture.notes.hint": "Besprechungsnotizen mit Quellenangaben aus dem Transkript erstellen.",
+  "flows.actionInput.meet.meeting.update.allowAttendingAgents.hint":
+    "Eingeladene Organisationsmitglieder dürfen standardmäßig ihren persönlichen Agenten als Vertretung schicken.",
+  "flows.actionInput.meet.meeting.update.autoCapture.hint":
+    "Automatische Aufzeichnung, Transkription, Notizen und Aufnahmequalität der Bildschirmfreigabe für diese Besprechung festlegen.",
+  "flows.actionInput.meet.meeting.update.autoCapture.notes.hint":
+    "Besprechungsnotizen mit Quellenangaben aus dem Transkript erstellen.",
   "flows.actionInput.meet.meeting.update.autoCapture.notes.label": "Besprechungsprotokoll erstellen",
-  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint": "Mit Notizen starten Tonaufnahme und Transkription beim Beitritt eines Gastgebers. Bei Videoaufzeichnung wird der Ton im selben Video gespeichert.",
+  "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.hint":
+    "Mit Notizen starten Tonaufnahme und Transkription beim Beitritt eines Gastgebers. Bei Videoaufzeichnung wird der Ton im selben Video gespeichert.",
   "flows.actionInput.meet.meeting.update.autoCapture.notesAudio.label": "Audio für das Protokoll aufnehmen",
-  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint": "Standard (720p), Hoch (1080p) oder Bildschirmfreigabe in HD wählen.",
+  "flows.actionInput.meet.meeting.update.autoCapture.quality.hint":
+    "Standard (720p), Hoch (1080p) oder Bildschirmfreigabe in HD wählen.",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.high": "Hohe Qualität (1080p)",
   "flows.actionInput.meet.meeting.update.autoCapture.quality.option.standard": "Standard (720p)",
-  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint": "Automatisch aufzeichnen, sobald ein Gastgeber mit Audio oder Video beitritt. Die Organisation muss Aufnahmen erlauben.",
-  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint": "Die fertige Aufnahme automatisch transkribieren und das Transkript in Drive speichern.",
+  "flows.actionInput.meet.meeting.update.autoCapture.recording.hint":
+    "Automatisch aufzeichnen, sobald ein Gastgeber mit Audio oder Video beitritt. Die Organisation muss Aufnahmen erlauben.",
+  "flows.actionInput.meet.meeting.update.autoCapture.transcript.hint":
+    "Die fertige Aufnahme automatisch transkribieren und das Transkript in Drive speichern.",
   "flows.actionInput.meet.meeting.update.autoCapture.transcript.label": "Aufzeichnung automatisch transkribieren",
-  "flows.actionInput.meet.meeting.update.clearConversation.hint": "Verknüpfung der Besprechung mit der Chat-Unterhaltung aufheben?",
-  "flows.actionInput.meet.meeting.update.cohosts.hint": "IDs der Co-Gastgeber, die Personen einlassen, stummschalten oder entfernen dürfen.",
-  "flows.actionInput.meet.meeting.update.conversation.hint": "Chat-Unterhaltung zur Besprechung und optional die Startnachricht des Threads.",
+  "flows.actionInput.meet.meeting.update.clearConversation.hint":
+    "Verknüpfung der Besprechung mit der Chat-Unterhaltung aufheben?",
+  "flows.actionInput.meet.meeting.update.cohosts.hint":
+    "IDs der Co-Gastgeber, die Personen einlassen, stummschalten oder entfernen dürfen.",
+  "flows.actionInput.meet.meeting.update.conversation.hint":
+    "Chat-Unterhaltung zur Besprechung und optional die Startnachricht des Threads.",
   "flows.actionInput.meet.meeting.update.conversation.id.hint": "ID der Chat-Unterhaltung oder des Chatbereichs.",
-  "flows.actionInput.meet.meeting.update.conversation.thread.hint": "Optionale ID der Startnachricht eines Threads in der Unterhaltung.",
+  "flows.actionInput.meet.meeting.update.conversation.thread.hint":
+    "Optionale ID der Startnachricht eines Threads in der Unterhaltung.",
   "flows.actionInput.meet.meeting.update.end.hint": "Geplantes Ende als Unix-Zeitstempel in Millisekunden.",
-  "flows.actionInput.meet.meeting.update.expectedRevision.hint": "Zuletzt gelesene Revision. Bei neueren Änderungen wird diese Änderung abgelehnt.",
-  "flows.actionInput.meet.meeting.update.files.hint": "Drive-Datei-IDs als Quellen für den Agenten. Zugriffsrechte werden weiterhin einzeln geprüft.",
+  "flows.actionInput.meet.meeting.update.expectedRevision.hint":
+    "Zuletzt gelesene Revision. Bei neueren Änderungen wird diese Änderung abgelehnt.",
+  "flows.actionInput.meet.meeting.update.files.hint":
+    "Drive-Datei-IDs als Quellen für den Agenten. Zugriffsrechte werden weiterhin einzeln geprüft.",
   "flows.actionInput.meet.meeting.update.guests.hint": "Dürfen Gäste der Organisation um Teilnahme bitten?",
-  "flows.actionInput.meet.meeting.update.invitees.hint": "IDs eingeladener Mitglieder, die ohne Anfrage beitreten dürfen.",
+  "flows.actionInput.meet.meeting.update.invitees.hint":
+    "IDs eingeladener Mitglieder, die ohne Anfrage beitreten dürfen.",
   "flows.actionInput.meet.meeting.update.languages.caption.hint": "Sprachtag für Untertitel, z. B. en-US.",
-  "flows.actionInput.meet.meeting.update.languages.hint": "Untertitel- und Transkriptionssprache getrennt festlegen. Änderungen ersetzen beide Werte. Ein leeres Objekt löscht sie.",
-  "flows.actionInput.meet.meeting.update.languages.transcription.hint": "Sprachtag für das Besprechungstranskript, z. B. zh-CN.",
-  "flows.actionInput.meet.meeting.update.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
-  "flows.actionInput.meet.meeting.update.postMinutes.hint": "Art der Veröffentlichung des Protokolls in der verknüpften Unterhaltung.",
-  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint": "Bei neuen Besprechungen prüft standardmäßig zuerst der Gastgeber das Protokoll. Nein erlaubt die automatische Veröffentlichung.",
-  "flows.actionInput.meet.meeting.update.postMinutes.share.hint": "Mitglieder der Unterhaltung können das Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
-  "flows.actionInput.meet.meeting.update.recurrence.hint": "iCalendar-Wiederholungsregel, z. B. FREQ=WEEKLY;BYDAY=MO. Jeder Termin ist ein eigener Anruf.",
-  "flows.actionInput.meet.meeting.update.start.hint": "Termin als Unix-Zeitstempel in Millisekunden. Für Sofortbesprechungen leer lassen.",
-  "flows.actionInput.meet.meeting.update.timeZone.hint": "IANA-Zeitzone, z. B. Europe/Paris. Standard ist die Zeitzone des Organisators.",
+  "flows.actionInput.meet.meeting.update.languages.hint":
+    "Untertitel- und Transkriptionssprache getrennt festlegen. Änderungen ersetzen beide Werte. Ein leeres Objekt löscht sie.",
+  "flows.actionInput.meet.meeting.update.languages.transcription.hint":
+    "Sprachtag für das Besprechungstranskript, z. B. zh-CN.",
+  "flows.actionInput.meet.meeting.update.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.meeting.update.postMinutes.hint":
+    "Art der Veröffentlichung des Protokolls in der verknüpften Unterhaltung.",
+  "flows.actionInput.meet.meeting.update.postMinutes.reviewBeforePost.hint":
+    "Bei neuen Besprechungen prüft standardmäßig zuerst der Gastgeber das Protokoll. Nein erlaubt die automatische Veröffentlichung.",
+  "flows.actionInput.meet.meeting.update.postMinutes.share.hint":
+    "Mitglieder der Unterhaltung können das Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
+  "flows.actionInput.meet.meeting.update.recurrence.hint":
+    "iCalendar-Wiederholungsregel, z. B. FREQ=WEEKLY;BYDAY=MO. Jeder Termin ist ein eigener Anruf.",
+  "flows.actionInput.meet.meeting.update.start.hint":
+    "Termin als Unix-Zeitstempel in Millisekunden. Für Sofortbesprechungen leer lassen.",
+  "flows.actionInput.meet.meeting.update.timeZone.hint":
+    "IANA-Zeitzone, z. B. Europe/Paris. Standard ist die Zeitzone des Organisators.",
   "flows.actionInput.meet.meeting.update.title.hint": "Thema der Besprechung.",
   "flows.actionInput.meet.message.post.files.hint": "IDs der an die Nachricht anzuhängenden Drive-Dateien.",
-  "flows.actionInput.meet.minutes.post.call.hint": "Optionale Anruf-ID zur Suche nach dem zuletzt veröffentlichten Protokoll des Anrufs.",
-  "flows.actionInput.meet.minutes.post.conversation.hint": "Optionale Chat-ID, um die verknüpfte Unterhaltung der Besprechung festzulegen oder zu ersetzen.",
+  "flows.actionInput.meet.minutes.post.call.hint":
+    "Optionale Anruf-ID zur Suche nach dem zuletzt veröffentlichten Protokoll des Anrufs.",
+  "flows.actionInput.meet.minutes.post.conversation.hint":
+    "Optionale Chat-ID, um die verknüpfte Unterhaltung der Besprechung festzulegen oder zu ersetzen.",
   "flows.actionInput.meet.minutes.post.meeting.hint": "ID der Besprechung.",
-  "flows.actionInput.meet.minutes.post.share.hint": "Mitglieder der Unterhaltung können das Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
+  "flows.actionInput.meet.minutes.post.share.hint":
+    "Mitglieder der Unterhaltung können das Protokoll standardmäßig lesen. Sie können auch die Bearbeitung erlauben.",
   "flows.actionInput.meet.minutes.post.summary.hint": "ID der zu veröffentlichenden Protokollzusammenfassung.",
-  "flows.actionInput.meet.minutes.post.thread.hint": "Optionale ID der Startnachricht eines Threads in der Unterhaltung.",
+  "flows.actionInput.meet.minutes.post.thread.hint":
+    "Optionale ID der Startnachricht eines Threads in der Unterhaltung.",
   "flows.actionInput.meet.minutes.status.call.hint": "Optional nach Anruf-ID filtern.",
   "flows.actionInput.meet.minutes.status.meeting.hint": "ID der Besprechung.",
   "flows.actionInput.meet.minutes.status.summary.hint": "Optional nach ID der Protokollzusammenfassung filtern.",
-  "flows.actionInput.meet.openquestion.add.answerId.hint": "Optionale ID der öffentlichen Antwort, die das Festhalten dieser offenen Frage vorschlug.",
-  "flows.actionInput.meet.openquestion.add.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.openquestion.add.answerId.hint":
+    "Optionale ID der öffentlichen Antwort, die das Festhalten dieser offenen Frage vorschlug.",
+  "flows.actionInput.meet.openquestion.add.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.openquestion.add.question.hint": "Im Protokoll festzuhaltende offene Frage.",
-  "flows.actionInput.meet.poll.close.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.poll.close.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.poll.close.poll.hint": "ID der Umfrage oder des Quiz.",
   "flows.actionInput.meet.poll.close.showResults.hint": "Ergebnisse standardmäßig mit allen Teilnehmern teilen.",
-  "flows.actionInput.meet.poll.create.anonymous.hint": "Die Identität der Abstimmenden wird weder mit den Stimmen gespeichert noch in Ergebnissen oder Quizpunkten angezeigt.",
-  "flows.actionInput.meet.poll.create.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.poll.create.correctOptions.hint": "Indizes der richtigen Antworten ab 0. Pflicht bei einem Quiz.",
+  "flows.actionInput.meet.poll.create.anonymous.hint":
+    "Die Identität der Abstimmenden wird weder mit den Stimmen gespeichert noch in Ergebnissen oder Quizpunkten angezeigt.",
+  "flows.actionInput.meet.poll.create.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.poll.create.correctOptions.hint":
+    "Indizes der richtigen Antworten ab 0. Pflicht bei einem Quiz.",
   "flows.actionInput.meet.poll.create.explanation.hint": "Optionale Erklärung, die nach Quizende erscheint.",
   "flows.actionInput.meet.poll.create.kind.hint": "Umfrage (Standard) oder Quiz.",
-  "flows.actionInput.meet.poll.create.multipleChoice.hint": "Standardmäßig Einfachauswahl. Ja erlaubt mehrere Antworten.",
+  "flows.actionInput.meet.poll.create.multipleChoice.hint":
+    "Standardmäßig Einfachauswahl. Ja erlaubt mehrere Antworten.",
   "flows.actionInput.meet.poll.create.options.hint": "2 bis 10 Antwortmöglichkeiten.",
   "flows.actionInput.meet.poll.create.question.hint": "Frage für die Umfrage oder das Quiz.",
-  "flows.actionInput.meet.poll.create.showResults.hint": "Stimmenzahl während der Abstimmung allen anzeigen? Bei Umfragen standardmäßig sichtbar, beim Quiz verborgen.",
-  "flows.actionInput.meet.poll.get.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.poll.create.showResults.hint":
+    "Stimmenzahl während der Abstimmung allen anzeigen? Bei Umfragen standardmäßig sichtbar, beim Quiz verborgen.",
+  "flows.actionInput.meet.poll.get.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.poll.get.kind.hint": "Optional nach Umfrage oder Quiz filtern.",
   "flows.actionInput.meet.poll.get.poll.hint": "Optionale ID zum Abrufen einer einzelnen Umfrage oder eines Quiz.",
-  "flows.actionInput.meet.poll.vote.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.poll.vote.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.poll.vote.options.hint": "IDs der gewählten Umfrageoptionen.",
   "flows.actionInput.meet.poll.vote.poll.hint": "ID der Umfrage oder des Quiz.",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.high": "Hohe Qualität (1080p)",
   "flows.actionInput.meet.preferences.update.recordingQuality.option.standard": "Standard (720p)",
   "flows.actionInput.meet.present.get.call.hint": "ID des laufenden Anrufs aus meet.session.join oder rtc.call.list.",
-  "flows.actionInput.meet.present.narrate.action.hint": "Eine Seite oder fortlaufend erklären, pausieren, beim letzten unvollständigen Satz fortsetzen oder stoppen und den Fortschritt löschen.",
+  "flows.actionInput.meet.present.narrate.action.hint":
+    "Eine Seite oder fortlaufend erklären, pausieren, beim letzten unvollständigen Satz fortsetzen oder stoppen und den Fortschritt löschen.",
   "flows.actionInput.meet.present.narrate.advance.hint": "Vor der Erklärung zur nächsten Folie oder Seite wechseln?",
   "flows.actionInput.meet.present.narrate.advance.label": "Zuerst weiterblättern",
-  "flows.actionInput.meet.present.narrate.call.hint": "ID des laufenden Anrufs aus meet.session.join oder rtc.call.list.",
-  "flows.actionInput.meet.present.narrate.file.hint": "Drive-Datei-ID einer Präsentation, Tabelle, eines Dokuments, intelligenten Dokuments oder einer PDF-Datei.",
-  "flows.actionInput.meet.present.narrate.language.hint": "Sprachtag für die Erklärung. Standard ist die Sprache der Beauftragung oder Besprechung.",
-  "flows.actionInput.meet.present.narrate.pageId.hint": "Native ID der Folie, des Tabellenblatts oder der PDF-Seite. Standard ist die aktuelle Seite.",
+  "flows.actionInput.meet.present.narrate.call.hint":
+    "ID des laufenden Anrufs aus meet.session.join oder rtc.call.list.",
+  "flows.actionInput.meet.present.narrate.file.hint":
+    "Drive-Datei-ID einer Präsentation, Tabelle, eines Dokuments, intelligenten Dokuments oder einer PDF-Datei.",
+  "flows.actionInput.meet.present.narrate.language.hint":
+    "Sprachtag für die Erklärung. Standard ist die Sprache der Beauftragung oder Besprechung.",
+  "flows.actionInput.meet.present.narrate.pageId.hint":
+    "Native ID der Folie, des Tabellenblatts oder der PDF-Seite. Standard ist die aktuelle Seite.",
   "flows.actionInput.meet.present.narrate.pageNumber.hint": "Optionale Folien- oder Seitennummer ab 1.",
-  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint": "Unterbrochene Erklärung nach vollständiger mündlicher Antwort fortsetzen? Standardmäßig aus.",
-  "flows.actionInput.meet.present.narrate.script.hint": "Das vom Gastgeber für diese Seite vorgegebene Skript hat Vorrang vor Sprechernotizen und generierter Erklärung.",
+  "flows.actionInput.meet.present.narrate.resumeAfterQuestions.hint":
+    "Unterbrochene Erklärung nach vollständiger mündlicher Antwort fortsetzen? Standardmäßig aus.",
+  "flows.actionInput.meet.present.narrate.script.hint":
+    "Das vom Gastgeber für diese Seite vorgegebene Skript hat Vorrang vor Sprechernotizen und generierter Erklärung.",
   "flows.actionInput.meet.present.start.call.hint": "ID des laufenden Anrufs aus meet.session.join oder rtc.call.list.",
-  "flows.actionInput.meet.present.start.file.hint": "Drive-Datei-ID einer Präsentation, Tabelle, eines Dokuments, intelligenten Dokuments oder einer PDF-Datei.",
-  "flows.actionInput.meet.present.start.takeover.hint": "Übernimmt der Gastgeber die Steuerung vom aktuellen Präsentator?",
-  "flows.actionInput.meet.present.start.view.hint": "Nur zugelassene Univer-Ansichtsoperationen mit absoluten Ansichtskoordinaten. Keine Inhaltsänderungen.",
+  "flows.actionInput.meet.present.start.file.hint":
+    "Drive-Datei-ID einer Präsentation, Tabelle, eines Dokuments, intelligenten Dokuments oder einer PDF-Datei.",
+  "flows.actionInput.meet.present.start.takeover.hint":
+    "Übernimmt der Gastgeber die Steuerung vom aktuellen Präsentator?",
+  "flows.actionInput.meet.present.start.view.hint":
+    "Nur zugelassene Univer-Ansichtsoperationen mit absoluten Ansichtskoordinaten. Keine Inhaltsänderungen.",
   "flows.actionInput.meet.present.start.view.id.hint": "ID der zugelassenen Univer-Operation.",
   "flows.actionInput.meet.present.start.view.params.hint": "Parameter der Operation, vom Server streng geprüft.",
-  "flows.actionInput.meet.present.start.viewOnly.hint": "Für alle, die dieser Präsentation folgen, nur Lesezugriff zulassen?",
+  "flows.actionInput.meet.present.start.viewOnly.hint":
+    "Für alle, die dieser Präsentation folgen, nur Lesezugriff zulassen?",
   "flows.actionInput.meet.present.stop.call.hint": "ID des laufenden Anrufs aus meet.session.join oder rtc.call.list.",
   "flows.actionInput.meet.present.view.call.hint": "ID des laufenden Anrufs aus meet.session.join oder rtc.call.list.",
-  "flows.actionInput.meet.present.view.file.hint": "Drive-Datei-ID einer Präsentation, Tabelle, eines Dokuments, intelligenten Dokuments oder einer PDF-Datei.",
-  "flows.actionInput.meet.present.view.initial.hint": "Startposition nur festlegen, wenn noch keine Position geteilt wurde, damit die Seitenwahl des Präsentators erhalten bleibt.",
+  "flows.actionInput.meet.present.view.file.hint":
+    "Drive-Datei-ID einer Präsentation, Tabelle, eines Dokuments, intelligenten Dokuments oder einer PDF-Datei.",
+  "flows.actionInput.meet.present.view.initial.hint":
+    "Startposition nur festlegen, wenn noch keine Position geteilt wurde, damit die Seitenwahl des Präsentators erhalten bleibt.",
   "flows.actionInput.meet.present.view.initial.label": "Nur Startposition der Präsentation festlegen",
-  "flows.actionInput.meet.present.view.memberID.hint": "Optional die Univer-Kollaborationskennung memberID dieses Tabs angeben, um eigene Übertragungen nicht zu empfangen.",
-  "flows.actionInput.meet.present.view.operation.hint": "Nur zugelassene Univer-Ansichtsoperationen mit absoluten Ansichtskoordinaten. Keine Inhaltsänderungen.",
+  "flows.actionInput.meet.present.view.memberID.hint":
+    "Optional die Univer-Kollaborationskennung memberID dieses Tabs angeben, um eigene Übertragungen nicht zu empfangen.",
+  "flows.actionInput.meet.present.view.operation.hint":
+    "Nur zugelassene Univer-Ansichtsoperationen mit absoluten Ansichtskoordinaten. Keine Inhaltsänderungen.",
   "flows.actionInput.meet.present.view.operation.id.hint": "ID der zugelassenen Univer-Operation.",
   "flows.actionInput.meet.present.view.operation.params.hint": "Parameter der Operation, vom Server streng geprüft.",
   "flows.actionInput.meet.question.answer.answer.hint": "Optionale schriftliche Antwort.",
   "flows.actionInput.meet.question.answer.assignedTo.hint": "Optionale ID des Teilnehmers, der die Frage übernimmt.",
-  "flows.actionInput.meet.question.answer.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.question.answer.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.question.answer.question.hint": "ID der Frage.",
-  "flows.actionInput.meet.question.hide.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.question.hide.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.question.hide.hidden.hint": "Standardmäßig ausgeblendet. Nein öffnet die Frage wieder.",
   "flows.actionInput.meet.question.hide.question.hint": "ID der Frage.",
-  "flows.actionInput.meet.question.list.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.question.list.sort.hint": "Beliebtheit sortiert nach Stimmen absteigend, bei Gleichstand ältere zuerst. Auch zeitlich sortierbar.",
+  "flows.actionInput.meet.question.list.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.question.list.sort.hint":
+    "Beliebtheit sortiert nach Stimmen absteigend, bei Gleichstand ältere zuerst. Auch zeitlich sortierbar.",
   "flows.actionInput.meet.question.list.state.hint": "Standardmäßig alle sichtbaren Status.",
   "flows.actionInput.meet.question.list.state.option.open": "Ausstehend",
   "flows.actionInput.meet.question.submit.anonymous.hint": "Namen der fragenden Person in der Fragerunde ausblenden.",
-  "flows.actionInput.meet.question.submit.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.question.submit.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.question.submit.text.hint": "Fragetext.",
-  "flows.actionInput.meet.question.vote.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.question.vote.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.question.vote.question.hint": "ID der Frage.",
   "flows.actionInput.meet.question.vote.upvote.hint": "Standardmäßig zustimmen. Nein nimmt Ihre Stimme zurück.",
-  "flows.actionInput.meet.reaction.send.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.reaction.send.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.reaction.send.emoji.hint": "Ein zugelassenes Reaktions-Emoji auswählen.",
-  "flows.actionInput.meet.reaction.set.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.reaction.set.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.reaction.set.enabled.hint": "Ja erlaubt Emoji-Reaktionen, Nein deaktiviert sie.",
-  "flows.actionInput.meet.reaction.summary.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.reaction.summary.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
   "flows.actionInput.meet.reaction.summary.windowSeconds.hint": "Standardmäßig die letzten 60 Sekunden.",
-  "flows.actionInput.meet.session.create.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.session.create.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
   "flows.actionInput.meet.session.create.title.hint": "Thema der Besprechung.",
-  "flows.actionInput.meet.session.list.meeting.hint": "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
-  "flows.actionInput.meet.sources.list.call.hint": "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
-  "flows.actionInput.meet.sources.list.includePrivate.hint": "Eigene private Antworten aus diesem Anruf einschließen. Private Antworten anderer bleiben unzugänglich.",
-  "flows.actionInput.meet.translation.captions.after.hint": "Nur Untertitel nach dieser Position. Standardmäßig ab Ihrer Zulassung.",
-  "flows.actionInput.meet.translation.captions.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.translation.captions.language.hint": "BCP 47-Tag der Zielsprache. Standard ist die für diesen Anruf gespeicherte Untertitelsprache.",
+  "flows.actionInput.meet.session.list.meeting.hint":
+    "Besprechungs-ID aus der Besprechungsliste oder dem Ergebnis der Erstellung abrufen.",
+  "flows.actionInput.meet.sources.list.call.hint":
+    "Die Anruf-ID finden Sie in der Beitrittsbestätigung, in der Anrufliste oder in einem Anrufereignis.",
+  "flows.actionInput.meet.sources.list.includePrivate.hint":
+    "Eigene private Antworten aus diesem Anruf einschließen. Private Antworten anderer bleiben unzugänglich.",
+  "flows.actionInput.meet.translation.captions.after.hint":
+    "Nur Untertitel nach dieser Position. Standardmäßig ab Ihrer Zulassung.",
+  "flows.actionInput.meet.translation.captions.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.translation.captions.language.hint":
+    "BCP 47-Tag der Zielsprache. Standard ist die für diesen Anruf gespeicherte Untertitelsprache.",
   "flows.actionInput.meet.translation.captions.limit.hint": "Standardmäßig werden bis zu 50 Untertitel zurückgegeben.",
-  "flows.actionInput.meet.translation.get.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.translation.interpret.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.translation.interpret.caption.hint": "ID des endgültigen Untertitels aus meet.translation.captions oder der Live-Signalisierung.",
+  "flows.actionInput.meet.translation.get.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.translation.interpret.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.translation.interpret.caption.hint":
+    "ID des endgültigen Untertitels aus meet.translation.captions oder der Live-Signalisierung.",
   "flows.actionInput.meet.translation.interpret.caption.label": "Untertitel-ID",
-  "flows.actionInput.meet.translation.interpret.language.hint": "BCP 47-Tag der Zielsprache. Standard ist die für diesen Anruf gespeicherte Untertitelsprache.",
-  "flows.actionInput.meet.translation.interpret.voice.hint": "Optionale Stimme des Sprachsynthesemodells der Organisation.",
-  "flows.actionInput.meet.translation.set.call.hint": "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
-  "flows.actionInput.meet.translation.set.interpretation.hint": "Wenn aktiviert, hören nur Sie die synthetische Verdolmetschung in der Zielsprache.",
-  "flows.actionInput.meet.translation.set.language.hint": "BCP 47-Tag der Zielsprache (z. B. zh-CN, fr, es). null zeigt Untertitel in der Originalsprache.",
+  "flows.actionInput.meet.translation.interpret.language.hint":
+    "BCP 47-Tag der Zielsprache. Standard ist die für diesen Anruf gespeicherte Untertitelsprache.",
+  "flows.actionInput.meet.translation.interpret.voice.hint":
+    "Optionale Stimme des Sprachsynthesemodells der Organisation.",
+  "flows.actionInput.meet.translation.set.call.hint":
+    "ID des laufenden Anrufs aus Beitrittsergebnis, Anrufliste oder Anrufereignis.",
+  "flows.actionInput.meet.translation.set.interpretation.hint":
+    "Wenn aktiviert, hören nur Sie die synthetische Verdolmetschung in der Zielsprache.",
+  "flows.actionInput.meet.translation.set.language.hint":
+    "BCP 47-Tag der Zielsprache (z. B. zh-CN, fr, es). null zeigt Untertitel in der Originalsprache.",
   "flows.actionInput.minutes.summary.edit.item.label": "Nummer des Protokollpunkts",
-  "flows.actionInput.models.allowances.get.allowance.hint": "Optionale Kontingent-ID. Standardmäßig werden alle Kontingente zurückgegeben.",
-  "flows.actionInput.models.disclosure.inspect.contentBase64.hint": "Base64-codierter Inhalt eines Bildes, einer Audio-, Video- oder PDF-Datei, eines Office-Dokuments oder einer Webseite.",
+  "flows.actionInput.models.allowances.get.allowance.hint":
+    "Optionale Kontingent-ID. Standardmäßig werden alle Kontingente zurückgegeben.",
+  "flows.actionInput.models.disclosure.inspect.contentBase64.hint":
+    "Base64-codierter Inhalt eines Bildes, einer Audio-, Video- oder PDF-Datei, eines Office-Dokuments oder einer Webseite.",
   "flows.actionInput.models.disclosure.inspect.fileId.hint": "ID einer Drive-Datei mit Leseberechtigung für Sie.",
   "flows.actionInput.models.disclosure.inspect.filename.hint": "Optionaler Dateiname bei Übergabe von contentBase64.",
   "flows.actionInput.models.disclosure.inspect.mediaType.hint": "Optionaler MIME-Typ bei Übergabe von contentBase64.",
-  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint": "KI-Kennzeichen nur in der eigenen Ansicht abschwächen oder ausblenden.",
+  "flows.actionInput.models.disclosure.preferences.set.hideBadgesOwnView.hint":
+    "KI-Kennzeichen nur in der eigenen Ansicht abschwächen oder ausblenden.",
   "flows.actionInput.models.learning.capture.list.outcome.option.declined": "Ausführung abgelehnt",
   "flows.actionInput.models.learning.capture.list.outcome.option.rejected": "Ergebnis verworfen",
-  "flows.actionInput.models.learning.capture.record.app.hint": "Quellanwendung, z. B. copilot, office, knowledge oder approvals.",
+  "flows.actionInput.models.learning.capture.record.app.hint":
+    "Quellanwendung, z. B. copilot, office, knowledge oder approvals.",
   "flows.actionInput.models.learning.capture.record.approvals.hint": "Genehmigungsentscheidungen im Aktionsverlauf.",
   "flows.actionInput.models.learning.capture.record.audience.hint": "Sichtbarkeit des Ausgangsmaterials wählen.",
   "flows.actionInput.models.learning.capture.record.capabilityIds.hint": "IDs der im Ablauf aufgerufenen Aktionen.",
-  "flows.actionInput.models.learning.capture.record.kind.hint": "KI-Ergebnis, Aktionsverlauf, Fragen und Antworten mit Quellen oder Organisationsstil wählen.",
+  "flows.actionInput.models.learning.capture.record.kind.hint":
+    "KI-Ergebnis, Aktionsverlauf, Fragen und Antworten mit Quellen oder Organisationsstil wählen.",
   "flows.actionInput.models.learning.capture.record.modelId.hint": "ID des Modells, das die Ausgabe erzeugt hat.",
   "flows.actionInput.models.learning.capture.record.objectTypes.hint": "Betroffene Objekttypen der Ontologie.",
-  "flows.actionInput.models.learning.capture.record.outcome.hint": "Ergebnis der KI-Ausgabe oder des bestätigten Aktionsverlaufs.",
+  "flows.actionInput.models.learning.capture.record.outcome.hint":
+    "Ergebnis der KI-Ausgabe oder des bestätigten Aktionsverlaufs.",
   "flows.actionInput.models.learning.capture.record.outcome.option.declined": "Ausführung abgelehnt",
   "flows.actionInput.models.learning.capture.record.outcome.option.rejected": "Ergebnis verworfen",
-  "flows.actionInput.models.learning.capture.record.provider.hint": "Anbietervoreinstellung des Modells oder Verbindungsname.",
-  "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint": "Vertraulichkeitsbezeichnungen des Ausgangsmaterials.",
-  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint": "ID der Quellressource zur Prüfung von Löschung, Aufbewahrung und Vertraulichkeitsbezeichnungen.",
-  "flows.actionInput.models.learning.capture.record.sourceResourceType.hint": "Typ der Quellressource zur Prüfung von Löschung und Aufbewahrung.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint": "Optionale zu maskierende Ontologietypen unter org.*.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint": "E-Mail-Adressen, Telefonnummern und IDs durch [ID_N] ersetzen.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint": "Geldbeträge durch [MONEY_N] ersetzen.",
-  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint": "Personennamen durch [PERSON_N] ersetzen.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint": "Optionale zu maskierende Ontologietypen unter org.*.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint": "E-Mail-Adressen, Telefonnummern und IDs durch [ID_N] ersetzen.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint": "Geldbeträge durch [MONEY_N] ersetzen.",
-  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint": "Personennamen durch [PERSON_N] ersetzen.",
+  "flows.actionInput.models.learning.capture.record.provider.hint":
+    "Anbietervoreinstellung des Modells oder Verbindungsname.",
+  "flows.actionInput.models.learning.capture.record.sensitivityLabels.hint":
+    "Vertraulichkeitsbezeichnungen des Ausgangsmaterials.",
+  "flows.actionInput.models.learning.capture.record.sourceResourceId.hint":
+    "ID der Quellressource zur Prüfung von Löschung, Aufbewahrung und Vertraulichkeitsbezeichnungen.",
+  "flows.actionInput.models.learning.capture.record.sourceResourceType.hint":
+    "Typ der Quellressource zur Prüfung von Löschung und Aufbewahrung.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.customTypes.hint":
+    "Optionale zu maskierende Ontologietypen unter org.*.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceIdentifier.hint":
+    "E-Mail-Adressen, Telefonnummern und IDs durch [ID_N] ersetzen.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replaceMoney.hint":
+    "Geldbeträge durch [MONEY_N] ersetzen.",
+  "flows.actionInput.models.learning.dataset.create.deidentificationRules.replacePerson.hint":
+    "Personennamen durch [PERSON_N] ersetzen.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.customTypes.hint":
+    "Optionale zu maskierende Ontologietypen unter org.*.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceIdentifier.hint":
+    "E-Mail-Adressen, Telefonnummern und IDs durch [ID_N] ersetzen.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replaceMoney.hint":
+    "Geldbeträge durch [MONEY_N] ersetzen.",
+  "flows.actionInput.models.learning.dataset.update.deidentificationRules.replacePerson.hint":
+    "Personennamen durch [PERSON_N] ersetzen.",
   "flows.actionInput.models.learning.erasure.request.reason.hint": "Optionale Begründung des Löschantrags.",
-  "flows.actionInput.models.learning.erasure.request.userId.hint": "Standardmäßig Ihre eigenen Daten. Für fremde Daten sind Administratorrechte der Organisation erforderlich.",
-  "flows.actionInput.models.learning.export.create.token.hint": "Das Upload-Token wird verschlüsselt gespeichert, nie im Klartext und nie zurückgegeben.",
-  "flows.actionInput.models.learning.optout.set.contentOptOut.hint": "Eigene Inhalte auch bei aktivierter Erfassung in der Abteilung ausschließen.",
+  "flows.actionInput.models.learning.erasure.request.userId.hint":
+    "Standardmäßig Ihre eigenen Daten. Für fremde Daten sind Administratorrechte der Organisation erforderlich.",
+  "flows.actionInput.models.learning.export.create.token.hint":
+    "Das Upload-Token wird verschlüsselt gespeichert, nie im Klartext und nie zurückgegeben.",
+  "flows.actionInput.models.learning.optout.set.contentOptOut.hint":
+    "Eigene Inhalte auch bei aktivierter Erfassung in der Abteilung ausschließen.",
   "flows.actionInput.models.learning.optout.set.reason.hint": "Optionale Begründung dieser Einstellung.",
-  "flows.actionInput.models.learning.optout.set.structureOptOut.hint": "Auch der reinen Strukturerfassung widersprechen?",
+  "flows.actionInput.models.learning.optout.set.structureOptOut.hint":
+    "Auch der reinen Strukturerfassung widersprechen?",
   "flows.actionInput.models.learning.policy.set.app.hint": "App-ID (z. B. copilot, office) oder * für alle Apps.",
-  "flows.actionInput.models.learning.policy.set.contentCapture.hint": "Inhaltserfassung für diesen Bereich und diese App standardmäßig aus.",
-  "flows.actionInput.models.learning.policy.set.employeeNotice.hint": "Hinweis für Beschäftigte in den Einstellungen anpassen.",
-  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint": "Erfüllung der EU-Anhörungspflichten gegenüber Arbeitnehmervertretung oder Betriebsrat bestätigen.",
-  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint": "Erfüllung der Informationspflichten gegenüber Beschäftigten nach dem japanischen APPI bestätigen.",
-  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint": "Vor der Inhaltserfassung Anhörung der Arbeitnehmervertretung in der EU und Erfüllung der Informationspflichten nach dem japanischen APPI bestätigen.",
-  "flows.actionInput.models.learning.policy.set.scopeId.hint": "Für die Organisation leer lassen. Für eine Abteilung ist deren ID erforderlich.",
+  "flows.actionInput.models.learning.policy.set.contentCapture.hint":
+    "Inhaltserfassung für diesen Bereich und diese App standardmäßig aus.",
+  "flows.actionInput.models.learning.policy.set.employeeNotice.hint":
+    "Hinweis für Beschäftigte in den Einstellungen anpassen.",
+  "flows.actionInput.models.learning.policy.set.euWorksCouncilConfirmed.hint":
+    "Erfüllung der EU-Anhörungspflichten gegenüber Arbeitnehmervertretung oder Betriebsrat bestätigen.",
+  "flows.actionInput.models.learning.policy.set.jpAppiNoticeConfirmed.hint":
+    "Erfüllung der Informationspflichten gegenüber Beschäftigten nach dem japanischen APPI bestätigen.",
+  "flows.actionInput.models.learning.policy.set.regionalDutiesConfirmed.hint":
+    "Vor der Inhaltserfassung Anhörung der Arbeitnehmervertretung in der EU und Erfüllung der Informationspflichten nach dem japanischen APPI bestätigen.",
+  "flows.actionInput.models.learning.policy.set.scopeId.hint":
+    "Für die Organisation leer lassen. Für eine Abteilung ist deren ID erforderlich.",
   "flows.actionInput.models.learning.policy.set.scopeType.hint": "Organisation oder Abteilung als Ebene wählen.",
-  "flows.actionInput.models.learning.policy.set.structureCapture.hint": "Reine Strukturerfassung standardmäßig aktiviert.",
+  "flows.actionInput.models.learning.policy.set.structureCapture.hint":
+    "Reine Strukturerfassung standardmäßig aktiviert.",
   "flows.actionInput.models.learning.stats.app.hint": "Optional nach App filtern, z. B. drive, mail, chat.",
-  "flows.actionInput.models.learning.stats.byDepartment.hint": "Nach Abteilung aufschlüsseln. Jede Abteilung muss die Mindestgröße erreichen.",
+  "flows.actionInput.models.learning.stats.byDepartment.hint":
+    "Nach Abteilung aufschlüsseln. Jede Abteilung muss die Mindestgröße erreichen.",
   "flows.actionInput.models.learning.stats.departmentId.hint": "Optional nach Abteilungs-ID filtern.",
   "flows.actionInput.models.learning.stats.from.hint": "Start als Unix-Zeitstempel in Millisekunden.",
   "flows.actionInput.models.learning.stats.groupId.hint": "Optional nach Gruppen-ID filtern.",
-  "flows.actionInput.models.learning.stats.includeDescendants.hint": "Der Abteilungsfilter schließt standardmäßig Unterabteilungen ein.",
+  "flows.actionInput.models.learning.stats.includeDescendants.hint":
+    "Der Abteilungsfilter schließt standardmäßig Unterabteilungen ein.",
   "flows.actionInput.models.learning.stats.role.hint": "Alle, Administratoren oder Mitglieder.",
   "flows.actionInput.models.learning.stats.to.hint": "Ende als Unix-Zeitstempel in Millisekunden.",
   "flows.actionInput.models.voice.tidy.language.hint": "Tag der gesprochenen Sprache, z. B. en-US oder zh-CN.",
   "flows.actionInput.models.voice.tidy.text.hint": "Nur das Transkript, ohne davor oder danach eingetippten Text.",
   "flows.actionInput.models.voice.tidy.use.hint": "Vom Modul deklarierter Sprachzweck, z. B. copilot.voice.",
-  "flows.actionInput.notifications.attention.act.actionId.hint": "Aktion des Eintrags wählen, Änderungen anfordern (ask_changes) oder übergeben (hand_over).",
+  "flows.actionInput.notifications.attention.act.actionId.hint":
+    "Aktion des Eintrags wählen, Änderungen anfordern (ask_changes) oder übergeben (hand_over).",
   "flows.actionInput.notifications.attention.act.delegateUserId.hint": "Benutzer-ID des Empfängers bei Übergabe.",
   "flows.actionInput.notifications.attention.act.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.act.id.label": "Element-ID",
   "flows.actionInput.notifications.attention.act.note.hint": "Optionale Hinweise zur Überarbeitung oder Übergabe.",
-  "flows.actionInput.notifications.attention.act.via.hint": "Ort der Entscheidung, z. B. Karte, Detailbereich oder Benachrichtigungszentrale.",
+  "flows.actionInput.notifications.attention.act.via.hint":
+    "Ort der Entscheidung, z. B. Karte, Detailbereich oder Benachrichtigungszentrale.",
   "flows.actionInput.notifications.attention.collapse.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.collapse.id.label": "Element-ID",
-  "flows.actionInput.notifications.attention.collapse.unshown.hint": "Aktivieren, wenn die App eine doppelte Karte ausgeblendet hat. So gilt sie nicht als vom Nutzer ignoriert.",
+  "flows.actionInput.notifications.attention.collapse.unshown.hint":
+    "Aktivieren, wenn die App eine doppelte Karte ausgeblendet hat. So gilt sie nicht als vom Nutzer ignoriert.",
   "flows.actionInput.notifications.attention.collapse.unshown.label": "Karte nicht angezeigt",
   "flows.actionInput.notifications.attention.create.account.hint": "Im Detailbereich angezeigtes Sekretariatskonto.",
-  "flows.actionInput.notifications.attention.create.actions.hint": "An Aktionen und Fingerabdrücke gebundene Schaltflächen.",
+  "flows.actionInput.notifications.attention.create.actions.hint":
+    "An Aktionen und Fingerabdrücke gebundene Schaltflächen.",
   "flows.actionInput.notifications.attention.create.actions.item.id.label": "Element-ID",
-  "flows.actionInput.notifications.attention.create.app.hint": "Standard für den App-Namen ist das Präfix des Benachrichtigungstyps.",
+  "flows.actionInput.notifications.attention.create.app.hint":
+    "Standard für den App-Namen ist das Präfix des Benachrichtigungstyps.",
   "flows.actionInput.notifications.attention.create.body.hint": "Optionale Erläuterung in der zweiten Zeile.",
-  "flows.actionInput.notifications.attention.create.canUndo.hint": "Schaltfläche „Rückgängig“ in der Bestätigung anzeigen?",
+  "flows.actionInput.notifications.attention.create.canUndo.hint":
+    "Schaltfläche „Rückgängig“ in der Bestätigung anzeigen?",
   "flows.actionInput.notifications.attention.create.deadlineAt.hint": "Frist als Unix-Zeitstempel in Millisekunden.",
-  "flows.actionInput.notifications.attention.create.decision.hint": "Beim Klicken den Detailbereich zur Entscheidung öffnen?",
-  "flows.actionInput.notifications.attention.create.delegateUserId.hint": "Optionale Benutzer-ID der Vertretung bei Eskalation.",
+  "flows.actionInput.notifications.attention.create.decision.hint":
+    "Beim Klicken den Detailbereich zur Entscheidung öffnen?",
+  "flows.actionInput.notifications.attention.create.delegateUserId.hint":
+    "Optionale Benutzer-ID der Vertretung bei Eskalation.",
   "flows.actionInput.notifications.attention.create.effect.because.label": "Grund",
   "flows.actionInput.notifications.attention.create.effect.figure.label": "Wichtigste Zahl",
-  "flows.actionInput.notifications.attention.create.expiresAt.hint": "Ablaufzeit als Unix-Zeitstempel in Millisekunden.",
-  "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint": "Anzahl der von der Aktion betroffenen Personen.",
+  "flows.actionInput.notifications.attention.create.expiresAt.hint":
+    "Ablaufzeit als Unix-Zeitstempel in Millisekunden.",
+  "flows.actionInput.notifications.attention.create.facts.affectedPeopleCount.hint":
+    "Anzahl der von der Aktion betroffenen Personen.",
   "flows.actionInput.notifications.attention.create.facts.amounts.hint": "In der Anfrage erkannte Geldbeträge.",
-  "flows.actionInput.notifications.attention.create.facts.capability.hint": "ID der Aktion für eine Anfrage ohne Dokumentbezug.",
-  "flows.actionInput.notifications.attention.create.facts.documentKind.hint": "Dokumenttyp wählen, z. B. Tabelle, Dokument oder Präsentation.",
-  "flows.actionInput.notifications.attention.create.facts.irreversible.hint": "Ist die Aktion nach Bestätigung unumkehrbar?",
+  "flows.actionInput.notifications.attention.create.facts.capability.hint":
+    "ID der Aktion für eine Anfrage ohne Dokumentbezug.",
+  "flows.actionInput.notifications.attention.create.facts.documentKind.hint":
+    "Dokumenttyp wählen, z. B. Tabelle, Dokument oder Präsentation.",
+  "flows.actionInput.notifications.attention.create.facts.irreversible.hint":
+    "Ist die Aktion nach Bestätigung unumkehrbar?",
   "flows.actionInput.notifications.attention.create.facts.kind.hint": "Dokumentänderung oder andere Anfrage wählen.",
-  "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint": "Sind Personen außerhalb der Organisation beteiligt?",
-  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint": "Empfänger außerhalb der bestätigten Domains der Organisation.",
-  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint": "Reicht die Aktion über den Arbeitsbereich oder die Organisation hinaus?",
+  "flows.actionInput.notifications.attention.create.facts.outsideOrg.hint":
+    "Sind Personen außerhalb der Organisation beteiligt?",
+  "flows.actionInput.notifications.attention.create.facts.outsideRecipients.hint":
+    "Empfänger außerhalb der bestätigten Domains der Organisation.",
+  "flows.actionInput.notifications.attention.create.facts.reachesExternal.hint":
+    "Reicht die Aktion über den Arbeitsbereich oder die Organisation hinaus?",
   "flows.actionInput.notifications.attention.create.facts.recipients.hint": "Tatsächliche Empfänger der Aktion.",
-  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint": "Vom System ermittelte Fakten als Stichpunkte auf der Karte und in der Detailansicht.",
-  "flows.actionInput.notifications.attention.create.key.hint": "Optionaler Idempotenzschlüssel gegen doppelte Verarbeitung.",
+  "flows.actionInput.notifications.attention.create.facts.summaryLines.hint":
+    "Vom System ermittelte Fakten als Stichpunkte auf der Karte und in der Detailansicht.",
+  "flows.actionInput.notifications.attention.create.key.hint":
+    "Optionaler Idempotenzschlüssel gegen doppelte Verarbeitung.",
   "flows.actionInput.notifications.attention.create.kind.hint": "ID des registrierten Eintragstyps.",
-  "flows.actionInput.notifications.attention.create.level.hint": "Priorität um höchstens eine Stufe erhöhen oder senken. Die Grenze der Quelle gilt weiterhin.",
+  "flows.actionInput.notifications.attention.create.level.hint":
+    "Priorität um höchstens eine Stufe erhöhen oder senken. Die Grenze der Quelle gilt weiterhin.",
   "flows.actionInput.notifications.attention.create.level.label": "Benachrichtigungspriorität",
   "flows.actionInput.notifications.attention.create.levelReason.hint": "Begründung der Prioritätsstufe.",
   "flows.actionInput.notifications.attention.create.link.hint": "Optionaler Pfad, der beim Klicken geöffnet wird.",
-  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint": "Optionale Benutzer-ID des ursprünglichen Eigentümers bei Vertretung.",
-  "flows.actionInput.notifications.attention.create.provenance.modelId.hint": "ID des Modells, das die Änderung vorgeschlagen hat.",
-  "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint": "Liegt die Quelle des Auslösers außerhalb der Organisation?",
-  "flows.actionInput.notifications.attention.create.provenance.provider.hint": "Anbieter-ID des Modells, das die Änderung vorgeschlagen hat.",
+  "flows.actionInput.notifications.attention.create.onBehalfOfUserId.hint":
+    "Optionale Benutzer-ID des ursprünglichen Eigentümers bei Vertretung.",
+  "flows.actionInput.notifications.attention.create.provenance.modelId.hint":
+    "ID des Modells, das die Änderung vorgeschlagen hat.",
+  "flows.actionInput.notifications.attention.create.provenance.outsideOrg.hint":
+    "Liegt die Quelle des Auslösers außerhalb der Organisation?",
+  "flows.actionInput.notifications.attention.create.provenance.provider.hint":
+    "Anbieter-ID des Modells, das die Änderung vorgeschlagen hat.",
   "flows.actionInput.notifications.attention.create.provenance.sourceId.hint": "ID der auslösenden Quelle.",
-  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint": "Typ der auslösenden Quelle, z. B. mail.message, chat.message, drive.file oder web.",
+  "flows.actionInput.notifications.attention.create.provenance.sourceKind.hint":
+    "Typ der auslösenden Quelle, z. B. mail.message, chat.message, drive.file oder web.",
   "flows.actionInput.notifications.attention.create.provenance.sourceLabel.hint": "Anzeigename der auslösenden Quelle.",
-  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint": "Wurde der Vorschlag durch Lesen externer oder nicht vertrauenswürdiger Inhalte ausgelöst?",
-  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint": "Auslöser der Änderung wählen — Person, Zeitplan, Routineaufgabe, Ablauf oder Inhalt.",
-  "flows.actionInput.notifications.attention.create.recipients.hint": "Standardmäßig an Sie selbst. Andere Empfänger erfordern Administratorrechte.",
-  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint": "Bei Aktivierung vor dem Bestätigen die Details öffnen.",
-  "flows.actionInput.notifications.attention.create.title.hint": "Einzeilige Zusammenfassung für Benachrichtigungsglocke, Karte und Detailbereich.",
+  "flows.actionInput.notifications.attention.create.provenance.suggestedByContent.hint":
+    "Wurde der Vorschlag durch Lesen externer oder nicht vertrauenswürdiger Inhalte ausgelöst?",
+  "flows.actionInput.notifications.attention.create.provenance.triggerKind.hint":
+    "Auslöser der Änderung wählen — Person, Zeitplan, Routineaufgabe, Ablauf oder Inhalt.",
+  "flows.actionInput.notifications.attention.create.recipients.hint":
+    "Standardmäßig an Sie selbst. Andere Empfänger erfordern Administratorrechte.",
+  "flows.actionInput.notifications.attention.create.requiresDetailReview.hint":
+    "Bei Aktivierung vor dem Bestätigen die Details öffnen.",
+  "flows.actionInput.notifications.attention.create.title.hint":
+    "Einzeilige Zusammenfassung für Benachrichtigungsglocke, Karte und Detailbereich.",
   "flows.actionInput.notifications.attention.dismiss.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.dismiss.id.label": "Element-ID",
   "flows.actionInput.notifications.attention.get.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.get.id.label": "Element-ID",
-  "flows.actionInput.notifications.attention.list.before.hint": "Beim letzten Aufruf als next zurückgegebene Eintrags-ID.",
+  "flows.actionInput.notifications.attention.list.before.hint":
+    "Beim letzten Aufruf als next zurückgegebene Eintrags-ID.",
   "flows.actionInput.notifications.attention.list.kind.hint": "Nach registrierter Benachrichtigungstyp-ID filtern.",
   "flows.actionInput.notifications.attention.list.level.hint": "Nach Priorität von P0 bis P3 filtern.",
   "flows.actionInput.notifications.attention.list.level.label": "Benachrichtigungspriorität",
   "flows.actionInput.notifications.attention.list.limit.hint": "Standardmäßig 30 Einträge pro Seite.",
-  "flows.actionInput.notifications.attention.list.status.hint": "Alle (Standard), Ungelesen, Zu erledigen und Abgeschlossen schließen ausgeblendete Einträge aus. Ausgeblendet zeigt sie separat.",
-  "flows.actionInput.notifications.attention.mutekind.itemId.hint": "Optionale ID des gleichzeitig auszublendenden aktuellen Eintrags.",
+  "flows.actionInput.notifications.attention.list.status.hint":
+    "Alle (Standard), Ungelesen, Zu erledigen und Abgeschlossen schließen ausgeblendete Einträge aus. Ausgeblendet zeigt sie separat.",
+  "flows.actionInput.notifications.attention.mutekind.itemId.hint":
+    "Optionale ID des gleichzeitig auszublendenden aktuellen Eintrags.",
   "flows.actionInput.notifications.attention.mutekind.kind.hint": "Stummzuschaltenden Benachrichtigungstyp wählen.",
-  "flows.actionInput.notifications.attention.nextcard.resume.label": "Erinnerungsplan nach Wiederaufnahme der Benachrichtigungen",
-  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint": "ID der zuletzt in dieser Sitzung angezeigten Erinnerungskarte.",
+  "flows.actionInput.notifications.attention.nextcard.resume.label":
+    "Erinnerungsplan nach Wiederaufnahme der Benachrichtigungen",
+  "flows.actionInput.notifications.attention.nextcard.resume.lastId.hint":
+    "ID der zuletzt in dieser Sitzung angezeigten Erinnerungskarte.",
   "flows.actionInput.notifications.attention.nextcard.resume.lastId.label": "ID der vorherigen Karte",
-  "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint": "Zeitpunkt, ab dem die nächste wartende normale Erinnerung erscheinen darf.",
+  "flows.actionInput.notifications.attention.nextcard.resume.nextAt.hint":
+    "Zeitpunkt, ab dem die nächste wartende normale Erinnerung erscheinen darf.",
   "flows.actionInput.notifications.attention.nextcard.resume.nextAt.label": "Zeitpunkt der nächsten Erinnerung",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint": "Zeitpunkt der ersten Kartenauswertung durch den Server nach der Benachrichtigungspause.",
-  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label": "Zeitpunkt der Wiederaufnahme der Erinnerungen",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.hint":
+    "Zeitpunkt der ersten Kartenauswertung durch den Server nach der Benachrichtigungspause.",
+  "flows.actionInput.notifications.attention.nextcard.resume.resumedAt.label":
+    "Zeitpunkt der Wiederaufnahme der Erinnerungen",
   "flows.actionInput.notifications.attention.open.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.open.id.label": "Element-ID",
-  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint": "Dringende Hinweise (P0) außerhalb der Arbeitszeit zulassen?",
-  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint": "Unberührte P1/P2-Karten werden nach standardmäßig 30 Sekunden in die Benachrichtigungszentrale verschoben.",
-  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint": "Mitglieds-ID für die Vertretung bei Eskalation oder Abwesenheit. null zum Entfernen.",
-  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint": "Weitere Typen für Desktopbenachrichtigungen neben P0.",
-  "flows.actionInput.notifications.attention.preferences.update.digestMail.hint": "Zusammenfassungen auch per E-Mail senden?",
-  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint": "Ortszeiten für die Zusammenstellung im Format HH:MM.",
-  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint": "Nur in der Zusammenfassung angezeigte Benachrichtigungstypen.",
-  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint": "Ende der Ruhezeit als Unix-Zeit in Millisekunden. null setzt Benachrichtigungen fort. Fokuszeiten im Kalender gelten weiterhin.",
+  "flows.actionInput.notifications.attention.preferences.update.allowP0OutsideHours.hint":
+    "Dringende Hinweise (P0) außerhalb der Arbeitszeit zulassen?",
+  "flows.actionInput.notifications.attention.preferences.update.cardCollapseSeconds.hint":
+    "Unberührte P1/P2-Karten werden nach standardmäßig 30 Sekunden in die Benachrichtigungszentrale verschoben.",
+  "flows.actionInput.notifications.attention.preferences.update.delegateUserId.hint":
+    "Mitglieds-ID für die Vertretung bei Eskalation oder Abwesenheit. null zum Entfernen.",
+  "flows.actionInput.notifications.attention.preferences.update.desktopKinds.hint":
+    "Weitere Typen für Desktopbenachrichtigungen neben P0.",
+  "flows.actionInput.notifications.attention.preferences.update.digestMail.hint":
+    "Zusammenfassungen auch per E-Mail senden?",
+  "flows.actionInput.notifications.attention.preferences.update.digestTimes.hint":
+    "Ortszeiten für die Zusammenstellung im Format HH:MM.",
+  "flows.actionInput.notifications.attention.preferences.update.mutedKinds.hint":
+    "Nur in der Zusammenfassung angezeigte Benachrichtigungstypen.",
+  "flows.actionInput.notifications.attention.preferences.update.pausedUntil.hint":
+    "Ende der Ruhezeit als Unix-Zeit in Millisekunden. null setzt Benachrichtigungen fort. Fokuszeiten im Kalender gelten weiterhin.",
   "flows.actionInput.notifications.attention.present.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.present.id.label": "Element-ID",
   "flows.actionInput.notifications.attention.restore.id.hint": "ID des ausgeblendeten Eintrags.",
   "flows.actionInput.notifications.attention.restore.id.label": "Element-ID",
   "flows.actionInput.notifications.attention.snooze.id.hint": "ID des zu bearbeitenden Eintrags.",
   "flows.actionInput.notifications.attention.snooze.id.label": "Element-ID",
-  "flows.actionInput.notifications.attention.snooze.until.hint": "Künftiger Erinnerungszeitpunkt als Unix-Zeitstempel in Millisekunden.",
+  "flows.actionInput.notifications.attention.snooze.until.hint":
+    "Künftiger Erinnerungszeitpunkt als Unix-Zeitstempel in Millisekunden.",
   "flows.actionInput.notifications.attention.snooze.until.label": "Zeitpunkt der erneuten Erinnerung",
   "flows.actionInput.notifications.device.register.appId.hint": "Bundle-ID oder Paketname der App.",
-  "flows.actionInput.notifications.device.register.environment.hint": "Für iOS-Builds mit Apple-Sandbox die Entwicklungsumgebung wählen.",
+  "flows.actionInput.notifications.device.register.environment.hint":
+    "Für iOS-Builds mit Apple-Sandbox die Entwicklungsumgebung wählen.",
   "flows.actionInput.notifications.device.register.name.hint": "Eigener Gerätename.",
-  "flows.actionInput.notifications.device.register.service.hint": "Apple APNs für iOS, Google FCM für Android. Falls FCM fehlt, den Dienst des Geräteherstellers wählen.",
-  "flows.actionInput.notifications.device.register.token.hint": "Gerätetoken oder Registrierungs-ID vom Push-Dienst für die App.",
-  "flows.actionInput.notifications.device.register.voipToken.hint": "Unter iOS für an CallKit gemeldete Anrufe das PushKit-Token eingeben, sonst leer lassen.",
+  "flows.actionInput.notifications.device.register.service.hint":
+    "Apple APNs für iOS, Google FCM für Android. Falls FCM fehlt, den Dienst des Geräteherstellers wählen.",
+  "flows.actionInput.notifications.device.register.token.hint":
+    "Gerätetoken oder Registrierungs-ID vom Push-Dienst für die App.",
+  "flows.actionInput.notifications.device.register.voipToken.hint":
+    "Unter iOS für an CallKit gemeldete Anrufe das PushKit-Token eingeben, sonst leer lassen.",
   "flows.actionInput.notifications.device.revoke.device.hint": "Gerät aus der Geräteliste auswählen.",
   "flows.actionInput.notifications.device.unregister.device.hint": "Gerät aus der Geräteliste auswählen.",
   "flows.actionInput.notifications.mention.undo.mention.hint": "Ausstehende Erwähnung auswählen.",
   "flows.actionInput.notifications.notice.list.before.hint": "ID einer Ankündigung zur Anzeige älterer Ankündigungen.",
   "flows.actionInput.notifications.notice.list.limit.hint": "Standardmäßig werden 20 Einträge zurückgegeben.",
-  "flows.actionInput.notifications.notice.send.audience.hint": "Alle Organisationsmitglieder ohne Gäste, eine Gruppe samt Untergruppen oder eine Person.",
-  "flows.actionInput.notifications.notice.send.audience.id.hint": "Gruppen- oder Benutzer-ID. Für die ganze Organisation leer lassen.",
-  "flows.actionInput.notifications.notice.send.channels.hint": "Glocke, mobile Push-Nachricht oder E-Mail wählen. Für E-Mails muss die Organisation den Versand aktiviert haben.",
+  "flows.actionInput.notifications.notice.send.audience.hint":
+    "Alle Organisationsmitglieder ohne Gäste, eine Gruppe samt Untergruppen oder eine Person.",
+  "flows.actionInput.notifications.notice.send.audience.id.hint":
+    "Gruppen- oder Benutzer-ID. Für die ganze Organisation leer lassen.",
+  "flows.actionInput.notifications.notice.send.channels.hint":
+    "Glocke, mobile Push-Nachricht oder E-Mail wählen. Für E-Mails muss die Organisation den Versand aktiviert haben.",
   "flows.actionInput.notifications.notice.send.text.hint": "Inhalt der Ankündigung als Klartext.",
   "flows.actionInput.notifications.notice.send.title.hint": "Thema der Ankündigung in einer Zeile.",
-  "flows.actionInput.notifications.notice.send.urgency.hint": "Ankündigungen mit hoher Priorität wecken das Telefon wie eine Direktnachricht.",
-  "flows.actionInput.notifications.notification.count.bySource.hint": "Ungelesene, nicht ausgeblendete Benachrichtigungen auch nach App und Kategorie zählen.",
+  "flows.actionInput.notifications.notice.send.urgency.hint":
+    "Ankündigungen mit hoher Priorität wecken das Telefon wie eine Direktnachricht.",
+  "flows.actionInput.notifications.notification.count.bySource.hint":
+    "Ungelesene, nicht ausgeblendete Benachrichtigungen auch nach App und Kategorie zählen.",
   "flows.actionInput.notifications.notification.count.bySource.label": "Nach Quelle zählen",
-  "flows.actionInput.notifications.notification.list.app.hint": "Nur Benachrichtigungen einer bestimmten App wie Chat anzeigen.",
-  "flows.actionInput.notifications.notification.list.before.hint": "Benachrichtigungs-ID zur Anzeige älterer Benachrichtigungen.",
+  "flows.actionInput.notifications.notification.list.app.hint":
+    "Nur Benachrichtigungen einer bestimmten App wie Chat anzeigen.",
+  "flows.actionInput.notifications.notification.list.before.hint":
+    "Benachrichtigungs-ID zur Anzeige älterer Benachrichtigungen.",
   "flows.actionInput.notifications.notification.list.limit.hint": "Standardmäßig werden 20 Einträge zurückgegeben.",
-  "flows.actionInput.notifications.notification.list.since.hint": "Nur Benachrichtigungen ab dieser Unix-Zeit in Millisekunden.",
+  "flows.actionInput.notifications.notification.list.since.hint":
+    "Nur Benachrichtigungen ab dieser Unix-Zeit in Millisekunden.",
   "flows.actionInput.notifications.notification.list.since.label": "Startzeit",
-  "flows.actionInput.notifications.notification.list.sources.hint": "Benachrichtigungen aus einer der Quellen anzeigen, ausgeblendete ausgenommen.",
+  "flows.actionInput.notifications.notification.list.sources.hint":
+    "Benachrichtigungen aus einer der Quellen anzeigen, ausgeblendete ausgenommen.",
   "flows.actionInput.notifications.notification.list.unread.hint": "Nur ungelesene Benachrichtigungen.",
   "flows.actionInput.notifications.notification.read.all.hint": "Alle eigenen Benachrichtigungen auswählen.",
   "flows.actionInput.notifications.notification.read.ids.hint": "Zu markierende Benachrichtigungen auswählen.",
@@ -4232,44 +5671,58 @@ export default {
   "flows.actionInput.notifications.status.get.test.hint": "ID der Testbenachrichtigung.",
   "flows.actionInput.notifications.subscription.changed.comments.label": "Kommentarbenachrichtigungen",
   "flows.actionInput.notifications.subscription.changed.edits.label": "Bearbeitungsbenachrichtigungen",
-  "flows.actionInput.notifications.subscription.list.resourceType.hint": "Optional nach Ressourcentyp filtern, z. B. drive.file.",
+  "flows.actionInput.notifications.subscription.list.resourceType.hint":
+    "Optional nach Ressourcentyp filtern, z. B. drive.file.",
   "flows.actionInput.notifications.subscription.set.comments.label": "Kommentarbenachrichtigungen",
   "flows.actionInput.notifications.subscription.set.comments.option.yours": "Kommentare für Sie",
   "flows.actionInput.notifications.subscription.set.edits.label": "Benachrichtigungen bei Bearbeitungen",
-  "flows.actionInput.office.base.read.hint": "Datensätze der intelligenten Tabelle nach Tabelle, Startposition und Anzahl lesen. Keine A1-Bereiche oder Blatt-IDs verwenden.",
+  "flows.actionInput.office.base.read.hint":
+    "Datensätze der intelligenten Tabelle nach Tabelle, Startposition und Anzahl lesen. Keine A1-Bereiche oder Blatt-IDs verwenden.",
   "flows.actionInput.office.base.read.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.base.read.limit.hint": "Standardmäßig 100 Datensätze lesen.",
   "flows.actionInput.office.base.read.offset.hint": "Standardmäßig 0 Datensätze überspringen.",
   "flows.actionInput.office.base.read.table.hint": "Tabellenname oder -ID. Standard ist die erste Tabelle.",
-  "flows.actionInput.office.base.reshape.hint": "Nur Tabellen, Felder und Auswahloptionen können geändert werden. Zellen lassen sich nicht verbinden.",
-  "flows.actionInput.office.base.reshape.change.hint": "Eine der aufgeführten Tabellen- oder Feldänderungen wählen. Das Zelllayout ist nicht verfügbar.",
+  "flows.actionInput.office.base.reshape.hint":
+    "Nur Tabellen, Felder und Auswahloptionen können geändert werden. Zellen lassen sich nicht verbinden.",
+  "flows.actionInput.office.base.reshape.change.hint":
+    "Eine der aufgeführten Tabellen- oder Feldänderungen wählen. Das Zelllayout ist nicht verfügbar.",
   "flows.actionInput.office.base.reshape.field.hint": "Name oder ID des zu ändernden Felds.",
   "flows.actionInput.office.base.reshape.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.base.reshape.name.hint": "Neuer Name beim Erstellen oder Umbenennen einer Tabelle oder eines Felds.",
-  "flows.actionInput.office.base.reshape.options.hint": "Optionsnamen beim Hinzufügen eines Auswahlfelds oder weiterer Optionen.",
+  "flows.actionInput.office.base.reshape.name.hint":
+    "Neuer Name beim Erstellen oder Umbenennen einer Tabelle oder eines Felds.",
+  "flows.actionInput.office.base.reshape.options.hint":
+    "Optionsnamen beim Hinzufügen eines Auswahlfelds oder weiterer Optionen.",
   "flows.actionInput.office.base.reshape.table.hint": "Tabellenname oder -ID. Standard ist die erste Tabelle.",
   "flows.actionInput.office.base.reshape.type.hint": "Neue Felder haben standardmäßig den Typ Text.",
-  "flows.actionInput.office.base.write.hint": "Werte nach Feldnamen angeben. Für Auswahlfelder Optionsnamen verwenden. Zeilennummern, Zellen und verbundene Bereiche sind nicht zulässig.",
+  "flows.actionInput.office.base.write.hint":
+    "Werte nach Feldnamen angeben. Für Auswahlfelder Optionsnamen verwenden. Zeilennummern, Zellen und verbundene Bereiche sind nicht zulässig.",
   "flows.actionInput.office.base.write.delete.hint": "Liste der IDs zu löschender Datensätze.",
   "flows.actionInput.office.base.write.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.base.write.records.hint": "Zu ergänzende oder zu ändernde Datensätze.",
-  "flows.actionInput.office.base.write.records.item.id.hint": "Zu ändernden Datensatz angeben. Leer lassen für einen neuen.",
+  "flows.actionInput.office.base.write.records.item.id.hint":
+    "Zu ändernden Datensatz angeben. Leer lassen für einen neuen.",
   "flows.actionInput.office.base.write.records.item.values.hint": "Werte nach Feldnamen.",
   "flows.actionInput.office.base.write.table.hint": "Tabellenname oder -ID. Standard ist die erste Tabelle.",
   "flows.actionInput.office.board.add.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.board.add.items.item.color.hint": "Haftnotizen sind standardmäßig blau. Füllfarbe für Formen, z. B. #fbbc04.",
-  "flows.actionInput.office.board.add.items.item.feedback.hint": "Für Verbinder zurück zu einem früheren Schritt aktivieren, etwa zum erneuten Einreichen nach Ablehnung.",
-  "flows.actionInput.office.board.add.items.item.from.hint": "Für Verbinder die Element-ID oder den Schlüssel eines früheren Eintrags verwenden.",
+  "flows.actionInput.office.board.add.items.item.color.hint":
+    "Haftnotizen sind standardmäßig blau. Füllfarbe für Formen, z. B. #fbbc04.",
+  "flows.actionInput.office.board.add.items.item.feedback.hint":
+    "Für Verbinder zurück zu einem früheren Schritt aktivieren, etwa zum erneuten Einreichen nach Ablehnung.",
+  "flows.actionInput.office.board.add.items.item.from.hint":
+    "Für Verbinder die Element-ID oder den Schlüssel eines früheren Eintrags verwenden.",
   "flows.actionInput.office.board.add.items.item.fromCardinality.label": "Kardinalität am Startpunkt",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.one": "Genau eins",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.oneOrMany": "Mindestens eins",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrMany": "Null oder mehr",
   "flows.actionInput.office.board.add.items.item.fromCardinality.option.zeroOrOne": "Null oder eins",
-  "flows.actionInput.office.board.add.items.item.height.hint": "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
-  "flows.actionInput.office.board.add.items.item.key.hint": "Name für from und to nachfolgender Verbinder in diesem Aufruf.",
+  "flows.actionInput.office.board.add.items.item.height.hint":
+    "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
+  "flows.actionInput.office.board.add.items.item.key.hint":
+    "Name für from und to nachfolgender Verbinder in diesem Aufruf.",
   "flows.actionInput.office.board.add.items.item.key.label": "Referenzname für Verbindungslinien",
   "flows.actionInput.office.board.add.items.item.left.hint": "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
-  "flows.actionInput.office.board.add.items.item.relation.hint": "Optionale Verbindernotation für Klassen- oder ER-Diagramme.",
+  "flows.actionInput.office.board.add.items.item.relation.hint":
+    "Optionale Verbindernotation für Klassen- oder ER-Diagramme.",
   "flows.actionInput.office.board.add.items.item.relation.label": "Beziehungstyp",
   "flows.actionInput.office.board.add.items.item.relation.option.aggregation": "Aggregation",
   "flows.actionInput.office.board.add.items.item.relation.option.association": "Assoziation",
@@ -4280,10 +5733,13 @@ export default {
   "flows.actionInput.office.board.add.items.item.relation.option.identifying": "Identifizierende Beziehung",
   "flows.actionInput.office.board.add.items.item.relation.option.nonIdentifying": "Nicht identifizierende Beziehung",
   "flows.actionInput.office.board.add.items.item.relation.option.realization": "Realisierung",
-  "flows.actionInput.office.board.add.items.item.rows.hint": "Klassen nach Attributen und Methoden gruppieren. Für Entitäten je Zeile Schlüssel, Feld und Typ. Für Mindmaps je Zeile ein Zweigpfad ohne Wurzel.",
+  "flows.actionInput.office.board.add.items.item.rows.hint":
+    "Klassen nach Attributen und Methoden gruppieren. Für Entitäten je Zeile Schlüssel, Feld und Typ. Für Mindmaps je Zeile ein Zweigpfad ohne Wurzel.",
   "flows.actionInput.office.board.add.items.item.shape.hint": "Standardform ist ein abgerundetes Rechteck (roundRect).",
-  "flows.actionInput.office.board.add.items.item.text.hint": "Titel für Klassen, Entitäten und Mindmaps erforderlich. Bei Verbindern ist der Beziehungsname optional.",
-  "flows.actionInput.office.board.add.items.item.to.hint": "Für Verbinder die Element-ID oder den Schlüssel eines früheren Eintrags verwenden.",
+  "flows.actionInput.office.board.add.items.item.text.hint":
+    "Titel für Klassen, Entitäten und Mindmaps erforderlich. Bei Verbindern ist der Beziehungsname optional.",
+  "flows.actionInput.office.board.add.items.item.to.hint":
+    "Für Verbinder die Element-ID oder den Schlüssel eines früheren Eintrags verwenden.",
   "flows.actionInput.office.board.add.items.item.toCardinality.label": "Kardinalität am Endpunkt",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.one": "Genau eins",
   "flows.actionInput.office.board.add.items.item.toCardinality.option.oneOrMany": "Mindestens eins",
@@ -4294,7 +5750,8 @@ export default {
   "flows.actionInput.office.board.add.items.item.type.option.connector": "Verbindungslinie",
   "flows.actionInput.office.board.add.items.item.type.option.entity": "Entität",
   "flows.actionInput.office.board.add.items.item.type.option.mindmap": "Mindmap",
-  "flows.actionInput.office.board.add.items.item.width.hint": "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
+  "flows.actionInput.office.board.add.items.item.width.hint":
+    "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
   "flows.actionInput.office.board.add.items.label": "Liste der Whiteboard-Elemente",
   "flows.actionInput.office.board.change.color.hint": "Farbname der Haftnotiz oder Farbwert wie #fbbc04.",
   "flows.actionInput.office.board.change.element.hint": "ID des Elements auf dem Whiteboard.",
@@ -4304,31 +5761,45 @@ export default {
   "flows.actionInput.office.board.change.top.hint": "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
   "flows.actionInput.office.board.change.width.hint": "In Whiteboard-Einheiten ab dem Ursprung des Whiteboards.",
   "flows.actionInput.office.board.read.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.comment.add.attachments.hint": "IDs lesbarer Drive-Dateien in der gewünschten Reihenfolge. Alle Leser benötigen eigene Zugriffsrechte.",
+  "flows.actionInput.office.comment.add.attachments.hint":
+    "IDs lesbarer Drive-Dateien in der gewünschten Reihenfolge. Alle Leser benötigen eigene Zugriffsrechte.",
   "flows.actionInput.office.comment.add.cell.hint": "Zelladresse, z. B. B2.",
   "flows.actionInput.office.comment.add.elementId.hint": "Element-ID in der Präsentation oder auf dem Whiteboard.",
   "flows.actionInput.office.comment.add.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.comment.add.mentions.hint": "Jede erwähnte Person erhält nach der von der Organisation festgelegten Wartezeit eine Benachrichtigung.",
+  "flows.actionInput.office.comment.add.mentions.hint":
+    "Jede erwähnte Person erhält nach der von der Organisation festgelegten Wartezeit eine Benachrichtigung.",
   "flows.actionInput.office.comment.add.mentions.item.person.hint": "Verzeichnis-ID aus der Personensuche.",
-  "flows.actionInput.office.comment.add.mentions.item.replace.hint": "Die Erwähnung ersetzt den ersten Treffer. Leer lassen, um sie anzuhängen.",
-  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint": "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
-  "flows.actionInput.office.comment.add.pageId.hint": "Folien-ID bei Präsentationen. Beim Whiteboard die Seiten-ID, standardmäßig die erste Seite.",
-  "flows.actionInput.office.comment.add.quote.hint": "Exakter Text aus einem Absatz. Der erste Treffer im Haupttext wird verwendet.",
+  "flows.actionInput.office.comment.add.mentions.item.replace.hint":
+    "Die Erwähnung ersetzt den ersten Treffer. Leer lassen, um sie anzuhängen.",
+  "flows.actionInput.office.comment.add.mentions.item.withoutNotifying.hint":
+    "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
+  "flows.actionInput.office.comment.add.pageId.hint":
+    "Folien-ID bei Präsentationen. Beim Whiteboard die Seiten-ID, standardmäßig die erste Seite.",
+  "flows.actionInput.office.comment.add.quote.hint":
+    "Exakter Text aus einem Absatz. Der erste Treffer im Haupttext wird verwendet.",
   "flows.actionInput.office.comment.add.recordId.hint": "Datensatz-ID in der intelligenten Tabelle.",
   "flows.actionInput.office.comment.add.sheetId.hint": "Tabellenblatt-ID. Standard ist das erste Blatt.",
-  "flows.actionInput.office.comment.add.tableId.hint": "Tabellen-ID in der intelligenten Tabelle. Standard ist die erste Tabelle.",
-  "flows.actionInput.office.comment.add.text.hint": "Ein Zeilenumbruch beginnt einen neuen Absatz. Personen separat in der Erwähnungsliste angeben.",
-  "flows.actionInput.office.comment.delete.commentId.hint": "ID des zu löschenden Kommentars. Bei leerem Feld wird der gesamte Thread gelöscht.",
+  "flows.actionInput.office.comment.add.tableId.hint":
+    "Tabellen-ID in der intelligenten Tabelle. Standard ist die erste Tabelle.",
+  "flows.actionInput.office.comment.add.text.hint":
+    "Ein Zeilenumbruch beginnt einen neuen Absatz. Personen separat in der Erwähnungsliste angeben.",
+  "flows.actionInput.office.comment.delete.commentId.hint":
+    "ID des zu löschenden Kommentars. Bei leerem Feld wird der gesamte Thread gelöscht.",
   "flows.actionInput.office.comment.delete.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.comment.delete.threadId.hint": "Thread-ID aus der Kommentarliste.",
-  "flows.actionInput.office.comment.edit.attachments.hint": "IDs lesbarer Drive-Dateien in der gewünschten Reihenfolge. Alle Leser benötigen eigene Zugriffsrechte.",
+  "flows.actionInput.office.comment.edit.attachments.hint":
+    "IDs lesbarer Drive-Dateien in der gewünschten Reihenfolge. Alle Leser benötigen eigene Zugriffsrechte.",
   "flows.actionInput.office.comment.edit.commentId.hint": "Kommentar-ID aus der Kommentarliste.",
   "flows.actionInput.office.comment.edit.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.comment.edit.mentions.hint": "Jede erwähnte Person erhält nach der von der Organisation festgelegten Wartezeit eine Benachrichtigung.",
+  "flows.actionInput.office.comment.edit.mentions.hint":
+    "Jede erwähnte Person erhält nach der von der Organisation festgelegten Wartezeit eine Benachrichtigung.",
   "flows.actionInput.office.comment.edit.mentions.item.person.hint": "Verzeichnis-ID aus der Personensuche.",
-  "flows.actionInput.office.comment.edit.mentions.item.replace.hint": "Die Erwähnung ersetzt den ersten Treffer. Leer lassen, um sie anzuhängen.",
-  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint": "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
-  "flows.actionInput.office.comment.edit.text.hint": "Ein Zeilenumbruch beginnt einen neuen Absatz. Personen separat in der Erwähnungsliste angeben.",
+  "flows.actionInput.office.comment.edit.mentions.item.replace.hint":
+    "Die Erwähnung ersetzt den ersten Treffer. Leer lassen, um sie anzuhängen.",
+  "flows.actionInput.office.comment.edit.mentions.item.withoutNotifying.hint":
+    "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
+  "flows.actionInput.office.comment.edit.text.hint":
+    "Ein Zeilenumbruch beginnt einen neuen Absatz. Personen separat in der Erwähnungsliste angeben.",
   "flows.actionInput.office.comment.edit.threadId.hint": "Thread-ID aus der Kommentarliste.",
   "flows.actionInput.office.comment.list.commentId.hint": "Kommentar-ID aus der Kommentarliste.",
   "flows.actionInput.office.comment.list.cursor.hint": "Fortsetzungsposition aus dem letzten Ergebnis eingeben.",
@@ -4338,56 +5809,80 @@ export default {
   "flows.actionInput.office.comment.reaction.set.commentId.hint": "Kommentar-ID aus der Kommentarliste.",
   "flows.actionInput.office.comment.reaction.set.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.comment.reaction.set.threadId.hint": "Thread-ID aus der Kommentarliste.",
-  "flows.actionInput.office.comment.reply.attachments.hint": "IDs lesbarer Drive-Dateien in der gewünschten Reihenfolge. Alle Leser benötigen eigene Zugriffsrechte.",
+  "flows.actionInput.office.comment.reply.attachments.hint":
+    "IDs lesbarer Drive-Dateien in der gewünschten Reihenfolge. Alle Leser benötigen eigene Zugriffsrechte.",
   "flows.actionInput.office.comment.reply.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.comment.reply.mentions.hint": "Jede erwähnte Person erhält nach der von der Organisation festgelegten Wartezeit eine Benachrichtigung.",
+  "flows.actionInput.office.comment.reply.mentions.hint":
+    "Jede erwähnte Person erhält nach der von der Organisation festgelegten Wartezeit eine Benachrichtigung.",
   "flows.actionInput.office.comment.reply.mentions.item.person.hint": "Verzeichnis-ID aus der Personensuche.",
-  "flows.actionInput.office.comment.reply.mentions.item.replace.hint": "Die Erwähnung ersetzt den ersten Treffer. Leer lassen, um sie anzuhängen.",
-  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint": "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
-  "flows.actionInput.office.comment.reply.replyToCommentId.hint": "ID des Kommentars im selben Thread, auf den Sie antworten. Leer lassen für eine Antwort an den Thread.",
-  "flows.actionInput.office.comment.reply.text.hint": "Ein Zeilenumbruch beginnt einen neuen Absatz. Personen separat in der Erwähnungsliste angeben.",
+  "flows.actionInput.office.comment.reply.mentions.item.replace.hint":
+    "Die Erwähnung ersetzt den ersten Treffer. Leer lassen, um sie anzuhängen.",
+  "flows.actionInput.office.comment.reply.mentions.item.withoutNotifying.hint":
+    "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
+  "flows.actionInput.office.comment.reply.replyToCommentId.hint":
+    "ID des Kommentars im selben Thread, auf den Sie antworten. Leer lassen für eine Antwort an den Thread.",
+  "flows.actionInput.office.comment.reply.text.hint":
+    "Ein Zeilenumbruch beginnt einen neuen Absatz. Personen separat in der Erwähnungsliste angeben.",
   "flows.actionInput.office.comment.reply.threadId.hint": "Thread-ID aus der Kommentarliste.",
   "flows.actionInput.office.comment.resolve.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.comment.resolve.threadId.hint": "Thread-ID aus der Kommentarliste.",
   "flows.actionInput.office.comment.translate.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.comment.translate.to.label": "Zielsprache",
-  "flows.actionInput.office.doc.condense.apply.hint": "Standardmäßig wird der gekürzte Text nicht ins Dokument geschrieben.",
-  "flows.actionInput.office.doc.condense.beforeParagraph.hint": "Native ID des Absatzes, vor dem der Inhalt eingefügt wird.",
-  "flows.actionInput.office.doc.condense.blocks.hint": "In einer früheren Vorschau geprüfte gekürzte Blöcke direkt übernehmen.",
+  "flows.actionInput.office.doc.condense.apply.hint":
+    "Standardmäßig wird der gekürzte Text nicht ins Dokument geschrieben.",
+  "flows.actionInput.office.doc.condense.beforeParagraph.hint":
+    "Native ID des Absatzes, vor dem der Inhalt eingefügt wird.",
+  "flows.actionInput.office.doc.condense.blocks.hint":
+    "In einer früheren Vorschau geprüfte gekürzte Blöcke direkt übernehmen.",
   "flows.actionInput.office.doc.condense.blocks.item.kind.hint": "Abschnittsüberschrift oder Textabsatz.",
   "flows.actionInput.office.doc.condense.blocks.item.level.hint": "Ebene 1 bis 6, nur für Überschriften.",
   "flows.actionInput.office.doc.condense.blocks.item.level.label": "Überschriftenebene",
-  "flows.actionInput.office.doc.condense.blocks.item.text.hint": "Unformatierter Text der Überschrift oder des Absatzes.",
+  "flows.actionInput.office.doc.condense.blocks.item.text.hint":
+    "Unformatierter Text der Überschrift oder des Absatzes.",
   "flows.actionInput.office.doc.condense.expectedRevision.hint": "Genaue gespeicherte Revision des Dokuments.",
   "flows.actionInput.office.doc.condense.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.doc.condense.instructions.hint": "Optionale Hinweise dazu, was beim Kürzen erhalten bleiben soll.",
+  "flows.actionInput.office.doc.condense.instructions.hint":
+    "Optionale Hinweise dazu, was beim Kürzen erhalten bleiben soll.",
   "flows.actionInput.office.doc.condense.maxWords.hint": "Optionale Obergrenze für die Wortzahl.",
   "flows.actionInput.office.doc.condense.mode.hint": "Standardmäßig die Auswahl ersetzen, sonst den Text einfügen.",
-  "flows.actionInput.office.doc.condense.range.hint": "Optionale Auswahl über UTF-16-Offsets der gespeicherten Revision, einschließlich Start und ohne Ende.",
+  "flows.actionInput.office.doc.condense.range.hint":
+    "Optionale Auswahl über UTF-16-Offsets der gespeicherten Revision, einschließlich Start und ohne Ende.",
   "flows.actionInput.office.doc.condense.range.segment.hint": "Optionale Segment-ID der Kopf- oder Fußzeile.",
-  "flows.actionInput.office.doc.condense.style.hint": "Kurzfassung (Standard), Stichpunkte oder Zusammenfassung für die Geschäftsleitung.",
+  "flows.actionInput.office.doc.condense.style.hint":
+    "Kurzfassung (Standard), Stichpunkte oder Zusammenfassung für die Geschäftsleitung.",
   "flows.actionInput.office.doc.condense.style.label": "Format der Zusammenfassung",
-  "flows.actionInput.office.doc.draft.expectedRevision.hint": "Bei Angabe eines Dokuments die genaue gespeicherte Revision der aktuellen Ansicht eintragen.",
+  "flows.actionInput.office.doc.draft.expectedRevision.hint":
+    "Bei Angabe eines Dokuments die genaue gespeicherte Revision der aktuellen Ansicht eintragen.",
   "flows.actionInput.office.doc.draft.id.hint": "Optional das geöffnete Dokument oder intelligente Dokument angeben.",
-  "flows.actionInput.office.doc.draft.instructions.hint": "Thema, Zielgruppe und weitere Anforderungen an das Dokument beschreiben.",
-  "flows.actionInput.office.doc.draft.sample.hint": "ID eines lesbaren Dokuments oder intelligenten Dokuments als Vorlage für Überschriftenstruktur und Ton. Das Original bleibt unverändert.",
+  "flows.actionInput.office.doc.draft.instructions.hint":
+    "Thema, Zielgruppe und weitere Anforderungen an das Dokument beschreiben.",
+  "flows.actionInput.office.doc.draft.sample.hint":
+    "ID eines lesbaren Dokuments oder intelligenten Dokuments als Vorlage für Überschriftenstruktur und Ton. Das Original bleibt unverändert.",
   "flows.actionInput.office.doc.draft.sample.label": "Stilvorlage",
-  "flows.actionInput.office.doc.draft.sources.hint": "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
+  "flows.actionInput.office.doc.draft.sources.hint":
+    "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
   "flows.actionInput.office.doc.draft.style.hint": "Optionaler Ton oder Schreibstil, etwa knapp und formell.",
   "flows.actionInput.office.doc.draft.style.label": "Schreibstil",
-  "flows.actionInput.office.doc.illustrate.expectedRevision.hint": "Bei Angabe eines Dokuments die genaue gespeicherte Revision eintragen.",
-  "flows.actionInput.office.doc.illustrate.id.hint": "Optionale ID des Dokuments oder intelligenten Dokuments für dieses Bild.",
+  "flows.actionInput.office.doc.illustrate.expectedRevision.hint":
+    "Bei Angabe eines Dokuments die genaue gespeicherte Revision eintragen.",
+  "flows.actionInput.office.doc.illustrate.id.hint":
+    "Optionale ID des Dokuments oder intelligenten Dokuments für dieses Bild.",
   "flows.actionInput.office.doc.illustrate.prompt.hint": "Beschreiben Sie, was das Bild zeigen soll.",
-  "flows.actionInput.office.doc.illustrate.shape.hint": "In Dokumenten standardmäßig quadratisch, alternativ Quer- oder Hochformat.",
-  "flows.actionInput.office.doc.illustrate.style.hint": "Optionaler Stil, etwa Diagramm, Aquarell oder fotorealistisch.",
-  "flows.actionInput.office.doc.illustrate.useDocContext.hint": "Ein Auszug aus dem angegebenen Dokument kann als Kontext dienen.",
+  "flows.actionInput.office.doc.illustrate.shape.hint":
+    "In Dokumenten standardmäßig quadratisch, alternativ Quer- oder Hochformat.",
+  "flows.actionInput.office.doc.illustrate.style.hint":
+    "Optionaler Stil, etwa Diagramm, Aquarell oder fotorealistisch.",
+  "flows.actionInput.office.doc.illustrate.useDocContext.hint":
+    "Ein Auszug aus dem angegebenen Dokument kann als Kontext dienen.",
   "flows.actionInput.office.doc.image.place.alt.hint": "Kurze Bildbeschreibung für Screenreader.",
   "flows.actionInput.office.doc.image.place.alt.label": "Alternativtext",
-  "flows.actionInput.office.doc.image.place.beforeParagraph.hint": "ID des Absatzes, vor dem das Bild eingefügt wird. Leer lassen für das Dokumentende.",
+  "flows.actionInput.office.doc.image.place.beforeParagraph.hint":
+    "ID des Absatzes, vor dem das Bild eingefügt wird. Leer lassen für das Dokumentende.",
   "flows.actionInput.office.doc.image.place.beforeParagraph.label": "Einfügeposition",
   "flows.actionInput.office.doc.image.place.data.hint": "Base64-codierte PNG-, JPEG- oder WebP-Bilddaten.",
   "flows.actionInput.office.doc.image.place.data.label": "Bilddaten",
-  "flows.actionInput.office.doc.image.place.expectedRevision.hint": "Gespeicherte Dokumentversion zum Zeitpunkt der Bildprüfung.",
+  "flows.actionInput.office.doc.image.place.expectedRevision.hint":
+    "Gespeicherte Dokumentversion zum Zeitpunkt der Bildprüfung.",
   "flows.actionInput.office.doc.image.place.expectedRevision.label": "Dokumentversion",
   "flows.actionInput.office.doc.image.place.height.hint": "Anzeigehöhe in Pixeln.",
   "flows.actionInput.office.doc.image.place.height.label": "Anzeigehöhe",
@@ -4400,55 +5895,81 @@ export default {
   "flows.actionInput.office.doc.image.place.mediaType.option.image/webp": "WebP-Bild",
   "flows.actionInput.office.doc.image.place.width.hint": "Breite in Pixeln.",
   "flows.actionInput.office.doc.image.place.width.label": "Anzeigebreite",
-  "flows.actionInput.office.doc.place.beforeParagraph.hint": "ID des Absatzes, vor dem eingefügt wird. Leer lassen zum Anhängen am Dokumentende.",
-  "flows.actionInput.office.doc.place.blocks.hint": "Geprüfte Überschriften und Absätze in der gewünschten Reihenfolge.",
+  "flows.actionInput.office.doc.place.beforeParagraph.hint":
+    "ID des Absatzes, vor dem eingefügt wird. Leer lassen zum Anhängen am Dokumentende.",
+  "flows.actionInput.office.doc.place.blocks.hint":
+    "Geprüfte Überschriften und Absätze in der gewünschten Reihenfolge.",
   "flows.actionInput.office.doc.place.blocks.item.kind.hint": "Abschnittsüberschrift oder Textabsatz.",
   "flows.actionInput.office.doc.place.blocks.item.level.hint": "Ebene 1 bis 6, nur für Überschriften.",
   "flows.actionInput.office.doc.place.blocks.item.level.label": "Überschriftenebene",
   "flows.actionInput.office.doc.place.blocks.item.text.hint": "Unformatierter Text der Überschrift oder des Absatzes.",
-  "flows.actionInput.office.doc.place.expectedRevision.hint": "Genau die gespeicherte Dokumentversion, die Sie gesehen haben.",
+  "flows.actionInput.office.doc.place.expectedRevision.hint":
+    "Genau die gespeicherte Dokumentversion, die Sie gesehen haben.",
   "flows.actionInput.office.doc.place.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.doc.place.mode.hint": "Entwurf einfügen oder den gesamten Haupttext damit ersetzen.",
-  "flows.actionInput.office.doc.proofread.accepted.hint": "Akzeptierte Paare aus Original und Ersatz direkt ohne erneuten Modellaufruf anwenden.",
-  "flows.actionInput.office.doc.proofread.apply.hint": "Standardmäßig nur Vorschläge zur Prüfung. Sie können die Korrekturen ins Dokument übernehmen.",
-  "flows.actionInput.office.doc.proofread.correctedText.hint": "Geprüften Ersatztext ohne erneuten Modellaufruf in die angegebene Revision schreiben.",
+  "flows.actionInput.office.doc.proofread.accepted.hint":
+    "Akzeptierte Paare aus Original und Ersatz direkt ohne erneuten Modellaufruf anwenden.",
+  "flows.actionInput.office.doc.proofread.apply.hint":
+    "Standardmäßig nur Vorschläge zur Prüfung. Sie können die Korrekturen ins Dokument übernehmen.",
+  "flows.actionInput.office.doc.proofread.correctedText.hint":
+    "Geprüften Ersatztext ohne erneuten Modellaufruf in die angegebene Revision schreiben.",
   "flows.actionInput.office.doc.proofread.expectedRevision.hint": "Genaue gespeicherte Revision des Dokuments.",
-  "flows.actionInput.office.doc.proofread.focus.hint": "Optionaler Korrekturfokus, etwa formeller Ton oder Zeichensetzung.",
+  "flows.actionInput.office.doc.proofread.focus.hint":
+    "Optionaler Korrekturfokus, etwa formeller Ton oder Zeichensetzung.",
   "flows.actionInput.office.doc.proofread.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.doc.proofread.range.hint": "Optionale Auswahl über UTF-16-Offsets der gespeicherten Revision, einschließlich Start und ohne Ende.",
+  "flows.actionInput.office.doc.proofread.range.hint":
+    "Optionale Auswahl über UTF-16-Offsets der gespeicherten Revision, einschließlich Start und ohne Ende.",
   "flows.actionInput.office.doc.proofread.range.segment.hint": "Optionale Segment-ID der Kopf- oder Fußzeile.",
-  "flows.actionInput.office.doc.read.expectedDigest.hint": "Der gesamte angezeigte UTF-8-Text des Dokuments muss zum geprüften SHA-256-Hash passen.",
+  "flows.actionInput.office.doc.read.expectedDigest.hint":
+    "Der gesamte angezeigte UTF-8-Text des Dokuments muss zum geprüften SHA-256-Hash passen.",
   "flows.actionInput.office.doc.read.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.doc.read.includeStructure.hint": "Beim Lesen des ganzen Dokuments Revision, Layout und Anzahl nativer Tabellen, Spaltengruppen, Listen und Kontrollkästchen voranstellen.",
+  "flows.actionInput.office.doc.read.includeStructure.hint":
+    "Beim Lesen des ganzen Dokuments Revision, Layout und Anzahl nativer Tabellen, Spaltengruppen, Listen und Kontrollkästchen voranstellen.",
   "flows.actionInput.office.doc.read.includeStructure.label": "Dokumentstruktur einschließen",
-  "flows.actionInput.office.doc.read.range.hint": "UTF-16-Offsets der Auswahl in der gespeicherten Revision, einschließlich Start und ohne Ende.",
+  "flows.actionInput.office.doc.read.range.hint":
+    "UTF-16-Offsets der Auswahl in der gespeicherten Revision, einschließlich Start und ohne Ende.",
   "flows.actionInput.office.doc.read.range.segment.hint": "ID der Kopf- oder Fußzeile. Für den Haupttext leer lassen.",
-  "flows.actionInput.office.doc.read.summaryRevision.hint": "Bestätigte native Revision für die eingebettete Zusammenfassung.",
-  "flows.actionInput.office.doc.speak.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
-  "flows.actionInput.office.doc.speak.expectedRevision.hint": "Optionale Dokumentrevision, die vor der Sprachsynthese übereinstimmen muss.",
-  "flows.actionInput.office.doc.speak.folder.hint": "Standardmäßig neben dem Dokument. null steht für das Stammverzeichnis von „Meine Dateien“.",
+  "flows.actionInput.office.doc.read.summaryRevision.hint":
+    "Bestätigte native Revision für die eingebettete Zusammenfassung.",
+  "flows.actionInput.office.doc.speak.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.office.doc.speak.expectedRevision.hint":
+    "Optionale Dokumentrevision, die vor der Sprachsynthese übereinstimmen muss.",
+  "flows.actionInput.office.doc.speak.folder.hint":
+    "Standardmäßig neben dem Dokument. null steht für das Stammverzeichnis von „Meine Dateien“.",
   "flows.actionInput.office.doc.speak.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.doc.speak.language.hint": "Optionales BCP 47-Sprachtag, z. B. en-US.",
-  "flows.actionInput.office.doc.speak.name.hint": "Standardmäßig folgen dem Dokumentnamen ein Audiohinweis und die Dateiendung.",
+  "flows.actionInput.office.doc.speak.name.hint":
+    "Standardmäßig folgen dem Dokumentnamen ein Audiohinweis und die Dateiendung.",
   "flows.actionInput.office.doc.speak.voice.hint": "Optionaler Name einer Stimme des konfigurierten Modells.",
   "flows.actionInput.office.doc.spoken.get.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.doc.write.expectedWorktree.hint": "Nur in den angegebenen offenen Arbeitsbaum schreiben. Bei der Hauptdatei oder einem anderen Arbeitsbaum abbrechen.",
+  "flows.actionInput.office.doc.write.expectedWorktree.hint":
+    "Nur in den angegebenen offenen Arbeitsbaum schreiben. Bei der Hauptdatei oder einem anderen Arbeitsbaum abbrechen.",
   "flows.actionInput.office.doc.write.expectedWorktree.label": "ID der angegebenen Arbeitskopie",
   "flows.actionInput.office.doc.write.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.doc.write.mode.hint": "Standardmäßig in die Auswahl schreiben, sonst am Ende anhängen.",
-  "flows.actionInput.office.doc.write.range.hint": "UTF-16-Offsets der Auswahl in der gespeicherten Revision, einschließlich Start und ohne Ende.",
+  "flows.actionInput.office.doc.write.range.hint":
+    "UTF-16-Offsets der Auswahl in der gespeicherten Revision, einschließlich Start und ohne Ende.",
   "flows.actionInput.office.doc.write.range.segment.hint": "ID der Kopf- oder Fußzeile. Für den Haupttext leer lassen.",
-  "flows.actionInput.office.doc.write.summaryRevision.hint": "Bestätigte native Revision für die eingebettete Zusammenfassung.",
+  "flows.actionInput.office.doc.write.summaryRevision.hint":
+    "Bestätigte native Revision für die eingebettete Zusammenfassung.",
   "flows.actionInput.office.doc.write.text.hint": "Einzutragender Text.",
-  "flows.actionInput.office.document.create.hint": "Der Dateityp bestimmt den Editor. Intelligente Tabellen verwenden Felder und Datensätze. Nur Tabellenblätter akzeptieren Zellzeilen.",
-  "flows.actionInput.office.document.create.base.hint": "Felder und Datensätze zusammen anlegen. Das erste Feld ist das primäre Textfeld. Feldnamen genau übernehmen.",
-  "flows.actionInput.office.document.create.base.fields.item.type.hint": "Einen beschreibbaren Feldtyp wählen. Das erste Feld muss Text enthalten. Formelfelder können hier nicht erstellt werden.",
-  "flows.actionInput.office.document.create.base.fields.item.options.hint": "Bei Einfach- und Mehrfachauswahl eine Liste der Optionsnamen ohne IDs angeben.",
-  "flows.actionInput.office.document.create.brief.hint": "Bei deaktiviertem Organisationsdesign neue Inhalte als Kurzbericht formatieren.",
+  "flows.actionInput.office.document.create.hint":
+    "Der Dateityp bestimmt den Editor. Intelligente Tabellen verwenden Felder und Datensätze. Nur Tabellenblätter akzeptieren Zellzeilen.",
+  "flows.actionInput.office.document.create.base.hint":
+    "Felder und Datensätze zusammen anlegen. Das erste Feld ist das primäre Textfeld. Feldnamen genau übernehmen.",
+  "flows.actionInput.office.document.create.base.fields.item.type.hint":
+    "Einen beschreibbaren Feldtyp wählen. Das erste Feld muss Text enthalten. Formelfelder können hier nicht erstellt werden.",
+  "flows.actionInput.office.document.create.base.fields.item.options.hint":
+    "Bei Einfach- und Mehrfachauswahl eine Liste der Optionsnamen ohne IDs angeben.",
+  "flows.actionInput.office.document.create.brief.hint":
+    "Bei deaktiviertem Organisationsdesign neue Inhalte als Kurzbericht formatieren.",
   "flows.actionInput.office.document.create.brief.label": "Kurzberichtsstil verwenden",
-  "flows.actionInput.office.document.create.decimalPlaces.hint": "Nur für Tabellen. Angezeigte Dezimalstellen für Zahlen und Formelergebnisse festlegen. Gespeicherte Werte bleiben unverändert.",
+  "flows.actionInput.office.document.create.decimalPlaces.hint":
+    "Nur für Tabellen. Angezeigte Dezimalstellen für Zahlen und Formelergebnisse festlegen. Gespeicherte Werte bleiben unverändert.",
   "flows.actionInput.office.document.create.decimalPlaces.label": "Dezimalstellen",
-  "flows.actionInput.office.document.create.folder.hint": "ID des Zielordners oder der geteilten Ablage angeben. Leer lassen, um das Element auf oberster Ebene zu erstellen.",
+  "flows.actionInput.office.document.create.folder.hint":
+    "ID des Zielordners oder der geteilten Ablage angeben. Leer lassen, um das Element auf oberster Ebene zu erstellen.",
   "flows.actionInput.office.document.create.folder.label": "Speicherort",
   "flows.actionInput.office.document.create.kind.label": "Dateityp",
   "flows.actionInput.office.document.create.kind.option.base": "Intelligente Tabelle",
@@ -4459,224 +5980,337 @@ export default {
   "flows.actionInput.office.document.create.kind.option.smartdoc": "Intelligente Dokumente",
   "flows.actionInput.office.document.create.name.hint": "Name der neuen Datei.",
   "flows.actionInput.office.document.create.name.label": "Name",
-  "flows.actionInput.office.document.create.rows.hint": "Zeilen von oben nach unten ab Spalte A eingeben. Zellen enthalten Text, Zahlen, true, false oder null (leer). Text mit = am Anfang ist eine Formel.",
+  "flows.actionInput.office.document.create.rows.hint":
+    "Zeilen von oben nach unten ab Spalte A eingeben. Zellen enthalten Text, Zahlen, true, false oder null (leer). Text mit = am Anfang ist eine Formel.",
   "flows.actionInput.office.document.create.rows.label": "Ausgangsdaten",
   "flows.actionInput.office.document.create.slides.hint": "Erste Folien in Präsentationsreihenfolge.",
   "flows.actionInput.office.document.create.slides.item.body.hint": "Ein Absatz pro Zeile, als Aufzählung dargestellt.",
-  "flows.actionInput.office.document.create.slides.item.layout.hint": "Erste Folie mit nur einem Titel standardmäßig im Titellayout, sonst Titel und Textkörper.",
+  "flows.actionInput.office.document.create.slides.item.layout.hint":
+    "Erste Folie mit nur einem Titel standardmäßig im Titellayout, sonst Titel und Textkörper.",
   "flows.actionInput.office.document.create.slides.item.notes.hint": "Sprechernotizen.",
   "flows.actionInput.office.document.create.slides.item.notes.label": "Vortragsnotizen",
   "flows.actionInput.office.document.create.slides.label": "Folie",
-  "flows.actionInput.office.document.create.text.hint": "Dokumente und intelligente Dokumente unterstützen Markdown. Absätze durch Leerzeilen trennen. Spaltengruppen sind nur in intelligenten Dokumenten möglich.",
+  "flows.actionInput.office.document.create.text.hint":
+    "Dokumente und intelligente Dokumente unterstützen Markdown. Absätze durch Leerzeilen trennen. Spaltengruppen sind nur in intelligenten Dokumenten möglich.",
   "flows.actionInput.office.document.create.text.label": "Textinhalt",
-  "flows.actionInput.office.document.export.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
-  "flows.actionInput.office.document.export.folder.hint": "Standardmäßig im Dokumentordner. null steht für das Stammverzeichnis von „Meine Dateien“.",
-  "flows.actionInput.office.document.export.format.hint": "Standardmäßig XLSX für Tabellen und intelligente Tabellen, DOCX für Dokumente und PPTX für Präsentationen und Whiteboards. PDF bleibt PDF.",
+  "flows.actionInput.office.document.export.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.office.document.export.folder.hint":
+    "Standardmäßig im Dokumentordner. null steht für das Stammverzeichnis von „Meine Dateien“.",
+  "flows.actionInput.office.document.export.format.hint":
+    "Standardmäßig XLSX für Tabellen und intelligente Tabellen, DOCX für Dokumente und PPTX für Präsentationen und Whiteboards. PDF bleibt PDF.",
   "flows.actionInput.office.document.export.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.document.export.name.hint": "Standardmäßig Dokumentname mit der zum Format gehörenden Dateiendung.",
-  "flows.actionInput.office.document.export.part.hint": "Bei CSV oder TSV das Blatt oder die Tabelle nach Namen auswählen. Standard ist der erste Eintrag.",
+  "flows.actionInput.office.document.export.name.hint":
+    "Standardmäßig Dokumentname mit der zum Format gehörenden Dateiendung.",
+  "flows.actionInput.office.document.export.part.hint":
+    "Bei CSV oder TSV das Blatt oder die Tabelle nach Namen auswählen. Standard ist der erste Eintrag.",
   "flows.actionInput.office.document.export.part.label": "Blatt- oder Tabellenname",
   "flows.actionInput.office.document.locale.get.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.document.locale.update.calculationLocale.hint": "BCP 47-Regionstag, z. B. de-DE.",
-  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint": "Die aktuelle Engine unterstützt keinen Zeitzonenwechsel. Nur die bisherige Zeitzone wird akzeptiert.",
-  "flows.actionInput.office.document.locale.update.contentLanguage.hint": "BCP 47-Sprachtag wie zh-CN oder und bei unbestimmter Sprache.",
+  "flows.actionInput.office.document.locale.update.calculationTimeZone.hint":
+    "Die aktuelle Engine unterstützt keinen Zeitzonenwechsel. Nur die bisherige Zeitzone wird akzeptiert.",
+  "flows.actionInput.office.document.locale.update.contentLanguage.hint":
+    "BCP 47-Sprachtag wie zh-CN oder und bei unbestimmter Sprache.",
   "flows.actionInput.office.document.locale.update.expectedVersion.hint": "Zu ändernde Version.",
   "flows.actionInput.office.document.locale.update.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.export.get.id.hint": "Beim Export zurückgegebene Datei-ID.",
-  "flows.actionInput.office.image.isolate.data.hint": "Base64-codiertes Originalbild in PNG, JPEG oder WebP. Bei Angabe von sourceFileId weglassen.",
-  "flows.actionInput.office.image.isolate.expectedRevision.hint": "Genaue gespeicherte Revision des Zieldokuments oder der Zielpräsentation.",
-  "flows.actionInput.office.image.isolate.id.hint": "Optionale ID des Dokuments, intelligenten Dokuments oder der Präsentation zur Prüfung von Zugriff und Revision vor dem Freistellen.",
+  "flows.actionInput.office.image.isolate.data.hint":
+    "Base64-codiertes Originalbild in PNG, JPEG oder WebP. Bei Angabe von sourceFileId weglassen.",
+  "flows.actionInput.office.image.isolate.expectedRevision.hint":
+    "Genaue gespeicherte Revision des Zieldokuments oder der Zielpräsentation.",
+  "flows.actionInput.office.image.isolate.id.hint":
+    "Optionale ID des Dokuments, intelligenten Dokuments oder der Präsentation zur Prüfung von Zugriff und Revision vor dem Freistellen.",
   "flows.actionInput.office.image.isolate.mediaType.hint": "Zu den Bilddaten passender Medientyp.",
   "flows.actionInput.office.image.isolate.shape.hint": "Standardmäßig quadratisch, auch Quer- oder Hochformat wählbar.",
-  "flows.actionInput.office.image.isolate.sourceFileId.hint": "Optionale ID einer lesbaren PNG-, JPEG- oder WebP-Datei in Drive.",
-  "flows.actionInput.office.image.isolate.subject.hint": "Optional das zu erhaltende Vordergrundmotiv beschreiben, z. B. eine rote Kaffeetasse.",
+  "flows.actionInput.office.image.isolate.sourceFileId.hint":
+    "Optionale ID einer lesbaren PNG-, JPEG- oder WebP-Datei in Drive.",
+  "flows.actionInput.office.image.isolate.subject.hint":
+    "Optional das zu erhaltende Vordergrundmotiv beschreiben, z. B. eine rote Kaffeetasse.",
   "flows.actionInput.office.mention.create.cell.hint": "Zelladresse, z. B. B2.",
-  "flows.actionInput.office.mention.create.elementId.hint": "Form, Textfeld oder Platzhalter für die Eingabe. In Dokumenten steht die Erwähnung standardmäßig im Haupttext.",
+  "flows.actionInput.office.mention.create.elementId.hint":
+    "Form, Textfeld oder Platzhalter für die Eingabe. In Dokumenten steht die Erwähnung standardmäßig im Haupttext.",
   "flows.actionInput.office.mention.create.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.mention.create.pageId.hint": "Folien-ID aus der Präsentation.",
   "flows.actionInput.office.mention.create.person.hint": "Verzeichnis-ID der Person.",
-  "flows.actionInput.office.mention.create.replace.hint": "Entweder den exakten durch die Erwähnung zu ersetzenden Wortlaut oder neuen Text eingeben.",
-  "flows.actionInput.office.mention.create.share.hint": "Fehlen der erwähnten Person Leserechte, erhält sie diese Rolle nach Veröffentlichung. Ein Prüfentwurf erteilt keinen Zugriff.",
-  "flows.actionInput.office.mention.create.sheetId.hint": "Blatt-ID aus der Bereichsliste. Standard ist das erste Blatt.",
-  "flows.actionInput.office.mention.create.text.hint": "Eine Zeile vor der Erwähnung am Ende. Nicht mit Textersetzung kombinieren.",
-  "flows.actionInput.office.mention.create.withoutNotifying.hint": "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
+  "flows.actionInput.office.mention.create.replace.hint":
+    "Entweder den exakten durch die Erwähnung zu ersetzenden Wortlaut oder neuen Text eingeben.",
+  "flows.actionInput.office.mention.create.share.hint":
+    "Fehlen der erwähnten Person Leserechte, erhält sie diese Rolle nach Veröffentlichung. Ein Prüfentwurf erteilt keinen Zugriff.",
+  "flows.actionInput.office.mention.create.sheetId.hint":
+    "Blatt-ID aus der Bereichsliste. Standard ist das erste Blatt.",
+  "flows.actionInput.office.mention.create.text.hint":
+    "Eine Zeile vor der Erwähnung am Ende. Nicht mit Textersetzung kombinieren.",
+  "flows.actionInput.office.mention.create.withoutNotifying.hint":
+    "Diese Person erwähnen, ohne sie je zu benachrichtigen.",
   "flows.actionInput.office.mention.list.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.mention.preference.set.quiet.hint": "Benachrichtigungen über neue Erwähnungen in Office-Editoren stummschalten.",
+  "flows.actionInput.office.mention.preference.set.quiet.hint":
+    "Benachrichtigungen über neue Erwähnungen in Office-Editoren stummschalten.",
   "flows.actionInput.office.part.explain.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.explain.part.hint": "ID aus der Liste der geschützten Bereiche übernehmen.",
   "flows.actionInput.office.part.grant.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.grant.part.hint": "ID aus der Liste der geschützten Bereiche übernehmen.",
-  "flows.actionInput.office.part.grant.subject.hint": "Nutzer, Dienstkonto, Gruppe, alle Organisationsmitglieder oder eine vom Modul verwaltete Personengruppe wählen.",
-  "flows.actionInput.office.part.grant.subject.kind.hint": "Nutzer, Gruppe, alle Mitglieder, Organisationsrolle, Zielgruppe der Organisation oder Chat wählen.",
+  "flows.actionInput.office.part.grant.subject.hint":
+    "Nutzer, Dienstkonto, Gruppe, alle Organisationsmitglieder oder eine vom Modul verwaltete Personengruppe wählen.",
+  "flows.actionInput.office.part.grant.subject.kind.hint":
+    "Nutzer, Gruppe, alle Mitglieder, Organisationsrolle, Zielgruppe der Organisation oder Chat wählen.",
   "flows.actionInput.office.part.list.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
-  "flows.actionInput.office.part.protect.edit.hint": "Bearbeitung für alle Bearbeiter oder nur für die Person, die den Schutz eingerichtet hat, die benannten Personen und den Dateieigentümer zulassen.",
+  "flows.actionInput.office.part.protect.edit.hint":
+    "Bearbeitung für alle Bearbeiter oder nur für die Person, die den Schutz eingerichtet hat, die benannten Personen und den Dateieigentümer zulassen.",
   "flows.actionInput.office.part.protect.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.protect.name.hint": "Anzeigename in der Liste der geschützten Bereiche.",
-  "flows.actionInput.office.part.protect.object.entity.hint": "Typ des Dokumentelements angeben, z. B. Tabelle, Zeichnung oder benutzerdefinierter Bereich.",
+  "flows.actionInput.office.part.protect.object.entity.hint":
+    "Typ des Dokumentelements angeben, z. B. Tabelle, Zeichnung oder benutzerdefinierter Bereich.",
   "flows.actionInput.office.part.protect.object.entity.label": "Typ der Dokumententität",
   "flows.actionInput.office.part.protect.object.hint": "Objekt in einem Dokument, das keine Tabellenkalkulation ist.",
-  "flows.actionInput.office.part.protect.object.id.hint": "Objekt-ID oder Absatz- bzw. Abschnittsnummer ab 1 eingeben. Für alle Master und Layouts leer lassen.",
-  "flows.actionInput.office.part.protect.object.in.hint": "Seite, Tabelle, Kopfzeile, Fußzeile oder Anmerkung mit dem Objekt.",
+  "flows.actionInput.office.part.protect.object.id.hint":
+    "Objekt-ID oder Absatz- bzw. Abschnittsnummer ab 1 eingeben. Für alle Master und Layouts leer lassen.",
+  "flows.actionInput.office.part.protect.object.in.hint":
+    "Seite, Tabelle, Kopfzeile, Fußzeile oder Anmerkung mit dem Objekt.",
   "flows.actionInput.office.part.protect.object.on.hint": "Seitentyp des Elements. Standardmäßig eine Folie.",
   "flows.actionInput.office.part.protect.object.on.label": "Seitentyp",
   "flows.actionInput.office.part.protect.people.hint": "Wer außer Ihnen bearbeiten darf.",
-  "flows.actionInput.office.part.protect.people.item.kind.hint": "Nutzer, Gruppe, alle Mitglieder, Organisationsrolle, Zielgruppe der Organisation oder Chat wählen.",
-  "flows.actionInput.office.part.protect.people.itemHint": "Nutzer, Dienstkonto, Gruppe, alle Organisationsmitglieder oder eine vom Modul verwaltete Personengruppe wählen.",
-  "flows.actionInput.office.part.protect.range.hint": "Zellbereich wie A1:C10. Wird nur das Blatt angegeben, ist das ganze Blatt geschützt.",
+  "flows.actionInput.office.part.protect.people.item.kind.hint":
+    "Nutzer, Gruppe, alle Mitglieder, Organisationsrolle, Zielgruppe der Organisation oder Chat wählen.",
+  "flows.actionInput.office.part.protect.people.itemHint":
+    "Nutzer, Dienstkonto, Gruppe, alle Organisationsmitglieder oder eine vom Modul verwaltete Personengruppe wählen.",
+  "flows.actionInput.office.part.protect.range.hint":
+    "Zellbereich wie A1:C10. Wird nur das Blatt angegeben, ist das ganze Blatt geschützt.",
   "flows.actionInput.office.part.protect.sheet.hint": "Blattnamen eingeben.",
   "flows.actionInput.office.part.request.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.request.part.hint": "ID aus der Liste der geschützten Bereiche übernehmen.",
   "flows.actionInput.office.part.revoke.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.revoke.part.hint": "ID aus der Liste der geschützten Bereiche übernehmen.",
-  "flows.actionInput.office.part.revoke.subject.hint": "Nutzer, Dienstkonto, Gruppe, alle Organisationsmitglieder oder eine vom Modul verwaltete Personengruppe wählen.",
-  "flows.actionInput.office.part.revoke.subject.kind.hint": "Nutzer, Gruppe, alle Mitglieder, Organisationsrolle, Zielgruppe der Organisation oder Chat wählen.",
+  "flows.actionInput.office.part.revoke.subject.hint":
+    "Nutzer, Dienstkonto, Gruppe, alle Organisationsmitglieder oder eine vom Modul verwaltete Personengruppe wählen.",
+  "flows.actionInput.office.part.revoke.subject.kind.hint":
+    "Nutzer, Gruppe, alle Mitglieder, Organisationsrolle, Zielgruppe der Organisation oder Chat wählen.",
   "flows.actionInput.office.part.unprotect.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.unprotect.part.hint": "ID aus der Liste der geschützten Bereiche übernehmen.",
-  "flows.actionInput.office.part.update.edit.hint": "Bearbeitung für alle Bearbeiter oder nur für die Person, die den Schutz eingerichtet hat, die benannten Personen und den Dateieigentümer zulassen.",
+  "flows.actionInput.office.part.update.edit.hint":
+    "Bearbeitung für alle Bearbeiter oder nur für die Person, die den Schutz eingerichtet hat, die benannten Personen und den Dateieigentümer zulassen.",
   "flows.actionInput.office.part.update.file.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.part.update.part.hint": "ID aus der Liste der geschützten Bereiche übernehmen.",
-  "flows.actionInput.office.presentation.generate.at.hint": "Position der ersten neuen Folie ab 1. Standardmäßig am Ende.",
-  "flows.actionInput.office.presentation.generate.expectedRevision.hint": "Genau die gespeicherte Version der vorhandenen Präsentation angeben, die Sie gesehen haben.",
-  "flows.actionInput.office.presentation.generate.folder.hint": "Zielordner oder geteilte Ablage für die Erstellung. Standardmäßig im Stammverzeichnis.",
-  "flows.actionInput.office.presentation.generate.id.hint": "Präsentation für die neuen Folien. Für eine neue Präsentation leer lassen.",
+  "flows.actionInput.office.presentation.generate.at.hint":
+    "Position der ersten neuen Folie ab 1. Standardmäßig am Ende.",
+  "flows.actionInput.office.presentation.generate.expectedRevision.hint":
+    "Genau die gespeicherte Version der vorhandenen Präsentation angeben, die Sie gesehen haben.",
+  "flows.actionInput.office.presentation.generate.folder.hint":
+    "Zielordner oder geteilte Ablage für die Erstellung. Standardmäßig im Stammverzeichnis.",
+  "flows.actionInput.office.presentation.generate.id.hint":
+    "Präsentation für die neuen Folien. Für eine neue Präsentation leer lassen.",
   "flows.actionInput.office.presentation.generate.instructions.hint": "Ursprüngliche Vorgaben für Ton und Zielgruppe.",
-  "flows.actionInput.office.presentation.generate.name.hint": "Neue Dateien erhalten standardmäßig den Titel der Gliederung.",
-  "flows.actionInput.office.presentation.generate.outline.hint": "Freigegebene Gliederung in der generierten oder überarbeiteten Fassung.",
+  "flows.actionInput.office.presentation.generate.name.hint":
+    "Neue Dateien erhalten standardmäßig den Titel der Gliederung.",
+  "flows.actionInput.office.presentation.generate.outline.hint":
+    "Freigegebene Gliederung in der generierten oder überarbeiteten Fassung.",
   "flows.actionInput.office.presentation.generate.outline.slides.hint": "Neue Folien der Reihe nach auflisten.",
-  "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint": "Je Zeile ein kurzer Stichpunkt zur Folie.",
+  "flows.actionInput.office.presentation.generate.outline.slides.item.points.hint":
+    "Je Zeile ein kurzer Stichpunkt zur Folie.",
   "flows.actionInput.office.presentation.generate.outline.title.hint": "Titel der Präsentation.",
-  "flows.actionInput.office.presentation.generate.sources.hint": "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
-  "flows.actionInput.office.presentation.outline.instructions.hint": "Thema, Zielgruppe und weitere Vorgaben der Präsentation beschreiben.",
-  "flows.actionInput.office.presentation.outline.outline.hint": "Vorhandene Gliederung zur Überarbeitung nach den neuen Vorgaben.",
+  "flows.actionInput.office.presentation.generate.sources.hint":
+    "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
+  "flows.actionInput.office.presentation.outline.instructions.hint":
+    "Thema, Zielgruppe und weitere Vorgaben der Präsentation beschreiben.",
+  "flows.actionInput.office.presentation.outline.outline.hint":
+    "Vorhandene Gliederung zur Überarbeitung nach den neuen Vorgaben.",
   "flows.actionInput.office.presentation.outline.outline.slides.hint": "Neue Folien der Reihe nach auflisten.",
-  "flows.actionInput.office.presentation.outline.outline.slides.item.points.hint": "Je Zeile ein kurzer Stichpunkt zur Folie.",
+  "flows.actionInput.office.presentation.outline.outline.slides.item.points.hint":
+    "Je Zeile ein kurzer Stichpunkt zur Folie.",
   "flows.actionInput.office.presentation.outline.outline.title.hint": "Titel der Präsentation.",
-  "flows.actionInput.office.presentation.outline.slides.hint": "Ohne Angabe bestimmen Anweisungen oder Modell die Folienzahl. Organisationslimit standardmäßig 20.",
+  "flows.actionInput.office.presentation.outline.slides.hint":
+    "Ohne Angabe bestimmen Anweisungen oder Modell die Folienzahl. Organisationslimit standardmäßig 20.",
   "flows.actionInput.office.presentation.outline.slides.label": "Anzahl der Folien",
-  "flows.actionInput.office.presentation.outline.sources.hint": "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
+  "flows.actionInput.office.presentation.outline.sources.hint":
+    "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
   "flows.actionInput.office.range.append.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.range.append.name.hint": "ID des benannten Bereichs, auch nach Umbenennung gültig. Entweder diese oder die Tabellen-ID angeben.",
-  "flows.actionInput.office.range.append.record.hint": "Text, Zahl oder Wahrheitswert je Spaltenüberschrift. Ausgelassene Spalten bleiben leer.",
-  "flows.actionInput.office.range.append.sheet.hint": "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
-  "flows.actionInput.office.range.append.stamp.hint": "Spaltenüberschriften für die vom Server eingetragene Änderungszeit nach ISO 8601.",
-  "flows.actionInput.office.range.append.table.hint": "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
+  "flows.actionInput.office.range.append.name.hint":
+    "ID des benannten Bereichs, auch nach Umbenennung gültig. Entweder diese oder die Tabellen-ID angeben.",
+  "flows.actionInput.office.range.append.record.hint":
+    "Text, Zahl oder Wahrheitswert je Spaltenüberschrift. Ausgelassene Spalten bleiben leer.",
+  "flows.actionInput.office.range.append.sheet.hint":
+    "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
+  "flows.actionInput.office.range.append.stamp.hint":
+    "Spaltenüberschriften für die vom Server eingetragene Änderungszeit nach ISO 8601.",
+  "flows.actionInput.office.range.append.table.hint":
+    "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
   "flows.actionInput.office.range.list.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.range.name.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.range.name.name.hint": "Nur Buchstaben, Ziffern und Unterstriche, keine Zelladresse. Für automatische Vergabe leer lassen.",
+  "flows.actionInput.office.range.name.name.hint":
+    "Nur Buchstaben, Ziffern und Unterstriche, keine Zelladresse. Für automatische Vergabe leer lassen.",
   "flows.actionInput.office.range.name.range.hint": "Bereich wie A5:C20 mit Überschriften in der ersten Zeile.",
   "flows.actionInput.office.range.name.sheet.hint": "Blattname. Standardmäßig das erste Blatt.",
   "flows.actionInput.office.range.read.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.range.read.name.hint": "ID des benannten Bereichs, auch nach Umbenennung gültig. Entweder diese oder die Tabellen-ID angeben.",
-  "flows.actionInput.office.range.read.sheet.hint": "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
-  "flows.actionInput.office.range.read.table.hint": "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
+  "flows.actionInput.office.range.read.name.hint":
+    "ID des benannten Bereichs, auch nach Umbenennung gültig. Entweder diese oder die Tabellen-ID angeben.",
+  "flows.actionInput.office.range.read.sheet.hint":
+    "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
+  "flows.actionInput.office.range.read.table.hint":
+    "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
   "flows.actionInput.office.range.remove.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.range.remove.name.hint": "ID des benannten Bereichs aus der Bereichsliste.",
   "flows.actionInput.office.range.try.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.range.try.name.hint": "ID des benannten Bereichs, auch nach Umbenennung gültig. Entweder diese oder die Tabellen-ID angeben.",
-  "flows.actionInput.office.range.try.record.hint": "Text, Zahl oder Wahrheitswert je Überschrift. Auch Text mit führendem = bleibt unverändert.",
-  "flows.actionInput.office.range.try.sheet.hint": "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
-  "flows.actionInput.office.range.try.stamp.hint": "Spalten für die automatische Serverzeit anhand der Überschrift wählen.",
-  "flows.actionInput.office.range.try.table.hint": "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
+  "flows.actionInput.office.range.try.name.hint":
+    "ID des benannten Bereichs, auch nach Umbenennung gültig. Entweder diese oder die Tabellen-ID angeben.",
+  "flows.actionInput.office.range.try.record.hint":
+    "Text, Zahl oder Wahrheitswert je Überschrift. Auch Text mit führendem = bleibt unverändert.",
+  "flows.actionInput.office.range.try.sheet.hint":
+    "Blatt-ID aus der Bereichsliste abrufen. Sie bleibt nach dem Umbenennen gültig.",
+  "flows.actionInput.office.range.try.stamp.hint":
+    "Spalten für die automatische Serverzeit anhand der Überschrift wählen.",
+  "flows.actionInput.office.range.try.table.hint":
+    "Tabellen-ID aus der Bereichsliste abrufen. Entweder diese ID oder die des benannten Bereichs angeben.",
   "flows.actionInput.office.review.get.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
-  "flows.actionInput.office.review.update.expectedVersion.hint": "Zu ändernde Version. Bei unveränderter Einstellung 0 eingeben.",
+  "flows.actionInput.office.review.update.expectedVersion.hint":
+    "Zu ändernde Version. Bei unveränderter Einstellung 0 eingeben.",
   "flows.actionInput.office.review.update.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
-  "flows.actionInput.office.review.update.reviewers.hint": "IDs weiterer Personen neben der Dokumentverwaltung, die zusammenführen dürfen. Dafür ist weiterhin Bearbeitungszugriff nötig.",
+  "flows.actionInput.office.review.update.reviewers.hint":
+    "IDs weiterer Personen neben der Dokumentverwaltung, die zusammenführen dürfen. Dafür ist weiterhin Bearbeitungszugriff nötig.",
   "flows.actionInput.office.sheet.ai.cell.apply.hint": "Ergebnisse standardmäßig ins Blatt schreiben.",
   "flows.actionInput.office.sheet.ai.cell.cell.hint": "Einzelne Zielzelle wie C2 oder einen Bereich angeben.",
-  "flows.actionInput.office.sheet.ai.cell.contextRange.hint": "Optionaler Kontextbereich wie A2:B5. Bei gleicher Zeilenzahl erfolgt die Zuordnung zeilenweise.",
-  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint": "Gespeicherte Tabellenversion, die vor dem Schreiben übereinstimmen muss.",
+  "flows.actionInput.office.sheet.ai.cell.contextRange.hint":
+    "Optionaler Kontextbereich wie A2:B5. Bei gleicher Zeilenzahl erfolgt die Zuordnung zeilenweise.",
+  "flows.actionInput.office.sheet.ai.cell.expectedRevision.hint":
+    "Gespeicherte Tabellenversion, die vor dem Schreiben übereinstimmen muss.",
   "flows.actionInput.office.sheet.ai.cell.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.sheet.ai.cell.prompt.hint": "Prompt für Zielzelle oder Bereich. Bei leerem Feld werden bestehende =AI(...)-Formeln im Bereich oder Blatt berechnet.",
-  "flows.actionInput.office.sheet.ai.cell.range.hint": "Bereich wie C2:C5 für die Sammelberechnung oder die Suche nach =AI()-Formeln.",
+  "flows.actionInput.office.sheet.ai.cell.prompt.hint":
+    "Prompt für Zielzelle oder Bereich. Bei leerem Feld werden bestehende =AI(...)-Formeln im Bereich oder Blatt berechnet.",
+  "flows.actionInput.office.sheet.ai.cell.range.hint":
+    "Bereich wie C2:C5 für die Sammelberechnung oder die Suche nach =AI()-Formeln.",
   "flows.actionInput.office.sheet.ai.cell.sheet.hint": "Blattname. Standardmäßig das erste Blatt.",
-  "flows.actionInput.office.sheet.canvas.apply.hint": "Standardmäßig nur Vorschau. Nach Anpassungen lässt sich das Ergebnis in die Arbeitsmappe schreiben.",
+  "flows.actionInput.office.sheet.canvas.apply.hint":
+    "Standardmäßig nur Vorschau. Nach Anpassungen lässt sich das Ergebnis in die Arbeitsmappe schreiben.",
   "flows.actionInput.office.sheet.canvas.canvas.accentColor.hint": "Optionale Akzentfarbe als Hexwert, z. B. #1A73E8.",
-  "flows.actionInput.office.sheet.canvas.canvas.hint": "Vorhandene Arbeitsfläche mit Verbesserungsvorgaben angeben oder direkt anwenden.",
+  "flows.actionInput.office.sheet.canvas.canvas.hint":
+    "Vorhandene Arbeitsfläche mit Verbesserungsvorgaben angeben oder direkt anwenden.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.hint": "KPI-Übersichtsblöcke oben.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.formula.hint": "KPI-Formel mit führendem =.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.label.hint": "Name der Kennzahl.",
   "flows.actionInput.office.sheet.canvas.canvas.kpis.item.value.hint": "Fester Kennzahlenwert ohne Formel.",
   "flows.actionInput.office.sheet.canvas.canvas.sheetName.hint": "Name des Zielblatts.",
-  "flows.actionInput.office.sheet.canvas.canvas.summary.hint": "Kurz beschreiben, was die Tabellenarbeitsfläche erfasst.",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.hint": "Strukturierte Datentabellen mit Überschriften, Zeilen und Formeln.",
-  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint": "Text, Zahl, Wahrheitswert, null oder Formel mit führendem =.",
+  "flows.actionInput.office.sheet.canvas.canvas.summary.hint":
+    "Kurz beschreiben, was die Tabellenarbeitsfläche erfasst.",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.hint":
+    "Strukturierte Datentabellen mit Überschriften, Zeilen und Formeln.",
+  "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.item.itemHint":
+    "Text, Zahl, Wahrheitswert, null oder Formel mit führendem =.",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.rows.label": "Tabellenzeilen",
   "flows.actionInput.office.sheet.canvas.canvas.tables.item.title.hint": "Titel des Tabellenabschnitts.",
   "flows.actionInput.office.sheet.canvas.canvas.title.hint": "Titel der Tabellenarbeitsfläche.",
-  "flows.actionInput.office.sheet.canvas.expectedRevision.hint": "Bei Angabe einer Tabelle die genaue gespeicherte Version eintragen.",
+  "flows.actionInput.office.sheet.canvas.expectedRevision.hint":
+    "Bei Angabe einer Tabelle die genaue gespeicherte Version eintragen.",
   "flows.actionInput.office.sheet.canvas.folder.hint": "ID des Zielordners oder der geteilten Ablage beim Erstellen.",
   "flows.actionInput.office.sheet.canvas.id.hint": "Optionale ID der vorhandenen Tabelle für die Arbeitsfläche.",
-  "flows.actionInput.office.sheet.canvas.instructions.hint": "Gewünschte Tabellenarbeitsfläche oder Verbesserungen beschreiben.",
+  "flows.actionInput.office.sheet.canvas.instructions.hint":
+    "Gewünschte Tabellenarbeitsfläche oder Verbesserungen beschreiben.",
   "flows.actionInput.office.sheet.canvas.name.hint": "Dateiname der neuen Arbeitsmappe.",
-  "flows.actionInput.office.sheet.canvas.sources.hint": "Optional IDs lesbarer Drive-Dokumente, intelligenter Dokumente oder Präsentationen als Quellen.",
+  "flows.actionInput.office.sheet.canvas.sources.hint":
+    "Optional IDs lesbarer Drive-Dokumente, intelligenter Dokumente oder Präsentationen als Quellen.",
   "flows.actionInput.office.sheet.cell.get.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.sheet.cell.set.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.sheet.generate.apply.hint": "Schreibt standardmäßig in die Arbeitsmappe oder erstellt eine Datei. Für reine Vorschau deaktivieren.",
+  "flows.actionInput.office.sheet.generate.apply.hint":
+    "Schreibt standardmäßig in die Arbeitsmappe oder erstellt eine Datei. Für reine Vorschau deaktivieren.",
   "flows.actionInput.office.sheet.generate.cell.hint": "Linke obere Tabellenzelle. Standardmäßig A1.",
-  "flows.actionInput.office.sheet.generate.expectedRevision.hint": "Bei Angabe einer Tabelle die genaue gespeicherte Version eintragen.",
+  "flows.actionInput.office.sheet.generate.expectedRevision.hint":
+    "Bei Angabe einer Tabelle die genaue gespeicherte Version eintragen.",
   "flows.actionInput.office.sheet.generate.folder.hint": "ID des Zielordners oder der geteilten Ablage beim Erstellen.",
   "flows.actionInput.office.sheet.generate.id.hint": "ID der vorhandenen Tabelle. Für eine neue Tabelle leer lassen.",
-  "flows.actionInput.office.sheet.generate.instructions.hint": "Gewünschte Tabelle, Spalten, Daten und Formeln beschreiben.",
+  "flows.actionInput.office.sheet.generate.instructions.hint":
+    "Gewünschte Tabelle, Spalten, Daten und Formeln beschreiben.",
   "flows.actionInput.office.sheet.generate.name.hint": "Dateiname der neuen Tabelle.",
   "flows.actionInput.office.sheet.generate.plan.headers.hint": "Überschriften in Spaltenreihenfolge.",
-  "flows.actionInput.office.sheet.generate.plan.hint": "Geprüften Plan aus der Vorschau ohne erneuten Modellaufruf direkt übernehmen.",
-  "flows.actionInput.office.sheet.generate.plan.rows.hint": "Daten- und Summenzeilen angeben. Echte Formeln wie =SUM(B2:B5) verwenden.",
-  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint": "Text, Zahl, Wahrheitswert, null oder Formel mit führendem =.",
+  "flows.actionInput.office.sheet.generate.plan.hint":
+    "Geprüften Plan aus der Vorschau ohne erneuten Modellaufruf direkt übernehmen.",
+  "flows.actionInput.office.sheet.generate.plan.rows.hint":
+    "Daten- und Summenzeilen angeben. Echte Formeln wie =SUM(B2:B5) verwenden.",
+  "flows.actionInput.office.sheet.generate.plan.rows.item.itemHint":
+    "Text, Zahl, Wahrheitswert, null oder Formel mit führendem =.",
   "flows.actionInput.office.sheet.generate.plan.sheetName.hint": "Blattnamen eingeben.",
   "flows.actionInput.office.sheet.generate.plan.summary.hint": "Kurzbeschreibung der erstellten Tabelle und Formeln.",
   "flows.actionInput.office.sheet.generate.plan.title.hint": "Titel des erstellten Tabellenblatts oder der Tabelle.",
-  "flows.actionInput.office.sheet.generate.sheet.hint": "Name des Zielblatts beim Schreiben in eine vorhandene Arbeitsmappe.",
-  "flows.actionInput.office.sheet.generate.sources.hint": "Optional IDs lesbarer Drive-Dokumente, intelligenter Dokumente oder Präsentationen als Quellen.",
-  "flows.actionInput.office.sheet.import.currency.hint": "Währungscode nach ISO 4217 bei mehrdeutigen Währungssymbolen.",
+  "flows.actionInput.office.sheet.generate.sheet.hint":
+    "Name des Zielblatts beim Schreiben in eine vorhandene Arbeitsmappe.",
+  "flows.actionInput.office.sheet.generate.sources.hint":
+    "Optional IDs lesbarer Drive-Dokumente, intelligenter Dokumente oder Präsentationen als Quellen.",
+  "flows.actionInput.office.sheet.import.currency.hint":
+    "Währungscode nach ISO 4217 bei mehrdeutigen Währungssymbolen.",
   "flows.actionInput.office.sheet.import.data.hint": "Entweder Dateidaten in Base64 oder Text angeben.",
-  "flows.actionInput.office.sheet.import.dateOrder.hint": "Datumsreihenfolge automatisch aus der Datei ableiten. Bei Mehrdeutigkeit nachfragen.",
-  "flows.actionInput.office.sheet.import.decimalSeparator.hint": "Automatisch aus den Zahlen der Datei ableiten. Im Zweifel nachfragen.",
-  "flows.actionInput.office.sheet.import.delimiter.hint": "Komma, Semikolon, senkrechter Strich oder Tabulator. Standardmäßig automatische Erkennung.",
-  "flows.actionInput.office.sheet.import.encoding.hint": "Kodierung wie UTF-8, GB18030, GBK oder Big5. Falls die automatische Erkennung scheitert, gilt die regional übliche Kodierung.",
-  "flows.actionInput.office.sheet.import.folder.hint": "Zielordner oder geteilte Ablage. Standardmäßig direkt unter „Meine Dateien“.",
-  "flows.actionInput.office.sheet.import.header.hint": "Automatisch erkennen, ob die erste Zeile Überschriften enthält.",
+  "flows.actionInput.office.sheet.import.dateOrder.hint":
+    "Datumsreihenfolge automatisch aus der Datei ableiten. Bei Mehrdeutigkeit nachfragen.",
+  "flows.actionInput.office.sheet.import.decimalSeparator.hint":
+    "Automatisch aus den Zahlen der Datei ableiten. Im Zweifel nachfragen.",
+  "flows.actionInput.office.sheet.import.delimiter.hint":
+    "Komma, Semikolon, senkrechter Strich oder Tabulator. Standardmäßig automatische Erkennung.",
+  "flows.actionInput.office.sheet.import.encoding.hint":
+    "Kodierung wie UTF-8, GB18030, GBK oder Big5. Falls die automatische Erkennung scheitert, gilt die regional übliche Kodierung.",
+  "flows.actionInput.office.sheet.import.folder.hint":
+    "Zielordner oder geteilte Ablage. Standardmäßig direkt unter „Meine Dateien“.",
+  "flows.actionInput.office.sheet.import.header.hint":
+    "Automatisch erkennen, ob die erste Zeile Überschriften enthält.",
   "flows.actionInput.office.sheet.import.header.label": "Erste Zeile als Kopfzeile",
-  "flows.actionInput.office.sheet.import.leadingZeros.hint": "Als Text bleibt 00123 standardmäßig erhalten, als Zahl wird daraus 123.",
+  "flows.actionInput.office.sheet.import.leadingZeros.hint":
+    "Als Text bleibt 00123 standardmäßig erhalten, als Zahl wird daraus 123.",
   "flows.actionInput.office.sheet.import.name.hint": "Name der neuen Tabelle.",
-  "flows.actionInput.office.sheet.import.preview.currency.hint": "Währungscode nach ISO 4217 bei mehrdeutigen Währungssymbolen.",
+  "flows.actionInput.office.sheet.import.preview.currency.hint":
+    "Währungscode nach ISO 4217 bei mehrdeutigen Währungssymbolen.",
   "flows.actionInput.office.sheet.import.preview.data.hint": "Entweder Dateidaten in Base64 oder Text angeben.",
-  "flows.actionInput.office.sheet.import.preview.dateOrder.hint": "Datumsreihenfolge automatisch aus der Datei ableiten. Bei Mehrdeutigkeit nachfragen.",
-  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint": "Automatisch aus den Zahlen der Datei ableiten. Im Zweifel nachfragen.",
-  "flows.actionInput.office.sheet.import.preview.delimiter.hint": "Komma, Semikolon, senkrechter Strich oder Tabulator. Standardmäßig automatische Erkennung.",
-  "flows.actionInput.office.sheet.import.preview.encoding.hint": "Kodierung wie UTF-8, GB18030, GBK oder Big5. Falls die automatische Erkennung scheitert, gilt die regional übliche Kodierung.",
-  "flows.actionInput.office.sheet.import.preview.header.hint": "Automatisch erkennen, ob die erste Zeile Überschriften enthält.",
+  "flows.actionInput.office.sheet.import.preview.dateOrder.hint":
+    "Datumsreihenfolge automatisch aus der Datei ableiten. Bei Mehrdeutigkeit nachfragen.",
+  "flows.actionInput.office.sheet.import.preview.decimalSeparator.hint":
+    "Automatisch aus den Zahlen der Datei ableiten. Im Zweifel nachfragen.",
+  "flows.actionInput.office.sheet.import.preview.delimiter.hint":
+    "Komma, Semikolon, senkrechter Strich oder Tabulator. Standardmäßig automatische Erkennung.",
+  "flows.actionInput.office.sheet.import.preview.encoding.hint":
+    "Kodierung wie UTF-8, GB18030, GBK oder Big5. Falls die automatische Erkennung scheitert, gilt die regional übliche Kodierung.",
+  "flows.actionInput.office.sheet.import.preview.header.hint":
+    "Automatisch erkennen, ob die erste Zeile Überschriften enthält.",
   "flows.actionInput.office.sheet.import.preview.header.label": "Erste Zeile als Kopfzeile",
-  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint": "Als Text bleibt 00123 standardmäßig erhalten, als Zahl wird daraus 123.",
-  "flows.actionInput.office.sheet.import.preview.quote.hint": "Anführungszeichen oder keines. Standardmäßig doppelte Anführungszeichen.",
+  "flows.actionInput.office.sheet.import.preview.leadingZeros.hint":
+    "Als Text bleibt 00123 standardmäßig erhalten, als Zahl wird daraus 123.",
+  "flows.actionInput.office.sheet.import.preview.quote.hint":
+    "Anführungszeichen oder keines. Standardmäßig doppelte Anführungszeichen.",
   "flows.actionInput.office.sheet.import.preview.quote.label": "Anführungszeichen",
   "flows.actionInput.office.sheet.import.preview.text.hint": "Bei Textdateien den Inhalt direkt eingeben.",
-  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint": "Standardmäßig regionales Zeichen oder eines, das vom Dezimaltrennzeichen abweicht.",
-  "flows.actionInput.office.sheet.import.quote.hint": "Anführungszeichen oder keines. Standardmäßig doppelte Anführungszeichen.",
+  "flows.actionInput.office.sheet.import.preview.thousandsSeparator.hint":
+    "Standardmäßig regionales Zeichen oder eines, das vom Dezimaltrennzeichen abweicht.",
+  "flows.actionInput.office.sheet.import.quote.hint":
+    "Anführungszeichen oder keines. Standardmäßig doppelte Anführungszeichen.",
   "flows.actionInput.office.sheet.import.quote.label": "Anführungszeichen",
   "flows.actionInput.office.sheet.import.text.hint": "Bei Textdateien den Inhalt direkt eingeben.",
-  "flows.actionInput.office.sheet.import.thousandsSeparator.hint": "Standardmäßig regionales Zeichen oder eines, das vom Dezimaltrennzeichen abweicht.",
-  "flows.actionInput.office.sheet.proofread.accepted.hint": "Bestätigte Ersetzungen anhand des ursprünglichen Zelltexts ohne erneuten Modellaufruf anwenden.",
-  "flows.actionInput.office.sheet.proofread.apply.hint": "Standardmäßig nur Vorschläge zur Prüfung. Optional ins Blatt schreiben.",
+  "flows.actionInput.office.sheet.import.thousandsSeparator.hint":
+    "Standardmäßig regionales Zeichen oder eines, das vom Dezimaltrennzeichen abweicht.",
+  "flows.actionInput.office.sheet.proofread.accepted.hint":
+    "Bestätigte Ersetzungen anhand des ursprünglichen Zelltexts ohne erneuten Modellaufruf anwenden.",
+  "flows.actionInput.office.sheet.proofread.apply.hint":
+    "Standardmäßig nur Vorschläge zur Prüfung. Optional ins Blatt schreiben.",
   "flows.actionInput.office.sheet.proofread.expectedRevision.hint": "Genaue gespeicherte Version der Tabelle.",
-  "flows.actionInput.office.sheet.proofread.focus.hint": "Optionaler Prüfschwerpunkt wie Rechtschreibung oder Terminologie.",
+  "flows.actionInput.office.sheet.proofread.focus.hint":
+    "Optionaler Prüfschwerpunkt wie Rechtschreibung oder Terminologie.",
   "flows.actionInput.office.sheet.proofread.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.sheet.proofread.range.hint": "Optionaler A1-Bereich. Standardmäßig wird der genutzte Blattbereich geprüft.",
+  "flows.actionInput.office.sheet.proofread.range.hint":
+    "Optionaler A1-Bereich. Standardmäßig wird der genutzte Blattbereich geprüft.",
   "flows.actionInput.office.sheet.proofread.sheet.hint": "Blattname. Standardmäßig das erste Blatt.",
   "flows.actionInput.office.sheet.read.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.sheet.read.includeSheets.hint": "Enthält standardmäßig Blattnamen sowie Zeilen- und Spaltenzahlen.",
-  "flows.actionInput.office.sheet.read.range.hint": "Bereich wie A1:D20 oder B2. Standardmäßig wird das ganze Blatt gelesen.",
+  "flows.actionInput.office.sheet.read.includeSheets.hint":
+    "Enthält standardmäßig Blattnamen sowie Zeilen- und Spaltenzahlen.",
+  "flows.actionInput.office.sheet.read.range.hint":
+    "Bereich wie A1:D20 oder B2. Standardmäßig wird das ganze Blatt gelesen.",
   "flows.actionInput.office.sheet.read.sheet.hint": "Standardmäßig das erste Blatt.",
-  "flows.actionInput.office.sheet.read.sheetId.hint": "Stabile Blatt-ID. Ein angegebener Name muss zum selben Blatt gehören.",
-  "flows.actionInput.office.sheet.reshape.at.hint": "Zeilen ab 1, Spalten als Buchstaben. Einfügen vor der Position, Löschen ab der Position.",
+  "flows.actionInput.office.sheet.read.sheetId.hint":
+    "Stabile Blatt-ID. Ein angegebener Name muss zum selben Blatt gehören.",
+  "flows.actionInput.office.sheet.reshape.at.hint":
+    "Zeilen ab 1, Spalten als Buchstaben. Einfügen vor der Position, Löschen ab der Position.",
   "flows.actionInput.office.sheet.reshape.count.hint": "Zeilen- oder Spaltenzahl. Standardmäßig 1.",
   "flows.actionInput.office.sheet.reshape.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.sheet.reshape.name.hint": "Neuer Blattname beim Hinzufügen oder Umbenennen.",
   "flows.actionInput.office.sheet.reshape.sheet.hint": "Standardmäßig das erste Blatt.",
-  "flows.actionInput.office.sheet.revise.apply.hint": "Änderungsvorschläge standardmäßig auf die Arbeitsmappe anwenden.",
+  "flows.actionInput.office.sheet.revise.apply.hint":
+    "Änderungsvorschläge standardmäßig auf die Arbeitsmappe anwenden.",
   "flows.actionInput.office.sheet.revise.edits.hint": "In der Vorschau geprüfte Änderungsblöcke direkt übernehmen.",
-  "flows.actionInput.office.sheet.revise.edits.item.cell.hint": "Adresse der linken oberen Zelle des Änderungsbereichs, z. B. B2.",
+  "flows.actionInput.office.sheet.revise.edits.item.cell.hint":
+    "Adresse der linken oberen Zelle des Änderungsbereichs, z. B. B2.",
   "flows.actionInput.office.sheet.revise.edits.item.rows.hint": "Ersatzzeilen ab der angegebenen Zelle.",
-  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint": "Text, Zahl, Wahrheitswert, null oder Formel mit führendem =.",
+  "flows.actionInput.office.sheet.revise.edits.item.rows.item.itemHint":
+    "Text, Zahl, Wahrheitswert, null oder Formel mit führendem =.",
   "flows.actionInput.office.sheet.revise.expectedRevision.hint": "Genaue gespeicherte Version der Tabelle.",
   "flows.actionInput.office.sheet.revise.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.sheet.revise.instructions.hint": "Änderungen an Auswahl oder Blatt beschreiben.",
@@ -4684,12 +6318,15 @@ export default {
   "flows.actionInput.office.sheet.revise.sheet.hint": "Blattname. Standardmäßig das erste Blatt.",
   "flows.actionInput.office.sheet.revise.summary.hint": "Optionale Zusammenfassung der geprüften Änderungen.",
   "flows.actionInput.office.sheet.write.cell.hint": "Linke obere Zelle, z. B. B2. Standardmäßig A1.",
-  "flows.actionInput.office.sheet.write.expectedWorktree.hint": "Nur in den angegebenen offenen Arbeitsbaum schreiben. Bei der Hauptdatei oder einem anderen Arbeitsbaum abbrechen.",
+  "flows.actionInput.office.sheet.write.expectedWorktree.hint":
+    "Nur in den angegebenen offenen Arbeitsbaum schreiben. Bei der Hauptdatei oder einem anderen Arbeitsbaum abbrechen.",
   "flows.actionInput.office.sheet.write.expectedWorktree.label": "ID der angegebenen Arbeitskopie",
   "flows.actionInput.office.sheet.write.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.sheet.write.rows.hint": "Zeilen von oben nach unten, Zellen von links nach rechts.",
-  "flows.actionInput.office.sheet.write.sheet.hint": "Standardmäßig das erste Blatt. Bei unbekanntem Namen wird ein Blatt angelegt.",
-  "flows.actionInput.office.skill.read.resource.hint": "Standardmäßig SKILL.md oder ein im Leitfaden verlinkter relativer Pfad.",
+  "flows.actionInput.office.sheet.write.sheet.hint":
+    "Standardmäßig das erste Blatt. Bei unbekanntem Namen wird ein Blatt angelegt.",
+  "flows.actionInput.office.skill.read.resource.hint":
+    "Standardmäßig SKILL.md oder ein im Leitfaden verlinkter relativer Pfad.",
   "flows.actionInput.office.skill.read.start.hint": "Nur für Aufgabenstart und Prüfung benötigte Auszüge lesen.",
   "flows.actionInput.office.skill.read.unit.label": "Leitfadenkategorie",
   "flows.actionInput.office.skill.read.unit.option.base": "Intelligente Tabelle",
@@ -4698,44 +6335,64 @@ export default {
   "flows.actionInput.office.skill.read.unit.option.cross-unit-formula": "Dateiübergreifende Formeln",
   "flows.actionInput.office.skill.read.unit.option.embed": "Eingebettete Inhalte",
   "flows.actionInput.office.slide.add.at.hint": "Position der ersten neuen Folie ab 1. Standardmäßig am Ende.",
-  "flows.actionInput.office.slide.add.expectedWorktree.hint": "Nur in den angegebenen offenen Arbeitsbaum schreiben. Bei der Hauptdatei oder einem anderen Arbeitsbaum abbrechen.",
+  "flows.actionInput.office.slide.add.expectedWorktree.hint":
+    "Nur in den angegebenen offenen Arbeitsbaum schreiben. Bei der Hauptdatei oder einem anderen Arbeitsbaum abbrechen.",
   "flows.actionInput.office.slide.add.expectedWorktree.label": "ID der angegebenen Arbeitskopie",
   "flows.actionInput.office.slide.add.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.slide.add.slides.hint": "Neue Folien der Reihe nach auflisten.",
   "flows.actionInput.office.slide.add.slides.item.body.hint": "Ein Absatz pro Zeile, als Aufzählung dargestellt.",
-  "flows.actionInput.office.slide.add.slides.item.layout.hint": "Erste Folie mit nur einem Titel standardmäßig im Titellayout, sonst Titel und Textkörper.",
+  "flows.actionInput.office.slide.add.slides.item.layout.hint":
+    "Erste Folie mit nur einem Titel standardmäßig im Titellayout, sonst Titel und Textkörper.",
   "flows.actionInput.office.slide.add.slides.item.notes.hint": "Sprechernotizen.",
   "flows.actionInput.office.slide.add.slides.item.notes.label": "Vortragsnotizen",
-  "flows.actionInput.office.slide.change.bullets.hint": "Geprüfte Absätze in Aufzählungspunkte umwandeln. Vorhandene Listen bleiben erhalten.",
+  "flows.actionInput.office.slide.change.bullets.hint":
+    "Geprüfte Absätze in Aufzählungspunkte umwandeln. Vorhandene Listen bleiben erhalten.",
   "flows.actionInput.office.slide.change.change.option.duplicate": "Folie duplizieren",
-  "flows.actionInput.office.slide.change.element.hint": "Element-ID zum Festlegen des Textes oder Löschen des Elements.",
+  "flows.actionInput.office.slide.change.element.hint":
+    "Element-ID zum Festlegen des Textes oder Löschen des Elements.",
   "flows.actionInput.office.slide.change.expectedRevision.hint": "Genaue gespeicherte Version der Präsentation.",
   "flows.actionInput.office.slide.change.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.slide.change.paragraphs.hint": "Absätze und formatierte Textabschnitte in ursprünglicher Reihenfolge.",
-  "flows.actionInput.office.slide.change.placement.hint": "Ersetzt standardmäßig das Element. Alternativ bleibt es erhalten und die Absätze kommen in ein Textfeld darunter.",
+  "flows.actionInput.office.slide.change.paragraphs.hint":
+    "Absätze und formatierte Textabschnitte in ursprünglicher Reihenfolge.",
+  "flows.actionInput.office.slide.change.placement.hint":
+    "Ersetzt standardmäßig das Element. Alternativ bleibt es erhalten und die Absätze kommen in ein Textfeld darunter.",
   "flows.actionInput.office.slide.change.placement.option.below": "Darunter",
-  "flows.actionInput.office.slide.change.slide.hint": "Folien-ID oder Nummer ab 1. Zeichenfolgen werden zuerst als ID geprüft.",
-  "flows.actionInput.office.slide.change.text.hint": "Titel, Inhalt, Notizen oder Text festlegen. Im Inhalt ein Stichpunkt je Zeile.",
+  "flows.actionInput.office.slide.change.slide.hint":
+    "Folien-ID oder Nummer ab 1. Zeichenfolgen werden zuerst als ID geprüft.",
+  "flows.actionInput.office.slide.change.text.hint":
+    "Titel, Inhalt, Notizen oder Text festlegen. Im Inhalt ein Stichpunkt je Zeile.",
   "flows.actionInput.office.slide.change.to.hint": "Foliennummer nach dem Verschieben, ab 1.",
   "flows.actionInput.office.slide.change.to.label": "Zielseitenzahl",
-  "flows.actionInput.office.slide.compile.expectedRevision.hint": "Nur beim Bearbeiten bestehender Präsentationen mit genau bekannter gespeicherter Version. Keine Zeitstempel oder Seitenzahlen verwenden.",
+  "flows.actionInput.office.slide.compile.expectedRevision.hint":
+    "Nur beim Bearbeiten bestehender Präsentationen mit genau bekannter gespeicherter Version. Keine Zeitstempel oder Seitenzahlen verwenden.",
   "flows.actionInput.office.slide.compile.id.hint": "Datei-ID der Zielpräsentation.",
   "flows.actionInput.office.slide.compile.notes.label": "Vortragsnotizen",
-  "flows.actionInput.office.slide.compile.svg.hint": "Eigenständiges SVG in Foliengröße, standardmäßig 960 × 540. Formen, Pfade und Text möglich, keine Zeichen- oder Wortabstände und keine externen Ressourcen.",
+  "flows.actionInput.office.slide.compile.svg.hint":
+    "Eigenständiges SVG in Foliengröße, standardmäßig 960 × 540. Formen, Pfade und Text möglich, keine Zeichen- oder Wortabstände und keine externen Ressourcen.",
   "flows.actionInput.office.slide.compile.svg.label": "SVG-Quelltext der Folie",
-  "flows.actionInput.office.slide.draft.expectedRevision.hint": "Genau die gespeicherte Version der vorhandenen Präsentation angeben, die Sie gesehen haben.",
+  "flows.actionInput.office.slide.draft.expectedRevision.hint":
+    "Genau die gespeicherte Version der vorhandenen Präsentation angeben, die Sie gesehen haben.",
   "flows.actionInput.office.slide.draft.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.slide.draft.instructions.hint": "Folieninhalt oder Änderungen an der aktuellen Folie beschreiben.",
-  "flows.actionInput.office.slide.draft.slideId.hint": "Native ID der zu ändernden Folie. Für einen neuen Folienentwurf leer lassen.",
-  "flows.actionInput.office.slide.draft.sources.hint": "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
-  "flows.actionInput.office.slide.illustrate.expectedRevision.hint": "Bei Angabe einer Präsentation die genaue gespeicherte Version eintragen.",
+  "flows.actionInput.office.slide.draft.instructions.hint":
+    "Folieninhalt oder Änderungen an der aktuellen Folie beschreiben.",
+  "flows.actionInput.office.slide.draft.slideId.hint":
+    "Native ID der zu ändernden Folie. Für einen neuen Folienentwurf leer lassen.",
+  "flows.actionInput.office.slide.draft.sources.hint":
+    "IDs lesbarer Dokumente, intelligenter Dokumente oder Präsentationen. Geschützte Inhalte sind ausgeschlossen. Standardmäßig höchstens 5 Dateien. Die Organisation begrenzt die Lesemenge pro Datei.",
+  "flows.actionInput.office.slide.illustrate.expectedRevision.hint":
+    "Bei Angabe einer Präsentation die genaue gespeicherte Version eintragen.",
   "flows.actionInput.office.slide.illustrate.id.hint": "Optionale ID der Präsentation für diese Illustration.",
   "flows.actionInput.office.slide.illustrate.prompt.hint": "Gewünschten Bildinhalt beschreiben.",
-  "flows.actionInput.office.slide.illustrate.shape.hint": "Für Folien standardmäßig Querformat, wahlweise quadratisch oder Hochformat.",
-  "flows.actionInput.office.slide.illustrate.slideId.hint": "Bei Angabe einer Präsentation die native ID der Zielfolie eintragen.",
-  "flows.actionInput.office.slide.illustrate.style.hint": "Optionaler Stil, z. B. flächige Illustration, Aquarell oder Fotorealismus.",
-  "flows.actionInput.office.slide.illustrate.useSlideContext.hint": "Sind Präsentation und Folie angegeben, kann der Folientext als Vorlage für die Illustration dienen.",
-  "flows.actionInput.office.slide.image.place.alt.hint": "Optional bereinigten Alternativtext oder Elementnamen angeben.",
+  "flows.actionInput.office.slide.illustrate.shape.hint":
+    "Für Folien standardmäßig Querformat, wahlweise quadratisch oder Hochformat.",
+  "flows.actionInput.office.slide.illustrate.slideId.hint":
+    "Bei Angabe einer Präsentation die native ID der Zielfolie eintragen.",
+  "flows.actionInput.office.slide.illustrate.style.hint":
+    "Optionaler Stil, z. B. flächige Illustration, Aquarell oder Fotorealismus.",
+  "flows.actionInput.office.slide.illustrate.useSlideContext.hint":
+    "Sind Präsentation und Folie angegeben, kann der Folientext als Vorlage für die Illustration dienen.",
+  "flows.actionInput.office.slide.image.place.alt.hint":
+    "Optional bereinigten Alternativtext oder Elementnamen angeben.",
   "flows.actionInput.office.slide.image.place.data.hint": "Base64-kodiertes PNG-, JPEG- oder WebP-Bild.",
   "flows.actionInput.office.slide.image.place.expectedRevision.hint": "Genaue gespeicherte Version der Präsentation.",
   "flows.actionInput.office.slide.image.place.height.hint": "Höhe in Punkt.",
@@ -4746,19 +6403,25 @@ export default {
   "flows.actionInput.office.slide.image.place.top.hint": "Obere Position in Punkt.",
   "flows.actionInput.office.slide.image.place.width.hint": "Breite in Punkt.",
   "flows.actionInput.office.slide.narrate.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.slide.narrate.includeAudio.hint": "Standardmäßig für jede Folie Audio erzeugen und als Base64 zurückgeben.",
+  "flows.actionInput.office.slide.narrate.includeAudio.hint":
+    "Standardmäßig für jede Folie Audio erzeugen und als Base64 zurückgeben.",
   "flows.actionInput.office.slide.narrate.language.hint": "Optionales BCP 47-Sprachtag, z. B. en-US.",
-  "flows.actionInput.office.slide.narrate.slideId.hint": "Für den Kommentar zu nur einer Folie deren native ID oder Nummer ab 1 angeben.",
+  "flows.actionInput.office.slide.narrate.slideId.hint":
+    "Für den Kommentar zu nur einer Folie deren native ID oder Nummer ab 1 angeben.",
   "flows.actionInput.office.slide.narrate.voice.hint": "Optionaler Name einer Stimme des konfigurierten Modells.",
   "flows.actionInput.office.slide.place.expectedRevision.hint": "Genaue gespeicherte Version der Präsentation.",
   "flows.actionInput.office.slide.place.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
   "flows.actionInput.office.slide.place.slide.body.hint": "Ein Absatz pro Zeile, als Aufzählung dargestellt.",
-  "flows.actionInput.office.slide.place.slide.layout.hint": "Erste Folie mit nur einem Titel standardmäßig im Titellayout, sonst Titel und Textkörper.",
+  "flows.actionInput.office.slide.place.slide.layout.hint":
+    "Erste Folie mit nur einem Titel standardmäßig im Titellayout, sonst Titel und Textkörper.",
   "flows.actionInput.office.slide.place.slide.notes.hint": "Sprechernotizen.",
   "flows.actionInput.office.slide.place.slide.notes.label": "Vortragsnotizen",
-  "flows.actionInput.office.slide.place.slideId.hint": "Native ID der Folie, die ersetzt oder hinter der eingefügt wird.",
-  "flows.actionInput.office.slide.proofread.accepted.hint": "Bestätigte Ersetzungen am ursprünglichen Folientext ohne erneuten Modellaufruf anwenden.",
-  "flows.actionInput.office.slide.proofread.apply.hint": "Standardmäßig nur Vorschläge zur Prüfung. Optional in die Präsentation schreiben.",
+  "flows.actionInput.office.slide.place.slideId.hint":
+    "Native ID der Folie, die ersetzt oder hinter der eingefügt wird.",
+  "flows.actionInput.office.slide.proofread.accepted.hint":
+    "Bestätigte Ersetzungen am ursprünglichen Folientext ohne erneuten Modellaufruf anwenden.",
+  "flows.actionInput.office.slide.proofread.apply.hint":
+    "Standardmäßig nur Vorschläge zur Prüfung. Optional in die Präsentation schreiben.",
   "flows.actionInput.office.slide.proofread.expectedRevision.hint": "Genaue gespeicherte Version der Präsentation.",
   "flows.actionInput.office.slide.proofread.focus.hint": "Optionaler Prüfschwerpunkt wie Rechtschreibung oder Ton.",
   "flows.actionInput.office.slide.proofread.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
@@ -4775,45 +6438,55 @@ export default {
   "flows.actionInput.office.template.builtin.hidden.kind.option.base": "Intelligente Tabelle",
   "flows.actionInput.office.template.builtin.hidden.kind.option.board": "Whiteboards",
   "flows.actionInput.office.template.builtin.hidden.kind.option.form": "Formular",
-  "flows.actionInput.office.template.builtin.hidden.managedOnly.hint": "Nur verwaltbare Entfernungen mit zugehörigen Zielgruppen zurückgeben.",
+  "flows.actionInput.office.template.builtin.hidden.managedOnly.hint":
+    "Nur verwaltbare Entfernungen mit zugehörigen Zielgruppen zurückgeben.",
   "flows.actionInput.office.template.builtin.hidden.managedOnly.label": "Nur verwaltbare Einträge anzeigen",
   "flows.actionInput.office.template.org.cover.id.hint": "Vorlagen-ID.",
-  "flows.actionInput.office.template.org.cover.managedOnly.hint": "Nur mit Verwaltungsrechten für diese Vorlage, auch bei archivierten Vorlagen.",
+  "flows.actionInput.office.template.org.cover.managedOnly.hint":
+    "Nur mit Verwaltungsrechten für diese Vorlage, auch bei archivierten Vorlagen.",
   "flows.actionInput.office.template.org.cover.managedOnly.label": "Nur Administratoren",
   "flows.actionInput.office.template.org.cover.version.hint": "Aktuell in der Galerie angezeigte Vorlagenversion.",
   "flows.actionInput.office.template.org.list.category.hint": "Optional nach Kategorienamen filtern.",
-  "flows.actionInput.office.template.org.list.includeArchived.hint": "Nur Administratoren können archivierte Vorlagen einschließen. Standardmäßig ausgeschlossen.",
+  "flows.actionInput.office.template.org.list.includeArchived.hint":
+    "Nur Administratoren können archivierte Vorlagen einschließen. Standardmäßig ausgeschlossen.",
   "flows.actionInput.office.template.org.list.kind.hint": "Optional nach Dateityp filtern.",
   "flows.actionInput.office.template.org.list.kind.option.base": "Intelligente Tabelle",
   "flows.actionInput.office.template.org.list.kind.option.board": "Whiteboards",
-  "flows.actionInput.office.template.org.list.managedOnly.hint": "Nur verwaltbare Vorlagen auflisten, auch aus anderen berechtigten Abteilungen.",
+  "flows.actionInput.office.template.org.list.managedOnly.hint":
+    "Nur verwaltbare Vorlagen auflisten, auch aus anderen berechtigten Abteilungen.",
   "flows.actionInput.office.template.org.list.managedOnly.label": "Nur verwaltbare Vorlagen anzeigen",
   "flows.actionInput.office.template.org.list.typeId.hint": "Optional nach ID des Vorlagentyps filtern.",
   "flows.actionInput.office.template.org.use.folder.hint": "Optionale ID des Zielordners oder der geteilten Ablage.",
   "flows.actionInput.office.template.org.use.id.hint": "ID der veröffentlichten Organisationsvorlage.",
   "flows.actionInput.office.template.org.use.name.hint": "Neue Dateien erhalten standardmäßig den Vorlagentitel.",
   "flows.actionInput.office.tool.result.id.hint": "Beim Einreichen der Office-Aufgabe zurückgegebene Aufgaben-ID.",
-  "flows.actionInput.office.tool.submit.capability.hint": "ID einer installierten Funktion zum Erstellen, Lesen oder Bearbeiten von Office-Dokumenten.",
+  "flows.actionInput.office.tool.submit.capability.hint":
+    "ID einer installierten Funktion zum Erstellen, Lesen oder Bearbeiten von Office-Dokumenten.",
   "flows.actionInput.office.tool.submit.input.hint": "Parameter im üblichen Format der Zielaktion.",
   "flows.actionInput.office.version.current.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.version.snapshot.docVersion.hint": "Drive-Versionsnummer, z. B. Version 2 aus der Dateigenehmigung.",
+  "flows.actionInput.office.version.snapshot.docVersion.hint":
+    "Drive-Versionsnummer, z. B. Version 2 aus der Dateigenehmigung.",
   "flows.actionInput.office.version.snapshot.id.hint": "Übernehmen Sie die ID der Zieldatei aus der Dateiliste.",
-  "flows.actionInput.office.version.snapshot.inlineParts.hint": "Referenzierte Dateiinhalte in eine eigenständige Kopie einbetten. Erfordert die Berechtigung zum Export der Quelldatei.",
+  "flows.actionInput.office.version.snapshot.inlineParts.hint":
+    "Referenzierte Dateiinhalte in eine eigenständige Kopie einbetten. Erfordert die Berechtigung zum Export der Quelldatei.",
   "flows.actionInput.office.version.snapshot.inlineParts.label": "Eingebettete Dateien einschließen",
-  "flows.actionInput.office.version.snapshot.nativeRevision.hint": "Exakte Nummer der zu erzeugenden nativen Univer-Kollaborationsrevision.",
+  "flows.actionInput.office.version.snapshot.nativeRevision.hint":
+    "Exakte Nummer der zu erzeugenden nativen Univer-Kollaborationsrevision.",
   "flows.actionInput.office.version.snapshot.revision.hint": "Feste Inhaltsrevision, Versions-ID oder collab:<N>.",
   "flows.actionInput.office.worktree.discard.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.worktree.discard.worktree.hint": "ID des Arbeitsbaums aus der Liste der Arbeitsbäume.",
   "flows.actionInput.office.worktree.get.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.worktree.get.worktree.hint": "ID des Arbeitsbaums aus der Liste der Arbeitsbäume.",
   "flows.actionInput.office.worktree.list.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
-  "flows.actionInput.office.worktree.merge.expectedRevision.hint": "Revision des Hauptdokuments, auf der die Prüfung beruht.",
+  "flows.actionInput.office.worktree.merge.expectedRevision.hint":
+    "Revision des Hauptdokuments, auf der die Prüfung beruht.",
   "flows.actionInput.office.worktree.merge.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.worktree.merge.worktree.hint": "ID des Arbeitsbaums aus der Liste der Arbeitsbäume.",
   "flows.actionInput.office.worktree.open.fresh.hint": "Abbrechen, wenn Sie bereits an einer Überarbeitung arbeiten.",
   "flows.actionInput.office.worktree.open.fresh.label": "Nur neue Arbeitskopie erstellen",
   "flows.actionInput.office.worktree.open.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
-  "flows.actionInput.office.worktree.preview.content.hint": "Auch das gesamte zusammengeführte Dokument zurückgeben. Arbeitsmappen oder Präsentationen können groß sein.",
+  "flows.actionInput.office.worktree.preview.content.hint":
+    "Auch das gesamte zusammengeführte Dokument zurückgeben. Arbeitsmappen oder Präsentationen können groß sein.",
   "flows.actionInput.office.worktree.preview.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
   "flows.actionInput.office.worktree.preview.worktree.hint": "ID des Arbeitsbaums aus der Liste der Arbeitsbäume.",
   "flows.actionInput.office.worktree.review.id.hint": "Übernehmen Sie die Dokument-ID aus der Dateiliste.",
@@ -5617,42 +7290,67 @@ export default {
   "flows.actionInput.option.😢": "Traurig 😢",
   "flows.actionInput.option.😮": "Überrascht 😮",
   "flows.actionInput.option.🤔": "Nachdenklich 🤔",
-  "flows.actionInput.organization.adminscope.list.departmentId.hint": "Per Abteilungs-ID die für diese Abteilung geltenden Berechtigungsbereiche suchen.",
-  "flows.actionInput.organization.adminscope.list.mine.hint": "Nur für Sie gültige aktive Delegationsbereiche zurückgeben.",
+  "flows.actionInput.organization.adminscope.list.departmentId.hint":
+    "Per Abteilungs-ID die für diese Abteilung geltenden Berechtigungsbereiche suchen.",
+  "flows.actionInput.organization.adminscope.list.mine.hint":
+    "Nur für Sie gültige aktive Delegationsbereiche zurückgeben.",
   "flows.actionInput.organization.adminscope.list.principalId.hint": "Bereiche nach Nutzer- oder Gruppen-ID filtern.",
   "flows.actionInput.organization.department.get.id.hint": "Abteilungs-ID aus der Abteilungsliste.",
-  "flows.actionInput.organization.department.list.includeArchived.hint": "Archivierte Abteilungen sind standardmäßig ausgeschlossen.",
-  "flows.actionInput.organization.department.list.parentId.hint": "Abteilungs-ID für direkte Unterabteilungen, null für die oberste Ebene. Ohne Angabe alle Abteilungen.",
-  "flows.actionInput.organization.department.list.search.hint": "Nach Abteilungsname, Code oder angezeigtem Pfad filtern, unabhängig von Groß- und Kleinschreibung.",
+  "flows.actionInput.organization.department.list.includeArchived.hint":
+    "Archivierte Abteilungen sind standardmäßig ausgeschlossen.",
+  "flows.actionInput.organization.department.list.parentId.hint":
+    "Abteilungs-ID für direkte Unterabteilungen, null für die oberste Ebene. Ohne Angabe alle Abteilungen.",
+  "flows.actionInput.organization.department.list.search.hint":
+    "Nach Abteilungsname, Code oder angezeigtem Pfad filtern, unabhängig von Groß- und Kleinschreibung.",
   "flows.actionInput.organization.department.members.id.hint": "ID der Abteilung, deren Mitglieder aufgelistet werden.",
-  "flows.actionInput.organization.department.members.includeDescendants.hint": "Mitglieder untergeordneter Abteilungen standardmäßig einbeziehen.",
-  "flows.actionInput.organization.directory.export.departmentId.hint": "Zu exportierende Mitglieder nach ID einer sichtbaren Abteilung filtern.",
-  "flows.actionInput.organization.directory.export.includeDescendants.hint": "Abteilungsfilter schließen standardmäßig Unterabteilungen ein.",
-  "flows.actionInput.organization.directory.profile.update.customAttributes.hint": "Schlüssel-Wert-Paare für eigene Verzeichnisattribute. Der Wert null entfernt den Schlüssel.",
-  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint": "Nur Administratoren legen fest, ob normale Mitglieder diese Person in der Verzeichnissuche und auf Profilkarten sehen.",
-  "flows.actionInput.organization.directory.profile.update.location.hint": "Büro oder Arbeitsort. Zum Löschen leer lassen oder null angeben.",
-  "flows.actionInput.organization.directory.profile.update.phone.hint": "Dienstliche Telefonnummer. Zum Löschen leer lassen oder null angeben.",
-  "flows.actionInput.organization.directory.profile.update.reading.hint": "Namensaussprache in Pinyin, Kana oder lateinischer Umschrift. Zum Löschen leer lassen oder null angeben.",
-  "flows.actionInput.organization.directory.profile.update.title.hint": "Stellenbezeichnung. Zum Löschen leer lassen oder null angeben.",
-  "flows.actionInput.organization.directory.profile.update.userId.hint": "Nutzer-ID des Zielmitglieds. Standardmäßig Ihre eigene.",
-  "flows.actionInput.organization.group.browse.filter.hint": "Auffindbare Gruppen, eigene Mitgliedschaften oder selbst verwaltete Gruppen anzeigen.",
+  "flows.actionInput.organization.department.members.includeDescendants.hint":
+    "Mitglieder untergeordneter Abteilungen standardmäßig einbeziehen.",
+  "flows.actionInput.organization.directory.export.departmentId.hint":
+    "Zu exportierende Mitglieder nach ID einer sichtbaren Abteilung filtern.",
+  "flows.actionInput.organization.directory.export.includeDescendants.hint":
+    "Abteilungsfilter schließen standardmäßig Unterabteilungen ein.",
+  "flows.actionInput.organization.directory.profile.update.customAttributes.hint":
+    "Schlüssel-Wert-Paare für eigene Verzeichnisattribute. Der Wert null entfernt den Schlüssel.",
+  "flows.actionInput.organization.directory.profile.update.hiddenFromDirectory.hint":
+    "Nur Administratoren legen fest, ob normale Mitglieder diese Person in der Verzeichnissuche und auf Profilkarten sehen.",
+  "flows.actionInput.organization.directory.profile.update.location.hint":
+    "Büro oder Arbeitsort. Zum Löschen leer lassen oder null angeben.",
+  "flows.actionInput.organization.directory.profile.update.phone.hint":
+    "Dienstliche Telefonnummer. Zum Löschen leer lassen oder null angeben.",
+  "flows.actionInput.organization.directory.profile.update.reading.hint":
+    "Namensaussprache in Pinyin, Kana oder lateinischer Umschrift. Zum Löschen leer lassen oder null angeben.",
+  "flows.actionInput.organization.directory.profile.update.title.hint":
+    "Stellenbezeichnung. Zum Löschen leer lassen oder null angeben.",
+  "flows.actionInput.organization.directory.profile.update.userId.hint":
+    "Nutzer-ID des Zielmitglieds. Standardmäßig Ihre eigene.",
+  "flows.actionInput.organization.group.browse.filter.hint":
+    "Auffindbare Gruppen, eigene Mitgliedschaften oder selbst verwaltete Gruppen anzeigen.",
   "flows.actionInput.organization.group.browse.filter.option.managed": "Von mir verwaltete Gruppen",
-  "flows.actionInput.organization.group.browse.query.hint": "Nach Gruppenname, E-Mail-Adresse oder Beschreibung suchen.",
-  "flows.actionInput.organization.group.create.avatarPng.hint": "Gruppenbild als Base64-kodiertes PNG mit 96 × 96 Pixeln.",
+  "flows.actionInput.organization.group.browse.query.hint":
+    "Nach Gruppenname, E-Mail-Adresse oder Beschreibung suchen.",
+  "flows.actionInput.organization.group.create.avatarPng.hint":
+    "Gruppenbild als Base64-kodiertes PNG mit 96 × 96 Pixeln.",
   "flows.actionInput.organization.group.create.avatarPng.label": "Gruppenbild",
   "flows.actionInput.organization.group.create.email.hint": "Optionale E-Mail-Adresse mit Vorrang vor dem Kurznamen.",
   "flows.actionInput.organization.group.create.initialMembers.label": "Anfängliche Mitglieder",
-  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint": "Festlegen, wer das Nachrichtenarchiv der Gruppe lesen darf.",
-  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint": "Zuweisungen, Statusverfolgung und Lösungsnotizen im gemeinsamen Posteingang aktivieren.",
-  "flows.actionInput.organization.group.create.settings.discoverable.hint": "Können Nichtmitglieder diese Gruppe unter „Alle Gruppen“ finden?",
-  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint": "Nachrichten an die Empfänger der Gruppenadresse verteilen?",
-  "flows.actionInput.organization.group.create.settings.joinPolicy.hint": "Freien Beitritt, Beitritt auf Antrag oder nur mit Einladung wählen.",
+  "flows.actionInput.organization.group.create.settings.archiveVisibility.hint":
+    "Festlegen, wer das Nachrichtenarchiv der Gruppe lesen darf.",
+  "flows.actionInput.organization.group.create.settings.collaborativeInbox.hint":
+    "Zuweisungen, Statusverfolgung und Lösungsnotizen im gemeinsamen Posteingang aktivieren.",
+  "flows.actionInput.organization.group.create.settings.discoverable.hint":
+    "Können Nichtmitglieder diese Gruppe unter „Alle Gruppen“ finden?",
+  "flows.actionInput.organization.group.create.settings.distributionEnabled.hint":
+    "Nachrichten an die Empfänger der Gruppenadresse verteilen?",
+  "flows.actionInput.organization.group.create.settings.joinPolicy.hint":
+    "Freien Beitritt, Beitritt auf Antrag oder nur mit Einladung wählen.",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.ask": "Teilnahme anfragen",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.invited_only": "Nur auf Einladung",
   "flows.actionInput.organization.group.create.settings.joinPolicy.option.open": "Alle können beitreten",
-  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint": "Keine Moderation, nur Beiträge neuer Mitglieder oder alle Nachrichten prüfen.",
+  "flows.actionInput.organization.group.create.settings.moderationPolicy.hint":
+    "Keine Moderation, nur Beiträge neuer Mitglieder oder alle Nachrichten prüfen.",
   "flows.actionInput.organization.group.create.settings.postPolicy.hint": "Festlegen, wer in der Gruppe posten darf.",
-  "flows.actionInput.organization.group.create.slug.hint": "Ohne E-Mail-Adresse wird diese aus Kurzname und bestätigter Domain gebildet.",
+  "flows.actionInput.organization.group.create.slug.hint":
+    "Ohne E-Mail-Adresse wird diese aus Kurzname und bestätigter Domain gebildet.",
   "flows.actionInput.organization.group.create.subscription.label": "Art des E-Mail-Abonnements",
   "flows.actionInput.organization.group.create.subscription.option.abridged": "Tägliche Kurzfassung",
   "flows.actionInput.organization.group.create.subscription.option.digest": "Tägliche Zusammenfassung",
@@ -5663,7 +7361,8 @@ export default {
   "flows.actionInput.organization.group.joinrequest.list.id.label": "Gruppen-ID",
   "flows.actionInput.organization.group.leave.id.label": "Gruppen-ID",
   "flows.actionInput.organization.group.member.add.id.label": "Gruppen-ID",
-  "flows.actionInput.organization.group.member.add.role.hint": "Inhaber, Verwalter oder Mitglied. Standardmäßig Mitglied.",
+  "flows.actionInput.organization.group.member.add.role.hint":
+    "Inhaber, Verwalter oder Mitglied. Standardmäßig Mitglied.",
   "flows.actionInput.organization.group.member.add.role.label": "Mitgliedsrolle",
   "flows.actionInput.organization.group.member.remove.id.label": "Gruppen-ID",
   "flows.actionInput.organization.group.member.role.set.id.label": "Gruppen-ID",
@@ -5678,45 +7377,71 @@ export default {
   "flows.actionInput.organization.group.preference.update.subscription.option.none": "Keine E-Mail",
   "flows.actionInput.organization.group.preference.update.visit.label": "Diesen Besuch erfassen",
   "flows.actionInput.organization.group.recipients.id.label": "Gruppen-ID",
-  "flows.actionInput.organization.group.settings.update.avatarPng.hint": "PNG-Bild mit 96 × 96 Pixeln als Base64. Mit null das eigene Bild entfernen und wieder Fotos sichtbarer Mitglieder anzeigen.",
+  "flows.actionInput.organization.group.settings.update.avatarPng.hint":
+    "PNG-Bild mit 96 × 96 Pixeln als Base64. Mit null das eigene Bild entfernen und wieder Fotos sichtbarer Mitglieder anzeigen.",
   "flows.actionInput.organization.group.settings.update.avatarPng.label": "Gruppenbild",
   "flows.actionInput.organization.group.settings.update.id.label": "Gruppen-ID",
-  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint": "Festlegen, wer das Nachrichtenarchiv der Gruppe lesen darf.",
-  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint": "Zuweisungen, Statusverfolgung und Lösungsnotizen im gemeinsamen Posteingang aktivieren.",
-  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint": "Können Nichtmitglieder diese Gruppe unter „Alle Gruppen“ finden?",
-  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint": "Nachrichten an die Empfänger der Gruppenadresse verteilen?",
-  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint": "Freien Beitritt, Beitritt auf Antrag oder nur mit Einladung wählen.",
+  "flows.actionInput.organization.group.settings.update.settings.archiveVisibility.hint":
+    "Festlegen, wer das Nachrichtenarchiv der Gruppe lesen darf.",
+  "flows.actionInput.organization.group.settings.update.settings.collaborativeInbox.hint":
+    "Zuweisungen, Statusverfolgung und Lösungsnotizen im gemeinsamen Posteingang aktivieren.",
+  "flows.actionInput.organization.group.settings.update.settings.discoverable.hint":
+    "Können Nichtmitglieder diese Gruppe unter „Alle Gruppen“ finden?",
+  "flows.actionInput.organization.group.settings.update.settings.distributionEnabled.hint":
+    "Nachrichten an die Empfänger der Gruppenadresse verteilen?",
+  "flows.actionInput.organization.group.settings.update.settings.joinPolicy.hint":
+    "Freien Beitritt, Beitritt auf Antrag oder nur mit Einladung wählen.",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.ask": "Teilnahme anfragen",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.invited_only": "Nur auf Einladung",
   "flows.actionInput.organization.group.settings.update.settings.joinPolicy.option.open": "Alle können beitreten",
-  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint": "Keine Moderation, nur Beiträge neuer Mitglieder oder alle Nachrichten prüfen.",
-  "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint": "Festlegen, wer in der Gruppe posten darf.",
-  "flows.actionInput.organization.invitation.enter.destination.id.hint": "Dokument oder Chat-Bereich der Organisation, der Sie beitreten.",
+  "flows.actionInput.organization.group.settings.update.settings.moderationPolicy.hint":
+    "Keine Moderation, nur Beiträge neuer Mitglieder oder alle Nachrichten prüfen.",
+  "flows.actionInput.organization.group.settings.update.settings.postPolicy.hint":
+    "Festlegen, wer in der Gruppe posten darf.",
+  "flows.actionInput.organization.invitation.enter.destination.id.hint":
+    "Dokument oder Chat-Bereich der Organisation, der Sie beitreten.",
   "flows.actionInput.organization.member.list.activeOnly.label": "Nur aktive Mitglieder anzeigen",
   "flows.actionInput.organization.member.list.department.label": "Abteilungs-ID",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.hint": "Mitglieds-ID für dieses Mitglied und seine Geschäfts- und Gruppenaufgaben. Nur für Administratoren ohne Bereichsbeschränkung.",
-  "flows.actionInput.organization.member.list.responsibilitiesFor.label": "Mitglieds-ID für die Abfrage der Zuständigkeiten",
-  "flows.actionInput.organization.orgchart.get.departmentId.hint": "Organigramm nach sichtbarer Abteilung filtern und Leitung sowie Ausgangspunkte der Berichtswege anzeigen.",
-  "flows.actionInput.organization.orgchart.get.userId.hint": "Nutzer-ID im Mittelpunkt des Berichtswegs. Ohne Nutzer und Abteilung Ihre eigene.",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.hint":
+    "Mitglieds-ID für dieses Mitglied und seine Geschäfts- und Gruppenaufgaben. Nur für Administratoren ohne Bereichsbeschränkung.",
+  "flows.actionInput.organization.member.list.responsibilitiesFor.label":
+    "Mitglieds-ID für die Abfrage der Zuständigkeiten",
+  "flows.actionInput.organization.orgchart.get.departmentId.hint":
+    "Organigramm nach sichtbarer Abteilung filtern und Leitung sowie Ausgangspunkte der Berichtswege anzeigen.",
+  "flows.actionInput.organization.orgchart.get.userId.hint":
+    "Nutzer-ID im Mittelpunkt des Berichtswegs. Ohne Nutzer und Abteilung Ihre eigene.",
   "flows.actionInput.organization.people.get.ids.hint": "Zu lesende IDs.",
-  "flows.actionInput.organization.people.search.among.hint": "Bereits anwesende Personen zuerst anzeigen, ohne die Sichtbarkeit zu erweitern.",
-  "flows.actionInput.organization.people.search.ids.hint": "Nur sichtbare Einträge mit den angegebenen IDs. Eine leere Liste liefert keine Treffer.",
+  "flows.actionInput.organization.people.search.among.hint":
+    "Bereits anwesende Personen zuerst anzeigen, ohne die Sichtbarkeit zu erweitern.",
+  "flows.actionInput.organization.people.search.ids.hint":
+    "Nur sichtbare Einträge mit den angegebenen IDs. Eine leere Liste liefert keine Treffer.",
   "flows.actionInput.organization.people.search.kinds.hint": "Hier zulässige Typen wählen, standardmäßig alle.",
   "flows.actionInput.organization.people.search.limit.hint": "Maximale Ergebnisanzahl, standardmäßig 20.",
-  "flows.actionInput.organization.people.search.offset.hint": "So viele sichtbare Treffer in derselben Reihenfolge überspringen. Standardmäßig keine.",
-  "flows.actionInput.organization.people.search.query.hint": "Ohne Eingabe zuerst Mitglieder dieses Orts, dann letzte Kontakte und Verzeichnis anzeigen.",
-  "flows.actionInput.organization.people.search.recent.hint": "Danach Personen nach letzter Zusammenarbeit anzeigen, neueste zuerst, ohne die Sichtbarkeit zu erweitern.",
-  "flows.actionInput.organization.people.update.reading.hint": "Aussprache des Namens, z. B. Wang Xiaoming. Zum Entfernen leer lassen.",
-  "flows.actionInput.organization.people.update.userId.hint": "Mitglied, dessen Name ausgesprochen wird. Standardmäßig Sie selbst.",
+  "flows.actionInput.organization.people.search.offset.hint":
+    "So viele sichtbare Treffer in derselben Reihenfolge überspringen. Standardmäßig keine.",
+  "flows.actionInput.organization.people.search.query.hint":
+    "Ohne Eingabe zuerst Mitglieder dieses Orts, dann letzte Kontakte und Verzeichnis anzeigen.",
+  "flows.actionInput.organization.people.search.recent.hint":
+    "Danach Personen nach letzter Zusammenarbeit anzeigen, neueste zuerst, ohne die Sichtbarkeit zu erweitern.",
+  "flows.actionInput.organization.people.update.reading.hint":
+    "Aussprache des Namens, z. B. Wang Xiaoming. Zum Entfernen leer lassen.",
+  "flows.actionInput.organization.people.update.userId.hint":
+    "Mitglied, dessen Name ausgesprochen wird. Standardmäßig Sie selbst.",
   "flows.actionInput.organization.role.get.id.hint": "ID der Organisationsrolle.",
-  "flows.actionInput.organization.role.list.search.hint": "Nach Rollenname oder Beschreibung filtern, unabhängig von Groß- und Kleinschreibung.",
-  "flows.actionInput.organization.role.resolve.departmentId.hint": "Zielabteilungs-ID. Ohne Angabe oder mit null gilt der Standard der obersten Organisationsebene.",
+  "flows.actionInput.organization.role.list.search.hint":
+    "Nach Rollenname oder Beschreibung filtern, unabhängig von Groß- und Kleinschreibung.",
+  "flows.actionInput.organization.role.resolve.departmentId.hint":
+    "Zielabteilungs-ID. Ohne Angabe oder mit null gilt der Standard der obersten Organisationsebene.",
   "flows.actionInput.organization.role.resolve.roleId.hint": "ID der aufzulösenden Organisationsrolle.",
-  "flows.actionInput.organization.role.resolve.userId.hint": "Ohne Abteilungsangabe gilt die Hauptabteilung dieses Mitglieds.",
-  "flows.actionInput.projects.identity.me.bindingTargets.hint": "Nur angegebene lesbare Ressourcen prüfen. Eine leere Liste liefert nur Rollen, ohne Angabe erhalten Sie alle sichtbaren Verknüpfungen.",
+  "flows.actionInput.organization.role.resolve.userId.hint":
+    "Ohne Abteilungsangabe gilt die Hauptabteilung dieses Mitglieds.",
+  "flows.actionInput.projects.identity.me.bindingTargets.hint":
+    "Nur angegebene lesbare Ressourcen prüfen. Eine leere Liste liefert nur Rollen, ohne Angabe erhalten Sie alle sichtbaren Verknüpfungen.",
   "flows.actionInput.projects.identity.me.bindingTargets.label": "Verknüpfte Ressourcen suchen",
-  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint": "Optionaler Anzeigename. Beim Einreichen gilt der Dateiname aus Drive.",
-  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint": "Speichernummer aus der Versionsliste der Drive-Datei.",
+  "flows.actionInput.projects.project.approval.start.attachments.item.name.hint":
+    "Optionaler Anzeigename. Beim Einreichen gilt der Dateiname aus Drive.",
+  "flows.actionInput.projects.project.approval.start.attachments.item.versionNumber.hint":
+    "Speichernummer aus der Versionsliste der Drive-Datei.",
   "flows.actionInput.projects.project.bind.communication.item.label": "Nummer des Protokollpunkts",
   "flows.actionInput.projects.project.create.plan.baselines.label": "Basispläne für Aufgaben",
   "flows.actionInput.projects.project.create.plan.criteria.label": "Abnahmekriterien",
@@ -5730,33 +7455,46 @@ export default {
   "flows.actionInput.projects.project.create.plan.milestones.label": "Meilenstein",
   "flows.actionInput.projects.project.create.plan.objective.label": "Projektziel",
   "flows.actionInput.projects.project.digest.summarize.label": "Diskussion zusammenfassen",
-  "flows.actionInput.projects.project.get.scheduleZone.hint": "IANA-Zeitzone für sichtbare Aufgaben und Termine angeben. Gruppenchatmitglieder werden ohne Nachrichtenvorschau mitgeliefert.",
+  "flows.actionInput.projects.project.get.scheduleZone.hint":
+    "IANA-Zeitzone für sichtbare Aufgaben und Termine angeben. Gruppenchatmitglieder werden ohne Nachrichtenvorschau mitgeliefert.",
   "flows.actionInput.projects.project.get.scheduleZone.label": "Zeitzone für die Planung",
-  "flows.actionInput.projects.project.get.taskBindingsOnly.hint": "Bei der Fortschrittsprüfung nur sichtbare Aufgaben und deren Planverweise zurückgeben. Verknüpfte Dateien, Nachrichten und Termine überspringen.",
+  "flows.actionInput.projects.project.get.taskBindingsOnly.hint":
+    "Bei der Fortschrittsprüfung nur sichtbare Aufgaben und deren Planverweise zurückgeben. Verknüpfte Dateien, Nachrichten und Termine überspringen.",
   "flows.actionInput.projects.project.get.taskBindingsOnly.label": "Nur verknüpfte Aufgaben lesen",
-  "flows.actionInput.projects.project.list.cards.hint": "Titel, Zusammenfassung und Datum ohne Öffnen der verknüpften Quellen zurückgeben. Aktivierte Projektvorschläge haben Vorrang.",
+  "flows.actionInput.projects.project.list.cards.hint":
+    "Titel, Zusammenfassung und Datum ohne Öffnen der verknüpften Quellen zurückgeben. Aktivierte Projektvorschläge haben Vorrang.",
   "flows.actionInput.projects.project.list.cards.label": "Nur Projektkarten zurückgeben",
-  "flows.actionInput.projects.project.list.query.hint": "Nach Projekttitel suchen, bei normalen Vorschlägen auch nach dem Anzeigenamen der verantwortlichen Person.",
-  "flows.actionInput.projects.project.list.recentIds.hint": "Bis zu 6 Projekt-IDs eingeben. Sichtbare Projekte werden in dieser Reihenfolge bevorzugt angezeigt.",
+  "flows.actionInput.projects.project.list.query.hint":
+    "Nach Projekttitel suchen, bei normalen Vorschlägen auch nach dem Anzeigenamen der verantwortlichen Person.",
+  "flows.actionInput.projects.project.list.recentIds.hint":
+    "Bis zu 6 Projekt-IDs eingeben. Sichtbare Projekte werden in dieser Reihenfolge bevorzugt angezeigt.",
   "flows.actionInput.projects.project.list.recentIds.label": "Zuletzt verwendete Projekte",
-  "flows.actionInput.projects.project.list.relatedTo.hint": "Projekt-ID eingeben, um nur Projekte mit sichtbarer direkter Verknüpfung, gemeinsamer Ressource oder einer weiteren gemeinsamen Person vorzuschlagen.",
+  "flows.actionInput.projects.project.list.relatedTo.hint":
+    "Projekt-ID eingeben, um nur Projekte mit sichtbarer direkter Verknüpfung, gemeinsamer Ressource oder einer weiteren gemeinsamen Person vorzuschlagen.",
   "flows.actionInput.projects.project.list.relatedTo.label": "Zugehörige Projekte suchen",
-  "flows.actionInput.projects.project.list.suggest.hint": "Nur die für die Projektauswahl nötigen Kurzinfos zurückgeben.",
+  "flows.actionInput.projects.project.list.suggest.hint":
+    "Nur die für die Projektauswahl nötigen Kurzinfos zurückgeben.",
   "flows.actionInput.projects.project.list.suggest.label": "Projektvorschläge zurückgeben",
-  "flows.actionInput.projects.project.list.suggestionCursor.hint": "Normale Projektvorschläge mit denselben Filtern und nextCursor der vorigen Seite fortsetzen.",
+  "flows.actionInput.projects.project.list.suggestionCursor.hint":
+    "Normale Projektvorschläge mit denselben Filtern und nextCursor der vorigen Seite fortsetzen.",
   "flows.actionInput.projects.project.list.suggestionCursor.label": "Position der nächsten Seite",
   "flows.actionInput.projects.project.list.suggestionCursor.updatedAt.label": "Letzte Aktualisierung",
-  "flows.actionInput.projects.project.list.suggestionOffset.hint": "Die angegebene Anzahl passender sichtbarer Projekte überspringen.",
+  "flows.actionInput.projects.project.list.suggestionOffset.hint":
+    "Die angegebene Anzahl passender sichtbarer Projekte überspringen.",
   "flows.actionInput.projects.project.list.suggestionOffset.label": "Anzahl zu überspringender Vorschläge",
-  "flows.actionInput.projects.project.report.generate.generatedByKind.hint": "Nur zur Kompatibilität mit älteren Abläufen. Das System protokolliert die tatsächlich verwendete Erzeugungsmethode.",
+  "flows.actionInput.projects.project.report.generate.generatedByKind.hint":
+    "Nur zur Kompatibilität mit älteren Abläufen. Das System protokolliert die tatsächlich verwendete Erzeugungsmethode.",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.model": "KI-Modell",
   "flows.actionInput.projects.project.report.generate.generatedByKind.option.template": "Berichtsvorlage",
-  "flows.actionInput.projects.project.report.generate.purpose.hint": "Der Fortschrittsbericht fasst aktuelle Aufgaben und Genehmigungen zusammen. Rückblicke sind nur als Dokument möglich. Ohne Zweck und Rückblicknotizen entsteht ein Kurzbericht.",
+  "flows.actionInput.projects.project.report.generate.purpose.hint":
+    "Der Fortschrittsbericht fasst aktuelle Aufgaben und Genehmigungen zusammen. Rückblicke sind nur als Dokument möglich. Ohne Zweck und Rückblicknotizen entsteht ein Kurzbericht.",
   "flows.actionInput.projects.project.report.generate.purpose.option.progress": "Fortschrittsbericht",
   "flows.actionInput.projects.project.report.generate.purpose.option.retrospective": "Projektrückblick",
-  "flows.actionInput.projects.project.report.generate.reviewNotes.hint": "Nur für Projektrückblicke als Dokument. Notizen eingeben oder eine leere Zeichenfolge für einen Rückblick ohne Notizen übergeben.",
+  "flows.actionInput.projects.project.report.generate.reviewNotes.hint":
+    "Nur für Projektrückblicke als Dokument. Notizen eingeben oder eine leere Zeichenfolge für einen Rückblick ohne Notizen übergeben.",
   "flows.actionInput.projects.project.report.generate.reviewNotes.label": "Notizen zur Retrospektive",
-  "flows.actionInput.projects.project.report.generate.useModel.hint": "Deaktivieren, um nur Projektdaten zu verwenden. Ohne konfiguriertes Modell ist eine Vorlage verfügbar.",
+  "flows.actionInput.projects.project.report.generate.useModel.hint":
+    "Deaktivieren, um nur Projektdaten zu verwenden. Ohne konfiguriertes Modell ist eine Vorlage verfügbar.",
   "flows.actionInput.projects.project.report.generate.useModel.label": "Entwurf mit KI erstellen",
   "flows.actionInput.projects.project.update.plan.baselines.label": "Basispläne für Aufgaben",
   "flows.actionInput.projects.project.update.plan.criteria.label": "Abnahmekriterien",
@@ -5769,137 +7507,211 @@ export default {
   "flows.actionInput.projects.project.update.plan.milestones.item.taskIds.label": "IDs verknüpfter Aufgaben",
   "flows.actionInput.projects.project.update.plan.milestones.label": "Meilenstein",
   "flows.actionInput.projects.project.update.plan.objective.label": "Projektziel",
-  "flows.actionInput.recording.call.get.call.hint": "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
-  "flows.actionInput.recording.recording.delete.recording.hint": "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
-  "flows.actionInput.recording.recording.export.object.hint": "Einzelne Datei nach Namen auswählen. Für alle Dateien leer lassen.",
+  "flows.actionInput.recording.call.get.call.hint":
+    "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
+  "flows.actionInput.recording.recording.delete.recording.hint":
+    "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
+  "flows.actionInput.recording.recording.export.object.hint":
+    "Einzelne Datei nach Namen auswählen. Für alle Dateien leer lassen.",
   "flows.actionInput.recording.recording.export.object.label": "Dateiname der Aufzeichnung",
-  "flows.actionInput.recording.recording.export.recording.hint": "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
-  "flows.actionInput.recording.recording.get.recording.hint": "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
-  "flows.actionInput.recording.recording.list.call.hint": "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
+  "flows.actionInput.recording.recording.export.recording.hint":
+    "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
+  "flows.actionInput.recording.recording.get.recording.hint":
+    "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
+  "flows.actionInput.recording.recording.list.call.hint":
+    "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
   "flows.actionInput.recording.recording.list.limit.hint": "Standardmäßig 50 Ergebnisse.",
-  "flows.actionInput.recording.recording.share.recording.hint": "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
+  "flows.actionInput.recording.recording.share.recording.hint":
+    "Aufzeichnungs-ID aus Details, Liste oder Aufzeichnungsereignis.",
   "flows.actionInput.recording.recording.share.user.hint": "Nutzer-ID des Mitglieds.",
-  "flows.actionInput.recording.recording.start.call.hint": "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
-  "flows.actionInput.recording.recording.start.mode.hint": "Nur Audio aufnehmen oder Ton, Kameras und geteilte Bildschirme in einem Video kombinieren.",
+  "flows.actionInput.recording.recording.start.call.hint":
+    "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
+  "flows.actionInput.recording.recording.start.mode.hint":
+    "Nur Audio aufnehmen oder Ton, Kameras und geteilte Bildschirme in einem Video kombinieren.",
   "flows.actionInput.recording.recording.start.mode.option.audio": "Nur Audio aufnehmen",
   "flows.actionInput.recording.recording.start.mode.option.tracks": "Video aufnehmen",
-  "flows.actionInput.recording.recording.start.notes.hint": "Transkript und Besprechungsnotizen mit Quellen für den Organisator erstellen.",
+  "flows.actionInput.recording.recording.start.notes.hint":
+    "Transkript und Besprechungsnotizen mit Quellen für den Organisator erstellen.",
   "flows.actionInput.recording.recording.start.notes.label": "Besprechungsprotokoll erstellen",
-  "flows.actionInput.recording.recording.start.oncePerCall.hint": "Nur starten, wenn der Anruf noch nie aufgezeichnet wurde. Gestoppte und gelöschte Aufzeichnungen zählen mit.",
-  "flows.actionInput.recording.recording.start.quality.hint": "Standard 720p, hohe Qualität 1080p oder detailreiche Bildschirmfreigabe wählen.",
+  "flows.actionInput.recording.recording.start.oncePerCall.hint":
+    "Nur starten, wenn der Anruf noch nie aufgezeichnet wurde. Gestoppte und gelöschte Aufzeichnungen zählen mit.",
+  "flows.actionInput.recording.recording.start.quality.hint":
+    "Standard 720p, hohe Qualität 1080p oder detailreiche Bildschirmfreigabe wählen.",
   "flows.actionInput.recording.recording.start.quality.option.high": "Hohe Qualität (1080p)",
   "flows.actionInput.recording.recording.start.quality.option.standard": "Standard (720p)",
-  "flows.actionInput.recording.recording.start.upgradeRecording.hint": "Videomodus wählen und ID der laufenden Tonaufnahme angeben. Ab jetzt wird Bild hinzugefügt, der bisherige Ton bleibt erhalten.",
+  "flows.actionInput.recording.recording.start.upgradeRecording.hint":
+    "Videomodus wählen und ID der laufenden Tonaufnahme angeben. Ab jetzt wird Bild hinzugefügt, der bisherige Ton bleibt erhalten.",
   "flows.actionInput.recording.recording.start.upgradeRecording.label": "ID der um Video zu ergänzenden Tonaufnahme",
-  "flows.actionInput.recording.recording.stop.call.hint": "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
-  "flows.actionInput.region.residency.check.action.hint": "Lokale Speicherung, lokale Verarbeitung oder externe Übermittlung wählen.",
+  "flows.actionInput.recording.recording.stop.call.hint":
+    "Anruf-ID aus den Anrufdetails, der Anrufliste oder dem Ergebnis des Besprechungsbeitritts.",
+  "flows.actionInput.region.residency.check.action.hint":
+    "Lokale Speicherung, lokale Verarbeitung oder externe Übermittlung wählen.",
   "flows.actionInput.region.residency.check.action.label": "Datenvorgang",
-  "flows.actionInput.region.residency.check.departmentId.hint": "ID der Abteilung oder Organisationseinheit zum Prüfen der Vererbung der Datenregion.",
+  "flows.actionInput.region.residency.check.departmentId.hint":
+    "ID der Abteilung oder Organisationseinheit zum Prüfen der Vererbung der Datenregion.",
   "flows.actionInput.region.residency.check.destination.hint": "Zielhostname beim Senden, z. B. api.example.com.",
-  "flows.actionInput.region.residency.check.region.hint": "Region angeben. Für Speicherung oder Verarbeitung gilt ohne Angabe die aktuelle Bereitstellungsregion.",
-  "flows.actionInput.rtc.call.end.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
-  "flows.actionInput.rtc.call.get.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
-  "flows.actionInput.rtc.call.get.stage.hint": "Zugelassene Teilnehmer können die Liste auf Bühnenbeteiligte, Wortmeldungen und sichtbare Beitrittsanfragen beschränken. Standardmäßig vollständige Liste.",
-  "flows.actionInput.rtc.call.leave.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
-  "flows.actionInput.rtc.call.leave.endpoint.hint": "Gerät für den Austritt aus dem Anruf. Standardmäßig alle Ihre Geräte.",
+  "flows.actionInput.region.residency.check.region.hint":
+    "Region angeben. Für Speicherung oder Verarbeitung gilt ohne Angabe die aktuelle Bereitstellungsregion.",
+  "flows.actionInput.rtc.call.end.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.call.get.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.call.get.stage.hint":
+    "Zugelassene Teilnehmer können die Liste auf Bühnenbeteiligte, Wortmeldungen und sichtbare Beitrittsanfragen beschränken. Standardmäßig vollständige Liste.",
+  "flows.actionInput.rtc.call.leave.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.call.leave.endpoint.hint":
+    "Gerät für den Austritt aus dem Anruf. Standardmäßig alle Ihre Geräte.",
   "flows.actionInput.rtc.call.leave.endpoint.label": "Gerät zum Verlassen des Anrufs",
   "flows.actionInput.rtc.call.list.limit.hint": "Standardmäßig 20.",
-  "flows.actionInput.rtc.call.update.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
-  "flows.actionInput.rtc.hand.lower.call.hint": "Anruf-ID aus der auslösenden App oder der Benachrichtigung über den eingehenden Anruf.",
+  "flows.actionInput.rtc.call.update.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.hand.lower.call.hint":
+    "Anruf-ID aus der auslösenden App oder der Benachrichtigung über den eingehenden Anruf.",
   "flows.actionInput.rtc.hand.lower.hands.item.user.hint": "Nutzer-ID aus der Teilnehmerliste des laufenden Anrufs.",
-  "flows.actionInput.rtc.network.check.policy.hint": "Optionale ICE-Transportrichtlinie. Für Netzwerke, in denen nur Port 443 offen ist, Relay wählen.",
-  "flows.actionInput.rtc.participant.admit.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.network.check.policy.hint":
+    "Optionale ICE-Transportrichtlinie. Für Netzwerke, in denen nur Port 443 offen ist, Relay wählen.",
+  "flows.actionInput.rtc.participant.admit.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
   "flows.actionInput.rtc.participant.admit.participant.hint": "Teilnehmer-ID aus den Anrufdetails.",
-  "flows.actionInput.rtc.participant.hand.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.participant.hand.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
   "flows.actionInput.rtc.participant.hand.raised.hint": "Ja zum Handheben, Nein zum Senken.",
-  "flows.actionInput.rtc.participant.remove.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.participant.remove.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
   "flows.actionInput.rtc.participant.remove.participant.hint": "Teilnehmer-ID aus den Anrufdetails.",
-  "flows.actionInput.rtc.participant.restrict.call.hint": "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
+  "flows.actionInput.rtc.participant.restrict.call.hint":
+    "Anruf-ID aus Anrufliste, Anrufbenachrichtigung, Ereignis oder auslösender App.",
   "flows.actionInput.rtc.participant.restrict.participant.hint": "Teilnehmer-ID aus den Anrufdetails.",
-  "flows.actionInput.rtc.participant.restrict.reason.hint": "Grund für die Stummschaltung privat mitteilen, z. B. Hintergrundgeräusche.",
+  "flows.actionInput.rtc.participant.restrict.reason.hint":
+    "Grund für die Stummschaltung privat mitteilen, z. B. Hintergrundgeräusche.",
   "flows.actionInput.sites.analytics.get.days.hint": "Rückblick in UTC-Kalendertagen. Standardmäßig 30 Tage.",
-  "flows.actionInput.sites.analytics.get.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.binding.cell.read.binding.hint": "Name, ID oder kodierter Bezug unitId:sheetId:A1 der genehmigten Zellbindung.",
+  "flows.actionInput.sites.analytics.get.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.binding.cell.read.binding.hint":
+    "Name, ID oder kodierter Bezug unitId:sheetId:A1 der genehmigten Zellbindung.",
   "flows.actionInput.sites.binding.cell.read.site.hint": "Die Website-ID steht in der Websiteliste.",
-  "flows.actionInput.sites.binding.cell.read.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
-  "flows.actionInput.sites.binding.cell.write.binding.hint": "Name, ID oder kodierter Bezug unitId:sheetId:A1 der genehmigten Zellbindung.",
+  "flows.actionInput.sites.binding.cell.read.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.cell.write.binding.hint":
+    "Name, ID oder kodierter Bezug unitId:sheetId:A1 der genehmigten Zellbindung.",
   "flows.actionInput.sites.binding.cell.write.site.hint": "Die Website-ID steht in der Websiteliste.",
-  "flows.actionInput.sites.binding.cell.write.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.cell.write.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
   "flows.actionInput.sites.binding.describe.site.hint": "Die Website-ID steht in der Websiteliste.",
-  "flows.actionInput.sites.binding.describe.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
-  "flows.actionInput.sites.binding.export.binding.hint": "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
-  "flows.actionInput.sites.binding.export.fields.hint": "Sichtbare Felder nach Überschrift wählen. Standardmäßig alle. Verborgene Felder sind ausgeschlossen.",
-  "flows.actionInput.sites.binding.export.filters.hint": "Datensätze müssen alle Filter der sichtbaren Felder erfüllen.",
+  "flows.actionInput.sites.binding.describe.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.export.binding.hint":
+    "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
+  "flows.actionInput.sites.binding.export.fields.hint":
+    "Sichtbare Felder nach Überschrift wählen. Standardmäßig alle. Verborgene Felder sind ausgeschlossen.",
+  "flows.actionInput.sites.binding.export.filters.hint":
+    "Datensätze müssen alle Filter der sichtbaren Felder erfüllen.",
   "flows.actionInput.sites.binding.export.site.hint": "Die Website-ID steht in der Websiteliste.",
   "flows.actionInput.sites.binding.export.sort.direction.hint": "Standardmäßig aufsteigend.",
   "flows.actionInput.sites.binding.export.sort.hint": "Sichtbares Feld für die Sortierung wählen.",
-  "flows.actionInput.sites.binding.export.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.export.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
   "flows.actionInput.sites.binding.list.site.hint": "Die Website-ID steht in der Websiteliste.",
   "flows.actionInput.sites.binding.list.version.hint": "Standardmäßig die neueste Entwurfsversion.",
-  "flows.actionInput.sites.binding.mutate.binding.hint": "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
+  "flows.actionInput.sites.binding.mutate.binding.hint":
+    "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
   "flows.actionInput.sites.binding.mutate.operation.hint": "Fügt einen Datensatz am Ende an.",
   "flows.actionInput.sites.binding.mutate.site.hint": "Die Website-ID steht in der Websiteliste.",
-  "flows.actionInput.sites.binding.mutate.submission.hint": "ID aus 8 bis 100 Buchstaben, Ziffern, Bindestrichen oder Unterstrichen. Bei Wiederholung beibehalten, für neue Datensätze neu vergeben.",
-  "flows.actionInput.sites.binding.mutate.values.hint": "Werte je Spaltenüberschrift als Text, Zahl oder Wahrheitswert.",
-  "flows.actionInput.sites.binding.mutate.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
-  "flows.actionInput.sites.binding.query.binding.hint": "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
-  "flows.actionInput.sites.binding.query.fields.hint": "Sichtbare Felder nach Überschrift wählen. Standardmäßig alle. Verborgene Felder sind ausgeschlossen.",
+  "flows.actionInput.sites.binding.mutate.submission.hint":
+    "ID aus 8 bis 100 Buchstaben, Ziffern, Bindestrichen oder Unterstrichen. Bei Wiederholung beibehalten, für neue Datensätze neu vergeben.",
+  "flows.actionInput.sites.binding.mutate.values.hint":
+    "Werte je Spaltenüberschrift als Text, Zahl oder Wahrheitswert.",
+  "flows.actionInput.sites.binding.mutate.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.query.binding.hint":
+    "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
+  "flows.actionInput.sites.binding.query.fields.hint":
+    "Sichtbare Felder nach Überschrift wählen. Standardmäßig alle. Verborgene Felder sind ausgeschlossen.",
   "flows.actionInput.sites.binding.query.filters.hint": "Datensätze müssen alle Filter der sichtbaren Felder erfüllen.",
   "flows.actionInput.sites.binding.query.page.hint": "Seitenzählung ab 1. Standard ist die erste Seite.",
   "flows.actionInput.sites.binding.query.pageSize.hint": "Standardmäßig 50 Datensätze pro Seite.",
   "flows.actionInput.sites.binding.query.site.hint": "Die Website-ID steht in der Websiteliste.",
   "flows.actionInput.sites.binding.query.sort.direction.hint": "Standardmäßig aufsteigend.",
   "flows.actionInput.sites.binding.query.sort.hint": "Sichtbares Feld für die Sortierung wählen.",
-  "flows.actionInput.sites.binding.query.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
-  "flows.actionInput.sites.binding.try.binding.hint": "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
+  "flows.actionInput.sites.binding.query.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.try.binding.hint":
+    "Bindungsname laut Seite oder ID aus den Bindungsdetails der Website.",
   "flows.actionInput.sites.binding.try.site.hint": "Die Website-ID steht in der Websiteliste.",
-  "flows.actionInput.sites.binding.try.values.hint": "Je Überschrift zulässige Formularwerte als Text, Zahl oder Wahrheitswert testen.",
-  "flows.actionInput.sites.binding.try.version.hint": "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
+  "flows.actionInput.sites.binding.try.values.hint":
+    "Je Überschrift zulässige Formularwerte als Text, Zahl oder Wahrheitswert testen.",
+  "flows.actionInput.sites.binding.try.version.hint":
+    "Wer bearbeiten oder veröffentlichen darf, kann eine Entwurfsversion wählen. Standard ist die aktuell veröffentlichte Version.",
   "flows.actionInput.sites.binding.validate.site.hint": "Die Website-ID steht in der Websiteliste.",
   "flows.actionInput.sites.binding.validate.version.hint": "Standardmäßig die neueste Entwurfsversion.",
   "flows.actionInput.sites.draft.update.baseVersion.hint": "Entwurfsversion, auf der die Änderung beruht.",
-  "flows.actionInput.sites.draft.update.files.hint": "Alle Dateien des neuen Entwurfs angeben. Nicht aufgeführte Dateien werden entfernt.",
+  "flows.actionInput.sites.draft.update.files.hint":
+    "Alle Dateien des neuen Entwurfs angeben. Nicht aufgeführte Dateien werden entfernt.",
   "flows.actionInput.sites.draft.update.files.item.content.hint": "Dateitext oder bei Base64 der kodierte Inhalt.",
-  "flows.actionInput.sites.draft.update.files.item.driveFile.hint": "Bild, Video oder Audio aus Drive wählen. Die Version bleibt bei Entwurfsänderungen erhalten.",
-  "flows.actionInput.sites.draft.update.files.item.encoding.hint": "Text standardmäßig in UTF-8, Binärdaten außer Medien in Base64.",
+  "flows.actionInput.sites.draft.update.files.item.driveFile.hint":
+    "Bild, Video oder Audio aus Drive wählen. Die Version bleibt bei Entwurfsänderungen erhalten.",
+  "flows.actionInput.sites.draft.update.files.item.encoding.hint":
+    "Text standardmäßig in UTF-8, Binärdaten außer Medien in Base64.",
   "flows.actionInput.sites.draft.update.files.item.path.hint": "Relativer Pfad innerhalb der Website, etwa index.html.",
-  "flows.actionInput.sites.draft.update.files.item.sha256.hint": "Beim Senden muss der Dateiinhalt in Drive exakt übereinstimmen.",
+  "flows.actionInput.sites.draft.update.files.item.sha256.hint":
+    "Beim Senden muss der Dateiinhalt in Drive exakt übereinstimmen.",
   "flows.actionInput.sites.draft.update.put.hint": "Hinzuzufügende oder zu ersetzende Dateien.",
   "flows.actionInput.sites.draft.update.put.item.content.hint": "Dateitext oder bei Base64 der kodierte Inhalt.",
-  "flows.actionInput.sites.draft.update.put.item.driveFile.hint": "Bild, Video oder Audio aus Drive wählen. Die Version bleibt bei Entwurfsänderungen erhalten.",
-  "flows.actionInput.sites.draft.update.put.item.encoding.hint": "Text standardmäßig in UTF-8, Binärdaten außer Medien in Base64.",
+  "flows.actionInput.sites.draft.update.put.item.driveFile.hint":
+    "Bild, Video oder Audio aus Drive wählen. Die Version bleibt bei Entwurfsänderungen erhalten.",
+  "flows.actionInput.sites.draft.update.put.item.encoding.hint":
+    "Text standardmäßig in UTF-8, Binärdaten außer Medien in Base64.",
   "flows.actionInput.sites.draft.update.put.item.path.hint": "Relativer Pfad innerhalb der Website, etwa index.html.",
-  "flows.actionInput.sites.draft.update.put.item.sha256.hint": "Beim Senden muss der Dateiinhalt in Drive exakt übereinstimmen.",
+  "flows.actionInput.sites.draft.update.put.item.sha256.hint":
+    "Beim Senden muss der Dateiinhalt in Drive exakt übereinstimmen.",
   "flows.actionInput.sites.draft.update.remove.hint": "Pfade der zu löschenden Dateien.",
   "flows.actionInput.sites.draft.update.settings.hint": "Darstellung der Website für diese Version.",
   "flows.actionInput.sites.draft.update.settings.languages.default.hint": "Eine unterstützte Sprache wählen.",
-  "flows.actionInput.sites.draft.update.settings.languages.hint": "Es gilt zuerst die Wahl des Besuchers, dann die Spracheinstellung, dann die Standardsprache. Bei prefix sind Seiten nach Sprachordnern getrennt. Fehlende Seiten erscheinen in der Standardsprache. Bei single sind die Seiten gemeinsam. null entfernt die Angabe.",
+  "flows.actionInput.sites.draft.update.settings.languages.hint":
+    "Es gilt zuerst die Wahl des Besuchers, dann die Spracheinstellung, dann die Standardsprache. Bei prefix sind Seiten nach Sprachordnern getrennt. Fehlende Seiten erscheinen in der Standardsprache. Bei single sind die Seiten gemeinsam. null entfernt die Angabe.",
   "flows.actionInput.sites.draft.update.settings.languages.supported.hint": "BCP 47-Tags wie en-US, fr-FR oder ar-SA.",
   "flows.actionInput.sites.draft.update.settings.logo.hint": "Dateipfad der Website oder HTTPS-Adresse.",
-  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint": "Seitenpfad, HTTPS-Adresse oder Typ und ID einer Arbeitsbereichsressource.",
-  "flows.actionInput.sites.draft.update.settings.theme.hint": "Designname mit anpassbaren Farben (#rrggbb) und Schriftart.",
+  "flows.actionInput.sites.draft.update.settings.navigation.item.target.hint":
+    "Seitenpfad, HTTPS-Adresse oder Typ und ID einer Arbeitsbereichsressource.",
+  "flows.actionInput.sites.draft.update.settings.theme.hint":
+    "Designname mit anpassbaren Farben (#rrggbb) und Schriftart.",
   "flows.actionInput.sites.draft.update.settings.theme.primary.label": "Primärfarbe",
   "flows.actionInput.sites.draft.update.settings.theme.text.label": "Textfarbe",
-  "flows.actionInput.sites.draft.update.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.draft.update.upload.hint": "ID der in Drive hochgeladenen UTF-8-Datei mit einer JSON-Dateibeschreibung pro Zeile. Ersetzt die Entwurfsdateien.",
+  "flows.actionInput.sites.draft.update.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.draft.update.upload.hint":
+    "ID der in Drive hochgeladenen UTF-8-Datei mit einer JSON-Dateibeschreibung pro Zeile. Ersetzt die Entwurfsdateien.",
   "flows.actionInput.sites.draft.versions.limit.hint": "Standardmäßig höchstens 50.",
-  "flows.actionInput.sites.draft.versions.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.file.read.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.draft.versions.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.file.read.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.file.read.version.hint": "Standardmäßig die neueste Entwurfsversion.",
-  "flows.actionInput.sites.part.read.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.part.read.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.part.read.start.hint": "Beim Lesen derselben Seitenversion zurückgegebener Startoffset.",
-  "flows.actionInput.sites.part.replace.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.part.replace.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.part.replace.start.hint": "Beim Lesen derselben Seitenversion zurückgegebener Startoffset.",
-  "flows.actionInput.sites.preview.create.publication.hint": "Zeigt vor der Veröffentlichung Medienversionen und Zielgruppe und erstellt ein Veröffentlichungstoken nur für diesen Prüfstand.",
-  "flows.actionInput.sites.preview.create.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.preview.create.publication.hint":
+    "Zeigt vor der Veröffentlichung Medienversionen und Zielgruppe und erstellt ein Veröffentlichungstoken nur für diesen Prüfstand.",
+  "flows.actionInput.sites.preview.create.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.preview.create.version.hint": "Standardmäßig die neueste Entwurfsversion.",
-  "flows.actionInput.sites.project.create.files.hint": "Erste Dateien mit index.html als Startseite. Eingabezellen und Ergebnisse getrennt binden, für Live-Listen eine gleichnamige Bindung angeben.",
+  "flows.actionInput.sites.project.create.files.hint":
+    "Erste Dateien mit index.html als Startseite. Eingabezellen und Ergebnisse getrennt binden, für Live-Listen eine gleichnamige Bindung angeben.",
   "flows.actionInput.sites.project.create.files.item.content.hint": "Dateitext oder bei Base64 der kodierte Inhalt.",
-  "flows.actionInput.sites.project.create.files.item.driveFile.hint": "Bild, Video oder Audio aus Drive wählen. Die Version bleibt bei Entwurfsänderungen erhalten.",
-  "flows.actionInput.sites.project.create.files.item.encoding.hint": "Text standardmäßig in UTF-8, Binärdaten außer Medien in Base64.",
-  "flows.actionInput.sites.project.create.files.item.path.hint": "Relativer Pfad innerhalb der Website, etwa index.html.",
-  "flows.actionInput.sites.project.create.files.item.sha256.hint": "Beim Senden muss der Dateiinhalt in Drive exakt übereinstimmen.",
-  "flows.actionInput.sites.project.create.folder.hint": "Zielordner der Website. Standard ist die oberste Ebene von „Meine Dateien“.",
+  "flows.actionInput.sites.project.create.files.item.driveFile.hint":
+    "Bild, Video oder Audio aus Drive wählen. Die Version bleibt bei Entwurfsänderungen erhalten.",
+  "flows.actionInput.sites.project.create.files.item.encoding.hint":
+    "Text standardmäßig in UTF-8, Binärdaten außer Medien in Base64.",
+  "flows.actionInput.sites.project.create.files.item.path.hint":
+    "Relativer Pfad innerhalb der Website, etwa index.html.",
+  "flows.actionInput.sites.project.create.files.item.sha256.hint":
+    "Beim Senden muss der Dateiinhalt in Drive exakt übereinstimmen.",
+  "flows.actionInput.sites.project.create.folder.hint":
+    "Zielordner der Website. Standard ist die oberste Ebene von „Meine Dateien“.",
   "flows.actionInput.sites.project.create.name.hint": "Name der Website.",
   "flows.actionInput.sites.project.create.template.hint": "Vorlage ohne angegebene Dateien. Standardmäßig leer.",
   "flows.actionInput.sites.project.create.template.option.advisor": "Selbstständige Beratung",
@@ -5922,54 +7734,85 @@ export default {
   "flows.actionInput.sites.project.create.template.option.tower": "Immobilien",
   "flows.actionInput.sites.project.create.template.option.type": "Lebenslauf für Designer",
   "flows.actionInput.sites.project.create.template.option.valley": "Klimaprodukt",
-  "flows.actionInput.sites.project.get.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.project.update.address.hint": "Für die veröffentlichte Adresse nur Kleinbuchstaben, Ziffern und Bindestriche verwenden.",
+  "flows.actionInput.sites.project.get.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.project.update.address.hint":
+    "Für die veröffentlichte Adresse nur Kleinbuchstaben, Ziffern und Bindestriche verwenden.",
   "flows.actionInput.sites.project.update.analyticsId.hint": "Externe Analyse-Mess-ID. Mit null löschen.",
-  "flows.actionInput.sites.project.update.announcementBanner.hint": "Ankündigung oben auf der veröffentlichten Website. Mit null löschen.",
-  "flows.actionInput.sites.project.update.customDomain.hint": "Eigener Hostname wie docs.example.com. Mit null löschen.",
-  "flows.actionInput.sites.project.update.editorsPublish.hint": "Dürfen Entwurfsbearbeiter Versionen veröffentlichen und wiederherstellen?",
-  "flows.actionInput.sites.project.update.publicAccess.hint": "Über den Link ohne Anmeldung ansehen. Die Organisation muss öffentliche Veröffentlichungen erlauben.",
+  "flows.actionInput.sites.project.update.announcementBanner.hint":
+    "Ankündigung oben auf der veröffentlichten Website. Mit null löschen.",
+  "flows.actionInput.sites.project.update.customDomain.hint":
+    "Eigener Hostname wie docs.example.com. Mit null löschen.",
+  "flows.actionInput.sites.project.update.editorsPublish.hint":
+    "Dürfen Entwurfsbearbeiter Versionen veröffentlichen und wiederherstellen?",
+  "flows.actionInput.sites.project.update.publicAccess.hint":
+    "Über den Link ohne Anmeldung ansehen. Die Organisation muss öffentliche Veröffentlichungen erlauben.",
   "flows.actionInput.sites.project.update.searchIndexing.hint": "Indizierung durch öffentliche Suchmaschinen zulassen.",
-  "flows.actionInput.sites.project.update.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.project.update.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.proposal.accept.proposal.hint": "ID des Vorschlags.",
-  "flows.actionInput.sites.proposal.create.content.allow.hint": "Datensatzdownload für Personen zulassen, denen der Blattinhaber das Kopieren erlaubt.",
-  "flows.actionInput.sites.proposal.create.content.direction.hint": "readwrite für Eingabezellen und Erfassungsformulare, read für Formelergebnisse.",
+  "flows.actionInput.sites.proposal.create.content.allow.hint":
+    "Datensatzdownload für Personen zulassen, denen der Blattinhaber das Kopieren erlaubt.",
+  "flows.actionInput.sites.proposal.create.content.direction.hint":
+    "readwrite für Eingabezellen und Erfassungsformulare, read für Formelergebnisse.",
   "flows.actionInput.sites.proposal.create.content.direction.label": "Lese- und Schreibmodus",
-  "flows.actionInput.sites.proposal.create.content.fields.hint": "Standardmäßig alle Quellspalten als Text. Bei Auswahl die Überschriften der ersten Zeile unverändert in der Originalsprache angeben.",
+  "flows.actionInput.sites.proposal.create.content.fields.hint":
+    "Standardmäßig alle Quellspalten als Text. Bei Auswahl die Überschriften der ersten Zeile unverändert in der Originalsprache angeben.",
   "flows.actionInput.sites.proposal.create.content.fields.item.choices.hint": "Wählbare Werte.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint": "Beim Hinzufügen trägt der Server Absender oder Zeitpunkt ein. Die Seite kann das Feld nicht setzen.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint": "Die Überschrift kennzeichnet das Feld auch nach Einfügen oder Verschieben von Spalten.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.filledBy.hint":
+    "Beim Hinzufügen trägt der Server Absender oder Zeitpunkt ein. Die Seite kann das Feld nicht setzen.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.header.hint":
+    "Die Überschrift kennzeichnet das Feld auch nach Einfügen oder Verschieben von Spalten.",
   "flows.actionInput.sites.proposal.create.content.fields.item.required.hint": "Pflichtfeld im Datensatz.",
   "flows.actionInput.sites.proposal.create.content.fields.item.type.hint": "Standardmäßig Text.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint": "Standardmäßig in Listen und Downloads enthalten.",
-  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint": "Eingabe per Formular erlauben. Beim Hinzufügen standardmäßig erlaubt.",
-  "flows.actionInput.sites.proposal.create.content.hint": "Bindungsobjekt mit Name, Quelldatei, Blatt und Zielzelle oder Bereich. readwrite für Eingaben, read für jedes Formelergebnis.",
-  "flows.actionInput.sites.proposal.create.content.items.item.target.hint": "Seitenpfad, HTTPS-Adresse oder Typ und ID einer Arbeitsbereichsressource.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.visible.hint":
+    "Standardmäßig in Listen und Downloads enthalten.",
+  "flows.actionInput.sites.proposal.create.content.fields.item.writable.hint":
+    "Eingabe per Formular erlauben. Beim Hinzufügen standardmäßig erlaubt.",
+  "flows.actionInput.sites.proposal.create.content.hint":
+    "Bindungsobjekt mit Name, Quelldatei, Blatt und Zielzelle oder Bereich. readwrite für Eingaben, read für jedes Formelergebnis.",
+  "flows.actionInput.sites.proposal.create.content.items.item.target.hint":
+    "Seitenpfad, HTTPS-Adresse oder Typ und ID einer Arbeitsbereichsressource.",
   "flows.actionInput.sites.proposal.create.content.items.label": "Liste der Navigationseinträge",
   "flows.actionInput.sites.proposal.create.content.logo.hint": "Dateipfad der Website oder HTTPS-Adresse.",
-  "flows.actionInput.sites.proposal.create.content.name.hint": "Websiteweit eindeutiger Bindungsname. Listennamen nur mit Kleinbuchstaben, Ziffern und Bindestrichen. Für Einzelwerte geht auch ein kodierter Zellbezug.",
-  "flows.actionInput.sites.proposal.create.content.operations.hint": "Zelle anzeigen oder bearbeiten, Datensätze auflisten oder Zeile anfügen.",
-  "flows.actionInput.sites.proposal.create.content.sheet.hint": "Blatt-ID aus der Bereichsliste. Bei Bereichsauswahl optional.",
+  "flows.actionInput.sites.proposal.create.content.name.hint":
+    "Websiteweit eindeutiger Bindungsname. Listennamen nur mit Kleinbuchstaben, Ziffern und Bindestrichen. Für Einzelwerte geht auch ein kodierter Zellbezug.",
+  "flows.actionInput.sites.proposal.create.content.operations.hint":
+    "Zelle anzeigen oder bearbeiten, Datensätze auflisten oder Zeile anfügen.",
+  "flows.actionInput.sites.proposal.create.content.sheet.hint":
+    "Blatt-ID aus der Bereichsliste. Bei Bereichsauswahl optional.",
   "flows.actionInput.sites.proposal.create.content.source.hint": "Datei-ID der Tabelle aus der Dateiliste abrufen.",
-  "flows.actionInput.sites.proposal.create.content.target.cell.hint": "Eine A1-Adresse wie B2 und feste Blatt-ID. readwrite nur für bearbeitbare Eingabezellen.",
-  "flows.actionInput.sites.proposal.create.content.target.hint": "Zelle mit Adresse und fester Blatt-ID. Für Datensätze die ID eines benannten Bereichs oder einer Tabelle oder Bereichsadresse, Blattname und Alias für einen benannten Bereich, der sich bei Zeileneinfügungen anpasst.",
-  "flows.actionInput.sites.proposal.create.content.theme.hint": "Designname mit anpassbaren Farben (#rrggbb) und Schriftart.",
+  "flows.actionInput.sites.proposal.create.content.target.cell.hint":
+    "Eine A1-Adresse wie B2 und feste Blatt-ID. readwrite nur für bearbeitbare Eingabezellen.",
+  "flows.actionInput.sites.proposal.create.content.target.hint":
+    "Zelle mit Adresse und fester Blatt-ID. Für Datensätze die ID eines benannten Bereichs oder einer Tabelle oder Bereichsadresse, Blattname und Alias für einen benannten Bereich, der sich bei Zeileneinfügungen anpasst.",
+  "flows.actionInput.sites.proposal.create.content.theme.hint":
+    "Designname mit anpassbaren Farben (#rrggbb) und Schriftart.",
   "flows.actionInput.sites.proposal.create.content.theme.primary.label": "Primärfarbe",
   "flows.actionInput.sites.proposal.create.content.theme.text.label": "Textfarbe",
   "flows.actionInput.sites.proposal.create.note.hint": "Begründung für die entscheidende Person.",
-  "flows.actionInput.sites.proposal.create.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.proposal.list.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.proposal.create.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.proposal.list.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.proposal.list.state.option.open": "Prüfung ausstehend",
   "flows.actionInput.sites.proposal.reject.proposal.hint": "ID des Vorschlags.",
-  "flows.actionInput.sites.release.list.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.release.publish.address.hint": "Standardmäßig der vorhandene Adressname oder einer aus dem Websitenamen.",
-  "flows.actionInput.sites.release.publish.confirmRepair.hint": "Trotz defekter Bindung veröffentlichen. Bis zur Reparatur sehen Besucher den Bereich als nicht verfügbar.",
-  "flows.actionInput.sites.release.publish.review.hint": "Token aus der Veröffentlichungsvorschau. Bei Änderung von Version, Medien oder Zielgruppe neue Vorschau erstellen.",
-  "flows.actionInput.sites.release.publish.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.release.list.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.release.publish.address.hint":
+    "Standardmäßig der vorhandene Adressname oder einer aus dem Websitenamen.",
+  "flows.actionInput.sites.release.publish.confirmRepair.hint":
+    "Trotz defekter Bindung veröffentlichen. Bis zur Reparatur sehen Besucher den Bereich als nicht verfügbar.",
+  "flows.actionInput.sites.release.publish.review.hint":
+    "Token aus der Veröffentlichungsvorschau. Bei Änderung von Version, Medien oder Zielgruppe neue Vorschau erstellen.",
+  "flows.actionInput.sites.release.publish.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.sites.release.publish.version.hint": "Standardmäßig den neuesten Entwurf veröffentlichen.",
   "flows.actionInput.sites.release.restore.release.hint": "ID der erneut zu veröffentlichenden Version.",
-  "flows.actionInput.sites.release.restore.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
-  "flows.actionInput.sites.release.unpublish.site.hint": "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.release.restore.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
+  "flows.actionInput.sites.release.unpublish.site.hint":
+    "Die Website-ID finden Sie in der Websiteliste oder im Ergebnis der Erstellung.",
   "flows.actionInput.todos.item.assign.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.assign.to.hint": "Benutzer-ID des Mitglieds aus der Personensuche der Organisation.",
   "flows.actionInput.todos.item.assign.to.label": "Zuständige Person",
@@ -5977,54 +7820,75 @@ export default {
   "flows.actionInput.todos.item.complete.skip.hint": "Nur diese Wiederholung überspringen.",
   "flows.actionInput.todos.item.complete.steps.hint": "Offene Schritte ebenfalls abschließen oder offen lassen.",
   "flows.actionInput.todos.item.complete.steps.option.complete": "Alle Schritte ebenfalls abschließen",
-  "flows.actionInput.todos.item.confirm.due.hint": "Festes Datum oder lokale Zeitangabe wie 2026-11-27T17:00. null löscht die Frist.",
+  "flows.actionInput.todos.item.confirm.due.hint":
+    "Festes Datum oder lokale Zeitangabe wie 2026-11-27T17:00. null löscht die Frist.",
   "flows.actionInput.todos.item.confirm.dueTimeZone.hint": "Standardmäßig eigene Zeitzone. Bei reinem Datum weglassen.",
-  "flows.actionInput.todos.item.confirm.expectedVersion.hint": "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
+  "flows.actionInput.todos.item.confirm.expectedVersion.hint":
+    "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
   "flows.actionInput.todos.item.confirm.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.confirm.list.hint": "Listen-ID aus den Aufgabenlisten.",
-  "flows.actionInput.todos.item.confirm.message.hint": "Nachricht mit Aufgabenkarte als Rücksprungziel, wenn es keine andere Quelle gibt.",
+  "flows.actionInput.todos.item.confirm.message.hint":
+    "Nachricht mit Aufgabenkarte als Rücksprungziel, wenn es keine andere Quelle gibt.",
   "flows.actionInput.todos.item.confirm.title.hint": "Aufgabe in einer Zeile beschreiben.",
-  "flows.actionInput.todos.item.create.busy.hint": "Geplante Zeit gilt bei gemeinsamen Projektaufgaben standardmäßig als frei, sonst als belegt.",
-  "flows.actionInput.todos.item.create.due.hint": "Festes Datum oder lokale Zeitangabe wie 2026-11-27T17:00. null löscht die Frist.",
+  "flows.actionInput.todos.item.create.busy.hint":
+    "Geplante Zeit gilt bei gemeinsamen Projektaufgaben standardmäßig als frei, sonst als belegt.",
+  "flows.actionInput.todos.item.create.due.hint":
+    "Festes Datum oder lokale Zeitangabe wie 2026-11-27T17:00. null löscht die Frist.",
   "flows.actionInput.todos.item.create.dueTimeZone.hint": "Standardmäßig eigene Zeitzone. Bei reinem Datum weglassen.",
-  "flows.actionInput.todos.item.create.list.hint": "Standardmäßig „Meine Aufgaben“, für Schritte die übergeordnete Liste.",
+  "flows.actionInput.todos.item.create.list.hint":
+    "Standardmäßig „Meine Aufgaben“, für Schritte die übergeordnete Liste.",
   "flows.actionInput.todos.item.create.notes.hint": "Weitere Aufgabendetails angeben.",
   "flows.actionInput.todos.item.create.parent.hint": "Übergeordnete Aufgabe wählen. Nur eine Ebene von Teilschritten.",
   "flows.actionInput.todos.item.create.planned.end.hint": "Das Ende muss nach dem Beginn liegen.",
-  "flows.actionInput.todos.item.create.planned.hint": "Geplanter Kalenderblock unabhängig von der Frist. Mit null entfernen.",
+  "flows.actionInput.todos.item.create.planned.hint":
+    "Geplanter Kalenderblock unabhängig von der Frist. Mit null entfernen.",
   "flows.actionInput.todos.item.create.planned.start.hint": "Lokaler Beginn, etwa 2026-11-26T14:00.",
-  "flows.actionInput.todos.item.create.planned.timeZone.hint": "Zeitzone für Beginn und Ende. Standardmäßig die eigene.",
-  "flows.actionInput.todos.item.create.projectAssignee.hint": "ID des für diese gemeinsame Aufgabe zuständigen Projektmitglieds eingeben.",
+  "flows.actionInput.todos.item.create.planned.timeZone.hint":
+    "Zeitzone für Beginn und Ende. Standardmäßig die eigene.",
+  "flows.actionInput.todos.item.create.projectAssignee.hint":
+    "ID des für diese gemeinsame Aufgabe zuständigen Projektmitglieds eingeben.",
   "flows.actionInput.todos.item.create.projectAssignee.label": "Verantwortliche Person für die Projektaufgabe",
-  "flows.actionInput.todos.item.create.proposed.hint": "Vorgeschlagene Aufgaben erfordern die Bestätigung des Eigentümers.",
-  "flows.actionInput.todos.item.create.related.hint": "Hinzugefügte Beteiligte können die Aufgabe sehen und verfolgen und werden benachrichtigt.",
-  "flows.actionInput.todos.item.create.repeat.hint": "RRULE ab Fälligkeit, begrenzt durch UNTIL oder COUNT. null beendet die Wiederholung.",
+  "flows.actionInput.todos.item.create.proposed.hint":
+    "Vorgeschlagene Aufgaben erfordern die Bestätigung des Eigentümers.",
+  "flows.actionInput.todos.item.create.related.hint":
+    "Hinzugefügte Beteiligte können die Aufgabe sehen und verfolgen und werden benachrichtigt.",
+  "flows.actionInput.todos.item.create.repeat.hint":
+    "RRULE ab Fälligkeit, begrenzt durch UNTIL oder COUNT. null beendet die Wiederholung.",
   "flows.actionInput.todos.item.create.source.anchor.at.hint": "Zeitpunkt in der Aufnahme in Millisekunden.",
   "flows.actionInput.todos.item.create.source.anchor.hint": "Stelle in der Ressource, etwa eine Aufgabe im Protokoll.",
-  "flows.actionInput.todos.item.create.source.anchor.thread.hint": "Startnachricht des Threads, wenn die ursprüngliche Nachricht eine Antwort ist.",
-  "flows.actionInput.todos.item.create.source.hint": "Verweis auf Datei, Protokoll oder Nachricht behalten. Zugriff auf die Quelle bleibt erforderlich.",
+  "flows.actionInput.todos.item.create.source.anchor.thread.hint":
+    "Startnachricht des Threads, wenn die ursprüngliche Nachricht eine Antwort ist.",
+  "flows.actionInput.todos.item.create.source.hint":
+    "Verweis auf Datei, Protokoll oder Nachricht behalten. Zugriff auf die Quelle bleibt erforderlich.",
   "flows.actionInput.todos.item.create.source.id.hint": "Ressourcen-ID.",
   "flows.actionInput.todos.item.create.source.type.hint": "Ressourcentyp eingeben, z. B. drive.file.",
   "flows.actionInput.todos.item.create.starred.hint": "Beim Erstellen standardmäßig ohne Stern.",
   "flows.actionInput.todos.item.create.title.hint": "Aufgabe in einer Zeile beschreiben.",
-  "flows.actionInput.todos.item.delegate.expectedVersion.hint": "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
+  "flows.actionInput.todos.item.delegate.expectedVersion.hint":
+    "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
   "flows.actionInput.todos.item.delegate.instruction.hint": "Weitere Aufgabendetails angeben.",
   "flows.actionInput.todos.item.delegate.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.delete.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.dismiss.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.follow.following.hint": "Bei Leseberechtigung unter „Meine Aufgaben“ anzeigen.",
   "flows.actionInput.todos.item.follow.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
-  "flows.actionInput.todos.item.follow.message.hint": "Nachricht mit Aufgabenkarte als Rücksprungziel, wenn es keine andere Quelle gibt.",
+  "flows.actionInput.todos.item.follow.message.hint":
+    "Nachricht mit Aufgabenkarte als Rücksprungziel, wenn es keine andere Quelle gibt.",
   "flows.actionInput.todos.item.get.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.get.timeZone.hint": "Zeitzone für die Prüfung auf Überfälligkeit.",
-  "flows.actionInput.todos.item.list.from.hint": "Zusammen mit dem Ende nur ab diesem Zeitpunkt geplante oder fällige Aufgaben.",
-  "flows.actionInput.todos.item.list.ids.hint": "Bis zu 1.000 zugängliche Aufgaben per ID abrufen. Zusätzlich ist nur die Zeitzone zulässig.",
+  "flows.actionInput.todos.item.list.from.hint":
+    "Zusammen mit dem Ende nur ab diesem Zeitpunkt geplante oder fällige Aufgaben.",
+  "flows.actionInput.todos.item.list.ids.hint":
+    "Bis zu 1.000 zugängliche Aufgaben per ID abrufen. Zusätzlich ist nur die Zeitzone zulässig.",
   "flows.actionInput.todos.item.list.ids.itemHint": "Aufgaben-ID eingeben.",
   "flows.actionInput.todos.item.list.list.hint": "Nur Aufgaben dieser Liste.",
   "flows.actionInput.todos.item.list.starred.hint": "Ja zeigt nur Aufgaben mit Stern, Nein nur solche ohne Stern.",
-  "flows.actionInput.todos.item.list.timeZone.hint": "Zeitzone für heute, überfällige Aufgaben und Fälligkeit. Standardmäßig die eigene.",
-  "flows.actionInput.todos.item.list.to.hint": "Zusammen mit dem Beginn nur vor diesem Zeitpunkt geplante oder fällige Aufgaben.",
-  "flows.actionInput.todos.item.list.view.hint": "Standardmäßig alle nicht verworfenen Aufgaben. Filter nach Bestätigung, Datum, Zuweisung, Freigabe, Stern oder Abschluss.",
+  "flows.actionInput.todos.item.list.timeZone.hint":
+    "Zeitzone für heute, überfällige Aufgaben und Fälligkeit. Standardmäßig die eigene.",
+  "flows.actionInput.todos.item.list.to.hint":
+    "Zusammen mit dem Beginn nur vor diesem Zeitpunkt geplante oder fällige Aufgaben.",
+  "flows.actionInput.todos.item.list.view.hint":
+    "Standardmäßig alle nicht verworfenen Aufgaben. Filter nach Bestätigung, Datum, Zuweisung, Freigabe, Stern oder Abschluss.",
   "flows.actionInput.todos.item.list.view.option.assigned": "Mir zugewiesen",
   "flows.actionInput.todos.item.list.view.option.open": "Offen",
   "flows.actionInput.todos.item.list.view.option.pending": "Zu bestätigen",
@@ -6032,68 +7896,91 @@ export default {
   "flows.actionInput.todos.item.list.view.option.undated": "Ohne Datum",
   "flows.actionInput.todos.item.list.view.option.upcoming": "Demnächst",
   "flows.actionInput.todos.item.reopen.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
-  "flows.actionInput.todos.item.review.expectedVersion.hint": "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
+  "flows.actionInput.todos.item.review.expectedVersion.hint":
+    "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
   "flows.actionInput.todos.item.review.feedback.hint": "Weitere Aufgabendetails angeben.",
   "flows.actionInput.todos.item.review.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.schedule.end.hint": "Das Ende muss nach dem Beginn liegen.",
-  "flows.actionInput.todos.item.schedule.expectedVersion.hint": "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
+  "flows.actionInput.todos.item.schedule.expectedVersion.hint":
+    "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
   "flows.actionInput.todos.item.schedule.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
-  "flows.actionInput.todos.item.schedule.onlyIfFree.hint": "Ersten Vorschlag nur für eigene offene, ungeplante Aufgaben annehmen. Der Termin muss in der Arbeitszeit noch frei sein. expectedVersion erforderlich.",
+  "flows.actionInput.todos.item.schedule.onlyIfFree.hint":
+    "Ersten Vorschlag nur für eigene offene, ungeplante Aufgaben annehmen. Der Termin muss in der Arbeitszeit noch frei sein. expectedVersion erforderlich.",
   "flows.actionInput.todos.item.schedule.onlyIfFree.label": "Nur bei freiem Zeitfenster einplanen",
   "flows.actionInput.todos.item.schedule.start.hint": "Lokaler Beginn, etwa 2026-11-26T14:00.",
   "flows.actionInput.todos.item.schedule.timeZone.hint": "Zeitzone für Beginn und Ende. Standardmäßig die eigene.",
-  "flows.actionInput.todos.item.unschedule.expectedVersion.hint": "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
+  "flows.actionInput.todos.item.unschedule.expectedVersion.hint":
+    "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
   "flows.actionInput.todos.item.unschedule.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.update.busy.hint": "Geplante Zeit als belegt markieren.",
-  "flows.actionInput.todos.item.update.due.hint": "Festes Datum oder lokale Zeitangabe wie 2026-11-27T17:00. null löscht die Frist.",
+  "flows.actionInput.todos.item.update.due.hint":
+    "Festes Datum oder lokale Zeitangabe wie 2026-11-27T17:00. null löscht die Frist.",
   "flows.actionInput.todos.item.update.dueTimeZone.hint": "Standardmäßig eigene Zeitzone. Bei reinem Datum weglassen.",
-  "flows.actionInput.todos.item.update.expectedVersion.hint": "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
+  "flows.actionInput.todos.item.update.expectedVersion.hint":
+    "Zuletzt gelesene Version. Bei neuerer Version wird die Änderung abgelehnt. Leer lassen für keine Prüfung.",
   "flows.actionInput.todos.item.update.item.hint": "Aufgaben-ID aus der Aufgabenliste.",
   "flows.actionInput.todos.item.update.list.hint": "Mit Teilschritten in eine andere beschreibbare Liste verschieben.",
-  "flows.actionInput.todos.item.update.membersCanEdit.hint": "Nur der Eigentümer kann Beteiligten das Bearbeiten erlauben.",
+  "flows.actionInput.todos.item.update.membersCanEdit.hint":
+    "Nur der Eigentümer kann Beteiligten das Bearbeiten erlauben.",
   "flows.actionInput.todos.item.update.notes.hint": "Weitere Aufgabendetails angeben.",
-  "flows.actionInput.todos.item.update.parent.hint": "Als Teilschritt einer anderen Aufgabe festlegen. null macht sie wieder eigenständig.",
-  "flows.actionInput.todos.item.update.position.hint": "Reihenfolge in Liste oder Elternaufgabe, kleinere Werte zuerst.",
+  "flows.actionInput.todos.item.update.parent.hint":
+    "Als Teilschritt einer anderen Aufgabe festlegen. null macht sie wieder eigenständig.",
+  "flows.actionInput.todos.item.update.position.hint":
+    "Reihenfolge in Liste oder Elternaufgabe, kleinere Werte zuerst.",
   "flows.actionInput.todos.item.update.position.label": "Sortierwert",
-  "flows.actionInput.todos.item.update.related.hint": "Alle Beteiligten angeben. Neu hinzugefügte werden benachrichtigt.",
-  "flows.actionInput.todos.item.update.repeat.hint": "RRULE ab Fälligkeit, begrenzt durch UNTIL oder COUNT. null beendet die Wiederholung.",
+  "flows.actionInput.todos.item.update.related.hint":
+    "Alle Beteiligten angeben. Neu hinzugefügte werden benachrichtigt.",
+  "flows.actionInput.todos.item.update.repeat.hint":
+    "RRULE ab Fälligkeit, begrenzt durch UNTIL oder COUNT. null beendet die Wiederholung.",
   "flows.actionInput.todos.item.update.starred.hint": "Stern hinzufügen oder entfernen.",
   "flows.actionInput.todos.item.update.title.hint": "Aufgabe in einer Zeile beschreiben.",
   "flows.actionInput.todos.list.access.list.hint": "Listen-ID aus den Aufgabenlisten.",
   "flows.actionInput.todos.list.create.title.hint": "Listenname.",
   "flows.actionInput.todos.list.delete.list.hint": "Listen-ID aus den Aufgabenlisten.",
   "flows.actionInput.todos.list.share.list.hint": "Listen-ID aus den Aufgabenlisten.",
-  "flows.actionInput.todos.list.share.subject.hint": "Benutzer-, Gruppen- oder Chat-ID. Chatberechtigungen folgen der Mitgliedschaft.",
+  "flows.actionInput.todos.list.share.subject.hint":
+    "Benutzer-, Gruppen- oder Chat-ID. Chatberechtigungen folgen der Mitgliedschaft.",
   "flows.actionInput.todos.list.unshare.list.hint": "Listen-ID aus den Aufgabenlisten.",
-  "flows.actionInput.todos.list.unshare.subject.hint": "Benutzer-, Gruppen- oder Chat-ID. Chatberechtigungen folgen der Mitgliedschaft.",
+  "flows.actionInput.todos.list.unshare.subject.hint":
+    "Benutzer-, Gruppen- oder Chat-ID. Chatberechtigungen folgen der Mitgliedschaft.",
   "flows.actionInput.todos.list.update.list.hint": "Listen-ID aus den Aufgabenlisten.",
-  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint": "Eingeladenen aktiven Organisationsmitgliedern Leserechte geben.",
-  "flows.actionInput.translation.automatic.set.expectedVersion.hint": "Version der persönlichen Einstellung beim Lesen, 0 falls nicht vorhanden.",
+  "flows.actionInput.transcription.transcript.file.shareWithInvitees.hint":
+    "Eingeladenen aktiven Organisationsmitgliedern Leserechte geben.",
+  "flows.actionInput.translation.automatic.set.expectedVersion.hint":
+    "Version der persönlichen Einstellung beim Lesen, 0 falls nicht vorhanden.",
   "flows.actionInput.translation.automatic.set.value.hint": "Ein oder aus. null übernimmt den Organisationsstandard.",
-  "flows.actionInput.translation.document.create.callback.hint": "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
+  "flows.actionInput.translation.document.create.callback.hint":
+    "Bei Abschluss, Fehler oder Abbruch der Aufgabe geht eine signierte Meldung an diese HTTPS-Adresse. Der Signaturschlüssel wird nur einmal zurückgegeben.",
   "flows.actionInput.translation.document.create.folder.hint": "Standardmäßig Quellordner. null für „Meine Ablage“.",
   "flows.actionInput.translation.document.create.from.hint": "Leer lassen, um die Ausgangssprache zu erkennen.",
   "flows.actionInput.translation.document.create.from.label": "Ausgangssprache",
-  "flows.actionInput.translation.document.create.glossary.hint": "Glossar der Organisation für dieses Sprachpaar wählen.",
+  "flows.actionInput.translation.document.create.glossary.hint":
+    "Glossar der Organisation für dieses Sprachpaar wählen.",
   "flows.actionInput.translation.document.create.to.hint": "BCP 47-Sprachtag wie fr, pt-BR oder zh-Hant.",
   "flows.actionInput.translation.document.create.to.label": "Zielsprache",
   "flows.actionInput.translation.glossary.list.limit.hint": "Maximal zurückgegebene Glossare, standardmäßig 50.",
   "flows.actionInput.translation.glossary.list.query.hint": "Optional nach Glossar-ID oder Sprachtag suchen.",
-  "flows.actionInput.translation.glossary.list.to.hint": "Nach BCP 47-Tag der Zielsprache filtern, etwa en, fr oder zh-CN.",
+  "flows.actionInput.translation.glossary.list.to.hint":
+    "Nach BCP 47-Tag der Zielsprache filtern, etwa en, fr oder zh-CN.",
   "flows.actionInput.translation.glossary.list.to.label": "Zielsprache",
   "flows.actionInput.translation.message.translate.from.hint": "Leer lassen, um die Ausgangssprache zu erkennen.",
   "flows.actionInput.translation.message.translate.from.label": "Ausgangssprache",
-  "flows.actionInput.translation.message.translate.glossary.hint": "Glossar der Organisation für dieses Sprachpaar wählen.",
+  "flows.actionInput.translation.message.translate.glossary.hint":
+    "Glossar der Organisation für dieses Sprachpaar wählen.",
   "flows.actionInput.translation.message.translate.message.hint": "Eine einzelne Nachricht oder eine Liste angeben.",
-  "flows.actionInput.translation.message.translate.messages.hint": "Mehrere Nachrichten desselben Chats automatisch übersetzen. Keine Einzelnachricht zusätzlich angeben.",
+  "flows.actionInput.translation.message.translate.messages.hint":
+    "Mehrere Nachrichten desselben Chats automatisch übersetzen. Keine Einzelnachricht zusätzlich angeben.",
   "flows.actionInput.translation.message.translate.to.hint": "BCP 47-Sprachtag wie fr, pt-BR oder zh-Hant.",
   "flows.actionInput.translation.message.translate.to.label": "Zielsprache",
-  "flows.actionInput.translation.status.get.conversation.hint": "Lesbaren Chat wählen, um zu prüfen, ob Nachrichten übersetzt werden dürfen.",
+  "flows.actionInput.translation.status.get.conversation.hint":
+    "Lesbaren Chat wählen, um zu prüfen, ob Nachrichten übersetzt werden dürfen.",
   "flows.actionInput.workbench.activity.list.from.hint": "Startzeit einschließlich in Millisekunden seit Unix-Epoche.",
   "flows.actionInput.workbench.activity.list.sources.option.approvals": "Genehmigungen",
   "flows.actionInput.workbench.activity.list.sources.option.tasks": "Aufgaben",
-  "flows.actionInput.workbench.activity.list.to.hint": "Endzeit ausschließlich in Millisekunden seit Unix-Epoche. Ältere Daten außerhalb der Aufbewahrungsfrist der Organisation entfallen. Das Ergebnis wird als unvollständig markiert.",
-  "flows.actionInput.workbench.activity.summary.end.hint": "Der Tag nach dem letzten Tag. Für die Woche ab 2026-11-30 gib 2026-12-07 ein.",
+  "flows.actionInput.workbench.activity.list.to.hint":
+    "Endzeit ausschließlich in Millisekunden seit Unix-Epoche. Ältere Daten außerhalb der Aufbewahrungsfrist der Organisation entfallen. Das Ergebnis wird als unvollständig markiert.",
+  "flows.actionInput.workbench.activity.summary.end.hint":
+    "Der Tag nach dem letzten Tag. Für die Woche ab 2026-11-30 gib 2026-12-07 ein.",
   "flows.actionInput.workbench.activity.summary.sources.hint": "Was enthalten sein soll. Ohne Angabe alles.",
   "flows.actionInput.workbench.activity.summary.sources.option.approvals": "Genehmigungen",
   "flows.actionInput.workbench.activity.summary.sources.option.tasks": "Aufgaben",
@@ -6105,18 +7992,22 @@ export default {
   "flows.actionInput.workspace.event.list.after.hint": "Nach der ID des zuletzt gelesenen Ereignisses fortfahren.",
   "flows.actionInput.workspace.event.list.after.label": "Lesestartpunkt",
   "flows.actionInput.workspace.event.list.limit.label": "Maximale Ergebnisanzahl",
-  "flows.actionInput.workspace.event.list.newestFirst.hint": "Mit neuesten Ereignissen beginnen und Sortierung beim Blättern beibehalten.",
+  "flows.actionInput.workspace.event.list.newestFirst.hint":
+    "Mit neuesten Ereignissen beginnen und Sortierung beim Blättern beibehalten.",
   "flows.actionInput.workspace.event.list.newestFirst.label": "Neueste Ereignisse zuerst",
   "flows.actionInput.workspace.event.list.subscription.hint": "Nur Ereignisse dieses Abonnements.",
   "flows.actionInput.workspace.event.list.subscription.label": "Abonnement-ID",
-  "flows.actionInput.workspace.event.list.types.hint": "Einzelnes Ereignis, alle eines Moduls oder alle Ereignisse wählen.",
+  "flows.actionInput.workspace.event.list.types.hint":
+    "Einzelnes Ereignis, alle eines Moduls oder alle Ereignisse wählen.",
   "flows.actionInput.workspace.event.list.types.label": "Ereignistypen",
   "flows.actionInput.workspace.request.cancel.id.label": "Anfrage-ID",
   "flows.actionInput.workspace.request.get.id.label": "Anfrage-ID",
-  "flows.actionInput.workspace.request.list.inPlace.hint": "Bei ausstehenden eigenen Entscheidungen nur Anfragen anzeigen, die an der Quelle geprüft werden. Sie fehlen in der allgemeinen Genehmigungsliste.",
+  "flows.actionInput.workspace.request.list.inPlace.hint":
+    "Bei ausstehenden eigenen Entscheidungen nur Anfragen anzeigen, die an der Quelle geprüft werden. Sie fehlen in der allgemeinen Genehmigungsliste.",
   "flows.actionInput.workspace.request.list.inPlace.label": "Nur am Ursprungsort zu bestätigende Anfragen anzeigen",
   "flows.actionInput.workspace.request.list.limit.label": "Maximale Ergebnisanzahl",
-  "flows.actionInput.workspace.request.list.role.hint": "Eigene Anfragen, offene Entscheidungen oder persönlich entschiedene Anfragen.",
+  "flows.actionInput.workspace.request.list.role.hint":
+    "Eigene Anfragen, offene Entscheidungen oder persönlich entschiedene Anfragen.",
   "flows.actionInput.workspace.request.list.role.label": "Geltungsbereich",
   "flows.actionInput.workspace.request.list.role.option.asker": "Von mir beantragt",
   "flows.actionInput.workspace.request.list.role.option.decided": "Von mir bearbeitet",
@@ -6128,24 +8019,30 @@ export default {
   "flows.actionInput.workspace.startpage.set.groupOrder.label": "Gruppenreihenfolge",
   "flows.actionInput.workspace.startpage.set.order.hint": "Ab 0. Kleinere Werte haben Vorrang.",
   "flows.actionInput.workspace.startpage.set.order.label": "Prioritätsreihenfolge",
-  "flows.actionInput.workspace.startpage.set.personalAllowed.hint": "Auf Organisationsebene Mitgliedern eine eigene Startseite erlauben.",
+  "flows.actionInput.workspace.startpage.set.personalAllowed.hint":
+    "Auf Organisationsebene Mitgliedern eine eigene Startseite erlauben.",
   "flows.actionInput.workspace.startpage.set.personalAllowed.label": "Persönliche Einstellungen zulassen",
-  "flows.actionInput.workspace.startpage.set.scope.hint": "Ebene der Startseite wählen (Organisation, Gruppe oder persönlich).",
+  "flows.actionInput.workspace.startpage.set.scope.hint":
+    "Ebene der Startseite wählen (Organisation, Gruppe oder persönlich).",
   "flows.actionInput.workspace.startpage.set.scope.label": "Geltungsbereich",
   "flows.actionInput.workspace.startpage.set.scope.option.group": "Gruppe",
   "flows.actionInput.workspace.startpage.set.scope.option.organization": "Organisation",
   "flows.actionInput.workspace.startpage.set.scope.option.personal": "Privat",
-  "flows.actionInput.workspace.startpage.set.target.hint": "App-ID. null löscht und übernimmt die übergeordnete Einstellung.",
+  "flows.actionInput.workspace.startpage.set.target.hint":
+    "App-ID. null löscht und übernimmt die übergeordnete Einstellung.",
   "flows.actionInput.workspace.startpage.set.target.label": "Start-App",
-  "flows.actionInput.workspace.subscription.create.address.hint": "Vom Server erreichbare HTTPS-Adresse. Interne Adressen müssen in der Bereitstellung erlaubt sein.",
+  "flows.actionInput.workspace.subscription.create.address.hint":
+    "Vom Server erreichbare HTTPS-Adresse. Interne Adressen müssen in der Bereitstellung erlaubt sein.",
   "flows.actionInput.workspace.subscription.create.address.label": "Empfangsadresse",
   "flows.actionInput.workspace.subscription.create.description.hint": "Zweck des Abonnements für das Team beschreiben.",
   "flows.actionInput.workspace.subscription.create.description.label": "Abonnementbeschreibung",
-  "flows.actionInput.workspace.subscription.create.resource.hint": "Nur Ereignisse zur angegebenen Ressource, etwa neue Dateien in einem Ordner.",
+  "flows.actionInput.workspace.subscription.create.resource.hint":
+    "Nur Ereignisse zur angegebenen Ressource, etwa neue Dateien in einem Ordner.",
   "flows.actionInput.workspace.subscription.create.resource.id.label": "Ressourcen-ID",
   "flows.actionInput.workspace.subscription.create.resource.label": "Verknüpfte Ressource",
   "flows.actionInput.workspace.subscription.create.resource.type.label": "Ressourcentyp",
-  "flows.actionInput.workspace.subscription.create.types.hint": "Einzelnes Ereignis, alle eines Moduls oder alle Ereignisse wählen.",
+  "flows.actionInput.workspace.subscription.create.types.hint":
+    "Einzelnes Ereignis, alle eines Moduls oder alle Ereignisse wählen.",
   "flows.actionInput.workspace.subscription.create.types.label": "Ereignistypen",
   "flows.actionInput.workspace.subscription.delete.id.label": "Abonnement-ID",
   "flows.actionInput.workspace.subscription.get.id.label": "Abonnement-ID",
@@ -6160,18 +8057,22 @@ export default {
   "flows.actionInput.workspace.subscription.list.state.option.ended": "Beendet",
   "flows.actionInput.workspace.subscription.list.state.option.paused": "Pausiert",
   "flows.actionInput.workspace.subscription.rotate.id.label": "Abonnement-ID",
-  "flows.actionInput.workspace.subscription.test.callback.hint": "Zum Aufgabenende geht eine signierte Benachrichtigung an die HTTPS-Adresse. Der Signaturschlüssel wird nur einmal ausgegeben.",
+  "flows.actionInput.workspace.subscription.test.callback.hint":
+    "Zum Aufgabenende geht eine signierte Benachrichtigung an die HTTPS-Adresse. Der Signaturschlüssel wird nur einmal ausgegeben.",
   "flows.actionInput.workspace.subscription.test.callback.label": "Callback-URL",
   "flows.actionInput.workspace.subscription.test.id.label": "Abonnement-ID",
-  "flows.actionInput.workspace.subscription.update.address.hint": "Vom Server erreichbare HTTPS-Adresse. Interne Adressen müssen in der Bereitstellung erlaubt sein.",
+  "flows.actionInput.workspace.subscription.update.address.hint":
+    "Vom Server erreichbare HTTPS-Adresse. Interne Adressen müssen in der Bereitstellung erlaubt sein.",
   "flows.actionInput.workspace.subscription.update.address.label": "Empfangsadresse",
   "flows.actionInput.workspace.subscription.update.description.label": "Abonnementbeschreibung",
   "flows.actionInput.workspace.subscription.update.id.label": "Abonnement-ID",
-  "flows.actionInput.workspace.subscription.update.resource.hint": "Nur Ereignisse zur angegebenen Ressource, etwa neue Dateien in einem Ordner.",
+  "flows.actionInput.workspace.subscription.update.resource.hint":
+    "Nur Ereignisse zur angegebenen Ressource, etwa neue Dateien in einem Ordner.",
   "flows.actionInput.workspace.subscription.update.resource.label": "Verknüpfte Ressource",
   "flows.actionInput.workspace.subscription.update.state.label": "Abonnementstatus",
   "flows.actionInput.workspace.subscription.update.state.option.active": "Aktiviert",
   "flows.actionInput.workspace.subscription.update.state.option.paused": "Pausiert",
-  "flows.actionInput.workspace.subscription.update.types.hint": "Einzelnes Ereignis, alle eines Moduls oder alle Ereignisse wählen.",
-  "flows.actionInput.workspace.subscription.update.types.label": "Ereignistypen"
+  "flows.actionInput.workspace.subscription.update.types.hint":
+    "Einzelnes Ereignis, alle eines Moduls oder alle Ereignisse wählen.",
+  "flows.actionInput.workspace.subscription.update.types.label": "Ereignistypen",
 };

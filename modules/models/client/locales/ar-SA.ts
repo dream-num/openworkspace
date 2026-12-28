@@ -1,21 +1,26 @@
 export default {
   "models.connections.start": "إعداد الذكاء الاصطناعي",
   "models.connections.verify": "الاتصال والمتابعة",
-  "models.connections.guide": "سنطلب من النموذج تحية قصيرة ولن نحفظ الاتصال إلا إذا ردّ. بعد ذلك ستختار الميزات التي تريد تفعيلها.",
+  "models.connections.guide":
+    "سنطلب من النموذج تحية قصيرة ولن نحفظ الاتصال إلا إذا ردّ. بعد ذلك ستختار الميزات التي تريد تفعيلها.",
   "models.connections.startHint": "أعِدّ الذكاء الاصطناعي لاختبار مزوّد ومراجعة النماذج المقترحة واختيار الميزات.",
   "models.connections.testHint": "اختبر الاتصال لتحميل النماذج، ثم افتح الإعداد السريع لاختيار النماذج والميزات.",
   "models.tab.advanced": "الإعدادات المتقدّمة",
-  "models.usage.noPrice": "لا يوجد تقدير لتكلفة بعض الطلبات. حدّد في قسم النماذج أسعار الإدخال والإخراج لكل مليون رمز لتقدير التكاليف المستقبلية.",
+  "models.usage.noPrice":
+    "لا يوجد تقدير لتكلفة بعض الطلبات. حدّد في قسم النماذج أسعار الإدخال والإخراج لكل مليون رمز لتقدير التكاليف المستقبلية.",
   "models.usage.noMatch": "لا تتطابق أي طلبات مع عوامل التصفية هذه.",
-  "models.usage.firstCall": "لا تشمل القائمة اختبارات الاتصال ورسائل الترحيب أثناء الإعداد. فعّل إحدى ميزات الذكاء الاصطناعي واستخدمها لعرض طلباتها هنا.",
-  "models.setup.suggested": "يجيب النموذج الرئيسي عن الأسئلة. يمكنك إبقاء النماذج المقترحة واختيار ما تريد تفعيله بعد ذلك.",
+  "models.usage.firstCall":
+    "لا تشمل القائمة اختبارات الاتصال ورسائل الترحيب أثناء الإعداد. فعّل إحدى ميزات الذكاء الاصطناعي واستخدمها لعرض طلباتها هنا.",
+  "models.setup.suggested":
+    "يجيب النموذج الرئيسي عن الأسئلة. يمكنك إبقاء النماذج المقترحة واختيار ما تريد تفعيله بعد ذلك.",
   "models.setup.otherRoles": "إعدادات متقدمة (عدد الأدوار الإضافية المسندة: {count})",
   "models.setup.chooseMain": "اختر نموذجًا رئيسيًا للمتابعة.",
   "models.setup.customize": "اختيار الميزات بنفسي",
   "models.setup.tryAssistant": "تجربة Copilot",
   "models.setup.noCompatible": "لا يتوفّر نموذج متوافق",
   "models.setup.chooseRole": "اختر نموذجًا واحدًا على الأقل لمعرفة الميزات التي يمكنك تفعيلها.",
-  "models.setup.enabled": "عدد ميزات الذكاء الاصطناعي المفعّلة: {count}. استخدم إحدى الميزات لعرض طلباتها في قسم الاستخدام.",
+  "models.setup.enabled":
+    "عدد ميزات الذكاء الاصطناعي المفعّلة: {count}. استخدم إحدى الميزات لعرض طلباتها في قسم الاستخدام.",
   "models.actions": "الإجراءات",
   "models.admin.models.ai.name": "نماذج الذكاء الاصطناعي وسياساته",
   "models.admin.models.disclosure.name": "الإفصاح عن محتوى الذكاء الاصطناعي",
@@ -23,13 +28,16 @@ export default {
   "models.admin.preset.google.model.gemini-3.1-flash-tts-preview.note": "معاينة Gemini 3.1 Flash TTS",
   "models.admin.preset.google.model.gemini-3.8-flash-lite-tts.note": "صوت اقتصادي بزمن استجابة قصير",
   "models.admin.preset.google.model.gemini-3.8-flash-tts.note": "صوت متعدد اللغات بجودة الاستوديو",
-  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note": "تعرّف سريع على الكلام ASR بالصينية والإنجليزية (SiliconFlow / FunASR)",
-  "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note": "تحويل النص إلى كلام (TTS) قابل للتوجيه ومتوافق مع OpenAI",
+  "models.admin.preset.openai-compatible.model.FunAudioLLM.SenseVoiceSmall.note":
+    "تعرّف سريع على الكلام ASR بالصينية والإنجليزية (SiliconFlow / FunASR)",
+  "models.admin.preset.openai-compatible.model.gpt-4o-mini-tts.note":
+    "تحويل النص إلى كلام (TTS) قابل للتوجيه ومتوافق مع OpenAI",
   "models.admin.preset.openai-compatible.model.kokoro.note": "Kokoro TTS بأوزان مفتوحة (Speaches / Kokoro-FastAPI)",
   "models.admin.preset.openai-compatible.model.tts-1-hd.note": "تحويل النص إلى كلام (TTS) عالي الوضوح ومتوافق مع OpenAI",
   "models.admin.preset.openai-compatible.model.tts-1.note": "تحويل النص إلى كلام (TTS) قياسي ومتوافق مع OpenAI",
   "models.admin.preset.openai-compatible.model.whisper-1.note": "Whisper قياسي متوافق مع OpenAI",
-  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note": "Whisper سريع متعدد اللغات (Groq / vLLM / SiliconFlow)",
+  "models.admin.preset.openai-compatible.model.whisper-large-v3-turbo.note":
+    "Whisper سريع متعدد اللغات (Groq / vLLM / SiliconFlow)",
   "models.admin.preset.openai-compatible.model.whisper-large-v3.note": "Whisper متعدد اللغات عالي الدقة",
   "models.admin.preset.openai.model.gpt-4o-mini-transcribe.note": "سريع ودقيق ومنخفض التكلفة",
   "models.admin.preset.openai.model.gpt-4o-mini-tts.note": "صوت طبيعي قابل للتوجيه وبتكلفة منخفضة",
@@ -41,7 +49,8 @@ export default {
   "models.admin.preset.openrouter.model.elevenlabs.eleven-v4-turbo.note": "ElevenLabs v4 Turbo بصوت تعبيري",
   "models.admin.preset.openrouter.model.fish-audio.s3-pro.note": "Fish Audio S3 Pro، الصينية والإنجليزية",
   "models.admin.preset.openrouter.model.google.gemini-3.1-flash-tts-preview.note": "معاينة Gemini 3.1 Flash TTS",
-  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note": "Gemini 3.8 Flash-Lite TTS بزمن استجابة قصير",
+  "models.admin.preset.openrouter.model.google.gemini-3.8-flash-lite-tts.note":
+    "Gemini 3.8 Flash-Lite TTS بزمن استجابة قصير",
   "models.admin.preset.openrouter.model.google.gemini-3.8-flash-tts.note": "Gemini 3.8 Flash TTS متعدد اللغات",
   "models.admin.preset.openrouter.model.microsoft.mai-voice-2.1-flash.note": "Microsoft MAI-Voice 2.1 Flash",
   "models.admin.preset.openrouter.model.openai.gpt-4o-mini-transcribe.note": "سريع ودقيق ومنخفض التكلفة",
@@ -50,7 +59,8 @@ export default {
   "models.admin.preset.openrouter.model.openai.whisper-1.note": "Whisper الكلاسيكي",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3-turbo.note": "Whisper سريع بأوزان مفتوحة",
   "models.admin.preset.openrouter.model.openai.whisper-large-v3.note": "Whisper عالي الدقة بأوزان مفتوحة",
-  "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note": "التعرّف على الكلام (ASR) بالصينية ولغات أخرى",
+  "models.admin.preset.openrouter.model.qwen.qwen-audio-3.1-asr-flash.note":
+    "التعرّف على الكلام (ASR) بالصينية ولغات أخرى",
   "models.admin.preset.qwen.model.paraformer-realtime-v2.note": "التعرّف الفوري على الكلام (ASR) بالصينية والإنجليزية",
   "models.admin.preset.qwen.model.paraformer-v2.note": "التعرّف على الكلام (ASR) بلغات متعددة على دفعات",
   "models.admin.preset.qwen.model.qwen-audio-3.1-asr-flash.note": "Qwen Audio 3.1 ASR",
@@ -66,63 +76,88 @@ export default {
   "models.admin.preset.self-hosted.model.whisper-large-v3.note": "Whisper متعدد اللغات عالي الدقة",
   "models.admin.use.approvals.design.description": "يقترح تعديلات على خطوات الموافقة وحقولها للمراجعة.",
   "models.admin.use.approvals.design.label": "مصمّم الموافقات",
-  "models.admin.use.automation.document.description": "يكتب مستندًا وفق تعليمات خطوة التدفق وقيم الخطوات السابقة، وتحفظه الخطوة كملف جديد في Drive الخاص بالمالك.",
+  "models.admin.use.automation.document.description":
+    "يكتب مستندًا وفق تعليمات خطوة التدفق وقيم الخطوات السابقة، وتحفظه الخطوة كملف جديد في Drive الخاص بالمالك.",
   "models.admin.use.automation.document.label": "مستندات تكتبها التدفقات",
-  "models.admin.use.automation.draft.description": "يقترح مسوّدة تدفق أو خطوة بناءً على الهدف والكتالوج المتاح. يختار المستخدم ما يحتفظ به.",
+  "models.admin.use.automation.draft.description":
+    "يقترح مسوّدة تدفق أو خطوة بناءً على الهدف والكتالوج المتاح. يختار المستخدم ما يحتفظ به.",
   "models.admin.use.automation.draft.label": "إنشاء مسارات العمل من وصف",
-  "models.admin.use.automation.research.description": "يكتب تقريرًا عن سؤال الخطوة من مقاطع قاعدة معرفة مساحة العمل التي يحق لمالك التدفق قراءتها.",
+  "models.admin.use.automation.research.description":
+    "يكتب تقريرًا عن سؤال الخطوة من مقاطع قاعدة معرفة مساحة العمل التي يحق لمالك التدفق قراءتها.",
   "models.admin.use.automation.research.label": "البحث في مسارات العمل",
-  "models.admin.use.automation.step.description": "ينفّذ خطوات طرح سؤال واستخراج وتلخيص وتصنيف وكتابة واتخاذ قرار وفق تعليمات الخطوة وما جمعه التدفق مثل نص رسالة إلكترونية.",
+  "models.admin.use.automation.step.description":
+    "ينفّذ خطوات طرح سؤال واستخراج وتلخيص وتصنيف وكتابة واتخاذ قرار وفق تعليمات الخطوة وما جمعه التدفق مثل نص رسالة إلكترونية.",
   "models.admin.use.automation.step.label": "خطوات الذكاء الاصطناعي في مسارات العمل",
-  "models.admin.use.calendar.scheduling.description": "يقترح أفضل المواعيد والقاعات ومسودّات الاجتماعات بناءً على أوقات الفراغ المشتركة وساعات عمل المشاركين وأماكن عملهم.",
+  "models.admin.use.calendar.scheduling.description":
+    "يقترح أفضل المواعيد والقاعات ومسودّات الاجتماعات بناءً على أوقات الفراغ المشتركة وساعات عمل المشاركين وأماكن عملهم.",
   "models.admin.use.calendar.scheduling.label": "اقتراحات الجدولة في التقويم",
-  "models.admin.use.chat.catchUp.description": "يلخّص للقارئ وحده رسائل المساحة غير المقروءة التي يحق له الاطلاع عليها ويذكر رسائل المصدر لكل نقطة.",
+  "models.admin.use.chat.catchUp.description":
+    "يلخّص للقارئ وحده رسائل المساحة غير المقروءة التي يحق له الاطلاع عليها ويذكر رسائل المصدر لكل نقطة.",
   "models.admin.use.chat.catchUp.label": "ملخص رسائل الدردشة غير المقروءة",
-  "models.admin.use.chat.spaceAsync.description": "يلخّص الردود الكتابية المجهولة على الاستبيانات ومستجدات الاجتماع اليومي في مساحة الدردشة. يعمل التصويت والاستبيانات دون نموذج.",
+  "models.admin.use.chat.spaceAsync.description":
+    "يلخّص الردود الكتابية المجهولة على الاستبيانات ومستجدات الاجتماع اليومي في مساحة الدردشة. يعمل التصويت والاستبيانات دون نموذج.",
   "models.admin.use.chat.spaceAsync.label": "استبيانات وكيل المساحة واجتماعاته الموجزة",
-  "models.admin.use.chat.spaceSummaries.description": "يُعدّ وينشر لوكيل المساحة ملخصات يومية أو أسبوعية وخلاصات النقاشات المحسومة من الرسائل المتاحة للجميع فقط. ويراعي في الملخص الشخصي صلاحيات قراءة العضو.",
+  "models.admin.use.chat.spaceSummaries.description":
+    "يُعدّ وينشر لوكيل المساحة ملخصات يومية أو أسبوعية وخلاصات النقاشات المحسومة من الرسائل المتاحة للجميع فقط. ويراعي في الملخص الشخصي صلاحيات قراءة العضو.",
   "models.admin.use.chat.spaceSummaries.label": "ملخصات وكيل المساحة",
-  "models.admin.use.chat.spaceTodos.description": "يرصد الالتزامات الشخصية في رسائل مساحة الدردشة ليقترح وكيلها مهام على أصحابها لتأكيدها.",
+  "models.admin.use.chat.spaceTodos.description":
+    "يرصد الالتزامات الشخصية في رسائل مساحة الدردشة ليقترح وكيلها مهام على أصحابها لتأكيدها.",
   "models.admin.use.chat.spaceTodos.label": "مهام وكيل المساحة",
-  "models.admin.use.chat.voice.description": "يحوّل الكلام إلى نص في حقل الدردشة، لحظيًا إذا دعم النموذج البث. يُرسل النص كرسالة عادية ولا يُحفظ الصوت.",
+  "models.admin.use.chat.voice.description":
+    "يحوّل الكلام إلى نص في حقل الدردشة، لحظيًا إذا دعم النموذج البث. يُرسل النص كرسالة عادية ولا يُحفظ الصوت.",
   "models.admin.use.chat.voice.label": "الإدخال الصوتي في الدردشة",
-  "models.admin.use.chat.voiceMessage.description": "يفرّغ الرسالة الصوتية في الخلفية بعد إرسالها. يصبح التفريغ نص الرسالة ويمكن فتحه والبحث فيه.",
+  "models.admin.use.chat.voiceMessage.description":
+    "يفرّغ الرسالة الصوتية في الخلفية بعد إرسالها. يصبح التفريغ نص الرسالة ويمكن فتحه والبحث فيه.",
   "models.admin.use.chat.voiceMessage.label": "نصوص الرسائل الصوتية في الدردشة",
-  "models.admin.use.copilot.autonomous.description": "يتصرّف وكيل مساحة العمل ذاتيًا بالنيابة عن المستخدم وفق جدول خلال ساعات عمله وعند وجود ما يعنيه، مستخدمًا إمكانات المساحة ضمن قواعد الوكيل.",
+  "models.admin.use.copilot.autonomous.description":
+    "يتصرّف وكيل مساحة العمل ذاتيًا بالنيابة عن المستخدم وفق جدول خلال ساعات عمله وعند وجود ما يعنيه، مستخدمًا إمكانات المساحة ضمن قواعد الوكيل.",
   "models.admin.use.copilot.autonomous.label": "عمل وكيل مساحة العمل بشكل مستقل",
-  "models.admin.use.copilot.callHost.description": "يدير مداخلة الوكيل في المكالمة المباشرة باستخدام المصادر المتاحة للجميع والإجراءات التي فوّضها المضيف فقط.",
+  "models.admin.use.copilot.callHost.description":
+    "يدير مداخلة الوكيل في المكالمة المباشرة باستخدام المصادر المتاحة للجميع والإجراءات التي فوّضها المضيف فقط.",
   "models.admin.use.copilot.callHost.label": "وكيل إدارة المكالمة",
-  "models.admin.use.copilot.callTurn.description": "يقرّر ما إذا كان على وكيل إدارة المكالمة الرد على تعليق لا يستهدف أحدًا بعينه، لتشغيل النموذج الرئيسي عند الحاجة فقط.",
+  "models.admin.use.copilot.callTurn.description":
+    "يقرّر ما إذا كان على وكيل إدارة المكالمة الرد على تعليق لا يستهدف أحدًا بعينه، لتشغيل النموذج الرئيسي عند الحاجة فقط.",
   "models.admin.use.copilot.callTurn.label": "تحديد متى يتحدّث مضيف المكالمة",
-  "models.admin.use.copilot.chat.description": "يجيب في لوحة Copilot ويعمل مساعدًا بالنيابة عن المستخدم عبر إمكانات مساحة العمل.",
+  "models.admin.use.copilot.chat.description":
+    "يجيب في لوحة Copilot ويعمل مساعدًا بالنيابة عن المستخدم عبر إمكانات مساحة العمل.",
   "models.admin.use.copilot.chat.label": "محادثات Copilot",
-  "models.admin.use.copilot.image.description": "ينشئ الصور ويعدّلها من مطالبات Copilot باستخدام نموذج الصور القياسي للمؤسسة.",
+  "models.admin.use.copilot.image.description":
+    "ينشئ الصور ويعدّلها من مطالبات Copilot باستخدام نموذج الصور القياسي للمؤسسة.",
   "models.admin.use.copilot.image.label": "إنشاء الصور في Copilot",
-  "models.admin.use.copilot.speech.description": "يقرأ ردّ Copilot بصوت عالٍ عند الطلب. لا يتلقّى إلا نص الرد دون استدعاءات الأدوات أو نتائجها، ولا يُحفظ الصوت. عند غياب النموذج يُستخدم صوت الجهاز إن سمحت المؤسسة بالمحرّكات المحلية.",
+  "models.admin.use.copilot.speech.description":
+    "يقرأ ردّ Copilot بصوت عالٍ عند الطلب. لا يتلقّى إلا نص الرد دون استدعاءات الأدوات أو نتائجها، ولا يُحفظ الصوت. عند غياب النموذج يُستخدم صوت الجهاز إن سمحت المؤسسة بالمحرّكات المحلية.",
   "models.admin.use.copilot.speech.label": "قراءة ردود Copilot بصوت عالٍ",
-  "models.admin.use.copilot.triage.description": "يفرز التغييرات التي تخص المستخدم منذ آخر فحص ولا يستدعي النموذج الرئيسي إلا إذا لزم تدخّل الوكيل.",
+  "models.admin.use.copilot.triage.description":
+    "يفرز التغييرات التي تخص المستخدم منذ آخر فحص ولا يستدعي النموذج الرئيسي إلا إذا لزم تدخّل الوكيل.",
   "models.admin.use.copilot.triage.label": "فرز التغييرات بواسطة وكيل مساحة العمل",
-  "models.admin.use.copilot.voice.description": "يحوّل الكلام إلى مطالبة في حقل Copilot، لحظيًا إذا دعم النموذج البث. يُرسل النص كرسالة من المستخدم ولا يُحفظ الصوت.",
+  "models.admin.use.copilot.voice.description":
+    "يحوّل الكلام إلى مطالبة في حقل Copilot، لحظيًا إذا دعم النموذج البث. يُرسل النص كرسالة من المستخدم ولا يُحفظ الصوت.",
   "models.admin.use.copilot.voice.label": "الإدخال الصوتي في Copilot",
-  "models.admin.use.drive.ai.description": "يجيب عن الأسئلة حول ملفات PDF مع ذكر أرقام الصفحات ويقترح تنظيم ملفات Drive بالمجلدات والتصنيفات.",
+  "models.admin.use.drive.ai.description":
+    "يجيب عن الأسئلة حول ملفات PDF مع ذكر أرقام الصفحات ويقترح تنظيم ملفات Drive بالمجلدات والتصنيفات.",
   "models.admin.use.drive.ai.label": "مساعد الذكاء الاصطناعي في Drive",
   "models.admin.use.drive.speech.description": "يستخدم توليد الكلام لإنشاء ملخص صوتي لمستند PDF في Drive.",
   "models.admin.use.drive.speech.label": "ملخص صوتي لملف PDF",
-  "models.admin.use.forms.draft.description": "يصوغ نموذجًا منظّمًا بأقسام وأسئلة وخيارات وقواعد تحقّق ومفاتيح إجابة اختيارية للاختبارات من تعليمات بلغة طبيعية.",
+  "models.admin.use.forms.draft.description":
+    "يصوغ نموذجًا منظّمًا بأقسام وأسئلة وخيارات وقواعد تحقّق ومفاتيح إجابة اختيارية للاختبارات من تعليمات بلغة طبيعية.",
   "models.admin.use.forms.draft.label": "صياغة نماذج من وصف",
   "models.admin.use.forms.suggest.description": "يقترح أسئلة إضافية ذات صلة وتحسينات لنموذج موجود.",
   "models.admin.use.forms.suggest.label": "اقتراح أسئلة للنماذج",
   "models.admin.use.forms.summarize.description": "يلخّص ردود النموذج ويجمع الإجابات المفتوحة حسب الموضوع.",
   "models.admin.use.forms.summarize.label": "تلخيص ردود النماذج",
-  "models.admin.use.knowledge.answer.description": "يجيب عن السؤال استنادًا إلى المقاطع المسموح للشخص بقراءتها ويحدّد ما استند إليه منها.",
+  "models.admin.use.knowledge.answer.description":
+    "يجيب عن السؤال استنادًا إلى المقاطع المسموح للشخص بقراءتها ويحدّد ما استند إليه منها.",
   "models.admin.use.knowledge.answer.label": "إجابات مستندة إلى المعرفة",
   "models.admin.use.knowledge.embedding.description": "يمثّل المقاطع المفهرسة بمتجهات للبحث الدلالي.",
   "models.admin.use.knowledge.embedding.label": "متجهات تمثيل المعرفة",
-  "models.admin.use.knowledge.extract.description": "يحدّد القرارات والإجراءات الموثّقة بمراجع في المحاضر والكيانات المذكورة بالاسم في رسائل الدردشة المتاحة.",
+  "models.admin.use.knowledge.extract.description":
+    "يحدّد القرارات والإجراءات الموثّقة بمراجع في المحاضر والكيانات المذكورة بالاسم في رسائل الدردشة المتاحة.",
   "models.admin.use.knowledge.extract.label": "استخراج المعرفة",
-  "models.admin.use.mail.assistant.description": "يلخّص سلاسل البريد ويقترح ردودًا تناسب السياق ويجيب عن الأسئلة حول البريد المتاح ويرصد الرغبة في جدولة الاجتماعات.",
+  "models.admin.use.mail.assistant.description":
+    "يلخّص سلاسل البريد ويقترح ردودًا تناسب السياق ويجيب عن الأسئلة حول البريد المتاح ويرصد الرغبة في جدولة الاجتماعات.",
   "models.admin.use.mail.assistant.label": "مساعد البريد",
-  "models.admin.use.mail.compose.description": "يقترح صياغة الرسالة وفق تعليمات الكاتب، ويضبط النبرة أو الطول أو يدقّق نص المسوّدة المقدّمة.",
+  "models.admin.use.mail.compose.description":
+    "يقترح صياغة الرسالة وفق تعليمات الكاتب، ويضبط النبرة أو الطول أو يدقّق نص المسوّدة المقدّمة.",
   "models.admin.use.mail.compose.label": "كتابة الرسائل الإلكترونية",
   "models.admin.use.media.background.description": "يزيل الخلفية في محرّر الصور ويبقي العنصر الرئيسي على خلفية شفافة.",
   "models.admin.use.media.background.label": "إزالة خلفية صورة",
@@ -132,15 +167,18 @@ export default {
   "models.admin.use.meet.agentLive.label": "أسئلة وأجوبة صوتية في الاجتماع",
   "models.admin.use.meet.agentSpeech.description": "يولّد صوت وكيل إدارة الاجتماع ليسمعه جميع المشاركين في المكالمة.",
   "models.admin.use.meet.agentSpeech.label": "صوت وكيل استضافة الاجتماع",
-  "models.admin.use.meet.captionTranslation.description": "يترجم الترجمة النصية المباشرة إلى اللغات التي يطلبها المشاركون.",
+  "models.admin.use.meet.captionTranslation.description":
+    "يترجم الترجمة النصية المباشرة إلى اللغات التي يطلبها المشاركون.",
   "models.admin.use.meet.captionTranslation.label": "ترجمة التسميات التوضيحية للاجتماع",
-  "models.admin.use.meet.interpretation.description": "يحوّل نصوص الاجتماع المترجمة إلى ترجمة صوتية خاصة لكل مستمع فعّل الميزة.",
+  "models.admin.use.meet.interpretation.description":
+    "يحوّل نصوص الاجتماع المترجمة إلى ترجمة صوتية خاصة لكل مستمع فعّل الميزة.",
   "models.admin.use.meet.interpretation.label": "الترجمة الصوتية للاجتماعات",
   "models.admin.use.meet.liveInterpretation.description": "يترجم المداخلة إلى صوت خاص بكل مستمع.",
   "models.admin.use.meet.liveInterpretation.label": "ترجمة الكلام مباشرةً",
   "models.admin.use.minutes.summary.description": "يصوغ مسوّدة محضر مع شواهد من مقاطع التفريغ المسموح بها.",
   "models.admin.use.minutes.summary.label": "محاضر الاجتماعات",
-  "models.admin.use.models.voiceTidy.description": "إذا فعّلت المؤسسة تنقيح هذا الإدخال الصوتي، يزيل كلمات الحشو والبدايات المتعثرة ويصحّح الترقيم قبل الإرسال. لا يتلقّى إلا الكلام المنطوق ولا تُعتمد النتيجة إلا إذا لم تُضف أي كلمة.",
+  "models.admin.use.models.voiceTidy.description":
+    "إذا فعّلت المؤسسة تنقيح هذا الإدخال الصوتي، يزيل كلمات الحشو والبدايات المتعثرة ويصحّح الترقيم قبل الإرسال. لا يتلقّى إلا الكلام المنطوق ولا تُعتمد النتيجة إلا إذا لم تُضف أي كلمة.",
   "models.admin.use.models.voiceTidy.label": "تنقيح الإملاء الصوتي",
   "models.admin.use.modelsfixture.document.description": "يلخّص مستندًا في جملة واحدة. مُعلَن في بيئة اختبار وحدة النماذج.",
   "models.admin.use.modelsfixture.document.label": "اختبار ملخصات المستندات",
@@ -150,17 +188,23 @@ export default {
   "models.admin.use.modelsfixture.picture.label": "اختبار الصور",
   "models.admin.use.modelsfixture.summary.description": "يلخّص نصًا في جملة واحدة. مُعلَن في بيئة اختبار وحدة النماذج.",
   "models.admin.use.modelsfixture.summary.label": "اختبار الملخصات",
-  "models.admin.use.modelsfixture.voice.description": "يحوّل الكلام إلى نص في حقل الكتابة. مُعلَن في بيئة اختبار وحدة النماذج.",
+  "models.admin.use.modelsfixture.voice.description":
+    "يحوّل الكلام إلى نص في حقل الكتابة. مُعلَن في بيئة اختبار وحدة النماذج.",
   "models.admin.use.modelsfixture.voice.label": "اختبار الإدخال الصوتي",
-  "models.admin.use.office.draft.description": "يضع خطة عرض تقديمي وفق التعليمات والمستندات المحددة. ويكتب نص كل شريحة وملاحظات المتحدث وفق الخطة المعتمدة، وينشئ الشرائح أو يعدّلها واحدة تلو الأخرى، ويصوغ المستندات أو يدققها أو يختصرها.",
+  "models.admin.use.office.draft.description":
+    "يضع خطة عرض تقديمي وفق التعليمات والمستندات المحددة. ويكتب نص كل شريحة وملاحظات المتحدث وفق الخطة المعتمدة، وينشئ الشرائح أو يعدّلها واحدة تلو الأخرى، ويصوغ المستندات أو يدققها أو يختصرها.",
   "models.admin.use.office.draft.label": "إنشاء العروض التقديمية",
-  "models.admin.use.office.illustration.description": "يرسم صورًا توضيحية للشرائح أو المستندات وفق الوصف، ويمكنه الاستعانة بسياق الشريحة أو المستند المفتوح.",
+  "models.admin.use.office.illustration.description":
+    "يرسم صورًا توضيحية للشرائح أو المستندات وفق الوصف، ويمكنه الاستعانة بسياق الشريحة أو المستند المفتوح.",
   "models.admin.use.office.illustration.label": "الرسوم التوضيحية والصور",
-  "models.admin.use.office.imageIsolate.description": "يعزل العنصر الرئيسي في الصورة ويزيل الخلفية لإنشاء ملف PNG شفاف للمستندات والعروض التقديمية.",
+  "models.admin.use.office.imageIsolate.description":
+    "يعزل العنصر الرئيسي في الصورة ويزيل الخلفية لإنشاء ملف PNG شفاف للمستندات والعروض التقديمية.",
   "models.admin.use.office.imageIsolate.label": "عزل العنصر الرئيسي في الصورة",
-  "models.admin.use.office.sheetAi.description": "يقيّم مطالبات الخلايا ونطاقاتها في ‎=AI()‎، وينشئ جداول بيانات بصيغ ويعدّلها وينشئ لوحات جداول بيانات قابلة للتعديل.",
+  "models.admin.use.office.sheetAi.description":
+    "يقيّم مطالبات الخلايا ونطاقاتها في ‎=AI()‎، وينشئ جداول بيانات بصيغ ويعدّلها وينشئ لوحات جداول بيانات قابلة للتعديل.",
   "models.admin.use.office.sheetAi.label": "الذكاء الاصطناعي في جداول البيانات",
-  "models.admin.use.office.speech.description": "يقرأ المستند بصوت عالٍ قسمًا تلو الآخر ويحفظ ملف الصوت بجوار الأصل في Drive، ويقرأ نص التعليق لكل شريحة.",
+  "models.admin.use.office.speech.description":
+    "يقرأ المستند بصوت عالٍ قسمًا تلو الآخر ويحفظ ملف الصوت بجوار الأصل في Drive، ويقرأ نص التعليق لكل شريحة.",
   "models.admin.use.office.speech.label": "قراءة المستندات والتعليق الصوتي على الشرائح",
   "models.admin.use.projects.brief.description": "يلخّص التقدّم ويصوغ تقارير المشروع من المصادر المتاحة للقارئ فقط.",
   "models.admin.use.projects.brief.label": "ملخصات المشاريع وتقاريرها",
@@ -170,7 +214,8 @@ export default {
   "models.admin.use.transcription.speech.label": "تفريغ الاجتماع",
   "models.admin.use.translation.document.description": "يترجم نص مستند أو جدول بيانات أو عرض تقديمي.",
   "models.admin.use.translation.document.label": "ترجمة المستندات",
-  "models.admin.use.translation.message.description": "يترجم رسائل الدردشة التي يطلبها القارئ، وعند تفعيل الترجمة التلقائية يترجم أيضًا الرسائل بلغات أخرى عند عرضها.",
+  "models.admin.use.translation.message.description":
+    "يترجم رسائل الدردشة التي يطلبها القارئ، وعند تفعيل الترجمة التلقائية يترجم أيضًا الرسائل بلغات أخرى عند عرضها.",
   "models.admin.use.translation.message.label": "ترجمة الرسائل",
   "models.app.my-learning.name": "أعمالي المستخدمة في التعلّم",
   "models.cancel": "إلغاء",
@@ -189,7 +234,8 @@ export default {
   "models.close": "إغلاق",
   "models.connections.add": "إضافة اتصال",
   "models.connections.addAction": "إضافة",
-  "models.connections.addLead": "اربط حسابًا لدى مقدّم نماذج أو خدمة ترحيل أو خادم نماذج خاص بك، ثم اختبر الاتصال لجلب النماذج.",
+  "models.connections.addLead":
+    "اربط حسابًا لدى مقدّم نماذج أو خدمة ترحيل أو خادم نماذج خاص بك، ثم اختبر الاتصال لجلب النماذج.",
   "models.connections.address": "العنوان",
   "models.connections.addressHint": "https://models.example.com/v1",
   "models.connections.advanced": "إعدادات الاتصال المتقدّمة",
@@ -205,10 +251,12 @@ export default {
   "models.connections.keyNotSet": "غير محدد",
   "models.connections.keySet": "تم الضبط",
   "models.connections.kind": "مقدّم الخدمة",
-  "models.connections.lead": "مقدّمو النماذج وخدمات الترحيل وخوادم النماذج الخاصة التي يمكن لمساحة العمل الاتصال بها. لا يمكن إضافتها أو تغييرها إلا بواسطة مشرفي النشر.",
+  "models.connections.lead":
+    "مقدّمو النماذج وخدمات الترحيل وخوادم النماذج الخاصة التي يمكن لمساحة العمل الاتصال بها. لا يمكن إضافتها أو تغييرها إلا بواسطة مشرفي النشر.",
   "models.connections.leaves": "تغادر الشركة",
   "models.connections.models": "النماذج (اختياري)",
-  "models.connections.modelsHint": "إذا لم ينشر الخادم /v1/models، يمكنك إدخال معرّفات النماذج مفصولة بفواصل. يحدّث الاختبار القائمة من الخادم.",
+  "models.connections.modelsHint":
+    "إذا لم ينشر الخادم /v1/models، يمكنك إدخال معرّفات النماذج مفصولة بفواصل. يحدّث الاختبار القائمة من الخادم.",
   "models.connections.modelsPlaceholder": "qwen2.5-0.5b-instruct, nomic-embed-text-v1.5",
   "models.connections.newKey": "مفتاح API جديد",
   "models.connections.none": "لم يتم ربط أي مزوّد نماذج بعد.",
@@ -216,7 +264,8 @@ export default {
   "models.connections.private": "يعمل على أجهزتنا الخاصة",
   "models.connections.region": "المنطقة",
   "models.connections.reload": "إعادة تحميل الاتصال",
-  "models.connections.removeLead": "ستُزال نماذج الاتصال ومفتاحه. وستنتقل الاستخدامات المرتبطة بهذه النماذج إلى نماذجها البديلة.",
+  "models.connections.removeLead":
+    "ستُزال نماذج الاتصال ومفتاحه. وستنتقل الاستخدامات المرتبطة بهذه النماذج إلى نماذجها البديلة.",
   "models.connections.removeName": "إزالة {name}",
   "models.connections.removeTitle": "هل تريد إزالة «{name}»؟",
   "models.connections.selfHostedAddressHint": "http://127.0.0.1:3060/v1",
@@ -227,7 +276,8 @@ export default {
   "models.connections.testName": "اختبار {name}",
   "models.connections.timeout": "المهلة (بالثواني)",
   "models.connections.untested": "لم يُختبر",
-  "models.connections.working": "يعمل · {count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} many {# نموذجًا} other {# نموذج}}",
+  "models.connections.working":
+    "يعمل · {count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} many {# نموذجًا} other {# نموذج}}",
   "models.data.documents": "المستندات",
   "models.data.files": "محتوى الملفات المقروء للفهرسة",
   "models.data.messages": "الرسائل",
@@ -240,20 +290,23 @@ export default {
   "models.disclosure.auditColUse": "غرض استخدام النموذج",
   "models.disclosure.auditEmpty": "لا توجد بعد سجلات إفصاح عن الذكاء الاصطناعي تطابق هذا الفلتر.",
   "models.disclosure.auditHeading": "تدقيق التوليد والإفصاح",
-  "models.disclosure.auditPrivacyNote": "يتم التسجيل حسب غرض استخدام النموذج ونوع المحتوى فقط. لا تُحفظ معرّفات المستخدمين الأفراد أو أسماؤهم في سجلات الإفصاح.",
+  "models.disclosure.auditPrivacyNote":
+    "يتم التسجيل حسب غرض استخدام النموذج ونوع المحتوى فقط. لا تُحفظ معرّفات المستخدمين الأفراد أو أسماؤهم في سجلات الإفصاح.",
   "models.disclosure.auditTotal": "إجمالي السجلات",
   "models.disclosure.colCustomLabel": "علامة مخصّصة",
   "models.disclosure.colKind": "نوع المحتوى",
   "models.disclosure.colPlacement": "الموضع",
   "models.disclosure.colStyle": "النمط",
   "models.disclosure.defaultLabelPlaceholder": "من إنشاء الذكاء الاصطناعي",
-  "models.disclosure.explicitHelp": "يعرض علامات واضحة على الصور والمستندات والمقاطع الصوتية والصفحات المنشورة التي أنشأها الذكاء الاصطناعي.",
+  "models.disclosure.explicitHelp":
+    "يعرض علامات واضحة على الصور والمستندات والمقاطع الصوتية والصفحات المنشورة التي أنشأها الذكاء الاصطناعي.",
   "models.disclosure.explicitLabel": "علامات صريحة مرئية",
   "models.disclosure.filterApply": "تصفية",
   "models.disclosure.filterContentKind": "تصفية حسب نوع المحتوى",
   "models.disclosure.filterModelUse": "تصفية حسب غرض استخدام النموذج (مثل office.slide.illustrate)",
   "models.disclosure.forbidden": "تتطلب إدارة الإفصاح عن محتوى الذكاء الاصطناعي صلاحيات مشرف المؤسسة.",
-  "models.disclosure.implicitHelp": "يضمّن بيانات اعتماد المحتوى C2PA JUMBF وبيانات AIGC الوصفية وفق GB 45438-2025 في الملفات المولّدة والمصدّرة.",
+  "models.disclosure.implicitHelp":
+    "يضمّن بيانات اعتماد المحتوى C2PA JUMBF وبيانات AIGC الوصفية وفق GB 45438-2025 في الملفات المولّدة والمصدّرة.",
   "models.disclosure.implicitLabel": "بيانات وصفية ضمنية قابلة للقراءة آليًا (C2PA + GB 45438)",
   "models.disclosure.inspectAction": "فحص الملف",
   "models.disclosure.inspectDetected": "يتضمّن محتوى أنشأه الذكاء الاصطناعي",
@@ -262,10 +315,12 @@ export default {
   "models.disclosure.inspectModelUse": "غرض استخدام النموذج",
   "models.disclosure.inspectNone": "لم تُكتشف بيانات وصفية لمنشأ من الذكاء الاصطناعي",
   "models.disclosure.inspectorHeading": "أداة فحص منشأ الملفات",
-  "models.disclosure.inspectorLead": "افحص أي ملف في Drive أو ملف مرفوع بحثًا عن بيانات اعتماد المحتوى C2PA أو بيانات AIGC الوصفية وفق GB 45438-2025 أو بيانات المنشأ IPTC/XMP.",
+  "models.disclosure.inspectorLead":
+    "افحص أي ملف في Drive أو ملف مرفوع بحثًا عن بيانات اعتماد المحتوى C2PA أو بيانات AIGC الوصفية وفق GB 45438-2025 أو بيانات المنشأ IPTC/XMP.",
   "models.disclosure.inspectStandards": "المعايير المكتشفة",
   "models.disclosure.inspectUploadAction": "فحص ملف محلي…",
-  "models.disclosure.interactionHelp": "يميّز مساعدي الذكاء الاصطناعي في الاجتماعات والدردشة والبريد والموافقات والتعليقات ومنصات الدردشة المتصلة.",
+  "models.disclosure.interactionHelp":
+    "يميّز مساعدي الذكاء الاصطناعي في الاجتماعات والدردشة والبريد والموافقات والتعليقات ومنصات الدردشة المتصلة.",
   "models.disclosure.interactionLabel": "الإفصاح عن التفاعل مع الذكاء الاصطناعي",
   "models.disclosure.kind.audio": "الصوت والملخصات المنطوقة",
   "models.disclosure.kind.interaction": "التفاعلات مع الذكاء الاصطناعي (الاجتماعات والدردشة والبريد والمنصات)",
@@ -273,17 +328,22 @@ export default {
   "models.disclosure.kind.published": "المواقع والنماذج المنشورة والروابط المشتركة",
   "models.disclosure.kind.text": "نص كتبه الذكاء الاصطناعي في المحرّر",
   "models.disclosure.labelFor": "علامة مخصّصة لـ {kind}",
-  "models.disclosure.lead": "اضبط العلامات المرئية للمحتوى المولّد بالذكاء الاصطناعي والتفاعلات معه، وبيانات اعتماد المحتوى C2PA، والبيانات الوصفية الضمنية وفق المعيار الصيني GB 45438-2025.",
+  "models.disclosure.lead":
+    "اضبط العلامات المرئية للمحتوى المولّد بالذكاء الاصطناعي والتفاعلات معه، وبيانات اعتماد المحتوى C2PA، والبيانات الوصفية الضمنية وفق المعيار الصيني GB 45438-2025.",
   "models.disclosure.loading": "جارٍ تحميل سياسة الإفصاح عن محتوى الذكاء الاصطناعي…",
   "models.disclosure.lockedByPolicy": "مقفل بموجب السياسة الإقليمية",
   "models.disclosure.no": "لا",
-  "models.disclosure.noModelNotice": "لم يُضبط أي نموذج ذكاء اصطناعي، لذا لا تولّد مساحة العمل محتوى ولا تضع عليه علامات. لا تزال أداة فحص المنشأ أدناه تقرأ علامات C2PA وGB 45438 في الملفات الواردة.",
-  "models.disclosure.noRemovalNote": "لا يتيح Open Workspace إزالة علامات الذكاء الاصطناعي أو بيانات المنشأ الوصفية وفق C2PA وGB 45438.",
+  "models.disclosure.noModelNotice":
+    "لم يُضبط أي نموذج ذكاء اصطناعي، لذا لا تولّد مساحة العمل محتوى ولا تضع عليه علامات. لا تزال أداة فحص المنشأ أدناه تقرأ علامات C2PA وGB 45438 في الملفات الواردة.",
+  "models.disclosure.noRemovalNote":
+    "لا يتيح Open Workspace إزالة علامات الذكاء الاصطناعي أو بيانات المنشأ الوصفية وفق C2PA وGB 45438.",
   "models.disclosure.origin.exported": "مصدّر",
   "models.disclosure.origin.generated": "مولّد على المنصة",
   "models.disclosure.origin.uploaded": "مرفوع من الخارج",
-  "models.disclosure.ownViewBoundary": "ينطبق ذلك على شاشتك فقط. يحتفظ المحتوى الذي تشاركه أو ترسله إلى الآخرين دائمًا بعلامات الإفصاح الخاصة بالمؤسسة وبيانات C2PA / GB 45438 الوصفية.",
-  "models.disclosure.ownViewLead": "اختر ما إذا كنت تريد إخفاء شارات الإفصاح الصغيرة عن الذكاء الاصطناعي في عرض مساحة عملك.",
+  "models.disclosure.ownViewBoundary":
+    "ينطبق ذلك على شاشتك فقط. يحتفظ المحتوى الذي تشاركه أو ترسله إلى الآخرين دائمًا بعلامات الإفصاح الخاصة بالمؤسسة وبيانات C2PA / GB 45438 الوصفية.",
+  "models.disclosure.ownViewLead":
+    "اختر ما إذا كنت تريد إخفاء شارات الإفصاح الصغيرة عن الذكاء الاصطناعي في عرض مساحة عملك.",
   "models.disclosure.ownViewSaved": "حُفظت تفضيلات شارات الذكاء الاصطناعي في شاشتك.",
   "models.disclosure.ownViewTitle": "تفضيلات عرض الإفصاح عن الذكاء الاصطناعي",
   "models.disclosure.ownViewToggle": "إخفاء شارات الذكاء الاصطناعي في شاشتي",
@@ -295,13 +355,15 @@ export default {
   "models.disclosure.placement.top-right": "أعلى اليمين",
   "models.disclosure.placementFor": "موضع {kind}",
   "models.disclosure.policyHeading": "قواعد الإفصاح في المؤسسة",
-  "models.disclosure.providerCodeHelp": "يُضمّن في البيانات الوصفية الضمنية وفق GB 45438-2025. لا يتضمن أبدًا معرّفات المستخدمين الأفراد أو أسماءهم.",
+  "models.disclosure.providerCodeHelp":
+    "يُضمّن في البيانات الوصفية الضمنية وفق GB 45438-2025. لا يتضمن أبدًا معرّفات المستخدمين الأفراد أو أسماءهم.",
   "models.disclosure.providerCodeLabel": "رمز مقدّم الخدمة (ContentProducer / ContentPropagator)",
   "models.disclosure.providerCodePlaceholder": "مثال: OW-CN-0001",
   "models.disclosure.providerCodeRequired": "مطلوب في بر الصين الرئيسي",
   "models.disclosure.regime.CA": "كندا",
   "models.disclosure.regime.CN": "بر الصين الرئيسي (تدابير 2025 ومعيار GB 45438-2025)",
-  "models.disclosure.regime.EU": "الاتحاد الأوروبي / المنطقة الاقتصادية الأوروبية (المادة 50 من قانون الذكاء الاصطناعي الأوروبي)",
+  "models.disclosure.regime.EU":
+    "الاتحاد الأوروبي / المنطقة الاقتصادية الأوروبية (المادة 50 من قانون الذكاء الاصطناعي الأوروبي)",
   "models.disclosure.regime.JP": "اليابان (قانون تعزيز الذكاء الاصطناعي)",
   "models.disclosure.regime.OTHER": "عام / دولي",
   "models.disclosure.regime.US": "الولايات المتحدة",
@@ -321,9 +383,11 @@ export default {
   "models.disclosure.title": "الإفصاح عن المحتوى المولّد بالذكاء الاصطناعي",
   "models.disclosure.yes": "نعم",
   "models.edit": "تعديل",
-  "models.features.arrived": "{count, plural, one {تتوفّر ميزة ذكاء اصطناعي جديدة: {names}. تبقى متوقفة حتى تفعّلها.} two {تتوفّر ميزتان جديدتان للذكاء الاصطناعي: {names}. تبقيان متوقفتين حتى تفعّلهما.} few {تتوفّر # ميزات جديدة للذكاء الاصطناعي: {names}. تبقى متوقفة حتى تفعّلها.} other {تتوفّر # ميزة جديدة للذكاء الاصطناعي: {names}. تبقى متوقفة حتى تفعّلها.}}",
+  "models.features.arrived":
+    "{count, plural, one {تتوفّر ميزة ذكاء اصطناعي جديدة: {names}. تبقى متوقفة حتى تفعّلها.} two {تتوفّر ميزتان جديدتان للذكاء الاصطناعي: {names}. تبقيان متوقفتين حتى تفعّلهما.} few {تتوفّر # ميزات جديدة للذكاء الاصطناعي: {names}. تبقى متوقفة حتى تفعّلها.} other {تتوفّر # ميزة جديدة للذكاء الاصطناعي: {names}. تبقى متوقفة حتى تفعّلها.}}",
   "models.features.calls": "الاستدعاءات خلال 30 يومًا",
-  "models.features.callsValue": "{count, plural, zero {لا استدعاءات} one {استدعاء واحد} two {استدعاءان} few {# استدعاءات} many {# استدعاءً} other {# استدعاء}}",
+  "models.features.callsValue":
+    "{count, plural, zero {لا استدعاءات} one {استدعاء واحد} two {استدعاءان} few {# استدعاءات} many {# استدعاءً} other {# استدعاء}}",
   "models.features.choose": "اختيار نموذج",
   "models.features.details": "التفاصيل",
   "models.features.detailsOf": "تفاصيل «{feature}»",
@@ -333,7 +397,8 @@ export default {
   "models.features.followRoleUse": "إعادة ضبط {use} ليتبع دوره",
   "models.features.followsRole": "يتبع {role}",
   "models.features.gotIt": "فهمت",
-  "models.features.lead": "كل ميزات الذكاء الاصطناعي للوحدات المثبّتة وما ترسله للنموذج ومتى تعمل. تبقى كل ميزة متوقفة حتى تفعّلها وتؤكّد نماذجها.",
+  "models.features.lead":
+    "كل ميزات الذكاء الاصطناعي للوحدات المثبّتة وما ترسله للنموذج ومتى تعمل. تبقى كل ميزة متوقفة حتى تفعّلها وتؤكّد نماذجها.",
   "models.features.manageRoles": "إدارة الأدوار",
   "models.features.needsModel": "يلزم نموذج لكل استخدام قبل تفعيل الميزة.",
   "models.features.new": "جديد",
@@ -383,7 +448,8 @@ export default {
   "models.feedback.candidateAccepted": "قُبلت الحالة المرشّحة لفحوص إعادة التشغيل في بيئة معزولة.",
   "models.feedback.candidateDismissed": "تم تجاهل الحالة المرشّحة.",
   "models.feedback.candidateFilter": "الحالة",
-  "models.feedback.candidatesLead": "تُقترح التقييمات السلبية المصحوبة بملاحظات كحالات اختبار تراجع تراعي الخصوصية لإعادة التشغيل في بيئة معزولة. لا تُعرض هوية صاحب التقييم مطلقًا ولا تظهر مقتطفات المخرجات إلا إذا كان جمع المحتوى مفعّلًا.",
+  "models.feedback.candidatesLead":
+    "تُقترح التقييمات السلبية المصحوبة بملاحظات كحالات اختبار تراجع تراعي الخصوصية لإعادة التشغيل في بيئة معزولة. لا تُعرض هوية صاحب التقييم مطلقًا ولا تظهر مقتطفات المخرجات إلا إذا كان جمع المحتوى مفعّلًا.",
   "models.feedback.candidateState.accepted": "مقبول",
   "models.feedback.candidateState.dismissed": "تم التجاهل",
   "models.feedback.candidateState.none": "بلا",
@@ -426,7 +492,8 @@ export default {
   "models.feedback.questionText": "السؤال (اختياري)",
   "models.feedback.refresh": "تحديث",
   "models.feedback.requestCreated": "بدأ طلب الملاحظات الموجّه.",
-  "models.feedback.requestsLead": "اطلب من أقسام أو مجموعات مختارة ملاحظات موجزة عن ميزة أو مهمة أو مهارة أو نشر إصدار محدّد دون تعطيل العمل. تظل المنصة تقيّد التنبيهات بمرة واحدة يوميًا لكل شخص ولا تقاطع الاجتماعات أو أوقات التركيز أو ساعات الهدوء.",
+  "models.feedback.requestsLead":
+    "اطلب من أقسام أو مجموعات مختارة ملاحظات موجزة عن ميزة أو مهمة أو مهارة أو نشر إصدار محدّد دون تعطيل العمل. تظل المنصة تقيّد التنبيهات بمرة واحدة يوميًا لكل شخص ولا تقاطع الاجتماعات أو أوقات التركيز أو ساعات الهدوء.",
   "models.feedback.requestStatus.active": "قيد التنفيذ",
   "models.feedback.requestStatus.ended": "منتهٍ",
   "models.feedback.requestStatus.stopped": "متوقف",
@@ -434,11 +501,13 @@ export default {
   "models.feedback.requestStopped": "توقف طلب الملاحظات.",
   "models.feedback.selectDepartment": "اختيار قسم",
   "models.feedback.selectGroup": "اختيار مجموعة",
-  "models.feedback.statsLead": "نسب التقييمات الإيجابية والسلبية وأبرز الأسباب حسب المهمة والإصدار والمهارة والقسم وطلب الملاحظات. تُخفى المجموعات الأصغر من حد الخصوصية تلقائيًا ولا تُكشف هويات الأفراد مطلقًا.",
+  "models.feedback.statsLead":
+    "نسب التقييمات الإيجابية والسلبية وأبرز الأسباب حسب المهمة والإصدار والمهارة والقسم وطلب الملاحظات. تُخفى المجموعات الأصغر من حد الخصوصية تلقائيًا ولا تُكشف هويات الأفراد مطلقًا.",
   "models.feedback.statsTitle": "تقييمات مخرجات الذكاء الاصطناعي وأسبابها",
   "models.feedback.stopRequest": "إيقاف",
   "models.feedback.suppressed": "مخفي (العدد أقل من {count, plural, other {#}})",
-  "models.feedback.suppressedBreakdowns": "تظل التفاصيل حسب المهمة والإصدار والمهارة والقسم وطلب الملاحظات مخفية حتى تبلغ مساحة العمل حد الخصوصية.",
+  "models.feedback.suppressedBreakdowns":
+    "تظل التفاصيل حسب المهمة والإصدار والمهارة والقسم وطلب الملاحظات مخفية حتى تبلغ مساحة العمل حد الخصوصية.",
   "models.feedback.tagRelease": "الإصدار: {id}",
   "models.feedback.tagSkill": "المهارة: {id}",
   "models.feedback.tagTask": "المهمة: {id}",
@@ -483,7 +552,8 @@ export default {
   "models.learning.approveSample": "موافقة",
   "models.learning.buildRelease": "إنشاء إصدار",
   "models.learning.candidateModel": "النموذج المرشّح",
-  "models.learning.cohortPeople": "{name}، {count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
+  "models.learning.cohortPeople":
+    "{name}، {count, plural, one {شخص واحد} two {شخصان} few {# أشخاص} many {# شخصًا} other {# شخص}}",
   "models.learning.confirmRate": "معدّل التأكيد",
   "models.learning.consentAcksTitle": "تأكيدات الالتزامات الإقليمية المسجّلة",
   "models.learning.contentCapture": "تفعيل جمع المحتوى لهذا النطاق والتطبيق (يحترم رفض الموظفين)",
@@ -513,7 +583,8 @@ export default {
   "models.learning.evalName": "اسم التقييم",
   "models.learning.evalNamePlaceholder": "تقييم النموذج المرشّح",
   "models.learning.evalRolloutTitle": "تقييم النماذج والنشر حسب القسم",
-  "models.learning.evalSummary": "المرشّح {candScore}٪ مقابل الأساس {baseScore}٪ (انتصارات المرشّح: {wins, number}/{total, number})",
+  "models.learning.evalSummary":
+    "المرشّح {candScore}٪ مقابل الأساس {baseScore}٪ (انتصارات المرشّح: {wins, number}/{total, number})",
   "models.learning.excludedProviders": "المزوّدون المستبعدون (افصل بفاصلة إنجليزية)",
   "models.learning.excludedProvidersPlaceholder": "openai, anthropic",
   "models.learning.exportConnection": "اتصال المزوّد",
@@ -529,7 +600,8 @@ export default {
   "models.learning.exportsTitle": "حزم التصدير",
   "models.learning.exportTarget": "وجهة التسليم",
   "models.learning.exportToken": "رمز الرفع (مختوم ولا يُخزَّن مطلقًا كنص صريح)",
-  "models.learning.fewerThanPeople": "{count, plural, one {أقل من شخص واحد} two {أقل من شخصين} few {أقل من # أشخاص} many {أقل من # شخصًا} other {أقل من # شخص}}",
+  "models.learning.fewerThanPeople":
+    "{count, plural, one {أقل من شخص واحد} two {أقل من شخصين} few {أقل من # أشخاص} many {أقل من # شخصًا} other {أقل من # شخص}}",
   "models.learning.filterApps": "فلتر التطبيقات (افصل بفاصلة إنجليزية)",
   "models.learning.filterAppsPlaceholder": "copilot, office",
   "models.learning.filterDepartments": "فلتر الأقسام (معرّفات مفصولة بفاصلة إنجليزية)",
@@ -540,7 +612,8 @@ export default {
   "models.learning.kind.org_style": "أسلوب المؤسسة وقوالبها",
   "models.learning.kind.preference_pairs": "أزواج التفضيلات (التعديلات والموافقات)",
   "models.learning.kind.trajectories": "مسارات استخدام الأدوات (تعلّم خاضع للإشراف)",
-  "models.learning.lead": "نظّم مجموعات بيانات التعلّم المملوكة للمؤسسة وراجعها بشريًا قبل التصدير بصيغتَي TRL وCroissant-RAI، وقارن النماذج المدرّبة وانشرها حسب القسم مع إمكانية التراجع الفوري.",
+  "models.learning.lead":
+    "نظّم مجموعات بيانات التعلّم المملوكة للمؤسسة وراجعها بشريًا قبل التصدير بصيغتَي TRL وCroissant-RAI، وقارن النماذج المدرّبة وانشرها حسب القسم مع إمكانية التراجع الفوري.",
   "models.learning.manageReleases": "فتح الإصدارات",
   "models.learning.mode.content": "المحتوى",
   "models.learning.mode.structure_only": "البنية فقط",
@@ -552,11 +625,13 @@ export default {
   "models.learning.on": "مفعّل",
   "models.learning.ontologyVersion": "الأنطولوجيا",
   "models.learning.openReviewQueue": "مراجعة العيّنات",
-  "models.learning.overviewLead": "معدّلات التأكيد والتعديل والاستبعاد على مستوى المؤسسة والأقسام. تُخفى المجموعات الأصغر من حدّ الخصوصية.",
+  "models.learning.overviewLead":
+    "معدّلات التأكيد والتعديل والاستبعاد على مستوى المؤسسة والأقسام. تُخفى المجموعات الأصغر من حدّ الخصوصية.",
   "models.learning.overviewTitle": "نظرة عامة على دورة التعلّم",
   "models.learning.periodEnd": "نهاية الفترة (UTC)",
   "models.learning.periodStart": "بداية الفترة (UTC)",
-  "models.learning.policyLead": "تُجمع البنية فقط افتراضيًا دون حفظ المطالبات أو المحتوى. جمع المحتوى متوقف افتراضيًا ويُفعّل لكل قسم وتطبيق على حدة.",
+  "models.learning.policyLead":
+    "تُجمع البنية فقط افتراضيًا دون حفظ المطالبات أو المحتوى. جمع المحتوى متوقف افتراضيًا ويُفعّل لكل قسم وتطبيق على حدة.",
   "models.learning.policySaved": "تم حفظ سياسة الجمع.",
   "models.learning.policyTitle": "سياسات جمع البيانات",
   "models.learning.proposalAccept": "قبول وإنشاء مسوّدة",
@@ -564,22 +639,28 @@ export default {
   "models.learning.proposalDecline": "رفض",
   "models.learning.proposalDeclined": "رُفض المقترح. ستقلّ وتيرة الاقتراحات مستقبلًا.",
   "models.learning.proposalsScan": "البحث عن مقترحات",
-  "models.learning.proposalsScanned": "تم فحص العمل المؤكّد: {count, plural, zero {لا مقترحات جديدة} one {مقترح جديد واحد} two {مقترحان جديدان} few {# مقترحات جديدة} other {# مقترحًا جديدًا}}.",
+  "models.learning.proposalsScanned":
+    "تم فحص العمل المؤكّد: {count, plural, zero {لا مقترحات جديدة} one {مقترح جديد واحد} two {مقترحان جديدان} few {# مقترحات جديدة} other {# مقترحًا جديدًا}}.",
   "models.learning.proposalsTitle": "مقترحات المهارات والتدفقات للدورة السريعة",
   "models.learning.readinessCost": "الإنفاق الحالي: {cost} شهريًا · التوفير المقدّر: {saving} شهريًا",
   "models.learning.readinessKeepFast": "مواصلة استخدام الدورة السريعة",
-  "models.learning.readinessLead": "تستخدم المؤسسات الصغيرة عادةً الدورة السريعة (المهارات والمطالبات والتدفقات) لأشهر قبل أن يصبح تدريب نموذج متخصّص مجديًا.",
+  "models.learning.readinessLead":
+    "تستخدم المؤسسات الصغيرة عادةً الدورة السريعة (المهارات والمطالبات والتدفقات) لأشهر قبل أن يصبح تدريب نموذج متخصّص مجديًا.",
   "models.learning.readinessQuality": "الجودة الحالية {current}٪ ← المتوقعة للنموذج المتخصّص {est}٪",
   "models.learning.readinessReady": "جاهز للتدريب",
-  "models.learning.readinessSamples": "{confirmed, plural, one {عيّنة مؤكّدة} two {عيّنتان مؤكّدتان} few {# عيّنات مؤكّدة} other {# عيّنة مؤكّدة}} · {pairs, plural, one {زوج تفضيلات} two {زوجا تفضيلات} few {# أزواج تفضيلات} other {# زوج تفضيلات}}",
+  "models.learning.readinessSamples":
+    "{confirmed, plural, one {عيّنة مؤكّدة} two {عيّنتان مؤكّدتان} few {# عيّنات مؤكّدة} other {# عيّنة مؤكّدة}} · {pairs, plural, one {زوج تفضيلات} two {زوجا تفضيلات} few {# أزواج تفضيلات} other {# زوج تفضيلات}}",
   "models.learning.readinessTitle": "جاهزية تدريب نموذج متخصّص حسب المهمة",
   "models.learning.recentReleasesTitle": "إصدارات إعدادات الذكاء الاصطناعي الأخيرة",
-  "models.learning.regionalDutiesConfirm": "تأكيد استشارة ممثّلي الموظفين في الاتحاد الأوروبي وإخطار الموظفين وفق قانون APPI الياباني",
-  "models.learning.regionalDutiesLead": "قبل تفعيل جمع المحتوى، أكّد إتمام التشاور مع ممثّلي الموظفين أو مجلس العمال في ولايات الاتحاد الأوروبي المعنية والوفاء بواجبات إخطار الموظفين بموجب قانون APPI الياباني.",
+  "models.learning.regionalDutiesConfirm":
+    "تأكيد استشارة ممثّلي الموظفين في الاتحاد الأوروبي وإخطار الموظفين وفق قانون APPI الياباني",
+  "models.learning.regionalDutiesLead":
+    "قبل تفعيل جمع المحتوى، أكّد إتمام التشاور مع ممثّلي الموظفين أو مجلس العمال في ولايات الاتحاد الأوروبي المعنية والوفاء بواجبات إخطار الموظفين بموجب قانون APPI الياباني.",
   "models.learning.regionalDutiesTitle": "يلزم تأكيد الالتزامات القانونية الإقليمية (الجزء L.6)",
   "models.learning.rejectSample": "رفض",
   "models.learning.releaseApproved": "تمت الموافقة على تصدير الإصدار.",
-  "models.learning.releaseBuilt": "تم إنشاء الإصدار v{version} باستخدام {count, plural, one {عيّنة واحدة منزوعة الهوية} two {عيّنتين منزوعتَي الهوية} few {# عيّنات منزوعة الهوية} other {# عيّنة منزوعة الهوية}}.",
+  "models.learning.releaseBuilt":
+    "تم إنشاء الإصدار v{version} باستخدام {count, plural, one {عيّنة واحدة منزوعة الهوية} two {عيّنتين منزوعتَي الهوية} few {# عيّنات منزوعة الهوية} other {# عيّنة منزوعة الهوية}}.",
   "models.learning.releaseCol": "الإصدار",
   "models.learning.releasesTitle": "الإصدارات",
   "models.learning.reviewQueue": "قائمة انتظار المراجعة البشرية",
@@ -602,7 +683,8 @@ export default {
   "models.learning.selectRelease": "اختيار إصدار",
   "models.learning.selectUse": "اختيار استخدام للذكاء الاصطناعي",
   "models.learning.startExport": "تصدير الحزمة",
-  "models.learning.structureCapture": "جمع البنية فقط (معرّفات الإمكانات وأنواع كائنات الأنطولوجيا والنتائج والأزمنة، دون المحتوى مطلقًا)",
+  "models.learning.structureCapture":
+    "جمع البنية فقط (معرّفات الإمكانات وأنواع كائنات الأنطولوجيا والنتائج والأزمنة، دون المحتوى مطلقًا)",
   "models.learning.structureCaptureShort": "جمع البنية",
   "models.learning.target.download": "تنزيل",
   "models.learning.target.huggingface": "Hugging Face",
@@ -624,10 +706,12 @@ export default {
   "models.mine.contentState": "جمع المحتوى: {state}",
   "models.mine.department": "قسمك: {name}",
   "models.mine.erasedActive": "المحو مفعّل — عملك مستبعد من مجموعات بيانات التعلّم",
-  "models.mine.erasureLead": "اطلب محو سجلاتك التي جُمعت للتعلّم. تُحذف البيانات الأولية فورًا، وتُستبدل الإصدارات التي لم تُصدّر، وتُستبعد بياناتك من مجموعات البيانات المستقبلية.",
+  "models.mine.erasureLead":
+    "اطلب محو سجلاتك التي جُمعت للتعلّم. تُحذف البيانات الأولية فورًا، وتُستبدل الإصدارات التي لم تُصدّر، وتُستبعد بياناتك من مجموعات البيانات المستقبلية.",
   "models.mine.erasureReason": "السبب (اختياري)",
   "models.mine.erasureReasonPlaceholder": "ملاحظة اختيارية لسجل المحو",
-  "models.mine.erasureRequested": "سُجّل المحو. عدد السجلات الأولية المحذوفة: {purged, plural, other {#}}. عدد الإصدارات المتأثرة: {affected, plural, other {#}}.",
+  "models.mine.erasureRequested":
+    "سُجّل المحو. عدد السجلات الأولية المحذوفة: {purged, plural, other {#}}. عدد الإصدارات المتأثرة: {affected, plural, other {#}}.",
   "models.mine.erasureTitle": "محو بيانات التعلّم الخاصة بي",
   "models.mine.feedbackColNote": "ملاحظة",
   "models.mine.feedbackColOutput": "مخرجات الذكاء الاصطناعي",
@@ -636,18 +720,23 @@ export default {
   "models.mine.feedbackDelete": "حذف",
   "models.mine.feedbackDeleted": "حُذفت الملاحظات من كل مجموعات البيانات.",
   "models.mine.feedbackEmpty": "لم ترسل ملاحظات حول مخرجات الذكاء الاصطناعي بعد.",
-  "models.mine.feedbackListLead": "راجع ملاحظاتك المرسلة حول مخرجات الذكاء الاصطناعي أو احذفها. يؤدي حذف أي إدخال إلى إزالته نهائيًا من جميع مجموعات بيانات التعلّم والتقييم.",
+  "models.mine.feedbackListLead":
+    "راجع ملاحظاتك المرسلة حول مخرجات الذكاء الاصطناعي أو احذفها. يؤدي حذف أي إدخال إلى إزالته نهائيًا من جميع مجموعات بيانات التعلّم والتقييم.",
   "models.mine.feedbackListTitle": "ملاحظاتي حول الذكاء الاصطناعي",
-  "models.mine.feedbackPrefsLead": "اختر ما إذا كان بإمكان مؤسستك عرض طلبات ملاحظات من حين لآخر ضمن نهاية مخرجات الذكاء الاصطناعي.",
+  "models.mine.feedbackPrefsLead":
+    "اختر ما إذا كان بإمكان مؤسستك عرض طلبات ملاحظات من حين لآخر ضمن نهاية مخرجات الذكاء الاصطناعي.",
   "models.mine.feedbackPrefsSaved": "حُفظت تفضيلات طلب الملاحظات.",
   "models.mine.feedbackPrefsTitle": "تنبيهات طلب الملاحظات",
-  "models.mine.feedbackRequestsHint": "يؤدي إيقاف طلبات الملاحظات إلى إيقاف التنبيهات الموجّهة. يظل زرا «جيد» و«سيئ» متاحين على مخرجات الذكاء الاصطناعي دون تنبيهات.",
+  "models.mine.feedbackRequestsHint":
+    "يؤدي إيقاف طلبات الملاحظات إلى إيقاف التنبيهات الموجّهة. يظل زرا «جيد» و«سيئ» متاحين على مخرجات الذكاء الاصطناعي دون تنبيهات.",
   "models.mine.feedbackRequestsToggle": "السماح بطلبات الملاحظات الموجّهة",
   "models.mine.flowDisabledNote": "حُفظت مسودة معطّلة في «مسارات العمل». راجعها وفعّلها عندما تصبح جاهزة.",
   "models.mine.flowDraftCreated": "أُنشئت مسودة مسار العمل",
-  "models.mine.lead": "لا يُستخدم عملك أبدًا لتقييمك فرديًا. راجع إعدادات الجمع المطبّقة على قسمك وأدر خيارات رفض الجمع وراجع مقترحات المهارات أو التدفقات الشخصية.",
+  "models.mine.lead":
+    "لا يُستخدم عملك أبدًا لتقييمك فرديًا. راجع إعدادات الجمع المطبّقة على قسمك وأدر خيارات رفض الجمع وراجع مقترحات المهارات أو التدفقات الشخصية.",
   "models.mine.noContentApps": "جمع المحتوى معطّل في كل التطبيقات.",
-  "models.mine.noModelBody": "لم يُضبط نموذج ذكاء اصطناعي لمساحة العمل هذه، لذا فإن جمع بيانات التعلّم والمقترحات وعناصر التحكّم بالملاحظات غير نشطة.",
+  "models.mine.noModelBody":
+    "لم يُضبط نموذج ذكاء اصطناعي لمساحة العمل هذه، لذا فإن جمع بيانات التعلّم والمقترحات وعناصر التحكّم بالملاحظات غير نشطة.",
   "models.mine.noModelTitle": "لم يُضبط أي نموذج ذكاء اصطناعي",
   "models.mine.noProposals": "لا توجد مقترحات مهارات أو تدفقات شخصية تنتظرك.",
   "models.mine.openFlowEditor": "فتح في محرّر مسارات العمل",
@@ -670,7 +759,8 @@ export default {
   "models.models.can": "الإمكانات",
   "models.models.connection": "الاتصال",
   "models.models.corrected": "ضبطه مشرف",
-  "models.models.editLead": "صحّح إمكانات النموذج إن أخطأ الدليل وحدّد سعره لتقدير تكلفة الاستخدام. يحتفظ اختبار الاتصال بإعداداتك.",
+  "models.models.editLead":
+    "صحّح إمكانات النموذج إن أخطأ الدليل وحدّد سعره لتقدير تكلفة الاستخدام. يحتفظ اختبار الاتصال بإعداداتك.",
   "models.models.editName": "تعديل {name}",
   "models.models.editTitle": "تعديل {name}",
   "models.models.lead": "النماذج التي توفّرها اتصالاتك وإمكانات كل منها. عطّل نموذجًا لمنع استخدامه لأي غرض.",
@@ -687,14 +777,17 @@ export default {
   "models.network.default": "الإعداد التلقائي للخادم",
   "models.network.direct": "اتصال مباشر",
   "models.network.envHint": "يستخدم HTTPS_PROXY أو HTTP_PROXY على الخادم. يتصل مباشرةً بالوجهات المدرجة في NO_PROXY.",
-  "models.network.help": "يؤثر فقط في هذا الاتصال بمقدّم الخدمة على خادم OWS. احفظ ثم اختبر لمقارنة أوقات جلب قائمة النماذج.",
+  "models.network.help":
+    "يؤثر فقط في هذا الاتصال بمقدّم الخدمة على خادم OWS. احفظ ثم اختبر لمقارنة أوقات جلب قائمة النماذج.",
   "models.network.label": "إعدادات الخادم الوكيل",
-  "models.network.macHint": "يستخدم وكيل HTTPS المحلي على جهاز Mac الذي يشغّل OWS. تسري تغييرات المنفذ على الطلبات الجديدة. إذا توقّف الوكيل، تفشل الطلبات.",
+  "models.network.macHint":
+    "يستخدم وكيل HTTPS المحلي على جهاز Mac الذي يشغّل OWS. تسري تغييرات المنفذ على الطلبات الجديدة. إذا توقّف الوكيل، تفشل الطلبات.",
   "models.network.macos": "استخدام وكيل macOS المحلي",
   "models.network.missing": "المسار غير متاح · اختر مسارًا آخر",
   "models.network.named": "اختيار وكيل محفوظ",
   "models.network.namedHint": "يحتفظ الخادم بعنوان الوكيل وبيانات اعتماده. احفظ ثم اختبر هذا الاتصال.",
-  "models.network.none": "فعّل وكيل HTTPS محليًا على جهاز Mac الذي يشغّل OWS وأعد فتح مربع الحوار، أو اضبط HTTPS_PROXY على الخادم.",
+  "models.network.none":
+    "فعّل وكيل HTTPS محليًا على جهاز Mac الذي يشغّل OWS وأعد فتح مربع الحوار، أو اضبط HTTPS_PROXY على الخادم.",
   "models.network.private": "اختر اتصال HTTPS عامًا لاستخدام وكيل. اختر «اتصال مباشر» لتجاوز وكيل الخادم.",
   "models.network.profile": "الوكيل · {name}",
   "models.network.profileName": "وكيل محفوظ",
@@ -713,7 +806,8 @@ export default {
   "models.outcome.rate_limited": "معدّل محدود",
   "models.outcome.timeout": "انتهت المهلة",
   "models.outcome.waited": "طال الانتظار",
-  "models.policies.agentLimits": "يتوقف كل بند للوكيل عند بلوغ حدّه. حدّد سعر النموذج لاستخدام بند له سقف. يخضع العمل المستقل أيضًا للحدّ اليومي للاستدعاءات.",
+  "models.policies.agentLimits":
+    "يتوقف كل بند للوكيل عند بلوغ حدّه. حدّد سعر النموذج لاستخدام بند له سقف. يخضع العمل المستقل أيضًا للحدّ اليومي للاستدعاءات.",
   "models.policies.allow": "السماح بـ {name} من {connection}",
   "models.policies.allowance.docStyleImitation": "محاكاة تنسيق المستند أو أسلوب الكتابة (شهريًا)",
   "models.policies.allowance.driveOrganize": "تنظيم ملفات Drive باستخدام نموذج (شهريًا)",
@@ -723,33 +817,40 @@ export default {
   "models.policies.allowance.sheetCanvas": "إنشاء لوحة جدول بيانات (شهريًا)",
   "models.policies.allowance.sheetGeneration": "إنشاء جداول البيانات ومراجعتها (شهريًا)",
   "models.policies.allowances": "حصص الذكاء الاصطناعي",
-  "models.policies.allowancesLead": "حدود فردية لميزات إنشاء المحتوى، تُضبط افتراضيًا على حصص Google Workspace Business Plus. تُصفّر العدّادات في بداية كل شهر أو يوم بتوقيت UTC. اضبطها على 0 للإيقاف المؤقت.",
+  "models.policies.allowancesLead":
+    "حدود فردية لميزات إنشاء المحتوى، تُضبط افتراضيًا على حصص Google Workspace Business Plus. تُصفّر العدّادات في بداية كل شهر أو يوم بتوقيت UTC. اضبطها على 0 للإيقاف المؤقت.",
   "models.policies.allowed": "مسموح",
   "models.policies.budget": "الميزانيات",
-  "models.policies.budgetLead": "تُحسب الميزانيات بالشهر التقويمي بتوقيت UTC. عند بلوغ ميزانية المؤسسة أو الحصة الشخصية الإجمالية يتوقف العمل في الخلفية مؤقتًا. يتحكّم الإعداد أعلاه في العمل التفاعلي عندئذ.",
+  "models.policies.budgetLead":
+    "تُحسب الميزانيات بالشهر التقويمي بتوقيت UTC. عند بلوغ ميزانية المؤسسة أو الحصة الشخصية الإجمالية يتوقف العمل في الخلفية مؤقتًا. يتحكّم الإعداد أعلاه في العمل التفاعلي عندئذ.",
   "models.policies.byMeter": "هذا الشهر حسب جهة تحمّل التكلفة",
   "models.policies.conversationLimit": "المحادثات لكل شخص شهريًا (دولار أمريكي)",
   "models.policies.data": "وجهات البيانات المسموح بها",
   "models.policies.dataKinds": "الاحتفاظ على خوادم الشركة",
-  "models.policies.dataLead": "لا تُرسل أنواع البيانات المحدّدة إلا إلى اتصالات معلّمة بأنها خاصة على أجهزة الشركة. لا يتحوّل الاستدعاء إلى مزوّد خارجي أبدًا، بل ينتظر أو يفشل مع توضيح السبب.",
+  "models.policies.dataLead":
+    "لا تُرسل أنواع البيانات المحدّدة إلا إلى اتصالات معلّمة بأنها خاصة على أجهزة الشركة. لا يتحوّل الاستدعاء إلى مزوّد خارجي أبدًا، بل ينتظر أو يفشل مع توضيح السبب.",
   "models.policies.diagnosis": "لا تُحفظ المطالبات والإجابات في أي مكان. الحفظ المؤقت للتشخيص غير متاح بعد.",
   "models.policies.interactive": "المهام التي ينتظرها المستخدمون عند نفاد الميزانية",
   "models.policies.interactive.refuse": "رفض",
   "models.policies.interactive.warn": "التنبيه والمتابعة",
-  "models.policies.lead": "تحدّد مؤسستك نماذج الذكاء الاصطناعي المسموح بها وإمكانية الاختيار الشخصي والبيانات التي تبقى على خوادمها وحدّ الإنفاق الشهري. تجد كل إعداد ومصدره في وحدة تحكم المشرف › التطبيقات › النماذج.",
+  "models.policies.lead":
+    "تحدّد مؤسستك نماذج الذكاء الاصطناعي المسموح بها وإمكانية الاختيار الشخصي والبيانات التي تبقى على خوادمها وحدّ الإنفاق الشهري. تجد كل إعداد ومصدره في وحدة تحكم المشرف › التطبيقات › النماذج.",
   "models.policies.limit": "الميزانية الشهرية (دولار أمريكي)",
   "models.policies.limitModels": "السماح بالنماذج المفعّلة أدناه فقط",
   "models.policies.locked": "محدّد في النشر: {reason}",
   "models.policies.meetingLimit": "الميزانية لكل اجتماع (دولار أمريكي)",
   "models.policies.models": "النماذج المسموح بها",
-  "models.policies.modelsLead": "تقتصر الاستخدامات والبدائل والاختيارات الشخصية على النماذج المسموح بها هنا. إذا استُبعدت كل نماذج استخدام ما، يتوقف إتاحته ويظهر السبب.",
+  "models.policies.modelsLead":
+    "تقتصر الاستخدامات والبدائل والاختيارات الشخصية على النماذج المسموح بها هنا. إذا استُبعدت كل نماذج استخدام ما، يتوقف إتاحته ويظهر السبب.",
   "models.policies.no": "غير مسموح",
   "models.policies.none": "بلا",
   "models.policies.ownWorkLimit": "العمل المستقل لكل شخص شهريًا (دولار أمريكي)",
   "models.policies.personal": "السماح بالاختيار الشخصي للنموذج",
-  "models.policies.personalLead": "لـ Copilot والمساعدة في الكتابة من بين النماذج المسموح بها. إذا لم يعد الاختيار مسموحًا، يُستخدم نموذج المؤسسة ويُخطَر الشخص.",
+  "models.policies.personalLead":
+    "لـ Copilot والمساعدة في الكتابة من بين النماذج المسموح بها. إذا لم يعد الاختيار مسموحًا، يُستخدم نموذج المؤسسة ويُخطَر الشخص.",
   "models.policies.quota": "الحصة الشهرية لكل شخص (دولار أمريكي)",
-  "models.policies.regions": "تحدّد سياسة موقع البيانات للمؤسسة (وحدة تحكم المشرف › الحساب › مناطق البيانات) المناطق المسموح بمعالجة البيانات وإرسالها فيها. يُفحَص كل استدعاء لنموذج وفقًا لها.",
+  "models.policies.regions":
+    "تحدّد سياسة موقع البيانات للمؤسسة (وحدة تحكم المشرف › الحساب › مناطق البيانات) المناطق المسموح بمعالجة البيانات وإرسالها فيها. يُفحَص كل استدعاء لنموذج وفقًا لها.",
   "models.policies.replayLimit": "ميزانية إعادة التشغيل المعزولة شهريًا (USD)",
   "models.policies.spaceLimit": "الميزانية الشهرية لكل مساحة (دولار أمريكي)",
   "models.policies.spent": "الإنفاق المقدّر في {month} هو {spent} من {limit} وفقًا لأسعار النماذج.",
@@ -761,7 +862,8 @@ export default {
   "models.policies.yes": "مسموح",
   "models.preset.anthropic.description": "نماذج Claude من Anthropic.",
   "models.preset.anthropic.name": "Anthropic",
-  "models.preset.deepl.description": "ترجمة آلية عبر DeepL API. يستخدم حساب Free العنوان https://api-free.deepl.com/v2.",
+  "models.preset.deepl.description":
+    "ترجمة آلية عبر DeepL API. يستخدم حساب Free العنوان https://api-free.deepl.com/v2.",
   "models.preset.deepl.name": "DeepL",
   "models.preset.deepseek.description": "نماذج المحادثة والاستدلال من DeepSeek.",
   "models.preset.deepseek.name": "DeepSeek",
@@ -769,7 +871,8 @@ export default {
   "models.preset.google.name": "Google Gemini",
   "models.preset.grok.description": "نماذج Grok من xAI.",
   "models.preset.grok.name": "xAI · Grok",
-  "models.preset.openai-compatible.description": "أي خدمة أو خادم نماذج خاص بك يوفر واجهة API متوافقة مع OpenAI، مثل vLLM وSGLang وOllama وXinference.",
+  "models.preset.openai-compatible.description":
+    "أي خدمة أو خادم نماذج خاص بك يوفر واجهة API متوافقة مع OpenAI، مثل vLLM وSGLang وOllama وXinference.",
   "models.preset.openai-compatible.name": "خادم متوافق مع OpenAI",
   "models.preset.openai.description": "نماذج GPT والتضمينات وخدمات الصوت من OpenAI.",
   "models.preset.openai.name": "OpenAI",
@@ -777,12 +880,14 @@ export default {
   "models.preset.openrouter.name": "OpenRouter",
   "models.preset.qwen.description": "نماذج Qwen عبر واجهة API المتوافقة من Alibaba Cloud Model Studio.",
   "models.preset.qwen.name": "Alibaba Qwen (Bailian)",
-  "models.preset.self-hosted.description": "خادم نماذج تديره مؤسستك (vLLM أو SGLang أو Ollama أو Xinference أو خدمة services/llm المحلية في Open Workspace). تسمح سياسات الخوادم الخاصة فقط بإرسال البيانات إليه.",
+  "models.preset.self-hosted.description":
+    "خادم نماذج تديره مؤسستك (vLLM أو SGLang أو Ollama أو Xinference أو خدمة services/llm المحلية في Open Workspace). تسمح سياسات الخوادم الخاصة فقط بإرسال البيانات إليه.",
   "models.preset.self-hosted.name": "خادم نماذج مستضاف ذاتيًا",
   "models.processes.aiBadge": "مهمة ذكاء اصطناعي",
   "models.processes.aiopsOutsideErrors": "أخطاء خارجية (AIOps): {count}",
   "models.processes.aiParticipation": "مهام الذكاء الاصطناعي في هذه العملية",
-  "models.processes.aiTaskSummary": "{calls, plural, zero {لا استدعاءات} one {استدعاء واحد} two {استدعاءان} few {# استدعاءات} many {# استدعاءً} other {# استدعاء}} · الإجمالي {cost} · الجودة {quality}٪",
+  "models.processes.aiTaskSummary":
+    "{calls, plural, zero {لا استدعاءات} one {استدعاء واحد} two {استدعاءان} few {# استدعاءات} many {# استدعاءً} other {# استدعاء}} · الإجمالي {cost} · الجودة {quality}٪",
   "models.processes.casesPerPersonWeek": "الحالات لكل شخص أسبوعيًا",
   "models.processes.catalogTitle": "كتالوج العمليات",
   "models.processes.costPerCase": "التكلفة لكل حالة",
@@ -793,7 +898,8 @@ export default {
   "models.processes.firstPassYield": "معدّل النجاح من المحاولة الأولى",
   "models.processes.hideTraces": "إخفاء الآثار",
   "models.processes.inspect": "فحص الخريطة والمقاييس",
-  "models.processes.lead": "راقب عمليات الأعمال عبر التطبيقات ومقاييس النتائج وأهداف SLO وخرائط العمليات التي تُظهر الاختناقات ومشاركة مهام الذكاء الاصطناعي.",
+  "models.processes.lead":
+    "راقب عمليات الأعمال عبر التطبيقات ومقاييس النتائج وأهداف SLO وخرائط العمليات التي تُظهر الاختناقات ومشاركة مهام الذكاء الاصطناعي.",
   "models.processes.llmopsErrorRate": "معدل أخطاء الذكاء الاصطناعي (LLMOps): {percent}٪ ({count})",
   "models.processes.mapTitle": "خريطة العملية",
   "models.processes.metricsTitle": "مقاييس النتائج",
@@ -825,8 +931,10 @@ export default {
   "models.processes.standards.colSummary": "الملخص",
   "models.processes.standards.downloadFile": "تنزيل الملف",
   "models.processes.standards.exportButton": "تصدير لأدوات تحليل العمليات",
-  "models.processes.standards.exportCounts": "الأحداث: {events, plural, other {#}} · الكائنات: {objects, plural, other {#}} · الحالات: {cases, plural, other {#}} · القرارات: {decisions, plural, other {#}} · الأدلة: {evidence, plural, other {#}}",
-  "models.processes.standards.exportHint": "نزّل أنشطة مساحة العمل وقراراتها وأدلتها لأدوات تحليل العمليات الخارجية أو صدّر مخططًا جزئيًا للعملية. تُخفى الهوية في المعرّفات الشخصية تلقائيًا.",
+  "models.processes.standards.exportCounts":
+    "الأحداث: {events, plural, other {#}} · الكائنات: {objects, plural, other {#}} · الحالات: {cases, plural, other {#}} · القرارات: {decisions, plural, other {#}} · الأدلة: {evidence, plural, other {#}}",
+  "models.processes.standards.exportHint":
+    "نزّل أنشطة مساحة العمل وقراراتها وأدلتها لأدوات تحليل العمليات الخارجية أو صدّر مخططًا جزئيًا للعملية. تُخفى الهوية في المعرّفات الشخصية تلقائيًا.",
   "models.processes.standards.exportReady": "التصدير جاهز: {fileName} ({bytes, plural, other {# بايت}})",
   "models.processes.standards.exportScopeAll": "كل أنشطة مساحة العمل",
   "models.processes.standards.exportScopeLabel": "ما يجب تضمينه",
@@ -843,16 +951,20 @@ export default {
   "models.processes.standards.format.xes": "سجل الأحداث حسب الحالة (XES)",
   "models.processes.standards.formatLabel": "تنسيق الملف (متقدم)",
   "models.processes.standards.importButton": "استيراد سجل العملية أو مخططها",
-  "models.processes.standards.importDone": "تم استيراد «{process}» (الحالات: {cases, plural, other {#}}، الأحداث: {events, plural, other {#}}، الكائنات: {objects, plural, other {#}}).",
-  "models.processes.standards.importHint": "استورد سجل نشاط أو مخطط عملية من أداة أخرى لإضافة عملية إلى الدليل أو تحديثها.",
+  "models.processes.standards.importDone":
+    "تم استيراد «{process}» (الحالات: {cases, plural, other {#}}، الأحداث: {events, plural, other {#}}، الكائنات: {objects, plural, other {#}}).",
+  "models.processes.standards.importHint":
+    "استورد سجل نشاط أو مخطط عملية من أداة أخرى لإضافة عملية إلى الدليل أو تحديثها.",
   "models.processes.standards.importTitle": "استيراد سجل العملية أو مخططها",
-  "models.processes.standards.partialNotice": "تصدير جزئي للمخطط. يظل Open Workflow هو التنسيق القابل للتنفيذ. التفاصيل المحذوفة:",
+  "models.processes.standards.partialNotice":
+    "تصدير جزئي للمخطط. يظل Open Workflow هو التنسيق القابل للتنفيذ. التفاصيل المحذوفة:",
   "models.processes.standards.payloadLabel": "أو الصق محتوى الملف (JSON أو XML أو SQLite بترميز Base64)",
   "models.processes.standards.processNameLabel": "اسم العملية (اختياري)",
   "models.processes.standards.recentImports": "عمليات الاستيراد الأخيرة",
   "models.processes.standards.sourceNameLabel": "اسم الملف المصدر",
   "models.processes.standards.warningsTitle": "إشعارات الاستيراد",
-  "models.processes.stepsCount": "{count, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} other {# خطوة}}",
+  "models.processes.stepsCount":
+    "{count, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} other {# خطوة}}",
   "models.processes.title": "العمليات",
   "models.processes.traceCost": "التكلفة",
   "models.processes.traceDetailTitle": "تفاصيل التتبّع",
@@ -860,7 +972,8 @@ export default {
   "models.processes.traceIoWithheld": "لا تُعرض ملخصات المدخلات والمخرجات المنقّحة لأن جمع المحتوى معطّل لهذا القسم.",
   "models.processes.traceLatency": "زمن الاستجابة",
   "models.processes.traceLatencyValue": "{ms} مللي ثانية",
-  "models.processes.traceMeta": "النموذج {model} · رموز الإدخال / الإخراج: {tokensIn, number} / {tokensOut, number} · {latency, number} مللي ثانية · {cost}",
+  "models.processes.traceMeta":
+    "النموذج {model} · رموز الإدخال / الإخراج: {tokensIn, number} / {tokensOut, number} · {latency, number} مللي ثانية · {cost}",
   "models.processes.traceModel": "النموذج",
   "models.processes.traceOutput": "ملخص منقّح للمخرجات",
   "models.processes.tracePrompt": "ملخص منقّح للموجّه",
@@ -894,7 +1007,8 @@ export default {
   "models.releases.assetSensitivity": "معرّف تصنيف الحساسية",
   "models.releases.assetsTitle": "أصول النماذج المتخصّصة المدرّبة",
   "models.releases.baseline": "الإصدار الأساسي",
-  "models.releases.budgetPreview": "ميزانية إعادة التشغيل المقدّرة: {cost} مقابل {total, plural, one {حالة واحدة} two {حالتين} few {# حالات} other {# حالة}} (مجمّعة: {captured, number}، محاكاة: {simulated, number}). دون آثار فعلية.",
+  "models.releases.budgetPreview":
+    "ميزانية إعادة التشغيل المقدّرة: {cost} مقابل {total, plural, one {حالة واحدة} two {حالتين} few {# حالات} other {# حالة}} (مجمّعة: {captured, number}، محاكاة: {simulated, number}). دون آثار فعلية.",
   "models.releases.candidate": "الإصدار المرشّح",
   "models.releases.checkGuardrails": "فحص الضوابط",
   "models.releases.compare": "مقارنة",
@@ -904,13 +1018,16 @@ export default {
   "models.releases.evaluateAb": "فحص الدلالة الإحصائية لاختبار A/B",
   "models.releases.failingCases": "حالات فشل إعادة التشغيل",
   "models.releases.feedbackDefaultAsker": "فريق إصدارات الذكاء الاصطناعي",
-  "models.releases.feedbackOfferLead": "بدأ نشر {release}. اجمع ملاحظات موجزة من الأقسام المشمولة بالنشر أثناء مراقبة الضوابط.",
+  "models.releases.feedbackOfferLead":
+    "بدأ نشر {release}. اجمع ملاحظات موجزة من الأقسام المشمولة بالنشر أثناء مراقبة الضوابط.",
   "models.releases.feedbackOfferTitle": "جمع ملاحظات عن النشر",
   "models.releases.feedbackRequestStarted": "بدأ طلب ملاحظات موجّه إلى الأقسام المشمولة بالنشر.",
-  "models.releases.guardrailsBreached": "انتهاك للضوابط: تم التراجع تلقائيًا عن {count, plural, one {عملية نشر واحدة} two {عمليتَي نشر} few {# عمليات نشر} other {# عملية نشر}} وإرسال تنبيه P0.",
+  "models.releases.guardrailsBreached":
+    "انتهاك للضوابط: تم التراجع تلقائيًا عن {count, plural, one {عملية نشر واحدة} two {عمليتَي نشر} few {# عمليات نشر} other {# عملية نشر}} وإرسال تنبيه P0.",
   "models.releases.guardrailsOk": "كل ضوابط عمليات النشر النشطة سليمة.",
   "models.releases.keepCurrent": "الاحتفاظ بالنموذج الحالي",
-  "models.releases.lead": "أنشئ إصدارات لكل إعدادات الذكاء الاصطناعي للمؤسسة (أدوار النماذج والبدائل والمهارات والمطالبات والسياسات)، وأعِد تشغيل كل تغيير في بيئة معزولة، وانشره حسب القسم بضوابط أو اختبارات A/B وتراجع بخطوة واحدة.",
+  "models.releases.lead":
+    "أنشئ إصدارات لكل إعدادات الذكاء الاصطناعي للمؤسسة (أدوار النماذج والبدائل والمهارات والمطالبات والسياسات)، وأعِد تشغيل كل تغيير في بيئة معزولة، وانشره حسب القسم بضوابط أو اختبارات A/B وتراجع بخطوة واحدة.",
   "models.releases.listTitle": "إصدارات إعدادات الذكاء الاصطناعي",
   "models.releases.maxAttentionP0": "أقصى عدد تنبيهات P0 لكل شخص يوميًا",
   "models.releases.maxBadFeedbackPlaceholder": "مثال: 25",
@@ -944,11 +1061,16 @@ export default {
   "models.releases.proposed": "تم اقتراح الإصدار v{version}.",
   "models.releases.proposeTitle": "اقتراح إصدار جديد",
   "models.releases.registerAsset": "تسجيل الأصل المدرّب",
-  "models.releases.replayBudgetCapNote": "ميزانية إعادة التشغيل الشهرية: استُخدم {spent} من {limit} (المتبقي {remaining}).",
-  "models.releases.replayFailed": "لم تجتز إعادة التشغيل المعزولة الفحص ({failed, plural, one {تراجعت حالة واحدة} two {تراجعت حالتان} few {تراجعت # حالات} other {تراجعت # حالة}}). مُنعت الترقية.",
-  "models.releases.replayFailedSummary": "{acc}٪ (فشل، {count, plural, one {حالة واحدة} two {حالتان} few {# حالات} other {# حالة}})",
-  "models.releases.replayPassed": "نجحت إعادة التشغيل المعزولة (الدقّة {acc}٪، {intercepted, plural, one {محاكاة أثر جانبي واحد} two {محاكاة أثرين جانبيين} few {محاكاة # آثار جانبية} other {محاكاة # أثر جانبي}}، دون تنفيذ أي منها).",
-  "models.releases.replayPassedSummary": "{acc}٪ (نجاح، {count, plural, one {حالة واحدة} two {حالتان} few {# حالات} other {# حالة}})",
+  "models.releases.replayBudgetCapNote":
+    "ميزانية إعادة التشغيل الشهرية: استُخدم {spent} من {limit} (المتبقي {remaining}).",
+  "models.releases.replayFailed":
+    "لم تجتز إعادة التشغيل المعزولة الفحص ({failed, plural, one {تراجعت حالة واحدة} two {تراجعت حالتان} few {تراجعت # حالات} other {تراجعت # حالة}}). مُنعت الترقية.",
+  "models.releases.replayFailedSummary":
+    "{acc}٪ (فشل، {count, plural, one {حالة واحدة} two {حالتان} few {# حالات} other {# حالة}})",
+  "models.releases.replayPassed":
+    "نجحت إعادة التشغيل المعزولة (الدقّة {acc}٪، {intercepted, plural, one {محاكاة أثر جانبي واحد} two {محاكاة أثرين جانبيين} few {محاكاة # آثار جانبية} other {محاكاة # أثر جانبي}}، دون تنفيذ أي منها).",
+  "models.releases.replayPassedSummary":
+    "{acc}٪ (نجاح، {count, plural, one {حالة واحدة} two {حالتان} few {# حالات} other {# حالة}})",
   "models.releases.replayScore": "آخر إعادة تشغيل",
   "models.releases.replayShortFail": "{acc}٪ (فشل)",
   "models.releases.replayShortPass": "{acc}٪ (نجاح)",
@@ -959,7 +1081,8 @@ export default {
   "models.releases.rolloutTitle": "النشر حسب القسم وتجربة A/B",
   "models.releases.runReplay": "إعادة التشغيل في بيئة معزولة",
   "models.releases.selectRelease": "اختيار إصدار اجتاز إعادة التشغيل",
-  "models.releases.smallOrgProcessNote": "في المؤسسات الصغيرة قد تتأخّر مقاييس العمليات المباشرة وتتذبذب. استخدم إعادة التشغيل المعزولة والنشر حسب القسم بضوابط قبل إجراء اختبارات A/B الإحصائية.",
+  "models.releases.smallOrgProcessNote":
+    "في المؤسسات الصغيرة قد تتأخّر مقاييس العمليات المباشرة وتتذبذب. استخدم إعادة التشغيل المعزولة والنشر حسب القسم بضوابط قبل إجراء اختبارات A/B الإحصائية.",
   "models.releases.startFeedbackRequest": "طلب ملاحظات من الأقسام المشمولة بالنشر",
   "models.releases.startRollout": "بدء النشر",
   "models.releases.status": "الحالة",
@@ -968,8 +1091,10 @@ export default {
   "models.roles.change": "تغيير",
   "models.roles.changeName": "تغيير {role}",
   "models.roles.chat": "النموذج الرئيسي",
-  "models.roles.chat.about": "نموذج السكرتير لـ Copilot والعمل المستقل والمساعدة في الكتابة والمحاضر والتدفقات والإجابات المستندة إلى المعرفة",
-  "models.roles.editLead": "يؤدّي تغيير الدور إلى تحديث كل الميزات المفعّلة التي تتبعه دفعة واحدة. تحتفظ البدائل المحدّدة صراحةً بنماذجها.",
+  "models.roles.chat.about":
+    "نموذج السكرتير لـ Copilot والعمل المستقل والمساعدة في الكتابة والمحاضر والتدفقات والإجابات المستندة إلى المعرفة",
+  "models.roles.editLead":
+    "يؤدّي تغيير الدور إلى تحديث كل الميزات المفعّلة التي تتبعه دفعة واحدة. تحتفظ البدائل المحدّدة صراحةً بنماذجها.",
   "models.roles.editTitle": "تغيير {role}",
   "models.roles.embedding": "التضمينات المتجهية",
   "models.roles.embedding.about": "يحوّل النص إلى متجهات للبحث في المعرفة",
@@ -977,31 +1102,38 @@ export default {
   "models.roles.fast": "النموذج السريع",
   "models.roles.fast.about": "نموذج سريع وأقل تكلفة للفرز وتحديد أدوار الحديث وتنقيح الكلام",
   "models.roles.following": "التوارث والبدائل",
-  "models.roles.followingCount": "{count, plural, zero {لا ميزات} one {ميزة واحدة} two {ميزتان} few {# ميزات} other {# ميزة}}",
+  "models.roles.followingCount":
+    "{count, plural, zero {لا ميزات} one {ميزة واحدة} two {ميزتان} few {# ميزات} other {# ميزة}}",
   "models.roles.fromDefault": "من إعدادات النشر التلقائية",
   "models.roles.goConnections": "الانتقال إلى الاتصالات",
   "models.roles.handlesImagesIn": "يعالج أيضًا الصور المُدخلة",
   "models.roles.image": "الصور الناتجة",
   "models.roles.image.about": "يولّد الصور والرسوم التوضيحية",
-  "models.roles.impactAffected": "{count, plural, one {ستنتقل ميزة مفعّلة واحدة فورًا إلى هذا النموذج: {names}} two {ستنتقل ميزتان مفعّلتان فورًا إلى هذا النموذج: {names}} few {ستنتقل # ميزات مفعّلة فورًا إلى هذا النموذج: {names}} other {ستنتقل # ميزة مفعّلة فورًا إلى هذا النموذج: {names}}}",
+  "models.roles.impactAffected":
+    "{count, plural, one {ستنتقل ميزة مفعّلة واحدة فورًا إلى هذا النموذج: {names}} two {ستنتقل ميزتان مفعّلتان فورًا إلى هذا النموذج: {names}} few {ستنتقل # ميزات مفعّلة فورًا إلى هذا النموذج: {names}} other {ستنتقل # ميزة مفعّلة فورًا إلى هذا النموذج: {names}}}",
   "models.roles.impactCost": "التكلفة المقدّرة خلال 30 يومًا: {current} ← {projected} ({delta})",
   "models.roles.impactLoading": "جارٍ حساب التأثير…",
   "models.roles.impactNone": "لا تتبع أي ميزة مفعّلة هذا الدور حاليًا. لا يفعّل حفظ الدور أي ميزة.",
   "models.roles.impactNoPrice": "الإنفاق الحالي خلال 30 يومًا: {current}. حدّد الأسعار في «النماذج» لتقدير تغيّر التكلفة.",
-  "models.roles.impactOverrides": "{count, plural, one {يحتفظ بديل واحد محدّد صراحةً بنموذجه.} two {يحتفظ بديلان محدّدان صراحةً بنموذجيهما.} few {تحتفظ # بدائل محدّدة صراحةً بنماذجها.} other {يحتفظ # بديلًا محدّدًا صراحةً بنماذجها.}}",
+  "models.roles.impactOverrides":
+    "{count, plural, one {يحتفظ بديل واحد محدّد صراحةً بنموذجه.} two {يحتفظ بديلان محدّدان صراحةً بنموذجيهما.} few {تحتفظ # بدائل محدّدة صراحةً بنماذجها.} other {يحتفظ # بديلًا محدّدًا صراحةً بنماذجها.}}",
   "models.roles.impactTitle": "ملخص التأثير",
-  "models.roles.lead": "اختر نموذجًا لكل دور. تتبع كل ميزة ذكاء اصطناعي دورها ما لم تحدّد بديلًا. لا يؤدّي ضبط الدور إلى تفعيل أي ميزة.",
+  "models.roles.lead":
+    "اختر نموذجًا لكل دور. تتبع كل ميزة ذكاء اصطناعي دورها ما لم تحدّد بديلًا. لا يؤدّي ضبط الدور إلى تفعيل أي ميزة.",
   "models.roles.model": "النموذج",
   "models.roles.noConnections": "لم يُربط أي مزوّد نماذج بعد. أضف اتصالًا قبل تعيين النماذج للأدوار.",
   "models.roles.noFallback": "بلا",
   "models.roles.overrideBy": "تم الضبط بواسطة {who}",
   "models.roles.overrideNoReason": "لم يُذكر سبب",
-  "models.roles.overridesCount": "{count, plural, zero {لا بدائل} one {بديل واحد} two {بديلان} few {# بدائل} other {# بديلًا}}",
+  "models.roles.overridesCount":
+    "{count, plural, zero {لا بدائل} one {بديل واحد} two {بديلان} few {# بدائل} other {# بديلًا}}",
   "models.roles.overridesOf": "عرض بدائل {role}",
   "models.roles.reasoningEffortBadge": "الاستدلال: {effort}",
   "models.roles.replayFirst": "إعادة التشغيل أولًا",
-  "models.roles.replayFirstFailed": "لم يجتز الإصدار المرشّح v{version} إعادة التشغيل المعزولة ({failed, plural, one {تراجعت حالة واحدة} two {تراجعت حالتان} few {تراجعت # حالات} other {تراجعت # حالة}}). افحص حالات الفشل أدناه قبل الترقية.",
-  "models.roles.replayFirstPassed": "اجتاز الإصدار المرشّح v{version} إعادة التشغيل المعزولة (الدقّة {acc}٪، {intercepted, plural, one {محاكاة أثر جانبي واحد} two {محاكاة أثرين جانبيين} few {محاكاة # آثار جانبية} other {محاكاة # أثر جانبي}}). راجعه ثم انشره أو رقّه أدناه.",
+  "models.roles.replayFirstFailed":
+    "لم يجتز الإصدار المرشّح v{version} إعادة التشغيل المعزولة ({failed, plural, one {تراجعت حالة واحدة} two {تراجعت حالتان} few {تراجعت # حالات} other {تراجعت # حالة}}). افحص حالات الفشل أدناه قبل الترقية.",
+  "models.roles.replayFirstPassed":
+    "اجتاز الإصدار المرشّح v{version} إعادة التشغيل المعزولة (الدقّة {acc}٪، {intercepted, plural, one {محاكاة أثر جانبي واحد} two {محاكاة أثرين جانبيين} few {محاكاة # آثار جانبية} other {محاكاة # أثر جانبي}}). راجعه ثم انشره أو رقّه أدناه.",
   "models.roles.replaying": "جارٍ إعادة التشغيل…",
   "models.roles.replayReleaseDescription": "إصدار مرشّح يغيّر {role} إلى {model}",
   "models.roles.replayReleaseName": "تحديث {role}",
@@ -1033,7 +1165,8 @@ export default {
   "models.setup.boundaries.currentEffect": "الساري حاليًا: {value}",
   "models.setup.boundaries.inherit": "استخدام الإعداد التلقائي لمساحة العمل",
   "models.setup.boundaries.locked": "مقفَل بموجب سياسة النشر: {reason}",
-  "models.setup.boundaries.note": "يتولى الوكلاء التحضير والتوصية. تبقى الإجراءات المستقلة افتراضيًا كتغييرات معلّقة بانتظار المراجعة.",
+  "models.setup.boundaries.note":
+    "يتولى الوكلاء التحضير والتوصية. تبقى الإجراءات المستقلة افتراضيًا كتغييرات معلّقة بانتظار المراجعة.",
   "models.setup.boundaries.personalSkills.false": "مهارات المؤسسة فقط — المهارات الشخصية معطّلة",
   "models.setup.boundaries.personalSkills.label": "المهارات الشخصية التي ينشئها الأعضاء",
   "models.setup.boundaries.personalSkills.true": "مسموح — يمكن للأعضاء إنشاء مهارات شخصية واستخدامها",
@@ -1045,9 +1178,11 @@ export default {
   "models.setup.confirm": "تفعيل الميزات المحدّدة",
   "models.setup.confirmMain": "تأكيد النموذج الرئيسي",
   "models.setup.connect": "اتصال",
-  "models.setup.connection.description": "هل لديك مفتاح مقدّم خدمة أو نموذج محلي؟ اتصل به أدناه. لن نحفظ الاتصال إلا بعد أن يستجيب نموذج.",
+  "models.setup.connection.description":
+    "هل لديك مفتاح مقدّم خدمة أو نموذج محلي؟ اتصل به أدناه. لن نحفظ الاتصال إلا بعد أن يستجيب نموذج.",
   "models.setup.connection.meanwhile": "لا يمكن للوكلاء الرد ولا يمكن تفعيل أي ميزة من ميزات الذكاء الاصطناعي.",
-  "models.setup.connection.optionalNote": "يمكنك استخدام مساحة العمل واستكشاف أمثلة القطاعات دون ذكاء اصطناعي. لإضافة مساعد لاحقًا، انتقل إلى وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
+  "models.setup.connection.optionalNote":
+    "يمكنك استخدام مساحة العمل واستكشاف أمثلة القطاعات دون ذكاء اصطناعي. لإضافة مساعد لاحقًا، انتقل إلى وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
   "models.setup.connection.skip": "تخطّي إعداد الذكاء الاصطناعي الآن",
   "models.setup.connection.title": "نموذج يعمل",
   "models.setup.fast": "نموذج سريع (اختياري)",
@@ -1058,11 +1193,14 @@ export default {
   "models.setup.features.batchRecommended": "اختيار الميزات المقترحة التي تعمل عند الطلب",
   "models.setup.features.clear": "محو",
   "models.setup.features.clearGroup": "إلغاء التحديد في {group}",
-  "models.setup.features.confirm": "{count, plural, zero {تفعيل ٠ من الميزات} one {تفعيل ميزة واحدة} two {تفعيل ميزتين} few {تفعيل # ميزات} other {تفعيل # ميزة}}",
-  "models.setup.features.description": "راجع الميزات المقترحة والبيانات التي ترسلها. بعد التأكيد سيتمكن الأعضاء من استخدامها. تظل الميكروفونات مغلقة حتى استخدامها في مكالمة. اختر المجموعة المقترحة أو حدّد الميزات كلًا على حدة.",
+  "models.setup.features.confirm":
+    "{count, plural, zero {تفعيل ٠ من الميزات} one {تفعيل ميزة واحدة} two {تفعيل ميزتين} few {تفعيل # ميزات} other {تفعيل # ميزة}}",
+  "models.setup.features.description":
+    "راجع الميزات المقترحة والبيانات التي ترسلها. بعد التأكيد سيتمكن الأعضاء من استخدامها. تظل الميكروفونات مغلقة حتى استخدامها في مكالمة. اختر المجموعة المقترحة أو حدّد الميزات كلًا على حدة.",
   "models.setup.features.followsRole": "يتبع {role} ‏({model})",
   "models.setup.features.groupBackground": "ميزات تلقائية في الخلفية",
-  "models.setup.features.groupBackgroundHint": "تعمل تلقائيًا وفق جداول أو أحداث ولا تُحدّد مسبقًا. راجع البيانات التي ترسلها كل ميزة قبل تفعيلها.",
+  "models.setup.features.groupBackgroundHint":
+    "تعمل تلقائيًا وفق جداول أو أحداث ولا تُحدّد مسبقًا. راجع البيانات التي ترسلها كل ميزة قبل تفعيلها.",
   "models.setup.features.groupOnDemand": "ميزات الذكاء الاصطناعي عند الطلب",
   "models.setup.features.groupOnDemandHint": "تعمل فقط بطلب صريح من عضو أو برنامج.",
   "models.setup.features.itself": "يعمل تلقائيًا ويرسل {sends}. لا يُحدّد مسبقًا أبدًا.",
@@ -1071,7 +1209,8 @@ export default {
   "models.setup.features.missingRole": "يلزم نموذج للدور {role}",
   "models.setup.features.model": "يستخدم {model}",
   "models.setup.features.noModel": "لا يوجد نموذج مناسب بعد",
-  "models.setup.features.noneReady": "لا توجد ميزات ذكاء اصطناعي إضافية جاهزة بالنماذج الحالية. يمكنك المتابعة وتفعيلها لاحقًا في وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
+  "models.setup.features.noneReady":
+    "لا توجد ميزات ذكاء اصطناعي إضافية جاهزة بالنماذج الحالية. يمكنك المتابعة وتفعيلها لاحقًا في وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
   "models.setup.features.selectAll": "تحديد الكل",
   "models.setup.features.selectAllGroup": "تحديد الكل في {group}",
   "models.setup.features.selectedCount": "تم تحديد {selected} من أصل {ready} جاهزة",
@@ -1081,25 +1220,31 @@ export default {
   "models.setup.keyHint": "يُحفظ مشفّرًا على الخادم ولا يظهر مجددًا.",
   "models.setup.keyOptional": "مفتاح API إذا لزم الأمر",
   "models.setup.later": "لاحقًا",
-  "models.setup.lead": "راجع ما ترسله كل ميزة. يمكنك تفعيل الميزات المقترحة أو الاختيار بنفسك. ميزات الخلفية غير محددة في البداية.",
+  "models.setup.lead":
+    "راجع ما ترسله كل ميزة. يمكنك تفعيل الميزات المقترحة أو الاختيار بنفسك. ميزات الخلفية غير محددة في البداية.",
   "models.setup.main": "النموذج الرئيسي",
   "models.setup.mainHint": "لمحادثات Copilot والمساعدة في الكتابة والتحليل المعمّق ومحاضر الاجتماعات.",
   "models.setup.mainLead": "مقترح من {connection}. تستخدمه الميزات عند تفعيلها. تأكيد النموذج لا يفعّل أي ميزة.",
   "models.setup.mainTitle": "النموذج الرئيسي",
-  "models.setup.moreLead": "راجع النماذج المقترحة قبل التأكيد. يمكنك تغييرها وتعيين البدائل في وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
+  "models.setup.moreLead":
+    "راجع النماذج المقترحة قبل التأكيد. يمكنك تغييرها وتعيين البدائل في وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
   "models.setup.nextFeatures": "حفظ الأدوار والمتابعة",
   "models.setup.none": "لا شيء الآن",
-  "models.setup.offer": "لا تؤدّي إضافة اتصال إلى تفعيل أي ميزة ذكاء اصطناعي. اختر الميزات التي تريد تفعيلها ونماذجها في الإعداد السريع.",
+  "models.setup.offer":
+    "لا تؤدّي إضافة اتصال إلى تفعيل أي ميزة ذكاء اصطناعي. اختر الميزات التي تريد تفعيلها ونماذجها في الإعداد السريع.",
   "models.setup.open": "الإعداد السريع",
   "models.setup.provider": "مقدّم الخدمة",
   "models.setup.reasoningEffort": "جهد الاستدلال",
-  "models.setup.reasoningEffortHint": "يتحكّم في عمق تفكير النموذج قبل الإجابة. يمكنك تغييره لاحقًا لكل دور في وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
-  "models.setup.recommendations.allowRecording": "السماح للمضيفين المخوّلين في جميع المؤسسات بتسجيل الاجتماعات. لا يبدأ إعداد النشر المستقل هذا التسجيل تلقائيًا.",
+  "models.setup.reasoningEffortHint":
+    "يتحكّم في عمق تفكير النموذج قبل الإجابة. يمكنك تغييره لاحقًا لكل دور في وحدة تحكم المشرف › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
+  "models.setup.recommendations.allowRecording":
+    "السماح للمضيفين المخوّلين في جميع المؤسسات بتسجيل الاجتماعات. لا يبدأ إعداد النشر المستقل هذا التسجيل تلقائيًا.",
   "models.setup.recommendations.data": "قد ترسل هذه الميزات البيانات التالية إلى {models}: {data}.",
   "models.setup.recommendations.done": "تم تفعيل الميزات المقترحة.",
   "models.setup.recommendations.enable": "تفعيل الميزات المقترحة",
   "models.setup.recommendations.list": "الميزات المقترحة لمؤسستك: {names}.",
-  "models.setup.recommendations.meetings": "يمكن إنشاء النصوص المفرّغة ومحاضر الاجتماعات عند الطلب أو وفق سياسات الأتمتة الحالية. تبقى إعدادات التسجيل التلقائي كما هي.",
+  "models.setup.recommendations.meetings":
+    "يمكن إنشاء النصوص المفرّغة ومحاضر الاجتماعات عند الطلب أو وفق سياسات الأتمتة الحالية. تبقى إعدادات التسجيل التلقائي كما هي.",
   "models.setup.rolesLead": "اختر أولًا نماذج أدوار مؤسستك. لا يؤدّي ضبط الأدوار إلى تفعيل أي ميزة.",
   "models.setup.scope.deployment": "إعداد النشر · ينطبق على مساحة العمل بالكامل",
   "models.setup.scope.organization": "إعداد المؤسسة · ينطبق على كل الأعضاء",
@@ -1107,25 +1252,30 @@ export default {
   "models.setup.speech.connectDedicated": "ربط مزوّد صوت مخصّص",
   "models.setup.speech.continue": "متابعة",
   "models.setup.speech.customModelId": "معرّف نموذج تفريغ مخصّص",
-  "models.setup.speech.customModelIdHint": "أدخل معرّف أي نموذج تفريغ تدعمه نقطة النهاية ‎/audio/transcriptions‎ لدى هذا المزوّد.",
-  "models.setup.speech.description": "حوّل الإدخال الصوتي وتسجيلات الاجتماعات إلى نص. اختر نموذجًا من اتصال حالي أو اربط مقدّم خدمة متخصّصًا في تحويل الكلام إلى نص. يمكنك إعداد ذلك لاحقًا.",
+  "models.setup.speech.customModelIdHint":
+    "أدخل معرّف أي نموذج تفريغ تدعمه نقطة النهاية ‎/audio/transcriptions‎ لدى هذا المزوّد.",
+  "models.setup.speech.description":
+    "حوّل الإدخال الصوتي وتسجيلات الاجتماعات إلى نص. اختر نموذجًا من اتصال حالي أو اربط مقدّم خدمة متخصّصًا في تحويل الكلام إلى نص. يمكنك إعداد ذلك لاحقًا.",
   "models.setup.speech.meanwhile": "الإدخال الصوتي غير متاح وتظهر رسالة تفيد بالحاجة إلى نموذج صوتي.",
   "models.setup.speech.model": "نموذج تحويل الكلام إلى نص",
   "models.setup.speech.modelAuto": "كشف تلقائي من المزوّد",
   "models.setup.speech.modelChoice": "نموذج التفريغ",
-  "models.setup.speech.modelChoiceHint": "اختر نموذجًا مدمجًا لهذا المزوّد أو اكشف عنه تلقائيًا من قائمته أو أدخل معرّف نموذج مخصّصًا.",
+  "models.setup.speech.modelChoiceHint":
+    "اختر نموذجًا مدمجًا لهذا المزوّد أو اكشف عنه تلقائيًا من قائمته أو أدخل معرّف نموذج مخصّصًا.",
   "models.setup.speech.modelCustomOption": "معرّف نموذج مخصّص…",
   "models.setup.speech.modelIdPlaceholder": "مثل whisper-large-v3-turbo أو gpt-4o-mini-transcribe أو qwen3-asr-flash",
   "models.setup.speech.modelOption": "{id} — {note}",
   "models.setup.speech.modelRecommended": "{id} (مقترح) — {note}",
-  "models.setup.speech.none": "لا توفّر اتصالاتك الحالية نموذجًا لتحويل الكلام إلى نص. مثلًا لا يوفّر DeepSeek ولا Anthropic المسار ‎/audio/transcriptions‎. اربط مزوّد صوت مخصّصًا أدناه أو اترك ذلك لوقت لاحق.",
+  "models.setup.speech.none":
+    "لا توفّر اتصالاتك الحالية نموذجًا لتحويل الكلام إلى نص. مثلًا لا يوفّر DeepSeek ولا Anthropic المسار ‎/audio/transcriptions‎. اربط مزوّد صوت مخصّصًا أدناه أو اترك ذلك لوقت لاحق.",
   "models.setup.speech.probing": "جارٍ اختبار ‎/audio/transcriptions‎ بمقطع صامت مدته 0.5 ثانية قبل الحفظ…",
   "models.setup.speech.provider": "مزوّد تحويل الكلام إلى نص",
   "models.setup.speech.testAndConnect": "التحقّق والاتصال",
   "models.setup.speech.testing": "جارٍ التحقّق من التفريغ…",
   "models.setup.speech.title": "نموذج تحويل الكلام إلى نص",
   "models.setup.speech.useExisting": "الاختيار من الاتصالات الحالية",
-  "models.setup.speech.verifiedDetail": "استجاب {model} عبر {connection} لاختبار التفريغ المباشر في {ms} مللي ثانية وضُبط للإدخال الصوتي وتفريغ الاجتماعات.",
+  "models.setup.speech.verifiedDetail":
+    "استجاب {model} عبر {connection} لاختبار التفريغ المباشر في {ms} مللي ثانية وضُبط للإدخال الصوتي وتفريغ الاجتماعات.",
   "models.setup.speech.verifiedTitle": "تم التحقّق من نموذج تحويل الكلام إلى نص",
   "models.setup.stepFeatures": "الخطوة 2 من 2: اختيار الميزات",
   "models.setup.stepRoles": "الخطوة 1 من 2: تأكيد النماذج",
@@ -1136,14 +1286,17 @@ export default {
   "models.setup.tts.connectOption": "ربط مزوّد تحويل النص إلى كلام…",
   "models.setup.tts.customModelId": "معرّف نموذج مخصّص لتحويل النص إلى كلام",
   "models.setup.tts.customModelIdHint": "أدخل معرّف أي نموذج لتحويل النص إلى كلام يدعمه هذا المزوّد.",
-  "models.setup.tts.description": "اختياري. للقراءة بصوت عالٍ والترجمة الشفهية في الاجتماعات وأصوات الوكلاء. اختر «بلا» لتخطّي توليد الكلام.",
+  "models.setup.tts.description":
+    "اختياري. للقراءة بصوت عالٍ والترجمة الشفهية في الاجتماعات وأصوات الوكلاء. اختر «بلا» لتخطّي توليد الكلام.",
   "models.setup.tts.key": "مفتاح API لتحويل النص إلى كلام",
   "models.setup.tts.keyOptional": "مفتاح API لتحويل النص إلى كلام إذا لزم الأمر",
   "models.setup.tts.model": "نموذج القراءة بصوت عالٍ",
   "models.setup.tts.modelChoice": "نموذج تحويل النص إلى كلام",
-  "models.setup.tts.modelChoiceHint": "اختر نموذج قراءة مدمجًا للمزوّد أو اكشف عنه تلقائيًا من قائمته أو أدخل معرّف نموذج مخصّصًا.",
+  "models.setup.tts.modelChoiceHint":
+    "اختر نموذج قراءة مدمجًا للمزوّد أو اكشف عنه تلقائيًا من قائمته أو أدخل معرّف نموذج مخصّصًا.",
   "models.setup.tts.modelIdPlaceholder": "مثل gpt-4o-mini-tts أو gemini-3.8-flash-tts أو google/gemini-3.8-flash-tts",
-  "models.setup.tts.noneHint": "لا توفّر اتصالاتك الحالية نموذجًا لتحويل النص إلى كلام. تدعم OpenAI وGoogle Gemini وOpenRouter والخوادم المتوافقة مع OpenAI القراءة بصوت عالٍ. تخطَّ الآن أو اختر «ربط مزوّد تحويل النص إلى كلام…» أعلاه.",
+  "models.setup.tts.noneHint":
+    "لا توفّر اتصالاتك الحالية نموذجًا لتحويل النص إلى كلام. تدعم OpenAI وGoogle Gemini وOpenRouter والخوادم المتوافقة مع OpenAI القراءة بصوت عالٍ. تخطَّ الآن أو اختر «ربط مزوّد تحويل النص إلى كلام…» أعلاه.",
   "models.setup.tts.noneOption": "بلا (تخطٍّ الآن)",
   "models.setup.tts.probing": "جارٍ إجراء اختبار مباشر قصير لتحويل النص إلى كلام قبل الحفظ…",
   "models.setup.tts.provider": "مزوّد تحويل النص إلى كلام",
@@ -1153,7 +1306,8 @@ export default {
   "models.setup.tts.testAndConnect": "التحقّق من الصوت وربطه",
   "models.setup.tts.testing": "جارٍ التحقّق من توليد الكلام…",
   "models.setup.tts.title": "القراءة بصوت عالٍ (تحويل النص إلى كلام)",
-  "models.setup.tts.verifiedDetail": "استجاب {model} عبر {connection} لاختبار توليد الكلام المباشر في {ms} مللي ثانية وضُبط للقراءة بصوت عالٍ.",
+  "models.setup.tts.verifiedDetail":
+    "استجاب {model} عبر {connection} لاختبار توليد الكلام المباشر في {ms} مللي ثانية وضُبط للقراءة بصوت عالٍ.",
   "models.setup.tts.verifiedTitle": "تم التحقّق من نموذج القراءة بصوت عالٍ",
   "models.state.accepted": "مقبول",
   "models.state.active": "نشط",
@@ -1185,7 +1339,8 @@ export default {
   "models.state.unavailable": "غير متاح",
   "models.state.unsupported": "غير مدعوم بعد",
   "models.suiteDisabledTab.action": "فتح حزم الميزات",
-  "models.suiteDisabledTab.body": "لاستخدام بيانات التعلّم والإصدارات، فعّل «عمليات الذكاء الاصطناعي ومجموعات البيانات» في وحدة تحكم المشرف › الحساب › حزم الميزات.",
+  "models.suiteDisabledTab.body":
+    "لاستخدام بيانات التعلّم والإصدارات، فعّل «عمليات الذكاء الاصطناعي ومجموعات البيانات» في وحدة تحكم المشرف › الحساب › حزم الميزات.",
   "models.tab.connections": "الاتصالات",
   "models.tab.features": "الميزات",
   "models.tab.learning": "بيانات التعلّم",
@@ -1204,7 +1359,8 @@ export default {
   "models.usage.more": "عرض المزيد",
   "models.usage.none": "لم يُستدعَ أي نموذج بعد.",
   "models.usage.outcome": "النتيجة",
-  "models.usage.outside": "يستخدم الوكلاء الخارجيون نماذجهم الخاصة فلا تتحمّل المؤسسة تكاليف استخدامها. لا تظهر تحت تطبيقاتهم إلا خدمات مساحة العمل التي يستدعونها.",
+  "models.usage.outside":
+    "يستخدم الوكلاء الخارجيون نماذجهم الخاصة فلا تتحمّل المؤسسة تكاليف استخدامها. لا تظهر تحت تطبيقاتهم إلا خدمات مساحة العمل التي يستدعونها.",
   "models.usage.refresh": "تحديث",
   "models.usage.seconds": "{seconds} ث",
   "models.usage.through": "عبر {app}",
@@ -1221,5 +1377,5 @@ export default {
   "models.uses.removeFallback": "إزالة النموذج البديل {model}",
   "models.uses.status": "الحالة",
   "models.uses.turn": "استخدام الذكاء الاصطناعي في «{use}»",
-  "models.uses.use": "الاستخدام"
+  "models.uses.use": "الاستخدام",
 };

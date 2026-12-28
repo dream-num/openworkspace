@@ -1,4 +1,5 @@
-import { INTERFACE_CONTRACT, type InterfacePack } from "@open-workspace/client-core/interface";
+import { INTERFACE_CONTRACT } from "@open-workspace/client-core/interface";
+import type { InterfacePack } from "@open-workspace/client-core/interface";
 import { Ellipsis } from "@open-workspace/client-core/ui/icons";
 import { CHAT_MESSAGE_PRESENTATION } from "@open-workspace/core/interface";
 import { navigation } from "./arrange/navigation";

@@ -42,7 +42,13 @@ export interface IceRelaySummary {
 }
 
 const URL_PATTERN = /^(stun|stuns|turn|turns):(\[[0-9a-f:.]+\]|[a-z0-9.-]+)(?::(\d{1,5}))?(?:\?transport=(udp|tcp))?$/i;
-const BLOCKED_METADATA_HOSTS = new Set(["metadata.google.internal", "metadata.goog", "metadata.azure.com", "instance-data", "instance-data.ec2.internal"]);
+const BLOCKED_METADATA_HOSTS = new Set([
+  "metadata.google.internal",
+  "metadata.goog",
+  "metadata.azure.com",
+  "instance-data",
+  "instance-data.ec2.internal",
+]);
 
 const buildBlockList = (entries: [string, number, "ipv4" | "ipv6"][]) => {
   const list = new BlockList();
@@ -82,9 +88,8 @@ function ipv6Bytes(address: string): number[] | undefined {
   const groupsOf = (part: string | undefined) => (part ? part.split(":") : []);
   const head = groupsOf(halves[0]);
   const tail = halves.length === 2 ? groupsOf(halves[1]) : undefined;
-  const groups = tail === undefined
-    ? head
-    : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail];
+  const groups =
+    tail === undefined ? head : [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill("0"), ...tail];
   if (groups.length !== 8) return undefined;
   const bytes: number[] = [];
   for (const group of groups) {
@@ -113,7 +118,10 @@ export interface RelaySafetyOptions {
 
 /** Rejects unspecified, link-local, cloud-metadata, multicast, and (by default) loopback IPs, including IPv6 embedded IPv4 encodings. */
 export function isBlockedRelayIp(ip: string, options: RelaySafetyOptions = {}): boolean {
-  const normalized = ip.trim().replace(/^\[|\]$/g, "").split("%")[0];
+  const normalized = ip
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .split("%")[0];
   const version = isIP(normalized);
   if (version === 0) return true;
   if (version === 6) {
@@ -127,7 +135,10 @@ export function isBlockedRelayIp(ip: string, options: RelaySafetyOptions = {}): 
 }
 
 /** Rejects non-STUN/TURN URLs and known metadata, link-local, multicast, unspecified, or (by default) loopback host targets. */
-export function iceUrlSafetyProblem(url: string, options: RelaySafetyOptions = {}): "rtc.probe.format" | "rtc.probe.host" | "rtc.probe.loopback" | "rtc.probe.blocked" | undefined {
+export function iceUrlSafetyProblem(
+  url: string,
+  options: RelaySafetyOptions = {},
+): "rtc.probe.format" | "rtc.probe.host" | "rtc.probe.loopback" | "rtc.probe.blocked" | undefined {
   const parsed = parseIceUrl(url);
   if (!parsed) return "rtc.probe.format";
   const host = parsed.host.toLowerCase().replace(/\.+$/, "");
@@ -162,14 +173,22 @@ export function summarizeIceUrls(urls: string[]): IceRelaySummary {
 export function parseIceUrl(url: string): IceAddress | undefined {
   const found = URL_PATTERN.exec(url.trim());
   if (!found) return undefined;
-  const scheme = found[1].toLowerCase() as IceScheme, secure = scheme.endsWith("s");
+  const scheme = found[1].toLowerCase() as IceScheme,
+    secure = scheme.endsWith("s");
   const port = found[3] ? Number(found[3]) : secure ? 5349 : 3478;
   if (port < 1 || port > 65535) return undefined;
   // A STUN address takes no transport, and a secure one is TLS over TCP whatever it says.
   if (scheme.startsWith("stun") && found[4]) return undefined;
-  const transport = secure ? "tls" : (found[4]?.toLowerCase() as "udp" | "tcp" | undefined) ?? "udp";
+  const transport = secure ? "tls" : ((found[4]?.toLowerCase() as "udp" | "tcp" | undefined) ?? "udp");
   if (secure && found[4]?.toLowerCase() === "udp") return undefined;
-  return { url: url.trim(), scheme, host: found[2].replace(/^\[|\]$/g, ""), port, transport, relay: scheme.startsWith("turn") };
+  return {
+    url: url.trim(),
+    scheme,
+    host: found[2].replace(/^\[|\]$/g, ""),
+    port,
+    transport,
+    relay: scheme.startsWith("turn"),
+  };
 }
 
 /** The username and the password of the TURN REST scheme, valid until `expires` (seconds since 1970). */
@@ -182,12 +201,19 @@ export function turnCredential(secret: string, id: string, expires: number) {
  * The servers a device is given: the STUN addresses as they are, and the TURN addresses with a credential for this
  * endpoint that expires `seconds` from `now`. Without the secret a TURN server cannot be used, and none is given.
  */
-export function iceServersFor(urls: string[], secret: string | undefined, endpoint: string, now: number, seconds: number): IceServer[] {
+export function iceServersFor(
+  urls: string[],
+  secret: string | undefined,
+  endpoint: string,
+  now: number,
+  seconds: number,
+): IceServer[] {
   const addresses = urls.map(parseIceUrl).filter((address): address is IceAddress => !!address);
   const stun = addresses.filter((address) => !address.relay).map((address) => address.url);
   const turn = addresses.filter((address) => address.relay).map((address) => address.url);
   const servers: IceServer[] = [];
   if (stun.length) servers.push({ urls: stun });
-  if (turn.length && secret) servers.push({ urls: turn, ...turnCredential(secret, endpoint, Math.floor(now / 1000) + seconds) });
+  if (turn.length && secret)
+    servers.push({ urls: turn, ...turnCredential(secret, endpoint, Math.floor(now / 1000) + seconds) });
   return servers;
 }

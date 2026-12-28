@@ -1,4 +1,5 @@
-import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { STUB_KEY, startModelStub } from "./support/model-stub.mjs";
 import { SERVER } from "./support/workspace";
@@ -16,8 +17,14 @@ import { SERVER } from "./support/workspace";
  */
 
 let stub: Awaited<ReturnType<typeof startModelStub>>;
-test.beforeAll(async () => { stub = await startModelStub(); });
-test.afterAll(async ({ request }) => { await clean(request); await resetPreferences({ request }); await stub.close(); });
+test.beforeAll(async () => {
+  stub = await startModelStub();
+});
+test.afterAll(async ({ request }) => {
+  await clean(request);
+  await resetPreferences({ request });
+  await stub.close();
+});
 test.beforeEach(async ({ request }) => {
   await resetPreferences({ request });
   await clean(request);
@@ -35,18 +42,44 @@ async function clean(request: APIRequestContext) {
   for (const connection of (await capability(request, "models.connection.list")).body as { id: string }[]) {
     await capability(request, "models.connection.remove", { id: connection.id });
   }
-  for (const feature of ((await capability(request, "models.feature.list")).body.features ?? []) as { id: string; enabled: boolean; version: number }[]) {
-    if (feature.enabled) await capability(request, "models.feature.disable", { feature: feature.id, expectedVersion: feature.version });
+  for (const feature of ((await capability(request, "models.feature.list")).body.features ?? []) as {
+    id: string;
+    enabled: boolean;
+    version: number;
+  }[]) {
+    if (feature.enabled)
+      await capability(request, "models.feature.disable", { feature: feature.id, expectedVersion: feature.version });
   }
-  for (const use of ((await capability(request, "models.use.list")).body.uses ?? []) as { id: string; enabled: boolean; followsRole?: boolean; model?: object; fallbacks: object[]; version: number }[]) {
+  for (const use of ((await capability(request, "models.use.list")).body.uses ?? []) as {
+    id: string;
+    enabled: boolean;
+    followsRole?: boolean;
+    model?: object;
+    fallbacks: object[];
+    version: number;
+  }[]) {
     if (!use.enabled || use.followsRole || use.model || use.fallbacks.length) {
-      await capability(request, "models.use.update", { use: use.id, expectedVersion: use.version, enabled: true, followsRole: false, model: null, fallbacks: [] });
+      await capability(request, "models.use.update", {
+        use: use.id,
+        expectedVersion: use.version,
+        enabled: true,
+        followsRole: false,
+        model: null,
+        fallbacks: [],
+      });
     }
   }
-  const localeSetting = ((await capability(request, "admin.setting.list", { scope: "organization" })).body as { key: string; own?: { version: number; value?: unknown } }[])
-    .find((entry) => entry.key === "localization.defaultLanguage");
+  const localeSetting = (
+    (await capability(request, "admin.setting.list", { scope: "organization" })).body as {
+      key: string;
+      own?: { version: number; value?: unknown };
+    }[]
+  ).find((entry) => entry.key === "localization.defaultLanguage");
   if (localeSetting?.own?.value !== undefined) {
-    await capability(request, "admin.setting.change", { key: "localization.defaultLanguage", expectedVersion: localeSetting.own.version });
+    await capability(request, "admin.setting.change", {
+      key: "localization.defaultLanguage",
+      expectedVersion: localeSetting.own.version,
+    });
   }
 }
 
@@ -70,35 +103,53 @@ test("direct visits show the active Admin tab on a phone before other modules lo
   await capability(request, "admin.featureSuites.set", { suiteId: "ai.operations", enabled: true });
   await addStubConnection(request);
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const [route, name] of [["copilot.agents/activity", "Activity"], ["models.ai/releases", "Releases"]]) {
+  for (const [route, name] of [
+    ["copilot.agents/activity", "Activity"],
+    ["models.ai/releases", "Releases"],
+  ]) {
     await page.goto(`/#/admin/p/${route}`);
     const selected = page.getByRole("tab", { name, selected: true, exact: true });
     await expect(selected).toHaveCSS("height", "48px");
-    await expect.poll(() => selected.evaluate(element => {
-      const tab = element.getBoundingClientRect();
-      const strip = element.closest('[role="tablist"]')!.getBoundingClientRect();
-      return tab.left >= strip.left && tab.right <= strip.right;
-    })).toBe(true);
+    await expect
+      .poll(() =>
+        selected.evaluate((element) => {
+          const tab = element.getBoundingClientRect();
+          const strip = element.closest('[role="tablist"]')!.getBoundingClientRect();
+          return tab.left >= strip.left && tab.right <= strip.right;
+        }),
+      )
+      .toBe(true);
   }
 });
 
-test("Roles is the first tab, hides Images in when Main model supports vision, previews 30-day cost impact, updates following features in one act, and supports one-click Follow/Override", async ({ page, request }) => {
+test("Roles is the first tab, hides Images in when Main model supports vision, previews 30-day cost impact, updates following features in one act, and supports one-click Follow/Override", async ({
+  page,
+  request,
+}) => {
   // BP93: Enable `ai.operations` (default OFF) so Part R.3 "Replay first" and Releases tab are active.
   await capability(request, "admin.featureSuites.set", { suiteId: "ai.operations", enabled: true });
   const connection = await addStubConnection(request);
   // Give gpt-4.1 vision + higher price ($2/$8), and gpt-4.1-mini text-only + cheaper price ($0.40/$1.60).
-  expect((await capability(request, "models.model.update", {
-    connection,
-    model: "gpt-4.1",
-    capabilities: ["chat", "tools", "structured-output", "images-in"],
-    price: { input: 2, output: 8 },
-  })).status).toBe(200);
-  expect((await capability(request, "models.model.update", {
-    connection,
-    model: "gpt-4.1-mini",
-    capabilities: ["chat", "tools", "structured-output"],
-    price: { input: 0.4, output: 1.6 },
-  })).status).toBe(200);
+  expect(
+    (
+      await capability(request, "models.model.update", {
+        connection,
+        model: "gpt-4.1",
+        capabilities: ["chat", "tools", "structured-output", "images-in"],
+        price: { input: 2, output: 8 },
+      })
+    ).status,
+  ).toBe(200);
+  expect(
+    (
+      await capability(request, "models.model.update", {
+        connection,
+        model: "gpt-4.1-mini",
+        capabilities: ["chat", "tools", "structured-output"],
+        price: { input: 0.4, output: 1.6 },
+      })
+    ).status,
+  ).toBe(200);
 
   // Opening Admin › Apps › AI models lands on Roles as the first tab (before Connections).
   await page.goto("/#/admin/p/models.ai");
@@ -112,7 +163,9 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await page.getByRole("button", { name: "Change Main model" }).click();
   const editMain = page.getByRole("dialog", { name: "Change Main model" });
   await editMain.getByLabel("Primary model").selectOption({ label: "gpt-4.1 · Stand-in" });
-  await expect(editMain.getByRole("region", { name: "Impact summary" })).toContainText("No enabled features currently follow this role.");
+  await expect(editMain.getByRole("region", { name: "Impact summary" })).toContainText(
+    "No enabled features currently follow this role.",
+  );
   // Part R.3: "Replay first" is the primary save action; "Save immediately" is secondary.
   await expect(editMain.getByRole("button", { name: "Replay first" })).toHaveClass(/primary/);
   await editMain.getByRole("button", { name: "Save immediately" }).click();
@@ -138,7 +191,10 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   const assistant = page.locator('button[data-panel="copilot"]');
   await expect(assistant).toHaveCount(0);
   await copilotRow.getByRole("switch", { name: "Turn on Copilot" }).click();
-  await page.getByRole("dialog", { name: "Turn on Copilot" }).getByRole("button", { name: "Turn on", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Turn on Copilot" })
+    .getByRole("button", { name: "Turn on", exact: true })
+    .click();
   await expect(copilotRow).toContainText("Follows Main model");
   await expect(assistant).toBeVisible();
 
@@ -153,8 +209,12 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await expect(docsRow).toContainText("Contract compliance pinning");
 
   // Record usage on Test summaries so 30-day spend and cost delta preview are non-zero.
-  expect((await capability(request, "modelsfixture.text.summarize", { text: "Board packet" })).body.summary).toBe("Answer from gpt-4.1: Board packet");
-  expect((await capability(request, "modelsfixture.document.summarize", { text: "MSA clause" })).body.summary).toBe("Answer from gpt-4.1: MSA clause");
+  expect((await capability(request, "modelsfixture.text.summarize", { text: "Board packet" })).body.summary).toBe(
+    "Answer from gpt-4.1: Board packet",
+  );
+  expect((await capability(request, "modelsfixture.document.summarize", { text: "MSA clause" })).body.summary).toBe(
+    "Answer from gpt-4.1: MSA clause",
+  );
 
   // Back on Roles tab: verify following count, expandable override details (who + reason), and pre-save impact preview.
   await tab(page, "Roles").click();
@@ -185,8 +245,12 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await expect(rolesTable.locator("tr[data-role='vision']")).toBeVisible();
 
   // Following use switched immediately; explicit override stayed pinned to gpt-4.1.
-  expect((await capability(request, "modelsfixture.text.summarize", { text: "Switched" })).body.summary).toBe("Answer from gpt-4.1-mini: Switched");
-  expect((await capability(request, "modelsfixture.document.summarize", { text: "Pinned" })).body.summary).toBe("Answer from gpt-4.1: Pinned");
+  expect((await capability(request, "modelsfixture.text.summarize", { text: "Switched" })).body.summary).toBe(
+    "Answer from gpt-4.1-mini: Switched",
+  );
+  expect((await capability(request, "modelsfixture.document.summarize", { text: "Pinned" })).body.summary).toBe(
+    "Answer from gpt-4.1: Pinned",
+  );
 
   // One-click "Follow role" resets Test document summaries back to Main model; one-click "Override" pins Test summaries with a reason.
   await tab(page, "Features").click();
@@ -195,7 +259,9 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await expect(docUseRow).toContainText("Overrides its role");
   await docUseRow.getByRole("button", { name: "Reset Test document summaries to follow its role" }).click();
   await expect(docsRow).toContainText("Follows Main model");
-  expect((await capability(request, "modelsfixture.document.summarize", { text: "Now follows" })).body.summary).toBe("Answer from gpt-4.1-mini: Now follows");
+  expect((await capability(request, "modelsfixture.document.summarize", { text: "Now follows" })).body.summary).toBe(
+    "Answer from gpt-4.1-mini: Now follows",
+  );
 
   await summariesRow.getByRole("button", { name: "Details of Test summaries" }).click();
   const sumUseRow = page.locator("tr[data-use='modelsfixture.summary']");
@@ -205,7 +271,9 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await sumUseRow.getByRole("button", { name: "Save override" }).click();
   await expect(summariesRow).toContainText("Overrides its role");
   await expect(summariesRow).toContainText("Executive brief quality");
-  expect((await capability(request, "modelsfixture.text.summarize", { text: "Exec brief" })).body.summary).toBe("Answer from gpt-4.1: Exec brief");
+  expect((await capability(request, "modelsfixture.text.summarize", { text: "Exec brief" })).body.summary).toBe(
+    "Answer from gpt-4.1: Exec brief",
+  );
 
   // Part R.3: Clicking primary "Replay first" in EditRoleDialog proposes a candidate release, runs sandbox replay,
   // switches to the Releases tab, and displays the replay status notice!
@@ -217,7 +285,9 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await expect(replayDialog).toBeHidden({ timeout: 20_000 });
   const releasesRegion = page.getByRole("region", { name: "Releases", exact: true });
   await expect(releasesRegion).toBeVisible();
-  await expect(releasesRegion.getByRole("status")).toContainText(/Candidate release v\d+ (passed|failed) sandbox replay/i);
+  await expect(releasesRegion.getByRole("status")).toContainText(
+    /Candidate release v\d+ (passed|failed) sandbox replay/i,
+  );
 
   // Part M.4 & M.6: Policies tab exposes Monthly sandbox replay budget (USD) and Redacted call trace retention (days)
   await tab(page, "Policies").click();
@@ -234,7 +304,10 @@ test("Roles is the first tab, hides Images in when Main model supports vision, p
   await expect(assistant).toBeVisible();
 });
 
-test("Quick set-up configures Roles first without turning anything on, and Roles UI renders completely in zh-CN", async ({ page, request }) => {
+test("Quick set-up configures Roles first without turning anything on, and Roles UI renders completely in zh-CN", async ({
+  page,
+  request,
+}) => {
   await addStubConnection(request);
   await page.goto("/#/admin/p/models.ai/roles");
 
@@ -246,13 +319,19 @@ test("Quick set-up configures Roles first without turning anything on, and Roles
   await dialog.getByRole("button", { name: "Save roles and continue" }).click();
   await expect(dialog).toContainText("Step 2 of 2: Choose features");
   // Before confirming Step 2, still zero features are turned on!
-  const midFeatures = ((await capability(request, "models.feature.list")).body.features ?? []) as { enabled: boolean }[];
+  const midFeatures = ((await capability(request, "models.feature.list")).body.features ?? []) as {
+    enabled: boolean;
+  }[];
   expect(midFeatures.filter((entry) => entry.enabled)).toHaveLength(0);
   await dialog.getByRole("button", { name: "Choose features myself" }).click();
-  await expect(dialog.getByRole("listitem").filter({ hasText: "Test summaries" })).toContainText("Follows Main model (gpt-4.1 · Stand-in)");
+  await expect(dialog.getByRole("listitem").filter({ hasText: "Test summaries" })).toContainText(
+    "Follows Main model (gpt-4.1 · Stand-in)",
+  );
   await dialog.getByRole("button", { name: "Turn on the ticked features" }).click();
   await expect(dialog).toBeHidden();
-  expect((await capability(request, "modelsfixture.text.summarize", { text: "Quick setup" })).body.summary).toBe("Answer from gpt-4.1: Quick setup");
+  expect((await capability(request, "modelsfixture.text.summarize", { text: "Quick setup" })).body.summary).toBe(
+    "Answer from gpt-4.1: Quick setup",
+  );
 
   // Switch UI to zh-CN and verify Chinese Roles tab, labels, and badges.
   await setLanguage(request, "zh-CN");

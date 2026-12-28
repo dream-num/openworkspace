@@ -8,8 +8,16 @@ import type { SpeechEngine } from "./engines/index.ts";
 import type { SynthesisEngine } from "./engines/speak.ts";
 import { memoryModels } from "./memory.ts";
 import { presetOf, presets } from "./presets.ts";
-import { ProviderFailure, type FoundModel, type Provider } from "./providers/index.ts";
-import { connectionStep, featuresStep, setupCapabilitiesOf, SPEECH_COMPATIBLE_PRESETS, speechStep, TTS_COMPATIBLE_PRESETS } from "./setup.ts";
+import { ProviderFailure } from "./providers/index.ts";
+import type { FoundModel, Provider } from "./providers/index.ts";
+import {
+  connectionStep,
+  featuresStep,
+  setupCapabilitiesOf,
+  SPEECH_COMPATIBLE_PRESETS,
+  speechStep,
+  TTS_COMPATIBLE_PRESETS,
+} from "./setup.ts";
 
 const deploymentAdmin: ExecutionContext = {
   workspace: "org-1",
@@ -25,13 +33,15 @@ const orgAdminOnly: ExecutionContext = {
   scopes: ["read", "write"],
 };
 
-function makeFixture(options: {
-  listed?: FoundModel[];
-  listError?: unknown;
-  transcribe?: SpeechEngine["transcribe"];
-  speak?: SynthesisEngine["speak"];
-  nowStep?: number;
-} = {}) {
+function makeFixture(
+  options: {
+    listed?: FoundModel[];
+    listError?: unknown;
+    transcribe?: SpeechEngine["transcribe"];
+    speak?: SynthesisEngine["speak"];
+    nowStep?: number;
+  } = {},
+) {
   const repository = memoryModels();
   const secretsMap = new Map<string, string>();
   const secrets = {
@@ -46,7 +56,11 @@ function makeFixture(options: {
     },
   };
   const queued: string[] = [];
-  const calls = { queue: (connection: { id: string }) => { queued.push(connection.id); } } as unknown as Calls;
+  const calls = {
+    queue: (connection: { id: string }) => {
+      queued.push(connection.id);
+    },
+  } as unknown as Calls;
   const published: Array<{ type: string; data: Record<string, unknown>; subject?: string }> = [];
   const events = {
     async publish(_ctx: ExecutionContext, type: string, data: Record<string, unknown>, meta?: { subject?: string }) {
@@ -69,25 +83,33 @@ function makeFixture(options: {
     calls,
     events,
     now,
-    providerFor: () => ({
-      async listModels() {
-        if (options.listError) throw options.listError;
-        return options.listed ?? [{ id: "gpt-4.1" }, { id: "whisper-1" }, { id: "gpt-4o-mini-tts" }];
-      },
-      async generate() {
-        return { text: "Hello from setup.", toolCalls: [], finish: "stop" as const, usage: {} };
-      },
-      async embed() {
-        return { embeddings: [] };
-      },
-    }) as Provider,
+    providerFor: () =>
+      ({
+        async listModels() {
+          if (options.listError) throw options.listError;
+          return options.listed ?? [{ id: "gpt-4.1" }, { id: "whisper-1" }, { id: "gpt-4o-mini-tts" }];
+        },
+        async generate() {
+          return { text: "Hello from setup.", toolCalls: [], finish: "stop" as const, usage: {} };
+        },
+        async embed() {
+          return { embeddings: [] };
+        },
+      }) as Provider,
     speechFor: () => ({
       streams: () => false,
-      stream: () => { throw new Error("stream unused in setup probe"); },
+      stream: () => {
+        throw new Error("stream unused in setup probe");
+      },
       async transcribe(request) {
         assert.ok("pcm" in request, "setup probe must pass raw 16kHz mono PCM bytes");
         const allSilent = request.pcm.every((byte) => byte === 0);
-        probeCalls.push({ model: request.model, pcmLength: request.pcm.byteLength, allSilent, language: request.language });
+        probeCalls.push({
+          model: request.model,
+          pcmLength: request.pcm.byteLength,
+          allSilent,
+          language: request.language,
+        });
         if (options.transcribe) return options.transcribe(request);
         return { text: "" };
       },
@@ -101,7 +123,11 @@ function makeFixture(options: {
     }),
   });
 
-  const run = async <T,>(id: string, input: Record<string, unknown>, ctx: ExecutionContext = deploymentAdmin): Promise<T> => {
+  const run = async <T>(
+    id: string,
+    input: Record<string, unknown>,
+    ctx: ExecutionContext = deploymentAdmin,
+  ): Promise<T> => {
     const cap = capabilities.find((entry) => entry.definition.id === id);
     assert.ok(cap, `capability ${id} not found`);
     return (await cap.run(input, ctx)) as T;
@@ -122,9 +148,20 @@ test("setup step declarations carry updated scopes and order (features before ag
 });
 
 test("Bailian proposes general chat and speech models even when other providers or snapshots come first", async () => {
-  const listed = ["deepseek-chat", "qwen-coder-flash", "qwen-plus-2025-07-28", "qwen-audio-3.1-asr-flash", "qwen-plus", "qwen-flash", "qwen3-asr-flash"];
-  const { run } = makeFixture({ listed: listed.map(id => ({ id })) });
-  const { proposal } = await run<{ proposal: Record<string, { model: string }> }>("models.setup.connect", { preset: "qwen", key: "test" });
+  const listed = [
+    "deepseek-chat",
+    "qwen-coder-flash",
+    "qwen-plus-2025-07-28",
+    "qwen-audio-3.1-asr-flash",
+    "qwen-plus",
+    "qwen-flash",
+    "qwen3-asr-flash",
+  ];
+  const { run } = makeFixture({ listed: listed.map((id) => ({ id })) });
+  const { proposal } = await run<{ proposal: Record<string, { model: string }> }>("models.setup.connect", {
+    preset: "qwen",
+    key: "test",
+  });
   assert.equal(proposal.main.model, "qwen-plus");
   assert.equal(proposal.fast.model, "qwen-flash");
   assert.equal(proposal.speech.model, "qwen3-asr-flash");
@@ -133,12 +170,24 @@ test("Bailian proposes general chat and speech models even when other providers 
 test("models.setup.main persists reasoningEffort on the chat role binding", async () => {
   const { repository, published, run } = makeFixture();
   await repository.putConnection({
-    id: "c1", name: "OpenAI", preset: "openai", private: false,
-    limits: { concurrency: 4, timeoutMs: 30_000 }, enabled: true, version: 1, createdAt: 1, changedAt: 1, changedBy: "ada",
+    id: "c1",
+    name: "OpenAI",
+    preset: "openai",
+    private: false,
+    limits: { concurrency: 4, timeoutMs: 30_000 },
+    enabled: true,
+    version: 1,
+    createdAt: 1,
+    changedAt: 1,
+    changedBy: "ada",
   });
   await repository.putModel({
-    connection: "c1", model: "o3", name: "o3",
-    capabilities: ["chat", "tools", "structured-output", "images-in", "reasoning"], corrected: false, enabled: true,
+    connection: "c1",
+    model: "o3",
+    name: "o3",
+    capabilities: ["chat", "tools", "structured-output", "images-in", "reasoning"],
+    corrected: false,
+    enabled: true,
   });
 
   const result = await run<{ main: { model: string }; reasoningEffort?: string }>("models.setup.main", {
@@ -149,7 +198,11 @@ test("models.setup.main persists reasoningEffort on the chat role binding", asyn
   const role = await repository.role("org-1", "chat");
   assert.equal(role?.model?.model, "o3");
   assert.equal(role?.reasoningEffort, "high");
-  assert.ok(published.some((event) => event.type === "models.use.changed" && (event.data.fields as string[]).includes("reasoningEffort")));
+  assert.ok(
+    published.some(
+      (event) => event.type === "models.use.changed" && (event.data.fields as string[]).includes("reasoningEffort"),
+    ),
+  );
 });
 
 test("models.setup.connectspeech rejects non-deployment admins and speech-incompatible presets without persisting anything", async () => {
@@ -161,7 +214,8 @@ test("models.setup.connectspeech rejects non-deployment admins and speech-incomp
   for (const preset of ["anthropic", "deepseek", "google", "deepl"]) {
     await assert.rejects(
       () => run("models.setup.connectspeech", { preset, key: "sk-test" }),
-      (err: unknown) => err instanceof WorkspaceError && err.code === "invalid_input" && /\/audio\/transcriptions/.test(err.message),
+      (err: unknown) =>
+        err instanceof WorkspaceError && err.code === "invalid_input" && /\/audio\/transcriptions/.test(err.message),
     );
   }
   assert.deepEqual(await repository.connections(), []);
@@ -177,7 +231,11 @@ test("models.setup.connectspeech fails cleanly and persists NOTHING when live tr
 
   await assert.rejects(
     () => run("models.setup.connectspeech", { preset: "openai", key: "sk-live-secret" }),
-    (err: unknown) => err instanceof WorkspaceError && err.code === "precondition_failed" && /Nothing was kept/.test(err.message) && /\/audio\/transcriptions/.test(err.message),
+    (err: unknown) =>
+      err instanceof WorkspaceError &&
+      err.code === "precondition_failed" &&
+      /Nothing was kept/.test(err.message) &&
+      /\/audio\/transcriptions/.test(err.message),
   );
   assert.equal(probeCalls.length, 1);
   assert.equal(probeCalls[0]!.model, "whisper-1");
@@ -231,14 +289,28 @@ test("models.setup.connectspeech probes 0.5s silent 16kHz PCM, persists connecti
   assert.equal(manualRes.model.model, "my-custom-stt-v1");
   assert.equal(manualRes.probe.ok, true);
   assert.equal(manualRes.probe.transcript, "ok");
-  const savedModel = (await custom.repository.models(manualRes.connection.id)).find((m) => m.model === "my-custom-stt-v1");
+  const savedModel = (await custom.repository.models(manualRes.connection.id)).find(
+    (m) => m.model === "my-custom-stt-v1",
+  );
   assert.ok(savedModel?.capabilities.includes("transcription"));
   assert.equal(savedModel?.corrected, true);
 });
 
 test("presets publish curated speechModels and ttsModels with recommended defaults for cloud presets", () => {
-  assert.deepEqual([...SPEECH_COMPATIBLE_PRESETS].sort(), ["openai", "openai-compatible", "openrouter", "qwen", "self-hosted"]);
-  assert.deepEqual([...TTS_COMPATIBLE_PRESETS].sort(), ["google", "openai", "openai-compatible", "openrouter", "self-hosted"]);
+  assert.deepEqual([...SPEECH_COMPATIBLE_PRESETS].sort(), [
+    "openai",
+    "openai-compatible",
+    "openrouter",
+    "qwen",
+    "self-hosted",
+  ]);
+  assert.deepEqual([...TTS_COMPATIBLE_PRESETS].sort(), [
+    "google",
+    "openai",
+    "openai-compatible",
+    "openrouter",
+    "self-hosted",
+  ]);
   assert.equal(presetOf("openai")?.speechModels?.find((m) => m.recommended)?.id, "gpt-4o-mini-transcribe");
   assert.equal(presetOf("openai")?.ttsModels?.find((m) => m.recommended)?.id, "gpt-4o-mini-tts");
   assert.equal(presetOf("google")?.ttsModels?.find((m) => m.recommended)?.id, "gemini-3.8-flash-tts");
@@ -246,9 +318,17 @@ test("presets publish curated speechModels and ttsModels with recommended defaul
   assert.equal(presetOf("openrouter")?.ttsModels?.find((m) => m.recommended)?.id, "google/gemini-3.8-flash-tts");
   assert.equal(presetOf("qwen")?.speechModels?.find((m) => m.recommended)?.id, "qwen3-asr-flash");
   // Generic OpenAI-compatible & self-hosted presets avoid forcing a recommended ID so auto-detect stays default.
-  assert.equal(presetOf("openai-compatible")?.speechModels?.some((m) => m.recommended), false);
-  assert.equal(presetOf("self-hosted")?.ttsModels?.some((m) => m.recommended), false);
-  assert.ok(presets.every((p) => (p.speechModels ?? []).every((m) => m.id.trim().length > 0 && m.note.trim().length > 0)));
+  assert.equal(
+    presetOf("openai-compatible")?.speechModels?.some((m) => m.recommended),
+    false,
+  );
+  assert.equal(
+    presetOf("self-hosted")?.ttsModels?.some((m) => m.recommended),
+    false,
+  );
+  assert.ok(
+    presets.every((p) => (p.speechModels ?? []).every((m) => m.id.trim().length > 0 && m.note.trim().length > 0)),
+  );
   assert.ok(presets.every((p) => (p.ttsModels ?? []).every((m) => m.id.trim().length > 0 && m.note.trim().length > 0)));
 });
 
@@ -257,16 +337,26 @@ test("models.setup.connectspeech supports kind='speech' (TTS) with live probe an
   for (const preset of ["anthropic", "deepseek", "qwen", "deepl"]) {
     await assert.rejects(
       () => incompatible.run("models.setup.connectspeech", { preset, kind: "speech", key: "sk-test" }),
-      (err: unknown) => err instanceof WorkspaceError && err.code === "invalid_input" && /text-to-speech/.test(err.message),
+      (err: unknown) =>
+        err instanceof WorkspaceError && err.code === "invalid_input" && /text-to-speech/.test(err.message),
     );
   }
 
   const failing = makeFixture({
-    speak: async () => { throw new ProviderFailure("refused", "The provider did not accept the request (404).", { status: 404 }); },
+    speak: async () => {
+      throw new ProviderFailure("refused", "The provider did not accept the request (404).", { status: 404 });
+    },
   });
   await assert.rejects(
-    () => failing.run("models.setup.connectspeech", { preset: "google", kind: "speech", key: "gm-key", model: "gemini-3.8-flash-tts" }),
-    (err: unknown) => err instanceof WorkspaceError && err.code === "precondition_failed" && /Nothing was kept/.test(err.message),
+    () =>
+      failing.run("models.setup.connectspeech", {
+        preset: "google",
+        kind: "speech",
+        key: "gm-key",
+        model: "gemini-3.8-flash-tts",
+      }),
+    (err: unknown) =>
+      err instanceof WorkspaceError && err.code === "precondition_failed" && /Nothing was kept/.test(err.message),
   );
   assert.equal(failing.ttsProbeCalls.length, 1);
   assert.equal(failing.ttsProbeCalls[0]!.model, "gemini-3.8-flash-tts");
@@ -286,17 +376,42 @@ test("models.setup.connectspeech supports kind='speech' (TTS) with live probe an
   assert.equal(ttsRes.connection.preset, "google");
   assert.equal(ttsRes.model.model, "gemini-3.8-flash-tts");
   assert.equal(ttsRes.probe.ok, true);
-  assert.equal((await okTts.repository.defaults()).find((d) => d.kind === "speech")?.model.model, "gemini-3.8-flash-tts");
+  assert.equal(
+    (await okTts.repository.defaults()).find((d) => d.kind === "speech")?.model.model,
+    "gemini-3.8-flash-tts",
+  );
   assert.equal((await okTts.repository.role("org-1", "speech"))?.model?.model, "gemini-3.8-flash-tts");
 
   // models.setup.speech confirms transcription + optional speech together, speech alone, and rejects empty input.
   const combined = makeFixture();
   await combined.repository.putConnection({
-    id: "c1", name: "OpenAI", preset: "openai", private: false,
-    limits: { concurrency: 4, timeoutMs: 30_000 }, enabled: true, version: 1, createdAt: 1, changedAt: 1, changedBy: "ada",
+    id: "c1",
+    name: "OpenAI",
+    preset: "openai",
+    private: false,
+    limits: { concurrency: 4, timeoutMs: 30_000 },
+    enabled: true,
+    version: 1,
+    createdAt: 1,
+    changedAt: 1,
+    changedBy: "ada",
   });
-  await combined.repository.putModel({ connection: "c1", model: "whisper-1", name: "whisper-1", capabilities: ["transcription"], corrected: false, enabled: true });
-  await combined.repository.putModel({ connection: "c1", model: "gpt-4o-mini-tts", name: "gpt-4o-mini-tts", capabilities: ["speech"], corrected: false, enabled: true });
+  await combined.repository.putModel({
+    connection: "c1",
+    model: "whisper-1",
+    name: "whisper-1",
+    capabilities: ["transcription"],
+    corrected: false,
+    enabled: true,
+  });
+  await combined.repository.putModel({
+    connection: "c1",
+    model: "gpt-4o-mini-tts",
+    name: "gpt-4o-mini-tts",
+    capabilities: ["speech"],
+    corrected: false,
+    enabled: true,
+  });
 
   await assert.rejects(
     () => combined.run("models.setup.speech", {}),

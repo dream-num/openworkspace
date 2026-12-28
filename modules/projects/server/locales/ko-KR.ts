@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title}(OA 승인 · {state})",
   "projects.report.intro": "프로젝트 ‘{title}’의 현재 상태는 ‘{state}’이며 담당자는 {owner}입니다.",
-  "projects.report.archiveIntro": "프로젝트 ‘{title}’의 현재 상태는 ‘{state}’(보관일: {date})이며 담당자는 {owner}입니다.",
+  "projects.report.archiveIntro":
+    "프로젝트 ‘{title}’의 현재 상태는 ‘{state}’(보관일: {date})이며 담당자는 {owner}입니다.",
   "projects.report.evidence": "연결된 리소스 {resources}개와 검증된 근거 {items}개를 추적합니다{refs}.",
   "projects.report.state.active": "진행 중",
   "projects.report.state.archived": "보관처리됨",
@@ -52,16 +53,19 @@ export default {
   "projects.report.openDashboard": "목표 대시보드 열기",
   "projects.report.advisor": "프로젝트 자문 및 알림",
   "projects.report.steps": "다음 단계",
-  "projects.report.access": "아래 인용은 방문자의 현재 워크스페이스 권한에 따라 열립니다. 고정된 과거 스냅샷은 읽기 전용으로 열립니다.",
+  "projects.report.access":
+    "아래 인용은 방문자의 현재 워크스페이스 권한에 따라 열립니다. 고정된 과거 스냅샷은 읽기 전용으로 열립니다.",
   "projects.report.tailored": "{audience} 대상 맞춤 보고서입니다.",
   "projects.report.trigger": "[모니터링 조건 충족] {summary}",
   "projects.report.clear": "미해결 자문 결과나 발생한 알림이 없습니다.",
   "projects.report.monitor": "활성 알림 {count, number}개에서 편차나 후속 검토가 필요한 상황을 확인하세요.",
-  "projects.report.review": "첨부된 프로젝트 출처에서 검증된 근거 링크를 검토하고 현재 권한에 따라 이해관계자와 공유하세요.",
+  "projects.report.review":
+    "첨부된 프로젝트 출처에서 검증된 근거 링크를 검토하고 현재 권한에 따라 이해관계자와 공유하세요.",
   "projects.report.meta": "목표: {goal} · 상태: {state} · 담당자: {owner} · 생성일: {date}",
   "projects.report.audience": "보고 대상: {audience}",
   "projects.report.snapshot": "보관된 스냅샷: {date}",
-  "projects.report.sourceInfo": "아래 각 항목은 워크스페이스의 공식 출처 또는 과거 버전 스냅샷에 연결되며 열 때 방문자의 현재 권한을 확인합니다.",
+  "projects.report.sourceInfo":
+    "아래 각 항목은 워크스페이스의 공식 출처 또는 과거 버전 스냅샷에 연결되며 열 때 방문자의 현재 권한을 확인합니다.",
   "projects.report.noBound": "보고서 생성 시 연결된 리소스나 근거가 첨부되지 않았습니다.",
   "projects.report.slideTitle": "프로젝트: {goal}({state})",
   "projects.report.owner": "담당자: {owner} · 날짜: {date}",
@@ -135,5 +139,5 @@ export default {
   "projects.notify.policyUpdated": "정책 업데이트됨: {title}(v{version})",
   "projects.notify.policyUpdatedBody": "{effectiveFrom}부터 적용: {summary}",
   "projects.availability.guest": "게스트는 워크스페이스 프로젝트 워크플로에 액세스할 수 없습니다.",
-  "projects.availability.service": "서비스 계정은 구성원의 프로젝트 워크플로에 액세스할 수 없습니다."
+  "projects.availability.service": "서비스 계정은 구성원의 프로젝트 워크플로에 액세스할 수 없습니다.",
 };

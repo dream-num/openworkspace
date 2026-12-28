@@ -118,7 +118,8 @@ export default {
   "workbench.template.everyday.label": "일상",
   "workbench.template.lead.description": "다른 사람들이 답을 기다리는 분께: 결정할 일 먼저, 그다음 프로젝트 현황.",
   "workbench.template.lead.label": "리더",
-  "workbench.template.maker.description": "디자인 및 엔지니어링용: 회의 없는 시간을 먼저, 내 작업은 크게, 나머지는 작게.",
+  "workbench.template.maker.description":
+    "디자인 및 엔지니어링용: 회의 없는 시간을 먼저, 내 작업은 크게, 나머지는 작게.",
   "workbench.template.maker.label": "만들기",
   "workbench.template.people.description": "영업, 고객지원, 인사팀용: 채팅과 메일을 크게, 그 옆에 다음 회의.",
   "workbench.template.people.label": "대화",
@@ -126,7 +127,8 @@ export default {
   "workbench.template.project.label": "프로젝트",
   "workbench.template.quiet.description": "내 목록, 다음 회의, 보던 파일. 나머지는 숫자 몇 개입니다.",
   "workbench.template.quiet.label": "조용함",
-  "workbench.template.week.description": "회의가 많은 날용: 한 주를 시간표로 보여 주고 날마다 남은 여유 시간을 표시합니다.",
+  "workbench.template.week.description":
+    "회의가 많은 날용: 한 주를 시간표로 보여 주고 날마다 남은 여유 시간을 표시합니다.",
   "workbench.template.week.label": "꽉 찬 일정",
   "workbench.untitled": "제목 없음",
 };

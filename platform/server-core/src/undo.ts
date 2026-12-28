@@ -26,22 +26,41 @@ export function reversibleAct<Act extends Pick<CapabilityAct, "undo">>(acts: rea
 }
 
 /** What an act made or changed in place, by its id: the result's for something made, the input's otherwise. */
-export function actedResource(act: Pick<CapabilityAct, "act" | "resource" | "target">, input: unknown, output: unknown, workspace: string): ResourceRef | undefined {
+export function actedResource(
+  act: Pick<CapabilityAct, "act" | "resource" | "target">,
+  input: unknown,
+  output: unknown,
+  workspace: string,
+): ResourceRef | undefined {
   const id = makes.includes(act.act) ? idOf(output) : idOf(input, act.target ?? "id");
   return id ? { workspace, type: act.resource, id } : undefined;
 }
 
-export interface InverseCall { capability: string; input: Record<string, unknown> }
+export interface InverseCall {
+  capability: string;
+  input: Record<string, unknown>;
+}
 
 /** The call that undoes a recorded act on the resource it recorded, or why there is none. */
-export function inverseCall(act: Pick<CapabilityAct, "act" | "undo"> | undefined, inverse: CapabilityDefinition | undefined, resource: ResourceRef | undefined): { inverse: InverseCall } | { reason: string } {
-  if (!act?.undo || inverse?.id !== act.undo || inverse.kind !== "command") return { reason: "This kind of act declares no undo." };
-  if (!makes.includes(act.act) && !inPlace.includes(act.act)) return { reason: "Undoing it needs what the record does not hold." };
+export function inverseCall(
+  act: Pick<CapabilityAct, "act" | "undo"> | undefined,
+  inverse: CapabilityDefinition | undefined,
+  resource: ResourceRef | undefined,
+): { inverse: InverseCall } | { reason: string } {
+  if (!act?.undo || inverse?.id !== act.undo || inverse.kind !== "command")
+    return { reason: "This kind of act declares no undo." };
+  if (!makes.includes(act.act) && !inPlace.includes(act.act))
+    return { reason: "Undoing it needs what the record does not hold." };
   if (!resource) return { reason: "The record does not name what it made, so it cannot be undone from here." };
   const required = inverse.input.required;
-  const targets = inverse.acts.flatMap((each) => each.target ? [each.target] : []);
+  const targets = inverse.acts.flatMap((each) => (each.target ? [each.target] : []));
   // One required input is the resource; an inverse that names its target says which input that is.
-  if (!Array.isArray(required) || required.length !== 1 || typeof required[0] !== "string" || (targets.length > 0 && !targets.includes(required[0]))) {
+  if (
+    !Array.isArray(required) ||
+    required.length !== 1 ||
+    typeof required[0] !== "string" ||
+    (targets.length > 0 && !targets.includes(required[0]))
+  ) {
     return { reason: "Undoing it needs what the record does not hold." };
   }
   return { inverse: { capability: inverse.id, input: { [required[0]]: resource.id } } };

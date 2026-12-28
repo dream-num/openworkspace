@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "초안",
   "office.menu.view.watermark.name": "파일 이름",
   "office.menu.view.watermark.none": "워터마크 없음",
-  "office.menu.view.zoom": "확대/축소"
+  "office.menu.view.zoom": "확대/축소",
 };

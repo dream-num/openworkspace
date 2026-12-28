@@ -6,7 +6,8 @@ export default {
   "mail.access.appPasswords.disabledNote": "الوصول الخارجي عبر IMAP وPOP معطّل، لذا لا يمكن إنشاء كلمات مرور للتطبيقات.",
   "mail.access.appPasswords.empty": "لم تُنشأ أي كلمات مرور للتطبيقات.",
   "mail.access.appPasswords.heading": "كلمات مرور التطبيقات",
-  "mail.access.appPasswords.help": "أنشئ كلمة مرور مخصّصة لتطبيق Apple Mail أو Thunderbird أو تطبيق بريد خارجي آخر. ستظهر كلمة المرور مرة واحدة فقط.",
+  "mail.access.appPasswords.help":
+    "أنشئ كلمة مرور مخصّصة لتطبيق Apple Mail أو Thunderbird أو تطبيق بريد خارجي آخر. ستظهر كلمة المرور مرة واحدة فقط.",
   "mail.access.appPasswords.nameLabel": "تسمية البرنامج أو الجهاز",
   "mail.access.appPasswords.namePlaceholder": "MacBook Mail، Thunderbird…",
   "mail.access.appPasswords.prefix": "البادئة: {prefix}",
@@ -14,7 +15,8 @@ export default {
   "mail.access.appPasswords.secretBanner": "انسخ كلمة مرور التطبيق الآن، فلن تظهر مجددًا.",
   "mail.access.disabled": "أوقفه المشرف",
   "mail.access.enabled": "مسموح",
-  "mail.access.help": "تفاصيل الاتصال للوصول إلى {mailbox} من برامج بريد خارجية. استخدم كلمة مرور تطبيق إذا كانت المصادقة الثنائية مفعّلة.",
+  "mail.access.help":
+    "تفاصيل الاتصال للوصول إلى {mailbox} من برامج بريد خارجية. استخدم كلمة مرور تطبيق إذا كانت المصادقة الثنائية مفعّلة.",
   "mail.access.hostNotSet": "تم إعداده على خادم البريد",
   "mail.access.imapDisabledNote": "أوقف مشرف مؤسستك الوصول الخارجي عبر IMAP.",
   "mail.access.imapHeading": "IMAP (البريد الوارد)",
@@ -29,7 +31,8 @@ export default {
   "mail.add.close": "إغلاق",
   "mail.add.delegated": "صندوق بريد مُفوَّض إليك في Gmail",
   "mail.add.delegatedAddress": "صندوق بريد مُفوَّض",
-  "mail.add.delegatedHint": "يتحقّق Gmail مما إذا كان المالك قد فوّض إليك صندوق البريد وقبلت التفويض. يمكنك قراءة الرسائل وإرسالها وحذفها ضمن أذونات Gmail للمفوّضين. يظهر اسمك كمرسِل للرسائل التي ترسلها.",
+  "mail.add.delegatedHint":
+    "يتحقّق Gmail مما إذا كان المالك قد فوّض إليك صندوق البريد وقبلت التفويض. يمكنك قراءة الرسائل وإرسالها وحذفها ضمن أذونات Gmail للمفوّضين. يظهر اسمك كمرسِل للرسائل التي ترسلها.",
   "mail.add.detectedProvider": "تم رصد {provider}",
   "mail.add.finding": "جارٍ البحث عن صناديق بريد مشتركة…",
   "mail.add.found": "صناديق البريد المشتركة التي يمكنك فتحها",
@@ -45,7 +48,8 @@ export default {
   "mail.add.name": "الاسم",
   "mail.add.none": "بلا أمان (هذا الجهاز فقط)",
   "mail.add.notOffered": "لا توفّر مؤسستك هذا الخيار.",
-  "mail.add.oauthHint": "تسجّل الدخول من صفحة مؤسستك. تحتفظ مساحة العمل ببيانات الدخول مشفّرة ولا تطّلع على كلمة مرورك مطلقًا.",
+  "mail.add.oauthHint":
+    "تسجّل الدخول من صفحة مؤسستك. تحتفظ مساحة العمل ببيانات الدخول مشفّرة ولا تطّلع على كلمة مرورك مطلقًا.",
   "mail.add.open": "فتح",
   "mail.add.opened": "في قائمتك",
   "mail.add.password": "كلمة مرور التطبيق",
@@ -69,13 +73,16 @@ export default {
   "mail.admin.access.allowImap": "السماح ببرامج IMAP الخارجية",
   "mail.admin.access.allowPop": "السماح ببرامج POP3 الخارجية",
   "mail.admin.access.hint": "حدّد ما إذا كان بإمكان أعضاء المؤسسة ربط برامج بريد خارجية عبر IMAP أو POP3.",
-  "mail.admin.access.ports": "المنافذ التلقائية: IMAP {imapPort} (TLS) وPOP3 {popPort} (TLS) وSMTP {smtpPort} (STARTTLS).",
+  "mail.admin.access.ports":
+    "المنافذ التلقائية: IMAP {imapPort} (TLS) وPOP3 {popPort} (TLS) وSMTP {smtpPort} (STARTTLS).",
   "mail.admin.access.title": "الوصول عبر POP وIMAP",
-  "mail.admin.accounts": "{count, plural, zero {لا حسابات} one {حساب واحد} two {حسابان} few {# حسابات} many {# حسابًا} other {# حساب}}",
+  "mail.admin.accounts":
+    "{count, plural, zero {لا حسابات} one {حساب واحد} two {حسابان} few {# حسابات} many {# حسابًا} other {# حساب}}",
   "mail.admin.add": "إضافة",
   "mail.admin.addMember": "إضافة عضو بإذن القراءة",
   "mail.admin.address": "العنوان",
-  "mail.admin.addressHint": "العنوان الذي يستخدمه خادم مساحة العمل للاتصال بخادم البريد. تُحفظ بيانات الاعتماد على الخادم ولا تُعرض مطلقًا.",
+  "mail.admin.addressHint":
+    "العنوان الذي يستخدمه خادم مساحة العمل للاتصال بخادم البريد. تُحفظ بيانات الاعتماد على الخادم ولا تُعرض مطلقًا.",
   "mail.admin.advanced": "دليل الاتصال والاختبار المحلي",
   "mail.admin.aliases.add": "إضافة اسم بديل",
   "mail.admin.aliases.added": "تمت إضافة الاسم البديل.",
@@ -87,7 +94,8 @@ export default {
   "mail.admin.aliases.title": "الأسماء البديلة لصندوق البريد",
   "mail.admin.allDepartments": "جميع الأقسام المرئية",
   "mail.admin.alreadyMember": "هذا الشخص عضو في صندوق البريد حاليًا. عدّل أذوناته في قائمة الأعضاء.",
-  "mail.admin.appleGuide": "اسمح بكلٍّ من {imap} و{smtp}. في «البريد»، اختَر «بريد آخر (IMAP)»، ثم iCloud Mail وأدخِل كلمة مرور خاصة بالتطبيق.",
+  "mail.admin.appleGuide":
+    "اسمح بكلٍّ من {imap} و{smtp}. في «البريد»، اختَر «بريد آخر (IMAP)»، ثم iCloud Mail وأدخِل كلمة مرور خاصة بالتطبيق.",
   "mail.admin.askForDomain": "اطلب من مشرف النطاقات إضافة النطاق ومشاركة سجل TXT.",
   "mail.admin.check.domains": "النطاق التجريبي فقط",
   "mail.admin.check.outside": "رُفض البريد الموجّه إلى نطاقات أخرى",
@@ -100,11 +108,13 @@ export default {
   "mail.admin.chooseSender": "اختيار حساب خدمة",
   "mail.admin.connect": "ربط خادم بريد حالي",
   "mail.admin.connected": "متصل",
-  "mail.admin.connected.hint": "صناديق بريد الأعضاء الحالية على Gmail أو Microsoft 365 أو خوادم يمكن الوصول إليها عبر IMAP وSMTP. اضبط تطبيقات المؤسسة والخوادم المسموح بها أدناه.",
+  "mail.admin.connected.hint":
+    "صناديق بريد الأعضاء الحالية على Gmail أو Microsoft 365 أو خوادم يمكن الوصول إليها عبر IMAP وSMTP. اضبط تطبيقات المؤسسة والخوادم المسموح بها أدناه.",
   "mail.admin.connected.title": "صناديق البريد التي يربطها الأعضاء",
   "mail.admin.connectedMailboxes": "صناديق البريد المرتبطة",
   "mail.admin.connectHint": "نسخة تشغّلها المؤسسة حاليًا ويمكن الوصول إليها عبر HTTPS.",
-  "mail.admin.connectHow": "في الإعدادات أدناه، اضبط «خادم البريد» على «متصل»، ثم أدخِل عنوانه واسم المشرف والمفتاح السري.",
+  "mail.admin.connectHow":
+    "في الإعدادات أدناه، اضبط «خادم البريد» على «متصل»، ثم أدخِل عنوانه واسم المشرف والمفتاح السري.",
   "mail.admin.createMailbox": "إنشاء صندوق البريد وتخصيصه",
   "mail.admin.createShared": "إنشاء صندوق بريد مشترك",
   "mail.admin.deliverability.checking": "جارٍ فحص DNS…",
@@ -127,9 +137,11 @@ export default {
   "mail.admin.deliverability.mailHostPlaceholder": "mail.example.com",
   "mail.admin.deliverability.outboundIp": "عنوان IP الصادر (اختياري)",
   "mail.admin.deliverability.outboundIpPlaceholder": "198.51.101.25",
-  "mail.admin.deliverability.preflightNote": "عدد عناصر DNS المطلوب مراجعتها: {count, number}. تأكّد من وصول الرسالة إلى البريد الوارد للمستلم.",
+  "mail.admin.deliverability.preflightNote":
+    "عدد عناصر DNS المطلوب مراجعتها: {count, number}. تأكّد من وصول الرسالة إلى البريد الوارد للمستلم.",
   "mail.admin.deliverability.recommended": "موصى به",
-  "mail.admin.deliverability.recordsHint": "انسخ هذه السجلات والصقها في إعدادات موفّر DNS، ثم أجرِ فحصًا مباشرًا لنظام DNS بعد اكتمال انتشار التغييرات.",
+  "mail.admin.deliverability.recordsHint":
+    "انسخ هذه السجلات والصقها في إعدادات موفّر DNS، ثم أجرِ فحصًا مباشرًا لنظام DNS بعد اكتمال انتشار التغييرات.",
   "mail.admin.deliverability.recordsTable": "سجلات DNS المتوقعة",
   "mail.admin.deliverability.recordsTitle": "سجلات DNS المطلوب نشرها",
   "mail.admin.deliverability.refreshRecords": "عرض السجلات المتوقعة",
@@ -144,7 +156,8 @@ export default {
   "mail.admin.deliverability.status.warn": "تحذير",
   "mail.admin.deliverability.testFrom": "عنوان المرسِل (اختياري)",
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
-  "mail.admin.deliverability.testSendHint": "أرسِل رسالة تشخيصية عبر خادم البريد أو بوابة الإرسال للتحقّق من التسليم وفحص ترويسات المصادقة.",
+  "mail.admin.deliverability.testSendHint":
+    "أرسِل رسالة تشخيصية عبر خادم البريد أو بوابة الإرسال للتحقّق من التسليم وفحص ترويسات المصادقة.",
   "mail.admin.deliverability.testSendTitle": "إرسال اختبار تشخيصي",
   "mail.admin.deliverability.testTo": "عنوان المستلم",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
@@ -154,7 +167,8 @@ export default {
   "mail.admin.delivery.before": "أُرسل حتى",
   "mail.admin.delivery.find": "بحث",
   "mail.admin.delivery.from": "المرسِل",
-  "mail.admin.delivery.hint": "اطّلع على نتيجة التسليم لكل مستلم للرسائل المرسلة من خادم المؤسسة. تُسجّل عمليات البحث في سجل التدقيق ولا يُحفظ موضوع الرسالة أو نصّها.",
+  "mail.admin.delivery.hint":
+    "اطّلع على نتيجة التسليم لكل مستلم للرسائل المرسلة من خادم المؤسسة. تُسجّل عمليات البحث في سجل التدقيق ولا يُحفظ موضوع الرسالة أو نصّها.",
   "mail.admin.delivery.kept": "مدة الاحتفاظ بسجلات التسليم بالأيام: {days} (راجع mail.delivery.retentionDays أدناه).",
   "mail.admin.delivery.messageId": "Message-ID",
   "mail.admin.delivery.nothing": "لا توجد رسائل مرسلة مطابقة.",
@@ -167,7 +181,8 @@ export default {
   "mail.admin.delivery.updated": "آخر تغيير",
   "mail.admin.department": "التصفية حسب القسم",
   "mail.admin.domainAdd": "أضِف نطاقك في «الحساب › النطاقات» وانسخ سجل TXT.",
-  "mail.admin.domainRoute": "أضِف النطاق المثبَت ملكيته إلى خادم البريد واتّبع تعليمات إعداد MX الخاصة به. إثبات الملكية وحده لا يضبط توجيه البريد.",
+  "mail.admin.domainRoute":
+    "أضِف النطاق المثبَت ملكيته إلى خادم البريد واتّبع تعليمات إعداد MX الخاصة به. إثبات الملكية وحده لا يضبط توجيه البريد.",
   "mail.admin.domains": "النطاقات",
   "mail.admin.domainsHint": "نطاقات البريد التي يستضيفها الخادم.",
   "mail.admin.domainUnverified": "لم يتم إثبات الملكية",
@@ -201,12 +216,15 @@ export default {
   "mail.admin.gateway.title": "بوابة البريد الصادر",
   "mail.admin.gateway.user": "اسم المستخدم (اختياري)",
   "mail.admin.give": "تخصيص صندوق بريد",
-  "mail.admin.googleGuide": "اضبط عميل OAuth من Google وسجّل عنوان معاودة الاتصال أدناه. يمكن للأعضاء بعدها تسجيل الدخول باستخدام Google.",
+  "mail.admin.googleGuide":
+    "اضبط عميل OAuth من Google وسجّل عنوان معاودة الاتصال أدناه. يمكن للأعضاء بعدها تسجيل الدخول باستخدام Google.",
   "mail.admin.imapServers": "خوادم IMAP وSMTP المسموح بها: {servers}",
   "mail.admin.imapSettings": "iCloud وحسابات IMAP الأخرى",
-  "mail.admin.importScopes": "لاستيراد البريد القديم، اسمح بالإذن {google} في تطبيق Google أو بالإذن المفوَّض {microsoft} مع الوصول بلا إنترنت في Microsoft Entra.",
+  "mail.admin.importScopes":
+    "لاستيراد البريد القديم، اسمح بالإذن {google} في تطبيق Google أو بالإذن المفوَّض {microsoft} مع الوصول بلا إنترنت في Microsoft Entra.",
   "mail.admin.incomplete": "الإعداد غير مكتمل",
-  "mail.admin.lead": "يستخدم خادم بريد المؤسسة خدمة البريد المدمجة في Open Workspace التي لا يمكن الوصول إليها إلا من خادم مساحة العمل.",
+  "mail.admin.lead":
+    "يستخدم خادم بريد المؤسسة خدمة البريد المدمجة في Open Workspace التي لا يمكن الوصول إليها إلا من خادم مساحة العمل.",
   "mail.admin.loading": "جارٍ التحميل…",
   "mail.admin.mail.settings.name": "البريد",
   "mail.admin.mailbox": "صندوق البريد",
@@ -214,7 +232,8 @@ export default {
   "mail.admin.manage": "إدارة",
   "mail.admin.manageDomains": "إدارة نطاقات الشركة",
   "mail.admin.membersOf": "أعضاء {address}",
-  "mail.admin.microsoftGuide": "اضبط تطبيق Microsoft والمستأجر وعنوان معاودة الاتصال. يمنح الأعضاء بعد ذلك الإذن بالوصول إلى صناديق بريدهم.",
+  "mail.admin.microsoftGuide":
+    "اضبط تطبيق Microsoft والمستأجر وعنوان معاودة الاتصال. يمنح الأعضاء بعد ذلك الإذن بالوصول إلى صناديق بريدهم.",
   "mail.admin.needProvider": "فعِّل مقدّم خدمة وأكمِل إعداداته أدناه قبل ربط صندوق بريد.",
   "mail.admin.nextPage": "الصفحة التالية",
   "mail.admin.noImapServers": "لم يُسمح بعد بأي خادم IMAP أو SMTP.",
@@ -223,14 +242,16 @@ export default {
   "mail.admin.none": "بلا",
   "mail.admin.notAnswering": "لا يستجيب",
   "mail.admin.notConfigured": "لم يتم الإعداد",
-  "mail.admin.notOffered": "لا يتوفّر البريد المستضاف ذاتيًا في هذا النشر. يمكن للمشرفين تفعيله باستخدام WORKSPACE_MAIL_SELF_HOSTED.",
+  "mail.admin.notOffered":
+    "لا يتوفّر البريد المستضاف ذاتيًا في هذا النشر. يمكن للمشرفين تفعيله باستخدام WORKSPACE_MAIL_SELF_HOSTED.",
   "mail.admin.notOfferedYet": "غير متاح",
   "mail.admin.offered": "متاح",
   "mail.admin.openAdd": "ربط صندوق بريدي في «البريد»",
   "mail.admin.openWebMail": "فتح في بريد الويب",
   "mail.admin.passed": "ناجح",
   "mail.admin.people": "صناديق بريد الأعضاء",
-  "mail.admin.peopleHint": "اعرف من يملك كل صندوق بريد على خادم البريد. يفتح كل عضو صندوقه في بريد الويب ويصل من خلاله إلى الصناديق المشتركة.",
+  "mail.admin.peopleHint":
+    "اعرف من يملك كل صندوق بريد على خادم البريد. يفتح كل عضو صندوقه في بريد الويب ويصل من خلاله إلى الصناديق المشتركة.",
   "mail.admin.person": "الشخص",
   "mail.admin.previousPage": "الصفحة السابقة",
   "mail.admin.production": "إعداد نسخة لبيئة الإنتاج",
@@ -252,7 +273,8 @@ export default {
   "mail.admin.requiresServer": "اربط خادم بريد يعمل لإدارة صناديق بريد المؤسسة.",
   "mail.admin.retain": "الاحتفاظ بصندوق بريد",
   "mail.admin.retainedDone": "يمكن للخلف فتح صندوق البريد المحفوظ من قائمة صندوق بريده.",
-  "mail.admin.retainHelp": "علِّق عضوية الشخص المغادر في المؤسسة، وأوقِف تسجيل الدخول المباشر إلى صندوق بريده، وميّز الصندوق بأنه محفوظ، وامنح خلفه إذن القراءة فقط.",
+  "mail.admin.retainHelp":
+    "علِّق عضوية الشخص المغادر في المؤسسة، وأوقِف تسجيل الدخول المباشر إلى صندوق بريده، وميّز الصندوق بأنه محفوظ، وامنح خلفه إذن القراءة فقط.",
   "mail.admin.right.manage": "يمكن لـ {name} إدارة أعضاء صندوق البريد هذا",
   "mail.admin.right.read": "يمكن لـ {name} قراءة رسائل صندوق البريد هذا",
   "mail.admin.right.sendAs": "يمكن لـ {name} إرسال رسائل من هذا العنوان",
@@ -271,7 +293,8 @@ export default {
   "mail.admin.rules.dir.outbound": "الصادر",
   "mail.admin.rules.direction": "الاتجاه",
   "mail.admin.rules.domainPlaceholder": "example.com",
-  "mail.admin.rules.hint": "تُفحَص القواعد تلقائيًا قبل تسليم البريد الوارد أو إرسال البريد الصادر لرفض الرسائل المطابقة أو عزلها أو توجيهها أو وسمها.",
+  "mail.admin.rules.hint":
+    "تُفحَص القواعد تلقائيًا قبل تسليم البريد الوارد أو إرسال البريد الصادر لرفض الرسائل المطابقة أو عزلها أو توجيهها أو وسمها.",
   "mail.admin.rules.match": "شروط المطابقة",
   "mail.admin.rules.name": "اسم القاعدة",
   "mail.admin.rules.senderDomain": "نطاق المُرسِل",
@@ -287,8 +310,10 @@ export default {
   "mail.admin.security.action.reject": "رفض الرسالة",
   "mail.admin.security.action.spam": "التسليم إلى مجلد الرسائل غير المرغوب فيها",
   "mail.admin.security.blockExecutables": "حظر المرفقات القابلة للتنفيذ (.exe، .bat، .vbs)",
-  "mail.admin.security.hint": "اضبط فلترة الرسائل غير المرغوب فيها وحظر المرفقات المصابة وحدود حجم المرفقات (افتراضيًا 25 MB للإرسال و50 MB للاستلام) والإشعار القانوني الإلزامي أسفل كل رسالة صادرة.",
-  "mail.admin.security.legalHint": "يضيفه الخادم تلقائيًا إلى نهاية الرسائل الصادرة بالنص العادي وHTML. لا يمكن للمُرسِلين إزالته.",
+  "mail.admin.security.hint":
+    "اضبط فلترة الرسائل غير المرغوب فيها وحظر المرفقات المصابة وحدود حجم المرفقات (افتراضيًا 25 MB للإرسال و50 MB للاستلام) والإشعار القانوني الإلزامي أسفل كل رسالة صادرة.",
+  "mail.admin.security.legalHint":
+    "يضيفه الخادم تلقائيًا إلى نهاية الرسائل الصادرة بالنص العادي وHTML. لا يمكن للمُرسِلين إزالته.",
   "mail.admin.security.legalPlaceholder": "إشعار السرية المضاف إلى نهاية جميع الرسائل الصادرة…",
   "mail.admin.security.legalSignature": "الإشعار القانوني الإلزامي",
   "mail.admin.security.maxInboundMb": "أقصى حجم للمرفقات الواردة (MB)",
@@ -303,7 +328,8 @@ export default {
   "mail.admin.senderAccount": "حساب خدمة",
   "mail.admin.senderAddress": "عنوان إرسال مخصّص",
   "mail.admin.senders": "عناوين الإرسال للمؤسسة",
-  "mail.admin.sendersHint": "اختَر صندوق بريد مخصّصًا على هذا الخادم. يمكن لحساب الخدمة إرسال رسائل جديدة بعد موافقة مراجع سير العمل.",
+  "mail.admin.sendersHint":
+    "اختَر صندوق بريد مخصّصًا على هذا الخادم. يمكن لحساب الخدمة إرسال رسائل جديدة بعد موافقة مراجع سير العمل.",
   "mail.admin.server": "الحالة",
   "mail.admin.serverHint": "يوضّح ما إذا كان لدى المؤسسة خادم بريد وما إذا كان يستجيب الآن.",
   "mail.admin.settings": "الإعدادات",
@@ -312,11 +338,14 @@ export default {
   "mail.admin.setupServer": "اضبط الخدمة التي تستضيف صناديق بريد مؤسستك.",
   "mail.admin.shared": "صناديق البريد المشتركة",
   "mail.admin.sharedAddress": "العنوان",
-  "mail.admin.sharedHint": "يفتح الأعضاء صناديق بريد مثل support@ بحساباتهم الخاصة. تُمنح أذونات القراءة والإرسال من هذا العنوان وإدارة الأعضاء كلٌّ على حدة.",
+  "mail.admin.sharedHint":
+    "يفتح الأعضاء صناديق بريد مثل support@ بحساباتهم الخاصة. تُمنح أذونات القراءة والإرسال من هذا العنوان وإدارة الأعضاء كلٌّ على حدة.",
   "mail.admin.sharedName": "الاسم",
   "mail.admin.startTest": "بدء اختبار محلي",
-  "mail.admin.startTestHint": "اختبِر البريد على هذا الجهاز باستخدام Alice وBob على النطاق التجريبي openworkspace.test. لا يُرسَل أي شيء إلى الإنترنت.",
-  "mail.admin.startTestThen": "نفِّذ الأمر في نافذة طرفية على الجهاز الذي تعمل عليه مساحة العمل، ثم أعِد تشغيل مساحة العمل. عند تنفيذ الأمر مجددًا، تُحفَظ الحسابات والرسائل الحالية.",
+  "mail.admin.startTestHint":
+    "اختبِر البريد على هذا الجهاز باستخدام Alice وBob على النطاق التجريبي openworkspace.test. لا يُرسَل أي شيء إلى الإنترنت.",
+  "mail.admin.startTestThen":
+    "نفِّذ الأمر في نافذة طرفية على الجهاز الذي تعمل عليه مساحة العمل، ثم أعِد تشغيل مساحة العمل. عند تنفيذ الأمر مجددًا، تُحفَظ الحسابات والرسائل الحالية.",
   "mail.admin.state": "الحالة",
   "mail.admin.successorMailbox": "صندوق بريد الخلف",
   "mail.admin.tabs.delivery": "التسليم",
@@ -324,13 +353,15 @@ export default {
   "mail.admin.tabs.domains": "النطاقات",
   "mail.admin.tabs.domainsHelp": "أثبِت ملكية النطاق ثم تحقّق من قبول خادم البريد للرسائل الموجّهة إلى ذلك النطاق.",
   "mail.admin.tabs.external": "خدمات البريد",
-  "mail.admin.tabs.externalHelp": "اختَر مقدّمي الخدمة الذين يمكن للأعضاء ربطهم. يسجّل كل عضو الدخول إلى صندوق بريده في «البريد».",
+  "mail.admin.tabs.externalHelp":
+    "اختَر مقدّمي الخدمة الذين يمكن للأعضاء ربطهم. يسجّل كل عضو الدخول إلى صندوق بريده في «البريد».",
   "mail.admin.tabs.mailboxes": "صناديق البريد",
   "mail.admin.tabs.mailboxesHelp": "ابحث عن عضو لتخصيص صندوق بريد أو إدارة عناوين مشتركة أو تسليم البريد لشخص آخر.",
   "mail.admin.tabs.migration": "نقل البيانات",
   "mail.admin.tabs.migrationHelp": "انسخ الرسائل القديمة إلى صناديق بريد المؤسسة. يُربط الحساب الشخصي في خطوة منفصلة.",
   "mail.admin.tabs.overview": "الإعداد",
-  "mail.admin.tabs.overviewHelp": "اختَر طريقة استلام البريد. استخدِم نطاقك لصناديق بريد المؤسسة أو اسمح للأعضاء بربط حساباتهم الحالية.",
+  "mail.admin.tabs.overviewHelp":
+    "اختَر طريقة استلام البريد. استخدِم نطاقك لصناديق بريد المؤسسة أو اسمح للأعضاء بربط حساباتهم الحالية.",
   "mail.admin.tabs.rules": "التوجيه والأمان",
   "mail.admin.tabs.rulesHelp": "حدّد قواعد التسليم وبرامج البريد المسموح بها وسياسات الفلترة والبوابة لبريد المؤسسة.",
   "mail.admin.tabs.server": "خادم البريد",
@@ -339,7 +370,8 @@ export default {
   "mail.admin.test": "اختبار الاتصال",
   "mail.admin.testing": "جارٍ الاختبار…",
   "mail.admin.testMailboxes": "صناديق بريد الاختبار",
-  "mail.admin.testMailboxesHint": "صناديق بريد تجريبية مرتبطة بمشرفي مساحة العمل. يُفتح صندوق البريد الوارد الخاص بـ Alice أولًا.",
+  "mail.admin.testMailboxesHint":
+    "صناديق بريد تجريبية مرتبطة بمشرفي مساحة العمل. يُفتح صندوق البريد الوارد الخاص بـ Alice أولًا.",
   "mail.admin.testResults": "نتائج اختبار الاتصال",
   "mail.admin.thisMachine": "على هذا الجهاز فقط.",
   "mail.admin.title": "البريد",
@@ -413,10 +445,12 @@ export default {
   "mail.ai.tone.direct": "مباشر",
   "mail.ai.tone.friendly": "ودّي",
   "mail.ai.tone.professional": "مهني",
-  "mail.ai.unavailable": "مساعد الذكاء الاصطناعي للبريد الإلكتروني غير متاح. يمكن للمشرف تفعيله في الإدارة › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
+  "mail.ai.unavailable":
+    "مساعد الذكاء الاصطناعي للبريد الإلكتروني غير متاح. يمكن للمشرف تفعيله في الإدارة › التطبيقات › نماذج الذكاء الاصطناعي وسياساته.",
   "mail.aiDisclosure.containsAi": "يتضمّن محتوى أنشأه الذكاء الاصطناعي",
   "mail.aiDisclosure.sentByAi": "أنشأه الذكاء الاصطناعي وأرسله مساعد الذكاء الاصطناعي",
-  "mail.aliases.help": "تصل الرسائل المرسلة إلى هذه الأسماء البديلة إلى {mailbox}. يدير المشرفون الأسماء البديلة في الإدارة › التطبيقات › البريد الإلكتروني.",
+  "mail.aliases.help":
+    "تصل الرسائل المرسلة إلى هذه الأسماء البديلة إلى {mailbox}. يدير المشرفون الأسماء البديلة في الإدارة › التطبيقات › البريد الإلكتروني.",
   "mail.aliases.list": "الأسماء البديلة لصندوق البريد",
   "mail.aliases.none": "لم تُخصّص أي أسماء بديلة لصندوق البريد هذا.",
   "mail.aliases.title": "الأسماء البديلة الخاصة بي",
@@ -434,7 +468,8 @@ export default {
   "mail.blocked.blockButton": "حظر المرسِل",
   "mail.blocked.blockSender": "حظر {sender}",
   "mail.blocked.empty": "لم تحظر أي مرسِل.",
-  "mail.blocked.help": "تُنقل الرسائل الواردة من عناوين بريد أو نطاقات مسبوقة بعلامة @ ومحظورة تلقائيًا إلى الرسائل غير المرغوب فيها أو المهملات.",
+  "mail.blocked.help":
+    "تُنقل الرسائل الواردة من عناوين بريد أو نطاقات مسبوقة بعلامة @ ومحظورة تلقائيًا إلى الرسائل غير المرغوب فيها أو المهملات.",
   "mail.blocked.list": "قائمة المرسِلين المحظورين",
   "mail.blocked.placeholder": "spammer@example.com أو @spam.example",
   "mail.blocked.removed": "تم إلغاء حظر {sender}.",
@@ -503,7 +538,8 @@ export default {
   "mail.compose.linkPlaceholder": "https://example.com",
   "mail.compose.linkText": "النص المراد عرضه",
   "mail.compose.linkUrl": "عنوان ويب أو بريد إلكتروني",
-  "mail.compose.localTestWarning": "يقتصر التسليم من صندوق البريد التجريبي هذا على openworkspace.test. ستُرفض العناوين الخارجية ({addresses}) ما لم تربط خادم بريد للإنتاج أو بوابة SMTP صادرة أو صندوق بريد شخصيًا.",
+  "mail.compose.localTestWarning":
+    "يقتصر التسليم من صندوق البريد التجريبي هذا على openworkspace.test. ستُرفض العناوين الخارجية ({addresses}) ما لم تربط خادم بريد للإنتاج أو بوابة SMTP صادرة أو صندوق بريد شخصيًا.",
   "mail.compose.minimize": "تصغير",
   "mail.compose.notSaved": "لم تُحفظ المسودة: {reason}",
   "mail.compose.numberedList": "قائمة مرقّمة",
@@ -536,7 +572,8 @@ export default {
   "mail.compose.title.reply": "ردّ",
   "mail.compose.title.replyAll": "ردّ على الكل",
   "mail.compose.to": "إلى",
-  "mail.compose.tooLarge": "الحد الأقصى للحجم الإجمالي للملفات هو {megabytes} ميغابايت. شارِك الملفات الأكبر من مساحة الملفات.",
+  "mail.compose.tooLarge":
+    "الحد الأقصى للحجم الإجمالي للملفات هو {megabytes} ميغابايت. شارِك الملفات الأكبر من مساحة الملفات.",
   "mail.compose.tryAgain": "إعادة المحاولة",
   "mail.compose.underline": "تسطير",
   "mail.compose.undo": "التراجع عن التعديل",
@@ -550,8 +587,10 @@ export default {
   "mail.desk.archive": "أرشفة «{subject}»",
   "mail.desk.archived": "تمت الأرشفة: {subject}",
   "mail.desk.drafted": "الرد جاهز. عدّل ما تشاء.",
-  "mail.desk.headline": "{count, plural, zero {لا رسائل غير مقروءة} one {رسالة واحدة غير مقروءة} two {رسالتان غير مقروءتين} few {# رسائل غير مقروءة} many {# رسالة غير مقروءة} other {# رسالة غير مقروءة}}",
-  "mail.desk.latest": "{count, plural, =0 {{name}: {subject}} zero {{name}: {subject}} one {رسالة واحدة غير مقروءة. {name}: {subject}} two {رسالتان غير مقروءتين. {name}: {subject}} few {# رسائل غير مقروءة. {name}: {subject}} many {# رسالة غير مقروءة. {name}: {subject}} other {# رسالة غير مقروءة. {name}: {subject}}}",
+  "mail.desk.headline":
+    "{count, plural, zero {لا رسائل غير مقروءة} one {رسالة واحدة غير مقروءة} two {رسالتان غير مقروءتين} few {# رسائل غير مقروءة} many {# رسالة غير مقروءة} other {# رسالة غير مقروءة}}",
+  "mail.desk.latest":
+    "{count, plural, =0 {{name}: {subject}} zero {{name}: {subject}} one {رسالة واحدة غير مقروءة. {name}: {subject}} two {رسالتان غير مقروءتين. {name}: {subject}} few {# رسائل غير مقروءة. {name}: {subject}} many {# رسالة غير مقروءة. {name}: {subject}} other {# رسالة غير مقروءة. {name}: {subject}}}",
   "mail.desk.marked": "تم وضع علامة «مقروءة»: {subject}",
   "mail.desk.new": "غير مقروءة",
   "mail.desk.none": "البريد الوارد فارغ",
@@ -572,13 +611,15 @@ export default {
   "mail.desk.sample.notesText": "محضر يوم الثلاثاء جاهز. هل ينقصه شيء؟",
   "mail.desk.sample.offer": "سؤالان حول عرضكم",
   "mail.desk.sample.offerFrom": "قسم المشتريات في Globex",
-  "mail.desk.sample.offerText": "شكرًا على العرض. يبدو لنا جيدًا، وتبقّت نقطتان.\nهل الدفع على دفعتين أم مرة واحدة بعد التسليم؟ وهل يمكنكم التسليم قبل 20 فبراير؟\nيُرجى إبلاغنا قبل يوم الاثنين حتى نتمكن من الموافقة.",
+  "mail.desk.sample.offerText":
+    "شكرًا على العرض. يبدو لنا جيدًا، وتبقّت نقطتان.\nهل الدفع على دفعتين أم مرة واحدة بعد التسليم؟ وهل يمكنكم التسليم قبل 20 فبراير؟\nيُرجى إبلاغنا قبل يوم الاثنين حتى نتمكن من الموافقة.",
   "mail.desk.send": "إرسال الرد",
   "mail.desk.sent": "تم إرسال الرد إلى {name}",
   "mail.desk.text": "نص الرسالة",
   "mail.desk.to": "الرد على {name}",
   "mail.desk.toMe": "إليّ، {time}",
-  "mail.desk.unread": "{count, plural, zero {# غير مقروءة} one {# غير مقروءة} two {# غير مقروءة} few {# غير مقروءة} many {# غير مقروءة} other {# غير مقروءة}}",
+  "mail.desk.unread":
+    "{count, plural, zero {# غير مقروءة} one {# غير مقروءة} two {# غير مقروءة} few {# غير مقروءة} many {# غير مقروءة} other {# غير مقروءة}}",
   "mail.desk.unsent": "لم يُرسل الرد إلى {name}. يُرجى التحقق من البريد.",
   "mail.desk.goes": "سيُرسل هذا الرد إلى {name}. أرسله مرة أخرى للتأكيد.",
   "mail.desk.already": "سبق إرسال رد إلى {name}. أرسل مرة أخرى لإرسال هذا الرد أيضًا.",
@@ -613,12 +654,18 @@ export default {
   "mail.import.credential": "كلمة مرور أو رمز مخصّص",
   "mail.import.customImap": "خادم IMAP آخر",
   "mail.import.cutover": "تحويل البريد الوارد إلى هذا الخادم",
-  "mail.import.cutover.delivery": "أرسِل رسالة من صندوق بريد خارجي مستقل ورُدّ عليها من بريد الويب. تأكّد من وصول الرسالتين وقارِن أعداد الرسائل في المجلدات وعيّنة من المرفقات بين صندوقَي البريد.",
-  "mail.import.cutover.end": "بعد توقّف الخادم القديم عن استقبال البريد ونجاح الإرسال والاستلام، اختَر «إنهاء الاستيراد» لمحو نسخة العمل وبيانات الاعتماد المخصّصة للاستيراد وحده.",
-  "mail.import.cutover.preflight": "تحقّق من اسم مضيف البريد وعنوان IP العام الثابت وسجل DNS العكسي (PTR) وشهادة TLS وSPF وDKIM وDMARC. اختبِر استقبال SMTP عبر المنفذ 25 والإرسال عبر المنفذ 25 أو خادم الترحيل المُعدّ للمصادقة.",
-  "mail.import.cutover.sample": "شغّل الاستيراد وافتح عيّنة من الرسائل في بريد الويب. راجع المرفقات والمجلدات والعلامات. عالِج حالات الفشل قبل تحويل التسليم.",
-  "mail.import.cutover.switch": "وجّه سجل MX للنطاق إلى اسم مضيف البريد الذي تحقّقت منه. اترك الخادم القديم يستقبل البريد. كرّر «تشغيل مجددًا» حتى لا تُنسخ أي رسائل جديدة ولا تُسجَّل أي أخطاء عالقة.",
-  "mail.import.cutover.ttl": "دوّن وجهات MX والأولويات وقيمة TTL الحالية. خفّض قيمة TTL لدى مقدّم خدمة DNS وانتظر انتهاء مدة TTL السابقة.",
+  "mail.import.cutover.delivery":
+    "أرسِل رسالة من صندوق بريد خارجي مستقل ورُدّ عليها من بريد الويب. تأكّد من وصول الرسالتين وقارِن أعداد الرسائل في المجلدات وعيّنة من المرفقات بين صندوقَي البريد.",
+  "mail.import.cutover.end":
+    "بعد توقّف الخادم القديم عن استقبال البريد ونجاح الإرسال والاستلام، اختَر «إنهاء الاستيراد» لمحو نسخة العمل وبيانات الاعتماد المخصّصة للاستيراد وحده.",
+  "mail.import.cutover.preflight":
+    "تحقّق من اسم مضيف البريد وعنوان IP العام الثابت وسجل DNS العكسي (PTR) وشهادة TLS وSPF وDKIM وDMARC. اختبِر استقبال SMTP عبر المنفذ 25 والإرسال عبر المنفذ 25 أو خادم الترحيل المُعدّ للمصادقة.",
+  "mail.import.cutover.sample":
+    "شغّل الاستيراد وافتح عيّنة من الرسائل في بريد الويب. راجع المرفقات والمجلدات والعلامات. عالِج حالات الفشل قبل تحويل التسليم.",
+  "mail.import.cutover.switch":
+    "وجّه سجل MX للنطاق إلى اسم مضيف البريد الذي تحقّقت منه. اترك الخادم القديم يستقبل البريد. كرّر «تشغيل مجددًا» حتى لا تُنسخ أي رسائل جديدة ولا تُسجَّل أي أخطاء عالقة.",
+  "mail.import.cutover.ttl":
+    "دوّن وجهات MX والأولويات وقيمة TTL الحالية. خفّض قيمة TTL لدى مقدّم خدمة DNS وانتظر انتهاء مدة TTL السابقة.",
   "mail.import.end": "إنهاء الاستيراد",
   "mail.import.erase": "محو نسخة العمل والإنهاء",
   "mail.import.eraseHelp": "عند الإنهاء، تُمحى نسخة العمل الخاصة ونقاط التحقق التابعة لها. يحتفظ صندوقا البريد بالرسائل.",
@@ -668,7 +715,8 @@ export default {
   "mail.import.personalUnavailable": "لا تسمح مؤسستك بعمليات استيراد شخصية جديدة لصندوق البريد هذا.",
   "mail.import.port": "منفذ IMAP",
   "mail.import.prepare": "المتابعة إلى بيانات الدخول المخصّصة",
-  "mail.import.providerToken": "يؤدي تسجيل الدخول عبر مقدّم الخدمة إلى منح {scope} للمضيف {host} والسماح لـ OWS بتجديد الوصول أثناء الاستيراد.",
+  "mail.import.providerToken":
+    "يؤدي تسجيل الدخول عبر مقدّم الخدمة إلى منح {scope} للمضيف {host} والسماح لـ OWS بتجديد الوصول أثناء الاستيراد.",
   "mail.import.reason.ambiguous": "تعذّر التمييز بين رسائل المصدر",
   "mail.import.reason.copy_failed": "تعذّر النسخ",
   "mail.import.reason.disk_full": "مساحة التخزين ممتلئة",
@@ -702,14 +750,16 @@ export default {
   "mail.import.wizard.csvApply": "تحميل صفوف CSV",
   "mail.import.wizard.csvEmpty": "لم يُعثر على صفوف صالحة لتعيين صناديق البريد في ملف CSV.",
   "mail.import.wizard.csvFile": "ملف CSV",
-  "mail.import.wizard.csvHelp": "استخدم صفًا لكل صندوق بريد بالتنسيق sourceAddress,targetAddress[,sourceUser[,password]]. الحد الأقصى 100 صندوق بريد لكل مهمة.",
+  "mail.import.wizard.csvHelp":
+    "استخدم صفًا لكل صندوق بريد بالتنسيق sourceAddress,targetAddress[,sourceUser[,password]]. الحد الأقصى 100 صندوق بريد لكل مهمة.",
   "mail.import.wizard.csvLoaded": "عدد تعيينات صناديق البريد التي حُمّلت من ملف CSV هو {count, number}.",
   "mail.import.wizard.csvPaste": "لصق صفوف CSV",
   "mail.import.wizard.csvPlaceholder": "source@legacy.example,alice@openworkspace.test",
   "mail.import.wizard.csvToggle": "تحميل تعيين صناديق البريد بتنسيق CSV أو لصقه",
   "mail.import.wizard.folderMap": "تعيين المجلدات (اختياري)",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
-  "mail.import.wizard.hint": "انقل ما يصل إلى 100 صندوق بريد دفعة واحدة من خادم بريد ويب أو IMAP مع الاحتفاظ بالمجلدات وإزالة التكرارات وتتبّع الأخطاء لكل صندوق بريد.",
+  "mail.import.wizard.hint":
+    "انقل ما يصل إلى 100 صندوق بريد دفعة واحدة من خادم بريد ويب أو IMAP مع الاحتفاظ بالمجلدات وإزالة التكرارات وتتبّع الأخطاء لكل صندوق بريد.",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "اسم عملية النقل",
   "mail.import.wizard.jobNamePlaceholder": "نقل بريد الفريق في الربع الرابع",
@@ -724,7 +774,8 @@ export default {
   "mail.import.wizard.sourcePlaceholder": "user@legacy.example",
   "mail.import.wizard.start": "بدء النقل المجمّع",
   "mail.import.wizard.started": "تم تحديث مهمة النقل «{name}».",
-  "mail.import.wizard.summary": "صناديق البريد: {completed}/{total} · نُسخ: {copied} · تم تخطّي: {skipped} · تعذّر: {failed}",
+  "mail.import.wizard.summary":
+    "صناديق البريد: {completed}/{total} · نُسخ: {copied} · تم تخطّي: {skipped} · تعذّر: {failed}",
   "mail.import.wizard.targetPlaceholder": "user@openworkspace.test",
   "mail.import.wizard.title": "نقل البريد بشكل مجمّع (حتى 100 صندوق بريد)",
   "mail.import.wizard.tooMany": "الحد الأقصى لعدد صناديق البريد في مهمة النقل المجمّع هو {max}.",
@@ -787,7 +838,8 @@ export default {
   "mail.merge.draftCleanupFailed": "تعذّرت إزالة المسودة: {reason}",
   "mail.merge.emailColumn": "بريد المستلم الإلكتروني",
   "mail.merge.emailPlaceholder": "user@example.com",
-  "mail.merge.help": "استخدم عناصر نائبة مثل '{{name}}' و'{{company}}' في الموضوع أو الرسالة. يتلقّى كل مستلم رسالة منفصلة.",
+  "mail.merge.help":
+    "استخدم عناصر نائبة مثل '{{name}}' و'{{company}}' في الموضوع أو الرسالة. يتلقّى كل مستلم رسالة منفصلة.",
   "mail.merge.importCsv": "لصق CSV (email,name,company)",
   "mail.merge.nameColumn": "اسم المستلم",
   "mail.merge.namePlaceholder": "الاسم ('{{name}}')",
@@ -821,20 +873,25 @@ export default {
   "mail.read.nextTry": "المحاولة التالية: {time}",
   "mail.read.openMessage": "فتح {name}",
   "mail.read.original": "الرسالة الأصلية",
-  "mail.read.protection.ordinary": "بريد عادي: يُشفّر النقل بين الخادمين فقط إذا كان كلاهما يدعم التشفير. لا يوجد تشفير بين الطرفين.",
+  "mail.read.protection.ordinary":
+    "بريد عادي: يُشفّر النقل بين الخادمين فقط إذا كان كلاهما يدعم التشفير. لا يوجد تشفير بين الطرفين.",
   "mail.read.showImages": "عرض الصور أدناه",
   "mail.read.showOriginal": "عرض النسخة الأصلية",
   "mail.read.someImagesFailed": "عدد الصور التي تعذّر جلبها: {count, number}.",
-  "mail.read.tries": "{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
-  "mail.routing.accessHelp": "وسّع أذونات الأعضاء للتحقق من الدور وصندوق البريد. اختَر «الشخص» لمعرفة مصدر القيد المفروض على الإرسال.",
+  "mail.read.tries":
+    "{count, plural, zero {لا محاولات} one {محاولة واحدة} two {محاولتان} few {# محاولات} many {# محاولة} other {# محاولة}}",
+  "mail.routing.accessHelp":
+    "وسّع أذونات الأعضاء للتحقق من الدور وصندوق البريد. اختَر «الشخص» لمعرفة مصدر القيد المفروض على الإرسال.",
   "mail.routing.accessTitle": "معرفة سبب تعذّر الإرسال على أحد الأعضاء",
   "mail.routing.active": "نشط",
-  "mail.routing.activeHint": "عند التفعيل لأول مرة، لا تقبل المجموعة إلا البريد الداخلي. اختَر المُرسِلين الخارجيين المسموح بهم أدناه.",
+  "mail.routing.activeHint":
+    "عند التفعيل لأول مرة، لا تقبل المجموعة إلا البريد الداخلي. اختَر المُرسِلين الخارجيين المسموح بهم أدناه.",
   "mail.routing.address": "عنوان المجموعة",
   "mail.routing.addressError": "استخدِم نطاق مؤسسة مُثبت الملكية وعنوانًا لا يستخدمه صندوق بريد أو اسم مستعار حاليًا.",
   "mail.routing.addressHint": "سيتغيّر عنوان المجموعة هذا فقط. ستظل قواعد صناديق البريد الشخصية للأعضاء كما هي.",
   "mail.routing.addressSaved": "بريد المجموعة مفعّل",
-  "mail.routing.addressSender": "تصل الردود على الرسائل المرسلة باسم المجموعة إلى عنوانها ما لم تختَر المشرفين أو عنوانًا مخصّصًا.",
+  "mail.routing.addressSender":
+    "تصل الردود على الرسائل المرسلة باسم المجموعة إلى عنوانها ما لم تختَر المشرفين أو عنوانًا مخصّصًا.",
   "mail.routing.all": "جميع المُرسِلين",
   "mail.routing.allow": "مسموح",
   "mail.routing.apply": "تطبيق على",
@@ -854,8 +911,10 @@ export default {
   "mail.routing.department": "القسم",
   "mail.routing.departmentHint": "يسري على صناديق البريد الشخصية في هذا القسم والأقسام التابعة له.",
   "mail.routing.distributionOff": "التوزيع متوقف. فعّله في إعدادات المجموعة ليتلقّى الأعضاء نسخًا.",
-  "mail.routing.distributionOn": "عند قبول المجموعة رسالة، يتلقّى الأعضاء المشتركون الذين لديهم صندوق بريد محلي نسخة منها. يعرض الجدول الأذونات المحفوظة.",
-  "mail.routing.domainError": "أدخِل نطاقات صالحة مفصولة بفواصل بحد أقصى {limit, number}. احذف عناوين البريد الإلكتروني وأحرف البدل والروابط.",
+  "mail.routing.distributionOn":
+    "عند قبول المجموعة رسالة، يتلقّى الأعضاء المشتركون الذين لديهم صندوق بريد محلي نسخة منها. يعرض الجدول الأذونات المحفوظة.",
+  "mail.routing.domainError":
+    "أدخِل نطاقات صالحة مفصولة بفواصل بحد أقصى {limit, number}. احذف عناوين البريد الإلكتروني وأحرف البدل والروابط.",
   "mail.routing.domainHint": "أدخِل النطاقات بدقة مثل example.com. أضِف النطاقات الفرعية بشكل منفصل. احذف الرمزين @ و*.",
   "mail.routing.domainList": "النطاقات المسموح بها، مفصولة بفواصل",
   "mail.routing.domains": "النطاقات المحدّدة",
@@ -873,9 +932,12 @@ export default {
   "mail.routing.groupReplyHint": "تصل الردود إلى المجموعة. تظل قواعد البريد الوارد للمجموعة سارية على الردود الخارجية.",
   "mail.routing.groupSender": "الإرسال باسم المجموعة",
   "mail.routing.guide": "كيفية اختيار نطاق التطبيق أو سؤال مساعدك",
-  "mail.routing.guideAgent": "في محادثة خاصة، اطلب من مساعدك أولًا مراجعة هذا النطاق. يستخدم المساعد أذونات حسابك. لا يؤدي نسخ الطلب إلى إرساله.",
-  "mail.routing.guideScope": "اختَر «عنوان المجموعة» لإدارة القائمة نفسها. لتعديل صناديق البريد الشخصية، اختَر «أعضاء المجموعة» أو «القسم» أو «الشخص». راجع التغييرات قبل الحفظ.",
-  "mail.routing.hint": "حدّد من يمكنه استلام البريد الخارجي وإرساله. لعناوين المجموعات قواعد خاصة مستقلة عن قواعد صناديق بريد الأعضاء.",
+  "mail.routing.guideAgent":
+    "في محادثة خاصة، اطلب من مساعدك أولًا مراجعة هذا النطاق. يستخدم المساعد أذونات حسابك. لا يؤدي نسخ الطلب إلى إرساله.",
+  "mail.routing.guideScope":
+    "اختَر «عنوان المجموعة» لإدارة القائمة نفسها. لتعديل صناديق البريد الشخصية، اختَر «أعضاء المجموعة» أو «القسم» أو «الشخص». راجع التغييرات قبل الحفظ.",
+  "mail.routing.hint":
+    "حدّد من يمكنه استلام البريد الخارجي وإرساله. لعناوين المجموعات قواعد خاصة مستقلة عن قواعد صناديق بريد الأعضاء.",
   "mail.routing.inactive": "التسليم الخارجي غير مفعّل",
   "mail.routing.inbound": "البريد الوارد",
   "mail.routing.inherit": "اكتساب",
@@ -902,11 +964,13 @@ export default {
   "mail.routing.outbound": "المستلمون الخارجيون",
   "mail.routing.owner": "المالك",
   "mail.routing.partial": "يُعرض {shown, number} من أصل {total, number}. اختَر «الشخص» للتحقّق من أذونات عضو آخر.",
-  "mail.routing.partnerHelp": "فعّل عنوان المجموعة. ضمن «البريد الوارد»، اختَر «النطاقات المحدّدة» وأدخِل نطاق الشريك بدقة.",
+  "mail.routing.partnerHelp":
+    "فعّل عنوان المجموعة. ضمن «البريد الوارد»، اختَر «النطاقات المحدّدة» وأدخِل نطاق الشريك بدقة.",
   "mail.routing.partnerTitle": "قبول البريد من شريك",
   "mail.routing.paused": "متوقف مؤقتًا",
   "mail.routing.pausedSave": "سيظل العنوان متوقفًا مؤقتًا. لن يؤدّي حفظ هذه القواعد إلى تفعيل التسليم الخارجي.",
-  "mail.routing.pauseHint": "يحظر البريد الخارجي الموجّه إلى هذا العنوان والإرسال باسم المجموعة. تستمر النقاشات الداخلية للمجموعة.",
+  "mail.routing.pauseHint":
+    "يحظر البريد الخارجي الموجّه إلى هذا العنوان والإرسال باسم المجموعة. تستمر النقاشات الداخلية للمجموعة.",
   "mail.routing.pending": "التغييرات المطلوب حفظها",
   "mail.routing.personalOutbound": "الإرسال الخارجي الشخصي",
   "mail.routing.reload": "إعادة تحميل القواعد المحفوظة",
@@ -916,7 +980,8 @@ export default {
   "mail.routing.replyGroup": "الرد على المجموعة",
   "mail.routing.replyHint": "يتم التحقّق من الرسالة الأصلية ومستلميها. لا يكفي أن يبدأ الموضوع بعبارة «Re:».",
   "mail.routing.replySender": "الرد على المُرسِل",
-  "mail.routing.request": "@admin-group-mail راجع البريد الخارجي للنطاق {scope} ({target}). وضّح من يمكنه الإرسال والاستلام وإلى أين تذهب الردود وما القواعد السارية. اعرض التغييرات المقترحة أولًا. لا تغيّر الإعدادات ولا تُرسل أي بريد إلكتروني.",
+  "mail.routing.request":
+    "@admin-group-mail راجع البريد الخارجي للنطاق {scope} ({target}). وضّح من يمكنه الإرسال والاستلام وإلى أين تذهب الردود وما القواعد السارية. اعرض التغييرات المقترحة أولًا. لا تغيّر الإعدادات ولا تُرسل أي بريد إلكتروني.",
   "mail.routing.reset": "إعادة ضبط",
   "mail.routing.reviewUnavailable": "تعذّر التحقّق من أذونات الأعضاء. راجِع صلاحيات الوصول في دليل المجموعات.",
   "mail.routing.save": "حفظ التغييرات",
@@ -929,13 +994,15 @@ export default {
   "mail.routing.status": "التسليم الخارجي والإرسال باسم المجموعة",
   "mail.routing.subscribed": "مشترك",
   "mail.routing.target": "اختيار مستلم",
-  "mail.routing.teamHelp": "اسمح للمالكين والمشرفين بالإرسال باسم المجموعة. حدّد «المجموعة بالكامل» وجهةً للردود واسمح باستقبالها.",
+  "mail.routing.teamHelp":
+    "اسمح للمالكين والمشرفين بالإرسال باسم المجموعة. حدّد «المجموعة بالكامل» وجهةً للردود واسمح باستقبالها.",
   "mail.routing.teamTitle": "إبقاء الردود ضمن الفريق",
   "mail.routing.title": "البريد الخارجي وعناوين المجموعات",
   "mail.routing.unset": "العنوان غير متاح",
   "mail.routing.unverified": "تم الحفظ، لكن تعذّر التحقّق من أحدث الأذونات. أعِد التحميل قبل إجراء مزيد من التغييرات.",
   "mail.routing.user": "الشخص",
-  "mail.routing.userHint": "راجِع أدناه قواعد صندوق بريد هذا الشخص وهويات الإرسال باسم المجموعات. قد يختلف عنوان الدليل عن صندوق البريد الذي يستلم الرسائل.",
+  "mail.routing.userHint":
+    "راجِع أدناه قواعد صندوق بريد هذا الشخص وهويات الإرسال باسم المجموعات. قد يختلف عنوان الدليل عن صندوق البريد الذي يستلم الرسائل.",
   "mail.services.add": "إضافة خدمة بريد",
   "mail.services.additional": "السماح بصناديق بريد إضافية خارج هذه النطاقات",
   "mail.services.allProviders": "كل المزوّدين",
@@ -947,7 +1014,8 @@ export default {
   "mail.services.checkMx": "البريد الخارجي مسموح. تحقق من MX والتسليم.",
   "mail.services.confirm": "إزالة خدمة {domain}؟",
   "mail.services.cutover": "فحص استقبال البريد",
-  "mail.services.cutoverHint": "اختبر صندوقًا واحفظ سجلات MX للتراجع. غيّر DNS لدى المزوّد وافحصه مجددًا وتحقق من وصول رسالة من عنوان خارجي.",
+  "mail.services.cutoverHint":
+    "اختبر صندوقًا واحفظ سجلات MX للتراجع. غيّر DNS لدى المزوّد وافحصه مجددًا وتحقق من وصول رسالة من عنوان خارجي.",
   "mail.services.disable": "تعطيل",
   "mail.services.disabled": "معطّل",
   "mail.services.discard": "تجاهل المسودة",
@@ -974,12 +1042,15 @@ export default {
   "mail.services.scopeHint": "الجميع افتراضيًا. اختر أقسامًا مع فروعها أو أعضاء لتقييد الوصول.",
   "mail.services.scopeSend": "يغيّر الإعداد الافتراضي للمؤسسة وتبقى استثناءات الأقسام والأعضاء سارية.",
   "mail.services.sesApply": "استخدام نقطة SMTP في SES",
-  "mail.services.sesHint": "تحقق من النطاق وDKIM في SES. استخدم بيانات SMTP للمنطقة واطلب وصول الإنتاج قبل الإرسال إلى عناوين لم يتم التحقق منها.",
-  "mail.services.sesReceive": "استخدم نقطة دخول Amazon SES Mail Manager كهدف MX. أنشئ قاعدة ترحيل إلى مضيف OWS منفصل واختبر التسليم قبل تغيير DNS.",
+  "mail.services.sesHint":
+    "تحقق من النطاق وDKIM في SES. استخدم بيانات SMTP للمنطقة واطلب وصول الإنتاج قبل الإرسال إلى عناوين لم يتم التحقق منها.",
+  "mail.services.sesReceive":
+    "استخدم نقطة دخول Amazon SES Mail Manager كهدف MX. أنشئ قاعدة ترحيل إلى مضيف OWS منفصل واختبر التسليم قبل تغيير DNS.",
   "mail.services.sesRegion": "منطقة Amazon SES",
   "mail.services.setPrimary": "تعيين كرئيسي",
   "mail.services.target": "مضيف MX المتوقع",
-  "mail.services.totals": "الخدمات {services, number} · المستضافة {native, number} · المتصلة {connected, number} · المشتركة {shared, number} · إعادة الاتصال {reconnect, number}",
+  "mail.services.totals":
+    "الخدمات {services, number} · المستضافة {native, number} · المتصلة {connected, number} · المشتركة {shared, number} · إعادة الاتصال {reconnect, number}",
   "mail.services.unfinished": "الإعداد جارٍ",
   "mail.setup.accepted": "قبل وسيط SMTP الرسالة. تفقّد البريد الوارد للعنوان {to}.",
   "mail.setup.access": "السماح بالوصول من برامج البريد",
@@ -1013,16 +1084,19 @@ export default {
   "mail.setup.confirm": "الإعدادات التلقائية للمؤسسة",
   "mail.setup.connectServer": "اربط خدمة بريد OWS وتأكّد من أنها تستضيف هذا النطاق قبل تخصيص العناوين.",
   "mail.setup.copyFailed": "حدّد القيمة وانسخها يدويًا.",
-  "mail.setup.cutover": "لا تستخدم البوابة أو مضيف البريد وجهةً لسجل MX إلا بعد التأكد من عمل التوجيه. احتفظ بسجلات المُرسِل الحالية وادمج التغييرات التي يطلبها مقدّم خدمة الإرسال.",
+  "mail.setup.cutover":
+    "لا تستخدم البوابة أو مضيف البريد وجهةً لسجل MX إلا بعد التأكد من عمل التوجيه. احتفظ بسجلات المُرسِل الحالية وادمج التغييرات التي يطلبها مقدّم خدمة الإرسال.",
   "mail.setup.defaults": "اقتراح صندوق بريد للموظفين",
   "mail.setup.direct": "الاستقبال مباشرةً",
-  "mail.setup.directHelp": "يستقبل OWS البريد من الإنترنت. تحقّق أولًا من الحماية من الرسائل غير المرغوب فيها والبرامج الضارة.",
+  "mail.setup.directHelp":
+    "يستقبل OWS البريد من الإنترنت. تحقّق أولًا من الحماية من الرسائل غير المرغوب فيها والبرامج الضارة.",
   "mail.setup.directSend": "الإرسال مباشرةً من OWS",
   "mail.setup.directSendHint": "تحقّق مع مشغّل الشبكة من منفذ TCP الصادر 25 وDNS العكسي ومصادقة المرسِل.",
   "mail.setup.discard": "تجاهل التغييرات",
   "mail.setup.displayName": "الاسم المعروض للموظفين (اختياري)",
   "mail.setup.dns": "التحقّق من DNS قبل تحويل الزيارات",
-  "mail.setup.dnsDetails": "تفاصيل DNS · {count, plural, =0 {لا مشاكل} one {عنصر واحد للمراجعة} two {عنصران للمراجعة} few {# عناصر للمراجعة} many {# عنصرًا للمراجعة} other {# عنصر للمراجعة}}",
+  "mail.setup.dnsDetails":
+    "تفاصيل DNS · {count, plural, =0 {لا مشاكل} one {عنصر واحد للمراجعة} two {عنصران للمراجعة} few {# عناصر للمراجعة} many {# عنصرًا للمراجعة} other {# عنصر للمراجعة}}",
   "mail.setup.domainRoute": "البريد المرسَل إلى نطاق مستضاف",
   "mail.setup.employee": "ماذا يجب أن يفعل الموظفون؟",
   "mail.setup.employee.code": "أكّد عنوان بريد العمل وأدخِل كلمة مرور التطبيق الخاصة بك.",
@@ -1032,21 +1106,25 @@ export default {
   "mail.setup.employee.relay": "أرسِل من OWS. تفقّد بريدك الوارد الحالي لقراءة الرسائل المرسلة إلى هذا النطاق.",
   "mail.setup.employee.signIn": "سجّل الدخول بحساب العمل واسمح بالوصول.",
   "mail.setup.enable": "فعّل IMAP وSMTP للموظفين الذين يحتاجون إليهما.",
-  "mail.setup.example": "استبدل المضيفين في المثال بعناوين خدماتك. طبّق الإعدادات اللازمة فقط على خدمة بريد OWS ثم أعِد تشغيلها وتحقّق من سجلاتها.",
+  "mail.setup.example":
+    "استبدل المضيفين في المثال بعناوين خدماتك. طبّق الإعدادات اللازمة فقط على خدمة بريد OWS ثم أعِد تشغيلها وتحقّق من سجلاتها.",
   "mail.setup.exceptions": "مراجعة الاستثناءات",
   "mail.setup.existing": "ربط صناديق البريد الحالية",
   "mail.setup.existingHint": "يستمر موفّر الخدمة في استقبال البريد. يقرأ الموظفون الرسائل ويرسلونها في OWS.",
   "mail.setup.expectedMx": "مضيف MX المتوقع (اختياري)",
   "mail.setup.explain": "مساعدة بشأن «{title}»",
   "mail.setup.failing": "تعذّر التسليم الأخير",
-  "mail.setup.failMode": "إذا لم يتوفر Rspamd، يُرجع الوضع closed خطأ SMTP مؤقتًا لإعادة المحاولة. يواصل الوضع التلقائي open التسليم دون هذه النتيجة.",
+  "mail.setup.failMode":
+    "إذا لم يتوفر Rspamd، يُرجع الوضع closed خطأ SMTP مؤقتًا لإعادة المحاولة. يواصل الوضع التلقائي open التسليم دون هذه النتيجة.",
   "mail.setup.finish": "العودة إلى النظرة العامة",
   "mail.setup.flow": "تدفّق البريد",
   "mail.setup.forward": "إعادة توجيه البريد المقبول إلى OWS",
   "mail.setup.forwardHint": "استخدم مضيف SMTP المخصّص لـ OWS. قد تؤدي إعادة التوجيه إلى MX العام إلى حلقة مفرغة.",
-  "mail.setup.fromHint": "اترك العنوان فارغًا للاحتفاظ بعنوان كل مرسِل. ينطبق العنوان الثابت على كل البريد الصادر عبر الوسيط.",
+  "mail.setup.fromHint":
+    "اترك العنوان فارغًا للاحتفاظ بعنوان كل مرسِل. ينطبق العنوان الثابت على كل البريد الصادر عبر الوسيط.",
   "mail.setup.gateway": "استخدام بوابة أمان",
-  "mail.setup.gatewayHelp": "تفلتر بوابة مثل Amazon SES Mail Manager أو Proofpoint Email Protection البريد قبل إعادة توجيهه إلى OWS.",
+  "mail.setup.gatewayHelp":
+    "تفلتر بوابة مثل Amazon SES Mail Manager أو Proofpoint Email Protection البريد قبل إعادة توجيهه إلى OWS.",
   "mail.setup.gatewayHost": "مضيف MX للبوابة",
   "mail.setup.heading.connect": "ما الخدمة التي تستضيف بريدك الإلكتروني؟",
   "mail.setup.heading.domain": "إعداد نطاق وتخصيص صناديق البريد",
@@ -1058,7 +1136,8 @@ export default {
   "mail.setup.hosted": "استضافة صناديق البريد في OWS",
   "mail.setup.hostedHint": "خصّص صناديق البريد واختَر طريقة استقبال البريد وإرساله عبر SMTP.",
   "mail.setup.identity": "تفويض مُرسِل الإشعارات",
-  "mail.setup.identityHint": "إذا كنت تستخدم خادم ترحيل SMTP منفصلًا، فتحقّق من عنوان المُرسِل أو نطاقه واحصل على تفاصيل الاتصال. تخطَّ هذه الخطوة إذا كنت تستخدم خادم بريد OWS.",
+  "mail.setup.identityHint":
+    "إذا كنت تستخدم خادم ترحيل SMTP منفصلًا، فتحقّق من عنوان المُرسِل أو نطاقه واحصل على تفاصيل الاتصال. تخطَّ هذه الخطوة إذا كنت تستخدم خادم بريد OWS.",
   "mail.setup.imapExample": "imap.example.com",
   "mail.setup.imapSettings": "إعدادات IMAP وSMTP",
   "mail.setup.ingress": "مستمع SMTP",
@@ -1103,7 +1182,8 @@ export default {
   "mail.setup.pending": "تطبيق قاعدة البريد الداخلي",
   "mail.setup.pickHint": "اختَر من أين تبدأ. يمكنك الجمع بين هذه الخيارات.",
   "mail.setup.pilot": "التجربة باستخدام حساب موظف واحد",
-  "mail.setup.pilotHint": "اطلب من موظف واحد إضافة صندوق بريده وإرسال رسالة والتحقّق من الرد. لا حاجة إلى مشاركة كلمة مرور التطبيق.",
+  "mail.setup.pilotHint":
+    "اطلب من موظف واحد إضافة صندوق بريده وإرسال رسالة والتحقّق من الرد. لا حاجة إلى مشاركة كلمة مرور التطبيق.",
   "mail.setup.policy": "التحقّق من وصول المؤسسة",
   "mail.setup.publish": "حفظ الخوادم المقترحة",
   "mail.setup.ready": "جاهز",
@@ -1112,11 +1192,14 @@ export default {
   "mail.setup.register": "سجّل تطبيق OAuth وأضِف معرّف URI لإعادة التوجيه أدناه. امنح أذونات البريد المطلوبة.",
   "mail.setup.relay": "استخدام وسيط SMTP",
   "mail.setup.relayDelivery": "الإرسال عبر وسيط SMTP",
-  "mail.setup.relayDeliveryHint": "استخدم هذا الخيار فقط للنطاقات التي تستقبل البريد في مكان آخر. يرسل بريد الويب عبر الوسيط دون حفظ نسخة في البريد الوارد المحلي.",
+  "mail.setup.relayDeliveryHint":
+    "استخدم هذا الخيار فقط للنطاقات التي تستقبل البريد في مكان آخر. يرسل بريد الويب عبر الوسيط دون حفظ نسخة في البريد الوارد المحلي.",
   "mail.setup.relayDns": "تحقّق من سجلات MX وSPF وDMARC الحالية. أكّد إعدادات التوقيع وDNS العكسي مع موفّر الوسيط.",
-  "mail.setup.relayHelp": "يرسل الوسيط البريد نيابةً عن الموظفين. حتى إن كان عنوان From هو عنوان الموظف، قد يرى المستلمون «via» ونطاق الموفّر. تحقّق مع الموفّر من توقيع النطاق (DKIM) وعنوان الإرجاع (MAIL FROM).",
+  "mail.setup.relayHelp":
+    "يرسل الوسيط البريد نيابةً عن الموظفين. حتى إن كان عنوان From هو عنوان الموظف، قد يرى المستلمون «via» ونطاق الموفّر. تحقّق مع الموفّر من توقيع النطاق (DKIM) وعنوان الإرجاع (MAIL FROM).",
   "mail.setup.relayRecords": "قارِن هذه الأمثلة بسجلات مقدّم الخدمة قبل إجراء أي تغييرات.",
-  "mail.setup.relayTest": "يستخدم هذا الاختبار خادم الترحيل دائمًا. للتحقق من توجيه النطاق، أرسِل رسالة من صندوق بريد موظف.",
+  "mail.setup.relayTest":
+    "يستخدم هذا الاختبار خادم الترحيل دائمًا. للتحقق من توجيه النطاق، أرسِل رسالة من صندوق بريد موظف.",
   "mail.setup.remove": "إزالة الاقتراح",
   "mail.setup.removed": "تمت إزالة الاقتراح. لم تتغيّر الحسابات المرتبطة.",
   "mail.setup.replace": "يستبدل الحفظ الاقتراح الخاص بـ {name}. تبقى إعدادات صناديق البريد المرتبطة كما هي.",
@@ -1127,12 +1210,15 @@ export default {
   "mail.setup.route.smtp": "وسيط SMTP",
   "mail.setup.saveTest": "الحفظ واختبار الاتصال",
   "mail.setup.scan": "ربط خدمات الفحص",
-  "mail.setup.scanHelp": "يطلب OWS من خدماتك فحص البريد الوارد. يتحقّق Rspamd من الرسائل غير المرغوب فيها وClamAV من البرامج الضارة.",
+  "mail.setup.scanHelp":
+    "يطلب OWS من خدماتك فحص البريد الوارد. يتحقّق Rspamd من الرسائل غير المرغوب فيها وClamAV من البرامج الضارة.",
   "mail.setup.scanHint": "اربط أدوات الفحص عبر شبكة خاصة.",
   "mail.setup.scannerConfig": "الإعدادات المتقدّمة · ضبط أدوات الفحص",
   "mail.setup.sender": "اختيار المُرسِل والمسار",
-  "mail.setup.senderHint": "في «بريد مساحة العمل»، اختَر خادم OWS أو خادم ترحيل SMTP منفصلًا وحدّد اسم المُرسِل وعنوانه هناك. تبقى إعدادات تسليم البريد للموظفين كما هي.",
-  "mail.setup.sendTest": "في «بريد مساحة العمل»، أرسِل رسالة اختبار إلى عنوان تديره وتأكّد من استلامها. أعِد تحميل هذه الصفحة للتحقق من حالة المُرسِل.",
+  "mail.setup.senderHint":
+    "في «بريد مساحة العمل»، اختَر خادم OWS أو خادم ترحيل SMTP منفصلًا وحدّد اسم المُرسِل وعنوانه هناك. تبقى إعدادات تسليم البريد للموظفين كما هي.",
+  "mail.setup.sendTest":
+    "في «بريد مساحة العمل»، أرسِل رسالة اختبار إلى عنوان تديره وتأكّد من استلامها. أعِد تحميل هذه الصفحة للتحقق من حالة المُرسِل.",
   "mail.setup.smtp": "إعدادات SMTP",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "مضيف SMTP",
@@ -1160,12 +1246,14 @@ export default {
   "mail.setup.unsaved": "احفظ التعديلات أو تجاهلها قبل الانتقال إلى خطوة أخرى.",
   "mail.setup.verify": "إثبات ملكية النطاق",
   "mail.setup.verifyDomain": "إثبات ملكية النطاق",
-  "mail.setup.verifyHint": "تأكّد من الملكية قبل التحقّق من النطاق. يمكن لمشرفي النشر التحقّق منه بدون استعلام DNS. قد يُستخدم النطاق أيضًا لتحديد عضوية المؤسسة.",
+  "mail.setup.verifyHint":
+    "تأكّد من الملكية قبل التحقّق من النطاق. يمكن لمشرفي النشر التحقّق منه بدون استعلام DNS. قد يُستخدم النطاق أيضًا لتحديد عضوية المؤسسة.",
   "mail.setup.virus": "فحص البرامج الضارة",
   "mail.setup.work": "ربط صندوق بريد العمل الخاص بي",
   "mail.setup.workHint": "توصي به مؤسستك · {host}",
   "mail.setup.zoho": "Zoho Mail",
-  "mail.signature.help": "يضيف بريد الويب هذا النص إلى الرسائل الجديدة والردود والرسائل المعاد توجيهها من {mailbox}. أفرغ الحقل لإزالة التوقيع.",
+  "mail.signature.help":
+    "يضيف بريد الويب هذا النص إلى الرسائل الجديدة والردود والرسائل المعاد توجيهها من {mailbox}. أفرغ الحقل لإزالة التوقيع.",
   "mail.signature.missing": "فُتحت المسودة بدون توقيع. {reason}",
   "mail.signature.text": "نص التوقيع",
   "mail.signature.title": "التوقيع",
@@ -1176,13 +1264,15 @@ export default {
   "mail.sync.onDemand": "عند الطلب",
   "mail.sync.onDemandHint": "لا يتم التحقّق من البريد إلا والتطبيق مفتوح. إشعارات الخلفية والتخزين المؤقت متوقّفان.",
   "mail.sync.smart": "المزامنة الذكية",
-  "mail.sync.smartHint": "لا تُخزّن مؤقتًا إلا الملخّصات الحديثة والرسائل التي تفتحها. يبقى البحث في الرسائل القديمة ممكنًا. لا تُخزّن المرفقات مؤقتًا.",
+  "mail.sync.smartHint":
+    "لا تُخزّن مؤقتًا إلا الملخّصات الحديثة والرسائل التي تفتحها. يبقى البحث في الرسائل القديمة ممكنًا. لا تُخزّن المرفقات مؤقتًا.",
   "mail.sync.window": "تخزين البريد الحديث مؤقتًا",
   "mail.undo.help": "ينتظر البريد الإلكتروني هذه المدة قبل تسليم رسالتك.",
   "mail.undo.inherit": "اتّباع إعداد المؤسسة ({seconds} ثانية)",
   "mail.undo.locked": "حدّدته مؤسستك: {reason}",
   "mail.undo.period": "مهلة الإلغاء",
-  "mail.undo.seconds": "{seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}",
+  "mail.undo.seconds":
+    "{seconds, plural, zero {# ثانية} one {ثانية واحدة} two {ثانيتان} few {# ثوانٍ} many {# ثانية} other {# ثانية}}",
   "mail.undo.sessionChanged": "تغيّرت مساحة عملك أو حسابك. أعِد تحميل البريد الإلكتروني لتعديل هذه الإعدادات.",
   "mail.undo.title": "التراجع عن الإرسال",
   "mail.vacation.filter": "يتحكّم فلتر بريد نشط في التسليم. غيّر هذه القاعدة قبل تعديل الردود التلقائية أثناء الإجازة.",
@@ -1196,7 +1286,8 @@ export default {
   "mail.vacation.rich": "يستخدم صندوق البريد هذا ردًا بنص منسّق. يمكنك تفعيله أو إيقافه هنا.",
   "mail.vacation.save": "حفظ التغييرات",
   "mail.vacation.title": "الرد التلقائي أثناء الإجازة",
-  "mail.vacation.zone": "تستخدم التواريخ المنطقة الزمنية {zone}. اترك اليوم الأخير فارغًا ليستمر إرسال الردود حتى توقفها.",
+  "mail.vacation.zone":
+    "تستخدم التواريخ المنطقة الزمنية {zone}. اترك اليوم الأخير فارغًا ليستمر إرسال الردود حتى توقفها.",
   "mail.web.addMailbox": "إضافة صندوق بريد آخر",
   "mail.web.after": "بعد تاريخ",
   "mail.web.allInboxes": "كل صناديق البريد الوارد",
@@ -1219,7 +1310,8 @@ export default {
   "mail.web.disconnectMailbox": "إلغاء ربط صندوق البريد",
   "mail.web.dismiss": "إغلاق",
   "mail.web.download": "تنزيل {name}",
-  "mail.web.draftCount": "{count, plural, zero {لا مسودات} one {مسودة واحدة} two {مسودتان} few {# مسودات} many {# مسودة} other {# مسودة}}",
+  "mail.web.draftCount":
+    "{count, plural, zero {لا مسودات} one {مسودة واحدة} two {مسودتان} few {# مسودات} many {# مسودة} other {# مسودة}}",
   "mail.web.draftMark": "مسودة",
   "mail.web.empty.all": "لا توجد رسائل هنا.",
   "mail.web.empty.drafts": "ليس لديك مسودات محفوظة.",
@@ -1254,7 +1346,8 @@ export default {
   "mail.web.newMail": "وصلت رسالة جديدة.",
   "mail.web.noMailbox": "ليس لديك صندوق بريد بعد",
   "mail.web.noMailboxConnect": "أضِف صندوق بريد تملكه في Gmail أو Microsoft 365 أو خدمة بريد أخرى.",
-  "mail.web.noMailboxHint": "يمكن للمشرف تخصيص صندوق بريد لك في الإدارة › التطبيقات › البريد الإلكتروني أو إضافتك إلى صندوق بريد مشترك.",
+  "mail.web.noMailboxHint":
+    "يمكن للمشرف تخصيص صندوق بريد لك في الإدارة › التطبيقات › البريد الإلكتروني أو إضافتك إلى صندوق بريد مشترك.",
   "mail.web.noRecipients": "بلا مستلمين",
   "mail.web.noSubject": "(بدون موضوع)",
   "mail.web.nothingFound": "لا توجد رسائل مطابقة لبحثك.",
@@ -1292,7 +1385,8 @@ export default {
   "mail.web.sharedRead": "مشترك: يمكنك قراءة الرسائل",
   "mail.web.sharedSend": "مشترك: يمكنك القراءة والإرسال من هذا العنوان",
   "mail.web.spamCount": "الرسائل غير المرغوب فيها: {count}",
-  "mail.web.spamNote": "تبقى الرسائل المصنّفة كغير مرغوب فيها أو الواردة من مرسِلين محظورين هنا حتى تعيدها إلى البريد الوارد.",
+  "mail.web.spamNote":
+    "تبقى الرسائل المصنّفة كغير مرغوب فيها أو الواردة من مرسِلين محظورين هنا حتى تعيدها إلى البريد الوارد.",
   "mail.web.star": "تمييز الرسالة بنجمة",
   "mail.web.starred": "مميّزة بنجمة",
   "mail.web.subject": "الموضوع",
@@ -1328,5 +1422,5 @@ export default {
   "mail.writing.tooLong": "يدعم التدقيق مسودة كاملة يصل طولها إلى {count, number} حرفًا.",
   "mail.writing.unavailable": "المساعدة في كتابة الرسائل غير متاحة.",
   "mail.writing.unchanged": "لا توجد تصحيحات مقترحة",
-  "mail.writing.working": "جارٍ الكتابة…"
+  "mail.writing.working": "جارٍ الكتابة…",
 };

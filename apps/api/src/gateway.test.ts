@@ -11,7 +11,10 @@ test("RT1: only buffered conversation writes choose an API owner", () => {
     assert.equal(conversationAffinity(input, body), "room");
     assert.equal(conversationAffinity(input, Buffer.from("{")), undefined);
     assert.equal(conversationAffinity(input, Buffer.from('{"conversation": 3}')), undefined);
-    assert.equal(conversationAffinity({ ...input, headers: { ...input.headers, "content-encoding": "gzip" } }, body), undefined);
+    assert.equal(
+      conversationAffinity({ ...input, headers: { ...input.headers, "content-encoding": "gzip" } }, body),
+      undefined,
+    );
   }
   for (const name of ["chat.message.list", "chat.receipt.list", "files.file.get"]) {
     assert.equal(conversationAffinity({ ...request, url: routes.capability(name) }, body), undefined);

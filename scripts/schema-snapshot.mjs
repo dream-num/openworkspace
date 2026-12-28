@@ -12,8 +12,8 @@ import { existsSync, mkdtempSync, readFileSync, renameSync, unlinkSync, writeFil
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { workspaceMigrations } from "../platform/database/src/schema/index.ts";
 import { openPostgres } from "../platform/database/src/postgres/database.ts";
+import { workspaceMigrations } from "../platform/database/src/schema/index.ts";
 import { openDatabase } from "../platform/database/src/sqlite/database.ts";
 import { removeTestDirectory } from "../platform/database/src/testing/directory.ts";
 import { startTestPostgres } from "../platform/database/src/testing/postgres.ts";
@@ -46,7 +46,11 @@ function writeFileAtomic(filePath, content) {
     writeFileSync(tmpPath, content, "utf8");
     renameSync(tmpPath, filePath);
   } catch (error) {
-    try { unlinkSync(tmpPath); } catch { /* ignore cleanup error */ }
+    try {
+      unlinkSync(tmpPath);
+    } catch {
+      /* ignore cleanup error */
+    }
     throw error;
   }
 }
@@ -94,7 +98,10 @@ function normalizeSqlWhitespace(sql) {
 }
 
 function normalizeSqliteType(rawType) {
-  const cleaned = String(rawType ?? "").trim().replace(/\s+/g, " ").toUpperCase();
+  const cleaned = String(rawType ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toUpperCase();
   return cleaned || "ANY";
 }
 
@@ -117,9 +124,9 @@ export function introspectSqliteSchema(migrations, removeDirectory = removeTestD
   try {
     const db = openDatabase(dir, migrations);
     try {
-      const rawTables = db.prepare(
-        "SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
-      ).all();
+      const rawTables = db
+        .prepare("SELECT name, sql FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' ORDER BY name")
+        .all();
 
       const virtualNames = new Set();
       for (const row of rawTables) {
@@ -198,7 +205,9 @@ export function introspectSqliteSchema(migrations, removeDirectory = removeTestD
         const uniqueConstraints = [];
         for (const idx of indexList) {
           if (idx.origin !== "u") continue;
-          const idxCols = db.prepare(`PRAGMA index_info("${idx.name}")`).all()
+          const idxCols = db
+            .prepare(`PRAGMA index_info("${idx.name}")`)
+            .all()
             .sort((a, b) => Number(a.seqno) - Number(b.seqno))
             .map((c) => c.name);
           uniqueConstraints.push(idxCols);
@@ -206,9 +215,11 @@ export function introspectSqliteSchema(migrations, removeDirectory = removeTestD
         uniqueConstraints.sort((a, b) => a.join(",").localeCompare(b.join(",")));
 
         // Explicit CREATE [UNIQUE] INDEX definitions.
-        const rawIndexes = db.prepare(
-          "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL ORDER BY name",
-        ).all(row.name);
+        const rawIndexes = db
+          .prepare(
+            "SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = ? AND sql IS NOT NULL ORDER BY name",
+          )
+          .all(row.name);
         const indexes = {};
         for (const idx of rawIndexes) {
           const unique = /^CREATE\s+UNIQUE\s+INDEX\b/i.test(idx.sql);
@@ -246,13 +257,17 @@ export function introspectSqliteSchema(migrations, removeDirectory = removeTestD
  * Applies `migrations` to a fresh temporary PostgreSQL database and returns a canonical JSON snapshot
  * normalized to be deterministic across PostgreSQL 15, 16, 17, and 18.
  */
-export async function introspectPostgresSchema(migrations, postgresUrl = process.env.WORKSPACE_TEST_DATABASE_URL?.trim()) {
+export async function introspectPostgresSchema(
+  migrations,
+  postgresUrl = process.env.WORKSPACE_TEST_DATABASE_URL?.trim(),
+) {
   const pg = await startTestPostgres(postgresUrl);
   try {
     const dbUrl = await pg.database();
     const db = await openPostgres(dbUrl, migrations);
     try {
-      const tableRows = (await db.pool.query(`
+      const tableRows = (
+        await db.pool.query(`
         SELECT c.oid, c.relname AS name
         FROM pg_class c
         JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -260,9 +275,11 @@ export async function introspectPostgresSchema(migrations, postgresUrl = process
           AND c.relkind IN ('r', 'p')
           AND c.relname <> 'schema_migrations'
         ORDER BY c.relname
-      `)).rows;
+      `)
+      ).rows;
 
-      const colRows = (await db.pool.query(`
+      const colRows = (
+        await db.pool.query(`
         SELECT
           c.relname AS table_name,
           a.attnum,
@@ -281,9 +298,11 @@ export async function introspectPostgresSchema(migrations, postgresUrl = process
           AND a.attnum > 0
           AND NOT a.attisdropped
         ORDER BY c.relname, a.attnum
-      `)).rows;
+      `)
+      ).rows;
 
-      const constraintRows = (await db.pool.query(`
+      const constraintRows = (
+        await db.pool.query(`
         SELECT
           c.relname AS table_name,
           con.conname AS name,
@@ -312,10 +331,12 @@ export async function introspectPostgresSchema(migrations, postgresUrl = process
           AND c.relname <> 'schema_migrations'
           AND con.contype IN ('p', 'f', 'u')
         ORDER BY c.relname, con.conname
-      `)).rows;
+      `)
+      ).rows;
 
       // Explicit indexes (excluding primary-key and UNIQUE constraint backing indexes).
-      const indexRows = (await db.pool.query(`
+      const indexRows = (
+        await db.pool.query(`
         SELECT
           t.relname AS table_name,
           i.relname AS index_name,
@@ -334,7 +355,8 @@ export async function introspectPostgresSchema(migrations, postgresUrl = process
             WHERE con.conindid = ix.indexrelid
           )
         ORDER BY t.relname, i.relname
-      `)).rows;
+      `)
+      ).rows;
 
       const tables = {};
       for (const t of tableRows) {
@@ -414,7 +436,10 @@ export async function introspectPostgresSchema(migrations, postgresUrl = process
 
 /** Parses normalized SQL column type into a comparable descriptor. */
 function parseColumnType(rawType) {
-  const t = String(rawType ?? "").trim().toLowerCase().replace(/\s+/g, " ");
+  const t = String(rawType ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, " ");
   if (t === "int" || t === "int4" || t === "integer") return { family: "int", rank: 2, raw: t };
   if (t === "smallint" || t === "int2") return { family: "int", rank: 1, raw: t };
   if (t === "bigint" || t === "int8") return { family: "int", rank: 3, raw: t };
@@ -463,7 +488,9 @@ export function isSafeTypeTransition(fromType, toType) {
   if (from.family === "numeric" && to.family === "numeric") {
     if (to.precision === Infinity) return true;
     if (from.precision === Infinity) return false;
-    return to.precision >= from.precision && to.scale >= from.scale && (to.precision - to.scale) >= (from.precision - from.scale);
+    return (
+      to.precision >= from.precision && to.scale >= from.scale && to.precision - to.scale >= from.precision - from.scale
+    );
   }
 
   // Safe cross-family widening: int -> unbounded numeric / lossless float / unbounded text; float/numeric -> unbounded text.
@@ -476,8 +503,12 @@ export function isSafeTypeTransition(fromType, toType) {
     // BIGINT (64-bit) loses precision in both float types.
     return from.rank === 1 || (from.rank === 2 && to.rank >= 2);
   }
-  if ((from.family === "int" || from.family === "float" || from.family === "numeric" || from.family === "boolean")
-    && to.family === "text" && to.maxLength === Infinity && !to.fixed) {
+  if (
+    (from.family === "int" || from.family === "float" || from.family === "numeric" || from.family === "boolean") &&
+    to.family === "text" &&
+    to.maxLength === Infinity &&
+    !to.fixed
+  ) {
     return true;
   }
 
@@ -486,7 +517,10 @@ export function isSafeTypeTransition(fromType, toType) {
 
 /** Strips an optional SQL schema qualifier (`public.items` -> `items`, `main.items` -> `items`). */
 function stripSchemaQualifier(identifier) {
-  const cleaned = String(identifier ?? "").replaceAll('"', "").replaceAll("`", "").trim();
+  const cleaned = String(identifier ?? "")
+    .replaceAll('"', "")
+    .replaceAll("`", "")
+    .trim();
   const dot = cleaned.lastIndexOf(".");
   return dot >= 0 ? cleaned.slice(dot + 1) : cleaned;
 }
@@ -599,7 +633,13 @@ export function diffSchemaSnapshots(before, after, newMigrations = []) {
   const matchedAddedTables = new Set();
 
   // 3. Table-level drops, renames, and additions.
-  const colSignature = (tbl) => tbl?.columns ? Object.entries(tbl.columns).map(([k, v]) => `${k}:${v.type}:${v.notNull}`).sort().join("|") : "";
+  const colSignature = (tbl) =>
+    tbl?.columns
+      ? Object.entries(tbl.columns)
+          .map(([k, v]) => `${k}:${v.type}:${v.notNull}`)
+          .sort()
+          .join("|")
+      : "";
 
   for (const oldName of droppedTableNames) {
     const explicitTarget = renamedTables.get(oldName);
@@ -707,9 +747,15 @@ export function diffSchemaSnapshots(before, after, newMigrations = []) {
       }
       // Heuristic column rename: single dropped + added column with identical type & nullability.
       const beforeDef = beforeCols[oldCol];
-      const heuristicCol = droppedCols.length === 1 && addedCols.length === 1
-        ? addedCols.find((cand) => !matchedAddedCols.has(cand) && afterCols[cand].type === beforeDef.type && afterCols[cand].notNull === beforeDef.notNull)
-        : undefined;
+      const heuristicCol =
+        droppedCols.length === 1 && addedCols.length === 1
+          ? addedCols.find(
+              (cand) =>
+                !matchedAddedCols.has(cand) &&
+                afterCols[cand].type === beforeDef.type &&
+                afterCols[cand].notNull === beforeDef.notNull,
+            )
+          : undefined;
       if (heuristicCol) {
         matchedAddedCols.add(heuristicCol);
         destructive.push({
@@ -856,7 +902,12 @@ export function validateDataPreservingMigrations(destructiveFindings, newMigrati
   const hasValidDeclaration = newMigrations.some((step) => {
     if (step.removes?.since) return true;
     const dm = step.dataMigration;
-    if (!dm || !DATA_MIGRATION_STRATEGIES.has(dm.strategy) || typeof dm.description !== "string" || dm.description.trim().length < DATA_MIGRATION_DESCRIPTION_FLOOR) {
+    if (
+      !dm ||
+      !DATA_MIGRATION_STRATEGIES.has(dm.strategy) ||
+      typeof dm.description !== "string" ||
+      dm.description.trim().length < DATA_MIGRATION_DESCRIPTION_FLOOR
+    ) {
       return false;
     }
     const sql = stripSqlCommentsAndLiterals(engine === "postgres" ? step.postgres : step.sqlite);
@@ -897,7 +948,9 @@ export function evaluatePrMigrationGate({
     const after = headSnapshots?.[engine];
     if (!before) continue;
     if (!after) {
-      problems.push(`${engine}: head schema snapshot is missing while base snapshot exists; cannot verify PR migration gate`);
+      problems.push(
+        `${engine}: head schema snapshot is missing while base snapshot exists; cannot verify PR migration gate`,
+      );
       continue;
     }
     const baseLastId = Number(before.lastMigrationId ?? 0);
@@ -997,18 +1050,25 @@ export async function runSchemaSnapshotChecks({
   requireMigrationLabel = false,
 } = {}) {
   const problems = [];
-  const resolvedPgUrl = postgresUrl === undefined ? (process.env.WORKSPACE_TEST_DATABASE_URL?.trim() || undefined) : (postgresUrl || undefined);
+  const resolvedPgUrl =
+    postgresUrl === undefined ? process.env.WORKSPACE_TEST_DATABASE_URL?.trim() || undefined : postgresUrl || undefined;
   const headSnapshots = {};
 
   // 1. Live SQLite schema vs committed SQLite snapshot.
   const liveSqlite = introspectSqliteSchema(migrations);
   headSnapshots.sqlite = liveSqlite;
   if (!existsSync(sqliteSnapshotPath)) {
-    problems.push(`missing committed SQLite schema snapshot at ${relative(root, sqliteSnapshotPath)}; run \`pnpm stability:baseline\` or \`node --experimental-strip-types scripts/schema-snapshot.mjs --write\``);
+    problems.push(
+      `missing committed SQLite schema snapshot at ${relative(root, sqliteSnapshotPath)}; run \`pnpm stability:baseline\` or \`node --experimental-strip-types scripts/schema-snapshot.mjs --write\``,
+    );
   } else {
     const committedSqlite = JSON.parse(readFileSync(sqliteSnapshotPath, "utf8"));
     if (canonicalStringify(liveSqlite) !== canonicalStringify(committedSqlite)) {
-      const diff = diffSchemaSnapshots(committedSqlite, liveSqlite, migrations.filter((m) => m.id > (committedSqlite.lastMigrationId ?? 0)));
+      const diff = diffSchemaSnapshots(
+        committedSqlite,
+        liveSqlite,
+        migrations.filter((m) => m.id > (committedSqlite.lastMigrationId ?? 0)),
+      );
       const details = [
         ...diff.baselineMutations.map((x) => x.message),
         ...diff.destructive.map((x) => x.message),
@@ -1023,14 +1083,16 @@ export async function runSchemaSnapshotChecks({
   // 2. PostgreSQL snapshot hash check + live PostgreSQL introspection when PG is available/required.
   let postgresLiveChecked = false;
   if (!existsSync(postgresSnapshotPath)) {
-    problems.push(`missing committed PostgreSQL schema snapshot at ${relative(root, postgresSnapshotPath)}; run \`pnpm stability:baseline\` or \`node --experimental-strip-types scripts/schema-snapshot.mjs --write\``);
+    problems.push(
+      `missing committed PostgreSQL schema snapshot at ${relative(root, postgresSnapshotPath)}; run \`pnpm stability:baseline\` or \`node --experimental-strip-types scripts/schema-snapshot.mjs --write\``,
+    );
   } else {
     const committedPostgres = JSON.parse(readFileSync(postgresSnapshotPath, "utf8"));
     const expectedPgMeta = buildEngineMigrationHashes(migrations, "postgres");
     if (
-      committedPostgres.migrationsHash !== expectedPgMeta.migrationsHash
-      || committedPostgres.migrationCount !== expectedPgMeta.migrationCount
-      || committedPostgres.lastMigrationId !== expectedPgMeta.lastMigrationId
+      committedPostgres.migrationsHash !== expectedPgMeta.migrationsHash ||
+      committedPostgres.migrationCount !== expectedPgMeta.migrationCount ||
+      committedPostgres.lastMigrationId !== expectedPgMeta.lastMigrationId
     ) {
       problems.push(
         `PostgreSQL schema snapshot ${relative(root, postgresSnapshotPath)} is out of sync with workspaceMigrations (expected ${expectedPgMeta.migrationCount} migrations through id ${expectedPgMeta.lastMigrationId}, hash ${expectedPgMeta.migrationsHash.slice(0, 12)}). Regenerate snapshots via \`pnpm stability:baseline\` or \`node --experimental-strip-types scripts/schema-snapshot.mjs --write\``,
@@ -1041,7 +1103,11 @@ export async function runSchemaSnapshotChecks({
       postgresLiveChecked = true;
       headSnapshots.postgres = livePostgres;
       if (canonicalStringify(livePostgres) !== canonicalStringify(committedPostgres)) {
-        const diff = diffSchemaSnapshots(committedPostgres, livePostgres, migrations.filter((m) => m.id > (committedPostgres.lastMigrationId ?? 0)));
+        const diff = diffSchemaSnapshots(
+          committedPostgres,
+          livePostgres,
+          migrations.filter((m) => m.id > (committedPostgres.lastMigrationId ?? 0)),
+        );
         const details = [
           ...diff.baselineMutations.map((x) => x.message),
           ...diff.destructive.map((x) => x.message),
@@ -1157,14 +1223,19 @@ export function parsePrLabels(raw) {
     try {
       parsed = JSON.parse(trimmed);
     } catch (error) {
-      throw new Error(`Invalid JSON array passed to --pr-labels: ${error instanceof Error ? error.message : String(error)}`);
+      throw new Error(
+        `Invalid JSON array passed to --pr-labels: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
     if (!Array.isArray(parsed)) {
       throw new Error("Expected --pr-labels JSON value to be an array of label names");
     }
     return parsed.map((item) => String(item).trim()).filter(Boolean);
   }
-  return trimmed.split(",").map((s) => s.trim()).filter(Boolean);
+  return trimmed
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 function parseArgs(argv) {
@@ -1186,14 +1257,22 @@ function parseArgs(argv) {
     else if (arg === "--sqlite-only") flags.sqliteOnly = true;
     else if (arg === "--require-postgres") flags.requirePostgres = true;
     else if (arg === "--require-migration-label") flags.requireMigrationLabel = true;
-    else if (arg === "--base-ref") { flags.baseRef = requireArgValue(argv, i, "--base-ref") || undefined; i++; }
-    else if (arg === "--pr-labels") {
+    else if (arg === "--base-ref") {
+      flags.baseRef = requireArgValue(argv, i, "--base-ref") || undefined;
+      i++;
+    } else if (arg === "--pr-labels") {
       flags.prLabels = parsePrLabels(argv[i + 1] ?? "");
       i++;
-    } else if (arg === "--sqlite-snapshot") { flags.sqliteSnapshotPath = resolve(requireArgValue(argv, i, "--sqlite-snapshot")); i++; }
-    else if (arg === "--postgres-snapshot") { flags.postgresSnapshotPath = resolve(requireArgValue(argv, i, "--postgres-snapshot")); i++; }
-    else if (arg === "--baseline") { flags.baselinePath = resolve(requireArgValue(argv, i, "--baseline")); i++; }
-    else throw new Error(`Unknown argument: ${arg}`);
+    } else if (arg === "--sqlite-snapshot") {
+      flags.sqliteSnapshotPath = resolve(requireArgValue(argv, i, "--sqlite-snapshot"));
+      i++;
+    } else if (arg === "--postgres-snapshot") {
+      flags.postgresSnapshotPath = resolve(requireArgValue(argv, i, "--postgres-snapshot"));
+      i++;
+    } else if (arg === "--baseline") {
+      flags.baselinePath = resolve(requireArgValue(argv, i, "--baseline"));
+      i++;
+    } else throw new Error(`Unknown argument: ${arg}`);
   }
   return flags;
 }
@@ -1222,10 +1301,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
       requireMigrationLabel: args.requireMigrationLabel,
     });
     if (!result.ok) {
-      console.error(`${result.problems.length} schema snapshot rule${result.problems.length === 1 ? " is" : "s are"} broken (BP45, STAB-BP-001):\n  ${result.problems.join("\n  ")}`);
+      console.error(
+        `${result.problems.length} schema snapshot rule${result.problems.length === 1 ? " is" : "s are"} broken (BP45, STAB-BP-001):\n  ${result.problems.join("\n  ")}`,
+      );
       process.exit(1);
     }
-    const { migrationCount, lastMigrationId, sqliteTables, postgresTables, postgresLiveChecked, destructiveCount } = result.summary;
+    const { migrationCount, lastMigrationId, sqliteTables, postgresTables, postgresLiveChecked, destructiveCount } =
+      result.summary;
     console.log(
       `Schema snapshots verified: SQLite (${sqliteTables} tables, live) & PostgreSQL (${postgresTables} tables, ${postgresLiveChecked ? "live" : "hash-verified"}), ${migrationCount} migrations through id ${lastMigrationId}${destructiveCount ? `, ${destructiveCount} destructive change(s) approved with migration label` : ""}.`,
     );

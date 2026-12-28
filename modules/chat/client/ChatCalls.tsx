@@ -1,7 +1,7 @@
-import { Suspense, useState } from "react";
 import { appById } from "@open-workspace/client-core/apps";
 import { formFactor } from "@open-workspace/client-core/form-factor";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { Suspense, useState } from "react";
 import { chatApi } from "./api";
 
 const base = "/meet/call";
@@ -18,25 +18,29 @@ export function useChatCalls(scope: string) {
   function open(call: string) {
     const route = routeOf(call);
     if (!CallWindow || formFactor() === "mobile") location.hash = "#" + route;
-    else setRequest(previous => ({ scope, route, key: (previous?.key ?? 0) + 1 }));
+    else setRequest((previous) => ({ scope, route, key: (previous?.key ?? 0) + 1 }));
   }
   async function start(conversation: string, huddle: boolean) {
     // Request picture-in-picture while the click still has activation, before the server answers.
-    const opening = CallWindow && formFactor() !== "mobile"
-      ? { scope, route: base + "?starting", key: (request?.key ?? 0) + 1 } : undefined;
+    const opening =
+      CallWindow && formFactor() !== "mobile"
+        ? { scope, route: base + "?starting", key: (request?.key ?? 0) + 1 }
+        : undefined;
     if (opening) setRequest(opening);
     try {
       const started = await chatApi.startCall(conversation, huddle);
       const route = routeOf(started.call.id);
-      if (opening) setRequest(current => current === opening ? { ...opening, route } : current);
+      if (opening) setRequest((current) => (current === opening ? { ...opening, route } : current));
       else location.hash = "#" + route;
     } catch (error) {
-      if (opening) setRequest(current => current === opening ? undefined : current);
+      if (opening) setRequest((current) => (current === opening ? undefined : current));
       throw error;
     }
   }
-  const placement = ready && CallWindow && <Suspense fallback={request ? <LoadingBar placement="dialog"/> : null}>
-    <CallWindow key={request?.key} base={base} route={request?.route ?? base}/>
-  </Suspense>;
+  const placement = ready && CallWindow && (
+    <Suspense fallback={request ? <LoadingBar placement="dialog" /> : null}>
+      <CallWindow key={request?.key} base={base} route={request?.route ?? base} />
+    </Suspense>
+  );
   return { ready, open, start, placement };
 }

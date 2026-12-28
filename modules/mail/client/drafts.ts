@@ -1,5 +1,10 @@
 import { cardLinksOf, mailCardLink } from "@open-workspace/mail-contracts";
-import { appendCardLinksHtml, hasRichFormatting, sanitizeComposerHtml, stripTrailingCardLinksHtml } from "./rich-text.ts";
+import {
+  appendCardLinksHtml,
+  hasRichFormatting,
+  sanitizeComposerHtml,
+  stripTrailingCardLinksHtml,
+} from "./rich-text.ts";
 
 /*
  * A message being written, kept in the page per person and per mailbox (MAIL-023): a draft keeps the address it was
@@ -9,11 +14,27 @@ import { appendCardLinksHtml, hasRichFormatting, sanitizeComposerHtml, stripTrai
  */
 
 /** A file of a draft: with its content while only the page has it, with `blobId` once the provider keeps it. */
-export interface DraftFile { name: string; type: string; size: number; content?: string; blobId?: string }
-export interface DraftCard { file: string; name: string; kind?: string; mediaType?: string; canAttach?: boolean }
+export interface DraftFile {
+  name: string;
+  type: string;
+  size: number;
+  content?: string;
+  blobId?: string;
+}
+export interface DraftCard {
+  file: string;
+  name: string;
+  kind?: string;
+  mediaType?: string;
+  canAttach?: boolean;
+}
 
-export const attachmentSize = (bytes: number, locale: string) => bytes < 1024 ? `${bytes} B` : bytes < 1024 * 1024
-  ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(bytes / 1024)} KB` : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024)} MB`;
+export const attachmentSize = (bytes: number, locale: string) =>
+  bytes < 1024
+    ? `${bytes} B`
+    : bytes < 1024 * 1024
+      ? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(bytes / 1024)} KB`
+      : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(bytes / 1024 / 1024)} MB`;
 
 export interface Draft {
   groupFrom?: string;
@@ -47,17 +68,22 @@ export interface Draft {
 export const attachmentBytes = (files: DraftFile[]) => files.reduce((sum, file) => sum + file.size, 0);
 
 /** A different file may have finished reading while this batch was in flight. Replace a Drive link only if the copy fits. */
-export function addDraftAttachments(draft: Pick<Draft, "attachments" | "cards">, added: DraftFile[], limit: number, copy?: DraftCard) {
+export function addDraftAttachments(
+  draft: Pick<Draft, "attachments" | "cards">,
+  added: DraftFile[],
+  limit: number,
+  copy?: DraftCard,
+) {
   const attachments = [...draft.attachments, ...added];
   if (attachmentBytes(attachments) > limit) return undefined;
-  const cards = copy ? draft.cards?.filter(card => card.file !== copy.file) : draft.cards;
+  const cards = copy ? draft.cards?.filter((card) => card.file !== copy.file) : draft.cards;
   return { attachments, cards };
 }
 
 /** Keep Drive cards in the provider's plain-text draft in the same form recipients receive. */
 export function draftText(draft: Pick<Draft, "text" | "cards">, origin: string): string {
   if (!draft.cards?.length) return draft.text;
-  const links = draft.cards.map(card => `${card.name.replace(/[\r\n]+/g, " ")}\n${mailCardLink(origin, card.file)}`);
+  const links = draft.cards.map((card) => `${card.name.replace(/[\r\n]+/g, " ")}\n${mailCardLink(origin, card.file)}`);
   return [draft.text, ...links].join("\n\n") + "\n";
 }
 
@@ -76,13 +102,16 @@ export function reopenDraftBody(
   html?: string,
 ): Pick<Draft, "text" | "html" | "cards" | "synced"> {
   const cleanHtml = html ? sanitizeComposerHtml(html) : undefined;
-  const strippedHtml = cleanHtml && hasRichFormatting(cleanHtml) ? stripTrailingCardLinksHtml(cleanHtml, origin) : undefined;
+  const strippedHtml =
+    cleanHtml && hasRichFormatting(cleanHtml) ? stripTrailingCardLinksHtml(cleanHtml, origin) : undefined;
   const cachedHtml = cached?.html && hasRichFormatting(cached.html) ? sanitizeComposerHtml(cached.html) : undefined;
   const restoredHtml = strippedHtml?.html && hasRichFormatting(strippedHtml.html) ? strippedHtml.html : cachedHtml;
   if (cached?.cards?.length) {
-    if (draftText(cached, origin) === text) return { text: cached.text, ...(restoredHtml ? { html: restoredHtml } : {}), cards: cached.cards, synced: true };
+    if (draftText(cached, origin) === text)
+      return { text: cached.text, ...(restoredHtml ? { html: restoredHtml } : {}), cards: cached.cards, synced: true };
     // Older clients saved the body alone. A matching provider draft ID can still recover its local cards.
-    if (cached.text === text) return { text, ...(restoredHtml ? { html: restoredHtml } : {}), cards: cached.cards, synced: false };
+    if (cached.text === text)
+      return { text, ...(restoredHtml ? { html: restoredHtml } : {}), cards: cached.cards, synced: false };
   }
   let body = text.replace(/\r\n/g, "\n").replace(/\n$/, "");
   const cards: NonNullable<Draft["cards"]> = [];
@@ -120,17 +149,31 @@ export function draftsOf(storage: Store, user: string) {
     },
     /** The provider already has uploaded files. Only local files need their bytes in the session. */
     put(draft: Draft) {
-      const attachments = draft.attachments.map(file => draft.id && file.blobId
-        ? { name: file.name, type: file.type, size: file.size, blobId: file.blobId } : file);
+      const attachments = draft.attachments.map((file) =>
+        draft.id && file.blobId ? { name: file.name, type: file.type, size: file.size, blobId: file.blobId } : file,
+      );
       try {
         storage.setItem(key(draft.from), JSON.stringify({ ...draft, attachments }));
       } catch {
-        try { storage.setItem(key(draft.from), JSON.stringify({ ...draft, attachments: attachments.filter(file => file.blobId) })); } catch { /* No room at all: it stays on screen only. */ }
+        try {
+          storage.setItem(
+            key(draft.from),
+            JSON.stringify({ ...draft, attachments: attachments.filter((file) => file.blobId) }),
+          );
+        } catch {
+          /* No room at all: it stays on screen only. */
+        }
       }
     },
-    remove(mailbox: string) { storage.removeItem(key(mailbox)); },
+    remove(mailbox: string) {
+      storage.removeItem(key(mailbox));
+    },
   };
 }
 
 /** Addresses as a person types them into To, Cc and Bcc: separated by commas, semicolons or spaces. */
-export const addressList = (text: string) => text.split(/[\s,;]+/).map((entry) => entry.trim().replace(/^<|>$/g, "")).filter(Boolean);
+export const addressList = (text: string) =>
+  text
+    .split(/[\s,;]+/)
+    .map((entry) => entry.trim().replace(/^<|>$/g, ""))
+    .filter(Boolean);

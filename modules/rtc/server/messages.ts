@@ -9,14 +9,21 @@ export default {
   "rtc.probe.certificate": "Its TLS certificate is not valid for its host name.",
   "rtc.probe.refused": "It refused the connection over {way}.",
   "rtc.probe.binding": "It answered a Binding request with an error.",
-  "rtc.probe.answers": "It answers over {way}{mapped, select, yes {, and sees the workspace's server at {address}} other {}}.",
-  "rtc.probe.open": "It gave a relay without any credentials: anyone who finds it can use it. Turn on its authentication (coturn: use-auth-secret).",
-  "rtc.probe.allocation": "It refused an allocation{coded, select, yes { with {status}} other {}} before asking for credentials.",
+  "rtc.probe.answers":
+    "It answers over {way}{mapped, select, yes {, and sees the workspace's server at {address}} other {}}.",
+  "rtc.probe.open":
+    "It gave a relay without any credentials: anyone who finds it can use it. Turn on its authentication (coturn: use-auth-secret).",
+  "rtc.probe.allocation":
+    "It refused an allocation{coded, select, yes { with {status}} other {}} before asking for credentials.",
   "rtc.probe.secret": "It asks for credentials, and no TURN secret is set to make them (WORKSPACE_RTC_TURN_SECRET).",
-  "rtc.probe.mismatch": "It refused the credentials the workspace makes: its secret (coturn: static-auth-secret) is not the workspace's (WORKSPACE_RTC_TURN_SECRET).",
-  "rtc.probe.quota": "It refused to relay{coded, select, yes {: {status}} other {}}. A quota or its capacity may be reached.",
-  "rtc.probe.relays": "It relays over {way} with the workspace's credentials{mapped, select, yes {, from {address}} other {}}.",
-  "rtc.probe.silent": "It does not answer over {way} within {seconds, number} s: a firewall may block it, or nothing listens there.",
+  "rtc.probe.mismatch":
+    "It refused the credentials the workspace makes: its secret (coturn: static-auth-secret) is not the workspace's (WORKSPACE_RTC_TURN_SECRET).",
+  "rtc.probe.quota":
+    "It refused to relay{coded, select, yes {: {status}} other {}}. A quota or its capacity may be reached.",
+  "rtc.probe.relays":
+    "It relays over {way} with the workspace's credentials{mapped, select, yes {, from {address}} other {}}.",
+  "rtc.probe.silent":
+    "It does not answer over {way} within {seconds, number} s: a firewall may block it, or nothing listens there.",
   "rtc.probe.failed": "It could not be asked over {way}.",
   "rtc.probe.admin": "Only deployment administrators test TURN relays.",
   "rtc.probe.configure": "Only deployment administrators configure the installation's call relays.",
@@ -24,42 +31,68 @@ export default {
   "rtc.probe.required": "Supply the relay addresses and lifetime, or choose to inherit the host settings.",
   "rtc.probe.newKey": "Supply a shared secret when setting a new TURN host.",
   "rtc.media.missing": "This workspace has no media service: calls ring and people join them, without audio or video.",
-  "rtc.media.incomplete": "The media service is not completely set up: an administrator can see what is missing in Admin › Apps › Calls.",
+  "rtc.media.incomplete":
+    "The media service is not completely set up: an administrator can see what is missing in Admin › Apps › Calls.",
   "rtc.media.unavailable": "No active media machine is available for a new call.",
-  "rtc.media.undeclared": "The media service's region is not declared, and your organization limits where its data may be processed. A deployment administrator sets WORKSPACE_RTC_MEDIA_REGION; until then calls have no audio or video.",
-  "rtc.media.forbidden": "Your organization does not allow its data to be processed in {region}. Calls go on without audio or video.",
-  "rtc.media.restricted": "Media processing is unavailable under the current data region policy. Calls go on without audio or video.",
-  "rtc.voice.missing": "This workspace has no call voice service, so an agent cannot speak into a call. An administrator sets its address and secret.",
+  "rtc.media.undeclared":
+    "The media service's region is not declared, and your organization limits where its data may be processed. A deployment administrator sets WORKSPACE_RTC_MEDIA_REGION; until then calls have no audio or video.",
+  "rtc.media.forbidden":
+    "Your organization does not allow its data to be processed in {region}. Calls go on without audio or video.",
+  "rtc.media.restricted":
+    "Media processing is unavailable under the current data region policy. Calls go on without audio or video.",
+  "rtc.voice.missing":
+    "This workspace has no call voice service, so an agent cannot speak into a call. An administrator sets its address and secret.",
   "rtc.voice.media": "This workspace has no media service, so an agent cannot speak into a call.",
-  "rtc.hearing.voice": "This workspace has no call voice service, so nothing in a call can be heard. An administrator sets its address and secret.",
-  "rtc.hearing.transcription": "Live captions and room hearing need the transcription module, which this workspace does not run.",
+  "rtc.hearing.voice":
+    "This workspace has no call voice service, so nothing in a call can be heard. An administrator sets its address and secret.",
+  "rtc.hearing.transcription":
+    "Live captions and room hearing need the transcription module, which this workspace does not run.",
   "rtc.hearing.media": "This workspace has no media service, so a call has no audio to hear.",
-  "rtc.status.provider": "Calls are bound to {name}, on the workspace's signaling protocol {signaling} and media protocol {media}. {clients}",
+  "rtc.status.provider":
+    "Calls are bound to {name}, on the workspace's signaling protocol {signaling} and media protocol {media}. {clients}",
   "rtc.status.clients": "Outside clients that can join: {clients}.",
   "rtc.status.noClients": "No outside client can join its calls: not Matrix clients, SIP or the telephone network.",
-  "rtc.status.mediaMissing": "No media service is set (WORKSPACE_RTC_MEDIA_URL and WORKSPACE_RTC_MEDIA_SECRET): calls ring and people join them, without audio or video.",
-  "rtc.status.secretMissing": "The media service's secret is missing or shorter than {length} bytes (WORKSPACE_RTC_MEDIA_SECRET): no call can have audio or video.",
+  "rtc.status.mediaMissing":
+    "No media service is set (WORKSPACE_RTC_MEDIA_URL and WORKSPACE_RTC_MEDIA_SECRET): calls ring and people join them, without audio or video.",
+  "rtc.status.secretMissing":
+    "The media service's secret is missing or shorter than {length} bytes (WORKSPACE_RTC_MEDIA_SECRET): no call can have audio or video.",
   "rtc.status.protocol": "The media service speaks protocol {media}, and this workspace speaks {workspace}.",
-  "rtc.status.connected": "The media service answers, signed with the secret: {engine} {version}, {rooms} rooms now, {workers} workers of {consumers} consumers each.",
+  "rtc.status.connected":
+    "The media service answers, signed with the secret: {engine} {version}, {rooms} rooms now, {workers} workers of {consumers} consumers each.",
   "rtc.status.refused": "The media service refused the workspace's secret: both must be set to the same one.",
-  "rtc.status.timeout": "The media service did not answer in time, or not with the workspace's secret. People stay in their calls without audio or video until it does.",
+  "rtc.status.timeout":
+    "The media service did not answer in time, or not with the workspace's secret. People stay in their calls without audio or video until it does.",
   "rtc.status.grant": "Join grants are signed with the deployment's key, the same on every server of the workspace.",
-  "rtc.status.noGrant": "No join grant key of at least 32 bytes is set (WORKSPACE_RTC_GRANT_KEY): no device is given access to a call's media.",
-  "rtc.status.missingRegion": "The media service's region is not declared (WORKSPACE_RTC_MEDIA_REGION). An organization whose policy limits where its data is processed gets calls without audio or video.",
-  "rtc.status.region": "The media service is declared in {region}, where your organization allows its data to be processed.",
-  "rtc.status.network": "The media service does not say where browsers reach its media ports, so this cannot be checked. Its ports must be open to people in calls, UDP first and TCP as the fallback.",
-  "rtc.status.allAddresses": "The media service listens on every address and announces none (WORKSPACE_RTC_ANNOUNCED_ADDRESS): browsers are told its own addresses, which those outside its network may not reach. Open {open}.",
-  "rtc.status.private": "The media service announces {addresses}, an address only its own network reaches: people elsewhere get no audio or video unless TURN relays it. Announce its public address (WORKSPACE_RTC_ANNOUNCED_ADDRESS) and open {open}.",
+  "rtc.status.noGrant":
+    "No join grant key of at least 32 bytes is set (WORKSPACE_RTC_GRANT_KEY): no device is given access to a call's media.",
+  "rtc.status.missingRegion":
+    "The media service's region is not declared (WORKSPACE_RTC_MEDIA_REGION). An organization whose policy limits where its data is processed gets calls without audio or video.",
+  "rtc.status.region":
+    "The media service is declared in {region}, where your organization allows its data to be processed.",
+  "rtc.status.network":
+    "The media service does not say where browsers reach its media ports, so this cannot be checked. Its ports must be open to people in calls, UDP first and TCP as the fallback.",
+  "rtc.status.allAddresses":
+    "The media service listens on every address and announces none (WORKSPACE_RTC_ANNOUNCED_ADDRESS): browsers are told its own addresses, which those outside its network may not reach. Open {open}.",
+  "rtc.status.private":
+    "The media service announces {addresses}, an address only its own network reaches: people elsewhere get no audio or video unless TURN relays it. Announce its public address (WORKSPACE_RTC_ANNOUNCED_ADDRESS) and open {open}.",
   "rtc.status.reachable": "Browsers reach the media at {addresses} on {open}: these must be open in the firewall.",
-  "rtc.status.lease": "The media service stops a device's media when the workspace has not renewed it for {seconds} seconds: someone removed loses audio and video within that time even when the workspace cannot reach the service.",
-  "rtc.status.noLease": "The media service does not say it enforces the media authorization lease: when the workspace cannot reach it, someone removed from a call keeps their audio and video until it can.",
+  "rtc.status.lease":
+    "The media service stops a device's media when the workspace has not renewed it for {seconds} seconds: someone removed loses audio and video within that time even when the workspace cannot reach the service.",
+  "rtc.status.noLease":
+    "The media service does not say it enforces the media authorization lease: when the workspace cannot reach it, someone removed from a call keeps their audio and video until it can.",
   "rtc.status.invalid": "These are not STUN or TURN addresses: {addresses}.",
-  "rtc.status.turnSecret": "TURN servers are set without the secret their short-lived credentials are made with (WORKSPACE_RTC_TURN_SECRET).",
-  "rtc.status.noTurn": "No STUN or TURN server is set (WORKSPACE_RTC_TURN_URLS): a device on a network that blocks UDP cannot reach the media.",
-  "rtc.status.stun": "Only STUN servers are set: STUN finds a device's address and relays nothing, so a device on a network that blocks UDP cannot reach the media. Add a TURN server over TCP or TLS.",
-  "rtc.status.udp": "TURN is set only over UDP: a network that lets only TCP or TLS out cannot reach the media. Add turn:…?transport=tcp or turns:…. Devices get credentials that last {lifetime}.",
-  "rtc.status.tls": "Devices get the STUN and TURN servers with a TURN credential of their own that lasts {lifetime}, made again when they restart their connection; TURN is reachable over TCP or TLS (including TLS on port 443 for strict proxies).",
-  "rtc.status.turn": "Devices get the STUN and TURN servers with a TURN credential of their own that lasts {lifetime}, made again when they restart their connection; TURN is reachable over TCP or TLS too.",
+  "rtc.status.turnSecret":
+    "TURN servers are set without the secret their short-lived credentials are made with (WORKSPACE_RTC_TURN_SECRET).",
+  "rtc.status.noTurn":
+    "No STUN or TURN server is set (WORKSPACE_RTC_TURN_URLS): a device on a network that blocks UDP cannot reach the media.",
+  "rtc.status.stun":
+    "Only STUN servers are set: STUN finds a device's address and relays nothing, so a device on a network that blocks UDP cannot reach the media. Add a TURN server over TCP or TLS.",
+  "rtc.status.udp":
+    "TURN is set only over UDP: a network that lets only TCP or TLS out cannot reach the media. Add turn:…?transport=tcp or turns:…. Devices get credentials that last {lifetime}.",
+  "rtc.status.tls":
+    "Devices get the STUN and TURN servers with a TURN credential of their own that lasts {lifetime}, made again when they restart their connection; TURN is reachable over TCP or TLS (including TLS on port 443 for strict proxies).",
+  "rtc.status.turn":
+    "Devices get the STUN and TURN servers with a TURN credential of their own that lasts {lifetime}, made again when they restart their connection; TURN is reachable over TCP or TLS too.",
   "rtc.status.hours": "{count} hours",
   "rtc.status.minutes": "{count} minutes",
   "rtc.status.port": "port {port}",

@@ -40,13 +40,22 @@ export interface PlaceMemoryPolicy {
    * Optional live visibility filter for entries citing a source within the place (e.g. CHAT-004 history window
    * and removed-message hiding for Chat space messages). Returns only the entries this caller may see.
    */
-  filterVisible?(context: ExecutionContext, placeId: string, entries: readonly PlaceMemoryEntry[]): Promise<PlaceMemoryEntry[]>;
+  filterVisible?(
+    context: ExecutionContext,
+    placeId: string,
+    entries: readonly PlaceMemoryEntry[],
+  ): Promise<PlaceMemoryEntry[]>;
 }
 
 /** Service provided by Copilot for recalling, formatting and purging place memory without touching personal memory. */
 export interface PlaceMemoryService {
   /** Reads active, non-expired, non-archived entries for a single place (never returns personal memory). */
-  recall(workspace: string, placeKind: PlaceMemoryKind, placeId: string, options?: { limit?: number; categories?: readonly PlaceMemoryCategory[] }): Promise<PlaceMemoryEntry[]>;
+  recall(
+    workspace: string,
+    placeKind: PlaceMemoryKind,
+    placeId: string,
+    options?: { limit?: number; categories?: readonly PlaceMemoryCategory[] },
+  ): Promise<PlaceMemoryEntry[]>;
   /** Formats recalled place memory entries as sanitized data for a shared run's system prompt. */
   formatForPrompt(placeKind: PlaceMemoryKind, entries: readonly PlaceMemoryEntry[]): string;
   /** Formats a concise opening recap of decisions and open items for a recurring meeting occurrence (AGH-016). */

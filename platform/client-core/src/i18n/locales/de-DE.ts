@@ -227,9 +227,12 @@ export default {
   "workspace.capability.automation.admin.connection.rotate": "Zugangsdaten der Organisationsverbindung rotieren",
   "workspace.capability.automation.admin.connection.test": "Organisationsverbindung testen",
   "workspace.capability.automation.admin.connection.update": "Organisationsverbindung aktualisieren",
-  "workspace.capability.automation.admin.connector.connection.create": "Verbindung zu einem Organisationskonnektor hinzufügen",
-  "workspace.capability.automation.admin.connector.connection.remove": "Verbindung aus einem Organisationskonnektor entfernen",
-  "workspace.capability.automation.admin.connector.connection.update": "Verbindung eines Organisationskonnektors aktualisieren",
+  "workspace.capability.automation.admin.connector.connection.create":
+    "Verbindung zu einem Organisationskonnektor hinzufügen",
+  "workspace.capability.automation.admin.connector.connection.remove":
+    "Verbindung aus einem Organisationskonnektor entfernen",
+  "workspace.capability.automation.admin.connector.connection.update":
+    "Verbindung eines Organisationskonnektors aktualisieren",
   "workspace.capability.automation.admin.connector.connections": "Verbindungen eines Organisationskonnektors auflisten",
   "workspace.capability.automation.admin.connector.create": "Organisationskonnektor erstellen",
   "workspace.capability.automation.admin.connector.get": "Organisationskonnektor ansehen",
@@ -276,7 +279,8 @@ export default {
   "workspace.capability.automation.dataconnection.list": "Datenverbindungen auflisten",
   "workspace.capability.automation.dataconnection.personal.disable": "Persönliche Datenverbindung deaktivieren",
   "workspace.capability.automation.dataconnection.personal.list": "Persönliche Datenverbindungen auflisten",
-  "workspace.capability.automation.dataconnection.personal.policy": "Richtlinie für persönliche Datenverbindungen ansehen",
+  "workspace.capability.automation.dataconnection.personal.policy":
+    "Richtlinie für persönliche Datenverbindungen ansehen",
   "workspace.capability.automation.dataconnection.test": "Datenverbindung testen",
   "workspace.capability.automation.dataconnection.update": "Datenverbindung aktualisieren",
   "workspace.capability.automation.datanode.admin.list": "Verwaltete Datenknoten auflisten",
@@ -628,7 +632,8 @@ export default {
   "workspace.capability.copilot.agent.highlight.reply": "Auf Highlight des Agenten antworten",
   "workspace.capability.copilot.agent.highlights.configure": "Highlights des Agenten einrichten",
   "workspace.capability.copilot.agent.list": "Persönliche Agenten auflisten",
-  "workspace.capability.copilot.agent.project.stage": "Überarbeitete Fassung des Projektdokuments zur Prüfung vorbereiten",
+  "workspace.capability.copilot.agent.project.stage":
+    "Überarbeitete Fassung des Projektdokuments zur Prüfung vorbereiten",
   "workspace.capability.copilot.agent.resume": "Persönlichen Agenten fortsetzen",
   "workspace.capability.copilot.agent.status": "Status des persönlichen Agenten ansehen",
   "workspace.capability.copilot.agent.step": "Nächsten Schritt des Agenten ausführen",
@@ -694,7 +699,8 @@ export default {
   "workspace.capability.copilot.pendingchange.markopened": "Vorgeschlagene Änderung als geöffnet markieren",
   "workspace.capability.copilot.pendingchange.requestchanges": "Agenten um Überarbeitung bitten",
   "workspace.capability.copilot.pendingchange.undo": "Bestätigte Änderung rückgängig machen",
-  "workspace.capability.copilot.personal.start": "Unterhaltung mit dem Assistenten über einen persönlichen API-Schlüssel starten",
+  "workspace.capability.copilot.personal.start":
+    "Unterhaltung mit dem Assistenten über einen persönlichen API-Schlüssel starten",
   "workspace.capability.copilot.place.memory.add": "Erinnerung zum Bereich hinzufügen",
   "workspace.capability.copilot.place.memory.clear": "Alle Erinnerungen des Bereichs löschen",
   "workspace.capability.copilot.place.memory.forget": "Einzelne Erinnerung des Bereichs vergessen",
@@ -1275,7 +1281,8 @@ export default {
   "workspace.capability.models.learning.export.list": "Lerndatenexporte auflisten",
   "workspace.capability.models.learning.mine": "Meine Informationen zum Modelltraining ansehen",
   "workspace.capability.models.learning.notice.get": "Hinweis zum Modelltraining ansehen",
-  "workspace.capability.models.learning.optout.set": "Einstellungen zum Widerspruch gegen die Lerndatenerfassung aktualisieren",
+  "workspace.capability.models.learning.optout.set":
+    "Einstellungen zum Widerspruch gegen die Lerndatenerfassung aktualisieren",
   "workspace.capability.models.learning.outcomes.attribute": "Attribute der Lernergebnisse ansehen",
   "workspace.capability.models.learning.outcomes.list": "Lernergebnisse auflisten",
   "workspace.capability.models.learning.outcomes.table": "Tabelle der Lernergebnisse ansehen",
@@ -1291,8 +1298,10 @@ export default {
   "workspace.capability.models.learning.release.list": "Versionen des Lerndatensatzes auflisten",
   "workspace.capability.models.learning.rollout.create": "Schrittweise Einführung des trainierten Modells erstellen",
   "workspace.capability.models.learning.rollout.list": "Schrittweise Einführungen trainierter Modelle auflisten",
-  "workspace.capability.models.learning.rollout.rollback": "Schrittweise Einführung des trainierten Modells zurücknehmen",
-  "workspace.capability.models.learning.rollout.update": "Schrittweise Einführung des trainierten Modells aktualisieren",
+  "workspace.capability.models.learning.rollout.rollback":
+    "Schrittweise Einführung des trainierten Modells zurücknehmen",
+  "workspace.capability.models.learning.rollout.update":
+    "Schrittweise Einführung des trainierten Modells aktualisieren",
   "workspace.capability.models.learning.sample.list": "Lernbeispiele auflisten",
   "workspace.capability.models.learning.sample.review": "Lernbeispiel prüfen",
   "workspace.capability.models.learning.stats": "Statistiken zum Modelltraining ansehen",
@@ -1751,9 +1760,11 @@ export default {
   "workspace.capability.workspace.task.cancel": "Arbeitsbereichsaufgabe abbrechen",
   "workspace.capability.workspace.task.get": "Arbeitsbereichsaufgabe anzeigen",
   "workspace.capability.workspace.task.list": "Arbeitsbereichsaufgaben auflisten",
-  "workspace.learning.notice": "Um die Arbeitsabläufe Ihrer Organisation zu verbessern, erfasst Open Workspace standardmäßig nur Strukturdaten zur KI-Nutzung (Funktions-IDs, Objekttypen der Ontologie, Annahme, Bearbeitung oder Ablehnung und Zeitangaben). Eingaben, Entwürfe, Änderungen und Dokumentinhalte werden nur erfasst, wenn ein Administrator die Inhaltserfassung für Ihre Abteilung und App aktiviert. Sie können die Teilnahme jederzeit beenden oder die Löschung der Daten beantragen.",
+  "workspace.learning.notice":
+    "Um die Arbeitsabläufe Ihrer Organisation zu verbessern, erfasst Open Workspace standardmäßig nur Strukturdaten zur KI-Nutzung (Funktions-IDs, Objekttypen der Ontologie, Annahme, Bearbeitung oder Ablehnung und Zeitangaben). Eingaben, Entwürfe, Änderungen und Dokumentinhalte werden nur erfasst, wenn ein Administrator die Inhaltserfassung für Ihre Abteilung und App aktiviert. Sie können die Teilnahme jederzeit beenden oder die Löschung der Daten beantragen.",
   "workspace.learning.eraseTitle": "Lerndaten löschen?",
-  "workspace.learning.eraseBody": "Ihre ursprünglichen Lerndaten werden sofort gelöscht und von künftigen Datensätzen ausgeschlossen. Dies kann nicht rückgängig gemacht werden.",
+  "workspace.learning.eraseBody":
+    "Ihre ursprünglichen Lerndaten werden sofort gelöscht und von künftigen Datensätzen ausgeschlossen. Dies kann nicht rückgängig gemacht werden.",
   "workspace.learning.erase": "Daten löschen",
   "workspace.date.choose": "Datum auswählen",
   "workspace.time.choose": "Uhrzeit auswählen",
@@ -1898,10 +1909,12 @@ export default {
   "workspace.fileNotifications.comments.all": "Alle Kommentare",
   "workspace.fileNotifications.comments.all.hint": "Sie werden über alle neuen Kommentare und Antworten benachrichtigt",
   "workspace.fileNotifications.comments.yours": "Kommentare für Sie",
-  "workspace.fileNotifications.comments.yours.hint": "Sie werden über @Erwähnungen und Antworten auf Ihre Kommentare benachrichtigt",
+  "workspace.fileNotifications.comments.yours.hint":
+    "Sie werden über @Erwähnungen und Antworten auf Ihre Kommentare benachrichtigt",
   "workspace.fileNotifications.comments.none": "Keine",
   "workspace.fileNotifications.edits.none": "Keine",
-  "workspace.fileNotifications.comments.none.hint": "Sie erhalten keine Benachrichtigungen über Kommentare in dieser Datei",
+  "workspace.fileNotifications.comments.none.hint":
+    "Sie erhalten keine Benachrichtigungen über Kommentare in dieser Datei",
   "workspace.fileNotifications.edits": "Änderungen",
   "workspace.fileNotifications.edits.all": "Hinzugefügte oder entfernte Inhalte",
   "workspace.fileNotifications.edits.all.hint": "Sie werden benachrichtigt, wenn jemand diese Datei bearbeitet",
@@ -1977,9 +1990,12 @@ export default {
   "workspace.attention.defaultText.noUndo": "Diese Aktion kann nicht rückgängig gemacht werden.",
   "workspace.attention.defaultText.noUndoApproved": "Nach der Genehmigung nicht mehr rückgängig zu machen.",
   "workspace.attention.defaultText.noUndoConfirmed": "Nach der Bestätigung nicht mehr rückgängig zu machen.",
-  "workspace.attention.defaultText.undoDocument": "Bestätigte Dokumentänderungen lassen sich in einem Schritt rückgängig machen.",
-  "workspace.attention.defaultText.reopenDecision": "Bei geänderten Bedingungen können Sie bereits getroffene Entscheidungen erneut öffnen.",
-  "workspace.attention.defaultText.expiredDraft": "Abgelaufene Entwürfe lassen sich nicht wiederherstellen. Bitten Sie den Agenten bei Bedarf um einen neuen Entwurf.",
+  "workspace.attention.defaultText.undoDocument":
+    "Bestätigte Dokumentänderungen lassen sich in einem Schritt rückgängig machen.",
+  "workspace.attention.defaultText.reopenDecision":
+    "Bei geänderten Bedingungen können Sie bereits getroffene Entscheidungen erneut öffnen.",
+  "workspace.attention.defaultText.expiredDraft":
+    "Abgelaufene Entwürfe lassen sich nicht wiederherstellen. Bitten Sie den Agenten bei Bedarf um einen neuen Entwurf.",
   "workspace.attention.factType.request": "Anfrage",
   "workspace.attention.factType.document": "Dokument",
   "workspace.interface.createDoc": "Dokument",
@@ -1994,7 +2010,8 @@ export default {
   "workspace.attention.via.panel": "Detailbereich",
   "workspace.attention.via.push": "Push-Benachrichtigung",
   "workspace.attention.via.app": "App",
-  "workspace.search.partial": "Einige Quellen sind vorübergehend nicht verfügbar ({sources}). Versuchen Sie es mit einer erneuten Suche.",
+  "workspace.search.partial":
+    "Einige Quellen sind vorübergehend nicht verfügbar ({sources}). Versuchen Sie es mit einer erneuten Suche.",
   "workspace.search.openSource": "Quelle öffnen",
   "workspace.search.allSources": "Alle Quellen",
   "workspace.search.title": "Arbeitsbereich durchsuchen",
@@ -2030,7 +2047,8 @@ export default {
   "workspace.history.retry": "Erneut versuchen",
   "workspace.resourceCard.retry": "Erneut versuchen",
   "workspace.search.tryAgain": "Versuchen Sie ein anderes Stichwort oder entfernen Sie einen Filter.",
-  "workspace.search.hint": "Suchen Sie mit einem Stichwort in allen Apps oder wählen Sie einen Dateityp aus, um Drive zu durchsuchen.",
+  "workspace.search.hint":
+    "Suchen Sie mit einem Stichwort in allen Apps oder wählen Sie einen Dateityp aus, um Drive zu durchsuchen.",
   "workspace.search.close": "Schließen",
   "workspace.close": "Schließen",
   "workspace.picker.close": "Schließen",
@@ -2085,7 +2103,8 @@ export default {
   "workspace.editor.otherPeople": "Weitere Personen in dieser Datei",
   "workspace.firstDay.findColleague": "Kollegen suchen",
   "workspace.firstDay.guide": "Erste Schritte mit Open Workspace",
-  "workspace.firstDay.guideText": "Ihre Dateien liegen in Drive. Öffnen Sie eine Datei zum Bearbeiten oder laden Sie über „Freigeben“ jemanden dazu ein. Öffnen Sie den Agenten, um seine Vorschläge zu prüfen. Sie entscheiden, welche er umsetzt.",
+  "workspace.firstDay.guideText":
+    "Ihre Dateien liegen in Drive. Öffnen Sie eine Datei zum Bearbeiten oder laden Sie über „Freigeben“ jemanden dazu ein. Öffnen Sie den Agenten, um seine Vorschläge zu prüfen. Sie entscheiden, welche er umsetzt.",
   "workspace.firstDay.unavailable": "Dieser Link ist in Ihrem Arbeitsbereich nicht verfügbar.",
   "workspace.editorActions": "Weitere Aktionen",
   "workspace.embedConflict": "Die Datei wurde geändert. Laden Sie sie neu, um die aktuelle Version zu öffnen.",
@@ -2105,7 +2124,8 @@ export default {
   "workspace.embedReload": "Datei neu laden",
   "workspace.embedSave": "Speichern",
   "workspace.profile.save": "Speichern",
-  "workspace.embedSaveFailed": "Die Änderungen konnten nicht gespeichert werden. Versuchen Sie erneut, sie zu speichern.",
+  "workspace.embedSaveFailed":
+    "Die Änderungen konnten nicht gespeichert werden. Versuchen Sie erneut, sie zu speichern.",
   "workspace.embedSaved": "Gespeichert",
   "workspace.embedSaving": "Wird gespeichert…",
   "workspace.saving": "Wird gespeichert…",
@@ -2113,7 +2133,8 @@ export default {
   "workspace.embedSearch": "Dateien suchen",
   "workspace.embedSelect": "Auswählen",
   "workspace.picker.select": "Auswählen",
-  "workspace.embedUnavailable": "Die Datei lässt sich in dieser Sitzung nicht mehr öffnen. Öffnen Sie sie erneut in Ihrer Anwendung.",
+  "workspace.embedUnavailable":
+    "Die Datei lässt sich in dieser Sitzung nicht mehr öffnen. Öffnen Sie sie erneut in Ihrer Anwendung.",
   "workspace.embedUpload": "Hochladen",
   "workspace.picker.upload": "Hochladen",
   "workspace.embedUploadUnavailable": "In dieser Sitzung können Sie nur vorhandene Dateien auswählen.",
@@ -2136,20 +2157,25 @@ export default {
   "workspace.voice.empty": "Keine Sprache erkannt",
   "workspace.voice.sent": "Gesendet",
   "workspace.voice.reviewed": "Transkript zur Prüfung bereit",
-  "workspace.voice.limit": "Das Zeitlimit für die Spracheingabe ist erreicht. Prüfen Sie vor dem Senden das Transkript.",
+  "workspace.voice.limit":
+    "Das Zeitlimit für die Spracheingabe ist erreicht. Prüfen Sie vor dem Senden das Transkript.",
   "workspace.voice.cancelled": "Spracheingabe abgebrochen",
-  "workspace.voice.permission": "Der Zugriff auf das Mikrofon wurde verweigert. Erlauben Sie ihn in den Website-Einstellungen Ihres Browsers und versuchen Sie es erneut.",
+  "workspace.voice.permission":
+    "Der Zugriff auf das Mikrofon wurde verweigert. Erlauben Sie ihn in den Website-Einstellungen Ihres Browsers und versuchen Sie es erneut.",
   "workspace.voice.microphone": "Kein Mikrofon verfügbar. Schließen Sie eines an und versuchen Sie es erneut.",
   "workspace.voice.interrupted": "Das Mikrofon wurde deaktiviert. Sie können die erkannten Wörter prüfen.",
   "workspace.voice.connection": "Die Verbindung wurde unterbrochen. Sie können die erkannten Wörter prüfen.",
   "workspace.voice.unavailable": "Die Spracheingabe ist nicht verfügbar.",
-  "workspace.voice.deviceFailed": "Dieser Browser konnte die Sprache auf diesem Gerät nicht erkennen. Sie können die erkannten Wörter prüfen.",
-  "workspace.voice.packNeeded": "Die Spracherkennung für {language} ist noch nicht auf diesem Gerät installiert. Laden Sie sie in den Einstellungen für die Spracheingabe herunter.",
+  "workspace.voice.deviceFailed":
+    "Dieser Browser konnte die Sprache auf diesem Gerät nicht erkennen. Sie können die erkannten Wörter prüfen.",
+  "workspace.voice.packNeeded":
+    "Die Spracherkennung für {language} ist noch nicht auf diesem Gerät installiert. Laden Sie sie in den Einstellungen für die Spracheingabe herunter.",
   "workspace.voice.install": "Spracherkennung für {language} herunterladen",
   "workspace.voice.installing": "Spracherkennung für {language} wird heruntergeladen",
   "workspace.voice.installFailed": "Der Download wurde nicht abgeschlossen. Versuchen Sie es erneut.",
   "workspace.accessRemoved": "Sie haben keinen Zugriff mehr auf diese Datei",
-  "workspace.accessRemovedHint": "Der Eigentümer oder ein Verwalter hat geändert, wer die Datei öffnen darf. Bitten Sie um Zugriff, um weiterzuarbeiten.",
+  "workspace.accessRemovedHint":
+    "Der Eigentümer oder ein Verwalter hat geändert, wer die Datei öffnen darf. Bitten Sie um Zugriff, um weiterzuarbeiten.",
   "workspace.localUser": "Lokaler Nutzer",
   "workspace.account": "Konto",
   "workspace.actionsForName": "Aktionen für {name}",
@@ -2164,11 +2190,13 @@ export default {
   "workspace.appSeesGroups": "Sieht Ihre Gruppen",
   "workspace.appSeesProfile": "Sieht Ihren Namen und Ihr Foto",
   "workspace.apps": "Apps",
-  "workspace.askForAccess": "Bitten Sie den Eigentümer oder einen Verwalter der Datei um die Berechtigung für diese Aktion",
+  "workspace.askForAccess":
+    "Bitten Sie den Eigentümer oder einen Verwalter der Datei um die Berechtigung für diese Aktion",
   "workspace.availableOffline": "Offline verfügbar",
   "workspace.madeAvailableOffline": "Auf diesem Gerät offline verfügbar",
   "workspace.removedFromOffline": "Offlinezugriff entfernt",
-  "workspace.offlineProtectedNote": "Geschützte Dateien lassen sich auf diesem Gerät nicht für die Offlinenutzung speichern.",
+  "workspace.offlineProtectedNote":
+    "Geschützte Dateien lassen sich auf diesem Gerät nicht für die Offlinenutzung speichern.",
   "workspace.availableOnceTheServerIsConnected": "Nach Verbindung mit dem Server verfügbar",
   "workspace.unavailable.server": "Nach Verbindung mit dem Server verfügbar",
   "workspace.back": "Zurück",
@@ -2197,7 +2225,8 @@ export default {
   "workspace.pauseDurationHours": "{count, plural, one {# Stunde} other {# Stunden}}",
   "workspace.doNotDisturb": "Bitte nicht stören",
   "workspace.doNotDisturbOn": "„Bitte nicht stören“ ist aktiviert",
-  "workspace.quiet.hint": "Pausieren Sie Pop-ups und Push-Benachrichtigungen im Arbeitsbereich. Nachrichten bleiben verfügbar und Ihr Assistent arbeitet weiter.",
+  "workspace.quiet.hint":
+    "Pausieren Sie Pop-ups und Push-Benachrichtigungen im Arbeitsbereich. Nachrichten bleiben verfügbar und Ihr Assistent arbeitet weiter.",
   "workspace.quiet.minutesLeft": "Noch ca. {minutes} Min.",
   "workspace.quiet.hoursLeft": "Noch ca. {hours} Std.",
   "workspace.quiet.hoursMinutesLeft": "Noch ca. {hours} Std. {minutes} Min.",
@@ -2218,7 +2247,8 @@ export default {
   "workspace.annotator.cancel": "Abbrechen",
   "workspace.clearSearch": "Suche löschen",
   "workspace.commentOnly": "Nur kommentieren",
-  "workspace.commentOnlyMeans": "Sie können diese Datei ansehen und kommentieren, aber nicht ändern. Bitten Sie den Eigentümer um Bearbeitungsrechte.",
+  "workspace.commentOnlyMeans":
+    "Sie können diese Datei ansehen und kommentieren, aber nicht ändern. Bitten Sie den Eigentümer um Bearbeitungsrechte.",
   "workspace.connectADevice": "Gerät verbinden",
   "workspace.connecting": "Verbindungsversuch…",
   "workspace.consentAccount": "Angemeldet als {account}",
@@ -2229,9 +2259,11 @@ export default {
   "workspace.consentDeclined": "Zugriff nicht gewährt",
   "workspace.consentDone": "Sie sind angemeldet",
   "workspace.consentIn": "In {name}",
-  "workspace.consentOrganizationOnly": "{app} funktioniert nur in {organization}. Für die Nutzung in einer anderen Ihrer Organisationen müssen Sie die App auch dort zulassen.",
+  "workspace.consentOrganizationOnly":
+    "{app} funktioniert nur in {organization}. Für die Nutzung in einer anderen Ihrer Organisationen müssen Sie die App auch dort zulassen.",
   "workspace.grantDuration": "Dauer",
-  "workspace.grantNotice": "Diese App darf nur die unten ausgewählten Aktionen im Rahmen Ihrer eigenen Berechtigungen ausführen. Sie können jeden Zugriff später in Ihrem Konto widerrufen.",
+  "workspace.grantNotice":
+    "Diese App darf nur die unten ausgewählten Aktionen im Rahmen Ihrer eigenen Berechtigungen ausführen. Sie können jeden Zugriff später in Ihrem Konto widerrufen.",
   "workspace.grantSelect": "Zugriffsrechte für {app} auswählen",
   "workspace.grantSelectAll": "Alle auswählen",
   "workspace.grantDetails": "Zugriffsdetails ansehen",
@@ -2250,8 +2282,10 @@ export default {
   "workspace.grantAllowOnce": "Einmal zulassen: {action}",
   "workspace.grantAllowDays": "Für {count, plural, one {# Tag} other {# Tage}} zulassen: {action}",
   "workspace.grantAllowUntilRevoked": "Bis zum Widerruf zulassen: {action}",
-  "workspace.grantEverything": "{app} alle oben genannten Aktionen für alles erlauben, worauf Sie in {organization} zugreifen können",
-  "workspace.grantEverythingWarning": "Diese Freigabe ist weitreichend. Da {app} keine konkreten Elemente angegeben hat, wird die App nicht erneut nachfragen. Solange die Freigabe gilt, kann sie in jeder App alles lesen, ändern, senden und löschen, was diese Berechtigungen abdecken. Entfernen Sie das Häkchen, um {app} ohne Zugriff zu verbinden. Dann muss die App jeden benötigten Zugriff einzeln anfragen.",
+  "workspace.grantEverything":
+    "{app} alle oben genannten Aktionen für alles erlauben, worauf Sie in {organization} zugreifen können",
+  "workspace.grantEverythingWarning":
+    "Diese Freigabe ist weitreichend. Da {app} keine konkreten Elemente angegeben hat, wird die App nicht erneut nachfragen. Solange die Freigabe gilt, kann sie in jeder App alles lesen, ändern, senden und löschen, was diese Berechtigungen abdecken. Entfernen Sie das Häkchen, um {app} ohne Zugriff zu verbinden. Dann muss die App jeden benötigten Zugriff einzeln anfragen.",
   "workspace.grantEverythingAction": "alle von diesen Berechtigungen abgedeckten Aktionen",
   "workspace.grantConnectOnly": "Ohne Zugriff verbinden",
   "workspace.grantAct.reach": "{form, select, other {{resource} durchsehen}}",
@@ -2309,7 +2343,8 @@ export default {
   "workspace.grantAct.resume": "{form, select, other {{resource} fortsetzen}}",
   "workspace.grantAct.cancel": "{form, select, other {{resource} abbrechen}}",
   "workspace.grantAct.use_connection": "{form, select, other {{resource} verwenden}}",
-  "workspace.grantAct.send_external": "{form, select, other {Über {resource} Daten aus dem Arbeitsbereich nach außen senden}}",
+  "workspace.grantAct.send_external":
+    "{form, select, other {Über {resource} Daten aus dem Arbeitsbereich nach außen senden}}",
   "workspace.grantAct.call_paid": "{form, select, other {{resource} kostenpflichtig nutzen}}",
   "workspace.grantAct.connect": "{form, select, other {{resource} verbinden}}",
   "workspace.grantAct.disconnect": "{form, select, other {{resource} trennen}}",
@@ -2336,9 +2371,11 @@ export default {
   "workspace.grantRecipients": "Empfänger: {names}",
   "workspace.grantConfirm": "Jede Nutzung bestätigen",
   "workspace.consentRead": "Ihre Dateien, deren Inhalt und das Verzeichnis Ihrer Organisation ansehen",
-  "workspace.consentTrust": "Vergewissern Sie sich, dass Sie {app} vertrauen. In Ihrem Konto können Sie den Zugriff jederzeit prüfen und widerrufen.",
+  "workspace.consentTrust":
+    "Vergewissern Sie sich, dass Sie {app} vertrauen. In Ihrem Konto können Sie den Zugriff jederzeit prüfen und widerrufen.",
   "workspace.trustTerminal": "Diesem Terminal vertrauen",
-  "workspace.trustTerminalHelp": "Solange Sie diesem Terminal vertrauen, führt {app} Aktionen wie endgültiges Löschen oder Senden außerhalb des Arbeitsbereichs ohne die sonst erforderliche Rückfrage aus. Verbote Ihrer Organisation gelten weiterhin. Unter „Berechtigungen und Genehmigungen“ können Sie das Vertrauen jederzeit entziehen.",
+  "workspace.trustTerminalHelp":
+    "Solange Sie diesem Terminal vertrauen, führt {app} Aktionen wie endgültiges Löschen oder Senden außerhalb des Arbeitsbereichs ohne die sonst erforderliche Rückfrage aus. Verbote Ihrer Organisation gelten weiterhin. Unter „Berechtigungen und Genehmigungen“ können Sie das Vertrauen jederzeit entziehen.",
   "workspace.trustFor": "Für",
   "workspace.trust.PT1H": "1 Stunde",
   "workspace.trust.PT8H": "8 Stunden",
@@ -2352,14 +2389,18 @@ export default {
   "workspace.consentGroups": "Ihre Gruppen in {name} ansehen",
   "workspace.consentOpenid": "Ihre Identität in {product} feststellen",
   "workspace.consentProfile": "Ihren Namen und Ihr Profilbild ansehen",
-  "workspace.consentSignInAgain": "Für die Anmeldung bei {app} müssen Sie sich zuerst erneut anmelden. Anschließend gelangen Sie hierher zurück.",
-  "workspace.consentSignInOnly": "Die Administratoren von {organization} haben {app} hinzugefügt. Nur Mitglieder dieser Organisation können sich anmelden.",
+  "workspace.consentSignInAgain":
+    "Für die Anmeldung bei {app} müssen Sie sich zuerst erneut anmelden. Anschließend gelangen Sie hierher zurück.",
+  "workspace.consentSignInOnly":
+    "Die Administratoren von {organization} haben {app} hinzugefügt. Nur Mitglieder dieser Organisation können sich anmelden.",
   "workspace.consentSignInTo": "Bei {app} anmelden",
   "workspace.consentSigningIn": "Anmeldung bei {app}…",
   "workspace.consentWillShare": "{product} teilt Folgendes mit {app}:",
   "workspace.endSessionFailed": "Sie konnten nicht abgemeldet werden. Versuchen Sie es erneut.",
-  "workspace.endSessionLead": "Eine App, bei der Sie angemeldet sind, hat angefordert, Sie auch von {product} abzumelden.",
-  "workspace.endSessionNote": "Wenn Sie sich hier abmelden, endet Ihre Sitzung bei {product} in diesem Browser. In anderen Apps bleiben Sie angemeldet.",
+  "workspace.endSessionLead":
+    "Eine App, bei der Sie angemeldet sind, hat angefordert, Sie auch von {product} abzumelden.",
+  "workspace.endSessionNote":
+    "Wenn Sie sich hier abmelden, endet Ihre Sitzung bei {product} in diesem Browser. In anderen Apps bleiben Sie angemeldet.",
   "workspace.endSessionSignOut": "Abmelden",
   "workspace.signOut": "Abmelden",
   "workspace.owed.signOut": "Abmelden",
@@ -2405,8 +2446,10 @@ export default {
   "workspace.fileName": "Dateiname",
   "workspace.fileUnavailable": "Datei nicht verfügbar",
   "workspace.fileWillBeDeleted": "„{name}“ wird endgültig gelöscht und kann nicht wiederhergestellt werden.",
-  "workspace.filesOwnedByOtherPeopleAppear": "Dateien anderer Personen werden hier angezeigt, sobald der Arbeitsbereich mit einem Server verbunden ist.",
-  "workspace.folderWillBeDeleted": "„{name}“ und alle enthaltenen Elemente werden endgültig gelöscht und können nicht wiederhergestellt werden.",
+  "workspace.filesOwnedByOtherPeopleAppear":
+    "Dateien anderer Personen werden hier angezeigt, sobald der Arbeitsbereich mit einem Server verbunden ist.",
+  "workspace.folderWillBeDeleted":
+    "„{name}“ und alle enthaltenen Elemente werden endgültig gelöscht und können nicht wiederhergestellt werden.",
   "workspace.gridView": "Rasteransicht",
   "workspace.helpFeedback": "Hilfe und Feedback",
   "workspace.hideAllTemplates": "Alle Vorlagen ausblenden",
@@ -2422,7 +2465,8 @@ export default {
   "workspace.importing": "Wird importiert…",
   "workspace.invitationTo": "Einladung zu {name}",
   "workspace.invitedBy": "{name} hat Sie zu {organization} eingeladen.",
-  "workspace.itemsWillBeDeleted": "{count, plural, one {# Element wird endgültig gelöscht und kann nicht wiederhergestellt werden.} other {# Elemente werden endgültig gelöscht und können nicht wiederhergestellt werden.}}",
+  "workspace.itemsWillBeDeleted":
+    "{count, plural, one {# Element wird endgültig gelöscht und kann nicht wiederhergestellt werden.} other {# Elemente werden endgültig gelöscht und können nicht wiederhergestellt werden.}}",
   "workspace.join": "Beitreten",
   "workspace.kind.folder.label": "Ordner",
   "workspace.picker.path": "Ordner",
@@ -2478,7 +2522,8 @@ export default {
   "workspace.noKindsYet": "Noch keine Einträge für {lowerNoun}",
   "workspace.noMatchingKinds": "Keine Treffer für {lowerNoun}",
   "workspace.noOrganization": "Sie gehören noch keiner Organisation an",
-  "workspace.noOrganizationLead": "Sie sind angemeldet, gehören aber keiner Organisation in diesem Arbeitsbereich an. Bitten Sie einen Administrator, die bei der Anmeldung verwendete Adresse einzuladen.",
+  "workspace.noOrganizationLead":
+    "Sie sind angemeldet, gehören aber keiner Organisation in diesem Arbeitsbereich an. Bitten Sie einen Administrator, die bei der Anmeldung verwendete Adresse einzuladen.",
   "workspace.notSupportedByTheInstalledEditor": "Vom installierten Editor noch nicht unterstützt",
   "workspace.offline": "Offline",
   "workspace.openAFile": "Datei öffnen",
@@ -2496,15 +2541,19 @@ export default {
   "workspace.owner.others": "Nicht in meinem Besitz",
   "workspace.place.local.kept": "Auf diesem Gerät gespeichert",
   "workspace.place.local.name": "Lokaler Arbeitsbereich",
-  "workspace.place.local.note": "Die Dateien dieses Arbeitsbereichs werden auf diesem Gerät gespeichert und lassen sich offline öffnen.",
-  "workspace.unavailable.local": "Die Dateien dieses Arbeitsbereichs werden auf diesem Gerät gespeichert und lassen sich offline öffnen.",
+  "workspace.place.local.note":
+    "Die Dateien dieses Arbeitsbereichs werden auf diesem Gerät gespeichert und lassen sich offline öffnen.",
+  "workspace.unavailable.local":
+    "Die Dateien dieses Arbeitsbereichs werden auf diesem Gerät gespeichert und lassen sich offline öffnen.",
   "workspace.place.local.saved": "Lokal gespeichert",
   "workspace.place.server.kept": "Auf dem Server gespeichert",
   "workspace.place.server.name": "Arbeitsbereichsserver",
-  "workspace.place.server.note": "Die Dateien liegen auf dem Server des Arbeitsbereichs und lassen sich in jedem Browser öffnen, der ihn erreicht.",
+  "workspace.place.server.note":
+    "Die Dateien liegen auf dem Server des Arbeitsbereichs und lassen sich in jedem Browser öffnen, der ihn erreicht.",
   "workspace.place.server.saved": "In Drive gespeichert",
   "workspace.planned.notYet": "Noch nicht verfügbar",
-  "workspace.planned.note": "Der Platz im Arbeitsbereich ist reserviert, die Funktion ist noch nicht umgesetzt. Hier werden keine Daten gespeichert.",
+  "workspace.planned.note":
+    "Der Platz im Arbeitsbereich ist reserviert, die Funktion ist noch nicht umgesetzt. Hier werden keine Daten gespeichert.",
   "workspace.planned.title": "{app} kommt bald",
   "workspace.productHome": "Startseite von {name}",
   "workspace.productMenu": "Menü von {name}",
@@ -2513,9 +2562,12 @@ export default {
   "workspace.removeStar": "Markierung entfernen",
   "workspace.rename": "Umbenennen",
   "workspace.retrySave": "Speichern erneut versuchen",
-  "workspace.coversUnconfigured": "Dateisymbole werden angezeigt. Ein Bereitstellungsadministrator kann den optionalen Dienst für Titelbilder verbinden.",
-  "workspace.coversUnavailable": "Der Dienst für Titelbilder ist nicht verfügbar. Bis er wieder verfügbar ist, werden Dateisymbole angezeigt.",
-  "workspace.runPnpmBuildRenderOnceAnd": "Der Dienst für Titelbilder benötigt seine Renderseite. Erstellen Sie sie mit pnpm build:render.",
+  "workspace.coversUnconfigured":
+    "Dateisymbole werden angezeigt. Ein Bereitstellungsadministrator kann den optionalen Dienst für Titelbilder verbinden.",
+  "workspace.coversUnavailable":
+    "Der Dienst für Titelbilder ist nicht verfügbar. Bis er wieder verfügbar ist, werden Dateisymbole angezeigt.",
+  "workspace.runPnpmBuildRenderOnceAnd":
+    "Der Dienst für Titelbilder benötigt seine Renderseite. Erstellen Sie sie mit pnpm build:render.",
   "workspace.searchResults": "Suchergebnisse",
   "workspace.picker.results": "Suchergebnisse",
   "workspace.searchShortcut": "Drücken Sie / oder {key}, um Dateien auf dieser Seite zu suchen.",
@@ -2536,7 +2588,8 @@ export default {
   "workspace.share.anyoneInAudience": "Alle in {name}",
   "workspace.share.anyoneInOrganization.commenter": "Jeder in dieser Organisation mit dem Link kann kommentieren",
   "workspace.share.anyoneInOrganization.editor": "Jeder in dieser Organisation mit dem Link kann bearbeiten",
-  "workspace.share.anyoneInOrganization.manager": "Jeder in dieser Organisation mit dem Link kann die Ressource verwalten",
+  "workspace.share.anyoneInOrganization.manager":
+    "Jeder in dieser Organisation mit dem Link kann die Ressource verwalten",
   "workspace.share.anyoneInOrganization.viewer": "Jeder in dieser Organisation mit dem Link kann die Ressource ansehen",
   "workspace.share.atLeast.commenter": "Kommentierende und höhere Rollen",
   "workspace.share.atLeast.editor": "Bearbeitende und höhere Rollen",
@@ -2552,8 +2605,10 @@ export default {
   "workspace.share.fromFolder": "Aus „{name}“",
   "workspace.share.generalAccess": "Allgemeiner Zugriff",
   "workspace.share.help": "Hilfe",
-  "workspace.share.inviteAsGuestBlockedDomain": "{name} ({email}) gehört nicht zum Arbeitsbereich und {domain} ist keine vertrauenswürdige Partnerdomain Ihrer Organisation. Fügen Sie {domain} unter Verwaltung › Sicherheit › Vertrauenswürdige Domains hinzu, bevor Sie die Person als Gast einladen.",
-  "workspace.share.inviteAsGuestFirst": "Laden Sie die Person zuerst als Gast ein. {name} ({email}) ist noch kein Mitglied dieses Arbeitsbereichs. Senden Sie vor der Dateifreigabe eine Gasteinladung gemäß der Richtlinie Ihrer Organisation für vertrauenswürdige Domains.",
+  "workspace.share.inviteAsGuestBlockedDomain":
+    "{name} ({email}) gehört nicht zum Arbeitsbereich und {domain} ist keine vertrauenswürdige Partnerdomain Ihrer Organisation. Fügen Sie {domain} unter Verwaltung › Sicherheit › Vertrauenswürdige Domains hinzu, bevor Sie die Person als Gast einladen.",
+  "workspace.share.inviteAsGuestFirst":
+    "Laden Sie die Person zuerst als Gast ein. {name} ({email}) ist noch kein Mitglied dieses Arbeitsbereichs. Senden Sie vor der Dateifreigabe eine Gasteinladung gemäß der Richtlinie Ihrer Organisation für vertrauenswürdige Domains.",
   "workspace.share.limitedByDrive": "Durch die geteilte Ablage eingeschränkt",
   "workspace.share.limitedByFolder": "Durch „{name}“ eingeschränkt",
   "workspace.share.limitedByPolicy": "Durch die Richtlinie Ihrer Organisation eingeschränkt",
@@ -2565,7 +2620,8 @@ export default {
   "workspace.share.onlyManagersChangeSettings": "Nur Verwalter können diese Einstellungen ändern.",
   "workspace.share.onlyPeopleWithAccess": "Nur Personen mit Zugriff können den Link öffnen",
   "workspace.share.peopleWithAccess": "Personen mit Zugriff",
-  "workspace.share.projectAccessRemains": "Wenn Sie hier den direkten Zugriff entfernen, bleibt der Zugriff über die geteilte Ablage bestehen.",
+  "workspace.share.projectAccessRemains":
+    "Wenn Sie hier den direkten Zugriff entfernen, bleibt der Zugriff über die geteilte Ablage bestehen.",
   "workspace.share.removeDirectAccess": "Direkten Zugriff entfernen",
   "workspace.share.removeName": "{name} entfernen",
   "workspace.recipients.remove": "{name} entfernen",
@@ -2598,34 +2654,44 @@ export default {
   "workspace.signIn": "Anmelden",
   "workspace.signInError.denied": "Anmeldung abgebrochen.",
   "workspace.signInError.failed": "Anmeldung fehlgeschlagen. Versuchen Sie es erneut.",
-  "workspace.signInError.notAllowed": "Dieses Konto hat keinen Zugriff auf den Arbeitsbereich. Bitten Sie die Verwaltung um Zugriff.",
+  "workspace.signInError.notAllowed":
+    "Dieses Konto hat keinen Zugriff auf den Arbeitsbereich. Bitten Sie die Verwaltung um Zugriff.",
   "workspace.sort.modified": "Zuletzt geändert",
   "workspace.sort.modifiedByMe": "Zuletzt von mir geändert",
   "workspace.sort.opened": "Zuletzt von mir geöffnet",
   "workspace.sort.title": "Titel",
   "workspace.sortOptions": "Sortieroptionen",
   "workspace.startANewKind": "Neu erstellen: {lowerNoun}",
-  "workspace.startTheWorkspaceServerPnpmServe": "Starten Sie den Server des Arbeitsbereichs (pnpm serve), um aus den Dateiinhalten erstellte Titelbilder zu sehen.",
+  "workspace.startTheWorkspaceServerPnpmServe":
+    "Starten Sie den Server des Arbeitsbereichs (pnpm serve), um aus den Dateiinhalten erstellte Titelbilder zu sehen.",
   "workspace.switchOrganization": "Organisation wechseln",
   "workspace.templateGallery": "Vorlagengalerie",
   "workspace.theAppThatOpensThisFile": "Die App zum Öffnen dieser Datei ist nicht installiert",
-  "workspace.theFileCouldNotBeExported": "Die Datei konnte nicht exportiert werden. Prüfen Sie, ob der Server des Arbeitsbereichs läuft und noch Exportkontingent verfügbar ist.",
-  "workspace.theFileCouldNotBeImported": "Die Datei konnte nicht importiert werden. Prüfen Sie das Dateiformat und ob der Server des Arbeitsbereichs läuft.",
-  "workspace.theWorkspaceServerDrawsAFiles": "Nach dem Bearbeiten und Schließen einer Datei erstellt der Server des Arbeitsbereichs ein Titelbild aus dem gespeicherten Inhalt.",
-  "workspace.theWorkspaceServerNeedsChromeChromium": "Der Dienst für Titelbilder benötigt Chrome oder Chromium, um Dateivorschauen zu erstellen.",
+  "workspace.theFileCouldNotBeExported":
+    "Die Datei konnte nicht exportiert werden. Prüfen Sie, ob der Server des Arbeitsbereichs läuft und noch Exportkontingent verfügbar ist.",
+  "workspace.theFileCouldNotBeImported":
+    "Die Datei konnte nicht importiert werden. Prüfen Sie das Dateiformat und ob der Server des Arbeitsbereichs läuft.",
+  "workspace.theWorkspaceServerDrawsAFiles":
+    "Nach dem Bearbeiten und Schließen einer Datei erstellt der Server des Arbeitsbereichs ein Titelbild aus dem gespeicherten Inhalt.",
+  "workspace.theWorkspaceServerNeedsChromeChromium":
+    "Der Dienst für Titelbilder benötigt Chrome oder Chromium, um Dateivorschauen zu erstellen.",
   "workspace.thisActionIsUnavailableForThe": "Diese Aktion ist für die aktuelle Auswahl nicht verfügbar.",
-  "workspace.thisWorkspaceHasNoAccountsEveryone": "In diesem Arbeitsbereich gibt es keine Konten. Alle, die ihn öffnen, arbeiten unter derselben Identität.",
+  "workspace.thisWorkspaceHasNoAccountsEveryone":
+    "In diesem Arbeitsbereich gibt es keine Konten. Alle, die ihn öffnen, arbeiten unter derselben Identität.",
   "workspace.thisWorkspaceHasNoWayOf": "Für diesen Arbeitsbereich ist keine Anmeldemethode eingerichtet.",
   "workspace.toContinueToOpenWorkspace": "um mit {product} fortzufahren",
   "workspace.panelLoading": "Bereich wird geöffnet…",
   "workspace.panelLoadFailed": "Dieser Bereich konnte nicht geladen werden.",
-  "workspace.panelReloadRequired": "Das Panel konnte nicht heruntergeladen werden. Speichern Sie Ihre Arbeit und laden Sie die Seite neu, um es erneut zu versuchen.",
+  "workspace.panelReloadRequired":
+    "Das Panel konnte nicht heruntergeladen werden. Speichern Sie Ihre Arbeit und laden Sie die Seite neu, um es erneut zu versuchen.",
   "workspace.panelResize": "Größe der Seitenleiste ändern",
   "workspace.tryAgain": "Noch einmal versuchen",
-  "workspace.unavailable.agent": "Diese Seite wird von einer App verwendet. Öffnen Sie das Dokument selbst, um diese Aktion auszuführen.",
+  "workspace.unavailable.agent":
+    "Diese Seite wird von einer App verwendet. Öffnen Sie das Dokument selbst, um diese Aktion auszuführen.",
   "workspace.unavailable.files": "Über die Dateiliste verfügbar",
   "workspace.unavailable.offline": "Starten Sie dafür den Server des Arbeitsbereichs (pnpm serve)",
-  "workspace.unavailable.organization": "Ihre Organisation bietet diese Funktion nicht an. Ein Administrator kann sie in der Verwaltung aktivieren.",
+  "workspace.unavailable.organization":
+    "Ihre Organisation bietet diese Funktion nicht an. Ein Administrator kann sie in der Verwaltung aktivieren.",
   "workspace.unavailable.pageless": "Im seitenlosen Format verfügbar",
   "workspace.unavailable.pages": "In Dokumenten mit Seiten verfügbar",
   "workspace.unavailable.planned": "Für einen späteren Schritt geplant",
@@ -2638,20 +2704,28 @@ export default {
   "workspace.upload.image": "{type}-Bild",
   "workspace.upload.video": "{type}-Video",
   "workspace.versionHistory": "Versionsverlauf",
-  "workspace.viewOnlyMeans": "Sie können diese Datei ansehen, aber nicht ändern. Bitten Sie den Eigentümer um Bearbeitungsrechte.",
+  "workspace.viewOnlyMeans":
+    "Sie können diese Datei ansehen, aber nicht ändern. Bitten Sie den Eigentümer um Bearbeitungsrechte.",
   "workspace.waitingInvitations": "Ausstehende Einladungen für Sie",
   "workspace.whereFilesAreSaved": "Speicherort der Dateien",
-  "workspace.wordExcelAndPowerPointFilesBecome": "Word-, Excel- und PowerPoint-Dateien werden beim Hochladen ins Editorformat konvertiert. Andernfalls behalten sie ihr Format und lassen sich später im Editor öffnen.",
-  "workspace.yourBrowserBlockedAccessToThe": "Ihr Browser hat den Zugriff auf die Zwischenablage blockiert. Verwenden Sie die Tastenkombinationen zum Ausschneiden, Kopieren und Einfügen.",
-  "workspace.account.passkeyCancelled": "Der Passkey wurde nicht verwendet. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
-  "workspace.account.wrong": "Falsches Passwort. Versuchen Sie es erneut oder klicken Sie zum Zurücksetzen auf „Passwort vergessen?“.",
+  "workspace.wordExcelAndPowerPointFilesBecome":
+    "Word-, Excel- und PowerPoint-Dateien werden beim Hochladen ins Editorformat konvertiert. Andernfalls behalten sie ihr Format und lassen sich später im Editor öffnen.",
+  "workspace.yourBrowserBlockedAccessToThe":
+    "Ihr Browser hat den Zugriff auf die Zwischenablage blockiert. Verwenden Sie die Tastenkombinationen zum Ausschneiden, Kopieren und Einfügen.",
+  "workspace.account.passkeyCancelled":
+    "Der Passkey wurde nicht verwendet. Versuchen Sie es erneut oder verwenden Sie Ihr Passwort.",
+  "workspace.account.wrong":
+    "Falsches Passwort. Versuchen Sie es erneut oder klicken Sie zum Zurücksetzen auf „Passwort vergessen?“.",
   "workspace.account.slowDown": "Zu viele Versuche. Warten Sie einige Minuten und versuchen Sie es erneut.",
   "workspace.account.provider": "Ihre Organisation nutzt {provider} für die Anmeldung. Fahren Sie mit {provider} fort.",
-  "workspace.account.used": "Dieser Link wurde bereits verwendet, zurückgezogen oder ist abgelaufen. Fordern Sie einen neuen an.",
+  "workspace.account.used":
+    "Dieser Link wurde bereits verwendet, zurückgezogen oder ist abgelaufen. Fordern Sie einen neuen an.",
   "workspace.account.exists": "Für diese Adresse gibt es bereits ein Konto. Melden Sie sich damit an.",
-  "workspace.account.passwordShort": "Das Passwort ist für Ihre Organisation zu kurz. Mehrere Wörter zusammen lassen sich gut merken.",
+  "workspace.account.passwordShort":
+    "Das Passwort ist für Ihre Organisation zu kurz. Mehrere Wörter zusammen lassen sich gut merken.",
   "workspace.account.passwordLong": "Das Passwort ist für Ihre Organisation zu lang.",
-  "workspace.account.passwordCommon": "Dieses Passwort ist zu häufig. Wählen Sie eines, das andere nicht leicht erraten.",
+  "workspace.account.passwordCommon":
+    "Dieses Passwort ist zu häufig. Wählen Sie eines, das andere nicht leicht erraten.",
   "workspace.account.passwordPersonal": "Verwenden Sie weder Ihren Namen noch Ihre E-Mail-Adresse als Passwort.",
   "workspace.account.enterEmail": "Geben Sie eine gültige E-Mail-Adresse ein.",
   "workspace.account.email": "E-Mail",
@@ -2670,45 +2744,61 @@ export default {
   "workspace.account.forgotPassword": "Passwort vergessen?",
   "workspace.account.twoStep": "Bestätigung in zwei Schritten",
   "workspace.owed.twoStepTitle": "Bestätigung in zwei Schritten aktivieren",
-  "workspace.owed.twoStepLead": "{organization} verlangt die Bestätigung in zwei Schritten. Fügen Sie einen Passkey hinzu oder richten Sie eine Authentifizierungs-App ein, bevor Sie fortfahren.",
+  "workspace.owed.twoStepLead":
+    "{organization} verlangt die Bestätigung in zwei Schritten. Fügen Sie einen Passkey hinzu oder richten Sie eine Authentifizierungs-App ein, bevor Sie fortfahren.",
   "workspace.owed.keyTitle": "Sicherheitsschlüssel hinzufügen",
   "workspace.owed.addKey": "Sicherheitsschlüssel hinzufügen",
-  "workspace.owed.keyLead": "{organization} verlangt die Anmeldung mit einem Sicherheitsschlüssel. Fügen Sie einen hinzu, bevor Sie fortfahren.",
-  "workspace.owed.keyNote": "Verwenden Sie einen physischen Sicherheitsschlüssel. Ein Passkey, den Ihr Smartphone oder Computer mit anderen Geräten synchronisiert, reicht nicht aus.",
+  "workspace.owed.keyLead":
+    "{organization} verlangt die Anmeldung mit einem Sicherheitsschlüssel. Fügen Sie einen hinzu, bevor Sie fortfahren.",
+  "workspace.owed.keyNote":
+    "Verwenden Sie einen physischen Sicherheitsschlüssel. Ein Passkey, den Ihr Smartphone oder Computer mit anderen Geräten synchronisiert, reicht nicht aus.",
   "workspace.owed.addPasskey": "Passkey hinzufügen",
   "workspace.owed.useApp": "Authentifizierungs-App verwenden",
   "workspace.owed.noPasskeysHere": "Mit diesem Browser können keine Passkeys erstellt werden.",
   "workspace.owed.passkeyName": "Passkey",
   "workspace.owed.keyName": "Sicherheitsschlüssel",
-  "workspace.owed.passkeyFailed": "Es wurde kein Schlüssel hinzugefügt. Versuchen Sie es erneut oder verwenden Sie einen anderen Schlüssel.",
+  "workspace.owed.passkeyFailed":
+    "Es wurde kein Schlüssel hinzugefügt. Versuchen Sie es erneut oder verwenden Sie einen anderen Schlüssel.",
   "workspace.owed.appTitle": "Authentifizierungs-App einrichten",
-  "workspace.owed.appLead": "Fügen Sie diesen Schlüssel Ihrer Authentifizierungs-App hinzu und geben Sie dann den angezeigten sechsstelligen Code ein.",
+  "workspace.owed.appLead":
+    "Fügen Sie diesen Schlüssel Ihrer Authentifizierungs-App hinzu und geben Sie dann den angezeigten sechsstelligen Code ein.",
   "workspace.owed.setupKey": "Einrichtungsschlüssel",
   "workspace.owed.openInApp": "In der Authentifizierungs-App öffnen",
   "workspace.owed.codesTitle": "Ihre Back-up-Codes",
-  "workspace.owed.codesLead": "Bewahren Sie diese Codes sicher auf. Falls Sie den Zugriff auf Ihre Authentifizierungs-App verlieren, können Sie sich mit jedem Code einmal anmelden. Die Codes werden nur jetzt angezeigt.",
+  "workspace.owed.codesLead":
+    "Bewahren Sie diese Codes sicher auf. Falls Sie den Zugriff auf Ihre Authentifizierungs-App verlieren, können Sie sich mit jedem Code einmal anmelden. Die Codes werden nur jetzt angezeigt.",
   "workspace.owed.continue": "Weiter",
   "workspace.account.continue": "Weiter",
   "workspace.onboarding.continue": "Weiter",
-  "workspace.owed.presentLead": "{organization} verlangt die Bestätigung in zwei Schritten. Geben Sie einen Code aus Ihrer Authentifizierungs-App oder einen Ihrer Back-up-Codes ein.",
-  "workspace.owed.signInWithPasskey": "{organization} verlangt die Bestätigung in zwei Schritten. Melden Sie sich erneut mit dem Passkey Ihres Kontos an.",
-  "workspace.owed.signInWithKey": "{organization} verlangt einen Sicherheitsschlüssel. Melden Sie sich mit dem Sicherheitsschlüssel Ihres Kontos erneut an.",
+  "workspace.owed.presentLead":
+    "{organization} verlangt die Bestätigung in zwei Schritten. Geben Sie einen Code aus Ihrer Authentifizierungs-App oder einen Ihrer Back-up-Codes ein.",
+  "workspace.owed.signInWithPasskey":
+    "{organization} verlangt die Bestätigung in zwei Schritten. Melden Sie sich erneut mit dem Passkey Ihres Kontos an.",
+  "workspace.owed.signInWithKey":
+    "{organization} verlangt einen Sicherheitsschlüssel. Melden Sie sich mit dem Sicherheitsschlüssel Ihres Kontos erneut an.",
   "workspace.owed.signInAgain": "Erneut anmelden",
   "workspace.owed.changeTitle": "Ändern Sie Ihr Passwort",
-  "workspace.owed.changeExpired": "Ihr Passwort ist abgelaufen. {organization} fordert Sie auf, vor dem Fortfahren ein neues Passwort zu wählen.",
-  "workspace.owed.changePolicy": "{organization} hat die Passwortregeln geändert. Ihr Passwort erfüllt sie nicht mehr. Wählen Sie vor dem Fortfahren ein neues Passwort.",
+  "workspace.owed.changeExpired":
+    "Ihr Passwort ist abgelaufen. {organization} fordert Sie auf, vor dem Fortfahren ein neues Passwort zu wählen.",
+  "workspace.owed.changePolicy":
+    "{organization} hat die Passwortregeln geändert. Ihr Passwort erfüllt sie nicht mehr. Wählen Sie vor dem Fortfahren ein neues Passwort.",
   "workspace.owed.currentPassword": "Aktuelles Passwort",
   "workspace.owed.newPassword": "Neues Passwort",
   "workspace.owed.changePassword": "Passwort ändern",
-  "workspace.owed.signInAgainReason": "Ihr Konto bietet eine sicherere Anmeldemethode als die in dieser Sitzung verwendete. Melden Sie sich damit erneut an.",
+  "workspace.owed.signInAgainReason":
+    "Ihr Konto bietet eine sicherere Anmeldemethode als die in dieser Sitzung verwendete. Melden Sie sich damit erneut an.",
   "workspace.account.passwordReused": "Dieses Passwort wurde schon verwendet. Wählen Sie ein neues.",
-  "workspace.account.twoStepLead": "Geben Sie den sechsstelligen Code aus Ihrer Authentifizierungs-App oder einen Ihrer Back-up-Codes ein.",
+  "workspace.account.twoStepLead":
+    "Geben Sie den sechsstelligen Code aus Ihrer Authentifizierungs-App oder einen Ihrer Back-up-Codes ein.",
   "workspace.account.enterCode": "Code eingeben",
   "workspace.account.recovery": "Kontowiederherstellung",
-  "workspace.account.recoveryLead": "Lassen Sie sich per E-Mail einen einmaligen Anmeldelink senden, um einen Passkey hinzuzufügen oder ein neues Passwort zu wählen.",
+  "workspace.account.recoveryLead":
+    "Lassen Sie sich per E-Mail einen einmaligen Anmeldelink senden, um einen Passkey hinzuzufügen oder ein neues Passwort zu wählen.",
   "workspace.account.sendLink": "Link senden",
-  "workspace.account.linkOnItsWay": "Falls ein Konto diese Adresse verwendet, erhalten Sie in Kürze einen Link. Er ist nur kurze Zeit und einmalig gültig.",
-  "workspace.account.noMail": "Dieser Arbeitsbereich kann keine E-Mails senden. Bitten Sie einen Administrator Ihrer Organisation um einen Wiederherstellungslink.",
+  "workspace.account.linkOnItsWay":
+    "Falls ein Konto diese Adresse verwendet, erhalten Sie in Kürze einen Link. Er ist nur kurze Zeit und einmalig gültig.",
+  "workspace.account.noMail":
+    "Dieser Arbeitsbereich kann keine E-Mails senden. Bitten Sie einen Administrator Ihrer Organisation um einen Wiederherstellungslink.",
   "workspace.account.openingLink": "Link wird geöffnet…",
   "workspace.account.linkEnded": "Dieser Link funktioniert nicht",
   "workspace.account.toSignIn": "Zur Anmeldung",
@@ -2719,29 +2809,36 @@ export default {
   "workspace.account.joinTitle": "{organization} beitreten",
   "workspace.account.setupTitle": "Konto einrichten",
   "workspace.account.invitedLead": "{name} hat Sie zu {product} eingeladen. Erstellen Sie ein Konto, um beizutreten.",
-  "workspace.account.setupLead": "Sie sind der erste Administrator dieses Arbeitsbereichs. Erstellen Sie zunächst Ihr Konto.",
+  "workspace.account.setupLead":
+    "Sie sind der erste Administrator dieses Arbeitsbereichs. Erstellen Sie zunächst Ihr Konto.",
   "workspace.account.signedInAlready": "Sie sind bereits angemeldet. Dieser Link ist für ein neues Konto bestimmt.",
-  "workspace.account.signInToJoin": "Sie haben bereits ein Konto mit dieser Adresse. Melden Sie sich an und öffnen Sie den Link erneut, um beizutreten.",
+  "workspace.account.signInToJoin":
+    "Sie haben bereits ein Konto mit dieser Adresse. Melden Sie sich an und öffnen Sie den Link erneut, um beizutreten.",
   "workspace.account.enterName": "Geben Sie Ihren Namen ein.",
   "workspace.account.passwordsDiffer": "Die Passwörter stimmen nicht überein. Versuchen Sie es erneut.",
   "workspace.account.firstPasskey": "Erster Passkey",
   "workspace.account.yourName": "Ihr Name",
   "workspace.account.createPassword": "Passwort erstellen",
-  "workspace.account.passwordHint": "Verwenden Sie mindestens 8 Zeichen oder so viele, wie Ihre Organisation verlangt. Mehrere Wörter zusammen lassen sich gut merken.",
-  "workspace.account.passkeyLead": "Mit einem Passkey melden Sie sich per Fingerabdruck, Gesichtserkennung oder Displaysperre an. Sie müssen sich nichts merken und niemand kann ihn durch Phishing stehlen.",
+  "workspace.account.passwordHint":
+    "Verwenden Sie mindestens 8 Zeichen oder so viele, wie Ihre Organisation verlangt. Mehrere Wörter zusammen lassen sich gut merken.",
+  "workspace.account.passkeyLead":
+    "Mit einem Passkey melden Sie sich per Fingerabdruck, Gesichtserkennung oder Displaysperre an. Sie müssen sich nichts merken und niemand kann ihn durch Phishing stehlen.",
   "workspace.account.usePasskeyInstead": "Stattdessen Passkey verwenden",
   "workspace.account.usePasswordInstead": "Stattdessen Passwort verwenden",
   "workspace.account.createAccount": "Konto erstellen",
   "workspace.account.createPasskey": "Passkey erstellen",
   "workspace.account.recoverTitle": "Kontozugriff wiederherstellen",
-  "workspace.account.recoverLead": "Hallo {name}. Mit diesem Link können Sie sich einmal anmelden. Fügen Sie danach einen Passkey hinzu oder wählen Sie ein neues Passwort.",
+  "workspace.account.recoverLead":
+    "Hallo {name}. Mit diesem Link können Sie sich einmal anmelden. Fügen Sie danach einen Passkey hinzu oder wählen Sie ein neues Passwort.",
   "workspace.account.activateAccount": "Neues Konto aktivieren",
   "workspace.account.activateTitle": "Ihr Konto aktivieren",
-  "workspace.account.activateLookupLead": "Geben Sie Ihre geschäftliche E-Mail-Adresse und den achtstelligen Aktivierungscode Ihres Administrators ein.",
+  "workspace.account.activateLookupLead":
+    "Geben Sie Ihre geschäftliche E-Mail-Adresse und den achtstelligen Aktivierungscode Ihres Administrators ein.",
   "workspace.account.activationCode": "Aktivierungscode",
   "workspace.account.enterActivationCode": "Geben Sie den 8-stelligen Aktivierungscode ein.",
   "workspace.account.activateJoinTitle": "Konto bei {organization} aktivieren",
-  "workspace.account.activateCompleteLead": "Wählen Sie aus, wie Sie sich bei Ihrem neuen Arbeitsbereichskonto anmelden möchten.",
+  "workspace.account.activateCompleteLead":
+    "Wählen Sie aus, wie Sie sich bei Ihrem neuen Arbeitsbereichskonto anmelden möchten.",
   "workspace.account.employeeId": "Personalnummer",
   "workspace.account.enterEmployeeId": "Geben Sie zur Identitätsprüfung Ihre Personalnummer ein.",
   "workspace.account.activateFinish": "Konto aktivieren",
@@ -2799,9 +2896,11 @@ export default {
   "workspace.onboarding.step.agent": "Ihr Agent stellt sich vor",
   "workspace.onboarding.step.skills": "Arbeit und Fähigkeiten",
   "workspace.onboarding.profileTitle": "Profil einrichten",
-  "workspace.onboarding.profileLead": "Legen Sie fest, wie Ihr Team bei {organization} Sie sieht. Ihr Profil lässt sich jederzeit im Kontomenü ändern.",
+  "workspace.onboarding.profileLead":
+    "Legen Sie fest, wie Ihr Team bei {organization} Sie sieht. Ihr Profil lässt sich jederzeit im Kontomenü ändern.",
   "workspace.onboarding.guestBadge": "Gastzugriff",
-  "workspace.onboarding.guestHint": "Sie sind {organization} als externer Gast beigetreten. Prüfen Sie, wie andere Sie sehen, und öffnen Sie dann den Arbeitsbereich.",
+  "workspace.onboarding.guestHint":
+    "Sie sind {organization} als externer Gast beigetreten. Prüfen Sie, wie andere Sie sehen, und öffnen Sie dann den Arbeitsbereich.",
   "workspace.onboarding.photoHint": "PNG, JPEG, GIF oder WebP bis 2 MiB. Automatischer quadratischer Zuschnitt.",
   "workspace.onboarding.emailLabel": "Geschäftliche E-Mail",
   "workspace.onboarding.jobTitle": "Position (optional)",
@@ -2809,7 +2908,8 @@ export default {
   "workspace.onboarding.skipForNow": "Vorerst überspringen",
   "workspace.onboarding.saveAndEnter": "Speichern und zum Arbeitsbereich",
   "workspace.onboarding.readyTitle": "Alles bereit",
-  "workspace.onboarding.readyLead": "Ihre persönlichen Einstellungen für {organization} sind eingerichtet. Sie können Ihr Profil jederzeit im Kontomenü aufrufen.",
+  "workspace.onboarding.readyLead":
+    "Ihre persönlichen Einstellungen für {organization} sind eingerichtet. Sie können Ihr Profil jederzeit im Kontomenü aufrufen.",
   "workspace.onboarding.organizationSkillsHint": "Empfehlungen für Sie bei {organization}:",
   "workspace.people.agentOf": "Agent von {name}",
   "workspace.people.formerAgentOf": "Ehemaliger Agent von {name} · Inaktiv",
@@ -2860,11 +2960,13 @@ export default {
   "workspace.people.departmentDirect": "{department} (nur direkte Mitglieder)",
   "workspace.people.departmentSubtree": "{department} und Unterabteilungen",
   "workspace.people.directDescription": "Automatische Abteilungsgruppe für direkte Mitglieder von {path}.",
-  "workspace.people.subtreeDescription": "Automatische Abteilungsgruppe für {path} und die zugehörigen Unterabteilungen.",
+  "workspace.people.subtreeDescription":
+    "Automatische Abteilungsgruppe für {path} und die zugehörigen Unterabteilungen.",
   "workspace.people.department": "Abteilung: {department}",
   "workspace.people.reportsTo": "Vorgesetzte Person: {manager}",
   "workspace.people.team": "Team",
-  "workspace.people.directReports": "{count, plural, one {# direkt unterstellte Person} other {# direkt unterstellte Personen}}",
+  "workspace.people.directReports":
+    "{count, plural, one {# direkt unterstellte Person} other {# direkt unterstellte Personen}}",
   "workspace.people.copyEmail": "E-Mail-Adresse kopieren",
   "workspace.people.copied": "Kopiert",
   "workspace.people.unknown": "Unbekannte Person",
@@ -2877,14 +2979,17 @@ export default {
   "workspace.people.moreMembers": "Und weitere Mitglieder",
   "workspace.people.manageInAdmin": "In der Verwaltung bearbeiten",
   "workspace.emergencyStop.manage": "In der Verwaltung bearbeiten",
-  "workspace.mention.willNotifyOne": "{name} wird in {seconds, plural, one {# Sekunde} other {# Sekunden}} benachrichtigt",
-  "workspace.mention.willNotifyMany": "{count, plural, one {# Person wird} other {# Personen werden}} in {seconds, plural, one {# Sekunde} other {# Sekunden}} benachrichtigt",
+  "workspace.mention.willNotifyOne":
+    "{name} wird in {seconds, plural, one {# Sekunde} other {# Sekunden}} benachrichtigt",
+  "workspace.mention.willNotifyMany":
+    "{count, plural, one {# Person wird} other {# Personen werden}} in {seconds, plural, one {# Sekunde} other {# Sekunden}} benachrichtigt",
   "workspace.mention.undo": "Rückgängig",
   "workspace.attention.undo": "Rückgängig",
   "workspace.productFeedback.undo": "Rückgängig",
   "workspace.annotator.undo": "Rückgängig",
   "workspace.mention.undone": "Rückgängig gemacht. Niemand wurde benachrichtigt.",
-  "workspace.mention.undoneDelivered": "Rückgängig gemacht. {count, plural, one {{name} wird nicht über die Erwähnung benachrichtigt, kann die Nachricht aber weiterhin sehen.} other {Niemand wird über die Erwähnung benachrichtigt, die Nachricht bleibt aber sichtbar.}}",
+  "workspace.mention.undoneDelivered":
+    "Rückgängig gemacht. {count, plural, one {{name} wird nicht über die Erwähnung benachrichtigt, kann die Nachricht aber weiterhin sehen.} other {Niemand wird über die Erwähnung benachrichtigt, die Nachricht bleibt aber sichtbar.}}",
   "workspace.mention.undoKeys": "Mit {keys} rückgängig machen",
   "workspace.mention.tooLate": "Zu spät zum Rückgängigmachen. Die Benachrichtigung wurde bereits gesendet.",
   "workspace.recipients.me": "Ich",
@@ -2896,17 +3001,23 @@ export default {
   "workspace.recipients.space": "Bereich · {count, plural, one {# Mitglied} other {# Mitglieder}}",
   "workspace.recipients.group": "Gruppenunterhaltung · {count, plural, one {# Person} other {# Personen}}",
   "workspace.recipients.outsideOn": "Externe Unterhaltung auf {platform}",
-  "workspace.recipients.encrypted": "Diese Unterhaltung ist verschlüsselt. Ihre Nachrichten bleiben daher im Arbeitsbereich.",
+  "workspace.recipients.encrypted":
+    "Diese Unterhaltung ist verschlüsselt. Ihre Nachrichten bleiben daher im Arbeitsbereich.",
   "workspace.recipients.failed": "Empfänger können derzeit nicht gefunden werden. Versuchen Sie es erneut.",
   "workspace.recipients.none": "Nichts gefunden",
   "workspace.draft.label": "Ihr Entwurf",
   "workspace.draft.keptTitle": "Ihre Änderungen wurden als Entwurf gespeichert",
   "workspace.draft.unsavedTitle": "Ihre Änderungen konnten nicht gespeichert werden",
-  "workspace.draft.conflictText": "Diese Datei wurde während Ihrer Bearbeitung an anderer Stelle geändert. Ihre letzten Änderungen konnten deshalb nicht gespeichert werden. Sie liegen neben der Datei als Entwurf, den nur Sie sehen können.",
-  "workspace.draft.failedText": "Nach mehreren fehlgeschlagenen Speicherversuchen liegen Ihre letzten Änderungen neben der Datei als Entwurf, den nur Sie sehen können.",
-  "workspace.draft.pendingText": "Ihre Änderungen sind noch nicht auf dem Server gespeichert. Dieser Tab hält sie vor und versucht es weiter. Schließen Sie ihn erst, wenn die Änderungen gespeichert sind.",
-  "workspace.draft.protectedText": "Diese Datei ist geschützt. Ihre Änderungen werden weder im Browser noch auf dem Server oder anderswo gespeichert. Notieren Sie Ihre Änderungen, bevor Sie mit dem aktuellen Stand der Datei fortfahren.",
-  "workspace.draft.localText": "Ihre Änderungen konnten in diesem Browser nicht gespeichert werden. Laden Sie sie zur Sicherung herunter und fahren Sie dann mit dem aktuellen Stand der Datei fort.",
+  "workspace.draft.conflictText":
+    "Diese Datei wurde während Ihrer Bearbeitung an anderer Stelle geändert. Ihre letzten Änderungen konnten deshalb nicht gespeichert werden. Sie liegen neben der Datei als Entwurf, den nur Sie sehen können.",
+  "workspace.draft.failedText":
+    "Nach mehreren fehlgeschlagenen Speicherversuchen liegen Ihre letzten Änderungen neben der Datei als Entwurf, den nur Sie sehen können.",
+  "workspace.draft.pendingText":
+    "Ihre Änderungen sind noch nicht auf dem Server gespeichert. Dieser Tab hält sie vor und versucht es weiter. Schließen Sie ihn erst, wenn die Änderungen gespeichert sind.",
+  "workspace.draft.protectedText":
+    "Diese Datei ist geschützt. Ihre Änderungen werden weder im Browser noch auf dem Server oder anderswo gespeichert. Notieren Sie Ihre Änderungen, bevor Sie mit dem aktuellen Stand der Datei fortfahren.",
+  "workspace.draft.localText":
+    "Ihre Änderungen konnten in diesem Browser nicht gespeichert werden. Laden Sie sie zur Sicherung herunter und fahren Sie dann mit dem aktuellen Stand der Datei fort.",
   "workspace.draft.compare": "Vergleichen",
   "workspace.draft.compareLabel": "Vergleich Ihres Entwurfs mit der Datei",
   "workspace.draft.comparing": "Vergleich läuft…",
@@ -2917,7 +3028,8 @@ export default {
   "workspace.draft.theirs": "Aktuell in der Datei",
   "workspace.draft.mine": "In Ihrem Entwurf",
   "workspace.draft.download": "Meine Änderungen herunterladen",
-  "workspace.draft.downloadNotAllowed": "Die Dateieinstellungen lassen keinen Download zu. Ihr Entwurf bleibt erhalten, bis Sie die Datei unverändert übernehmen oder Ihre Änderungen als Kopie speichern.",
+  "workspace.draft.downloadNotAllowed":
+    "Die Dateieinstellungen lassen keinen Download zu. Ihr Entwurf bleibt erhalten, bis Sie die Datei unverändert übernehmen oder Ihre Änderungen als Kopie speichern.",
   "workspace.draft.keepMine": "Meine Version als Kopie behalten",
   "workspace.draft.copyNeedsServer": "Verfügbar, sobald Ihr Entwurf auf dem Server liegt",
   "workspace.draft.later": "Später",
@@ -2926,7 +3038,8 @@ export default {
   "workspace.attention.later": "Später",
   "workspace.interface.later": "Später",
   "workspace.draft.keepTheirs": "Andere Version behalten",
-  "workspace.draft.offered": "Zu dieser Datei gibt es einen Entwurf vom Zeitpunkt {time}, als Ihre Änderungen nicht gespeichert werden konnten.",
+  "workspace.draft.offered":
+    "Zu dieser Datei gibt es einen Entwurf vom Zeitpunkt {time}, als Ihre Änderungen nicht gespeichert werden konnten.",
   "workspace.draft.review": "Prüfen",
   "workspace.draft.copyName": "{name} (meine Änderungen)",
   "workspace.setup.tabSteps": "Schritte",
@@ -2936,36 +3049,45 @@ export default {
   "workspace.setup.progress": "{done} von {total} erledigt",
   "workspace.setup.track.workspace": "Arbeitsbereich",
   "workspace.setup.track.personal": "Ihr Agent",
-  "workspace.setup.insecureMedia": "Der Browser blockiert Kamera und Mikrofon an dieser Adresse. Öffnen Sie den Arbeitsbereich über eine vertrauenswürdige HTTPS-Verbindung, um sie zu nutzen.",
+  "workspace.setup.insecureMedia":
+    "Der Browser blockiert Kamera und Mikrofon an dieser Adresse. Öffnen Sie den Arbeitsbereich über eine vertrauenswürdige HTTPS-Verbindung, um sie zu nutzen.",
   "workspace.setup.insecureMediaLink": "Lokale HTTPS-Vertrauensstellung und QR-Code fürs Smartphone einrichten",
   "workspace.setup.opening": "Einrichtung wird geöffnet…",
-  "workspace.setup.unavailable": "Einrichtung nicht erreichbar. Prüfen Sie, ob der Arbeitsbereichsserver läuft, und laden Sie die Seite neu.",
+  "workspace.setup.unavailable":
+    "Einrichtung nicht erreichbar. Prüfen Sie, ob der Arbeitsbereichsserver läuft, und laden Sie die Seite neu.",
   "workspace.setup.resume": "Einrichtung fortsetzen",
-  "workspace.setup.resumeLead": "Kehren Sie zum ursprünglichen Tab zurück oder fügen Sie unten den vollständigen Link vom Serverstart ein. Erneutes Öffnen verbraucht den Link nicht.",
+  "workspace.setup.resumeLead":
+    "Kehren Sie zum ursprünglichen Tab zurück oder fügen Sie unten den vollständigen Link vom Serverstart ein. Erneutes Öffnen verbraucht den Link nicht.",
   "workspace.setup.fullLink": "Vollständiger Einrichtungslink",
   "workspace.setup.invalidLink": "Fügen Sie den vollständigen Serverlink einschließlich des Teils nach #/setup/ ein.",
-  "workspace.setup.linkRejected": "Der Server akzeptiert diesen Link nicht mehr. Fahren Sie in dem Tab fort, in dem Sie das Administratorformular gesendet haben, oder verwenden Sie den neuesten Link vom Serverstart.",
+  "workspace.setup.linkRejected":
+    "Der Server akzeptiert diesen Link nicht mehr. Fahren Sie in dem Tab fort, in dem Sie das Administratorformular gesendet haben, oder verwenden Sie den neuesten Link vom Serverstart.",
   "workspace.setup.continue": "Einrichtung fortführen",
   "workspace.setup.signIn": "Zum Fortsetzen der Einrichtung anmelden",
   "workspace.setup.notAdministrator": "Nur Administratoren des Arbeitsbereichs können ihn einrichten.",
   "workspace.setup.finishedTitle": "Ihr Arbeitsbereich ist bereit",
   "workspace.setup.finishedLead": "Alle Schritte sind abgeschlossen.",
-  "workspace.setup.leftLead": "Zurückgestellte Schritte: {count}. Die Verwaltung zeigt sie oben zusammen mit den jeweils wartenden Vorgängen an.",
+  "workspace.setup.leftLead":
+    "Zurückgestellte Schritte: {count}. Die Verwaltung zeigt sie oben zusammen mit den jeweils wartenden Vorgängen an.",
   "workspace.setup.open": "Arbeitsbereich öffnen",
   "workspace.setup.personalize": "Profil und Agent anpassen",
   "workspace.setup.personalizeProfile": "Profil anpassen",
-  "workspace.setup.byCapabilities": "Für diesen Schritt stehen in der Verwaltung oder in einem Programm folgende Funktionen zur Verfügung:",
+  "workspace.setup.byCapabilities":
+    "Für diesen Schritt stehen in der Verwaltung oder in einem Programm folgende Funktionen zur Verfügung:",
   "workspace.setup.state.todo": "Zu erledigen",
   "workspace.setup.state.waiting": "Ausstehend",
   "workspace.setup.administrator.title": "Administrator und Organisation",
-  "workspace.setup.administrator.lead": "Sie werden diesen Arbeitsbereich verwalten. Wählen Sie die Anmeldemethode und benennen Sie Ihre Organisation.",
+  "workspace.setup.administrator.lead":
+    "Sie werden diesen Arbeitsbereich verwalten. Wählen Sie die Anmeldemethode und benennen Sie Ihre Organisation.",
   "workspace.setup.administrator.email": "Ihre E-Mail-Adresse",
   "workspace.setup.administrator.organization": "Name der Organisation",
   "workspace.setup.administrator.enterEmail": "Geben Sie Ihre E-Mail-Adresse für die Anmeldung ein.",
   "workspace.setup.administrator.enterOrganization": "Geben Sie den Namen Ihrer Organisation ein.",
   "workspace.setup.personal.language": "Ihre Oberflächensprache",
-  "workspace.setup.personal.saveFailed": "Ihr Konto ist bereit. Die Sprache der Benutzeroberfläche konnte nicht gespeichert werden. Versuchen Sie es erneut oder ändern Sie sie später im Kontomenü.",
-  "workspace.setup.administrator.wayIn": "Ihr Konto {email} wurde erstellt. Wählen Sie zum Abschluss die Anmeldemethode aus.",
+  "workspace.setup.personal.saveFailed":
+    "Ihr Konto ist bereit. Die Sprache der Benutzeroberfläche konnte nicht gespeichert werden. Versuchen Sie es erneut oder ändern Sie sie später im Kontomenü.",
+  "workspace.setup.administrator.wayIn":
+    "Ihr Konto {email} wurde erstellt. Wählen Sie zum Abschluss die Anmeldemethode aus.",
   "workspace.sso.companySso": "Mit Firmen-SSO anmelden",
   "workspace.sso.noneForDomain": "Für diese Domain ist kein SSO-Anbieter eingerichtet.",
   "workspace.templates.search": "Vorlagen suchen",
@@ -3005,10 +3127,12 @@ export default {
   "workspace.templates.use": "Vorlage verwenden",
   "workspace.templates.general": "Allgemein",
   "workspace.templates.organization": "Vorlagen der Organisation",
-  "workspace.templates.organizationEmpty": "Für dieses Produkt wurden noch keine Vorlagen der Organisation veröffentlicht.",
+  "workspace.templates.organizationEmpty":
+    "Für dieses Produkt wurden noch keine Vorlagen der Organisation veröffentlicht.",
   "workspace.creationDisabled": "Ihre Organisation hat das Erstellen neuer Dateien deaktiviert.",
   "workspace.import.stepUpload": "Exportarchiv oder Dateien auswählen",
-  "workspace.import.lead": "Importieren Sie Dateien, Kalender (.ics) und Kontakte (.vcf, .csv, .xlsx) aus Google Takeout, Feishu, DingTalk oder einem beliebigen Ordner. Vor der Aufnahme in die Warteschlange zeigt ein Testlauf die Vorschau an.",
+  "workspace.import.lead":
+    "Importieren Sie Dateien, Kalender (.ics) und Kontakte (.vcf, .csv, .xlsx) aus Google Takeout, Feishu, DingTalk oder einem beliebigen Ordner. Vor der Aufnahme in die Warteschlange zeigt ein Testlauf die Vorschau an.",
   "workspace.import.sourceLabel": "Quellformat",
   "workspace.import.source.auto": "Automatisch erkennen",
   "workspace.import.source.google_takeout": "Google Takeout",
@@ -3022,7 +3146,8 @@ export default {
   "workspace.import.filePickerLabel": "Exportarchiv (.zip) oder Dateien",
   "workspace.import.selectedSummary": "Ausgewählte Dateien: {count} ({size})",
   "workspace.import.convertOffice": "Office-Dateien (.docx, .xlsx, .pptx) für die integrierten Editoren konvertieren",
-  "workspace.import.chatExcludedNote": "Chatverläufe werden nie importiert und in der Testlaufvorschau als übersprungen markiert.",
+  "workspace.import.chatExcludedNote":
+    "Chatverläufe werden nie importiert und in der Testlaufvorschau als übersprungen markiert.",
   "workspace.import.pickFilesFirst": "Wählen Sie vor dem Testlauf ein .zip-Archiv oder mindestens eine Datei aus.",
   "workspace.import.archiveTooLarge": "Das gewählte .zip-Archiv überschreitet die maximale Größe von {limit}.",
   "workspace.import.fileTooLarge": "Die Datei „{name}“ überschreitet die maximale Einzeldateigröße von {limit}.",
@@ -3031,7 +3156,8 @@ export default {
   "workspace.import.runPreview": "Testlauf mit Vorschau starten",
   "workspace.import.previewing": "Archiv wird geprüft…",
   "workspace.import.reset": "Neu beginnen",
-  "workspace.import.previewReadyNotice": "Die Testlaufvorschau ist bereit. Es wurden noch keine Dateien, Termine oder Kontakte gespeichert.",
+  "workspace.import.previewReadyNotice":
+    "Die Testlaufvorschau ist bereit. Es wurden noch keine Dateien, Termine oder Kontakte gespeichert.",
   "workspace.import.startedNotice": "Der Import wurde für die Ausführung im Hintergrund vorgemerkt.",
   "workspace.import.cancelledNotice": "Import abgebrochen.",
   "workspace.import.previewReportSection": "Importvorschau und Bericht",
@@ -3054,7 +3180,8 @@ export default {
   "workspace.import.itemStatus.skipped": "Übersprungen",
   "workspace.import.statSucceeded": "Erfolgreich",
   "workspace.import.itemStatus.succeeded": "Erfolgreich",
-  "workspace.import.quotaExceededFallback": "Eine oder mehrere Dateien in diesem Archiv würden das Speicherkontingent überschreiten.",
+  "workspace.import.quotaExceededFallback":
+    "Eine oder mehrere Dateien in diesem Archiv würden das Speicherkontingent überschreiten.",
   "workspace.import.startQueuedImport": "Import aus der Warteschlange starten",
   "workspace.import.cancelPreview": "Vorschau abbrechen",
   "workspace.import.cancelJob": "Import abbrechen",
@@ -3121,7 +3248,8 @@ export default {
   "workspace.attention.canUndoHint": "Sie können diese Aktion in der Bestätigungsleiste rückgängig machen.",
   "workspace.attention.provenanceInitiation": "Auslösung: {initiation}",
   "workspace.attention.contentTriggeredBadge": "Durch Inhalte ausgelöst",
-  "workspace.attention.outsideOrgWarning": "Durch Inhalte außerhalb Ihrer Organisation ausgelöst. Prüfen Sie den Vorgang vor der Bestätigung sorgfältig.",
+  "workspace.attention.outsideOrgWarning":
+    "Durch Inhalte außerhalb Ihrer Organisation ausgelöst. Prüfen Sie den Vorgang vor der Bestätigung sorgfältig.",
   "workspace.attention.askChanges": "Änderungen anfordern",
   "workspace.attention.askChangesPlaceholder": "Gewünschte Änderungen beschreiben…",
   "workspace.attention.sendChanges": "Änderungshinweis senden",
@@ -3144,13 +3272,17 @@ export default {
   "workspace.attention.snoozed": "Auf später verschoben.",
   "workspace.attention.dismissed": "Eintrag verworfen.",
   "workspace.emergencyStop.active": "Notstopp ist aktiv",
-  "workspace.emergencyStop.detail": "Alle proaktiven Agentenstarts und automatischen AIOps-Aktionen sind pausiert, bis ein Administrator den Notstopp aufhebt.",
+  "workspace.emergencyStop.detail":
+    "Alle proaktiven Agentenstarts und automatischen AIOps-Aktionen sind pausiert, bis ein Administrator den Notstopp aufhebt.",
   "workspace.aiDisclosure.activeText": "KI-generierter Text",
-  "workspace.aiDisclosure.activeTextMeans": "Enthält von KI verfassten Text. Beim Bearbeiten verschwindet diese Kennzeichnung. Die Herkunft bleibt im Verlauf erhalten.",
+  "workspace.aiDisclosure.activeTextMeans":
+    "Enthält von KI verfassten Text. Beim Bearbeiten verschwindet diese Kennzeichnung. Die Herkunft bleibt im Verlauf erhalten.",
   "workspace.aiDisclosure.editedHistory": "Mit KI-Unterstützung (bearbeitet)",
-  "workspace.aiDisclosure.editedHistoryMeans": "Dieses Dokument enthielt ursprünglich KI-generierten Text, der inzwischen von einer Person bearbeitet wurde. Die Herkunft bleibt im Verlauf und in Exporten erhalten.",
+  "workspace.aiDisclosure.editedHistoryMeans":
+    "Dieses Dokument enthielt ursprünglich KI-generierten Text, der inzwischen von einer Person bearbeitet wurde. Die Herkunft bleibt im Verlauf und in Exporten erhalten.",
   "workspace.aiDisclosure.containsAi": "Enthält KI-generierte Inhalte",
-  "workspace.aiDisclosure.containsAiMeans": "Dieses Dokument enthält eingebettete KI-generierte Medien mit Herkunftsmetadaten nach C2PA / GB 45438.",
+  "workspace.aiDisclosure.containsAiMeans":
+    "Dieses Dokument enthält eingebettete KI-generierte Medien mit Herkunftsmetadaten nach C2PA / GB 45438.",
   "workspace.feedback.controlsLabel": "Dieses KI-Ergebnis bewerten",
   "workspace.feedback.good": "Gut",
   "workspace.feedback.bad": "Schlecht",
@@ -3186,7 +3318,8 @@ export default {
   "workspace.resourceCard.summarizeFile": "Diese Datei zusammenfassen",
   "workspace.resourceCard.restricted": "Sie haben keinen Zugriff",
   "workspace.parts.refusedTitle": "Teile dieser Datei sind geschützt",
-  "workspace.parts.refused": "Beim Kopieren oder Herunterladen würden Teile, die Sie nicht ändern dürfen, ihren Schutz verlieren. Fordern Sie Zugriff auf diese Teile an oder wenden Sie sich an eine berechtigte Person.",
+  "workspace.parts.refused":
+    "Beim Kopieren oder Herunterladen würden Teile, die Sie nicht ändern dürfen, ihren Schutz verlieren. Fordern Sie Zugriff auf diese Teile an oder wenden Sie sich an eine berechtigte Person.",
   "workspace.parts.list": "Geschützte Teile, die Sie nicht ändern können",
   "workspace.parts.unnamed": "Geschützter Teil ohne Namen",
   "workspace.parts.ask": "Zugriff anfordern",
@@ -3223,7 +3356,8 @@ export default {
   "workspace.productFeedback.menuEntry": "Feedback senden",
   "workspace.productFeedback.title": "Feedback senden",
   "workspace.productFeedback.submit": "Feedback senden",
-  "workspace.productFeedback.lead": "Melden Sie einen Fehler oder teilen Sie Hinweise zur Bedienung und Vorschläge mit. Persönliche Daten werden nur gesendet, wenn Sie Ihren Namen angeben möchten.",
+  "workspace.productFeedback.lead":
+    "Melden Sie einen Fehler oder teilen Sie Hinweise zur Bedienung und Vorschläge mit. Persönliche Daten werden nur gesendet, wenn Sie Ihren Namen angeben möchten.",
   "workspace.productFeedback.category": "Kategorie",
   "workspace.productFeedback.category.bug": "Fehlerbericht",
   "workspace.productFeedback.category.suggestion": "Vorschlag",
@@ -3237,7 +3371,8 @@ export default {
   "workspace.productFeedback.editorTools": "Werkzeuge für Screenshot-Markierungen",
   "workspace.productFeedback.toolRedact": "Schwärzen",
   "workspace.productFeedback.toolHighlight": "Hervorheben",
-  "workspace.productFeedback.canvasHint": "Ziehen Sie in der Vorschau, um vertrauliche Informationen zu schwärzen oder einen Bereich hervorzuheben.",
+  "workspace.productFeedback.canvasHint":
+    "Ziehen Sie in der Vorschau, um vertrauliche Informationen zu schwärzen oder einen Bereich hervorzuheben.",
   "workspace.productFeedback.screenshotEditedBadge": "Bearbeitet",
   "workspace.productFeedback.includeReporter": "Meinen Namen für Rückfragen der Administratoren angeben",
   "workspace.productFeedback.whatWillBeSent": "Diese Daten werden gesendet",
@@ -3248,87 +3383,129 @@ export default {
   "workspace.productFeedback.privacyScreenshotOff": "Nicht enthalten",
   "workspace.productFeedback.privacyDisplay": "Anzeigeumgebung",
   "workspace.productFeedback.privacyPersonalData": "Personenbezogene Daten",
-  "workspace.productFeedback.privacyPersonalNone": "Keine, anonym (ohne Nutzer-ID, E-Mail-Adresse, Namen oder Sitzungsdaten)",
-  "workspace.productFeedback.privacyPersonalOptIn": "Ihre Nutzer-ID und Ihr Anzeigename im Arbeitsbereich (mit Zustimmung)",
+  "workspace.productFeedback.privacyPersonalNone":
+    "Keine, anonym (ohne Nutzer-ID, E-Mail-Adresse, Namen oder Sitzungsdaten)",
+  "workspace.productFeedback.privacyPersonalOptIn":
+    "Ihre Nutzer-ID und Ihr Anzeigename im Arbeitsbereich (mit Zustimmung)",
   "workspace.productFeedback.sending": "Wird gesendet…",
   "workspace.productFeedback.sentTitle": "Feedback gesendet",
   "workspace.productFeedback.sentLead": "Ihre Meldung wurde mit dem Label „feedback“ erfasst.",
   "workspace.productFeedback.sentAnonymous": "Anonym und ohne personenbezogene Daten gesendet.",
-  "workspace.productFeedback.sentWithReporter": "Ihr Name wurde für Rückfragen der Arbeitsbereichsadministratoren angegeben.",
+  "workspace.productFeedback.sentWithReporter":
+    "Ihr Name wurde für Rückfragen der Arbeitsbereichsadministratoren angegeben.",
   "workspace.help.title": "Hilfezentrum",
   "workspace.help.gettingStartedMenu": "Einstiegsleitfaden",
   "workspace.help.heroTitle": "So funktioniert Open Workspace",
-  "workspace.help.heroLead": "Lernen Sie Projekte, Ihren Sekretär, ausstehende Änderungen, zu prüfende Punkte, Abläufe und Funktionspakete kennen. Nutzen Sie die Checklisten zum Einstieg oder zur Einrichtung Ihres Arbeitsbereichs.",
-  "workspace.help.modelFreeNote": "Der Modus ohne KI-Modell ist aktiv. Alle Kernfunktionen für Zusammenarbeit, Entscheidungen, Abläufe und Export sind ohne Modellverbindung verfügbar.",
+  "workspace.help.heroLead":
+    "Lernen Sie Projekte, Ihren Sekretär, ausstehende Änderungen, zu prüfende Punkte, Abläufe und Funktionspakete kennen. Nutzen Sie die Checklisten zum Einstieg oder zur Einrichtung Ihres Arbeitsbereichs.",
+  "workspace.help.modelFreeNote":
+    "Der Modus ohne KI-Modell ist aktiv. Alle Kernfunktionen für Zusammenarbeit, Entscheidungen, Abläufe und Export sind ohne Modellverbindung verfügbar.",
   "workspace.help.searchPlaceholder": "Konzepte, Anleitungen oder Funktionen suchen…",
   "workspace.help.filterLabel": "Anleitungen nach Zielgruppe filtern",
   "workspace.help.filter.admin": "Administratoren",
   "workspace.help.audience.admin": "Administratoren",
   "workspace.help.conceptsHeading": "Grundbegriffe",
-  "workspace.help.conceptsLead": "Beginnen Sie mit den sechs Grundlagen, die tägliche Arbeit mit dauerhaft festgehaltenen Entscheidungen Ihrer Organisation verbinden.",
-  "workspace.help.noResults": "Keine Anleitung für „{query}“ gefunden. Versuchen Sie es mit Projekte, Zu prüfende Punkte, Abläufe oder Funktionspakete.",
+  "workspace.help.conceptsLead":
+    "Beginnen Sie mit den sechs Grundlagen, die tägliche Arbeit mit dauerhaft festgehaltenen Entscheidungen Ihrer Organisation verbinden.",
+  "workspace.help.noResults":
+    "Keine Anleitung für „{query}“ gefunden. Versuchen Sie es mit Projekte, Zu prüfende Punkte, Abläufe oder Funktionspakete.",
   "workspace.help.open": "Öffnen",
-  "workspace.help.concept.projects.summary": "Sammeln Sie Material, stimmen Sie sich mit anderen ab, verfolgen Sie Genehmigungen und bereiten Sie eine Auswertung vor.",
-  "workspace.help.concept.projects.bullet.0": "Wählen Sie beim Erstellen eines Projekts ein archiviertes Projekt aus, um eine Checkliste zur Vorbereitung anzuzeigen.",
-  "workspace.help.concept.projects.bullet.1": "Wählen Sie eine Dateiversion oder fügen Sie eine Unterhaltung aus der ursprünglichen App hinzu. Die ursprünglichen Zugriffsrechte gelten weiter.",
-  "workspace.help.concept.projects.keywords": "Projekt Datei Version Bericht Genehmigung Arbeitsablauf Kalender Prüfung",
+  "workspace.help.concept.projects.summary":
+    "Sammeln Sie Material, stimmen Sie sich mit anderen ab, verfolgen Sie Genehmigungen und bereiten Sie eine Auswertung vor.",
+  "workspace.help.concept.projects.bullet.0":
+    "Wählen Sie beim Erstellen eines Projekts ein archiviertes Projekt aus, um eine Checkliste zur Vorbereitung anzuzeigen.",
+  "workspace.help.concept.projects.bullet.1":
+    "Wählen Sie eine Dateiversion oder fügen Sie eine Unterhaltung aus der ursprünglichen App hinzu. Die ursprünglichen Zugriffsrechte gelten weiter.",
+  "workspace.help.concept.projects.keywords":
+    "Projekt Datei Version Bericht Genehmigung Arbeitsablauf Kalender Prüfung",
   "workspace.help.concept.projects.action": "Projekte öffnen",
   "workspace.help.concept.secretary.title": "Ihr Sekretär und KI-Kennzeichnung",
-  "workspace.help.concept.secretary.summary": "Sobald Ihre Organisation ein KI-Modell verbindet, hilft Ihr persönlicher Sekretär bei Kurzberichten und Entwürfen. KI-Beiträge sind klar gekennzeichnet und Sie können unaufdringlich Feedback geben.",
-  "workspace.help.concept.secretary.bullet.0": "KI-generierte Passagen erhalten sichtbare Kennzeichnungen und Herkunftsnachweise. So erkennen andere jederzeit, welche Abschnitte die KI entworfen hat.",
-  "workspace.help.concept.secretary.bullet.1": "Kein Modell eingerichtet? Open Workspace funktioniert vollständig ohne Modell und ohne störende KI-Hinweise.",
-  "workspace.help.concept.secretary.keywords": "Sekretär Copilot Agent KI Offenlegung Kennzeichnung diskretes Feedback ohne Modell",
+  "workspace.help.concept.secretary.summary":
+    "Sobald Ihre Organisation ein KI-Modell verbindet, hilft Ihr persönlicher Sekretär bei Kurzberichten und Entwürfen. KI-Beiträge sind klar gekennzeichnet und Sie können unaufdringlich Feedback geben.",
+  "workspace.help.concept.secretary.bullet.0":
+    "KI-generierte Passagen erhalten sichtbare Kennzeichnungen und Herkunftsnachweise. So erkennen andere jederzeit, welche Abschnitte die KI entworfen hat.",
+  "workspace.help.concept.secretary.bullet.1":
+    "Kein Modell eingerichtet? Open Workspace funktioniert vollständig ohne Modell und ohne störende KI-Hinweise.",
+  "workspace.help.concept.secretary.keywords":
+    "Sekretär Copilot Agent KI Offenlegung Kennzeichnung diskretes Feedback ohne Modell",
   "workspace.help.concept.secretary.action": "Assistenten öffnen",
   "workspace.help.concept.pendingChanges.title": "Ausstehende Änderungen und Genehmigungen",
-  "workspace.help.concept.pendingChanges.summary": "Agenten schlagen Bearbeitungen und Aktionen vor, bevor sie freigegebene Dokumente oder externe Systeme ändern. Die Entscheidung bleibt bei Ihnen.",
-  "workspace.help.concept.pendingChanges.bullet.0": "Prüfen Sie die genauen Unterschiede und die Herkunft, bevor Sie bestätigen oder Änderungen anfordern.",
-  "workspace.help.concept.pendingChanges.bullet.1": "Formelle Genehmigungen richten sich nach den Rollen, Delegationsregeln und der Funktionstrennung Ihrer Organisation.",
-  "workspace.help.concept.pendingChanges.keywords": "ausstehende Änderungen Genehmigungen Vorschlag Prüfung bestätigen Arbeitsbaum Agent",
+  "workspace.help.concept.pendingChanges.summary":
+    "Agenten schlagen Bearbeitungen und Aktionen vor, bevor sie freigegebene Dokumente oder externe Systeme ändern. Die Entscheidung bleibt bei Ihnen.",
+  "workspace.help.concept.pendingChanges.bullet.0":
+    "Prüfen Sie die genauen Unterschiede und die Herkunft, bevor Sie bestätigen oder Änderungen anfordern.",
+  "workspace.help.concept.pendingChanges.bullet.1":
+    "Formelle Genehmigungen richten sich nach den Rollen, Delegationsregeln und der Funktionstrennung Ihrer Organisation.",
+  "workspace.help.concept.pendingChanges.keywords":
+    "ausstehende Änderungen Genehmigungen Vorschlag Prüfung bestätigen Arbeitsbaum Agent",
   "workspace.help.concept.pendingChanges.action": "Genehmigungen öffnen",
   "workspace.help.concept.attention.title": "Zu prüfende Punkte und Tagesübersicht",
-  "workspace.help.concept.attention.summary": "Die Sortierung nach Priorität hält dringende Entscheidungen sichtbar und bündelt routinemäßige Meldungen, um Unterbrechungen zu vermeiden.",
-  "workspace.help.concept.attention.bullet.0": "Einträge werden als P0 (sofort), P1 (am selben Tag) oder P2 (Sammelübersicht) eingestuft. Ruhezeiten werden unterstützt.",
-  "workspace.help.concept.attention.bullet.1": "Richten Sie Vertretungen und Eskalationswege ein, damit dringende Anliegen auch in Ihrer Abwesenheit bearbeitet werden.",
-  "workspace.help.concept.attention.keywords": "zu prüfende Punkte Tagesübersicht Benachrichtigungen P0 P1 P2 Ruhezeiten Vertretung Eskalation",
+  "workspace.help.concept.attention.summary":
+    "Die Sortierung nach Priorität hält dringende Entscheidungen sichtbar und bündelt routinemäßige Meldungen, um Unterbrechungen zu vermeiden.",
+  "workspace.help.concept.attention.bullet.0":
+    "Einträge werden als P0 (sofort), P1 (am selben Tag) oder P2 (Sammelübersicht) eingestuft. Ruhezeiten werden unterstützt.",
+  "workspace.help.concept.attention.bullet.1":
+    "Richten Sie Vertretungen und Eskalationswege ein, damit dringende Anliegen auch in Ihrer Abwesenheit bearbeitet werden.",
+  "workspace.help.concept.attention.keywords":
+    "zu prüfende Punkte Tagesübersicht Benachrichtigungen P0 P1 P2 Ruhezeiten Vertretung Eskalation",
   "workspace.help.concept.attention.action": "Einstellungen öffnen",
   "workspace.help.concept.flows.title": "Abläufe und externe Verbindungen",
-  "workspace.help.concept.flows.summary": "Verbinden Sie CRM, ERP und externe Werkzeuge über dauerhafte Abläufe mit Zustandsprüfungen je Verbindung, Schutzschaltern und offenen Prozessstandards.",
-  "workspace.help.concept.flows.bullet.0": "Empfangen Sie CloudEvents 1.0-Webhooks, schreiben Sie Ergebnisse sicher zurück und verfolgen Sie eine einzelne Ablaufspur über mehrere Systeme hinweg.",
-  "workspace.help.concept.flows.bullet.1": "Exportieren Sie vollständige Prozessspuren als OCEL 2.0 JSON oder SQLite, ohne ein KI-Modell zu benötigen.",
-  "workspace.help.concept.flows.keywords": "Abläufe Automatisierung externe Verbindungen Webhook Zustand Schutzschalter OCEL CloudEvents Ablaufspur",
+  "workspace.help.concept.flows.summary":
+    "Verbinden Sie CRM, ERP und externe Werkzeuge über dauerhafte Abläufe mit Zustandsprüfungen je Verbindung, Schutzschaltern und offenen Prozessstandards.",
+  "workspace.help.concept.flows.bullet.0":
+    "Empfangen Sie CloudEvents 1.0-Webhooks, schreiben Sie Ergebnisse sicher zurück und verfolgen Sie eine einzelne Ablaufspur über mehrere Systeme hinweg.",
+  "workspace.help.concept.flows.bullet.1":
+    "Exportieren Sie vollständige Prozessspuren als OCEL 2.0 JSON oder SQLite, ohne ein KI-Modell zu benötigen.",
+  "workspace.help.concept.flows.keywords":
+    "Abläufe Automatisierung externe Verbindungen Webhook Zustand Schutzschalter OCEL CloudEvents Ablaufspur",
   "workspace.help.concept.flows.action": "Abläufe öffnen",
   "workspace.help.concept.featureSuites.title": "Funktionspakete und Richtlinien",
-  "workspace.help.concept.featureSuites.summary": "Beginnen Sie mit einem übersichtlichen Arbeitsbereich für den Alltag. Aktivieren Sie bei Bedarf erweiterte Funktionen für Governance, geltende Richtlinien, KI-Betrieb oder Nachweisextraktion.",
-  "workspace.help.concept.featureSuites.bullet.0": "Verwalten Sie alle 8 Standardpakete unter Verwaltung › Konto › Funktionspakete. Abhängigkeiten werden automatisch geprüft.",
-  "workspace.help.concept.featureSuites.bullet.1": "Pakete, die ein KI-Modell benötigen, bleiben automatisch ausgeblendet, bis eine Modellverbindung aktiviert wird.",
-  "workspace.help.concept.featureSuites.keywords": "Funktionspakete Richtlinien Governance Verwaltung schrittweise Aktivierung Modell",
+  "workspace.help.concept.featureSuites.summary":
+    "Beginnen Sie mit einem übersichtlichen Arbeitsbereich für den Alltag. Aktivieren Sie bei Bedarf erweiterte Funktionen für Governance, geltende Richtlinien, KI-Betrieb oder Nachweisextraktion.",
+  "workspace.help.concept.featureSuites.bullet.0":
+    "Verwalten Sie alle 8 Standardpakete unter Verwaltung › Konto › Funktionspakete. Abhängigkeiten werden automatisch geprüft.",
+  "workspace.help.concept.featureSuites.bullet.1":
+    "Pakete, die ein KI-Modell benötigen, bleiben automatisch ausgeblendet, bis eine Modellverbindung aktiviert wird.",
+  "workspace.help.concept.featureSuites.keywords":
+    "Funktionspakete Richtlinien Governance Verwaltung schrittweise Aktivierung Modell",
   "workspace.help.concept.featureSuites.action": "Funktionspakete öffnen",
   "workspace.help.guidesHeading": "Checklisten für den Einstieg",
-  "workspace.help.guidesLead": "Interaktive Schritt-für-Schritt-Anleitungen werden in diesem Browser gespeichert. Keine Pop-ups stören Ihre Arbeit.",
+  "workspace.help.guidesLead":
+    "Interaktive Schritt-für-Schritt-Anleitungen werden in diesem Browser gespeichert. Keine Pop-ups stören Ihre Arbeit.",
   "workspace.help.memberGuide.title": "Erste Anmeldung (Mitglieder)",
   "workspace.help.memberGuide.lead": "Fünf kurze Schritte, um sich in Open Workspace zurechtzufinden.",
   "workspace.help.memberGuide.step.drive.title": "Drive und Office kennenlernen",
-  "workspace.help.memberGuide.step.drive.desc": "Öffnen Sie „Meine Dateien“ oder eine geteilte Ablage und erstellen Sie ein Dokument, ein Tabellenblatt, eine Folie oder eine intelligente Tabelle.",
+  "workspace.help.memberGuide.step.drive.desc":
+    "Öffnen Sie „Meine Dateien“ oder eine geteilte Ablage und erstellen Sie ein Dokument, ein Tabellenblatt, eine Folie oder eine intelligente Tabelle.",
   "workspace.help.memberGuide.step.attention.title": "Zu prüfende Punkte und Ruhezeiten ansehen",
-  "workspace.help.memberGuide.step.attention.desc": "Prüfen Sie die Benachrichtigungseinstellungen, damit Sie P0-Warnungen erhalten und Routinemeldungen nicht stören.",
+  "workspace.help.memberGuide.step.attention.desc":
+    "Prüfen Sie die Benachrichtigungseinstellungen, damit Sie P0-Warnungen erhalten und Routinemeldungen nicht stören.",
   "workspace.help.memberGuide.step.decision.title": "Nachricht zu einem Projekt hinzufügen",
-  "workspace.help.memberGuide.step.decision.desc": "Suchen Sie ein Projekt, das Sie bearbeiten dürfen. Öffnen Sie in Chat oder E-Mail das Nachrichtenmenü und wählen Sie „Zum Projekt hinzufügen“.",
+  "workspace.help.memberGuide.step.decision.desc":
+    "Suchen Sie ein Projekt, das Sie bearbeiten dürfen. Öffnen Sie in Chat oder E-Mail das Nachrichtenmenü und wählen Sie „Zum Projekt hinzufügen“.",
   "workspace.help.memberGuide.step.personalize.title": "Sprache und Startseite anpassen",
-  "workspace.help.memberGuide.step.personalize.desc": "Wählen Sie die Sprache der Benutzeroberfläche und die Seite, die nach der Anmeldung zuerst geöffnet wird.",
+  "workspace.help.memberGuide.step.personalize.desc":
+    "Wählen Sie die Sprache der Benutzeroberfläche und die Seite, die nach der Anmeldung zuerst geöffnet wird.",
   "workspace.help.memberGuide.step.feedback.title": "„Feedback senden“ ausprobieren",
-  "workspace.help.memberGuide.step.feedback.desc": "Melden Sie jederzeit über das Kontomenü Probleme oder senden Sie Vorschläge. Bei Bedarf können Sie Screenshots mit geschwärzten Daten anhängen.",
+  "workspace.help.memberGuide.step.feedback.desc":
+    "Melden Sie jederzeit über das Kontomenü Probleme oder senden Sie Vorschläge. Bei Bedarf können Sie Screenshots mit geschwärzten Daten anhängen.",
   "workspace.help.adminGuide.title": "Leitfaden zur Ersteinrichtung (Administratoren)",
   "workspace.help.adminGuide.lead": "Fünf Meilensteine für den vierwöchigen Test im Team.",
   "workspace.help.adminGuide.step.suites.title": "Funktionspakete prüfen",
-  "workspace.help.adminGuide.step.suites.desc": "Prüfen Sie unter Verwaltung › Konto › Funktionspakete die Einstellungen und aktivieren Sie erweiterte Pakete erst, wenn die Teams sie benötigen.",
+  "workspace.help.adminGuide.step.suites.desc":
+    "Prüfen Sie unter Verwaltung › Konto › Funktionspakete die Einstellungen und aktivieren Sie erweiterte Pakete erst, wenn die Teams sie benötigen.",
   "workspace.help.adminGuide.step.models.title": "KI-Modell verbinden (optional)",
-  "workspace.help.adminGuide.step.models.desc": "Fügen Sie bei Bedarf eine Modellverbindung hinzu. Sie können den gesamten Test auch ohne Modell und ohne KI-Einrichtung durchführen.",
+  "workspace.help.adminGuide.step.models.desc":
+    "Fügen Sie bei Bedarf eine Modellverbindung hinzu. Sie können den gesamten Test auch ohne Modell und ohne KI-Einrichtung durchführen.",
   "workspace.help.adminGuide.step.people.title": "Personen einladen und Abteilungen organisieren",
-  "workspace.help.adminGuide.step.people.desc": "Fügen Sie Teammitglieder hinzu, richten Sie Abteilungen ein und überprüfen Sie die delegierten Administratorrollen.",
+  "workspace.help.adminGuide.step.people.desc":
+    "Fügen Sie Teammitglieder hinzu, richten Sie Abteilungen ein und überprüfen Sie die delegierten Administratorrollen.",
   "workspace.help.adminGuide.step.connections.title": "Externe Dienste verbinden und Kalender parallel nutzen",
-  "workspace.help.adminGuide.step.connections.desc": "Richten Sie Webhooks, MCP-Apps oder die parallele Nutzung externer Kalender für Ihre vorhandenen Tools ein.",
+  "workspace.help.adminGuide.step.connections.desc":
+    "Richten Sie Webhooks, MCP-Apps oder die parallele Nutzung externer Kalender für Ihre vorhandenen Tools ein.",
   "workspace.help.adminGuide.step.trial.title": "Teamtest starten und Schnellstart-Checkliste durchgehen",
-  "workspace.help.adminGuide.step.trial.desc": "Öffnen Sie die Schnellstart-Checkliste des Arbeitsbereichs, um die restlichen Einrichtungsschritte abzuschließen.",
+  "workspace.help.adminGuide.step.trial.desc":
+    "Öffnen Sie die Schnellstart-Checkliste des Arbeitsbereichs, um die restlichen Einrichtungsschritte abzuschließen.",
   "workspace.annotator.title": "Bild bearbeiten",
   "workspace.annotator.tools": "Werkzeuge",
   "workspace.annotator.tool.crop": "Zuschneiden",
@@ -3337,12 +3514,15 @@ export default {
   "workspace.annotator.tool.pen": "Stift",
   "workspace.annotator.tool.text": "Text",
   "workspace.annotator.tool.mosaic": "Mosaik",
-  "workspace.annotator.hint.crop": "Ziehen Sie auf dem Bild, um nur diesen Teil zu behalten. Klicken Sie einmal, um alles zu behalten.",
+  "workspace.annotator.hint.crop":
+    "Ziehen Sie auf dem Bild, um nur diesen Teil zu behalten. Klicken Sie einmal, um alles zu behalten.",
   "workspace.annotator.hint.rectangle": "Ziehen Sie, um ein Rechteck zu zeichnen.",
   "workspace.annotator.hint.arrow": "Ziehen Sie vom Pfeilanfang zur gewünschten Pfeilspitze.",
   "workspace.annotator.hint.pen": "Ziehen Sie zum Zeichnen.",
-  "workspace.annotator.hint.text": "Klicken Sie auf die gewünschte Stelle, tippen Sie den Text und drücken Sie die Eingabetaste.",
-  "workspace.annotator.hint.mosaic": "Ziehen Sie über alles, was unlesbar sein soll. Diese Inhalte können aus dem Bild nicht wiederhergestellt werden.",
+  "workspace.annotator.hint.text":
+    "Klicken Sie auf die gewünschte Stelle, tippen Sie den Text und drücken Sie die Eingabetaste.",
+  "workspace.annotator.hint.mosaic":
+    "Ziehen Sie über alles, was unlesbar sein soll. Diese Inhalte können aus dem Bild nicht wiederhergestellt werden.",
   "workspace.annotator.color": "Farbe",
   "workspace.annotator.color.red": "Rot",
   "workspace.annotator.color.yellow": "Gelb",
@@ -3367,7 +3547,8 @@ export default {
   "workspace.picker.protected": "Geschützt: in einem genehmigten Browser öffnen",
   "workspace.picker.already": "Bereits hinzugefügt",
   "workspace.picker.limitReached": "Sie können bis zu {limit, plural, one {# Datei} other {# Dateien}} hinzufügen",
-  "workspace.picker.notUploaded": "Sie können bis zu {limit, plural, one {# Datei} other {# Dateien}} hinzufügen. {count, plural, one {# Datei wurde} other {# Dateien wurden}} nicht hochgeladen.",
+  "workspace.picker.notUploaded":
+    "Sie können bis zu {limit, plural, one {# Datei} other {# Dateien}} hinzufügen. {count, plural, one {# Datei wurde} other {# Dateien wurden}} nicht hochgeladen.",
   "workspace.picker.oneOnly": "Sie können eine Datei hinzufügen. Nur die erste wurde hochgeladen.",
   "workspace.picker.dropHere": "Datei hierher ziehen",
   "workspace.picker.browse": "Durchsuchen",
@@ -3378,10 +3559,12 @@ export default {
   "workspace.picker.remove": "Auswahl von „{name}“ aufheben",
   "workspace.picker.removeUpload": "Fehlgeschlagenen Upload „{name}“ entfernen",
   "workspace.picker.reviewUploads": "Fehlgeschlagene Uploads wiederholen oder entfernen",
-  "workspace.picker.unreached": "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+  "workspace.picker.unreached":
+    "Der Server war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
   "workspace.fileAccess.title": "Mit diesen Personen teilen?",
   "workspace.fileAccess.externalTitle": "Personen außerhalb Ihrer Organisation sind anwesend",
-  "workspace.fileAccess.external": "Einige Personen gehören nicht zu Ihrer Organisation. Prüfen Sie, was Sie freigeben.",
+  "workspace.fileAccess.external":
+    "Einige Personen gehören nicht zu Ihrer Organisation. Prüfen Sie, was Sie freigeben.",
   "workspace.fileAccess.whoCannot": "Wer die Dateien nicht öffnen kann",
   "workspace.fileAccess.cannotTitle": "Einige Personen können die Dateien nicht öffnen",
   "workspace.fileAccess.unknownTitle": "Einige Personen können die Dateien möglicherweise nicht öffnen",
@@ -3393,7 +3576,8 @@ export default {
   "workspace.fileAccess.shareWithThem": "Für diese Personen freigeben",
   "workspace.fileAccess.dontShare": "Keinen Zugriff gewähren",
   "workspace.fileAccess.role": "Rolle",
-  "workspace.fileAccess.cannotShareAny": "Sie können diese Dateien nicht freigeben. Bitten Sie den Eigentümer um die Freigabe.",
+  "workspace.fileAccess.cannotShareAny":
+    "Sie können diese Dateien nicht freigeben. Bitten Sie den Eigentümer um die Freigabe.",
   "workspace.fileAccess.shareAndSend": "Freigeben und senden",
   "workspace.fileAccess.sendAnyway": "Trotzdem senden",
   "workspace.appearance.title": "Darstellung",
@@ -3406,7 +3590,8 @@ export default {
   "workspace.appearance.palette.slack.emerald": "Smaragdgrün",
   "workspace.appearance.palette.slack.plum": "Pflaume",
   "workspace.appearance.paletteLocked": "Gesperrt",
-  "workspace.interface.packChanged": "Ihre Organisation hat die Oberfläche auf {pack} umgestellt. Laden Sie die Seite neu, sobald Sie das neue Layout übernehmen möchten.",
+  "workspace.interface.packChanged":
+    "Ihre Organisation hat die Oberfläche auf {pack} umgestellt. Laden Sie die Seite neu, sobald Sie das neue Layout übernehmen möchten.",
   "workspace.interface.reloadNow": "Jetzt neu laden",
   "workspace.interface.toggleRail": "Navigationsleiste ein- oder ausblenden",
   "workspace.interface.workspaceNav": "Navigation im Arbeitsbereich",
@@ -3448,9 +3633,12 @@ export default {
   "workspace.send.note": "Nachricht hinzufügen (optional)",
   "workspace.send.permission": "Berechtigungen",
   "workspace.send.reply": "Nur antworten",
-  "workspace.send.restricted": "Nur der veröffentlichte Personenkreis kann antworten. Es wird kein Zugriff auf die Antworten hinzugefügt.",
-  "workspace.send.unpublished": "Veröffentlichen Sie das Formular und aktivieren Sie die Annahme von Antworten, um einen Antwortlink zu senden.",
-  "workspace.send.follow": "Der Zugriff richtet sich nach den Chat-Mitgliedern. Höhere Berechtigungen bleiben erhalten.",
+  "workspace.send.restricted":
+    "Nur der veröffentlichte Personenkreis kann antworten. Es wird kein Zugriff auf die Antworten hinzugefügt.",
+  "workspace.send.unpublished":
+    "Veröffentlichen Sie das Formular und aktivieren Sie die Annahme von Antworten, um einen Antwortlink zu senden.",
+  "workspace.send.follow":
+    "Der Zugriff richtet sich nach den Chat-Mitgliedern. Höhere Berechtigungen bleiben erhalten.",
   "workspace.send.submit": "Senden",
   "workspace.send.success": "An {name} gesendet",
   "workspace.send.open": "Unterhaltung öffnen",
@@ -3460,7 +3648,8 @@ export default {
   "workspace.send.recipient": "Empfänger",
   "workspace.send.copyReply": "Antwortlink kopieren",
   "workspace.send.copyTable": "Tabellenlink kopieren",
-  "workspace.send.copyFailed": "Der Link konnte nicht kopiert werden. Prüfen Sie die Berechtigungen für die Zwischenablage.",
+  "workspace.send.copyFailed":
+    "Der Link konnte nicht kopiert werden. Prüfen Sie die Berechtigungen für die Zwischenablage.",
   "workspace.send.grant": "Freigeben und senden",
   "workspace.send.sendReply": "Antwortlink senden",
   "workspace.send.grantSummary": "„{name}“ erhält folgenden Zugriff: {role}.",
@@ -3473,8 +3662,10 @@ export default {
   "workspace.send.remove": "{name} entfernen",
   "workspace.send.viewHint": "Datei öffnen und lesen.",
   "workspace.send.editHint": "Inhalt dieser Datei bearbeiten.",
-  "workspace.send.manageBase": "Diese Berechtigungen umfassen die gesamte Antworttabelle. Legen Sie unter „Veröffentlichen“ fest, wer antworten darf.",
-  "workspace.send.directGrant": "Dadurch wird nur der Zugriff geändert. Nutzen Sie die Freigabeoptionen, um eine Nachricht zu senden oder eine E-Mail zu verfassen.",
+  "workspace.send.manageBase":
+    "Diese Berechtigungen umfassen die gesamte Antworttabelle. Legen Sie unter „Veröffentlichen“ fest, wer antworten darf.",
+  "workspace.send.directGrant":
+    "Dadurch wird nur der Zugriff geändert. Nutzen Sie die Freigabeoptionen, um eine Nachricht zu senden oder eine E-Mail zu verfassen.",
   "workspace.send.chat": "An Chat senden",
   "workspace.send.email": "Per E-Mail senden",
   "workspace.send.options": "Freigabeoptionen",
@@ -3482,7 +3673,8 @@ export default {
   "workspace.public.enabled": "Aktiv",
   "workspace.public.stopped": "Inaktiv",
   "workspace.public.title": "Öffentlicher Link · Nur Lesen",
-  "workspace.public.explain": "Jede Person mit dem Link kann den sichtbaren Text ohne Anmeldung lesen. Beim Speichern einer neuen Version wird der Link ungültig. Kopieren Sie ihn vor dem Schließen.",
+  "workspace.public.explain":
+    "Jede Person mit dem Link kann den sichtbaren Text ohne Anmeldung lesen. Beim Speichern einer neuen Version wird der Link ungültig. Kopieren Sie ihn vor dem Schließen.",
   "workspace.public.disabled": "Ihre Organisation hat öffentliche Links deaktiviert.",
   "workspace.public.active": "Läuft ab am {date}",
   "workspace.public.inactive": "Inaktiv · {date}",
@@ -3501,8 +3693,10 @@ export default {
   "workspace.share.directoryHint": "Nach Name, E-Mail, Gruppe, Abteilung oder Organisationsrolle suchen",
   "workspace.share.parts": "Geschützte Bereiche verwalten",
   "workspace.share.ask": "Copilot zu Zugriffsrechten fragen",
-  "workspace.share.helpText": "„Bearbeitende und höhere Rollen“ umfasst Bearbeitende und Manager. Das Kopieren von Inhalten betrifft markierten Text oder markierte Zellen. Herunterladen, Exportieren, Drucken und das Erstellen einer Kopie gelten für die gesamte Datei. Das Einladen von Personen gewährt keine Kontrolle über diese Einstellungen.",
-  "workspace.share.askPrompt": "@sharing-permissions Prüfen Sie den Zugriff auf diese Datei. Wer kann Inhalte kopieren, die Datei herunterladen oder Personen einladen? Erklären Sie eventuelle Einschränkungen. Schlagen Sie nur Änderungen vor. Ändern Sie weder Zugriffsrechte noch senden Sie etwas.",
+  "workspace.share.helpText":
+    "„Bearbeitende und höhere Rollen“ umfasst Bearbeitende und Manager. Das Kopieren von Inhalten betrifft markierten Text oder markierte Zellen. Herunterladen, Exportieren, Drucken und das Erstellen einer Kopie gelten für die gesamte Datei. Das Einladen von Personen gewährt keine Kontrolle über diese Einstellungen.",
+  "workspace.share.askPrompt":
+    "@sharing-permissions Prüfen Sie den Zugriff auf diese Datei. Wer kann Inhalte kopieren, die Datei herunterladen oder Personen einladen? Erklären Sie eventuelle Einschränkungen. Schlagen Sie nur Änderungen vor. Ändern Sie weder Zugriffsrechte noch senden Sie etwas.",
   "workspace.share.collaboration": "Freigabe und Sichtbarkeit",
   "workspace.share.settingsHint": "Wählen Sie die Mindestrolle für jede Aktion. Änderungen werden sofort wirksam.",
   "workspace.share.setting.collaborators_invite": "Wer darf andere einladen?",

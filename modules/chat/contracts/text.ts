@@ -1,6 +1,7 @@
 import type { AgentFace } from "@open-workspace/core/agent-face";
 import type { JsonSchema } from "@open-workspace/core/capability";
-import { mentionRefSchema, type MentionRef } from "@open-workspace/core/mention";
+import { mentionRefSchema } from "@open-workspace/core/mention";
+import type { MentionRef } from "@open-workspace/core/mention";
 
 /*
  * A message's text and how it is shown (CHAT-010, CHAT-015). The text is kept as people type it, with the marks of
@@ -23,8 +24,15 @@ export interface Mention {
 }
 
 export const mentionSchema = {
-  type: "object", required: ["ref", "start", "length"], additionalProperties: false,
-  properties: { secretary: { const: true }, ref: mentionRefSchema, start: { type: "integer", minimum: 0 }, length: { type: "integer", minimum: 1 } },
+  type: "object",
+  required: ["ref", "start", "length"],
+  additionalProperties: false,
+  properties: {
+    secretary: { const: true },
+    ref: mentionRefSchema,
+    start: { type: "integer", minimum: 0 },
+    length: { type: "integer", minimum: 1 },
+  },
 } satisfies JsonSchema;
 
 // Single-character keys keep each draft style a set of marks. Only these named colors can be serialized.
@@ -58,7 +66,7 @@ const LINK = /\bhttps?:\/\/[^\s<>"'`]+[^\s<>"'`.,;:!?)\]}]/g;
 
 /** The same Markdown destinations recognized by the link preview. Keep labels on a single line. */
 export function namedLinks(text: string) {
-  return text.matchAll(/\[([^\[\]\n]+)\]\((https?:\/\/[^\s()<>"`]+)\)/gi);
+  return text.matchAll(/\[([^[\]\n]+)\]\((https?:\/\/[^\s()<>"`]+)\)/gi);
 }
 
 /** The marks that wrap a span, and what each makes. */
@@ -74,17 +82,30 @@ function colorTag(mark: ColorMark) {
 
 export const inlineTags = {
   U: { open: "[u]", close: "[/u]" },
-  K: colorTag("K"), R: colorTag("R"), B: colorTag("B"), G: colorTag("G"), Y: colorTag("Y"), S: colorTag("S"),
-  "*": { open: "[b]", close: "[/b]" }, _: { open: "[i]", close: "[/i]" },
-  "~": { open: "[s]", close: "[/s]" }, "`": { open: "[code]", close: "[/code]" },
+  K: colorTag("K"),
+  R: colorTag("R"),
+  B: colorTag("B"),
+  G: colorTag("G"),
+  Y: colorTag("Y"),
+  S: colorTag("S"),
+  "*": { open: "[b]", close: "[/b]" },
+  _: { open: "[i]", close: "[/i]" },
+  "~": { open: "[s]", close: "[/s]" },
+  "`": { open: "[code]", close: "[/code]" },
 } as const;
 export type InlineMark = keyof typeof inlineTags;
 const tags = Object.entries(inlineTags);
 
-export function inlineDelimiters(text: string, start: number, end: number, mark: InlineMark): { open: string; close: string } {
+export function inlineDelimiters(
+  text: string,
+  start: number,
+  end: number,
+  mark: InlineMark,
+): { open: string; close: string } {
   if (mark === "U" || isColorMark(mark)) return inlineTags[mark];
   return openingBoundary(text[start - 1]) && closingBoundary(text[end])
-    ? { open: mark, close: mark } : inlineTags[mark];
+    ? { open: mark, close: mark }
+    : inlineTags[mark];
 }
 
 export function hasInlineTag(text: string, at: number, tag: string) {
@@ -102,7 +123,8 @@ function inline(text: string, offset: number, mentions: Mention[], everyone: boo
   for (const mention of mentions) {
     const start = mention.start - offset;
     const end = start + mention.length;
-    if (start >= 0 && end > start && end <= text.length) pieces.push({ start, end, node: { type: "mention", ref: mention.ref, text: text.slice(start, end) } });
+    if (start >= 0 && end > start && end <= text.length)
+      pieces.push({ start, end, node: { type: "mention", ref: mention.ref, text: text.slice(start, end) } });
   }
   if (everyone) {
     for (let at = text.indexOf(EVERYONE); at >= 0; at = text.indexOf(EVERYONE, at + EVERYONE.length)) {
@@ -112,7 +134,8 @@ function inline(text: string, offset: number, mentions: Mention[], everyone: boo
   for (const match of namedLinks(text)) {
     const [source, label, href] = match;
     const start = match.index;
-    if (URL.canParse(href)) pieces.push({ start, end: start + source.length, node: { type: "link", href, text: label, source } });
+    if (URL.canParse(href))
+      pieces.push({ start, end: start + source.length, node: { type: "link", href, text: label, source } });
   }
   for (const found of text.matchAll(LINK)) {
     const start = found.index!;
@@ -130,10 +153,18 @@ function inline(text: string, offset: number, mentions: Mention[], everyone: boo
 }
 
 /** Applies the marks to plain text: code first, whose content is literal, then the others, which may nest. */
-function marked(text: string, pieces: Map<number, { end: number; node: Inline }>, start: number, end: number): Inline[] {
+function marked(
+  text: string,
+  pieces: Map<number, { end: number; node: Inline }>,
+  start: number,
+  end: number,
+): Inline[] {
   const out: Inline[] = [];
   let plain = "";
-  const flush = () => { if (plain) out.push({ type: "text", text: plain }); plain = ""; };
+  const flush = () => {
+    if (plain) out.push({ type: "text", text: plain });
+    plain = "";
+  };
   for (let at = start; at < end;) {
     const piece = pieces.get(at);
     if (piece) {
@@ -149,14 +180,21 @@ function marked(text: string, pieces: Map<number, { end: number; node: Inline }>
     const char = tag?.[0] ?? text[at];
     const body = at + (tag?.[1].open.length ?? 1);
     // A mark opens at a word's start and closes at a word's end, as in Google Chat: "2*3*4" stays as it is.
-    const opens = (tag || char === "`" || char in marks) && (tag || at === start || openingBoundary(text[at - 1])) && body < end && !/\s/.test(text[body]);
+    const opens =
+      (tag || char === "`" || char in marks) &&
+      (tag || at === start || openingBoundary(text[at - 1])) &&
+      body < end &&
+      !/\s/.test(text[body]);
     if (opens) {
       let close = body;
       for (; close < end; close++) {
         const inside = pieces.get(close);
         if (inside && char !== "`") {
           const last = Math.min(inside.end, end) - 1;
-          if (inside.node.type === "link" && inside.node.source) { close = last; continue; }
+          if (inside.node.type === "link" && inside.node.source) {
+            close = last;
+            continue;
+          }
           // A URL may contain ordinary marks. A closing tag can also end the link.
           const delimiter = tag && inside.node.type === "link" ? text.indexOf(tag[1].close, close) : -1;
           close = delimiter >= 0 && delimiter <= last ? delimiter : last;
@@ -194,7 +232,11 @@ export function blocks(text: string, mentions: Mention[] = [], everyone = false)
   let paragraph: { start: number; lines: string[] } | undefined;
   let list: { ordered: boolean; items: Inline[][] } | undefined;
   const endParagraph = () => {
-    if (paragraph) out.push({ type: "paragraph", children: inline(paragraph.lines.join("\n"), paragraph.start, mentions, everyone) });
+    if (paragraph)
+      out.push({
+        type: "paragraph",
+        children: inline(paragraph.lines.join("\n"), paragraph.start, mentions, everyone),
+      });
     paragraph = undefined;
   };
   const endList = () => {
@@ -211,7 +253,8 @@ export function blocks(text: string, mentions: Mention[] = [], everyone = false)
       let end = index + 1;
       for (; end < lines.length && lines[end].trim() !== "```"; end++) body.push(lines[end]);
       out.push({ type: "code", text: body.join("\n") });
-      for (let skipped = index; skipped <= Math.min(end, lines.length - 1); skipped++) offset += lines[skipped].length + 1;
+      for (let skipped = index; skipped <= Math.min(end, lines.length - 1); skipped++)
+        offset += lines[skipped].length + 1;
       index = end;
       continue;
     }
@@ -219,7 +262,11 @@ export function blocks(text: string, mentions: Mention[] = [], everyone = false)
     if (quote) {
       endParagraph();
       endList();
-      out.push({ type: "paragraph", quote, children: inline(line.slice(quote.length), offset + quote.length, mentions, everyone) });
+      out.push({
+        type: "paragraph",
+        quote,
+        children: inline(line.slice(quote.length), offset + quote.length, mentions, everyone),
+      });
       offset += line.length + 1;
       continue;
     }
@@ -243,13 +290,17 @@ export function blocks(text: string, mentions: Mention[] = [], everyone = false)
 }
 
 function inlineText(nodes: Inline[]): string {
-  return nodes.map((node) => "children" in node ? inlineText(node.children) : node.text).join("");
+  return nodes.map((node) => ("children" in node ? inlineText(node.children) : node.text)).join("");
 }
 
 /** The text without its marks, on one line: for a conversation's last message in a list, or a notification. */
 export function snippet(text: string, length = 140): string {
   const source = tags.some(([, tag]) => text.includes(tag.open)) ? inlineText(inline(text, 0, [], false)) : text;
-  const plain = source.replace(/```/g, "").replace(/(^|\s)[*_~`](\S(?:.*?\S)?)[*_~`](?=\s|$|[.,;:!?])/g, "$1$2").replace(/\s+/g, " ").trim();
+  const plain = source
+    .replace(/```/g, "")
+    .replace(/(^|\s)[*_~`](\S(?:.*?\S)?)[*_~`](?=\s|$|[.,;:!?])/g, "$1$2")
+    .replace(/\s+/g, " ")
+    .trim();
   return plain.length > length ? `${plain.slice(0, length - 1)}…` : plain;
 }
 
@@ -280,8 +331,14 @@ export function mentionsIn(text: string, picked: { ref: MentionRef; name: string
 
 /** Checks that mentions fit the text they are said to be in. */
 export const mentionsFit = (text: string, mentions: Mention[]) =>
-  mentions.every((mention) => Number.isInteger(mention.start) && Number.isInteger(mention.length) && mention.start >= 0 && mention.length > 0
-    && mention.start + mention.length <= text.length);
+  mentions.every(
+    (mention) =>
+      Number.isInteger(mention.start) &&
+      Number.isInteger(mention.length) &&
+      mention.start >= 0 &&
+      mention.length > 0 &&
+      mention.start + mention.length <= text.length,
+  );
 
 function inlineHasLink(nodes: readonly Inline[]): boolean {
   for (const node of nodes) {

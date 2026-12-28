@@ -1,22 +1,24 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { registerPersonSection } from "@open-workspace/client-core/people/actions";
-import { FileVideo, Video } from "@open-workspace/client-core/ui/icons";
-
 import { registerResourceCardBody } from "@open-workspace/client-core/resource-card-slot";
+import { FileVideo, Video } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 import { ScheduleCard } from "./ScheduleCard";
 
 registerResourceCardBody("meeting", ScheduleCard);
 registerPersonSection({
   id: "phone-extension",
   service: "meet",
-  applies: entry => entry.kind === "person" && !entry.guest && (!entry.memberState || entry.memberState === "active"),
-  Fact: lazy(() => import("./PhoneCard").then(module => ({ default: module.ExtensionFact }))),
-  Action: lazy(() => import("./PhoneCard").then(module => ({ default: module.ExtensionAction }))),
+  applies: (entry) => entry.kind === "person" && !entry.guest && (!entry.memberState || entry.memberState === "active"),
+  Fact: lazy(() => import("./PhoneCard").then((module) => ({ default: module.ExtensionFact }))),
+  Action: lazy(() => import("./PhoneCard").then((module) => ({ default: module.ExtensionAction }))),
 });
-registerMessages("meet", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "meet",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Meet: meetings with a link and calls between people, following Google Meet (R2). The page and its calls load when
@@ -36,10 +38,19 @@ export const meet: AppManifest = {
   embeddedPages: { call: lazy(() => import("./CallWindow")) },
   publicPage: { path: "meet-guest", Page: lazy(() => import("./GuestMeeting")) },
   // A meeting's recording saved in Drive, as Google Meet saves one in its organizer's Meet Recordings (R5); the recording module makes it.
-  kinds: [{
-    id: "recording", label: "Recording", plural: "Recordings", title: "Recording", color: "#d93025", icon: FileVideo, creatable: false, frame: "slide",
-    View: lazy(() => import("./RecordingFile")),
-  }],
+  kinds: [
+    {
+      id: "recording",
+      label: "Recording",
+      plural: "Recordings",
+      title: "Recording",
+      color: "#d93025",
+      icon: FileVideo,
+      creatable: false,
+      frame: "slide",
+      View: lazy(() => import("./RecordingFile")),
+    },
+  ],
   title: (route, _files, t) => {
     const part = route.replace(/^\/+/, "").split("/")[1];
     if (!part) return undefined;
@@ -50,11 +61,7 @@ export const meet: AppManifest = {
   resourceLinks: [
     {
       module: "meet",
-      patterns: [
-        "#/meet/call/:meeting",
-        "#/meet/join/:meeting",
-        "#/meet/:meeting",
-      ],
+      patterns: ["#/meet/call/:meeting", "#/meet/join/:meeting", "#/meet/:meeting"],
       types: [["meet", "meeting"].join(".")],
       idParam: "meeting",
     },

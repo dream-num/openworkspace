@@ -1,10 +1,22 @@
-import { BooleanNumber, generateRandomId, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
 import { baseDirection } from "@open-workspace/intl/text";
-import { applyShapeTextAlignment, applyShapeTextStyle, applyTextToShapeText, ShapeFillEnum, ShapeLineTypeEnum, ShapeTypeEnum } from "@univerjs-pro/engine-shape";
 import {
-  createSlideByLayout, PageElementTypeEnum, SlideBackgroundTypeEnum, SlidePageLayoutTypeEnum, type ISlidePageElement,
+  applyShapeTextAlignment,
+  applyShapeTextStyle,
+  applyTextToShapeText,
+  ShapeFillEnum,
+  ShapeLineTypeEnum,
+  ShapeTypeEnum,
+} from "@univerjs-pro/engine-shape";
+import {
+  createSlideByLayout,
+  PageElementTypeEnum,
+  SlideBackgroundTypeEnum,
+  SlidePageLayoutTypeEnum,
 } from "@univerjs-pro/slides";
-import { printedPhoto, type Photograph } from "./starter-photos";
+import type { ISlidePageElement } from "@univerjs-pro/slides";
+import { BooleanNumber, generateRandomId, HorizontalAlign, ImageSourceType, VerticalAlign } from "@univerjs/core";
+import { printedPhoto } from "./starter-photos";
+import type { Photograph } from "./starter-photos";
 
 interface Lettering {
   color?: string;
@@ -31,7 +43,9 @@ export function slideLayout(name: string, background: string, notes: string) {
 
   function shape(left: number, top: number, width: number, height: number, color: string, type = ShapeTypeEnum.Rect) {
     place({
-      type: PageElementTypeEnum.Shape, id: generateRandomId(10), transform: { left, top, width, height },
+      type: PageElementTypeEnum.Shape,
+      id: generateRandomId(10),
+      transform: { left, top, width, height },
       shapeData: { shapeType: type, stroke: noLine, fill: { fillType: ShapeFillEnum.SolidFill, color } },
     });
   }
@@ -46,9 +60,12 @@ export function slideLayout(name: string, background: string, notes: string) {
     // Scale a long label as one line. The SDK measures font sizes in points and slide coordinates in CSS pixels.
     context.font = `${style.italic ? "italic" : "normal"} ${style.bold ? "bold" : "normal"} ${size}pt "${style.face ?? "Arial"}"`;
     const measured = context.measureText(content).width;
-    size = Math.min(size, Math.floor(size * (width - 14) / measured));
+    size = Math.min(size, Math.floor((size * (width - 14)) / measured));
     const font = {
-      fs: size, ff: style.face ?? "Arial", cl: { rgb: color }, bl: style.bold ? BooleanNumber.TRUE : BooleanNumber.FALSE,
+      fs: size,
+      ff: style.face ?? "Arial",
+      cl: { rgb: color },
+      bl: style.bold ? BooleanNumber.TRUE : BooleanNumber.FALSE,
       it: style.italic ? BooleanNumber.TRUE : BooleanNumber.FALSE,
     };
     const shapeText = applyShapeTextStyle(applyTextToShapeText(undefined, content), font);
@@ -58,19 +75,41 @@ export function slideLayout(name: string, background: string, notes: string) {
       doc.body.textRuns = [{ st: 0, ed: content.length, ts: font }];
     }
     const height = Math.ceil(size * 1.62) + 5;
-    const horizontalAlign = style.align ?? (baseDirection(content) === "rtl" ? HorizontalAlign.RIGHT : HorizontalAlign.LEFT);
+    const horizontalAlign =
+      style.align ?? (baseDirection(content) === "rtl" ? HorizontalAlign.RIGHT : HorizontalAlign.LEFT);
     place({
-      id, name: content, type: PageElementTypeEnum.Shape, transform: { left, top, width, height },
-      shapeData: applyShapeTextAlignment({
-        shapeType: ShapeTypeEnum.Rect, fill: { fillType: ShapeFillEnum.NoFill }, stroke: noLine, shapeText,
-      }, { horizontalAlign, verticalAlign: VerticalAlign.MIDDLE }),
+      id,
+      name: content,
+      type: PageElementTypeEnum.Shape,
+      transform: { left, top, width, height },
+      shapeData: applyShapeTextAlignment(
+        {
+          shapeType: ShapeTypeEnum.Rect,
+          fill: { fillType: ShapeFillEnum.NoFill },
+          stroke: noLine,
+          shapeText,
+        },
+        { horizontalAlign, verticalAlign: VerticalAlign.MIDDLE },
+      ),
     });
   }
 
-  async function photo(key: Photograph, left: number, top: number, width: number, height: number, mask?: ShapeTypeEnum) {
+  async function photo(
+    key: Photograph,
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    mask?: ShapeTypeEnum,
+  ) {
     place({
-      id: generateRandomId(10), type: PageElementTypeEnum.Image, name: key, transform: { left, top, width, height },
-      imageSourceType: ImageSourceType.BASE64, source: await printedPhoto(key, width, height), prstGeom: mask,
+      id: generateRandomId(10),
+      type: PageElementTypeEnum.Image,
+      name: key,
+      transform: { left, top, width, height },
+      imageSourceType: ImageSourceType.BASE64,
+      source: await printedPhoto(key, width, height),
+      prstGeom: mask,
     });
   }
 

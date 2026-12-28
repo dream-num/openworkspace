@@ -20,13 +20,25 @@ test("coverTargetFor resolves native Univer files, PDFs, and Office/PDF uploads"
   assert.deepEqual(coverTargetFor({ kind: "sheet" }), { render: "sheet", unit: "sheet" });
   assert.deepEqual(coverTargetFor({ kind: "slide" }), { render: "slide", unit: "slide", whole: true });
   assert.deepEqual(coverTargetFor({ kind: "base" }), { render: "base", unit: "base" });
-  assert.deepEqual(coverTargetFor({ kind: "board" }), { render: "board", unit: "board", whole: true, ownBackground: true });
+  assert.deepEqual(coverTargetFor({ kind: "board" }), {
+    render: "board",
+    unit: "board",
+    whole: true,
+    ownBackground: true,
+  });
   assert.deepEqual(coverTargetFor({ kind: "pdf" }), { render: "pdf", unit: "doc" });
   assert.deepEqual(coverTargetFor({ kind: "upload", name: "Budget.xlsx" }), { render: "sheet", unit: "sheet" });
   assert.deepEqual(coverTargetFor({ kind: "upload", name: "Report.DOCX" }), { render: "doc", unit: "doc" });
-  assert.deepEqual(coverTargetFor({ kind: "upload", name: "Deck.pptx" }), { render: "slide", unit: "slide", whole: true });
+  assert.deepEqual(coverTargetFor({ kind: "upload", name: "Deck.pptx" }), {
+    render: "slide",
+    unit: "slide",
+    whole: true,
+  });
   assert.deepEqual(coverTargetFor({ kind: "upload", name: "Handbook.pdf" }), { render: "pdf", unit: "doc" });
-  assert.deepEqual(coverTargetFor({ kind: "upload", name: "data", mediaType: "application/pdf" }), { render: "pdf", unit: "doc" });
+  assert.deepEqual(coverTargetFor({ kind: "upload", name: "data", mediaType: "application/pdf" }), {
+    render: "pdf",
+    unit: "doc",
+  });
   assert.equal(coverTargetFor({ kind: "upload", name: "photo.png", mediaType: "image/png" }), undefined);
   assert.equal(coverTargetFor({ kind: "folder", name: "Work" }), undefined);
 });

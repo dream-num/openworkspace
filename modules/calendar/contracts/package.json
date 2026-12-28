@@ -11,5 +11,7 @@
     "./coexistence": "./coexistence.ts",
     "./scheduling": "./scheduling.ts"
   },
-  "dependencies": { "@open-workspace/core": "workspace:*" }
+  "dependencies": {
+    "@open-workspace/core": "workspace:*"
+  }
 }

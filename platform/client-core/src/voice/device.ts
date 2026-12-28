@@ -1,4 +1,5 @@
-import { joinTranscript, type VoiceDeviceSession, type VoiceEngine, type VoiceServerMessage } from "@open-workspace/core/voice";
+import { joinTranscript } from "@open-workspace/core/voice";
+import type { VoiceDeviceSession, VoiceEngine, VoiceServerMessage } from "@open-workspace/core/voice";
 
 /*
  * Engines on the device (V4; docs/design/voice-input.md, section 5): the browser's Web Speech API as an adapter of
@@ -15,8 +16,15 @@ import { joinTranscript, type VoiceDeviceSession, type VoiceEngine, type VoiceSe
  */
 
 /** The parts of the Web Speech API used here. TypeScript's DOM library does not declare the recognizer. */
-interface RecognitionResult { readonly isFinal: boolean; readonly length: number; readonly [index: number]: { readonly transcript: string } | undefined }
-interface RecognitionEvent { readonly resultIndex: number; readonly results: { readonly length: number; readonly [index: number]: RecognitionResult } }
+interface RecognitionResult {
+  readonly isFinal: boolean;
+  readonly length: number;
+  readonly [index: number]: { readonly transcript: string } | undefined;
+}
+interface RecognitionEvent {
+  readonly resultIndex: number;
+  readonly results: { readonly length: number; readonly [index: number]: RecognitionResult };
+}
 interface Recognition {
   lang: string;
   continuous: boolean;
@@ -41,11 +49,15 @@ interface RecognitionConstructor {
 }
 
 function constructorOf(): RecognitionConstructor | undefined {
-  const scope = globalThis as { SpeechRecognition?: RecognitionConstructor; webkitSpeechRecognition?: RecognitionConstructor };
+  const scope = globalThis as {
+    SpeechRecognition?: RecognitionConstructor;
+    webkitSpeechRecognition?: RecognitionConstructor;
+  };
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition;
 }
 /** Whether this browser can be told to keep recognition on the device at all. */
-const local = (Recognizer: RecognitionConstructor) => typeof Recognizer.available === "function" && "processLocally" in Recognizer.prototype;
+const local = (Recognizer: RecognitionConstructor) =>
+  typeof Recognizer.available === "function" && "processLocally" in Recognizer.prototype;
 
 export type DeviceRecognizer = Exclude<VoiceEngine, "server">;
 export interface DeviceRecognizers {
@@ -65,7 +77,9 @@ export async function deviceRecognizers(language: string): Promise<DeviceRecogni
   if (!Recognizer) return { recognizers: [] };
   if (!local(Recognizer)) return { recognizers: ["vendor"] };
   // A policy that blocks on-device recognition answers "unavailable"; a browser that throws has none either.
-  const state = await Recognizer.available!({ langs: [language], processLocally: true }).catch((): PackState => "unavailable");
+  const state = await Recognizer.available!({ langs: [language], processLocally: true }).catch(
+    (): PackState => "unavailable",
+  );
   if (state === "available") return { recognizers: ["device", "vendor"] };
   return { recognizers: ["vendor"], ...(state === "downloadable" || state === "downloading" ? { pack: state } : {}) };
 }
@@ -95,7 +109,11 @@ const FINISH_MS = 5_000;
  * name for what went wrong (`not-allowed`, `service-not-allowed`, `language-not-supported`, `audio-capture`,
  * `network`, ...), never anything that was said.
  */
-export function recognizeOnDevice(grant: VoiceDeviceSession, seconds: () => number, handlers: { message(message: VoiceServerMessage): void; failed(error: string): void }): DeviceRecognition {
+export function recognizeOnDevice(
+  grant: VoiceDeviceSession,
+  seconds: () => number,
+  handlers: { message(message: VoiceServerMessage): void; failed(error: string): void },
+): DeviceRecognition {
   const Recognizer = constructorOf();
   let state: "listening" | "stopping" | "over" = "listening";
   let current: Recognition | undefined;
@@ -117,7 +135,12 @@ export function recognizeOnDevice(grant: VoiceDeviceSession, seconds: () => numb
     if (state === "over") return;
     state = "over";
     clearTimeout(finishing);
-    handlers.message({ type: "done", text: joinTranscript(finals, grant.language), seconds: Math.round(seconds() * 10) / 10, ...(limit ? { limit: true } : {}) });
+    handlers.message({
+      type: "done",
+      text: joinTranscript(finals, grant.language),
+      seconds: Math.round(seconds() * 10) / 10,
+      ...(limit ? { limit: true } : {}),
+    });
   }
   function run() {
     if (!Recognizer) return fail("service-not-allowed");
@@ -151,7 +174,9 @@ export function recognizeOnDevice(grant: VoiceDeviceSession, seconds: () => numb
         handlers.message({ type: result.isFinal ? "final" : "partial", segment, text });
       }
     };
-    recognizer.onerror = (event) => { error = event.error; };
+    recognizer.onerror = (event) => {
+      error = event.error;
+    };
     recognizer.onend = () => {
       if (state === "over" || recognizer !== current) return;
       if (state === "stopping") return finish();
@@ -162,7 +187,11 @@ export function recognizeOnDevice(grant: VoiceDeviceSession, seconds: () => numb
       offset += segments;
       run();
     };
-    try { recognizer.start(); } catch { fail("aborted"); }
+    try {
+      recognizer.start();
+    } catch {
+      fail("aborted");
+    }
   }
   run();
 
@@ -172,13 +201,21 @@ export function recognizeOnDevice(grant: VoiceDeviceSession, seconds: () => numb
       state = "stopping";
       limit = reachedLimit;
       finishing = setTimeout(finish, FINISH_MS);
-      try { current?.stop(); } catch { finish(); }
+      try {
+        current?.stop();
+      } catch {
+        finish();
+      }
     },
     cancel() {
       if (state === "over") return;
       state = "over";
       clearTimeout(finishing);
-      try { current?.abort(); } catch { /* It was not running. */ }
+      try {
+        current?.abort();
+      } catch {
+        /* It was not running. */
+      }
     },
   };
 }

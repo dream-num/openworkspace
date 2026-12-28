@@ -93,9 +93,23 @@ function Grid3D({ vertical = false }: { vertical?: boolean }) {
 
 /** Isometric 3D prism with lit top face and shaded right side face. */
 function Prism3D({
-  x, y, w, h, color, dx = 3.5, dy = 2.6, top = true,
+  x,
+  y,
+  w,
+  h,
+  color,
+  dx = 3.5,
+  dy = 2.6,
+  top = true,
 }: {
-  x: number; y: number; w: number; h: number; color: string; dx?: number; dy?: number; top?: boolean;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: string;
+  dx?: number;
+  dy?: number;
+  top?: boolean;
 }) {
   return (
     <g>
@@ -103,7 +117,11 @@ function Prism3D({
       {top && (
         <>
           <polygon points={`${x},${y} ${x + dx},${y - dy} ${x + w + dx},${y - dy} ${x + w},${y}`} fill={color} />
-          <polygon points={`${x},${y} ${x + dx},${y - dy} ${x + w + dx},${y - dy} ${x + w},${y}`} fill="white" fillOpacity={0.3} />
+          <polygon
+            points={`${x},${y} ${x + dx},${y - dy} ${x + w + dx},${y - dy} ${x + w},${y}`}
+            fill="white"
+            fillOpacity={0.3}
+          />
         </>
       )}
       <polygon
@@ -121,16 +139,30 @@ function Prism3D({
 
 /** Stacked isometric 3D vertical column. */
 function StackedPrismColumn({
-  x, w, bottomY, segments, dx = 3.5, dy = 2.6,
+  x,
+  w,
+  bottomY,
+  segments,
+  dx = 3.5,
+  dy = 2.6,
 }: {
-  x: number; w: number; bottomY: number; segments: readonly { h: number; color: string }[]; dx?: number; dy?: number;
+  x: number;
+  w: number;
+  bottomY: number;
+  segments: readonly { h: number; color: string }[];
+  dx?: number;
+  dy?: number;
 }) {
+  const offsets: number[] = [];
   let cursor = bottomY;
+  for (const seg of segments) {
+    cursor -= seg.h;
+    offsets.push(cursor);
+  }
   return (
     <g>
       {segments.map((seg, i) => {
-        const y = cursor - seg.h;
-        cursor = y;
+        const y = offsets[i];
         return (
           <Prism3D
             key={i}
@@ -151,22 +183,43 @@ function StackedPrismColumn({
 
 /** Stacked isometric 3D horizontal bar. */
 function StackedPrismBar({
-  startX, y, h, segments, dx = 3, dy = 2.2,
+  startX,
+  y,
+  h,
+  segments,
+  dx = 3,
+  dy = 2.2,
 }: {
-  startX: number; y: number; h: number; segments: readonly { w: number; color: string }[]; dx?: number; dy?: number;
+  startX: number;
+  y: number;
+  h: number;
+  segments: readonly { w: number; color: string }[];
+  dx?: number;
+  dy?: number;
 }) {
+  const offsets: number[] = [];
   let cursor = startX;
+  for (const seg of segments) {
+    offsets.push(cursor);
+    cursor += seg.w;
+  }
   return (
     <g>
       {segments.map((seg, i) => {
-        const x = cursor;
-        cursor += seg.w;
+        const x = offsets[i];
         const isLast = i === segments.length - 1;
         return (
           <g key={i}>
             <rect x={x} y={y} width={seg.w} height={h} fill={seg.color} />
-            <polygon points={`${x},${y} ${x + dx},${y - dy} ${x + seg.w + dx},${y - dy} ${x + seg.w},${y}`} fill={seg.color} />
-            <polygon points={`${x},${y} ${x + dx},${y - dy} ${x + seg.w + dx},${y - dy} ${x + seg.w},${y}`} fill="white" fillOpacity={0.28} />
+            <polygon
+              points={`${x},${y} ${x + dx},${y - dy} ${x + seg.w + dx},${y - dy} ${x + seg.w},${y}`}
+              fill={seg.color}
+            />
+            <polygon
+              points={`${x},${y} ${x + dx},${y - dy} ${x + seg.w + dx},${y - dy} ${x + seg.w},${y}`}
+              fill="white"
+              fillOpacity={0.28}
+            />
             {isLast && (
               <>
                 <polygon
@@ -226,7 +279,15 @@ function ellipseSlice(cx: number, cy: number, rx: number, ry: number, startDeg: 
   return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${rx} ${ry} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
 }
 
-function ellipseWall(cx: number, cy: number, rx: number, ry: number, depth: number, startDeg: number, endDeg: number): string {
+function ellipseWall(
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  depth: number,
+  startDeg: number,
+  endDeg: number,
+): string {
   const [x1, y1] = ellipsePoint(cx, cy, rx, ry, startDeg);
   const [x2, y2] = ellipsePoint(cx, cy, rx, ry, endDeg);
   const large = endDeg - startDeg > 180 ? 1 : 0;
@@ -332,10 +393,46 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       return (
         <>
           <Grid3D />
-          <StackedPrismColumn x={15} w={8.5} bottomY={44} segments={[{ h: 9, color: c0 }, { h: 7, color: c1 }, { h: 6, color: c2 }]} />
-          <StackedPrismColumn x={29} w={8.5} bottomY={44} segments={[{ h: 12, color: c0 }, { h: 10, color: c1 }, { h: 8, color: c2 }]} />
-          <StackedPrismColumn x={43} w={8.5} bottomY={44} segments={[{ h: 7, color: c0 }, { h: 6, color: c1 }, { h: 5, color: c2 }]} />
-          <StackedPrismColumn x={57} w={8.5} bottomY={44} segments={[{ h: 11, color: c0 }, { h: 8, color: c1 }, { h: 7, color: c2 }]} />
+          <StackedPrismColumn
+            x={15}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 9, color: c0 },
+              { h: 7, color: c1 },
+              { h: 6, color: c2 },
+            ]}
+          />
+          <StackedPrismColumn
+            x={29}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 12, color: c0 },
+              { h: 10, color: c1 },
+              { h: 8, color: c2 },
+            ]}
+          />
+          <StackedPrismColumn
+            x={43}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 7, color: c0 },
+              { h: 6, color: c1 },
+              { h: 5, color: c2 },
+            ]}
+          />
+          <StackedPrismColumn
+            x={57}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 11, color: c0 },
+              { h: 8, color: c1 },
+              { h: 7, color: c2 },
+            ]}
+          />
         </>
       );
 
@@ -343,10 +440,46 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       return (
         <>
           <Grid3D />
-          <StackedPrismColumn x={15} w={8.5} bottomY={44} segments={[{ h: 13, color: c0 }, { h: 10, color: c1 }, { h: 8, color: c2 }]} />
-          <StackedPrismColumn x={29} w={8.5} bottomY={44} segments={[{ h: 8, color: c0 }, { h: 13, color: c1 }, { h: 10, color: c2 }]} />
-          <StackedPrismColumn x={43} w={8.5} bottomY={44} segments={[{ h: 15, color: c0 }, { h: 8, color: c1 }, { h: 8, color: c2 }]} />
-          <StackedPrismColumn x={57} w={8.5} bottomY={44} segments={[{ h: 10, color: c0 }, { h: 9, color: c1 }, { h: 12, color: c2 }]} />
+          <StackedPrismColumn
+            x={15}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 13, color: c0 },
+              { h: 10, color: c1 },
+              { h: 8, color: c2 },
+            ]}
+          />
+          <StackedPrismColumn
+            x={29}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 8, color: c0 },
+              { h: 13, color: c1 },
+              { h: 10, color: c2 },
+            ]}
+          />
+          <StackedPrismColumn
+            x={43}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 15, color: c0 },
+              { h: 8, color: c1 },
+              { h: 8, color: c2 },
+            ]}
+          />
+          <StackedPrismColumn
+            x={57}
+            w={8.5}
+            bottomY={44}
+            segments={[
+              { h: 10, color: c0 },
+              { h: 9, color: c1 },
+              { h: 12, color: c2 },
+            ]}
+          />
         </>
       );
 
@@ -420,10 +553,46 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       return (
         <>
           <Grid3D vertical />
-          <StackedPrismBar startX={12} y={12} h={5.5} segments={[{ w: 16, color: c0 }, { w: 12, color: c1 }, { w: 10, color: c2 }]} />
-          <StackedPrismBar startX={12} y={20.5} h={5.5} segments={[{ w: 22, color: c0 }, { w: 16, color: c1 }, { w: 13, color: c2 }]} />
-          <StackedPrismBar startX={12} y={29} h={5.5} segments={[{ w: 12, color: c0 }, { w: 11, color: c1 }, { w: 8, color: c2 }]} />
-          <StackedPrismBar startX={12} y={37.5} h={5.5} segments={[{ w: 18, color: c0 }, { w: 14, color: c1 }, { w: 11, color: c2 }]} />
+          <StackedPrismBar
+            startX={12}
+            y={12}
+            h={5.5}
+            segments={[
+              { w: 16, color: c0 },
+              { w: 12, color: c1 },
+              { w: 10, color: c2 },
+            ]}
+          />
+          <StackedPrismBar
+            startX={12}
+            y={20.5}
+            h={5.5}
+            segments={[
+              { w: 22, color: c0 },
+              { w: 16, color: c1 },
+              { w: 13, color: c2 },
+            ]}
+          />
+          <StackedPrismBar
+            startX={12}
+            y={29}
+            h={5.5}
+            segments={[
+              { w: 12, color: c0 },
+              { w: 11, color: c1 },
+              { w: 8, color: c2 },
+            ]}
+          />
+          <StackedPrismBar
+            startX={12}
+            y={37.5}
+            h={5.5}
+            segments={[
+              { w: 18, color: c0 },
+              { w: 14, color: c1 },
+              { w: 11, color: c2 },
+            ]}
+          />
         </>
       );
 
@@ -431,18 +600,72 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       return (
         <>
           <Grid3D vertical />
-          <StackedPrismBar startX={12} y={12} h={5.5} segments={[{ w: 22, color: c0 }, { w: 18, color: c1 }, { w: 15, color: c2 }]} />
-          <StackedPrismBar startX={12} y={20.5} h={5.5} segments={[{ w: 15, color: c0 }, { w: 23, color: c1 }, { w: 17, color: c2 }]} />
-          <StackedPrismBar startX={12} y={29} h={5.5} segments={[{ w: 27, color: c0 }, { w: 14, color: c1 }, { w: 14, color: c2 }]} />
-          <StackedPrismBar startX={12} y={37.5} h={5.5} segments={[{ w: 18, color: c0 }, { w: 17, color: c1 }, { w: 20, color: c2 }]} />
+          <StackedPrismBar
+            startX={12}
+            y={12}
+            h={5.5}
+            segments={[
+              { w: 22, color: c0 },
+              { w: 18, color: c1 },
+              { w: 15, color: c2 },
+            ]}
+          />
+          <StackedPrismBar
+            startX={12}
+            y={20.5}
+            h={5.5}
+            segments={[
+              { w: 15, color: c0 },
+              { w: 23, color: c1 },
+              { w: 17, color: c2 },
+            ]}
+          />
+          <StackedPrismBar
+            startX={12}
+            y={29}
+            h={5.5}
+            segments={[
+              { w: 27, color: c0 },
+              { w: 14, color: c1 },
+              { w: 14, color: c2 },
+            ]}
+          />
+          <StackedPrismBar
+            startX={12}
+            y={37.5}
+            h={5.5}
+            segments={[
+              { w: 18, color: c0 },
+              { w: 17, color: c1 },
+              { w: 20, color: c2 },
+            ]}
+          />
         </>
       );
 
     // --- Line (4) ---
     case "line": {
-      const s0: [number, number][] = [[13, 36], [27, 22], [41, 28], [55, 14], [69, 19]];
-      const s1: [number, number][] = [[13, 25], [27, 33], [41, 18], [55, 26], [69, 12]];
-      const s2: [number, number][] = [[13, 40], [27, 37], [41, 32], [55, 35], [69, 28]];
+      const s0: [number, number][] = [
+        [13, 36],
+        [27, 22],
+        [41, 28],
+        [55, 14],
+        [69, 19],
+      ];
+      const s1: [number, number][] = [
+        [13, 25],
+        [27, 33],
+        [41, 18],
+        [55, 26],
+        [69, 12],
+      ];
+      const s2: [number, number][] = [
+        [13, 40],
+        [27, 37],
+        [41, 32],
+        [55, 35],
+        [69, 28],
+      ];
       return (
         <>
           <Grid2D />
@@ -470,9 +693,27 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
     }
 
     case "lineStacked": {
-      const s0: [number, number][] = [[13, 40], [27, 36], [41, 38], [55, 34], [69, 36]];
-      const s1: [number, number][] = [[13, 31], [27, 25], [41, 28], [55, 23], [69, 25]];
-      const s2: [number, number][] = [[13, 21], [27, 13], [41, 17], [55, 11], [69, 14]];
+      const s0: [number, number][] = [
+        [13, 40],
+        [27, 36],
+        [41, 38],
+        [55, 34],
+        [69, 36],
+      ];
+      const s1: [number, number][] = [
+        [13, 31],
+        [27, 25],
+        [41, 28],
+        [55, 23],
+        [69, 25],
+      ];
+      const s2: [number, number][] = [
+        [13, 21],
+        [27, 13],
+        [41, 17],
+        [55, 11],
+        [69, 14],
+      ];
       return (
         <>
           <Grid2D />
@@ -500,9 +741,27 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
     }
 
     case "linePercentStacked": {
-      const s0: [number, number][] = [[13, 34], [27, 30], [41, 35], [55, 29], [69, 32]];
-      const s1: [number, number][] = [[13, 22], [27, 18], [41, 24], [55, 19], [69, 21]];
-      const s2: [number, number][] = [[13, 11], [27, 11], [41, 11], [55, 11], [69, 11]];
+      const s0: [number, number][] = [
+        [13, 34],
+        [27, 30],
+        [41, 35],
+        [55, 29],
+        [69, 32],
+      ];
+      const s1: [number, number][] = [
+        [13, 22],
+        [27, 18],
+        [41, 24],
+        [55, 19],
+        [69, 21],
+      ];
+      const s2: [number, number][] = [
+        [13, 11],
+        [27, 11],
+        [41, 11],
+        [55, 11],
+        [69, 11],
+      ];
       return (
         <>
           <Grid2D />
@@ -534,7 +793,10 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
         const dx = 4.5;
         const dy = -3.2;
         const upper = pts.map(([x, y]) => `${x + dx},${y + dy}`).join(" ");
-        const lower = [...pts].reverse().map(([x, y]) => `${x},${y}`).join(" ");
+        const lower = [...pts]
+          .reverse()
+          .map(([x, y]) => `${x},${y}`)
+          .join(" ");
         return (
           <g>
             <polygon points={`${upper} ${lower}`} fill={color} fillOpacity={0.88} />
@@ -545,21 +807,40 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
               strokeWidth={1}
               points={pts.map(([x, y]) => `${x + dx},${y + dy}`).join(" ")}
             />
-            <polyline
-              fill="none"
-              stroke={color}
-              strokeWidth={1.4}
-              points={pts.map((p) => p.join(",")).join(" ")}
-            />
+            <polyline fill="none" stroke={color} strokeWidth={1.4} points={pts.map((p) => p.join(",")).join(" ")} />
           </g>
         );
       };
       return (
         <>
           <Grid3D />
-          {ribbon([[16, 22], [32, 15], [48, 19], [64, 12]], c2)}
-          {ribbon([[14, 31], [30, 24], [46, 28], [62, 20]], c1)}
-          {ribbon([[12, 40], [28, 33], [44, 37], [60, 29]], c0)}
+          {ribbon(
+            [
+              [16, 22],
+              [32, 15],
+              [48, 19],
+              [64, 12],
+            ],
+            c2,
+          )}
+          {ribbon(
+            [
+              [14, 31],
+              [30, 24],
+              [46, 28],
+              [62, 20],
+            ],
+            c1,
+          )}
+          {ribbon(
+            [
+              [12, 40],
+              [28, 33],
+              [44, 37],
+              [60, 29],
+            ],
+            c0,
+          )}
         </>
       );
     }
@@ -581,8 +862,16 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
         <>
           <Grid2D />
           <path d="M12,45 L12,36 L27,33 L42,35 L57,31 L70,34 L70,45 Z" fill={c0} fillOpacity={0.85} />
-          <path d="M12,36 L27,33 L42,35 L57,31 L70,34 L70,24 L57,20 L42,25 L27,21 L12,26 Z" fill={c1} fillOpacity={0.85} />
-          <path d="M12,26 L27,21 L42,25 L57,20 L70,24 L70,14 L57,11 L42,16 L27,12 L12,18 Z" fill={c2} fillOpacity={0.85} />
+          <path
+            d="M12,36 L27,33 L42,35 L57,31 L70,34 L70,24 L57,20 L42,25 L27,21 L12,26 Z"
+            fill={c1}
+            fillOpacity={0.85}
+          />
+          <path
+            d="M12,26 L27,21 L42,25 L57,20 L70,24 L70,14 L57,11 L42,16 L27,12 L12,18 Z"
+            fill={c2}
+            fillOpacity={0.85}
+          />
         </>
       );
 
@@ -591,7 +880,11 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
         <>
           <Grid2D />
           <path d="M12,45 L12,33 L27,30 L42,35 L57,28 L70,31 L70,45 Z" fill={c0} fillOpacity={0.88} />
-          <path d="M12,33 L27,30 L42,35 L57,28 L70,31 L70,19 L57,17 L42,22 L27,18 L12,21 Z" fill={c1} fillOpacity={0.88} />
+          <path
+            d="M12,33 L27,30 L42,35 L57,28 L70,31 L70,19 L57,17 L42,22 L27,18 L12,21 Z"
+            fill={c1}
+            fillOpacity={0.88}
+          />
           <path d="M12,21 L27,18 L42,22 L57,17 L70,19 L70,10 L12,10 Z" fill={c2} fillOpacity={0.88} />
         </>
       );
@@ -600,9 +893,27 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       return (
         <>
           <Grid3D />
-          <path d="M17,41 L17,22 L33,14 L49,20 L67,12 L67,41 Z" fill={c2} fillOpacity={0.55} stroke={c2} strokeWidth={1.2} />
-          <path d="M14,43 L14,28 L30,22 L46,16 L64,22 L64,43 Z" fill={c1} fillOpacity={0.68} stroke={c1} strokeWidth={1.2} />
-          <path d="M11,45 L11,35 L27,27 L43,31 L61,23 L61,45 Z" fill={c0} fillOpacity={0.82} stroke={c0} strokeWidth={1.2} />
+          <path
+            d="M17,41 L17,22 L33,14 L49,20 L67,12 L67,41 Z"
+            fill={c2}
+            fillOpacity={0.55}
+            stroke={c2}
+            strokeWidth={1.2}
+          />
+          <path
+            d="M14,43 L14,28 L30,22 L46,16 L64,22 L64,43 Z"
+            fill={c1}
+            fillOpacity={0.68}
+            stroke={c1}
+            strokeWidth={1.2}
+          />
+          <path
+            d="M11,45 L11,35 L27,27 L43,31 L61,23 L61,45 Z"
+            fill={c0}
+            fillOpacity={0.82}
+            stroke={c0}
+            strokeWidth={1.2}
+          />
         </>
       );
 
@@ -732,13 +1043,32 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
         <>
           <Grid2D />
           <g>
-            {[[18, 37], [25, 31], [34, 29], [44, 22], [53, 19], [64, 13]].map(([x, y], i) => (
+            {[
+              [18, 37],
+              [25, 31],
+              [34, 29],
+              [44, 22],
+              [53, 19],
+              [64, 13],
+            ].map(([x, y], i) => (
               <circle key={`a-${i}`} cx={x} cy={y} r={2.4} fill={c0} />
             ))}
-            {[[20, 28], [30, 35], [40, 25], [49, 30], [58, 22], [67, 17]].map(([x, y], i) => (
+            {[
+              [20, 28],
+              [30, 35],
+              [40, 25],
+              [49, 30],
+              [58, 22],
+              [67, 17],
+            ].map(([x, y], i) => (
               <circle key={`b-${i}`} cx={x} cy={y} r={2.4} fill={c1} />
             ))}
-            {[[23, 20], [36, 17], [47, 14], [61, 29]].map(([x, y], i) => (
+            {[
+              [23, 20],
+              [36, 17],
+              [47, 14],
+              [61, 29],
+            ].map(([x, y], i) => (
               <circle key={`c-${i}`} cx={x} cy={y} r={2.4} fill={c2} />
             ))}
           </g>
@@ -765,7 +1095,13 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       const cy = 28;
       const angles = [0, 72, 144, 216, 288];
       const poly = (radii: number[]) =>
-        radii.map((r, i) => polar(cx, cy, r, angles[i]).map((v) => v.toFixed(1)).join(",")).join(" ");
+        radii
+          .map((r, i) =>
+            polar(cx, cy, r, angles[i])
+              .map((v) => v.toFixed(1))
+              .join(","),
+          )
+          .join(" ");
       return (
         <g>
           {[7, 13, 19].map((r) => (
@@ -782,7 +1118,12 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
     }
 
     case "combination": {
-      const linePts: [number, number][] = [[19, 32], [33, 21], [47, 25], [61, 12]];
+      const linePts: [number, number][] = [
+        [19, 32],
+        [33, 21],
+        [47, 25],
+        [61, 12],
+      ];
       return (
         <>
           <Grid2D />
@@ -835,7 +1176,13 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
       );
 
     case "pareto": {
-      const curve: [number, number][] = [[17, 26], [28, 17], [39, 13], [50, 11], [61, 10]];
+      const curve: [number, number][] = [
+        [17, 26],
+        [28, 17],
+        [39, 13],
+        [50, 11],
+        [61, 10],
+      ];
       return (
         <>
           <Grid2D />
@@ -1074,14 +1421,51 @@ function renderArtwork(labelId: string, colors: readonly string[]): ReactNode {
 
 /** Every chart `labelId` in `@univerjs-pro/chart-ui`'s `CHART_TYPE_CATALOG` that has a dedicated miniature artwork. */
 export const SUPPORTED_CHART_THUMBNAILS: ReadonlySet<string> = new Set([
-  "column", "columnStacked", "columnPercentStacked", "column3D", "columnStacked3D", "columnPercentStacked3D",
-  "bar", "barStacked", "barPercentStacked", "bar3D", "barStacked3D", "barPercentStacked3D",
-  "line", "lineStacked", "linePercentStacked", "line3D",
-  "area", "areaStacked", "areaPercentStacked", "area3D", "areaStacked3D", "areaPercentStacked3D",
-  "pie", "donut", "pieOfPie", "barOfPie", "pie3D",
-  "scatter", "bubble", "radar", "combination",
-  "funnel", "waterfall", "pareto", "histogram", "boxplot", "candlestick",
-  "heatmap", "treemap", "sunburst", "sankey", "relation", "chord", "gauge", "wordCloud",
+  "column",
+  "columnStacked",
+  "columnPercentStacked",
+  "column3D",
+  "columnStacked3D",
+  "columnPercentStacked3D",
+  "bar",
+  "barStacked",
+  "barPercentStacked",
+  "bar3D",
+  "barStacked3D",
+  "barPercentStacked3D",
+  "line",
+  "lineStacked",
+  "linePercentStacked",
+  "line3D",
+  "area",
+  "areaStacked",
+  "areaPercentStacked",
+  "area3D",
+  "areaStacked3D",
+  "areaPercentStacked3D",
+  "pie",
+  "donut",
+  "pieOfPie",
+  "barOfPie",
+  "pie3D",
+  "scatter",
+  "bubble",
+  "radar",
+  "combination",
+  "funnel",
+  "waterfall",
+  "pareto",
+  "histogram",
+  "boxplot",
+  "candlestick",
+  "heatmap",
+  "treemap",
+  "sunburst",
+  "sankey",
+  "relation",
+  "chord",
+  "gauge",
+  "wordCloud",
 ]);
 
 export function hasChartThumbnail(labelId: string): boolean {

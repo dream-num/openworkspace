@@ -12,14 +12,19 @@ export default {
   "copilot.starter.unset": "Nie ustawiono",
   "copilot.starter.more": "Liczba pozostałych wpisów w sprawdzonych źródłach wynosi {count}.",
   "copilot.starter.empty": "Brak pasujących pozycji w sprawdzonych wpisach.",
-  "copilot.starter.noSettings": "Nie udało się sprawdzić ustawień tej strony. Wybierz ustawienie, aby zobaczyć szczegóły.",
+  "copilot.starter.noSettings":
+    "Nie udało się sprawdzić ustawień tej strony. Wybierz ustawienie, aby zobaczyć szczegóły.",
   "copilot.starter.unavailable": "Nie udało się sprawdzić źródeł {sources}.",
   "copilot.adminReview.ownership": "Domeny · Zweryfikuj własność przez DNS. Nie dodaje to zaufanego partnera.",
-  "copilot.adminReview.shortcut": "Ukrycie skrótu zmienia tylko Twój widok. Wyłączenie usługi dotyczy wszystkich. O który ekran główny lub pasek boczny chodzi? Nic nie zmieniono.",
-  "copilot.adminReview.urgency": "Grupa odbiorców określa adresatów. Pilne powiadomienie może wybudzić telefon, ale nie potwierdza odbioru. Nic nie wysłano.",
-  "copilot.adminReview.indexHelp": "Otwórz plik źródłowy na swoim koncie. Jeśli nie masz dostępu, zapytaj właściciela. Jeśli plik się otwiera, sprawdź indeksowanie i aktualność źródła. Nie uruchomiono przebudowy.",
+  "copilot.adminReview.shortcut":
+    "Ukrycie skrótu zmienia tylko Twój widok. Wyłączenie usługi dotyczy wszystkich. O który ekran główny lub pasek boczny chodzi? Nic nie zmieniono.",
+  "copilot.adminReview.urgency":
+    "Grupa odbiorców określa adresatów. Pilne powiadomienie może wybudzić telefon, ale nie potwierdza odbioru. Nic nie wysłano.",
+  "copilot.adminReview.indexHelp":
+    "Otwórz plik źródłowy na swoim koncie. Jeśli nie masz dostępu, zapytaj właściciela. Jeśli plik się otwiera, sprawdź indeksowanie i aktualność źródła. Nie uruchomiono przebudowy.",
   "copilot.adminReview.myNotifications": "Moje ustawienia powiadomień",
-  "copilot.adminReview.signIn": "Zaloguj się samodzielnie do poczty w oficjalnej aplikacji lub witrynie. Nie podawaj na czacie hasła ani kodów weryfikacyjnych.",
+  "copilot.adminReview.signIn":
+    "Zaloguj się samodzielnie do poczty w oficjalnej aplikacji lub witrynie. Nie podawaj na czacie hasła ani kodów weryfikacyjnych.",
   "copilot.adminReview.ask": "Poproś administratora",
   "copilot.adminReview.preview": "Jeden administrator otrzyma tylko to podsumowanie bez czatu i plików. {summary}",
   "copilot.adminReview.unverified": "Nie potwierdzono wyniku. Sprawdź w konsoli.",
@@ -36,7 +41,8 @@ export default {
   "copilot.adminReview.notice": "Sprawdź odbiorców, kanały i pilność. Wysyłka nieodwracalna. Nic nie wysłano.",
   "copilot.adminReview.service": "Dotyczy całej organizacji. Sprawdź zależności i zadania. Bez zmian.",
   "copilot.adminReview.suite": "Sprawdź zależności i wymagane modele. Bez zmian.",
-  "copilot.adminReview.domains": "Sprawdź domenę przed ograniczeniem plików, zaproszeń i wiadomości. Liczba osób nieznana. Bez zmian.",
+  "copilot.adminReview.domains":
+    "Sprawdź domenę przed ograniczeniem plików, zaproszeń i wiadomości. Liczba osób nieznana. Bez zmian.",
   "copilot.adminReview.transport": "Wymuszenie HTTPS może odciąć dostęp. Sprawdź połączenie. Bez zmian.",
   "copilot.adminReview.account": "Sprawdź zasady logowania i synchronizacji. Bez zmian.",
   "copilot.adminReview.attention": "Wybierz aplikację i typ. P0 to pilny alert. Bez zmian.",
@@ -44,36 +50,55 @@ export default {
   "copilot.adminReview.scim": "Zarządzanie SCIM blokuje ręczne zmiany. Sprawdź aprowizację.",
   "copilot.adminReview.certificate": "Przed wymuszeniem HTTPS sprawdź certyfikat i adres.",
   "copilot.source.scheduled": "Poczekaj na potwierdzenie wyniku. „{plan}” to tylko harmonogram.\n{rule}",
-  "copilot.source.taskDone": "Zadanie „{title}” oznaczono jako ukończone. Warunek dotyczący tego zadania został spełniony.",
+  "copilot.source.taskDone":
+    "Zadanie „{title}” oznaczono jako ukończone. Warunek dotyczący tego zadania został spełniony.",
   "copilot.source.approved": "Zatwierdzono „{title}”. Warunek zatwierdzenia został spełniony.",
-  "copilot.source.separate": "Wpisy dotyczą różnych podmiotów. Sprawdź każdy osobno, zanim zastosujesz warunek do innego podmiotu.",
+  "copilot.source.separate":
+    "Wpisy dotyczą różnych podmiotów. Sprawdź każdy osobno, zanim zastosujesz warunek do innego podmiotu.",
   "copilot.source.scope": "Zanim przejdziesz dalej, sprawdź wymagania i bieżący wpis w ramach tego samego projektu.",
-  "copilot.source.alternative": "Nie udało się potwierdzić spełnienia żadnego z alternatywnych warunków. Ustal, który warunek został spełniony.",
-  "copilot.source.requestedPeriod": "Okresy się różnią. Przed ustaleniem rankingu zbierz porównywalne dane rzeczywiste za okres {period}. Nie zastąpią ich sumy ani średnie z innych okresów.",
-  "copilot.source.taskOpen": "Zadanie „{title}” jest nadal otwarte. Zanim przejdziesz dalej, sprawdź wynik pracy i oznacz zadanie jako ukończone.",
-  "copilot.source.approvalOpen": "Brak zapisu zatwierdzenia „{title}”. Zanim przejdziesz dalej, sprawdź wniosek i wynik jego rozpatrzenia.",
-  "copilot.source.ambiguous": "Kilka wpisów ma tę samą nazwę. Zanim przejdziesz dalej, potwierdź, który ma zastosowanie.",
+  "copilot.source.alternative":
+    "Nie udało się potwierdzić spełnienia żadnego z alternatywnych warunków. Ustal, który warunek został spełniony.",
+  "copilot.source.requestedPeriod":
+    "Okresy się różnią. Przed ustaleniem rankingu zbierz porównywalne dane rzeczywiste za okres {period}. Nie zastąpią ich sumy ani średnie z innych okresów.",
+  "copilot.source.taskOpen":
+    "Zadanie „{title}” jest nadal otwarte. Zanim przejdziesz dalej, sprawdź wynik pracy i oznacz zadanie jako ukończone.",
+  "copilot.source.approvalOpen":
+    "Brak zapisu zatwierdzenia „{title}”. Zanim przejdziesz dalej, sprawdź wniosek i wynik jego rozpatrzenia.",
+  "copilot.source.ambiguous":
+    "Kilka wpisów ma tę samą nazwę. Zanim przejdziesz dalej, potwierdź, który ma zastosowanie.",
   "copilot.source.verify": "Dostępne dowody nie potwierdzają „{condition}”. Najpierw sprawdź ten warunek wstępny.",
   "copilot.source.revision": "Wersja nr {revision}",
-  "copilot.source.period": "Wybrane źródła nie potwierdzają wartości dla „{subject}” za okres {period}. Ustal rzeczywistą wartość. Nie zastąpią jej sumy ani średnie z innych okresów.",
+  "copilot.source.period":
+    "Wybrane źródła nie potwierdzają wartości dla „{subject}” za okres {period}. Ustal rzeczywistą wartość. Nie zastąpią jej sumy ani średnie z innych okresów.",
   "copilot.source.periods": "Dane dotyczą różnych okresów. Do porównania potrzebne są dane z tego samego okresu.",
   "copilot.source.gap": "Brakuje podstaw do podjęcia decyzji.",
   "copilot.source.units": "Jednostki są różne. Nie udało się zweryfikować wspólnej podstawy przeliczenia.",
-  "copilot.source.watch": "W źródle dotyczącym „{alias}” pojawia się status „{state}”, który Twoja organizacja oznaczyła do weryfikacji. Przed kontynuowaniem sprawdź bieżący status.",
-  "copilot.source.pending": "Zapisy nie potwierdzają jeszcze spełnienia wszystkich wymagań. Przed kontynuowaniem sprawdź pozostałe warunki.",
+  "copilot.source.watch":
+    "W źródle dotyczącym „{alias}” pojawia się status „{state}”, który Twoja organizacja oznaczyła do weryfikacji. Przed kontynuowaniem sprawdź bieżący status.",
+  "copilot.source.pending":
+    "Zapisy nie potwierdzają jeszcze spełnienia wszystkich wymagań. Przed kontynuowaniem sprawdź pozostałe warunki.",
   "copilot.source.year": "W dacie brakuje roku. Ustal go przed porównaniem dat.",
-  "copilot.source.outside": "Data {estimate} przypada po zakończeniu okresu w dniu {end}. Liczba dni różnicy wynosi {days}. Zanim wyciągniesz wnioski, sprawdź bieżące ustalenia.",
-  "copilot.source.window": "Przewidywana data {estimate} przypada po zakończeniu uzgodnionego okresu w dniu {end}. Liczba dni różnicy wynosi {days}. Wynik nadal jest niepewny. Zanim oprzesz się na zmianach, uzyskaj ich potwierdzenie.",
+  "copilot.source.outside":
+    "Data {estimate} przypada po zakończeniu okresu w dniu {end}. Liczba dni różnicy wynosi {days}. Zanim wyciągniesz wnioski, sprawdź bieżące ustalenia.",
+  "copilot.source.window":
+    "Przewidywana data {estimate} przypada po zakończeniu uzgodnionego okresu w dniu {end}. Liczba dni różnicy wynosi {days}. Wynik nadal jest niepewny. Zanim oprzesz się na zmianach, uzyskaj ich potwierdzenie.",
   "copilot.source.forecast": "Wynik nadal jest niepewny. Szacunek wymaga potwierdzenia.",
   "copilot.source.delta": " Przewidywana różnica wynosi {delta}.",
-  "copilot.source.unverified": "Nie udało mi się potwierdzić odpowiedzi na podstawie wybranych źródeł. Zobacz poniższe fragmenty.",
-  "copilot.output.editNotSaved": "Nie udało mi się sprawdzić, czy zmiana została zapisana. Sprawdź zaznaczony fragment i spróbuj ponownie.",
-  "copilot.output.reviewDraft": "Zmiana została zapisana w wersji roboczej. Oryginał pozostał bez zmian. Przed podjęciem decyzji porównaj wersje w sekcji „Oczekujące zmiany”.",
-  "copilot.output.memoryNotSaved": "To nie zostało zapisane w mojej pamięci i nie będę się tym później kierować. Możesz to dodać w sekcji „Ustawienia”, w części „Pamięć”.",
-  "copilot.output.memoryOff": "Moja pamięć jest wyłączona. To nie zostało zapisane i nie będę się tym później kierować. Jeśli Twoja organizacja na to pozwala, możesz ją włączyć w sekcji „Ustawienia”, w części „Pamięć”.",
-  "copilot.attachment.noText": "W pliku nie ma czytelnego tekstu. Sprawdź ustawienia OCR dla skanów lub podaj kopię z tekstem, który można zaznaczyć.",
+  "copilot.source.unverified":
+    "Nie udało mi się potwierdzić odpowiedzi na podstawie wybranych źródeł. Zobacz poniższe fragmenty.",
+  "copilot.output.editNotSaved":
+    "Nie udało mi się sprawdzić, czy zmiana została zapisana. Sprawdź zaznaczony fragment i spróbuj ponownie.",
+  "copilot.output.reviewDraft":
+    "Zmiana została zapisana w wersji roboczej. Oryginał pozostał bez zmian. Przed podjęciem decyzji porównaj wersje w sekcji „Oczekujące zmiany”.",
+  "copilot.output.memoryNotSaved":
+    "To nie zostało zapisane w mojej pamięci i nie będę się tym później kierować. Możesz to dodać w sekcji „Ustawienia”, w części „Pamięć”.",
+  "copilot.output.memoryOff":
+    "Moja pamięć jest wyłączona. To nie zostało zapisane i nie będę się tym później kierować. Jeśli Twoja organizacja na to pozwala, możesz ją włączyć w sekcji „Ustawienia”, w części „Pamięć”.",
+  "copilot.attachment.noText":
+    "W pliku nie ma czytelnego tekstu. Sprawdź ustawienia OCR dla skanów lub podaj kopię z tekstem, który można zaznaczyć.",
   "copilot.briefing.calendar": "Kalendarz",
-  "copilot.briefing.clear": "Podsumowanie dnia {day}: brak zaległości w kalendarzu i skrzynce odbiorczej obszaru roboczego.",
+  "copilot.briefing.clear":
+    "Podsumowanie dnia {day}: brak zaległości w kalendarzu i skrzynce odbiorczej obszaru roboczego.",
   "copilot.briefing.contacts": "Kontakty",
   "copilot.briefing.due": "Termin: {date}",
   "copilot.briefing.empty": "W podsumowaniu na dzień {day} nie ma oczekujących wydarzeń ani zadań.",
@@ -89,38 +114,50 @@ export default {
   "copilot.briefing.speechFailed": "Nie udało się utworzyć podsumowania głosowego. Tekst jest nadal dostępny.",
   "copilot.briefing.speechMissing": "Nie skonfigurowano modelu mowy dla Copilot.",
   "copilot.briefing.starts": "Początek: {time}",
-  "copilot.briefing.summary": "Podsumowanie dnia {day}: {count, plural, one {# ważne wydarzenie} few {# ważne wydarzenia} other {# ważnych wydarzeń}}. Źródła: {apps}.",
+  "copilot.briefing.summary":
+    "Podsumowanie dnia {day}: {count, plural, one {# ważne wydarzenie} few {# ważne wydarzenia} other {# ważnych wydarzeń}}. Źródła: {apps}.",
   "copilot.briefing.task": "Otwarte zadanie",
   "copilot.briefing.today": "Zaplanowano na dziś",
   "copilot.briefing.todos": "Zadania",
-  "copilot.call.budget": "Budżet agenta na to spotkanie został wyczerpany. Model przestał odpowiadać w tej rozmowie. Napisy i funkcje prowadzącego nadal działają.",
+  "copilot.call.budget":
+    "Budżet agenta na to spotkanie został wyczerpany. Model przestał odpowiadać w tej rozmowie. Napisy i funkcje prowadzącego nadal działają.",
   "copilot.call.decisions": "Ostatnie decyzje: {items}",
-  "copilot.call.limit": "Osiągnięto limit godzinowy. Do końca godziny agent nie zabierze głosu z własnej inicjatywy. Aby uzyskać odpowiedź, zwróć się do niego po imieniu.",
+  "copilot.call.limit":
+    "Osiągnięto limit godzinowy. Do końca godziny agent nie zabierze głosu z własnej inicjatywy. Aby uzyskać odpowiedź, zwróć się do niego po imieniu.",
   "copilot.call.notes": "Notatki z cyklu spotkań: {items}",
   "copilot.call.openItems": "Otwarte zadania: {items}",
   "copilot.call.parked": "Odłożone tematy: {items}",
-  "copilot.call.privateUnknown": "Nie znajduję odpowiedzi w źródłach dostępnych zarówno dla Ciebie, jak i prowadzącego. O swoje pliki i pocztę zapytaj własnego agenta obszaru roboczego.",
-  "copilot.call.unknown": "Nie wiem. W materiałach spotkania nie ma odpowiedzi na to pytanie. Zapisać je w protokole jako otwarte?",
+  "copilot.call.privateUnknown":
+    "Nie znajduję odpowiedzi w źródłach dostępnych zarówno dla Ciebie, jak i prowadzącego. O swoje pliki i pocztę zapytaj własnego agenta obszaru roboczego.",
+  "copilot.call.unknown":
+    "Nie wiem. W materiałach spotkania nie ma odpowiedzi na to pytanie. Zapisać je w protokole jako otwarte?",
   "copilot.call.withheld": "Nie mogę tutaj odpowiedzieć na to pytanie.",
   "copilot.context.unavailable": "Przypięte źródło nie jest już dostępne.",
   "copilot.firstHour.name": "Mój pierwszy dzień z agentem obszaru roboczego",
   "copilot.firstHour.partner": "Wybierzmy wspólnie pierwszy krok",
-  "copilot.firstHour.partnerReason": "Zaproszona osoba już dołączyła. Utwórz zadanie, które będziecie wspólnie śledzić.",
+  "copilot.firstHour.partnerReason":
+    "Zaproszona osoba już dołączyła. Utwórz zadanie, które będziecie wspólnie śledzić.",
   "copilot.firstHour.star": "Oznacz „{name}” gwiazdką",
-  "copilot.firstHour.starReason": "To właśnie przesłany plik. Dodaj gwiazdkę, aby był widoczny w sekcji „Oznaczone gwiazdką”.",
+  "copilot.firstHour.starReason":
+    "To właśnie przesłany plik. Dodaj gwiazdkę, aby był widoczny w sekcji „Oznaczone gwiazdką”.",
   "copilot.firstHour.starUpload": "Oznacz przesłany plik gwiazdką",
-  "copilot.firstHour.text": "W tym obszarze roboczym włączono pomoc proaktywną. Otwórz „Prośby”, aby przejrzeć, zatwierdzić lub odrzucić propozycje. W sekcji „Uprawnienia i zatwierdzenia” możesz sprawdzić aktywność i cofnąć obsługiwane działania.",
+  "copilot.firstHour.text":
+    "W tym obszarze roboczym włączono pomoc proaktywną. Otwórz „Prośby”, aby przejrzeć, zatwierdzić lub odrzucić propozycje. W sekcji „Uprawnienia i zatwierdzenia” możesz sprawdzić aktywność i cofnąć obsługiwane działania.",
   "copilot.firstHour.title": "Zapisz „Mój pierwszy dzień z agentem obszaru roboczego” w sekcji „Moje pliki”",
   "copilot.firstHour.why": "Włączono pomoc proaktywną. Zapisz w prywatnej notatce, gdzie można sprawdzić pracę agenta.",
-  "copilot.flow.auditUnavailable": "Ten przepływ bez nadzoru nie może odczytać dziennika audytu administracji ani poprosić o plan administracyjny. Nie odczytano żadnych wpisów audytu.",
+  "copilot.flow.auditUnavailable":
+    "Ten przepływ bez nadzoru nie może odczytać dziennika audytu administracji ani poprosić o plan administracyjny. Nie odczytano żadnych wpisów audytu.",
   "copilot.flow.failed": "Przepływ nie został uruchomiony. Sprawdź dane wejściowe i czy przepływ jest włączony.",
   "copilot.flow.inputs": "Przepływ nie został uruchomiony. Uzupełnij lub potwierdź wymagane pola ({fields}).",
-  "copilot.flow.inspectReason": "Otwarte zadanie może wymagać Twojej uwagi. Uruchom sprawdzanie ręcznie, aby przejrzeć powiązane zadania, do których nadal masz dostęp. Nic się nie zmieni.",
+  "copilot.flow.inspectReason":
+    "Otwarte zadanie może wymagać Twojej uwagi. Uruchom sprawdzanie ręcznie, aby przejrzeć powiązane zadania, do których nadal masz dostęp. Nic się nie zmieni.",
   "copilot.flow.inspectTitle": "Sprawdź powiązane zadania pod kątem przeszkód",
-  "copilot.flow.partial": "Część żądań uruchomienia przepływów dodano do kolejki. Przed ponowieniem sprawdź sekcję Aktywność w „Przepływy”.",
+  "copilot.flow.partial":
+    "Część żądań uruchomienia przepływów dodano do kolejki. Przed ponowieniem sprawdź sekcję Aktywność w „Przepływy”.",
   "copilot.flow.proposed": "Uruchomienie przepływu wymaga potwierdzenia.",
   "copilot.flow.queued": "Przepływ dodano do kolejki. Sprawdź postęp w sekcji Aktywność w „Przepływy”.",
-  "copilot.flow.version": "Przepływ nie został uruchomiony. Wybierz w „Przepływy” aktywną wersję uruchamianą ręcznie i spróbuj ponownie.",
+  "copilot.flow.version":
+    "Przepływ nie został uruchomiony. Wybierz w „Przepływy” aktywną wersję uruchamianą ręcznie i spróbuj ponownie.",
   "copilot.highlights.author": "Nadawca",
   "copilot.highlights.changed": "Wiadomości się zmieniły. Przed utworzeniem treści otwórz aktualne wyróżnienie.",
   "copilot.highlights.message": "Wiadomość",
@@ -138,20 +175,25 @@ export default {
   "copilot.invalidSkill.descriptionLength": "Opis umiejętności może mieć maksymalnie {limit, number} znaków.",
   "copilot.invalidSkill.frontmatter": "Na początku pliku SKILL.md umieść metadane między dwoma wierszami z ---.",
   "copilot.invalidSkill.instructions": "Wpisz instrukcje dotyczące umiejętności.",
-  "copilot.invalidSkill.instructionsLength": "Instrukcje dotyczące umiejętności mogą mieć maksymalnie {limit, number} znaków.",
+  "copilot.invalidSkill.instructionsLength":
+    "Instrukcje dotyczące umiejętności mogą mieć maksymalnie {limit, number} znaków.",
   "copilot.invalidSkill.name": "Podaj nazwę umiejętności.",
   "copilot.invalidSkill.nameLength": "Nazwa umiejętności może mieć maksymalnie {limit, number} znaków.",
   "copilot.lookup.cells": "Nie udało się zweryfikować wskazanych komórek. Sprawdź arkusz i zakres.",
   "copilot.lookup.chat": "Czat",
-  "copilot.lookup.clockComparison": "Według czasu lokalnego w dniu {date} godzina źródłowa {point} {same, select, true {jest zgodna z godziną} other {różni się od godziny}} rozpoczęcia w kalendarzu ({start}). {inside, select, true {Mieści się} other {Nie mieści się}} w przedziale {start}–{end} ({zone}).",
+  "copilot.lookup.clockComparison":
+    "Według czasu lokalnego w dniu {date} godzina źródłowa {point} {same, select, true {jest zgodna z godziną} other {różni się od godziny}} rozpoczęcia w kalendarzu ({start}). {inside, select, true {Mieści się} other {Nie mieści się}} w przedziale {start}–{end} ({zone}).",
   "copilot.lookup.confirmExternal": "Potwierdź tę czynność przed wysłaniem danych poza obszar roboczy.",
   "copilot.lookup.drive": "Dysk",
-  "copilot.lookup.editRequired": "Obecne uprawnienia nie pozwalają edytować tego pliku. Poproś właściciela o rolę edytora.",
+  "copilot.lookup.editRequired":
+    "Obecne uprawnienia nie pozwalają edytować tego pliku. Poproś właściciela o rolę edytora.",
   "copilot.lookup.empty": "Brak pasujących rekordów.",
   "copilot.lookup.emptyCell": "Wskazana komórka jest pusta.",
   "copilot.lookup.incomplete": "Asystent nie mógł ukończyć zadania przy użyciu wybranej treści.",
-  "copilot.chat.turnLimit": "Osiągnięto limit wywołań modelu dla tej odpowiedzi ({limit, number}). Zanim poprosisz o kontynuację, sprawdź powyższe kroki.",
-  "copilot.chat.repeated": "Praca została wstrzymana, aby uniknąć powtarzania tej samej operacji. Przed kontynuowaniem sprawdź wykonane kroki.",
+  "copilot.chat.turnLimit":
+    "Osiągnięto limit wywołań modelu dla tej odpowiedzi ({limit, number}). Zanim poprosisz o kontynuację, sprawdź powyższe kroki.",
+  "copilot.chat.repeated":
+    "Praca została wstrzymana, aby uniknąć powtarzania tej samej operacji. Przed kontynuowaniem sprawdź wykonane kroki.",
   "copilot.lookup.knowledge": "Wiedza",
   "copilot.lookup.mail": "Poczta",
   "copilot.lookup.operation": "Operacja w obszarze roboczym nie powiodła się.",
@@ -198,11 +240,14 @@ export default {
   "copilot.notify.conversation.proposal": "Twój agent ma propozycję do zatwierdzenia.",
   "copilot.notify.conversation.work": "Twój agent zakończył zleconą pracę.",
   "copilot.notify.failure.budget": "Agent {agent} wykorzystał dzisiejszy budżet i jutro wznowi samodzielną pracę.",
-  "copilot.notify.failure.modelUnavailable": "Agent {agent} nie może połączyć się z modelem AI organizacji. Spróbuje ponownie.",
+  "copilot.notify.failure.modelUnavailable":
+    "Agent {agent} nie może połączyć się z modelem AI organizacji. Spróbuje ponownie.",
   "copilot.notify.failure.moduleOff": "Agent {agent} nie może używać wyłączonej aplikacji",
-  "copilot.notify.failure.monthlyBudget": "Miesięczny budżet AI wstrzymał zadanie. Agent {agent} ponowi próbę zgodnie z harmonogramem.",
+  "copilot.notify.failure.monthlyBudget":
+    "Miesięczny budżet AI wstrzymał zadanie. Agent {agent} ponowi próbę zgodnie z harmonogramem.",
   "copilot.notify.failure.noAccess": "Agent {agent} nie może już odczytać {subject}. Poproś o dostęp.",
-  "copilot.notify.failure.notConfigured": "Agent {agent} nie może pracować samodzielnie, ponieważ organizacja nie przypisała mu modelu AI.",
+  "copilot.notify.failure.notConfigured":
+    "Agent {agent} nie może pracować samodzielnie, ponieważ organizacja nie przypisała mu modelu AI.",
   "copilot.notify.failure.other": "Agent {agent} nie mógł dokończyć pracy",
   "copilot.notify.failure.unreadable": "Agent {agent} nie mógł odczytać {subject}",
   "copilot.notify.feedback.reason.inaccurate": "Nieścisłość",
@@ -214,7 +259,8 @@ export default {
   "copilot.notify.feedback.reason.unsafe_or_inappropriate": "Niebezpieczne lub niestosowne treści",
   "copilot.notify.feedback.resolved.body": "{summary}",
   "copilot.notify.feedback.resolved.title": "Aktualizacja jakości AI",
-  "copilot.notify.feedback.spike.body": "W ciągu 7 dni odsetek negatywnych opinii o {target} podwoił się ({rate} wobec wartości bazowej {baseline}). Główne przyczyny: {reasons}. Zarejestrowane przykłady: {examples}.",
+  "copilot.notify.feedback.spike.body":
+    "W ciągu 7 dni odsetek negatywnych opinii o {target} podwoił się ({rate} wobec wartości bazowej {baseline}). Główne przyczyny: {reasons}. Zarejestrowane przykłady: {examples}.",
   "copilot.notify.feedback.spike.title": "Nagły wzrost liczby negatywnych opinii o AI dla {target}",
   "copilot.notify.meetingRecapLink": "Protokół ze spotkania, które Cię ominęło, jest gotowy",
   "copilot.notify.pendingChange.body": "{facts}",
@@ -226,7 +272,8 @@ export default {
   "copilot.notify.pendingChange.paragraphsChanged": "Akapity – zmieniono: {count, number}",
   "copilot.notify.pendingChange.paragraphsRemoved": "Akapity – usunięto: {count, number}",
   "copilot.notify.pendingChange.review": "Przed scaleniem porównaj szkic z oryginałem.",
-  "copilot.notify.pendingChange.request.recipients": "Odbiorcy: {names}{more, plural, =0 {} other { (+{more, number})}}",
+  "copilot.notify.pendingChange.request.recipients":
+    "Odbiorcy: {names}{more, plural, =0 {} other { (+{more, number})}}",
   "copilot.notify.pendingChange.request.external": "Wykracza poza organizację",
   "copilot.notify.pendingChange.request.externalNames": "Wykracza poza organizację ({names})",
   "copilot.notify.pendingChange.request.amounts": "Kwoty: {amounts}",
@@ -245,16 +292,26 @@ export default {
   "copilot.notify.pendingChange.title": "{summary}",
   "copilot.notify.sampledReview.body": "To potwierdzenie wykonane tylko na karcie wybrano do ręcznej weryfikacji.",
   "copilot.notify.sampledReview.title": "Kontrola wyrywkowa: {summary}",
-  "copilot.output.circular": "Suma w wierszu {row}, kolumnie {column} obejmuje samą siebie. Nie zapisano pliku. Licz wiersze od 1 wraz z nagłówkami, popraw zakresy i spróbuj ponownie.",
-  "copilot.output.creating": "Trwa tworzenie. Zaczekaj na wynik. Innej nazwy użyj tylko w przypadku osobnego rezultatu.",
-  "copilot.output.exists": "Zapisano już jako plik {id}. Odczytaj i popraw ten sam plik. Innej nazwy użyj tylko w przypadku osobnego rezultatu.",
-  "copilot.output.newSite": "Poproszono o nową witrynę. Użyj sites_project_create i edytuj tylko witrynę z ID zwróconym w tym uruchomieniu.",
-  "copilot.output.reviewRequired": "Plik wymaga przeglądu, ale organizacja wyłączyła drzewa robocze. Nie zapisano zmian. Zatrzymaj edycję. Nie ponawiaj próby innym narzędziem, nie zmieniaj ustawień ani nie twórz kopii. Zgłoś zablokowaną edycję oddzielnie od udanych zmian.",
-  "copilot.output.incompleteCall": "Ostatnie żądanie do narzędzia było niepełne i nie zostało wykonane. Sprawdź poprzednie kroki przed kontynuowaniem.",
-  "copilot.output.unverified": "Zapisano wersję roboczą. Limit został osiągnięty przed sprawdzeniem wszystkich żądanych zmian.",
-  "copilot.policy.asks": "{effect, select, external {To działanie wykracza poza obszar roboczy. } destructive {Tego działania nie można cofnąć. } other {}}Agent najpierw pyta. {basis}",
-  "copilot.policy.basis": "„{rule}”: „{value}”. Źródło ustawienia: {level}{locked, select, yes { (zablokowane)} other {}}.",
-  "copilot.policy.explains": "{decision, select, allowed {Agent może tego użyć.} ask {Agent najpierw pyta osobę, dla której pracuje.} other {Agent nie może tego użyć.}} {basis}",
+  "copilot.output.circular":
+    "Suma w wierszu {row}, kolumnie {column} obejmuje samą siebie. Nie zapisano pliku. Licz wiersze od 1 wraz z nagłówkami, popraw zakresy i spróbuj ponownie.",
+  "copilot.output.creating":
+    "Trwa tworzenie. Zaczekaj na wynik. Innej nazwy użyj tylko w przypadku osobnego rezultatu.",
+  "copilot.output.exists":
+    "Zapisano już jako plik {id}. Odczytaj i popraw ten sam plik. Innej nazwy użyj tylko w przypadku osobnego rezultatu.",
+  "copilot.output.newSite":
+    "Poproszono o nową witrynę. Użyj sites_project_create i edytuj tylko witrynę z ID zwróconym w tym uruchomieniu.",
+  "copilot.output.reviewRequired":
+    "Plik wymaga przeglądu, ale organizacja wyłączyła drzewa robocze. Nie zapisano zmian. Zatrzymaj edycję. Nie ponawiaj próby innym narzędziem, nie zmieniaj ustawień ani nie twórz kopii. Zgłoś zablokowaną edycję oddzielnie od udanych zmian.",
+  "copilot.output.incompleteCall":
+    "Ostatnie żądanie do narzędzia było niepełne i nie zostało wykonane. Sprawdź poprzednie kroki przed kontynuowaniem.",
+  "copilot.output.unverified":
+    "Zapisano wersję roboczą. Limit został osiągnięty przed sprawdzeniem wszystkich żądanych zmian.",
+  "copilot.policy.asks":
+    "{effect, select, external {To działanie wykracza poza obszar roboczy. } destructive {Tego działania nie można cofnąć. } other {}}Agent najpierw pyta. {basis}",
+  "copilot.policy.basis":
+    "„{rule}”: „{value}”. Źródło ustawienia: {level}{locked, select, yes { (zablokowane)} other {}}.",
+  "copilot.policy.explains":
+    "{decision, select, allowed {Agent może tego użyć.} ask {Agent najpierw pyta osobę, dla której pracuje.} other {Agent nie może tego użyć.}} {basis}",
   "copilot.policy.forbidden": "Niedozwolone ({level}).",
   "copilot.policy.forbids": "Reguły agenta tego zabraniają. {basis} Nie próbuj ponownie.",
   "copilot.policy.group": "grupa",
@@ -267,7 +324,8 @@ export default {
   "copilot.policy.limit": "Maksymalny poziom ({level}): „{value}”.",
   "copilot.policy.locked": "Blokada ({level}): {reason}",
   "copilot.policy.refused": "Nie można ustawić {key} na {value} dla tego agenta. {reason}",
-  "copilot.policy.refuses": "{what, select, appointing {Tutaj nie można wyznaczać agentów do tej roli.} hearing {Tutaj agenci nie mogą słuchać spotkań.} guests {Agenci nie mogą słuchać spotkań, gdy obecni są goście.} managed {Tutaj agenci pokojów nie mogą działać w trybie zarządzanym.} other {Tutaj nie można wyznaczać agentów organizacji do pokojów.}} {basis}",
+  "copilot.policy.refuses":
+    "{what, select, appointing {Tutaj nie można wyznaczać agentów do tej roli.} hearing {Tutaj agenci nie mogą słuchać spotkań.} guests {Agenci nie mogą słuchać spotkań, gdy obecni są goście.} managed {Tutaj agenci pokojów nie mogą działać w trybie zarządzanym.} other {Tutaj nie można wyznaczać agentów organizacji do pokojów.}} {basis}",
   "copilot.policy.unknown": "{key} nie jest regułą agenta.",
   "copilot.policy.value.ask": "Najpierw zapytaj",
   "copilot.policy.value.change": "Może zmieniać",
@@ -282,13 +340,15 @@ export default {
   "copilot.research.documents": "Usługa dostępu do dokumentów jest niedostępna.",
   "copilot.research.findings": "Wyniki",
   "copilot.research.notFound": "Nie znaleziono takiego raportu wśród Twoich badań.",
-  "copilot.research.protected": "Nie można wysyłać chronionych plików do Copilot w celu przygotowania raportów z badań.",
+  "copilot.research.protected":
+    "Nie można wysyłać chronionych plików do Copilot w celu przygotowania raportów z badań.",
   "copilot.research.question": "Podaj pytanie lub temat badania.",
   "copilot.research.sources": "Źródła",
   "copilot.research.summary": "Raport z badania „{query}”.",
   "copilot.research.title": "Badanie: {query}",
   "copilot.research.via": "przez {connection} · {operation} · argumenty {args}",
-  "copilot.secretary.approved": "Moje wnioski zatwierdzone w tym tygodniu · {count, number}{more, select, yes {+} other {}}",
+  "copilot.secretary.approved":
+    "Moje wnioski zatwierdzone w tym tygodniu · {count, number}{more, select, yes {+} other {}}",
   "copilot.secretary.calendar": "W moim kalendarzu",
   "copilot.secretary.completedTasks": "Moje zadania ukończone dzisiaj",
   "copilot.secretary.daily": "Raport dzienny",
@@ -304,19 +364,26 @@ export default {
   "copilot.secretary.reply": "Odpowiedz do: {recipients}",
   "copilot.secretary.report": "Raport tygodniowy",
   "copilot.secretary.review": "Sprawdź przygotowaną odpowiedź.",
-  "copilot.secretary.reviewMinutes": "Sprawdź, kto rzeczywiście uczestniczył, oraz dokładną treść. Każdy odbiorca otrzyma jedno powiadomienie w obszarze roboczym.",
+  "copilot.secretary.reviewMinutes":
+    "Sprawdź, kto rzeczywiście uczestniczył, oraz dokładną treść. Każdy odbiorca otrzyma jedno powiadomienie w obszarze roboczym.",
   "copilot.secretary.shareMinutes": "Wyślij uczestnikom najważniejsze punkty spotkania",
-  "copilot.secretary.shorten": "Odpowiedź jest za długa, aby pokazać ją w całości do zatwierdzenia. Skróć ją tutaj i ponownie wybierz „Sprawdź przed wysłaniem”.",
+  "copilot.secretary.shorten":
+    "Odpowiedź jest za długa, aby pokazać ją w całości do zatwierdzenia. Skróć ją tutaj i ponownie wybierz „Sprawdź przed wysłaniem”.",
   "copilot.secretary.unavailable": "Rejestry zatwierdzeń niedostępne",
-  "copilot.secretary.unverified": "Nie potwierdzono ukończonych zadań ani zatwierdzonych wniosków. Dodaj potwierdzone wyniki i ich źródła.",
+  "copilot.secretary.unverified":
+    "Nie potwierdzono ukończonych zadań ani zatwierdzonych wniosków. Dodaj potwierdzone wyniki i ich źródła.",
   "copilot.secretary.workingDays": "Moje dni robocze w kalendarzu",
-  "copilot.skill.cannotEnable": "Nie można włączyć tej umiejętności, ponieważ organizacja wyłączyła osobiste umiejętności.",
-  "copilot.skill.disabled": "Organizacja wyłączyła osobiste umiejętności. Nie można ich używać, dopóki administrator nie włączy ich ponownie.",
+  "copilot.skill.cannotEnable":
+    "Nie można włączyć tej umiejętności, ponieważ organizacja wyłączyła osobiste umiejętności.",
+  "copilot.skill.disabled":
+    "Organizacja wyłączyła osobiste umiejętności. Nie można ich używać, dopóki administrator nie włączy ich ponownie.",
   "copilot.skill.shared": "Użytkownik {owner} udostępnił Ci tę umiejętność. Utwórz własną kopię, aby ją włączyć.",
-  "copilot.refusal.proactive": "Twój agent nie może pracować samodzielnie. Włącz samodzielną pracę, zanim włączysz zaplanowane działanie.",
+  "copilot.refusal.proactive":
+    "Twój agent nie może pracować samodzielnie. Włącz samodzielną pracę, zanim włączysz zaplanowane działanie.",
   "copilot.refusal.tool": "Twój agent nie może używać jednego z tych narzędzi. {reason}",
   "copilot.refusal.memory": "Pamięć Twojego agenta jest wyłączona, więc nie zapisuje on notatek.",
   "copilot.notify.feedback.open": "Otwórz opinie o AI",
   "copilot.notify.feedback.output": "Otwórz wynik {id}",
-  "copilot.notify.feedback.resolved.reason": "Wyświetlane jeden raz, ponieważ zgłoszono przez Ciebie problem z odpowiedzią AI.",
+  "copilot.notify.feedback.resolved.reason":
+    "Wyświetlane jeden raz, ponieważ zgłoszono przez Ciebie problem z odpowiedzią AI.",
 };

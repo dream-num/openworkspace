@@ -1,6 +1,7 @@
-import { WorkspaceError } from "@open-workspace/core/errors";
 import type { Actor } from "@open-workspace/core/context";
-import { agentMeters, type ModelAllowance, type ModelKind, type ReasoningEffort } from "@open-workspace/server-core/models";
+import { WorkspaceError } from "@open-workspace/core/errors";
+import { agentMeters } from "@open-workspace/server-core/models";
+import type { ModelAllowance, ModelKind, ReasoningEffort } from "@open-workspace/server-core/models";
 import { token } from "@open-workspace/server-core/module";
 
 /*
@@ -15,7 +16,21 @@ import { token } from "@open-workspace/server-core/module";
  * `streaming-transcription` is a transcription model that gives words while audio arrives (design/voice-input.md,
  * section 2); one without it answers at the end.
  */
-export const modelCapabilities = ["chat", "tools", "structured-output", "images-in", "reasoning", "embedding", "transcription", "streaming-transcription", "live-voice", "live-interpretation", "speech", "translation", "image"] as const;
+export const modelCapabilities = [
+  "chat",
+  "tools",
+  "structured-output",
+  "images-in",
+  "reasoning",
+  "embedding",
+  "transcription",
+  "streaming-transcription",
+  "live-voice",
+  "live-interpretation",
+  "speech",
+  "translation",
+  "image",
+] as const;
 export type ModelCapability = (typeof modelCapabilities)[number];
 
 /*
@@ -27,7 +42,10 @@ export type ModelCapability = (typeof modelCapabilities)[number];
 export const modelMeters = [...agentMeters, "organizationAgent", "service", "replay"] as const;
 export type ModelMeter = (typeof modelMeters)[number];
 
-export interface UsagePlace { type: "rtc.call" | "chat.conversation"; id: string }
+export interface UsagePlace {
+  type: "rtc.call" | "chat.conversation";
+  id: string;
+}
 
 export interface ModelAllowanceLimit {
   id: ModelAllowance;
@@ -36,16 +54,33 @@ export interface ModelAllowanceLimit {
   periodEnd: number;
 }
 export interface ModelBudgetReservation {
-  id: string; workspace: string; actor: string; meter: ModelMeter; month: number; at: number; expiresAt: number; estimateMicros: number;
+  id: string;
+  workspace: string;
+  actor: string;
+  meter: ModelMeter;
+  month: number;
+  at: number;
+  expiresAt: number;
+  estimateMicros: number;
   allowance?: ModelAllowance;
   place?: UsagePlace;
 }
-export interface ModelBudgetLimits { organization?: number; person?: number; line?: number; place?: number; replay?: number; allowance?: ModelAllowanceLimit }
+export interface ModelBudgetLimits {
+  organization?: number;
+  person?: number;
+  line?: number;
+  place?: number;
+  replay?: number;
+  allowance?: ModelAllowanceLimit;
+}
 export type ModelBudgetLimit = keyof ModelBudgetLimits;
 export type ModelBudgetTotals = Record<"organization" | "person" | "line" | "place" | "replay", number>;
 
 /** A model of a connection, as a use points at it. */
-export interface ModelRef { connection: string; model: string }
+export interface ModelRef {
+  connection: string;
+  model: string;
+}
 
 export interface ConnectionLimits {
   /** Non-secret deployment route name, persisted alongside the connection's network limits. */
@@ -59,7 +94,12 @@ export interface ConnectionLimits {
 }
 
 /** The outcome of the last test of a connection, or of a call that found it out of order. */
-export interface ConnectionHealth { at: number; ok: boolean; message?: string; models?: number }
+export interface ConnectionHealth {
+  at: number;
+  ok: boolean;
+  message?: string;
+  models?: number;
+}
 
 /** One account with a provider, one relay, or one model server of the company's own. */
 export interface ModelConnection {
@@ -103,7 +143,12 @@ export interface ModelEntry {
 }
 
 /** The deployment's model for a kind of use: what a use that is not assigned takes. */
-export interface KindDefault { kind: ModelKind; model: ModelRef; changedAt: number; changedBy: string }
+export interface KindDefault {
+  kind: ModelKind;
+  model: ModelRef;
+  changedAt: number;
+  changedBy: string;
+}
 
 /**
  * An organization's binding of one named model role (`ModelKind`) to a primary model and an optional
@@ -150,7 +195,11 @@ export interface FeatureSetting {
  * When the deployment first had a feature. Those it had when features were introduced are not news; one that came
  * later, with a module installed or an upgrade, is `announced` to every organization's administrators until noticed.
  */
-export interface FeatureArrival { feature: string; arrivedAt: number; announced: boolean }
+export interface FeatureArrival {
+  feature: string;
+  arrivedAt: number;
+  announced: boolean;
+}
 
 /**
  * An organization's choices for one use. A use with no row is on within its feature and holds no model: its feature
@@ -301,12 +350,25 @@ export interface ModelsRepository {
    * The estimated cost, in millionths of a US dollar, of an organization's calls since a time, or of one person's
    * when `actor` names them: what its budgets are held against (A2).
    */
-  spent(workspace: string, since: number, actor?: string, meter?: ModelMeter | readonly ModelMeter[], place?: UsagePlace): Promise<number>;
+  spent(
+    workspace: string,
+    since: number,
+    actor?: string,
+    meter?: ModelMeter | readonly ModelMeter[],
+    place?: UsagePlace,
+  ): Promise<number>;
   /**
    * How many requests of an allowance one person has completed or currently holds in flight during [periodStart, periodEnd)
    * at `now` (BP19, GEN-013).
    */
-  allowanceUsed(workspace: string, actor: string, allowance: ModelAllowance, periodStart: number, periodEnd: number, now: number): Promise<number>;
+  allowanceUsed(
+    workspace: string,
+    actor: string,
+    allowance: ModelAllowance,
+    periodStart: number,
+    periodEnd: number,
+    now: number,
+  ): Promise<number>;
   reserveBudget(hold: ModelBudgetReservation, limits: ModelBudgetLimits): Promise<ModelBudgetLimit | undefined>;
   settleBudget(id: string, usage: UsageRecord): Promise<void>;
   /** The same, by meter: what each line cost since a time. A line with no call is left out. */
@@ -314,7 +376,10 @@ export interface ModelsRepository {
   atomically<T>(change: (store: ModelsRepository) => Promise<T>): Promise<T>;
 }
 
-export const MODELS_REPOSITORY = token<ModelsRepository>("models.repository", "where connections, models, uses and usage are kept");
+export const MODELS_REPOSITORY = token<ModelsRepository>(
+  "models.repository",
+  "where connections, models, uses and usage are kept",
+);
 
 /** Storage primitives used under one workspace/month transaction on every adapter. */
 type BudgetPeriod = { workspace: string; at: number };
@@ -333,7 +398,9 @@ function monthOf(at: number) {
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1);
 }
 const part = (workspace: string, at: number) => JSON.stringify([workspace, monthOf(at)]);
-const conflict = (text: string): never => { throw new WorkspaceError("conflict", text); };
+const conflict = (text: string): never => {
+  throw new WorkspaceError("conflict", text);
+};
 const money = (value: number) => Number.isSafeInteger(value) && value >= 0;
 
 /** Names the data protected by the PostgreSQL transaction, including usage written by older callers. */
@@ -357,40 +424,81 @@ export function modelBudgetPart(method: string, input: readonly unknown[]): stri
 export function modelsWithBudgets(store: ModelStore): ModelsRepository {
   return {
     ...store,
-    atomically: change => store.atomically([], inside => change(modelsWithBudgets(inside))),
-    addUsage: usage => store.atomically([part(usage.workspace, usage.at)], inside => inside.addUsage(usage)),
+    atomically: (change) => store.atomically([], (inside) => change(modelsWithBudgets(inside))),
+    addUsage: (usage) => store.atomically([part(usage.workspace, usage.at)], (inside) => inside.addUsage(usage)),
     async reserveBudget(hold, limits) {
       const allowance = limits.allowance;
-      const badDollar = [limits.organization, limits.person, limits.line, limits.place, limits.replay].some(value => value !== undefined && !money(value));
-      const badAllowance = allowance !== undefined && (!money(allowance.limit) || !Number.isSafeInteger(allowance.periodStart)
-        || !Number.isSafeInteger(allowance.periodEnd) || allowance.periodEnd <= allowance.periodStart
-        || hold.at < allowance.periodStart || hold.at >= allowance.periodEnd || hold.allowance !== allowance.id
-        || monthOf(allowance.periodStart) !== hold.month);
-      if (!hold.id || !money(hold.estimateMicros) || badDollar || badAllowance
-        || !Number.isSafeInteger(hold.at) || hold.month !== monthOf(hold.at) || !Number.isSafeInteger(hold.expiresAt) || hold.expiresAt <= hold.at) {
-        throw new WorkspaceError("invalid_input", "A model budget reservation needs a valid month, expiry and nonnegative integer costs.");
+      const badDollar = [limits.organization, limits.person, limits.line, limits.place, limits.replay].some(
+        (value) => value !== undefined && !money(value),
+      );
+      const badAllowance =
+        allowance !== undefined &&
+        (!money(allowance.limit) ||
+          !Number.isSafeInteger(allowance.periodStart) ||
+          !Number.isSafeInteger(allowance.periodEnd) ||
+          allowance.periodEnd <= allowance.periodStart ||
+          hold.at < allowance.periodStart ||
+          hold.at >= allowance.periodEnd ||
+          hold.allowance !== allowance.id ||
+          monthOf(allowance.periodStart) !== hold.month);
+      if (
+        !hold.id ||
+        !money(hold.estimateMicros) ||
+        badDollar ||
+        badAllowance ||
+        !Number.isSafeInteger(hold.at) ||
+        hold.month !== monthOf(hold.at) ||
+        !Number.isSafeInteger(hold.expiresAt) ||
+        hold.expiresAt <= hold.at
+      ) {
+        throw new WorkspaceError(
+          "invalid_input",
+          "A model budget reservation needs a valid month, expiry and nonnegative integer costs.",
+        );
       }
-      return store.atomically([part(hold.workspace, hold.at)], async inside => {
+      return store.atomically([part(hold.workspace, hold.at)], async (inside) => {
         const existing = await inside.hold(hold, hold.id);
         if (existing) {
-          if (existing.workspace !== hold.workspace || existing.actor !== hold.actor || existing.meter !== hold.meter || existing.at !== hold.at
-            || existing.month !== hold.month || existing.expiresAt !== hold.expiresAt || existing.estimateMicros !== hold.estimateMicros
-            || existing.allowance !== hold.allowance
-            || existing.place?.type !== hold.place?.type || existing.place?.id !== hold.place?.id) {
+          if (
+            existing.workspace !== hold.workspace ||
+            existing.actor !== hold.actor ||
+            existing.meter !== hold.meter ||
+            existing.at !== hold.at ||
+            existing.month !== hold.month ||
+            existing.expiresAt !== hold.expiresAt ||
+            existing.estimateMicros !== hold.estimateMicros ||
+            existing.allowance !== hold.allowance ||
+            existing.place?.type !== hold.place?.type ||
+            existing.place?.id !== hold.place?.id
+          ) {
             conflict("This reservation identifier belongs to a different model attempt.");
           }
           return;
         }
         if (await inside.receipt(hold, hold.id)) conflict("This model attempt is already settled.");
-        if (limits.organization !== undefined || limits.person !== undefined || limits.line !== undefined || limits.place !== undefined || limits.replay !== undefined) {
+        if (
+          limits.organization !== undefined ||
+          limits.person !== undefined ||
+          limits.line !== undefined ||
+          limits.place !== undefined ||
+          limits.replay !== undefined
+        ) {
           const totals = await inside.totals(hold);
           for (const line of ["organization", "person", "line", "place", "replay"] as const) {
             const limit = limits[line];
-            if (limit !== undefined && (totals[line] >= limit || hold.estimateMicros > limit - totals[line])) return line;
+            if (limit !== undefined && (totals[line] >= limit || hold.estimateMicros > limit - totals[line]))
+              return line;
           }
         }
         if (allowance) {
-          const used = await inside.allowanceUsed(hold.workspace, hold.actor, allowance.id, allowance.periodStart, allowance.periodEnd, hold.at);
+          const used = await inside.allowanceUsed(
+            hold.workspace,
+            hold.actor,
+            allowance.id,
+            allowance.periodStart,
+            allowance.periodEnd,
+            hold.at,
+          );
           if (used >= allowance.limit) return "allowance";
         }
         await inside.putHold(hold);
@@ -398,20 +506,34 @@ export function modelsWithBudgets(store: ModelStore): ModelsRepository {
     },
     async settleBudget(id, usage) {
       checkedAudioSeconds(usage.audioSeconds);
-      if (!money(usage.costMicros ?? 0)) throw new WorkspaceError("invalid_input", "A model charge needs a nonnegative integer cost.");
-      await store.atomically([part(usage.workspace, usage.at)], async inside => {
+      if (!money(usage.costMicros ?? 0))
+        throw new WorkspaceError("invalid_input", "A model charge needs a nonnegative integer cost.");
+      await store.atomically([part(usage.workspace, usage.at)], async (inside) => {
         const existing = await inside.receipt(usage, id);
         if (existing) {
-          if (existing.id !== usage.id || existing.workspace !== usage.workspace || existing.actor.id !== usage.actor.id
-            || existing.meter !== usage.meter || existing.at !== usage.at || existing.costMicros !== usage.costMicros || existing.outcome !== usage.outcome
-            || existing.allowance !== usage.allowance) {
+          if (
+            existing.id !== usage.id ||
+            existing.workspace !== usage.workspace ||
+            existing.actor.id !== usage.actor.id ||
+            existing.meter !== usage.meter ||
+            existing.at !== usage.at ||
+            existing.costMicros !== usage.costMicros ||
+            existing.outcome !== usage.outcome ||
+            existing.allowance !== usage.allowance
+          ) {
             conflict("This reservation was already settled with a different usage record.");
           }
           return;
         }
         const hold = await inside.hold(usage, id);
-        if (!hold || hold.workspace !== usage.workspace || hold.actor !== usage.actor.id || hold.meter !== usage.meter
-          || hold.month !== monthOf(usage.at) || hold.allowance !== usage.allowance) {
+        if (
+          !hold ||
+          hold.workspace !== usage.workspace ||
+          hold.actor !== usage.actor.id ||
+          hold.meter !== usage.meter ||
+          hold.month !== monthOf(usage.at) ||
+          hold.allowance !== usage.allowance
+        ) {
           conflict("This usage record does not match the model reservation.");
         }
         await inside.charge(id, usage);

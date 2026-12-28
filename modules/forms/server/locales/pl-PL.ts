@@ -4,5 +4,5 @@ export default {
   "forms.notify.newResponse.body": "Zarejestrowano nową odpowiedź na „{title}”.",
   "forms.notify.newResponse.title": "Nowa odpowiedź na „{title}”",
   "forms.notify.responseCopy.body": "Zapisano Twoją odpowiedź na „{title}”. Otwórz link, aby ją zobaczyć.",
-  "forms.notify.responseCopy.title": "Kopia Twojej odpowiedzi na „{title}”"
+  "forms.notify.responseCopy.title": "Kopia Twojej odpowiedzi na „{title}”",
 };

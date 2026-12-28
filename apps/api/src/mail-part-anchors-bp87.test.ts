@@ -4,20 +4,13 @@ import { once } from "node:events";
 import { createInterface } from "node:readline";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  OPEN_WORKSPACE_FRAGMENT_CONFORMS_TO,
-  toWebAnnotationTarget,
-  type AnchorResolutionResult,
-  type WebAnnotationSpecificResource,
-} from "@open-workspace/core/anchors";
-import {
-  isPassageAnchor,
-  QUOTE_CONTEXT_MAX_CHARS,
-  type KnowledgePassage,
-  type KnowledgeSearchPage,
-} from "@open-workspace/core/knowledge";
+import { OPEN_WORKSPACE_FRAGMENT_CONFORMS_TO, toWebAnnotationTarget } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, WebAnnotationSpecificResource } from "@open-workspace/core/anchors";
+import { isPassageAnchor, QUOTE_CONTEXT_MAX_CHARS } from "@open-workspace/core/knowledge";
+import type { KnowledgePassage, KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 const MAIL_PLAIN_MIME_PART = "text/plain";
 const MAIL_HTML_MIME_PART = "text/html";
@@ -40,8 +33,15 @@ async function seedHtmlEmail(
   mailbox: string,
   message: { from: string; subject: string; text: string; html: string },
 ) {
-  const headers = { authorization: `Bearer ${SECRET}`, "x-workspace-id": "default", "content-type": "application/json" };
-  const listRes = await fetch(`${endpoint}/internal/v1/mailboxes?workspaceId=default&address=${encodeURIComponent(mailbox)}`, { headers });
+  const headers = {
+    authorization: `Bearer ${SECRET}`,
+    "x-workspace-id": "default",
+    "content-type": "application/json",
+  };
+  const listRes = await fetch(
+    `${endpoint}/internal/v1/mailboxes?workspaceId=default&address=${encodeURIComponent(mailbox)}`,
+    { headers },
+  );
   assert.equal(listRes.status, 200);
   const { mailboxes } = (await listRes.json()) as { mailboxes: { id: string }[] };
   const mailboxId = mailboxes[0].id;
@@ -82,16 +82,20 @@ async function seedHtmlEmail(
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: BP87 mailPart anchors produced, Web Annotation mapped, resolved, and ACL-enforced over HTTP & MCP`, async (t) => {
-    const mail = spawn(process.execPath, [fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url))], {
-      env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET },
-      stdio: ["ignore", "pipe", "inherit"],
-    });
+    const mail = spawn(
+      process.execPath,
+      [fileURLToPath(new URL("../../../tests/support/native-mail-server.mjs", import.meta.url))],
+      {
+        env: { ...process.env, PORT: "0", NATIVE_MAIL_SEED: "1", NATIVE_MAIL_SECRET: SECRET },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    );
     t.after(async () => {
       const closed = once(mail, "exit");
       mail.kill();
       await closed;
     });
-    const [line] = await once(createInterface({ input: mail.stdout! }), "line") as [string];
+    const [line] = (await once(createInterface({ input: mail.stdout! }), "line")) as [string];
     const endpoint = /http:\/\/\S+/.exec(line)![0];
 
     const pg = engine === "postgres" ? await startTestPostgres() : undefined;
@@ -108,7 +112,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const ada = await api.person("ada", "member", "default", 180_000);
     const bob = await api.person("bob", "member", "default", 180_000);
 
-    const ok = async <T,>(id: string, args: object, who: Headers = ada): Promise<T> => {
+    const ok = async <T>(id: string, args: object, who: Headers = ada): Promise<T> => {
       const out = await api.capability(id, args, who);
       assert.equal(out.status, 200, `${id} failed: ${JSON.stringify(out.body)}`);
       return out.body as T;
@@ -116,16 +120,23 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     const aliceBox = "alice@openworkspace.test";
     const bobBox = "bob@openworkspace.test";
-    for (const [key, value] of [["mail.native.mode", "test"], ["mail.native.url", endpoint], ["mail.native.secret", SECRET]] as const) {
+    for (const [key, value] of [
+      ["mail.native.mode", "test"],
+      ["mail.native.url", endpoint],
+      ["mail.native.secret", SECRET],
+    ] as const) {
       await ok("admin.setting.change", { key, value, expectedVersion: 0 }, admin);
     }
     await ok("mail.admin.binding.set", { user: "ada", address: aliceBox, bound: true }, admin);
     await ok("mail.admin.binding.set", { user: "bob", address: bobBox, bound: true }, admin);
 
     // 1. Multi-paragraph plain-text mail with prefix/suffix longer than 32 code points.
-    const para1 = "Opening background paragraph with extensive review notes and emoji 📋✅ exceeding thirty-two characters.";
-    const para2 = "CobaltRenewalClause: we approve the 85% discount for this order only, with a full year paid in advance.";
-    const para3 = "Closing logistics paragraph with Chinese 合同签署确认 and additional follow-up steps past thirty-two chars.";
+    const para1 =
+      "Opening background paragraph with extensive review notes and emoji 📋✅ exceeding thirty-two characters.";
+    const para2 =
+      "CobaltRenewalClause: we approve the 85% discount for this order only, with a full year paid in advance.";
+    const para3 =
+      "Closing logistics paragraph with Chinese 合同签署确认 and additional follow-up steps past thirty-two chars.";
     const body = `${para1}\n\n${para2}\n\n${para3}`;
     await ok("mail.message.send", {
       mailbox: aliceBox,
@@ -242,18 +253,57 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // MCP channel verification for both knowledge_search and mail_anchor_resolve.
     const program = await api.app("Mail anchor MCP client", ada, "read");
-    const mcpSearch = await api.mcp("tools/call", {
-      name: "knowledge_search",
-      arguments: { query: "CobaltRenewalClause", module: "mail", ranking: "keyword" },
-    }, program.headers);
+    const mcpSearch = await api.mcp(
+      "tools/call",
+      {
+        name: "knowledge_search",
+        arguments: { query: "CobaltRenewalClause", module: "mail", ranking: "keyword" },
+      },
+      program.headers,
+    );
     assert.ok(!mcpSearch.body.result?.isError, JSON.stringify(mcpSearch.body));
     const mcpPage = JSON.parse(mcpSearch.body.result.content[0].text) as KnowledgeSearchPage;
     assert.ok(mcpPage.passages.length >= 1);
     assert.ok(mcpPage.passages.every((p) => p.anchor.kind === "mailPart"));
 
-    const mcpResolve = await api.mcp("tools/call", {
-      name: "mail_anchor_resolve",
-      arguments: {
+    const mcpResolve = await api.mcp(
+      "tools/call",
+      {
+        name: "mail_anchor_resolve",
+        arguments: {
+          mailbox: hit.anchor.mailboxId,
+          message: hit.anchor.messageId,
+          mimePart: hit.anchor.mimePart,
+          startOffset: hit.anchor.startOffset,
+          quote: hit.anchor.quote,
+          revision: hit.revision,
+        },
+      },
+      program.headers,
+    );
+    assert.ok(!mcpResolve.body.result?.isError, JSON.stringify(mcpResolve.body));
+    const mcpResolved = JSON.parse(mcpResolve.body.result.content[0].text) as AnchorResolutionResult;
+    assert.equal(mcpResolved.status, "exact");
+    assert.equal(mcpResolved.matchedText, para2);
+
+    // 5. Unauthorized user (Bob) cannot search, read passage, or resolve Alice's mailPart anchor.
+    const bobSearch = await ok<KnowledgeSearchPage>(
+      "knowledge.search",
+      {
+        query: "CobaltRenewalClause",
+        module: "mail",
+        ranking: "keyword",
+      },
+      bob,
+    );
+    assert.deepEqual(bobSearch.passages, []);
+
+    const bobPassage = await api.capability("knowledge.passage.get", { id: hit.id }, bob);
+    assert.equal(bobPassage.status, 404);
+
+    const bobResolve = await ok<AnchorResolutionResult>(
+      "mail.anchor.resolve",
+      {
         mailbox: hit.anchor.mailboxId,
         message: hit.anchor.messageId,
         mimePart: hit.anchor.mimePart,
@@ -261,31 +311,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
         quote: hit.anchor.quote,
         revision: hit.revision,
       },
-    }, program.headers);
-    assert.ok(!mcpResolve.body.result?.isError, JSON.stringify(mcpResolve.body));
-    const mcpResolved = JSON.parse(mcpResolve.body.result.content[0].text) as AnchorResolutionResult;
-    assert.equal(mcpResolved.status, "exact");
-    assert.equal(mcpResolved.matchedText, para2);
-
-    // 5. Unauthorized user (Bob) cannot search, read passage, or resolve Alice's mailPart anchor.
-    const bobSearch = await ok<KnowledgeSearchPage>("knowledge.search", {
-      query: "CobaltRenewalClause",
-      module: "mail",
-      ranking: "keyword",
-    }, bob);
-    assert.deepEqual(bobSearch.passages, []);
-
-    const bobPassage = await api.capability("knowledge.passage.get", { id: hit.id }, bob);
-    assert.equal(bobPassage.status, 404);
-
-    const bobResolve = await ok<AnchorResolutionResult>("mail.anchor.resolve", {
-      mailbox: hit.anchor.mailboxId,
-      message: hit.anchor.messageId,
-      mimePart: hit.anchor.mimePart,
-      startOffset: hit.anchor.startOffset,
-      quote: hit.anchor.quote,
-      revision: hit.revision,
-    }, bob);
+      bob,
+    );
     assert.equal(bobResolve.status, "unavailable");
     assert.equal(bobResolve.reason, "unreadable");
     assert.equal(bobResolve.unavailableReason, "unreadable");
@@ -294,24 +321,32 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(bobResolve.currentRevision, undefined);
 
     // Non-existent message in Alice's mailbox returns identical `unreadable` to Bob (no existence side-channel).
-    const bobOracle = await ok<AnchorResolutionResult>("mail.anchor.resolve", {
-      mailbox: aliceBox,
-      message: "does-not-exist-999",
-      mimePart: MAIL_PLAIN_MIME_PART,
-      startOffset: 0,
-    }, bob);
+    const bobOracle = await ok<AnchorResolutionResult>(
+      "mail.anchor.resolve",
+      {
+        mailbox: aliceBox,
+        message: "does-not-exist-999",
+        mimePart: MAIL_PLAIN_MIME_PART,
+        startOffset: 0,
+      },
+      bob,
+    );
     assert.equal(bobOracle.status, "unavailable");
     assert.equal(bobOracle.reason, "unreadable");
 
     // Strict mailboxId verification: mismatched pinned resource mailbox fails closed to `unreadable` even for authorized callers.
-    const mailboxMismatch = await ok<AnchorResolutionResult>("mail.anchor.resolve", {
-      mailbox: bobBox,
-      message: hit.anchor.messageId,
-      mimePart: hit.anchor.mimePart,
-      startOffset: hit.anchor.startOffset,
-      quote: hit.anchor.quote,
-      resource: { workspace: "default", type: "mail.message", id: JSON.stringify([aliceBox, hit.anchor.messageId]) },
-    }, bob);
+    const mailboxMismatch = await ok<AnchorResolutionResult>(
+      "mail.anchor.resolve",
+      {
+        mailbox: bobBox,
+        message: hit.anchor.messageId,
+        mimePart: hit.anchor.mimePart,
+        startOffset: hit.anchor.startOffset,
+        quote: hit.anchor.quote,
+        resource: { workspace: "default", type: "mail.message", id: JSON.stringify([aliceBox, hit.anchor.messageId]) },
+      },
+      bob,
+    );
     assert.equal(mailboxMismatch.status, "unavailable");
     assert.equal(mailboxMismatch.reason, "unreadable");
     assert.equal(mailboxMismatch.unavailableReason, "unreadable");
@@ -324,72 +359,102 @@ for (const engine of ["sqlite", "postgres"] as const) {
       text: "Plain text notice without the addendum.",
       html: `<p>Header note.</p><p>${htmlOnlyFallbackClause}</p>`,
     });
-    const fallbackListed = await ok<{ messages: { id: string }[] }>("mail.message.search", {
-      mailbox: aliceBox,
-      subject: "Vermilion MIME fallback",
-    }, ada);
+    const fallbackListed = await ok<{ messages: { id: string }[] }>(
+      "mail.message.search",
+      {
+        mailbox: aliceBox,
+        subject: "Vermilion MIME fallback",
+      },
+      ada,
+    );
     assert.equal(fallbackListed.messages.length, 1);
     const fallbackMessageId = fallbackListed.messages[0].id;
-    const crossPartMoved = await ok<AnchorResolutionResult>("mail.anchor.resolve", {
-      mailbox: aliceBox,
-      message: fallbackMessageId,
-      mimePart: MAIL_PLAIN_MIME_PART,
-      startOffset: 0,
-      quote: { exact: htmlOnlyFallbackClause },
-    }, ada);
+    const crossPartMoved = await ok<AnchorResolutionResult>(
+      "mail.anchor.resolve",
+      {
+        mailbox: aliceBox,
+        message: fallbackMessageId,
+        mimePart: MAIL_PLAIN_MIME_PART,
+        startOffset: 0,
+        quote: { exact: htmlOnlyFallbackClause },
+      },
+      ada,
+    );
     assert.equal(crossPartMoved.status, "moved");
     assert.equal(crossPartMoved.resolvedAnchor?.kind, "mailPart");
     assert.equal(crossPartMoved.resolvedAnchor.mimePart, MAIL_HTML_MIME_PART);
 
     // Whitespace-only mailbox or message identifiers are rejected at input validation.
-    const blankMailbox = await api.capability("mail.anchor.resolve", {
-      mailbox: "   ",
-      message: fallbackMessageId,
-      mimePart: MAIL_PLAIN_MIME_PART,
-      startOffset: 0,
-    }, ada);
+    const blankMailbox = await api.capability(
+      "mail.anchor.resolve",
+      {
+        mailbox: "   ",
+        message: fallbackMessageId,
+        mimePart: MAIL_PLAIN_MIME_PART,
+        startOffset: 0,
+      },
+      ada,
+    );
     assert.equal(blankMailbox.status, 400);
-    const blankMessage = await api.capability("mail.anchor.resolve", {
-      mailbox: aliceBox,
-      message: "   ",
-      mimePart: MAIL_PLAIN_MIME_PART,
-      startOffset: 0,
-    }, ada);
+    const blankMessage = await api.capability(
+      "mail.anchor.resolve",
+      {
+        mailbox: aliceBox,
+        message: "   ",
+        mimePart: MAIL_PLAIN_MIME_PART,
+        startOffset: 0,
+      },
+      ada,
+    );
     assert.equal(blankMessage.status, 400);
 
     // 6. Revoking Ada's binding blocks both knowledge.passage.get and mail.anchor.resolve immediately.
     await ok("mail.admin.binding.set", { user: "ada", address: aliceBox, bound: false }, admin);
     assert.equal((await api.capability("knowledge.passage.get", { id: hit.id }, ada)).status, 404);
-    const revokedResolve = await ok<AnchorResolutionResult>("mail.anchor.resolve", {
-      mailbox: hit.anchor.mailboxId,
-      message: hit.anchor.messageId,
-      mimePart: hit.anchor.mimePart,
-      startOffset: hit.anchor.startOffset,
-      quote: hit.anchor.quote,
-    }, ada);
+    const revokedResolve = await ok<AnchorResolutionResult>(
+      "mail.anchor.resolve",
+      {
+        mailbox: hit.anchor.mailboxId,
+        message: hit.anchor.messageId,
+        mimePart: hit.anchor.mimePart,
+        startOffset: hit.anchor.startOffset,
+        quote: hit.anchor.quote,
+      },
+      ada,
+    );
     assert.equal(revokedResolve.status, "unavailable");
     assert.equal(revokedResolve.reason, "unreadable");
 
     // 7. Re-bind Ada and move the messages to Trash -> resolves as unavailable/deleted and leaves search.
     await ok("mail.admin.binding.set", { user: "ada", address: aliceBox, bound: true }, admin);
-    const allMessageIds = [...new Set(found.passages.map((p) => (p.anchor.kind === "mailPart" ? p.anchor.messageId : "")).filter(Boolean))];
+    const allMessageIds = [
+      ...new Set(found.passages.map((p) => (p.anchor.kind === "mailPart" ? p.anchor.messageId : "")).filter(Boolean)),
+    ];
     await ok("mail.message.move", { mailbox: aliceBox, messages: allMessageIds, to: "trash" }, ada);
-    const trashedResolve = await ok<AnchorResolutionResult>("mail.anchor.resolve", {
-      mailbox: hit.anchor.mailboxId,
-      message: hit.anchor.messageId,
-      mimePart: hit.anchor.mimePart,
-      startOffset: hit.anchor.startOffset,
-      quote: hit.anchor.quote,
-    }, ada);
+    const trashedResolve = await ok<AnchorResolutionResult>(
+      "mail.anchor.resolve",
+      {
+        mailbox: hit.anchor.mailboxId,
+        message: hit.anchor.messageId,
+        mimePart: hit.anchor.mimePart,
+        startOffset: hit.anchor.startOffset,
+        quote: hit.anchor.quote,
+      },
+      ada,
+    );
     assert.equal(trashedResolve.status, "unavailable");
     assert.equal(trashedResolve.reason, "deleted");
     assert.equal(trashedResolve.unavailableReason, "deleted");
 
-    const afterTrashSearch = await ok<KnowledgeSearchPage>("knowledge.search", {
-      query: "CobaltRenewalClause",
-      module: "mail",
-      ranking: "keyword",
-    }, ada);
+    const afterTrashSearch = await ok<KnowledgeSearchPage>(
+      "knowledge.search",
+      {
+        query: "CobaltRenewalClause",
+        module: "mail",
+        ranking: "keyword",
+      },
+      ada,
+    );
     assert.deepEqual(afterTrashSearch.passages, []);
   });
 }

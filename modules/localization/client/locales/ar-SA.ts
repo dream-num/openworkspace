@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "اتباع المنطقة الزمنية لهذا الجهاز",
   "localization.suggestion": "يقترح هذا الجهاز {values}.",
   "localization.useSuggestion": "استخدام اقتراحات الجهاز",
-  "localization.locked": "{by, select, department {قفل قسمك هذا الإعداد.} group {تم القفل بموجب سياسة مجموعة.} other {قفلت مؤسستك هذا الإعداد.}} {reason}",
+  "localization.locked":
+    "{by, select, department {قفل قسمك هذا الإعداد.} group {تم القفل بموجب سياسة مجموعة.} other {قفلت مؤسستك هذا الإعداد.}} {reason}",
   "localization.inherit": "استخدام الإعداد التلقائي للمؤسسة",
   "localization.source.default": "مكتسب من المنتج",
   "localization.source.language": "حسب لغة الواجهة",
@@ -30,7 +31,8 @@ export default {
   "localization.conflict": "تغيّرت الإعدادات منذ فتح الصفحة. أعِد تحميلها قبل الحفظ مجددًا.",
   "localization.reload": "إعادة تحميل الإعدادات",
   "localization.packs.title": "حزم اللغات",
-  "localization.packs.lead": "تُعرض نصوص واجهة مؤسستك للأعضاء بدلًا من نصوص الإصدار. غيّر بعض النصوص مثل أسماء المنتجات، أو أضف لغة كاملة إذا كانت الحزم تُدار على مستوى النشر.",
+  "localization.packs.lead":
+    "تُعرض نصوص واجهة مؤسستك للأعضاء بدلًا من نصوص الإصدار. غيّر بعض النصوص مثل أسماء المنتجات، أو أضف لغة كاملة إذا كانت الحزم تُدار على مستوى النشر.",
   "localization.packs.loading": "جارٍ تحميل حزم اللغات.",
   "localization.packs.mode.bundled": "تتيح الحزم المدمجة لمؤسستك تعديل ترجمات اللغات التي تمت مراجعتها.",
   "localization.packs.mode.managed": "تتيح الحزم المُدارة لمؤسستك أيضًا نشر ترجمات للغات التي تنتظر المراجعة.",
@@ -46,11 +48,13 @@ export default {
   "localization.packs.manage": "إدارة",
   "localization.packs.open": "إدارة حزمة {language}",
   "localization.packs.needsManaged": "يتطلب حزم لغات مُدارة",
-  "localization.packs.languageLead": "تُعرض النصوص المنشورة هنا للأعضاء الذين يستخدمون هذه اللغة بدلًا من نصوص الإصدار. تحتفظ كل ترجمة بأصلها الإنجليزي. إذا تغيّر الأصل في إصدار جديد، تُخفى الترجمة حتى تُحدَّث.",
+  "localization.packs.languageLead":
+    "تُعرض النصوص المنشورة هنا للأعضاء الذين يستخدمون هذه اللغة بدلًا من نصوص الإصدار. تحتفظ كل ترجمة بأصلها الإنجليزي. إذا تغيّر الأصل في إصدار جديد، تُخفى الترجمة حتى تُحدَّث.",
   "localization.packs.coverage": "نسبة التغطية",
   "localization.packs.current": "الإصدار {version}، نُشر في {when}",
   "localization.packs.notPublished": "لم تنشر مؤسستك حزمة لهذه اللغة.",
-  "localization.packs.counts": "رسائل مترجمة لهذا الإصدار: {translated} من {total}، تمت مراجعتها: {reviewed}، قديمة: {stale}",
+  "localization.packs.counts":
+    "رسائل مترجمة لهذا الإصدار: {translated} من {total}، تمت مراجعتها: {reviewed}، قديمة: {stale}",
   "localization.packs.texts": "النصوص",
   "localization.packs.messageId": "معرّف الرسالة",
   "localization.packs.text": "النص",
@@ -112,5 +116,5 @@ export default {
   "localization.startPage.useOrganization": "استخدام صفحة البدء لمؤسستي",
   "localization.startPage.saved": "تم حفظ تفضيل صفحة البدء.",
   "localization.app.settings.name": "الإعدادات",
-  "localization.admin.localization.packs.name": "حزم اللغات"
+  "localization.admin.localization.packs.name": "حزم اللغات",
 };

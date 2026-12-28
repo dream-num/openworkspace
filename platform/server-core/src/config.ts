@@ -1,20 +1,39 @@
 import { resolve } from "node:path";
+import { storeRoles } from "@open-workspace/core/cluster";
+import type { ClusterRole } from "@open-workspace/core/cluster";
 import type { ConfigDefinition } from "@open-workspace/core/configuration";
-import { storeRoles, type ClusterRole } from "@open-workspace/core/cluster";
 import { UNIVER_LICENSE as BROWSER_LICENSE } from "@open-workspace/core/license";
+import { resolveAddress } from "./address.ts";
+import type { WorkspaceAddress } from "./address.ts";
+import { readNodeFile, withNodeEnvironment } from "./cluster/node-file.ts";
+import type { NodeFile } from "./cluster/node-file.ts";
 import { readDeploymentFile } from "./config/loader.ts";
-import { readNodeFile, withNodeEnvironment, type NodeFile } from "./cluster/node-file.ts";
+import {
+  chatBatchReadsSetting,
+  chatWriterNodeSetting,
+  chatWritersSetting,
+  liveDedicatedSetting,
+  liveDirectSetting,
+  platformSettings,
+  s3PathStyle,
+  serviceLanHttpsSetting,
+} from "./config/platform.ts";
 import { check, fromText } from "./config/values.ts";
-import { chatBatchReadsSetting, chatWriterNodeSetting, chatWritersSetting, liveDedicatedSetting, liveDirectSetting, platformSettings, s3PathStyle, serviceLanHttpsSetting } from "./config/platform.ts";
-import { resolveAddress, type WorkspaceAddress } from "./address.ts";
 import { UNIVER_LICENSE, UNIVER_LICENSE_KEY } from "./license.ts";
 
 /** Decision 0056 limits an access token to one hour. An organization can shorten its mention task credentials. */
 export const taskCredentialLifetime = {
-  key: "identity.taskCredentialMaxSeconds", env: "WORKSPACE_IDENTITY_TASK_CREDENTIAL_MAX_SECONDS",
-  version: 1, type: "integer", label: "Longest a mention task credential lasts",
+  key: "identity.taskCredentialMaxSeconds",
+  env: "WORKSPACE_IDENTITY_TASK_CREDENTIAL_MAX_SECONDS",
+  version: 1,
+  type: "integer",
+  label: "Longest a mention task credential lasts",
   description: "Maximum seconds from exchange until expiry, within the one-hour access token life of decision 0056.",
-  default: 3600, minimum: 1, maximum: 3600, scopes: ["organization"], effect: "live",
+  default: 3600,
+  minimum: 1,
+  maximum: 3600,
+  scopes: ["organization"],
+  effect: "live",
 } satisfies ConfigDefinition;
 
 /** Everything the server takes from its environment, read in one place. */
@@ -64,7 +83,13 @@ export interface Config {
    * calls it. With `domains`, only people with a verified address at one of them are let in. The secret
    * stays on the server.
    */
-  oidc: { issuer: string | undefined; clientId: string | undefined; clientSecret: string | undefined; name: string | undefined; domains: string[] };
+  oidc: {
+    issuer: string | undefined;
+    clientId: string | undefined;
+    clientSecret: string | undefined;
+    name: string | undefined;
+    domains: string[];
+  };
   /**
    * The modules this deployment loads, by id, or `undefined` for all that the server has. WORKSPACE_MODULES
    * lists them; `none` loads none, which leaves the host: who is asking, the catalog and the server's status.
@@ -171,7 +196,19 @@ export interface Config {
    */
   mailBackupDir?: string;
   /** Optional native telephone process and the operator-approved SIP boundary. */
-  phone?: { binary: string; tlsBind?: string; tlsCert?: string; tlsKey?: string; tlsCa?: string; bind?: string; publicIp?: string; hosts: string[]; sources: string[]; media: string[]; ports?: number[] };
+  phone?: {
+    binary: string;
+    tlsBind?: string;
+    tlsCert?: string;
+    tlsKey?: string;
+    tlsCa?: string;
+    bind?: string;
+    publicIp?: string;
+    hosts: string[];
+    sources: string[];
+    media: string[];
+    ports?: number[];
+  };
   /**
    * Native Rust mail service settings (`open-workspace-mail`, decision 0105), read from WORKSPACE_MAIL_*.
    */
@@ -201,8 +238,15 @@ export interface Config {
   feedbackIssueToken?: string;
 }
 
-export interface LogSettings { format: "text" | "json"; level: "error" | "warn" | "info" | "debug" }
-export interface MetricsSettings { host: string; port: number; token?: string }
+export interface LogSettings {
+  format: "text" | "json";
+  level: "error" | "warn" | "info" | "debug";
+}
+export interface MetricsSettings {
+  host: string;
+  port: number;
+  token?: string;
+}
 
 export interface NativeMailSettings {
   /** Self-hosted mail backend (`native` via `open-workspace-mail`, decision 0105). */
@@ -242,7 +286,9 @@ export function nativeMailOf(env: NodeJS.ProcessEnv): NativeMailSettings {
   const engineExplicit = Boolean(rawEngine);
   const engine = rawEngine || "native";
   if (engine !== "native") {
-    throw new Error(`WORKSPACE_MAIL_ENGINE=${engine} is unsupported; only "native" (open-workspace-mail) is supported.`);
+    throw new Error(
+      `WORKSPACE_MAIL_ENGINE=${engine} is unsupported; only "native" (open-workspace-mail) is supported.`,
+    );
   }
   const failMode = env.WORKSPACE_MAIL_RSPAMD_FAIL_MODE?.trim().toLowerCase() || "open";
   if (failMode !== "open" && failMode !== "closed") {
@@ -253,10 +299,14 @@ export function nativeMailOf(env: NodeJS.ProcessEnv): NativeMailSettings {
     engine,
     engineExplicit,
     ...(env.WORKSPACE_MAIL_ENDPOINT?.trim() ? { endpoint: env.WORKSPACE_MAIL_ENDPOINT.trim() } : {}),
-    ...(env.WORKSPACE_MAIL_INTERNAL_SECRET?.trim() ? { internalSecret: env.WORKSPACE_MAIL_INTERNAL_SECRET.trim() } : {}),
+    ...(env.WORKSPACE_MAIL_INTERNAL_SECRET?.trim()
+      ? { internalSecret: env.WORKSPACE_MAIL_INTERNAL_SECRET.trim() }
+      : {}),
     ...(env.WORKSPACE_MAIL_GATEWAY_URL?.trim() ? { gatewayUrl: env.WORKSPACE_MAIL_GATEWAY_URL.trim() } : {}),
     ...(env.WORKSPACE_MAIL_SMTP_BIND?.trim() ? { smtpBind: env.WORKSPACE_MAIL_SMTP_BIND.trim() } : {}),
-    ...(env.WORKSPACE_MAIL_SUBMISSION_BIND?.trim() ? { submissionBind: env.WORKSPACE_MAIL_SUBMISSION_BIND.trim() } : {}),
+    ...(env.WORKSPACE_MAIL_SUBMISSION_BIND?.trim()
+      ? { submissionBind: env.WORKSPACE_MAIL_SUBMISSION_BIND.trim() }
+      : {}),
     ...(env.WORKSPACE_MAIL_IMAP_BIND?.trim() ? { imapBind: env.WORKSPACE_MAIL_IMAP_BIND.trim() } : {}),
     proxyProtocol: /^(1|true)$/i.test(env.WORKSPACE_MAIL_PROXY_PROTOCOL?.trim() ?? ""),
     ...(env.WORKSPACE_MAIL_TLS_CERT?.trim() ? { tlsCert: resolve(env.WORKSPACE_MAIL_TLS_CERT.trim()) } : {}),
@@ -264,15 +314,19 @@ export function nativeMailOf(env: NodeJS.ProcessEnv): NativeMailSettings {
     ...(env.WORKSPACE_MAIL_RSPAMD_URL?.trim() ? { rspamdUrl: env.WORKSPACE_MAIL_RSPAMD_URL.trim() } : {}),
     rspamdFailMode: failMode,
     ...(env.WORKSPACE_MAIL_CLAMAV_ADDR?.trim() ? { clamavAddr: env.WORKSPACE_MAIL_CLAMAV_ADDR.trim() } : {}),
-    ...(testing && env.WORKSPACE_MAIL_TEST_PEER_ADDR?.trim() ? { testPeerAddr: env.WORKSPACE_MAIL_TEST_PEER_ADDR.trim() } : {}),
+    ...(testing && env.WORKSPACE_MAIL_TEST_PEER_ADDR?.trim()
+      ? { testPeerAddr: env.WORKSPACE_MAIL_TEST_PEER_ADDR.trim() }
+      : {}),
   };
 }
 
 /** WORKSPACE_LOG and WORKSPACE_LOG_LEVEL, read. */
 export function logOf(format: string | undefined, level: string | undefined): LogSettings {
   const chosen = { format: format?.trim() || "text", level: level?.trim() || "info" };
-  if (chosen.format !== "text" && chosen.format !== "json") throw new Error(`WORKSPACE_LOG=${chosen.format} is not one of text and json.`);
-  if (!["error", "warn", "info", "debug"].includes(chosen.level)) throw new Error(`WORKSPACE_LOG_LEVEL=${chosen.level} is not one of error, warn, info and debug.`);
+  if (chosen.format !== "text" && chosen.format !== "json")
+    throw new Error(`WORKSPACE_LOG=${chosen.format} is not one of text and json.`);
+  if (!["error", "warn", "info", "debug"].includes(chosen.level))
+    throw new Error(`WORKSPACE_LOG_LEVEL=${chosen.level} is not one of error, warn, info and debug.`);
   return chosen as LogSettings;
 }
 
@@ -283,14 +337,18 @@ export function logOf(format: string | undefined, level: string | undefined): Lo
 export function metricsOf(value: string | undefined, token: string | undefined): MetricsSettings | undefined {
   const given = value?.trim();
   if (!given || given === "off") return undefined;
-  const found = /^(?:(\[[^\]]+\]|[^\s:\[\]]+):)?(\d{1,5})$/.exec(given);
+  const found = /^(?:(\[[^\]]+\]|[^\s:[\]]+):)?(\d{1,5})$/.exec(given);
   const port = Number(found?.[2]);
-  if (!found || port > 65535) throw new Error(`WORKSPACE_METRICS=${given} is not host:port, such as 127.0.0.1:9464, nor off.`);
+  if (!found || port > 65535)
+    throw new Error(`WORKSPACE_METRICS=${given} is not host:port, such as 127.0.0.1:9464, nor off.`);
   const host = (found[1] ?? "127.0.0.1").replace(/^\[|\]$/g, "");
   return { host, port, ...(token?.trim() ? { token: token.trim() } : {}) };
 }
 
-export type JournalSettings = { kind: "directory"; path: string } | { kind: "syslog"; address: string } | { kind: "s3"; bucket: string; prefix: string | undefined };
+export type JournalSettings =
+  | { kind: "directory"; path: string }
+  | { kind: "syslog"; address: string }
+  | { kind: "s3"; bucket: string; prefix: string | undefined };
 
 /** WORKSPACE_JOURNAL, read: a directory, a syslog address or a bucket. */
 export function journalOf(value: string | undefined): JournalSettings | undefined {
@@ -308,7 +366,8 @@ export function journalOf(value: string | undefined): JournalSettings | undefine
     if (!bucket) throw new Error("WORKSPACE_JOURNAL=s3://bucket/prefix names the bucket the journal goes in.");
     return { kind: "s3", bucket, prefix: rest.join("/").replace(/^\/+|\/+$/g, "") || undefined };
   }
-  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(given) && !given.startsWith("file://")) throw new Error(`WORKSPACE_JOURNAL=${given} is not a directory, a syslog address or an s3:// bucket.`);
+  if (/^[a-z][a-z0-9+.-]*:\/\//i.test(given) && !given.startsWith("file://"))
+    throw new Error(`WORKSPACE_JOURNAL=${given} is not a directory, a syslog address or an s3:// bucket.`);
   return { kind: "directory", path: resolve(given.startsWith("file://") ? new URL(given).pathname : given) };
 }
 
@@ -323,12 +382,23 @@ export type BusSettings = { kind: "memory" } | { kind: "redis"; urls: string[] }
 export function busOf(value: string | undefined): BusSettings {
   const given = value?.trim();
   if (!given || given === "memory") return { kind: "memory" };
-  const urls = given.split(",").map((url) => url.trim()).filter(Boolean);
+  const urls = given
+    .split(",")
+    .map((url) => url.trim())
+    .filter(Boolean);
   for (const url of urls) {
     let parsed: URL;
-    try { parsed = new URL(url); } catch { throw new Error("WORKSPACE_BUS is neither memory nor a list of redis:// or rediss:// addresses separated by commas."); }
-    if (parsed.protocol !== "redis:" && parsed.protocol !== "rediss:" || !parsed.hostname) {
-      throw new Error("WORKSPACE_BUS takes memory, or redis:// or rediss:// addresses with a host, separated by commas, such as redis://valkey:6379.");
+    try {
+      parsed = new URL(url);
+    } catch {
+      throw new Error(
+        "WORKSPACE_BUS is neither memory nor a list of redis:// or rediss:// addresses separated by commas.",
+      );
+    }
+    if ((parsed.protocol !== "redis:" && parsed.protocol !== "rediss:") || !parsed.hostname) {
+      throw new Error(
+        "WORKSPACE_BUS takes memory, or redis:// or rediss:// addresses with a host, separated by commas, such as redis://valkey:6379.",
+      );
     }
   }
   return { kind: "redis", urls };
@@ -365,21 +435,27 @@ function storageOf(variables: NodeJS.ProcessEnv, file: Config["deploymentFile"])
   if (endpoint) {
     const url = URL.parse(endpoint);
     if (!url || !["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
-      throw new Error("WORKSPACE_S3_ENDPOINT must be an HTTP or HTTPS address without credentials, a query or a fragment.");
+      throw new Error(
+        "WORKSPACE_S3_ENDPOINT must be an HTTP or HTTPS address without credentials, a query or a fragment.",
+      );
     }
   }
   const accessKeyId = env.WORKSPACE_S3_ACCESS_KEY_ID?.trim() || undefined;
   const secretAccessKey = env.WORKSPACE_S3_SECRET_ACCESS_KEY?.trim() || undefined;
-  if (Boolean(accessKeyId) !== Boolean(secretAccessKey)) throw new Error("WORKSPACE_S3_ACCESS_KEY_ID and WORKSPACE_S3_SECRET_ACCESS_KEY are a pair: set both, or neither.");
+  if (Boolean(accessKeyId) !== Boolean(secretAccessKey))
+    throw new Error("WORKSPACE_S3_ACCESS_KEY_ID and WORKSPACE_S3_SECRET_ACCESS_KEY are a pair: set both, or neither.");
   const pathStyle = fromText(s3PathStyle, env.WORKSPACE_S3_FORCE_PATH_STYLE ?? "");
   return {
     kind,
     s3: {
-      endpoint, region: env.WORKSPACE_S3_REGION?.trim() || "us-east-1", bucket,
+      endpoint,
+      region: env.WORKSPACE_S3_REGION?.trim() || "us-east-1",
+      bucket,
       prefix: env.WORKSPACE_S3_PREFIX?.trim().replace(/^\/+|\/+$/g, "") || undefined,
       // A store of one's own at an address of its own is addressed by path unless told otherwise.
       pathStyle: typeof pathStyle === "boolean" ? pathStyle : Boolean(endpoint),
-      accessKeyId, secretAccessKey,
+      accessKeyId,
+      secretAccessKey,
     },
   };
 }
@@ -388,7 +464,10 @@ function modulesOf(value: string | undefined) {
   const listed = value?.trim();
   if (!listed) return undefined;
   if (listed === "none") return [];
-  return listed.split(",").map((id) => id.trim()).filter(Boolean);
+  return listed
+    .split(",")
+    .map((id) => id.trim())
+    .filter(Boolean);
 }
 
 function workerOf(value: string | undefined): Config["worker"] {
@@ -400,28 +479,51 @@ function workerOf(value: string | undefined): Config["worker"] {
 /** What one process of the workspace server can run: the roles that share the stores, or the way in. */
 export const processRoles = ["api", "collab", "worker", "gateway", "search", "live", "exchange"] as const;
 export type ProcessRole = (typeof processRoles)[number];
-const workerRoles: Record<Config["worker"], ProcessRole[]> = { embedded: ["api", "collab", "worker"], off: ["api", "collab"], only: ["worker"] };
+const workerRoles: Record<Config["worker"], ProcessRole[]> = {
+  embedded: ["api", "collab", "worker"],
+  off: ["api", "collab"],
+  only: ["worker"],
+};
 
 /**
  * The roles of this process. A machine that joined runs only roles it joined for; the gateway runs alone, since it
  * holds none of the stores the others need. WORKSPACE_WORKER, the older way to run the worker apart, still works, and
  * is refused only where it says the opposite of WORKSPACE_ROLES.
  */
-function rolesOf(listed: string | undefined, worker: string | undefined, joined: readonly ClusterRole[] | undefined): ProcessRole[] {
-  const named = (listed ?? "").split(",").map((role) => role.trim()).filter(Boolean);
+function rolesOf(
+  listed: string | undefined,
+  worker: string | undefined,
+  joined: readonly ClusterRole[] | undefined,
+): ProcessRole[] {
+  const named = (listed ?? "")
+    .split(",")
+    .map((role) => role.trim())
+    .filter(Boolean);
   const wrong = named.filter((role) => !(processRoles as readonly string[]).includes(role));
-  if (wrong.length) throw new Error(`WORKSPACE_ROLES names ${wrong.join(", ")}: a process of the workspace server runs ${processRoles.join(", ")}.`);
+  if (wrong.length)
+    throw new Error(
+      `WORKSPACE_ROLES names ${wrong.join(", ")}: a process of the workspace server runs ${processRoles.join(", ")}.`,
+    );
   const machine = joined?.filter((role): role is ProcessRole => (processRoles as readonly string[]).includes(role));
   let roles: ProcessRole[];
   if (named.length) {
     roles = processRoles.filter((role) => named.includes(role));
     const mode = worker?.trim();
-    const implied = !roles.includes("worker") ? "off" : roles.includes("api") || roles.includes("collab") ? "embedded" : "only";
+    const implied = !roles.includes("worker")
+      ? "off"
+      : roles.includes("api") || roles.includes("collab")
+        ? "embedded"
+        : "only";
     if (mode && mode !== implied) {
-      throw new Error(`WORKSPACE_WORKER=${mode} says otherwise than WORKSPACE_ROLES=${roles.join(",")}. Leave WORKSPACE_WORKER out: the roles say whether the worker runs.`);
+      throw new Error(
+        `WORKSPACE_WORKER=${mode} says otherwise than WORKSPACE_ROLES=${roles.join(",")}. Leave WORKSPACE_WORKER out: the roles say whether the worker runs.`,
+      );
     }
     const foreign = machine ? roles.filter((role) => !machine.includes(role)) : [];
-    if (foreign.length) throw new Error(`This machine joined its cluster for ${joined!.join(", ")}, not ${foreign.join(", ")}. Join it with a token for those roles, or run the ones it has.`);
+    if (foreign.length)
+      throw new Error(
+        `This machine joined its cluster for ${joined!.join(", ")}, not ${foreign.join(", ")}. Join it with a token for those roles, or run the ones it has.`,
+      );
   } else {
     const wanted = workerRoles[workerOf(worker)];
     const stores = machine?.filter((role) => (storeRoles as readonly string[]).includes(role));
@@ -431,25 +533,37 @@ function rolesOf(listed: string | undefined, worker: string | undefined, joined:
     else if (stores?.includes("live")) roles = ["live"];
     else if (stores?.length) roles = wanted.filter((role) => stores.includes(role));
     else roles = machine?.includes("gateway") ? ["gateway"] : wanted;
-    if (!roles.length) throw new Error(`This machine joined its cluster for ${joined!.join(", ")}, and WORKSPACE_WORKER=${worker?.trim()} leaves none of them to run. Name the roles with WORKSPACE_ROLES.`);
+    if (!roles.length)
+      throw new Error(
+        `This machine joined its cluster for ${joined!.join(", ")}, and WORKSPACE_WORKER=${worker?.trim()} leaves none of them to run. Name the roles with WORKSPACE_ROLES.`,
+      );
   }
-  if (roles.includes("exchange") && (roles.length !== 1 || joined?.length !== 1)) throw new Error("Office conversions need a dedicated cluster member joined with --roles exchange.");
-  if (roles.includes("search") && (roles.length !== 1 || joined?.length !== 1)) throw new Error("Search needs a dedicated cluster member joined with --roles search.");
-  if (roles.includes("live") && roles.length !== 1) throw new Error("Run the live role in a dedicated process with --roles live.");
-  if (roles.includes("gateway") && roles.length > 1) throw new Error("The gateway runs in a process of its own: start it with --roles gateway (WORKSPACE_ROLES=gateway), and the other roles in others.");
+  if (roles.includes("exchange") && (roles.length !== 1 || joined?.length !== 1))
+    throw new Error("Office conversions need a dedicated cluster member joined with --roles exchange.");
+  if (roles.includes("search") && (roles.length !== 1 || joined?.length !== 1))
+    throw new Error("Search needs a dedicated cluster member joined with --roles search.");
+  if (roles.includes("live") && roles.length !== 1)
+    throw new Error("Run the live role in a dedicated process with --roles live.");
+  if (roles.includes("gateway") && roles.length > 1)
+    throw new Error(
+      "The gateway runs in a process of its own: start it with --roles gateway (WORKSPACE_ROLES=gateway), and the other roles in others.",
+    );
   return roles;
 }
 
 function gatewayTlsOf(certificate: string | undefined, key: string | undefined): Config["gatewayTls"] {
   const files = { certificate: certificate?.trim(), key: key?.trim() };
   if (!files.certificate && !files.key) return undefined;
-  if (!files.certificate || !files.key) throw new Error("WORKSPACE_GATEWAY_TLS_CERT and WORKSPACE_GATEWAY_TLS_KEY are a pair: set both, or neither for plain HTTP.");
+  if (!files.certificate || !files.key)
+    throw new Error(
+      "WORKSPACE_GATEWAY_TLS_CERT and WORKSPACE_GATEWAY_TLS_KEY are a pair: set both, or neither for plain HTTP.",
+    );
   return { certificate: resolve(files.certificate), key: resolve(files.key) };
 }
 
 function deploymentList(value: string | undefined, file: unknown) {
   const entries = value?.trim() ? value.split(",") : Array.isArray(file) ? file : undefined;
-  return entries?.map(entry => String(entry).trim()).filter(Boolean);
+  return entries?.map((entry) => String(entry).trim()).filter(Boolean);
 }
 
 /** A deployment's own pair replaces the development pair as a whole: half a pair is a mistake, not a choice. */
@@ -457,7 +571,10 @@ function serverLicense(env: NodeJS.ProcessEnv): Config["serverLicense"] {
   const license = env.UNIVER_LICENSE?.trim();
   const licenseKey = env.UNIVER_LICENSE_KEY?.trim();
   if (!license && !licenseKey) return { license: UNIVER_LICENSE, licenseKey: UNIVER_LICENSE_KEY, development: true };
-  if (!license || !licenseKey) throw new Error("UNIVER_LICENSE and UNIVER_LICENSE_KEY are a pair: set both, or neither to use the development license.");
+  if (!license || !licenseKey)
+    throw new Error(
+      "UNIVER_LICENSE and UNIVER_LICENSE_KEY are a pair: set both, or neither to use the development license.",
+    );
   return { license, licenseKey, development: false };
 }
 
@@ -471,7 +588,8 @@ function processOf(env: NodeJS.ProcessEnv, node: NodeFile | undefined): Pick<Con
 /** A native service's persistent equivalent of the installed foreground command's --lan-https option. */
 export function serviceLanHttps(env: NodeJS.ProcessEnv = process.env, file?: Config["deploymentFile"]): boolean {
   const configured = file?.[serviceLanHttpsSetting.key];
-  const fromFile = configured === undefined ? serviceLanHttpsSetting.default : check(serviceLanHttpsSetting, configured);
+  const fromFile =
+    configured === undefined ? serviceLanHttpsSetting.default : check(serviceLanHttpsSetting, configured);
   const fromEnv = fromText(serviceLanHttpsSetting, env.WORKSPACE_SERVICE_LAN_HTTPS ?? "");
   return (fromEnv ?? fromFile) === true;
 }
@@ -479,17 +597,23 @@ export function serviceLanHttps(env: NodeJS.ProcessEnv = process.env, file?: Con
 function localOcr(env: NodeJS.ProcessEnv): Config["localOcr"] {
   const value = env.WORKSPACE_OCR_PORT?.trim();
   if (!value) return undefined;
-  if (!/^[1-9]\d{0,4}$/.test(value) || Number(value) > 65535) throw new Error("WORKSPACE_OCR_PORT must be a port from 1 to 65535.");
+  if (!/^[1-9]\d{0,4}$/.test(value) || Number(value) > 65535)
+    throw new Error("WORKSPACE_OCR_PORT must be a port from 1 to 65535.");
   return { port: Number(value), region: env.WORKSPACE_OCR_REGION?.trim() || undefined };
 }
 
 /** The first member may take some of its settings from the deployment file or the
  * environment. Record only the effective locations, without copying credentials. */
 export function storeLocations({ bus, storage }: Pick<Config, "bus" | "storage">): NonNullable<NodeFile["locations"]> {
-  const redis = bus.kind === "redis" ? bus.urls.map(value => {
-    const url = new URL(value);
-    return url.protocol + "//" + url.host + url.pathname;
-  }).sort() : [];
+  const redis =
+    bus.kind === "redis"
+      ? bus.urls
+          .map((value) => {
+            const url = new URL(value);
+            return url.protocol + "//" + url.host + url.pathname;
+          })
+          .sort()
+      : [];
   if (storage.kind !== "s3") return { redis };
   const { bucket, region, endpoint, prefix } = storage.s3;
   return { redis, s3: { bucket, region, endpoint, prefix } };
@@ -499,20 +623,34 @@ function verifyMemberStores(node: NodeFile, bus: BusSettings, storage: StorageSe
   const saved = node.environment;
   // A join receives complete settings. An older first member stored only the CLI
   // overrides. For those members check only the fields actually recorded.
-  const previous = node.locations ?? storeLocations({
-    bus: busOf(saved.WORKSPACE_BUS), storage: storageOf(saved, undefined),
-  });
+  const previous =
+    node.locations ??
+    storeLocations({
+      bus: busOf(saved.WORKSPACE_BUS),
+      storage: storageOf(saved, undefined),
+    });
   const current = storeLocations({ bus, storage });
-  if (previous.redis.length && (previous.redis.length !== current.redis.length || previous.redis.some((address, i) => address !== current.redis[i]))) {
-    throw new Error("This member must use the Redis endpoints saved at join. Change the shared bus across the cluster before rejoining.");
+  if (
+    previous.redis.length &&
+    (previous.redis.length !== current.redis.length ||
+      previous.redis.some((address, i) => address !== current.redis[i]))
+  ) {
+    throw new Error(
+      "This member must use the Redis endpoints saved at join. Change the shared bus across the cluster before rejoining.",
+    );
   }
   if (!previous.s3) return;
   const complete = node.locations || node.control.length;
-  if (!current.s3 || previous.s3.bucket !== current.s3.bucket
-    || ((complete || saved.WORKSPACE_S3_PREFIX) && previous.s3.prefix !== current.s3.prefix)
-    || ((complete || saved.WORKSPACE_S3_REGION) && previous.s3.region !== current.s3.region)
-    || ((complete || saved.WORKSPACE_S3_ENDPOINT) && previous.s3.endpoint !== current.s3.endpoint)) {
-    throw new Error("This member must use the S3 location saved at join. Move the shared store across the cluster before rejoining.");
+  if (
+    !current.s3 ||
+    previous.s3.bucket !== current.s3.bucket ||
+    ((complete || saved.WORKSPACE_S3_PREFIX) && previous.s3.prefix !== current.s3.prefix) ||
+    ((complete || saved.WORKSPACE_S3_REGION) && previous.s3.region !== current.s3.region) ||
+    ((complete || saved.WORKSPACE_S3_ENDPOINT) && previous.s3.endpoint !== current.s3.endpoint)
+  ) {
+    throw new Error(
+      "This member must use the S3 location saved at join. Move the shared store across the cluster before rejoining.",
+    );
   }
 }
 
@@ -527,7 +665,8 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
     const value = configured === undefined ? setting.default : check(setting, configured);
     return fromText(setting, raw ?? "") ?? value;
   };
-  const chatWriterNode = (routing(chatWriterNodeSetting, env.WORKSPACE_CHAT_WRITER_NODE) as string | undefined)?.trim() || undefined;
+  const chatWriterNode =
+    (routing(chatWriterNodeSetting, env.WORKSPACE_CHAT_WRITER_NODE) as string | undefined)?.trim() || undefined;
   const chatWriters = routing(chatWritersSetting, env.WORKSPACE_CHAT_WRITERS) as number | undefined;
   const storage = storageOf(env, deploymentFile);
   const bus = busOf(env.WORKSPACE_BUS);
@@ -539,19 +678,30 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
   const auth = env.WORKSPACE_AUTH?.trim() || "local";
   const configured = deploymentFile?.["workspace.url"];
   const address = resolveAddress({
-    data, host, port, auth, url: env.WORKSPACE_URL?.trim() || (typeof configured === "string" ? configured.trim() : undefined) || node?.url,
+    data,
+    host,
+    port,
+    auth,
+    url: env.WORKSPACE_URL?.trim() || (typeof configured === "string" ? configured.trim() : undefined) || node?.url,
     aliases: deploymentList(env.WORKSPACE_TRUSTED_ORIGINS, deploymentFile?.["workspace.trustedOrigins"]),
     trustedProxies: deploymentList(env.WORKSPACE_TRUSTED_PROXIES, deploymentFile?.["workspace.trustedProxies"]),
   });
   const server = serverLicense(env);
   const searchEngine = env.WORKSPACE_SEARCH_ENGINE?.trim() || "tantivy";
-  if (searchEngine !== "tantivy" && searchEngine !== "database" && searchEngine !== "replicas") throw new Error("WORKSPACE_SEARCH_ENGINE must be tantivy, database or replicas.");
+  if (searchEngine !== "tantivy" && searchEngine !== "database" && searchEngine !== "replicas")
+    throw new Error("WORKSPACE_SEARCH_ENGINE must be tantivy, database or replicas.");
   return {
-    host, port, data,
+    host,
+    port,
+    data,
     searchEngine,
     localOcr: localOcr(env),
     renderPage: env.WORKSPACE_RENDER_PAGE ?? resolve(import.meta.dirname, "../../../dist-render"),
-    coversUrl: env.WORKSPACE_COVERS_URL?.trim() || (typeof deploymentFile?.["workspace.coversUrl"] === "string" ? deploymentFile["workspace.coversUrl"].trim() : undefined),
+    coversUrl:
+      env.WORKSPACE_COVERS_URL?.trim() ||
+      (typeof deploymentFile?.["workspace.coversUrl"] === "string"
+        ? deploymentFile["workspace.coversUrl"].trim()
+        : undefined),
     coversDebounceSeconds: (() => {
       const raw = env.WORKSPACE_COVERS_DEBOUNCE_SECONDS ?? deploymentFile?.["workspace.coversDebounceSeconds"];
       const parsed = raw !== undefined && String(raw).trim() !== "" ? Number(raw) : 30;
@@ -559,13 +709,17 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
     })(),
     webRoot: env.WORKSPACE_WEB_ROOT?.trim() ? resolve(env.WORKSPACE_WEB_ROOT.trim()) : undefined,
     browserLicense: env.VITE_UNIVER_LICENSE?.trim() || (!server.development ? server.license : BROWSER_LICENSE),
-    auth, ...address,
+    auth,
+    ...address,
     oidc: {
       issuer: env.WORKSPACE_OIDC_ISSUER?.trim() || undefined,
       clientId: env.WORKSPACE_OIDC_CLIENT_ID?.trim() || undefined,
       clientSecret: env.WORKSPACE_OIDC_CLIENT_SECRET?.trim() || undefined,
       name: env.WORKSPACE_OIDC_NAME?.trim() || undefined,
-      domains: (env.WORKSPACE_OIDC_DOMAINS ?? "").split(",").map((domain) => domain.trim().toLowerCase()).filter(Boolean),
+      domains: (env.WORKSPACE_OIDC_DOMAINS ?? "")
+        .split(",")
+        .map((domain) => domain.trim().toLowerCase())
+        .filter(Boolean),
     },
     modules: modulesOf(env.WORKSPACE_MODULES),
     database: env.WORKSPACE_DATABASE?.trim() || "sqlite",
@@ -573,7 +727,8 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
     databaseReplicaUrl: env.WORKSPACE_DATABASE_REPLICA_URL?.trim() || undefined,
     databasePool: Math.max(2, Number(env.WORKSPACE_DATABASE_POOL?.trim() || 10) || 10),
     databaseFailoverWait: Math.max(0, Number(env.WORKSPACE_DATABASE_FAILOVER_WAIT?.trim() || 60) || 0) * 1000,
-    storage, bus,
+    storage,
+    bus,
     liveRouter: env.WORKSPACE_LIVE_ROUTER?.trim() || undefined,
     liveDedicated: routing(liveDedicatedSetting, env.WORKSPACE_LIVE_DEDICATED) === true,
     liveDirect: routing(liveDirectSetting, env.WORKSPACE_LIVE_DIRECT) === true,
@@ -581,22 +736,39 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
     chatWriterNode,
     chatWriters: chatWriters ?? (chatWriterNode ? 1 : undefined),
     secretKey: env.WORKSPACE_SECRET_KEY?.trim() || undefined,
-    configFile, deploymentFile,
-    variables: Object.fromEntries(Object.entries(env).filter((entry): entry is [string, string] => entry[0].startsWith("WORKSPACE_") && entry[1] !== undefined)),
+    configFile,
+    deploymentFile,
+    variables: Object.fromEntries(
+      Object.entries(env).filter(
+        (entry): entry is [string, string] => entry[0].startsWith("WORKSPACE_") && entry[1] !== undefined,
+      ),
+    ),
     testing: env.WORKSPACE_TESTING === "1",
-    phone: env.WORKSPACE_PHONE_BINARY?.trim() ? {
-      binary: resolve(env.WORKSPACE_PHONE_BINARY.trim()),
-      bind: env.WORKSPACE_PHONE_SIP_BIND?.trim() || undefined,
-      tlsBind: env.WORKSPACE_PHONE_TLS_BIND?.trim() || undefined,
-      tlsCert: env.WORKSPACE_PHONE_TLS_CERT?.trim() || undefined,
-      tlsKey: env.WORKSPACE_PHONE_TLS_KEY?.trim() || undefined,
-      tlsCa: env.WORKSPACE_PHONE_TLS_CA?.trim() || undefined,
-      publicIp: env.WORKSPACE_PHONE_PUBLIC_IP?.trim() || undefined,
-      hosts: (env.WORKSPACE_PHONE_HOSTS ?? "").toLowerCase().split(",").map(s => s.trim()).filter(Boolean),
-      sources: (env.WORKSPACE_PHONE_SOURCES ?? "").split(",").map(s => s.trim()).filter(Boolean),
-      media: (env.WORKSPACE_PHONE_MEDIA ?? "").split(",").map(s => s.trim()).filter(Boolean),
-      ports: env.WORKSPACE_PHONE_PORTS?.split("-").map(Number),
-    } : undefined,
+    phone: env.WORKSPACE_PHONE_BINARY?.trim()
+      ? {
+          binary: resolve(env.WORKSPACE_PHONE_BINARY.trim()),
+          bind: env.WORKSPACE_PHONE_SIP_BIND?.trim() || undefined,
+          tlsBind: env.WORKSPACE_PHONE_TLS_BIND?.trim() || undefined,
+          tlsCert: env.WORKSPACE_PHONE_TLS_CERT?.trim() || undefined,
+          tlsKey: env.WORKSPACE_PHONE_TLS_KEY?.trim() || undefined,
+          tlsCa: env.WORKSPACE_PHONE_TLS_CA?.trim() || undefined,
+          publicIp: env.WORKSPACE_PHONE_PUBLIC_IP?.trim() || undefined,
+          hosts: (env.WORKSPACE_PHONE_HOSTS ?? "")
+            .toLowerCase()
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          sources: (env.WORKSPACE_PHONE_SOURCES ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          media: (env.WORKSPACE_PHONE_MEDIA ?? "")
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          ports: env.WORKSPACE_PHONE_PORTS?.split("-").map(Number),
+        }
+      : undefined,
     ...processOf(env, node),
     workerInterval: Number(env.WORKSPACE_WORKER_INTERVAL?.trim() || 1000),
     drainMs: Math.max(0, Number(env.WORKSPACE_DRAIN_SECONDS?.trim() || 30) || 0) * 1000,
@@ -610,12 +782,19 @@ export function readConfig(given: NodeJS.ProcessEnv = process.env): Config {
     ...(env.WORKSPACE_MAIL_BACKUP_DIR?.trim() ? { mailBackupDir: resolve(env.WORKSPACE_MAIL_BACKUP_DIR.trim()) } : {}),
     nativeMail: nativeMailOf(env),
     ...(env.WORKSPACE_DATA_SYNC_SQLITE_DIR?.trim()
-      ? { dataSyncSqliteDirs: env.WORKSPACE_DATA_SYNC_SQLITE_DIR.split(",").map((dir) => dir.trim()).filter(Boolean).map((dir) => resolve(dir)) }
+      ? {
+          dataSyncSqliteDirs: env.WORKSPACE_DATA_SYNC_SQLITE_DIR.split(",")
+            .map((dir) => dir.trim())
+            .filter(Boolean)
+            .map((dir) => resolve(dir)),
+        }
       : {}),
     log: logOf(env.WORKSPACE_LOG, env.WORKSPACE_LOG_LEVEL),
     ...(metrics ? { metrics } : {}),
     ...(env.WORKSPACE_FEEDBACK_ISSUE_URL?.trim() ? { feedbackIssueUrl: env.WORKSPACE_FEEDBACK_ISSUE_URL.trim() } : {}),
-    ...(env.WORKSPACE_FEEDBACK_ISSUE_TOKEN?.trim() ? { feedbackIssueToken: env.WORKSPACE_FEEDBACK_ISSUE_TOKEN.trim() } : {}),
+    ...(env.WORKSPACE_FEEDBACK_ISSUE_TOKEN?.trim()
+      ? { feedbackIssueToken: env.WORKSPACE_FEEDBACK_ISSUE_TOKEN.trim() }
+      : {}),
     serverLicense: server,
     ...(node ? { node } : {}),
   };

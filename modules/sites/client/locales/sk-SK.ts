@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Údaje pre {name}",
   "sites.dashboard.create": "Vytvoriť a prepojiť vzorovú tabuľku",
   "sites.dashboard.retry": "Znova skúsiť prepojiť vytvorenú tabuľku",
-  "sites.dashboard.growth": "Vyberte deň (YYYY-MM-DD), kanál, návštevy a aktivácie. Použite nezáporné čísla. Panel sčíta riadky za každý deň.",
-  "sites.dashboard.revenue": "Vyberte mesiac (YYYY-MM), kanál, predaj a vratky. Použite nezáporné sumy v USD. Mesačné čisté tržby tvoria predaje po odpočítaní vratiek.",
+  "sites.dashboard.growth":
+    "Vyberte deň (YYYY-MM-DD), kanál, návštevy a aktivácie. Použite nezáporné čísla. Panel sčíta riadky za každý deň.",
+  "sites.dashboard.revenue":
+    "Vyberte mesiac (YYYY-MM), kanál, predaj a vratky. Použite nezáporné sumy v USD. Mesačné čisté tržby tvoria predaje po odpočítaní vratiek.",
   "sites.dashboard.day": "Deň",
   "sites.dashboard.month": "Mesiac",
   "sites.dashboard.channel": "Kanál",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "Predchádzajúci členovia",
   "sites.admin.nextPeople": "Nasledujúci členovia",
   "sites.buildWithAi": "Vytvoriť pomocou AI",
-  "sites.buildPrompt": "Pomôž mi vytvoriť webovú lokalitu. Najprv sa opýtaj na publikum, ciele a stránky. Potom vytvor návrh, ktorý si pred zverejnením pozriem.",
+  "sites.buildPrompt":
+    "Pomôž mi vytvoriť webovú lokalitu. Najprv sa opýtaj na publikum, ciele a stránky. Potom vytvor návrh, ktorý si pred zverejnením pozriem.",
   "sites.accept": "Prijať",
   "sites.addItem": "Pridať položku",
   "sites.addressStays": "Na tejto adrese sa otvára webová lokalita. Pri opätovnom zverejnení zostane rovnaká.",
@@ -27,13 +30,15 @@ export default {
   "sites.admin.addGroup": "Pridať skupinu",
   "sites.admin.addPerson": "Pridať osobu",
   "sites.admin.audience": "Publikum",
-  "sites.admin.audienceHint": "Zverejnenú domovskú stránku spoločnosti môže otvoriť celá organizácia, skupiny alebo určení ľudia. Hostí treba uviesť menovite.",
+  "sites.admin.audienceHint":
+    "Zverejnenú domovskú stránku spoločnosti môže otvoriť celá organizácia, skupiny alebo určení ľudia. Hostí treba uviesť menovite.",
   "sites.admin.audienceNone": "Zatiaľ nikto. Otvoriť ju môžu len vydavatelia a členovia zdieľaného disku.",
   "sites.admin.change": "Zmeniť",
   "sites.admin.current": "Aktuálna domovská stránka spoločnosti",
   "sites.admin.designate": "Určiť",
   "sites.admin.designateAnother": "Určiť inú webovú lokalitu",
-  "sites.admin.designateHint": "Určená webová lokalita sa presunie na zdieľaný disk a bude patriť organizácii. Autorovi zostanú len práva, ktoré mu udelíte. Názov, logo, navigácia, publikum, vydavatelia a adresa sa nezmenia.",
+  "sites.admin.designateHint":
+    "Určená webová lokalita sa presunie na zdieľaný disk a bude patriť organizácii. Autorovi zostanú len práva, ktoré mu udelíte. Názov, logo, navigácia, publikum, vydavatelia a adresa sa nezmenia.",
   "sites.admin.designateNamed": "Určiť „{name}“",
   "sites.admin.designatedBy": "Určil používateľ {name}",
   "sites.admin.everyone": "Všetci v organizácii",
@@ -48,7 +53,8 @@ export default {
   "sites.admin.kind.page": "Stránka webovej lokality",
   "sites.admin.kind.url": "Webová adresa",
   "sites.admin.label": "Štítok",
-  "sites.admin.lead": "Domovská stránka spoločnosti je webová lokalita organizácie. Pracovný priestor zobrazí zverejnenú verziu na vlastnej adrese pod hlavičkou s logom a navigáciou.",
+  "sites.admin.lead":
+    "Domovská stránka spoločnosti je webová lokalita organizácie. Pracovný priestor zobrazí zverejnenú verziu na vlastnej adrese pod hlavičkou s logom a navigáciou.",
   "sites.admin.leadsTo.file": "Súbor na Disku: {value}",
   "sites.admin.leadsTo.page": "Stránka: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,14 +62,17 @@ export default {
   "sites.admin.logoHint": "Obrázok PNG, JPEG, WebP alebo GIF do {size} kB.",
   "sites.admin.logoTooLarge": "Obrázok je väčší ako {size} kB. Vyberte menší.",
   "sites.admin.look": "Názov, logo a farby",
-  "sites.admin.lookHint": "Prvky hlavičky domovskej stránky spoločnosti. Stránky dostanú farby a logo bez zmeny kódu HTML.",
+  "sites.admin.lookHint":
+    "Prvky hlavičky domovskej stránky spoločnosti. Stránky dostanú farby a logo bez zmeny kódu HTML.",
   "sites.admin.moveDown": "Presunúť položku {number} nadol",
   "sites.admin.moveUp": "Presunúť položku {number} nahor",
   "sites.admin.name": "Názov",
   "sites.admin.navigation": "Navigácia",
-  "sites.admin.navigationHint": "Odkazy v poradí v hlavičke. Zmeny sa prejavia hneď bez opätovného zverejnenia lokality.",
+  "sites.admin.navigationHint":
+    "Odkazy v poradí v hlavičke. Zmeny sa prejavia hneď bez opätovného zverejnenia lokality.",
   "sites.admin.noNavigation": "Zatiaľ žiadne odkazy",
-  "sites.admin.noSites": "Webová lokalita s týmto názvom neexistuje. Vytvorte ju v aplikácii Webové lokality a určte ju tu.",
+  "sites.admin.noSites":
+    "Webová lokalita s týmto názvom neexistuje. Vytvorte ju v aplikácii Webové lokality a určte ju tu.",
   "sites.admin.notDesignated": "Zatiaľ bez domovskej stránky spoločnosti",
   "sites.admin.notPublished": "Zatiaľ nezverejnené",
   "sites.admin.open": "Otvoriť domovskú stránku spoločnosti",
@@ -73,7 +82,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Hlavná farba",
   "sites.admin.publishers": "Vydavatelia",
-  "sites.admin.publishersHint": "Ľudia a skupiny, ktoré môžu zobraziť ukážku návrhu, zverejniť verziu a obnoviť staršiu verziu.",
+  "sites.admin.publishersHint":
+    "Ľudia a skupiny, ktoré môžu zobraziť ukážku návrhu, zverejniť verziu a obnoviť staršiu verziu.",
   "sites.admin.publishersNone": "Zatiaľ nikto. Zverejňovať môžu len správcovia zdieľaného disku.",
   "sites.admin.release": "Verzia {number}, zverejnená {when}",
   "sites.admin.remove": "Odstrániť",
@@ -84,7 +94,8 @@ export default {
   "sites.admin.save": "Uložiť",
   "sites.admin.site": "Domovská stránka firmy",
   "sites.admin.siteGone": "Odstránená webová lokalita",
-  "sites.admin.siteHint": "Vyberte webovú lokalitu vytvorenú v aplikácii Webové lokality a uloženú na Disku organizácie. Jej zverejnená verzia bude domovskou stránkou spoločnosti. Môžete hľadať podľa názvu.",
+  "sites.admin.siteHint":
+    "Vyberte webovú lokalitu vytvorenú v aplikácii Webové lokality a uloženú na Disku organizácie. Jej zverejnená verzia bude domovskou stránkou spoločnosti. Môžete hľadať podľa názvu.",
   "sites.admin.siteUnavailable": "Táto lokalita je v koši alebo bola odstránená. Obnovte ju na Disku alebo určte inú.",
   "sites.admin.sitesFound": "Nájdené webové lokality",
   "sites.admin.surface": "Pozadie hlavičky",
@@ -109,7 +120,8 @@ export default {
   "sites.bound.inForm": "Vo formulári",
   "sites.bound.manage": "Údaje z tabuliek",
   "sites.bound.name": "Názov na stránke",
-  "sites.bound.nameHint": "Začnite písmenom a použite malé písmená, číslice a spojovníky. Stránka týmto názvom deklaruje zoznam aj formulár.",
+  "sites.bound.nameHint":
+    "Začnite písmenom a použite malé písmená, číslice a spojovníky. Stránka týmto názvom deklaruje zoznam aj formulár.",
   "sites.bound.namedRange": "{name} ({range}), pomenovaný rozsah",
   "sites.bound.noHeaders": "Prvý riadok je prázdny. Má obsahovať hlavičky stĺpcov.",
   "sites.bound.none": "Táto lokalita nezobrazuje údaje z tabuliek.",
@@ -123,9 +135,11 @@ export default {
   "sites.bound.problem.table": "Prepojená dátová tabuľka bola odstránená. Prepojte ju znova.",
   "sites.bound.publishAnyway": "Napriek tomu zverejniť",
   "sites.bound.range": "Rozsah",
-  "sites.bound.rangeHint": "Prvý riadok obsahuje hlavičky. Rozsah sa uloží s názvom, takže po vložení riadkov nad ním zostanú údaje v rozsahu.",
+  "sites.bound.rangeHint":
+    "Prvý riadok obsahuje hlavičky. Rozsah sa uloží s názvom, takže po vložení riadkov nad ním zostanú údaje v rozsahu.",
   "sites.bound.readColumns": "Načítať stĺpce",
-  "sites.bound.readersNote": "Návštevníci zobrazujú a pridávajú údaje podľa vlastných práv k tabuľke. Zdieľaním lokality sa tabuľka nezdieľa.",
+  "sites.bound.readersNote":
+    "Návštevníci zobrazujú a pridávajú údaje podľa vlastných práv k tabuľke. Zdieľaním lokality sa tabuľka nezdieľa.",
   "sites.bound.removeName": "Odstrániť {name}",
   "sites.bound.role.none": "Mimo formulára",
   "sites.bound.role.required": "Povinné",
@@ -145,20 +159,23 @@ export default {
   "sites.bound.table": "{name} ({range}), tabuľka",
   "sites.bound.target": "Údaje",
   "sites.bound.text.cannotDownload": "Nemáte povolenie stiahnuť tieto údaje.",
-  "sites.bound.text.cannotSubmit": "Údaje môžete zobraziť. Na pridanie záznamu požiadajte vlastníka hárka o právo na úpravy.",
+  "sites.bound.text.cannotSubmit":
+    "Údaje môžete zobraziť. Na pridanie záznamu požiadajte vlastníka hárka o právo na úpravy.",
   "sites.bound.text.download": "Stiahnuť",
   "sites.bound.text.downloadAll": "Stiahnuť všetky záznamy zoznamu ako CSV",
   "sites.bound.text.downloaded": "Stiahnuté záznamy: {records}",
   "sites.bound.text.empty": "Zatiaľ tu nič nie je.",
   "sites.bound.text.next": "Ďalej",
-  "sites.bound.text.noAccess": "Stránku môžete otvoriť, ale hárok s údajmi s vami nie je zdieľaný. Požiadajte vlastníka o prístup.",
+  "sites.bound.text.noAccess":
+    "Stránku môžete otvoriť, ale hárok s údajmi s vami nie je zdieľaný. Požiadajte vlastníka o prístup.",
   "sites.bound.text.previous": "Predchádzajúce",
   "sites.bound.text.range": "{from}–{to} z {total}",
   "sites.bound.text.sending": "Odosiela sa…",
   "sites.bound.text.submit": "Odoslať",
   "sites.bound.text.submitted": "Uložené. Váš záznam bol pridaný.",
   "sites.bound.text.trying": "Počíta sa…",
-  "sites.bound.text.unavailable": "Táto časť stránky nie je dostupná. Editori lokality ju musia znova prepojiť s hárkom.",
+  "sites.bound.text.unavailable":
+    "Táto časť stránky nie je dostupná. Editori lokality ju musia znova prepojiť s hárkom.",
   "sites.bound.text.unsaved": "Neuložené. S týmito hodnotami by záznam vyzeral takto:",
   "sites.bound.title": "Zobraziť údaje z hárka",
   "sites.bound.type": "Typ",
@@ -173,12 +190,14 @@ export default {
   "sites.byVia": "{name} cez {via}",
   "sites.cancel": "Zrušiť",
   "sites.cannotOpen": "Túto webovú lokalitu nemožno otvoriť",
-  "sites.cannotPublish": "Lokalitu môžete upravovať, ale nie zverejniť. Vlastník môže editorom povoliť zverejňovanie v časti Zdieľať › Nastavenia.",
+  "sites.cannotPublish":
+    "Lokalitu môžete upravovať, ale nie zverejniť. Vlastník môže editorom povoliť zverejňovanie v časti Zdieľať › Nastavenia.",
   "sites.changedElsewhere": "Návrh sa zmenil inde. Vaša posledná zmena sa neuložila.",
   "sites.company.backToFiles": "Prejsť na Disk",
   "sites.company.navigation": "Domovská stránka firmy",
   "sites.company.needAccess": "Potrebujete prístup",
-  "sites.company.needAccessHint": "Domovská stránka spoločnosti je určená ľuďom, ktorých vybrali správcovia organizácie. Požiadajte ich o pridanie.",
+  "sites.company.needAccessHint":
+    "Domovská stránka spoločnosti je určená ľuďom, ktorých vybrali správcovia organizácie. Požiadajte ich o pridanie.",
   "sites.company.none": "Zatiaľ bez domovskej stránky spoločnosti",
   "sites.company.noneHint": "Správcovia organizácie neurčili domovskú stránku spoločnosti.",
   "sites.company.notPublished": "Zatiaľ nie je nič zverejnené",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "Zatiaľ nezverejnené",
   "sites.notSaved": "Neuložené",
   "sites.opening": "Otvára sa…",
-  "sites.starterPreview": "Ukážka šablóny. Ak chcete vidieť úpravy, pripojiť živé údaje alebo zverejniť lokalitu, požiadajte správcu o nastavenie WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Na zobrazenie ukážky alebo zverejnenie lokality požiadajte správcu o nastavenie samostatného názvu hostiteľa pre Webové lokality (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Ukážka šablóny. Ak chcete vidieť úpravy, pripojiť živé údaje alebo zverejniť lokalitu, požiadajte správcu o nastavenie WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Na zobrazenie ukážky alebo zverejnenie lokality požiadajte správcu o nastavenie samostatného názvu hostiteľa pre Webové lokality (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Stránka",
   "sites.pageActions": "Akcie pre „{page}“",
   "sites.pageLabel": "Stránka",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "Oznamovací banner",
   "sites.settingsBrand": "Vzhľad",
   "sites.settingsLanguages": "Jazyky",
-  "sites.languagesHint": "Návštevník uvidí lokalitu v jazyku, ktorý si tu vyberie, inak vo svojom, ak je dostupný, alebo v predvolenom. Váš jazyk to neovplyvní.",
+  "sites.languagesHint":
+    "Návštevník uvidí lokalitu v jazyku, ktorý si tu vyberie, inak vo svojom, ak je dostupný, alebo v predvolenom. Váš jazyk to neovplyvní.",
   "sites.languagesSupported": "Jazyky obsahu stránok",
   "sites.languagesDefault": "Predvolený jazyk",
   "sites.languagesRouting": "Stránky v iných jazykoch",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "Spravovať",
   "sites.share.noPublishedPeople": "Nikto nebol pridaný menovite.",
   "sites.share.onlyAdded": "Návrh môžu otvoriť len pridaní ľudia",
-  "sites.share.onlyNamed": "{count, plural, =0 {Lokalitu môžu zobraziť len jej editori} other {Počet pridaných ľudí alebo skupín s právom na zobrazenie: #}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Lokalitu môžu zobraziť len jej editori} other {Počet pridaných ľudí alebo skupín s právom na zobrazenie: #}}",
   "sites.share.onlyOwners": "Toto môžu zmeniť len vlastníci lokality.",
   "sites.share.organizationEdits": "Návrh môže upraviť ktokoľvek v tejto organizácii",
   "sites.share.organizationViews": "Zverejnenú lokalitu môže zobraziť ktokoľvek v tejto organizácii",
@@ -415,9 +438,10 @@ export default {
   "sites.template.site.launch.subtitle": "Produkt",
   "sites.admin.sites.settings.name": "Webové lokality",
   "sites.app.company.name": "Domovská stránka spoločnosti",
-  "sites.app.sites.description": "Vytvorte web zo šablóny alebo pomocou AI, upravujte ho spoločne a pred zverejnením si pozrite ukážku.",
+  "sites.app.sites.description":
+    "Vytvorte web zo šablóny alebo pomocou AI, upravujte ho spoločne a pred zverejnením si pozrite ukážku.",
   "sites.app.sites.name": "Webové lokality",
   "sites.kind.site.label": "Webová lokalita",
   "sites.kind.site.plural": "Webové lokality",
-  "sites.kind.site.title": "Webová lokalita bez názvu"
+  "sites.kind.site.title": "Webová lokalita bez názvu",
 };

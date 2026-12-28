@@ -6,7 +6,7 @@ import "./formatted-text.css";
 
 // The storage format is readable in plain-text clients. Build only known elements,
 // never interpret pasted HTML, URLs, scripts or attributes from stored answers.
-const marks: Record<string, string> = { "**": "strong", "_": "em", "++": "u" };
+const marks: Record<string, string> = { "**": "strong", _: "em", "++": "u" };
 
 function populate(root: HTMLElement, text: string) {
   root.replaceChildren();
@@ -14,7 +14,7 @@ function populate(root: HTMLElement, text: string) {
   let list: HTMLElement | undefined;
   for (const line of text.split("\n")) {
     const prefix = /^(## |- |\d+\. )/.exec(line)?.[0];
-    const kind = prefix && prefix !== "## " ? prefix === "- " ? "ul" : "ol" : undefined;
+    const kind = prefix && prefix !== "## " ? (prefix === "- " ? "ul" : "ol") : undefined;
     if (!kind) list = undefined;
     else if (list?.localName !== kind) list = root.appendChild(document.createElement(kind));
     const block = document.createElement(list ? "li" : prefix ? "h2" : "div");
@@ -30,8 +30,11 @@ function populate(root: HTMLElement, text: string) {
       parent.append(body.slice(start, index));
       if (token.startsWith("\\")) parent.append(token.slice(1));
       else if (parent.localName === marks[token]) open.pop();
-      else if (open.length <= 3 && body.indexOf(token, index + token.length) >= 0
-        && (token !== "_" || index === 0 || /[\s*+]/.test(body[index - 1]))) {
+      else if (
+        open.length <= 3 &&
+        body.indexOf(token, index + token.length) >= 0 &&
+        (token !== "_" || index === 0 || /[\s*+]/.test(body[index - 1]))
+      ) {
         open.push(parent.appendChild(document.createElement(marks[token])));
       } else parent.append(token);
       start = index + token.length;
@@ -67,7 +70,7 @@ function serialize(root: HTMLElement) {
       line = "";
       emitted = true;
       if (isList) {
-        Array.from(child.childNodes).forEach((item, i) => blocks(item, tag === "OL" ? (i + 1) + ". " : "- "));
+        Array.from(child.childNodes).forEach((item, i) => blocks(item, tag === "OL" ? i + 1 + ". " : "- "));
       } else blocks(child, tag === "H2" ? "## " : prefix);
     }
     if (line || !emitted) lines.push(prefix + line);
@@ -78,14 +81,20 @@ function serialize(root: HTMLElement) {
 
 export function FormattedText({ value }: { value: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => { if (ref.current) populate(ref.current, value); }, [value]);
-  return <div ref={ref} dir="auto" className="ow-prose"/>;
+  useLayoutEffect(() => {
+    if (ref.current) populate(ref.current, value);
+  }, [value]);
+  return <div ref={ref} dir="auto" className="ow-prose" />;
 }
 
 const tools = [
-  ["formatBlock", Heading2, "workspace.prose.heading"], ["bold", Bold, "workspace.prose.bold"], ["italic", Italic, "workspace.prose.italic"],
-  ["underline", Underline, "workspace.prose.underline"], ["insertUnorderedList", List, "workspace.prose.bullets"],
-  ["insertOrderedList", ListOrdered, "workspace.prose.numbers"], ["removeFormat", RemoveFormatting, "workspace.prose.clear"],
+  ["formatBlock", Heading2, "workspace.prose.heading"],
+  ["bold", Bold, "workspace.prose.bold"],
+  ["italic", Italic, "workspace.prose.italic"],
+  ["underline", Underline, "workspace.prose.underline"],
+  ["insertUnorderedList", List, "workspace.prose.bullets"],
+  ["insertOrderedList", ListOrdered, "workspace.prose.numbers"],
+  ["removeFormat", RemoveFormatting, "workspace.prose.clear"],
 ] as const;
 
 interface EditorProps {
@@ -96,7 +105,15 @@ interface EditorProps {
   onChange: (value: string) => void;
 }
 
-function Editor({ value, label, placeholder, disabled, onChange, expanded, toggle }: EditorProps & { expanded: boolean; toggle: () => void }) {
+function Editor({
+  value,
+  label,
+  placeholder,
+  disabled,
+  onChange,
+  expanded,
+  toggle,
+}: EditorProps & { expanded: boolean; toggle: () => void }) {
   const t = useT();
   const ref = useRef<HTMLDivElement>(null);
   const last = useRef<string | null>(null);
@@ -107,8 +124,15 @@ function Editor({ value, label, placeholder, disabled, onChange, expanded, toggl
     last.current = value;
   }, [value]);
   function update() {
-    setActive(tools.filter(([cmd]) => cmd === "formatBlock"
-      ? document.queryCommandValue(cmd).toLowerCase() === "h2" : document.queryCommandState(cmd)).map(([cmd]) => cmd));
+    setActive(
+      tools
+        .filter(([cmd]) =>
+          cmd === "formatBlock"
+            ? document.queryCommandValue(cmd).toLowerCase() === "h2"
+            : document.queryCommandState(cmd),
+        )
+        .map(([cmd]) => cmd),
+    );
   }
   function save() {
     const el = ref.current!;
@@ -118,38 +142,74 @@ function Editor({ value, label, placeholder, disabled, onChange, expanded, toggl
   }
   const Size = expanded ? Minimize : Maximize;
   const sizeLabel = t(expanded ? "workspace.prose.collapse" : "workspace.prose.expand");
-  return <div className="ow-prose-editor">
-    <div className="ow-prose-tools" role="group" aria-label={t("workspace.prose.format")}>
-      {tools.map(([cmd, Icon, key]) => <button type="button" key={cmd} disabled={disabled}
-        aria-label={t(key)} title={t(key)}
-        aria-pressed={cmd === "removeFormat" ? undefined : active.includes(cmd)}
-        onMouseDown={event => event.preventDefault()}
-        onClick={() => {
-          ref.current?.focus();
-          document.execCommand(cmd, false, cmd === "formatBlock" ? active.includes(cmd) ? "div" : "h2" : undefined);
-          if (cmd === "removeFormat") document.execCommand("formatBlock", false, "div");
-          save();
-        }}><Icon size={18}/></button>)}
-      <button type="button" aria-label={sizeLabel} title={sizeLabel} onClick={toggle}><Size size={18}/></button>
+  return (
+    <div className="ow-prose-editor">
+      <fieldset className="ow-group ow-prose-tools" aria-label={t("workspace.prose.format")}>
+        {tools.map(([cmd, Icon, key]) => (
+          <button
+            type="button"
+            key={cmd}
+            disabled={disabled}
+            aria-label={t(key)}
+            title={t(key)}
+            aria-pressed={cmd === "removeFormat" ? undefined : active.includes(cmd)}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => {
+              ref.current?.focus();
+              document.execCommand(
+                cmd,
+                false,
+                cmd === "formatBlock" ? (active.includes(cmd) ? "div" : "h2") : undefined,
+              );
+              if (cmd === "removeFormat") document.execCommand("formatBlock", false, "div");
+              save();
+            }}
+          >
+            <Icon size={18} />
+          </button>
+        ))}
+        <button type="button" aria-label={sizeLabel} title={sizeLabel} onClick={toggle}>
+          <Size size={18} />
+        </button>
+      </fieldset>
+      <div
+        tabIndex={disabled ? -1 : 0}
+        className="ow-prose"
+        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- Inline formatting and selection ranges need a contenteditable host with textbox semantics.
+        role="textbox"
+        ref={ref}
+        contentEditable={!disabled}
+        aria-disabled={disabled}
+        aria-multiline="true"
+        aria-label={label}
+        dir="auto"
+        data-placeholder={placeholder}
+        onInput={save}
+        onMouseUp={update}
+        onKeyUp={update}
+        onFocus={update}
+        onDrop={(event) => event.preventDefault()}
+        onPaste={(event) => {
+          event.preventDefault();
+          document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
+        }}
+      />
     </div>
-    <div className="ow-prose" role="textbox" ref={ref} contentEditable={!disabled} aria-disabled={disabled}
-      aria-multiline="true" aria-label={label} dir="auto" data-placeholder={placeholder}
-      onInput={save} onMouseUp={update} onKeyUp={update} onFocus={update}
-      onDrop={event => event.preventDefault()} onPaste={event => {
-        event.preventDefault();
-        document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
-      }}/>
-  </div>;
+  );
 }
 
 export function FormattedTextEditor(props: EditorProps) {
   const [expanded, setExpanded] = useState(false);
   const id = useId();
-  return <>
-    <Editor {...props} expanded={false} toggle={() => setExpanded(true)}/>
-    {expanded && <Modal labelledBy={id} className="ow-prose-dialog" onClose={() => setExpanded(false)}>
-      <h2 id={id}>{props.label}</h2>
-      <Editor {...props} expanded toggle={() => setExpanded(false)}/>
-    </Modal>}
-  </>;
+  return (
+    <>
+      <Editor {...props} expanded={false} toggle={() => setExpanded(true)} />
+      {expanded && (
+        <Modal labelledBy={id} className="ow-prose-dialog" onClose={() => setExpanded(false)}>
+          <h2 id={id}>{props.label}</h2>
+          <Editor {...props} expanded toggle={() => setExpanded(false)} />
+        </Modal>
+      )}
+    </>
+  );
 }

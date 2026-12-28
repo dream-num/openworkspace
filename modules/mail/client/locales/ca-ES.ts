@@ -3,10 +3,12 @@ export default {
   "mail.access.appPasswords.copy": "Copia",
   "mail.access.appPasswords.createButton": "Crea una contrasenya",
   "mail.access.appPasswords.creating": "S’està creant…",
-  "mail.access.appPasswords.disabledNote": "L’accés extern per IMAP i POP està desactivat i no es poden crear contrasenyes d’aplicació.",
+  "mail.access.appPasswords.disabledNote":
+    "L’accés extern per IMAP i POP està desactivat i no es poden crear contrasenyes d’aplicació.",
   "mail.access.appPasswords.empty": "No s’ha creat cap contrasenya d’aplicació.",
   "mail.access.appPasswords.heading": "Contrasenyes d’aplicació",
-  "mail.access.appPasswords.help": "Crea una contrasenya exclusiva per a Apple Mail, Thunderbird o una altra aplicació de correu externa. Només es mostra un cop.",
+  "mail.access.appPasswords.help":
+    "Crea una contrasenya exclusiva per a Apple Mail, Thunderbird o una altra aplicació de correu externa. Només es mostra un cop.",
   "mail.access.appPasswords.nameLabel": "Etiqueta del client o dispositiu",
   "mail.access.appPasswords.namePlaceholder": "MacBook Mail, Thunderbird…",
   "mail.access.appPasswords.prefix": "Prefix: {prefix}",
@@ -14,7 +16,8 @@ export default {
   "mail.access.appPasswords.secretBanner": "Copia ara aquesta contrasenya d’aplicació. No es tornarà a mostrar.",
   "mail.access.disabled": "Desactivat per l’administrador",
   "mail.access.enabled": "Permès",
-  "mail.access.help": "Dades de connexió per accedir a {mailbox} des de clients de correu externs. Utilitza una contrasenya d’aplicació si tens activada l’autenticació de dos factors.",
+  "mail.access.help":
+    "Dades de connexió per accedir a {mailbox} des de clients de correu externs. Utilitza una contrasenya d’aplicació si tens activada l’autenticació de dos factors.",
   "mail.access.hostNotSet": "Configurat al servidor de correu",
   "mail.access.imapDisabledNote": "L’administrador de l’organització ha desactivat l’accés IMAP extern.",
   "mail.access.imapHeading": "IMAP (correu entrant)",
@@ -29,11 +32,13 @@ export default {
   "mail.add.close": "Tanca",
   "mail.add.delegated": "Bústia que t’han delegat a Gmail",
   "mail.add.delegatedAddress": "Bústia delegada",
-  "mail.add.delegatedHint": "Gmail comprova si el propietari t’ha delegat la bústia i si ho has acceptat. Pots llegir, enviar i suprimir missatges segons els permisos de delegació de Gmail. Figures com a remitent dels missatges que envies.",
+  "mail.add.delegatedHint":
+    "Gmail comprova si el propietari t’ha delegat la bústia i si ho has acceptat. Pots llegir, enviar i suprimir missatges segons els permisos de delegació de Gmail. Figures com a remitent dels missatges que envies.",
   "mail.add.detectedProvider": "Proveïdor detectat: {provider}",
   "mail.add.finding": "S’estan cercant bústies compartides…",
   "mail.add.found": "Bústies compartides que pots obrir",
-  "mail.add.foundNone": "No tens accés a cap de les bústies compartides indicades per l’organització. Escriu una adreça.",
+  "mail.add.foundNone":
+    "No tens accés a cap de les bústies compartides indicades per l’organització. Escriu una adreça.",
   "mail.add.gmail": "Gmail",
   "mail.add.host": "Servidor",
   "mail.add.imap": "Altres serveis de correu (IMAP)",
@@ -45,11 +50,13 @@ export default {
   "mail.add.name": "Nom",
   "mail.add.none": "Cap (només en aquest equip)",
   "mail.add.notOffered": "La teva organització no ofereix aquesta opció.",
-  "mail.add.oauthHint": "Inicies la sessió a la pàgina de l’organització. L’espai de treball desa les dades d’accés xifrades i mai no veu la contrasenya.",
+  "mail.add.oauthHint":
+    "Inicies la sessió a la pàgina de l’organització. L’espai de treball desa les dades d’accés xifrades i mai no veu la contrasenya.",
   "mail.add.open": "Obre",
   "mail.add.opened": "Al teu menú",
   "mail.add.password": "Contrasenya d’aplicació",
-  "mail.add.passwordHint": "Utilitza una contrasenya d’aplicació generada pel servei de correu. Es desarà xifrada al servidor i no es tornarà a mostrar.",
+  "mail.add.passwordHint":
+    "Utilitza una contrasenya d’aplicació generada pel servei de correu. Es desarà xifrada al servidor i no es tornarà a mostrar.",
   "mail.add.port": "Port",
   "mail.add.presets": "Proveïdors de correu habituals",
   "mail.add.reconnect": "Torna a connectar",
@@ -68,27 +75,33 @@ export default {
   "mail.add.user": "Nom d’usuari",
   "mail.admin.access.allowImap": "Permet clients IMAP externs",
   "mail.admin.access.allowPop": "Permet clients POP3 externs",
-  "mail.admin.access.hint": "Controla si els membres de l’organització poden connectar clients de correu externs per IMAP o POP3.",
-  "mail.admin.access.ports": "Ports predeterminats: IMAP {imapPort} (TLS), POP3 {popPort} (TLS), SMTP {smtpPort} (STARTTLS).",
+  "mail.admin.access.hint":
+    "Controla si els membres de l’organització poden connectar clients de correu externs per IMAP o POP3.",
+  "mail.admin.access.ports":
+    "Ports predeterminats: IMAP {imapPort} (TLS), POP3 {popPort} (TLS), SMTP {smtpPort} (STARTTLS).",
   "mail.admin.access.title": "Accés POP i IMAP",
   "mail.admin.accounts": "{count, plural, one {# compte} other {# comptes}}",
   "mail.admin.add": "Afegeix",
   "mail.admin.addMember": "Afegeix un membre amb permís de lectura",
   "mail.admin.address": "Adreça",
-  "mail.admin.addressHint": "Adreça que fa servir el servidor de l’espai de treball per accedir al de correu. Les credencials es desen al servidor i no es mostren mai.",
+  "mail.admin.addressHint":
+    "Adreça que fa servir el servidor de l’espai de treball per accedir al de correu. Les credencials es desen al servidor i no es mostren mai.",
   "mail.admin.advanced": "Guia de connexió i prova local",
   "mail.admin.aliases.add": "Afegeix un àlies",
   "mail.admin.aliases.added": "S’ha afegit l’àlies.",
   "mail.admin.aliases.alias": "Adreça de l’àlies",
-  "mail.admin.aliases.hint": "Adreces addicionals del teu domini que lliuren el correu directament a la bústia principal d’un membre.",
+  "mail.admin.aliases.hint":
+    "Adreces addicionals del teu domini que lliuren el correu directament a la bústia principal d’un membre.",
   "mail.admin.aliases.remove": "Suprimeix",
   "mail.admin.aliases.removed": "S’ha suprimit l’àlies.",
   "mail.admin.aliases.target": "Bústia de destinació",
   "mail.admin.aliases.title": "Àlies de la bústia",
   "mail.admin.allDepartments": "Tots els departaments visibles",
   "mail.admin.alreadyMember": "Aquesta persona ja pertany a la bústia. Edita’n els permisos a la llista de membres.",
-  "mail.admin.appleGuide": "Permet tant {imap} com {smtp}. A Correu, tria «Altres serveis de correu (IMAP)», selecciona iCloud Mail i introdueix una contrasenya específica de l’aplicació.",
-  "mail.admin.askForDomain": "Demana a un administrador de dominis que afegeixi el domini i comparteixi el registre TXT.",
+  "mail.admin.appleGuide":
+    "Permet tant {imap} com {smtp}. A Correu, tria «Altres serveis de correu (IMAP)», selecciona iCloud Mail i introdueix una contrasenya específica de l’aplicació.",
+  "mail.admin.askForDomain":
+    "Demana a un administrador de dominis que afegeixi el domini i comparteixi el registre TXT.",
   "mail.admin.check.domains": "Només el domini de demostració",
   "mail.admin.check.outside": "Correu a altres dominis rebutjat",
   "mail.admin.check.receive": "Bob el rep",
@@ -100,11 +113,13 @@ export default {
   "mail.admin.chooseSender": "Tria un compte de servei",
   "mail.admin.connect": "Connecta un servidor de correu existent",
   "mail.admin.connected": "Connectat",
-  "mail.admin.connected.hint": "Bústies existents a Gmail, Microsoft 365 o servidors accessibles per IMAP i SMTP. Configura a continuació les aplicacions de l’organització i els servidors permesos.",
+  "mail.admin.connected.hint":
+    "Bústies existents a Gmail, Microsoft 365 o servidors accessibles per IMAP i SMTP. Configura a continuació les aplicacions de l’organització i els servidors permesos.",
   "mail.admin.connected.title": "Bústies que connecten els membres",
   "mail.admin.connectedMailboxes": "Bústies connectades",
   "mail.admin.connectHint": "Una instància que l’organització ja utilitza, accessible per HTTPS.",
-  "mail.admin.connectHow": "A la configuració següent, defineix «Servidor de correu» com a «Connectat» i indica’n l’adreça, l’administrador i el secret.",
+  "mail.admin.connectHow":
+    "A la configuració següent, defineix «Servidor de correu» com a «Connectat» i indica’n l’adreça, l’administrador i el secret.",
   "mail.admin.createMailbox": "Crea i assigna la bústia",
   "mail.admin.createShared": "Crea una bústia compartida",
   "mail.admin.deliverability.checking": "S’està comprovant el DNS…",
@@ -127,9 +142,11 @@ export default {
   "mail.admin.deliverability.mailHostPlaceholder": "mail.example.com",
   "mail.admin.deliverability.outboundIp": "IP de sortida (opcional)",
   "mail.admin.deliverability.outboundIpPlaceholder": "198.51.101.25",
-  "mail.admin.deliverability.preflightNote": "Hi ha {count, plural, one {# element} other {# elements}} de DNS per revisar. Confirma el lliurament a la safata d’entrada del destinatari.",
+  "mail.admin.deliverability.preflightNote":
+    "Hi ha {count, plural, one {# element} other {# elements}} de DNS per revisar. Confirma el lliurament a la safata d’entrada del destinatari.",
   "mail.admin.deliverability.recommended": "Recomanat",
-  "mail.admin.deliverability.recordsHint": "Copia i enganxa aquests registres al proveïdor de DNS. Quan acabi la propagació, comprova el DNS en temps real.",
+  "mail.admin.deliverability.recordsHint":
+    "Copia i enganxa aquests registres al proveïdor de DNS. Quan acabi la propagació, comprova el DNS en temps real.",
   "mail.admin.deliverability.recordsTable": "Registres DNS esperats",
   "mail.admin.deliverability.recordsTitle": "Registres DNS que cal publicar",
   "mail.admin.deliverability.refreshRecords": "Mostra els registres esperats",
@@ -144,7 +161,8 @@ export default {
   "mail.admin.deliverability.status.warn": "Avís",
   "mail.admin.deliverability.testFrom": "Adreça del remitent (opcional)",
   "mail.admin.deliverability.testFromPlaceholder": "no-reply@example.com",
-  "mail.admin.deliverability.testSendHint": "Envia un missatge de diagnòstic pel servidor de correu o la passarel·la de sortida per verificar el lliurament i revisar les capçaleres d’autenticació.",
+  "mail.admin.deliverability.testSendHint":
+    "Envia un missatge de diagnòstic pel servidor de correu o la passarel·la de sortida per verificar el lliurament i revisar les capçaleres d’autenticació.",
   "mail.admin.deliverability.testSendTitle": "Enviament de diagnòstic",
   "mail.admin.deliverability.testTo": "Adreça del destinatari",
   "mail.admin.deliverability.testToPlaceholder": "verify@example.com",
@@ -154,8 +172,10 @@ export default {
   "mail.admin.delivery.before": "Enviat fins al",
   "mail.admin.delivery.find": "Cerca",
   "mail.admin.delivery.from": "Remitent",
-  "mail.admin.delivery.hint": "Consulta el lliurament a cada destinatari dels missatges enviats des del servidor de l’organització. Les cerques es registren al registre d’auditoria. No es conserven ni l’assumpte ni el text.",
-  "mail.admin.delivery.kept": "Els registres de lliurament es conserven {days, plural, one {# dia} other {# dies}} (vegeu mail.delivery.retentionDays a continuació).",
+  "mail.admin.delivery.hint":
+    "Consulta el lliurament a cada destinatari dels missatges enviats des del servidor de l’organització. Les cerques es registren al registre d’auditoria. No es conserven ni l’assumpte ni el text.",
+  "mail.admin.delivery.kept":
+    "Els registres de lliurament es conserven {days, plural, one {# dia} other {# dies}} (vegeu mail.delivery.retentionDays a continuació).",
   "mail.admin.delivery.messageId": "Message-ID",
   "mail.admin.delivery.nothing": "No hi ha missatges enviats que coincideixin.",
   "mail.admin.delivery.reason": "Resposta del servidor",
@@ -167,12 +187,14 @@ export default {
   "mail.admin.delivery.updated": "Darrer canvi",
   "mail.admin.department": "Filtra per departament",
   "mail.admin.domainAdd": "Afegeix el domini a «Compte › Dominis» i copia el registre TXT.",
-  "mail.admin.domainRoute": "Afegeix el domini verificat al servidor de correu i segueix les instruccions dels registres MX. La verificació de la propietat per si sola no configura l’encaminament del correu.",
+  "mail.admin.domainRoute":
+    "Afegeix el domini verificat al servidor de correu i segueix les instruccions dels registres MX. La verificació de la propietat per si sola no configura l’encaminament del correu.",
   "mail.admin.domains": "Dominis",
   "mail.admin.domainsHint": "Dominis de correu allotjats al servidor.",
   "mail.admin.domainUnverified": "Sense verificar",
   "mail.admin.domainVerified": "Verificat",
-  "mail.admin.domainVerify": "Publica el registre TXT al proveïdor de DNS. Quan sigui visible, torna a «Dominis» i verifica el domini.",
+  "mail.admin.domainVerify":
+    "Publica el registre TXT al proveïdor de DNS. Quan sigui visible, torna a «Dominis» i verifica el domini.",
   "mail.admin.endAll": "Finalitza les connexions de {name}",
   "mail.admin.external.allow": "Permet comptes de correu externs",
   "mail.admin.external.lastSynced": "Darrera sincronització",
@@ -186,7 +208,8 @@ export default {
   "mail.admin.gateway.fromName": "Nom del remitent (opcional)",
   "mail.admin.gateway.fromNamePlaceholder": "Workspace Mail",
   "mail.admin.gateway.fromPlaceholder": "no-reply@example.com",
-  "mail.admin.gateway.hint": "Encamina tot el correu de sortida extern a través d’una passarel·la de retransmissió SMTP comuna a l’organització.",
+  "mail.admin.gateway.hint":
+    "Encamina tot el correu de sortida extern a través d’una passarel·la de retransmissió SMTP comuna a l’organització.",
   "mail.admin.gateway.host": "Amfitrió de la passarel·la",
   "mail.admin.gateway.hostPlaceholder": "smtp.relay.example.com",
   "mail.admin.gateway.incomplete": "Configuració de la passarel·la incompleta",
@@ -201,12 +224,15 @@ export default {
   "mail.admin.gateway.title": "Passarel·la de correu sortint",
   "mail.admin.gateway.user": "Nom d’usuari (opcional)",
   "mail.admin.give": "Assigna una bústia",
-  "mail.admin.googleGuide": "Configura el client OAuth de Google i registra l’URL de retorn que apareix més avall. Després, els membres podran iniciar la sessió amb Google.",
+  "mail.admin.googleGuide":
+    "Configura el client OAuth de Google i registra l’URL de retorn que apareix més avall. Després, els membres podran iniciar la sessió amb Google.",
   "mail.admin.imapServers": "Servidors IMAP i SMTP permesos: {servers}",
   "mail.admin.imapSettings": "iCloud i altres comptes IMAP",
-  "mail.admin.importScopes": "Per importar correu antic, permet {google} a l’aplicació de Google o el permís delegat {microsoft} amb accés sense connexió a Microsoft Entra.",
+  "mail.admin.importScopes":
+    "Per importar correu antic, permet {google} a l’aplicació de Google o el permís delegat {microsoft} amb accés sense connexió a Microsoft Entra.",
   "mail.admin.incomplete": "Configuració incompleta",
-  "mail.admin.lead": "El servidor de correu de l’organització utilitza el servei natiu d’Open Workspace, accessible només des del servidor de l’espai de treball.",
+  "mail.admin.lead":
+    "El servidor de correu de l’organització utilitza el servei natiu d’Open Workspace, accessible només des del servidor de l’espai de treball.",
   "mail.admin.loading": "S’està carregant…",
   "mail.admin.mail.settings.name": "Correu",
   "mail.admin.mailbox": "Bústia",
@@ -214,8 +240,10 @@ export default {
   "mail.admin.manage": "Gestiona",
   "mail.admin.manageDomains": "Gestiona els dominis de l’empresa",
   "mail.admin.membersOf": "Membres de {address}",
-  "mail.admin.microsoftGuide": "Configura l’aplicació de Microsoft, l’inquilí i l’URL de retorn. Després, cada membre autoritza l’accés a la seva bústia.",
-  "mail.admin.needProvider": "Activa un proveïdor i completa’n la configuració a continuació abans de connectar una bústia.",
+  "mail.admin.microsoftGuide":
+    "Configura l’aplicació de Microsoft, l’inquilí i l’URL de retorn. Després, cada membre autoritza l’accés a la seva bústia.",
+  "mail.admin.needProvider":
+    "Activa un proveïdor i completa’n la configuració a continuació abans de connectar una bústia.",
   "mail.admin.nextPage": "Pàgina següent",
   "mail.admin.noImapServers": "Encara no es permet cap servidor IMAP ni SMTP.",
   "mail.admin.noMember": "Cap membre coincideix",
@@ -223,20 +251,23 @@ export default {
   "mail.admin.none": "Cap",
   "mail.admin.notAnswering": "Sense resposta",
   "mail.admin.notConfigured": "Sense configurar",
-  "mail.admin.notOffered": "Aquest desplegament no ofereix correu autoallotjat. Els administradors el poden activar amb WORKSPACE_MAIL_SELF_HOSTED.",
+  "mail.admin.notOffered":
+    "Aquest desplegament no ofereix correu autoallotjat. Els administradors el poden activar amb WORKSPACE_MAIL_SELF_HOSTED.",
   "mail.admin.notOfferedYet": "No disponible",
   "mail.admin.offered": "Disponible",
   "mail.admin.openAdd": "Connecta la meva bústia a Correu",
   "mail.admin.openWebMail": "Obre al correu web",
   "mail.admin.passed": "Superada",
   "mail.admin.people": "Bústies dels membres",
-  "mail.admin.peopleHint": "Consulta qui té cada bústia al servidor de correu. Cada persona obre la seva al correu web i des d’allà accedeix a les bústies compartides.",
+  "mail.admin.peopleHint":
+    "Consulta qui té cada bústia al servidor de correu. Cada persona obre la seva al correu web i des d’allà accedeix a les bústies compartides.",
   "mail.admin.person": "Persona",
   "mail.admin.previousPage": "Pàgina anterior",
   "mail.admin.production": "Configura una instància de producció",
   "mail.admin.productionGuide": "Obre la guia de desplegament",
   "mail.admin.productionHint": "Executa open-workspace-mail per a l’organització amb el domini connectat a Internet.",
-  "mail.admin.productionLater": "La guia de desplegament i les comprovacions del correu a Internet arribaran en una fase posterior (E5).",
+  "mail.admin.productionLater":
+    "La guia de desplegament i les comprovacions del correu a Internet arribaran en una fase posterior (E5).",
   "mail.admin.provider": "Proveïdor",
   "mail.admin.providerBlocked": "Desactivat per la política de l’organització.",
   "mail.admin.providerNeedsApp": "Configura l’aplicació OAuth a continuació.",
@@ -252,7 +283,8 @@ export default {
   "mail.admin.requiresServer": "Connecta un servidor de correu operatiu per gestionar les bústies de l’organització.",
   "mail.admin.retain": "Conserva una bústia",
   "mail.admin.retainedDone": "El successor pot obrir la bústia conservada des del menú de la seva bústia.",
-  "mail.admin.retainHelp": "Suspèn a l’organització el membre que se’n va, desactiva l’inici de sessió directe a la seva bústia, marca-la com a conservada i dona accés de només lectura al successor.",
+  "mail.admin.retainHelp":
+    "Suspèn a l’organització el membre que se’n va, desactiva l’inici de sessió directe a la seva bústia, marca-la com a conservada i dona accés de només lectura al successor.",
   "mail.admin.right.manage": "{name} pot gestionar els membres de la bústia",
   "mail.admin.right.read": "{name} pot llegir el correu de la bústia",
   "mail.admin.right.sendAs": "{name} pot enviar des d’aquesta adreça",
@@ -271,7 +303,8 @@ export default {
   "mail.admin.rules.dir.outbound": "Sortint",
   "mail.admin.rules.direction": "Direcció",
   "mail.admin.rules.domainPlaceholder": "example.com",
-  "mail.admin.rules.hint": "Les regles s’avaluen automàticament abans del lliurament o l’enviament per rebutjar, posar en quarantena, encaminar o etiquetar el correu que coincideixi.",
+  "mail.admin.rules.hint":
+    "Les regles s’avaluen automàticament abans del lliurament o l’enviament per rebutjar, posar en quarantena, encaminar o etiquetar el correu que coincideixi.",
   "mail.admin.rules.match": "Coincidències",
   "mail.admin.rules.name": "Nom de la regla",
   "mail.admin.rules.senderDomain": "Domini del remitent",
@@ -287,8 +320,10 @@ export default {
   "mail.admin.security.action.reject": "Rebutja el missatge",
   "mail.admin.security.action.spam": "Lliura a Correu brossa",
   "mail.admin.security.blockExecutables": "Bloca els adjunts executables (.exe, .bat, .vbs)",
-  "mail.admin.security.hint": "Configura el filtre de correu brossa, el blocatge d’adjunts infectats, la mida màxima dels adjunts (per defecte, 25 MB de sortida i 50 MB d’entrada) i l’avís legal obligatori al peu de cada missatge sortint.",
-  "mail.admin.security.legalHint": "El servidor l’afegeix automàticament als missatges sortints de text sense format i HTML. Els remitents no el poden treure.",
+  "mail.admin.security.hint":
+    "Configura el filtre de correu brossa, el blocatge d’adjunts infectats, la mida màxima dels adjunts (per defecte, 25 MB de sortida i 50 MB d’entrada) i l’avís legal obligatori al peu de cada missatge sortint.",
+  "mail.admin.security.legalHint":
+    "El servidor l’afegeix automàticament als missatges sortints de text sense format i HTML. Els remitents no el poden treure.",
   "mail.admin.security.legalPlaceholder": "Avís de confidencialitat afegit a tot el correu sortint…",
   "mail.admin.security.legalSignature": "Avís legal obligatori",
   "mail.admin.security.maxInboundMb": "Mida màxima dels adjunts d’entrada (MB)",
@@ -303,7 +338,8 @@ export default {
   "mail.admin.senderAccount": "Compte de servei",
   "mail.admin.senderAddress": "Adreça d’enviament exclusiva",
   "mail.admin.senders": "Adreces d’enviament de l’organització",
-  "mail.admin.sendersHint": "Tria una bústia exclusiva en aquest servidor. El compte de servei podrà enviar correu nou quan ho aprovi el revisor del flux de treball.",
+  "mail.admin.sendersHint":
+    "Tria una bústia exclusiva en aquest servidor. El compte de servei podrà enviar correu nou quan ho aprovi el revisor del flux de treball.",
   "mail.admin.server": "Estat",
   "mail.admin.serverHint": "Indica si l’organització té un servidor de correu i si respon ara.",
   "mail.admin.settings": "Configuració",
@@ -312,34 +348,45 @@ export default {
   "mail.admin.setupServer": "Configura el servei que allotja les bústies de l’organització.",
   "mail.admin.shared": "Bústies compartides",
   "mail.admin.sharedAddress": "Adreça",
-  "mail.admin.sharedHint": "Els membres obren bústies com support@ amb el compte propi. Els permisos per llegir, enviar des d’aquesta adreça i gestionar membres es concedeixen per separat.",
+  "mail.admin.sharedHint":
+    "Els membres obren bústies com support@ amb el compte propi. Els permisos per llegir, enviar des d’aquesta adreça i gestionar membres es concedeixen per separat.",
   "mail.admin.sharedName": "Nom",
   "mail.admin.startTest": "Inicia una prova local",
-  "mail.admin.startTestHint": "Prova el correu en aquest equip amb Alice i Bob al domini de demostració openworkspace.test. No s’envia res a Internet.",
-  "mail.admin.startTestThen": "Executa l’ordre en un terminal de l’equip on s’executa l’espai de treball i reinicia l’espai. Si la tornes a executar, es conserven els comptes i el correu existents.",
+  "mail.admin.startTestHint":
+    "Prova el correu en aquest equip amb Alice i Bob al domini de demostració openworkspace.test. No s’envia res a Internet.",
+  "mail.admin.startTestThen":
+    "Executa l’ordre en un terminal de l’equip on s’executa l’espai de treball i reinicia l’espai. Si la tornes a executar, es conserven els comptes i el correu existents.",
   "mail.admin.state": "Estat",
   "mail.admin.successorMailbox": "Bústia del successor",
   "mail.admin.tabs.delivery": "Lliurament",
   "mail.admin.tabs.deliveryHelp": "Revisa els registres de lliurament i la configuració del domini del remitent.",
   "mail.admin.tabs.domains": "Dominis",
-  "mail.admin.tabs.domainsHelp": "Verifica la propietat del domini i comprova si el servidor de correu accepta missatges per a aquest domini.",
+  "mail.admin.tabs.domainsHelp":
+    "Verifica la propietat del domini i comprova si el servidor de correu accepta missatges per a aquest domini.",
   "mail.admin.tabs.external": "Serveis de correu",
-  "mail.admin.tabs.externalHelp": "Tria quins proveïdors poden connectar els membres. Cada membre inicia la sessió a la seva bústia a Correu.",
+  "mail.admin.tabs.externalHelp":
+    "Tria quins proveïdors poden connectar els membres. Cada membre inicia la sessió a la seva bústia a Correu.",
   "mail.admin.tabs.mailboxes": "Bústies",
-  "mail.admin.tabs.mailboxesHelp": "Cerca un membre per assignar-li una bústia, gestionar adreces compartides o traspassar el correu.",
+  "mail.admin.tabs.mailboxesHelp":
+    "Cerca un membre per assignar-li una bústia, gestionar adreces compartides o traspassar el correu.",
   "mail.admin.tabs.migration": "Migració",
-  "mail.admin.tabs.migrationHelp": "Copia missatges antics a les bústies de l’organització. Els comptes personals es connecten a part.",
+  "mail.admin.tabs.migrationHelp":
+    "Copia missatges antics a les bústies de l’organització. Els comptes personals es connecten a part.",
   "mail.admin.tabs.overview": "Configuració",
-  "mail.admin.tabs.overviewHelp": "Tria com es rep el correu. Fes servir un domini propi per a les bústies de l’organització o permet que els membres connectin comptes existents.",
+  "mail.admin.tabs.overviewHelp":
+    "Tria com es rep el correu. Fes servir un domini propi per a les bústies de l’organització o permet que els membres connectin comptes existents.",
   "mail.admin.tabs.rules": "Encaminament i seguretat",
-  "mail.admin.tabs.rulesHelp": "Defineix regles de lliurament, clients permesos i polítiques de filtratge i passarel·la per al correu de l’organització.",
+  "mail.admin.tabs.rulesHelp":
+    "Defineix regles de lliurament, clients permesos i polítiques de filtratge i passarel·la per al correu de l’organització.",
   "mail.admin.tabs.server": "Servidor de correu",
-  "mail.admin.tabs.serverHelp": "Tria un servei de correu i configura la connexió. Torna a «Configuració» per provar-la.",
+  "mail.admin.tabs.serverHelp":
+    "Tria un servei de correu i configura la connexió. Torna a «Configuració» per provar-la.",
   "mail.admin.takeAway": "Retira l’assignació",
   "mail.admin.test": "Prova la connexió",
   "mail.admin.testing": "S’està provant…",
   "mail.admin.testMailboxes": "Bústies de prova",
-  "mail.admin.testMailboxesHint": "Bústies de demostració vinculades als administradors de l’espai de treball. Primer s’obre la safata d’entrada d’Alice.",
+  "mail.admin.testMailboxesHint":
+    "Bústies de demostració vinculades als administradors de l’espai de treball. Primer s’obre la safata d’entrada d’Alice.",
   "mail.admin.testResults": "Resultats de la prova de connexió",
   "mail.admin.thisMachine": "Només en aquest equip.",
   "mail.admin.title": "Correu",
@@ -413,18 +460,23 @@ export default {
   "mail.ai.tone.direct": "Directe",
   "mail.ai.tone.friendly": "Amistós",
   "mail.ai.tone.professional": "Professional",
-  "mail.ai.unavailable": "L’assistent d’IA del Correu no està disponible. Un administrador el pot activar a Administració › Aplicacions › Models i polítiques d’IA.",
+  "mail.ai.unavailable":
+    "L’assistent d’IA del Correu no està disponible. Un administrador el pot activar a Administració › Aplicacions › Models i polítiques d’IA.",
   "mail.aiDisclosure.containsAi": "Conté contingut generat per IA",
   "mail.aiDisclosure.sentByAi": "Generat per IA i enviat per l’assistent d’IA",
-  "mail.aliases.help": "Els missatges enviats a aquests àlies es lliuren a {mailbox}. Els administradors gestionen els àlies a Administració › Aplicacions › Correu.",
+  "mail.aliases.help":
+    "Els missatges enviats a aquests àlies es lliuren a {mailbox}. Els administradors gestionen els àlies a Administració › Aplicacions › Correu.",
   "mail.aliases.list": "Àlies de la bústia",
   "mail.aliases.none": "Aquesta bústia no té cap àlies assignat.",
   "mail.aliases.title": "Els meus àlies",
   "mail.anchor.moved": "Aquest fragment s’ha mogut.",
   "mail.anchor.unavailable.deleted": "La ubicació d’origen no està disponible. S’ha suprimit aquest missatge.",
-  "mail.anchor.unavailable.notFound": "La ubicació d’origen no està disponible. No s’ha trobat el fragment citat al missatge.",
-  "mail.anchor.unavailable.unreadable": "La ubicació d’origen no està disponible. Ara no tens permís per llegir aquest missatge.",
-  "mail.anchor.unavailable.versionNotRetained": "La ubicació d’origen no està disponible. Ja no es conserva la versió fixada.",
+  "mail.anchor.unavailable.notFound":
+    "La ubicació d’origen no està disponible. No s’ha trobat el fragment citat al missatge.",
+  "mail.anchor.unavailable.unreadable":
+    "La ubicació d’origen no està disponible. Ara no tens permís per llegir aquest missatge.",
+  "mail.anchor.unavailable.versionNotRetained":
+    "La ubicació d’origen no està disponible. Ja no es conserva la versió fixada.",
   "mail.app.mail.description": "Correu de l’organització amb converses, etiquetes i cerca.",
   "mail.app.mail.name": "Correu",
   "mail.blocked.action.spam": "Correu brossa",
@@ -434,7 +486,8 @@ export default {
   "mail.blocked.blockButton": "Bloqueja un remitent",
   "mail.blocked.blockSender": "Bloqueja {sender}",
   "mail.blocked.empty": "No has bloquejat cap remitent.",
-  "mail.blocked.help": "Els missatges d’adreces o @dominis bloquejats es mouen automàticament a Correu brossa o a la paperera.",
+  "mail.blocked.help":
+    "Els missatges d’adreces o @dominis bloquejats es mouen automàticament a Correu brossa o a la paperera.",
   "mail.blocked.list": "Llista de remitents bloquejats",
   "mail.blocked.placeholder": "spammer@example.com o @spam.example",
   "mail.blocked.removed": "S’ha desbloquejat {sender}.",
@@ -503,11 +556,13 @@ export default {
   "mail.compose.linkPlaceholder": "https://example.com",
   "mail.compose.linkText": "Text que es mostrarà",
   "mail.compose.linkUrl": "Adreça web o de correu electrònic",
-  "mail.compose.localTestWarning": "Aquesta bústia de prova només lliura missatges dins d’openworkspace.test. Es rebutjaran les adreces externes ({addresses}) tret que connectis un servidor de correu de producció, una passarel·la SMTP de sortida o una bústia personal.",
+  "mail.compose.localTestWarning":
+    "Aquesta bústia de prova només lliura missatges dins d’openworkspace.test. Es rebutjaran les adreces externes ({addresses}) tret que connectis un servidor de correu de producció, una passarel·la SMTP de sortida o una bústia personal.",
   "mail.compose.minimize": "Minimitza",
   "mail.compose.notSaved": "No s’ha desat l’esborrany: {reason}",
   "mail.compose.numberedList": "Llista numerada",
-  "mail.compose.outside": "Aquestes adreces són externes a l’organització: {addresses}. S’apliquen les regles de compartició externa.",
+  "mail.compose.outside":
+    "Aquestes adreces són externes a l’organització: {addresses}. S’apliquen les regles de compartició externa.",
   "mail.compose.photoInvalid": "Selecciona una imatge PNG, JPEG, GIF, WebP o BMP.",
   "mail.compose.quote": "Cita",
   "mail.compose.quoteNote": "El missatge al qual respons se cita sota el teu text.",
@@ -536,7 +591,8 @@ export default {
   "mail.compose.title.reply": "Respon",
   "mail.compose.title.replyAll": "Respon a tothom",
   "mail.compose.to": "Per a",
-  "mail.compose.tooLarge": "Els fitxers poden ocupar fins a {megabytes} MB en total. Comparteix els més grans des de la Unitat.",
+  "mail.compose.tooLarge":
+    "Els fitxers poden ocupar fins a {megabytes} MB en total. Comparteix els més grans des de la Unitat.",
   "mail.compose.tryAgain": "Torna-ho a provar",
   "mail.compose.underline": "Subratllat",
   "mail.compose.undo": "Desfés l’edició",
@@ -551,7 +607,8 @@ export default {
   "mail.desk.archived": "Arxivat: {subject}",
   "mail.desk.drafted": "Hi ha una resposta preparada. Canvia el que vulguis.",
   "mail.desk.headline": "{count, plural, one {# correu sense llegir} other {# correus sense llegir}}",
-  "mail.desk.latest": "{count, plural, =0 {{name}: {subject}} one {# correu sense llegir. {name}: {subject}} other {# correus sense llegir. {name}: {subject}}}",
+  "mail.desk.latest":
+    "{count, plural, =0 {{name}: {subject}} one {# correu sense llegir. {name}: {subject}} other {# correus sense llegir. {name}: {subject}}}",
   "mail.desk.marked": "Marcat com a llegit: {subject}",
   "mail.desk.new": "Sense llegir",
   "mail.desk.none": "La safata d’entrada és buida",
@@ -572,7 +629,8 @@ export default {
   "mail.desk.sample.notesText": "L’acta de dimarts està a punt. Hi falta res?",
   "mail.desk.sample.offer": "Dues preguntes sobre la vostra oferta",
   "mail.desk.sample.offerFrom": "Compres de Globex",
-  "mail.desk.sample.offerText": "Gràcies per l’oferta. Ens sembla bé, queden dos punts oberts.\nEl pagament es fa en dos terminis o d’un sol cop després del lliurament? I podeu lliurar abans del 20 de febrer?\nDigueu-nos alguna cosa abans de dilluns perquè la puguem aprovar.",
+  "mail.desk.sample.offerText":
+    "Gràcies per l’oferta. Ens sembla bé, queden dos punts oberts.\nEl pagament es fa en dos terminis o d’un sol cop després del lliurament? I podeu lliurar abans del 20 de febrer?\nDigueu-nos alguna cosa abans de dilluns perquè la puguem aprovar.",
   "mail.desk.send": "Envia la resposta",
   "mail.desk.sent": "Resposta enviada a {name}",
   "mail.desk.text": "El correu",
@@ -613,19 +671,27 @@ export default {
   "mail.import.credential": "Contrasenya o testimoni específic",
   "mail.import.customImap": "Un altre servidor IMAP",
   "mail.import.cutover": "Canvia la recepció del correu a aquest servidor",
-  "mail.import.cutover.delivery": "Envia un missatge des d’una bústia externa independent i respon-hi des del correu web. Confirma que arriben tots dos missatges i compara el nombre de missatges per carpeta i alguns adjunts entre les dues bústies.",
-  "mail.import.cutover.end": "Quan el servidor antic deixi de rebre correu i funcionin tant l’enviament com la recepció, tria «Finalitza la importació» per esborrar la còpia de treball i les credencials específiques de la importació.",
-  "mail.import.cutover.preflight": "Verifica el nom del servidor de correu, la IP pública fixa, el DNS invers (PTR), el certificat TLS, SPF, DKIM i DMARC. Prova la recepció SMTP al port 25 i l’enviament pel port 25 o pel retransmissor autenticat configurat.",
-  "mail.import.cutover.sample": "Executa la importació i obre alguns missatges al correu web. Comprova els fitxers adjunts, les carpetes i les marques. Resol els errors abans de canviar el lliurament.",
-  "mail.import.cutover.switch": "Canvia l’MX del domini pel nom del servidor de correu verificat. Mantén la recepció al servidor antic. Fes servir «Torna a executar» fins que la importació no copiï cap missatge nou ni indiqui errors pendents.",
-  "mail.import.cutover.ttl": "Anota les destinacions MX, les prioritats i el TTL actuals. Redueix el TTL al proveïdor de DNS i espera que caduqui el TTL anterior.",
+  "mail.import.cutover.delivery":
+    "Envia un missatge des d’una bústia externa independent i respon-hi des del correu web. Confirma que arriben tots dos missatges i compara el nombre de missatges per carpeta i alguns adjunts entre les dues bústies.",
+  "mail.import.cutover.end":
+    "Quan el servidor antic deixi de rebre correu i funcionin tant l’enviament com la recepció, tria «Finalitza la importació» per esborrar la còpia de treball i les credencials específiques de la importació.",
+  "mail.import.cutover.preflight":
+    "Verifica el nom del servidor de correu, la IP pública fixa, el DNS invers (PTR), el certificat TLS, SPF, DKIM i DMARC. Prova la recepció SMTP al port 25 i l’enviament pel port 25 o pel retransmissor autenticat configurat.",
+  "mail.import.cutover.sample":
+    "Executa la importació i obre alguns missatges al correu web. Comprova els fitxers adjunts, les carpetes i les marques. Resol els errors abans de canviar el lliurament.",
+  "mail.import.cutover.switch":
+    "Canvia l’MX del domini pel nom del servidor de correu verificat. Mantén la recepció al servidor antic. Fes servir «Torna a executar» fins que la importació no copiï cap missatge nou ni indiqui errors pendents.",
+  "mail.import.cutover.ttl":
+    "Anota les destinacions MX, les prioritats i el TTL actuals. Redueix el TTL al proveïdor de DNS i espera que caduqui el TTL anterior.",
   "mail.import.end": "Finalitza la importació",
   "mail.import.erase": "Esborra la còpia de treball i finalitza",
-  "mail.import.eraseHelp": "En finalitzar, s’esborren la còpia de treball privada i els punts de control. Les dues bústies conserven els missatges.",
+  "mail.import.eraseHelp":
+    "En finalitzar, s’esborren la còpia de treball privada i els punts de control. Les dues bústies conserven els missatges.",
   "mail.import.failed": "Ha fallat",
   "mail.import.failure": "{folder} · UID {uid} · {size} bytes · {reason}",
   "mail.import.folder": "Carpeta",
-  "mail.import.hint": "Copia una bústia IMAP connectada a una bústia existent al servidor de correu d’aquesta organització.",
+  "mail.import.hint":
+    "Copia una bústia IMAP connectada a una bústia existent al servidor de correu d’aquesta organització.",
   "mail.import.host": "Amfitrió IMAP",
   "mail.import.imapGuide": "Guia d’autorització del proveïdor",
   "mail.import.imapProvider": "Servei de correu d’origen",
@@ -645,7 +711,8 @@ export default {
   "mail.import.login": "Nom d’inici de sessió d’origen",
   "mail.import.loopback": "Servidor de proves local sense xifrar",
   "mail.import.manualToken": "Utilitza un testimoni d’accés IMAP existent",
-  "mail.import.noSource": "Connecta una bústia IMAP personal amb una contrasenya d’aplicació per poder seleccionar-la aquí.",
+  "mail.import.noSource":
+    "Connecta una bústia IMAP personal amb una contrasenya d’aplicació per poder seleccionar-la aquí.",
   "mail.import.oauth": "Testimoni d’accés OAuth",
   "mail.import.oldAddress": "Adreça de correu anterior",
   "mail.import.password": "Contrasenya d’aplicació o accés al servidor",
@@ -668,7 +735,8 @@ export default {
   "mail.import.personalUnavailable": "L’organització no permet fer noves importacions personals a aquesta bústia.",
   "mail.import.port": "Port IMAP",
   "mail.import.prepare": "Continua amb les credencials específiques",
-  "mail.import.providerToken": "Iniciar la sessió amb el proveïdor concedeix {scope} per a {host} i permet a OWS renovar l’accés durant la importació.",
+  "mail.import.providerToken":
+    "Iniciar la sessió amb el proveïdor concedeix {scope} per a {host} i permet a OWS renovar l’accés durant la importació.",
   "mail.import.reason.ambiguous": "No s’han pogut distingir els missatges d’origen",
   "mail.import.reason.copy_failed": "No s’ha pogut copiar",
   "mail.import.reason.disk_full": "Emmagatzematge ple",
@@ -702,14 +770,17 @@ export default {
   "mail.import.wizard.csvApply": "Carrega les files CSV",
   "mail.import.wizard.csvEmpty": "No s’han trobat files vàlides d’assignació de bústies al CSV.",
   "mail.import.wizard.csvFile": "Fitxer CSV",
-  "mail.import.wizard.csvHelp": "Fes servir una fila per bústia amb el format sourceAddress,targetAddress[,sourceUser[,password]]. Màxim de 100 bústies per tasca.",
-  "mail.import.wizard.csvLoaded": "{count, plural, one {S’ha carregat # assignació de bústia des del CSV.} other {S’han carregat # assignacions de bústies des del CSV.}}",
+  "mail.import.wizard.csvHelp":
+    "Fes servir una fila per bústia amb el format sourceAddress,targetAddress[,sourceUser[,password]]. Màxim de 100 bústies per tasca.",
+  "mail.import.wizard.csvLoaded":
+    "{count, plural, one {S’ha carregat # assignació de bústia des del CSV.} other {S’han carregat # assignacions de bústies des del CSV.}}",
   "mail.import.wizard.csvPaste": "Enganxa les files CSV",
   "mail.import.wizard.csvPlaceholder": "source@legacy.example,alice@openworkspace.test",
   "mail.import.wizard.csvToggle": "Penja o enganxa assignacions de bústies en CSV",
   "mail.import.wizard.folderMap": "Assignació de carpetes (opcional)",
   "mail.import.wizard.folderMapPlaceholder": "OldProjects=Projects",
-  "mail.import.wizard.hint": "Migra fins a 100 bústies alhora des d’un servidor de correu web o IMAP, conservant les carpetes, eliminant duplicats i registrant els errors de cada bústia.",
+  "mail.import.wizard.hint":
+    "Migra fins a 100 bústies alhora des d’un servidor de correu web o IMAP, conservant les carpetes, eliminant duplicats i registrant els errors de cada bústia.",
   "mail.import.wizard.hostPlaceholder": "imap.example.com",
   "mail.import.wizard.jobName": "Nom de la migració",
   "mail.import.wizard.jobNamePlaceholder": "Migració del correu de l’equip del 4t trimestre",
@@ -724,7 +795,8 @@ export default {
   "mail.import.wizard.sourcePlaceholder": "user@legacy.example",
   "mail.import.wizard.start": "Inicia la migració massiva",
   "mail.import.wizard.started": "S’ha actualitzat la tasca de migració «{name}».",
-  "mail.import.wizard.summary": "Bústies: {completed}/{total} · Copiats: {copied} · Omesos: {skipped} · Errors: {failed}",
+  "mail.import.wizard.summary":
+    "Bústies: {completed}/{total} · Copiats: {copied} · Omesos: {skipped} · Errors: {failed}",
   "mail.import.wizard.targetPlaceholder": "user@openworkspace.test",
   "mail.import.wizard.title": "Migració massiva de correu (fins a 100 bústies)",
   "mail.import.wizard.tooMany": "Una tasca de migració massiva admet com a màxim {max} bústies.",
@@ -787,7 +859,8 @@ export default {
   "mail.merge.draftCleanupFailed": "No s’ha pogut suprimir l’esborrany: {reason}",
   "mail.merge.emailColumn": "Correu del destinatari",
   "mail.merge.emailPlaceholder": "user@example.com",
-  "mail.merge.help": "Utilitza marcadors com '{{name}}' i '{{company}}' a l’assumpte o al missatge. Cada destinatari rep un correu individual.",
+  "mail.merge.help":
+    "Utilitza marcadors com '{{name}}' i '{{company}}' a l’assumpte o al missatge. Cada destinatari rep un correu individual.",
   "mail.merge.importCsv": "Enganxa el CSV (email,name,company)",
   "mail.merge.nameColumn": "Nom del destinatari",
   "mail.merge.namePlaceholder": "Nom ('{{name}}')",
@@ -821,42 +894,57 @@ export default {
   "mail.read.nextTry": "Intent següent: {time}",
   "mail.read.openMessage": "Obre {name}",
   "mail.read.original": "Missatge original",
-  "mail.read.protection.ordinary": "Correu ordinari: només es xifra entre servidors si tots dos ho admeten. Sense xifratge d’extrem a extrem.",
+  "mail.read.protection.ordinary":
+    "Correu ordinari: només es xifra entre servidors si tots dos ho admeten. Sense xifratge d’extrem a extrem.",
   "mail.read.showImages": "Mostra les imatges de sota",
   "mail.read.showOriginal": "Mostra l’original",
-  "mail.read.someImagesFailed": "{count, plural, one {No s’ha pogut obtenir # imatge} other {No s’han pogut obtenir # imatges}}.",
+  "mail.read.someImagesFailed":
+    "{count, plural, one {No s’ha pogut obtenir # imatge} other {No s’han pogut obtenir # imatges}}.",
   "mail.read.tries": "{count, plural, one {# intent} other {# intents}}",
-  "mail.routing.accessHelp": "Desplega els permisos dels membres per comprovar-ne el rol i la bústia. Tria «Persona» per trobar l’origen d’una restricció d’enviament.",
+  "mail.routing.accessHelp":
+    "Desplega els permisos dels membres per comprovar-ne el rol i la bústia. Tria «Persona» per trobar l’origen d’una restricció d’enviament.",
   "mail.routing.accessTitle": "Comprova per què algú no pot enviar correu",
   "mail.routing.active": "Actiu",
-  "mail.routing.activeHint": "Quan s’activa per primera vegada, el grup només accepta correu intern. Tria a continuació quins remitents externs vols admetre.",
+  "mail.routing.activeHint":
+    "Quan s’activa per primera vegada, el grup només accepta correu intern. Tria a continuació quins remitents externs vols admetre.",
   "mail.routing.address": "Adreça del grup",
-  "mail.routing.addressError": "Fes servir un domini verificat de l’organització i una adreça que no utilitzi cap bústia ni àlies.",
-  "mail.routing.addressHint": "Només canviarà aquesta adreça de grup. Els membres conservaran les regles de les bústies personals.",
+  "mail.routing.addressError":
+    "Fes servir un domini verificat de l’organització i una adreça que no utilitzi cap bústia ni àlies.",
+  "mail.routing.addressHint":
+    "Només canviarà aquesta adreça de grup. Els membres conservaran les regles de les bústies personals.",
   "mail.routing.addressSaved": "Correu del grup actiu",
-  "mail.routing.addressSender": "Les respostes al correu enviat com a grup tornen a la seva adreça, tret que triïs els administradors o una adreça personalitzada.",
+  "mail.routing.addressSender":
+    "Les respostes al correu enviat com a grup tornen a la seva adreça, tret que triïs els administradors o una adreça personalitzada.",
   "mail.routing.all": "Tots els remitents",
   "mail.routing.allow": "Permès",
   "mail.routing.apply": "Aplica a",
   "mail.routing.available": "Remitents disponibles",
-  "mail.routing.changedAgain": "Les regles han tornat a canviar després de desar-les. Torna a carregar la pàgina per comprovar els valors més recents.",
+  "mail.routing.changedAgain":
+    "Les regles han tornat a canviar després de desar-les. Torna a carregar la pàgina per comprovar els valors més recents.",
   "mail.routing.changeTarget": "Tria un departament, grup o persona",
-  "mail.routing.conflict": "La política ha canviat. Torna a carregar i comprova l’adreça, les regles i els permisos dels membres abans de desar.",
+  "mail.routing.conflict":
+    "La política ha canviat. Torna a carregar i comprova l’adreça, les regles i els permisos dels membres abans de desar.",
   "mail.routing.copied": "Petició copiada",
   "mail.routing.copies": "Còpies del grup",
   "mail.routing.copy": "Copia la petició per a l’assistent",
   "mail.routing.copyFailed": "Selecciona la petició anterior i copia-la manualment.",
   "mail.routing.custom": "Adreça personalitzada",
-  "mail.routing.customHint": "Les respostes poden contenir missatges privats. Comprova que aquesta adreça pertany al destinatari previst.",
+  "mail.routing.customHint":
+    "Les respostes poden contenir missatges privats. Comprova que aquesta adreça pertany al destinatari previst.",
   "mail.routing.default": "Per defecte",
-  "mail.routing.denied": "Aquesta acció està restringida. Comprova les regles de pertinença i els permisos d’enviament.",
+  "mail.routing.denied":
+    "Aquesta acció està restringida. Comprova les regles de pertinença i els permisos d’enviament.",
   "mail.routing.deny": "Blocat",
   "mail.routing.department": "Departament",
   "mail.routing.departmentHint": "S’aplica a les bústies personals d’aquest departament i els seus subdepartaments.",
-  "mail.routing.distributionOff": "La distribució està desactivada. Activa-la a la configuració del grup perquè els membres rebin còpies.",
-  "mail.routing.distributionOn": "Quan el grup accepta un missatge, els membres subscrits amb bústia local en reben una còpia. La taula mostra els permisos desats.",
-  "mail.routing.domainError": "Introdueix fins a {limit, number} dominis vàlids separats per comes. Suprimeix les adreces de correu, els comodins i els enllaços.",
-  "mail.routing.domainHint": "Introdueix dominis exactes com ara example.com. Afegeix els subdominis per separat. Omet @ i *.",
+  "mail.routing.distributionOff":
+    "La distribució està desactivada. Activa-la a la configuració del grup perquè els membres rebin còpies.",
+  "mail.routing.distributionOn":
+    "Quan el grup accepta un missatge, els membres subscrits amb bústia local en reben una còpia. La taula mostra els permisos desats.",
+  "mail.routing.domainError":
+    "Introdueix fins a {limit, number} dominis vàlids separats per comes. Suprimeix les adreces de correu, els comodins i els enllaços.",
+  "mail.routing.domainHint":
+    "Introdueix dominis exactes com ara example.com. Afegeix els subdominis per separat. Omet @ i *.",
   "mail.routing.domainList": "Dominis permesos, separats per comes",
   "mail.routing.domains": "Dominis seleccionats",
   "mail.routing.effective": "Permisos efectius",
@@ -868,25 +956,32 @@ export default {
   "mail.routing.file": "Fitxer de configuració",
   "mail.routing.from": "De {source}",
   "mail.routing.group": "Membres del grup",
-  "mail.routing.groupHint": "S’aplica a la bústia personal de cada membre. Per gestionar la llista, tria «Adreça del grup».",
+  "mail.routing.groupHint":
+    "S’aplica a la bústia personal de cada membre. Per gestionar la llista, tria «Adreça del grup».",
   "mail.routing.groupReply": "Tot el grup",
-  "mail.routing.groupReplyHint": "Les respostes van al grup. Les regles d’entrada del grup també s’apliquen a les respostes externes.",
+  "mail.routing.groupReplyHint":
+    "Les respostes van al grup. Les regles d’entrada del grup també s’apliquen a les respostes externes.",
   "mail.routing.groupSender": "Envia com a grup",
   "mail.routing.guide": "Com triar un àmbit o consultar l’assistent",
-  "mail.routing.guideAgent": "En un xat privat, demana primer a l’assistent que revisi aquest àmbit. Utilitza els permisos del teu compte. Copiar la petició no l’envia.",
-  "mail.routing.guideScope": "Tria «Adreça del grup» per gestionar la llista. Per modificar bústies personals, tria «Membres del grup», «Departament» o «Persona». Revisa els canvis abans de desar-los.",
-  "mail.routing.hint": "Defineix qui pot enviar i rebre correu extern. Les adreces de grup tenen regles pròpies, independents de les bústies dels membres.",
+  "mail.routing.guideAgent":
+    "En un xat privat, demana primer a l’assistent que revisi aquest àmbit. Utilitza els permisos del teu compte. Copiar la petició no l’envia.",
+  "mail.routing.guideScope":
+    "Tria «Adreça del grup» per gestionar la llista. Per modificar bústies personals, tria «Membres del grup», «Departament» o «Persona». Revisa els canvis abans de desar-los.",
+  "mail.routing.hint":
+    "Defineix qui pot enviar i rebre correu extern. Les adreces de grup tenen regles pròpies, independents de les bústies dels membres.",
   "mail.routing.inactive": "Lliurament extern inactiu",
   "mail.routing.inbound": "Correu entrant",
   "mail.routing.inherit": "Hereta",
-  "mail.routing.inheritHint": "Si heretes la regla superior, se n’apliquen els canvis. Si tries un valor concret, quedarà fixat aquí.",
+  "mail.routing.inheritHint":
+    "Si heretes la regla superior, se n’apliquen els canvis. Si tries un valor concret, quedarà fixat aquí.",
   "mail.routing.installation": "Configuració del desplegament",
   "mail.routing.internal": "Només l’organització",
   "mail.routing.internalBadge": "Només intern",
   "mail.routing.loading": "S’estan carregant les regles de correu…",
   "mail.routing.manager": "Administrador",
   "mail.routing.managers": "Propietaris i administradors",
-  "mail.routing.managersHint": "Les respostes van als propietaris i administradors del grup. Els destinataris poden veure les seves adreces.",
+  "mail.routing.managersHint":
+    "Les respostes van als propietaris i administradors del grup. Els destinataris poden veure les seves adreces.",
   "mail.routing.member": "Membre",
   "mail.routing.memberCheck": "Revisa els permisos dels membres ({count, number})",
   "mail.routing.memberName": "Membre",
@@ -898,15 +993,19 @@ export default {
   "mail.routing.noMailbox": "Sense bústia local",
   "mail.routing.off": "Ningú",
   "mail.routing.organization": "Organització",
-  "mail.routing.organizationHint": "Aquests valors predeterminats s’apliquen a tota l’organització. Altres regles més específiques els poden substituir.",
+  "mail.routing.organizationHint":
+    "Aquests valors predeterminats s’apliquen a tota l’organització. Altres regles més específiques els poden substituir.",
   "mail.routing.outbound": "Destinataris externs",
   "mail.routing.owner": "Propietari",
-  "mail.routing.partial": "Es mostren {shown, number} de {total, number}. Tria «Persona» per comprovar els permisos d’un altre membre.",
-  "mail.routing.partnerHelp": "Activa l’adreça del grup. A «Correu entrant», tria «Dominis seleccionats» i introdueix el domini exacte del col·laborador.",
+  "mail.routing.partial":
+    "Es mostren {shown, number} de {total, number}. Tria «Persona» per comprovar els permisos d’un altre membre.",
+  "mail.routing.partnerHelp":
+    "Activa l’adreça del grup. A «Correu entrant», tria «Dominis seleccionats» i introdueix el domini exacte del col·laborador.",
   "mail.routing.partnerTitle": "Accepta correu d’un col·laborador",
   "mail.routing.paused": "En pausa",
   "mail.routing.pausedSave": "L’adreça continuarà en pausa. Desar aquestes regles no activarà el lliurament extern.",
-  "mail.routing.pauseHint": "Bloca el correu extern a aquesta adreça i l’enviament com a grup. Els debats interns del grup continuen.",
+  "mail.routing.pauseHint":
+    "Bloca el correu extern a aquesta adreça i l’enviament com a grup. Els debats interns del grup continuen.",
   "mail.routing.pending": "Canvis per desar",
   "mail.routing.personalOutbound": "Enviament extern personal",
   "mail.routing.reload": "Torna a carregar les regles desades",
@@ -914,28 +1013,36 @@ export default {
   "mail.routing.reply": "Destinació de resposta predeterminada",
   "mail.routing.replyAddress": "Adreça de resposta",
   "mail.routing.replyGroup": "Respon al grup",
-  "mail.routing.replyHint": "Es comproven el missatge original i els destinataris. No n’hi ha prou que l’assumpte comenci per «Re:».",
+  "mail.routing.replyHint":
+    "Es comproven el missatge original i els destinataris. No n’hi ha prou que l’assumpte comenci per «Re:».",
   "mail.routing.replySender": "Respon al remitent",
-  "mail.routing.request": "@admin-group-mail Revisa el correu extern de {scope} ({target}). Explica qui pot enviar i rebre, on van les respostes i quines regles s’apliquen. Mostra primer els canvis proposats. No canviïs la configuració ni enviïs correus.",
+  "mail.routing.request":
+    "@admin-group-mail Revisa el correu extern de {scope} ({target}). Explica qui pot enviar i rebre, on van les respostes i quines regles s’apliquen. Mostra primer els canvis proposats. No canviïs la configuració ni enviïs correus.",
   "mail.routing.reset": "Restableix",
-  "mail.routing.reviewUnavailable": "No s’han pogut verificar els permisos dels membres. Revisa l’accés al directori de grups.",
+  "mail.routing.reviewUnavailable":
+    "No s’han pogut verificar els permisos dels membres. Revisa l’accés al directori de grups.",
   "mail.routing.save": "Desa els canvis",
   "mail.routing.saved": "S’han desat les regles de correu",
-  "mail.routing.selfJoin": "Els usuaris es poden unir al grup pel seu compte. Només els propietaris i administradors poden enviar com a grup.",
+  "mail.routing.selfJoin":
+    "Els usuaris es poden unir al grup pel seu compte. Només els propietaris i administradors poden enviar com a grup.",
   "mail.routing.sendAs": "Qui pot enviar com a aquest grup",
   "mail.routing.sender": "Remitent original",
-  "mail.routing.sendHint": "Per enviar a l’exterior cal permís tant per a l’adreça del grup com per a la bústia personal.",
+  "mail.routing.sendHint":
+    "Per enviar a l’exterior cal permís tant per a l’adreça del grup com per a la bústia personal.",
   "mail.routing.source": "Origen",
   "mail.routing.status": "Lliurament extern i enviament com a grup",
   "mail.routing.subscribed": "Subscrit",
   "mail.routing.target": "Tria un destinatari",
-  "mail.routing.teamHelp": "Permet que els propietaris i administradors enviïn com a grup. Tria «Tot el grup» com a destinació de resposta i permet la recepció de respostes.",
+  "mail.routing.teamHelp":
+    "Permet que els propietaris i administradors enviïn com a grup. Tria «Tot el grup» com a destinació de resposta i permet la recepció de respostes.",
   "mail.routing.teamTitle": "Mantén les respostes a l’equip",
   "mail.routing.title": "Correu extern i adreces de grup",
   "mail.routing.unset": "Adreça no disponible",
-  "mail.routing.unverified": "S’ha desat, però no s’han pogut verificar els permisos actuals. Torna a carregar abans de fer més canvis.",
+  "mail.routing.unverified":
+    "S’ha desat, però no s’han pogut verificar els permisos actuals. Torna a carregar abans de fer més canvis.",
   "mail.routing.user": "Persona",
-  "mail.routing.userHint": "Revisa les regles de la bústia i les identitats d’enviament de grup d’aquesta persona. El correu del directori pot diferir de la bústia de lliurament.",
+  "mail.routing.userHint":
+    "Revisa les regles de la bústia i les identitats d’enviament de grup d’aquesta persona. El correu del directori pot diferir de la bústia de lliurament.",
   "mail.services.add": "Afegeix un servei",
   "mail.services.additional": "Permet altres bústies fora d’aquests dominis",
   "mail.services.allProviders": "Tots els proveïdors",
@@ -947,7 +1054,8 @@ export default {
   "mail.services.checkMx": "Es permet correu extern. Comprova els MX i el lliurament.",
   "mail.services.confirm": "Vols eliminar el servei de {domain}?",
   "mail.services.cutover": "Comprova la recepció",
-  "mail.services.cutoverHint": "Prova una bústia i desa els MX per poder tornar enrere. Canvia el DNS amb el proveïdor, torna a comprovar-lo i confirma la recepció des d’una adreça externa.",
+  "mail.services.cutoverHint":
+    "Prova una bústia i desa els MX per poder tornar enrere. Canvia el DNS amb el proveïdor, torna a comprovar-lo i confirma la recepció des d’una adreça externa.",
   "mail.services.disable": "Desactiva",
   "mail.services.disabled": "Desactivat",
   "mail.services.discard": "Descarta l’esborrany",
@@ -971,15 +1079,19 @@ export default {
   "mail.services.save": "Desa el servei",
   "mail.services.scope": "Accés al servei",
   "mail.services.missingDepartment": "Departament no disponible ({id})",
-  "mail.services.scopeHint": "Tothom per defecte. Tria departaments amb subdepartaments o membres per limitar-hi l’accés.",
+  "mail.services.scopeHint":
+    "Tothom per defecte. Tria departaments amb subdepartaments o membres per limitar-hi l’accés.",
   "mail.services.scopeSend": "Canvia el valor de l’organització. Es mantenen les excepcions per departament i membre.",
   "mail.services.sesApply": "Utilitza el punt SMTP de SES",
-  "mail.services.sesHint": "Verifica el domini i DKIM a SES. Fes servir les credencials SMTP regionals i demana accés a producció abans d’enviar a adreces sense verificar.",
-  "mail.services.sesReceive": "Fes servir l’entrada d’Amazon SES Mail Manager com a destinació MX. Configura el reenviament a un altre servidor OWS i prova’l abans de canviar el DNS.",
+  "mail.services.sesHint":
+    "Verifica el domini i DKIM a SES. Fes servir les credencials SMTP regionals i demana accés a producció abans d’enviar a adreces sense verificar.",
+  "mail.services.sesReceive":
+    "Fes servir l’entrada d’Amazon SES Mail Manager com a destinació MX. Configura el reenviament a un altre servidor OWS i prova’l abans de canviar el DNS.",
   "mail.services.sesRegion": "Regió d’Amazon SES",
   "mail.services.setPrimary": "Defineix com a principal",
   "mail.services.target": "Servidor MX previst",
-  "mail.services.totals": "Serveis {services, number} · Allotjats {native, number} · Connectats {connected, number} · Compartits {shared, number} · Torna a connectar {reconnect, number}",
+  "mail.services.totals":
+    "Serveis {services, number} · Allotjats {native, number} · Connectats {connected, number} · Compartits {shared, number} · Torna a connectar {reconnect, number}",
   "mail.services.unfinished": "Configuració en curs",
   "mail.setup.accepted": "El retransmissor SMTP ha acceptat el missatge. Comprova la safata d’entrada de {to}.",
   "mail.setup.access": "Permet l’accés des de clients de correu",
@@ -988,7 +1100,8 @@ export default {
   "mail.setup.alibaba": "Alibaba Mail",
   "mail.setup.allowBoth": "Permet als empleats enviar, rebre i importar correu a través d’aquests servidors.",
   "mail.setup.allowed": "Servidors permesos · {hosts}",
-  "mail.setup.allowGateway": "Utilitza TLS i permet només les adreces IP de la passarel·la. Prova el reenviament abans de canviar l’MX.",
+  "mail.setup.allowGateway":
+    "Utilitza TLS i permet només les adreces IP de la passarel·la. Prova el reenviament abans de canviar l’MX.",
   "mail.setup.allowHint": "Permet als empleats connectar-se a {hosts} i importar el correu.",
   "mail.setup.allowPublic": "Activa TLS i permet el trànsit TCP entrant al port 25.",
   "mail.setup.allowServers": "Afegeix amfitrions a la llista de permesos",
@@ -996,7 +1109,8 @@ export default {
   "mail.setup.appPassword": "Contrasenya d’aplicació",
   "mail.setup.askOwner": "Demana a un administrador de l’espai de treball que configuri l’enviament de notificacions.",
   "mail.setup.assign": "Assigna una bústia a un membre",
-  "mail.setup.assignHint": "Comença amb un membre. Crea una adreça o assigna una bústia existent al servidor de correu.",
+  "mail.setup.assignHint":
+    "Comença amb un membre. Crea una adreça o assigna una bústia existent al servidor de correu.",
   "mail.setup.at.dns": "Proveïdor de DNS",
   "mail.setup.at.filter": "Passarel·la de seguretat",
   "mail.setup.at.network": "Desplegament del servei de correu",
@@ -1011,42 +1125,54 @@ export default {
   "mail.setup.code": "Introdueix la contrasenya d’aplicació del proveïdor de correu.",
   "mail.setup.configure": "Configura l’inici de sessió",
   "mail.setup.confirm": "Valors predeterminats de l’organització",
-  "mail.setup.connectServer": "Connecta el servei de correu d’OWS i confirma que allotja aquest domini abans d’assignar adreces.",
+  "mail.setup.connectServer":
+    "Connecta el servei de correu d’OWS i confirma que allotja aquest domini abans d’assignar adreces.",
   "mail.setup.copyFailed": "Selecciona el valor i copia’l manualment.",
-  "mail.setup.cutover": "Fes servir la passarel·la o el servidor de correu com a destinació MX només quan funcioni l’encaminament. Conserva els registres de remetents actuals i incorpora els canvis que demani el proveïdor d’enviament.",
+  "mail.setup.cutover":
+    "Fes servir la passarel·la o el servidor de correu com a destinació MX només quan funcioni l’encaminament. Conserva els registres de remetents actuals i incorpora els canvis que demani el proveïdor d’enviament.",
   "mail.setup.defaults": "Recomana una bústia als empleats",
   "mail.setup.direct": "Rep directament",
-  "mail.setup.directHelp": "OWS accepta correu d’Internet. Comprova primer la protecció contra el correu brossa i el programari maliciós.",
+  "mail.setup.directHelp":
+    "OWS accepta correu d’Internet. Comprova primer la protecció contra el correu brossa i el programari maliciós.",
   "mail.setup.directSend": "Envia directament des d’OWS",
-  "mail.setup.directSendHint": "Comprova amb l’operador de xarxa el port TCP 25 de sortida, el DNS invers i l’autenticació del remitent.",
+  "mail.setup.directSendHint":
+    "Comprova amb l’operador de xarxa el port TCP 25 de sortida, el DNS invers i l’autenticació del remitent.",
   "mail.setup.discard": "Descarta els canvis",
   "mail.setup.displayName": "Nom que veuran els empleats (opcional)",
   "mail.setup.dns": "Comprova el DNS abans de redirigir el trànsit",
-  "mail.setup.dnsDetails": "Detalls del DNS · {count, plural, =0 {Cap problema} one {# element per revisar} other {# elements per revisar}}",
+  "mail.setup.dnsDetails":
+    "Detalls del DNS · {count, plural, =0 {Cap problema} one {# element per revisar} other {# elements per revisar}}",
   "mail.setup.domainRoute": "Correu a un domini allotjat",
   "mail.setup.employee": "Què han de fer els empleats?",
   "mail.setup.employee.code": "Confirma l’adreça de la feina i introdueix la teva contrasenya d’aplicació.",
   "mail.setup.employee.existing": "Obre el Correu i autoritza l’accés a la teva bústia.",
   "mail.setup.employee.hosted": "Quan t’assignin una bústia, obre el Correu a OWS. No cal cap altra contrasenya.",
-  "mail.setup.employee.notices": "No cal configurar res. Cada persona rep les notificacions a la seva adreça electrònica.",
-  "mail.setup.employee.relay": "Envia des d’OWS. Consulta la safata d’entrada actual per llegir els missatges enviats a aquest domini.",
+  "mail.setup.employee.notices":
+    "No cal configurar res. Cada persona rep les notificacions a la seva adreça electrònica.",
+  "mail.setup.employee.relay":
+    "Envia des d’OWS. Consulta la safata d’entrada actual per llegir els missatges enviats a aquest domini.",
   "mail.setup.employee.signIn": "Inicia la sessió amb el compte de la feina i autoritza l’accés.",
   "mail.setup.enable": "Activa IMAP i SMTP per als empleats que els necessitin.",
-  "mail.setup.example": "Substitueix els amfitrions d’exemple per les adreces dels teus serveis. Aplica només els paràmetres necessaris al servei de correu d’OWS, reinicia’l i revisa’n els registres.",
+  "mail.setup.example":
+    "Substitueix els amfitrions d’exemple per les adreces dels teus serveis. Aplica només els paràmetres necessaris al servei de correu d’OWS, reinicia’l i revisa’n els registres.",
   "mail.setup.exceptions": "Revisa les excepcions",
   "mail.setup.existing": "Connecta bústies existents",
-  "mail.setup.existingHint": "El teu proveïdor continua rebent el correu. Els empleats el llegeixen i l’envien des d’OWS.",
+  "mail.setup.existingHint":
+    "El teu proveïdor continua rebent el correu. Els empleats el llegeixen i l’envien des d’OWS.",
   "mail.setup.expectedMx": "Amfitrió MX esperat (opcional)",
   "mail.setup.explain": "Ajuda de «{title}»",
   "mail.setup.failing": "Ha fallat l’últim lliurament",
-  "mail.setup.failMode": "Si Rspamd no està disponible, closed retorna un error SMTP temporal per permetre un nou intent. El valor predeterminat, open, continua el lliurament sense aquest resultat.",
+  "mail.setup.failMode":
+    "Si Rspamd no està disponible, closed retorna un error SMTP temporal per permetre un nou intent. El valor predeterminat, open, continua el lliurament sense aquest resultat.",
   "mail.setup.finish": "Torna a la vista general",
   "mail.setup.flow": "Flux de correu",
   "mail.setup.forward": "Reenvia el correu acceptat a OWS",
   "mail.setup.forwardHint": "Utilitza l’amfitrió SMTP dedicat d’OWS. Reenviar a l’MX públic pot provocar un bucle.",
-  "mail.setup.fromHint": "Deixa l’adreça en blanc per conservar la de cada remitent. Una adreça fixa s’aplica a tot el correu enviat pel retransmissor.",
+  "mail.setup.fromHint":
+    "Deixa l’adreça en blanc per conservar la de cada remitent. Una adreça fixa s’aplica a tot el correu enviat pel retransmissor.",
   "mail.setup.gateway": "Utilitza una passarel·la de seguretat",
-  "mail.setup.gatewayHelp": "Una passarel·la com Amazon SES Mail Manager o Proofpoint Email Protection filtra el correu abans de reenviar-lo a OWS.",
+  "mail.setup.gatewayHelp":
+    "Una passarel·la com Amazon SES Mail Manager o Proofpoint Email Protection filtra el correu abans de reenviar-lo a OWS.",
   "mail.setup.gatewayHost": "Amfitrió MX de la passarel·la",
   "mail.setup.heading.connect": "Quin servei allotja el teu correu?",
   "mail.setup.heading.domain": "Configura un domini i assigna bústies",
@@ -1058,21 +1184,25 @@ export default {
   "mail.setup.hosted": "Allotja bústies a OWS",
   "mail.setup.hostedHint": "Assigna bústies i tria com rebre el correu i enviar-lo per SMTP.",
   "mail.setup.identity": "Autoritza el remitent de les notificacions",
-  "mail.setup.identityHint": "Si fas servir un retransmissor SMTP independent, verifica l’adreça o el domini del remitent i aconsegueix les dades de connexió. Omet aquest pas si fas servir el servidor de correu d’OWS.",
+  "mail.setup.identityHint":
+    "Si fas servir un retransmissor SMTP independent, verifica l’adreça o el domini del remitent i aconsegueix les dades de connexió. Omet aquest pas si fas servir el servidor de correu d’OWS.",
   "mail.setup.imapExample": "imap.example.com",
   "mail.setup.imapSettings": "Configuració d’IMAP i SMTP",
   "mail.setup.ingress": "Servei d’escolta SMTP",
   "mail.setup.internal": "Rep només correu intern",
   "mail.setup.internalActive": "Només es rep correu intern",
-  "mail.setup.internalHelp": "Només els membres de l’organització poden enviar correu a aquestes bústies. Pots continuar enviant correu amb un retransmissor SMTP.",
-  "mail.setup.internalHint": "No cal modificar els registres MX. Es mantenen els permisos d’enviament i les excepcions individuals.",
+  "mail.setup.internalHelp":
+    "Només els membres de l’organització poden enviar correu a aquestes bústies. Pots continuar enviant correu amb un retransmissor SMTP.",
+  "mail.setup.internalHint":
+    "No cal modificar els registres MX. Es mantenen els permisos d’enviament i les excepcions individuals.",
   "mail.setup.internalTitle": "Valor predeterminat de l’organització",
   "mail.setup.intro": "Configura les bústies dels empleats o les notificacions del sistema.",
   "mail.setup.invalidPreset": "Comprova que tots dos amfitrions estiguin permesos i facin servir TLS o STARTTLS.",
   "mail.setup.keep": "El teu proveïdor continua rebent el correu. No cal canviar els registres MX.",
   "mail.setup.keepMx": "Conserva els registres MX actuals. Aquest paràmetre només limita el que rep OWS.",
   "mail.setup.localDelivery": "Lliura a OWS",
-  "mail.setup.localDeliveryHint": "Els missatges a aquest domini es queden a OWS, inclosos els que t’envies a tu mateix.",
+  "mail.setup.localDeliveryHint":
+    "Els missatges a aquest domini es queden a OWS, inclosos els que t’envies a tu mateix.",
   "mail.setup.login": "Confirma l’adreça electrònica i inicia la sessió al proveïdor.",
   "mail.setup.mailboxes": "Bústies dels empleats",
   "mail.setup.mailExample": "mail.example.com",
@@ -1093,7 +1223,8 @@ export default {
   "mail.setup.noPermission": "Demana a un administrador de correu que actualitzi els servidors permesos.",
   "mail.setup.not_configured": "Sense configurar",
   "mail.setup.notices": "Envia només notificacions del sistema",
-  "mail.setup.noticesHint": "Configura el remitent de les invitacions i els recordatoris. No es crearà cap bústia d’empleat.",
+  "mail.setup.noticesHint":
+    "Configura el remitent de les invitacions i els recordatoris. No es crearà cap bústia d’empleat.",
   "mail.setup.nowAllowed": "Servidors permesos. Desa per recomanar-los als empleats.",
   "mail.setup.oauth": "Inici de sessió amb el proveïdor (OAuth)",
   "mail.setup.oauthSettings": "Desa l’ID de client i el secret a la configuració del proveïdor.",
@@ -1103,36 +1234,47 @@ export default {
   "mail.setup.pending": "Aplica la regla de correu intern",
   "mail.setup.pickHint": "Tria per on vols començar. Pots combinar aquestes opcions.",
   "mail.setup.pilot": "Prova-ho amb un compte d’empleat",
-  "mail.setup.pilotHint": "Demana a un empleat que afegeixi la seva bústia, enviï un missatge i comprovi la resposta. No cal compartir la contrasenya d’aplicació.",
+  "mail.setup.pilotHint":
+    "Demana a un empleat que afegeixi la seva bústia, enviï un missatge i comprovi la resposta. No cal compartir la contrasenya d’aplicació.",
   "mail.setup.policy": "Comprova l’accés de l’organització",
   "mail.setup.publish": "Desa els servidors suggerits",
   "mail.setup.ready": "A punt",
   "mail.setup.receiveQuestion": "Ruta del correu entrant",
   "mail.setup.record": "Valor TXT",
-  "mail.setup.register": "Registra una aplicació OAuth i afegeix l’URI de redirecció següent. Concedeix els permisos de correu necessaris.",
+  "mail.setup.register":
+    "Registra una aplicació OAuth i afegeix l’URI de redirecció següent. Concedeix els permisos de correu necessaris.",
   "mail.setup.relay": "Utilitza un retransmissor SMTP",
   "mail.setup.relayDelivery": "Envia per retransmissor SMTP",
-  "mail.setup.relayDeliveryHint": "Utilitza-ho només per a dominis que reben el correu en un altre servei. El correu web envia pel retransmissor sense deixar cap còpia a la safata d’entrada local.",
-  "mail.setup.relayDns": "Comprova els registres MX, SPF i DMARC actuals. Confirma la signatura i el DNS invers amb el proveïdor de retransmissió.",
-  "mail.setup.relayHelp": "El retransmissor envia correu en nom dels empleats. Encara que From mostri l’adreça de l’empleat, els destinataris poden veure «via» i el domini del proveïdor. Confirma la signatura del domini (DKIM) i l’adreça de retorn (MAIL FROM) amb el proveïdor.",
+  "mail.setup.relayDeliveryHint":
+    "Utilitza-ho només per a dominis que reben el correu en un altre servei. El correu web envia pel retransmissor sense deixar cap còpia a la safata d’entrada local.",
+  "mail.setup.relayDns":
+    "Comprova els registres MX, SPF i DMARC actuals. Confirma la signatura i el DNS invers amb el proveïdor de retransmissió.",
+  "mail.setup.relayHelp":
+    "El retransmissor envia correu en nom dels empleats. Encara que From mostri l’adreça de l’empleat, els destinataris poden veure «via» i el domini del proveïdor. Confirma la signatura del domini (DKIM) i l’adreça de retorn (MAIL FROM) amb el proveïdor.",
   "mail.setup.relayRecords": "Abans de fer canvis, compara aquests exemples amb els registres del teu proveïdor.",
-  "mail.setup.relayTest": "Aquesta prova sempre fa servir el retransmissor. Per comprovar l’encaminament del domini, envia un correu des de la bústia d’un empleat.",
+  "mail.setup.relayTest":
+    "Aquesta prova sempre fa servir el retransmissor. Per comprovar l’encaminament del domini, envia un correu des de la bústia d’un empleat.",
   "mail.setup.remove": "Treu el suggeriment",
   "mail.setup.removed": "S’ha suprimit el suggeriment. Els comptes connectats no han canviat.",
-  "mail.setup.replace": "En desar, se substitueix el suggeriment de {name}. Les bústies connectades conserven la configuració.",
-  "mail.setup.restricted": "L’organització encara accepta només correu intern. Revisa «Encaminament i seguretat» abans de canviar l’MX.",
+  "mail.setup.replace":
+    "En desar, se substitueix el suggeriment de {name}. Les bústies connectades conserven la configuració.",
+  "mail.setup.restricted":
+    "L’organització encara accepta només correu intern. Revisa «Encaminament i seguretat» abans de canviar l’MX.",
   "mail.setup.reviewHint": "Confirma la ruta d’entrada i fes una prova amb una bústia externa.",
   "mail.setup.route.off": "Desactivat",
   "mail.setup.route.server": "Servidor de correu d’OWS",
   "mail.setup.route.smtp": "Retransmissor SMTP",
   "mail.setup.saveTest": "Desa i prova la connexió",
   "mail.setup.scan": "Connecta serveis d’anàlisi",
-  "mail.setup.scanHelp": "OWS demana als teus serveis que analitzin el correu entrant. Rspamd detecta correu brossa i ClamAV cerca programari maliciós.",
+  "mail.setup.scanHelp":
+    "OWS demana als teus serveis que analitzin el correu entrant. Rspamd detecta correu brossa i ClamAV cerca programari maliciós.",
   "mail.setup.scanHint": "Connecta els analitzadors a través d’una xarxa privada.",
   "mail.setup.scannerConfig": "Configuració avançada · Configuració dels analitzadors",
   "mail.setup.sender": "Tria el remitent i la ruta",
-  "mail.setup.senderHint": "A «Correu de l’espai de treball», tria el servidor d’OWS o un retransmissor SMTP independent i defineix-hi el nom i l’adreça del remitent. La configuració de lliurament dels empleats no canvia.",
-  "mail.setup.sendTest": "A «Correu de l’espai de treball», envia una prova a una adreça que controlis i confirma’n la recepció. Actualitza aquesta pàgina per comprovar l’estat del remitent.",
+  "mail.setup.senderHint":
+    "A «Correu de l’espai de treball», tria el servidor d’OWS o un retransmissor SMTP independent i defineix-hi el nom i l’adreça del remitent. La configuració de lliurament dels empleats no canvia.",
+  "mail.setup.sendTest":
+    "A «Correu de l’espai de treball», envia una prova a una adreça que controlis i confirma’n la recepció. Actualitza aquesta pàgina per comprovar l’estat del remitent.",
   "mail.setup.smtp": "Configuració d’SMTP",
   "mail.setup.smtpExample": "smtp.example.com",
   "mail.setup.smtpHost": "Amfitrió SMTP",
@@ -1156,16 +1298,19 @@ export default {
   "mail.setup.testHint": "Envia un missatge a una adreça que puguis consultar.",
   "mail.setup.testSender": "Prova una notificació",
   "mail.setup.title": "Guia de configuració",
-  "mail.setup.txt": "Afegeix el registre TXT de Dominis a l’arrel del domini. No canviïs l’MX fins que l’encaminament del correu estigui a punt.",
+  "mail.setup.txt":
+    "Afegeix el registre TXT de Dominis a l’arrel del domini. No canviïs l’MX fins que l’encaminament del correu estigui a punt.",
   "mail.setup.unsaved": "Desa o descarta els canvis abans de canviar de pas.",
   "mail.setup.verify": "Verifica el domini",
   "mail.setup.verifyDomain": "Demostra la propietat del domini",
-  "mail.setup.verifyHint": "Confirma la propietat abans de verificar el domini. Els administradors del desplegament poden verificar-lo sense consultar el DNS. El domini també pot determinar la pertinença a l’organització.",
+  "mail.setup.verifyHint":
+    "Confirma la propietat abans de verificar el domini. Els administradors del desplegament poden verificar-lo sense consultar el DNS. El domini també pot determinar la pertinença a l’organització.",
   "mail.setup.virus": "Anàlisi de programari maliciós",
   "mail.setup.work": "Connecta la meva bústia de la feina",
   "mail.setup.workHint": "Recomanat per l’organització · {host}",
   "mail.setup.zoho": "Zoho Mail",
-  "mail.signature.help": "El correu web afegeix aquest text als missatges nous, respostes i reenviaments de {mailbox}. Buida el camp per treure la signatura.",
+  "mail.signature.help":
+    "El correu web afegeix aquest text als missatges nous, respostes i reenviaments de {mailbox}. Buida el camp per treure la signatura.",
   "mail.signature.missing": "S’ha obert l’esborrany sense signatura. {reason}",
   "mail.signature.text": "Text de la signatura",
   "mail.signature.title": "Signatura",
@@ -1174,18 +1319,22 @@ export default {
   "mail.sync.days": "{count, plural, one {# dia} other {# dies}}",
   "mail.sync.mode": "Mode de sincronització",
   "mail.sync.onDemand": "Sota demanda",
-  "mail.sync.onDemandHint": "El correu només es comprova amb l’aplicació oberta. Les notificacions en segon pla i la memòria cau estan desactivades.",
+  "mail.sync.onDemandHint":
+    "El correu només es comprova amb l’aplicació oberta. Les notificacions en segon pla i la memòria cau estan desactivades.",
   "mail.sync.smart": "Sincronització intel·ligent",
-  "mail.sync.smartHint": "Només es desen temporalment a la memòria cau els resums recents i els missatges que obres. Pots continuar cercant correus antics. No es desen els adjunts a la memòria cau.",
+  "mail.sync.smartHint":
+    "Només es desen temporalment a la memòria cau els resums recents i els missatges que obres. Pots continuar cercant correus antics. No es desen els adjunts a la memòria cau.",
   "mail.sync.window": "Desa el correu recent a la memòria cau",
   "mail.undo.help": "El Correu espera aquest temps abans de lliurar el missatge.",
   "mail.undo.inherit": "Segueix la configuració de l’organització ({seconds} s)",
   "mail.undo.locked": "Definit per l’organització: {reason}",
   "mail.undo.period": "Termini de cancel·lació",
   "mail.undo.seconds": "{seconds, plural, one {# segon} other {# segons}}",
-  "mail.undo.sessionChanged": "Ha canviat l’espai de treball o el compte. Torna a carregar el Correu per editar aquesta configuració.",
+  "mail.undo.sessionChanged":
+    "Ha canviat l’espai de treball o el compte. Torna a carregar el Correu per editar aquesta configuració.",
   "mail.undo.title": "Desfés l’enviament",
-  "mail.vacation.filter": "Un filtre de correu actiu controla el lliurament. Canvia aquesta regla abans d’editar les respostes automàtiques per vacances.",
+  "mail.vacation.filter":
+    "Un filtre de correu actiu controla el lliurament. Canvia aquesta regla abans d’editar les respostes automàtiques per vacances.",
   "mail.vacation.first": "Primer dia (opcional)",
   "mail.vacation.last": "Últim dia (opcional)",
   "mail.vacation.message": "Missatge",
@@ -1196,7 +1345,8 @@ export default {
   "mail.vacation.rich": "Aquesta bústia utilitza una resposta amb format. La pots activar o desactivar aquí.",
   "mail.vacation.save": "Desa els canvis",
   "mail.vacation.title": "Resposta automàtica per vacances",
-  "mail.vacation.zone": "Les dates fan servir el fus horari {zone}. Deixa l’últim dia en blanc per continuar fins que desactivis les respostes.",
+  "mail.vacation.zone":
+    "Les dates fan servir el fus horari {zone}. Deixa l’últim dia en blanc per continuar fins que desactivis les respostes.",
   "mail.web.addMailbox": "Afegeix una altra bústia",
   "mail.web.after": "Després del",
   "mail.web.allInboxes": "Totes les safates d’entrada",
@@ -1206,13 +1356,15 @@ export default {
   "mail.web.back": "Torna a la llista",
   "mail.web.before": "Fins al",
   "mail.web.cancel": "Cancel·la",
-  "mail.web.checkDelivery": "El proveïdor de correu no ha confirmat el lliurament. Torna-ho a comprovar al missatge original.",
+  "mail.web.checkDelivery":
+    "El proveïdor de correu no ha confirmat el lliurament. Torna-ho a comprovar al missatge original.",
   "mail.web.clearSearch": "Esborra la cerca",
   "mail.web.compose": "Redacta",
   "mail.web.connect.denied": "No s’ha connectat la bústia. S’ha cancel·lat o rebutjat l’inici de sessió.",
   "mail.web.connect.expired": "No s’ha connectat la bústia. L’inici de sessió ha trigat massa. Torna-ho a provar.",
   "mail.web.connect.failed": "No s’ha pogut connectar la bústia. Torna-ho a provar o consulta un administrador.",
-  "mail.web.connect.unknown": "No s’ha connectat la bústia. L’inici de sessió ja s’havia completat o l’havia iniciat una altra persona.",
+  "mail.web.connect.unknown":
+    "No s’ha connectat la bústia. L’inici de sessió ja s’havia completat o l’havia iniciat una altra persona.",
   "mail.web.connectedAt": "Connectada a {provider}",
   "mail.web.delete": "Suprimeix",
   "mail.web.deliveryUnavailable": "Informació de lliurament no disponible",
@@ -1254,7 +1406,8 @@ export default {
   "mail.web.newMail": "Has rebut correu nou.",
   "mail.web.noMailbox": "Encara no tens cap bústia",
   "mail.web.noMailboxConnect": "Afegeix una bústia que ja tinguis a Gmail, Microsoft 365 o un altre servei de correu.",
-  "mail.web.noMailboxHint": "Un administrador et pot assignar una bústia a Administració › Aplicacions › Correu o afegir-te a una bústia compartida.",
+  "mail.web.noMailboxHint":
+    "Un administrador et pot assignar una bústia a Administració › Aplicacions › Correu o afegir-te a una bústia compartida.",
   "mail.web.noRecipients": "sense destinataris",
   "mail.web.noSubject": "(sense assumpte)",
   "mail.web.nothingFound": "Cap missatge coincideix amb la cerca.",
@@ -1267,7 +1420,8 @@ export default {
   "mail.web.receivedAt": "Rebut el {time}",
   "mail.web.reconnect": "Torna a connectar",
   "mail.web.reconnectNeeded": "Torna a connectar",
-  "mail.web.reconnectSays": "Cal tornar a connectar {address}. El proveïdor ja no accepta l’inici de sessió o la contrasenya.",
+  "mail.web.reconnectSays":
+    "Cal tornar a connectar {address}. El proveïdor ja no accepta l’inici de sessió o la contrasenya.",
   "mail.web.refresh": "Actualitza",
   "mail.web.removeConfirm": "Vols treure {address} del correu web? Els missatges es quedaran on són.",
   "mail.web.reply": "Respon",
@@ -1280,19 +1434,22 @@ export default {
   "mail.web.searchMail": "Cerca al correu",
   "mail.web.searchOptions": "Mostra les opcions de cerca",
   "mail.web.sendRefused": "No s’ha pogut lliurar el missatge a {addresses}. S’ha conservat a Esborranys.",
-  "mail.web.sendRefusedReason": "No s’ha pogut lliurar el missatge a {addresses}: {reason} S’ha conservat a Esborranys.",
+  "mail.web.sendRefusedReason":
+    "No s’ha pogut lliurar el missatge a {addresses}: {reason} S’ha conservat a Esborranys.",
   "mail.web.sent": "Missatge enviat.",
   "mail.web.sentAt": "Enviat el {time}",
   "mail.web.sentAtSender": "Enviat el {time} ({sender} a l’hora del remitent)",
   "mail.web.sentExcept": "Missatge enviat, excepte a les adreces rebutjades pel servidor de correu: {addresses}.",
-  "mail.web.serverMissing": "L’organització no té cap servidor de correu. Un administrador el pot configurar a Administració › Aplicacions › Correu.",
+  "mail.web.serverMissing":
+    "L’organització no té cap servidor de correu. Un administrador el pot configurar a Administració › Aplicacions › Correu.",
   "mail.web.settings": "Configuració del correu",
   "mail.web.setupRequirements": "Mostra els requisits de configuració",
   "mail.web.sharedByProvider": "compartida amb tu",
   "mail.web.sharedRead": "Compartida: pots llegir missatges",
   "mail.web.sharedSend": "Compartida: pots llegir i enviar des d’aquesta adreça",
   "mail.web.spamCount": "Correu brossa: {count}",
-  "mail.web.spamNote": "Els missatges marcats com a correu brossa o de remitents bloquejats es queden aquí fins que els tornis a la safata d’entrada.",
+  "mail.web.spamNote":
+    "Els missatges marcats com a correu brossa o de remitents bloquejats es queden aquí fins que els tornis a la safata d’entrada.",
   "mail.web.star": "Destaca el missatge",
   "mail.web.starred": "Destacat",
   "mail.web.subject": "Assumpte",
@@ -1309,7 +1466,8 @@ export default {
   "mail.web.unstar": "Treu de destacats",
   "mail.web.unstarred": "Sense destacar",
   "mail.web.withAttachment": "Té fitxers adjunts",
-  "mail.widget.inbox.description": "El darrer correu, o els tres darrers, per respondre, arxivar i marcar com a llegit aquí mateix.",
+  "mail.widget.inbox.description":
+    "El darrer correu, o els tres darrers, per respondre, arxivar i marcar com a llegit aquí mateix.",
   "mail.widget.inbox.label": "Correu",
   "mail.writing.addWord": "Insereix «{after}»",
   "mail.writing.apply": "Aplica les correccions",
@@ -1328,5 +1486,5 @@ export default {
   "mail.writing.tooLong": "Es poden revisar esborranys complets de fins a {count, number} caràcters.",
   "mail.writing.unavailable": "L’ajuda per redactar correus no està disponible.",
   "mail.writing.unchanged": "No hi ha correccions suggerides",
-  "mail.writing.working": "S’està redactant…"
+  "mail.writing.working": "S’està redactant…",
 };

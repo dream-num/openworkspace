@@ -1,20 +1,17 @@
 import { createHash } from "node:crypto";
-import {
-  resolvePinnedAnchor,
-  type AnchorResolutionResult,
-  type PinnedAnchor,
-} from "@open-workspace/core/anchors";
+import { resolvePinnedAnchor } from "@open-workspace/core/anchors";
+import type { AnchorResolutionResult, PinnedAnchor } from "@open-workspace/core/anchors";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { isWorkspaceError, WorkspaceError } from "@open-workspace/core/errors";
-import { normalizeAnchorQuote, type PassageAnchorQuote } from "@open-workspace/core/knowledge";
+import { normalizeAnchorQuote } from "@open-workspace/core/knowledge";
+import type { PassageAnchorQuote } from "@open-workspace/core/knowledge";
 import {
   canonicalMailPartText,
   MAIL_HTML_MIME_PART,
   MAIL_PLAIN_MIME_PART,
   splitMailParagraphs,
-  type MailMessage,
-  type MailPartAnchor,
 } from "@open-workspace/mail-contracts";
+import type { MailMessage, MailPartAnchor } from "@open-workspace/mail-contracts";
 
 /*
  * Server-side mailPart revision hashing and live-ACL anchor resolution (BP87; Z.17 E.8, E.9).
@@ -23,7 +20,10 @@ import {
 
 export interface MailAnchorReader {
   use(context: ExecutionContext, address: string, need?: "read" | "sendAs" | "modify"): Promise<unknown>;
-  thread(context: ExecutionContext, input: { mailbox: string; message: string }): Promise<{ mailbox: string; messages: MailMessage[] }>;
+  thread(
+    context: ExecutionContext,
+    input: { mailbox: string; message: string },
+  ): Promise<{ mailbox: string; messages: MailMessage[] }>;
 }
 
 const ACCESS_DENIED_CODES = new Set([
@@ -182,8 +182,11 @@ export async function resolveMailPartAnchor(
           textAtPinned = inBounds ? partText.slice(anchor.startOffset, anchor.startOffset + quote.exact.length) : "";
         } else if (inBounds) {
           const paragraphs = splitMailParagraphs(partText, primary.mimePart);
-          const enclosing = paragraphs.find((entry) => anchor.startOffset >= entry.startOffset && anchor.startOffset < entry.endOffset);
-          textAtPinned = enclosing?.text ?? partText.slice(anchor.startOffset, Math.min(partText.length, anchor.startOffset + 200));
+          const enclosing = paragraphs.find(
+            (entry) => anchor.startOffset >= entry.startOffset && anchor.startOffset < entry.endOffset,
+          );
+          textAtPinned =
+            enclosing?.text ?? partText.slice(anchor.startOffset, Math.min(partText.length, anchor.startOffset + 200));
         }
 
         let movedAnchor: MailPartAnchor | undefined;

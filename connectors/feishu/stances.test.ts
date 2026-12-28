@@ -33,7 +33,13 @@ describe("Feishu / Lark 4-stance card builder & callback parser (BP90)", () => {
       const btn = actionRow.actions[idx]!;
       const payload = {
         schema: "2.0",
-        header: { event_id: `ev-${expected}`, event_type: "card.action.trigger", app_id: "cli_app", tenant_key: "tenant_1", create_time: "1700000000" },
+        header: {
+          event_id: `ev-${expected}`,
+          event_type: "card.action.trigger",
+          app_id: "cli_app",
+          tenant_key: "tenant_1",
+          create_time: "1700000000",
+        },
         event: {
           operator: { open_id: "ou_finance", tenant_key: "tenant_1" },
           context: { open_chat_id: "oc_room", open_message_id: "om_msg1" },

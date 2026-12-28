@@ -1,18 +1,31 @@
-import { texts, type Text } from "../texts.ts";
-import { COVER_CROP, COVER_REVISION, coverTargetFor, coverUnits, routes, type CoverUnit, type ModuleStatus } from "@open-workspace/core/api";
-import { SYSTEM_ACTOR, type ExecutionContext } from "@open-workspace/core/context";
+import { COVER_CROP, COVER_REVISION, coverTargetFor, coverUnits, routes } from "@open-workspace/core/api";
+import type { CoverUnit, ModuleStatus } from "@open-workspace/core/api";
+import { SYSTEM_ACTOR } from "@open-workspace/core/context";
+import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contextFor, Picture, type Capability } from "@open-workspace/server-core/capabilities";
-import { callerOf, DOCUMENTS, EDITOR_SNAPSHOTS, FORM_COVER_PAGES, SITE_COVER_PAGES, type Caller, type CoverSource } from "@open-workspace/server-core/documents";
+import { contextFor, Picture } from "@open-workspace/server-core/capabilities";
+import type { Capability } from "@open-workspace/server-core/capabilities";
+import {
+  callerOf,
+  DOCUMENTS,
+  EDITOR_SNAPSHOTS,
+  FORM_COVER_PAGES,
+  SITE_COVER_PAGES,
+} from "@open-workspace/server-core/documents";
+import type { Caller, CoverSource } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { WHOLE_FILE, type ServerModule } from "@open-workspace/server-core/module";
+import { WHOLE_FILE } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { BLOB_STORAGE } from "@open-workspace/server-core/storage";
 import { RetryLater, TASKS } from "@open-workspace/server-core/tasks";
 import { WORKTREE_COVERS } from "../review/service.ts";
+import { texts } from "../texts.ts";
+import type { Text } from "../texts.ts";
 import { coverClient } from "./client.ts";
 import { createCoverQueue } from "./queue.ts";
 import { renderCoverFromSource } from "./source.ts";
-import { createCoverStore, type StoredCover } from "./store.ts";
+import { createCoverStore } from "./store.ts";
+import type { StoredCover } from "./store.ts";
 
 /** OWS worker queue name for distributed background cover rendering (N5, DS2). */
 export const COVERS_QUEUE = "covers";
@@ -50,7 +63,16 @@ export const covers: ServerModule = {
     id: "covers",
     version: "0.1.0",
     platform: 1,
-    optional: [DOCUMENTS, EDITOR_SNAPSHOTS, BLOB_STORAGE, EVENTS, TASKS, { ...WORKTREE_COVERS, lookup: "on-use" }, { ...SITE_COVER_PAGES, lookup: "on-use" }, { ...FORM_COVER_PAGES, lookup: "on-use" }],
+    optional: [
+      DOCUMENTS,
+      EDITOR_SNAPSHOTS,
+      BLOB_STORAGE,
+      EVENTS,
+      TASKS,
+      { ...WORKTREE_COVERS, lookup: "on-use" },
+      { ...SITE_COVER_PAGES, lookup: "on-use" },
+      { ...FORM_COVER_PAGES, lookup: "on-use" },
+    ],
   },
   start({ app, config, allow }, services) {
     const renderer = coverClient(config.coversUrl);
@@ -130,7 +152,7 @@ export const covers: ServerModule = {
       }
       const checkFile = async () => {
         const file = await documents.find(caller, id);
-        if (!file || file.trashedAt || file.protected || !await documents.allowed(caller, id, "read")) {
+        if (!file || file.trashedAt || file.protected || !(await documents.allowed(caller, id, "read"))) {
           throw new WorkspaceError("forbidden", "This draft is unavailable.");
         }
         await documents.protect?.(caller, id, "preview");
@@ -139,7 +161,8 @@ export const covers: ServerModule = {
       const target = coverTargetFor(await checkFile());
       if (!target) throw new WorkspaceError("not_found", "This draft cannot be previewed.");
       const draft = await read(caller.context, id, worktree);
-      if (!draft.snapshot || typeof draft.snapshot !== "object") throw new WorkspaceError("not_found", "This draft has no content.");
+      if (!draft.snapshot || typeof draft.snapshot !== "object")
+        throw new WorkspaceError("not_found", "This draft has no content.");
       const image = await renderer.render(target.unit, draft.snapshot as Record<string, unknown>);
       await draft.check();
       await checkFile();
@@ -162,10 +185,16 @@ export const covers: ServerModule = {
         if (version === undefined) throw new WorkspaceError("not_found", "The cover is unavailable.");
         await documents.protect?.(caller, id, "preview");
         const source = await documents.coverSource(caller.workspace, id);
-        if (!source || source.inTrash || source.protected) throw new WorkspaceError("forbidden", "The cover is unavailable.");
+        if (!source || source.inTrash || source.protected)
+          throw new WorkspaceError("forbidden", "The cover is unavailable.");
         const image = await queue.getOrRender(caller.workspace, id, { ...source, revision: version });
         const current = await documents.entry(caller.workspace, id);
-        if (!current || current.inTrash || await pages.versionFor(context, id) !== version || await documents.permitsCover?.(caller.workspace, id) === false) {
+        if (
+          !current ||
+          current.inTrash ||
+          (await pages.versionFor(context, id)) !== version ||
+          (await documents.permitsCover?.(caller.workspace, id)) === false
+        ) {
           throw new WorkspaceError("not_found", "The cover changed or is unavailable.");
         }
         return image;
@@ -176,7 +205,7 @@ export const covers: ServerModule = {
       if (documents.protect) {
         await documents.protect(caller, id, "preview");
       }
-      if (entry.protected || !await documents.allowed(caller, id, "read")) {
+      if (entry.protected || !(await documents.allowed(caller, id, "read"))) {
         throw new WorkspaceError("forbidden", "Covers are not generated for protected or restricted files.");
       }
       const source = await documents.coverSource(caller.workspace, id);
@@ -208,50 +237,68 @@ export const covers: ServerModule = {
     };
 
     // Direct snapshot rendering route (kept for browser-only local mode and backwards compatibility).
-    app.post<{ Params: { unit: CoverUnit }; Body: Record<string, unknown> }>(routes.cover(":unit"), {
-      preHandler: allow("read"),
-      bodyLimit: WHOLE_FILE,
-      schema: {
-        summary: "Draw the first page of a file",
-        description: `Takes a file's saved content and answers with a PNG. When only part of the picture is the cover, the ${COVER_CROP} header gives that part as left,top,width,height.`,
-        tags: ["covers"],
-        params: { type: "object", properties: { unit: { type: "string", enum: [...coverUnits] } }, required: ["unit"] },
-        body: { type: "object" },
+    app.post<{ Params: { unit: CoverUnit }; Body: Record<string, unknown> }>(
+      routes.cover(":unit"),
+      {
+        preHandler: allow("read"),
+        bodyLimit: WHOLE_FILE,
+        schema: {
+          summary: "Draw the first page of a file",
+          description: `Takes a file's saved content and answers with a PNG. When only part of the picture is the cover, the ${COVER_CROP} header gives that part as left,top,width,height.`,
+          tags: ["covers"],
+          params: {
+            type: "object",
+            properties: { unit: { type: "string", enum: [...coverUnits] } },
+            required: ["unit"],
+          },
+          body: { type: "object" },
+        },
       },
-    }, async (request, reply) => {
-      try {
-        const image = await renderer.render(request.params.unit, request.body);
-        if (image.crop) reply.header(COVER_CROP, image.crop);
-        // A cover shows what a file holds: no cache keeps it for anyone after access is taken away (ENT-012).
-        return reply.type(image.contentType).header("Cache-Control", "private, no-store").send(image.bytes);
-      } catch (error) {
-        return reply.code(error instanceof WorkspaceError && error.code === "invalid_input" ? 422 : 503).send({ message: error instanceof Error ? error.message : String(error) });
-      }
-    });
+      async (request, reply) => {
+        try {
+          const image = await renderer.render(request.params.unit, request.body);
+          if (image.crop) reply.header(COVER_CROP, image.crop);
+          // A cover shows what a file holds: no cache keeps it for anyone after access is taken away (ENT-012).
+          return reply.type(image.contentType).header("Cache-Control", "private, no-store").send(image.bytes);
+        } catch (error) {
+          return reply
+            .code(error instanceof WorkspaceError && error.code === "invalid_input" ? 422 : 503)
+            .send({ message: error instanceof Error ? error.message : String(error) });
+        }
+      },
+    );
 
     // Authorized server-side persisted cover route for any supported Drive file (DS2).
-    app.get<{ Params: { id: string }; Querystring: { worktree?: string } }>(routes.fileCover(":id"), {
-      preHandler: allow("read"),
-      schema: {
-        summary: "Get or render a file's persisted cover",
-        description: `Returns the persisted cover image (WebP or PNG) of an authorized Drive file (native document, Site home, Form, Office original, or PDF), rendering and caching it on first access. With worktree, renders only that authorized active draft without caching it. Refuses protected or label-restricted files.`,
-        querystring: { type: "object", properties: { worktree: { type: "string", minLength: 1, maxLength: 256 } } },
-        tags: ["covers"],
-        params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+    app.get<{ Params: { id: string }; Querystring: { worktree?: string } }>(
+      routes.fileCover(":id"),
+      {
+        preHandler: allow("read"),
+        schema: {
+          summary: "Get or render a file's persisted cover",
+          description: `Returns the persisted cover image (WebP or PNG) of an authorized Drive file (native document, Site home, Form, Office original, or PDF), rendering and caching it on first access. With worktree, renders only that authorized active draft without caching it. Refuses protected or label-restricted files.`,
+          querystring: { type: "object", properties: { worktree: { type: "string", minLength: 1, maxLength: 256 } } },
+          tags: ["covers"],
+          params: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+        },
       },
-    }, async (request, reply) => {
-      try {
-        const caller = callerOf(contextFor(request.principal!, "page", request.id));
-        const image = request.query.worktree === undefined ? await fileCoverFor(caller, request.params.id)
-          : await draftCoverFor(caller, request.params.id, request.query.worktree);
-        if (image.crop) reply.header(COVER_CROP, image.crop);
-        reply.header(COVER_REVISION, String(image.revision));
-        // Never allow shared HTTP caches to retain a cover after access is revoked (ENT-012).
-        return reply.type(image.contentType).header("Cache-Control", "private, no-store").send(image.bytes);
-      } catch (error) {
-        return reply.code(statusForError(error)).send({ message: error instanceof Error ? error.message : String(error) });
-      }
-    });
+      async (request, reply) => {
+        try {
+          const caller = callerOf(contextFor(request.principal!, "page", request.id));
+          const image =
+            request.query.worktree === undefined
+              ? await fileCoverFor(caller, request.params.id)
+              : await draftCoverFor(caller, request.params.id, request.query.worktree);
+          if (image.crop) reply.header(COVER_CROP, image.crop);
+          reply.header(COVER_REVISION, String(image.revision));
+          // Never allow shared HTTP caches to retain a cover after access is revoked (ENT-012).
+          return reply.type(image.contentType).header("Cache-Control", "private, no-store").send(image.bytes);
+        } catch (error) {
+          return reply
+            .code(statusForError(error))
+            .send({ message: error instanceof Error ? error.message : String(error) });
+        }
+      },
+    );
 
     // Upload events can omit the filename and MIME type. Resolve both from the committed bytes.
     const isRenderableEvent = (data: CoverEventData) =>
@@ -259,7 +306,13 @@ export const covers: ServerModule = {
 
     function moduleSave(type: string) {
       if (type === "sites.project.created" || type === "forms.form.created") return "immediate";
-      if (type === "sites.project.updated" || type === "forms.form.changed" || type === "forms.form.published" || type === "forms.form.unpublished") return "save";
+      if (
+        type === "sites.project.updated" ||
+        type === "forms.form.changed" ||
+        type === "forms.form.published" ||
+        type === "forms.form.unpublished"
+      )
+        return "save";
     }
 
     const systemContext = (workspace: string, requestId: string): ExecutionContext => ({
@@ -300,18 +353,24 @@ export const covers: ServerModule = {
             await removeCovers(context.workspace, fileId).catch(() => undefined);
             return { skipped: "unavailable" };
           }
-          if (source.kind !== "site" && source.kind !== "form" && !source.snapshot && !source.blobKey) return { skipped: "empty" };
+          if (source.kind !== "site" && source.kind !== "form" && !source.snapshot && !source.blobKey)
+            return { skipped: "empty" };
           try {
             const cover = await queue.getOrRender(context.workspace, fileId, source);
             return { revision: cover.revision };
           } catch (error) {
             if (error instanceof WorkspaceError) {
               // Unrenderable / forbidden / missing files end cleanly without retrying.
-              if (error.code === "invalid_input" || error.code === "forbidden" || error.code === "not_found" || error.code === "not_configured") {
+              if (
+                error.code === "invalid_input" ||
+                error.code === "forbidden" ||
+                error.code === "not_found" ||
+                error.code === "not_configured"
+              ) {
                 return { skipped: error.code };
               }
               if (error.code === "rate_limited") {
-                const retryMs = Math.max(1_000, ((error.toBody().retryAfter ?? 2) * 1_000));
+                const retryMs = Math.max(1_000, (error.toBody().retryAfter ?? 2) * 1_000);
                 throw new RetryLater(error.message, retryMs, { unavailable: false });
               }
               if (error.code === "unavailable") {
@@ -328,20 +387,36 @@ export const covers: ServerModule = {
         const now = Date.now();
         if (scene === "immediate" || debounceMs === 0) {
           const key = `cover:now:${workspace}:${fileId}:${eventId}`;
-          await tasks.enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), { idempotencyKey: key, priority: "batch" }).catch(() => undefined);
+          await tasks
+            .enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
+              idempotencyKey: key,
+              priority: "batch",
+            })
+            .catch(() => undefined);
           return;
         }
         const exists = await store.has(workspace, fileId).catch(() => false);
         if (!exists) {
           const key = `cover:first:${workspace}:${fileId}:${eventId}`;
-          await tasks.enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), { idempotencyKey: key, priority: "batch" }).catch(() => undefined);
+          await tasks
+            .enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
+              idempotencyKey: key,
+              priority: "batch",
+            })
+            .catch(() => undefined);
           return;
         }
         // Deterministic time-bucket idempotencyKey coalesces bursts across all cluster nodes into ONE delayed task.
         const bucket = Math.floor(now / debounceMs);
         const key = `cover:save:${workspace}:${fileId}:${bucket}`;
         const runAfter = (bucket + 1) * debounceMs;
-        await tasks.enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), { idempotencyKey: key, runAfter, priority: "batch" }).catch(() => undefined);
+        await tasks
+          .enqueue(COVER_RENDER_TASK, { fileId }, systemContext(workspace, key), {
+            idempotencyKey: key,
+            runAfter,
+            priority: "batch",
+          })
+          .catch(() => undefined);
       };
 
       events.subscribe({
@@ -367,7 +442,10 @@ export const covers: ServerModule = {
             return Boolean(config.coversUrl && isRenderableEvent(data));
           }
           if (event.type === "files.file.changed") {
-            return Boolean(data.id && data.fields?.some((field) => field === "parentId" || field === "trashedAt" || field === "protected"));
+            return Boolean(
+              data.id &&
+              data.fields?.some((field) => field === "parentId" || field === "trashedAt" || field === "protected"),
+            );
           }
           if (event.type === "authorization.protection.changed") {
             return data.protected !== false;
@@ -388,7 +466,12 @@ export const covers: ServerModule = {
               if (!source?.blobKey || source.inTrash || source.protected || !coverTargetFor(source)) return;
               await enqueueRender(event.workspace, data.id, "immediate", `upload:${source.revision}`);
             } else {
-              await enqueueRender(event.workspace, data.id, event.type === "files.file.created" ? "immediate" : "save", event.id);
+              await enqueueRender(
+                event.workspace,
+                data.id,
+                event.type === "files.file.created" ? "immediate" : "save",
+                event.id,
+              );
             }
             return;
           }
@@ -434,7 +517,11 @@ export const covers: ServerModule = {
           for (const id of data.ids ?? (data.id ? [data.id] : [])) queue.invalidate(event.workspace, id);
           return;
         }
-        if (event.type === "files.file.changed" && data.id && data.fields?.some((field) => field === "parentId" || field === "trashedAt" || field === "protected")) {
+        if (
+          event.type === "files.file.changed" &&
+          data.id &&
+          data.fields?.some((field) => field === "parentId" || field === "trashedAt" || field === "protected")
+        ) {
           queue.invalidate(event.workspace, data.id);
           return;
         }
@@ -470,7 +557,8 @@ export const covers: ServerModule = {
           return;
         }
         if (event.type === "files.file.saved" && isRenderableEvent(data)) {
-          if (config.coversUrl) queue.schedule(event.workspace, data.id!, data.kind === "upload" ? "immediate" : "save");
+          if (config.coversUrl)
+            queue.schedule(event.workspace, data.id!, data.kind === "upload" ? "immediate" : "save");
           return;
         }
         if (event.type === "forms.form.deleted" && event.subject) {
@@ -483,18 +571,28 @@ export const covers: ServerModule = {
           }
           return;
         }
-        if (event.type === "files.file.changed" && data.id && data.fields?.some((field) => field === "parentId" || field === "trashedAt" || field === "protected")) {
-          void documents.coverSource?.(event.workspace, data.id).then((source) => {
-            if (!source || source.inTrash || source.protected) return purgeTree(event.workspace, data.id!);
-          }).catch(() => undefined);
+        if (
+          event.type === "files.file.changed" &&
+          data.id &&
+          data.fields?.some((field) => field === "parentId" || field === "trashedAt" || field === "protected")
+        ) {
+          void documents
+            .coverSource?.(event.workspace, data.id)
+            .then((source) => {
+              if (!source || source.inTrash || source.protected) return purgeTree(event.workspace, data.id!);
+            })
+            .catch(() => undefined);
           return;
         }
         if (event.type === "drive.file.label.changed") {
           const targetId = data.fileId ?? data.id;
           if (!targetId) return;
-          void documents.coverSource?.(event.workspace, targetId).then((source) => {
-            if (!source || source.inTrash || source.protected) return removeCovers(event.workspace, targetId);
-          }).catch(() => undefined);
+          void documents
+            .coverSource?.(event.workspace, targetId)
+            .then((source) => {
+              if (!source || source.inTrash || source.protected) return removeCovers(event.workspace, targetId);
+            })
+            .catch(() => undefined);
           return;
         }
         if (event.type === "authorization.protection.changed") {
@@ -515,20 +613,43 @@ export const covers: ServerModule = {
 
     const availability = async (context: ExecutionContext) => {
       const { ready, reason } = await renderer.status();
-      return ready ? { state: "ready" as const } : { state: reason === "unavailable" ? "unavailable" as const : "not_configured" as const, reason: missing(await texts(context), reason) };
+      return ready
+        ? { state: "ready" as const }
+        : {
+            state: reason === "unavailable" ? ("unavailable" as const) : ("not_configured" as const),
+            reason: missing(await texts(context), reason),
+          };
     };
 
     const render: Capability<{ unit: CoverUnit; content: Record<string, unknown> }> = {
       definition: {
-        id: "office.page.render", targetKinds: coverUnits, version: 1, module: "office", kind: "query", effect: "none", idempotent: true, openWorld: false,
+        id: "office.page.render",
+        targetKinds: coverUnits,
+        version: 1,
+        module: "office",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
         acts: [{ act: "preview", resource: "office.input", reaches: ["outside"] }],
-        channels: ["http", "mcp", "cli"], execution: "inline", requires: { scopes: ["read"] },
-        leftOut: { automation: "Not a step of flows: a flow's steps hand nothing on to one another, so a picture drawn in one would go nowhere." },
-        description: "Draws the first page of a spreadsheet, document, presentation, whiteboard or smart table as a PNG, exactly as the editor shows it. Give the content as a Univer snapshot, the JSON drive.file.read answers with for an editor's file.",
+        channels: ["http", "mcp", "cli"],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        leftOut: {
+          automation:
+            "Not a step of flows: a flow's steps hand nothing on to one another, so a picture drawn in one would go nowhere.",
+        },
+        description:
+          "Draws the first page of a spreadsheet, document, presentation, whiteboard or smart table as a PNG, exactly as the editor shows it. Give the content as a Univer snapshot, the JSON drive.file.read answers with for an editor's file.",
         input: {
-          type: "object", required: ["unit", "content"],
+          type: "object",
+          required: ["unit", "content"],
           properties: {
-            unit: { type: "string", enum: [...coverUnits], description: "What the content is: sheet, doc, slide, board, or base for a smart table." },
+            unit: {
+              type: "string",
+              enum: [...coverUnits],
+              description: "What the content is: sheet, doc, slide, board, or base for a smart table.",
+            },
             content: { type: "object", description: "The Univer snapshot to draw." },
           },
         },
@@ -543,13 +664,26 @@ export const covers: ServerModule = {
 
     const fileCover: Capability<{ id: string }> = {
       definition: {
-        id: "office.file.cover", version: 1, module: "office", kind: "query", effect: "none", idempotent: true, openWorld: false,
+        id: "office.file.cover",
+        version: 1,
+        module: "office",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
         acts: [{ act: "preview", resource: "drive.file", reaches: ["outside"] }],
-        channels: ["http", "mcp", "cli"], execution: "inline", requires: { scopes: ["read"] },
-        leftOut: { automation: "Not a step of flows: a flow's steps hand nothing on to one another, so a picture drawn in one would go nowhere." },
-        description: "Reads or renders the persisted first-page cover image of a Drive file (native document, spreadsheet, presentation, whiteboard, smart table, PDF, Site home, Form, or uploaded Office/PDF file). Respects file permissions and refuses protected or label-restricted files.",
+        channels: ["http", "mcp", "cli"],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        leftOut: {
+          automation:
+            "Not a step of flows: a flow's steps hand nothing on to one another, so a picture drawn in one would go nowhere.",
+        },
+        description:
+          "Reads or renders the persisted first-page cover image of a Drive file (native document, spreadsheet, presentation, whiteboard, smart table, PDF, Site home, Form, or uploaded Office/PDF file). Respects file permissions and refuses protected or label-restricted files.",
         input: {
-          type: "object", required: ["id"],
+          type: "object",
+          required: ["id"],
           properties: {
             id: { type: "string", description: "The id of the Drive file." },
           },

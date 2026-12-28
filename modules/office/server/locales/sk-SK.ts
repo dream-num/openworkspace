@@ -6,20 +6,29 @@ export default {
   "office.covers.browser": "Služba obálok vyžaduje prehliadač Chromium (`pnpm covers`).",
   "office.covers.missing": "Služba obálok nie je dostupná.",
   "office.covers.page": "Služba obálok vyžaduje zostavenú stránku vykresľovania (`pnpm build:render`).",
-  "office.covers.setup": "Ak chcete povoliť obálky súborov, nastavte WORKSPACE_COVERS_URL alebo spustite `pnpm covers`.",
+  "office.covers.setup":
+    "Ak chcete povoliť obálky súborov, nastavte WORKSPACE_COVERS_URL alebo spustite `pnpm covers`.",
   "office.generate.audioName": "{name} (zvuk)",
-  "office.review.disabled": "Vaša organizácia neponúka pracovné stromy. Správca ich môže zapnúť v sekcii Funkcie v správcovskej konzole.",
-  "office.review.service": "Na tomto serveri nie je spustená služba spolupráce, ktorá uchováva pracovné stromy dokumentov. Zmeny agenta preto nemožno uložiť samostatne na kontrolu.",
-  "office.review.staleDiscardedBody": "Nezlúčený pracovný strom agenta bol zahodený, pretože uplynula lehota na potvrdenie. Počet dní čakania: {days, number}.",
+  "office.review.disabled":
+    "Vaša organizácia neponúka pracovné stromy. Správca ich môže zapnúť v sekcii Funkcie v správcovskej konzole.",
+  "office.review.service":
+    "Na tomto serveri nie je spustená služba spolupráce, ktorá uchováva pracovné stromy dokumentov. Zmeny agenta preto nemožno uložiť samostatne na kontrolu.",
+  "office.review.staleDiscardedBody":
+    "Nezlúčený pracovný strom agenta bol zahodený, pretože uplynula lehota na potvrdenie. Počet dní čakania: {days, number}.",
   "office.review.staleDiscardedTitle": "Zastaraný koncept agenta bol zahodený",
-  "office.review.staleReminderBody": "Pracovný strom agenta čaká dlhšie než stanovený počet dní ({days, number}). Znova sa porovnal s najnovším dokumentom.",
+  "office.review.staleReminderBody":
+    "Pracovný strom agenta čaká dlhšie než stanovený počet dní ({days, number}). Znova sa porovnal s najnovším dokumentom.",
   "office.review.staleReminderTitle": "Nezlúčený koncept agenta čaká na kontrolu",
   "office.refusal.file": "Taký súbor neexistuje alebo vám nie je sprístupnený.",
   "office.refusal.worktree": "Tento pracovný strom už neexistuje alebo ho nemôžete vidieť.",
-  "office.refusal.worktreeHidden": "Pracovný strom agenta môžu otvoriť iba ľudia, ktorí smú upravovať tento dokument, a jeho posudzovatelia. Obsahuje zmeny, ktoré ešte nikto nezlúčil.",
-  "office.review.staleWaiting": "Koncept ({agent}) čaká na potvrdenie {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
+  "office.refusal.worktreeHidden":
+    "Pracovný strom agenta môžu otvoriť iba ľudia, ktorí smú upravovať tento dokument, a jeho posudzovatelia. Obsahuje zmeny, ktoré ešte nikto nezlúčil.",
+  "office.review.staleWaiting":
+    "Koncept ({agent}) čaká na potvrdenie {days, plural, one {# deň} few {# dni} many {# dňa} other {# dní}}.",
   "office.review.staleConflict": "Koncept ({agent}) už nezodpovedá dokumentu. Niekto iný zmenil tú istú časť.",
-  "office.review.staleDiscardRule": "Ak ho nikto nepotvrdí, zahodí sa po {days, plural, one {# dni} few {# dňoch} many {# dňa} other {# dňoch}}.",
-  "office.review.staleDiscarded": "Koncept ({agent}) bol zahodený, pretože ho nikto nepotvrdil do {days, plural, one {# dňa} few {# dní} many {# dňa} other {# dní}}. Dokument sa nezmenil.",
+  "office.review.staleDiscardRule":
+    "Ak ho nikto nepotvrdí, zahodí sa po {days, plural, one {# dni} few {# dňoch} many {# dňa} other {# dňoch}}.",
+  "office.review.staleDiscarded":
+    "Koncept ({agent}) bol zahodený, pretože ho nikto nepotvrdil do {days, plural, one {# dňa} few {# dní} many {# dňa} other {# dní}}. Dokument sa nezmenil.",
   "office.review.openDraft": "Skontrolovať koncept",
 };

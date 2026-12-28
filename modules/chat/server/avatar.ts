@@ -28,9 +28,17 @@ const AVATAR_MEDIA_TYPES: Record<"png" | "jpg" | "webp", string> = {
 
 export interface ConversationAvatarStore {
   /** Validates, sanitizes, and stores a base64-encoded raster cover image; returns its content-addressed key. */
-  put(workspace: string, conversation: string, base64Content: string): Promise<{ avatarKey: string; mediaType: string; size: number }>;
+  put(
+    workspace: string,
+    conversation: string,
+    base64Content: string,
+  ): Promise<{ avatarKey: string; mediaType: string; size: number }>;
   /** Reads stored cover image bytes for a conversation, or undefined if missing. */
-  read(workspace: string, conversation: string, avatarKey: string): Promise<{ bytes: Buffer; mediaType: string; size: number } | undefined>;
+  read(
+    workspace: string,
+    conversation: string,
+    avatarKey: string,
+  ): Promise<{ bytes: Buffer; mediaType: string; size: number } | undefined>;
   /** Deletes a previously stored cover image blob (best effort). */
   remove(workspace: string, conversation: string, avatarKey: string | undefined): Promise<void>;
 }
@@ -48,7 +56,11 @@ export function mediaTypeForAvatarKey(avatarKey: string): string | undefined {
 }
 
 /** Validates base64 image input (PNG, JPEG, or WebP up to 2 MB; strips metadata; rejects SVG/HTML/GIF). */
-export function sanitizeConversationAvatar(base64Content: string): { avatarKey: string; bytes: Buffer; mediaType: string } {
+export function sanitizeConversationAvatar(base64Content: string): {
+  avatarKey: string;
+  bytes: Buffer;
+  mediaType: string;
+} {
   if (!base64Content || typeof base64Content !== "string") {
     throw new WorkspaceError("invalid_input", "Provide the cover image as base64-encoded PNG, JPEG, or WebP bytes.");
   }
@@ -65,11 +77,17 @@ export function sanitizeConversationAvatar(base64Content: string): { avatarKey: 
     throw new WorkspaceError("invalid_input", "The cover image is empty.");
   }
   if (raw.length > CHAT_CONVERSATION_AVATAR_MAX_BYTES) {
-    throw new WorkspaceError("invalid_input", `A conversation cover is at most 2 MB, and this file is ${Math.ceil(raw.length / 1024)} KB.`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `A conversation cover is at most 2 MB, and this file is ${Math.ceil(raw.length / 1024)} KB.`,
+    );
   }
   const sanitized = sanitizePreviewImage(raw, undefined, CHAT_CONVERSATION_AVATAR_MAX_BYTES);
   if (!sanitized || sanitized.extension === "gif") {
-    throw new WorkspaceError("invalid_input", "A conversation cover must be a PNG, JPEG, or WebP image (up to 2 MB). SVG is not allowed.");
+    throw new WorkspaceError(
+      "invalid_input",
+      "A conversation cover must be a PNG, JPEG, or WebP image (up to 2 MB). SVG is not allowed.",
+    );
   }
   const sha256 = createHash("sha256").update(sanitized.bytes).digest("hex");
   return {
@@ -97,7 +115,7 @@ export function createChatImageStore(
       const { avatarKey, bytes, mediaType } = sanitize(base64Content);
       const fullKey = blobKeyOf(workspace, conversation, avatarKey);
       if (blobs) {
-        if (!await blobs.stat(fullKey)) {
+        if (!(await blobs.stat(fullKey))) {
           const pending = await blobs.begin(fullKey);
           try {
             await pending.write([bytes], { final: true });
@@ -147,51 +165,50 @@ export function createChatImageStore(
 /** Registers the authenticated HTTP route serving conversation cover avatars. */
 export function registerConversationAvatarRoute(
   context: Pick<ServerContext, "app" | "allow">,
-  canReadAvatar: (
-    workspace: string,
-    userId: string,
-    conversationId: string,
-    avatarKey: string,
-  ) => Promise<boolean>,
+  canReadAvatar: (workspace: string, userId: string, conversationId: string, avatarKey: string) => Promise<boolean>,
   store: ConversationAvatarStore,
 ) {
-  context.app.get<{ Params: { conversation: string; key: string } }>(`${CHAT_CONVERSATION_AVATARS}/:conversation/:key`, {
-    preHandler: context.allow("read"),
-    schema: {
-      summary: "Custom cover avatar of a Chat group conversation or space",
-      tags: ["chat"],
-      params: {
-        type: "object",
-        required: ["conversation", "key"],
-        properties: {
-          conversation: { type: "string", minLength: 1 },
-          key: { type: "string", pattern: CHAT_CONVERSATION_AVATAR_KEY.source },
+  context.app.get<{ Params: { conversation: string; key: string } }>(
+    `${CHAT_CONVERSATION_AVATARS}/:conversation/:key`,
+    {
+      preHandler: context.allow("read"),
+      schema: {
+        summary: "Custom cover avatar of a Chat group conversation or space",
+        tags: ["chat"],
+        params: {
+          type: "object",
+          required: ["conversation", "key"],
+          properties: {
+            conversation: { type: "string", minLength: 1 },
+            key: { type: "string", pattern: CHAT_CONVERSATION_AVATAR_KEY.source },
+          },
         },
       },
     },
-  }, async (request, reply) => {
-    const workspace = request.principal?.workspace?.id;
-    const userId = request.principal?.user?.id;
-    const { conversation, key } = request.params;
-    if (!workspace || !userId || !CHAT_CONVERSATION_AVATAR_KEY.test(key)) {
-      return reply.code(404).send({ code: "not_found", message: "No such conversation cover." });
-    }
-    const allowed = await canReadAvatar(workspace, userId, conversation, key);
-    if (!allowed) {
-      return reply.code(404).send({ code: "not_found", message: "No such conversation cover." });
-    }
-    const image = await store.read(workspace, conversation, key);
-    if (!image) {
-      return reply.code(404).send({ code: "not_found", message: "No such conversation cover." });
-    }
-    return reply
-      .type(image.mediaType)
-      .header("Content-Length", image.size)
-      .header("Cache-Control", "private, max-age=31536000, immutable")
-      .header("X-Content-Type-Options", "nosniff")
-      .header("Content-Security-Policy", "default-src 'none'; sandbox")
-      .header("Cross-Origin-Resource-Policy", "same-origin")
-      .header("Content-Disposition", "inline")
-      .send(image.bytes);
-  });
+    async (request, reply) => {
+      const workspace = request.principal?.workspace?.id;
+      const userId = request.principal?.user?.id;
+      const { conversation, key } = request.params;
+      if (!workspace || !userId || !CHAT_CONVERSATION_AVATAR_KEY.test(key)) {
+        return reply.code(404).send({ code: "not_found", message: "No such conversation cover." });
+      }
+      const allowed = await canReadAvatar(workspace, userId, conversation, key);
+      if (!allowed) {
+        return reply.code(404).send({ code: "not_found", message: "No such conversation cover." });
+      }
+      const image = await store.read(workspace, conversation, key);
+      if (!image) {
+        return reply.code(404).send({ code: "not_found", message: "No such conversation cover." });
+      }
+      return reply
+        .type(image.mediaType)
+        .header("Content-Length", image.size)
+        .header("Cache-Control", "private, max-age=31536000, immutable")
+        .header("X-Content-Type-Options", "nosniff")
+        .header("Content-Security-Policy", "default-src 'none'; sandbox")
+        .header("Cross-Origin-Resource-Policy", "same-origin")
+        .header("Content-Disposition", "inline")
+        .send(image.bytes);
+    },
+  );
 }

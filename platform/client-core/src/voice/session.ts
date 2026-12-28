@@ -1,9 +1,26 @@
 import {
-  joinTranscript, VOICE_AUDIO, VOICE_LIMITS, VOICE_PROTOCOL, VOICE_ROUTE, VOICE_SESSIONS_ROUTE, VOICE_VERSION, voiceSessionEndRoute,
-  type VoiceEnding, type VoiceEngine, type VoiceOutcome, type VoiceServerMessage, type VoiceSessionEnd, type VoiceSessionRequest, type VoiceSessionStart,
+  joinTranscript,
+  VOICE_AUDIO,
+  VOICE_LIMITS,
+  VOICE_PROTOCOL,
+  VOICE_ROUTE,
+  VOICE_SESSIONS_ROUTE,
+  VOICE_VERSION,
+  voiceSessionEndRoute,
 } from "@open-workspace/core/voice";
-import { openMicrophone, type AudioFrame, type Microphone } from "./capture.ts";
-import { recognizeOnDevice, type DeviceRecognition } from "./device.ts";
+import type {
+  VoiceEnding,
+  VoiceEngine,
+  VoiceOutcome,
+  VoiceServerMessage,
+  VoiceSessionEnd,
+  VoiceSessionRequest,
+  VoiceSessionStart,
+} from "@open-workspace/core/voice";
+import { openMicrophone } from "./capture.ts";
+import type { AudioFrame, Microphone } from "./capture.ts";
+import { recognizeOnDevice } from "./device.ts";
+import type { DeviceRecognition } from "./device.ts";
 
 export type VoicePhase = "starting" | "listening" | "transcribing";
 /** `device`: the recognizer on this device could not run for the session it was granted. */
@@ -17,16 +34,28 @@ export interface ListeningEvents {
   /** Which engine the session was given, once the server has said: the person may be told where they are heard. */
   engine?(value: VoiceEngine): void;
 }
-export interface ListeningSession { stop(ending?: VoiceEnding): void; cancel(): void }
+export interface ListeningSession {
+  stop(ending?: VoiceEnding): void;
+  cancel(): void;
+}
 
 /** What a recognizer on the device calls its failures, as the problems the voice input explains. */
 const deviceProblems: Record<string, VoiceProblem> = {
-  "not-allowed": "permission", "service-not-allowed": "device", "language-not-supported": "device",
-  "audio-capture": "microphone", network: "connection", aborted: "interrupted",
+  "not-allowed": "permission",
+  "service-not-allowed": "device",
+  "language-not-supported": "device",
+  "audio-capture": "microphone",
+  network: "connection",
+  aborted: "interrupted",
 };
 /** A failure as the audit names it: one of the public error codes, never a recognizer's own words. */
 const auditCodes: Record<VoiceProblem, string> = {
-  permission: "forbidden", microphone: "unavailable", interrupted: "unavailable", connection: "unavailable", unavailable: "unavailable", device: "unsupported",
+  permission: "forbidden",
+  microphone: "unavailable",
+  interrupted: "unavailable",
+  connection: "unavailable",
+  unavailable: "unavailable",
+  device: "unsupported",
 };
 /** How long a recognizer on the device may take to start listening. */
 const DEVICE_START_MS = 10_000;
@@ -36,7 +65,11 @@ const DEVICE_START_MS = 10_000;
  * leaves the latest recognized words for review. With an engine on the device nothing heard and nothing recognized
  * leaves the page: the server is asked to start the session and told how it ended, and that is all (V4).
  */
-export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { reviewOnly?: boolean }, events: ListeningEvents, input?: MediaStreamTrack): ListeningSession {
+export function listen(
+  { reviewOnly, ...request }: VoiceSessionRequest & { reviewOnly?: boolean },
+  events: ListeningEvents,
+  input?: MediaStreamTrack,
+): ListeningSession {
   const lifetime = new AbortController();
   let microphone: Microphone | undefined;
   let socket: WebSocket | undefined;
@@ -59,7 +92,11 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
   let timer: ReturnType<typeof setTimeout> | undefined;
   let queue: ArrayBuffer[] = [];
   const segments = new Map<number, string>();
-  const words = () => joinTranscript([...segments.entries()].sort(([a], [b]) => a - b).map(([, text]) => text), grant?.language);
+  const words = () =>
+    joinTranscript(
+      [...segments.entries()].sort(([a], [b]) => a - b).map(([, text]) => text),
+      grant?.language,
+    );
   const seconds = () => bytes / VOICE_AUDIO.bytesPerSecond;
 
   function close() {
@@ -82,9 +119,18 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
   function report(outcome: VoiceOutcome, error?: string) {
     if (!local || !grant || reported) return;
     reported = true;
-    const end: VoiceSessionEnd = { outcome, seconds: Math.min(VOICE_LIMITS.reportedSeconds, Math.round(seconds() * 10) / 10), ...(error ? { error } : {}) };
+    const end: VoiceSessionEnd = {
+      outcome,
+      seconds: Math.min(VOICE_LIMITS.reportedSeconds, Math.round(seconds() * 10) / 10),
+      ...(error ? { error } : {}),
+    };
     // keepalive: the report still leaves when the page is closed in the middle of a sentence.
-    void fetch(voiceSessionEndRoute(grant.session), { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(end), keepalive: true }).catch(() => undefined);
+    void fetch(voiceSessionEndRoute(grant.session), {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(end),
+      keepalive: true,
+    }).catch(() => undefined);
   }
   function fail(problem: VoiceProblem, detail?: string) {
     if (terminal) return;
@@ -109,7 +155,7 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
   }
   function stop(how?: VoiceEnding) {
     if (terminal || stopping) return;
-    ending = reviewOnly ? "review" : how ?? grant?.ending;
+    ending = reviewOnly ? "review" : (how ?? grant?.ending);
     stopping = true;
     events.phase("transcribing");
     if (!microphone) {
@@ -117,7 +163,10 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
       events.result("", "review");
       return;
     }
-    void microphone.finish().then(() => { captureEnded = true; if (!terminal) sendStop(); });
+    void microphone.finish().then(() => {
+      captureEnded = true;
+      if (!terminal) sendStop();
+    });
   }
   function audio(frame: AudioFrame) {
     if (terminal) return;
@@ -134,40 +183,63 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
       queue.push(frame.pcm);
     }
     events.meter(seconds(), frame.level);
-    if (grant && seconds() >= grant.maxSeconds) { reachedLimit = true; stop("review"); return; }
-    if (frame.level > 0.018) { voiced = true; lastVoice = seconds(); }
+    if (grant && seconds() >= grant.maxSeconds) {
+      reachedLimit = true;
+      stop("review");
+      return;
+    }
+    if (frame.level > 0.018) {
+      voiced = true;
+      lastVoice = seconds();
+    }
     if (voiced && grant?.silenceSeconds && seconds() - lastVoice >= grant.silenceSeconds) stop(grant.ending);
   }
 
   function receive(message: VoiceServerMessage) {
     if (terminal) return;
-    if (message.type === "error") { fail("unavailable", message.message); return; }
+    if (message.type === "error") {
+      fail("unavailable", message.message);
+      return;
+    }
     if (message.type === "ready") {
       if (!grant || message.session !== grant.session || ready) return fail("connection");
       ready = true;
       clearTimeout(timer);
       if (!local) for (const frame of queue) socket!.send(frame);
       queue = [];
-      if (stopping) sendStop(); else events.phase("listening");
+      if (stopping) sendStop();
+      else events.phase("listening");
     } else if (message.type === "partial" || message.type === "final") {
       segments.set(message.segment, message.text);
       events.words(words());
     } else if (message.type === "done") {
       report(message.limit ? "limit" : (ending ?? grant?.ending) === "send" ? "sent" : "reviewed");
       close();
-      events.result(message.text, message.limit ? "review" : ending ?? grant?.ending ?? "review", grant?.language, message.limit);
+      events.result(
+        message.text,
+        message.limit ? "review" : (ending ?? grant?.ending ?? "review"),
+        grant?.language,
+        message.limit,
+      );
     }
   }
   async function start() {
     let openingMicrophone = true;
     try {
       microphone = await openMicrophone(lifetime.signal, audio, () => fail("interrupted"), input);
-      if (terminal) { microphone.cancel(); return; }
+      if (terminal) {
+        microphone.cancel();
+        return;
+      }
       openingMicrophone = false;
       // Not tied to the session's lifetime: a start the server already answered must be heard, so that a session on
       // the device that was cancelled meanwhile is ended there too and does not count as one still listening.
       // A device recognizer may open its own default microphone. A supplied track must be the only source.
-      const response = await fetch(VOICE_SESSIONS_ROUTE, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(input ? { ...request, recognizers: [] } : request) });
+      const response = await fetch(VOICE_SESSIONS_ROUTE, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(input ? { ...request, recognizers: [] } : request),
+      });
       const answer = await response.json();
       if (terminal) {
         if (response.ok && (answer as VoiceSessionStart).engine !== "server") {
@@ -192,7 +264,10 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
           return receive({ type: "done", text: "", seconds: 0 });
         }
         timer = setTimeout(() => fail("device"), DEVICE_START_MS);
-        device = recognizeOnDevice(grant, seconds, { message: receive, failed: (error) => fail(deviceProblems[error] ?? "unavailable") });
+        device = recognizeOnDevice(grant, seconds, {
+          message: receive,
+          failed: (error) => fail(deviceProblems[error] ?? "unavailable"),
+        });
         return;
       }
       const url = new URL(VOICE_ROUTE, location.href);
@@ -200,21 +275,47 @@ export function listen({ reviewOnly, ...request }: VoiceSessionRequest & { revie
       const connection = new WebSocket(url, VOICE_PROTOCOL);
       socket = connection;
       const ticket = grant.ticket;
-      connection.onopen = () => { if (!terminal) connection.send(JSON.stringify({ type: "start", ticket, format: VOICE_AUDIO.format, sampleRate: VOICE_AUDIO.sampleRate, version: VOICE_VERSION })); };
-      connection.onmessage = event => { try { receive(JSON.parse(String(event.data))); } catch { fail("connection"); } };
+      connection.onopen = () => {
+        if (!terminal)
+          connection.send(
+            JSON.stringify({
+              type: "start",
+              ticket,
+              format: VOICE_AUDIO.format,
+              sampleRate: VOICE_AUDIO.sampleRate,
+              version: VOICE_VERSION,
+            }),
+          );
+      };
+      connection.onmessage = (event) => {
+        try {
+          receive(JSON.parse(String(event.data)));
+        } catch {
+          fail("connection");
+        }
+      };
       connection.onerror = connection.onclose = () => fail("connection");
       timer = setTimeout(() => fail("connection"), VOICE_LIMITS.startSeconds * 1000);
     } catch (error) {
       if (terminal) return;
-      fail(openingMicrophone ? error instanceof DOMException && error.name === "NotAllowedError" ? "permission" : "microphone" : "connection");
+      fail(
+        openingMicrophone
+          ? error instanceof DOMException && error.name === "NotAllowedError"
+            ? "permission"
+            : "microphone"
+          : "connection",
+      );
     }
   }
   events.phase("starting");
   void start();
-  return { stop, cancel() {
-    if (terminal) return;
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "cancel" }));
-    report("cancelled");
-    close();
-  } };
+  return {
+    stop,
+    cancel() {
+      if (terminal) return;
+      if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "cancel" }));
+      report("cancelled");
+      close();
+    },
+  };
 }

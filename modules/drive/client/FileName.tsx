@@ -1,12 +1,17 @@
-import type { ReactNode } from "react";
 import type { WorkspaceFile } from "@open-workspace/client-core/model";
 import { UserText } from "@open-workspace/client-core/text";
 import { uploadFormatLabel, uploadTone } from "@open-workspace/client-core/uploads";
+import type { ReactNode } from "react";
 
 const badges: Record<string, string> = {
-  XLS: "legacy", DOC: "legacy", PPT: "legacy",
-  XLSX: "modern", DOCX: "modern", PPTX: "modern",
-  CSV: "delimited", TSV: "delimited",
+  XLS: "legacy",
+  DOC: "legacy",
+  PPT: "legacy",
+  XLSX: "modern",
+  DOCX: "modern",
+  PPTX: "modern",
+  CSV: "delimited",
+  TSV: "delimited",
 };
 
 /** Only shorten upload titles. Search, rename and download always use the stored name. */
@@ -22,8 +27,16 @@ export function fileLabel(file: WorkspaceFile) {
 export function FileName({ file, highlight }: { file: WorkspaceFile; highlight?: (name: string) => ReactNode }) {
   const { name, format } = fileLabel(file);
   const badge = format && badges[format];
-  return <>
-    <strong title={file.name}><UserText>{highlight ? highlight(name) : name}</UserText></strong>
-    {badge && <span className={`dr-format-badge tone-${uploadTone(file)} ${badge}`} data-testid="drive-format-badge">{format}</span>}
-  </>;
+  return (
+    <>
+      <strong title={file.name}>
+        <UserText>{highlight ? highlight(name) : name}</UserText>
+      </strong>
+      {badge && (
+        <span className={`dr-format-badge tone-${uploadTone(file)} ${badge}`} data-testid="drive-format-badge">
+          {format}
+        </span>
+      )}
+    </>
+  );
 }

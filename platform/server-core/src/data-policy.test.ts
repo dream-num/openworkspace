@@ -10,9 +10,13 @@ test("data of a kind the organization keeps private goes only to a private desti
   assert.equal(privateDataRefuses(["documents"], [], outside), undefined);
   assert.equal(privateDataRefuses(["typed"], ["documents"], outside), undefined, "another kind passes");
   assert.equal(privateDataRefuses(["documents", "typed"], ["documents"], { name: "Own", private: true }), undefined);
-  assert.equal(privateDataRefuses(["documents", "typed"], ["documents", "recordings"], outside),
-    "your organization keeps documents on its own servers, and Cloud is not one of them.");
+  assert.equal(
+    privateDataRefuses(["documents", "typed"], ["documents", "recordings"], outside),
+    "your organization keeps documents on its own servers, and Cloud is not one of them.",
+  );
   // What is sent was not said: every kind the policy names counts.
-  assert.equal(privateDataRefuses(undefined, ["documents", "recordings"], outside),
-    "your organization keeps documents, recordings on its own servers, and Cloud is not one of them.");
+  assert.equal(
+    privateDataRefuses(undefined, ["documents", "recordings"], outside),
+    "your organization keeps documents, recordings on its own servers, and Cloud is not one of them.",
+  );
 });

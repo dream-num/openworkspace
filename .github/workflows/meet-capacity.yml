@@ -24,8 +24,8 @@ on:
       people:
         description: Distinct people in one meeting
         type: choice
-        default: '8'
-        options: ['8', '32', '100', '500']
+        default: "8"
+        options: ["8", "32", "100", "500"]
 permissions:
   contents: read
 concurrency:
@@ -57,7 +57,7 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.people == '500'
         run: node --test tests/perf/meet-media-room.mts
         env:
-          MEET_PEOPLE: '32'
+          MEET_PEOPLE: "32"
           MEET_REPORT: ${{ runner.temp }}/meet-capacity-32.json
       - name: Sample every receiver before leaving
         run: node --test tests/perf/meet-media-room.mts

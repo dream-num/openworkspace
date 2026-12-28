@@ -1,7 +1,8 @@
 export default {
   "mail.welcome.subject": "欢迎来到你的 Open Workspace",
   "mail.welcome.hello": "我是你的工作区智能体。",
-  "mail.welcome.work": "管理员连接模型后，打开智能体即可让它帮你阅读上传的文件、安排本周日程，或起草邀请团队成员的消息。",
+  "mail.welcome.work":
+    "管理员连接模型后，打开智能体即可让它帮你阅读上传的文件、安排本周日程，或起草邀请团队成员的消息。",
   "mail.welcome.guide": "阅读入门指南",
   "mail.welcome.invite": "邀请同事",
   "mail.welcome.people": "查找同事",
@@ -12,7 +13,8 @@ export default {
   "mail.outbound.problem.unset": "尚未设置邮件服务器地址。管理员可在“管理 › 应用 › 邮件”中设置。",
   "mail.outbound.problem.empty": "原生邮件服务器地址不能为空。",
   "mail.outbound.problem.space": "原生邮件服务器地址不能包含空白字符。",
-  "mail.outbound.problem.socket": "unix:// 原生邮件服务器地址必须指定绝对套接字路径，例如 unix:///var/run/open-workspace-mail.sock。",
+  "mail.outbound.problem.socket":
+    "unix:// 原生邮件服务器地址必须指定绝对套接字路径，例如 unix:///var/run/open-workspace-mail.sock。",
   "mail.outbound.problem.syntax": "原生邮件服务器地址无效。",
   "mail.outbound.problem.protocol": "请使用 unix://、HTTP 或 HTTPS 连接原生邮件服务器。",
   "mail.outbound.problem.credentials": "原生邮件服务器地址不能包含凭据。",
@@ -27,7 +29,8 @@ export default {
   "mail.delivery.gmail": "Gmail 接收邮件后不提供后续投递状态。",
   "mail.delivery.microsoft": "Microsoft Graph 接收邮件后不提供后续投递状态。",
   "mail.delivery.imap": "SMTP 仅确认服务器已接收邮件，不提供后续投递状态。",
-  "mail.delivery.missingRecord": "工作区中没有此邮件的投递记录。邮件可能未通过工作区发送，或已超过组织设置的投递记录保留期限。",
+  "mail.delivery.missingRecord":
+    "工作区中没有此邮件的投递记录。邮件可能未通过工作区发送，或已超过组织设置的投递记录保留期限。",
   "mail.accounts.application": "你的组织尚未在 {provider} 中配置应用。管理员可以在“管理控制台 › 应用 › 邮件”中设置。",
   "mail.accounts.disabled": "组织管理员已停用外部邮件账号。",
   "mail.accounts.providerDisabled": "你的组织不允许在此连接邮箱。",

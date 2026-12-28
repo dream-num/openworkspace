@@ -4,5 +4,5 @@ export default {
   "forms.notify.newResponse.body": "「{title}」の新しい回答が記録されました。",
   "forms.notify.newResponse.title": "「{title}」に新しい回答が届きました",
   "forms.notify.responseCopy.body": "「{title}」への回答を保存しました。リンクを開いて確認してください。",
-  "forms.notify.responseCopy.title": "「{title}」への回答のコピー"
+  "forms.notify.responseCopy.title": "「{title}」への回答のコピー",
 };

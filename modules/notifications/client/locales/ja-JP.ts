@@ -13,7 +13,8 @@ export default {
   "notifications.admin.alertAcked": "P0 上限アラートを確認済みにしました。",
   "notifications.admin.capAlertsEmpty": "P0 上限超過アラートの記録はありません。",
   "notifications.admin.capAlertsHeading": "P0 上限超過アラート",
-  "notifications.admin.capAlertsLead": "1 日に受け取った P0 項目が上限を超えると通知されます。管理者はこれを参考に P0 の基準を厳しくできます。",
+  "notifications.admin.capAlertsLead":
+    "1 日に受け取った P0 項目が上限を超えると通知されます。管理者はこれを参考に P0 の基準を厳しくできます。",
   "notifications.admin.cardCollapseSeconds": "カードを自動で折りたたむまでの既定時間（5～300 秒）",
   "notifications.admin.cardsEnabled": "ページの右下にカードを表示",
   "notifications.admin.cardsNote": "オフにすると誰にもカードは表示されません。通知はベルとスマートフォンに残ります。",
@@ -41,10 +42,12 @@ export default {
   "notifications.admin.mentionDelayNote": "Gmail の送信取り消し時間は標準で 5 秒、最長で 30 秒です。",
   "notifications.admin.mentionDelaySeconds": "メンション通知までの秒数（0～{most}、0 は即時通知）",
   "notifications.admin.mentionsHeading": "メンションとカード",
-  "notifications.admin.mentionsLead": "メンションした人が取り消せるよう、相手への通知には猶予時間があります。その後ベルに表示され、カードが有効な場合はカードでも表示されます。",
+  "notifications.admin.mentionsLead":
+    "メンションした人が取り消せるよう、相手への通知には猶予時間があります。その後ベルに表示され、カードが有効な場合はカードでも表示されます。",
   "notifications.admin.metricsEmpty": "アラートの集計指標はまだ記録されていません。",
   "notifications.admin.metricsHeading": "アラートの集計指標",
-  "notifications.admin.metricsLead": "過去 30 日間の部署別・種類別の集計値のみを表示します。最低人数（{min}）未満のグループは一切表示されません。",
+  "notifications.admin.metricsLead":
+    "過去 30 日間の部署別・種類別の集計値のみを表示します。最低人数（{min}）未満のグループは一切表示されません。",
   "notifications.admin.notifications.push.name": "モバイル プッシュ通知",
   "notifications.admin.notifications.settings.name": "通知",
   "notifications.admin.orgUnassigned": "組織全体",
@@ -54,23 +57,27 @@ export default {
   "notifications.admin.p0DailyCap": "P0 の 1 日の割り込み上限（1～50）",
   "notifications.admin.p0EscalationMinutes": "P0 のエスカレーション間隔（1～240 分）",
   "notifications.admin.policyHeading": "アラート ポリシー",
-  "notifications.admin.policyLead": "P0 の 1 日の割り込み上限、エスカレーションのタイミング、カードの自動折りたたみの初期値を設定します。必要に応じて種類ごとに優先度を変更できます。",
+  "notifications.admin.policyLead":
+    "P0 の 1 日の割り込み上限、エスカレーションのタイミング、カードの自動折りたたみの初期値を設定します。必要に応じて種類ごとに優先度を変更できます。",
   "notifications.admin.policySaved": "アラート ポリシーを保存しました。",
   "notifications.admin.retry": "再試行",
   "notifications.admin.runSweep": "エスカレーションの一括チェックを実行",
   "notifications.admin.save": "保存",
   "notifications.admin.suppressedCohort": "{count} 人未満",
-  "notifications.admin.sweepDone": "チェック完了：再通知 {repushed} 件、エスカレーション {escalated} 件、再開 {woken} 件、期限切れ {expired} 件。",
+  "notifications.admin.sweepDone":
+    "チェック完了：再通知 {repushed} 件、エスカレーション {escalated} 件、再開 {woken} 件、期限切れ {expired} 件。",
   "notifications.admin.tabs.alerts": "上限アラート",
   "notifications.admin.tabs.alertsHelp": "メンバーが達した 1 日の上限を調べ、確認後にアラートを確認済みにします。",
   "notifications.admin.tabs.attention": "優先度",
-  "notifications.admin.tabs.attentionHelp": "通知の種類ごとに、1 日の割り込み上限とエスカレーション ルールを設定します。",
+  "notifications.admin.tabs.attentionHelp":
+    "通知の種類ごとに、1 日の割り込み上限とエスカレーション ルールを設定します。",
   "notifications.admin.tabs.general": "配信",
   "notifications.admin.tabs.generalHelp": "メンション、注意喚起カード、通知メールの届け方を選択します。",
   "notifications.admin.tabs.metrics": "指標",
   "notifications.admin.tabs.metricsHelp": "組織での通知の処理状況とメンバーの応答速度を確認します。",
   "notifications.admin.tabs.push": "モバイル プッシュ通知",
-  "notifications.admin.tabs.pushHelp": "プッシュ通知にはアプリのインストールと端末の登録が必要です。アプリで使用する配信サービスのみ設定してください。",
+  "notifications.admin.tabs.pushHelp":
+    "プッシュ通知にはアプリのインストールと端末の登録が必要です。アプリで使用する配信サービスのみ設定してください。",
   "notifications.admin.title": "通知とアラート",
   "notifications.admin.unacknowledged": "未確認",
   "notifications.admin.useDefault": "モジュールの既定値",
@@ -91,11 +98,13 @@ export default {
   "notifications.attention.addDigestTimeLabel": "ダイジェストの時刻を追加",
   "notifications.attention.allKinds": "すべての種類",
   "notifications.attention.allowP0OutsideHours": "勤務時間外に P0 の割り込みを許可",
-  "notifications.attention.allowP0OutsideHoursHint": "初期設定はオフです。オンにすると、カレンダーの勤務時間外でも緊急の P0 項目による割り込みを許可します。",
+  "notifications.attention.allowP0OutsideHoursHint":
+    "初期設定はオフです。オンにすると、カレンダーの勤務時間外でも緊急の P0 項目による割り込みを許可します。",
   "notifications.attention.buildDigest": "ダイジェストを作成",
   "notifications.attention.cannotUndo": "確定後は元に戻せません。",
   "notifications.attention.cardCollapseSeconds": "カードを自動で折りたたむまでの時間（秒）",
-  "notifications.attention.cardCollapseSecondsHint": "操作していない P1/P2 カードは指定秒数（5～300 秒）後にベルに折りたたまれます。P0 は自動では折りたたまれません。",
+  "notifications.attention.cardCollapseSecondsHint":
+    "操作していない P1/P2 カードは指定秒数（5～300 秒）後にベルに折りたたまれます。P0 は自動では折りたたまれません。",
   "notifications.attention.contentTriggered": "コンテンツにより発生",
   "notifications.attention.delegateClear": "代理人を解除",
   "notifications.attention.delegateCurrent": "現在の代理人：{name}",
@@ -104,7 +113,8 @@ export default {
   "notifications.attention.delegatePickerLabel": "通知の代理人を選択",
   "notifications.attention.delegatePlaceholder": "同僚を検索…",
   "notifications.attention.desktopKinds": "追加のデスクトップ通知の種類",
-  "notifications.attention.desktopKindsHint": "P0 項目は自動的にデスクトップに通知されます。他に通知したい種類を選択してください。",
+  "notifications.attention.desktopKindsHint":
+    "P0 項目は自動的にデスクトップに通知されます。他に通知したい種類を選択してください。",
   "notifications.attention.digestCreated": "{count} 件のダイジェストを作成しました。",
   "notifications.attention.digestEmpty": "ダイジェストに含めるお知らせや折りたたまれた項目はありません。",
   "notifications.attention.digestMail": "ダイジェストをメールで送信",
@@ -168,10 +178,13 @@ export default {
   "notifications.channel.vivo": "vivo",
   "notifications.channel.xiaomi": "Xiaomi",
   "notifications.desk.day.allQuiet": "{count, plural, other {# 件すべてが一覧に追加されただけです}}",
-  "notifications.desk.day.app": "{app}: {count, plural, other {中断 # 件}}、{quiet, plural, other {一覧のみ # 件}}。このアプリの通知を開く",
-  "notifications.desk.day.chart": "今日の時間帯別: {total, plural, other {通知 # 件}}、{count, plural, other {中断 # 件}}",
+  "notifications.desk.day.app":
+    "{app}: {count, plural, other {中断 # 件}}、{quiet, plural, other {一覧のみ # 件}}。このアプリの通知を開く",
+  "notifications.desk.day.chart":
+    "今日の時間帯別: {total, plural, other {通知 # 件}}、{count, plural, other {中断 # 件}}",
   "notifications.desk.day.hour": "{hour}: {count, plural, other {中断 # 件}}、{quiet, plural, other {一覧のみ # 件}}",
-  "notifications.desk.day.interrupted": "{count, plural, =0 {今日は通知による中断はありません} other {# 回中断されました}}",
+  "notifications.desk.day.interrupted":
+    "{count, plural, =0 {今日は通知による中断はありません} other {# 回中断されました}}",
   "notifications.desk.day.listOnly": "一覧のみ",
   "notifications.desk.day.loud": "中断あり",
   "notifications.desk.day.means": "カードで表示、またはスマートフォンにプッシュ通知",
@@ -180,8 +193,10 @@ export default {
   "notifications.desk.day.requests": "リクエスト",
   "notifications.desk.day.silence": "一覧のみにする",
   "notifications.desk.day.silenced": "「{kind}」は今後、一覧にのみ表示されます",
-  "notifications.desk.day.suggest": "「{kind}」で {count, plural, other {# 回}}中断され、そのうち {ignored} 件は対応していません",
-  "notifications.desk.day.suggestAll": "「{kind}」で {count, plural, other {# 回}}中断されましたが、どれにも対応していません",
+  "notifications.desk.day.suggest":
+    "「{kind}」で {count, plural, other {# 回}}中断され、そのうち {ignored} 件は対応していません",
+  "notifications.desk.day.suggestAll":
+    "「{kind}」で {count, plural, other {# 回}}中断されましたが、どれにも対応していません",
   "notifications.desk.day.times": "{count, plural, other {回の中断}}",
   "notifications.desk.day.total": "今日の{count, plural, other {通知 # 件}}",
   "notifications.desk.decided": "{action}: {title}",
@@ -214,7 +229,8 @@ export default {
   "notifications.desk.sample.person": "Li Wei",
   "notifications.desk.sample.quote": "Globex に今すぐ見積書を送りますか？",
   "notifications.desk.sample.quoteLabel": "見積もりの合計",
-  "notifications.desk.sample.quoteText": "エージェントは第 3 版の送信を提案しています。社外に送信され、取り消せません。",
+  "notifications.desk.sample.quoteText":
+    "エージェントは第 3 版の送信を提案しています。社外に送信され、取り消せません。",
   "notifications.desk.sample.sales": "営業部",
   "notifications.desk.sample.send": "はい、送信する",
   "notifications.desk.sample.use": "これにする",
@@ -222,13 +238,15 @@ export default {
   "notifications.desk.snoozed": "{when}に再通知",
   "notifications.desk.waiting": "{count, plural, other {# 件の判断を待っています}}",
   "notifications.desktop.ask": "このサイトに通知の表示を許可するかブラウザで確認が求められます。",
-  "notifications.desktop.blocked": "このブラウザではこのサイトの通知がブロックされています。まずブラウザのサイト設定で許可してください。",
+  "notifications.desktop.blocked":
+    "このブラウザではこのサイトの通知がブロックされています。まずブラウザのサイト設定で許可してください。",
   "notifications.desktop.label": "デスクトップに通知を表示",
   "notifications.desktop.note": "このブラウザでワークスペースを開いている間、新しい通知が届くたびに表示されます。",
   "notifications.desktop.title": "デスクトップ通知",
   "notifications.desktop.unsupported": "このブラウザではデスクトップ通知を表示できません。",
   "notifications.devices.none": "登録済みのスマートフォンはありません。",
-  "notifications.devices.note": "ログイン時にモバイルアプリが端末を登録します。削除した端末にはアプリが再登録するまで通知が届きません。",
+  "notifications.devices.note":
+    "ログイン時にモバイルアプリが端末を登録します。削除した端末にはアプリが再登録するまで通知が届きません。",
   "notifications.devices.remove": "削除",
   "notifications.devices.removeNamed": "「{name}」を削除",
   "notifications.devices.revoked.grant": "アプリがアカウントにアクセスできなくなりました",
@@ -241,7 +259,8 @@ export default {
   "notifications.dismissed": "通知を無視しました",
   "notifications.feedError": "通知を読み込めませんでした。",
   "notifications.files.none": "通知設定をカスタマイズしたファイルはまだありません。",
-  "notifications.files.note": "コメントや編集の通知をカスタマイズしたドキュメント、スプレッドシートなどのファイルです。",
+  "notifications.files.note":
+    "コメントや編集の通知をカスタマイズしたドキュメント、スプレッドシートなどのファイルです。",
   "notifications.files.reset": "既定値に戻す",
   "notifications.files.resetDone": "ファイルの通知設定を既定値に戻しました。",
   "notifications.files.summary": "コメント：{comments} · 編集：{edits}",
@@ -266,12 +285,16 @@ export default {
   "notifications.push.gateway.checking": "ゲートウェイを確認しています…",
   "notifications.push.gateway.incomplete": "ゲートウェイの URL と Bearer トークンを設定し、もう一度確認してください。",
   "notifications.push.gateway.ready": "ゲートウェイは認証情報を受け付け、ネイティブ通話プロトコルに対応しています。",
-  "notifications.push.gateway.rejected": "ゲートウェイが認証情報またはプロトコルを拒否しました。設定を確認してください。",
+  "notifications.push.gateway.rejected":
+    "ゲートウェイが認証情報またはプロトコルを拒否しました。設定を確認してください。",
   "notifications.push.gateway.unavailable": "ゲートウェイがビジー状態か接続できません。再試行してください。",
   "notifications.push.gatewayCheck": "着信ゲートウェイを確認",
-  "notifications.push.gatewayMissing": "メーカーの通話は有効ですが、ゲートウェイの URL または Bearer トークンがありません。",
-  "notifications.push.gatewayOff": "メーカーの通話には通常のプッシュ通知を使用します。承認済みのネイティブ着信チャンネルには専用ゲートウェイを有効にしてください。",
-  "notifications.push.gatewayOn": "メーカーの通話には専用ゲートウェイを使用します。各端末でネイティブの着信チャンネルを確認してください。",
+  "notifications.push.gatewayMissing":
+    "メーカーの通話は有効ですが、ゲートウェイの URL または Bearer トークンがありません。",
+  "notifications.push.gatewayOff":
+    "メーカーの通話には通常のプッシュ通知を使用します。承認済みのネイティブ着信チャンネルには専用ゲートウェイを有効にしてください。",
+  "notifications.push.gatewayOn":
+    "メーカーの通話には専用ゲートウェイを使用します。各端末でネイティブの着信チャンネルを確認してください。",
   "notifications.push.less": "未使用のサービスを非表示",
   "notifications.push.missing": "設定が不完全",
   "notifications.push.more": "他の Android サービスを表示",
@@ -283,10 +306,12 @@ export default {
   "notifications.push.receipt.gone": "端末の登録期限切れ",
   "notifications.push.receipt.pending": "プロバイダの受領通知待ち",
   "notifications.push.refresh": "結果を更新",
-  "notifications.push.statusNote": "認証情報の状態から、必須設定が揃ったプロバイダがわかります。テスト通知を送信して接続を確認してください。",
+  "notifications.push.statusNote":
+    "認証情報の状態から、必須設定が揃ったプロバイダがわかります。テスト通知を送信して接続を確認してください。",
   "notifications.push.testHeading": "スマートフォンへの配信をテスト",
   "notifications.push.testNotCreated": "通知設定でアプリ内のテスト通知をオンにして再試行してください。",
-  "notifications.push.testNote": "ワーカーが各プロバイダの応答を記録します。端末で受信と着信時の動作を確認してください。",
+  "notifications.push.testNote":
+    "ワーカーが各プロバイダの応答を記録します。端末で受信と着信時の動作を確認してください。",
   "notifications.push.title": "モバイル プッシュ通知",
   "notifications.restore": "復元",
   "notifications.restoreFailed": "通知を復元できませんでした。［無視済み］を確認して再試行してください。",
@@ -308,8 +333,10 @@ export default {
   "notifications.title": "通知",
   "notifications.unread": "未読",
   "notifications.unreadOnly": "未読",
-  "notifications.widget.decisions.description": "判断を待っている項目: 鍵となる数値、問い、その場で判断できるボタンを表示します。",
+  "notifications.widget.decisions.description":
+    "判断を待っている項目: 鍵となる数値、問い、その場で判断できるボタンを表示します。",
   "notifications.widget.decisions.label": "要判断",
-  "notifications.widget.statistics.description": "今日通知で中断された回数を時間帯別、アプリ別に表示し、通知を減らす提案を 1 つ示します。",
-  "notifications.widget.statistics.label": "通知の統計"
+  "notifications.widget.statistics.description":
+    "今日通知で中断された回数を時間帯別、アプリ別に表示し、通知を減らす提案を 1 つ示します。",
+  "notifications.widget.statistics.label": "通知の統計",
 };

@@ -20,7 +20,8 @@ export default {
   },
   "copilot.callHosting": {
     name: "智能体主持会议",
-    description: "在实时通话中运行受委任的工作区智能体，使其轮流发言、基于所有参会者均可阅读的资料回答问题并通过通话语音发声。",
+    description:
+      "在实时通话中运行受委任的工作区智能体，使其轮流发言、基于所有参会者均可阅读的资料回答问题并通过通话语音发声。",
   },
   "copilot.dictation": {
     name: "Copilot 语音输入",

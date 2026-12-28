@@ -1,8 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
-import { chooseAdminMember, openAdminPage } from "./support/admin";
 import type { FileView } from "@open-workspace/core/files";
 import type { TeamDrive } from "@open-workspace/core/team-drives";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, visit } from "./support/accounts";
+import { chooseAdminMember, openAdminPage } from "./support/admin";
 import { menuItem } from "./support/workspace";
 
 async function moveFolder(page: Page, folder: string, destination: string) {
@@ -46,8 +47,12 @@ async function verifyEditorClipboard(page: Page) {
 }
 
 let accounts: Page[];
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+});
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("a manager moves a folder between shared drives and its contents follow the destination membership (W15)", async () => {
   const [recipient, manager, previousReader] = accounts;
@@ -55,7 +60,10 @@ test("a manager moves a folder between shared drives and its contents follow the
   const source = await call<TeamDrive>(manager, "drive.drive.create", { name: `Source ${stamp}` });
   const destination = await call<TeamDrive>(manager, "drive.drive.create", { name: `Destination ${stamp}` });
   try {
-    for (const [reader, drive] of [[previousReader, source], [recipient, destination]] as const) {
+    for (const [reader, drive] of [
+      [previousReader, source],
+      [recipient, destination],
+    ] as const) {
       const { principal } = await (await reader.request.get(api("session"))).json();
       await call(manager, "drive.drive.member.add", { id: drive.id, userId: principal.user.id, role: "viewer" });
     }
@@ -72,7 +80,12 @@ test("a manager moves a folder between shared drives and its contents follow the
     await visit(recipient, `#/project/${destination.id}`);
     await expect(recipient.getByText(name, { exact: true })).toBeVisible();
     for (const id of [folder, document]) {
-      expect(await file(recipient, id)).toMatchObject({ id, driveId: destination.id, owner: { id: destination.id }, role: "viewer" });
+      expect(await file(recipient, id)).toMatchObject({
+        id,
+        driveId: destination.id,
+        owner: { id: destination.id },
+        role: "viewer",
+      });
       expect((await previousReader.request.get(api(`files/${id}`))).status()).toBe(404);
     }
   } finally {
@@ -97,7 +110,9 @@ test("guests can filter shared drives and cannot create one (W15)", async () => 
   }
 });
 
-test("a shared drive retains files when its last manager leaves and an administrator appoints another (W15)", async ({ browser }) => {
+test("a shared drive retains files when its last manager leaves and an administrator appoints another (W15)", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const stamp = Date.now();
   const projectName = `Research ${stamp}`;
@@ -146,7 +161,11 @@ test("a shared drive retains files when its last manager leaves and an administr
 
   await visit(ada, "#/files");
   await moveFolder(ada, folderName, projectName);
-  expect(await file(ada, document)).toMatchObject({ id: document, driveId: drive.id, owner: { id: drive.id, me: false } });
+  expect(await file(ada, document)).toMatchObject({
+    id: document,
+    driveId: drive.id,
+    owner: { id: drive.id, me: false },
+  });
   await call(ada, "drive.drive.member.remove", { id: drive.id, userId: adaId });
   expect((await ada.request.get(api(`files/${document}`))).status()).toBe(404);
 
@@ -158,7 +177,11 @@ test("a shared drive retains files when its last manager leaves and an administr
   await expect(results.getByRole("row", { name: new RegExp(projectName) })).toContainText("No managers");
   await results.getByRole("button", { name: projectName, exact: true }).click();
   await expect(hedy.getByText("No members.", { exact: true })).toBeVisible();
-  await chooseAdminMember(hedy.getByRole("combobox", { name: "Choose a person or service account to add" }), "grace@example.com", "Grace Hopper");
+  await chooseAdminMember(
+    hedy.getByRole("combobox", { name: "Choose a person or service account to add" }),
+    "grace@example.com",
+    "Grace Hopper",
+  );
   await hedy.getByRole("combobox", { name: "Role for the new member" }).selectOption("manager");
   await hedy.getByRole("button", { name: "Add member" }).click();
   await expect(hedy.getByRole("combobox", { name: "Role for Grace Hopper" })).toHaveValue("manager");
@@ -168,7 +191,7 @@ test("a shared drive retains files when its last manager leaves and an administr
   const copies = hedy.getByRole("switch", { name: copySetting });
   await hedy.setViewportSize({ width: 390, height: 844 });
   const copyLabel = hedy.getByRole("rowheader", { name: copySetting });
-  await expect.poll(() => copyLabel.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
+  await expect.poll(() => copyLabel.evaluate((node) => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1);
   await copies.click();
   await expect(copies).not.toBeChecked();
   await hedy.setViewportSize({ width: 1440, height: 900 });
@@ -178,7 +201,8 @@ test("a shared drive retains files when its last manager leaves and an administr
   await hedy.getByRole("button", { name: "Back to shared drives" }).click();
   await expect(hedy.getByText("No shared drives match.")).toBeVisible();
 
-  const memberState = (state: "active" | "suspended") => call(hedy, "organization.member.update", { userId: graceId, state });
+  const memberState = (state: "active" | "suspended") =>
+    call(hedy, "organization.member.update", { userId: graceId, state });
   await memberState("suspended");
   try {
     await hedy.reload();
@@ -196,7 +220,9 @@ test("a shared drive retains files when its last manager leaves and an administr
   }
 
   const marker = "Restricted text";
-  expect(await call(grace, "office.sheet.write", { id: document, rows: [[marker]] })).toMatchObject({ values: [[marker]] });
+  expect(await call(grace, "office.sheet.write", { id: document, rows: [[marker]] })).toMatchObject({
+    values: [[marker]],
+  });
   await visit(grace, `#/project/${drive.id}`);
   await grace.getByRole("button", { name: "Manage members" }).click();
   const manage = grace.getByRole("dialog", { name: `Manage “${projectName}”` });
@@ -208,8 +234,10 @@ test("a shared drive retains files when its last manager leaves and an administr
   expect((await manager.boundingBox())?.height).toBe(52);
   expect(await manager.getByRole("combobox").boundingBox()).toMatchObject({ width: 116, height: 36 });
   const phoneContext = await browser.newContext({
-    storageState: await grace.context().storageState(), viewport: { width: 390, height: 844 },
-    isMobile: true, hasTouch: true,
+    storageState: await grace.context().storageState(),
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
   });
   try {
     const phone = await phoneContext.newPage();
@@ -229,7 +257,11 @@ test("a shared drive retains files when its last manager leaves and an administr
   await expect(creators).not.toBeChecked();
   await expect(settings.getByRole("status")).toHaveText("Settings saved.");
   await settings.getByRole("button", { name: "Back to members" }).click();
-  await chooseAdminMember(manage.getByRole("combobox", { name: "Choose a person or service account to add" }), "ada@example.com", "Ada Lovelace");
+  await chooseAdminMember(
+    manage.getByRole("combobox", { name: "Choose a person or service account to add" }),
+    "ada@example.com",
+    "Ada Lovelace",
+  );
   await manage.getByRole("combobox", { name: "Role for the new member" }).selectOption("viewer");
   await manage.getByRole("button", { name: "Add member" }).click();
   await expect(manage.getByRole("status")).toHaveText("Member added.");
@@ -241,8 +273,11 @@ test("a shared drive retains files when its last manager leaves and an administr
   await adaRole.selectOption("viewer");
   await expect(adaRole).toBeEnabled();
   await expect(adaRole).toHaveValue("viewer");
-  expect(await file(ada, document)).toMatchObject({ driveId: drive.id, role: "viewer",
-    capabilities: { canDownload: false, canCopy: false, canPrint: false, canExport: false } });
+  expect(await file(ada, document)).toMatchObject({
+    driveId: drive.id,
+    role: "viewer",
+    capabilities: { canDownload: false, canCopy: false, canPrint: false, canExport: false },
+  });
 
   await visit(ada, `#/project/${drive.id}`);
   await ada.getByRole("button", { name: "2 people" }).click();
@@ -274,7 +309,9 @@ test("a shared drive retains files when its last manager leaves and an administr
   await menuItem(grace, "Share").hover();
   await grace.getByRole("menu", { name: "Share" }).getByRole("menuitem", { name: "Share", exact: true }).click();
   const share = grace.getByRole("dialog", { name: `Share “${folderName}”` });
-  await expect(share.getByText("People with access through the shared drive keep it when you remove direct access here.")).toBeVisible();
+  await expect(
+    share.getByText("People with access through the shared drive keep it when you remove direct access here."),
+  ).toBeVisible();
   await expect(share.getByText("Grace Hopper", { exact: true })).toHaveCount(0);
   const directRole = share.getByRole("combobox", { name: "Role of Ada Lovelace" });
   await expect(directRole).toHaveValue("editor");

@@ -16,14 +16,21 @@ export function memoryCalendarCoexistence(): CalendarCoexistenceRepository {
   };
   const copy = <T>(v: T): T => structuredClone(v);
   const k2 = (w: string, id: string) => `${w}\n${id}`;
-  const busyKey = (s: CalendarExternalBusySpanRecord) => `${s.workspace}\n${s.accountId}\n${s.startAt}\n${s.endAt}\n${s.busyKind}`;
+  const busyKey = (s: CalendarExternalBusySpanRecord) =>
+    `${s.workspace}\n${s.accountId}\n${s.startAt}\n${s.endAt}\n${s.busyKind}`;
 
   const store: Omit<CalendarCoexistenceRepository, "atomically"> = {
     async googleEventLinks(workspace, accountId) {
-      return [...state.links.values()].filter(link => link.workspace === workspace && link.accountId === accountId).map(copy);
+      return [...state.links.values()]
+        .filter((link) => link.workspace === workspace && link.accountId === accountId)
+        .map(copy);
     },
-    async putGoogleEventLink(link) { state.links.set(JSON.stringify([link.workspace, link.accountId, link.googleId]), copy(link)); },
-    async removeGoogleEventLink(workspace, accountId, id) { state.links.delete(JSON.stringify([workspace, accountId, id])); },
+    async putGoogleEventLink(link) {
+      state.links.set(JSON.stringify([link.workspace, link.accountId, link.googleId]), copy(link));
+    },
+    async removeGoogleEventLink(workspace, accountId, id) {
+      state.links.delete(JSON.stringify([workspace, accountId, id]));
+    },
     async providerConnections(workspace) {
       return [...state.connections.values()]
         .filter((c) => c.workspace === workspace)
@@ -43,7 +50,8 @@ export function memoryCalendarCoexistence(): CalendarCoexistenceRepository {
         for (const [ak, acct] of state.accounts) {
           if (acct.workspace === workspace && acct.connectionId === id) {
             state.accounts.delete(ak);
-            for (const [key, link] of state.links) if (link.workspace === workspace && link.accountId === acct.id) state.links.delete(key);
+            for (const [key, link] of state.links)
+              if (link.workspace === workspace && link.accountId === acct.id) state.links.delete(key);
             for (const [bk, span] of state.busy) {
               if (span.workspace === workspace && span.accountId === acct.id) state.busy.delete(bk);
             }
@@ -75,7 +83,8 @@ export function memoryCalendarCoexistence(): CalendarCoexistenceRepository {
     async removeExternalAccount(workspace, id) {
       const existed = state.accounts.delete(k2(workspace, id));
       if (existed) {
-        for (const [key, link] of state.links) if (link.workspace === workspace && link.accountId === id) state.links.delete(key);
+        for (const [key, link] of state.links)
+          if (link.workspace === workspace && link.accountId === id) state.links.delete(key);
         for (const [bk, span] of state.busy) {
           if (span.workspace === workspace && span.accountId === id) state.busy.delete(bk);
         }
@@ -85,7 +94,10 @@ export function memoryCalendarCoexistence(): CalendarCoexistenceRepository {
 
     async externalBusySpans(workspace, userId, from, to, now) {
       return [...state.busy.values()]
-        .filter((s) => s.workspace === workspace && s.userId === userId && s.expiresAt > now && s.startAt < to && s.endAt > from)
+        .filter(
+          (s) =>
+            s.workspace === workspace && s.userId === userId && s.expiresAt > now && s.startAt < to && s.endAt > from,
+        )
         .sort((a, b) => a.startAt - b.startAt || a.endAt - b.endAt)
         .map(copy);
     },
@@ -98,7 +110,12 @@ export function memoryCalendarCoexistence(): CalendarCoexistenceRepository {
     },
     async replaceExternalBusySpans(workspace, accountId, userId, range, spans) {
       for (const [bk, existing] of state.busy) {
-        if (existing.workspace === workspace && existing.accountId === accountId && existing.startAt < range.to && existing.endAt > range.from) {
+        if (
+          existing.workspace === workspace &&
+          existing.accountId === accountId &&
+          existing.startAt < range.to &&
+          existing.endAt > range.from
+        ) {
           state.busy.delete(bk);
         }
       }
@@ -132,7 +149,12 @@ export function memoryCalendarCoexistence(): CalendarCoexistenceRepository {
     atomically<T>(change: (s: CalendarCoexistenceRepository) => Promise<T>): Promise<T> {
       const run = turn.then(async () => {
         const before = structuredClone(state);
-        try { return await change(inside); } catch (error) { state = before; throw error; }
+        try {
+          return await change(inside);
+        } catch (error) {
+          state = before;
+          throw error;
+        }
       });
       turn = run.catch(() => undefined);
       return run;

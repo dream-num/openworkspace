@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
 import type { EventEnvelope } from "@open-workspace/core/event";
+import { useLayoutEffect, useEffect, useRef } from "react";
 import { session, sessionEnded, sessionScope, useSession } from "./account.ts";
 import type { LiveChannel } from "./live/channel.ts";
 
@@ -15,26 +15,31 @@ let shared: { scope: string | undefined; channel: Promise<LiveChannel> } | undef
 function channelFor(scope: string | undefined, workspace: string | undefined) {
   if (shared && shared.scope === scope) return shared.channel;
   const previous = shared?.channel;
-  const channel: Promise<LiveChannel> = import("./live/channel.ts").then(({ connectLive }) => {
-    const refresh = async () => {
-      const who = await sessionEnded();
-      if (!who) return false;
-      const matches = sessionScope(who) === scope;
-      if (!matches && shared?.channel === channel) {
-        shared = undefined;
-        connected.close();
-      }
-      return matches;
-    };
-    const connected = connectLive({ workspace, onRefused: () => void refresh(), onReset: refresh });
-    if (shared?.channel !== channel) connected.close();
-    return connected;
-  }).catch((error: unknown) => {
-    if (shared?.channel === channel) shared = undefined;
-    throw error;
-  });
+  const channel: Promise<LiveChannel> = import("./live/channel.ts")
+    .then(({ connectLive }) => {
+      const refresh = async () => {
+        const who = await sessionEnded();
+        if (!who) return false;
+        const matches = sessionScope(who) === scope;
+        if (!matches && shared?.channel === channel) {
+          shared = undefined;
+          connected.close();
+        }
+        return matches;
+      };
+      const connected = connectLive({ workspace, onRefused: () => void refresh(), onReset: refresh });
+      if (shared?.channel !== channel) connected.close();
+      return connected;
+    })
+    .catch((error: unknown) => {
+      if (shared?.channel === channel) shared = undefined;
+      throw error;
+    });
   shared = { scope, channel };
-  void previous?.then((old) => old.close(), () => {});
+  void previous?.then(
+    (old) => old.close(),
+    () => {},
+  );
   return channel;
 }
 
@@ -48,9 +53,15 @@ export function liveChannel() {
  * `onReset` when what the component shows should be read again. The latest functions given are called; a change of
  * the types listens again.
  */
-export function useLiveEvents(types: readonly string[], handler: (event: EventEnvelope, view?: unknown) => void, onReset?: (reason: string) => void) {
+export function useLiveEvents(
+  types: readonly string[],
+  handler: (event: EventEnvelope, view?: unknown) => void,
+  onReset?: (reason: string) => void,
+) {
   const current = useRef({ handler, onReset });
-  current.current = { handler, onReset };
+  useLayoutEffect(() => {
+    current.current = { handler, onReset };
+  });
   const key = types.join(" ");
   // Public pages can render a person card without any topics or a workspace session.
   const who = useSession(Boolean(key));
@@ -60,9 +71,19 @@ export function useLiveEvents(types: readonly string[], handler: (event: EventEn
     if (!key || !scope) return;
     let live = true;
     let stop: (() => void) | undefined;
-    void channelFor(scope, workspace).then((channel) => {
-      if (live) stop = channel.listen(key.split(" "), (event, view) => current.current.handler(event, view), (reason) => current.current.onReset?.(reason));
-    }).catch(() => {});
-    return () => { live = false; stop?.(); };
+    void channelFor(scope, workspace)
+      .then((channel) => {
+        if (live)
+          stop = channel.listen(
+            key.split(" "),
+            (event, view) => current.current.handler(event, view),
+            (reason) => current.current.onReset?.(reason),
+          );
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+      stop?.();
+    };
   }, [key, scope, workspace]);
 }

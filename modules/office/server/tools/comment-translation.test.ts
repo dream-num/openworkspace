@@ -4,20 +4,33 @@ import { contextFor, createRegistry } from "@open-workspace/server-core/capabili
 import type { TextTranslator } from "@open-workspace/server-core/translation";
 import { commentTranslation } from "./comment-translation.ts";
 
-const reader = contextFor({ user: { id: "ada", name: "Ada" }, kind: "person", scopes: ["read"],
-  workspace: { id: "sales", name: "Sales", role: "member" } }, "http");
+const reader = contextFor(
+  {
+    user: { id: "ada", name: "Ada" },
+    kind: "person",
+    scopes: ["read"],
+    workspace: { id: "sales", name: "Sales", role: "member" },
+  },
+  "http",
+);
 const action = "office.comment.translate";
 const target = { id: "doc", threadId: "thread", commentId: "reply", to: "fr-FR" };
 
 function setup(change?: "edited" | "revoked" | "missing" | "disabled") {
-  const registry = createRegistry({ authorize: (_context, _definition, resources) => {
-    assert.deepEqual(resources, [{ resource: { workspace: "sales", type: "drive.file", id: "doc" }, action: "read" }]);
-  } });
+  const registry = createRegistry({
+    authorize: (_context, _definition, resources) => {
+      assert.deepEqual(resources, [
+        { resource: { workspace: "sales", type: "drive.file", id: "doc" }, action: "read" },
+      ]);
+    },
+  });
   let source = "Hello";
   let visible = true;
   const sent: string[] = [];
   const translator: TextTranslator = {
-    async available() { return change === "disabled" ? { state: "not_configured", reason: "No model selected" } : { state: "ready" }; },
+    async available() {
+      return change === "disabled" ? { state: "not_configured", reason: "No model selected" } : { state: "ready" };
+    },
     async translate({ text, to, authorize }, context) {
       assert.equal(to, "fr-FR");
       assert.equal(context.actor.id, reader.actor.id);
@@ -29,16 +42,32 @@ function setup(change?: "edited" | "revoked" | "missing" | "disabled") {
       return { text: "Bonjour" };
     },
   };
-  registry.register([commentTranslation({
-    async threads(context, file, thread) {
-      assert.equal(context.actor.id, reader.actor.id);
-      if (!visible || file !== target.id || thread !== target.threadId) return [];
-      const comment = (commentId: string, message: string) => ({
-        commentId, author: { id: "bob", name: "Bob" }, content: message, createdAt: 1, body: { dataStream: message + "\r\n" },
-      });
-      return [{ threadId: thread, resolved: false, place: {}, comments: [comment("root", "Other"), comment("reply", source), comment("attachment", "")] }];
-    },
-  }, () => change === "missing" ? undefined : translator)]);
+  registry.register([
+    commentTranslation(
+      {
+        async threads(context, file, thread) {
+          assert.equal(context.actor.id, reader.actor.id);
+          if (!visible || file !== target.id || thread !== target.threadId) return [];
+          const comment = (commentId: string, message: string) => ({
+            commentId,
+            author: { id: "bob", name: "Bob" },
+            content: message,
+            createdAt: 1,
+            body: { dataStream: message + "\r\n" },
+          });
+          return [
+            {
+              threadId: thread,
+              resolved: false,
+              place: {},
+              comments: [comment("root", "Other"), comment("reply", source), comment("attachment", "")],
+            },
+          ];
+        },
+      },
+      () => (change === "missing" ? undefined : translator),
+    ),
+  ]);
   return { registry, sent };
 }
 
@@ -49,7 +78,9 @@ test("comment translation sends only the selected reply, under the reader's file
   assert.deepEqual(sent, ["Hello"]);
   await assert.rejects(registry.execute(action, { ...target, text: "Injected" }, reader), { code: "invalid_input" });
   await assert.rejects(registry.execute(action, { ...target, to: "unknown" }, reader), { code: "invalid_input" });
-  await assert.rejects(registry.execute(action, { ...target, commentId: "attachment" }, reader), { code: "invalid_input" });
+  await assert.rejects(registry.execute(action, { ...target, commentId: "attachment" }, reader), {
+    code: "invalid_input",
+  });
   await assert.rejects(registry.execute(action, { ...target, commentId: "deleted" }, reader), { code: "not_found" });
   await assert.rejects(registry.execute(action, { ...target, threadId: "other" }, reader), { code: "not_found" });
   assert.deepEqual(sent, ["Hello"]);

@@ -2,8 +2,10 @@ export default {
   "sites.dashboard.sheetName": "Dane projektu {name}",
   "sites.dashboard.create": "Utwórz i połącz przykładowy arkusz",
   "sites.dashboard.retry": "Spróbuj ponownie połączyć utworzony arkusz",
-  "sites.dashboard.growth": "Wybierz dzień (YYYY-MM-DD), kanał, wizyty i aktywacje. Użyj liczb nieujemnych. Panel sumuje wiersze według dnia.",
-  "sites.dashboard.revenue": "Wybierz miesiąc (YYYY-MM), kanał, sprzedaż i zwroty. Użyj nieujemnych kwot w USD. Miesięczny przychód netto to sprzedaż pomniejszona o zwroty.",
+  "sites.dashboard.growth":
+    "Wybierz dzień (YYYY-MM-DD), kanał, wizyty i aktywacje. Użyj liczb nieujemnych. Panel sumuje wiersze według dnia.",
+  "sites.dashboard.revenue":
+    "Wybierz miesiąc (YYYY-MM), kanał, sprzedaż i zwroty. Użyj nieujemnych kwot w USD. Miesięczny przychód netto to sprzedaż pomniejszona o zwroty.",
   "sites.dashboard.day": "Dzień",
   "sites.dashboard.month": "Miesiąc",
   "sites.dashboard.channel": "Kanał",
@@ -18,7 +20,8 @@ export default {
   "sites.admin.previousPeople": "Poprzedni członkowie",
   "sites.admin.nextPeople": "Następni członkowie",
   "sites.buildWithAi": "Utwórz z pomocą AI",
-  "sites.buildPrompt": "Pomóż mi stworzyć witrynę. Najpierw zapytaj o odbiorców, cele i strony, potem przygotuj szkic do przejrzenia przed publikacją.",
+  "sites.buildPrompt":
+    "Pomóż mi stworzyć witrynę. Najpierw zapytaj o odbiorców, cele i strony, potem przygotuj szkic do przejrzenia przed publikacją.",
   "sites.accept": "Zaakceptuj",
   "sites.addItem": "Dodaj element",
   "sites.addressStays": "Pod tym adresem można otworzyć witrynę. Ponowna publikacja nie zmienia adresu.",
@@ -27,13 +30,15 @@ export default {
   "sites.admin.addGroup": "Dodaj grupę",
   "sites.admin.addPerson": "Dodaj osobę",
   "sites.admin.audience": "Odbiorcy",
-  "sites.admin.audienceHint": "Opublikowaną stronę główną firmy można udostępnić całej organizacji, grupom lub wybranym osobom. Goście widzą ją tylko po indywidualnym wskazaniu.",
+  "sites.admin.audienceHint":
+    "Opublikowaną stronę główną firmy można udostępnić całej organizacji, grupom lub wybranym osobom. Goście widzą ją tylko po indywidualnym wskazaniu.",
   "sites.admin.audienceNone": "Na razie nikt. Tylko wydawcy i członkowie dysku współdzielonego mogą ją otworzyć.",
   "sites.admin.change": "Zmień",
   "sites.admin.current": "Bieżąca strona główna firmy",
   "sites.admin.designate": "Wyznacz",
   "sites.admin.designateAnother": "Wyznacz inną witrynę",
-  "sites.admin.designateHint": "Wyznaczona witryna trafia na dysk współdzielony i staje się własnością organizacji. Twórca zachowuje tylko nadane przez Ciebie uprawnienia. Nazwa, logo, nawigacja, odbiorcy, wydawcy i adres pozostają bez zmian.",
+  "sites.admin.designateHint":
+    "Wyznaczona witryna trafia na dysk współdzielony i staje się własnością organizacji. Twórca zachowuje tylko nadane przez Ciebie uprawnienia. Nazwa, logo, nawigacja, odbiorcy, wydawcy i adres pozostają bez zmian.",
   "sites.admin.designateNamed": "Wyznacz „{name}”",
   "sites.admin.designatedBy": "Osoba wyznaczająca: {name}",
   "sites.admin.everyone": "Wszyscy w organizacji",
@@ -48,7 +53,8 @@ export default {
   "sites.admin.kind.page": "Strona witryny",
   "sites.admin.kind.url": "Adres internetowy",
   "sites.admin.label": "Etykieta",
-  "sites.admin.lead": "Strona główna firmy to witryna należąca do organizacji. Obszar roboczy wyświetla jej opublikowaną wersję pod osobnym adresem, pod nagłówkiem z logo i nawigacją.",
+  "sites.admin.lead":
+    "Strona główna firmy to witryna należąca do organizacji. Obszar roboczy wyświetla jej opublikowaną wersję pod osobnym adresem, pod nagłówkiem z logo i nawigacją.",
   "sites.admin.leadsTo.file": "Plik na Dysku: {value}",
   "sites.admin.leadsTo.page": "Strona: {value}",
   "sites.admin.leadsTo.url": "{value}",
@@ -56,12 +62,14 @@ export default {
   "sites.admin.logoHint": "Obraz PNG, JPEG, WebP lub GIF do {size} KB.",
   "sites.admin.logoTooLarge": "Obraz przekracza {size} KB. Wybierz mniejszy.",
   "sites.admin.look": "Nazwa, logo i kolory",
-  "sites.admin.lookHint": "Elementy nagłówka strony głównej firmy. Strony otrzymują kolory i logo bez zmian w kodzie HTML.",
+  "sites.admin.lookHint":
+    "Elementy nagłówka strony głównej firmy. Strony otrzymują kolory i logo bez zmian w kodzie HTML.",
   "sites.admin.moveDown": "Przenieś element {number} w dół",
   "sites.admin.moveUp": "Przenieś element {number} w górę",
   "sites.admin.name": "Nazwa",
   "sites.admin.navigation": "Nawigacja",
-  "sites.admin.navigationHint": "Linki w kolejności z nagłówka. Zmiany są widoczne od razu bez ponownego publikowania witryny.",
+  "sites.admin.navigationHint":
+    "Linki w kolejności z nagłówka. Zmiany są widoczne od razu bez ponownego publikowania witryny.",
   "sites.admin.noNavigation": "Nie ma jeszcze linków",
   "sites.admin.noSites": "Brak witryny o tej nazwie. Utwórz ją w aplikacji Witryny i wyznacz tutaj.",
   "sites.admin.notDesignated": "Nie ma jeszcze strony głównej firmy",
@@ -73,7 +81,8 @@ export default {
   "sites.admin.placeholder.url": "https://",
   "sites.admin.primary": "Kolor podstawowy",
   "sites.admin.publishers": "Wydawcy",
-  "sites.admin.publishersHint": "Osoby i grupy, które mogą przeglądać szkic, publikować wersje i przywracać poprzednie wydania.",
+  "sites.admin.publishersHint":
+    "Osoby i grupy, które mogą przeglądać szkic, publikować wersje i przywracać poprzednie wydania.",
   "sites.admin.publishersNone": "Na razie nikt. Tylko menedżerowie dysku współdzielonego mogą publikować.",
   "sites.admin.release": "Wersja {number}, opublikowano {when}",
   "sites.admin.remove": "Usuń",
@@ -84,7 +93,8 @@ export default {
   "sites.admin.save": "Zapisz",
   "sites.admin.site": "Strona główna firmy",
   "sites.admin.siteGone": "Usunięta witryna",
-  "sites.admin.siteHint": "Wybierz witrynę utworzoną w aplikacji Witryny i zapisaną na Dysku organizacji. Opublikowana wersja stanie się stroną główną firmy. Możesz szukać po nazwie.",
+  "sites.admin.siteHint":
+    "Wybierz witrynę utworzoną w aplikacji Witryny i zapisaną na Dysku organizacji. Opublikowana wersja stanie się stroną główną firmy. Możesz szukać po nazwie.",
   "sites.admin.siteUnavailable": "Witryna jest w koszu lub została usunięta. Przywróć ją na Dysku lub wyznacz inną.",
   "sites.admin.sitesFound": "Znalezione witryny",
   "sites.admin.surface": "Tło nagłówka",
@@ -109,7 +119,8 @@ export default {
   "sites.bound.inForm": "W formularzu",
   "sites.bound.manage": "Dane z arkuszy",
   "sites.bound.name": "Nazwa na stronie",
-  "sites.bound.nameHint": "Zacznij od litery i używaj małych liter, cyfr i łączników. Strona deklaruje listę i formularz pod tą nazwą.",
+  "sites.bound.nameHint":
+    "Zacznij od litery i używaj małych liter, cyfr i łączników. Strona deklaruje listę i formularz pod tą nazwą.",
   "sites.bound.namedRange": "{name} ({range}), nazwany zakres",
   "sites.bound.noHeaders": "Pierwszy wiersz jest pusty. Powinien zawierać nagłówki kolumn.",
   "sites.bound.none": "Witryna nie wyświetla danych z arkuszy.",
@@ -123,9 +134,11 @@ export default {
   "sites.bound.problem.table": "Usunięto powiązaną tabelę. Powiąż ją ponownie.",
   "sites.bound.publishAnyway": "Mimo to opublikuj",
   "sites.bound.range": "Zakres",
-  "sites.bound.rangeHint": "Pierwszy wiersz zawiera nagłówki. Zakres jest zapisywany z nazwą, więc po wstawieniu wierszy powyżej dane pozostają w zakresie.",
+  "sites.bound.rangeHint":
+    "Pierwszy wiersz zawiera nagłówki. Zakres jest zapisywany z nazwą, więc po wstawieniu wierszy powyżej dane pozostają w zakresie.",
   "sites.bound.readColumns": "Wczytaj kolumny",
-  "sites.bound.readersNote": "Odwiedzający widzą i dodają dane zgodnie ze swoimi uprawnieniami do arkusza. Udostępnienie witryny nie udostępnia arkusza.",
+  "sites.bound.readersNote":
+    "Odwiedzający widzą i dodają dane zgodnie ze swoimi uprawnieniami do arkusza. Udostępnienie witryny nie udostępnia arkusza.",
   "sites.bound.removeName": "Usuń {name}",
   "sites.bound.role.none": "Poza formularzem",
   "sites.bound.role.required": "Wymagane",
@@ -145,20 +158,23 @@ export default {
   "sites.bound.table": "{name} ({range}), tabela",
   "sites.bound.target": "Dane",
   "sites.bound.text.cannotDownload": "Nie masz uprawnień do pobrania tych danych.",
-  "sites.bound.text.cannotSubmit": "Możesz przeglądać dane. Aby dodać rekord, poproś właściciela arkusza o uprawnienia do edycji.",
+  "sites.bound.text.cannotSubmit":
+    "Możesz przeglądać dane. Aby dodać rekord, poproś właściciela arkusza o uprawnienia do edycji.",
   "sites.bound.text.download": "Pobierz",
   "sites.bound.text.downloadAll": "Pobierz wszystkie rekordy z listy w pliku CSV",
   "sites.bound.text.downloaded": "Liczba pobranych rekordów: {records}",
   "sites.bound.text.empty": "Na razie nic tu nie ma.",
   "sites.bound.text.next": "Dalej",
-  "sites.bound.text.noAccess": "Możesz otworzyć stronę, ale nie udostępniono Ci arkusza z danymi. Poproś jego właściciela o dostęp.",
+  "sites.bound.text.noAccess":
+    "Możesz otworzyć stronę, ale nie udostępniono Ci arkusza z danymi. Poproś jego właściciela o dostęp.",
   "sites.bound.text.previous": "Wstecz",
   "sites.bound.text.range": "{from}–{to} z {total}",
   "sites.bound.text.sending": "Wysyłanie…",
   "sites.bound.text.submit": "Prześlij",
   "sites.bound.text.submitted": "Zapisano. Dodano Twój rekord.",
   "sites.bound.text.trying": "Obliczanie…",
-  "sites.bound.text.unavailable": "Ta część strony jest niedostępna. Edytorzy witryny muszą ponownie powiązać ją z arkuszem.",
+  "sites.bound.text.unavailable":
+    "Ta część strony jest niedostępna. Edytorzy witryny muszą ponownie powiązać ją z arkuszem.",
   "sites.bound.text.unsaved": "Nie zapisano. Rekord z tymi wartościami wyglądałby tak:",
   "sites.bound.title": "Pokaż dane z arkusza",
   "sites.bound.type": "Typ",
@@ -173,16 +189,19 @@ export default {
   "sites.byVia": "{name} przez {via}",
   "sites.cancel": "Anuluj",
   "sites.cannotOpen": "Nie można otworzyć tej witryny",
-  "sites.cannotPublish": "Możesz edytować witrynę, ale nie możesz jej publikować. Właściciel może zezwolić edytorom na publikację w sekcji Udostępnij › Ustawienia.",
+  "sites.cannotPublish":
+    "Możesz edytować witrynę, ale nie możesz jej publikować. Właściciel może zezwolić edytorom na publikację w sekcji Udostępnij › Ustawienia.",
   "sites.changedElsewhere": "Szkic zmieniono w innym miejscu. Nie zapisano Twojej ostatniej zmiany.",
   "sites.company.backToFiles": "Przejdź do Dysku",
   "sites.company.navigation": "Strona główna firmy",
   "sites.company.needAccess": "Potrzebujesz dostępu",
-  "sites.company.needAccessHint": "Strona główna firmy jest dla osób wybranych przez administratorów organizacji. Poproś jednego z nich o dodanie Cię.",
+  "sites.company.needAccessHint":
+    "Strona główna firmy jest dla osób wybranych przez administratorów organizacji. Poproś jednego z nich o dodanie Cię.",
   "sites.company.none": "Nie ma jeszcze strony głównej firmy",
   "sites.company.noneHint": "Administratorzy organizacji nie wyznaczyli strony głównej firmy.",
   "sites.company.notPublished": "Nic jeszcze nie opublikowano",
-  "sites.company.notPublishedHint": "Strona główna firmy pojawi się tutaj po opublikowaniu jej przez jednego z wydawców.",
+  "sites.company.notPublishedHint":
+    "Strona główna firmy pojawi się tutaj po opublikowaniu jej przez jednego z wydawców.",
   "sites.company.setUp": "Skonfiguruj w panelu administratora",
   "sites.copyPublishedLink": "Skopiuj link do opublikowanej witryny",
   "sites.deletePage": "Usuń",
@@ -244,8 +263,10 @@ export default {
   "sites.notPublishedYet": "Jeszcze nie opublikowano",
   "sites.notSaved": "Nie zapisano",
   "sites.opening": "Otwieranie…",
-  "sites.starterPreview": "Podgląd szablonu. Aby zobaczyć zmiany, połączyć dane na żywo lub opublikować, poproś administratora o ustawienie WORKSPACE_SITES_ORIGIN.",
-  "sites.originRequired": "Aby wyświetlić podgląd lub opublikować witrynę, poproś administratora o skonfigurowanie osobnej nazwy hosta dla Witryn (WORKSPACE_SITES_ORIGIN).",
+  "sites.starterPreview":
+    "Podgląd szablonu. Aby zobaczyć zmiany, połączyć dane na żywo lub opublikować, poproś administratora o ustawienie WORKSPACE_SITES_ORIGIN.",
+  "sites.originRequired":
+    "Aby wyświetlić podgląd lub opublikować witrynę, poproś administratora o skonfigurowanie osobnej nazwy hosta dla Witryn (WORKSPACE_SITES_ORIGIN).",
   "sites.page": "Strona",
   "sites.pageActions": "Działania dla „{page}”",
   "sites.pageLabel": "Strona",
@@ -287,7 +308,8 @@ export default {
   "sites.settingsBanner": "Baner ogłoszenia",
   "sites.settingsBrand": "Wygląd",
   "sites.settingsLanguages": "Języki",
-  "sites.languagesHint": "Odwiedzający widzą witrynę w języku wybranym tutaj. W przeciwnym razie używany jest ich język, jeśli dostępny, lub język domyślny. Twój język na to nie wpływa.",
+  "sites.languagesHint":
+    "Odwiedzający widzą witrynę w języku wybranym tutaj. W przeciwnym razie używany jest ich język, jeśli dostępny, lub język domyślny. Twój język na to nie wpływa.",
   "sites.languagesSupported": "Języki treści stron",
   "sites.languagesDefault": "Język domyślny",
   "sites.languagesRouting": "Strony w innych językach",
@@ -309,7 +331,8 @@ export default {
   "sites.share.manage": "Zarządzaj",
   "sites.share.noPublishedPeople": "Nikogo nie dodano imiennie.",
   "sites.share.onlyAdded": "Tylko dodane osoby mogą otworzyć szkic",
-  "sites.share.onlyNamed": "{count, plural, =0 {Witrynę mogą oglądać tylko edytorzy} other {Liczba dodanych osób lub grup z prawem odczytu: #}}",
+  "sites.share.onlyNamed":
+    "{count, plural, =0 {Witrynę mogą oglądać tylko edytorzy} other {Liczba dodanych osób lub grup z prawem odczytu: #}}",
   "sites.share.onlyOwners": "Tylko właściciele witryny mogą to zmienić.",
   "sites.share.organizationEdits": "Każda osoba w tej organizacji może edytować szkic",
   "sites.share.organizationViews": "Każda osoba w tej organizacji może wyświetlać opublikowaną witrynę",
@@ -364,7 +387,8 @@ export default {
   "sites.analyticsIdLabel": "Identyfikator pomiaru Analytics",
   "sites.analyticsIdPlaceholder": "G-XXXXXXXXXX",
   "sites.analyticsHint": "Wbudowany licznik automatycznie rejestruje odsłony bez plików cookie, chroniąc prywatność.",
-  "sites.analyticsTotalViews": "Wyświetlenia {days, plural, one {z ostatniego dnia} other {z ostatnich # dni}}: {count}",
+  "sites.analyticsTotalViews":
+    "Wyświetlenia {days, plural, one {z ostatniego dnia} other {z ostatnich # dni}}: {count}",
   "sites.analyticsPageViews": "Wyświetlenia: {count}",
   "sites.banner.region": "Ogłoszenie witryny",
   "sites.banner.enable": "Pokaż baner ogłoszenia nad opublikowaną witryną",
@@ -415,9 +439,10 @@ export default {
   "sites.template.site.launch.subtitle": "Produkt",
   "sites.admin.sites.settings.name": "Witryny",
   "sites.app.company.name": "Strona główna firmy",
-  "sites.app.sites.description": "Utwórz witrynę z szablonu lub przy pomocy AI, edytuj ją wspólnie i wyświetl podgląd przed publikacją.",
+  "sites.app.sites.description":
+    "Utwórz witrynę z szablonu lub przy pomocy AI, edytuj ją wspólnie i wyświetl podgląd przed publikacją.",
   "sites.app.sites.name": "Witryny",
   "sites.kind.site.label": "Witryna",
   "sites.kind.site.plural": "Witryny",
-  "sites.kind.site.title": "Witryna bez tytułu"
+  "sites.kind.site.title": "Witryna bez tytułu",
 };

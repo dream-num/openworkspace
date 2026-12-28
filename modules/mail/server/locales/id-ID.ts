@@ -1,13 +1,16 @@
 export default {
-  "mail.accounts.application": "Organisasi belum menyiapkan aplikasinya di {provider}. Administrator dapat menyiapkannya di Admin › Aplikasi › Email.",
+  "mail.accounts.application":
+    "Organisasi belum menyiapkan aplikasinya di {provider}. Administrator dapat menyiapkannya di Admin › Aplikasi › Email.",
   "mail.accounts.disabled": "Administrator organisasi menonaktifkan akun email eksternal.",
-  "mail.accounts.imap": "Organisasi belum mengizinkan server IMAP apa pun. Administrator dapat menentukannya di Admin › Aplikasi › Email.",
+  "mail.accounts.imap":
+    "Organisasi belum mengizinkan server IMAP apa pun. Administrator dapat menentukannya di Admin › Aplikasi › Email.",
   "mail.accounts.providerDisabled": "Organisasi tidak mengizinkan koneksi kotak surat di sini.",
   "mail.accounts.secrets": "Server ini tidak menyimpan rahasia terenkripsi.",
   "mail.delivery.gmail": "Gmail tidak memberi tahu apa yang terjadi pada pesan setelah menerimanya.",
   "mail.delivery.imap": "SMTP hanya mengonfirmasi server menerima pesan, tanpa melaporkan apa yang terjadi setelahnya.",
   "mail.delivery.microsoft": "Microsoft Graph tidak memberi tahu apa yang terjadi pada pesan setelah menerimanya.",
-  "mail.delivery.missingRecord": "Ruang kerja tidak memiliki catatan pengiriman pesan ini. Pesan tidak dikirim melalui ruang kerja atau masa penyimpanan catatan pengiriman organisasi telah berakhir.",
+  "mail.delivery.missingRecord":
+    "Ruang kerja tidak memiliki catatan pengiriman pesan ini. Pesan tidak dikirim melalui ruang kerja atau masa penyimpanan catatan pengiriman organisasi telah berakhir.",
   "mail.gateway.connected": "Terhubung ke {host}:{port} ({security}).",
   "mail.gateway.failed": "Tidak dapat membuat koneksi SMTP ke gateway yang dikonfigurasi.",
   "mail.gateway.hostedOnly": "Pilih domain yang dihosting di server email organisasi ini.",
@@ -17,16 +20,20 @@ export default {
   "mail.import.notify.started": "{actor} mulai menyalin kotak surat Anda.",
   "mail.outbound.problem.credentials": "Alamat server email bawaan tidak boleh memuat kredensial.",
   "mail.outbound.problem.empty": "Alamat server email bawaan tidak boleh kosong.",
-  "mail.outbound.problem.local": "Pengujian lokal hanya mendengarkan di mesin ini. Gunakan 127.0.0.1, localhost, atau soket unix://.",
+  "mail.outbound.problem.local":
+    "Pengujian lokal hanya mendengarkan di mesin ini. Gunakan 127.0.0.1, localhost, atau soket unix://.",
   "mail.outbound.problem.noAnswer": "Server email bawaan organisasi tidak merespons: {detail}",
-  "mail.outbound.problem.noServer": "Organisasi tidak memiliki server email. Admin dapat mengatur layanan bawaan di Administrasi › Aplikasi › Email.",
+  "mail.outbound.problem.noServer":
+    "Organisasi tidak memiliki server email. Admin dapat mengatur layanan bawaan di Administrasi › Aplikasi › Email.",
   "mail.outbound.problem.notReady": "Server email bawaan melaporkan belum siap.",
   "mail.outbound.problem.protocol": "Akses server email bawaan melalui unix://, HTTP, atau HTTPS.",
   "mail.outbound.problem.remote": "Gunakan HTTPS atau soket unix:// untuk mesin lain.",
-  "mail.outbound.problem.socket": "Alamat unix:// harus memuat jalur soket absolut seperti unix:///var/run/open-workspace-mail.sock.",
+  "mail.outbound.problem.socket":
+    "Alamat unix:// harus memuat jalur soket absolut seperti unix:///var/run/open-workspace-mail.sock.",
   "mail.outbound.problem.space": "Alamat server email bawaan tidak boleh berisi spasi.",
   "mail.outbound.problem.syntax": "Alamat server email bawaan tidak valid.",
-  "mail.outbound.problem.unset": "Alamat server email belum diatur. Admin dapat mengaturnya di Administrasi › Aplikasi › Email.",
+  "mail.outbound.problem.unset":
+    "Alamat server email belum diatur. Admin dapat mengaturnya di Administrasi › Aplikasi › Email.",
   "mail.sync.arrival": "Anda menerima email baru.",
   "mail.welcome.guide": "Baca panduan memulai",
   "mail.welcome.hello": "Saya agen ruang kerja Anda.",
@@ -34,11 +41,14 @@ export default {
   "mail.welcome.people": "Cari rekan kerja",
   "mail.welcome.phone": "Buka ruang kerja di ponsel",
   "mail.welcome.subject": "Selamat datang di Open Workspace Anda",
-  "mail.welcome.work": "Setelah administrator menghubungkan model, buka Agen untuk membaca file yang Anda unggah, menyusun agenda minggu ini, atau menulis draf undangan untuk tim.",
+  "mail.welcome.work":
+    "Setelah administrator menghubungkan model, buka Agen untuk membaca file yang Anda unggah, menyusun agenda minggu ini, atau menulis draf undangan untuk tim.",
   "mail.refusal.notConnected": "Anda belum menghubungkan kotak surat {address}.",
-  "mail.refusal.gmailShared": "Gmail tidak menampilkan daftar kotak surat yang dibagikan kepada Anda. Masukkan alamat kotak suratnya.",
+  "mail.refusal.gmailShared":
+    "Gmail tidak menampilkan daftar kotak surat yang dibagikan kepada Anda. Masukkan alamat kotak suratnya.",
   "mail.refusal.mailbox": "Anda tidak memiliki akses ke kotak surat {address}.",
   "mail.refusal.draft": "Pesan ini bukan draf.",
   "mail.refusal.shared": "Tidak ada kotak surat bersama {address}.",
-  "mail.refusal.noMailbox": "Orang ini belum memiliki kotak surat di server email organisasi. Berikan kotak surat terlebih dahulu.",
+  "mail.refusal.noMailbox":
+    "Orang ini belum memiliki kotak surat di server email organisasi. Berikan kotak surat terlebih dahulu.",
 };

@@ -5,7 +5,8 @@ export default {
   "organization.csv.changeName": "이름: {before} → {after}",
   "organization.csv.changeRole": "역할: {before} → {after}",
   "organization.csv.changeState": "상태: {before} → {after}",
-  "organization.csv.computedGroup": "동적 그룹 ‘{name}’의 구성원은 규칙에 따라 자동으로 결정되므로 CSV 가져오기로 수정할 수 없습니다.",
+  "organization.csv.computedGroup":
+    "동적 그룹 ‘{name}’의 구성원은 규칙에 따라 자동으로 결정되므로 CSV 가져오기로 수정할 수 없습니다.",
   "organization.csv.control": "{label}에 제어 문자가 포함되어 있습니다.",
   "organization.csv.cost": "비용 센터: {value}",
   "organization.csv.create": "구성원 만들기({role})",
@@ -18,7 +19,8 @@ export default {
   "organization.csv.employee": "직원 ID: {value}",
   "organization.csv.empty": "CSV 내용은 비워 둘 수 없습니다.",
   "organization.csv.forbidden": "조직 관리자만 CSV로 구성원을 일괄 가져올 수 있습니다.",
-  "organization.csv.formula": "{label}이(가) 스프레드시트 수식 문자 ‘{character}’로 시작합니다. CSV 수식 삽입을 방지하기 위해 이 값이 거부되었습니다.",
+  "organization.csv.formula":
+    "{label}이(가) 스프레드시트 수식 문자 ‘{character}’로 시작합니다. CSV 수식 삽입을 방지하기 위해 이 값이 거부되었습니다.",
   "organization.csv.groupMissing": "‘{name}’ 그룹이 없고 createGroups가 사용 중지되어 있습니다.",
   "organization.csv.groups": "그룹: {value}",
   "organization.csv.header": "CSV 헤더에 email 열이 있어야 합니다.",
@@ -55,7 +57,8 @@ export default {
   "organization.departmentCsv.add": "{row}행: 위임받은 범위 밖의 겸임 부서를 추가할 수 없습니다.",
   "organization.departmentCsv.admin": "{row}행: 부서 관리자는 조직 관리자를 수정할 수 없습니다.",
   "organization.departmentCsv.archived": "{row}행: 부서 코드 ‘{code}’은(는) 보관처리된 부서에 속합니다.",
-  "organization.departmentCsv.broader": "{row}행: ‘{member}’을(를) 현재 부서보다 내 관리 권한이 더 넓은 부서로 이동할 수 없습니다.",
+  "organization.departmentCsv.broader":
+    "{row}행: ‘{member}’을(를) 현재 부서보다 내 관리 권한이 더 넓은 부서로 이동할 수 없습니다.",
   "organization.departmentCsv.code": "{row}행: 잘못된 부서 코드 ‘{code}’입니다.",
   "organization.departmentCsv.cost": "{row}행: cost_center가 {limit}자를 초과합니다.",
   "organization.departmentCsv.create": "{row}행: ‘{path}’ 부서 만들기는 위임받은 관리 범위를 벗어납니다.",
@@ -66,10 +69,13 @@ export default {
   "organization.departmentCsv.duplicate": "{row}행: 같은 계층의 다른 부서에서 이미 ‘{name}’ 이름을 사용하고 있습니다.",
   "organization.departmentCsv.employee": "{row}행: employee_id가 {limit}자를 초과합니다.",
   "organization.departmentCsv.formula": "{row}행의 ‘{column}’ 열이 허용되지 않는 스프레드시트 수식 문자로 시작합니다.",
-  "organization.departmentCsv.header": "CSV 헤더에는 department_path(또는 org_unit_path / primary_department_path), email, user_id 중 하나 이상이 있어야 합니다.",
+  "organization.departmentCsv.header":
+    "CSV 헤더에는 department_path(또는 org_unit_path / primary_department_path), email, user_id 중 하나 이상이 있어야 합니다.",
   "organization.departmentCsv.inactive": "{row}행: ‘{member}’은(는) 게스트가 아닌 활성 구성원이어야 합니다.",
-  "organization.departmentCsv.invalid": "{row}행: Google 형식의 부서 경로 ‘{path}’이(가) 잘못되었습니다. /Sales/East 형식을 사용하세요.",
-  "organization.departmentCsv.manager": "{row}행: 게스트가 아닌 활성 구성원 중 상급자 ‘{manager}’을(를) 찾을 수 없습니다.",
+  "organization.departmentCsv.invalid":
+    "{row}행: Google 형식의 부서 경로 ‘{path}’이(가) 잘못되었습니다. /Sales/East 형식을 사용하세요.",
+  "organization.departmentCsv.manager":
+    "{row}행: 게스트가 아닌 활성 구성원 중 상급자 ‘{manager}’을(를) 찾을 수 없습니다.",
   "organization.departmentCsv.memberMove": "{row}행: 구성원 ‘{member}’ 이동은 위임받은 부서 범위를 벗어납니다.",
   "organization.departmentCsv.missing": "{row}행: 이 조직에서 구성원 ‘{member}’을(를) 찾을 수 없습니다.",
   "organization.departmentCsv.move": "{row}행: ‘{name}’ 부서 이동은 위임받은 관리 범위를 벗어납니다.",
@@ -80,7 +86,8 @@ export default {
   "organization.departmentCsv.refused": "유효성 검사 오류 {count}개로 CSV 가져오기가 거부되었습니다. {first}",
   "organization.departmentCsv.remove": "{row}행: 부서 관리자는 모든 부서에서 구성원을 삭제할 수 없습니다.",
   "organization.departmentCsv.removeSecondary": "{row}행: 위임받은 범위 밖의 겸임 부서를 삭제할 수 없습니다.",
-  "organization.departmentCsv.repeat": "{row}행: 구성원 ‘{member}’이(가) {previous}행과 중복됩니다. 나중 행을 우선합니다.",
+  "organization.departmentCsv.repeat":
+    "{row}행: 구성원 ‘{member}’이(가) {previous}행과 중복됩니다. 나중 행을 우선합니다.",
   "organization.departmentCsv.reportCycle": "{row}행: 이 상급자를 지정하면 ‘{member}’의 보고 체계에 순환이 발생합니다.",
   "organization.departmentCsv.rows": "CSV에 {rows}개 행이 있어 최대 {limit}개 행을 초과합니다.",
   "organization.departmentCsv.scim": "부서 트리는 SCIM 프로비저닝으로 관리됩니다.",
@@ -93,7 +100,8 @@ export default {
   "organization.departmentCsv.update": "{row}행: ‘{name}’ 부서 업데이트는 위임받은 관리 범위를 벗어납니다.",
   "organization.groupMail.body": "(내용 없음)",
   "organization.groupMail.subject": "(제목 없음)",
-  "organization.inviteMail.body": "{name} 님이 Open Workspace의 {organization}에 초대했습니다.\n\n참여하려면 아래 링크를 여세요. 이 링크는 {expiry}까지 한 번만 사용할 수 있습니다.\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} 님이 Open Workspace의 {organization}에 초대했습니다.\n\n참여하려면 아래 링크를 여세요. 이 링크는 {expiry}까지 한 번만 사용할 수 있습니다.\n{link}\n",
   "organization.inviteMail.subject": "{name} 님이 {organization}에 초대했습니다",
   "organization.parse.empty": "CSV에는 헤더 행과 하나 이상의 데이터 행이 있어야 합니다.",
   "organization.parse.quote": "따옴표로 묶지 않은 CSV 필드에 예상치 못한 따옴표가 있습니다.",
@@ -108,12 +116,17 @@ export default {
   "organization.roleCsv.rows": "CSV에 {rows}개 행이 있어 최대 {limit}개 행을 초과합니다.",
   "organization.roleCsv.scope": "잘못된 범위 ‘{scope}’입니다. department_only 또는 department_and_below를 사용하세요.",
   "organization.roleCsv.size": "CSV 내용이 최대 크기인 {limit}바이트를 초과합니다.",
-  "organization.sod.nested": "직무 분리 충돌: 이 사용자의 {parent} 내 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}.",
+  "organization.sod.nested":
+    "직무 분리 충돌: 이 사용자의 {parent} 내 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}.",
   "organization.sod.root": "조직 루트(/)",
-  "organization.sod.same": "직무 분리 충돌: 이 사용자는 {place}에서 ‘{first}’ 및 ‘{second}’ 역할을 동시에 맡을 수 없습니다{suffix}.",
-  "organization.sod.wide": "직무 분리 충돌: 이 사용자의 조직 전체 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}.",
-  "organization.refusal.lockedGroup": "이 그룹에는 관리자 역할이 있습니다. 해당 역할의 권한을 가진 관리자만 구성원을 변경할 수 있습니다.",
-  "organization.refusal.selfEditable": "사용자가 자신의 {attribute, select, title {직함을} other {위치를}} 편집할 수 있으므로 그룹 구성원을 정하는 데 사용할 수 없습니다. 먼저 본인 편집을 끄세요.",
+  "organization.sod.same":
+    "직무 분리 충돌: 이 사용자는 {place}에서 ‘{first}’ 및 ‘{second}’ 역할을 동시에 맡을 수 없습니다{suffix}.",
+  "organization.sod.wide":
+    "직무 분리 충돌: 이 사용자의 조직 전체 ‘{first}’ 역할 범위가 {place}의 ‘{second}’ 역할 범위와 겹칩니다{suffix}.",
+  "organization.refusal.lockedGroup":
+    "이 그룹에는 관리자 역할이 있습니다. 해당 역할의 권한을 가진 관리자만 구성원을 변경할 수 있습니다.",
+  "organization.refusal.selfEditable":
+    "사용자가 자신의 {attribute, select, title {직함을} other {위치를}} 편집할 수 있으므로 그룹 구성원을 정하는 데 사용할 수 없습니다. 먼저 본인 편집을 끄세요.",
   "organization.refusal.groupCreation": "조직에서는 관리자만 그룹을 만들 수 있습니다.",
   "organization.refusal.alreadyMember": "이 사용자는 이미 그룹에 있습니다. 구성원 목록에서 역할을 변경하세요.",
   "organization.refusal.departed": "이 사용자는 조직을 떠났습니다. 변경하기 전에 먼저 복귀시키세요.",

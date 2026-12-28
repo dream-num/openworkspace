@@ -9,7 +9,8 @@ export default {
   "workbench.desk.edit": "Edytuj układ",
   "workbench.desk.empty": "Nie ma tu jeszcze widżetów.",
   "workbench.desk.general": "Ogólne",
-  "workbench.desk.help": "Klawisze strzałek przesuwają ten widżet. W menu opcji możesz zmienić jego rozmiar lub go usunąć.",
+  "workbench.desk.help":
+    "Klawisze strzałek przesuwają ten widżet. W menu opcji możesz zmienić jego rozmiar lub go usunąć.",
   "workbench.desk.later": "Przesuń później",
   "workbench.desk.moved": "{widget}: przeniesiono na pozycję {position} z {count}",
   "workbench.desk.arrange": "Przeciągnij, aby przenieść. Użyj ⋯, aby zmienić rozmiar lub usunąć.",
@@ -53,11 +54,13 @@ export default {
   "workbench.rhythm.files": "Zmienione pliki",
   "workbench.rhythm.none": "Tu pojawi się Twoja zarejestrowana praca",
   "workbench.rhythm.tasks": "Ukończone zadania",
-  "workbench.rhythm.total": "{count, plural, one {# załatwiona sprawa} few {# załatwione sprawy} many {# załatwionych spraw} other {# załatwionej sprawy}} w {weeks, plural, one {# tydzień} few {# tygodnie} many {# tygodni} other {# tygodnia}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# załatwiona sprawa} few {# załatwione sprawy} many {# załatwionych spraw} other {# załatwionej sprawy}} w {weeks, plural, one {# tydzień} few {# tygodnie} many {# tygodni} other {# tygodnia}}",
   "workbench.rhythm.week": "Ten tydzień",
   "workbench.rhythm.ask": "Podsumuj, co udało mi się zrobić w tym tygodniu",
   "workbench.noDesk": "„Moja praca” nie jest dostępna na tym koncie.",
-  "workbench.widget.rhythm.description": "Dwanaście tygodni Twojej zarejestrowanej pracy na mapie cieplnej, jeden kwadrat na dzień.",
+  "workbench.widget.rhythm.description":
+    "Dwanaście tygodni Twojej zarejestrowanej pracy na mapie cieplnej, jeden kwadrat na dzień.",
   "workbench.widget.rhythm.label": "Rytm pracy",
   "workbench.app.workbench.name": "Obszar roboczy",
   "workbench.backdrop.alps": "Ośnieżony szczyt",
@@ -114,19 +117,24 @@ export default {
   "workbench.manage.transfer": "Przekazywanie agentów",
   "workbench.refresh": "Odśwież",
   "workbench.search": "Szukaj w tym obszarze roboczym",
-  "workbench.template.everyday.description": "Po trochu wszystkiego: to, co na Ciebie czeka, plan dnia, ludzie i pliki.",
+  "workbench.template.everyday.description":
+    "Po trochu wszystkiego: to, co na Ciebie czeka, plan dnia, ludzie i pliki.",
   "workbench.template.everyday.label": "Na co dzień",
   "workbench.template.lead.description": "Dla osób, na które inni czekają: najpierw decyzje, potem stan projektów.",
   "workbench.template.lead.label": "Dla liderów",
-  "workbench.template.maker.description": "Dla projektantów i inżynierów: najpierw czas bez spotkań, Twoja praca na dużo, reszta mała.",
+  "workbench.template.maker.description":
+    "Dla projektantów i inżynierów: najpierw czas bez spotkań, Twoja praca na dużo, reszta mała.",
   "workbench.template.maker.label": "Tworzenie",
-  "workbench.template.people.description": "Dla sprzedaży, wsparcia i kadr: duży czat i poczta, a obok następne spotkanie.",
+  "workbench.template.people.description":
+    "Dla sprzedaży, wsparcia i kadr: duży czat i poczta, a obok następne spotkanie.",
   "workbench.template.people.label": "Rozmowy",
   "workbench.template.project.description": "Do pracy nad produktami i projektami: stan projektów, co dalej i pliki.",
   "workbench.template.project.label": "Projekty",
-  "workbench.template.quiet.description": "Twoja lista, następne spotkanie i ostatnio otwarty plik. Reszta to kilka liczb.",
+  "workbench.template.quiet.description":
+    "Twoja lista, następne spotkanie i ostatnio otwarty plik. Reszta to kilka liczb.",
   "workbench.template.quiet.label": "Spokojny",
-  "workbench.template.week.description": "Na dni pełne spotkań: tydzień jako plan godzin i miejsce, jakie zostaje każdego dnia.",
+  "workbench.template.week.description":
+    "Na dni pełne spotkań: tydzień jako plan godzin i miejsce, jakie zostaje każdego dnia.",
   "workbench.template.week.label": "Pełny kalendarz",
   "workbench.untitled": "Bez tytułu",
 };

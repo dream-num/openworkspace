@@ -115,7 +115,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "表单封面",
   "forms.header.hint": "封面会显示在表单标题上方和表单缩略图中。",
-  "forms.header.external": "当前封面使用外部图片。选择「更多选项 → 通过网址添加」，预览并应用后，缩略图也会显示这张图片。",
+  "forms.header.external":
+    "当前封面使用外部图片。选择「更多选项 → 通过网址添加」，预览并应用后，缩略图也会显示这张图片。",
   "forms.header.crop": "表单会保存整张图片。拖动滑块调整显示区域，之后也可以重新调整。",
   "forms.header.respondent": "填写页封面",
   "forms.header.thumbnail": "缩略图",
@@ -294,7 +295,8 @@ export default {
   "forms.responses.recordLocked": "记录已锁定",
   "forms.responses.recordLockedDeleteHint": "已锁定的回复不可删除。",
   "forms.responses.sheetLinked": "已关联电子表格并同步 {count} 份回复。",
-  "forms.responses.smartTableOneWayHint": "新提交会自动写入关联的智能表格。在表格中修改数据不会更改这里的原始提交记录。",
+  "forms.responses.smartTableOneWayHint":
+    "新提交会自动写入关联的智能表格。在表格中修改数据不会更改这里的原始提交记录。",
   "forms.responses.statAvg": "平均：{value}",
   "forms.responses.statMax": "最高：{value}",
   "forms.responses.statMin": "最低：{value}",

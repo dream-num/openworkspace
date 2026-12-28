@@ -10,5 +10,9 @@ const app = serveCovers({
   pictures: { ...pictureLimitsFrom(process.env), heic: heicDecoderFrom(process.env) },
 });
 await app.listen({ host: process.env.HOST ?? "127.0.0.1", port: Number(process.env.PORT ?? 3020) });
-process.once("SIGTERM", () => { void app.close(); });
-process.once("SIGINT", () => { void app.close(); });
+process.once("SIGTERM", () => {
+  void app.close();
+});
+process.once("SIGINT", () => {
+  void app.close();
+});

@@ -1,4 +1,10 @@
-import type { ClusterRecord, EndpointRecord, LeaseRecord, NodeRecord, TokenRecord } from "@open-workspace/server-core/cluster/repository";
+import type {
+  ClusterRecord,
+  EndpointRecord,
+  LeaseRecord,
+  NodeRecord,
+  TokenRecord,
+} from "@open-workspace/server-core/cluster/repository";
 import type { Migration } from "./migration.ts";
 
 /*
@@ -54,7 +60,12 @@ const tables = (big: string) => `
   CREATE INDEX cluster_tokens_created ON cluster_tokens (created_at);
 `;
 
-export const clusterMigration: Migration = { id: 202, name: "the cluster, its roster of machines and its join tokens", sqlite: tables("INTEGER"), postgres: tables("BIGINT") };
+export const clusterMigration: Migration = {
+  id: 202,
+  name: "the cluster, its roster of machines and its join tokens",
+  sqlite: tables("INTEGER"),
+  postgres: tables("BIGINT"),
+};
 export const clusterTables = ["cluster", "cluster_nodes", "cluster_tokens"] as const;
 
 /*
@@ -74,7 +85,12 @@ const endpoints = (big: string) => `
   );
   CREATE INDEX cluster_endpoints_heartbeat ON cluster_endpoints (heartbeat_at);
 `;
-export const clusterEndpointsMigration: Migration = { id: 214, name: "where each process of a machine of the cluster answers people's requests", sqlite: endpoints("INTEGER"), postgres: endpoints("BIGINT") };
+export const clusterEndpointsMigration: Migration = {
+  id: 214,
+  name: "where each process of a machine of the cluster answers people's requests",
+  sqlite: endpoints("INTEGER"),
+  postgres: endpoints("BIGINT"),
+};
 
 /*
  * The cluster's leases (N7): the upgrade's turn first, held by one machine at a time until it lapses, in the database's
@@ -88,10 +104,25 @@ const leases = (big: string) => `
     expires_at ${big} NOT NULL
   );
 `;
-export const clusterLeasesMigration: Migration = { id: 228, name: "the cluster's leases, such as the upgrade's turn", sqlite: leases("INTEGER"), postgres: leases("BIGINT") };
+export const clusterLeasesMigration: Migration = {
+  id: 228,
+  name: "the cluster's leases, such as the upgrade's turn",
+  sqlite: leases("INTEGER"),
+  postgres: leases("BIGINT"),
+};
 
-export interface LeaseRow { name: string; holder: string; taken_at: number; expires_at: number }
-export const leaseRow = (row: LeaseRow): LeaseRecord => ({ name: row.name, holder: row.holder, takenAt: Number(row.taken_at), expiresAt: Number(row.expires_at) });
+export interface LeaseRow {
+  name: string;
+  holder: string;
+  taken_at: number;
+  expires_at: number;
+}
+export const leaseRow = (row: LeaseRow): LeaseRecord => ({
+  name: row.name,
+  holder: row.holder,
+  takenAt: Number(row.taken_at),
+  expiresAt: Number(row.expires_at),
+});
 /**
  * Takes a lease in one statement, the same in both databases with their own placeholders and clock (`now`, the
  * database's time in milliseconds as the statement runs): written when no one holds it, its holder holds it again, or
@@ -107,50 +138,150 @@ export const takeLeaseStatement = (mark: (index: number) => string, now: string)
 export const sqliteNow = "CAST((julianday('now') - 2440587.5) * 86400000 AS INTEGER)";
 export const postgresNow = "(extract(epoch FROM clock_timestamp()) * 1000)::bigint";
 
-export interface EndpointRow { node_id: string; process: string; role: string; address: string; state: string; heartbeat_at: number }
+export interface EndpointRow {
+  node_id: string;
+  process: string;
+  role: string;
+  address: string;
+  state: string;
+  heartbeat_at: number;
+}
 export const endpointRow = (row: EndpointRow): EndpointRecord => ({
-  node: row.node_id, process: row.process, role: row.role as EndpointRecord["role"], address: row.address, state: row.state as EndpointRecord["state"], heartbeatAt: Number(row.heartbeat_at),
+  node: row.node_id,
+  process: row.process,
+  role: row.role as EndpointRecord["role"],
+  address: row.address,
+  state: row.state as EndpointRecord["state"],
+  heartbeatAt: Number(row.heartbeat_at),
 });
 
 export interface ClusterRow {
-  id: string; version: string; features: string; authority_certificate: string; authority_key: string; fingerprint: string; created_at: number; updated_at: number;
+  id: string;
+  version: string;
+  features: string;
+  authority_certificate: string;
+  authority_key: string;
+  fingerprint: string;
+  created_at: number;
+  updated_at: number;
 }
-export const clusterColumns = "id, version, features, authority_certificate, authority_key, fingerprint, created_at, updated_at";
+export const clusterColumns =
+  "id, version, features, authority_certificate, authority_key, fingerprint, created_at, updated_at";
 export const clusterValues = (record: ClusterRecord) => [
-  record.id, record.version, JSON.stringify(record.features), record.authority.certificate, record.authority.sealedKey, record.fingerprint, record.createdAt, record.updatedAt,
+  record.id,
+  record.version,
+  JSON.stringify(record.features),
+  record.authority.certificate,
+  record.authority.sealedKey,
+  record.fingerprint,
+  record.createdAt,
+  record.updatedAt,
 ];
 export const clusterRow = (row: ClusterRow): ClusterRecord => ({
-  id: row.id, version: row.version, features: JSON.parse(row.features), authority: { certificate: row.authority_certificate, sealedKey: row.authority_key },
-  fingerprint: row.fingerprint, createdAt: Number(row.created_at), updatedAt: Number(row.updated_at),
+  id: row.id,
+  version: row.version,
+  features: JSON.parse(row.features),
+  authority: { certificate: row.authority_certificate, sealedKey: row.authority_key },
+  fingerprint: row.fingerprint,
+  createdAt: Number(row.created_at),
+  updatedAt: Number(row.updated_at),
 });
 
 export interface NodeRow {
-  id: string; name: string; roles: string; address: string; version: string; features: string; state: string; load: string; serial: string; certificate: string;
-  expires_at: number; joined_at: number; heartbeat_at: number | null; changed_at: number; token_id: string | null;
+  id: string;
+  name: string;
+  roles: string;
+  address: string;
+  version: string;
+  features: string;
+  state: string;
+  load: string;
+  serial: string;
+  certificate: string;
+  expires_at: number;
+  joined_at: number;
+  heartbeat_at: number | null;
+  changed_at: number;
+  token_id: string | null;
 }
-export const nodeColumns = "id, name, roles, address, version, features, state, load, serial, certificate, expires_at, joined_at, heartbeat_at, changed_at, token_id";
+export const nodeColumns =
+  "id, name, roles, address, version, features, state, load, serial, certificate, expires_at, joined_at, heartbeat_at, changed_at, token_id";
 export const nodeValues = (node: NodeRecord) => [
-  node.id, node.name, JSON.stringify(node.roles), node.address, node.version, JSON.stringify(node.features), node.state, JSON.stringify(node.load), node.serial,
-  node.certificate, node.expiresAt, node.joinedAt, node.heartbeatAt ?? null, node.changedAt, node.token ?? null,
+  node.id,
+  node.name,
+  JSON.stringify(node.roles),
+  node.address,
+  node.version,
+  JSON.stringify(node.features),
+  node.state,
+  JSON.stringify(node.load),
+  node.serial,
+  node.certificate,
+  node.expiresAt,
+  node.joinedAt,
+  node.heartbeatAt ?? null,
+  node.changedAt,
+  node.token ?? null,
 ];
 export const nodeRow = (row: NodeRow): NodeRecord => ({
-  id: row.id, name: row.name, roles: JSON.parse(row.roles), address: row.address, version: row.version, features: JSON.parse(row.features),
-  state: row.state as NodeRecord["state"], load: JSON.parse(row.load), serial: row.serial, certificate: row.certificate, expiresAt: Number(row.expires_at),
-  joinedAt: Number(row.joined_at), ...(row.heartbeat_at !== null ? { heartbeatAt: Number(row.heartbeat_at) } : {}), changedAt: Number(row.changed_at),
+  id: row.id,
+  name: row.name,
+  roles: JSON.parse(row.roles),
+  address: row.address,
+  version: row.version,
+  features: JSON.parse(row.features),
+  state: row.state as NodeRecord["state"],
+  load: JSON.parse(row.load),
+  serial: row.serial,
+  certificate: row.certificate,
+  expiresAt: Number(row.expires_at),
+  joinedAt: Number(row.joined_at),
+  ...(row.heartbeat_at !== null ? { heartbeatAt: Number(row.heartbeat_at) } : {}),
+  changedAt: Number(row.changed_at),
   ...(row.token_id !== null ? { token: row.token_id } : {}),
 });
 
 export interface TokenRow {
-  id: string; lookup: string; secret: string; roles: string; workspace_id: string; created_by: string; created_at: number; expires_at: number;
-  uses_left: number; uses: number; revoked_at: number | null; note: string | null;
+  id: string;
+  lookup: string;
+  secret: string;
+  roles: string;
+  workspace_id: string;
+  created_by: string;
+  created_at: number;
+  expires_at: number;
+  uses_left: number;
+  uses: number;
+  revoked_at: number | null;
+  note: string | null;
 }
-export const tokenColumns = "id, lookup, secret, roles, workspace_id, created_by, created_at, expires_at, uses_left, uses, revoked_at, note";
+export const tokenColumns =
+  "id, lookup, secret, roles, workspace_id, created_by, created_at, expires_at, uses_left, uses, revoked_at, note";
 export const tokenValues = (token: TokenRecord) => [
-  token.id, token.lookup, token.sealedSecret, JSON.stringify(token.roles), token.workspace, JSON.stringify(token.createdBy), token.createdAt, token.expiresAt,
-  token.usesLeft, token.uses, token.revokedAt ?? null, token.note ?? null,
+  token.id,
+  token.lookup,
+  token.sealedSecret,
+  JSON.stringify(token.roles),
+  token.workspace,
+  JSON.stringify(token.createdBy),
+  token.createdAt,
+  token.expiresAt,
+  token.usesLeft,
+  token.uses,
+  token.revokedAt ?? null,
+  token.note ?? null,
 ];
 export const tokenRow = (row: TokenRow): TokenRecord => ({
-  id: row.id, lookup: row.lookup, sealedSecret: row.secret, roles: JSON.parse(row.roles), workspace: row.workspace_id, createdBy: JSON.parse(row.created_by),
-  createdAt: Number(row.created_at), expiresAt: Number(row.expires_at), usesLeft: Number(row.uses_left), uses: Number(row.uses),
-  ...(row.revoked_at !== null ? { revokedAt: Number(row.revoked_at) } : {}), ...(row.note !== null ? { note: row.note } : {}),
+  id: row.id,
+  lookup: row.lookup,
+  sealedSecret: row.secret,
+  roles: JSON.parse(row.roles),
+  workspace: row.workspace_id,
+  createdBy: JSON.parse(row.created_by),
+  createdAt: Number(row.created_at),
+  expiresAt: Number(row.expires_at),
+  usesLeft: Number(row.uses_left),
+  uses: Number(row.uses),
+  ...(row.revoked_at !== null ? { revokedAt: Number(row.revoked_at) } : {}),
+  ...(row.note !== null ? { note: row.note } : {}),
 });

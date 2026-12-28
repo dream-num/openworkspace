@@ -1,4 +1,11 @@
-import type { ActShown, RequestApprovalVote, RequestKind, RequestPlan, RequestResource, RequestState } from "@open-workspace/core/request";
+import type {
+  ActShown,
+  RequestApprovalVote,
+  RequestKind,
+  RequestPlan,
+  RequestResource,
+  RequestState,
+} from "@open-workspace/core/request";
 
 /*
  * Where requests are kept (AP3; decision 0069, item 5): in the workspace database, both kinds, beside the tasks that
@@ -82,7 +89,10 @@ export interface RequestRepository {
   /** Newest first. */
   list(filter: RequestFilter): Promise<RequestRecord[]>;
   /** Ends a waiting request. Answers it as it is after, or `undefined` when it no longer waited. */
-  end(id: string, end: { state: Exclude<RequestState, "waiting">; at: number; by?: RequestRecord["decidedBy"]; reason?: string }): Promise<RequestRecord | undefined>;
+  end(
+    id: string,
+    end: { state: Exclude<RequestState, "waiting">; at: number; by?: RequestRecord["decidedBy"]; reason?: string },
+  ): Promise<RequestRecord | undefined>;
   /**
    * Atomically appends an approval vote to a waiting request only when `vote.id` has not already approved it.
    * Returns the updated record, or `undefined` when the request is no longer waiting or `vote.id` already voted.

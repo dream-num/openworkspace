@@ -1,10 +1,13 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { registerMessages } from "@open-workspace/client-core/i18n";
 import { KeyRound } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 
-registerMessages("identity", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "identity",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Where a request is decided (AGP-030, AGP-033): the page a notification, a refusal's link and a link in an outside
@@ -13,6 +16,12 @@ registerMessages("identity", { "en-US": () => import("./messages"), "zh-CN": () 
  * request is shown where its work is, and opened from there.
  */
 export const requestsPage: AppManifest = {
-  id: "requests", name: "Requests", service: "identity", messages: "identity",
-  color: "#1a73e8", icon: KeyRound, account: () => false, Page: lazy(() => import("./RequestsPage")),
+  id: "requests",
+  name: "Requests",
+  service: "identity",
+  messages: "identity",
+  color: "#1a73e8",
+  icon: KeyRound,
+  account: () => false,
+  Page: lazy(() => import("./RequestsPage")),
 };

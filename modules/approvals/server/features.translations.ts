@@ -33,42 +33,48 @@ export default {
   "fr-FR": {
     "approvals.drafts": {
       name: "Brouillons de circuits d’approbation",
-      description: "Envoie l’objectif, le nom du modèle, les champs et les règles de validation pour proposer des modifications sans les publier.",
+      description:
+        "Envoie l’objectif, le nom du modèle, les champs et les règles de validation pour proposer des modifications sans les publier.",
       off: "Votre organisation n’a pas activé les brouillons de circuits d’approbation. Demandez à un administrateur de les activer dans Modèles et règles d’IA.",
     },
   },
   "de-DE": {
     "approvals.drafts": {
       name: "Genehmigungsabläufe entwerfen",
-      description: "Sendet Ziel, Vorlagenname, Felder und Prüfregeln, um Änderungen zu entwerfen. Veröffentlicht sie nicht.",
+      description:
+        "Sendet Ziel, Vorlagenname, Felder und Prüfregeln, um Änderungen zu entwerfen. Veröffentlicht sie nicht.",
       off: "Ihre Organisation hat Entwürfe für Genehmigungsabläufe nicht aktiviert. Bitten Sie die Administration, sie unter „KI-Modelle und Richtlinien“ zu aktivieren.",
     },
   },
   "es-ES": {
     "approvals.drafts": {
       name: "Borradores de flujos de aprobación",
-      description: "Envía el objetivo, el nombre de la plantilla, los campos y las reglas de revisión para proponer cambios sin publicarlos.",
+      description:
+        "Envía el objetivo, el nombre de la plantilla, los campos y las reglas de revisión para proponer cambios sin publicarlos.",
       off: "Tu organización no ha activado los borradores de flujos de aprobación. Pide al administrador que los active en Modelos y políticas de IA.",
     },
   },
   "ca-ES": {
     "approvals.drafts": {
       name: "Esborranys de fluxos d’aprovació",
-      description: "Envia l’objectiu, el nom de la plantilla, els camps i les regles de revisió per proposar canvis sense publicar-los.",
+      description:
+        "Envia l’objectiu, el nom de la plantilla, els camps i les regles de revisió per proposar canvis sense publicar-los.",
       off: "L’organització no ha activat els esborranys de fluxos d’aprovació. Demana a l’administrador que els activi a Models i polítiques d’IA.",
     },
   },
   "it-IT": {
     "approvals.drafts": {
       name: "Bozze dei flussi di approvazione",
-      description: "Invia obiettivo, nome del modello, campi e regole di revisione per preparare modifiche senza pubblicarle.",
+      description:
+        "Invia obiettivo, nome del modello, campi e regole di revisione per preparare modifiche senza pubblicarle.",
       off: "La tua organizzazione non ha attivato le bozze dei flussi di approvazione. Chiedi a un amministratore di attivarle in Modelli e criteri IA.",
     },
   },
   "pt-BR": {
     "approvals.drafts": {
       name: "Rascunhos de fluxos de aprovação",
-      description: "Envia o objetivo, o nome do modelo, os campos e as regras de revisão para sugerir mudanças sem publicá-las.",
+      description:
+        "Envia o objetivo, o nome do modelo, os campos e as regras de revisão para sugerir mudanças sem publicá-las.",
       off: "Sua organização não ativou os rascunhos de fluxos de aprovação. Peça ao administrador para ativá-los em Modelos e políticas de IA.",
     },
   },
@@ -82,7 +88,8 @@ export default {
   "pl-PL": {
     "approvals.drafts": {
       name: "Szkice procesów zatwierdzania",
-      description: "Wysyła cel, nazwę szablonu, pola i reguły weryfikacji, aby przygotować zmiany bez ich publikowania.",
+      description:
+        "Wysyła cel, nazwę szablonu, pola i reguły weryfikacji, aby przygotować zmiany bez ich publikowania.",
       off: "Organizacja nie włączyła szkiców procesów zatwierdzania. Poproś administratora o włączenie ich w sekcji Modele i zasady AI.",
     },
   },
@@ -96,7 +103,8 @@ export default {
   "id-ID": {
     "approvals.drafts": {
       name: "Draf alur kerja persetujuan",
-      description: "Mengirim tujuan, nama templat, bidang, dan aturan peninjau untuk menyusun draf perubahan tanpa menerbitkannya.",
+      description:
+        "Mengirim tujuan, nama templat, bidang, dan aturan peninjau untuk menyusun draf perubahan tanpa menerbitkannya.",
       off: "Organisasi Anda belum mengaktifkan draf alur persetujuan. Minta administrator mengaktifkannya di Model dan kebijakan AI.",
     },
   },

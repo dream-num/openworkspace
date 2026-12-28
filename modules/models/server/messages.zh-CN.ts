@@ -12,14 +12,18 @@ export default {
   "models.feature.off": "你的组织尚未开启“{name}”。管理员可以前往“管理控制台 › 应用 › AI 模型与策略 › 功能”开启。",
   "models.feature.withheld": "当前部署未提供“{name}”。部署管理员可从 {setting} 中移除 {id} 以提供此功能。",
   "models.feature.allOff": "“{name}”的所有用途均已停用。",
-  "models.feature.noModel": "尚未为“{name}”选择可用模型。管理员可以前往“管理控制台 › 应用 › AI 模型与策略 › 功能”选择模型。",
+  "models.feature.noModel":
+    "尚未为“{name}”选择可用模型。管理员可以前往“管理控制台 › 应用 › AI 模型与策略 › 功能”选择模型。",
   "models.feature.queues": "此服务器未运行模型调用所需的任务队列（WORKSPACE_WORKER 已关闭）。",
   "models.learning.erasure.notify.title": "学习数据删除请求涉及已导出的数据集版本",
-  "models.learning.erasure.notify.body": "一位贡献者请求删除其学习数据，涉及 {count} 个已导出发布版本（{releases}）。后续构建将自动排除该用户；已训练的外部模型需重新训练。",
+  "models.learning.erasure.notify.body":
+    "一位贡献者请求删除其学习数据，涉及 {count} 个已导出发布版本（{releases}）。后续构建将自动排除该用户；已训练的外部模型需重新训练。",
   "models.release.guardrail.breach.title": "P0：AI 发布版本 {release} 已自动回滚",
-  "models.release.guardrail.breach.body": "触发流程或注意力护栏阈值，部门灰度发布已一步回滚。请在 AI 发布记录中查看详情。",
+  "models.release.guardrail.breach.body":
+    "触发流程或注意力护栏阈值，部门灰度发布已一步回滚。请在 AI 发布记录中查看详情。",
   "models.learning.proposal.flow.title": "你每逢{weekday}都会整理 {label}，是否生成自动化流程？",
-  "models.learning.proposal.flow.body": "已连续 {count} 个{weekday}检测到 {label} 的重复操作，可在“我的学习数据”中接受并生成流程草稿。",
+  "models.learning.proposal.flow.body":
+    "已连续 {count} 个{weekday}检测到 {label} 的重复操作，可在“我的学习数据”中接受并生成流程草稿。",
   "models.provider.degraded.title": "AI 模型暂不可用 — 已降级为仅规则模式",
   "models.provider.degraded.body": "用途 {use} 的模型服务商暂不可用，工作区已平稳降级为仅规则例程。",
   "models.learning.proposal.flow.sunday": "星期日",
@@ -36,7 +40,9 @@ export default {
   "models.learning.erasure.open": "打开学习数据",
   "models.release.open": "打开 AI 发布版本",
   "models.provider.open": "打开 AI 连接",
-  "models.release.guardrail.breach.share": "{measure, select, firstPassYield {一次通过率} overdueShare {逾期占比} discardRate {丢弃率} cardConfirmRate {卡片直接确认率} escalationRate {P0 升级率} detailOpenRate {详情打开率} badFeedbackRate {“差评”反馈率} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
-  "models.release.guardrail.breach.number": "{measure, select, cycleTime {流程周期（分钟）} costPerCase {单案成本（美元）} satisfaction {满意度评分} throughput {人均每周处理量} p0Alerts {人均每日 P0 打扰数} timeToDecision {决策耗时（分钟）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
+  "models.release.guardrail.breach.share":
+    "{measure, select, firstPassYield {一次通过率} overdueShare {逾期占比} discardRate {丢弃率} cardConfirmRate {卡片直接确认率} escalationRate {P0 升级率} detailOpenRate {详情打开率} badFeedbackRate {“差评”反馈率} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number, ::percent .#}（限值 {limit, number, ::percent .#}）",
+  "models.release.guardrail.breach.number":
+    "{measure, select, cycleTime {流程周期（分钟）} costPerCase {单案成本（美元）} satisfaction {满意度评分} throughput {人均每周处理量} p0Alerts {人均每日 P0 打扰数} timeToDecision {决策耗时（分钟）} other {{measure}}}{scope, select, process { · {process}} other {}}：{value, number}（限值 {limit, number}）",
   "models.refusal.replayBudget": "此次回放约需 {cost}，本月的回放预算还剩 {left}。管理员可以提高预算。",
 };

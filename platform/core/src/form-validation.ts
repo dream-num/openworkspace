@@ -1,5 +1,5 @@
-import { interfaceLanguageTag } from "./localization.ts";
 import { chinese } from "./form-validation.zh-CN.ts";
+import { interfaceLanguageTag } from "./localization.ts";
 import arSA from "./validation-locales/ar-SA.ts";
 import caES from "./validation-locales/ca-ES.ts";
 import deDE from "./validation-locales/de-DE.ts";
@@ -28,8 +28,10 @@ const english = {
   url: (field: string) => `"${field}" must be a valid http(s) URL.`,
   pattern: (field: string) => `"${field}" does not match the required pattern.`,
   single: (field: string) => `"${field}" must be a single selected option.`,
-  invalidChoice: (field: string, text: string, allowed: string) => `"${field}" has invalid option "${text}". Allowed: ${allowed}.`,
-  other: (field: string, maxLength: number) => `"${field}" custom "Other" answer must be at most ${maxLength} characters.`,
+  invalidChoice: (field: string, text: string, allowed: string) =>
+    `"${field}" has invalid option "${text}". Allowed: ${allowed}.`,
+  other: (field: string, maxLength: number) =>
+    `"${field}" custom "Other" answer must be at most ${maxLength} characters.`,
   multiple: (field: string) => `"${field}" must be a list of selected options.`,
   invalidOption: (field: string, text: string) => `"${field}" has invalid option "${text}".`,
   minSelected: (field: string, minSelected: number) => `"${field}" requires at least ${minSelected} selections.`,
@@ -52,7 +54,8 @@ const english = {
   singleGrid: (field: string) => `"${field}" must map each row to one column choice.`,
   unknownRow: (field: string, rowKey: string) => `"${field}" has unknown grid row "${rowKey}".`,
   oneColumn: (field: string, row: string) => `"${field}" row "${row}" expects one column value.`,
-  unknownColumn: (field: string, row: string, column: string) => `"${field}" row "${row}" has unknown column "${column}".`,
+  unknownColumn: (field: string, row: string, column: string) =>
+    `"${field}" row "${row}" has unknown column "${column}".`,
   rowRequired: (field: string) => `"${field}" requires one answer per row.`,
   multiGrid: (field: string) => `"${field}" must map each row to selected columns.`,
   selectionRequired: (field: string) => `"${field}" requires at least one selection per row.`,
@@ -74,8 +77,10 @@ const english = {
   totalMin: (field: string, min: number) => `"${field}" total must be at least ${min}.`,
   totalMax: (field: string, max: number) => `"${field}" total must be at most ${max}.`,
   unknown: (key: string) => `Unknown or disallowed field "${key}" cannot be submitted.`,
-  skipped: (field: string) => `Answer for "${field}" belongs to a skipped section and cannot be submitted on this branch path.`,
-  skippedField: (field: string) => `Field "${field}" belongs to a skipped section and cannot be submitted on this branch path.`,
+  skipped: (field: string) =>
+    `Answer for "${field}" belongs to a skipped section and cannot be submitted on this branch path.`,
+  skippedField: (field: string) =>
+    `Field "${field}" belongs to a skipped section and cannot be submitted on this branch path.`,
   requiredField: (field: string) => `Field "${field}" is required.`,
   negativeField: (field: string) => `Field "${field}" must not be negative.`,
   cycle: "Form section branching contains a cycle.",

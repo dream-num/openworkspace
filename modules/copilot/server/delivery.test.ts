@@ -1,10 +1,18 @@
-import test from "node:test";
 import assert from "node:assert/strict";
-import { delivery, type RunStep } from "@open-workspace/copilot-contracts";
+import test from "node:test";
+import { delivery } from "@open-workspace/copilot-contracts";
+import type { RunStep } from "@open-workspace/copilot-contracts";
 
 const step = (change: Partial<RunStep> = {}): RunStep => ({
-  call: "first", capability: "office.document.create", effect: "write", target: false,
-  title: "Create", at: 1, outcome: "done", outputFile: "sheet", ...change,
+  call: "first",
+  capability: "office.document.create",
+  effect: "write",
+  target: false,
+  title: "Create",
+  at: 1,
+  outcome: "done",
+  outputFile: "sheet",
+  ...change,
 });
 const file = { id: "sheet", name: "Summary", kind: "sheet", parentId: "folder" };
 const doc = { name: "Summary", kind: "doc", parentId: "folder" };
@@ -28,8 +36,12 @@ test("failed writes, including lost acknowledgements, remain visible after a dif
   const result = delivery("done", [failed, step({ call: "second" })], [file], [file]);
   assert.equal(result.taskOutcome, "partial");
   assert.deepEqual(result.recovery, {
-    code: "unavailable", task: "original", nextAction: "check_original_task", safeToReplay: false,
-    writeState: "unknown", call: "first",
+    code: "unavailable",
+    task: "original",
+    nextAction: "check_original_task",
+    safeToReplay: false,
+    writeState: "unknown",
+    call: "first",
   });
   assert.equal(delivery("done", [failed]).taskOutcome, "failed");
   assert.equal(delivery("failed", [step()]).taskOutcome, "partial");
@@ -41,7 +53,10 @@ test("an empty board fails a populated checklist, an unreadable one remains unve
   assert.equal(delivery("done", steps, [board], [board]).taskOutcome, "unverified");
   assert.equal(delivery("done", steps, [board], [{ ...board, itemCount: 0 }]).taskOutcome, "partial");
   assert.equal(delivery("done", steps, [{ ...board, minimumItems: 0 }], [board]).taskOutcome, "success");
-  assert.equal(delivery("done", steps, [{ ...board, minimumItems: 4 }], [{ ...board, itemCount: 3 }]).taskOutcome, "partial");
+  assert.equal(
+    delivery("done", steps, [{ ...board, minimumItems: 4 }], [{ ...board, itemCount: 3 }]).taskOutcome,
+    "partial",
+  );
 });
 
 test("a correction must identify the failed call, and cannot clear an unknown write", () => {
@@ -52,7 +67,10 @@ test("a correction must identify the failed call, and cannot clear an unknown wr
   const fixed = step({ corrects: "retry" });
   assert.equal(delivery("done", [failure, retry, fixed], [file], [file]).taskOutcome, "recovered");
   assert.equal(delivery("done", [failure, retry, step()], [file], [file]).taskOutcome, "partial");
-  assert.equal(delivery("done", [failure, retry, { ...fixed, capability: "office.slide.compile" }], [file], [file]).taskOutcome, "partial");
+  assert.equal(
+    delivery("done", [failure, retry, { ...fixed, capability: "office.slide.compile" }], [file], [file]).taskOutcome,
+    "partial",
+  );
   const unknown = step({ ...failure, issue: { code: "unavailable" } });
   assert.equal(delivery("done", [unknown, retry, fixed], [file], [file]).taskOutcome, "partial");
   assert.equal(delivery("done", [unknown, step({ corrects: "bad" })], [file], [file]).taskOutcome, "partial");
@@ -63,7 +81,10 @@ test("approval, rejection, throttling, version conflicts and cancellation are no
     assert.deepEqual(delivery(state, [step()], [file], [file]), { taskOutcome: state });
   }
   for (const [code, nextAction] of [
-    ["forbidden", "review_access"], ["conflict", "reload"], ["rate_limited", "wait"], ["invalid_input", "correct_input"],
+    ["forbidden", "review_access"],
+    ["conflict", "reload"],
+    ["rate_limited", "wait"],
+    ["invalid_input", "correct_input"],
   ] as const) {
     const result = delivery("done", [step({ outcome: "failed", issue: { code }, outputFile: undefined })]);
     assert.equal(result.recovery?.nextAction, nextAction);

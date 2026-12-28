@@ -3,22 +3,32 @@ import type { CapabilityDefinition } from "@open-workspace/core/capability";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { driveLabelEvents } from "@open-workspace/core/document-management";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { contentRevision, FILE_RESOURCE_TYPE as FILE, isContainer, isTrashed, planCreate } from "@open-workspace/core/files";
+import {
+  contentRevision,
+  FILE_RESOURCE_TYPE as FILE,
+  isContainer,
+  isTrashed,
+  planCreate,
+} from "@open-workspace/core/files";
 import { administers } from "@open-workspace/core/organization";
 import {
-  drivePublishOperations, normalizeTeamDriveGovernance, teamDriveGovernanceEvents,
-  type DrivePublishStatus, type DrivePublishSubmission,
+  drivePublishOperations,
+  normalizeTeamDriveGovernance,
+  teamDriveGovernanceEvents,
 } from "@open-workspace/core/team-drives";
+import type { DrivePublishStatus, DrivePublishSubmission } from "@open-workspace/core/team-drives";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { callerOf } from "@open-workspace/server-core/documents";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { Requests } from "@open-workspace/server-core/requests";
 import type { RequestRecord } from "@open-workspace/server-core/requests/repository";
 import type { BlobStorage } from "@open-workspace/server-core/storage";
-import { driveIdOf, type FilesAccess } from "./access.ts";
+import { driveIdOf } from "./access.ts";
+import type { FilesAccess } from "./access.ts";
 import { blobOf, newBlobKey } from "./blobs.ts";
-import { stageParts, type StagedParts } from "./parts.ts";
 import type { Announce } from "./documents.ts";
+import { stageParts } from "./parts.ts";
+import type { StagedParts } from "./parts.ts";
 import type { FilesRepository, StoredContent } from "./repository.ts";
 import { DRIVE_GOVERNANCE, resolveDriveApproverPool } from "./requests.ts";
 
@@ -66,7 +76,10 @@ interface PublishListInput {
 
 const PUBLISH_LOCK_NOTE = "Published to organization shared drive";
 
-function formatSubmission(submission: DrivePublishSubmission, approvedCount = submission.approvedCount): DrivePublishSubmission {
+function formatSubmission(
+  submission: DrivePublishSubmission,
+  approvedCount = submission.approvedCount,
+): DrivePublishSubmission {
   return {
     id: submission.id,
     workspace: submission.workspace,
@@ -122,8 +135,9 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
     if (submission.submitterId === context.actor.id) return true;
     if (driveAccessCache?.has(submission.targetDriveId)) return driveAccessCache.get(submission.targetDriveId)!;
 
-    const drive = (await repository.teamDrives(context.workspace, context.actor.id))
-      .find((entry) => entry.id === submission.targetDriveId);
+    const drive = (await repository.teamDrives(context.workspace, context.actor.id)).find(
+      (entry) => entry.id === submission.targetDriveId,
+    );
     let allowed = Boolean(drive && !drive.removed && drive.role === "manager");
     if (!allowed && drive) {
       const approvers = await resolveDriveApproverPool(
@@ -162,10 +176,15 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
       const submission = await findSubmissionForRequest(request);
       if (!submission) throw new WorkspaceError("not_found", "The publish submission is no longer available.");
       if (submission.status !== "waiting") {
-        if ((decision === "approve" && submission.status === "approved") || (decision === "decline" && submission.status === "declined")) {
+        if (
+          (decision === "approve" && submission.status === "approved") ||
+          (decision === "decline" && submission.status === "declined")
+        ) {
           return;
         }
-        throw new WorkspaceError("conflict", `This publish submission is already ${submission.status}.`, { retryable: false });
+        throw new WorkspaceError("conflict", `This publish submission is already ${submission.status}.`, {
+          retryable: false,
+        });
       }
 
       const workspace = request.workspace;
@@ -178,13 +197,18 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
           decidedAt: at,
           updatedAt: at,
         });
-        await announce(deciderCaller, teamDriveGovernanceEvents.publishDeclined.type, {
-          id: submission.id,
-          requestId: request.id,
-          sourceFileId: submission.sourceFileId,
-          targetDriveId: submission.targetDriveId,
-          status: "declined",
-        }, submission.id);
+        await announce(
+          deciderCaller,
+          teamDriveGovernanceEvents.publishDeclined.type,
+          {
+            id: submission.id,
+            requestId: request.id,
+            sourceFileId: submission.sourceFileId,
+            targetDriveId: submission.targetDriveId,
+            status: "declined",
+          },
+          submission.id,
+        );
         return;
       }
 
@@ -195,11 +219,15 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
         throw new WorkspaceError("precondition_failed", "The source file is no longer available for publishing.");
       }
       if (contentRevision(preSource) !== submission.sourceRevision) {
-        throw new WorkspaceError("conflict", "The source file changed after this publish submission was created. Submit a new publish request for the updated revision.");
+        throw new WorkspaceError(
+          "conflict",
+          "The source file changed after this publish submission was created. Submit a new publish request for the updated revision.",
+        );
       }
 
-      const targetDrive = (await repository.teamDrives(workspace, decider.actor.id))
-        .find((entry) => entry.id === submission.targetDriveId);
+      const targetDrive = (await repository.teamDrives(workspace, decider.actor.id)).find(
+        (entry) => entry.id === submission.targetDriveId,
+      );
       if (!targetDrive || targetDrive.trashedAt !== undefined) {
         throw new WorkspaceError("precondition_failed", "The target shared drive is no longer available.");
       }
@@ -209,8 +237,16 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
       const parentId = submission.targetFolderId ?? submission.targetDriveId;
       if (submission.targetFolderId) {
         const folder = preCatalog.find((entry) => entry.id === submission.targetFolderId);
-        if (!folder || folder.kind !== "folder" || isTrashed(preCatalog, folder) || driveIdOf(preCatalog, folder.id) !== submission.targetDriveId) {
-          throw new WorkspaceError("precondition_failed", "The target folder in the shared drive is no longer available.");
+        if (
+          !folder ||
+          folder.kind !== "folder" ||
+          isTrashed(preCatalog, folder) ||
+          driveIdOf(preCatalog, folder.id) !== submission.targetDriveId
+        ) {
+          throw new WorkspaceError(
+            "precondition_failed",
+            "The target folder in the shared drive is no longer available.",
+          );
         }
       }
 
@@ -220,27 +256,41 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
       let copiedBlobKey: string | undefined;
 
       if (stored?.kind === "bytes") {
-        if (!blobs) throw new WorkspaceError("not_configured", "Blob storage is not available to publish uploaded bytes.");
+        if (!blobs)
+          throw new WorkspaceError("not_configured", "Blob storage is not available to publish uploaded bytes.");
         const sourceBlob = blobOf(preSource.id, stored);
-        if (!sourceBlob) throw new WorkspaceError("precondition_failed", "The uploaded source file's bytes are unavailable.");
+        if (!sourceBlob)
+          throw new WorkspaceError("precondition_failed", "The uploaded source file's bytes are unavailable.");
         copiedBlobKey = newBlobKey(publishedFileId);
         const copied = await blobs.copy(sourceBlob, copiedBlobKey);
-        if (!copied) throw new WorkspaceError("precondition_failed", "The uploaded source file's bytes are unavailable.");
+        if (!copied)
+          throw new WorkspaceError("precondition_failed", "The uploaded source file's bytes are unavailable.");
         contentToWrite = { ...stored, blob: copiedBlobKey, size: copied.size };
       }
       // The published file owns copies of the source's parts, as any copy of a file does (OD1).
       const sourceParts = await repository.parts(workspace, submission.sourceFileId);
-      if (sourceParts.length && !blobs) throw new WorkspaceError("not_configured", "Blob storage is not available to publish the file's parts.");
+      if (sourceParts.length && !blobs)
+        throw new WorkspaceError("not_configured", "Blob storage is not available to publish the file's parts.");
       // The approvers approved the file as it was submitted. Adding a part is not a save, so the revision the
       // submission is bound to does not tell of it: a part the file gained since was seen by none of them.
       if (sourceParts.some((part) => part.createdAt > submission.createdAt)) {
-        throw new WorkspaceError("conflict", "The source file gained a part after this publish submission was created. Submit a new publish request for the file as it is now.");
+        throw new WorkspaceError(
+          "conflict",
+          "The source file gained a part after this publish submission was created. Submit a new publish request for the file as it is now.",
+        );
       }
       let staged: StagedParts | undefined;
 
       try {
         if (blobs && sourceParts.length) {
-          staged = await stageParts({ blobs, workspace, source: sourceParts, sourceId: submission.sourceFileId, target: publishedFileId, by: decider.actor.id });
+          staged = await stageParts({
+            blobs,
+            workspace,
+            source: sourceParts,
+            sourceId: submission.sourceFileId,
+            target: publishedFileId,
+            by: decider.actor.id,
+          });
         }
         await repository.atomically(async (store) => {
           const liveSubmission = await store.publishSubmission(workspace, submission.id);
@@ -251,21 +301,28 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
             throw new WorkspaceError("precondition_failed", "The source file is no longer available for publishing.");
           }
           if (contentRevision(source) !== submission.sourceRevision) {
-            throw new WorkspaceError("conflict", "The source file changed after this publish submission was created. Submit a new publish request for the updated revision.");
+            throw new WorkspaceError(
+              "conflict",
+              "The source file changed after this publish submission was created. Submit a new publish request for the updated revision.",
+            );
           }
 
-          const created = planCreate(catalog, {
-            id: publishedFileId,
-            kind: source.kind,
-            name: source.name,
-            parentId,
-            ...(source.mediaType ? { mediaType: source.mediaType } : {}),
-            ...(source.size !== undefined ? { size: source.size } : {}),
-            ...(source.preview ? { preview: source.preview } : {}),
-            ...(source.templateId ? { templateId: source.templateId } : {}),
-            ...(source.watermark ? { watermark: source.watermark } : {}),
-            ...(source.importName ? { importName: source.importName } : {}),
-          }, at);
+          const created = planCreate(
+            catalog,
+            {
+              id: publishedFileId,
+              kind: source.kind,
+              name: source.name,
+              parentId,
+              ...(source.mediaType ? { mediaType: source.mediaType } : {}),
+              ...(source.size !== undefined ? { size: source.size } : {}),
+              ...(source.preview ? { preview: source.preview } : {}),
+              ...(source.templateId ? { templateId: source.templateId } : {}),
+              ...(source.watermark ? { watermark: source.watermark } : {}),
+              ...(source.importName ? { importName: source.importName } : {}),
+            },
+            at,
+          );
           const entry = contentToWrite ? { ...created, savedAt: at } : created;
 
           // Creator is recorded as the approving decider inside the Shared Drive so the submitter never receives edit rights.
@@ -274,12 +331,17 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
             await store.putContent(workspace, publishedFileId, contentToWrite);
           }
           await staged?.commit(store);
-          await announce(deciderCaller, "files.file.created", {
-            id: entry.id,
-            kind: entry.kind,
-            name: entry.name,
-            parentId: entry.parentId,
-          }, entry.id);
+          await announce(
+            deciderCaller,
+            "files.file.created",
+            {
+              id: entry.id,
+              kind: entry.kind,
+              name: entry.name,
+              parentId: entry.parentId,
+            },
+            entry.id,
+          );
 
           const effectiveLabelId = submission.labelId ?? publishPolicy.defaultLabelId ?? null;
           if (effectiveLabelId) {
@@ -292,11 +354,16 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
                 updatedAt: at,
                 updatedBy: decider.actor.id,
               });
-              await announce(deciderCaller, driveLabelEvents.fileLabelChanged.type, {
-                fileId: publishedFileId,
-                labelId: labelDef.id,
-                action: "set",
-              }, publishedFileId);
+              await announce(
+                deciderCaller,
+                driveLabelEvents.fileLabelChanged.type,
+                {
+                  fileId: publishedFileId,
+                  labelId: labelDef.id,
+                  action: "set",
+                },
+                publishedFileId,
+              );
             }
           }
 
@@ -322,12 +389,17 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
               },
               createdAt: at,
             });
-            await announce(deciderCaller, "drive.file.locked", {
-              fileId: publishedFileId,
-              lockedBy: decider.actor.id,
-              reason: "approved",
-              approvalId: null,
-            }, publishedFileId);
+            await announce(
+              deciderCaller,
+              "drive.file.locked",
+              {
+                fileId: publishedFileId,
+                lockedBy: decider.actor.id,
+                reason: "approved",
+                approvalId: null,
+              },
+              publishedFileId,
+            );
           }
 
           await store.updatePublishSubmission(workspace, submission.id, {
@@ -337,13 +409,18 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
             decidedAt: at,
             updatedAt: at,
           });
-          await announce(deciderCaller, teamDriveGovernanceEvents.publishCompleted.type, {
-            id: submission.id,
-            requestId: request.id,
-            sourceFileId: submission.sourceFileId,
-            targetDriveId: submission.targetDriveId,
-            publishedFileId,
-          }, submission.id);
+          await announce(
+            deciderCaller,
+            teamDriveGovernanceEvents.publishCompleted.type,
+            {
+              id: submission.id,
+              requestId: request.id,
+              sourceFileId: submission.sourceFileId,
+              targetDriveId: submission.targetDriveId,
+              publishedFileId,
+            },
+            submission.id,
+          );
         });
       } catch (error) {
         await release?.([...(copiedBlobKey ? [copiedBlobKey] : []), ...(staged?.keys ?? [])]);
@@ -359,28 +436,42 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
         decidedAt: at,
         updatedAt: at,
       });
-      await announce(callerOf(context), teamDriveGovernanceEvents.publishDeclined.type, {
-        id: submission.id,
-        requestId: request.id,
-        sourceFileId: submission.sourceFileId,
-        targetDriveId: submission.targetDriveId,
-        status: "cancelled",
-      }, submission.id);
+      await announce(
+        callerOf(context),
+        teamDriveGovernanceEvents.publishDeclined.type,
+        {
+          id: submission.id,
+          requestId: request.id,
+          sourceFileId: submission.sourceFileId,
+          targetDriveId: submission.targetDriveId,
+          status: "cancelled",
+        },
+        submission.id,
+      );
     },
   });
 
-  const cap = <Input,>(definition: CapabilityDefinition, run: Capability<Input>["run"]): Capability => ({
-    definition,
-    run,
-    availability: () => definition.kind === "command" && repository.readOnly
-      ? { state: "unsupported", reason: "The store this workspace keeps its files in only reads." }
-      : { state: "ready" },
-  } as Capability);
+  const cap = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"]): Capability =>
+    ({
+      definition,
+      run,
+      availability: () =>
+        definition.kind === "command" && repository.readOnly
+          ? { state: "unsupported", reason: "The store this workspace keeps its files in only reads." }
+          : { state: "ready" },
+    }) as Capability;
 
   return [
     cap<PublishRequestInput>(drivePublishOperations.request, async (input, context) => {
-      if (!context.role || (context.role === "guest" && context.actor.kind !== "service") || context.actor.kind === "system") {
-        throw new WorkspaceError("forbidden", "Only active organization members can submit files for controlled publishing.");
+      if (
+        !context.role ||
+        (context.role === "guest" && context.actor.kind !== "service") ||
+        context.actor.kind === "system"
+      ) {
+        throw new WorkspaceError(
+          "forbidden",
+          "Only active organization members can submit files for controlled publishing.",
+        );
       }
       const caller = callerOf(context);
       await access.check(caller, input.sourceFileId, "read");
@@ -393,14 +484,21 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
         throw new WorkspaceError("not_found", "There is no such file to publish.");
       }
       if (isContainer(sourceFile.kind)) {
-        throw new WorkspaceError("invalid_input", "Folders and shared drives cannot be submitted for controlled publishing.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "Folders and shared drives cannot be submitted for controlled publishing.",
+        );
       }
       if (sourceFile.source) {
-        throw new WorkspaceError("invalid_input", "Mounted external files cannot be submitted for controlled publishing.");
+        throw new WorkspaceError(
+          "invalid_input",
+          "Mounted external files cannot be submitted for controlled publishing.",
+        );
       }
 
-      const targetDrive = (await repository.teamDrives(context.workspace, context.actor.id))
-        .find((entry) => entry.id === input.targetDriveId);
+      const targetDrive = (await repository.teamDrives(context.workspace, context.actor.id)).find(
+        (entry) => entry.id === input.targetDriveId,
+      );
       if (!targetDrive || targetDrive.trashedAt !== undefined) {
         throw new WorkspaceError("not_found", "There is no such active shared drive.");
       }
@@ -413,24 +511,50 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
       const targetFolderId = input.targetFolderId?.trim() || null;
       if (targetFolderId) {
         const folder = catalog.find((entry) => entry.id === targetFolderId);
-        if (!folder || folder.kind !== "folder" || isTrashed(catalog, folder) || driveIdOf(catalog, folder.id) !== targetDrive.id) {
-          throw new WorkspaceError("invalid_input", "targetFolderId must be an active folder inside the target shared drive.");
+        if (
+          !folder ||
+          folder.kind !== "folder" ||
+          isTrashed(catalog, folder) ||
+          driveIdOf(catalog, folder.id) !== targetDrive.id
+        ) {
+          throw new WorkspaceError(
+            "invalid_input",
+            "targetFolderId must be an active folder inside the target shared drive.",
+          );
         }
       }
 
       const supersedesFileId = input.supersedesFileId?.trim() || null;
       if (supersedesFileId) {
         const superseded = catalog.find((entry) => entry.id === supersedesFileId);
-        if (!superseded || isContainer(superseded.kind) || isTrashed(catalog, superseded) || driveIdOf(catalog, superseded.id) !== targetDrive.id) {
-          throw new WorkspaceError("invalid_input", "supersedesFileId must be an active file inside the target shared drive.");
+        if (
+          !superseded ||
+          isContainer(superseded.kind) ||
+          isTrashed(catalog, superseded) ||
+          driveIdOf(catalog, superseded.id) !== targetDrive.id
+        ) {
+          throw new WorkspaceError(
+            "invalid_input",
+            "supersedesFileId must be an active file inside the target shared drive.",
+          );
         }
       }
 
       const requiredApprovals = Math.min(20, Math.max(1, Math.trunc(publishPolicy.requiredApprovals)));
       if (requiredApprovals > 1) {
-        const approvers = await resolveDriveApproverPool(repository, memberships, context.workspace, targetDrive.id, "publish", targetDrive);
+        const approvers = await resolveDriveApproverPool(
+          repository,
+          memberships,
+          context.workspace,
+          targetDrive.id,
+          "publish",
+          targetDrive,
+        );
         if (!approvers.length) {
-          throw new WorkspaceError("precondition_failed", "No eligible publish approvers are configured for this shared drive.");
+          throw new WorkspaceError(
+            "precondition_failed",
+            "No eligible publish approvers are configured for this shared drive.",
+          );
         }
       }
 
@@ -483,17 +607,24 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
       try {
         await repository.putPublishSubmission(submission);
       } catch (error) {
-        await requests.withdraw(context.workspace, request.id, "Publish submission could not be stored.").catch(() => undefined);
+        await requests
+          .withdraw(context.workspace, request.id, "Publish submission could not be stored.")
+          .catch(() => undefined);
         throw error;
       }
 
-      await announce(caller, teamDriveGovernanceEvents.publishRequested.type, {
-        id: submission.id,
-        requestId: request.id,
-        sourceFileId: sourceFile.id,
-        targetDriveId: targetDrive.id,
-        submitterId: context.actor.id,
-      }, submission.id);
+      await announce(
+        caller,
+        teamDriveGovernanceEvents.publishRequested.type,
+        {
+          id: submission.id,
+          requestId: request.id,
+          sourceFileId: sourceFile.id,
+          targetDriveId: targetDrive.id,
+          submitterId: context.actor.id,
+        },
+        submission.id,
+      );
 
       return formatSubmission(submission, 0);
     }),
@@ -506,7 +637,7 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
       const cache = new Map<string, boolean>();
       const visible: DrivePublishSubmission[] = [];
       for (const row of rows) {
-        if (!await canViewSubmission(context, row, cache)) continue;
+        if (!(await canViewSubmission(context, row, cache))) continue;
         const approvedCount = await liveApprovedCount(context, row);
         visible.push(formatSubmission(row, approvedCount));
       }
@@ -515,7 +646,7 @@ export function drivePublishCapabilities(options: DrivePublishOptions): Capabili
 
     cap<{ id: string }>(drivePublishOperations.get, async ({ id }, context) => {
       const submission = await repository.publishSubmission(context.workspace, id);
-      if (!submission || !await canViewSubmission(context, submission)) {
+      if (!submission || !(await canViewSubmission(context, submission))) {
         throw new WorkspaceError("not_found", "There is no such publish submission.");
       }
       const approvedCount = await liveApprovedCount(context, submission);

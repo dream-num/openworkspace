@@ -7,15 +7,19 @@ import type { CapabilityRegistry } from "@open-workspace/server-core/capabilitie
 import type { Documents } from "@open-workspace/server-core/documents";
 import type { Events } from "@open-workspace/server-core/events";
 import type { RetentionPort } from "@open-workspace/server-core/retention";
-import { memoryProjectGovernanceRepository } from "./governance-repository.ts";
 import { projectCommunication } from "./communication.ts";
+import { memoryProjectGovernanceRepository } from "./governance-repository.ts";
 import type { PreservedMaterial, ProjectMaterials } from "./material-repository.ts";
 import { memoryProjectsRepository } from "./project-repository.ts";
 import { createProjectsService } from "./project-service.ts";
 import { memoryProjectRecordsRepository } from "./repository.ts";
 
 const owner: ExecutionContext = {
-  workspace: "default", role: "member", scopes: ["read", "write"], channel: "http", requestId: "source",
+  workspace: "default",
+  role: "member",
+  scopes: ["read", "write"],
+  channel: "http",
+  requestId: "source",
   actor: { kind: "person", id: "ada", name: "Ada" },
 };
 const viewer: ExecutionContext = { ...owner, actor: { kind: "person", id: "bob", name: "Bob" } };
@@ -23,62 +27,108 @@ const viewer: ExecutionContext = { ...owner, actor: { kind: "person", id: "bob",
 async function fixture() {
   const changes: unknown[] = [];
   const events = {
-    async publish(_caller: unknown, _event: string, data: unknown) { changes.push(data); },
+    async publish(_caller: unknown, _event: string, data: unknown) {
+      changes.push(data);
+    },
   } as unknown as Events;
   const store = new Map<string, PreservedMaterial>();
   const repository: ProjectMaterials = {
-    async insert(item) { store.set(item.bindingId, item); },
-    async find(_workspace, _project, id) { return store.get(id); },
-    async release(_workspace, _project, id) { store.delete(id); },
-    async savedIds() { return [...store.keys()]; },
+    async insert(item) {
+      store.set(item.bindingId, item);
+    },
+    async find(_workspace, _project, id) {
+      return store.get(id);
+    },
+    async release(_workspace, _project, id) {
+      store.delete(id);
+    },
+    async savedIds() {
+      return [...store.keys()];
+    },
   };
   const message = { sender: { id: "author" }, id: "note", conversation: "room", text: "First offer", sentAt: 100 };
   const state = { changed: false, temporary: false, withdrawn: false, protected: false, readable: true, held: false };
   const registry = {
-    definitions: () => ["chat.message.get", "mail.anchor.resolve", "office.comment.list"]
-      .map(id => ({ id, kind: "query", effect: "none" })),
+    definitions: () =>
+      ["chat.message.get", "mail.anchor.resolve", "office.comment.list"].map((id) => ({
+        id,
+        kind: "query",
+        effect: "none",
+      })),
     async execute(id: string, _input: object, context: ExecutionContext) {
-      if (context.actor.id !== owner.actor.id || !state.readable) throw new WorkspaceError("forbidden", "Private source.");
-      if (id === "chat.message.get") return {
-        ...message, ...(state.temporary ? { expiresAt: 1000 } : {}),
-        ...(state.changed ? { edited: 200, text: "Second offer" } : {}),
-        ...(state.withdrawn ? { removed: { at: 300 } } : {}),
-      };
-      if (id === "mail.anchor.resolve") return { status: "exact", matchedText: "Email offer", resolvedRevision: "mail-digest" };
-      if (id === "office.comment.list") return { id: "file", threads: [
-        { threadId: "thread", place: { sheetId: "sheet" }, comments: [
-          { commentId: "first", text: "Separate reply", createdAt: 10 },
-          { commentId: "selected", text: "File offer", createdAt: 20 },
-        ] },
-      ] };
+      if (context.actor.id !== owner.actor.id || !state.readable)
+        throw new WorkspaceError("forbidden", "Private source.");
+      if (id === "chat.message.get")
+        return {
+          ...message,
+          ...(state.temporary ? { expiresAt: 1000 } : {}),
+          ...(state.changed ? { edited: 200, text: "Second offer" } : {}),
+          ...(state.withdrawn ? { removed: { at: 300 } } : {}),
+        };
+      if (id === "mail.anchor.resolve")
+        return { status: "exact", matchedText: "Email offer", resolvedRevision: "mail-digest" };
+      if (id === "office.comment.list")
+        return {
+          id: "file",
+          threads: [
+            {
+              threadId: "thread",
+              place: { sheetId: "sheet" },
+              comments: [
+                { commentId: "first", text: "Separate reply", createdAt: 10 },
+                { commentId: "selected", text: "File offer", createdAt: 20 },
+              ],
+            },
+          ],
+        };
       throw new Error("Unexpected read");
     },
   } as unknown as CapabilityRegistry;
   const communication = projectCommunication({
     repository,
     registry: () => registry,
-    documents: () => ({
-      async entry() { return { id: "file", owner: "author", sharedDriveId: "legal" }; },
-      async find() { return { id: "file", protected: state.protected }; },
-      async allowed() { return true; },
-    }) as unknown as Documents,
+    documents: () =>
+      ({
+        async entry() {
+          return { id: "file", owner: "author", sharedDriveId: "legal" };
+        },
+        async find() {
+          return { id: "file", protected: state.protected };
+        },
+        async allowed() {
+          return true;
+        },
+      }) as unknown as Documents,
   });
   const projectRecordsRepository = memoryProjectRecordsRepository();
   const service = createProjectsService({
-    projectRecordsRepository, events, goalsRepository: memoryProjectsRepository(),
-    communication, goalPolicy: () => undefined, savedIds: repository.savedIds,
+    projectRecordsRepository,
+    events,
+    goalsRepository: memoryProjectsRepository(),
+    communication,
+    goalPolicy: () => undefined,
+    savedIds: repository.savedIds,
     governanceRepository: memoryProjectGovernanceRepository(),
-    retention: () => ({
-      async canDeleteByPolicy(_context, input) {
-        if (state.held && input.app === "chat" && input.userIds?.includes("author")) return { allowed: false };
-        if (state.held && input.app === "drive" && input.containerId === "legal") return { allowed: false };
-        return { allowed: !(state.held && input.app === "mail" && input.resourceId === "email" && input.containerId === "sales@example.test") };
-      },
-    }) as RetentionPort,
+    retention: () =>
+      ({
+        async canDeleteByPolicy(_context, input) {
+          if (state.held && input.app === "chat" && input.userIds?.includes("author")) return { allowed: false };
+          if (state.held && input.app === "drive" && input.containerId === "legal") return { allowed: false };
+          return {
+            allowed: !(
+              state.held &&
+              input.app === "mail" &&
+              input.resourceId === "email" &&
+              input.containerId === "sales@example.test"
+            ),
+          };
+        },
+      }) as RetentionPort,
     release: (context, binding) => repository.release(context.workspace, binding.projectId, binding.id),
   });
   const project = await service.createGoal(owner, {
-    title: "Renewal", participants: [{ userId: "bob", role: "contributor" }],
+    title: "Renewal",
+    participants: [{ userId: "bob", role: "contributor" }],
   });
   const get = (context = owner) => service.getGoal(context, project.id);
   return { service, get, project, store, changes, state };
@@ -88,14 +138,17 @@ test("a project keeps only the selected message and checks source access after e
   const { service, get, project, state, changes, store } = await fixture();
   const input = {
     resource: { workspace: owner.workspace, type: "chat.message", id: "note" },
-    bindingRole: "supporting" as const, pinnedRevision: "100",
+    bindingRole: "supporting" as const,
+    pinnedRevision: "100",
     communication: { kind: "message" as const, conversation: "room", quote: { exact: "First offer" } },
   };
   state.temporary = true;
   await assert.rejects(service.bindResource(owner, project.id, input), { code: "not_found" });
   state.temporary = false;
   await assert.rejects(service.bindResource(viewer, project.id, input), { code: "forbidden" });
-  await assert.rejects(service.bindResource(owner, project.id, { ...input, pinnedRevision: "99" }), { code: "not_found" });
+  await assert.rejects(service.bindResource(owner, project.id, { ...input, pinnedRevision: "99" }), {
+    code: "not_found",
+  });
   const linked = await service.bindResource(owner, project.id, input);
   assert.equal((await service.bindResource(owner, project.id, input)).id, linked.id);
   assert.equal(store.size, 1);
@@ -122,18 +175,32 @@ test("mail and comment links verify the exact text, omit surrounding content and
     resource: { workspace: owner.workspace, type: "mail.message", id: JSON.stringify([mailboxId, "email"]) },
     bindingRole: "supporting" as const,
     communication: {
-      kind: "mailPart" as const, mailboxId, messageId: "email", mimePart: "text/plain", startOffset: 4,
+      kind: "mailPart" as const,
+      mailboxId,
+      messageId: "email",
+      mimePart: "text/plain",
+      startOffset: 4,
       quote: { exact: "Email offer", prefix: "Secret", suffix: "Private" },
     },
   };
-  await assert.rejects(service.bindResource(owner, project.id, {
-    ...mail, communication: { ...mail.communication, quote: { exact: "Substitution" } },
-  }), { code: "not_found" });
+  await assert.rejects(
+    service.bindResource(owner, project.id, {
+      ...mail,
+      communication: { ...mail.communication, quote: { exact: "Substitution" } },
+    }),
+    { code: "not_found" },
+  );
   const linked = await service.bindResource(owner, project.id, mail);
   const file = {
     resource: { workspace: owner.workspace, type: "drive.file", id: "file" },
     bindingRole: "supporting" as const,
-    communication: { kind: "comment" as const, subUnitId: "sheet", threadId: "thread", commentId: "selected", quote: { exact: "File offer" } },
+    communication: {
+      kind: "comment" as const,
+      subUnitId: "sheet",
+      threadId: "thread",
+      commentId: "selected",
+      quote: { exact: "File offer" },
+    },
   };
   state.protected = true;
   await assert.rejects(service.bindResource(owner, project.id, file), { code: "not_found" });

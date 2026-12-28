@@ -8,10 +8,18 @@ type Reader = Pick<ExecutionContext, "localization">;
  * An administrative act the caller may not do, in the caller's language. Which privileges would allow it is for
  * programs and stands in the detail. `over` says whose administrators may do it when a department's may, too.
  */
-export async function privilegeRefusal(context: Reader, privileges: readonly string[], over?: "department" | "member"): Promise<WorkspaceError> {
+export async function privilegeRefusal(
+  context: Reader,
+  privileges: readonly string[],
+  over?: "department" | "member",
+): Promise<WorkspaceError> {
   const t = await texts(context);
-  const message = over === "department" ? t("workspace.refusal.privilegeDepartment")
-    : over === "member" ? t("workspace.refusal.privilegeMember") : t("workspace.refusal.privilege");
+  const message =
+    over === "department"
+      ? t("workspace.refusal.privilegeDepartment")
+      : over === "member"
+        ? t("workspace.refusal.privilegeMember")
+        : t("workspace.refusal.privilege");
   return new WorkspaceError("forbidden", message, { detail: { resolution: "ask_admin", privileges: [...privileges] } });
 }
 
@@ -26,6 +34,7 @@ export async function policyRefusal(context: Reader, rule: string): Promise<Work
 export async function changedRefusal(context: Reader, read: string, version?: number): Promise<WorkspaceError> {
   return new WorkspaceError("conflict", (await texts(context))("workspace.refusal.changed"), {
     ...(version !== undefined && { detail: { version } }),
-    hint: `Read it again with \`${read}\` and send the change based on what it gives.`, hintCapabilities: [read],
+    hint: `Read it again with \`${read}\` and send the change based on what it gives.`,
+    hintCapabilities: [read],
   });
 }

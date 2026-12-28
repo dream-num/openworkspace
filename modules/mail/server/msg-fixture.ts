@@ -22,7 +22,9 @@ export interface MsgFixture {
 }
 
 // The compound file's entry kinds (MS-CFB 2.6.1), as the writer's TypeEnum numbers them.
-const STORAGE = 1, STREAM = 2, ROOT = 5;
+const STORAGE = 1,
+  STREAM = 2,
+  ROOT = 5;
 const unicode = (value: string) => Buffer.from(`${value}\0`, "utf16le");
 /** A property kept in the property stream itself: its tag, flags (readable and writable) and eight bytes of value. */
 function fixed(tag: number, value: Buffer) {
@@ -32,7 +34,11 @@ function fixed(tag: number, value: Buffer) {
   value.copy(entry, 8, 0, Math.min(8, value.byteLength));
   return entry;
 }
-const integer = (value: number) => { const bytes = Buffer.alloc(8); bytes.writeUInt32LE(value, 0); return bytes; };
+const integer = (value: number) => {
+  const bytes = Buffer.alloc(8);
+  bytes.writeUInt32LE(value, 0);
+  return bytes;
+};
 function fileTime(date: Date) {
   const bytes = Buffer.alloc(8);
   bytes.writeBigUInt64LE(BigInt(date.getTime()) * 10_000n + 116_444_736_000_000_000n, 0);
@@ -56,7 +62,10 @@ export function compressRtf(rtf: string | Uint8Array, options: { stored?: boolea
       const control = run.length < 8 ? 1 << run.length : 0;
       out.push(control, ...run);
       write = (write + run.length) & 0xfff;
-      if (run.length < 8) { out.push(write >> 4, (write & 0x0f) << 4); break; }
+      if (run.length < 8) {
+        out.push(write >> 4, (write & 0x0f) << 4);
+        break;
+      }
     }
     data = Buffer.from(out);
   }
@@ -81,12 +90,24 @@ function crcOf(bytes: Uint8Array) {
 export async function writeMsg(message: MsgFixture): Promise<Uint8Array> {
   const { burn } = await import("@kenjiuno/msgreader/lib/Burner.js");
   const entries: Entry[] = [{ name: "Root Entry", type: ROOT as Entry["type"], children: [], length: 0 }];
-  const add = (parent: number, entry: Entry) => { entries.push(entry); entries[parent].children!.push(entries.length - 1); return entries.length - 1; };
-  const stream = (parent: number, name: string, bytes: Uint8Array) => add(parent, { name, type: STREAM as Entry["type"], length: bytes.byteLength, binaryProvider: () => Uint8Array.from(bytes) });
+  const add = (parent: number, entry: Entry) => {
+    entries.push(entry);
+    entries[parent].children!.push(entries.length - 1);
+    return entries.length - 1;
+  };
+  const stream = (parent: number, name: string, bytes: Uint8Array) =>
+    add(parent, {
+      name,
+      type: STREAM as Entry["type"],
+      length: bytes.byteLength,
+      binaryProvider: () => Uint8Array.from(bytes),
+    });
   const storage = (name: string) => add(0, { name, type: STORAGE as Entry["type"], children: [], length: 0 });
   const text = (parent: number, id: string, value: string) => stream(parent, `__substg1.0_${id}001F`, unicode(value));
 
-  const to = message.to ?? [], cc = message.cc ?? [], files = message.files ?? [];
+  const to = message.to ?? [],
+    cc = message.cc ?? [],
+    files = message.files ?? [];
   // The message's property stream: a header of 32 bytes (counts of recipients and files), then fixed properties.
   const header = Buffer.alloc(32);
   header.writeUInt32LE(to.length + cc.length, 8);
@@ -107,17 +128,31 @@ export async function writeMsg(message: MsgFixture): Promise<Uint8Array> {
   if (message.rtf) stream(0, "__substg1.0_10090102", message.rtf);
   if (message.messageId) text(0, "1035", `<${message.messageId}>`);
 
-  [...to.map((address) => ({ address, kind: 1 })), ...cc.map((address) => ({ address, kind: 2 }))].forEach((recipient, index) => {
-    const folder = storage(`__recip_version1.0_#${index.toString(16).toUpperCase().padStart(8, "0")}`);
-    stream(folder, "__properties_version1.0", Buffer.concat([Buffer.alloc(8), fixed(0x0c150003, integer(recipient.kind))]));
-    text(folder, "3001", recipient.address);
-    text(folder, "3002", "SMTP");
-    text(folder, "3003", recipient.address);
-    text(folder, "39FE", recipient.address);
-  });
+  [...to.map((address) => ({ address, kind: 1 })), ...cc.map((address) => ({ address, kind: 2 }))].forEach(
+    (recipient, index) => {
+      const folder = storage(`__recip_version1.0_#${index.toString(16).toUpperCase().padStart(8, "0")}`);
+      stream(
+        folder,
+        "__properties_version1.0",
+        Buffer.concat([Buffer.alloc(8), fixed(0x0c150003, integer(recipient.kind))]),
+      );
+      text(folder, "3001", recipient.address);
+      text(folder, "3002", "SMTP");
+      text(folder, "3003", recipient.address);
+      text(folder, "39FE", recipient.address);
+    },
+  );
   files.forEach((file, index) => {
     const folder = storage(`__attach_version1.0_#${index.toString(16).toUpperCase().padStart(8, "0")}`);
-    stream(folder, "__properties_version1.0", Buffer.concat([Buffer.alloc(8), fixed(0x37050003, integer(1)), ...(file.cid ? [fixed(0x7ffe000b, integer(1))] : [])]));
+    stream(
+      folder,
+      "__properties_version1.0",
+      Buffer.concat([
+        Buffer.alloc(8),
+        fixed(0x37050003, integer(1)),
+        ...(file.cid ? [fixed(0x7ffe000b, integer(1))] : []),
+      ]),
+    );
     text(folder, "3707", file.name);
     text(folder, "3001", file.name);
     text(folder, "370E", file.type);

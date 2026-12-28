@@ -32,7 +32,11 @@ export function requestCost(input: Pick<GenerateInput, "messages" | "tools" | "o
 }
 
 /** Sequential consumers retain order and the identity of each complete record. */
-export function modelBatches<T>(records: readonly T[], limit = materialBudget, describe: (record: T) => string = JSON.stringify): T[][] {
+export function modelBatches<T>(
+  records: readonly T[],
+  limit = materialBudget,
+  describe: (record: T) => string = JSON.stringify,
+): T[][] {
   const batches: T[][] = [];
   let group: T[] = [];
   let used = 0;
@@ -43,7 +47,11 @@ export function modelBatches<T>(records: readonly T[], limit = materialBudget, d
       group = [];
       used = 0;
     }
-    if (size > limit) throw new WorkspaceError("invalid_input", "A single record exceeds the model input budget. Select a smaller range or excerpt.");
+    if (size > limit)
+      throw new WorkspaceError(
+        "invalid_input",
+        "A single record exceeds the model input budget. Select a smaller range or excerpt.",
+      );
     group.push(record);
     used += size;
   }
@@ -93,8 +101,7 @@ export function compactEvidence(text: string): string {
 /** Sample a long run of identical sentences without inserting counts into the document.
  * Validate every local suggestion against the complete, unmodified passage. */
 export function proofreadingSample(text: string) {
-  return repeatedSentences(text, (sentence, copies) =>
-    copies > 3 ? sentence : sentence.repeat(copies));
+  return repeatedSentences(text, (sentence, copies) => (copies > 3 ? sentence : sentence.repeat(copies)));
 }
 
 function repeatedSentences(text: string, render: (sentence: string, copies: number) => string) {
@@ -123,7 +130,8 @@ function repeatedSentences(text: string, render: (sentence: string, copies: numb
 
 /** Copy editing must not silently introduce, remove, reorder or change quantities. */
 export function preservesFigures(before: string, after: string) {
-  const figures = (text: string) => text.normalize("NFKC").match(/[+\-\u2212]?\p{Nd}+(?:[.,:/-]\p{Nd}+)*(?:%|\u2030|\u4e07|\u4ebf)?/gu) ?? [];
+  const figures = (text: string) =>
+    text.normalize("NFKC").match(/[+\-\u2212]?\p{Nd}+(?:[.,:/-]\p{Nd}+)*(?:%|\u2030|\u4e07|\u4ebf)?/gu) ?? [];
   const original = figures(before);
   const edited = figures(after);
   return original.length === edited.length && original.every((value, index) => value === edited[index]);
@@ -134,14 +142,14 @@ export function excerpts(values: readonly string[], query = "", limit = material
   if (values.reduce((total, value) => total + textCost(value), 0) <= limit) return values;
   const terms = [...new Set(query.toLowerCase().match(/[a-z0-9]{3,}|[\u3400-\u9fff]{2}/g))].slice(0, 32);
   const size = Math.max(8, Math.floor(limit / values.length) - textCost("[excerpt] "));
-  return values.map(value => {
+  return values.map((value) => {
     if (textCost(value) <= size) return value;
     const parts = textParts(value, size);
     let best = parts[0];
     let score = 0;
     for (const part of parts) {
       const lower = part.toLowerCase();
-      const matches = terms.filter(term => lower.includes(term)).length;
+      const matches = terms.filter((term) => lower.includes(term)).length;
       if (matches > score) {
         best = part;
         score = matches;

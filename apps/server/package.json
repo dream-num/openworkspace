@@ -3,7 +3,10 @@
   "version": "0.1.0-beta.3",
   "license": "Apache-2.0",
   "private": true,
-  "publishConfig": { "access": "public", "tag": "latest" },
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
   "type": "module",
   "description": "Open Workspace on one machine",
   "bin": {
@@ -12,5 +15,7 @@
   "scripts": {
     "build": "node build.mjs"
   },
-  "dependencies": { "@open-workspace/mail-server": "workspace:*" }
+  "dependencies": {
+    "@open-workspace/mail-server": "workspace:*"
+  }
 }

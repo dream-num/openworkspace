@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { CORE, freshServer, makeAdministrator, skipStarterPack } from "./support/first-run";
 
-test("a Calendar user chooses a repeat interval and changes their private reminder from the event", async ({ page }, info) => {
+test("a Calendar user chooses a repeat interval and changes their private reminder from the event", async ({
+  page,
+}, info) => {
   test.setTimeout(100_000);
   const server = await freshServer(CORE + ",calendar,notifications", "embedded");
   try {
@@ -10,7 +12,7 @@ test("a Calendar user chooses a repeat interval and changes their private remind
     await skipStarterPack(page);
     const call = async (id: string, input: object) => {
       const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, { data: input });
-      expect(response.ok(), id + " " + await response.text()).toBe(true);
+      expect(response.ok(), id + " " + (await response.text())).toBe(true);
       return response.json();
     };
     await page.getByRole("button", { name: "Open the workspace" }).click();
@@ -34,7 +36,10 @@ test("a Calendar user chooses a repeat interval and changes their private remind
     const chip = page.getByRole("button", { name: /^Coaching session, / });
     await expect(chip).toBeVisible();
     const listed = await call("calendar.event.list", { from: "2027-01-11T00:00:00Z", to: "2027-01-30T00:00:00Z" });
-    expect(listed.occurrences.map((row: { recurrenceId: string }) => row.recurrenceId.slice(0, 10))).toEqual(["2027-01-12", "2027-01-26"]);
+    expect(listed.occurrences.map((row: { recurrenceId: string }) => row.recurrenceId.slice(0, 10))).toEqual([
+      "2027-01-12",
+      "2027-01-26",
+    ]);
     const target = { event: listed.occurrences[0].event };
     const saved = await call("calendar.event.get", target);
     expect(saved.recurrence).toContain("INTERVAL=2");
@@ -71,15 +76,36 @@ test("a Calendar user chooses a repeat interval and changes their private remind
     await draft.getByRole("button", { name: "Save", exact: true }).click();
     await expect(draft).toHaveCount(0);
     const hours = await call("calendar.event.list", { from: "2027-01-13T08:00:00Z", to: "2027-01-13T14:00:00Z" });
-    expect(hours.occurrences.filter((row: { title: string }) => row.title === "Recurring check-in").map((row: { start: string }) => row.start.slice(11, 16))).toEqual(["09:00", "11:00", "13:00"]);
+    expect(
+      hours.occurrences
+        .filter((row: { title: string }) => row.title === "Recurring check-in")
+        .map((row: { start: string }) => row.start.slice(11, 16)),
+    ).toEqual(["09:00", "11:00", "13:00"]);
 
     // The user's selection is also delivered by this server's live worker with no Calendar tab open.
     const now = Date.now();
-    const item = await call("calendar.event.create", { title: "Starting soon", reminderMinutes: 5,
-      time: { kind: "instant", start: new Date(now + 2 * 60_000).toISOString(), end: new Date(now + 30 * 60_000).toISOString() } });
+    const item = await call("calendar.event.create", {
+      title: "Starting soon",
+      reminderMinutes: 5,
+      time: {
+        kind: "instant",
+        start: new Date(now + 2 * 60_000).toISOString(),
+        end: new Date(now + 30 * 60_000).toISOString(),
+      },
+    });
     await page.goto(server.origin + "/#/notifications");
-    await expect.poll(async () => (await call("notifications.notification.list", { app: "calendar" })).notifications
-      .filter((row: { resource?: { id: string }; category: string }) => row.resource?.id === item.id && row.category === "reminder").length, { timeout: 20_000 }).toBe(1);
+    await expect
+      .poll(
+        async () =>
+          (await call("notifications.notification.list", { app: "calendar" })).notifications.filter(
+            (row: { resource?: { id: string }; category: string }) =>
+              row.resource?.id === item.id && row.category === "reminder",
+          ).length,
+        { timeout: 20_000 },
+      )
+      .toBe(1);
     await expect(page.getByRole("main").getByText("Starting soon", { exact: true })).toBeVisible();
-  } finally { await server.stop(); }
+  } finally {
+    await server.stop();
+  }
 });

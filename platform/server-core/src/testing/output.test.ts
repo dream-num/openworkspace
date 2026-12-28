@@ -14,7 +14,13 @@ test("the contract kit captures console and split stream writes, and restores th
   assert.deepEqual({ stdout, stderr, value }, { stdout: "one\nthree", stderr: "two\nfour", value: 5 });
   const out = process.stdout.write;
   const err = process.stderr.write;
-  assert.throws(() => captureOutput(t, () => { throw new Error("fixture failed"); }), /fixture failed/);
+  assert.throws(
+    () =>
+      captureOutput(t, () => {
+        throw new Error("fixture failed");
+      }),
+    /fixture failed/,
+  );
   assert.equal(process.stdout.write, out);
   assert.equal(process.stderr.write, err);
 });

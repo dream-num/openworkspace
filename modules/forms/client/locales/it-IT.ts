@@ -11,7 +11,8 @@ export default {
   "forms.fields.empty": "Nessun campo corrispondente",
   "forms.fields.unsupported": "Nessun tipo di domanda compatibile",
   "forms.fields.noChoices": "Aggiungi prima le opzioni alla tabella",
-  "forms.fields.hint": "Solo i campi selezionati diventano domande. Le risposte vengono salvate nelle colonne originali.",
+  "forms.fields.hint":
+    "Solo i campi selezionati diventano domande. Le risposte vengono salvate nelle colonne originali.",
   "forms.fields.linked": "Campo collegato · La modifica del titolo della domanda non rinomina la colonna.",
   "forms.fields.cancel": "Annulla",
   "forms.fields.reload": "Ricarica campi",
@@ -114,7 +115,8 @@ export default {
   "forms.builder.headerImagePlaceholder": "https://example.com/banner.jpg",
   "forms.header.title": "Intestazione del modulo",
   "forms.header.hint": "Questa immagine appare sopra il titolo e nelle miniature del modulo.",
-  "forms.header.external": "L’intestazione usa un’immagine esterna. Scegli Altre opzioni → Da URL per copiarla nelle miniature.",
+  "forms.header.external":
+    "L’intestazione usa un’immagine esterna. Scegli Altre opzioni → Da URL per copiarla nelle miniature.",
   "forms.header.crop": "Il modulo salva l’immagine intera. Regola l’inquadratura qui o modificala in seguito.",
   "forms.header.respondent": "Nel modulo",
   "forms.header.thumbnail": "Miniatura",
@@ -222,7 +224,8 @@ export default {
   "forms.publish.audienceLabel": "Chi può rispondere",
   "forms.publish.closeForm": "Chiudi modulo",
   "forms.publish.closedNotice": "Modulo chiuso e registrazioni delle risposte bloccate.",
-  "forms.publish.collaboratorsHint": "I collaboratori possono modificare le domande e vedere le risposte in base ai permessi di Drive.",
+  "forms.publish.collaboratorsHint":
+    "I collaboratori possono modificare le domande e vedere le risposte in base ai permessi di Drive.",
   "forms.publish.copyLink": "Copia link",
   "forms.publish.generatePrefill": "Genera link precompilato",
   "forms.publish.includeDescendants": "Includi sottoreparti",
@@ -230,10 +233,12 @@ export default {
   "forms.publish.manageCollaborators": "Gestisci editor e visualizzatori",
   "forms.publish.prefillFailed": "Impossibile creare il link precompilato.",
   "forms.publish.prefillHeading": "Link precompilato",
-  "forms.publish.publicPolicyDisabledHint": "I link pubblici sono disattivati dai criteri dell’organizzazione. Un amministratore può attivarli in Amministrazione › App › Moduli.",
+  "forms.publish.publicPolicyDisabledHint":
+    "I link pubblici sono disattivati dai criteri dell’organizzazione. Un amministratore può attivarli in Amministrazione › App › Moduli.",
   "forms.publish.publishButton": "Pubblica modulo",
   "forms.publish.publishedNotice": "Modulo pubblicato.",
-  "forms.publish.signInRequiredWarning": "Le impostazioni attuali o le domande con caricamento di file richiedono l’accesso. L’accesso pubblico sarà negato.",
+  "forms.publish.signInRequiredWarning":
+    "Le impostazioni attuali o le domande con caricamento di file richiedono l’accesso. L’accesso pubblico sarà negato.",
   "forms.publish.targetIdsLabel": "ID di destinazione (separati da virgole)",
   "forms.publish.title": "Pubblica e condividi",
   "forms.qtype.checkboxGrid": "Griglia di caselle di controllo",
@@ -269,7 +274,8 @@ export default {
   "forms.responses.acceptingLabel": "Accetta risposte",
   "forms.responses.acceptingOff": "Raccolta delle risposte sospesa.",
   "forms.responses.acceptingOn": "Le risposte sono aperte.",
-  "forms.responses.aiNeedsText": "Aggiungi una domanda a risposta breve o di tipo paragrafo e raccogli una risposta scritta da riassumere.",
+  "forms.responses.aiNeedsText":
+    "Aggiungi una domanda a risposta breve o di tipo paragrafo e raccogli una risposta scritta da riassumere.",
   "forms.responses.aiSummarize": "Riassumi con l’IA",
   "forms.responses.aiSummaryHeading": "Riepilogo delle risposte con l’IA",
   "forms.responses.anonymousRespondent": "Partecipante anonimo",
@@ -290,14 +296,16 @@ export default {
   "forms.responses.recordLocked": "Record bloccato",
   "forms.responses.recordLockedDeleteHint": "Non puoi eliminare le risposte bloccate.",
   "forms.responses.sheetLinked": "Risposte sincronizzate con il foglio di lavoro collegato: {count}.",
-  "forms.responses.smartTableOneWayHint": "Le nuove risposte sono sincronizzate automaticamente con la tabella intelligente collegata. Le modifiche dirette nella tabella non alterano il registro originale degli invii qui riportato.",
+  "forms.responses.smartTableOneWayHint":
+    "Le nuove risposte sono sincronizzate automaticamente con la tabella intelligente collegata. Le modifiche dirette nella tabella non alterano il registro originale degli invii qui riportato.",
   "forms.responses.statAvg": "Media: {value}",
   "forms.responses.statMax": "Max: {value}",
   "forms.responses.statMin": "Min: {value}",
   "forms.responses.tabIndividual": "Individuale",
   "forms.responses.tabQuestion": "Domanda",
   "forms.responses.tabSummary": "Riepilogo",
-  "forms.runner.anonymousBanner": "Modulo interno anonimo. La tua identità viene verificata per consentire una sola risposta a persona e non viene mai mostrata a chi legge le risposte.",
+  "forms.runner.anonymousBanner":
+    "Modulo interno anonimo. La tua identità viene verificata per consentire una sola risposta a persona e non viene mai mostrata a chi legge le risposte.",
   "forms.runner.challengeAnswerLabel": "Risposta di verifica",
   "forms.runner.challengeFailed": "Impossibile caricare la domanda di verifica.",
   "forms.runner.challengeHeading": "Verifica rapida richiesta",
@@ -399,7 +407,8 @@ export default {
   "forms.tabs.questions": "Domande",
   "forms.tabs.responses": "Risposte",
   "forms.tabs.settings": "Impostazioni",
-  "forms.aiDisclosure.banner": "Contenuti generati dall’IA · Alcune parti del modulo sono state create con l’aiuto dell’IA.",
+  "forms.aiDisclosure.banner":
+    "Contenuti generati dall’IA · Alcune parti del modulo sono state create con l’aiuto dell’IA.",
   "forms.app.forms.name": "Moduli",
   "forms.kind.form.label": "Modulo",
   "forms.kind.form.plural": "Moduli",

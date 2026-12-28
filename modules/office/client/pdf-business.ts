@@ -1,5 +1,6 @@
+import { dark, serif, white } from "./pdf-layout";
+import type { Publication } from "./pdf-layout";
 import type { PdfTexts } from "./pdf-texts";
-import { dark, serif, white, type Publication } from "./pdf-layout";
 
 export function specimen({ page }: Publication, { specimen: t }: PdfTexts) {
   const teal = "#106366";
@@ -9,7 +10,12 @@ export function specimen({ page }: Publication, { specimen: t }: PdfTexts) {
   a.photo("lamp", 36, 178, 523, 266);
   a.text(t.subtitle, 35, 481, 520, 24, teal, true);
   a.paragraph(t.description, 36, 537, 235, 14, dark, 190);
-  [[t.finish, t.red], [t.height, "32 cm"], [t.diameter, "24 cm"], [t.cable, "1.8 m"]].forEach(([key, value], i) => {
+  [
+    [t.finish, t.red],
+    [t.height, "32 cm"],
+    [t.diameter, "24 cm"],
+    [t.cable, "1.8 m"],
+  ].forEach(([key, value], i) => {
     const y = 538 + i * 41;
     a.rect(309, y - 9, 248, 1, teal);
     a.text(key, 309, y, 104, 14, teal, true);
@@ -54,7 +60,8 @@ export function ratecard({ page }: Publication, { ratecard: t }: PdfTexts) {
 }
 
 export function furnish({ page }: Publication, { furnish: t }: PdfTexts) {
-  const ochre = "#864b28", linen = "#f2eee5";
+  const ochre = "#864b28",
+    linen = "#f2eee5";
   const a = page();
   a.rect(0, 0, 595, 842, linen);
   a.text(t.series, 38, 32, 300, 12, ochre, true);
@@ -80,7 +87,8 @@ export function furnish({ page }: Publication, { furnish: t }: PdfTexts) {
 }
 
 export function nocturne({ page }: Publication, { nocturne: t }: PdfTexts) {
-  const night = "#231338", pink = "#ff9ad9";
+  const night = "#231338",
+    pink = "#ff9ad9";
   const a = page();
   a.rect(0, 0, 595, 842, night);
   a.photo("opera", 0, 283, 595, 474);
@@ -111,7 +119,8 @@ export function nocturne({ page }: Publication, { nocturne: t }: PdfTexts) {
 }
 
 export function foresee({ page }: Publication, { foresee: t }: PdfTexts) {
-  const blue = "#18347c", lemon = "#ffd13c";
+  const blue = "#18347c",
+    lemon = "#ffd13c";
   const a = page();
   a.rect(0, 0, 595, 842, lemon);
   a.text(t.series, 33, 29, 507, 14, blue, true);

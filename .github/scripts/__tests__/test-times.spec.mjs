@@ -5,41 +5,66 @@ import { besideSeconds, browserSeconds, median, table, unitSeconds } from "../te
 const log = (...entries) => entries.map(([time, text]) => `2026-01-01T00:${time}.0000000Z ${text}`).join("\n") + "\n";
 
 test("a unit shard's log gives the seconds printed for each file", () => {
-  assert.deepEqual([...unitSeconds(log(
-    ["00:01", "✔ a test (12.5ms)"],
-    ["00:02", "File duration (ms) apps/api/src/a.test.ts 61500.25"],
-    ["00:03", "File duration (ms) modules/mail/server/b.test.ts 300"],
-  ))], [["apps/api/src/a.test.ts", 61.50025], ["modules/mail/server/b.test.ts", 0.3]]);
+  assert.deepEqual(
+    [
+      ...unitSeconds(
+        log(
+          ["00:01", "✔ a test (12.5ms)"],
+          ["00:02", "File duration (ms) apps/api/src/a.test.ts 61500.25"],
+          ["00:03", "File duration (ms) modules/mail/server/b.test.ts 300"],
+        ),
+      ),
+    ],
+    [
+      ["apps/api/src/a.test.ts", 61.50025],
+      ["modules/mail/server/b.test.ts", 0.3],
+    ],
+  );
 });
 
 test("a browser file counts its retries and the servers it starts, and only in the shard's own step", () => {
-  const seconds = browserSeconds("\uFEFF" + log(
-    ["00:00", "##[group]Run node .github/scripts/test-shards.mjs browser 1 8 list"],
-    ["01:00", "Running 4 tests using 1 worker"],
-    ["01:05", "  \u001B[32m✓\u001B[39m    1 [chrome] › tests/a.spec.ts:5:1 › opens (4.0s)"],
-    // The test took 3 seconds, the server it needed took the other 27.
-    ["01:35", "  ✘    2 [chrome] › tests/nested/b.spec.ts:7:3 › saves › twice (3.0s)"],
-    ["01:45", "  ✓    3 [chrome] › tests/nested/b.spec.ts:7:3 › saves › twice (retry #1) (3.0s)"],
-    ["01:46", "  -    4 [chrome] › tests/a.spec.ts:9:1 › waits for a service"],
-    ["02:00", "##[group]Run pnpm test:e2e tests/covers.spec.ts"],
-    ["02:10", "Running 1 test using 1 worker"],
-    ["02:50", "  ✓    1 [chrome] › tests/a.spec.ts:9:1 › waits for a service (40.0s)"],
-  ));
-  assert.deepEqual([...seconds], [["tests/a.spec.ts", 6], ["tests/nested/b.spec.ts", 40]]);
+  const seconds = browserSeconds(
+    "\uFEFF" +
+      log(
+        ["00:00", "##[group]Run node .github/scripts/test-shards.mjs browser 1 8 list"],
+        ["01:00", "Running 4 tests using 1 worker"],
+        ["01:05", "  \u001B[32m✓\u001B[39m    1 [chrome] › tests/a.spec.ts:5:1 › opens (4.0s)"],
+        // The test took 3 seconds, the server it needed took the other 27.
+        ["01:35", "  ✘    2 [chrome] › tests/nested/b.spec.ts:7:3 › saves › twice (3.0s)"],
+        ["01:45", "  ✓    3 [chrome] › tests/nested/b.spec.ts:7:3 › saves › twice (retry #1) (3.0s)"],
+        ["01:46", "  -    4 [chrome] › tests/a.spec.ts:9:1 › waits for a service"],
+        ["02:00", "##[group]Run pnpm test:e2e tests/covers.spec.ts"],
+        ["02:10", "Running 1 test using 1 worker"],
+        ["02:50", "  ✓    1 [chrome] › tests/a.spec.ts:9:1 › waits for a service (40.0s)"],
+      ),
+  );
+  assert.deepEqual(
+    [...seconds],
+    [
+      ["tests/a.spec.ts", 6],
+      ["tests/nested/b.spec.ts", 40],
+    ],
+  );
 });
 
 test("the time beside a shard is that of the steps after it", () => {
   const step = (name, from, to, conclusion = "success") => ({
-    name, conclusion, started_at: `2026-01-01T00:${from}Z`, completed_at: `2026-01-01T00:${to}Z`,
+    name,
+    conclusion,
+    started_at: `2026-01-01T00:${from}Z`,
+    completed_at: `2026-01-01T00:${to}Z`,
   });
-  assert.equal(besideSeconds([
-    step("Run pnpm install", "00:00", "00:30"),
-    step("Unit and API tests, shard 1 of 8", "00:30", "10:30"),
-    step("The drill", "10:30", "11:10"),
-    step("Another suite", "11:10", "11:10", "skipped"),
-    step("Post Run actions/checkout@v4", "11:10", "11:20"),
-    step("Complete job", "11:20", "11:21"),
-  ]), 40);
+  assert.equal(
+    besideSeconds([
+      step("Run pnpm install", "00:00", "00:30"),
+      step("Unit and API tests, shard 1 of 8", "00:30", "10:30"),
+      step("The drill", "10:30", "11:10"),
+      step("Another suite", "11:10", "11:10", "skipped"),
+      step("Post Run actions/checkout@v4", "11:10", "11:20"),
+      step("Complete job", "11:20", "11:21"),
+    ]),
+    40,
+  );
 });
 
 test("the table holds the median of what differs from the guess for an unknown file", () => {
@@ -51,6 +76,11 @@ test("the table holds the median of what differs from the guess for an unknown f
     ["modules/mail/server/short.test.ts", [0.1]],
     ["tests/removed.spec.ts", [500]],
   ]);
-  const files = ["tests/new.spec.ts", "tests/long.spec.ts", "tests/guessed.spec.ts", "modules/mail/server/short.test.ts"];
+  const files = [
+    "tests/new.spec.ts",
+    "tests/long.spec.ts",
+    "tests/guessed.spec.ts",
+    "modules/mail/server/short.test.ts",
+  ];
   assert.deepEqual(table(measured, files), { "tests/long.spec.ts": 120 });
 });

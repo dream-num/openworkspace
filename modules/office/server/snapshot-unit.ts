@@ -54,7 +54,10 @@ function ownUnitIdsOf(snapshot: { id?: unknown; resources?: unknown }, targetUni
   if (!Array.isArray(snapshot.resources)) return own;
   for (const resource of snapshot.resources as SnapshotResource[]) {
     if (typeof resource?.name !== "string") continue;
-    if (OWNED_UNIT_RESOURCES.test(resource.name) || (PROTECTION_RESOURCES.test(resource.name) && !resource.name.includes("AuthzIoMock"))) {
+    if (
+      OWNED_UNIT_RESOURCES.test(resource.name) ||
+      (PROTECTION_RESOURCES.test(resource.name) && !resource.name.includes("AuthzIoMock"))
+    ) {
       const parsed = parseJson(resource.data);
       if (parsed !== undefined) collectUnitIds(parsed, targetUnitId, own);
     } else if (resource.name === "SHEET_PIVOT_TABLE_PLUGIN") {

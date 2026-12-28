@@ -34,7 +34,8 @@ export interface ApprovalLimitsPort {
 }
 
 export const APPROVAL_LIMITS = token<ApprovalLimitsPort>(
-  "authorization.approval-limits", "Per-template decision rights and general role limits for approval routes",
+  "authorization.approval-limits",
+  "Per-template decision rights and general role limits for approval routes",
 );
 
 export const APPROVAL_CATEGORIES = token<{
@@ -103,7 +104,13 @@ export interface ApprovalCardActionsPort {
   ): Promise<ApprovalChatCardView | undefined>;
   decideFromCard(
     context: ExecutionContext,
-    input: { requestId: string; messageId: string; conversationId: string; decision: "approved" | "declined"; comment?: string },
+    input: {
+      requestId: string;
+      messageId: string;
+      conversationId: string;
+      decision: "approved" | "declined";
+      comment?: string;
+    },
   ): Promise<ApprovalChatCardView>;
 }
 
@@ -227,14 +234,8 @@ export interface ApprovalFlowPort {
     context: ExecutionContext,
     input: AdvanceApprovalRunInput,
   ): Promise<{ advanced: boolean; state?: string }>;
-  insertApprovalStep?(
-    context: ExecutionContext,
-    input: InsertApprovalStepInput,
-  ): Promise<{ inserted: boolean }>;
-  getApprovalRun?(
-    context: ExecutionContext,
-    flowRunId: string,
-  ): Promise<ApprovalFlowRunSnapshot | undefined>;
+  insertApprovalStep?(context: ExecutionContext, input: InsertApprovalStepInput): Promise<{ inserted: boolean }>;
+  getApprovalRun?(context: ExecutionContext, flowRunId: string): Promise<ApprovalFlowRunSnapshot | undefined>;
 }
 
 export const APPROVAL_FLOW_PORT = token<ApprovalFlowPort>(
@@ -290,7 +291,11 @@ export interface CalendarAvailabilitySnapshot {
 
 /** Provided by `modules/calendar/server` so `modules/approvals` and `modules/notifications` can detect OOO and free/busy status. */
 export interface CalendarOooPort {
-  isOutOfOffice(workspace: string, userId: string, at: number): Promise<{ outOfOffice: boolean; until?: number; summary?: string }>;
+  isOutOfOffice(
+    workspace: string,
+    userId: string,
+    at: number,
+  ): Promise<{ outOfOffice: boolean; until?: number; summary?: string }>;
   availability?(workspace: string, userId: string, at: number): Promise<CalendarAvailabilitySnapshot>;
 }
 
@@ -302,7 +307,14 @@ export const CALENDAR_OOO_PORT = token<CalendarOooPort>(
 
 /** Provided by `modules/approvals/server` so `modules/notifications` can resolve a person's active away delegate (K.6). */
 export interface AwayDelegatePort {
-  getActiveDelegate(workspace: string, userId: string, at: number): Promise<{ delegateUserId: string; reason?: string; startsAt?: number; updatedAt?: number; transferPending?: boolean } | undefined>;
+  getActiveDelegate(
+    workspace: string,
+    userId: string,
+    at: number,
+  ): Promise<
+    | { delegateUserId: string; reason?: string; startsAt?: number; updatedAt?: number; transferPending?: boolean }
+    | undefined
+  >;
 }
 
 export const AWAY_DELEGATE_PORT = token<AwayDelegatePort>(

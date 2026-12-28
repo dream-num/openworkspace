@@ -1,4 +1,5 @@
-import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT, type AdminSurfaceContext, type ContentRef, type ContextEnvelope } from "@open-workspace/core/surface";
+import { ADMIN_CONTEXT_PROVIDER, GENERAL_CONTEXT } from "@open-workspace/core/surface";
+import type { AdminSurfaceContext, ContentRef, ContextEnvelope } from "@open-workspace/core/surface";
 
 export { ADMIN_CONTEXT_PROVIDER, type AdminSurfaceContext };
 
@@ -28,17 +29,28 @@ export interface EditorSurface {
 export const providerId = (module: string, surface: string) => `${module}.${surface}`;
 
 /** Content a reader may read with its own permission: the capability that reads it, its input, and what it is. */
-export const capability = (id: string, input: Record<string, unknown>, description: string): Omit<ContentRef, "resource"> => ({ capability: id, input, description });
+export const capability = (
+  id: string,
+  input: Record<string, unknown>,
+  description: string,
+): Omit<ContentRef, "resource"> => ({ capability: id, input, description });
 
 type Provider = () => SurfaceDescription;
 const levels = { page: 0, section: 1, editor: 2, focus: 3 } as const;
 const providers: { provider: Provider; level: number; visit: symbol; insertDraft?: (text: string) => boolean }[] = [];
 const listeners = new Set<() => void>();
 let generation = 0;
-const changed = () => { generation += 1; for (const listener of listeners) listener(); };
+const changed = () => {
+  generation += 1;
+  for (const listener of listeners) listener();
+};
 
 /** Makes `provider` the surface in front until the function it answers is called. */
-export function provideSurface(provider: Provider, level: keyof typeof levels = "page", insertDraft?: (text: string) => boolean): () => void {
+export function provideSurface(
+  provider: Provider,
+  level: keyof typeof levels = "page",
+  insertDraft?: (text: string) => boolean,
+): () => void {
   const entry = { provider, level: levels[level], visit: Symbol(), insertDraft };
   // Kept in order of level, the latest last among equals, so the one in front is the last.
   const at = providers.findIndex((other) => other.level > entry.level);
@@ -61,7 +73,11 @@ export function describeSurface(): SurfaceDescription {
     // A provider that cannot answer, as an editor still loading, leaves the general description of the same page.
     const below = providers.at(-2)?.provider;
     if (below) {
-      try { return below(); } catch { /* fall through to default surface */ }
+      try {
+        return below();
+      } catch {
+        /* fall through to default surface */
+      }
     }
     return { moduleId: "workspace", surfaceId: "#/", resources: [], providerId: GENERAL_CONTEXT };
   }
@@ -98,20 +114,27 @@ export function provideAdminSurface(
   surfaceId?: string,
   level: "section" | "editor" | "focus" = "editor",
 ): () => void {
-  const resolvedSurfaceId = surfaceId ?? (typeof window !== "undefined" ? (window.location.hash || "#/admin") : "#/admin");
-  return provideSurface(() => ({
-    moduleId: "admin",
-    surfaceId: resolvedSurfaceId,
-    resources: [],
-    providerId: ADMIN_CONTEXT_PROVIDER,
-    viewState: adminContext,
-    adminContext,
-    extensions: { admin: adminContext },
-  }), level);
+  const resolvedSurfaceId =
+    surfaceId ?? (typeof window !== "undefined" ? window.location.hash || "#/admin" : "#/admin");
+  return provideSurface(
+    () => ({
+      moduleId: "admin",
+      surfaceId: resolvedSurfaceId,
+      resources: [],
+      providerId: ADMIN_CONTEXT_PROVIDER,
+      viewState: adminContext,
+      adminContext,
+      extensions: { admin: adminContext },
+    }),
+    level,
+  );
 }
 
 let secretaryFocusRelease: (() => void) | undefined;
-type SecretaryPrompt = string | { starter: string; projects?: { id: string; title: string; linkedSince?: number }[] } | { summarize: { id: string; name: string; kind: string }; prompt: string };
+type SecretaryPrompt =
+  | string
+  | { starter: string; projects?: { id: string; title: string; linkedSince?: number }[] }
+  | { summarize: { id: string; name: string; kind: string }; prompt: string };
 let secretaryPrompt: SecretaryPrompt | undefined;
 let panelOpener: ((id: string) => void) | undefined;
 const secretaryListeners = new Set<() => void>();
@@ -135,18 +158,20 @@ export function clearSecretaryFocus(): void {
  * Opens the Copilot secretary panel with an Admin item or Attention item's full `ContextEnvelope`
  * pre-attached and an optional prompt pre-filled in the composer (BP63 O.5, BP62 K.5).
  */
-export function askSecretary(options: (
-  | { adminContext: AdminSurfaceContext; surfaceId?: string }
-  | { surface: SurfaceDescription }
-) & { prompt?: SecretaryPrompt }): void {
+export function askSecretary(
+  options: ({ adminContext: AdminSurfaceContext; surfaceId?: string } | { surface: SurfaceDescription }) & {
+    prompt?: SecretaryPrompt;
+  },
+): void {
   if (!hashListenerBound && typeof window !== "undefined") {
     hashListenerBound = true;
     window.addEventListener("hashchange", clearSecretaryFocus);
   }
   clearSecretaryFocus();
-  secretaryFocusRelease = "adminContext" in options
-    ? provideAdminSurface(options.adminContext, options.surfaceId, "focus")
-    : provideSurface(() => options.surface, "focus");
+  secretaryFocusRelease =
+    "adminContext" in options
+      ? provideAdminSurface(options.adminContext, options.surfaceId, "focus")
+      : provideSurface(() => options.surface, "focus");
   focusSecretaryComposer(options.prompt);
 }
 
@@ -184,11 +209,23 @@ export function focusAdminReview(element: HTMLElement | null) {
   const pending = reviewFocus;
   if (!element || !pending || pending.target !== element.dataset.reviewControl) return;
   requestAnimationFrame(() => {
-    if (!element.isConnected || reviewFocus !== pending || pending.page !== location.hash || performance.now() > pending.until) return;
+    if (
+      !element.isConnected ||
+      reviewFocus !== pending ||
+      pending.page !== location.hash ||
+      performance.now() > pending.until
+    )
+      return;
     reviewFocus = undefined;
     element.focus({ preventScroll: true });
     element.scrollIntoView({ block: "center", inline: "nearest" });
     element.dataset.reviewFocused = "";
-    element.addEventListener("blur", () => { delete element.dataset.reviewFocused; }, { once: true });
+    element.addEventListener(
+      "blur",
+      () => {
+        delete element.dataset.reviewFocused;
+      },
+      { once: true },
+    );
   });
 }

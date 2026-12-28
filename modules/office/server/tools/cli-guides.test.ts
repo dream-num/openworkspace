@@ -8,7 +8,8 @@ import { textCost } from "@open-workspace/server-core/models";
 import { readCliGuide } from "./cli-guides.ts";
 
 const manifest = JSON.parse(readFileSync(new URL("../../cli-guides/manifest.json", import.meta.url), "utf8")) as {
-  revision: string; hashes: Record<string, string>;
+  revision: string;
+  hashes: Record<string, string>;
 };
 
 test("pinned CLI skills and linked references round-trip exactly through bounded pages", async () => {

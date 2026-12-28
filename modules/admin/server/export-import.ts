@@ -12,14 +12,16 @@ import {
   EXPORT_IMPORT_RESOURCE,
   exportImportCapabilities,
   exportImportEvents,
-  type ExportImportFileInput,
-  type ExportImportItem,
-  type ExportImportJob,
-  type ExportImportSource,
-  type ExportImportStatus,
+} from "@open-workspace/core/export-import";
+import type {
+  ExportImportFileInput,
+  ExportImportJob,
+  ExportImportSource,
+  ExportImportStatus,
 } from "@open-workspace/core/export-import";
 import { administers } from "@open-workspace/core/organization";
-import { noteAudit, type AuditRepository } from "@open-workspace/server-core/audit";
+import { noteAudit } from "@open-workspace/server-core/audit";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { createZipArchive } from "@open-workspace/server-core/data-export";
 import type { Events } from "@open-workspace/server-core/events";
@@ -27,8 +29,8 @@ import {
   classifyImportBundle,
   defaultDestinationFolderName,
   extensionOf,
-  type BundleEntry,
 } from "@open-workspace/server-core/export-import/classify";
+import type { BundleEntry } from "@open-workspace/server-core/export-import/classify";
 import { parseCsvRows } from "@open-workspace/server-core/export-import/contacts-table";
 import type {
   CalendarImportPort,
@@ -68,7 +70,10 @@ function isOrgAdmin(context: ExecutionContext): boolean {
 
 function requireActiveMemberCaller(context: ExecutionContext): void {
   if (context.actor.kind !== "person" || context.role === "guest") {
-    throw new WorkspaceError("forbidden", "Only active non-guest organization members can preview or run export imports.");
+    throw new WorkspaceError(
+      "forbidden",
+      "Only active non-guest organization members can preview or run export imports.",
+    );
   }
 }
 
@@ -101,14 +106,20 @@ function decodeBase64Strict(raw: string, label: string, maxBytes: number): Buffe
   if (stripped.length === 0) return Buffer.alloc(0);
   // Rough upper bound check before decoding so huge payloads never allocate needlessly.
   if (Math.ceil((stripped.length * 3) / 4) > maxBytes + 4) {
-    throw new WorkspaceError("invalid_input", `${label} exceeds the maximum allowed size (${Math.floor(maxBytes / (1024 * 1024))} MiB).`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `${label} exceeds the maximum allowed size (${Math.floor(maxBytes / (1024 * 1024))} MiB).`,
+    );
   }
   if (!BASE64_RE.test(stripped)) {
     throw new WorkspaceError("invalid_input", `${label} is not valid base64.`);
   }
   const decoded = Buffer.from(stripped, "base64");
   if (decoded.byteLength > maxBytes) {
-    throw new WorkspaceError("invalid_input", `${label} exceeds the maximum allowed size (${Math.floor(maxBytes / (1024 * 1024))} MiB).`);
+    throw new WorkspaceError(
+      "invalid_input",
+      `${label} exceeds the maximum allowed size (${Math.floor(maxBytes / (1024 * 1024))} MiB).`,
+    );
   }
   return decoded;
 }
@@ -161,7 +172,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
       return { id: context.actor.id, name: context.actor.name };
     }
     if (!isOrgAdmin(context)) {
-      throw new WorkspaceError("forbidden", "Only organization administrators can import data on behalf of another member.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only organization administrators can import data on behalf of another member.",
+      );
     }
     if (!memberships) {
       throw new WorkspaceError("not_found", `Member "${targetId}" was not found in this organization.`);
@@ -197,35 +211,37 @@ export function exportImportService(options: ExportImportServiceOptions) {
     outcome: "done" | "internal" = "done",
   ) {
     if (!audit) return;
-    await audit.add({
-      id: randomUUID(),
-      workspace: context.workspace,
-      at: clock(),
-      actor: context.actor,
-      channel: context.channel,
-      capability,
-      outcome,
-      requestId: context.requestId,
-      ...(context.correlationId ? { correlationId: context.correlationId } : {}),
-      ...(context.taskId ? { taskId: context.taskId } : {}),
-      ...(context.delegation ? { delegation: context.delegation } : {}),
-      operation: {
-        service: "admin",
-        resource: { workspace: context.workspace, type: EXPORT_IMPORT_RESOURCE, id: job.id },
-        ...(job.targetUser.id !== context.actor.id ? { onBehalfOf: job.targetUser.id } : {}),
-        exportImport: {
-          jobId: job.id,
-          source: job.sourceDetected,
-          targetUserId: job.targetUser.id,
-          stage,
-          willImport: job.counts.willImport,
-          willSkip: job.counts.willSkip,
-          succeeded: job.counts.succeeded,
-          skipped: job.counts.skipped,
-          failed: job.counts.failed,
+    await audit
+      .add({
+        id: randomUUID(),
+        workspace: context.workspace,
+        at: clock(),
+        actor: context.actor,
+        channel: context.channel,
+        capability,
+        outcome,
+        requestId: context.requestId,
+        ...(context.correlationId ? { correlationId: context.correlationId } : {}),
+        ...(context.taskId ? { taskId: context.taskId } : {}),
+        ...(context.delegation ? { delegation: context.delegation } : {}),
+        operation: {
+          service: "admin",
+          resource: { workspace: context.workspace, type: EXPORT_IMPORT_RESOURCE, id: job.id },
+          ...(job.targetUser.id !== context.actor.id ? { onBehalfOf: job.targetUser.id } : {}),
+          exportImport: {
+            jobId: job.id,
+            source: job.sourceDetected,
+            targetUserId: job.targetUser.id,
+            stage,
+            willImport: job.counts.willImport,
+            willSkip: job.counts.willSkip,
+            succeeded: job.counts.succeeded,
+            skipped: job.counts.skipped,
+            failed: job.counts.failed,
+          },
         },
-      },
-    }).catch(() => undefined);
+      })
+      .catch(() => undefined);
   }
 
   async function cleanupPayload(payloadKey: string | undefined) {
@@ -318,9 +334,8 @@ export function exportImportService(options: ExportImportServiceOptions) {
         }
       }
 
-      const folderPrefix = claimed.destinationFolderName && !claimed.destinationFolderId
-        ? `${claimed.destinationFolderName}/`
-        : "";
+      const folderPrefix =
+        claimed.destinationFolderName && !claimed.destinationFolderId ? `${claimed.destinationFolderName}/` : "";
 
       for (const item of items) {
         if (signal.aborted) {
@@ -352,21 +367,26 @@ export function exportImportService(options: ExportImportServiceOptions) {
           if (item.kind === "drive_file") {
             if (!drivePort) throw new WorkspaceError("not_configured", "Drive import service is unavailable.");
             const rawTarget = item.targetPath ?? item.sourcePath;
-            const stripped = folderPrefix && rawTarget.startsWith(folderPrefix)
-              ? rawTarget.slice(folderPrefix.length)
-              : rawTarget;
+            const stripped =
+              folderPrefix && rawTarget.startsWith(folderPrefix) ? rawTarget.slice(folderPrefix.length) : rawTarget;
             const segments = stripped.split("/").filter(Boolean);
             const filename = segments.pop() ?? item.sourcePath.split("/").pop() ?? "Untitled";
-            const parentId = segments.length > 0
-              ? await drivePort.ensureFolderPath(workspace, claimed.targetUser.id, rootFolderId, segments, context)
-              : rootFolderId;
-            const result = await drivePort.importFile(workspace, claimed.targetUser.id, {
-              parentId,
-              name: filename,
-              bytes,
-              mediaType: item.mediaType ?? "application/octet-stream",
-              convertOffice: claimed.convertOffice,
-            }, context);
+            const parentId =
+              segments.length > 0
+                ? await drivePort.ensureFolderPath(workspace, claimed.targetUser.id, rootFolderId, segments, context)
+                : rootFolderId;
+            const result = await drivePort.importFile(
+              workspace,
+              claimed.targetUser.id,
+              {
+                parentId,
+                name: filename,
+                bytes,
+                mediaType: item.mediaType ?? "application/octet-stream",
+                convertOffice: claimed.convertOffice,
+              },
+              context,
+            );
             if (result.status === "created") {
               await ready.repository.updateItem(workspace, claimed.id, item.id, {
                 status: "succeeded",
@@ -389,16 +409,22 @@ export function exportImportService(options: ExportImportServiceOptions) {
             }
           } else if (item.kind === "calendar_ics") {
             if (!calendarPort) throw new WorkspaceError("not_configured", "Calendar import service is unavailable.");
-            const result = await calendarPort.importIcs(workspace, claimed.targetUser.id, {
-              ics: bytes.toString("utf8"),
-              ...(claimed.calendarId ? { calendarId: claimed.calendarId } : {}),
-              skipExisting: true,
-            }, context);
+            const result = await calendarPort.importIcs(
+              workspace,
+              claimed.targetUser.id,
+              {
+                ics: bytes.toString("utf8"),
+                ...(claimed.calendarId ? { calendarId: claimed.calendarId } : {}),
+                skipExisting: true,
+              },
+              context,
+            );
             for (const w of result.warnings.slice(0, 5)) warnings.push(`${item.sourcePath}: ${w}`);
             if (result.imported > 0) {
-              const note = result.skipped > 0
-                ? `Imported ${result.imported} event(s); ${result.skipped} duplicate UID(s) skipped.`
-                : undefined;
+              const note =
+                result.skipped > 0
+                  ? `Imported ${result.imported} event(s); ${result.skipped} duplicate UID(s) skipped.`
+                  : undefined;
               await ready.repository.updateItem(workspace, claimed.id, item.id, {
                 status: "succeeded",
                 ...(result.createdIds[0] ? { createdId: result.createdIds[0] } : {}),
@@ -414,21 +440,28 @@ export function exportImportService(options: ExportImportServiceOptions) {
                 status: "skipped",
                 createdCount: 0,
                 skippedCount: result.skipped,
-                reason: result.skipped > 0
-                  ? `All ${result.skipped} event(s) already exist in target calendar (duplicate UIDs skipped).`
-                  : "No importable events found in iCalendar file.",
+                reason:
+                  result.skipped > 0
+                    ? `All ${result.skipped} event(s) already exist in target calendar (duplicate UIDs skipped).`
+                    : "No importable events found in iCalendar file.",
               });
               counts.skipped++;
               counts.skippedRecords += result.skipped;
             }
           } else if (item.kind === "contacts_vcard") {
             if (!contactsPort) throw new WorkspaceError("not_configured", "Contacts import service is unavailable.");
-            const result = await contactsPort.importVCard(workspace, claimed.targetUser.id, bytes.toString("utf8"), context);
+            const result = await contactsPort.importVCard(
+              workspace,
+              claimed.targetUser.id,
+              bytes.toString("utf8"),
+              context,
+            );
             for (const w of result.warnings.slice(0, 5)) warnings.push(`${item.sourcePath}: ${w}`);
             if (result.imported > 0) {
-              const note = result.skipped > 0
-                ? `Imported ${result.imported} contact(s); ${result.skipped} duplicate(s) skipped.`
-                : undefined;
+              const note =
+                result.skipped > 0
+                  ? `Imported ${result.imported} contact(s); ${result.skipped} duplicate(s) skipped.`
+                  : undefined;
               await ready.repository.updateItem(workspace, claimed.id, item.id, {
                 status: "succeeded",
                 ...(result.createdIds[0] ? { createdId: result.createdIds[0] } : {}),
@@ -444,9 +477,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
                 status: "skipped",
                 createdCount: 0,
                 skippedCount: result.skipped,
-                reason: result.skipped > 0
-                  ? `All ${result.skipped} contact(s) already exist (duplicates skipped).`
-                  : "No importable contacts found in vCard file.",
+                reason:
+                  result.skipped > 0
+                    ? `All ${result.skipped} contact(s) already exist (duplicates skipped).`
+                    : "No importable contacts found in vCard file.",
               });
               counts.skipped++;
               counts.skippedRecords += result.skipped;
@@ -454,15 +488,14 @@ export function exportImportService(options: ExportImportServiceOptions) {
           } else if (item.kind === "contacts_table") {
             if (!contactsPort) throw new WorkspaceError("not_configured", "Contacts import service is unavailable.");
             const ext = extensionOf(item.sourcePath);
-            const rows = ext === "xlsx"
-              ? readXlsxRows(bytes)
-              : parseCsvRows(bytes.toString("utf8"));
+            const rows = ext === "xlsx" ? readXlsxRows(bytes) : parseCsvRows(bytes.toString("utf8"));
             const result = await contactsPort.importTable(workspace, claimed.targetUser.id, rows, context);
             for (const w of result.warnings.slice(0, 5)) warnings.push(`${item.sourcePath}: ${w}`);
             if (result.imported > 0) {
-              const note = result.skipped > 0
-                ? `Imported ${result.imported} contact(s); ${result.skipped} duplicate(s) skipped.`
-                : undefined;
+              const note =
+                result.skipped > 0
+                  ? `Imported ${result.imported} contact(s); ${result.skipped} duplicate(s) skipped.`
+                  : undefined;
               await ready.repository.updateItem(workspace, claimed.id, item.id, {
                 status: "succeeded",
                 ...(result.createdIds[0] ? { createdId: result.createdIds[0] } : {}),
@@ -478,9 +511,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
                 status: "skipped",
                 createdCount: 0,
                 skippedCount: result.skipped,
-                reason: result.skipped > 0
-                  ? `All ${result.skipped} contact(s) already exist (duplicates skipped).`
-                  : "No importable contacts found in address book table.",
+                reason:
+                  result.skipped > 0
+                    ? `All ${result.skipped} contact(s) already exist (duplicates skipped).`
+                    : "No importable contacts found in address book table.",
               });
               counts.skipped++;
               counts.skippedRecords += result.skipped;
@@ -497,47 +531,72 @@ export function exportImportService(options: ExportImportServiceOptions) {
         }
       }
 
-      const finalStatus: "completed" | "completed_with_errors" = counts.failed > 0 ? "completed_with_errors" : "completed";
+      const finalStatus: "completed" | "completed_with_errors" =
+        counts.failed > 0 ? "completed_with_errors" : "completed";
       const completedAt = clock();
-      const finished = await ready.repository.updateJob(workspace, claimed.id, {
-        status: finalStatus,
-        counts,
-        warnings: warnings.slice(0, 50),
-        payloadKey: undefined,
-        completedAt,
-      }, { expectedStatus: "running" });
+      const finished = await ready.repository.updateJob(
+        workspace,
+        claimed.id,
+        {
+          status: finalStatus,
+          counts,
+          warnings: warnings.slice(0, 50),
+          payloadKey: undefined,
+          completedAt,
+        },
+        { expectedStatus: "running" },
+      );
 
       if (finished) {
         await recordAudit(context, "admin.import.complete", finished, "completed", "done");
-        await events?.publish(context, exportImportEvents.completed.type, {
-          id: finished.id,
-          status: finalStatus,
-          sourceDetected: finished.sourceDetected,
-          targetUserId: finished.targetUser.id,
-          succeeded: counts.succeeded,
-          skipped: counts.skipped,
-          failed: counts.failed,
-        }, { subject: finished.id }).catch(() => undefined);
+        await events
+          ?.publish(
+            context,
+            exportImportEvents.completed.type,
+            {
+              id: finished.id,
+              status: finalStatus,
+              sourceDetected: finished.sourceDetected,
+              targetUserId: finished.targetUser.id,
+              succeeded: counts.succeeded,
+              skipped: counts.skipped,
+              failed: counts.failed,
+            },
+            { subject: finished.id },
+          )
+          .catch(() => undefined);
       }
 
       return { jobId: claimed.id, status: finalStatus, counts };
     } catch (error) {
       const message = error instanceof Error ? error.message : "Import job failed.";
-      const failed = await ready.repository.updateJob(workspace, claimed.id, {
-        status: "failed",
-        counts,
-        warnings: warnings.slice(0, 50),
-        payloadKey: undefined,
-        completedAt: clock(),
-        error: message,
-      }, { expectedStatus: "running" });
+      const failed = await ready.repository.updateJob(
+        workspace,
+        claimed.id,
+        {
+          status: "failed",
+          counts,
+          warnings: warnings.slice(0, 50),
+          payloadKey: undefined,
+          completedAt: clock(),
+          error: message,
+        },
+        { expectedStatus: "running" },
+      );
       if (failed) {
         await recordAudit(context, "admin.import.complete", failed, "failed", "internal");
-        await events?.publish(context, exportImportEvents.failed.type, {
-          id: failed.id,
-          targetUserId: failed.targetUser.id,
-          error: message,
-        }, { subject: failed.id }).catch(() => undefined);
+        await events
+          ?.publish(
+            context,
+            exportImportEvents.failed.type,
+            {
+              id: failed.id,
+              targetUserId: failed.targetUser.id,
+              error: message,
+            },
+            { subject: failed.id },
+          )
+          .catch(() => undefined);
       }
       throw error;
     } finally {
@@ -582,7 +641,11 @@ export function exportImportService(options: ExportImportServiceOptions) {
             await settlePreviewExpiry(prev, context);
           }
         }
-        const activePreviewCount = await ready.repository.countActivePreviews(context.workspace, context.actor.id, clock());
+        const activePreviewCount = await ready.repository.countActivePreviews(
+          context.workspace,
+          context.actor.id,
+          clock(),
+        );
         if (activePreviewCount >= EXPORT_IMPORT_MAX_ACTIVE_PREVIEWS_PER_USER) {
           throw new WorkspaceError(
             "conflict",
@@ -604,7 +667,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
         const hasArchive = typeof input.archiveBase64 === "string" && input.archiveBase64.trim().length > 0;
         const hasFiles = Array.isArray(input.files) && input.files.length > 0;
         if (!hasArchive && !hasFiles) {
-          throw new WorkspaceError("invalid_input", "Provide either a .zip archive (archiveBase64) or at least one file (files).");
+          throw new WorkspaceError(
+            "invalid_input",
+            "Provide either a .zip archive (archiveBase64) or at least one file (files).",
+          );
         }
         if (hasArchive && hasFiles) {
           throw new WorkspaceError("invalid_input", "Provide either archiveBase64 or files, not both.");
@@ -621,9 +687,16 @@ export function exportImportService(options: ExportImportServiceOptions) {
         if (input.destinationFolderId) {
           const drivePort = options.drivePort?.();
           if (!drivePort) throw new WorkspaceError("not_configured", "Drive import service is unavailable.");
-          const folder = await drivePort.resolveDestinationFolder(context.workspace, targetUser.id, input.destinationFolderId);
+          const folder = await drivePort.resolveDestinationFolder(
+            context.workspace,
+            targetUser.id,
+            input.destinationFolderId,
+          );
           if (!folder) {
-            throw new WorkspaceError("not_found", "The specified destination Drive folder was not found or is not writable by the target user.");
+            throw new WorkspaceError(
+              "not_found",
+              "The specified destination Drive folder was not found or is not writable by the target user.",
+            );
           }
           destinationFolderId = folder.id;
           resolvedFolderLabel = folder.name;
@@ -656,7 +729,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
             const data = decodeBase64Strict(file.contentBase64, `File "${cleanPath}"`, EXPORT_IMPORT_MAX_ARCHIVE_BYTES);
             totalBytes += data.byteLength;
             if (totalBytes > EXPORT_IMPORT_MAX_UNCOMPRESSED_BYTES) {
-              throw new WorkspaceError("invalid_input", `Uploaded files exceed maximum cumulative size (${Math.floor(EXPORT_IMPORT_MAX_UNCOMPRESSED_BYTES / (1024 * 1024))} MiB).`);
+              throw new WorkspaceError(
+                "invalid_input",
+                `Uploaded files exceed maximum cumulative size (${Math.floor(EXPORT_IMPORT_MAX_UNCOMPRESSED_BYTES / (1024 * 1024))} MiB).`,
+              );
             }
             entries.push({
               path: cleanPath,
@@ -674,15 +750,16 @@ export function exportImportService(options: ExportImportServiceOptions) {
         });
         const destinationFolderName = destinationFolderId
           ? resolvedFolderLabel
-          : (input.destinationFolderName?.trim().slice(0, 200) || defaultDestinationFolderName(tentative.sourceDetected));
+          : input.destinationFolderName?.trim().slice(0, 200) || defaultDestinationFolderName(tentative.sourceDetected);
 
         // Re-classify with the resolved destination folder label if it was defaulted from auto-detection.
-        const classified = resolvedFolderLabel || input.destinationFolderName?.trim()
-          ? tentative
-          : classifyImportBundle(jobId, entries, archiveName, sourceRequested, {
-            convertOffice,
-            destinationFolderLabel: destinationFolderName,
-          });
+        const classified =
+          resolvedFolderLabel || input.destinationFolderName?.trim()
+            ? tentative
+            : classifyImportBundle(jobId, entries, archiveName, sourceRequested, {
+                convertOffice,
+                destinationFolderLabel: destinationFolderName,
+              });
 
         // Check BP26 STORAGE_QUOTA_PORT strictly BEFORE any write!
         let quotaCheck: ExportImportJob["quotaCheck"];
@@ -693,10 +770,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
             ...(isSelf
               ? { actor: context.actor }
               : {
-                role: "member",
-                scopes: context.scopes.filter((scope) => scope !== "admin"),
-                actor: { id: targetUser.id, name: targetUser.name, kind: "person" },
-              }),
+                  role: "member",
+                  scopes: context.scopes.filter((scope) => scope !== "admin"),
+                  actor: { id: targetUser.id, name: targetUser.name, kind: "person" },
+                }),
           };
           const decision = await storageQuota.checkQuota(targetContext, {
             userId: targetUser.id,
@@ -704,9 +781,8 @@ export function exportImportService(options: ExportImportServiceOptions) {
             deltaBytes: classified.counts.estimatedDriveBytes,
             operation: "upload",
           });
-          const remainingBytes = decision.limitBytes !== null
-            ? Math.max(0, decision.limitBytes - decision.usedBytes)
-            : undefined;
+          const remainingBytes =
+            decision.limitBytes !== null ? Math.max(0, decision.limitBytes - decision.usedBytes) : undefined;
           quotaCheck = {
             allowed: decision.allowed,
             estimatedBytes: classified.counts.estimatedDriveBytes,
@@ -714,7 +790,8 @@ export function exportImportService(options: ExportImportServiceOptions) {
             ...(decision.remediation ? { reason: decision.remediation } : {}),
           };
           if (!decision.allowed) {
-            const quotaReason = decision.remediation ?? "Storage quota exceeded: free space or raise quota before importing this file.";
+            const quotaReason =
+              decision.remediation ?? "Storage quota exceeded: free space or raise quota before importing this file.";
             classified.warnings.push(quotaReason);
             let remaining = remainingBytes ?? 0;
             for (const item of classified.items) {
@@ -728,7 +805,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
                 classified.counts.willImport--;
                 classified.counts.willSkip++;
                 classified.counts.driveFiles--;
-                classified.counts.estimatedDriveBytes = Math.max(0, classified.counts.estimatedDriveBytes - item.sizeBytes);
+                classified.counts.estimatedDriveBytes = Math.max(
+                  0,
+                  classified.counts.estimatedDriveBytes - item.sizeBytes,
+                );
               }
             }
           }
@@ -804,14 +884,21 @@ export function exportImportService(options: ExportImportServiceOptions) {
             willSkip: classified.counts.willSkip,
           },
         });
-        await events?.publish(context, exportImportEvents.previewed.type, {
-          id: jobId,
-          sourceDetected: classified.sourceDetected,
-          requestedBy: context.actor.id,
-          targetUserId: targetUser.id,
-          willImport: classified.counts.willImport,
-          willSkip: classified.counts.willSkip,
-        }, { subject: jobId }).catch(() => undefined);
+        await events
+          ?.publish(
+            context,
+            exportImportEvents.previewed.type,
+            {
+              id: jobId,
+              sourceDetected: classified.sourceDetected,
+              requestedBy: context.actor.id,
+              targetUserId: targetUser.id,
+              willImport: classified.counts.willImport,
+              willSkip: classified.counts.willSkip,
+            },
+            { subject: jobId },
+          )
+          .catch(() => undefined);
 
         return { ...publicJob(storedJob), items: classified.items };
       },
@@ -838,10 +925,16 @@ export function exportImportService(options: ExportImportServiceOptions) {
         }
         const settled = await settlePreviewExpiry(existing, context);
         if (settled.status === "expired") {
-          throw new WorkspaceError("conflict", "This import preview has expired and its temporary payload was removed. Run a new preview to import.");
+          throw new WorkspaceError(
+            "conflict",
+            "This import preview has expired and its temporary payload was removed. Run a new preview to import.",
+          );
         }
         if (settled.status !== "preview") {
-          throw new WorkspaceError("conflict", `Import job "${id}" has already been ${settled.status} and cannot be started again.`);
+          throw new WorkspaceError(
+            "conflict",
+            `Import job "${id}" has already been ${settled.status} and cannot be started again.`,
+          );
         }
         if (settled.counts.willImport <= 0) {
           throw new WorkspaceError("invalid_input", "This import preview contains no importable items to execute.");
@@ -860,7 +953,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
 
         try {
           const task = await ready.tasks.enqueue(EXPORT_IMPORT_TASK, { jobId: id }, context);
-          const withTask = (await ready.repository.updateJob(context.workspace, id, { taskId: task.id })) ?? { ...queued, taskId: task.id };
+          const withTask = (await ready.repository.updateJob(context.workspace, id, { taskId: task.id })) ?? {
+            ...queued,
+            taskId: task.id,
+          };
 
           noteAudit(context, {
             service: "admin",
@@ -876,18 +972,32 @@ export function exportImportService(options: ExportImportServiceOptions) {
               willSkip: withTask.counts.willSkip,
             },
           });
-          await events?.publish(context, exportImportEvents.started.type, {
-            id,
-            sourceDetected: withTask.sourceDetected,
-            requestedBy: context.actor.id,
-            targetUserId: withTask.targetUser.id,
-            taskId: task.id,
-          }, { subject: id }).catch(() => undefined);
+          await events
+            ?.publish(
+              context,
+              exportImportEvents.started.type,
+              {
+                id,
+                sourceDetected: withTask.sourceDetected,
+                requestedBy: context.actor.id,
+                targetUserId: withTask.targetUser.id,
+                taskId: task.id,
+              },
+              { subject: id },
+            )
+            .catch(() => undefined);
 
           return { ...publicJob(withTask), items: existing.items ?? [] };
         } catch (error) {
           // Roll back status to preview if enqueue fails so the user can retry or cancel cleanly.
-          await ready.repository.updateJob(context.workspace, id, { status: "preview", expiresAt: settled.expiresAt }, { expectedStatus: "queued" }).catch(() => undefined);
+          await ready.repository
+            .updateJob(
+              context.workspace,
+              id,
+              { status: "preview", expiresAt: settled.expiresAt },
+              { expectedStatus: "queued" },
+            )
+            .catch(() => undefined);
           throw error;
         }
       },
@@ -906,7 +1016,11 @@ export function exportImportService(options: ExportImportServiceOptions) {
         if (!found) {
           throw new WorkspaceError("not_found", "There is no such export import job.");
         }
-        if (!isOrgAdmin(context) && found.requestedBy.id !== context.actor.id && found.targetUser.id !== context.actor.id) {
+        if (
+          !isOrgAdmin(context) &&
+          found.requestedBy.id !== context.actor.id &&
+          found.targetUser.id !== context.actor.id
+        ) {
           throw new WorkspaceError("not_found", "There is no such export import job.");
         }
         return publicJob(await settlePreviewExpiry(found, context));
@@ -963,7 +1077,10 @@ export function exportImportService(options: ExportImportServiceOptions) {
         if (!updated) {
           const latest = await ready.repository.getJob(context.workspace, id, false);
           if (latest?.status === "cancelled") return publicJob(latest);
-          throw new WorkspaceError("conflict", "Only previewed, queued, or running export import jobs can be cancelled.");
+          throw new WorkspaceError(
+            "conflict",
+            "Only previewed, queued, or running export import jobs can be cancelled.",
+          );
         }
         await cleanupPayload(found.payloadKey);
         if (found.taskId) {
@@ -980,10 +1097,17 @@ export function exportImportService(options: ExportImportServiceOptions) {
             stage: "cancelled",
           },
         });
-        await events?.publish(context, exportImportEvents.cancelled.type, {
-          id,
-          targetUserId: found.targetUser.id,
-        }, { subject: id }).catch(() => undefined);
+        await events
+          ?.publish(
+            context,
+            exportImportEvents.cancelled.type,
+            {
+              id,
+              targetUserId: found.targetUser.id,
+            },
+            { subject: id },
+          )
+          .catch(() => undefined);
         return publicJob(updated);
       },
     },

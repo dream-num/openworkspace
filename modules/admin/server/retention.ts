@@ -1,10 +1,12 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
-import {
-  RETENTION_RESOURCE,
-  retentionCapabilities as definitions,
-  type LegalHoldState, type RetentionAction, type RetentionApp, type RetentionCheckInput,
+import { RETENTION_RESOURCE, retentionCapabilities as definitions } from "@open-workspace/core/retention";
+import type {
+  LegalHoldState,
+  RetentionAction,
+  RetentionApp,
+  RetentionCheckInput,
 } from "@open-workspace/core/retention";
 import { noteAudit } from "@open-workspace/server-core/audit";
 import type { Capability } from "@open-workspace/server-core/capabilities";
@@ -18,12 +20,18 @@ import type { RetentionPort } from "@open-workspace/server-core/retention";
 
 function requireAdmin(context: ExecutionContext): void {
   if (administers(context.role) || context.scopes.includes("admin")) return;
-  throw new WorkspaceError("forbidden", "Only the organization's administrators may manage or check retention policies and legal holds.");
+  throw new WorkspaceError(
+    "forbidden",
+    "Only the organization's administrators may manage or check retention policies and legal holds.",
+  );
 }
 
 function checkExpectedWorkspace(context: ExecutionContext, expectedWorkspace?: string): void {
   if (expectedWorkspace !== undefined && expectedWorkspace !== context.workspace) {
-    throw new WorkspaceError("conflict", "The active organization changed. Reload the page before changing retention policies.");
+    throw new WorkspaceError(
+      "conflict",
+      "The active organization changed. Reload the page before changing retention policies.",
+    );
   }
 }
 
@@ -40,10 +48,19 @@ export function retentionServiceCapabilities(retention?: RetentionPort): Capabil
     },
     {
       definition: definitions.ruleSave,
-      async run(input: {
-        id?: string; app: RetentionApp; name: string; retentionDays: number; action: RetentionAction;
-        enabled?: boolean; scope?: string; expectedWorkspace?: string;
-      }, context) {
+      async run(
+        input: {
+          id?: string;
+          app: RetentionApp;
+          name: string;
+          retentionDays: number;
+          action: RetentionAction;
+          enabled?: boolean;
+          scope?: string;
+          expectedWorkspace?: string;
+        },
+        context,
+      ) {
         requireAdmin(context);
         checkExpectedWorkspace(context, input.expectedWorkspace);
         const saved = await retention.saveRule(context, input);
@@ -93,9 +110,17 @@ export function retentionServiceCapabilities(retention?: RetentionPort): Capabil
     },
     {
       definition: definitions.holdCreate,
-      async run(input: {
-        name: string; app: RetentionApp; targetUsers?: string[]; targetResources?: string[]; reason: string; expectedWorkspace?: string;
-      }, context) {
+      async run(
+        input: {
+          name: string;
+          app: RetentionApp;
+          targetUsers?: string[];
+          targetResources?: string[];
+          reason: string;
+          expectedWorkspace?: string;
+        },
+        context,
+      ) {
         requireAdmin(context);
         checkExpectedWorkspace(context, input.expectedWorkspace);
         const hold = await retention.createHold(context, input);
@@ -153,7 +178,12 @@ export function retentionServiceCapabilities(retention?: RetentionPort): Capabil
             trigger: "retention.policy_check",
             targetType: checkInput.app,
             targetId: checkInput.resourceId,
-            action: decision.blockedBy === "hold" ? "block_by_hold" : decision.blockedBy === "rule" ? "block_by_rule" : "allow",
+            action:
+              decision.blockedBy === "hold"
+                ? "block_by_hold"
+                : decision.blockedBy === "rule"
+                  ? "block_by_rule"
+                  : "allow",
             outcome: decision.allowed ? "allowed" : "blocked",
           },
         });

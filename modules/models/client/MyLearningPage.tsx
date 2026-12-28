@@ -1,21 +1,23 @@
-import { displayDate } from "@open-workspace/client-core/model";
-import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { useSession } from "@open-workspace/client-core/account";
 import { capability as feedbackCap, useFeedbackCapabilityReady } from "@open-workspace/client-core/ai-feedback";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
 import { callCapability } from "@open-workspace/client-core/capabilities";
-import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
-import { Button } from "@open-workspace/client-core/ui/Button";
-import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { TextField } from "@open-workspace/client-core/ui/TextField";
-import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { ProductBar } from "@open-workspace/client-core/home/bar";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
+import { displayDate } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Button } from "@open-workspace/client-core/ui/Button";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
+import { Dialog } from "@open-workspace/client-core/ui/Dialog";
+import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
+import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
+import { TextField } from "@open-workspace/client-core/ui/TextField";
 import type { FeedbackRecord, FeedbackUserPreferences } from "@open-workspace/core/ai-feedback";
+import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning";
 import type { LearningCapturePolicy, LearningErasureRecord } from "@open-workspace/core/learning";
 import type { LearningProposalRecord } from "@open-workspace/core/process-ops";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { FormEvent } from "react";
 import "./models.css";
 
 interface MineResponse {
@@ -83,17 +85,18 @@ export default function MyLearningPage({ app }: AppPageProps) {
   }, []);
 
   const loadPreferences = useCallback(async () => {
-    const prefRes = await callCapability<{ preferences?: { hideBadgesOwnView?: boolean } }>("models.disclosure.preferences.get", {}).catch(() => undefined);
-    if (mountedRef.current && prefRes?.preferences) setHideBadgesOwnView(Boolean(prefRes.preferences.hideBadgesOwnView));
+    const prefRes = await callCapability<{ preferences?: { hideBadgesOwnView?: boolean } }>(
+      "models.disclosure.preferences.get",
+      {},
+    ).catch(() => undefined);
+    if (mountedRef.current && prefRes?.preferences)
+      setHideBadgesOwnView(Boolean(prefRes.preferences.hideBadgesOwnView));
   }, []);
 
   const load = useCallback(async () => {
     const seq = ++loadSeqRef.current;
     try {
-      const [res] = await Promise.all([
-        callCapability<MineResponse>("models.learning.mine", {}),
-        loadPreferences(),
-      ]);
+      const [res] = await Promise.all([callCapability<MineResponse>("models.learning.mine", {}), loadPreferences()]);
       if (!mountedRef.current || loadSeqRef.current !== seq) return;
       setData(res);
       setStructureOptOut(Boolean(res.optOut?.structureOptOut));
@@ -104,25 +107,33 @@ export default function MyLearningPage({ app }: AppPageProps) {
     }
   }, [loadPreferences]);
 
-  useEffect(() => {
-    const seq = ++feedbackSeqRef.current;
-    if (!modelsConfigured || !feedbackAvailable) {
-      setMyFeedback([]);
-      return;
-    }
-    void Promise.all([
-      callCapability<FeedbackUserPreferences>("copilot.feedback.preferences.get", {}).catch(() => undefined),
-      callCapability<{ items: FeedbackRecord[] }>("copilot.feedback.list", { limit: 100 }).catch(() => ({ items: [] as FeedbackRecord[] })),
-    ]).then(([fbPrefs, fbList]) => {
-      if (!mountedRef.current || feedbackSeqRef.current !== seq) return;
-      if (fbPrefs) setFeedbackRequestsEnabled(Boolean(fbPrefs.requestsEnabled));
-      setMyFeedback(fbList.items ?? []);
-    });
-  }, [modelsConfigured, feedbackAvailable]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        const seq = ++feedbackSeqRef.current;
+        if (!modelsConfigured || !feedbackAvailable) {
+          setMyFeedback([]);
+          return;
+        }
+        void Promise.all([
+          callCapability<FeedbackUserPreferences>("copilot.feedback.preferences.get", {}).catch(() => undefined),
+          callCapability<{ items: FeedbackRecord[] }>("copilot.feedback.list", { limit: 100 }).catch(() => ({
+            items: [] as FeedbackRecord[],
+          })),
+        ]).then(([fbPrefs, fbList]) => {
+          if (!mountedRef.current || feedbackSeqRef.current !== seq) return;
+          if (fbPrefs) setFeedbackRequestsEnabled(Boolean(fbPrefs.requestsEnabled));
+          setMyFeedback(fbList.items ?? []);
+        });
+      }),
+    [modelsConfigured, feedbackAvailable],
+  );
 
   async function toggleFeedbackRequests(next: boolean) {
     setFeedbackRequestsEnabled(next);
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
       const res = await callCapability<FeedbackUserPreferences>("copilot.feedback.preferences.set", {
         requestsEnabled: next,
@@ -132,338 +143,532 @@ export default function MyLearningPage({ app }: AppPageProps) {
     } catch (err) {
       setFeedbackRequestsEnabled(!next);
       setFailure(errorText(err));
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function deleteFeedbackItem(id: string) {
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
       await callCapability("copilot.feedback.delete", { id });
       setMyFeedback((prev) => prev.filter((item) => item.id !== id));
       setStatusNote(t("models.mine.feedbackDeleted"));
     } catch (err) {
       setFailure(errorText(err));
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function toggleOwnViewBadges(next: boolean) {
     setHideBadgesOwnView(next);
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
-      const res = await callCapability<{ preferences: { hideBadgesOwnView: boolean } }>("models.disclosure.preferences.set", {
-        hideBadgesOwnView: next,
-      });
+      const res = await callCapability<{ preferences: { hideBadgesOwnView: boolean } }>(
+        "models.disclosure.preferences.set",
+        {
+          hideBadgesOwnView: next,
+        },
+      );
       setHideBadgesOwnView(res.preferences.hideBadgesOwnView);
       setStatusNote(t("models.disclosure.ownViewSaved"));
     } catch (err) {
       setHideBadgesOwnView(!next);
       setFailure(errorText(err));
-    } finally { setBusy(false); }
+    } finally {
+      setBusy(false);
+    }
   }
 
-  useEffect(() => {
-    if (who === undefined) return;
-    if (modelsConfigured) void load();
-    else void loadPreferences();
-  }, [who, modelsConfigured, load, loadPreferences]);
+  useEffect(
+    () =>
+      scheduleLoad(() => {
+        if (who === undefined) return;
+        if (modelsConfigured) void load();
+        else void loadPreferences();
+      }),
+    [who, modelsConfigured, load, loadPreferences],
+  );
 
   async function saveOptOut(event: FormEvent) {
     event.preventDefault();
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
       await callCapability("models.learning.optout.set", { structureOptOut, contentOptOut });
       setStatusNote(t("models.mine.optOutSaved"));
       await load();
-    } catch (err) { setFailure(errorText(err)); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function requestErasure() {
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
-      const res = await callCapability<LearningErasureRecord>("models.learning.erasure.request", {
-        ...(erasureReason.trim() ? { reason: erasureReason.trim() } : {}),
-      });
+      const res = await callCapability<LearningErasureRecord>(
+        "models.learning.erasure.request",
+        erasureReason.trim() ? { reason: erasureReason.trim() } : {},
+      );
       setErasureReason("");
-      setStatusNote(t("models.mine.erasureRequested", {
-        purged: res.capturesPurged,
-        affected: res.affectedReleases.length,
-      }));
+      setStatusNote(
+        t("models.mine.erasureRequested", {
+          purged: res.capturesPurged,
+          affected: res.affectedReleases.length,
+        }),
+      );
       await load();
-    } catch (err) { setFailure(errorText(err)); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function scanMine() {
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
-      const res = await callCapability<{ created: LearningProposalRecord[] }>("models.learning.proposals.scan", { targetScope: "personal" });
+      const res = await callCapability<{ created: LearningProposalRecord[] }>("models.learning.proposals.scan", {
+        targetScope: "personal",
+      });
       setStatusNote(t("models.learning.proposalsScanned", { count: res.created.length }));
       await load();
-    } catch (err) { setFailure(errorText(err)); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
   async function decide(id: string, decision: "accept" | "decline") {
-    setBusy(true); setFailure(""); setStatusNote("");
+    setBusy(true);
+    setFailure("");
+    setStatusNote("");
     try {
       const res = await callCapability<DecideResponse>("models.learning.proposals.decide", { id, decision });
       setAcceptedOutcome(decision === "accept" ? res : null);
-      setStatusNote(decision === "accept" ? t("models.learning.proposalAccepted") : t("models.learning.proposalDeclined"));
+      setStatusNote(
+        decision === "accept" ? t("models.learning.proposalAccepted") : t("models.learning.proposalDeclined"),
+      );
       await load();
-    } catch (err) { setFailure(errorText(err)); }
-    finally { setBusy(false); }
+    } catch (err) {
+      setFailure(errorText(err));
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <>
-    <ProductBar app={app}/>
-    <main className="ac-page md-mine-page" aria-label={t("models.mine.title")}>
-      <h1>{t("models.mine.title")}</h1>
-      <p className="ac-lead">{t("models.mine.lead")}</p>
-      {who !== undefined && !modelsConfigured && (
-        <section className="ad-card md-learning-card" data-testid="my-learning-no-model">
-          <h2>{t("models.mine.noModelTitle")}</h2>
-          <p className="md-hint" role="status">{t("models.mine.noModelBody")}</p>
-        </section>
-      )}
-      {failure && <p className="ad-error" role="alert">{failure}</p>}
-      {statusNote && <p className="md-notice" role="status">{statusNote}</p>}
+  return (
+    <>
+      <ProductBar app={app} />
+      <main className="ac-page md-mine-page" aria-label={t("models.mine.title")}>
+        <h1>{t("models.mine.title")}</h1>
+        <p className="ac-lead">{t("models.mine.lead")}</p>
+        {who !== undefined && !modelsConfigured && (
+          <section className="ad-card md-learning-card" data-testid="my-learning-no-model">
+            <h2>{t("models.mine.noModelTitle")}</h2>
+            <p className="md-hint">
+              <output>{t("models.mine.noModelBody")}</output>
+            </p>
+          </section>
+        )}
+        {failure && (
+          <p className="ad-error" role="alert">
+            {failure}
+          </p>
+        )}
+        {statusNote && (
+          <p className="md-notice">
+            <output>{statusNote}</output>
+          </p>
+        )}
 
-      {modelsConfigured && !data && !failure && <LoadingBar label={t("models.loading")}/>}
-      {modelsConfigured && data && <>
-        <section className="ad-card md-learning-card" aria-label={t("models.mine.switchesTitle")}>
-          <h2>{t("models.mine.switchesTitle")}</h2>
-          <p className="md-hint">{data.notice === DEFAULT_LEARNING_EMPLOYEE_NOTICE ? t("workspace.learning.notice") : data.notice}</p>
-          {data.departmentName && <p><strong>{t("models.mine.department", { name: data.departmentName })}</strong></p>}
-          <div className="md-chips">
-            <span className="md-chip">{t("models.mine.structureState", { state: data.structureCaptureEnabled ? t("models.learning.on") : t("models.learning.off") })}</span>
-            <span className="md-chip">{t("models.mine.contentState", { state: data.contentCaptureEnabled ? t("models.learning.on") : t("models.learning.off") })}</span>
-            {data.erased && <span className="md-badge-override">{t("models.mine.erasedActive")}</span>}
-          </div>
-          <div>
-            <h3>{t("models.mine.contentEnabledApps")}</h3>
-            {data.contentEnabledApps.length > 0 ? (
-              <div className="md-chips" data-content-apps="true">
-                {data.contentEnabledApps.map((appId) => (
-                  <span key={appId} className="md-chip"><code>{appId}</code></span>
+        {modelsConfigured && !data && !failure && <LoadingBar label={t("models.loading")} />}
+        {modelsConfigured && data && (
+          <>
+            <section className="ad-card md-learning-card" aria-label={t("models.mine.switchesTitle")}>
+              <h2>{t("models.mine.switchesTitle")}</h2>
+              <p className="md-hint">
+                {data.notice === DEFAULT_LEARNING_EMPLOYEE_NOTICE ? t("workspace.learning.notice") : data.notice}
+              </p>
+              {data.departmentName && (
+                <p>
+                  <strong>{t("models.mine.department", { name: data.departmentName })}</strong>
+                </p>
+              )}
+              <div className="md-chips">
+                <span className="md-chip">
+                  {t("models.mine.structureState", {
+                    state: data.structureCaptureEnabled ? t("models.learning.on") : t("models.learning.off"),
+                  })}
+                </span>
+                <span className="md-chip">
+                  {t("models.mine.contentState", {
+                    state: data.contentCaptureEnabled ? t("models.learning.on") : t("models.learning.off"),
+                  })}
+                </span>
+                {data.erased && <span className="md-badge-override">{t("models.mine.erasedActive")}</span>}
+              </div>
+              <div>
+                <h3>{t("models.mine.contentEnabledApps")}</h3>
+                {data.contentEnabledApps.length > 0 ? (
+                  <div className="md-chips" data-content-apps="true">
+                    {data.contentEnabledApps.map((appId) => (
+                      <span key={appId} className="md-chip">
+                        <code>{appId}</code>
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="md-hint">{t("models.mine.noContentApps")}</p>
+                )}
+              </div>
+              {(data.applicablePolicies ?? []).length > 0 && (
+                <>
+                  <h3>{t("models.mine.applicablePoliciesTitle")}</h3>
+                  <table className="ad-table md-table" data-applicable-policies="true">
+                    <thead>
+                      <tr>
+                        <th>{t("models.learning.scope")}</th>
+                        <th>{t("models.learning.app")}</th>
+                        <th>{t("models.learning.structureCaptureShort")}</th>
+                        <th>{t("models.learning.contentCaptureShort")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(data.applicablePolicies ?? []).map((p) => (
+                        <tr key={`${p.scopeType}:${p.scopeId}:${p.app}`}>
+                          <td>
+                            {p.scopeType === "organization"
+                              ? t("models.learning.scopeOrg")
+                              : data.departmentId === p.scopeId && data.departmentName
+                                ? data.departmentName
+                                : p.scopeId}
+                          </td>
+                          <td>
+                            <code>{p.app}</code>
+                          </td>
+                          <td>{p.structureCapture ? t("models.learning.on") : t("models.learning.off")}</td>
+                          <td>{p.contentCapture ? t("models.learning.on") : t("models.learning.off")}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </>
+              )}
+            </section>
+
+            <section className="ad-card md-learning-card" aria-label={t("models.mine.optOutTitle")}>
+              <h2>{t("models.mine.optOutTitle")}</h2>
+              <form className="md-learning-form" onSubmit={(e) => void saveOptOut(e)}>
+                <label className="md-check">
+                  <Checkbox checked={structureOptOut} onChange={(e) => setStructureOptOut(e.target.checked)} />
+                  <span>{t("models.mine.optOutStructure")}</span>
+                </label>
+                <label className="md-check">
+                  <Checkbox checked={contentOptOut} onChange={(e) => setContentOptOut(e.target.checked)} />
+                  <span>{t("models.mine.optOutContent")}</span>
+                </label>
+                <div className="ad-actions">
+                  <Button type="submit" variant="filled" disabled={busy}>
+                    {t("models.mine.saveOptOut")}
+                  </Button>
+                </div>
+              </form>
+            </section>
+
+            <section className="ad-card md-learning-card" aria-label={t("models.mine.erasureTitle")}>
+              <h2>{t("models.mine.erasureTitle")}</h2>
+              <p className="md-hint">{t("models.mine.erasureLead")}</p>
+              {data.erased && (
+                <p className="md-notice">
+                  <output>{t("models.mine.erasedActive")}</output>
+                </p>
+              )}
+              <form
+                className="md-learning-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  setConfirmErasure(true);
+                }}
+              >
+                <TextField
+                  label={t("models.mine.erasureReason")}
+                  value={erasureReason}
+                  onChange={(e) => setErasureReason(e.target.value)}
+                  placeholder={t("models.mine.erasureReasonPlaceholder")}
+                />
+                <div className="ad-actions">
+                  <Button type="submit" variant="outlined" disabled={busy}>
+                    {t("models.mine.requestErasure")}
+                  </Button>
+                </div>
+              </form>
+            </section>
+
+            <section className="ad-card md-learning-card" aria-label={t("models.mine.summaryTitle")}>
+              <h2>{t("models.mine.summaryTitle")}</h2>
+              <p>
+                {t("models.mine.summaryCounts", {
+                  total: data.ownSummary.totalCaptures,
+                  structure: data.ownSummary.structureOnlyCaptures,
+                  content: data.ownSummary.contentCaptures,
+                })}
+              </p>
+              <div className="md-chips">
+                {Object.entries(data.ownSummary.byApp).map(([appName, count]) => (
+                  <span key={appName} className="md-chip">
+                    {appName}: {count}
+                  </span>
                 ))}
               </div>
-            ) : (
-              <p className="md-hint">{t("models.mine.noContentApps")}</p>
-            )}
-          </div>
-          {(data.applicablePolicies ?? []).length > 0 && (
-            <>
-              <h3>{t("models.mine.applicablePoliciesTitle")}</h3>
-              <table className="ad-table md-table" data-applicable-policies="true">
-                <thead><tr>
-                  <th>{t("models.learning.scope")}</th>
-                  <th>{t("models.learning.app")}</th>
-                  <th>{t("models.learning.structureCaptureShort")}</th>
-                  <th>{t("models.learning.contentCaptureShort")}</th>
-                </tr></thead>
-                <tbody>{(data.applicablePolicies ?? []).map((p) => (
-                  <tr key={`${p.scopeType}:${p.scopeId}:${p.app}`}>
-                    <td>{p.scopeType === "organization" ? t("models.learning.scopeOrg") : (data.departmentId === p.scopeId && data.departmentName ? data.departmentName : p.scopeId)}</td>
-                    <td><code>{p.app}</code></td>
-                    <td>{p.structureCapture ? t("models.learning.on") : t("models.learning.off")}</td>
-                    <td>{p.contentCapture ? t("models.learning.on") : t("models.learning.off")}</td>
-                  </tr>
-                ))}</tbody>
-              </table>
-            </>
-          )}
-        </section>
+            </section>
 
-        <section className="ad-card md-learning-card" aria-label={t("models.mine.optOutTitle")}>
-          <h2>{t("models.mine.optOutTitle")}</h2>
-          <form className="md-learning-form" onSubmit={(e) => void saveOptOut(e)}>
-            <label className="md-check">
-              <Checkbox checked={structureOptOut} onChange={(e) => setStructureOptOut(e.target.checked)}/>
-              <span>{t("models.mine.optOutStructure")}</span>
-            </label>
-            <label className="md-check">
-              <Checkbox checked={contentOptOut} onChange={(e) => setContentOptOut(e.target.checked)}/>
-              <span>{t("models.mine.optOutContent")}</span>
-            </label>
-            <div className="ad-actions">
-              <Button type="submit" variant="filled" disabled={busy}>{t("models.mine.saveOptOut")}</Button>
-            </div>
-          </form>
-        </section>
-
-        <section className="ad-card md-learning-card" aria-label={t("models.mine.erasureTitle")}>
-          <h2>{t("models.mine.erasureTitle")}</h2>
-          <p className="md-hint">{t("models.mine.erasureLead")}</p>
-          {data.erased && <p className="md-notice" role="status">{t("models.mine.erasedActive")}</p>}
-          <form className="md-learning-form" onSubmit={event => { event.preventDefault(); setConfirmErasure(true); }}>
-            <TextField label={t("models.mine.erasureReason")} value={erasureReason}
-              onChange={(e) => setErasureReason(e.target.value)} placeholder={t("models.mine.erasureReasonPlaceholder")}/>
-            <div className="ad-actions">
-              <Button type="submit" variant="outlined" disabled={busy}>{t("models.mine.requestErasure")}</Button>
-            </div>
-          </form>
-        </section>
-
-        <section className="ad-card md-learning-card" aria-label={t("models.mine.summaryTitle")}>
-          <h2>{t("models.mine.summaryTitle")}</h2>
-          <p>{t("models.mine.summaryCounts", {
-            total: data.ownSummary.totalCaptures,
-            structure: data.ownSummary.structureOnlyCaptures,
-            content: data.ownSummary.contentCaptures,
-          })}</p>
-          <div className="md-chips">
-            {Object.entries(data.ownSummary.byApp).map(([appName, count]) => (
-              <span key={appName} className="md-chip">{appName}: {count}</span>
-            ))}
-          </div>
-        </section>
-
-        <section className="ad-card md-learning-card" aria-label={t("models.mine.proposalsTitle")}>
-          <div className="md-heading">
-            <h2>{t("models.mine.proposalsTitle")}</h2>
-            <Button type="button" variant="outlined" disabled={busy} onClick={() => void scanMine()}>{t("models.mine.scanMine")}</Button>
-          </div>
-          {data.pendingProposals.length === 0 ? <p className="ad-message">{t("models.mine.noProposals")}</p> : (
-            <ul className="md-sample-list">{data.pendingProposals.map((prop) => (
-              <li key={prop.id} className="ad-card">
-                <div className="md-heading">
-                  <div>
-                    <strong>{prop.title}</strong>
-                    <span className="md-sub">{prop.description}</span>
-                  </div>
-                  <div className="ad-actions">
-                    <Button type="button" variant="filled" disabled={busy} onClick={() => void decide(prop.id, "accept")}>{t("models.learning.proposalAccept")}</Button>
-                    <Button type="button" variant="outlined" disabled={busy} onClick={() => void decide(prop.id, "decline")}>{t("models.learning.proposalDecline")}</Button>
-                  </div>
-                </div>
-              </li>
-            ))}</ul>
-          )}
-          {acceptedOutcome && (acceptedOutcome.flowId || acceptedOutcome.draftedFlow || acceptedOutcome.createdSkillId || acceptedOutcome.draftedSkill) && (
-            <div className="md-impact" role="status" data-accepted-proposal="true">
-              {(acceptedOutcome.flowId || acceptedOutcome.draftedFlow) && (
-                <>
-                  <h3>{t("models.mine.flowDraftCreated")}</h3>
-                  <p>
-                    <strong>{acceptedOutcome.draftedFlow?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
-                    {acceptedOutcome.flowId && <> · <code>{acceptedOutcome.flowId}</code></>}
-                  </p>
-                  <p>{t("models.mine.flowDisabledNote")}</p>
-                  <div className="ad-actions">
-                    <Button variant="filled" href={safeFlowHref(acceptedOutcome.flowUrl ?? acceptedOutcome.draftedFlow?.flowUrl)}>
-                      {t("models.mine.openFlowEditor")}
-                    </Button>
-                  </div>
-                </>
+            <section className="ad-card md-learning-card" aria-label={t("models.mine.proposalsTitle")}>
+              <div className="md-heading">
+                <h2>{t("models.mine.proposalsTitle")}</h2>
+                <Button type="button" variant="outlined" disabled={busy} onClick={() => void scanMine()}>
+                  {t("models.mine.scanMine")}
+                </Button>
+              </div>
+              {data.pendingProposals.length === 0 ? (
+                <p className="ad-message">{t("models.mine.noProposals")}</p>
+              ) : (
+                <ul className="md-sample-list">
+                  {data.pendingProposals.map((prop) => (
+                    <li key={prop.id} className="ad-card">
+                      <div className="md-heading">
+                        <div>
+                          <strong>{prop.title}</strong>
+                          <span className="md-sub">{prop.description}</span>
+                        </div>
+                        <div className="ad-actions">
+                          <Button
+                            type="button"
+                            variant="filled"
+                            disabled={busy}
+                            onClick={() => void decide(prop.id, "accept")}
+                          >
+                            {t("models.learning.proposalAccept")}
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="outlined"
+                            disabled={busy}
+                            onClick={() => void decide(prop.id, "decline")}
+                          >
+                            {t("models.learning.proposalDecline")}
+                          </Button>
+                        </div>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
               )}
-              {(acceptedOutcome.createdSkillId || acceptedOutcome.draftedSkill) && (
-                <>
-                  <h3>{t("models.mine.skillCreated")}</h3>
-                  <p>
-                    <strong>{acceptedOutcome.draftedSkill?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
-                    {acceptedOutcome.createdSkillId && <> · <code>{acceptedOutcome.createdSkillId}</code></>}
-                  </p>
-                  <p>{acceptedOutcome.publishedSkillId ? t("models.mine.skillPublishedNote") : t("models.mine.skillPersonalNote")}</p>
-                </>
-              )}
-            </div>
-          )}
-        </section>
-      </>}
+              {acceptedOutcome &&
+                (acceptedOutcome.flowId ||
+                  acceptedOutcome.draftedFlow ||
+                  acceptedOutcome.createdSkillId ||
+                  acceptedOutcome.draftedSkill) && (
+                  // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- The proposal outcome includes separate headings, guidance and links.
+                  <div className="md-impact" data-accepted-proposal="true" role="status">
+                    {(acceptedOutcome.flowId || acceptedOutcome.draftedFlow) && (
+                      <>
+                        <h3>{t("models.mine.flowDraftCreated")}</h3>
+                        <p>
+                          <strong>{acceptedOutcome.draftedFlow?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
+                          {acceptedOutcome.flowId && (
+                            <>
+                              {" "}
+                              · <code>{acceptedOutcome.flowId}</code>
+                            </>
+                          )}
+                        </p>
+                        <p>{t("models.mine.flowDisabledNote")}</p>
+                        <div className="ad-actions">
+                          <Button
+                            variant="filled"
+                            href={safeFlowHref(acceptedOutcome.flowUrl ?? acceptedOutcome.draftedFlow?.flowUrl)}
+                          >
+                            {t("models.mine.openFlowEditor")}
+                          </Button>
+                        </div>
+                      </>
+                    )}
+                    {(acceptedOutcome.createdSkillId || acceptedOutcome.draftedSkill) && (
+                      <>
+                        <h3>{t("models.mine.skillCreated")}</h3>
+                        <p>
+                          <strong>{acceptedOutcome.draftedSkill?.name ?? acceptedOutcome.proposal?.title ?? ""}</strong>
+                          {acceptedOutcome.createdSkillId && (
+                            <>
+                              {" "}
+                              · <code>{acceptedOutcome.createdSkillId}</code>
+                            </>
+                          )}
+                        </p>
+                        <p>
+                          {acceptedOutcome.publishedSkillId
+                            ? t("models.mine.skillPublishedNote")
+                            : t("models.mine.skillPersonalNote")}
+                        </p>
+                      </>
+                    )}
+                  </div>
+                )}
+            </section>
+          </>
+        )}
 
-      {who !== undefined && <section className="ad-card md-learning-card" aria-label={t("models.disclosure.ownViewTitle")} data-testid="ai-disclosure-own-view-card">
-          <h2>{t("models.disclosure.ownViewTitle")}</h2>
-          <p className="md-sub">{t("models.disclosure.ownViewLead")}</p>
-          <label className="md-disclosure-toggle">
-            <Checkbox
-              data-testid="ai-disclosure-hide-own-view"
-              checked={hideBadgesOwnView}
-              disabled={busy}
-              onChange={(e) => void toggleOwnViewBadges(e.target.checked)}
-            />
-            <span>
-              <strong>{t("models.disclosure.ownViewToggle")}</strong>
-              <small>{t("models.disclosure.ownViewBoundary")}</small>
-            </span>
-          </label>
-        </section>}
-
-      {modelsConfigured && feedbackAvailable && <>
-          <section className="ad-card md-learning-card" aria-label={t("models.mine.feedbackPrefsTitle")} data-testid="my-feedback-prefs-card">
-            <h2>{t("models.mine.feedbackPrefsTitle")}</h2>
-            <p className="md-sub">{t("models.mine.feedbackPrefsLead")}</p>
-            <label className="md-disclosure-toggle">
+        {who !== undefined && (
+          <section
+            className="ad-card md-learning-card"
+            aria-label={t("models.disclosure.ownViewTitle")}
+            data-testid="ai-disclosure-own-view-card"
+          >
+            <h2>{t("models.disclosure.ownViewTitle")}</h2>
+            <p className="md-sub">{t("models.disclosure.ownViewLead")}</p>
+            <label htmlFor="md-hide-badges" className="md-disclosure-toggle">
               <Checkbox
-                data-testid="my-feedback-requests-toggle"
-                checked={feedbackRequestsEnabled}
+                id="md-hide-badges"
+                data-testid="ai-disclosure-hide-own-view"
+                checked={hideBadgesOwnView}
                 disabled={busy}
-                onChange={(e) => void toggleFeedbackRequests(e.target.checked)}
+                onChange={(e) => void toggleOwnViewBadges(e.target.checked)}
               />
               <span>
-                <strong>{t("models.mine.feedbackRequestsToggle")}</strong>
-                <small>{t("models.mine.feedbackRequestsHint")}</small>
+                <strong>{t("models.disclosure.ownViewToggle")}</strong>
+                <small>{t("models.disclosure.ownViewBoundary")}</small>
               </span>
             </label>
           </section>
+        )}
 
-          <section className="ad-card md-learning-card" aria-label={t("models.mine.feedbackListTitle")} data-testid="my-feedback-list">
-            <h2>{t("models.mine.feedbackListTitle")}</h2>
-            <p className="md-hint">{t("models.mine.feedbackListLead")}</p>
-            {myFeedback.length === 0 ? (
-              <p className="ad-message">{t("models.mine.feedbackEmpty")}</p>
-            ) : (
-              <table className="ad-table md-table">
-                <thead>
-                  <tr>
-                    <th>{t("models.disclosure.auditColTime")}</th>
-                    <th>{t("models.mine.feedbackColOutput")}</th>
-                    <th>{t("models.mine.feedbackColVerdict")}</th>
-                    <th>{t("models.mine.feedbackColReasons")}</th>
-                    <th>{t("models.mine.feedbackColNote")}</th>
-                    <th>{t("models.actions")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {myFeedback.map((item) => (
-                    <tr key={item.id} data-feedback-id={item.id}>
-                      <td>{displayDate(item.createdAt, locale, { dateStyle: "medium", timeStyle: "short" })}</td>
-                      <td>{t(`models.feedback.outputKind.${item.outputKind}`)}</td>
-                      <td><span className="ad-status">{item.verdict ? t(`models.feedback.verdict.${item.verdict}`) : "—"}</span></td>
-                      <td>
-                        {item.reasons.length > 0 ? (
-                          <div className="md-chips">
-                            {item.reasons.map((reason) => (
-                              <span key={reason} className="md-chip">{t(`workspace.feedback.reason.${reason}`)}</span>
-                            ))}
-                          </div>
-                        ) : "—"}
-                      </td>
-                      <td>{item.note || "—"}</td>
-                      <td className="md-row-actions">
-                        <Button
-                          type="button"
-                          variant="outlined"
-                          disabled={busy}
-                          data-testid="my-feedback-delete"
-                          onClick={() => void deleteFeedbackItem(item.id)}
-                        >
-                          {t("models.mine.feedbackDelete")}
-                        </Button>
-                      </td>
+        {modelsConfigured && feedbackAvailable && (
+          <>
+            <section
+              className="ad-card md-learning-card"
+              aria-label={t("models.mine.feedbackPrefsTitle")}
+              data-testid="my-feedback-prefs-card"
+            >
+              <h2>{t("models.mine.feedbackPrefsTitle")}</h2>
+              <p className="md-sub">{t("models.mine.feedbackPrefsLead")}</p>
+              <label htmlFor="md-feedback-requests" className="md-disclosure-toggle">
+                <Checkbox
+                  id="md-feedback-requests"
+                  data-testid="my-feedback-requests-toggle"
+                  checked={feedbackRequestsEnabled}
+                  disabled={busy}
+                  onChange={(e) => void toggleFeedbackRequests(e.target.checked)}
+                />
+                <span>
+                  <strong>{t("models.mine.feedbackRequestsToggle")}</strong>
+                  <small>{t("models.mine.feedbackRequestsHint")}</small>
+                </span>
+              </label>
+            </section>
+
+            <section
+              className="ad-card md-learning-card"
+              aria-label={t("models.mine.feedbackListTitle")}
+              data-testid="my-feedback-list"
+            >
+              <h2>{t("models.mine.feedbackListTitle")}</h2>
+              <p className="md-hint">{t("models.mine.feedbackListLead")}</p>
+              {myFeedback.length === 0 ? (
+                <p className="ad-message">{t("models.mine.feedbackEmpty")}</p>
+              ) : (
+                <table className="ad-table md-table">
+                  <thead>
+                    <tr>
+                      <th>{t("models.disclosure.auditColTime")}</th>
+                      <th>{t("models.mine.feedbackColOutput")}</th>
+                      <th>{t("models.mine.feedbackColVerdict")}</th>
+                      <th>{t("models.mine.feedbackColReasons")}</th>
+                      <th>{t("models.mine.feedbackColNote")}</th>
+                      <th>{t("models.actions")}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-          </section>
-        </>}
-      {confirmErasure && <Dialog open className="ac-confirm" onOpenChange={setConfirmErasure} title={t("workspace.learning.eraseTitle")} actions={<>
-        <Button onClick={() => setConfirmErasure(false)}>{t("workspace.cancel")}</Button>
-        <Button variant="danger" onClick={() => { setConfirmErasure(false); void requestErasure(); }}>{t("workspace.learning.erase")}</Button>
-      </>}>
-        {t("workspace.learning.eraseBody")}
-      </Dialog>}
-    </main>
-  </>;
+                  </thead>
+                  <tbody>
+                    {myFeedback.map((item) => (
+                      <tr key={item.id} data-feedback-id={item.id}>
+                        <td>{displayDate(item.createdAt, locale, { dateStyle: "medium", timeStyle: "short" })}</td>
+                        <td>{t(`models.feedback.outputKind.${item.outputKind}`)}</td>
+                        <td>
+                          <span className="ad-status">
+                            {item.verdict ? t(`models.feedback.verdict.${item.verdict}`) : "—"}
+                          </span>
+                        </td>
+                        <td>
+                          {item.reasons.length > 0 ? (
+                            <div className="md-chips">
+                              {item.reasons.map((reason) => (
+                                <span key={reason} className="md-chip">
+                                  {t(`workspace.feedback.reason.${reason}`)}
+                                </span>
+                              ))}
+                            </div>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td>{item.note || "—"}</td>
+                        <td className="md-row-actions">
+                          <Button
+                            type="button"
+                            variant="outlined"
+                            disabled={busy}
+                            data-testid="my-feedback-delete"
+                            onClick={() => void deleteFeedbackItem(item.id)}
+                          >
+                            {t("models.mine.feedbackDelete")}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+            </section>
+          </>
+        )}
+        {confirmErasure && (
+          <Dialog
+            open
+            className="ac-confirm"
+            onOpenChange={setConfirmErasure}
+            title={t("workspace.learning.eraseTitle")}
+            actions={
+              <>
+                <Button onClick={() => setConfirmErasure(false)}>{t("workspace.cancel")}</Button>
+                <Button
+                  variant="danger"
+                  onClick={() => {
+                    setConfirmErasure(false);
+                    void requestErasure();
+                  }}
+                >
+                  {t("workspace.learning.erase")}
+                </Button>
+              </>
+            }
+          >
+            {t("workspace.learning.eraseBody")}
+          </Dialog>
+        )}
+      </main>
+    </>
+  );
 }

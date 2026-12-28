@@ -37,15 +37,18 @@ export function spokenReplyStream(
     const text = remainder.slice(0, end).trim();
     const before = prefix();
     sent += end;
-    const playing = speak(run, text, before).then(() => !signal.aborted, error => {
-      closed = true;
-      cancel(error);
-      return false;
-    });
+    const playing = speak(run, text, before).then(
+      () => !signal.aborted,
+      (error) => {
+        closed = true;
+        cancel(error);
+        return false;
+      },
+    );
     pending.push(playing);
     // A single delta can already contain several complete sentences.
     if (pending.length < 2) pump(run);
-    void playing.then(ok => {
+    void playing.then((ok) => {
       pending.splice(pending.indexOf(playing), 1);
       if (ok) pump(run);
     });

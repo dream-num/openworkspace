@@ -7,9 +7,11 @@ import type {
   StoredDecisionStance,
   StoredDecisionStanceProposal,
 } from "@open-workspace/projects-server/stance-repository";
-import { repositoryOf as pgRepositoryOf, type PostgresDatabase } from "./postgres/database.ts";
+import { repositoryOf as pgRepositoryOf } from "./postgres/database.ts";
+import type { PostgresDatabase } from "./postgres/database.ts";
 import type { Migration } from "./schema/migration.ts";
-import { repositoryOf as sqliteRepositoryOf, type SqliteDatabase } from "./sqlite/database.ts";
+import { repositoryOf as sqliteRepositoryOf } from "./sqlite/database.ts";
+import type { SqliteDatabase } from "./sqlite/database.ts";
 
 /*
  * BP90: Stances in One Action (Z.17 E.15, DEC-BP-115, DEC-BP-114; reserved migrations 730–731).
@@ -320,7 +322,9 @@ export function sqliteDecisionStances(database: SqliteDatabase): DecisionStances
     listProposalsBySource: (workspaceId, sourceKind, sourceId) =>
       (listProposalsBySource.all(workspaceId, sourceKind, sourceId) as ProposalRow[]).map(proposalFromRow),
     listProposalsBySourcePrefix: (workspaceId, sourceKind, sourceIdPrefix) =>
-      (listProposalsBySourcePrefix.all(workspaceId, sourceKind, sourceIdPrefix, sourceIdPrefix) as ProposalRow[]).map(proposalFromRow),
+      (listProposalsBySourcePrefix.all(workspaceId, sourceKind, sourceIdPrefix, sourceIdPrefix) as ProposalRow[]).map(
+        proposalFromRow,
+      ),
     listProposalsForDecision: (workspaceId, decisionId) =>
       (listProposalsForDecision.all(workspaceId, decisionId) as ProposalRow[]).map(proposalFromRow),
     listAllProposals: (workspaceId, filter = {}) => {
@@ -334,9 +338,11 @@ export function sqliteDecisionStances(database: SqliteDatabase): DecisionStances
         where.push("proposed_at <= ?");
         params.push(filter.to);
       }
-      return (sql(
-        `SELECT * FROM decision_stance_proposals WHERE ${where.join(" AND ")} ORDER BY proposed_at ASC, id ASC`,
-      ).all(...params) as ProposalRow[]).map(proposalFromRow);
+      return (
+        sql(
+          `SELECT * FROM decision_stance_proposals WHERE ${where.join(" AND ")} ORDER BY proposed_at ASC, id ASC`,
+        ).all(...params) as ProposalRow[]
+      ).map(proposalFromRow);
     },
 
     insertStance: (stance) => {
@@ -356,9 +362,11 @@ export function sqliteDecisionStances(database: SqliteDatabase): DecisionStances
         where.push("option_version = ?");
         selectParams.push(input.optionVersion);
       }
-      const active = (sql(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`,
-      ).all(...selectParams) as StanceRow[]).map(stanceFromRow);
+      const active = (
+        sql(`SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`).all(
+          ...selectParams,
+        ) as StanceRow[]
+      ).map(stanceFromRow);
       if (!active.length) return [];
 
       const updateParams: unknown[] = [input.closedAt, input.closedAt, input.supersededById ?? null, ...selectParams];
@@ -390,16 +398,21 @@ export function sqliteDecisionStances(database: SqliteDatabase): DecisionStances
       if (!filter.includeHistory) {
         where.push("valid_to IS NULL AND superseded_at IS NULL");
       }
-      return (sql(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`,
-      ).all(...params) as StanceRow[]).map(stanceFromRow);
+      return (
+        sql(`SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`).all(
+          ...params,
+        ) as StanceRow[]
+      ).map(stanceFromRow);
     },
     listStancesForProposal: (workspaceId, proposalId, includeHistory = false) => {
       const where = ["workspace_id = ?", "proposal_id = ?"];
       if (!includeHistory) where.push("valid_to IS NULL AND superseded_at IS NULL");
-      return (sql(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`,
-      ).all(workspaceId, proposalId) as StanceRow[]).map(stanceFromRow);
+      return (
+        sql(`SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`).all(
+          workspaceId,
+          proposalId,
+        ) as StanceRow[]
+      ).map(stanceFromRow);
     },
     listAllStances: (workspaceId, filter = {}) => {
       const where = ["workspace_id = ?"];
@@ -412,13 +425,14 @@ export function sqliteDecisionStances(database: SqliteDatabase): DecisionStances
         where.push("recorded_at <= ?");
         params.push(filter.to);
       }
-      return (sql(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`,
-      ).all(...params) as StanceRow[]).map(stanceFromRow);
+      return (
+        sql(`SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id ASC`).all(
+          ...params,
+        ) as StanceRow[]
+      ).map(stanceFromRow);
     },
 
-    claimConsultedReminder: (reminder) =>
-      Number(claimReminder.run(...reminderValues(reminder)).changes) > 0,
+    claimConsultedReminder: (reminder) => Number(claimReminder.run(...reminderValues(reminder)).changes) > 0,
     listConsultedReminders: (workspaceId, decisionId, proposalId) => {
       const where = ["workspace_id = ?", "decision_id = ?"];
       const params: unknown[] = [workspaceId, decisionId];
@@ -426,9 +440,11 @@ export function sqliteDecisionStances(database: SqliteDatabase): DecisionStances
         where.push("proposal_id = ?");
         params.push(proposalId);
       }
-      return (sql(
-        `SELECT * FROM decision_stance_consulted_reminders WHERE ${where.join(" AND ")} ORDER BY sent_at ASC, user_id ASC`,
-      ).all(...params) as ReminderRow[]).map(reminderFromRow);
+      return (
+        sql(
+          `SELECT * FROM decision_stance_consulted_reminders WHERE ${where.join(" AND ")} ORDER BY sent_at ASC, user_id ASC`,
+        ).all(...params) as ReminderRow[]
+      ).map(reminderFromRow);
     },
   });
 }
@@ -447,10 +463,12 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
       );
     },
     getProposal: async (on, workspaceId, id) => {
-      const row = (await on.query<ProposalRow>(
-        "SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND id = $2",
-        [workspaceId, id],
-      )).rows[0];
+      const row = (
+        await on.query<ProposalRow>("SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND id = $2", [
+          workspaceId,
+          id,
+        ])
+      ).rows[0];
       return row ? proposalFromRow(row) : undefined;
     },
     findProposal: async (on, workspaceId, query) => {
@@ -468,27 +486,35 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
         params.push(query.optionVersion);
         where.push(`option_version = $${params.length}`);
       }
-      const row = (await on.query<ProposalRow>(
-        `SELECT * FROM decision_stance_proposals WHERE ${where.join(" AND ")} ORDER BY proposed_at ASC, id COLLATE "C" ASC LIMIT 1`,
-        params,
-      )).rows[0];
+      const row = (
+        await on.query<ProposalRow>(
+          `SELECT * FROM decision_stance_proposals WHERE ${where.join(" AND ")} ORDER BY proposed_at ASC, id COLLATE "C" ASC LIMIT 1`,
+          params,
+        )
+      ).rows[0];
       return row ? proposalFromRow(row) : undefined;
     },
     listProposalsBySource: async (on, workspaceId, sourceKind, sourceId) =>
-      (await on.query<ProposalRow>(
-        'SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND source_kind = $2 AND source_id = $3 ORDER BY proposed_at ASC, id COLLATE "C" ASC',
-        [workspaceId, sourceKind, sourceId],
-      )).rows.map(proposalFromRow),
+      (
+        await on.query<ProposalRow>(
+          'SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND source_kind = $2 AND source_id = $3 ORDER BY proposed_at ASC, id COLLATE "C" ASC',
+          [workspaceId, sourceKind, sourceId],
+        )
+      ).rows.map(proposalFromRow),
     listProposalsBySourcePrefix: async (on, workspaceId, sourceKind, sourceIdPrefix) =>
-      (await on.query<ProposalRow>(
-        'SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND source_kind = $2 AND left(source_id, length($3)) = $3 ORDER BY proposed_at ASC, id COLLATE "C" ASC',
-        [workspaceId, sourceKind, sourceIdPrefix],
-      )).rows.map(proposalFromRow),
+      (
+        await on.query<ProposalRow>(
+          'SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND source_kind = $2 AND left(source_id, length($3)) = $3 ORDER BY proposed_at ASC, id COLLATE "C" ASC',
+          [workspaceId, sourceKind, sourceIdPrefix],
+        )
+      ).rows.map(proposalFromRow),
     listProposalsForDecision: async (on, workspaceId, decisionId) =>
-      (await on.query<ProposalRow>(
-        'SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND decision_id = $2 ORDER BY proposed_at ASC, id COLLATE "C" ASC',
-        [workspaceId, decisionId],
-      )).rows.map(proposalFromRow),
+      (
+        await on.query<ProposalRow>(
+          'SELECT * FROM decision_stance_proposals WHERE workspace_id = $1 AND decision_id = $2 ORDER BY proposed_at ASC, id COLLATE "C" ASC',
+          [workspaceId, decisionId],
+        )
+      ).rows.map(proposalFromRow),
     listAllProposals: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
       const params: unknown[] = [workspaceId];
@@ -500,10 +526,12 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
         params.push(filter.to);
         where.push(`proposed_at <= $${params.length}`);
       }
-      return (await on.query<ProposalRow>(
-        `SELECT * FROM decision_stance_proposals WHERE ${where.join(" AND ")} ORDER BY proposed_at ASC, id COLLATE "C" ASC`,
-        params,
-      )).rows.map(proposalFromRow);
+      return (
+        await on.query<ProposalRow>(
+          `SELECT * FROM decision_stance_proposals WHERE ${where.join(" AND ")} ORDER BY proposed_at ASC, id COLLATE "C" ASC`,
+          params,
+        )
+      ).rows.map(proposalFromRow);
     },
 
     insertStance: async (on, stance) => {
@@ -518,7 +546,14 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
       );
     },
     closeActiveStances: async (on, workspaceId, input) => {
-      const params: unknown[] = [input.closedAt, input.supersededById ?? null, workspaceId, input.decisionId, input.optionId, input.userId];
+      const params: unknown[] = [
+        input.closedAt,
+        input.supersededById ?? null,
+        workspaceId,
+        input.decisionId,
+        input.optionId,
+        input.userId,
+      ];
       const where = [
         "workspace_id = $3",
         "decision_id = $4",
@@ -531,16 +566,16 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
         params.push(input.optionVersion);
         where.push(`option_version = $${params.length}`);
       }
-      const rows = (await on.query<StanceRow>(
-        `UPDATE decision_stances
+      const rows = (
+        await on.query<StanceRow>(
+          `UPDATE decision_stances
          SET valid_to = $1, superseded_at = $1, superseded_by_id = $2
          WHERE ${where.join(" AND ")}
          RETURNING *`,
-        params,
-      )).rows;
-      return rows
-        .map(stanceFromRow)
-        .sort((a, b) => a.recordedAt - b.recordedAt || a.id.localeCompare(b.id));
+          params,
+        )
+      ).rows;
+      return rows.map(stanceFromRow).sort((a, b) => a.recordedAt - b.recordedAt || a.id.localeCompare(b.id));
     },
     listStancesForDecision: async (on, workspaceId, decisionId, filter = {}) => {
       const where = ["workspace_id = $1", "decision_id = $2"];
@@ -560,18 +595,22 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
       if (!filter.includeHistory) {
         where.push("valid_to IS NULL AND superseded_at IS NULL");
       }
-      return (await on.query<StanceRow>(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id COLLATE "C" ASC`,
-        params,
-      )).rows.map(stanceFromRow);
+      return (
+        await on.query<StanceRow>(
+          `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id COLLATE "C" ASC`,
+          params,
+        )
+      ).rows.map(stanceFromRow);
     },
     listStancesForProposal: async (on, workspaceId, proposalId, includeHistory = false) => {
       const where = ["workspace_id = $1", "proposal_id = $2"];
       if (!includeHistory) where.push("valid_to IS NULL AND superseded_at IS NULL");
-      return (await on.query<StanceRow>(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id COLLATE "C" ASC`,
-        [workspaceId, proposalId],
-      )).rows.map(stanceFromRow);
+      return (
+        await on.query<StanceRow>(
+          `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id COLLATE "C" ASC`,
+          [workspaceId, proposalId],
+        )
+      ).rows.map(stanceFromRow);
     },
     listAllStances: async (on, workspaceId, filter = {}) => {
       const where = ["workspace_id = $1"];
@@ -584,10 +623,12 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
         params.push(filter.to);
         where.push(`recorded_at <= $${params.length}`);
       }
-      return (await on.query<StanceRow>(
-        `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id COLLATE "C" ASC`,
-        params,
-      )).rows.map(stanceFromRow);
+      return (
+        await on.query<StanceRow>(
+          `SELECT * FROM decision_stances WHERE ${where.join(" AND ")} ORDER BY recorded_at ASC, id COLLATE "C" ASC`,
+          params,
+        )
+      ).rows.map(stanceFromRow);
     },
 
     claimConsultedReminder: async (on, reminder) => {
@@ -607,10 +648,12 @@ export function postgresDecisionStances(database: PostgresDatabase): DecisionSta
         params.push(proposalId);
         where.push(`proposal_id = $${params.length}`);
       }
-      return (await on.query<ReminderRow>(
-        `SELECT * FROM decision_stance_consulted_reminders WHERE ${where.join(" AND ")} ORDER BY sent_at ASC, user_id COLLATE "C" ASC`,
-        params,
-      )).rows.map(reminderFromRow);
+      return (
+        await on.query<ReminderRow>(
+          `SELECT * FROM decision_stance_consulted_reminders WHERE ${where.join(" AND ")} ORDER BY sent_at ASC, user_id COLLATE "C" ASC`,
+          params,
+        )
+      ).rows.map(reminderFromRow);
     },
   });
 }

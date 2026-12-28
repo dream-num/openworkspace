@@ -27,7 +27,10 @@ export type PartReach = (typeof partReaches)[number];
  * the owning module's own actions, such as sorting in a protected sheet. There is no line for viewing: every reader of
  * the parent receives the whole of it, so hiding a part from them would not be secrecy.
  */
-export interface PartLine { edit: PartReach; actions?: Record<string, PartReach> }
+export interface PartLine {
+  edit: PartReach;
+  actions?: Record<string, PartReach>;
+}
 
 /**
  * The role a grant on a part gives: passing its line. There is no other: naming a viewer would give nothing, and
@@ -85,10 +88,18 @@ export interface PartDraft {
 }
 
 /** A change of a part: its name, its line, its module's detail, against the version it was read at when one is given. */
-export interface PartChange { name?: string; line?: PartLine; detail?: Record<string, unknown>; expectedVersion?: number }
+export interface PartChange {
+  name?: string;
+  line?: PartLine;
+  detail?: Record<string, unknown>;
+  expectedVersion?: number;
+}
 
 /** One answer about one action on a part: allowed, or what drew the line. */
-export interface PartAnswer { allowed: boolean; limitedBy?: AccessLimit }
+export interface PartAnswer {
+  allowed: boolean;
+  limitedBy?: AccessLimit;
+}
 
 /** What the caller may do with one part, by action, and why. */
 export interface PartDecision {
@@ -126,7 +137,11 @@ export interface PartExplanation {
 }
 
 /** A grant on a part as a list shows it: someone it names. */
-export interface PartGrant { subject: Subject; grantedBy: string; grantedAt: number }
+export interface PartGrant {
+  subject: Subject;
+  grantedBy: string;
+  grantedAt: number;
+}
 
 /** The detail of a refusal because of parts the caller does not pass, such as a copy refused. */
 export interface PartsRefusal {

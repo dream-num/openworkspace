@@ -3,9 +3,13 @@ import type { ConfigDefinition } from "@open-workspace/core/configuration";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { administers } from "@open-workspace/core/organization";
 import {
-  domainOfAddress, normalizeTrustedDomain, trustedDomainCapabilities, trustedDomainEvents, trustedDomainSettingKeys,
-  type TrustedDomain, type TrustedDomainsView,
+  domainOfAddress,
+  normalizeTrustedDomain,
+  trustedDomainCapabilities,
+  trustedDomainEvents,
+  trustedDomainSettingKeys,
 } from "@open-workspace/core/trusted-domains";
+import type { TrustedDomain, TrustedDomainsView } from "@open-workspace/core/trusted-domains";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
@@ -19,13 +23,19 @@ import type { OrganizationRepository } from "./repository.ts";
  * Fails closed when the policy or domain list cannot be read.
  */
 
-export const trustedDomainSettings: ConfigDefinition[] = [{
-  key: trustedDomainSettingKeys.only,
-  version: 1, type: "boolean",
-  label: "Limit external collaboration to trusted domains",
-  description: "When on, sharing files with guests, inviting guests and messaging outside the organization are limited to the organization's own verified domains and its trusted partner domains list.",
-  default: false, scopes: ["organization"], effect: "live",
-}];
+export const trustedDomainSettings: ConfigDefinition[] = [
+  {
+    key: trustedDomainSettingKeys.only,
+    version: 1,
+    type: "boolean",
+    label: "Limit external collaboration to trusted domains",
+    description:
+      "When on, sharing files with guests, inviting guests and messaging outside the organization are limited to the organization's own verified domains and its trusted partner domains list.",
+    default: false,
+    scopes: ["organization"],
+    effect: "live",
+  },
+];
 
 const actionPhrase: Record<TrustedDomainAction, string> = {
   share: "external sharing",
@@ -35,9 +45,12 @@ const actionPhrase: Record<TrustedDomainAction, string> = {
 
 function refuse(action: TrustedDomainAction, domain: string | undefined): never {
   const what = actionPhrase[action];
-  throw new WorkspaceError("forbidden", domain
-    ? `Your organization limits ${what} to trusted partner domains. ${domain} is not on the trusted domains list.`
-    : `Your organization limits ${what} to trusted partner domains, and this account has no verified domain.`);
+  throw new WorkspaceError(
+    "forbidden",
+    domain
+      ? `Your organization limits ${what} to trusted partner domains. ${domain} is not on the trusted domains list.`
+      : `Your organization limits ${what} to trusted partner domains, and this account has no verified domain.`,
+  );
 }
 
 export function createTrustedDomains(options: {
@@ -53,9 +66,12 @@ export function createTrustedDomains(options: {
   async function isRestricted(workspace: string): Promise<boolean> {
     if (!configuration) return false;
     try {
-      return await configuration.value<boolean>(trustedDomainSettingKeys.only, { organization: workspace }) === true;
+      return (await configuration.value<boolean>(trustedDomainSettingKeys.only, { organization: workspace })) === true;
     } catch {
-      throw new WorkspaceError("unavailable", "The organization's trusted domains policy could not be checked right now. Try again.");
+      throw new WorkspaceError(
+        "unavailable",
+        "The organization's trusted domains policy could not be checked right now. Try again.",
+      );
     }
   }
 
@@ -69,16 +85,27 @@ export function createTrustedDomains(options: {
   async function allowedDomains(workspace: string) {
     try {
       const [own, trusted] = await Promise.all([repository.domains(workspace), repository.trustedDomains(workspace)]);
-      return domainSources(own.filter(entry => entry.verifiedAt !== undefined).map(entry => entry.domain), trusted);
+      return domainSources(
+        own.filter((entry) => entry.verifiedAt !== undefined).map((entry) => entry.domain),
+        trusted,
+      );
     } catch {
-      throw new WorkspaceError("unavailable", "The organization's trusted domains list could not be read right now. Try again.");
+      throw new WorkspaceError(
+        "unavailable",
+        "The organization's trusted domains list could not be read right now. Try again.",
+      );
     }
   }
 
   async function snapshot(workspace: string) {
     const [domains, own] = await Promise.all([repository.trustedDomains(workspace), repository.domains(workspace)]);
-    const verified = own.filter(entry => entry.verifiedAt !== undefined).map(entry => entry.domain.toLowerCase()).sort();
-    const revision = createHash("sha256").update(JSON.stringify([workspace, domains, verified])).digest("hex");
+    const verified = own
+      .filter((entry) => entry.verifiedAt !== undefined)
+      .map((entry) => entry.domain.toLowerCase())
+      .sort();
+    const revision = createHash("sha256")
+      .update(JSON.stringify([workspace, domains, verified]))
+      .digest("hex");
     return { domains, verified, revision };
   }
 
@@ -96,14 +123,18 @@ export function createTrustedDomains(options: {
       await port.checkAddresses(workspace, [address], action);
     },
     async checkAddresses(workspace, addresses, action) {
-      if (!addresses.length || !await isRestricted(workspace)) return;
+      if (!addresses.length || !(await isRestricted(workspace))) return;
       const allowed = await allowedDomains(workspace);
       const normalized = addresses.map((entry) => entry.trim().toLowerCase());
-      const internal = action === "message" && memberships?.membersByAddress
-        ? await memberships.membersByAddress(workspace, normalized).catch(() => {
-            throw new WorkspaceError("unavailable", "Organization members could not be checked against trusted domains right now. Try again.");
-          })
-        : undefined;
+      const internal =
+        action === "message" && memberships?.membersByAddress
+          ? await memberships.membersByAddress(workspace, normalized).catch(() => {
+              throw new WorkspaceError(
+                "unavailable",
+                "Organization members could not be checked against trusted domains right now. Try again.",
+              );
+            })
+          : undefined;
       for (const address of normalized) {
         const domain = domainOfAddress(address);
         if (!domain) refuse(action, undefined);
@@ -116,12 +147,15 @@ export function createTrustedDomains(options: {
       }
     },
     async checkUser(workspace, userId, action, options) {
-      if (!options?.requireTrusted && !await isRestricted(workspace)) return;
+      if (!options?.requireTrusted && !(await isRestricted(workspace))) return;
       let member;
       try {
         member = await repository.member(workspace, userId);
       } catch {
-        throw new WorkspaceError("unavailable", "Membership could not be checked against trusted domains right now. Try again.");
+        throw new WorkspaceError(
+          "unavailable",
+          "Membership could not be checked against trusted domains right now. Try again.",
+        );
       }
       // Service accounts and non-guest members are internal to the organization.
       if (!member || member.role !== "guest") return;
@@ -134,7 +168,10 @@ export function createTrustedDomains(options: {
 
   const checkAdmin = (context: { role?: "owner" | "admin" | "member" | "guest"; scopes: readonly string[] }) => {
     if (!administers(context.role) && !context.scopes.includes("admin")) {
-      throw new WorkspaceError("forbidden", "Only the organization's owners and administrators can manage trusted partner domains.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Only the organization's owners and administrators can manage trusted partner domains.",
+      );
     }
   };
 
@@ -158,13 +195,29 @@ export function createTrustedDomains(options: {
         checkAdmin(context);
         const { domain, note } = input as { domain: string; note?: string };
         const normalized = normalizeTrustedDomain(domain);
-        if (!normalized) throw new WorkspaceError("invalid_input", "That is not a valid external domain name, such as partner.example.");
+        if (!normalized)
+          throw new WorkspaceError(
+            "invalid_input",
+            "That is not a valid external domain name, such as partner.example.",
+          );
         const cleanedNote = typeof note === "string" && note.trim() ? note.trim().slice(0, 200) : undefined;
-        const entry: TrustedDomain = { domain: normalized, ...(cleanedNote ? { note: cleanedNote } : {}), addedBy: context.actor.id, addedAt: clock() };
+        const entry: TrustedDomain = {
+          domain: normalized,
+          ...(cleanedNote ? { note: cleanedNote } : {}),
+          addedBy: context.actor.id,
+          addedAt: clock(),
+        };
         await repository.putTrustedDomain(context.workspace, entry);
-        await events?.publish(context, trustedDomainEvents.changed.type, {
-          domain: normalized, action: "added", ...(cleanedNote ? { note: cleanedNote } : {}),
-        }, { subject: normalized });
+        await events?.publish(
+          context,
+          trustedDomainEvents.changed.type,
+          {
+            domain: normalized,
+            action: "added",
+            ...(cleanedNote ? { note: cleanedNote } : {}),
+          },
+          { subject: normalized },
+        );
         return entry;
       },
     },
@@ -177,7 +230,12 @@ export function createTrustedDomains(options: {
         if (!normalized) throw new WorkspaceError("invalid_input", "That is not a valid domain name.");
         const removed = await repository.removeTrustedDomain(context.workspace, normalized);
         if (!removed) throw new WorkspaceError("not_found", "This organization does not list that trusted domain.");
-        await events?.publish(context, trustedDomainEvents.changed.type, { domain: normalized, action: "removed" }, { subject: normalized });
+        await events?.publish(
+          context,
+          trustedDomainEvents.changed.type,
+          { domain: normalized, action: "removed" },
+          { subject: normalized },
+        );
         return { removed: normalized };
       },
     },

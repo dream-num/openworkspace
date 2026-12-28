@@ -1,4 +1,5 @@
-import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "./capability.ts";
+import { administrationLeftOut } from "./capability.ts";
+import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 import type { EventDefinition } from "./event.ts";
 
 /*
@@ -207,8 +208,14 @@ export function validateDynamicGroupRule(rule: unknown): DynamicGroupRuleValidat
       return;
     }
     if (op === "contains" || op === "startsWith") {
-      if (typeof obj.value !== "string" || obj.value.length === 0 || obj.value.length > DYNAMIC_GROUP_MAX_VALUE_LENGTH) {
-        errors.push(`${path}: "${op}" requires a non-empty string value up to ${DYNAMIC_GROUP_MAX_VALUE_LENGTH} characters`);
+      if (
+        typeof obj.value !== "string" ||
+        obj.value.length === 0 ||
+        obj.value.length > DYNAMIC_GROUP_MAX_VALUE_LENGTH
+      ) {
+        errors.push(
+          `${path}: "${op}" requires a non-empty string value up to ${DYNAMIC_GROUP_MAX_VALUE_LENGTH} characters`,
+        );
         return;
       }
       if (attribute === "memberOf") {
@@ -247,11 +254,7 @@ export function extractRuleReferences(rule: DynamicGroupRule): DynamicGroupRuleR
     const customKey = customKeyOfAttribute(node.attribute);
     if (customKey) customKeys.add(customKey);
 
-    const values: DynamicGroupScalar[] = node.op === "in"
-      ? node.values
-      : node.op === "exists"
-        ? []
-        : [node.value];
+    const values: DynamicGroupScalar[] = node.op === "in" ? node.values : node.op === "exists" ? [] : [node.value];
     if (node.attribute === "memberOf") {
       for (const val of values) {
         if (typeof val === "string" && val.trim()) referencedGroupIds.add(val.trim());
@@ -280,7 +283,10 @@ type CelToken =
 
 function tokenizeCel(input: string): { ok: true; tokens: CelToken[] } | { ok: false; error: string } {
   if (input.length > DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH) {
-    return { ok: false, error: `Expression exceeds maximum length of ${DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH} characters.` };
+    return {
+      ok: false,
+      error: `Expression exceeds maximum length of ${DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH} characters.`,
+    };
   }
   const tokens: CelToken[] = [];
   let i = 0;
@@ -445,11 +451,7 @@ export function parseDynamicRuleCel(
       // Stop before method calls like `.contains(` or `.startsWith(`
       const next = peek(1);
       const after = peek(2);
-      if (
-        next.kind === "ident" &&
-        (next.value === "contains" || next.value === "startsWith") &&
-        isPunct(after, "(")
-      ) {
+      if (next.kind === "ident" && (next.value === "contains" || next.value === "startsWith") && isPunct(after, "(")) {
         break;
       }
       consume(); // '.'
@@ -514,7 +516,9 @@ export function parseDynamicRuleCel(
       expectPunct("]");
       return { op: "in", attribute, values };
     }
-    return fail(`Expected comparison operator (==, !=, in, .contains, .startsWith) after "${attribute}" at position ${next.pos}.`);
+    return fail(
+      `Expected comparison operator (==, !=, in, .contains, .startsWith) after "${attribute}" at position ${next.pos}.`,
+    );
   };
 
   const parseUnary = (depth: number): DynamicGroupRule => {
@@ -585,7 +589,8 @@ export function formatDynamicRuleCel(rule: DynamicGroupRule): string {
       case "not": {
         const child = node.rule;
         const inner = format(child, 3);
-        const needsParens = child.op === "eq" || child.op === "neq" || child.op === "in" || child.op === "and" || child.op === "or";
+        const needsParens =
+          child.op === "eq" || child.op === "neq" || child.op === "in" || child.op === "and" || child.op === "or";
         return needsParens && !inner.startsWith("(") ? `!(${inner})` : `!${inner}`;
       }
       case "exists":
@@ -627,18 +632,31 @@ function scalarValuesForAttribute(
     case "title":
       return { values: member.title !== undefined && member.title !== "" ? [member.title] : [], caseInsensitive: true };
     case "manager":
-      return { values: member.managerId !== undefined && member.managerId !== "" ? [member.managerId] : [], caseInsensitive: false };
+      return {
+        values: member.managerId !== undefined && member.managerId !== "" ? [member.managerId] : [],
+        caseInsensitive: false,
+      };
     case "costCenter":
-      return { values: member.costCenter !== undefined && member.costCenter !== "" ? [member.costCenter] : [], caseInsensitive: true };
+      return {
+        values: member.costCenter !== undefined && member.costCenter !== "" ? [member.costCenter] : [],
+        caseInsensitive: true,
+      };
     case "location":
-      return { values: member.location !== undefined && member.location !== "" ? [member.location] : [], caseInsensitive: true };
+      return {
+        values: member.location !== undefined && member.location !== "" ? [member.location] : [],
+        caseInsensitive: true,
+      };
     case "employeeType":
-      return { values: member.employeeType !== undefined && member.employeeType !== "" ? [member.employeeType] : [], caseInsensitive: true };
+      return {
+        values: member.employeeType !== undefined && member.employeeType !== "" ? [member.employeeType] : [],
+        caseInsensitive: true,
+      };
     case "memberOf":
       return { values: [...member.groupIds], caseInsensitive: false };
     default: {
       const customKey = customKeyOfAttribute(attribute);
-      if (!customKey || !Object.hasOwn(member.customAttributes, customKey)) return { values: [], caseInsensitive: true };
+      if (!customKey || !Object.hasOwn(member.customAttributes, customKey))
+        return { values: [], caseInsensitive: true };
       const val = member.customAttributes[customKey];
       return { values: val !== undefined && val !== "" ? [val] : [], caseInsensitive: true };
     }
@@ -697,12 +715,21 @@ export const dynamicGroupRuleSchema: JsonSchema = {
   type: "object",
   required: ["op"],
   additionalProperties: false,
-  description: "Typed dynamic group rule AST node using combinators (and, or, not) or predicates (eq, neq, in, contains, startsWith, exists) over non-self-editable attributes.",
+  description:
+    "Typed dynamic group rule AST node using combinators (and, or, not) or predicates (eq, neq, in, contains, startsWith, exists) over non-self-editable attributes.",
   properties: {
     op: { enum: [...dynamicGroupCombinatorOperators, ...dynamicGroupLeafOperators], description: "Rule operator." },
-    rules: { type: "array", items: { type: "object", additionalProperties: true }, description: "Child rules for and/or combinators." },
+    rules: {
+      type: "array",
+      items: { type: "object", additionalProperties: true },
+      description: "Child rules for and/or combinators.",
+    },
     rule: { type: "object", additionalProperties: true, description: "Child rule for not combinator." },
-    attribute: { type: "string", description: "Non-self-editable attribute name (department, department_and_below, title, manager, costCenter, location, employeeType, memberOf, or custom.<key>)." },
+    attribute: {
+      type: "string",
+      description:
+        "Non-self-editable attribute name (department, department_and_below, title, manager, costCenter, location, employeeType, memberOf, or custom.<key>).",
+    },
     value: scalarSchema,
     values: { type: "array", items: scalarSchema, description: "Candidate values for the in operator." },
   },
@@ -724,7 +751,18 @@ export const dynamicGroupPreviewMemberSchema: JsonSchema = {
 export const dynamicGroupDetailSchema: JsonSchema = {
   type: "object",
   additionalProperties: false,
-  required: ["id", "workspace", "name", "kind", "createdAt", "memberCount", "rule", "expression", "updatedAt", "updatedBy"],
+  required: [
+    "id",
+    "workspace",
+    "name",
+    "kind",
+    "createdAt",
+    "memberCount",
+    "rule",
+    "expression",
+    "updatedAt",
+    "updatedBy",
+  ],
   properties: {
     id: { type: "string" },
     workspace: { type: "string" },
@@ -778,7 +816,8 @@ export const dynamicGroupCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "create", resource: "organization.group" }],
-    description: "Creates a dynamic organization group (kind dynamic) governed by a restricted membership rule AST or CEL-compatible expression over non-self-editable attributes (department, department_and_below, title, manager, costCenter, location, employeeType, memberOf, custom.<key>). Evaluates membership immediately and refuses manual add/remove operations.",
+    description:
+      "Creates a dynamic organization group (kind dynamic) governed by a restricted membership rule AST or CEL-compatible expression over non-self-editable attributes (department, department_and_below, title, manager, costCenter, location, employeeType, memberOf, custom.<key>). Evaluates membership immediately and refuses manual add/remove operations.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -789,7 +828,12 @@ export const dynamicGroupCapabilities = {
         email: { type: "string", maxLength: 200, description: "Optional email address for the dynamic group." },
         description: { type: "string", maxLength: 500, description: "Optional description of the dynamic group." },
         rule: dynamicGroupRuleSchema,
-        expression: { type: "string", minLength: 1, maxLength: DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH, description: "CEL-compatible membership rule expression (alternative to supplying rule AST)." },
+        expression: {
+          type: "string",
+          minLength: 1,
+          maxLength: DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH,
+          description: "CEL-compatible membership rule expression (alternative to supplying rule AST).",
+        },
       },
     },
     output: dynamicGroupDetailSchema,
@@ -802,7 +846,8 @@ export const dynamicGroupCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "organization.group", target: "id" }],
-    description: "Returns a dynamic group's rule AST, canonical CEL-compatible expression, last evaluation timestamp, member count, and current rule-computed members list. For administrators managing organization groups.",
+    description:
+      "Returns a dynamic group's rule AST, canonical CEL-compatible expression, last evaluation timestamp, member count, and current rule-computed members list. For administrators managing organization groups.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -822,7 +867,8 @@ export const dynamicGroupCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "organization.group", target: "id" }],
-    description: "Updates a dynamic group's name, description, email, or membership rule (AST or CEL-compatible expression), validating non-self-editable attributes and cycle safety, then recomputes membership atomically and returns the updated dynamic group.",
+    description:
+      "Updates a dynamic group's name, description, email, or membership rule (AST or CEL-compatible expression), validating non-self-editable attributes and cycle safety, then recomputes membership atomically and returns the updated dynamic group.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -830,10 +876,23 @@ export const dynamicGroupCapabilities = {
       properties: {
         id: { type: "string", minLength: 1, description: "Dynamic group id to update." },
         name: { type: "string", minLength: 1, maxLength: 120, description: "Optional updated group name." },
-        email: { type: ["string", "null"], maxLength: 200, description: "Optional updated email address, or null to clear." },
-        description: { type: ["string", "null"], maxLength: 500, description: "Optional updated description, or null to clear." },
+        email: {
+          type: ["string", "null"],
+          maxLength: 200,
+          description: "Optional updated email address, or null to clear.",
+        },
+        description: {
+          type: ["string", "null"],
+          maxLength: 500,
+          description: "Optional updated description, or null to clear.",
+        },
         rule: dynamicGroupRuleSchema,
-        expression: { type: "string", minLength: 1, maxLength: DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH, description: "Optional replacement CEL-compatible membership rule expression." },
+        expression: {
+          type: "string",
+          minLength: 1,
+          maxLength: DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH,
+          description: "Optional replacement CEL-compatible membership rule expression.",
+        },
       },
     },
     output: dynamicGroupDetailSchema,
@@ -846,14 +905,24 @@ export const dynamicGroupCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "preview", resource: "organization.group" }],
-    description: "Evaluates a candidate dynamic group rule (AST or CEL-compatible expression) live against active non-guest members in the caller's organization without saving anything, returning the canonical expression, exact match count, and matching people.",
+    description:
+      "Evaluates a candidate dynamic group rule (AST or CEL-compatible expression) live against active non-guest members in the caller's organization without saving anything, returning the canonical expression, exact match count, and matching people.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
         rule: dynamicGroupRuleSchema,
-        expression: { type: "string", minLength: 1, maxLength: DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH, description: "Candidate CEL-compatible rule expression." },
-        excludeGroupId: { type: "string", minLength: 1, description: "Optional group id being edited, used to detect memberOf cycles before saving." },
+        expression: {
+          type: "string",
+          minLength: 1,
+          maxLength: DYNAMIC_GROUP_MAX_EXPRESSION_LENGTH,
+          description: "Candidate CEL-compatible rule expression.",
+        },
+        excludeGroupId: {
+          type: "string",
+          minLength: 1,
+          description: "Optional group id being edited, used to detect memberOf cycles before saving.",
+        },
       },
     },
     output: {
@@ -877,12 +946,17 @@ export const dynamicGroupCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "organization.group" }],
-    description: "Recomputes membership for one dynamic group or all dynamic groups in the caller's organization in topological dependency order, returning member counts and added/removed deltas.",
+    description:
+      "Recomputes membership for one dynamic group or all dynamic groups in the caller's organization in topological dependency order, returning member counts and added/removed deltas.",
     input: {
       type: "object",
       additionalProperties: false,
       properties: {
-        id: { type: "string", minLength: 1, description: "Optional dynamic group id; omit to recompute all dynamic groups in the organization." },
+        id: {
+          type: "string",
+          minLength: 1,
+          description: "Optional dynamic group id; omit to recompute all dynamic groups in the organization.",
+        },
       },
     },
     output: {
@@ -917,7 +991,8 @@ export const dynamicGroupCapabilities = {
     audited: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "edit", resource: "organization.member", target: "userId", reaches: ["people"] }],
-    description: "Sets or clears strictly administrator-managed custom attributes on an organization member (never self-editable by the member) and immediately recomputes affected dynamic groups.",
+    description:
+      "Sets or clears strictly administrator-managed custom attributes on an organization member (never self-editable by the member) and immediately recomputes affected dynamic groups.",
     input: {
       type: "object",
       additionalProperties: false,
@@ -927,7 +1002,8 @@ export const dynamicGroupCapabilities = {
         attributes: {
           type: "object",
           additionalProperties: { type: ["string", "number", "boolean", "null"] },
-          description: "Map of attribute keys (matching ^[a-z][a-z0-9_]{1,47}$) to scalar values, or null to delete a key.",
+          description:
+            "Map of attribute keys (matching ^[a-z][a-z0-9_]{1,47}$) to scalar values, or null to delete a key.",
         },
       },
     },
@@ -949,7 +1025,8 @@ export const dynamicGroupCapabilities = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "organization.member" }],
-    description: "Lists strictly administrator-managed custom attributes for one organization member or across all members in the caller's organization.",
+    description:
+      "Lists strictly administrator-managed custom attributes for one organization member or across all members in the caller's organization.",
     input: {
       type: "object",
       additionalProperties: false,

@@ -6,5 +6,9 @@ export const REPORTING_LOCK_PREFIX = "approvals-reporting-readonly:";
 
 /** The native Base rule written by approval reporting for one record, including its table-scoped SDK object id. */
 export function reportingRecordRule(tableId: string, recordId: string) {
-  return { objectId: getBaseRecordPermissionObjectId(tableId, recordId), objectType: UnitObject.BaseRecord, permissionId: REPORTING_LOCK_PREFIX + recordId };
+  return {
+    objectId: getBaseRecordPermissionObjectId(tableId, recordId),
+    objectType: UnitObject.BaseRecord,
+    permissionId: REPORTING_LOCK_PREFIX + recordId,
+  };
 }

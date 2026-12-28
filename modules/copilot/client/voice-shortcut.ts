@@ -25,13 +25,17 @@ export interface KeyEventLike {
 }
 
 const SINGLE_MODIFIERS = new Set([
-  "AltRight", "AltLeft", "ShiftRight", "ShiftLeft", "ControlRight", "ControlLeft", "MetaRight", "MetaLeft",
+  "AltRight",
+  "AltLeft",
+  "ShiftRight",
+  "ShiftLeft",
+  "ControlRight",
+  "ControlLeft",
+  "MetaRight",
+  "MetaLeft",
 ]);
 
-const MODIFIER_CODES = new Set([
-  ...SINGLE_MODIFIERS,
-  "Alt", "Shift", "Control", "Meta",
-]);
+const MODIFIER_CODES = new Set([...SINGLE_MODIFIERS, "Alt", "Shift", "Control", "Meta"]);
 
 export const isSingleModifierCode = (code: string): boolean => SINGLE_MODIFIERS.has(code);
 
@@ -91,7 +95,11 @@ export function formatVoiceShortcut(shortcut: string, mac = isApplePlatform()): 
  * - On `keydown`: captures modifier combinations (`Alt+Space`, `Control+Period`) or single function keys (`F8`).
  * - On `keyup`: captures a single modifier tap (`AltRight`, `ShiftRight`) when no other key was pressed alongside it.
  */
-export function shortcutFromKeyEvent(event: KeyEventLike, phase: "keydown" | "keyup", hadOtherKey: boolean): string | undefined {
+export function shortcutFromKeyEvent(
+  event: KeyEventLike,
+  phase: "keydown" | "keyup",
+  hadOtherKey: boolean,
+): string | undefined {
   if (event.isComposing || event.repeat) return undefined;
   if (phase === "keyup") {
     if (!hadOtherKey && SINGLE_MODIFIERS.has(event.code)) return normalizeVoiceShortcut(event.code);
@@ -154,13 +162,19 @@ function matchesKeyDown(parsed: ParsedShortcut, event: KeyEventLike): boolean {
     const otherMeta = !parsed.meta && event.metaKey;
     return !otherCtrl && !otherAlt && !otherShift && !otherMeta;
   }
-  return event.ctrlKey === parsed.ctrl && event.altKey === parsed.alt && event.shiftKey === parsed.shift && event.metaKey === parsed.meta;
+  return (
+    event.ctrlKey === parsed.ctrl &&
+    event.altKey === parsed.alt &&
+    event.shiftKey === parsed.shift &&
+    event.metaKey === parsed.meta
+  );
 }
 
 function matchesKeyUp(parsed: ParsedShortcut, event: KeyEventLike): boolean {
   if (event.code === parsed.code) return true;
   if (parsed.singleModifier) return false;
-  if (parsed.ctrl && (event.key === "Control" || event.code === "ControlLeft" || event.code === "ControlRight")) return true;
+  if (parsed.ctrl && (event.key === "Control" || event.code === "ControlLeft" || event.code === "ControlRight"))
+    return true;
   if (parsed.alt && (event.key === "Alt" || event.code === "AltLeft" || event.code === "AltRight")) return true;
   if (parsed.shift && (event.key === "Shift" || event.code === "ShiftLeft" || event.code === "ShiftRight")) return true;
   if (parsed.meta && (event.key === "Meta" || event.code === "MetaLeft" || event.code === "MetaRight")) return true;

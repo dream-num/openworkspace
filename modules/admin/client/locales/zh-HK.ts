@@ -111,7 +111,8 @@ export default {
   "admin.phone.preview": "在 Meet 預覽",
   "admin.phone.charge": "請在 Meet 確認撥打的號碼和來電顯示號碼。撥打電話可能會產生費用。",
   "admin.phone.receiveTest": "請用另一部電話致電 {number}，在 Meet 接聽，並確認雙方都能聽到對方的聲音。",
-  "admin.phone.telnyxSteps": "在 Telnyx 將此號碼和已啟用的 Outbound Voice Profile 指派給同一個連線。請檢查 Allowed Destinations 和試用限制。",
+  "admin.phone.telnyxSteps":
+    "在 Telnyx 將此號碼和已啟用的 Outbound Voice Profile 指派給同一個連線。請檢查 Allowed Destinations 和試用限制。",
   "admin.phone.twilioSteps": "請在 Twilio 核對中繼線綁定的號碼、來電 URI、撥出權限和地區權限。",
   "admin.phone.sipSteps": "請核對服務供應商的來電顯示號碼、撥號規則、來電路由和支援的音訊格式。",
   "admin.phone.verification": "此帳戶只能撥打已驗證的號碼。請核對接聽方號碼和帳戶級別。",
@@ -166,8 +167,10 @@ export default {
   "admin.phone.connect": "連接服務供應商",
   "admin.phone.assign": "分配號碼",
   "admin.phone.review": "檢查並啟用",
-  "admin.phone.twilioHint": "請使用 Elastic SIP Trunking。輸入外撥網域，並確保登入憑證清單或 IP 允許清單與 Twilio 的設定相符。無須註冊。",
-  "admin.phone.telnyxHint": "請使用 Telnyx 的 SIP 連線，並將號碼分配至該連線。如需外撥，請同時連結 Outbound Voice Profile。",
+  "admin.phone.twilioHint":
+    "請使用 Elastic SIP Trunking。輸入外撥網域，並確保登入憑證清單或 IP 允許清單與 Twilio 的設定相符。無須註冊。",
+  "admin.phone.telnyxHint":
+    "請使用 Telnyx 的 SIP 連線，並將號碼分配至該連線。如需外撥，請同時連結 Outbound Voice Profile。",
   "admin.phone.sipHint": "請輸入電訊商或公司電話總機管理員提供的伺服器及帳戶資料。",
   "admin.phone.guide": "服務供應商指南",
   "admin.phone.name": "線路名稱",
@@ -198,7 +201,8 @@ export default {
   "admin.phone.duration": "每次通話的分鐘上限",
   "admin.phone.concurrent": "同時通話數目上限",
   "admin.phone.checked": "設定及 DNS 檢查通過。未有撥出任何電話。",
-  "admin.phone.caution": "請核對外撥顯示號碼、權限及費用。啟用後，請分別測試來電及外撥。遇到緊急情況，請使用當地的緊急求助電話服務。",
+  "admin.phone.caution":
+    "請核對外撥顯示號碼、權限及費用。啟用後，請分別測試來電及外撥。遇到緊急情況，請使用當地的緊急求助電話服務。",
   "admin.phone.cutover": "註冊此帳戶可能會令原有電話機中斷連線。",
   "admin.phone.check": "檢查設定",
   "admin.phone.next": "下一步",
@@ -257,8 +261,10 @@ export default {
   "admin.languagesHint": "選取成員可使用的介面語言。",
   "admin.unavailableChoice": "{id}（目前無法使用）",
   "admin.choicesFailed": "無法載入可用選項。",
-  "admin.groupServicesHint": "選取要從此群組的首頁選項中排除的服務。成員仍可使用這些服務。如要為所有人關閉服務，請前往「應用程式 › 概覽」。",
-  "admin.servicesHint": "勾選要為所有人關閉的服務。相關應用程式會從啟動器移除，服務調用會被封鎖，任務會在下一步停止。必要服務會保持開啟。",
+  "admin.groupServicesHint":
+    "選取要從此群組的首頁選項中排除的服務。成員仍可使用這些服務。如要為所有人關閉服務，請前往「應用程式 › 概覽」。",
+  "admin.servicesHint":
+    "勾選要為所有人關閉的服務。相關應用程式會從啟動器移除，服務調用會被封鎖，任務會在下一步停止。必要服務會保持開啟。",
   "admin.myPreferences": "我的語言及地區",
   "admin.preferencesLead": "這些是機構的預設值。成員可自行更改未鎖定的語言、格式地區及時區設定。",
   "admin.managedPreference": "由管理員統一設定",
@@ -326,7 +332,8 @@ export default {
   "admin.access.kind.revocation": "已撤銷的存取權",
   "admin.access.kind.role": "角色",
   "admin.access.kind.setting": "檔案設定",
-  "admin.access.lead": "查看用戶能否開啟、修改、下載或共用檔案及其原因，包括成員資格、角色與來源、檔案設定、保護、已批准的瀏覽器及撤銷的存取權。系統不會讀取檔案內容。",
+  "admin.access.lead":
+    "查看用戶能否開啟、修改、下載或共用檔案及其原因，包括成員資格、角色與來源、檔案設定、保護、已批准的瀏覽器及撤銷的存取權。系統不會讀取檔案內容。",
   "admin.access.limited": "限制來源：{rule}。",
   "admin.access.locked": "已鎖定",
   "admin.access.managers": "機構管理員或共用雲端硬碟管理員",
@@ -340,7 +347,8 @@ export default {
   "admin.access.notShared": "沒有角色。檔案未與此人、所屬群組或機構共用，此人也不是該共用雲端硬碟的成員。",
   "admin.access.owner": "此人是檔案擁有人。",
   "admin.access.person": "人員",
-  "admin.access.protected": "{place} 受到保護。只有獲批的瀏覽器才能開啟內容。審批人：{approval}。批准有效期為 {days, number} 天。瀏覽器儲存的密鑰每 {hours, number} 小時重新驗證一次。",
+  "admin.access.protected":
+    "{place} 受到保護。只有獲批的瀏覽器才能開啟內容。審批人：{approval}。批准有效期為 {days, number} 天。瀏覽器儲存的密鑰每 {hours, number} 小時重新驗證一次。",
   "admin.access.protection": "保護及已批准的瀏覽器",
   "admin.access.reasons": "原因",
   "admin.access.removed": "{by} 已撤銷 {subject} 的存取權。",
@@ -357,11 +365,13 @@ export default {
   "admin.access.where": "設定位置：{where}。",
   "admin.access.yes": "是",
   "admin.address.advanced": "進階網絡設定",
-  "admin.address.advancedHint": "每行輸入一項。請包括協定及任何非標準連接埠。只信任會覆寫轉發主機及協定標頭的代理伺服器。",
+  "admin.address.advancedHint":
+    "每行輸入一項。請包括協定及任何非標準連接埠。只信任會覆寫轉發主機及協定標頭的代理伺服器。",
   "admin.address.aliases": "其他可信網址",
   "admin.address.auto": "自動偵測",
   "admin.address.check": "檢查連線",
-  "admin.address.checkHint": "此檢查會透過瀏覽器測試網頁服務。請在另一個網絡再檢查一次，以確認能否從外部存取。音訊及視像使用獨立的連接埠。",
+  "admin.address.checkHint":
+    "此檢查會透過瀏覽器測試網頁服務。請在另一個網絡再檢查一次，以確認能否從外部存取。音訊及視像使用獨立的連接埠。",
   "admin.address.confirm": "記住 {address}，用於連結和回調",
   "admin.address.current": "現用網址",
   "admin.address.hint": "邀請、分享連結和登入回調會使用此網址。",
@@ -443,7 +453,8 @@ export default {
   "admin.admin.ontology.owns": "前者擁有後者或對其負責。",
   "admin.admin.ontology.partOf": "前者是後者的一部分，例如對話中的訊息、資料夾中的檔案或項目中的決定。",
   "admin.admin.ontology.projects.Approval": "與項目相關的 OA 流程審批申請或雲端硬碟檔案審批。",
-  "admin.admin.ontology.projects.Project": "整合 OA 或檔案審批、相關工作區資料、顧問調查結果、關注事項和管理層報告的獨立項目。",
+  "admin.admin.ontology.projects.Project":
+    "整合 OA 或檔案審批、相關工作區資料、顧問調查結果、關注事項和管理層報告的獨立項目。",
   "admin.admin.ontology.projects.discussedIn": "任務已明確連結至日曆活動或即時會議。",
   "admin.admin.ontology.projects.governs": "項目管理相關的任務、活動、文件、會議、對話或審批。",
   "admin.admin.ontology.projects.producedReport": "項目產生了供管理層閱讀的簡報網站、智能文件、文件或簡報。",
@@ -502,10 +513,12 @@ export default {
   "admin.aiops.emergencyStop.activeBadge": "已啟用",
   "admin.aiops.emergencyStop.activeSummary": "緊急停止已生效：{reason}",
   "admin.aiops.emergencyStop.confirmActivate": "立即啟用",
-  "admin.aiops.emergencyStop.dialogLead": "這會立即暫停所有代理程式的主動喚醒，並阻止 AIOps 自動巡檢及修復。每次啟用及解除都會寫入審核記錄。",
+  "admin.aiops.emergencyStop.dialogLead":
+    "這會立即暫停所有代理程式的主動喚醒，並阻止 AIOps 自動巡檢及修復。每次啟用及解除都會寫入審核記錄。",
   "admin.aiops.emergencyStop.dialogTitle": "啟用全機構緊急停止",
   "admin.aiops.emergencyStop.inactiveBadge": "未啟用",
-  "admin.aiops.emergencyStop.lead": "立即暫停整個機構內工作區代理程式的主動喚醒，以及 AIOps 自動巡檢及修復，直至解除緊急停止。",
+  "admin.aiops.emergencyStop.lead":
+    "立即暫停整個機構內工作區代理程式的主動喚醒，以及 AIOps 自動巡檢及修復，直至解除緊急停止。",
   "admin.aiops.emergencyStop.lift": "解除緊急停止",
   "admin.aiops.emergencyStop.liftedNotice": "緊急停止已解除，可恢復主動喚醒代理程式及 AIOps 操作。",
   "admin.aiops.emergencyStop.noReason": "未提供原因",
@@ -522,7 +535,8 @@ export default {
   "admin.aiops.homeTitle": "關聯運維事故",
   "admin.aiops.incident": "事故",
   "admin.aiops.inspect": "查看及診斷",
-  "admin.aiops.noModelNotice": "尚未設定 AI 模型。警示仍會彙整為事故，操作手冊的規則檢查亦會照常執行。請在「AI 模型與政策」新增模型連線，以啟用助理診斷。",
+  "admin.aiops.noModelNotice":
+    "尚未設定 AI 模型。警示仍會彙整為事故，操作手冊的規則檢查亦會照常執行。請在「AI 模型與政策」新增模型連線，以啟用助理診斷。",
   "admin.aiops.noOpenIncidents": "現時沒有待處理的運維事故。",
   "admin.aiops.noReason": "未提供原因",
   "admin.aiops.none": "沒有符合目前篩選條件的關聯事故。",
@@ -530,7 +544,8 @@ export default {
   "admin.aiops.openCount": "{count, number} 項待處理",
   "admin.aiops.patrol.latestTitle": "最近一次每日巡檢",
   "admin.aiops.patrol.pausedNotice": "緊急停止生效中，已跳過每日巡檢。",
-  "admin.aiops.patrol.ranNotice": "每日巡檢完成：新增或更新 {count, number} 宗事故，產生 {predictions, number} 項預測。",
+  "admin.aiops.patrol.ranNotice":
+    "每日巡檢完成：新增或更新 {count, number} 宗事故，產生 {predictions, number} 項預測。",
   "admin.aiops.patrol.run": "執行每日巡檢",
   "admin.aiops.patrol.status.incidents_opened": "已建立事故",
   "admin.aiops.patrol.status.ok": "正常",
@@ -550,7 +565,8 @@ export default {
   "admin.aiops.runbook": "操作手冊技能",
   "admin.aiops.runbookLabel": "操作手冊：{skill}",
   "admin.aiops.runbookStats": "操作手冊成效",
-  "admin.aiops.runbookStatsSummary": "嘗試 {attempts, number} 次 · 驗證通過 {successes, number} 次 · 失敗 {failures, number} 次",
+  "admin.aiops.runbookStatsSummary":
+    "嘗試 {attempts, number} 次 · 驗證通過 {successes, number} 次 · 失敗 {failures, number} 次",
   "admin.aiops.sectionLead": "同一時段內的相關運維訊號會合併成一宗事故，只通知擁有相應權限的管理員。",
   "admin.aiops.sectionTitle": "關聯運維事故",
   "admin.aiops.severity": "嚴重程度",
@@ -793,16 +809,20 @@ export default {
   "admin.audit.when": "時間",
   "admin.audit.who": "執行者",
   "admin.brand.advanced": "進階設定",
-  "admin.brand.advancedHint": "可為指定位置上載不同圖片。一般圖片適用於兩種模式，也可另設深色版本。移除個別設定即可恢復共用標誌。",
+  "admin.brand.advancedHint":
+    "可為指定位置上載不同圖片。一般圖片適用於兩種模式，也可另設深色版本。移除個別設定即可恢復共用標誌。",
   "admin.brand.builtIn": "使用 Open Workspace 標誌",
   "admin.brand.color": "品牌顏色",
   "admin.brand.colorForm": "請以 #rrggbb 格式輸入顏色，例如 #0b5c4a。",
   "admin.brand.colorHint": "按鈕、連結和已選項目會使用此顏色。旁邊的深淺色階由此顏色推算而得。",
   "admin.brand.colorNone": "尚未設定顏色，介面會保留原色。",
   "admin.brand.colorPick": "選擇顏色",
-  "admin.brand.colorReadable": "清晰可讀。在淺底上使用此顏色的文字對比度為 {onTint}:1，在此顏色上使用白字則為 {underWhite}:1。文字需要 {needed, number}:1。",
-  "admin.brand.colorUnreadableOnTint": "此顏色的文字在淺色底上難以閱讀。對比度為 {ratio}:1，至少需要 {needed, number}:1。",
-  "admin.brand.colorUnreadableUnderWhite": "白色文字在此顏色上難以閱讀。對比度為 {ratio}:1，至少需要 {needed, number}:1。",
+  "admin.brand.colorReadable":
+    "清晰可讀。在淺底上使用此顏色的文字對比度為 {onTint}:1，在此顏色上使用白字則為 {underWhite}:1。文字需要 {needed, number}:1。",
+  "admin.brand.colorUnreadableOnTint":
+    "此顏色的文字在淺色底上難以閱讀。對比度為 {ratio}:1，至少需要 {needed, number}:1。",
+  "admin.brand.colorUnreadableUnderWhite":
+    "白色文字在此顏色上難以閱讀。對比度為 {ratio}:1，至少需要 {needed, number}:1。",
   "admin.brand.colorUseNearest": "使用 {color}",
   "admin.brand.discard": "捨棄更改",
   "admin.brand.entry": "產品名稱與共用標誌",
@@ -816,9 +836,11 @@ export default {
   "admin.brand.font.serif": "襯線字型",
   "admin.brand.font.system": "裝置字型",
   "admin.brand.fontHint": "介面使用的字型。字型只來自用戶裝置或工作區，不會從其他網站載入。",
-  "admin.brand.imageLimits": "上載不超過 {kilobytes, number} KB 的 PNG、JPEG、GIF、WebP 或靜態 SVG，尺寸上限為 {width, number} × {height, number} 像素。SVG 會按比例縮放並儲存為 PNG。",
+  "admin.brand.imageLimits":
+    "上載不超過 {kilobytes, number} KB 的 PNG、JPEG、GIF、WebP 或靜態 SVG，尺寸上限為 {width, number} × {height, number} 像素。SVG 會按比例縮放並儲存為 PNG。",
   "admin.brand.invalidImage": "請檢查檔案大小和圖片尺寸。使用 PNG、JPEG、GIF、WebP 或不含指令碼及外部資源的靜態 SVG。",
-  "admin.brand.lead": "按機構風格自訂工作區的名稱、標誌、顏色、字型、邊角形狀和連結。所有成員均可在各應用程式看到這些品牌設定。",
+  "admin.brand.lead":
+    "按機構風格自訂工作區的名稱、標誌、顏色、字型、邊角形狀和連結。所有成員均可在各應用程式看到這些品牌設定。",
   "admin.brand.linkAdd": "新增連結",
   "admin.brand.linkAddress": "第 {number, number} 個連結的網址",
   "admin.brand.linkLabel": "第 {number, number} 個連結的標籤",
@@ -847,7 +869,8 @@ export default {
   "admin.brand.name": "品牌名稱",
   "admin.brand.nameHint": "顯示在標誌旁。沒有標誌時會顯示在標誌的位置。留空即不顯示名稱。",
   "admin.brand.navigation": "導覽連結",
-  "admin.brand.navigationHint": "在應用程式啟動器的應用程式下方，最多顯示 {count, number} 個機構系統連結。網址須以 https:// 開首，或指向工作區頁面，例如 #/files。",
+  "admin.brand.navigationHint":
+    "在應用程式啟動器的應用程式下方，最多顯示 {count, number} 個機構系統連結。網址須以 https:// 開首，或指向工作區頁面，例如 #/files。",
   "admin.brand.noOverride": "未個別設定",
   "admin.brand.organization": "機構與外觀",
   "admin.brand.otherTheme": "使用另一模式的標誌",
@@ -904,17 +927,22 @@ export default {
   "admin.calls.check.relay": "TURN 中繼伺服器",
   "admin.calls.check.turn": "STUN 和 TURN",
   "admin.calls.checkHelp.grantKey": "為裝置存取通話媒體時出示的憑證簽署。工作區所有伺服器都必須使用同一密鑰。",
-  "admin.calls.checkHelp.lease": "工作區停止續期後，媒體服務是否自動中斷裝置的音訊和視像，確保即使工作區無法連接服務，被移出通話的人也會失去音訊和視像。",
+  "admin.calls.checkHelp.lease":
+    "工作區停止續期後，媒體服務是否自動中斷裝置的音訊和視像，確保即使工作區無法連接服務，被移出通話的人也會失去音訊和視像。",
   "admin.calls.checkHelp.media": "確認音訊和視像服務是否按工作區的通訊協定回應，並以工作區的密鑰簽署回應。",
-  "admin.calls.checkHelp.network": "媒體服務指示瀏覽器傳送媒體的目標地址和連接埠。防火牆必須向通話參與者開放這些地址和連接埠。",
+  "admin.calls.checkHelp.network":
+    "媒體服務指示瀏覽器傳送媒體的目標地址和連接埠。防火牆必須向通話參與者開放這些地址和連接埠。",
   "admin.calls.checkHelp.provider": "通話所用的媒體引擎、支援的通訊協定及可加入的外部客戶端。",
   "admin.calls.checkHelp.region": "確認貴機構是否允許在媒體服務所聲明的區域處理資料。",
-  "admin.calls.checkHelp.relay": "模擬瀏覽器，透過 UDP、TCP 或 TLS 使用按裝置方式產生的憑證測試各個 STUN 和 TURN 地址。顯示測試在哪一步中止，以及 TURN 伺服器是否為陌生人中繼資料。",
-  "admin.calls.checkHelp.turn": "列出提供給裝置的 STUN 和 TURN 伺服器，並確認封鎖 UDP 的網絡能否透過 TCP 或 TLS 上的 TURN 存取媒體。",
+  "admin.calls.checkHelp.relay":
+    "模擬瀏覽器，透過 UDP、TCP 或 TLS 使用按裝置方式產生的憑證測試各個 STUN 和 TURN 地址。顯示測試在哪一步中止，以及 TURN 伺服器是否為陌生人中繼資料。",
+  "admin.calls.checkHelp.turn":
+    "列出提供給裝置的 STUN 和 TURN 伺服器，並確認封鎖 UDP 的網絡能否透過 TCP 或 TLS 上的 TURN 存取媒體。",
   "admin.calls.checks": "檢查項目",
   "admin.calls.engine": "服務供應商",
   "admin.calls.interoperation": "可加入的外部客戶端",
-  "admin.calls.lead": "查看 Meet 和 Chat 的通話設定，包括音訊與視像服務、運行位置和缺少的項目。沒有媒體服務時仍可響鈴和加入通話，但無法傳送音訊和視像。",
+  "admin.calls.lead":
+    "查看 Meet 和 Chat 的通話設定，包括音訊與視像服務、運行位置和缺少的項目。沒有媒體服務時仍可響鈴和加入通話，但無法傳送音訊和視像。",
   "admin.calls.mediaProtocol": "媒體通訊協定 {version}",
   "admin.calls.noInteroperation": "無。只有此工作區的客戶端可以加入通話，不支援 Matrix 客戶端、SIP 或電話網絡。",
   "admin.calls.noNode": "未回應或未設定",
@@ -986,7 +1014,8 @@ export default {
   "admin.cluster.heartbeat": "上次心跳訊號",
   "admin.cluster.id": "叢集 ID",
   "admin.cluster.joinCommand": "加入指令",
-  "admin.cluster.lead": "查看運行工作區的機器及加入權杖。新機器使用 ows join 及在此建立的權杖加入，只會取得其角色所需的設定。",
+  "admin.cluster.lead":
+    "查看運行工作區的機器及加入權杖。新機器使用 ows join 及在此建立的權杖加入，只會取得其角色所需的設定。",
   "admin.cluster.load": "負載",
   "admin.cluster.madeBy": "建立者",
   "admin.cluster.madeNotice": "請在新機器上執行此指令。權杖只會顯示一次，請在關閉對話框前複製。",
@@ -995,14 +1024,16 @@ export default {
   "admin.cluster.memory": "記憶體 {value}",
   "admin.cluster.name": "名稱",
   "admin.cluster.needsShared": "需要共用 PostgreSQL、物件儲存空間及 Redis",
-  "admin.cluster.noNodes": "尚無機器加入。工作區目前在一部機器上運行。在該機器上執行 ows init 即可將其設為叢集的第一部機器。",
+  "admin.cluster.noNodes":
+    "尚無機器加入。工作區目前在一部機器上運行。在該機器上執行 ows init 即可將其設為叢集的第一部機器。",
   "admin.cluster.noTokens": "尚無加入權杖。",
   "admin.cluster.nodes": "機器",
   "admin.cluster.note": "備註",
   "admin.cluster.oneMachine": "只限一部機器",
   "admin.cluster.remove": "移除",
   "admin.cluster.removeNamed": "移除「{name}」",
-  "admin.cluster.removeNotice": "憑證將被撤銷，其他機器會立即拒絕此機器。工作會回到佇列，機器在下次心跳時停止。如要重新加入，必須使用新權杖。",
+  "admin.cluster.removeNotice":
+    "憑證將被撤銷，其他機器會立即拒絕此機器。工作會回到佇列，機器在下次心跳時停止。如要重新加入，必須使用新權杖。",
   "admin.cluster.removeTitle": "要移除「{name}」嗎？",
   "admin.cluster.revoke": "撤銷",
   "admin.cluster.revokeNamed": "撤銷 {roles} 的權杖",
@@ -1070,11 +1101,13 @@ export default {
   "admin.dataExport.entrySize": "大小",
   "admin.dataExport.expires": "到期時間",
   "admin.dataExport.history": "匯出記錄",
-  "admin.dataExport.lead": "按應用程式將機構資料匯出為可攜式 ZIP 封存檔，內含 SHA-256 清單。匯出工作由背景工作程序執行，封存檔會保存在機構儲存空間直至到期。",
+  "admin.dataExport.lead":
+    "按應用程式將機構資料匯出為可攜式 ZIP 封存檔，內含 SHA-256 清單。匯出工作由背景工作程序執行，封存檔會保存在機構儲存空間直至到期。",
   "admin.dataExport.manifest": "清單",
   "admin.dataExport.manifestTitle": "封存檔清單",
   "admin.dataExport.none": "尚未要求匯出資料。",
-  "admin.dataExport.privacyNote": "封存檔絕不包含機密資料、密碼雜湊、OAuth 密鑰、TOTP 密鑰、工作階段權杖、復原碼或私密金鑰。每次要求、完成及下載都會寫入審核記錄。",
+  "admin.dataExport.privacyNote":
+    "封存檔絕不包含機密資料、密碼雜湊、OAuth 密鑰、TOTP 密鑰、工作階段權杖、復原碼或私密金鑰。每次要求、完成及下載都會寫入審核記錄。",
   "admin.dataExport.refresh": "重新載入",
   "admin.dataExport.retentionDays": "封存檔保留天數",
   "admin.dataExport.selectApps": "要匯出的應用程式",
@@ -1092,7 +1125,8 @@ export default {
   "admin.dataExport.status.running": "運行中",
   "admin.dataExport.title": "資料匯出",
   "admin.dataExport.viewAudit": "查看 Takeout 審核記錄",
-  "admin.dataImport.lead": "將 Google Takeout、Feishu、DingTalk 或匯出檔案內的檔案、日曆及聯絡人移至任何在用成員的工作區帳戶。每次匯入前均會預覽，略過聊天記錄並保留審核記錄。",
+  "admin.dataImport.lead":
+    "將 Google Takeout、Feishu、DingTalk 或匯出檔案內的檔案、日曆及聯絡人移至任何在用成員的工作區帳戶。每次匯入前均會預覽，略過聊天記錄並保留審核記錄。",
   "admin.dataImport.title": "資料匯入",
   "admin.dataImport.viewAudit": "查看匯入審核記錄",
   "admin.departmentPolicies": "部門政策",
@@ -1212,11 +1246,13 @@ export default {
   "admin.featureSuites.suite.projects.core.include.2": "進度、提醒、報告及回顧",
   "admin.featureSuites.suite.projects.core.name": "項目",
   "admin.featureSuites.suite.projects.core.summary": "按項目整合人員、溝通、檔案版本、工作、日程、審批、報告及回顧。",
-  "admin.featureSuites.suite.workspace.core.include.0": "雲端硬碟、共用雲端硬碟及 Office 編輯器（文件、試算表、簡報、智能表格、白板、PDF）",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "雲端硬碟、共用雲端硬碟及 Office 編輯器（文件、試算表、簡報、智能表格、白板、PDF）",
   "admin.featureSuites.suite.workspace.core.include.1": "即時通訊、郵件、日曆、工作、聯絡人及會議",
   "admin.featureSuites.suite.workspace.core.include.2": "基本帳戶、機構目錄與工作區權限",
   "admin.featureSuites.suite.workspace.core.name": "核心工作區",
-  "admin.featureSuites.suite.workspace.core.summary": "透過雲端硬碟、Office、即時通訊、郵件、日曆、工作和會議進行日常協作。",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "透過雲端硬碟、Office、即時通訊、郵件、日曆、工作和會議進行日常協作。",
   "admin.featureSuites.title": "功能套件",
   "admin.featureSuites.toggleLabel": "啟用「{suite}」",
   "admin.feedback.empty": "暫未收到產品意見。",
@@ -1256,8 +1292,10 @@ export default {
   "admin.https.confirm": "確認",
   "admin.https.createQr": "產生登記二維碼",
   "admin.https.desktopTrust": "桌面版一鍵信任",
-  "admin.https.desktopTrustHint": "下載適用於 macOS、Windows 或 Linux 的公開根憑證或系統信任腳本。腳本會先驗證 SHA-256 指紋，然後才信任根憑證。",
-  "admin.https.deviceHint": "裝置如與已登記的主機位於同一個區域網絡，請下載一鍵信任工具或用手機掃描二維碼，核對 SHA-256 指紋後才在裝置上授予信任。新碼會取代舊碼。",
+  "admin.https.desktopTrustHint":
+    "下載適用於 macOS、Windows 或 Linux 的公開根憑證或系統信任腳本。腳本會先驗證 SHA-256 指紋，然後才信任根憑證。",
+  "admin.https.deviceHint":
+    "裝置如與已登記的主機位於同一個區域網絡，請下載一鍵信任工具或用手機掃描二維碼，核對 SHA-256 指紋後才在裝置上授予信任。新碼會取代舊碼。",
   "admin.https.devices": "內聯網裝置信任設定",
   "admin.https.disable": "停用公用 HTTPS",
   "admin.https.disableConfirm": "要停止此公用監聽程式和自動續期，並移除已儲存的 DNS 憑證嗎？",
@@ -1271,7 +1309,8 @@ export default {
   "admin.https.downloaded": "已下載 {filename}。請先核對 SHA-256 指紋才授予信任。",
   "admin.https.email": "ACME 帳戶電郵地址",
   "admin.https.expires": "有效期至 {when}",
-  "admin.https.external": "測試會使用 Let's Encrypt 測試環境並建立臨時 DNS TXT 記錄。首次使用時會下載經校驗碼驗證的 lego 客戶端。簽發憑證即表示接受 CA 條款。請在主機防火牆開放所選的 TCP 連接埠。",
+  "admin.https.external":
+    "測試會使用 Let's Encrypt 測試環境並建立臨時 DNS TXT 記錄。首次使用時會下載經校驗碼驗證的 lego 客戶端。簽發憑證即表示接受 CA 條款。請在主機防火牆開放所選的 TCP 連接埠。",
   "admin.https.format": "裝置設定檔",
   "admin.https.issue": "簽發或續期憑證",
   "admin.https.lanEnrolled": "已為區域網絡地址 {ip} 登記本機 HTTPS 憑證授權機構。",
@@ -1285,9 +1324,11 @@ export default {
   "admin.https.publishConfirm": "要使用正式憑證在公用 TCP 連接埠 {port} 提供 {domain} 的服務，並啟用自動續期嗎？",
   "admin.https.qrAlt": "內聯網裝置登記用的一次性二維碼",
   "admin.https.qrUntil": "可在 {when} 前下載一次",
-  "admin.https.restart": "重新啟動工作區服務後，即可使用此網址登入、透過程式存取及接收即時更新。如使用外部身分服務，請先登記新的回調網址。",
+  "admin.https.restart":
+    "重新啟動工作區服務後，即可使用此網址登入、透過程式存取及接收即時更新。如使用外部身分服務，請先登記新的回調網址。",
   "admin.https.result.challengeFailed": "憑證授權機構未傳回憑證。請檢查 DNS 憑證、區域委派及對外連線。",
-  "admin.https.result.clientUnavailable": "無法安裝已驗證的 lego 客戶端。請確認能否存取 GitHub 發佈版本，並檢查主機上的 tar 工具。",
+  "admin.https.result.clientUnavailable":
+    "無法安裝已驗證的 lego 客戶端。請確認能否存取 GitHub 發佈版本，並檢查主機上的 tar 工具。",
   "admin.https.result.invalidCertificate": "憑證、憑證鏈、密鑰或有效期未能通過驗證。",
   "admin.https.result.listenerFailed": "無法啟用公用監聽程式。請檢查連接埠及服務帳戶權限。",
   "admin.https.result.ok": "已完成",
@@ -1301,7 +1342,8 @@ export default {
   "admin.https.startup": "此主機無法讀取已儲存的設定或啟動監聽程式。請檢查安裝密鑰、憑證有效期及連接埠是否可用。",
   "admin.https.test": "測試 DNS 驗證",
   "admin.https.token": "區域 API 權杖",
-  "admin.https.unsupported": "託管 HTTPS 需要在同一部主機以帳戶模式執行 API 和協作服務，並使用 127.0.0.1 和固定的後端連接埠。叢集中的閘道使用各自的 TLS 設定。",
+  "admin.https.unsupported":
+    "託管 HTTPS 需要在同一部主機以帳戶模式執行 API 和協作服務，並使用 127.0.0.1 和固定的後端連接埠。叢集中的閘道使用各自的 TLS 設定。",
   "admin.https.validation": "驗證並發佈",
   "admin.https.working": "正在等候 DNS 服務供應商及憑證授權機構回應…",
   "admin.indexing.find": "尋找資料夾和共用雲端硬碟",
@@ -1353,10 +1395,12 @@ export default {
   "admin.mail.from.setting": "下方設定的寄件者地址。",
   "admin.mail.from.unverified": "此地址不屬於機構已驗證的網域，收件伺服器可能會視作垃圾電郵。",
   "admin.mail.guide": "設定發送電郵的網域",
-  "admin.mail.guide.lead": "若網域列明誰可代表它發送電郵，收件伺服器便可信任來自該網域的電郵。請為寄件者地址所屬的網域完成以下步驟一次。",
+  "admin.mail.guide.lead":
+    "若網域列明誰可代表它發送電郵，收件伺服器便可信任來自該網域的電郵。請為寄件者地址所屬的網域完成以下步驟一次。",
   "admin.mail.lastFailure": "上次失敗時間",
   "admin.mail.lastSent": "上次發送時間",
-  "admin.mail.lead": "設定工作區自動發送邀請、日曆邀請等通知電郵及公告的方式。選擇方式後才會發送。每封電郵均會排隊等候，伺服器繁忙時會重試。",
+  "admin.mail.lead":
+    "設定工作區自動發送邀請、日曆邀請等通知電郵及公告的方式。選擇方式後才會發送。每封電郵均會排隊等候，伺服器繁忙時會重試。",
   "admin.mail.never": "暫無",
   "admin.mail.none": "無",
   "admin.mail.record": "記錄",
@@ -1367,7 +1411,8 @@ export default {
   "admin.mail.record.type": "類型",
   "admin.mail.record.unknown.dkim": "選擇器和密鑰由轉送服務供應商提供。",
   "admin.mail.record.unknown.dmarc": "請向寄件伺服器管理員查詢。",
-  "admin.mail.record.unknown.spf": "請按轉送服務供應商的指示填寫，例如 Google Workspace 使用 v=spf1 include:_spf.google.com ~all。",
+  "admin.mail.record.unknown.spf":
+    "請按轉送服務供應商的指示填寫，例如 Google Workspace 使用 v=spf1 include:_spf.google.com ~all。",
   "admin.mail.record.value": "值",
   "admin.mail.records": "DNS 記錄",
   "admin.mail.records.none": "機構設定寄件網域後，這裏便會顯示所需的記錄。",
@@ -1383,21 +1428,28 @@ export default {
   "admin.mail.state.not_configured": "未設定",
   "admin.mail.state.ready": "已準備就緒",
   "admin.mail.step.dkim": "4. 啟用 DKIM",
-  "admin.mail.step.dkim.text": "DKIM 為每封電郵簽署數碼簽章，讓收件伺服器確認電郵在傳送途中未被更改。發送伺服器會產生密鑰。請在下方主機加入它提供的 TXT 記錄，再按指示啟用簽署。",
+  "admin.mail.step.dkim.text":
+    "DKIM 為每封電郵簽署數碼簽章，讓收件伺服器確認電郵在傳送途中未被更改。發送伺服器會產生密鑰。請在下方主機加入它提供的 TXT 記錄，再按指示啟用簽署。",
   "admin.mail.step.dmarc": "5. 加入 DMARC 記錄",
-  "admin.mail.step.dmarc.text": "DMARC 指示收件伺服器如何處理未通過 SPF 和 DKIM 的電郵，以及報告發送位置。請先使用下方的 none 政策，查看數星期報告後改用 quarantine，其後再改用 reject。",
+  "admin.mail.step.dmarc.text":
+    "DMARC 指示收件伺服器如何處理未通過 SPF 和 DKIM 的電郵，以及報告發送位置。請先使用下方的 none 政策，查看數星期報告後改用 quarantine，其後再改用 reject。",
   "admin.mail.step.route": "2. 選擇電郵發送方式",
-  "admin.mail.step.route.relay": "使用服務商提供的主機、連接埠和帳戶，例如 Google Workspace 的 SMTP 轉送服務使用 smtp-relay.gmail.com，Microsoft 365 使用 smtp.office365.com。兩者都支援連接埠 587 配合 STARTTLS。",
-  "admin.mail.step.route.text": "若「郵件」應用程式提供機構自己的郵件伺服器，請在下方選擇 server 以透過它發送電郵，或選擇 smtp 使用 SMTP 轉送服務。",
+  "admin.mail.step.route.relay":
+    "使用服務商提供的主機、連接埠和帳戶，例如 Google Workspace 的 SMTP 轉送服務使用 smtp-relay.gmail.com，Microsoft 365 使用 smtp.office365.com。兩者都支援連接埠 587 配合 STARTTLS。",
+  "admin.mail.step.route.text":
+    "若「郵件」應用程式提供機構自己的郵件伺服器，請在下方選擇 server 以透過它發送電郵，或選擇 smtp 使用 SMTP 轉送服務。",
   "admin.mail.step.spf": "3. 加入 SPF 記錄",
-  "admin.mail.step.spf.text": "SPF 列出可代表網域發送電郵的伺服器。請在網域託管商處加入下方的 TXT 記錄。每個網域只能有一個 SPF 記錄。如已有記錄，請將新伺服器加入其中。",
+  "admin.mail.step.spf.text":
+    "SPF 列出可代表網域發送電郵的伺服器。請在網域託管商處加入下方的 TXT 記錄。每個網域只能有一個 SPF 記錄。如已有記錄，請將新伺服器加入其中。",
   "admin.mail.step.test": "6. 發送測試電郵",
-  "admin.mail.step.test.text": "DNS 變更最長可能需時 48 小時才生效。之後請在上方發送測試電郵，確認已送達且不在垃圾電郵內。",
+  "admin.mail.step.test.text":
+    "DNS 變更最長可能需時 48 小時才生效。之後請在上方發送測試電郵，確認已送達且不在垃圾電郵內。",
   "admin.mail.step.verify": "1. 驗證網域",
   "admin.mail.step.verify.done": "已驗證：{domains}。主網域：{primary}。",
   "admin.mail.step.verify.none": "機構尚未驗證任何網域。",
   "admin.mail.step.verify.open": "開啟「網域」",
-  "admin.mail.step.verify.text": "請在網域託管商處加入「網域」頁面顯示的 TXT 記錄，證明機構擁有該網域。首個驗證的網域就是主網域。除非另設地址，工作區會從該網域的 no-reply 發送電郵。",
+  "admin.mail.step.verify.text":
+    "請在網域託管商處加入「網域」頁面顯示的 TXT 記錄，證明機構擁有該網域。首個驗證的網域就是主網域。除非另設地址，工作區會從該網域的 no-reply 發送電郵。",
   "admin.mail.test": "發送測試電郵",
   "admin.mail.test.needsRoute": "請先在下方設定中選擇電郵發送方式。",
   "admin.mail.test.queued": "正在發送測試電郵。上方狀態會顯示伺服器是否已接收。",
@@ -1492,7 +1544,8 @@ export default {
   "admin.nav.sharedContacts": "共用聯絡人",
   "admin.nav.signIn": "登入及帳戶",
   "admin.navigation": "管理控制台",
-  "admin.nextcloudHelp": "可用的連接器是 Nextcloud。請在此設定伺服器網址。成員可使用應用程式密碼連結自己的帳戶，以唯讀方式瀏覽及開啟外部檔案。",
+  "admin.nextcloudHelp":
+    "可用的連接器是 Nextcloud。請在此設定伺服器網址。成員可使用應用程式密碼連結自己的帳戶，以唯讀方式瀏覽及開啟外部檔案。",
   "admin.noGroupAccess": "你沒有權限開啟此管理頁面。",
   "admin.noGroupHistory": "此政策沒有變更紀錄。",
   "admin.noModelPage.action": "前往「AI 模型與政策」",
@@ -1517,7 +1570,8 @@ export default {
   "admin.notices.kind.organization": "機構內的所有人",
   "admin.notices.kind.person": "一人",
   "admin.notices.language": "請使用機構成員能讀懂的語言撰寫。公告會以原文發送。",
-  "admin.notices.lead": "向全機構、群組或個人發送公告。只需撰寫一次，收件人便可在通知、手機或電郵中收到公告，相關說明會以各自的語言顯示。",
+  "admin.notices.lead":
+    "向全機構、群組或個人發送公告。只需撰寫一次，收件人便可在通知、手機或電郵中收到公告，相關說明會以各自的語言顯示。",
   "admin.notices.list": "已發送的公告",
   "admin.notices.mailNote": "只有機構啟用電郵發送的地方才能收到電郵。",
   "admin.notices.mailSettings": "工作區電郵",
@@ -1536,7 +1590,8 @@ export default {
   "admin.notices.when": "傳送時間",
   "admin.notices.where": "顯示位置",
   "admin.notices.write": "撰寫公告",
-  "admin.ocr.benchmark": "整體準確率是 PaddleOCR 在 {scenarios, number} 種文字識別情境中的加權平均值。每張圖片所需時間由 PaddleOCR 在 Xeon 8350C 上使用 OpenVINO 量度。結果視乎檔案及硬件而異。",
+  "admin.ocr.benchmark":
+    "整體準確率是 PaddleOCR 在 {scenarios, number} 種文字識別情境中的加權平均值。每張圖片所需時間由 PaddleOCR 在 Xeon 8350C 上使用 OpenVINO 量度。結果視乎檔案及硬件而異。",
   "admin.ocr.failed": "目前的設定無法連接至所選的 OCR 服務。",
   "admin.ocr.localMissing": "這部電腦尚未設定所選模型的本機服務。",
   "admin.ocr.localReady": "已連接至本機 OCR 服務。",
@@ -1628,7 +1683,8 @@ export default {
   "admin.operations.kind.storage": "儲存空間",
   "admin.operations.language": "語言",
   "admin.operations.languages": "語言",
-  "admin.operations.lead": "查看這部伺服器的執行環境和限制。只影響顯示的問題會特別標示。如無法執行必要檢查，相關工作就會停止。",
+  "admin.operations.lead":
+    "查看這部伺服器的執行環境和限制。只影響顯示的問題會特別標示。如無法執行必要檢查，相關工作就會停止。",
   "admin.operations.missing": "此頁缺少的訊息",
   "admin.operations.missingCount": "{count, number} 則訊息",
   "admin.operations.no": "否",
@@ -1678,7 +1734,8 @@ export default {
   "admin.outcome.unsupported": "不支援",
   "admin.overview.empty": "沒有符合的服務。",
   "admin.overview.essential": "其他服務均依賴此服務，所以會一直開啟。",
-  "admin.overview.lead": "為機構內所有人開啟或關閉服務。關閉後會封鎖新的呼叫，執行中的任務會在下一步停止，已完成的工作會保留。WORKSPACE_MODULES 控制伺服器載入的服務。",
+  "admin.overview.lead":
+    "為機構內所有人開啟或關閉服務。關閉後會封鎖新的呼叫，執行中的任務會在下一步停止，已完成的工作會保留。WORKSPACE_MODULES 控制伺服器載入的服務。",
   "admin.overview.offForEveryone": "為所有人關閉",
   "admin.overview.onForEveryone": "為所有人開啟",
   "admin.overview.organization": "你的機構",
@@ -1689,9 +1746,11 @@ export default {
   "admin.pending": "伺服器重新啟動後生效",
   "admin.pendingPolicy": "查看代理程式的待審核變更政策",
   "admin.planned.comesWith": "將隨工作包 {package} 提供。",
-  "admin.planned.lead": "這部分管理控制台尚未建立。參照 Google 管理控制台，這裏會預留位置，讓模組日後直接加入頁面，毋須更改控制台。",
+  "admin.planned.lead":
+    "這部分管理控制台尚未建立。參照 Google 管理控制台，這裏會預留位置，讓模組日後直接加入頁面，毋須更改控制台。",
   "admin.planned.notPlanned": "尚未列入任何工作包。",
-  "admin.policyImpact": "已檢查 {count, number} 位成員，其中 {changed, number} 位的生效值或鎖定狀態會更改。現正顯示 {shown, number} 位。",
+  "admin.policyImpact":
+    "已檢查 {count, number} 位成員，其中 {changed, number} 位的生效值或鎖定狀態會更改。現正顯示 {shown, number} 位。",
   "admin.posture.all": "全部",
   "admin.posture.category.authentication": "身份驗證",
   "admin.posture.category.directory": "通訊錄",
@@ -1758,7 +1817,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "需要注意",
   "admin.regions.compliance.status.compliant": "合規",
   "admin.regions.compliance.status.non_compliant": "不合規",
-  "admin.regions.compliance.summary": "{compliant, number} / {total, plural, other {#}} 項服務符合規定 · {overrides, plural, other {#}} 個部門另有設定",
+  "admin.regions.compliance.summary":
+    "{compliant, number} / {total, plural, other {#}} 項服務符合規定 · {overrides, plural, other {#}} 個部門另有設定",
   "admin.regions.compliance.title": "靜態資料區域覆蓋與合規報告",
   "admin.regions.compliance.undeclared": "未聲明",
   "admin.regions.computes": "運算能力",
@@ -1781,9 +1841,11 @@ export default {
   "admin.regions.id": "區域 ID",
   "admin.regions.inventory": "目前已複製：{items}",
   "admin.regions.keeps": "儲存能力",
-  "admin.regions.lead": "查看機構資料的所在位置、其他可儲存或處理資料的位置、可傳送的目的地，以及如何遷移至其他區域。更改語言、格式地區或時區不會遷移資料。",
+  "admin.regions.lead":
+    "查看機構資料的所在位置、其他可儲存或處理資料的位置、可傳送的目的地，以及如何遷移至其他區域。更改語言、格式地區或時區不會遷移資料。",
   "admin.regions.move": "遷移至其他區域",
-  "admin.regions.moveLead": "在這裏規劃並檢查遷移，部署管理員啟動後會在背景執行。複製資料期間可繼續工作，只有切換時會短暫停止寫入。切換前機構仍在原區域。",
+  "admin.regions.moveLead":
+    "在這裏規劃並檢查遷移，部署管理員啟動後會在背景執行。複製資料期間可繼續工作，只有切換時會短暫停止寫入。切換前機構仍在原區域。",
   "admin.regions.moveTo": "遷移至 {region}",
   "admin.regions.name": "名稱",
   "admin.regions.noLimit": "未設定限制",
@@ -1805,7 +1867,8 @@ export default {
   "admin.regions.region": "地區",
   "admin.regions.register": "註冊區域",
   "admin.regions.registerAction": "註冊",
-  "admin.regions.registerHint": "區域是部署營運商實際營運的地點，ID 由營運商自行選擇，例如 eu-central。註冊區域不會遷移資料。",
+  "admin.regions.registerHint":
+    "區域是部署營運商實際營運的地點，ID 由營運商自行選擇，例如 eu-central。註冊區域不會遷移資料。",
   "admin.regions.registerOperators": "區域由部署管理員註冊。",
   "admin.regions.remove": "移除",
   "admin.regions.removeNamed": "移除 {region}",
@@ -1934,7 +1997,8 @@ export default {
   "admin.restore.backup": "來源備份建立時間",
   "admin.restore.cancel": "取消",
   "admin.restore.facts": "還原操作詳情",
-  "admin.restore.held": "已暫停。確認還原時重新套用的項目後再解除暫停。屆時用戶可重新登入，待傳送的項目、郵件及工作流程亦會送出。",
+  "admin.restore.held":
+    "已暫停。確認還原時重新套用的項目後再解除暫停。屆時用戶可重新登入，待傳送的項目、郵件及工作流程亦會送出。",
   "admin.restore.heldApart": "已單獨還原供演練並暫停。解除暫停後，外部訂閱仍會暫停，此副本也不會寫入日誌。",
   "admin.restore.howToBackUp": "在伺服器運行期間備份：",
   "admin.restore.invalidated": "已失效",
@@ -1951,13 +2015,15 @@ export default {
   "admin.restore.journalEntries": "紀錄數目",
   "admin.restore.journalLast": "最後一項紀錄",
   "admin.restore.journalLastEntry": "{seq}，{when}",
-  "admin.restore.journalNone": "此部署未寫入日誌（WORKSPACE_JOURNAL）。請將日誌設於其他磁碟區、syslog 或儲存桶，以便還原時再次撤銷備份後撤銷的存取權。",
+  "admin.restore.journalNone":
+    "此部署未寫入日誌（WORKSPACE_JOURNAL）。請將日誌設於其他磁碟區、syslog 或儲存桶，以便還原時再次撤銷備份後撤銷的存取權。",
   "admin.restore.journalRead": "從 {source} 讀取了 {count, number} 項晚於備份的紀錄",
   "admin.restore.journalTitle": "撤銷日誌",
   "admin.restore.journalWhere": "寫入位置",
   "admin.restore.journalWhole": "所有紀錄均齊全、順序正確，並使用此部署的密鑰簽署。",
   "admin.restore.last": "上次還原",
-  "admin.restore.lead": "在伺服器所在的機器上使用 ows backup 和 ows restore 備份及還原。還原後伺服器會暫停，只有部署管理員可登入。在管理員於此解除暫停前，不會更改或傳送任何內容。",
+  "admin.restore.lead":
+    "在伺服器所在的機器上使用 ows backup 和 ows restore 備份及還原。還原後伺服器會暫停，只有部署管理員可登入。在管理員於此解除暫停前，不會更改或傳送任何內容。",
   "admin.restore.never": "此部署從未從備份還原。",
   "admin.restore.no": "否",
   "admin.restore.noJournal": "未提供日誌，無法重新撤銷備份後撤銷的存取權。",
@@ -2028,7 +2094,8 @@ export default {
   "admin.retention.createHoldTitle": "建立法律保留",
   "admin.retention.csvPlaceholder": "可選，以半形逗號分隔多個 ID",
   "admin.retention.daysValue": "{days, number} 天",
-  "admin.retention.discoveryNotice": "在此保留的記錄可能會在法律程序中被要求披露。受法律保留涵蓋的內容，只要仍有保留生效，期限屆滿後亦會繼續保留。",
+  "admin.retention.discoveryNotice":
+    "在此保留的記錄可能會在法律程序中被要求披露。受法律保留涵蓋的內容，只要仍有保留生效，期限屆滿後亦會繼續保留。",
   "admin.retention.delete": "刪除",
   "admin.retention.deleteRuleLead": "要刪除保留規則「{name}」嗎？現行法律保留不受影響。",
   "admin.retention.deleteRuleTitle": "刪除保留規則？",
@@ -2092,7 +2159,8 @@ export default {
   "admin.searchBackend.result.not_configured": "請先設定叢集網址再測試。",
   "admin.searchBackend.result.ready": "叢集已為測試記錄建立索引、找到記錄並將其刪除。",
   "admin.searchBackend.result.unavailable": "測試未能完成。請檢查網址、憑證、資料駐留規則及索引權限。",
-  "admin.searchBackend.statistics": "{docs, number} 個段落 · {lag, number} 項資源待同步 · 磁碟用量 {bytes, number} 位元組",
+  "admin.searchBackend.statistics":
+    "{docs, number} 個段落 · {lag, number} 項資源待同步 · 磁碟用量 {bytes, number} 位元組",
   "admin.searchBackend.sync": "OpenSearch 同步期間會在本機執行關鍵字搜尋。",
   "admin.searchBackend.test": "測試 OpenSearch 連線",
   "admin.searchBackend.title": "搜尋索引連線",
@@ -2147,7 +2215,8 @@ export default {
   "admin.startPage.moveUp": "上移",
   "admin.startPage.noGroupOverrides": "尚未設定群組覆蓋規則。",
   "admin.startPage.organizationDefault": "機構預設首頁",
-  "admin.startPage.organizationDefaultHint": "成員登入或前往工作區根目錄時預設開啟的應用程式。深層連結會直接開啟目標頁面。",
+  "admin.startPage.organizationDefaultHint":
+    "成員登入或前往工作區根目錄時預設開啟的應用程式。深層連結會直接開啟目標頁面。",
   "admin.startPage.personalHeading": "個人首頁",
   "admin.startPage.personalHint": "讓每位成員在「設定 › 一般」中選擇自己的首頁。",
   "admin.startPage.priorityColumn": "優先次序",
@@ -2194,7 +2263,8 @@ export default {
   "admin.storage.invalidThresholds": "警告臨界值（1–99%）不可高於嚴重警告臨界值（1–100%）。",
   "admin.storage.invalidUserLimit": "請輸入 0 或以上的有效上限，或留空以使用共用儲存空間池。",
   "admin.storage.largestFilesHeading": "容量最大的檔案",
-  "admin.storage.lead": "監察機構在雲端硬碟、電郵、聊天和會議共用的儲存空間池，擴充容量，設定個別用戶和共用雲端硬碟的上限，並查看清理建議。",
+  "admin.storage.lead":
+    "監察機構在雲端硬碟、電郵、聊天和會議共用的儲存空間池，擴充容量，設定個別用戶和共用雲端硬碟的上限，並查看清理建議。",
   "admin.storage.limitSavedNotice": "已更新儲存配額上限。",
   "admin.storage.noDrives": "找不到共用雲端硬碟。",
   "admin.storage.noLargestFiles": "找不到需要清理的大型檔案。",
@@ -2244,7 +2314,8 @@ export default {
   "admin.tasks.attempts": "嘗試次數",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "失敗",
-  "admin.tasks.lead": "工作區會在背景傳遞事件、執行流程，日後也會轉換檔案及錄製內容。你可查看每項任務的進度，並重試失敗的任務。",
+  "admin.tasks.lead":
+    "工作區會在背景傳遞事件、執行流程，日後也會轉換檔案及錄製內容。你可查看每項任務的進度，並重試失敗的任務。",
   "admin.tasks.limits": "限制",
   "admin.tasks.limitsOf": "同時 {concurrency, number} 項，每個機構 {share, number} 項，最多 {waiting, number} 項等候中",
   "admin.tasks.none": "你的機構暫時沒有任何任務。",
@@ -2260,12 +2331,13 @@ export default {
   "admin.tasks.what": "任務",
   "admin.welcome": "歡迎使用管理控制台",
   "admin.brand.sound": "提示音效包",
-  "admin.brand.soundHint": "語音直達、來電鈴聲及會議室提示音的內置聲學風格與旋律。全部在瀏覽器本地即時合成，無須外部音訊檔案。",
+  "admin.brand.soundHint":
+    "語音直達、來電鈴聲及會議室提示音的內置聲學風格與旋律。全部在瀏覽器本地即時合成，無須外部音訊檔案。",
   "admin.brand.sound.crystal": "Crystal · 清透和弦（預設）",
   "admin.brand.sound.marimba": "Marimba · 溫潤木琴敲擊",
   "admin.brand.sound.rhodes": "Warm Rhodes · 柔潤電鋼琴和弦",
   "admin.brand.soundPreview": "試聽音效包",
   "admin.brand.soundPreviewRing": "試聽來電鈴聲",
   "admin.brand.soundPreviewJoin": "試聽入會提示音",
-  "admin.brand.soundPreviewVoice": "試聽語音提示音"
+  "admin.brand.soundPreviewVoice": "試聽語音提示音",
 };

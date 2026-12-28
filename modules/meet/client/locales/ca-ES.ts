@@ -4,17 +4,21 @@ export default {
   "meet.phone.inactiveReason": "Un administrador ha d’activar l’accés d’aquest membre abans que hi puguis trucar.",
   "meet.phone.cardExtension": "Extensió: {number}",
   "meet.phone.callExtension": "Truca a l’extensió {number} des de {from}",
-  "meet.phone.extensionUnavailable": "Aquesta extensió ja no està disponible. Revisa la fitxa de la persona i torna-ho a provar.",
-  "meet.phone.refused": "No s’ha pogut fer la trucada. Comprova el número i indica a l’administrador l’hora de la trucada i el codi d’error, si n’hi ha.",
+  "meet.phone.extensionUnavailable":
+    "Aquesta extensió ja no està disponible. Revisa la fitxa de la persona i torna-ho a provar.",
+  "meet.phone.refused":
+    "No s’ha pogut fer la trucada. Comprova el número i indica a l’administrador l’hora de la trucada i el codi d’error, si n’hi ha.",
   "meet.phone.hold": "Posa en espera",
   "meet.phone.resume": "Reprèn la trucada",
   "meet.phone.held": "En espera",
   "meet.phone.transfer": "Transfereix",
-  "meet.phone.transferHint": "Sortiràs de la trucada tan bon punt soni l’extensió. Si ningú no respon, la trucada finalitzarà.",
+  "meet.phone.transferHint":
+    "Sortiràs de la trucada tan bon punt soni l’extensió. Si ningú no respon, la trucada finalitzarà.",
   "meet.phone.choose": "Tria una extensió",
   "meet.phone.transferred": "Trucada transferida",
   "meet.phone.elsewhere": "S’ha respost en un altre lloc",
-  "meet.phone.transferFailed": "Aquesta extensió no està disponible. Comprova l’estat de la trucada i prova una altra extensió.",
+  "meet.phone.transferFailed":
+    "Aquesta extensió no està disponible. Comprova l’estat de la trucada i prova una altra extensió.",
   "meet.phone.encoding": "Còdec d’àudio",
   "meet.phone.details": "Detalls de la trucada",
   "meet.phone.line": "Línia",
@@ -96,13 +100,16 @@ export default {
   "meet.visitor.revoked": "S’ha revocat l’enllaç per a convidats.",
   "meet.visitor.refused": "Aquest enllaç no està disponible. Demana una invitació nova a l’amfitrió.",
   "meet.guest.title": "Uneix-t’hi com a convidat",
-  "meet.guest.hint": "Els altres veuran el teu nom visible. El micròfon i la càmera estaran desactivats quan t’hi uneixis.",
+  "meet.guest.hint":
+    "Els altres veuran el teu nom visible. El micròfon i la càmera estaran desactivats quan t’hi uneixis.",
   "meet.guest.name": "Nom visible",
   "meet.guest.password": "Codi d’accés a la reunió",
   "meet.guest.refused": "Comprova l’enllaç i el codi d’accés de la invitació o contacta amb l’amfitrió.",
   "meet.guest.limited": "Massa intents. Torna-ho a provar d’aquí a un minut.",
-  "meet.guest.accountNotice": "Els convidats inicien la sessió amb aquesta adreça electrònica. Comparteix tu l’enllaç de la reunió amb ells.",
-  "meet.guest.emailNotice": "Els convidats reben un enllaç privat i un codi d’accés per correu. No cal iniciar la sessió.",
+  "meet.guest.accountNotice":
+    "Els convidats inicien la sessió amb aquesta adreça electrònica. Comparteix tu l’enllaç de la reunió amb ells.",
+  "meet.guest.emailNotice":
+    "Els convidats reben un enllaç privat i un codi d’accés per correu. No cal iniciar la sessió.",
   "meet.panel.effects": "Fons i efectes",
   "meet.settings.video": "Vídeo",
   "meet.settings.audio": "Àudio",
@@ -147,7 +154,8 @@ export default {
   "meet.effects.missing": "No s’ha pogut carregar aquest fons. Torna-ho a provar.",
   "meet.effects.colors": "Colors",
   "meet.agent.awaiting": "{name} t’ha sentit. Què vols fer?",
-  "meet.agent.disclosure": "Els altres participants et poden sentir. Durant l’escolta, el servei de veu de l’espai de treball transcriu l’àudio del micròfon. Només les peticions adreçades a l’agent van al xat privat.",
+  "meet.agent.disclosure":
+    "Els altres participants et poden sentir. Durant l’escolta, el servei de veu de l’espai de treball transcriu l’àudio del micròfon. Només les peticions adreçades a l’agent van al xat privat.",
   "meet.agent.tools": "Eines privades de l’agent {name}",
   "meet.agent.stopNow": "Deixa d’escoltar",
   "meet.agent.start": "Permet que {name} escolti el micròfon",
@@ -169,7 +177,8 @@ export default {
   "meet.agent.previewFlow": "Previsualitza l’esborrany del flux",
   "meet.agent.privateReply": "Obre el xat privat amb l’agent",
   "meet.agent.unavailable": "L’agent o el model de veu de l’espai de treball no està disponible.",
-  "meet.agent.failed": "S’ha aturat l’escolta. Comprova el micròfon o la connexió al servei de veu de l’espai de treball.",
+  "meet.agent.failed":
+    "S’ha aturat l’escolta. Comprova el micròfon o la connexió al servei de veu de l’espai de treball.",
   "meet.attendance.track": "Registre d’assistència",
   "meet.attendance.reports": "Informes d’assistència",
   "meet.attendance.occurrence": "Sessió de reunió",
@@ -207,7 +216,8 @@ export default {
   "meet.home.viewInvitation": "Mostra la invitació",
   "meet.home.manageSchedule": "Gestiona l’esdeveniment",
   "meet.home.openCalendar": "Obre el calendari",
-  "meet.home.callsOff": "L’organització ha desactivat les trucades. Pots continuar planificant i compartint reunions. Ningú no podrà iniciar-ne ni unir-s’hi fins que un administrador activi les trucades a Administració › Aplicacions.",
+  "meet.home.callsOff":
+    "L’organització ha desactivat les trucades. Pots continuar planificant i compartint reunions. Ningú no podrà iniciar-ne ni unir-s’hi fins que un administrador activi les trucades a Administració › Aplicacions.",
   "meet.home.nothingToday": "Avui no hi ha reunions programades",
   "meet.home.nothingTodayText": "Aquí es mostren les reunions que crees i aquelles a les quals et conviden.",
   "meet.home.now": "Ara",
@@ -240,10 +250,13 @@ export default {
   "meet.green.presentMany": "{names} són en aquesta trucada",
   "meet.green.oneMore": "1 persona més",
   "meet.green.more": "{count} persones més",
-  "meet.recording.unavailable": "No s’ha pogut iniciar la gravació automàtica. Obre les notes de reunió amb IA per veure’n els detalls.",
+  "meet.recording.unavailable":
+    "No s’ha pogut iniciar la gravació automàtica. Obre les notes de reunió amb IA per veure’n els detalls.",
   "meet.green.bothHint": "Es gravarà la reunió en vídeo per crear les notes amb IA i la transcripció.",
-  "meet.green.recordingAccess": "Per defecte, només l’organitzador veu les notes i transcripcions. Els companys convidats poden tenir accés a la gravació.",
-  "meet.green.legacyVideo": "Una configuració anterior gravarà vídeo. Activa les notes per afegir un resum i una transcripció.",
+  "meet.green.recordingAccess":
+    "Per defecte, només l’organitzador veu les notes i transcripcions. Els companys convidats poden tenir accés a la gravació.",
+  "meet.green.legacyVideo":
+    "Una configuració anterior gravarà vídeo. Activa les notes per afegir un resum i una transcripció.",
   "meet.green.scheduledVideo": "Gravació de vídeo programada. Les notes de reunió amb IA no estan disponibles.",
   "meet.green.scheduledAudio": "Gravació d’àudio programada. Les notes de reunió amb IA no estan disponibles.",
   "meet.green.cancelVideo": "Desactiva la gravació programada",
@@ -260,13 +273,15 @@ export default {
   "meet.green.microphone": "Micròfon",
   "meet.green.speaker": "Altaveus",
   "meet.green.systemSpeaker": "Predeterminat del sistema",
-  "meet.green.speakerWhy": "Aquest navegador no permet que les pàgines triïn els altaveus. Es faran servir els del sistema.",
+  "meet.green.speakerWhy":
+    "Aquest navegador no permet que les pàgines triïn els altaveus. Es faran servir els del sistema.",
   "meet.green.camera": "Càmera",
   "meet.camera.paused": "La càmera està en pausa.",
   "meet.camera.ended": "La càmera s’ha aturat. Apaga-la i torna-la a encendre.",
   "meet.microphone.paused": "El micròfon està en pausa.",
   "meet.microphone.ended": "El micròfon s’ha aturat. Apaga’l i torna’l a encendre.",
-  "meet.device.denied": "Has bloquejat l’accés. Permet-lo a la configuració del lloc del navegador i torna-ho a provar.",
+  "meet.device.denied":
+    "Has bloquejat l’accés. Permet-lo a la configuració del lloc del navegador i torna-ho a provar.",
   "meet.device.missing": "No s’ha trobat cap dispositiu",
   "meet.device.busy": "Una altra aplicació l’està fent servir. Tanca-la i torna-ho a provar.",
   "meet.device.unsupported": "Aquest navegador no pot fer servir aquí el micròfon ni la càmera.",
@@ -290,7 +305,8 @@ export default {
   "meet.captions.ai": "AI",
   "meet.captions.off": "L’administrador no ha activat els subtítols en directe.",
   "meet.captions.setup": "Demana a l’administrador que configuri els serveis d’àudio i transcripció de trucades.",
-  "meet.translation.off": "Demana a l’administrador que activi la traducció de subtítols de reunions als models d’IA i les polítiques.",
+  "meet.translation.off":
+    "Demana a l’administrador que activi la traducció de subtítols de reunions als models d’IA i les polítiques.",
   "meet.translation.required": "La interpretació oral requereix la traducció de subtítols.",
   "meet.translation.speechOff": "L’administrador no ha activat la interpretació oral.",
   "meet.translation.unavailableNow": "La traducció no està disponible en aquesta trucada.",
@@ -301,7 +317,8 @@ export default {
   "meet.translation.originalLanguage": "Idioma original",
   "meet.translation.unavailable": "Els subtítols traduïts no estan configurats per a aquesta organització.",
   "meet.translation.interpretation": "Interpretació oral",
-  "meet.translation.interpretationHint": "Només tu sents la interpretació. Les veus originals se senten de fons a poc volum.",
+  "meet.translation.interpretationHint":
+    "Només tu sents la interpretació. Les veus originals se senten de fons a poc volum.",
   "meet.translation.interpretationUnavailable": "La interpretació oral necessita un traductor i un model de veu.",
   "meet.translation.chooseLanguageFirst": "Tria primer un idioma de destinació per sentir la interpretació.",
   "meet.translation.transcriptNote": "La transcripció de la reunió sempre conserva l’idioma original parlat.",
@@ -320,12 +337,14 @@ export default {
   "meet.call.you": "Tu",
   "meet.call.handRaised": "Mà aixecada",
   "meet.call.mediaUnavailable": "L’àudio, el vídeo i la pantalla compartida no estan disponibles en aquesta trucada.",
-  "meet.call.mediaUnreachable": "Ara l’àudio i el vídeo no estan disponibles. Ets a la trucada. Surt-ne i torna-hi a entrar per tornar-ho a provar.",
+  "meet.call.mediaUnreachable":
+    "Ara l’àudio i el vídeo no estan disponibles. Ets a la trucada. Surt-ne i torna-hi a entrar per tornar-ho a provar.",
   "meet.call.mediaConnecting": "S’estan configurant l’àudio i el vídeo…",
   "meet.call.media.reconnecting": "S’estan reconnectant l’àudio i el vídeo…",
   "meet.call.personReconnecting": "S’està reconnectant…",
   "meet.devices.noise": "Cancel·lació de soroll",
-  "meet.devices.noiseUnavailable": "Aquest navegador o micròfon no permet activar o desactivar la cancel·lació de soroll.",
+  "meet.devices.noiseUnavailable":
+    "Aquest navegador o micròfon no permet activar o desactivar la cancel·lació de soroll.",
   "meet.devices.noiseRefused": "No s’ha pogut aplicar el canvi a aquest micròfon.",
   "meet.control.audioSettings": "Configuració d’àudio",
   "meet.control.videoSettings": "Configuració de vídeo",
@@ -335,14 +354,17 @@ export default {
   "meet.devices.none": "No s’ha trobat cap dispositiu",
   "meet.devices.test": "Prova els altaveus",
   "meet.devices.testing": "S’està reproduint el so de prova…",
-  "meet.devices.testFailed": "No s’ha pogut reproduir el so de prova. Revisa els permisos d’àudio o tria un altre altaveu.",
-  "meet.devices.outputFailed": "L’altaveu triat no està disponible. Tria’n un altre o fes servir el predeterminat del sistema.",
+  "meet.devices.testFailed":
+    "No s’ha pogut reproduir el so de prova. Revisa els permisos d’àudio o tria un altre altaveu.",
+  "meet.devices.outputFailed":
+    "L’altaveu triat no està disponible. Tria’n un altre o fes servir el predeterminat del sistema.",
   "meet.devices.allowAudio": "Permet l’accés al micròfon",
   "meet.devices.allowVideo": "Permet l’accés a la càmera",
   "meet.devices.unlock": "Permet l’accés al micròfon per veure els micròfons i altaveus.",
   "meet.devices.unnamed": "Dispositiu {number}",
   "meet.call.media.no_device": "Ets a la trucada. El navegador no ha pogut iniciar l’àudio i el vídeo.",
-  "meet.call.media.unsupported": "Aquest navegador no admet els formats d’àudio i vídeo de les trucades (Opus, VP8, H.264).",
+  "meet.call.media.unsupported":
+    "Aquest navegador no admet els formats d’àudio i vídeo de les trucades (Opus, VP8, H.264).",
   "meet.call.media.ended": "S’han aturat l’àudio i el vídeo del dispositiu. Surt i torna a entrar per continuar.",
   "meet.call.publishNotAllowed": "Les regles de la trucada no et permeten activar aquesta opció.",
   "meet.call.cannotSend": "El navegador no admet els formats necessaris per enviar-ho a la trucada.",
@@ -351,7 +373,8 @@ export default {
   "meet.call.screenOf": "{name} (presentació)",
   "meet.call.soundBlocked": "El navegador bloqueja el so de la trucada fins que el permetis aquí.",
   "meet.call.soundOn": "Activa el so",
-  "meet.call.stoppedByHost": "Un amfitrió ha desactivat el micròfon o la càmera. Pots tornar-los a activar si les regles de la trucada ho permeten.",
+  "meet.call.stoppedByHost":
+    "Un amfitrió ha desactivat el micròfon o la càmera. Pots tornar-los a activar si les regles de la trucada ho permeten.",
   "meet.call.trackUnsupported": "El navegador no pot mostrar aquest format de vídeo",
   "meet.call.micOff": "Micròfon desactivat",
   "meet.call.waiting": "{count, plural, =1 {{name} vol unir-s’hi} other {# persones volen unir-s’hi}}",
@@ -371,7 +394,8 @@ export default {
   "meet.recording.noMicrophone": "No s’ha enregistrat el so del micròfon i no hi ha transcripció ni resum.",
   "meet.recording.preparingNotes": "S’estan preparant la transcripció i el resum…",
   "meet.recording.audioActive": "S’està desant l’àudio per reproduir-lo després.",
-  "meet.recording.upgradeHint": "Es conserva l’àudio ja gravat. Ara s’inclouen les càmeres i pantalles compartides a la mateixa gravació. La transcripció seguirà el vídeo.",
+  "meet.recording.upgradeHint":
+    "Es conserva l’àudio ja gravat. Ara s’inclouen les càmeres i pantalles compartides a la mateixa gravació. La transcripció seguirà el vídeo.",
   "meet.recording.addVideo": "Afegeix vídeo a les notes",
   "meet.recording.startNotes": "Inicia les notes de reunió amb IA",
   "meet.recording.videoNotesPill": "S’està gravant vídeo · Notes amb IA",
@@ -380,27 +404,35 @@ export default {
   "meet.recording.notesTitle": "Resum, transcripció i gravació",
   "meet.recording.stopNotes": "Deixa de prendre notes",
   "meet.recording.stopNotesTitle": "Vols deixar de prendre notes?",
-  "meet.recording.stopNotesText": "S’aturarà la gravació. L’organitzador rebrà el resum, la transcripció i la gravació de la reunió fins ara.",
+  "meet.recording.stopNotesText":
+    "S’aturarà la gravació. L’organitzador rebrà el resum, la transcripció i la gravació de la reunió fins ara.",
   "meet.recording.notesUnavailable": "Les notes requereixen activar la transcripció i les actes de reunió.",
   "meet.recording.title": "Grava la videotrucada",
-  "meet.recording.tracks": "La gravació combina so, càmeres i pantalles compartides. Sense font de vídeo, només es desa l’àudio.",
-  "meet.recording.private": "La gravació pertany a qui la inicia. Ningú més no la pot reproduir ni baixar fins que la comparteixi.",
-  "meet.recording.encryption": "Les trucades es xifren en trànsit, sense xifratge d’extrem a extrem. Així l’espai de treball les pot gravar.",
+  "meet.recording.tracks":
+    "La gravació combina so, càmeres i pantalles compartides. Sense font de vídeo, només es desa l’àudio.",
+  "meet.recording.private":
+    "La gravació pertany a qui la inicia. Ningú més no la pot reproduir ni baixar fins que la comparteixi.",
+  "meet.recording.encryption":
+    "Les trucades es xifren en trànsit, sense xifratge d’extrem a extrem. Així l’espai de treball les pot gravar.",
   "meet.recording.requestNotes": "Sol·licita notes privades",
-  "meet.recording.notesScope": "Obtén un resum i una transcripció privats de tota la gravació. Selecciona un fragment per reproduir-lo.",
+  "meet.recording.notesScope":
+    "Obtén un resum i una transcripció privats de tota la gravació. Selecciona un fragment per reproduir-lo.",
   "meet.recording.notesRequested": "S’han sol·licitat notes privades d’aquesta gravació.",
   "meet.recording.start": "Inicia l’enregistrament",
   "meet.recording.stop": "Atura la gravació",
   "meet.recording.saving": "S’ha aturat la gravació i s’està desant.",
   "meet.recording.confirmTitle": "Comprova que tothom estigui a punt",
-  "meet.recording.confirmText": "Els participants actuals i els que s’hi afegeixin després veuran que s’està gravant. Assegura’t que hi estiguin d’acord.",
+  "meet.recording.confirmText":
+    "Els participants actuals i els que s’hi afegeixin després veuran que s’està gravant. Assegura’t que hi estiguin d’acord.",
   "meet.recording.confirmStart": "Inicia",
   "meet.recording.stopTitle": "Vols aturar la gravació?",
-  "meet.recording.stopText": "La gravació es desarà i es comprovarà. Després, el propietari la podrà reproduir i compartir.",
+  "meet.recording.stopText":
+    "La gravació es desarà i es comprovarà. Després, el propietari la podrà reproduir i compartir.",
   "meet.recording.cancel": "Cancel·la",
   "meet.recording.list": "Gravacions",
   "meet.recording.none": "No hi ha gravacions que puguis obrir.",
-  "meet.recording.videoTracks": "Els micròfons, les càmeres i les pantalles compartides s’enregistren en una sola gravació.",
+  "meet.recording.videoTracks":
+    "Els micròfons, les càmeres i les pantalles compartides s’enregistren en una sola gravació.",
   "meet.recording.videoOnly": "Vídeo de la reunió ({format})",
   "meet.recording.combinedVideo": "Vídeo de la reunió amb àudio ({format})",
   "meet.recording.combinedAudio": "Àudio de la reunió (Ogg)",
@@ -411,7 +443,8 @@ export default {
   "meet.recording.take": "{source} · presa {number}",
   "meet.recording.segment": "{source} · segment {number}",
   "meet.recording.play": "Reprodueix la gravació",
-  "meet.recording.partial": "S’ha perdut part de la gravació. Es reprodueix el que s’ha conservat i s’indiquen els buits.",
+  "meet.recording.partial":
+    "S’ha perdut part de la gravació. Es reprodueix el que s’ha conservat i s’indiquen els buits.",
   "meet.recording.state.requested": "S’està iniciant",
   "meet.recording.state.starting": "S’està iniciant",
   "meet.recording.state.recording": "S’està gravant",
@@ -419,7 +452,8 @@ export default {
   "meet.recording.state.ready": "A punt",
   "meet.recording.state.partial": "Desat parcialment",
   "meet.recording.state.failed": "Sense desar",
-  "meet.recording.drive": "La gravació es desa a «Meet Recordings» al Drive de l’organitzador. Si ha començat a l’hora prevista, els convidats de l’organització la poden reproduir. L’organitzador l’haurà de compartir amb els altres.",
+  "meet.recording.drive":
+    "La gravació es desa a «Meet Recordings» al Drive de l’organitzador. Si ha començat a l’hora prevista, els convidats de l’organització la poden reproduir. L’organitzador l’haurà de compartir amb els altres.",
   "meet.minutes.edit": "Edita el punt",
   "meet.minutes.editText": "Text del punt",
   "meet.minutes.save": "Desa els canvis",
@@ -439,7 +473,8 @@ export default {
   "meet.minutes.openTask": "Obre la tasca",
   "meet.minutes.proposeTasks": "Proposa accions als responsables",
   "meet.minutes.evidenceAccess": "Comparteix evidències de la reunió",
-  "meet.minutes.evidenceScope": "L’empleat pot obrir la gravació, la transcripció i l’acta completes. Treure l’accés directe de lectura manté els altres rols i l’accés per grups o carpetes.",
+  "meet.minutes.evidenceScope":
+    "L’empleat pot obrir la gravació, la transcripció i l’acta completes. Treure l’accés directe de lectura manté els altres rols i l’accés per grups o carpetes.",
   "meet.minutes.evidenceEmployee": "Tria un empleat",
   "meet.minutes.shareEvidence": "Comparteix amb {name}",
   "meet.minutes.unshareEvidence": "Treu l’accés de lectura a {name}",
@@ -447,7 +482,8 @@ export default {
   "meet.minutes.evidenceRemoved": "S’ha retirat l’accés directe de lectura a {name}.",
   "meet.minutes.tasksProposed": "{count, plural, one {S’ha processat # acció.} other {S’han processat # accions.}}",
   "meet.transcript.playReplay": "Reprodueix a la gravació de la reunió",
-  "meet.transcript.fileUnavailable": "La transcripció no està disponible. Comprova l’accés a Drive i torna-ho a provar.",
+  "meet.transcript.fileUnavailable":
+    "La transcripció no està disponible. Comprova l’accés a Drive i torna-ho a provar.",
   "meet.transcript.citationUnavailable": "El fragment citat de la transcripció no està disponible o ha canviat.",
   "meet.transcript.passageMoved": "Aquest fragment s’ha mogut.",
   "meet.transcript.passageChanged": "Aquest fragment ha canviat des d’aleshores.",
@@ -455,7 +491,8 @@ export default {
   "meet.minutes.download": "Baixa en Markdown",
   "meet.minutes.sourcePassages": "Ves a la gravació",
   "meet.minutes.title": "Actes de reunions",
-  "meet.minutes.destination": "El model de text de l’espai de treball rebrà els fragments de la transcripció per redactar l’acta.",
+  "meet.minutes.destination":
+    "El model de text de l’espai de treball rebrà els fragments de la transcripció per redactar l’acta.",
   "meet.minutes.generate": "Genera l’acta de la reunió",
   "meet.minutes.empty": "Aquesta acta no conté punts de resum.",
   "meet.minutes.uncited": "Fragments no citats de la transcripció ({count})",
@@ -463,7 +500,8 @@ export default {
   "meet.minutes.state.running": "S’està redactant l’acta",
   "meet.minutes.state.ready": "Acta a punt",
   "meet.minutes.state.partial": "Una part de l’acta és incompleta.",
-  "meet.minutes.modelDenied": "El proveïdor ha denegat l’accés al model. L’administrador pot revisar la connexió o assignar un model alternatiu disponible per a les actes.",
+  "meet.minutes.modelDenied":
+    "El proveïdor ha denegat l’accés al model. L’administrador pot revisar la connexió o assignar un model alternatiu disponible per a les actes.",
   "meet.minutes.state.failed": "No s’ha pogut generar l’acta. Revisa els permisos del model i les fonts.",
   "meet.minutes.state.cancelled": "S’ha cancel·lat la generació de l’acta",
   "meet.minutes.kind.topic": "Tema",
@@ -495,7 +533,8 @@ export default {
   "meet.transcript.download": "Baixa els subtítols (.vtt)",
   "meet.transcript.title": "Transcripció",
   "meet.transcript.destination": "El model de veu de l’organització processarà l’àudio dels micròfons de la gravació.",
-  "meet.transcript.queueFull": "No s’ha pogut posar a la cua la transcripció automàtica. Torna-la a sol·licitar quan hi hagi espai.",
+  "meet.transcript.queueFull":
+    "No s’ha pogut posar a la cua la transcripció automàtica. Torna-la a sol·licitar quan hi hagi espai.",
   "meet.transcript.generate": "Genera la transcripció",
   "meet.transcript.mark.overlap": "Veus superposades",
   "meet.transcript.mark.inaudible": "Fragment inaudible",
@@ -506,21 +545,26 @@ export default {
   "meet.transcript.estimatedVoice": "Veu estimada {voice}",
   "meet.transcript.endpoint": "Micròfon {endpoint}",
   "meet.transcript.silence": "No s’ha reconegut cap veu.",
-  "meet.transcript.queuePosition": "{count, plural, =0 {Següent a la cua de transcripció} one {# tasca de transcripció al davant} other {# tasques de transcripció al davant}}",
-  "meet.transcript.retryTime": "Transcripció en espera. Proper intent a partir del {time, date, medium} a les {time, time, medium}.",
+  "meet.transcript.queuePosition":
+    "{count, plural, =0 {Següent a la cua de transcripció} one {# tasca de transcripció al davant} other {# tasques de transcripció al davant}}",
+  "meet.transcript.retryTime":
+    "Transcripció en espera. Proper intent a partir del {time, date, medium} a les {time, time, medium}.",
   "meet.transcript.state.queued": "En espera de transcripció",
   "meet.transcript.state.running": "S’està transcrivint la gravació",
   "meet.transcript.state.ready": "Transcripció completada",
   "meet.transcript.state.partial": "Només s’han pogut transcriure algunes pistes de micròfon.",
-  "meet.transcript.historicalIncomplete": "Falta la pista de micròfon original o no coincideix amb la línia de temps. Restaura l’original íntegre per transcriure’l.",
-  "meet.transcript.historicalRecorder": "Aquesta pista antiga requereix el gravador privat. Comprova’n la connexió a la configuració del desplegament.",
+  "meet.transcript.historicalIncomplete":
+    "Falta la pista de micròfon original o no coincideix amb la línia de temps. Restaura l’original íntegre per transcriure’l.",
+  "meet.transcript.historicalRecorder":
+    "Aquesta pista antiga requereix el gravador privat. Comprova’n la connexió a la configuració del desplegament.",
   "meet.transcript.state.failed": "Ha fallat la transcripció. Comprova el model de veu i els permisos de les fonts.",
   "meet.transcript.state.cancelled": "Transcripció cancel·lada",
   "meet.recordingFile.back": "Enrere",
   "meet.recordingFile.loading": "S’està obrint la gravació",
   "meet.recordingFile.download": "Baixa",
   "meet.ended.accessChanged": "Ja no tens accés a aquesta trucada",
-  "meet.people.inviteUnavailable": "No es poden afegir persones durant la trucada. Inicia una trucada de grup a Trucades o comparteix un enllaç de reunió.",
+  "meet.people.inviteUnavailable":
+    "No es poden afegir persones durant la trucada. Inicia una trucada de grup a Trucades o comparteix un enllaç de reunió.",
   "meet.people.add": "Afegeix persones",
   "meet.people.waiting": "En espera d’admissió",
   "meet.people.admit": "Admet",
@@ -548,8 +592,10 @@ export default {
   "meet.info.joining": "Dades d’accés",
   "meet.info.copy": "Copia les dades d’accés",
   "meet.info.code": "Codi de reunió: {code}",
-  "meet.info.files": "Participar en la reunió no dona accés als fitxers ni a les converses. Cada element es comparteix per separat.",
-  "meet.host.intro": "Fes servir aquests paràmetres per controlar la reunió. Només hi tenen accés els amfitrions i coamfitrions.",
+  "meet.info.files":
+    "Participar en la reunió no dona accés als fitxers ni a les converses. Cada element es comparteix per separat.",
+  "meet.host.intro":
+    "Fes servir aquests paràmetres per controlar la reunió. Només hi tenen accés els amfitrions i coamfitrions.",
   "meet.host.lock": "Bloqueja la reunió",
   "meet.host.letEveryone": "Permet que tothom pugui",
   "meet.host.screen": "Compartir la pantalla",
@@ -610,10 +656,13 @@ export default {
   "meet.present.speakerNotesPrivate": "Només tu pots veure aquestes notes.",
   "meet.present.noNotes": "Aquesta diapositiva no té notes de l’orador.",
   "meet.present.lectureChoice": "Inicia l’exposició amb IA en començar la presentació",
-  "meet.present.lectureNotice": "L’agent llegirà les notes de l’orador o explicarà cada pàgina en veu alta per a tothom.",
-  "meet.present.lectureAppoint": "L’agent s’hi unirà com a coamfitrió i llegirà les notes de l’orador o explicarà cada pàgina en veu alta per a tothom.",
+  "meet.present.lectureNotice":
+    "L’agent llegirà les notes de l’orador o explicarà cada pàgina en veu alta per a tothom.",
+  "meet.present.lectureAppoint":
+    "L’agent s’hi unirà com a coamfitrió i llegirà les notes de l’orador o explicarà cada pàgina en veu alta per a tothom.",
   "meet.present.voiceChoice": "Permet que l’agent escolti la reunió per utilitzar ordres de veu",
-  "meet.present.voiceHint": "L’àudio de la reunió es transcriu. Digues el nom de l’agent i després «presenta el fitxer Q4 Brief» per cercar-lo, «pausa l’exposició» o «reprèn l’exposició». L’escolta continua fins que la desactivis als controls de l’amfitrió.",
+  "meet.present.voiceHint":
+    "L’àudio de la reunió es transcriu. Digues el nom de l’agent i després «presenta el fitxer Q4 Brief» per cercar-lo, «pausa l’exposició» o «reprèn l’exposició». L’escolta continua fins que la desactivis als controls de l’amfitrió.",
   "meet.present.preparingLecture": "S’està preparant l’exposició…",
   "meet.present.startLecture": "Inicia l’exposició amb IA",
   "meet.present.pauseLecture": "Posa l’exposició en pausa",
@@ -629,7 +678,8 @@ export default {
   "meet.present.viewOnlyByOrg": "Obligatori a l’organització",
   "meet.present.temporaryAccessOnly": "Només pots veure aquest fitxer durant la presentació",
   "meet.present.viewOnlyOrgBanner": "Només lectura · L’organització limita els fitxers presentats a només lectura.",
-  "meet.present.viewOnlyPresenterBanner": "Només lectura · {name} ha configurat aquesta presentació com a només lectura.",
+  "meet.present.viewOnlyPresenterBanner":
+    "Només lectura · {name} ha configurat aquesta presentació com a només lectura.",
   "meet.present.presenterOnSlide": "{name} és a la diapositiva {n}",
   "meet.present.presenterAtCell": "{name} és a {cell}",
   "meet.present.openInDocs": "Obre a Documents",
@@ -652,7 +702,8 @@ export default {
   "meet.hosting.owner": "{name} · agent de {owner}",
   "meet.hosting.pill": "{name} dirigeix la reunió",
   "meet.hosting.title": "Agent amfitrió",
-  "meet.hosting.explain": "L’agent de l’espai de treball s’hi uneix com a coamfitrió, identificat com a IA, i s’hi queda quan tanques la pàgina. Pots prendre el control o aturar-lo quan vulguis.",
+  "meet.hosting.explain":
+    "L’agent de l’espai de treball s’hi uneix com a coamfitrió, identificat com a IA, i s’hi queda quan tanques la pàgina. Pots prendre el control o aturar-lo quan vulguis.",
   "meet.hosting.appoint": "Deixa que el meu agent dirigeixi la reunió",
   "meet.hosting.hold": "Pren el control",
   "meet.hosting.resume": "Reprèn",
@@ -660,14 +711,18 @@ export default {
   "meet.hosting.onlyAppointer": "Només qui ha designat l’agent pot deixar que torni a dirigir la reunió.",
   "meet.hosting.refusal.not_host": "Només l’amfitrió de la reunió pot designar un agent, i ha de ser el seu.",
   "meet.hosting.refusal.not_meeting": "Només les trucades d’una reunió poden tenir un agent amfitrió.",
-  "meet.hosting.refusal.organization": "La teva organització no permet que els agents dirigeixin reunions. Un administrador pot canviar-ho a Administració.",
-  "meet.hosting.refusal.no_media": "Aquest espai de treball no té servei multimèdia i l’agent no es pot unir a la trucada. Un administrador pot connectar-ne un a Administració › Aplicacions › Trucades.",
+  "meet.hosting.refusal.organization":
+    "La teva organització no permet que els agents dirigeixin reunions. Un administrador pot canviar-ho a Administració.",
+  "meet.hosting.refusal.no_media":
+    "Aquest espai de treball no té servei multimèdia i l’agent no es pot unir a la trucada. Un administrador pot connectar-ne un a Administració › Aplicacions › Trucades.",
   "meet.hosting.refusal.not_installed": "Aquesta instal·lació no inclou agents en trucades.",
-  "meet.hosting.refusal.no_agent": "Encara no tens cap agent de l’espai de treball. Obre el teu agent un cop i després designa’l.",
+  "meet.hosting.refusal.no_agent":
+    "Encara no tens cap agent de l’espai de treball. Obre el teu agent un cop i després designa’l.",
   "meet.hosting.refusal.agent_paused": "El teu agent està en pausa. Reactiva’l a Els meus agents i després designa’l.",
   "meet.hosting.refusal.another_agent": "Un altre agent dirigeix aquesta trucada.",
   "meet.hosting.refusal.agent": "Un agent no pot designar cap agent.",
-  "meet.hosting.refusal.not_in_person": "Ho has de fer personalment. Una aplicació que actuï en nom teu no pot designar l’agent, prendre el control ni aturar-lo.",
+  "meet.hosting.refusal.not_in_person":
+    "Ho has de fer personalment. Una aplicació que actuï en nom teu no pot designar l’agent, prendre el control ni aturar-lo.",
   "meet.hosting.lobbyTitle": "Deixa que el teu agent dirigeixi la reunió",
   "meet.hosting.lobbyLine": "S’hi uneix com a coamfitrió, identificat com a IA",
   "meet.hosting.lobbyAppoint": "Designa",
@@ -683,7 +738,8 @@ export default {
   "meet.hosting.listeningStopped": "{name} ha deixat d’escoltar",
   "meet.hosting.hearLabel": "Permet que l’agent escolti la reunió",
   "meet.hosting.notesLabel": "Pren notes",
-  "meet.hosting.notesHint": "Desa la transcripció en directe com a transcripció teva de la reunió i avisa tothom que es prenen notes.",
+  "meet.hosting.notesHint":
+    "Desa la transcripció en directe com a transcripció teva de la reunió i avisa tothom que es prenen notes.",
   "meet.hosting.skillLabel": "Habilitat de moderació",
   "meet.hosting.skillChoose": "Versió de l’habilitat",
   "meet.hosting.skillDefault": "Valor predeterminat de l’organització",
@@ -752,18 +808,21 @@ export default {
   "meet.agenda.instructHeading": "Dona instruccions a l’agent amfitrió",
   "meet.agenda.instructPlaceholder": "Per exemple, dona cinc minuts més",
   "meet.agenda.send": "Envia",
-  "meet.sources.intro": "Les respostes públiques només fan servir fonts que tothom de la trucada pot llegir. Cada citació s’obre amb els teus permisos d’accés.",
+  "meet.sources.intro":
+    "Les respostes públiques només fan servir fonts que tothom de la trucada pot llegir. Cada citació s’obre amb els teus permisos d’accés.",
   "meet.sources.scopeLabel": "Qui veu la resposta",
   "meet.sources.scopePublic": "Tothom",
   "meet.sources.scopePrivate": "Privada (només tu)",
-  "meet.sources.privateNote": "Només tu veus la resposta. No es llegeix en veu alta ni s’afegeix a l’acta. Només es fa servir el que tant tu com l’amfitrió podeu llegir.",
+  "meet.sources.privateNote":
+    "Només tu veus la resposta. No es llegeix en veu alta ni s’afegeix a l’acta. Només es fa servir el que tant tu com l’amfitrió podeu llegir.",
   "meet.sources.ownAgent": "Pregunta al teu agent pels teus fitxers i correus",
   "meet.sources.askPlaceholder": "Pregunta a l’agent de la reunió…",
   "meet.sources.askPrivatePlaceholder": "Pregunta a l’agent en privat…",
   "meet.sources.askSend": "Pregunta",
   "meet.sources.asking": "S’està preguntant…",
   "meet.sources.agentHeld": "Un amfitrió ha pres el control. L’agent està en pausa i ara no pot respondre.",
-  "meet.sources.noAgent": "Aquesta trucada encara no té agent amfitrió. Les respostes amb citacions apareixeran aquí quan se’n designi un.",
+  "meet.sources.noAgent":
+    "Aquesta trucada encara no té agent amfitrió. Les respostes amb citacions apareixeran aquí quan se’n designi un.",
   "meet.sources.publicHeading": "Respostes amb citacions",
   "meet.sources.privateHeading": "Respostes privades · Només tu",
   "meet.sources.openQuestionsHeading": "Preguntes pendents per a l’acta",
@@ -804,8 +863,10 @@ export default {
   "meet.interaction.pollLaunch": "Publica l’enquesta",
   "meet.interaction.quizLaunch": "Inicia el qüestionari",
   "meet.interaction.pollValidation": "Introdueix una pregunta i almenys dues opcions.",
-  "meet.interaction.pollEmpty": "Encara no hi ha enquestes. Els amfitrions en poden iniciar una per recollir respostes.",
-  "meet.interaction.quizEmpty": "Encara no hi ha qüestionaris ràpids. Els amfitrions en poden iniciar un i mostrar les puntuacions en tancar.",
+  "meet.interaction.pollEmpty":
+    "Encara no hi ha enquestes. Els amfitrions en poden iniciar una per recollir respostes.",
+  "meet.interaction.quizEmpty":
+    "Encara no hi ha qüestionaris ràpids. Els amfitrions en poden iniciar un i mostrar les puntuacions en tancar.",
   "meet.interaction.stateLive": "En curs",
   "meet.interaction.stateClosed": "Finalitzat",
   "meet.interaction.voteCount": "{count, plural, one {# vot} other {# vots}}",
@@ -835,7 +896,8 @@ export default {
   "meet.interaction.breakoutTimerMinutes": "Temporitzador (minuts)",
   "meet.interaction.breakoutCreateShuffle": "Crea sales i reparteix a l’atzar",
   "meet.interaction.breakoutOpen": "Obre les sales",
-  "meet.interaction.breakoutPeopleHint": "{count, plural, one {# persona a la trucada} other {# persones a la trucada}}",
+  "meet.interaction.breakoutPeopleHint":
+    "{count, plural, one {# persona a la trucada} other {# persones a la trucada}}",
   "meet.interaction.broadcastPlaceholder": "Envia un missatge a totes les sales de grup…",
   "meet.interaction.broadcastSend": "Envia",
   "meet.interaction.broadcastLabel": "Avís de l’amfitrió",
@@ -868,7 +930,8 @@ export default {
   "meet.hosting.admitOrg": "Admet automàticament els membres de l’organització",
   "meet.hosting.attendanceLabel": "Registra l’assistència automàticament",
   "meet.hosting.activityTitle": "Activitat de l’agent amfitrió",
-  "meet.hosting.act.mutedYouReason": "{agent} ha silenciat el teu micròfon ({reason}). El pots tornar a activar quan vulguis.",
+  "meet.hosting.act.mutedYouReason":
+    "{agent} ha silenciat el teu micròfon ({reason}). El pots tornar a activar quan vulguis.",
   "meet.hosting.act.mutedYou": "{agent} ha silenciat el teu micròfon. El pots tornar a activar quan vulguis.",
   "meet.hosting.act.muted": "{agent} ha silenciat {target}",
   "meet.hosting.act.restricted": "{agent} ha aturat la transmissió multimèdia de {target}",
@@ -883,7 +946,8 @@ export default {
   "meet.hosting.act.attendance": "{agent} ha actualitzat el seguiment d’assistència",
   "meet.hosting.act.generic": "{agent} ha executat {capability}",
   "meet.seriesMemory.title": "Memòria de la sèrie de reunions",
-  "meet.seriesMemory.intro": "A l’inici de la reunió següent es recorden les decisions, tasques pendents, punts ajornats i preferències de moderació. Es desen separats de la memòria personal de cadascú.",
+  "meet.seriesMemory.intro":
+    "A l’inici de la reunió següent es recorden les decisions, tasques pendents, punts ajornats i preferències de moderació. Es desen separats de la memòria personal de cadascú.",
   "meet.seriesMemory.empty": "Encara no s’ha memoritzat res per a aquesta sèrie de reunions.",
   "meet.seriesMemory.categoryLabel": "Categoria",
   "meet.seriesMemory.category.decision": "Decisió",
@@ -907,7 +971,8 @@ export default {
   "meet.afterMeeting.conversation": "Publica l’acta a la conversa",
   "meet.afterMeeting.noConversation": "Cap",
   "meet.afterMeeting.reviewBeforePost": "Mostra’m l’acta abans de publicar-la",
-  "meet.afterMeeting.reviewHint": "Si ho desactives, l’acta es publicarà automàticament a la conversa enllaçada quan estigui llesta. Si ho actives, esperarà l’aprovació.",
+  "meet.afterMeeting.reviewHint":
+    "Si ho desactives, l’acta es publicarà automàticament a la conversa enllaçada quan estigui llesta. Si ho actives, esperarà l’aprovació.",
   "meet.afterMeeting.shareAccess": "Accés dels membres de la conversa",
   "meet.afterMeeting.shareViewer": "Pot veure",
   "meet.afterMeeting.shareEditor": "Pot editar",
@@ -920,7 +985,8 @@ export default {
   "meet.hosting.releaseFloor": "Retira la paraula",
   "meet.host.allowAttendingAgents": "Permet agents assistents",
   "meet.attend.lobbyTitle": "Envia el meu agent",
-  "meet.attend.lobbyLine": "El teu agent s’hi uneix, només llegeix la novetat que has preparat si li donen la paraula i t’envia notes privades.",
+  "meet.attend.lobbyLine":
+    "El teu agent s’hi uneix, només llegeix la novetat que has preparat si li donen la paraula i t’envia notes privades.",
   "meet.attend.send": "Envia el meu agent",
   "meet.attend.cancel": "Cancel·la l’assistència de l’agent",
   "meet.attend.save": "Desa l’informe",
@@ -945,7 +1011,8 @@ export default {
   "meet.enhance.appearance.off": "Desactivat",
   "meet.enhance.appearance.subtle": "Subtil",
   "meet.enhance.appearance.smooth": "Suau",
-  "meet.assistant.intro": "Pregunta per la reunió en curs o posa’t al dia amb el que s’ha dit, l’ordre del dia i els fitxers als quals tens accés.",
+  "meet.assistant.intro":
+    "Pregunta per la reunió en curs o posa’t al dia amb el que s’ha dit, l’ordre del dia i els fitxers als quals tens accés.",
   "meet.assistant.quickActions": "Assistència d’IA a la trucada",
   "meet.assistant.mode.ask": "Pregunta sobre la reunió",
   "meet.assistant.mode.summary": "Resumeix el que s’ha tractat fins ara",
@@ -961,7 +1028,8 @@ export default {
   "meet.recording.quality.screen_hd": "Pantalla compartida amb gran detall (1080p)",
   "meet.transcript.openInDrive": "Obre a Drive: {name}",
   "meet.transcript.shareDocument": "Comparteix el document de transcripció",
-  "meet.transcript.saveAudience": "Desar no afegeix lectors. Fes servir «Comparteix el document de transcripció» per revisar els permisos i triar destinataris.",
+  "meet.transcript.saveAudience":
+    "Desar no afegeix lectors. Fes servir «Comparteix el document de transcripció» per revisar els permisos i triar destinataris.",
   "meet.transcript.saveToDrive": "Desa la transcripció a Drive",
   "meet.transcript.updateDrive": "Actualitza la transcripció a Drive",
   "meet.people.inviteExternal": "Convida una persona externa",
@@ -989,22 +1057,33 @@ export default {
   "meet.network.state.degraded": "Limitat",
   "meet.network.state.failed": "No disponible",
   "meet.network.code.media_ready": "El servei d’àudio i vídeo està a punt.",
-  "meet.network.code.media_not_configured": "No s’ha configurat cap servei multimèdia. Les trucades sonen i t’hi pots unir sense àudio ni vídeo.",
+  "meet.network.code.media_not_configured":
+    "No s’ha configurat cap servei multimèdia. Les trucades sonen i t’hi pots unir sense àudio ni vídeo.",
   "meet.network.code.media_unavailable": "La política de l’organització impedeix utilitzar el servei multimèdia.",
   "meet.network.code.direct_srflx": "S’ha travessat la NAT directament (STUN) des d’aquest navegador.",
-  "meet.network.code.direct_host": "La interfície de xarxa local és accessible. Les trucades directes funcionen en xarxes obertes.",
-  "meet.network.code.direct_none": "No s’han obtingut candidats ICE directes. Es recomana un servidor de retransmissió TURN en aquesta xarxa.",
+  "meet.network.code.direct_host":
+    "La interfície de xarxa local és accessible. Les trucades directes funcionen en xarxes obertes.",
+  "meet.network.code.direct_none":
+    "No s’han obtingut candidats ICE directes. Es recomana un servidor de retransmissió TURN en aquesta xarxa.",
   "meet.network.code.webrtc_unsupported": "WebRTC no està disponible en aquest navegador.",
-  "meet.network.code.relay_gathered_tls443": "S’ha obtingut un candidat TURN. La retransmissió TLS pel port 443 està a punt per a tallafocs corporatius estrictes.",
+  "meet.network.code.relay_gathered_tls443":
+    "S’ha obtingut un candidat TURN. La retransmissió TLS pel port 443 està a punt per a tallafocs corporatius estrictes.",
   "meet.network.code.relay_gathered": "S’ha obtingut un candidat de retransmissió TURN des d’aquest navegador.",
-  "meet.network.code.relay_tls443_configured": "S’ha configurat TURN sobre TLS al port 443 amb credencials per dispositiu per a servidors intermediaris que només admeten el 443.",
-  "meet.network.code.relay_tcp_configured": "S’ha configurat TURN sobre TCP o TLS. Afegeix una retransmissió turns: al port 443 per als servidors intermediaris limitats al 443.",
-  "meet.network.code.relay_udp_only": "TURN només està configurat sobre UDP. Les xarxes que bloquegen UDP necessiten TCP o TLS al port 443.",
-  "meet.network.code.relay_misconfigured": "Les adreces TURN no tenen secret compartit. Un administrador l’ha de configurar a Administració › Aplicacions › Trucades.",
-  "meet.network.code.relay_not_configured": "No hi ha cap retransmissió TURN configurada. Les trucades funcionen en xarxes obertes. Les que bloquegen UDP necessiten retransmissió TURN.",
-  "meet.network.candidates": "Candidats obtinguts en {durationMs} ms: locals {host}, NAT {srflx}, retransmissió {relay}.",
+  "meet.network.code.relay_tls443_configured":
+    "S’ha configurat TURN sobre TLS al port 443 amb credencials per dispositiu per a servidors intermediaris que només admeten el 443.",
+  "meet.network.code.relay_tcp_configured":
+    "S’ha configurat TURN sobre TCP o TLS. Afegeix una retransmissió turns: al port 443 per als servidors intermediaris limitats al 443.",
+  "meet.network.code.relay_udp_only":
+    "TURN només està configurat sobre UDP. Les xarxes que bloquegen UDP necessiten TCP o TLS al port 443.",
+  "meet.network.code.relay_misconfigured":
+    "Les adreces TURN no tenen secret compartit. Un administrador l’ha de configurar a Administració › Aplicacions › Trucades.",
+  "meet.network.code.relay_not_configured":
+    "No hi ha cap retransmissió TURN configurada. Les trucades funcionen en xarxes obertes. Les que bloquegen UDP necessiten retransmissió TURN.",
+  "meet.network.candidates":
+    "Candidats obtinguts en {durationMs} ms: locals {host}, NAT {srflx}, retransmissió {relay}.",
   "meet.network.relayOnlyLabel": "Utilitza només retransmissió (tallafoc estricte / port 443)",
-  "meet.network.relayOnlyDisabled": "Disponible quan un administrador configuri la retransmissió TURN a Administració › Aplicacions › Trucades.",
+  "meet.network.relayOnlyDisabled":
+    "Disponible quan un administrador configuri la retransmissió TURN a Administració › Aplicacions › Trucades.",
   "meet.green.elsewhere": "Ets en una trucada en una altra pestanya del navegador. Surt-ne per unir-t’hi aquí.",
   "meet.window.minimize": "Minimitza la trucada",
   "meet.window.expand": "Obre la vista completa de la trucada",
@@ -1022,7 +1101,8 @@ export default {
   "meet.float.choice.always": "Sempre",
   "meet.settings.title": "Configuració",
   "meet.settings.general": "General",
-  "meet.settings.floatingHint": "Mantén la trucada en una finestra flotant quan canviïs de pestanya o comparteixis una finestra o pantalla. Disponible a Chrome per a ordinadors.",
+  "meet.settings.floatingHint":
+    "Mantén la trucada en una finestra flotant quan canviïs de pestanya o comparteixis una finestra o pantalla. Disponible a Chrome per a ordinadors.",
   "meet.float.back": "Torna a la pestanya",
   "meet.float.presenting": "{name} està presentant",
   "meet.float.unsupported": "La imatge sobre imatge està disponible a Chrome per a ordinadors.",

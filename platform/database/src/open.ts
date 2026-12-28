@@ -1,212 +1,218 @@
-import type { ProjectMaterials } from "@open-workspace/projects-server/material-repository";
-import { postgresProjectMaterials, sqliteProjectMaterials } from "./projects.ts";
-import type { RtcRepository } from "@open-workspace/rtc-server/repository";
-import { postgresRtc } from "./postgres/rtc.ts";
-import { sqliteRtc } from "./sqlite/rtc.ts";
-import type { KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
-import { postgresKnowledge } from "./postgres/knowledge.ts";
-import { sqliteKnowledge } from "./sqlite/knowledge.ts";
-import { sqliteMeet } from "./sqlite/meet.ts";
-import { postgresMeet } from "./postgres/meet.ts";
-import type { MeetRepository } from "@open-workspace/meet-server/repository";
-import type { AccessRepository } from "@open-workspace/authorization-server/repository";
-import type { DecisionRightsRepository } from "@open-workspace/authorization-server/decision-rights-repository";
-import { postgresDecisionRights, sqliteDecisionRights } from "./authorization-decision-rights.ts";
-import type { ProjectInitiationPolicyRepository } from "@open-workspace/authorization-server/goal-policy-repository";
-import { postgresProjectInitiationPolicy, sqliteProjectInitiationPolicy } from "./authorization-goal-policy.ts";
 import type { ApprovalsRepository } from "@open-workspace/approvals-server/repository";
-import type { ProjectRecordsRepository } from "@open-workspace/projects-server/repository";
-import type { DecisionEvidenceRepository } from "@open-workspace/projects-server/evidence-repository";
-import type { DecisionStancesRepository } from "@open-workspace/projects-server/stance-repository";
-import { postgresDecisionStances, sqliteDecisionStances } from "./project-stances.ts";
-import type { DecisionBriefsRepository } from "@open-workspace/projects-server/brief-repository";
-import { postgresDecisionBriefs, sqliteDecisionBriefs } from "./project-briefs.ts";
-import type { ProjectGovernanceRepository } from "@open-workspace/projects-server/governance-repository";
-import { postgresProjectGovernance, sqliteProjectGovernance } from "./project-governance.ts";
-import type { DecisionTimeRepository } from "@open-workspace/projects-server/time-service";
-import { postgresDecisionTime, sqliteDecisionTime } from "./project-time.ts";
-import type { ProjectPoliciesRepository } from "@open-workspace/projects-server/policy-repository";
-import { postgresProjectPolicies, sqliteProjectPolicies } from "./project-policies.ts";
-import type { ProjectsRepository } from "@open-workspace/projects-server/project-repository";
-import { postgresProjects, sqliteProjects } from "./project-store.ts";
-import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
-import { postgresCrossSystemOutcomes, sqliteCrossSystemOutcomes } from "./cross-system-outcomes.ts";
-import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
-import { postgresCrossSystemTraces, sqliteCrossSystemTraces } from "./cross-system-traces.ts";
-import type { OutsideHealthTelemetryRepository } from "@open-workspace/server-core/outside-health-telemetry";
-import { postgresOutsideHealthTelemetry, sqliteOutsideHealthTelemetry } from "./outside-health-telemetry.ts";
-import type { ProcessStandardsRepository } from "@open-workspace/server-core/process-standards";
-import { postgresProcessStandards, sqliteProcessStandards } from "./process-standards.ts";
-import type { EvidenceExtractionRepository } from "@open-workspace/server-core/evidence-extraction";
-import { postgresEvidenceExtraction, sqliteEvidenceExtraction } from "./evidence-extraction.ts";
-import type { FeatureSuitesRepository } from "@open-workspace/server-core/feature-suites";
-import { postgresFeatureSuites, sqliteFeatureSuites } from "./feature-suites.ts";
-import type { ProductFeedbackRepository } from "@open-workspace/server-core/product-feedback";
-import { postgresProductFeedback, sqliteProductFeedback } from "./product-feedback.ts";
+import type { DecisionRightsRepository } from "@open-workspace/authorization-server/decision-rights-repository";
+import type { ProjectInitiationPolicyRepository } from "@open-workspace/authorization-server/goal-policy-repository";
+import type { AccessRepository } from "@open-workspace/authorization-server/repository";
 import type { AutomationRepository } from "@open-workspace/automation-server/repository";
-import type { CalendarRepository } from "@open-workspace/calendar-server/repository";
 import type { CalendarCoexistenceRepository } from "@open-workspace/calendar-server/coexistence-repository";
-import type { ContactsRepository } from "@open-workspace/contacts-server/repository";
-import { postgresContacts } from "./postgres/contacts.ts";
-import { sqliteContacts } from "./sqlite/contacts.ts";
-import type { TodoRepository } from "@open-workspace/todos-server/repository";
-import type { MailRepository } from "@open-workspace/mail-server/repository";
-import type { RegionRepository } from "@open-workspace/region-server/repository";
+import type { CalendarRepository } from "@open-workspace/calendar-server/repository";
 import type { ChatRepository } from "@open-workspace/chat-server/repository";
-import type { CopilotRepository } from "@open-workspace/copilot-server/repository";
+import type { ContactsRepository } from "@open-workspace/contacts-server/repository";
 import type { AiFeedbackRepository } from "@open-workspace/copilot-server/feedback-repository";
+import type { CopilotRepository } from "@open-workspace/copilot-server/repository";
 import type { FilesRepository } from "@open-workspace/drive-server/repository";
 import type { FormsRepository } from "@open-workspace/forms-server/repository";
-import type { AccountsRepository } from "@open-workspace/identity-server/repository";
 import type { AppsRepository } from "@open-workspace/identity-server/apps-repository";
 import type { PlatformGrantRepository } from "@open-workspace/identity-server/chat-platform-grants-repository";
-import type { PlatformScheduleRepository } from "@open-workspace/identity-server/chat-platform-schedules-repository";
 import type { ChatPlatformRepository } from "@open-workspace/identity-server/chat-platform-repository";
+import type { PlatformScheduleRepository } from "@open-workspace/identity-server/chat-platform-schedules-repository";
 import type { ChatTargetRepository } from "@open-workspace/identity-server/chat-targets-repository";
+import type { AccountsRepository } from "@open-workspace/identity-server/repository";
+import type { KnowledgeRepository } from "@open-workspace/knowledge-server/repository";
+import type { MailRepository } from "@open-workspace/mail-server/repository";
+import type { MeetRepository } from "@open-workspace/meet-server/repository";
+import type { MeetingSummaryRepository } from "@open-workspace/minutes-server/repository";
+import type { AiDisclosureRepository } from "@open-workspace/models-server/disclosure-repository";
+import type { LearningRepository } from "@open-workspace/models-server/learning-repository";
+import type { ProcessOpsRepository } from "@open-workspace/models-server/process-ops-repository";
+import type { ModelsRepository } from "@open-workspace/models-server/repository";
+import type { NotificationsRepository } from "@open-workspace/notifications-server/repository";
+import type { OfficeRepository } from "@open-workspace/office-server/repository";
+import type { CollaborationStorage } from "@open-workspace/office-server/storage";
+import type { OrganizationRepository } from "@open-workspace/organization-server/repository";
+import type { DecisionBriefsRepository } from "@open-workspace/projects-server/brief-repository";
+import type { DecisionEvidenceRepository } from "@open-workspace/projects-server/evidence-repository";
+import type { ProjectGovernanceRepository } from "@open-workspace/projects-server/governance-repository";
+import type { ProjectMaterials } from "@open-workspace/projects-server/material-repository";
+import type { ProjectPoliciesRepository } from "@open-workspace/projects-server/policy-repository";
+import type { ProjectsRepository } from "@open-workspace/projects-server/project-repository";
+import type { ProjectRecordsRepository } from "@open-workspace/projects-server/repository";
+import type { DecisionStancesRepository } from "@open-workspace/projects-server/stance-repository";
+import type { DecisionTimeRepository } from "@open-workspace/projects-server/time-service";
+import type { RecordingRepository } from "@open-workspace/recording-server/repository";
+import type { RegionRepository } from "@open-workspace/region-server/repository";
+import type { RtcRepository } from "@open-workspace/rtc-server/repository";
+import type { AiopsRepository } from "@open-workspace/server-core/aiops";
+import type { AuditRepository } from "@open-workspace/server-core/audit";
+import type { ClusterRepository } from "@open-workspace/server-core/cluster/repository";
+import type { ConfigRepository } from "@open-workspace/server-core/config/repository";
+import type { DataExportRepository } from "@open-workspace/server-core/data-export";
+import type { EmbedRepository } from "@open-workspace/server-core/embedding";
+import type { OutboxRepository } from "@open-workspace/server-core/events/repository";
+import type { EvidenceExtractionRepository } from "@open-workspace/server-core/evidence-extraction";
+import type { ExportImportRepository } from "@open-workspace/server-core/export-import/repository";
+import type { FeatureSuitesRepository } from "@open-workspace/server-core/feature-suites";
+import type { GlossaryRepository } from "@open-workspace/server-core/glossaries";
+import type { IdempotencyRepository } from "@open-workspace/server-core/idempotency";
+import type { LanguagePackRepository } from "@open-workspace/server-core/language-packs";
+import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
+import type { OutsideHealthTelemetryRepository } from "@open-workspace/server-core/outside-health-telemetry";
+import type { PendingChangesRepository } from "@open-workspace/server-core/pending-changes";
+import type { ProcessStandardsRepository } from "@open-workspace/server-core/process-standards";
+import type { ProductFeedbackRepository } from "@open-workspace/server-core/product-feedback";
+import type { RequestRepository } from "@open-workspace/server-core/requests/repository";
+import type { RetentionRepository } from "@open-workspace/server-core/retention/repository";
+import type { SecurityAlertRepository } from "@open-workspace/server-core/security-alerts";
+import type { SetupRepository } from "@open-workspace/server-core/setup";
+import type { StorageQuotaRepository } from "@open-workspace/server-core/storage-quota/repository";
+import type { SubscriptionRepository } from "@open-workspace/server-core/subscriptions/repository";
+import type { TaskRepository } from "@open-workspace/server-core/tasks/repository";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
+import type { SitesRepository } from "@open-workspace/sites-server/repository";
+import type { TodoRepository } from "@open-workspace/todos-server/repository";
+import type { TranscriptRepository } from "@open-workspace/transcription-server/repository";
+import type { TranslationRepository } from "@open-workspace/translation-server/repository";
+import { postgresDecisionRights, sqliteDecisionRights } from "./authorization-decision-rights.ts";
+import { postgresProjectInitiationPolicy, sqliteProjectInitiationPolicy } from "./authorization-goal-policy.ts";
+import { postgresCrossSystemOutcomes, sqliteCrossSystemOutcomes } from "./cross-system-outcomes.ts";
+import { postgresCrossSystemTraces, sqliteCrossSystemTraces } from "./cross-system-traces.ts";
+import { postgresEvidenceExtraction, sqliteEvidenceExtraction } from "./evidence-extraction.ts";
+import { postgresFeatureSuites, sqliteFeatureSuites } from "./feature-suites.ts";
+import type { CollaborationObjects } from "./objects.ts";
+import { postgresOutsideHealthTelemetry, sqliteOutsideHealthTelemetry } from "./outside-health-telemetry.ts";
+import { postgresAccess } from "./postgres/access.ts";
+import { postgresAccounts } from "./postgres/accounts.ts";
+import { postgresAiDisclosure } from "./postgres/ai-disclosure.ts";
+import { postgresAiFeedback } from "./postgres/ai-feedback.ts";
+import { postgresAiops } from "./postgres/aiops.ts";
+import { postgresApprovals } from "./postgres/approvals.ts";
+import { postgresApps } from "./postgres/apps.ts";
+import { postgresAutomation } from "./postgres/automation.ts";
+import { postgresBrowsers } from "./postgres/browsers.ts";
+import { postgresCalendarCoexistence } from "./postgres/calendar-coexistence.ts";
+import { postgresCalendar } from "./postgres/calendar.ts";
 import { postgresPlatformGrants } from "./postgres/chat-platform-grants.ts";
 import { postgresPlatformSchedules } from "./postgres/chat-platform-schedules.ts";
 import { postgresChatPlatforms } from "./postgres/chat-platforms.ts";
 import { postgresChatTargets } from "./postgres/chat-targets.ts";
+import { postgresChat } from "./postgres/chat.ts";
+import { postgresCluster } from "./postgres/cluster.ts";
+import { postgresCollaboration } from "./postgres/collaboration.ts";
+import { postgresConfig } from "./postgres/config.ts";
+import { postgresContacts } from "./postgres/contacts.ts";
+import { postgresCopilot } from "./postgres/copilot.ts";
+import { postgresDataExports } from "./postgres/data-export.ts";
+import { openPostgres } from "./postgres/database.ts";
+import { postgresDelegations } from "./postgres/delegations.ts";
+import { postgresEmbedding } from "./postgres/embedding.ts";
+import { postgresExportImports } from "./postgres/export-import.ts";
+import { postgresFiles } from "./postgres/files.ts";
+import { postgresForms } from "./postgres/forms.ts";
+import { postgresGlossaries } from "./postgres/glossaries.ts";
+import { postgresKnowledge } from "./postgres/knowledge.ts";
+import { postgresLanguagePacks } from "./postgres/language-packs.ts";
+import { postgresLearning } from "./postgres/learning.ts";
+import { postgresMail } from "./postgres/mail.ts";
+import { postgresMeet } from "./postgres/meet.ts";
+import { postgresMeetingSummaries } from "./postgres/minutes.ts";
+import { postgresModels } from "./postgres/models.ts";
+import { postgresNotifications } from "./postgres/notifications.ts";
+import { postgresOffice } from "./postgres/office.ts";
+import { postgresOperations } from "./postgres/operations.ts";
+import { postgresOrganization } from "./postgres/organization.ts";
+import { postgresPendingChanges } from "./postgres/pending-changes.ts";
+import { postgresProcessOps } from "./postgres/process-ops.ts";
+import { postgresProjectRecords } from "./postgres/project-records.ts";
+import { postgresRecordings } from "./postgres/recording.ts";
+import { postgresRegions } from "./postgres/region.ts";
+import { postgresRetention } from "./postgres/retention.ts";
+import { postgresRtc } from "./postgres/rtc.ts";
+import { postgresScim } from "./postgres/scim.ts";
+import { postgresSecurityAlerts } from "./postgres/security-alerts.ts";
+import { postgresSetup } from "./postgres/setup.ts";
+import { postgresSites } from "./postgres/sites.ts";
+import { postgresSso } from "./postgres/sso.ts";
+import { postgresStorageQuota } from "./postgres/storage-quota.ts";
+import { postgresSubscriptions } from "./postgres/subscriptions.ts";
+import { postgresTodos } from "./postgres/todos.ts";
+import { postgresTranscripts } from "./postgres/transcription.ts";
+import { postgresTranslations } from "./postgres/translation.ts";
+import {
+  postgresAudit,
+  postgresIdempotency,
+  postgresOutbox,
+  postgresRequests,
+  postgresTasks,
+} from "./postgres/work.ts";
+import { postgresProcessStandards, sqliteProcessStandards } from "./process-standards.ts";
+import { postgresProductFeedback, sqliteProductFeedback } from "./product-feedback.ts";
+import { postgresDecisionBriefs, sqliteDecisionBriefs } from "./project-briefs.ts";
+import { postgresDecisionEvidence, sqliteDecisionEvidence } from "./project-evidence.ts";
+import { postgresProjectGovernance, sqliteProjectGovernance } from "./project-governance.ts";
+import { postgresProjectPolicies, sqliteProjectPolicies } from "./project-policies.ts";
+import { postgresDecisionStances, sqliteDecisionStances } from "./project-stances.ts";
+import { postgresProjects, sqliteProjects } from "./project-store.ts";
+import { postgresDecisionTime, sqliteDecisionTime } from "./project-time.ts";
+import { postgresProjectMaterials, sqliteProjectMaterials } from "./projects.ts";
+import { workspaceMigrations } from "./schema/index.ts";
+import type { OperationsStore } from "./schema/operations.ts";
+import { sqliteAccess } from "./sqlite/access.ts";
+import { sqliteAccounts } from "./sqlite/accounts.ts";
+import { sqliteAiDisclosure } from "./sqlite/ai-disclosure.ts";
+import { sqliteAiFeedback } from "./sqlite/ai-feedback.ts";
+import { sqliteAiops } from "./sqlite/aiops.ts";
+import { sqliteApprovals } from "./sqlite/approvals.ts";
+import { sqliteApps } from "./sqlite/apps.ts";
+import { sqliteAutomation } from "./sqlite/automation.ts";
+import { sqliteBrowsers } from "./sqlite/browsers.ts";
+import { sqliteCalendarCoexistence } from "./sqlite/calendar-coexistence.ts";
+import { sqliteCalendar } from "./sqlite/calendar.ts";
 import { sqlitePlatformGrants } from "./sqlite/chat-platform-grants.ts";
 import { sqlitePlatformSchedules } from "./sqlite/chat-platform-schedules.ts";
 import { sqliteChatPlatforms } from "./sqlite/chat-platforms.ts";
 import { sqliteChatTargets } from "./sqlite/chat-targets.ts";
-import type { OrganizationRepository } from "@open-workspace/organization-server/repository";
-import type { CollaborationStorage } from "@open-workspace/office-server/storage";
-import type { ModelsRepository } from "@open-workspace/models-server/repository";
-import type { LearningRepository } from "@open-workspace/models-server/learning-repository";
-import type { ProcessOpsRepository } from "@open-workspace/models-server/process-ops-repository";
-import type { AiDisclosureRepository } from "@open-workspace/models-server/disclosure-repository";
-import type { SitesRepository } from "@open-workspace/sites-server/repository";
-import type { TranslationRepository } from "@open-workspace/translation-server/repository";
-import type { MeetingSummaryRepository } from "@open-workspace/minutes-server/repository";
-import { sqliteMeetingSummaries } from "./sqlite/minutes.ts";
-import { postgresMeetingSummaries } from "./postgres/minutes.ts";
-import type { TranscriptRepository } from "@open-workspace/transcription-server/repository";
-import { sqliteTranscripts } from "./sqlite/transcription.ts";
-import { postgresTranscripts } from "./postgres/transcription.ts";
-import type { RecordingRepository } from "@open-workspace/recording-server/repository";
-import type { OfficeRepository } from "@open-workspace/office-server/repository";
-import type { GlossaryRepository } from "@open-workspace/server-core/glossaries";
-import type { SetupRepository } from "@open-workspace/server-core/setup";
-import type { DataExportRepository } from "@open-workspace/server-core/data-export";
-import type { ExportImportRepository } from "@open-workspace/server-core/export-import/repository";
-import type { SecurityAlertRepository } from "@open-workspace/server-core/security-alerts";
-import type { AiopsRepository } from "@open-workspace/server-core/aiops";
-import type { RetentionRepository } from "@open-workspace/server-core/retention/repository";
-import type { PendingChangesRepository } from "@open-workspace/server-core/pending-changes";
-import type { StorageQuotaRepository } from "@open-workspace/server-core/storage-quota/repository";
-import type { LanguagePackRepository } from "@open-workspace/server-core/language-packs";
-import type { EmbedRepository } from "@open-workspace/server-core/embedding";
-import type { NotificationsRepository } from "@open-workspace/notifications-server/repository";
-import type { AuditRepository } from "@open-workspace/server-core/audit";
-import type { ConfigRepository } from "@open-workspace/server-core/config/repository";
-import type { OutboxRepository } from "@open-workspace/server-core/events/repository";
-import type { SubscriptionRepository } from "@open-workspace/server-core/subscriptions/repository";
-import type { ClusterRepository } from "@open-workspace/server-core/cluster/repository";
-import type { IdempotencyRepository } from "@open-workspace/server-core/idempotency";
-import type { RequestRepository } from "@open-workspace/server-core/requests/repository";
-import type { TaskRepository } from "@open-workspace/server-core/tasks/repository";
-import { postgresAccounts } from "./postgres/accounts.ts";
-import { postgresBrowsers } from "./postgres/browsers.ts";
-import { postgresScim } from "./postgres/scim.ts";
-import { postgresSso } from "./postgres/sso.ts";
-import { postgresApps } from "./postgres/apps.ts";
-import { postgresDelegations } from "./postgres/delegations.ts";
-import { postgresAccess } from "./postgres/access.ts";
-import { postgresApprovals } from "./postgres/approvals.ts";
-import { postgresProjectRecords } from "./postgres/project-records.ts";
-import { postgresDecisionEvidence, sqliteDecisionEvidence } from "./project-evidence.ts";
-import { postgresAutomation } from "./postgres/automation.ts";
-import { postgresChat } from "./postgres/chat.ts";
-import { postgresCollaboration } from "./postgres/collaboration.ts";
-import { postgresConfig } from "./postgres/config.ts";
-import { postgresCopilot } from "./postgres/copilot.ts";
-import { postgresAiFeedback } from "./postgres/ai-feedback.ts";
-import { openPostgres } from "./postgres/database.ts";
-import { postgresCalendar } from "./postgres/calendar.ts";
-import { postgresCalendarCoexistence } from "./postgres/calendar-coexistence.ts";
-import { postgresTodos } from "./postgres/todos.ts";
-import { postgresMail } from "./postgres/mail.ts";
-import { postgresRegions } from "./postgres/region.ts";
-import { postgresGlossaries } from "./postgres/glossaries.ts";
-import { postgresSetup } from "./postgres/setup.ts";
-import { postgresDataExports } from "./postgres/data-export.ts";
-import { postgresExportImports } from "./postgres/export-import.ts";
-import { postgresSecurityAlerts } from "./postgres/security-alerts.ts";
-import { postgresAiops } from "./postgres/aiops.ts";
-import { postgresRetention } from "./postgres/retention.ts";
-import { postgresPendingChanges } from "./postgres/pending-changes.ts";
-import { postgresStorageQuota } from "./postgres/storage-quota.ts";
-import { postgresLanguagePacks } from "./postgres/language-packs.ts";
-import { postgresEmbedding } from "./postgres/embedding.ts";
-import { postgresFiles } from "./postgres/files.ts";
-import { postgresForms } from "./postgres/forms.ts";
-import { postgresModels } from "./postgres/models.ts";
-import { postgresLearning } from "./postgres/learning.ts";
-import { postgresProcessOps } from "./postgres/process-ops.ts";
-import { postgresAiDisclosure } from "./postgres/ai-disclosure.ts";
-import { postgresNotifications } from "./postgres/notifications.ts";
-import { postgresOrganization } from "./postgres/organization.ts";
-import { postgresSites } from "./postgres/sites.ts";
-import { postgresOffice } from "./postgres/office.ts";
-import { postgresSubscriptions } from "./postgres/subscriptions.ts";
-import { postgresCluster } from "./postgres/cluster.ts";
-import { postgresTranslations } from "./postgres/translation.ts";
-import { postgresRecordings } from "./postgres/recording.ts";
-import { postgresAudit, postgresIdempotency, postgresOutbox, postgresRequests, postgresTasks } from "./postgres/work.ts";
-import type { CollaborationObjects } from "./objects.ts";
-import { workspaceMigrations } from "./schema/index.ts";
-import { sqliteAccounts } from "./sqlite/accounts.ts";
-import { sqliteBrowsers } from "./sqlite/browsers.ts";
-import { sqliteScim } from "./sqlite/scim.ts";
-import { sqliteSso } from "./sqlite/sso.ts";
-import { sqliteApps } from "./sqlite/apps.ts";
-import { sqliteDelegations } from "./sqlite/delegations.ts";
-import { sqliteAccess } from "./sqlite/access.ts";
-import { sqliteApprovals } from "./sqlite/approvals.ts";
-import { sqliteProjectRecords } from "./sqlite/project-records.ts";
-import { sqliteAutomation } from "./sqlite/automation.ts";
 import { sqliteChat } from "./sqlite/chat.ts";
+import { sqliteCluster } from "./sqlite/cluster.ts";
 import { sqliteCollaboration } from "./sqlite/collaboration.ts";
 import { sqliteConfig } from "./sqlite/config.ts";
+import { sqliteContacts } from "./sqlite/contacts.ts";
 import { sqliteCopilot } from "./sqlite/copilot.ts";
-import { sqliteAiFeedback } from "./sqlite/ai-feedback.ts";
-import { openDatabase } from "./sqlite/database.ts";
-import { sqliteCalendar } from "./sqlite/calendar.ts";
-import { sqliteCalendarCoexistence } from "./sqlite/calendar-coexistence.ts";
-import { sqliteTodos } from "./sqlite/todos.ts";
-import { sqliteMail } from "./sqlite/mail.ts";
-import { sqliteRegions } from "./sqlite/region.ts";
-import { sqliteGlossaries } from "./sqlite/glossaries.ts";
-import { sqliteSetup } from "./sqlite/setup.ts";
 import { sqliteDataExports } from "./sqlite/data-export.ts";
-import { sqliteExportImports } from "./sqlite/export-import.ts";
-import { sqliteSecurityAlerts } from "./sqlite/security-alerts.ts";
-import { sqliteAiops } from "./sqlite/aiops.ts";
-import { sqliteRetention } from "./sqlite/retention.ts";
-import { sqlitePendingChanges } from "./sqlite/pending-changes.ts";
-import { sqliteStorageQuota } from "./sqlite/storage-quota.ts";
-import { sqliteLanguagePacks } from "./sqlite/language-packs.ts";
+import { openDatabase } from "./sqlite/database.ts";
+import { sqliteDelegations } from "./sqlite/delegations.ts";
 import { sqliteEmbedding } from "./sqlite/embedding.ts";
+import { sqliteExportImports } from "./sqlite/export-import.ts";
 import { sqliteFiles } from "./sqlite/files.ts";
 import { sqliteForms } from "./sqlite/forms.ts";
-import { sqliteModels } from "./sqlite/models.ts";
+import { sqliteGlossaries } from "./sqlite/glossaries.ts";
+import { sqliteKnowledge } from "./sqlite/knowledge.ts";
+import { sqliteLanguagePacks } from "./sqlite/language-packs.ts";
 import { sqliteLearning } from "./sqlite/learning.ts";
-import { sqliteProcessOps } from "./sqlite/process-ops.ts";
-import { sqliteAiDisclosure } from "./sqlite/ai-disclosure.ts";
+import { sqliteMail } from "./sqlite/mail.ts";
+import { sqliteMeet } from "./sqlite/meet.ts";
+import { sqliteMeetingSummaries } from "./sqlite/minutes.ts";
+import { sqliteModels } from "./sqlite/models.ts";
 import { sqliteNotifications } from "./sqlite/notifications.ts";
-import { sqliteOrganization } from "./sqlite/organization.ts";
-import { sqliteSites } from "./sqlite/sites.ts";
 import { sqliteOffice } from "./sqlite/office.ts";
-import { sqliteSubscriptions } from "./sqlite/subscriptions.ts";
-import { sqliteCluster } from "./sqlite/cluster.ts";
-import { sqliteTranslations } from "./sqlite/translation.ts";
-import { sqliteRecordings } from "./sqlite/recording.ts";
-import { sqliteAudit, sqliteIdempotency, sqliteOutbox, sqliteRequests, sqliteTasks } from "./sqlite/work.ts";
 import { sqliteOperations } from "./sqlite/operations.ts";
-import { postgresOperations } from "./postgres/operations.ts";
-import type { OperationsStore } from "./schema/operations.ts";
+import { sqliteOrganization } from "./sqlite/organization.ts";
+import { sqlitePendingChanges } from "./sqlite/pending-changes.ts";
+import { sqliteProcessOps } from "./sqlite/process-ops.ts";
+import { sqliteProjectRecords } from "./sqlite/project-records.ts";
+import { sqliteRecordings } from "./sqlite/recording.ts";
+import { sqliteRegions } from "./sqlite/region.ts";
+import { sqliteRetention } from "./sqlite/retention.ts";
+import { sqliteRtc } from "./sqlite/rtc.ts";
+import { sqliteScim } from "./sqlite/scim.ts";
+import { sqliteSecurityAlerts } from "./sqlite/security-alerts.ts";
+import { sqliteSetup } from "./sqlite/setup.ts";
+import { sqliteSites } from "./sqlite/sites.ts";
+import { sqliteSso } from "./sqlite/sso.ts";
+import { sqliteStorageQuota } from "./sqlite/storage-quota.ts";
+import { sqliteSubscriptions } from "./sqlite/subscriptions.ts";
+import { sqliteTodos } from "./sqlite/todos.ts";
+import { sqliteTranscripts } from "./sqlite/transcription.ts";
+import { sqliteTranslations } from "./sqlite/translation.ts";
+import { sqliteAudit, sqliteIdempotency, sqliteOutbox, sqliteRequests, sqliteTasks } from "./sqlite/work.ts";
 
 /*
  * The database a deployment chose (decision 0004), with the answer to every module's repository interface and the
@@ -336,7 +342,11 @@ export interface WorkspaceDatabase {
    * outside subscriptions the outbox is delivered to (X1).
    */
   work: {
-    tasks: TaskRepository; outbox: OutboxRepository; audit: AuditRepository; idempotency: IdempotencyRepository; subscriptions: SubscriptionRepository;
+    tasks: TaskRepository;
+    outbox: OutboxRepository;
+    audit: AuditRepository;
+    idempotency: IdempotencyRepository;
+    subscriptions: SubscriptionRepository;
     /** Requests for grants, confirmations, access and exceptions, and their decisions (AP3). */
     requests: RequestRepository;
   };
@@ -361,7 +371,12 @@ export interface WorkspaceDatabase {
 const PING_TIMEOUT = 3_000;
 function within<T>(work: Promise<T>, milliseconds: number): Promise<T> {
   let timer: NodeJS.Timeout | undefined;
-  const late = new Promise<never>((_resolve, reject) => { timer = setTimeout(() => reject(new Error(`The database did not answer within ${milliseconds / 1000} s.`)), milliseconds); });
+  const late = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(
+      () => reject(new Error(`The database did not answer within ${milliseconds / 1000} s.`)),
+      milliseconds,
+    );
+  });
   return Promise.race([work, late]).finally(() => clearTimeout(timer));
 }
 
@@ -371,24 +386,110 @@ function within<T>(work: Promise<T>, milliseconds: number): Promise<T> {
  * that may be late, `pool` the connections this process keeps at most, `failoverWait` how long, in milliseconds, a
  * call waits for the primary while it fails over, and `self` this machine's id in the cluster's roster.
  */
-export async function openWorkspaceDatabase(kind: DatabaseKind, options: {
-  directory: string; url?: string; replicaUrl?: string; pool?: number; liveDelivery?: boolean; failoverWait?: number; self?: string;
-}): Promise<WorkspaceDatabase> {
+export async function openWorkspaceDatabase(
+  kind: DatabaseKind,
+  options: {
+    directory: string;
+    url?: string;
+    replicaUrl?: string;
+    pool?: number;
+    liveDelivery?: boolean;
+    failoverWait?: number;
+    self?: string;
+  },
+): Promise<WorkspaceDatabase> {
   if (kind === "postgres") {
     if (!options.url) throw new Error("PostgreSQL needs the address of its database.");
     const database = await openPostgres(options.url, workspaceMigrations, {
-      ...(options.pool ? { max: options.pool } : {}), ...(options.liveDelivery ? { liveDelivery: true } : {}), ...(options.replicaUrl ? { replica: options.replicaUrl } : {}),
-      ...(options.failoverWait !== undefined ? { failoverWait: options.failoverWait } : {}), ...(options.self ? { self: options.self } : {}),
+      ...(options.pool ? { max: options.pool } : {}),
+      ...(options.liveDelivery ? { liveDelivery: true } : {}),
+      ...(options.replicaUrl ? { replica: options.replicaUrl } : {}),
+      ...(options.failoverWait !== undefined ? { failoverWait: options.failoverWait } : {}),
+      ...(options.self ? { self: options.self } : {}),
     });
     let collaboration: ReturnType<typeof postgresCollaboration> | undefined;
     return {
-      kind, platformGrants: postgresPlatformGrants(database), platformSchedules: postgresPlatformSchedules(database), chatPlatforms: postgresChatPlatforms(database), chatTargets: postgresChatTargets(database), embedding: postgresEmbedding(database), meet: postgresMeet(database), knowledge: postgresKnowledge(database), glossaries: postgresGlossaries(database), setup: postgresSetup(database), dataExports: postgresDataExports(database), exportImports: postgresExportImports(database), securityAlerts: postgresSecurityAlerts(database), aiops: postgresAiops(database), retention: postgresRetention(database), pendingChanges: postgresPendingChanges(database), storageQuota: postgresStorageQuota(database), languagePacks: postgresLanguagePacks(database), calendar: postgresCalendar(database), calendarCoexistence: postgresCalendarCoexistence(database), contacts: postgresContacts(database), todos: postgresTodos(database), mail: postgresMail(database), region: postgresRegions(database), files: postgresFiles(database), accounts: Object.assign(postgresAccounts(database), { browsers: postgresBrowsers(database), sso: postgresSso(database), scim: postgresScim(database) }), apps: Object.assign(postgresApps(database), { delegations: postgresDelegations(database) }), organization: postgresOrganization(database), approvals: postgresApprovals(database), projectRecords: postgresProjectRecords(database), decisionEvidence: postgresDecisionEvidence(database), decisionStances: postgresDecisionStances(database), decisionBriefs: postgresDecisionBriefs(database), projectsGovernance: postgresProjectGovernance(database), decisionTime: postgresDecisionTime(database), projectPolicies: postgresProjectPolicies(database), projects: postgresProjects(database), projectMaterials: postgresProjectMaterials(database), evidenceExtraction: postgresEvidenceExtraction(database), featureSuites: postgresFeatureSuites(database), productFeedback: postgresProductFeedback(database), crossSystemOutcomes: postgresCrossSystemOutcomes(database), crossSystemTraces: postgresCrossSystemTraces(database), outsideHealthTelemetry: postgresOutsideHealthTelemetry(database), processStandards: postgresProcessStandards(database), automation: postgresAutomation(database), access: postgresAccess(database), decisionRights: postgresDecisionRights(database), projectInitiationPolicy: postgresProjectInitiationPolicy(database), models: postgresModels(database), learning: postgresLearning(database), processOps: postgresProcessOps(database), aiDisclosure: postgresAiDisclosure(database), chat: postgresChat(database), sites: postgresSites(database), forms: postgresForms(database), translations: postgresTranslations(database), transcripts: postgresTranscripts(database), minutes: postgresMeetingSummaries(database), recordings: postgresRecordings(database), office: postgresOffice(database), copilot: postgresCopilot(database), aiFeedback: postgresAiFeedback(database), notifications: postgresNotifications(database), rtc: postgresRtc(database), config: postgresConfig(database), cluster: postgresCluster(database),
+      kind,
+      platformGrants: postgresPlatformGrants(database),
+      platformSchedules: postgresPlatformSchedules(database),
+      chatPlatforms: postgresChatPlatforms(database),
+      chatTargets: postgresChatTargets(database),
+      embedding: postgresEmbedding(database),
+      meet: postgresMeet(database),
+      knowledge: postgresKnowledge(database),
+      glossaries: postgresGlossaries(database),
+      setup: postgresSetup(database),
+      dataExports: postgresDataExports(database),
+      exportImports: postgresExportImports(database),
+      securityAlerts: postgresSecurityAlerts(database),
+      aiops: postgresAiops(database),
+      retention: postgresRetention(database),
+      pendingChanges: postgresPendingChanges(database),
+      storageQuota: postgresStorageQuota(database),
+      languagePacks: postgresLanguagePacks(database),
+      calendar: postgresCalendar(database),
+      calendarCoexistence: postgresCalendarCoexistence(database),
+      contacts: postgresContacts(database),
+      todos: postgresTodos(database),
+      mail: postgresMail(database),
+      region: postgresRegions(database),
+      files: postgresFiles(database),
+      accounts: Object.assign(postgresAccounts(database), {
+        browsers: postgresBrowsers(database),
+        sso: postgresSso(database),
+        scim: postgresScim(database),
+      }),
+      apps: Object.assign(postgresApps(database), { delegations: postgresDelegations(database) }),
+      organization: postgresOrganization(database),
+      approvals: postgresApprovals(database),
+      projectRecords: postgresProjectRecords(database),
+      decisionEvidence: postgresDecisionEvidence(database),
+      decisionStances: postgresDecisionStances(database),
+      decisionBriefs: postgresDecisionBriefs(database),
+      projectsGovernance: postgresProjectGovernance(database),
+      decisionTime: postgresDecisionTime(database),
+      projectPolicies: postgresProjectPolicies(database),
+      projects: postgresProjects(database),
+      projectMaterials: postgresProjectMaterials(database),
+      evidenceExtraction: postgresEvidenceExtraction(database),
+      featureSuites: postgresFeatureSuites(database),
+      productFeedback: postgresProductFeedback(database),
+      crossSystemOutcomes: postgresCrossSystemOutcomes(database),
+      crossSystemTraces: postgresCrossSystemTraces(database),
+      outsideHealthTelemetry: postgresOutsideHealthTelemetry(database),
+      processStandards: postgresProcessStandards(database),
+      automation: postgresAutomation(database),
+      access: postgresAccess(database),
+      decisionRights: postgresDecisionRights(database),
+      projectInitiationPolicy: postgresProjectInitiationPolicy(database),
+      models: postgresModels(database),
+      learning: postgresLearning(database),
+      processOps: postgresProcessOps(database),
+      aiDisclosure: postgresAiDisclosure(database),
+      chat: postgresChat(database),
+      sites: postgresSites(database),
+      forms: postgresForms(database),
+      translations: postgresTranslations(database),
+      transcripts: postgresTranscripts(database),
+      minutes: postgresMeetingSummaries(database),
+      recordings: postgresRecordings(database),
+      office: postgresOffice(database),
+      copilot: postgresCopilot(database),
+      aiFeedback: postgresAiFeedback(database),
+      notifications: postgresNotifications(database),
+      rtc: postgresRtc(database),
+      config: postgresConfig(database),
+      cluster: postgresCluster(database),
       work: {
-        tasks: postgresTasks(database), outbox: postgresOutbox(database), audit: postgresAudit(database), idempotency: postgresIdempotency(database),
-        subscriptions: postgresSubscriptions(database), requests: postgresRequests(database),
+        tasks: postgresTasks(database),
+        outbox: postgresOutbox(database),
+        audit: postgresAudit(database),
+        idempotency: postgresIdempotency(database),
+        subscriptions: postgresSubscriptions(database),
+        requests: postgresRequests(database),
       },
       operations: postgresOperations(database),
-      collaboration: (objects) => collaboration ??= postgresCollaboration(database, objects),
+      collaboration: (objects) => (collaboration ??= postgresCollaboration(database, objects)),
       async ping() {
         await within(database.pool.query("SELECT 1"), PING_TIMEOUT);
       },
@@ -407,13 +508,87 @@ export async function openWorkspaceDatabase(kind: DatabaseKind, options: {
   const database = openDatabase(options.directory, workspaceMigrations);
   let collaboration: ReturnType<typeof sqliteCollaboration> | undefined;
   return {
-    kind, platformGrants: sqlitePlatformGrants(database), platformSchedules: sqlitePlatformSchedules(database), chatPlatforms: sqliteChatPlatforms(database), chatTargets: sqliteChatTargets(database), embedding: sqliteEmbedding(database), meet: sqliteMeet(database), knowledge: sqliteKnowledge(database), glossaries: sqliteGlossaries(database), setup: sqliteSetup(database), dataExports: sqliteDataExports(database), exportImports: sqliteExportImports(database), securityAlerts: sqliteSecurityAlerts(database), aiops: sqliteAiops(database), retention: sqliteRetention(database), pendingChanges: sqlitePendingChanges(database), storageQuota: sqliteStorageQuota(database), languagePacks: sqliteLanguagePacks(database), calendar: sqliteCalendar(database), calendarCoexistence: sqliteCalendarCoexistence(database), contacts: sqliteContacts(database), todos: sqliteTodos(database), mail: sqliteMail(database), region: sqliteRegions(database), files: sqliteFiles(database), accounts: Object.assign(sqliteAccounts(database), { browsers: sqliteBrowsers(database), sso: sqliteSso(database), scim: sqliteScim(database) }), apps: Object.assign(sqliteApps(database), { delegations: sqliteDelegations(database) }), organization: sqliteOrganization(database), approvals: sqliteApprovals(database), projectRecords: sqliteProjectRecords(database), decisionEvidence: sqliteDecisionEvidence(database), decisionStances: sqliteDecisionStances(database), decisionBriefs: sqliteDecisionBriefs(database), projectsGovernance: sqliteProjectGovernance(database), decisionTime: sqliteDecisionTime(database), projectPolicies: sqliteProjectPolicies(database), projects: sqliteProjects(database), projectMaterials: sqliteProjectMaterials(database), evidenceExtraction: sqliteEvidenceExtraction(database), featureSuites: sqliteFeatureSuites(database), productFeedback: sqliteProductFeedback(database), crossSystemOutcomes: sqliteCrossSystemOutcomes(database), crossSystemTraces: sqliteCrossSystemTraces(database), outsideHealthTelemetry: sqliteOutsideHealthTelemetry(database), processStandards: sqliteProcessStandards(database), automation: sqliteAutomation(database), access: sqliteAccess(database), decisionRights: sqliteDecisionRights(database), projectInitiationPolicy: sqliteProjectInitiationPolicy(database), models: sqliteModels(database), learning: sqliteLearning(database), processOps: sqliteProcessOps(database), aiDisclosure: sqliteAiDisclosure(database), chat: sqliteChat(database), sites: sqliteSites(database), forms: sqliteForms(database), translations: sqliteTranslations(database), transcripts: sqliteTranscripts(database), minutes: sqliteMeetingSummaries(database), recordings: sqliteRecordings(database), office: sqliteOffice(database), copilot: sqliteCopilot(database), aiFeedback: sqliteAiFeedback(database), notifications: sqliteNotifications(database), rtc: sqliteRtc(database), config: sqliteConfig(database), cluster: sqliteCluster(database),
+    kind,
+    platformGrants: sqlitePlatformGrants(database),
+    platformSchedules: sqlitePlatformSchedules(database),
+    chatPlatforms: sqliteChatPlatforms(database),
+    chatTargets: sqliteChatTargets(database),
+    embedding: sqliteEmbedding(database),
+    meet: sqliteMeet(database),
+    knowledge: sqliteKnowledge(database),
+    glossaries: sqliteGlossaries(database),
+    setup: sqliteSetup(database),
+    dataExports: sqliteDataExports(database),
+    exportImports: sqliteExportImports(database),
+    securityAlerts: sqliteSecurityAlerts(database),
+    aiops: sqliteAiops(database),
+    retention: sqliteRetention(database),
+    pendingChanges: sqlitePendingChanges(database),
+    storageQuota: sqliteStorageQuota(database),
+    languagePacks: sqliteLanguagePacks(database),
+    calendar: sqliteCalendar(database),
+    calendarCoexistence: sqliteCalendarCoexistence(database),
+    contacts: sqliteContacts(database),
+    todos: sqliteTodos(database),
+    mail: sqliteMail(database),
+    region: sqliteRegions(database),
+    files: sqliteFiles(database),
+    accounts: Object.assign(sqliteAccounts(database), {
+      browsers: sqliteBrowsers(database),
+      sso: sqliteSso(database),
+      scim: sqliteScim(database),
+    }),
+    apps: Object.assign(sqliteApps(database), { delegations: sqliteDelegations(database) }),
+    organization: sqliteOrganization(database),
+    approvals: sqliteApprovals(database),
+    projectRecords: sqliteProjectRecords(database),
+    decisionEvidence: sqliteDecisionEvidence(database),
+    decisionStances: sqliteDecisionStances(database),
+    decisionBriefs: sqliteDecisionBriefs(database),
+    projectsGovernance: sqliteProjectGovernance(database),
+    decisionTime: sqliteDecisionTime(database),
+    projectPolicies: sqliteProjectPolicies(database),
+    projects: sqliteProjects(database),
+    projectMaterials: sqliteProjectMaterials(database),
+    evidenceExtraction: sqliteEvidenceExtraction(database),
+    featureSuites: sqliteFeatureSuites(database),
+    productFeedback: sqliteProductFeedback(database),
+    crossSystemOutcomes: sqliteCrossSystemOutcomes(database),
+    crossSystemTraces: sqliteCrossSystemTraces(database),
+    outsideHealthTelemetry: sqliteOutsideHealthTelemetry(database),
+    processStandards: sqliteProcessStandards(database),
+    automation: sqliteAutomation(database),
+    access: sqliteAccess(database),
+    decisionRights: sqliteDecisionRights(database),
+    projectInitiationPolicy: sqliteProjectInitiationPolicy(database),
+    models: sqliteModels(database),
+    learning: sqliteLearning(database),
+    processOps: sqliteProcessOps(database),
+    aiDisclosure: sqliteAiDisclosure(database),
+    chat: sqliteChat(database),
+    sites: sqliteSites(database),
+    forms: sqliteForms(database),
+    translations: sqliteTranslations(database),
+    transcripts: sqliteTranscripts(database),
+    minutes: sqliteMeetingSummaries(database),
+    recordings: sqliteRecordings(database),
+    office: sqliteOffice(database),
+    copilot: sqliteCopilot(database),
+    aiFeedback: sqliteAiFeedback(database),
+    notifications: sqliteNotifications(database),
+    rtc: sqliteRtc(database),
+    config: sqliteConfig(database),
+    cluster: sqliteCluster(database),
     work: {
-      tasks: sqliteTasks(database), outbox: sqliteOutbox(database), audit: sqliteAudit(database), idempotency: sqliteIdempotency(database),
-      subscriptions: sqliteSubscriptions(database), requests: sqliteRequests(database),
+      tasks: sqliteTasks(database),
+      outbox: sqliteOutbox(database),
+      audit: sqliteAudit(database),
+      idempotency: sqliteIdempotency(database),
+      subscriptions: sqliteSubscriptions(database),
+      requests: sqliteRequests(database),
     },
     operations: sqliteOperations(database),
-    collaboration: (objects) => collaboration ??= sqliteCollaboration(options.directory, objects),
+    collaboration: (objects) => (collaboration ??= sqliteCollaboration(options.directory, objects)),
     // The file is opened in this process and answers at once, or throws once it is closed.
     async ping() {
       database.prepare("SELECT 1").get();

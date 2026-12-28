@@ -12,7 +12,8 @@ export default {
   "localization.followDevice": "Použiť časové pásmo tohto zariadenia",
   "localization.suggestion": "Toto zariadenie navrhuje {values}.",
   "localization.useSuggestion": "Použiť návrhy zariadenia",
-  "localization.locked": "{by, select, department {Zablokované vaším oddelením.} group {Zablokované pravidlami skupiny.} other {Zablokované vašou organizáciou.}} {reason}",
+  "localization.locked":
+    "{by, select, department {Zablokované vaším oddelením.} group {Zablokované pravidlami skupiny.} other {Zablokované vašou organizáciou.}} {reason}",
   "localization.inherit": "Použiť predvolené nastavenie organizácie",
   "localization.source.default": "Prevzaté z produktu",
   "localization.source.language": "Podľa jazyka rozhrania",
@@ -30,10 +31,13 @@ export default {
   "localization.conflict": "Od otvorenia stránky sa nastavenia zmenili. Pred uložením ich znova načítajte.",
   "localization.reload": "Znova načítať nastavenia",
   "localization.packs.title": "Jazykové balíky",
-  "localization.packs.lead": "Členovia vidia texty rozhrania vašej organizácie prednostne pred textami vydania. Zmeňte pár textov, napríklad názvy produktov, alebo pridajte celý jazyk, ak sa balíky spravujú v nasadení.",
+  "localization.packs.lead":
+    "Členovia vidia texty rozhrania vašej organizácie prednostne pred textami vydania. Zmeňte pár textov, napríklad názvy produktov, alebo pridajte celý jazyk, ak sa balíky spravujú v nasadení.",
   "localization.packs.loading": "Načítavajú sa jazykové balíky.",
-  "localization.packs.mode.bundled": "Pri vstavaných balíkoch môže vaša organizácia upravovať preklady pre už skontrolované jazyky.",
-  "localization.packs.mode.managed": "Pri spravovaných balíkoch môže vaša organizácia zverejňovať preklady aj pre jazyky čakajúce na kontrolu.",
+  "localization.packs.mode.bundled":
+    "Pri vstavaných balíkoch môže vaša organizácia upravovať preklady pre už skontrolované jazyky.",
+  "localization.packs.mode.managed":
+    "Pri spravovaných balíkoch môže vaša organizácia zverejňovať preklady aj pre jazyky čakajúce na kontrolu.",
   "localization.packs.languages": "Jazyky rozhrania",
   "localization.packs.language": "Jazyk",
   "localization.packs.release": "Vo vydaní",
@@ -41,16 +45,19 @@ export default {
   "localization.packs.state.complete": "Úplný",
   "localization.packs.state.partial": "Čaká na kontrolu",
   "localization.packs.state.fallback": "Nepreložené",
-  "localization.packs.version": "Verzia {version} · {entries, plural, one {# text} few {# texty} many {# textu} other {# textov}}, skontrolované: {reviewed}",
+  "localization.packs.version":
+    "Verzia {version} · {entries, plural, one {# text} few {# texty} many {# textu} other {# textov}}, skontrolované: {reviewed}",
   "localization.packs.none": "Žiadny",
   "localization.packs.manage": "Spravovať",
   "localization.packs.open": "Spravovať balík pre jazyk {language}",
   "localization.packs.needsManaged": "Vyžaduje spravované jazykové balíky",
-  "localization.packs.languageLead": "Členom používajúcim tento jazyk sa prednostne zobrazia tu zverejnené texty. S každým prekladom sa ukladá anglický originál. Ak sa vo vydaní zmení, preklad sa skryje až do aktualizácie.",
+  "localization.packs.languageLead":
+    "Členom používajúcim tento jazyk sa prednostne zobrazia tu zverejnené texty. S každým prekladom sa ukladá anglický originál. Ak sa vo vydaní zmení, preklad sa skryje až do aktualizácie.",
   "localization.packs.coverage": "Pokrytie",
   "localization.packs.current": "Verzia {version}, zverejnená {when}",
   "localization.packs.notPublished": "Organizácia nezverejnila balík pre tento jazyk.",
-  "localization.packs.counts": "Preložené pre toto vydanie: {translated} z {total}, skontrolované: {reviewed}, zastarané: {stale}",
+  "localization.packs.counts":
+    "Preložené pre toto vydanie: {translated} z {total}, skontrolované: {reviewed}, zastarané: {stale}",
   "localization.packs.texts": "Texty",
   "localization.packs.messageId": "ID správy",
   "localization.packs.text": "Text",
@@ -98,8 +105,10 @@ export default {
   "localization.packs.restore": "Znova zverejniť",
   "localization.packs.restoreVersion": "Znova zverejniť verziu {version}",
   "localization.learning.title": "Oznámenie o údajoch na učenie AI",
-  "localization.learning.contentOn": "Pre vaše oddelenie je zapnuté zhromažďovanie obsahu v týchto aplikáciách: {apps}.",
-  "localization.learning.contentOff": "Vo vašom oddelení je zhromažďovanie obsahu vypnuté. Ak ho neodmietnete, budú sa zbierať len údaje o štruktúre pracovných postupov.",
+  "localization.learning.contentOn":
+    "Pre vaše oddelenie je zapnuté zhromažďovanie obsahu v týchto aplikáciách: {apps}.",
+  "localization.learning.contentOff":
+    "Vo vašom oddelení je zhromažďovanie obsahu vypnuté. Ak ho neodmietnete, budú sa zbierať len údaje o štruktúre pracovných postupov.",
   "localization.learning.optOutContent": "Odmietnuť zber obsahu na trénovanie modelov",
   "localization.learning.optOutStructure": "Odmietnuť aj zber samotnej štruktúry postupov",
   "localization.learning.requestErasure": "Vymazať moje údaje na učenie",
@@ -112,5 +121,5 @@ export default {
   "localization.startPage.useOrganization": "Použiť úvodnú stránku organizácie",
   "localization.startPage.saved": "Nastavenie úvodnej stránky bolo uložené.",
   "localization.app.settings.name": "Nastavenia",
-  "localization.admin.localization.packs.name": "Jazykové balíky"
+  "localization.admin.localization.packs.name": "Jazykové balíky",
 };

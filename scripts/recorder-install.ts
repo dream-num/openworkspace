@@ -11,22 +11,35 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const env = { ...readEnvFile(resolve(root, ".env.local")), ...process.env };
 const home = recorderHome(resolve(root, env.WORKSPACE_DATA?.trim() || ".data"));
 const optional = process.argv.includes("--optional");
-if (installedFeatures(root, env).selected.has("recording") && !(optional && (env.CI || env.npm_config_offline === "true"))) {
+if (
+  installedFeatures(root, env).selected.has("recording") &&
+  !(optional && (env.CI || env.npm_config_offline === "true"))
+) {
   try {
     const mode = await chooseRecorder({
-      home, env, mode: recorderMode(env, readDeploymentFile(env.WORKSPACE_CONFIG_FILE)),
-      explicit: !optional, retry: "pnpm recorder:install",
+      home,
+      env,
+      mode: recorderMode(env, readDeploymentFile(env.WORKSPACE_CONFIG_FILE)),
+      explicit: !optional,
+      retry: "pnpm recorder:install",
       async ask(question) {
         const tty = terminal();
         if (!tty) return undefined;
         const reader = createInterface({ input: tty.stdin, output: tty.stdout });
-        try { return await reader.question(question); }
-        finally { reader.close(); tty.close(); }
+        try {
+          return await reader.question(question);
+        } finally {
+          reader.close();
+          tty.close();
+        }
       },
     });
     await installRecorderTools(home, mode, fetch, console.log, !optional && process.argv.includes("--build"));
   } catch (error) {
     if (!optional) throw error;
-    console.warn("The meeting recorder is unavailable on this server. Run pnpm recorder:install to retry.", (error as Error).message.split("\n")[0]);
+    console.warn(
+      "The meeting recorder is unavailable on this server. Run pnpm recorder:install to retry.",
+      (error as Error).message.split("\n")[0],
+    );
   }
 }

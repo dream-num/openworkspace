@@ -1,6 +1,7 @@
 import type { CoverUnit } from "./api.ts";
 import type { JsonSchema } from "./capability.ts";
-import { resourceRefSchema, type ResourceRef } from "./resource.ts";
+import { resourceRefSchema } from "./resource.ts";
+import type { ResourceRef } from "./resource.ts";
 
 /*
  * Workspace resource links and per-reader cards (LK0; CHAT-129, CHAT-130, CHAT-134 to CHAT-137).
@@ -135,11 +136,7 @@ export interface ResolvedCardDeleted extends ResolvedCardBase {
   state: "deleted";
 }
 
-export type ResolvedCard =
-  | ResolvedCardOk
-  | ResolvedCardRestricted
-  | ResolvedCardTrashed
-  | ResolvedCardDeleted;
+export type ResolvedCard = ResolvedCardOk | ResolvedCardRestricted | ResolvedCardTrashed | ResolvedCardDeleted;
 
 /** Strips any unintended fields from a non-ok card so a restricted or deleted reader learns nothing private. */
 export function sanitizeResolvedCard(card: ResolvedCard): ResolvedCard {
@@ -182,7 +179,9 @@ function compilePattern(declaration: ResourceLinkDeclaration, pattern: string): 
   const segments = rawPath
     .split("/")
     .filter(Boolean)
-    .map((segment) => (segment.startsWith(":") && segment.length > 1 ? { param: segment.slice(1) } : { literal: segment }));
+    .map((segment) =>
+      segment.startsWith(":") && segment.length > 1 ? { param: segment.slice(1) } : { literal: segment },
+    );
 
   const query: { key: string; param: string }[] = [];
   if (rawQuery) {
@@ -206,7 +205,7 @@ function compilePattern(declaration: ResourceLinkDeclaration, pattern: string): 
 
 function parseSafeWorkspaceUrl(rawUrl: string, publicOriginOrUrl: string): URL | undefined {
   const trimmed = rawUrl.trim();
-  if (!trimmed || trimmed.length > 2048 || /[\u0000-\u001f\u007f]/.test(trimmed)) return undefined;
+  if (!trimmed || trimmed.length > 2048 || /[^\x20-\x7e\u0080-\uffff]/.test(trimmed)) return undefined;
   let base: URL;
   try {
     base = new URL(publicOriginOrUrl);
@@ -272,7 +271,10 @@ function matchCompiled(compiled: CompiledPattern, parsed: URL): Record<string, s
   return captured;
 }
 
-function pickResourceId(compiled: CompiledPattern, captured: Record<string, string>): { idParam: string; id: string } | undefined {
+function pickResourceId(
+  compiled: CompiledPattern,
+  captured: Record<string, string>,
+): { idParam: string; id: string } | undefined {
   const explicit = compiled.declaration.idParam;
   if (explicit && captured[explicit]) return { idParam: explicit, id: captured[explicit]! };
   // Prefer the last path parameter if it matches a known id parameter name, else check known id names, else last path param.
@@ -419,7 +421,10 @@ export const resourceLinkDeclarationSchema: JsonSchema = {
     module: { type: "string", minLength: 1, maxLength: 64 },
     patterns: { type: "array", minItems: 1, items: { type: "string", minLength: 1, maxLength: 512 } },
     types: { type: "array", minItems: 1, items: { type: "string", pattern: "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" } },
-    patternTypes: { type: "object", additionalProperties: { type: "string", pattern: "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" } },
+    patternTypes: {
+      type: "object",
+      additionalProperties: { type: "string", pattern: "^[a-z][a-z0-9]*\\.[a-z][a-zA-Z0-9]*$" },
+    },
     idParam: { type: "string", minLength: 1, maxLength: 64 },
   },
 };

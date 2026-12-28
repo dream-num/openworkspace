@@ -2,7 +2,8 @@ export default {
   "calendar.tasks.addProject": "プロジェクトに追加",
   "calendar.tasks.openProject": "プロジェクトを開く",
   "calendar.desk.free": "空き",
-  "calendar.desk.left": "{date}。{count, plural, =0 {今日の残りの予定はありません} other {今日の残りの予定は # 件です}}",
+  "calendar.desk.left":
+    "{date}。{count, plural, =0 {今日の残りの予定はありません} other {今日の残りの予定は # 件です}}",
   "calendar.desk.more": "他 {count} 件",
   "calendar.desk.none": "今後 7 日間の予定はありません",
   "calendar.desk.sample.call": "顧客との通話",
@@ -38,7 +39,8 @@ export default {
   "calendar.widget.agenda.label": "カレンダー",
   "calendar.widget.focus.description": "今日残っているまとまった時間を表示し、ワンクリックで確保できます。",
   "calendar.widget.focus.label": "集中モード",
-  "calendar.widget.tasks.description": "今やる ToDo と、今日以降の予定。その場で完了にしたり、日付やタイトルを変更したりできます。",
+  "calendar.widget.tasks.description":
+    "今やる ToDo と、今日以降の予定。その場で完了にしたり、日付やタイトルを変更したりできます。",
   "calendar.widget.tasks.label": "タスク",
   "calendar.addDescription": "説明を追加",
   "calendar.addGuests": "ゲストを追加",
@@ -79,7 +81,8 @@ export default {
   "calendar.admin.resourceKind": "種類",
   "calendar.admin.resourceName": "名前",
   "calendar.admin.resourceNamePlaceholder": "会議室 A",
-  "calendar.admin.resourcesSubtitle": "建物、会議室、予約可能な備品を設定して、重複を避けながら自動で予約できるようにします。",
+  "calendar.admin.resourcesSubtitle":
+    "建物、会議室、予約可能な備品を設定して、重複を避けながら自動で予約できるようにします。",
   "calendar.admin.resourcesTitle": "カレンダーのリソース",
   "calendar.admin.roomsAndEquipment": "会議室と備品",
   "calendar.agent.attendingLabel": "エージェントが代理参加",
@@ -88,7 +91,8 @@ export default {
   "calendar.agent.hostDisabled": "主催者がこの会議でのエージェントの代理参加を無効にしました。",
   "calendar.agent.saved": "保存しました。エージェントが代理参加し、あなただけにメモを送ります。",
   "calendar.agent.saveUpdate": "報告を保存",
-  "calendar.agent.updateHint": "エージェントは発言を許可されたときにこの報告だけを読み上げます。投票や約束はせず、あなただけにメモを送ります。",
+  "calendar.agent.updateHint":
+    "エージェントは発言を許可されたときにこの報告だけを読み上げます。投票や約束はせず、あなただけにメモを送ります。",
   "calendar.agent.updateLabel": "事前に用意する報告（任意）",
   "calendar.agent.updatePlaceholder": "発言を求められたときにエージェントが読み上げる短い進捗報告を入力…",
   "calendar.ai.findSlots": "最適な時間を検索",
@@ -110,7 +114,8 @@ export default {
   "calendar.app.tasks.name": "タスク",
   "calendar.applied.earlier": "時計を戻すため開始時刻が 2 回あります。1 回目の時刻を使用します。",
   "calendar.applied.later": "時計を戻すため開始時刻が 2 回あります。2 回目の時刻を使用します。",
-  "calendar.applied.shiftForward": "開始時刻が時計を進める際に飛ばされる時間帯にあたるため、予定は時計を進めた後に始まります。",
+  "calendar.applied.shiftForward":
+    "開始時刻が時計を進める際に飛ばされる時間帯にあたるため、予定は時計を進めた後に始まります。",
   "calendar.attachFile": "ドライブから添付ファイルを追加",
   "calendar.attachments": "添付ファイル",
   "calendar.backToCalendar": "カレンダーに戻る",
@@ -120,7 +125,8 @@ export default {
   "calendar.booking.cancelAppointment": "予約をキャンセル",
   "calendar.booking.cancelled": "予約がキャンセルされました",
   "calendar.booking.cancelQuestion": "予約をキャンセルしますか？",
-  "calendar.booking.cannotSchedule": "ここでは会議を設定できません。カレンダーの編集権限と会議サービスの利用可否を確認してください。",
+  "calendar.booking.cannotSchedule":
+    "ここでは会議を設定できません。カレンダーの編集権限と会議サービスの利用可否を確認してください。",
   "calendar.booking.change": "変更が必要ですか？",
   "calendar.booking.confirmCancel": "キャンセルを確定",
   "calendar.booking.confirmed": "予約が確定しました",
@@ -141,9 +147,12 @@ export default {
   "calendar.booking.noDate": "{date}、予約可能な時間はありません",
   "calendar.booking.page": "日時を予約",
   "calendar.booking.powered": "Open Workspace カレンダーを使用",
-  "calendar.booking.projectArchived": "このプロジェクトはアーカイブされています。会議を設定するには進行中のプロジェクトを選択してください。",
-  "calendar.booking.projectCancelled": "このプロジェクトはキャンセルされました。会議を設定するには進行中のプロジェクトを選択してください。",
-  "calendar.booking.projectReadOnly": "このプロジェクトのカレンダーに会議を設定するには、プロジェクトの編集権限が必要です。",
+  "calendar.booking.projectArchived":
+    "このプロジェクトはアーカイブされています。会議を設定するには進行中のプロジェクトを選択してください。",
+  "calendar.booking.projectCancelled":
+    "このプロジェクトはキャンセルされました。会議を設定するには進行中のプロジェクトを選択してください。",
+  "calendar.booking.projectReadOnly":
+    "このプロジェクトのカレンダーに会議を設定するには、プロジェクトの編集権限が必要です。",
   "calendar.booking.rangeEmpty": "この期間に予約できる時間はありません",
   "calendar.booking.rateLimited": "予約リクエストが多すぎます。しばらくしてからもう一度お試しください。",
   "calendar.booking.rebook": "別の日時を予約",
@@ -157,7 +166,8 @@ export default {
   "calendar.booking.unavailable": "この予約リンクは使用できません。",
   "calendar.booking.verification": "確認: {prompt}",
   "calendar.booking.verificationLoading": "確認用の質問を読み込んでいます…",
-  "calendar.booking.verifiedOnly": "ここで予約を開けるのは、メールアドレスを確認済みの受信者だけです。確認メールのゲスト専用リンクも使用できます。",
+  "calendar.booking.verifiedOnly":
+    "ここで予約を開けるのは、メールアドレスを確認済みの受信者だけです。確認メールのゲスト専用リンクも使用できます。",
   "calendar.booking.videoHint": "Open Meet · 参加方法はメールでお送りします",
   "calendar.booking.yearEmpty": "今後 1 年間に予約できる時間はありません",
   "calendar.busy": "予定あり",
@@ -181,7 +191,8 @@ export default {
   "calendar.coex.admin.abilitiesHeading": "プロバイダの対応機能",
   "calendar.coex.admin.addProvider": "プロバイダを追加",
   "calendar.coex.admin.addProviderHeading": "カレンダーのプロバイダを追加",
-  "calendar.coex.admin.allowOrgWrite": "メンバーがこのプロバイダへのワークスペースの予定の書き戻しを選択できるようにする",
+  "calendar.coex.admin.allowOrgWrite":
+    "メンバーがこのプロバイダへのワークスペースの予定の書き戻しを選択できるようにする",
   "calendar.coex.admin.allowOrgWriteShort": "書き戻しを許可",
   "calendar.coex.admin.builtIn": "組み込み",
   "calendar.coex.admin.caldavUrlPlaceholder": "https://caldav.example.com/calendars/user/",
@@ -199,16 +210,19 @@ export default {
   "calendar.coex.admin.enabled": "有効",
   "calendar.coex.admin.endpointOptionalPlaceholder": "カスタム API ベース URL（任意）",
   "calendar.coex.admin.endpointUrl": "エンドポイント URL",
-  "calendar.coex.admin.privacyBoundary": "通知のタイミングの調整と日程調整に必要な最小限の予定時間帯のみをキャッシュします。外部の予定のタイトル、文字起こし、チャット履歴は取得しません。",
+  "calendar.coex.admin.privacyBoundary":
+    "通知のタイミングの調整と日程調整に必要な最小限の予定時間帯のみをキャッシュします。外部の予定のタイトル、文字起こし、チャット履歴は取得しません。",
   "calendar.coex.admin.providerKind": "プロバイダ",
   "calendar.coex.admin.secretSealed": "シークレットは暗号化済みです",
-  "calendar.coex.admin.subtitle": "Google Calendar、Microsoft 365、CalDAV に接続して、通知のタイミングの調整や空き時間の相互確認を行えます。必要に応じて予定の書き戻しもできます。",
+  "calendar.coex.admin.subtitle":
+    "Google Calendar、Microsoft 365、CalDAV に接続して、通知のタイミングの調整や空き時間の相互確認を行えます。必要に応じて予定の書き戻しもできます。",
   "calendar.coex.admin.title": "カレンダーのプロバイダ",
   "calendar.coex.admin.toggleEnabledFor": "「{name}」を有効にする",
   "calendar.coex.admin.toggleOrgWriteFor": "「{name}」への書き戻しを許可",
   "calendar.coex.admin.updated": "カレンダーのプロバイダを更新しました",
   "calendar.coex.alsoWriteExternal": "「{label}」にコピーを作成（以後の変更は Open Calendar にのみ保存）",
-  "calendar.coex.awaitingSync": "アカウントを保存しました。アカウントの横にある更新ボタンで、初回の空き時間の同期を再試行してください。",
+  "calendar.coex.awaitingSync":
+    "アカウントを保存しました。アカウントの横にある更新ボタンで、初回の空き時間の同期を再試行してください。",
   "calendar.coex.busySpanSummary": "有効な予定のある時間帯を {count, number} 件キャッシュしました",
   "calendar.coex.chooseCalendar": "カレンダーを選択",
   "calendar.coex.chooseTime": "今回の予定の時間を選択",
@@ -226,22 +240,26 @@ export default {
   "calendar.coex.meetingsRefreshed": "会議と空き時間を更新しました",
   "calendar.coex.newAccessToken": "新しい Google アクセストークン",
   "calendar.coex.noAccounts": "外部カレンダーはまだ接続されていません。",
-  "calendar.coex.noOrgProviders": "組織で外部カレンダーのプロバイダが有効になっていません。管理者は [管理] › [アプリ] › [カレンダー] で Google Calendar、Microsoft 365、CalDAV に接続できます。",
+  "calendar.coex.noOrgProviders":
+    "組織で外部カレンダーのプロバイダが有効になっていません。管理者は [管理] › [アプリ] › [カレンダー] で Google Calendar、Microsoft 365、CalDAV に接続できます。",
   "calendar.coex.notSupported": "非対応",
   "calendar.coex.oauth.active": "自動更新はオンです",
   "calendar.coex.oauth.changed": "接続設定を確認し、元の Google アカウントを選択してください。",
   "calendar.coex.oauth.connect": "Google と接続",
   "calendar.coex.oauth.connected": "Google Calendar に接続しました",
   "calendar.coex.oauth.denied": "Google へのログインをキャンセルしました。カレンダーの設定は変更されていません。",
-  "calendar.coex.oauth.failed": "接続できませんでした。再度ログインして、要求されたカレンダーの権限を許可してください。",
+  "calendar.coex.oauth.failed":
+    "接続できませんでした。再度ログインして、要求されたカレンダーの権限を許可してください。",
   "calendar.coex.oauth.hint": "ログインして空き時間を同期します。接続後、会議の双方向同期を別途有効にできます。",
   "calendar.coex.oauth.reconnect": "Google に再接続",
   "calendar.coex.oauth.redirect": "Google Cloud の承認済みリダイレクト URI",
   "calendar.coex.oauth.renewed": "{time} に自動更新しました",
-  "calendar.coex.orgWriteOffHint": "組織で書き戻しが無効になっています。管理者が有効にするまで、予定は Open Workspace にのみ保存されます。",
+  "calendar.coex.orgWriteOffHint":
+    "組織で書き戻しが無効になっています。管理者が有効にするまで、予定は Open Workspace にのみ保存されます。",
   "calendar.coex.password": "アプリパスワード",
   "calendar.coex.pendingMeetings": "保留中の会議が {count, number} 件あります。詳細は通知をご確認ください。",
-  "calendar.coex.privacyNote": "デフォルトでは予定のある時間帯のみを保存します。ワークスペースの非公開カレンダーに予定の詳細を保存するには、会議の双方向同期を別途有効にしてください。",
+  "calendar.coex.privacyNote":
+    "デフォルトでは予定のある時間帯のみを保存します。ワークスペースの非公開カレンダーに予定の詳細を保存するには、会議の双方向同期を別途有効にしてください。",
   "calendar.coex.privateMeetings": "ワークスペースの非公開カレンダーと会議の詳細、ゲスト、出欠の回答を双方向に同期",
   "calendar.coex.provider.caldav": "CalDAV",
   "calendar.coex.provider.google": "Google Calendar",
@@ -377,7 +395,8 @@ export default {
   "calendar.lanes.locate": "予定が重複する次の参加者を表示",
   "calendar.lanes.me": "自分 · ",
   "calendar.lanes.more": "他の参加者",
-  "calendar.lanes.move": "ドラッグして時間を選択します。上下矢印キーで移動し、Shift キーを押しながら終了時刻を変更します。",
+  "calendar.lanes.move":
+    "ドラッグして時間を選択します。上下矢印キーで移動し、Shift キーを押しながら終了時刻を変更します。",
   "calendar.lanes.prior": "前の参加者",
   "calendar.lanes.reset": "{count} 分に設定",
   "calendar.lanes.retry": "空き時間を再確認",
@@ -406,7 +425,8 @@ export default {
   "calendar.mail.provenance": "メールから追加: {subject}",
   "calendar.mail.scanning": "メールをスキャンしています…",
   "calendar.mail.scanNow": "メールを今すぐスキャン",
-  "calendar.mail.scanSummary": "メールを {scanned} 件スキャンし、予定を {created} 件追加しました。{skipped} 件はカレンダーに登録済みです。",
+  "calendar.mail.scanSummary":
+    "メールを {scanned} 件スキャンし、予定を {created} 件追加しました。{skipped} 件はカレンダーに登録済みです。",
   "calendar.mail.syncedToast": "メールから予定を {count, number} 件追加しました",
   "calendar.mail.title": "メールからの予定",
   "calendar.mainMenu": "メインメニュー",
@@ -481,7 +501,8 @@ export default {
   "calendar.project.unpin": "予定の行に戻す",
   "calendar.range.duration": "{hours, number} 時間 {minutes, number} 分",
   "calendar.reminder.custom": "時間を指定",
-  "calendar.reminder.lead": "{minutes, select, 0 {開始時} 60 {1 時間前} 1440 {1 日前} 10080 {1 週間前} other {{minutes, number} 分前}}",
+  "calendar.reminder.lead":
+    "{minutes, select, 0 {開始時} 60 {1 時間前} 1440 {1 日前} 10080 {1 週間前} other {{minutes, number} 分前}}",
   "calendar.reminder.minutes": "各回の開始何分前に通知するか",
   "calendar.reminder.off": "リマインダーなし",
   "calendar.reminder.save": "自分用のリマインダーを保存",
@@ -498,7 +519,8 @@ export default {
   "calendar.repeat.yearly": "毎年",
   "calendar.repeatInterval": "繰り返し間隔",
   "calendar.repeats": "繰り返し",
-  "calendar.repeatUnit": "{count, plural, other {{unit, select, DAILY {日} WEEKLY {週間} MONTHLY {か月} YEARLY {年} HOURLY {時間} other {分}}}}",
+  "calendar.repeatUnit":
+    "{count, plural, other {{unit, select, DAILY {日} WEEKLY {週間} MONTHLY {か月} YEARLY {年} HOURLY {時間} other {分}}}}",
   "calendar.resource.addPrompt": "会議室または備品を追加",
   "calendar.resource.busyTag": "予定あり",
   "calendar.resource.capacity": "定員 {count} 名",
@@ -553,7 +575,8 @@ export default {
   "calendar.schedule.days": "{count, number} 日",
   "calendar.schedule.dayUnit": "日",
   "calendar.schedule.description": "説明",
-  "calendar.schedule.descriptionHint": "サービスを説明するメモを追加してください。予約ページと確認メールに表示されます。",
+  "calendar.schedule.descriptionHint":
+    "サービスを説明するメモを追加してください。予約ページと確認メールに表示されます。",
   "calendar.schedule.discard": "破棄",
   "calendar.schedule.discardQuestion": "保存していない変更を破棄しますか？",
   "calendar.schedule.draft": "下書き",
@@ -585,7 +608,8 @@ export default {
   "calendar.schedule.link": "リンクを挿入",
   "calendar.schedule.linkText": "表示するテキスト",
   "calendar.schedule.loading": "予約ページを読み込んでいます…",
-  "calendar.schedule.longDescription": "説明を短くするか、書式を簡略化してください。リンク先のアドレスを含めて 8,000 文字までです。",
+  "calendar.schedule.longDescription":
+    "説明を短くするか、書式を簡略化してください。リンク先のアドレスを含めて 8,000 文字までです。",
   "calendar.schedule.mail": "確認メール",
   "calendar.schedule.meet": "Open Meet",
   "calendar.schedule.meetingHint": "面談方法を選択してください。",
@@ -746,7 +770,8 @@ export default {
   "calendar.tasks.off": "このサーバーまたは組織ではタスクを使用できません。",
   "calendar.tasks.openDetails": "詳細とスケジュール",
   "calendar.tasks.openNamedSource": "作成元を開く（{name}）",
-  "calendar.tasks.openStepsQuestion": "このタスクには未完了のサブタスクが {count, number} 件あります。一緒に完了にしますか？",
+  "calendar.tasks.openStepsQuestion":
+    "このタスクには未完了のサブタスクが {count, number} 件あります。一緒に完了にしますか？",
   "calendar.tasks.overdueOn": "期限切れ（期限: {when}）",
   "calendar.tasks.pendingCount": "確認待ちのタスク {count, number} 件",
   "calendar.tasks.planned": "スケジュール",
@@ -764,7 +789,8 @@ export default {
   "calendar.tasks.rule.organizedMeeting": "自分が主催した会議で決まった期限付きの対応事項を確認",
   "calendar.tasks.rule.weeklyPlan": "今週が期限のタスクを勤務時間内に予定する",
   "calendar.tasks.ruleAccept": "提案を採用",
-  "calendar.tasks.ruleBy.organizedMeeting": "{agent} が会議の主催者ルールに従ってこの期限付きの対応事項を確認しました。",
+  "calendar.tasks.ruleBy.organizedMeeting":
+    "{agent} が会議の主催者ルールに従ってこの期限付きの対応事項を確認しました。",
   "calendar.tasks.ruleBy.weeklyPlan": "{agent} が勤務時間内にこの時間枠を設定しました。",
   "calendar.tasks.ruleConfirm": "自分が主催した会議で決まったこの期限付きの対応事項を確認",
   "calendar.tasks.ruleFailed": "提案を読み込めませんでした。",
@@ -909,5 +935,5 @@ export default {
   "calendar.workloc.thisDay": "この日のみ",
   "calendar.workloc.title": "勤務場所",
   "calendar.workloc.weekdays": "繰り返す曜日",
-  "calendar.workloc.weeklyRepeat": "週間スケジュール"
+  "calendar.workloc.weeklyRepeat": "週間スケジュール",
 };

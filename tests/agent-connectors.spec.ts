@@ -1,4 +1,5 @@
-import { fork, type ChildProcess } from "node:child_process";
+import { fork } from "node:child_process";
+import type { ChildProcess } from "node:child_process";
 import { once } from "node:events";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -8,10 +9,15 @@ import { resetPreferences, setLanguage } from "./support/localization";
 
 const iconUrl = "https://icons.example/research.png";
 const card = {
-  name: "<img src=x onerror=alert(1)>", description: "<b>Research notes</b>", version: "2.0", iconUrl,
+  name: "<img src=x onerror=alert(1)>",
+  description: "<b>Research notes</b>",
+  version: "2.0",
+  iconUrl,
   provider: { organization: "Research team", url: "https://research.example" },
   supportedInterfaces: [{ url: "https://agents.example/research", protocolBinding: "JSONRPC", protocolVersion: "1.0" }],
-  capabilities: {}, defaultInputModes: ["text/plain"], defaultOutputModes: ["text/plain"],
+  capabilities: {},
+  defaultInputModes: ["text/plain"],
+  defaultOutputModes: ["text/plain"],
   skills: [{ id: "reports", name: "Find reports", description: "Finds public research reports.", tags: [] }],
 };
 
@@ -19,9 +25,16 @@ let origin: string, address: string, directory: string, child: ChildProcess, exi
 test.beforeAll(async () => {
   test.setTimeout(120_000);
   directory = await mkdtemp(join(tmpdir(), "workspace-agent-browser-"));
-  child = fork(resolve("tests/support/agent-card-server.mjs"), [directory], { execArgv: ["--experimental-strip-types"] });
+  child = fork(resolve("tests/support/agent-card-server.mjs"), [directory], {
+    execArgv: ["--experimental-strip-types"],
+  });
   exited = once(child, "exit");
-  const [ready] = await Promise.race([once(child, "message"), exited.then(() => { throw new Error("Agent fixture exited before listening"); })]);
+  const [ready] = await Promise.race([
+    once(child, "message"),
+    exited.then(() => {
+      throw new Error("Agent fixture exited before listening");
+    }),
+  ]);
   ({ origin, address } = ready);
 });
 test.afterAll(async () => {
@@ -36,11 +49,20 @@ async function publish(version: string) {
   await ready;
 }
 
-for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
-  test(`AGP-081 to AGP-083: review an outside agent and its audience at ${viewport.width}×${viewport.height}`, async ({ page, request }) => {
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`AGP-081 to AGP-083: review an outside agent and its audience at ${viewport.width}×${viewport.height}`, async ({
+    page,
+    request,
+  }) => {
     await page.setViewportSize(viewport);
     const iconRequests: string[] = [];
-    await page.route(iconUrl, (route) => { iconRequests.push(route.request().url()); return route.abort(); });
+    await page.route(iconUrl, (route) => {
+      iconRequests.push(route.request().url());
+      return route.abort();
+    });
     await publish("2.0");
     const list = origin + "/#/admin/p/automation.connectors";
     await page.goto(list);
@@ -122,7 +144,9 @@ for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 
         await main.getByRole("radio", { name: choice }).check();
         if (choice === "Chosen people and groups") await main.getByRole("checkbox", { name: "Local user" }).check();
         await main.getByRole("button", { name: "Save" }).click();
-        await expect(row.getByRole("cell", { name: choice === "Nobody" ? "Nobody" : "1 person, 0 groups", exact: true })).toBeVisible();
+        await expect(
+          row.getByRole("cell", { name: choice === "Nobody" ? "Nobody" : "1 person, 0 groups", exact: true }),
+        ).toBeVisible();
       }
       await actions.click();
       await menu.getByRole("menuitem", { name: "View details" }).click();
@@ -143,7 +167,9 @@ test("shows the Connections catalog and Add agent dialog in Chinese", async ({ p
     const main = page.getByRole("main");
     await expect(main.getByText("还没有连接器。")).toBeVisible();
     await expect(main.getByText("已验证的搜索与网页读取预设")).toBeVisible();
-    await expect.poll(async () => (await main.innerText()).replace(/\b(?:MCP|Tavily|Exa|Brave|Parallel)\b/g, "")).not.toMatch(/[a-z]/i);
+    await expect
+      .poll(async () => (await main.innerText()).replace(/\b(?:MCP|Tavily|Exa|Brave|Parallel)\b/g, ""))
+      .not.toMatch(/[a-z]/i);
     await main.getByRole("button", { name: "添加连接器" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByLabel("类型").selectOption("agent");

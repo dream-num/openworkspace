@@ -1,7 +1,19 @@
 import { readFile } from "node:fs/promises";
-import { expect, test, type Request } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Request } from "@playwright/test";
 import { resetPreferences, setLanguage } from "./support/localization";
-import { cell, downloadSnapshot, firstSheet, menu, openProduct, saved, SERVER, startEmpty, openDriveDocument, confirmEditCopy } from "./support/workspace";
+import {
+  cell,
+  downloadSnapshot,
+  firstSheet,
+  menu,
+  openProduct,
+  saved,
+  SERVER,
+  startEmpty,
+  openDriveDocument,
+  confirmEditCopy,
+} from "./support/workspace";
 
 /*
  * Google Drive standard Office original preview + Edit-copy confirmation flow:
@@ -27,7 +39,9 @@ test("the Chinese upload notice links to the same copy if the browser blocks a n
     const dialog = page.getByRole("dialog", { name: "创建可编辑副本？" });
     await expect(dialog).toContainText("新标签页");
     await dialog.getByLabel("副本名称").fill("库存核对");
-    await page.evaluate(() => { window.open = () => null; });
+    await page.evaluate(() => {
+      window.open = () => null;
+    });
     await dialog.getByRole("button", { name: "创建副本并编辑" }).click();
     const link = page.getByRole("link", { name: "在新标签页中打开" });
     await expect(link).toBeVisible();
@@ -35,13 +49,18 @@ test("the Chinese upload notice links to the same copy if the browser blocks a n
     await expect(editor).toHaveURL(/#\/file\//);
     await expect(page).toHaveURL(/#\/files$/);
     const files = await (await request.get(`${SERVER}/workspace-api/files`)).json();
-    expect(files.filter((file: { name: string }) => file.name === "库存核对")).toEqual([expect.objectContaining({ kind: "sheet" })]);
+    expect(files.filter((file: { name: string }) => file.name === "库存核对")).toEqual([
+      expect.objectContaining({ kind: "sheet" }),
+    ]);
   } finally {
     await resetPreferences({ request });
   }
 });
 
-test("uploads Office original, previews read-only without duplicating, confirms copy creation, and opens native copy directly", async ({ page, request }) => {
+test("uploads Office original, previews read-only without duplicating, confirms copy creation, and opens native copy directly", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(120_000);
 
   // 1. Upload prices.xlsx with default settings (Convert uploads off).
@@ -60,15 +79,21 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   await expect(toast.getByRole("button", { name: "Preview", exact: true })).toBeVisible();
   await expect(toast.getByRole("button", { name: "Edit copy", exact: true })).toBeVisible();
 
-  const initialFiles = await (await request.get(`${SERVER}/workspace-api/files`)).json() as { id: string; name: string; kind: string }[];
+  const initialFiles = (await (await request.get(`${SERVER}/workspace-api/files`)).json()) as {
+    id: string;
+    name: string;
+    kind: string;
+  }[];
   const upload = initialFiles.find((file) => file.name === "prices.xlsx");
   expect(upload).toBeDefined();
-  expect(initialFiles.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual(["prices.xlsx"]);
+  expect(initialFiles.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual([
+    "prices.xlsx",
+  ]);
   const originalBytes = await (await request.get(`${SERVER}/workspace-api/files/${upload!.id}/content`)).body();
 
   // 2. Double-clicking prices.xlsx opens inline read-only Office preview without creating any duplicate.
   const previewLoad = Promise.withResolvers<void>();
-  await page.route("**/OfficePreview-*.js", async route => {
+  await page.route("**/OfficePreview-*.js", async (route) => {
     await previewLoad.promise;
     await route.continue();
   });
@@ -77,7 +102,9 @@ test("uploads Office original, previews read-only without duplicating, confirms 
     await originalCard.dblclick();
     await expect(loading).toBeVisible();
     await expect(loading).toBeEmpty();
-  } finally { previewLoad.resolve(); }
+  } finally {
+    previewLoad.resolve();
+  }
   await expect(page.getByRole("heading", { name: "prices.xlsx" })).toHaveText("prices");
   await expect(page.getByTestId("drive-preview-original-badge")).toHaveText("XLSX · Original · Read-only");
   const pendingDownload = page.waitForEvent("download");
@@ -98,8 +125,13 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   const address = formulaBar.locator('[data-u-comp="defined-name"] input');
   await expect(page.getByRole("menubar")).toHaveCount(0);
 
-  const afterPreview = await (await request.get(`${SERVER}/workspace-api/files`)).json() as { id: string; name: string }[];
-  expect(afterPreview.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual(["prices.xlsx"]);
+  const afterPreview = (await (await request.get(`${SERVER}/workspace-api/files`)).json()) as {
+    id: string;
+    name: string;
+  }[];
+  expect(afterPreview.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual([
+    "prices.xlsx",
+  ]);
 
   // Clicking & typing on the read-only canvas triggers no save and leaves the original bytes untouched.
   const writeRequests: string[] = [];
@@ -132,7 +164,7 @@ test("uploads Office original, previews read-only without duplicating, confirms 
     await expect(previewHost).toHaveAttribute("data-state", "ready", { timeout: 30_000 });
     await expect(edit).toBeInViewport({ ratio: 1 });
     await expect(page.getByRole("button", { name: "More actions", exact: true })).toBeInViewport({ ratio: 1 });
-    expect(await page.locator(".dv-bar h1").evaluate(el => el.clientWidth)).toBeGreaterThan(0);
+    expect(await page.locator(".dv-bar h1").evaluate((el) => el.clientWidth)).toBeGreaterThan(0);
   }
   await edit.press("Enter");
   const dialog = page.getByTestId("drive-edit-copy-dialog");
@@ -144,8 +176,10 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
   await expect(dialog).toHaveCount(0);
   await expect(edit).toBeFocused();
-  const afterCancel = await (await request.get(`${SERVER}/workspace-api/files`)).json() as { name: string }[];
-  expect(afterCancel.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual(["prices.xlsx"]);
+  const afterCancel = (await (await request.get(`${SERVER}/workspace-api/files`)).json()) as { name: string }[];
+  expect(afterCancel.filter((file) => file.name.toLowerCase().includes("prices")).map((file) => file.name)).toEqual([
+    "prices.xlsx",
+  ]);
 
   // Clicking Edit again, renaming the copy to "Q4 Prices Copy", and confirming opens the collaborative Sheets editor.
   await page.getByTestId("drive-preview-edit-btn").click();
@@ -182,7 +216,10 @@ test("uploads Office original, previews read-only without duplicating, confirms 
   await saved(editor, 30_000);
 });
 
-test("previews an exported PowerPoint original and keeps its bytes when opening an editable copy", async ({ page, request }) => {
+test("previews an exported PowerPoint original and keeps its bytes when opening an editable copy", async ({
+  page,
+  request,
+}) => {
   test.setTimeout(120_000);
   await openProduct(page, "Slides");
   await page.getByRole("button", { name: /^Monthly business review/ }).click();
@@ -193,9 +230,13 @@ test("previews an exported PowerPoint original and keeps its bytes when opening 
   const bytes = await readFile((await file.path())!);
   const name = "Review.pptx";
   await page.goto("/#/files");
-  await page.getByLabel("File upload").setInputFiles({ name, buffer: bytes, mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation" });
+  await page.getByLabel("File upload").setInputFiles({
+    name,
+    buffer: bytes,
+    mimeType: "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  });
   const renderErrors: string[] = [];
-  page.on("pageerror", error => renderErrors.push(error.message));
+  page.on("pageerror", (error) => renderErrors.push(error.message));
   await cell(page, name).dblclick();
   await expect(page.getByRole("heading", { name })).toHaveText("Review");
   const host = page.getByTestId("drive-office-preview-host");
@@ -212,8 +253,8 @@ test("previews an exported PowerPoint original and keeps its bytes when opening 
   expect(renderErrors).toEqual([]);
   await expect(host).toHaveAttribute("data-readonly", "true");
   await expect(page.getByRole("menubar")).toHaveCount(0);
-  const files = await (await request.get(`${SERVER}/workspace-api/files`)).json() as { id: string; name: string }[];
-  const originals = files.filter(file => file.name === name);
+  const files = (await (await request.get(`${SERVER}/workspace-api/files`)).json()) as { id: string; name: string }[];
+  const originals = files.filter((file) => file.name === name);
   expect(originals).toHaveLength(1);
   await page.getByTestId("drive-preview-edit-btn").click();
   const copy = await confirmEditCopy(page);

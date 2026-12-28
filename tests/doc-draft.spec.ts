@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
@@ -10,7 +11,7 @@ import { downloadSnapshot, saved } from "./support/workspace";
  * GEN-015). The model is the stand-in, told what to answer.
  */
 
-async function setUp(page: import("@playwright/test").Page, enableGeneration = true) {
+async function setUp(page: Page, enableGeneration = true) {
   const site = await freshServer(WITH_AI, "embedded");
   const model = await startModelStub();
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -22,7 +23,12 @@ async function setUp(page: import("@playwright/test").Page, enableGeneration = t
     expect(response.status(), id + ": " + (response.ok() ? "" : await response.text())).toBe(200);
     return response.json();
   };
-  const connection = await call("models.connection.create", { preset: "openai-compatible", name: "Docs model", address: model.url, key: STUB_KEY });
+  const connection = await call("models.connection.create", {
+    preset: "openai-compatible",
+    name: "Docs model",
+    address: model.url,
+    key: STUB_KEY,
+  });
   await call("models.connection.test", { id: connection.id });
   await call("models.default.set", { kind: "chat", model: { connection: connection.id, model: "gpt-4.1" } });
   await turnOnWithDefaults(call, enableGeneration ? ["copilot.assistant", "office.generation"] : ["copilot.assistant"]);
@@ -31,19 +37,29 @@ async function setUp(page: import("@playwright/test").Page, enableGeneration = t
   return { site, model, call, control };
 }
 
-const openPanelForDoc = async (page: import("@playwright/test").Page) => {
-  const ready = page.waitForResponse(async (response) => response.url().endsWith("/capabilities/copilot.context.resolve") && response.ok() &&
-    typeof (await response.json()).viewState?.document?.revision === "number");
+const openPanelForDoc = async (page: Page) => {
+  const ready = page.waitForResponse(
+    async (response) =>
+      response.url().endsWith("/capabilities/copilot.context.resolve") &&
+      response.ok() &&
+      typeof (await response.json()).viewState?.document?.revision === "number",
+  );
   await page.locator('button[data-panel="copilot"]').click();
   await ready;
   return page.getByRole("complementary", { name: /^Ask / });
 };
 
-test("GEN-AT-06: a Docs author drafts a document from instructions and a source, sees headings and paragraphs before anything changes, and inserts them on a click", async ({ page }, info) => {
+test("GEN-AT-06: a Docs author drafts a document from instructions and a source, sees headings and paragraphs before anything changes, and inserts them on a click", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const { site, model, call, control } = await setUp(page, false);
   try {
-    const source = await call("office.document.create", { kind: "doc", name: "Inspection notes", text: "# Inspection\nLoad test passed on 12 June.\nTwo piers rebuilt." });
+    const source = await call("office.document.create", {
+      kind: "doc",
+      name: "Inspection notes",
+      text: "# Inspection\nLoad test passed on 12 June.\nTwo piers rebuilt.",
+    });
     const target = await call("office.document.create", { kind: "doc", name: "East Bridge brief" });
     await page.goto(site.origin + "/#/file/" + target.id);
     await saved(page, 20_000);
@@ -73,7 +89,12 @@ test("GEN-AT-06: a Docs author drafts a document from instructions and a source,
         { kind: "paragraph", text: "Two piers were rebuilt within budget." },
       ],
     };
-    await page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ promptIncludes: "Load test passed on 12 June.", text: JSON.stringify(drafted) }] } });
+    await page.request.post(control + "script", {
+      data: {
+        model: "gpt-4.1",
+        responses: [{ promptIncludes: "Load test passed on 12 June.", text: JSON.stringify(drafted) }],
+      },
+    });
 
     await form.getByRole("button", { name: "Create", exact: true }).click();
     const preview = form.getByRole("article", { name: "Preview of the document" });
@@ -86,23 +107,38 @@ test("GEN-AT-06: a Docs author drafts a document from instructions and a source,
     await info.attach("doc-draft-preview", { body: await side.screenshot(), contentType: "image/png" });
 
     await form.getByRole("button", { name: "Insert", exact: true }).click();
-    await expect(form.getByRole("status").filter({ hasText: "The draft was inserted into this document." })).toBeVisible();
+    await expect(
+      form.getByRole("status").filter({ hasText: "The draft was inserted into this document." }),
+    ).toBeVisible();
     expect(await call("office.doc.read", { id: target.id })).toBe(
       "# East Bridge Reopening\nThe bridge passed its load test on 12 June.\n## Completed Work\nTwo piers were rebuilt within budget.",
     );
-    await expect.poll(async () => (await downloadSnapshot(page)).data.body?.dataStream ?? "", { timeout: 20_000 }).toContain("East Bridge Reopening");
+    await expect
+      .poll(async () => (await downloadSnapshot(page)).data.body?.dataStream ?? "", { timeout: 20_000 })
+      .toContain("East Bridge Reopening");
     expect(source.id).toBeTruthy();
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });
 
-test("GEN-AT-07: with a sample document the proposal keeps the sample's headings in order and leaves the sample unchanged", async ({ page }, info) => {
+test("GEN-AT-07: with a sample document the proposal keeps the sample's headings in order and leaves the sample unchanged", async ({
+  page,
+}, info) => {
   test.setTimeout(120_000);
   const { site, model, call, control } = await setUp(page, true);
   try {
-    const sampleText = "# Quarterly Brief\nExecutive summary in crisp prose.\n## Key Wins\nDelivered on time.\n## Open Risks\nWeather delays.";
-    const sample = await call("office.document.create", { kind: "doc", name: "Standard quarterly brief", text: sampleText });
+    const sampleText =
+      "# Quarterly Brief\nExecutive summary in crisp prose.\n## Key Wins\nDelivered on time.\n## Open Risks\nWeather delays.";
+    const sample = await call("office.document.create", {
+      kind: "doc",
+      name: "Standard quarterly brief",
+      text: sampleText,
+    });
     const target = await call("office.document.create", { kind: "smartdoc", name: "Q3 bridge report" });
     await page.goto(site.origin + "/#/file/" + target.id);
     await saved(page, 20_000);
@@ -124,22 +160,34 @@ test("GEN-AT-07: with a sample document the proposal keeps the sample's headings
         { kind: "paragraph", text: "Autumn storms may delay exterior painting." },
       ],
     };
-    await page.request.post(control + "script", { data: { model: "gpt-4.1", responses: [{ promptIncludes: "<sample-headings-", text: JSON.stringify(drafted) }] } });
+    await page.request.post(control + "script", {
+      data: { model: "gpt-4.1", responses: [{ promptIncludes: "<sample-headings-", text: JSON.stringify(drafted) }] },
+    });
 
     await form.getByRole("button", { name: "Create", exact: true }).click();
     const preview = form.getByRole("article", { name: "Preview of the document" });
     await expect(preview.getByRole("heading")).toHaveText(["Quarterly Brief", "Key Wins", "Open Risks"]);
-    await expect(preview).toContainText("Structured to match Standard quarterly brief. The sample document was not changed.");
+    await expect(preview).toContainText(
+      "Structured to match Standard quarterly brief. The sample document was not changed.",
+    );
     await info.attach("doc-draft-sample", { body: await side.screenshot(), contentType: "image/png" });
 
     await form.getByRole("button", { name: "Insert", exact: true }).click();
-    await expect(form.getByRole("status").filter({ hasText: "The draft was inserted into this document." })).toBeVisible();
+    await expect(
+      form.getByRole("status").filter({ hasText: "The draft was inserted into this document." }),
+    ).toBeVisible();
     expect(await call("office.doc.read", { id: target.id })).toBe(
       "# Quarterly Brief\nEast Bridge operations resumed smoothly in Q3.\n## Key Wins\nLoad tests finished two days ahead of schedule.\n## Open Risks\nAutumn storms may delay exterior painting.",
     );
     expect(await call("office.doc.read", { id: sample.id })).toBe(sampleText);
-    await expect.poll(async () => (await downloadSnapshot(page)).data.body?.dataStream ?? "", { timeout: 20_000 }).toContain("Quarterly Brief");
+    await expect
+      .poll(async () => (await downloadSnapshot(page)).data.body?.dataStream ?? "", { timeout: 20_000 })
+      .toContain("Quarterly Brief");
   } finally {
-    try { await model.close(); } finally { await site.stop(); }
+    try {
+      await model.close();
+    } finally {
+      await site.stop();
+    }
   }
 });

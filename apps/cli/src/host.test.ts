@@ -3,16 +3,25 @@ import { execFileSync } from "node:child_process";
 import { createHash, X509Certificate } from "node:crypto";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { crc32, deflateRawSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test, type TestContext } from "node:test";
-import { exitCodes, main, type Terminal } from "./cli.ts";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
+import { crc32, deflateRawSync } from "node:zlib";
+import { exitCodes, main } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
 import { renderServiceDefinition } from "./host.ts";
-import { recorderAsset, recorderDisabled, recorderHome, recorderTools, toolsAt, verifyRecorderTools } from "./recorder-tools.ts";
+import {
+  recorderAsset,
+  recorderDisabled,
+  recorderHome,
+  recorderTools,
+  toolsAt,
+  verifyRecorderTools,
+} from "./recorder-tools.ts";
 
 function temporary(context: TestContext, name: string) {
-  return mkdtemp(join(tmpdir(), `workspace-cli-host-${name}-`)).then(dir => {
+  return mkdtemp(join(tmpdir(), `workspace-cli-host-${name}-`)).then((dir) => {
     context.after(() => rm(dir, { recursive: true, force: true }));
     return dir;
   });
@@ -22,10 +31,12 @@ function terminal(cwd: string, stdinText?: string) {
   const out: string[] = [];
   const err: string[] = [];
   const shell: Terminal = {
-    fetch: () => { throw new Error("Host commands call no server."); },
+    fetch: () => {
+      throw new Error("Host commands call no server.");
+    },
     configDirectory: cwd,
-    out: line => out.push(line),
-    err: line => err.push(line),
+    out: (line) => out.push(line),
+    err: (line) => err.push(line),
     sleep: async () => {},
     now: Date.now,
     cwd,
@@ -34,7 +45,7 @@ function terminal(cwd: string, stdinText?: string) {
   return { shell, out, err };
 }
 
-test("OPS-AT-03: license set stores license.json with 0600 permissions and never echoes secrets", async t => {
+test("OPS-AT-03: license set stores license.json with 0600 permissions and never echoes secrets", async (t) => {
   const work = await temporary(t, "license");
   const data = join(work, "data");
   const secretLicense = "SECRET-LICENSE-TOKEN-DO-NOT-PRINT";
@@ -43,7 +54,11 @@ test("OPS-AT-03: license set stores license.json with 0600 permissions and never
   await writeFile(inputFile, JSON.stringify({ license: secretLicense, licenseKey: secretKey }));
 
   const fromFile = terminal(work);
-  assert.equal(await main(["license", "set", "--data", data, "--file", inputFile], fromFile.shell, {}), exitCodes.ok, fromFile.err.join("\n"));
+  assert.equal(
+    await main(["license", "set", "--data", data, "--file", inputFile], fromFile.shell, {}),
+    exitCodes.ok,
+    fromFile.err.join("\n"),
+  );
   const combined = [...fromFile.out, ...fromFile.err].join("\n");
   assert.ok(!combined.includes(secretLicense) && !combined.includes(secretKey));
   const saved = join(data, "license.json");
@@ -61,47 +76,118 @@ test("OPS-AT-03: license set stores license.json with 0600 permissions and never
   const zipKey = "ZIP-SECRET-KEY-DO-NOT-PRINT";
   const zipFile = join(work, "license-univer.zip");
   const buildZip = (items: Array<[string, string]>) => {
-    const locals: Buffer[] = [], centrals: Buffer[] = [];
+    const locals: Buffer[] = [],
+      centrals: Buffer[] = [];
     let offset = 0;
     for (const [name, content] of items) {
-      const n = Buffer.from(name, "utf8"), raw = Buffer.from(content, "utf8"), body = deflateRawSync(raw), c = crc32(raw) >>> 0;
+      const n = Buffer.from(name, "utf8"),
+        raw = Buffer.from(content, "utf8"),
+        body = deflateRawSync(raw),
+        c = crc32(raw) >>> 0;
       const local = Buffer.alloc(30);
-      local.writeUInt32LE(0x04034b50, 0); local.writeUInt16LE(20, 4); local.writeUInt16LE(8, 8);
-      local.writeUInt32LE(c, 14); local.writeUInt32LE(body.byteLength, 18); local.writeUInt32LE(raw.byteLength, 22); local.writeUInt16LE(n.byteLength, 26);
+      local.writeUInt32LE(0x04034b50, 0);
+      local.writeUInt16LE(20, 4);
+      local.writeUInt16LE(8, 8);
+      local.writeUInt32LE(c, 14);
+      local.writeUInt32LE(body.byteLength, 18);
+      local.writeUInt32LE(raw.byteLength, 22);
+      local.writeUInt16LE(n.byteLength, 26);
       locals.push(local, n, body);
       const central = Buffer.alloc(46);
-      central.writeUInt32LE(0x02014b50, 0); central.writeUInt16LE(20, 4); central.writeUInt16LE(20, 6); central.writeUInt16LE(8, 10);
-      central.writeUInt32LE(c, 16); central.writeUInt32LE(body.byteLength, 20); central.writeUInt32LE(raw.byteLength, 24); central.writeUInt16LE(n.byteLength, 28); central.writeUInt32LE(offset, 42);
+      central.writeUInt32LE(0x02014b50, 0);
+      central.writeUInt16LE(20, 4);
+      central.writeUInt16LE(20, 6);
+      central.writeUInt16LE(8, 10);
+      central.writeUInt32LE(c, 16);
+      central.writeUInt32LE(body.byteLength, 20);
+      central.writeUInt32LE(raw.byteLength, 24);
+      central.writeUInt16LE(n.byteLength, 28);
+      central.writeUInt32LE(offset, 42);
       centrals.push(central, n);
       offset += local.byteLength + n.byteLength + body.byteLength;
     }
-    const cd = Buffer.concat(centrals), eocd = Buffer.alloc(22);
-    eocd.writeUInt32LE(0x06054b50, 0); eocd.writeUInt16LE(items.length, 8); eocd.writeUInt16LE(items.length, 10); eocd.writeUInt32LE(cd.byteLength, 12); eocd.writeUInt32LE(offset, 16);
+    const cd = Buffer.concat(centrals),
+      eocd = Buffer.alloc(22);
+    eocd.writeUInt32LE(0x06054b50, 0);
+    eocd.writeUInt16LE(items.length, 8);
+    eocd.writeUInt16LE(items.length, 10);
+    eocd.writeUInt32LE(cd.byteLength, 12);
+    eocd.writeUInt32LE(offset, 16);
     return Buffer.concat([...locals, cd, eocd]);
   };
-  await writeFile(zipFile, buildZip([["license.txt", `${zipLicense}\n`], ["licenseKey.txt", `${zipKey}\n`]]));
+  await writeFile(
+    zipFile,
+    buildZip([
+      ["license.txt", `${zipLicense}\n`],
+      ["licenseKey.txt", `${zipKey}\n`],
+    ]),
+  );
   const fromZip = terminal(work);
-  assert.equal(await main(["license", "set", "--data", data, "--file", zipFile], fromZip.shell, {}), exitCodes.ok, fromZip.err.join("\n"));
+  assert.equal(
+    await main(["license", "set", "--data", data, "--file", zipFile], fromZip.shell, {}),
+    exitCodes.ok,
+    fromZip.err.join("\n"),
+  );
   const zipOutput = [...fromZip.out, ...fromZip.err].join("\n");
   assert.ok(!zipOutput.includes(zipLicense) && !zipOutput.includes(zipKey));
   assert.deepEqual(JSON.parse(await readFile(saved, "utf8")), { license: zipLicense, licenseKey: zipKey });
 });
 
-test("OPS-AT-03: firewall rules outputs HTTPS TCP and Meet media UDP rules for ufw, firewalld, windows and pf", async t => {
+test("OPS-AT-03: firewall rules outputs HTTPS TCP and Meet media UDP rules for ufw, firewalld, windows and pf", async (t) => {
   const work = await temporary(t, "firewall");
   for (const [backend, expected] of [
     ["ufw", [/ufw allow .*3443.*proto tcp/, /ufw allow .*44000:44099.*proto udp/]],
-    ["firewalld", [/firewall-cmd --permanent --add-rich-rule=.*3443.*tcp/, /firewall-cmd --permanent --add-rich-rule=.*44000-44099.*udp/]],
-    ["windows", [/New-NetFirewallRule.*-Protocol TCP -LocalPort 3443/, /New-NetFirewallRule.*-Protocol UDP -LocalPort 44000-44099/]],
-    ["pf", [/pass in on eth0 inet proto tcp from 192\.168\.1\.0\/24 to 192\.168\.1\.20 port 3443/, /pass in on eth0 inet proto udp .* port 44000:44099/]],
+    [
+      "firewalld",
+      [
+        /firewall-cmd --permanent --add-rich-rule=.*3443.*tcp/,
+        /firewall-cmd --permanent --add-rich-rule=.*44000-44099.*udp/,
+      ],
+    ],
+    [
+      "windows",
+      [
+        /New-NetFirewallRule.*-Protocol TCP -LocalPort 3443/,
+        /New-NetFirewallRule.*-Protocol UDP -LocalPort 44000-44099/,
+      ],
+    ],
+    [
+      "pf",
+      [
+        /pass in on eth0 inet proto tcp from 192\.168\.1\.0\/24 to 192\.168\.1\.20 port 3443/,
+        /pass in on eth0 inet proto udp .* port 44000:44099/,
+      ],
+    ],
   ] as const) {
     const run = terminal(work);
-    const code = await main([
-      "firewall", "rules", "--backend", backend, "--https-port", "3443", "--media-ports", "44000-44099",
-      "--ip", "192.168.1.20", "--subnet", "192.168.1.0/24", "--interface", "eth0", "--json",
-    ], run.shell, {});
+    const code = await main(
+      [
+        "firewall",
+        "rules",
+        "--backend",
+        backend,
+        "--https-port",
+        "3443",
+        "--media-ports",
+        "44000-44099",
+        "--ip",
+        "192.168.1.20",
+        "--subnet",
+        "192.168.1.0/24",
+        "--interface",
+        "eth0",
+        "--json",
+      ],
+      run.shell,
+      {},
+    );
     assert.equal(code, exitCodes.ok, run.err.join("\n"));
-    const parsed = JSON.parse(run.out.join("\n")) as { backend: string; httpsPort: number; mediaPorts: { first: number; last: number }; commands: string[] };
+    const parsed = JSON.parse(run.out.join("\n")) as {
+      backend: string;
+      httpsPort: number;
+      mediaPorts: { first: number; last: number };
+      commands: string[];
+    };
     assert.equal(parsed.backend, backend);
     assert.equal(parsed.httpsPort, 3443);
     assert.deepEqual(parsed.mediaPorts, { first: 44000, last: 44099 });
@@ -112,7 +198,10 @@ test("OPS-AT-03: firewall rules outputs HTTPS TCP and Meet media UDP rules for u
   // Default ports (443 and 44000-44099) and invalid port rejection.
   const defaults = terminal(work);
   assert.equal(await main(["firewall", "--backend", "ufw", "--json"], defaults.shell, {}), exitCodes.ok);
-  const defaultJson = JSON.parse(defaults.out.join("\n")) as { httpsPort: number; mediaPorts: { first: number; last: number } };
+  const defaultJson = JSON.parse(defaults.out.join("\n")) as {
+    httpsPort: number;
+    mediaPorts: { first: number; last: number };
+  };
   assert.equal(defaultJson.httpsPort, 443);
   assert.deepEqual(defaultJson.mediaPorts, { first: 44000, last: 44099 });
 
@@ -122,19 +211,39 @@ test("OPS-AT-03: firewall rules outputs HTTPS TCP and Meet media UDP rules for u
   // Strict CIDR validation and IPv6 family support for firewalld and pf.
   for (const badSubnet of ["999.999.999.999/99", "192.168.1.0/33", "fd00::/129", "not-a-cidr"]) {
     const bad = terminal(work);
-    assert.equal(await main(["firewall", "--backend", "firewalld", "--subnet", badSubnet], bad.shell, {}), exitCodes.usage);
+    assert.equal(
+      await main(["firewall", "--backend", "firewalld", "--subnet", badSubnet], bad.shell, {}),
+      exitCodes.usage,
+    );
   }
   const mixed = terminal(work);
-  assert.equal(await main(["firewall", "--backend", "firewalld", "--ip", "192.168.1.20", "--subnet", "fd00::/64"], mixed.shell, {}), exitCodes.usage);
+  assert.equal(
+    await main(
+      ["firewall", "--backend", "firewalld", "--ip", "192.168.1.20", "--subnet", "fd00::/64"],
+      mixed.shell,
+      {},
+    ),
+    exitCodes.usage,
+  );
 
   const v6Firewalld = terminal(work);
-  assert.equal(await main(["firewall", "--backend", "firewalld", "--ip", "fd12::1", "--subnet", "fd12::/64", "--json"], v6Firewalld.shell, {}), exitCodes.ok);
+  assert.equal(
+    await main(
+      ["firewall", "--backend", "firewalld", "--ip", "fd12::1", "--subnet", "fd12::/64", "--json"],
+      v6Firewalld.shell,
+      {},
+    ),
+    exitCodes.ok,
+  );
   const v6FirewalldText = (JSON.parse(v6Firewalld.out.join("\n")) as { commands: string[] }).commands.join("\n");
   assert.match(v6FirewalldText, /family="ipv6"/);
   assert.doesNotMatch(v6FirewalldText, /family="ipv4"/);
 
   const v6Pf = terminal(work);
-  assert.equal(await main(["firewall", "--backend", "pf", "--ip", "fd12::1", "--subnet", "fd12::/64", "--json"], v6Pf.shell, {}), exitCodes.ok);
+  assert.equal(
+    await main(["firewall", "--backend", "pf", "--ip", "fd12::1", "--subnet", "fd12::/64", "--json"], v6Pf.shell, {}),
+    exitCodes.ok,
+  );
   const v6PfText = (JSON.parse(v6Pf.out.join("\n")) as { commands: string[] }).commands.join("\n");
   assert.match(v6PfText, /inet6 proto tcp/);
 });
@@ -144,7 +253,10 @@ test("service definitions quote paths with spaces and shell/PowerShell/systemd m
   const win = renderServiceDefinition({ platform: "win32", data: trickyData, port: 3443, lanHttps: true });
   // Must use single-quoted PowerShell literals (doubling single quotes) so $(calc) is never evaluated.
   assert.match(win.content, /\$dataDir = 'C:\\Program Files\\OWS''s \$\(calc\) "dir"'/);
-  assert.match(win.content, /\$binaryPath = 'ows\.cmd start --service --data "C:\\Program Files\\OWS''s \$\(calc\) \\"dir\\"" --port 3443 --lan-https'/);
+  assert.match(
+    win.content,
+    /\$binaryPath = 'ows\.cmd start --service --data "C:\\Program Files\\OWS''s \$\(calc\) \\"dir\\"" --port 3443 --lan-https'/,
+  );
   assert.doesNotMatch(win.content, /\$binaryPath = "/);
 
   const linux = renderServiceDefinition({
@@ -158,15 +270,41 @@ test("service definitions quote paths with spaces and shell/PowerShell/systemd m
   assert.ok(linux.content.includes('"/srv/my data/$$HOME/%%u"'));
 });
 
-test("OPS-AT-03: install --dry-run plans local CA vs ACME and systemd, launchd and Windows service definitions without writing files", async t => {
+test("OPS-AT-03: install --dry-run plans local CA vs ACME and systemd, launchd and Windows service definitions without writing files", async (t) => {
   const work = await temporary(t, "install-dry");
   const data = join(work, "dry-data");
 
   // Linux with bare private IP -> local-ca + systemd + ufw
   const linux = terminal(work);
-  assert.equal(await main(["install", "--data", data, "--port", "3443", "--ip", "192.168.12.34", "--platform", "linux", "--dry-run", "--json"], linux.shell, {}), exitCodes.ok, linux.err.join("\n"));
+  assert.equal(
+    await main(
+      [
+        "install",
+        "--data",
+        data,
+        "--port",
+        "3443",
+        "--ip",
+        "192.168.12.34",
+        "--platform",
+        "linux",
+        "--dry-run",
+        "--json",
+      ],
+      linux.shell,
+      {},
+    ),
+    exitCodes.ok,
+    linux.err.join("\n"),
+  );
   assert.equal(existsSync(data), false);
-  const linuxPlan = JSON.parse(linux.out.join("\n")) as { recorder: string; dryRun: boolean; tls: { mode: string; ip: string }; service: { filename: string; content: string }; origin: string };
+  const linuxPlan = JSON.parse(linux.out.join("\n")) as {
+    recorder: string;
+    dryRun: boolean;
+    tls: { mode: string; ip: string };
+    service: { filename: string; content: string };
+    origin: string;
+  };
   assert.equal(linuxPlan.dryRun, true);
   assert.equal(linuxPlan.recorder, "skip");
   assert.deepEqual(linuxPlan.tls, { mode: "local-ca", ip: "192.168.12.34" });
@@ -177,8 +315,21 @@ test("OPS-AT-03: install --dry-run plans local CA vs ACME and systemd, launchd a
 
   // macOS with public domain -> acme + launchd + pf
   const mac = terminal(work);
-  assert.equal(await main(["install", "--data", data, "--domain", "work.example.com", "--platform", "darwin", "--dry-run", "--json"], mac.shell, {}), exitCodes.ok, mac.err.join("\n"));
-  const macPlan = JSON.parse(mac.out.join("\n")) as { tls: { mode: string; domain: string }; service: { filename: string; content: string }; firewall: { backend: string; httpsPort: number }; origin: string };
+  assert.equal(
+    await main(
+      ["install", "--data", data, "--domain", "work.example.com", "--platform", "darwin", "--dry-run", "--json"],
+      mac.shell,
+      {},
+    ),
+    exitCodes.ok,
+    mac.err.join("\n"),
+  );
+  const macPlan = JSON.parse(mac.out.join("\n")) as {
+    tls: { mode: string; domain: string };
+    service: { filename: string; content: string };
+    firewall: { backend: string; httpsPort: number };
+    origin: string;
+  };
   assert.deepEqual(macPlan.tls, { mode: "acme", domain: "work.example.com" });
   assert.equal(macPlan.origin, "https://work.example.com");
   assert.equal(macPlan.service.filename, "org.open-workspace.server.plist");
@@ -188,25 +339,61 @@ test("OPS-AT-03: install --dry-run plans local CA vs ACME and systemd, launchd a
 
   // Windows with private IP -> PowerShell service helper + windows firewall
   const win = terminal(work);
-  assert.equal(await main(["install", "--data", data, "--ip", "10.0.0.9", "--platform", "win32", "--dry-run", "--json"], win.shell, {}), exitCodes.ok, win.err.join("\n"));
-  const winPlan = JSON.parse(win.out.join("\n")) as { service: { filename: string; content: string }; firewall: { backend: string } };
+  assert.equal(
+    await main(
+      ["install", "--data", data, "--ip", "10.0.0.9", "--platform", "win32", "--dry-run", "--json"],
+      win.shell,
+      {},
+    ),
+    exitCodes.ok,
+    win.err.join("\n"),
+  );
+  const winPlan = JSON.parse(win.out.join("\n")) as {
+    service: { filename: string; content: string };
+    firewall: { backend: string };
+  };
   assert.equal(winPlan.service.filename, "install-open-workspace-service.ps1");
   assert.match(winPlan.service.content, /New-Service/);
   assert.equal(winPlan.firewall.backend, "windows");
 });
 
-test("OPS-AT-03: install, https trust and upgrade --check work together end to end on disk", async t => {
+test("OPS-AT-03: install, https trust and upgrade --check work together end to end on disk", async (t) => {
   const work = await temporary(t, "install-real");
   const data = join(work, "workspace-data");
 
   // Upgrade pre-check fails when data directory does not exist yet.
   const before = terminal(work);
-  assert.equal(await main(["upgrade", "--check", "--data", data, "--json"], before.shell, {}), exitCodes.precondition_failed);
+  assert.equal(
+    await main(["upgrade", "--check", "--data", data, "--json"], before.shell, {}),
+    exitCodes.precondition_failed,
+  );
   assert.equal(JSON.parse(before.out.join("\n")).ok, false);
 
   // Install creates local CA with extra loopback SAN and service/firewall files.
   const installed = terminal(work);
-  assert.equal(await main(["install", "--data", data, "--port", "3443", "--ip", "192.168.44.5", "--extra-ip", "127.0.0.1", "--platform", "linux", "--no-recorder", "--json"], installed.shell, {}), exitCodes.ok, installed.err.join("\n"));
+  assert.equal(
+    await main(
+      [
+        "install",
+        "--data",
+        data,
+        "--port",
+        "3443",
+        "--ip",
+        "192.168.44.5",
+        "--extra-ip",
+        "127.0.0.1",
+        "--platform",
+        "linux",
+        "--no-recorder",
+        "--json",
+      ],
+      installed.shell,
+      {},
+    ),
+    exitCodes.ok,
+    installed.err.join("\n"),
+  );
   const plan = JSON.parse(installed.out.join("\n")) as { fingerprint: string; service: { path: string } };
   assert.ok(plan.fingerprint.length > 20);
   assert.ok(existsSync(plan.service.path));
@@ -218,26 +405,43 @@ test("OPS-AT-03: install, https trust and upgrade --check work together end to e
   // Export one-click OS trust scripts via `https trust`.
   const winOut = join(work, "trust-win.ps1");
   const trustWin = terminal(work);
-  assert.equal(await main(["https", "trust", "--os", "windows", "--data", data, "--out", winOut], trustWin.shell, {}), exitCodes.ok, trustWin.err.join("\n"));
+  assert.equal(
+    await main(["https", "trust", "--os", "windows", "--data", data, "--out", winOut], trustWin.shell, {}),
+    exitCodes.ok,
+    trustWin.err.join("\n"),
+  );
   assert.match(await readFile(winOut, "utf8"), /certutil\.exe -addstore -f Root/);
 
   // Upgrade pre-check now passes cleanly.
   const after = terminal(work);
-  assert.equal(await main(["upgrade", "--check", "--data", data, "--json"], after.shell, {}), exitCodes.ok, after.err.join("\n"));
+  assert.equal(
+    await main(["upgrade", "--check", "--data", data, "--json"], after.shell, {}),
+    exitCodes.ok,
+    after.err.join("\n"),
+  );
   const report = JSON.parse(after.out.join("\n")) as { ok: boolean; checks: { name: string; status: string }[] };
   assert.equal(report.ok, true);
-  assert.ok(report.checks.some(c => c.name === "tls" && c.status === "ok"));
+  assert.ok(report.checks.some((c) => c.name === "tls" && c.status === "ok"));
 });
 
-test("host commands support --help/-h, --flag=value, TTY guard on license set, and clear missing-HTTPS hints", async t => {
+test("host commands support --help/-h, --flag=value, TTY guard on license set, and clear missing-HTTPS hints", async (t) => {
   const work = await temporary(t, "host-help");
   for (const args of [
-    ["install", "--help"], ["install", "-h"],
-    ["https", "--help"], ["https", "init", "--help"], ["https", "renew", "--help"],
-    ["https", "export", "--help"], ["https", "trust", "--help"], ["https", "enroll", "--help"],
-    ["firewall", "--help"], ["firewall", "rules", "--help"], ["firewall", "show", "-h"],
-    ["license", "--help"], ["license", "set", "--help"],
-    ["upgrade", "--help"], ["upgrade", "-h"],
+    ["install", "--help"],
+    ["install", "-h"],
+    ["https", "--help"],
+    ["https", "init", "--help"],
+    ["https", "renew", "--help"],
+    ["https", "export", "--help"],
+    ["https", "trust", "--help"],
+    ["https", "enroll", "--help"],
+    ["firewall", "--help"],
+    ["firewall", "rules", "--help"],
+    ["firewall", "show", "-h"],
+    ["license", "--help"],
+    ["license", "set", "--help"],
+    ["upgrade", "--help"],
+    ["upgrade", "-h"],
   ]) {
     const run = terminal(work);
     assert.equal(await main(args, run.shell, {}), exitCodes.ok, args.join(" "));
@@ -246,16 +450,31 @@ test("host commands support --help/-h, --flag=value, TTY guard on license set, a
 
   // --flag=value works on firewall, install, and https init.
   const fw = terminal(work);
-  assert.equal(await main(["firewall", "rules", "--backend=ufw", "--https-port=3443", "--json"], fw.shell, {}), exitCodes.ok, fw.err.join("\n"));
+  assert.equal(
+    await main(["firewall", "rules", "--backend=ufw", "--https-port=3443", "--json"], fw.shell, {}),
+    exitCodes.ok,
+    fw.err.join("\n"),
+  );
   assert.equal(JSON.parse(fw.out.join("\n")).httpsPort, 3443);
 
   const dry = terminal(work);
-  assert.equal(await main(["install", `--data=${join(work, "d")}`, "--ip=192.168.10.20", "--port=3443", "--dry-run", "--json"], dry.shell, {}), exitCodes.ok, dry.err.join("\n"));
+  assert.equal(
+    await main(
+      ["install", `--data=${join(work, "d")}`, "--ip=192.168.10.20", "--port=3443", "--dry-run", "--json"],
+      dry.shell,
+      {},
+    ),
+    exitCodes.ok,
+    dry.err.join("\n"),
+  );
   assert.equal(JSON.parse(dry.out.join("\n")).origin, "https://192.168.10.20:3443");
 
   // Missing LAN HTTPS gives a clean not_configured error with hint instead of raw ENOENT.
   const missingTls = terminal(work);
-  assert.equal(await main(["https", "export", "--data", join(work, "empty"), "--out", join(work, "r.crt")], missingTls.shell, {}), exitCodes.not_configured);
+  assert.equal(
+    await main(["https", "export", "--data", join(work, "empty"), "--out", join(work, "r.crt")], missingTls.shell, {}),
+    exitCodes.not_configured,
+  );
   assert.match(missingTls.err.join("\n"), /ows https init --ip/);
 
   // Interactive TTY without --file refuses immediately instead of hanging on stdin.
@@ -265,58 +484,77 @@ test("host commands support --help/-h, --flag=value, TTY guard on license set, a
   assert.match(tty.err.join("\n"), /Supply --file/);
 });
 
-test("ows install checks both downloads before enabling the recorder and respects an external recorder", { skip: process.platform === "win32" }, async t => {
-  const work = await temporary(t, "recorder");
-  const data = join(work, "data");
-  const home = recorderHome(data);
-  const install = ["install", "--data", data, "--json", "--recorder"];
-  const { shell, err } = terminal(work);
-  const offline = shell.fetch;
-  assert.equal(await main(["install", "--data", data, "--no-recorder"], shell, {}), exitCodes.ok);
-  assert.equal(recorderDisabled(home), true);
+test(
+  "ows install checks both downloads before enabling the recorder and respects an external recorder",
+  { skip: process.platform === "win32" },
+  async (t) => {
+    const work = await temporary(t, "recorder");
+    const data = join(work, "data");
+    const home = recorderHome(data);
+    const install = ["install", "--data", data, "--json", "--recorder"];
+    const { shell, err } = terminal(work);
+    const offline = shell.fetch;
+    assert.equal(await main(["install", "--data", data, "--no-recorder"], shell, {}), exitCodes.ok);
+    assert.equal(recorderDisabled(home), true);
 
-  await mkdir(join(work, "bin"));
-  for (const name of ["ffmpeg", "ffprobe"]) {
-    const tool = '#!/bin/sh\nif [ "$1" = "-L" ]; then echo "GNU Lesser General Public License"; else echo "' + name + ' version 9.1"; echo "configuration: --disable-gpl"; fi\n';
-    await writeFile(join(work, "bin", name), tool, { mode: 0o755 });
-  }
-  const archive = execFileSync("tar", ["-czf", "-", "bin"], { cwd: work });
-  let digest = "sha256:" + "0".repeat(64);
-  const downloads: string[] = [];
-  shell.fetch = async url => {
-    downloads.push(String(url));
-    if (String(url).startsWith("https://api.github.com/")) return Response.json({ assets: [{ name: recorderAsset, digest }] });
-    if (String(url).startsWith("https://ciscobinary.openh264.org/")) return Response.error();
-    return fetch("data:application/gzip;base64," + archive.toString("base64"));
-  };
-  assert.notEqual(await main(install, shell, {}), exitCodes.ok);
-  assert.equal(recorderDisabled(home), true);
-  assert.match(err.join("\n"), /SHA-256/);
-  const broken = join(home, recorderAsset.slice(0, -".tar.gz".length));
-  await mkdir(broken);
-  digest = "sha256:" + createHash("sha256").update(archive).digest("hex");
-  assert.notEqual(await main(install, shell, {}), exitCodes.ok);
-  assert.equal(recorderDisabled(home), true);
-  assert.match(downloads.at(-1)!, /^https:\/\/ciscobinary\.openh264\.org\//);
-  assert.match(err.join("\n"), /Cisco OpenH264 download failed/);
-  assert.ok(existsSync(broken), "a failed repair keeps the original installation");
-  shell.fetch = offline;
-  const tools = toolsAt(work);
-  await verifyRecorderTools(tools);
-  await writeFile(tools.WORKSPACE_FFPROBE, '#!/bin/sh\necho "ffprobe version 9.1"\necho "configuration: --enable-gpl"\necho "GNU Lesser General Public License"\n');
-  await assert.rejects(recorderTools(home, tools), /LGPL/);
-  const external = terminal(work);
-  assert.equal(await main(["install", "--data", join(work, "other"), "--json"], external.shell, { WORKSPACE_RECORDING_URL: "http://external" }), exitCodes.ok);
-  assert.equal(JSON.parse(external.out.join("\n")).recorder, "external");
-});
+    await mkdir(join(work, "bin"));
+    for (const name of ["ffmpeg", "ffprobe"]) {
+      const tool =
+        '#!/bin/sh\nif [ "$1" = "-L" ]; then echo "GNU Lesser General Public License"; else echo "' +
+        name +
+        ' version 9.1"; echo "configuration: --disable-gpl"; fi\n';
+      await writeFile(join(work, "bin", name), tool, { mode: 0o755 });
+    }
+    const archive = execFileSync("tar", ["-czf", "-", "bin"], { cwd: work });
+    let digest = "sha256:" + "0".repeat(64);
+    const downloads: string[] = [];
+    shell.fetch = async (url) => {
+      downloads.push(String(url));
+      if (String(url).startsWith("https://api.github.com/"))
+        return Response.json({ assets: [{ name: recorderAsset, digest }] });
+      if (String(url).startsWith("https://ciscobinary.openh264.org/")) return Response.error();
+      return fetch("data:application/gzip;base64," + archive.toString("base64"));
+    };
+    assert.notEqual(await main(install, shell, {}), exitCodes.ok);
+    assert.equal(recorderDisabled(home), true);
+    assert.match(err.join("\n"), /SHA-256/);
+    const broken = join(home, recorderAsset.slice(0, -".tar.gz".length));
+    await mkdir(broken);
+    digest = "sha256:" + createHash("sha256").update(archive).digest("hex");
+    assert.notEqual(await main(install, shell, {}), exitCodes.ok);
+    assert.equal(recorderDisabled(home), true);
+    assert.match(downloads.at(-1)!, /^https:\/\/ciscobinary\.openh264\.org\//);
+    assert.match(err.join("\n"), /Cisco OpenH264 download failed/);
+    assert.ok(existsSync(broken), "a failed repair keeps the original installation");
+    shell.fetch = offline;
+    const tools = toolsAt(work);
+    await verifyRecorderTools(tools);
+    await writeFile(
+      tools.WORKSPACE_FFPROBE,
+      '#!/bin/sh\necho "ffprobe version 9.1"\necho "configuration: --enable-gpl"\necho "GNU Lesser General Public License"\n',
+    );
+    await assert.rejects(recorderTools(home, tools), /LGPL/);
+    const external = terminal(work);
+    assert.equal(
+      await main(["install", "--data", join(work, "other"), "--json"], external.shell, {
+        WORKSPACE_RECORDING_URL: "http://external",
+      }),
+      exitCodes.ok,
+    );
+    assert.equal(JSON.parse(external.out.join("\n")).recorder, "external");
+  },
+);
 
-test("server recording asks once in the terminal language, defaults to no and never prompts in batch jobs", async t => {
+test("server recording asks once in the terminal language, defaults to no and never prompts in batch jobs", async (t) => {
   const work = await temporary(t, "recorder-choice");
   const data = join(work, "data");
   const { shell, err } = terminal(work);
   const prompts: string[] = [];
   shell.interactive = true;
-  shell.ask = async question => { prompts.push(question); return ""; };
+  shell.ask = async (question) => {
+    prompts.push(question);
+    return "";
+  };
   const install = ["install", "--data", data];
   assert.equal(await main([...install, "--dry-run"], shell, {}), exitCodes.ok);
   assert.equal(await main([...install, "--json"], shell, {}), exitCodes.ok);
@@ -343,8 +581,14 @@ test("server recording asks once in the terminal language, defaults to no and ne
 
   const fresh = join(work, "fresh");
   let requests = 0;
-  shell.ask = async question => { prompts.push(question); return "Y"; };
-  shell.fetch = async () => { requests++; return Response.error(); };
+  shell.ask = async (question) => {
+    prompts.push(question);
+    return "Y";
+  };
+  shell.fetch = async () => {
+    requests++;
+    return Response.error();
+  };
   assert.equal(await main(["install", "--data", fresh], shell, { LANG: "en_US" }), exitCodes.ok);
   assert.match(err.join("\n"), /ows install --recorder to retry/);
   assert.match(prompts[1], /Meeting recording runs on this Open Workspace server/);

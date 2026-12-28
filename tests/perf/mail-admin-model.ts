@@ -16,7 +16,8 @@ export interface ModelCall {
 // Only the selected model's chat endpoint is forwarded.
 export async function modelMeter(t: TestContext, model: string, calls: ModelCall[]) {
   const url = new URL(process.env.EVAL_MODEL_URL!);
-  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash) throw Error("Expected an HTTPS model endpoint.");
+  if (url.protocol !== "https:" || url.username || url.password || url.search || url.hash)
+    throw Error("Expected an HTTPS model endpoint.");
   const key = readFileSync(process.env.EVAL_MODEL_KEY_FILE!, "utf8").trim();
   if (!key || /\s/.test(key)) throw Error("Expected a file containing one key.");
   const token = randomUUID();
@@ -32,13 +33,17 @@ export async function modelMeter(t: TestContext, model: string, calls: ModelCall
       const data = JSON.parse(body);
       if (data.model !== model) return res.writeHead(400).end();
       const previous = data.messages.findLast((m: { role: string }) => m.role === "assistant");
-      const reads = (previous?.tool_calls ?? []).map((item: { function: ModelCall["reads"][number] }) => item.function)
+      const reads = (previous?.tool_calls ?? [])
+        .map((item: { function: ModelCall["reads"][number] }) => item.function)
         .filter((f: ModelCall["reads"][number]) => f.name === "mail_external_get");
       call = { model, reads };
       calls.push(call);
       const upstream = await fetch(url.href.replace(/\/$/, "") + "/chat/completions", {
-        method: req.method, headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
-        body: body || undefined, redirect: "error", signal: AbortSignal.timeout(120_000),
+        method: req.method,
+        headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
+        body: body || undefined,
+        redirect: "error",
+        signal: AbortSignal.timeout(120_000),
       });
       call.status = upstream.status;
       if (!upstream.ok) return res.writeHead(upstream.status).end();
@@ -53,7 +58,9 @@ export async function modelMeter(t: TestContext, model: string, calls: ModelCall
         try {
           const usage = JSON.parse(line.replace(/^data: */, "")).usage;
           if (usage?.total_tokens) call.tokens = usage.total_tokens;
-        } catch { /* Interleaved streaming events can contain ordinary text. */ }
+        } catch {
+          /* Interleaved streaming events can contain ordinary text. */
+        }
       }
       res.end();
     } catch {
@@ -63,6 +70,9 @@ export async function modelMeter(t: TestContext, model: string, calls: ModelCall
   });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
-  t.after(() => { server.close(); server.closeAllConnections(); });
+  t.after(() => {
+    server.close();
+    server.closeAllConnections();
+  });
   return { address: "http://127.0.0.1:" + (server.address() as AddressInfo).port + "/v1", key: token };
 }

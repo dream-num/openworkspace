@@ -5,7 +5,8 @@ export default {
   "organization.csv.changeName": "名前：{before} → {after}",
   "organization.csv.changeRole": "役割：{before} → {after}",
   "organization.csv.changeState": "ステータス：{before} → {after}",
-  "organization.csv.computedGroup": "動的グループ「{name}」のメンバーはルールで自動的に決まるため、CSV インポートでは変更できません。",
+  "organization.csv.computedGroup":
+    "動的グループ「{name}」のメンバーはルールで自動的に決まるため、CSV インポートでは変更できません。",
   "organization.csv.control": "{label} に制御文字が含まれています。",
   "organization.csv.cost": "コストセンター：{value}",
   "organization.csv.create": "メンバーを作成（{role}）",
@@ -18,7 +19,8 @@ export default {
   "organization.csv.employee": "社員 ID：{value}",
   "organization.csv.empty": "CSV の内容を空にすることはできません。",
   "organization.csv.forbidden": "CSV でメンバーを一括インポートできるのは組織の管理者だけです。",
-  "organization.csv.formula": "{label} は表計算の数式文字「{character}」で始まっています。CSV 数式インジェクションを防ぐため、この値は使用できません。",
+  "organization.csv.formula":
+    "{label} は表計算の数式文字「{character}」で始まっています。CSV 数式インジェクションを防ぐため、この値は使用できません。",
   "organization.csv.groupMissing": "グループ「{name}」は存在せず、createGroups が無効です。",
   "organization.csv.groups": "グループ：{value}",
   "organization.csv.header": "CSV ヘッダーには email 列が必要です。",
@@ -55,7 +57,8 @@ export default {
   "organization.departmentCsv.add": "{row} 行目：委任された範囲外の部署を兼務先に追加することはできません。",
   "organization.departmentCsv.admin": "{row} 行目：部署の管理者は組織の管理者を変更できません。",
   "organization.departmentCsv.archived": "{row} 行目：部署コード「{code}」はアーカイブ済みの部署のものです。",
-  "organization.departmentCsv.broader": "{row} 行目：「{member}」を、現在の所属部署よりもあなたの管理権限が広い部署に移動することはできません。",
+  "organization.departmentCsv.broader":
+    "{row} 行目：「{member}」を、現在の所属部署よりもあなたの管理権限が広い部署に移動することはできません。",
   "organization.departmentCsv.code": "{row} 行目：部署コード「{code}」が無効です。",
   "organization.departmentCsv.cost": "{row} 行目：cost_center が {limit} 文字を超えています。",
   "organization.departmentCsv.create": "{row} 行目：部署「{path}」の作成は委任された管理範囲外です。",
@@ -65,26 +68,34 @@ export default {
   "organization.departmentCsv.destination": "{row} 行目：移動先の同じ階層に「{name}」という部署がすでにあります。",
   "organization.departmentCsv.duplicate": "{row} 行目：同じ階層の別の部署が「{name}」という名前を使用しています。",
   "organization.departmentCsv.employee": "{row} 行目：employee_id が {limit} 文字を超えています。",
-  "organization.departmentCsv.formula": "{row} 行目の列「{column}」は許可されていない表計算の数式文字で始まっています。",
-  "organization.departmentCsv.header": "CSV ヘッダーには department_path（または org_unit_path / primary_department_path）、email、user_id のいずれか 1 つ以上が必要です。",
+  "organization.departmentCsv.formula":
+    "{row} 行目の列「{column}」は許可されていない表計算の数式文字で始まっています。",
+  "organization.departmentCsv.header":
+    "CSV ヘッダーには department_path（または org_unit_path / primary_department_path）、email、user_id のいずれか 1 つ以上が必要です。",
   "organization.departmentCsv.inactive": "{row} 行目：「{member}」はゲスト以外の有効なメンバーである必要があります。",
-  "organization.departmentCsv.invalid": "{row} 行目：Google 形式の部署パス「{path}」が無効です。/Sales/East のように入力してください。",
+  "organization.departmentCsv.invalid":
+    "{row} 行目：Google 形式の部署パス「{path}」が無効です。/Sales/East のように入力してください。",
   "organization.departmentCsv.manager": "{row} 行目：ゲスト以外の有効なメンバーに上司「{manager}」が見つかりません。",
   "organization.departmentCsv.memberMove": "{row} 行目：メンバー「{member}」の異動は委任された部署の範囲外です。",
   "organization.departmentCsv.missing": "{row} 行目：この組織にメンバー「{member}」が見つかりません。",
   "organization.departmentCsv.move": "{row} 行目：部署「{name}」の移動は委任された管理範囲外です。",
   "organization.departmentCsv.moveDepth": "{row} 行目：「{name}」を移動すると階層の上限 {limit} を超えます。",
   "organization.departmentCsv.order": "{row} 行目：sort_order「{order}」は整数である必要があります。",
-  "organization.departmentCsv.primary": "{row} 行目：「{member}」に主所属の部署を設定してから兼務先を割り当ててください。",
+  "organization.departmentCsv.primary":
+    "{row} 行目：「{member}」に主所属の部署を設定してから兼務先を割り当ててください。",
   "organization.departmentCsv.profile": "{row} 行目：「{member}」のプロフィールの更新は委任された部署の範囲外です。",
   "organization.departmentCsv.refused": "CSV のインポートが拒否されました。検証エラー {count} 件。{first}",
   "organization.departmentCsv.remove": "{row} 行目：部署の管理者はメンバーをすべての部署から外すことはできません。",
-  "organization.departmentCsv.removeSecondary": "{row} 行目：委任された範囲外の部署を兼務先から削除することはできません。",
-  "organization.departmentCsv.repeat": "{row} 行目：メンバー「{member}」は {previous} 行目にもあります。後の行を優先します。",
-  "organization.departmentCsv.reportCycle": "{row} 行目：この上司を割り当てると「{member}」の指揮命令系統が循環します。",
+  "organization.departmentCsv.removeSecondary":
+    "{row} 行目：委任された範囲外の部署を兼務先から削除することはできません。",
+  "organization.departmentCsv.repeat":
+    "{row} 行目：メンバー「{member}」は {previous} 行目にもあります。後の行を優先します。",
+  "organization.departmentCsv.reportCycle":
+    "{row} 行目：この上司を割り当てると「{member}」の指揮命令系統が循環します。",
   "organization.departmentCsv.rows": "CSV は {rows} 行で、上限の {limit} 行を超えています。",
   "organization.departmentCsv.scim": "部署ツリーは SCIM プロビジョニングによって管理されています。",
-  "organization.departmentCsv.secondary": "{row} 行目：兼務先の部署「{path}」が主所属の部署と同じためスキップしました。",
+  "organization.departmentCsv.secondary":
+    "{row} 行目：兼務先の部署「{path}」が主所属の部署と同じためスキップしました。",
   "organization.departmentCsv.self": "{row} 行目：「{member}」を自分自身の上司に設定することはできません。",
   "organization.departmentCsv.size": "CSV データが上限の {limit} バイトを超えています。",
   "organization.departmentCsv.skipped": "{row} 行目は部署パスもメンバー ID もないためスキップしました。",
@@ -93,7 +104,8 @@ export default {
   "organization.departmentCsv.update": "{row} 行目：部署「{name}」の更新は委任された管理範囲外です。",
   "organization.groupMail.body": "（本文なし）",
   "organization.groupMail.subject": "（件名なし）",
-  "organization.inviteMail.body": "{name} さんがあなたを Open Workspace の {organization} に招待しました。\n\n参加するには次のリンクを開いてください。このリンクは {expiry} までに 1 回だけ使用できます。\n{link}\n",
+  "organization.inviteMail.body":
+    "{name} さんがあなたを Open Workspace の {organization} に招待しました。\n\n参加するには次のリンクを開いてください。このリンクは {expiry} までに 1 回だけ使用できます。\n{link}\n",
   "organization.inviteMail.subject": "{name} さんがあなたを {organization} に招待しました",
   "organization.parse.empty": "CSV にはヘッダー行と 1 行以上のデータが必要です。",
   "organization.parse.quote": "CSV の引用符で囲まれていないフィールドに予期しない引用符があります。",
@@ -106,15 +118,22 @@ export default {
   "organization.roleCsv.path": "部署パス「{path}」が無効です。",
   "organization.roleCsv.role": "不明な組織の役割「{role}」です。",
   "organization.roleCsv.rows": "CSV は {rows} 行で、上限の {limit} 行を超えています。",
-  "organization.roleCsv.scope": "範囲「{scope}」が無効です。department_only または department_and_below を使用してください。",
+  "organization.roleCsv.scope":
+    "範囲「{scope}」が無効です。department_only または department_and_below を使用してください。",
   "organization.roleCsv.size": "CSV の内容が上限の {limit} バイトを超えています。",
-  "organization.sod.nested": "職務分掌の競合：このユーザーの {parent} での「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。",
+  "organization.sod.nested":
+    "職務分掌の競合：このユーザーの {parent} での「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。",
   "organization.sod.root": "組織のルート（/）",
-  "organization.sod.same": "職務分掌の競合：このユーザーは {place} で「{first}」と「{second}」を兼任できません{suffix}。",
-  "organization.sod.wide": "職務分掌の競合：このユーザーの組織全体にわたる「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。",
-  "organization.refusal.lockedGroup": "このグループには管理者ロールが割り当てられています。メンバーを変更できるのは、それらのロールの権限を持つ管理者だけです。",
-  "organization.refusal.selfEditable": "{attribute, select, title {役職} other {場所}}は本人が編集できるため、グループの所属条件には使えません。先に本人による編集をオフにしてください。",
+  "organization.sod.same":
+    "職務分掌の競合：このユーザーは {place} で「{first}」と「{second}」を兼任できません{suffix}。",
+  "organization.sod.wide":
+    "職務分掌の競合：このユーザーの組織全体にわたる「{first}」の範囲が、{place} の「{second}」と重複しています{suffix}。",
+  "organization.refusal.lockedGroup":
+    "このグループには管理者ロールが割り当てられています。メンバーを変更できるのは、それらのロールの権限を持つ管理者だけです。",
+  "organization.refusal.selfEditable":
+    "{attribute, select, title {役職} other {場所}}は本人が編集できるため、グループの所属条件には使えません。先に本人による編集をオフにしてください。",
   "organization.refusal.groupCreation": "この組織でグループを作成できるのは管理者だけです。",
-  "organization.refusal.alreadyMember": "このユーザーはすでにグループのメンバーです。ロールはメンバー一覧で変更してください。",
+  "organization.refusal.alreadyMember":
+    "このユーザーはすでにグループのメンバーです。ロールはメンバー一覧で変更してください。",
   "organization.refusal.departed": "このユーザーは組織を離れています。変更する前に復帰させてください。",
 };

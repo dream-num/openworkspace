@@ -11,7 +11,13 @@ export const packageScratch = process.env.TMPDIR || "/var/tmp";
 export async function stageLinuxPayload(root, tarball) {
   const files = join(root, "usr/lib/open-workspace-server");
   const bundle = join(files, "payload");
-  for (const path of [files, join(root, "usr/bin"), join(root, "etc/open-workspace"), join(root, "usr/lib/sysusers.d"), join(root, "usr/lib/tmpfiles.d")]) {
+  for (const path of [
+    files,
+    join(root, "usr/bin"),
+    join(root, "etc/open-workspace"),
+    join(root, "usr/lib/sysusers.d"),
+    join(root, "usr/lib/tmpfiles.d"),
+  ]) {
     await mkdir(path, { recursive: true });
   }
   await chmod(join(root, "etc/open-workspace"), 0o750);
@@ -19,8 +25,17 @@ export async function stageLinuxPayload(root, tarball) {
   await copyFile(join(source, "service.mjs"), join(files, "service.mjs"));
   await copyFile(join(source, "ows"), join(root, "usr/bin/ows"));
   await chmod(join(root, "usr/bin/ows"), 0o755);
-  await writeFile(join(root, "etc/open-workspace/server.env"), "# Optional workspace settings, read by the service's Node runtime.\n");
-  await writeFile(join(root, "usr/lib/sysusers.d/open-workspace.conf"), 'u open-workspace - "Open Workspace" /var/lib/open-workspace /usr/sbin/nologin\n');
-  await writeFile(join(root, "usr/lib/tmpfiles.d/open-workspace.conf"), "d /etc/open-workspace 0750 root open-workspace -\nd /var/lib/open-workspace 0700 open-workspace open-workspace -\n");
+  await writeFile(
+    join(root, "etc/open-workspace/server.env"),
+    "# Optional workspace settings, read by the service's Node runtime.\n",
+  );
+  await writeFile(
+    join(root, "usr/lib/sysusers.d/open-workspace.conf"),
+    'u open-workspace - "Open Workspace" /var/lib/open-workspace /usr/sbin/nologin\n',
+  );
+  await writeFile(
+    join(root, "usr/lib/tmpfiles.d/open-workspace.conf"),
+    "d /etc/open-workspace 0750 root open-workspace -\nd /var/lib/open-workspace 0700 open-workspace open-workspace -\n",
+  );
   return version;
 }

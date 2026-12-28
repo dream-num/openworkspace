@@ -1,22 +1,29 @@
 import assert from "node:assert/strict";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
+import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
-import { after, test, type TestContext } from "node:test";
+import { after, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { routes, type Session } from "@open-workspace/core/api";
-import { toolName, type CatalogEntry } from "@open-workspace/core/capability";
+import { routes } from "@open-workspace/core/api";
+import type { Session } from "@open-workspace/core/api";
+import { toolName } from "@open-workspace/core/capability";
+import type { CatalogEntry } from "@open-workspace/core/capability";
 import type { EventEnvelope } from "@open-workspace/core/event";
 import {
   PRODUCT_FEEDBACK_CAPABILITIES,
   PRODUCT_FEEDBACK_MAX_SCREENSHOT_BYTES,
   productFeedbackSubmittedEvent,
-  type ProductFeedbackIssue,
 } from "@open-workspace/core/product-feedback";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import type { ProductFeedbackIssue } from "@open-workspace/core/product-feedback";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import { EVENTS } from "@open-workspace/server-core/events";
-import { PLATFORM_API, type ServerModule } from "@open-workspace/server-core/module";
+import { PLATFORM_API } from "@open-workspace/server-core/module";
+import type { ServerModule } from "@open-workspace/server-core/module";
 import { installed } from "./modules.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP82 RD.3 — Product Feedback Capabilities (`admin.feedback.{submit,list,get}`)
@@ -37,8 +44,7 @@ const ORIGIN = "https://workspace.example";
 
 // Minimal valid magic-byte payloads for PNG, JPEG, and WebP.
 const VALID_PNG_DATA_URL = `data:image/png;base64,${Buffer.from([
-  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
-  0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
 ]).toString("base64")}`;
 
 const VALID_JPEG_DATA_URL = `data:image/jpeg;base64,${Buffer.from([
@@ -46,8 +52,7 @@ const VALID_JPEG_DATA_URL = `data:image/jpeg;base64,${Buffer.from([
 ]).toString("base64")}`;
 
 const VALID_WEBP_DATA_URL = `data:image/webp;base64,${Buffer.from([
-  0x52, 0x49, 0x46, 0x46, 0x14, 0x00, 0x00, 0x00,
-  0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x20,
+  0x52, 0x49, 0x46, 0x46, 0x14, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50, 0x56, 0x50, 0x38, 0x20,
 ]).toString("base64")}`;
 
 let pg: TestPostgres | undefined;
@@ -55,11 +60,7 @@ after(async () => {
   await pg?.stop();
 });
 
-async function setupHarness(
-  t: TestContext,
-  engine: "sqlite" | "postgres",
-  extraEnv: Record<string, string> = {},
-) {
+async function setupHarness(t: TestContext, engine: "sqlite" | "postgres", extraEnv: Record<string, string> = {}) {
   let dbEnv: Record<string, string> = {};
   if (engine === "postgres") {
     pg ??= await startTestPostgres();
@@ -78,7 +79,11 @@ async function setupHarness(
       const stop = services.get(EVENTS).listen((ev) => {
         capturedEvents.push(ev);
       });
-      return { close() { stop(); } };
+      return {
+        close() {
+          stop();
+        },
+      };
     },
   };
 
@@ -94,13 +99,13 @@ async function setupHarness(
     [...installed, observer],
   );
 
-  const okHttp = async <T,>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
+  const okHttp = async <T>(id: string, input: object = {}, headers: Headers = {}): Promise<T> => {
     const res = await ws.capability(id, input, headers);
     assert.equal(res.status, 200, `${id} failed (${res.status}): ${JSON.stringify(res.body)}`);
     return res.body as T;
   };
 
-  const callMcp = async <T = unknown,>(name: string, args: object, headers: Headers) => {
+  const callMcp = async <T = unknown>(name: string, args: object, headers: Headers) => {
     const res = await ws.mcp("tools/call", { name: toolName(name), arguments: args }, headers);
     assert.equal(res.status, 200, `MCP ${name} transport status ${res.status}`);
     const body = res.body as {
@@ -112,7 +117,9 @@ async function setupHarness(
     if (parsed === undefined && typeof text === "string") {
       try {
         parsed = JSON.parse(text) as T;
-      } catch { /* ignore non-JSON text */ }
+      } catch {
+        /* ignore non-JSON text */
+      }
     }
     return { ...body, parsed };
   };
@@ -310,7 +317,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 5. RBAC & visibility:
     //    - Guest refused on submit, list, get
     for (const [capId, payload] of [
-      [PRODUCT_FEEDBACK_CAPABILITIES.submit, { category: "other", summary: "Guest", description: "Nope", pagePath: "#/" }],
+      [
+        PRODUCT_FEEDBACK_CAPABILITIES.submit,
+        { category: "other", summary: "Guest", description: "Nope", pagePath: "#/" },
+      ],
       [PRODUCT_FEEDBACK_CAPABILITIES.list, {}],
       [PRODUCT_FEEDBACK_CAPABILITIES.get, { id: anonIssue.id }],
     ] as const) {
@@ -320,11 +330,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     //    - Non-admin member (Grace) lists ONLY her own opted-in issue (never anonymous or Bob's!)
     const graceList = await okHttp<{ issues: ProductFeedbackIssue[] }>(PRODUCT_FEEDBACK_CAPABILITIES.list, {}, grace);
-    assert.deepEqual(graceList.issues.map((i) => i.id), [graceSignedIssue.id]);
+    assert.deepEqual(
+      graceList.issues.map((i) => i.id),
+      [graceSignedIssue.id],
+    );
     assert.equal(graceList.issues[0]!.screenshotDataUrl, undefined, "list omits raw screenshotDataUrl by default");
 
     //    - Grace can get her own opted-in issue over HTTP and MCP, but is refused (403) on anon & Bob's
-    const graceOwnGet = await callMcp<ProductFeedbackIssue>(PRODUCT_FEEDBACK_CAPABILITIES.get, { id: graceSignedIssue.id }, graceMcp);
+    const graceOwnGet = await callMcp<ProductFeedbackIssue>(
+      PRODUCT_FEEDBACK_CAPABILITIES.get,
+      { id: graceSignedIssue.id },
+      graceMcp,
+    );
     assert.equal(graceOwnGet.parsed?.id, graceSignedIssue.id);
     assert.equal((await ws.capability(PRODUCT_FEEDBACK_CAPABILITIES.get, { id: anonIssue.id }, grace)).status, 403);
     assert.equal((await ws.capability(PRODUCT_FEEDBACK_CAPABILITIES.get, { id: webpIssue.id }, grace)).status, 403);
@@ -340,7 +357,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(adaDelegatedList.result?.isError, undefined);
     const delegatedIds = (adaDelegatedList.parsed?.issues ?? []).map((i) => i.id);
     assert.equal(delegatedIds.includes(anonIssue.id), false, "delegated non-administer token must not list anonIssue");
-    assert.equal(delegatedIds.includes(graceSignedIssue.id), false, "delegated non-administer token must not list graceSignedIssue");
+    assert.equal(
+      delegatedIds.includes(graceSignedIssue.id),
+      false,
+      "delegated non-administer token must not list graceSignedIssue",
+    );
     assert.equal(delegatedIds.includes(webpIssue.id), false, "delegated non-administer token must not list webpIssue");
     const adaDelegatedGetAnon = await ws.capability(
       PRODUCT_FEEDBACK_CAPABILITIES.get,
@@ -390,11 +411,7 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // 6. Cross-workspace isolation: Org B owner cannot see Org A feedback
     await ws.database.accounts.addAdministrator("ada@example.com", Date.now());
     await ws.database.accounts.claimAdministrator("ada@example.com", adaSession.principal!.user.id);
-    const orgB = await okHttp<{ id: string }>(
-      "organization.organization.create",
-      { name: "Other Org B" },
-      ada,
-    );
+    const orgB = await okHttp<{ id: string }>("organization.organization.create", { name: "Other Org B" }, ada);
     const orgBOwner = await ws.person("orgb-owner", "owner", orgB.id);
     const orgBList = await okHttp<{ issues: ProductFeedbackIssue[] }>(
       PRODUCT_FEEDBACK_CAPABILITIES.list,

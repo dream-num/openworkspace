@@ -18,7 +18,8 @@ import type { CapabilityDefinition, JsonSchema } from "./capability.ts";
 /** How a target is reached: a webhook that posts to one conversation, or an app installed in the company's account. */
 /** Chat owns this action; Flows presents its editor and supplies the trusted source event. */
 export const chatFlowSend = "chat.flowmessage.send";
-export const chatFlowSource = (event?: string) => event === "chat.message.created" || event === "chat.forwardrule.message";
+export const chatFlowSource = (event?: string) =>
+  event === "chat.message.created" || event === "chat.forwardrule.message";
 
 export const targetConnections = ["webhook", "app"] as const;
 export type TargetConnection = (typeof targetConnections)[number];
@@ -27,13 +28,27 @@ export type TargetConnection = (typeof targetConnections)[number];
  * What a target can do (BRG-003): post; post as a reply in a thread; edit a post; receive mentions of the app; receive
  * ordinary messages; write to one person; carry files. The connector declares only what it implements and verified.
  */
-export const targetAbilities = ["post", "threadReply", "edit", "mentions", "ordinaryMessages", "directMessages", "files"] as const;
+export const targetAbilities = [
+  "post",
+  "threadReply",
+  "edit",
+  "mentions",
+  "ordinaryMessages",
+  "directMessages",
+  "files",
+] as const;
 export type TargetAbility = (typeof targetAbilities)[number];
 export type TargetAbilities = Record<TargetAbility, boolean>;
 
 /** A target reached through a webhook offers sending alone (BRG-003, BAT-04). */
 export const webhookAbilities: Readonly<TargetAbilities> = {
-  post: true, threadReply: false, edit: false, mentions: false, ordinaryMessages: false, directMessages: false, files: false,
+  post: true,
+  threadReply: false,
+  edit: false,
+  mentions: false,
+  ordinaryMessages: false,
+  directMessages: false,
+  files: false,
 };
 
 /** A target is one conversation on a platform (a channel, a group, a space) or one person there. */
@@ -73,17 +88,27 @@ export function targetName(display: TargetDisplay): string {
   return `${display.workspace ? `${display.workspace} ` : ""}${display.platform} · ${display.conversation}`;
 }
 
-const text = (description: string, extra: Record<string, unknown> = {}): JsonSchema => ({ type: "string", minLength: 1, description, ...extra });
+const text = (description: string, extra: Record<string, unknown> = {}): JsonSchema => ({
+  type: "string",
+  minLength: 1,
+  description,
+  ...extra,
+});
 const flag = (description: string): JsonSchema => ({ type: "boolean", description });
-const object = (properties: Record<string, JsonSchema>, required: string[] = Object.keys(properties)): JsonSchema & { type: "object" } =>
-  ({ type: "object", additionalProperties: false, properties, required });
+const object = (
+  properties: Record<string, JsonSchema>,
+  required: string[] = Object.keys(properties),
+): JsonSchema & { type: "object" } => ({ type: "object", additionalProperties: false, properties, required });
 
-export const targetDisplaySchema = object({
-  platform: text("The platform's name as people know it, such as Slack or Feishu."),
-  workspace: text("The company's workspace, team or tenant on the platform, where it is known."),
-  conversation: text("The conversation's name, or the person's."),
-  detail: text("What tells two targets of the same name apart, such as the channel's purpose."),
-}, ["platform", "conversation"]);
+export const targetDisplaySchema = object(
+  {
+    platform: text("The platform's name as people know it, such as Slack or Feishu."),
+    workspace: text("The company's workspace, team or tenant on the platform, where it is known."),
+    conversation: text("The conversation's name, or the person's."),
+    detail: text("What tells two targets of the same name apart, such as the channel's purpose."),
+  },
+  ["platform", "conversation"],
+);
 
 export const targetAbilitiesSchema = object({
   post: flag("Posts a message."),
@@ -95,15 +120,25 @@ export const targetAbilitiesSchema = object({
   files: flag("Carries a file's copy."),
 });
 
-export const chatTargetSchema = object({
-  privatePairing: { type: "boolean" }, pairedWritesOnly: { type: "boolean" },
-  id: text("The workspace's own id of the target; never the platform's."),
-  platform: text("The connector's platform id, such as slack or feishu."),
-  connection: { enum: [...targetConnections], description: "How it is reached: a webhook for one conversation, or an installed app." },
-  kind: { enum: [...targetKinds], description: "A conversation on the platform (a channel, group or space) or one person." },
-  display: targetDisplaySchema,
-  can: targetAbilitiesSchema,
-}, ["id", "platform", "connection", "kind", "display", "can"]);
+export const chatTargetSchema = object(
+  {
+    privatePairing: { type: "boolean" },
+    pairedWritesOnly: { type: "boolean" },
+    id: text("The workspace's own id of the target; never the platform's."),
+    platform: text("The connector's platform id, such as slack or feishu."),
+    connection: {
+      enum: [...targetConnections],
+      description: "How it is reached: a webhook for one conversation, or an installed app.",
+    },
+    kind: {
+      enum: [...targetKinds],
+      description: "A conversation on the platform (a channel, group or space) or one person.",
+    },
+    display: targetDisplaySchema,
+    can: targetAbilitiesSchema,
+  },
+  ["id", "platform", "connection", "kind", "display", "can"],
+);
 
 // ---------------------------------------------------------------------------------------------------------------
 // Recipients.
@@ -118,7 +153,8 @@ export const recipientPurposes = ["forward", "rule", "flow"] as const;
 export type RecipientPurpose = (typeof recipientPurposes)[number];
 
 /** Whether Me may be offered for a purpose: never in a rule, nor in a flow shared in the organization. */
-export const offersMe = (purpose: RecipientPurpose = "forward", shared = false) => purpose === "forward" || (purpose === "flow" && !shared);
+export const offersMe = (purpose: RecipientPurpose = "forward", shared = false) =>
+  purpose === "forward" || (purpose === "flow" && !shared);
 
 /**
  * What the picker offers (BRG-011): the caller themselves; a member of the organization; a conversation in Chat (a
@@ -144,15 +180,23 @@ export type RecipientSection = (typeof recipientSections)[number];
 /** The section a recipient is shown in: Me, People and conversations, Outside conversations, Outside people. */
 export function recipientSection(recipient: Pick<RecipientRef, "kind">): RecipientSection {
   switch (recipient.kind) {
-    case "me": return "me";
-    case "member": case "conversation": return "inside";
-    case "target": return "outsideConversations";
-    case "outsidePerson": return "outsidePeople";
+    case "me":
+      return "me";
+    case "member":
+    case "conversation":
+      return "inside";
+    case "target":
+      return "outsideConversations";
+    case "outsidePerson":
+      return "outsidePeople";
   }
 }
 
 /** Why a recipient is shown and cannot be chosen: in English, and as `why`, a stable name the page translates. */
-export interface RecipientRefusal { why: string; reason: string }
+export interface RecipientRefusal {
+  why: string;
+  reason: string;
+}
 
 /** Kinds of conversation a recipient of kind `conversation` is. */
 export const recipientConversationKinds = ["self", "direct", "group", "space"] as const;
@@ -188,12 +232,22 @@ export interface Recipient {
 
 const placeRefSchema = object({
   kind: { enum: ["member", "conversation", "target", "outsidePerson"] },
-  id: text("A member's user id, a conversation's id, a target's id or an outside person's id, as chat.recipient.search gives it."),
+  id: text(
+    "A member's user id, a conversation's id, a target's id or an outside person's id, as chat.recipient.search gives it.",
+  ),
 });
 
 export const recipientRefSchema: JsonSchema = {
   oneOf: [
-    object({ kind: { const: "me" }, target: text("The target of the caller's own account on a platform: \"Me on Feishu\". Absent for their conversation with themselves.") }, ["kind"]),
+    object(
+      {
+        kind: { const: "me" },
+        target: text(
+          'The target of the caller\'s own account on a platform: "Me on Feishu". Absent for their conversation with themselves.',
+        ),
+      },
+      ["kind"],
+    ),
     placeRefSchema,
   ],
 };
@@ -215,18 +269,46 @@ const shown = (kind: RecipientKind, properties: Record<string, JsonSchema>, requ
 /** One schema per kind: each names what it is by `id`, Me only when it is the caller's account on a platform. */
 export const recipientSchema: JsonSchema = {
   oneOf: [
-    shown("me", { id: text("For Me on a platform, the target's id; absent for the caller's conversation with themselves."), target: chatTargetSchema }, []),
+    shown(
+      "me",
+      {
+        id: text("For Me on a platform, the target's id; absent for the caller's conversation with themselves."),
+        target: chatTargetSchema,
+      },
+      [],
+    ),
     shown("member", { id: text("The member's user id."), external: flag("A guest of the organization.") }, ["id"]),
-    shown("conversation", {
-      id: text("The conversation's id."), external: flag("A guest is in it."),
-      conversationKind: { enum: [...recipientConversationKinds], description: "self, direct, group or space." },
-      avatarPeople: { type: "array", items: object({
-        id: text("A member's user id."), name: { type: "string" }, picture: { type: "string" },
-      }, ["id", "name"]) },
-      memberCount: { type: "integer", minimum: 0, description: "How many people are in it." },
-    }, ["id", "conversationKind"]),
+    shown(
+      "conversation",
+      {
+        id: text("The conversation's id."),
+        external: flag("A guest is in it."),
+        conversationKind: { enum: [...recipientConversationKinds], description: "self, direct, group or space." },
+        avatarPeople: {
+          type: "array",
+          items: object(
+            {
+              id: text("A member's user id."),
+              name: { type: "string" },
+              picture: { type: "string" },
+            },
+            ["id", "name"],
+          ),
+        },
+        memberCount: { type: "integer", minimum: 0, description: "How many people are in it." },
+      },
+      ["id", "conversationKind"],
+    ),
     shown("target", { id: text("The target's id."), target: chatTargetSchema }, ["id", "target"]),
-    shown("outsidePerson", { id: text("The outside person's id."), account: text("The exact account it reaches."), target: chatTargetSchema }, ["id", "account"]),
+    shown(
+      "outsidePerson",
+      {
+        id: text("The outside person's id."),
+        account: text("The exact account it reaches."),
+        target: chatTargetSchema,
+      },
+      ["id", "account"],
+    ),
   ],
 };
 
@@ -282,29 +364,63 @@ export interface ForwardingRule {
 const ruleProperties = {
   id: text("The rule's id."),
   source: object({ conversation: text("The conversation in Chat whose new messages it forwards.") }),
-  recipients: { type: "array", minItems: 1, items: placeRefSchema, description: "Where it forwards to: never Me, since a rule is the conversation's." },
-  direction: { enum: [...ruleDirections], description: "one-way forwards, two-way also receives messages, and incoming reads only from the approved target." },
-  paused: object({ by: text("Who paused it, by user id."), at: { type: "integer", description: "When, in milliseconds since 1970." } }),
+  recipients: {
+    type: "array",
+    minItems: 1,
+    items: placeRefSchema,
+    description: "Where it forwards to: never Me, since a rule is the conversation's.",
+  },
+  direction: {
+    enum: [...ruleDirections],
+    description: "one-way forwards, two-way also receives messages, and incoming reads only from the approved target.",
+  },
+  paused: object({
+    by: text("Who paused it, by user id."),
+    at: { type: "integer", description: "When, in milliseconds since 1970." },
+  }),
   stopped: object({
     why: { enum: [...ruleStopReasons], description: "Why it stopped, a fixed name a page translates." },
     reason: text("The reason, in English."),
     at: { type: "integer", description: "When it stopped, in milliseconds since 1970." },
   }),
-  fields: { type: "array", minItems: 1, uniqueItems: true, items: { enum: [...ruleFields] }, description: "What of a message it sends." },
+  fields: {
+    type: "array",
+    minItems: 1,
+    uniqueItems: true,
+    items: { enum: [...ruleFields] },
+    description: "What of a message it sends.",
+  },
   flow: text("The flow that is the rule, once customized in Flows."),
   createdBy: text("Who made it, by user id."),
   createdAt: { type: "integer", description: "When it was made, in milliseconds since 1970." },
   changedAt: { type: "integer", description: "When it last changed, in milliseconds since 1970." },
 } satisfies Record<string, JsonSchema>;
-const ruleRequired = ["id", "source", "recipients", "direction", "state", "fields", "createdBy", "createdAt", "changedAt"];
+const ruleRequired = [
+  "id",
+  "source",
+  "recipients",
+  "direction",
+  "state",
+  "fields",
+  "createdBy",
+  "createdAt",
+  "changedAt",
+];
 const ruleIn = (state: RuleState, extra: string[], without: string[]) => ({
-  ...object({ ...ruleProperties, state: { const: state, description: "active, paused, or stopped with its reason." } }, [...ruleRequired, ...extra]),
+  ...object(
+    { ...ruleProperties, state: { const: state, description: "active, paused, or stopped with its reason." } },
+    [...ruleRequired, ...extra],
+  ),
   ...(without.length ? { not: { anyOf: without.map((name) => ({ required: [name] })) } } : {}),
 });
 
 /** A rule's state and its reason go together: a stopped rule says why, and only a stopped one; a paused one says who paused it. */
 export const forwardingRuleSchema: JsonSchema = {
-  oneOf: [ruleIn("active", [], ["paused", "stopped"]), ruleIn("paused", ["paused"], ["stopped"]), ruleIn("stopped", ["stopped"], [])],
+  oneOf: [
+    ruleIn("active", [], ["paused", "stopped"]),
+    ruleIn("paused", ["paused"], ["stopped"]),
+    ruleIn("stopped", ["stopped"], []),
+  ],
 };
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -341,23 +457,76 @@ export const RECIPIENT_SEARCH_LIMIT = 50;
 
 export const recipientCapabilities = {
   search: {
-    id: "chat.recipient.search", version: 1, module: "chat", kind: "query", effect: "none", idempotent: true, execution: "inline", openWorld: false,
-    channels: ["http", "mcp", "cli", "automation"], requires: { scopes: ["read"] },
-    acts: [{ act: "read", resource: "chat.conversation" }, { act: "read", resource: "organization.directory" }],
-    description: "Finds where the caller may send a message, by the start of a name: Me (the caller's conversation with themselves in Chat, and their own account on a platform that allows direct messages), members of the organization, the caller's group conversations and spaces, outside conversations the caller may send to, and outside people a platform lets the app write to. Only what the caller may send to is answered; a guest is offered only what a guest may reach. Answers in the picker's order with whether more matched.",
+    id: "chat.recipient.search",
+    version: 1,
+    module: "chat",
+    kind: "query",
+    effect: "none",
+    idempotent: true,
+    execution: "inline",
+    openWorld: false,
+    channels: ["http", "mcp", "cli", "automation"],
+    requires: { scopes: ["read"] },
+    acts: [
+      { act: "read", resource: "chat.conversation" },
+      { act: "read", resource: "organization.directory" },
+    ],
+    description:
+      "Finds where the caller may send a message, by the start of a name: Me (the caller's conversation with themselves in Chat, and their own account on a platform that allows direct messages), members of the organization, the caller's group conversations and spaces, outside conversations the caller may send to, and outside people a platform lets the app write to. Only what the caller may send to is answered; a guest is offered only what a guest may reach. Answers in the picker's order with whether more matched.",
     input: {
-      type: "object", additionalProperties: false,
+      type: "object",
+      additionalProperties: false,
       properties: {
-        query: { type: "string", maxLength: 200, description: "What was typed. Empty offers Me and the caller's most recent conversations." },
-        kinds: { type: "array", uniqueItems: true, items: { enum: [...recipientKinds] }, description: "What the place accepts; every kind when absent." },
-        purpose: { enum: [...recipientPurposes], description: "What the recipient is picked for: forward (the default), rule or flow. A rule, and a shared flow, are never offered Me. A rule needs from, a conversation the caller manages; only a rule is offered the targets kept for rules." },
-        shared: { type: "boolean", description: "For a flow: it is shared in the organization, so it names fixed recipients and never Me." },
-        from: { type: "string", minLength: 1, description: "The conversation the message comes from, as chat.conversation.list gives it: its rules decide what may be offered." },
-        message: { type: "string", minLength: 1, description: "For a forward: the message forwarded, in from. A message bridged from a platform goes outside only to that platform." },
-        meName: { type: "string", maxLength: 40, description: "What the reader's language calls Me, such as 我, so that typing it finds Me as typing me does." },
-        limit: { type: "integer", minimum: 1, maximum: RECIPIENT_SEARCH_LIMIT, description: "At most this many; 20 when absent." },
+        query: {
+          type: "string",
+          maxLength: 200,
+          description: "What was typed. Empty offers Me and the caller's most recent conversations.",
+        },
+        kinds: {
+          type: "array",
+          uniqueItems: true,
+          items: { enum: [...recipientKinds] },
+          description: "What the place accepts; every kind when absent.",
+        },
+        purpose: {
+          enum: [...recipientPurposes],
+          description:
+            "What the recipient is picked for: forward (the default), rule or flow. A rule, and a shared flow, are never offered Me. A rule needs from, a conversation the caller manages; only a rule is offered the targets kept for rules.",
+        },
+        shared: {
+          type: "boolean",
+          description: "For a flow: it is shared in the organization, so it names fixed recipients and never Me.",
+        },
+        from: {
+          type: "string",
+          minLength: 1,
+          description:
+            "The conversation the message comes from, as chat.conversation.list gives it: its rules decide what may be offered.",
+        },
+        message: {
+          type: "string",
+          minLength: 1,
+          description:
+            "For a forward: the message forwarded, in from. A message bridged from a platform goes outside only to that platform.",
+        },
+        meName: {
+          type: "string",
+          maxLength: 40,
+          description: "What the reader's language calls Me, such as 我, so that typing it finds Me as typing me does.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: RECIPIENT_SEARCH_LIMIT,
+          description: "At most this many; 20 when absent.",
+        },
       },
     },
-    output: { type: "object", required: ["results", "more"], additionalProperties: false, properties: { results: { type: "array", items: recipientSchema }, more: { type: "boolean" } } },
+    output: {
+      type: "object",
+      required: ["results", "more"],
+      additionalProperties: false,
+      properties: { results: { type: "array", items: recipientSchema }, more: { type: "boolean" } },
+    },
   },
 } satisfies Record<string, CapabilityDefinition>;

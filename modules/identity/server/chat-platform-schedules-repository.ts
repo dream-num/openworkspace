@@ -11,4 +11,7 @@ export interface PlatformScheduleRepository {
   advance(workspace: string, installation: string, id: string, occurrence: Instant, next: Instant): Promise<boolean>;
   remove(workspace: string, installation: string, id: string): Promise<boolean>;
 }
-export const PLATFORM_SCHEDULE_REPOSITORY = token<PlatformScheduleRepository>("identity.platform-schedules-repository", "scheduled work for chat installations");
+export const PLATFORM_SCHEDULE_REPOSITORY = token<PlatformScheduleRepository>(
+  "identity.platform-schedules-repository",
+  "scheduled work for chat installations",
+);

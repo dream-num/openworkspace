@@ -11,13 +11,25 @@ export type WhisperVariant = (typeof variants)[number];
 
 export async function installedWhisper(directory: string): Promise<WhisperVariant> {
   const files = await readdir(directory);
-  const variant = variants.find(name => files.includes(name + "-encoder.int8.onnx"));
+  const variant = variants.find((name) => files.includes(name + "-encoder.int8.onnx"));
   if (!variant) throw new Error("The model directory needs a supported Whisper encoder.");
   return variant;
 }
 
-export interface SpeechSegment { start: number; end: number; text: string; language?: string; speaker?: string; marks?: ("overlap" | "uncertainSpeaker")[] }
-export interface Recognition { text: string; language: string; duration: number; segments: SpeechSegment[] }
+export interface SpeechSegment {
+  start: number;
+  end: number;
+  text: string;
+  language?: string;
+  speaker?: string;
+  marks?: ("overlap" | "uncertainSpeaker")[];
+}
+export interface Recognition {
+  text: string;
+  language: string;
+  duration: number;
+  segments: SpeechSegment[];
+}
 export type Recognize = (file: File, signal: AbortSignal, language?: string) => Promise<Recognition>;
 
 /** A fixed input demuxer and pipe-only source keep uploaded recordings self-contained. */
@@ -33,12 +45,43 @@ async function samplesOf(file: File, ffmpeg: string, signal: AbortSignal) {
   signal.throwIfAborted();
   const pcm = await new Promise<Buffer>((resolve, reject) => {
     // Ordinary MP4 files store their sample table at the end. FFmpeg's temporary seek cache only reads our input pipe.
-    const input = format === "mov" ? ["-protocol_whitelist", "cache,pipe", "-read_ahead_limit", "-1", "-enable_drefs", "0", "-f", "mov", "-i", "cache:pipe:0"]
-      : ["-protocol_whitelist", "pipe", "-f", format, "-i", "pipe:0"];
-    const proc = execFile(ffmpeg, ["-nostdin", "-v", "error", "-xerror", ...input,
-      "-map", "0:a:0", "-ac", "1", "-ar", String(rate), "-f", "s16le", "pipe:1"],
-    { encoding: "buffer", maxBuffer: rate * 2 * 1800, timeout: 120_000, signal, killSignal: "SIGKILL" },
-    (error, result) => error ? reject(new Error("The recording could not be decoded within the service limits.")) : resolve(result));
+    const input =
+      format === "mov"
+        ? [
+            "-protocol_whitelist",
+            "cache,pipe",
+            "-read_ahead_limit",
+            "-1",
+            "-enable_drefs",
+            "0",
+            "-f",
+            "mov",
+            "-i",
+            "cache:pipe:0",
+          ]
+        : ["-protocol_whitelist", "pipe", "-f", format, "-i", "pipe:0"];
+    const proc = execFile(
+      ffmpeg,
+      [
+        "-nostdin",
+        "-v",
+        "error",
+        "-xerror",
+        ...input,
+        "-map",
+        "0:a:0",
+        "-ac",
+        "1",
+        "-ar",
+        String(rate),
+        "-f",
+        "s16le",
+        "pipe:1",
+      ],
+      { encoding: "buffer", maxBuffer: rate * 2 * 1800, timeout: 120_000, signal, killSignal: "SIGKILL" },
+      (error, result) =>
+        error ? reject(new Error("The recording could not be decoded within the service limits.")) : resolve(result),
+    );
     // FFmpeg may decline a recording before its input is exhausted. Its exit status reports the failure.
     proc.stdin?.on("error", () => {});
     proc.stdin?.end(bytes);
@@ -47,19 +90,29 @@ async function samplesOf(file: File, ffmpeg: string, signal: AbortSignal) {
   return Float32Array.from({ length: pcm.length / 2 }, (_, i) => pcm.readInt16LE(i * 2) / 32768);
 }
 
-export async function whisper(directory: string, ffmpeg: string, variant: WhisperVariant = "tiny.en", speakerEntry?: URL): Promise<Recognize> {
+export async function whisper(
+  directory: string,
+  ffmpeg: string,
+  variant: WhisperVariant = "tiny.en",
+  speakerEntry?: URL,
+): Promise<Recognize> {
   const encoder = join(directory, variant + "-encoder.int8.onnx");
   const decoder = join(directory, variant + "-decoder.int8.onnx");
   const tokens = join(directory, variant + "-tokens.txt");
-  await Promise.all([encoder, decoder, tokens].map(file => access(file)));
+  await Promise.all([encoder, decoder, tokens].map((file) => access(file)));
   const engine = await sherpa.OfflineRecognizer.createAsync({
     featConfig: { sampleRate: rate, featureDim: 80 },
-    modelConfig: { whisper: { encoder, decoder, task: "transcribe", enableSegmentTimestamps: 1 }, tokens, numThreads: 2, provider: "cpu" },
+    modelConfig: {
+      whisper: { encoder, decoder, task: "transcribe", enableSegmentTimestamps: 1 },
+      tokens,
+      numThreads: 2,
+      provider: "cpu",
+    },
   });
   return async (file, signal, hint) => {
     const samples = await samplesOf(file, ffmpeg, signal);
     const turns = speakerEntry ? await speakerTurns(speakerEntry, directory, samples, signal) : [];
-    const changes = speakerChanges(turns).map(seconds => Math.round(seconds * rate));
+    const changes = speakerChanges(turns).map((seconds) => Math.round(seconds * rate));
     let nextChange = 0;
     const segments: SpeechSegment[] = [];
     const texts: string[] = [];
@@ -73,13 +126,17 @@ export async function whisper(directory: string, ffmpeg: string, variant: Whispe
         for (let i = end - 4 * rate; i < at + 28 * rate; i += 320) {
           let energy = 0;
           for (let j = i; j < i + 320; j++) energy += samples[j] * samples[j];
-          if (energy < quietest) { quietest = energy; end = i + 160; }
+          if (energy < quietest) {
+            quietest = energy;
+            end = i + 160;
+          }
         }
       }
       while (nextChange < changes.length && changes[nextChange] <= at) nextChange++;
       if (nextChange < changes.length) end = Math.min(end, changes[nextChange]);
       // The model may anchor its first word at the beginning of a digitally silent lead-in.
-      let begin = at, last = end;
+      let begin = at,
+        last = end;
       while (begin < last && Math.abs(samples[begin]) <= 1 / 32768) begin++;
       while (last > begin && Math.abs(samples[last - 1]) <= 1 / 32768) last--;
       if (variant !== "tiny.en" && !hint) {
@@ -87,7 +144,11 @@ export async function whisper(directory: string, ffmpeg: string, variant: Whispe
         let quiet = 0;
         for (let i = begin; i < last; i++) {
           quiet = Math.abs(samples[i]) < 0.001 ? quiet + 1 : 0;
-          if (quiet === 2 * rate) { end = i + 1; last = end - quiet; break; }
+          if (quiet === 2 * rate) {
+            end = i + 1;
+            last = end - quiet;
+            break;
+          }
         }
       }
       at = end;
@@ -98,17 +159,30 @@ export async function whisper(directory: string, ffmpeg: string, variant: Whispe
       const result = await engine.decodeAsync(stream);
       const text = result.text.trim();
       const language = variant === "tiny.en" ? "en" : result.lang || "und";
-      if (text) { texts.push(text); languages.add(language); }
+      if (text) {
+        texts.push(text);
+        languages.add(language);
+      }
       const labels: string[] = result.segment_texts ?? [];
       for (const [i, label] of labels.entries()) {
         const start = result.segment_timestamps[i];
         const stop = Math.min((last - begin) / rate, start + result.segment_durations[i]);
         if (label.trim() && Number.isFinite(start) && Number.isFinite(stop) && start >= 0 && stop > start) {
-          segments.push({ start: begin / rate + start, end: begin / rate + stop, text: label.trim(), ...(variant !== "tiny.en" && { language }) });
+          segments.push({
+            start: begin / rate + start,
+            end: begin / rate + stop,
+            text: label.trim(),
+            ...(variant !== "tiny.en" && { language }),
+          });
         }
       }
     }
     if (turns.length) labelPassages(segments, turns);
-    return { text: texts.join(" "), language: languages.size > 1 ? "mul" : [...languages][0] ?? "und", duration: samples.length / rate, segments };
+    return {
+      text: texts.join(" "),
+      language: languages.size > 1 ? "mul" : ([...languages][0] ?? "und"),
+      duration: samples.length / rate,
+      segments,
+    };
   };
 }

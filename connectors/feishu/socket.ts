@@ -1,17 +1,34 @@
-import { holdChatSocket, type KeptChatConnection } from "@open-workspace/server-core/chat-platforms";
-import { decodeFrame, encodeFrame } from "./frame.ts";
-import { feishuHosts, type FeishuPlatform } from "./hosts.ts";
+import { holdChatSocket } from "@open-workspace/server-core/chat-platforms";
+import type { KeptChatConnection } from "@open-workspace/server-core/chat-platforms";
 import { parsed } from "./encryption.ts";
+import { decodeFrame, encodeFrame } from "./frame.ts";
+import { feishuHosts } from "./hosts.ts";
+import type { FeishuPlatform } from "./hosts.ts";
 
-interface Parts { started: number; count: number; bytes: number; chunks: Map<number, Uint8Array> }
+interface Parts {
+  started: number;
+  count: number;
+  bytes: number;
+  chunks: Map<number, Uint8Array>;
+}
 
 /** One reassembly cache per connection. Drop incomplete frames when the socket ends. */
 function assembler() {
   const pending = new Map<string, Parts>();
   const limit = 1024 * 1024;
   return (headers: Record<string, string>, bytes: Uint8Array, now: number) => {
-    const count = Number(headers.sum ?? 1), index = Number(headers.seq ?? 0), id = headers.message_id;
-    if (!Number.isInteger(count) || count < 1 || count > 1024 || !Number.isInteger(index) || index < 0 || index >= count || bytes.length > limit) {
+    const count = Number(headers.sum ?? 1),
+      index = Number(headers.seq ?? 0),
+      id = headers.message_id;
+    if (
+      !Number.isInteger(count) ||
+      count < 1 ||
+      count > 1024 ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= count ||
+      bytes.length > limit
+    ) {
       throw new Error("Invalid event frame.");
     }
     if (count === 1) return bytes;
@@ -41,7 +58,8 @@ export function feishuSocket(platform: FeishuPlatform): KeptChatConnection {
       const { appId, appSecret } = session.credentials;
       if (!appId || !appSecret || !session.bootstrap) return { reason: "rejected" };
       const response = await session.bootstrap({
-        method: "POST", url: feishuHosts[platform] + "/callback/ws/endpoint",
+        method: "POST",
+        url: feishuHosts[platform] + "/callback/ws/endpoint",
         headers: { "content-type": "application/json", locale: "en" },
         body: JSON.stringify({ AppID: appId, AppSecret: appSecret }),
       });

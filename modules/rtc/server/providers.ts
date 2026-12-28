@@ -29,23 +29,45 @@ export interface RtcProviderDescription {
   runs: "media-service";
 }
 
-export const rtcProviders: readonly RtcProviderDescription[] = [{
-  id: "mediasoup", name: "Media service (mediasoup)", protocols: { signaling: SIGNALING_PROTOCOL, media: MEDIA_RPC.version },
-  media: ["audio", "video", "screen"], interoperation: [], runs: "media-service",
-}];
+export const rtcProviders: readonly RtcProviderDescription[] = [
+  {
+    id: "mediasoup",
+    name: "Media service (mediasoup)",
+    protocols: { signaling: SIGNALING_PROTOCOL, media: MEDIA_RPC.version },
+    media: ["audio", "video", "screen"],
+    interoperation: [],
+    runs: "media-service",
+  },
+];
 
 export const providerSchema = {
-  type: "object", required: ["id", "name", "protocols", "media", "interoperation", "runs"],
+  type: "object",
+  required: ["id", "name", "protocols", "media", "interoperation", "runs"],
   description: "The media provider calls are bound to, with what it declares.",
   properties: {
     id: { type: "string", description: "The provider's id, the value of rtc.provider." },
     name: { type: "string" },
-    protocols: { type: "object", required: ["signaling", "media"], properties: {
-      signaling: { type: "string", description: "The signaling protocol devices speak with the workspace." },
-      media: { type: "integer", description: "The version of the protocol the workspace speaks with the media service." },
-    } },
+    protocols: {
+      type: "object",
+      required: ["signaling", "media"],
+      properties: {
+        signaling: { type: "string", description: "The signaling protocol devices speak with the workspace." },
+        media: {
+          type: "integer",
+          description: "The version of the protocol the workspace speaks with the media service.",
+        },
+      },
+    },
     media: { type: "array", items: { enum: ["audio", "video", "screen"] } },
-    interoperation: { type: "array", items: { type: "string" }, description: "Outside clients or networks that can join its calls. Empty: only the workspace's own clients; Matrix clients, SIP and the telephone network cannot." },
-    runs: { enum: ["media-service"], description: "Where media is forwarded: in a media service of its own, never in the workspace's API." },
+    interoperation: {
+      type: "array",
+      items: { type: "string" },
+      description:
+        "Outside clients or networks that can join its calls. Empty: only the workspace's own clients; Matrix clients, SIP and the telephone network cannot.",
+    },
+    runs: {
+      enum: ["media-service"],
+      description: "Where media is forwarded: in a media service of its own, never in the workspace's API.",
+    },
   },
 } as const;

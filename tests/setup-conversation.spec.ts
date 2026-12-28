@@ -47,10 +47,22 @@ test("SUT-07: an administrator confirms each group and each invitation in the se
 
     const names = ["Sales", "Support"];
     const addresses = Array.from({ length: 5 }, (_, index) => `person-${index + 1}@example.test`);
-    const acts = [...names.map(name => ({ name: "organization_group_save", arguments: { name } })),
-      ...addresses.map(email => ({ name: "organization_invitation_create", arguments: { email } }))];
-    await fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-4.1", responses: [{ text: "Which groups and addresses?" }, { toolCalls: acts }, { text: "I created the two groups and invited five people." }] }) });
+    const acts = [
+      ...names.map((name) => ({ name: "organization_group_save", arguments: { name } })),
+      ...addresses.map((email) => ({ name: "organization_invitation_create", arguments: { email } })),
+    ];
+    await fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4.1",
+        responses: [
+          { text: "Which groups and addresses?" },
+          { toolCalls: acts },
+          { text: "I created the two groups and invited five people." },
+        ],
+      }),
+    });
     await groups.click();
     await expect(pane.getByText("Which groups and addresses?", { exact: true })).toBeVisible();
     // Reading the current step keeps the help conversation and its next request available.
@@ -75,8 +87,12 @@ test("SUT-07: an administrator confirms each group and each invitation in the se
       expect(response.ok()).toBe(true);
       return response.json();
     };
-    expect((await read("organization.group.list")).map((group: { name: string }) => group.name)).toEqual(expect.arrayContaining(names));
-    expect((await read("organization.invitation.list")).map((invitation: { email: string }) => invitation.email).sort()).toEqual(addresses);
+    expect((await read("organization.group.list")).map((group: { name: string }) => group.name)).toEqual(
+      expect.arrayContaining(names),
+    );
+    expect(
+      (await read("organization.invitation.list")).map((invitation: { email: string }) => invitation.email).sort(),
+    ).toEqual(addresses);
     await page.goto(server.origin + "/#/admin/p/copilot.setup");
     await expect(page.getByRole("heading", { name: "Setup help" })).toBeVisible();
     await expect(page.getByRole("textbox", { name: /^Ask / })).toBeVisible();
@@ -88,11 +104,18 @@ test("SUT-07: an administrator confirms each group and each invitation in the se
       return response.json();
     };
     await call("copilot.speech.set", { readAloud: true });
-    await fetch(`http://127.0.0.1:${stub.port}/stub/script`, { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gpt-4.1", responses: [
-        { toolCalls: [{ name: "organization_group_save", arguments: { name: "Finance" } }] },
-        { text: "The setup group stays unchanged." }, { text: "Here is the regular answer." },
-      ] }) });
+    await fetch(`http://127.0.0.1:${stub.port}/stub/script`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "gpt-4.1",
+        responses: [
+          { toolCalls: [{ name: "organization_group_save", arguments: { name: "Finance" } }] },
+          { text: "The setup group stays unchanged." },
+          { text: "Here is the regular answer." },
+        ],
+      }),
+    });
     const adminField = page.getByRole("textbox", { name: /^Ask / });
     await adminField.fill("Set up a Finance group.");
     await adminField.press("Enter");
@@ -101,7 +124,9 @@ test("SUT-07: an administrator confirms each group and each invitation in the se
     const link = await pending.getByRole("link").getAttribute("href");
     const run = await page.locator(".cp-turn").filter({ has: pending }).getAttribute("data-run");
     expect(link).toBeTruthy();
-    await page.evaluate(() => { location.hash = "/copilot"; });
+    await page.evaluate(() => {
+      location.hash = "/copilot";
+    });
     const ordinary = page.getByRole("main", { name: /^Ask / });
     await expect(ordinary.getByRole("textbox", { name: /^Ask / })).toBeVisible();
     await expect(ordinary.getByText("Set up a Finance group.")).toHaveCount(0);
@@ -110,7 +135,9 @@ test("SUT-07: an administrator confirms each group and each invitation in the se
     const regularField = ordinary.getByRole("textbox", { name: /^Ask / });
     await regularField.fill("Reply to this regular conversation.");
     await regularField.press("Enter");
-    await expect.poll(async () => (await voiceFixture(page)).said.map(item => item.text)).toEqual(["Here is the regular answer."]);
+    await expect
+      .poll(async () => (await voiceFixture(page)).said.map((item) => item.text))
+      .toEqual(["Here is the regular answer."]);
   } finally {
     await server.stop();
     await stub.close();

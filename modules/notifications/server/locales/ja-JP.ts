@@ -1,6 +1,7 @@
 export default {
   "notifications.digest.account": "{count, plural, other {参考情報または折りたたまれた項目 # 件をまとめました}}。",
-  "notifications.notice.delivery.upgrade": "アップグレード後に元の宛先を確認できないため配信を停止しました。再送前に配信済みの宛先を確認してください。",
+  "notifications.notice.delivery.upgrade":
+    "アップグレード後に元の宛先を確認できないため配信を停止しました。再送前に配信済みの宛先を確認してください。",
   "notifications.notice.delivery.audience": "宛先が変更されました。お知らせを再確認してください。",
   "notifications.notice.delivery.author": "作成者にお知らせの送信権限がありません。",
   "notifications.notice.delivery.cancelled": "配信をキャンセルしました。",
@@ -11,8 +12,10 @@ export default {
   "notifications.call.missed": "{actor} さんからの不在着信",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} さんからの着信です",
-  "notifications.chat.title": "{reason, select, direct {{actor} さんからメッセージが届きました} mention {{actor} さんがチャットであなたにメンションしました} thread {{actor} さんがフォロー中のスレッドに返信しました} other {{actor} さんがメッセージを投稿しました}}",
-  "notifications.chat.unnamed": "{reason, select, direct {新しいダイレクトメッセージ} mention {チャットでメンションされました} thread {フォロー中のスレッドに新しい返信があります} other {チャットに新しいメッセージがあります}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor} さんからメッセージが届きました} mention {{actor} さんがチャットであなたにメンションしました} thread {{actor} さんがフォロー中のスレッドに返信しました} other {{actor} さんがメッセージを投稿しました}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {新しいダイレクトメッセージ} mention {チャットでメンションされました} thread {フォロー中のスレッドに新しい返信があります} other {チャットに新しいメッセージがあります}}",
   "notifications.commentAdded": "{actor} さんがフォロー中のファイルにコメントしました",
   "notifications.commentReply": "{actor} さんがあなたのコメントに返信しました",
   "notifications.delegateNeedsAccess": "この項目を処理する権限のある同僚を選択してください。",
@@ -21,24 +24,34 @@ export default {
   "notifications.documentEdited": "{actor} さんがフォロー中のファイルを編集しました",
   "notifications.fileShared": "{actor} さんがファイルまたはフォルダをあなたと共有しました",
   "notifications.labelCount": "{label}（{count, number}）",
-  "notifications.mail.footer": "このメールはワークスペースの通知設定に基づいて送信されています。受け取る通知はワークスペースの「通知」で変更できます。",
+  "notifications.mail.footer":
+    "このメールはワークスペースの通知設定に基づいて送信されています。受け取る通知はワークスペースの「通知」で変更できます。",
   "notifications.mail.open": "開く：{link}",
-  "notifications.mention.hidden": "メンションされた場所を開く権限がまだありません。{actor} さんに共有を依頼してください。",
-  "notifications.mention.title": "{where, select, comment {{actor} さんがコメントであなたにメンションしました} message {{actor} さんがメッセージであなたにメンションしました} todo {{actor} さんがタスクであなたにメンションしました} other {{actor} さんがあなたにメンションしました}}",
+  "notifications.mention.hidden":
+    "メンションされた場所を開く権限がまだありません。{actor} さんに共有を依頼してください。",
+  "notifications.mention.title":
+    "{where, select, comment {{actor} さんがコメントであなたにメンションしました} message {{actor} さんがメッセージであなたにメンションしました} todo {{actor} さんがタスクであなたにメンションしました} other {{actor} さんがあなたにメンションしました}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}：{title}",
-  "notifications.outbound.problem.address": "送信元アドレスがありません。組織のドメインを確認するか、送信元アドレスを設定してください。",
+  "notifications.outbound.problem.address":
+    "送信元アドレスがありません。組織のドメインを確認するか、送信元アドレスを設定してください。",
   "notifications.outbound.problem.host": "SMTP リレーのホストが未設定です。",
   "notifications.outbound.problem.notReady": "組織のメールサーバーの準備ができていません。",
-  "notifications.outbound.problem.off": "送信方法が選択されていません。組織独自のメールサーバーか SMTP リレーを選択してください。",
+  "notifications.outbound.problem.off":
+    "送信方法が選択されていません。組織独自のメールサーバーか SMTP リレーを選択してください。",
   "notifications.outbound.problem.password": "SMTP リレーのパスワードが未設定です。",
-  "notifications.outbound.problem.tls": "TLS なしで接続できるのはこのマシンのリレーのみです。STARTTLS または TLS を選択してください。",
-  "notifications.outbound.problem.unavailable": "組織のメールサーバーを提供するアプリがまだありません。SMTP リレーを選択してください。",
+  "notifications.outbound.problem.tls":
+    "TLS なしで接続できるのはこのマシンのリレーのみです。STARTTLS または TLS を選択してください。",
+  "notifications.outbound.problem.unavailable":
+    "組織のメールサーバーを提供するアプリがまだありません。SMTP リレーを選択してください。",
   "notifications.outbound.test.subject": "{organization} からのテストメール",
-  "notifications.outbound.test.text": "これは {organization} のワークスペースのメール送信を確認するためのメールです。送信元は {from} で、{route, select, server {組織独自のメールサーバー} other {SMTP リレー {host}}}を経由しました。\n\nこのメールが届いていれば、ワークスペースの招待、通知メール、お知らせも同じ経路で届きます。これ以上の操作は不要です。",
+  "notifications.outbound.test.text":
+    "これは {organization} のワークスペースのメール送信を確認するためのメールです。送信元は {from} で、{route, select, server {組織独自のメールサーバー} other {SMTP リレー {host}}}を経由しました。\n\nこのメールが届いていれば、ワークスペースの招待、通知メール、お知らせも同じ経路で届きます。これ以上の操作は不要です。",
   "notifications.request.about": "{text}",
-  "notifications.request.asked": "{kind, select, confirmation {{who} さんが操作の確認を求めています} access {{named, select, yes {{who} さんが「{name}」へのアクセスをリクエストしています} other {{who} さんがファイルへのアクセスをリクエストしています}}} grant {{who} さんが権限の付与を求めています} exception {{who} さんがルールの例外を求めています} other {{who} さんが判断を求めています}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {「{name}」にアクセスできるようになりました} other {アクセス リクエストが承認されました}}} other {リクエストが承認されました}}} declined {リクエストが却下されました} lapsed {期限内に判断されなかったため、リクエストは失効しました} cancelled {リクエストが取り下げられました} other {リクエストが終了しました}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} さんが操作の確認を求めています} access {{named, select, yes {{who} さんが「{name}」へのアクセスをリクエストしています} other {{who} さんがファイルへのアクセスをリクエストしています}}} grant {{who} さんが権限の付与を求めています} exception {{who} さんがルールの例外を求めています} other {{who} さんが判断を求めています}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {「{name}」にアクセスできるようになりました} other {アクセス リクエストが承認されました}}} other {リクエストが承認されました}}} declined {リクエストが却下されました} lapsed {期限内に判断されなかったため、リクエストは失効しました} cancelled {リクエストが取り下げられました} other {リクエストが終了しました}}",
   "notifications.request.reason": "理由：{text}",
   "notifications.someone": "誰か",
   "notifications.test.body": "送信時刻は {time} です。この通知が表示されればデバイスの設定は完了です。",

@@ -17,24 +17,29 @@ test("safeCsvCell neutralizes direct and leading-whitespace CSV formula injectio
   ]) {
     const out = safeCsvCell(payload);
     const unquoted = out.startsWith('"') && out.endsWith('"') ? out.slice(1, -1).replaceAll('""', '"') : out;
-    assert.ok(unquoted.startsWith("'"), `Expected formula neutralization for ${JSON.stringify(payload)}, got ${JSON.stringify(out)}`);
+    assert.ok(
+      unquoted.startsWith("'"),
+      `Expected formula neutralization for ${JSON.stringify(payload)}, got ${JSON.stringify(out)}`,
+    );
   }
   assert.equal(safeCsvCell("Ada Lovelace"), "Ada Lovelace");
   assert.equal(safeCsvCell("  Normal note"), "  Normal note");
 });
 
 test("Google and Outlook CSV export neutralizes leading-whitespace formulas and round-trips safely", () => {
-  const sample = [{
-    id: "c1",
-    name: { full: " =CMD|test", given: "Ada", family: "Lovelace" },
-    emails: ["ada@example.com"],
-    phones: [{ value: "+1 415 555 0100", kind: "mobile" as const }],
-    addresses: [],
-    extraFields: [{ label: "Office", value: "North" }],
-    company: "  +Acme",
-    title: "\n=Lead",
-    notes: "\t@SUM(A1)",
-  }];
+  const sample = [
+    {
+      id: "c1",
+      name: { full: " =CMD|test", given: "Ada", family: "Lovelace" },
+      emails: ["ada@example.com"],
+      phones: [{ value: "+1 415 555 0100", kind: "mobile" as const }],
+      addresses: [],
+      extraFields: [{ label: "Office", value: "North" }],
+      company: "  +Acme",
+      title: "\n=Lead",
+      notes: "\t@SUM(A1)",
+    },
+  ];
   const google = writeGoogleCsv(sample);
   assert.ok(google.includes("' =CMD|test"));
   assert.ok(google.includes("'  +Acme"));

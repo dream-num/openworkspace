@@ -2,9 +2,18 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
 import { Readable } from "node:stream";
-import { configurationOf, createSet, MANIFEST, openSet, readManifest, readPart, safeSubpath, verifySet } from "./backup.ts";
+import { test } from "node:test";
+import {
+  configurationOf,
+  createSet,
+  MANIFEST,
+  openSet,
+  readManifest,
+  readPart,
+  safeSubpath,
+  verifySet,
+} from "./backup.ts";
 
 /*
  * A backup set (EN3; ENT-041): its parts with their sizes and hashes, a key the customer holds, and `backup verify`
@@ -26,7 +35,13 @@ async function text(stream: Readable) {
   return Buffer.concat(chunks).toString("utf8");
 }
 
-const facts = { takenAt: 1, finishedAt: 2, database: "sqlite" as const, storage: "local" as const, notes: [] as string[] };
+const facts = {
+  takenAt: 1,
+  finishedAt: 2,
+  database: "sqlite" as const,
+  storage: "local" as const,
+  notes: [] as string[],
+};
 
 test("a set without a key: its parts as they were, each with its hash, and no secret key", async (t) => {
   const set = join(temporary(t), "set");
@@ -37,7 +52,16 @@ test("a set without a key: its parts as they were, each with its hash, and no se
   const manifest = await writer.finish({ ...facts });
   assert.equal(manifest.parts.length, 2);
   assert.equal(readFileSync(join(set, "originals/blobs/a"), "utf8"), "bytes of a");
-  assert.deepEqual(await verifySet(set), { ok: true, id: manifest.id, takenAt: 1, parts: 2, bytes: 14, encrypted: false, opened: false, problems: [] });
+  assert.deepEqual(await verifySet(set), {
+    ok: true,
+    id: manifest.id,
+    takenAt: 1,
+    parts: 2,
+    bytes: 14,
+    encrypted: false,
+    opened: false,
+    problems: [],
+  });
   await assert.rejects(createSet(set), /already holds a backup set/);
 
   writeFileSync(join(set, "originals/blobs/a"), "bytes of b");
@@ -62,26 +86,54 @@ test("a set with the customer's key: every part encrypted, the manifest sealed, 
   assert.throws(() => openSet(read, "another key that is long enough"), /does not open/);
   assert.throws(() => openSet(read, undefined), /encrypted/);
 
-  assert.deepEqual(await verifySet(set, passphrase), { ok: true, id: manifest.id, takenAt: 1, parts: 2, bytes: read.parts[0]!.bytes + read.parts[1]!.bytes, encrypted: true, opened: true, problems: [] });
+  assert.deepEqual(await verifySet(set, passphrase), {
+    ok: true,
+    id: manifest.id,
+    takenAt: 1,
+    parts: 2,
+    bytes: read.parts[0]!.bytes + read.parts[1]!.bytes,
+    encrypted: true,
+    opened: true,
+    problems: [],
+  });
   // Without the key the sizes and hashes are still checked.
   assert.equal((await verifySet(set)).ok, true);
 
   // A manifest changed to match a changed part no longer carries its seal.
   const changed = { ...read, takenAt: 99 };
   writeFileSync(join(set, MANIFEST), JSON.stringify(changed));
-  assert.deepEqual((await verifySet(set, passphrase)).problems, ["This key does not open the backup set, or its manifest was changed."]);
+  assert.deepEqual((await verifySet(set, passphrase)).problems, [
+    "This key does not open the backup set, or its manifest was changed.",
+  ]);
 });
 
 test("the configuration a set keeps leaves every secret out", () => {
-  assert.deepEqual(configurationOf({
-    WORKSPACE_AUTH: "oidc", WORKSPACE_OIDC_CLIENT_SECRET: "x", WORKSPACE_DATABASE_URL: "postgres://u:p@h/d", WORKSPACE_SECRET_KEY: "k",
-    WORKSPACE_S3_ACCESS_KEY_ID: "id", WORKSPACE_S3_SECRET_ACCESS_KEY: "s", WORKSPACE_URL: "https://workspace.example.com", OTHER: "x",
-  }), { WORKSPACE_AUTH: "oidc", WORKSPACE_URL: "https://workspace.example.com" });
+  assert.deepEqual(
+    configurationOf({
+      WORKSPACE_AUTH: "oidc",
+      WORKSPACE_OIDC_CLIENT_SECRET: "x",
+      WORKSPACE_DATABASE_URL: "postgres://u:p@h/d",
+      WORKSPACE_SECRET_KEY: "k",
+      WORKSPACE_S3_ACCESS_KEY_ID: "id",
+      WORKSPACE_S3_SECRET_ACCESS_KEY: "s",
+      WORKSPACE_URL: "https://workspace.example.com",
+      OTHER: "x",
+    }),
+    { WORKSPACE_AUTH: "oidc", WORKSPACE_URL: "https://workspace.example.com" },
+  );
 });
 
 test("safeSubpath and backup verification reject crafted traversal paths", async (t) => {
   const root = temporary(t);
-  for (const bad of ["mail-archive/../evil.txt", "data/../evil.txt", "data/..\\evil.txt", "/etc/passwd", "data/./file", "data//file", "data/file/"]) {
+  for (const bad of [
+    "mail-archive/../evil.txt",
+    "data/../evil.txt",
+    "data/..\\evil.txt",
+    "/etc/passwd",
+    "data/./file",
+    "data//file",
+    "data/file/",
+  ]) {
     assert.throws(() => safeSubpath(root, bad), /unsafe path traversal|not a safe relative path/);
   }
   const set = join(root, "crafted");

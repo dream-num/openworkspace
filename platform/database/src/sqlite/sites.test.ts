@@ -6,6 +6,8 @@ import { sqliteSites } from "./sites.ts";
 
 sitesRepositoryContract("sqlite", () => {
   const database = openTestDatabase("workspace-sites-");
-  database.exec("INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('other', 'Other', 'invitation', 1, 'system')");
+  database.exec(
+    "INSERT INTO workspaces (id, name, join_policy, created_at, created_by) VALUES ('other', 'Other', 'invitation', 1, 'system')",
+  );
   return sqliteSites(database);
 });

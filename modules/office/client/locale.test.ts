@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { LocaleType } from "@univerjs/core";
 import { interfaceLanguages } from "@open-workspace/core/localization";
+import { LocaleType } from "@univerjs/core";
 import { packLanguage, univerLocale } from "./commands.ts";
 import { directionOf, univerRegion } from "./locale.ts";
 
@@ -38,8 +38,10 @@ test("the image picker title is available before Office menus load and stays the
   const key = "office.menu.insert.image.drive";
   for (const { tag } of interfaceLanguages) {
     if (tag === "en-US") continue;
-    const { default: messages } = tag === "zh-CN" ? await import("./messages.zh-CN.ts") : await import(`./locales/${tag}.ts`);
-    const { default: menus } = tag === "zh-CN" ? await import("./menus.zh-CN.ts") : await import(`./menus/locales/${tag}.ts`);
+    const { default: messages } =
+      tag === "zh-CN" ? await import("./messages.zh-CN.ts") : await import(`./locales/${tag}.ts`);
+    const { default: menus } =
+      tag === "zh-CN" ? await import("./menus.zh-CN.ts") : await import(`./menus/locales/${tag}.ts`);
     assert.ok(messages[key]?.trim(), tag);
     assert.equal(messages[key], menus[key], tag);
   }

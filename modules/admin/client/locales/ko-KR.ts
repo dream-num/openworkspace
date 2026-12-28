@@ -36,7 +36,8 @@ export default {
   "admin.notices.irreversible": "발송 후 취소할 수 없습니다. 내용을 수정하거나 수신자를 바꾸려면 취소하세요.",
   "admin.notices.uncertain": "발송 미확인 상태입니다. 새 공지 작성 전에 발송 내역을 확인하세요.",
   "admin.review.reload": "다시 확인",
-  "admin.review.jobs": "구성원이 앱과 도구를 사용할 수 없습니다. 작업은 다음 단계에서 멈추며 완료한 작업은 유지됩니다. 진행 중인 작업 수는 알 수 없습니다.",
+  "admin.review.jobs":
+    "구성원이 앱과 도구를 사용할 수 없습니다. 작업은 다음 단계에서 멈추며 완료한 작업은 유지됩니다. 진행 중인 작업 수는 알 수 없습니다.",
   "admin.review.consumers": "사용 서비스 · {names}",
   "admin.review.none": "선언 없음",
   "admin.review.saving": "적용 중…",
@@ -56,7 +57,8 @@ export default {
   "admin.phone.accessFor": "{name}의 외선",
   "admin.phone.keepRoute": "수신자나 발신자가 한 명 이상 필요합니다. 관리에서 할당을 변경하세요.",
   "admin.phone.saveFirst": "외선을 설정하기 전에 변경사항을 저장하거나 취소하세요.",
-  "admin.phone.deploy": "서버 관리자에게 SIP 수신 주소와 허용 네트워크를 설정하고 서비스를 재시작하도록 요청한 뒤 회선 상태를 새로고침하세요.",
+  "admin.phone.deploy":
+    "서버 관리자에게 SIP 수신 주소와 허용 네트워크를 설정하고 서비스를 재시작하도록 요청한 뒤 회선 상태를 새로고침하세요.",
   "admin.phone.unlink": "내선을 삭제하기 전에 이 멤버의 외선 연결을 해제하세요.",
   "admin.phone.allowedPrefixes": "허용된 발신 접두사",
   "admin.phone.internalOnly": "내선 전용",
@@ -71,8 +73,10 @@ export default {
   "admin.phone.checkNumbers": "내선 번호 확인",
   "admin.phone.numberHint": "추천 번호를 유지하거나 수정하세요. 저장하면 통신사 없이 내선 통화를 할 수 있습니다.",
   "admin.phone.setUp": "내선 설정 완료",
-  "admin.phone.tryHint": "동료에게 다른 기기에서 로그인하도록 요청하세요. Meet의 통화 화면에서 동료의 내선으로 전화를 걸어 서로 목소리가 들리는지 확인하세요.",
-  "admin.phone.askHint": "내선이 있는 구성원 두 명에게 로그인하여 Meet에서 서로 통화하도록 요청하세요. 직접 시험하려면 본인에게도 내선을 할당하세요.",
+  "admin.phone.tryHint":
+    "동료에게 다른 기기에서 로그인하도록 요청하세요. Meet의 통화 화면에서 동료의 내선으로 전화를 걸어 서로 목소리가 들리는지 확인하세요.",
+  "admin.phone.askHint":
+    "내선이 있는 구성원 두 명에게 로그인하여 Meet에서 서로 통화하도록 요청하세요. 직접 시험하려면 본인에게도 내선을 할당하세요.",
   "admin.phone.openCalls": "통화 열기",
   "admin.phone.done": "완료",
   "admin.phone.formatExtension": "0으로 시작하지 않는 4~8자리 숫자를 입력하세요.",
@@ -88,7 +92,8 @@ export default {
   "admin.phone.rosterError": "직원을 불러올 수 없습니다.",
   "admin.phone.addNumber": "번호 추가",
   "admin.phone.reuse": "이 연결과 인증 정보를 재사용합니다. 새 번호의 수신 및 발신 권한은 별도로 설정하세요.",
-  "admin.phone.affects": "연결 변경 사항은 다른 번호 {count}개에도 적용됩니다. 각 번호의 수신 및 발신 권한은 그대로 유지됩니다.",
+  "admin.phone.affects":
+    "연결 변경 사항은 다른 번호 {count}개에도 적용됩니다. 각 번호의 수신 및 발신 권한은 그대로 유지됩니다.",
   "admin.phone.auto": "자동 · 서비스 제공업체 설정에 맞춤",
   "admin.phone.srtp": "오디오 암호화 필수(SRTP)",
   "admin.phone.plain": "암호화되지 않은 RTP",
@@ -100,20 +105,25 @@ export default {
   "admin.phone.ringGroup": "동시에 벨 울리기",
   "admin.phone.routeHint": "이 번호로 전화가 오면 동시에 벨이 울릴 구성원을 선택하세요.",
   "admin.phone.callerHint": "이 번호로 발신할 수 있는 구성원을 선택하고 발신 대상과 통화 사용량을 제한하세요.",
-  "admin.phone.firstAnswer": "구성원을 더 선택할 수 있습니다. 가장 먼저 응답한 사람에게 전화가 연결됩니다. 수신을 거절하면 해당 구성원의 벨소리만 멈춥니다.",
+  "admin.phone.firstAnswer":
+    "구성원을 더 선택할 수 있습니다. 가장 먼저 응답한 사람에게 전화가 연결됩니다. 수신을 거절하면 해당 구성원의 벨소리만 멈춥니다.",
   "admin.phone.diagnostics": "테스트 및 진단",
   "admin.phone.probe": "SIP 시그널링",
   "admin.phone.authorized": "발신이 허용된 구성원 · {count}명",
-  "admin.phone.noDial": "OPTIONS는 시그널링만 확인합니다. 응답하지 않는 서비스 제공업체도 있습니다. 이 검사로는 전화가 걸리지 않습니다.",
+  "admin.phone.noDial":
+    "OPTIONS는 시그널링만 확인합니다. 응답하지 않는 서비스 제공업체도 있습니다. 이 검사로는 전화가 걸리지 않습니다.",
   "admin.phone.checkSip": "시그널링 확인",
   "admin.phone.noResponse": "응답 없음 · {time}",
   "admin.phone.testNumber": "테스트 수신 번호",
   "admin.phone.preview": "Meet에서 미리 보기",
   "admin.phone.charge": "Meet에서 수신 번호와 발신자 표시 번호를 확인하세요. 통화료가 부과될 수 있습니다.",
-  "admin.phone.receiveTest": "다른 전화기로 {number}에 전화를 거세요. Meet에서 전화를 받고 양쪽 모두 상대방의 목소리가 들리는지 확인하세요.",
-  "admin.phone.telnyxSteps": "Telnyx에서 이 번호와 활성화된 Outbound Voice Profile을 같은 연결에 할당하세요. Allowed Destinations와 체험판 제한 사항을 확인하세요.",
+  "admin.phone.receiveTest":
+    "다른 전화기로 {number}에 전화를 거세요. Meet에서 전화를 받고 양쪽 모두 상대방의 목소리가 들리는지 확인하세요.",
+  "admin.phone.telnyxSteps":
+    "Telnyx에서 이 번호와 활성화된 Outbound Voice Profile을 같은 연결에 할당하세요. Allowed Destinations와 체험판 제한 사항을 확인하세요.",
   "admin.phone.twilioSteps": "Twilio에서 트렁크에 할당된 번호, 수신 URI, 발신 액세스 권한 및 지역별 권한을 확인하세요.",
-  "admin.phone.sipSteps": "서비스 제공업체의 발신자 표시 번호, 전화 걸기 규칙, 수신 경로, 지원 오디오 형식을 확인하세요.",
+  "admin.phone.sipSteps":
+    "서비스 제공업체의 발신자 표시 번호, 전화 걸기 규칙, 수신 경로, 지원 오디오 형식을 확인하세요.",
   "admin.phone.verification": "이 계정은 인증된 번호로만 전화를 걸 수 있습니다. 수신 번호와 계정 등급을 확인하세요.",
   "admin.phone.country": "발신 프로필의 Allowed Destinations를 확인하세요.",
   "admin.phone.outboundProfile": "활성화된 Outbound Voice Profile을 이 연결에 할당하세요.",
@@ -121,14 +131,16 @@ export default {
   "admin.phone.budget": "잔액, 일일 지출 한도, 수신 지역별 최대 요율을 확인하세요.",
   "admin.phone.limit": "계정, 발신 프로필, 연결의 동시 통화 수 한도를 확인하세요.",
   "admin.phone.credentials": "서비스 제공업체에 SIP 사용자 이름과 비밀번호를 확인하세요.",
-  "admin.phone.rejected": "통화가 거부되었습니다. 서비스 제공업체에 발신자 표시 번호, 발신 대상 권한, 계정 상태를 확인하세요.",
+  "admin.phone.rejected":
+    "통화가 거부되었습니다. 서비스 제공업체에 발신자 표시 번호, 발신 대상 권한, 계정 상태를 확인하세요.",
   "admin.phone.destination": "수신 번호와 국가 코드를 확인하세요.",
   "admin.phone.incompatible": "양쪽의 오디오 코덱, 암호화 설정, 미디어 네트워크를 확인하세요.",
   "admin.phone.busy": "상대방이 통화 중입니다. 나중에 다시 시도하세요.",
   "admin.phone.unreachable": "SIP 서버를 확인하고 표시된 시간의 서비스 제공업체 로그를 살펴보세요.",
   "admin.phone.primary": "기본 발신 회선",
   "admin.phone.makePrimary": "기본값으로 설정",
-  "admin.phone.install": "내선 번호나 전화 회선을 제공하려면 서버 관리자에게 ows add phone 명령으로 OWS Phone을 설치해 달라고 요청하세요.",
+  "admin.phone.install":
+    "내선 번호나 전화 회선을 제공하려면 서버 관리자에게 ows add phone 명령으로 OWS Phone을 설치해 달라고 요청하세요.",
   "admin.phone.refresh": "회선 상태 새로고침",
   "admin.phone.connected": "{time} 연결됨 · 상대방과 음질을 확인하세요",
   "admin.phone.failedRegistration": "등록에 실패했습니다. 인증 정보와 서버를 확인하세요.",
@@ -137,12 +149,14 @@ export default {
   "admin.phone.resume": "재개",
   "admin.phone.stop": "기업 전화를 사용 중지하고 모든 전화 통화 종료",
   "admin.phone.confirmStop": "사용 중지 확인 및 통화 종료",
-  "admin.phone.disconnect": "이 조직의 모든 내선 및 외선 통화가 즉시 종료됩니다. 회의와 워크스페이스 통화는 계속됩니다.",
+  "admin.phone.disconnect":
+    "이 조직의 모든 내선 및 외선 통화가 즉시 종료됩니다. 회의와 워크스페이스 통화는 계속됩니다.",
   "admin.phone.drain": "일시중지하면 새 전화를 걸거나 받을 수 없습니다. 진행 중인 통화는 계속할 수 있습니다.",
   "admin.phone.title": "기업 전화",
   "admin.phone.on": "켜짐",
   "admin.phone.off": "꺼짐",
-  "admin.phone.intro": "내선 번호를 할당하면 구성원끼리 Meet에서 전화를 걸 수 있습니다. 외부 전화를 걸거나 받아야 할 때만 서비스 제공업체를 추가하세요.",
+  "admin.phone.intro":
+    "내선 번호를 할당하면 구성원끼리 Meet에서 전화를 걸 수 있습니다. 외부 전화를 걸거나 받아야 할 때만 서비스 제공업체를 추가하세요.",
   "admin.phone.offline": "전화 서비스를 사용할 수 없습니다. 시스템 관리자에게 서비스 점검을 요청하세요.",
   "admin.phone.extensions": "내선 번호 목록",
   "admin.phone.extension": "내선 번호",
@@ -158,7 +172,8 @@ export default {
   "admin.phone.registered": "등록됨",
   "admin.phone.pending": "등록 대기 중",
   "admin.phone.unverified": "테스트 통화 필요",
-  "admin.phone.lineHint": "먼저 내선 번호를 저장하세요. 서비스 제공업체의 기존 계정과 전화번호를 사용하세요. 외선 통화에는 요금이 부과될 수 있습니다.",
+  "admin.phone.lineHint":
+    "먼저 내선 번호를 저장하세요. 서비스 제공업체의 기존 계정과 전화번호를 사용하세요. 외선 통화에는 요금이 부과될 수 있습니다.",
   "admin.phone.noSip": "서비스 제공업체를 추가하기 전에 배포 관리자에게 SIP 연결을 사용 설정해 달라고 요청하세요.",
   "admin.phone.twilio": "Twilio",
   "admin.phone.telnyx": "Telnyx",
@@ -166,8 +181,10 @@ export default {
   "admin.phone.connect": "서비스 제공업체 연결",
   "admin.phone.assign": "번호 할당",
   "admin.phone.review": "확인 및 활성화",
-  "admin.phone.twilioHint": "Elastic SIP Trunking을 사용하세요. 발신 도메인을 입력하고 인증 정보 목록 또는 IP 액세스 목록을 Twilio 설정과 일치시키세요. 등록은 필요하지 않습니다.",
-  "admin.phone.telnyxHint": "Telnyx SIP 연결에 번호를 할당하세요. 발신하려면 같은 연결에 Outbound Voice Profile을 연결하세요.",
+  "admin.phone.twilioHint":
+    "Elastic SIP Trunking을 사용하세요. 발신 도메인을 입력하고 인증 정보 목록 또는 IP 액세스 목록을 Twilio 설정과 일치시키세요. 등록은 필요하지 않습니다.",
+  "admin.phone.telnyxHint":
+    "Telnyx SIP 연결에 번호를 할당하세요. 발신하려면 같은 연결에 Outbound Voice Profile을 연결하세요.",
   "admin.phone.sipHint": "통신사 또는 사내 전화 관리자가 제공한 서버와 계정을 사용하세요.",
   "admin.phone.guide": "서비스 제공업체 가이드",
   "admin.phone.name": "회선 이름",
@@ -198,7 +215,8 @@ export default {
   "admin.phone.duration": "통화당 최대 시간(분)",
   "admin.phone.concurrent": "최대 동시 통화 수",
   "admin.phone.checked": "구성과 DNS 확인을 마쳤습니다. 전화를 걸지 않았습니다.",
-  "admin.phone.caution": "발신자 번호, 권한 및 요금을 확인하세요. 활성화한 후 수신과 발신을 각각 테스트하세요. 긴급 상황에서는 현지 긴급 전화 수단을 이용하세요.",
+  "admin.phone.caution":
+    "발신자 번호, 권한 및 요금을 확인하세요. 활성화한 후 수신과 발신을 각각 테스트하세요. 긴급 상황에서는 현지 긴급 전화 수단을 이용하세요.",
   "admin.phone.cutover": "이 계정을 등록하면 기존 전화기의 연결이 끊길 수 있습니다.",
   "admin.phone.check": "구성 확인",
   "admin.phone.next": "다음",
@@ -211,7 +229,8 @@ export default {
   "admin.category.defaults": "조직 기본값",
   "admin.assistant.settings": "조직 설정",
   "admin.assistant.title": "직원용 Copilot",
-  "admin.assistant.scope": "이 조직의 모든 사용자에게 적용할 기본값과 제한을 설정하세요. 내 어시스턴트만 변경하려면 개인 설정을 사용하세요.",
+  "admin.assistant.scope":
+    "이 조직의 모든 사용자에게 적용할 기본값과 제한을 설정하세요. 내 어시스턴트만 변경하려면 개인 설정을 사용하세요.",
   "admin.assistant.mine": "내 환경설정",
   "admin.assistant.default": "기본값 · 구성원이 변경 가능",
   "admin.assistant.enforced": "모든 사용자에 대해 잠김",
@@ -246,25 +265,34 @@ export default {
   "admin.driveFileEvents": "파일 이벤트",
   "admin.driveActions": "작업 및 기타 이벤트",
   "admin.filterRegions": "리전 이름 또는 ID로 검색",
-  "admin.blockedModulesHint": "흐름에서 트리거나 단계에 사용할 수 없는 모듈을 선택하세요. 다시 허용할 때까지 이 모듈을 사용하는 흐름은 검증을 통과하지 못합니다.",
-  "admin.connectionDepartmentsHint": "선택한 구성원만 액세스할 수 있는 경우 선택한 부서와 하위 부서의 구성원이 개인 데이터 연결을 추가할 수 있습니다.",
-  "admin.connectionGroupsHint": "선택한 구성원만 액세스할 수 있는 경우 선택한 그룹의 구성원이 개인 데이터 연결을 추가할 수 있습니다.",
-  "admin.creationKindsHint": "구성원이 만들거나 업로드할 수 있는 파일 형식을 선택하세요. 그룹은 조직이 허용한 범위 내에서만 더 제한할 수 있습니다.",
-  "admin.visibleDepartmentsHint": "디렉터리의 공개 범위를 선택한 부서로 제한하면 구성원에게 해당 부서와 그 하위 부서가 표시됩니다.",
+  "admin.blockedModulesHint":
+    "흐름에서 트리거나 단계에 사용할 수 없는 모듈을 선택하세요. 다시 허용할 때까지 이 모듈을 사용하는 흐름은 검증을 통과하지 못합니다.",
+  "admin.connectionDepartmentsHint":
+    "선택한 구성원만 액세스할 수 있는 경우 선택한 부서와 하위 부서의 구성원이 개인 데이터 연결을 추가할 수 있습니다.",
+  "admin.connectionGroupsHint":
+    "선택한 구성원만 액세스할 수 있는 경우 선택한 그룹의 구성원이 개인 데이터 연결을 추가할 수 있습니다.",
+  "admin.creationKindsHint":
+    "구성원이 만들거나 업로드할 수 있는 파일 형식을 선택하세요. 그룹은 조직이 허용한 범위 내에서만 더 제한할 수 있습니다.",
+  "admin.visibleDepartmentsHint":
+    "디렉터리의 공개 범위를 선택한 부서로 제한하면 구성원에게 해당 부서와 그 하위 부서가 표시됩니다.",
   "admin.unlockAndInherit": "잠금 해제 후 상속된 값 사용",
   "admin.excludedStartPages": "시작 페이지 선택지에서 제외할 서비스",
   "admin.languageRequired": "사용 가능한 언어를 하나 이상 선택하세요.",
   "admin.languagesHint": "구성원이 사용할 수 있는 인터페이스 언어를 선택하세요.",
   "admin.unavailableChoice": "{id}(사용 불가)",
   "admin.choicesFailed": "사용 가능한 옵션을 불러오지 못했습니다.",
-  "admin.groupServicesHint": "이 그룹의 시작 페이지 선택지에서 제외할 서비스를 선택하세요. 구성원은 해당 서비스를 계속 사용할 수 있습니다. 모든 사용자에 대해 서비스를 끄려면 앱 › 개요로 이동하세요.",
-  "admin.servicesHint": "모든 사용자에 대해 끌 서비스를 선택하세요. 런처에서 해당 앱이 사라지고 서비스 호출이 차단되며 작업은 다음 단계에서 중지됩니다. 필수 서비스는 계속 켜져 있습니다.",
+  "admin.groupServicesHint":
+    "이 그룹의 시작 페이지 선택지에서 제외할 서비스를 선택하세요. 구성원은 해당 서비스를 계속 사용할 수 있습니다. 모든 사용자에 대해 서비스를 끄려면 앱 › 개요로 이동하세요.",
+  "admin.servicesHint":
+    "모든 사용자에 대해 끌 서비스를 선택하세요. 런처에서 해당 앱이 사라지고 서비스 호출이 차단되며 작업은 다음 단계에서 중지됩니다. 필수 서비스는 계속 켜져 있습니다.",
   "admin.myPreferences": "내 언어 및 지역",
-  "admin.preferencesLead": "조직의 기본값입니다. 구성원은 잠기지 않은 언어, 형식 지역, 시간대 설정을 직접 변경할 수 있습니다.",
+  "admin.preferencesLead":
+    "조직의 기본값입니다. 구성원은 잠기지 않은 언어, 형식 지역, 시간대 설정을 직접 변경할 수 있습니다.",
   "admin.managedPreference": "관리자가 관리",
   "admin.memberPreference": "구성원이 직접 설정 가능",
   "admin.followsLanguage": "각자의 인터페이스 언어를 따름",
-  "admin.noDepartmentOverrides": "이 부서는 상위 부서의 정책을 상속합니다. 정책을 변경하려면 서비스를 선택하거나 정책을 검색하세요.",
+  "admin.noDepartmentOverrides":
+    "이 부서는 상위 부서의 정책을 상속합니다. 정책을 변경하려면 서비스를 선택하거나 정책을 검색하세요.",
   "admin.noGroupOverrides": "이 그룹에는 예외가 없습니다. 예외를 추가하려면 서비스별로 필터링하거나 정책을 검색하세요.",
   "admin.groupPoliciesLead": "예외를 저장하면 관리자만 이 그룹의 구성원을 변경할 수 있습니다.",
   "admin.searchAllPolicies": "모든 정책 및 서비스 검색",
@@ -276,9 +304,11 @@ export default {
   "admin.category.signIn": "로그인 및 신뢰",
   "admin.category.runtime": "운영 및 모니터링",
   "admin.category.services": "서비스 연결",
-  "admin.mappings.typeHint": "org. 뒤에 대문자로 시작하는 이름을 입력하세요(예: org.Contract). 소유자는 승인 센터에서 정의 변경을 요청할 수 있습니다.",
+  "admin.mappings.typeHint":
+    "org. 뒤에 대문자로 시작하는 이름을 입력하세요(예: org.Contract). 소유자는 승인 센터에서 정의 변경을 요청할 수 있습니다.",
   "admin.mappings.ownerId": "유형 소유자(선택사항)",
-  "admin.departmentPoliciesLead": "구성원에게는 기본 부서의 정책이 적용되며 하위 부서는 상위 부서의 정책을 상속합니다. 상위 부서에서 잠근 정책은 변경할 수 없습니다.",
+  "admin.departmentPoliciesLead":
+    "구성원에게는 기본 부서의 정책이 적용되며 하위 부서는 상위 부서의 정책을 상속합니다. 상위 부서에서 잠근 정책은 변경할 수 없습니다.",
   "admin.settingLockReason": "잠금 사유(필수)",
   "admin.lockReasonHelp": "이 설정이 필요한 이유를 구성원에게 설명하세요",
   "admin.developer.findEvent": "이벤트 스키마 검색",
@@ -286,7 +316,8 @@ export default {
   "admin.tasks.search": "최근 작업 200개를 유형, 사용자 또는 상태로 검색",
   "admin.retention.checkMember": "구성원(선택사항)",
   "admin.retention.pickUsers": "법적 보존 조치 대상자 추가",
-  "admin.storage.firstPage": "사용한 저장 공간 크기순으로 결과가 최대 {count}개 표시됩니다. 특정 항목을 찾으려면 검색 범위를 좁히세요.",
+  "admin.storage.firstPage":
+    "사용한 저장 공간 크기순으로 결과가 최대 {count}개 표시됩니다. 특정 항목을 찾으려면 검색 범위를 좁히세요.",
   "admin.storage.searchDrives": "공유 드라이브 검색",
   "admin.storage.searchUsers": "이름 또는 이메일로 검색",
   "admin.access.action": "작업",
@@ -304,7 +335,8 @@ export default {
   "admin.access.browser": "{system}의 {name}",
   "admin.access.browser.pending": "{browser} 승인 대기 중입니다.",
   "admin.access.browser.revoked": "{browser} 승인이 취소되어 보호된 콘텐츠를 열 수 없습니다.",
-  "admin.access.browser.unapproved": "{browser}에 일부 보호된 위치의 승인이 없습니다. 승인이 거부, 취소 또는 만료되었습니다.",
+  "admin.access.browser.unapproved":
+    "{browser}에 일부 보호된 위치의 승인이 없습니다. 승인이 거부, 취소 또는 만료되었습니다.",
   "admin.access.choosePerson": "사용자 선택",
   "admin.access.direct": "직접 공유",
   "admin.access.explain": "사유 보기",
@@ -326,7 +358,8 @@ export default {
   "admin.access.kind.revocation": "취소된 액세스 권한",
   "admin.access.kind.role": "역할",
   "admin.access.kind.setting": "파일 설정",
-  "admin.access.lead": "사용자가 파일을 열거나 변경, 다운로드, 공유할 수 있는지와 그 이유를 확인합니다. 멤버 자격, 역할과 부여 경로, 파일 설정, 보호, 승인된 브라우저 및 취소된 권한을 표시하며 파일 내용은 읽지 않습니다.",
+  "admin.access.lead":
+    "사용자가 파일을 열거나 변경, 다운로드, 공유할 수 있는지와 그 이유를 확인합니다. 멤버 자격, 역할과 부여 경로, 파일 설정, 보호, 승인된 브라우저 및 취소된 권한을 표시하며 파일 내용은 읽지 않습니다.",
   "admin.access.limited": "제한 사유: {rule}.",
   "admin.access.locked": "잠김",
   "admin.access.managers": "조직 관리자 또는 공유 드라이브 관리자",
@@ -337,10 +370,12 @@ export default {
   "admin.access.noRevocations": "이 파일에서 취소된 액세스 권한이 없습니다.",
   "admin.access.noRole": "이 파일에 대한 역할이 없습니다.",
   "admin.access.noneApproved": "승인된 브라우저가 없습니다. 사용하려는 브라우저에서 파일을 열어 승인을 요청하세요.",
-  "admin.access.notShared": "역할이 없습니다. 파일이 이 사용자, 소속 그룹 또는 조직과 공유되지 않았고 해당 공유 드라이브의 멤버도 아닙니다.",
+  "admin.access.notShared":
+    "역할이 없습니다. 파일이 이 사용자, 소속 그룹 또는 조직과 공유되지 않았고 해당 공유 드라이브의 멤버도 아닙니다.",
   "admin.access.owner": "이 사용자는 파일 소유자입니다.",
   "admin.access.person": "사용자",
-  "admin.access.protected": "{place} 보호됨. 승인된 브라우저에서만 내용을 열 수 있습니다. 승인자: {approval}. 승인 기간은 {days, number}일이며 브라우저에 저장한 키는 {hours, number}시간마다 재확인합니다.",
+  "admin.access.protected":
+    "{place} 보호됨. 승인된 브라우저에서만 내용을 열 수 있습니다. 승인자: {approval}. 승인 기간은 {days, number}일이며 브라우저에 저장한 키는 {hours, number}시간마다 재확인합니다.",
   "admin.access.protection": "보호 및 승인된 브라우저",
   "admin.access.reasons": "사유",
   "admin.access.removed": "{by} 님이 {subject}의 액세스 권한을 취소했습니다.",
@@ -357,11 +392,13 @@ export default {
   "admin.access.where": "설정 위치: {where}.",
   "admin.access.yes": "예",
   "admin.address.advanced": "고급 네트워크 설정",
-  "admin.address.advancedHint": "한 줄에 하나씩 입력하세요. 스킴과 비표준 포트를 포함하세요. 전달된 호스트 및 프로토콜 헤더를 덮어쓰는 프록시만 신뢰하세요.",
+  "admin.address.advancedHint":
+    "한 줄에 하나씩 입력하세요. 스킴과 비표준 포트를 포함하세요. 전달된 호스트 및 프로토콜 헤더를 덮어쓰는 프록시만 신뢰하세요.",
   "admin.address.aliases": "추가로 신뢰할 주소",
   "admin.address.auto": "자동 감지",
   "admin.address.check": "연결 확인",
-  "admin.address.checkHint": "브라우저에서 웹 서비스 연결을 확인합니다. 외부 접근을 확인하려면 다른 네트워크에서 다시 검사하세요. 오디오와 동영상은 별도 포트를 사용합니다.",
+  "admin.address.checkHint":
+    "브라우저에서 웹 서비스 연결을 확인합니다. 외부 접근을 확인하려면 다른 네트워크에서 다시 검사하세요. 오디오와 동영상은 별도 포트를 사용합니다.",
   "admin.address.confirm": "링크와 콜백에 사용할 {address} 저장",
   "admin.address.current": "사용 중인 주소",
   "admin.address.hint": "초대, 공유 링크, 로그인 콜백에 이 주소를 사용합니다.",
@@ -370,7 +407,8 @@ export default {
   "admin.address.mode": "주소 선택 방식",
   "admin.address.primary": "기본 주소",
   "admin.address.proxies": "신뢰할 프록시 IP 주소 또는 CIDR 범위",
-  "admin.address.restart": "설정을 저장했습니다. 적용하려면 워크스페이스와 작업 프로세스를 다시 시작하세요. 등록된 로그인 콜백도 업데이트하세요.",
+  "admin.address.restart":
+    "설정을 저장했습니다. 적용하려면 워크스페이스와 작업 프로세스를 다시 시작하세요. 등록된 로그인 콜백도 업데이트하세요.",
   "admin.address.retry": "다시 시도",
   "admin.address.save": "주소 설정 저장",
   "admin.address.saved": "주소 설정을 저장했습니다.",
@@ -425,28 +463,35 @@ export default {
   "admin.admin.ontology.Message": "대화의 기본 타임라인이나 스레드에 있는 메시지입니다.",
   "admin.admin.ontology.Organization": "호출자가 속한 조직이나 거래하는 회사입니다.",
   "admin.admin.ontology.Person": "조직 구성원, 게스트 또는 조직이 연락하는 사람입니다.",
-  "admin.admin.ontology.Policy": "조직, 부서 또는 의사결정 유형에 적용되며 유효 기간이 명시된 승인된 현행 규칙이나 정책입니다.",
+  "admin.admin.ontology.Policy":
+    "조직, 부서 또는 의사결정 유형에 적용되며 유효 기간이 명시된 승인된 현행 규칙이나 정책입니다.",
   "admin.admin.ontology.Project": "여러 사람이 일정 기간 공동 목표를 위해 수행하는 일입니다.",
   "admin.admin.ontology.Site": "페이지로 구성되며 초안과 게시 버전이 있는 사이트입니다.",
   "admin.admin.ontology.Todo": "개인이 기록해 둔 할 일입니다.",
   "admin.admin.ontology.Topic": "다른 유형에 속하지 않는 글의 주제입니다.",
-  "admin.admin.ontology.about": "앞 항목이 뒤 항목을 다룹니다. 예를 들어 프로젝트에 관한 문서나 고객에 관한 메시지입니다.",
+  "admin.admin.ontology.about":
+    "앞 항목이 뒤 항목을 다룹니다. 예를 들어 프로젝트에 관한 문서나 고객에 관한 메시지입니다.",
   "admin.admin.ontology.appliesTo": "앞 항목인 정책이 뒤 항목인 조직, 부서, 그룹 또는 의사결정 유형에 적용됩니다.",
   "admin.admin.ontology.assignedTo": "앞 항목은 뒤 항목에 할당된 할 일입니다.",
   "admin.admin.ontology.authorOf": "앞 항목이 뒤 항목을 작성하거나 만들었습니다.",
   "admin.admin.ontology.decidedIn": "앞 항목은 회의, 대화, 문서 등 뒤 항목에서 내려진 결정입니다.",
-  "admin.admin.ontology.followsFrom": "앞 항목은 뒤 항목에서 파생됩니다. 예를 들어 회의에서 나온 실행 항목이나 다른 문서에서 파생된 문서입니다.",
-  "admin.admin.ontology.memberOf": "앞 항목이 뒤 항목에 속합니다. 예를 들어 한 사람이 그룹, 조직, 대화 또는 프로젝트에 속합니다.",
+  "admin.admin.ontology.followsFrom":
+    "앞 항목은 뒤 항목에서 파생됩니다. 예를 들어 회의에서 나온 실행 항목이나 다른 문서에서 파생된 문서입니다.",
+  "admin.admin.ontology.memberOf":
+    "앞 항목이 뒤 항목에 속합니다. 예를 들어 한 사람이 그룹, 조직, 대화 또는 프로젝트에 속합니다.",
   "admin.admin.ontology.mentions": "앞 항목의 내용에서 뒤 항목을 언급합니다.",
   "admin.admin.ontology.minutes.SpokenPassage": "회의록에 인용된 발언으로, 녹취록의 발언자를 사람이 확인했습니다.",
   "admin.admin.ontology.minutes.speakerOf": "이 사람이 인용된 회의 발언의 발언자로 확인되었습니다.",
   "admin.admin.ontology.owns": "앞 항목이 뒤 항목을 소유하거나 책임집니다.",
-  "admin.admin.ontology.partOf": "앞 항목은 뒤 항목의 일부입니다. 예를 들어 대화의 메시지, 폴더의 파일, 프로젝트의 결정입니다.",
+  "admin.admin.ontology.partOf":
+    "앞 항목은 뒤 항목의 일부입니다. 예를 들어 대화의 메시지, 폴더의 파일, 프로젝트의 결정입니다.",
   "admin.admin.ontology.projects.Approval": "프로젝트에 연결된 OA 워크플로 승인 요청 또는 드라이브 파일 승인입니다.",
-  "admin.admin.ontology.projects.Project": "OA 및 파일 승인, 연결된 작업공간 자료, 자문 결과, 모니터링 항목, 경영진 보고서를 묶는 독립 프로젝트입니다.",
+  "admin.admin.ontology.projects.Project":
+    "OA 및 파일 승인, 연결된 작업공간 자료, 자문 결과, 모니터링 항목, 경영진 보고서를 묶는 독립 프로젝트입니다.",
   "admin.admin.ontology.projects.discussedIn": "작업이 캘린더 일정이나 즉석 회의에 명시적으로 연결되었습니다.",
   "admin.admin.ontology.projects.governs": "프로젝트에서 연결된 작업, 일정, 문서, 회의, 대화 또는 승인을 관리합니다.",
-  "admin.admin.ontology.projects.producedReport": "프로젝트에서 경영진용 브리핑 사이트, 스마트 문서, 문서 또는 프레젠테이션을 만들었습니다.",
+  "admin.admin.ontology.projects.producedReport":
+    "프로젝트에서 경영진용 브리핑 사이트, 스마트 문서, 문서 또는 프레젠테이션을 만들었습니다.",
   "admin.admin.ontology.supersedes": "앞 항목인 정책이 같은 정책의 이전 버전을 대체합니다.",
   "admin.admin.organization.groups.name": "그룹",
   "admin.admin.organization.units.name": "조직 단위",
@@ -498,20 +543,26 @@ export default {
   "admin.aiops.diagnosisHeading": "읽기 전용 진단",
   "admin.aiops.emergencyStop.activate": "긴급 중지 활성화",
   "admin.aiops.emergencyStop.activatedAt": "활성화 시간: {time}",
-  "admin.aiops.emergencyStop.activatedNotice": "긴급 중지가 활성화되어 에이전트의 선제적 실행과 AIOps 자동 작업이 일시중지되었습니다.",
+  "admin.aiops.emergencyStop.activatedNotice":
+    "긴급 중지가 활성화되어 에이전트의 선제적 실행과 AIOps 자동 작업이 일시중지되었습니다.",
   "admin.aiops.emergencyStop.activeBadge": "활성",
   "admin.aiops.emergencyStop.activeSummary": "긴급 중지 활성화됨: {reason}",
   "admin.aiops.emergencyStop.confirmActivate": "지금 활성화",
-  "admin.aiops.emergencyStop.dialogLead": "모든 에이전트의 선제적 실행을 즉시 일시중지하고 AIOps 자동 점검 및 복구를 차단합니다. 활성화와 해제는 매번 감사 로그에 기록됩니다.",
+  "admin.aiops.emergencyStop.dialogLead":
+    "모든 에이전트의 선제적 실행을 즉시 일시중지하고 AIOps 자동 점검 및 복구를 차단합니다. 활성화와 해제는 매번 감사 로그에 기록됩니다.",
   "admin.aiops.emergencyStop.dialogTitle": "조직 전체 긴급 중지 활성화",
   "admin.aiops.emergencyStop.inactiveBadge": "비활성",
-  "admin.aiops.emergencyStop.lead": "해제할 때까지 조직 전체에서 워크스페이스 에이전트의 선제적 실행과 AIOps 자동 점검 및 복구를 즉시 일시중지합니다.",
+  "admin.aiops.emergencyStop.lead":
+    "해제할 때까지 조직 전체에서 워크스페이스 에이전트의 선제적 실행과 AIOps 자동 점검 및 복구를 즉시 일시중지합니다.",
   "admin.aiops.emergencyStop.lift": "긴급 중지 해제",
-  "admin.aiops.emergencyStop.liftedNotice": "긴급 중지가 해제되었습니다. 에이전트의 선제적 실행과 AIOps 작업을 재개할 수 있습니다.",
+  "admin.aiops.emergencyStop.liftedNotice":
+    "긴급 중지가 해제되었습니다. 에이전트의 선제적 실행과 AIOps 작업을 재개할 수 있습니다.",
   "admin.aiops.emergencyStop.noReason": "사유 없음",
   "admin.aiops.emergencyStop.reasonLabel": "사유",
-  "admin.aiops.emergencyStop.reasonPlaceholder": "에이전트의 선제적 활동과 자동 AIOps 작업을 일시중지하는 이유를 설명하세요",
-  "admin.aiops.emergencyStop.restrictedHint": "최고 관리자와 보안 관리자만 긴급 중지를 활성화하거나 해제할 수 있습니다.",
+  "admin.aiops.emergencyStop.reasonPlaceholder":
+    "에이전트의 선제적 활동과 자동 AIOps 작업을 일시중지하는 이유를 설명하세요",
+  "admin.aiops.emergencyStop.restrictedHint":
+    "최고 관리자와 보안 관리자만 긴급 중지를 활성화하거나 해제할 수 있습니다.",
   "admin.aiops.emergencyStop.title": "조직 전체 긴급 중지",
   "admin.aiops.evidenceCount": "연관 신호 {count, number}개",
   "admin.aiops.evidenceHeading": "연관 증거({count, number})",
@@ -522,7 +573,8 @@ export default {
   "admin.aiops.homeTitle": "연관 운영 인시던트",
   "admin.aiops.incident": "인시던트",
   "admin.aiops.inspect": "검토 및 진단",
-  "admin.aiops.noModelNotice": "AI 모델이 설정되지 않았습니다. 알림을 인시던트로 묶고 실행 절차서 규칙을 확인하는 작업은 계속됩니다. 도우미 진단을 사용하려면 AI 모델 및 정책에서 모델 연결을 추가하세요.",
+  "admin.aiops.noModelNotice":
+    "AI 모델이 설정되지 않았습니다. 알림을 인시던트로 묶고 실행 절차서 규칙을 확인하는 작업은 계속됩니다. 도우미 진단을 사용하려면 AI 모델 및 정책에서 모델 연결을 추가하세요.",
   "admin.aiops.noOpenIncidents": "현재 미해결 인시던트가 없습니다.",
   "admin.aiops.noReason": "사유 없음",
   "admin.aiops.none": "현재 필터와 일치하는 연관 인시던트가 없습니다.",
@@ -530,7 +582,8 @@ export default {
   "admin.aiops.openCount": "미해결 {count, number}건",
   "admin.aiops.patrol.latestTitle": "최근 일일 점검",
   "admin.aiops.patrol.pausedNotice": "긴급 중지가 활성화되어 일일 점검을 건너뛰었습니다.",
-  "admin.aiops.patrol.ranNotice": "일일 점검 완료: 신규 또는 업데이트된 인시던트 {count, number}건, 예측 {predictions, number}건.",
+  "admin.aiops.patrol.ranNotice":
+    "일일 점검 완료: 신규 또는 업데이트된 인시던트 {count, number}건, 예측 {predictions, number}건.",
   "admin.aiops.patrol.run": "일일 점검 실행",
   "admin.aiops.patrol.status.incidents_opened": "인시던트 생성됨",
   "admin.aiops.patrol.status.ok": "정상",
@@ -543,15 +596,18 @@ export default {
   "admin.aiops.remediate.verifiedNotice": "복구를 실행하고 작업 후 검증을 통과했습니다.",
   "admin.aiops.remediate.verifyLabel": "작업 후 검사: {check}",
   "admin.aiops.remediationsHeading": "제안된 복구 단계",
-  "admin.aiops.remediationsLead": "변경이 발생하는 복구 작업은 담당자가 명시적으로 확인해야 하며 실행 후 복구 여부를 검증합니다.",
+  "admin.aiops.remediationsLead":
+    "변경이 발생하는 복구 작업은 담당자가 명시적으로 확인해야 하며 실행 후 복구 여부를 검증합니다.",
   "admin.aiops.resolve": "해결",
   "admin.aiops.resolvedNotice": "인시던트가 해결되었습니다.",
   "admin.aiops.revisionProposed": "개정 제안됨",
   "admin.aiops.runbook": "실행 절차서 스킬",
   "admin.aiops.runbookLabel": "실행 절차서: {skill}",
   "admin.aiops.runbookStats": "실행 절차서 효과",
-  "admin.aiops.runbookStatsSummary": "시도 {attempts, number}회 · 검증 성공 {successes, number}회 · 실패 {failures, number}회",
-  "admin.aiops.sectionLead": "같은 시간대의 관련 운영 신호를 하나의 인시던트로 묶어 해당 권한이 있는 관리자에게만 전달합니다.",
+  "admin.aiops.runbookStatsSummary":
+    "시도 {attempts, number}회 · 검증 성공 {successes, number}회 · 실패 {failures, number}회",
+  "admin.aiops.sectionLead":
+    "같은 시간대의 관련 운영 신호를 하나의 인시던트로 묶어 해당 권한이 있는 관리자에게만 전달합니다.",
   "admin.aiops.sectionTitle": "연관 운영 인시던트",
   "admin.aiops.severity": "심각도",
   "admin.aiops.state": "상태",
@@ -582,7 +638,8 @@ export default {
   "admin.alerts.kind.saml_sso_failure": "SAML / SSO 실패",
   "admin.alerts.kind.untrusted_domain_sharing_refused": "신뢰할 수 없는 대상과의 공유 거부",
   "admin.alerts.lastSeen": "최근 감지",
-  "admin.alerts.lead": "인증, 권한 변경, 외부 공유 거부, 대량 다운로드 및 데이터 내보내기로 발생한 보안 알림을 검토하고 처리하세요.",
+  "admin.alerts.lead":
+    "인증, 권한 변경, 외부 공유 거부, 대량 다운로드 및 데이터 내보내기로 발생한 보안 알림을 검토하고 처리하세요.",
   "admin.alerts.none": "현재 필터와 일치하는 보안 알림이 없습니다.",
   "admin.alerts.openAudit": "감사 로그에서 열기",
   "admin.alerts.refresh": "새로고침",
@@ -661,7 +718,8 @@ export default {
   "admin.audit.changeKind.topic_manage": "주제 관리",
   "admin.audit.changeKind.update": "업데이트됨",
   "admin.audit.clearAdvanced": "고급 필터 지우기",
-  "admin.audit.copiesLeft": "다운로드하거나 인쇄한 사본은 회수할 수 없습니다. 어떤 사본이 반출되었는지 확인할 수 있도록 모든 다운로드를 여기에 기록합니다.",
+  "admin.audit.copiesLeft":
+    "다운로드하거나 인쇄한 사본은 회수할 수 없습니다. 어떤 사본이 반출되었는지 확인할 수 있도록 모든 다운로드를 여기에 기록합니다.",
   "admin.audit.correlationId": "상관관계 ID",
   "admin.audit.deliveryStatus.blocked": "차단됨",
   "admin.audit.deliveryStatus.bounced": "반송됨",
@@ -735,7 +793,8 @@ export default {
   "admin.audit.kind.signIn": "로그인 및 계정",
   "admin.audit.kind.sites": "사이트",
   "admin.audit.kind.spaceAgents": "스페이스 관리 에이전트",
-  "admin.audit.lead": "조직의 모든 변경 사항과 거부된 요청에 대해 작업자, 경로, 결과를 확인할 수 있습니다. 파일 내용은 기록되지 않습니다.",
+  "admin.audit.lead":
+    "조직의 모든 변경 사항과 거부된 요청에 대해 작업자, 경로, 결과를 확인할 수 있습니다. 파일 내용은 기록되지 않습니다.",
   "admin.audit.mail.deliveryStatus": "전송 상태",
   "admin.audit.mail.messageId": "메시지 ID",
   "admin.audit.mail.messageIdHint": "메일 또는 전송 ID",
@@ -793,16 +852,21 @@ export default {
   "admin.audit.when": "일시",
   "admin.audit.who": "실행자",
   "admin.brand.advanced": "고급 설정",
-  "admin.brand.advancedHint": "위치별로 다른 이미지를 업로드할 수 있습니다. 다크 테마 이미지를 따로 설정하지 않으면 기본 이미지가 두 테마에 적용됩니다. 개별 설정을 삭제하면 공용 로고로 돌아갑니다.",
+  "admin.brand.advancedHint":
+    "위치별로 다른 이미지를 업로드할 수 있습니다. 다크 테마 이미지를 따로 설정하지 않으면 기본 이미지가 두 테마에 적용됩니다. 개별 설정을 삭제하면 공용 로고로 돌아갑니다.",
   "admin.brand.builtIn": "Open Workspace 로고 사용 중",
   "admin.brand.color": "브랜드 색상",
   "admin.brand.colorForm": "색상을 #rrggbb 형식으로 입력하세요(예: #0b5c4a).",
-  "admin.brand.colorHint": "버튼, 링크, 선택 항목에 이 색상이 적용됩니다. 옆에 있는 밝고 어두운 색조도 이 색상을 기준으로 계산됩니다.",
+  "admin.brand.colorHint":
+    "버튼, 링크, 선택 항목에 이 색상이 적용됩니다. 옆에 있는 밝고 어두운 색조도 이 색상을 기준으로 계산됩니다.",
   "admin.brand.colorNone": "색상이 설정되지 않아 기본 인터페이스 색상이 유지됩니다.",
   "admin.brand.colorPick": "색상 선택",
-  "admin.brand.colorReadable": "읽기 쉽습니다. 연한 배경에 이 색상으로 쓴 글자의 대비는 {onTint}:1, 이 색상 위 흰 글자의 대비는 {underWhite}:1입니다. 필요한 대비는 {needed, number}:1입니다.",
-  "admin.brand.colorUnreadableOnTint": "연한 배경에서는 이 색상의 글자를 읽기 어렵습니다. 대비가 {ratio}:1입니다. {needed, number}:1 이상이어야 합니다.",
-  "admin.brand.colorUnreadableUnderWhite": "이 색상 위에서는 흰 글자를 읽기 어렵습니다. 대비가 {ratio}:1입니다. {needed, number}:1 이상이어야 합니다.",
+  "admin.brand.colorReadable":
+    "읽기 쉽습니다. 연한 배경에 이 색상으로 쓴 글자의 대비는 {onTint}:1, 이 색상 위 흰 글자의 대비는 {underWhite}:1입니다. 필요한 대비는 {needed, number}:1입니다.",
+  "admin.brand.colorUnreadableOnTint":
+    "연한 배경에서는 이 색상의 글자를 읽기 어렵습니다. 대비가 {ratio}:1입니다. {needed, number}:1 이상이어야 합니다.",
+  "admin.brand.colorUnreadableUnderWhite":
+    "이 색상 위에서는 흰 글자를 읽기 어렵습니다. 대비가 {ratio}:1입니다. {needed, number}:1 이상이어야 합니다.",
   "admin.brand.colorUseNearest": "{color} 사용",
   "admin.brand.discard": "변경사항 삭제",
   "admin.brand.entry": "제품 이름 및 공용 로고",
@@ -815,10 +879,14 @@ export default {
   "admin.brand.font.default": "인터페이스 기본값",
   "admin.brand.font.serif": "명조체",
   "admin.brand.font.system": "기기 글꼴",
-  "admin.brand.fontHint": "인터페이스에 사용할 글꼴입니다. 사용자 기기나 워크스페이스에서만 가져오며 다른 사이트에서는 가져오지 않습니다.",
-  "admin.brand.imageLimits": "{kilobytes, number} KB 이하, 최대 {width, number} × {height, number} 픽셀인 PNG, JPEG, GIF, WebP 또는 정적 SVG를 업로드하세요. SVG는 크기를 조정한 후 PNG로 저장됩니다.",
-  "admin.brand.invalidImage": "파일 크기와 이미지 크기를 확인하세요. PNG, JPEG, GIF, WebP 또는 스크립트와 외부 리소스가 없는 정적 SVG를 사용하세요.",
-  "admin.brand.lead": "조직에 맞게 워크스페이스의 이름, 로고, 색상, 글꼴, 모서리 모양과 링크를 설정하세요. 모든 조직 구성원이 모든 앱에서 브랜드를 볼 수 있습니다.",
+  "admin.brand.fontHint":
+    "인터페이스에 사용할 글꼴입니다. 사용자 기기나 워크스페이스에서만 가져오며 다른 사이트에서는 가져오지 않습니다.",
+  "admin.brand.imageLimits":
+    "{kilobytes, number} KB 이하, 최대 {width, number} × {height, number} 픽셀인 PNG, JPEG, GIF, WebP 또는 정적 SVG를 업로드하세요. SVG는 크기를 조정한 후 PNG로 저장됩니다.",
+  "admin.brand.invalidImage":
+    "파일 크기와 이미지 크기를 확인하세요. PNG, JPEG, GIF, WebP 또는 스크립트와 외부 리소스가 없는 정적 SVG를 사용하세요.",
+  "admin.brand.lead":
+    "조직에 맞게 워크스페이스의 이름, 로고, 색상, 글꼴, 모서리 모양과 링크를 설정하세요. 모든 조직 구성원이 모든 앱에서 브랜드를 볼 수 있습니다.",
   "admin.brand.linkAdd": "링크 추가",
   "admin.brand.linkAddress": "링크 {number, number} 주소",
   "admin.brand.linkLabel": "링크 {number, number} 라벨",
@@ -842,12 +910,14 @@ export default {
   "admin.brand.markDarkHint": "다크 모드에서 기본 소형 로고 대신 표시됩니다.",
   "admin.brand.markDarkRemove": "다크 테마 소형 로고 삭제",
   "admin.brand.markFile": "소형 로고 이미지",
-  "admin.brand.markHint": "휴대전화에 로고가 들어갈 공간이 부족할 때 표시하는 작은 정사각형 이미지입니다. 조직 에이전트의 소유자 프로필 사진으로도 사용됩니다.",
+  "admin.brand.markHint":
+    "휴대전화에 로고가 들어갈 공간이 부족할 때 표시하는 작은 정사각형 이미지입니다. 조직 에이전트의 소유자 프로필 사진으로도 사용됩니다.",
   "admin.brand.markRemove": "소형 로고 삭제",
   "admin.brand.name": "브랜드 이름",
   "admin.brand.nameHint": "로고 옆에 표시되고 로고가 없으면 그 자리에 표시됩니다. 이름을 숨기려면 비워 두세요.",
   "admin.brand.navigation": "탐색 링크",
-  "admin.brand.navigationHint": "앱 런처의 앱 아래에 조직 시스템 링크를 최대 {count, number}개 표시합니다. https:// 로 시작하는 주소나 #/files 같은 워크스페이스 페이지를 입력하세요.",
+  "admin.brand.navigationHint":
+    "앱 런처의 앱 아래에 조직 시스템 링크를 최대 {count, number}개 표시합니다. https:// 로 시작하는 주소나 #/files 같은 워크스페이스 페이지를 입력하세요.",
   "admin.brand.noOverride": "개별 설정 없음",
   "admin.brand.organization": "조직 및 디자인",
   "admin.brand.otherTheme": "다른 테마 로고 사용 중",
@@ -857,7 +927,8 @@ export default {
   "admin.brand.private": "로그인 후에 적용됩니다. 공개 로그인 페이지는 기본 조직에서 관리합니다.",
   "admin.brand.productHint": "브라우저 제목과 시작 페이지에 표시됩니다.",
   "admin.brand.productName": "제품 이름",
-  "admin.brand.public": "이 서버의 로그인 페이지에는 제품 이름, 공용 로고, 브라우저 탭 아이콘, 로그인 로고가 공개됩니다.",
+  "admin.brand.public":
+    "이 서버의 로그인 페이지에는 제품 이름, 공용 로고, 브라우저 탭 아이콘, 로그인 로고가 공개됩니다.",
   "admin.brand.remove": "삭제",
   "admin.brand.replace": "바꾸기",
   "admin.brand.sampleButton": "버튼",
@@ -876,7 +947,8 @@ export default {
   "admin.brand.sharedLogoDark": "다크 테마 로고",
   "admin.brand.sharedLogoDarkCurrent": "현재 다크 테마 로고",
   "admin.brand.sharedLogoDarkFile": "다크 테마 로고 이미지",
-  "admin.brand.sharedLogoDarkHint": "어두운 배경에서 잘 보이는 로고를 선택하세요. 하나만 업로드하면 두 테마에 모두 사용됩니다.",
+  "admin.brand.sharedLogoDarkHint":
+    "어두운 배경에서 잘 보이는 로고를 선택하세요. 하나만 업로드하면 두 테마에 모두 사용됩니다.",
   "admin.brand.sharedLogoDarkRemove": "다크 테마 로고 삭제",
   "admin.brand.sharedLogoFile": "라이트 테마 로고 이미지",
   "admin.brand.sharedLogoHint": "브라우저 탭, 로그인 페이지, 앱 헤더, 모바일 기기에 기본으로 사용됩니다.",
@@ -903,20 +975,28 @@ export default {
   "admin.calls.check.region": "미디어 리전",
   "admin.calls.check.relay": "TURN 릴레이",
   "admin.calls.check.turn": "STUN 및 TURN",
-  "admin.calls.checkHelp.grantKey": "기기가 통화 미디어에 접근할 때 제시하는 인증 정보에 서명하는 키입니다. 워크스페이스의 모든 서버가 같은 키를 사용해야 합니다.",
-  "admin.calls.checkHelp.lease": "워크스페이스가 갱신을 중단하면 미디어 서비스가 기기의 오디오와 비디오를 자동으로 끊는지 확인합니다. 이렇게 하면 워크스페이스에서 서비스에 연결할 수 없어도 퇴장한 사람의 오디오와 비디오가 차단됩니다.",
-  "admin.calls.checkHelp.media": "오디오 및 비디오 전송 서비스가 워크스페이스 프로토콜에 따라 워크스페이스 비밀 키로 서명한 응답을 보내는지 확인합니다.",
-  "admin.calls.checkHelp.network": "미디어 서비스가 브라우저에 알려 주는 미디어 전송 대상 주소와 포트입니다. 통화 참여자가 사용할 수 있도록 방화벽에서 허용해야 합니다.",
+  "admin.calls.checkHelp.grantKey":
+    "기기가 통화 미디어에 접근할 때 제시하는 인증 정보에 서명하는 키입니다. 워크스페이스의 모든 서버가 같은 키를 사용해야 합니다.",
+  "admin.calls.checkHelp.lease":
+    "워크스페이스가 갱신을 중단하면 미디어 서비스가 기기의 오디오와 비디오를 자동으로 끊는지 확인합니다. 이렇게 하면 워크스페이스에서 서비스에 연결할 수 없어도 퇴장한 사람의 오디오와 비디오가 차단됩니다.",
+  "admin.calls.checkHelp.media":
+    "오디오 및 비디오 전송 서비스가 워크스페이스 프로토콜에 따라 워크스페이스 비밀 키로 서명한 응답을 보내는지 확인합니다.",
+  "admin.calls.checkHelp.network":
+    "미디어 서비스가 브라우저에 알려 주는 미디어 전송 대상 주소와 포트입니다. 통화 참여자가 사용할 수 있도록 방화벽에서 허용해야 합니다.",
   "admin.calls.checkHelp.provider": "통화에 연결된 미디어 엔진, 지원 프로토콜 및 참여 가능한 외부 클라이언트입니다.",
   "admin.calls.checkHelp.region": "미디어 서비스에 지정된 리전에서 조직이 데이터 처리를 허용하는지 확인합니다.",
-  "admin.calls.checkHelp.relay": "기기와 같은 방식으로 만든 인증 정보로 브라우저처럼 UDP, TCP 또는 TLS를 통해 각 STUN 및 TURN 주소에 요청합니다. 중단된 단계와 TURN 서버가 외부인의 통신도 중계하는지 확인합니다.",
-  "admin.calls.checkHelp.turn": "기기에 제공되는 STUN 및 TURN 서버와 UDP가 차단된 네트워크에서 TCP 또는 TLS를 통한 TURN으로 미디어에 접근할 수 있는지 확인합니다.",
+  "admin.calls.checkHelp.relay":
+    "기기와 같은 방식으로 만든 인증 정보로 브라우저처럼 UDP, TCP 또는 TLS를 통해 각 STUN 및 TURN 주소에 요청합니다. 중단된 단계와 TURN 서버가 외부인의 통신도 중계하는지 확인합니다.",
+  "admin.calls.checkHelp.turn":
+    "기기에 제공되는 STUN 및 TURN 서버와 UDP가 차단된 네트워크에서 TCP 또는 TLS를 통한 TURN으로 미디어에 접근할 수 있는지 확인합니다.",
   "admin.calls.checks": "점검 항목",
   "admin.calls.engine": "서비스 제공업체",
   "admin.calls.interoperation": "참여 가능한 외부 클라이언트",
-  "admin.calls.lead": "Meet와 Chat 통화의 오디오 및 비디오를 전송하는 서비스와 실행 위치, 누락된 설정을 확인합니다. 미디어 서비스 없이도 전화가 울리고 참여할 수 있지만 오디오와 비디오는 사용할 수 없습니다.",
+  "admin.calls.lead":
+    "Meet와 Chat 통화의 오디오 및 비디오를 전송하는 서비스와 실행 위치, 누락된 설정을 확인합니다. 미디어 서비스 없이도 전화가 울리고 참여할 수 있지만 오디오와 비디오는 사용할 수 없습니다.",
   "admin.calls.mediaProtocol": "미디어 프로토콜 {version}",
-  "admin.calls.noInteroperation": "없음. 이 워크스페이스의 자체 클라이언트만 참여할 수 있습니다. Matrix 클라이언트, SIP, 전화망은 지원하지 않습니다.",
+  "admin.calls.noInteroperation":
+    "없음. 이 워크스페이스의 자체 클라이언트만 참여할 수 있습니다. Matrix 클라이언트, SIP, 전화망은 지원하지 않습니다.",
   "admin.calls.noNode": "응답이 없거나 설정되지 않음",
   "admin.calls.node": "{engine}(으)로 응답함. 방 {rooms, number}개, 작업자 {workers, number}개",
   "admin.calls.protocols": "프로토콜",
@@ -986,7 +1066,8 @@ export default {
   "admin.cluster.heartbeat": "마지막 하트비트",
   "admin.cluster.id": "클러스터 ID",
   "admin.cluster.joinCommand": "참여 명령어",
-  "admin.cluster.lead": "워크스페이스를 실행하는 머신과 참여 토큰을 확인합니다. 새 머신은 ows join과 여기에서 만든 토큰으로 참여하며 역할에 필요한 설정만 받습니다.",
+  "admin.cluster.lead":
+    "워크스페이스를 실행하는 머신과 참여 토큰을 확인합니다. 새 머신은 ows join과 여기에서 만든 토큰으로 참여하며 역할에 필요한 설정만 받습니다.",
   "admin.cluster.load": "부하",
   "admin.cluster.madeBy": "만든 사람",
   "admin.cluster.madeNotice": "새 머신에서 실행하세요. 토큰은 지금만 표시되므로 대화상자를 닫기 전에 복사하세요.",
@@ -995,14 +1076,16 @@ export default {
   "admin.cluster.memory": "메모리 {value}",
   "admin.cluster.name": "이름",
   "admin.cluster.needsShared": "공유 PostgreSQL, 객체 저장소 및 Redis 필요",
-  "admin.cluster.noNodes": "아직 참여한 머신이 없습니다. 현재 워크스페이스를 실행 중인 단일 머신에서 ows init을 실행해 클러스터의 첫 머신으로 설정하세요.",
+  "admin.cluster.noNodes":
+    "아직 참여한 머신이 없습니다. 현재 워크스페이스를 실행 중인 단일 머신에서 ows init을 실행해 클러스터의 첫 머신으로 설정하세요.",
   "admin.cluster.noTokens": "아직 참여 토큰이 없습니다.",
   "admin.cluster.nodes": "머신",
   "admin.cluster.note": "메모",
   "admin.cluster.oneMachine": "머신 한 대만 사용",
   "admin.cluster.remove": "삭제",
   "admin.cluster.removeNamed": "{name} 삭제",
-  "admin.cluster.removeNotice": "인증서가 취소되면 다른 머신이 즉시 연결을 거부합니다. 작업은 대기열로 돌아가고 다음 하트비트에 머신이 중지됩니다. 다시 참여하려면 새 토큰이 필요합니다.",
+  "admin.cluster.removeNotice":
+    "인증서가 취소되면 다른 머신이 즉시 연결을 거부합니다. 작업은 대기열로 돌아가고 다음 하트비트에 머신이 중지됩니다. 다시 참여하려면 새 토큰이 필요합니다.",
   "admin.cluster.removeTitle": "{name}을(를) 삭제하시겠습니까?",
   "admin.cluster.revoke": "취소",
   "admin.cluster.revokeNamed": "{roles} 토큰 취소",
@@ -1021,7 +1104,8 @@ export default {
   "admin.cluster.token.usable": "사용 가능",
   "admin.cluster.token.used": "사용됨",
   "admin.cluster.tokens": "참여 토큰",
-  "admin.cluster.tokensHint": "토큰은 머신에서 실행할 수 있는 역할을 지정합니다. 기본적으로 한 시간 동안 한 번 사용할 수 있으며 만들 때만 표시됩니다.",
+  "admin.cluster.tokensHint":
+    "토큰은 머신에서 실행할 수 있는 역할을 지정합니다. 기본적으로 한 시간 동안 한 번 사용할 수 있으며 만들 때만 표시됩니다.",
   "admin.cluster.uses": "이 토큰으로 참여할 수 있는 머신 수",
   "admin.cluster.usesLeft": "남은 사용 횟수",
   "admin.cluster.version": "버전",
@@ -1031,7 +1115,8 @@ export default {
   "admin.conflicts.empty": "이 필터와 일치하는 지식 충돌이 없습니다.",
   "admin.conflicts.extracted": "추출됨({confidence})",
   "admin.conflicts.filter": "충돌 상태 필터",
-  "admin.conflicts.lead": "유효 기간이 겹치고 두 출처의 값이 다른 사실을 검토하세요. 충돌이 해결될 때까지 답변에 두 값과 각 출처가 모두 인용됩니다.",
+  "admin.conflicts.lead":
+    "유효 기간이 겹치고 두 출처의 값이 다른 사실을 검토하세요. 충돌이 해결될 때까지 답변에 두 값과 각 출처가 모두 인용됩니다.",
   "admin.conflicts.loading": "충돌 불러오는 중…",
   "admin.conflicts.note": "해결 메모",
   "admin.conflicts.noteInput": "해결 메모(선택사항)",
@@ -1070,11 +1155,13 @@ export default {
   "admin.dataExport.entrySize": "크기",
   "admin.dataExport.expires": "만료일",
   "admin.dataExport.history": "내보내기 기록",
-  "admin.dataExport.lead": "조직 데이터를 앱별로 SHA-256 매니페스트가 포함된 이동식 ZIP 보관 파일로 내보냅니다. 워커가 백그라운드에서 처리하며 만료될 때까지 조직 저장공간에 보관됩니다.",
+  "admin.dataExport.lead":
+    "조직 데이터를 앱별로 SHA-256 매니페스트가 포함된 이동식 ZIP 보관 파일로 내보냅니다. 워커가 백그라운드에서 처리하며 만료될 때까지 조직 저장공간에 보관됩니다.",
   "admin.dataExport.manifest": "매니페스트",
   "admin.dataExport.manifestTitle": "보관 파일 매니페스트",
   "admin.dataExport.none": "아직 데이터 내보내기 요청이 없습니다.",
-  "admin.dataExport.privacyNote": "보안 비밀, 비밀번호 해시, OAuth 및 TOTP 보안 비밀, 세션 토큰, 복구 코드, 비공개 키는 포함되지 않습니다. 모든 요청, 완료 및 다운로드가 감사 로그에 기록됩니다.",
+  "admin.dataExport.privacyNote":
+    "보안 비밀, 비밀번호 해시, OAuth 및 TOTP 보안 비밀, 세션 토큰, 복구 코드, 비공개 키는 포함되지 않습니다. 모든 요청, 완료 및 다운로드가 감사 로그에 기록됩니다.",
   "admin.dataExport.refresh": "새로고침",
   "admin.dataExport.retentionDays": "보관 파일 유지 기간(일)",
   "admin.dataExport.selectApps": "내보낼 앱",
@@ -1092,14 +1179,16 @@ export default {
   "admin.dataExport.status.running": "실행 중",
   "admin.dataExport.title": "데이터 내보내기",
   "admin.dataExport.viewAudit": "Takeout 감사 로그 보기",
-  "admin.dataImport.lead": "Google Takeout, Feishu, DingTalk 또는 내보낸 파일에서 파일, 캘린더, 연락처를 활성 멤버의 워크스페이스 계정으로 옮깁니다. 가져올 때마다 먼저 미리보기를 표시하고 채팅 기록은 건너뛰며 감사 기록을 남깁니다.",
+  "admin.dataImport.lead":
+    "Google Takeout, Feishu, DingTalk 또는 내보낸 파일에서 파일, 캘린더, 연락처를 활성 멤버의 워크스페이스 계정으로 옮깁니다. 가져올 때마다 먼저 미리보기를 표시하고 채팅 기록은 건너뛰며 감사 기록을 남깁니다.",
   "admin.dataImport.title": "데이터 가져오기",
   "admin.dataImport.viewAudit": "가져오기 감사 로그 보기",
   "admin.departmentPolicies": "부서 정책",
   "admin.deploymentLanguages": "배포 환경의 언어 및 지역",
   "admin.deploymentOnly": "변수 {variable}",
   "admin.deploymentSwitch": "모든 조직의 {label}",
-  "admin.deploymentSwitchHint": "조직은 이 설정을 상속하며 개별적으로 끌 수 있습니다. 녹화를 허용해도 녹화가 시작되지는 않습니다.",
+  "admin.deploymentSwitchHint":
+    "조직은 이 설정을 상속하며 개별적으로 끌 수 있습니다. 녹화를 허용해도 녹화가 시작되지는 않습니다.",
   "admin.deploymentSwitchHost": "호스트에서 녹화가 사용 중지되었습니다. {variable} 및 배포 파일을 확인하세요.",
   "admin.deploymentSwitchOff": "이 조직에서 녹화를 사용하려면 배포 관리자가 먼저 녹화를 허용해야 합니다.",
   "admin.developer.access": "액세스 권한",
@@ -1145,7 +1234,8 @@ export default {
   "admin.developer.resume": "구독 재개",
   "admin.developer.retryAt": "다음 시도: {time}",
   "admin.developer.revoke": "액세스 권한 취소",
-  "admin.developer.revokeNotice": "{user} 사용자가 {app}에 부여한 액세스 권한을 취소할까요? 이 권한의 기존 토큰이 무효화됩니다.",
+  "admin.developer.revokeNotice":
+    "{user} 사용자가 {app}에 부여한 액세스 권한을 취소할까요? 이 권한의 기존 토큰이 무효화됩니다.",
   "admin.developer.scopes": "권한 범위",
   "admin.developer.search": "기능 검색",
   "admin.developer.sendTest": "테스트 전송 보내기",
@@ -1165,11 +1255,13 @@ export default {
   "admin.developer.unavailable": "사용할 수 없음",
   "admin.diagnostics.details": "기술 세부정보",
   "admin.disabledSuitePage.action": "기능 모음 열기",
-  "admin.disabledSuitePage.body": "이 페이지에는 {suite} 기능 모음이 필요합니다. 관리 콘솔 › 계정 › 기능 모음에서 사용 설정하세요.",
+  "admin.disabledSuitePage.body":
+    "이 페이지에는 {suite} 기능 모음이 필요합니다. 관리 콘솔 › 계정 › 기능 모음에서 사용 설정하세요.",
   "admin.exceptionOrder": "예외 우선순위",
   "admin.exceptionOrderAdd": "우선순위 목록에 그룹 추가",
   "admin.exceptionOrderEmpty": "맞춤 우선순위가 설정되지 않았습니다.",
-  "admin.exceptionOrderLead": "구성원이 이 설정에 예외가 있는 여러 그룹에 속하면 목록에서 가장 위에 있는 그룹이 우선합니다.",
+  "admin.exceptionOrderLead":
+    "구성원이 이 설정에 예외가 있는 여러 그룹에 속하면 목록에서 가장 위에 있는 그룹이 우선합니다.",
   "admin.exceptionOrderMoveDown": "아래로 이동",
   "admin.exceptionOrderMoveUp": "위로 이동",
   "admin.exceptionOrderRemove": "삭제",
@@ -1183,21 +1275,26 @@ export default {
   "admin.featureSuites.group.policies": "정책",
   "admin.featureSuites.group.projects": "프로젝트",
   "admin.featureSuites.group.workspace": "워크스페이스",
-  "admin.featureSuites.lead": "워크스페이스에서 사용할 기능을 선택하세요. AI 모델이 필요한 모음은 모델 연결을 설정할 때까지 자동으로 숨겨집니다.",
-  "admin.featureSuites.noModelBanner": "AI 모델 연결이 설정되지 않았습니다. 모델을 추가할 때까지 멤버에게 AI 기능 모음이 표시되지 않습니다.",
+  "admin.featureSuites.lead":
+    "워크스페이스에서 사용할 기능을 선택하세요. AI 모델이 필요한 모음은 모델 연결을 설정할 때까지 자동으로 숨겨집니다.",
+  "admin.featureSuites.noModelBanner":
+    "AI 모델 연결이 설정되지 않았습니다. 모델을 추가할 때까지 멤버에게 AI 기능 모음이 표시되지 않습니다.",
   "admin.featureSuites.noticeDisabled": "{suite} 사용 중지됨.",
-  "admin.featureSuites.noticeDisabledCascade": "{suite} 사용 중지됨. 이 기능 모음에 의존하는 모음도 사용 중지됨: {others}.",
+  "admin.featureSuites.noticeDisabledCascade":
+    "{suite} 사용 중지됨. 이 기능 모음에 의존하는 모음도 사용 중지됨: {others}.",
   "admin.featureSuites.noticeEnabled": "{suite} 사용 설정됨.",
   "admin.featureSuites.noticeEnabledCascade": "{suite} 사용 설정됨. 필요한 기능 모음도 사용 설정됨: {others}.",
   "admin.featureSuites.suite.ai.assistant.include.0": "워크스페이스 Copilot 및 개인 워크스페이스 에이전트",
   "admin.featureSuites.suite.ai.assistant.include.1": "회의록 요약 및 스크립트 작성 지원",
   "admin.featureSuites.suite.ai.assistant.include.2": "프로젝트 요약 및 보고서",
   "admin.featureSuites.suite.ai.assistant.name": "일상 업무용 AI 어시스턴트",
-  "admin.featureSuites.suite.ai.assistant.summary": "Copilot, 회의록, 프로젝트 요약 및 보고서. AI 모델이 없으면 자동으로 숨겨집니다.",
+  "admin.featureSuites.suite.ai.assistant.summary":
+    "Copilot, 회의록, 프로젝트 요약 및 보고서. AI 모델이 없으면 자동으로 숨겨집니다.",
   "admin.featureSuites.suite.ai.operations.include.0": "LLMOps 구성 출시, 샌드박스 및 단계적 배포",
   "admin.featureSuites.suite.ai.operations.include.1": "학습 대시보드, 수집 정책 및 평가",
   "admin.featureSuites.suite.ai.operations.name": "AI 운영 및 데이터 세트",
-  "admin.featureSuites.suite.ai.operations.summary": "모델 출시, 평가 및 학습 데이터를 관리합니다. AI 모델이 없으면 자동으로 숨겨집니다.",
+  "admin.featureSuites.suite.ai.operations.summary":
+    "모델 출시, 평가 및 학습 데이터를 관리합니다. AI 모델이 없으면 자동으로 숨겨집니다.",
   "admin.featureSuites.suite.automation.flows.include.0": "통합 승인 센터 및 스마트 표에 연결된 양식",
   "admin.featureSuites.suite.automation.flows.include.1": "워크스페이스 워크플로, 수신 웹훅 및 예약 자동화",
   "admin.featureSuites.suite.automation.flows.include.2": "외부 연결 및 시스템 간 추적",
@@ -1206,21 +1303,27 @@ export default {
   "admin.featureSuites.suite.policies.include.0": "승인 후 잠긴 정책과 시행일, 대체 이력 추적",
   "admin.featureSuites.suite.policies.include.1": "개인용 ‘내 정책’ 및 날짜를 고려한 어시스턴트 답변",
   "admin.featureSuites.suite.policies.name": "시행 중인 정책",
-  "admin.featureSuites.suite.policies.summary": "승인 후 잠긴 정책과 시행일, ‘내 정책’ 및 날짜를 고려한 어시스턴트 답변.",
-  "admin.featureSuites.suite.projects.core.include.0": "프로젝트 생성 권한, 공유 대시보드, 참여자 역할, 승인 요청 및 이전 기록 참조",
+  "admin.featureSuites.suite.policies.summary":
+    "승인 후 잠긴 정책과 시행일, ‘내 정책’ 및 날짜를 고려한 어시스턴트 답변.",
+  "admin.featureSuites.suite.projects.core.include.0":
+    "프로젝트 생성 권한, 공유 대시보드, 참여자 역할, 승인 요청 및 이전 기록 참조",
   "admin.featureSuites.suite.projects.core.include.1": "연결된 메시지, 회의 및 파일 버전",
   "admin.featureSuites.suite.projects.core.include.2": "진행 상황, 알림, 보고서 및 회고",
   "admin.featureSuites.suite.projects.core.name": "프로젝트",
-  "admin.featureSuites.suite.projects.core.summary": "프로젝트별로 참여자, 소통 내용, 파일 버전, 할 일, 일정, 승인, 보고서 및 회고를 정리합니다.",
-  "admin.featureSuites.suite.workspace.core.include.0": "드라이브, 공유 드라이브 및 Office 편집기(문서, 스프레드시트, 프레젠테이션, 스마트 표, 화이트보드, PDF)",
+  "admin.featureSuites.suite.projects.core.summary":
+    "프로젝트별로 참여자, 소통 내용, 파일 버전, 할 일, 일정, 승인, 보고서 및 회고를 정리합니다.",
+  "admin.featureSuites.suite.workspace.core.include.0":
+    "드라이브, 공유 드라이브 및 Office 편집기(문서, 스프레드시트, 프레젠테이션, 스마트 표, 화이트보드, PDF)",
   "admin.featureSuites.suite.workspace.core.include.1": "채팅, 메일, 캘린더, 할 일, 연락처 및 회의",
   "admin.featureSuites.suite.workspace.core.include.2": "기본 계정, 조직 디렉터리 및 워크스페이스 권한",
   "admin.featureSuites.suite.workspace.core.name": "핵심 워크스페이스",
-  "admin.featureSuites.suite.workspace.core.summary": "드라이브, Office, 채팅, 메일, 캘린더, 할 일, 회의에서 일상적인 협업을 지원합니다.",
+  "admin.featureSuites.suite.workspace.core.summary":
+    "드라이브, Office, 채팅, 메일, 캘린더, 할 일, 회의에서 일상적인 협업을 지원합니다.",
   "admin.featureSuites.title": "기능 모음",
   "admin.featureSuites.toggleLabel": "{suite} 사용 설정",
   "admin.feedback.empty": "아직 제출된 제품 의견이 없습니다.",
-  "admin.feedback.lead": "구성원이 제출한 의견과 편집한 스크린샷을 검토하세요. 구성원이 직접 이름 공개를 선택하지 않으면 익명으로 제출됩니다.",
+  "admin.feedback.lead":
+    "구성원이 제출한 의견과 편집한 스크린샷을 검토하세요. 구성원이 직접 이름 공개를 선택하지 않으면 익명으로 제출됩니다.",
   "admin.feedback.loading": "의견 로드 중…",
   "admin.feedback.refresh": "새로고침",
   "admin.feedback.reporterAnonymous": "익명(개인정보 없음)",
@@ -1236,7 +1339,8 @@ export default {
   "admin.goalPolicy.departmentsLabel": "허용된 부서",
   "admin.goalPolicy.groupsLabel": "허용된 그룹",
   "admin.goalPolicy.heading": "프로젝트를 만들 수 있는 사용자",
-  "admin.goalPolicy.lead": "프로젝트를 만들 수 있는 멤버를 선택하세요. 조직 소유자와 관리자는 항상 만들 수 있으며 게스트는 만들 수 없습니다.",
+  "admin.goalPolicy.lead":
+    "프로젝트를 만들 수 있는 멤버를 선택하세요. 조직 소유자와 관리자는 항상 만들 수 있으며 게스트는 만들 수 없습니다.",
   "admin.goalPolicy.modeEveryone": "조직의 모든 활성 멤버",
   "admin.goalPolicy.modeScoped": "특정 그룹, 부서 또는 사용자",
   "admin.goalPolicy.noneAvailable": "선택 가능한 항목 없음",
@@ -1256,8 +1360,10 @@ export default {
   "admin.https.confirm": "확인",
   "admin.https.createQr": "등록 QR 코드 만들기",
   "admin.https.desktopTrust": "데스크톱에서 클릭 한 번으로 신뢰",
-  "admin.https.desktopTrustHint": "macOS, Windows 또는 Linux용 공개 루트 인증서나 OS 신뢰 설정 스크립트를 다운로드하세요. 스크립트는 루트를 신뢰하기 전에 SHA-256 지문을 확인합니다.",
-  "admin.https.deviceHint": "등록된 호스트와 같은 LAN에 있는 기기에서 원클릭 신뢰 도구를 다운로드하거나 휴대전화로 QR 코드를 스캔하세요. SHA-256 지문을 대조한 후 기기에서 신뢰를 허용하세요. 새 코드는 이전 코드를 대체합니다.",
+  "admin.https.desktopTrustHint":
+    "macOS, Windows 또는 Linux용 공개 루트 인증서나 OS 신뢰 설정 스크립트를 다운로드하세요. 스크립트는 루트를 신뢰하기 전에 SHA-256 지문을 확인합니다.",
+  "admin.https.deviceHint":
+    "등록된 호스트와 같은 LAN에 있는 기기에서 원클릭 신뢰 도구를 다운로드하거나 휴대전화로 QR 코드를 스캔하세요. SHA-256 지문을 대조한 후 기기에서 신뢰를 허용하세요. 새 코드는 이전 코드를 대체합니다.",
   "admin.https.devices": "사설망 기기 등록",
   "admin.https.disable": "공개 HTTPS 사용 중지",
   "admin.https.disableConfirm": "이 공개 리스너와 자동 갱신을 중지하고 저장된 DNS 사용자 인증 정보를 삭제할까요?",
@@ -1271,37 +1377,47 @@ export default {
   "admin.https.downloaded": "{filename} 다운로드가 완료되었습니다. 신뢰를 승인하기 전에 SHA-256 지문을 대조하세요.",
   "admin.https.email": "ACME 계정 이메일",
   "admin.https.expires": "만료일: {when}",
-  "admin.https.external": "테스트에는 Let's Encrypt 스테이징 환경을 사용하며 임시 DNS TXT 레코드가 생성됩니다. 처음 사용할 때 체크섬을 검증한 lego 클라이언트를 다운로드합니다. 발급하면 CA 약관에 동의하게 됩니다. 호스트 방화벽에서 선택한 TCP 포트를 허용하세요.",
+  "admin.https.external":
+    "테스트에는 Let's Encrypt 스테이징 환경을 사용하며 임시 DNS TXT 레코드가 생성됩니다. 처음 사용할 때 체크섬을 검증한 lego 클라이언트를 다운로드합니다. 발급하면 CA 약관에 동의하게 됩니다. 호스트 방화벽에서 선택한 TCP 포트를 허용하세요.",
   "admin.https.format": "기기 프로파일",
   "admin.https.issue": "인증서 발급 또는 갱신",
   "admin.https.lanEnrolled": "LAN 주소 {ip}에 로컬 HTTPS 인증 기관을 등록했습니다.",
-  "admin.https.lanNotEnrolled": "사설 IPv4 인증 기관이 아직 등록되지 않았습니다. 서버에서 {command} 명령을 실행하여 로컬 네트워크 HTTPS를 사용 설정하세요.",
+  "admin.https.lanNotEnrolled":
+    "사설 IPv4 인증 기관이 아직 등록되지 않았습니다. 서버에서 {command} 명령을 실행하여 로컬 네트워크 HTTPS를 사용 설정하세요.",
   "admin.https.live": "이 호스트에서 제공하는 인증서",
   "admin.https.mediaPorts": "통화 설정에서 미디어 노드의 UDP 및 TCP 포트 확인",
   "admin.https.phoneQr": "휴대전화 등록 QR 코드",
   "admin.https.port": "공개 HTTPS 포트(TCP)",
   "admin.https.production": "프로덕션 인증서",
   "admin.https.provider": "DNS 제공업체",
-  "admin.https.publishConfirm": "프로덕션 인증서를 사용해 공개 TCP 포트 {port}에서 {domain}을 서비스하고 자동 갱신을 사용 설정할까요?",
+  "admin.https.publishConfirm":
+    "프로덕션 인증서를 사용해 공개 TCP 포트 {port}에서 {domain}을 서비스하고 자동 갱신을 사용 설정할까요?",
   "admin.https.qrAlt": "사설망 기기 등록용 일회성 QR 코드",
   "admin.https.qrUntil": "{when} 전까지 한 번 다운로드 가능",
-  "admin.https.restart": "로그인, 프로그램 접근, 실시간 업데이트에 이 주소를 사용하려면 작업공간 서비스를 다시 시작하세요. 외부 ID 공급자를 사용하는 경우 먼저 새 콜백 주소를 등록하세요.",
-  "admin.https.result.challengeFailed": "인증 기관이 인증서를 반환하지 않았습니다. DNS 사용자 인증 정보, 영역 위임, 아웃바운드 연결을 확인하세요.",
-  "admin.https.result.clientUnavailable": "검증된 lego 클라이언트를 설치할 수 없습니다. GitHub 릴리스 접근과 호스트의 tar 유틸리티를 확인하세요.",
+  "admin.https.restart":
+    "로그인, 프로그램 접근, 실시간 업데이트에 이 주소를 사용하려면 작업공간 서비스를 다시 시작하세요. 외부 ID 공급자를 사용하는 경우 먼저 새 콜백 주소를 등록하세요.",
+  "admin.https.result.challengeFailed":
+    "인증 기관이 인증서를 반환하지 않았습니다. DNS 사용자 인증 정보, 영역 위임, 아웃바운드 연결을 확인하세요.",
+  "admin.https.result.clientUnavailable":
+    "검증된 lego 클라이언트를 설치할 수 없습니다. GitHub 릴리스 접근과 호스트의 tar 유틸리티를 확인하세요.",
   "admin.https.result.invalidCertificate": "인증서, 체인, 키 또는 유효 기간 검증에 실패했습니다.",
   "admin.https.result.listenerFailed": "공개 리스너를 활성화할 수 없습니다. 포트와 서비스 계정 권한을 확인하세요.",
   "admin.https.result.ok": "완료",
   "admin.https.result.unsupportedHost": "이 호스트 아키텍처에서는 ACME 클라이언트를 사용할 수 없습니다.",
   "admin.https.save": "설정 저장",
-  "admin.https.savedKey": "사용자 인증 정보가 저장되어 있습니다. 인증 정보를 교체하거나 도메인 또는 제공업체를 변경할 때 새 정보를 입력하세요.",
-  "admin.https.scope": "이 DNS 영역으로 제한된 사용자 인증 정보를 사용하세요. Cloudflare에는 Zone Read 및 DNS Edit 권한이 필요합니다.",
+  "admin.https.savedKey":
+    "사용자 인증 정보가 저장되어 있습니다. 인증 정보를 교체하거나 도메인 또는 제공업체를 변경할 때 새 정보를 입력하세요.",
+  "admin.https.scope":
+    "이 DNS 영역으로 제한된 사용자 인증 정보를 사용하세요. Cloudflare에는 Zone Read 및 DNS Edit 권한이 필요합니다.",
   "admin.https.secret": "액세스 키 보안 비밀",
   "admin.https.source": "인증서 설정",
   "admin.https.staging": "스테이징 DNS 테스트",
-  "admin.https.startup": "이 호스트에서 저장된 설정을 읽거나 리스너를 시작할 수 없습니다. 설치 키, 인증서 유효 기간 및 포트 사용 가능 여부를 확인하세요.",
+  "admin.https.startup":
+    "이 호스트에서 저장된 설정을 읽거나 리스너를 시작할 수 없습니다. 설치 키, 인증서 유효 기간 및 포트 사용 가능 여부를 확인하세요.",
   "admin.https.test": "DNS 챌린지 테스트",
   "admin.https.token": "영역 API 토큰",
-  "admin.https.unsupported": "관리형 HTTPS를 사용하려면 단일 컴퓨터의 127.0.0.1에서 고정 백엔드 포트로 계정 기반 API와 공동작업 서비스를 실행해야 합니다. 클러스터 게이트웨이는 자체 TLS 설정을 사용합니다.",
+  "admin.https.unsupported":
+    "관리형 HTTPS를 사용하려면 단일 컴퓨터의 127.0.0.1에서 고정 백엔드 포트로 계정 기반 API와 공동작업 서비스를 실행해야 합니다. 클러스터 게이트웨이는 자체 TLS 설정을 사용합니다.",
   "admin.https.validation": "확인 및 게시",
   "admin.https.working": "DNS 제공업체와 인증 기관의 응답을 기다리는 중…",
   "admin.indexing.find": "폴더 및 공유 드라이브 찾기",
@@ -1319,13 +1435,16 @@ export default {
   "admin.inherit": "상속된 값 사용",
   "admin.interface.active": "활성",
   "admin.interface.confirmApply": "레이아웃 전환",
-  "admin.interface.confirmBody": "조직에 {pack}을(를) 적용할까요? 모든 멤버에게 다음 새로고침 시 이 레이아웃이 적용됩니다.",
-  "admin.interface.confirmReloadNote": "열려 있는 브라우저 탭에 작업을 방해하지 않고 편할 때 새로고침하도록 안내하는 배너가 표시됩니다.",
+  "admin.interface.confirmBody":
+    "조직에 {pack}을(를) 적용할까요? 모든 멤버에게 다음 새로고침 시 이 레이아웃이 적용됩니다.",
+  "admin.interface.confirmReloadNote":
+    "열려 있는 브라우저 탭에 작업을 방해하지 않고 편할 때 새로고침하도록 안내하는 배너가 표시됩니다.",
   "admin.interface.confirmTitle": "조직 레이아웃을 전환할까요?",
   "admin.interface.lead": "조직의 레이아웃과 기본 색상을 선택하세요.",
   "admin.interface.defaultPalettePolicy": "조직 기본 색상 팔레트 정책",
   "admin.interface.lockPalette": "모든 멤버의 색상 팔레트 잠금",
-  "admin.interface.lockPaletteHint": "사용 설정하면 멤버가 밝은 모드와 어두운 모드를 전환할 수 있지만 조직의 색상 팔레트는 변경할 수 없습니다.",
+  "admin.interface.lockPaletteHint":
+    "사용 설정하면 멤버가 밝은 모드와 어두운 모드를 전환할 수 있지만 조직의 색상 팔레트는 변경할 수 없습니다.",
   "admin.interface.packHeading": "인터페이스 팩",
   "admin.interface.packHint": "처음 열리는 앱은 계정 › 시작 페이지에서 선택하세요.",
   "admin.interface.paletteHeading": "기본 색상 팔레트",
@@ -1348,15 +1467,18 @@ export default {
   "admin.mail.again": "다시 확인",
   "admin.mail.chooseRoute": "조직의 메일 서버 또는 SMTP 릴레이를 선택하세요.",
   "admin.mail.from": "발신자",
-  "admin.mail.from.domain": "아래에서 발신자 주소를 설정하지 않으면 기본 도메인(처음 인증한 도메인)의 no-reply를 사용합니다.",
+  "admin.mail.from.domain":
+    "아래에서 발신자 주소를 설정하지 않으면 기본 도메인(처음 인증한 도메인)의 no-reply를 사용합니다.",
   "admin.mail.from.none": "주소가 없습니다. 도메인을 인증하거나 아래에서 발신자 주소를 설정하세요.",
   "admin.mail.from.setting": "아래에 설정한 발신자 주소입니다.",
   "admin.mail.from.unverified": "조직에서 인증한 도메인의 주소가 아니므로 수신 서버에서 스팸으로 분류할 수 있습니다.",
   "admin.mail.guide": "발신 도메인 설정",
-  "admin.mail.guide.lead": "도메인을 대신해 메일을 보낼 수 있는 주체를 명시하면 수신 서버가 해당 메일을 신뢰할 수 있습니다. 발신자 주소의 도메인에서 다음 단계를 한 번 진행하세요.",
+  "admin.mail.guide.lead":
+    "도메인을 대신해 메일을 보낼 수 있는 주체를 명시하면 수신 서버가 해당 메일을 신뢰할 수 있습니다. 발신자 주소의 도메인에서 다음 단계를 한 번 진행하세요.",
   "admin.mail.lastFailure": "마지막 실패",
   "admin.mail.lastSent": "마지막 전송",
-  "admin.mail.lead": "워크스페이스에서 초대, 캘린더 초대 등의 알림 메일 및 공지를 자동으로 보내는 방법을 설정합니다. 방법을 선택하기 전에는 전송하지 않습니다. 모든 메일은 대기열에 들어가며 서버가 바쁘면 전송을 재시도합니다.",
+  "admin.mail.lead":
+    "워크스페이스에서 초대, 캘린더 초대 등의 알림 메일 및 공지를 자동으로 보내는 방법을 설정합니다. 방법을 선택하기 전에는 전송하지 않습니다. 모든 메일은 대기열에 들어가며 서버가 바쁘면 전송을 재시도합니다.",
   "admin.mail.never": "아직 없음",
   "admin.mail.none": "없음",
   "admin.mail.record": "레코드",
@@ -1367,7 +1489,8 @@ export default {
   "admin.mail.record.type": "유형",
   "admin.mail.record.unknown.dkim": "릴레이 제공업체에서 선택자와 키를 제공합니다.",
   "admin.mail.record.unknown.dmarc": "발신 서버 관리자에게 문의하세요.",
-  "admin.mail.record.unknown.spf": "릴레이 제공업체가 포함할 내용을 지정합니다. Google Workspace의 예는 v=spf1 include:_spf.google.com ~all 입니다.",
+  "admin.mail.record.unknown.spf":
+    "릴레이 제공업체가 포함할 내용을 지정합니다. Google Workspace의 예는 v=spf1 include:_spf.google.com ~all 입니다.",
   "admin.mail.record.value": "값",
   "admin.mail.records": "DNS 레코드",
   "admin.mail.records.none": "조직에 발신 도메인이 생기면 필요한 레코드가 여기에 표시됩니다.",
@@ -1383,21 +1506,28 @@ export default {
   "admin.mail.state.not_configured": "설정되지 않음",
   "admin.mail.state.ready": "준비됨",
   "admin.mail.step.dkim": "4. DKIM 사용 설정",
-  "admin.mail.step.dkim.text": "DKIM은 수신 서버가 전송 중 변경 여부를 확인하도록 각 메일에 서명합니다. 발신 서버에서 키를 만듭니다. 제공된 TXT 레코드를 아래 호스트에 추가한 후 서버 지침에 따라 서명을 켜세요.",
+  "admin.mail.step.dkim.text":
+    "DKIM은 수신 서버가 전송 중 변경 여부를 확인하도록 각 메일에 서명합니다. 발신 서버에서 키를 만듭니다. 제공된 TXT 레코드를 아래 호스트에 추가한 후 서버 지침에 따라 서명을 켜세요.",
   "admin.mail.step.dmarc": "5. DMARC 레코드 추가",
-  "admin.mail.step.dmarc.text": "DMARC는 수신 서버에 SPF와 DKIM을 통과하지 못한 메일의 처리 방법과 보고서 전송 위치를 알립니다. 아래 none 정책으로 시작해 몇 주 동안 보고서를 확인한 후 quarantine, 이후 reject로 변경하세요.",
+  "admin.mail.step.dmarc.text":
+    "DMARC는 수신 서버에 SPF와 DKIM을 통과하지 못한 메일의 처리 방법과 보고서 전송 위치를 알립니다. 아래 none 정책으로 시작해 몇 주 동안 보고서를 확인한 후 quarantine, 이후 reject로 변경하세요.",
   "admin.mail.step.route": "2. 전송 방법 선택",
-  "admin.mail.step.route.relay": "제공업체의 호스트, 포트, 계정을 사용하세요. Google Workspace SMTP 릴레이는 smtp-relay.gmail.com, Microsoft 365는 smtp.office365.com입니다. 둘 다 포트 587에서 STARTTLS를 지원합니다.",
-  "admin.mail.step.route.text": "아래 설정에서 메일 앱이 운영하는 조직 서버를 사용하려면 server, SMTP 릴레이를 사용하려면 smtp를 선택하세요.",
+  "admin.mail.step.route.relay":
+    "제공업체의 호스트, 포트, 계정을 사용하세요. Google Workspace SMTP 릴레이는 smtp-relay.gmail.com, Microsoft 365는 smtp.office365.com입니다. 둘 다 포트 587에서 STARTTLS를 지원합니다.",
+  "admin.mail.step.route.text":
+    "아래 설정에서 메일 앱이 운영하는 조직 서버를 사용하려면 server, SMTP 릴레이를 사용하려면 smtp를 선택하세요.",
   "admin.mail.step.spf": "3. SPF 레코드 추가",
-  "admin.mail.step.spf.text": "SPF는 도메인을 대신해 메일을 보낼 수 있는 서버 목록입니다. 아래 TXT 레코드를 도메인 호스트에 추가하세요. 도메인마다 SPF 레코드는 하나만 허용되므로 기존 레코드가 있으면 거기에 새 서버를 추가하세요.",
+  "admin.mail.step.spf.text":
+    "SPF는 도메인을 대신해 메일을 보낼 수 있는 서버 목록입니다. 아래 TXT 레코드를 도메인 호스트에 추가하세요. 도메인마다 SPF 레코드는 하나만 허용되므로 기존 레코드가 있으면 거기에 새 서버를 추가하세요.",
   "admin.mail.step.test": "6. 테스트 메일 전송",
-  "admin.mail.step.test.text": "DNS 변경에 최대 48시간이 걸릴 수 있습니다. 이후 위에서 테스트 메일을 보내 스팸으로 분류되지 않고 도착했는지 확인하세요.",
+  "admin.mail.step.test.text":
+    "DNS 변경에 최대 48시간이 걸릴 수 있습니다. 이후 위에서 테스트 메일을 보내 스팸으로 분류되지 않고 도착했는지 확인하세요.",
   "admin.mail.step.verify": "1. 도메인 인증",
   "admin.mail.step.verify.done": "인증됨: {domains}. 기본 도메인: {primary}.",
   "admin.mail.step.verify.none": "조직에서 인증한 도메인이 없습니다.",
   "admin.mail.step.verify.open": "도메인 열기",
-  "admin.mail.step.verify.text": "도메인 페이지의 TXT 레코드를 도메인 호스트에 추가해 조직의 소유권을 인증하세요. 처음 인증한 도메인이 기본 도메인이며 다른 주소를 설정하지 않으면 이 도메인의 no-reply에서 메일이 발송됩니다.",
+  "admin.mail.step.verify.text":
+    "도메인 페이지의 TXT 레코드를 도메인 호스트에 추가해 조직의 소유권을 인증하세요. 처음 인증한 도메인이 기본 도메인이며 다른 주소를 설정하지 않으면 이 도메인의 no-reply에서 메일이 발송됩니다.",
   "admin.mail.test": "테스트 메일 전송",
   "admin.mail.test.needsRoute": "먼저 아래 설정에서 메일 전송 방법을 선택하세요.",
   "admin.mail.test.queued": "테스트 메일을 보내고 있습니다. 서버에 전달되었는지 위 상태에서 확인하세요.",
@@ -1415,7 +1545,8 @@ export default {
   "admin.mappings.chooseVersion": "버전 선택",
   "admin.mappings.confirmRemove": "삭제 확인",
   "admin.mappings.connection": "Studio 연결 ID",
-  "admin.mappings.connectionHint": "사용 설정된 이 연결에서 접근할 수 있는 참조만 표시됩니다. 상태는 마지막 관찰 결과와 해당 시각을 보여 줍니다.",
+  "admin.mappings.connectionHint":
+    "사용 설정된 이 연결에서 접근할 수 있는 참조만 표시됩니다. 상태는 마지막 관찰 결과와 해당 시각을 보여 줍니다.",
   "admin.mappings.description": "의미",
   "admin.mappings.details": "원본 데이터 보기",
   "admin.mappings.draft": "임시보관함에 저장됨",
@@ -1492,7 +1623,8 @@ export default {
   "admin.nav.sharedContacts": "공유 연락처",
   "admin.nav.signIn": "로그인 및 계정",
   "admin.navigation": "관리 콘솔",
-  "admin.nextcloudHelp": "사용 가능한 커넥터는 Nextcloud입니다. 여기에서 서버 URL을 설정하세요. 구성원은 앱 비밀번호로 자신의 계정을 연결하고 외부 파일을 읽기 전용으로 탐색하고 열 수 있습니다.",
+  "admin.nextcloudHelp":
+    "사용 가능한 커넥터는 Nextcloud입니다. 여기에서 서버 URL을 설정하세요. 구성원은 앱 비밀번호로 자신의 계정을 연결하고 외부 파일을 읽기 전용으로 탐색하고 열 수 있습니다.",
   "admin.noGroupAccess": "이 관리 페이지를 열 권한이 없습니다.",
   "admin.noGroupHistory": "이 정책의 변경 기록이 없습니다.",
   "admin.noModelPage.action": "AI 모델 및 정책 열기",
@@ -1517,7 +1649,8 @@ export default {
   "admin.notices.kind.organization": "조직의 모든 사용자",
   "admin.notices.kind.person": "한 명",
   "admin.notices.language": "조직 구성원이 읽을 수 있는 언어로 작성하세요. 작성한 원문 그대로 전송됩니다.",
-  "admin.notices.lead": "조직 전체, 그룹 또는 개인에게 공지하세요. 한 번 작성하면 알림, 휴대전화 또는 이메일로 전송되며 안내 문구는 각자의 언어로 표시됩니다.",
+  "admin.notices.lead":
+    "조직 전체, 그룹 또는 개인에게 공지하세요. 한 번 작성하면 알림, 휴대전화 또는 이메일로 전송되며 안내 문구는 각자의 언어로 표시됩니다.",
   "admin.notices.list": "보낸 공지",
   "admin.notices.mailNote": "조직에서 이메일 전송을 사용해야 메일이 전달됩니다.",
   "admin.notices.mailSettings": "워크스페이스 메일",
@@ -1536,7 +1669,8 @@ export default {
   "admin.notices.when": "보낸 시간",
   "admin.notices.where": "표시 위치",
   "admin.notices.write": "공지 작성",
-  "admin.ocr.benchmark": "전체 정확도는 PaddleOCR의 텍스트 인식 시나리오 {scenarios, number}가지에 대한 가중 평균입니다. 이미지당 시간은 PaddleOCR이 Xeon 8350C에서 OpenVINO로 측정했습니다. 결과는 파일과 하드웨어에 따라 달라집니다.",
+  "admin.ocr.benchmark":
+    "전체 정확도는 PaddleOCR의 텍스트 인식 시나리오 {scenarios, number}가지에 대한 가중 평균입니다. 이미지당 시간은 PaddleOCR이 Xeon 8350C에서 OpenVINO로 측정했습니다. 결과는 파일과 하드웨어에 따라 달라집니다.",
   "admin.ocr.failed": "현재 설정으로 선택한 OCR 서비스에 연결할 수 없습니다.",
   "admin.ocr.localMissing": "이 컴퓨터에 선택한 모델의 로컬 서비스가 설정되어 있지 않습니다.",
   "admin.ocr.localReady": "로컬 OCR 서비스에 연결할 수 있습니다.",
@@ -1628,7 +1762,8 @@ export default {
   "admin.operations.kind.storage": "저장용량",
   "admin.operations.language": "언어",
   "admin.operations.languages": "언어",
-  "admin.operations.lead": "서버 실행 환경과 제한 사항을 확인합니다. 표시에만 영향을 주는 문제는 별도로 표시합니다. 필수 검사를 수행할 수 없으면 해당 작업을 중단합니다.",
+  "admin.operations.lead":
+    "서버 실행 환경과 제한 사항을 확인합니다. 표시에만 영향을 주는 문제는 별도로 표시합니다. 필수 검사를 수행할 수 없으면 해당 작업을 중단합니다.",
   "admin.operations.missing": "이 페이지에 누락된 메시지",
   "admin.operations.missingCount": "메시지 {count, number}개",
   "admin.operations.no": "아니요",
@@ -1678,7 +1813,8 @@ export default {
   "admin.outcome.unsupported": "지원되지 않음",
   "admin.overview.empty": "일치하는 서비스가 없습니다.",
   "admin.overview.essential": "다른 모든 서비스에 필요하므로 항상 켜져 있습니다.",
-  "admin.overview.lead": "조직 전체의 서비스를 켜거나 끕니다. 끄면 새 호출이 차단되고 작업은 다음 단계에서 멈춥니다. 완료된 작업은 유지됩니다. 서버에서 로드할 서비스는 WORKSPACE_MODULES로 지정합니다.",
+  "admin.overview.lead":
+    "조직 전체의 서비스를 켜거나 끕니다. 끄면 새 호출이 차단되고 작업은 다음 단계에서 멈춥니다. 완료된 작업은 유지됩니다. 서버에서 로드할 서비스는 WORKSPACE_MODULES로 지정합니다.",
   "admin.overview.offForEveryone": "모든 사용자에게 사용 중지",
   "admin.overview.onForEveryone": "모든 사용자에게 사용 설정",
   "admin.overview.organization": "내 조직",
@@ -1689,9 +1825,11 @@ export default {
   "admin.pending": "서버를 다시 시작하면 적용됩니다",
   "admin.pendingPolicy": "에이전트의 대기 중인 변경사항 정책 검토",
   "admin.planned.comesWith": "작업 패키지 {package}에 포함될 예정입니다.",
-  "admin.planned.lead": "아직 구현되지 않은 콘솔 영역입니다. Google 관리 콘솔처럼 자리를 미리 확보해 두어 모듈이 콘솔을 변경하지 않고 페이지를 추가할 수 있습니다.",
+  "admin.planned.lead":
+    "아직 구현되지 않은 콘솔 영역입니다. Google 관리 콘솔처럼 자리를 미리 확보해 두어 모듈이 콘솔을 변경하지 않고 페이지를 추가할 수 있습니다.",
   "admin.planned.notPlanned": "아직 포함된 작업 패키지가 없습니다.",
-  "admin.policyImpact": "확인한 구성원 {count, number}명 중 {changed, number}명의 적용 값 또는 잠금 상태가 변경됩니다. 현재 {shown, number}명이 표시됩니다.",
+  "admin.policyImpact":
+    "확인한 구성원 {count, number}명 중 {changed, number}명의 적용 값 또는 잠금 상태가 변경됩니다. 현재 {shown, number}명이 표시됩니다.",
   "admin.posture.all": "전체",
   "admin.posture.category.authentication": "인증",
   "admin.posture.category.directory": "디렉터리",
@@ -1709,7 +1847,8 @@ export default {
   "admin.posture.grade.good": "좋음",
   "admin.posture.grade.needs_attention": "주의 필요",
   "admin.posture.grade.strong": "강력함",
-  "admin.posture.lead": "조직의 인증, 전송, 공유, 메일, 디렉터리 및 거버넌스 제어를 실시간으로 평가하고 우선순위에 따라 수정 링크를 제공합니다.",
+  "admin.posture.lead":
+    "조직의 인증, 전송, 공유, 메일, 디렉터리 및 거버넌스 제어를 실시간으로 평가하고 우선순위에 따라 수정 링크를 제공합니다.",
   "admin.posture.metricActionNeeded": "조치 필요",
   "admin.posture.metricHighRisk": "높은 위험",
   "admin.posture.metricMediumRisk": "중간 위험",
@@ -1732,7 +1871,8 @@ export default {
   "admin.regions.always": "조직 생성 시점부터",
   "admin.regions.asked": "계획자: {person}, {when}",
   "admin.regions.authorized": "시작한 사람: {person}",
-  "admin.regions.blocked": "점검 결과 이 계획을 진행할 수 없습니다. 문제를 해결하고 계획을 취소한 다음 다시 계획하세요.",
+  "admin.regions.blocked":
+    "점검 결과 이 계획을 진행할 수 없습니다. 문제를 해결하고 계획을 취소한 다음 다시 계획하세요.",
   "admin.regions.cancelMove": "이전 취소",
   "admin.regions.check": "점검",
   "admin.regions.check.backups": "백업",
@@ -1747,7 +1887,8 @@ export default {
   "admin.regions.check.verify": "원본과 비교",
   "admin.regions.checks": "점검 결과",
   "admin.regions.choose": "리전 선택",
-  "admin.regions.compliance.lead": "1단계의 모든 서비스({services})에서 저장 데이터의 리전이 상주 정책을 준수하는지 확인합니다.",
+  "admin.regions.compliance.lead":
+    "1단계의 모든 서비스({services})에서 저장 데이터의 리전이 상주 정책을 준수하는지 확인합니다.",
   "admin.regions.compliance.none": "명시된 제공업체 없음",
   "admin.regions.compliance.providers": "저장 및 처리 제공업체",
   "admin.regions.compliance.region": "지역",
@@ -1758,7 +1899,8 @@ export default {
   "admin.regions.compliance.status.attention_needed": "확인 필요",
   "admin.regions.compliance.status.compliant": "준수",
   "admin.regions.compliance.status.non_compliant": "미준수",
-  "admin.regions.compliance.summary": "서비스 {total, plural, other {#}}개 중 {compliant, number}개 규정 준수 · 부서별 설정 {overrides, plural, other {#}}개",
+  "admin.regions.compliance.summary":
+    "서비스 {total, plural, other {#}}개 중 {compliant, number}개 규정 준수 · 부서별 설정 {overrides, plural, other {#}}개",
   "admin.regions.compliance.title": "저장 데이터의 서비스별 적용 및 준수 현황",
   "admin.regions.compliance.undeclared": "미지정",
   "admin.regions.computes": "처리 대상",
@@ -1767,9 +1909,11 @@ export default {
   "admin.regions.departments.clear": "상위 설정 상속",
   "admin.regions.departments.department": "부서",
   "admin.regions.departments.effective": "적용 리전",
-  "admin.regions.departments.empty": "아직 부서가 없습니다. 디렉터리 › 부서에서 부서를 만든 후 데이터 리전을 지정하세요.",
+  "admin.regions.departments.empty":
+    "아직 부서가 없습니다. 디렉터리 › 부서에서 부서를 만든 후 데이터 리전을 지정하세요.",
   "admin.regions.departments.inherited": "상속됨",
-  "admin.regions.departments.lead": "관리자가 등록된 리전을 별도로 지정하지 않으면 부서는 조직의 데이터 리전을 상속합니다.",
+  "admin.regions.departments.lead":
+    "관리자가 등록된 리전을 별도로 지정하지 않으면 부서는 조직의 데이터 리전을 상속합니다.",
   "admin.regions.departments.override": "직접 지정",
   "admin.regions.departments.save": "리전 할당",
   "admin.regions.departments.source": "할당 출처",
@@ -1781,9 +1925,11 @@ export default {
   "admin.regions.id": "리전 ID",
   "admin.regions.inventory": "현재까지 복사됨: {items}",
   "admin.regions.keeps": "저장 대상",
-  "admin.regions.lead": "조직 데이터의 현재 위치, 추가 저장·처리·전송이 가능한 위치와 다른 리전으로 이전하는 방법을 확인하세요. 언어, 형식 지역, 시간대를 변경해도 데이터는 이동하지 않습니다.",
+  "admin.regions.lead":
+    "조직 데이터의 현재 위치, 추가 저장·처리·전송이 가능한 위치와 다른 리전으로 이전하는 방법을 확인하세요. 언어, 형식 지역, 시간대를 변경해도 데이터는 이동하지 않습니다.",
   "admin.regions.move": "다른 리전으로 이전",
-  "admin.regions.moveLead": "여기에서 이전을 계획하고 점검합니다. 배포 관리자가 시작하면 백그라운드에서 실행됩니다. 복사 중에도 작업할 수 있으며 전환할 때만 쓰기가 잠시 멈춥니다. 전환 전까지는 기존 리전에 유지됩니다.",
+  "admin.regions.moveLead":
+    "여기에서 이전을 계획하고 점검합니다. 배포 관리자가 시작하면 백그라운드에서 실행됩니다. 복사 중에도 작업할 수 있으며 전환할 때만 쓰기가 잠시 멈춥니다. 전환 전까지는 기존 리전에 유지됩니다.",
   "admin.regions.moveTo": "{region}(으)로 이전",
   "admin.regions.name": "이름",
   "admin.regions.noLimit": "제한 없음",
@@ -1799,13 +1945,15 @@ export default {
   "admin.regions.ownOnly": "소속 리전에서만",
   "admin.regions.plan": "이전 계획",
   "admin.regions.policy": "데이터 상주 정책",
-  "admin.regions.policyLead": "조직의 데이터가 소속 리전 외에 어디로 갈 수 있는지 지정합니다. 배포 환경에서 한도를 정하며 조직은 더 엄격하게만 설정할 수 있습니다.",
+  "admin.regions.policyLead":
+    "조직의 데이터가 소속 리전 외에 어디로 갈 수 있는지 지정합니다. 배포 환경에서 한도를 정하며 조직은 더 엄격하게만 설정할 수 있습니다.",
   "admin.regions.processed": "처리 가능 위치",
   "admin.regions.refusals": "정책에 따라 거부된 작업과 대상 기록:",
   "admin.regions.region": "지역",
   "admin.regions.register": "리전 등록",
   "admin.regions.registerAction": "등록",
-  "admin.regions.registerHint": "리전은 배포 운영자가 관리하는 위치로, 운영자가 eu-central 같은 ID를 지정합니다. 등록해도 데이터는 이동하지 않습니다.",
+  "admin.regions.registerHint":
+    "리전은 배포 운영자가 관리하는 위치로, 운영자가 eu-central 같은 ID를 지정합니다. 등록해도 데이터는 이동하지 않습니다.",
   "admin.regions.registerOperators": "배포 관리자가 리전을 등록합니다.",
   "admin.regions.remove": "삭제",
   "admin.regions.removeNamed": "{region} 삭제",
@@ -1841,7 +1989,8 @@ export default {
   "admin.regions.thisDeployment": "이 배포 환경",
   "admin.regions.title": "데이터 리전",
   "admin.regions.trail": "이전 기록",
-  "admin.regions.unknown": "정책에 명시된 다음 리전이 등록되지 않았습니다: {regions}. 배포 관리자가 등록하기 전까지는 어떤 위치와도 일치하지 않습니다.",
+  "admin.regions.unknown":
+    "정책에 명시된 다음 리전이 등록되지 않았습니다: {regions}. 배포 관리자가 등록하기 전까지는 어떤 위치와도 일치하지 않습니다.",
   "admin.regions.where": "위치",
   "admin.regions.yours": "조직 데이터 위치",
   "admin.reload": "새로고침",
@@ -1934,8 +2083,10 @@ export default {
   "admin.restore.backup": "원본 백업 생성 시각",
   "admin.restore.cancel": "취소",
   "admin.restore.facts": "복원 내역",
-  "admin.restore.held": "보류 중입니다. 복원 시 다시 적용된 항목을 확인한 후 보류를 해제하세요. 사용자가 다시 로그인할 수 있고 대기 중인 전송, 메일 및 워크플로가 재개됩니다.",
-  "admin.restore.heldApart": "훈련용으로 별도 복원되어 보류 중입니다. 해제 후에도 외부 구독은 일시중지되며 이 사본은 저널을 기록하지 않습니다.",
+  "admin.restore.held":
+    "보류 중입니다. 복원 시 다시 적용된 항목을 확인한 후 보류를 해제하세요. 사용자가 다시 로그인할 수 있고 대기 중인 전송, 메일 및 워크플로가 재개됩니다.",
+  "admin.restore.heldApart":
+    "훈련용으로 별도 복원되어 보류 중입니다. 해제 후에도 외부 구독은 일시중지되며 이 사본은 저널을 기록하지 않습니다.",
   "admin.restore.howToBackUp": "서버 실행 중 백업하기:",
   "admin.restore.invalidated": "무효화된 항목",
   "admin.restore.invalidated.appCodes": "앱 승인 코드",
@@ -1951,13 +2102,15 @@ export default {
   "admin.restore.journalEntries": "항목 수",
   "admin.restore.journalLast": "마지막 항목",
   "admin.restore.journalLastEntry": "{seq}, {when}",
-  "admin.restore.journalNone": "이 배포 환경은 저널을 기록하지 않습니다(WORKSPACE_JOURNAL). 복원 시 백업 이후의 권한 취소를 다시 적용할 수 있도록 다른 볼륨, syslog 또는 버킷에 저널을 설정하세요.",
+  "admin.restore.journalNone":
+    "이 배포 환경은 저널을 기록하지 않습니다(WORKSPACE_JOURNAL). 복원 시 백업 이후의 권한 취소를 다시 적용할 수 있도록 다른 볼륨, syslog 또는 버킷에 저널을 설정하세요.",
   "admin.restore.journalRead": "{source}에서 백업 이후 항목 {count, number}개를 읽음",
   "admin.restore.journalTitle": "취소 저널",
   "admin.restore.journalWhere": "기록 위치",
   "admin.restore.journalWhole": "모든 항목이 빠짐없이 순서대로 있으며 이 배포 환경의 키로 서명되었습니다.",
   "admin.restore.last": "최근 복원",
-  "admin.restore.lead": "서버 머신에서 ows backup 및 ows restore로 백업하고 복원합니다. 복원한 서버는 보류 상태로 시작하며 배포 관리자만 로그인할 수 있습니다. 여기서 보류를 해제할 때까지 변경 및 전송이 중지됩니다.",
+  "admin.restore.lead":
+    "서버 머신에서 ows backup 및 ows restore로 백업하고 복원합니다. 복원한 서버는 보류 상태로 시작하며 배포 관리자만 로그인할 수 있습니다. 여기서 보류를 해제할 때까지 변경 및 전송이 중지됩니다.",
   "admin.restore.never": "이 배포 환경을 백업에서 복원한 적이 없습니다.",
   "admin.restore.no": "아니요",
   "admin.restore.noJournal": "저널이 없어 백업 이후 취소된 권한을 다시 취소할 수 없습니다.",
@@ -1968,11 +2121,13 @@ export default {
   "admin.restore.problem.chain": "{seq}번 항목이 {previous}번 항목과 이어지지 않습니다. 둘 중 하나가 바뀌었습니다.",
   "admin.restore.problem.gap": "{from}번부터 {to}번까지 항목이 없습니다.",
   "admin.restore.problem.missing": "{seq}번 항목이 없습니다.",
-  "admin.restore.problem.signature": "{seq}번 항목에 이 배포 환경의 서명이 없습니다. 수정되었거나 다른 배포 환경에서 작성되었습니다.",
+  "admin.restore.problem.signature":
+    "{seq}번 항목에 이 배포 환경의 서명이 없습니다. 수정되었거나 다른 배포 환경에서 작성되었습니다.",
   "admin.restore.problem.unreadable": "저널에 유효한 항목이 아닌 줄이 있습니다.",
   "admin.restore.problems": "저널 문제",
   "admin.restore.release": "보류 해제",
-  "admin.restore.releaseConfirm": "모두 다시 로그인할 수 있고 대기 중인 모든 항목이 전송됩니다. 다시 보류할 수 없습니다.",
+  "admin.restore.releaseConfirm":
+    "모두 다시 로그인할 수 있고 대기 중인 모든 항목이 전송됩니다. 다시 보류할 수 없습니다.",
   "admin.restore.releaseNow": "해제",
   "admin.restore.released": "{who} 님이 {when}에 보류를 해제했습니다.",
   "admin.restore.restoredAt": "복원 시각",
@@ -2028,7 +2183,8 @@ export default {
   "admin.retention.createHoldTitle": "법적 보존 조치 만들기",
   "admin.retention.csvPlaceholder": "쉼표로 구분한 ID(선택사항)",
   "admin.retention.daysValue": "{days, number}일",
-  "admin.retention.discoveryNotice": "여기에 보관된 기록은 법적 절차에서 제출을 요구받을 수 있습니다. 법적 보존 조치가 적용되는 항목은 유효한 조치가 하나라도 있는 동안 만료 후에도 보관됩니다.",
+  "admin.retention.discoveryNotice":
+    "여기에 보관된 기록은 법적 절차에서 제출을 요구받을 수 있습니다. 법적 보존 조치가 적용되는 항목은 유효한 조치가 하나라도 있는 동안 만료 후에도 보관됩니다.",
   "admin.retention.delete": "삭제",
   "admin.retention.deleteRuleLead": "보관 규칙 ‘{name}’을 삭제할까요? 활성 법적 보존 조치에는 영향이 없습니다.",
   "admin.retention.deleteRuleTitle": "보관 규칙을 삭제할까요?",
@@ -2054,7 +2210,8 @@ export default {
   "admin.retention.refresh": "새로고침",
   "admin.retention.release": "해제",
   "admin.retention.releaseHoldConfirm": "보존 조치 해제",
-  "admin.retention.releaseHoldLead": "법적 보존 조치 ‘{name}’을 해제할까요? 해제하면 대상 항목에 보관 만료 규칙이 다시 적용될 수 있습니다.",
+  "admin.retention.releaseHoldLead":
+    "법적 보존 조치 ‘{name}’을 해제할까요? 해제하면 대상 항목에 보관 만료 규칙이 다시 적용될 수 있습니다.",
   "admin.retention.releaseHoldTitle": "법적 보존 조치를 해제할까요?",
   "admin.retention.releaseReason": "해제 사유",
   "admin.retention.releasedWithReason": "해제 메모: {reason}",
@@ -2091,8 +2248,10 @@ export default {
   "admin.searchBackend.result.incompatible": "엔드포인트가 자신을 OpenSearch로 식별하지 않았습니다.",
   "admin.searchBackend.result.not_configured": "테스트하기 전에 클러스터 URL을 설정하세요.",
   "admin.searchBackend.result.ready": "클러스터에서 테스트 레코드의 색인을 생성하고 검색한 후 삭제했습니다.",
-  "admin.searchBackend.result.unavailable": "테스트를 완료할 수 없습니다. URL, 사용자 인증 정보, 데이터 상주 규칙, 색인 권한을 확인하세요.",
-  "admin.searchBackend.statistics": "구절 {docs, number}개 · 동기화 대기 리소스 {lag, number}개 · 디스크 사용량 {bytes, number}바이트",
+  "admin.searchBackend.result.unavailable":
+    "테스트를 완료할 수 없습니다. URL, 사용자 인증 정보, 데이터 상주 규칙, 색인 권한을 확인하세요.",
+  "admin.searchBackend.statistics":
+    "구절 {docs, number}개 · 동기화 대기 리소스 {lag, number}개 · 디스크 사용량 {bytes, number}바이트",
   "admin.searchBackend.sync": "OpenSearch가 동기화되는 동안 키워드 검색은 로컬에서 실행됩니다.",
   "admin.searchBackend.test": "OpenSearch 연결 테스트",
   "admin.searchBackend.title": "검색 색인 연결",
@@ -2109,13 +2268,15 @@ export default {
   "admin.section.directory": "조직 및 구성원",
   "admin.section.reporting": "보고서",
   "admin.section.security": "보안",
-  "admin.serverLead": "서버 시작 시 서버 환경 또는 배포 파일에서 읽는 설정입니다. 관리 콘솔에서는 확인만 가능하며 변경은 설정한 곳에서 합니다.",
+  "admin.serverLead":
+    "서버 시작 시 서버 환경 또는 배포 파일에서 읽는 설정입니다. 관리 콘솔에서는 확인만 가능하며 변경은 설정한 곳에서 합니다.",
   "admin.settingCount": "{count, plural, other {설정 #개}}",
   "admin.settingVersion": "버전 {version}",
   "admin.setup.continue": "계속",
   "admin.setup.dismiss": "무시",
   "admin.setup.interface.apply": "{pack} 사용 및 계속",
-  "admin.setup.interface.description": "팀이 앱을 여는 방법을 선택하세요. 나중에 관리 콘솔에서 레이아웃을 변경할 수 있습니다.",
+  "admin.setup.interface.description":
+    "팀이 앱을 여는 방법을 선택하세요. 나중에 관리 콘솔에서 레이아웃을 변경할 수 있습니다.",
   "admin.setup.interface.saving": "레이아웃 저장 중…",
   "admin.setup.interface.title": "워크스페이스 레이아웃 선택",
   "admin.setup.later": "나중에 처리",
@@ -2140,14 +2301,16 @@ export default {
   "admin.startPage.companyHome": "회사 홈",
   "admin.startPage.groupColumn": "그룹",
   "admin.startPage.groupOverrides": "그룹별 재정의",
-  "admin.startPage.groupOverridesHint": "특정 그룹에 다른 시작 페이지를 지정합니다. 여러 그룹에 속하면 위에 있는 그룹이 우선합니다.",
+  "admin.startPage.groupOverridesHint":
+    "특정 그룹에 다른 시작 페이지를 지정합니다. 여러 그룹에 속하면 위에 있는 그룹이 우선합니다.",
   "admin.startPage.groupTargetLabel": "{group} 시작 페이지",
   "admin.startPage.lead": "로그인 후 표시되는 페이지",
   "admin.startPage.moveDown": "아래로 이동",
   "admin.startPage.moveUp": "위로 이동",
   "admin.startPage.noGroupOverrides": "그룹별 재정의가 없습니다.",
   "admin.startPage.organizationDefault": "조직 시작 페이지",
-  "admin.startPage.organizationDefaultHint": "멤버가 로그인하거나 워크스페이스 루트로 이동할 때 열리는 기본 앱입니다. 딥 링크는 항상 대상 페이지를 바로 엽니다.",
+  "admin.startPage.organizationDefaultHint":
+    "멤버가 로그인하거나 워크스페이스 루트로 이동할 때 열리는 기본 앱입니다. 딥 링크는 항상 대상 페이지를 바로 엽니다.",
   "admin.startPage.personalHeading": "개인 시작 페이지",
   "admin.startPage.personalHint": "멤버가 설정 › 일반에서 자신의 시작 페이지를 선택할 수 있습니다.",
   "admin.startPage.priorityColumn": "우선순위",
@@ -2186,7 +2349,8 @@ export default {
   "admin.storage.drivesHeading": "공유 드라이브 저장공간 사용량",
   "admin.storage.editDriveLimitTitle": "{name} 저장공간 한도 설정",
   "admin.storage.editUserLimitTitle": "{name} 저장공간 한도 설정",
-  "admin.storage.enforceHardLimit": "사용량이 100%에 도달하면 새 업로드 및 파일 쓰기 거부(삭제와 휴지통 비우기는 항상 허용)",
+  "admin.storage.enforceHardLimit":
+    "사용량이 100%에 도달하면 새 업로드 및 파일 쓰기 거부(삭제와 휴지통 비우기는 항상 허용)",
   "admin.storage.extraPoolLabel": "풀 확장 용량",
   "admin.storage.extraPoolUnit": "확장 단위",
   "admin.storage.invalidExtraPool": "확장 용량은 0 이상이어야 합니다.",
@@ -2194,7 +2358,8 @@ export default {
   "admin.storage.invalidThresholds": "경고 기준(1~99%)은 심각 기준(1~100%) 이하여야 합니다.",
   "admin.storage.invalidUserLimit": "0 이상의 유효한 한도를 입력하거나 공유 풀을 사용하려면 비워 두세요.",
   "admin.storage.largestFilesHeading": "가장 큰 파일",
-  "admin.storage.lead": "드라이브, 메일, 채팅, 회의에서 조직이 공유하는 스토리지 풀을 모니터링하고 용량을 늘리거나 사용자별 및 공유 드라이브별 한도를 설정하고 정리 권장사항을 확인하세요.",
+  "admin.storage.lead":
+    "드라이브, 메일, 채팅, 회의에서 조직이 공유하는 스토리지 풀을 모니터링하고 용량을 늘리거나 사용자별 및 공유 드라이브별 한도를 설정하고 정리 권장사항을 확인하세요.",
   "admin.storage.limitSavedNotice": "저장공간 할당량 한도를 업데이트했습니다.",
   "admin.storage.noDrives": "공유 드라이브를 찾을 수 없습니다.",
   "admin.storage.noLargestFiles": "정리할 대용량 파일이 없습니다.",
@@ -2244,7 +2409,8 @@ export default {
   "admin.tasks.attempts": "시도 횟수",
   "admin.tasks.attemptsOf": "{attempts, number}/{most, number}",
   "admin.tasks.failed": "실패",
-  "admin.tasks.lead": "워크스페이스가 백그라운드에서 이벤트를 전달하고 흐름을 실행합니다. 앞으로는 파일 변환과 녹화도 처리합니다. 각 작업의 진행 상황을 확인하고 실패한 작업을 다시 시도할 수 있습니다.",
+  "admin.tasks.lead":
+    "워크스페이스가 백그라운드에서 이벤트를 전달하고 흐름을 실행합니다. 앞으로는 파일 변환과 녹화도 처리합니다. 각 작업의 진행 상황을 확인하고 실패한 작업을 다시 시도할 수 있습니다.",
   "admin.tasks.limits": "한도",
   "admin.tasks.limitsOf": "동시 {concurrency, number}개, 조직당 {share, number}개, 최대 {waiting, number}개 대기",
   "admin.tasks.none": "조직에 아직 작업이 없습니다.",
@@ -2260,12 +2426,13 @@ export default {
   "admin.tasks.what": "작업",
   "admin.welcome": "관리 콘솔에 오신 것을 환영합니다",
   "admin.brand.sound": "사운드 팩",
-  "admin.brand.soundHint": "빠른 음성 호출, 통화 벨소리, 회의 알림음에 쓰이는 기본 음향 스타일과 멜로디입니다. 외부 오디오 파일 없이 브라우저에서 직접 합성합니다.",
+  "admin.brand.soundHint":
+    "빠른 음성 호출, 통화 벨소리, 회의 알림음에 쓰이는 기본 음향 스타일과 멜로디입니다. 외부 오디오 파일 없이 브라우저에서 직접 합성합니다.",
   "admin.brand.sound.crystal": "Crystal · 맑은 차임(기본값)",
   "admin.brand.sound.marimba": "Marimba · 따뜻한 목금 타악기",
   "admin.brand.sound.rhodes": "Warm Rhodes · 부드러운 전자 피아노 화음",
   "admin.brand.soundPreview": "사운드 팩 미리 듣기",
   "admin.brand.soundPreviewRing": "벨소리 미리 듣기",
   "admin.brand.soundPreviewJoin": "입장음 미리 듣기",
-  "admin.brand.soundPreviewVoice": "음성 미리 듣기"
+  "admin.brand.soundPreviewVoice": "음성 미리 듣기",
 };

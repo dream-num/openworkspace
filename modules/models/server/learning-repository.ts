@@ -1,8 +1,21 @@
 import type {
-  LearningCapture, LearningCaptureMode, LearningCapturePolicy, LearningDatasetDefinition, LearningDatasetKind,
-  LearningErasureRecord, LearningExportJob, LearningOutcome, LearningPolicyScope, LearningRelease,
-  LearningReleaseContributor, LearningReleaseSample, LearningRolloutStatus, LearningSampleReviewStatus,
-  LearningUserOptOut, ModelEvaluationRecord, ModelRolloutRule,
+  LearningCapture,
+  LearningCaptureMode,
+  LearningCapturePolicy,
+  LearningDatasetDefinition,
+  LearningDatasetKind,
+  LearningErasureRecord,
+  LearningExportJob,
+  LearningOutcome,
+  LearningPolicyScope,
+  LearningRelease,
+  LearningReleaseContributor,
+  LearningReleaseSample,
+  LearningRolloutStatus,
+  LearningSampleReviewStatus,
+  LearningUserOptOut,
+  ModelEvaluationRecord,
+  ModelRolloutRule,
 } from "@open-workspace/core/learning";
 import { token } from "@open-workspace/server-core/module";
 
@@ -36,7 +49,12 @@ export interface LearningRolloutFilter {
 
 export interface LearningStore {
   listPolicies(workspace: string): Promise<LearningCapturePolicy[]>;
-  getPolicy(workspace: string, scopeType: LearningPolicyScope, scopeId: string, app: string): Promise<LearningCapturePolicy | undefined>;
+  getPolicy(
+    workspace: string,
+    scopeType: LearningPolicyScope,
+    scopeId: string,
+    app: string,
+  ): Promise<LearningCapturePolicy | undefined>;
   putPolicy(policy: LearningCapturePolicy): Promise<void>;
 
   getOptOut(workspace: string, userId: string): Promise<LearningUserOptOut | undefined>;
@@ -123,8 +141,13 @@ export function memoryLearning(): LearningRepository {
 
   const store: LearningStore = {
     async listPolicies(workspace) {
-      return [...policies.values()].filter((p) => p.workspace === workspace).sort((a, b) =>
-        a.scopeType.localeCompare(b.scopeType) || a.scopeId.localeCompare(b.scopeId) || a.app.localeCompare(b.app)).map(clone);
+      return [...policies.values()]
+        .filter((p) => p.workspace === workspace)
+        .sort(
+          (a, b) =>
+            a.scopeType.localeCompare(b.scopeType) || a.scopeId.localeCompare(b.scopeId) || a.app.localeCompare(b.app),
+        )
+        .map(clone);
     },
     async getPolicy(workspace, scopeType, scopeId, app) {
       const found = policies.get(policyKey(workspace, scopeType, scopeId, app));
@@ -139,7 +162,10 @@ export function memoryLearning(): LearningRepository {
       return found ? clone(found) : undefined;
     },
     async listOptOuts(workspace) {
-      return [...optOuts.values()].filter((o) => o.workspace === workspace).sort((a, b) => a.userId.localeCompare(b.userId)).map(clone);
+      return [...optOuts.values()]
+        .filter((o) => o.workspace === workspace)
+        .sort((a, b) => a.userId.localeCompare(b.userId))
+        .map(clone);
     },
     async putOptOut(optOut) {
       optOuts.set(optOutKey(optOut.workspace, optOut.userId), clone(optOut));
@@ -155,15 +181,18 @@ export function memoryLearning(): LearningRepository {
     async listCaptures(workspace, filter = {}) {
       const limit = filter.limit ?? 500;
       return [...captures.values()]
-        .filter((c) => c.workspace === workspace
-          && (!filter.app || c.app === filter.app)
-          && (!filter.departmentId || c.departmentId === filter.departmentId)
-          && (!filter.userId || c.userId === filter.userId)
-          && (!filter.captureMode || c.captureMode === filter.captureMode)
-          && (!filter.outcome || c.outcome === filter.outcome)
-          && (!filter.provider || c.provider === filter.provider)
-          && (filter.from === undefined || c.createdAt >= filter.from)
-          && (filter.to === undefined || c.createdAt <= filter.to))
+        .filter(
+          (c) =>
+            c.workspace === workspace &&
+            (!filter.app || c.app === filter.app) &&
+            (!filter.departmentId || c.departmentId === filter.departmentId) &&
+            (!filter.userId || c.userId === filter.userId) &&
+            (!filter.captureMode || c.captureMode === filter.captureMode) &&
+            (!filter.outcome || c.outcome === filter.outcome) &&
+            (!filter.provider || c.provider === filter.provider) &&
+            (filter.from === undefined || c.createdAt >= filter.from) &&
+            (filter.to === undefined || c.createdAt <= filter.to),
+        )
         .sort((a, b) => b.createdAt - a.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -171,7 +200,12 @@ export function memoryLearning(): LearningRepository {
     async markSourceDeleted(workspace, resourceType, resourceId) {
       let count = 0;
       for (const entry of captures.values()) {
-        if (entry.workspace === workspace && entry.sourceResourceType === resourceType && entry.sourceResourceId === resourceId && !entry.deletedSinceCapture) {
+        if (
+          entry.workspace === workspace &&
+          entry.sourceResourceType === resourceType &&
+          entry.sourceResourceId === resourceId &&
+          !entry.deletedSinceCapture
+        ) {
           entry.deletedSinceCapture = true;
           count++;
         }
@@ -201,7 +235,10 @@ export function memoryLearning(): LearningRepository {
     },
 
     async listDatasets(workspace) {
-      return [...datasets.values()].filter((d) => d.workspace === workspace).sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id)).map(clone);
+      return [...datasets.values()]
+        .filter((d) => d.workspace === workspace)
+        .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
+        .map(clone);
     },
     async getDataset(workspace, id) {
       const found = datasets.get(scopedKey(workspace, id));
@@ -217,9 +254,12 @@ export function memoryLearning(): LearningRepository {
           if (rel.workspace === workspace && rel.datasetId === id) {
             releases.delete(rk);
             for (const [sk, s] of samples) if (s.workspace === workspace && s.releaseId === rel.id) samples.delete(sk);
-            for (const [ck, c] of contributors) if (c.workspace === workspace && c.releaseId === rel.id) contributors.delete(ck);
-            for (const [ek, e] of exportsMap) if (e.workspace === workspace && e.releaseId === rel.id) exportsMap.delete(ek);
-            for (const [evk, ev] of evaluations) if (ev.workspace === workspace && ev.releaseId === rel.id) evaluations.delete(evk);
+            for (const [ck, c] of contributors)
+              if (c.workspace === workspace && c.releaseId === rel.id) contributors.delete(ck);
+            for (const [ek, e] of exportsMap)
+              if (e.workspace === workspace && e.releaseId === rel.id) exportsMap.delete(ek);
+            for (const [evk, ev] of evaluations)
+              if (ev.workspace === workspace && ev.releaseId === rel.id) evaluations.delete(evk);
           }
         }
       }
@@ -239,7 +279,8 @@ export function memoryLearning(): LearningRepository {
     async nextReleaseNumber(workspace, datasetId) {
       let max = 0;
       for (const rel of releases.values()) {
-        if (rel.workspace === workspace && rel.datasetId === datasetId && rel.releaseNumber > max) max = rel.releaseNumber;
+        if (rel.workspace === workspace && rel.datasetId === datasetId && rel.releaseNumber > max)
+          max = rel.releaseNumber;
       }
       return max + 1;
     },
@@ -257,9 +298,13 @@ export function memoryLearning(): LearningRepository {
     async listSamples(workspace, releaseId, filter = {}) {
       const limit = filter.limit ?? 500;
       return [...samples.values()]
-        .filter((s) => s.workspace === workspace && s.releaseId === releaseId
-          && (!filter.reviewStatus || s.reviewStatus === filter.reviewStatus)
-          && (!filter.sampleKind || s.sampleKind === filter.sampleKind))
+        .filter(
+          (s) =>
+            s.workspace === workspace &&
+            s.releaseId === releaseId &&
+            (!filter.reviewStatus || s.reviewStatus === filter.reviewStatus) &&
+            (!filter.sampleKind || s.sampleKind === filter.sampleKind),
+        )
         .sort((a, b) => a.createdAt - b.createdAt || a.id.localeCompare(b.id))
         .slice(0, limit)
         .map(clone);
@@ -304,10 +349,15 @@ export function memoryLearning(): LearningRepository {
     },
 
     async putContributor(contributor) {
-      contributors.set(contribKey(contributor.workspace, contributor.releaseId, contributor.userId), clone(contributor));
+      contributors.set(
+        contribKey(contributor.workspace, contributor.releaseId, contributor.userId),
+        clone(contributor),
+      );
     },
     async listContributors(workspace, releaseId) {
-      return [...contributors.values()].filter((c) => c.workspace === workspace && c.releaseId === releaseId).map(clone);
+      return [...contributors.values()]
+        .filter((c) => c.workspace === workspace && c.releaseId === releaseId)
+        .map(clone);
     },
     async releasesForUser(workspace, userId) {
       const out: { release: LearningRelease; sampleCount: number }[] = [];
@@ -373,9 +423,12 @@ export function memoryLearning(): LearningRepository {
     },
     async listRollouts(workspace, filter = {}) {
       return [...rollouts.values()]
-        .filter((r) => r.workspace === workspace
-          && (!filter.useId || r.useId === filter.useId)
-          && (!filter.status || r.status === filter.status))
+        .filter(
+          (r) =>
+            r.workspace === workspace &&
+            (!filter.useId || r.useId === filter.useId) &&
+            (!filter.status || r.status === filter.status),
+        )
         .sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id))
         .map(clone);
     },

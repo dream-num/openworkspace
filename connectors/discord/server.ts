@@ -8,7 +8,14 @@ export const discord: ServerModule = {
   manifest: { id: "discord", version: "0.1.0", platform: 1, requires: [CHAT_PLATFORMS], optional: [SERVER_SKILLS] },
   start(_context, services) {
     // Discord delivers over its Gateway, which the workers keep open for each active installation (BRG-061).
-    services.get(CHAT_PLATFORMS).register({ platform: "discord", supports: discordSupport, conversations: discordConversations, connect: discordConnector, installation: discordInstallation, keep: discordGateway });
+    services.get(CHAT_PLATFORMS).register({
+      platform: "discord",
+      supports: discordSupport,
+      conversations: discordConversations,
+      connect: discordConnector,
+      installation: discordInstallation,
+      keep: discordGateway,
+    });
     // The runbook for setting it up, for an administrator's agent (X9), as Slack's and Feishu's connectors add theirs.
     services.find(SERVER_SKILLS)?.add("discord", new URL("./skills/", import.meta.url));
     return {};

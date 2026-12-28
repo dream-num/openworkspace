@@ -3,8 +3,8 @@ import { createReadStream, createWriteStream } from "node:fs";
 import { lstat, mkdir, readFile, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { BlockList, isIP } from "node:net";
 import { dirname, join, relative } from "node:path";
-import { pipeline } from "node:stream/promises";
 import { Readable, Transform } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 /** Only commercial-use permissive licenses may enter the local model catalog (decision 0019). */
 export const ALLOWED_MODEL_LICENSES = ["Apache-2.0", "MIT"] as const;
@@ -43,7 +43,11 @@ function mappedIpv4(host: string): string | undefined {
 /** Validates that a catalog download or redirect URL is HTTPS without credentials and does not target local/private IPs. */
 export function assertSafeCatalogUrl(rawUrl: string): URL {
   let url: URL;
-  try { url = new URL(rawUrl); } catch { throw new Error("Invalid catalog URL."); }
+  try {
+    url = new URL(rawUrl);
+  } catch {
+    throw new Error("Invalid catalog URL.");
+  }
   if (url.protocol !== "https:") throw new Error("Catalog URL must use HTTPS.");
   if (url.username || url.password) throw new Error("Catalog URL must not include credentials.");
   const host = url.hostname.replace(/^\[|\]$/g, "").toLowerCase();
@@ -53,9 +57,11 @@ export function assertSafeCatalogUrl(rawUrl: string): URL {
   }
   const family = isIP(host);
   if (family === 4) {
-    if (blockedAddresses.check(host, "ipv4")) throw new Error("Catalog URL must not target a private, loopback, link-local or unspecified IP address.");
+    if (blockedAddresses.check(host, "ipv4"))
+      throw new Error("Catalog URL must not target a private, loopback, link-local or unspecified IP address.");
   } else if (family === 6) {
-    if (blockedAddresses.check(host, "ipv6")) throw new Error("Catalog URL must not target a private, loopback, link-local or unspecified IP address.");
+    if (blockedAddresses.check(host, "ipv6"))
+      throw new Error("Catalog URL must not target a private, loopback, link-local or unspecified IP address.");
     const embedded = mappedIpv4(host);
     if (embedded && blockedAddresses.check(embedded, "ipv4")) {
       throw new Error("Catalog URL must not target a private, loopback, link-local or unspecified IP address.");
@@ -70,7 +76,14 @@ function assertSafeDirectory(directory: string): void {
 
 async function resolveContainedFile(directory: string, filename: string): Promise<{ dirReal: string; target: string }> {
   assertSafeDirectory(directory);
-  if (!filename || filename.includes("\0") || filename.includes("/") || filename.includes("\\") || filename === "." || filename === "..") {
+  if (
+    !filename ||
+    filename.includes("\0") ||
+    filename.includes("/") ||
+    filename.includes("\\") ||
+    filename === "." ||
+    filename === ".."
+  ) {
     throw new Error("Invalid catalog filename.");
   }
   const dirReal = await realpath(directory);
@@ -126,7 +139,8 @@ export const catalog: readonly CatalogEntry[] = [
     bytes: 491400032,
     sha256: "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
     license: "Apache-2.0",
-    source: "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
+    source:
+      "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf",
   },
   {
     id: "nomic-embed-text-v1.5",
@@ -138,7 +152,8 @@ export const catalog: readonly CatalogEntry[] = [
     bytes: 84106624,
     sha256: "d4e388894e09cf3816e8b0896d81d265b55e7a9fff9ab03fe8bf4ef5e11295ac",
     license: "Apache-2.0",
-    source: "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/0188c9bf409793f810680a5a431e7b899c46104c/nomic-embed-text-v1.5.Q4_K_M.gguf",
+    source:
+      "https://huggingface.co/nomic-ai/nomic-embed-text-v1.5-GGUF/resolve/0188c9bf409793f810680a5a431e7b899c46104c/nomic-embed-text-v1.5.Q4_K_M.gguf",
   },
 ] as const;
 
@@ -153,13 +168,18 @@ export function assertCommercialCatalog(entries: readonly CatalogEntry[]): void 
     if (!entry.id.trim() || seen.has(entry.id)) throw new Error("Duplicate or empty catalog model id: " + entry.id);
     seen.add(entry.id);
     if (!isAllowedModelLicense(entry.license)) {
-      throw new Error(`Model ${entry.id} has license "${entry.license}", which is not in the commercial-use allowlist (${ALLOWED_MODEL_LICENSES.join(", ")}).`);
+      throw new Error(
+        `Model ${entry.id} has license "${entry.license}", which is not in the commercial-use allowlist (${ALLOWED_MODEL_LICENSES.join(", ")}).`,
+      );
     }
-    if (!entry.version.trim() || !entry.publisher.trim()) throw new Error("Catalog model lacks version or publisher: " + entry.id);
+    if (!entry.version.trim() || !entry.publisher.trim())
+      throw new Error("Catalog model lacks version or publisher: " + entry.id);
     assertSafeCatalogUrl(entry.source);
-    if (!Number.isSafeInteger(entry.bytes) || entry.bytes < 1) throw new Error("Invalid catalog byte count for " + entry.id);
+    if (!Number.isSafeInteger(entry.bytes) || entry.bytes < 1)
+      throw new Error("Invalid catalog byte count for " + entry.id);
     if (!/^[a-f0-9]{64}$/.test(entry.sha256)) throw new Error("Invalid catalog SHA-256 for " + entry.id);
-    if (!Number.isSafeInteger(entry.contextLength) || entry.contextLength < 1) throw new Error("Invalid context length for " + entry.id);
+    if (!Number.isSafeInteger(entry.contextLength) || entry.contextLength < 1)
+      throw new Error("Invalid context length for " + entry.id);
     if (!/^[a-z0-9][a-z0-9._-]*\.gguf$/i.test(entry.file)) throw new Error("Invalid GGUF filename for " + entry.id);
   }
 }
@@ -174,17 +194,22 @@ async function sha256Of(path: string): Promise<string> {
   return hash.digest("hex");
 }
 
-async function verifyExistingFile(directory: string, entry: CatalogEntry): Promise<{ state: "verified"; path: string } | { state: "missing"; path: string }> {
+async function verifyExistingFile(
+  directory: string,
+  entry: CatalogEntry,
+): Promise<{ state: "verified"; path: string } | { state: "missing"; path: string }> {
   const { dirReal, target } = await resolveContainedFile(directory, entry.file);
   const info = await lstat(target).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "ENOENT") throw error;
     return undefined;
   });
   if (!info) return { state: "missing", path: target };
-  if (info.isSymbolicLink() || !info.isFile()) throw new Error("Refusing symlink or non-regular model file for " + entry.id);
-  if (await realpath(target) !== join(dirReal, entry.file)) throw new Error("Model file escapes the configured directory for " + entry.id);
+  if (info.isSymbolicLink() || !info.isFile())
+    throw new Error("Refusing symlink or non-regular model file for " + entry.id);
+  if ((await realpath(target)) !== join(dirReal, entry.file))
+    throw new Error("Model file escapes the configured directory for " + entry.id);
   if (info.size !== entry.bytes) throw new Error("Incorrect model file size for " + entry.id);
-  if (await sha256Of(target) !== entry.sha256) throw new Error("Incorrect model checksum for " + entry.id);
+  if ((await sha256Of(target)) !== entry.sha256) throw new Error("Incorrect model checksum for " + entry.id);
   return { state: "verified", path: target };
 }
 
@@ -210,12 +235,17 @@ export async function readProvenance(directory: string): Promise<ProvenanceDocum
   });
   if (!info) return undefined;
   if (info.isSymbolicLink() || !info.isFile()) throw new Error("Refusing symlink or non-regular provenance file.");
-  if (await realpath(target) !== join(dirReal, PROVENANCE_FILE)) throw new Error("Provenance file escapes the configured directory.");
+  if ((await realpath(target)) !== join(dirReal, PROVENANCE_FILE))
+    throw new Error("Provenance file escapes the configured directory.");
   const raw = await readFile(target, "utf8");
   return JSON.parse(raw) as ProvenanceDocument;
 }
 
-export async function recordProvenance(directory: string, entries: readonly CatalogEntry[], now: () => number = Date.now): Promise<ProvenanceDocument> {
+export async function recordProvenance(
+  directory: string,
+  entries: readonly CatalogEntry[],
+  now: () => number = Date.now,
+): Promise<ProvenanceDocument> {
   assertSafeDirectory(directory);
   assertCommercialCatalog(entries);
   await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -280,7 +310,11 @@ async function fetchWithSafeRedirects(initialUrl: string, entryId: string, fetch
       const location = response.headers.get("location");
       if (!location) throw new Error(`Redirect without Location header while fetching model ${entryId}.`);
       let nextUrl: string;
-      try { nextUrl = new URL(location, current).toString(); } catch { throw new Error("Invalid redirect URL while fetching model " + entryId); }
+      try {
+        nextUrl = new URL(location, current).toString();
+      } catch {
+        throw new Error("Invalid redirect URL while fetching model " + entryId);
+      }
       current = assertSafeCatalogUrl(nextUrl).toString();
       continue;
     }
@@ -298,16 +332,19 @@ async function fetchWithSafeRedirects(initialUrl: string, entryId: string, fetch
  * SHA-256 verification before moving each file into place, and records source, version and commercial-use
  * license in `catalog-provenance.json`.
  */
-export async function fetchCatalogModels(directory: string, options: FetchCatalogOptions = {}): Promise<ProvenanceDocument> {
+export async function fetchCatalogModels(
+  directory: string,
+  options: FetchCatalogOptions = {},
+): Promise<ProvenanceDocument> {
   assertSafeDirectory(directory);
   const entries = options.entries ?? catalog;
   assertCommercialCatalog(entries);
   const selected = options.ids?.length
     ? options.ids.map((id) => {
-      const match = entries.find((entry) => entry.id === id);
-      if (!match) throw new Error("Unknown catalog model id: " + id);
-      return match;
-    })
+        const match = entries.find((entry) => entry.id === id);
+        if (!match) throw new Error("Unknown catalog model id: " + id);
+        return match;
+      })
     : [...entries];
   if (!selected.length) throw new Error("Select at least one catalog model to fetch.");
   await mkdir(directory, { recursive: true, mode: 0o700 });
@@ -343,7 +380,11 @@ export async function fetchCatalogModels(directory: string, options: FetchCatalo
       },
     });
     try {
-      await pipeline(Readable.fromWeb(response.body as never), meter, createWriteStream(temp, { mode: 0o600, flags: "wx" }));
+      await pipeline(
+        Readable.fromWeb(response.body as never),
+        meter,
+        createWriteStream(temp, { mode: 0o600, flags: "wx" }),
+      );
       if (received !== entry.bytes) throw new Error("Incorrect model file size for " + entry.id);
       if (hash.digest("hex") !== entry.sha256) throw new Error("Incorrect model checksum for " + entry.id);
       await rename(temp, target);

@@ -18,7 +18,8 @@ const STORAGE_KEY = "open-workspace:form-factor";
 const PHONE = "(max-width: 599px), (pointer: coarse) and (max-height: 499px)";
 
 const listeners = new Set<() => void>();
-const media = typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(PHONE) : undefined;
+const media =
+  typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(PHONE) : undefined;
 media?.addEventListener("change", () => notify());
 
 function stored(): FormFactorChoice {
@@ -60,10 +61,14 @@ export function setFormFactor(next: FormFactorChoice) {
 
 /** The form factor, for a component that draws differently by it and draws again when it changes. */
 export function useFormFactor(): FormFactor {
-  return useSyncExternalStore((listener) => {
-    listeners.add(listener);
-    return () => listeners.delete(listener);
-  }, formFactor, () => "desktop");
+  return useSyncExternalStore(
+    (listener) => {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    formFactor,
+    () => "desktop",
+  );
 }
 
 // Stylesheets read the form factor from the root element: `:root[data-form-factor="mobile"]`.

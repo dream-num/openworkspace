@@ -10,7 +10,8 @@ export default {
   "chat.secretary.received": "{name} 已收到请求",
   "chat.secretary.pending": "{count} 条待确认",
   "chat.secretary.onlyYou": "草稿仅你可见",
-  "chat.secretary.access": "{members, plural, =1 {1 位成员无法打开 {files} 份资料} other {有 # 位成员缺少访问权限，涉及 {files} 份资料}}",
+  "chat.secretary.access":
+    "{members, plural, =1 {1 位成员无法打开 {files} 份资料} other {有 # 位成员缺少访问权限，涉及 {files} 份资料}}",
   "chat.secretary.accessUnknown": "有 {files} 份资料部分成员无法打开",
   "chat.secretary.shareFiles": "共享资料",
   "chat.secretary.backToDraft": "返回草稿",
@@ -326,7 +327,8 @@ export default {
   "chat.dm.deleteTitle": "要删除此会话吗？",
   "chat.dm.deleteHint": "你与{name}的会话将从你的历史记录中永久删除。对方仍可查看此会话。",
   "chat.dm.blockTitle": "屏蔽{name}",
-  "chat.dm.blockHint": "{name}将无法向你发送私信。你们共同所在的聊天室和群聊中，对方的消息将对你隐藏。对方仍可看到你在其中发送的消息。",
+  "chat.dm.blockHint":
+    "{name}将无法向你发送私信。你们共同所在的聊天室和群聊中，对方的消息将对你隐藏。对方仍可看到你在其中发送的消息。",
   "chat.dm.blocked": "你已屏蔽{name}。",
   "chat.dm.hiddenPost": "来自已屏蔽用户的消息",
   "chat.dm.showPost": "显示消息",
@@ -793,7 +795,8 @@ export default {
   "chat.spaceAgent.instructionsPlaceholder": "可选的管理方式补充说明（仅作指引，不扩大权限）",
   "chat.spaceAgent.skillSecurityNote": "技能和说明绝不会扩大智能体的权限范围。",
   "chat.spaceAgent.sources": "资料来源",
-  "chat.spaceAgent.sourcesMeans": "除本聊天室自身的消息和文件外，智能体可以使用的资料。部分成员无法打开的来源不会被公开使用。",
+  "chat.spaceAgent.sourcesMeans":
+    "除本聊天室自身的消息和文件外，智能体可以使用的资料。部分成员无法打开的来源不会被公开使用。",
   "chat.spaceAgent.noSources": "除本聊天室外没有其他来源。",
   "chat.spaceAgent.addSource": "从云端硬盘添加",
   "chat.spaceAgent.removeSource": "移除 {name}",
@@ -813,7 +816,8 @@ export default {
   "chat.notice.agentManaged": "{by}开启了托管模式：{agent}现在不被提及时也会回答问题并履行职责。",
   "chat.notice.agentMentioned": "{by}关闭了托管模式：{agent}只在成员提及时行动。",
   "chat.notice.agentStoppedBy": "{by}停止了{agent}。它不再在本聊天室中行动。",
-  "chat.notice.agentStopped": "{reason, select, appointer_left {{agent}不再在本聊天室中行动：委任它的人已离开或不再是管理员。} expired {{agent}不再在本聊天室中行动：委任已到期。} agent_paused {{agent}不再在本聊天室中行动：它已被暂停。} removed {{agent}不再在本聊天室中行动：组织已收回本聊天室。} other {{agent}不再在本聊天室中行动。}}",
+  "chat.notice.agentStopped":
+    "{reason, select, appointer_left {{agent}不再在本聊天室中行动：委任它的人已离开或不再是管理员。} expired {{agent}不再在本聊天室中行动：委任已到期。} agent_paused {{agent}不再在本聊天室中行动：它已被暂停。} removed {{agent}不再在本聊天室中行动：组织已收回本聊天室。} other {{agent}不再在本聊天室中行动。}}",
   "chat.notice.agentName": "{agent} · {whose}",
   "chat.why.agentEncrypted": "加密的聊天室没有智能体：工作区无法为它读取这里的内容。",
   "chat.why.agentsNotInstalled": "此工作区未安装聊天室智能体。",
@@ -898,7 +902,8 @@ export default {
   "chat.todoReminder.card": "任务提醒",
   "chat.meeting.arrange": "安排会议",
   "chat.meeting.arrangeTitle": "安排会议",
-  "chat.meeting.arrangeMeans": "聊天室智能体仅查看成员的忙闲状态和工作时间，不会读取任何日程标题，并以投票形式提供最多三个候选时间。",
+  "chat.meeting.arrangeMeans":
+    "聊天室智能体仅查看成员的忙闲状态和工作时间，不会读取任何日程标题，并以投票形式提供最多三个候选时间。",
   "chat.meeting.titleField": "会议主题",
   "chat.meeting.titlePlaceholder": "例如：第四季度发布同步会",
   "chat.meeting.duration": "时长",
@@ -1037,7 +1042,8 @@ export default {
   "chat.survey.submitAnswer": "私密提交",
   "chat.survey.noTextAnswers": "暂无文字回复。",
   "chat.spaceMemory.title": "聊天室记忆",
-  "chat.spaceMemory.intro": "基于聊天室全员可读内容保存的共享笔记。与任何人的个人记忆严格隔离，更换管理员的智能体后仍会保留。",
+  "chat.spaceMemory.intro":
+    "基于聊天室全员可读内容保存的共享笔记。与任何人的个人记忆严格隔离，更换管理员的智能体后仍会保留。",
   "chat.spaceMemory.empty": "此聊天室尚未保存任何记忆。",
   "chat.spaceMemory.categoryLabel": "分类",
   "chat.spaceMemory.category.decision": "决议",
@@ -1081,7 +1087,8 @@ export default {
   "chat.offline.banner": "您当前处于离线状态。草稿和消息已保存在此设备上，重新联网后将自动发送。",
   "chat.offline.queued": "您当前处于离线状态。有 {count} 条消息正在本设备队列中等待，重新联网后将自动发送。",
   "chat.policy.title": "聊天策略",
-  "chat.policy.lead": "配置组织默认的会话历史记录、通过保留策略端口执行的自动过期、邀请自动接受、外部消息与聊天室、文件共享限制和第三方聊天应用管控。",
+  "chat.policy.lead":
+    "配置组织默认的会话历史记录、通过保留策略端口执行的自动过期、邀请自动接受、外部消息与聊天室、文件共享限制和第三方聊天应用管控。",
   "chat.policy.saved": "聊天策略已保存。",
   "chat.policy.saving": "正在保存…",
   "chat.policy.save": "保存策略",
@@ -1119,8 +1126,10 @@ export default {
   "chat.policy.confirmSweepPrompt": "永久清除不受法律保全保护的已过期消息？",
   "chat.policy.confirmSweep": "确认执行过期清理",
   "chat.policy.openRetention": "管理保留规则与法律保全",
-  "chat.policy.sweepPreviewResult": "预览：检查了 {checked} 条候选消息；将过期 {removed} 条，法律保全保留 {holds} 条，保留规则保留 {rules} 条。",
-  "chat.policy.sweepResult": "清理完成：检查了 {checked} 条候选消息；已过期 {removed} 条，法律保全保留 {holds} 条，保留规则保留 {rules} 条。",
+  "chat.policy.sweepPreviewResult":
+    "预览：检查了 {checked} 条候选消息；将过期 {removed} 条，法律保全保留 {holds} 条，保留规则保留 {rules} 条。",
+  "chat.policy.sweepResult":
+    "清理完成：检查了 {checked} 条候选消息；已过期 {removed} 条，法律保全保留 {holds} 条，保留规则保留 {rules} 条。",
   "chat.approvalCard.card": "审批卡片",
   "chat.approvalCard.approve": "批准",
   "chat.approvalCard.decline": "拒绝",
@@ -1166,10 +1175,13 @@ export default {
   "chat.policy.takeBack.windowHint": "可在 2 分钟至 7 天之间设置（默认 24 小时）。",
   "chat.policy.takeBack.reeditLabel": "允许作者重新编辑已撤回的文字",
   "chat.policy.takeBack.reeditMinutesLabel": "重新编辑时限（分钟，1 至 60）",
-  "chat.policy.takeBack.note": "聊天室管理员仍可随时移除任何消息。已撤回的消息遵循组织的保留规则与法律保全。此更改自现在起生效。",
+  "chat.policy.takeBack.note":
+    "聊天室管理员仍可随时移除任何消息。已撤回的消息遵循组织的保留规则与法律保全。此更改自现在起生效。",
   "chat.policy.takeBack.helpSummary": "了解“移除”与“撤回”模式",
-  "chat.policy.takeBack.helpModes": "“移除”模式与 Google Chat 一致：作者可随时删除自己的消息，其他人看到“消息已移除”。“撤回”模式与微信、飞书和钉钉一致：作者只能在时限内撤回消息，所有人都能看到撤回者，切换模式不会改变此前的消息记录。",
-  "chat.policy.takeBack.helpDefaults": "默认值参考常见办公习惯：24 小时（1,440 分钟）与飞书组织默认时限一致，最短 2 分钟撤回时限与 5 分钟重新编辑窗口与微信一致，最长可设为 7 天（10,080 分钟）。",
+  "chat.policy.takeBack.helpModes":
+    "“移除”模式与 Google Chat 一致：作者可随时删除自己的消息，其他人看到“消息已移除”。“撤回”模式与微信、飞书和钉钉一致：作者只能在时限内撤回消息，所有人都能看到撤回者，切换模式不会改变此前的消息记录。",
+  "chat.policy.takeBack.helpDefaults":
+    "默认值参考常见办公习惯：24 小时（1,440 分钟）与飞书组织默认时限一致，最短 2 分钟撤回时限与 5 分钟重新编辑窗口与微信一致，最长可设为 7 天（10,080 分钟）。",
   "chat.policy.takeBack.helpGuide": "有关保留规则、法律保全与跨平台桥接撤回行为，请参阅聊天管理员指南。",
   "chat.dropFilesHint": "拖放文件以添加附件",
   "chat.attachmentsQueue": "待发送附件队列",
@@ -1208,7 +1220,8 @@ export default {
   "chat.searchType.file": "文件",
   "chat.clearHistory.action": "清空我的聊天记录",
   "chat.clearHistory.title": "要清空「{name}」中的聊天记录吗？",
-  "chat.clearHistory.text": "此操作仅在您的所有设备上清空您自己的可见历史记录，不会影响其他成员的聊天记录，之后发送的新消息仍会正常显示。",
+  "chat.clearHistory.text":
+    "此操作仅在您的所有设备上清空您自己的可见历史记录，不会影响其他成员的聊天记录，之后发送的新消息仍会正常显示。",
   "chat.clearHistory.confirm": "清空记录",
   "chat.edit.disabled": "贵组织不允许编辑已发送的消息。",
   "chat.edit.expiredMinutes": "消息可在发送后 {count} 分钟内编辑",
@@ -1267,7 +1280,8 @@ export default {
   "chat.policy.ephemeral.minUnread": "最短未读保留时长（秒）",
   "chat.policy.ephemeral.defaultUnread": "默认未读保留时长（秒）",
   "chat.policy.ephemeral.maxUnread": "最长未读保留时长（秒）",
-  "chat.policy.ephemeral.note": "默认关闭。阅后即焚会话独立于普通私聊、仅支持纯文本，且始终遵循有效的法律保全与保留规则。",
+  "chat.policy.ephemeral.note":
+    "默认关闭。阅后即焚会话独立于普通私聊、仅支持纯文本，且始终遵循有效的法律保全与保留规则。",
   "chat.useAsEvidence": "添加到项目…",
   "chat.removeLinkPreview": "移除链接预览",
   "chat.preview.card": "[{kind}] {title}",

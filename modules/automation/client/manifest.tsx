@@ -1,10 +1,13 @@
-import { lazy } from "react";
 import type { AppManifest } from "@open-workspace/client-core/apps";
 import { loadLocale, registerMessages } from "@open-workspace/client-core/i18n";
 import { Workflow } from "@open-workspace/client-core/ui/icons";
+import { lazy } from "react";
 
-registerMessages("flows", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "flows",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 // Fetch the page and the registry labels in parallel. Later language switches use the registered loaders.
 async function withActionLabels<T>(page: Promise<T>) {
@@ -29,18 +32,34 @@ export const flows: AppManifest = {
   panel: lazy(() => withActionLabels(import("./Panel"))),
   title: (route, _files, t) => {
     switch (route.split("?")[0].split("/")[2]) {
-      case "catalog": return t("flows.catalog.title");
-      case "mine": return t("flows.nav.label");
-      case "activity": return t("flows.nav.activity");
-      case "traces": return t("flows.nav.traces");
-      case "connections": return t("flows.connectors.title");
-      case "skills": return t("flows.nav.skills");
-      case "approvals": return t("flows.nav.approvals");
-      case "external-ref": return t("flows.extref.title");
+      case "catalog":
+        return t("flows.catalog.title");
+      case "mine":
+        return t("flows.nav.label");
+      case "activity":
+        return t("flows.nav.activity");
+      case "traces":
+        return t("flows.nav.traces");
+      case "connections":
+        return t("flows.connectors.title");
+      case "skills":
+        return t("flows.nav.skills");
+      case "approvals":
+        return t("flows.nav.approvals");
+      case "external-ref":
+        return t("flows.extref.title");
     }
   },
-  kinds: [{
-    id: "flow", label: "Flow", plural: "Flows", title: "Untitled flow", color: "#8430ce", icon: Workflow, creatable: false,
-    View: lazy(() => withActionLabels(import("./FlowFile"))),
-  }],
+  kinds: [
+    {
+      id: "flow",
+      label: "Flow",
+      plural: "Flows",
+      title: "Untitled flow",
+      color: "#8430ce",
+      icon: Workflow,
+      creatable: false,
+      View: lazy(() => withActionLabels(import("./FlowFile"))),
+    },
+  ],
 };

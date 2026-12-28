@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { api, call, closeAccounts, make, prepareAccounts, remove, sessionUserId, visit } from "./support/accounts";
 import { resetPreferences, setLanguage } from "./support/localization";
 import { downloadSnapshot, firstSheet, madeSheet, menu, resource, saved, startEmpty, tool } from "./support/workspace";
@@ -9,7 +10,7 @@ import { downloadSnapshot, firstSheet, madeSheet, menu, resource, saved, startEm
  * keeps the versions, and what someone may do there is the workspace's answer, asked again on every change.
  */
 
-const typeInto = async (page: import("@playwright/test").Page, position: { x: number; y: number }, text: string) => {
+const typeInto = async (page: Page, position: { x: number; y: number }, text: string) => {
   await page.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position });
   await page.keyboard.type(text);
   await page.keyboard.press("Enter");
@@ -20,7 +21,11 @@ const A2 = { x: 76, y: 58 };
 test.describe("one person", () => {
   test.beforeEach(startEmpty);
 
-  test("two tabs of a spreadsheet see each other's edits and comments, a program's arrives while it is open, and the versions open (AT-08)", async ({ page, context, request }) => {
+  test("two tabs of a spreadsheet see each other's edits and comments, a program's arrives while it is open, and the versions open (AT-08)", async ({
+    page,
+    context,
+    request,
+  }) => {
     // Two editors, a program's change and the history take about half a minute on a loaded machine.
     test.setTimeout(90_000);
     const { book, read } = await madeSheet(request);
@@ -32,13 +37,17 @@ test.describe("one person", () => {
 
     // What one tab types, the other shows, without reloading, and the server has it.
     await typeInto(page, A1, "Shared item");
-    await expect.poll(async () => firstSheet(await downloadSnapshot(other))[0]?.[0]?.v, { timeout: 20_000 }).toBe("Shared item");
+    await expect
+      .poll(async () => firstSheet(await downloadSnapshot(other))[0]?.[0]?.v, { timeout: 20_000 })
+      .toBe("Shared item");
     expect(await read("A1")).toBe("Shared item");
 
     // A program writes as a participant: both tabs show it a moment later.
     await tool(request, "office_sheet_write", { id: book.id, cell: "A3", rows: [["Markers", 2]] });
     for (const tab of [page, other]) {
-      await expect.poll(async () => firstSheet(await downloadSnapshot(tab))[2]?.[0]?.v, { timeout: 20_000 }).toBe("Markers");
+      await expect
+        .poll(async () => firstSheet(await downloadSnapshot(tab))[2]?.[0]?.v, { timeout: 20_000 })
+        .toBe("Markers");
     }
     await saved(page);
 
@@ -96,11 +105,14 @@ test.describe("one person", () => {
 let accounts: Page[];
 let projectId: string | undefined;
 let sheetId: string | undefined;
-test.beforeAll(async ({ browser }) => { accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper"); });
+test.beforeAll(async ({ browser }) => {
+  accounts = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
+});
 // A failed assertion must not leave Ada with a collector identity in
 // the next project scenario. Playwright runs teardown before a retry.
 test.afterEach(async () => {
-  const project = projectId, sheet = sheetId;
+  const project = projectId,
+    sheet = sheetId;
   projectId = sheetId = undefined;
   try {
     if (project) await call(accounts[1], "projects.project.archive", { projectId: project });
@@ -108,7 +120,9 @@ test.afterEach(async () => {
     if (sheet) await remove(accounts[1], sheet);
   }
 });
-test.afterAll(async () => { await closeAccounts(accounts ?? []); });
+test.afterAll(async () => {
+  await closeAccounts(accounts ?? []);
+});
 
 test("Grace follows Ada's spreadsheet as a viewer, comments once she may, and is shown out within 5 s of losing access (AT-05, AT-08)", async () => {
   test.setTimeout(180_000);
@@ -132,7 +146,9 @@ test("Grace follows Ada's spreadsheet as a viewer, comments once she may, and is
 
   // What Ada types reaches Grace while she reads.
   await typeInto(ada, A1, "Shared plan");
-  await expect.poll(async () => firstSheet(await downloadSnapshot(grace))[0]?.[0]?.v, { timeout: 20_000 }).toBe("Shared plan");
+  await expect
+    .poll(async () => firstSheet(await downloadSnapshot(grace))[0]?.[0]?.v, { timeout: 20_000 })
+    .toBe("Shared plan");
 
   // The view-only pill explains the refusal. Grace can keep navigating without dismissing a dialog.
   await grace.locator('.univer-host canvas[id^="univer-sheet-main-canvas_"]').click({ position: A2 });
@@ -147,7 +163,9 @@ test("Grace follows Ada's spreadsheet as a viewer, comments once she may, and is
 
   // Made a commenter while she has it open, Grace comments without reopening it, and Ada sees her comment: the
   // service tells her editor to ask again what she may do.
-  const askedAgain = grace.waitForResponse((response) => response.url().includes("/universer-api/authz/") && response.request().method() === "POST");
+  const askedAgain = grace.waitForResponse(
+    (response) => response.url().includes("/universer-api/authz/") && response.request().method() === "POST",
+  );
   await call(ada, "drive.access.grant", { id: sheet, subject: { kind: "user", id: graceId }, role: "commenter" });
   await askedAgain;
   await expect(grace.getByText("Comment only", { exact: true })).toBeVisible({ timeout: 10_000 });
@@ -173,18 +191,26 @@ test("Grace follows Ada's spreadsheet as a viewer, comments once she may, and is
   await expect(thread.getByText("Friday it is.", { exact: true })).toBeVisible();
   await thread.getByRole("button", { name: "Mark as resolved and hide discussion" }).click();
   await expect(thread.getByRole("button", { name: "Re-open" })).toBeVisible();
-  expect((await call<{ values: unknown[][] }>(ada, "office.sheet.read", { id: sheet, range: "A1" })).values).toEqual([["Shared plan"]]);
+  expect((await call<{ values: unknown[][] }>(ada, "office.sheet.read", { id: sheet, range: "A1" })).values).toEqual([
+    ["Shared plan"],
+  ]);
 
   // Ada takes the access away: Grace's editor closes within 5 s, without her doing anything.
   await call(ada, "drive.access.revoke", { id: sheet, subject: { kind: "user", id: graceId } });
-  await expect(grace.getByText("You no longer have access to this file", { exact: true })).toBeVisible({ timeout: 5_000 });
+  await expect(grace.getByText("You no longer have access to this file", { exact: true })).toBeVisible({
+    timeout: 5_000,
+  });
   expect((await grace.request.post(api(`files/${sheet}/unit`), { data: {} })).status()).toBe(404);
   // A fresh visit must not disclose whether this file ever existed.
   await visit(grace, `#/file/${sheet}`);
   await expect(grace.getByRole("heading", { name: "File unavailable", exact: true })).toBeVisible();
   // Only Grace is put out: Ada keeps working.
   await typeInto(ada, A2, "Still here");
-  await expect.poll(async () => (await call<{ values: unknown[][] }>(ada, "office.sheet.read", { id: sheet, range: "A2" })).values, { timeout: 10_000 })
+  await expect
+    .poll(
+      async () => (await call<{ values: unknown[][] }>(ada, "office.sheet.read", { id: sheet, range: "A2" })).values,
+      { timeout: 10_000 },
+    )
     .toEqual([["Still here"]]);
 });
 
@@ -193,7 +219,7 @@ const commentsPanel = (page: Page) => page.locator('[data-u-comp="sidebar"]').ge
 async function seeThread(page: Page, text: string) {
   await page.bringToFront();
   const panel = commentsPanel(page);
-  if (!await panel.isVisible()) await page.getByRole("button", { name: "Comments", exact: true }).click();
+  if (!(await panel.isVisible())) await page.getByRole("button", { name: "Comments", exact: true }).click();
   await expect(panel).toBeVisible();
   await expect(page.getByText(text, { exact: true }).filter({ visible: true }).first()).toBeVisible();
 }
@@ -204,11 +230,15 @@ for (const kind of ["doc", "slide"] as const) {
     const [, owner, reviewer] = accounts;
     const { principal } = await (await reviewer.request.get(api("session"))).json();
     const { id } = await call<{ id: string }>(owner, "office.document.create", {
-      kind, name: `Review ${kind}`, ...(kind === "doc" ? { text: "Office acceptance paragraph" } : {}),
+      kind,
+      name: `Review ${kind}`,
+      ...(kind === "doc" ? { text: "Office acceptance paragraph" } : {}),
     });
-    const grant = (role: string) => call(owner, "drive.access.grant", { id, subject: { kind: "user", id: principal.user.id }, role });
+    const grant = (role: string) =>
+      call(owner, "drive.access.grant", { id, subject: { kind: "user", id: principal.user.id }, role });
     try {
-      if (kind === "slide") await call(owner, "office.slide.add", { id, slides: [{ layout: "title", title: "Review" }] });
+      if (kind === "slide")
+        await call(owner, "office.slide.add", { id, slides: [{ layout: "title", title: "Review" }] });
       await grant("viewer");
       await visit(owner, `#/file/${id}`);
       await saved(owner, 30_000);
@@ -233,7 +263,8 @@ for (const kind of ["doc", "slide"] as const) {
       await reviewer.keyboard.press("Escape");
       const print = reviewer.getByRole("button", { name: "Print", exact: true });
       await expect(print).toBeEnabled();
-      if (kind === "slide") await expect(reviewer.getByRole("button", { name: "+ Add slide", exact: true })).toBeHidden();
+      if (kind === "slide")
+        await expect(reviewer.getByRole("button", { name: "+ Add slide", exact: true })).toBeHidden();
       if (kind === "doc") await expect(reviewer.getByRole("button", { name: "Editing", exact: true })).toHaveCount(0);
       await grant("commenter");
       await expect(reviewer.getByText("Comment only", { exact: true })).toBeVisible();
@@ -284,7 +315,9 @@ for (const kind of ["doc", "slide"] as const) {
         await reviewer.keyboard.press("Escape");
         // Version history stays open even when the document has thread comments in its changesets.
         await menu(owner, "File", "Version history");
-        await expect(owner.getByRole("button", { name: "Restore this version", exact: true })).toBeVisible({ timeout: 15_000 });
+        await expect(owner.getByRole("button", { name: "Restore this version", exact: true })).toBeVisible({
+          timeout: 15_000,
+        });
         await owner.waitForTimeout(4000);
         await expect(owner.getByRole("button", { name: "Restore this version", exact: true })).toBeVisible();
         await owner.getByRole("button", { name: "Back", exact: true }).click();
@@ -298,9 +331,14 @@ for (const kind of ["doc", "slide"] as const) {
       await grant("viewer");
       await expect(editing).toHaveCount(0);
       await expect(addComment).toHaveCount(0);
-      const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", { id });
+      const { settings } = await call<{ settings: { key: string; version: number }[] }>(owner, "drive.access.get", {
+        id,
+      });
       await call(owner, "drive.access.settings.update", {
-        id, key: "take_out", value: "editor", expectedVersion: settings.find(setting => setting.key === "take_out")!.version,
+        id,
+        key: "take_out",
+        value: "editor",
+        expectedVersion: settings.find((setting) => setting.key === "take_out")!.version,
       });
       await expect(print).toBeDisabled();
     } finally {
@@ -316,13 +354,21 @@ async function selectDocDiagram(page: Page) {
   await expect(page.getByText("Text pane", { exact: true })).toBeVisible();
 }
 
-for (const { kind, effects } of [{ kind: "doc", effects: false }, { kind: "doc", effects: true }, { kind: "slide", effects: false }]) {
+for (const { kind, effects } of [
+  { kind: "doc", effects: false },
+  { kind: "doc", effects: true },
+  { kind: "slide", effects: false },
+]) {
   test(`two editors keep independent SmartArt color and style changes in a ${kind}${effects ? " with 3D effects" : ""}`, async () => {
     test.setTimeout(120_000);
     const [, owner, editor] = accounts;
     const id = await make(owner, kind, "Shared diagram");
     try {
-      await call(owner, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(editor) }, role: "editor" });
+      await call(owner, "drive.access.grant", {
+        id,
+        subject: { kind: "user", id: await sessionUserId(editor) },
+        role: "editor",
+      });
       await visit(owner, `#/file/${id}`);
       await saved(owner, 30_000);
       await menu(owner, "Insert", "SmartArt");
@@ -334,7 +380,9 @@ for (const { kind, effects } of [{ kind: "doc", effects: false }, { kind: "doc",
         await menu(owner, "Format", "SmartArt", "SmartArt styles");
         await owner.getByRole("button", { name: "Brick Scene", exact: true }).click();
         const initial = await downloadSnapshot(owner);
-        expect(JSON.parse(resource(initial, "DOC_SHAPE_PLUGIN"))[0].shapeData.smartArt.style.quickStyleId).toMatch(/\/3d5$/);
+        expect(JSON.parse(resource(initial, "DOC_SHAPE_PLUGIN"))[0].shapeData.smartArt.style.quickStyleId).toMatch(
+          /\/3d5$/,
+        );
         await saved(owner, 30_000);
         // Start both clients with the saved 3D shape and no active text pane.
         await owner.reload();
@@ -359,11 +407,20 @@ for (const { kind, effects } of [{ kind: "doc", effects: false }, { kind: "doc",
         await saved(page, 30_000);
         const snapshot = await downloadSnapshot(page);
         const { data } = snapshot;
-        const shape = kind === "doc" ? JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"))[0]
-          : Object.values(data.slides[data.slideOrder[0]].elements)[0];
-        expect(shape).toMatchObject({ shapeData: { smartArt: { style: {
-          colorStyleId: expect.stringMatching(/\/accent0_2$/), quickStyleId: expect.stringMatching(/\/simple2$/),
-        } } } });
+        const shape =
+          kind === "doc"
+            ? JSON.parse(resource(snapshot, "DOC_SHAPE_PLUGIN"))[0]
+            : Object.values(data.slides[data.slideOrder[0]].elements)[0];
+        expect(shape).toMatchObject({
+          shapeData: {
+            smartArt: {
+              style: {
+                colorStyleId: expect.stringMatching(/\/accent0_2$/),
+                quickStyleId: expect.stringMatching(/\/simple2$/),
+              },
+            },
+          },
+        });
       }
     } finally {
       await remove(owner, id);
@@ -377,7 +434,11 @@ for (const kind of ["sheet", "pdf"]) {
     const [, owner, viewer] = accounts;
     const id = await make(owner, kind, "View only");
     try {
-      await call(owner, "drive.access.grant", { id, subject: { kind: "user", id: await sessionUserId(viewer) }, role: "viewer" });
+      await call(owner, "drive.access.grant", {
+        id,
+        subject: { kind: "user", id: await sessionUserId(viewer) },
+        role: "viewer",
+      });
       await visit(viewer, `#/file/${id}`);
       await saved(viewer, 30_000);
       const label = kind === "sheet" ? "Drawing" : "Text box";
@@ -386,9 +447,10 @@ for (const kind of ["sheet", "pdf"]) {
       await expect(viewer.getByRole("menuitem", { name: "Image", exact: true })).toBeDisabled();
       await viewer.keyboard.press("Escape");
       const search = viewer.getByRole("combobox", { name: "Search the menus" });
-      const entries = kind === "sheet"
-        ? [label, "Add background image", "Calculation options", "Data bar", "Icon set", "Date & time"]
-        : [label];
+      const entries =
+        kind === "sheet"
+          ? [label, "Add background image", "Calculation options", "Data bar", "Icon set", "Date & time"]
+          : [label];
       // Start searching immediately after Escape. The closing Insert menu must not take focus back.
       for (const entry of entries) {
         await search.fill(entry);

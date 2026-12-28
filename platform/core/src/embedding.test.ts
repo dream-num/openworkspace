@@ -1,7 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Ajv } from "ajv";
-import { appAudience, appOfAudience, createAppEmbedSession, EMBED_LIMITS, embedRoutes, isAppAudience, isEmbedOrigin, issueEmbedSession } from "./embedding.ts";
+import {
+  appAudience,
+  appOfAudience,
+  createAppEmbedSession,
+  EMBED_LIMITS,
+  embedRoutes,
+  isAppAudience,
+  isEmbedOrigin,
+  issueEmbedSession,
+} from "./embedding.ts";
 
 const accepts = new Ajv().compile(issueEmbedSession.input);
 const picker = { audience: "https://portal.example", entry: "picker", access: "read", resourceIds: [] };
@@ -22,8 +31,25 @@ test("a picker can be empty, an editor addresses exactly one resource, and acces
 });
 
 test("both sides use an exact HTTPS origin or an explicit local development origin", () => {
-  for (const value of ["https://portal.example", "https://portal.example:8443", "http://localhost:4111", "http://127.0.0.1", "http://[::1]:4411"]) assert.ok(isEmbedOrigin(value), value);
-  for (const value of ["*", "null", "data:text/html,Hello", "http://portal.example", "https://user@portal.example", "https://portal.example/", "https://portal.example?mode=1", "https://portal.example#section"]) assert.equal(isEmbedOrigin(value), false, value);
+  for (const value of [
+    "https://portal.example",
+    "https://portal.example:8443",
+    "http://localhost:4111",
+    "http://127.0.0.1",
+    "http://[::1]:4411",
+  ])
+    assert.ok(isEmbedOrigin(value), value);
+  for (const value of [
+    "*",
+    "null",
+    "data:text/html,Hello",
+    "http://portal.example",
+    "https://user@portal.example",
+    "https://portal.example/",
+    "https://portal.example?mode=1",
+    "https://portal.example#section",
+  ])
+    assert.equal(isEmbedOrigin(value), false, value);
 });
 
 test("an app's session names one file, and its audience names the app, never an origin (K5)", () => {
@@ -38,7 +64,8 @@ test("an app's session names one file, and its audience names the app, never an 
   assert.equal(appAudience("client-1"), "app:client-1");
   assert.equal(appOfAudience("app:client-1"), "client-1");
   assert.equal(appOfAudience("https://portal.example"), undefined);
-  for (const value of ["app:", "app", "https://portal.example", 7]) assert.equal(isAppAudience(value), false, String(value));
+  for (const value of ["app:", "app", "https://portal.example", 7])
+    assert.equal(isAppAudience(value), false, String(value));
   // Neither kind of audience passes for the other, so a portal's origin check never admits an app and the reverse.
   assert.equal(isEmbedOrigin(appAudience("client-1")), false);
   assert.equal(embedRoutes.app.startsWith(embedRoutes.page("editor") + "?"), true);

@@ -1,13 +1,17 @@
 export default {
-  "mail.accounts.application": "L’organizzazione non ha configurato l’applicazione presso {provider}. Un amministratore può farlo in Amministrazione › App › Posta.",
+  "mail.accounts.application":
+    "L’organizzazione non ha configurato l’applicazione presso {provider}. Un amministratore può farlo in Amministrazione › App › Posta.",
   "mail.accounts.disabled": "L’amministratore dell’organizzazione ha disattivato gli account di posta esterni.",
-  "mail.accounts.imap": "L’organizzazione non consente ancora alcun server IMAP. Un amministratore può indicarli in Amministrazione › App › Posta.",
+  "mail.accounts.imap":
+    "L’organizzazione non consente ancora alcun server IMAP. Un amministratore può indicarli in Amministrazione › App › Posta.",
   "mail.accounts.providerDisabled": "L’organizzazione non consente di collegare caselle di posta qui.",
   "mail.accounts.secrets": "Questo server non conserva segreti cifrati.",
   "mail.delivery.gmail": "Gmail non indica cosa accade a un messaggio dopo averlo accettato.",
-  "mail.delivery.imap": "SMTP conferma solo che il server ha accettato il messaggio, senza indicare cosa è avvenuto dopo.",
+  "mail.delivery.imap":
+    "SMTP conferma solo che il server ha accettato il messaggio, senza indicare cosa è avvenuto dopo.",
   "mail.delivery.microsoft": "Microsoft Graph non indica cosa accade a un messaggio dopo averlo accettato.",
-  "mail.delivery.missingRecord": "L’area di lavoro non ha registri di consegna per questo messaggio. È stato inviato altrove o è trascorso il periodo di conservazione dei registri dell’organizzazione.",
+  "mail.delivery.missingRecord":
+    "L’area di lavoro non ha registri di consegna per questo messaggio. È stato inviato altrove o è trascorso il periodo di conservazione dei registri dell’organizzazione.",
   "mail.gateway.connected": "Connessione a {host}:{port} ({security}) riuscita.",
   "mail.gateway.failed": "Impossibile stabilire una connessione SMTP al gateway configurato.",
   "mail.gateway.hostedOnly": "Scegli un dominio ospitato sul server di posta di questa organizzazione.",
@@ -17,16 +21,20 @@ export default {
   "mail.import.notify.started": "{actor} ha iniziato a copiare la tua casella di posta.",
   "mail.outbound.problem.credentials": "L’indirizzo del server di posta nativo non può contenere credenziali.",
   "mail.outbound.problem.empty": "L’indirizzo del server di posta nativo non può essere vuoto.",
-  "mail.outbound.problem.local": "Il test locale ascolta solo su questo computer. Usa 127.0.0.1, localhost o un socket unix://.",
+  "mail.outbound.problem.local":
+    "Il test locale ascolta solo su questo computer. Usa 127.0.0.1, localhost o un socket unix://.",
   "mail.outbound.problem.noAnswer": "Il server di posta nativo dell’organizzazione non risponde: {detail}",
-  "mail.outbound.problem.noServer": "L’organizzazione non ha un server di posta. Un amministratore può configurare il servizio nativo in Amministrazione › App › Posta.",
+  "mail.outbound.problem.noServer":
+    "L’organizzazione non ha un server di posta. Un amministratore può configurare il servizio nativo in Amministrazione › App › Posta.",
   "mail.outbound.problem.notReady": "Il server di posta nativo segnala di non essere pronto.",
   "mail.outbound.problem.protocol": "Il server di posta nativo supporta unix://, HTTP o HTTPS.",
   "mail.outbound.problem.remote": "Per un’istanza su un’altra macchina usa HTTPS o un socket unix://.",
-  "mail.outbound.problem.socket": "L’indirizzo unix:// deve indicare un percorso assoluto del socket come unix:///var/run/open-workspace-mail.sock.",
+  "mail.outbound.problem.socket":
+    "L’indirizzo unix:// deve indicare un percorso assoluto del socket come unix:///var/run/open-workspace-mail.sock.",
   "mail.outbound.problem.space": "L’indirizzo del server di posta nativo non può contenere spazi.",
   "mail.outbound.problem.syntax": "L’indirizzo del server di posta nativo non è valido.",
-  "mail.outbound.problem.unset": "Indirizzo del server di posta non impostato. Un amministratore può impostarlo in Amministrazione › App › Posta.",
+  "mail.outbound.problem.unset":
+    "Indirizzo del server di posta non impostato. Un amministratore può impostarlo in Amministrazione › App › Posta.",
   "mail.sync.arrival": "Hai ricevuto nuova posta.",
   "mail.welcome.guide": "Leggi la guida introduttiva",
   "mail.welcome.hello": "Sono il tuo agente dell’area di lavoro.",
@@ -34,11 +42,13 @@ export default {
   "mail.welcome.people": "Trova i colleghi",
   "mail.welcome.phone": "Apri l’area di lavoro sul telefono",
   "mail.welcome.subject": "Ti diamo il benvenuto in Open Workspace",
-  "mail.welcome.work": "Quando l’amministratore avrà collegato un modello, apri Agente per leggere un file caricato, organizzare la settimana o preparare un invito per il team.",
+  "mail.welcome.work":
+    "Quando l’amministratore avrà collegato un modello, apri Agente per leggere un file caricato, organizzare la settimana o preparare un invito per il team.",
   "mail.refusal.notConnected": "Non hai collegato la casella {address}.",
   "mail.refusal.gmailShared": "Gmail non elenca le caselle condivise con te. Inserisci l’indirizzo della casella.",
   "mail.refusal.mailbox": "Non hai accesso alla casella {address}.",
   "mail.refusal.draft": "Questo messaggio non è una bozza.",
   "mail.refusal.shared": "Non esiste nessuna casella condivisa {address}.",
-  "mail.refusal.noMailbox": "Questa persona non ha ancora una casella sul server di posta dell’organizzazione. Assegnagliene prima una.",
+  "mail.refusal.noMailbox":
+    "Questa persona non ha ancora una casella sul server di posta dell’organizzazione. Assegnagliene prima una.",
 };

@@ -6,7 +6,8 @@ export default {
   "projects.report.title": "{title} — {format}",
   "projects.report.approval": "{title} (approbation OA · {state})",
   "projects.report.intro": "Le projet « {title} » est à l’état « {state} » sous la responsabilité de {owner}.",
-  "projects.report.archiveIntro": "Le projet « {title} » est à l’état « {state} » (archivé le {date}) sous la responsabilité de {owner}.",
+  "projects.report.archiveIntro":
+    "Le projet « {title} » est à l’état « {state} » (archivé le {date}) sous la responsabilité de {owner}.",
   "projects.report.evidence": "Ressources liées : {resources}. Éléments de preuve vérifiés : {items}{refs}.",
   "projects.report.state.active": "En cours",
   "projects.report.state.archived": "Archivé",
@@ -52,16 +53,19 @@ export default {
   "projects.report.openDashboard": "Ouvrir le tableau de bord de l’objectif",
   "projects.report.advisor": "Conseiller de projet et rappels",
   "projects.report.steps": "Prochaines étapes",
-  "projects.report.access": "Les références ci-dessous s’ouvrent selon les droits actuels du visiteur dans l’espace de travail. Les instantanés épinglés sont en lecture seule.",
+  "projects.report.access":
+    "Les références ci-dessous s’ouvrent selon les droits actuels du visiteur dans l’espace de travail. Les instantanés épinglés sont en lecture seule.",
   "projects.report.tailored": "Adapté au public suivant : {audience}.",
   "projects.report.trigger": "[ALERTE DE SUIVI] {summary}",
   "projects.report.clear": "Aucun point du conseiller en suspens ni rappel déclenché.",
   "projects.report.monitor": "Surveillez les écarts et les besoins de suivi dans les rappels actifs ({count, number}).",
-  "projects.report.review": "Vérifiez les liens de preuve validés dans les sources du projet jointes et partagez-les avec les parties prenantes selon les droits actuels.",
+  "projects.report.review":
+    "Vérifiez les liens de preuve validés dans les sources du projet jointes et partagez-les avec les parties prenantes selon les droits actuels.",
   "projects.report.meta": "Objectif : {goal} · État : {state} · Responsable : {owner} · Généré le {date}",
   "projects.report.audience": "Public visé : {audience}",
   "projects.report.snapshot": "Instantané archivé : {date}",
-  "projects.report.sourceInfo": "Chaque élément pointe vers sa source de référence dans l’espace de travail ou un instantané historique. Les droits actuels du visiteur sont contrôlés à l’ouverture.",
+  "projects.report.sourceInfo":
+    "Chaque élément pointe vers sa source de référence dans l’espace de travail ou un instantané historique. Les droits actuels du visiteur sont contrôlés à l’ouverture.",
   "projects.report.noBound": "Aucune ressource liée ni preuve jointe à la création du rapport.",
   "projects.report.slideTitle": "Projet : {goal} ({state})",
   "projects.report.owner": "Responsable : {owner} · Date : {date}",
@@ -70,19 +74,22 @@ export default {
   "projects.report.stepTitle": "Constats du conseiller, suivi et prochaines étapes",
   "projects.report.counts": "Constats du conseiller : {findings} · Rappels : {watches}.",
   "projects.report.empty": "Aucune preuve jointe pour l’instant.",
-  "projects.report.drawer": "Pour accéder aux liens directs, ouvrez le volet des sources du rapport dans la barre supérieure de l’éditeur :",
+  "projects.report.drawer":
+    "Pour accéder aux liens directs, ouvrez le volet des sources du rapport dans la barre supérieure de l’éditeur :",
   "projects.report.link": "Document associé ({format}) — {title} : {href}",
   "projects.report.sources": "Sources du projet",
   "projects.watch.due": "Suivi du projet arrivé à échéance",
   "projects.watch.summary": "Consultez les rappels du projet pour en savoir plus.",
   "projects.checks.pin": "Aucune version épinglée pour le livrable principal",
-  "projects.checks.pinHint": "Épinglez la version du fichier pour que les réviseurs retrouvent le même contenu plus tard.",
+  "projects.checks.pinHint":
+    "Épinglez la version du fichier pour que les réviseurs retrouvent le même contenu plus tard.",
   "projects.checks.discount": "Une remise dépasse le plafond autorisé",
   "projects.checks.discountHint": "Vérifiez la politique de remises et consignez toute exception avant l’envoi.",
   "projects.checks.amount": "Un montant dépasse le seuil autorisé",
   "projects.checks.amountHint": "Vérifiez qui peut approuver ce montant ou consignez une exception.",
   "projects.checks.terms": "Les conditions discutées diffèrent de l’option ou du devis actuel",
-  "projects.checks.termsHint": "Avant l’envoi, vérifiez les conditions de paiement, les montants et les remises dans la source.",
+  "projects.checks.termsHint":
+    "Avant l’envoi, vérifiez les conditions de paiement, les montants et les remises dans la source.",
   "projects.progress.cover": "Rapport d’avancement",
   "projects.progress.summary": "Avancement en bref",
   "projects.progress.awaiting": "Approbation requise",
@@ -117,7 +124,8 @@ export default {
   "projects.review.files": "Fichiers justificatifs",
   "projects.review.issues": "Écarts et causes",
   "projects.review.next": "Points à modifier la prochaine fois",
-  "projects.review.gaps": "Qu’est-ce qui s’est passé comme prévu ? Qu’est-ce qui a changé ? Que feriez-vous autrement la prochaine fois ?",
+  "projects.review.gaps":
+    "Qu’est-ce qui s’est passé comme prévu ? Qu’est-ce qui a changé ? Que feriez-vous autrement la prochaine fois ?",
   "projects.review.pending": "En attente d’approbation",
   "projects.review.returned": "Renvoyée pour modification",
   "projects.review.approved": "Approuvé",
@@ -135,5 +143,6 @@ export default {
   "projects.notify.policyUpdated": "Règle mise à jour : {title} (v{version})",
   "projects.notify.policyUpdatedBody": "En vigueur à partir du {effectiveFrom} : {summary}",
   "projects.availability.guest": "Les invités ne peuvent pas accéder aux processus des projets de l’espace de travail.",
-  "projects.availability.service": "Les comptes de service ne peuvent pas accéder aux processus des projets des membres."
+  "projects.availability.service":
+    "Les comptes de service ne peuvent pas accéder aux processus des projets des membres.",
 };

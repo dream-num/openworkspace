@@ -1,6 +1,8 @@
 export default {
-  "notifications.digest.account": "{count, plural, zero {لم تُجمع عناصر} one {جُمع عنصر واحد للعلم أو مطوي} two {جُمع عنصران للعلم أو مطويان} few {جُمعت # عناصر للعلم أو مطوية} many {جُمع # عنصرًا للعلم أو مطويًا} other {جُمع # عنصر للعلم أو مطوي}}.",
-  "notifications.notice.delivery.upgrade": "توقف الإرسال بعد الترقية لتعذر التحقق من قائمة المستلمين الأصلية. تحقق ممن تلقى الإعلان قبل إعادة الإرسال.",
+  "notifications.digest.account":
+    "{count, plural, zero {لم تُجمع عناصر} one {جُمع عنصر واحد للعلم أو مطوي} two {جُمع عنصران للعلم أو مطويان} few {جُمعت # عناصر للعلم أو مطوية} many {جُمع # عنصرًا للعلم أو مطويًا} other {جُمع # عنصر للعلم أو مطوي}}.",
+  "notifications.notice.delivery.upgrade":
+    "توقف الإرسال بعد الترقية لتعذر التحقق من قائمة المستلمين الأصلية. تحقق ممن تلقى الإعلان قبل إعادة الإرسال.",
   "notifications.notice.delivery.audience": "تغيّرت قائمة المستلمين. راجع الإعلان مرة أخرى.",
   "notifications.notice.delivery.author": "لم يعد بإمكان المؤلف إرسال إعلانات.",
   "notifications.notice.delivery.cancelled": "أُلغي الإرسال.",
@@ -11,8 +13,10 @@ export default {
   "notifications.call.missed": "مكالمة فائتة من {actor}",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "يتصل بك {actor}",
-  "notifications.chat.title": "{reason, select, direct {أرسل إليك {actor} رسالة} mention {أشار إليك {actor} في المحادثة} thread {ردّ {actor} في سلسلة محادثات تتابعها} other {نشر {actor} رسالة}}",
-  "notifications.chat.unnamed": "{reason, select, direct {رسالة خاصة جديدة} mention {أُشير إليك في المحادثة} thread {ردّ جديد في سلسلة محادثات تتابعها} other {رسالة جديدة في المحادثة}}",
+  "notifications.chat.title":
+    "{reason, select, direct {أرسل إليك {actor} رسالة} mention {أشار إليك {actor} في المحادثة} thread {ردّ {actor} في سلسلة محادثات تتابعها} other {نشر {actor} رسالة}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {رسالة خاصة جديدة} mention {أُشير إليك في المحادثة} thread {ردّ جديد في سلسلة محادثات تتابعها} other {رسالة جديدة في المحادثة}}",
   "notifications.commentAdded": "أضاف {actor} تعليقًا على ملف تتابعه",
   "notifications.commentReply": "ردّ {actor} على تعليقك",
   "notifications.delegateNeedsAccess": "اختر زميلًا لديه صلاحية التعامل مع هذا العنصر.",
@@ -24,7 +28,8 @@ export default {
   "notifications.mail.footer": "تصلك هذه الرسالة وفقًا لإعدادات مساحة العمل. يمكنك تغيير ما يصلك في قسم الإشعارات.",
   "notifications.mail.open": "فتح: {link}",
   "notifications.mention.hidden": "لا يمكنك فتح المحتوى الذي ورد فيه ذكرُك بعد. اطلب من {actor} مشاركته معك.",
-  "notifications.mention.title": "{where, select, comment {أشار إليك {actor} في تعليق} message {أشار إليك {actor} في رسالة} todo {أشار إليك {actor} في مهمة} other {أشار إليك {actor}}}",
+  "notifications.mention.title":
+    "{where, select, comment {أشار إليك {actor} في تعليق} message {أشار إليك {actor} في رسالة} todo {أشار إليك {actor} في مهمة} other {أشار إليك {actor}}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}: {title}",
   "notifications.outbound.problem.address": "لا يوجد عنوان مرسل. أثبت ملكية نطاق المؤسسة أو عيّن عنوان المرسل.",
@@ -35,10 +40,13 @@ export default {
   "notifications.outbound.problem.tls": "بدون TLS لا يمكن الوصول إلا إلى مرحّل محلي. اختر STARTTLS أو TLS.",
   "notifications.outbound.problem.unavailable": "لا يوفّر أي تطبيق خادم بريد خاصًا بالمؤسسة. اختر مرحّل SMTP.",
   "notifications.outbound.test.subject": "رسالة تجريبية من {organization}",
-  "notifications.outbound.test.text": "تختبر هذه الرسالة إرسال البريد من مساحة عمل {organization}. أُرسلت من {from} {route, select, server {عبر خادم البريد الخاص بالمؤسسة} other {عبر مرحّل SMTP ‏{host}}}.\n\nإذا وصلتك الرسالة فستصل الدعوات وإشعارات البريد والإعلانات بالطريقة نفسها. لا يلزم اتخاذ أي إجراء آخر.",
+  "notifications.outbound.test.text":
+    "تختبر هذه الرسالة إرسال البريد من مساحة عمل {organization}. أُرسلت من {from} {route, select, server {عبر خادم البريد الخاص بالمؤسسة} other {عبر مرحّل SMTP ‏{host}}}.\n\nإذا وصلتك الرسالة فستصل الدعوات وإشعارات البريد والإعلانات بالطريقة نفسها. لا يلزم اتخاذ أي إجراء آخر.",
   "notifications.request.about": "{text}",
-  "notifications.request.asked": "{kind, select, confirmation {يطلب منك {who} تأكيد إجراء} access {{named, select, yes {يطلب {who} الوصول إلى {name}} other {يطلب {who} الوصول إلى ملف}}} grant {يطلب منك {who} منحه إذنًا} exception {يطلب {who} استثناءً من قاعدة} other {يطلب منك {who} اتخاذ قرار}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {يمكنك الآن الوصول إلى {name}} other {تمت الموافقة على طلب الوصول}}} other {تمت الموافقة على طلبك}}} declined {تم رفض طلبك} lapsed {انتهت صلاحية طلبك لعدم اتخاذ قرار في الوقت المحدد} cancelled {تم سحب طلبك} other {انتهى طلبك}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {يطلب منك {who} تأكيد إجراء} access {{named, select, yes {يطلب {who} الوصول إلى {name}} other {يطلب {who} الوصول إلى ملف}}} grant {يطلب منك {who} منحه إذنًا} exception {يطلب {who} استثناءً من قاعدة} other {يطلب منك {who} اتخاذ قرار}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {يمكنك الآن الوصول إلى {name}} other {تمت الموافقة على طلب الوصول}}} other {تمت الموافقة على طلبك}}} declined {تم رفض طلبك} lapsed {انتهت صلاحية طلبك لعدم اتخاذ قرار في الوقت المحدد} cancelled {تم سحب طلبك} other {انتهى طلبك}}",
   "notifications.request.reason": "السبب: {text}",
   "notifications.someone": "شخص ما",
   "notifications.test.body": "أُرسل في {time}. ظهور هذا الإشعار يعني اكتمال إعداد الجهاز.",
@@ -49,5 +57,6 @@ export default {
   "notifications.attention.reason.delegatedWith": "أنت تنوب عن زميل خارج المكتب. {reason}",
   "notifications.attention.reason.handedOver": "سلّمه إليك {person}.",
   "notifications.attention.reason.handedOverNote": "سلّمه إليك {person}: {note}",
-  "notifications.attention.reason.escalated": "لم يتعامل أحد مع هذا خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
+  "notifications.attention.reason.escalated":
+    "لم يتعامل أحد مع هذا خلال {minutes, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}.",
 };

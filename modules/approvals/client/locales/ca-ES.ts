@@ -6,14 +6,16 @@ export default {
   "approvals.limits.stage": "Defineix el límit en publicar",
   "approvals.limits.before": "Abans del canvi",
   "approvals.limits.after": "Després del canvi",
-  "approvals.limits.ceiling": "Es bloquegen les sol·licituds de més de {amount}. Algunes rutes poden tenir un límit inferior.",
+  "approvals.limits.ceiling":
+    "Es bloquegen les sol·licituds de més de {amount}. Algunes rutes poden tenir un límit inferior.",
   "approvals.target.amount": "Aprovació segons l’import",
   "approvals.limits.start": "Comença amb",
   "approvals.limits.byRole": "Rols per límit ascendent",
   "approvals.limits.effective": "Límits vigents",
   "approvals.limits.manage": "Gestiona els límits",
   "approvals.limits.sample": "Import de prova",
-  "approvals.limits.quickHelp": "Previsualitza el recorregut amb la resta de camps buits. Simula el formulari complet per provar tots els camps.",
+  "approvals.limits.quickHelp":
+    "Previsualitza el recorregut amb la resta de camps buits. Simula el formulari complet per provar tots els camps.",
   "approvals.limits.covered": "Dins del límit",
   "approvals.limits.below": "Límit insuficient",
   "approvals.limits.notReached": "Aquest exemple omet el pas seleccionat.",
@@ -38,7 +40,8 @@ export default {
   "approvals.subject.definition": "Definició de negoci",
   "approvals.definition.title": "Actualitza una definició de negoci",
   "approvals.definition.review": "Revisa els canvis",
-  "approvals.definition.notice": "Un administrador revisarà el canvi abans que s’apliqui a tota l’organització. Manteniu els acords de cada projecte dins del projecte.",
+  "approvals.definition.notice":
+    "Un administrador revisarà el canvi abans que s’apliqui a tota l’organització. Manteniu els acords de cada projecte dins del projecte.",
   "approvals.definition.type": "Objecte de negoci",
   "approvals.definition.description": "Definició de negoci",
   "approvals.definition.aliases": "Altres noms",
@@ -47,7 +50,8 @@ export default {
   "approvals.definition.watch": "Estats que requereixen atenció",
   "approvals.definition.reason": "Motiu (opcional)",
   "approvals.definition.submit": "Envia per aprovar",
-  "approvals.definition.invalid": "Feu servir fins a 16 noms únics de 120 caràcters com a màxim i 32 estats únics de 80 caràcters com a màxim cadascun.",
+  "approvals.definition.invalid":
+    "Feu servir fins a 16 noms únics de 120 caràcters com a màxim i 32 estats únics de 80 caràcters com a màxim cadascun.",
   "approvals.definition.failed": "No s’han pogut carregar les vostres definicions de negoci. Torneu-ho a provar.",
   "approvals.definition.retry": "Torna-ho a provar",
   "approvals.definition.failedSubmit": "No s’ha pogut enviar el canvi. Torneu-ho a provar.",
@@ -56,7 +60,8 @@ export default {
   "approvals.author.again": "Torna a executar",
   "approvals.author.examples": "Prova un valor d’exemple",
   "approvals.author.overrideApplied": "Regles de departament aplicades per a {name}",
-  "approvals.author.overrideHelp": "Tria un departament per copiar la ruta actual i editar-la per separat. El departament més proper té prioritat sobre els superiors.",
+  "approvals.author.overrideHelp":
+    "Tria un departament per copiar la ruta actual i editar-la per separat. El departament més proper té prioritat sobre els superiors.",
   "approvals.author.addOverride": "Afegeix una ruta de departament",
   "approvals.author.removeOverride": "Suprimeix l’excepció de departament",
   "approvals.author.inherited": "Utilitza la ruta principal.",
@@ -68,10 +73,13 @@ export default {
   "approvals.author.timing": "Estableix el límit de temps després del recordatori.",
   "approvals.author.openRoute": "Edita aquests passos a la configuració avançada",
   "approvals.author.insights": "Suggeriments per al període seleccionat",
-  "approvals.author.backlog": "{step} té {count, number} pendents fora de termini. Revisa la disponibilitat i els recordatoris.",
-  "approvals.author.returns": "{template} té {count, number} devolucions. Revisa les instruccions i els camps obligatoris.",
+  "approvals.author.backlog":
+    "{step} té {count, number} pendents fora de termini. Revisa la disponibilitat i els recordatoris.",
+  "approvals.author.returns":
+    "{template} té {count, number} devolucions. Revisa les instruccions i els camps obligatoris.",
   "approvals.author.details": "Camps i regles del flux de treball",
-  "approvals.author.schedule": "Recordatori al cap de {reminder, number} h. Gestiona el venciment al cap de {escalation, number} h.",
+  "approvals.author.schedule":
+    "Recordatori al cap de {reminder, number} h. Gestiona el venciment al cap de {escalation, number} h.",
   "approvals.author.awayOn": "Delegació per absència activada.",
   "approvals.author.awayOff": "Delegació per absència desactivada.",
   "approvals.author.include": "Suprimeix l’exclusió",
@@ -91,13 +99,18 @@ export default {
   "approvals.author.redo": "Refés",
   "approvals.author.back": "Torna al flux",
   "approvals.author.guide": "Tria un pas per editar-lo o selecciona + per inserir-ne un aquí.",
-  "approvals.author.help.manager": "Envia només al responsable indicat. El nivell 1 és el superior directe. El nivell 2 el salta.",
+  "approvals.author.help.manager":
+    "Envia només al responsable indicat. El nivell 1 és el superior directe. El nivell 2 el salta.",
   "approvals.author.help.manager_chain": "Cada responsable revisa per ordre fins que es compleix la regla d’aturada.",
   "approvals.author.help.users": "Tria membres concrets. Les assignacions es mantenen encara que canviïn els equips.",
-  "approvals.author.help.department_head": "Utilitza el departament del sol·licitant o un de fix. Ho revisa el responsable actual.",
-  "approvals.author.help.department_heads": "Tria dos departaments com a mínim. Seleccionar el superior no inclou els subordinats.",
-  "approvals.author.help.branch": "Es comprova de dalt a baix. Només s’executa la primera ruta coincident. La resta segueix la ruta Altrament.",
-  "approvals.author.help.organization_head": "Utilitza el responsable de negoci designat. Cal un revisor apte encara que s’hagi activat l’alternativa.",
+  "approvals.author.help.department_head":
+    "Utilitza el departament del sol·licitant o un de fix. Ho revisa el responsable actual.",
+  "approvals.author.help.department_heads":
+    "Tria dos departaments com a mínim. Seleccionar el superior no inclou els subordinats.",
+  "approvals.author.help.branch":
+    "Es comprova de dalt a baix. Només s’executa la primera ruta coincident. La resta segueix la ruta Altrament.",
+  "approvals.author.help.organization_head":
+    "Utilitza el responsable de negoci designat. Cal un revisor apte encara que s’hagi activat l’alternativa.",
   "approvals.author.help.group": "Utilitza els membres actius del grup en enviar la sol·licitud.",
   "approvals.author.help.role": "Cerca en enviar qui té el rol seleccionat.",
   "approvals.author.help.template_admins": "Envia als administradors d’aquesta plantilla.",
@@ -109,24 +122,32 @@ export default {
   "approvals.author.headStop": "Atura al cap de departament",
   "approvals.author.depth": "Profunditat de destinació (arrel 0)",
   "approvals.author.levels": "Dos nivells indiquen el superior directe i després el seu superior.",
-  "approvals.author.until_title_or_role": "Atura al primer responsable que compleixi algun criteri de càrrec, rol o direcció triat.",
-  "approvals.author.until_department_level": "Puja per l’arbre de departaments cap a l’arrel, inclòs el nivell objectiu.",
-  "approvals.author.until_approval_limit": "Continua fins que el límit delegat a l’aprovador cobreixi l’import. Comprova les monedes abans de publicar.",
+  "approvals.author.until_title_or_role":
+    "Atura al primer responsable que compleixi algun criteri de càrrec, rol o direcció triat.",
+  "approvals.author.until_department_level":
+    "Puja per l’arbre de departaments cap a l’arrel, inclòs el nivell objectiu.",
+  "approvals.author.until_approval_limit":
+    "Continua fins que el límit delegat a l’aprovador cobreixi l’import. Comprova les monedes abans de publicar.",
   "approvals.author.basis": "Import de {field} · {currency}",
-  "approvals.author.exceptions": "Ningú pot aprovar la seva sol·licitud. Els rols incompatibles poden bloquejar la revisió. Els recordatoris mai decideixen. La substitució depèn de les dates i l’abast de la delegació.",
+  "approvals.author.exceptions":
+    "Ningú pot aprovar la seva sol·licitud. Els rols incompatibles poden bloquejar la revisió. Els recordatoris mai decideixen. La substitució depèn de les dates i l’abast de la delegació.",
   "approvals.author.addCondition": "Afegeix una condició",
   "approvals.author.assistant": "Redacta amb l’assistent",
   "approvals.author.goal": "Descriu què cal afegir o canviar",
-  "approvals.author.prompt": "Per exemple, afegeix una revisió legal després de la del responsable si es comparteix externament.",
-  "approvals.author.notice": "El model d’IA configurat rep les instruccions, el nom de la plantilla, les etiquetes de camp i les regles de revisió. Revisa els suggeriments abans d’aplicar-los.",
+  "approvals.author.prompt":
+    "Per exemple, afegeix una revisió legal després de la del responsable si es comparteix externament.",
+  "approvals.author.notice":
+    "El model d’IA configurat rep les instruccions, el nom de la plantilla, les etiquetes de camp i les regles de revisió. Revisa els suggeriments abans d’aplicar-los.",
   "approvals.author.generate": "Suggereix canvis",
   "approvals.author.apply": "Aplica a l’esborrany",
   "approvals.author.simulation": "Simula",
   "approvals.author.review": "Revisa els canvis",
   "approvals.author.publish": "Confirma la publicació",
-  "approvals.author.version": "Versió actual {version, number}. Només les noves sol·licituds faran servir aquest canvi.",
+  "approvals.author.version":
+    "Versió actual {version, number}. Només les noves sol·licituds faran servir aquest canvi.",
   "approvals.author.unpublished": "Es crea la primera versió publicada. No s’enviarà cap sol·licitud.",
-  "approvals.author.testHelp": "Utilitza les dades i els delegats actuals de l’organització. No es crearan sol·licituds, tasques ni notificacions.",
+  "approvals.author.testHelp":
+    "Utilitza les dades i els delegats actuals de l’organització. No es crearan sol·licituds, tasques ni notificacions.",
   "approvals.author.run": "Executa la simulació",
   "approvals.author.me": "Fes-me sol·licitant",
   "approvals.author.as": "Sol·licitant d’exemple",
@@ -144,7 +165,8 @@ export default {
   "approvals.author.group": "Combina condicions",
   "approvals.author.undoPlan": "Desfés els canvis de l’assistent",
   "approvals.author.cc": "Envia una còpia als membres",
-  "approvals.author.ccHelp": "Aquests membres podran llegir les sol·licituds enviades. Comprova l’accés abans d’afegir-los.",
+  "approvals.author.ccHelp":
+    "Aquests membres podran llegir les sol·licituds enviades. Comprova l’accés abans d’afegir-los.",
   "approvals.page.previous": "Anterior",
   "approvals.page.next": "Següent",
   "approvals.page.number": "Pàgina {page, number}",
@@ -172,7 +194,8 @@ export default {
   "approvals.report.stageHint": "Etapes de plantilla ordenades pel temps mitjà de decisió.",
   "approvals.report.drill": "Tria un nom per veure les sol·licituds que pots obrir.",
   "approvals.report.empty": "Cap activitat coincideix amb aquests filtres.",
-  "approvals.report.note": "La taxa de retard usa sol·licituds pendents i el temps mitjà, completades. Cada sol·licitud retornada es compta una vegada.",
+  "approvals.report.note":
+    "La taxa de retard usa sol·licituds pendents i el temps mitjà, completades. Cada sol·licitud retornada es compta una vegada.",
   "approvals.report.export": "Exporta CSV",
   "approvals.report.save": "Desa l’informe",
   "approvals.report.saved": "Informes desats",
@@ -183,7 +206,8 @@ export default {
   "approvals.report.off": "Sense resums",
   "approvals.report.weekly": "Cada setmana",
   "approvals.report.monthly": "Mensualment",
-  "approvals.report.private": "Només tu pots veure l’informe. Els resums usen els permisos actuals. Deixa les dates en blanc per als darrers 30 dies.",
+  "approvals.report.private":
+    "Només tu pots veure l’informe. Els resums usen els permisos actuals. Deixa les dates en blanc per als darrers 30 dies.",
   "approvals.recordsHint": "Només es mostren les sol·licituds que pots obrir. L’anàlisi en pot incloure d’altres.",
   "approvals.denied": "No tens permís per veure l’informe.",
   "approvals.grouping": "Agrupa categories",
@@ -193,7 +217,8 @@ export default {
   "approvals.manage": "Gestió d’aprovacions",
   "approvals.adminRoles": "Gestiona els permisos",
   "approvals.categories": "Categories de negoci",
-  "approvals.noCategories": "Gestionar les categories de negoci requereix accés a les categories de tota l’organització.",
+  "approvals.noCategories":
+    "Gestionar les categories de negoci requereix accés a les categories de tota l’organització.",
   "approvals.analytics": "Analítica",
   "approvals.records": "Registres d’aprovació",
   "approvals.unclassified": "Sense classificar",
@@ -211,17 +236,21 @@ export default {
   "approvals.catalog.usage": "{count, plural, one {# plantilla} other {# plantilles}}",
   "approvals.catalog.inactive": "Desactivat",
   "approvals.catalog.saved": "Categories actualitzades",
-  "approvals.catalog.history": "Les sol·licituds existents conserven el nom original. Les antigues sense categoria continuen sense classificar.",
+  "approvals.catalog.history":
+    "Les sol·licituds existents conserven el nom original. Les antigues sense categoria continuen sense classificar.",
   "approvals.catalog.name": "Nom de categoria",
   "approvals.catalog.icon": "Icona",
   "approvals.catalog.merge": "Fusiona la categoria",
   "approvals.catalog.disable": "Desactiva",
   "approvals.catalog.enable": "Activa",
-  "approvals.catalog.inUse": "La fan servir {count, number} plantilles. Mou-les o fusiona la categoria abans de desactivar-la.",
-  "approvals.catalog.mergeHint": "Fusiona «{name}» i les seves {count, number} plantilles en una altra categoria. Les sol·licituds futures i els informes combinats usaran la destinació. No es pot desfer.",
+  "approvals.catalog.inUse":
+    "La fan servir {count, number} plantilles. Mou-les o fusiona la categoria abans de desactivar-la.",
+  "approvals.catalog.mergeHint":
+    "Fusiona «{name}» i les seves {count, number} plantilles en una altra categoria. Les sol·licituds futures i els informes combinats usaran la destinació. No es pot desfer.",
   "approvals.catalog.target": "Fusiona amb",
   "approvals.catalog.choose": "Tria una categoria",
-  "approvals.catalog.confirmDisable": "Vols amagar «{name}» per a les sol·licituds noves? Continuarà disponible als informes.",
+  "approvals.catalog.confirmDisable":
+    "Vols amagar «{name}» per a les sol·licituds noves? Continuarà disponible als informes.",
   "approvals.catalog.confirmEnable": "Vols tornar a habilitar «{name}» a les plantilles i a Drive?",
   "approvals.category.administration": "Administració",
   "approvals.category.project": "Projectes",
@@ -270,7 +299,8 @@ export default {
   "approvals.routing.up": "Mou amunt",
   "approvals.routing.down": "Mou avall",
   "approvals.routing.test": "Prova aquesta ruta",
-  "approvals.routing.sample": "Introdueix valors d’exemple per comprovar l’ordre. Els noms i les excepcions es determinen en iniciar la sol·licitud.",
+  "approvals.routing.sample":
+    "Introdueix valors d’exemple per comprovar l’ordre. Els noms i les excepcions es determinen en iniciar la sol·licitud.",
   "approvals.routing.empty": "Cap pas de revisió coincideix amb aquests valors.",
   "approvals.routing.sequence": "Responsable i després cap de departament",
   "approvals.routing.method": "Qui revisa la sol·licitud?",
@@ -308,7 +338,8 @@ export default {
   "approvals.cover.source": "Mostra el permís aprovat",
   "approvals.progress.notes": "Detalls de la ruta",
   "approvals.cover.title": "Delega aprovacions durant el permís",
-  "approvals.cover.hint": "Després de l’aprovació, el delegat gestionarà les sol·licituds rebudes en aquestes dates. El teu permís segueix el procés habitual.",
+  "approvals.cover.hint":
+    "Després de l’aprovació, el delegat gestionarà les sol·licituds rebudes en aquestes dates. El teu permís segueix el procés habitual.",
   "approvals.cover.limit": "Limita a les plantilles seleccionades",
   "approvals.cover.transfer": "Inclou les meves aprovacions pendents",
   "approvals.cover.choose": "Tria almenys una plantilla.",
@@ -326,7 +357,8 @@ export default {
   "approvals.designer.fieldSettings": "Configuració avançada dels camps",
   "approvals.materials.searchShort": "Cerca aprovacions",
   "approvals.materials.downloadFailed": "No s’han pogut baixar els adjunts. Comprova l’accés i torna-ho a provar.",
-  "approvals.materials.skipped": "Només s’inclouen fitxers disponibles i descarregables. Els enllaços de versió queden a part.",
+  "approvals.materials.skipped":
+    "Només s’inclouen fitxers disponibles i descarregables. Els enllaços de versió queden a part.",
   "approvals.materials.packing": "S’està preparant el ZIP…",
   "approvals.materials.download": "Baixa el ZIP ({count})",
   "approvals.materials.loadMore": "Carrega’n més",
@@ -349,7 +381,8 @@ export default {
   "approvals.materials.hiddenFile": "Fitxer restringit o no disponible",
   "approvals.materials.hiddenRequest": "Aprovació restringida o no disponible",
   "approvals.materials.access": "Els fitxers i les aprovacions enllaçades conserven els ajustos d’accés.",
-  "approvals.materials.driveAccess": "Es comprova l’accés als fitxers abans d’enviar. Les aprovacions enllaçades conserven els permisos.",
+  "approvals.materials.driveAccess":
+    "Es comprova l’accés als fitxers abans d’enviar. Les aprovacions enllaçades conserven els permisos.",
   "approvals.designer.chooseUser": "Selecciona almenys un aprovador.",
   "approvals.target.users": "Persones concretes",
   "approvals.detail.openReference": "Obre l’aprovació referenciada",
@@ -369,7 +402,8 @@ export default {
   "approvals.draft.branch": "Branca condicional",
   "approvals.draft.escalated": "Aprovació escalada",
   "approvals.new.openTemplates": "Ves a les plantilles",
-  "approvals.new.askAdmin": "No hi ha plantilles publicades. Demana a un administrador que en publiqui una abans d’iniciar una sol·licitud.",
+  "approvals.new.askAdmin":
+    "No hi ha plantilles publicades. Demana a un administrador que en publiqui una abans d’iniciar una sol·licitud.",
   "approvals.loading": "S’estan carregant les aprovacions…",
   "approvals.yes": "Sí",
   "approvals.no": "No",
@@ -551,17 +585,20 @@ export default {
   "approvals.secretary.checks": "Comprovació de polítiques",
   "approvals.secretary.useComment": "Fes servir com a comentari",
   "approvals.templates.heading": "Plantilles d’aprovació",
-  "approvals.templates.subtitle": "Tria una plantilla d’un sol pas o personalitza el formulari i les etapes d’aprovació.",
+  "approvals.templates.subtitle":
+    "Tria una plantilla d’un sol pas o personalitza el formulari i les etapes d’aprovació.",
   "approvals.templates.create": "Plantilla nova",
   "approvals.templates.yourTemplates": "Plantilles de l’organització i els departaments",
-  "approvals.templates.empty": "Encara no hi ha plantilles d’aprovació. Tria una plantilla inicial a continuació o crea’n una de zero.",
+  "approvals.templates.empty":
+    "Encara no hi ha plantilles d’aprovació. Tria una plantilla inicial a continuació o crea’n una de zero.",
   "approvals.templates.startersHeading": "Descobreix plantilles inicials",
   "approvals.templates.usePublish": "Utilitza i publica",
   "approvals.templates.customize": "Personalitza",
   "approvals.templates.savedNotice": "S’ha desat l’esborrany de la plantilla.",
   "approvals.templates.publishedNotice": "S’ha publicat la versió de la plantilla.",
   "approvals.templates.archivedNotice": "S’ha arxivat la plantilla.",
-  "approvals.templates.syncedNotice": "Registres de només lectura sincronitzats amb la taula intel·ligent d’informes: {count}.",
+  "approvals.templates.syncedNotice":
+    "Registres de només lectura sincronitzats amb la taula intel·ligent d’informes: {count}.",
   "approvals.designer.nav.basics": "Detalls",
   "approvals.designer.nav.fields": "Camps",
   "approvals.designer.nav.chain": "Cadena d’aprovació",
@@ -612,7 +649,8 @@ export default {
   "approvals.designer.condValue": "Valor llindar",
   "approvals.designer.specialCasesHeading": "Casos especials i política d’SLA",
   "approvals.designer.reportingHeading": "Taula intel·ligent d’informes de només lectura (opcional)",
-  "approvals.designer.reportingHelp": "Les aprovacions es desen en un espai dedicat amb accés estricte per registre. Pots sincronitzar una còpia de només lectura del resum amb una taula intel·ligent de Base d’un administrador per als taulers.",
+  "approvals.designer.reportingHelp":
+    "Les aprovacions es desen en un espai dedicat amb accés estricte per registre. Pots sincronitzar una còpia de només lectura del resum amb una taula intel·ligent de Base d’un administrador per als taulers.",
   "approvals.designer.reportingFileId": "ID del fitxer de la taula intel·ligent de Base",
   "approvals.designer.reportingTableId": "ID de la taula (opcional)",
   "approvals.designer.syncNow": "Sincronitza els informes ara",
@@ -644,7 +682,8 @@ export default {
   "approvals.delegation.title": "Delegacions d’aprovació",
   "approvals.delegation.awayTab": "Substitut per absència",
   "approvals.delegation.agentTab": "Agent personal (AX1)",
-  "approvals.delegation.awayHelp": "Envia les sol·licituds rebudes durant la teva absència a un company. Les seves decisions es registraran com a preses en nom teu.",
+  "approvals.delegation.awayHelp":
+    "Envia les sol·licituds rebudes durant la teva absència a un company. Les seves decisions es registraran com a preses en nom teu.",
   "approvals.delegation.delegatePerson": "Delegat",
   "approvals.delegation.delegatePlaceholder": "Cerca un company que actuï en nom teu…",
   "approvals.delegation.startDate": "Data d’inici",
@@ -654,7 +693,8 @@ export default {
   "approvals.delegation.clear": "Treu el delegat",
   "approvals.delegation.saved": "S’ha desat el substitut per absència.",
   "approvals.delegation.cleared": "S’ha suprimit el substitut per absència.",
-  "approvals.delegation.agentHelp": "Per defecte, els agents d’IA no poden aprovar ni rebutjar. Atorga aquí una delegació explícita per plantilla només si vols que el teu Workspace Agent personal decideixi sobre sol·licituds concretes de baix risc.",
+  "approvals.delegation.agentHelp":
+    "Per defecte, els agents d’IA no poden aprovar ni rebutjar. Atorga aquí una delegació explícita per plantilla només si vols que el teu Workspace Agent personal decideixi sobre sol·licituds concretes de baix risc.",
   "approvals.delegation.allowApprove": "Permet aprovar",
   "approvals.delegation.allowDecline": "Permet rebutjar",
   "approvals.delegation.maxAmount": "Import màxim",
@@ -667,5 +707,6 @@ export default {
   "approvals.aiDisclosure.badge": "Generat per IA",
   "approvals.app.approvals.name": "Aprovacions",
   "approvals.app.approvals.launcher": "Centre d’aprovacions",
-  "approvals.app.approvals.description": "Revisa i segueix les sol·licituds d’aprovació i configura plantilles, rutes condicionals i cadenes de delegació d’autoritat (DoA)."
+  "approvals.app.approvals.description":
+    "Revisa i segueix les sol·licituds d’aprovació i configura plantilles, rutes condicionals i cadenes de delegació d’autoritat (DoA).",
 };

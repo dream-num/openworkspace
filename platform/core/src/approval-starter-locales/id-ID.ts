@@ -1,37 +1,38 @@
 export default {
   "simple-memo": {
-    "name": "Permintaan umum",
-    "description": "Tulis usulan dan lampirkan dokumen pendukung.",
+    name: "Permintaan umum",
+    description: "Tulis usulan dan lampirkan dokumen pendukung.",
     "field.reason": "Usulan",
-    "node.manager": "Tinjauan atasan"
+    "node.manager": "Tinjauan atasan",
   },
   "simple-leave": {
-    "name": "Cuti",
-    "description": "Pilih tanggal dan atur pengganti selama Anda absen.",
+    name: "Cuti",
+    description: "Pilih tanggal dan atur pengganti selama Anda absen.",
     "field.startDate": "Tanggal mulai",
     "field.endDate": "Tanggal berakhir",
     "field.reason": "Catatan serah terima",
-    "node.manager": "Tinjauan atasan"
+    "node.manager": "Tinjauan atasan",
   },
   "simple-expenses": {
-    "name": "Penggantian biaya",
-    "description": "Ajukan jumlah total beserta tanda terima.",
+    name: "Penggantian biaya",
+    description: "Ajukan jumlah total beserta tanda terima.",
     "field.reason": "Detail",
     "field.amount": "Jumlah uang",
     "field.currency": "Mata uang",
-    "node.manager": "Tinjauan atasan"
+    "node.manager": "Tinjauan atasan",
   },
   "simple-purchase": {
-    "name": "Pembelian",
-    "description": "Jelaskan kebutuhan dan perkiraan biaya.",
+    name: "Pembelian",
+    description: "Jelaskan kebutuhan dan perkiraan biaya.",
     "field.reason": "Detail pembelian",
     "field.amount": "Jumlah uang",
     "field.currency": "Mata uang",
-    "node.manager": "Tinjauan atasan"
+    "node.manager": "Tinjauan atasan",
   },
   "expense-claim": {
-    "name": "Pengajuan penggantian biaya",
-    "description": "Rinci biaya bisnis yang akan diganti. Server menghitung totalnya. Pengajuan di atas 10.000 diteruskan ke kepala departemen setelah ditinjau atasan.",
+    name: "Pengajuan penggantian biaya",
+    description:
+      "Rinci biaya bisnis yang akan diganti. Server menghitung totalnya. Pengajuan di atas 10.000 diteruskan ke kepala departemen setelah ditinjau atasan.",
     "field.title": "Judul pengeluaran",
     "field.title.placeholder": "Penggantian biaya perjalanan ke klien kuartal IV",
     "field.currency": "Mata uang",
@@ -49,11 +50,12 @@ export default {
     "node.branch-high-value.legacy": "Eskalasi nilai besar ke bagian keuangan",
     "branch.over-10000": "Total di atas 10.000",
     "node.step-finance-head": "Persetujuan kepala departemen (di atas 10.000)",
-    "node.step-finance-head.legacy": "Persetujuan keuangan (di atas 10.000)"
+    "node.step-finance-head.legacy": "Persetujuan keuangan (di atas 10.000)",
   },
   "leave-request": {
-    "name": "Permohonan cuti",
-    "description": "Ajukan cuti tahunan, sakit, pribadi, atau orang tua. Cuti di atas 5 hari diteruskan ke kepala departemen.",
+    name: "Permohonan cuti",
+    description:
+      "Ajukan cuti tahunan, sakit, pribadi, atau orang tua. Cuti di atas 5 hari diteruskan ke kepala departemen.",
     "field.leaveType": "Jenis cuti",
     "field.leaveType.option.0": "Tahunan",
     "field.leaveType.option.1": "Sakit",
@@ -67,11 +69,12 @@ export default {
     "node.step-manager": "Persetujuan atasan langsung",
     "node.branch-long-leave": "Eskalasi cuti panjang",
     "branch.over-5-days": "Lebih dari 5 hari",
-    "node.step-dept-head": "Persetujuan kepala departemen"
+    "node.step-dept-head": "Persetujuan kepala departemen",
   },
   "business-trip": {
-    "name": "Perjalanan dinas",
-    "description": "Setujui lebih dahulu rencana dan perkiraan anggaran perjalanan. Di atas 5.000 perlu persetujuan kepala departemen.",
+    name: "Perjalanan dinas",
+    description:
+      "Setujui lebih dahulu rencana dan perkiraan anggaran perjalanan. Di atas 5.000 perlu persetujuan kepala departemen.",
     "field.destination": "Tujuan",
     "field.startDate": "Tanggal berangkat",
     "field.endDate": "Tanggal kembali",
@@ -81,11 +84,12 @@ export default {
     "node.step-manager": "Persetujuan atasan langsung",
     "node.branch-trip-cost": "Anggaran perjalanan tinggi",
     "branch.over-5000": "Perkiraan biaya di atas 5.000",
-    "node.step-dept-head": "Persetujuan kepala departemen"
+    "node.step-dept-head": "Persetujuan kepala departemen",
   },
   "purchase-request": {
-    "name": "Permintaan pembelian",
-    "description": "Beli barang atau perangkat lunak dengan harga per item dan eskalasi ke atasan sesuai batas persetujuan delegasi wewenang (DoA).",
+    name: "Permintaan pembelian",
+    description:
+      "Beli barang atau perangkat lunak dengan harga per item dan eskalasi ke atasan sesuai batas persetujuan delegasi wewenang (DoA).",
     "field.vendor": "Nama pemasok",
     "field.category": "Kategori pembelian",
     "field.category.option.0": "Perangkat lunak",
@@ -100,11 +104,11 @@ export default {
     "field.items.column.subtotal": "Subtotal",
     "field.totalAmount": "Total pembelian",
     "field.justification": "Alasan bisnis",
-    "node.step-doa-chain": "Alur persetujuan DoA (hingga wewenang cukup)"
+    "node.step-doa-chain": "Alur persetujuan DoA (hingga wewenang cukup)",
   },
   "contract-review": {
-    "name": "Peninjauan kontrak",
-    "description": "Sebelum ditandatangani, kontrak diteruskan ke atasan langsung lalu kepala departemen.",
+    name: "Peninjauan kontrak",
+    description: "Sebelum ditandatangani, kontrak diteruskan ke atasan langsung lalu kepala departemen.",
     "field.counterparty": "Pihak lawan kontrak",
     "field.contractType": "Jenis kontrak",
     "field.contractType.option.0": "MSA",
@@ -117,11 +121,12 @@ export default {
     "field.effectiveDate": "Tanggal berlaku",
     "field.summary": "Ketentuan utama dan ringkasan risiko",
     "node.step-manager": "Tinjauan atasan langsung",
-    "node.step-dept-head": "Tinjauan kepala departemen"
+    "node.step-dept-head": "Tinjauan kepala departemen",
   },
   "engagement-signoff-discount": {
-    "name": "Persetujuan proyek dan diskon",
-    "description": "Setujui lingkup kerja baru, komitmen biaya tetap, dan diskon tarif nonstandar sebelum dikirim ke klien.",
+    name: "Persetujuan proyek dan diskon",
+    description:
+      "Setujui lingkup kerja baru, komitmen biaya tetap, dan diskon tarif nonstandar sebelum dikirim ke klien.",
     "field.clientName": "Nama klien",
     "field.engagementTitle": "Judul proyek",
     "field.feeStructure": "Struktur biaya",
@@ -139,11 +144,12 @@ export default {
     "node.step-practice-lead": "Tinjauan kepala bidang",
     "node.branch-partner-signoff": "Ke mitra jika diskon > 15% atau nilai > 50.000",
     "branch.partner-required": "Diskon > 15% atau nilai > 50.000",
-    "node.step-partner": "Persetujuan mitra proyek"
+    "node.step-partner": "Persetujuan mitra proyek",
   },
   "campaign-budget-release": {
-    "name": "Persetujuan anggaran kampanye dan publikasi eksternal",
-    "description": "Setujui anggaran kampanye berbayar, materi kreatif, dan rilis pers atau media sosial sebelum peluncuran eksternal.",
+    name: "Persetujuan anggaran kampanye dan publikasi eksternal",
+    description:
+      "Setujui anggaran kampanye berbayar, materi kreatif, dan rilis pers atau media sosial sebelum peluncuran eksternal.",
     "field.campaignName": "Judul kampanye atau rilis",
     "field.channel": "Saluran utama",
     "field.channel.option.0": "Penelusuran berbayar / media sosial",
@@ -161,11 +167,12 @@ export default {
     "node.step-campaign-lead": "Tinjauan penanggung jawab kampanye",
     "node.branch-brand-director": "Persetujuan direktur merek untuk biaya > 10.000 atau publikasi siaran pers/logo",
     "branch.director-signoff": "Anggaran > 10.000 atau rilis humas eksternal",
-    "node.step-brand-director": "Persetujuan direktur merek"
+    "node.step-brand-director": "Persetujuan direktur merek",
   },
   "carrier-emergency-freight": {
-    "name": "Persetujuan pendaftaran pengangkut dan pengiriman darurat",
-    "description": "Setujui pengangkut baru atau biaya kirim ekspres dengan pesawat atau truk khusus di atas anggaran standar rute.",
+    name: "Persetujuan pendaftaran pengangkut dan pengiriman darurat",
+    description:
+      "Setujui pengangkut baru atau biaya kirim ekspres dengan pesawat atau truk khusus di atas anggaran standar rute.",
     "field.requestType": "Jenis permintaan",
     "field.requestType.option.0": "Pendaftaran pengangkut",
     "field.requestType.option.1": "Pengiriman udara darurat",
@@ -180,11 +187,12 @@ export default {
     "node.step-wh-supervisor": "Tinjauan pengawas gudang / pengiriman",
     "node.branch-sc-director": "Persetujuan direktur rantai pasok di atas 5.000 atau untuk pengangkut baru",
     "branch.director-required": "Biaya > 5.000 atau pengangkut baru",
-    "node.step-sc-director": "Persetujuan direktur rantai pasok"
+    "node.step-sc-director": "Persetujuan direktur rantai pasok",
   },
   "variation-order-payment-cert": {
-    "name": "Perintah perubahan dan sertifikat pembayaran progres",
-    "description": "Setelah verifikasi ahli kuantitas, setujui perubahan pekerjaan dan sertifikat pembayaran sementara subkontraktor.",
+    name: "Perintah perubahan dan sertifikat pembayaran progres",
+    description:
+      "Setelah verifikasi ahli kuantitas, setujui perubahan pekerjaan dan sertifikat pembayaran sementara subkontraktor.",
     "field.projectCode": "Kode proyek / WBS",
     "field.certificateType": "Jenis sertifikat",
     "field.certificateType.option.0": "Perintah perubahan (VO)",
@@ -198,11 +206,12 @@ export default {
     "node.step-qs-review": "Verifikasi kepala ahli kuantitas / manajer lapangan",
     "node.branch-project-director": "Persetujuan direktur proyek di atas 25.000 atau jika ada penundaan",
     "branch.director-approval": "Jumlah > 25.000 atau penundaan > 0 hari",
-    "node.step-project-director": "Persetujuan direktur proyek"
+    "node.step-project-director": "Persetujuan direktur proyek",
   },
   "medical-supply-requisition": {
-    "name": "Permintaan perlengkapan medis",
-    "description": "Ajukan pengisian persediaan klinis, vaksin, atau reagen diagnostik dengan alur sesuai rantai dingin dan urgensi.",
+    name: "Permintaan perlengkapan medis",
+    description:
+      "Ajukan pengisian persediaan klinis, vaksin, atau reagen diagnostik dengan alur sesuai rantai dingin dan urgensi.",
     "field.clinicUnit": "Unit klinik",
     "field.clinicUnit.option.0": "Layanan primer",
     "field.clinicUnit.option.1": "Keperawatan dan tindakan",
@@ -221,11 +230,12 @@ export default {
     "node.step-ops-manager": "Tinjauan operasional klinik / farmasi",
     "node.branch-medical-director": "Persetujuan direktur medis di atas 3.000 atau dalam keadaan darurat",
     "branch.director-signoff": "Total > 3.000 atau darurat",
-    "node.step-medical-director": "Persetujuan direktur medis"
+    "node.step-medical-director": "Persetujuan direktur medis",
   },
   "clinical-incident-review": {
-    "name": "Tinjauan insiden klinis",
-    "description": "Catat insiden keselamatan klinis atau kejadian nyaris cedera tanpa identitas, lalu teruskan ke direktur medis dan tim mutu untuk ditinjau.",
+    name: "Tinjauan insiden klinis",
+    description:
+      "Catat insiden keselamatan klinis atau kejadian nyaris cedera tanpa identitas, lalu teruskan ke direktur medis dan tim mutu untuk ditinjau.",
     "field.incidentDate": "Tanggal insiden",
     "field.severity": "Tingkat keparahan",
     "field.severity.option.0": "Nyaris cedera",
@@ -233,16 +243,18 @@ export default {
     "field.severity.option.2": "Sedang",
     "field.severity.option.3": "Kritis / sentinel",
     "field.departmentUnit": "Area klinis",
-    "field.patientPrivacyCheck": "Sudah dipastikan formulir bebas dari informasi kesehatan terlindungi (PHI) yang dapat mengidentifikasi orang?",
+    "field.patientPrivacyCheck":
+      "Sudah dipastikan formulir bebas dari informasi kesehatan terlindungi (PHI) yang dapat mengidentifikasi orang?",
     "field.patientPrivacyCheck.option.0": "Ya, identitas dihapus",
     "field.summary": "Ringkasan tanpa identitas dan penanganan segera",
     "field.preventiveAction": "Usulan perbaikan pencegahan",
     "node.step-nurse-ops": "Tinjauan pengawas unit",
-    "node.step-med-director": "Penutupan oleh direktur medis dan tim mutu"
+    "node.step-med-director": "Penutupan oleh direktur medis dan tim mutu",
   },
   "course-launch-approval": {
-    "name": "Persetujuan peluncuran kursus",
-    "description": "Tinjau dan setujui silabus, susunan pengajar, dan target peserta kursus baru sebelum membuka pendaftaran.",
+    name: "Persetujuan peluncuran kursus",
+    description:
+      "Tinjau dan setujui silabus, susunan pengajar, dan target peserta kursus baru sebelum membuka pendaftaran.",
     "field.courseTitle": "Judul kursus",
     "field.modality": "Metode pembelajaran",
     "field.modality.option.0": "Tatap muka",
@@ -254,11 +266,11 @@ export default {
     "field.instructorLead": "Pengajar utama",
     "field.syllabusSummary": "Hasil belajar, durasi, dan ringkasan penilaian",
     "node.step-faculty-lead": "Tinjauan kepala kurikulum",
-    "node.step-academic-dean": "Persetujuan dekan akademik"
+    "node.step-academic-dean": "Persetujuan dekan akademik",
   },
   "scholarship-refund-approval": {
-    "name": "Persetujuan beasiswa dan pengembalian dana",
-    "description": "Setujui beasiswa prestasi atau kebutuhan dan pengembalian uang kuliah sesuai jadwal institusi.",
+    name: "Persetujuan beasiswa dan pengembalian dana",
+    description: "Setujui beasiswa prestasi atau kebutuhan dan pengembalian uang kuliah sesuai jadwal institusi.",
     "field.requestKind": "Jenis permintaan",
     "field.requestKind.option.0": "Beasiswa prestasi",
     "field.requestKind.option.1": "Bantuan berdasarkan kebutuhan",
@@ -274,6 +286,6 @@ export default {
     "node.step-coordinator": "Tinjauan koordinator program / penerimaan",
     "node.branch-admissions-dean": "Eskalasi di atas 1.000 atau jika ada pengecualian",
     "branch.escalate-high": "Jumlah > 1.000 atau pengecualian",
-    "node.step-dean-admissions": "Persetujuan kepala penerimaan / dekan"
-  }
+    "node.step-dean-admissions": "Persetujuan kepala penerimaan / dekan",
+  },
 };

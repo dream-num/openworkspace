@@ -1,9 +1,16 @@
 import { createHmac, randomBytes, randomUUID } from "node:crypto";
-import { AUDIENCE_DEFAULTS, type Audience, type AudiencePlaceType, type AudiencePrincipal, type AudienceReason, type AudienceVerdict } from "@open-workspace/core/audience";
+import { AUDIENCE_DEFAULTS } from "@open-workspace/core/audience";
+import type {
+  Audience,
+  AudiencePlaceType,
+  AudiencePrincipal,
+  AudienceReason,
+  AudienceVerdict,
+} from "@open-workspace/core/audience";
 import type { ExecutionContext } from "@open-workspace/core/context";
+import { departmentEvents } from "@open-workspace/core/departments";
 import { isWorkspaceError } from "@open-workspace/core/errors";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { departmentEvents } from "@open-workspace/core/departments";
 import type { WorkspaceRole } from "@open-workspace/core/organization";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AudienceReader, Audiences, AudienceSource } from "@open-workspace/server-core/audiences";
@@ -74,11 +81,22 @@ export const AUDIENCE_REUSE_SECONDS = 5;
 
 /** The events after which nothing kept for an organization is used again: who may read what may have changed. */
 export const audienceChanges = [
-  "authorization.access.changed", "authorization.protection.changed",
-  "files.file.changed", "files.file.deleted", "files.file.transferred",
-  "drive.drive.changed", "drive.drive.member.removed",
-  "chat.message.removed", "chat.member.added", "chat.member.changed", "chat.member.removed", "chat.conversation.changed", "chat.conversation.deleted",
-  "organization.member.changed", departmentEvents.adminScopeChanged.type, departmentEvents.moved.type,
+  "authorization.access.changed",
+  "authorization.protection.changed",
+  "files.file.changed",
+  "files.file.deleted",
+  "files.file.transferred",
+  "drive.drive.changed",
+  "drive.drive.member.removed",
+  "chat.message.removed",
+  "chat.member.added",
+  "chat.member.changed",
+  "chat.member.removed",
+  "chat.conversation.changed",
+  "chat.conversation.deleted",
+  "organization.member.changed",
+  departmentEvents.adminScopeChanged.type,
+  departmentEvents.moved.type,
   "knowledge.indexing.changed",
 ] as const;
 
@@ -91,22 +109,31 @@ interface Read {
   strangers: boolean;
 }
 
-interface Kept { readable: boolean; reason?: AudienceReason; at: number }
+interface Kept {
+  readable: boolean;
+  reason?: AudienceReason;
+  at: number;
+}
 
 /** The most verdicts kept for reuse for one organization in one process; the oldest go first. */
 const KEPT = 20_000;
 
-const keyOf = (resource: ResourceRef) => JSON.stringify([resource.workspace, resource.type, resource.id, resource.source?.connection, resource.source?.id]);
+const keyOf = (resource: ResourceRef) =>
+  JSON.stringify([resource.workspace, resource.type, resource.id, resource.source?.connection, resource.source?.id]);
 
 export function createAudiences(options: AudiencesOptions): Audiences & { close(): void } {
   const now = options.now ?? Date.now;
   const limits = async (workspace: string): Promise<AudienceLimits> => {
     const set = options.limits ? await options.limits(workspace) : { ...AUDIENCE_DEFAULTS };
-    return { ...set, seconds: Math.max(0, Math.min(AUDIENCE_REUSE_SECONDS, set.seconds)), principals: Math.min(AUDIENCE_DEFAULTS.principals, set.principals) };
+    return {
+      ...set,
+      seconds: Math.max(0, Math.min(AUDIENCE_REUSE_SECONDS, set.seconds)),
+      principals: Math.min(AUDIENCE_DEFAULTS.principals, set.principals),
+    };
   };
   const ownKey = randomBytes(32);
   let known: Buffer | undefined;
-  const key = () => known ??= options.key ? options.key() : ownKey;
+  const key = () => (known ??= options.key ? options.key() : ownKey);
   const sources = new Map<AudiencePlaceType, AudienceSource>();
   const readers = new Map<string, AudienceReader>();
   const read = new WeakMap<Audience, Read>();
@@ -123,7 +150,9 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
     kept.delete(workspace);
     heard.set(workspace, (heard.get(workspace) ?? 0) + 1);
   };
-  const stop = options.listen?.((event) => { if (changes.has(event.type)) forget(event.workspace); });
+  const stop = options.listen?.((event) => {
+    if (changes.has(event.type)) forget(event.workspace);
+  });
   // Where the bus was down, any change on another machine may have gone unheard: nothing kept is trusted, and every
   // check running then keeps nothing.
   const stopMissed = options.missed?.(() => {
@@ -133,7 +162,12 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
 
   /** The context one person present is checked as. It leaves this file only as an argument of a check. */
   const contextOf = (workspace: string, principal: AudiencePrincipal): ExecutionContext => ({
-    workspace, role: principal.role, actor: { id: principal.id, name: principal.id, kind: "person" }, scopes: ["read"], channel: "automation", requestId: randomUUID(),
+    workspace,
+    role: principal.role,
+    actor: { id: principal.id, name: principal.id, kind: "person" },
+    scopes: ["read"],
+    channel: "automation",
+    requestId: randomUUID(),
   });
 
   /** Who is present now, with the service's own copy beside the audience handed out. */
@@ -143,19 +177,41 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
     if (!source || place.source) return undefined;
     const found = await source.present(place.workspace, place.id);
     if (!found) return undefined;
-    if (found.workspace !== place.workspace || found.place.type !== place.type || found.place.id !== place.id) throw new Error(`The audience of ${place.type} was answered for another place.`);
+    if (found.workspace !== place.workspace || found.place.type !== place.type || found.place.id !== place.id)
+      throw new Error(`The audience of ${place.type} was answered for another place.`);
     const listed = new Map(found.principals.map((principal) => [principal.id, principal.role]));
     const current = options.roles ? await options.roles(place.workspace, [...listed.keys()]) : undefined;
     let strangers = false;
-    const principals = [...listed].map(([id, listedRole]): AudiencePrincipal => {
-      const role = current ? current.get(id) : listedRole;
-      if (!role) strangers = true;
-      return { id, role: role ?? "guest" };
-    }).sort((left, right) => left.id < right.id ? -1 : left.id > right.id ? 1 : 0);
-    const revision = createHmac("sha256", key()).update("workspace.audience v1\n" + JSON.stringify([place.workspace, place.type, place.id, found.revision, principals.map(({ id, role }) => [id, role]), strangers])).digest("base64url");
-    const known: Read = { place: { workspace: place.workspace, type: place.type, id: place.id }, revision, principals: Object.freeze(principals.map((principal) => Object.freeze({ ...principal }))), strangers };
+    const principals = [...listed]
+      .map(([id, listedRole]): AudiencePrincipal => {
+        const role = current ? current.get(id) : listedRole;
+        if (!role) strangers = true;
+        return { id, role: role ?? "guest" };
+      })
+      .sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
+    const revision = createHmac("sha256", key())
+      .update(
+        "workspace.audience v1\n" +
+          JSON.stringify([
+            place.workspace,
+            place.type,
+            place.id,
+            found.revision,
+            principals.map(({ id, role }) => [id, role]),
+            strangers,
+          ]),
+      )
+      .digest("base64url");
+    const known: Read = {
+      place: { workspace: place.workspace, type: place.type, id: place.id },
+      revision,
+      principals: Object.freeze(principals.map((principal) => Object.freeze({ ...principal }))),
+      strangers,
+    };
     const audience: Audience = Object.freeze({
-      workspace: place.workspace, place: Object.freeze({ type: found.place.type, id: place.id }), revision,
+      workspace: place.workspace,
+      place: Object.freeze({ type: found.place.type, id: place.id }),
+      revision,
       principals: Object.freeze(principals.map((principal) => Object.freeze({ ...principal }))) as AudiencePrincipal[],
     });
     read.set(audience, known);
@@ -164,7 +220,7 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
 
   function remember(workspace: string, key: string, verdict: Kept) {
     let mine = kept.get(workspace);
-    if (!mine) kept.set(workspace, mine = new Map());
+    if (!mine) kept.set(workspace, (mine = new Map()));
     mine.delete(key);
     mine.set(key, verdict);
     if (mine.size <= KEPT) return;
@@ -175,7 +231,13 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
   }
 
   /** For each of these resources of one type, why not everyone may read it, or nothing when everyone may. */
-  async function decide(workspace: string, principals: readonly AudiencePrincipal[], type: string, resources: ResourceRef[], mode: "candidate" | undefined): Promise<Map<string, AudienceReason | undefined>> {
+  async function decide(
+    workspace: string,
+    principals: readonly AudiencePrincipal[],
+    type: string,
+    resources: ResourceRef[],
+    mode: "candidate" | undefined,
+  ): Promise<Map<string, AudienceReason | undefined>> {
     const answers = new Map<string, AudienceReason | undefined>();
     const reader = readers.get(type);
     const placed = options.authorization.resolves(type);
@@ -204,7 +266,9 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
       } catch (error) {
         if (!isWorkspaceError(error)) throw error;
       }
-      const shielded = placements ? await options.authorization.protectedAmong?.(workspace, type, placements) ?? new Set<string>() : new Set<string>();
+      const shielded = placements
+        ? ((await options.authorization.protectedAmong?.(workspace, type, placements)) ?? new Set<string>())
+        : new Set<string>();
       for (const resource of open) {
         if (!placements) answers.set(keyOf(resource), "unreadable");
         else if (resource.source || !placements.has(resource.id)) answers.set(keyOf(resource), "gone");
@@ -219,20 +283,29 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
       if (reader) {
         // The module that owns the kind decides, by its own rules, for this person.
         let answered: readonly boolean[];
-        try { answered = await reader.reads(context, open, mode); } catch (error) {
+        try {
+          answered = await reader.reads(context, open, mode);
+        } catch (error) {
           // A refusal is an answer; anything else is a fault the caller is told of, and nothing is used meanwhile.
           if (!isWorkspaceError(error)) throw error;
           answered = open.map(() => false);
         }
-        if (answered.length !== open.length) throw new Error(`The reader of ${type} answered for ${answered.length} of ${open.length} resources.`);
+        if (answered.length !== open.length)
+          throw new Error(`The reader of ${type} answered for ${answered.length} of ${open.length} resources.`);
         allowed = new Set(open.filter((_resource, at) => answered[at] === true).map(keyOf));
       } else if (position === 0 && first) {
         allowed = first;
       } else {
-        const found = await options.authorization.readableAmong(context, type, open.map((resource) => resource.id)).catch((error: unknown) => {
-          if (!isWorkspaceError(error)) throw error;
-          return undefined;
-        });
+        const found = await options.authorization
+          .readableAmong(
+            context,
+            type,
+            open.map((resource) => resource.id),
+          )
+          .catch((error: unknown) => {
+            if (!isWorkspaceError(error)) throw error;
+            return undefined;
+          });
         allowed = new Set(found ? open.filter((resource) => found.readable.has(resource.id)).map(keyOf) : []);
       }
       // Whoever cannot read ends the question for that source: the others are not asked, and nobody is named.
@@ -263,9 +336,14 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
     async readable(audience, resources, mode) {
       const held = read.get(audience);
       // Captured before anything is read, so that a change heard while this check runs keeps its answers from being kept.
-      const before = held ? heard.get(held.place.workspace) ?? 0 : 0, since = epoch;
-      if (!held) throw new Error("An audience is read with `of` before sources are checked for it: one made elsewhere, copied or kept from a list is not checked.");
-      const refuse = (reason: AudienceReason) => resources.map((resource): AudienceVerdict => ({ resource, readable: false, reason }));
+      const before = held ? (heard.get(held.place.workspace) ?? 0) : 0,
+        since = epoch;
+      if (!held)
+        throw new Error(
+          "An audience is read with `of` before sources are checked for it: one made elsewhere, copied or kept from a list is not checked.",
+        );
+      const refuse = (reason: AudienceReason) =>
+        resources.map((resource): AudienceVerdict => ({ resource, readable: false, reason }));
       // Who is present is read again for every check: the people the caller's answer was made for must be those present now.
       const current = await present(held.place);
       if (!current || current.known.revision !== held.revision) return refuse("unreadable");
@@ -285,21 +363,31 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
         const key = keyOf(resource);
         if (verdicts.has(key) || asked.has(key)) continue;
         // Past the bound nothing is answered, kept or not: the caller cuts its candidates before it asks.
-        if (counted++ >= limit.candidates) { verdicts.set(key, { readable: false, reason: "unreadable", at }); continue; }
-        if (resource.workspace !== workspace) { verdicts.set(key, { readable: false, reason: "unreadable", at }); continue; }
+        if (counted++ >= limit.candidates) {
+          verdicts.set(key, { readable: false, reason: "unreadable", at });
+          continue;
+        }
+        if (resource.workspace !== workspace) {
+          verdicts.set(key, { readable: false, reason: "unreadable", at });
+          continue;
+        }
         const earlier = mine?.get(prefix + key);
-        if (earlier && earlier.at <= at && at - earlier.at <= limit.seconds * 1000) { verdicts.set(key, earlier); continue; }
+        if (earlier && earlier.at <= at && at - earlier.at <= limit.seconds * 1000) {
+          verdicts.set(key, earlier);
+          continue;
+        }
         asked.set(key, resource);
       }
       const types = new Map<string, ResourceRef[]>();
-      for (const resource of asked.values()) types.set(resource.type, [...types.get(resource.type) ?? [], resource]);
+      for (const resource of asked.values()) types.set(resource.type, [...(types.get(resource.type) ?? []), resource]);
       for (const [type, group] of types) {
         const answers = await decide(workspace, known.principals, type, group, mode);
         for (const resource of group) {
           const reason = answers.get(keyOf(resource));
           const verdict: Kept = reason ? { readable: false, reason, at } : { readable: true, at };
           verdicts.set(keyOf(resource), verdict);
-          if (limit.seconds > 0 && (heard.get(workspace) ?? 0) === before && epoch === since) remember(workspace, prefix + keyOf(resource), verdict);
+          if (limit.seconds > 0 && (heard.get(workspace) ?? 0) === before && epoch === since)
+            remember(workspace, prefix + keyOf(resource), verdict);
         }
       }
       return resources.map((resource): AudienceVerdict => {
@@ -307,6 +395,9 @@ export function createAudiences(options: AudiencesOptions): Audiences & { close(
         return { resource, readable: verdict.readable, ...(verdict.reason ? { reason: verdict.reason } : {}) };
       });
     },
-    close() { stop?.(); stopMissed?.(); },
+    close() {
+      stop?.();
+      stopMissed?.();
+    },
   };
 }

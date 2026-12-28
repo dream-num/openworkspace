@@ -2,7 +2,7 @@
 export const starterExtension = (position: number) => String(8001 + position);
 
 export const phoneCodecs = ["auto", "pcmu", "pcma", "g722", "opus"] as const;
-export type PhoneCodec = typeof phoneCodecs[number];
+export type PhoneCodec = (typeof phoneCodecs)[number];
 
 /** National shortcuts require an explicit dialing region. Never reinterpret short extensions. */
 export function publicNumber(input: string, region: string) {

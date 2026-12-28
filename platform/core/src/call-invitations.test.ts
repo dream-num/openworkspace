@@ -10,7 +10,11 @@ test("ringing and answering operate on the caller's own invitations", () => {
   assert.ok(ajv.validate(ringing.input, {}));
   assert.equal(ajv.validate(ringing.input, { user: "someone-else" }), false);
   assert.ok(ajv.validate(answer.input, { call: "c", accept: false }));
-  for (const invalid of [{ call: "c" }, { call: "c", accept: "true" }, { call: "c", accept: true, user: "someone-else" }]) {
+  for (const invalid of [
+    { call: "c" },
+    { call: "c", accept: "true" },
+    { call: "c", accept: true, user: "someone-else" },
+  ]) {
     assert.equal(ajv.validate(answer.input, invalid), false);
   }
 });

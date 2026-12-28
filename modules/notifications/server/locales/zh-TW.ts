@@ -1,6 +1,7 @@
 export default {
   "notifications.digest.account": "{count, plural, other {已彙整 # 個僅供參考或已收合的項目}}。",
-  "notifications.notice.delivery.upgrade": "升級後無法核對原始收件人清單，已停止傳送。再次傳送前請先確認哪些人已收到公告。",
+  "notifications.notice.delivery.upgrade":
+    "升級後無法核對原始收件人清單，已停止傳送。再次傳送前請先確認哪些人已收到公告。",
   "notifications.notice.delivery.audience": "收件範圍已變更，請重新檢查公告。",
   "notifications.notice.delivery.author": "寄件者已無權傳送公告。",
   "notifications.notice.delivery.cancelled": "已取消公告傳送。",
@@ -11,8 +12,10 @@ export default {
   "notifications.call.missed": "來自 {actor} 的未接來電",
   "notifications.call.missedAt": "{time}",
   "notifications.call.ringing": "{actor} 正在打電話給你",
-  "notifications.chat.title": "{reason, select, direct {{actor} 傳送了訊息給你} mention {{actor} 在即時通訊中提及你} thread {{actor} 在你追蹤的討論串中回覆了訊息} other {{actor} 發布了訊息}}",
-  "notifications.chat.unnamed": "{reason, select, direct {新的私人訊息} mention {有人在即時通訊中提及你} thread {你追蹤的討論串有新回覆} other {新的即時訊息}}",
+  "notifications.chat.title":
+    "{reason, select, direct {{actor} 傳送了訊息給你} mention {{actor} 在即時通訊中提及你} thread {{actor} 在你追蹤的討論串中回覆了訊息} other {{actor} 發布了訊息}}",
+  "notifications.chat.unnamed":
+    "{reason, select, direct {新的私人訊息} mention {有人在即時通訊中提及你} thread {你追蹤的討論串有新回覆} other {新的即時訊息}}",
   "notifications.commentAdded": "{actor} 在你追蹤的檔案中新增了留言",
   "notifications.commentReply": "{actor} 回覆了你的留言",
   "notifications.delegateNeedsAccess": "請選擇有權處理此項目的同事。",
@@ -24,7 +27,8 @@ export default {
   "notifications.mail.footer": "這封郵件是依照工作區通知設定寄送的。你可以在工作區的「通知」中變更要接收的通知。",
   "notifications.mail.open": "開啟：{link}",
   "notifications.mention.hidden": "你目前還無法開啟提及你的內容。請 {actor} 與你共用。",
-  "notifications.mention.title": "{where, select, comment {{actor} 在留言中提及你} message {{actor} 在訊息中提及你} todo {{actor} 在待辦事項中提及你} other {{actor} 提及你}}",
+  "notifications.mention.title":
+    "{where, select, comment {{actor} 在留言中提及你} message {{actor} 在訊息中提及你} todo {{actor} 在待辦事項中提及你} other {{actor} 提及你}}",
   "notifications.notice.body": "{text}",
   "notifications.notice.title": "{organization}：{title}",
   "notifications.outbound.problem.address": "沒有寄件者地址，請驗證組織網域或設定寄件者地址。",
@@ -35,10 +39,13 @@ export default {
   "notifications.outbound.problem.tls": "沒有 TLS 時只能使用本機中繼。請選擇 STARTTLS 或 TLS。",
   "notifications.outbound.problem.unavailable": "尚無應用程式為工作區提供組織自己的郵件伺服器。請選擇 SMTP 轉送服務。",
   "notifications.outbound.test.subject": "來自 {organization} 的測試郵件",
-  "notifications.outbound.test.text": "這封郵件用來測試 {organization} 工作區的郵件傳送方式。寄件地址為 {from}，{route, select, server {透過機構自有的郵件伺服器寄出} other {透過 SMTP 轉送站 {host} 寄出}}。\n\n如果你收到這封郵件，工作區的邀請、通知郵件和公告也會以相同方式送達。你不需要採取其他操作。",
+  "notifications.outbound.test.text":
+    "這封郵件用來測試 {organization} 工作區的郵件傳送方式。寄件地址為 {from}，{route, select, server {透過機構自有的郵件伺服器寄出} other {透過 SMTP 轉送站 {host} 寄出}}。\n\n如果你收到這封郵件，工作區的邀請、通知郵件和公告也會以相同方式送達。你不需要採取其他操作。",
   "notifications.request.about": "{text}",
-  "notifications.request.asked": "{kind, select, confirmation {{who} 請你確認操作} access {{named, select, yes {{who} 要求存取「{name}」} other {{who} 要求存取檔案}}} grant {{who} 請你授予權限} exception {{who} 要求破例處理} other {{who} 請你做出決定}}",
-  "notifications.request.ended": "{state, select, approved {{kind, select, access {{named, select, yes {你現在可以存取「{name}」} other {你的存取要求已獲核准}}} other {你的要求已獲核准}}} declined {你的要求遭到拒絕} lapsed {無人在期限內做出決定，你的要求已失效} cancelled {你的要求已撤回} other {你的要求已結束}}",
+  "notifications.request.asked":
+    "{kind, select, confirmation {{who} 請你確認操作} access {{named, select, yes {{who} 要求存取「{name}」} other {{who} 要求存取檔案}}} grant {{who} 請你授予權限} exception {{who} 要求破例處理} other {{who} 請你做出決定}}",
+  "notifications.request.ended":
+    "{state, select, approved {{kind, select, access {{named, select, yes {你現在可以存取「{name}」} other {你的存取要求已獲核准}}} other {你的要求已獲核准}}} declined {你的要求遭到拒絕} lapsed {無人在期限內做出決定，你的要求已失效} cancelled {你的要求已撤回} other {你的要求已結束}}",
   "notifications.request.reason": "原因：{text}",
   "notifications.someone": "某人",
   "notifications.test.body": "傳送時間為 {time}。看到這則通知表示裝置已設定完成。",

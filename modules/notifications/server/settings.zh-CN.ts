@@ -24,23 +24,28 @@ export default {
   },
   "notifications.attention.cardsEnabled": {
     label: "注意力卡片",
-    description: "与某人相关的事项是否也可在页面右下角以卡片显示。关闭后，组织内任何人都不会看到卡片；所有事项仍在铃铛的列表和计数中，并发送到手机。每个人还可在自己的设置中让某类通知不以卡片显示。",
+    description:
+      "与某人相关的事项是否也可在页面右下角以卡片显示。关闭后，组织内任何人都不会看到卡片；所有事项仍在铃铛的列表和计数中，并发送到手机。每个人还可在自己的设置中让某类通知不以卡片显示。",
   },
   "notifications.attention.cardCollapseSeconds": {
     label: "注意力卡片自动收起时长（秒）",
-    description: "未操作的 P1 或 P2 右下角卡片自动收起到铃铛（不标记已读）前的默认秒数。P0 卡片永不自动收起。默认 30 秒参考 Material/WCAG 非阻塞提示建议。",
+    description:
+      "未操作的 P1 或 P2 右下角卡片自动收起到铃铛（不标记已读）前的默认秒数。P0 卡片永不自动收起。默认 30 秒参考 Material/WCAG 非阻塞提示建议。",
   },
   "notifications.attention.kindOverrides": {
     label: "注意力按类型优先级与升级覆盖",
-    description: "可选的组织级覆盖规则，格式为 `<类型>:<级别>[:<升级分钟>]`（例如 `approvals.request.pending:P1:15`），用于按注意力类型调整默认优先级与 P0 升级节奏。",
+    description:
+      "可选的组织级覆盖规则，格式为 `<类型>:<级别>[:<升级分钟>]`（例如 `approvals.request.pending:P1:15`），用于按注意力类型调整默认优先级与 P0 升级节奏。",
   },
   "notifications.attention.p0DailyCap": {
     label: "P0 每日打扰上限",
-    description: "每人每天立即弹窗的 P0 事项上限；超出后仍留在铃铛中但抑制弹窗，并向管理员发送调优告警。默认 5 参考 PagerDuty 告警疲劳行业建议。",
+    description:
+      "每人每天立即弹窗的 P0 事项上限；超出后仍留在铃铛中但抑制弹窗，并向管理员发送调优告警。默认 5 参考 PagerDuty 告警疲劳行业建议。",
   },
   "notifications.attention.p0EscalationMinutes": {
     label: "P0 升级间隔（分钟）",
-    description: "工作时间内未处理的 P0 再次推送到手机以及升级到日历代理人或下一处理人前的等待分钟数。默认 30 参考 ITIL 与 PagerDuty 升级惯例。",
+    description:
+      "工作时间内未处理的 P0 再次推送到手机以及升级到日历代理人或下一处理人前的等待分钟数。默认 30 参考 ITIL 与 PagerDuty 升级惯例。",
   },
   "notifications.fcm.endpoint": {
     label: "FCM 地址",
@@ -112,11 +117,13 @@ export default {
   },
   "notifications.mention.delaySeconds": {
     label: "提及通知前的延迟（秒）",
-    description: "提及某人后，在通知对方之前等待的秒数。在此之前，提及者可以撤销，移除提及也会取消通知。0 表示立即通知。默认值 5 和上限 30 取自 Gmail 的“撤销发送”：默认 5 秒（blog.google，“How to undo send in Gmail for up to 30 seconds”），取消时限可选 5、10、20 或 30 秒（support.google.com/mail/answer/2645922）。",
+    description:
+      "提及某人后，在通知对方之前等待的秒数。在此之前，提及者可以撤销，移除提及也会取消通知。0 表示立即通知。默认值 5 和上限 30 取自 Gmail 的“撤销发送”：默认 5 秒（blog.google，“How to undo send in Gmail for up to 30 seconds”），取消时限可选 5、10、20 或 30 秒（support.google.com/mail/answer/2645922）。",
   },
   "notifications.retentionDays": {
     label: "通知保留天数",
-    description: "通知在个人列表中保留的天数。30 天是 Microsoft Teams 保留活动动态的时长；Google 未公布其通知列表的保留时长。",
+    description:
+      "通知在个人列表中保留的天数。30 天是 Microsoft Teams 保留活动动态的时长；Google 未公布其通知列表的保留时长。",
   },
   "notifications.vivo.appId": {
     label: "vivo 应用 ID",
@@ -144,7 +151,8 @@ export default {
   },
   "outbound.from.address": {
     label: "发件人地址",
-    description: "工作区邮件的发件地址。留空则为组织主网域（最先验证的网域）上的 no-reply。它应位于组织已验证的网域上，并具备本页列出的 DNS 记录。",
+    description:
+      "工作区邮件的发件地址。留空则为组织主网域（最先验证的网域）上的 no-reply。它应位于组织已验证的网域上，并具备本页列出的 DNS 记录。",
   },
   "outbound.from.name": {
     label: "发件人名称",
@@ -152,12 +160,14 @@ export default {
   },
   "outbound.route": {
     label: "工作区如何发送邮件",
-    description: "工作区自行发送的邮件（邀请、通知邮件、公告）如何发出。off 不发送；server 通过组织自己的邮件服务器（由“邮件”应用运行）发送；smtp 通过下方设置的外部 SMTP 中继发送。",
-    options: { "off": "不发送", "server": "组织自己的邮件服务器", "smtp": "SMTP 中继" },
+    description:
+      "工作区自行发送的邮件（邀请、通知邮件、公告）如何发出。off 不发送；server 通过组织自己的邮件服务器（由“邮件”应用运行）发送；smtp 通过下方设置的外部 SMTP 中继发送。",
+    options: { off: "不发送", server: "组织自己的邮件服务器", smtp: "SMTP 中继" },
   },
   "outbound.smtp.host": {
     label: "SMTP 中继主机",
-    description: "工作区将邮件交给的中继，例如 Google Workspace 的 SMTP 中继服务 smtp-relay.gmail.com，或 Microsoft 365 的 smtp.office365.com。",
+    description:
+      "工作区将邮件交给的中继，例如 Google Workspace 的 SMTP 中继服务 smtp-relay.gmail.com，或 Microsoft 365 的 smtp.office365.com。",
   },
   "outbound.smtp.password": {
     label: "SMTP 中继密码",
@@ -169,8 +179,9 @@ export default {
   },
   "outbound.smtp.security": {
     label: "SMTP 中继安全方式",
-    description: "starttls 在连接建立后加密（端口 587），tls 从一开始即加密（端口 465）。none 仅适用于工作区所在机器上的中继，因为密码会以明文传输。",
-    options: { "none": "无", "starttls": "STARTTLS", "tls": "TLS" },
+    description:
+      "starttls 在连接建立后加密（端口 587），tls 从一开始即加密（端口 465）。none 仅适用于工作区所在机器上的中继，因为密码会以明文传输。",
+    options: { none: "无", starttls: "STARTTLS", tls: "TLS" },
   },
   "outbound.smtp.user": {
     label: "SMTP 中继用户名",

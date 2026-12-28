@@ -1,8 +1,8 @@
 import { randomUUID, X509Certificate } from "node:crypto";
-import { readFile, writeFile } from "node:fs/promises";
-import { extname, join } from "node:path";
 import { once } from "node:events";
+import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { extname, join } from "node:path";
 import { isPrivateIpv4 } from "./lan.ts";
 
 export type EnrollmentFormat = "cer" | "crt" | "mobileconfig" | "ps1" | "sh" | "command";
@@ -14,7 +14,12 @@ function assertPrivateIpv4(ip: string) {
 }
 
 function xmlEscape(value: string) {
-  return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
+  return value
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&apos;");
 }
 
 function shortFingerprint(fingerprint: string) {
@@ -34,7 +39,7 @@ function windowsTrustScript(ip: string, root: X509Certificate): string {
     "param([switch]$Uninstall)",
     '$ErrorActionPreference = "Stop"',
     "$principal = New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())",
-    'if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {',
+    "if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {",
     '  Write-Error "Run this script from an elevated (Administrator) PowerShell window."',
     "  exit 1",
     "}",
@@ -84,7 +89,7 @@ function macosTrustScript(ip: string, root: X509Certificate): string {
     "fi",
     'TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/open-workspace-root.XXXXXX")"',
     'TMP_CERT="$TMP_DIR/root.pem"',
-    'trap \'rm -rf "$TMP_DIR"\' EXIT',
+    "trap 'rm -rf \"$TMP_DIR\"' EXIT",
     "cat <<'EOF' > \"$TMP_CERT\"",
     pem,
     "EOF",
@@ -113,10 +118,10 @@ function linuxTrustScript(ip: string, root: X509Certificate): string {
     "# Run with --remove to withdraw trust from the system CA store.",
     `EXPECTED_SHA256="${fingerprint}"`,
     `CERT_NAME="${slug}"`,
-    'if command -v update-ca-certificates >/dev/null 2>&1; then',
+    "if command -v update-ca-certificates >/dev/null 2>&1; then",
     '  TARGET="/usr/local/share/ca-certificates/$CERT_NAME"',
     '  UPDATE_CMD="update-ca-certificates"',
-    'elif command -v update-ca-trust >/dev/null 2>&1; then',
+    "elif command -v update-ca-trust >/dev/null 2>&1; then",
     '  TARGET="/etc/pki/ca-trust/source/anchors/$CERT_NAME"',
     '  UPDATE_CMD="update-ca-trust extract"',
     "else",
@@ -125,16 +130,16 @@ function linuxTrustScript(ip: string, root: X509Certificate): string {
     "fi",
     'if [ "${1:-}" = "--remove" ]; then',
     '  sudo rm -f "$TARGET"',
-    '  sudo $UPDATE_CMD',
+    "  sudo $UPDATE_CMD",
     '  echo "Removed Open Workspace local HTTPS root from system trust store."',
     "  exit 0",
     "fi",
     'TMP_CERT="$(mktemp)"',
-    'trap \'rm -f "$TMP_CERT"\' EXIT',
+    "trap 'rm -f \"$TMP_CERT\"' EXIT",
     "cat <<'EOF' > \"$TMP_CERT\"",
     pem,
     "EOF",
-    'if command -v openssl >/dev/null 2>&1; then',
+    "if command -v openssl >/dev/null 2>&1; then",
     '  ACTUAL_SHA256="$(openssl x509 -in "$TMP_CERT" -noout -fingerprint -sha256 | sed \'s/^.*=//\')"',
     '  if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then',
     '    echo "Certificate SHA-256 mismatch. Aborting without modifying trust." >&2',
@@ -142,7 +147,7 @@ function linuxTrustScript(ip: string, root: X509Certificate): string {
     "  fi",
     "fi",
     'sudo install -m 0644 "$TMP_CERT" "$TARGET"',
-    'sudo $UPDATE_CMD',
+    "sudo $UPDATE_CMD",
     `echo "Trusted Open Workspace local HTTPS root for ${ip} (SHA-256 ${fingerprint})."`,
     "",
   ].join("\n");
@@ -168,8 +173,13 @@ export async function publicLanEnrollment(data: string, ip: string, suffix: stri
   assertPrivateIpv4(ip);
   const root = new X509Certificate(await readFile(join(data, "lan-https", "root.pem")));
   const issuer = new X509Certificate(await readFile(join(data, "lan-https", "issuer.pem")));
-  if (!root.ca || root.subject !== "O=Open Workspace local HTTPS\nCN=OWS local HTTPS " + ip ||
-      !root.verify(root.publicKey) || !issuer.checkIssued(root) || !issuer.verify(root.publicKey)) {
+  if (
+    !root.ca ||
+    root.subject !== "O=Open Workspace local HTTPS\nCN=OWS local HTTPS " + ip ||
+    !root.verify(root.publicKey) ||
+    !issuer.checkIssued(root) ||
+    !issuer.verify(root.publicKey)
+  ) {
     throw new Error("The public root and issuer do not match the enrolled LAN address.");
   }
   const fingerprint = root.fingerprint256;
@@ -232,7 +242,8 @@ const filenames: Record<EnrollmentFormat, string> = {
 
 /** Return a single trust artifact ready for authenticated browser download or CLI output. */
 export async function lanTrustArtifact(data: string, ip: string, format: EnrollmentFormat) {
-  if (!Object.hasOwn(types, format)) throw new Error("Choose a cer, crt, mobileconfig, ps1, sh or command trust format.");
+  if (!Object.hasOwn(types, format))
+    throw new Error("Choose a cer, crt, mobileconfig, ps1, sh or command trust format.");
   const { bytes, fingerprint } = await publicLanEnrollment(data, ip, "." + format);
   const binary = Buffer.isBuffer(bytes);
   return {
@@ -240,7 +251,7 @@ export async function lanTrustArtifact(data: string, ip: string, format: Enrollm
     format,
     filename: filenames[format],
     contentType: types[format],
-    encoding: binary ? "base64" as const : "utf8" as const,
+    encoding: binary ? ("base64" as const) : ("utf8" as const),
     content: binary ? bytes.toString("base64") : bytes,
     fingerprint,
   };
@@ -251,32 +262,50 @@ export function isEnrollmentHost(host: string | undefined, ip: string, port: num
 }
 
 export async function openLanEnrollment(data: string, ip: string, format: EnrollmentFormat = "cer", port = 0) {
-  if (!Object.hasOwn(types, format)) throw new Error("Choose the cer, crt, mobileconfig, ps1, sh or command enrollment format.");
+  if (!Object.hasOwn(types, format))
+    throw new Error("Choose the cer, crt, mobileconfig, ps1, sh or command enrollment format.");
   const { bytes, fingerprint } = await publicLanEnrollment(data, ip, "." + format);
-  const file = filenames[format], path = "/" + randomUUID() + "/" + file;
+  const file = filenames[format],
+    path = "/" + randomUUID() + "/" + file;
   if (!Number.isInteger(port) || port < 0 || port > 65535) throw new Error("Choose a valid enrollment port.");
-  let claimed = false, bound = 0;
+  let claimed = false,
+    bound = 0;
   const server = createServer((request, response) => {
     response.setHeader("connection", "close");
-    if (claimed || request.url !== path || !isEnrollmentHost(request.headers.host, ip, bound) ||
-        (request.method !== "GET" && request.method !== "HEAD")) {
+    if (
+      claimed ||
+      request.url !== path ||
+      !isEnrollmentHost(request.headers.host, ip, bound) ||
+      (request.method !== "GET" && request.method !== "HEAD")
+    ) {
       response.writeHead(404).end();
       return;
     }
     response.writeHead(200, {
-      "content-type": types[format], "content-length": Buffer.byteLength(bytes), "content-disposition": 'attachment; filename="' + file + '"',
-      "cache-control": "no-store", "x-content-type-options": "nosniff",
+      "content-type": types[format],
+      "content-length": Buffer.byteLength(bytes),
+      "content-disposition": 'attachment; filename="' + file + '"',
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
     });
-    if (request.method === "HEAD") { response.end(); return; }
+    if (request.method === "HEAD") {
+      response.end();
+      return;
+    }
     claimed = true;
     response.once("finish", () => server.close());
-    response.once("close", () => { if (!response.writableFinished) claimed = false; });
+    response.once("close", () => {
+      if (!response.writableFinished) claimed = false;
+    });
     response.end(bytes);
   });
   server.listen(port, ip);
   await once(server, "listening");
   const address = server.address();
-  if (!address || typeof address === "string") { server.close(); throw new Error("The enrollment listener needs a TCP port."); }
+  if (!address || typeof address === "string") {
+    server.close();
+    throw new Error("The enrollment listener needs a TCP port.");
+  }
   bound = address.port;
   const url = new URL(path, "http://" + ip + ":" + bound).href;
   return { url, fingerprint, server };

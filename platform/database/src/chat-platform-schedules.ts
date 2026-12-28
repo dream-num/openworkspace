@@ -1,20 +1,39 @@
-import { WorkspaceError } from "@open-workspace/core/errors";
 import type { PlatformSchedule } from "@open-workspace/core/chat-platform-schedules";
+import { WorkspaceError } from "@open-workspace/core/errors";
 
 export interface ScheduleRow {
-  id: string; installation_id: string; conversation: string; source_id: string; service_account: string; schedule: string;
+  id: string;
+  installation_id: string;
+  conversation: string;
+  source_id: string;
+  service_account: string;
+  schedule: string;
 }
 
 export const scheduleOf = (row: ScheduleRow) => ({
-  id: row.id, installationId: row.installation_id, conversation: row.conversation, kind: "weekly_report" as const,
-  sourceId: row.source_id, serviceAccount: row.service_account, schedule: JSON.parse(row.schedule) as PlatformSchedule["schedule"],
+  id: row.id,
+  installationId: row.installation_id,
+  conversation: row.conversation,
+  kind: "weekly_report" as const,
+  sourceId: row.source_id,
+  serviceAccount: row.service_account,
+  schedule: JSON.parse(row.schedule) as PlatformSchedule["schedule"],
 });
 
 export function scheduleParameters(org: string, row: PlatformSchedule, next: string) {
   if (!("sourceId" in row) || typeof row.sourceId !== "string" || !row.sourceId.trim()) {
     throw new WorkspaceError("invalid_input", "A weekly report needs a source folder or shared drive.");
   }
-  return [row.id, row.conversation, row.sourceId, JSON.stringify(row.schedule), next, org, row.installationId, row.serviceAccount];
+  return [
+    row.id,
+    row.conversation,
+    row.sourceId,
+    JSON.stringify(row.schedule),
+    next,
+    org,
+    row.installationId,
+    row.serviceAccount,
+  ];
 }
 
 export function scheduleStatements(p: (index: number) => string) {

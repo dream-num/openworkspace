@@ -1,11 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { createSocket } from "node:dgram";
 import { mkdir, open, readFile, writeFile } from "node:fs/promises";
-import { hostname } from "node:os";
 import { connect } from "node:net";
+import { hostname } from "node:os";
 import { join, resolve } from "node:path";
 import type { EventEnvelope } from "@open-workspace/core/event";
-import { isRevocation, JOURNAL_VERSION, type JournalCheck, type JournalEntry, type JournalProblem } from "@open-workspace/core/operations";
+import { isRevocation, JOURNAL_VERSION } from "@open-workspace/core/operations";
+import type { JournalCheck, JournalEntry, JournalProblem } from "@open-workspace/core/operations";
 import type { AuditRecord } from "../audit.ts";
 import type { JournalSettings } from "../config.ts";
 import type { BlobStorage } from "../storage.ts";
@@ -52,7 +53,9 @@ export function parseEntry(line: string): JournalEntry | undefined {
   if (start < 0) return undefined;
   try {
     const entry = JSON.parse(line.slice(start)) as JournalEntry;
-    return typeof entry.seq === "number" && typeof entry.signature === "string" && typeof entry.kind === "string" ? entry : undefined;
+    return typeof entry.seq === "number" && typeof entry.signature === "string" && typeof entry.kind === "string"
+      ? entry
+      : undefined;
   } catch {
     return undefined;
   }
@@ -70,7 +73,11 @@ function sameSignature(left: string, right: string) {
  * the entries up to that number, as a restore does with what its backup already holds; the chain is checked from the
  * first entry it keeps.
  */
-export function checkJournal(key: Buffer, lines: string[], options: { after?: number } = {}): { entries: JournalEntry[]; problems: JournalProblem[] } {
+export function checkJournal(
+  key: Buffer,
+  lines: string[],
+  options: { after?: number } = {},
+): { entries: JournalEntry[]; problems: JournalProblem[] } {
   const problems: JournalProblem[] = [];
   const bySeq = new Map<number, JournalEntry>();
   for (const line of lines) {
@@ -82,7 +89,11 @@ export function checkJournal(key: Buffer, lines: string[], options: { after?: nu
     }
     const { signature, ...rest } = entry;
     if (!sameSignature(signature, signEntry(key, rest))) {
-      problems.push({ kind: "signature", seq: entry.seq, message: `Entry ${entry.seq} is not signed with this deployment's key: it was changed, or written by another deployment.` });
+      problems.push({
+        kind: "signature",
+        seq: entry.seq,
+        message: `Entry ${entry.seq} is not signed with this deployment's key: it was changed, or written by another deployment.`,
+      });
       continue;
     }
     // The same entry read twice, as syslog may deliver it, counts once.
@@ -98,9 +109,21 @@ export function checkJournal(key: Buffer, lines: string[], options: { after?: nu
       continue;
     }
     if (entry.seq > expected) {
-      problems.push({ kind: "gap", from: expected, to: entry.seq - 1, message: entry.seq - 1 === expected ? `Entry ${expected} is missing.` : `Entries ${expected} to ${entry.seq - 1} are missing.` });
+      problems.push({
+        kind: "gap",
+        from: expected,
+        to: entry.seq - 1,
+        message:
+          entry.seq - 1 === expected
+            ? `Entry ${expected} is missing.`
+            : `Entries ${expected} to ${entry.seq - 1} are missing.`,
+      });
     } else if (previous && previous.seq === entry.seq - 1 && entry.previous !== previous.signature) {
-      problems.push({ kind: "chain", seq: entry.seq, message: `Entry ${entry.seq} does not follow entry ${previous.seq}: one of them was replaced.` });
+      problems.push({
+        kind: "chain",
+        seq: entry.seq,
+        message: `Entry ${entry.seq} does not follow entry ${previous.seq}: one of them was replaced.`,
+      });
     }
     expected = entry.seq + 1;
     previous = entry;
@@ -132,7 +155,12 @@ const PAIRING_MOST = 2_000;
  * Writes the journal to `target`. A write that fails is reported to `onError` and the entry is tried again with the
  * next one, so that the numbers stay without a gap; nothing the workspace does waits for it.
  */
-export function createJournal(options: { target: JournalTarget; key: Buffer; now?: () => number; onError?(error: unknown): void }): Journal {
+export function createJournal(options: {
+  target: JournalTarget;
+  key: Buffer;
+  now?: () => number;
+  onError?(error: unknown): void;
+}): Journal {
   const { target, key } = options;
   const now = options.now ?? Date.now;
   let head: { seq: number; signature: string } | undefined;
@@ -146,36 +174,53 @@ export function createJournal(options: { target: JournalTarget; key: Buffer; now
     if (head) return head;
     if (target.read) {
       const entries = (await target.read()).map(parseEntry).filter((entry): entry is JournalEntry => Boolean(entry));
-      const last = entries.reduce<JournalEntry | undefined>((found, entry) => !found || entry.seq > found.seq ? entry : found, undefined);
-      return head = last ? { seq: last.seq, signature: last.signature } : { seq: 0, signature: "" };
+      const last = entries.reduce<JournalEntry | undefined>(
+        (found, entry) => (!found || entry.seq > found.seq ? entry : found),
+        undefined,
+      );
+      return (head = last ? { seq: last.seq, signature: last.signature } : { seq: 0, signature: "" });
     }
-    return head = await target.state?.() ?? { seq: 0, signature: "" };
+    return (head = (await target.state?.()) ?? { seq: 0, signature: "" });
   }
 
   function write() {
-    writing = writing.then(async () => {
-      while (waiting.length) {
-        const current = await headOf();
-        const unsigned = { v: JOURNAL_VERSION as typeof JOURNAL_VERSION, seq: current.seq + 1, previous: current.signature, ...waiting[0]! };
-        const entry: JournalEntry = { ...unsigned, signature: signEntry(key, unsigned) };
-        await target.append(JSON.stringify(entry), entry);
-        head = { seq: entry.seq, signature: entry.signature };
-        waiting.shift();
-      }
-    }).catch((error: unknown) => {
-      // Read the head again next time: the target may have taken the entry before it failed to answer.
-      head = undefined;
-      options.onError?.(error);
-    });
+    writing = writing
+      .then(async () => {
+        while (waiting.length) {
+          const current = await headOf();
+          const unsigned = {
+            v: JOURNAL_VERSION as typeof JOURNAL_VERSION,
+            seq: current.seq + 1,
+            previous: current.signature,
+            ...waiting[0]!,
+          };
+          const entry: JournalEntry = { ...unsigned, signature: signEntry(key, unsigned) };
+          await target.append(JSON.stringify(entry), entry);
+          head = { seq: entry.seq, signature: entry.signature };
+          waiting.shift();
+        }
+      })
+      .catch((error: unknown) => {
+        // Read the head again next time: the target may have taken the entry before it failed to answer.
+        head = undefined;
+        options.onError?.(error);
+      });
   }
 
   function forget(at: number) {
-    for (const [request, seen] of revoking) if (at - seen > PAIRING_MS || revoking.size > PAIRING_MOST) revoking.delete(request);
-    for (const [request, seen] of early) if (at - seen.at > PAIRING_MS || early.size > PAIRING_MOST) early.delete(request);
+    for (const [request, seen] of revoking)
+      if (at - seen > PAIRING_MS || revoking.size > PAIRING_MOST) revoking.delete(request);
+    for (const [request, seen] of early)
+      if (at - seen.at > PAIRING_MS || early.size > PAIRING_MOST) early.delete(request);
   }
 
   function auditEntry(record: AuditRecord) {
-    waiting.push({ at: now(), kind: "audit", workspace: record.workspace, audit: JSON.parse(JSON.stringify(record)) as Record<string, unknown> });
+    waiting.push({
+      at: now(),
+      kind: "audit",
+      workspace: record.workspace,
+      audit: JSON.parse(JSON.stringify(record)) as Record<string, unknown>,
+    });
   }
 
   return {
@@ -185,9 +230,16 @@ export function createJournal(options: { target: JournalTarget; key: Buffer; now
       const at = now();
       forget(at);
       waiting.push({
-        at, kind: "revocation", workspace: event.workspace,
+        at,
+        kind: "revocation",
+        workspace: event.workspace,
         event: {
-          id: event.id, type: event.type, ...(event.subject ? { subject: event.subject } : {}), time: event.time, actor: event.actorid, request: event.requestid,
+          id: event.id,
+          type: event.type,
+          ...(event.subject ? { subject: event.subject } : {}),
+          time: event.time,
+          actor: event.actorid,
+          request: event.requestid,
           data: (event.data ?? {}) as Record<string, unknown>,
         },
       });
@@ -211,11 +263,23 @@ export function createJournal(options: { target: JournalTarget; key: Buffer; now
       await writing;
       if (!target.read) {
         const state = await target.state?.();
-        return { target: target.where, readable: false, entries: state?.seq ?? 0, ...(state?.seq ? { last: { seq: state.seq, at: 0 } } : {}), problems: [] };
+        return {
+          target: target.where,
+          readable: false,
+          entries: state?.seq ?? 0,
+          ...(state?.seq ? { last: { seq: state.seq, at: 0 } } : {}),
+          problems: [],
+        };
       }
       const { entries, problems } = checkJournal(key, await target.read());
       const last = entries.at(-1);
-      return { target: target.where, readable: true, entries: entries.length, ...(last ? { last: { seq: last.seq, at: last.at } } : {}), problems };
+      return {
+        target: target.where,
+        readable: true,
+        entries: entries.length,
+        ...(last ? { last: { seq: last.seq, at: last.at } } : {}),
+        problems,
+      };
     },
     async last() {
       await writing;
@@ -224,7 +288,10 @@ export function createJournal(options: { target: JournalTarget; key: Buffer; now
         return state?.seq ? { seq: state.seq, at: now() } : undefined;
       }
       const entries = (await target.read()).map(parseEntry).filter((entry): entry is JournalEntry => Boolean(entry));
-      const last = entries.reduce<JournalEntry | undefined>((found, entry) => !found || entry.seq > found.seq ? entry : found, undefined);
+      const last = entries.reduce<JournalEntry | undefined>(
+        (found, entry) => (!found || entry.seq > found.seq ? entry : found),
+        undefined,
+      );
       return last && { seq: last.seq, at: last.at };
     },
     flush: () => writing,
@@ -310,10 +377,14 @@ export function syslogTarget(address: string, stateFile: string): JournalTarget 
   return {
     where: `${tcp ? "syslog over TCP" : "syslog"} at ${host}:${port}`,
     async append(line, entry) {
-      const message = Buffer.from(`<${SYSLOG_PRIORITY}>1 ${new Date(entry.at).toISOString()} ${machine} open-workspace - journal - ${line}`);
+      const message = Buffer.from(
+        `<${SYSLOG_PRIORITY}>1 ${new Date(entry.at).toISOString()} ${machine} open-workspace - journal - ${line}`,
+      );
       if (tcp) {
         await new Promise<void>((done, fail) => {
-          const socket = connect({ host, port }, () => socket.end(Buffer.concat([Buffer.from(`${message.length} `), message]), () => done()));
+          const socket = connect({ host, port }, () =>
+            socket.end(Buffer.concat([Buffer.from(`${message.length} `), message]), () => done()),
+          );
           socket.on("error", fail);
         });
       } else {
@@ -321,7 +392,8 @@ export function syslogTarget(address: string, stateFile: string): JournalTarget 
           const socket = createSocket(host.includes(":") ? "udp6" : "udp4");
           socket.send(message, port, host, (error) => {
             socket.close();
-            if (error) fail(error); else done();
+            if (error) fail(error);
+            else done();
           });
         });
       }
@@ -350,7 +422,8 @@ export async function readJournalExport(path: string): Promise<string[]> {
   const facts = await stat(path);
   if (!facts.isDirectory()) return (await readFile(path, "utf8")).split("\n").filter((line) => line.trim());
   const names = (await readdir(path)).sort();
-  if (names.includes(JOURNAL_FILE)) return (await readFile(join(path, JOURNAL_FILE), "utf8")).split("\n").filter((line) => line.trim());
+  if (names.includes(JOURNAL_FILE))
+    return (await readFile(join(path, JOURNAL_FILE), "utf8")).split("\n").filter((line) => line.trim());
   const lines: string[] = [];
   for (const name of names) if (/^\d{12}\.json$/.test(name)) lines.push(await readFile(join(path, name), "utf8"));
   return lines;
@@ -360,9 +433,19 @@ export async function readJournalExport(path: string): Promise<string[]> {
  * The target WORKSPACE_JOURNAL names. A bucket is reached through `bucket`, which the entry that has the object store's
  * client hands in; without it an `s3://` journal is refused with what to set.
  */
-export function journalTarget(settings: JournalSettings, data: string, bucket?: (name: string, prefix: string | undefined) => BlobStorage): JournalTarget {
+export function journalTarget(
+  settings: JournalSettings,
+  data: string,
+  bucket?: (name: string, prefix: string | undefined) => BlobStorage,
+): JournalTarget {
   if (settings.kind === "directory") return directoryTarget(settings.path);
   if (settings.kind === "syslog") return syslogTarget(settings.address, join(data, SYSLOG_STATE_FILE));
-  if (!bucket) throw new Error("WORKSPACE_JOURNAL=s3://… reaches the bucket with the object store's settings: set WORKSPACE_STORAGE=s3 and its WORKSPACE_S3_ settings, or write the journal to a directory or syslog.");
-  return storeTarget(bucket(settings.bucket, settings.prefix), `s3://${settings.bucket}${settings.prefix ? `/${settings.prefix}` : ""}`);
+  if (!bucket)
+    throw new Error(
+      "WORKSPACE_JOURNAL=s3://… reaches the bucket with the object store's settings: set WORKSPACE_STORAGE=s3 and its WORKSPACE_S3_ settings, or write the journal to a directory or syslog.",
+    );
+  return storeTarget(
+    bucket(settings.bucket, settings.prefix),
+    `s3://${settings.bucket}${settings.prefix ? `/${settings.prefix}` : ""}`,
+  );
 }

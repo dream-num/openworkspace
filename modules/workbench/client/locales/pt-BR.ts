@@ -3,7 +3,8 @@ export default {
   "workbench.desk.added": "{widget}: adicionado",
   "workbench.desk.already": "Já adicionado",
   "workbench.desk.apps": "Apps",
-  "workbench.desk.changed": "O layout foi alterado em outra janela ou pelo seu agente. Você está vendo a versão mais recente.",
+  "workbench.desk.changed":
+    "O layout foi alterado em outra janela ou pelo seu agente. Você está vendo a versão mais recente.",
   "workbench.desk.done": "Concluir",
   "workbench.desk.earlier": "Mover para antes",
   "workbench.desk.edit": "Editar layout",
@@ -53,11 +54,13 @@ export default {
   "workbench.rhythm.files": "Arquivos alterados",
   "workbench.rhythm.none": "Seu trabalho registrado aparecerá aqui",
   "workbench.rhythm.tasks": "Tarefas concluídas",
-  "workbench.rhythm.total": "{count, plural, one {# coisa feita} other {# coisas feitas}} em {weeks, plural, one {# semana} other {# semanas}}",
+  "workbench.rhythm.total":
+    "{count, plural, one {# coisa feita} other {# coisas feitas}} em {weeks, plural, one {# semana} other {# semanas}}",
   "workbench.rhythm.week": "Esta semana",
   "workbench.rhythm.ask": "Resuma o que eu fiz esta semana",
   "workbench.noDesk": "“Meu trabalho” não está disponível para esta conta.",
-  "workbench.widget.rhythm.description": "Doze semanas do seu trabalho registrado em um mapa de calor, um quadrado por dia.",
+  "workbench.widget.rhythm.description":
+    "Doze semanas do seu trabalho registrado em um mapa de calor, um quadrado por dia.",
   "workbench.widget.rhythm.label": "Ritmo de trabalho",
   "workbench.app.workbench.name": "Painel de trabalho",
   "workbench.backdrop.alps": "Pico nevado",
@@ -97,7 +100,8 @@ export default {
   "workbench.manage.manager": "Administrador",
   "workbench.manage.moderate": "Postagens para revisar ({count})",
   "workbench.manage.moreProjects": "Ver todos os projetos",
-  "workbench.manage.moreRequests": "Você está vendo as 200 solicitações mais recentes. Abra Solicitações para analisar mais.",
+  "workbench.manage.moreRequests":
+    "Você está vendo as 200 solicitações mais recentes. Abra Solicitações para analisar mais.",
   "workbench.manage.noMatch": "Nenhuma responsabilidade correspondente.",
   "workbench.manage.noTransfer": "Todos os agentes compartilhados que você gerencia têm um proprietário ativo.",
   "workbench.manage.openGroups": "Explorar grupos",
@@ -114,19 +118,26 @@ export default {
   "workbench.manage.transfer": "Transferências de agentes",
   "workbench.refresh": "Atualizar",
   "workbench.search": "Pesquisar nesta área de trabalho",
-  "workbench.template.everyday.description": "Um pouco de tudo: o que espera por você, o dia, as pessoas e os arquivos.",
+  "workbench.template.everyday.description":
+    "Um pouco de tudo: o que espera por você, o dia, as pessoas e os arquivos.",
   "workbench.template.everyday.label": "Dia a dia",
-  "workbench.template.lead.description": "Para quem os outros esperam: decisões primeiro, depois a situação dos projetos.",
+  "workbench.template.lead.description":
+    "Para quem os outros esperam: decisões primeiro, depois a situação dos projetos.",
   "workbench.template.lead.label": "Liderança",
-  "workbench.template.maker.description": "Para design e engenharia: primeiro o tempo sem reuniões, seu trabalho grande, o resto pequeno.",
+  "workbench.template.maker.description":
+    "Para design e engenharia: primeiro o tempo sem reuniões, seu trabalho grande, o resto pequeno.",
   "workbench.template.maker.label": "Produção",
-  "workbench.template.people.description": "Para vendas, suporte e pessoas: chat e e-mail grandes, com a próxima reunião ao lado.",
+  "workbench.template.people.description":
+    "Para vendas, suporte e pessoas: chat e e-mail grandes, com a próxima reunião ao lado.",
   "workbench.template.people.label": "Conversas",
-  "workbench.template.project.description": "Para trabalho de produto e projeto: como estão os projetos, o que vem a seguir e os arquivos.",
+  "workbench.template.project.description":
+    "Para trabalho de produto e projeto: como estão os projetos, o que vem a seguir e os arquivos.",
   "workbench.template.project.label": "Projetos",
-  "workbench.template.quiet.description": "Sua lista, a próxima reunião e o arquivo em que você estava. O resto são alguns números.",
+  "workbench.template.quiet.description":
+    "Sua lista, a próxima reunião e o arquivo em que você estava. O resto são alguns números.",
   "workbench.template.quiet.label": "Tranquilo",
-  "workbench.template.week.description": "Para dias cheios de reuniões: a semana como grade de horários, com o espaço que resta em cada dia.",
+  "workbench.template.week.description":
+    "Para dias cheios de reuniões: a semana como grade de horários, com o espaço que resta em cada dia.",
   "workbench.template.week.label": "Agenda cheia",
   "workbench.untitled": "Sem título",
 };

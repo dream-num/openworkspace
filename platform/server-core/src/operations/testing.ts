@@ -6,11 +6,31 @@ import type { RestoreRepository } from "./restore.ts";
 /* What every store of restores does, run against each (memory here, both databases in platform/database). */
 
 const report = (id: string, restoredAt: number): RestoreReport => ({
-  id, state: "held", restoredAt, backup: { id: `set-${id}`, takenAt: restoredAt - 5, database: "sqlite" },
-  apart: { address: "https://drill.example.com" }, journal: { source: "/mnt/journal", read: 2, problems: [{ kind: "gap", from: 3, to: 3, message: "Entry 3 is missing." }] },
-  applied: [{ seq: 1, at: 1, type: "authorization.access.changed", workspace: "default", summary: "Took it away again." }],
-  passedOver: [{ seq: 2, at: 2, type: "identity.browser.revoked", workspace: "default", summary: "A browser.", reason: "Covered." }],
-  invalidated: { sessions: 2, appTokens: 1 }, paused: 1,
+  id,
+  state: "held",
+  restoredAt,
+  backup: { id: `set-${id}`, takenAt: restoredAt - 5, database: "sqlite" },
+  apart: { address: "https://drill.example.com" },
+  journal: {
+    source: "/mnt/journal",
+    read: 2,
+    problems: [{ kind: "gap", from: 3, to: 3, message: "Entry 3 is missing." }],
+  },
+  applied: [
+    { seq: 1, at: 1, type: "authorization.access.changed", workspace: "default", summary: "Took it away again." },
+  ],
+  passedOver: [
+    {
+      seq: 2,
+      at: 2,
+      type: "identity.browser.revoked",
+      workspace: "default",
+      summary: "A browser.",
+      reason: "Covered.",
+    },
+  ],
+  invalidated: { sessions: 2, appTokens: 1 },
+  paused: 1,
 });
 
 export function restoreRepositoryContract(name: string, make: () => RestoreRepository | Promise<RestoreRepository>) {

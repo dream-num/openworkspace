@@ -1,13 +1,18 @@
 import type { SecurityAlertRepository } from "@open-workspace/server-core/security-alerts";
 import {
-  securityAlertColumns, securityAlertOf, securityAlertSummary, securityAlertValues, type SecurityAlertRow,
+  securityAlertColumns,
+  securityAlertOf,
+  securityAlertSummary,
+  securityAlertValues,
 } from "../schema/security-alerts.ts";
+import type { SecurityAlertRow } from "../schema/security-alerts.ts";
 import type { PostgresDatabase } from "./database.ts";
 
 const count = securityAlertColumns.split(",").length;
-const insertSql = `INSERT INTO admin_security_alerts (${securityAlertColumns}) VALUES (${
-  Array.from({ length: count }, (_, index) => `$${index + 1}`).join(", ")
-}) ON CONFLICT (workspace_id, dedupe_key) DO NOTHING RETURNING *`;
+const insertSql = `INSERT INTO admin_security_alerts (${securityAlertColumns}) VALUES (${Array.from(
+  { length: count },
+  (_, index) => `$${index + 1}`,
+).join(", ")}) ON CONFLICT (workspace_id, dedupe_key) DO NOTHING RETURNING *`;
 
 export function postgresSecurityAlerts(database: PostgresDatabase): SecurityAlertRepository {
   return {
@@ -23,8 +28,14 @@ export function postgresSecurityAlerts(database: PostgresDatabase): SecurityAler
          WHERE workspace_id = $7 AND dedupe_key = $8
          RETURNING *`,
         [
-          securityAlertSummary(alert), alert.eventCount, alert.firstSeenAt, alert.lastSeenAt,
-          alert.updatedAt, JSON.stringify(alert.auditFilter), alert.workspace, alert.dedupeKey,
+          securityAlertSummary(alert),
+          alert.eventCount,
+          alert.firstSeenAt,
+          alert.lastSeenAt,
+          alert.updatedAt,
+          JSON.stringify(alert.auditFilter),
+          alert.workspace,
+          alert.dedupeKey,
         ],
       );
       return { alert: securityAlertOf(merged.rows[0]), created: false };
@@ -39,10 +50,22 @@ export function postgresSecurityAlerts(database: PostgresDatabase): SecurityAler
     async list(workspace, filter = {}) {
       const where = ["workspace_id = $1"];
       const values: unknown[] = [workspace];
-      if (filter.status) { values.push(filter.status); where.push(`status = $${values.length}`); }
-      if (filter.severity) { values.push(filter.severity); where.push(`severity = $${values.length}`); }
-      if (filter.kind) { values.push(filter.kind); where.push(`kind = $${values.length}`); }
-      if (filter.actorId) { values.push(filter.actorId); where.push(`actor_id = $${values.length}`); }
+      if (filter.status) {
+        values.push(filter.status);
+        where.push(`status = $${values.length}`);
+      }
+      if (filter.severity) {
+        values.push(filter.severity);
+        where.push(`severity = $${values.length}`);
+      }
+      if (filter.kind) {
+        values.push(filter.kind);
+        where.push(`kind = $${values.length}`);
+      }
+      if (filter.actorId) {
+        values.push(filter.actorId);
+        where.push(`actor_id = $${values.length}`);
+      }
       values.push(filter.limit ?? 50);
       const { rows } = await database.pool.query<SecurityAlertRow>(
         `SELECT * FROM admin_security_alerts WHERE ${where.join(" AND ")} ORDER BY last_seen_at DESC, id ASC LIMIT $${values.length}`,

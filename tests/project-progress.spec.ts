@@ -1,17 +1,23 @@
 import { expect } from "@playwright/test";
-import { test } from "./support/project-work";
-import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { turnOnWithDefaults } from "./support/features";
+import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
+import { test } from "./support/project-work";
 import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
 
-test("a status post, personal portfolio and task discussion survive navigation and reload", async ({ page, request, projects }, info) => {
+test("a status post, personal portfolio and task discussion survive navigation and reload", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const edition = String(Date.now()).slice(-6);
   const goal = await projects.create("Aurora launch · " + edition);
   const name = "Design releases · " + edition;
-  const portfolioCard = page.locator(".pd-summary").filter({ has: page.locator('a[href="#/projects/p/' + goal.id + '"]') });
+  const portfolioCard = page
+    .locator(".pd-summary")
+    .filter({ has: page.locator('a[href="#/projects/p/' + goal.id + '"]') });
   const task = await tool(request, "todos_item_create", { title: "Review print proof", list: goal.scheduleId });
   const path = "/#/projects/p/" + goal.id + "?section=";
   await page.goto(path + "overview");
@@ -55,9 +61,19 @@ test("a status post, personal portfolio and task discussion survive navigation a
   await expect(rules.getByRole("checkbox")).toBeChecked();
   await rules.locator("> summary").click();
   await page.goto(path + "overview");
-  await expect(page.locator(".po-lead .pd-card").filter({ has: page.locator(".pd-tool") }).first()).toContainText("One final sign-off");
+  await expect(
+    page
+      .locator(".po-lead .pd-card")
+      .filter({ has: page.locator(".pd-tool") })
+      .first(),
+  ).toContainText("One final sign-off");
   await page.screenshot({ path: info.outputPath("overview-published.png") });
-  const followUp = page.locator(".po-lead .pd-card").filter({ has: page.locator(".pd-tool") }).first().locator("details").filter({ hasText: "Follow up" });
+  const followUp = page
+    .locator(".po-lead .pd-card")
+    .filter({ has: page.locator(".pd-tool") })
+    .first()
+    .locator("details")
+    .filter({ hasText: "Follow up" });
   await followUp.locator("summary").click();
   await expect(followUp.getByRole("textbox", { name: "Task name" })).toHaveValue("Schedule a review");
   await followUp.getByRole("button", { name: "Add task" }).click();
@@ -90,7 +106,11 @@ test("a status post, personal portfolio and task discussion survive navigation a
   expect(before.progress.pending[0].taskId).toBe(task.id);
 });
 
-test("form intake requires confirmation and creates a disabled workflow with one form filter", async ({ request, page, projects }, info) => {
+test("form intake requires confirmation and creates a disabled workflow with one form filter", async ({
+  request,
+  page,
+  projects,
+}, info) => {
   const goal = await projects.create("Design requests");
   const form = await tool(request, "forms_form_create", {
     title: "Design intake",
@@ -116,10 +136,12 @@ test("form intake requires confirmation and creates a disabled workflow with one
   await expect(intake.getByRole("link", { name: "Open Studio" })).toBeVisible();
   await intake.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath("linked-form.png") });
-  await expect.poll(async () => {
-    const data = await tool(request, "projects_project_get", { projectId: goal.id });
-    return data.bindings.length;
-  }).toBe(2);
+  await expect
+    .poll(async () => {
+      const data = await tool(request, "projects_project_get", { projectId: goal.id });
+      return data.bindings.length;
+    })
+    .toBe(2);
   const id = (await intake.getByRole("link", { name: "Open Studio" }).getAttribute("href"))!.split("/").pop();
   const flow = await tool(request, "automation_flow_get", { id });
   expect(flow.enabled).toBe(false);
@@ -130,18 +152,32 @@ test("form intake requires confirmation and creates a disabled workflow with one
   expect(JSON.stringify(flow.definition)).not.toContain("Design packaging");
 });
 
-test("a model proposal needs explicit confirmation and a weekly document uses the report service", async ({ page, request, projects }) => {
+test("a model proposal needs explicit confirmation and a weekly document uses the report service", async ({
+  page,
+  request,
+  projects,
+}) => {
   const goal = await projects.create("Autumn conference");
-  await page.route("**/workspace-api/session", async route => {
+  await page.route("**/workspace-api/session", async (route) => {
     const response = await route.fetch();
     const session = await response.json();
-    await route.fulfill({ response, json: { ...session, modelsConfigured: true, enabledSuites: [...session.enabledSuites, "ai.assistant"] } });
+    await route.fulfill({
+      response,
+      json: { ...session, modelsConfigured: true, enabledSuites: [...session.enabledSuites, "ai.assistant"] },
+    });
   });
-  await page.route("**/capabilities/projects.project.actions", route => route.fulfill({ json: {
-    actions: [{ title: "Prepare badges", href: "#/chat", quote: "Please prepare badges." }],
-  } }));
+  await page.route("**/capabilities/projects.project.actions", (route) =>
+    route.fulfill({
+      json: {
+        actions: [{ title: "Prepare badges", href: "#/chat", quote: "Please prepare badges." }],
+      },
+    }),
+  );
   await page.goto("/#/projects/p/" + goal.id + "?section=overview");
-  const panel = page.locator(".po-lead .pd-card").filter({ has: page.locator(".pd-tool") }).first();
+  const panel = page
+    .locator(".po-lead .pd-card")
+    .filter({ has: page.locator(".pd-tool") })
+    .first();
   await panel.locator(".pd-tool > summary", { hasText: "Suggest tasks" }).click();
   await panel.getByRole("button", { name: "Suggest tasks" }).click();
   const title = panel.getByRole("textbox", { name: "Task name" });
@@ -152,21 +188,28 @@ test("a model proposal needs explicit confirmation and a weekly document uses th
   await expect(panel.getByRole("link", { name: "Open in Tasks" })).toBeVisible();
   await panel.locator(".pd-tool > summary", { hasText: "Draft weekly report" }).click();
   await expect(panel).not.toContainText("prevents permanent project deletion");
-  const generated = page.waitForResponse(response => response.url().endsWith("/projects.project.report.generate"));
+  const generated = page.waitForResponse((response) => response.url().endsWith("/projects.project.report.generate"));
   await panel.getByRole("button", { name: "Draft weekly report" }).click();
   expect((await (await generated).json()).title).toBe("Autumn conference · Weekly report");
   await expect(panel.getByRole("link", { name: "Open report" })).toBeVisible({ timeout: 30000 });
 });
 
-test("a thousand projected tasks keep list and board rendering bounded and searchable on mobile", async ({ page, request, projects }, info) => {
+test("a thousand projected tasks keep list and board rendering bounded and searchable on mobile", async ({
+  page,
+  request,
+  projects,
+}, info) => {
   const goal = await projects.create("Launch checklist");
   await tool(request, "todos_item_create", { title: "Packaging", list: goal.scheduleId });
-  await page.route("**/capabilities/projects.project.get", async route => {
+  await page.route("**/capabilities/projects.project.get", async (route) => {
     const response = await route.fetch();
     const source = await response.json();
     const task = source.bindings[0];
     source.bindings = Array.from({ length: 1000 }, (_, index) => ({
-      ...task, id: "binding-" + index, title: "Packaging " + index, resource: { ...task.resource, id: "task-" + index },
+      ...task,
+      id: "binding-" + index,
+      title: "Packaging " + index,
+      resource: { ...task.resource, id: "task-" + index },
     }));
     await route.fulfill({ response, json: source });
   });
@@ -187,23 +230,40 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
   await page.unrouteAll({ behavior: "wait" });
 });
 
-test("the project assistant reads a linked space through the model service and keeps the suggestion private", async ({ page }) => {
+test("the project assistant reads a linked space through the model service and keeps the suggestion private", async ({
+  page,
+}) => {
   test.setTimeout(160000);
-  const modules = CORE + ",files,drive,office,exchange,features,models,copilot,chat,knowledge,automation,rtc,meet,recording,transcription,minutes,projects,todos,calendar";
+  const modules =
+    CORE +
+    ",files,drive,office,exchange,features,models,copilot,chat,knowledge,automation,rtc,meet,recording,transcription,minutes,projects,todos,calendar";
   const server = await freshServer(modules, "embedded", { WORKSPACE_DATABASE: "sqlite", WORKSPACE_TESTING: "1" });
   const model = await startModelStub();
   const admin = async (id: string, data: object = {}) => {
-    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, { data, headers: { origin: server.origin } });
+    const response = await page.request.post(server.origin + "/workspace-api/capabilities/" + id, {
+      data,
+      headers: { origin: server.origin },
+    });
     expect(response.ok(), id + " " + response.status()).toBe(true);
     return response.json();
   };
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({ timeout: 30000 });
-    const connection = await admin("models.connection.create", { preset: "openai-compatible", name: "Local model", address: model.url, key: STUB_KEY });
+    await expect(page.getByRole("heading", { name: /A model that works|Your workspace is ready/ })).toBeVisible({
+      timeout: 30000,
+    });
+    const connection = await admin("models.connection.create", {
+      preset: "openai-compatible",
+      name: "Local model",
+      address: model.url,
+      key: STUB_KEY,
+    });
     await admin("models.connection.test", { id: connection.id });
-    for (const [kind, name] of [["chat", "gpt-4.1"], ["fast", "gpt-4.1-mini"]]) {
+    for (const [kind, name] of [
+      ["chat", "gpt-4.1"],
+      ["fast", "gpt-4.1-mini"],
+    ]) {
       await admin("models.default.set", { kind, model: { connection: connection.id, model: name } });
     }
     await turnOnWithDefaults(admin, ["copilot.assistant", "copilot.agentWork", "projects.assistant"]);
@@ -211,18 +271,44 @@ test("the project assistant reads a linked space through the model service and k
     const room = await admin("chat.conversation.create", { kind: "space", name: "Booth", people: [] });
     const text = "Please print the booth signs.";
     await admin("chat.message.send", { conversation: room.id, text });
-    await admin("projects.project.bind", { projectId: project.id, resource: { workspace: project.workspaceId, type: "chat.conversation", id: room.id }, bindingRole: "chat_space", title: room.name });
+    await admin("projects.project.bind", {
+      projectId: project.id,
+      resource: { workspace: project.workspaceId, type: "chat.conversation", id: room.id },
+      bindingRole: "chat_space",
+      title: room.name,
+    });
     for (const name of ["gpt-4.1", "gpt-4.1-mini"]) {
-      await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", { data: { model: name, responses: [{
-        text: JSON.stringify({ actions: [{ index: 0, title: "Print signs" }, { index: 10, title: "Unknown" }] }),
-      }] } });
+      await page.request.post("http://127.0.0.1:" + model.port + "/stub/script", {
+        data: {
+          model: name,
+          responses: [
+            {
+              text: JSON.stringify({
+                actions: [
+                  { index: 0, title: "Print signs" },
+                  { index: 10, title: "Unknown" },
+                ],
+              }),
+            },
+          ],
+        },
+      });
     }
     const result = await admin("projects.project.actions", { projectId: project.id });
-    expect(result.actions).toEqual([{ title: "Print signs", quote: text, href: expect.stringContaining("#/chat/"),
-      source: { type: "chat.conversation", id: room.id, anchor: { kind: "message", id: expect.any(String) } },
-    }]);
+    expect(result.actions).toEqual([
+      {
+        title: "Print signs",
+        quote: text,
+        href: expect.stringContaining("#/chat/"),
+        source: { type: "chat.conversation", id: room.id, anchor: { kind: "message", id: expect.any(String) } },
+      },
+    ]);
     expect((await admin("projects.project.get", { projectId: project.id })).bindings).toHaveLength(1);
-    const confirmed = await admin("todos.item.create", { list: project.scheduleId, title: result.actions[0].title, source: result.actions[0].source });
+    const confirmed = await admin("todos.item.create", {
+      list: project.scheduleId,
+      title: result.actions[0].title,
+      source: result.actions[0].source,
+    });
     expect(confirmed.source).toMatchObject({ ...result.actions[0].source, available: true });
   } finally {
     await model.close();

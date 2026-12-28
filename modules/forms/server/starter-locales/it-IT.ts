@@ -19,5 +19,5 @@ export default {
   fieldAccess: "Scegli una tabella intelligente che puoi modificare.",
   fieldChanged: "Un campo collegato è cambiato. L’editor del modulo deve selezionarlo di nuovo.",
   invalidBinding: "Scegli ogni campo una sola volta dalla stessa tabella. Verifica tipi e opzioni.",
-  options: ["Opzione 1","Opzione 2"],
+  options: ["Opzione 1", "Opzione 2"],
 };

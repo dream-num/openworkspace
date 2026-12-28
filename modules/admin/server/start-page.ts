@@ -49,17 +49,28 @@ export const startPagePolicyChanged: EventDefinition = {
   type: "admin.startpage.policy.changed",
   version: 1,
   resource: "workspace.setting",
-  description: "An administrator changed the organization's workspace start page policy, a group override, the group override order, or the personal start page setting.",
+  description:
+    "An administrator changed the organization's workspace start page policy, a group override, the group override order, or the personal start page setting.",
   data: {
     type: "object",
     required: ["scope"],
     additionalProperties: false,
     properties: {
-      scope: { enum: ["organization", "group"], description: "Whether the change applied to the organization policy or a group override." },
+      scope: {
+        enum: ["organization", "group"],
+        description: "Whether the change applied to the organization policy or a group override.",
+      },
       groupId: { type: "string", description: "The group id when scope is group." },
       target: { type: ["string", "null"], description: "The configured start page target id, or null when cleared." },
-      personalAllowed: { type: "boolean", description: "Whether members may choose a personal start page, when updated." },
-      groupOrder: { type: "array", items: { type: "string" }, description: "Updated group override precedence order, when changed." },
+      personalAllowed: {
+        type: "boolean",
+        description: "Whether members may choose a personal start page, when updated.",
+      },
+      groupOrder: {
+        type: "array",
+        items: { type: "string" },
+        description: "Updated group override precedence order, when changed.",
+      },
     },
   },
 };
@@ -72,23 +83,61 @@ const groupOverrideSchema: JsonSchema = {
     groupId: { type: "string", description: "The organization group id." },
     groupName: { type: "string", description: "The display name of the group." },
     target: { type: "string", description: "The start page app id configured for this group." },
-    order: { type: "integer", minimum: 0, description: "0-based precedence position; earlier groups win when a member belongs to multiple groups." },
+    order: {
+      type: "integer",
+      minimum: 0,
+      description: "0-based precedence position; earlier groups win when a member belongs to multiple groups.",
+    },
   },
 };
 
 const startPageViewSchema: JsonSchema = {
   type: "object",
-  required: ["startPage", "address", "reason", "organizationDefault", "personalAllowed", "personalChoice", "companyHomeAvailable"],
+  required: [
+    "startPage",
+    "address",
+    "reason",
+    "organizationDefault",
+    "personalAllowed",
+    "personalChoice",
+    "companyHomeAvailable",
+  ],
   additionalProperties: false,
   properties: {
-    startPage: { type: "string", description: "Effective start page app id for the caller (such as drive, chat, mail, calendar, tasks, meet, sites, or company)." },
-    address: { type: "string", description: "Hash route address in the workspace client (such as #/, #/chat, #/calendar/tasks, or #/company)." },
-    reason: { type: "string", description: "Why this start page was chosen: personal, group <name>, organization, or fallback: <reason>." },
-    organizationDefault: { type: "string", description: "Explicit organization start page setting, or empty string when using the default." },
-    personalAllowed: { type: "boolean", description: "Whether workspace.startPage.personal allows members to choose their own start page." },
-    personalChoice: { type: ["string", "null"], description: "The caller's saved personal start page choice, or null if inheriting." },
-    companyHomeAvailable: { type: "boolean", description: "Whether the organization's Company home is designated, published, and selectable." },
-    groupOverrides: { type: "array", items: groupOverrideSchema, description: "Ordered per-group start page overrides (included for administrators)." },
+    startPage: {
+      type: "string",
+      description:
+        "Effective start page app id for the caller (such as drive, chat, mail, calendar, tasks, meet, sites, or company).",
+    },
+    address: {
+      type: "string",
+      description: "Hash route address in the workspace client (such as #/, #/chat, #/calendar/tasks, or #/company).",
+    },
+    reason: {
+      type: "string",
+      description: "Why this start page was chosen: personal, group <name>, organization, or fallback: <reason>.",
+    },
+    organizationDefault: {
+      type: "string",
+      description: "Explicit organization start page setting, or empty string when using the default.",
+    },
+    personalAllowed: {
+      type: "boolean",
+      description: "Whether workspace.startPage.personal allows members to choose their own start page.",
+    },
+    personalChoice: {
+      type: ["string", "null"],
+      description: "The caller's saved personal start page choice, or null if inheriting.",
+    },
+    companyHomeAvailable: {
+      type: "boolean",
+      description: "Whether the organization's Company home is designated, published, and selectable.",
+    },
+    groupOverrides: {
+      type: "array",
+      items: groupOverrideSchema,
+      description: "Ordered per-group start page overrides (included for administrators).",
+    },
   },
 };
 
@@ -109,7 +158,8 @@ const definitions = {
     idempotent: true,
     requires: { scopes: ["read"] },
     acts: [{ act: "read", resource: "workspace.setting" }],
-    description: "Resolves the caller's effective workspace start page and client route according to personal preference, ordered group overrides, organization default, Company home landing, and enabled-service fallbacks. Answers with the chosen startPage id, hash address, reason, policy flags, and (for administrators) ordered group overrides.",
+    description:
+      "Resolves the caller's effective workspace start page and client route according to personal preference, ordered group overrides, organization default, Company home landing, and enabled-service fallbacks. Answers with the chosen startPage id, hash address, reason, policy flags, and (for administrators) ordered group overrides.",
     input: { type: "object", properties: {}, additionalProperties: false },
     output: startPageViewSchema,
   },
@@ -121,18 +171,43 @@ const definitions = {
     idempotent: true,
     requires: { scopes: ["write"] },
     acts: [{ act: "change", resource: "workspace.setting" }],
-    description: "Updates the workspace start page at organization, group, or personal scope. Organization and group scopes require administrator privileges, emit admin.startpage.policy.changed, and are audited. Personal scope is available to any signed-in member when workspace.startPage.personal is enabled and refused otherwise; passing target null clears the personal or group choice.",
+    description:
+      "Updates the workspace start page at organization, group, or personal scope. Organization and group scopes require administrator privileges, emit admin.startpage.policy.changed, and are audited. Personal scope is available to any signed-in member when workspace.startPage.personal is enabled and refused otherwise; passing target null clears the personal or group choice.",
     input: {
       type: "object",
       required: ["scope"],
       additionalProperties: false,
       properties: {
-        scope: { enum: ["organization", "group", "personal"], description: "Which layer to update: organization, group, or personal." },
-        target: { type: ["string", "null"], description: "Start page app id (such as drive, chat, mail, calendar, tasks, meet, sites, or company), or null to clear/inherit." },
-        groupId: { type: "string", minLength: 1, maxLength: 128, description: "Target organization group id when scope is group." },
-        order: { type: "integer", minimum: 0, description: "Optional 0-based precedence position for this group override when scope is group." },
-        groupOrder: { type: "array", items: { type: "string", minLength: 1 }, description: "Optional full ordered list of group ids defining group override precedence when scope is organization." },
-        personalAllowed: { type: "boolean", description: "Optional toggle for workspace.startPage.personal when scope is organization." },
+        scope: {
+          enum: ["organization", "group", "personal"],
+          description: "Which layer to update: organization, group, or personal.",
+        },
+        target: {
+          type: ["string", "null"],
+          description:
+            "Start page app id (such as drive, chat, mail, calendar, tasks, meet, sites, or company), or null to clear/inherit.",
+        },
+        groupId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 128,
+          description: "Target organization group id when scope is group.",
+        },
+        order: {
+          type: "integer",
+          minimum: 0,
+          description: "Optional 0-based precedence position for this group override when scope is group.",
+        },
+        groupOrder: {
+          type: "array",
+          items: { type: "string", minLength: 1 },
+          description:
+            "Optional full ordered list of group ids defining group override precedence when scope is organization.",
+        },
+        personalAllowed: {
+          type: "boolean",
+          description: "Optional toggle for workspace.startPage.personal when scope is organization.",
+        },
       },
     },
     output: startPageViewSchema,
@@ -176,14 +251,10 @@ function requiredModulesFor(target: string): string[] {
 export function startPageCapabilities(options: StartPageOptions): Capability[] {
   const { configuration, memberships, adminPrivileges, events, capabilities } = options;
   const loadedModules = new Set<string>(
-    (options.modules ?? [])
-      .filter((manifest) => manifest.state !== "planned")
-      .map((manifest) => manifest.id),
+    (options.modules ?? []).filter((manifest) => manifest.state !== "planned").map((manifest) => manifest.id),
   );
   const essentialModules = new Set<string>(
-    (options.modules ?? [])
-      .filter((manifest) => manifest.essential)
-      .map((manifest) => manifest.id),
+    (options.modules ?? []).filter((manifest) => manifest.essential).map((manifest) => manifest.id),
   );
 
   function isKnownTarget(target: string): boolean {
@@ -206,12 +277,18 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
 
   async function callerServicesOff(context: ExecutionContext, callerGroups: readonly string[]): Promise<Set<string>> {
     const off = new Set<string>();
-    const orgOff = await configuration.value<string[]>("workspace.servicesOff", { organization: context.workspace }).catch(() => undefined);
+    const orgOff = await configuration
+      .value<string[]>("workspace.servicesOff", { organization: context.workspace })
+      .catch(() => undefined);
     for (const id of orgOff ?? []) off.add(id);
-    const userOff = await configuration.value<string[]>("workspace.servicesOff", { organization: context.workspace, user: context.actor.id }).catch(() => undefined);
+    const userOff = await configuration
+      .value<string[]>("workspace.servicesOff", { organization: context.workspace, user: context.actor.id })
+      .catch(() => undefined);
     for (const id of userOff ?? []) off.add(id);
     for (const groupId of callerGroups) {
-      const stored = await configuration.stored("workspace.servicesOff", "group", { organization: context.workspace, group: groupId }).catch(() => undefined);
+      const stored = await configuration
+        .stored("workspace.servicesOff", "group", { organization: context.workspace, group: groupId })
+        .catch(() => undefined);
       if (Array.isArray(stored?.value)) {
         for (const id of stored.value) if (typeof id === "string") off.add(id);
       }
@@ -220,7 +297,10 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
     return off;
   }
 
-  async function checkCompanyHome(context: ExecutionContext, orgOff: ReadonlySet<string>): Promise<CompanyHomeCheck | undefined> {
+  async function checkCompanyHome(
+    context: ExecutionContext,
+    orgOff: ReadonlySet<string>,
+  ): Promise<CompanyHomeCheck | undefined> {
     if (loadedModules.size > 0 && !loadedModules.has("sites")) return undefined;
     if (orgOff.has("sites")) return undefined;
     const registry = capabilities?.();
@@ -247,9 +327,16 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
     }
   }
 
-  async function loadGroupOverrides(workspace: string, extraGroupIds: readonly string[]): Promise<StartPageGroupOverride[]> {
-    const order = await configuration.exceptionOrder(workspace, START_PAGE_SETTING).catch(() => ({ key: START_PAGE_SETTING, groupIds: [] as string[], version: 0 }));
-    const reviewGroups = memberships?.listGroupsForReview ? await memberships.listGroupsForReview(workspace).catch(() => []) : [];
+  async function loadGroupOverrides(
+    workspace: string,
+    extraGroupIds: readonly string[],
+  ): Promise<StartPageGroupOverride[]> {
+    const order = await configuration
+      .exceptionOrder(workspace, START_PAGE_SETTING)
+      .catch(() => ({ key: START_PAGE_SETTING, groupIds: [] as string[], version: 0 }));
+    const reviewGroups = memberships?.listGroupsForReview
+      ? await memberships.listGroupsForReview(workspace).catch(() => [])
+      : [];
     const nameById = new Map<string, string>(reviewGroups.map((group) => [group.id, group.name]));
 
     const candidateIds: string[] = [];
@@ -261,7 +348,9 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
       }
     };
     for (const id of order.groupIds) addCandidate(id);
-    const remaining = [...new Set([...reviewGroups.map((group) => group.id), ...extraGroupIds])].sort((a, b) => a.localeCompare(b));
+    const remaining = [...new Set([...reviewGroups.map((group) => group.id), ...extraGroupIds])].sort((a, b) =>
+      a.localeCompare(b),
+    );
     for (const id of remaining) addCandidate(id);
 
     const missingNames = candidateIds.filter((id) => !nameById.has(id));
@@ -272,7 +361,9 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
 
     const overrides: StartPageGroupOverride[] = [];
     for (const groupId of candidateIds) {
-      const stored = await configuration.stored(START_PAGE_SETTING, "group", { organization: workspace, group: groupId }).catch(() => undefined);
+      const stored = await configuration
+        .stored(START_PAGE_SETTING, "group", { organization: workspace, group: groupId })
+        .catch(() => undefined);
       const target = typeof stored?.value === "string" ? stored.value.trim() : "";
       if (!target) continue;
       overrides.push({
@@ -285,7 +376,11 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
     return overrides;
   }
 
-  function canOpenTarget(target: string, off: ReadonlySet<string>, companyHome: CompanyHomeCheck | undefined): { ok: true } | { ok: false; why: string } {
+  function canOpenTarget(
+    target: string,
+    off: ReadonlySet<string>,
+    companyHome: CompanyHomeCheck | undefined,
+  ): { ok: true } | { ok: false; why: string } {
     if (!isKnownTarget(target)) return { ok: false, why: `${target} is not installed` };
     const needed = requiredModulesFor(target);
     for (const mod of needed) {
@@ -303,18 +398,27 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
 
   async function resolveForCaller(context: ExecutionContext): Promise<StartPageView> {
     const admin = await isAdmin(context);
-    const callerGroups = memberships ? await memberships.groupsOf(context.workspace, context.actor.id).catch(() => []) : [];
+    const callerGroups = memberships
+      ? await memberships.groupsOf(context.workspace, context.actor.id).catch(() => [])
+      : [];
     const callerGroupSet = new Set(callerGroups);
     const off = await callerServicesOff(context, callerGroups);
     const companyHome = await checkCompanyHome(context, off);
     const companyHomeForCaller = Boolean(companyHome?.open && companyHome?.published);
-    const companyHomeAvailable = companyHomeForCaller || (admin && await checkCompanyHomeAdmin(context, off));
+    const companyHomeAvailable = companyHomeForCaller || (admin && (await checkCompanyHomeAdmin(context, off)));
 
-    const personalAllowed = (await configuration.value<boolean>(START_PAGE_PERSONAL_SETTING, { organization: context.workspace })) ?? true;
-    const orgStored = await configuration.stored(START_PAGE_SETTING, "organization", { organization: context.workspace });
+    const personalAllowed =
+      (await configuration.value<boolean>(START_PAGE_PERSONAL_SETTING, { organization: context.workspace })) ?? true;
+    const orgStored = await configuration.stored(START_PAGE_SETTING, "organization", {
+      organization: context.workspace,
+    });
     const organizationDefault = typeof orgStored.value === "string" ? orgStored.value.trim() : "";
-    const personalStored = await configuration.stored(START_PAGE_SETTING, "user", { organization: context.workspace, user: context.actor.id });
-    const personalChoice = typeof personalStored.value === "string" && personalStored.value.trim() ? personalStored.value.trim() : null;
+    const personalStored = await configuration.stored(START_PAGE_SETTING, "user", {
+      organization: context.workspace,
+      user: context.actor.id,
+    });
+    const personalChoice =
+      typeof personalStored.value === "string" && personalStored.value.trim() ? personalStored.value.trim() : null;
 
     const overrides = await loadGroupOverrides(context.workspace, callerGroups);
 
@@ -392,55 +496,94 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
           groupOrder?: string[];
           personalAllowed?: boolean;
         };
-        const normalizedTarget = input.target === undefined ? undefined : input.target === null ? null : input.target.trim();
+        const normalizedTarget =
+          input.target === undefined ? undefined : input.target === null ? null : input.target.trim();
         const targetValue = normalizedTarget === "" ? null : normalizedTarget;
 
         if (input.scope === "personal") {
-          const personalAllowed = (await configuration.value<boolean>(START_PAGE_PERSONAL_SETTING, { organization: context.workspace })) ?? true;
+          const personalAllowed =
+            (await configuration.value<boolean>(START_PAGE_PERSONAL_SETTING, { organization: context.workspace })) ??
+            true;
           if (!personalAllowed) {
-            throw new WorkspaceError("forbidden", "Your organization does not allow members to choose their own start page.");
+            throw new WorkspaceError(
+              "forbidden",
+              "Your organization does not allow members to choose their own start page.",
+            );
           }
           if (targetValue === undefined) {
-            throw new WorkspaceError("invalid_input", "Specify target (an app id, or null to use your organization's start page).");
+            throw new WorkspaceError(
+              "invalid_input",
+              "Specify target (an app id, or null to use your organization's start page).",
+            );
           }
           if (targetValue !== null) {
-            const callerGroups = memberships ? await memberships.groupsOf(context.workspace, context.actor.id).catch(() => []) : [];
+            const callerGroups = memberships
+              ? await memberships.groupsOf(context.workspace, context.actor.id).catch(() => [])
+              : [];
             const off = await callerServicesOff(context, callerGroups);
             const companyHome = await checkCompanyHome(context, off);
             const check = canOpenTarget(targetValue, off, companyHome);
             if (!check.ok) {
-              throw new WorkspaceError("invalid_input", `Cannot set personal start page to ${targetValue}: ${check.why}.`);
+              throw new WorkspaceError(
+                "invalid_input",
+                `Cannot set personal start page to ${targetValue}: ${check.why}.`,
+              );
             }
           }
           const at = { organization: context.workspace, user: context.actor.id };
           const current = await configuration.stored(START_PAGE_SETTING, "user", at);
-          await configuration.change(START_PAGE_SETTING, "user", at, {
-            value: targetValue === null ? undefined : targetValue,
-            expectedVersion: current.version,
-            actor: context.actor.id,
-          }, context);
-          noteAudit(context, { service: "workspace", resource: { workspace: context.workspace, type: "workspace.setting", id: START_PAGE_SETTING } });
+          await configuration.change(
+            START_PAGE_SETTING,
+            "user",
+            at,
+            {
+              value: targetValue === null ? undefined : targetValue,
+              expectedVersion: current.version,
+              actor: context.actor.id,
+            },
+            context,
+          );
+          noteAudit(context, {
+            service: "workspace",
+            resource: { workspace: context.workspace, type: "workspace.setting", id: START_PAGE_SETTING },
+          });
           return resolveForCaller(context);
         }
 
         // Organization and group scopes require administrator privileges.
         if (!(await isAdmin(context))) {
-          throw new WorkspaceError("forbidden", "Only the organization's administrators can change organization or group start page policies.", {
-            detail: { resolution: "ask_admin" },
-          });
+          throw new WorkspaceError(
+            "forbidden",
+            "Only the organization's administrators can change organization or group start page policies.",
+            {
+              detail: { resolution: "ask_admin" },
+            },
+          );
         }
 
         if (input.scope === "organization") {
           if (targetValue !== undefined && targetValue !== null) {
             if (!isKnownTarget(targetValue)) {
-              throw new WorkspaceError("invalid_input", `${targetValue} is not an available start page in this workspace.`);
+              throw new WorkspaceError(
+                "invalid_input",
+                `${targetValue} is not an available start page in this workspace.`,
+              );
             }
             if (targetValue === "company") {
-              const orgOff = new Set(await configuration.value<string[]>("workspace.servicesOff", { organization: context.workspace }).catch(() => []) ?? []);
+              const orgOff = new Set(
+                (await configuration
+                  .value<string[]>("workspace.servicesOff", { organization: context.workspace })
+                  .catch(() => [])) ?? [],
+              );
               const companyCheck = await checkCompanyHome(context, orgOff);
-              const available = Boolean(companyCheck?.open && companyCheck?.published) || await checkCompanyHomeAdmin(context, orgOff);
+              const available =
+                Boolean(companyCheck?.open && companyCheck?.published) ||
+                (await checkCompanyHomeAdmin(context, orgOff));
               if (!available) {
-                throw new WorkspaceError("invalid_input", "Company home must be designated and published before setting it as the start page.");
+                throw new WorkspaceError(
+                  "invalid_input",
+                  "Company home must be designated and published before setting it as the start page.",
+                );
               }
             }
           }
@@ -448,19 +591,31 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
           const at = { organization: context.workspace };
           if (targetValue !== undefined) {
             const current = await configuration.stored(START_PAGE_SETTING, "organization", at);
-            await configuration.change(START_PAGE_SETTING, "organization", at, {
-              value: targetValue === null ? undefined : targetValue,
-              expectedVersion: current.version,
-              actor: context.actor.id,
-            }, context);
+            await configuration.change(
+              START_PAGE_SETTING,
+              "organization",
+              at,
+              {
+                value: targetValue === null ? undefined : targetValue,
+                expectedVersion: current.version,
+                actor: context.actor.id,
+              },
+              context,
+            );
           }
           if (input.personalAllowed !== undefined) {
             const current = await configuration.stored(START_PAGE_PERSONAL_SETTING, "organization", at);
-            await configuration.change(START_PAGE_PERSONAL_SETTING, "organization", at, {
-              value: input.personalAllowed,
-              expectedVersion: current.version,
-              actor: context.actor.id,
-            }, context);
+            await configuration.change(
+              START_PAGE_PERSONAL_SETTING,
+              "organization",
+              at,
+              {
+                value: input.personalAllowed,
+                expectedVersion: current.version,
+                actor: context.actor.id,
+              },
+              context,
+            );
           }
           if (input.groupOrder !== undefined) {
             const currentOrder = await configuration.exceptionOrder(context.workspace, START_PAGE_SETTING);
@@ -478,7 +633,10 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
             ...(input.groupOrder !== undefined ? { groupOrder: [...new Set(input.groupOrder)] } : {}),
           };
           await events?.publish(context, startPagePolicyChanged.type, eventData, { subject: START_PAGE_SETTING });
-          noteAudit(context, { service: "workspace", resource: { workspace: context.workspace, type: "workspace.setting", id: START_PAGE_SETTING } });
+          noteAudit(context, {
+            service: "workspace",
+            resource: { workspace: context.workspace, type: "workspace.setting", id: START_PAGE_SETTING },
+          });
           return resolveForCaller(context);
         }
 
@@ -491,29 +649,49 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
           throw new WorkspaceError("not_found", `No group ${groupId} exists in this organization.`);
         }
         if (targetValue === undefined) {
-          throw new WorkspaceError("invalid_input", "Specify target (an app id, or null to remove this group's override).");
+          throw new WorkspaceError(
+            "invalid_input",
+            "Specify target (an app id, or null to remove this group's override).",
+          );
         }
         if (targetValue !== null) {
           if (!isKnownTarget(targetValue)) {
-            throw new WorkspaceError("invalid_input", `${targetValue} is not an available start page in this workspace.`);
+            throw new WorkspaceError(
+              "invalid_input",
+              `${targetValue} is not an available start page in this workspace.`,
+            );
           }
           if (targetValue === "company") {
-            const orgOff = new Set(await configuration.value<string[]>("workspace.servicesOff", { organization: context.workspace }).catch(() => []) ?? []);
+            const orgOff = new Set(
+              (await configuration
+                .value<string[]>("workspace.servicesOff", { organization: context.workspace })
+                .catch(() => [])) ?? [],
+            );
             const companyCheck = await checkCompanyHome(context, orgOff);
-            const available = Boolean(companyCheck?.open && companyCheck?.published) || await checkCompanyHomeAdmin(context, orgOff);
+            const available =
+              Boolean(companyCheck?.open && companyCheck?.published) || (await checkCompanyHomeAdmin(context, orgOff));
             if (!available) {
-              throw new WorkspaceError("invalid_input", "Company home must be designated and published before setting it as a group start page.");
+              throw new WorkspaceError(
+                "invalid_input",
+                "Company home must be designated and published before setting it as a group start page.",
+              );
             }
           }
         }
 
         const at = { organization: context.workspace, group: groupId };
         const current = await configuration.stored(START_PAGE_SETTING, "group", at);
-        await configuration.change(START_PAGE_SETTING, "group", at, {
-          value: targetValue === null ? undefined : targetValue,
-          expectedVersion: current.version,
-          actor: context.actor.id,
-        }, context);
+        await configuration.change(
+          START_PAGE_SETTING,
+          "group",
+          at,
+          {
+            value: targetValue === null ? undefined : targetValue,
+            expectedVersion: current.version,
+            actor: context.actor.id,
+          },
+          context,
+        );
 
         const currentOrder = await configuration.exceptionOrder(context.workspace, START_PAGE_SETTING);
         let nextOrder = currentOrder.groupIds.filter((id) => id !== groupId);
@@ -527,7 +705,9 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
             else nextOrder.push(groupId);
           }
         }
-        const orderChanged = nextOrder.length !== currentOrder.groupIds.length || nextOrder.some((id, idx) => currentOrder.groupIds[idx] !== id);
+        const orderChanged =
+          nextOrder.length !== currentOrder.groupIds.length ||
+          nextOrder.some((id, idx) => currentOrder.groupIds[idx] !== id);
         if (orderChanged) {
           await configuration.setExceptionOrder(context.workspace, START_PAGE_SETTING, {
             groupIds: nextOrder,
@@ -543,7 +723,10 @@ export function startPageCapabilities(options: StartPageOptions): Capability[] {
           ...(orderChanged ? { groupOrder: nextOrder } : {}),
         };
         await events?.publish(context, startPagePolicyChanged.type, eventData, { subject: groupId });
-        noteAudit(context, { service: "workspace", resource: { workspace: context.workspace, type: "workspace.setting", id: `${START_PAGE_SETTING}:${groupId}` } });
+        noteAudit(context, {
+          service: "workspace",
+          resource: { workspace: context.workspace, type: "workspace.setting", id: `${START_PAGE_SETTING}:${groupId}` },
+        });
         return resolveForCaller(context);
       },
     },

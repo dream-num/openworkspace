@@ -2,17 +2,23 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import type { AddressInfo } from "node:net";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
+import type {
+  AppAdoptionReport,
+  MemberActivityReport,
+  OrganizationTrendReport,
+} from "@open-workspace/core/admin-reports";
 import { routes } from "@open-workspace/core/api";
-import type { AppAdoptionReport, MemberActivityReport, OrganizationTrendReport } from "@open-workspace/core/admin-reports";
 import type { RecordingView } from "@open-workspace/core/call-artifacts";
-import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { homeserver, MATRIX_KEY } from "./chat-matrix.testing.ts";
 import { device, mediaStandIn, opus, signalingClient, track, vp8 } from "./rtc-media.testing.ts";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP0 Business Plus parity qualification: verifies that every qualified audit event family
@@ -37,15 +43,22 @@ import { accountsServer, type Headers } from "./testing.ts";
 const recorderScript = fileURLToPath(new URL("../../../tests/support/recorder.ts", import.meta.url));
 
 async function recorderStandIn(t: TestContext, secret: string) {
-  const child = spawn(process.execPath, ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", recorderScript], {
-    env: { ...process.env, PORT: "0", WORKSPACE_RECORDING_SECRET: secret },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
-  t.after(() => new Promise<void>((resolve) => {
-    if (child.exitCode !== null) return resolve();
-    child.once("exit", () => resolve());
-    child.kill();
-  }));
+  const child = spawn(
+    process.execPath,
+    ["--experimental-strip-types", "--no-warnings=ExperimentalWarning", recorderScript],
+    {
+      env: { ...process.env, PORT: "0", WORKSPACE_RECORDING_SECRET: secret },
+      stdio: ["ignore", "pipe", "inherit"],
+    },
+  );
+  t.after(
+    () =>
+      new Promise<void>((resolve) => {
+        if (child.exitCode !== null) return resolve();
+        child.once("exit", () => resolve());
+        child.kill();
+      }),
+  );
   return new Promise<string>((resolve, reject) => {
     child.stdout.on("data", (chunk: Buffer) => {
       const found = /listens on port (\d+)/.exec(chunk.toString());
@@ -55,7 +68,12 @@ async function recorderStandIn(t: TestContext, secret: string) {
   });
 }
 
-async function eventually<T>(read: () => Promise<T>, holds: (value: T) => boolean, what: string, ms = 30_000): Promise<T> {
+async function eventually<T>(
+  read: () => Promise<T>,
+  holds: (value: T) => boolean,
+  what: string,
+  ms = 30_000,
+): Promise<T> {
   const deadline = Date.now() + ms;
   for (;;) {
     const value = await read();
@@ -79,7 +97,8 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const server = await accountsServer(t, {
       WORKSPACE_TESTING: "1",
       WORKSPACE_RTC_GRANT_KEY: "synthetic-grant-key-used-only-in-audit-family-tests",
-      WORKSPACE_MODULES: "files,drive,organization,authorization,admin,chat,calendar,todos,contacts,rtc,meet,recording,notifications",
+      WORKSPACE_MODULES:
+        "files,drive,organization,authorization,admin,chat,calendar,todos,contacts,rtc,meet,recording,notifications",
       WORKSPACE_CHAT_MATRIX_URL: matrix,
       WORKSPACE_CHAT_MATRIX_JWT_KEY: MATRIX_KEY,
       WORKSPACE_RTC_MEDIA_URL: media.url,
@@ -110,9 +129,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const betaAdmin = await server.person("bob", "owner", "beta");
 
     const upload = async (as: Headers, name: string, body: string) => {
-      const made = await server.call("POST", routes.files, { kind: "upload", name, parentId: null, mediaType: "text/plain", size: Buffer.byteLength(body) }, as);
+      const made = await server.call(
+        "POST",
+        routes.files,
+        { kind: "upload", name, parentId: null, mediaType: "text/plain", size: Buffer.byteLength(body) },
+        as,
+      );
       assert.equal(made.status, 201, JSON.stringify(made.body));
-      const stored = await server.call("PUT", routes.fileBytes(made.body.id), body, { ...as, "content-type": "application/octet-stream" });
+      const stored = await server.call("PUT", routes.fileBytes(made.body.id), body, {
+        ...as,
+        "content-type": "application/octet-stream",
+      });
       assert.equal(stored.status, 200, JSON.stringify(stored.body));
       return made.body as { id: string; name: string };
     };
@@ -120,12 +147,24 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const startedAt = Date.now() - 1_000;
 
     // 1. Administrator actions (`admin.`)
-    const settings = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, ada);
+    const settings = await ok<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      ada,
+    );
     const mcpSetting = settings.find((entry) => entry.key === "workspace.mcpAdministration");
-    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: mcpSetting?.own?.version ?? 0 }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "workspace.mcpAdministration", value: true, expectedVersion: mcpSetting?.own?.version ?? 0 },
+      ada,
+    );
 
     // 2. Group administration (`organization.group.`)
-    const group = await ok<{ id: string }>("organization.group.save", { name: "Audit Group", description: "Group audit drill" }, ada);
+    const group = await ok<{ id: string }>(
+      "organization.group.save",
+      { name: "Audit Group", description: "Group audit drill" },
+      ada,
+    );
     await ok("organization.group.add", { id: group.id, kind: "user", member: "grace" }, ada);
     await ok("organization.group.remove", { id: group.id, kind: "user", member: "grace" }, ada);
 
@@ -139,27 +178,47 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 4. Calendar changes (`calendar.`)
     const cal = await ok<{ id: string }>("calendar.calendar.create", { name: "Team Schedule" }, ada);
-    const ev = await ok<{ id: string; version: number }>("calendar.event.create", {
-      calendar: cal.id,
-      title: "Architecture Review",
-      time: { kind: "zoned", start: "2026-12-10T10:00", end: "2026-12-10T11:00", timeZone: "UTC" },
-    }, ada);
-    await ok("calendar.event.update", { event: ev.id, expectedVersion: ev.version, title: "Architecture Review (Final)" }, ada);
+    const ev = await ok<{ id: string; version: number }>(
+      "calendar.event.create",
+      {
+        calendar: cal.id,
+        title: "Architecture Review",
+        time: { kind: "zoned", start: "2026-12-10T10:00", end: "2026-12-10T11:00", timeZone: "UTC" },
+      },
+      ada,
+    );
+    await ok(
+      "calendar.event.update",
+      { event: ev.id, expectedVersion: ev.version, title: "Architecture Review (Final)" },
+      ada,
+    );
 
     // 5. Chat activity (`chat.`) — message body must never leak into audit records.
-    const space = await ok<{ id: string }>("chat.conversation.create", { kind: "space", name: "Audit Room", people: ["grace"] }, ada);
+    const space = await ok<{ id: string }>(
+      "chat.conversation.create",
+      { kind: "space", name: "Audit Room", people: ["grace"] },
+      ada,
+    );
     const SECRET_CHAT_TEXT = "CONFIDENTIAL_CHAT_BODY_9911";
     await ok("chat.message.send", { conversation: space.id, text: SECRET_CHAT_TEXT }, grace);
 
     // 6. Address book activity (`contacts.`)
-    const contact = await ok<{ id: string; version: number }>("contacts.contact.create", {
-      contact: { name: { full: "Linus Partner" }, emails: ["linus@partner.example"] },
-    }, ada);
-    await ok("contacts.contact.update", {
-      id: contact.id,
-      expectedVersion: contact.version,
-      contact: { name: { full: "Linus Partner Updated" }, emails: ["linus@partner.example"] },
-    }, ada);
+    const contact = await ok<{ id: string; version: number }>(
+      "contacts.contact.create",
+      {
+        contact: { name: { full: "Linus Partner" }, emails: ["linus@partner.example"] },
+      },
+      ada,
+    );
+    await ok(
+      "contacts.contact.update",
+      {
+        id: contact.id,
+        expectedVersion: contact.version,
+        contact: { name: { full: "Linus Partner Updated" }, emails: ["linus@partner.example"] },
+      },
+      ada,
+    );
 
     // 7. Task activity (`todos.`)
     const list = await ok<{ id: string; version: number }>("todos.list.create", { title: "Release Checklist" }, ada);
@@ -169,17 +228,25 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // 8. Meet calls (`meet.`, `rtc.`) & Meeting recordings stored in Drive (`recording.`, `drive.`)
     const now = Date.now();
-    const { meeting } = await ok<{ meeting: { id: string; code: string } }>("meet.meeting.create", {
-      title: "Recorded Sync",
-      timeZone: "UTC",
-      start: now - 60_000,
-      end: now + 3_600_000,
-      invitees: ["grace"],
-    }, ada);
-    const joined = await ok<{ join: { call: { id: string; mediaEpoch: number }; endpoint: string; grant: string } }>("meet.session.join", {
-      code: meeting.code,
-      clientKind: "page",
-    }, ada);
+    const { meeting } = await ok<{ meeting: { id: string; code: string } }>(
+      "meet.meeting.create",
+      {
+        title: "Recorded Sync",
+        timeZone: "UTC",
+        start: now - 60_000,
+        end: now + 3_600_000,
+        invitees: ["grace"],
+      },
+      ada,
+    );
+    const joined = await ok<{ join: { call: { id: string; mediaEpoch: number }; endpoint: string; grant: string } }>(
+      "meet.session.join",
+      {
+        code: meeting.code,
+        clientKind: "page",
+      },
+      ada,
+    );
     const callId = joined.join.call.id;
     const client = await signalingClient(t, port, ada, {
       callId,
@@ -188,9 +255,17 @@ for (const engine of ["sqlite", "postgres"] as const) {
     });
     await client.ok("session.open", { grant: joined.join.grant });
     const transports = await client.transports(device(opus, vp8));
-    await client.ok("producer.create", { transport: transports.send, source: "microphone", rtpParameters: track(opus) });
+    await client.ok("producer.create", {
+      transport: transports.send,
+      source: "microphone",
+      rtpParameters: track(opus),
+    });
 
-    const recStart = await ok<{ recording: { id: string } }>("recording.recording.start", { call: callId, mode: "audio" }, ada);
+    const recStart = await ok<{ recording: { id: string } }>(
+      "recording.recording.start",
+      { call: callId, mode: "audio" },
+      ada,
+    );
     const recordingId = recStart.recording.id;
     await eventually(
       () => ok<{ recording?: { state: string } }>("recording.call.get", { call: callId }, ada),
@@ -206,10 +281,28 @@ for (const engine of ["sqlite", "postgres"] as const) {
     );
     await ok("rtc.call.end", { call: callId }, ada);
     const recordingFileId = finished.drive!.file;
-    const exportedRec = await ok<{ objects: { name: string; url: string }[] }>("recording.recording.export", { recording: recordingId }, ada);
+    const exportedRec = await ok<{ objects: { name: string; url: string }[] }>(
+      "recording.recording.export",
+      { recording: recordingId },
+      ada,
+    );
     assert.ok(exportedRec.objects.length >= 1);
-    assert.equal((await server.call("GET", `/workspace-api/recording/recordings/${recordingId}/objects/${encodeURIComponent(exportedRec.objects[0].name)}`, undefined, ada)).status, 200);
-    await ok("drive.access.grant", { id: recordingFileId, subject: { kind: "user", id: "grace" }, role: "viewer" }, ada);
+    assert.equal(
+      (
+        await server.call(
+          "GET",
+          `/workspace-api/recording/recordings/${recordingId}/objects/${encodeURIComponent(exportedRec.objects[0].name)}`,
+          undefined,
+          ada,
+        )
+      ).status,
+      200,
+    );
+    await ok(
+      "drive.access.grant",
+      { id: recordingFileId, subject: { kind: "user", id: "grace" }, role: "viewer" },
+      ada,
+    );
 
     // 9. Administrator access to data (`drive.admin.`, `chat.admin.`, `admin.export.`)
     await ok("drive.admin.file.search", { query: "Q4-Summary" }, ada);
@@ -228,20 +321,69 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Verify EVERY family via `admin.audit.list` filters!
     const families: { name: string; kind: string; expected: string[] }[] = [
       { name: "Administrator actions", kind: "admin.", expected: ["admin.setting.change", "admin.export.create"] },
-      { name: "Calendar changes", kind: "calendar.", expected: ["calendar.calendar.create", "calendar.event.create", "calendar.event.update"] },
-      { name: "Chat activity", kind: "chat.", expected: ["chat.conversation.create", "chat.message.send", "chat.admin.overview.get", "chat.admin.conversation.list"] },
-      { name: "Drive file activity", kind: "drive.", expected: ["drive.folder.create", "drive.access.grant", "drive.file.download", "drive.file.trash", "drive.file.restore", "drive.admin.file.search", "drive.admin.file.get"] },
-      { name: "Group administration", kind: "organization.group.", expected: ["organization.group.save", "organization.group.add", "organization.group.remove"] },
+      {
+        name: "Calendar changes",
+        kind: "calendar.",
+        expected: ["calendar.calendar.create", "calendar.event.create", "calendar.event.update"],
+      },
+      {
+        name: "Chat activity",
+        kind: "chat.",
+        expected: [
+          "chat.conversation.create",
+          "chat.message.send",
+          "chat.admin.overview.get",
+          "chat.admin.conversation.list",
+        ],
+      },
+      {
+        name: "Drive file activity",
+        kind: "drive.",
+        expected: [
+          "drive.folder.create",
+          "drive.access.grant",
+          "drive.file.download",
+          "drive.file.trash",
+          "drive.file.restore",
+          "drive.admin.file.search",
+          "drive.admin.file.get",
+        ],
+      },
+      {
+        name: "Group administration",
+        kind: "organization.group.",
+        expected: ["organization.group.save", "organization.group.add", "organization.group.remove"],
+      },
       { name: "Meet calls", kind: "meet.", expected: ["meet.meeting.create", "meet.session.join"] },
       { name: "RTC calls", kind: "rtc.", expected: ["rtc.call.end"] },
-      { name: "Meeting recordings", kind: "recording.", expected: ["recording.recording.start", "recording.recording.stop", "recording.recording.export"] },
-      { name: "Administrator access to data (Drive)", kind: "drive.admin.", expected: ["drive.admin.file.search", "drive.admin.file.get"] },
-      { name: "Address book activity", kind: "contacts.", expected: ["contacts.contact.create", "contacts.contact.update"] },
-      { name: "Task activity", kind: "todos.", expected: ["todos.list.create", "todos.list.update", "todos.item.create", "todos.item.complete"] },
+      {
+        name: "Meeting recordings",
+        kind: "recording.",
+        expected: ["recording.recording.start", "recording.recording.stop", "recording.recording.export"],
+      },
+      {
+        name: "Administrator access to data (Drive)",
+        kind: "drive.admin.",
+        expected: ["drive.admin.file.search", "drive.admin.file.get"],
+      },
+      {
+        name: "Address book activity",
+        kind: "contacts.",
+        expected: ["contacts.contact.create", "contacts.contact.update"],
+      },
+      {
+        name: "Task activity",
+        kind: "todos.",
+        expected: ["todos.list.create", "todos.list.update", "todos.item.create", "todos.item.complete"],
+      },
     ];
 
     for (const family of families) {
-      const records = await ok<AuditRecord[]>("admin.audit.list", { kind: family.kind, from: startedAt, limit: 200 }, ada);
+      const records = await ok<AuditRecord[]>(
+        "admin.audit.list",
+        { kind: family.kind, from: startedAt, limit: 200 },
+        ada,
+      );
       assert.ok(records.length > 0, `${family.name} (${family.kind}) must have audit records`);
       for (const rec of records) {
         assert.ok(rec.capability.startsWith(family.kind), `${family.name}: unexpected capability ${rec.capability}`);
@@ -256,19 +398,33 @@ for (const engine of ["sqlite", "postgres"] as const) {
     // Recording stored in Drive is audited across both `recording.` and `drive.access.` / `drive.admin.` families.
     await ok("drive.admin.file.transfer", { id: recordingFileId, to: "grace" }, ada);
     const recDriveAudit = await ok<AuditRecord[]>("admin.audit.list", { kind: "drive.admin.", from: startedAt }, ada);
-    assert.ok(recDriveAudit.some((rec) => rec.capability === "drive.admin.file.transfer"), "Drive transfer of stored meeting recording is audited under drive.admin.");
-    const reportDownloadAudit = await ok<AuditRecord[]>("admin.audit.list", { kind: "drive.file.download", resource: report.id, from: startedAt }, ada);
+    assert.ok(
+      recDriveAudit.some((rec) => rec.capability === "drive.admin.file.transfer"),
+      "Drive transfer of stored meeting recording is audited under drive.admin.",
+    );
+    const reportDownloadAudit = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { kind: "drive.file.download", resource: report.id, from: startedAt },
+      ada,
+    );
     assert.ok(reportDownloadAudit.length >= 1, "Drive download is filterable by file resource id");
 
     // Chat audit records must never contain message body text.
-    const chatRecords = await ok<AuditRecord[]>("admin.audit.list", { kind: "chat.", from: startedAt, limit: 200 }, ada);
+    const chatRecords = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { kind: "chat.", from: startedAt, limit: 200 },
+      ada,
+    );
     assert.doesNotMatch(JSON.stringify(chatRecords), new RegExp(SECRET_CHAT_TEXT));
 
     // Cross-org isolation: betaAdmin sees only org B records, never org A records.
     const betaRecords = await ok<AuditRecord[]>("admin.audit.list", { limit: 200 }, betaAdmin);
     assert.ok(betaRecords.some((rec) => rec.capability === "drive.folder.create"));
     assert.ok(betaRecords.every((rec) => rec.workspace === "beta"));
-    assert.equal(betaRecords.some((rec) => rec.capability === "contacts.contact.create"), false);
+    assert.equal(
+      betaRecords.some((rec) => rec.capability === "contacts.contact.create"),
+      false,
+    );
 
     // Export CSV and JSON for a filtered family and confirm the export itself is audited.
     const exportedCsv = await ok<{ name: string; mediaType: string; content: string; count: number }>(
@@ -281,7 +437,11 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.match(exportedCsv.content, /drive\.file\.download/);
     assert.match(exportedCsv.content, new RegExp(report.id));
 
-    const exportAudit = await ok<AuditRecord[]>("admin.audit.list", { capability: "admin.audit.export", from: startedAt }, ada);
+    const exportAudit = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { capability: "admin.audit.export", from: startedAt },
+      ada,
+    );
     assert.ok(exportAudit.length >= 1, "admin.audit.export itself is audited as administrator data access");
 
     // Populate organization to 10 active non-guest members so Part S.1 minimum group size (default 10) allows aggregate reports.
@@ -293,12 +453,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const trends = await ok<OrganizationTrendReport>("admin.report.trends", { days: 7 }, ada);
     assert.ok(trends.totals);
     assert.ok(trends.totals.filesShared >= 1, `expected filesShared >= 1, got ${trends.totals.filesShared}`);
-    assert.ok(trends.totals.filesDownloaded >= 1, `expected filesDownloaded >= 1, got ${trends.totals.filesDownloaded}`);
+    assert.ok(
+      trends.totals.filesDownloaded >= 1,
+      `expected filesDownloaded >= 1, got ${trends.totals.filesDownloaded}`,
+    );
 
     const apps = await ok<AppAdoptionReport>("admin.report.apps", { days: 7 }, ada);
     assert.ok(apps.apps);
     const driveApp = apps.apps.find((entry) => entry.app === "drive");
-    assert.ok(driveApp && driveApp.activeUsers >= 2 && driveApp.succeededActions >= 4, `unexpected drive app report: ${JSON.stringify(driveApp)}`);
+    assert.ok(
+      driveApp && driveApp.activeUsers >= 2 && driveApp.succeededActions >= 4,
+      `unexpected drive app report: ${JSON.stringify(driveApp)}`,
+    );
 
     const driveActivity = await ok<MemberActivityReport>("admin.report.activity", { days: 7, kind: "drive." }, ada);
     assert.ok(driveActivity.rows.some((entry) => entry.actorId === "grace" && entry.totalActions >= 1));

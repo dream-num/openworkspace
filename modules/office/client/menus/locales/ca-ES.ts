@@ -645,5 +645,5 @@ export default {
   "office.menu.view.watermark.draft": "Esborrany",
   "office.menu.view.watermark.name": "Nom del fitxer",
   "office.menu.view.watermark.none": "Sense filigrana",
-  "office.menu.view.zoom": "Zoom"
+  "office.menu.view.zoom": "Zoom",
 };

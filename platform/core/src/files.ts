@@ -5,7 +5,8 @@
  * as it is and answer with the entry to store, or throw a `CatalogError` that says what is wrong.
  */
 import type { FileCapabilities, Role } from "./access.ts";
-import { fileAiDisclosureSummarySchema, type FileAiDisclosureSummary } from "./ai-disclosure.ts";
+import { fileAiDisclosureSummarySchema } from "./ai-disclosure.ts";
+import type { FileAiDisclosureSummary } from "./ai-disclosure.ts";
 import type { FileLabelSummary } from "./document-management.ts";
 import type { FileLockSummary } from "./drive-approvals.ts";
 import type { EventDefinition } from "./event.ts";
@@ -21,11 +22,20 @@ export const isFolderItemEvent = (type: unknown) => type === folderItemAdded || 
 
 /** Only a person's own completed binary upload can serve as a first-hour source for their agent (SET-024). */
 export const fileSavedEvent = {
-  type: "files.file.saved", version: 1, resource: FILE_RESOURCE_TYPE,
-  description: "A file's content was saved, by an editor, an upload or a program. revision is the content's new revision. personalUpload is present only when verified bytes of an ordinary upload were committed for a signed-in person acting directly.",
+  type: "files.file.saved",
+  version: 1,
+  resource: FILE_RESOURCE_TYPE,
+  description:
+    "A file's content was saved, by an editor, an upload or a program. revision is the content's new revision. personalUpload is present only when verified bytes of an ordinary upload were committed for a signed-in person acting directly.",
   data: {
-    type: "object", required: ["id", "kind", "revision"],
-    properties: { id: { type: "string" }, kind: { type: "string" }, revision: { type: "number" }, personalUpload: { const: true } },
+    type: "object",
+    required: ["id", "kind", "revision"],
+    properties: {
+      id: { type: "string" },
+      kind: { type: "string" },
+      revision: { type: "number" },
+      personalUpload: { const: true },
+    },
     dependencies: { personalUpload: { properties: { kind: { const: "upload" } } } },
   },
 } as const satisfies EventDefinition;
@@ -204,8 +214,9 @@ export interface NewFile {
 }
 
 /** The fields of a file that can be changed after it exists. */
-export type FilePatch = Partial<Pick<WorkspaceFile,
-  "name" | "parentId" | "starred" | "openedAt" | "trashedAt" | "watermark" | "kind" | "importName">>;
+export type FilePatch = Partial<
+  Pick<WorkspaceFile, "name" | "parentId" | "starred" | "openedAt" | "trashedAt" | "watermark" | "kind" | "importName">
+>;
 
 function requireFolder(files: WorkspaceFile[], parentId: string | null) {
   if (parentId === null) return;
@@ -215,11 +226,17 @@ function requireFolder(files: WorkspaceFile[], parentId: string | null) {
 
 export function planCreate(files: WorkspaceFile[], input: NewFile, now: number): WorkspaceFile {
   // Shared drives sit next to My files and cannot be nested.
-  if (input.kind === "project" && input.parentId !== null) throw new CatalogError("A shared drive stays at the top level.");
+  if (input.kind === "project" && input.parentId !== null)
+    throw new CatalogError("A shared drive stays at the top level.");
   requireFolder(files, input.parentId);
   return {
-    id: input.id, kind: input.kind, parentId: input.parentId, name: input.name,
-    templateId: input.templateId, createdAt: now, modifiedAt: now,
+    id: input.id,
+    kind: input.kind,
+    parentId: input.parentId,
+    name: input.name,
+    templateId: input.templateId,
+    createdAt: now,
+    modifiedAt: now,
     // Only an upload describes its bytes; an editor file holding bytes is waiting to be converted.
     ...(input.kind === "upload" ? { mediaType: input.mediaType, size: input.size } : { importName: input.importName }),
     preview: input.preview,
@@ -230,7 +247,8 @@ export function planUpdate(files: WorkspaceFile[], id: string, patch: FilePatch,
   const file = files.find((candidate) => candidate.id === id);
   if (!file) throw new CatalogError("The file is unavailable.");
   if ("parentId" in patch && patch.parentId !== undefined) {
-    if (file.kind === "project" && patch.parentId !== null) throw new CatalogError("A shared drive stays at the top level.");
+    if (file.kind === "project" && patch.parentId !== null)
+      throw new CatalogError("A shared drive stays at the top level.");
     requireFolder(files, patch.parentId);
     const destination = files.find((candidate) => candidate.id === patch.parentId);
     if (destination && (destination.id === id || ancestry(files, destination).some((parent) => parent.id === id))) {
@@ -238,21 +256,32 @@ export function planUpdate(files: WorkspaceFile[], id: string, patch: FilePatch,
     }
   }
   // A file restored from a folder that is still in Trash comes back at the top, where it can be seen.
-  if ("trashedAt" in patch && patch.trashedAt === undefined && ancestry(files, file).some((parent) => parent.trashedAt)) {
+  if (
+    "trashedAt" in patch &&
+    patch.trashedAt === undefined &&
+    ancestry(files, file).some((parent) => parent.trashedAt)
+  ) {
     patch = { ...patch, parentId: null };
   }
   return { ...file, ...patch, modifiedAt: patch.name || "parentId" in patch ? now : file.modifiedAt };
 }
 
 /** What an editor is told when it saves over content it never loaded. */
-export const CHANGED_ELSEWHERE = "This file was changed somewhere else since it was opened here. Reload to see the changes. What was done here since then is not saved.";
+export const CHANGED_ELSEWHERE =
+  "This file was changed somewhere else since it was opened here. Reload to see the changes. What was done here since then is not saved.";
 
 /**
  * The entry of a file whose content was just saved. `base` is the revision of the content the save was made
  * from (`contentRevision`): when the file has moved on since, another editor or a program saved in between,
  * and saving over that would lose it without a word.
  */
-export function planSave(files: WorkspaceFile[], id: string, preview: string, now: number, base?: number): WorkspaceFile {
+export function planSave(
+  files: WorkspaceFile[],
+  id: string,
+  preview: string,
+  now: number,
+  base?: number,
+): WorkspaceFile {
   const file = files.find((entry) => entry.id === id);
   if (!file || isTrashed(files, file)) throw new CatalogError("The file is unavailable.");
   if (base !== undefined && base !== contentRevision(file)) throw new CatalogError(CHANGED_ELSEWHERE);
@@ -264,21 +293,43 @@ export function planSave(files: WorkspaceFile[], id: string, preview: string, no
 /** The entry of a copy. Its content is the source's; an editor rewrites the unit ID inside when it opens it. */
 export function planCopy(files: WorkspaceFile[], id: string, copyId: string, name: string, now: number): WorkspaceFile {
   const source = files.find((entry) => entry.id === id);
-  if (!source || source.kind === "folder" || isTrashed(files, source)) throw new CatalogError("The file is unavailable.");
+  if (!source || source.kind === "folder" || isTrashed(files, source))
+    throw new CatalogError("The file is unavailable.");
   // A copy is the workspace's own file, wherever the original is kept.
-  return { ...source, id: copyId, name, createdAt: now, modifiedAt: now, openedAt: undefined, starred: false, source: undefined };
+  return {
+    ...source,
+    id: copyId,
+    name,
+    createdAt: now,
+    modifiedAt: now,
+    openedAt: undefined,
+    starred: false,
+    source: undefined,
+  };
 }
 
 /**
  * The entry of an editor file made from an uploaded Office or PDF file. It appears next to the upload and holds
  * the upload's bytes until its editor converts them on first open. The upload itself stays as it is.
  */
-export function planConversion(files: WorkspaceFile[], id: string, newId: string, kind: Kind, now: number): WorkspaceFile {
+export function planConversion(
+  files: WorkspaceFile[],
+  id: string,
+  newId: string,
+  kind: Kind,
+  now: number,
+): WorkspaceFile {
   const source = files.find((entry) => entry.id === id);
-  if (!source || source.kind !== "upload" || isTrashed(files, source)) throw new CatalogError("The uploaded file is unavailable.");
+  if (!source || source.kind !== "upload" || isTrashed(files, source))
+    throw new CatalogError("The uploaded file is unavailable.");
   return {
-    id: newId, kind, parentId: source.parentId, name: source.name.replace(/\.[^.]+$/, "") || source.name,
-    importName: source.name, createdAt: now, modifiedAt: now,
+    id: newId,
+    kind,
+    parentId: source.parentId,
+    name: source.name.replace(/\.[^.]+$/, "") || source.name,
+    importName: source.name,
+    createdAt: now,
+    modifiedAt: now,
   };
 }
 
@@ -286,7 +337,8 @@ export function planConversion(files: WorkspaceFile[], id: string, newId: string
 export function planRemoval(files: WorkspaceFile[], id: string): string[] {
   const file = files.find((candidate) => candidate.id === id);
   if (!file?.trashedAt) throw new CatalogError("Move the file to Trash first.");
-  return files.filter((candidate) => candidate.id === id || ancestry(files, candidate).some((parent) => parent.id === id))
+  return files
+    .filter((candidate) => candidate.id === id || ancestry(files, candidate).some((parent) => parent.id === id))
     .map((candidate) => candidate.id);
 }
 
@@ -300,7 +352,11 @@ export const fileEntrySchema = {
   properties: {
     id: { type: "string", description: "The id the other capabilities take." },
     name: { type: "string" },
-    kind: { type: "string", description: "folder, project (a shared drive), upload, or the kind of an app's file: sheet, doc, smartdoc, slide, base, board, pdf, flow." },
+    kind: {
+      type: "string",
+      description:
+        "folder, project (a shared drive), upload, or the kind of an app's file: sheet, doc, smartdoc, slide, base, board, pdf, flow.",
+    },
     parentId: { type: ["string", "null"], description: "The folder or shared drive it is in, or null at the top." },
     driveId: { type: "string", description: "The shared drive that owns the entry, when it is in one." },
     createdAt: { type: "number", description: "Milliseconds since 1970." },
@@ -311,19 +367,35 @@ export const fileEntrySchema = {
     starred: { type: "boolean" },
     templateId: { type: "string" },
     watermark: { type: "string" },
-    importName: { type: "string", description: "The Office or PDF file it is converted from, until its editor has opened it." },
+    importName: {
+      type: "string",
+      description: "The Office or PDF file it is converted from, until its editor has opened it.",
+    },
     mediaType: { type: "string" },
     size: { type: "number", description: "Bytes, for an upload." },
     source: {
-      type: "object", description: "Set for a file mounted from an outside source, such as Nextcloud: the source keeps it, and it only reads here.",
-      properties: { provider: { type: "string", description: "The connector that reaches it." }, id: { type: "string", description: "The file's id at the source." }, path: { type: "string", description: "Where it was at the source when it was mounted." } },
+      type: "object",
+      description:
+        "Set for a file mounted from an outside source, such as Nextcloud: the source keeps it, and it only reads here.",
+      properties: {
+        provider: { type: "string", description: "The connector that reaches it." },
+        id: { type: "string", description: "The file's id at the source." },
+        path: { type: "string", description: "Where it was at the source when it was mounted." },
+      },
     },
     preview: { type: "string", description: "A few lines of its text." },
     firstDaySample: { const: true, description: "An enrolled first-day original in the caller’s personal Drive." },
-    owner: { type: "object", description: "Whose it is: their id and name, and whether it is the caller.", properties: { id: { type: "string" }, name: { type: "string" }, me: { type: "boolean" } } },
+    owner: {
+      type: "object",
+      description: "Whose it is: their id and name, and whether it is the caller.",
+      properties: { id: { type: "string" }, name: { type: "string" }, me: { type: "boolean" } },
+    },
     role: { enum: ["viewer", "commenter", "editor", "manager"], description: "The caller's role on it." },
     capabilities: { type: "object", description: "What the caller may do with it, as canEdit, canShare and the like." },
-    shared: { type: "boolean", description: "Shared with the caller on its own, rather than through a folder they see." },
+    shared: {
+      type: "boolean",
+      description: "Shared with the caller on its own, rather than through a folder they see.",
+    },
     labels: {
       type: "array",
       description: "Organization classification labels attached to this file.",
@@ -400,12 +472,18 @@ export const fileDraftSchema = {
     fileId: { type: "string", description: "The file it is a draft of." },
     name: { type: "string", description: "The file's name." },
     kind: { type: "string", description: "The file's kind: sheet, doc, slide and so on." },
-    reason: { enum: DRAFT_REASONS, description: "conflict: the file moved on while the changes were made; failed: saving kept failing." },
+    reason: {
+      enum: DRAFT_REASONS,
+      description: "conflict: the file moved on while the changes were made; failed: saving kept failing.",
+    },
     base: { type: "number", description: "The revision of the file's content the changes were made from, when known." },
     keptAt: { type: "number", description: "When it was kept, in milliseconds since 1970." },
     size: { type: "number", description: "The characters of its content." },
     preview: { type: "string", description: "A few lines of its text." },
-    content: { description: "The editor's content as kept, a Univer snapshot for the Office editors; only when one draft is read." },
+    content: {
+      description:
+        "The editor's content as kept, a Univer snapshot for the Office editors; only when one draft is read.",
+    },
   },
   required: ["fileId", "name", "kind", "reason", "keptAt", "size"],
 } as const;

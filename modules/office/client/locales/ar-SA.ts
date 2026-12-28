@@ -2,29 +2,36 @@ export default {
   "office.admin.advanced": "الإعدادات المتقدّمة",
   "office.admin.collaboration.beyond": "يتجاوز عدد الخوادم حد الترخيص. قلّل العدد أو حدّث الترخيص.",
   "office.admin.collaboration.check": "التحقّق من الترخيص",
-  "office.admin.collaboration.hint": "يمكن لعدّة أشخاص التحرير معًا على خادم واحد. بعد تفعيل الوصول عبر الشبكة المحلية، شارك عنوان LAN مع مستخدمي شبكتك. يعمل localhost و127.* على جهازك فقط.",
-  "office.admin.collaboration.limit": "يسمح ترخيص Univer باستخدام {count, plural, one {عقدة واحدة} two {عقدتين} few {# عُقد} other {# عقدة}}.",
-  "office.admin.collaboration.localHint": "للتحرير المشترك عبر شبكتك، احصل أولًا على ترخيص يشمل عنوان LAN. ثم فعّل الوصول عبر الشبكة المحلية وشارك العنوان.",
+  "office.admin.collaboration.hint":
+    "يمكن لعدّة أشخاص التحرير معًا على خادم واحد. بعد تفعيل الوصول عبر الشبكة المحلية، شارك عنوان LAN مع مستخدمي شبكتك. يعمل localhost و127.* على جهازك فقط.",
+  "office.admin.collaboration.limit":
+    "يسمح ترخيص Univer باستخدام {count, plural, one {عقدة واحدة} two {عقدتين} few {# عُقد} other {# عقدة}}.",
+  "office.admin.collaboration.localHint":
+    "للتحرير المشترك عبر شبكتك، احصل أولًا على ترخيص يشمل عنوان LAN. ثم فعّل الوصول عبر الشبكة المحلية وشارك العنوان.",
   "office.admin.collaboration.missing": "لم يرسل أي خادم تعاون تقريرًا بعد. تأكّد من تشغيل خدمة التعاون.",
   "office.admin.collaboration.noLimit": "لا يقيّد ترخيص Univer عدد العُقد.",
   "office.admin.collaboration.one": "جهاز واحد",
   "office.admin.collaboration.oneHint": "لا يلزم ترخيص لعدّة عُقد إلا عند استخدام أكثر من خادم تعاون.",
-  "office.admin.collaboration.online": "{count, plural, zero {لا خوادم تعاون متصلة} one {خادم تعاون واحد متصل} two {خادما تعاون متصلان} few {# خوادم تعاون متصلة} other {# خادم تعاون متصل}}",
+  "office.admin.collaboration.online":
+    "{count, plural, zero {لا خوادم تعاون متصلة} one {خادم تعاون واحد متصل} two {خادما تعاون متصلان} few {# خوادم تعاون متصلة} other {# خادم تعاون متصل}}",
   "office.admin.collaboration.refused": "مقتصر على خادم واحد",
-  "office.admin.collaboration.refusedHint": "لإبقاء التعديلات متزامنة، اجعل الجميع يستخدمون خادم التعاون نفسه. لاستخدام خوادم إضافية، ارفع ترخيصًا لعدّة عُقد أدناه.",
+  "office.admin.collaboration.refusedHint":
+    "لإبقاء التعديلات متزامنة، اجعل الجميع يستخدمون خادم التعاون نفسه. لاستخدام خوادم إضافية، ارفع ترخيصًا لعدّة عُقد أدناه.",
   "office.admin.collaboration.several": "التحرير عبر الخوادم",
   "office.admin.collaboration.severalHint": "يمكن للمحرّرين المتصلين بخوادم مختلفة العمل معًا على المستند نفسه.",
   "office.admin.collaboration.title": "خوادم التعاون",
   "office.admin.docMgmt.accentColor": "لون التمييز الأساسي",
   "office.admin.docMgmt.accentPlaceholder": "أدخِل inherit أو #1a73e8",
   "office.admin.docMgmt.archiveTemplate": "أرشفة",
-  "office.admin.docMgmt.brandingLead": "تطبيق خط المؤسسة ولون التمييز ونص رأس الصفحة ومظهر الشرائح تلقائيًا عند إنشاء الأعضاء مستندات جديدة.",
+  "office.admin.docMgmt.brandingLead":
+    "تطبيق خط المؤسسة ولون التمييز ونص رأس الصفحة ومظهر الشرائح تلقائيًا عند إنشاء الأعضاء مستندات جديدة.",
   "office.admin.docMgmt.brandingSaved": "تم حفظ الإعدادات التلقائية لهوية المستندات.",
   "office.admin.docMgmt.brandingTitle": "هوية المستندات البصرية",
   "office.admin.docMgmt.defaultCategory": "عام",
   "office.admin.docMgmt.deleteTemplate": "حذف",
   "office.admin.docMgmt.effectivePreview": "القيم التلقائية السارية",
-  "office.admin.docMgmt.effectiveSummary": "الخط: {font} · لون التمييز: {color} · رأس الصفحة: {header} · مظهر الشرائح: {theme}",
+  "office.admin.docMgmt.effectiveSummary":
+    "الخط: {font} · لون التمييز: {color} · رأس الصفحة: {header} · مظهر الشرائح: {theme}",
   "office.admin.docMgmt.enableBranding": "تطبيق إعدادات هوية المستندات التلقائية تلقائيًا",
   "office.admin.docMgmt.fontFamily": "عائلة الخطوط التلقائية",
   "office.admin.docMgmt.headerNone": "بلا",
@@ -35,7 +42,8 @@ export default {
   "office.admin.docMgmt.publishTemplate": "نشر النموذج",
   "office.admin.docMgmt.restoreTemplate": "نشر",
   "office.admin.docMgmt.saveBranding": "حفظ القيم التلقائية للهوية",
-  "office.admin.docMgmt.sheetHeaderStyle": "تنسيق خلايا العنوان في الصف الأول ولون علامة تبويب الورقة في جداول البيانات الجديدة",
+  "office.admin.docMgmt.sheetHeaderStyle":
+    "تنسيق خلايا العنوان في الصف الأول ولون علامة تبويب الورقة في جداول البيانات الجديدة",
   "office.admin.docMgmt.slideTheme": "مظهر الشرائح التلقائي",
   "office.admin.docMgmt.slideTheme.dark": "داكن",
   "office.admin.docMgmt.slideTheme.light": "فاتح",
@@ -60,18 +68,22 @@ export default {
   "office.admin.docMgmt.title": "مكتبة النماذج",
   "office.admin.docMgmt.useOrgBrand": "استخدام هوية المؤسسة (الحساب › العلامة التجارية) للحقول الموروثة",
   "office.admin.exchange.cluster": "فتح إعدادات العنقود",
-  "office.admin.exchange.hint": "إذا أبطأ تحويل الملفات الكبيرة عملية التحرير، يمكنك إضافة خادم مخصّص واحد دون استهلاك حصة خوادم التعاون.",
+  "office.admin.exchange.hint":
+    "إذا أبطأ تحويل الملفات الكبيرة عملية التحرير، يمكنك إضافة خادم مخصّص واحد دون استهلاك حصة خوادم التعاون.",
   "office.admin.exchange.license": "التحقّق من الترخيص",
   "office.admin.exchange.licenseHint": "أبلغ خادم تحويل عن مشكلة بالترخيص. راجع التفاصيل في الإعدادات المتقدّمة.",
   "office.admin.exchange.missing": "لم يتم اكتشاف خدمة",
-  "office.admin.exchange.missingHint": "تأكّد من تشغيل خدمة الخلفية (worker). قد تضطر عمليات الاستيراد والتصدير إلى الانتظار.",
+  "office.admin.exchange.missingHint":
+    "تأكّد من تشغيل خدمة الخلفية (worker). قد تضطر عمليات الاستيراد والتصدير إلى الانتظار.",
   "office.admin.exchange.offline": "الخادم المخصّص غير متاح",
-  "office.admin.exchange.offlineHint": "ستظل عمليات الاستيراد والتصدير معلّقة. أعِد تشغيل الخادم أو أزِله من العنقود لتتولّى خدمات الخلفية المعالجة.",
+  "office.admin.exchange.offlineHint":
+    "ستظل عمليات الاستيراد والتصدير معلّقة. أعِد تشغيل الخادم أو أزِله من العنقود لتتولّى خدمات الخلفية المعالجة.",
   "office.admin.exchange.online": "الخادم المخصّص متصل",
   "office.admin.exchange.onlineHint": "يقتصر عمل هذا الخادم على عمليات الاستيراد والتصدير في Office.",
   "office.admin.exchange.settings.name": "إعدادات Univer Office",
   "office.admin.exchange.shared": "معالجة في الخلفية",
-  "office.admin.exchange.sharedHint": "لا حاجة إلى خادم إضافي. لتخصيص خادم، أنشئ رمز انضمام لخدمة exchange في قسم العنقود.",
+  "office.admin.exchange.sharedHint":
+    "لا حاجة إلى خادم إضافي. لتخصيص خادم، أنشئ رمز انضمام لخدمة exchange في قسم العنقود.",
   "office.admin.exchange.title": "الاستيراد والتصدير في Office",
   "office.admin.exchange.waiting": "بانتظار تقرير الحالة",
   "office.admin.exchange.waitingHint": "لم ترسل خدمة الاستيراد والتصدير تقريرًا بعد. تأكّد من بدء تشغيل الخادم المخصّص.",
@@ -86,8 +98,10 @@ export default {
   "office.admin.library.clear": "إلغاء تحديد الملف",
   "office.admin.library.confirmDelete": "هل تريد إزالة النموذج نهائيًا؟",
   "office.admin.library.confirmHide": "هل تريد إزالة هذا النموذج من معرض {audience}؟ ستبقى الملفات الحالية كما هي.",
-  "office.admin.library.confirmRestore": "هل تريد استعادة هذا النموذج للفئة «{audience}»؟ تبقى القيود الأخرى على الجمهور سارية.",
-  "office.admin.library.count": "{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} other {# نموذج}}",
+  "office.admin.library.confirmRestore":
+    "هل تريد استعادة هذا النموذج للفئة «{audience}»؟ تبقى القيود الأخرى على الجمهور سارية.",
+  "office.admin.library.count":
+    "{count, plural, zero {لا نماذج} one {نموذج واحد} two {نموذجان} few {# نماذج} other {# نموذج}}",
   "office.admin.library.cover.failed": "فشل",
   "office.admin.library.cover.queued": "جارٍ التصيير",
   "office.admin.library.cover.unavailable": "الأغلفة متوقفة",
@@ -102,9 +116,11 @@ export default {
   "office.admin.library.editTitle": "تعديل النموذج",
   "office.admin.library.empty": "أنشئ فئة لقسمك قبل نشر النماذج.",
   "office.admin.library.emptyHint": "لا توجد نماذج متاحة. تظهر الفئة في لوحة الإدارة فقط.",
-  "office.admin.library.fileHelp": "اختَر ملفًا أو أكثر لهذا المحرّر. تُضاف مهمة إنشاء الأغلفة إلى قائمة الانتظار تلقائيًا بعد النشر.",
+  "office.admin.library.fileHelp":
+    "اختَر ملفًا أو أكثر لهذا المحرّر. تُضاف مهمة إنشاء الأغلفة إلى قائمة الانتظار تلقائيًا بعد النشر.",
   "office.admin.library.fileTitle": "عنوان {name}",
-  "office.admin.library.help": "تحدّد كل فئة المحرّر ومن يمكنه استخدام نماذجها. مثلًا، يمكنك مشاركة جداول البيانات الشهرية مع قسم المالية. يؤدي إيقاف الفئة إلى إخفاء نماذجها دون تغيير الملفات الحالية.",
+  "office.admin.library.help":
+    "تحدّد كل فئة المحرّر ومن يمكنه استخدام نماذجها. مثلًا، يمكنك مشاركة جداول البيانات الشهرية مع قسم المالية. يؤدي إيقاف الفئة إلى إخفاء نماذجها دون تغيير الملفات الحالية.",
   "office.admin.library.hidden": "مُزالة",
   "office.admin.library.importFail": "تحقّق من نوع الملف والمحرّر والصور المضمّنة قبل الرفع مجددًا.",
   "office.admin.library.inactive": "مُزالة أو مؤرشفة",
@@ -148,10 +164,12 @@ export default {
   "office.admin.library.selected": "الملف المحدّد",
   "office.admin.library.selectedCount": "المحدّد: {count}",
   "office.admin.library.shared": "مشتركة",
-  "office.admin.library.siteHelp": "لموقع واحد، اختَر index.html وموارده. للرفع دفعة واحدة، اختَر ملفات HTML مستقلة دون index.html. لا تُنقل وسائط Drive المرتبطة ولا عمليات الربط.",
+  "office.admin.library.siteHelp":
+    "لموقع واحد، اختَر index.html وموارده. للرفع دفعة واحدة، اختَر ملفات HTML مستقلة دون index.html. لا تُنقل وسائط Drive المرتبطة ولا عمليات الربط.",
   "office.admin.library.source": "معرّف الملف المصدر أو رفع ملف",
   "office.admin.library.sources": "كل النماذج",
-  "office.admin.library.starterHint": "حدّد النماذج لتجميعها هنا لهذا الجمهور. ألغِ التحديد لإعادة النموذج إلى فئته المعتادة. تبقى الفئات الفارغة في لوحة الإدارة.",
+  "office.admin.library.starterHint":
+    "حدّد النماذج لتجميعها هنا لهذا الجمهور. ألغِ التحديد لإعادة النموذج إلى فئته المعتادة. تبقى الفئات الفارغة في لوحة الإدارة.",
   "office.admin.library.starters": "النماذج المدمجة (المحدّد: {count})",
   "office.admin.library.success": "تم حفظ فئة النموذج.",
   "office.admin.library.templates": "النماذج",
@@ -178,7 +196,8 @@ export default {
   "office.admin.license.expires": "ينتهي الترخيص المجاني في {time}.",
   "office.admin.license.expiry": "ينتهي الترخيص في {time}.",
   "office.admin.license.file": "ملف ترخيص Univer ‏(.zip أو .json)",
-  "office.admin.license.fileError": "اختَر أرشيف ZIP من Univer يحتوي على license.txt وlicenseKey.txt أو ملف JSON يضمّ license وlicenseKey.",
+  "office.admin.license.fileError":
+    "اختَر أرشيف ZIP من Univer يحتوي على license.txt وlicenseKey.txt أو ملف JSON يضمّ license وlicenseKey.",
   "office.admin.license.hint": "إذا احتجت إلى أكثر من خادم تعاون، فارفع ملف الترخيص المقدّم من Univer.",
   "office.admin.license.host": "ترخيص يديره المضيف",
   "office.admin.license.hostHint": "يستخدم الخادم ترخيصه الخاص. لن يؤدّي رفع ملف هنا إلى استبداله.",
@@ -199,7 +218,8 @@ export default {
   "office.admin.license.save": "التحقّق من الترخيص وحفظه",
   "office.admin.license.saved": "تم حفظ الترخيص. لا يزال هذا الخادم يستخدم ترخيصه الخاص.",
   "office.admin.license.savedLive": "تم التحقّق من الترخيص وتطبيقه. لا حاجة لإعادة التشغيل.",
-  "office.admin.license.savedRestartBus": "تم تطبيق الترخيص. أعِد تشغيل خوادم Office واحدًا تلو الآخر لتفعيل التعاون بين الخوادم.",
+  "office.admin.license.savedRestartBus":
+    "تم تطبيق الترخيص. أعِد تشغيل خوادم Office واحدًا تلو الآخر لتفعيل التعاون بين الخوادم.",
   "office.admin.license.sdkHint": "تحقّق من الاتصال المشترك والترخيص على كل خادم تعاون.",
   "office.admin.license.sdkRefused": "الخوادم لا تزامن التعديلات",
   "office.admin.license.single": "يسمح ترخيص Univer هذا بعقدة واحدة. قدّم ترخيصًا لعدّة عُقد.",
@@ -216,8 +236,10 @@ export default {
   "office.admin.reportedAt": "آخر تحديث للحالة: {time}",
   "office.admin.title": "إعدادات Univer Office",
   "office.admin.unavailable": "تعذّر التحقّق من خدمات Office. تحقّق من اتصالك وحدّث الصفحة.",
-  "office.agent.banner": "تعمل باسم {app}. تُنسب التغييرات إلى التطبيق وتنتظر مراجعة بشرية في المستندات التي تتطلب المراجعة.",
-  "office.agent.bannerUnnamed": "تعمل باسم تطبيق. تُنسب التغييرات إلى التطبيق وتنتظر مراجعة بشرية في المستندات التي تتطلب المراجعة.",
+  "office.agent.banner":
+    "تعمل باسم {app}. تُنسب التغييرات إلى التطبيق وتنتظر مراجعة بشرية في المستندات التي تتطلب المراجعة.",
+  "office.agent.bannerUnnamed":
+    "تعمل باسم تطبيق. تُنسب التغييرات إلى التطبيق وتنتظر مراجعة بشرية في المستندات التي تتطلب المراجعة.",
   "office.altColors.addCustom": "إضافة نمط مخصّص",
   "office.altColors.applyToRange": "تطبيق على النطاق",
   "office.altColors.color1": "اللون 1",
@@ -365,7 +387,8 @@ export default {
   "office.pdf.exportFailedPrint": "تعذّر تصدير ملف PDF. جرّب حفظه بتنسيق PDF من نافذة الطباعة.",
   "office.starter.failed": "تعذّر تجهيز القالب. حاوِل مرة أخرى.",
   "office.sheetAi.emptyPrompt": "الذكاء الاصطناعي: أدخل طلبًا",
-  "office.sheetAi.functionHelp": "استدعِ نموذج الذكاء الاصطناعي لمساحة العمل من خلية. نفّذ العملية الحسابية باستخدام مساعد جداول البيانات.",
+  "office.sheetAi.functionHelp":
+    "استدعِ نموذج الذكاء الاصطناعي لمساحة العمل من خلية. نفّذ العملية الحسابية باستخدام مساعد جداول البيانات.",
   "office.loadFailure.sheet": "تعذّر على خادم مساحة العمل توفير جدول البيانات هذا.",
   "office.loadFailure.slide": "تعذّر على خادم مساحة العمل توفير هذا العرض التقديمي.",
   "office.mention.inFormula": "لا يمكن تضمين إشارة في صيغة. أزِل الإشارة أو أدخِل محتوى الخلية كنص.",
@@ -382,7 +405,8 @@ export default {
   "office.parts.change": "حماية أو تغيير",
   "office.parts.everyone": "جميع أفراد المؤسسة",
   "office.parts.failed": "تعذّرت قراءة الحماية أو حفظها. أعِد المحاولة.",
-  "office.parts.hint": "لا يمكن تعديل الجزء المحمي إلا لمن فعّل الحماية والأشخاص المحدّدين ومالك الملف. ويمكن لكل من لديه إذن الوصول إلى الملف رؤيته. يتطلب نسخ الملف بالكامل إذن الوصول إلى كل جزء.",
+  "office.parts.hint":
+    "لا يمكن تعديل الجزء المحمي إلا لمن فعّل الحماية والأشخاص المحدّدين ومالك الملف. ويمكن لكل من لديه إذن الوصول إلى الملف رؤيته. يتطلب نسخ الملف بالكامل إذن الوصول إلى كل جزء.",
   "office.parts.kind.base.dashboard": "لوحة المعلومات",
   "office.parts.kind.base.field": "حقل",
   "office.parts.kind.base.record": "سجلّ",
@@ -401,7 +425,8 @@ export default {
   "office.parts.named": "من يمكنه تعديله",
   "office.parts.namesNobody": "لم يُحدَّد أحد. وحده مالك الملف يمكنه التعديل.",
   "office.parts.none": "لا يوجد جزء محمي في الملف. اختَر نطاقًا أو ورقة أو فقرة أو شريحة أو عنصرًا وفعّل حمايته هناك.",
-  "office.parts.notYours": "لا يمكن تغيير الحماية إلا لمن فعّلها ومالك الملف ومديريه. من ملف › الأجزاء المحمية يمكنك معرفة من يمكنه تعديل الجزء وطلب الوصول.",
+  "office.parts.notYours":
+    "لا يمكن تغيير الحماية إلا لمن فعّلها ومالك الملف ومديريه. من ملف › الأجزاء المحمية يمكنك معرفة من يمكنه تعديل الجزء وطلب الوصول.",
   "office.parts.peopleHint": "يحتاج من تضيفه أيضًا إلى إذن تعديل الملف نفسه.",
   "office.parts.protected": "محمي",
   "office.parts.reach.all": "كل من يمكنه تعديل الملف",
@@ -472,19 +497,26 @@ export default {
   "office.review.enabled": "تحتاج تغييرات الوكلاء إلى مراجعة",
   "office.review.excluded": "التغييرات المستبعدة · {count}",
   "office.review.feedback": "تعليمات التعديل",
-  "office.review.help": "عند التفعيل، تنتقل كل تغييرات محتوى المستند التي يجريها وكيل أو تطبيق أو حساب خدمة إلى شجرة عمل يراجعها شخص ويدمجها. يواصل الأشخاص الذين لديهم إذن التعديل تحرير المستند نفسه.",
+  "office.review.help":
+    "عند التفعيل، تنتقل كل تغييرات محتوى المستند التي يجريها وكيل أو تطبيق أو حساب خدمة إلى شجرة عمل يراجعها شخص ويدمجها. يواصل الأشخاص الذين لديهم إذن التعديل تحرير المستند نفسه.",
   "office.review.join": "فتح",
-  "office.review.limitOrganization": "لا توفّر مؤسستك أشجار العمل. يمكن للمشرف تفعيلها ضمن «الميزات» في وحدة تحكّم المشرف.",
-  "office.review.limitPdf": "غير متاح. لا ينشئ المحرّر فروعًا لملفات PDF، لذا لا يمكن حفظ تغييرات الوكيل بشكل منفصل لمراجعتها.",
-  "office.review.limitService": "لا يشغّل هذا الخادم خدمة التعاون التي تحفظ أشجار عمل المستندات، لذا لا يمكن حفظ تغييرات الوكيل بشكل منفصل لمراجعتها.",
+  "office.review.limitOrganization":
+    "لا توفّر مؤسستك أشجار العمل. يمكن للمشرف تفعيلها ضمن «الميزات» في وحدة تحكّم المشرف.",
+  "office.review.limitPdf":
+    "غير متاح. لا ينشئ المحرّر فروعًا لملفات PDF، لذا لا يمكن حفظ تغييرات الوكيل بشكل منفصل لمراجعتها.",
+  "office.review.limitService":
+    "لا يشغّل هذا الخادم خدمة التعاون التي تحفظ أشجار عمل المستندات، لذا لا يمكن حفظ تغييرات الوكيل بشكل منفصل لمراجعتها.",
   "office.review.loading": "جارٍ تحميل الإعداد…",
-  "office.review.local": "لا توجد حسابات في مساحة العمل هذه. يعمل البرنامج المتصل عبر MCP أو سطر الأوامر باسمك ويعدّل المستند مباشرة دون شجرة عمل.",
+  "office.review.local":
+    "لا توجد حسابات في مساحة العمل هذه. يعمل البرنامج المتصل عبر MCP أو سطر الأوامر باسمك ويعدّل المستند مباشرة دون شجرة عمل.",
   "office.review.merge": "دمج",
   "office.review.merged": "تم الدمج بواسطة",
   "office.review.noWorktrees": "لم ينشئ أي وكيل شجرة عمل لهذا المستند بعد.",
   "office.review.none": "—",
-  "office.review.openHidden": "لا يفتح شجرة العمل إلا من يحق له تعديل المستند ومراجعوه والوكيل الذي أنشأها لأنها تحتوي على تغييرات لم تُدمج بعد.",
-  "office.review.ownerOnly": "لا يغيّر هذا الإعداد إلا مالك المستند أو من يديره في مساحة تخزين مشتركة. إذن التعديل وحده لا يكفي.",
+  "office.review.openHidden":
+    "لا يفتح شجرة العمل إلا من يحق له تعديل المستند ومراجعوه والوكيل الذي أنشأها لأنها تحتوي على تغييرات لم تُدمج بعد.",
+  "office.review.ownerOnly":
+    "لا يغيّر هذا الإعداد إلا مالك المستند أو من يديره في مساحة تخزين مشتركة. إذن التعديل وحده لا يكفي.",
   "office.review.reject": "رفض",
   "office.review.rejectChangeFor": "رفض التغيير في {place}",
   "office.review.rejectPrompt": "هل تريد تجاهل هذه المسودة؟ سيبقى الملف المحفوظ كما هو.",
@@ -492,12 +524,15 @@ export default {
   "office.review.review": "مراجعة التغييرات",
   "office.review.reviewAfter": "بعد الدمج",
   "office.review.reviewBack": "العودة إلى القائمة",
-  "office.review.reviewBehind": "تغيّر المستند منذ أن بدأ الوكيل عمله. تُطبَّق تغييراته على ما كتبه الأشخاص في تلك الأثناء. يعرض المحرّر النتيجة ولا يتغيّر شيء حتى تدمجها.",
+  "office.review.reviewBehind":
+    "تغيّر المستند منذ أن بدأ الوكيل عمله. تُطبَّق تغييراته على ما كتبه الأشخاص في تلك الأثناء. يعرض المحرّر النتيجة ولا يتغيّر شيء حتى تدمجها.",
   "office.review.reviewChanges": "ما يتغيّر عند الدمج",
-  "office.review.reviewConflict": "لم تعد هذه التغييرات تناسب المستند الحالي، لذا لا يوجد ما يمكن دمجه. اطلب تعديلات من الوكيل أو تجاهل التغييرات.",
+  "office.review.reviewConflict":
+    "لم تعد هذه التغييرات تناسب المستند الحالي، لذا لا يوجد ما يمكن دمجه. اطلب تعديلات من الوكيل أو تجاهل التغييرات.",
   "office.review.reviewDecision": "احتفاظ",
   "office.review.reviewFits": "هذه التغييرات متوافقة مع المستند. يعرض المحرّر النتيجة المتوقعة ولا يتغيّر شيء حتى تدمجها.",
-  "office.review.reviewHidden": "لا يرى معاينة نتيجة الدمج إلا مالك المستند ومديروه ومراجعوه لأنها تتضمّن تغييرات لم تُدمج بعد.",
+  "office.review.reviewHidden":
+    "لا يرى معاينة نتيجة الدمج إلا مالك المستند ومديروه ومراجعوه لأنها تتضمّن تغييرات لم تُدمج بعد.",
   "office.review.reviewLoading": "جارٍ حساب نتيجة دمج المستند…",
   "office.review.reviewMerged": "دُمجت هذه التغييرات بالفعل.",
   "office.review.reviewMore": "هناك تغييرات أخرى. يعرضها المحرّر كلها.",
@@ -529,14 +564,20 @@ export default {
   "office.settings.base": "إعدادات هذا الجدول الذكي",
   "office.settings.conflict": "غيّر شخص آخر هذه الإعدادات. أغلِق مربّع الحوار وافتحه من جديد لرؤية التغييرات.",
   "office.settings.contentLanguage": "لغة المحتوى",
-  "office.settings.contentLanguageHelp": "لغة النص المستخدمة للتدقيق الإملائي والخطوط وقارئات الشاشة. يسري هذا الإعداد على الجميع ولا يترجم المحتوى.",
+  "office.settings.contentLanguageHelp":
+    "لغة النص المستخدمة للتدقيق الإملائي والخطوط وقارئات الشاشة. يسري هذا الإعداد على الجميع ولا يترجم المحتوى.",
   "office.settings.dateSystem": "نظام التاريخ",
-  "office.settings.dateSystemHelp": "هذا الإعداد خاص بجدول البيانات ويُحفظ في ملفات Excel. لا يمكن تغييره هنا لأن ذلك سيزيح جميع التواريخ.",
+  "office.settings.dateSystemHelp":
+    "هذا الإعداد خاص بجدول البيانات ويُحفظ في ملفات Excel. لا يمكن تغييره هنا لأن ذلك سيزيح جميع التواريخ.",
   "office.settings.document": "إعدادات هذا المستند",
-  "office.settings.imported": "تم الاستيراد من ملف CSV بترميز {encoding} وفاصل حقول {delimiter} وفاصل عشري {decimal} وترتيب تاريخ {dates}.",
-  "office.settings.limitDirection": "غير متاح. يرتّب المحرّر المحتوى من اليسار إلى اليمين إلى أن يدعم Univer عرض النص من اليمين إلى اليسار.",
-  "office.settings.limitLocale": "لا يستخدم المحرّر هذا الإعداد لأسماء الدوال حتى الآن. تتبع الأسماء لغة واجهة كل مستخدم إلى أن يتمكّن Univer من قراءة الإعدادات المحلية لجدول البيانات.",
-  "office.settings.limitTimeZone": "غير متاح. إلى أن يدعم Univer المنطقة الزمنية لجدول البيانات، تستخدم NOW() وTODAY() منطقة المتصفّح أو الخادم الذي يجري الحساب. تُحفظ منطقة الجدول منذ إنشائه.",
+  "office.settings.imported":
+    "تم الاستيراد من ملف CSV بترميز {encoding} وفاصل حقول {delimiter} وفاصل عشري {decimal} وترتيب تاريخ {dates}.",
+  "office.settings.limitDirection":
+    "غير متاح. يرتّب المحرّر المحتوى من اليسار إلى اليمين إلى أن يدعم Univer عرض النص من اليمين إلى اليسار.",
+  "office.settings.limitLocale":
+    "لا يستخدم المحرّر هذا الإعداد لأسماء الدوال حتى الآن. تتبع الأسماء لغة واجهة كل مستخدم إلى أن يتمكّن Univer من قراءة الإعدادات المحلية لجدول البيانات.",
+  "office.settings.limitTimeZone":
+    "غير متاح. إلى أن يدعم Univer المنطقة الزمنية لجدول البيانات، تستخدم NOW() وTODAY() منطقة المتصفّح أو الخادم الذي يجري الحساب. تُحفظ منطقة الجدول منذ إنشائه.",
   "office.settings.loading": "جارٍ تحميل الإعدادات…",
   "office.settings.locale": "الإعدادات الإقليمية",
   "office.settings.localeHelp": "المنطقة المعتمدة للصيغ والتواريخ. تبقى القيم والصيغ والتنسيقات كما حُفظت.",
@@ -885,7 +926,7 @@ export default {
   "office.template.sheet.todo.cell.3.2": "الجمعة",
   "office.template.sheet.todo.cell.3.3": "لا",
   "office.template.sheet.todo.cell.4.0": "المهام المفتوحة",
-  "office.template.sheet.todo.cell.4.1": "=COUNTIF(D2:D4,\"لا\")",
+  "office.template.sheet.todo.cell.4.1": '=COUNTIF(D2:D4,"لا")',
   "office.template.sheet.todo.name": "قائمة المهام",
   "office.template.sheet.todo.subtitle": "تتبّع المهام",
   "office.template.sheet.wallet.name": "المصروفات الشهرية",
@@ -1062,11 +1103,12 @@ export default {
   "office.wordCount.charactersNoSpaces": "الأحرف بدون مسافات",
   "office.wordCount.displayWhileTyping": "عرض عدد الكلمات أثناء الكتابة",
   "office.wordCount.hide": "إخفاء عدد الكلمات",
-  "office.wordCount.live": "{count, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}",
+  "office.wordCount.live":
+    "{count, plural, zero {لا كلمات} one {كلمة واحدة} two {كلمتان} few {# كلمات} many {# كلمة} other {# كلمة}}",
   "office.wordCount.liveSelected": "{selected} من {total} كلمة",
   "office.wordCount.ofTotal": "{selected} من {total}",
   "office.wordCount.ok": "حسنًا",
   "office.wordCount.pages": "الصفحات",
   "office.wordCount.title": "عدد الكلمات",
-  "office.wordCount.words": "الكلمات"
+  "office.wordCount.words": "الكلمات",
 };

@@ -1,10 +1,11 @@
-import { useId, type ReactNode } from "react";
-import { appById } from "@open-workspace/client-core/apps";
 import { AccountMenu } from "@open-workspace/client-core/AccountMenu";
+import { appById } from "@open-workspace/client-core/apps";
 import { useBrand } from "@open-workspace/client-core/brand";
 import type { PageSurfaceProps } from "@open-workspace/client-core/frames/places";
 import { AppPanels } from "@open-workspace/client-core/panels";
 import { AppDisplayName, AppsLauncher, appPath, ProductIcon } from "@open-workspace/client-core/shell";
+import { useId } from "react";
+import type { ReactNode } from "react";
 import { PageBar, ShellBarFrame } from "./ShellBarFrame";
 
 /**
@@ -65,38 +66,52 @@ export function PageSurface({
   }
 
   const showOrg = accountOrganization ?? !brand;
-  const accountNode = chrome?.account !== false ? (
-    <AccountMenu organization={showOrg} status={accountStatus}>{accountItems}</AccountMenu>
-  ) : undefined;
+  const accountNode =
+    chrome?.account !== false ? (
+      <AccountMenu organization={showOrg} status={accountStatus}>
+        {accountItems}
+      </AccountMenu>
+    ) : undefined;
 
   let bar: ReactNode;
   if (chrome?.barClassName) {
     const href = chrome.logoHref ?? (app ? appPath(app) : "#/");
     const mark = app ? (
-      <a className={chrome.logoClassName ?? "ph-logo"} href={href} title={chrome.logoLabel} aria-label={chrome.logoLabel}>
-        <ProductIcon kind={app.id} size={40}/>
-        <span>{chrome.logoText ?? <AppDisplayName app={app}/>}</span>
+      <a
+        className={chrome.logoClassName ?? "ph-logo"}
+        href={href}
+        title={chrome.logoLabel}
+        aria-label={chrome.logoLabel}
+      >
+        <ProductIcon kind={app.id} size={40} />
+        <span>{chrome.logoText ?? <AppDisplayName app={app} />}</span>
       </a>
     ) : null;
     const panelsMode = chrome.appPanels ?? "before";
     const startContent = chrome.barStartClassName ? (
-      <div className={chrome.barStartClassName}>{barLeading}{mark}</div>
+      <div className={chrome.barStartClassName}>
+        {barLeading}
+        {mark}
+      </div>
     ) : (
-      <>{barLeading}{mark}</>
+      <>
+        {barLeading}
+        {mark}
+      </>
     );
-    const middleContent = barNavigation ?? barSearch ?? (chrome.barClassName === "ch-bar" ? <div/> : null);
+    const middleContent = barNavigation ?? barSearch ?? (chrome.barClassName === "ch-bar" ? <div /> : null);
     bar = (
       <PageBar className={chrome.barClassName}>
         {startContent}
         {middleContent}
         <div className={chrome.barEndClassName ?? "ph-bar-end"}>
           {barActions}
-          {panelsMode === "before" && app && <AppPanels current={app.id}/>}
+          {panelsMode === "before" && app && <AppPanels current={app.id} />}
           {chrome.launcher !== false && app && (
             <AppsLauncher
               current={app.id}
               help={helpExtras}
-              beforeLauncher={panelsMode === "inside" ? <AppPanels current={app.id}/> : undefined}
+              beforeLauncher={panelsMode === "inside" ? <AppPanels current={app.id} /> : undefined}
             />
           )}
           {barAfterLauncher}
@@ -105,36 +120,44 @@ export function PageSurface({
       </PageBar>
     );
   } else if (app) {
-    const logo = brand ? brand.logo ?? organization?.logo?.url : undefined;
+    const logo = brand ? (brand.logo ?? organization?.logo?.url) : undefined;
     const panelsMode = chrome?.appPanels ?? "before";
     bar = (
       <ShellBarFrame
         drawer={barLeading}
         variant={chrome?.variant ?? (brand ? "branded" : undefined)}
-        mark={(
-          <a className={chrome?.logoClassName ?? "ph-logo"} href={chrome?.logoHref ?? appPath(app)} aria-labelledby={markLabel}>
-            {logo ? <img className="ph-brand-logo" src={logo} alt=""/> : <ProductIcon kind={app.id} size={40}/>}
-            <span id={markLabel}>{chrome?.logoText ?? brand?.name ?? <AppDisplayName app={app}/>}</span>
+        mark={
+          <a
+            className={chrome?.logoClassName ?? "ph-logo"}
+            href={chrome?.logoHref ?? appPath(app)}
+            aria-labelledby={markLabel}
+          >
+            {logo ? <img className="ph-brand-logo" src={logo} alt="" /> : <ProductIcon kind={app.id} size={40} />}
+            <span id={markLabel}>{chrome?.logoText ?? brand?.name ?? <AppDisplayName app={app} />}</span>
           </a>
-        )}
+        }
         navigation={barNavigation}
         search={barSearch}
-        panels={(
+        panels={
           <>
             {barActions}
-            {panelsMode === "before" && <AppPanels current={app.id}/>}
+            {panelsMode === "before" && <AppPanels current={app.id} />}
           </>
-        )}
-        launcher={chrome?.launcher !== false ? (
-          <>
-            <AppsLauncher
-              current={app.id}
-              help={helpExtras}
-              beforeLauncher={panelsMode === "inside" ? <AppPanels current={app.id}/> : undefined}
-            />
-            {barAfterLauncher}
-          </>
-        ) : barAfterLauncher}
+        }
+        launcher={
+          chrome?.launcher !== false ? (
+            <>
+              <AppsLauncher
+                current={app.id}
+                help={helpExtras}
+                beforeLauncher={panelsMode === "inside" ? <AppPanels current={app.id} /> : undefined}
+              />
+              {barAfterLauncher}
+            </>
+          ) : (
+            barAfterLauncher
+          )
+        }
         account={accountNode}
       />
     );
@@ -145,7 +168,7 @@ export function PageSurface({
       {bar}
       {chrome?.bodyClassName ? (
         <div className={chrome.bodyClassName}>
-          {CompanionRail && <CompanionRail/>}
+          {CompanionRail && <CompanionRail />}
           {sidebar}
           {children}
           {aside}

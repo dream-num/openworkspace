@@ -11,7 +11,8 @@ export default {
   "projects.pulse.new": "Nouvelles demandes",
   "projects.pulse.linked": "Tâche liée",
   "projects.pulse.structure": "Réutiliser une structure de projet",
-  "projects.pulse.structureHelp": "Copier les étapes, les définitions de champs, les dispositions des vues et les jalons. Les personnes, fichiers, approbations, filtres, commentaires et tâches restent dans l'original.",
+  "projects.pulse.structureHelp":
+    "Copier les étapes, les définitions de champs, les dispositions des vues et les jalons. Les personnes, fichiers, approbations, filtres, commentaires et tâches restent dans l'original.",
   "projects.pulse.relative": "Décaler les jalons pour finir le",
   "projects.pulse.blank": "Partir de zéro",
   "projects.pulse.select": "Choisir un projet",
@@ -26,10 +27,12 @@ export default {
   "projects.pulse.work": "Travail",
   "projects.pulse.overlap": "Tâches qui se chevauchent",
   "projects.pulse.duration": "Heures planifiées",
-  "projects.pulse.unique": "Chaque tâche est comptée une seule fois dans cette sélection. Le temps planifié exclut le travail non programmé.",
+  "projects.pulse.unique":
+    "Chaque tâche est comptée une seule fois dans cette sélection. Le temps planifié exclut le travail non programmé.",
   "projects.pulse.scope": "Projets de ce groupe",
   "projects.pulse.link": "Vue d'ensemble de l'équipe",
-  "projects.pulse.shared": "Inclut ce projet et ses dépendances de projet visibles. Le partage de ce lien conserve les autorisations existantes.",
+  "projects.pulse.shared":
+    "Inclut ce projet et ses dépendances de projet visibles. Le partage de ce lien conserve les autorisations existantes.",
   "projects.pulse.copy": "Copier le lien",
   "projects.pulse.copied": "Lien copié",
   "projects.pulse.downstream": "Tâches dépendantes",
@@ -41,7 +44,8 @@ export default {
   "projects.pulse.search": "Rechercher dans ces projets",
   "projects.pulse.projects": "Projets",
   "projects.pulse.details": "Voir les tâches",
-  "projects.pulse.loadHelp": "Total des heures planifiées pour les tâches ouvertes, y compris les intervalles qui se chevauchent. Ne constitue pas une estimation de capacité.",
+  "projects.pulse.loadHelp":
+    "Total des heures planifiées pour les tâches ouvertes, y compris les intervalles qui se chevauchent. Ne constitue pas une estimation de capacité.",
   "projects.work.inWeek": "Dans les 7 prochains jours",
   "projects.work.today": "Aujourd'hui",
   "projects.work.link": "Copier le lien de la tâche",
@@ -61,22 +65,27 @@ export default {
   "projects.work.allTasks": "Toutes les tâches",
   "projects.work.requiredFields": "Requis à l'entrée",
   "projects.work.preview": "Aperçu",
-  "projects.work.unsaved": "Une modification plus récente est disponible. Vérifiez la dernière valeur avant de réessayer.",
-  "projects.work.pasteInvalid": "Vérifiez la ligne {row, number}, colonne {column, number}. Aucune modification n'a été enregistrée.",
+  "projects.work.unsaved":
+    "Une modification plus récente est disponible. Vérifiez la dernière valeur avant de réessayer.",
+  "projects.work.pasteInvalid":
+    "Vérifiez la ligne {row, number}, colonne {column, number}. Aucune modification n'a été enregistrée.",
   "projects.collab.only": "Uniquement les mises à jour publiées",
-  "projects.collab.teamHint": "Les membres du groupe peuvent modifier le projet et se voir attribuer des tâches. Le chat et les e-mails sont facultatifs.",
+  "projects.collab.teamHint":
+    "Les membres du groupe peuvent modifier le projet et se voir attribuer des tâches. Le chat et les e-mails sont facultatifs.",
   "projects.collab.team": "Équipe d’exécution",
   "projects.collab.direct": "Participants directs uniquement",
   "projects.collab.room": "Espace de discussion",
   "projects.collab.choose": "Choisir un espace",
-  "projects.collab.accessHint": "Choisissez un groupe d’éditeurs pour l’attribution des tâches. La sélection d’un espace associé n’ajoute personne à Chat.",
+  "projects.collab.accessHint":
+    "Choisissez un groupe d’éditeurs pour l’attribution des tâches. La sélection d’un espace associé n’ajoute personne à Chat.",
   "projects.collab.progress": "Avancement du projet",
   "projects.collab.facts": "Terminé {done} sur {total} · En cours {open} · En retard {late}",
   "projects.collab.waiting": "En attente de tâches préalables · {count}",
   "projects.collab.late": "Tâches en retard · {count}",
   "projects.collab.chooseHealth": "Choisir un état",
   "projects.collab.reviewRisk": "Vérifiez ce risque avant de choisir. Cette note est privée.",
-  "projects.collab.changed": "La progression a changé. Actualisez et vérifiez avant de partager. Vos modifications seront conservées.",
+  "projects.collab.changed":
+    "La progression a changé. Actualisez et vérifiez avant de partager. Vos modifications seront conservées.",
   "projects.summary.myNext": "Ma prochaine étape",
   "projects.plan.previousTask": "Tâche précédente",
   "projects.plan.nextTask": "Tâche suivante",
@@ -84,7 +93,8 @@ export default {
   "projects.collab.auto": "Résumé automatique privé",
   "projects.collab.since": "Terminés depuis le dernier partage · {done}",
   "projects.collab.shared": "Avancement partagé",
-  "projects.collab.audience": "Toutes les personnes ayant accès au projet en lecture verront votre texte. Les tâches cochées quitteront la file d’attente. Les discussions resteront dans Chat.",
+  "projects.collab.audience":
+    "Toutes les personnes ayant accès au projet en lecture verront votre texte. Les tâches cochées quitteront la file d’attente. Les discussions resteront dans Chat.",
   "projects.collab.assist": "Rédiger avec l’IA",
   "projects.collab.publish": "Confirmer et partager",
   "projects.collab.latest": "Afficher uniquement la dernière mise à jour",
@@ -92,9 +102,11 @@ export default {
   "projects.collab.submit": "Soumettre la mise à jour",
   "projects.collab.withdraw": "Retirer la mise à jour",
   "projects.collab.queued": "Mise à jour soumise au responsable du projet pour validation. Rien n’a été publié.",
-  "projects.collab.noRoom": "Aucun espace de discussion accessible. Vous pouvez tout de même soumettre cette tâche pour validation.",
+  "projects.collab.noRoom":
+    "Aucun espace de discussion accessible. Vous pouvez tout de même soumettre cette tâche pour validation.",
   "projects.collab.history": "Historique des activités",
-  "projects.collab.first": "La première réponse crée un lien vers la tâche dans {room}. Tous les membres de l’espace peuvent lire la discussion.",
+  "projects.collab.first":
+    "La première réponse crée un lien vers la tâche dans {room}. Tous les membres de l’espace peuvent lire la discussion.",
   "projects.collab.visible": "Les réponses sont visibles par tous les membres de {room}.",
   "projects.updates.compose": "Partager l’avancement",
   "projects.updates.noUpdates": "Aucun avancement partagé.",
@@ -102,7 +114,8 @@ export default {
   "projects.updates.rules": "Règles de transition",
   "projects.updates.destination": "Étape cible",
   "projects.updates.contact": "Contact de l’étape",
-  "projects.updates.ruleHint": "Choisissez une étape et ses conditions d’entrée. Laissez vide pour autoriser tout déplacement.",
+  "projects.updates.ruleHint":
+    "Choisissez une étape et ses conditions d’entrée. Laissez vide pour autoriser tout déplacement.",
   "projects.updates.inherit": "Les règles communes à toutes les tâches s’appliquent aussi.",
   "projects.updates.portfolio": "Portefeuilles",
   "projects.updates.follow": "Suivre",
@@ -119,7 +132,8 @@ export default {
   "projects.updates.flow": "Créer un brouillon Studio inactif",
   "projects.updates.weekly": "Préparer le bilan hebdomadaire",
   "projects.updates.suggest": "Suggérer des tâches",
-  "projects.updates.sources": "L’IA lit les discussions de groupe liées, les extraits et les actions de réunion facultatives. Vérifiez les titres avant ajout.",
+  "projects.updates.sources":
+    "L’IA lit les discussions de groupe liées, les extraits et les actions de réunion facultatives. Vérifiez les titres avant ajout.",
   "projects.updates.minutes": "Lien du compte rendu (facultatif)",
   "projects.work.personal": "Moi uniquement",
   "projects.work.pasteError": "Vérifiez les valeurs collées et le nombre de lignes visibles.",
@@ -247,7 +261,8 @@ export default {
   "projects.brief.resolves": "Résolution signalée",
   "projects.brief.reopens": "Rouverte",
   "projects.brief.previous": "Mise à jour précédente",
-  "projects.team.visibility": "L’accès au projet inclut son planning. Les conversations privées et les fichiers conservent leurs propres autorisations.",
+  "projects.team.visibility":
+    "L’accès au projet inclut son planning. Les conversations privées et les fichiers conservent leurs propres autorisations.",
   "projects.summary.context": "Sources et discussion",
   "projects.summary.records": "Membres et enregistrements associés",
   "projects.summary.booked": "Réunions prévues dans les 30 prochains jours : {count, number}",
@@ -323,7 +338,8 @@ export default {
   "projects.graph.precedes": "Précède",
   "projects.graph.requested": "A demandé",
   "projects.graph.mentions": "Mention possible",
-  "projects.graph.hint": "Les pointillés signalent un titre identique dans une citation accessible. Ouvrez-la pour vérifier.",
+  "projects.graph.hint":
+    "Les pointillés signalent un titre identique dans une citation accessible. Ouvrez-la pour vérifier.",
   "projects.graph.mode": "Affichage des relations",
   "projects.graph.evidence": "Voir les preuves",
   "projects.plan.from": "Démarrer",
@@ -415,11 +431,13 @@ export default {
   "projects.graph.collapse": "Quitter le plein écran",
   "projects.graph.reset": "Ajuster le graphe",
   "projects.graph.search": "Rechercher une relation",
-  "projects.graph.fallback": "Impossible de charger le graphe interactif. Toutes les relations disponibles figurent ci-dessous.",
+  "projects.graph.fallback":
+    "Impossible de charger le graphe interactif. Toutes les relations disponibles figurent ci-dessous.",
   "projects.graph.arrange": "Disposition du graphe…",
   "projects.review.share": "Vérifier et partager",
   "projects.review.shareTitle": "Partager le document de bilan",
-  "projects.review.check": "Ouvrez le document pour vérifier le texte et les citations. Supprimez les informations que vos lecteurs ne doivent pas voir.",
+  "projects.review.check":
+    "Ouvrez le document pour vérifier le texte et les citations. Supprimez les informations que vos lecteurs ne doivent pas voir.",
   "projects.review.access": "Seul ce document sera partagé. Le projet et ses sources gardent leurs autorisations.",
   "projects.review.audience": "Choisir les lecteurs",
   "projects.review.cannotShare": "Ce document est indisponible ou vous n’avez pas le droit de le partager.",
@@ -432,7 +450,8 @@ export default {
   "projects.graph.actual": "Heure d’origine",
   "projects.graph.earlier": "Une heure avant",
   "projects.graph.later": "Une heure après",
-  "projects.graph.overlap": "Chevauchement calculé de {start} à {end}. Vérifiez la capacité avant de conclure à un conflit.",
+  "projects.graph.overlap":
+    "Chevauchement calculé de {start} à {end}. Vérifiez la capacité avant de conclure à un conflit.",
   "projects.graph.separate": "Aucun chevauchement entre ces réservations visibles.",
   "projects.nav.graph": "Graphe des relations",
   "projects.graph.map": "Graphe",
@@ -471,7 +490,8 @@ export default {
   "projects.graph.next": "Suivant",
   "projects.graph.count": "Objets : {count, number}",
   "projects.graph.ask": "Demander au secrétaire",
-  "projects.graph.why": "Expliquez le lien entre « {title} » et les projets sélectionnés. Citez les enregistrements d’origine et distinguez les versions.",
+  "projects.graph.why":
+    "Expliquez le lien entre « {title} » et les projets sélectionnés. Citez les enregistrements d’origine et distinguez les versions.",
   "projects.context.ask": "Poser une question sur ce projet",
   "projects.graph.current": "Projet actuel",
   "projects.graph.compare": "Comparaison",
@@ -504,7 +524,8 @@ export default {
   "projects.scope.event": "Sélectionner des événements",
   "projects.scope.calendar": "Agenda entier",
   "projects.scope.eventHelp": "Associez un événement. Pour un événement récurrent, toute la série sera incluse.",
-  "projects.scope.calendarHelp": "Affiche les événements actuels et futurs de cet agenda. Chacun ne voit que ceux qu’il peut ouvrir.",
+  "projects.scope.calendarHelp":
+    "Affiche les événements actuels et futurs de cet agenda. Chacun ne voit que ceux qu’il peut ouvrir.",
   "projects.summary.tasks": "État de la tâche",
   "projects.summary.approvals": "Approbations en attente",
   "projects.summary.activity": "Communications",
@@ -516,7 +537,8 @@ export default {
   "projects.summary.openTask": "Ouvrir la tâche",
   "projects.summary.overdue": "En retard",
   "projects.summary.reminder": "Rappel",
-  "projects.summary.unavailable": "Certaines sources n’ont pas pu être chargées. Les totaux ne comprennent que les éléments affichés.",
+  "projects.summary.unavailable":
+    "Certaines sources n’ont pas pu être chargées. Les totaux ne comprennent que les éléments affichés.",
   "projects.summary.loading": "Chargement des mises à jour du projet…",
   "projects.summary.teamOwner": "Propriétaire · {name}",
   "projects.summary.taskCount": "En cours, retards compris : {count, number}",
@@ -524,9 +546,11 @@ export default {
   "projects.summary.channelCount": "Comptes rendus liés : {count, number}",
   "projects.summary.manageSchedule": "Gérer le planning",
   "projects.secretary.start": "Planifier avec le secrétaire",
-  "projects.secretary.prompt": "Aidez-moi à lancer un projet. Demandez-moi mon objectif, puis cherchez des projets archivés similaires auxquels j’ai accès. Proposez un titre, des participants, une liste de préparation et des flux utiles. Montrez-moi la proposition avant de créer le projet ou d’inviter qui que ce soit.",
+  "projects.secretary.prompt":
+    "Aidez-moi à lancer un projet. Demandez-moi mon objectif, puis cherchez des projets archivés similaires auxquels j’ai accès. Proposez un titre, des participants, une liste de préparation et des flux utiles. Montrez-moi la proposition avant de créer le projet ou d’inviter qui que ce soit.",
   "projects.secretary.workflow": "Demander au secrétaire",
-  "projects.secretary.flowPrompt": "Aidez-moi à planifier un flux pour ce projet. Interrogez-moi sur le déclencheur, les étapes et les destinataires. Vérifiez les références et autorisations avant de créer un brouillon désactivé dans Studio. Laissez-moi l’examiner avant activation.",
+  "projects.secretary.flowPrompt":
+    "Aidez-moi à planifier un flux pour ce projet. Interrogez-moi sur le déclencheur, les étapes et les destinataires. Vérifiez les références et autorisations avant de créer un brouillon désactivé dans Studio. Laissez-moi l’examiner avant activation.",
   "projects.watchTarget": "Quand me rappeler",
   "projects.watchChanges": "Quand {name} change",
   "projects.watchTime": "À une heure précise",
@@ -539,7 +563,8 @@ export default {
   "projects.month.today": "Aujourd’hui",
   "projects.month.timed": "{time} · {title}",
   "projects.schedule.history": "Historique de l’événement",
-  "projects.schedule.scope": "Consultez un événement visible depuis sa liaison. Choisissez un jour ou l’heure de soumission d’un rapport ou d’une demande d’approbation. Les heures correspondent à l’enregistrement des modifications par l’agenda. Cette vue est en lecture seule.",
+  "projects.schedule.scope":
+    "Consultez un événement visible depuis sa liaison. Choisissez un jour ou l’heure de soumission d’un rapport ou d’une demande d’approbation. Les heures correspondent à l’enregistrement des modifications par l’agenda. Cette vue est en lecture seule.",
   "projects.schedule.day": "À la fin du",
   "projects.schedule.moment": "Envoi de rapport ou demande d’approbation",
   "projects.schedule.all": "Toutes les modifications",
@@ -548,10 +573,12 @@ export default {
   "projects.schedule.skipped": "Ignoré",
   "projects.schedule.unknown": "Impossible de vérifier le planning à ce moment-là.",
   "projects.schedule.partial": "Des modifications manquent. Vérifiez le dernier horaire dans l’agenda.",
-  "projects.schedule.unavailable": "Aucun historique accessible. Les modifications d’événements locaux sont enregistrées quand Connaissances est activé.",
+  "projects.schedule.unavailable":
+    "Aucun historique accessible. Les modifications d’événements locaux sont enregistrées quand Connaissances est activé.",
   "projects.workspace.members": "Tous les membres de l’organisation",
   "projects.workspace.shareManager": "Administrateur",
-  "projects.workspace.allNotice": "Tous les membres de l’organisation pourront consulter ce projet. Les fichiers, discussions et approbations gardent leurs autorisations.",
+  "projects.workspace.allNotice":
+    "Tous les membres de l’organisation pourront consulter ce projet. Les fichiers, discussions et approbations gardent leurs autorisations.",
   "projects.nav.overview": "Vue d’ensemble",
   "projects.nav.communication": "Communication",
   "projects.nav.people": "Accès et partage",
@@ -583,7 +610,8 @@ export default {
   "projects.approval.view": "Voir la demande complète",
   "projects.approval.linkConfirm": "Confirmer la liaison",
   "projects.approval.unlinkConfirm": "Dissocier « {title} » de ce projet ?",
-  "projects.approval.unlinkNote": "La demande initiale, son historique et le processus d’approbation resteront inchangés.",
+  "projects.approval.unlinkNote":
+    "La demande initiale, son historique et le processus d’approbation resteront inchangés.",
   "projects.approval.unlinkNow": "Confirmer la dissociation",
   "projects.approval.keep": "Conserver le lien",
   "projects.approval.edit": "Mettre à jour la demande",
@@ -617,15 +645,19 @@ export default {
   "projects.head.docHint": "Partager un point écrit",
   "projects.head.progressQuestion": "Où en sommes-nous ?",
   "projects.head.reviewQuestion": "Qu’avons-nous appris ?",
-  "projects.head.reviewLead": "Comparez les résultats à l’objectif initial, expliquez les écarts et décidez quoi changer la prochaine fois.",
+  "projects.head.reviewLead":
+    "Comparez les résultats à l’objectif initial, expliquez les écarts et décidez quoi changer la prochaine fois.",
   "projects.head.fallbackTitle": "Modèle enregistré",
-  "projects.head.fallback": "L’IA n’a pas produit de brouillon utilisable. Un modèle issu des données du projet a été enregistré. Une nouvelle tentative créera un fichier distinct.",
+  "projects.head.fallback":
+    "L’IA n’a pas produit de brouillon utilisable. Un modèle issu des données du projet a été enregistré. Une nouvelle tentative créera un fichier distinct.",
   "projects.head.retry": "Réessayer avec l’IA",
   "projects.retro.ai": "Avec l’aide de l’IA",
   "projects.retro.template": "Modèle",
-  "projects.head.reviewTemplate": "L’IA n’est pas configurée. Le document inclura vos notes et les données du projet accessibles.",
+  "projects.head.reviewTemplate":
+    "L’IA n’est pas configurée. Le document inclura vos notes et les données du projet accessibles.",
   "projects.head.archiveTitle": "Archiver « {name} » ?",
-  "projects.head.archiveBody": "Le projet passera en lecture seule. Vous pourrez le rouvrir depuis les archives. Les fichiers et approbations liés resteront dans leurs applications.",
+  "projects.head.archiveBody":
+    "Le projet passera en lecture seule. Vous pourrez le rouvrir depuis les archives. Les fichiers et approbations liés resteront dans leurs applications.",
   "projects.head.archiveCounts": "Tâches inachevées : {tasks, number} · Points ouverts : {issues, number}",
   "projects.head.archiveNote": "Note d’archivage (facultatif)",
   "projects.head.archiveHint": "Consigner le résultat ou la raison de la clôture",
@@ -646,8 +678,10 @@ export default {
   "projects.head.memberList": "Équipe du projet",
   "projects.head.dismiss": "Fermer",
   "projects.head.saveFailed": "Impossible de charger les accès. Réessayez.",
-  "projects.head.retention": "Créer un rapport maintient les liens des sources enregistrées et empêche la suppression définitive du projet.",
-  "projects.head.protected": "Les rapports ou approbations maintiennent les liens des sources enregistrées et empêchent la suppression définitive du projet.",
+  "projects.head.retention":
+    "Créer un rapport maintient les liens des sources enregistrées et empêche la suppression définitive du projet.",
+  "projects.head.protected":
+    "Les rapports ou approbations maintiennent les liens des sources enregistrées et empêchent la suppression définitive du projet.",
   "projects.links.owner": "Propriétaire",
   "projects.links.state": "Statut",
   "projects.links.deadline": "Date d’échéance",
@@ -657,8 +691,10 @@ export default {
   "projects.links.openFlow": "Ouvrir dans Studio",
   "projects.links.openRun": "Voir l’exécution",
   "projects.links.unlink": "Dissocier « {name} » ?",
-  "projects.links.unlinkProject": "Seul le lien est supprimé. L’autre projet, ses membres et leurs accès restent inchangés.",
-  "projects.links.unlinkFlow": "Le flux reste dans Studio. La dissociation n’arrête aucun déclencheur ni aucune exécution.",
+  "projects.links.unlinkProject":
+    "Seul le lien est supprimé. L’autre projet, ses membres et leurs accès restent inchangés.",
+  "projects.links.unlinkFlow":
+    "Le flux reste dans Studio. La dissociation n’arrête aucun déclencheur ni aucune exécution.",
   "projects.links.keep": "Conserver le lien",
   "projects.links.remove": "Confirmer la dissociation",
   "projects.links.copyTitle": "Copier un flux dans ce projet",
@@ -666,8 +702,10 @@ export default {
   "projects.links.copyFrom": "Flux source · {name}",
   "projects.links.copySuccess": "Un brouillon désactivé a été lié à Automatisation.",
   "projects.links.flowHint": "Associer un flux conserve ses déclencheurs et paramètres actuels. Gérez-le dans Studio.",
-  "projects.links.referenceHint": "Choisissez un projet archivé pour voir sa liste. Créez uniquement les tâches nécessaires.",
-  "projects.links.relatedHint": "Ce projet dépend des projets liés. Chacun conserve son planning et ses paramètres d’accès.",
+  "projects.links.referenceHint":
+    "Choisissez un projet archivé pour voir sa liste. Créez uniquement les tâches nécessaires.",
+  "projects.links.relatedHint":
+    "Ce projet dépend des projets liés. Chacun conserve son planning et ses paramètres d’accès.",
   "projects.links.historyPeople": "Anciens participants",
   "projects.links.workflows": "Flux réutilisables",
   "projects.links.off": "Ce flux est désactivé.",
@@ -704,8 +742,10 @@ export default {
   "projects.approval.stamped": "Version Drive {version} · Approuvée",
   "projects.approval.version": "Version Drive {version}",
   "projects.approval.unmapped": "Aucune version Drive correspondante",
-  "projects.approval.filesHelp": "Seules les versions cochées sont référencées. Les accès restent inchangés. Vérifiez que les relecteurs peuvent ouvrir les fichiers.",
-  "projects.approval.changed": "Une source choisie a changé ou est indisponible. Rouvrez le formulaire pour vérifier vos choix.",
+  "projects.approval.filesHelp":
+    "Seules les versions cochées sont référencées. Les accès restent inchangés. Vérifiez que les relecteurs peuvent ouvrir les fichiers.",
+  "projects.approval.changed":
+    "Une source choisie a changé ou est indisponible. Rouvrez le formulaire pour vérifier vos choix.",
   "projects.approval.state.pending": "En attente",
   "projects.approval.state.returned": "Renvoyée pour modification",
   "projects.approval.state.approved": "Approuvé",
@@ -726,7 +766,8 @@ export default {
   "projects.team.role": "Rôle dans le projet",
   "projects.team.note": "Responsabilités ou points à confirmer",
   "projects.team.transfer": "Transférer la propriété",
-  "projects.team.confirmTransfer": "Définir {name} comme propriétaire de « {title} » ? Le propriétaire du groupe ne change pas.",
+  "projects.team.confirmTransfer":
+    "Définir {name} comme propriétaire de « {title} » ? Le propriétaire du groupe ne change pas.",
   "projects.team.groups": "Groupes et espaces de discussion",
   "projects.team.independent": "Associer ou dissocier un groupe ne modifie ni ses membres ni les accès au projet.",
   "projects.team.link": "Associer un groupe existant",
@@ -734,7 +775,8 @@ export default {
   "projects.team.noGroups": "Aucun autre groupe disponible",
   "projects.team.create": "Créer un groupe de projet",
   "projects.team.name": "Nom du groupe",
-  "projects.team.initial": "Ce groupe privé commence avec {count, plural, one {# partie prenante} other {# parties prenantes}}. Les modifications ultérieures du projet ne changeront pas ses membres.",
+  "projects.team.initial":
+    "Ce groupe privé commence avec {count, plural, one {# partie prenante} other {# parties prenantes}}. Les modifications ultérieures du projet ne changeront pas ses membres.",
   "projects.team.chat": "Créer un espace Chat et synchroniser les membres du groupe",
   "projects.team.mail": "Activer les e-mails de groupe",
   "projects.team.address": "Adresse e-mail du groupe (facultatif)",
@@ -745,13 +787,17 @@ export default {
   "projects.team.abridged": "Résumé quotidien",
   "projects.team.none": "Aucun e-mail",
   "projects.team.notify": "Publier un message de bienvenue dans le groupe",
-  "projects.team.welcome": "Bienvenue dans {name}. Utilisez ce groupe pour discuter du projet et partager les nouveautés.",
+  "projects.team.welcome":
+    "Bienvenue dans {name}. Utilisez ce groupe pour discuter du projet et partager les nouveautés.",
   "projects.team.restricted": "Groupe indisponible ou restreint",
   "projects.team.members": "{count, plural, one {# membre} other {# membres}}",
-  "projects.team.duplicate": "Un groupe visible porte déjà ce nom ou cette adresse. Associez-le ou choisissez un autre nom et une autre adresse.",
-  "projects.team.linkFailed": "Le groupe {name} a été créé. Utilisez « Associer un groupe existant » pour le lier à ce projet.",
+  "projects.team.duplicate":
+    "Un groupe visible porte déjà ce nom ou cette adresse. Associez-le ou choisissez un autre nom et une autre adresse.",
+  "projects.team.linkFailed":
+    "Le groupe {name} a été créé. Utilisez « Associer un groupe existant » pour le lier à ce projet.",
   "projects.team.chatFailed": "Groupe créé. Vérifiez l’espace Chat dans les paramètres du groupe avant de réessayer.",
-  "projects.team.notificationFailed": "Groupe créé. Vérifiez dans ses discussions si le message de bienvenue a été publié.",
+  "projects.team.notificationFailed":
+    "Groupe créé. Vérifiez dans ses discussions si le message de bienvenue a été publié.",
   "projects.added": "Ajouté le {date}",
   "projects.saved": "Dernière version enregistrée le {date}",
   "projects.accessNote": "Les autorisations du fichier restent inchangées après sa liaison.",
@@ -765,7 +811,8 @@ export default {
   "projects.context.choose": "Choisir un projet",
   "projects.context.change": "Changer de projet",
   "projects.communication.saved": "Ajouté à la section Communication de {project}.",
-  "projects.communication.privacy": "Seul le texte affiché sera enregistré. Les membres doivent avoir accès à l’original pour le voir. Les pièces jointes et autres messages sont exclus.",
+  "projects.communication.privacy":
+    "Seul le texte affiché sera enregistré. Les membres doivent avoir accès à l’original pour le voir. Les pièces jointes et autres messages sont exclus.",
   "projects.communication.noText": "Choisissez un message ou commentaire contenant du texte.",
   "projects.communication.none": "Aucun projet actif ne permet cet ajout.",
   "projects.communication.browse": "Accéder aux projets",
@@ -802,10 +849,13 @@ export default {
   "projects.panel.add.reference": "Choisir un projet passé",
   "projects.panel.add.flow": "Associer un flux",
   "projects.panel.empty.progress": "Aucune tâche, aucun agenda ni événement lié.",
-  "projects.panel.empty.communication": "Choisissez « Ajouter au projet » sur un message, un paragraphe d’e-mail ou un commentaire de document pour enregistrer une citation ici.",
-  "projects.panel.empty.related": "Aucune dépendance liée. Chaque projet lié conserve son planning et ses paramètres d’accès.",
+  "projects.panel.empty.communication":
+    "Choisissez « Ajouter au projet » sur un message, un paragraphe d’e-mail ou un commentaire de document pour enregistrer une citation ici.",
+  "projects.panel.empty.related":
+    "Aucune dépendance liée. Chaque projet lié conserve son planning et ses paramètres d’accès.",
   "projects.panel.empty.automation": "Aucun flux lié. La liaison ne change ni paramètres ni déclencheurs.",
-  "projects.panel.empty.reference": "Choisissez un projet archivé pour voir sa liste de préparation et ses flux réutilisables.",
+  "projects.panel.empty.reference":
+    "Choisissez un projet archivé pour voir sa liste de préparation et ses flux réutilisables.",
   "projects.panel.status.active": "En cours",
   "projects.panel.status.archived": "Archivé",
   "projects.panel.status.cancelled": "Annulé",
@@ -847,13 +897,16 @@ export default {
   "projects.panel.check.approvals": "Confirmer les étapes et les signataires",
   "projects.panel.check.flows": "Vérifier les flux et déclencheurs",
   "projects.panel.precedent": "Nombre précédent · {count}",
-  "projects.panel.noCopy": "Utilisez ces chiffres pour planifier. Membres, contenu privé et autorisations restent dans le projet d’origine.",
-  "projects.panel.flowCopyNotice": "Les copies sont désactivées au départ. Vérifiez chaque étape, destinataire et ressource dans Studio avant activation.",
+  "projects.panel.noCopy":
+    "Utilisez ces chiffres pour planifier. Membres, contenu privé et autorisations restent dans le projet d’origine.",
+  "projects.panel.flowCopyNotice":
+    "Les copies sont désactivées au départ. Vérifiez chaque étape, destinataire et ressource dans Studio avant activation.",
   "projects.panel.copyFlow": "Copier en brouillon désactivé",
   "projects.panel.flowName": "{project} · {flow}",
   "projects.panel.archiveNote": "Note d’archivage · {note}",
   "projects.panel.notes": "Points à inclure dans le bilan",
-  "projects.panel.notesHint": "Qu’est-ce qui a changé ou fonctionné et que devrait faire différemment la prochaine équipe ?",
+  "projects.panel.notesHint":
+    "Qu’est-ce qui a changé ou fonctionné et que devrait faire différemment la prochaine équipe ?",
   "projects.panel.generate": "Rédiger un bilan",
   "projects.panel.openDraft": "Ouvrir le brouillon du bilan",
   "projects.panel.reports": "Rapports d’avancement et bilans de projet",
@@ -883,7 +936,8 @@ export default {
   "projects.archive": "Archiver",
   "projects.reopen": "Rouvrir",
   "projects.delete": "Supprimer le projet",
-  "projects.deleteNote": "Le projet et ses références seront définitivement supprimés. Les fichiers Drive resteront inchangés.",
+  "projects.deleteNote":
+    "Le projet et ses références seront définitivement supprimés. Les fichiers Drive resteront inchangés.",
   "projects.back": "Retour aux projets",
   "projects.loading": "Chargement…",
   "projects.files": "Fichiers du projet",
@@ -906,7 +960,8 @@ export default {
   "projects.detail.deadline": "Échéance",
   "projects.nav.myPolicies": "Mes politiques",
   "projects.policies.heading": "Mes politiques",
-  "projects.policies.subtitle": "Politiques approuvées et verrouillées en vigueur dans votre organisation et vos services.",
+  "projects.policies.subtitle":
+    "Politiques approuvées et verrouillées en vigueur dans votre organisation et vos services.",
   "projects.policies.checkAsOfLabel": "Vérifier la politique à une date",
   "projects.policies.askLabel": "Poser une question sur une politique",
   "projects.policies.askPlaceholder": "Ex. : Quel est le plafond par nuit à l’hôtel ?",
@@ -932,7 +987,8 @@ export default {
   "projects.editorBar.working": "Traitement en cours…",
   "projects.editorBar.attachedChain": "Voir les sources ({count})",
   "projects.editorBar.drawerHeading": "Sources du rapport",
-  "projects.editorBar.drawerLead": "Les sources s’ouvrent dans un nouvel onglet. Les fichiers épinglés s’ouvrent à la version citée dans le rapport.",
+  "projects.editorBar.drawerLead":
+    "Les sources s’ouvrent dans un nouvel onglet. Les fichiers épinglés s’ouvrent à la version citée dans le rapport.",
   "projects.editorBar.openGoalFromReport": "Ouvrir le projet",
   "projects.editorBar.noEvidenceRefs": "Aucune référence vérifiée jointe à ce rapport.",
   "projects.editorBar.jumpToSource": "Voir la source",
@@ -947,7 +1003,8 @@ export default {
   "projects.workspace.advisorCompleted": "Vérification du projet terminée.",
   "projects.workspace.archivedNotice": "Projet archivé. Partage inchangé.",
   "projects.workspace.reopenedNotice": "Projet rouvert.",
-  "projects.workspace.advisorEmpty": "Aucun point ouvert. Lancez une vérification pour examiner les derniers documents.",
+  "projects.workspace.advisorEmpty":
+    "Aucun point ouvert. Lancez une vérification pour examiner les derniers documents.",
   "projects.workspace.findingKind.consistency_mismatch": "Conditions incohérentes",
   "projects.workspace.findingKind.policy_breach": "Alerte d’approbation ou de politique",
   "projects.workspace.findingKind.missing_input": "Étape manquante",
@@ -980,7 +1037,8 @@ export default {
   "projects.workspace.watchDateLabel": "Heure du rappel",
   "projects.workspace.addWatchSubmit": "Enregistrer le rappel",
   "projects.workspace.reportsHeading": "Créer un rapport d’avancement",
-  "projects.workspace.reportsLead": "Informez votre équipe des travaux terminés, des approbations en attente et des prochaines étapes.",
+  "projects.workspace.reportsLead":
+    "Informez votre équipe des travaux terminés, des approbations en attente et des prochaines étapes.",
   "projects.workspace.reportAudiencePlaceholder": "Par exemple, l’équipe de lancement",
   "projects.workspace.reportPromptPlaceholder": "Par exemple, insister sur les points de blocage",
   "projects.workspace.generating": "Génération…",
@@ -995,7 +1053,8 @@ export default {
   "projects.workspace.evidenceRefsCount": "{count, plural, one {# source vérifiée} other {# sources vérifiées}}",
   "projects.workspace.shareButton": "Partager",
   "projects.workspace.shareHeading": "Partager le projet",
-  "projects.workspace.shareLead": "L’accès concerne ce projet. Les fichiers, messages et approbations conservent leurs propres autorisations.",
+  "projects.workspace.shareLead":
+    "L’accès concerne ce projet. Les fichiers, messages et approbations conservent leurs propres autorisations.",
   "projects.workspace.shareTabUser": "Personne",
   "projects.workspace.shareTabGroup": "Groupe",
   "projects.workspace.shareTabDepartment": "Service",
@@ -1029,7 +1088,8 @@ export default {
   "projects.workspace.reportPromptLabel": "Priorités ou consignes (facultatif)",
   "projects.workspace.accessButton": "Accès",
   "projects.app.projects.name": "Projets",
-  "projects.app.projects.description": "Organisez le travail, collaborez, soumettez des demandes d’approbation et examinez les résultats dans un même projet.",
+  "projects.app.projects.description":
+    "Organisez le travail, collaborez, soumettez des demandes d’approbation et examinez les résultats dans un même projet.",
   "projects.desk.allReached": "Tous les jalons sont atteints",
   "projects.desk.date": "Date",
   "projects.desk.deadline": "Échéance : {date}",
@@ -1070,6 +1130,7 @@ export default {
   "projects.desk.tasksDone": "Toutes les tâches sont terminées",
   "projects.desk.tasksLeft": "{count, plural, one {# tâche restante} other {# tâches restantes}}",
   "projects.desk.today": "Aujourd’hui",
-  "projects.widget.progress.description": "L’avancement de vos projets, où en est chacun et les jalons des trois prochains mois.",
-  "projects.widget.progress.label": "Projets"
+  "projects.widget.progress.description":
+    "L’avancement de vos projets, où en est chacun et les jalons des trois prochains mois.",
+  "projects.widget.progress.label": "Projets",
 };

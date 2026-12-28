@@ -29,14 +29,14 @@ export function Dialog({
   return (
     <BaseDialog.Root open={open} onOpenChange={(next) => onOpenChange(next)}>
       <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="ow-ui-dialog-backdrop"/>
+        <BaseDialog.Backdrop className="ow-ui-dialog-backdrop" />
         <BaseDialog.Popup className={`ow-ui-dialog ${className}`.trim()} initialFocus={initialFocus}>
           {(title || closeLabel) && (
             <div className="ow-ui-dialog-head">
               {title && <BaseDialog.Title className="ow-ui-dialog-title">{title}</BaseDialog.Title>}
               {closeLabel && (
                 <BaseDialog.Close className="ow-ui-icon-btn" aria-label={closeLabel} title={closeLabel}>
-                  <X size={20} aria-hidden/>
+                  <X size={20} aria-hidden />
                 </BaseDialog.Close>
               )}
             </div>

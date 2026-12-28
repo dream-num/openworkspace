@@ -1,6 +1,21 @@
-import { createPrivateKey, createSign, type KeyObject } from "node:crypto";
+import { createPrivateKey, createSign } from "node:crypto";
+import type { KeyObject } from "node:crypto";
 import { defaultAiBadgeLabel } from "@open-workspace/core/ai-disclosure";
-import type { PlatformAnswer, PlatformBearer, PlatformCredentialRequest, PlatformCredentials, PlatformFailure, PlatformIdentified, PlatformMention, PlatformReplyTarget, PlatformRequest, PlatformResponse, PlatformSent, PlatformSpeaker, PlatformState } from "@open-workspace/core/chat-platform";
+import type {
+  PlatformAnswer,
+  PlatformBearer,
+  PlatformCredentialRequest,
+  PlatformCredentials,
+  PlatformFailure,
+  PlatformIdentified,
+  PlatformMention,
+  PlatformReplyTarget,
+  PlatformRequest,
+  PlatformResponse,
+  PlatformSent,
+  PlatformSpeaker,
+  PlatformState,
+} from "@open-workspace/core/chat-platform";
 import { assertionLife, chatApi, chatBotScope, privateSpaceScopes, tokenUrl } from "./hosts.ts";
 import { entered, id, parsed, record, serviceAccount, spaceName, userName, within } from "./json.ts";
 import { googleChatPlatform } from "./receive.ts";
@@ -28,31 +43,42 @@ export const chatSyntax = { markupSyntax: "MARKUP_SYNTAX_CHAT" } as const;
 function linkCards(links: PlatformAnswer["links"] = []) {
   if (!links.length) return [];
   // A button's label is one line.
-  const buttons = links.map(link => ({ text: link.text.replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, " "), onClick: { openLink: { url: link.url } } }));
+  const buttons = links.map((link) => ({
+    text: link.text.replace(/(?:[^\x20-\x7e\u0080-\uffff]|[\u2028\u2029])+/g, " "),
+    onClick: { openLink: { url: link.url } },
+  }));
   return [{ cardId: "links", card: { sections: [{ widgets: [{ buttonList: { buttons } }] }] } }];
 }
 
 function authorCard(agent: PlatformReplyTarget["personalAgent"], aiDisclosure?: PlatformReplyTarget["aiDisclosure"]) {
-  const aiBadge = aiDisclosure ? (aiDisclosure.label?.trim() || defaultAiBadgeLabel(aiDisclosure.locale)) : undefined;
-  const title = agent?.name ?? (aiDisclosure ? (aiDisclosure.agentName?.trim() || aiBadge) : undefined);
+  const aiBadge = aiDisclosure ? aiDisclosure.label?.trim() || defaultAiBadgeLabel(aiDisclosure.locale) : undefined;
+  const title = agent?.name ?? (aiDisclosure ? aiDisclosure.agentName?.trim() || aiBadge : undefined);
   if (!title) return [];
-  return [{
-    cardId: "agent",
-    card: {
-      header: {
-        title,
-        ...(aiBadge ? { subtitle: aiBadge } : {}),
-        ...(agent?.image && { imageUrl: agent.image, imageAltText: agent.name }),
+  return [
+    {
+      cardId: "agent",
+      card: {
+        header: {
+          title,
+          ...(aiBadge ? { subtitle: aiBadge } : {}),
+          ...(agent?.image && { imageUrl: agent.image, imageAltText: agent.name }),
+        },
       },
     },
-  }];
+  ];
 }
 
 /** `spaces.messages.create` in the space, replying in the thread where there is one: the thread's name and the option to start one when it is gone. */
 function create(space: string, thread: string | undefined, body: Record<string, unknown>): Sendable {
   const query = thread === undefined ? "" : "?messageReplyOption=REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD";
-  return { kind: "request", method: "POST", url: `${chatApi}/v1/${space}/messages${query}`, authorization: "bearer", headers: json,
-    body: JSON.stringify({ ...body, ...(thread === undefined ? {} : { thread: { name: thread } }) }) };
+  return {
+    kind: "request",
+    method: "POST",
+    url: `${chatApi}/v1/${space}/messages${query}`,
+    authorization: "bearer",
+    headers: json,
+    body: JSON.stringify({ ...body, ...(thread === undefined ? {} : { thread: { name: thread } }) }),
+  };
 }
 
 /** A conversation is a space's name, and a thread is one of its threads. Anything else names no address of Google's. */
@@ -62,7 +88,12 @@ function placed(target: PlatformReplyTarget): { space: string; thread?: string }
   return { space: target.conversation, thread: target.thread };
 }
 
-function message(target: PlatformReplyTarget, text: string, links: PlatformAnswer["links"], messageId?: string): PlatformRequest {
+function message(
+  target: PlatformReplyTarget,
+  text: string,
+  links: PlatformAnswer["links"],
+  messageId?: string,
+): PlatformRequest {
   const at = placed(target);
   if (!at) return { kind: "unsupported", feature: target?.thread === undefined ? "states" : "threads" };
   const cardsV2 = [...authorCard(target.personalAgent, target.aiDisclosure), ...linkCards(links)];
@@ -70,27 +101,39 @@ function message(target: PlatformReplyTarget, text: string, links: PlatformAnswe
     // `spaces.messages.patch` changes a message the app made: its text, and its buttons, which an earlier state did not have.
     if (!within(at.space, "messages", messageId)) return { kind: "unsupported", feature: "editAnswer" };
     // The syntax goes with the text, and not into the mask, which Google refuses.
-    return { kind: "request", method: "PATCH", url: `${chatApi}/v1/${messageId}?updateMask=text,cardsV2`, authorization: "bearer", headers: json,
-      body: JSON.stringify({ text: plain(text), ...chatSyntax, cardsV2 }) };
+    return {
+      kind: "request",
+      method: "PATCH",
+      url: `${chatApi}/v1/${messageId}?updateMask=text,cardsV2`,
+      authorization: "bearer",
+      headers: json,
+      body: JSON.stringify({ text: plain(text), ...chatSyntax, cardsV2 }),
+    };
   }
   return create(at.space, at.thread, { text: plain(text), ...chatSyntax, ...(cardsV2.length ? { cardsV2 } : {}) });
 }
 
 /** The service account's private key, from the PEM Google writes into its JSON key file or from that file itself, whose address must be the one entered. */
 function signingKey(credentials: PlatformCredentials): { email: string; key: KeyObject } | undefined {
-  const email = entered(credentials, "serviceAccountEmail"), value = entered(credentials, "privateKey");
+  const email = entered(credentials, "serviceAccountEmail"),
+    value = entered(credentials, "privateKey");
   if (!email || !serviceAccount.test(email) || !value) return undefined;
   let pem = value;
   if (value.startsWith("{")) {
     const file = parsed(value);
-    if (!file || file.type !== "service_account" || file.client_email !== email || typeof file.private_key !== "string") return undefined;
+    if (!file || file.type !== "service_account" || file.client_email !== email || typeof file.private_key !== "string")
+      return undefined;
     pem = file.private_key;
   }
   // A field of one line takes a PEM without its line breaks, and a JSON key file pasted into it keeps its own escapes.
-  const body = pem.match(/-----BEGIN PRIVATE KEY-----([A-Za-z0-9+/=\s\\n]+)-----END PRIVATE KEY-----/)?.[1].replace(/\\n|\s/g, "");
+  const label = "PRIVATE KEY";
+  const header = `-----BEGIN ${label}-----`;
+  const footer = `-----END ${label}-----`;
+  const block = new RegExp(String.raw`${header}([A-Za-z0-9+/=\s\\n]+)${footer}`);
+  const body = block.exec(pem)?.[1].replace(/\\n|\s/g, "");
   if (!body) return undefined;
   try {
-    const key = createPrivateKey(`-----BEGIN PRIVATE KEY-----\n${body.match(/.{1,64}/g)!.join("\n")}\n-----END PRIVATE KEY-----\n`);
+    const key = createPrivateKey(`${header}\n${body.match(/.{1,64}/g)!.join("\n")}\n${footer}\n`);
     return key.asymmetricKeyType === "rsa" ? { email, key } : undefined;
   } catch {
     // A key that does not parse is not said back: its text is the secret.
@@ -108,20 +151,36 @@ export function googleChatRequests(now: () => number = Date.now) {
      * the normal app scope or the explicitly enabled event scopes, the token endpoint as its audience and an hour of life, signed with RS256 by its private
      * key, sent to Google's token endpoint. The key itself is never sent.
      */
-    authorize(credentials: PlatformCredentials, profile?: "privateChannel"): PlatformCredentialRequest | PlatformFailure {
+    authorize(
+      credentials: PlatformCredentials,
+      profile?: "privateChannel",
+    ): PlatformCredentialRequest | PlatformFailure {
       const signer = signingKey(credentials);
       if (!signer) return { failed: "unknown" };
       const issued = Math.floor(now() / 1000);
       const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-      const unsigned = encode({ alg: "RS256", typ: "JWT" }) + "." + encode({ iss: signer.email, scope: profile ? privateSpaceScopes.join(" ") : chatBotScope, aud: tokenUrl, iat: issued, exp: issued + assertionLife });
+      const unsigned =
+        encode({ alg: "RS256", typ: "JWT" }) +
+        "." +
+        encode({
+          iss: signer.email,
+          scope: profile ? privateSpaceScopes.join(" ") : chatBotScope,
+          aud: tokenUrl,
+          iat: issued,
+          exp: issued + assertionLife,
+        });
       let assertion: string;
       try {
         assertion = unsigned + "." + createSign("RSA-SHA256").update(unsigned).sign(signer.key).toString("base64url");
       } catch {
         return { failed: "unknown" };
       }
-      return { method: "POST", url: tokenUrl, headers: { "content-type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }).toString() };
+      return {
+        method: "POST",
+        url: tokenUrl,
+        headers: { "content-type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion }).toString(),
+      };
     },
 
     /**
@@ -130,29 +189,46 @@ export function googleChatRequests(now: () => number = Date.now) {
      */
     private(target: PlatformReplyTarget, speaker: PlatformSpeaker, text: string): PlatformRequest {
       const at = placed(target);
-      if (!at || speaker?.platform !== googleChatPlatform || !userName.test(speaker.user)) return { kind: "unsupported", feature: "privateReplies" };
+      if (!at || speaker?.platform !== googleChatPlatform || !userName.test(speaker.user))
+        return { kind: "unsupported", feature: "privateReplies" };
       const cardsV2 = authorCard(target.personalAgent, target.aiDisclosure);
-      return create(at.space, at.thread, { text: plain(text), ...chatSyntax, privateMessageViewer: { name: speaker.user },
-        ...(cardsV2.length ? { cardsV2 } : {}) });
+      return create(at.space, at.thread, {
+        text: plain(text),
+        ...chatSyntax,
+        privateMessageViewer: { name: speaker.user },
+        ...(cardsV2.length ? { cardsV2 } : {}),
+      });
     },
 
     /** `spaces.members.get` for the speaker in the space, as the app. */
     membership(mention: PlatformMention): PlatformRequest {
-      if (!spaceName.test(mention.conversation) || mention.speaker.platform !== googleChatPlatform || !userName.test(mention.speaker.user)) {
+      if (
+        !spaceName.test(mention.conversation) ||
+        mention.speaker.platform !== googleChatPlatform ||
+        !userName.test(mention.speaker.user)
+      ) {
         return { kind: "unsupported", feature: "threads" };
       }
       const member = mention.speaker.user.slice("users/".length);
-      return { kind: "request", method: "GET", url: `${chatApi}/v1/${mention.conversation}/members/${member}`, authorization: "bearer",
-        headers: { accept: "application/json" }, body: "" };
+      return {
+        kind: "request",
+        method: "GET",
+        url: `${chatApi}/v1/${mention.conversation}/members/${member}`,
+        authorization: "bearer",
+        headers: { accept: "application/json" },
+        body: "",
+      };
     },
 
     answer(reply: PlatformAnswer, messageId?: string): PlatformRequest {
       if (reply.files?.length) return { kind: "unsupported", feature: "files" };
-      if (reply.links?.some(link => URL.parse(link.url)?.protocol !== "https:")) return { kind: "unsupported", feature: "links" };
+      if (reply.links?.some((link) => URL.parse(link.url)?.protocol !== "https:"))
+        return { kind: "unsupported", feature: "links" };
       return message(reply, reply.text, reply.links, messageId);
     },
 
-    state: (target: PlatformReplyTarget, shown: PlatformState, messageId?: string): PlatformRequest => message(target, shown.text, [], messageId),
+    state: (target: PlatformReplyTarget, shown: PlatformState, messageId?: string): PlatformRequest =>
+      message(target, shown.text, [], messageId),
   };
 }
 
@@ -174,13 +250,17 @@ export function googleChatAuthorized({ status, body }: PlatformResponse, profile
   if (!result) return { failed: "unknown" };
   if (status >= 200 && status < 300) {
     const { access_token: bearer, expires_in: expires } = result;
-    return id(bearer) && typeof expires === "number" && Number.isSafeInteger(expires) && expires > 0 ? { bearer, expiresIn: expires } : { failed: "unknown" };
+    return id(bearer) && typeof expires === "number" && Number.isSafeInteger(expires) && expires > 0
+      ? { bearer, expiresIn: expires }
+      : { failed: "unknown" };
   }
   // An assertion refused for its times says the workspace's clock is wrong, not that the key is: "Invalid JWT: Token
   // must be a short-lived token (60 minutes) and in a reasonable timeframe. Check your iat and exp values".
-  if (profile && ["invalid_scope", "unauthorized_client", "access_denied"].includes(String(result.error))) return { failed: "missing_permission" };
+  if (profile && ["invalid_scope", "unauthorized_client", "access_denied"].includes(String(result.error)))
+    return { failed: "missing_permission" };
   const described = typeof result.error_description === "string" ? result.error_description : "";
-  if (result.error === "invalid_grant" && /invalid jwt/i.test(described) && /\b(iat|exp)\b|timeframe/i.test(described)) return { failed: "unknown" };
+  if (result.error === "invalid_grant" && /invalid jwt/i.test(described) && /\b(iat|exp)\b|timeframe/i.test(described))
+    return { failed: "unknown" };
   return { failed: typeof result.error === "string" && refusedGrants.includes(result.error) ? "revoked" : "unknown" };
 }
 
@@ -195,7 +275,8 @@ function answered({ status, body }: PlatformResponse): Record<string, unknown> |
   const result = typeof body === "string" ? parsed(body) : undefined;
   if (status < 200 || status >= 300) {
     const code = record(result?.error) ? result.error.status : undefined;
-    if ((status === 403 && code === "PERMISSION_DENIED") || (status === 404 && code === "NOT_FOUND")) return { failed: "not_in_conversation" };
+    if ((status === 403 && code === "PERMISSION_DENIED") || (status === 404 && code === "NOT_FOUND"))
+      return { failed: "not_in_conversation" };
     return { failed: "unknown" };
   }
   return result ?? { failed: "unknown" };
@@ -205,7 +286,9 @@ function answered({ status, body }: PlatformResponse): Record<string, unknown> |
 export function googleChatSent(response: PlatformResponse): PlatformSent {
   const result = answered(response);
   if ("failed" in result) return result as PlatformFailure;
-  return id(result.name) && /^spaces\/[A-Za-z0-9_-]+\/messages\/[A-Za-z0-9_.-]+$/.test(result.name) ? { message: result.name } : { failed: "unknown" };
+  return id(result.name) && /^spaces\/[A-Za-z0-9_-]+\/messages\/[A-Za-z0-9_.-]+$/.test(result.name)
+    ? { message: result.name }
+    : { failed: "unknown" };
 }
 
 /**

@@ -1,13 +1,14 @@
 import { randomBytes } from "node:crypto";
 import type { TestContext } from "node:test";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { callVoiceStandIn } from "../apps/api/src/call-voice.testing.ts";
 import { mediaStandIn } from "../apps/api/src/rtc-media.testing.ts";
 import { api, call, closeAccounts, make, prepareAccounts, remove, setAccountLanguage, visit } from "./support/accounts";
 import { expectContrast, expectReadableHover } from "./support/contrast";
-import { fullscreenIcon } from "./support/fullscreen";
 import { turnOnWithDefaults } from "./support/features";
 import { freshServer, makeAdministrator, WITH_AI } from "./support/first-run";
+import { fullscreenIcon } from "./support/fullscreen";
 import { clickOnceWhilePending } from "./support/pending-action";
 import { SPEECH_KEY, startSpeechStub } from "./support/speech-stub.mjs";
 import { expectSingleFocusRing } from "./support/workspace";
@@ -22,7 +23,7 @@ import { expectSingleFocusRing } from "./support/workspace";
 async function callAt<T = any>(page: Page, origin: string, id: string, input: object): Promise<T> {
   const response = await page.request.post(`${origin}/workspace-api/capabilities/${id}`, { data: input });
   expect(response.ok(), `${id}: ${await response.text()}`).toBe(true);
-  return await response.json() as T;
+  return (await response.json()) as T;
 }
 
 async function openFilePicker(page: Page) {
@@ -32,7 +33,9 @@ async function openFilePicker(page: Page) {
 }
 
 function startPresenting(page: Page) {
-  return page.getByRole("dialog", { name: "Present a workspace file" }).getByRole("button", { name: "Start presenting" });
+  return page
+    .getByRole("dialog", { name: "Present a workspace file" })
+    .getByRole("button", { name: "Start presenting" });
 }
 
 async function expectFileTheme(page: Page, dark: boolean) {
@@ -41,12 +44,16 @@ async function expectFileTheme(page: Page, dark: boolean) {
 }
 
 async function assertNoHorizontalOverflow(page: Page) {
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
   expect(overflow).toBeLessThanOrEqual(0);
 }
 
 for (const pack of ["google", "slack"]) {
-  test(`${pack} filters presentation covers by type and name before sharing a file (AGH-130)`, async ({ browser }, info) => {
+  test(`${pack} filters presentation covers by type and name before sharing a file (AGH-130)`, async ({
+    browser,
+  }, info) => {
     test.slow();
     const pages = await prepareAccounts(browser);
     const [host] = pages;
@@ -57,25 +64,36 @@ for (const pack of ["google", "slack"]) {
       const other = await make(host, "sheet", "Launch estimates for all regions and distribution partners");
       ids.push(other);
       const sheet = await call<{ id: string }>(host, "office.document.create", {
-        kind: "sheet", name: "Launch plan", rows: [["Region", "Target"], ["North", 120], ["South", 80]],
+        kind: "sheet",
+        name: "Launch plan",
+        rows: [
+          ["Region", "Target"],
+          ["North", 120],
+          ["South", 80],
+        ],
       });
       ids.push(sheet.id);
       const { meeting } = await call<{ meeting: { code: string } }>(host, "meet.meeting.create", { access: "trusted" });
       // The optional renderer may be absent on CI. Exercise the normal Drive cover request and decoding path.
       if (!(await (await host.request.get(api("server"))).json()).modules.covers?.ready) {
-        await host.route(api("server"), async route => {
+        await host.route(api("server"), async (route) => {
           const response = await route.fetch();
           const status = await response.json();
           status.modules.covers = { ready: true };
           await route.fulfill({ response, json: status });
         });
-        const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==", "base64");
-        await host.route(api(`files/${sheet.id}/cover`), route => route.fulfill({ contentType: "image/png", body: png }));
+        const png = Buffer.from(
+          "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGUlEQVR4nGOsNvrAQApgIkn1qIZRDUNKAwAhfAG9746y8gAAAABJRU5ErkJggg==",
+          "base64",
+        );
+        await host.route(api(`files/${sheet.id}/cover`), (route) =>
+          route.fulfill({ contentType: "image/png", body: png }),
+        );
       }
       await visit(host, `?pack=${pack}#/meet/${meeting.code}`);
       await host.getByRole("button", { name: "Join now" }).click();
       const starts: string[] = [];
-      host.on("request", request => {
+      host.on("request", (request) => {
         if (request.url() === api("capabilities/meet.present.start")) starts.push(request.postDataJSON().file);
       });
       await openFilePicker(host);
@@ -99,7 +117,9 @@ for (const pack of ["google", "slack"]) {
         await host.setViewportSize({ width, height: 844 });
         await host.emulateMedia({ reducedMotion: width === 390 ? "reduce" : "no-preference" });
         for (const theme of ["light", "dark"]) {
-          await host.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
+          await host.evaluate((value) => {
+            document.documentElement.dataset.theme = value;
+          }, theme);
           await search.hover();
           await expectContrast(search, 4.5, "::placeholder");
           await sheets.hover();
@@ -111,7 +131,7 @@ for (const pack of ["google", "slack"]) {
           }
           await expectReadableHover(confirm);
           await expect(confirm).toBeInViewport();
-          expect(await picker.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+          expect(await picker.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
           await info.attach(`picker-${width}-${theme}`, { body: await picker.screenshot(), contentType: "image/png" });
         }
       }
@@ -124,12 +144,12 @@ for (const pack of ["google", "slack"]) {
       await expect(card).toBeFocused();
       await card.press("ArrowRight");
       await expect(estimates).toBeFocused();
-      await picker.evaluate(element => element.setAttribute("dir", "rtl"));
+      await picker.evaluate((element) => element.setAttribute("dir", "rtl"));
       await estimates.press("ArrowRight");
       await expect(card).toBeFocused();
       await card.press("ArrowLeft");
       await expect(estimates).toBeFocused();
-      await picker.evaluate(element => element.removeAttribute("dir"));
+      await picker.evaluate((element) => element.removeAttribute("dir"));
       await expect(card).toHaveAttribute("aria-pressed", "true");
       await estimates.press("Space");
       await expect(estimates).toHaveAttribute("aria-pressed", "true");
@@ -168,7 +188,9 @@ for (const pack of ["google", "slack"]) {
   });
 }
 
-test("the Chinese presentation picker can retry a failed Drive request without losing the filter", async ({ browser }) => {
+test("the Chinese presentation picker can retry a failed Drive request without losing the filter", async ({
+  browser,
+}) => {
   const pages = await prepareAccounts(browser);
   const [host] = pages;
   try {
@@ -178,10 +200,15 @@ test("the Chinese presentation picker can retry a failed Drive request without l
     await host.getByRole("button", { name: "立即加入" }).click();
     await host.getByRole("button", { name: "共享屏幕或演示文件" }).click();
     const catalog = Array.from({ length: 60 }, (_, index) => ({
-      id: "deck-" + index, kind: "slide", name: "Agenda " + index, parentId: null, createdAt: 1, modifiedAt: 100 - index,
+      id: "deck-" + index,
+      kind: "slide",
+      name: "Agenda " + index,
+      parentId: null,
+      createdAt: 1,
+      modifiedAt: 100 - index,
     }));
-    await host.route(api("files"), route => route.fulfill({ json: catalog }));
-    await host.route(api("files"), route => route.fulfill({ status: 503 }), { times: 1 });
+    await host.route(api("files"), (route) => route.fulfill({ json: catalog }));
+    await host.route(api("files"), (route) => route.fulfill({ status: 503 }), { times: 1 });
     await host.getByRole("menuitem", { name: "演示文件" }).click();
     const picker = host.getByRole("dialog", { name: "选择要演示的工作区文件" });
     await expect(picker.getByRole("alert")).toContainText("无法加载云端硬盘中的文件");
@@ -198,7 +225,9 @@ test("the Chinese presentation picker can retry a failed Drive request without l
     const list = picker.getByRole("list");
     await expect(list.getByRole("listitem").first()).toHaveAttribute("aria-setsize", "60");
     expect(await list.getByRole("listitem").count()).toBeLessThan(60);
-    await list.evaluate(element => { element.scrollTop = element.scrollHeight; });
+    await list.evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
     await expect(list.getByText("Agenda 30", { exact: true })).toBeVisible();
     await search.fill("Agenda 59");
     await expect(list.getByRole("button")).toHaveCount(1);
@@ -214,7 +243,9 @@ test("the Chinese presentation picker can retry a failed Drive request without l
   }
 });
 
-test("presenting a slide deck in a call syncs followers via Univer operations, detaches on manual navigation, syncs late joiners, and revokes temporary access on stop", async ({ browser }) => {
+test("presenting a slide deck in a call syncs followers via Univer operations, detaches on manual navigation, syncs late joiners, and revokes temporary access on stop", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser, "Ada Lovelace", "Grace Hopper");
   const [hedy, ada, grace] = pages;
@@ -275,9 +306,14 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
     await expect(adaStage).toHaveAttribute("data-view-only-reason", "temporary");
     await expect(adaStage).toHaveAttribute("data-following", "true");
     await expect(ada.getByTestId("presentation-following")).toHaveText("Following presenter");
-    await expect(ada.getByTestId("presentation-rights-banner")).toContainText("You can see this file only during the presentation");
+    await expect(ada.getByTestId("presentation-rights-banner")).toContainText(
+      "You can see this file only during the presentation",
+    );
     await expect(ada.getByTestId("presentation-open-editor")).toBeDisabled();
-    await expect(ada.getByTestId("presentation-open-editor")).toHaveAttribute("title", "You can see this file only during the presentation");
+    await expect(ada.getByTestId("presentation-open-editor")).toHaveAttribute(
+      "title",
+      "You can see this file only during the presentation",
+    );
     await expect(adaStage).toHaveAttribute("data-active-slide-index", "0", { timeout: 30_000 });
     await expect(ada.getByTestId("presentation-deck-controls")).toHaveCount(0);
     await expect(ada.getByTestId("presentation-notes")).toHaveCount(0);
@@ -286,7 +322,9 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
     expect(audience.ok()).toBe(true);
     const { presentedSlides } = await audience.json();
     expect(presentedSlides.slideOrder).toHaveLength(3);
-    expect(JSON.stringify(presentedSlides)).not.toMatch(/speakerNotes|Intro notes only Hedy sees|Budget notes only Hedy sees/);
+    expect(JSON.stringify(presentedSlides)).not.toMatch(
+      /speakerNotes|Intro notes only Hedy sees|Budget notes only Hedy sees/,
+    );
     // AGH-131: Ada STILL has no persistent Drive access to the file.
     expect((await ada.request.get(api(`files/${deckId}`))).status()).toBe(404);
 
@@ -309,7 +347,9 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
     await hedy.getByTestId("presentation-next").click();
     await expect(hedy.getByTestId("presentation-slide-counter")).toHaveText("3 / 3");
     await expect(adaStage).toHaveAttribute("data-following", "false");
-    await expect(ada.getByTestId("presentation-presenter-position")).toContainText("is on slide 3", { timeout: 15_000 });
+    await expect(ada.getByTestId("presentation-presenter-position")).toContainText("is on slide 3", {
+      timeout: 15_000,
+    });
 
     await ada.getByTestId("presentation-follow").click();
     await expect(adaStage).toHaveAttribute("data-following", "true", { timeout: 10_000 });
@@ -350,7 +390,7 @@ test("presenting a slide deck in a call syncs followers via Univer operations, d
 
     // A late joiner's roster can come from a peer without a local presentation.
     // Keep the real presentation read and the Office collaboration session.
-    await grace.route("**/workspace-api/capabilities/rtc.call.get", async route => {
+    await grace.route("**/workspace-api/capabilities/rtc.call.get", async (route) => {
       const response = await route.fetch();
       const body = await response.json();
       if (body.call) delete body.call.presenting;
@@ -401,7 +441,9 @@ test("Office layout keeps viewers following until they navigate the shared file 
     for (const kind of ["sheet", "doc", "smartdoc"]) {
       const lines = Array.from({ length: 100 }, (_, index) => "Discussion point " + index);
       const { id } = await call<{ id: string }>(host, "office.document.create", {
-        kind, name: "Agenda " + kind, ...(kind === "sheet" ? { rows: lines.map(line => [line]) } : { text: lines.join("\n\n") }),
+        kind,
+        name: "Agenda " + kind,
+        ...(kind === "sheet" ? { rows: lines.map((line) => [line]) } : { text: lines.join("\n\n") }),
       });
       await openFilePicker(host);
       await host.locator(`[data-file-id="${id}"]`).click();
@@ -456,7 +498,9 @@ test("Office layout keeps viewers following until they navigate the shared file 
   }
 });
 
-test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights opens in Slides and respects View only for this presentation", async ({ browser }) => {
+test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights opens in Slides and respects View only for this presentation", async ({
+  browser,
+}) => {
   test.setTimeout(120_000);
   const pages = await prepareAccounts(browser, "Ada Lovelace");
   const [hedy, ada] = pages;
@@ -482,7 +526,10 @@ test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights ope
     await call(hedy, "drive.access.grant", { id: deckId, subject: { kind: "user", id: adaId }, role: "editor" });
 
     // Both join a trusted meeting.
-    const { meeting } = await call<{ meeting: { code: string } }>(hedy, "meet.meeting.create", { title: "Strategy Sync", access: "trusted" });
+    const { meeting } = await call<{ meeting: { code: string } }>(hedy, "meet.meeting.create", {
+      title: "Strategy Sync",
+      access: "trusted",
+    });
     await visit(hedy, `#/meet/${meeting.code}`);
     await hedy.getByRole("button", { name: "Join now" }).click();
     await expect(hedy.getByTestId("tile")).toHaveCount(1);
@@ -520,10 +567,7 @@ test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights ope
     await assertNoHorizontalOverflow(ada);
 
     // Clicking "Open in Slides" opens the file in a new tab under Ada's own Drive access.
-    const [popup] = await Promise.all([
-      ada.context().waitForEvent("page"),
-      openBtn.click(),
-    ]);
+    const [popup] = await Promise.all([ada.context().waitForEvent("page"), openBtn.click()]);
     await expect(popup).toHaveURL(new RegExp(`#/file/${deckId}`), { timeout: 15_000 });
     await popup.close();
 
@@ -558,11 +602,17 @@ test("MP1 (AGH-136, AGH-137, AGH-138): follower with own Drive editor rights ope
   }
 });
 
-test("presenting with an appointed hosting agent shows spoken narration controls, live narrating state, stop & hold disabling, with zero overflow on desktop and phone (HAT-39, AGH-133)", async ({ page }) => {
+test("presenting with an appointed hosting agent shows spoken narration controls, live narrating state, stop & hold disabling, with zero overflow on desktop and phone (HAT-39, AGH-133)", async ({
+  page,
+}) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
   const closing: (() => unknown)[] = [];
-  const tc = { after: (close: () => unknown) => { closing.push(close); } } as unknown as TestContext;
+  const tc = {
+    after: (close: () => unknown) => {
+      closing.push(close);
+    },
+  } as unknown as TestContext;
   const mediaSecret = randomBytes(32).toString("hex");
   const voiceSecret = randomBytes(32).toString("hex");
   const media = await mediaStandIn(tc, mediaSecret);
@@ -587,16 +637,32 @@ test("presenting with an appointed hosting agent shows spoken narration controls
   try {
     await page.goto(server.link);
     await makeAdministrator(page);
-    await expect(page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first()).toBeVisible({ timeout: 60_000 });
+    await expect(
+      page.getByRole("button", { name: "Open the workspace" }).or(page.getByLabel("Provider")).first(),
+    ).toBeVisible({ timeout: 60_000 });
 
     // Configure speech synthesis model and enable agent speech + call hosting.
     const conn = await callAt<{ id: string }>(page, server.origin, "models.connection.create", {
-      preset: "openai", name: "Speech stand-in", address: speech.url, key: SPEECH_KEY,
+      preset: "openai",
+      name: "Speech stand-in",
+      address: speech.url,
+      key: SPEECH_KEY,
     });
-    expect((await callAt<{ ok: boolean }>(page, server.origin, "models.connection.test", { id: conn.id })).ok).toBe(true);
-    await callAt(page, server.origin, "models.default.set", { kind: "transcription", model: { connection: conn.id, model: "gpt-realtime-whisper" } });
-    await callAt(page, server.origin, "models.default.set", { kind: "speech", model: { connection: conn.id, model: "tts-1" } });
-    await turnOnWithDefaults((id, input) => callAt(page, server.origin, id, input), ["transcription.live", "meet.agentSpeech", "copilot.callHosting"]);
+    expect((await callAt<{ ok: boolean }>(page, server.origin, "models.connection.test", { id: conn.id })).ok).toBe(
+      true,
+    );
+    await callAt(page, server.origin, "models.default.set", {
+      kind: "transcription",
+      model: { connection: conn.id, model: "gpt-realtime-whisper" },
+    });
+    await callAt(page, server.origin, "models.default.set", {
+      kind: "speech",
+      model: { connection: conn.id, model: "tts-1" },
+    });
+    await turnOnWithDefaults(
+      (id, input) => callAt(page, server.origin, id, input),
+      ["transcription.live", "meet.agentSpeech", "copilot.callHosting"],
+    );
 
     // Name the Workspace Agent and create a 2-slide deck with speaker notes.
     const currentAgent = await callAt<{ version: number }>(page, server.origin, "copilot.agent.get", {});
@@ -616,7 +682,12 @@ test("presenting with an appointed hosting agent shows spoken narration controls
     });
 
     // Join without appointing or enabling hearing, then opt in from the file picker.
-    const { meeting } = await callAt<{ meeting: { id: string; code: string; link: string } }>(page, server.origin, "meet.meeting.create", { title: "Launch review" });
+    const { meeting } = await callAt<{ meeting: { id: string; code: string; link: string } }>(
+      page,
+      server.origin,
+      "meet.meeting.create",
+      { title: "Launch review" },
+    );
     await page.goto(new URL(meeting.link, server.origin).href);
     await page.getByRole("button", { name: "Join now" }).click();
 
@@ -664,8 +735,9 @@ test("presenting with an appointed hosting agent shows spoken narration controls
 
     // Trigger spoken narration -> server enters active narration (200), live "Narrating 1 / 2" badge & "Stop narration" appear, and stopping cuts audio immediately.
     const beforeNarration = voice.spoken().length;
-    const narrateResponsePromise = page.waitForResponse((res) =>
-      res.url().includes("/workspace-api/capabilities/meet.present.narrate") && res.request().method() === "POST",
+    const narrateResponsePromise = page.waitForResponse(
+      (res) =>
+        res.url().includes("/workspace-api/capabilities/meet.present.narrate") && res.request().method() === "POST",
     );
     await narrateBtn.click();
     await expect(page.getByTestId("presentation-narrating")).toContainText("Narrating 1 / 2", { timeout: 15_000 });
@@ -690,7 +762,9 @@ test("presenting with an appointed hosting agent shows spoken narration controls
     await expect(lecture).toHaveText("Start AI lecture");
 
     // Holding the agent disables the narration button with an explicit reason (never faked).
-    const info = await callAt<{ meeting: { call: { id: string } } }>(page, server.origin, "meet.meeting.get", { code: meeting.code });
+    const info = await callAt<{ meeting: { call: { id: string } } }>(page, server.origin, "meet.meeting.get", {
+      code: meeting.code,
+    });
     await callAt(page, server.origin, "meet.agent.hold", { call: info.meeting.call.id });
     await expect(page.getByTestId("presentation-narrate")).toBeDisabled({ timeout: 15_000 });
     await expect(page.getByTestId("presentation-narrate")).toHaveAttribute("title", /held/i);

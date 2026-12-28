@@ -37,7 +37,8 @@ const hooks = registerHooks({
       return {
         format: "module",
         shortCircuit: true,
-        source: 'export const attachmentIcons = Object.fromEntries("sheet doc slide md pdf txt image svg video audio code data archive email calendar contact unknown".split(" ").map(family => [family, { displayName: family }]));',
+        source:
+          'export const attachmentIcons = Object.fromEntries("sheet doc slide md pdf txt image svg video audio code data archive email calendar contact unknown".split(" ").map(family => [family, { displayName: family }]));',
       };
     }
     return nextLoad(url, context);
@@ -94,7 +95,10 @@ test("isOfficePreviewable matches only Office binaries rendered by the read-only
 });
 
 test("Office previews resolve the same MIME-only originals as the index without renaming uploads", () => {
-  const file = { name: "Board agenda", mediaType: "application/vnd.openxmlformats-officedocument.presentationml.presentation; charset=binary" };
+  const file = {
+    name: "Board agenda",
+    mediaType: "application/vnd.openxmlformats-officedocument.presentationml.presentation; charset=binary",
+  };
   assert.ok(isOfficePreviewable(file));
   assert.deepEqual(editorsFor(file), ["slide"]);
   assert.equal(officeImportName(file), "Board agenda.pptx");
@@ -125,9 +129,22 @@ test("uploadTone and uploadIcon classify Office formats, PDFs, media and plain f
   assert.equal(uploadTone({ name: "notes.txt" }), "plain");
 
   for (const [family, formats] of Object.entries({
-    sheet: ["xlsx", "xls", "csv", "tsv", "ods"], doc: ["docx", "doc", "odt", "rtf"], slide: ["pptx", "ppt", "odp", "key"],
-    md: ["md", "mdx"], pdf: ["pdf"], txt: ["txt"], image: ["png"], svg: ["svg"], video: ["mp4"], audio: ["mp3"],
-    code: ["ts"], data: ["json"], archive: ["zip", "tar.gz"], email: ["eml"], calendar: ["ics"], contact: ["vcf"],
+    sheet: ["xlsx", "xls", "csv", "tsv", "ods"],
+    doc: ["docx", "doc", "odt", "rtf"],
+    slide: ["pptx", "ppt", "odp", "key"],
+    md: ["md", "mdx"],
+    pdf: ["pdf"],
+    txt: ["txt"],
+    image: ["png"],
+    svg: ["svg"],
+    video: ["mp4"],
+    audio: ["mp3"],
+    code: ["ts"],
+    data: ["json"],
+    archive: ["zip", "tar.gz"],
+    email: ["eml"],
+    calendar: ["ics"],
+    contact: ["vcf"],
   })) {
     for (const format of formats) {
       const file = { name: `sample.${format}` };

@@ -3,7 +3,11 @@ import type { BaseTexts } from "./base-texts.ts";
 
 export const reports: Record<string, (text: BaseTexts) => Collection> = {
   indigo: ({ indigo: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "stage", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "stage",
+    by: t.by,
     columns: [
       ["stage", t.stage, { overdue: t.overdue, issued: t.issued, partial: t.partial, settled: t.settled }],
       ["region", t.region, { east: t.east, west: t.west, south: t.south, north: t.north }],
@@ -26,9 +30,12 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
       [t.edition, "settled", "east", 12200, 12200, 5, "Ash"],
       [t.opening, "issued", "west", 6100, 0, 25, "Milo"],
     ],
-    focus: [t.focus, "stage", "overdue"], dates: ["due"],
+    focus: [t.focus, "stage", "overdue"],
+    dates: ["due"],
     report: [
-      t.dashboard, "#292661", [
+      t.dashboard,
+      "#292661",
+      [
         [t.billed, `SUM([${t.billed}])`, "currency"],
         [t.collected, `SUM([${t.received}])`, "currency"],
         [t.outstanding, `SUM([${t.billed}])-SUM([${t.received}])`, "currency"],
@@ -38,7 +45,11 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
   }),
   switchboard: ({ switchboard: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "queue", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "queue",
+    by: t.by,
     columns: [
       ["queue", t.queue, { new: t.new, assigned: t.assigned, waiting: t.waiting, resolved: t.resolved }],
       ["channel", t.channel, { email: t.email, chat: t.chat, phone: t.phone, web: t.web }],
@@ -65,9 +76,12 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
       [t.charge, "waiting", "email", "low", "Ken", 27, 11],
       [t.duplicate, "assigned", "chat", "urgent", "Hua", 2, 9],
     ],
-    focus: [t.focus, "priority", "urgent"], dates: ["opened"],
+    focus: [t.focus, "priority", "urgent"],
+    dates: ["opened"],
     report: [
-      t.dashboard, "#175fb2", [
+      t.dashboard,
+      "#175fb2",
+      [
         [t.tickets, `COUNT([${t.minutes}])`],
         [t.meanResponseMin, `AVERAGE([${t.minutes}])`, "number", 1],
         [t.longestWaitMin, `MAX([${t.minutes}])`],
@@ -77,7 +91,11 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
   }),
   nightwatch: ({ nightwatch: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "outcome", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "outcome",
+    by: t.by,
     columns: [
       ["station", t.station, { cutting: t.cutting, forming: t.forming, finish: t.finish, packing: t.packing }],
       ["outcome", t.outcome, { hold: t.hold, rework: t.rework, pass: t.pass }],
@@ -104,7 +122,9 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
     focus: [t.focus, "outcome", "hold"],
     report: [
-      t.dashboard, "#112441", [
+      t.dashboard,
+      "#112441",
+      [
         [t.unitsInspected, `SUM([${t.inspected}])`],
         [t.defects, `SUM([${t.defects}])`],
         [t.defectsPer100Units, `IFERROR(100*SUM([${t.defects}])/SUM([${t.inspected}]), 0)`, "number", 2],
@@ -114,7 +134,11 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
   }),
   trading: ({ trading: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "channel", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "channel",
+    by: t.by,
     columns: [
       ["day", t.day, { "01": "01", "02": "02", "03": "03", "04": "04", "05": "05", "06": "06", "07": "07" }],
       ["channel", t.channel, { online: t.online, store: t.store, trade: t.trade }],
@@ -141,7 +165,9 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
     focus: [t.focus, "channel", "online"],
     report: [
-      t.dashboard, "#a53a26", [
+      t.dashboard,
+      "#a53a26",
+      [
         [t.netSales, `SUM([${t.net}])`, "currency"],
         [t.orders, `SUM([${t.orders}])`],
         [t.meanOrder, `IFERROR(SUM([${t.net}])/SUM([${t.orders}]), 0)`, "currency", 2],
@@ -151,9 +177,17 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
   }),
   shelf: ({ shelf: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "status", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "status",
+    by: t.by,
     columns: [
-      ["category", t.category, { textiles: t.textiles, lighting: t.lighting, ceramics: t.ceramics, prints: t.prints, paper: t.paper }],
+      [
+        "category",
+        t.category,
+        { textiles: t.textiles, lighting: t.lighting, ceramics: t.ceramics, prints: t.prints, paper: t.paper },
+      ],
       ["status", t.status, { restock: t.restock, ordered: t.ordered, available: t.available }],
       ["stock", t.stock, "number"],
       ["minimum", t.minimum, "number"],
@@ -179,7 +213,9 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
     focus: [t.focus, "status", "restock"],
     report: [
-      t.dashboard, "#184d63", [
+      t.dashboard,
+      "#184d63",
+      [
         [t.activeLines, `COUNT([${t.stock}])`],
         [t.unitsHand, `SUM([${t.stock}])`],
         [t.meanUnitCost, `AVERAGE([${t.cost}])`, "currency", 2],
@@ -189,7 +225,11 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
   }),
   storecheck: ({ storecheck: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "action", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "action",
+    by: t.by,
     columns: [
       ["district", t.district, { north: t.north, east: t.east, west: t.west, south: t.south }],
       ["action", t.action, { recheck: t.recheck, coach: t.coach, clear: t.clear }],
@@ -216,9 +256,12 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
       ["Pine Grove", "west", "recheck", 74, 5, 24, "Gus"],
       ["Hillside", "south", "clear", 95, 0, 25, "Min"],
     ],
-    focus: [t.focus, "action", "recheck"], dates: ["visit"],
+    focus: [t.focus, "action", "recheck"],
+    dates: ["visit"],
     report: [
-      t.dashboard, "#364a9e", [
+      t.dashboard,
+      "#364a9e",
+      [
         [t.visits, `COUNT([${t.score}])`],
         [t.averageOut100, `AVERAGE([${t.score}])`, "number", 1],
         [t.findings, `SUM([${t.findings}])`],
@@ -228,7 +271,11 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
     ],
   }),
   soundings: ({ soundings: t }) => ({
-    name: t.title, primary: t.primary, view: "grid", group: "signal", by: t.by,
+    name: t.title,
+    primary: t.primary,
+    view: "grid",
+    group: "signal",
+    by: t.by,
     columns: [
       ["theme", t.theme, { discovery: t.discovery, checkout: t.checkout, delivery: t.delivery, returns: t.returns }],
       ["signal", t.signal, { friction: t.friction, neutral: t.neutral, positive: t.positive }],
@@ -251,9 +298,12 @@ export const reports: Record<string, (text: BaseTexts) => Collection> = {
       [t.hours, "delivery", "neutral", 4, t.confirm, "Tari", 17],
       [t.packaging, "returns", "positive", 8, t.photograph, "Rae", 18],
     ],
-    focus: [t.focus, "signal", "friction"], dates: ["review"],
+    focus: [t.focus, "signal", "friction"],
+    dates: ["review"],
     report: [
-      t.dashboard, "#6b3c94", [
+      t.dashboard,
+      "#6b3c94",
+      [
         [t.findings, `COUNT([${t.mentions}])`],
         [t.totalMentions, `SUM([${t.mentions}])`],
         [t.topFindingMentions, `MAX([${t.mentions}])`],

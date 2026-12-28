@@ -4,4 +4,7 @@ import { UniverDocsMobileUIPlugin } from "@univerjs/docs-ui";
 import { phonePlugins } from "./phone";
 import { workbench } from "./phone.shared";
 
-export default phonePlugins([UniverDocsMobileUIPlugin, UniverPdfsMobileUIPlugin, UniverPdfsMobilePrintPlugin], workbench);
+export default phonePlugins(
+  [UniverDocsMobileUIPlugin, UniverPdfsMobileUIPlugin, UniverPdfsMobilePrintPlugin],
+  workbench,
+);

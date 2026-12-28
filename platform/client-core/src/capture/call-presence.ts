@@ -5,25 +5,38 @@
  * tab that closes without saying goodbye is forgotten when its last word is older than three of its heartbeats.
  */
 
-const CHANNEL = "open-workspace:call-presence", BEAT = 5_000, FORGET = 3 * BEAT;
+const CHANNEL = "open-workspace:call-presence",
+  BEAT = 5_000,
+  FORGET = 3 * BEAT;
 
-interface Word { tab: string; in: boolean }
+interface Word {
+  tab: string;
+  in: boolean;
+}
 
 const tab = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Math.random());
 const others = new Map<string, number>();
 const listeners = new Set<() => void>();
-let own = false, channel: BroadcastChannel | undefined, beat: ReturnType<typeof setInterval> | undefined;
+let own = false,
+  channel: BroadcastChannel | undefined,
+  beat: ReturnType<typeof setInterval> | undefined;
 
-const tell = () => { for (const listener of listeners) listener(); };
+const tell = () => {
+  for (const listener of listeners) listener();
+};
 
 function open(): BroadcastChannel | undefined {
   if (channel || typeof BroadcastChannel === "undefined") return channel;
   channel = new BroadcastChannel(CHANNEL);
   channel.onmessage = (event: MessageEvent<Word | { ask: true }>) => {
     const word = event.data;
-    if ("ask" in word) { if (own) channel?.postMessage({ tab, in: true } satisfies Word); return; }
+    if ("ask" in word) {
+      if (own) channel?.postMessage({ tab, in: true } satisfies Word);
+      return;
+    }
     const before = inCall();
-    if (word.in) others.set(word.tab, Date.now()); else others.delete(word.tab);
+    if (word.in) others.set(word.tab, Date.now());
+    else others.delete(word.tab);
     if (before !== inCall()) tell();
   };
   channel.postMessage({ ask: true });
@@ -53,5 +66,8 @@ export function watchInCall(listener: () => void): () => void {
   listeners.add(listener);
   // A tab that went away silently is noticed at the next look.
   const look = setInterval(listener, FORGET);
-  return () => { listeners.delete(listener); clearInterval(look); };
+  return () => {
+    listeners.delete(listener);
+    clearInterval(look);
+  };
 }

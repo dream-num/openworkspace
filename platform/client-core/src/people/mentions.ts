@@ -11,8 +11,16 @@ import type { ResourceRef } from "@open-workspace/core/resource";
  * mentions after it along.
  */
 
-export interface PickedMention { kind: MentionKind; id: string; start: number; length: number }
-export interface MentionDraft { text: string; picked: PickedMention[] }
+export interface PickedMention {
+  kind: MentionKind;
+  id: string;
+  start: number;
+  length: number;
+}
+export interface MentionDraft {
+  text: string;
+  picked: PickedMention[];
+}
 
 /** The longest question after an @, in characters, and its most words: a name, not a sentence. */
 const LONGEST = 64;
@@ -36,20 +44,29 @@ export function mentionQueryAt(text: string, caret: number): { start: number; qu
 }
 
 /** Whether the caret is inside a mention already picked, where no picker opens. */
-export const insideMention = (draft: MentionDraft, caret: number) => draft.picked.some((one) => caret > one.start && caret < one.start + one.length);
+export const insideMention = (draft: MentionDraft, caret: number) =>
+  draft.picked.some((one) => caret > one.start && caret < one.start + one.length);
 
 /**
  * The draft with the question at `start` (the @ and what follows it up to `caret`) replaced by the picked name, a mention
  * of it, and a space after it. Answers the new draft and where the caret goes.
  */
-export function pickMention(draft: MentionDraft, start: number, caret: number, picked: { kind: MentionKind; id: string; name: string }): { draft: MentionDraft; caret: number } {
+export function pickMention(
+  draft: MentionDraft,
+  start: number,
+  caret: number,
+  picked: { kind: MentionKind; id: string; name: string },
+): { draft: MentionDraft; caret: number } {
   const name = `@${picked.name}`;
   const after = draft.text.slice(caret);
   const spacer = after.startsWith(" ") ? "" : " ";
   const text = draft.text.slice(0, start) + name + spacer + after;
   const moved = moveMentions(draft.picked, start, caret - start, name.length + spacer.length);
   const mention: PickedMention = { kind: picked.kind, id: picked.id, start, length: name.length };
-  return { draft: { text, picked: [...moved, mention].sort((left, right) => left.start - right.start) }, caret: start + name.length + spacer.length };
+  return {
+    draft: { text, picked: [...moved, mention].sort((left, right) => left.start - right.start) },
+    caret: start + name.length + spacer.length,
+  };
 }
 
 /** The mentions after an edit that replaced `removed` units at `at` with `inserted` ones. A mention the edit touches is undone. */
@@ -73,11 +90,21 @@ export function editDraft(draft: MentionDraft, text: string): MentionDraft {
   let head = 0;
   while (head < before.length && head < text.length && before[head] === text[head]) head += 1;
   let tail = 0;
-  while (tail < before.length - head && tail < text.length - head && before[before.length - 1 - tail] === text[text.length - 1 - tail]) tail += 1;
+  while (
+    tail < before.length - head &&
+    tail < text.length - head &&
+    before[before.length - 1 - tail] === text[text.length - 1 - tail]
+  )
+    tail += 1;
   const removed = before.length - head - tail;
   const inserted = text.length - head - tail;
   // A mention whose name the edit only borders stays, unless the edit typed into it.
-  return { text, picked: moveMentions(draft.picked, head, removed, inserted).filter((one) => text.slice(one.start, one.start + one.length).startsWith("@")) };
+  return {
+    text,
+    picked: moveMentions(draft.picked, head, removed, inserted).filter((one) =>
+      text.slice(one.start, one.start + one.length).startsWith("@"),
+    ),
+  };
 }
 
 /** The mentions of a draft as references, for the module that keeps the text to store and announce (PEO-004). */

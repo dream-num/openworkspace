@@ -2,16 +2,19 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
 import { createInterface } from "node:readline";
+import { after, before, test } from "node:test";
+import type { TestContext } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
-import { after, before, test, type TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
 import { routes } from "@open-workspace/core/api";
 import type { DataExportJob, DataExportSource } from "@open-workspace/core/data-export";
 import { scimRoutes, scimSchemas } from "@open-workspace/core/scim";
-import { startTestPostgres, type TestPostgres } from "@open-workspace/database/testing/postgres";
+import { startTestPostgres } from "@open-workspace/database/testing/postgres";
+import type { TestPostgres } from "@open-workspace/database/testing/postgres";
 import type { AuditRecord } from "@open-workspace/server-core/audit";
 import { readZipArchive } from "@open-workspace/server-core/data-export";
-import { accountsServer, type Headers } from "./testing.ts";
+import { accountsServer } from "./testing.ts";
+import type { Headers } from "./testing.ts";
 
 /*
  * BP37 Audit Families & Takeout Parity (AUD-BP-001 to AUD-BP-006; AUD-BP-AT-01 to AUD-BP-AT-06):
@@ -45,11 +48,16 @@ async function launchMail(t: TestContext): Promise<string> {
     child.kill();
     await closed;
   });
-  const [line] = await once(createInterface({ input: child.stdout! }), "line") as [string];
+  const [line] = (await once(createInterface({ input: child.stdout! }), "line")) as [string];
   return /(http:\/\/\S+)/.exec(line)![1];
 }
 
-async function eventually<T>(read: () => Promise<T>, holds: (value: T) => boolean, what: string, ms = 30_000): Promise<T> {
+async function eventually<T>(
+  read: () => Promise<T>,
+  holds: (value: T) => boolean,
+  what: string,
+  ms = 30_000,
+): Promise<T> {
   const deadline = Date.now() + ms;
   for (;;) {
     const value = await read();
@@ -60,8 +68,12 @@ async function eventually<T>(read: () => Promise<T>, holds: (value: T) => boolea
 }
 
 let pgServer: TestPostgres | undefined;
-before(async () => { pgServer = await startTestPostgres(); });
-after(async () => { await pgServer?.stop(); });
+before(async () => {
+  pgServer = await startTestPostgres();
+});
+after(async () => {
+  await pgServer?.stop();
+});
 
 for (const engine of ["sqlite", "postgres"] as const) {
   test(`${engine}: BP37 all 6 S15 audit families, structured filters, Takeout parity, MCP/HTTP/CSV, ACLs and cross-org isolation`, async (t) => {
@@ -74,7 +86,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
         WORKSPACE_WORKER: "embedded",
         WORKSPACE_WORKER_INTERVAL: "50",
         WORKSPACE_MODULES: "files,drive,organization,authorization,admin,mail,chat,knowledge,automation,notifications",
-        ...(engine === "postgres" ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() } : {}),
+        ...(engine === "postgres"
+          ? { WORKSPACE_DATABASE: "postgres", WORKSPACE_DATABASE_URL: await pgServer!.database() }
+          : {}),
       },
       undefined,
       { clock: () => nowMs, taskClock: () => nowMs },
@@ -110,56 +124,104 @@ for (const engine of ["sqlite", "postgres"] as const) {
     const deptAdminId = idOf("helen");
 
     // Enable MCP administration so we can verify admin.audit.{list,export} over MCP as well as HTTP.
-    const orgSettings = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, ada);
+    const orgSettings = await ok<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      ada,
+    );
     const ver = (key: string) => orgSettings.find((s) => s.key === key)?.own?.version ?? 0;
-    await ok("admin.setting.change", { key: "workspace.mcpAdministration", value: true, expectedVersion: ver("workspace.mcpAdministration") }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "workspace.mcpAdministration", value: true, expectedVersion: ver("workspace.mcpAdministration") },
+      ada,
+    );
 
     // =========================================================================
     // 1. EMAIL ACTIVITY & MAIL ORG RULE EXECUTION (AUD-BP-001, AUD-BP-005)
     // =========================================================================
-    await ok("admin.setting.change", { key: "mail.native.mode", value: "test", expectedVersion: ver("mail.native.mode") }, ada);
-    await ok("admin.setting.change", { key: "mail.native.url", value: mailUrl, expectedVersion: ver("mail.native.url") }, ada);
-    await ok("admin.setting.change", { key: "mail.native.secret", value: MAIL_SECRET, expectedVersion: ver("mail.native.secret") }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "mail.native.mode", value: "test", expectedVersion: ver("mail.native.mode") },
+      ada,
+    );
+    await ok(
+      "admin.setting.change",
+      { key: "mail.native.url", value: mailUrl, expectedVersion: ver("mail.native.url") },
+      ada,
+    );
+    await ok(
+      "admin.setting.change",
+      { key: "mail.native.secret", value: MAIL_SECRET, expectedVersion: ver("mail.native.secret") },
+      ada,
+    );
 
-    await ok("mail.admin.mailbox.create", { user: graceId, address: "grace@openworkspace.test", name: "Grace Hopper" }, ada);
-    await ok("mail.admin.mailbox.create", { user: linusId, address: "linus@openworkspace.test", name: "Linus Torvalds" }, ada);
+    await ok(
+      "mail.admin.mailbox.create",
+      { user: graceId, address: "grace@openworkspace.test", name: "Grace Hopper" },
+      ada,
+    );
+    await ok(
+      "mail.admin.mailbox.create",
+      { user: linusId, address: "linus@openworkspace.test", name: "Linus Torvalds" },
+      ada,
+    );
 
-    const { rule: tagRule } = await ok<{ rule: { id: string } }>("mail.org.rule.create", {
-      name: "Tag confidential outbound",
-      direction: "outbound",
-      conditions: { subjectContains: "BoardPacket" },
-      action: { type: "tag", tag: "CONFIDENTIAL" },
-    }, ada);
-    const { rule: rejectRule } = await ok<{ rule: { id: string } }>("mail.org.rule.create", {
-      name: "Reject forbidden keyword",
-      direction: "outbound",
-      conditions: { subjectContains: "DROP_ME_BP37" },
-      action: { type: "reject", reason: "Blocked by DLP keyword policy." },
-    }, ada);
+    const { rule: tagRule } = await ok<{ rule: { id: string } }>(
+      "mail.org.rule.create",
+      {
+        name: "Tag confidential outbound",
+        direction: "outbound",
+        conditions: { subjectContains: "BoardPacket" },
+        action: { type: "tag", tag: "CONFIDENTIAL" },
+      },
+      ada,
+    );
+    const { rule: rejectRule } = await ok<{ rule: { id: string } }>(
+      "mail.org.rule.create",
+      {
+        name: "Reject forbidden keyword",
+        direction: "outbound",
+        conditions: { subjectContains: "DROP_ME_BP37" },
+        action: { type: "reject", reason: "Blocked by DLP keyword policy." },
+      },
+      ada,
+    );
 
     const SECRET_MAIL_BODY = "TOP_SECRET_MAIL_BODY_NEVER_AUDIT_77331";
-    const sent = await ok<{ state: string; messageId?: string }>("mail.message.send", {
-      mailbox: "grace@openworkspace.test",
-      to: ["linus@openworkspace.test"],
-      subject: "BoardPacket Q4",
-      text: SECRET_MAIL_BODY,
-    }, grace);
+    const sent = await ok<{ state: string; messageId?: string }>(
+      "mail.message.send",
+      {
+        mailbox: "grace@openworkspace.test",
+        to: ["linus@openworkspace.test"],
+        subject: "BoardPacket Q4",
+        text: SECRET_MAIL_BODY,
+      },
+      grace,
+    );
     assert.notEqual(sent.state, "refused");
 
-    const rejectedSend = await server.capability("mail.message.send", {
-      mailbox: "grace@openworkspace.test",
-      to: ["linus@openworkspace.test"],
-      subject: "DROP_ME_BP37 leak",
-      text: SECRET_MAIL_BODY,
-    }, grace);
+    const rejectedSend = await server.capability(
+      "mail.message.send",
+      {
+        mailbox: "grace@openworkspace.test",
+        to: ["linus@openworkspace.test"],
+        subject: "DROP_ME_BP37 leak",
+        text: SECRET_MAIL_BODY,
+      },
+      grace,
+    );
     assert.equal(rejectedSend.status, 403);
 
-    const inbound = await ok<{ accepted: boolean; messageId?: string }>("mail.inbound.receive", {
-      from: "partner@outside.example",
-      to: "grace@openworkspace.test",
-      subject: "Inbound invoice",
-      text: SECRET_MAIL_BODY,
-    }, ada);
+    const inbound = await ok<{ accepted: boolean; messageId?: string }>(
+      "mail.inbound.receive",
+      {
+        from: "partner@outside.example",
+        to: "grace@openworkspace.test",
+        subject: "Inbound invoice",
+        text: SECRET_MAIL_BODY,
+      },
+      ada,
+    );
     assert.equal(inbound.accepted, true);
 
     // Query Email family with Mail-specific filters and verify zero raw body leakage!
@@ -168,113 +230,269 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.doesNotMatch(JSON.stringify(emailAll), new RegExp(SECRET_MAIL_BODY));
     assert.doesNotMatch(JSON.stringify(emailAll), new RegExp(MAIL_SECRET));
 
-    const bySender = await ok<AuditRecord[]>("admin.audit.list", { family: "email", sender: "grace@openworkspace.test", limit: 100 }, ada);
-    assert.ok(bySender.some((r) => r.capability === "mail.message.send" && r.operation?.mail?.sender === "grace@openworkspace.test"));
+    const bySender = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "email", sender: "grace@openworkspace.test", limit: 100 },
+      ada,
+    );
+    assert.ok(
+      bySender.some(
+        (r) => r.capability === "mail.message.send" && r.operation?.mail?.sender === "grace@openworkspace.test",
+      ),
+    );
 
-    const byRecipient = await ok<AuditRecord[]>("admin.audit.list", { family: "email", recipient: "linus@openworkspace.test", limit: 100 }, ada);
+    const byRecipient = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "email", recipient: "linus@openworkspace.test", limit: 100 },
+      ada,
+    );
     assert.ok(byRecipient.some((r) => r.operation?.mail?.recipients?.includes("linus@openworkspace.test")));
 
-    const byInbound = await ok<AuditRecord[]>("admin.audit.list", { family: "email", sender: "partner@outside.example", deliveryStatus: "received", limit: 100 }, ada);
-    assert.ok(byInbound.some((r) => r.capability === "mail.inbound.receive" && r.operation?.mail?.deliveryStatus === "received"));
+    const byInbound = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "email", sender: "partner@outside.example", deliveryStatus: "received", limit: 100 },
+      ada,
+    );
+    assert.ok(
+      byInbound.some(
+        (r) => r.capability === "mail.inbound.receive" && r.operation?.mail?.deliveryStatus === "received",
+      ),
+    );
 
     if (inbound.messageId) {
-      const byMsgId = await ok<AuditRecord[]>("admin.audit.list", { family: "email", messageId: inbound.messageId, limit: 50 }, ada);
+      const byMsgId = await ok<AuditRecord[]>(
+        "admin.audit.list",
+        { family: "email", messageId: inbound.messageId, limit: 50 },
+        ada,
+      );
       assert.ok(byMsgId.some((r) => r.operation?.mail?.messageId === inbound.messageId));
     }
 
-    const byRejected = await ok<AuditRecord[]>("admin.audit.list", { family: "email", deliveryStatus: "rejected", limit: 50 }, ada);
+    const byRejected = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "email", deliveryStatus: "rejected", limit: 50 },
+      ada,
+    );
     assert.ok(byRejected.some((r) => r.operation?.mail?.ruleId === rejectRule.id));
 
     // =========================================================================
     // 2. ENTERPRISE GROUP CHANGES & DEPARTMENT AUTO-GROUPS (AUD-BP-002)
     // =========================================================================
-    const bizGroup = await ok<{ id: string }>("organization.group.create", {
-      name: "Product Council",
-      email: "product-council@openworkspace.test",
-      description: "BP25 audited group",
-      settings: { joinPolicy: "ask", postPolicy: "members", moderationPolicy: "all_messages" },
-    }, ada);
+    const bizGroup = await ok<{ id: string }>(
+      "organization.group.create",
+      {
+        name: "Product Council",
+        email: "product-council@openworkspace.test",
+        description: "BP25 audited group",
+        settings: { joinPolicy: "ask", postPolicy: "members", moderationPolicy: "all_messages" },
+      },
+      ada,
+    );
     const childGroup = await ok<{ id: string }>("organization.group.create", { name: "Product Subteam" }, ada);
-    await ok("organization.group.settings.update", { id: bizGroup.id, settings: { archiveVisibility: "organization" } }, ada);
+    await ok(
+      "organization.group.settings.update",
+      { id: bizGroup.id, settings: { archiveVisibility: "organization" } },
+      ada,
+    );
     await ok("organization.group.member.add", { id: bizGroup.id, kind: "user", member: graceId, role: "member" }, ada);
     await ok("organization.group.member.role.set", { id: bizGroup.id, userId: graceId, role: "manager" }, ada);
     await ok("organization.group.member.add", { id: bizGroup.id, kind: "group", member: childGroup.id }, ada);
     await ok("organization.group.join", { id: bizGroup.id, message: "Please add me" }, linus);
-    const pendingReqs = await ok<{ id: string; userId: string }[]>("organization.group.joinrequest.list", { id: bizGroup.id }, ada);
+    const pendingReqs = await ok<{ id: string; userId: string }[]>(
+      "organization.group.joinrequest.list",
+      { id: bizGroup.id },
+      ada,
+    );
     assert.ok(pendingReqs.length >= 1);
-    await ok("organization.group.joinrequest.decide", { groupId: bizGroup.id, requestId: pendingReqs[0].id, decision: "approve" }, ada);
-    const { topic } = await ok<{ topic: { id: string } }>("organization.group.topic.create", { groupId: bizGroup.id, subject: "Q1 Roadmap", body: "Draft discussion" }, linus);
-    await ok("organization.group.moderation.decide", { groupId: bizGroup.id, targetKind: "topic", targetId: topic.id, decision: "approve" }, ada);
+    await ok(
+      "organization.group.joinrequest.decide",
+      { groupId: bizGroup.id, requestId: pendingReqs[0].id, decision: "approve" },
+      ada,
+    );
+    const { topic } = await ok<{ topic: { id: string } }>(
+      "organization.group.topic.create",
+      { groupId: bizGroup.id, subject: "Q1 Roadmap", body: "Draft discussion" },
+      linus,
+    );
+    await ok(
+      "organization.group.moderation.decide",
+      { groupId: bizGroup.id, targetKind: "topic", targetId: topic.id, decision: "approve" },
+      ada,
+    );
 
     // =========================================================================
     // 4. PROFILE & DIRECTORY CHANGES + BP51C DEPT AUTO-GROUPS (AUD-BP-004)
     // =========================================================================
-    const engDept = await ok<{ id: string }>("organization.department.create", { name: "Engineering", code: "ENG" }, ada);
+    const engDept = await ok<{ id: string }>(
+      "organization.department.create",
+      { name: "Engineering", code: "ENG" },
+      ada,
+    );
     const salesDept = await ok<{ id: string }>("organization.department.create", { name: "Sales", code: "SLS" }, ada);
 
-    await ok("organization.member.departments.set", { userId: graceId, primaryDepartmentId: engDept.id, secondaryDepartmentIds: [] }, ada);
-    await ok("organization.member.departments.set", { userId: linusId, primaryDepartmentId: salesDept.id, secondaryDepartmentIds: [] }, ada);
-    await ok("organization.member.profile.update", { userId: graceId, title: "Principal Engineer", employeeId: "E-100", costCenter: "CC-ENG" }, ada);
+    await ok(
+      "organization.member.departments.set",
+      { userId: graceId, primaryDepartmentId: engDept.id, secondaryDepartmentIds: [] },
+      ada,
+    );
+    await ok(
+      "organization.member.departments.set",
+      { userId: linusId, primaryDepartmentId: salesDept.id, secondaryDepartmentIds: [] },
+      ada,
+    );
+    await ok(
+      "organization.member.profile.update",
+      { userId: graceId, title: "Principal Engineer", employeeId: "E-100", costCenter: "CC-ENG" },
+      ada,
+    );
     await ok("organization.member.profile.update", { userId: linusId, managerId: graceId }, ada);
 
     // Directory visibility setting change -> audited under `profile` family!
-    const currentSettings = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, ada);
+    const currentSettings = await ok<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      ada,
+    );
     const dirVisVer = currentSettings.find((s) => s.key === "organization.directoryVisibility")?.own?.version ?? 0;
-    await ok("admin.setting.change", { key: "organization.directoryVisibility", value: "everyone", expectedVersion: dirVisVer }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "organization.directoryVisibility", value: "everyone", expectedVersion: dirVisVer },
+      ada,
+    );
 
     // CSV bulk import & Directory export
-    await ok("organization.department.import.csv", {
-      csv: "email,department_path,title\ngrace@example.com,/Engineering,Distinguished Engineer\n",
-      dryRun: false,
-    }, ada);
+    await ok(
+      "organization.department.import.csv",
+      {
+        csv: "email,department_path,title\ngrace@example.com,/Engineering,Distinguished Engineer\n",
+        dryRun: false,
+      },
+      ada,
+    );
     await ok("organization.directory.export", {}, ada);
 
     // SCIM 2.0 user provisioning -> audited under `profile` family!
-    const scimCreated = await ok<{ bearerToken: string }>("identity.scim.token.create", { name: "BP37 SCIM Probe" }, ada);
-    const scimUserRes = await server.call("POST", scimRoutes.users, {
-      schemas: [scimSchemas.user],
-      userName: "scim-user@openworkspace.test",
-      displayName: "SCIM Provisioned User",
-      active: true,
-      emails: [{ value: "scim-user@openworkspace.test", primary: true }],
-    }, { authorization: `Bearer ${scimCreated.bearerToken}`, "content-type": "application/scim+json" });
+    const scimCreated = await ok<{ bearerToken: string }>(
+      "identity.scim.token.create",
+      { name: "BP37 SCIM Probe" },
+      ada,
+    );
+    const scimUserRes = await server.call(
+      "POST",
+      scimRoutes.users,
+      {
+        schemas: [scimSchemas.user],
+        userName: "scim-user@openworkspace.test",
+        displayName: "SCIM Provisioned User",
+        active: true,
+        emails: [{ value: "scim-user@openworkspace.test", primary: true }],
+      },
+      { authorization: `Bearer ${scimCreated.bearerToken}`, "content-type": "application/scim+json" },
+    );
     assert.equal(scimUserRes.status, 201, JSON.stringify(scimUserRes.body));
 
     // Verify Group Changes family (BP25 + BP51C department auto-groups)
     const groupAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "groups", limit: 200 }, ada);
     const groupActions = new Set(groupAudit.map((r) => r.operation?.groupChange?.action).filter(Boolean));
-    for (const action of ["create", "settings_change", "member_add", "role_change", "nesting_add", "join_request", "join_decision", "moderation", "department_sync"]) {
-      assert.ok(groupActions.has(action), `groups family missing action "${action}"; saw ${[...groupActions].join(", ")}`);
+    for (const action of [
+      "create",
+      "settings_change",
+      "member_add",
+      "role_change",
+      "nesting_add",
+      "join_request",
+      "join_decision",
+      "moderation",
+      "department_sync",
+    ]) {
+      assert.ok(
+        groupActions.has(action),
+        `groups family missing action "${action}"; saw ${[...groupActions].join(", ")}`,
+      );
     }
-    const deptSyncOnly = await ok<AuditRecord[]>("admin.audit.list", { family: "groups", changeKind: "department_sync", limit: 50 }, ada);
-    assert.ok(deptSyncOnly.some((r) => r.capability === "organization.group.department.sync" && r.operation?.groupChange?.groupKind === "department"));
+    const deptSyncOnly = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "groups", changeKind: "department_sync", limit: 50 },
+      ada,
+    );
+    assert.ok(
+      deptSyncOnly.some(
+        (r) =>
+          r.capability === "organization.group.department.sync" && r.operation?.groupChange?.groupKind === "department",
+      ),
+    );
 
     // Verify Profile & Directory Changes family
     const profileAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "profile", limit: 200 }, ada);
     const profileKinds = new Set(profileAudit.map((r) => r.operation?.profileChange?.changeKind).filter(Boolean));
-    for (const kind of ["profile_fields", "manager", "departments", "directory_visibility", "csv_import", "directory_export", "scim_sync"]) {
-      assert.ok(profileKinds.has(kind), `profile family missing changeKind "${kind}"; saw ${[...profileKinds].join(", ")}`);
+    for (const kind of [
+      "profile_fields",
+      "manager",
+      "departments",
+      "directory_visibility",
+      "csv_import",
+      "directory_export",
+      "scim_sync",
+    ]) {
+      assert.ok(
+        profileKinds.has(kind),
+        `profile family missing changeKind "${kind}"; saw ${[...profileKinds].join(", ")}`,
+      );
     }
-    const visAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "profile", changeKind: "directory_visibility", limit: 50 }, ada);
-    assert.ok(visAudit.some((r) => r.capability === "admin.setting.change" && r.operation?.resource?.id === "organization.directoryVisibility"));
+    const visAudit = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "profile", changeKind: "directory_visibility", limit: 50 },
+      ada,
+    );
+    assert.ok(
+      visAudit.some(
+        (r) =>
+          r.capability === "admin.setting.change" && r.operation?.resource?.id === "organization.directoryVisibility",
+      ),
+    );
 
     // =========================================================================
     // 3. ORGANIZATION SEARCH & NOTEBOOK QUERIES (AUD-BP-003)
     // =========================================================================
     const SECRET_FILE_TEXT = "SECRET_DOC_SNIPPET_NEVER_IN_SEARCH_AUDIT_99221";
-    const uploaded = await server.call("POST", routes.files, {
-      kind: "upload", name: "BP37-Budget-Note.txt", parentId: null, mediaType: "text/plain", size: Buffer.byteLength(SECRET_FILE_TEXT),
-    }, ada);
+    const uploaded = await server.call(
+      "POST",
+      routes.files,
+      {
+        kind: "upload",
+        name: "BP37-Budget-Note.txt",
+        parentId: null,
+        mediaType: "text/plain",
+        size: Buffer.byteLength(SECRET_FILE_TEXT),
+      },
+      ada,
+    );
     assert.equal(uploaded.status, 201);
-    assert.equal((await server.call("PUT", routes.fileBytes(uploaded.body.id), SECRET_FILE_TEXT, { ...ada, "content-type": "application/octet-stream" })).status, 200);
+    assert.equal(
+      (
+        await server.call("PUT", routes.fileBytes(uploaded.body.id), SECRET_FILE_TEXT, {
+          ...ada,
+          "content-type": "application/octet-stream",
+        })
+      ).status,
+      200,
+    );
 
     const SECRET_TOKEN_IN_QUERY = "SuperSecretPwd9988";
-    await ok("knowledge.search", {
-      query: `budget password=${SECRET_TOKEN_IN_QUERY} Bearer tok_abcdef1234567890`,
-      module: "drive",
-    }, grace);
+    await ok(
+      "knowledge.search",
+      {
+        query: `budget password=${SECRET_TOKEN_IN_QUERY} Bearer tok_abcdef1234567890`,
+        module: "drive",
+      },
+      grace,
+    );
     const nb = await ok<{ id: string }>("knowledge.notebook.create", { title: "Audit Research NB" }, grace);
-    await ok("knowledge.notebook.source.add", { notebookId: nb.id, kind: "note", title: "Source 1", content: "Quarterly revenue notes" }, grace);
+    await ok(
+      "knowledge.notebook.source.add",
+      { notebookId: nb.id, kind: "note", title: "Source 1", content: "Quarterly revenue notes" },
+      grace,
+    );
 
     // Also verify knowledge.expertise.search records structured search audit metadata (AUD-BP-003)
     await ok("knowledge.expertise.search", { query: "quarterly revenue sk-live_expertiseSecret99999" }, grace);
@@ -286,7 +504,9 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.ok(searchRec.operation?.search?.scope.includes("drive"));
     assert.equal(typeof searchRec.operation?.search?.resultCount, "number");
     assert.ok(searchRec.operation?.search?.queryHash);
-    const expertiseSearchRec = searchAudit.find((r) => r.capability === "knowledge.expertise.search" && r.actor.id === graceId);
+    const expertiseSearchRec = searchAudit.find(
+      (r) => r.capability === "knowledge.expertise.search" && r.actor.id === graceId,
+    );
     assert.ok(expertiseSearchRec, "knowledge.expertise.search must record structured search audit metadata");
     assert.equal(expertiseSearchRec?.operation?.search?.redacted, true);
     assert.deepEqual(expertiseSearchRec?.operation?.search?.scope, ["expertise"]);
@@ -296,52 +516,103 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.doesNotMatch(JSON.stringify(searchAudit), /tok_abcdef1234567890/);
     assert.doesNotMatch(JSON.stringify(searchAudit), new RegExp(SECRET_FILE_TEXT));
 
-    const driveScopedSearch = await ok<AuditRecord[]>("admin.audit.list", { family: "search", searchScope: "drive", limit: 50 }, ada);
+    const driveScopedSearch = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "search", searchScope: "drive", limit: 50 },
+      ada,
+    );
     assert.ok(driveScopedSearch.some((r) => r.id === searchRec.id));
 
     // =========================================================================
     // 5. RULES & AUTOMATION EXECUTION (AUD-BP-005)
     // =========================================================================
-    const retRule = await ok<{ id: string }>("admin.retention.rule.save", {
-      app: "drive", name: "Keep Drive 30d", retentionDays: 30, action: "keep", enabled: true,
-    }, ada);
+    const retRule = await ok<{ id: string }>(
+      "admin.retention.rule.save",
+      {
+        app: "drive",
+        name: "Keep Drive 30d",
+        retentionDays: 30,
+        action: "keep",
+        enabled: true,
+      },
+      ada,
+    );
     await ok("admin.retention.check", { app: "drive", resourceId: uploaded.body.id, createdAt: nowMs - 1000 }, ada);
     await ok("admin.alert.evaluate", { windowMinutes: 60 }, ada);
 
-    const flow = await ok<{ id: string; draftRevision?: number }>("automation.flow.create", {
-      name: "BP37 Audit Flow",
-      definition: {
-        document: { dsl: "1.0.0", namespace: "workspace", name: "bp37-audit-flow", version: "1.0.0" },
-        do: [{ step1: { set: { ok: true } } }],
+    const flow = await ok<{ id: string; draftRevision?: number }>(
+      "automation.flow.create",
+      {
+        name: "BP37 Audit Flow",
+        definition: {
+          document: { dsl: "1.0.0", namespace: "workspace", name: "bp37-audit-flow", version: "1.0.0" },
+          do: [{ step1: { set: { ok: true } } }],
+        },
       },
-    }, ada);
-    const runStarted = await ok<{ id?: string; run?: string | { id: string } }>("automation.flow.run", { id: flow.id, mode: "test", revision: flow.draftRevision ?? 1 }, ada);
+      ada,
+    );
+    const runStarted = await ok<{ id?: string; run?: string | { id: string } }>(
+      "automation.flow.run",
+      { id: flow.id, mode: "test", revision: flow.draftRevision ?? 1 },
+      ada,
+    );
     const runId = typeof runStarted.run === "string" ? runStarted.run : (runStarted.run?.id ?? runStarted.id);
     await eventually(
       () => ok<AuditRecord[]>("admin.audit.list", { family: "rules", ruleId: flow.id, limit: 20 }, ada),
-      (recs) => recs.some((r) => r.capability === "automation.flow.execute" && (!runId || r.operation?.ruleExecution?.targetId === runId)),
+      (recs) =>
+        recs.some(
+          (r) =>
+            r.capability === "automation.flow.execute" && (!runId || r.operation?.ruleExecution?.targetId === runId),
+        ),
       "automation.flow.execute recorded in rules audit family",
     );
 
     const rulesAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "rules", limit: 200 }, ada);
     const ruleEnginesSeen = new Set(rulesAudit.map((r) => r.operation?.ruleExecution?.engine).filter(Boolean));
     for (const eng of ["mail_rule", "retention_rule", "security_alert", "automation_flow"]) {
-      assert.ok(ruleEnginesSeen.has(eng as never), `rules family missing engine "${eng}"; saw ${[...ruleEnginesSeen].join(", ")}`);
+      assert.ok(
+        ruleEnginesSeen.has(eng as never),
+        `rules family missing engine "${eng}"; saw ${[...ruleEnginesSeen].join(", ")}`,
+      );
     }
-    const byTagRule = await ok<AuditRecord[]>("admin.audit.list", { family: "rules", ruleId: tagRule.id, limit: 20 }, ada);
-    assert.ok(byTagRule.some((r) => r.capability === "mail.org.rule.execute" && r.operation?.ruleExecution?.action === "tag"));
-    const byRetRule = await ok<AuditRecord[]>("admin.audit.list", { family: "rules", ruleId: retRule.id, limit: 20 }, ada);
-    assert.ok(byRetRule.some((r) => r.capability === "admin.retention.check" && r.operation?.ruleExecution?.outcome === "blocked"));
+    const byTagRule = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "rules", ruleId: tagRule.id, limit: 20 },
+      ada,
+    );
+    assert.ok(
+      byTagRule.some((r) => r.capability === "mail.org.rule.execute" && r.operation?.ruleExecution?.action === "tag"),
+    );
+    const byRetRule = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "rules", ruleId: retRule.id, limit: 20 },
+      ada,
+    );
+    assert.ok(
+      byRetRule.some(
+        (r) => r.capability === "admin.retention.check" && r.operation?.ruleExecution?.outcome === "blocked",
+      ),
+    );
 
     // =========================================================================
     // 6. TAKEOUT / DATA EXPORT PARITY & LIFECYCLE AUDIT (AUD-BP-006)
     // =========================================================================
     // 6a. Org export including Mail exporter (`mail` + `drive`)
     const orgSources = await ok<DataExportSource[]>("admin.export.sources", {}, ada);
-    assert.ok(orgSources.some((s) => s.id === "mail"), "Mail must be registered in DATA_EXPORTERS");
-    assert.ok(orgSources.some((s) => s.id === "admin"), "Admin must be in org export sources");
+    assert.ok(
+      orgSources.some((s) => s.id === "mail"),
+      "Mail must be registered in DATA_EXPORTERS",
+    );
+    assert.ok(
+      orgSources.some((s) => s.id === "admin"),
+      "Admin must be in org export sources",
+    );
 
-    const orgExport = await ok<DataExportJob>("admin.export.create", { apps: ["drive", "mail"], retentionDays: 1 }, ada);
+    const orgExport = await ok<DataExportJob>(
+      "admin.export.create",
+      { apps: ["drive", "mail"], retentionDays: 1 },
+      ada,
+    );
     const orgReady = await eventually(
       () => ok<DataExportJob>("admin.export.get", { id: orgExport.id }, ada),
       (job) => job.status === "ready",
@@ -358,7 +629,10 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.doesNotMatch(Buffer.concat([...orgEntries.values()]).toString("utf8"), new RegExp(MAIL_SECRET));
 
     // Non-admin member cannot download org archive
-    assert.equal((await server.server.app.inject({ method: "GET", url: orgReady.downloadUrl!, headers: grace })).statusCode, 403);
+    assert.equal(
+      (await server.server.app.inject({ method: "GET", url: orgReady.downloadUrl!, headers: grace })).statusCode,
+      403,
+    );
 
     // 6b. Member personal self-service Takeout — including Chat & Organization isolation regressions!
     // Seed Chat conversations directly:
@@ -366,25 +640,114 @@ for (const engine of ["sqlite", "postgres"] as const) {
     //  - conv-removed: Grace was removed (state = "removed") — MUST NOT export
     //  - conv-deleted: conversation is deleted (deletedAt set) — MUST NOT export
     const defaultSettings = { membersMayAdd: true, everyone: "members" as const };
-    const chatBaseConv = { workspace: "default", kind: "space" as const, allowsGuests: false, discoverable: false, settings: defaultSettings, createdBy: linusId, createdAt: nowMs, changedAt: nowMs, lastPosition: 2, lastActivityAt: nowMs, version: 1 };
-    const chatBaseMem = { workspace: "default", role: "member" as const, history: { mode: "all" as const }, addedBy: linusId, addedAt: nowMs, notify: "all" as const, muted: false, starred: false, changedAt: nowMs };
-    const chatBaseMsg = { workspace: "default", thread: "", sender: linusId, sentAt: nowMs, mentions: [], everyone: false, files: [] };
+    const chatBaseConv = {
+      workspace: "default",
+      kind: "space" as const,
+      allowsGuests: false,
+      discoverable: false,
+      settings: defaultSettings,
+      createdBy: linusId,
+      createdAt: nowMs,
+      changedAt: nowMs,
+      lastPosition: 2,
+      lastActivityAt: nowMs,
+      version: 1,
+    };
+    const chatBaseMem = {
+      workspace: "default",
+      role: "member" as const,
+      history: { mode: "all" as const },
+      addedBy: linusId,
+      addedAt: nowMs,
+      notify: "all" as const,
+      muted: false,
+      starred: false,
+      changedAt: nowMs,
+    };
+    const chatBaseMsg = {
+      workspace: "default",
+      thread: "",
+      sender: linusId,
+      sentAt: nowMs,
+      mentions: [],
+      everyone: false,
+      files: [],
+    };
     await server.database.chat.putConversation({ ...chatBaseConv, id: "conv-active", name: "Active Space" });
-    await server.database.chat.putMember({ ...chatBaseMem, conversation: "conv-active", user: graceId, state: "active", firstPosition: 2 });
-    await server.database.chat.putMessage({ ...chatBaseMsg, conversation: "conv-active", id: "msg-pre-join", eventId: "notice:pre", position: 1 });
-    await server.database.chat.putMessage({ ...chatBaseMsg, conversation: "conv-active", id: "msg-post-join", eventId: "notice:post", position: 2 });
-    await server.database.chat.putConversation({ ...chatBaseConv, id: "conv-removed", name: "Confidential Removed Space" });
-    await server.database.chat.putMember({ ...chatBaseMem, conversation: "conv-removed", user: graceId, state: "removed", firstPosition: 1 });
-    await server.database.chat.putMessage({ ...chatBaseMsg, conversation: "conv-removed", id: "msg-after-removal", eventId: "notice:rem", position: 1 });
-    await server.database.chat.putConversation({ ...chatBaseConv, id: "conv-deleted", name: "Deleted Space", deletedAt: nowMs });
-    await server.database.chat.putMember({ ...chatBaseMem, conversation: "conv-deleted", user: graceId, state: "active", firstPosition: 1 });
-    await server.database.chat.putMessage({ ...chatBaseMsg, conversation: "conv-deleted", id: "msg-deleted", eventId: "notice:del", position: 1 });
+    await server.database.chat.putMember({
+      ...chatBaseMem,
+      conversation: "conv-active",
+      user: graceId,
+      state: "active",
+      firstPosition: 2,
+    });
+    await server.database.chat.putMessage({
+      ...chatBaseMsg,
+      conversation: "conv-active",
+      id: "msg-pre-join",
+      eventId: "notice:pre",
+      position: 1,
+    });
+    await server.database.chat.putMessage({
+      ...chatBaseMsg,
+      conversation: "conv-active",
+      id: "msg-post-join",
+      eventId: "notice:post",
+      position: 2,
+    });
+    await server.database.chat.putConversation({
+      ...chatBaseConv,
+      id: "conv-removed",
+      name: "Confidential Removed Space",
+    });
+    await server.database.chat.putMember({
+      ...chatBaseMem,
+      conversation: "conv-removed",
+      user: graceId,
+      state: "removed",
+      firstPosition: 1,
+    });
+    await server.database.chat.putMessage({
+      ...chatBaseMsg,
+      conversation: "conv-removed",
+      id: "msg-after-removal",
+      eventId: "notice:rem",
+      position: 1,
+    });
+    await server.database.chat.putConversation({
+      ...chatBaseConv,
+      id: "conv-deleted",
+      name: "Deleted Space",
+      deletedAt: nowMs,
+    });
+    await server.database.chat.putMember({
+      ...chatBaseMem,
+      conversation: "conv-deleted",
+      user: graceId,
+      state: "active",
+      firstPosition: 1,
+    });
+    await server.database.chat.putMessage({
+      ...chatBaseMsg,
+      conversation: "conv-deleted",
+      id: "msg-deleted",
+      eventId: "notice:del",
+      position: 1,
+    });
 
     // Seed Organization domain, trusted domain, and invitations for Grace + an outside email to verify personal isolation.
     await ok("organization.domain.add", { domain: "acme-bp37.example" }, ada);
     await ok("organization.trusteddomain.add", { domain: "partner-bp37.example", note: "Partner" }, ada);
-    await ok("organization.invitation.create", { email: "outsider-bp37@example.com", role: "member", primaryDepartmentId: engDept.id, link: true }, ada);
-    await ok("organization.invitation.create", { email: "grace@example.com", role: "member", primaryDepartmentId: engDept.id, link: true }, ada);
+    await ok(
+      "organization.invitation.create",
+      { email: "outsider-bp37@example.com", role: "member", primaryDepartmentId: engDept.id, link: true },
+      ada,
+    );
+    await ok(
+      "organization.invitation.create",
+      { email: "grace@example.com", role: "member", primaryDepartmentId: engDept.id, link: true },
+      ada,
+    );
 
     // Guest is refused on ALL admin.export.personal.* capabilities
     assert.equal((await server.capability("admin.export.personal.sources", {}, guest)).status, 403);
@@ -392,13 +755,21 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal((await server.capability("admin.export.personal.list", {}, guest)).status, 403);
 
     const personalSources = await ok<DataExportSource[]>("admin.export.personal.sources", {}, grace);
-    assert.equal(personalSources.some((s) => s.id === "admin"), false, "Personal Takeout must never expose admin source");
+    assert.equal(
+      personalSources.some((s) => s.id === "admin"),
+      false,
+      "Personal Takeout must never expose admin source",
+    );
     assert.ok(personalSources.some((s) => s.id === "mail"));
 
     const forbiddenAdminApp = await server.capability("admin.export.personal.create", { apps: ["admin"] }, grace);
     assert.equal(forbiddenAdminApp.status, 403);
 
-    const personalExport = await ok<DataExportJob>("admin.export.personal.create", { apps: ["drive", "mail", "chat", "organization"], retentionDays: 1 }, grace);
+    const personalExport = await ok<DataExportJob>(
+      "admin.export.personal.create",
+      { apps: ["drive", "mail", "chat", "organization"], retentionDays: 1 },
+      grace,
+    );
     assert.equal(personalExport.scope, "personal");
     const personalReady = await eventually(
       () => ok<DataExportJob>("admin.export.personal.get", { id: personalExport.id }, grace),
@@ -409,38 +780,93 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Guest & another member cannot access, cancel, or download Grace's personal Takeout!
     assert.equal((await server.capability("admin.export.personal.get", { id: personalExport.id }, guest)).status, 403);
-    assert.equal((await server.capability("admin.export.personal.cancel", { id: personalExport.id }, guest)).status, 403);
-    assert.equal((await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: guest })).statusCode, 403);
+    assert.equal(
+      (await server.capability("admin.export.personal.cancel", { id: personalExport.id }, guest)).status,
+      403,
+    );
+    assert.equal(
+      (await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: guest })).statusCode,
+      403,
+    );
     assert.equal((await server.capability("admin.export.personal.get", { id: personalExport.id }, linus)).status, 404);
-    assert.equal((await server.capability("admin.export.personal.cancel", { id: personalExport.id }, linus)).status, 404);
-    assert.equal((await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: linus })).statusCode, 404);
+    assert.equal(
+      (await server.capability("admin.export.personal.cancel", { id: personalExport.id }, linus)).status,
+      404,
+    );
+    assert.equal(
+      (await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: linus })).statusCode,
+      404,
+    );
 
     // Grace downloads her own personal Takeout archive
-    const personalZipRes = await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: grace });
+    const personalZipRes = await server.server.app.inject({
+      method: "GET",
+      url: personalReady.downloadUrl!,
+      headers: grace,
+    });
     assert.equal(personalZipRes.statusCode, 200);
     const personalEntries = readZipArchive(personalZipRes.rawPayload);
-    const mailJson = JSON.parse(personalEntries.get("mail/mailboxes.json")!.toString("utf8")) as { bindings: { user: string }[] };
-    assert.ok(mailJson.bindings.every((b) => b.user === graceId), "Personal Takeout mail export must only include the caller's mailbox");
+    const mailJson = JSON.parse(personalEntries.get("mail/mailboxes.json")!.toString("utf8")) as {
+      bindings: { user: string }[];
+    };
+    assert.ok(
+      mailJson.bindings.every((b) => b.user === graceId),
+      "Personal Takeout mail export must only include the caller's mailbox",
+    );
 
     // Verify Chat Personal Takeout strictly enforces active membership, non-deleted conversations, and firstPosition!
-    const chatConvs = JSON.parse(personalEntries.get("chat/conversations.json")!.toString("utf8")) as { conversations: { id: string }[] };
-    const chatMsgs = JSON.parse(personalEntries.get("chat/messages.json")!.toString("utf8")) as { messages: { id: string; conversation: string; position: number }[] };
-    assert.deepEqual(chatConvs.conversations.map((c) => c.id), ["conv-active"], "Personal Chat Takeout must omit removed/deleted conversations");
-    assert.deepEqual(chatMsgs.messages.map((m) => m.id), ["msg-post-join"], "Personal Chat Takeout must omit pre-firstPosition and removed/deleted messages");
+    const chatConvs = JSON.parse(personalEntries.get("chat/conversations.json")!.toString("utf8")) as {
+      conversations: { id: string }[];
+    };
+    const chatMsgs = JSON.parse(personalEntries.get("chat/messages.json")!.toString("utf8")) as {
+      messages: { id: string; conversation: string; position: number }[];
+    };
+    assert.deepEqual(
+      chatConvs.conversations.map((c) => c.id),
+      ["conv-active"],
+      "Personal Chat Takeout must omit removed/deleted conversations",
+    );
+    assert.deepEqual(
+      chatMsgs.messages.map((m) => m.id),
+      ["msg-post-join"],
+      "Personal Chat Takeout must omit pre-firstPosition and removed/deleted messages",
+    );
 
     // Verify Organization Personal Takeout omits admin domains/settings, co-members in groups, and other users' invitations!
-    assert.equal(personalEntries.has("organization/domains.json"), false, "Personal Takeout must omit organization/domains.json");
-    assert.equal(personalEntries.has("organization/trusted-domains.json"), false, "Personal Takeout must omit organization/trusted-domains.json");
-    const personalOrg = JSON.parse(personalEntries.get("organization/organization.json")!.toString("utf8")) as Record<string, unknown>;
+    assert.equal(
+      personalEntries.has("organization/domains.json"),
+      false,
+      "Personal Takeout must omit organization/domains.json",
+    );
+    assert.equal(
+      personalEntries.has("organization/trusted-domains.json"),
+      false,
+      "Personal Takeout must omit organization/trusted-domains.json",
+    );
+    const personalOrg = JSON.parse(personalEntries.get("organization/organization.json")!.toString("utf8")) as Record<
+      string,
+      unknown
+    >;
     assert.equal("joinPolicy" in personalOrg, false, "Personal Takeout must omit admin joinPolicy");
     assert.equal("groupMembers" in personalOrg, false, "Personal Takeout must omit admin groupMembers");
-    const personalGroups = JSON.parse(personalEntries.get("organization/groups.json")!.toString("utf8")) as { groups: { members: { id: string }[] }[] };
+    const personalGroups = JSON.parse(personalEntries.get("organization/groups.json")!.toString("utf8")) as {
+      groups: { members: { id: string }[] }[];
+    };
     assert.ok(personalGroups.groups.length >= 1);
     for (const grp of personalGroups.groups) {
-      assert.ok(grp.members.every((m) => m.id === graceId), "Personal Takeout groups.json must never leak co-members");
+      assert.ok(
+        grp.members.every((m) => m.id === graceId),
+        "Personal Takeout groups.json must never leak co-members",
+      );
     }
-    const personalInvites = JSON.parse(personalEntries.get("organization/invitations.json")!.toString("utf8")) as { invitations: { email: string }[] };
-    assert.equal(personalInvites.invitations.some((inv) => inv.email === "outsider-bp37@example.com"), false, "Personal Takeout must omit invitations addressed to others");
+    const personalInvites = JSON.parse(personalEntries.get("organization/invitations.json")!.toString("utf8")) as {
+      invitations: { email: string }[];
+    };
+    assert.equal(
+      personalInvites.invitations.some((inv) => inv.email === "outsider-bp37@example.com"),
+      false,
+      "Personal Takeout must omit invitations addressed to others",
+    );
 
     // 6c. Background worker purgeExpiredExports transitions ready export to `expired` AND emits `admin.export.expire` audit record!
     await server.database.dataExports.update("default", orgExport.id, { expiresAt: nowMs - 1000 });
@@ -453,34 +879,59 @@ for (const engine of ["sqlite", "postgres"] as const) {
     assert.equal(expiredByWorker, "expired");
     const expiredAuditRecords = await eventually(
       () => ok<AuditRecord[]>("admin.audit.list", { family: "takeout", exportStage: "expired", limit: 50 }, ada),
-      (rows) => rows.some((r) => r.capability === "admin.export.expire" && r.operation?.takeout?.exportId === orgExport.id),
+      (rows) =>
+        rows.some((r) => r.capability === "admin.export.expire" && r.operation?.takeout?.exportId === orgExport.id),
       "background worker purgeExpiredExports records admin.export.expire audit entry",
     );
     assert.ok(expiredAuditRecords.length >= 1);
     await ok("admin.export.delete", { id: orgExport.id }, ada);
 
     // 6d. Verify disabling `admin.memberTakeoutAllowed` blocks BOTH new personal Takeout requests AND downloads of existing archives!
-    const afterSettings = await ok<{ key: string; own?: { version: number } }[]>("admin.setting.list", { scope: "organization" }, ada);
+    const afterSettings = await ok<{ key: string; own?: { version: number } }[]>(
+      "admin.setting.list",
+      { scope: "organization" },
+      ada,
+    );
     const takeoutToggleVer = afterSettings.find((s) => s.key === "admin.memberTakeoutAllowed")?.own?.version ?? 0;
-    await ok("admin.setting.change", { key: "admin.memberTakeoutAllowed", value: false, expectedVersion: takeoutToggleVer }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "admin.memberTakeoutAllowed", value: false, expectedVersion: takeoutToggleVer },
+      ada,
+    );
     assert.equal((await server.capability("admin.export.personal.create", { apps: ["drive"] }, grace)).status, 403);
-    assert.equal((await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: grace })).statusCode, 403);
+    assert.equal(
+      (await server.server.app.inject({ method: "GET", url: personalReady.downloadUrl!, headers: grace })).statusCode,
+      403,
+    );
 
     // Verify Takeout family covers BOTH scopes and lifecycle stages!
     const takeoutAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "takeout", limit: 200 }, ada);
     const stagesSeen = new Set(takeoutAudit.map((r) => r.operation?.takeout?.stage).filter(Boolean));
     for (const stage of ["requested", "started", "completed", "downloaded", "expired", "deleted"]) {
-      assert.ok(stagesSeen.has(stage as never), `takeout family missing stage "${stage}"; saw ${[...stagesSeen].join(", ")}`);
+      assert.ok(
+        stagesSeen.has(stage as never),
+        `takeout family missing stage "${stage}"; saw ${[...stagesSeen].join(", ")}`,
+      );
     }
-    const personalTakeoutAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "takeout", exportScope: "personal", exportStage: "downloaded", limit: 50 }, ada);
-    assert.ok(personalTakeoutAudit.some((r) => r.actor.id === graceId && r.operation?.takeout?.exportId === personalExport.id));
+    const personalTakeoutAudit = await ok<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "takeout", exportScope: "personal", exportStage: "downloaded", limit: 50 },
+      ada,
+    );
+    assert.ok(
+      personalTakeoutAudit.some((r) => r.actor.id === graceId && r.operation?.takeout?.exportId === personalExport.id),
+    );
 
     // =========================================================================
     // 7. MCP PARITY, CSV EXPORT, ACLs, DELEGATED DEPT ADMIN & CROSS-ORG ISOLATION
     // =========================================================================
     // MCP tool calls match HTTP results across families (via authorized administrative MCP app)
     const adminApp = await server.app("BP37 Audit CLI", ada, "read write administer");
-    const mcpEmail = await mcpOk<AuditRecord[]>("admin.audit.list", { family: "email", sender: "grace@openworkspace.test", limit: 50 }, adminApp.headers);
+    const mcpEmail = await mcpOk<AuditRecord[]>(
+      "admin.audit.list",
+      { family: "email", sender: "grace@openworkspace.test", limit: 50 },
+      adminApp.headers,
+    );
     assert.ok(mcpEmail.some((r) => r.capability === "mail.message.send"));
 
     const mcpCsv = await mcpOk<{ name: string; mediaType: string; content: string; count: number }>(
@@ -494,24 +945,45 @@ for (const engine of ["sqlite", "postgres"] as const) {
 
     // Non-admin member is refused on admin.audit.list & admin.audit.export
     assert.equal((await server.capability("admin.audit.list", { family: "email" }, grace)).status, 403);
-    assert.equal((await server.capability("admin.audit.export", { format: "csv", family: "email" }, grace)).status, 403);
+    assert.equal(
+      (await server.capability("admin.audit.export", { format: "csv", family: "email" }, grace)).status,
+      403,
+    );
 
     // Delegated department admin (`reports.read` over Engineering only) sees Grace's actions, NOT Linus's (Sales)!
-    await ok("organization.adminscope.assign", {
-      principalKind: "user",
-      principalId: deptAdminId,
-      scopes: [{ departmentId: engDept.id, includeDescendants: true }],
-      privileges: ["reports.read"],
-    }, ada);
+    await ok(
+      "organization.adminscope.assign",
+      {
+        principalKind: "user",
+        principalId: deptAdminId,
+        scopes: [{ departmentId: engDept.id, includeDescendants: true }],
+        privileges: ["reports.read"],
+      },
+      ada,
+    );
     const scopedAudit = await ok<AuditRecord[]>("admin.audit.list", { family: "search", limit: 100 }, deptAdmin);
-    assert.ok(scopedAudit.some((r) => r.actor.id === graceId), "Delegated dept admin sees member inside their department");
-    assert.equal(scopedAudit.some((r) => r.actor.id === linusId), false, "Delegated dept admin must not see member outside their department");
+    assert.ok(
+      scopedAudit.some((r) => r.actor.id === graceId),
+      "Delegated dept admin sees member inside their department",
+    );
+    assert.equal(
+      scopedAudit.some((r) => r.actor.id === linusId),
+      false,
+      "Delegated dept admin must not see member outside their department",
+    );
 
     // Strict cross-org isolation: Beta Corp admin sees ZERO records from Default org across ALL 6 families!
     for (const family of ["email", "groups", "search", "profile", "rules", "takeout"] as const) {
       const betaRecords = await ok<AuditRecord[]>("admin.audit.list", { family, limit: 100 }, betaAdmin);
-      assert.ok(betaRecords.every((r) => r.workspace === "beta"), `cross-org leak in family ${family}`);
-      assert.equal(betaRecords.some((r) => r.actor.id === graceId || r.actor.id === linusId), false, `cross-org actor leak in family ${family}`);
+      assert.ok(
+        betaRecords.every((r) => r.workspace === "beta"),
+        `cross-org leak in family ${family}`,
+      );
+      assert.equal(
+        betaRecords.some((r) => r.actor.id === graceId || r.actor.id === linusId),
+        false,
+        `cross-org actor leak in family ${family}`,
+      );
     }
   });
 }

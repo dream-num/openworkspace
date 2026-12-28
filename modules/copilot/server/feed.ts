@@ -22,27 +22,56 @@ const MOST = 500;
  * run, or the note alone when it belongs to none. A proposal and the act its approval runs share the chain it was
  * asked in.
  */
-const taskOf = (entry: StoredActivity) => entry.chain ?? (entry.run && `copilot.run:${entry.run}`) ?? `copilot.note:${entry.id}`;
+const taskOf = (entry: StoredActivity) =>
+  entry.chain ?? (entry.run && `copilot.run:${entry.run}`) ?? `copilot.note:${entry.id}`;
 
-export function agentFeed(options: { repository: CopilotRepository; policy: Policy; work: Work; configuration: ConfigurationService; requests?: Pick<Requests, "standing"> }): InsideAgentFeed {
+export function agentFeed(options: {
+  repository: CopilotRepository;
+  policy: Policy;
+  work: Work;
+  configuration: ConfigurationService;
+  requests?: Pick<Requests, "standing">;
+}): InsideAgentFeed {
   const { policy, work, configuration, requests } = options;
   const { repository } = options;
 
   async function noteOf(entry: StoredActivity): Promise<AgentWorkNote> {
     const base = {
-      id: entry.id, task: taskOf(entry), ...(entry.request ? { requestId: entry.request } : {}), at: entry.at, capability: entry.capability, title: entry.title,
+      id: entry.id,
+      task: taskOf(entry),
+      ...(entry.request ? { requestId: entry.request } : {}),
+      at: entry.at,
+      capability: entry.capability,
+      title: entry.title,
       source: { kind: entry.source.kind, ...(entry.source.name ? { name: entry.source.name } : {}) },
-      ...(entry.rule ? { rule: entry.rule } : {}), ...(entry.resource ? { resource: entry.resource } : {}), ...(entry.sources?.length ? { sources: entry.sources } : {}),
+      ...(entry.rule ? { rule: entry.rule } : {}),
+      ...(entry.resource ? { resource: entry.resource } : {}),
+      ...(entry.sources?.length ? { sources: entry.sources } : {}),
       ...(entry.skill ? { skill: entry.skill } : {}),
     };
-    if (entry.outcome !== "proposed") return { ...base, outcome: entry.outcome, ...(entry.reason ? { reason: entry.reason } : {}) };
+    if (entry.outcome !== "proposed")
+      return { ...base, outcome: entry.outcome, ...(entry.reason ? { reason: entry.reason } : {}) };
     // A proposal waits until its person decides its request or it lapses: the note says how it stands now. Once
     // approved, what its act did is a note of its own.
-    const standing = entry.confirmation ? await requests?.standing(entry.confirmation).catch(() => undefined) : undefined;
-    if (standing?.state === "waiting") return { ...base, outcome: "waiting", request: entry.confirmation!, ...(entry.reason ? { reason: entry.reason } : {}) };
-    if (standing?.state === "approved") return { ...base, outcome: "done", request: entry.confirmation!, reason: "Its person approved it." };
+    const standing = entry.confirmation
+      ? await requests?.standing(entry.confirmation).catch(() => undefined)
+      : undefined;
+    if (standing?.state === "waiting")
+      return {
+        ...base,
+        outcome: "waiting",
+        request: entry.confirmation!,
+        ...(entry.reason ? { reason: entry.reason } : {}),
+      };
+    if (standing?.state === "approved")
+      return { ...base, outcome: "done", request: entry.confirmation!, reason: "Its person approved it." };
     const answered = standing?.message ?? "The request is no longer kept.";
-    return { ...base, outcome: "refused", ...(entry.confirmation ? { request: entry.confirmation } : {}), reason: answered };
+    return {
+      ...base,
+      outcome: "refused",
+      ...(entry.confirmation ? { request: entry.confirmation } : {}),
+      reason: answered,
+    };
   }
 
   return {
@@ -61,14 +90,20 @@ export function agentFeed(options: { repository: CopilotRepository; policy: Poli
     },
     async rules(context) {
       return (await policy.rules(context)).map((rule): AgentRuleView => ({
-        key: rule.key, label: configuration.definition(rule.key)?.label ?? rule.key, value: rule.value, level: rule.level,
+        key: rule.key,
+        label: configuration.definition(rule.key)?.label ?? rule.key,
+        value: rule.value,
+        level: rule.level,
         ...(rule.locked ? { locked: { level: rule.locked.level, reason: rule.locked.reason } } : {}),
       }));
     },
     async notes(workspace, person, filter) {
       const limit = Math.min(filter.limit, MOST);
       // The notes of given tasks are looked for among the person's latest: a task older than those is said by the audit alone.
-      const entries = await repository.activities(workspace, person, { ...(filter.before !== undefined ? { before: filter.before } : {}), limit: filter.tasks ? MOST : limit });
+      const entries = await repository.activities(workspace, person, {
+        ...(filter.before !== undefined ? { before: filter.before } : {}),
+        limit: filter.tasks ? MOST : limit,
+      });
       const wanted = filter.tasks ? entries.filter((entry) => filter.tasks!.includes(taskOf(entry))) : entries;
       return Promise.all(wanted.slice(0, limit).map(noteOf));
     },

@@ -4,5 +4,5 @@ export default {
   "forms.notify.newResponse.body": "「{title}」已記錄一則新回覆。",
   "forms.notify.newResponse.title": "「{title}」有新回覆",
   "forms.notify.responseCopy.body": "您對「{title}」的回覆已儲存。請開啟連結查看。",
-  "forms.notify.responseCopy.title": "您對「{title}」的回覆副本"
+  "forms.notify.responseCopy.title": "您對「{title}」的回覆副本",
 };

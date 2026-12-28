@@ -19,12 +19,19 @@ export function openDatabase(directory: string, migrations: Migration[]) {
   // Readers do not wait for the one writer, and a write survives a crash.
   database.pragma("journal_mode = WAL");
   database.pragma("foreign_keys = ON");
-  database.exec("CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at INTEGER NOT NULL)");
-  const applied = new Set((database.prepare("SELECT id FROM schema_migrations").all() as { id: number }[]).map((row) => row.id));
+  database.exec(
+    "CREATE TABLE IF NOT EXISTS schema_migrations (id INTEGER PRIMARY KEY, name TEXT NOT NULL, applied_at INTEGER NOT NULL)",
+  );
+  const applied = new Set(
+    (database.prepare("SELECT id FROM schema_migrations").all() as { id: number }[]).map((row) => row.id),
+  );
   const record = database.prepare("INSERT INTO schema_migrations (id, name, applied_at) VALUES (?, ?, ?)");
   for (const step of [...migrations].sort((left, right) => left.id - right.id)) {
     if (applied.has(step.id)) continue;
-    database.transaction(() => { database.exec(step.sqlite); record.run(step.id, step.name, Date.now()); })();
+    database.transaction(() => {
+      database.exec(step.sqlite);
+      record.run(step.id, step.name, Date.now());
+    })();
   }
   return database;
 }
@@ -37,14 +44,18 @@ export type SqliteDatabase = ReturnType<typeof openDatabase>;
  * BEGIN to COMMIT, whatever it waits for in between, and nothing else reaches the connection until it ends.
  */
 const turns = new WeakMap<SqliteDatabase, Promise<unknown>>();
-interface Transaction { database: SqliteDatabase; open: boolean }
+interface Transaction {
+  database: SqliteDatabase;
+  open: boolean;
+}
 const transacting = new AsyncLocalStorage<Transaction>();
 const reading = new AsyncLocalStorage<{ transaction: Transaction; open: boolean }>();
 
 /** Lets designated repository reads use the current transaction's connection. */
 export async function withTransactionReads<T>(database: SqliteDatabase, work: () => Promise<T>): Promise<T> {
   const transaction = transacting.getStore();
-  if (transaction?.database !== database || !transaction.open) throw new Error("Transaction reads require an active transaction.");
+  if (transaction?.database !== database || !transaction.open)
+    throw new Error("Transaction reads require an active transaction.");
   const scope = { transaction, open: true };
   try {
     return await reading.run(scope, work);
@@ -55,9 +66,13 @@ export async function withTransactionReads<T>(database: SqliteDatabase, work: ()
 
 function inTurn<T>(database: SqliteDatabase, work: () => T | Promise<T>): Promise<T> {
   // A turn asked for inside a transaction would wait for that transaction, which is waiting for this.
-  if (transacting.getStore()?.database === database) return Promise.reject(new Error("Inside `atomically`, use the repository it hands over."));
+  if (transacting.getStore()?.database === database)
+    return Promise.reject(new Error("Inside `atomically`, use the repository it hands over."));
   const result = (turns.get(database) ?? Promise.resolve()).then(work);
-  turns.set(database, result.catch(() => undefined));
+  turns.set(
+    database,
+    result.catch(() => undefined),
+  );
   return result;
 }
 
@@ -73,7 +88,11 @@ function transaction<T>(database: SqliteDatabase, work: (state: Transaction) => 
       return result;
     } catch (error) {
       // After some failures SQLite has ended the transaction itself, and there is nothing left to undo.
-      try { database.exec("ROLLBACK"); } catch { /* ended already */ }
+      try {
+        database.exec("ROLLBACK");
+      } catch {
+        /* ended already */
+      }
       throw error;
     } finally {
       state.open = false;
@@ -83,9 +102,15 @@ function transaction<T>(database: SqliteDatabase, work: (state: Transaction) => 
 
 /** A repository's methods as the driver runs them: asked once, answered at once. */
 /** Only the methods: a field that describes the store, such as `readOnly`, is not a statement. */
-type Statements<R> = { [K in keyof R as K extends "atomically" ? never : R[K] extends (...input: never[]) => unknown ? K : never]: R[K] extends (...input: infer I) => Promise<infer O> ? (...input: I) => O : never };
+type Statements<R> = {
+  [
+    K in keyof R as K extends "atomically" ? never : R[K] extends (...input: never[]) => unknown ? K : never
+  ]: R[K] extends (...input: infer I) => Promise<infer O> ? (...input: I) => O : never;
+};
 /** `atomically(change)`, or `atomically(parts, change)` for a store whose transactions name the parts they reach. */
-interface Atomic { atomically(...input: never[]): Promise<unknown> }
+interface Atomic {
+  atomically(...input: never[]): Promise<unknown>;
+}
 /**
  * The work of `atomically(change)` or `atomically(parts, change)`. The parts a transaction names order PostgreSQL's
  * transactions (decision 0068); here every writer takes turns with every other, so they change nothing.
@@ -101,24 +126,39 @@ const changeOf = <R>(input: readonly unknown[]) => input[input.length - 1] as (s
  * kept together. Outside every transaction they work as any repository does.
  * `readJoins`: only the named reads may also join inside an explicit transaction read scope.
  */
-export function repositoryOf<R extends Atomic>(database: SqliteDatabase, statements: Statements<R>, options: {
-  joins?: boolean;
-  /** Methods that participate in the calling module’s transaction, e.g. binding a folder created by Drive. */
-  joinMethods?: readonly Extract<keyof Statements<R>, string>[];
-  readJoins?: readonly Extract<keyof Statements<R>, string>[];
-} = {}): R {
-  const methods = (run: (name: string, work: () => unknown) => Promise<unknown>) => Object.fromEntries(
-    Object.entries(statements as Record<string, (...input: unknown[]) => unknown>)
-      .map(([name, statement]) => [name, (...input: unknown[]) => run(name, () => statement(...input))]));
+export function repositoryOf<R extends Atomic>(
+  database: SqliteDatabase,
+  statements: Statements<R>,
+  options: {
+    joins?: boolean;
+    /** Methods that participate in the calling module’s transaction, e.g. binding a folder created by Drive. */
+    joinMethods?: readonly Extract<keyof Statements<R>, string>[];
+    readJoins?: readonly Extract<keyof Statements<R>, string>[];
+  } = {},
+): R {
+  const methods = (run: (name: string, work: () => unknown) => Promise<unknown>) =>
+    Object.fromEntries(
+      Object.entries(statements as Record<string, (...input: unknown[]) => unknown>).map(([name, statement]) => [
+        name,
+        (...input: unknown[]) => run(name, () => statement(...input)),
+      ]),
+    );
   // Inside a transaction the turn is taken already, and a transaction asked for there is part of it. Kept
   // past its transaction, this repository would write in the middle of someone else's turn, so it refuses.
   function insideOf(transaction: Transaction): R {
     const during = () => {
-      if (!transaction.open || transacting.getStore() !== transaction) throw new Error("This repository belongs to a transaction that has ended.");
+      if (!transaction.open || transacting.getStore() !== transaction)
+        throw new Error("This repository belongs to a transaction that has ended.");
     };
     const inside: R = {
-      ...methods(async (_name, work) => { during(); return work(); }),
-      async atomically(...input: unknown[]) { during(); return changeOf<R>(input)(inside); },
+      ...methods(async (_name, work) => {
+        during();
+        return work();
+      }),
+      async atomically(...input: unknown[]) {
+        during();
+        return changeOf<R>(input)(inside);
+      },
     } as unknown as R;
     return inside;
   }
@@ -129,7 +169,7 @@ export function repositoryOf<R extends Atomic>(database: SqliteDatabase, stateme
       return state?.database === database && state.open ? state : undefined;
     };
     return {
-      ...methods((_name, work) => current() ? Promise.resolve().then(work) : inTurn(database, work)),
+      ...methods((_name, work) => (current() ? Promise.resolve().then(work) : inTurn(database, work))),
       atomically: (...input: unknown[]) => {
         const state = current();
         return state ? changeOf<R>(input)(insideOf(state)) : begin(...input);
@@ -142,8 +182,14 @@ export function repositoryOf<R extends Atomic>(database: SqliteDatabase, stateme
     const transaction = transacting.getStore();
     if (joins.has(name) && transaction?.open && transaction.database === database) return work();
     const scope = reading.getStore();
-    if (reads.has(name) && scope?.open && scope.transaction.open && scope.transaction.database === database
-      && scope.transaction === transacting.getStore()) return work();
+    if (
+      reads.has(name) &&
+      scope?.open &&
+      scope.transaction.open &&
+      scope.transaction.database === database &&
+      scope.transaction === transacting.getStore()
+    )
+      return work();
     return inTurn(database, work);
   });
   return { ...outside, atomically: begin } as unknown as R;

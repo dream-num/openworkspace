@@ -1,11 +1,16 @@
 import { catalogs } from "./base-catalogs.ts";
-import { schedules } from "./base-schedules.ts";
-import { reports } from "./base-reports.ts";
 import type { Report } from "./base-report.ts";
+import { reports } from "./base-reports.ts";
+import { schedules } from "./base-schedules.ts";
 import type { BaseTexts } from "./base-texts.ts";
 
 type Cell = number | string | null;
-type Column = [key: string, name: string, type: "text" | "email" | "date" | "number" | "currency" | "rating" | "progress" | "photo" | Record<string, string>, width?: number];
+type Column = [
+  key: string,
+  name: string,
+  type: "text" | "email" | "date" | "number" | "currency" | "rating" | "progress" | "photo" | Record<string, string>,
+  width?: number,
+];
 export interface Collection {
   name: string;
   primary: string;

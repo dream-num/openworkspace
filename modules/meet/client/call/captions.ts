@@ -1,4 +1,5 @@
-import { applyCaption, type Caption } from "@open-workspace/core/call-agent";
+import { applyCaption } from "@open-workspace/core/call-agent";
+import type { Caption } from "@open-workspace/core/call-agent";
 
 /*
  * The captions a person reads in a call (MA2; AGH-113; docs/design/agent-host.md, section 7), as the page keeps them:
@@ -28,15 +29,22 @@ export function createCaptionStore(now: () => number = Date.now): CaptionStore {
   /** When each caption last changed, by id: a final one goes once it lingered. */
   const touched = new Map<string, number>();
   const listeners = new Set<() => void>();
-  const changed = () => { for (const listener of [...listeners]) listener(); };
+  const changed = () => {
+    for (const listener of Array.from(listeners)) listener();
+  };
   const keep = (list: readonly Caption[]) => {
     const kept = list.slice(-CAPTION_LINES);
-    for (const id of [...touched.keys()]) if (!kept.some((caption) => caption.id === id)) touched.delete(id);
+    for (const id of Array.from(touched.keys())) if (!kept.some((caption) => caption.id === id)) touched.delete(id);
     return kept;
   };
   return {
     state: () => captions,
-    subscribe(listener) { listeners.add(listener); return () => { listeners.delete(listener); }; },
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
     add(caption) {
       const next = applyCaption(captions, caption);
       if (next.length === captions.length && next.every((each, index) => each === captions[index])) return;
@@ -46,7 +54,9 @@ export function createCaptionStore(now: () => number = Date.now): CaptionStore {
     },
     expire() {
       const at = now();
-      const kept = captions.filter((caption) => !caption.final || at - (touched.get(caption.id) ?? at) < CAPTION_LINGER_MS);
+      const kept = captions.filter(
+        (caption) => !caption.final || at - (touched.get(caption.id) ?? at) < CAPTION_LINGER_MS,
+      );
       if (kept.length === captions.length) return;
       captions = keep(kept);
       changed();

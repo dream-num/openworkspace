@@ -9,7 +9,9 @@ import type { OutboundMail, OutboundMessage } from "@open-workspace/server-core/
 export const testOutbox: OutboundMail & { on: boolean; sent: OutboundMessage[] } = {
   on: false,
   sent: [],
-  async send(message) { this.sent.push(message); },
+  async send(message) {
+    this.sent.push(message);
+  },
 };
 
 /**

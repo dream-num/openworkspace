@@ -19,29 +19,53 @@ const HEAP_MB = 256;
 export type ReadMsg = Extract<MsgAnswer, { ok: true }>;
 export type { MsgFile };
 
-const refused = (reason: string) => new WorkspaceError("unsupported", `This Outlook .msg file cannot be opened in place: ${reason} Download it to open it in Outlook.`);
+const refused = (reason: string) =>
+  new WorkspaceError(
+    "unsupported",
+    `This Outlook .msg file cannot be opened in place: ${reason} Download it to open it in Outlook.`,
+  );
 
 /** Reads an .msg in a worker, or refuses it with why: too large, not an Outlook message, damaged, or too slow to read. */
-export async function readMsg(bytes: Uint8Array, options: { timeoutMs?: number; limit?: number } = {}): Promise<ReadMsg> {
+export async function readMsg(
+  bytes: Uint8Array,
+  options: { timeoutMs?: number; limit?: number } = {},
+): Promise<ReadMsg> {
   const limit = options.limit ?? MSG_LIMIT;
-  if (bytes.byteLength > limit) throw refused(`it is larger than ${limit % (1024 * 1024) ? `${limit} bytes` : `${limit / 1024 / 1024} MB`}.`);
+  if (bytes.byteLength > limit)
+    throw refused(`it is larger than ${limit % (1024 * 1024) ? `${limit} bytes` : `${limit / 1024 / 1024} MB`}.`);
   const worker = new Worker(new URL("./msg-worker.ts", import.meta.url), {
     workerData: { msg: bytes },
     resourceLimits: { maxOldGenerationSizeMb: HEAP_MB, maxYoungGenerationSizeMb: 32, stackSizeMb: 4 },
     // What the reader writes to the console is its own and is not the server's log.
-    stdout: true, stderr: true,
+    stdout: true,
+    stderr: true,
   });
   worker.stdout.resume();
   worker.stderr.resume();
   try {
     const answer = await new Promise<MsgAnswer>((resolve, reject) => {
-      const timer = setTimeout(() => reject(refused("reading it took longer than the workspace allows.")), options.timeoutMs ?? READ_MS);
-      worker.once("message", (message: MsgAnswer) => { clearTimeout(timer); resolve(message); });
+      const timer = setTimeout(
+        () => reject(refused("reading it took longer than the workspace allows.")),
+        options.timeoutMs ?? READ_MS,
+      );
+      worker.once("message", (message: MsgAnswer) => {
+        clearTimeout(timer);
+        resolve(message);
+      });
       worker.once("error", (error: Error & { code?: string }) => {
         clearTimeout(timer);
-        reject(refused(error.code === "ERR_WORKER_OUT_OF_MEMORY" ? "reading it needs more memory than the workspace allows." : "it is damaged, and its compound file cannot be read."));
+        reject(
+          refused(
+            error.code === "ERR_WORKER_OUT_OF_MEMORY"
+              ? "reading it needs more memory than the workspace allows."
+              : "it is damaged, and its compound file cannot be read.",
+          ),
+        );
       });
-      worker.once("exit", () => { clearTimeout(timer); reject(refused("it is damaged, and its compound file cannot be read.")); });
+      worker.once("exit", () => {
+        clearTimeout(timer);
+        reject(refused("it is damaged, and its compound file cannot be read."));
+      });
     });
     if (!answer.ok) throw refused(answer.reason);
     return answer;

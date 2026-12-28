@@ -7,10 +7,13 @@ import { fileURLToPath } from "node:url";
 import type { RestoreReport } from "@open-workspace/core/operations";
 import type { DatabaseKind } from "@open-workspace/database/open";
 import { backUp, clearPostgresDatabase, restore } from "@open-workspace/database/operations";
-import { openSet, readManifest, readPart, safeSubpath, verifySet, type BackupPart } from "@open-workspace/server-core/operations/backup";
+import { openSet, readManifest, readPart, safeSubpath, verifySet } from "@open-workspace/server-core/operations/backup";
+import type { BackupPart } from "@open-workspace/server-core/operations/backup";
 import { createJournal, readJournalExport } from "@open-workspace/server-core/operations/journal";
-import { CliError, exitCodes, type Terminal } from "./cli.ts";
-import { checkUpgradeReadiness, type UpgradeCheckItem } from "./host.ts";
+import { CliError, exitCodes } from "./cli.ts";
+import type { Terminal } from "./cli.ts";
+import { checkUpgradeReadiness } from "./host.ts";
+import type { UpgradeCheckItem } from "./host.ts";
 import { journalOf, objectAreas, readDeploymentSettings, readKeyFile } from "./operations.ts";
 import { verifyDatabaseHealth } from "./upgrade-health.ts";
 
@@ -127,7 +130,11 @@ export interface RollbackUpgradeOptions {
 }
 
 function stamp(now: number) {
-  return new Date(now).toISOString().replace(/[-:]/g, "").replace(/\.\d+Z$/, "Z").replace("T", "-");
+  return new Date(now)
+    .toISOString()
+    .replace(/[-:]/g, "")
+    .replace(/\.\d+Z$/, "Z")
+    .replace("T", "-");
 }
 
 /** Validates `--health-url`: must be HTTP(S) and carry no embedded credentials. */
@@ -157,7 +164,10 @@ function assertBackupRootOutsideData(dataDir: string, backupRoot: string) {
   const data = resolve(dataDir);
   const root = resolve(backupRoot);
   if (root === data || root.startsWith(data + sep)) {
-    throw new CliError("--backup-dir must be outside the data directory so rollback can restore cleanly.", exitCodes.usage);
+    throw new CliError(
+      "--backup-dir must be outside the data directory so rollback can restore cleanly.",
+      exitCodes.usage,
+    );
   }
 }
 
@@ -236,14 +246,17 @@ async function sha256Stream(stream: AsyncIterable<Buffer | Uint8Array>): Promise
   return hash.digest("hex");
 }
 
-async function verifyRestoredFiles(backupPath: string, dataDir: string, mailArchiveDir: string | undefined, passphrase: string | undefined): Promise<number> {
+async function verifyRestoredFiles(
+  backupPath: string,
+  dataDir: string,
+  mailArchiveDir: string | undefined,
+  passphrase: string | undefined,
+): Promise<number> {
   const manifest = await readManifest(backupPath);
   const key = openSet(manifest, passphrase);
   let checked = 0;
   const checkPart = async (part: BackupPart, targetPath: string) => {
-    const expectedHash = key
-      ? await sha256Stream(await readPart(backupPath, part, key))
-      : part.sha256;
+    const expectedHash = key ? await sha256Stream(await readPart(backupPath, part, key)) : part.sha256;
     const actualHash = await sha256File(targetPath);
     if (actualHash !== expectedHash) {
       throw new Error(`Restored file checksum mismatch for ${part.path}.`);
@@ -339,7 +352,9 @@ async function readJournalForRestore(
         { hint: "Export its entries from the collector to a file and pass --journal <file>." },
       );
     }
-    options.progress?.(`warning: the journal goes to ${own.target.where}, which cannot be read back during automatic rollback; replay any post-backup revocations before releasing the hold.`);
+    options.progress?.(
+      `warning: the journal goes to ${own.target.where}, which cannot be read back during automatic rollback; replay any post-backup revocations before releasing the hold.`,
+    );
     return undefined;
   }
   return { lines: await own.target.read(), source: own.target.where };
@@ -360,23 +375,34 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
   const existingState = await readUpgradeState(backupRoot);
   const backupPath = options.fromBackup ? resolve(options.fromBackup) : existingState?.backupPath;
   if (!backupPath) {
-    throw new CliError(`No upgrade state manifest found at ${join(backupRoot, UPGRADE_STATE_FILE)}. Supply --from <backup-dir> or check --backup-dir.`, exitCodes.not_found);
+    throw new CliError(
+      `No upgrade state manifest found at ${join(backupRoot, UPGRADE_STATE_FILE)}. Supply --from <backup-dir> or check --backup-dir.`,
+      exitCodes.not_found,
+    );
   }
 
-  const passphrase = options.passphrase ?? await readKeyFile(options.keyFile);
+  const passphrase = options.passphrase ?? (await readKeyFile(options.keyFile));
   options.progress?.(`Verifying pre-upgrade backup checkpoint at ${backupPath}`);
   const check = await verifySet(backupPath, passphrase);
   if (!check.ok) {
-    throw new CliError(`Pre-upgrade backup checkpoint failed verification and cannot be restored: ${check.problems.join(" ")}`, exitCodes.failed);
+    throw new CliError(
+      `Pre-upgrade backup checkpoint failed verification and cannot be restored: ${check.problems.join(" ")}`,
+      exitCodes.failed,
+    );
   }
   if (check.encrypted && !check.opened) {
-    throw new CliError("Pre-upgrade backup checkpoint is encrypted: supply --key-file to verify and roll back.", exitCodes.failed);
+    throw new CliError(
+      "Pre-upgrade backup checkpoint is encrypted: supply --key-file to verify and roll back.",
+      exitCodes.failed,
+    );
   }
 
   // --- Pre-flight validation: verify EVERY restore precondition before moving live files or wiping DB/S3 ---
   const config = readDeploymentSettings({ ...options.env, WORKSPACE_DATA: dataDir } as NodeJS.ProcessEnv);
   const databaseKind = config.database as DatabaseKind;
-  const mailArchiveDir = options.mailArchiveDir ? resolve(options.mailArchiveDir) : (existingState?.mailArchiveDir ?? config.mailBackupDir);
+  const mailArchiveDir = options.mailArchiveDir
+    ? resolve(options.mailArchiveDir)
+    : (existingState?.mailArchiveDir ?? config.mailBackupDir);
 
   const manifest = await readManifest(backupPath);
   const key = openSet(manifest, passphrase);
@@ -387,14 +413,18 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
     );
   }
   if (databaseKind === "postgres") {
-    if (!config.databaseUrl) throw new CliError("PostgreSQL rollback requires WORKSPACE_DATABASE_URL.", exitCodes.not_configured);
+    if (!config.databaseUrl)
+      throw new CliError("PostgreSQL rollback requires WORKSPACE_DATABASE_URL.", exitCodes.not_configured);
     if (!manifest.parts.some((part) => part.path === "database/workspace.dump")) {
       throw new CliError("The backup checkpoint holds no PostgreSQL dump.", exitCodes.failed);
     }
   }
   const hasManagedMail = manifest.parts.some((part) => part.path.startsWith("data/mail/"));
   if (hasManagedMail && !key) {
-    throw new CliError("The managed mail server is included in this checkpoint. Supply --key-file to roll back.", exitCodes.failed);
+    throw new CliError(
+      "The managed mail server is included in this checkpoint. Supply --key-file to roll back.",
+      exitCodes.failed,
+    );
   }
 
   // Validate all manifest part paths upfront so a crafted path fails before live state is touched.
@@ -402,16 +432,20 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
   const mailDestinationPreview = mailArchiveDir ? resolve(mailArchiveDir) : join(dataDir, "restored", "mail-archive");
   for (const part of manifest.parts) {
     if (part.role === "database" || part.role === "collaboration") {
-      if (!part.path.startsWith("database/")) throw new CliError(`Unexpected database part path in manifest: ${part.path}`, exitCodes.failed);
+      if (!part.path.startsWith("database/"))
+        throw new CliError(`Unexpected database part path in manifest: ${part.path}`, exitCodes.failed);
       safeSubpath(dataDir, part.path.slice("database/".length));
     } else if (part.role === "originals") {
       if (part.path.startsWith("data/")) safeSubpath(dataDir, part.path.slice("data/".length));
-      else if (!part.path.startsWith("objects/")) throw new CliError(`Unexpected originals part path in manifest: ${part.path}`, exitCodes.failed);
+      else if (!part.path.startsWith("objects/"))
+        throw new CliError(`Unexpected originals part path in manifest: ${part.path}`, exitCodes.failed);
     } else if (part.role === "mail") {
-      if (!part.path.startsWith("mail-archive/")) throw new CliError(`Unexpected mail archive part path in manifest: ${part.path}`, exitCodes.failed);
+      if (!part.path.startsWith("mail-archive/"))
+        throw new CliError(`Unexpected mail archive part path in manifest: ${part.path}`, exitCodes.failed);
       safeSubpath(mailDestinationPreview, part.path.slice("mail-archive/".length));
     } else if (part.role === "configuration") {
-      if (!part.path.startsWith("configuration/")) throw new CliError(`Unexpected configuration part path in manifest: ${part.path}`, exitCodes.failed);
+      if (!part.path.startsWith("configuration/"))
+        throw new CliError(`Unexpected configuration part path in manifest: ${part.path}`, exitCodes.failed);
       safeSubpath(join(dataDir, "restored"), part.path);
     }
   }
@@ -453,13 +487,19 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
   const objectParts = manifest.parts.filter((part) => part.path.startsWith("objects/"));
   if (objectParts.length > 0) {
     if (!objects) {
-      throw new CliError("The checkpoint holds S3 object store parts: configure WORKSPACE_STORAGE=s3 before rolling back.", exitCodes.precondition_failed);
+      throw new CliError(
+        "The checkpoint holds S3 object store parts: configure WORKSPACE_STORAGE=s3 before rolling back.",
+        exitCodes.precondition_failed,
+      );
     }
     for (const part of objectParts) {
       const areaName = part.path.split("/")[1];
       if (!areaName || !objects.areas[areaName]) {
         await objects.close();
-        throw new CliError(`The checkpoint holds objects of an unknown area: ${areaName ?? part.path}.`, exitCodes.failed);
+        throw new CliError(
+          `The checkpoint holds objects of an unknown area: ${areaName ?? part.path}.`,
+          exitCodes.failed,
+        );
       }
     }
   }
@@ -472,9 +512,10 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
   // Stage live directories as siblings on the SAME filesystem to avoid EXDEV across mounts.
   const tag = `${stamp(now())}-${randomUUID().slice(0, 8)}`;
   const stagedData = join(dirname(dataDir), `.${basename(dataDir)}.rollback-${tag}`);
-  const stagedMail = hasMailParts && mailArchiveDir
-    ? join(dirname(mailArchiveDir), `.${basename(mailArchiveDir)}.rollback-${tag}`)
-    : undefined;
+  const stagedMail =
+    hasMailParts && mailArchiveDir
+      ? join(dirname(mailArchiveDir), `.${basename(mailArchiveDir)}.rollback-${tag}`)
+      : undefined;
   let movedData = false;
   let movedMail = false;
   let report: RestoreReport;
@@ -503,17 +544,23 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
     report = await restore({
       from: backupPath,
       ...(passphrase ? { passphrase } : {}),
-      target: { database: databaseKind, directory: dataDir, ...(config.databaseUrl ? { url: config.databaseUrl } : {}) },
+      target: {
+        database: databaseKind,
+        directory: dataDir,
+        ...(config.databaseUrl ? { url: config.databaseUrl } : {}),
+      },
       ...(restoredKey ? { secretKey: restoredKey } : {}),
       ...(journal ? { journal } : {}),
       ...(mailArchiveDir && hasMailParts ? { mailArchiveDir } : {}),
-      ...(objects ? {
-        objects: (area: string) => {
-          const store = objects.areas[area];
-          if (!store) throw new Error(`The backup set holds objects of an unknown area: ${area}.`);
-          return store;
-        },
-      } : {}),
+      ...(objects
+        ? {
+            objects: (area: string) => {
+              const store = objects.areas[area];
+              if (!store) throw new Error(`The backup set holds objects of an unknown area: ${area}.`);
+              return store;
+            },
+          }
+        : {}),
       now,
       progress: options.progress,
     });
@@ -523,7 +570,12 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
     }
 
     options.progress?.("Verifying restored file checksums and database health");
-    verifiedRestoredFiles = await verifyRestoredFiles(backupPath, dataDir, hasMailParts ? mailArchiveDir : undefined, passphrase);
+    verifiedRestoredFiles = await verifyRestoredFiles(
+      backupPath,
+      dataDir,
+      hasMailParts ? mailArchiveDir : undefined,
+      passphrase,
+    );
     await verifyDatabaseHealth(databaseKind, dataDir, config.databaseUrl, report.id);
   } catch (error) {
     // Attempt to restore staged original directories; preserve any staging dir that could not be restored!
@@ -574,7 +626,7 @@ export async function rollbackUpgrade(options: RollbackUpgradeOptions): Promise<
     database: databaseKind,
     ...(mailArchiveDir ? { mailArchiveDir } : {}),
     preUpgradeVersion: existingState?.preUpgradeVersion ?? "unknown",
-    targetVersion: existingState?.targetVersion ?? await currentPackageVersion(),
+    targetVersion: existingState?.targetVersion ?? (await currentPackageVersion()),
     backupPath,
     backupId: manifest.id,
     backupEncrypted: check.encrypted,
@@ -663,9 +715,10 @@ export async function runSafeUpgrade(options: SafeUpgradeOptions): Promise<SafeU
   const mailArchiveDir = options.mailArchiveDir ? resolve(options.mailArchiveDir) : config.mailBackupDir;
   const previousState = await readUpgradeState(backupRoot);
   const detectedVersion = await currentPackageVersion();
-  const preUpgradeVersion = options.fromVersion
-    ?? (previousState?.status === "completed" ? previousState.targetVersion : previousState?.preUpgradeVersion)
-    ?? detectedVersion;
+  const preUpgradeVersion =
+    options.fromVersion ??
+    (previousState?.status === "completed" ? previousState.targetVersion : previousState?.preUpgradeVersion) ??
+    detectedVersion;
   const targetVersion = options.toVersion ?? detectedVersion;
 
   if (options.dryRun) {
@@ -680,7 +733,7 @@ export async function runSafeUpgrade(options: SafeUpgradeOptions): Promise<SafeU
     };
   }
 
-  const passphrase = options.passphrase ?? await readKeyFile(options.keyFile);
+  const passphrase = options.passphrase ?? (await readKeyFile(options.keyFile));
   const id = randomUUID();
   const startedAt = now();
   const backupPath = join(backupRoot, `pre-upgrade-${stamp(startedAt)}-${id.slice(0, 8)}`);
@@ -708,7 +761,10 @@ export async function runSafeUpgrade(options: SafeUpgradeOptions): Promise<SafeU
   options.progress?.("Verifying pre-upgrade backup checkpoint");
   const verified = await verifySet(backupPath, passphrase);
   if (!verified.ok || (verified.encrypted && !verified.opened)) {
-    throw new CliError(`Pre-upgrade backup checkpoint verification failed: ${verified.problems.join(" ")}`, exitCodes.failed);
+    throw new CliError(
+      `Pre-upgrade backup checkpoint verification failed: ${verified.problems.join(" ")}`,
+      exitCodes.failed,
+    );
   }
 
   let state: UpgradeStateManifest = {
@@ -871,7 +927,9 @@ export async function executeUpgradeCommand(options: {
     } else {
       options.terminal.out(`Upgrade ${state.id}: ${state.status}`);
       options.terminal.out(`  Version: ${state.preUpgradeVersion} -> ${state.targetVersion}`);
-      options.terminal.out(`  Backup:  ${state.backupPath} (${state.backupParts} parts${state.backupEncrypted ? ", encrypted" : ""})`);
+      options.terminal.out(
+        `  Backup:  ${state.backupPath} (${state.backupParts} parts${state.backupEncrypted ? ", encrypted" : ""})`,
+      );
       if (state.rollbackReason) options.terminal.out(`  Reason:  ${state.rollbackReason}`);
     }
     return exitCodes.ok;
@@ -896,8 +954,13 @@ export async function executeUpgradeCommand(options: {
       options.terminal.out(JSON.stringify(result, null, 2));
     } else {
       options.terminal.out(`Rolled back ${options.data} from verified checkpoint ${result.backupPath}.`);
-      options.terminal.out(`  Verified backup parts: ${result.verifiedParts}; restored files verified: ${result.verifiedRestoredFiles}`);
-      if (result.restoreId) options.terminal.out(`  Restored and held: release with ows workspace restore release --id ${result.restoreId}`);
+      options.terminal.out(
+        `  Verified backup parts: ${result.verifiedParts}; restored files verified: ${result.verifiedRestoredFiles}`,
+      );
+      if (result.restoreId)
+        options.terminal.out(
+          `  Restored and held: release with ows workspace restore release --id ${result.restoreId}`,
+        );
     }
     return exitCodes.ok;
   }
@@ -936,7 +999,9 @@ export async function executeUpgradeCommand(options: {
     options.terminal.err(`Upgrade failed: ${result.error}`);
     options.terminal.out(`Automatic rollback succeeded from ${result.rollback?.backupPath}.`);
     if (result.rollback?.restoreId) {
-      options.terminal.out(`  Restored and held: release with ows workspace restore release --id ${result.rollback.restoreId}`);
+      options.terminal.out(
+        `  Restored and held: release with ows workspace restore release --id ${result.rollback.restoreId}`,
+      );
     }
   } else {
     options.terminal.err(`Upgrade failed: ${result.error}`);

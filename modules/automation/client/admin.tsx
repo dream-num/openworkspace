@@ -1,10 +1,13 @@
-import { lazy } from "react";
 import type { AdminPage } from "@open-workspace/client-core/admin";
-import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
 import { registerMessages } from "@open-workspace/client-core/i18n";
+import { adminPrivilegeIds as ids } from "@open-workspace/core/admin-privileges";
+import { lazy } from "react";
 
-registerMessages("flows", { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
-  locale => import(`./locales/${locale}.ts`));
+registerMessages(
+  "flows",
+  { "en-US": () => import("./messages"), "zh-CN": () => import("./messages.zh-CN") },
+  (locale) => import(`./locales/${locale}.ts`),
+);
 
 /**
  * Admin › Apps › Flows (FLW-041): every flow of the organization, pausing one, and the settings beside it; Admin ›
@@ -14,16 +17,48 @@ registerMessages("flows", { "en-US": () => import("./messages"), "zh-CN": () => 
  * approvals they wait for.
  */
 export const flowsPages: AdminPage[] = [
-  { id: "automation.flows", section: "apps", name: "Flows of the organization", messages: "flows", order: 40, privileges: { organization: [ids.automationFlowsManage] }, Page: lazy(() => import("./AdminFlows")) },
   {
-    id: "automation.connectors", section: "connections", name: "Outside services and agents", messages: "flows", order: 20,
+    id: "automation.flows",
+    section: "apps",
+    name: "Flows of the organization",
+    messages: "flows",
+    order: 40,
+    privileges: { organization: [ids.automationFlowsManage] },
+    Page: lazy(() => import("./AdminFlows")),
+  },
+  {
+    id: "automation.connectors",
+    section: "connections",
+    name: "Outside services and agents",
+    messages: "flows",
+    order: 20,
     fullPage: (route) => {
       const [id, page, from] = route.split("/");
-      if (page === "audience") return { title: "flows.connectors.changeAudience", backRoute: from === "list" ? "" : id };
+      if (page === "audience")
+        return { title: "flows.connectors.changeAudience", backRoute: from === "list" ? "" : id };
     },
     privileges: { organization: [ids.automationConnectionsManage] },
     Page: lazy(() => import("./AdminConnectors")),
   },
-  { id: "automation.connections", section: "connections", name: "Connections for flows", messages: "flows", order: 42, privileges: { organization: [ids.automationConnectionsManage] }, Page: lazy(() => import("./AdminConnections")) },
-  { id: "automation.datasync", section: "connections", name: "Data connections & nodes", messages: "flows", order: 43, privileges: { organization: [ids.automationConnectionsManage, ids.departmentsConnections, ids.departmentsNodeGrants], department: [ids.departmentsConnections, ids.departmentsNodeGrants] }, Page: lazy(() => import("./AdminDataSync")) },
+  {
+    id: "automation.connections",
+    section: "connections",
+    name: "Connections for flows",
+    messages: "flows",
+    order: 42,
+    privileges: { organization: [ids.automationConnectionsManage] },
+    Page: lazy(() => import("./AdminConnections")),
+  },
+  {
+    id: "automation.datasync",
+    section: "connections",
+    name: "Data connections & nodes",
+    messages: "flows",
+    order: 43,
+    privileges: {
+      organization: [ids.automationConnectionsManage, ids.departmentsConnections, ids.departmentsNodeGrants],
+      department: [ids.departmentsConnections, ids.departmentsNodeGrants],
+    },
+    Page: lazy(() => import("./AdminDataSync")),
+  },
 ];

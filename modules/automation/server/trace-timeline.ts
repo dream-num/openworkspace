@@ -2,13 +2,8 @@ import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capa
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { EventDefinition } from "@open-workspace/core/event";
-import {
-  FAILURE_CLASSES,
-  processStageTimingSchema,
-  STAGE_TIME_CLASSES,
-  type ProcessStageTimingRecord,
-  type StageTimeClass,
-} from "@open-workspace/core/outcomes-stages";
+import { FAILURE_CLASSES, processStageTimingSchema, STAGE_TIME_CLASSES } from "@open-workspace/core/outcomes-stages";
+import type { ProcessStageTimingRecord, StageTimeClass } from "@open-workspace/core/outcomes-stages";
 import {
   AUTOMATION_TRACE_CAPABILITIES,
   crossSystemTraceSpanSchema,
@@ -23,23 +18,23 @@ import {
   TRACE_SPAN_CHANNELS,
   TRACE_SPAN_DIRECTIONS,
   TRACE_SPAN_STATUSES,
-  type CrossSystemTraceSpan,
-  type DeclaredProcessDriver,
-  type TraceSpanChannel,
-  type TraceSpanStatus,
-  type TraceStageBucket,
-  type TraceSummaryEntry,
-  type UnifiedTraceTimeline,
+} from "@open-workspace/core/trace-propagation";
+import type {
+  CrossSystemTraceSpan,
+  DeclaredProcessDriver,
+  TraceSpanChannel,
+  TraceSpanStatus,
+  TraceStageBucket,
+  TraceSummaryEntry,
+  UnifiedTraceTimeline,
 } from "@open-workspace/core/trace-propagation";
 import type { AdminPrivilegeService } from "@open-workspace/server-core/admin-roles";
 import type { Capability } from "@open-workspace/server-core/capabilities";
-import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 import type { CrossSystemOutcomesRepository } from "@open-workspace/server-core/outcomes-stages";
-import {
-  memoryCrossSystemTraces,
-  type CrossSystemTracesRepository,
-} from "@open-workspace/server-core/trace-propagation";
+import type { ProjectRecordsPort } from "@open-workspace/server-core/projects";
+import { memoryCrossSystemTraces } from "@open-workspace/server-core/trace-propagation";
+import type { CrossSystemTracesRepository } from "@open-workspace/server-core/trace-propagation";
 import { buildExternalReferenceView } from "./external-references.ts";
 import {
   canAccessConnectionLive,
@@ -71,11 +66,24 @@ export const traceSpanEvents: readonly EventDefinition[] = [
     type: TRACE_REFS_DRIVERS_EVENTS.spanRecorded,
     version: 1,
     resource: "automation.run",
-    description: "A cross-system W3C traceparent span was recorded for an inbound, outbound, or internal workspace hop.",
+    description:
+      "A cross-system W3C traceparent span was recorded for an inbound, outbound, or internal workspace hop.",
     data: {
       type: "object",
       additionalProperties: false,
-      required: ["id", "traceId", "spanId", "correlationId", "traceparent", "direction", "channel", "operationName", "status", "startedAt", "durationMs"],
+      required: [
+        "id",
+        "traceId",
+        "spanId",
+        "correlationId",
+        "traceparent",
+        "direction",
+        "channel",
+        "operationName",
+        "status",
+        "startedAt",
+        "durationMs",
+      ],
       properties: {
         id: nonempty,
         traceId: { type: "string", pattern: "^[0-9a-f]{32}$" },
@@ -211,7 +219,9 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
         allowed = await flowsVisible(context, flowId).catch(() => false);
       } else if (automationRepository) {
         const docFlow = await automationRepository.documentFlow(context.workspace, flowId).catch(() => undefined);
-        allowed = Boolean(docFlow && (docFlow.owner.id === context.actor.id || docFlow.enabledBy?.id === context.actor.id));
+        allowed = Boolean(
+          docFlow && (docFlow.owner.id === context.actor.id || docFlow.enabledBy?.id === context.actor.id),
+        );
       }
       flowCache.set(flowId, allowed);
       return allowed;
@@ -270,8 +280,9 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
 
       // Isolate personal / private assistant connector spans on shared connectors (Fix 3):
       // Colleagues sharing a connector audience MUST NEVER read each other's non-flow personal/assistant spans!
-      const isPersonalScoped = span.metadata?.personalScope === true
-        || (!span.flowRunId && !span.decisionId && Boolean(span.connectionId) && !isIncidentSpan);
+      const isPersonalScoped =
+        span.metadata?.personalScope === true ||
+        (!span.flowRunId && !span.decisionId && Boolean(span.connectionId) && !isIncidentSpan);
       if (isPersonalScoped && !perms.isUnrestrictedAdmin) {
         const spanActorId = typeof span.metadata?.actorId === "string" ? span.metadata.actorId : undefined;
         if (!spanActorId || spanActorId !== context.actor.id) return false;
@@ -309,7 +320,10 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     return safe;
   }
 
-  function sanitizeStageForCaller(stage: ProcessStageTimingRecord, canViewIncidents: boolean): ProcessStageTimingRecord {
+  function sanitizeStageForCaller(
+    stage: ProcessStageTimingRecord,
+    canViewIncidents: boolean,
+  ): ProcessStageTimingRecord {
     if (canViewIncidents || !stage.metadata || !("aiopsIncidentId" in stage.metadata)) {
       return stage;
     }
@@ -336,7 +350,10 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
       );
     }
     if (rawTraceId && !isValidTraceId(rawTraceId)) {
-      throw new WorkspaceError("invalid_input", "traceId must be a valid non-zero 32-character lowercase hex W3C trace ID.");
+      throw new WorkspaceError(
+        "invalid_input",
+        "traceId must be a valid non-zero 32-character lowercase hex W3C trace ID.",
+      );
     }
 
     const perms = await resolveTracePermissions(context);
@@ -344,7 +361,10 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
 
     // Explicit direct selector ACL checks (fail fast before probing!)
     if (incidentId && !perms.canViewIncidents) {
-      throw new WorkspaceError("forbidden", "Inspecting incident traces requires incident or AIOps operations privileges.");
+      throw new WorkspaceError(
+        "forbidden",
+        "Inspecting incident traces requires incident or AIOps operations privileges.",
+      );
     }
     if (decisionId && !(await access.canReadDecision(decisionId))) {
       throw new WorkspaceError("forbidden", "You do not have permission to view traces for this decision.");
@@ -374,7 +394,10 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     }
     const effectiveCorrelation = correlationId ?? runCorrelation;
     if (effectiveCorrelation) {
-      addTo(initialSpansMap, await repository.listSpans(context.workspace, { correlationId: effectiveCorrelation, limit }));
+      addTo(
+        initialSpansMap,
+        await repository.listSpans(context.workspace, { correlationId: effectiveCorrelation, limit }),
+      );
     }
     if (flowRunId) {
       addTo(initialSpansMap, await repository.listSpans(context.workspace, { flowRunId, limit }));
@@ -406,8 +429,8 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     await evaluateSpans(initialSpansMap.values());
 
     // Expand strictly across ALREADY-AUTHORIZED traceIds so all readable hops of an authorized trace stitch together.
-    const authorizedTraceIds = new Set<string>([...(rawTraceId ? [rawTraceId] : [])]);
-    const authorizedCorrelations = new Set<string>([...(effectiveCorrelation ? [effectiveCorrelation] : [])]);
+    const authorizedTraceIds = new Set<string>(rawTraceId ? [rawTraceId] : []);
+    const authorizedCorrelations = new Set<string>(effectiveCorrelation ? [effectiveCorrelation] : []);
     for (const s of readableSpansMap.values()) {
       authorizedTraceIds.add(s.traceId);
       authorizedCorrelations.add(s.correlationId);
@@ -422,7 +445,9 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
       }
     }
 
-    const readableSpans = [...readableSpansMap.values()].sort((a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id));
+    const readableSpans = [...readableSpansMap.values()].sort(
+      (a, b) => a.startedAt - b.startedAt || a.id.localeCompare(b.id),
+    );
 
     // Stitch BP77 stage timings (Y.2) strictly from authorized correlations / decisionId / flowRunId,
     // and only add stage correlationIds AFTER verifying `canReadStage`!
@@ -470,8 +495,8 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     }
 
     // Stitch Y.5 Declared Process Drivers — re-checking caller's live read access on every flow & decision (Fix 6)!
-    const flowIds = new Set<string>([...(runFlowId ? [runFlowId] : [])]);
-    const decisionIds = new Set<string>([...(decisionId ? [decisionId] : [])]);
+    const flowIds = new Set<string>(runFlowId ? [runFlowId] : []);
+    const decisionIds = new Set<string>(decisionId ? [decisionId] : []);
     for (const s of readableSpans) {
       if (s.decisionId) decisionIds.add(s.decisionId);
       if (s.sourceResourceType === "automation.flow" && s.sourceResourceId) flowIds.add(s.sourceResourceId);
@@ -498,11 +523,11 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     // When a non-unrestricted caller queries by `traceId` or `correlationId` and has ZERO readable items,
     // ALWAYS return uniform `404 not_found` whether hidden unauthorized spans exist or nothing exists at all!
     if (
-      !perms.isUnrestrictedAdmin
-      && (rawTraceId || correlationId)
-      && readableSpans.length === 0
-      && readableStages.length === 0
-      && refMap.size === 0
+      !perms.isUnrestrictedAdmin &&
+      (rawTraceId || correlationId) &&
+      readableSpans.length === 0 &&
+      readableStages.length === 0 &&
+      refMap.size === 0
     ) {
       throw new WorkspaceError("not_found", "Distributed trace was not found.");
     }
@@ -516,9 +541,11 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
       exposedCorrelations.add(effectiveCorrelation);
     }
 
-    const primaryCorrelation = [...exposedCorrelations][0] ?? effectiveCorrelation ?? flowRunId ?? decisionId ?? "trace";
+    const primaryCorrelation =
+      [...exposedCorrelations][0] ?? effectiveCorrelation ?? flowRunId ?? decisionId ?? "trace";
     const resolvedTraceId = readableSpans[0]?.traceId ?? rawTraceId ?? deriveTraceId(primaryCorrelation);
-    const resolvedTraceparent = readableSpans[0]?.traceparent ?? formatTraceparent(resolvedTraceId, generateSpanId(), true);
+    const resolvedTraceparent =
+      readableSpans[0]?.traceparent ?? formatTraceparent(resolvedTraceId, generateSpanId(), true);
 
     // Aggregate separated Y.2 stage time buckets combining explicit stage timings with trace spans (without double-counting identical stage classes).
     const bucketMap = new Map<StageTimeClass, TraceStageBucket>();
@@ -646,7 +673,10 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
         : sorted.some((s) => s.status === "pending")
           ? "pending"
           : "ok";
-      const refs = await repository.listExternalReferences(context.workspace, { correlationId: first.correlationId, limit: 100 });
+      const refs = await repository.listExternalReferences(context.workspace, {
+        correlationId: first.correlationId,
+        limit: 100,
+      });
       let externalReferenceCount = 0;
       for (const r of refs) {
         if (await isExternalReferenceReadableLive(context, r, accessDeps)) externalReferenceCount += 1;
@@ -719,116 +749,188 @@ export function createTraceTimelineService(options: TraceTimelineServiceOptions)
     },
   };
 
-  const capability = <Input,>(definition: CapabilityDefinition, run: (input: Input, context: ExecutionContext) => unknown): Capability => ({
+  const capability = <Input>(
+    definition: CapabilityDefinition,
+    run: (input: Input, context: ExecutionContext) => unknown,
+  ): Capability => ({
     definition,
     run: run as Capability["run"],
   });
 
   const capabilities: Capability[] = [
-    capability<TraceTimelineInput>({
-      id: AUTOMATION_TRACE_CAPABILITIES.timeline,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.run" }],
-      description: "Builds a rights-filtered chronological distributed trace timeline across flow steps, outside HTTP/MCP/A2A/CloudEvents hops, separated Y.2 stage timings, Y.4 external record references, and Y.5 declared process drivers.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          traceId: { type: "string", pattern: "^[0-9a-f]{32}$", description: "32-hex W3C Trace Context traceId." },
-          traceparent: { type: "string", minLength: 1, maxLength: 128, description: "Full W3C traceparent header (`00-<32hex>-<16hex>-<2hex>`)." },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Workspace correlation ID stitching all hops together." },
-          flowRunId: { type: "string", minLength: 1, maxLength: 200, description: "Flow run ID whose trace timeline to open." },
-          decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Decision ID whose correlated cross-system trace timeline to open." },
-          incidentId: { type: "string", minLength: 1, maxLength: 200, description: "AIOps incident ID (operations administrators only)." },
-          limit: { type: "integer", minimum: 1, maximum: 2000, description: "Maximum spans to return in the timeline (default 500)." },
+    capability<TraceTimelineInput>(
+      {
+        id: AUTOMATION_TRACE_CAPABILITIES.timeline,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.run" }],
+        description:
+          "Builds a rights-filtered chronological distributed trace timeline across flow steps, outside HTTP/MCP/A2A/CloudEvents hops, separated Y.2 stage timings, Y.4 external record references, and Y.5 declared process drivers.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            traceId: { type: "string", pattern: "^[0-9a-f]{32}$", description: "32-hex W3C Trace Context traceId." },
+            traceparent: {
+              type: "string",
+              minLength: 1,
+              maxLength: 128,
+              description: "Full W3C traceparent header (`00-<32hex>-<16hex>-<2hex>`).",
+            },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Workspace correlation ID stitching all hops together.",
+            },
+            flowRunId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Flow run ID whose trace timeline to open.",
+            },
+            decisionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Decision ID whose correlated cross-system trace timeline to open.",
+            },
+            incidentId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "AIOps incident ID (operations administrators only).",
+            },
+            limit: {
+              type: "integer",
+              minimum: 1,
+              maximum: 2000,
+              description: "Maximum spans to return in the timeline (default 500).",
+            },
+          },
         },
-      },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["traceId", "traceparent", "correlationIds", "spans", "stages", "externalReferences", "drivers", "summary"],
-        properties: {
-          traceId: nonempty,
-          traceparent: nonempty,
-          correlationIds: { type: "array", items: nonempty },
-          spans: { type: "array", items: crossSystemTraceSpanSchema },
-          stages: { type: "array", items: processStageTimingSchema },
-          externalReferences: { type: "array", items: timelineExternalRefSchema },
-          drivers: { type: "array", items: declaredProcessDriverSchema },
-          summary: {
-            type: "object",
-            additionalProperties: false,
-            required: ["totalSpans", "totalDurationMs", "redactedSpanCount", "byStageTimeClass", "byChannel", "hasErrors"],
-            properties: {
-              totalSpans: nonNegInt,
-              totalDurationMs: nonNegInt,
-              redactedSpanCount: nonNegInt,
-              byStageTimeClass: {
-                type: "array",
-                items: {
-                  type: "object",
-                  additionalProperties: false,
-                  required: ["stageTimeClass", "count", "totalDurationMs"],
-                  properties: {
-                    stageTimeClass: { type: "string", enum: [...STAGE_TIME_CLASSES] },
-                    count: nonNegInt,
-                    totalDurationMs: nonNegInt,
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: [
+            "traceId",
+            "traceparent",
+            "correlationIds",
+            "spans",
+            "stages",
+            "externalReferences",
+            "drivers",
+            "summary",
+          ],
+          properties: {
+            traceId: nonempty,
+            traceparent: nonempty,
+            correlationIds: { type: "array", items: nonempty },
+            spans: { type: "array", items: crossSystemTraceSpanSchema },
+            stages: { type: "array", items: processStageTimingSchema },
+            externalReferences: { type: "array", items: timelineExternalRefSchema },
+            drivers: { type: "array", items: declaredProcessDriverSchema },
+            summary: {
+              type: "object",
+              additionalProperties: false,
+              required: [
+                "totalSpans",
+                "totalDurationMs",
+                "redactedSpanCount",
+                "byStageTimeClass",
+                "byChannel",
+                "hasErrors",
+              ],
+              properties: {
+                totalSpans: nonNegInt,
+                totalDurationMs: nonNegInt,
+                redactedSpanCount: nonNegInt,
+                byStageTimeClass: {
+                  type: "array",
+                  items: {
+                    type: "object",
+                    additionalProperties: false,
+                    required: ["stageTimeClass", "count", "totalDurationMs"],
+                    properties: {
+                      stageTimeClass: { type: "string", enum: [...STAGE_TIME_CLASSES] },
+                      count: nonNegInt,
+                      totalDurationMs: nonNegInt,
+                    },
                   },
                 },
+                byChannel: { type: "object", additionalProperties: { type: "integer", minimum: 0 } },
+                hasErrors: { type: "boolean" },
               },
-              byChannel: { type: "object", additionalProperties: { type: "integer", minimum: 0 } },
-              hasErrors: { type: "boolean" },
             },
           },
         },
       },
-    }, (input, context) => timeline(context, input)),
+      (input, context) => timeline(context, input),
+    ),
 
-    capability<TraceListInput>({
-      id: AUTOMATION_TRACE_CAPABILITIES.list,
-      version: 1,
-      module: "automation",
-      kind: "query",
-      effect: "none",
-      idempotent: true,
-      openWorld: false,
-      channels: [...allChannels],
-      execution: "inline",
-      requires: { scopes: ["read"] },
-      acts: [{ act: "read", resource: "automation.run" }],
-      description: "Lists recent cross-system distributed traces grouped by W3C traceId, strictly filtered to traces where the caller holds live read access on linked flows, decisions, or connections.",
-      input: {
-        type: "object",
-        additionalProperties: false,
-        properties: {
-          decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by linked decision ID." },
-          flowRunId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by flow run ID." },
-          connectionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by outside connection ID." },
-          correlationId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by workspace correlation ID." },
-          channel: { type: "string", enum: [...TRACE_SPAN_CHANNELS], description: "Filter by hop channel." },
-          status: { type: "string", enum: [...TRACE_SPAN_STATUSES], description: "Filter by span status." },
-          sinceMs: nonNegInt,
-          untilMs: nonNegInt,
-          limit: { type: "integer", minimum: 1, maximum: 200, description: "Maximum trace summaries to return (default 50)." },
+    capability<TraceListInput>(
+      {
+        id: AUTOMATION_TRACE_CAPABILITIES.list,
+        version: 1,
+        module: "automation",
+        kind: "query",
+        effect: "none",
+        idempotent: true,
+        openWorld: false,
+        channels: [...allChannels],
+        execution: "inline",
+        requires: { scopes: ["read"] },
+        acts: [{ act: "read", resource: "automation.run" }],
+        description:
+          "Lists recent cross-system distributed traces grouped by W3C traceId, strictly filtered to traces where the caller holds live read access on linked flows, decisions, or connections.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            decisionId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by linked decision ID." },
+            flowRunId: { type: "string", minLength: 1, maxLength: 200, description: "Filter by flow run ID." },
+            connectionId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Filter by outside connection ID.",
+            },
+            correlationId: {
+              type: "string",
+              minLength: 1,
+              maxLength: 200,
+              description: "Filter by workspace correlation ID.",
+            },
+            channel: { type: "string", enum: [...TRACE_SPAN_CHANNELS], description: "Filter by hop channel." },
+            status: { type: "string", enum: [...TRACE_SPAN_STATUSES], description: "Filter by span status." },
+            sinceMs: nonNegInt,
+            untilMs: nonNegInt,
+            limit: {
+              type: "integer",
+              minimum: 1,
+              maximum: 200,
+              description: "Maximum trace summaries to return (default 50).",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          additionalProperties: false,
+          required: ["traces"],
+          properties: {
+            traces: { type: "array", items: traceSummarySchema },
+          },
         },
       },
-      output: {
-        type: "object",
-        additionalProperties: false,
-        required: ["traces"],
-        properties: {
-          traces: { type: "array", items: traceSummarySchema },
-        },
-      },
-    }, (input, context) => list(context, input)),
+      (input, context) => list(context, input),
+    ),
   ];
 
   return {

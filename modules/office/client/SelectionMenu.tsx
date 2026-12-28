@@ -1,17 +1,33 @@
-import { useMemo, type ComponentType, type ReactNode } from "react";
-import type { MenuAction, MenuEntry } from "@open-workspace/client-core/ui/menu";
 import { can } from "@open-workspace/client-core/model";
 import { SlidersHorizontal } from "@open-workspace/client-core/ui/icons";
+import type { MenuAction, MenuEntry } from "@open-workspace/client-core/ui/menu";
+import type { SlideTableSelectionService } from "@univerjs-pro/slides-table-ui";
 import {
-  EDITOR_ACTIVATED, FOCUSING_SHAPE_TEXT_EDITOR, HorizontalAlign, IContextService, IUniverInstanceService, LocaleService,
-  UniverInstanceType, type DocumentDataModel, type IDocumentBody, type Injector, type ITextStyle,
+  EDITOR_ACTIVATED,
+  FOCUSING_SHAPE_TEXT_EDITOR,
+  HorizontalAlign,
+  IContextService,
+  IUniverInstanceService,
+  LocaleService,
+  UniverInstanceType,
 } from "@univerjs/core";
+import type { DocumentDataModel, IDocumentBody, Injector, ITextStyle } from "@univerjs/core";
 import { DocSelectionManagerService } from "@univerjs/docs";
+import { getStyleInTextRange } from "@univerjs/docs-ui";
 import { IDrawingManagerService } from "@univerjs/drawing";
 import type { ITextRangeWithStyle } from "@univerjs/engine-render";
-import { getStyleInTextRange } from "@univerjs/docs-ui";
-import type { SlideTableSelectionService } from "@univerjs-pro/slides-table-ui";
-import { ComponentManager, connectInjector, IconManager, IMenuManagerService, IRibbonService, useObservable, useToolbarItemStatus, type IMenuItem, type IMenuSchema, type IValueOption } from "@univerjs/ui";
+import {
+  ComponentManager,
+  connectInjector,
+  IconManager,
+  IMenuManagerService,
+  IRibbonService,
+  useObservable,
+  useToolbarItemStatus,
+} from "@univerjs/ui";
+import type { IMenuItem, IMenuSchema, IValueOption } from "@univerjs/ui";
+import { useMemo } from "react";
+import type { ComponentType, ReactNode } from "react";
 import type { Observable } from "rxjs";
 import { PickerPanel } from "./NativeMenu";
 import type { EditorContext, EditorSession, SelectionFormat } from "./session";
@@ -74,48 +90,71 @@ export function paragraphAlignment(value?: HorizontalAlign): SelectionFormat["al
 export function inlineTextFormat(injector: Injector) {
   const context = injector.get(IContextService);
   if (!context.getContextValue(FOCUSING_SHAPE_TEXT_EDITOR) && !context.getContextValue(EDITOR_ACTIVATED)) return;
-  const doc = injector.get(IUniverInstanceService).getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC);
+  const doc = injector
+    .get(IUniverInstanceService)
+    .getCurrentUnitOfType<DocumentDataModel>(UniverInstanceType.UNIVER_DOC);
   const range = injector.get(DocSelectionManagerService).getActiveTextRange();
   const body = doc?.getBody();
   if (!doc || !body || !range) return;
   const text = selectionTextStyle(body, range, doc.getDocumentStyle().textStyle ?? {});
-  const paragraph = body.paragraphs?.find(p => p.startIndex >= range.startOffset);
+  const paragraph = body.paragraphs?.find((p) => p.startIndex >= range.startOffset);
   return {
     align: paragraphAlignment(paragraph?.paragraphStyle?.horizontalAlign),
-    bold: Boolean(text.bl), italic: Boolean(text.it), underline: Boolean(text.ul?.s), strikethrough: Boolean(text.st?.s),
-    font: text.ff ?? undefined, size: text.fs ?? undefined, textColor: text.cl?.rgb ?? undefined, highlightColor: text.bg?.rgb ?? undefined,
+    bold: Boolean(text.bl),
+    italic: Boolean(text.it),
+    underline: Boolean(text.ul?.s),
+    strikethrough: Boolean(text.st?.s),
+    font: text.ff ?? undefined,
+    size: text.fs ?? undefined,
+    textColor: text.cl?.rgb ?? undefined,
+    highlightColor: text.bg?.rgb ?? undefined,
   };
 }
 
 /** The ribbon stays hidden. Its service filters contextual tabs and groups as the selection changes. */
-export function selectionTools(injector: Injector, container?: HTMLElement, table?: SlideTableSelectionService): SelectionTools & Required<Pick<EditorSession, "watchSelection">> {
+export function selectionTools(
+  injector: Injector,
+  container?: HTMLElement,
+  table?: SlideTableSelectionService,
+): SelectionTools & Required<Pick<EditorSession, "watchSelection">> {
   let tabs: IMenuSchema[] = [];
   return {
-    selectionTab: key => tabs.find(tab => tab.key === key),
+    selectionTab: (key) => tabs.find((tab) => tab.key === key),
     watchSelection(listener) {
       if (!injector.has(IRibbonService)) return () => {};
       const controls = container && selectionControls(container, table);
       let inline = false;
-      const sync = () => controls?.(inline || Boolean(table?.getSelection()) || tabs.some(tab => tab.key === "slides-table-ui.ribbon.tableDesign"));
-      const subscription = injector.get(IRibbonService).ribbon$.subscribe(current => {
-        tabs = current.filter(tab => tab.contextual);
+      const sync = () =>
+        controls?.(
+          inline ||
+            Boolean(table?.getSelection()) ||
+            tabs.some((tab) => tab.key === "slides-table-ui.ribbon.tableDesign"),
+        );
+      const subscription = injector.get(IRibbonService).ribbon$.subscribe((current) => {
+        tabs = current.filter((tab) => tab.contextual);
         sync();
         listener();
       });
       if (container) {
-        if (table) subscription.add(table.selection$.subscribe(() => {
-          sync();
-          listener();
-        }));
+        if (table)
+          subscription.add(
+            table.selection$.subscribe(() => {
+              sync();
+              listener();
+            }),
+          );
         // Images and charts can take focus without contributing a contextual tab.
-        if (injector.has(IDrawingManagerService)) subscription.add(injector.get(IDrawingManagerService).focus$.subscribe(listener));
+        if (injector.has(IDrawingManagerService))
+          subscription.add(injector.get(IDrawingManagerService).focus$.subscribe(listener));
         const context = injector.get(IContextService);
         // Entering the inline editor can leave the same shape tab open.
-        subscription.add(context.subscribeContextValue$(FOCUSING_SHAPE_TEXT_EDITOR).subscribe(active => {
-          inline = Boolean(active);
-          sync();
-          listener();
-        }));
+        subscription.add(
+          context.subscribeContextValue$(FOCUSING_SHAPE_TEXT_EDITOR).subscribe((active) => {
+            inline = Boolean(active);
+            sync();
+            listener();
+          }),
+        );
         subscription.add(() => controls?.(false));
       }
       return () => subscription.unsubscribe();
@@ -129,7 +168,11 @@ type Render<S extends Session> = (entries: MenuEntry<EditorContext<S>>[]) => Rea
 // The shell asks for a synchronous snapshot on menu open. Univer's selection streams replay their current value.
 function current<T>(source?: Observable<T>) {
   let value: T | undefined;
-  source?.subscribe(next => { value = next; }).unsubscribe();
+  source
+    ?.subscribe((next) => {
+      value = next;
+    })
+    .unsubscribe();
   return value;
 }
 
@@ -140,15 +183,19 @@ function choicesFor<S extends Session>(session: S, item: IMenuItem, options: IVa
     const target = choice.commandId ?? choice.id ?? command;
     const text = typeof choice.label === "string" ? choice.label : choice.value?.toString();
     if (!text || !session.commands.has(target)) return [];
-    return [{
-      id: item.id + "." + index, label: locale.t(text), literal: true,
-      checked: item.value$ ? () => choice.value !== undefined && choice.value === selected() : undefined,
-      blocked: () => choice.disabled && "selection",
-      run: () => {
-        const params = typeof choice.params === "function" ? choice.params(choice.value) : choice.params;
-        return session.commands.execute(target, params ?? { value: choice.value });
+    return [
+      {
+        id: item.id + "." + index,
+        label: locale.t(text),
+        literal: true,
+        checked: item.value$ ? () => choice.value !== undefined && choice.value === selected() : undefined,
+        blocked: () => choice.disabled && "selection",
+        run: () => {
+          const params = typeof choice.params === "function" ? choice.params(choice.value) : choice.params;
+          return session.commands.execute(target, params ?? { value: choice.value });
+        },
       },
-    }];
+    ];
   });
 }
 
@@ -172,27 +219,36 @@ export function ribbonActions<S extends Session>(session: S) {
     if (!caption) return [];
     const command = item.commandId ?? item.id;
     const entry: MenuAction<EditorContext<S>> = {
-      id, label: label ?? locale.t(caption), literal: !label,
+      id,
+      label: label ?? locale.t(caption),
+      literal: !label,
       blocked: ({ file }) => {
         if (file && !can(file, "canEdit")) return "access";
         return (current(item.hidden$) || current(item.disabled$)) && "selection";
       },
     };
     if (row.children?.length) {
-      entry.children = row.children.flatMap(child => action(child.key, child.key));
+      entry.children = row.children.flatMap((child) => action(child.key, child.key));
     } else if ("selections" in item && item.selections) {
-      const options = Array.isArray(item.selections) ? item.selections : current(item.selections) ?? [];
+      const options = Array.isArray(item.selections) ? item.selections : (current(item.selections) ?? []);
       const { embedded } = rowControl(item, options);
       if (embedded) {
         const target = item.selectionsCommandId ?? command;
         const control: ComponentType<PanelProps> | undefined = injector.get(ComponentManager).get(embedded.name);
         if (!control || !commands.has(target)) return [];
         const Panel = connectInjector(control, injector);
-        entry.panel = (_, close) => <PickerPanel padded><Panel {...embedded.props} ariaLabel={entry.label}
-          onChange={value => {
-            close();
-            void commands.execute(target, { value });
-          }}/></PickerPanel>;
+        entry.panel = (_, close) => (
+          <PickerPanel padded>
+            <Panel
+              {...embedded.props}
+              ariaLabel={entry.label}
+              onChange={(value) => {
+                close();
+                void commands.execute(target, { value });
+              }}
+            />
+          </PickerPanel>
+        );
       } else {
         entry.children = choicesFor(session, item, options, () => current(item.value$));
       }
@@ -205,42 +261,77 @@ export function ribbonActions<S extends Session>(session: S) {
 }
 
 export function selectionMenu<S extends Session>(
-  id: string, label: string, tabKey: string, omit: string[] = [], unsupported: string[] = [],
+  id: string,
+  label: string,
+  tabKey: string,
+  omit: string[] = [],
+  unsupported: string[] = [],
 ): MenuAction<EditorContext<S>> {
   return {
-    id, label,
+    id,
+    label,
     blocked: ({ session, file }) => {
       if (file && !can(file, "canEdit")) return "access";
       if (id === "format.shape" && session.selectionTab("docs-shape-ui.ribbon.smart-art")) return "selection";
       return !session.selectionTab(tabKey) && "selection";
     },
-    panelItems: context => {
+    panelItems: (context) => {
       const { session } = context;
       const locale = session.injector.get(LocaleService);
       const groups = session.selectionTab(tabKey)?.children ?? [];
-      return groups.flatMap(group => (group.children ?? []).flatMap(({ item, children }) => {
-        if (!item || omit.includes(item.id) || unsupported.includes(item.id) || current(item.hidden$) || current(item.disabled$)) return [];
-        const choices = "selections" in item ? item.selections : undefined;
-        const options = Array.isArray(choices) ? choices : current(choices) ?? [];
-        const { embedded, control } = rowControl(item, options);
-        if (options.length && !embedded && !children?.length) {
-          const actions = choicesFor(session, item, options, () => current(item.value$));
-          if (!actions.some(action => !action.blocked?.(context))) return [];
-        } else if (!children?.length && !session.commands.has(item.commandId ?? item.id)
-          && !(control && session.injector.get(ComponentManager).get(control.name))) return [];
-        const caption = itemCaption(item) ?? (control && panelLabels[control.name]);
-        return caption ? [{ id: item.id, label: locale.t(caption), literal: true }] : [];
-      }));
+      return groups.flatMap((group) =>
+        (group.children ?? []).flatMap(({ item, children }) => {
+          if (
+            !item ||
+            omit.includes(item.id) ||
+            unsupported.includes(item.id) ||
+            current(item.hidden$) ||
+            current(item.disabled$)
+          )
+            return [];
+          const choices = "selections" in item ? item.selections : undefined;
+          const options = Array.isArray(choices) ? choices : (current(choices) ?? []);
+          const { embedded, control } = rowControl(item, options);
+          if (options.length && !embedded && !children?.length) {
+            const actions = choicesFor(session, item, options, () => current(item.value$));
+            if (!actions.some((action) => !action.blocked?.(context))) return [];
+          } else if (
+            !children?.length &&
+            !session.commands.has(item.commandId ?? item.id) &&
+            !(control && session.injector.get(ComponentManager).get(control.name))
+          )
+            return [];
+          const caption = itemCaption(item) ?? (control && panelLabels[control.name]);
+          return caption ? [{ id: item.id, label: locale.t(caption), literal: true }] : [];
+        }),
+      );
     },
     panel: ({ session }, close, render) => {
       const groups = session.selectionTab(tabKey)?.children ?? [];
-      return <div className="office-selection-actions">
-        {groups.map(group => <div key={group.key} className="office-selection-group">
-          {group.children?.map(row => row.item && !omit.includes(row.item.id) &&
-            <SelectionRow key={row.key} item={row.item} row={row} group={group} session={session} render={render} close={close}
-              unsupported={unsupported.includes(row.item.id)}/>)}
-        </div>)}
-      </div>;
+      return (
+        <div className="office-selection-actions">
+          {groups.map((group) => (
+            <div key={group.key} className="office-selection-group">
+              {group.children?.map(
+                (row) =>
+                  row.item &&
+                  !omit.includes(row.item.id) && (
+                    <SelectionRow
+                      key={row.key}
+                      item={row.item}
+                      row={row}
+                      group={group}
+                      session={session}
+                      render={render}
+                      close={close}
+                      unsupported={unsupported.includes(row.item.id)}
+                    />
+                  ),
+              )}
+            </div>
+          ))}
+        </div>
+      );
     },
   };
 }
@@ -267,7 +358,12 @@ const panelLabels: Record<string, string> = {
 };
 
 function itemCaption(item: IMenuItem) {
-  return item.title ?? item.tooltip ?? panelLabels[item.id] ?? (typeof item.label === "object" ? panelLabels[item.label.name] : undefined);
+  return (
+    item.title ??
+    item.tooltip ??
+    panelLabels[item.id] ??
+    (typeof item.label === "object" ? panelLabels[item.label.name] : undefined)
+  );
 }
 
 function rowControl(item: IMenuItem, options: IValueOption[]) {
@@ -279,7 +375,12 @@ function rowControl(item: IMenuItem, options: IValueOption[]) {
 
 type PanelProps = { value?: unknown; onChange?: (value: unknown) => void; ariaLabel: string };
 type RowProps<S extends Session> = {
-  session: S; item: IMenuItem; row: IMenuSchema; group: IMenuSchema; render: Render<S>; close: () => void;
+  session: S;
+  item: IMenuItem;
+  row: IMenuSchema;
+  group: IMenuSchema;
+  render: Render<S>;
+  close: () => void;
   unsupported?: boolean;
 };
 
@@ -292,7 +393,7 @@ function SelectionRow<S extends Session>({ session, item, row, group, render, cl
   const selectionCommand = ("selectionsCommandId" in item && item.selectionsCommandId) || command;
   const choices = "selections" in item ? item.selections : undefined;
   const liveChoices = useObservable(Array.isArray(choices) ? null : choices);
-  const options: IValueOption[] = Array.isArray(choices) ? choices : liveChoices ?? [];
+  const options: IValueOption[] = Array.isArray(choices) ? choices : (liveChoices ?? []);
   const { option, embedded, control } = rowControl(item, options);
   const components = injector.get(ComponentManager);
   const Panel = useMemo(() => {
@@ -306,23 +407,53 @@ function SelectionRow<S extends Session>({ session, item, row, group, render, cl
   const icons = injector.get(IconManager);
   const Icon = typeof item.icon === "string" && icons.has(item.icon) ? icons.get(item.icon) : undefined;
   const entry: MenuAction<EditorContext<S>> = {
-    id: item.id, label, literal: true, icon: Icon ? ({ size }: { size?: number }) => <Icon style={{ width: size, height: size }}/> : SlidersHorizontal,
+    id: item.id,
+    label,
+    literal: true,
+    icon: Icon ? ({ size }: { size?: number }) => <Icon style={{ width: size, height: size }} /> : SlidersHorizontal,
     blocked: () => status.disabled && "selection",
   };
   if (unsupported) return render([{ ...entry, reason: "unsupported" }]);
-  const nested = (renderChildren: Render<S>) => row.children?.map(child => child.item &&
-    <SelectionRow key={child.key} session={session} item={child.item} row={child} group={group} render={renderChildren} close={close}/>);
+  const nested = (renderChildren: Render<S>) =>
+    row.children?.map(
+      (child) =>
+        child.item && (
+          <SelectionRow
+            key={child.key}
+            session={session}
+            item={child.item}
+            row={child}
+            group={group}
+            render={renderChildren}
+            close={close}
+          />
+        ),
+    );
   if (row.children?.length && !embedded) {
     entry.panel = (_, __, renderChildren) => <div className="office-selection-actions">{nested(renderChildren)}</div>;
   } else if (options.length && !embedded) {
     entry.children = choicesFor(session, item, options, () => status.value);
   } else if (Panel) {
-    entry.panel = (_, __, renderChildren) => <PickerPanel padded><Panel {...control?.props} value={status.value} ariaLabel={label}
-      onChange={embedded && commands.has(selectionCommand) ? value => {
-        close();
-        const params = typeof option?.params === "function" ? option.params(value as string | number) : option?.params;
-        return commands.execute(selectionCommand, params ?? { value });
-      } : undefined}/>{nested(renderChildren)}</PickerPanel>;
+    entry.panel = (_, __, renderChildren) => (
+      <PickerPanel padded>
+        <Panel
+          {...control?.props}
+          value={status.value}
+          ariaLabel={label}
+          onChange={
+            embedded && commands.has(selectionCommand)
+              ? (value) => {
+                  close();
+                  const params =
+                    typeof option?.params === "function" ? option.params(value as string | number) : option?.params;
+                  return commands.execute(selectionCommand, params ?? { value });
+                }
+              : undefined
+          }
+        />
+        {nested(renderChildren)}
+      </PickerPanel>
+    );
   } else if (commands.has(command)) {
     if (item.activated$) entry.checked = () => status.activated;
     entry.run = () => {

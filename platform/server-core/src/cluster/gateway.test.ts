@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
-import { createServer, request, type Server } from "node:http";
+import { createServer, request } from "node:http";
+import type { Server } from "node:http";
 import { connect } from "node:net";
 import { Duplex } from "node:stream";
-import { test, type TestContext } from "node:test";
+import { test } from "node:test";
+import type { TestContext } from "node:test";
 import { balancerConfig, haproxyConfig, nginxConfig } from "./balancers.ts";
 import { gatewayAdmission } from "./gateway-admission.ts";
+import { collaborationOf, hashRing, startGateway, stickyKey } from "./gateway.ts";
+import type { GatewayAnswer } from "./gateway.ts";
 import { liveEgress } from "./live-egress.ts";
-import { collaborationOf, hashRing, startGateway, stickyKey, type GatewayAnswer } from "./gateway.ts";
 import type { Endpoint, Routes } from "./service.ts";
 
 /*
@@ -26,7 +29,14 @@ async function backend(t: TestContext, name: string, window?: number) {
     if (window) response.setHeader("x-workspace-window", String(window));
     const chunks: Buffer[] = [];
     for await (const chunk of incoming) chunks.push(chunk as Buffer);
-    response.writeHead(200, { "content-type": "application/json", "x-backend": name }).end(JSON.stringify({ name, url: incoming.url, body: Buffer.concat(chunks).toString(), forwarded: incoming.headers["x-forwarded-for"] }));
+    response.writeHead(200, { "content-type": "application/json", "x-backend": name }).end(
+      JSON.stringify({
+        name,
+        url: incoming.url,
+        body: Buffer.concat(chunks).toString(),
+        forwarded: incoming.headers["x-forwarded-for"],
+      }),
+    );
   });
   server.on("upgrade", (incoming, socket) => {
     seen.push(`upgrade ${incoming.url}`);
@@ -34,35 +44,71 @@ async function backend(t: TestContext, name: string, window?: number) {
     socket.write(`${name}:`);
     socket.pipe(socket);
   });
-  const port = await new Promise<number>((resolve) => server.listen(0, "127.0.0.1", () => resolve((server.address() as { port: number }).port)));
+  const port = await new Promise<number>((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve((server.address() as { port: number }).port)),
+  );
   let open = true;
-  const stop = () => new Promise<void>((resolve) => { if (!open) return resolve(); open = false; server.closeAllConnections(); server.close(() => resolve()); });
+  const stop = () =>
+    new Promise<void>((resolve) => {
+      if (!open) return resolve();
+      open = false;
+      server.closeAllConnections();
+      server.close(() => resolve());
+    });
   t.after(stop);
-  return { name, seen, connections, endpoint: { node: name, name, address: `127.0.0.1:${port}` } satisfies Endpoint, stop };
+  return {
+    name,
+    seen,
+    connections,
+    endpoint: { node: name, name, address: `127.0.0.1:${port}` } satisfies Endpoint,
+    stop,
+  };
 }
 
 function call(port: number, path: string, options: { method?: string; body?: string } = {}) {
   return new Promise<{ status: number; body: any; headers: Record<string, unknown> }>((resolve, reject) => {
-    const sent = request({ host: "127.0.0.1", port, path, method: options.method ?? "GET", headers: options.body ? { "content-type": "text/plain", "content-length": Buffer.byteLength(options.body) } : {} }, (answer) => {
-      const chunks: Buffer[] = [];
-      answer.on("data", (chunk: Buffer) => chunks.push(chunk)).on("end", () => {
-        const text = Buffer.concat(chunks).toString();
-        resolve({ status: answer.statusCode ?? 0, headers: answer.headers, body: text.startsWith("{") ? JSON.parse(text) : text });
-      });
-    });
+    const sent = request(
+      {
+        host: "127.0.0.1",
+        port,
+        path,
+        method: options.method ?? "GET",
+        headers: options.body
+          ? { "content-type": "text/plain", "content-length": Buffer.byteLength(options.body) }
+          : {},
+      },
+      (answer) => {
+        const chunks: Buffer[] = [];
+        answer
+          .on("data", (chunk: Buffer) => chunks.push(chunk))
+          .on("end", () => {
+            const text = Buffer.concat(chunks).toString();
+            resolve({
+              status: answer.statusCode ?? 0,
+              headers: answer.headers,
+              body: text.startsWith("{") ? JSON.parse(text) : text,
+            });
+          });
+      },
+    );
     sent.on("error", reject);
     sent.end(options.body);
   });
 }
 
 async function gatewayFor(t: TestContext, routes: () => Routes | Promise<Routes>, liveDedicated = false) {
-  const gateway = await startGateway({ liveDedicated, routes: async () => routes(), reloadMs: 60_000, passOverMs: 60_000 });
+  const gateway = await startGateway({
+    liveDedicated,
+    routes: async () => routes(),
+    reloadMs: 60_000,
+    passOverMs: 60_000,
+  });
   const port = await gateway.listen(0);
   t.after(() => gateway.close(1000));
   return { gateway, port };
 }
 
-test("RT1: gateway credit follows the roster, shares waiting space and frees an aborted request", async t => {
+test("RT1: gateway credit follows the roster, shares waiting space and frees an aborted request", async (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   const gate = gatewayAdmission();
   const socket = createServer();
@@ -118,10 +164,12 @@ test("RT1: gateway credit follows the roster, shares waiting space and frees an 
   first();
 });
 
-test("RT1: a queued write keeps its original body and cannot block a read", async t => {
+test("RT1: a queued write keeps its original body and cannot block a read", async (t) => {
   const seen: string[] = [];
   let resume!: () => void;
-  const hold = new Promise<void>(resolve => { resume = resolve; });
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
   const server = createServer(async (incoming, response) => {
     let body = "";
     for await (const chunk of incoming) body += chunk;
@@ -129,8 +177,14 @@ test("RT1: a queued write keeps its original body and cannot block a read", asyn
     if (body === "first") await hold;
     response.writeHead(200, { "x-workspace-window": "1" }).end(body);
   });
-  const port = await new Promise<number>(resolve => server.listen(0, "127.0.0.1", () => resolve((server.address() as { port: number }).port)));
-  t.after(() => { resume(); server.closeAllConnections(); server.close(); });
+  const port = await new Promise<number>((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve((server.address() as { port: number }).port)),
+  );
+  t.after(() => {
+    resume();
+    server.closeAllConnections();
+    server.close();
+  });
   const api = [{ node: "api", name: "api", address: "127.0.0.1:" + port }];
   const { gateway, port: entry } = await gatewayFor(t, () => ({ api, collab: [] }));
   const post = (op: string, body: string) => call(entry, "/workspace-api/capabilities/" + op, { method: "POST", body });
@@ -147,23 +201,35 @@ test("RT1: a queued write keeps its original body and cannot block a read", asyn
   assert.deepEqual(seen, ["probe", "first", "lookup", "second"]);
 });
 
-test("RT1: an unpinned read can use an idle peer without changing a write owner", async t => {
+test("RT1: an unpinned read can use an idle peer without changing a write owner", async (t) => {
   let resume!: () => void;
-  const hold = new Promise<void>(resolve => { resume = resolve; });
+  const hold = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
   let started = false;
   const first = createServer(async (incoming, response) => {
     incoming.resume();
-    if (incoming.url?.endsWith("/write")) { started = true; await hold; }
+    if (incoming.url?.endsWith("/write")) {
+      started = true;
+      await hold;
+    }
     response.writeHead(200, { "x-workspace-window": "1" }).end("primary");
   });
-  const port = await new Promise<number>(resolve => first.listen(0, "127.0.0.1", () => resolve((first.address() as { port: number }).port)));
-  t.after(() => { resume(); first.closeAllConnections(); first.close(); });
+  const port = await new Promise<number>((resolve) =>
+    first.listen(0, "127.0.0.1", () => resolve((first.address() as { port: number }).port)),
+  );
+  t.after(() => {
+    resume();
+    first.closeAllConnections();
+    first.close();
+  });
   const peer = await backend(t, "other", 1);
   const primary = { node: "primary", name: "api", address: "127.0.0.1:" + port };
   const gateway = await startGateway({
     routes: async () => ({ api: [primary, peer.endpoint], collab: [] }),
-    apiAffinity: request => request.url?.endsWith("/read") ? undefined : "room",
-    affinityNode: primary.node, affinityLimit: 1,
+    apiAffinity: (request) => (request.url?.endsWith("/read") ? undefined : "room"),
+    affinityNode: primary.node,
+    affinityLimit: 1,
   });
   t.after(() => gateway.close(1000));
   const entry = await gateway.listen(0);
@@ -179,21 +245,29 @@ test("RT1: an unpinned read can use an idle peer without changing a write owner"
   assert.equal((await write).body, "primary");
 });
 
-test("RT1: one refused capability does not send another write or displace its owner", async t => {
+test("RT1: one refused capability does not send another write or displace its owner", async (t) => {
   let refused = true;
   const server = createServer((incoming, response) => {
     incoming.resume();
     response.setHeader("x-workspace-window", "1");
-    if (refused) response.writeHead(503, { "x-workspace-admission": "refused", "retry-after": "1" }).end('{"admitted":false}');
+    if (refused)
+      response.writeHead(503, { "x-workspace-admission": "refused", "retry-after": "1" }).end('{"admitted":false}');
     else response.end('{"admitted":true}');
   });
-  const port = await new Promise<number>(resolve => server.listen(0, "127.0.0.1", () => resolve((server.address() as { port: number }).port)));
-  t.after(() => { server.closeAllConnections(); server.close(); });
+  const port = await new Promise<number>((resolve) =>
+    server.listen(0, "127.0.0.1", () => resolve((server.address() as { port: number }).port)),
+  );
+  t.after(() => {
+    server.closeAllConnections();
+    server.close();
+  });
   const other = await backend(t, "backup");
   const preferred = { node: "api", name: "api", address: "127.0.0.1:" + port };
   const gateway = await startGateway({
     routes: async () => ({ api: [preferred, other.endpoint], collab: [] }),
-    apiAffinity: () => "room", affinityNode: preferred.node, affinityLimit: 1,
+    apiAffinity: () => "room",
+    affinityNode: preferred.node,
+    affinityLimit: 1,
   });
   t.after(() => gateway.close(1000));
   const entry = await gateway.listen(0);
@@ -209,15 +283,19 @@ test("RT1: one refused capability does not send another write or displace its ow
   assert.deepEqual(other.seen, []);
 });
 
-test("RT1: independent gateways agree on write owners and preserve the body across failover", async t => {
-  const a = await backend(t, "a"), b = await backend(t, "b"), c = await backend(t, "c");
+test("RT1: independent gateways agree on write owners and preserve the body across failover", async (t) => {
+  const a = await backend(t, "a"),
+    b = await backend(t, "b"),
+    c = await backend(t, "c");
   const backends = [a, b, c];
   const ports: number[] = [];
   for (const order of [backends, [...backends].reverse()]) {
     const gateway = await startGateway({
-      routes: async () => ({ api: order.map(item => item.endpoint), collab: [] }),
-      apiAffinity: (request, body) => request.url === "/write" ? body.toString() : undefined,
-      affinityLimit: 2, reloadMs: 60_000, passOverMs: 60_000,
+      routes: async () => ({ api: order.map((item) => item.endpoint), collab: [] }),
+      apiAffinity: (request, body) => (request.url === "/write" ? body.toString() : undefined),
+      affinityLimit: 2,
+      reloadMs: 60_000,
+      passOverMs: 60_000,
     });
     t.after(() => gateway.close(1000));
     ports.push(await gateway.listen(0));
@@ -242,13 +320,17 @@ test("RT1: independent gateways agree on write owners and preserve the body acro
   assert.ok(!owners.has(await write(ports[0], "room-1")));
 });
 
-test("RT1: buffered writes follow the preferred node only while ready and retry on connection failure", async t => {
-  const near = await backend(t, "near"), other = await backend(t, "other");
+test("RT1: buffered writes follow the preferred node only while ready and retry on connection failure", async (t) => {
+  const near = await backend(t, "near"),
+    other = await backend(t, "other");
   let api = [other.endpoint, near.endpoint];
   const gateway = await startGateway({
     routes: async () => ({ api, collab: [] }),
-    apiAffinity: (request, body) => request.url === "/write" ? body.toString() : undefined,
-    affinityLimit: 1, affinityNode: near.endpoint.node, reloadMs: 60_000, passOverMs: 60_000,
+    apiAffinity: (request, body) => (request.url === "/write" ? body.toString() : undefined),
+    affinityLimit: 1,
+    affinityNode: near.endpoint.node,
+    reloadMs: 60_000,
+    passOverMs: 60_000,
   });
   t.after(() => gateway.close(1000));
   const port = await gateway.listen(0);
@@ -294,21 +376,40 @@ test("what names no unit is kept together by who asks: the session, else the tok
 });
 
 test("consistent hashing keeps a unit on one process, and a process that joins or leaves moves only its share", () => {
-  const endpoints = ["a", "b", "c", "d"].map((name) => ({ node: name, name, address: `10.0.0.${name.charCodeAt(0)}:3010` }));
+  const endpoints = ["a", "b", "c", "d"].map((name) => ({
+    node: name,
+    name,
+    address: `10.0.0.${name.charCodeAt(0)}:3010`,
+  }));
   const before = hashRing(endpoints);
   const units = Array.from({ length: 2000 }, (_, index) => `unit-${index}`);
   const owner = (ring: ReturnType<typeof hashRing>, unit: string) => ring.order(unit)[0].node;
-  assert.equal(owner(before, "unit-7"), owner(hashRing([...endpoints].reverse()), "unit-7"), "the order the roster lists them in does not matter");
+  assert.equal(
+    owner(before, "unit-7"),
+    owner(hashRing([...endpoints].reverse()), "unit-7"),
+    "the order the roster lists them in does not matter",
+  );
   const shares = new Map<string, number>();
   for (const unit of units) shares.set(owner(before, unit), (shares.get(owner(before, unit)) ?? 0) + 1);
-  for (const share of shares.values()) assert.ok(share > 300 && share < 700, `each holds about a quarter: ${[...shares.values()]}`);
+  for (const share of shares.values())
+    assert.ok(share > 300 && share < 700, `each holds about a quarter: ${[...shares.values()]}`);
   const grown = hashRing([...endpoints, { node: "e", name: "e", address: "10.0.0.101:3010" }]);
   const moved = units.filter((unit) => owner(before, unit) !== owner(grown, unit));
-  assert.ok(moved.every((unit) => owner(grown, unit) === "e"), "only to the new one");
+  assert.ok(
+    moved.every((unit) => owner(grown, unit) === "e"),
+    "only to the new one",
+  );
   assert.ok(moved.length > 250 && moved.length < 600, `about a fifth moves: ${moved.length}`);
   const shrunk = hashRing(endpoints.filter((endpoint) => endpoint.node !== "b"));
-  assert.ok(units.filter((unit) => owner(before, unit) !== "b").every((unit) => owner(before, unit) === owner(shrunk, unit)), "only b's units move");
-  assert.deepEqual(new Set(before.order("unit-1").map((endpoint) => endpoint.node)), new Set(["a", "b", "c", "d"]), "the others follow, each once");
+  assert.ok(
+    units.filter((unit) => owner(before, unit) !== "b").every((unit) => owner(before, unit) === owner(shrunk, unit)),
+    "only b's units move",
+  );
+  assert.deepEqual(
+    new Set(before.order("unit-1").map((endpoint) => endpoint.node)),
+    new Set(["a", "b", "c", "d"]),
+    "the others follow, each once",
+  );
 });
 
 test("the API round robin, collaboration by its unit, and the gateway's own health", async (t) => {
@@ -319,7 +420,8 @@ test("the API round robin, collaboration by its unit, and the gateway's own heal
   assert.deepEqual(new Set(names), new Set(["a", "b"]));
   assert.equal(names.filter((name) => name === "a").length, 3, "taken in turn");
   const unit = new Set<string>();
-  for (let index = 0; index < 5; index += 1) unit.add((await call(port, `/universer-api/snapshot/2/unit/sheet-42/rev/${index}`)).body.name);
+  for (let index = 0; index < 5; index += 1)
+    unit.add((await call(port, `/universer-api/snapshot/2/unit/sheet-42/rev/${index}`)).body.name);
   assert.equal(unit.size, 1, "every request of one unit reaches one process");
   assert.ok(["b", "c"].includes([...unit][0]));
   const echoed = await call(port, "/workspace-api/capabilities/x", { method: "POST", body: "hello" });
@@ -341,7 +443,11 @@ test("CL-12: a process that joins is sent requests after a reload, and one that 
   // a stops before the roster says so: its requests, with a body or without, go to the next process.
   await a.stop();
   for (let index = 0; index < 12; index += 1) {
-    const answer = await call(port, index % 2 ? "/workspace-api/session" : "/universer-api/changeset/unit/sheet-a", index % 3 ? {} : { method: "POST", body: `change ${index}` });
+    const answer = await call(
+      port,
+      index % 2 ? "/workspace-api/session" : "/universer-api/changeset/unit/sheet-a",
+      index % 3 ? {} : { method: "POST", body: `change ${index}` },
+    );
     assert.equal(answer.status, 200, JSON.stringify(answer.body));
     assert.notEqual(answer.body.name, "a");
   }
@@ -366,8 +472,15 @@ test("CL-12 with the bus: the gateway reads the roster again as soon as it is to
   let stopped = false;
   // The roster is read every minute here, so that only a change it is told of can make it read again in time.
   const gateway = await startGateway({
-    routes: async () => routes, reloadMs: 60_000, passOverMs: 60_000,
-    watch(changed) { tell = changed; return () => { stopped = true; }; },
+    routes: async () => routes,
+    reloadMs: 60_000,
+    passOverMs: 60_000,
+    watch(changed) {
+      tell = changed;
+      return () => {
+        stopped = true;
+      };
+    },
   });
   const port = await gateway.listen(0);
   t.after(() => gateway.close(1000));
@@ -379,11 +492,13 @@ test("CL-12 with the bus: the gateway reads the roster again as soon as it is to
   routes = { api: [a.endpoint, b.endpoint], collab: [a.endpoint, b.endpoint] };
   assert.deepEqual(await names(4), ["a"], "not read again yet");
   tell!();
-  for (const deadline = Date.now() + 2_000; gateway.current().api.length < 2 && Date.now() < deadline;) await new Promise((resolve) => setTimeout(resolve, 10));
+  for (const deadline = Date.now() + 2_000; gateway.current().api.length < 2 && Date.now() < deadline;)
+    await new Promise((resolve) => setTimeout(resolve, 10));
   assert.deepEqual(await names(4), ["a", "b"], "b joined and is sent requests at once");
   routes = { api: [b.endpoint], collab: [b.endpoint] };
   tell!();
-  for (const deadline = Date.now() + 2_000; gateway.current().api.length > 1 && Date.now() < deadline;) await new Promise((resolve) => setTimeout(resolve, 10));
+  for (const deadline = Date.now() + 2_000; gateway.current().api.length > 1 && Date.now() < deadline;)
+    await new Promise((resolve) => setTimeout(resolve, 10));
   const before = a.seen.length;
   assert.deepEqual(await names(4), ["b"], "a was removed and is sent nothing more");
   assert.equal(a.seen.length, before);
@@ -398,10 +513,13 @@ test("a reload requested during a roster read waits for the newly joined API", a
   const { gateway, port } = await gatewayFor(t, () => read());
 
   let release!: () => void;
-  read = () => new Promise(resolve => { release = () => resolve(empty); });
+  read = () =>
+    new Promise((resolve) => {
+      release = () => resolve(empty);
+    });
   const previous = gateway.reload();
   read = async () => {
-    await new Promise(resolve => setImmediate(resolve));
+    await new Promise((resolve) => setImmediate(resolve));
     return { api: [member.endpoint], collab: [] };
   };
   const joined = gateway.reload().then(() => gateway.current().api);
@@ -414,15 +532,23 @@ test("a reload requested during a roster read waits for the newly joined API", a
 test("a WebSocket is upgraded at the process its path routes to and joined through", async (t) => {
   const [a, b] = await Promise.all([backend(t, "a"), backend(t, "b")]);
   const { port } = await gatewayFor(t, () => ({ api: [a.endpoint], collab: [b.endpoint] }));
-  const exchange = (path: string) => new Promise<string>((resolve, reject) => {
-    const socket = connect(port, "127.0.0.1", () => socket.write(`GET ${path} HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n`));
-    let text = "";
-    socket.on("data", (chunk) => {
-      text += chunk.toString();
-      if (text.includes("\r\n\r\n") && !text.includes("ping")) socket.write("ping");
-      if (text.endsWith("ping")) { socket.destroy(); resolve(text); }
-    }).on("error", reject);
-  });
+  const exchange = (path: string) =>
+    new Promise<string>((resolve, reject) => {
+      const socket = connect(port, "127.0.0.1", () =>
+        socket.write(`GET ${path} HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n`),
+      );
+      let text = "";
+      socket
+        .on("data", (chunk) => {
+          text += chunk.toString();
+          if (text.includes("\r\n\r\n") && !text.includes("ping")) socket.write("ping");
+          if (text.endsWith("ping")) {
+            socket.destroy();
+            resolve(text);
+          }
+        })
+        .on("error", reject);
+    });
   const live = await exchange("/workspace-api/live");
   assert.match(live, /^HTTP\/1\.1 101/);
   assert.ok(live.endsWith("a:ping"), live);
@@ -432,7 +558,12 @@ test("a WebSocket is upgraded at the process its path routes to and joined throu
 test("the gateway tells how each request was answered, and what it holds when asked, for its metrics (N7)", async (t) => {
   const [a, b, c] = await Promise.all([backend(t, "a"), backend(t, "b"), backend(t, "c")]);
   const answers: GatewayAnswer[] = [];
-  const gateway = await startGateway({ routes: async () => ({ api: [a.endpoint, b.endpoint], collab: [c.endpoint] }), reloadMs: 60_000, passOverMs: 60_000, onAnswered: (answer) => answers.push(answer) });
+  const gateway = await startGateway({
+    routes: async () => ({ api: [a.endpoint, b.endpoint], collab: [c.endpoint] }),
+    reloadMs: 60_000,
+    passOverMs: 60_000,
+    onAnswered: (answer) => answers.push(answer),
+  });
   const port = await gateway.listen(0);
   t.after(() => gateway.close(1000));
   assert.ok(gateway.stats().rosterReadAt > 0, "the roster was read as it started");
@@ -441,35 +572,66 @@ test("the gateway tells how each request was answered, and what it holds when as
   for (let index = 0; index < 2; index += 1) assert.equal((await call(port, "/workspace-api/session")).status, 200);
   await call(port, "/universer-api/snapshot/2/unit/sheet-1/rev/1");
   await call(port, "/workspace-api/health/live");
-  for (let tries = 0; tries < 50 && answers.length < 4; tries += 1) await new Promise((resolve) => setTimeout(resolve, 10));
-  assert.deepEqual(answers.map(({ role, status }) => [role, status]), [["api", 200], ["api", 200], ["collab", 200], ["gateway", 200]]);
-  assert.deepEqual(answers.map((answer) => answer.attempts).slice(0, 2).sort(), [1, 2], "the one that met the stopped process was sent twice");
+  for (let tries = 0; tries < 50 && answers.length < 4; tries += 1)
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.deepEqual(
+    answers.map(({ role, status }) => [role, status]),
+    [
+      ["api", 200],
+      ["api", 200],
+      ["collab", 200],
+      ["gateway", 200],
+    ],
+  );
+  assert.deepEqual(
+    answers
+      .map((answer) => answer.attempts)
+      .slice(0, 2)
+      .sort(),
+    [1, 2],
+    "the one that met the stopped process was sent twice",
+  );
   assert.ok(answers.every((answer) => answer.seconds >= 0 && answer.seconds < 5));
-  assert.deepEqual(gateway.stats().routes, { api: { routable: 1, passedOver: 1 }, collab: { routable: 1, passedOver: 0 }, live: { routable: 0, passedOver: 0 } });
+  assert.deepEqual(gateway.stats().routes, {
+    api: { routable: 1, passedOver: 1 },
+    collab: { routable: 1, passedOver: 0 },
+    live: { routable: 0, passedOver: 0 },
+  });
   // A WebSocket joined through is counted by its role while it is open.
-  const socket = connect(port, "127.0.0.1", () => socket.write("GET /universer-api/comb/connect?unitID=sheet-1 HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n"));
+  const socket = connect(port, "127.0.0.1", () =>
+    socket.write(
+      "GET /universer-api/comb/connect?unitID=sheet-1 HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n",
+    ),
+  );
   await new Promise<void>((resolve) => socket.once("data", () => resolve()));
   assert.deepEqual(gateway.stats().sockets, { api: 0, collab: 1, live: 0 });
   socket.destroy();
-  for (let tries = 0; tries < 50 && gateway.stats().sockets.collab; tries += 1) await new Promise((resolve) => setTimeout(resolve, 10));
+  for (let tries = 0; tries < 50 && gateway.stats().sockets.collab; tries += 1)
+    await new Promise((resolve) => setTimeout(resolve, 10));
   assert.deepEqual([gateway.stats().sockets.collab, gateway.stats().inFlight, gateway.stats().closing], [0, 0, false]);
 });
 
-test("RT1: live shards balance concurrent upgrades and replace a disconnected peer after reload", async t => {
+test("RT1: live shards balance concurrent upgrades and replace a disconnected peer after reload", async (t) => {
   const sockets: ReturnType<typeof connect>[] = [];
-  t.after(() => { for (const socket of sockets) socket.destroy(); });
+  t.after(() => {
+    for (const socket of sockets) socket.destroy();
+  });
   const api = await backend(t, "api");
   const first = await backend(t, "first");
   const second = await backend(t, "second");
   const routes: Routes = { api: [api.endpoint], collab: [], live: [first.endpoint, second.endpoint] };
   const { gateway, port } = await gatewayFor(t, () => routes);
   async function open() {
-    const socket = connect(port, "127.0.0.1", () => socket.write("GET /workspace-api/live HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n"));
+    const socket = connect(port, "127.0.0.1", () =>
+      socket.write(
+        "GET /workspace-api/live HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n",
+      ),
+    );
     sockets.push(socket);
     let data = "";
     const name = await new Promise<string>((resolve, reject) => {
       socket.once("error", reject);
-      socket.on("data", chunk => {
+      socket.on("data", (chunk) => {
         data += chunk.toString();
         const match = /\r\n\r\n(\w+):/.exec(data);
         if (match) resolve(match[1]);
@@ -478,13 +640,16 @@ test("RT1: live shards balance concurrent upgrades and replace a disconnected pe
     return { socket, name };
   }
   const peers = await Promise.all(Array.from({ length: 6 }, open));
-  assert.equal(peers.filter(peer => peer.name === "first").length, 3);
-  assert.equal(peers.filter(peer => peer.name === "second").length, 3);
+  assert.equal(peers.filter((peer) => peer.name === "first").length, 3);
+  assert.equal(peers.filter((peer) => peer.name === "second").length, 3);
   for (const peer of peers) if (peer.name === "second") peer.socket.destroy();
   await t.waitFor(() => assert.equal(gateway.stats().sockets.live, 3));
   routes.live = [{ ...second.endpoint }, { ...first.endpoint }];
   await gateway.reload();
-  assert.deepEqual((await Promise.all([open(), open(), open()])).map(peer => peer.name), ["second", "second", "second"]);
+  assert.deepEqual(
+    (await Promise.all([open(), open(), open()])).map((peer) => peer.name),
+    ["second", "second", "second"],
+  );
   assert.match(nginxConfig(routes), /upstream workspace_live \{\s+least_conn;/);
   assert.match(haproxyConfig(routes), /backend workspace_live\s+balance leastconn/);
   // The same accounting applies when Live runs on the APIs themselves.
@@ -492,14 +657,17 @@ test("RT1: live shards balance concurrent upgrades and replace a disconnected pe
   routes.api = [first.endpoint, second.endpoint];
   await gateway.reload();
   const fallback = await Promise.all([open(), open(), open(), open()]);
-  assert.equal(fallback.filter(peer => peer.name === "first").length, 2);
+  assert.equal(fallback.filter((peer) => peer.name === "first").length, 2);
   for (const peer of fallback) if (peer.name === "first") peer.socket.destroy();
   await t.waitFor(() => assert.equal(gateway.stats().sockets.api, 2));
   await call(port, "/read");
-  assert.deepEqual((await Promise.all([open(), open()])).map(peer => peer.name), ["first", "first"]);
+  assert.deepEqual(
+    (await Promise.all([open(), open()])).map((peer) => peer.name),
+    ["first", "first"],
+  );
 });
 
-test("RT1: a dedicated live route never spills over to a ready API", async t => {
+test("RT1: a dedicated live route never spills over to a ready API", async (t) => {
   const api = await backend(t, "api");
   const live = await backend(t, "live");
   const routes: Routes = { api: [api.endpoint], collab: [], live: [live.endpoint] };
@@ -513,15 +681,19 @@ test("RT1: a dedicated live route never spills over to a ready API", async t => 
   assert.equal((await call(port, "/workspace-api/live/other")).body.name, "api");
 });
 
-test("RT1: only the live channel uses the dedicated pool and falls back to API after a refusal or withdrawal", async t => {
+test("RT1: only the live channel uses the dedicated pool and falls back to API after a refusal or withdrawal", async (t) => {
   const api = await backend(t, "api");
   const live = await backend(t, "live");
   const routes: Routes = { api: [api.endpoint], collab: [], live: [live.endpoint] };
   const { gateway, port } = await gatewayFor(t, () => routes);
   assert.equal((await call(port, "/workspace-api/live?resume=1")).body.name, "live");
   assert.equal((await call(port, "/workspace-api/live/other")).body.name, "api");
-  const socket = connect(port, "127.0.0.1", () => socket.write("GET /workspace-api/live HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n"));
-  await new Promise<void>(resolve => socket.once("data", () => resolve()));
+  const socket = connect(port, "127.0.0.1", () =>
+    socket.write(
+      "GET /workspace-api/live HTTP/1.1\r\nHost: work.example.com\r\nConnection: Upgrade\r\nUpgrade: echo\r\n\r\n",
+    ),
+  );
+  await new Promise<void>((resolve) => socket.once("data", () => resolve()));
   assert.equal(gateway.stats().sockets.live, 1);
   socket.destroy();
   assert.match(nginxConfig(routes), /location = \/workspace-api\/live /);
@@ -538,13 +710,25 @@ test("RT1: only the live channel uses the dedicated pool and falls back to API a
 
 test("nginx and HAProxy are given the same routes: round robin, the unit hashed consistently, the next process on failure", () => {
   const routes: Routes = {
-    api: [{ node: "n1", name: "web 1", address: "10.0.0.1:3010" }, { node: "n2", name: "web-2", address: "10.0.0.2:3010" }],
-    collab: [{ node: "n1", name: "web 1", address: "10.0.0.1:3012" }, { node: "n1", name: "web 1", address: "10.0.0.1:3013" }],
+    api: [
+      { node: "n1", name: "web 1", address: "10.0.0.1:3010" },
+      { node: "n2", name: "web-2", address: "10.0.0.2:3010" },
+    ],
+    collab: [
+      { node: "n1", name: "web 1", address: "10.0.0.1:3012" },
+      { node: "n1", name: "web 1", address: "10.0.0.1:3013" },
+    ],
   };
   const at = new Date("2026-11-25T00:00:00Z");
   const nginx = nginxConfig(routes, { at });
-  assert.match(nginx, /upstream workspace_api \{\n {4}server 10\.0\.0\.1:3010 max_fails=1 fail_timeout=5s;  # web-1\n {4}server 10\.0\.0\.2:3010/);
-  assert.match(nginx, /upstream workspace_collab \{\n {4}hash \$workspace_unit consistent;\n {4}server 10\.0\.0\.1:3012 .*# web-1-3012\n {4}server 10\.0\.0\.1:3013/);
+  assert.match(
+    nginx,
+    /upstream workspace_api \{\n {4}server 10\.0\.0\.1:3010 max_fails=1 fail_timeout=5s;  # web-1\n {4}server 10\.0\.0\.2:3010/,
+  );
+  assert.match(
+    nginx,
+    /upstream workspace_collab \{\n {4}hash \$workspace_unit consistent;\n {4}server 10\.0\.0\.1:3012 .*# web-1-3012\n {4}server 10\.0\.0\.1:3013/,
+  );
   assert.match(nginx, /location \/universer-api\/ \{\n {8}proxy_pass http:\/\/workspace_collab;/);
   assert.match(nginx, /proxy_next_upstream error timeout http_502 http_503;/);
   assert.match(nginx, /2026-11-25T00:00:00\.000Z/);
@@ -555,16 +739,21 @@ test("nginx and HAProxy are given the same routes: round robin, the unit hashed 
   assert.match(haproxy, /balance hash var\(txn\.unit\)\n {4}hash-type consistent/);
   assert.match(haproxy, /option httpchk GET \/workspace-api\/health\/ready/);
   // Where api and collab share their processes, collaboration goes to the api processes; with none, nothing is up.
-  assert.match(balancerConfig("nginx", { api: routes.api, collab: [] }, { at }), /hash \$workspace_unit consistent;\n {4}server 10\.0\.0\.1:3010/);
+  assert.match(
+    balancerConfig("nginx", { api: routes.api, collab: [] }, { at }),
+    /hash \$workspace_unit consistent;\n {4}server 10\.0\.0\.1:3010/,
+  );
   assert.match(balancerConfig("nginx", { api: [], collab: [] }, { at }), /server 127\.0\.0\.1:9 down;/);
 });
 
-test("RT1: a busy route can queue recent throughput without taking the read reserve", async t => {
+test("RT1: a busy route can queue recent throughput without taking the read reserve", async (t) => {
   let now = 0;
   const gate = gatewayAdmission(() => now);
   gate.observe("a", 2);
   const socket = createServer();
-  t.after(() => { socket.emit("close"); });
+  t.after(() => {
+    socket.emit("close");
+  });
   const acquire = () => gate.acquire("a", "send", 1, socket);
   const first = await acquire();
   assert.ok(first);
@@ -593,7 +782,8 @@ test("RT1: a busy route can queue recent throughput without taking the read rese
   assert.equal(await acquire(), false);
   oldest();
   next();
-  const third = await waiting[2], fourth = await waiting[3];
+  const third = await waiting[2],
+    fourth = await waiting[3];
   assert.ok(third && fourth);
   third();
   const replacement = await waiting[4];
@@ -602,15 +792,18 @@ test("RT1: a busy route can queue recent throughput without taking the read rese
   replacement();
 });
 
-test("RT1: a shared Live destination spreads bursts and releases control and closing streams", t => {
+test("RT1: a shared Live destination spreads bursts and releases control and closing streams", (t) => {
   t.mock.timers.enable({ apis: ["setTimeout"] });
   let now = 0;
   const attach = liveEgress(() => now);
   function stream() {
-    return Duplex.from(async function* (chunks) { yield* chunks; });
+    return Duplex.from(async function* (chunks) {
+      yield* chunks;
+    });
   }
   function link(ip: string) {
-    const upstream = stream(), socket = stream();
+    const upstream = stream(),
+      socket = stream();
     attach(ip, upstream, socket);
     return { upstream, socket };
   }
