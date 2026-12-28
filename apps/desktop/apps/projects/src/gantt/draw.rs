@@ -7,10 +7,10 @@ use gpui::{
     MouseDownEvent, PathBuilder, SharedString, Window, anchored, canvas, deferred, div, point,
     prelude::*, px, size,
 };
-use jiff::civil::Weekday;
+use jiff::civil::{Date, Weekday};
 use ows_api::projects::project_get::{Dependency, Project};
 use ows_ui::{
-    MEDIUM, Named, Paints, When, Words,
+    Language, MEDIUM, Named, Paints, When, Words,
     cut::cut,
     parts::{Pressed, column, row, symbol},
     tip::Tip,
@@ -19,8 +19,9 @@ use ows_ui::{
 use super::{Gantt, Hold, Line, ROW, head::diamond};
 use crate::{
     axis::{Axis, Part, State, Warning, aside, clashes, day_of, days_of, state, warning},
-    goal::Record,
-    sources::{EVENT, Item, Kind},
+    bits::short_day,
+    goal::{Record, zone},
+    sources::{EVENT, Item, Kind, start_of},
 };
 
 /// Where a bar is on its line, and where it is with the planned days below it.
@@ -43,12 +44,23 @@ pub(super) fn colors(how: State, cx: &App) -> (Hsla, Hsla) {
 pub fn color_of(how: State, cx: &App) -> Hsla {
     colors(how, cx).0
 }
+/// The day and the time something begins, whichever year it is in: what is near on the timeline needs none.
+pub(super) fn moment(at: i64, cx: &App) -> String {
+    let between = match cx.language() {
+        Language::English => ", ",
+        Language::Chinese => " ",
+    };
+    format!("{}{between}{}", short_day(at, cx), cx.clock().time(at))
+}
+/// The same of a day alone.
+pub(super) fn short(day: Date, cx: &App) -> String {
+    short_day(start_of(day, &zone(cx)), cx)
+}
 /// `Dec 30 – Jan 2`, or the day a task is due by, with the hours where it has some.
 fn when(item: &Item, cx: &App) -> SharedString {
-    let clock = cx.clock();
     let say = |at: i64| match item.all_day {
-        true => clock.date(at),
-        false => clock.long(at),
+        true => short_day(at, cx),
+        false => moment(at, cx),
     };
     match (item.start, item.end) {
         (None, _) => cx.text("projects.plan.unscheduled"),
@@ -262,10 +274,9 @@ impl Gantt {
         let edges = edges.into_iter().flatten().flatten().collect::<Vec<_>>();
         let bubble = held.filter(|days| *days != 0).and_then(|days| {
             let axis = self.axis.as_ref()?;
-            let clock = cx.clock();
-            let mut words = format!("{days:+} \u{b7} {}", clock.date_of(axis.at(first)));
+            let mut words = format!("{days:+} \u{b7} {}", short(axis.at(first), cx));
             if !is_point {
-                words = format!("{words} \u{2013} {}", clock.date_of(axis.at(last)));
+                words = format!("{words} \u{2013} {}", short(axis.at(last), cx));
             }
             // On the first line there is no room above.
             let top = if at == 0 {
@@ -428,7 +439,6 @@ impl Gantt {
     ) -> AnyElement {
         let paint = cx.paint();
         let item = &line.item;
-        let clock = cx.clock();
         let warned = warning(item, &self.items, links);
         let clash = matches!(warned, Some((Warning::Overlap, _)));
         let words = match (&warned, item.start, item.end) {
@@ -436,11 +446,11 @@ impl Gantt {
             (Some((Warning::Blocked, _)), ..) => cx.text("projects.plan.blocked"),
             (None, None, _) => cx.text("projects.plan.unscheduled"),
             (None, Some(start), Some(end)) => {
-                let (start, end) = (clock.date(start), clock.date(end - 1));
+                let (start, end) = (short_day(start, cx), short_day(end - 1, cx));
                 let range = [("start", start.into()), ("end", end.into())];
                 cx.text_with("projects.plan.inRange", &range)
             }
-            (None, Some(start), None) => clock.date(start).into(),
+            (None, Some(start), None) => short_day(start, cx).into(),
         };
         let how = state(item);
         let narrow = self.is_narrow();
