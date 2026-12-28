@@ -202,6 +202,11 @@ fn begins_from_an_earlier_project() {
         tour.some_day("deadline");
         press(&mut tour, "project-form", "reference-fold");
         settle(&mut tour);
+        // The latest are offered, and an older one is found by its name.
+        press(&mut tour, "project-form", "find-past");
+        tour.write("Pier opening");
+        tour.wait("learn from Pier opening");
+        settle(&mut tour);
         press(&mut tour, "project-form", "learn from Pier opening");
         settle(&mut tour);
         tour.shot("form");
