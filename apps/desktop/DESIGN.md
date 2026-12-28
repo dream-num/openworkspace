@@ -230,6 +230,7 @@ The client differs from the page in these places, and nowhere else on purpose:
 | The form of a new project asks before it throws away what was written | It holds more than a sentence, and Escape is pressed quickly |
 | A task that would wait for itself is refused in the form, not only by the server | The answer comes without a round trip |
 | The column of a task's days is 12 wider unless a view says otherwise | The letters of the system are wider, and a day with its hours has to fit |
+| What gets another form where it is narrow, as the graph that is a list below 780 and the month that counts below 660, goes by its own width. Some of it goes by the window's on the page | The columns beside it take from the window |
 | "Wide" gives a view the whole window, not the whole screen | The window can be made as large as the screen by the system |
 | Names in Chinese are sorted by their code points | The client has no collation by language yet |
 
