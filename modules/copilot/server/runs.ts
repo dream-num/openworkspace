@@ -643,7 +643,7 @@ export function waitingRequest(error: unknown): RequestRef | undefined {
 }
 
 /** What its person is asked about for a program on their computer: what it wants to do, and which one it is. */
-export interface DeviceActInput { device: string; name: string; deviceName: string; kind: DeviceActKind | typeof DEVICE_HAND; title: string; detail?: string; outside?: true }
+export interface DeviceActInput { device: string; name: string; deviceName: string; kind: DeviceActKind | typeof DEVICE_HAND; title: string; detail?: string; outside?: true; /** Their yes may hold for the conversation: `copilot.device.hold`. */ holds?: true }
 export async function askWords(context: ExecutionContext, { name, deviceName, kind, title, outside }: DeviceActInput): Promise<string> {
   return (await copilotMessages(context))(outside ? "copilot.device.ask.outside" : `copilot.device.ask.${kind}`, { name, device: deviceName, title });
 }
@@ -666,7 +666,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
   sendAdminReview(run: string, ref: string, context: ExecutionContext): Promise<{ id: string }>;
   start(input: StartRun, context: ExecutionContext, mention?: AgentRunRequest, signal?: AbortSignal, source?: SentRecording | MeetingTurn, device?: DeviceTurn): Promise<RunView & { resumeAfter?: number }>;
   /** The run a context's call belongs to, for what a program it handed work to does and asks (decision 0152). */
-  place(context: ExecutionContext): Pick<DevicePlace, "act" | "hooks"> | undefined;
+  place(context: ExecutionContext): Pick<DevicePlace, "act" | "hooks" | "session"> | undefined;
   sessions(context: ExecutionContext, limit: number): Promise<SessionSummary[]>;
   session(id: string, context: ExecutionContext, deferSourceAnswers?: boolean): Promise<SessionView>;
   removeSession(id: string, context: ExecutionContext): Promise<boolean>;
@@ -2548,7 +2548,7 @@ export function createRuns(options: RunsOptions): CopilotRuns & {
 
     place(context: ExecutionContext) {
       const live = context.correlationId?.startsWith("copilot.run:") ? lives.get(runKey(context.workspace, context.correlationId.slice("copilot.run:".length))) : undefined;
-      return live && !live.ended && !live.stopping && live.record.user === context.actor.id ? { act: actTool(live), hooks: hooks(live) } : undefined;
+      return live && !live.ended && !live.stopping && live.record.user === context.actor.id ? { act: actTool(live), hooks: hooks(live), session: live.record.session } : undefined;
     },
 
     async start(input: StartRun, context: ExecutionContext, mention?: AgentRunRequest, signal?: AbortSignal, source?: SentRecording | MeetingTurn, device?: DeviceTurn): Promise<RunView & { resumeAfter?: number }> {

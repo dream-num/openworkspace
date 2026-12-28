@@ -109,14 +109,18 @@ test("an administrator opens agents on people's computers, and may narrow who, w
   await expect(panel.getByRole("radio", { name: "Everyone" })).toBeChecked();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual(opened);
   await expect(panel.getByRole("combobox", { name: "What they get from the workspace" })).toHaveValue("read");
-  await expect(panel.getByRole("switch", { name: /^May change files/ })).not.toBeChecked();
-  // What reaches out of the sandbox is off as well, and says what that means before it is turned on.
-  const outside = panel.getByRole("switch", { name: "May run commands outside the sandbox" });
-  await expect(outside).not.toBeChecked();
-  await expect(outside).toHaveAccessibleDescription(/git push or gh issue create.*network.*sign-ins.*asked before each one/);
+  // On the computer it only reads. What reaches out of the sandbox says what that means before it is chosen.
+  await expect(panel.getByRole("radio", { name: "Only read" })).toBeChecked();
+  await expect(panel.getByRole("group", { name: "When people are asked" })).toHaveCount(0);
+  const outside = panel.getByRole("radio", { name: /^Also run commands that use the network/ });
+  await expect(outside).toHaveAccessibleDescription(/git push or gh issue create.*asked before such a command/);
   await outside.click();
-  await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "outside"]);
-  await outside.click();
+  await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "changes", "outside"]);
+  await expect(panel.getByRole("radio", { name: /^Each person chooses/ })).toBeChecked();
+  await panel.getByRole("radio", { name: "Every time, for everybody" }).click();
+  await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "changes", "outside", "always"]);
+  await panel.getByRole("radio", { name: /^Each person chooses/ }).click();
+  await panel.getByRole("radio", { name: "Only read" }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual(opened);
   await panel.getByRole("switch", { name: /^May be started from the web/ }).click();
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([...opened, "remote"]);
@@ -132,6 +136,36 @@ test("an administrator opens agents on people's computers, and may narrow who, w
   await expect.poll(async () => (await rule(request)).effective.value).toEqual([]);
 });
 
+test("a new version of a program is allowed or stopped for everybody at once, and its person reads why", async ({ page, request }) => {
+  const rights = [...opened, "changes", "outside", "remote"];
+  await setRule(request, rights);
+  const computer = await Computer.connect(request, undefined, { changes: true, outside: true, asks: "outside", untested: true });
+  await computer.allow({ remote: true });
+  await computer.seen();
+  await page.goto("/#/agent/models");
+  await expect(program(page).getByRole("note")).toHaveText("Codex 1.2.3 is new to this app. It only reads until your administrator allows this version.");
+
+  await page.goto("/#/admin/copilot");
+  const version = rulePanel(page).getByRole("group", { name: "Versions people use" }).getByRole("listitem", { name: "Codex 1.2.3" });
+  await expect(version).toContainText("New: only reads until you allow it · 1 computer");
+  await version.getByRole("button", { name: "Allow" }).click();
+  await expect(version).toContainText("Allowed · 1 computer");
+  // The whole series is allowed, so the next repair of the program is no further decision.
+  expect((await rule(request)).effective.value).toEqual([...rights, "allowed:codex:1.2"]);
+  expect(await computer.seen()).toMatchObject({ versions: [{ agent: "codex", version: "1.2", allow: true }] });
+  await version.getByRole("button", { name: "Stop" }).click();
+  await expect(version).toContainText("Stopped");
+  expect((await rule(request)).effective.value).toEqual([...rights, "allowed:codex:1.2", "stopped:codex:1.2.3"]);
+  await page.goto("/#/agent/models");
+  await expect(program(page)).toContainText("Your administrator stopped Codex 1.2.3 on Mac mini. Another version of it works.");
+  await page.goto("/#/admin/copilot");
+  await version.getByRole("button", { name: "Use again" }).click();
+  await expect(version).toContainText("Allowed");
+  await version.getByRole("button", { name: "Take back" }).click();
+  await expect(version).toContainText("New: only reads until you allow it");
+  expect((await rule(request)).effective.value).toEqual(rights);
+});
+
 test("a person makes a program their assistant, takes a permission back and removes it", async ({ page, request }) => {
   await setRule(request, [...opened, "changes", "outside", "remote"]);
   await page.goto("/#/agent/models");
@@ -139,32 +173,49 @@ test("a person makes a program their assistant, takes a permission back and remo
 
   // Connected in the desktop client, it stands here at once.
   const computer = await Computer.connect(request);
-  await expect(program(page)).toContainText("Folder: website");
+  await expect(program(page).getByText("website", { exact: true })).toBeVisible();
   await expect(program(page)).toContainText("Online");
-  const remote = program(page).getByRole("switch", { name: "Let me start it from the web and my phone" });
+  const connected = async () => (await ok(request)("copilot.device.list")).devices[0];
+  const remote = program(page).getByRole("checkbox", { name: "Me, from the web and my phone" });
   await expect(remote).toBeDisabled();
-  const outside = program(page).getByRole("switch", { name: /^May run commands that use the network and my sign-ins/ });
-  await expect(outside).toBeDisabled();
-  await expect(outside).not.toBeChecked();
-  const handover = program(page).getByRole("switch", { name: "Let my assistant hand it work" });
+  const handover = program(page).getByRole("checkbox", { name: "My assistant" });
   await expect(handover).toBeDisabled();
-  await expect(program(page)).toContainText("Can be turned on only in the desktop app on Mac mini.");
+  // More than it has is given at the computer alone. The page shows what there is and where.
+  const level = program(page).getByRole("combobox", { name: "What it may do" });
+  await expect(level).toHaveValue("read");
+  await expect(level.locator('option[value="outside"]')).toBeDisabled();
+  await expect(level).toHaveAccessibleDescription("To allow it more, open the desktop app on Mac mini.");
+  await expect(program(page).getByRole("combobox", { name: "When it asks me" })).toHaveCount(0);
   await program(page).getByRole("switch", { name: "Use as my assistant" }).click();
   await expect(program(page)).toContainText("Codex answers only on Mac mini.");
-  await expect.poll(async () => (await ok(request)("copilot.device.list")).devices[0].main).toBe(true);
+  await expect.poll(async () => (await connected()).main).toBe(true);
 
-  await computer.allow({ remote: true, changes: true, outside: true, handover: true });
+  // The model it answers with is chosen here as well. The first choice is the program's own.
+  const model = program(page).getByRole("combobox", { name: "Model" });
+  await expect(model.locator("option:checked")).toHaveText("Default (Stub Large)");
+  await program(page).getByRole("combobox", { name: "Effort" }).selectOption("High");
+  await program(page).getByRole("combobox", { name: "Speed" }).selectOption("Fast");
+  await expect.poll(async () => (await connected()).choice).toEqual({ effort: "high", speed: "fast" });
+  await model.selectOption("Stub Small");
+  await expect(program(page).getByRole("combobox", { name: "Speed" })).toHaveCount(0);
+  await expect.poll(async () => (await connected()).choice).toEqual({ model: "stub-small" });
+
+  await computer.allow({ remote: true, changes: true, outside: true, handover: true, asks: "outside" });
   await expect(remote).toBeChecked();
   await handover.click();
-  await expect.poll(async () => (await ok(request)("copilot.device.list")).devices[0].handover).toBe(false);
+  await expect.poll(async () => (await connected()).handover).toBe(false);
   await expect(handover).toBeDisabled();
   expect((await capability(request, "copilot.device.update", { id: computer.id, handover: true })).status).toBe(403);
-  await outside.click();
-  await expect.poll(async () => (await ok(request)("copilot.device.list")).devices[0].outside).toBe(false);
-  await expect(outside).toBeDisabled();
+  const asks = program(page).getByRole("combobox", { name: "When it asks me" });
+  await expect(asks).toHaveValue("outside");
+  await asks.selectOption("Every time");
+  await expect.poll(async () => (await connected()).asks).toBe("always");
+  expect((await capability(request, "copilot.device.update", { id: computer.id, asks: "outside" })).status).toBe(403);
+  await level.selectOption("Change files in its folder");
+  await expect.poll(async () => (await connected()).outside).toBe(false);
   expect((await capability(request, "copilot.device.update", { id: computer.id, outside: true })).status).toBe(403);
-  await program(page).getByRole("switch", { name: /^May change files in this folder/ }).click();
-  await expect.poll(async () => (await ok(request)("copilot.device.list")).devices[0].changes).toBe(false);
+  await level.selectOption("Only read");
+  await expect.poll(async () => (await connected()).changes).toBe(false);
   expect((await capability(request, "copilot.device.update", { id: computer.id, changes: true })).status).toBe(403);
 
   await computer.seen({ problem: "signed_out" });
@@ -259,8 +310,23 @@ test("a program on the person's computer answers with the chosen model, and asks
   await expect(ask.locator(".cp-ask-outside")).toHaveText("Runs on Mac mini with the network and your sign-ins there.");
   await expect(ask).not.toContainText("not in the workspace");
   await expectContrast(ask.locator(".cp-ask-outside"));
+  // It asks every time here, so a yes is for this once.
+  await expect(ask.getByRole("button")).toHaveText(["Don't allow", "Allow"]);
   await ask.getByRole("button", { name: "Don't allow" }).click();
   expect((await first.told("answer")).allow).toBe(false);
+
+  // Asked only where it leaves the sandbox, what stays in the folder goes on, and one yes may hold for the conversation.
+  await computer.allow({ asks: "outside" });
+  await first.say({ type: "ask", id: "again", kind: "command", title: "npm test" });
+  expect((await first.told("answer")).allow).toBe(true);
+  await expect(ask).toHaveCount(0);
+  await first.say({ type: "ask", id: "issue", kind: "command", title: "gh issue list", outside: true });
+  await expect(ask).toContainText("this same command runs again without a question, even if files it uses have changed");
+  await ask.getByRole("button", { name: "Allow in this conversation" }).click();
+  expect((await first.told("answer")).allow).toBe(true);
+  await expect(ask).toHaveCount(0);
+  await first.say({ type: "ask", id: "issues", kind: "command", title: "gh issue list", outside: true });
+  expect((await first.told("answer")).allow).toBe(true);
   await first.answer("All 12 tests pass.");
   await expect(turn).toHaveAttribute("data-state", "done");
   await expect(turn).toContainText("All 12 tests pass.");

@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{device}의 {name}은(는) 해당 컴퓨터에서 한 질문만 받습니다. 다른 곳에서 질문하려면 해당 컴퓨터의 설정에서 허용하세요.",
   "copilot.device.refused.attachments": "이 에이전트에는 파일을 전달할 수 없습니다. 조직에서는 내가 입력한 내용만 허용합니다.",
   "copilot.device.refused.handover": "내 컴퓨터에 어시스턴트의 작업을 맡을 수 있는 에이전트가 없습니다.",
+  "copilot.device.refused.hold": "이 질문에는 더 이상 대화 전체에 적용되는 답을 할 수 없습니다.",
+  "copilot.device.refused.administrator": "사용 중인 버전은 관리자만 볼 수 있습니다.",
   "copilot.device.refused.task": "이 작업은 더 이상 보관되지 않습니다.",
   "copilot.device.offline": "{device}이(가) 오프라인입니다. 해당 컴퓨터에서 Open Workspace를 연 후 다시 시도하세요.",
   "copilot.device.failed": "{device}의 {name}이(가) 작업을 완료하지 못했습니다.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{device}의 {name}이(가) 로그아웃되었습니다. 해당 컴퓨터에서 로그인하세요.",
   "copilot.device.problem.missing": "{name}이(가) 더 이상 {device}에 설치되어 있지 않습니다.",
   "copilot.device.problem.failed": "{device}의 {name}이(가) 시작되지 않습니다. 해당 컴퓨터의 설정에서 확인하세요.",
+  "copilot.device.problem.stopped": "조직에서 {name}의 이 버전을 중지했습니다. {device}에서 업데이트하세요.",
 };

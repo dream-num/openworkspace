@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   actDecisions, agentColors, agentPersonaIds, agentRuleKeys, agentShapes, appAccesses, autonomyLevels,
-  delegationRulings, deviceActs, deviceProblems, deviceReaches, failureKinds, noticeSteps, projectAlertKinds, stepOutcomes, wakeIntervalMinutes, workStates,
+  delegationRulings, deviceActs, deviceAsks, deviceProblems, deviceReaches, failureKinds, noticeSteps, projectAlertKinds, stepOutcomes, wakeIntervalMinutes, workStates,
 } from "@open-workspace/copilot-contracts";
 import { configLayers } from "@open-workspace/core/configuration";
 import { notebookNoteKinds } from "@open-workspace/core/knowledge";
@@ -12,7 +12,7 @@ import { taskStates } from "@open-workspace/core/task";
 import { interfaceLanguages } from "@open-workspace/core/localization";
 import { readSkillMarkdown, SKILL_LIMITS, skillProblem, skillTemplateCategories, type SkillProblemMessage } from "@open-workspace/core/skills";
 import { argumentsOf, compareCatalogs, formatMessage, loadMessageRuntime } from "@open-workspace/intl/messages";
-import { knownEfforts, obstacles } from "./device-choice.ts";
+import { deviceLevels, knownEfforts, obstacles } from "./device-choice.ts";
 import { reviewReason } from "./review-reasons.ts";
 import english from "./messages.ts";
 import chinese from "./messages.zh-CN.ts";
@@ -62,12 +62,16 @@ test("every language names Copilot reminders, next steps, outcomes, agent appear
 
 test("a program on a person's computer has words for every state, question and choice in both languages (GLB-021)", async () => {
   await loadMessageRuntime();
-  const values = { name: "Codex", computer: "Mac mini" };
+  const values = { name: "Codex", computer: "Mac mini", version: "0.190.2" };
   const ids = [
     ...[...obstacles, ...deviceProblems].map(why => "copilot.device.blocked." + why),
     ...deviceActs.map(kind => "copilot.device.act." + kind),
     ...deviceReaches.flatMap(reach => ["copilot.device.reach." + reach, "copilot.device.rule.reach." + reach]),
     ...knownEfforts.map(effort => "copilot.device.effort." + effort),
+    ...deviceLevels.flatMap(level => ["copilot.device.level." + level, "copilot.device.rule.level." + level]),
+    ...deviceAsks.flatMap(asks => ["copilot.device.asks." + asks, `copilot.device.asks.${asks}Hint`, "copilot.device.rule.asks." + asks]),
+    "copilot.device.handover", "copilot.device.remote",
+    ...["tested", "new", "allowed", "stopped"].map(state => "copilot.device.versions." + state),
   ];
   for (const id of ids) {
     const texts = ([["en-US", english], ["zh-CN", chinese]] as const).map(([locale, catalog]) => formatMessage(locale, catalog[id as keyof typeof catalog], values));

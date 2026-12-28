@@ -16,6 +16,9 @@ import type { TimeAsk } from "./time.ts";
  *   credential of the workspace.
  * - The assistant on the organization's model can hand a task over with `copilot.device.ask`, asked first by the
  *   person's rules.
+ * - The programs change often, and nobody waits for a new client: the models are the program's own list, which its
+ *   computer reports, and which versions may do more than read is the administrator's to change for everybody at once
+ *   (`DeviceVersionRule`).
  */
 
 /** The programs the client can talk to. */
@@ -29,6 +32,30 @@ export const DEVICE_RULE = "copilot.devices.rule";
 export const deviceReaches = ["text", "read", "full"] as const;
 export type DeviceReach = (typeof deviceReaches)[number];
 
+/**
+ * When the person is asked. `outside`: before a command that leaves the program's sandbox and before anything beyond its
+ * folder. What stays in the folder runs without a question. `always`: before each change and each command.
+ */
+export const deviceAsks = ["outside", "always"] as const;
+export type DeviceAsks = (typeof deviceAsks)[number];
+
+/**
+ * What an administrator said about versions of a program. A client knows which ones it was tested with, and holds any
+ * other to reading, or does not use it where it cannot hold it to that. `allow` lets such a version do what a tested
+ * one may, once the client's own look at it passes. Otherwise it is stopped, whether it was tested or not.
+ */
+export interface DeviceVersionRule {
+  agent: DeviceAgent;
+  /** One version, or the beginning of several: `2.2` is every 2.2.x as well. The longest that fits decides. */
+  version: string;
+  allow: boolean;
+}
+/** What was said about this version: allowed, stopped, or nothing. */
+export function ruledVersion(rules: readonly DeviceVersionRule[], agent: DeviceAgent, version: string | undefined): boolean | undefined {
+  const fits = rules.filter(rule => rule.agent === agent && version !== undefined && (version === rule.version || version.startsWith(rule.version) && /^[.+-]/.test(version.slice(rule.version.length))));
+  return fits.sort((left, right) => right.version.length - left.version.length || Number(left.allow) - Number(right.allow))[0]?.allow;
+}
+
 /** The rule as Admin draws it. The setting keeps it as one list, so that it changes at once and with one version. */
 export interface DeviceRule {
   reach: DeviceReach;
@@ -37,8 +64,12 @@ export interface DeviceRule {
   departments: string[];
   agents: DeviceAgent[];
   changes: boolean;
+  /** Includes `changes`: a program that may leave its sandbox may change files as well. */
   outside: boolean;
   remote: boolean;
+  /** `always` is for everybody. Otherwise each person chooses. */
+  asks: DeviceAsks;
+  versions: DeviceVersionRule[];
 }
 
 /** The rule in a list, or nothing when it is off or says nothing that can be followed. */
@@ -50,27 +81,42 @@ export function readDeviceRule(list: readonly string[]): DeviceRule | undefined 
   const groups = everyone ? [] : after("group:");
   const departments = everyone ? [] : after("department:");
   if (!reach || !agents.length || !everyone && !groups.length && !departments.length) return;
-  return { reach, everyone, groups, departments, agents, changes: list.includes("changes"), outside: list.includes("outside"), remote: list.includes("remote") };
+  const outside = list.includes("outside");
+  return {
+    reach, everyone, groups, departments, agents, changes: outside || list.includes("changes"), outside, remote: list.includes("remote"),
+    asks: list.includes("always") ? "always" : "outside", versions: list.flatMap(entry => readVersion(entry) ?? []),
+  };
+}
+/** `allowed:claude:2.2` or `stopped:codex:0.173.1`. */
+function readVersion(entry: string): DeviceVersionRule | undefined {
+  const [, word, agent, version] = /^(allowed|stopped):([a-z]+):(\d[\w.+-]{0,39})$/.exec(entry) ?? [];
+  const known = deviceAgents.find(id => id === agent);
+  return known && { agent: known, version, allow: word === "allowed" };
 }
 
 export const writeDeviceRule = (rule: DeviceRule): string[] => [
   rule.reach, ...(rule.everyone ? ["everyone"] : [...rule.groups.map(id => "group:" + id), ...rule.departments.map(id => "department:" + id)]),
   ...rule.agents.map(id => "agent:" + id), ...(rule.changes ? ["changes"] : []), ...(rule.outside ? ["outside"] : []), ...(rule.remote ? ["remote"] : []),
+  ...(rule.asks === "always" ? ["always"] : []), ...rule.versions.map(({ agent, version, allow }) => `${allow ? "allowed" : "stopped"}:${agent}:${version}`),
 ];
 
 /** What the administrator's rule allows this person. Absent when it is off for them. */
 export interface DeviceAllowance {
   agents: DeviceAgent[];
   reach: DeviceReach;
-  /** Whether a program may change files on the computer, each time after the person's yes. Otherwise it only reads. */
+  /** Whether a program may change files in the folder its person chose. Otherwise it only reads. */
   changes: boolean;
   /**
    * Whether a program may run a command outside its sandbox, as `git push` or `gh issue create`: with the network and
-   * what the computer is signed in to. Each one is asked for, and its question says so.
+   * what the computer is signed in to. Its person is asked, unless they allowed that very command for the conversation.
    */
   outside: boolean;
   /** Whether a person may let turns start from the web, a phone or another computer. */
   remote: boolean;
+  /** `always` holds whatever the person chose. */
+  asks: DeviceAsks;
+  /** For the client that starts the program: which versions it may use beyond the ones it was tested with, and which not at all. */
+  versions: DeviceVersionRule[];
 }
 
 /** A model as the program itself names it. */
@@ -110,6 +156,7 @@ export interface DeviceView {
   outside: boolean;
   remote: boolean;
   handover: boolean;
+  asks: DeviceAsks;
   /** The source of the person's assistant. */
   main: boolean;
   models: DeviceModel[];
@@ -118,6 +165,10 @@ export interface DeviceView {
   problem?: DeviceProblem;
   /** Refused by the administrator's rule as it is now. The connection stays, and works again when the rule allows it. */
   refused?: true;
+  /** The administrator stopped this version. It works again with another one. */
+  stopped?: true;
+  /** Its client was not tested with this version and nobody allowed it, so it only reads at the most. */
+  untested?: true;
   seenAt?: number;
   createdAt: number;
 }
@@ -136,7 +187,10 @@ export interface DeviceBind {
   outside?: boolean;
   remote?: boolean;
   handover?: boolean;
+  /** `always` when left out. */
+  asks?: DeviceAsks;
   main?: boolean;
+  untested?: true;
   models?: DeviceModel[];
   choice?: DeviceChoice;
 }
@@ -145,7 +199,7 @@ export interface DeviceBound { device: DeviceView; key: string }
 
 /**
  * `copilot.device.update`. Every client may choose, rename, make it the source and take a permission back. What allows
- * more, `changes`, `outside`, `remote` and `handover`, needs the key of that computer.
+ * more, `changes`, `outside`, `remote`, `handover` and `asks` with `outside`, needs the key of that computer.
  */
 export interface DeviceUpdate {
   id: string;
@@ -156,9 +210,26 @@ export interface DeviceUpdate {
   outside?: boolean;
   remote?: boolean;
   handover?: boolean;
+  asks?: DeviceAsks;
   main?: boolean;
   choice?: DeviceChoice;
 }
+
+/**
+ * `copilot.device.hold`: the person's yes to a command outside the sandbox that a run waits for, and to the very same
+ * command again for as long as the conversation goes on. `ask` is the question's request.
+ */
+export interface DeviceHold { run: string; ask: string }
+
+/** `copilot.device.versions`, for administrators: the versions people's computers have, without whose they are. */
+export interface DeviceVersion {
+  agent: DeviceAgent;
+  version: string;
+  computers: number;
+  /** At least one of their clients was not tested with it. */
+  untested?: true;
+}
+export interface DeviceVersions { versions: DeviceVersion[] }
 
 /** `copilot.device.start`: a turn of the person's assistant that a connected program answers. */
 export interface DeviceStart extends TimeAsk {
@@ -187,7 +258,8 @@ export interface DeviceAnswer { task: string; state: "running" | "done" | "faile
 
 /**
  * A permission a program asks for on its own computer: a command it wants to run or a file it wants to change. It is
- * asked and answered as this capability, under the person's rules, wherever its person is.
+ * asked and answered as this capability, under the person's rules, wherever its person is. The program asks for each,
+ * and the server says yes by itself to what `asks` leaves out, or what the person allowed for the conversation.
  */
 export const DEVICE_ACT = "copilot.device.act";
 export const deviceActs = ["command", "edit", "read", "fetch", "other"] as const;
@@ -219,13 +291,21 @@ export interface DeviceSeen {
   id: string;
   key: string;
   version?: string;
+  /** Said with the version. */
+  untested?: boolean;
   models?: DeviceModel[];
   /** Null clears it. */
   problem?: DeviceProblem | null;
   /** The client is closing: offline from now on. */
   leaving?: true;
 }
-export interface DeviceSeenAnswer { /** Ids of the turns that wait for it. */ tasks: string[]; refused?: true }
+export interface DeviceSeenAnswer {
+  /** Ids of the turns that wait for it. */
+  tasks: string[];
+  refused?: true;
+  /** What the administrator says about versions now. The client looks at its program again when that changed. */
+  versions?: DeviceVersionRule[];
+}
 
 /** What a program is given for one turn. Answered to the call that claims it. */
 export interface DeviceWork {
@@ -254,7 +334,7 @@ export interface DeviceWork {
   /** The workspace's tools for this turn. The client offers them to the program over MCP and sends each call as `call`. */
   tools: { name: string; description: string; input: Record<string, unknown>; readOnly: boolean }[];
   choice: DeviceChoice;
-  /** Whether it may change files at all. Each change is still asked with `ask`. */
+  /** Whether it may change files at all. Each change is still asked with `ask`: the server knows whether the person has to be. */
   changes: boolean;
   /** Whether it may ask to run a command outside its sandbox. Each is asked with `outside` in its `ask`. */
   outside: boolean;
@@ -310,4 +390,6 @@ export const DEVICE_LIMITS = {
   said: 100, delta: 16_000, text: 100_000, title: 300, detail: 4_000, prompt: 8_000,
   /** Connections of one person, and models one reports. */
   devices: 20, models: 60,
+  /** Commands of one connection that a person allowed for a conversation. The oldest goes first. */
+  held: 50,
 } as const;

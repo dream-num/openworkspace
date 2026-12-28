@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} v počítači {device} prijíma otázky iba z tohto počítača. Ak sa chcete pýtať odinakiaľ, povoľte to v jeho nastaveniach.",
   "copilot.device.refused.attachments": "Tomuto agentovi nemožno odovzdať súbory. Vaša organizácia mu povoľuje iba to, čo napíšete.",
   "copilot.device.refused.handover": "Žiadny agent vo vašich počítačoch nie je pripravený prevziať prácu od vášho asistenta.",
+  "copilot.device.refused.hold": "Na túto otázku sa už nedá odpovedať pre celú konverzáciu.",
+  "copilot.device.refused.administrator": "Používané verzie môžu vidieť iba správcovia.",
   "copilot.device.refused.task": "Táto práca sa už neuchováva.",
   "copilot.device.offline": "{device} je offline. Otvorte v ňom Open Workspace a skúste to znova.",
   "copilot.device.failed": "{name} v počítači {device} nedokázal prácu dokončiť.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{name} je v počítači {device} odhlásený. Prihláste sa v ňom.",
   "copilot.device.problem.missing": "{name} už nie je v počítači {device} nainštalovaný.",
   "copilot.device.problem.failed": "{name} sa v počítači {device} nespúšťa. Skontrolujte to tam v nastaveniach.",
+  "copilot.device.problem.stopped": "Vaša organizácia zablokovala túto verziu programu {name}. Aktualizujte ho v počítači {device}.",
 };

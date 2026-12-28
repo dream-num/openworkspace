@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "لا يقبل {name} على {device} إلا الأسئلة من ذلك الكمبيوتر. لطرح الأسئلة من مكان آخر، اسمح بذلك في الإعدادات هناك.",
   "copilot.device.refused.attachments": "لا يمكن تسليم ملفات إلى هذا الوكيل. لا تسمح له مؤسستك إلا بما تكتبه.",
   "copilot.device.refused.handover": "لا يوجد وكيل على أجهزة الكمبيوتر لديك جاهز لتولي عمل من مساعدك.",
+  "copilot.device.refused.hold": "لم يعد ممكنًا الإجابة عن هذا السؤال للمحادثة كلها.",
+  "copilot.device.refused.administrator": "يمكن للمسؤولين فقط معرفة الإصدارات المستخدمة.",
   "copilot.device.refused.task": "لم يعد هذا العمل محفوظًا.",
   "copilot.device.offline": "{device} بلا اتصال. افتح Open Workspace هناك ثم حاول مجددًا.",
   "copilot.device.failed": "تعذّر على {name} على {device} إكمال العمل.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "تم تسجيل الخروج من {name} على {device}. سجّل الدخول من هناك.",
   "copilot.device.problem.missing": "لم يعد {name} مثبتًا على {device}.",
   "copilot.device.problem.failed": "لا يبدأ {name} على {device}. تحقق منه في الإعدادات هناك.",
+  "copilot.device.problem.stopped": "أوقفت مؤسستك هذا الإصدار من {name}. حدّثه على {device}.",
 };

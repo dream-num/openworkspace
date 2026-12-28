@@ -21,6 +21,8 @@ export interface ProgramWorkAsk {
   detail?: string;
   /** The command runs outside the program's sandbox: with the network and the sign-ins of the computer. */
   outside?: true;
+  /** The person may allow this very command for the rest of the conversation: `copilot.device.hold` with the run and `id`. */
+  holds?: true;
   /**
    * What it would do in the workspace, and not on the computer: the capability, its effect, and the page of the request
    * with all it would be called with. `kind` is then `workspace`, `title` the question and `detail` what it would write.

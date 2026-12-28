@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} sur {device} n’accepte que les questions posées sur cet ordinateur. Pour l’interroger d’ailleurs, autorisez-le dans les paramètres de cet ordinateur.",
   "copilot.device.refused.attachments": "Impossible de confier des fichiers à cet agent. Votre organisation ne lui donne accès qu’à ce que vous saisissez.",
   "copilot.device.refused.handover": "Aucun agent sur vos ordinateurs n’est prêt à prendre en charge le travail de votre assistant.",
+  "copilot.device.refused.hold": "Il n’est plus possible de répondre à cette question pour toute la conversation.",
+  "copilot.device.refused.administrator": "Seuls les administrateurs peuvent voir les versions utilisées.",
   "copilot.device.refused.task": "Ce travail n’est plus conservé.",
   "copilot.device.offline": "{device} est hors connexion. Ouvrez Open Workspace sur cet ordinateur, puis réessayez.",
   "copilot.device.failed": "{name} sur {device} n’a pas pu terminer.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{name} est déconnecté sur {device}. Connectez-vous-y sur cet ordinateur.",
   "copilot.device.problem.missing": "{name} n’est plus installé sur {device}.",
   "copilot.device.problem.failed": "{name} ne démarre pas sur {device}. Vérifiez-le dans les paramètres de cet ordinateur.",
+  "copilot.device.problem.stopped": "Votre organisation a bloqué cette version de {name}. Mettez-le à jour sur {device}.",
 };

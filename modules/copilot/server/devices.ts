@@ -3,12 +3,13 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { ConfigValue } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
+import { administers } from "@open-workspace/core/organization";
 import type { EventDefinition } from "@open-workspace/core/event";
 import {
   DEVICE_ACT, DEVICE_LIMITS, DEVICE_LOST_SECONDS, DEVICE_RULE, DEVICE_WAIT_SECONDS,
-  deviceAgentNames, deviceAsked, deviceChanged, readDeviceRule, writeDeviceRule,
+  deviceAgentNames, deviceAgents, deviceAsked, deviceChanged, readDeviceRule, ruledVersion, writeDeviceRule,
   type DeviceActKind, type DeviceAllowance, type DeviceAnswer, type DeviceAsk, type DeviceBind, type DeviceBound, type DeviceChoice,
-  type DeviceList, type DeviceSaid, type DeviceSeen, type DeviceSeenAnswer, type DeviceStart, type DeviceTold, type DeviceUpdate, type DeviceView,
+  type DeviceList, type DeviceSaid, type DeviceSeen, type DeviceSeenAnswer, type DeviceStart, type DeviceTold, type DeviceUpdate, type DeviceVersion, type DeviceVersions, type DeviceView,
   type DeviceWork, type DeviceWorkAnswer, type DeviceWorkAsk,
 } from "@open-workspace/copilot-contracts";
 import { askFirst, type CapabilityRegistry } from "@open-workspace/server-core/capabilities";
@@ -46,7 +47,7 @@ export const deviceSettings: ServerConfigDefinition[] = [{
     const rule = readDeviceRule(entries);
     const written = rule && writeDeviceRule(rule);
     const sound = entries.every(entry => !/^(group|department):/.test(entry) || /^(group|department):[a-zA-Z0-9_.-]+$/.test(entry));
-    if (!written || !sound || written.length !== entries.length) throw new WorkspaceError("invalid_input", "Name what a program may be given, who may use one and which programs.");
+    if (!written || !sound || !entries.every(entry => written.includes(entry))) throw new WorkspaceError("invalid_input", "Name what a program may be given, who may use one and which programs.");
     return written;
   },
 }];
@@ -91,6 +92,8 @@ const KEEP_ENDED_MS = 7 * 24 * 60 * 60_000;
 
 /** Where a turn's tools, permissions and steps go: the run it belongs to. */
 export interface DevicePlace {
+  /** The conversation, which a yes may hold for. */
+  session?: string;
   tools: AgentTool[];
   /** The tools the program is told of at once, by name, where there are more than it should read. It finds the others. */
   first?: readonly string[];
@@ -115,7 +118,7 @@ export interface DevicesOptions {
   configuration: ConfigurationService;
   /** The person's agent, which the events about their connections are about. */
   agent(context: ExecutionContext): Promise<{ id: string }>;
-  registry: Pick<CapabilityRegistry, "execute">;
+  registry: Pick<CapabilityRegistry, "execute" | "agentDecision">;
   memberships?: Memberships;
   events?: Events;
   requests?: Pick<Requests, "standing">;
@@ -123,7 +126,7 @@ export interface DevicesOptions {
   isOn?(workspace: string): Promise<boolean>;
   stopped?(workspace: string): Promise<boolean> | undefined;
   /** The run a context's call belongs to, while it works in this process. */
-  place?(context: ExecutionContext): Pick<DevicePlace, "act" | "hooks"> | undefined;
+  place?(context: ExecutionContext): Pick<DevicePlace, "act" | "hooks" | "session"> | undefined;
   /** How long a handover waits for its answer, in milliseconds. */
   handoverWait?: number;
   now?: () => number;
@@ -133,6 +136,9 @@ export type Devices = ReturnType<typeof createDevices>;
 
 const digest = (key: string) => createHash("sha256").update(key).digest("hex");
 const holds = (device: StoredDevice, key: string) => timingSafeEqual(Buffer.from(device.key), Buffer.from(digest(key)));
+/** Whether the administrator's rule stops the version its computer has now. */
+const isStopped = (device: StoredDevice, allowed: DeviceAllowance | undefined) => ruledVersion(allowed?.versions ?? [], device.agent, device.version) === false;
+const isUsable = (device: StoredDevice, allowed: DeviceAllowance | undefined): allowed is DeviceAllowance => allowed?.agents.includes(device.agent) === true && !isStopped(device, allowed);
 const ended = (task: StoredDeviceTask) => task.state !== "waiting" && task.state !== "running";
 /** What nobody listens to: the process that served it is gone. */
 export const unserved = (task: StoredDeviceTask, now: number) => ended(task) || now - (task.servedAt ?? task.createdAt) > UNSERVED_MS;
@@ -168,7 +174,7 @@ export function createDevices(options: DevicesOptions) {
     });
   }
 
-  const refuse = async (context: ExecutionContext, code: "forbidden" | "unavailable" | "not_found" | "invalid_input", id: Parameters<Awaited<ReturnType<typeof copilotMessages>>>[0], params?: Record<string, string>) =>
+  const refuse = async (context: ExecutionContext, code: "forbidden" | "unavailable" | "not_found" | "invalid_input" | "conflict", id: Parameters<Awaited<ReturnType<typeof copilotMessages>>>[0], params?: Record<string, string>) =>
     new WorkspaceError(code, (await copilotMessages(context))(id, params));
 
   /** The person themself, at a client of their own. */
@@ -196,16 +202,18 @@ export function createDevices(options: DevicesOptions) {
     // What the organization keeps on its own servers never goes to the maker of a program.
     const kept = await configuration.value<string[]>(PRIVATE_DATA_SETTING, at) ?? [];
     if (kept.includes("typed")) return;
-    return { agents: rule.agents, reach: kept.some(kind => kind !== "recordings") ? "text" : rule.reach, changes: rule.changes, outside: rule.outside, remote: rule.remote };
+    return { agents: rule.agents, reach: kept.some(kind => kind !== "recordings") ? "text" : rule.reach, changes: rule.changes, outside: rule.outside, remote: rule.remote, asks: rule.asks, versions: rule.versions };
   }
 
   const online = (device: StoredDevice) => device.seenAt !== undefined && now() - device.seenAt < DEVICE_LOST_SECONDS * 1000;
   function view(device: StoredDevice, allowed: DeviceAllowance | undefined): DeviceView {
-    const { workspace: _workspace, person: _person, key: _key, revision: _revision, ...shown } = device;
+    const { workspace: _workspace, person: _person, key: _key, revision: _revision, held: _held, untested, ...shown } = device;
     const refused = !allowed?.agents.includes(device.agent);
+    const stopped = isStopped(device, allowed);
+    const isUntested = untested && !stopped && ruledVersion(allowed?.versions ?? [], device.agent, device.version) === undefined;
     return {
-      ...shown, changes: device.changes && allowed?.changes === true, outside: device.outside && allowed?.outside === true, remote: device.remote && allowed?.remote === true, handover: device.handover && allowed?.remote === true,
-      online: online(device), ...(refused && { refused: true as const }),
+      ...shown, asks: allowed?.asks === "always" ? "always" : device.asks ?? "always", changes: device.changes && allowed?.changes === true, outside: device.outside && allowed?.outside === true, remote: device.remote && allowed?.remote === true, handover: device.handover && allowed?.remote === true,
+      online: online(device), ...(refused && { refused: true as const }), ...(stopped && { stopped }), ...(isUntested && { untested }),
     };
   }
 
@@ -258,7 +266,7 @@ export function createDevices(options: DevicesOptions) {
         workspace: context.workspace, person: context.actor.id, id: before?.id ?? randomUUID(), device: input.device, deviceName: input.deviceName.trim(), agent: input.agent, name,
         ...(input.version && { version: input.version }), ...(input.folder && { folder: input.folder }),
         changes: input.changes === true, outside: input.outside === true, remote: input.remote === true, handover: input.handover === true, main: input.main ?? before?.main ?? false,
-        models, choice, key: digest(key), revision: (before?.revision ?? 0) + 1, createdAt: before?.createdAt ?? at, seenAt: at,
+        ...(input.asks === "outside" && { asks: input.asks }), ...(input.untested && { untested: input.untested }), models, choice, key: digest(key), revision: (before?.revision ?? 0) + 1, createdAt: before?.createdAt ?? at, seenAt: at,
       };
       if (device.main) await onlyMain(store, devices, device.id);
       if (!await store.putDevice(device, before?.revision ?? 0)) throw new WorkspaceError("conflict", "The connection changed. Try again.");
@@ -279,18 +287,20 @@ export function createDevices(options: DevicesOptions) {
     const allowed = await allowance(context.workspace, context.actor.id);
     return repository.atomically(async (store) => {
       const before = await own(context, input.id, store);
-      const { changes, outside, remote, handover, main } = input;
-      if (changes && !before.changes || outside && !before.outside || remote && !before.remote || handover && !before.handover) {
+      const { changes, outside, remote, handover, asks, main } = input;
+      if (changes && !before.changes || outside && !before.outside || remote && !before.remote || handover && !before.handover || asks === "outside" && before.asks !== asks) {
         // What lets a program do more is allowed at its own computer, where the person sees which one it is.
         if (!input.key || !holds(before, input.key)) throw await refuse(context, "forbidden", "copilot.device.refused.there");
         // Work that is handed over begins in the workspace, so it comes from elsewhere as well.
         if (changes && !allowed?.changes || outside && !allowed?.outside || (remote || handover) && !allowed?.remote) throw await refuse(context, "forbidden", "copilot.device.refused.permission");
       }
       if ((main || handover) && !allowed?.agents.includes(before.agent)) throw await refuse(context, "forbidden", "copilot.device.refused.rule");
-      const { folder: _folder, ...kept } = before;
+      const { folder: _folder, held, ...kept } = before;
       const folder = input.folder === undefined ? before.folder : input.folder ?? undefined;
+      // What was allowed for a conversation goes with what it stood on.
+      const isHeld = held && (outside ?? before.outside) && (asks ?? before.asks) === "outside" && folder === before.folder;
       const device: StoredDevice = {
-        ...kept, ...(folder && { folder }), ...(input.deviceName !== undefined && { deviceName: input.deviceName.trim() }),
+        ...kept, ...(isHeld && { held }), ...(asks !== undefined && { asks }), ...(folder && { folder }), ...(input.deviceName !== undefined && { deviceName: input.deviceName.trim() }),
         ...(changes !== undefined && { changes }), ...(outside !== undefined && { outside }), ...(remote !== undefined && { remote }), ...(handover !== undefined && { handover }), ...(main !== undefined && { main }),
         ...(input.choice && { choice: await checkChoice(context, before, input.choice) }), revision: before.revision + 1,
       };
@@ -303,6 +313,49 @@ export function createDevices(options: DevicesOptions) {
       if (input.handover === false) await stopAll(context.workspace, input.id, task => task.work?.purpose === "handover" || task.from !== undefined);
       return shown;
     });
+  }
+
+  /**
+   * The person allows a command that waits for them for the rest of the conversation. `call` is the step that asks, whose
+   * words are read again here: a client says which question it means and never what was asked.
+   */
+  async function hold({ session, call }: { session: string; call: string }, context: ExecutionContext) {
+    await requirePerson(context);
+    const allowed = await allowance(context.workspace, context.actor.id);
+    for (const { id } of await repository.devices(context.workspace, context.actor.id)) {
+      const task = (await repository.recentDeviceTasks(context.workspace, id, 100)).find(entry => !ended(entry) && call.startsWith(stepOf("act", entry.id, "")));
+      if (!task) continue;
+      const command = await askedAt(task, call.slice(stepOf("act", task.id, "").length));
+      for (let tries = 0; command && tries < 5; tries++) {
+        const device = await own(context, id);
+        if (!isUsable(device, allowed) || !device.outside || !allowed.outside || device.asks !== "outside" || allowed.asks === "always") break;
+        const held = [...(device.held ?? []).filter(entry => entry.session !== session || entry.command !== command), { session, command }].slice(-DEVICE_LIMITS.held);
+        // Its computer may have said something of the program at the same moment.
+        if (await repository.putDevice({ ...device, held, revision: device.revision + 1 }, device.revision)) return;
+      }
+    }
+    throw await refuse(context, "conflict", "copilot.device.refused.hold");
+  }
+  /** The command outside the sandbox that a turn asked for under this id. */
+  async function askedAt(task: StoredDeviceTask, id: string) {
+    for (let after = 0; ;) {
+      const page = await repository.deviceMessages(task.workspace, task.id, "said", after, DEVICE_LIMITS.said);
+      for (const { message } of page) if (message.type === "ask" && message.id === id) return message.outside && heldAs(message);
+      if (page.length < DEVICE_LIMITS.said) return;
+      after = page.at(-1)!.seq;
+    }
+  }
+
+  /** What people's computers have, for whoever decides which versions are used. Nobody is named. */
+  async function versions(context: ExecutionContext): Promise<DeviceVersions> {
+    if (context.actor.agent || !administers(context.role)) throw await refuse(context, "forbidden", "copilot.device.refused.administrator");
+    const found = new Map<string, DeviceVersion>();
+    for (const { agent, version, untested } of await repository.devices(context.workspace)) {
+      if (!version) continue;
+      const entry = found.get(`${agent} ${version}`) ?? { agent, version, computers: 0 };
+      found.set(`${agent} ${version}`, { ...entry, computers: entry.computers + 1, ...(untested && { untested }) });
+    }
+    return { versions: [...found.values()].sort((left, right) => deviceAgents.indexOf(left.agent) - deviceAgents.indexOf(right.agent) || right.version.localeCompare(left.version, "en", { numeric: true })) };
   }
 
   async function remove(id: string, context: ExecutionContext): Promise<{ id: string }> {
@@ -336,18 +389,19 @@ export function createDevices(options: DevicesOptions) {
       await changed(context, device.id);
       return { tasks: [] };
     }
-    const { problem: _before, ...rest } = device;
+    const { problem: _before, untested: _untested, ...rest } = device;
     const problem = input.problem === undefined ? device.problem : input.problem ?? undefined;
-    const reported: StoredDevice = { ...rest, ...(problem && { problem }), ...(input.version && { version: input.version }), ...(input.models && { models: input.models }) };
+    const reported: StoredDevice = { ...rest, ...(problem && { problem }), ...((input.untested ?? device.untested) && { untested: true as const }), ...(input.version && { version: input.version }), ...(input.models && { models: input.models }) };
     // A choice that the program no longer offers falls back to its own.
     reported.choice = await checkChoice(context, reported, device.choice).catch(() => ({}));
-    const said = (entry: StoredDevice) => JSON.stringify([entry.problem, entry.version, entry.models, entry.choice]);
+    const said = (entry: StoredDevice) => JSON.stringify([entry.problem, entry.version, entry.untested, entry.models, entry.choice]);
     const differs = said(reported) !== said(device);
     if (differs) await repository.putDevice({ ...reported, revision: device.revision + 1 }, device.revision);
     await repository.seeDevice(device.workspace, device.id, now());
     if (differs || !online(device)) await changed(context, device.id);
     if (!allowed?.agents.includes(device.agent)) return { tasks: [], refused: true };
-    return { tasks: (await repository.waitingDeviceTasks(device.workspace, device.id)).map(task => task.id) };
+    const tasks = isUsable(reported, allowed) ? await repository.waitingDeviceTasks(device.workspace, device.id) : [];
+    return { tasks: tasks.map(task => task.id), ...(allowed.versions.length && { versions: allowed.versions }) };
   }
 
   async function exchange(input: DeviceWorkAsk, context: ExecutionContext, signal?: AbortSignal): Promise<DeviceWorkAnswer> {
@@ -355,8 +409,9 @@ export function createDevices(options: DevicesOptions) {
     const { device, allowed } = await keyed(context, input.id, input.key);
     const task = await repository.deviceTask(context.workspace, input.task);
     if (task?.device !== device.id || ended(task) || task.attempt !== input.attempt) return over;
-    if (!allowed?.agents.includes(device.agent)) {
-      await end(task, "failed", { error: (await copilotMessages(context))("copilot.device.refused.rule") });
+    if (!isUsable(device, allowed)) {
+      const t = await copilotMessages(context);
+      await end(task, "failed", { error: isStopped(device, allowed) ? t("copilot.device.problem.stopped", { name: device.name, device: device.deviceName }) : t("copilot.device.refused.rule") });
       return over;
     }
     await repository.seeDevice(device.workspace, device.id, now());
@@ -437,7 +492,7 @@ export function createDevices(options: DevicesOptions) {
   }
 
   /** Gives a turn to a computer and does here what the program asks for, until it ends. */
-  function serve(device: StoredDevice, context: ExecutionContext, work: Omit<DeviceWork, "attempt">, place: () => DevicePlace | undefined, alone?: (message: Extract<DeviceSaid, { type: "ask" }>) => Promise<boolean>, from?: StoredDeviceTask["from"]): AgentRun {
+  function serve(device: StoredDevice, context: ExecutionContext, work: Omit<DeviceWork, "attempt">, place: () => DevicePlace | undefined, alone?: (message: DeviceQuestion) => Promise<boolean>, from?: StoredDeviceTask["from"]): AgentRun {
     const { workspace } = context;
     const id = work.task;
     const stop = new AbortController();
@@ -454,7 +509,7 @@ export function createDevices(options: DevicesOptions) {
     const open = new Map<string, { call: string; tool: AgentTool }>();
     const steps = new Set<string>();
     // A program counts its steps anew in each turn, and a run may hand over more than one.
-    const named = (kind: string, message: { id: string }) => `${kind}-${id.slice(0, 8)}-${message.id}`;
+    const named = (kind: string, message: { id: string }) => stepOf(kind, id, message.id);
     const stepTool = (kind: DeviceActKind, title: string): AgentTool => ({
       name: kind, capability: DEVICE_ACT, description: title, input: {}, effect: kind === "read" || kind === "fetch" ? "none" : "external",
       execute: async () => ({ text: "", isError: false }),
@@ -482,27 +537,45 @@ export function createDevices(options: DevicesOptions) {
       return result;
     }
 
-    /** By what is allowed at this moment, which may be less than when the turn began. */
-    async function permitted(message: Extract<DeviceSaid, { type: "ask" }>): Promise<boolean> {
-      if (message.kind === "edit" && !work.changes || message.outside && !(work.outside && message.kind === "command")) return false;
+    /**
+     * What is said to a question by what is allowed at this moment, which may be less than when the turn began: no, yes,
+     * or that the person says it. `holds` is that their yes may be for the rest of the conversation.
+     */
+    async function standing(message: DeviceQuestion): Promise<{ says: "no" | "yes" | "ask"; holds?: true }> {
+      if (message.kind === "edit" && !work.changes || message.outside && !(work.outside && message.kind === "command")) return { says: "no" };
       const [current, allowed] = await Promise.all([repository.device(workspace, device.id), allowance(workspace, context.actor.id)]);
-      if (!current || !allowed?.agents.includes(current.agent)) return false;
-      return !(message.kind === "edit" && !(current.changes && allowed.changes) || message.outside && !(current.outside && allowed.outside));
+      if (!current || !isUsable(current, allowed)) return { says: "no" };
+      const mayChange = work.changes && current.changes && allowed.changes;
+      if (message.kind === "edit" && !mayChange || message.outside && !(current.outside && allowed.outside)) return { says: "no" };
+      if (allowed.asks === "always" || current.asks !== "outside") return { says: "ask" };
+      if (message.outside) {
+        const session = work.session ?? place()?.session;
+        const command = heldAs(message);
+        if (current.held?.some(entry => entry.session === session && entry.command === command)) return { says: "yes" };
+        return { says: "ask", ...(session && { holds: true as const }) };
+      }
+      // A change of a file in its folder, and a command in its sandbox. Reading elsewhere or an address is the person's to allow.
+      return { says: mayChange && (message.kind === "edit" || message.kind === "command") ? "yes" : "ask" };
     }
 
-    async function ask(message: Extract<DeviceSaid, { type: "ask" }>): Promise<boolean> {
+    async function ask(message: DeviceQuestion): Promise<boolean> {
       steps.add(message.id);
-      if (!await permitted(message)) return false;
+      const { says, holds } = await standing(message);
+      if (says === "no") return false;
       const at = place();
-      if (!at) return await alone?.(message) === true && await permitted(message);
+      if (!at) {
+        if (says === "yes") return (await options.registry.agentDecision(context, { id: DEVICE_ACT, effect: "external" })).decision !== "forbidden";
+        return await alone?.(message) === true && (await standing(message)).says !== "no";
+      }
       const tool = { ...at.act, description: message.title };
-      const input = actOf(device, message);
+      const input: DeviceActInput = { ...actOf(device, message), ...(holds && { holds }) };
       const call = { id: named("act", message), tool, input };
       show({ type: "tool.started", call: call.id, tool, input });
+      // Whoever may not have it done is refused here, also where nobody is asked.
       const gate = await at.hooks.before(call, stop.signal);
-      const result = !gate.allow ? { text: gate.reason, isError: true } : await tool.execute(call.id, input, stop.signal);
+      const result = !gate.allow ? { text: gate.reason, isError: true } : says === "yes" ? { text: "", isError: false } : await tool.execute(call.id, input, stop.signal);
       // The answer may have taken a while. What was taken back since is not done.
-      if (!result.isError && !await permitted(message)) Object.assign(result, { text: "This is no longer allowed.", isError: true });
+      if (!result.isError && (await standing(message)).says === "no") Object.assign(result, { text: "This is no longer allowed.", isError: true });
       if (result.isError) show({ type: "tool.ended", call: call.id, tool, isError: true, text: result.text });
       else open.set(message.id, { call: call.id, tool });
       return !result.isError;
@@ -600,6 +673,7 @@ export function createDevices(options: DevicesOptions) {
     const allowed = await allowance(context.workspace, device.person);
     const named = { name: device.name, device: device.deviceName };
     if (!allowed?.agents.includes(device.agent)) throw await refuse(context, "forbidden", "copilot.device.refused.rule");
+    if (isStopped(device, allowed)) throw await refuse(context, "unavailable", "copilot.device.problem.stopped", named);
     if (!here && !online(device)) throw await refuse(context, "unavailable", "copilot.device.offline", named);
     if (device.problem) throw await refuse(context, "unavailable", `copilot.device.problem.${device.problem}`, named);
     return allowed;
@@ -641,11 +715,11 @@ export function createDevices(options: DevicesOptions) {
     const allowed = await allowance(workspace, person);
     // The assistant writes the work in its own words, which may hold what it read. Where only typed words may leave, it hands nothing over.
     if (!allowed?.remote || allowed.reach === "text") return [];
-    return devices.filter(device => allowed.agents.includes(device.agent)).sort((left, right) => Number(right.main) - Number(left.main));
+    return devices.filter(device => isUsable(device, allowed)).sort((left, right) => Number(right.main) - Number(left.main));
   }
 
   /** A permission for work that goes on after the conversation's answer: its person decides it among their requests. */
-  async function askAlone(device: StoredDevice, task: string, context: ExecutionContext, message: Extract<DeviceSaid, { type: "ask" }>, signal: AbortSignal): Promise<boolean> {
+  async function askAlone(device: StoredDevice, task: string, context: ExecutionContext, message: DeviceQuestion, signal: AbortSignal): Promise<boolean> {
     const input = actOf(device, message);
     const asking = askFirst({ ...context, requestId: randomUUID(), idempotencyKey: `copilot.device:${task}:${message.id}` }, await askWords(context, input));
     for (let request: string | undefined; ;) {
@@ -709,7 +783,7 @@ export function createDevices(options: DevicesOptions) {
   }
 
   return {
-    list, bind, update, remove, release, seen, exchange, turn, handovers, handOver, answerOf, stopTask, stop, served, allowance, online, changed: (context: ExecutionContext, device: string) => changed(context, device),
+    list, bind, update, hold, versions, remove, release, seen, exchange, turn, handovers, handOver, answerOf, stopTask, stop, served, allowance, online, changed: (context: ExecutionContext, device: string) => changed(context, device),
     /** Whether a program works for the run this call belongs to: only then its person is asked for it. */
     asks: (context: ExecutionContext) => context.correlationId !== undefined && working.has(context.correlationId),
     close() { closing.abort(); for (const task of [...waiting.keys()]) wake(task); },
@@ -721,6 +795,12 @@ const placeWords = ({ actor }: ExecutionContext) =>
   `${actor.name} asked for this in a conversation with others. Only ${actor.name} sees your steps and your last message, and may then post that message there. Never send it yourself with a tool of the workspace, also when you are asked to tell the others. ` +
   "So write it as the message itself, never as a text to copy in a block of code: what was done or found, with links to what you made, in the language of the request, at most 3,000 characters, without steps, plans or paths on this computer.";
 const HANDOVER_GUIDE = "Another assistant of this person hands you a piece of work. Nobody reads along: do it as far as you can, and end with one message that says what you did, what you found and what is left. You have no access to the workspace here.";
+
+type DeviceQuestion = Extract<DeviceSaid, { type: "ask" }>;
+/** A command as it is kept once it was allowed for a conversation: the whole of it, and any other is another. */
+const heldAs = ({ title, detail }: DeviceQuestion) => digest(detail ?? title);
+/** What a step is called in its run. The program counts its own. */
+const stepOf = (kind: string, task: string, id: string) => `${kind}-${task.slice(0, 8)}-${id}`;
 
 const actOf = (device: StoredDevice, message: { kind: DeviceActKind; title: string; detail?: string; outside?: true }): DeviceActInput => ({
   device: device.id, name: device.name, deviceName: device.deviceName, kind: message.kind, title: message.title, ...(message.detail && { detail: message.detail }), ...(message.outside && { outside: true as const }),

@@ -252,7 +252,7 @@ export function memoryCopilot(): CopilotRepository {
     },
     async putDailyBriefing(entry) { state.dailyBriefings.set(key(entry.workspace, entry.id), copy(entry)); },
     async devices(workspace, person) {
-      return [...state.devices.values()].filter((entry) => mine(entry, workspace, person))
+      return [...state.devices.values()].filter((entry) => person === undefined ? entry.workspace === workspace : mine(entry, workspace, person))
         .sort((left, right) => left.createdAt - right.createdAt || left.id.localeCompare(right.id)).map(copy);
     },
     async device(workspace, id) { const found = state.devices.get(key(workspace, id)); return found && copy(found); },

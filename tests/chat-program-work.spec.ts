@@ -122,6 +122,16 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   await expect(window).toBeFocused();
 
   // What it would change in the workspace is asked in the assistant's words, with what it would write. Nothing is said of the computer.
+  // The same yes may be for the conversation. The very same command is then not asked again.
+  await mac.allow({ asks: "outside" });
+  const listing = "gh issue list --label bug";
+  await turn.say({ type: "ask", id: "a2", kind: "command", title: listing, outside: true });
+  await question.getByRole("button", { name: "Allow in this conversation" }).click();
+  expect(await turn.told("answer")).toMatchObject({ id: "a2", allow: true });
+  await turn.say({ type: "ask", id: "a3", kind: "command", title: listing, outside: true });
+  expect(await turn.told("answer")).toMatchObject({ id: "a3", allow: true });
+  await expect(question).toHaveCount(0);
+
   const early = "I am filing this as an issue.";
   await turn.say({ type: "step", id: "a1", kind: "command", title: command, ended: "done" }, { type: "call", id: "c1", tool: "chat_message_send", input: { conversation: room, text: early } });
   const sending = window.getByRole("group", { name: "Codex asks for your permission" });
@@ -142,7 +152,7 @@ test("AGP-031: a mention hands work to Codex, whose window asks its person alone
   // One quiet line, which keeps what was done.
   await expect(window.getByRole("listitem")).toHaveCount(0);
   await expect(window.getByRole("button", { name: "Stop" })).toHaveCount(0);
-  await window.getByRole("button", { name: "5 steps" }).click();
+  await window.getByRole("button", { name: "7 steps" }).click();
   await expect(window.getByRole("listitem").nth(3)).toHaveText(command);
   await expect(window.getByRole("listitem").last()).toContainText("Send a chat message");
   const draft = grace.locator(".ch-secretary-review");

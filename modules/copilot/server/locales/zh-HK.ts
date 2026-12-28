@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{device} 上的 {name} 只接受在那部電腦上提出的問題。若要從其他地方提問，請在那部電腦的設定中允許。",
   "copilot.device.refused.attachments": "無法將檔案交給這個代理程式。你的組織只允許它取得你輸入的文字。",
   "copilot.device.refused.handover": "你的電腦上目前沒有可以接手助理工作的代理程式。",
+  "copilot.device.refused.hold": "這個問題已不能再就整個對話作答。",
+  "copilot.device.refused.administrator": "只有管理員可以查看使用中的版本。",
   "copilot.device.refused.task": "這項工作的記錄已不再保留。",
   "copilot.device.offline": "{device} 已離線。請在那部電腦上開啟 Open Workspace，然後再試一次。",
   "copilot.device.failed": "{device} 上的 {name} 未能完成。",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{device} 上的 {name} 已登出，請在那部電腦上重新登入。",
   "copilot.device.problem.missing": "{device} 上已找不到 {name}。",
   "copilot.device.problem.failed": "{device} 上的 {name} 無法啟動，請在那部電腦的設定中檢查。",
+  "copilot.device.problem.stopped": "你的組織已停用 {name} 的這個版本，請在 {device} 上更新。",
 };

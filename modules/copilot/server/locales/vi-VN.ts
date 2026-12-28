@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} trên {device} chỉ nhận câu hỏi từ máy tính đó. Để hỏi từ nơi khác, hãy cho phép trong phần cài đặt trên máy tính đó.",
   "copilot.device.refused.attachments": "Không thể giao tệp cho tác nhân này. Tổ chức của bạn chỉ cho phép tác nhân nhận những gì bạn nhập.",
   "copilot.device.refused.handover": "Không có tác nhân nào trên máy tính của bạn sẵn sàng nhận việc từ trợ lý.",
+  "copilot.device.refused.hold": "Không còn có thể trả lời câu hỏi này cho cả cuộc trò chuyện.",
+  "copilot.device.refused.administrator": "Chỉ quản trị viên mới xem được phiên bản nào đang được dùng.",
   "copilot.device.refused.task": "Công việc này không còn được lưu giữ.",
   "copilot.device.offline": "{device} đang ngoại tuyến. Hãy mở Open Workspace trên máy tính đó rồi thử lại.",
   "copilot.device.failed": "{name} trên {device} không thể hoàn tất.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{name} đã đăng xuất trên {device}. Hãy đăng nhập trên máy tính đó.",
   "copilot.device.problem.missing": "{name} không còn được cài đặt trên {device}.",
   "copilot.device.problem.failed": "{name} không khởi động được trên {device}. Hãy kiểm tra trong phần cài đặt trên máy tính đó.",
+  "copilot.device.problem.stopped": "Tổ chức của bạn đã dừng phiên bản này của {name}. Hãy cập nhật trên {device}.",
 };

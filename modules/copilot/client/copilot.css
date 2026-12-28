@@ -1512,7 +1512,7 @@ a.cp-turn-att-card:focus-visible { outline: 2px solid var(--ow-color-focus-ring)
 .cp-answerer-line > span { min-width: 0; overflow-wrap: anywhere; }
 
 .cp-device-list { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; max-width: 640px; }
-.cp-device { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); }
+.cp-device { container: cp-device / inline-size; display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); background: var(--ow-color-surface); }
 .cp-device-head { display: flex; align-items: flex-start; gap: 12px; }
 .cp-device-sign { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: var(--ow-radius-12); background: var(--ow-color-surface-container); color: var(--ow-color-on-surface-variant); }
 .cp-device-name { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; overflow-wrap: anywhere; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-13)/var(--ow-font-line-18) var(--ow-font-family-body); }
@@ -1520,11 +1520,30 @@ a.cp-turn-att-card:focus-visible { outline: 2px solid var(--ow-color-focus-ring)
 .cp-device-name [data-online]::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: var(--ow-radius-circle); background: var(--ow-color-success); }
 .cp-device-problem { display: flex; gap: 8px; margin: 0; color: var(--ow-color-error); font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); }
 .cp-device-problem svg { flex: none; margin-block-start: 1px; }
-.cp-device-options { display: flex; flex-direction: column; gap: 10px; padding-block-start: 12px; border-block-start: 1px solid var(--ow-color-outline-variant); }
+.cp-device-options { display: flex; flex-direction: column; gap: 12px; padding-block-start: 12px; border-block-start: 1px solid var(--ow-color-outline-variant); }
 /* A note stands under the words of its switch, however wide the interface pack draws one. */
-.cp-device-option { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; }
-.cp-device-option > .ow-ui-switch-row { display: grid; grid-template-columns: subgrid; grid-column: 1 / -1; justify-self: start; }
-.cp-device-option small { grid-column: 2; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); }
+.cp-device-note { display: flex; gap: 8px; margin: 0; color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-13)/var(--ow-font-line-20) var(--ow-font-family-body); }
+.cp-device-note svg { flex: none; margin-block-start: 1px; }
+/* What it is about at the left, what is chosen at the right, so that the lines of a program read as one table. */
+.cp-device-line { display: grid; grid-template-columns: 152px minmax(0, 1fr); align-items: baseline; gap: 4px 16px; color: var(--ow-color-on-surface); font: var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
+.cp-device-line > span { color: var(--ow-color-on-surface-variant); }
+.cp-device-line > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cp-device-line strong { font-weight: var(--ow-font-weight-medium); overflow-wrap: anywhere; }
+.cp-device-line small, .cp-device-closed { color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); }
+.cp-device-line .ow-ui-select { width: 100%; min-width: 0; }
+/* Without room for all of them in one line, the model has the first to itself. */
+.cp-device-answers { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.cp-device-answers > select { flex: 1 1 200px; }
+.cp-device-answers > .cp-device-answers { flex: 1 1 240px; flex-wrap: nowrap; }
+.cp-device-answers > .cp-device-answers > select { flex: 1 1 0; }
+/* What has no words, or a box before them, stands on the line of its name by an empty one. */
+.cp-device-switch { display: flex; align-items: center; }
+.cp-device-switch::before, .cp-device-check::before { content: "\200b"; }
+.cp-device-check::before { margin-inline-end: -8px; }
+.cp-device-from { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+.cp-device-check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.cp-device-check:has(:disabled) { color: var(--ow-color-on-surface-variant); cursor: not-allowed; }
+@container cp-device (max-width: 440px) { .cp-device-line { grid-template-columns: minmax(0, 1fr); } }
 .cp-settings-pane + .cp-devices { margin-block-start: 24px; }
 .cp-devices > .cp-settings-section { padding-block-start: 20px; border-block-start: 1px solid var(--ow-color-outline-variant); }
 .cp-devices .cp-error { margin-inline: 0; }
@@ -1541,6 +1560,15 @@ a.cp-turn-att-card:focus-visible { outline: 2px solid var(--ow-color-focus-ring)
 .cp-device-rule-groups { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 4px; }
 .cp-device-rule-groups button { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow-wrap: anywhere; }
 .cp-device-rule-parts .ad-message { margin: 0; }
-.cp-device-rule-switches { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.cp-device-rule-parts > .ow-ui-switch-row { align-self: flex-start; }
+.cp-device-rule-choice small { display: block; padding-inline-start: 28px; }
+.cp-device-rule-choice small, .cp-device-versions-lead, .cp-device-versions small { color: var(--ow-color-on-surface-variant); font: var(--ow-font-size-12)/var(--ow-font-line-16) var(--ow-font-family-body); }
+.cp-device-versions-lead { margin: 0; }
+.cp-device-versions { box-sizing: border-box; width: 100%; max-width: 640px; margin: 4px 0 0; padding: 0 16px; border: 1px solid var(--ow-color-outline-variant); border-radius: var(--ow-radius-12); list-style: none; }
+.cp-device-versions li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-block: 12px; }
+.cp-device-versions li + li { border-block-start: 1px solid var(--ow-color-outline-variant); }
+.cp-device-versions li > div { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.cp-device-versions strong { color: var(--ow-color-on-surface); font: var(--ow-font-weight-medium) var(--ow-font-size-14)/var(--ow-font-line-20) var(--ow-font-family-body); }
+.cp-device-versions li > span { display: flex; flex-wrap: wrap; gap: 8px; }
 .cp-device-rule .ow-ui-switch { flex: none; }
 @media (max-width: 540px) { .cp-device-rule-parts { padding-inline-start: 0; } }

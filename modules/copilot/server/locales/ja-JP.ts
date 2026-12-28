@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{device} の {name} は、そのパソコンからの質問だけを受け付けます。ほかの場所から質問するには、そのパソコンの設定で許可してください。",
   "copilot.device.refused.attachments": "このエージェントにファイルは渡せません。組織が許可しているのは、入力した文字だけです。",
   "copilot.device.refused.handover": "アシスタントの作業を引き受けられるエージェントが、あなたのパソコンにありません。",
+  "copilot.device.refused.hold": "この質問には、会話全体を対象とした回答はできなくなりました。",
+  "copilot.device.refused.administrator": "使用中のバージョンを確認できるのは管理者のみです。",
   "copilot.device.refused.task": "この作業の記録は残っていません。",
   "copilot.device.offline": "{device} はオフラインです。そのパソコンで Open Workspace を開いて、もう一度お試しください。",
   "copilot.device.failed": "{device} の {name} は完了できませんでした。",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{device} の {name} はログアウトしています。そのパソコンでログインしてください。",
   "copilot.device.problem.missing": "{name} は {device} にインストールされていません。",
   "copilot.device.problem.failed": "{device} の {name} が起動しません。そのパソコンの設定で確認してください。",
+  "copilot.device.problem.stopped": "組織は {name} のこのバージョンを停止しました。{device} でアップデートしてください。",
 };

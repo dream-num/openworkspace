@@ -55,6 +55,7 @@ export function sqliteCopilot(database: SqliteDatabase): CopilotRepository {
   const clearPlaceMemoriesAll = sql("DELETE FROM copilot_place_memories WHERE workspace_id = ? AND place_kind = ? AND place_id = ?");
   const clearPlaceMemoriesByCat = sql("DELETE FROM copilot_place_memories WHERE workspace_id = ? AND place_kind = ? AND place_id = ? AND category = ?");
   const devices = sql("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = ? AND person_id = ? ORDER BY created_at, id");
+  const everyDevice = sql("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = ? ORDER BY created_at, id");
   const device = sql("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = ? AND id = ?");
   const addDevice = sql("INSERT INTO copilot_devices (workspace_id, id, person_id, revision, created_at, seen_at, body) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING");
   const changeDevice = sql("UPDATE copilot_devices SET revision = ?, body = ? WHERE workspace_id = ? AND id = ? AND person_id = ? AND revision = ?");
@@ -213,7 +214,7 @@ export function sqliteCopilot(database: SqliteDatabase): CopilotRepository {
     dailyBriefing: (workspace, userId, day) => one<StoredDailyBriefing>(dailyBriefing.get(workspace, userId, day)),
     dailyBriefings: (workspace, userId, limit) => all<StoredDailyBriefing>(dailyBriefings.all(workspace, userId, limit)),
     putDailyBriefing(entry) { putDailyBriefing.run(...dailyBriefingValues(entry)); },
-    devices: (workspace, person) => (devices.all(workspace, person) as unknown as DeviceRow[]).map(deviceRow),
+    devices: (workspace, person) => ((person === undefined ? everyDevice.all(workspace) : devices.all(workspace, person)) as unknown as DeviceRow[]).map(deviceRow),
     device: (workspace, id) => {
       const row = device.get(workspace, id) as DeviceRow | undefined;
       return row && deviceRow(row);

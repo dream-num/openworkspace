@@ -52,6 +52,8 @@ export function copilotRepositoryContract(name: string, make: () => CopilotRepos
     assert.equal(await store.putDevice(device("d2", { createdAt: 200, agent: "claude" }), 0), true);
     assert.equal(await store.putDevice(device("d3", { person: "bob" }), 0), true);
     assert.deepEqual((await store.devices("default", "ada")).map(entry => entry.id), ["d1", "d2"]);
+    assert.deepEqual((await store.devices("default")).map(entry => entry.id).sort(), ["d1", "d2", "d3"], "everybody's, for what the administrator sums up");
+    assert.deepEqual(await store.devices("other"), []);
     assert.deepEqual(await store.device("default", "d1"), device("d1"));
     assert.equal(await store.device("other", "d1"), undefined);
     await store.seeDevice("default", "d1", 500);

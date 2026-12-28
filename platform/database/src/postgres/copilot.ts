@@ -223,8 +223,9 @@ export function postgresCopilot(database: PostgresDatabase): CopilotRepository {
       await on.query(`INSERT INTO copilot_daily_briefings (workspace_id, id, user_id, day, created_at, body) VALUES ($1, $2, $3, $4, $5, $6)
         ON CONFLICT (workspace_id, id) DO UPDATE SET day = excluded.day, body = excluded.body`, dailyBriefingValues(entry));
     },
-    devices: async (on, workspace, person) => (await on.query<DeviceRow>(
-      "SELECT seen_at, body FROM copilot_devices WHERE workspace_id = $1 AND person_id = $2 ORDER BY created_at, id", [workspace, person])).rows.map(deviceRow),
+    devices: async (on, workspace, person) => (await (person === undefined
+      ? on.query<DeviceRow>("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = $1 ORDER BY created_at, id", [workspace])
+      : on.query<DeviceRow>("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = $1 AND person_id = $2 ORDER BY created_at, id", [workspace, person]))).rows.map(deviceRow),
     device: async (on, workspace, id) => {
       const row = (await on.query<DeviceRow>("SELECT seen_at, body FROM copilot_devices WHERE workspace_id = $1 AND id = $2", [workspace, id])).rows[0];
       return row && deviceRow(row);

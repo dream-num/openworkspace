@@ -294,9 +294,11 @@ export function createConversationStore(mode: "regular" | "setup" | "identity" |
     }
   }
 
-  async function answer(turn: Turn, allow: boolean) {
+  async function answer(turn: Turn, allow: boolean, holds = false) {
     if (!turn.ask) return;
     try {
+      // The same yes, kept for this command as long as the conversation goes on (decision 0152).
+      if (allow && holds) return void await callCapability("copilot.device.hold", { run: turn.run.id, ask: turn.ask.id });
       // The question is a request for the confirmation of that act (AP3): it is decided as any request is, by its person.
       await callCapability(requestOperations.decide.id, { id: turn.ask.id, decision: allow ? "approve" : "decline" });
     } catch (error) {

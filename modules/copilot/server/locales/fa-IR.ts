@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} در {device} فقط به پرسش‌های همان رایانه پاسخ می‌دهد. برای پرسیدن از جای دیگر، آن را در تنظیمات همان رایانه مجاز کنید.",
   "copilot.device.refused.attachments": "نمی‌توان به این عامل فایل داد. سازمان شما فقط آنچه می‌نویسید را برای آن مجاز می‌داند.",
   "copilot.device.refused.handover": "هیچ عاملی در رایانه‌های شما آمادهٔ گرفتن کار از دستیارتان نیست.",
+  "copilot.device.refused.hold": "دیگر نمی‌توان به این پرسش برای کل گفتگو پاسخ داد.",
+  "copilot.device.refused.administrator": "فقط مدیران می‌توانند ببینند کدام نسخه‌ها استفاده می‌شوند.",
   "copilot.device.refused.task": "این کار دیگر نگهداری نمی‌شود.",
   "copilot.device.offline": "{device} آفلاین است. Open Workspace را در آن رایانه باز کنید و دوباره امتحان کنید.",
   "copilot.device.failed": "{name} در {device} نتوانست کار را تمام کند.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{name} در {device} از حساب خارج شده است. در همان رایانه وارد شوید.",
   "copilot.device.problem.missing": "{name} دیگر در {device} نصب نیست.",
   "copilot.device.problem.failed": "{name} در {device} اجرا نمی‌شود. آن را در تنظیمات همان رایانه بررسی کنید.",
+  "copilot.device.problem.stopped": "سازمان شما این نسخهٔ {name} را متوقف کرده است. آن را در {device} به‌روزرسانی کنید.",
 };

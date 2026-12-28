@@ -1,9 +1,9 @@
 import type { FastifyInstance } from "fastify";
-import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
+import { administrationLeftOut, type CapabilityDefinition, type JsonSchema } from "@open-workspace/core/capability";
 import {
   DEVICE_ACT, DEVICE_ANSWER, DEVICE_ASK, DEVICE_LIMITS, DEVICE_SEEN_ROUTE, DEVICE_STOP, DEVICE_WAIT_SECONDS, DEVICE_WORK_ROUTE,
-  deviceActs, deviceAgents, deviceProblems, deviceReaches,
-  type DeviceAsk, type DeviceBind, type DeviceSaid, type DeviceSeen, type DeviceStart, type DeviceUpdate, type DeviceWorkAsk,
+  deviceActs, deviceAgents, deviceAsks, deviceProblems, deviceReaches,
+  type DeviceAsk, type DeviceBind, type DeviceHold, type DeviceSaid, type DeviceSeen, type DeviceStart, type DeviceUpdate, type DeviceWorkAsk,
 } from "@open-workspace/copilot-contracts";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import { contextEnvelopeSchema } from "@open-workspace/core/surface";
@@ -11,6 +11,7 @@ import { contextFor, isInOwnConversation, type Capability } from "@open-workspac
 import type { ServerContext } from "@open-workspace/server-core/module";
 import { MAX_ATTACHMENTS } from "./attachments.ts";
 import type { Devices } from "./devices.ts";
+import { copilotMessages } from "./run-messages.ts";
 import type { Runs } from "./runs.ts";
 
 /*
@@ -33,20 +34,27 @@ const models: JsonSchema = {
 };
 const choice = object({ model: word, effort: word, speed: word }, []);
 const permissions = {
-  changes: { type: "boolean", description: "Whether it may change files on the computer, each time after its person's yes." },
+  changes: { type: "boolean", description: "Whether it may change files in its folder." },
   outside: { type: "boolean", description: "Whether it may ask to run a command outside its sandbox, with the network and the computer's sign-ins, as git push. Each needs its person's yes." },
   remote: { type: "boolean", description: "Whether turns may start from the web, a phone or another computer." },
   handover: { type: "boolean", description: "Whether the person's assistant may hand it work." },
   main: { type: "boolean", description: "Whether it is the source of the person's assistant. One is at a time." },
 };
+const asks = { enum: [...deviceAsks], description: "When its person is asked. outside: before a command outside its sandbox and before anything beyond its folder. always: before each change and each command." };
+const untested = { type: "boolean", enum: [true], description: "Its client was not tested with this version, so it only reads at the most until an administrator allows the version." };
+const versionRules: JsonSchema = {
+  type: "array", description: "What the administrator said about versions of the programs. The longest that fits a version decides.",
+  items: object({ agent: { enum: [...deviceAgents] }, version: { type: "string", maxLength: 40, description: "One version, or the beginning of several: 2.2 is every 2.2.x as well." }, allow: { type: "boolean", description: "Allowed beyond the tested ones, or stopped." } }),
+};
 const device: JsonSchema & { type: "object" } = object({
-  id, device: id, deviceName, agent: { enum: [...deviceAgents] }, name: word, version: word, folder, ...permissions, models, choice,
+  id, device: id, deviceName, agent: { enum: [...deviceAgents] }, name: word, version: word, folder, ...permissions, asks, models, choice,
   online: { type: "boolean" }, problem: { enum: [...deviceProblems] }, refused: { type: "boolean", enum: [true], description: "The administrator's rule refuses it now." },
+  stopped: { type: "boolean", enum: [true], description: "The administrator stopped this version." }, untested,
   seenAt: { type: "number" }, createdAt: { type: "number" },
-}, ["id", "device", "deviceName", "agent", "name", ...Object.keys(permissions), "models", "choice", "online", "createdAt"]);
+}, ["id", "device", "deviceName", "agent", "name", ...Object.keys(permissions), "asks", "models", "choice", "online", "createdAt"]);
 const allowance = object({
   agents: { type: "array", items: { enum: [...deviceAgents] } }, reach: { enum: [...deviceReaches], description: "text: only what is typed. read: what the person may read. full: reads and changes, as with the organization's model." },
-  changes: { type: "boolean" }, outside: { type: "boolean" }, remote: { type: "boolean" },
+  changes: { type: "boolean" }, outside: { type: "boolean" }, remote: { type: "boolean" }, asks: { ...asks, description: "always: its people are asked every time, whatever they chose." }, versions: versionRules,
 });
 const answer = object({ task: id, state: { enum: ["running", "done", "failed", "cancelled"] }, answer: { type: "string" }, error: { type: "string" } }, ["task", "state"]);
 
@@ -58,7 +66,7 @@ const change = { ...personal, kind: "command", effect: "write", requires: { scop
 const inRun = "Only the person's assistant hands work over, in its conversation with them.";
 const assisting = { version: 1, module: "copilot", execution: "inline", channels: ["mcp"], leftOut: { http: inRun, cli: inRun, automation: inRun } } satisfies Partial<CapabilityDefinition>;
 
-export function deviceCapabilities(devices: Devices, runs: Pick<Runs, "start">): Capability[] {
+export function deviceCapabilities(devices: Devices, runs: Pick<Runs, "start" | "read" | "answer">): Capability[] {
   const define = <Input>(definition: CapabilityDefinition, run: Capability<Input>["run"], extra: Partial<Capability<Input>> = {}) => ({ definition, run, ...extra }) as Capability;
   const conversation: Capability["availability"] = async (context) => isInOwnConversation(context) ? { state: "ready" } : { state: "not_enabled", reason: inRun };
   return [
@@ -73,16 +81,36 @@ export function deviceCapabilities(devices: Devices, runs: Pick<Runs, "start">):
       description: "Connects an agent program on the computer the caller is at to their assistant, within what the organization allows. Answers a key once, which that computer keeps.",
       input: object({
         device: { ...id, description: "The computer's id, as its client gave itself one." }, deviceName, agent: { enum: [...deviceAgents] },
-        version: word, folder, ...permissions, models, choice,
+        version: word, untested, folder, ...permissions, asks, models, choice,
       }, ["device", "deviceName", "agent"]),
       output: object({ device, key }),
     }, (input, context) => devices.bind(input, context), { retainResult: false }),
 
     define<DeviceUpdate>({
       ...change, id: "copilot.device.update", idempotent: true, acts: [{ act: "edit", resource: "copilot.agent" }],
-      description: "Changes a connected agent program of the caller's: its model, effort and speed, its names, whether it is their assistant's source, and what it may do. What allows it more is changed on its own computer.",
-      input: object({ id, key, deviceName, folder: { anyOf: [folder, { type: "null" }] }, ...permissions, choice }, ["id"]), output: device,
+      description: "Changes a connected agent program of the caller's: its model, effort and speed, its names, whether it is their assistant's source, what it may do and when they are asked. What allows it more is changed on its own computer.",
+      input: object({ id, key, deviceName, folder: { anyOf: [folder, { type: "null" }] }, ...permissions, asks, choice }, ["id"]), output: device,
     }, (input, context) => devices.update(input, context)),
+
+    define<DeviceHold>({
+      ...change, id: "copilot.device.hold", effect: "external", openWorld: true, idempotent: false,
+      acts: [{ act: "run_once", resource: "copilot.run", reaches: ["outside"] }],
+      description: "Allows the command outside its sandbox that an agent program on the caller's computer waits to run, and the very same command again in this conversation. Any other command is still asked for.",
+      input: object({ run: { ...id, description: "The run that waits." }, ask: { ...id, description: "Its question, by the id of its request." } }), output: object({ run: id }),
+    }, async ({ run, ask }, context) => {
+      const { ask: asked, session } = await runs.read(run, context);
+      if (asked?.id !== ask || asked.capability !== DEVICE_ACT) throw new WorkspaceError("conflict", (await copilotMessages(context))("copilot.device.refused.hold"));
+      await devices.hold({ session, call: asked.call }, context);
+      await runs.answer(run, ask, true, context);
+      return { run };
+    }),
+
+    define({
+      version: 1, module: "copilot", execution: "inline", openWorld: false, id: "copilot.device.versions", kind: "query", effect: "none", idempotent: true, administrative: true, audited: true,
+      requires: { scopes: ["read"] }, channels: ["http", "cli"], leftOut: administrationLeftOut, acts: [{ act: "read", resource: "copilot.agent" }],
+      description: "Lists for the organization's administrators which versions of the agent programs people have connected on their computers, on how many, and which of them their client was not tested with. Names nobody. The setting copilot.devices.rule allows a version for everybody or stops it.",
+      input: object({}), output: object({ versions: { type: "array", items: object({ agent: { enum: [...deviceAgents] }, version: word, computers: { type: "integer", minimum: 1 }, untested }, ["agent", "version", "computers"]) } }),
+    }, (_input, context) => devices.versions(context)),
 
     define<{ id: string }>({
       ...change, id: "copilot.device.remove", idempotent: true, acts: [{ act: "edit", resource: "copilot.agent" }],
@@ -143,6 +171,7 @@ export function deviceCapabilities(devices: Devices, runs: Pick<Runs, "start">):
       input: object({
         device: id, name: word, deviceName, kind: { enum: [...deviceActs] }, title: { type: "string", minLength: 1, maxLength: DEVICE_LIMITS.title }, detail: { type: "string", maxLength: DEVICE_LIMITS.detail },
         outside: { type: "boolean", enum: [true], description: "The command runs outside the program's sandbox." },
+        holds: { type: "boolean", enum: [true], description: "The person may allow this very command for the rest of the conversation, with copilot.device.hold." },
       }, ["device", "name", "deviceName", "kind", "title"]),
       output: object({ allowed: { type: "boolean" } }),
     }, () => ({ allowed: true }), {
@@ -169,7 +198,7 @@ export function registerDeviceRoutes({ app, allow }: Pick<ServerContext, "allow"
     ...guard,
     schema: {
       summary: "Says that an agent program's computer is there", tags: ["copilot"],
-      body: object({ id, key, version: word, models, problem: { anyOf: [{ enum: [...deviceProblems] }, { type: "null" }] }, leaving: { type: "boolean", enum: [true] } }, ["id", "key"]),
+      body: object({ id, key, version: word, untested: { type: "boolean" }, models, problem: { anyOf: [{ enum: [...deviceProblems] }, { type: "null" }] }, leaving: { type: "boolean", enum: [true] } }, ["id", "key"]),
     },
   }, request => devices.seen(request.body, contextFor(request.principal!, "http", request.id)));
 

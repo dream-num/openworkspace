@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} на {device} принимает вопросы только с этого компьютера. Чтобы спрашивать из другого места, разрешите это в настройках на том компьютере.",
   "copilot.device.refused.attachments": "Этому агенту нельзя передать файлы. Ваша организация разрешает ему получать только то, что вы вводите.",
   "copilot.device.refused.handover": "Ни один агент на ваших компьютерах не готов взять работу у вашего помощника.",
+  "copilot.device.refused.hold": "На этот вопрос больше нельзя ответить для всего разговора.",
+  "copilot.device.refused.administrator": "Только администраторы могут видеть, какие версии используются.",
   "copilot.device.refused.task": "Эта работа больше не хранится.",
   "copilot.device.offline": "{device} не в сети. Откройте там Open Workspace и повторите попытку.",
   "copilot.device.failed": "{name} на {device} не удалось завершить работу.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "В {name} на {device} выполнен выход. Войдите на этом компьютере.",
   "copilot.device.problem.missing": "{name} больше не установлен на {device}.",
   "copilot.device.problem.failed": "{name} не запускается на {device}. Проверьте это в настройках на том компьютере.",
+  "copilot.device.problem.stopped": "Ваша организация заблокировала эту версию {name}. Обновите программу на {device}.",
 };

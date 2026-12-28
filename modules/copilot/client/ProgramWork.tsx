@@ -70,8 +70,9 @@ export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork
     } catch (failure) { setRefused(errorText(failure)); }
     changed();
   });
-  const decide = (decision: "approve" | "decline") => working(decision, async () => {
-    await callCapability(requestOperations.decide.id, { id: ask!.id, decision });
+  const decide = (decision: "approve" | "decline" | "hold") => working(decision, async () => {
+    if (decision === "hold") await callCapability("copilot.device.hold", { run, ask: ask!.id });
+    else await callCapability(requestOperations.decide.id, { id: ask!.id, decision });
     setSettled(ask!.id);
   });
   async function openAssistant() {
@@ -112,6 +113,7 @@ export default function ProgramWorkWindow({ work, changed }: { work: ProgramWork
       </>}
       <div className="cp-work-actions">
         <Button variant="outlined" {...decide("decline")}>{t("copilot.ask.deny")}</Button>
+        {act?.holds && <Button variant="outlined" {...decide("hold")}>{t("copilot.device.act.hold")}</Button>}
         <Button variant="filled" {...decide("approve")}>{t("copilot.ask.allow")}</Button>
       </div>
     </div>}

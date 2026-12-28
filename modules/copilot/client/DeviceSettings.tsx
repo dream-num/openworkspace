@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { session } from "@open-workspace/client-core/account";
 import { desktopAddress, DesktopRefused } from "@open-workspace/client-core/desktop";
 import { useFormFactor } from "@open-workspace/client-core/form-factor";
@@ -6,38 +6,73 @@ import { Dialog } from "@open-workspace/client-core/home/dialogs";
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
-import { CircleAlert, EllipsisVertical, Monitor, Pencil, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { CircleAlert, EllipsisVertical, Info, Monitor, Pencil, Trash2 } from "@open-workspace/client-core/ui/icons";
+import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
+import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { Switch } from "@open-workspace/client-core/ui/Switch";
 import { TextField } from "@open-workspace/client-core/ui/TextField";
 import { usePendingAction } from "@open-workspace/client-core/ui/usePendingAction";
-import type { DeviceAllowance, DeviceView } from "@open-workspace/copilot-contracts";
-import { obstacle, trouble } from "./device-choice";
+import { deviceAsks, type DeviceAllowance, type DeviceAsks, type DeviceView } from "@open-workspace/copilot-contracts";
+import { choose, chosen, deviceLevels, isWithin, levelOf, obstacle, rightsOf, trouble, type DeviceLevel } from "./device-choice";
+import { useNames } from "./device-names";
 import { changeDevice, removeDevice, useDevices } from "./device-store";
 
 /*
  * The agent programs on the person's computers (decision 0152). They are connected in the desktop app, which is where
- * they run. Here the person says what each may be used for, takes a permission back, or removes one.
+ * they run. Here the person chooses the model it answers with and says what it may be used for, takes a permission
+ * back, or removes one. What allows it more stays closed here and says where it is opened. The desktop app has the same
+ * lines in the same order.
  */
 
-function Option({ label, hint, checked, disabled, onChange }: {
-  label: string; hint?: ReactNode; checked: boolean; disabled?: boolean; onChange(checked: boolean): void;
-}) {
-  return <div className="cp-device-option">
-    <Switch label={label} checked={checked} disabled={disabled} onCheckedChange={onChange}/>
-    {hint && <small>{hint}</small>}
-  </div>;
+/** One line of the settings: what it is about, what is chosen, and what that means where it needs a word. */
+function Line({ label, hint, children }: { label: string; hint?: ReactNode; children: ReactNode }) {
+  return <div className="cp-device-line"><span aria-hidden>{label}</span><div>{children}{hint && <small>{hint}</small>}</div></div>;
+}
+
+/** The model, effort and speed. The first choice of each is the program's own, which it may change itself. */
+function Answers({ device }: { device: DeviceView }) {
+  const t = useT();
+  const names = useNames();
+  const [error, setError] = useState("");
+  const { id, name, models } = device;
+  const { model, effort, speed } = chosen(device);
+  const preset = models.find(entry => entry.preset);
+  if (!models.length) return <Line label={t("copilot.device.model")}><span>{t("copilot.device.ownModel", { name })}</span></Line>;
+  const pick = (change: Parameters<typeof choose>[1]) => {
+    setError("");
+    changeDevice({ id, choice: choose(device, change) }).catch((failure: unknown) => setError(errorText(failure)));
+  };
+  return <Line label={t(model && !model.efforts?.length && !model.speeds?.length ? "copilot.device.model" : "copilot.device.answersBy")} hint={error && <span className="cp-error" role="alert">{error}</span>}>
+    <div className="cp-device-answers">
+      <SelectControl className="ow-ui-select" aria-label={t("copilot.device.model")} value={model && !model.preset ? model.id : ""} onChange={event => pick({ model: event.target.value || preset?.id })}>
+        <option value="">{preset ? t("copilot.device.default", { model: preset.name }) : t("copilot.device.default.unnamed")}</option>
+        {models.filter(entry => !entry.preset).map(entry => <option key={entry.id} value={entry.id}>{entry.name}</option>)}
+      </SelectControl>
+      {(!!model?.efforts?.length || !!model?.speeds?.length) && <div className="cp-device-answers">
+        {!!model.efforts?.length && <SelectControl className="ow-ui-select" aria-label={t("copilot.device.effort")} value={effort ?? ""} onChange={event => pick({ effort: event.target.value })}>
+          {!effort && <option value="">{t("copilot.device.effort")}</option>}
+          {model.efforts.map(entry => <option key={entry} value={entry}>{names.effort(entry)}</option>)}
+        </SelectControl>}
+        {!!model.speeds?.length && <SelectControl className="ow-ui-select" aria-label={t("copilot.device.speed")} value={speed ?? ""} onChange={event => pick({ speed: event.target.value || null })}>
+          <option value="">{t("copilot.device.speed.standard")}</option>
+          {model.speeds.map(entry => <option key={entry.id} value={entry.id}>{names.speed(entry)}</option>)}
+        </SelectControl>}
+      </div>}
+    </div>
+  </Line>;
 }
 
 function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllowance }) {
   const t = useT();
+  const locked = useId();
   const [asking, setAsking] = useState<"rename" | "remove">();
   const [computer, setComputer] = useState("");
   const [error, setError] = useState("");
   const [asked, setAsked] = useState("");
   const input = useRef<HTMLInputElement>(null);
   const action = usePendingAction();
-  const { id, name, deviceName, folder } = device;
+  const { id, name, deviceName, folder, version = "" } = device;
   const why = trouble(device, allowed);
   const refused = why === "refused";
   const change = (update: Parameters<typeof changeDevice>[0]) => {
@@ -51,13 +86,19 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
   });
   // The program can answer on its own computer, and the person would find out elsewhere only when they ask.
   const elsewhere = device.main && !why ? obstacle({ ...device, online: true }, allowed) : undefined;
-  const there = t("copilot.device.turnOnThere", { computer: deviceName });
+  const level = levelOf(device);
+  const most = allowed ? levelOf(allowed) : "read";
+  // The rule may have become narrower than what the person chose. It is shown as it is now.
+  const levels = deviceLevels.filter(entry => isWithin(entry, most) || entry === level);
+  // More than it has is given at its own computer.
+  const isClosed = levels.some(entry => !isWithin(entry, level)) || level !== "read" && device.asks === "always" && allowed?.asks !== "always"
+    || Boolean(allowed?.remote) && !(device.handover && device.remote);
   return <li className="cp-device" aria-label={t("copilot.device.on", { name, computer: deviceName })}>
     <div className="cp-device-head">
       <span className="cp-device-sign" aria-hidden><Monitor size={20}/></span>
       <div className="cp-device-name">
         <strong>{name}</strong>
-        <span>{deviceName}{folder && ` · ${t("copilot.device.folder", { folder })}`}</span>
+        <span>{deviceName}</span>
         <span data-online={device.online || undefined}>{device.online ? t("copilot.device.online")
           : device.seenAt ? t("copilot.device.seen", { time: displayDateTime(device.seenAt) }) : t("copilot.device.offline")}</span>
       </div>
@@ -66,18 +107,33 @@ function Program({ device, allowed }: { device: DeviceView; allowed?: DeviceAllo
         { id: "remove", label: t("workspace.remove"), icon: Trash2, danger: true, onSelect: () => setAsking("remove") },
       ]}/>
     </div>
-    {why && <p className="cp-device-problem" role="status"><CircleAlert size={18} aria-hidden/>{t(`copilot.device.blocked.${why}`, { name, computer: deviceName })}</p>}
+    {why && <p className="cp-device-problem" role="status"><CircleAlert size={18} aria-hidden/>{t(`copilot.device.blocked.${why}`, { name, computer: deviceName, version })}</p>}
+    {!why && device.untested && <p className="cp-device-note" role="note"><Info size={18} aria-hidden/>{t("copilot.device.untested", { name, version })}</p>}
     {!refused && <div className="cp-device-options">
-      <Option label={t("copilot.device.main")} checked={device.main} onChange={main => change({ id, main })}
-        hint={elsewhere === "organization" && t("copilot.device.blocked.organization", { name, computer: deviceName })}/>
-      {(device.handover || allowed?.remote) && <Option label={t("copilot.device.handover")} checked={device.handover} disabled={!device.handover}
-        hint={!device.handover && there} onChange={() => change({ id, handover: false })}/>}
-      {(device.remote || allowed?.remote) && <Option label={t("copilot.device.remote")} checked={device.remote} disabled={!device.remote}
-        hint={!device.remote && (elsewhere === "person" ? t("copilot.device.blocked.person", { name, computer: deviceName }) : there)} onChange={() => change({ id, remote: false })}/>}
-      {(device.changes || allowed?.changes) && <Option label={t("copilot.device.changes")} checked={device.changes} disabled={!device.changes}
-        hint={!device.changes && there} onChange={() => change({ id, changes: false })}/>}
-      {(device.outside || allowed?.outside) && <Option label={t("copilot.device.outside")} checked={device.outside} disabled={!device.outside}
-        hint={!device.outside && there} onChange={() => change({ id, outside: false })}/>}
+      <Line label={t("copilot.device.main")} hint={elsewhere && t(`copilot.device.blocked.${elsewhere}`, { name, computer: deviceName })}>
+        <div className="cp-device-switch"><Switch aria-label={t("copilot.device.main")} checked={device.main} onCheckedChange={main => change({ id, main })}/></div>
+      </Line>
+      <Line label={t("copilot.device.folder")}>{folder ? <strong dir="auto">{folder}</strong> : <span>{t("copilot.device.folder.none")}</span>}</Line>
+      <Answers device={device}/>
+      {levels.length > 1 && <Line label={t("copilot.device.level")} hint={level === "outside" && t("copilot.device.level.outsideHint")}>
+        <SelectControl className="ow-ui-select" aria-label={t("copilot.device.level")} aria-describedby={isClosed ? locked : undefined} value={level} onChange={event => change({ id, ...rightsOf(event.target.value as DeviceLevel) })}>
+          {levels.map(entry => <option key={entry} value={entry} disabled={!isWithin(entry, level)}>{t(`copilot.device.level.${entry}`)}</option>)}
+        </SelectControl>
+      </Line>}
+      {level !== "read" && <Line label={t("copilot.device.asks")} hint={t(allowed?.asks === "always" ? "copilot.device.asks.organization" : `copilot.device.asks.${device.asks}Hint`)}>
+        <SelectControl className="ow-ui-select" aria-label={t("copilot.device.asks")} aria-describedby={isClosed ? locked : undefined} value={device.asks} disabled={allowed?.asks === "always"}
+          onChange={event => change({ id, asks: event.target.value as DeviceAsks })}>
+          {deviceAsks.map(entry => <option key={entry} value={entry} disabled={entry === "outside" && device.asks !== entry}>{t(`copilot.device.asks.${entry}`)}</option>)}
+        </SelectControl>
+      </Line>}
+      {(device.handover || device.remote || allowed?.remote) && <Line label={t("copilot.device.from")}>
+        <div className="cp-device-from" role="group" aria-label={t("copilot.device.from")}>
+          {(["handover", "remote"] as const).map(entry => <label key={entry} className="cp-device-check">
+            <Checkbox checked={device[entry]} disabled={!device[entry]} aria-describedby={device[entry] ? undefined : locked} onChange={() => change({ id, [entry]: false })}/>{t(`copilot.device.${entry}`)}
+          </label>)}
+        </div>
+      </Line>}
+      {isClosed && <small id={locked} className="cp-device-closed">{t("copilot.device.turnOnThere", { computer: deviceName })}</small>}
     </div>}
     {error && <p className="cp-error" role="alert">{error}</p>}
     {asking === "rename" && <Dialog title={t("copilot.device.rename")} focus={input} onClose={close}>

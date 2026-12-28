@@ -134,7 +134,7 @@ function asked({ ask }: RunView): ProgramWorkAsk | undefined {
   const input = (ask.input ?? {}) as Partial<ProgramWorkAsk>;
   return {
     id: ask.id, kind: input.kind ?? "other", title: input.title ?? ask.question,
-    ...(input.detail && { detail: input.detail }), ...(input.outside && { outside: true as const }),
+    ...(input.detail && { detail: input.detail }), ...(input.outside && { outside: true as const }), ...(input.holds && { holds: true as const }),
   };
 }
 /** What a call would write, so that nobody allows a message they have not read. The rest is on the request's page. */
@@ -158,7 +158,7 @@ const definition: CapabilityDefinition = {
       type: "array", items: object({
         item: word, thread: word, run: word, session: word, name: word, deviceName: word, state: { enum: ["running", "waiting", "done", "failed", "cancelled"] },
         steps: { type: "array", items: object({ id: word, capability: word, title: word, outcome: word }, ["id", "capability", "title", "outcome"]) }, stepCount: { type: "integer" },
-        ask: object({ id: word, kind: word, title: word, detail: word, outside: { type: "boolean", enum: [true] }, capability: word, effect: word, link: word }, ["id", "kind", "title"]),
+        ask: object({ id: word, kind: word, title: word, detail: word, outside: { type: "boolean", enum: [true] }, holds: { type: "boolean", enum: [true] }, capability: word, effect: word, link: word }, ["id", "kind", "title"]),
         error: word, startedAt: { type: "number" }, endedAt: { type: "number" },
       }, ["item", "name", "deviceName", "state", "steps", "stepCount", "startedAt"]),
     },

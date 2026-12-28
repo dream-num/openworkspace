@@ -106,7 +106,7 @@ test("a program on a person's computer is connected by its person alone and with
     assert.equal((await app.capability("admin.setting.change", { key: DEVICE_RULE, value, expectedVersion: 0 }, owner)).status, 400, value.join());
   }
   await rule(["text", "everyone", "agent:codex"]);
-  assert.deepEqual((await ok<DeviceList>("copilot.device.list", {})).allowed, { agents: ["codex"], reach: "text", changes: false, outside: false, remote: false });
+  assert.deepEqual((await ok<DeviceList>("copilot.device.list", {})).allowed, { agents: ["codex"], reach: "text", changes: false, outside: false, remote: false, asks: "outside", versions: [] });
   await refused("copilot.device.bind", { ...codex, agent: "claude" }, /does not allow this agent/);
   await refused("copilot.device.bind", { ...codex, remote: true }, /does not allow this permission/);
   await refused("copilot.device.bind", { ...codex, changes: true }, /does not allow this permission/);
@@ -273,6 +273,52 @@ test("a turn is answered on the person's computer: with the workspace's tools, i
   // The computer closes, and the connection is removed while it works.
   await ok("copilot.device.remove", { id: mac.id });
   assert.match((await until(bare.id, "failed")).error ?? "", /no longer connected/);
+});
+
+test("a program works in its folder without a question, one yes may hold for a conversation, and versions are the administrator's (decision 0152)", async (t) => {
+  const { app, owner, grace, lee, ok, refused, rule, until, computer } = await workspace(t);
+  await rule(everything);
+  const bound = await ok<DeviceBound>("copilot.device.bind", { ...codex, changes: true, outside: true, asks: "outside" });
+  assert.equal(bound.device.asks, "outside");
+  const mac = computer(bound);
+  const run = await ok<RunView>("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Fix it and push." });
+  const turn = await mac.claim();
+  assert.deepEqual(await turn.hear({ type: "ask", id: "a1", kind: "edit", title: "notes/garden.md" }), { type: "answer", id: "a1", allow: true });
+  await turn.say({ type: "step", id: "a1", kind: "edit", title: "notes/garden.md", ended: "done" });
+  assert.deepEqual(await turn.hear({ type: "ask", id: "a2", kind: "command", title: "npm test" }), { type: "answer", id: "a2", allow: true });
+  await turn.say({ type: "step", id: "a2", kind: "command", title: "npm test", ended: "done" });
+  // Leaving the sandbox is asked, and this one yes is for the conversation.
+  const push = { kind: "command", title: "git push origin main", outside: true } as const;
+  const asking = turn.hear({ type: "ask", id: "a3", ...push });
+  const { ask } = await until(run.id, "waiting");
+  assert.equal((ask?.input as { holds?: boolean }).holds, true);
+  await refused("copilot.device.hold", { run: run.id, ask: "another" }, /can no longer be answered/);
+  assert.notEqual((await app.capability("copilot.device.hold", { run: run.id, ask: ask!.id }, lee)).status, 200);
+  assert.ok([403, 501].includes((await app.capability("copilot.device.hold", { run: run.id, ask: ask!.id }, { ...grace, "x-workspace-client": "cli" })).status));
+  await ok("copilot.device.hold", { run: run.id, ask: ask!.id });
+  assert.deepEqual(await asking, { type: "answer", id: "a3", allow: true });
+  await turn.say({ type: "step", id: "a3", kind: "command", title: push.title, ended: "done" });
+  assert.deepEqual(await turn.hear({ type: "ask", id: "a4", ...push }), { type: "answer", id: "a4", allow: true });
+  await turn.say({ type: "step", id: "a4", kind: "command", title: push.title, ended: "done" }, { type: "done", state: "done", answer: "Pushed" });
+  // What ran without a question is told as what was asked is.
+  assert.deepEqual((await until(run.id, "done")).steps.map(step => [step.title, step.outcome]), [
+    ["notes/garden.md", "done"], ["npm test", "done"], ["git push origin main", "done"], ["git push origin main", "done"],
+  ]);
+  await refused("copilot.device.hold", { run: run.id, ask: ask!.id }, /can no longer be answered/);
+
+  // A new version of the program: known to the administrator by its number alone, allowed for all with one change.
+  await mac.seen({ version: "0.190.2", untested: true });
+  assert.deepEqual(await ok("copilot.device.versions", {}, owner), { versions: [{ agent: "codex", version: "0.190.2", computers: 1, untested: true }] });
+  assert.equal((await app.capability("copilot.device.versions", {}, { ...owner, "x-workspace-client": "cli" })).status, 200);
+  await refused("copilot.device.versions", {}, /administrator/i);
+  await rule([...everything, "allowed:codex:0.190"]);
+  assert.deepEqual(await mac.seen(), { tasks: [], versions: [{ agent: "codex", version: "0.190", allow: true }] });
+  assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].untested, undefined);
+  await rule([...everything, "stopped:codex:0.190"]);
+  assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].stopped, true);
+  await refused("copilot.device.start", { device: mac.id, key: mac.key, prompt: "Hello" }, /stopped this version of Codex/);
+  await rule([...everything, "always"]);
+  assert.equal((await ok<DeviceList>("copilot.device.list", {})).devices[0].asks, "always");
 });
 
 test("the person's assistant hands work to a program that takes it, and nobody else can ask it", async (t) => {

@@ -9,7 +9,7 @@ import type {
   ResearchReportView,
 } from "@open-workspace/core/outside-connections";
 import type {
-  ActivityView, AgentCallInvitation, AgentCallingSettings, AgentFace, AgentPersona, DeviceAgent, DeviceChoice, DeviceModel, DeviceProblem, DeviceSaid, DeviceTold, DeviceWork, FailureView, RunAttachment, RunState, RunStep, RunTarget, RunTime, RunView, WorkSource,
+  ActivityView, AgentCallInvitation, AgentCallingSettings, AgentFace, AgentPersona, DeviceAgent, DeviceAsks, DeviceChoice, DeviceModel, DeviceProblem, DeviceSaid, DeviceTold, DeviceWork, FailureView, RunAttachment, RunState, RunStep, RunTarget, RunTime, RunView, WorkSource,
 } from "@open-workspace/copilot-contracts";
 import type { AgentSkillRole, SkillScope, SkillState, SkillText, UsedSkill } from "@open-workspace/core/skills";
 import { token } from "@open-workspace/server-core/module";
@@ -246,6 +246,12 @@ export interface StoredDevice {
   device: string; deviceName: string; agent: DeviceAgent; name: string; version?: string; folder?: string;
   changes: boolean; outside: boolean; remote: boolean; handover: boolean; main: boolean;
   models: DeviceModel[]; choice: DeviceChoice; problem?: DeviceProblem;
+  /** `always` when absent. */
+  asks?: DeviceAsks;
+  /** Its client was not tested with this version. */
+  untested?: true;
+  /** Commands outside the sandbox, as digests, that the person allowed for a conversation, oldest first. */
+  held?: { session: string; command: string }[];
   /** The digest of the key its computer holds. */
   key: string;
   revision: number; createdAt: number; seenAt?: number;
@@ -374,7 +380,8 @@ export interface CopilotRepository {
   dailyBriefings(workspace: string, userId: string, limit: number): Promise<StoredDailyBriefing[]>;
   putDailyBriefing(entry: StoredDailyBriefing): Promise<void>;
   /** A person's programs, in the order they were connected. */
-  devices(workspace: string, person: string): Promise<StoredDevice[]>;
+  /** A person's, or everybody's. */
+  devices(workspace: string, person?: string): Promise<StoredDevice[]>;
   device(workspace: string, id: string): Promise<StoredDevice | undefined>;
   /** Adds one with revision 0, or changes the one that still has it. False when it does not. `seenAt` is left alone. */
   putDevice(device: StoredDevice, expectedRevision: number): Promise<boolean>;

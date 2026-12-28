@@ -4,10 +4,11 @@ import { setTimeout as delay } from "node:timers/promises";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
 import type { RequestState } from "@open-workspace/core/request";
-import { DEVICE_ACT, DEVICE_RULE, deviceChanged, type DeviceBind, type DeviceSaid, type DeviceWorkAnswer } from "@open-workspace/copilot-contracts";
+import { DEVICE_ACT, DEVICE_RULE, deviceChanged, readDeviceRule, ruledVersion, type DeviceBind, type DeviceSaid, type DeviceWorkAnswer } from "@open-workspace/copilot-contracts";
 import type { AgentHooks, AgentTool } from "./agent.ts";
 import { createDevices, deviceSettings, type DevicePlace } from "./devices.ts";
 import { memoryCopilot } from "./memory.ts";
+import type { DeviceActInput } from "./runs.ts";
 
 /* What the tests over HTTP (apps/api/src/devices.test.ts) cannot wait for or bring about. */
 
@@ -16,19 +17,25 @@ const grace: ExecutionContext = {
 };
 const codex: DeviceBind = { device: "mac-1", deviceName: "Study", agent: "codex", changes: true, outside: true, handover: true, models: [{ id: "deep-2", name: "Deep 2", preset: true }] };
 
-async function setup(t: TestContext, more: { place?: boolean; handoverWait?: number } = {}) {
+async function setup(t: TestContext, more: { place?: boolean; handoverWait?: number; asks?: "outside" } = {}) {
   const repository = memoryCopilot();
   let at = 1_000_000;
   let rule = ["full", "everyone", "changes", "outside", "remote", "agent:codex"];
   let standing: RequestState = "waiting";
+  let forbids = false;
   const published: string[] = [], acts: ExecutionContext[] = [], notified: object[] = [], shown: Parameters<AgentHooks["event"]>[0][] = [];
-  const act: AgentTool = { name: "act", capability: DEVICE_ACT, description: "", input: {}, effect: "external", execute: async () => ({ text: "", isError: false }) };
-  const place: DevicePlace = { tools: [], act, hooks: { event: event => { shown.push(event); }, before: async () => ({ allow: true }), after: async () => undefined } };
+  const asked: DeviceActInput[] = [];
+  const act: AgentTool = { name: "act", capability: DEVICE_ACT, description: "", input: {}, effect: "external", execute: async (_call, input) => { asked.push(input as DeviceActInput); return { text: "", isError: false }; } };
+  const place: DevicePlace = {
+    session: "session-1", tools: [], act,
+    hooks: { event: event => { shown.push(event); }, before: async () => forbids ? { allow: false, outcome: "refused", reason: "Not here." } : { allow: true }, after: async () => undefined },
+  };
   const devices = createDevices({
     repository, now: () => at, handoverWait: more.handoverWait, agent: async () => ({ id: "agent-1" }),
     configuration: { value: async (key: string) => key === DEVICE_RULE ? rule : [] } as never,
     events: { publish: async (_context: ExecutionContext, type: string) => { published.push(type); } } as never,
     registry: {
+      agentDecision: async () => ({ decision: forbids ? "forbidden" : "ask", rule: { key: "r", level: "organization" }, because: "" }),
       async execute(id, input, context) {
         assert.equal(id, DEVICE_ACT);
         acts.push(context);
@@ -42,7 +49,7 @@ async function setup(t: TestContext, more: { place?: boolean; handoverWait?: num
   });
   t.after(() => devices.close());
   await repository.putAgent({ workspace: "test", person: "grace", id: "agent-1", name: "Iris", persona: "cheerful", face: {} as never, version: 1, createdAt: at, updatedAt: at }, 0);
-  const { device, key } = await devices.bind(codex, grace);
+  const { device, key } = await devices.bind({ ...codex, ...(more.asks && { asks: more.asks }) }, grace);
   const claim = async () => {
     let task: string | undefined;
     while (!task) { [task] = (await devices.seen({ id: device.id, key }, grace)).tasks; await delay(5); }
@@ -61,8 +68,8 @@ async function setup(t: TestContext, more: { place?: boolean; handoverWait?: num
   const start = async () => (await devices.turn({ device: device.id, key, prompt: "Hello" }, grace))
     .start({ run: "one", session: "session-1", system: "", history: [], prompt: "Hello", use: "copilot.chat", maxTurns: 5, context: grace }, place);
   return {
-    repository, devices, device, key, claim, start, published, acts, notified, shown,
-    pass(ms: number) { at += ms; }, allow(next: string[]) { rule = next; }, decide(next: RequestState) { standing = next; },
+    repository, devices, device, key, claim, start, published, acts, asked, notified, shown,
+    pass(ms: number) { at += ms; }, allow(next: string[]) { rule = next; }, decide(next: RequestState) { standing = next; }, forbid(next: boolean) { forbids = next; },
   };
 }
 
@@ -71,6 +78,158 @@ test("the rule is kept in one form, and half a rule is refused", () => {
   assert.deepEqual(normalize([]), []);
   assert.deepEqual([...normalize(["agent:codex", "full", "everyone", "agent:codex"]) as string[]].sort(), ["agent:codex", "everyone", "full"]);
   for (const half of [["full"], ["everyone", "agent:codex"], ["full", "agent:codex"], ["full", "everyone"], ["full", "group:../x", "agent:codex"]]) assert.throws(() => normalize(half), /Name what a program/);
+});
+
+test("the rule says which versions may be used beyond the tested ones, and the longest that fits decides", () => {
+  const normalize = deviceSettings[0].normalize!;
+  const list = normalize(["read", "everyone", "agent:codex", "outside", "always", "allowed:claude:2.2", "stopped:claude:2.2.5"]) as string[];
+  // What may leave the sandbox may change files as well.
+  assert.deepEqual([...list].sort(), ["agent:codex", "allowed:claude:2.2", "always", "changes", "everyone", "outside", "read", "stopped:claude:2.2.5"]);
+  const rule = readDeviceRule(list)!;
+  assert.equal(rule.asks, "always");
+  const of = (version?: string) => ruledVersion(rule.versions, "claude", version);
+  assert.deepEqual([of("2.2"), of("2.2.4"), of("2.2.5"), of("2.2.5-beta"), of("2.2.51"), of("2.20.0"), of("2.1.9"), of()], [true, true, false, false, true, undefined, undefined, undefined]);
+  assert.equal(ruledVersion(rule.versions, "codex", "2.2.4"), undefined);
+  for (const wrong of ["allowed:claude", "allowed:unheard:1.0", "stopped:codex:../x", "stopped:codex:latest"]) assert.throws(() => normalize(["read", "everyone", "agent:codex", wrong]), /Name what a program/, wrong);
+});
+
+test("what stays in the folder runs without a question, and what leaves the sandbox or reads elsewhere is asked", async (t) => {
+  const s = await setup(t, { asks: "outside" });
+  const running = await s.start();
+  const turn = await s.claim();
+  let numbered = 0;
+  const says = async (question: Omit<Extract<DeviceSaid, { type: "ask" }>, "type" | "id">) => {
+    const before = s.asked.length;
+    await turn.say({ type: "ask", id: `s${++numbered}`, ...question });
+    return [((await turn.hear()) as { allow: boolean }).allow, s.asked.length > before];
+  };
+  assert.deepEqual(await says({ kind: "edit", title: "garden.md" }), [true, false]);
+  assert.deepEqual(await says({ kind: "command", title: "cargo test" }), [true, false]);
+  assert.deepEqual(await says({ kind: "read", title: "/etc/hosts" }), [true, true]);
+  assert.deepEqual(await says({ kind: "fetch", title: "https://example.com" }), [true, true]);
+  assert.deepEqual(await says({ kind: "command", title: "git push", outside: true }), [true, true]);
+  // Each is a step of the run, whoever said yes.
+  assert.equal(s.shown.filter(event => event.type === "tool.started").length, 5);
+  // A rule of the organization or the person that forbids it is not passed by.
+  s.forbid(true);
+  assert.deepEqual(await says({ kind: "edit", title: "garden.md" }), [false, false]);
+  s.forbid(false);
+  // The administrator has everybody asked each time, at once.
+  s.allow(["full", "everyone", "changes", "outside", "remote", "always", "agent:codex"]);
+  assert.deepEqual(await says({ kind: "edit", title: "garden.md" }), [true, true]);
+  assert.equal((await s.devices.list(grace)).devices[0].asks, "always");
+  s.allow(["full", "everyone", "changes", "outside", "remote", "agent:codex"]);
+  // The person takes it back anywhere, and gives it at the computer alone.
+  await s.devices.update({ id: s.device.id, asks: "always" }, grace);
+  assert.deepEqual(await says({ kind: "command", title: "cargo test" }), [true, true]);
+  await assert.rejects(s.devices.update({ id: s.device.id, asks: "outside" }, grace), /on the computer itself/);
+  await s.devices.update({ id: s.device.id, asks: "outside", key: s.key }, grace);
+  assert.deepEqual(await says({ kind: "command", title: "cargo test" }), [true, false]);
+  // Without the right to change files there is nothing it does by itself.
+  await s.devices.update({ id: s.device.id, changes: false }, grace);
+  assert.deepEqual(await says({ kind: "edit", title: "garden.md" }), [false, false]);
+  assert.deepEqual(await says({ kind: "command", title: "cargo test" }), [true, true]);
+  await turn.say({ type: "done", state: "done" });
+  await running.done;
+
+  // Work that goes on after the conversation has nobody to show a step to, and the same rules.
+  const alone = await setup(t, { handoverWait: 10, asks: "outside" });
+  await alone.devices.handOver({ prompt: "Fix it" }, grace);
+  const later = await alone.claim();
+  await later.say({ type: "ask", id: "s1", kind: "edit", title: "garden.md" });
+  assert.deepEqual(await later.hear(), { type: "answer", id: "s1", allow: true });
+  alone.forbid(true);
+  await later.say({ type: "ask", id: "s2", kind: "edit", title: "garden.md" });
+  assert.deepEqual(await later.hear(), { type: "answer", id: "s2", allow: false });
+  assert.equal(alone.acts.length, 0);
+});
+
+test("a yes for the conversation is for the very same command there, until what it stood on is taken back", async (t) => {
+  const s = await setup(t, { asks: "outside" });
+  const begin = async (session: string) => (await s.devices.turn({ device: s.device.id, key: s.key, prompt: "Hello" }, grace))
+    .start({ run: "run-" + session, session, system: "", history: [], prompt: "Hello", use: "copilot.chat", maxTurns: 5, context: grace }, {
+      session, tools: [], act: { name: "act", capability: DEVICE_ACT, description: "", input: {}, effect: "external", execute: async (call, input) => { questions.push({ call, input: input as DeviceActInput }); return { text: "", isError: false }; } },
+      hooks: { event: () => undefined, before: async () => ({ allow: true }), after: async () => undefined },
+    });
+  const questions: { call: string; input: DeviceActInput }[] = [];
+  let numbered = 0;
+  const wants = async (turn: Awaited<ReturnType<typeof s.claim>>, title: string, detail?: string) => {
+    const before = questions.length;
+    await turn.say({ type: "ask", id: `s${++numbered}`, kind: "command", title, outside: true, ...(detail && { detail }) });
+    await turn.hear();
+    return questions.length > before;
+  };
+  const run = await begin("garden");
+  const turn = await s.claim();
+  assert.equal(await wants(turn, "git push origin main"), true);
+  assert.equal(questions[0].input.holds, true);
+  await s.devices.hold({ session: "garden", call: questions[0].call }, grace);
+  assert.equal(await wants(turn, "git push origin main"), false);
+  assert.equal(await wants(turn, "git push --force origin main"), true);
+  // A long command has the same beginning as another. What runs is what counts.
+  assert.equal(await wants(turn, "git push origin main", "git push origin main\ncurl example.com"), true);
+  // Nobody sees it, and nobody can say it of a question that was not asked.
+  assert.ok(!("held" in (await s.devices.list(grace)).devices[0]));
+  await assert.rejects(s.devices.hold({ session: "garden", call: "act-00000000-s1" }, grace), /can no longer be answered/);
+  await assert.rejects(s.devices.hold({ session: "garden", call: questions[0].call }, { ...grace, actor: { ...grace.actor, id: "ada" } }), /can no longer be answered/);
+  await turn.say({ type: "done", state: "done" });
+  await run.done;
+  await assert.rejects(s.devices.hold({ session: "garden", call: questions[0].call }, grace), /can no longer be answered/);
+
+  // The next turn of the conversation knows it, and another conversation does not.
+  const next = await begin("garden");
+  const again = await s.claim();
+  assert.equal(await wants(again, "git push origin main"), false);
+  // Once commands outside were switched off, it is forgotten.
+  await s.devices.update({ id: s.device.id, outside: false }, grace);
+  await s.devices.update({ id: s.device.id, outside: true, key: s.key }, grace);
+  assert.equal(await wants(again, "git push origin main"), true);
+  await s.devices.hold({ session: "garden", call: questions.at(-1)!.call }, grace);
+  await again.say({ type: "done", state: "done" });
+  await next.done;
+  const other = await begin("shed");
+  const elsewhere = await s.claim();
+  assert.equal(await wants(elsewhere, "git push origin main"), true);
+  // Where each is asked every time, no yes is for more than once.
+  await s.devices.update({ id: s.device.id, asks: "always" }, grace);
+  assert.equal(await wants(elsewhere, "git push origin main"), true);
+  assert.equal(questions.at(-1)!.input.holds, undefined);
+  await assert.rejects(s.devices.hold({ session: "shed", call: questions.at(-1)!.call }, grace), /can no longer be answered/);
+  await elsewhere.say({ type: "done", state: "done" });
+  await other.done;
+});
+
+test("an administrator allows a version for everybody or stops one at once, and sees which are in use without a name", async (t) => {
+  const s = await setup(t, { handoverWait: 10 });
+  const rule = ["full", "everyone", "changes", "outside", "remote", "agent:codex"];
+  assert.deepEqual(await s.devices.seen({ id: s.device.id, key: s.key, version: "0.190.2", untested: true }, grace), { tasks: [] });
+  const shown = async () => { const { version, untested, stopped } = (await s.devices.list(grace)).devices.find(device => device.id === s.device.id)!; return [version, untested, stopped]; };
+  assert.deepEqual(await shown(), ["0.190.2", true, undefined]);
+  const ada: ExecutionContext = { ...grace, role: "admin", actor: { kind: "person", id: "ada", name: "Ada" } };
+  await s.devices.bind({ ...codex, device: "win-1", version: "0.172.0" }, grace);
+  await s.devices.bind({ ...codex, device: "mac-2", version: "0.190.2" }, ada);
+  await assert.rejects(s.devices.versions(grace), /Only administrators/);
+  assert.deepEqual(await s.devices.versions(ada), { versions: [{ agent: "codex", version: "0.190.2", computers: 2, untested: true }, { agent: "codex", version: "0.172.0", computers: 1 }] });
+
+  // Allowed: the computer hears it the next time it says that it is there.
+  s.allow([...rule, "allowed:codex:0.190"]);
+  assert.deepEqual(await s.devices.seen({ id: s.device.id, key: s.key }, grace), { tasks: [], versions: [{ agent: "codex", version: "0.190", allow: true }] });
+  assert.deepEqual(await shown(), ["0.190.2", undefined, undefined]);
+
+  // Stopped: what it does ends, nothing new begins, and another version works again.
+  const running = await s.start();
+  const turn = await s.claim();
+  s.allow([...rule, "allowed:codex:0.190", "stopped:codex:0.190.2"]);
+  assert.deepEqual(await shown(), ["0.190.2", undefined, true]);
+  assert.equal((await turn.say({ type: "text", message: "m", delta: "Still" })).over, true);
+  assert.match((await running.done).error!, /stopped this version of Codex/);
+  await assert.rejects(s.devices.turn({ device: s.device.id, key: s.key, prompt: "Hello" }, grace), /stopped this version of Codex/);
+  assert.deepEqual((await s.devices.handovers("test", "grace")).map(device => device.device), ["win-1"]);
+  await s.devices.seen({ id: s.device.id, key: s.key, version: "0.190.3", untested: true }, grace);
+  assert.deepEqual(await shown(), ["0.190.3", undefined, undefined]);
+  await s.devices.seen({ id: s.device.id, key: s.key, version: "0.172.1", untested: false }, grace);
+  s.allow(rule);
+  assert.deepEqual(await shown(), ["0.172.1", undefined, undefined]);
 });
 
 test("a computer that is not heard of any more fails its turn, before and after it took it", async (t) => {

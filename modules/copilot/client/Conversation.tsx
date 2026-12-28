@@ -605,6 +605,7 @@ function TurnView({ turn, target, store, sourceLabels, showFeedbackRequest }: { 
       <details className="cp-ask-details"><summary>{t("copilot.source.details")}</summary><code>{turn.ask.capability}</code></details>
       <div className="cp-ask-actions">
         <Button variant="outlined" {...decisions.click("deny", () => answer(turn, false))}>{t("copilot.ask.deny")}</Button>
+        {act?.holds && <Button variant="outlined" {...decisions.click("hold", () => answer(turn, true, true))}>{t("copilot.device.act.hold")}</Button>}
         <Button variant="filled" {...decisions.click("allow", () => answer(turn, true))}>{t("copilot.ask.allow")}</Button>
       </div>
       {/* The question is a request (AP3): it is decided here, on its page, or on a phone, by the same decision. */}

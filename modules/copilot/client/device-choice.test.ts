@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { DeviceAllowance, DeviceView } from "@open-workspace/copilot-contracts";
-import { choose, chosen, obstacle, trouble } from "./device-choice.ts";
+import { ruledVersion, type DeviceAllowance, type DeviceVersionRule, type DeviceView } from "@open-workspace/copilot-contracts";
+import { choose, chosen, isWithin, levelOf, obstacle, rightsOf, ruleVersion, trouble, unruleVersion } from "./device-choice.ts";
 
 const models: DeviceView["models"] = [
   { id: "large", name: "Large", efforts: ["low", "medium", "high"], effort: "medium", speeds: [{ id: "fast", name: "Fast" }], preset: true },
   { id: "small", name: "Small", efforts: ["low", "medium"], effort: "low" },
   { id: "plain", name: "Plain" },
 ];
-const allowed: DeviceAllowance = { agents: ["codex"], reach: "read", changes: false, outside: false, remote: true };
+const allowed: DeviceAllowance = { agents: ["codex"], reach: "read", changes: false, outside: false, remote: true, asks: "outside", versions: [] };
 const device = { remote: true, online: true, models, choice: {} } as unknown as DeviceView;
 
 test("a connected program answers with its own defaults until its person chooses", () => {
@@ -38,6 +38,31 @@ test("the page says first what is furthest from working", () => {
   assert.equal(obstacle({ ...device, remote: false, problem: "signed_out" }, allowed), "signed_out");
   assert.equal(obstacle({ ...device, problem: "missing", refused: true }, allowed), "refused");
   assert.equal(obstacle(device, undefined), "refused");
+  assert.equal(obstacle({ ...device, stopped: true, untested: true, problem: "failed" }, allowed), "stopped");
+  // A version nobody tried answers as long as it can be held to reading. One that cannot does not start.
+  assert.equal(obstacle({ ...device, untested: true }, allowed), undefined);
+  assert.equal(obstacle({ ...device, untested: true, problem: "failed" }, allowed), "untested");
+  assert.equal(obstacle({ ...device, untested: true, problem: "signed_out" }, allowed), "signed_out");
   // On its own computer it works without being let start from elsewhere.
   assert.equal(trouble({ ...device, remote: false, online: false }, allowed), undefined);
+});
+
+test("what a program may do on its computer is one choice, and each includes the one before it", () => {
+  for (const level of ["read", "changes", "outside"] as const) assert.equal(levelOf(rightsOf(level)), level);
+  assert.deepEqual(rightsOf("outside"), { changes: true, outside: true });
+  assert.ok(isWithin("read", "read") && isWithin("changes", "outside") && !isWithin("outside", "changes"));
+});
+
+test("a new version is allowed with its series, a faulty one stopped alone, and either is taken back", () => {
+  const claude: DeviceVersionRule = { agent: "claude", version: "2.2", allow: true };
+  const allowedNow = ruleVersion([claude], "codex", "0.190.2-alpha.1", "allow");
+  assert.deepEqual(allowedNow, [claude, { agent: "codex", version: "0.190", allow: true }]);
+  // Allowed again, there is one word on it and not two.
+  assert.deepEqual(ruleVersion(allowedNow, "codex", "0.190.4", "allow"), allowedNow);
+  const stopped = ruleVersion(allowedNow, "codex", "0.190.4", "stop");
+  assert.deepEqual([ruledVersion(stopped, "codex", "0.190.4"), ruledVersion(stopped, "codex", "0.190.5")], [false, true]);
+  assert.deepEqual(ruleVersion(stopped, "codex", "0.190.4", "stop"), stopped);
+  assert.deepEqual(unruleVersion(stopped, "codex", "0.190.4"), allowedNow);
+  assert.deepEqual(unruleVersion(allowedNow, "codex", "0.190.4"), [claude]);
+  assert.deepEqual(unruleVersion([claude], "codex", "0.190.4"), [claude]);
 });

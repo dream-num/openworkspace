@@ -5,7 +5,8 @@ import { Monitor } from "@open-workspace/client-core/ui/icons";
 import { Popover } from "@open-workspace/client-core/ui/Popover";
 import { Radio } from "@open-workspace/client-core/ui/Radio";
 import type { DeviceList, DeviceView } from "@open-workspace/copilot-contracts";
-import { choose, chosen, knownEfforts, obstacle, trouble } from "./device-choice";
+import { choose, chosen, obstacle, trouble } from "./device-choice";
+import { useNames } from "./device-names";
 import { changeDevice } from "./device-store";
 
 /*
@@ -13,14 +14,6 @@ import { changeDevice } from "./device-store";
  * Which program that is, is set up in Settings and not chosen in a conversation. The composer never changes to the
  * organization's model by itself.
  */
-
-function useNames() {
-  const t = useT();
-  return {
-    effort: (id: string) => knownEfforts.some(known => known === id) ? t(`copilot.device.effort.${id}`) : id.charAt(0).toUpperCase() + id.slice(1),
-    speed: ({ id, name }: { id: string; name: string }) => id === "fast" || name.toLowerCase() === "fast" ? t("copilot.device.speed.fast") : name,
-  };
-}
 
 function Choices({ title, pills, children }: { title: string; pills?: boolean; children: ReactNode }) {
   const id = useId();

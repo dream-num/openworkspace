@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} a {device} només accepta preguntes fetes en aquell ordinador. Per preguntar des d’un altre lloc, permet-ho allà a la configuració.",
   "copilot.device.refused.attachments": "No es poden donar fitxers a aquest agent. La teva organització només li permet rebre el que escrius.",
   "copilot.device.refused.handover": "Cap agent dels teus ordinadors no està a punt per encarregar-se de la feina del teu assistent.",
+  "copilot.device.refused.hold": "Aquesta pregunta ja no es pot respondre per a tota la conversa.",
+  "copilot.device.refused.administrator": "Només els administradors poden veure quines versions s’estan fent servir.",
   "copilot.device.refused.task": "Aquesta feina ja no es conserva.",
   "copilot.device.offline": "{device} no té connexió. Obre-hi Open Workspace i torna-ho a provar.",
   "copilot.device.failed": "{name} a {device} no ha pogut acabar.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{name} té la sessió tancada a {device}. Inicia-la allà.",
   "copilot.device.problem.missing": "{name} ja no està instal·lat a {device}.",
   "copilot.device.problem.failed": "{name} no s’inicia a {device}. Comprova-ho allà a la configuració.",
+  "copilot.device.problem.stopped": "La teva organització ha aturat aquesta versió de {name}. Actualitza’l a {device}.",
 };

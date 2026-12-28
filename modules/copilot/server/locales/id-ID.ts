@@ -331,6 +331,8 @@ export default {
   "copilot.device.refused.remote": "{name} di {device} hanya menerima pertanyaan dari komputer itu. Untuk bertanya dari tempat lain, izinkan di setelan pada komputer itu.",
   "copilot.device.refused.attachments": "File tidak dapat diberikan ke agen ini. Organisasi Anda hanya mengizinkannya menerima yang Anda ketik.",
   "copilot.device.refused.handover": "Tidak ada agen di komputer Anda yang siap mengambil pekerjaan dari asisten Anda.",
+  "copilot.device.refused.hold": "Pertanyaan ini tidak bisa lagi dijawab untuk seluruh percakapan.",
+  "copilot.device.refused.administrator": "Hanya administrator yang dapat melihat versi yang sedang digunakan.",
   "copilot.device.refused.task": "Pekerjaan ini tidak lagi disimpan.",
   "copilot.device.offline": "{device} sedang offline. Buka Open Workspace di sana, lalu coba lagi.",
   "copilot.device.failed": "{name} di {device} tidak dapat menyelesaikannya.",
@@ -347,4 +349,5 @@ export default {
   "copilot.device.problem.signed_out": "{name} belum login di {device}. Login di komputer tersebut.",
   "copilot.device.problem.missing": "{name} tidak lagi terinstal di {device}.",
   "copilot.device.problem.failed": "{name} tidak dapat dimulai di {device}. Periksa di setelan pada komputer itu.",
+  "copilot.device.problem.stopped": "Organisasi Anda menghentikan versi {name} ini. Perbarui di {device}.",
 };
