@@ -268,6 +268,33 @@ test("the names are in the person's language, and what cannot be done says why",
   for (const entry of off) expect(entry.off, entry.id).toMatch(/[\u4e00-\u9fff]/);
 });
 
+test("in the desktop client a language that nobody chose is the client's own", async ({ page, request }) => {
+  const { book } = await madeSheet(request);
+  const client = await around(page);
+  // What the client's script does before the page starts (apps/desktop/web/src/page.js).
+  await page.addInitScript(() => {
+    if (window.top !== window) return;
+    localStorage.setItem("open-workspace:locale", "zh-CN");
+    const mark = () => {
+      document.documentElement.dataset.client = "desktop";
+    };
+    if (document.documentElement) mark();
+    else new MutationObserver(() => document.documentElement && mark()).observe(document, { childList: true });
+  });
+  const opened = async () => {
+    await page.goto(`/#/file/${book.id}`);
+    await client.ready();
+    return (await client.heard()).head!.menus[0].label;
+  };
+  expect(await opened()).toBe("文件");
+  await expect(page.locator("html")).toHaveAttribute("lang", "zh-CN");
+  // What the person chose goes before it.
+  await setLanguage(request, "en-US");
+  await page.reload();
+  await client.ready();
+  await expect.poll(async () => (await client.heard()).head!.menus[0].label).toBe("File");
+});
+
 test("only the page's own window is heard, and only a frame of this version is left out", async ({ page, request }) => {
   const { book } = await madeSheet(request);
   const client = await around(page);

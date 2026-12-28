@@ -1,5 +1,6 @@
 import { sanitizePackLayout } from "@open-workspace/core/interface";
 import type { EffectiveInterface, InterfacePackLayout, InterfaceThemeMode } from "@open-workspace/core/interface";
+import { inDesktop } from "./desktop.ts";
 import {
   applyLayout,
   applyPalette,
@@ -29,6 +30,11 @@ const BROADCAST_CHANNEL = "ow.interface.appearance";
 
 /** Timeout before falling back to the first installed pack or platform own frames so broken assets never white-screen. */
 export const PACK_LOAD_TIMEOUT_MS = 4_000;
+/**
+ * In the desktop client, which names the pack whose frames leave the editor's surroundings to it. Another pack would
+ * put its own rail beside the document, and the client shows an outline of the document until the page has drawn it.
+ */
+const PACK_LOAD_TIMEOUT_IN_CLIENT_MS = 30_000;
 
 let activeOrgScope: string | undefined;
 let activePackId: string | undefined;
@@ -273,7 +279,8 @@ export async function bootInterfacePack(
     }
   }
 
-  const installedId = await loadAndInstallPack(chosen, descriptors, options?.timeoutMs ?? PACK_LOAD_TIMEOUT_MS);
+  const patience = queryPack && inDesktop() ? PACK_LOAD_TIMEOUT_IN_CLIENT_MS : PACK_LOAD_TIMEOUT_MS;
+  const installedId = await loadAndInstallPack(chosen, descriptors, options?.timeoutMs ?? patience);
   if (installedId) {
     // Only overwrite cache if no explicit ephemeral query override was supplied.
     if (!queryPack) storageSet(CACHE_LAST_PACK, installedId);

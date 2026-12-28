@@ -5,6 +5,7 @@ import { formatters } from "@open-workspace/intl/format";
 import { negotiate } from "@open-workspace/intl/negotiate";
 import { session } from "./account";
 import { callCapability } from "./capabilities";
+import { inDesktop } from "./desktop";
 import {
   applyLocale,
   getLocale,
@@ -45,11 +46,30 @@ function organizationTexts(view: LocalizationPreferencesView) {
 }
 
 /**
+ * In the desktop client a language that nobody chose is the client's own, which follows the system. The page starts
+ * with it (apps/desktop/web/src/page.js) and keeps it, so that an editor speaks as the menus around it do. What the
+ * person or their organization chose goes before it, as in the client.
+ */
+function asClient(view: LocalizationPreferencesView): LocalizationPreferencesView {
+  const nobodyChose = ({ own, source, locked }: { own?: unknown; source: string; locked?: unknown }) =>
+    own === undefined && source === "default" && !locked;
+  const locale = getLocale();
+  if (!inDesktop() || !nobodyChose(view.preferences.uiLocale) || !view.allowedUiLocales.includes(locale)) return view;
+  const context = { ...view.context, uiLocale: locale };
+  if (nobodyChose(view.preferences.formatLocale)) {
+    const { hourCycle } = new Intl.DateTimeFormat(locale, { hour: "numeric" }).resolvedOptions();
+    Object.assign(context, { formatLocale: locale, hourCycle: hourCycle ?? context.hourCycle });
+  }
+  return { ...view, context };
+}
+
+/**
  * Shows the resolved language with its texts. The language's catalogs and the organization's pack arrive together,
  * and only the latest view asked for is shown: an older answer arriving late never replaces a newer language or
  * pack (GAT-11). Nothing is drawn again from the start, so what a person is typing stays as it is.
  */
-export async function apply(view: LocalizationPreferencesView) {
+export async function apply(resolved: LocalizationPreferencesView) {
+  const view = asClient(resolved);
   const request = ++appliedSequence;
   const loading = organizationTexts(view);
   await loadLocale(view.context.uiLocale, { organizationPack: loading }).catch(() => {});
@@ -69,10 +89,12 @@ export async function refresh(options?: { languageChange?: boolean }) {
   const request = ++readSequence;
   const applied = appliedSequence;
   const expectedWorkspace = (await session())?.principal?.workspace?.id;
-  const view = await callCapability<LocalizationPreferencesView>("localization.preferences.get", {
-    deviceTimeZone: deviceTimeZone(),
-    expectedWorkspace,
-  });
+  const view = asClient(
+    await callCapability<LocalizationPreferencesView>("localization.preferences.get", {
+      deviceTimeZone: deviceTimeZone(),
+      expectedWorkspace,
+    }),
+  );
   const latest = () => request === readSequence && applied === appliedSequence;
   if (!latest()) return view;
   // An organization setting can change the effective language for the person who saved it.
