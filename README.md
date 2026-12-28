@@ -508,7 +508,7 @@ Use these [single-machine sizing estimates](docs/guides/performance.md) as a sta
 
 Oxlint uses [@amamo/oxlint-config](oxlint.config.ts) for TypeScript, React and Node.js. [Oxfmt](.oxfmtrc.json) formats the same code and supported project files. Tailwind CSS linting and class sorting use [compare.css](modules/office/client/comparison/compare.css) and apply only to the [Office comparison viewer](modules/office/client/comparison/viewer/).
 
-Both tools check **whole changed files**, including untracked files. Locally the comparison starts at the common ancestor of `HEAD` and `origin/main`, or at `HEAD` when the remote branch is unavailable. CI uses the pull request base or the previous push revision.
+Both tools check **whole changed files**, including untracked files. Locally the comparison starts at the common ancestor of `HEAD` and `origin/main`, or at `HEAD` when the remote branch is unavailable. For pull requests, CI compares the checked-out merge commit with its first parent so that new commits on the base branch stay out of the check. For pushes, it uses the previous revision.
 
 ```sh
 pnpm lint          # Report lint findings
