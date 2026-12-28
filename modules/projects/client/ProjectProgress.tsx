@@ -13,7 +13,7 @@ import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import { groupBusinessEvents } from "@open-workspace/core/groups";
 import { conversationRoute } from "@open-workspace/core/navigation";
-import { PROJECT_CAPABILITIES, projectProgressFacts } from "@open-workspace/core/projects";
+import { computedField, PROJECT_CAPABILITIES, projectProgressFacts } from "@open-workspace/core/projects";
 import type {
   ProjectGate,
   ProjectHealth,
@@ -251,22 +251,24 @@ function RuleEditor({ goal, reload, initial }: Props) {
             <summary>
               {t("projects.work.requiredFields")} · {rule.required?.length ?? 0}
             </summary>
-            {work.fields.map((f) => (
-              <label className="pw-inline" key={f.id}>
-                <Checkbox
-                  checked={rule.required?.includes(f.id) ?? false}
-                  onChange={(event) =>
-                    change({
-                      ...rule,
-                      required: event.target.checked
-                        ? [...(rule.required ?? []), f.id]
-                        : rule.required?.filter((id) => id !== f.id),
-                    })
-                  }
-                />
-                {f.name}
-              </label>
-            ))}
+            {work.fields
+              .filter((f) => !computedField(f.kind))
+              .map((f) => (
+                <label className="pw-inline" key={f.id}>
+                  <Checkbox
+                    checked={rule.required?.includes(f.id) ?? false}
+                    onChange={(event) =>
+                      change({
+                        ...rule,
+                        required: event.target.checked
+                          ? [...(rule.required ?? []), f.id]
+                          : rule.required?.filter((id) => id !== f.id),
+                      })
+                    }
+                  />
+                  {f.name}
+                </label>
+              ))}
           </details>
         )}
       </fieldset>
@@ -461,9 +463,9 @@ export function ProgressSummary({ goal, reload, risk, ready }: Props & { risk?: 
             )}
           </div>
         </header>
-        {(!writing || stale) && (
+        {!writing && (
           <div className="pc-live" aria-live="polite">
-            <p>{stale ? automatic : updates.length ? since : t("projects.collab.auto")}</p>
+            <p>{updates.length ? since : t("projects.collab.auto")}</p>
           </div>
         )}
         {manager && references.length > 0 && (
@@ -507,6 +509,23 @@ export function ProgressSummary({ goal, reload, risk, ready }: Props & { risk?: 
         {writing && manager && (
           <div className="pw-stack">
             <p className="pd-note">{t("projects.collab.audience")}</p>
+            {stale && (
+              <div className="pc-stale pc-warning" aria-live="polite">
+                <div>
+                  <p>{t("projects.collab.changed")}</p>
+                  <small>{automatic}</small>
+                  <small>
+                    {t("projects.collab.openBreakdown", {
+                      high: facts.highPriorityOpen,
+                      parents: facts.parentsWithOpenChildren,
+                    })}
+                  </small>
+                </div>
+                <button type="button" disabled={busy} onClick={edit}>
+                  {t("projects.panel.refresh")}
+                </button>
+              </div>
+            )}
             <textarea
               ref={editor}
               rows={4}
@@ -588,14 +607,6 @@ export function ProgressSummary({ goal, reload, risk, ready }: Props & { risk?: 
                 {t("projects.collab.publish")}
               </button>
             </div>
-            {stale && (
-              <output className="pc-stale">
-                {t("projects.collab.changed")}
-                <button type="button" disabled={busy} onClick={edit}>
-                  {t("projects.panel.refresh")}
-                </button>
-              </output>
-            )}
             {error && <p role="alert">{error}</p>}
           </div>
         )}

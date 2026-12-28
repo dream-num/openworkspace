@@ -2,7 +2,7 @@ import { expect } from "@playwright/test";
 import { turnOnWithDefaults } from "./support/features";
 import { CORE, freshServer, makeAdministrator } from "./support/first-run";
 import { startModelStub, STUB_KEY } from "./support/model-stub.mjs";
-import { test } from "./support/project-work";
+import { chooseLayout, test } from "./support/project-work";
 import { startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -89,6 +89,17 @@ test("a status post, personal portfolio and task discussion survive navigation a
   await updates.getByRole("button", { name: "Follow", exact: true }).click();
   await expect(updates.getByRole("button", { name: "Following" })).toBeVisible();
   await page.goto("/#/projects/portfolio");
+  // The account may already follow more projects than fit on the first page.
+  const portfolios = page.locator(".pd-portfolios");
+  await expect(portfolios.getByRole("button", { name: "Create" })).toBeEnabled();
+  const next = portfolios
+    .locator(":scope > .prj-actions")
+    .getByRole("button", { name: "Next", exact: true, disabled: false });
+  await expect(portfolios.locator(".pd-grid")).toBeVisible();
+  while (!(await portfolioCard.count()) && (await next.count())) {
+    await next.click();
+    await expect(portfolios.locator(".pd-grid")).toBeVisible();
+  }
   await expect(portfolioCard).toContainText("Proofs ready for review");
   await expect(portfolioCard).toContainText(task.title);
   await page.locator(".pd-portfolios").getByRole("button", { name: "Create" }).click();
@@ -214,14 +225,55 @@ test("a thousand projected tasks keep list and board rendering bounded and searc
     await route.fulfill({ response, json: source });
   });
   await page.goto("/#/projects/p/" + goal.id + "?section=progress");
-  await expect(page.locator(".pt-entry")).toHaveCount(50);
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  const grid = page.locator(".pw-scroll[data-virtual=true]");
+  const entries = grid.locator(".pt-entry");
+  await expect(entries.first()).toBeVisible();
+  expect(await entries.count()).toBeLessThan(50);
+  await expect(page.locator(".pt-entry").nth(12)).toBeInViewport({ ratio: 0.99 });
+  await page.screenshot({ path: info.outputPath("full-table.png") });
+  const cells = grid.locator(".pw-data");
+  await cells.first().press("Control+End");
+  await expect(grid.locator('[data-position="999-4"]')).toBeFocused();
+  await expect(entries.last().locator(".pw-index")).toContainText("1,000");
+  expect(await entries.count()).toBeLessThan(50);
+  await page.screenshot({ path: info.outputPath("virtual-end.png") });
+  await page.keyboard.press("Control+Home");
+  await expect(grid.locator('[data-position="0-0"]')).toBeFocused();
+  const first = await grid.locator('[data-position="0-3"]').boundingBox();
+  const bounds = await grid.boundingBox();
+  await page.mouse.move(first!.x + 5, first!.y + 6);
+  await page.mouse.down();
+  await page.mouse.move(first!.x + 5, bounds!.y + bounds!.height - 3, { steps: 6 });
+  await expect.poll(() => grid.evaluate((node) => node.scrollTop)).toBeGreaterThan(1600);
+  await page.mouse.up();
+  await expect(grid.locator(".pw-data[data-selected=true]").first()).toBeVisible();
+  await page.screenshot({ path: info.outputPath("drag-scroll.png") });
+  const copied = await grid.locator(".pw-data:focus").evaluate((cell) => {
+    const clipboardData = new DataTransfer();
+    cell.dispatchEvent(new ClipboardEvent("copy", { bubbles: true, clipboardData }));
+    return clipboardData.getData("text/plain").split("\n").length;
+  });
+  expect(copied).toBeGreaterThan(50);
+  await grid.evaluate((node) => {
+    node.scrollTop = 0;
+  });
+  await page.locator(".pw-group").selectOption("stage");
+  const group = page.locator(".pw-heading");
+  await expect(group.locator(".pw-count")).toHaveText("1,000");
+  await group.click();
+  await expect(page.locator(".pt-entry")).toHaveCount(0);
+  await expect(page.locator(".pt-pages")).toHaveCount(0);
+  await group.click();
+  await expect(entries.first()).toBeVisible();
+  expect(await entries.count()).toBeLessThan(50);
+  await chooseLayout(page, "Board");
   const lane = page.locator(".pw-lane").first();
   await expect(lane.locator(".pw-card")).toHaveCount(50);
   await lane.getByRole("button", { name: "Show more" }).click();
   await expect(lane.locator(".pw-card")).toHaveCount(100);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole("searchbox", { name: "Find a task or event" }).fill("Packaging 999");
+  await page.locator(".pw-commands").getByRole("button", { name: "Find a task or event", exact: true }).click();
+  await page.getByRole("combobox", { name: "Find a task or event" }).fill("Packaging 999");
   await expect(page.locator(".pw-card")).toHaveCount(1);
   await expect(page.locator(".pw-card")).toContainText("Packaging 999");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);

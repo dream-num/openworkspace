@@ -4,7 +4,7 @@ import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayTimeZone } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
 import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
-import { defaultProjectWork, isWorkNumber, PROJECT_CAPABILITIES } from "@open-workspace/core/projects";
+import { defaultProjectWork, PROJECT_CAPABILITIES, storedWorkValues } from "@open-workspace/core/projects";
 import type {
   ProjectCellChange,
   ProjectRecord,
@@ -13,11 +13,13 @@ import type {
   WorkView,
 } from "@open-workspace/core/projects";
 import { createTimeService } from "@open-workspace/intl/time";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { projectApi } from "./project-api";
 import { createProjectTask, task } from "./project-sources";
 import type { ProjectItem, Task } from "./project-sources";
 import { useCurrentProjectPreferences } from "./use-project-preferences";
+import { parseCell, parseGrid, validInput, writableCell } from "./work-grid";
+import type { GridArea } from "./work-grid";
 import { changeRows, emptyView, workModel, withoutField } from "./work-model";
 
 interface Preferences {
@@ -65,44 +67,114 @@ export function useWork(
       ),
     [current, work, tasks, t, locale, me, today],
   );
-  const views = [...local.views, ...work.views];
-  // The account may become available after the project on a cold navigation.
-  const [custom, setView] = useState<WorkView>();
+  const [filterField, showFilters] = useState<string>();
+  const [slice, setSlice] = useState<string>();
+  const [drafts, setDrafts] = useState(() => new Map<string, { base: WorkView; value: WorkView }>());
+  const [selection, choose] = useState<{ personal?: string }>();
+  const [feedback, notify] = useState<{ text: string; taskId?: string }>();
+  const linked = new URLSearchParams(location.hash.split("?")[1]).get("view");
+  const shared = work.views.find((v) => v.id === linked);
   const preferred =
     local.views.find((v) => v.id === local.defaultView) ?? work.views.find((v) => v.id === work.defaultView);
-  const draft = useMemo(
-    () => custom ?? (initial && initial !== preferred?.layout ? emptyView(initial) : (preferred ?? emptyView("list"))),
-    [custom, initial, preferred],
-  );
+  const start = useMemo(() => emptyView(initial ?? "list"), [initial]);
+  const savedView =
+    shared ??
+    (selection !== undefined
+      ? local.views.find((v) => v.id === selection.personal)
+      : initial && initial !== preferred?.layout
+        ? undefined
+        : preferred);
+  const team = !!savedView && work.views.includes(savedView);
+  const viewKey = (entry?: WorkView, sharedView = false) => (entry ? (sharedView ? "team:" : "mine:") + entry.id : "");
+  const key = viewKey(savedView, team);
+  const pending = drafts.get(key);
+  const base = savedView ?? start;
+  const draft = pending?.value ?? base;
+  const stale = !!pending && JSON.stringify(pending.base) !== JSON.stringify(base);
+  const dirty = !!pending;
+  function discard() {
+    setDrafts((previous) => {
+      const next = new Map(previous);
+      next.delete(key);
+      return next;
+    });
+    setSlice(undefined);
+  }
+  function setView(next?: WorkView, sharedView = false) {
+    const params = new URLSearchParams(location.hash.split("?")[1]);
+    if (next && sharedView) params.set("view", next.id);
+    else params.delete("view");
+    history.replaceState(history.state, "", location.hash.split("?")[0] + (params.size ? "?" + params : ""));
+    // replaceState does not emit a navigation event when switching between team views.
+    choose({ personal: !sharedView ? next?.id : undefined });
+    setSlice(undefined);
+    showFilters(undefined);
+    notify(undefined);
+    setError("");
+  }
   const view = useMemo(() => {
     let result = draft;
-    for (const { field } of [...draft.columns, ...draft.filters, ...draft.sorts, { field: draft.group }]) {
+    for (const { field } of [
+      ...draft.columns,
+      ...draft.filters,
+      ...draft.sorts,
+      { field: draft.group },
+      { field: draft.swimlane },
+      { field: draft.sliceBy },
+      { field: draft.measure },
+      { field: draft.colorBy },
+    ]) {
       if (field && !model.names.has(field)) result = withoutField(result, field);
     }
     return result;
   }, [model, draft]);
   const group = view.group || (view.layout === "board" ? "stage" : "");
-  const update = (patch: Partial<WorkView>) => setView({ ...view, ...patch });
-  const [undo, setUndo] = useState<{ work: ProjectWork; version: number }>();
+  function update(patch: Partial<WorkView>) {
+    const next = { ...view, ...patch };
+    if (next.sliceBy !== view.sliceBy) setSlice(undefined);
+    if (next.swimlane === (next.group || "stage")) next.swimlane = undefined;
+    setDrafts((previous) => {
+      const result = new Map(previous);
+      if (JSON.stringify(next) === JSON.stringify(base)) result.delete(key);
+      else result.set(key, { value: next, base: pending?.base ?? base });
+      return result;
+    });
+  }
+  // A history entry is valid only for the exact project revision that produced it.
+  const [edits, setEdits] = useState<{ past: ProjectWork[]; future: ProjectWork[]; version: number }>();
+  const active = edits?.version === current.version ? edits : undefined;
+  function remember(version: number) {
+    setEdits({ version, past: [...(active?.past.slice(-9) ?? []), work], future: [] });
+  }
+  function restore(direction: "past" | "future") {
+    const target = active?.[direction].at(-1);
+    if (!active || !target) return;
+    return () =>
+      run(async () => {
+        const version = await persist(target, current, false);
+        setEdits({
+          version,
+          past: direction === "past" ? active.past.slice(0, -1) : [...active.past, work],
+          future: direction === "future" ? active.future.slice(0, -1) : [...active.future, work],
+        });
+      });
+  }
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   const [selected, select] = useState<string[]>([]);
   const [collapsed, collapse] = useState<string[]>([]);
   const canEdit = !!goal.canEdit && goal.state === "active";
-  if (useInputsChanged(view.id, group, view.layout, view.scope, view.query, view.filters)) {
+  if (useInputsChanged(key, group, view.layout, view.scope, view.query, view.filters, slice)) {
     select([]);
     collapse([]);
   }
-  useEffect(() => {
-    if (!undo) return;
-    const timer = window.setTimeout(() => setUndo(undefined), 9000);
-    return () => window.clearTimeout(timer);
-  }, [undo]);
+  if (useInputsChanged(key)) setSlice(undefined);
   async function run(action: () => Promise<void>) {
     if (running.current) return false;
     running.current = true;
     setBusy(true);
+    notify(undefined);
     setError("");
     try {
       await action();
@@ -119,10 +191,19 @@ export function useWork(
   async function persist(next: ProjectWork, base = current, reversible = true) {
     const result = await projectApi.updateGoal({ projectId: goal.id, expectedVersion: base.version, work: next });
     setLatest(result);
-    setUndo(reversible ? { version: result.version, work } : undefined);
+    if (reversible) remember(result.version);
+    else setEdits(undefined);
     reload();
+    return result.version;
   }
-  const write = (next: ProjectWork) => run(() => persist(next));
+  const write = (next: ProjectWork) =>
+    run(async () => {
+      await persist(next);
+    });
+  const saveTeam = (next: ProjectWork) =>
+    run(async () => {
+      await persist(next, current, false);
+    });
   async function personal(next: Preferences) {
     if (!remote.value) {
       setError(remote.error || t("projects.loading"));
@@ -155,22 +236,28 @@ export function useWork(
       reload();
     });
   async function changeCells(changes: ProjectCellChange[]) {
+    if (!changes.length) return;
+    const report = () => {
+      if (changes.length > 1)
+        notify({
+          text: t("projects.work.changedCells", {
+            cells: changes.length,
+            tasks: new Set(changes.map((c) => c.taskId)).size,
+          }),
+        });
+    };
     const rows = new Map(work.rows.map((row) => [row.taskId, row]));
     const checked = changes.map((change) => {
       const { taskId, field, values } = change;
       const row = rows.get(taskId) ?? { taskId, values: [] };
-      const previous =
-        field === "stage" || field === "priority"
-          ? row[field]
-            ? [row[field]]
-            : []
-          : (row.values.find((cell) => cell.fieldId === field)?.values ?? []);
+      const previous = storedWorkValues(row, field);
       const next = changeRows({ ...work, rows: [row] }, [taskId], [taskId], field, values);
       rows.set(taskId, next.rows[0]);
       return { ...change, previous };
     });
     if (!current.plan?.work) {
       await persist({ ...work, rows: [...rows.values()] });
+      report();
       return;
     }
     const result = await callCapability<{ version: number }>(PROJECT_CAPABILITIES.workChange, {
@@ -185,19 +272,32 @@ export function useWork(
         version: result.version,
         plan: { ...current.plan, work: { ...work, rows: [...rows.values()] } },
       });
-      setUndo({ work, version: result.version });
-    } else setUndo(undefined);
+      remember(result.version);
+    } else setEdits(undefined);
+    report();
     reload();
   }
-  function change(ids: string[], field: string, values: string[], before?: string | null) {
+  function change(ids: string[], field: string, values: string[], before?: string | null, lane?: string) {
     return run(async () => {
+      if (lane !== undefined && view.swimlane) {
+        const moved = changeRows(work, ordered, ids, field, values, before);
+        const next = changeRows(
+          moved,
+          moved.rows.map((row) => row.taskId),
+          ids,
+          view.swimlane,
+          lane ? [lane] : [],
+        );
+        await persist(next);
+        return;
+      }
       if (field === "owner") {
         const item = tasks.find((task) => task.id === ids[0]);
         if (!item || !values[0] || ids.length !== 1 || !goal.scheduleId || item.projectList !== goal.scheduleId)
           throw new Error(label("sharedOnly"));
         if (item.assigneeId !== values[0]) {
           await patch(item, { projectAssignee: values[0] });
-          setUndo(undefined);
+          setEdits(undefined);
           reload();
           return;
         }
@@ -205,77 +305,121 @@ export function useWork(
       }
       if (before === undefined && ids.length <= 500)
         await changeCells(ids.map((taskId) => ({ taskId, field, values })));
-      else await persist(changeRows(work, ordered, ids, field, values, before));
+      else {
+        await persist(changeRows(work, ordered, ids, field, values, before));
+        if (ids.length > 1) notify({ text: t("projects.work.changedCells", { cells: ids.length, tasks: ids.length }) });
+      }
     });
   }
-  function paste(targets: ProjectItem[], fields: string[], text: string) {
-    const lines =
-      model.fields.get(fields[0])?.kind === "longText" && !text.includes("\t")
-        ? [text]
-        : text.replace(/\r?\n$/, "").split(/\r?\n/);
-    const changes: ProjectCellChange[] = [];
-    function invalid(row: number, column: number) {
-      setError(t("projects.work.pasteInvalid", { row: row + 1, column: column + 1 }));
+  function paste(targets: ProjectItem[], fields: string[], text: string, areas: GridArea[]) {
+    const grid = parseGrid(text);
+    if (!grid) return setError(label("rangeLimit"));
+    const size = grid[0].length;
+    const uneven = grid.findIndex((row) => row.length !== size);
+    if (uneven >= 0) {
+      return setError(
+        t("projects.work.pasteInvalid", { row: uneven + 1, column: Math.min(size, grid[uneven].length) + 1 }),
+      );
     }
-    for (const [index, line] of lines.entries()) {
-      const target = targets[index];
-      if (!target || target.kind !== "task") return invalid(index, 0);
-      for (const [column, raw] of line.split("\t").entries()) {
-        const field = fields[column];
-        const kind = model.fields.get(field)?.kind;
-        if ((!kind && field !== "stage" && field !== "priority") || changes.length >= 500)
-          return invalid(index, column);
-        if (raw && kind && ["number", "currency", "percent"].includes(kind) && !isWorkNumber(raw, kind))
-          return invalid(index, column);
-        const cells = !raw
-          ? []
-          : kind === "range"
-            ? raw.split(" – ")
-            : kind === "people" || kind === "multiple" || kind === "file"
-              ? raw.split(", ")
-              : [raw];
-        const values: string[] = [];
-        const choices = model.options.get(field);
-        for (const cell of cells) {
-          if (!choices) {
-            values.push(cell);
-            continue;
+    const changes: ProjectCellChange[] = [];
+    const seen = new Set<string>();
+    for (const { top, bottom, left, right } of areas) {
+      const height = Math.max(grid.length, bottom - top + 1);
+      const width = Math.max(size, right - left + 1);
+      if (changes.length + height * width > 500) return setError(label("rangeLimit"));
+      if (height % grid.length || width % size) return setError(label("pasteError"));
+      for (let row = 0; row < height; row++) {
+        const target = targets[top + row];
+        for (let col = 0; col < width; col++) {
+          const key = fields[left + col];
+          const field = model.fields.get(key);
+          const position = top + row + "-" + (left + col);
+          const values = parseCell(grid[row % grid.length][col % size], field, model.options.get(key));
+          if (
+            !target ||
+            target.kind !== "task" ||
+            !writableCell(key, field) ||
+            !values ||
+            seen.has(position) ||
+            (key === "parentTask" && values[0] && !model.canParent(target.id, values[0])) ||
+            (field?.kind === "relation" && values.includes(target.id))
+          ) {
+            return setError(t("projects.work.pasteInvalid", { row: row + 1, column: col + 1 }));
           }
-          const candidates = choices.filter((option) => option.name === cell || option.id === cell);
-          if (candidates.length !== 1) return invalid(index, column);
-          values.push(candidates[0].id);
+          seen.add(position);
+          changes.push({ taskId: target.id, field: key, values });
         }
-        changes.push({ taskId: target.id, field, values });
       }
     }
     void run(() => changeCells(changes));
   }
-  function create(title: string, destination: string, before?: string) {
-    let created = false;
+  function defaultsForView() {
+    const values = new Map<string, string>();
+    // Infer only unambiguous project fields. A filter never assigns, schedules or completes a task.
+    if (!view.any || view.filters.length === 1) {
+      for (const filter of view.filters) {
+        const { field, op, value } = filter;
+        if (op !== "is" || !value || view.filters.some((other) => other !== filter && other.field === field)) continue;
+        const definition = model.fields.get(field);
+        if (!writableCell(field, definition) || field === "parentTask" || definition?.kind === "relation") continue;
+        const resolved = model.relative.get(field)?.get(value) ?? value;
+        const options = model.options.get(field);
+        if (options && !options.some((o) => o.id === resolved)) continue;
+        if (definition && !validInput(definition, [resolved])) continue;
+        values.set(field, resolved);
+      }
+    }
+    if (view.sliceBy && slice !== undefined && writableCell(view.sliceBy, model.fields.get(view.sliceBy)))
+      values.set(view.sliceBy, slice);
+    return values;
+  }
+  async function created(item: ProjectItem, defaults = defaultsForView(), before?: string) {
+    const edited = before || defaults.size;
+    try {
+      if (edited) {
+        const fresh = await projectApi.getGoal(goal.id, displayTimeZone());
+        const baseWork = fresh.plan?.work ?? work;
+        const ids = [...new Set([...ordered, ...baseWork.rows.map((row) => row.taskId), item.id])];
+        let next = changeRows(baseWork, ids, [item.id], "", [], before);
+        for (const [field, value] of defaults) {
+          next = changeRows(
+            next,
+            next.rows.map((row) => row.taskId),
+            [item.id],
+            field,
+            value ? [value] : [],
+          );
+        }
+        await persist(next, fresh, false);
+      } else reload();
+      if (
+        view.query ||
+        view.scope ||
+        view.filters.length ||
+        slice !== undefined ||
+        view.hidden.length ||
+        view.layout === "calendar" ||
+        view.layout === "gantt"
+      ) {
+        notify({ text: t("projects.work.addedTask", { title: item.title }), taskId: item.id });
+      }
+    } catch (reason) {
+      reload();
+      setError(label("created") + " " + errorText(reason));
+      notify({ text: item.title, taskId: item.id });
+    }
+  }
+  function create(title: string, destination: string, before?: string, parent?: string, lane?: string) {
     return run(async () => {
       if (!goal.scheduleId) throw new Error(label("sharedOnly"));
-      const item = await createProjectTask(title, goal.scheduleId, group === "owner" ? destination : "", false);
-      created = true;
-      try {
-        if (
-          before ||
-          (destination && group !== "owner") ||
-          (group !== "owner" && model.fields.get(group)?.defaults?.length)
-        ) {
-          const fresh = await projectApi.getGoal(goal.id, displayTimeZone());
-          const base = fresh.plan?.work ?? work;
-          // A second quick entry can arrive before the previous task has appeared in the schedule.
-          const ids = [...new Set([...ordered, ...base.rows.map((row) => row.taskId), item.id])];
-          await persist(
-            changeRows(base, ids, [item.id], group, destination ? [destination] : [], before),
-            fresh,
-            false,
-          );
-        } else reload();
-      } catch (reason) {
-        throw new Error(label("created") + " " + errorText(reason));
-      }
-    }).then(() => created);
+      const defaults = defaultsForView();
+      if (group && group !== "state") defaults.set(group, destination);
+      if (parent) defaults.set("parentTask", parent);
+      if (lane !== undefined && view.swimlane) defaults.set(view.swimlane, lane);
+      const item = await createProjectTask(title, goal.scheduleId, defaults.get("owner") ?? "", false);
+      defaults.delete("owner");
+      await created(item, defaults, before);
+    });
   }
   const respond = (item: ProjectItem, accept: boolean) =>
     run(async () => {
@@ -301,9 +445,20 @@ export function useWork(
     model,
     view,
     group,
-    views,
     local,
     label,
+    drafts,
+    dirty,
+    team,
+    stale,
+    savedView,
+    viewKey,
+    discard,
+    saveTeam,
+    created,
+    feedback,
+    notify,
+    tasks,
     busy: busy || remote.busy,
     canEdit,
     error: error || remote.error,
@@ -324,7 +479,14 @@ export function useWork(
     respond,
     reload,
     me,
-    undo: undo?.version === current.version ? () => run(() => persist(undo.work, current, false)) : undefined,
+    today,
+    filterField,
+    showFilters,
+    slice,
+    setSlice,
+    undo: restore("past"),
+    redo: restore("future"),
+    fill: (changes: ProjectCellChange[]) => run(() => changeCells(changes)),
   };
 }
 export type Work = ReturnType<typeof useWork>;

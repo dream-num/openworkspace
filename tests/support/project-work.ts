@@ -1,4 +1,5 @@
 import { test as base } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import type { ProjectRecord } from "../../platform/core/src/projects";
 import { tool } from "./workspace";
 
@@ -24,3 +25,8 @@ export const test = base.extend<{ projects: TestProjects }>({
     for (const projectId of ids.reverse()) await tool(request, "projects_project_archive", { projectId });
   },
 });
+
+export async function chooseLayout(page: Page, name: "List" | "Board" | "Calendar" | "Gantt") {
+  await page.locator(".pw-view").click();
+  await page.locator(".pt-switch").getByRole("button", { name, exact: true }).click();
+}

@@ -359,11 +359,145 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
   const risk =
     facts.find((item) => item.kind === "risk") ?? status.digest?.signals.find((item) => item.kind === "risk");
   const visibleTasks = filter ? groups[filter] : [];
+  const lead = (
+    <div className="po-lead">
+      {!!goal.openFindingsCount && <div className="po-priority">{checks}</div>}
+      {ready && (
+        <section className="po-focus">
+          {first ? (
+            <>
+              <a href={first.href}>
+                <div>
+                  <span>
+                    <first.Icon size={18} />
+                    {t(focusTitle)}
+                  </span>
+                  <small className={first.urgent ? "po-urgent" : ""}>{first.status}</small>
+                </div>
+                <strong>
+                  {first.title}
+                  <ChevronRight size={20} />
+                </strong>
+                {first.note && <p>{first.note}</p>}
+              </a>
+              {first.person}
+              {prerequisite && (
+                <div className="po-blocked">
+                  <small>{t("projects.plan.blocked")}</small>
+                  <a
+                    href={
+                      "#/projects/p/" +
+                      encodeURIComponent(goal.id) +
+                      "?section=progress&task=" +
+                      encodeURIComponent(prerequisite.id)
+                    }
+                  >
+                    <bdi>{prerequisite.title}</bdi>
+                  </a>
+                  {prerequisite.assigneeId && (
+                    <PersonChip id={prerequisite.assigneeId} name={prerequisite.assignee} size={20} defer />
+                  )}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <span>
+                <ListChecks size={18} />
+                {t("projects.summary.action")}
+              </span>
+              <strong>
+                {rows.some((row) => row.kind === "task" && !row.item) || approvals.some((row) => !row.request)
+                  ? t("projects.panel.unavailable")
+                  : t("projects.summary.noAction")}
+              </strong>
+            </>
+          )}
+          <div className="po-shortcuts">
+            <button type="button" onClick={() => select("progress")}>
+              <CalendarDays size={16} />
+              {goal.canEdit && goal.state === "active" && !tasks.length
+                ? t("projects.summary.start")
+                : t("projects.summary.allTasks")}
+            </button>
+            <button type="button" onClick={() => select("communication")}>
+              <MessagesSquare size={16} />
+              {t("projects.summary.activity")}
+            </button>
+          </div>
+        </section>
+      )}
+      <ProgressSummary key={goal.id} goal={goal} reload={reload} risk={risk?.summary || risk?.text} ready={ready} />
+    </div>
+  );
+  const metrics = (
+    <div className="po-metrics">
+      <section className="po-tasks" aria-label={t("projects.summary.tasks")}>
+        <div className="po-heading">
+          <h2 title={t("projects.summary.liveTasks")}>{t("projects.summary.tasks")}</h2>
+          <button type="button" onClick={() => select("progress")}>
+            {t("projects.summary.manage")}
+            <ChevronRight size={16} />
+          </button>
+        </div>
+        {rows.some((row) => row.kind === "task" && !row.item) && <output>{t("projects.panel.unavailable")}</output>}
+        {schedule && (tasks.length > 0 || !rows.some((row) => row.kind === "task")) && (
+          <div className="po-counts">
+            {taskStates.map((key) => (
+              <button
+                type="button"
+                key={key}
+                data-state={key}
+                aria-pressed={filter === key}
+                disabled={!groups[key].length && filter !== key}
+                onClick={() => setFilter(filter === key ? undefined : key)}
+              >
+                <strong>{displayNumber(groups[key].length)}</strong>
+                {t(`projects.summary.${key}`)}
+              </button>
+            ))}
+          </div>
+        )}
+        {!!tasks.length && (
+          <div className="po-bands" aria-hidden>
+            {taskStates.map(
+              (key) =>
+                groups[key].length > 0 && <i key={key} data-state={key} style={{ flexGrow: groups[key].length }} />,
+            )}
+          </div>
+        )}
+        {!!tasks.length && (
+          <small title={t("projects.summary.liveTasks")}>
+            {t("projects.summary.taskCount", { count: open.length })}
+          </small>
+        )}
+        <div className="po-task-list">
+          {visibleTasks.map((task) => (
+            <div key={task.id} className="po-line">
+              <ListChecks size={16} />
+              <span className="po-copy">
+                <a href={task.href}>
+                  <bdi>{task.title}</bdi>
+                </a>
+                {(task.assigneeId || task.assignee) && (
+                  <PersonChip id={task.assigneeId} name={task.assignee} size={20} defer />
+                )}
+              </span>
+              {task.due !== undefined && (
+                <small className={task.overdue ? "po-urgent" : ""}>{date(task.due, task.allDay)}</small>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+      <PlanSummary goal={goal} />
+    </div>
+  );
   return (
     <div className="po-summary">
       <BriefSignals goal={goal} status={status} facts={facts} pending={!ready} />
       {!ready ? (
-        <LoadingBar label={t("projects.summary.loading")} />
+        <LoadingBar placement="overlay" label={t("projects.summary.loading")} />
       ) : (
         (approvals.some((row) => !row.request) || rows.some((row) => !row.item)) && (
           <p className="prj-muted">
@@ -372,141 +506,8 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
         )
       )}
       <div className="po-layout">
-        <div className="po-lead">
-          {!!goal.openFindingsCount && <div className="po-priority">{checks}</div>}
-          {ready && (
-            <section className="po-focus">
-              {first ? (
-                <>
-                  <a href={first.href}>
-                    <div>
-                      <span>
-                        <first.Icon size={18} />
-                        {t(focusTitle)}
-                      </span>
-                      <small className={first.urgent ? "po-urgent" : ""}>{first.status}</small>
-                    </div>
-                    <strong>
-                      {first.title}
-                      <ChevronRight size={20} />
-                    </strong>
-                    {first.note && <p>{first.note}</p>}
-                  </a>
-                  {first.person}
-                  {prerequisite && (
-                    <div className="po-blocked">
-                      <small>{t("projects.plan.blocked")}</small>
-                      <a
-                        href={
-                          "#/projects/p/" +
-                          encodeURIComponent(goal.id) +
-                          "?section=progress&task=" +
-                          encodeURIComponent(prerequisite.id)
-                        }
-                      >
-                        <bdi>{prerequisite.title}</bdi>
-                      </a>
-                      {prerequisite.assigneeId && (
-                        <PersonChip id={prerequisite.assigneeId} name={prerequisite.assignee} size={20} defer />
-                      )}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <>
-                  <span>
-                    <ListChecks size={18} />
-                    {t("projects.summary.action")}
-                  </span>
-                  <strong>
-                    {rows.some((row) => row.kind === "task" && !row.item) || approvals.some((row) => !row.request)
-                      ? t("projects.panel.unavailable")
-                      : t("projects.summary.noAction")}
-                  </strong>
-                </>
-              )}
-              <div className="po-shortcuts">
-                <button type="button" onClick={() => select("progress")}>
-                  <CalendarDays size={16} />
-                  {goal.canEdit && goal.state === "active" && !tasks.length
-                    ? t("projects.summary.start")
-                    : t("projects.summary.allTasks")}
-                </button>
-                <button type="button" onClick={() => select("communication")}>
-                  <MessagesSquare size={16} />
-                  {t("projects.summary.activity")}
-                </button>
-              </div>
-            </section>
-          )}
-          <ProgressSummary key={goal.id} goal={goal} reload={reload} risk={risk?.summary || risk?.text} ready={ready} />
-        </div>
-        <div className="po-metrics">
-          <section className="po-tasks" aria-label={t("projects.summary.tasks")}>
-            <div className="po-heading">
-              <h2 title={t("projects.summary.liveTasks")}>{t("projects.summary.tasks")}</h2>
-              <button type="button" onClick={() => select("progress")}>
-                {t("projects.summary.manage")}
-                <ChevronRight size={16} />
-              </button>
-            </div>
-            {rows.some((row) => row.kind === "task" && !row.item) && (
-              <p>
-                <output>{t("projects.panel.unavailable")}</output>
-              </p>
-            )}
-            {schedule && (tasks.length > 0 || !rows.some((row) => row.kind === "task")) && (
-              <div className="po-counts">
-                {taskStates.map((key) => (
-                  <button
-                    type="button"
-                    key={key}
-                    data-state={key}
-                    aria-pressed={filter === key}
-                    disabled={!groups[key].length && filter !== key}
-                    onClick={() => setFilter(filter === key ? undefined : key)}
-                  >
-                    <strong>{displayNumber(groups[key].length)}</strong>
-                    {t(`projects.summary.${key}`)}
-                  </button>
-                ))}
-              </div>
-            )}
-            {!!tasks.length && (
-              <div className="po-bands" aria-hidden>
-                {taskStates.map(
-                  (key) =>
-                    groups[key].length > 0 && <i key={key} data-state={key} style={{ flexGrow: groups[key].length }} />,
-                )}
-              </div>
-            )}
-            {!!tasks.length && (
-              <small title={t("projects.summary.liveTasks")}>
-                {t("projects.summary.taskCount", { count: open.length })}
-              </small>
-            )}
-            <div className="po-task-list">
-              {visibleTasks.map((task) => (
-                <div key={task.id} className="po-line">
-                  <ListChecks size={16} />
-                  <span className="po-copy">
-                    <a href={task.href}>
-                      <bdi>{task.title}</bdi>
-                    </a>
-                    {(task.assigneeId || task.assignee) && (
-                      <PersonChip id={task.assigneeId} name={task.assignee} size={20} defer />
-                    )}
-                  </span>
-                  {task.due !== undefined && (
-                    <small className={task.overdue ? "po-urgent" : ""}>{date(task.due, task.allDay)}</small>
-                  )}
-                </div>
-              ))}
-            </div>
-          </section>
-          <PlanSummary goal={goal} />
-        </div>
         <div className="po-main">
+          {lead}
           {!!approvals.length && (
             <section className="po-approvals">
               <div className="po-heading">
@@ -754,6 +755,7 @@ export function ProjectOverview({ goal, watches, files, select, materials, check
           </details>
         </div>
         <aside className="po-side">
+          {metrics}
           {chat && schedule && (
             <ProjectChat
               key={goal.id + "/" + room?.id}

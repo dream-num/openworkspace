@@ -2,7 +2,14 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { projectCommunicationKinds } from "@open-workspace/client-core/project-communication";
 import { approvalRequestStatuses, approvalStepStatuses } from "@open-workspace/core/approvals";
-import { GOAL_REPORT_FORMATS, PROJECT_STATES } from "@open-workspace/core/projects";
+import {
+  fieldKinds,
+  workArithmetic,
+  workAggregates,
+  workColumns,
+  GOAL_REPORT_FORMATS,
+  PROJECT_STATES,
+} from "@open-workspace/core/projects";
 import { taskStates } from "@open-workspace/core/task";
 import { argumentsOf, compareCatalogs } from "@open-workspace/intl/messages";
 import english from "./messages.ts";
@@ -56,5 +63,33 @@ test("Projects's Chinese catalog has every message, with its English source's ar
   for (const [id, text] of Object.entries(chinese).filter(([id]) => !(id in english))) {
     assert.match(id, /^projects\.(app|kind|template|menu|widget)\./);
     assert.equal((await argumentsOf(text)).size, 0, id);
+  }
+});
+
+test("project field types, calculations and built-in columns have localized display names", () => {
+  for (const key of [
+    ...fieldKinds,
+    ...workArithmetic,
+    ...workAggregates,
+    ...workColumns,
+    "completion",
+    "previous",
+    "current",
+    "next",
+    "moveToStart",
+    "moveEarlier",
+    "moveLater",
+    "moveToEnd",
+    "selectColumn",
+    "pin",
+    "unpinColumn",
+    "freeze",
+    "autoWidth",
+    "freezeLimited",
+  ] as const) {
+    if (key === "createdAt") continue;
+    const id = `projects.work.${key}` as const;
+    assert.ok(english[id], id);
+    assert.ok(chinese[id], id);
   }
 });

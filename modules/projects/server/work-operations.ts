@@ -1,6 +1,12 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { defaultProjectWork } from "@open-workspace/core/projects";
+import {
+  computedField,
+  defaultProjectWork,
+  resolveCycle,
+  storedWorkValues,
+  workRelations,
+} from "@open-workspace/core/projects";
 import type {
   ProjectRecord,
   ProjectWorkChange,
@@ -10,11 +16,11 @@ import type {
   Workload,
   WorkRow,
 } from "@open-workspace/core/projects";
-import { isPlainDate } from "@open-workspace/intl/time";
+import { createTimeService, isPlainDate } from "@open-workspace/intl/time";
 import type { ProjectsService } from "./project-service.ts";
 
 type WorkService = Pick<ProjectsService, "getGoal" | "updateGoal">;
-type Entry = ProjectWorkItem & { start?: number; end?: number };
+type Entry = ProjectWorkItem & { start?: number; end?: number; projectFields?(): WorkRow["values"] };
 
 // Aggregate after authorization and filtering. A task linked into two projects consumes time only once.
 function workload(entries: Entry[]) {
@@ -95,8 +101,25 @@ function downstream(goal: ProjectRecord, open: Set<string>, root: string, finish
   return result;
 }
 
-function collect(goal: ProjectRecord, input: ProjectWorkQuery, me: string, entries: Map<string, Entry>) {
-  const stages = new Map(goal.plan?.work?.rows.map((row) => [row.taskId, row.stage]));
+function collect(
+  goal: ProjectRecord,
+  input: ProjectWorkQuery,
+  me: string,
+  entries: Map<string, Entry>,
+  today: string,
+  locale: string,
+) {
+  const query = input.query?.trim().toLocaleLowerCase(locale);
+  const work = goal.plan?.work;
+  const model = work && workRelations(work);
+  const filters = input.filters?.map(({ field, value }) => ({
+    field,
+    value: resolveCycle(model?.fields.get(field), value, today),
+  }));
+  const fields = [...new Set(input.fields)].filter(
+    (id) => id === "stage" || id === "priority" || id === "parentTask" || model?.fields.has(id),
+  );
+  const done = new Set(goal.bindings.filter((b) => b.taskSchedule?.state === "done").map((b) => b.resource.id));
   const open = new Set(
     goal.bindings
       .filter((b) => b.taskSchedule && !["done", "dismissed"].includes(b.taskSchedule.state))
@@ -127,12 +150,45 @@ function collect(goal: ProjectRecord, input: ProjectWorkQuery, me: string, entri
     if (!task || task.state === "dismissed" || (task.state === "done" && input.filter !== "all")) continue;
     const taskId = b.resource.id;
     if (projection && !projection.has(taskId)) continue;
-    const stage = stages.get(taskId) ?? "planned";
+    if (
+      query &&
+      !taskId.toLocaleLowerCase(locale).includes(query) &&
+      !b.title?.toLocaleLowerCase(locale).includes(query)
+    )
+      continue;
+    const stored = model?.rows.get(taskId);
+    const stage = stored?.stage ?? "planned";
     const ownerId = task.assignee?.id;
     if (input.owner && ownerId !== (input.owner === "@me" ? me : input.owner)) continue;
     if (input.stage && stage !== input.stage) continue;
     if (input.dueBefore && (!task.due || task.due.date >= input.dueBefore)) continue;
     const blockedBy = blocked.get(taskId) ?? [];
+    if (
+      filters?.some(({ field, value }) => {
+        switch (field) {
+          case "id":
+            return taskId !== value;
+          case "title":
+            return b.title !== value;
+          case "stage":
+            return stage !== value;
+          case "owner":
+            return ownerId !== (value === "@me" ? me : value);
+          case "state":
+            return (task.state === "open" && task.overdue ? "late" : task.state) !== value;
+          case "due":
+            return task.due?.date !== value;
+          case "blocked":
+            return (blockedBy.length ? "yes" : "no") !== value;
+          case "parentTask":
+          case "priority":
+            return stored?.[field] !== value;
+          default:
+            return !model?.values(taskId, field).includes(value);
+        }
+      })
+    )
+      continue;
     if (
       (input.filter === "late" && !task.overdue) ||
       (input.filter === "blocked" && !blockedBy.length) ||
@@ -145,6 +201,7 @@ function collect(goal: ProjectRecord, input: ProjectWorkQuery, me: string, entri
     if (existing && (existing.blockedBy.length || !blockedBy.length)) continue;
     const row: Entry = {
       projectId: goal.id,
+      projectVersion: goal.version,
       taskId,
       title: b.title ?? taskId,
       ownerId,
@@ -156,6 +213,24 @@ function collect(goal: ProjectRecord, input: ProjectWorkQuery, me: string, entri
       blockedBy,
       downstream: next.get(taskId) ?? 0,
     };
+    if (model) {
+      const children = model.children.get(taskId);
+      row.parentTask = stored?.parentTask;
+      if (children) {
+        row.childCount = children.length;
+        row.childDone = children.filter((id) => done.has(id)).length;
+      }
+    }
+    if (fields.length)
+      row.projectFields = () =>
+        fields.map((fieldId) => {
+          const field = model?.fields.get(fieldId);
+          const values =
+            model && field && computedField(field.kind)
+              ? model.values(taskId, fieldId)
+              : storedWorkValues(stored, fieldId);
+          return { fieldId, values };
+        });
     if (projection) {
       const end = projection.get(taskId);
       if (end !== undefined && Number.isFinite(new Date(end).getTime())) row.projectedEnd = new Date(end).toISOString();
@@ -190,21 +265,25 @@ export async function queryWork(
       "Choose a single project, a starting task and an optional UTC finish time.",
     );
   }
+  const today = createTimeService().today(context.localization?.timeZone ?? "UTC");
   const entries = new Map<string, Entry>();
   let partial = false;
   const ids = [...new Set(input.projectIds)];
+  const workFields = new Set(input.fields);
+  for (const filter of input.filters ?? []) workFields.add(filter.field);
   for (let i = 0; i < ids.length; i += 3) {
     const projects = await Promise.all(
       ids.slice(i, i + 3).map(async (id) => {
         try {
-          return await service.getGoal(context, id, context.localization?.timeZone ?? "UTC", true);
+          return await service.getGoal(context, id, context.localization?.timeZone ?? "UTC", { workFields });
         } catch (error) {
           if (!(error instanceof WorkspaceError) || !["not_found", "forbidden"].includes(error.code)) throw error;
           partial = true;
         }
       }),
     );
-    for (const goal of projects) if (goal) collect(goal, input, context.actor.id, entries);
+    for (const goal of projects)
+      if (goal) collect(goal, input, context.actor.id, entries, today, context.localization?.uiLocale ?? "en-US");
   }
   const rows = [...entries.values()].sort(
     (a, b) =>
@@ -219,7 +298,11 @@ export async function queryWork(
     workload: workload(rows),
     late: rows.filter((row) => row.overdue).length,
     blocked: rows.filter((row) => row.blockedBy.length).length,
-    items: rows.slice(offset, offset + (input.limit ?? 50)).map(({ start: _start, end: _end, ...item }) => item),
+    items: rows
+      .slice(offset, offset + (input.limit ?? 50))
+      .map(({ start: _start, end: _end, projectFields, ...item }) =>
+        projectFields ? { ...item, fieldValues: projectFields() } : item,
+      ),
   };
 }
 
@@ -229,18 +312,17 @@ export async function changeWork(service: WorkService, context: ExecutionContext
   const rows = new Map<string, WorkRow>(work.rows.map((row) => [row.taskId, row]));
   const ids = new Set(goal.bindings.filter((b) => b.resource.type === "todos.item").map((b) => b.resource.id));
   const taken = new Set<string>();
-  for (const { taskId, field, values, previous } of input.changes) {
+  const today = createTimeService().today(context.localization?.timeZone ?? "UTC");
+  for (const { taskId, field, values: requested, previous } of input.changes) {
+    const definition = work.fields.find((item) => item.id === field);
+    const values = requested.map((value) => resolveCycle(definition, value, today));
     const key = JSON.stringify([taskId, field]);
     if (!ids.has(taskId) || taken.has(key))
       throw new WorkspaceError("invalid_input", "Select each readable task cell once.");
     taken.add(key);
     const row: WorkRow = rows.get(taskId) ?? { taskId, values: [] };
-    const special = field === "stage" || field === "priority";
-    const before = special
-      ? row[field]
-        ? [row[field]]
-        : []
-      : (row.values.find((cell) => cell.fieldId === field)?.values ?? []);
+    const special = field === "stage" || field === "priority" || field === "parentTask";
+    const before = storedWorkValues(row, field);
     // A precise before image permits an unrelated edit to land between read and write.
     if (
       (input.expectedVersion !== goal.version && (!previous || input.expectedVersion > goal.version)) ||
@@ -249,7 +331,7 @@ export async function changeWork(service: WorkService, context: ExecutionContext
       throw new WorkspaceError("precondition_failed", "This cell changed. Read the current values before retrying.");
     }
     if (special) {
-      if (values.length > 1) throw new WorkspaceError("invalid_input", "Select a single stage or priority.");
+      if (values.length > 1) throw new WorkspaceError("invalid_input", "Select one value for this field.");
       rows.set(taskId, { ...row, [field]: values[0] });
     } else {
       rows.set(taskId, {

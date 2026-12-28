@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { calendarDays } from "../platform/intl/src/time";
 import { call, prepareAccounts, sessionUserId, visit } from "./support/accounts";
 import { expectReadableHover } from "./support/contrast";
+import { chooseLayout } from "./support/project-work";
 import { finishProjects } from "./support/projects";
 
 test.use({ hasTouch: true });
@@ -189,11 +190,11 @@ test("the project header stays in place and inspecting a person leaves the curre
     await page.keyboard.press("Escape");
     await expect(page).toHaveURL(url);
     await tab("Progress").click();
-    const plan = content.getByRole("button", { name: /Project plan/ });
+    const plan = page.getByRole("button", { name: "Project plan" });
     await expect(plan).toHaveAttribute("aria-expanded", "false");
-    await expect(plan).toContainText("0 of 1 tasks complete");
+    await expect(plan).toHaveAccessibleDescription("0 of 1 tasks complete");
     await expect(content.locator(".pt-entry")).toBeInViewport();
-    await page.getByRole("button", { name: "Gantt", exact: true }).click();
+    await chooseLayout(page, "Gantt");
     await expect(content.getByRole("button", { name: "Compare plan" })).toHaveCount(0);
     const row = content.locator(".pt-byline .pc-chip");
     await row.locator(".pc-trigger").focus();

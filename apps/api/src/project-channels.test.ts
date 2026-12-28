@@ -8,7 +8,7 @@ import { promisify } from "node:util";
 import { toolName } from "@open-workspace/core/capability";
 import type { CatalogEntry } from "@open-workspace/core/capability";
 import { PROJECT_CAPABILITIES as caps } from "@open-workspace/core/projects";
-import type { GoalReportArtifact, ProjectRecord } from "@open-workspace/core/projects";
+import type { GoalReportArtifact, ProjectRecord, ProjectWorkResult } from "@open-workspace/core/projects";
 import { accountsServer } from "./testing.ts";
 
 // Keep the old client IDs here so a registration from a different module also fails this test.
@@ -339,11 +339,38 @@ test("Projects expose the same operations to MCP and the CLI, including reports 
     called.add(caps.progressDraft);
     const initial = await invoke<{ reasons: string[] }>(caps.workCheck, { projectId, taskId, stage: "active" });
     assert.deepEqual(initial.reasons, []);
-    await invoke(caps.workChange, {
-      projectId,
-      expectedVersion: (await read()).version,
-      changes: [{ taskId, field: "priority", values: ["high"] }],
+    const search = await invoke<ProjectWorkResult>(caps.workQuery, {
+      projectIds: [projectId],
+      query: " CHECK lab ",
+      fields: ["priority", "stage"],
     });
+    assert.equal(search.total, 1);
+    const match = search.items[0];
+    assert.equal(match.taskId, taskId);
+    assert.equal(match.stage, "planned");
+    assert.deepEqual(match.fieldValues, [
+      { fieldId: "priority", values: [] },
+      { fieldId: "stage", values: [] },
+    ]);
+    const change = {
+      projectId,
+      expectedVersion: match.projectVersion,
+      changes: [{ taskId, field: "priority", previous: match.fieldValues[0].values, values: ["high"] }],
+    };
+    await invoke(caps.workChange, change);
+    const high = await invoke<ProjectWorkResult>(caps.workQuery, {
+      projectIds: [projectId],
+      query: taskId,
+      fields: ["priority"],
+      filters: [
+        { field: "priority", value: "high" },
+        { field: "stage", value: "planned" },
+      ],
+    });
+    assert.equal(high.total, 1);
+    assert.deepEqual(high.items[0].fieldValues, [{ fieldId: "priority", values: ["high"] }]);
+    assert.ok(high.items[0].projectVersion > match.projectVersion);
+    assert.equal((await api.capability(caps.workChange, change, owner)).status, 412);
     const stage = "qa";
     const board = await invoke<ProjectRecord>(caps.goalUpdate, {
       projectId,

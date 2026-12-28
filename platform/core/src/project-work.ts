@@ -15,6 +15,11 @@ export const fieldKinds = [
   "checkbox",
   "url",
   "file",
+  "cycle",
+  "relation",
+  "lookup",
+  "rollup",
+  "formula",
 ] as const;
 export const workColors = ["slate", "blue", "teal", "green", "yellow", "orange", "red", "pink", "purple"] as const;
 export const workColumns = [
@@ -30,6 +35,9 @@ export const workColumns = [
   "author",
   "createdAt",
   "updated",
+  "completedAt",
+  "parentTask",
+  "children",
 ] as const;
 export const workOperators = [
   "is",
@@ -48,6 +56,8 @@ export interface WorkOption {
   name: string;
   color: (typeof workColors)[number];
 }
+export const workAggregates = ["sum", "average", "minimum", "maximum"] as const;
+export const workArithmetic = ["add", "subtract", "multiply", "divide"] as const;
 export interface WorkField {
   id: string;
   name: string;
@@ -56,13 +66,26 @@ export interface WorkField {
   required?: boolean;
   defaults?: string[];
   currency?: string;
+  cycleStart?: string;
+  cycleDays?: number;
+  sourceField?: string;
+  operand?: string;
+  operation?: (typeof workArithmetic)[number] | (typeof workAggregates)[number];
 }
 export interface WorkRow {
   taskId: string;
   stage?: string;
   priority?: string;
+  parentTask?: string;
   values: { fieldId: string; values: string[] }[];
 }
+
+// Compare stored cells, even when a default stage or field value is displayed.
+export function storedWorkValues(row: WorkRow | undefined, field: string) {
+  if (field === "stage" || field === "priority" || field === "parentTask") return row?.[field] ? [row[field]] : [];
+  return row?.values.find((cell) => cell.fieldId === field)?.values ?? [];
+}
+
 export interface WorkView {
   id: string;
   name: string;
@@ -75,6 +98,13 @@ export interface WorkView {
   sorts: { field: string; desc: boolean }[];
   columns: { field: string; width?: number; pinned?: boolean }[];
   hidden: string[];
+  colorBy?: string;
+  swimlane?: string;
+  columnLimit?: number;
+  compact?: boolean;
+  sliceBy?: string;
+  measure?: string;
+  aggregate?: (typeof workAggregates)[number] | "completion";
 }
 export interface ProjectActionSource {
   type: string;
@@ -191,6 +221,13 @@ const views = list(
       120,
     ),
     hidden: list(string),
+    colorBy: id,
+    swimlane: id,
+    columnLimit: { type: "integer", minimum: 1, maximum: 9999 },
+    compact: flag,
+    sliceBy: id,
+    measure: id,
+    aggregate: { type: "string", enum: [...workAggregates, "completion"] },
   }),
 );
 export const projectPreferencesSchema = record([], {
@@ -252,6 +289,11 @@ export const projectWorkSchema: JsonSchema = record(["stages", "fields", "rows",
       options,
       required: flag,
       defaults: list(string),
+      cycleStart: id,
+      cycleDays: { type: "integer", minimum: 0, maximum: 365 },
+      sourceField: id,
+      operand: id,
+      operation: { type: "string", enum: [...workArithmetic, ...workAggregates] },
       currency: { type: "string", pattern: "^[A-Z]{3}$" },
     }),
   ),
@@ -260,6 +302,7 @@ export const projectWorkSchema: JsonSchema = record(["stages", "fields", "rows",
       taskId: id,
       stage: id,
       priority: id,
+      parentTask: id,
       values: list(record(["fieldId", "values"], { fieldId: id, values: list(string) })),
     }),
     20000,
@@ -291,6 +334,84 @@ export interface ProjectWorkChange {
   expectedVersion: number;
   changes: ProjectCellChange[];
 }
+// Cycle IDs are calendar dates, independent of the viewer's locale or DST transitions.
+// A zero length selects calendar months. Callers validate the dates before use.
+export function cycleOf(field: WorkField, day: string, offset = 0) {
+  const days = field.cycleDays;
+  if (!days) {
+    const start = new Date(day.slice(0, 7) + "-01T00:00:00Z");
+    start.setUTCMonth(start.getUTCMonth() + offset);
+    return start.toISOString().slice(0, 10);
+  }
+  const anchor = Date.parse(field.cycleStart!);
+  const span = days * 86400000;
+  const index = Math.floor((Date.parse(day) - anchor) / span);
+  return new Date(anchor + (index + offset) * span).toISOString().slice(0, 10);
+}
+
+export function resolveCycle(field: WorkField | undefined, value: string, today: string) {
+  if (field?.kind !== "cycle" || !["@current", "@previous", "@next"].includes(value)) return value;
+  return cycleOf(field, today, value === "@current" ? 0 : value === "@next" ? 1 : -1);
+}
+
+export function computedField(kind?: string) {
+  return kind === "formula" || kind === "lookup" || kind === "rollup";
+}
+
+export function numericField(kind?: string) {
+  return kind === "number" || kind === "currency" || kind === "percent";
+}
+
+export function aggregateValues(op: string, values: number[]) {
+  if (!values.length) return undefined;
+  if (op === "minimum") return Math.min(...values);
+  if (op === "maximum") return Math.max(...values);
+  const sum = values.reduce((total, n) => total + n, 0);
+  return op === "average" ? sum / values.length : sum;
+}
+
+// Project relationships are evaluated only after filtering unreadable rows. Calculations
+// read source cells directly and cannot trigger another calculation or run user code.
+export function workRelations(work: ProjectWork) {
+  const rows = new Map(work.rows.map((row) => [row.taskId, row]));
+  const fields = new Map(work.fields.map((field) => [field.id, field]));
+  const children = new Map<string, string[]>();
+  for (const { taskId, parentTask } of work.rows) {
+    if (!parentTask) continue;
+    const ids = children.get(parentTask) ?? [];
+    ids.push(taskId);
+    children.set(parentTask, ids);
+  }
+  function raw(id: string, key: string) {
+    return rows.get(id)?.values.find((cell) => cell.fieldId === key)?.values ?? fields.get(key)?.defaults ?? [];
+  }
+  function values(id: string, key: string): string[] {
+    const field = fields.get(key);
+    if (!field?.sourceField || !computedField(field.kind)) return raw(id, key);
+    const { sourceField, operand, operation } = field;
+    let result: number | undefined;
+    if (field.kind === "formula") {
+      const a = Number(raw(id, sourceField)[0]),
+        b = Number(raw(id, operand!)[0]);
+      if (operation === "add") result = a + b;
+      if (operation === "subtract") result = a - b;
+      if (operation === "multiply") result = a * b;
+      if (operation === "divide" && b) result = a / b;
+    } else if (field.kind === "lookup") {
+      const target = operand === "parentTask" ? rows.get(id)?.parentTask : raw(id, operand!)[0];
+      return target ? raw(target, sourceField) : [];
+    } else {
+      const targets = operand === "children" ? (children.get(id) ?? []) : raw(id, operand!);
+      result = aggregateValues(
+        operation!,
+        targets.flatMap((task) => raw(task, sourceField).map(Number)),
+      );
+    }
+    return result !== undefined && Number.isFinite(result) ? [String(result)] : [];
+  }
+  return { fields, rows, children, values };
+}
+
 export function isWorkNumber(value: string, kind: string) {
   if (!/^-?(?:\d+\.?\d*|\.\d+)$/.test(value) || !Number.isFinite(Number(value))) return false;
   return kind !== "percent" || (Number(value) >= 0 && Number(value) <= 100);
@@ -314,6 +435,9 @@ export function defaultProjectWork(
 
 export interface ProjectWorkQuery {
   projectIds: string[];
+  query?: string;
+  fields?: string[];
+  filters?: { field: string; value: string }[];
   downstreamOf?: string;
   finishAt?: string;
   owner?: string;
@@ -326,6 +450,7 @@ export interface ProjectWorkQuery {
 export interface ProjectWorkItem {
   taskId: string;
   projectId: string;
+  projectVersion: number;
   title: string;
   ownerId?: string;
   owner?: string;
@@ -335,6 +460,10 @@ export interface ProjectWorkItem {
   overdue: boolean;
   blockedBy: string[];
   downstream: number;
+  parentTask?: string;
+  childCount?: number;
+  childDone?: number;
+  fieldValues?: WorkRow["values"];
   plannedStart?: string;
   projectedEnd?: string;
   milestones?: string[];
@@ -376,6 +505,9 @@ export const workChangeSchema = record(["projectId", "expectedVersion", "changes
 });
 const count = { type: "integer", minimum: 0 };
 export const workQuerySchema = record(["projectIds"], {
+  query: string,
+  fields: list(id),
+  filters: list(record(["field", "value"], { field: id, value: string })),
   projectIds: { ...list(id, 50), minItems: 1 },
   downstreamOf: id,
   finishAt: id,
@@ -393,9 +525,10 @@ export const workResultSchema = record(["total", "partial", "workload", "blocked
   blocked: count,
   late: count,
   items: list(
-    record(["taskId", "projectId", "title", "stage", "state", "overdue", "blockedBy", "downstream"], {
+    record(["taskId", "projectId", "projectVersion", "title", "stage", "state", "overdue", "blockedBy", "downstream"], {
       taskId: id,
       projectId: id,
+      projectVersion: { type: "integer", minimum: 1 },
       title: string,
       ...ownerFields,
       stage: id,
@@ -404,6 +537,10 @@ export const workResultSchema = record(["total", "partial", "workload", "blocked
       overdue: flag,
       blockedBy: list(id, 10000),
       downstream: count,
+      parentTask: id,
+      childCount: count,
+      childDone: count,
+      fieldValues: list(record(["fieldId", "values"], { fieldId: id, values: list(string) })),
       plannedStart: string,
       projectedEnd: string,
       milestones: list(id, 10000),

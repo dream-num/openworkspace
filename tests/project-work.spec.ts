@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import { addDays, calendarDays } from "../platform/intl/src/time";
-import { test } from "./support/project-work";
+import { chooseLayout, test } from "./support/project-work";
 import { SERVER, startEmpty, tool } from "./support/workspace";
 
 test.beforeEach(startEmpty);
@@ -20,7 +20,6 @@ test("a project field and a saved board track the same task through Tasks and Ca
   }
   const path = "/#/projects/p/" + project.id + "?section=progress";
   await page.goto(path);
-  const tabs = page.locator(".pt-switch");
   await expect(page.locator(".pt-entry")).toHaveCount(5, { timeout: 20000 });
   await page.locator(".pw-tools").getByRole("button", { name: "Fields" }).click();
   const dialog = page.locator(".pw-dialog");
@@ -36,7 +35,7 @@ test("a project field and a saved board track the same task through Tasks and Ca
   await entry.getByRole("button", { name: "Team · " + title }).click();
   await page.locator(".pw-values").getByRole("button", { name: "Design" }).click();
   await expect(entry).toContainText("Design");
-  await tabs.getByRole("button", { name: "Board" }).click();
+  await chooseLayout(page, "Board");
   const card = page.locator(".pw-card").filter({ hasText: title });
   const review = page.locator(".pw-lane").filter({ hasText: "In review" });
   await card.getByRole("button", { name: "Move task" }).click();
@@ -83,7 +82,7 @@ test("a project field and a saved board track the same task through Tasks and Ca
   await card.getByRole("button", { name: title, exact: true }).click();
   await expect(page.locator(".pt-task-name")).toHaveText(title);
   await page.keyboard.press("Escape");
-  await tabs.getByRole("button", { name: "Calendar" }).click();
+  await chooseLayout(page, "Calendar");
   await expect(page.locator(".pt-native .cal-app, .pt-native .cal-view-btn").first()).toBeVisible();
 });
 
@@ -111,7 +110,7 @@ test("linking a Chat and a personal task preserves each source and its calendar 
     await page.screenshot({ path: info.outputPath(source + "-link.png") });
     await dialog.getByRole("button", { name: "Add task to project" }).click();
     await dialog.getByRole("link", { name: "Open project" }).click();
-    await expect(page.locator(".pt-switch")).toBeVisible();
+    await expect(page.locator(".pw-view")).toBeVisible();
   };
   await page.goto("/?pack=google#/chat/c/" + room.id);
   await page.locator(".ch-conversation-head").getByRole("button", { name: "Tasks", exact: true }).click();
@@ -156,7 +155,7 @@ test("stage drops, team defaults, quick add and filters survive a fresh page", a
   const task = await tool(request, "todos_item_create", { title: "Review copy", list: project.scheduleId });
   const path = "/#/projects/p/" + project.id + "?section=progress";
   await page.goto(path);
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  await chooseLayout(page, "Board");
   const lane = page.locator(".pw-lane").filter({ hasText: "In progress" });
   const card = page.locator(".pw-card").filter({ hasText: task.title });
   await card.dragTo(lane);
@@ -167,7 +166,7 @@ test("stage drops, team defaults, quick add and filters survive a fresh page", a
   await lane.getByRole("textbox").fill("Check copy");
   await lane.getByRole("textbox").press("Enter");
   await expect(lane.locator(".pw-card")).toContainText("Check copy");
-  await page.locator(".pw-tools").getByRole("button", { name: "Filter & sort" }).click();
+  await page.locator(".pw-tools").getByRole("button", { name: "Filter", exact: true }).click();
   const dialog = page.locator(".pw-dialog");
   await dialog.getByRole("button", { name: "Add filter" }).click();
   await dialog.getByLabel("Field", { exact: true }).selectOption("stage");
@@ -180,6 +179,7 @@ test("stage drops, team defaults, quick add and filters survive a fresh page", a
   await dialog.locator("select").selectOption("team");
   await dialog.getByRole("checkbox", { name: "Open this view by default" }).check();
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
+  await page.locator(".pw-dialog").getByRole("button", { name: "Save for team" }).click();
   await expect(dialog).toHaveCount(0);
   await page.goto("/#/projects");
   await expect(page.locator(".prj-row").first()).toBeVisible();
@@ -187,7 +187,7 @@ test("stage drops, team defaults, quick add and filters survive a fresh page", a
   await expect(page.locator(".pw-view")).toHaveText("Active work");
   await expect(lane.locator(".pw-card")).toContainText("Check copy");
   await expect(card).toHaveCount(0);
-  await page.locator(".pt-switch").getByRole("button", { name: "List" }).click();
+  await chooseLayout(page, "List");
   await expect(page.locator(".pt-entry")).toHaveCount(1);
   await page.screenshot({ path: info.outputPath("project-list.png") });
 });
@@ -264,7 +264,13 @@ test("custom fields can be pasted, grouped, edited in bulk and recovered after a
   await page.screenshot({ path: info.outputPath("batch.png") });
   await dialog.getByRole("button", { name: "Apply" }).click();
   await expect(tasks.first()).toContainText("High");
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  await expect(page.locator(".pw-response output")).toContainText("Updated 2 cells across 2 tasks.");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(tasks.first()).not.toContainText("High");
+  await expect(effort).toHaveText("3");
+  await page.getByRole("button", { name: "Redo", exact: true }).click();
+  await expect(tasks.nth(1)).toContainText("High");
+  await chooseLayout(page, "Board");
   await expect(page.locator(".pw-card")).toHaveCount(6);
   await page.screenshot({ path: info.outputPath("design-board.png") });
   await page.locator(".pw-group").selectOption("team");
@@ -334,7 +340,7 @@ test("a board edits fields and timed deadlines in place, moves with keys and kee
     },
   });
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  await chooseLayout(page, "Board");
   const card = page.locator('.pw-card[data-id="' + item.id + '"]');
   await card.locator(".pw-title").press("F2");
   const title = card.getByRole("textbox");
@@ -407,7 +413,7 @@ test("a long lane keeps its header visible while dragging, and the phone menu wo
     await tool(request, "todos_item_create", { title: "Article " + n, list: project.scheduleId });
   }
   await page.goto("/#/projects/p/" + project.id + "?section=progress");
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  await chooseLayout(page, "Board");
   const lane = page.locator(".pw-lane").first();
   const card = lane.locator(".pw-card").first();
   await expect(lane.locator(".pw-card")).toHaveCount(10);
@@ -456,7 +462,7 @@ test("table and board share inline renaming and preserve keyboard focus", async 
   await expect
     .poll(async () => (await tool(request, "todos_item_get", { item: item.id })).title)
     .toBe("Validate release candidate");
-  await page.locator(".pt-switch").getByRole("button", { name: "Board" }).click();
+  await chooseLayout(page, "Board");
   const titles = page.locator(".pw-title");
   await expect(titles).toHaveCount(2);
   await expect(titles.filter({ hasText: "Validate release candidate" })).toBeVisible();

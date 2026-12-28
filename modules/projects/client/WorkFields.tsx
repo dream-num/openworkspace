@@ -1,15 +1,39 @@
 import { Dialog } from "@open-workspace/client-core/home/dialogs";
+import { useT } from "@open-workspace/client-core/i18n";
 import { displayNumber } from "@open-workspace/client-core/localization";
+import { composing } from "@open-workspace/client-core/text";
 import { Checkbox } from "@open-workspace/client-core/ui/Checkbox";
-import { ArrowDown, ArrowUp, Copy, Pencil, Pin, Plus, Trash2, X } from "@open-workspace/client-core/ui/icons";
+import {
+  ArrowDown,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  Copy,
+  Search,
+  Pencil,
+  Plus,
+  SquareSplitHorizontal,
+  Trash2,
+  X,
+} from "@open-workspace/client-core/ui/icons";
 import { focusOnMount } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
-import { fieldKinds, workColors } from "@open-workspace/core/projects";
+import { LocalDateField } from "@open-workspace/client-core/ui/TextField";
+import {
+  computedField,
+  numericField,
+  workArithmetic,
+  workAggregates,
+  fieldKinds,
+  workColors,
+} from "@open-workspace/core/projects";
 import type { WorkField, WorkOption, WorkView } from "@open-workspace/core/projects";
-import { useState } from "react";
+import { addDays, weekDayOf } from "@open-workspace/intl/time";
+import { createElement, useRef, useState } from "react";
 import type { Work } from "./use-work";
+import { validInput } from "./work-grid";
 import { withoutField } from "./work-model";
-import { ValueInput } from "./WorkCells";
+import { fieldIcon, ValueInput } from "./WorkCells";
 
 export function shifted<T>(items: T[], i: number, delta: number) {
   const next = items.slice();
@@ -29,10 +53,22 @@ function ArrowButtons({
 }) {
   return (
     <>
-      <button type="button" aria-label={w.label("up")} disabled={!index} onClick={() => shift(-1)}>
+      <button
+        type="button"
+        title={w.label("up")}
+        aria-label={w.label("up")}
+        disabled={!index}
+        onClick={() => shift(-1)}
+      >
         <ArrowUp size={16} />
       </button>
-      <button type="button" aria-label={w.label("down")} disabled={index + 1 === count} onClick={() => shift(1)}>
+      <button
+        type="button"
+        title={w.label("down")}
+        aria-label={w.label("down")}
+        disabled={index + 1 === count}
+        onClick={() => shift(1)}
+      >
         <ArrowDown size={16} />
       </button>
     </>
@@ -44,21 +80,189 @@ function newOption(name = "", index = 1): WorkOption {
 function newField(): WorkField {
   return { id: crypto.randomUUID(), name: "", kind: "single", options: [newOption()] };
 }
-export function columnWidth(column: WorkView["columns"][number]) {
+export function columnWidth(column: WorkView["columns"][number], field?: WorkField) {
   if (column.width !== undefined) return column.width;
+  if (field?.kind === "range") return 206;
+  if (field?.kind === "percent") return 144;
+  if (numericField(field?.kind) || field?.kind === "formula") return 112;
+  if (field?.kind === "rollup" || field?.kind === "lookup") return 132;
   if (column.field === "due") return 200;
   if (column.field === "owner") return 184;
   if (column.field === "state") return 128;
-  if (column.field === "priority") return 112;
+  if (column.field === "priority") return 128;
   if (column.field === "stage") return 144;
   return 152;
 }
 export function columnsOf(view: WorkView, fields: WorkField[]) {
-  return view.columns.length
-    ? view.columns
-    : ["owner", "due", "state", "priority", "stage", ...fields.map((field) => field.id)].map(
-        (field) => ({ field }) as WorkView["columns"][number],
-      );
+  // Keep the displayed order of views that previously pinned individual fields.
+  if (view.columns.length) return view.columns.slice().sort((a, b) => Number(!!b.pinned) - Number(!!a.pinned));
+  return ["owner", "due", "state", "priority", "stage", ...fields.map((field) => field.id)].map(
+    (field) => ({ field }) as WorkView["columns"][number],
+  );
+}
+
+export function freezeThrough(columns: WorkView["columns"], count: number) {
+  return columns.map((column, i) => ({ ...column, pinned: i < count || undefined }));
+}
+
+// The frozen boundary stays in place when a field crosses it.
+export function moveColumn(columns: WorkView["columns"], from: number, to: number) {
+  return freezeThrough(shifted(columns, from, to - from), columns.filter((c) => c.pinned).length);
+}
+
+function FieldType({
+  w,
+  kind,
+  existing,
+  change,
+}: {
+  w: Work;
+  kind: WorkField["kind"];
+  existing: boolean;
+  change(kind: WorkField["kind"]): void;
+}) {
+  const t = useT();
+  const [query, search] = useState<string>();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const Icon = fieldIcon(kind);
+  const matches = fieldKinds.filter((id) =>
+    w
+      .label(id)
+      .toLowerCase()
+      .includes(query?.trim().toLowerCase() ?? ""),
+  );
+  const expanded = query !== undefined;
+  function close() {
+    search(undefined);
+    trigger.current?.focus();
+  }
+  return (
+    <div className="pw-kind">
+      <span>{w.label("kind")}</span>
+      <button
+        type="button"
+        ref={trigger}
+        disabled={existing}
+        aria-expanded={expanded}
+        aria-label={w.label("kind")}
+        onClick={() => (expanded ? close() : search(""))}
+      >
+        {createElement(Icon, { size: 18 })}
+        {w.label(kind)}
+        {!existing && <ChevronDown size={18} />}
+      </button>
+      {expanded && (
+        <div
+          className="pw-kind-picker"
+          role="presentation"
+          onKeyDown={(e) => {
+            if (composing(e)) return;
+            if (e.key === "Escape") {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+              return;
+            }
+            const items = [...e.currentTarget.querySelectorAll<HTMLElement>("input, button")];
+            const index = items.indexOf(e.target as HTMLElement);
+            if (index === 0 && e.key === "Enter") {
+              e.preventDefault();
+              items[1]?.click();
+              return;
+            }
+            if (!e.key.startsWith("Arrow") || (index === 0 && e.key !== "ArrowDown")) return;
+            e.preventDefault();
+            const step = index === 0 ? 1 : items.filter((item) => item.offsetTop === items[1].offsetTop).length;
+            const delta = e.key === "ArrowDown" ? step : e.key === "ArrowUp" ? -step : e.key === "ArrowRight" ? 1 : -1;
+            items[Math.max(0, Math.min(index + delta, items.length - 1))]?.focus();
+          }}
+        >
+          <label>
+            <Search size={18} />
+            <input
+              type="search"
+              ref={focusOnMount}
+              value={query}
+              aria-label={t("projects.panel.search")}
+              placeholder={t("projects.panel.search")}
+              onChange={(e) => search(e.target.value)}
+            />
+          </label>
+          {!matches.length && <output>{t("projects.plan.noResults")}</output>}
+          {[false, true].map((derived) => {
+            const group = matches.filter((id) => computedField(id) === derived);
+            return (
+              group.length > 0 && (
+                <div key={String(derived)}>
+                  {group.map((id) => {
+                    const Symbol = fieldIcon(id);
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        data-kind={id}
+                        aria-pressed={kind === id}
+                        onClick={() => {
+                          if (kind !== id) change(id);
+                          close();
+                        }}
+                      >
+                        {createElement(Symbol, { size: 17 })}
+                        <span>{w.label(id)}</span>
+                        {kind === id && <Check size={16} />}
+                      </button>
+                    );
+                  })}
+                </div>
+              )
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function OptionColor({ w, entry, change }: { w: Work; entry: WorkOption; change(color: WorkOption["color"]): void }) {
+  const [open, show] = useState(false);
+  return (
+    <div
+      className="pw-swatch"
+      role="presentation"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) show(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && open) {
+          e.stopPropagation();
+          show(false);
+          e.currentTarget.querySelector("button")?.focus();
+        }
+      }}
+    >
+      <button type="button" aria-expanded={open} aria-label={w.label("color")} onClick={() => show(!open)}>
+        <span className="pw-dot" data-tone={entry.color} />
+      </button>
+      {open && (
+        <div className="pw-palette pw-inline">
+          {workColors.map((tone, i) => (
+            <button
+              type="button"
+              aria-label={w.label("color") + " " + displayNumber(i + 1)}
+              key={tone}
+              className="pw-dot"
+              data-tone={tone}
+              aria-pressed={entry.color === tone}
+              onClick={() => {
+                change(tone);
+                show(false);
+              }}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close(): void }) {
@@ -69,6 +273,16 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
   const existing = stages || model.fields.has(field.id);
   const choice = field.kind === "multiple" || field.kind === "single";
   const options = field.options;
+  const derived = computedField(field.kind);
+  const sources = work.fields.filter((f) =>
+    field.kind === "lookup" ? !computedField(f.kind) && !["relation", "file"].includes(f.kind) : numericField(f.kind),
+  );
+  const relation = field.kind === "lookup" ? "parentTask" : "children";
+  const operands =
+    field.kind === "formula"
+      ? sources
+      : [{ id: relation, name: label(relation) }, ...work.fields.filter((f) => f.kind === "relation")];
+  const usedBy = work.fields.find((f) => f.sourceField === field.id || f.operand === field.id);
   const change = (patch: Partial<WorkField>) => set({ ...field, ...patch });
   const invalid =
     !field.name.trim() ||
@@ -80,7 +294,9 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
       (!options.length ||
         options.some((o) => !o.name.trim()) ||
         new Set(options.map((o) => o.name.trim().toLowerCase())).size !== options.length)) ||
-    (field.required && !field.defaults?.length);
+    (derived && (!field.sourceField || !field.operand || (field.kind !== "lookup" && !field.operation))) ||
+    (field.kind === "cycle" && (field.cycleDays === undefined || (field.cycleDays > 0 && !field.cycleStart))) ||
+    (!derived && !validInput(field, field.defaults ?? []));
   const requiredAt = work.gates?.find((rule) => rule.field === field.id || rule.required?.includes(field.id));
   function used(id: string) {
     if (stages) {
@@ -115,7 +331,7 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
         rows: work.rows.map((row) => ({ ...row, values: row.values.filter((cell) => cell.fieldId !== field.id) })),
       })
     ) {
-      w.setView(withoutField(view, field.id));
+      w.update(withoutField(view, field.id));
       close();
     }
   }
@@ -138,29 +354,125 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
               onChange={(e) => change({ name: e.target.value })}
             />
           </label>
-          <label>
-            {label("kind")}
-            <SelectControl
-              className="ow-ui-select"
-              disabled={existing}
-              value={field.kind}
-              onChange={(e) => {
-                const kind = e.target.value as WorkField["kind"];
-                set({
-                  id: field.id,
-                  name: field.name,
-                  kind,
-                  options: ["single", "multiple"].includes(kind) ? [newOption()] : [],
-                });
-              }}
-            >
-              {fieldKinds.map((kind) => (
-                <option value={kind} key={kind}>
-                  {label(kind)}
-                </option>
-              ))}
-            </SelectControl>
-          </label>
+          <FieldType
+            w={w}
+            kind={field.kind}
+            existing={existing}
+            change={(kind) => {
+              const monday = addDays(w.today, -((weekDayOf(w.today) + 6) % 7));
+              set({
+                id: field.id,
+                name: field.name,
+                kind,
+                ...(kind === "cycle" && { cycleDays: 7, cycleStart: monday }),
+                ...(kind === "formula" && { operation: "add" }),
+                ...(kind === "rollup" && { operand: "children", operation: "sum" }),
+                ...(kind === "lookup" && { operand: "parentTask" }),
+                options: ["single", "multiple"].includes(kind) ? [newOption()] : [],
+              });
+            }}
+          />
+          {field.kind === "cycle" && (
+            <>
+              <label>
+                {label("interval")}
+                <SelectControl
+                  className="ow-ui-select"
+                  value={[0, 7, 14].includes(field.cycleDays!) ? field.cycleDays : -1}
+                  disabled={!!count}
+                  onChange={(e) =>
+                    change({
+                      cycleDays: Number(e.target.value) === -1 ? 10 : Number(e.target.value),
+                      cycleStart: field.cycleStart ?? w.today,
+                    })
+                  }
+                >
+                  {[7, 14, 0, -1].map((days, i) => (
+                    <option value={days} key={days}>
+                      {label(["weekly", "fortnight", "monthly", "customDays"][i])}
+                    </option>
+                  ))}
+                </SelectControl>
+              </label>
+              {![0, 7, 14].includes(field.cycleDays!) && (
+                <label>
+                  {label("cycleDays")}
+                  <input
+                    type="number"
+                    min="1"
+                    max="365"
+                    disabled={!!count}
+                    value={field.cycleDays ?? ""}
+                    onChange={(e) => change({ cycleDays: e.target.value ? Number(e.target.value) : undefined })}
+                  />
+                </label>
+              )}
+              {!!field.cycleDays && (
+                <label>
+                  {label("cycleStart")}
+                  <LocalDateField
+                    type="date"
+                    disabled={!!count}
+                    value={field.cycleStart ?? ""}
+                    onChange={(e) => change({ cycleStart: e.target.value })}
+                  />
+                </label>
+              )}
+              {!!count && <small>{label("fixedCycle")}</small>}
+            </>
+          )}
+          {derived && (
+            <>
+              {field.kind === "lookup" && <small>{label("firstRelation")}</small>}
+              {field.kind !== "lookup" && (
+                <label>
+                  {label("operation")}
+                  <SelectControl
+                    className="ow-ui-select"
+                    value={field.operation}
+                    onChange={(e) => change({ operation: e.target.value as WorkField["operation"] })}
+                  >
+                    {(field.kind === "formula" ? workArithmetic : workAggregates).map((op) => (
+                      <option value={op} key={op}>
+                        {label(op)}
+                      </option>
+                    ))}
+                  </SelectControl>
+                </label>
+              )}
+              <label>
+                {label("sourceField")}
+                <SelectControl
+                  className="ow-ui-select"
+                  value={field.sourceField ?? ""}
+                  onChange={(e) => change({ sourceField: e.target.value })}
+                >
+                  <option value="">{label("none")}</option>
+                  {sources.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </SelectControl>
+              </label>
+              {!sources.length && <small>{label(field.kind === "lookup" ? "needSource" : "needNumber")}</small>}
+              <label>
+                {label(field.kind === "formula" ? "operand" : "relation")}
+                <SelectControl
+                  className="ow-ui-select"
+                  value={field.operand ?? ""}
+                  onChange={(e) => change({ operand: e.target.value })}
+                >
+                  {field.kind === "formula" && <option value="">{label("none")}</option>}
+                  {operands.map((f) => (
+                    <option key={f.id} value={f.id}>
+                      {f.name}
+                    </option>
+                  ))}
+                </SelectControl>
+              </label>
+            </>
+          )}
           {field.kind === "currency" && (
             <SelectControl
               className="ow-ui-select"
@@ -181,22 +493,11 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
         <div>
           {options.map((entry, index) => (
             <div key={entry.id} className="pw-inline pw-option">
-              <button
-                type="button"
-                title={label("color")}
-                aria-label={label("color")}
-                onClick={() =>
-                  change({
-                    options: options.map((o) =>
-                      o === entry
-                        ? { ...o, color: workColors[(workColors.indexOf(o.color) + 1) % workColors.length] }
-                        : o,
-                    ),
-                  })
-                }
-              >
-                <span className="pw-dot" data-tone={entry.color} />
-              </button>
+              <OptionColor
+                w={w}
+                entry={entry}
+                change={(color) => change({ options: options.map((o) => (o === entry ? { ...o, color } : o)) })}
+              />
               <input
                 aria-label={label("option")}
                 value={entry.name}
@@ -234,7 +535,7 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
           </button>
         </div>
       )}
-      {!stages && field.kind !== "file" && (
+      {!stages && !derived && !["relation", "file", "cycle"].includes(field.kind) && (
         <>
           <div>{label("defaultValue")}</div>
           <ValueInput
@@ -256,6 +557,14 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
           </label>
         </>
       )}
+      {!!field.defaults?.length && !validInput(field, field.defaults) && (
+        <small role="alert">{label("invalidValue")}</small>
+      )}
+      {usedBy && (
+        <small>
+          {label("inUse")} · {usedBy.name}
+        </small>
+      )}
       {requiredAt && (
         <small>
           {label("stage")} · {work.stages.find((stage) => stage.id === requiredAt.stage)?.name}
@@ -268,7 +577,12 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
       )}
       <div className="pw-inline pw-foot">
         {existing && !stages && (
-          <button type="button" className="pw-danger" disabled={w.busy || !!requiredAt} onClick={() => void remove()}>
+          <button
+            type="button"
+            className="pw-danger"
+            disabled={w.busy || !!requiredAt || !!usedBy}
+            onClick={() => void remove()}
+          >
             <Trash2 size={16} />
             {label(confirm ? "confirm" : "delete")}
           </button>
@@ -284,10 +598,26 @@ function FieldForm({ w, initial, close }: { w: Work; initial: WorkField; close()
   );
 }
 
-export function FieldsDialog({ w, stages, close }: { w: Work; stages: boolean; close(): void }) {
+export function FieldsDialog({
+  w,
+  stages,
+  close,
+  initial,
+}: {
+  w: Work;
+  stages: boolean;
+  close(): void;
+  initial?: string;
+}) {
   const { model, work, view, label } = w;
   const [entry, edit] = useState<WorkField | undefined>(() =>
-    stages ? { id: "stage", name: label("stage"), options: work.stages, kind: "single" } : undefined,
+    stages
+      ? { id: "stage", name: label("stage"), options: work.stages, kind: "single" }
+      : initial === ""
+        ? newField()
+        : initial
+          ? model.fields.get(initial)
+          : undefined,
   );
   const visible = columnsOf(view, work.fields);
   const all = [
@@ -311,8 +641,11 @@ export function FieldsDialog({ w, stages, close }: { w: Work; stages: boolean; c
             {all.map(({ field: id }, index) => {
               const column = visible[index],
                 field = model.fields.get(id);
+              const Icon = fieldIcon(field?.kind ?? id);
+              const edge = column?.pinned && !visible[index + 1]?.pinned;
+              const freeze = label(edge ? "unpinColumn" : "pin");
               return (
-                <div className="pw-inline pw-column" key={id}>
+                <div className="pw-inline pw-column" data-edge={!!edge} key={id}>
                   <label className="pw-inline">
                     <Checkbox
                       checked={!!column}
@@ -321,17 +654,18 @@ export function FieldsDialog({ w, stages, close }: { w: Work; stages: boolean; c
                         update(column ? visible.filter((c) => c !== column) : [...visible, { field: id }])
                       }
                     />
+                    {createElement(Icon, { size: 16, "aria-hidden": true })}
                     <bdi>{model.names.get(id)}</bdi>
                   </label>
                   {column && view.layout === "list" && (
                     <>
                       <input
                         type="number"
-                        aria-label={label("width")}
+                        aria-label={label("width") + " · " + model.names.get(id)}
                         min={96}
                         max={480}
                         step={1}
-                        defaultValue={columnWidth(column)}
+                        defaultValue={columnWidth(column, field)}
                         onBlur={(e) =>
                           update(
                             visible.map((c) =>
@@ -344,11 +678,12 @@ export function FieldsDialog({ w, stages, close }: { w: Work; stages: boolean; c
                       />
                       <button
                         type="button"
-                        aria-label={label("pin")}
+                        aria-label={freeze + " · " + model.names.get(id)}
+                        title={freeze}
                         aria-pressed={!!column.pinned}
-                        onClick={() => update(visible.map((c) => (c === column ? { ...c, pinned: !c.pinned } : c)))}
+                        onClick={() => update(freezeThrough(visible, edge ? 0 : index + 1))}
                       >
-                        <Pin size={16} />
+                        <SquareSplitHorizontal size={16} />
                       </button>
                     </>
                   )}
@@ -357,17 +692,23 @@ export function FieldsDialog({ w, stages, close }: { w: Work; stages: boolean; c
                       w={w}
                       count={visible.length}
                       index={index}
-                      shift={(delta) => update(shifted(visible, index, delta))}
+                      shift={(delta) => update(moveColumn(visible, index, index + delta))}
                     />
                   )}
                   {w.canEdit && field && (
                     <>
-                      <button type="button" aria-label={label("edit") + " · " + field.name} onClick={() => edit(field)}>
+                      <button
+                        type="button"
+                        title={label("edit")}
+                        aria-label={label("edit") + " · " + field.name}
+                        onClick={() => edit(field)}
+                      >
                         <Pencil size={16} />
                       </button>
                       <button
                         type="button"
-                        aria-label={label("copy")}
+                        title={label("copy")}
+                        aria-label={label("copy") + " · " + field.name}
                         onClick={() =>
                           edit({ ...field, id: crypto.randomUUID(), name: field.name + " " + label("copy") })
                         }

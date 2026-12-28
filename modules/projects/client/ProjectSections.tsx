@@ -64,6 +64,7 @@ const choices = {
 } as const satisfies Record<string, readonly Source[]>;
 
 type Props = {
+  progressHost: HTMLDivElement | null;
   editProject?(): void;
   section: keyof typeof choices;
   goal: ProjectRecord;
@@ -785,23 +786,25 @@ function Section(props: Props) {
     open();
     setDraft({ title, first, last });
   }
-  const composer = draft && canEdit && (
-    <ProjectComposer
-      draft={draft}
-      goal={goal}
-      busy={busy}
-      problem={failure}
-      close={() => open()}
-      create={(work) =>
-        perform(async () => {
-          const item = await work();
-          if (!goal.scheduleId) return linkCreated(item);
-          open();
-          reload();
-        })
-      }
-    />
-  );
+  const composer = (onCreated: (item: ProjectItem) => Promise<void>) =>
+    draft &&
+    canEdit && (
+      <ProjectComposer
+        draft={draft}
+        goal={goal}
+        busy={busy}
+        problem={failure}
+        close={() => open()}
+        create={(work) =>
+          perform(async () => {
+            const item = await work();
+            if (!goal.scheduleId) return linkCreated(item);
+            open();
+            await onCreated(item);
+          })
+        }
+      />
+    );
   function saved(item: ProjectItem) {
     // Render the acknowledged task immediately. Live refresh still verifies the
     // project and access changes, without holding the pointer for a full reload.
@@ -910,7 +913,7 @@ function Section(props: Props) {
           </SourceLink>
         </output>
       )}
-      {section !== "progress" && composer}
+      {section !== "progress" && composer(async () => reload())}
       {!busy && orphan && (
         <output className="psect-tools">
           {t("projects.panel.createdOnly")}
@@ -948,21 +951,11 @@ function Section(props: Props) {
                 reload={reload}
                 saved={saved}
                 composer={composer}
+                progressHost={props.progressHost}
+                linkTask={canEdit && !busy ? () => open("task") : undefined}
                 editGoal={goal.canManage && goal.state === "active" ? props.editProject : undefined}
                 actions={({ newEvent, instant, milestone }) => (
                   <>
-                    <button
-                      type="button"
-                      disabled={busy}
-                      title={t("projects.panel.refresh")}
-                      aria-label={t("projects.panel.refresh")}
-                      onClick={() => {
-                        setFailure("");
-                        reload();
-                      }}
-                    >
-                      <RefreshCw size={16} aria-hidden />
-                    </button>
                     {canEdit && (
                       <div className="pt-add">
                         <Popover
@@ -972,9 +965,9 @@ function Section(props: Props) {
                           triggerLabel={t("projects.plan.create")}
                           trigger={
                             <>
-                              <Plus size={16} />
-                              {t("projects.plan.create")}
-                              <ChevronDown size={16} />
+                              <Plus size={20} aria-hidden />
+                              <span>{t("projects.plan.create")}</span>
+                              <ChevronDown size={18} aria-hidden />
                             </>
                           }
                         >

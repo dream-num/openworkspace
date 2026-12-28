@@ -331,41 +331,6 @@
   min-width: 0;
 }
 
-/* Executive Hero Card */
-.dg-hero {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px 24px;
-  padding: 24px 28px;
-  border-radius: var(--ow-radius-20, 20px);
-  border: 1px solid var(--ow-color-outline-variant);
-  background: linear-gradient(135deg, var(--ow-color-surface-tonal) 0%, var(--ow-color-surface) 70%);
-}
-.dg-hero-main {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 0;
-  flex: 1 1 360px;
-}
-.dg-back-link {
-  align-self: flex-start;
-  display: inline-flex !important;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px 4px 6px !important;
-  margin-inline-start: -6px;
-  border-radius: var(--ow-radius-8) !important;
-  font-size: var(--ow-font-size-13);
-  font-weight: var(--ow-font-weight-medium);
-  color: var(--ow-color-on-surface-variant) !important;
-}
-.dg-back-link:hover {
-  color: var(--ow-color-primary) !important;
-  background: var(--ow-color-state-hover) !important;
-}
 .dg-hero-title {
   margin: 0;
   font-family: var(--ow-font-family-display);
@@ -381,13 +346,6 @@
   font-size: var(--ow-font-size-14);
   line-height: 1.55;
   color: var(--ow-color-on-surface-variant);
-}
-.dg-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
 }
 .dg-btn {
   display: inline-flex !important;
@@ -412,18 +370,12 @@
   font-size: var(--ow-font-size-12);
   gap: 5px;
 }
-.dg-hero-title-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 10px;
-}
 .dg-share-pill {
   display: inline-flex;
   align-items: center;
-  height: 38px;
+  height: 34px;
   padding-inline-start: 8px;
-  border-radius: var(--ow-radius-pill);
+  border-radius: 8px;
   border: 1px solid var(--ow-color-outline-variant);
   background: var(--ow-color-surface);
 }
