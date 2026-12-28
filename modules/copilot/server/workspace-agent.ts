@@ -31,7 +31,10 @@ import { placesOf } from "@open-workspace/server-core/config/service";
 import type { ConfigurationService } from "@open-workspace/server-core/config/service";
 import type { Events } from "@open-workspace/server-core/events";
 import type { Memberships } from "@open-workspace/server-core/memberships";
+import type { Assets } from "./assets.ts";
 import { checkedDefinition, stillSvg } from "./face.ts";
+import { normalized, preferenceSlot } from "./learning-review.ts";
+import { preferenceText } from "./memory-request.ts";
 import type { Policy } from "./policy.ts";
 import type { CopilotRepository, StoredAgent } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
@@ -51,6 +54,7 @@ import { copilotMessages } from "./run-messages.ts";
 const PREPARED_MS = 60_000;
 
 export interface AgentsOptions {
+  assets?: Assets;
   repository: CopilotRepository;
   configuration: ConfigurationService;
   policy: Policy;
@@ -58,6 +62,7 @@ export interface AgentsOptions {
   memberships?: Memberships;
   events?: Events;
   prepareFace?: (face: AgentFace) => Promise<void>;
+  planFirstCheck?: (workspace: string, person: string) => Promise<void>;
   now?: () => number;
 }
 
@@ -164,6 +169,9 @@ export function createAgents(options: AgentsOptions) {
     });
     // Status can be requested during first use. Make the winning profile visible before slow picture I/O.
     const agent = kept ?? (await repository.agent(context.workspace, context.actor.id))!;
+    // A new hire may have no incoming events. A failed reservation is retried
+    // by the creation event and the normal sweep, without losing the profile.
+    if (kept) await options.planFirstCheck?.(kept.workspace, kept.person).catch(() => undefined);
     await options.prepareFace?.(agent.face).catch(() => undefined);
     return agent;
   }
@@ -356,7 +364,7 @@ export function createAgents(options: AgentsOptions) {
         throw new WorkspaceError("forbidden", (await copilotMessages(context))("copilot.refusal.memory"), {
           detail: { rule: "copilot.agentMemory" },
         });
-      const text = input.text.trim();
+      const text = context.actor.agent && !input.id ? preferenceText(input.text) : input.text.trim();
       if (!text || text.length > AGENT_NOTE_MAX)
         throw new WorkspaceError("invalid_input", `A note is 1 to ${AGENT_NOTE_MAX} characters.`);
       const at = now();
@@ -376,6 +384,29 @@ export function createAgents(options: AgentsOptions) {
       };
       return repository.atomically(async (store) => {
         const kept = await store.notes(context.workspace, context.actor.id);
+        // Retried tool calls must not fill the person's limited memory or
+        // promote an unconfirmed note that happened to use the same words.
+        if (context.actor.agent && !input.id) {
+          const slot = preferenceSlot(text);
+          const same = kept.find(
+            (entry) =>
+              entry.followed &&
+              (preferenceText(entry.text) === text ||
+                (slot && normalized(preferenceText(entry.text)) === normalized(text))),
+          );
+          if (same)
+            return {
+              id: same.id,
+              text: same.text,
+              followed: same.followed,
+              createdAt: same.createdAt,
+              updatedAt: same.updatedAt,
+            };
+          // Only an explicit, confirmed change in the same narrow preference
+          // slot can replace a rule. Leave ambiguous and app-supplied notes alone.
+          const previous = slot ? kept.filter((entry) => entry.followed && preferenceSlot(entry.text) === slot) : [];
+          if (previous.length === 1) note.id = previous[0].id;
+        }
         const existing = kept.find((entry) => entry.id === note.id);
         if (input.id && !existing) throw new WorkspaceError("not_found", "There is no such note of your agent's.");
         if (!existing && kept.length >= AGENT_NOTES_MAX)
@@ -410,9 +441,33 @@ export function createAgents(options: AgentsOptions) {
     /** What the agent knows of its person, for a run's instructions; nothing when memory is off. */
     async remembered(context: ExecutionContext): Promise<Pick<AgentNote, "text" | "followed">[]> {
       if (!(await policy.memory(context))) return [];
-      return (await repository.notes(context.workspace, context.actor.id))
-        .slice(0, 50)
-        .map(({ text, followed }) => ({ text, followed }));
+      const stored = await repository.notes(context.workspace, context.actor.id);
+      const blocked = await options.assets?.blocked(
+        context,
+        "memory",
+        stored.map((n) => n.id),
+      );
+      const notes = stored.filter((n) => !blocked?.has(n.id));
+      const rules = new Map<string, Set<string>>();
+      for (const note of notes) {
+        const slot = note.followed && preferenceSlot(note.text);
+        if (!slot) continue;
+        if (!rules.has(slot)) rules.set(slot, new Set());
+        rules.get(slot)!.add(normalized(preferenceText(note.text)));
+      }
+      const seen = new Set<string>();
+      return notes
+        .flatMap<Pick<AgentNote, "text" | "followed">>(({ text, followed }) => {
+          if (!followed) return [{ text, followed }];
+          const rule = preferenceText(text);
+          const slot = preferenceSlot(rule);
+          if (slot && rules.get(slot)!.size > 1) return [];
+          const key = slot ? normalized(rule) : rule;
+          if (seen.has(key)) return [];
+          seen.add(key);
+          return [{ text: rule, followed }];
+        })
+        .slice(0, 50);
     },
   };
 }

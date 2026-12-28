@@ -28,7 +28,7 @@ import { SERVER, startEmpty } from "./support/workspace";
 test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained assets, and employee opens personal learning page", async ({
   page,
   request,
-}) => {
+}, info) => {
   await startEmpty({ request });
   const api = async (id: string, input: object) => {
     const res = await request.post(`${SERVER}/workspace-api/capabilities/${id}`, { data: input });
@@ -60,9 +60,58 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
     await page.setViewportSize({ width: 1440, height: 900 });
 
     // 1. Admin › Apps › AI models › Learning (R.4 + L.4 + L.6 + S.1)
+
+    // Use a fixed, anonymous cohort for layout. The API tests check real role scopes and suppression.
+    const report = "**/workspace-api/capabilities/models.learning.stats";
+    await page.route(report, (route) => {
+      if (!route.request().postDataJSON()?.assetUsageOnly) return route.fallback();
+      return route.fulfill({
+        json: {
+          reportScope: "organization",
+          suppressed: false,
+          minimumGroupSize: 10,
+          headcount: 50,
+          assetUsage: {
+            weekly: {
+              drafts: 14,
+              idleDrafts: 4,
+              enabled: 31,
+              measurable: 30,
+              started: 27,
+              reused: 22,
+              mature: 19,
+              sustained: 16,
+              observed: 128,
+              used: 97,
+            },
+            approval: {
+              drafts: 5,
+              enabled: 21,
+              measurable: 20,
+              started: 18,
+              reused: 14,
+              mature: 11,
+              sustained: 9,
+              observed: 86,
+              used: 75,
+            },
+            edits: { compared: 36, reduced: 24, increased: 3 },
+          },
+        },
+      });
+    });
     await page.goto("/#/admin/p/models.ai/learning");
     const learningRoot = page.getByRole("region", { name: "Learning data" });
     await expect(learningRoot).toBeVisible();
+
+    const usage = learningRoot.getByRole("region", { name: "Flow and skill usage" });
+    await expect(usage.getByRole("columnheader", { name: "First run" })).toBeVisible();
+    await expect(usage.getByRole("progressbar", { name: "Run at least once 27/30" })).toHaveAttribute("value", "27");
+    await expect(usage.getByRole("progressbar", { name: "Reused over 4 weeks 16/19" })).toHaveAttribute("max", "19");
+    await expect(usage).toContainText("Idle drafts 4");
+    await expect(usage).toContainText("Of 36 skills, 24 needed fewer edits and 3 needed more.");
+    await info.attach("admin-usage", { body: await usage.screenshot(), contentType: "image/png" });
+    await page.unroute(report);
 
     // Single-user local workspace (< 10 members): overview shows Part S.1 "Fewer than 10 people" suppression!
     const overviewCard = learningRoot.getByRole("region", { name: "Learning loop overview" });
@@ -142,6 +191,11 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
     await page.goto("/#/my-learning");
     const minePage = page.getByRole("main", { name: "What of my work was used for learning" });
     await expect(minePage).toBeVisible();
+    await expect(minePage.getByRole("region", { name: "Digital assets" })).toHaveCount(0);
+
+    await expect(minePage.getByRole("region", { name: "Proposals from your work" })).toHaveCount(0);
+    await expect(minePage.getByText("Flow and skill usage")).toHaveCount(0);
+    await expect(minePage.getByRole("button", { name: "Check for repeated patterns" })).toHaveCount(0);
     const switchesCard = minePage.getByRole("region", { name: "Capture switches that apply to you" });
     await expect(switchesCard).toBeVisible();
     await expect(switchesCard.locator('[data-applicable-policies="true"]')).toBeVisible();
@@ -159,9 +213,271 @@ test("Admin manages Learning Loop dashboard, AI Releases sandbox replay, trained
     await optOutCard.getByRole("button", { name: "Save preferences" }).click();
     await expect(minePage.getByRole("status")).toContainText("Your learning privacy preferences were saved.");
 
-    // Scan personal repeated patterns
-    await minePage.getByRole("button", { name: "Check for repeated patterns" }).click();
-    await expect(minePage.getByRole("status")).toContainText(/Scanned confirmed work/i);
+    // Model a quiet inbox delivery. Decisions and private reads use real capabilities.
+    const noticeList = "**/workspace-api/capabilities/notifications.attention.list";
+    const noticeDetail = "**/workspace-api/capabilities/notifications.attention.get";
+    const notices = [
+      ["flow", "Make shift handover a weekly flow?", "weekly-example"],
+      ["skill", "Save a method from your recent work", "method"],
+      ["memory", "Remember a preference for next time?", "pref"],
+      ["assets", "Review a change to a source you use", "sources"],
+      ["knowledge", "Review the sources of new terms", "terms"],
+    ].map(([category, title, id]) => {
+      const flow = category === "flow";
+      const app = flow ? "models" : "copilot";
+      const level = flow ? "P2" : "P3";
+      return {
+        id,
+        app,
+        title,
+        workspaceId: "default",
+        userId: "local",
+        category: flow ? "proposal" : "message",
+        resource: { type: flow ? "models.learning" : "copilot.learning." + category, id },
+        kind: flow ? "models.learning.proposal" : "copilot.learning",
+        level,
+        baseLevel: level,
+        state: "new",
+        decision: flow,
+        at: Date.now(),
+        evidence: [],
+        secondLevelLinks: [],
+        escalatedCount: 0,
+        updatedAt: Date.now(),
+        popupSuppressed: true,
+        canUndo: false,
+        requiresDetailReview: false,
+        link: "/#/notifications?source=" + app,
+        actions: flow
+          ? ["Save draft", "Enable weekly", "Decline"].map((label, i) => ({
+              id: ["accept", "enable", "decline"][i],
+              label,
+              primary: i === 0,
+              style: i === 0 ? "primary" : "outlined",
+              capability: "models.learning.proposals.decide",
+            }))
+          : [],
+      };
+    });
+    await page.route(noticeList, (route) => route.fulfill({ json: { items: notices, unread: notices.length } }));
+    await page.route(noticeDetail, (route) =>
+      route.fulfill({ json: { item: notices.find((n) => n.id === route.request().postDataJSON().id), history: [] } }),
+    );
+    await page.route("**/workspace-api/capabilities/notifications.attention.open", (route) =>
+      route.fulfill({ json: {} }),
+    );
+    const proposals = page.locator(".at-drawer");
+    const openNotice = async (index: number) => {
+      if (await proposals.isVisible()) await page.keyboard.press("Escape");
+      await page.locator(".nt-title").filter({ hasText: notices[index].title }).click();
+      await expect(proposals).toBeVisible();
+    };
+    const example = "Balance review " + Date.now().toString(36);
+    for (let count = 0; count < 3; count++) {
+      await api("models.learning.capture.record", {
+        kind: "trajectory",
+        app: "todos",
+        capabilityIds: ["todos.item.list", "todos.list.list"],
+        objectTypes: [example],
+        outcome: "accepted",
+      });
+    }
+
+    await api("models.learning.proposals.scan", { targetScope: "personal" });
+    await page.goto("/#/notifications");
+    await openNotice(1);
+    const method = proposals.getByRole("listitem").filter({ hasText: example });
+    await method.locator("summary").press("Enter");
+    await expect(method.getByText(/Private read-only skill, off until enabled/)).toBeVisible();
+    const estimate = method.getByText("For 3 unedited tasks, that could save 3 requests.");
+    await expect(estimate).toBeHidden();
+    await method.locator(".md-evidence summary").click();
+    await expect(estimate).toBeVisible();
+    await expect(method).toContainText("Saving this skill creates no flow or schedule.");
+    await expect(method).toContainText("One request can combine 2 actions.");
+    await method.getByRole("button", { name: "Accept", exact: true }).click();
+
+    await expect(proposals.locator("[data-accepted-proposal]")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await page.goto("/#/my-learning");
+    const saved = minePage.getByRole("region", { name: "Submit a method for review" });
+    const submitted = saved.getByRole("listitem").filter({ hasText: example });
+    await expect(submitted.getByTitle("todos.item.list → todos.list.list")).toBeVisible();
+    await submitted.getByRole("button", { name: "Submit to organization" }).click();
+    await expect(minePage.getByText("Submitted for independent review.")).toBeVisible();
+
+    const policy = await api("office.document.create", {
+      kind: "doc",
+      name: "Reserve " + example,
+      text: "First policy",
+    });
+    const limit = await api("office.document.create", {
+      kind: "doc",
+      name: "Limits " + example,
+      text: "First threshold",
+    });
+    const skillName = "Posting " + example;
+    const skill = await api("copilot.skill.create", {
+      name: skillName,
+      description: "Review posting evidence",
+      instructions: "Verify approval before posting.",
+    });
+    for (const file of [policy, limit]) {
+      await api("copilot.assets.review", {
+        target: { kind: "skill", id: skill.id },
+        source: { kind: "knowledge", id: file.id },
+        version: (await api("copilot.assets.list", {})).version,
+      });
+    }
+    const selected = proposals.getByRole("listitem").filter({ hasText: skillName });
+    await api("office.doc.write", { id: policy.id, text: "Second policy", mode: "replace" });
+    await api("office.doc.write", { id: limit.id, text: "Updated threshold", mode: "replace" });
+
+    await page.goto("/#/notifications");
+    await openNotice(3);
+    await selected.locator("summary").press("Space");
+    await expect(selected.getByRole("link", { name: "Reserve " + example })).toHaveAttribute(
+      "href",
+      "#/file/" + policy.id,
+    );
+    const confirm = selected.getByRole("button", { name: "Confirm version" });
+    await expect(confirm).toHaveCount(2);
+    await expect(selected.getByRole("link", { name: "Limits " + example })).toHaveAttribute(
+      "href",
+      "#/file/" + limit.id,
+    );
+    await confirm.first().click();
+    await expect(confirm).toHaveCount(0);
+    await selected.locator("summary").press("Enter");
+    await expect(confirm).toHaveCount(1);
+    await confirm.click();
+    await expect(selected).toHaveCount(0);
+    await api("drive.file.trash", { id: policy.id });
+    await page.reload();
+    await openNotice(3);
+    await selected.locator("summary").press("Enter");
+    await expect(selected).toContainText("Unavailable");
+    await expect(selected).not.toContainText("Reserve " + example);
+    await expect(selected.getByRole("button", { name: "Confirm version" })).toHaveCount(0);
+
+    // The API tests exercise real multi-day captures. Here the browser
+    // receives one review at a fixed point in that history.
+    const catalog = "**/workspace-api/capabilities/copilot.assets.list";
+    const advice = "Quarterly review " + example;
+    const topics = "**/workspace-api/capabilities/knowledge.ontology.suggestions";
+    const privateNotices = "**/workspace-api/capabilities/copilot.agent.conversation.get";
+    await page.route(topics, (route) =>
+      route.fulfill({
+        json: {
+          suggestions: [
+            { label: "Dispatch credit", count: 5 },
+            { label: "Return windows", count: 3 },
+          ],
+        },
+      }),
+    );
+    await page.route(privateNotices, (route) =>
+      route.fulfill({ json: { notices: [{ id: "pref", preference: "I prefer tables for dispatch reports." }] } }),
+    );
+    const mine = "**/workspace-api/capabilities/models.learning.mine";
+    await page.route(mine, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.pendingProposals.push({
+        id: "weekly-example",
+        title: "Shift handover",
+        kind: "flow",
+        evidenceCount: 4,
+        draftPayload: {
+          weekday: "Monday",
+          timeZone: "UTC",
+          suggestedLocalTime: "14:30",
+          canEnable: true,
+          schedulePreview: { actionsPerRun: 2, observedWeeks: 4, localTime: { editableBeforeAcceptance: true } },
+        },
+      });
+      await route.fulfill({ response, json: body });
+    });
+    await page.route(catalog, async (route) => {
+      const response = await route.fetch();
+      const body = await response.json();
+      body.items.push({
+        kind: "flow",
+        id: "schedule-example",
+        name: "Inbox review",
+        mine: true,
+        state: "current",
+        revision: "1",
+        blocked: false,
+        dependencies: [],
+        value: { action: "schedule", completed: 0, corrected: 0, failed: 0 },
+      });
+      body.items.push({
+        kind: "skill",
+        id: "review-example",
+        name: advice,
+        mine: true,
+        state: "current",
+        revision: "2",
+        blocked: false,
+        dependencies: [],
+        value: {
+          action: "update",
+          completed: 3,
+          corrected: 3,
+          negativeFeedback: 2,
+          failed: 0,
+          fewerRequests: 4,
+          deliveries: 6,
+          edited: 5,
+          businessEdits: 1,
+          formatEdits: 2,
+          requiredSignatures: 1,
+          unclassifiedEdits: 1,
+        },
+      });
+      await route.fulfill({ response, json: body });
+    });
+
+    await openNotice(4);
+    const topicsRow = proposals.locator(".md-line").filter({ hasText: "Dispatch credit" });
+    await expect(topicsRow).toHaveCount(1);
+    await expect(topicsRow).toContainText("Return windows");
+    await topicsRow.locator("summary").click();
+    await expect(proposals.getByRole("link", { name: "Review knowledge sources" })).toHaveCount(1);
+
+    await openNotice(2);
+    await expect(proposals.getByRole("button", { name: "Save to memory" })).toBeVisible();
+    await expect(proposals.getByText("I prefer tables for dispatch reports.")).toHaveCount(1);
+
+    await openNotice(3);
+    const review = proposals.getByRole("listitem").filter({ hasText: advice });
+    await expect(review).toContainText("Update recommended");
+    await review.locator("summary").press("Enter");
+    await expect(review.getByRole("button", { name: "Keep using" })).toBeVisible();
+    await expect(review.getByRole("button", { name: "Retire" })).toHaveCount(0);
+
+    await expect(proposals).not.toContainText("Business corrections");
+    await openNotice(0);
+    const handover = proposals.getByRole("listitem").filter({ hasText: "Shift handover" });
+    await expect(proposals).toHaveAttribute("data-suggestion", "true");
+    await expect(handover).toContainText("First run if enabled");
+    await expect(handover).toContainText("Every Monday at 14:30 (UTC)");
+    await handover.locator("summary").press("Enter");
+    await expect(handover.getByText(/First run if enabled/)).toBeVisible();
+    await expect(proposals.getByText(/Every Monday at 14:30/)).toHaveCount(1);
+    await expect(proposals.getByRole("button", { name: "Enable weekly" })).toBeEnabled();
+    await expect(proposals.getByRole("button", { name: "Save draft", exact: true })).toBeEnabled();
+    await expect(proposals).not.toContainText("Reused over 4 weeks");
+    await expect(proposals.getByRole("button", { name: "Hand over" })).toHaveCount(0);
+    await info.attach("notification-flow", { body: await proposals.screenshot(), contentType: "image/png" });
+    await page.keyboard.press("Escape");
+    await page.unroute(noticeDetail);
+    await page.unroute(noticeList);
+    await page.unroute(privateNotices);
+    await page.unroute(topics);
+    await page.unroute(mine);
+    await page.unroute(catalog);
 
     // Clean up org policy back to contentCapture: false
     await api("models.learning.policy.set", {

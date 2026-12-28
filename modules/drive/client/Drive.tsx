@@ -43,6 +43,7 @@ import {
 } from "@open-workspace/client-core/storage";
 import { capability, provideSurface, providerId } from "@open-workspace/client-core/surface";
 import { composing, UserText } from "@open-workspace/client-core/text";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
 import {
   Archive,
@@ -116,7 +117,7 @@ import type { KnowledgeSearchPage } from "@open-workspace/core/knowledge";
 import { driveStorageSummaryCapability } from "@open-workspace/core/storage-quota";
 import type { PersonalStorageSummary } from "@open-workspace/core/storage-quota";
 import { CONTEXT_MAX_RESOURCES, FILE_RESOURCE } from "@open-workspace/core/surface";
-import { teamDriveEvents, teamDriveOperations } from "@open-workspace/core/team-drives";
+import { teamDriveEvents, teamDriveGovernanceEvents, teamDriveOperations } from "@open-workspace/core/team-drives";
 import type { TeamDrive } from "@open-workspace/core/team-drives";
 import { RESUMABLE_ABOVE } from "@open-workspace/drive-contracts/uploads";
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -126,6 +127,7 @@ import type {
   MouseEvent as ReactMouseEvent,
   ReactNode,
 } from "react";
+import { listDepartments } from "./departments";
 import { downloadEntry } from "./download";
 import { SharedDriveCover, SharedDrivePicture } from "./drive-cover";
 import { EditCopyDialog } from "./EditCopyDialog";
@@ -183,6 +185,7 @@ type Entry = MenuEntry;
 // The menus are built on Base UI, which is loaded apart from the first page; the download starts with it.
 const menus = import("./menus");
 const FloatingMenu = lazy(() => menus.then((module) => ({ default: module.FloatingMenu })));
+const NewSharedDrive = lazy(() => import("./TeamDrive").then((module) => ({ default: module.NewSharedDrive })));
 const TeamDriveDialog = lazy(() => import("./TeamDrive"));
 const PartsRefused = lazy(() => import("@open-workspace/client-core/PartsRefused"));
 const ImportWizard = lazy(() => import("@open-workspace/client-core/export-import"));
@@ -464,11 +467,20 @@ export function Drive({ app, route, files }: AppPageProps) {
   const scope =
     session?.principal?.workspace && JSON.stringify([session.principal.workspace.id, session.principal.user.id]);
   const sources = useSearchSources(scope);
-  const showCounts = Boolean(scope && (driveRoot || driveList) && projects.length);
+  const showCounts = Boolean(driveRoot || driveList);
+  const rosterKey =
+    scope && projects.length ? JSON.stringify([scope, projects.map((file) => file.id).sort()]) : undefined;
   const [rosterVersion, setRosterVersion] = useState(0);
   const refreshRoster = () => setRosterVersion((value) => value + 1);
   useLiveEvents(
-    showCounts ? [teamDriveEvents.changed.type, "organization.member.*"] : [],
+    rosterKey
+      ? [
+          teamDriveEvents.changed.type,
+          teamDriveGovernanceEvents.governanceChanged.type,
+          "organization.member.*",
+          "organization.department.*",
+        ]
+      : [],
     refreshRoster,
     refreshRoster,
   );
@@ -477,21 +489,26 @@ export function Drive({ app, route, files }: AppPageProps) {
     setDetailsKey((k) => k + 1);
   };
   useLiveEvents(sharingHere() ? Object.values(driveApprovalEvents).map((event) => event.type) : [], refreshApprovals);
-  const [roster, setRoster] = useState<{ files: WorkspaceFile[]; scope: string; counts: Map<string, number> }>();
+  const [roster, setRoster] = useState<{
+    key: string;
+    drives: Map<string, TeamDrive>;
+    departments: Map<string, string>;
+  }>();
   useEffect(() => {
-    if (!showCounts || !scope) return;
+    if (!rosterKey) return;
     let current = true;
-    callCapability<TeamDrive[]>(teamDriveOperations.list.id, { includeMemberCounts: true })
-      .then((drives) => {
+    callCapability<TeamDrive[]>(teamDriveOperations.list.id, { includeMemberCounts: showCounts })
+      .then(async (drives) => {
+        if (!current) return;
+        const departments =
+          showCounts && drives.some((drive) => drive.governance?.defaultAudience === "departments")
+            ? await listDepartments().catch(() => [])
+            : [];
         if (current)
           setRoster({
-            files,
-            scope,
-            counts: new Map(
-              drives.flatMap((drive) =>
-                drive.memberCount === undefined ? [] : [[drive.id, drive.memberCount] as const],
-              ),
-            ),
+            key: rosterKey,
+            drives: new Map(drives.map((drive) => [drive.id, drive])),
+            departments: new Map(departments.map((item) => [item.id, item.name])),
           });
       })
       .catch(() => {
@@ -500,9 +517,24 @@ export function Drive({ app, route, files }: AppPageProps) {
     return () => {
       current = false;
     };
-  }, [files, scope, showCounts, rosterVersion]);
+  }, [rosterKey, showCounts, rosterVersion]);
+  const canPublish =
+    roster &&
+    roster.key === rosterKey &&
+    [...roster.drives.values()].some((drive) => drive.governance?.publishApproval.enabled);
   function memberLabel(file: WorkspaceFile) {
-    const count = roster && roster.files === files && roster.scope === scope ? roster.counts.get(file.id) : undefined;
+    if (!roster || roster.key !== rosterKey) return;
+    const drive = roster.drives.get(file.id);
+    const access = drive?.governance;
+    // Roster counts include explicit members only. Never present that as the size of a dynamic audience.
+    if (access?.defaultAudience === "members") return t("drive.teamDrives.governance.audience.members");
+    if (access?.defaultAudience === "departments") {
+      const name = access.defaultDepartmentIds.length === 1 && roster.departments.get(access.defaultDepartmentIds[0]);
+      return name
+        ? t("drive.teamDrives.departmentTree", { name })
+        : t("drive.teamDrives.governance.audience.departments");
+    }
+    const count = drive?.memberCount;
     return count === undefined ? undefined : t("drive.teamDrives.peopleCount", { count });
   }
   const rootMembers = driveRoot && memberLabel(driveRoot);
@@ -1356,7 +1388,7 @@ export function Drive({ app, route, files }: AppPageProps) {
             icon: <Star size={20} />,
             run: () => star(targets),
           },
-          ...(reviewed && !isTrashed(files, file)
+          ...(reviewed && canPublish && !isTrashed(files, file)
             ? [
                 {
                   id: "publish-to-drive",
@@ -1763,6 +1795,14 @@ export function Drive({ app, route, files }: AppPageProps) {
           </CatalogThumbnail>
         )}
       </div>
+      {driveList && memberLabel(file) && (
+        <div className="dr-card-foot dr-drive-audience">
+          <Users size={16} aria-hidden />
+          <span>
+            <UserText>{memberLabel(file)}</UserText>
+          </span>
+        </div>
+      )}
       {home && (
         <div id={`dr-foot-${file.id}`} className="dr-card-foot">
           <PersonChip id={me.id} name={me.name} picture={me.picture} size={24} avatarOnly defer embedded />
@@ -2660,6 +2700,16 @@ export function Drive({ app, route, files }: AppPageProps) {
                   <UserText>{title}</UserText>
                 </h1>
               )}
+              {driveList && mayCreateDrive && creationPolicy?.allowSharedDriveCreation !== false && (
+                <Button
+                  className="dr-create-drive"
+                  icon={Plus}
+                  variant="tonal"
+                  onClick={() => setAction({ type: "project" })}
+                >
+                  {t("drive.newProject")}
+                </Button>
+              )}
               {/* Words found inside files across the workspace, with answers from them: the reference product's AI overview. */}
               {asked && scope && (asked.words.length > 0 || asked.title.length > 0) && (
                 <button
@@ -3106,7 +3156,21 @@ export function Drive({ app, route, files }: AppPageProps) {
       {copyTarget && (
         <EditCopyDialog file={copyTarget.file} initialKind={copyTarget.kind} onClose={() => setCopyTarget(null)} />
       )}
-      {action && <FileDialog action={action} files={files} onSubmit={submit} onClose={() => setAction(undefined)} />}
+      {action?.type === "project" && scope ? (
+        <Suspense fallback={<LoadingBar placement="dialog" />}>
+          <NewSharedDrive
+            key={scope}
+            onClose={() => setAction(undefined)}
+            onCreated={(id) => {
+              setAction(undefined);
+              window.location.hash = "#/project/" + encodeURIComponent(id);
+              setNotice({ text: t("drive.projectCreated") });
+            }}
+          />
+        </Suspense>
+      ) : (
+        action && <FileDialog action={action} files={files} onSubmit={submit} onClose={() => setAction(undefined)} />
+      )}
       {advanced && (
         <Suspense fallback={<LoadingBar placement="dialog" />}>
           <AdvancedSearch

@@ -5,6 +5,7 @@ import type { ResourceRef } from "@open-workspace/core/resource";
 import type { CapabilityRegistry } from "@open-workspace/server-core/capabilities";
 import type { IndexedSource } from "@open-workspace/server-core/knowledge";
 import { needsProductGrant } from "@open-workspace/server-core/knowledge-query";
+import { collectPage } from "@open-workspace/server-core/tasks";
 import { canReadMessage, isMessageExpired } from "./lifecycle.ts";
 import type { ChatProvider } from "./provider.ts";
 import type { ChatRepository, StoredConversation, StoredMember, StoredMessage } from "./repository.ts";
@@ -50,6 +51,37 @@ export function chatPassages(
   enabled: (workspace: string) => Promise<boolean>,
   now: () => number = chat.now ?? Date.now,
 ): IndexedSource {
+  // Share only concurrent index reads. A later edit, withdrawal or change
+  // of room settings must start a new lookup, even for the same message.
+  const messageForIndex = collectPage<string, StoredMessage | undefined>(
+    32,
+    async (workspace, ids) => {
+      if (ids.length === 1) return [await repository.message(workspace, ids[0])];
+      const rows = await repository.messagesById(workspace, [...new Set(ids)]);
+      const byId = new Map(rows.map((row) => [row.id, row]));
+      return ids.map((id) => byId.get(id));
+    },
+    queueMicrotask,
+  );
+  type ReadEvent = { workspace: string; conversation: string; event: string };
+  const eventForIndex = collectPage(
+    32,
+    async (_room, requests: ReadEvent[]) => {
+      const { workspace, conversation: id } = requests[0];
+      const conversation = await repository.conversation(workspace, id);
+      if (
+        !conversation ||
+        conversation.deletedAt ||
+        conversation.encrypted ||
+        conversation.kind === "ephemeral" ||
+        !conversation.room
+      )
+        return requests.map(() => undefined);
+      const events = await provider.read(workspace, conversation.room, [...new Set(requests.map((r) => r.event))]);
+      return requests.map((r) => ({ conversation, content: events.get(r.event) }));
+    },
+    queueMicrotask,
+  );
   return {
     module: "chat",
     indexingPlace: {
@@ -104,19 +136,17 @@ export function chatPassages(
     },
     async read(resource) {
       if (!own(resource, MESSAGE)) return undefined;
-      const message = await repository.message(resource.workspace, resource.id);
+      const message = await messageForIndex(resource.workspace, resource.id);
       if (!indexable(message) || isMessageExpired(message, now())) return undefined;
-      const conversation = await repository.conversation(resource.workspace, message.conversation);
-      if (
-        !conversation ||
-        conversation.deletedAt ||
-        conversation.encrypted ||
-        conversation.kind === "ephemeral" ||
-        !conversation.room
-      )
-        return undefined;
+      const { workspace } = resource;
       const event = message.editEvent ?? message.eventId;
-      const content = (await provider.read(resource.workspace, conversation.room, [event])).get(event);
+      const found = await eventForIndex(JSON.stringify([workspace, message.conversation]), {
+        workspace,
+        conversation: message.conversation,
+        event,
+      });
+      if (!found || isMessageExpired(message, now())) return undefined;
+      const { conversation, content } = found;
       // The provider leaves out what it cannot give at the moment. Failing keeps what is indexed and lets the task try again.
       if (!content || (content.type !== "message" && content.type !== "edit" && content.type !== "transcript"))
         throw new Error("The message server did not give this message's text.");
@@ -155,11 +185,22 @@ export function chatPassages(
       const at = now();
       const memberships = new Map<string, { member: StoredMember; conversation: StoredConversation } | undefined>();
       const revisions: (string | undefined)[] = [];
+      const eligible = (ref: ResourceRef) => ref.workspace === context.workspace && own(ref, MESSAGE);
+      const ids = [...new Set(resources.filter(eligible).map((ref) => ref.id))];
+      const messages = new Map<string, StoredMessage>();
+      // Keep the original order and holes in the permission result. Sharing
+      // one lookup across a page must never share membership across readers.
+      for (let offset = 0; offset < ids.length; offset += 100) {
+        if (ids.length === 1) {
+          const row = await repository.message(context.workspace, ids[0]);
+          if (row) messages.set(row.id, row);
+        } else {
+          for (const row of await repository.messagesById(context.workspace, ids.slice(offset, offset + 100)))
+            messages.set(row.id, row);
+        }
+      }
       for (const resource of resources) {
-        const message =
-          resource.workspace === context.workspace && own(resource, MESSAGE)
-            ? await repository.message(context.workspace, resource.id)
-            : undefined;
+        const message = eligible(resource) ? messages.get(resource.id) : undefined;
         if (!indexable(message) || isMessageExpired(message, at)) {
           revisions.push(undefined);
           continue;

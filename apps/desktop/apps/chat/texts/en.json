@@ -1117,6 +1117,7 @@
   "chat.task.yourAnswer": "Your answer",
   "chat.tasks.acceptHint": "Adding this task makes you the assignee.",
   "chat.tasks.add": "Add",
+  "chat.tasks.addProject": "Add to project",
   "chat.tasks.addToMine": "Add to My Tasks",
   "chat.tasks.assignee": "Assignee",
   "chat.tasks.awaiting": "Pending acceptance",

@@ -1,8 +1,8 @@
 //! Deciding what waits in the hub. Each kind of line is decided by the module it comes from, and names the step or the
 //! version that was read, so that a decision never lands on something newer.
 
-use crate::model::HubItem;
-use gpui::{Context, SharedString, Window, prelude::*, px};
+use crate::{hold::Asked, model::HubItem};
+use gpui::{Context, Entity, SharedString, Window, prelude::*, px};
 use ows_api::{Capability, Value, approvals::RequestDecide};
 use ows_client::CallError;
 use ows_ui::{
@@ -61,10 +61,11 @@ pub fn joins(item: &HubItem) -> bool {
 }
 
 /// Asks before a line of the list is decided: what it is, whose, and what it is worth. It is decided as it was read, so
-/// the version stands there too.
+/// the version stands there too. `asked` holds the list as it is until the answer.
 pub fn ask_line<V: 'static>(
     item: &HubItem,
     approve: bool,
+    asked: Entity<Asked>,
     window: &mut Window,
     cx: &mut Context<V>,
     then: impl Fn(&mut V, &mut Window, &mut Context<V>) + 'static,
@@ -91,6 +92,7 @@ pub fn ask_line<V: 'static>(
         .careful()
         .open(
             move |_, cx| {
+                let _held = &asked;
                 let lines = lines.iter().cloned();
                 column()
                     .gap(px(4.))

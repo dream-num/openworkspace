@@ -697,7 +697,17 @@ export const draftOperations = {
     id: "automation.template.list",
     description:
       "What Discover offers: the flows to start from, each with its category, what it does, its steps and its Open Workflow definition built from what the caller may use (or what is missing when it cannot be built here), and whether a flow can be drafted from words now. A template becomes a flow with automation.flow.create.",
-    input: shape({}, []),
+    input: shape(
+      {
+        templateId: {
+          type: "string",
+          minLength: 1,
+          maxLength: 160,
+          description: "Only resolve this starter and its required functions.",
+        },
+      },
+      [],
+    ),
     output: shape(
       {
         templates: {

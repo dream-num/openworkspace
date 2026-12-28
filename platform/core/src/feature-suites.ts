@@ -105,10 +105,10 @@ export const FEATURE_SUITES_CATALOG: readonly FeatureSuiteDefinition[] = [
     requires: [],
     requiresModel: false,
     name: "Policies in Force",
-    summary: "Approved locked policies with effective dates, 'My policies' and date-aware assistant answers.",
+    summary: "Check which archived policy version applied on a given date.",
     includes: [
       "Approved locked policies with effective dates and supersession tracking",
-      "Personal 'My policies' view and date-aware assistant answers",
+      "Dated answers limited to sources the caller can read",
     ],
   },
   {

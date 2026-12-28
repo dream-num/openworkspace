@@ -1,4 +1,8 @@
 export default {
+  "copilot.notify.welcome": "{agent} 已安排首次檢查",
+  "copilot.notify.firstCheck": "查看下次檢查時間、秘書的工作範圍及如何暫停背景工作。",
+  "copilot.output.statement": "原文",
+  "copilot.notify.learning.assets": "有資料已變更或到期，查看受影響的工作",
   "copilot.starter.tasks": "待辦工作",
   "copilot.starter.calendar": "行程",
   "copilot.starter.approvals": "待核准",
@@ -208,6 +212,11 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "這項工作提醒已失效。",
   "copilot.notify.conversation.plan": "助理已備妥後續事項，請查看。",
   "copilot.notify.conversation.projects": "你的專案需要關注",
+  "copilot.notify.learning.memory": "要記住你多次提到的偏好嗎？",
+  "copilot.notify.learning.knowledge": "查看反覆討論的主題和相關資料",
+  "copilot.notify.learning.skill": "要將重複完成的工作儲存為技能嗎？",
+  "copilot.learning.preference":
+    "你在三個不同的日期都提到「{preference}」。如果想讓我在日後的對話中遵循這項偏好，請告訴我記住它。",
   "copilot.notify.conversation.proposal": "代理程式有一項提案等你核准。",
   "copilot.notify.conversation.work": "代理程式已完成你交付的工作。",
   "copilot.notify.failure.budget": "{agent} 已用完今日預算，明天會恢復自主運作",

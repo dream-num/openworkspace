@@ -1301,10 +1301,9 @@ export default {
   "admin.featureSuites.suite.automation.flows.name": "자동화 및 워크플로",
   "admin.featureSuites.suite.automation.flows.summary": "승인, 양식, 워크플로, 외부 연결 및 시스템 간 추적.",
   "admin.featureSuites.suite.policies.include.0": "승인 후 잠긴 정책과 시행일, 대체 이력 추적",
-  "admin.featureSuites.suite.policies.include.1": "개인용 ‘내 정책’ 및 날짜를 고려한 어시스턴트 답변",
+  "admin.featureSuites.suite.policies.include.1": "열람 가능한 자료를 바탕으로 날짜별 답변 제공",
   "admin.featureSuites.suite.policies.name": "시행 중인 정책",
-  "admin.featureSuites.suite.policies.summary":
-    "승인 후 잠긴 정책과 시행일, ‘내 정책’ 및 날짜를 고려한 어시스턴트 답변.",
+  "admin.featureSuites.suite.policies.summary": "지정한 날짜에 적용된 정책 버전을 확인합니다.",
   "admin.featureSuites.suite.projects.core.include.0":
     "프로젝트 생성 권한, 공유 대시보드, 참여자 역할, 승인 요청 및 이전 기록 참조",
   "admin.featureSuites.suite.projects.core.include.1": "연결된 메시지, 회의 및 파일 버전",

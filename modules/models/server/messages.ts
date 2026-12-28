@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "Accept",
+  "models.learning.proposal.enable": "Accept and enable",
+  "models.learning.proposal.decline": "Decline",
+  "models.learning.proposal.weekly":
+    "We suggest running every {weekday} at 09:00 ({zone}). You can change the time in your work proposals before enabling. 'Accept and enable' uses your chosen time. 'Accept' saves an inactive draft for later in Flows. 'Decline' creates no flow.",
+  "models.learning.proposal.weeklyTime": "Every {weekday} at {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Save draft",
+  "models.learning.proposal.enableWeekly": "Enable weekly",
+  "models.learning.proposal.varying": "Hours vary. Save a draft now or choose a time before enabling.",
+  "models.learning.proposal.manual":
+    "Preview makes no changes. Each manual run can file one request and notify reviewers and copy recipients. People decide.\n{paths}",
+  "models.learning.proposal.preview": "Preview",
+  "models.learning.proposal.saved": "Open the saved flow",
+  "models.learning.proposal.inactive": "Saved without activation. Check the steps and schedule in Flows.",
+  "models.learning.proposal.active": "Flow enabled. Review its trigger and steps in Flows.",
+  "models.learning.proposal.route": "Review approval paths learned from {count} requests",
+  "models.learning.proposal.pair": "Choose a manual skill, a schedule, or both. Each choice needs your approval.",
   "models.connect.key": "The provider refused the key (401). Nothing was kept. Check the API key and try again.",
   "models.connect.denied": "The provider denied access (403). Nothing was kept. Check the key’s model permissions.",
   "models.connect.limit": "The provider is limiting requests (429). Nothing was kept. Try again later.",

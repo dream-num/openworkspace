@@ -17,6 +17,7 @@ import {
   ChevronRight,
   Clock3,
   Copy,
+  Ellipsis,
   FactCheck,
   FolderKanban,
   Link as LinkIcon,
@@ -162,17 +163,8 @@ export function ProjectDashboard({
   // Keep unfinished review notes while moving between tabs of this project.
   const [reviewNotes, setReviewNotes] = useState("");
   const preferences = useProjectPreferences(projectId);
+  const [progressHost, setProgressHost] = useState<HTMLDivElement | null>(null);
   const [actionsOpen, setActionsOpen] = useState(false);
-  const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 680px)").matches);
-  useEffect(() => {
-    const query = window.matchMedia("(max-width: 680px)");
-    const change = () => {
-      setCompact(query.matches);
-      setActionsOpen(false);
-    };
-    query.addEventListener("change", change);
-    return () => query.removeEventListener("change", change);
-  }, []);
   const section = projectTabs.find((tab) => tab === view) ?? "overview";
   function setSection(tab: (typeof projectTabs)[number]) {
     const path = "#/projects/p/" + encodeURIComponent(projectId);
@@ -381,7 +373,7 @@ export function ProjectDashboard({
       {canManage && goal.state === "active" && (
         <button
           type="button"
-          className="dg-btn dg-btn-ghost prj-edit"
+          className="prj-menu-action"
           aria-label={t("projects.edit")}
           title={t("projects.edit")}
           onClick={() => setEditing(true)}
@@ -391,14 +383,14 @@ export function ProjectDashboard({
         </button>
       )}
       {isOwner && goal.state === "archived" && !projectRetention(goal)?.held && (
-        <button type="button" className="dg-btn dg-btn-ghost" onClick={() => setRemoving(true)}>
+        <button type="button" className="prj-menu-action" onClick={() => setRemoving(true)}>
           {t("projects.delete")}
         </button>
       )}
       {canCollect && (
         <button
           type="button"
-          className="dg-btn dg-btn-ghost prj-briefing"
+          className="prj-menu-action"
           disabled={busy !== ""}
           data-testid="goal-open-report-modal-btn"
           aria-label={t("projects.workspace.generateReportCta")}
@@ -406,13 +398,12 @@ export function ProjectDashboard({
         >
           <AppWindow size={16} aria-hidden />
           <span>{t("projects.workspace.generateReportCta")}</span>
-          <span>{t("projects.workspace.briefingShort")}</span>
         </button>
       )}
       {canManage && goal.state === "active" && (
         <button
           type="button"
-          className="dg-btn dg-btn-ghost prj-archive"
+          className="prj-menu-action"
           disabled={busy !== ""}
           data-testid="goal-archive-btn"
           aria-label={t("projects.archive")}
@@ -426,7 +417,7 @@ export function ProjectDashboard({
       {canManage && goal.state !== "active" && (
         <button
           type="button"
-          className="dg-btn dg-btn-ghost"
+          className="prj-menu-action"
           disabled={busy !== ""}
           data-testid="goal-reopen-btn"
           onClick={() =>
@@ -446,7 +437,7 @@ export function ProjectDashboard({
       {!isOwner && !canCollect && (
         <button
           type="button"
-          className="dg-btn dg-btn-ghost"
+          className="prj-menu-action"
           data-testid="goal-copy-link-btn"
           onClick={() => void handleCopyGoalLink()}
         >
@@ -530,107 +521,95 @@ export function ProjectDashboard({
 
   return (
     <section className="dg-dashboard" data-testid="goal-dashboard" aria-labelledby="goal-dash-title">
-      <header className="dg-hero">
-        <div className="dg-hero-main">
-          <button
-            type="button"
-            className="dg-back-link"
-            aria-label={t("projects.back")}
-            title={t("projects.back")}
-            onClick={onBack}
-          >
-            <ArrowLeft size={16} aria-hidden />
-            <span>{t("projects.back")}</span>
-          </button>
-          <div className="dg-hero-title-row">
-            <span className="prj-project-symbol">
-              <FolderKanban size={20} aria-hidden />
-            </span>
-            <h1 id="goal-dash-title" className="dg-hero-title" data-testid="goal-dashboard-title">
-              {goal.title}
-            </h1>
-            <span className={goalStateBadgeClass(goal.state)} data-testid="goal-dashboard-state">
-              {t(`projects.workspace.state.${goal.state}`)}
-            </span>
-            {myParticipant && (
-              <span className="dg-badge dg-badge-neutral" data-testid="goal-dashboard-my-role">
-                {t(`workspace.project.role.${myParticipant.role}`)}
-              </span>
-            )}
-            {goal.deadlineAt && (
-              <span className="dg-badge dg-badge-neutral">
-                <Clock3 size={14} aria-hidden />
-                <span>{t("projects.workspace.deadlineDue", { when: formatWhen(goal.deadlineAt, locale) })}</span>
-              </span>
-            )}
-          </div>
-          {goal.summary && <p className="dg-hero-summary">{goal.summary}</p>}
-        </div>
-
-        <div className="dg-hero-actions">
-          <div className="dg-share-pill">
-            <span className="dg-avatar-stack">
-              {visibleAvatars.map((person) => (
-                <PersonChip
-                  key={person.userId}
-                  id={person.userId}
-                  name={person.name ?? person.email}
-                  avatarOnly
-                  className="prj-avatar"
-                />
-              ))}
-            </span>
+      <CurrentProjectPreferences.Provider value={preferences}>
+        <header className="dg-hero">
+          <div className="dg-hero-main">
             <button
               type="button"
-              data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
-              onClick={() => setShareOpen(true)}
-              title={t("projects.workspace.participantsHeading")}
+              className="dg-back-link"
+              aria-label={t("projects.back")}
+              title={t("projects.back")}
+              onClick={onBack}
             >
-              {extraCollaborators > 0 && <span className="dg-avatar-more">+{extraCollaborators}</span>}
-              <Share2 size={14} aria-hidden />
-              <span>{canManage ? t("projects.workspace.shareButton") : t("projects.workspace.accessButton")}</span>
+              <ArrowLeft size={16} aria-hidden />
             </button>
+            <div className="dg-hero-title-row">
+              <span className="prj-project-symbol">
+                <FolderKanban size={20} aria-hidden />
+              </span>
+              <h1 id="goal-dash-title" className="dg-hero-title" title={goal.title} data-testid="goal-dashboard-title">
+                {goal.title}
+              </h1>
+              <span className={goalStateBadgeClass(goal.state)} data-testid="goal-dashboard-state">
+                {t(`projects.workspace.state.${goal.state}`)}
+              </span>
+            </div>
           </div>
+          <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection} />
+          <div className="dg-hero-actions">
+            {section === "progress" && <div className="prj-progress-host" ref={setProgressHost} />}
+            <div className="dg-share-pill">
+              <span className="dg-avatar-stack">
+                {visibleAvatars.map((person) => (
+                  <PersonChip
+                    key={person.userId}
+                    id={person.userId}
+                    name={person.name ?? person.email}
+                    avatarOnly
+                    className="prj-avatar"
+                  />
+                ))}
+              </span>
+              <button
+                type="button"
+                data-testid={isOwner ? "goal-share-btn" : "goal-participants-btn"}
+                onClick={() => setShareOpen(true)}
+                aria-label={t(canManage ? "projects.workspace.shareButton" : "projects.workspace.accessButton")}
+                title={t("projects.workspace.participantsHeading")}
+              >
+                {extraCollaborators > 0 && <span className="dg-avatar-more">+{extraCollaborators}</span>}
+                <Share2 size={14} aria-hidden />
+                <span>{canManage ? t("projects.workspace.shareButton") : t("projects.workspace.accessButton")}</span>
+              </button>
+            </div>
 
-          {compact ? (
             <Popover
               open={actionsOpen}
               onOpenChange={setActionsOpen}
               align="end"
-              triggerClassName="dg-btn dg-btn-ghost"
-              trigger={
-                <>
-                  {t("projects.workspace.actions")}
-                  <ChevronDown size={16} />
-                </>
-              }
+              triggerClassName="prj-project-menu"
+              triggerLabel={t("projects.workspace.actions")}
+              trigger={<Ellipsis size={20} />}
             >
-              {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- The container closes the menu when a child action is activated with mouse or keyboard. */}
-              <div className="prj-menu" onClick={() => setActionsOpen(false)}>
-                {actions}
+              <div className="prj-menu prj-project-actions">
+                <div className="prj-action-heading">
+                  <strong>{goal.title}</strong>
+                  {myParticipant && (
+                    <span className="dg-badge dg-badge-neutral" data-testid="goal-dashboard-my-role">
+                      {t(`workspace.project.role.${myParticipant.role}`)}
+                    </span>
+                  )}
+                </div>
+                {/* oxlint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Child buttons activate with mouse and keyboard. */}
+                <div onClick={() => setActionsOpen(false)}>{actions}</div>
               </div>
             </Popover>
-          ) : (
-            actions
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
 
-      {notice && (
-        <output className="dc-status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>
-          {notice}
-          <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}>
-            <X size={16} />
-          </button>
-        </output>
-      )}
-      {error && (
-        <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>
-          {error}
-        </p>
-      )}
-      <CurrentProjectPreferences.Provider value={preferences}>
-        <ProjectTabs key={goal.id} title={goal.title} section={section} select={setSection} />
+        {notice && (
+          <output className="dc-status" data-testid="goal-dashboard-notice" style={{ margin: 0 }}>
+            {notice}
+            <button type="button" aria-label={t("projects.head.dismiss")} onClick={() => setNotice("")}>
+              <X size={16} />
+            </button>
+          </output>
+        )}
+        {error && (
+          <p className="dc-error" role="alert" data-testid="goal-dashboard-error" style={{ margin: 0 }}>
+            {error}
+          </p>
+        )}
         <section
           className="prj-body"
           key={section}
@@ -638,6 +617,17 @@ export function ProjectDashboard({
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The project pane must be focusable so keyboard users can scroll its content.
           tabIndex={0}
         >
+          {section !== "progress" && (goal.summary || goal.deadlineAt) && (
+            <div className="prj-description">
+              {goal.summary && <p className="dg-hero-summary">{goal.summary}</p>}
+              {goal.deadlineAt && (
+                <span className="dg-badge dg-badge-neutral">
+                  <Clock3 size={14} aria-hidden />
+                  <span>{t("projects.workspace.deadlineDue", { when: formatWhen(goal.deadlineAt, locale) })}</span>
+                </span>
+              )}
+            </div>
+          )}
           {section === "related" && (
             <div className="prj-actions">
               <a href={"#/projects/team/" + encodeURIComponent(goal.id)}>
@@ -907,6 +897,7 @@ export function ProjectDashboard({
             <ProjectApprovals goal={goal} canEdit={canCollect} reload={loadAll} />
           ) : (
             <ProjectSections
+              progressHost={progressHost}
               editProject={() => setEditing(true)}
               section={section}
               goal={goal}

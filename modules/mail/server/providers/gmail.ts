@@ -56,17 +56,13 @@ export const gmailAbilities: MailAbilities = {
   stars: true,
   threadHistory: true,
 };
-export const gmailReasons: Partial<Record<keyof MailAbilities, string>> = {
-  sendAs: "Sending as another address is set up in Gmail itself.",
-  deliveryStatus: english["mail.delivery.gmail"],
-  push: "The workspace looks at the inbox for new mail every few seconds while Web Mail is open; Gmail's push through Cloud Pub/Sub is not used.",
-  manageAccounts: "Gmail's accounts are managed at Google.",
-};
-
-/** Gmail's search has words for all of a message, not for its body alone (support.google.com/mail/answer/7190). */
-export const gmailUnsupported = {
-  body: "Gmail's search has no condition on the text alone: use Has the words, which looks at the whole message.",
-};
+export const gmailReasons = {
+  sendAs: "mail.gmail.sendAs",
+  deliveryStatus: "mail.delivery.gmail",
+  push: "mail.gmail.push",
+  manageAccounts: "mail.gmail.manageAccounts",
+  body: "mail.gmail.body",
+} as const;
 
 const LABEL: Record<Exclude<MailFolder, "all">, string> = {
   inbox: "INBOX",
@@ -361,7 +357,7 @@ export function gmailProvider(credentials: MailCredentials, options: { fetch?: F
   }
 
   const unsupported = () => {
-    throw new WorkspaceError("unsupported", gmailReasons.sharedMailboxes!);
+    throw new WorkspaceError("unsupported", english[gmailReasons.manageAccounts]);
   };
   const post = (body: unknown, method = "POST"): RequestInit => ({
     method,
@@ -406,7 +402,7 @@ export function gmailProvider(credentials: MailCredentials, options: { fetch?: F
     kind: "gmail",
     abilities: gmailAbilities,
     regional: { sentDate: "offset", receivedDate: true, contentLanguage: true, storage: "provider" },
-    unsupportedConditions: gmailUnsupported,
+    unsupportedConditions: { body: english[gmailReasons.body] },
     async state() {
       return { configured: true, ready: true, server: "Gmail" };
     },

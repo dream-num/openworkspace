@@ -43,6 +43,21 @@ fn given(look: &str, language: Language, mark: &str) {
     ask(&sample.other, "todos.item.assign", assign);
     send(&signs);
 
+    let project = format!("Project {}", sample.name);
+    let made = ask(
+        &sample.me,
+        "projects.project.create",
+        json!({ "title": project }),
+    );
+    let id = made["id"].clone();
+    let read = || {
+        ask(
+            &sample.me,
+            "projects.project.get",
+            json!({ "projectId": id }),
+        )
+    };
+
     let mut tour = open("chat-given", look, language).unwrap();
     let room = format!("room {}", sample.name);
     tour.wait(&room);
@@ -93,4 +108,25 @@ fn given(look: &str, language: Language, mark: &str) {
     });
     tour.pass(Duration::from_millis(600));
     tour.shot("discussed");
+
+    // A task of the space is linked with a project where it is listed.
+    tour.click("add-to-project Book the hall");
+    tour.wait("collect-into");
+    tour.click("collect-into");
+    let choice = format!("choose {project}");
+    tour.wait(&choice);
+    tour.click(&choice);
+    tour.pass(Duration::from_millis(400));
+    tour.shot("link");
+    tour.click("confirm");
+    tour.wait_gone("collect-into");
+    tour.pass(Duration::from_millis(400));
+    tour.shot("linked");
+    let bindings = read()["bindings"].clone();
+    let mut bindings = bindings.as_array().unwrap().iter();
+    assert!(bindings.any(|one| one["resource"]["id"] == hall.as_str()));
+    let archive = json!({ "projectId": id, "note": "The walk is over" });
+    ask(&sample.me, "projects.project.archive", archive);
+    let remove = json!({ "projectId": id, "expectedVersion": read()["version"] });
+    ask(&sample.me, "projects.project.remove", remove);
 }

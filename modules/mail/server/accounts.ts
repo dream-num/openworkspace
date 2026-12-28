@@ -388,9 +388,10 @@ export function createAccounts(deps: AccountsDeps) {
   }
   async function allowed(context: ExecutionContext, provider: MailConnectKind) {
     const { workspace } = context;
+    const t = await texts(context);
     const orgAllowed = await settings.externalAccountsAllowed(workspace);
     if (!orgAllowed) {
-      throw new WorkspaceError("forbidden", "External mail accounts are disabled by your organization administrator.", {
+      throw new WorkspaceError("forbidden", t("mail.accounts.disabled"), {
         detail: { reason: "EXTERNAL_ACCOUNTS_DISABLED", provider },
       });
     }
@@ -401,15 +402,23 @@ export function createAccounts(deps: AccountsDeps) {
       orgAllowed,
       allowedProviders,
       await settings.imapServers(workspace),
-      await texts(context),
+      t,
     );
     if (!option.available)
       throw new WorkspaceError(
         provider === "imap" || !allowedProviders.includes(provider) ? "forbidden" : "not_configured",
-        option.reason ?? "Not available.",
+        option.reason ?? t("mail.ability.unsupported"),
       );
     // Checked as the caller, so that a refusal by the residency policy is recorded with who asked (G9).
     await deps.regions?.check(context, provider);
+  }
+  async function allowImap(context: ExecutionContext) {
+    if (!(await settings.imapEnabled(context.workspace))) {
+      throw new WorkspaceError("forbidden", (await texts(context))("mail.access.blocked", { protocol: "IMAP" }), {
+        detail: { reason: "IMAP_DISABLED" },
+      });
+    }
+    await allowed(context, "imap");
   }
   async function application(workspace: string, provider: "gmail" | "microsoft" | "imap"): Promise<MailApplication> {
     const found = await settings.application(workspace, provider);
@@ -1199,14 +1208,7 @@ export function createAccounts(deps: AccountsDeps) {
       context: ExecutionContext,
       input: { address: string; name?: string; user?: string; imap: MailServerAddress; smtp: MailServerAddress },
     ) {
-      if (!(await settings.imapEnabled(context.workspace))) {
-        throw new WorkspaceError(
-          "forbidden",
-          "External IMAP access has been disabled by your organization administrator.",
-          { detail: { reason: "IMAP_DISABLED" } },
-        );
-      }
-      await allowed(context, "imap");
+      await allowImap(context);
       const { address, server } = await imapServers(context, input, "a token");
       const app = await application(context.workspace, "imap");
       const pending = (verifier: string) =>
@@ -1367,12 +1369,7 @@ export function createAccounts(deps: AccountsDeps) {
         smtp: MailServerAddress;
       },
     ) {
-      if (!(await settings.imapEnabled(context.workspace))) {
-        throw new WorkspaceError("forbidden", "External IMAP access is disabled by your organization administrator.", {
-          detail: { reason: "IMAP_DISABLED" },
-        });
-      }
-      await allowed(context, "imap");
+      await allowImap(context);
       if (!input.password) throw new WorkspaceError("invalid_input", "Give the password made for applications.");
       const { address, server } = await imapServers(context, input, "a password");
       const features = await checked(server, input.password, "password");

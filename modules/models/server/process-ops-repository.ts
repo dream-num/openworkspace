@@ -47,6 +47,7 @@ export interface ProcessInstanceFilter {
 }
 
 export interface LearningProposalFilter {
+  assets?: string[];
   kind?: LearningProposalKind;
   targetScope?: LearningProposalScope;
   targetUserId?: string;
@@ -101,6 +102,8 @@ export interface ProcessOpsStore {
   listProposals(workspace: string, filter?: LearningProposalFilter): Promise<LearningProposalRecord[]>;
   getProposal(workspace: string, id: string): Promise<LearningProposalRecord | undefined>;
   putProposal(proposal: LearningProposalRecord): Promise<void>;
+  claimProposal(workspace: string, id: string, actor: string): Promise<boolean>;
+  purgePendingFlows(workspace: string, userId: string, before: number): Promise<void>;
 
   // Regional duty acknowledgments (673)
   listConsentAcks(workspace: string): Promise<LearningConsentAckRecord[]>;
@@ -303,6 +306,7 @@ export function memoryProcessOps(): ProcessOpsRepository {
         .filter(
           (p) =>
             p.workspace === workspace &&
+            (!filter.assets || filter.assets.includes(String(p.draftPayload.assetId))) &&
             (!filter.kind || p.kind === filter.kind) &&
             (!filter.targetScope || p.targetScope === filter.targetScope) &&
             (!filter.targetUserId || p.targetUserId === filter.targetUserId) &&
@@ -315,6 +319,26 @@ export function memoryProcessOps(): ProcessOpsRepository {
     async getProposal(workspace, id) {
       const f = proposals.get(k(workspace, id));
       return f ? clone(f) : undefined;
+    },
+    async claimProposal(workspace, id, actor) {
+      const item = proposals.get(k(workspace, id));
+      if (!item || item.status !== "proposed" || item.decidedBy) return false;
+      proposals.set(k(workspace, id), { ...item, decidedBy: actor });
+      return true;
+    },
+    async purgePendingFlows(workspace, userId, before) {
+      for (const [id, p] of proposals) {
+        if (
+          p.workspace === workspace &&
+          p.targetScope === "personal" &&
+          p.targetUserId === userId &&
+          p.kind === "flow" &&
+          p.status === "proposed" &&
+          !p.decidedBy &&
+          p.createdAt < before
+        )
+          proposals.delete(id);
+      }
     },
     async putProposal(proposal) {
       proposals.set(k(proposal.workspace, proposal.id), clone(proposal));

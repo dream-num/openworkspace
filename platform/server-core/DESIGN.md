@@ -341,6 +341,10 @@ Where a platform delivers only over a connection the receiver opens (BRG-061, [d
 
 ## Delivering an outbox page (W7, W14, RT1)
 
+A foreground poll starts with eight events. Consecutive full pages double the next limit up to 64, still one page per interval. A partial page, a waiting database checkout or a return to idle resets the limit. An eligible single event uses the same transactional projection as a larger page, preserving the subscriber key and request trace. The ordinary delivery path still handles unsupported projections and a full target queue.
+
+Interactive work wakes an idle shared queue on the next event loop turn when no checkout is waiting. The normal lease and organization limits apply. Completions and busy queues keep their coalescing window during foreground traffic.
+
 A poll occupies at most one position in the worker loop. A slow pass cannot leave an unbounded chain of interval callbacks. The next interval resumes dispatch. An explicit round still waits for the current pass.
 
 On PostgreSQL the worker prepares system deliveries in the outbox transaction. The tasks store reserves the events queue once, inserts keyed rows in bounded groups and checks the resulting global and organization limits under the same admission lock as individual writers. A replay consumes no additional quota. Rejecting the batch rolls back every inserted row and the dispatch marker. Other stores retain individual enqueue. The resulting tasks still have separate leases, retry budgets and outcomes.

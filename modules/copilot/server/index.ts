@@ -14,6 +14,7 @@ import {
   scheduledActionEvents,
 } from "@open-workspace/copilot-contracts";
 import { aiFeedbackEvents, feedbackReasons } from "@open-workspace/core/ai-feedback";
+import { LEARNING_ATTENTION_KINDS } from "@open-workspace/core/attention";
 import { CAPABILITY_ID } from "@open-workspace/core/capability";
 import { translateSettings } from "@open-workspace/core/configuration";
 import type { ExecutionContext } from "@open-workspace/core/context";
@@ -54,7 +55,7 @@ import { CONFIGURATION, placesOf } from "@open-workspace/server-core/config/serv
 import type { ServerConfigDefinition } from "@open-workspace/server-core/config/values";
 import { DATA_NODES_PORT, FILE_LABELS } from "@open-workspace/server-core/data-sync";
 import { DIRECTORY } from "@open-workspace/server-core/directory";
-import { DOCUMENTS } from "@open-workspace/server-core/documents";
+import { DOCUMENTS, EDITOR_SNAPSHOTS } from "@open-workspace/server-core/documents";
 import { EVENTS } from "@open-workspace/server-core/events";
 import { IDENTITY } from "@open-workspace/server-core/identity";
 import { AUDIENCE_ANSWERS, BITEMPORAL_KNOWLEDGE_PORT } from "@open-workspace/server-core/knowledge";
@@ -93,6 +94,7 @@ import { TRUSTED_DOMAINS } from "@open-workspace/server-core/trusted-domains";
 import { adminHandoffs } from "./admin-handoffs.ts";
 import { agentCapabilities, agentEvents } from "./agent-capabilities.ts";
 import { createAppsStatus } from "./apps-status.ts";
+import { createAssets } from "./assets.ts";
 import { createBriefings, briefingEvents } from "./briefing.ts";
 import { createCallAnswers } from "./call-answers.ts";
 import { CALL_HOST_USE, CALL_HOSTING_FEATURE, CALL_TURN_USE, callAgentLoop, callHostingSettings } from "./call-loop.ts";
@@ -333,6 +335,7 @@ export const copilot: ServerModule = {
       AUDIT_LOG,
       EVENTS,
       DOCUMENTS,
+      { ...EDITOR_SNAPSHOTS, lookup: "on-use" },
       FILE_LABELS,
       AUTHORIZATION,
       MEMBERSHIPS,
@@ -560,6 +563,14 @@ export const copilot: ServerModule = {
     ],
     attentionKinds: [
       {
+        id: LEARNING_ATTENTION_KINDS.suggestion,
+        defaultLevel: "P3",
+        decision: false,
+        defaultActions: [],
+        p0Criteria: "Never P0. Suggestions are optional and inbox-only.",
+        description: "Personal learning suggestions, reviewed privately in Notifications.",
+      },
+      {
         id: "copilot.pending_change",
         defaultLevel: "P1",
         decision: true,
@@ -781,6 +792,7 @@ export const copilot: ServerModule = {
     const events = services.find(EVENTS);
     const authorization = services.find(AUTHORIZATION);
     const notifications = services.find(NOTIFICATIONS);
+    notifications?.registerHandoverCheck?.(LEARNING_ATTENTION_KINDS.suggestion, async () => false);
     // What a person's agent asks of them is a request (AP3): its runs wait for one, its proposals are one.
     const requests = services.find(REQUESTS);
     notifications?.catalog(
@@ -879,14 +891,29 @@ export const copilot: ServerModule = {
       hearing: (workspace, person) => policy.hearing(workspace, person),
       space: (workspace, person) => policy.space(workspace, person),
     });
+    const feedbackStore = services.find(AI_FEEDBACK_REPOSITORY) ?? memoryAiFeedback();
+    const assets = createAssets({
+      repository,
+      departmentChain: memberships?.departmentChain?.bind(memberships),
+      registry,
+      feedback: feedbackStore,
+      documents: services.find(DOCUMENTS),
+      snapshots: () => services.find(EDITOR_SNAPSHOTS),
+      governance: () => services.find(LEARNING_GOVERNANCE),
+      now: contextNow,
+      learning: services.find(LEARNING_CAPTURE),
+      memory: (context) => policy.memory(context),
+    });
     const agents = createAgents({
       repository,
+      assets,
       configuration,
       policy,
       accounts: services.find(AGENT_ACCOUNTS),
       memberships,
       events,
       prepareFace: faceImages.prepare,
+      planFirstCheck: (workspace, person): Promise<void> => work.planFirstCheck(workspace, person),
     });
     registry.registerAgentPolicy({
       async decide(context, capability) {
@@ -912,7 +939,6 @@ export const copilot: ServerModule = {
     const fileLabels = services.find(FILE_LABELS);
     const time = services.find(TIME) ?? createTimeService();
     const feedbackClock = () => (contextNow ? contextNow() : epochMilliseconds(time.now()));
-    const feedbackStore = services.find(AI_FEEDBACK_REPOSITORY) ?? memoryAiFeedback();
     const aiFeedback = createAiFeedbackService({
       repository: feedbackStore,
       copilotRepository: repository,
@@ -989,7 +1015,9 @@ export const copilot: ServerModule = {
     const tasks = services.find(TASKS);
     // The agent at work on its own (WA2): its wakes are tasks, its model calls held to its budget.
     const work = createWork({
+      now: contextNow,
       repository,
+      assets,
       registry,
       feedbackStore,
       aiFeedback: aiFeedback.port,
@@ -1013,6 +1041,7 @@ export const copilot: ServerModule = {
     // The skills people write (WA6): files in Drive, chosen for each run, and applied by flows through SKILLS.
     const skills = createSkills({
       repository,
+      assets,
       documents: services.find(DOCUMENTS),
       authorization,
       registry,
@@ -1021,7 +1050,7 @@ export const copilot: ServerModule = {
       events,
       draftUse: CHAT_USE,
     });
-    services.provide(SKILLS, skills.port);
+    services.provide(SKILLS, { ...skills.port, methodSource: work.methodSource });
     // What only Copilot knows of a person's agent, for My agents, which identity serves and asks for when it is opened.
     // The run of an agent appointed to a Chat space (CA2): its public answer, under the appointment Chat marked.
     services.provide(SPACE_AGENT_RUNS, spaceAgentRuns({ registry, models, skills: skills.port, work }));
@@ -1052,6 +1081,7 @@ export const copilot: ServerModule = {
     registerDeviceRoutes({ app, allow }, devices);
     const recordings = storage && voiceFiles(repository, storage.area("agent-voice"));
     const runs = createRuns({
+      now: contextNow,
       handoffs:
         requests?.registerApplication && requests.registerBeforeDecide && memberships && notifications
           ? adminHandoffs({ requests, memberships, registry, now: Date.now })
@@ -1330,7 +1360,10 @@ export const copilot: ServerModule = {
       events,
       pendingChanges: pendingChanges.port,
     });
-    services.provide(FLOW_AGENTS, flows.provider);
+    services.provide(FLOW_AGENTS, {
+      ...flows.provider,
+      dependencyBlocked: async (context, id) => (await assets.blocked(context, "flow", [id])).has(id),
+    });
     services.provide(PERSONAL_TODO_AGENT, flows.todoAgent);
     flows.define();
     work.routine(flows.graphReview);
@@ -1444,7 +1477,11 @@ export const copilot: ServerModule = {
     // Every agent has a wake planned: at the start, and every quarter of an hour for agents made since (WSA-057).
     let sweeping: NodeJS.Timeout | undefined;
     if (config.worker !== "off" && tasks) {
-      void work.sweep().catch(() => undefined);
+      // A restored agent can be overdue. Wait for the calendar capabilities
+      // before replacing its saved slot with a default working day.
+      app.addHook("onReady", async () => {
+        void work.sweep().catch(() => undefined);
+      });
       sweeping = setInterval(() => void work.sweep().catch(() => undefined), 15 * 60_000);
       sweeping.unref?.();
     }

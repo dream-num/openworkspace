@@ -106,9 +106,12 @@ export function memoryModels(options: { pending?: string[]; pendingRoleMoves?: s
         else state.roles.set(key, next);
       }
     },
-    async models(connection) {
+    async hasEnabledModel() {
+      return state.models.some((entry) => entry.enabled && state.connections.get(entry.connection)?.enabled);
+    },
+    async models(connection, id) {
       return state.models
-        .filter((model) => !connection || model.connection === connection)
+        .filter((model) => !connection || (model.connection === connection && (id === undefined || model.model === id)))
         .sort((left, right) => left.connection.localeCompare(right.connection) || left.model.localeCompare(right.model))
         .map(copy);
     },

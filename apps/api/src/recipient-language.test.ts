@@ -126,14 +126,18 @@ test("each approver's direct message is in their own language, with the amount i
     `Approval requested: Q4 summit\nExpense claim · 12.500,00 $\nOpen in Approvals: ${link(request.id)}`,
   );
 
-  // What the phone confirmation signs is the same for everyone, and still says the amount.
+  // The single assignment retains the signed amount in every language.
   for (const user of ["bob", "cleo"] as const) {
     const { items } = await ok<{ items: AttentionItemView[] }>(
       "notifications.attention.list",
       { status: "todo" },
       people[user],
     );
-    const facts = items.find(({ kind }) => kind === "notifications.request.pending")?.facts;
+    assert.deepEqual(
+      items.map(({ kind }) => kind),
+      ["approvals.request.assigned"],
+    );
+    const { facts } = items[0];
     assert.ok(facts?.summaryLines.includes("Amounts: USD 12500"), `${user}: ${JSON.stringify(facts)}`);
   }
 });
@@ -165,14 +169,24 @@ test("a decision shows its amount as each reader writes it, and whoever decided 
     },
     people.ada,
   );
-  await ok("approvals.request.create", { templateId: template.id, formValues: { amount: 12500 } }, people.grace);
-  const waiting = async (user: "cleo" | "dora") =>
-    (
-      await ok<{ items: AttentionItemView[] }>("notifications.attention.list", { status: "todo" }, people[user])
-    ).items.filter(({ kind }) => /^(?:approvals\.request\.assigned|notifications\.request\.pending)$/.test(kind));
+  const request = await ok<ApprovalRequestDetail>(
+    "approvals.request.create",
+    { templateId: template.id, formValues: { amount: 12500 }, copyToUserIds: ["cleo", "bob"] },
+    people.grace,
+  );
+  const waiting = async (user: "cleo" | "dora" | "bob") =>
+    (await ok<{ items: AttentionItemView[] }>("notifications.attention.list", { status: "todo" }, people[user])).items;
+  const inbox = async (user: "cleo" | "bob") =>
+    (await ok<NotificationPage>("notifications.notification.list", { app: "approvals" }, people[user])).notifications;
+  assert.equal((await inbox("cleo")).length, 1, "an active reviewer needs no separate copy");
+  assert.equal((await inbox("bob"))[0].decision, false);
+  assert.deepEqual(await waiting("bob"), []);
+  await ok("approvals.request.remind", { id: request.id }, people.grace);
+  assert.equal((await inbox("cleo")).length, 2, "a reminder is visible but creates no extra work");
   const figure = (items: AttentionItemView[]) =>
     items.find(({ kind }) => kind === "approvals.request.assigned")!.effect?.figure?.value.replace(/\u00a0/g, " ");
   const [cleo, dora] = [await waiting("cleo"), await waiting("dora")];
+  assert.deepEqual([cleo.length, dora.length], [1, 1]);
   // Both read English.
   assert.deepEqual([figure(cleo), figure(dora)], ["$12,500", "12.500 $"]);
 
@@ -190,6 +204,14 @@ test("a decision shows its amount as each reader writes it, and whoever decided 
   assert.deepEqual(
     [await ended("cleo", cleo), await ended("dora", dora)],
     [[["decided", "approve"]], [["expired", undefined]]],
+  );
+  assert.deepEqual(await waiting("dora"), []);
+  assert.deepEqual(await waiting("bob"), []);
+  const { notifications } = await ok<NotificationPage>("notifications.notification.list", {}, people.grace);
+  assert.deepEqual(
+    notifications.map(({ kind, decision, link: href }) => ({ kind, decision, link: href })),
+    [{ kind: "approvals.request.decided", decision: false, link: link(request.id) }],
+    "closing both phone links sends just the approval outcome, never a cancellation or another decision",
   );
 });
 

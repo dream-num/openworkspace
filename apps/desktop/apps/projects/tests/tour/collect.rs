@@ -35,6 +35,7 @@ fn adds_what_was_said() {
         let Some(mut tour) = begin("projects-collect", look, language) else {
             return;
         };
+        crate::seed::quay();
         tour.wait("begin-project");
         let title = fresh(&mut tour, "Tour collect");
         let said = message();

@@ -1220,7 +1220,7 @@ pub fn confirm(
 ) {
     let mut ask = Ask::new(title, action).width(440.);
     ask.danger = danger;
-    ask.sure(lead.into(), Rc::new(then), window, cx);
+    ask.sure(lead, then, window, cx);
 }
 
 /// A dialog that asks for something: a title, what is asked, and a button that does it beside Cancel. Enter does it
@@ -1228,6 +1228,10 @@ pub fn confirm(
 pub struct Ask {
     pub title: SharedString,
     pub action: SharedString,
+    /// What its button says once more is known, as how many it reaches.
+    says: Option<Says>,
+    /// What the button beside its action says instead of "Cancel", as "Keep linked".
+    keeps: Option<SharedString>,
     /// What stands before the word on its button, where the page has something there.
     pub icon: Option<&'static str>,
     pub width: f32,
@@ -1239,6 +1243,8 @@ pub struct Ask {
     pub closes: bool,
     /// A second, quieter way on beside its action, as keeping a draft of what the action sends.
     also: Option<(SharedString, Rc<Agreed>)>,
+    /// What stands before its buttons, as what deletes the thing that is changed here.
+    aside: Option<Body>,
     /// Whether something written would be lost if it closed now.
     pub unsaved: Option<Unsaved>,
     /// Whether there is something to do yet. Until then the button waits.
@@ -1250,17 +1256,21 @@ type Agreed = dyn Fn(&mut Window, &mut App) -> bool;
 type Then = Rc<dyn Fn(&mut Window, &mut App)>;
 pub type Unsaved = Rc<dyn Fn(&App) -> bool>;
 pub type Ready = Rc<dyn Fn(&App) -> bool>;
+type Says = Box<dyn Fn(&App) -> SharedString>;
 impl Ask {
     pub fn new(title: impl Into<SharedString>, action: impl Into<SharedString>) -> Self {
         Self {
             title: title.into(),
             action: action.into(),
+            says: None,
+            keeps: None,
             icon: None,
             width: 480.,
             danger: false,
             careful: false,
             closes: false,
             also: None,
+            aside: None,
             unsaved: None,
             ready: None,
         }
@@ -1271,6 +1281,16 @@ impl Ask {
     }
     pub fn icon(mut self, icon: &'static str) -> Self {
         self.icon = Some(icon);
+        self
+    }
+    /// The button says something else as what is written changes.
+    pub fn says(mut self, says: impl Fn(&App) -> SharedString + 'static) -> Self {
+        self.says = Some(Box::new(says));
+        self
+    }
+    /// The way back says what stays as it is.
+    pub fn keeps(mut self, words: impl Into<SharedString>) -> Self {
+        self.keeps = Some(words.into());
         self
     }
     /// For what reaches others: Enter does not do it, and Cancel has the focus.
@@ -1292,6 +1312,12 @@ impl Ask {
         then: impl Fn(&mut Window, &mut App) -> bool + 'static,
     ) -> Self {
         self.also = Some((words.into(), Rc::new(then)));
+        self
+    }
+
+    /// Puts something of its own before the buttons. What takes the room that is left stands apart from them.
+    pub fn aside(mut self, draw: impl Fn(&mut Window, &mut App) -> AnyElement + 'static) -> Self {
+        self.aside = Some(Box::new(draw));
         self
     }
 
@@ -1334,7 +1360,14 @@ impl Ask {
     }
 
     /// Asks whether something is to be done, and does it.
-    fn sure(self, lead: SharedString, then: Then, window: &mut Window, cx: &mut App) {
+    pub fn sure(
+        self,
+        lead: impl Into<SharedString>,
+        then: impl Fn(&mut Window, &mut App) + 'static,
+        window: &mut Window,
+        cx: &mut App,
+    ) {
+        let (lead, then): (_, Then) = (lead.into(), Rc::new(then));
         self.open(
             move |_, _| div().child(lead.clone()).into_any_element(),
             move |window, cx| {
@@ -1349,13 +1382,14 @@ impl Ask {
     }
 
     fn show(self, body: Body, then: Rc<Agreed>, window: &mut Window, cx: &mut App) {
-        let cancel = cx.text("ui.cancel");
+        let cancel = self.keeps.clone().unwrap_or_else(|| cx.text("ui.cancel"));
         window.open_dialog(cx, move |dialog, window, cx| {
             let (entered, clicked) = (then.clone(), then.clone());
             let (left, escaped) = (self.unsaved.clone(), self.unsaved.clone());
             let ready = self.ready.as_ref().is_none_or(|ready| ready(cx));
+            let says = self.says.as_ref().map(|says| says(cx));
             let agree = button("confirm")
-                .label(self.action.clone())
+                .label(says.unwrap_or_else(|| self.action.clone()))
                 .when_some(self.icon, |agree, icon| agree.icon(glyph(icon)));
             let agree = if self.danger {
                 agree.danger().disabled(!ready)
@@ -1386,6 +1420,7 @@ impl Ask {
                     })
                     .named("also")
             });
+            let aside = self.aside.as_ref().map(|draw| draw(window, cx));
             framed(dialog, self.title.clone(), self.width)
                 .child(body(window, cx))
                 .footer(
@@ -1393,6 +1428,7 @@ impl Ask {
                         .w_full()
                         .justify_end()
                         .gap(px(8.))
+                        .children(aside)
                         .children(cancel)
                         .children(also)
                         .child(agree.named("confirm").on_click(move |_, window, cx| {
@@ -1422,6 +1458,61 @@ pub fn framed(dialog: Dialog, title: impl IntoElement, width: f32) -> Dialog {
         .line_height(px(20.))
         .close_button(false)
         .title(DialogHead(title.into_any_element()))
+}
+/// How much of a drawer its title takes with the line below, and how much its buttons with the edge below them, where it
+/// has some. A little more than they do: where the body is higher than its room, the dialog scrolls and not the body.
+const DRAWER_AROUND: f32 = 58.;
+const DRAWER_FOOT: f32 = 55.;
+/// What a drawer shows between its title and its buttons: all that is left of the window, and it scrolls. `id` is that
+/// of the thing shown, so that another one begins at its top.
+pub fn drawer_body(
+    id: impl Into<ElementId>,
+    has_foot: bool,
+    body: impl IntoElement,
+    window: &Window,
+    cx: &App,
+) -> Div {
+    let foot = if has_foot { DRAWER_FOOT } else { 0. };
+    let high = crate::frame::inner(window).size.height - px(DRAWER_AROUND + foot);
+    div()
+        .relative()
+        .mx(px(-24.))
+        .border_t_1()
+        .border_color(cx.paint().outline_variant)
+        .child(
+            div()
+                .id(id)
+                .h(high)
+                .px(px(24.))
+                .py(px(20.))
+                .overflow_y_scroll()
+                // As high as it is, not as the room it is seen in: only so does it scroll.
+                .flex()
+                .flex_col()
+                .child(div().flex_none().w_full().child(body)),
+        )
+}
+/// A dialog that stands at the right edge from the top of the window to its bottom, with what it came from beside it.
+pub fn drawer(
+    dialog: Dialog,
+    title: impl IntoElement,
+    width: f32,
+    window: &Window,
+    cx: &App,
+) -> Dialog {
+    let room = crate::frame::inner(window).size;
+    // A dialog keeps this much free around itself and stands in the middle. What it is moved by takes that back.
+    let free = cx.theme().spacing_tokens().lg;
+    let width = px(width).min(room.width - free * 2.);
+    framed(dialog, title, f32::from(width))
+        .ml((room.width - width) / 2.)
+        .mr(-free)
+        .my(-free)
+        .min_h(room.height)
+        .rounded_none()
+        .pt(px(4.))
+        .pb_0()
+        .gap(px(6.))
 }
 /// The title of a dialog and what closes it, with the page's measures. The component's own cross lies closer to the
 /// corner and is called "Close" in every language.

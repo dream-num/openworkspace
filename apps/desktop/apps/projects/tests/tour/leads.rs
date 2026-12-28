@@ -1,13 +1,14 @@
 //! The buttons that lead to another app: the assistant, Mail, Flows, Approvals, Calendar, Tasks, Chat and Drive. Each is
 //! seen where it stands, and the place it leads to is read from what the browser was handed.
 
-use crate::common::*;
+use crate::{common::*, seed::policies};
 use gpui::{App, ClipboardItem};
 
 fn copied(cx: &mut App) -> Option<String> {
     cx.read_from_clipboard()
         .as_ref()
         .and_then(ClipboardItem::text)
+        .filter(|text| !text.is_empty())
 }
 
 #[test]
@@ -29,7 +30,7 @@ fn asks_the_assistant() {
         tour.shot("flows");
         tour.click("ask-secretary");
         led(&mut tour, "#/copilot?new=1&prompt=");
-        section(&mut tour, "graph");
+        map(&mut tour);
         tour.wait("node Ask for the permits");
         tour.click("node Ask for the permits");
         tour.wait("evidence");
@@ -50,9 +51,16 @@ fn leads_to_other_apps() {
         };
         quay(&mut tour);
         press(&mut tour, "project overview", "ties Permits, first round");
+        tour.wait("project graph");
+        settle(&mut tour);
+        // Without room beside the list, what is known of it opens on a press.
+        if !tour.sees("evidence") {
+            tour.click("connection Permits, first round");
+        }
         tour.wait("evidence");
         settle(&mut tour);
         tour.shot("event");
+        close_evidence(&mut tour);
         section(&mut tour, "overview");
         press(&mut tour, "project overview", "open-chat");
         led(&mut tour, "#/chat/c/");
@@ -76,11 +84,13 @@ fn leads_to_other_apps() {
         tour.click("approval-center");
         led(&mut tour, "#/approvals");
         section(&mut tour, "progress");
-        tour.click("item Ask for the permits");
-        opens(&mut tour, "task-open");
-        tour.click("task-open");
+        tour.click("open Ask for the permits");
+        actions(&mut tour);
+        press(&mut tour, "details", "task-open");
         led(&mut tour, "#/tasks/item/");
-        tour.click("view-month");
+        tour.keys("escape");
+        settle(&mut tour);
+        layout(&mut tour, "calendar");
         tour.wait("month");
         tour.click("in-calendar");
         led(&mut tour, "#/calendar?projectCalendar=");
@@ -95,24 +105,21 @@ fn copies_the_link() {
             return;
         };
         quay(&mut tour);
-        act(&mut tour, "copy-project-link");
-        settle(&mut tour);
-        tour.shot("copied");
-        let link = tour.until("a link on the clipboard", copied);
-        assert!(link.contains("/#/projects/p/"), "{link}");
         tour.update(|_, cx| cx.write_to_clipboard(ClipboardItem::new_string(String::new())));
         tour.click("share-project");
         opens(&mut tour, "copy-link");
         tour.click("copy-link");
         settle(&mut tour);
         tour.shot("shared");
-        assert_eq!(tour.until("the same link", copied), link);
+        let link = tour.until("a link on the clipboard", copied);
+        assert!(link.contains("/#/projects/p/"), "{link}");
     }
 }
 
 #[test]
 #[ignore = "needs a workspace that runs"]
 fn opens_the_file_of_a_policy() {
+    policies();
     for (look, language) in LOOKS {
         let Some(mut tour) = begin("projects-policy-file", look, language) else {
             return;

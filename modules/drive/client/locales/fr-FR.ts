@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Les créateurs de fichiers suivent les droits de leur service. Les autorisations individuelles restent valables.",
+  "drive.teamDrives.departmentTree": "{name} et ses sous-services",
   "drive.uploadExpired": "L’importation a expiré ou a été abandonnée. Importez à nouveau le fichier.",
   "drive.uploadResponse": "Le serveur de l’espace de travail a renvoyé {status}.",
   "drive.approvals.category": "Catégorie d’activité",

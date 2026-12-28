@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "O que acontece agora?",
+  "copilot.work.firstCheckBody":
+    "O agente verifica atualizações em segundo plano com suas permissões. Com o aprendizado ativado, ele pode sugerir tarefas recorrentes. Você decide quais fluxos salvar e ativar.",
+  "copilot.work.firstCheckSettings": "Alterar a programação ou pausar verificações",
+  "copilot.work.gotIt": "Entendi",
   "copilot.review.unchanged": "Nenhuma alteração foi detectada na verificação.",
   "copilot.review.changed": "Uma alteração foi detectada. Confira o resultado no painel de administração.",
   "copilot.handoff.waiting": "Aguardando decisão",

@@ -1,4 +1,37 @@
 export default {
+  "mail.ability.unsupported": "Penyedia email ini tidak mendukung fitur ini.",
+  "mail.ability.offline": "Server email organisasi Anda belum disiapkan atau tidak merespons.",
+  "mail.ability.noHosting": "Instalasi ini tidak mendukung server email yang dihosting sendiri.",
+  "mail.ability.retained": "Kotak surat yang dipertahankan ini hanya dapat dibaca.",
+  "mail.access.blocked": "Administrator organisasi Anda menonaktifkan akses {protocol} eksternal.",
+  "mail.access.guidance":
+    "Gunakan {protocol} melalui TLS (port {port}) dengan alamat email lengkap dan sandi aplikasi.",
+  "mail.ai.enableAssistant": "Instal model AI dan aktifkan asisten AI di Email.",
+  "mail.ai.enableWriting": "Instal model AI dan aktifkan bantuan penulisan di Email.",
+  "mail.gmail.sendAs": "Siapkan alamat pengirim lain di Gmail.",
+  "mail.gmail.push":
+    "Saat Email terbuka, sistem memeriksa pesan baru di Gmail secara berkala tanpa menggunakan Cloud Pub/Sub.",
+  "mail.gmail.manageAccounts": "Kelola akun Gmail di Google.",
+  "mail.gmail.body":
+    "Gmail tidak dapat menelusuri isi pesan saja. Gunakan “Memuat kata-kata” untuk menelusuri seluruh pesan.",
+  "mail.imap.sharedMailboxes": "Ruang kerja tidak dapat menemukan kotak surat bersama melalui IMAP.",
+  "mail.imap.sendAs": "Server SMTP menentukan alamat pengirim yang dapat Anda gunakan.",
+  "mail.imap.threadHistory":
+    "IMAP membaca pesan satu per satu dan tidak dapat memastikan apakah percakapan sudah memiliki balasan.",
+  "mail.imap.push": "Server ini tidak mendukung IMAP IDLE. Pesan baru diperiksa secara berkala.",
+  "mail.imap.manageAccounts": "Administrator server mengelola akun ini.",
+  "mail.imap.drafts": "Server IMAP tidak memiliki folder Draf.",
+  "mail.imap.labels": "IMAP mengatur pesan dalam folder dan tidak mendukung label.",
+  "mail.imap.archive": "Pengarsipan memerlukan IMAP MOVE dan folder Arsip.",
+  "mail.imap.trash": "Penghapusan memerlukan IMAP MOVE dan folder Sampah.",
+  "mail.imap.hasAttachment": "IMAP tidak dapat memfilter pesan berdasarkan ada tidaknya lampiran.",
+  "mail.imap.reconnect":
+    "Pilih “Tambahkan kotak surat lain”, lalu “Email lain (IMAP)” untuk menghubungkan kembali dan memeriksa fitur server.",
+  "mail.microsoft.push":
+    "Saat Email terbuka, sistem memeriksa pesan baru secara berkala tanpa menggunakan notifikasi Microsoft Graph.",
+  "mail.microsoft.manageAccounts": "Kelola kotak surat dan pengaturan berbagi di Microsoft 365.",
+  "mail.microsoft.labels":
+    "Microsoft 365 menggunakan folder dan kategori. Kategori tidak dapat digunakan sebagai label di sini.",
   "mail.accounts.application":
     "Organisasi belum menyiapkan aplikasinya di {provider}. Administrator dapat menyiapkannya di Admin › Aplikasi › Email.",
   "mail.accounts.disabled": "Administrator organisasi menonaktifkan akun email eksternal.",
@@ -12,10 +45,14 @@ export default {
   "mail.delivery.missingRecord":
     "Ruang kerja tidak memiliki catatan pengiriman pesan ini. Pesan tidak dikirim melalui ruang kerja atau masa penyimpanan catatan pengiriman organisasi telah berakhir.",
   "mail.gateway.connected": "Terhubung ke {host}:{port} ({security}).",
+  "mail.gateway.disabled": "Gateway email keluar dinonaktifkan.",
   "mail.gateway.failed": "Tidak dapat membuat koneksi SMTP ke gateway yang dikonfigurasi.",
+  "mail.gateway.host": "Tetapkan nama host gateway email keluar.",
   "mail.gateway.hostedOnly": "Pilih domain yang dihosting di server email organisasi ini.",
+  "mail.gateway.loopback": "SMTP tanpa enkripsi hanya diizinkan untuk alamat loopback dalam mode pengujian.",
   "mail.gateway.refused": "Gateway menolak kredensial SMTP yang dikonfigurasi.",
   "mail.gateway.signedIn": "Terhubung dan login ke {host}:{port} ({security}).",
+  "mail.import.disabled": "Administrator organisasi Anda menonaktifkan impor email pribadi.",
   "mail.import.notify.ended": "{actor} mengakhiri migrasi kotak surat Anda.",
   "mail.import.notify.started": "{actor} mulai menyalin kotak surat Anda.",
   "mail.outbound.problem.credentials": "Alamat server email bawaan tidak boleh memuat kredensial.",

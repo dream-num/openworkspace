@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "¿Qué sucede ahora?",
+  "copilot.work.firstCheckBody":
+    "El agente busca novedades en segundo plano con tus permisos. Si activas el aprendizaje, puede sugerir tareas recurrentes. Tú decides qué flujos guardar y activar.",
+  "copilot.work.firstCheckSettings": "Cambiar el horario o pausar las comprobaciones",
+  "copilot.work.gotIt": "Entendido",
   "copilot.review.unchanged": "No se detectaron cambios en la comprobación.",
   "copilot.review.changed": "Se detectó un cambio. Comprueba el resultado en Administración.",
   "copilot.handoff.waiting": "Pendiente de decisión",

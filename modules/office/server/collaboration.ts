@@ -4,7 +4,7 @@ import { isPresentableKind } from "@open-workspace/core/call-presentation";
 import type { ExecutionContext } from "@open-workspace/core/context";
 import { fileLockRefusalMessage } from "@open-workspace/core/drive-approvals";
 import { WorkspaceError } from "@open-workspace/core/errors";
-import { fileRef, portableSnapshot } from "@open-workspace/core/files";
+import { contentRevision, fileRef, portableSnapshot } from "@open-workspace/core/files";
 import { agentCall } from "@open-workspace/server-core/agents";
 import type { AgentAccounts } from "@open-workspace/server-core/agents";
 import type { AiDisclosurePort } from "@open-workspace/server-core/ai-disclosure";
@@ -1770,6 +1770,19 @@ export function setUpCollaboration(options: CollaborationOptions) {
     download,
     presentationCollab,
     exportSource: presentationExportSource(service, materializer),
+    async revision(caller: Caller, id: string) {
+      const file = await fileFor(caller, id);
+      if (file.protected) await protectedFor(caller, id, "collaborate");
+      const head = await unitOf(id);
+      if (head && head.file?.workspace !== caller.workspace)
+        throw new WorkspaceError("conflict", "This document belongs elsewhere.");
+      // Revision one is initialized from the existing Drive snapshot. Opening
+      // that snapshot alone must not invalidate a human review.
+      if (head && head.unit.headRevision > 1) return head.unit.headRevision;
+      if (!head && (file.source || file.importName))
+        throw new WorkspaceError("precondition_failed", "The document is not available in the editor.");
+      return contentRevision(file);
+    },
     async close() {
       clearInterval(sweep);
       for (const [unitID, { timer, by, contentBy, lastContentRevision }] of waiting) {
@@ -1909,7 +1922,7 @@ function previewOf(type: UniverType, snapshot: unknown): string {
   return "";
 }
 
-const SLIDE_TITLE_ROLES: string[] = [PlaceholderTypeEnum.Title, PlaceholderTypeEnum.CenterTitle];
+const SLIDE_TITLE_ROLES = new Set<string>([PlaceholderTypeEnum.Title, PlaceholderTypeEnum.CenterTitle]);
 
 /** Extracts ordered narratable slides, worksheets, document text, or PDF pages from a live Univer snapshot (AGH-133). */
 function extractPresentationPages(
@@ -1935,7 +1948,7 @@ function extractPresentationPages(
         if (
           !title &&
           element.type === PageElementTypeEnum.Placeholder &&
-          SLIDE_TITLE_ROLES.includes(element.placeholder.type)
+          SLIDE_TITLE_ROLES.has(element.placeholder.type)
         ) {
           title = text;
         }

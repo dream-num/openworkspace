@@ -9,17 +9,19 @@ fn lists_projects() {
         let Some(mut tour) = begin("projects-list", look, language) else {
             return;
         };
+        crate::seed::atlas();
         first(&mut tour, "project ");
         settle(&mut tour);
         tour.shot("all");
         // It may stand far below the others, who are gone once it is looked for.
         tour.click("find-project");
         tour.write("atlas");
-        tour.wait("project Atlas launch");
+        tour.wait("project Atlas opening");
         tour.shot("found");
-        tour.click("scope archived");
+        tour.click("state archived");
         settle(&mut tour);
         tour.shot("archived");
+        tour.click("state active");
         for scope in ["mine", "team", "shared"] {
             tour.click(&format!("scope {scope}"));
             settle(&mut tour);
@@ -65,11 +67,11 @@ fn looks_at_the_schedule() {
         settle(&mut tour);
         tour.shot("plan");
         tour.click("plan-overview");
-        tour.click("view-gantt");
+        layout(&mut tour, "gantt");
         tour.wait("timeline");
         settle(&mut tour);
         tour.shot("timeline");
-        tour.click("view-month");
+        layout(&mut tour, "calendar");
         tour.wait("month");
         settle(&mut tour);
         tour.shot("month");

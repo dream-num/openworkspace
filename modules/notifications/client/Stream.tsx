@@ -1,13 +1,13 @@
 import { useSession } from "@open-workspace/client-core/account";
 import { apps, appName, notificationFeeds } from "@open-workspace/client-core/apps";
 import type { AppManifest, NotificationStreamProps } from "@open-workspace/client-core/apps";
-import { openAttentionDetail } from "@open-workspace/client-core/attention";
+import { findAttentionDetailRenderer, openAttentionDetail } from "@open-workspace/client-core/attention";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, formatWhen } from "@open-workspace/client-core/model";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
 import { IconButton } from "@open-workspace/client-core/ui/IconButton";
-import { Bell, Check, MarkChatUnread } from "@open-workspace/client-core/ui/icons";
+import { Bell, Mail, MailOpen } from "@open-workspace/client-core/ui/icons";
 import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -81,6 +81,7 @@ function Card({
   const locale = useLocale();
   const Actions = app.notificationFeed?.Actions;
   const href = addressOf(entry);
+  const detail = entry.decision || !!findAttentionDetailRenderer(entry);
   const unread = entry.readAt === undefined;
   return (
     <li className="nt-stream-card" data-notice={entry.id} data-unread={unread}>
@@ -90,17 +91,17 @@ function Card({
         <time dateTime={new Date(entry.at).toISOString()}>{formatWhen(entry.at, locale)}</time>
         <IconButton
           size="sm"
-          icon={unread ? Check : MarkChatUnread}
+          icon={unread ? MailOpen : Mail}
           label={t(unread ? "notifications.markRead" : "notifications.markUnread")}
           onClick={() => onRead([entry.id], unread)}
         />
       </div>
       <a
         className="nt-stream-link"
-        href={entry.decision ? `#attention-${entry.id}` : href}
-        {...(!entry.decision && documentTarget(entry.link))}
+        href={detail ? `#attention-${entry.id}` : href}
+        {...(!detail && documentTarget(entry.link))}
         onClick={(event) => {
-          if (entry.decision) {
+          if (detail) {
             event.preventDefault();
             openAttentionDetail(entry.id);
           }

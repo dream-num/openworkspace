@@ -9,16 +9,12 @@ use gpui::{
 use gpui_component::{
     Sizable, button::ButtonVariants, popover::Popover, scroll::ScrollableElement, spinner::Spinner,
 };
-use jiff::Timestamp;
 use ows_api::{
-    calendar::{EventGet, EventGetInput, EventList, EventListInput, event_list::Occurrence},
     drive::{FileLock, FileLockInput},
     office::{VersionCurrent, VersionCurrentInput},
     projects::{
-        IdentityMe, IdentityMeInput, IdentityMeOutput, ProjectBind, ProjectBindInput,
-        ProjectReportResource, ProjectReportResourceInput,
-        identity_me::{ActiveGoal, BindingTarget},
-        project_bind,
+        IdentityMe, IdentityMeInput, ProjectBind, ProjectBindInput, ProjectReportResource,
+        ProjectReportResourceInput, identity_me::ActiveGoal, project_bind,
         project_report_resource::Report,
     },
 };
@@ -28,15 +24,14 @@ use ows_ui::{
     cut::cut,
     open,
     parts::{Pressed, Worded, base_button, column, row, symbol, wide},
+    schedule::{Who, holds, scheduled, target},
     tip::Tip,
     workspace::open_link,
 };
-use std::{collections::BTreeSet, time::Duration};
+use std::time::Duration;
 
 /// What the project calls these.
 const FILE: &str = "drive.file";
-const EVENT: &str = "calendar.event";
-const CALENDAR: &str = "calendar.calendar";
 /// The room of the button without its word, and beside it.
 const MARK: f32 = 32.;
 const AROUND: f32 = 54.;
@@ -118,6 +113,7 @@ impl Linked {
         };
         cx.call::<IdentityMe>(input, |this, answer, cx| {
             let Ok(me) = answer else { return };
+            let who = Who::of(&me);
             this.workspace = Some(me.workspace_id);
             let mut projects = me.active_goals;
             projects.retain(|one| holds(one, FILE, &this.file));
@@ -128,13 +124,13 @@ impl Linked {
             this.projects = projects;
             if !same {
                 (this.chosen, this.by_hand, this.known) = (None, false, false);
-                this.look_at_schedule(me.user_id, cx);
+                this.look_at_schedule(who, cx);
             }
             cx.notify();
         });
     }
     /// Of several projects the one is meant whose meeting the person is in now.
-    fn look_at_schedule(&mut self, me: String, cx: &mut Context<Self>) {
+    fn look_at_schedule(&mut self, who: Who, cx: &mut Context<Self>) {
         self.later = None;
         if self.projects.len() < 2 {
             self.known = true;
@@ -142,8 +138,8 @@ impl Linked {
         }
         let ids: Vec<_> = self.projects.iter().map(|one| one.id.clone()).collect();
         let now = cx.clock().now().timestamp().as_millisecond();
-        let who = me.clone();
-        let work = move |api: Api| scheduled(&api, &who, &ids, now);
+        let person = who.clone();
+        let work = move |api: Api| scheduled(&api, &person, &ids, now);
         cx.work(work, move |this, found, cx| {
             this.known = true;
             // A workspace without a calendar leaves the choice to the person.
@@ -156,7 +152,7 @@ impl Linked {
                     cx.background_executor().timer(rest).await;
                     let _ = this.update(cx, |this, cx| {
                         if !this.by_hand && this.busy.is_none() {
-                            this.look_at_schedule(me, cx);
+                            this.look_at_schedule(who, cx);
                         }
                     });
                 }));
@@ -326,114 +322,9 @@ impl Linked {
     }
 }
 
-fn target(kind: &str, id: &str) -> BindingTarget {
-    BindingTarget {
-        r#type: kind.into(),
-        id: id.into(),
-    }
-}
-fn holds(project: &ActiveGoal, kind: &str, id: &str) -> bool {
-    let mut all = project.bound_resources.iter();
-    all.any(|one| one.r#type == kind && one.id == id)
-}
 fn sources(report: &Report, cx: &App) -> SharedString {
     let count = [("count", (report.evidence_refs.len() as i64).into())];
     cx.text_with("files.project.sources", &count)
-}
-
-/// Whether the meeting belongs to the project: the project holds it or its calendar, or the calendar is the project's.
-fn is_of(project: &ActiveGoal, item: &Occurrence) -> bool {
-    project.state == "active"
-        && (item.calendar.strip_prefix("project:") == Some(&project.id)
-            || holds(project, EVENT, &item.event)
-            || holds(project, CALENDAR, &item.calendar))
-}
-/// The project all of these meetings lead to, where it is one alone.
-fn only<'a>(projects: &'a [ActiveGoal], items: &[Occurrence]) -> Option<&'a ActiveGoal> {
-    let mut found = projects
-        .iter()
-        .filter(|project| items.iter().any(|item| is_of(project, item)));
-    let first = found.next()?;
-    found.next().is_none().then_some(first)
-}
-
-/// Whether the person is in the meeting. That they see a team's calendar does not say so by itself.
-fn takes_part(api: &Api, item: &Occurrence, me: &str) -> Answer<bool> {
-    if item.invited == Some(true)
-        || item.response.as_deref() == Some("accepted")
-        || item.calendar == format!("primary:{me}")
-    {
-        return Ok(true);
-    }
-    let input = EventGetInput {
-        event: item.event.clone(),
-    };
-    let event = api.call::<EventGet>(&input)?;
-    let mut others = event.occurrences.iter().flatten();
-    Ok(event.created_by == me
-        || event.attendees.iter().any(|person| person.id == me)
-        || others.any(|one| {
-            let mut there = one.attendees.iter();
-            one.recurrence_id == item.recurrence_id && there.any(|person| person.id == me)
-        }))
-}
-
-/// Which of the projects the person's meeting of now is about, and until when that holds.
-fn scheduled(
-    api: &Api,
-    me: &str,
-    ids: &[String],
-    now: i64,
-) -> Answer<Option<(Option<String>, i64)>> {
-    let at = |ms: i64| Timestamp::from_millisecond(ms).map(|at| at.to_string());
-    let moment = |at: &str| at.parse::<Timestamp>().map(|at| at.as_millisecond()).ok();
-    let input = EventListInput {
-        from: at(now).ok(),
-        to: at(now + 1).ok(),
-        ..EventListInput::default()
-    };
-    let mut items = api
-        .call::<EventList>(&input)?
-        .occurrences
-        .unwrap_or_default();
-    items.retain(|item| {
-        let response = item.response.as_deref();
-        item.hidden != Some(true)
-            && item.time.kind != "allDay"
-            && !matches!(response, Some("declined" | "agent"))
-            && moment(&item.start).is_some_and(|start| start <= now)
-            && moment(&item.end).is_some_and(|end| now < end)
-    });
-    let events: BTreeSet<_> = items.iter().map(|item| (EVENT, &item.event)).collect();
-    let calendars: BTreeSet<_> = items
-        .iter()
-        .map(|item| (CALENDAR, &item.calendar))
-        .collect();
-    let targets = events.into_iter().chain(calendars);
-    let targets: Vec<_> = targets.map(|(kind, id)| target(kind, id)).collect();
-    // A part of them could name one project where there are several.
-    if targets.is_empty() || targets.len() > 100 {
-        return Ok(None);
-    }
-    let input = IdentityMeInput {
-        binding_targets: Some(targets),
-    };
-    let IdentityMeOutput {
-        mut active_goals, ..
-    } = api.call::<IdentityMe>(&input)?;
-    active_goals.retain(|project| ids.contains(&project.id));
-    let mut mine = vec![];
-    for item in items {
-        if active_goals.iter().any(|project| is_of(project, &item)) && takes_part(api, &item, me)? {
-            mine.push(item);
-        }
-    }
-    let ends = mine.iter().filter_map(|item| moment(&item.end));
-    let Some(until) = ends.min() else {
-        return Ok(None);
-    };
-    let project = only(&active_goals, &mine).map(|project| project.id.clone());
-    Ok(Some((project, until)))
 }
 
 /// One of the lines, 40 high at least.

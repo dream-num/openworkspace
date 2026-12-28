@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} ha programat la primera comprovació",
+  "copilot.notify.firstCheck":
+    "Consulta quan serà la comprovació següent, què pot fer l’agent i com posar en pausa la feina en segon pla.",
+  "copilot.output.statement": "Text original",
+  "copilot.notify.learning.assets": "Una font ha canviat o ha caducat. Revisa la feina afectada.",
   "copilot.starter.tasks": "Tasca pendent",
   "copilot.starter.calendar": "Calendari",
   "copilot.starter.approvals": "Pendent d’aprovació",
@@ -235,6 +240,11 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "Aquest recordatori de tasca ja no està actiu.",
   "copilot.notify.conversation.plan": "L’assistent ha preparat un seguiment perquè el revisis.",
   "copilot.notify.conversation.projects": "Els teus projectes requereixen atenció",
+  "copilot.notify.learning.memory": "Vols desar aquesta preferència recurrent?",
+  "copilot.notify.learning.knowledge": "Revisa els temes recurrents i les fonts.",
+  "copilot.notify.learning.skill": "Has repetit una tasca. Revisa l’habilitat suggerida.",
+  "copilot.learning.preference":
+    "Has dit «{preference}» en tres dies diferents. Si vols que ho tingui en compte en converses futures, demana’m que ho recordi.",
   "copilot.notify.conversation.proposal": "El teu agent té una proposta pendent de la teva aprovació.",
   "copilot.notify.conversation.work": "El teu agent ha acabat la feina que li vas demanar.",
   "copilot.notify.failure.budget":

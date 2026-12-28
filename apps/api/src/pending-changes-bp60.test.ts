@@ -2205,9 +2205,16 @@ dualDb(
     assert.equal((await call("copilot.run.read", { id: beforeLink.id })).run.answer, original.answer);
     assert.equal((await ask(other.projectId)).evidence.projects[0].reviewReferences, undefined);
     const captures = await captured();
+    const trajectories = captures.filter((c) => c.kind === "trajectory");
+    assert.ok(trajectories.length, "Ordinary project questions still use the configured learning policy");
     assert.ok(
-      captures.some((c) => c.kind === "trajectory"),
-      "Ordinary project questions still use the configured learning policy",
+      trajectories.every(
+        (c) =>
+          c.sourceResourceType === "projects.project" &&
+          c.sourceResourceId === other.projectId &&
+          c.audience === "private" &&
+          c.captureMode === "structure_only",
+      ),
     );
     assert.ok(
       !captures.some((c) => c.sourceResourceId === file.id || c.capabilityIds.includes("office.sheet.write")),

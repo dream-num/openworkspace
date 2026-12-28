@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Quyền của người tạo tệp phụ thuộc vào bộ phận. Quyền được cấp riêng vẫn có hiệu lực.",
+  "drive.teamDrives.departmentTree": "{name} và các bộ phận trực thuộc",
   "drive.uploadExpired": "Quá trình tải lên đã hết hạn hoặc bị hủy. Hãy tải tệp lên lại.",
   "drive.uploadResponse": "Máy chủ không gian làm việc trả về {status}.",
   "drive.approvals.category": "Danh mục kinh doanh",

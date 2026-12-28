@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "ماذا سيحدث بعد ذلك؟",
+  "copilot.work.firstCheckBody":
+    "يتحقق المساعد من التحديثات في الخلفية ضمن صلاحياتك. عند تفعيل التعلم قد يقترح المهام المتكررة. أنت من يقرر أي مسارات العمل تحفظها وتفعّلها.",
+  "copilot.work.firstCheckSettings": "تغيير الجدول أو إيقاف التحقق مؤقتًا",
+  "copilot.work.gotIt": "فهمت",
   "copilot.review.unchanged": "لم يظهر أي تغيير عند التحقق.",
   "copilot.review.changed": "رُصد تغيير. تحقّق من النتيجة في صفحة الإدارة.",
   "copilot.handoff.waiting": "في انتظار القرار",

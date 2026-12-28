@@ -124,7 +124,7 @@ A shared drive is a top-level container next to My files. The organization owns 
 
 | Behavior | Note |
 | --- | --- |
-| Creating | Members who can write can choose "New shared drive" in the New menu. Guests cannot create shared drives. |
+| Creating | Members with write access can choose New shared drive in the list header or New menu when allowed by the organization. Guests cannot create shared drives. |
 | Filtering | "Filter by name" searches the shared drive list without changing the global Drive search. |
 | Place | Only at the top level. "Move" is disabled in a shared drive's menu |
 | Content | Folders, new files of any product, uploads. The breadcrumb starts with "Shared drives" |
@@ -140,6 +140,10 @@ The signed-in Google Drive reference on 2026-11-22 had two destinations. Google 
 The empty list was captured in Chrome at 1440×900 and 390×844. At 2× device scale, the captures were 2880×1800 and 780×1688 pixels. The Shared drives location opened directly even though it was absent from desktop navigation. That session showed an empty list at both sizes.
 
 Measured on the same page on 2026-11-23 at a viewport of 1440×747: the title 24px/32px at (277, 83); a name filter 200×32 at (277, 135), 1px `#747775`, radius 8px, its text 500 14px/20px `#444746`; "Hidden shared drives" as a 36px text button, 500 14px `#0b57d0`, at the right of the title row; an empty state with a 200×200 illustration, a 24px/32px heading and 16px/24px `#444746` text, both 625px wide, and no button. At the time of the measurement, Open Workspace showed two Create buttons, a 40px icon and 14px/20px body text. The updated page has a 200×32 name filter, a 200×200 workspace icon and 16px/24px body text. The heading and body each occupy up to 625px. Members with write access can create a shared drive from the New menu. Hidden drives are unavailable.
+
+The additional audience choice uses the OWS dialog and department picker. At 1440 × 930 the default pack shows a 480 px dialog with 24 px insets and 40 px controls. At 390 × 844 it leaves 16 px on either side. Fields have a 16 px gap. The header action wraps under the title on narrow screens. The [browser scenario](../../tests/team-drives.spec.ts) covers creation at both widths, writing through an inherited department role and requesting approval separately.
+
+Only invited members have access by default. Company and department audiences start with Viewer. Department access covers descendants. Dynamic audiences show their scope in place of an explicit roster count. A new department drive disables the automatic creator-manager grant before access expands. A manager can still make separate grants. Controlled publishing remains optional.
 
 ### Shared drives in Google Workspace, measured on 2026-11-23
 
@@ -418,4 +422,4 @@ The shared Drive picker can open the image editor on a temporary copy. The crop 
 
 ## Requesting access and opening public links
 
-For AGP-AT-05 (carry out), the unavailable-file page keeps its generic title and explanation. The role, optional message and submit button share a single column up to 400 px wide. Labels sit above their fields. The [request scenarios](../../tests/requests.spec.ts) check both edges at 1440, 390 and 320 px. The anonymous password page reuses the column layout without account controls. Input and action heights follow the selected pack (40 px in Google and 36 px in Slack). The public link editor aligns the bottoms of the password and lifetime fields when one label wraps. These are workspace measurements against the shared controls.
+For AGP-AT-05 (carry out), the unavailable-file page keeps its generic title and explanation. The role, optional message and submit button share a single column up to 400 px wide. Labels sit above their fields. The [request scenarios](../../tests/__tests__/requests.spec.ts) cover a phone request and the owner's decision on desktop. The anonymous password page reuses the column layout without account controls. Input and action heights follow the selected pack (40 px in Google and 36 px in Slack). The public link editor aligns the bottoms of the password and lifetime fields when one label wraps. These are workspace measurements against the shared controls.

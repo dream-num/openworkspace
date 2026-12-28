@@ -2,19 +2,19 @@
 //! so is taking it away.
 
 use gpui::{
-    AnyElement, App, AppContext, ClipboardItem, Context, Entity, FontWeight, IntoElement, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, ClipboardItem, Context, Div, Entity, FontWeight, IntoElement,
+    Render, SharedString, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{Disableable, button::ButtonVariants};
 use ows_api::{
     Value,
-    projects::{self as api, project_share_list::Grant},
+    projects::{self as api, project_get::Project, project_share_list::Grant},
 };
 use ows_client::api::Answer;
 use ows_ui::{
     Calls, Loaded, Named, Paints, Route, Words, Workspace,
     parts::{
-        Ask, Worded, button, chip, column, confirm, failed, glyph, quiet, row, small_button,
+        Ask, Worded, button, chip, column, confirm, failed, field, glyph, quiet, row, small_button,
         symbol, toast, toast_problem, waiting_rows,
     },
     pick::{Chosen, People, choice_button},
@@ -22,7 +22,7 @@ use ows_ui::{
 };
 use serde_json::json;
 
-use crate::bits::whose;
+use crate::bits::{fold, whose};
 use crate::goal::{Goal, Record, ShareGrant, ShareRevoke, name_of, role_text};
 
 const DEPARTMENT: &str = "organization.department";
@@ -33,7 +33,10 @@ const WHOM: [(&str, &str); 4] = [
     (DEPARTMENT, "projects.workspace.shareTabDepartment"),
     ("members", "projects.workspace.members"),
 ];
-const ROLES: [(&str, &str); 4] = [
+/// Reading what was published, and nothing else of the project.
+const PUBLISHED: &str = "progress";
+const ROLES: [(&str, &str); 5] = [
+    (PUBLISHED, "projects.collab.only"),
     ("viewer", "projects.workspace.shareRoleViewer"),
     ("commenter", "projects.workspace.shareRoleCommenter"),
     ("editor", "projects.workspace.shareRoleEditor"),
@@ -50,18 +53,33 @@ struct Share {
     departments: Vec<(String, SharedString)>,
     chosen: String,
     role: &'static str,
+    /// Whether the group and the chat of the project are unfolded.
+    shows_team: bool,
     busy: bool,
     _heard: [Subscription; 2],
 }
 
 pub fn open(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
     let share = cx.new(|cx| Share::new(goal.clone(), window, cx));
+    let of = goal.clone();
+    let copy = move |_: &mut Window, cx: &mut App| {
+        let id = of.read(cx).id.clone();
+        let copy = small_button("copy-link")
+            .icon(glyph("content_copy").size(px(16.)))
+            .worded(cx.text("projects.workspace.shareCopyLink"))
+            .on_click(move |_, window, cx| copy_link(&id, window, cx));
+        row()
+            .flex_1()
+            .child(copy.named("copy-link"))
+            .into_any_element()
+    };
     Ask::new(
         cx.text("projects.workspace.shareHeading"),
         cx.text("projects.workspace.done"),
     )
     .width(620.)
     .closes()
+    .aside(copy)
     .open(
         move |_, _| share.clone().into_any_element(),
         |_, _| true,
@@ -127,6 +145,7 @@ impl Share {
             departments: vec![],
             chosen: String::new(),
             role: "viewer",
+            shows_team: false,
             busy: false,
             _heard: heard,
         };
@@ -159,12 +178,13 @@ impl Share {
         &mut self,
         subject: Value,
         role: Option<&'static str>,
+        published: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         let id = self.goal.read(cx).id.clone();
         self.busy = true;
-        let mut input = json!({ "projectId": id, "subject": subject });
+        let mut input = json!({ "projectId": id, "subject": subject, "progressOnly": published });
         match role {
             Some(role) => {
                 input["role"] = role.into();
@@ -204,7 +224,8 @@ impl Share {
         let (title, lead) = match (self.whom, role) {
             ("members", _) => ("projects.head.shareAll", "projects.workspace.allNotice"),
             (_, "manager") => ("projects.head.grant", "projects.head.confirmManager"),
-            _ => return self.change(subject, Some(role), window, cx),
+            (_, PUBLISHED) => return self.change(subject, Some("viewer"), true, window, cx),
+            _ => return self.change(subject, Some(role), false, window, cx),
         };
         let view = cx.entity();
         let words = format!("{name}\n{}", cx.text(lead));
@@ -215,7 +236,7 @@ impl Share {
             false,
             move |window, cx| {
                 view.update(cx, |this, cx| {
-                    this.change(subject.clone(), Some(role), window, cx);
+                    this.change(subject.clone(), Some(role), false, window, cx);
                 });
             },
             window,
@@ -244,14 +265,16 @@ impl Share {
         let name = self.name(&grant, cx);
         let view = cx.entity();
         let subject = json!(grant.subject);
-        confirm(
-            cx.text("projects.head.remove"),
+        let published = grant.progress_only.unwrap_or(false);
+        let remove = cx.text("projects.head.remove");
+        let ask = Ask::new(remove.clone(), remove).width(440.);
+        let mut ask = ask.keeps(cx.text("projects.head.maintain"));
+        ask.danger = true;
+        ask.sure(
             format!("{name}\n{}", cx.text("projects.head.revoke")),
-            cx.text("projects.head.remove"),
-            true,
             move |window, cx| {
                 view.update(cx, |this, cx| {
-                    this.change(subject.clone(), None, window, cx);
+                    this.change(subject.clone(), None, published, window, cx);
                 });
             },
             window,
@@ -379,7 +402,12 @@ impl Share {
                     .child(div().flex_1().min_w_0().truncate().child(name))
             }
         };
-        let role = ROLES.iter().find(|role| role.0 == grant.role);
+        let role = if grant.progress_only.unwrap_or(false) {
+            PUBLISHED
+        } else {
+            grant.role.as_str()
+        };
+        let role = ROLES.iter().find(|one| one.0 == role);
         let gone = grant.clone();
         let remove = manages.then(|| {
             small_button(("take-access", at))
@@ -408,36 +436,161 @@ impl Share {
     }
 }
 
+impl Share {
+    /// Which group works on the project, and in which chat its progress is talked about.
+    fn choose_team(
+        &mut self,
+        team: Option<String>,
+        room: Option<String>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(goal) = self.goal.read(cx).ready().filter(|_| !self.busy) else {
+            return;
+        };
+        self.busy = true;
+        let some = |id: Option<String>| id.filter(|id| !id.is_empty());
+        let input = api::ProgressChangeInput {
+            project_id: goal.id.clone(),
+            version: goal.progress.as_ref().map_or(0, |one| one.version),
+            action: "team".into(),
+            team_id: some(team),
+            room_id: some(room),
+            ..Default::default()
+        };
+        cx.call_in::<api::ProgressChange>(window, input, |this, answer, window, cx| {
+            this.busy = false;
+            if let Err(error) = answer {
+                toast_problem(&error, window, cx);
+            }
+            this.goal.update(cx, |goal, cx| goal.saved(cx));
+            cx.notify();
+        });
+        cx.notify();
+    }
+    fn draw_team(&self, goal: &Project, cx: &mut Context<Self>) -> Div {
+        let paint = cx.paint();
+        let button = fold(
+            "project-team",
+            cx.text("projects.team.groups"),
+            self.shows_team,
+            cx,
+        )
+        .on_click(cx.listener(|this, _, _, cx| {
+            this.shows_team = !this.shows_team;
+            cx.notify();
+        }))
+        .named("project-team");
+        let part = column()
+            .pt(px(8.))
+            .gap(px(10.))
+            .border_t_1()
+            .border_color(paint.outline_variant)
+            .child(row().child(button));
+        if !self.shows_team {
+            return part;
+        }
+        let progress = goal.progress.as_ref();
+        let now = progress.and_then(|one| one.team_id.clone());
+        let room = progress.and_then(|one| one.room_id.clone());
+        let mut teams = vec![(String::new(), cx.text("projects.collab.direct"))];
+        let grants = self.grants.ready().into_iter().flatten();
+        let grants = grants.filter(|grant| {
+            grant.subject.kind == "group" && matches!(grant.role.as_str(), "editor" | "manager")
+        });
+        teams.extend(grants.filter_map(|grant| {
+            let id = grant.subject.id.clone()?;
+            Some((id, self.name(grant, cx)))
+        }));
+        let mut rooms = vec![(String::new(), cx.text("projects.collab.choose"))];
+        rooms.extend(goal.bindings.iter().filter_map(|one| {
+            let space = one.space.as_ref()?;
+            Some((one.resource.id.clone(), space.name.clone().into()))
+        }));
+        let (this, kept) = (cx.entity().downgrade(), room.clone());
+        let team = choice_button(
+            "team-chosen",
+            &now.clone().unwrap_or_default(),
+            teams,
+            move |id: String, window, cx| {
+                let room = kept.clone();
+                let _ = this.update(cx, |this, cx| {
+                    this.choose_team(Some(id), room, window, cx);
+                });
+            },
+        );
+        let this = cx.entity().downgrade();
+        let room = choice_button(
+            "room-chosen",
+            &room.unwrap_or_default(),
+            rooms,
+            move |id: String, window, cx| {
+                let team = now.clone();
+                let _ = this.update(cx, |this, cx| {
+                    this.choose_team(team, Some(id), window, cx);
+                });
+            },
+        );
+        part.child(field(
+            cx.text("projects.collab.team"),
+            row().child(team),
+            cx,
+        ))
+        .child(field(
+            cx.text("projects.collab.room"),
+            row().child(room),
+            cx,
+        ))
+        .child(quiet(cx.text("projects.collab.accessHint"), cx).mb(px(6.)))
+    }
+}
+
+/// What the dialog has above and below its list.
+const AROUND: f32 = 420.;
+/// Someone who has access already.
+fn line(cx: &App) -> Div {
+    row()
+        .flex_none()
+        .h(px(42.))
+        .gap(px(12.))
+        .border_b_1()
+        .border_color(cx.paint().divider_soft)
+}
 impl Render for Share {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(goal) = self.goal.read(cx).ready() else {
             return column();
         };
+        let inner = f32::from(ows_ui::frame::inner(window).size.height);
         let paint = cx.paint();
         let manages = goal.manages();
+        let groups = manages.then(|| self.draw_team(&goal, cx));
         let team = goal.participants.iter().enumerate().map(|(at, one)| {
             let name = name_of(one);
-            row()
-                .flex_none()
-                .h(px(36.))
-                .gap(px(8.))
-                .child(row().flex_1().min_w_0().child(whose(
-                    ("team", at),
-                    (&one.user_id, &name),
-                    None,
-                    24.,
-                    cx,
-                )))
-                .child(chip(
-                    role_text(&one.role, cx),
-                    paint.surface_container_high,
-                    paint.on_surface_variant,
-                ))
+            let who = whose(("team", at), (&one.user_id, &name), None, 24., cx);
+            line(cx).child(row().min_w_0().child(who)).child(chip(
+                role_text(&one.role, cx),
+                paint.surface_container_high,
+                paint.on_surface_variant,
+            ))
         });
         let title = |text: &str| div().font_weight(FontWeight::BOLD).child(cx.text(text));
+        let others = goal.team_members.iter().flatten().enumerate();
+        let others = others.map(|(at, one)| {
+            let name = one.name.clone().or(one.email.clone()).unwrap_or_default();
+            let who = whose(("other", at), (&one.user_id, &name), None, 24., cx);
+            line(cx).child(row().min_w_0().child(who)).child(chip(
+                cx.text("projects.collab.team"),
+                paint.surface_container_high,
+                paint.on_surface_variant,
+            ))
+        });
+        let others = others.collect::<Vec<_>>();
         let team = column()
             .child(title("projects.head.memberList"))
-            .children(team.collect::<Vec<_>>());
+            .children(team.collect::<Vec<_>>())
+            .children(others);
+
         let shared = match &self.grants {
             Loaded::Waiting => waiting_rows(2).into_any_element(),
             Loaded::Failed(error) => {
@@ -454,12 +607,6 @@ impl Render for Share {
                 column().child(head).children(lines).into_any_element()
             }
         };
-        let id = goal.id.clone();
-        let copy = small_button("copy-link")
-            .icon(glyph("content_copy").size(px(16.)))
-            .worded(cx.text("projects.workspace.shareCopyLink"))
-            .on_click(move |_, window, cx| copy_link(&id, window, cx))
-            .named("copy-link");
         column()
             .gap(px(16.))
             .child(quiet(cx.text("projects.workspace.shareLead"), cx))
@@ -467,15 +614,15 @@ impl Render for Share {
             .child(
                 column()
                     .id("who has access")
-                    .max_h(px(340.))
+                    .max_h(px((inner - AROUND).clamp(240., 620.)))
                     .overflow_y_scroll()
                     .gap(px(16.))
                     // Where more follows than fits, the line says that the list goes on below it.
                     .border_b_1()
                     .border_color(cx.paint().divider_soft)
-                    .child(shared)
-                    .child(team),
+                    .child(team)
+                    .children(groups)
+                    .child(shared),
             )
-            .child(row().child(copy))
     }
 }

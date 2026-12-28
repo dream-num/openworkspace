@@ -1,5 +1,7 @@
 # The content index
 
+A committed native edit sends a current-text refresh to the interactive queue. Pending refreshes can coalesce under the original resource identity. Drive's later mirror remains a recovery path, and materialized snapshots have a separate key so calculated values can be rebuilt even at the same revision.
+
 Search is optional. A product owns its source, enumerates existing IDs in bounded pages and checks candidates against current originals. The index can lag a successful write or Live notification. A committed change enters the outbox, a delivery task runs the registered subscriber, and an idempotent resource task updates the index. Resource, ACL and backfill handoffs opt into waiting for queue space. Monitor all three stages, including undispatched events. A full index queue must not turn a transient capacity refusal into a permanently failed delivery. A retry reads the current source again and every result still needs a current access and revision check (KAT-01).
 
 Each producer supplies a resource reference, the places containing it, a revision, and passages with source-local keys and anchors. Drive reads immutable input inside a file transaction. Office projects text after the transaction ends. The producer alone decides which current revision each reader may see. A resource, an index entry and a cursor confer no permission.

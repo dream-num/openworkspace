@@ -2,13 +2,13 @@ import { useSession } from "@open-workspace/client-core/account";
 import { AgentAvatar } from "@open-workspace/client-core/AgentAvatar";
 import { appFor, StaticIdentity } from "@open-workspace/client-core/apps";
 import type { AppIdentity } from "@open-workspace/client-core/apps";
-import { attentionText, openAttentionDetail } from "@open-workspace/client-core/attention";
+import { attentionText, findAttentionDetailRenderer, openAttentionDetail } from "@open-workspace/client-core/attention";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { activityCalendar, displayDateFormatter } from "@open-workspace/client-core/model";
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
-import { Bell, Check, ChevronDown, Ellipsis, MarkChatUnread, Undo2, X } from "@open-workspace/client-core/ui/icons";
+import { Archive, Bell, ChevronDown, Ellipsis, Mail, MailOpen, Undo2 } from "@open-workspace/client-core/ui/icons";
 import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
@@ -257,19 +257,22 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
           const heading = grouped && (!index || section(entry.at) !== section(entries[index - 1].at));
           const important = entry.level === "P0" || entry.level === "P1";
           const review = reviewFor(entry);
+          const renderer = findAttentionDetailRenderer(entry);
+          const detail = entry.decision || !!renderer;
+          const source = renderer?.suggestionSource ?? entry.app;
           const groupActions: MenuEntry[] = [];
           if (review) {
             const unread = entry.readAt === undefined;
             groupActions.push({
               id: "read",
-              icon: unread ? Check : MarkChatUnread,
+              icon: unread ? MailOpen : Mail,
               label: t(unread ? "notifications.markRead" : "notifications.markUnread"),
               onSelect: () => run(() => mark({ ids: [entry.id], read: unread })),
             });
             if (active)
               groupActions.push({
                 id: "dismiss",
-                icon: X,
+                icon: Archive,
                 label: t("notifications.dismissGroup"),
                 onSelect: () => run(() => dismissAttention(entry.id)),
               });
@@ -303,10 +306,10 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                 </div>
               ) : (
                 <a
-                  {...(!entry.decision && documentTarget(entry.link))}
-                  href={entry.decision ? `#attention-${encodeURIComponent(entry.id)}` : addressOf(entry)}
+                  {...(!detail && documentTarget(entry.link))}
+                  href={detail ? `#attention-${encodeURIComponent(entry.id)}` : addressOf(entry)}
                   onClick={(event) => {
-                    if (entry.decision) {
+                    if (detail) {
                       event.preventDefault();
                       openAttentionDetail(entry.id);
                     } else if (entry.readAt === undefined) {
@@ -339,7 +342,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         embedded
                       />
                     ) : (
-                      <ProductIcon kind={entry.app} size={40} />
+                      <ProductIcon kind={source} size={40} />
                     )}
                   </span>
                   <span className="nt-text">
@@ -354,7 +357,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                             {entry.personalAgent.id === identity?.id ? identity.name : entry.personalAgent.name}
                           </UserText>
                         ) : (
-                          sourceName(entry.app, locale)
+                          sourceName(source, locale)
                         )}
                         {" · "}
                         <time dateTime={new Date(entry.at).toISOString()}>
@@ -405,7 +408,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         title={t("notifications.markRead")}
                         onClick={(event) => act(event, () => mark({ ids: [entry.id] }))}
                       >
-                        <Check size={20} />
+                        <MailOpen size={20} />
                       </button>
                     ) : (
                       <button
@@ -414,7 +417,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         title={t("notifications.markUnread")}
                         onClick={(event) => act(event, () => mark({ ids: [entry.id], read: false }))}
                       >
-                        <MarkChatUnread size={20} />
+                        <Mail size={20} />
                       </button>
                     )}
                     {active && (
@@ -424,7 +427,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         title={t("notifications.attention.dismiss")}
                         onClick={(event) => act(event, () => dismissAttention(entry.id))}
                       >
-                        <X size={20} />
+                        <Archive size={20} />
                       </button>
                     )}
                   </span>

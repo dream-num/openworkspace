@@ -10,7 +10,10 @@ use crate::{
 use gpui::{Context, Window};
 use jiff::{Timestamp, civil::Date, tz::TimeZone};
 use ows_api::{
-    calendar::{EventGet, EventGetInput, EventList, EventListInput, event_get::Event},
+    calendar::{
+        EventGet, EventGetInput, EventList, EventListInput, event_get::Event,
+        event_list::Occurrence,
+    },
     chat::{MemberList, MemberListInput, member_list::Member},
     contacts::{AddressbookSearch, AddressbookSearchInput},
 };
@@ -63,6 +66,15 @@ fn invitable(members: Vec<Member>, me: &str) -> Vec<Someone> {
     members
         .map(|one| someone(&one.id, Some(&one.name), one.picture))
         .collect()
+}
+
+/// Whether it is the occurrence that begins then, or began then before it was moved.
+pub(crate) fn is_of(one: &Occurrence, start: Option<&str>) -> bool {
+    let at = |text: &str| text.parse::<Timestamp>().ok();
+    let same = |text: &str, start: &str| {
+        text == start || at(text).is_some_and(|text| Some(text) == at(start))
+    };
+    start.is_none_or(|start| same(&one.start, start) || same(&one.recurrence_id, start))
 }
 
 impl Calendar {
@@ -171,17 +183,7 @@ impl Calendar {
                 })?;
                 let mut on = found.occurrences.unwrap_or_default().into_iter();
                 let mut found = on.by_ref().filter(|one| one.event == event.id);
-                let shown = found.find(|one| {
-                    occurrence.as_ref().is_none_or(|start| {
-                        let same = |text: &str| {
-                            text == start
-                                || text.parse::<Timestamp>().ok().is_some_and(|at| {
-                                    start.parse::<Timestamp>().is_ok_and(|start| start == at)
-                                })
-                        };
-                        same(&one.start) || same(&one.recurrence_id)
-                    })
-                });
+                let shown = found.find(|one| is_of(one, occurrence.as_deref()));
                 Ok(shown.and_then(Shown::of).map(|shown| (day, shown)))
             },
             move |this, answer, window, cx| match answer {
@@ -213,12 +215,7 @@ impl Page for Calendar {
             (Some("event" | "events"), Some(_)) => return self.seek(route, window, cx),
             _ => {}
         }
-        let only = route.get("projectCalendar").map(str::to_owned);
-        if self.only != only {
-            self.only = only;
-            self.arrange(cx);
-            cx.notify();
-        }
+        self.show_only(route.get("projectCalendar").map(str::to_owned), cx);
         if let Some(view) = route.part(1).and_then(View::of) {
             let date = route.part(2).and_then(|date| date.parse().ok());
             let date = date.unwrap_or_else(|| cx.clock().now().date());

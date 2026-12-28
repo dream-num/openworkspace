@@ -6,7 +6,7 @@ mod links;
 mod names;
 mod steps;
 
-use crate::filter::here;
+use crate::filter::{here, project_of};
 use assistant::Offer;
 pub(crate) use draw::time;
 use gpui::{
@@ -27,9 +27,10 @@ use ows_api::todos::{
     ItemUnscheduleInput, ItemUpdate, ItemUpdateInput, item_list::Item, list_list::List,
 };
 use ows_ui::{
-    Answer, Calls, Route, When, Words, Workspace,
+    Answer, Calls, Route, When, Words, Workspace, inside,
     parts::{confirm, toast, toast_note, toast_problem},
     pick::{Chosen, People, Someone},
+    workspace::Opened,
 };
 use std::collections::BTreeMap;
 use steps::StepDay;
@@ -73,6 +74,10 @@ pub struct Detail {
     asked: usize,
     named: Vec<Someone>,
     linked: Linked,
+    /// What is said about it in its project, drawn by the projects.
+    talk: Option<Box<dyn Opened>>,
+    /// It went to another list, which may be that of a project.
+    went: bool,
     scroll: ScrollHandle,
     _subscriptions: Vec<Subscription>,
 }
@@ -220,6 +225,8 @@ impl Detail {
             asked: 0,
             named: vec![],
             linked: Linked::default(),
+            talk: None,
+            went: false,
             scroll: ScrollHandle::new(),
             _subscriptions: subscriptions,
         };
@@ -227,11 +234,30 @@ impl Detail {
         this.meet_agent(cx);
         this.watch_draft(cx);
         this.read_links(cx);
+        this.read_talk(window, cx);
         this
     }
 
+    /// Asks the projects for what is said about the to-do in one of them. A step has no talk of its own.
+    fn read_talk(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let project = project_of(&self.item.list).filter(|_| self.item.parent.is_none());
+        let place = project.map(|project| {
+            Route::of(["projects", "p", project]).with("task", self.item.id.as_str())
+        });
+        let Some(place) = place.filter(|_| Workspace::of(cx).has("projects")) else {
+            self.talk = None;
+            return;
+        };
+        if self.talk.is_none() {
+            self.talk = inside::page("tasks", "discussion").map(|page| page(window, cx));
+        }
+        if let Some(talk) = &self.talk {
+            talk.go(&place, window, cx);
+        }
+    }
     /// Takes the to-do as it is now. What the person is writing stays.
     pub fn fresh(&mut self, item: Item, steps: Vec<Item>, cx: &mut Context<Self>) {
+        self.went |= self.item.list != item.list;
         self.dates_moved |= self.item.due != item.due || self.item.planned != item.planned;
         self.take(item, cx);
         self.steps = steps;

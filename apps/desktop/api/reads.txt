@@ -203,6 +203,7 @@ forms.form.fields
 forms.form.get
 forms.form.list
 forms.policy.get
+forms.response.list
 forms.templates.list
 identity.account.get
 identity.activity.list
@@ -357,6 +358,10 @@ projects.identity.me
 projects.policy.answerForDate
 projects.policy.get
 projects.policy.mine
+projects.preferences.get
+projects.progress.draft
+projects.progress.get
+projects.project.actions
 projects.project.advisor.list
 projects.project.digest
 projects.project.get
@@ -365,6 +370,8 @@ projects.project.report.list
 projects.project.report.resource
 projects.project.share.list
 projects.project.watch.list
+projects.work.check
+projects.work.query
 recording.call.get
 recording.recording.get
 recording.recording.list

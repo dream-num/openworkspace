@@ -781,6 +781,14 @@ for (const kind of ["sqlite", "postgres"] as const) {
         [first, ...rest].map((relation) => relation.id),
         [also.id, about.id, wrote.id].sort(),
       );
+      // An edge touching both requested ends appears only once, including across a page boundary.
+      const ends = [reportEntity.id, project.id, reportEntity.id];
+      const [edge] = await repository.relationsOf("default", ends, { limit: 1 });
+      assert.deepEqual(
+        [edge, ...(await repository.relationsOf("default", ends, { limit: 10, after: edge.id }))],
+        [first, ...rest],
+      );
+      assert.deepEqual(await repository.relationsOf("other", ends, { limit: 10 }), []);
       assert.deepEqual(
         (await repository.relationsOf("default", [project.id, ada.id], { limit: 10, types: ["authorOf"] })).map(
           (relation) => relation.id,
@@ -1134,6 +1142,42 @@ for (const kind of ["sqlite", "postgres"] as const) {
       );
     },
   );
+  test(kind + ": an index page isolates a bad original and fences edits and revoked places", async (context) => {
+    const repository = await store(context, kind);
+    const other = { ...file, id: "other" };
+    const [old, current, peer] = await Promise.all([
+      repository.reserve!(file),
+      repository.reserve!(file),
+      repository.reserve!(other),
+    ]);
+    assert.ok(old.generation < current.generation);
+    const invalid = index(other, "bad", "partial");
+    invalid.passages.push(invalid.passages[0]);
+    const results = await Promise.allSettled([
+      repository.publish!(file, old.generation, index(file, "stale", "old")),
+      repository.publish!(file, current.generation, { ...index(file, "live", "current"), checkpoint: "latest" }),
+      repository.publish!(other, peer.generation, invalid),
+    ]);
+    assert.deepEqual(results.slice(0, 2), [
+      { status: "fulfilled", value: false },
+      { status: "fulfilled", value: true },
+    ]);
+    assert.equal(results[2].status, "rejected");
+    assert.equal(await repository.passage("default", "bad"), undefined);
+    assert.equal((await repository.passage("default", "live"))?.text, "current");
+    assert.deepEqual(
+      (await repository.search({ workspace: file.workspace, words: [], vector: vector([1, 0]), limit: 1 })).map(
+        (hit) => hit.passage.id,
+      ),
+      ["live"],
+    );
+    const next = await repository.reserve!(file);
+    assert.equal(next.checkpoint, "latest");
+    await repository.setEnabled({ workspace: "default", module: "drive", place: folder }, false);
+    assert.equal(await repository.publish!(file, next.generation, index(file, "hidden", "hidden")), false);
+    assert.equal(await repository.passage("default", "hidden"), undefined);
+  });
+
   test(
     kind + ": reservations and place/module switches prevent stale repopulation and remove text and vectors",
     async (context) => {

@@ -1,4 +1,5 @@
 export default {
+  "flows.actionDescription.copilot.assets.check": "檢查個人相依項目是否阻止流程執行，不傳回來源或記憶內容。",
   "flows.actionDescription.projects.progress.draft": "依目前的任務統計為負責人草擬進度更新，不會自動發布。",
   "flows.actionDescription.projects.progress.get": "僅讀取已發布的進度，不包含任務、人員、來源和草稿。",
   "flows.actionDescription.projects.progress.change": "提交或撤回任務。負責人可指定團隊與空間，發布前須親自確認。",

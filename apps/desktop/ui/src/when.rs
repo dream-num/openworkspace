@@ -148,6 +148,15 @@ impl Clock {
         }
     }
 
+    /// `Monday`, whole, where a day of the week is chosen.
+    pub fn weekday_name(&self, day: Weekday) -> String {
+        // The year 2024 began with a Monday.
+        let day = Date::constant(2024, 1, 1 + day.to_monday_zero_offset());
+        let time = day
+            .to_zoned_datetime(TimeZone::UTC)
+            .expect("a day has a midnight in UTC");
+        self.write(&time, "%A", "%W")
+    }
     /// `December 2026`, or `December` alone where the year is said already.
     pub fn month_of(&self, date: Date, with_year: bool) -> String {
         let time = date
@@ -158,6 +167,24 @@ impl Clock {
         } else {
             self.write(&time, "%B", "%-m\u{6708}")
         }
+    }
+
+    /// `December 27, 2026`.
+    pub fn dated_in_full(&self, date: Date) -> String {
+        match self.language {
+            Language::English => date.strftime("%B %-d, %Y").to_string(),
+            Language::Chinese => self.dated(date),
+        }
+    }
+    /// The months some days are of: `December 2026 \u{2013} January 2027`.
+    pub fn months(&self, first: Date, last: Date) -> String {
+        let write = |date: Date, form: &str| date.strftime(form).to_string();
+        let (from, to) = match self.language {
+            Language::English if first.year() == last.year() => ("%B", "%B %Y"),
+            Language::English => ("%B %Y", "%B %Y"),
+            Language::Chinese => ("%Y/%-m", "%Y/%-m"),
+        };
+        format!("{} \u{2013} {}", write(first, from), write(last, to))
     }
 
     /// The days from one date to another: `Dec 20 – 26`, `Dec 28 – Jan 3`.
@@ -249,6 +276,22 @@ impl Clock {
         };
         format!("{}{join}{}", self.date(ms), self.time(ms))
     }
+
+    /// `Dec 23, 2026, 9:46:05 PM`, or with two figures for each hour of a day of 24: the page's `displayDateTime`.
+    pub fn exact(&self, ms: i64) -> String {
+        let time = self.at(ms);
+        let join = if self.language == Language::English {
+            ", "
+        } else {
+            " "
+        };
+        let hours = if self.twelve_hours {
+            "%-I:%M:%S %p"
+        } else {
+            "%H:%M:%S"
+        };
+        format!("{}{join}{}", self.dated(time.date()), time.strftime(hours))
+    }
 }
 
 /// [`Clock::short`] and its kin, wherever there is an `App`.
@@ -332,6 +375,11 @@ mod tests {
         );
         let before = ms("2025-03-01T04:00:00Z");
         assert_eq!(english.long(before), "Mar 1, 2025, 12:00 PM");
+        assert_eq!(english.exact(before), "Mar 1, 2025, 12:00:00 PM");
+        assert_eq!(
+            chinese.exact(today),
+            "2026\u{5e74}12\u{6708}23\u{65e5} 09:05:00"
+        );
         assert_eq!(
             chinese.day(before),
             "2025\u{5e74}3\u{6708}1\u{65e5}\u{661f}\u{671f}\u{516d}"
@@ -365,6 +413,11 @@ mod tests {
         ] {
             assert_eq!(english.dates(day(first), day(last)), said);
         }
+        assert_eq!(english.weekday_name(Weekday::Friday), "Friday");
+        assert_eq!(
+            chinese.weekday_name(Weekday::Sunday),
+            "\u{661f}\u{671f}\u{65e5}"
+        );
         assert_eq!(
             chinese.dates(day("2026-12-20"), day("2026-12-26")),
             "12\u{6708}20\u{65e5} \u{2013} 12\u{6708}26\u{65e5}"

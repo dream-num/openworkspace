@@ -1,4 +1,36 @@
 export default {
+  "mail.ability.unsupported": "Aquest servei de correu no admet aquesta funció.",
+  "mail.ability.offline": "El servidor de correu de la teva organització no està configurat o no respon.",
+  "mail.ability.noHosting": "Aquesta instal·lació no permet allotjar un servidor de correu propi.",
+  "mail.ability.retained": "Aquesta bústia conservada és només de lectura.",
+  "mail.access.blocked": "L’administrador de la teva organització ha desactivat l’accés extern mitjançant {protocol}.",
+  "mail.access.guidance":
+    "Utilitza {protocol} amb TLS (port {port}), l’adreça electrònica completa i una contrasenya d’aplicació.",
+  "mail.ai.enableAssistant": "Instal·la els models d’IA i activa l’assistent d’IA del Correu.",
+  "mail.ai.enableWriting": "Instal·la els models d’IA i activa la redacció al Correu.",
+  "mail.gmail.sendAs": "Configura altres adreces d’enviament a Gmail.",
+  "mail.gmail.push": "Mentre el Correu és obert, consulta Gmail periòdicament sense utilitzar Cloud Pub/Sub.",
+  "mail.gmail.manageAccounts": "Gestiona els comptes de Gmail a Google.",
+  "mail.gmail.body":
+    "Gmail no permet cercar només al cos del missatge. Utilitza «Conté les paraules» per cercar a tot el missatge.",
+  "mail.imap.sharedMailboxes": "L’espai de treball no pot detectar bústies compartides mitjançant IMAP.",
+  "mail.imap.sendAs": "El servidor SMTP determina quines adreces d’enviament pots utilitzar.",
+  "mail.imap.threadHistory":
+    "IMAP llegeix els missatges d’un en un i no pot comprovar si la conversa ja té una resposta.",
+  "mail.imap.push": "Aquest servidor no admet IMAP IDLE. Es comprova periòdicament si hi ha missatges nous.",
+  "mail.imap.manageAccounts": "L’administrador del servidor gestiona aquests comptes.",
+  "mail.imap.drafts": "El servidor IMAP no té cap carpeta d’esborranys.",
+  "mail.imap.labels": "IMAP organitza el correu en carpetes i no admet etiquetes.",
+  "mail.imap.archive": "Per arxivar calen IMAP MOVE i una carpeta d’arxiu.",
+  "mail.imap.trash": "Per suprimir calen IMAP MOVE i una paperera.",
+  "mail.imap.hasAttachment": "IMAP no permet filtrar els missatges segons si tenen fitxers adjunts.",
+  "mail.imap.reconnect":
+    "Selecciona «Afegeix una altra bústia» i després «Altres serveis de correu (IMAP)» per tornar-te a connectar i comprovar les funcions del servidor.",
+  "mail.microsoft.push":
+    "Mentre el Correu és obert, cerca missatges nous periòdicament sense utilitzar les notificacions de Microsoft Graph.",
+  "mail.microsoft.manageAccounts": "Gestiona les bústies i la compartició a Microsoft 365.",
+  "mail.microsoft.labels":
+    "Microsoft 365 utilitza carpetes i categories. Aquí no pots fer servir les categories com a etiquetes.",
   "mail.accounts.application":
     "L’organització no ha configurat l’aplicació a {provider}. Un administrador pot fer-ho a Administració › Aplicacions › Correu.",
   "mail.accounts.disabled": "L’administrador de l’organització ha desactivat els comptes de correu externs.",
@@ -12,10 +44,14 @@ export default {
   "mail.delivery.missingRecord":
     "L’espai de treball no té registre de lliurament d’aquest missatge. Es va enviar per una altra via o ja ha passat el termini de conservació dels registres de l’organització.",
   "mail.gateway.connected": "Connexió establerta amb {host}:{port} ({security}).",
+  "mail.gateway.disabled": "La passarel·la de correu sortint està desactivada.",
   "mail.gateway.failed": "No s’ha pogut establir una connexió SMTP amb la passarel·la configurada.",
+  "mail.gateway.host": "Configura el nom de l’amfitrió de la passarel·la de correu sortint.",
   "mail.gateway.hostedOnly": "Tria un domini allotjat al servidor de correu d’aquesta organització.",
+  "mail.gateway.loopback": "L’SMTP sense xifrar només es permet amb adreces de bucle local en mode de prova.",
   "mail.gateway.refused": "La passarel·la ha rebutjat les credencials SMTP configurades.",
   "mail.gateway.signedIn": "Connexió i inici de sessió a {host}:{port} ({security}) correctes.",
+  "mail.import.disabled": "L’administrador de l’organització ha desactivat la importació de correu personal.",
   "mail.import.notify.ended": "{actor} ha finalitzat la migració de la teva bústia.",
   "mail.import.notify.started": "{actor} ha començat a copiar la teva bústia.",
   "mail.outbound.problem.credentials": "L’adreça del servidor de correu natiu no pot contenir credencials.",

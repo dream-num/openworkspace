@@ -267,6 +267,7 @@ const entryOf = (entry: Record<string, FlowTask>): [string, FlowTask] => {
 };
 
 export interface RunnerOptions {
+  dependencyBlocked?(context: ExecutionContext, flow: string): Promise<boolean> | undefined;
   authorization?: Pick<Authorization, "check">;
   documents?: Pick<Documents, "find">;
   repository: AutomationRepository;
@@ -450,16 +451,16 @@ export function startRunner(options: RunnerOptions) {
     });
     // An organization's run is the service account's work, whoever of its administrators started or resumed it.
     const as = run.actor.kind === "service" ? taskContext(run, undefined, validatedTraceparent) : requester;
+    // A person waiting for a run or a confirmation should not queue behind
+    // the morning's scheduled work. Automatic continuations keep batch priority.
+    const interactive =
+      run.mode === "test" ||
+      (as.channel !== "automation" && as.actor.kind === "person" && !as.actor.agent && !as.delegation);
     const task = await tasks.enqueue(
       EXECUTE,
       { run: run.id, ...(validatedTraceparent ? { traceparent: validatedTraceparent } : {}) },
       as,
-      {
-        id: queued.task,
-        idempotencyKey: key,
-        priority: run.mode === "test" ? "interactive" : "batch",
-        like: options.like,
-      },
+      { id: queued.task, idempotencyKey: key, priority: interactive ? "interactive" : "batch", like: options.like },
     );
     // A retry under the same key can resolve to a task already kept.
     if (task.id !== queued.task) {
@@ -1691,6 +1692,18 @@ export function startRunner(options: RunnerOptions) {
             traceparent: runTrace.traceparent,
             causationId: run.event ?? run.id,
           };
+          // Check again after a wait, including immediately before each write. A
+          // flow runs under the activating identity, never its original author.
+          if (
+            run.mode === "live" &&
+            (run.actor.kind ?? "person") === "person" &&
+            (await options.dependencyBlocked?.(step, run.flow))
+          ) {
+            throw new WorkspaceError(
+              "precondition_failed",
+              "Review this flow's changed dependencies before running it.",
+            );
+          }
           // A run a person's own agent started was decided when it started, by the agent's rule on running the flow
           // (WSA-011, section 13 of the agent permissions, item 3); its steps are the flow's, as in a run the person
           // started, and are not asked about one by one: the rule that asks first has its answer in that decision,

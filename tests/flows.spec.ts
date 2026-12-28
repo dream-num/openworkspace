@@ -99,6 +99,41 @@ test.describe("Flows in a workspace of one's own", () => {
   test.beforeEach(startEmpty);
   test.afterEach(async ({ request }) => deleteFlows(request));
 
+  test("a switch with named terminal steps shows mutually exclusive paths and their guards", async ({
+    page,
+    request,
+  }) => {
+    const flow = await capability<Flow>(request, "automation.flow.create", {
+      definition: {
+        document: head("route-review", "Review routes"),
+        do: [
+          {
+            choose: {
+              switch: [
+                // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
+                { large: { when: "${ $workflow.input.total > 1000 }", then: "submit" } },
+                // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
+                { changed: { then: "review" } },
+              ],
+            },
+          },
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
+          { review: { set: { needsReview: true }, then: "exit" } },
+          // oxlint-disable-next-line unicorn/no-thenable -- The workflow format requires then as the branch destination.
+          { submit: { set: { needsReview: false }, then: "exit" } },
+        ],
+      },
+    });
+    await page.goto(`/#/flows/f/${flow.id}`);
+    const paths = page.locator(".fl-terminal .fl-path");
+    await expect(paths).toHaveCount(2);
+    await expect(paths.first().locator("[data-pointer]")).toHaveAttribute("data-pointer", "/do/2/submit");
+    await expect(paths.last()).toContainText("Stop for review");
+    await page.locator('[data-pointer="/do/0/choose"]').click();
+    await page.getByText("Full condition", { exact: true }).click();
+    await expect(page.locator(".fl-terminal-list code")).toContainText("$workflow.input.total > 1000");
+  });
+
   test("FAT-01: Studio opens from the launcher and Chat, on Discover, Flows and Activity", async ({
     page,
     request,

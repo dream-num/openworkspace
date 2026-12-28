@@ -1182,10 +1182,23 @@ export function Conversation({
     return () => window.clearTimeout(timer);
   }, [recalledDrafts]);
 
+  // Deciding in the Approval Center changes the card without editing its Chat message.
+  function refreshApprovals(requestId?: string) {
+    for (const entry of messages) {
+      const card = entry.approvalCard;
+      if (!card || (requestId && card.requestId !== requestId)) continue;
+      if (card.status === "pending" || card.status === "returned") void refreshMessage(entry.id, null);
+    }
+  }
+
   // What others do arrives over the live channel (K2), for this conversation and the reader's own inbox.
   useLiveEvents(
-    ["chat.*"],
+    ["chat.*", "approvals.request.*"],
     (event: EventEnvelope, detail) => {
+      if (event.module === "approvals") {
+        if (event.subject) refreshApprovals(event.subject);
+        return;
+      }
       // The types are named without the module's prefix, which the page's message ids share.
       const kind = event.type.slice(event.module.length + 1);
       if (kind === "policy.changed") {
@@ -1320,6 +1333,7 @@ export function Conversation({
     (reason) => {
       // The room is already covered by Chat's subscription. Mounting a new panel is not a reconnect.
       if (reason === "subscribed") return;
+      refreshApprovals();
       const cutoff = Date.now();
       setMessages((current) => {
         const next = current.filter(
@@ -1476,6 +1490,7 @@ export function Conversation({
       // Whoever it names is told after the organization's delay: the platform's notice offers Undo until then (MN1).
       if (rest.mentions?.length || rest.everyone) mentionMade();
       if (rest.mentions?.some((mention) => mention.secretary)) void secretaryWork.look();
+      return true;
     } catch (failure) {
       if (retryable(failure) || (failure instanceof CapabilityRefusal && failure.code === "precondition_failed"))
         outbox.failed(pending.id);

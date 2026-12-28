@@ -12,5 +12,7 @@ export default {
   "drive.creation.kind.folder": "مجلد",
   "drive.creation.kind.upload": "تحميل ملف",
   "drive.nearby.off": "لا تسمح مؤسستك بالحصول على الملفات من أجهزة الكمبيوتر القريبة.",
+  "drive.approvals.completed":
+    "{outcome, select, approved {تمت الموافقة على الملف} declined {تم رفض الملف} other {انتهت مراجعة الملف}}: {name} (الإصدار {version})",
   "drive.approvals.categoryUnavailable": "فئات الأنشطة التجارية غير متاحة. أزِل الفئة وأعِد المحاولة.",
 };

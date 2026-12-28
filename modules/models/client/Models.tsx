@@ -17,6 +17,7 @@ import { administers } from "@open-workspace/core/organization";
 import { setupCapabilities } from "@open-workspace/core/setup";
 import { Fragment, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import { AssetUsage } from "./AssetUsage";
 import LearningDataTab from "./LearningData";
 import { displayList, modelUseDescription, modelUseLabel, presetText } from "./model-text";
 import { RecommendedFeatures, modelSupportsReasoningEffort, useMissingNote, REASONING_EFFORT_LEVELS } from "./Setup";
@@ -350,6 +351,7 @@ function useReader() {
       hasPriv(adminPrivilegeIds.modelsFeaturesManage),
     canManageBudget: hasPriv(adminPrivilegeIds.modelsBudgetManage),
     canManageFeatures: hasPriv(adminPrivilegeIds.modelsFeaturesManage),
+    canReadReports: hasPriv(adminPrivilegeIds.adminReportsRead) || hasPriv(adminPrivilegeIds.reportsRead),
     canManageLearning: hasPriv(adminPrivilegeIds.modelsLearningManage),
     canManageReleases: hasPriv(adminPrivilegeIds.modelsReleasePromote),
     canReadTraces: hasPriv(adminPrivilegeIds.modelsTraceRead),
@@ -520,6 +522,14 @@ export default function AiModels({ route, settings }: AdminPageProps) {
     setEnabledCount(enabled);
     location.hash = `#/admin/p/models.ai/${tab}${open ? "/setup" : ""}`;
   };
+  if (!reader.administers && reader.canReadReports && modelsConfigured && aiOperationsEnabled) {
+    return (
+      <>
+        <h1>{t("models.tab.learning")}</h1>
+        <AssetUsage />
+      </>
+    );
+  }
   return (
     <>
       <h1>{t("models.title")}</h1>
@@ -606,7 +616,7 @@ export default function AiModels({ route, settings }: AdminPageProps) {
       {reader.administers && tab === "usage" && <UsageTab />}
       {reader.administers && tab === "advanced" && settings}
       {reader.administers && !blockedByNoModel && !blockedBySuite && tab === "learning" && (
-        <LearningDataTab canManageLearning={reader.canManageLearning} />
+        <LearningDataTab canManageLearning={reader.canManageLearning} canReadReports={reader.canReadReports} />
       )}
       {reader.administers && !blockedByNoModel && !blockedBySuite && tab === "releases" && (
         <Suspense fallback={<LoadingBar label={t("models.loading")} />}>

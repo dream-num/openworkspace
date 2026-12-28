@@ -28,6 +28,8 @@ import type {
 } from "@open-workspace/core/drive-approvals";
 import type { FileAccessCheck, FileRecipient } from "@open-workspace/core/file-sending";
 import { Suspense, useEffect, useState } from "react";
+import { listDepartments } from "./departments";
+import type { OrgDepartment } from "./departments";
 import ReviewFiles from "./ReviewFiles";
 
 interface OrgGroup {
@@ -37,11 +39,6 @@ interface OrgGroup {
   id: string;
   name: string;
   kind?: string;
-}
-interface OrgDepartment {
-  id: string;
-  name: string;
-  displayPath?: string;
 }
 
 interface DraftApprover {
@@ -116,9 +113,9 @@ export default function FileApprovalModal({ file, policy, onClose, onRequested }
         if (active) setGroups(list.filter((group) => !group.policyOnly));
       })
       .catch(() => undefined);
-    void callCapability<{ departments: OrgDepartment[] }>("organization.department.list", {})
-      .then((res) => {
-        if (active) setDepartments(res.departments ?? []);
+    void listDepartments()
+      .then((items) => {
+        if (active) setDepartments(items);
       })
       .catch(() => undefined);
     return () => {

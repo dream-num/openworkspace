@@ -1366,11 +1366,9 @@ export default {
     "Approbations, Formulaires, Flux de travail, Connexions externes et traces intersystèmes.",
   "admin.featureSuites.suite.policies.include.0":
     "Règles approuvées et verrouillées avec dates d’effet et suivi des remplacements",
-  "admin.featureSuites.suite.policies.include.1":
-    "Vue personnelle « Mes règles » et réponses de l’assistant adaptées à la date",
+  "admin.featureSuites.suite.policies.include.1": "Réponses par date à partir des sources autorisées",
   "admin.featureSuites.suite.policies.name": "Règles en vigueur",
-  "admin.featureSuites.suite.policies.summary":
-    "Règles approuvées et verrouillées avec dates d’effet, « Mes règles » et réponses de l’assistant adaptées à la date.",
+  "admin.featureSuites.suite.policies.summary": "Consultez la version en vigueur à une date donnée.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Autorisations de création de projets, tableaux de bord partagés, rôles des participants, demandes d’approbation et références historiques",
   "admin.featureSuites.suite.projects.core.include.1": "Messages, réunions et versions de fichiers liés",

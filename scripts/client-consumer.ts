@@ -1,6 +1,6 @@
 // Compiled and run in a temporary consumer project with only the packed client installed.
-import { createWorkspaceClient } from "@open-workspace/client";
-import type { ClientOptions } from "@open-workspace/client";
+import { createWorkspaceClient } from "@openworkspace.io/client";
+import type { ClientOptions } from "@openworkspace.io/client";
 
 export async function exercise(options: ClientOptions) {
   const client = createWorkspaceClient(options);

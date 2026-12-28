@@ -179,6 +179,98 @@ test("foreground SQLite activity leaves one slot for indexing and restores capac
   assert.equal(indexed, 6);
 });
 
+test("an idle shared queue wakes for a fresh interactive page but yields to waiting checkouts", async () => {
+  let waiting = 1;
+  let clock = 1_000;
+  const tasks = createTasks({
+    repository: memoryTasks(),
+    now: () => clock,
+    foreground: () => true,
+    databasePool: () => ({ max: 8, open: 8, idle: 6, waiting }),
+  });
+  const indexed: string[] = [];
+  tasks.defineQueue(queue({ sharesDatabase: true }));
+  tasks.define(
+    kind(async (input) => {
+      indexed.push(String(input));
+    }),
+  );
+  const caller: ExecutionContext = { ...ada, actor: SYSTEM_ACTOR, channel: "automation", scopes: ["read"] };
+  const index = (key: string) => tasks.enqueuePage!("test.thing.do", [{ key, input: key }], caller, "interactive");
+  tasks.start(60_000);
+  try {
+    await nextTurn();
+    await index("one");
+    await nextTurn();
+    assert.deepEqual(indexed, []);
+    // Equal enqueue timestamps would leave the lease order up to random IDs.
+    clock++;
+    waiting = 0;
+    await index("two");
+    await nextTurn();
+    assert.deepEqual(indexed, ["one"]);
+  } finally {
+    await tasks.stop();
+  }
+});
+
+test("independent index pages resume ahead of background work unless database readers are waiting", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  let waiting = 0;
+  const tasks = createTasks({
+    repository: memoryTasks(),
+    foreground: () => true,
+    databasePool: () => ({ max: 8, open: 8, idle: 6, waiting }),
+  });
+  const runs: string[] = [];
+  tasks.defineQueue(queue({ sharesDatabase: true }));
+  tasks.defineQueue(
+    queue({
+      name: "index",
+      sharesDatabase: true,
+      foregroundConcurrency: 2,
+      pageCompletions: true,
+      serialKey: (_, input) => String(input),
+    }),
+  );
+  tasks.define(
+    kind(async () => {
+      runs.push("background");
+    }),
+  );
+  tasks.define(
+    kind(
+      async (input) => {
+        runs.push(String(input));
+      },
+      { queue: "index", kind: "test.index" },
+    ),
+  );
+  tasks.start(60_000);
+  try {
+    await nextTurn();
+    await tasks.enqueue("test.thing.do", {}, ada);
+    await tasks.enqueue("test.index", "first", ada);
+    t.mock.timers.tick(16);
+    await nextTurn();
+    assert.deepEqual(runs, ["first"]);
+    t.mock.timers.tick(112);
+    await nextTurn();
+    assert.deepEqual(runs, ["first", "background"]);
+    waiting = 1;
+    await tasks.enqueue("test.index", "second", ada);
+    waiting = 0;
+    t.mock.timers.tick(16);
+    await nextTurn();
+    assert.deepEqual(runs, ["first", "background"]);
+    t.mock.timers.tick(112);
+    await nextTurn();
+    assert.deepEqual(runs, ["first", "background", "second"]);
+  } finally {
+    await tasks.stop();
+  }
+});
+
 test("foreground delivery drains a bounded batch without borrowing index slots or exceeding active leases", async () => {
   const tasks = createTasks({ repository: memoryTasks(), foreground: () => true });
   let delivered = 0;

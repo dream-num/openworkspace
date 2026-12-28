@@ -71,13 +71,13 @@ function fakeDocuments() {
   };
 }
 
-function makeHarness() {
+function makeHarness(catalog: () => Promise<unknown[]> = async () => []) {
   const repository = memoryCopilot();
   const docs = fakeDocuments();
   const skills = createSkills({
     repository,
     documents: docs as never,
-    registry: { execute: async () => undefined } as never,
+    registry: { execute: async () => undefined, catalog } as never,
     configuration: { value: async () => true } as never,
     models: {
       generate: async () =>
@@ -561,6 +561,155 @@ test("open-source SKILL.md import parses single-line and multiline YAML frontmat
   const active = await skills.turnOn(ada, created.id);
   assert.equal(active.state, "on");
   assert.equal(active.active, true);
+});
+
+test("an enabled skill can fit a unique read operation and filter without a name or tool hint", async () => {
+  const entry = {
+    id: "logistics.delivery.list",
+    kind: "query",
+    effect: "none",
+    availability: { state: "ready" },
+    description: "Lists shipments for the caller.",
+    input: { properties: { status: { enum: ["pending", "delivered"] } } },
+  };
+  const { skills } = makeHarness(async () => [entry]);
+  const ada = ctx("org-a", "ada", "member");
+  const create = (name: string) =>
+    skills.create(ada, {
+      name,
+      description: "When reviewing logistics.",
+      instructions: "Read the manifest.\n\nObserved operation: `capability:logistics.delivery.list`",
+    });
+  const first = await create("Dispatch");
+  const match = async (prompt = "Show pending shipments", who = ada) => (await skills.forRun(who, prompt)).used;
+  assert.deepEqual(await match(), []);
+  await skills.turnOn(ada, first.id);
+  assert.deepEqual(
+    (await match()).map((skill) => [skill.id, skill.how]),
+    [[first.id, "fits"]],
+  );
+  assert.deepEqual(await match("Show pending expenses"), []);
+  assert.deepEqual(await match("Show all shipments"), []);
+  assert.deepEqual(await match(undefined, ctx("org-a", "bob", "member")), []);
+  entry.effect = "write";
+  assert.deepEqual(await match(), []);
+  entry.effect = "none";
+  entry.availability.state = "unavailable";
+  assert.deepEqual(await match(), []);
+  entry.availability.state = "ready";
+  await skills.turnOn(ada, (await create("Manifest")).id);
+  assert.deepEqual(await match(), []);
+  assert.equal((await match("@Dispatch pending shipments"))[0].how, "named");
+});
+
+test("a published method for the same query preserves an explicit choice, with no tie breaking between two choices", async () => {
+  const { skills } = makeHarness(async () => [
+    {
+      id: "logistics.delivery.list",
+      kind: "query",
+      effect: "none",
+      availability: { state: "ready" },
+      description: "Lists shipments for the caller.",
+      input: { properties: { status: { enum: ["pending"] } } },
+    },
+  ]);
+  const owner = ctx("org-a", "ada", "owner");
+  const member = ctx("org-a", "bob", "member");
+  const method = {
+    name: "Dispatch",
+    description: "When reviewing logistics.",
+    instructions: "Use `capability:logistics.delivery.list`",
+  };
+  const personal = await skills.create(member, method);
+  await skills.turnOn(member, personal.id);
+  const published = await skills.publish(
+    owner,
+    (await skills.create(owner, { ...method, name: "Shared manifest" })).id,
+  );
+  const fit = async () => (await skills.forRun(member, "Show pending shipments")).used.map((s) => s.id);
+  assert.deepEqual(await fit(), [personal.id]);
+  await skills.turnOn(member, published.id);
+  assert.deepEqual(await fit(), []);
+  await skills.turnOff(member, personal.id);
+  assert.deepEqual(await fit(), [published.id]);
+});
+
+test("two readers sharing a department and verb do not both match the more specific request", async () => {
+  const { skills } = makeHarness();
+  const member = ctx("org-a", "lin", "member");
+  for (const subject of ["Project", "Channel"]) {
+    const skill = await skills.create(member, {
+      name: "Finance " + subject + " review",
+      description: "Inspect updates.",
+      instructions: "Inspect the current list. `capability:" + subject.toLowerCase() + ".item.list`",
+    });
+    await skills.turnOn(member, skill.id);
+  }
+  const names = async (prompt: string) => (await skills.forRun(member, prompt)).used.map((s) => s.name);
+  assert.deepEqual(await names("Finance Project review"), ["Finance Project review"]);
+  assert.equal((await names("Finance Project and Channel review")).length, 2);
+});
+
+test("an enabled method does not consume a later personal preference", async () => {
+  const { skills } = makeHarness();
+  const member = ctx("org-a", "lin", "member");
+  const id = (
+    await skills.create(member, {
+      name: "Dispatch shift handoff",
+      description: "Inspect upcoming shift records.",
+      instructions: "Review current tasks.",
+    })
+  ).id;
+  await skills.turnOn(member, id);
+  const preference = "I prefer bullet points in my dispatch shift review.";
+  assert.deepEqual((await skills.forRun(member, preference)).used, []);
+  const refusal = preference + " Do not save my writing preferences.";
+  assert.deepEqual((await skills.forRun(member, refusal)).used, []);
+  assert.equal((await skills.forRun(member, refusal + " Check the dispatch shift handoff.")).used[0]?.how, "fits");
+  assert.equal((await skills.forRun(member, preference, [id])).used[0]?.how, "named");
+  assert.equal((await skills.forRun(member, preference + " Check the dispatch shift handoff.")).used[0]?.how, "fits");
+});
+
+test("a distinct full word survives a crowded tie on the same stems", async () => {
+  const { skills } = makeHarness();
+  const member = ctx("org-a", "lin", "member");
+  const labels = ["Contracts", "Exchange", "Disputes", "Adjustments", "Receipts", "Inspections"];
+  for (const label of labels) {
+    const entry = await skills.create(member, {
+      name: "Inspection supplier transition " + label,
+      description: "Review current work.",
+      instructions: "Check the task list. `capability:todos.item.list`",
+    });
+    await skills.turnOn(member, entry.id);
+  }
+  const names = async (prompt: string) => (await skills.forRun(member, prompt)).used.map((r) => r.name);
+  assert.deepEqual(await names("Inspection supplier transition inspections"), [
+    "Inspection supplier transition Inspections",
+  ]);
+  assert.equal((await names("Inspection supplier transition disputes and inspections")).length, 2);
+});
+
+test("a shared cadence does not add unrelated steps to a request for a specific method", async () => {
+  const { skills } = makeHarness();
+  const member = ctx("org-a", "lin", "member");
+  const create = async (subject: string) => {
+    const skill = await skills.create(member, {
+      name: "Finance weekly " + subject,
+      description: "Inspect updates.",
+      instructions:
+        "Check the list. `capability:todos.item.list`\nCheck the calendar. `capability:calendar.calendar.list`",
+    });
+    await skills.turnOn(member, skill.id);
+    return skill.id;
+  };
+  const plan = await create("planning");
+  const checklist = await create("checklist");
+  const match = async (prompt: string, given?: string[]) =>
+    (await skills.forRun(member, prompt, given)).used.map((s) => s.id);
+  assert.deepEqual(await match("Finance weekly planning"), [plan]);
+  assert.deepEqual(await match("Finance weekly checklist"), [checklist]);
+  assert.equal((await match("Finance weekly planning and checklist")).length, 2);
+  assert.deepEqual(await match("Finance weekly planning", [checklist]), [checklist, plan]);
 });
 
 test("automatic skill matching works for both CJK bigrams and Latin word stems without stop-word false positives", async () => {

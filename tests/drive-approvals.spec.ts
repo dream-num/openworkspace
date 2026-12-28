@@ -69,7 +69,14 @@ test("BP55-AT-01: sequential Sheet approval, reset on edit, auto-lock, audited u
     expect(requestWidth).toBeGreaterThanOrEqual(560);
     expect(requestWidth).toBeLessThanOrEqual(640);
     await captureApproval(hedy, "drive-request-desktop", modal.locator("form"));
-    await modal.getByRole("button", { name: "Preview", exact: true }).click();
+    // The native write may already be visible while Drive still has no mirrored body.
+    const [preview] = await Promise.all([
+      hedy.waitForResponse(api("capabilities/office.version.snapshot")),
+      modal.getByRole("button", { name: "Preview", exact: true }).click(),
+    ]);
+    const live = await preview.json();
+    expect(live).toMatchObject({ fileId: sheetId, isHistorical: false });
+    expect(JSON.stringify(live.snapshot)).toContain("Cloud");
     const beforeSend = hedy.locator(".dr-review-expanded");
     await expect(beforeSend.locator(".dv-office-host")).toHaveAttribute("data-state", "ready", { timeout: 20000 });
     await captureApproval(hedy, "before-send-desktop", beforeSend);
@@ -287,7 +294,10 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await inbox.getByRole("button", { name: "Close", exact: true }).click();
     await reviewer.setViewportSize({ width: 1440, height: 900 });
     await revise(1900);
+    // Even after the live list advances, the last preview and its confirmation still refer to version 1.
+    await expect(item).toContainText("Version 2");
     await item.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(reviewer.getByRole("dialog")).toContainText("Version 1");
     await reviewer.getByRole("button", { name: "Confirm approval" }).click();
     await expect(reviewer.getByRole("alert")).toContainText("Review the latest details");
     await expect(item).toContainText("Version 2");
@@ -295,6 +305,30 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
     await reviewer.setViewportSize({ width: 390, height: 844 });
     await captureApproval(reviewer, "drive-conflict-phone", item);
     await reviewer.setViewportSize({ width: 1440, height: 900 });
+
+    // A batch must not silently switch the selected file to the unreviewed revision either.
+    const reviewerId = await sessionUserId(reviewer);
+    const policy = await make(owner, "doc", "Travel policy");
+    supporting.push(policy);
+    await call(owner, "drive.access.grant", { id: policy, subject: { kind: "user", id: reviewerId }, role: "viewer" });
+    const second = await call<{ id: string }>(owner, "drive.approval.request", {
+      fileId: policy,
+      approvers: [{ kind: "user", userId: reviewerId }],
+    });
+    await reviewer.getByRole("button", { name: "Select requests" }).click();
+    await item.getByRole("checkbox").check();
+    await reviewer.getByRole("button", { name: "Approve selected (1)" }).click();
+    await expect(reviewer.getByRole("dialog")).toContainText("Version 1");
+    await reviewer.getByRole("button", { name: "Confirm approval" }).click();
+    await expect(reviewer.getByRole("alert")).toContainText("Review each one again");
+    await call(owner, "drive.approval.cancel", { id: second.id });
+
+    await item.getByRole("link", { name: "Review request" }).click();
+    await expectReview(inbox, 2);
+    await inbox.getByRole("button", { name: "Close", exact: true }).click();
+    await item.getByRole("button", { name: "Approve", exact: true }).click();
+    await expect(reviewer.getByRole("dialog")).toContainText("Version 2");
+    await reviewer.getByRole("button", { name: "Cancel", exact: true }).click();
     await visit(reviewer, "#/flows/approvals");
     await expect(item).toContainText("Version 2");
     await item.getByRole("button", { name: "Decline", exact: true }).click();
@@ -312,16 +346,10 @@ test("Drive checks access before sending and the inbox cannot approve an unseen 
 
     // A fresh request with a review deadline must also work from the phone link.
     const dueAt = Date.now() + 7 * 86_400_000;
-    supporting.push(await make(owner, "doc", "Travel policy"));
     supporting.push(await make(owner, "sheet", "Private forecast"));
-    await call(owner, "drive.access.grant", {
-      id: supporting[0],
-      subject: { kind: "user", id: await sessionUserId(reviewer) },
-      role: "viewer",
-    });
     const next = await call<{ steps: { requestId: string }[] }>(owner, "drive.approval.request", {
       fileId: id,
-      approvers: [{ kind: "user", userId: await sessionUserId(reviewer) }],
+      approvers: [{ kind: "user", userId: reviewerId }],
       dueAt,
       attachmentIds: supporting,
     });

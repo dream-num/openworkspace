@@ -1,15 +1,21 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
 import { after, before, beforeEach } from "node:test";
 import type { TestContext } from "node:test";
 import { fileURLToPath } from "node:url";
-import { createTimeService } from "@open-workspace/automation-server/flows";
+import { createTimeService, fixedClock } from "@open-workspace/automation-server/flows";
 import type { ActivityStep, ActivityTask, AgentList } from "@open-workspace/core/agent-activity";
 import { routes } from "@open-workspace/core/api";
 import { authorizationDetailType } from "@open-workspace/core/grant";
+import { removeTestDirectory } from "@open-workspace/database/testing/directory";
+import type { ServerModule } from "@open-workspace/server-core/module";
+import { TIME } from "@open-workspace/server-core/time";
 import { copilotScenario } from "./copilot-testing.ts";
+import { installed } from "./modules.ts";
 import { accountsServer, almostNothing, kindGrant, turnOnWithDefaults } from "./testing.ts";
 import type { Headers } from "./testing.ts";
 
@@ -77,17 +83,36 @@ interface Status {
   stoppedAt?: number;
 }
 
-async function workspace(context: TestContext, db: Record<string, string>, modules = MODULES) {
-  const server = await accountsServer(context, {
-    ...db,
-    WORKSPACE_TESTING: "1",
-    WORKSPACE_WORKER: "embedded",
-    WORKSPACE_WORKER_INTERVAL: "50",
-    WORKSPACE_MODULES: modules,
-  });
+async function workspace(
+  context: TestContext,
+  db: Record<string, string>,
+  modules = MODULES,
+  clock?: () => number,
+  schedule?: ReturnType<typeof fixedClock>,
+) {
+  const time: ServerModule = {
+    manifest: { id: "workclock", version: "0.1.0", platform: 1, testing: true, provides: [TIME] },
+    start(_host, services) {
+      services.provide(TIME, createTimeService({ clock: schedule }));
+      return {};
+    },
+  };
+  if (schedule) modules += ",workclock";
+  const server = await accountsServer(
+    context,
+    {
+      ...db,
+      WORKSPACE_TESTING: "1",
+      WORKSPACE_WORKER: "embedded",
+      WORKSPACE_WORKER_INTERVAL: db.WORKSPACE_WORKER_INTERVAL ?? "50",
+      WORKSPACE_MODULES: modules,
+    },
+    schedule ? [...installed, time] : undefined,
+    { clock, taskClock: clock },
+  );
   const { capability, database, mcp } = server;
   await database.accounts.addAdministrator("ada@example.com", Date.now());
-  const ada = await server.person("ada", "owner");
+  const ada = await server.person("ada", "owner", "default", clock ? 40 * 86_400_000 : undefined);
   await database.accounts.claimAdministrator("ada@example.com", "ada");
   const ok = async <T = Record<string, unknown>>(id: string, input: object, who: Headers): Promise<T> => {
     const answer = await capability(id, input, who);
@@ -124,6 +149,16 @@ async function workspace(context: TestContext, db: Record<string, string>, modul
     turned.includes("copilot.agentWork"),
     `the agent's work is a feature an administrator turns on: ${turned.join(", ")}`,
   );
+  if (clock) {
+    const rules = {
+      timeZone: "UTC",
+      workingDays: [1, 2, 3, 4, 5, 6, 7],
+      hours: [{ start: "00:00", end: "23:59" }],
+      holidays: [],
+      exceptions: [],
+    };
+    await ok("calendar.workinghours.save", { rules, expectedVersion: 0 }, ada);
+  }
   await ok("copilot.agent.get", {}, ada);
   /** Waits until `check` holds, reading again every 50 ms. */
   const until = async <T>(read: () => Promise<T>, check: (value: T) => boolean, what: string): Promise<T> => {
@@ -140,8 +175,2005 @@ async function workspace(context: TestContext, db: Record<string, string>, modul
       (status) => !status.current.length,
       "the agent's work ended",
     );
-  return { ...server, ada, ok, tool, until, idle };
+  // The run is visible before its background learning capture commits.
+  // Advancing a simulated day earlier can merge two observations into one.
+  const untilReads = (count: number) =>
+    until(
+      () => database.learning.listCaptures("default", { userId: "ada", app: "copilot" }),
+      (captures) => captures.filter((c) => c.approvals.some((step) => step.read)).length === count,
+      "the document receipts were committed",
+    );
+  return { ...server, ada, ok, tool, until, idle, untilReads };
 }
+
+copilotScenario(
+  "scheduled learning distinguishes equal amounts and holds the next step for both reviewers",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + day / 2 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, ok, person, database, until } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,automation,approvals",
+      clock,
+    );
+    const people: Headers[] = [];
+    for (const name of ["lead", "finance", "audit", "director"])
+      people.push(await person(name, "member", "default", 30 * day));
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    await ok(
+      "models.learning.policy.set",
+      {
+        scopeType: "organization",
+        scopeId: "",
+        app: "approvals",
+        structureCapture: true,
+        contentCapture: true,
+        regionalDutiesConfirmed: true,
+      },
+      ada,
+    );
+    const step = (id: string, ...userIds: string[]) => ({
+      kind: "step",
+      id,
+      mode: userIds.length > 1 ? "all" : "any_one",
+      label: id,
+      target: { kind: "users", userIds },
+    });
+    const conditions = [
+      { kind: "leaf", field: "cost", op: "gt", value: 100 },
+      { kind: "leaf", field: "risk", op: "eq", value: "high" },
+    ];
+    const template = await ok<{ id: string }>(
+      "approvals.template.create",
+      {
+        name: "Expense checks",
+        publish: true,
+        formSchema: {
+          fields: [
+            { id: "cost", type: "number", label: "Cost", required: true },
+            { id: "risk", type: "single_select", label: "Risk", options: ["normal", "high"], required: true },
+          ],
+          amountFieldId: "cost",
+        },
+        chainSpec: {
+          nodes: [
+            step("first", "lead"),
+            {
+              kind: "branch",
+              id: "review",
+              branches: [
+                {
+                  id: "both",
+                  label: "Escalate",
+                  when: { kind: "and", conditions },
+                  steps: [step("joint", "finance", "audit"), step("final", "director")],
+                },
+                {
+                  id: "one",
+                  label: "Check",
+                  when: { kind: "or", conditions },
+                  steps: [step("pair", "finance", "audit")],
+                },
+              ],
+              defaultSteps: [],
+            },
+          ],
+        },
+      },
+      ada,
+    );
+    const work = () => database.copilot.work("default", "ada");
+    await until(work, (w) => !!w?.nextWake, "worker ready");
+    for (let i = 0; i < 8; i++) {
+      const cost = 100 + (i % 2);
+      const risk = i % 4 < 2 ? "normal" : "high";
+      const { id } = await ok<{ id: string }>(
+        "approvals.request.create",
+        { templateId: template.id, formValues: { cost, risk } },
+        ada,
+      );
+      const count = [1, 3, 3, 4][i % 4];
+      for (const person of people.slice(0, count)) {
+        await ok(
+          "approvals.request.decide",
+          { id, decision: i === 7 && person === people[3] ? "declined" : "approved" },
+          person,
+        );
+      }
+      const prior = (await work())?.learning?.day;
+      offset += day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== prior && (w.nextWake ?? 0) > clock(),
+        "scheduled review completed",
+      );
+    }
+    const { items } = await ok<{ items: { id: string }[] }>(
+      "notifications.attention.list",
+      { kind: "models.learning.proposal" },
+      ada,
+    );
+    assert.equal(items.length, 1);
+    const { result } = await ok<{ result: { flowId: string; draftedFlow: { enabled: boolean; definition: object } } }>(
+      "notifications.attention.act",
+      { id: items[0].id, actionId: "enable", via: "card" },
+      ada,
+    );
+    assert.ok(result.draftedFlow.enabled);
+    assert.doesNotMatch(JSON.stringify(result.draftedFlow.definition), /finance|audit|director|request\.decide/);
+    for (const [i, count] of [1, 3, 3, 4].entries()) {
+      const values = { cost: i % 2 ? 110 : 90, risk: i < 2 ? "normal" : "high" };
+      const { run } = await ok<{ run: string }>(
+        "automation.flow.run",
+        { id: result.flowId, mode: "live", input: { values } },
+        ada,
+      );
+      const state = await until(
+        () => ok<{ state: string; answer: { id: string; status: string } }>("automation.run.get", { id: run }, ada),
+        (r) => ["done", "failed"].includes(r.state),
+        "flow completed",
+      );
+      assert.equal(state.answer?.status, "pending", JSON.stringify(state));
+      for (const [j, reviewer] of [people[0], people[2], people[1], people[3]].slice(0, count).entries()) {
+        const decision = i === 2 && j === 2 ? "declined" : "approved";
+        const request = await ok("approvals.request.decide", { id: state.answer.id, decision }, reviewer);
+        assert.equal(request.status, j + 1 === count ? decision : "pending");
+      }
+    }
+  },
+);
+
+copilotScenario("only the creator receives the initial background check notice and only once", async (context, db) => {
+  const { ok, person, until, ada, database } = await workspace(context, db, MODULES + ",notifications");
+  const notices = async (who: Headers) =>
+    (
+      await ok<{ notifications: { id: string; title: string; link?: string }[] }>(
+        "notifications.notification.list",
+        { app: "copilot" },
+        who,
+      )
+    ).notifications.filter((n) => n.link === "/#/copilot/tasks");
+  // The workspace fixture has already created Ada's agent. Force a name collision so titles cannot prove ownership.
+  const owner = await ok<{ id: string; name: string }>("copilot.agent.get", {}, ada);
+  const original = await until(
+    () => notices(ada),
+    (items) => items.length === 1 && items[0].title.includes(owner.name),
+    "owner's onboarding notice",
+  );
+  await ok("admin.setting.change", { key: "copilot.agentNames", value: [owner.name], expectedVersion: 0 }, ada);
+  const bob = await person("bob", "member");
+  const agent = await ok<{ id: string; name: string }>("copilot.agent.get", {}, bob);
+  assert.equal(agent.name, owner.name);
+  assert.notEqual(agent.id, owner.id);
+  const received = await until(
+    () => notices(bob),
+    (items) => items.some((n) => n.title.includes(agent.name)),
+    "onboarding notice",
+  );
+  assert.equal(received.length, 1);
+  assert.notEqual(received[0].id, original[0].id);
+  await ok("copilot.agent.get", {}, bob);
+  assert.deepEqual(await notices(bob), received);
+  assert.deepEqual(await notices(ada), original);
+  const key = "copilot.welcome:" + agent.id;
+  assert.equal(await database.notifications.told("default", "bob", key), true);
+  assert.equal(await database.notifications.told("default", "ada", key), false);
+});
+
+copilotScenario(
+  "a restart uses the employee's weekend hours before replanning an overdue wake",
+  async (context, db) => {
+    const directory = await mkdtemp(join(tmpdir(), "agent-weekend-"));
+    const variables = { ...db, WORKSPACE_DATA: directory, WORKSPACE_WORKER_INTERVAL: "600000" };
+    const day = 86_400_000;
+    const saturday = Date.UTC(1970, 0, 3, 12);
+    let at = saturday + Math.ceil((Date.now() - saturday) / (7 * day)) * 7 * day;
+    const clock = () => at;
+    try {
+      await context.test("save the calendar and a pending slot", async (t) => {
+        const { database, until } = await workspace(t, variables, MODULES, clock);
+        await until(
+          () => database.copilot.work("default", "ada"),
+          (work) => !!work?.nextWake && work.nextWake > at && work.nextWake < at + 3_600_000,
+          "initial Saturday slot",
+        );
+      });
+      at += 3_600_000;
+      const { server, database } = await accountsServer(
+        context,
+        {
+          ...variables,
+          WORKSPACE_TESTING: "1",
+          WORKSPACE_WORKER: "embedded",
+          WORKSPACE_MODULES: MODULES,
+        },
+        undefined,
+        { clock, taskClock: clock },
+      );
+      await server.app.ready();
+      await context.waitFor(
+        async () => {
+          const next = (await database.copilot.work("default", "ada"))?.nextWake;
+          assert.ok(next && next > at && next < at + 3_600_000, "use the remaining Saturday shift");
+        },
+        { timeout: 15_000, interval: 100 },
+      );
+    } finally {
+      context.after(() => removeTestDirectory(directory));
+    }
+  },
+);
+
+copilotScenario(
+  "a new employee gets one scheduled check even before the creation event is delivered",
+  async (context, db) => {
+    // Keep model queues available but prevent the event dispatcher from polling during onboarding.
+    const { ok, person, database } = await workspace(context, { ...db, WORKSPACE_WORKER_INTERVAL: "600000" });
+    const bob = await person("bob", "member");
+    await ok("copilot.agent.get", {}, bob);
+    const first = await database.copilot.work("default", "bob");
+    assert.ok(first?.nextWake);
+    assert.equal(first.lastWake, undefined);
+    await ok("copilot.agent.get", {}, bob);
+    assert.equal((await database.copilot.work("default", "bob"))?.nextWake, first.nextWake);
+  },
+);
+
+copilotScenario(
+  "asset dependencies preserve indexed evidence on inspection and on first editor open",
+  async (context, db) => {
+    const { ada, ok, person, until, call, database } = await workspace(context, db, MODULES + ",knowledge,exchange");
+    const bob = await person("bob", "member");
+    const policy = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "Reserve policy", text: "GlacierRebate limit 3200" },
+      ada,
+    );
+    await ok("drive.access.grant", { id: policy.id, subject: { kind: "user", id: "bob" }, role: "viewer" }, ada);
+    const source = { workspace: "default", type: "drive.file", id: policy.id };
+    const search = async () =>
+      (
+        await ok<{ passages: { text: string; revision: string }[] }>(
+          "knowledge.search",
+          { query: "GlacierRebate", ranking: "keyword" },
+          bob,
+        )
+      ).passages;
+    const have = async (amount: string) =>
+      (
+        await until(
+          search,
+          (rows) => rows.some((row) => row.text.includes(amount)),
+          "authorized policy evidence for " + amount,
+        )
+      ).find((row) => row.text.includes(amount))!.revision;
+    const revision = async () =>
+      (await ok<{ items: { id: string; revision: string }[] }>("copilot.assets.list", {}, bob)).items.find(
+        (item) => item.id === policy.id,
+      )?.revision;
+    const indexed = await have("3200");
+    const before = await revision();
+    assert.ok(before);
+    assert.equal(await database.knowledge.checkpoint(source), undefined);
+    assert.equal(await have("3200"), indexed);
+    assert.equal((await call("POST", "/workspace-api/files/" + policy.id + "/unit", {}, ada)).status, 200);
+    await until(() => database.knowledge.checkpoint(source), Boolean, "first native revision indexed without an edit");
+    assert.notEqual(await have("3200"), indexed);
+    assert.equal(await revision(), before);
+    await ok("office.doc.write", { id: policy.id, mode: "replace", text: "GlacierRebate limit 2800" }, ada);
+    assert.notEqual(await revision(), before);
+    await have("2800");
+    assert.ok(!(await search()).some((row) => row.text.includes("3200")));
+  },
+);
+
+copilotScenario("asset dependencies revalidate after a policy change and prevent stale writes", async (context, db) => {
+  let offset = 0;
+  const clock = () => Date.now() + offset;
+  const { ada, ok, person, tool, capability, until, database } = await workspace(
+    context,
+    db,
+    MODULES + ",automation",
+    clock,
+  );
+  const bob = await person("bob", "member", "default", 10 * 86_400_000);
+  await ok("copilot.agent.get", {}, ada);
+  const policy = await ok<{ id: string }>(
+    "office.document.create",
+    { name: "Reserve policy", kind: "doc", text: "Review on Fridays" },
+    bob,
+  );
+  const access = { id: policy.id, subject: { kind: "user", id: "ada" } };
+  await ok("drive.access.grant", { ...access, role: "viewer" }, bob);
+  const note = await ok<{ id: string }>("copilot.memory.save", { text: "My private reserve rule" }, ada);
+  const skill = await ok<{ id: string }>(
+    "copilot.skill.create",
+    {
+      name: "Reserve review",
+      description: "Check the reserve",
+      instructions: "Use the current policy.",
+    },
+    ada,
+  );
+  const flow = await ok<{ id: string; draftRevision: number }>(
+    "automation.flow.create",
+    {
+      definition: {
+        document: { dsl: "1.0.0", namespace: "default", name: "reserve-followup", version: "1.0.0" },
+        do: [{ assign: { call: "todos.item.create:1@default", with: { title: "Reserve follow-up" } } }],
+      },
+    },
+    ada,
+  );
+  await ok("automation.flow.turnon", { id: flow.id, revision: flow.draftRevision }, ada);
+  type Ref = { kind: string; id: string };
+  type Catalog = {
+    version: string;
+    items: (Ref & { blocked: boolean; affected: Ref[]; dependencies: { unavailableLink?: string }[] })[];
+  };
+  const list = () => ok<Catalog>("copilot.assets.list", {}, ada);
+  const source = { kind: "knowledge", id: policy.id };
+  const memory = { kind: "memory", id: note.id };
+  const method = { kind: "skill", id: skill.id };
+  const job = { kind: "flow", id: flow.id };
+  const link = async (target: Ref, source: Ref) => {
+    const result = await tool<{ reviewed: boolean }>(
+      "copilot_assets_review",
+      { target, source, version: (await list()).version },
+      ada,
+    );
+    assert.equal(result.value.reviewed, true, JSON.stringify(result.value));
+  };
+  const run = async () => {
+    const { run } = await ok<{ run: string }>("automation.flow.run", { id: flow.id, mode: "live" }, ada);
+    return until(
+      () => ok<{ state: string; error?: { code: string } }>("automation.run.get", { id: run }, ada),
+      (r) => ["done", "failed"].includes(r.state),
+      "flow finished",
+    );
+  };
+  await ok("admin.featureSuites.set", { suiteId: "ai.assistant", enabled: false }, ada);
+  assert.equal((await run()).state, "done", "ordinary live flows work independently of assistant availability");
+  await ok("admin.featureSuites.set", { suiteId: "ai.assistant", enabled: true }, ada);
+  await link(memory, source);
+  await link(method, memory);
+  await link(job, method);
+  const before = await list();
+  assert.equal(before.items.find((i) => i.id === source.id)?.affected.length, 3);
+  assert.ok(!JSON.stringify(await ok("copilot.assets.list", {}, bob)).includes(note.id));
+  assert.equal(
+    (await capability("copilot.assets.review", { target: memory, source: job, version: before.version }, ada)).status,
+    400,
+  );
+  assert.equal((await run()).state, "done");
+  const expiry = clock() + 60_000;
+  await ok(
+    "copilot.assets.review",
+    { target: memory, action: "renew", validUntil: expiry, version: before.version },
+    ada,
+  );
+  assert.equal((await list()).items.filter((i) => i.blocked).length, 0);
+  const priorToExpiration = await list();
+  offset += 60_000;
+  assert.equal((await list()).items.filter((i) => i.blocked).length, 3);
+  assert.equal((await run()).error?.code, "precondition_failed");
+  assert.equal(
+    (
+      await capability(
+        "copilot.assets.review",
+        { target: memory, action: "renew", version: priorToExpiration.version },
+        ada,
+      )
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await capability(
+        "copilot.assets.review",
+        { target: memory, action: "renew", validUntil: expiry, version: (await list()).version },
+        ada,
+      )
+    ).status,
+    400,
+  );
+  assert.ok(
+    !(await tool("copilot_assets_review", { target: memory, action: "renew", version: (await list()).version }, ada))
+      .isError,
+  );
+  assert.equal((await list()).items.filter((i) => i.blocked).length, 0);
+  await ok("copilot.assets.review", { target: method, action: "retire", version: (await list()).version }, ada);
+  assert.equal((await list()).items.filter((i) => i.blocked).length, 2);
+  await ok("office.doc.write", { id: policy.id, mode: "replace", text: "Review on Mondays" }, bob);
+  await ok("copilot.assets.review", { target: method, action: "renew", version: (await list()).version }, ada);
+  assert.equal((await list()).items.filter((i) => i.blocked).length, 3);
+  assert.equal(
+    (await capability("copilot.assets.review", { target: memory, source, version: before.version }, ada)).status,
+    409,
+  );
+  assert.equal((await run()).error?.code, "precondition_failed");
+  assert.equal((await tool<{ blocked: boolean }>("copilot_assets_check", { id: flow.id }, ada)).value.blocked, true);
+  const work = () => database.copilot.work("default", "ada");
+  await until(work, (w) => !!w?.nextWake, "agent scheduled");
+  offset += 86_400_000;
+  await until(work, (w) => w?.assetValidation?.count === 3, "daily revalidation");
+  await link(memory, source);
+  assert.equal((await run()).state, "done");
+  await ok("drive.access.revoke", access, bob);
+  const revoked = await list();
+  assert.equal(revoked.items.filter((i) => i.blocked).length, 3);
+  assert.ok(!JSON.stringify(revoked).includes(policy.id));
+  assert.equal((await run()).error?.code, "precondition_failed");
+  const unavailableLink = revoked.items.find((i) => i.id === note.id)?.dependencies[0]?.unavailableLink;
+  assert.ok(unavailableLink);
+  const detach = { version: revoked.version, unavailableLink, remove: true };
+  assert.equal((await capability("copilot.assets.review", { ...detach, target: method }, ada)).status, 403);
+  assert.equal(
+    (await capability("copilot.assets.review", { ...detach, target: memory, remove: false }, ada)).status,
+    403,
+  );
+  await ok("copilot.assets.review", { ...detach, target: memory }, ada);
+  assert.equal((await list()).items.filter((i) => i.blocked).length, 0);
+  assert.equal((await capability("copilot.assets.review", { ...detach, target: memory }, ada)).status, 409);
+});
+
+copilotScenario(
+  "asset dependencies on published methods survive turnover without sharing private notes",
+  async (context, db) => {
+    const { ada, ok, person, capability } = await workspace(context, db);
+    const bob = await person("bob", "member");
+    const admin = await person("ivy", "admin");
+    for (const who of [ada, admin, bob]) await ok("copilot.agent.get", {}, who);
+    const policy = await ok<{ id: string }>(
+      "office.document.create",
+      { name: "Policy for bank receipts", kind: "doc", text: "First edition" },
+      ada,
+    );
+    const source = { kind: "knowledge", id: policy.id };
+    const note = await ok<{ id: string }>("copilot.memory.save", { text: "My private bank exception" }, ada);
+    const own = await ok<{ id: string }>(
+      "copilot.skill.create",
+      {
+        name: "Review receipts",
+        description: "Reconcile a bank receipt",
+        instructions: "Cross-check the paid amount.",
+      },
+      ada,
+    );
+    const published = await ok<{ id: string }>("copilot.skill.publish", { id: own.id }, ada);
+    const target = { kind: "skill", id: published.id };
+    const list = (who: Headers) =>
+      ok<{ version: string; items: { id: string; blocked: boolean }[] }>("copilot.assets.list", {}, who);
+    const update = async (who: Headers, from = source) =>
+      capability(
+        "copilot.assets.review",
+        {
+          organization: true,
+          version: (await list(who)).version,
+          target,
+          source: from,
+        },
+        who,
+      );
+    const blocked = async () => (await list(bob)).items.find((item) => item.id === published.id)?.blocked;
+    assert.equal((await update(ada, { kind: "memory", id: note.id })).status, 403);
+    assert.equal((await update(ada)).status, 200);
+    assert.equal(await blocked(), true);
+    const privateView = JSON.stringify(await list(bob));
+    assert.ok(!privateView.includes(policy.id) && !privateView.includes(note.id));
+    assert.equal((await capability("copilot.skill.copy", { id: published.id }, bob)).status, 412);
+    await ok("drive.access.grant", { id: policy.id, subject: { kind: "members" }, role: "viewer" }, ada);
+    assert.equal(await blocked(), false);
+    assert.equal((await update(bob)).status, 403);
+    await ok("office.doc.write", { id: policy.id, mode: "replace", text: "Second edition" }, ada);
+    assert.equal(await blocked(), true);
+    assert.equal((await update(admin)).status, 200);
+    await ok("organization.member.remove", { userId: "ivy" }, ada);
+    assert.equal(await blocked(), false);
+    await ok("copilot.skill.copy", { id: published.id }, bob);
+  },
+);
+
+copilotScenario("scheduled learning mines real approval paths and stops on a policy change", async (context, db) => {
+  const day = 86_400_000;
+  let offset = Math.ceil(Date.now() / day) * day + day / 2 - Date.now();
+  const clock = () => Date.now() + offset;
+  const { ada, ok, tool, person, database, until } = await workspace(
+    context,
+    db,
+    MODULES + ",notifications,automation,approvals",
+    clock,
+  );
+  const bob = await person("bob", "member", "default", 30 * day);
+  const ivy = await person("ivy", "member", "default", 30 * day);
+  await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+  await ok(
+    "models.learning.policy.set",
+    {
+      scopeType: "organization",
+      scopeId: "",
+      app: "approvals",
+      structureCapture: true,
+      contentCapture: true,
+      regionalDutiesConfirmed: true,
+    },
+    ada,
+  );
+  const step = (id: string, who: string) => ({
+    kind: "step",
+    id,
+    mode: "any_one",
+    label: id,
+    target: { kind: "users", userIds: [who] },
+  });
+  const chain = (value: number) => ({
+    nodes: [
+      step("review", "bob"),
+      {
+        kind: "branch",
+        id: "threshold",
+        branches: [
+          {
+            id: "high",
+            label: "Additional review",
+            when: { kind: "leaf", field: "cost", op: "gt", value },
+            steps: [step("second", "ivy")],
+          },
+        ],
+        defaultSteps: [],
+      },
+    ],
+  });
+  const template = await ok<{ id: string }>(
+    "approvals.template.create",
+    {
+      name: "Travel receipts",
+      publish: true,
+      formSchema: { fields: [{ id: "cost", type: "number", label: "Cost" }], amountFieldId: "cost" },
+      chainSpec: chain(750),
+    },
+    ada,
+  );
+  const work = () => database.copilot.work("default", "ada");
+  await until(work, (w) => !!w?.nextWake, "worker ready");
+  for (const cost of [350, 751, 750, 980]) {
+    const { id } = await ok<{ id: string }>(
+      "approvals.request.create",
+      { templateId: template.id, formValues: { cost } },
+      ada,
+    );
+    await ok("approvals.request.decide", { id, decision: "approved" }, bob);
+    if (cost > 750) await ok("approvals.request.decide", { id, decision: cost === 980 ? "declined" : "approved" }, ivy);
+    const prior = (await work())?.learning?.day;
+    offset += day;
+    await until(
+      work,
+      (w) => !!w?.learning?.day && w.learning.day !== prior && (w.nextWake ?? 0) > clock(),
+      "automatic learning finished",
+    );
+  }
+  const { proposals } = await ok<{
+    proposals: { id: string; draftPayload: { approvalRoute?: unknown; refusals: number } }[];
+  }>("models.learning.proposals.list", { kind: "flow" }, ada);
+  assert.equal(proposals.length, 1);
+  assert.equal(proposals[0].draftPayload.refusals, 1);
+  const { pendingProposals } = await ok<{
+    pendingProposals: {
+      draftPayload: {
+        preview: {
+          previewWrites: number;
+          policyCheck: { expectedTemplateVersion: number; requireHumanReview: boolean };
+          cases: { steps: { reviewers: { userId: string }[] }[] }[];
+        };
+      };
+    }[];
+  }>("models.learning.mine", {}, ada);
+  const preview = pendingProposals[0].draftPayload.preview;
+  assert.equal(preview.previewWrites, 0);
+  assert.equal(preview.policyCheck.expectedTemplateVersion, 1);
+  assert.equal(preview.policyCheck.requireHumanReview, true);
+  assert.deepEqual(
+    preview.cases.map((row) => row.steps.length),
+    [1, 2],
+  );
+  assert.deepEqual(
+    preview.cases.map((row) => row.steps.map((step) => step.reviewers[0].userId)),
+    [["bob"], ["bob", "ivy"]],
+  );
+  const choice = await tool<{ flowId: string }>(
+    "models_learning_proposals_decide",
+    { id: proposals[0].id, decision: "accept" },
+    ada,
+  );
+  assert.ok(!choice.isError, JSON.stringify(choice.value));
+  const id = choice.value.flowId;
+  const flow = await ok<{ enabled: boolean; draftRevision: number; definition: object }>(
+    "automation.flow.get",
+    { id },
+    ada,
+  );
+  assert.equal(flow.enabled, false);
+  assert.doesNotMatch(JSON.stringify(flow.definition), /bob|ivy|request\.decide/);
+  const target = { id, revision: flow.draftRevision };
+  const { findings } = await ok<{ findings: { severity: string }[] }>("automation.flow.verify", target, ada);
+  assert.deepEqual(
+    findings.filter((f) => f.severity === "error"),
+    [],
+  );
+  await ok("automation.flow.turnon", target, ada);
+  const governed = async () =>
+    (
+      await ok<{ governedFlows: { id: string; current: number; needsReview: boolean }[] }>(
+        "models.learning.mine",
+        {},
+        ada,
+      )
+    ).governedFlows.find((item) => item.id === id);
+  assert.equal((await governed())?.needsReview, false);
+  const note = await ok<{ id: string }>("copilot.memory.save", { text: "I prefer a table for travel reviews." }, ada);
+  const directory = () =>
+    ok<{ version: string; items: { id: string; blocked: boolean }[] }>("copilot.assets.list", {}, ada);
+  await ok(
+    "copilot.assets.review",
+    { target: { kind: "memory", id: note.id }, source: { kind: "flow", id }, version: (await directory()).version },
+    ada,
+  );
+  const held = async () => (await directory()).items.find((item) => item.id === note.id)?.blocked;
+  assert.equal(await held(), false);
+  async function submit(cost: number) {
+    const { run } = await ok<{ run: string }>(
+      "automation.flow.run",
+      { id, mode: "live", input: { values: { cost } } },
+      ada,
+    );
+    const state = await until(
+      () =>
+        ok<{ state: string; answer: { id: string; needsReview?: boolean; status: string }; error?: string }>(
+          "automation.run.get",
+          { id: run },
+          ada,
+        ),
+      (r) => ["done", "failed"].includes(r.state),
+      "flow finished",
+    );
+    assert.equal(state.state, "done", JSON.stringify(state.error));
+    return state.answer;
+  }
+  const request = await submit(895);
+  assert.equal(request.status, "pending");
+  const next = await ok<{ status: string }>("approvals.request.decide", { id: request.id, decision: "approved" }, bob);
+  assert.equal(next.status, "pending");
+  assert.equal(
+    (await ok("approvals.request.decide", { id: request.id, decision: "declined" }, ivy)).status,
+    "declined",
+  );
+  await ok("approvals.template.update", { id: template.id, publish: true, chainSpec: chain(990) }, ada);
+  assert.equal((await governed())?.needsReview, true);
+  assert.equal(await held(), true);
+  assert.ok(
+    (
+      await tool(
+        "approvals_request_create",
+        { templateId: template.id, expectedTemplateVersion: 1, formValues: { cost: 895 } },
+        ada,
+      )
+    ).isError,
+  );
+  assert.deepEqual(await submit(895), { needsReview: true });
+  const linked = async () => {
+    const accepted = await ok<{
+      proposals: {
+        draftPayload: {
+          assetId: string;
+          usage: { completed: number; review: number; failed: number; unverified: number; lastUsedAt: number };
+        };
+      }[];
+    }>("models.learning.proposals.list", { kind: "flow", status: "accepted" }, ada);
+    return accepted.proposals[0].draftPayload;
+  };
+  const { assetId, usage } = await linked();
+  assert.equal(assetId, id);
+  assert.deepEqual([usage.completed, usage.review, usage.failed, usage.unverified], [1, 1, 0, 0]);
+  assert.ok(usage.lastUsedAt > 0);
+  await database.automation.pruneExpiredRunDetails("default", clock() + day);
+  assert.deepEqual((await linked()).usage, usage);
+  assert.deepEqual((await ok("models.learning.proposals.list", { kind: "flow" }, ivy)).proposals, []);
+  const reassigned = await ok<{ id: string }>(
+    "approvals.template.create",
+    {
+      name: "Reassigned review",
+      publish: true,
+      formSchema: { fields: [{ id: "cost", type: "number", label: "Cost" }] },
+      specialCases: { approverIsSubmitter: "skip" },
+      chainSpec: { nodes: [step("first", "ada"), step("second", "bob")] },
+    },
+    ada,
+  );
+  const input = { templateId: reassigned.id, expectedTemplateVersion: 1, formValues: { cost: 100 } };
+  const revised = await ok<{ steps: { skippedReason?: string }[] }>(
+    "approvals.request.preview",
+    { templateId: input.templateId, formValues: input.formValues },
+    ada,
+  );
+  assert.ok(revised.steps[0].skippedReason);
+  assert.ok((await tool("approvals_request_create", { ...input, requireHumanReview: true }, ada)).isError);
+  assert.equal((await ok("approvals.request.create", input, ada)).status, "pending");
+});
+
+copilotScenario(
+  "scheduled learning offers personal suggestions without a manual scan or a memory write",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + 12 * 3_600_000 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, ok, tool, database, until } = await workspace(context, db, MODULES + ",notifications", clock);
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const work = () => database.copilot.work("default", "ada");
+    const preference = "I prefer a table for weekly summaries.";
+    const notices = async () =>
+      (await ok<{ notices: { title: string }[] }>("copilot.agent.conversation.get", {}, ada)).notices;
+    const observe = async () => {
+      await script([{ text: "Understood." }]);
+      const { id } = await ok<{ id: string }>("copilot.run.start", { prompt: preference }, ada);
+      await until(
+        () => database.copilot.run("default", id),
+        (run) => run?.state === "done",
+        "the conversation finished",
+      );
+      await until(
+        work,
+        (state) => !!state?.learning?.preferences?.[0].observations.some((o) => o.run === id),
+        "a private reference was recorded",
+      );
+      await ok(
+        "models.learning.capture.record",
+        {
+          kind: "trajectory",
+          app: "todos",
+          capabilityIds: ["todos.item.list"],
+          objectTypes: ["Browsing"],
+          outcome: "accepted",
+        },
+        ada,
+      );
+      await ok(
+        "models.learning.capture.record",
+        {
+          kind: "trajectory",
+          app: "todos",
+          capabilityIds: ["todos.list.list", "todos.item.list"],
+          objectTypes: ["Agenda"],
+          outcome: "accepted",
+        },
+        ada,
+      );
+    };
+    await observe();
+    await observe();
+    assert.equal((await work())?.learning?.preferences?.[0].observations.length, 1);
+    await until(work, (w) => !!w?.nextWake, "the agent scheduled its first check");
+    for (let i = 1; i <= 4; i++) {
+      const before = (await work())?.learning?.day;
+      offset += day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "the daily check finished",
+      );
+      if (i < 3) {
+        assert.deepEqual((await ok("models.learning.proposals.list", {}, ada)).proposals, []);
+        assert.ok(!(await notices()).some((row) => row.title.includes(preference)));
+        await observe();
+      }
+    }
+    const result = await tool<{
+      proposals: {
+        kind: string;
+        title: string;
+        draftPayload: {
+          methodPreview?: {
+            effort: { potentialReduction: number };
+            comparison: { estimatedFewerRequests: number };
+            application: { task: string; mode: string };
+          };
+        };
+      }[];
+    }>("models_learning_proposals_list", {}, ada);
+    assert.deepEqual(
+      result.value.proposals.map((p) => p.kind),
+      ["skill"],
+    );
+    assert.match(result.value.proposals[0].title, /Agenda/);
+    assert.equal(result.value.proposals[0].draftPayload.methodPreview?.effort.potentialReduction, 1);
+    assert.equal(result.value.proposals[0].draftPayload.methodPreview?.application.mode, "on_demand_skill");
+    assert.equal(result.value.proposals[0].draftPayload.methodPreview?.application.task, "Agenda");
+    // Four completed tasks on three distinct days.
+    assert.equal(result.value.proposals[0].draftPayload.methodPreview?.comparison.estimatedFewerRequests, 4);
+    assert.equal((await notices()).filter((row) => row.title.includes(preference)).length, 1);
+    const { notifications } = await ok<{ notifications: { title: string; link?: string }[] }>(
+      "notifications.notification.list",
+      { app: "copilot" },
+      ada,
+    );
+    assert.ok(!notifications.some((n) => n.link === "/#/my-learning"));
+    assert.ok(
+      notifications.some(
+        (n) => n.link === "/#/notifications?source=copilot" && n.title.includes("recurring preference"),
+      ),
+    );
+    const { items: inbox } = await ok<{
+      items: { title: string; link?: string; popupSuppressed?: boolean; decision: boolean }[];
+    }>("notifications.attention.list", { limit: 100 }, ada);
+    assert.ok(
+      inbox.filter(
+        (entry) => entry.link === "/#/notifications?source=copilot" && entry.popupSuppressed && !entry.decision,
+      ).length >= 2,
+    );
+    assert.ok(
+      !JSON.stringify(notifications).includes(preference),
+      "push notifications must not contain the person's words",
+    );
+    assert.deepEqual(await ok("copilot.memory.list", {}, ada), []);
+    await ok("models.learning.optout.set", { structureOptOut: true }, ada);
+    assert.ok(!(await notices()).some((row) => row.title.includes(preference)));
+    await ok("models.learning.optout.set", { structureOptOut: false }, ada);
+    assert.ok((await notices()).some((row) => row.title.includes(preference)));
+    const note = await ok<{ id: string }>("copilot.memory.save", { text: preference }, ada);
+    assert.ok(!(await notices()).some((row) => row.title.includes(preference)));
+    await ok("copilot.memory.remove", { id: note.id }, ada);
+    await script([{ text: "Understood." }]);
+    const veto = await ok<{ id: string }>(
+      "copilot.run.start",
+      { prompt: preference + " Do not save this in memory." },
+      ada,
+    );
+    await until(
+      () => database.copilot.run("default", veto.id),
+      (run) => run?.state === "done",
+      "the opt-out finished",
+    );
+    await until(work, (w) => w?.learning?.preferences?.length === 0, "the earlier observations were withdrawn");
+    assert.ok(!(await notices()).some((row) => row.title.includes(preference)));
+    assert.deepEqual(await ok("copilot.memory.list", {}, ada), []);
+  },
+);
+
+copilotScenario(
+  "scheduled learning recommends an endorsed method only to its contributor and never publishes it",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + 12 * 3_600_000 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, ok, person, database, until } = await workspace(context, db, MODULES + ",notifications", clock);
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const bob = await person("bob", "member");
+    const role = await ok<{ id: string }>("organization.role.create", { name: "Agenda coordinator" }, ada);
+    const assignment = await ok<{ id: string }>(
+      "organization.role.holder.assign",
+      { roleId: role.id, userId: "ada", departmentId: null },
+      ada,
+    );
+    const work = () => database.copilot.work("default", "ada");
+    const nextDay = async () => {
+      const before = (await work())?.learning?.day;
+      offset += day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "day completed",
+      );
+    };
+    await until(work, (w) => !!w?.nextWake, "the agent has scheduled the next check");
+    for (let i = 0; i < 3; i++) {
+      await ok("todos.list.list", {}, ada);
+      await ok("todos.item.list", {}, ada);
+      await ok(
+        "models.learning.capture.record",
+        {
+          kind: "trajectory",
+          app: "todos",
+          capabilityIds: ["todos.list.list", "todos.item.list"],
+          objectTypes: ["Agenda"],
+          outcome: "accepted",
+        },
+        ada,
+      );
+      await nextDay();
+    }
+    const { pendingProposals } = await ok<{ pendingProposals: { id: string }[] }>("models.learning.mine", {}, ada);
+    assert.equal(pendingProposals.length, 1);
+    const { createdSkillId } = await ok<{ createdSkillId: string }>(
+      "models.learning.proposals.decide",
+      { id: pendingProposals[0].id, decision: "accept" },
+      ada,
+    );
+    await ok("copilot.skill.turnon", { id: createdSkillId }, ada);
+    type Item = {
+      id: string;
+      blocked: boolean;
+      value?: { action: string; completed: number; endorsed: number; fewerRequests?: number };
+    };
+    const list = async (user: typeof ada, reviewOnly = false) =>
+      (await ok<{ items: Item[] }>("copilot.assets.list", { reviewOnly }, user)).items.find(
+        (item) => item.id === createdSkillId,
+      );
+    const value = async () => (await list(ada))?.value;
+    let rating = "";
+    for (let i = 1; i <= 3; i++) {
+      await script([
+        { toolCalls: [{ name: "todos_list_list", arguments: {} }] },
+        { toolCalls: [{ name: "todos_item_list", arguments: {} }] },
+        { text: "Checked the agenda." },
+      ]);
+      const { id } = await ok<{ id: string }>(
+        "copilot.run.start",
+        { prompt: "Review my agenda.", skills: [createdSkillId] },
+        ada,
+      );
+      await until(
+        () => database.copilot.run("default", id),
+        (run) => run?.state === "done",
+        "the task finished",
+      );
+      await until(value, (result) => result?.completed === i, "the recorded use is available");
+      if (i === 1)
+        rating = (await ok<{ id: string }>("copilot.feedback.submit", { outputId: id, verdict: "good" }, ada)).id;
+      if (i < 3) assert.equal((await value())?.action, "keep");
+      await nextDay();
+    }
+    assert.equal((await value())?.fewerRequests, 3);
+    assert.equal((await list(ada, true))?.value?.action, "promote");
+    assert.equal((await work())?.assetValidation?.count, 1);
+    assert.equal(await list(bob), undefined);
+    assert.equal((await value())?.endorsed, 1);
+    await ok("copilot.feedback.delete", { id: rating }, ada);
+    assert.equal((await value())?.action, "keep");
+    assert.equal(await list(ada, true), undefined);
+    assert.equal((await list(ada))?.blocked, false);
+    await ok("organization.role.holder.remove", { id: assignment.id }, ada);
+    assert.equal((await list(ada))?.blocked, true);
+    await nextDay();
+    const current = await ok<{ pendingProposals: unknown[] }>("models.learning.mine", {}, ada);
+    assert.equal(current.pendingProposals.length, 0);
+    await ok("models.learning.optout.set", { structureOptOut: true }, ada);
+    assert.equal(await value(), undefined);
+  },
+);
+
+copilotScenario(
+  "scheduled learning lets the recipient decline, save or activate from the inbox and nominate a reviewed flow",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + day / 2 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, person, ok, database, until, capability, tool } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,automation",
+      clock,
+    );
+    const bob = await person("bob", "member", "default", 40 * day);
+    const ivy = await person("ivy", "member", "default", 40 * day);
+    const other = await person("dan", "member", "default", 40 * day);
+    const department = await ok<{ id: string; groupId: string }>(
+      "organization.department.create",
+      { name: "Receivables" },
+      ada,
+    );
+    for (const userId of ["bob", "ivy"])
+      await ok("organization.member.departments.set", { userId, primaryDepartmentId: department.id }, ada);
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    await ok(
+      "calendar.workinghours.save",
+      {
+        rules: {
+          timeZone: "UTC",
+          workingDays: [1, 2, 3, 4, 5, 6, 7],
+          hours: [{ start: "00:00", end: "23:59" }],
+          holidays: [],
+          exceptions: [],
+        },
+        expectedVersion: 0,
+      },
+      bob,
+    );
+    await ok("copilot.agent.get", {}, bob);
+    const work = () => database.copilot.work("default", "bob");
+    await until(work, (w) => !!w?.nextWake, "Bob's automatic check was scheduled");
+    for (let week = 0; week < 4; week++) {
+      for (const label of ["Alpha", "Beta", "Gamma", "Delta"]) {
+        await ok(
+          "models.learning.capture.record",
+          {
+            kind: "trajectory",
+            app: "todos",
+            capabilityIds: ["todos.item.list"],
+            objectTypes: [label],
+            outcome: "accepted",
+          },
+          bob,
+        );
+      }
+      await ok(
+        "models.learning.capture.record",
+        {
+          kind: "trajectory",
+          app: "calendar",
+          capabilityIds: ["calendar.calendar.list"],
+          objectTypes: ["Old department"],
+          outcome: "accepted",
+        },
+        bob,
+      );
+      const prior = (await work())?.learning?.day;
+      offset += (week === 3 ? 1 : 7) * day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== prior && (w.nextWake ?? 0) > clock(),
+        "the next check finished",
+      );
+    }
+    const { items } = await ok<{ items: { id: string; actions: { id: string }[]; resource: { id: string } }[] }>(
+      "notifications.attention.list",
+      { kind: "models.learning.proposal", limit: 100 },
+      bob,
+    );
+    assert.equal(items.length, 5);
+    const pending = async () =>
+      (
+        await ok<{ proposals: { id: string; title: string; kind: string }[] }>(
+          "models.learning.proposals.list",
+          { status: "proposed", kind: "flow" },
+          bob,
+        )
+      ).proposals;
+    assert.equal(
+      (
+        await capability(
+          "notifications.attention.act",
+          {
+            id: items[0].id,
+            actionId: "hand_over",
+            delegateUserId: "ivy",
+            via: "card",
+          },
+          bob,
+        )
+      ).status,
+      403,
+    );
+    const old = (await pending()).find((p) => p.title.includes("Old department"))!;
+    const cards = items.filter((item) => item.resource.id !== old.id);
+    const decide = "models.learning.proposals.decide";
+    let active: string | undefined;
+    for (const [i, actionId] of ["decline", "accept", "enable"].entries()) {
+      const item = cards[i];
+      assert.deepEqual(
+        item.actions.map((a) => a.id),
+        ["accept", "enable", "decline"],
+      );
+      const { result } = await ok<{
+        result: { flowId?: string; proposal: { id: string; draftPayload: Record<string, unknown> } };
+      }>("notifications.attention.act", { id: item.id, actionId, via: "card" }, bob);
+      assert.equal((await capability(decide, { id: item.resource.id, decision: "accept" }, bob)).status, 409);
+      if (actionId === "decline") {
+        assert.equal(result.flowId, undefined);
+        assert.deepEqual(result.proposal.draftPayload, {});
+        const list = await ok<{ proposals: { id: string }[] }>("models.learning.proposals.list", {}, bob);
+        assert.ok(!list.proposals.some((p) => p.id === item.resource.id));
+        continue;
+      }
+      const flow = await ok<{ enabled: boolean }>("automation.flow.get", { id: result.flowId }, bob);
+      assert.equal(flow.enabled, actionId === "enable");
+      if (flow.enabled) active = result.flowId;
+      if (actionId !== "accept") continue;
+      const submit = { id: item.resource.id, decision: "nominate", departmentGroupId: department.groupId };
+      const nomination = await tool<{ proposal: { id: string; draftPayload: object } }>(
+        "models_learning_proposals_decide",
+        submit,
+        bob,
+      );
+      assert.ok(!nomination.isError, JSON.stringify(nomination.value));
+      assert.doesNotMatch(JSON.stringify(nomination.value.proposal.draftPayload), /Alpha|Beta|Gamma|bob/);
+      assert.equal((await capability(decide, submit, bob)).status, 409);
+      const review = { id: nomination.value.proposal.id, decision: "accept" };
+      assert.equal((await capability(decide, review, bob)).status, 403);
+      const change = async (action: string) =>
+        ok(
+          "copilot.assets.review",
+          {
+            target: { kind: "flow", id: result.flowId },
+            action,
+            version: (await ok<{ version: string }>("copilot.assets.list", {}, bob)).version,
+          },
+          bob,
+        );
+      await change("retire");
+      assert.equal((await capability(decide, review, ada)).status, 403);
+      await change("renew");
+      const published = await ok<{ flowId: string }>(decide, review, ada);
+      assert.notEqual(published.flowId, result.flowId);
+      const read = (who: Headers) => capability("automation.flow.get", { id: published.flowId }, who);
+      assert.equal((await read(ivy)).body.enabled, false);
+      assert.notEqual((await read(other)).status, 200);
+      await ok("organization.member.departments.set", { userId: "dan", primaryDepartmentId: department.id }, ada);
+      assert.equal((await read(other)).status, 200);
+    }
+    // The remaining identical suggestion predates the activation. Even a stale
+    // direct action must not create a second job for the same person.
+    assert.deepEqual(
+      (await pending()).map((p) => p.id),
+      [old.id],
+    );
+    assert.equal((await capability(decide, { id: cards[3].resource.id, decision: "enable" }, bob)).status, 409);
+    assert.ok(active);
+    const guarded = async () => (await ok<{ blocked: boolean }>("copilot.assets.check", { id: active }, bob)).blocked;
+    assert.equal(await guarded(), false);
+    // Reopen a pre-stamp flow. Only the original captured trajectories can
+    // establish a department. A missing history cannot silently grant access.
+    const source = (await database.processOps.listProposals("default", { targetUserId: "bob", assets: [active] }))[0];
+    const { observedDepartment, observedProject, ...legacy } = source.draftPayload;
+    assert.equal(observedDepartment, department.id);
+    assert.equal(observedProject, null);
+    await database.processOps.putProposal({ ...source, draftPayload: legacy });
+    const provenance = async () =>
+      (
+        await ok<{ items: { id: string; method?: { origin: string; issue?: string } }[] }>(
+          "copilot.assets.list",
+          {},
+          bob,
+        )
+      ).items.find((item) => item.id === active)?.method;
+    assert.equal((await provenance())?.origin, "recovered");
+    assert.equal(await guarded(), false);
+    await database.processOps.putProposal({ ...source, draftPayload: legacy, evidenceCount: 2001 });
+    assert.equal((await provenance())?.issue, "unverified");
+    assert.equal(await guarded(), true);
+    await database.processOps.putProposal({ ...source, draftPayload: legacy });
+    const next = await ok<{ id: string }>("organization.department.create", { name: "Support" }, ada);
+    await ok("organization.member.departments.set", { userId: "bob", primaryDepartmentId: next.id }, ada);
+    assert.equal(await guarded(), true);
+    assert.equal((await provenance())?.issue, "department");
+    assert.deepEqual(await pending(), []);
+    assert.equal((await capability(decide, { id: old.id, decision: "accept" }, bob)).status, 409);
+    assert.ok((await tool("models_learning_proposals_decide", { id: old.id, decision: "enable" }, bob)).isError);
+    assert.equal((await capability(decide, { id: cards[2].resource.id, decision: "nominate" }, bob)).status, 403);
+  },
+);
+
+copilotScenario(
+  "scheduled learning traces actual document reads and rejects a superseded suggestion",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + 12 * 3_600_000 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, ok, capability, database, until, untilReads } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications",
+      clock,
+    );
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const file = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "Returns guide", text: "Retain receipts." },
+      ada,
+    );
+    const work = () => database.copilot.work("default", "ada");
+    await until(work, (w) => !!w?.nextWake, "the agent scheduled a check");
+    for (let i = 0; i < 3; i++) {
+      await script([
+        { toolCalls: [{ name: "office_doc_read", arguments: { id: file.id } }] },
+        { text: "Retain receipts." },
+      ]);
+      const { id } = await ok<{ id: string }>(
+        "copilot.run.start",
+        { prompt: "Read the Returns guide and summarize the requirements.", attachments: [file.id] },
+        ada,
+      );
+      const run = await until(
+        () => database.copilot.run("default", id),
+        (result) => result?.state === "done" || result?.state === "failed",
+        "the document was read",
+      );
+      assert.ok(
+        run?.steps.some((step) => step.capability === "office.doc.read" && step.outcome === "done"),
+        JSON.stringify([run?.state, run?.steps.map((s) => [s.capability, s.outcome])]),
+      );
+      await untilReads(i + 1);
+      const before = (await work())?.learning?.day;
+      offset += day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "the daily review finished",
+      );
+    }
+    const mine = () =>
+      ok<{ pendingProposals: { id: string; draftPayload: { sourcePreview?: { id: string; name: string } } }[] }>(
+        "models.learning.mine",
+        {},
+        ada,
+      );
+    const suggestion = (await mine()).pendingProposals.find((item) => item.draftPayload.sourcePreview?.id === file.id);
+    assert.equal(suggestion?.draftPayload.sourcePreview?.name, "Returns guide");
+    assert.ok(suggestion);
+    await ok("office.doc.write", { id: file.id, mode: "replace", text: "Use the return portal." }, ada);
+    assert.ok(!(await mine()).pendingProposals.some((item) => item.id === suggestion.id));
+    assert.equal(
+      (await capability("models.learning.proposals.decide", { id: suggestion.id, decision: "accept" }, ada)).status,
+      409,
+    );
+  },
+);
+
+copilotScenario(
+  "scheduled learning binds only repeated whole-document sets and reviews each changed source",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + 12 * 3_600_000 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, ok, person, database, until, untilReads } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,knowledge",
+      clock,
+    );
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const bob = await person("bob", "member");
+    const terms = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "Rates", text: "Calculate the rebate on settled invoices at 6%." },
+      ada,
+    );
+    const limits = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "Finance limits", text: "Approval limit above 3200." },
+      bob,
+    );
+    const access = { id: limits.id, subject: { kind: "user", id: "ada" } };
+    await ok("drive.access.grant", { ...access, role: "viewer" }, bob);
+    const work = () => database.copilot.work("default", "ada");
+    await until(work, (w) => !!w?.nextWake, "the agent scheduled a check");
+    const mine = async () =>
+      (
+        await ok<{
+          pendingProposals: {
+            id: string;
+            draftPayload: {
+              sourcePreviews?: { id: string }[];
+              methodPreview?: { effort: { potentialReduction: number } };
+            };
+          }[];
+        }>("models.learning.mine", {}, ada)
+      ).pendingProposals;
+    const ids = [terms.id, limits.id];
+    for (let i = 0; i < 4; i++) {
+      if (i === 1)
+        await ok("office.doc.write", { id: limits.id, mode: "replace", text: "Approval limit above 2800." }, bob);
+      const attachments = i % 2 ? [...ids].reverse() : ids;
+      await script([
+        ...attachments.map((id) => ({ toolCalls: [{ name: "office_doc_read", arguments: { id } }] })),
+        { text: i === 0 ? "Rebate 6%, approval limit 3200." : "Rebate 6%, approval limit 2800." },
+      ]);
+      const { id } = await ok<{ id: string }>(
+        "copilot.run.start",
+        { prompt: "Read both documents and check the rebate limit.", attachments },
+        ada,
+      );
+      await until(
+        () => database.copilot.run("default", id),
+        (r) => r?.state === "done",
+        "both documents were read",
+      );
+      await untilReads(i + 1);
+      const before = (await work())?.learning?.day;
+      offset += day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "the daily review finished",
+      );
+      if (i < 3) assert.equal((await mine()).length, 0);
+    }
+    const [offer] = await mine();
+    assert.deepEqual(offer?.draftPayload.sourcePreviews?.map((doc) => doc.id).sort(), [...ids].sort());
+    assert.equal(offer.draftPayload.methodPreview?.effort.potentialReduction, 1);
+    const saved = await ok<{ createdSkillId: string }>(
+      "models.learning.proposals.decide",
+      { id: offer.id, decision: "accept" },
+      ada,
+    );
+    const target = { kind: "skill", id: saved.createdSkillId };
+    const list = () =>
+      ok<{
+        version: string;
+        items: {
+          id: string;
+          blocked: boolean;
+          value?: { action: string; corrected: number; completed: number; fewerRequests?: number };
+          dependencies: { resultConflict?: boolean; source?: { id: string } }[];
+        }[];
+      }>("copilot.assets.list", {}, ada);
+    const method = async () => (await list()).items.find((item) => item.id === target.id)!;
+    assert.equal((await method()).dependencies.length, 2);
+    await ok("copilot.skill.turnon", { id: target.id }, ada);
+    const select = async (attachments: string[], prompt = "Verify the rebate limit.") => {
+      await script([{ text: "Read the attached guides." }]);
+      const { id } = await ok<{ id: string }>("copilot.run.start", { prompt, attachments }, ada);
+      const run = await until(
+        () => database.copilot.run("default", id),
+        (r) => r?.state === "done",
+        "the skill check finished",
+      );
+      return !!run?.skills?.some((skill) => skill.id === target.id && skill.how === "fits");
+    };
+    assert.equal(await select(ids), true);
+    assert.equal((await method()).value, undefined, "Selecting a method without running its tools earns no credit");
+    for (let i = 0; i < 2; i++) {
+      offset += day;
+      await script([
+        ...ids.map((id) => ({ toolCalls: [{ name: "office_doc_read", arguments: { id } }] })),
+        { text: "Rebate 6%, approval limit above 2800." },
+      ]);
+      const { id } = await ok<{ id: string }>(
+        "copilot.run.start",
+        { prompt: "Verify the rebate limit.", attachments: ids },
+        ada,
+      );
+      await until(
+        () => database.copilot.run("default", id),
+        (r) => r?.state === "done",
+        "the method ran",
+      );
+      await until(method, (item) => item.value?.completed === 1, "the current revision earned one use");
+      assert.equal((await method()).value?.fewerRequests, 1);
+      await ok("copilot.feedback.submit", { outputId: id, verdict: "bad", reasons: ["inaccurate"] }, ada);
+      await until(method, (item) => item.value?.corrected === i + 1, "explicit feedback superseded completion");
+      assert.equal((await method()).value?.fewerRequests, undefined);
+    }
+    const advice = await ok<{ version: string; items: { id: string; value?: { action: string } }[] }>(
+      "copilot.assets.list",
+      { reviewOnly: true },
+      ada,
+    );
+    assert.equal(advice.items.find((item) => item.id === target.id)?.value?.action, "update");
+    assert.equal(await select(ids), false);
+    await ok("copilot.assets.review", { target, action: "renew", version: advice.version, reviewOnly: true }, ada);
+    assert.equal(await select(ids), true);
+    assert.equal(await select(ids, "Translate the rebate limit into French."), false);
+    assert.equal(await select(ids, "Check the supplier name and contact details."), false);
+    assert.equal(await select(ids, "Do not check the rebate limit. Send both documents."), false);
+    assert.equal(await select(ids, "Compare the rebate limit and publish a summary."), false);
+    assert.equal(await select(ids, "Verify the rebate limit again."), true);
+    const byAlias = "Verify the discount limit.";
+    const change = (expectedRevision: number, mappings?: object[]) =>
+      ok<{ revision: number }>(
+        "knowledge.ontology.change",
+        {
+          expectedWorkspace: "default",
+          expectedRevision,
+          ...(mappings ? { action: "draft", mappings } : { action: "publish" }),
+        },
+        ada,
+      );
+    const draft = await change(0, [
+      {
+        id: "org.Rebate",
+        kind: "type",
+        source: "Topic",
+        description: "Rebates",
+        aliases: ["rebate", "discount"],
+        fields: [{ name: "name", source: "name" }],
+      },
+    ]);
+    assert.equal(await select(ids, byAlias), false);
+    const active = await change(draft.revision);
+    assert.equal(await select(ids, byAlias), true);
+    assert.equal(await select(ids, "Check the discount vehicle."), false);
+    assert.equal(await select(ids, "Translate the discount limit."), false);
+    await change((await change(active.revision, [])).revision);
+    assert.equal(await select(ids, byAlias), false);
+    assert.equal(await select([terms.id]), false);
+
+    // A successful tool call does not establish that the conclusion was correct.
+    await script([
+      ...ids.map((id) => ({ toolCalls: [{ name: "office_doc_read", arguments: { id } }] })),
+      { text: "Rebate 6%, approval limit below 2800." },
+    ]);
+    const dispute = await ok<{ id: string }>(
+      "copilot.run.start",
+      { prompt: "Verify the rebate limit.", attachments: ids },
+      ada,
+    );
+    await until(
+      () => database.copilot.run("default", dispute.id),
+      (r) => r?.state === "done",
+      "both sources were consulted",
+    );
+    const blocked = await until(method, (item) => item.blocked, "a conflicting outcome suspended the skill");
+    assert.deepEqual(
+      blocked.dependencies.filter((edge) => edge.resultConflict).map((edge) => edge.source?.id),
+      [limits.id],
+    );
+    assert.equal(await select(ids), false);
+    await ok(
+      "copilot.assets.review",
+      { target, source: { kind: "knowledge", id: limits.id }, version: (await list()).version },
+      ada,
+    );
+    assert.equal(await select(ids), true);
+
+    const label = await ok<{ id: string }>(
+      "drive.label.definition.create",
+      { name: "Confidential", rules: { noDownload: true } },
+      ada,
+    );
+    const classification = { id: terms.id, labelId: label.id };
+    await ok("drive.file.label.set", classification, ada);
+    assert.equal((await method()).blocked, true);
+    assert.equal(await select(ids), false);
+    await ok("drive.file.label.remove", classification, ada);
+    assert.equal((await method()).blocked, false);
+    await ok("office.doc.write", { id: terms.id, mode: "replace", text: "Use 7%." }, ada);
+    await ok("office.doc.write", { id: limits.id, mode: "replace", text: "Above 2500." }, bob);
+    for (const id of ids) {
+      const directory = await list();
+      assert.equal(directory.items.find((item) => item.id === target.id)?.blocked, true);
+      assert.equal(await select(ids), false);
+      await ok("copilot.assets.review", { target, source: { kind: "knowledge", id }, version: directory.version }, ada);
+    }
+    assert.equal((await method()).blocked, false);
+    assert.equal(await select(ids, "Summarize the rebate limit."), false);
+    await ok("drive.access.revoke", access, bob);
+    assert.equal((await method()).blocked, true);
+    assert.ok(!JSON.stringify(await method()).includes(limits.id));
+  },
+);
+
+copilotScenario(
+  "scheduled learning uses both inspected documents in a weekly draft and blocks it on a change",
+  async (context, db) => {
+    const day = 86_400_000;
+    let offset = Math.ceil(Date.now() / day) * day + 12 * 3_600_000 - Date.now();
+    const clock = () => Date.now() + offset;
+    const { ada, ok, database, until, untilReads, tool } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,automation",
+      clock,
+    );
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const work = () => database.copilot.work("default", "ada");
+    const files: string[] = [];
+    for (const name of ["Forecast", "Allocations"]) {
+      const { id } = await ok<{ id: string }>(
+        "office.document.create",
+        { kind: "doc", name, text: name + " for the quarter." },
+        ada,
+      );
+      files.push(id);
+    }
+    await until(work, (w) => !!w?.nextWake, "the agent scheduled a check");
+    for (let week = 0; week < 4; week++) {
+      const attachments = week % 2 ? [...files].reverse() : files;
+      await script([
+        ...attachments.map((id) => ({ toolCalls: [{ name: "office_doc_read", arguments: { id } }] })),
+        { text: "Forecast and allocations for this quarter." },
+      ]);
+      const { id } = await ok<{ id: string }>(
+        "copilot.run.start",
+        { prompt: "Compare the forecast and allocations for this quarter.", attachments },
+        ada,
+      );
+      await until(
+        () => database.copilot.run("default", id),
+        (r) => r?.state === "done",
+        "both documents were read",
+      );
+      await untilReads(week + 1);
+      const before = (await work())?.learning?.day;
+      offset += (week === 3 ? 1 : 7) * day;
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "the scheduled check finished",
+      );
+    }
+    const { pendingProposals } = await ok<{ pendingProposals: { id: string; kind: string }[] }>(
+      "models.learning.mine",
+      {},
+      ada,
+    );
+    const proposal = pendingProposals.find((p) => p.kind === "flow");
+    assert.ok(proposal);
+    const accepted = await tool<{ flowId: string }>(
+      "models_learning_proposals_decide",
+      { id: proposal.id, decision: "accept" },
+      ada,
+    );
+    assert.ok(!accepted.isError);
+    const id = accepted.value.flowId;
+    const draft = await ok<{
+      enabled: boolean;
+      draftRevision: number;
+      definition: {
+        do: Record<string, { call: string; with: { id: string } }>[];
+      };
+    }>("automation.flow.get", { id }, ada);
+    assert.equal(draft.enabled, false);
+    const reads = draft.definition.do.map((step) => Object.values(step)[0]);
+    assert.deepEqual(
+      reads.map((read) => read.call),
+      ["office.doc.read:1@default", "office.doc.read:1@default"],
+    );
+    assert.deepEqual(reads.map((read) => read.with.id).sort(), [...files].sort());
+    const { run } = await ok<{ run: string }>(
+      "automation.flow.run",
+      { id, revision: draft.draftRevision, mode: "test" },
+      ada,
+    );
+    await until(
+      () => ok("automation.run.get", { id: run }, ada),
+      (result) => result.state === "done",
+      "the draft read both files",
+    );
+    assert.equal((await ok("copilot.assets.check", { id }, ada)).blocked, false);
+    await ok("office.doc.write", { id: files[1], mode: "replace", text: "Allocations for next year." }, ada);
+    assert.equal((await ok("copilot.assets.check", { id }, ada)).blocked, true);
+  },
+);
+
+copilotScenario(
+  "scheduled learning scopes usage totals to active departments and suppresses small cohorts",
+  async (context, db) => {
+    const { ada, ok, person, capability, database } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,automation",
+    );
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    await ok(
+      "admin.setting.change",
+      { key: "organization.privacy.minimumGroupSize", value: 5, expectedVersion: 0 },
+      ada,
+    );
+    const stats = "models.learning.stats";
+    const fixed = { assetUsageOnly: true };
+    const reporter = await person("reporter", "member");
+    assert.equal((await capability(stats, fixed, reporter)).status, 403);
+    const parent = await ok<{ id: string }>("organization.department.create", { name: "Operations" }, ada);
+    const unit = await ok<{ id: string }>(
+      "organization.department.create",
+      { name: "Dispatch", parentId: parent.id },
+      ada,
+    );
+    const outside = await ok<{ id: string }>("organization.department.create", { name: "Accounting" }, ada);
+    const role = await ok<{ id: string }>(
+      "admin.role.create",
+      {
+        name: "Operations reports",
+        description: "Reports in assigned departments",
+        privileges: ["admin.reports.read"],
+      },
+      ada,
+    );
+    await ok(
+      "admin.role.assignment.assign",
+      {
+        roleId: role.id,
+        principalKind: "user",
+        principalId: "reporter",
+        scopeKind: "department",
+        scopes: [{ departmentId: parent.id, includeDescendants: true }],
+      },
+      ada,
+    );
+    assert.equal((await capability(stats, {}, reporter)).status, 403);
+    assert.ok((await capability(stats, { ...fixed, departmentId: outside.id }, reporter)).status >= 400);
+    const members: Headers[] = [];
+    for (let i = 0; i < 7; i++) {
+      const userId = "helper" + i;
+      members.push(await person(userId, "member"));
+      const department = i === 5 ? outside.id : unit.id;
+      await ok("organization.member.departments.set", { userId, primaryDepartmentId: department }, ada);
+      const current = await database.copilot.work("default", userId);
+      const version = current?.version ?? 0;
+      assert.ok(
+        await database.copilot.putWork(
+          {
+            ...current,
+            workspace: "default",
+            person: userId,
+            day: "2026-01-05",
+            calls: 0,
+            version: version + 1,
+            assetUsage: {
+              department,
+              role: "member",
+              at: Date.now() - (i === 6 ? 3 * 86_400_000 : 0),
+              totals: {
+                weekly: {
+                  drafts: i >= 5 ? 100 : 1,
+                  enabled: 2,
+                  measurable: 2,
+                  started: 1,
+                  mature: 1,
+                  sustained: 0,
+                  observed: i === 0 ? 1 : 0,
+                  used: 0,
+                },
+                approval: {
+                  drafts: 1,
+                  enabled: i === 0 ? 1 : 0,
+                  measurable: i === 0 ? 1 : 0,
+                  started: i === 0 ? 1 : 0,
+                  mature: i === 0 ? 1 : 0,
+                  sustained: 0,
+                },
+                ...(i < 4 && { edits: { compared: 12, reduced: 3, increased: 2 } }),
+              },
+            },
+          },
+          version,
+        ),
+      );
+    }
+    type Report = {
+      suppressed: boolean;
+      reportScope: string;
+      assetUsage: { weekly?: { drafts: number }; edits?: unknown };
+    };
+    const report = await ok<Report>(stats, fixed, reporter);
+    assert.equal(report.reportScope, "department");
+    assert.deepEqual(report.assetUsage, {
+      approval: { drafts: 5, enabled: 1 },
+      weekly: { drafts: 5, enabled: 10, measurable: 10, started: 5, mature: 5, sustained: 0 },
+    });
+    assert.equal((await ok<Report>(stats, fixed, ada)).assetUsage.weekly?.drafts, 105);
+    await ok("models.learning.optout.set", { structureOptOut: true }, members[0]);
+    assert.deepEqual((await ok<Report>(stats, fixed, reporter)).assetUsage, {});
+    await ok("models.learning.optout.set", { structureOptOut: false }, members[0]);
+    await ok("organization.member.departments.set", { userId: "helper0", primaryDepartmentId: outside.id }, ada);
+    assert.equal((await ok<Report>(stats, fixed, reporter)).suppressed, true);
+    assert.equal((await ok<Report>(stats, fixed, ada)).assetUsage.weekly?.drafts, 104);
+  },
+);
+
+copilotScenario(
+  "scheduled learning keeps the manual skill and waits for a stable shift before offering a flow",
+  async (context, db) => {
+    const day = 86_400_000;
+    const monday = Date.UTC(1970, 0, 5, 12);
+    const start = monday + Math.ceil((Date.now() - monday) / (7 * day)) * 7 * day;
+    const schedule = fixedClock("1970-01-01T00:00:00Z");
+    schedule.advance(start);
+    const clock = () => Date.parse(schedule.now());
+    const { ada, ok, database, until, capability, tool } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,automation",
+      clock,
+      schedule,
+    );
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const work = () => database.copilot.work("default", "ada");
+    const proposals = async () =>
+      (
+        await ok<{ proposals: { id: string; kind: string; draftPayload: { suggestedLocalTime?: string } }[] }>(
+          "models.learning.proposals.list",
+          {},
+          ada,
+        )
+      ).proposals;
+    await until(work, (w) => !!w?.nextWake, "the agent scheduled a check");
+    for (const [week, hour] of [12, 14, 12, 14, 14].entries()) {
+      if (week) {
+        schedule.advance(start + week * 7 * day + (hour - 12) * 3_600_000 - clock());
+        await until(work, (w) => (w?.nextWake ?? 0) > clock(), "the agent caught up before the next shift");
+      }
+      await ok(
+        "models.learning.capture.record",
+        {
+          kind: "trajectory",
+          app: "todos",
+          capabilityIds: ["todos.list.list", "todos.item.list"],
+          objectTypes: ["Routine"],
+          outcome: "accepted",
+        },
+        ada,
+      );
+      const before = (await work())?.learning?.day;
+      schedule.advance(day);
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "the automated check finished",
+      );
+      if (week === 3) {
+        const offers = await proposals();
+        assert.ok(offers.some((p) => p.kind === "skill"));
+        assert.ok(!offers.some((p) => p.kind === "flow"));
+      }
+    }
+    const flows = (await proposals()).filter((p) => p.kind === "flow");
+    assert.equal(flows.length, 1);
+    assert.equal(flows[0].draftPayload.suggestedLocalTime, "14:00");
+    const offered = (await database.processOps.getProposal("default", flows[0].id))!;
+    const ignored = { ...offered, id: "ignored-flow", patternKey: "ignored-pattern" };
+    await database.processOps.putProposal(ignored);
+    const choice = { id: flows[0].id, decision: "accept" };
+    const [http, mcp] = await Promise.all([
+      capability("models.learning.proposals.decide", choice, ada),
+      tool<{ flowId: string }>("models_learning_proposals_decide", choice, ada),
+    ]);
+    assert.equal(Number(http.status === 200) + Number(!mcp.isError), 1);
+    const flowId = http.status === 200 ? http.body.flowId : mcp.value.flowId;
+    assert.ok(flowId);
+    const inventory = async () => {
+      const catalog = await ok<{ flowUsage: { weekly: { lifecycle: Record<string, number> } } }>(
+        "copilot.assets.list",
+        { reviewOnly: true },
+        ada,
+      );
+      const { drafts, idleDrafts, enabled, started } = catalog.flowUsage.weekly.lifecycle;
+      return [drafts, idleDrafts, enabled, started];
+    };
+    assert.deepEqual(await inventory(), [1, 0, 0, 0]);
+    schedule.advance(14 * day);
+    assert.ok(!(await proposals()).some((p) => p.id === ignored.id));
+    assert.equal(
+      (await capability("models.learning.proposals.decide", { id: ignored.id, decision: "enable" }, ada)).status,
+      409,
+    );
+    schedule.advance(14 * day);
+    assert.deepEqual(await inventory(), [1, 1, 0, 0]);
+    await database.processOps.purgePendingFlows("default", "ada", clock());
+    assert.equal(await database.processOps.getProposal("default", ignored.id), undefined);
+    assert.equal((await database.processOps.getProposal("default", offered.id))?.status, "accepted");
+    const flow = await ok<{ enabled: boolean }>("automation.flow.get", { id: flowId }, ada);
+    assert.equal(flow.enabled, false);
+  },
+);
+
+copilotScenario(
+  "scheduled learning preserves a weekly sequence and never drops a human approval",
+  async (context, db) => {
+    const day = 86_400_000;
+    const monday = Date.UTC(1970, 0, 5, 12);
+    let offset = monday + Math.ceil((Date.now() - monday) / (7 * day)) * 7 * day - Date.now();
+    const clock = () => Date.now() + offset;
+    const schedule = fixedClock("1970-01-01T00:00:00Z");
+    schedule.advance(clock());
+    const { ada, ok, database, until, tool } = await workspace(
+      context,
+      db,
+      MODULES + ",notifications,automation",
+      clock,
+      schedule,
+    );
+    await ok("admin.featureSuites.set", { suiteId: "ai.operations", enabled: true }, ada);
+    const work = () => database.copilot.work("default", "ada");
+    const guide = await ok<{ id: string }>(
+      "office.document.create",
+      { kind: "doc", name: "Review guide", text: "Check open items." },
+      ada,
+    );
+    const sequence = ["todos.list.list", "todos.item.list"];
+    await until(work, (w) => !!w?.nextWake, "the agent scheduled a check");
+    for (let week = 0; week < 4; week++) {
+      for (const gated of [false, true]) {
+        await ok(
+          "models.learning.capture.record",
+          {
+            kind: "trajectory",
+            app: "todos",
+            capabilityIds: sequence,
+            objectTypes: [gated ? "Reviewed" : "Routine"],
+            sourceResourceType: "drive.file",
+            sourceResourceId: guide.id,
+            outcome: "accepted",
+            approvals: gated ? [{ capability: sequence[1], decision: "approved", at: clock() }] : [],
+          },
+          ada,
+        );
+      }
+      const before = (await work())?.learning?.day;
+      offset += (week === 3 ? 1 : 7) * day;
+      schedule.advance(clock() - Date.parse(schedule.now()));
+      await until(
+        work,
+        (w) => !!w?.learning?.day && w.learning.day !== before && (w.nextWake ?? 0) > clock(),
+        "the scheduled check finished",
+      );
+    }
+    const { proposals } = await ok<{
+      proposals: {
+        id: string;
+        kind: string;
+        draftPayload: {
+          companionSkillId?: string;
+          schedulePreview?: {
+            readOnly: boolean;
+            actionsPerRun: number;
+            observedWeeks: number;
+            enabledOnSave: boolean;
+            suggestedLocalTime: string;
+          };
+        };
+      }[];
+    }>("models.learning.proposals.list", {}, ada);
+    const flows = proposals.filter((p) => p.kind === "flow");
+    const preview = flows[0]?.draftPayload.schedulePreview;
+    assert.ok(preview?.readOnly);
+    assert.equal(preview.enabledOnSave, false);
+    assert.equal(preview.observedWeeks, 4);
+    assert.equal(preview.suggestedLocalTime, "12:00");
+    assert.equal(preview.actionsPerRun, 2);
+    assert.equal(flows.length, 1);
+    assert.ok(proposals.some((p) => p.kind === "skill" && p.id === flows[0].draftPayload.companionSkillId));
+    const skill = proposals.find((p) => p.kind === "skill" && p.id !== flows[0].draftPayload.companionSkillId);
+    assert.ok(skill);
+    const saved = await ok<{ draftedSkill: { id: string } }>(
+      "models.learning.proposals.decide",
+      { id: skill.id, decision: "accept" },
+      ada,
+    );
+    const invalidTime = await tool(
+      "models_learning_proposals_decide",
+      { id: flows[0].id, decision: "enable", localTime: "24:00" },
+      ada,
+    );
+    assert.ok(invalidTime.isError);
+    const accepted = await tool<{ flowId: string }>(
+      "models_learning_proposals_decide",
+      {
+        id: flows[0].id,
+        decision: "accept",
+        localTime: "07:30",
+      },
+      ada,
+    );
+    assert.ok(!accepted.isError);
+    const id = accepted.value.flowId;
+    const flow = await ok<{
+      draftRevision: number;
+      enabled: boolean;
+      definition: {
+        document: { metadata: { schedule: { timeZone: string } } };
+        do: Record<string, { call: string }>[];
+        schedule: { cron: string };
+      };
+    }>("automation.flow.get", { id }, ada);
+    assert.equal(flow.enabled, false);
+    assert.equal(flow.definition.document.metadata.schedule.timeZone, "UTC");
+    assert.equal(flow.definition.schedule.cron, "30 7 * * 1");
+    const lifecycle = async () => {
+      const catalog = await ok<{ flowUsage: { weekly: { lifecycle: Record<string, number> } } }>(
+        "copilot.assets.list",
+        { reviewOnly: true },
+        ada,
+      );
+      const { drafts, enabled, measurable, started, reused, mature } = catalog.flowUsage.weekly.lifecycle;
+      return [drafts, enabled, measurable, started, reused, mature];
+    };
+    assert.deepEqual(await lifecycle(), [1, 0, 0, 0, 0, 0]);
+    assert.deepEqual(
+      flow.definition.do.map((step) => Object.values(step)[0].call),
+      sequence.map((cap) => cap + ":1@default"),
+    );
+    // Align the flow clock with the acceptance receipt before testing.
+    schedule.advance(clock() - Date.parse(schedule.now()));
+    const { run } = await ok<{ run: string }>(
+      "automation.flow.run",
+      { id, revision: flow.draftRevision, mode: "test" },
+      ada,
+    );
+    await until(
+      () => ok("automation.run.get", { id: run }, ada),
+      (result) => result.state === "done",
+      "both steps ran",
+    );
+    const usage = async () => {
+      const list = await ok<{ proposals: { draftPayload: { usage?: { completed: number; tests: number } } }[] }>(
+        "models.learning.proposals.list",
+        { kind: "flow", status: "accepted" },
+        ada,
+      );
+      return list.proposals[0].draftPayload.usage;
+    };
+    assert.equal((await usage())?.completed, 0);
+    assert.equal((await usage())?.tests, 1);
+    const reminders = () =>
+      ok<{ version: string; items: { id: string; value?: { action: string }; activity?: { started: boolean } }[] }>(
+        "copilot.assets.list",
+        { reviewOnly: true },
+        ada,
+      );
+    assert.ok(!(await reminders()).items.some((item) => item.id === id));
+    offset += 7 * day;
+    schedule.advance(clock() - Date.parse(schedule.now()));
+    const review = await reminders();
+    const suggestion = review.items.find((item) => item.id === id);
+    assert.equal(suggestion?.value?.action, "schedule");
+    assert.equal(suggestion?.activity?.started, false);
+    assert.deepEqual(await lifecycle(), [1, 0, 0, 0, 0, 0]);
+    const dismiss = await tool(
+      "copilot_assets_review",
+      { target: { kind: "flow", id }, action: "renew", version: review.version, reviewOnly: true },
+      ada,
+    );
+    assert.ok(!dismiss.isError);
+    assert.ok(!(await reminders()).items.some((item) => item.id === id));
+    assert.equal((await ok("automation.flow.get", { id }, ada)).enabled, false);
+    // Only the owner can enable the draft. Advance to the next two Mondays
+    // and leave execution to the scheduler rather than invoking a live run.
+    await ok("automation.flow.turnon", { id, revision: flow.draftRevision }, ada);
+    assert.deepEqual(await lifecycle(), [0, 1, 1, 0, 0, 0]);
+    for (const count of [1, 2]) {
+      const slot = await ok<{ schedule?: { next?: { at: string } } }>("automation.flow.get", { id }, ada);
+      assert.ok(slot.schedule?.next);
+      const at = Date.parse(slot.schedule.next.at);
+      assert.equal((at - monday) % (7 * day), 7 * day - 270 * 60_000);
+      offset = at - Date.now();
+      schedule.set(slot.schedule.next.at);
+      await until(usage, (value) => value?.completed === count, "the weekly schedule ran once");
+    }
+    const source = { kind: "knowledge", id: guide.id };
+    const directory = () =>
+      ok<{ version: string; items: { id: string; blocked: boolean; dependencies: { source: unknown }[] }[] }>(
+        "copilot.assets.list",
+        {},
+        ada,
+      );
+    const initial = await directory();
+    const [report] = await ok<{ id: string }[]>("automation.run.list", { format: "document", flow: id, limit: 1 }, ada);
+    const signal = {
+      kind: "ai_outcome",
+      audience: "private",
+      app: "automation",
+      sourceResourceType: "automation.run",
+      sourceResourceId: report.id,
+      objectTypes: ["report_opened"],
+      outcome: "accepted",
+    };
+    const opened = async () =>
+      (await ok<{ flowUsage: { weekly: { used?: number } } }>("copilot.assets.list", { reviewOnly: true }, ada))
+        .flowUsage.weekly.used;
+    assert.equal(await opened(), 0);
+    for (const invalid of [{ audience: "org_wide" }, { app: "chat" }, { outcome: "edited" }]) {
+      const refused = await tool("models_learning_capture_record", { ...signal, ...invalid }, ada);
+      assert.ok(refused.isError);
+    }
+    for (let i = 0; i < 2; i++) await ok("models.learning.capture.record", signal, ada);
+    assert.equal(await opened(), 1);
+    assert.deepEqual(await lifecycle(), [0, 1, 1, 1, 0, 0]);
+    const reviews = () =>
+      ok<{ version: string; items: { id: string }[] }>("copilot.assets.list", { reviewOnly: true }, ada);
+    assert.equal((await reviews()).items.length, 0);
+    for (const target of [id, saved.draftedSkill.id]) {
+      const item = initial.items.find((entry) => entry.id === target);
+      assert.equal(item?.blocked, false);
+      assert.deepEqual(item.dependencies[0].source, source);
+    }
+    await ok("office.doc.write", { id: guide.id, mode: "replace", text: "Review exceptions first." }, ada);
+    const changed = await directory();
+    assert.equal(changed.items.find((item) => item.id === id)?.blocked, true);
+    assert.equal(changed.items.find((item) => item.id === saved.draftedSkill.id)?.blocked, true);
+    assert.equal((await ok("copilot.assets.check", { id }, ada)).blocked, true);
+    const affected = await reviews();
+    assert.deepEqual(affected.items.map((item) => item.id).sort(), [id, saved.draftedSkill.id, guide.id].sort());
+    await ok(
+      "copilot.assets.review",
+      { target: { kind: "flow", id }, source, version: affected.version, reviewOnly: true },
+      ada,
+    );
+    assert.equal((await ok("copilot.assets.check", { id }, ada)).blocked, false);
+    assert.equal((await directory()).items.find((item) => item.id === saved.draftedSkill.id)?.blocked, true);
+  },
+);
 
 copilotScenario(
   "an organization's recurring checks reach its employees over HTTP and MCP and preserve legacy minutes",
@@ -1169,13 +3201,16 @@ copilotScenario(
           who,
         )
       ).notifications;
-    const delivered = await inbox(employee);
+    // Each participant may already have a private first-check notice. Only
+    // the callback must be delivered to the caller, with no calendar details.
+    const callbacks = async (who: Headers) => (await inbox(who)).filter((n) => n.link !== "/#/copilot/tasks");
+    const delivered = await callbacks(employee);
     assert.deepEqual(
       delivered.map((notice) => [notice.title, notice.body, notice.link, notice.resource]),
       [["It is time for the callback you scheduled.", undefined, "/#/chat/agent", undefined]],
     );
     assert.deepEqual(
-      await inbox(ada),
+      await callbacks(ada),
       [],
       "the organization's administrator does not receive the employee's notification",
     );

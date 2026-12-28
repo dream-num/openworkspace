@@ -579,6 +579,15 @@ impl Tour {
             ..Default::default()
         }));
     }
+    /// The same to the side.
+    pub fn scroll_across(&mut self, name: &str, right: f32) {
+        let position = self.wait(name).center();
+        self.send(PlatformInput::Scroll(ScrollEvent {
+            position,
+            delta: ScrollDelta::Pixels(point(px(-right), px(0.))),
+            ..Default::default()
+        }));
+    }
 
     /// Presses the mouse on something and moves it a little, as the beginning of a drag.
     pub fn take_up(&mut self, name: &str) {

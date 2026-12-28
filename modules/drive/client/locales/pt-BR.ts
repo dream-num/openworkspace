@@ -1,4 +1,7 @@
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "Os criadores de arquivos seguem as permissões do departamento. Permissões individuais continuam válidas.",
+  "drive.teamDrives.departmentTree": "{name} e subdepartamentos",
   "drive.uploadExpired": "O upload expirou ou foi cancelado. Envie o arquivo novamente.",
   "drive.uploadResponse": "O servidor do espaço de trabalho retornou {status}.",
   "drive.approvals.category": "Categoria de negócios",

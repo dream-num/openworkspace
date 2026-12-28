@@ -1311,10 +1311,10 @@ test("a month of personal project work follows changed priorities, habits, inter
     if (today <= 3) assert.deepEqual(routines, []);
     if (today === 8) assert.deepEqual(routines.sort(), ["Check equipment quantities", "Verify renewal terms"]);
     // Silent updates remain reachable from an existing bell row even after the project priority flips.
-    const reminders = w.told.map((entry) => entry.resource?.id);
+    const reminders = new Set(w.told.map((entry) => entry.resource?.id));
     for (const notice of notices)
       for (const project of notice.projects ?? []) {
-        assert.ok(reminders.includes(project.reminder ?? notice.id), "missing notification on day " + today);
+        assert.ok(reminders.has(project.reminder ?? notice.id), "missing notification on day " + today);
       }
     assert.equal(agenda.length, items.length, "day " + today);
     assert.ok(agenda.every((row) => row.block));
@@ -2027,6 +2027,22 @@ for (const [entry, start] of [
     });
     assert.equal(w.told.length, 1);
   });
+
+test("an event for a new employee fills a missing schedule once without shifting it on later events", async () => {
+  const w = await world();
+  const wake = () => w.work.wake({ person: "ada", reason: "event" }, wakeOf(ada));
+  assert.equal((await w.work.status(ada)).nextWake, undefined);
+  await wake();
+  const slot = (await w.work.status(ada)).nextWake;
+  assert.ok(slot && slot > w.now);
+  w.at(w.now + 1);
+  await wake();
+  assert.equal((await w.work.status(ada)).nextWake, slot);
+  assert.equal((await w.waiting()).filter((job) => job.kind === WAKE).length, 1);
+  w.at(slot);
+  await w.turn();
+  assert.ok(((await w.work.status(ada)).nextWake ?? 0) > slot);
+});
 
 test("the ten-minute default inherits saved minutes, replans live and leaves obsolete wakes idle", async () => {
   const w = await world();

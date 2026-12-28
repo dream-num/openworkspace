@@ -29,10 +29,13 @@ import type {
 } from "@open-workspace/mail-contracts";
 import type { SenderSignature } from "@open-workspace/mail-contracts/signature";
 import type { VacationReply, VacationUpdate } from "@open-workspace/mail-contracts/vacation";
+import english from "../messages.ts";
 import { writeMessage } from "../mime.ts";
 import { hashAppPassword } from "../repository.ts";
 import type { MailRepository } from "../repository.ts";
 import type { NativeMailConnection } from "../settings.ts";
+import { texts } from "../texts.ts";
+import type { Text } from "../texts.ts";
 import type {
   OwnMessage,
   SelfHostedAppPassword,
@@ -1440,16 +1443,12 @@ export function nativeClient(
 }
 
 export function nativeProvider(
-  connectionOf: (workspace: string) => Promise<NativeMailConnection | { reason: string } | undefined>,
+  connectionOf: (workspace: string, t?: Text) => Promise<NativeMailConnection | { reason: string } | undefined>,
   options: Omit<NativeClientOptions, "workspace"> = {},
 ): SelfHostedMailBackend & { readonly kind: "native" } {
   async function client(workspace: string) {
     const connection = await connectionOf(workspace);
-    if (!connection)
-      throw new WorkspaceError(
-        "not_configured",
-        "The organization has no mail server. An administrator sets one in Admin › Apps › Mail.",
-      );
+    if (!connection) throw new WorkspaceError("not_configured", english["mail.outbound.problem.noServer"]);
     if ("reason" in connection) throw new WorkspaceError("not_configured", connection.reason);
     return nativeClient(connection, { ...options, workspace });
   }
@@ -1458,13 +1457,14 @@ export function nativeProvider(
     abilities: nativeAbilities,
     regional: { sentDate: "offset", receivedDate: true, contentLanguage: true, storage: "organization" },
     client,
-    async state(workspace): Promise<MailProviderState> {
-      const connection = await connectionOf(workspace);
+    async state(workspace, translate): Promise<MailProviderState> {
+      const t = translate ?? (await texts({}));
+      const connection = await connectionOf(workspace, t);
       if (!connection)
         return {
           configured: false,
           ready: false,
-          reason: "The organization has no mail server. An administrator sets one in Admin › Apps › Mail.",
+          reason: t("mail.outbound.problem.noServer"),
         };
       if ("reason" in connection) return { configured: false, ready: false, reason: connection.reason };
       try {
@@ -1473,12 +1473,17 @@ export function nativeProvider(
           return {
             configured: true,
             ready: false,
-            reason: "The native mail server reported that it is not ready.",
+            reason: t("mail.outbound.problem.notReady"),
             server: "Open Workspace Mail",
           };
         return { configured: true, ready: true, server: "Open Workspace Mail" };
       } catch (error) {
-        return { configured: true, ready: false, reason: (error as Error).message, server: "Open Workspace Mail" };
+        return {
+          configured: true,
+          ready: false,
+          reason: t("mail.outbound.problem.noAnswer", { detail: (error as Error).message }),
+          server: "Open Workspace Mail",
+        };
       }
     },
     async list(workspace, mailbox, query) {

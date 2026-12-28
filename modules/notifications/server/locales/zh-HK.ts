@@ -6,6 +6,7 @@ export default {
   "notifications.notice.delivery.author": "發件人已無權發送公告。",
   "notifications.notice.delivery.cancelled": "公告發送已取消。",
   "notifications.notice.delivery.stopped": "已停止發送，請檢查權限並重新核對公告。",
+  "notifications.request.fileReview": "{who} 請你審批「{name}」（版本 {version}）",
   "notifications.request.review": "{who} 已提交「{name}」的變更申請",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "已轉交：{title}",

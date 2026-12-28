@@ -1,10 +1,12 @@
 import type { ExecutionContext } from "@open-workspace/core/context";
 import type {
+  AssetUseReceipt,
   LearningApprovalStep,
   LearningAudience,
   LearningCaptureContent,
   LearningCaptureMode,
   LearningOutcome,
+  OutputInteraction,
   LearningSensitivityTag,
   LearningTimings,
 } from "@open-workspace/core/learning";
@@ -57,8 +59,38 @@ export interface RecordCaptureResult {
   reason?: "disabled" | "opted_out" | "erased";
 }
 
+export interface MethodStatus {
+  /** Read-only personal sequence. Nomination still requires a fresh authorization check. */
+  promotionCandidate?: boolean;
+  /** Human revisions of the same task before its method was offered. */
+  priorEdits?: { tasks: number; edited: number };
+  approvalRoute?: boolean;
+  /** Original revision of a read-only weekly flow saved without activation. */
+  weeklyDraftRevision?: number;
+  observedAt: number;
+  acceptedAt?: number;
+  evidenceCount: number;
+  origin: "recorded" | "recovered" | "unknown";
+  issue?: "department" | "project" | "unverified" | "policy";
+}
+
 /** Provided by `modules/models` so other modules can push structure-only or opt-in learning signals. */
 export interface LearningCapturePort {
+  /** Current authority for the caller's own learned methods. No source records leave Models. */
+  methodRefs?(context: ExecutionContext): Promise<{ kind: "skill" | "flow"; id: string }[]>;
+  methodStatus?(
+    context: ExecutionContext,
+    assets: string[],
+    reviewRoutes?: boolean,
+  ): Promise<Map<string, MethodStatus>>;
+  /** Authoritative personal receipts still retained under the current capture policy. */
+  assetUses?(context: ExecutionContext, since: number): Promise<(AssetUseReceipt & { at: number })[] | undefined>;
+  /** Private interaction markers. The consumer still has to match a real execution. */
+  outputInteractions?(
+    context: ExecutionContext,
+    since: number,
+    app: "automation" | "chat",
+  ): Promise<Map<string, OutputInteraction> | undefined>;
   recordAiOutcome(context: ExecutionContext, input: RecordAiOutcomeInput): Promise<RecordCaptureResult>;
   recordTrajectory(context: ExecutionContext, input: RecordTrajectoryInput): Promise<RecordCaptureResult>;
   markSourceDeleted(workspace: string, resourceType: string, resourceId: string): Promise<number>;

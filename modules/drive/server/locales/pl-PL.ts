@@ -12,5 +12,7 @@ export default {
   "drive.creation.kind.folder": "Folder",
   "drive.creation.kind.upload": "Prześlij plik",
   "drive.nearby.off": "Twoja organizacja nie zezwala na pobieranie plików z pobliskich komputerów.",
+  "drive.approvals.completed":
+    "{outcome, select, approved {Zatwierdzono plik} declined {Odrzucono plik} other {Zakończono sprawdzanie pliku}}: {name} (wersja {version})",
   "drive.approvals.categoryUnavailable": "Kategorie biznesowe są niedostępne. Usuń kategorię i spróbuj ponownie.",
 };

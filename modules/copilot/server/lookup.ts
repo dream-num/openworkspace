@@ -6,6 +6,7 @@ import type { ITimeService } from "@open-workspace/intl/time";
 import type { Message, ToolDefinition } from "@open-workspace/server-core/models";
 import type { AgentTool } from "./agent.ts";
 import { requestsNewSite } from "./authoring.ts";
+import { preferenceDeclaration } from "./learning-review.ts";
 import { bindings, joins, operations, recordDates, startDifference } from "./lookup-bindings.ts";
 import type { Source } from "./lookup-bindings.ts";
 import { historicalDifference, reviewCalculation, supportedClaims, tableFacts } from "./lookup-claims.ts";
@@ -312,6 +313,20 @@ function referencesFile(prompt: string) {
   return (approvalAuthoring(prompt) ? fileOutsideApprovalName : ownFile).test(prompt);
 }
 
+// A document can be the subject of a supplied fact. In a chat draft, that
+// is distinct from asking the agent to open it as evidence. Keep ambiguous
+// fragments and directions to consult another source on the lookup path.
+function draftReferencesFile(brief: string) {
+  const [request, ...facts] = brief.split(/[.!?\u3002\n]\s*/u);
+  if (referencesFile(request)) return true;
+  return facts.some(
+    (line) =>
+      referencesFile(line) &&
+      (/\b(?:from|attached|per|see|open|use|consult|refer|review|verify|retrieve|extract|source)\b/iu.test(line) ||
+        !/^(?:the|a|an|our|my)\s+(?:[\p{L}-]+\s+){1,5}(?:is|are|was|were|has|have|had|[\p{L}]{3,}ed)\b/iu.test(line)),
+  );
+}
+
 /** Drafting routing rules is a template operation. A request for evidence about an existing approval still uses lookup. */
 export function approvalAuthoring(prompt: string) {
   return (
@@ -346,7 +361,13 @@ export function lookupIntent(
       ),
     );
   const publicSources = web.test(prompt) && !internal && !supplied && !(change && requestsNewSite(prompt));
-  const sources = channels.filter(([, pattern]) => pattern.test(prompt)).map(([source]) => source);
+  // A reply destination is not an instruction to search Chat. Keep any independently named sources.
+  const subject = prompt.replace(
+    /\b(?:here in (?:this |the )?chat|only in (?:this |the )?chat|in (?:this |the )?chat only)(?=\s*(?:[.,!?;:]|$)|\s+for\b)|(?:\u53ea|\u4ec5)\u5728(?:\u8fd9\u4e2a|\u5f53\u524d)?(?:\u804a\u5929|\u5bf9\u8bdd)(?:\u91cc|\u4e2d)(?=\u56de\u590d|\u56de\u7b54|\u5199|\u663e\u793a|\u5c55\u793a|\u7ed9\u6211)/iu,
+    (match) => (change && /^here /i.test(match) ? match : ""),
+  );
+  const chatOnly = subject !== prompt;
+  const sources = channels.filter(([, pattern]) => pattern.test(subject)).map(([source]) => source);
   if (
     calendarFollowUp &&
     !sources.length &&
@@ -431,6 +452,34 @@ export function lookupIntent(
       prompt,
     );
   const namedSource = concreteSource || referencesFile(prompt);
+  // A supplied drafting brief does not need background lookups. An explicit
+  // request for records, a tool, or fresh information still allows reads.
+  const brief = subject.replace(
+    /^(?:I prefer |I like my |\u6211(?:\u66f4)?(?:\u559c\u6b22|\u4e60\u60ef|\u504f\u597d))[^.!?\u3002\n]{1,160}[.\u3002]\s*/iu,
+    "",
+  );
+  // In "a brief reply" the adjective does not name a source document.
+  const draftSource =
+    concreteSource ||
+    draftReferencesFile(
+      brief.replace(
+        /\bbrief\s+(?=(?:[\p{L}-]+\s+){0,3}(?:reply|response|summary|report|message|update|answer)\b)/giu,
+        "",
+      ),
+    );
+  const chatDraft =
+    chatOnly &&
+    !draftSource &&
+    !channels.some(([, pattern]) => pattern.test(brief)) &&
+    !publicSources &&
+    !outside &&
+    !refresh &&
+    !/\b(?:look up|find|search|check|read|fetch|latest|using|tool)\b|[?\uff1f]|\u67e5|\u6700\u65b0|\u8bfb\u53d6/iu.test(
+      subject,
+    ) &&
+    /(?:\b(?:write|draft|prepare|compose)\b|\u5199|\u8d77\u8349)[^.!?\u3002\n]{0,90}[.:\u3002\uff1a\n]\s*\S/iu.test(
+      brief,
+    );
   // Naming an app in a tutorial does not request a search for a document by that name.
   const guidance =
     tutorial &&
@@ -461,15 +510,22 @@ export function lookupIntent(
     /\b(?:with|using|via|through)\s+(?:(?:a|the|our|my)\s+)?(?:[\w-]+\s+){0,3}(?:service|provider|integration)\b|(?:\u4f7f\u7528|\u901a\u8fc7|\u7528)[^\u3002\uff0c\n]{0,16}(?:\u670d\u52a1|\u96c6\u6210)/iu.test(
       prompt,
     );
+  // A personal layout declaration can name a review or a report. Only
+  // skip fact gathering for the entire standalone declaration. Keep
+  // the read-only boundary and requests alongside a preference intact.
+  const declaration = preferenceDeclaration(prompt);
   const specific =
+    !declaration &&
     !supplied &&
     !service &&
     (publicSources || refresh || (!outside && (sources.length > 0 || (!locate && !recall && factual))));
+  // “Write” can still mean drafting a reply. Block changes without forcing a lookup for the draft itself.
   return {
-    readOnly,
+    readOnly: readOnly || chatOnly,
     tutorial: guidance,
-    constrained,
-    service,
+    constrained: constrained || chatOnly,
+    chatDraft,
+    service: service && !chatOnly,
     stopIfReadOnly,
     related,
     subject: related && !publicSources ? relatedSubject : undefined,

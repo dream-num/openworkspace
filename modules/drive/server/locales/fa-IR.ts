@@ -12,5 +12,7 @@ export default {
   "drive.creation.kind.folder": "پوشه",
   "drive.creation.kind.upload": "بارگذاری فایل",
   "drive.nearby.off": "سازمان شما دریافت فایل از رایانه‌های نزدیک را مجاز نمی‌داند.",
+  "drive.approvals.completed":
+    "{outcome, select, approved {فایل تأیید شد} declined {فایل رد شد} other {بررسی فایل پایان یافت}}: {name} (نسخهٔ {version})",
   "drive.approvals.categoryUnavailable": "دسته‌های کسب‌وکار در دسترس نیستند. دسته را پاک کنید و دوباره امتحان کنید.",
 };

@@ -146,8 +146,24 @@ function asked(prompt: string): Said[] {
   );
 }
 
+/** An opt-out anywhere in the turn also covers a preceding positive instruction. */
+export function declinesMemory(prompt: string) {
+  const text = prompt.normalize("NFKC").replace(/\u2019/gu, "'");
+  // "Don't just remember" is ambiguous. It still requires a confirmation.
+  return (
+    forget.test(text.replace(/\b(?:don't|do not) just remember\b/giu, "")) ||
+    /\b(?:don't|do not|never|no need to)\s+(?:ever\s+)?(?:save|store|record|retain|keep)\s+(?:this|that|it|my (?:(?:writing|formatting|personal|style|report|format) )?preferences?)\b(?!\s+(?:file|document|draft|report|message)\b)|\bkeep\b[^.!?\n]{0,64}\bout of (?:long[- ]term storage|(?:your )?memory)\b/iu.test(
+      text,
+    ) ||
+    /(?:\u4e0d\u8981|\u4e0d\u7528|\u522b|\u65e0\u9700|\u52ff)(?:\u957f\u671f|\u6c38\u4e45)?(?:\u4fdd\u5b58|\u5b58\u50a8|\u4fdd\u7559|\u8bb0\u5f55)(?=$|[\s\p{P}]|\u8fd9\u6761|(?:\u6211\u7684)?(?:\u5199\u4f5c|\u683c\u5f0f|\u4e2a\u4eba)?\u504f\u597d)/u.test(
+      text,
+    )
+  );
+}
+
 /** Whether the person's message asks for something to be kept: in as many words, or as a rule for later. */
 export function memoryRequest(prompt: string): MemoryRequest | undefined {
+  if (declinesMemory(prompt)) return;
   const kinds = asked(prompt).map(({ as }) => as);
   return kinds.includes("remember") ? "remember" : kinds.find(Boolean);
 }
@@ -197,7 +213,7 @@ const called = new RegExp(
  */
 export function ownWords(note: unknown, prompt: string) {
   const wanted = typeof note === "string" ? plain(note) : "";
-  if (!wanted || prompt.length > LONG || asksForText(prompt)) return false;
+  if (!wanted || prompt.length > LONG || declinesMemory(prompt) || asksForText(prompt)) return false;
   const all = asked(prompt);
   if (!all.some(({ as }) => as)) return false;
   // One message in one piece. What stands under a line break may have been pasted there.
@@ -235,6 +251,21 @@ export function ownWords(note: unknown, prompt: string) {
     }
   }
   return false;
+}
+
+/** Providers may quote the entire save request. Strip only the opening
+ * around a complete first-person preference, never a condition or a task. */
+export function preferenceText(text: string) {
+  const value = text.trim();
+  const preference = value.replace(opening, "");
+  if (
+    preference === value ||
+    !/^(?:I prefer |I like my |\u6211(?:\u66f4)?(?:\u559c\u6b22|\u4e60\u60ef|\u504f\u597d))/iu.test(preference)
+  )
+    return value;
+  return memoryRequest(value) === "remember" && !besidesMemory(value) && ownWords(preference, value)
+    ? preference
+    : value;
 }
 
 /** Text a person asked for, such as a letter, may say "I will remember". Only what the agent says itself is a claim. */

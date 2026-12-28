@@ -2,6 +2,8 @@ import { DEFAULT_LEARNING_EMPLOYEE_NOTICE } from "@open-workspace/core/learning"
 import type { LearningCapturePolicy, LearningPolicyScope } from "@open-workspace/core/learning";
 import type { Memberships } from "@open-workspace/server-core/memberships";
 
+export { isRestrictedLabel } from "@open-workspace/core/learning";
+
 export interface DeptNodeInfo {
   id: string;
   parentId?: string | null;

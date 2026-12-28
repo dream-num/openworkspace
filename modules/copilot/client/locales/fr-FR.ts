@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Que se passe-t-il ensuite ?",
+  "copilot.work.firstCheckBody":
+    "L’agent vérifie les mises à jour en arrière-plan selon vos droits. Si l’apprentissage est activé, il peut suggérer des tâches récurrentes. Vous décidez des flux à enregistrer et à activer.",
+  "copilot.work.firstCheckSettings": "Modifier les horaires ou suspendre les vérifications",
+  "copilot.work.gotIt": "Compris",
   "copilot.review.unchanged": "Aucun changement détecté lors de la vérification.",
   "copilot.review.changed": "Un changement a été détecté. Vérifiez le résultat dans l’administration.",
   "copilot.handoff.waiting": "En attente de décision",

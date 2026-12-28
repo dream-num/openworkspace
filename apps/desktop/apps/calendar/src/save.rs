@@ -453,6 +453,9 @@ impl Form {
     fn was_saved(&mut self, answer: Result<Option<Event>, CallError>, cx: &mut Context<Self>) {
         match answer {
             Ok(event) => {
+                let made = event.as_ref().filter(|_| self.event.is_none());
+                let day = self.times.read(cx).slot().first;
+                self.new_event = made.map(|event| (event.id.clone(), day));
                 let outside = event.and_then(|event| event.external_sync);
                 let written = outside.is_some_and(|sync| sync.written);
                 let said = if self.write_outside && !written {

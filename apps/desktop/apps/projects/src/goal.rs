@@ -3,7 +3,7 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use gpui::{Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
+use gpui::{AnyView, Context, Entity, EventEmitter, Pixels, Subscription, Window, px};
 use jiff::tz::TimeZone;
 use ows_api::{
     Capability, Value,
@@ -34,8 +34,10 @@ macro_rules! plain {
     )*};
 }
 plain! {
+    Get of ProjectGet => Project,
     Update of ProjectUpdate => Project,
     Create of ProjectCreate => Project,
+    WorkChange of WorkChange => Value,
     Bind of ProjectBind => Binding,
     Unbind of ProjectUnbind => Value,
     People of ProjectParticipantsSet => Project,
@@ -198,6 +200,30 @@ pub fn name_of(person: &Participant) -> String {
         .or(person.email.clone())
         .unwrap_or_default()
 }
+/// Somebody of the project: who takes part, and who came along with its team.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Someone {
+    pub id: String,
+    pub name: String,
+    /// What they are here, where they were asked themselves.
+    pub role: Option<String>,
+    pub duty: Option<String>,
+}
+/// The server leaves out of the team who takes part directly, so that nobody stands here twice.
+pub fn people_of(goal: &Project) -> Vec<Someone> {
+    let direct = goal.participants.iter().map(|one| Someone {
+        id: one.user_id.clone(),
+        name: name_of(one),
+        role: Some(one.role.clone()),
+        duty: one.responsibility.clone().filter(|duty| !duty.is_empty()),
+    });
+    let team = goal.team_members.iter().flatten().map(|one| Someone {
+        id: one.user_id.clone(),
+        name: one.name.clone().or(one.email.clone()).unwrap_or_default(),
+        ..Someone::default()
+    });
+    direct.chain(team).collect()
+}
 
 pub enum Said {
     /// It is deleted, or the person has no access any more.
@@ -252,6 +278,8 @@ pub struct Goal {
     pub busy: bool,
     /// The schedule or the graph has the whole window.
     pub wide: bool,
+    /// What Calendar asks for or shows over the project, while that is open.
+    pub over: Option<(AnyView, Subscription)>,
     pub room: Room,
     turn: usize,
     _heard: Subscription,
@@ -279,6 +307,7 @@ impl Goal {
             files: Loaded::Waiting,
             busy: false,
             wide: false,
+            over: None,
             room: Room::Whole,
             turn: 0,
             _heard: heard,
@@ -365,6 +394,42 @@ impl Goal {
                 }
             },
         );
+    }
+
+    /// Shows a task as Tasks has just answered it. What the project says of it besides stays.
+    pub fn heard_task(&mut self, task: &Value, cx: &mut Context<Self>) {
+        let (Loaded::Ready(goal), Some(id)) = (&mut self.record, task["id"].as_str()) else {
+            return;
+        };
+        let known = goal
+            .bindings
+            .iter()
+            .position(|binding| Kind::of(binding) == Some(Kind::Task) && binding.resource.id == id);
+        let Some(at) = known else { return };
+        let binding = &mut Arc::make_mut(goal).bindings[at];
+        if let Some(title) = task["title"].as_str() {
+            binding.title = Some(title.into());
+        }
+        let mut now = serde_json::to_value(&binding.task_schedule).unwrap_or_default();
+        for part in [
+            "state",
+            "due",
+            "planned",
+            "assignee",
+            "version",
+            "overdue",
+            "completedAt",
+            "updatedAt",
+        ] {
+            now[part] = task[part].clone();
+        }
+        if let Value::Object(now) = &mut now {
+            now.retain(|_, value| !value.is_null());
+        }
+        if let Ok(now) = serde_json::from_value(now) {
+            binding.task_schedule = Some(now);
+        }
+        cx.notify();
     }
 
     pub fn ready(&self) -> Option<Arc<Project>> {

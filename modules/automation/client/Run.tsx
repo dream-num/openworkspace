@@ -10,13 +10,14 @@ import type { DataSyncStepSummary } from "@open-workspace/automation-contracts/d
 import { readFlow, walk } from "@open-workspace/automation-contracts/tree";
 import type { FlowNode } from "@open-workspace/automation-contracts/tree";
 import { useSession } from "@open-workspace/client-core/account";
+import { recordOutputInteraction } from "@open-workspace/client-core/ai-feedback";
 import { CapabilityRefusal } from "@open-workspace/client-core/capabilities";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { formatWhen } from "@open-workspace/client-core/model";
 import { errorText } from "@open-workspace/client-core/shell";
 import { ArrowLeft, Check, Play, X, RefreshCw } from "@open-workspace/client-core/ui/icons";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api, finished, useAutomationAdminPrivileges, useLoaded, usePolling } from "./api";
 import { Chart, runPointer, STARTER } from "./Chart";
 import { failureMessage } from "./labels";
@@ -73,6 +74,44 @@ export function decisionOf(output: unknown): { decision: boolean; reason: string
   return given && typeof given === "object" && typeof given.decision === "boolean" && typeof given.reason === "string"
     ? { decision: given.decision, reason: given.reason }
     : undefined;
+}
+
+// A status poll, collapsed step or background tab cannot earn an open.
+// A visible result is a weak signal, never proof of a business decision.
+function RunOutput({ run, value }: { run: FlowRunView; value: unknown }) {
+  const t = useT();
+  const output = useRef<HTMLPreElement>(null);
+  useEffect(() => {
+    const element = output.current;
+    if (!element || run.mode !== "live" || run.state !== "done" || typeof IntersectionObserver === "undefined") return;
+    let visible = false;
+    let timer: number | undefined;
+    function track() {
+      window.clearTimeout(timer);
+      if (!visible || document.visibilityState !== "visible") return;
+      timer = window.setTimeout(() => {
+        stop();
+        void recordOutputInteraction(run.id, "opened");
+      }, 1500);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      track();
+    });
+    function stop() {
+      window.clearTimeout(timer);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", track);
+    }
+    document.addEventListener("visibilitychange", track);
+    observer.observe(element);
+    return stop;
+  }, [run.id, run.mode, run.state]);
+  return (
+    <pre ref={output} className="fl-json" aria-label={t("flows.run.output")}>
+      {json(value)}
+    </pre>
+  );
 }
 
 /** The selected card of a run: its state, what went in and out, and what to do when it failed or waits. */
@@ -286,9 +325,7 @@ export function StepDetail({
           {mine && step.outputValue !== undefined && (
             <>
               <h3>{t("flows.run.output")}</h3>
-              <pre className="fl-json" aria-label={t("flows.run.output")}>
-                {json(step.outputValue)}
-              </pre>
+              <RunOutput run={run} value={step.outputValue} />
             </>
           )}
           {!mine && (step.input || step.output) && (

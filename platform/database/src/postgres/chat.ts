@@ -335,6 +335,7 @@ export function postgresChat(database: PostgresDatabase): ChatRepository {
       "conversation",
       "activeConversations",
       "message",
+      "messagesById",
       "conversationMembership",
       "activeConversationMemberships",
     ],

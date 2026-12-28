@@ -40,7 +40,7 @@ The packages and their order are in the [roadmap](../../docs/roadmap.md#the-desk
 ## DT7, the agent and work
 
 1. **Copilot and the Workspace Agent.** DAT-20.
-2. **Approvals, Projects, Flows and Workbench.** DAT-21.
+2. **Approvals, Projects, Flows and Workbench.** DAT-21. Projects was compared with the page section by section on 2026-12-29 ([what differs](DESIGN.md#projects)). Left: its walks on Windows and Linux.
 3. **Groups, and the person's own sign-in and security.** Admin opens in the browser. DAT-22.
 4. **Agents on the person's computer.** `ows-harness` finds, starts and holds Codex, Claude Code and Antigravity; Settings, the composer's button and the window in Chat ([decision 0152](../../docs/decisions/0152-agents-on-own-computers.md)). DAT-29 to DAT-33. Left: a walk on Windows and Linux, and Claude Code with an account.
 

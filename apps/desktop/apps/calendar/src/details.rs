@@ -37,10 +37,14 @@ pub enum Left {
     Closed,
     /// Change it; with a video meeting, where one is to be added.
     Edit(Box<Event>, bool),
+    /// It gets a row of its own on the project's timeline, or gives it back.
+    Featured,
     Done(SharedString),
 }
 
 pub struct Details {
+    /// Whether it has a row of its own on the project's timeline, where that is for the person to say.
+    pub(crate) featured: Option<bool>,
     pub(crate) shown: Shown,
     pub(crate) calendar: Option<SharedString>,
     /// Whether the event is on a calendar of the person's own.
@@ -97,6 +101,7 @@ impl Details {
             this.read_again(cx);
         });
         let mut this = Self {
+            featured: None,
             calendar: calendar.map(|one| one.name.clone().into()),
             shown,
             own,

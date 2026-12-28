@@ -60,6 +60,8 @@ export function SpaceQuestion({
       setError(errorText(failure));
     }
   }
+  // A grounded answer may be the entire quote already displayed with its source.
+  const quoted = answer?.found && answer.sources.length === 1 && answer.sources[0].text.trim() === answer.answer;
   const name = (source: KnowledgePassage) =>
     source.anchor.kind === "message"
       ? t("chat.spaceQuestion.message")
@@ -107,11 +109,13 @@ export function SpaceQuestion({
         {error && <p role="alert">{error}</p>}
         {answer && (
           <div aria-live="polite">
-            <p>
-              {answer.found
-                ? answer.answer
-                : t(includeMessages ? "chat.spaceQuestion.messagesEmpty" : "chat.spaceQuestion.empty")}
-            </p>
+            {!quoted && (
+              <p>
+                {answer.found
+                  ? answer.answer
+                  : t(includeMessages ? "chat.spaceQuestion.messagesEmpty" : "chat.spaceQuestion.empty")}
+              </p>
+            )}
             {answer.sources.length > 0 && <PassageLinks passages={answer.sources} name={name} />}
           </div>
         )}

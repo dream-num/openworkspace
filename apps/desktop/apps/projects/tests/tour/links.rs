@@ -26,18 +26,20 @@ fn brings_people_and_files() {
         tour.wait("edit Grace Hopper");
         tour.wait_gone("confirm");
         settle(&mut tour);
+        section(&mut tour, "communication");
+        show_rooms(&mut tour);
         tour.click("link-chat");
         opens(&mut tour, "find-offer");
+        let offer = first(&mut tour, "offer ");
+        let space = offer.trim_start_matches("offer ").to_owned();
         tour.click("find-offer");
-        tour.write("Atlas");
-        tour.wait("offer Atlas launch");
-        settle(&mut tour);
-        tour.click("offer Atlas launch");
+        tour.write(&space);
         settle(&mut tour);
         tour.shot("chat");
-        tour.click("confirm");
-        tour.wait("unlink Atlas launch");
-        tour.wait_gone("confirm");
+        tour.click(&offer);
+        tour.wait_gone("find-offer");
+        section(&mut tour, "people");
+        tour.wait(&format!("unlink {space}"));
         settle(&mut tour);
         tour.click("make-group");
         opens(&mut tour, "group-name");
@@ -53,18 +55,19 @@ fn brings_people_and_files() {
         section(&mut tour, "overview");
         press(&mut tour, "project overview", "add-file");
         opens(&mut tour, "find-file");
-        tour.click("find-file");
-        tour.write("Atlas budget");
-        tour.wait("file Atlas budget");
-        settle(&mut tour);
-        tour.click("file Atlas budget");
+        let file = first(&mut tour, "file ");
+        tour.click(&file);
         settle(&mut tour);
         tour.click("confirm");
         opens(&mut tour, "file-version");
         tour.shot("version");
         tour.click("confirm");
         tour.wait_gone("confirm");
-        reach(&mut tour, "project overview", "material Atlas budget");
+        reach(
+            &mut tour,
+            "project overview",
+            &file.replacen("file", "material", 1),
+        );
         settle(&mut tour);
         tour.shot("file");
         clear(&mut tour);
@@ -111,20 +114,26 @@ fn shares_and_reminds() {
         opens(&mut tour, "remind-words");
         tour.click("remind-words");
         tour.write("Ask for the proof");
+        tour.some_day("remind-day");
+        reach(&mut tour, "project overview", "add-reminder");
         tour.shot("reminder");
-        tour.click("confirm");
-        tour.wait_gone("confirm");
-        reach(&mut tour, "project overview", "dismiss Ask for the proof");
+        tour.click("add-reminder");
+        tour.wait_gone("add-reminder");
+        reach(&mut tour, "project overview", "reminder Ask for the proof");
         settle(&mut tour);
         tour.shot("reminded");
 
-        tour.click("make-report");
+        act(&mut tour, "make-report");
         opens(&mut tour, "report-audience");
         tour.shot("report");
         tour.keys("escape");
         settle(&mut tour);
-        tour.click("dismiss Ask for the proof");
-        tour.wait_gone("dismiss Ask for the proof");
+        // Late in a month the day has passed, and then nothing is waited for any more.
+        reach(&mut tour, "project overview", "reminder Ask for the proof");
+        if tour.sees("dismiss Ask for the proof") {
+            press(&mut tour, "project overview", "dismiss Ask for the proof");
+            tour.wait_gone("dismiss Ask for the proof");
+        }
         clear(&mut tour);
     }
 }

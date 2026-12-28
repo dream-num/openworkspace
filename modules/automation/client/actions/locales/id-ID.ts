@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Periksa apakah dependensi pribadi menghalangi alur tanpa mengembalikan sumber atau isi memori.",
   "flows.actionDescription.projects.progress.draft":
     "Siapkan draf pribadi untuk pengelola berdasarkan jumlah tugas saat ini.",
   "flows.actionDescription.projects.progress.get":

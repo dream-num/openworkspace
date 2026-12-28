@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "Sprawdź, czy osobiste zależności blokują przepływ, bez zwracania źródeł ani zawartości pamięci.",
   "flows.actionDescription.projects.progress.draft":
     "Przygotuj prywatny szkic dla kierownika na podstawie bieżącej liczby zadań.",
   "flows.actionDescription.projects.progress.get":

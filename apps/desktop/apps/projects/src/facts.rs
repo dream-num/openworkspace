@@ -51,6 +51,10 @@ pub struct Seen<'a> {
     pub zone: &'a TimeZone,
     /// When the person looked last.
     pub looked: i64,
+    /// Whom the briefing is for.
+    pub me: &'a str,
+    /// The projects that were taken as an example, by the id of what links them.
+    pub past: &'a [(String, Item)],
 }
 
 pub fn requests(asked: &[Asked]) -> Vec<&Request> {
@@ -62,28 +66,40 @@ pub fn requests(asked: &[Asked]) -> Vec<&Request> {
     }
     all
 }
-/// The tasks that are left, what is due first at the top.
-pub fn open_tasks(tasks: &[Item]) -> Vec<&Item> {
+/// The tasks that are left: those of the person first, before them those that ask for an answer, and what is due first
+/// at the top.
+pub fn open_tasks<'a>(tasks: &'a [Item], me: &str) -> Vec<&'a Item> {
     let mut open = tasks.iter().filter(|task| !task.done()).collect::<Vec<_>>();
-    open.sort_by_key(|task| task.due.or(task.start).unwrap_or(i64::MAX));
+    open.sort_by_key(|task| {
+        let is_mine = is_of(task, me);
+        let asks = is_mine && task.status == "pending";
+        (!is_mine, !asks, task.due.or(task.start).unwrap_or(i64::MAX))
+    });
     open
+}
+/// Whether the task is this person's.
+pub fn is_of(task: &Item, me: &str) -> bool {
+    let who = task.assignee.as_ref();
+    who.is_some_and(|who| !who.id.is_empty() && who.id == me)
 }
 
 pub fn facts(seen: &Seen) -> Vec<Fact> {
     let mut all = progress(seen);
-    let late = open_tasks(seen.tasks).into_iter().filter_map(|task| {
-        let due = task.due?;
-        let past = due < seen.now;
-        if !past && task.end.unwrap_or(0) <= due + 1 {
-            return None;
-        }
-        let text = if past {
-            "projects.brief.late"
-        } else {
-            "projects.brief.delayed"
-        };
-        Some(Fact::risk(text, &task.title, task.route.clone()?, due))
-    });
+    let late = open_tasks(seen.tasks, seen.me)
+        .into_iter()
+        .filter_map(|task| {
+            let due = task.due?;
+            let past = due < seen.now;
+            if !past && task.end.unwrap_or(0) <= due + 1 {
+                return None;
+            }
+            let text = if past {
+                "projects.brief.late"
+            } else {
+                "projects.brief.delayed"
+            };
+            Some(Fact::risk(text, &task.title, task.route.clone()?, due))
+        });
     all.extend(late.take(6 - all.len()));
     let mut first = vec![];
     let progress = place(&seen.goal.id, "progress");
@@ -126,7 +142,8 @@ fn conflict(seen: &Seen, to: &Route) -> Option<Fact> {
         if before.end.or(before.start).unwrap_or(0) <= begins {
             return None;
         }
-        let mut fact = Fact::risk("projects.plan.violation", &before.title, to.clone(), begins);
+        let to = to.clone().with("task", after.id.as_str());
+        let mut fact = Fact::risk("projects.plan.violation", &before.title, to, begins);
         fact.after = after.title.clone();
         Some(fact)
     })
@@ -148,12 +165,18 @@ fn progress(seen: &Seen) -> Vec<Fact> {
             let Some(to) = task.route.clone() else {
                 continue;
             };
-            (task.title.clone(), 0, to)
+            let changed = task.updated.as_deref().and_then(ms);
+            (task.title.clone(), changed.unwrap_or(0), to)
         } else if let Some(request) = request {
             let to = Route::of(["approvals", request.id.as_str()]);
             (request.title.clone(), request.updated_at, to)
         } else if let Some((_, name, saved)) = file {
             (name.clone(), *saved, Route::of(["file", id]))
+        } else if let Some((_, item)) = seen.past.iter().find(|one| one.0 == binding.id) {
+            let Some(to) = item.route.clone() else {
+                continue;
+            };
+            (item.title.clone(), 0, to)
         } else {
             continue;
         };
@@ -241,6 +264,8 @@ mod tests {
             today: "2026-12-24".parse().unwrap(),
             zone: &TimeZone::UTC,
             looked: 0,
+            me: "",
+            past: &[],
         };
         let texts = facts(&seen)
             .iter()
@@ -254,6 +279,27 @@ mod tests {
                 "projects.brief.late"
             ]
         );
+    }
+
+    #[test]
+    fn the_persons_own_tasks_come_first() {
+        let of = |id: &str, who: &str, status: &str| Item {
+            assignee: Some(crate::sources::Who {
+                id: who.into(),
+                ..Default::default()
+            }),
+            ..task(id, 1, 2, Some(5), status)
+        };
+        let tasks = [
+            task("early", 1, 2, Some(1), "open"),
+            of("mine", "ada", "open"),
+            of("asked", "ada", "pending"),
+            of("theirs", "grace", "pending"),
+            of("over", "ada", "done"),
+        ];
+        let open = open_tasks(&tasks, "ada");
+        let ids = open.iter().map(|task| task.id.as_str()).collect::<Vec<_>>();
+        assert_eq!(ids, ["asked", "mine", "early", "theirs"]);
     }
 
     #[test]
@@ -286,6 +332,8 @@ mod tests {
             today: "2026-12-24".parse().unwrap(),
             zone: &TimeZone::UTC,
             looked: ms("2026-12-04T00:00:00Z").unwrap(),
+            me: "",
+            past: &[],
         };
         let all = facts(&seen);
         assert_eq!(all[0].title, "Forecast");

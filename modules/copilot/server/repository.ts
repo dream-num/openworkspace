@@ -35,7 +35,10 @@ import type { PlaceMemoryCategory, PlaceMemoryEntry, PlaceMemoryKind } from "@op
 import type { ProgramWorkPlace } from "@open-workspace/core/program-work";
 import type { ResourceRef } from "@open-workspace/core/resource";
 import type { AgentSkillRole, SkillScope, SkillState, SkillText, UsedSkill } from "@open-workspace/core/skills";
+import type { AssetUsageTotals } from "@open-workspace/server-core/ai-feedback";
 import { token } from "@open-workspace/server-core/module";
+import type { AssetLink, AssetTerm } from "./assets.ts";
+import type { LearningReview } from "./learning-review.ts";
 import type { PriorRead } from "./lookup.ts";
 import type { Followup } from "./mail-followups.ts";
 import type { SelectedRunSources } from "./selected-sources.ts";
@@ -117,6 +120,8 @@ export interface StoredRun {
  * whole. Who turned which skill on is a state per person.
  */
 export interface StoredSkill {
+  /** An administrator's approved sources stay with the published copy. */
+  policies?: AssetLink[];
   workspace: string;
   id: string;
   scope: SkillScope;
@@ -201,6 +206,8 @@ export interface DueTodo {
 }
 
 export interface StoredNotice {
+  learning?: "memory" | "knowledge" | "skill" | "assets";
+  preferenceRuns?: string[];
   id: string;
   at: number;
   kind: "proposal" | "work";
@@ -236,6 +243,11 @@ export interface StoredNotice {
 }
 
 export interface StoredWork {
+  assetLinks?: AssetLink[];
+  assetTerms?: AssetTerm[];
+  assetValidation?: { status: string; count: number };
+  assetUsage?: { at: number; department: string | null; role: string; totals: AssetUsageTotals };
+  learning?: LearningReview;
   /** Only the cursor and delivery receipts survive a wake. Resolve private project details on each read. */
   projectReview?: {
     cursor?: { updatedAt: number; id: string };

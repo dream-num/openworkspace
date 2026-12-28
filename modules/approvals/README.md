@@ -15,6 +15,10 @@ The `organization_head` step resolves active business heads from the directory a
 
 ### Preparing and deciding a request
 
+Each active reviewer gets one Approval Center notification for a template assignment, even when copied on the request. The phone link and Chat card open the same review without additional inbox alerts. Marking the notification read or dismissing it leaves the decision pending. Copies, reminders, reports and results open their source without adding another decision to **To do**. Reminders go only to people who still need to vote.
+
+The submitter can follow progress in **Sent by me** or the open request. Both views and the Chat card update over the live channel. An open confirmation keeps the step the reviewer saw, and a stale decision requires a fresh review.
+
 Small teams can publish a general request, time off, reimbursement or purchase with one manager review. **Customize** starts an unsaved draft. Quick setup exposes the fields, required flags, audience scope and reviewer. **Advanced setup** opens the full designer, including line items, conditions, multiple stages and cross-department review. Switching views keeps the same draft.
 
 Both Drive and business requests accept formatted text, files and links to earlier requests. A future reviewer can see stage counts when the template opts in. Record access still starts when the request reaches their stage unless another read grant applies.
@@ -23,7 +27,7 @@ For **prepare** and **decide** (BP55), a requester can search, favorite and reus
 
 A form that lets people choose a currency starts with the template's own if it is not US dollars, else with the organization's, which administrators set or leave to follow the format region in Admin › Account › Language and region. Where approval limits are only in another currency, it starts in that one, so that the route can be compared. If the form does not offer it, the first option is selected. A new template's amounts and a new limit for a personal agent start in it too, for programs as for people. What somebody picked, and every saved draft, template and request, keeps its currency.
 
-File attachments use the Drive port to record a version at submission. Readers need their own file access. File decisions open the shared Drive review surface, scoped to the selected request.
+File attachments use the Drive port to record a version at submission. Readers need their own file access. File decisions open the shared Drive review surface, scoped to the selected request. When the list updates after a file edit, single and batch confirmations keep the version opened in the preview. Reopen the preview to review the new version before deciding.
 
 Choose cover in a leave request, or open **Delegations** in the Approval Center. Leave cover starts only after final approval and within the chosen dates. One active or scheduled rule is supported per person. Choosing specific templates excludes Drive. Including pending work transfers eligible undecided assignments. Clear the rule to reclaim them.
 

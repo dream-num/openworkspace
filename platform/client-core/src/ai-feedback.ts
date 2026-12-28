@@ -1,5 +1,6 @@
 import type { FeedbackOutputKind, ImplicitFeedbackSignal } from "@open-workspace/core/ai-feedback";
 import type { Session } from "@open-workspace/core/api";
+import type { DraftEdit } from "@open-workspace/core/learning";
 import { useEffect, useState } from "react";
 import { session as readSession, useSession } from "./account";
 import { callCapability, capabilityAvailability } from "./capabilities";
@@ -18,6 +19,24 @@ export { Flag, ThumbDown, ThumbUp } from "./ui/icons";
 
 /** Marks a capability ID so scripts/messages.mjs does not treat it as an i18n message key. */
 export const capability = (id: string) => id;
+
+// Only a private output reference crosses this boundary. Editing takes
+// place in the composer and neither version of the text is submitted.
+export async function recordOutputInteraction(id: string, action: "opened" | "sent" | "edited" | DraftEdit) {
+  const command = capability("models.learning.capture.record");
+  if (!(await checkFeedbackCapabilityReady(command).catch(() => false))) return;
+  const report = action === "opened";
+  const classified = action === "format" || action === "business" || action === "signature";
+  await callCapability(command, {
+    kind: "ai_outcome",
+    audience: "private",
+    app: report ? "automation" : "chat",
+    sourceResourceType: report ? "automation.run" : capability("copilot.run"),
+    sourceResourceId: id,
+    objectTypes: [report ? "report_opened" : classified ? "draft_sent:" + action : "draft_sent"],
+    outcome: classified || action === "edited" ? "edited" : "accepted",
+  }).catch(() => undefined);
+}
 
 export const AI_FEEDBACK_SUBMITTED_EVENT = "ow:ai-feedback-submitted";
 

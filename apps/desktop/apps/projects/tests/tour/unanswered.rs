@@ -14,13 +14,13 @@ fn says_that_nothing_answers() {
         };
         cut(&mut tour, &relay);
         tour.click("card projects");
-        again(&mut tour, &relay, "list", "project Atlas launch");
+        again(&mut tour, &relay, "list", "project Atlas opening");
         // What the app asks for as it opens comes by itself.
         tour.wait("new-project");
         tour.wait("my-policies");
 
         cut(&mut tour, &relay);
-        tour.click("project Atlas launch");
+        tour.click("project Atlas opening");
         tour.wait("retry");
         settle(&mut tour);
         tour.shot("project");
@@ -37,13 +37,14 @@ fn says_that_nothing_answers() {
         tour.keys("escape");
         tour.wait_gone("share-person");
         section(&mut tour, "communication");
+        show_rooms(&mut tour);
         cut(&mut tour, &relay);
         tour.click("link-chat");
-        again(&mut tour, &relay, "to-link", "confirm");
+        again(&mut tour, &relay, "to-link", "find-offer");
         tour.keys("escape");
-        tour.wait_gone("confirm");
+        tour.wait_gone("find-offer");
 
-        section(&mut tour, "graph");
+        map(&mut tour);
         cut(&mut tour, &relay);
         tour.click("compare-projects");
         again(&mut tour, &relay, "to-compare", "compare with Atlas site");
@@ -55,6 +56,7 @@ fn says_that_nothing_answers() {
         relay.mend();
         tour.click("graph-again");
         tour.wait_gone("graph-again");
+        filters(&mut tour);
         tour.wait("graph-common");
         settle(&mut tour);
         tour.shot("compared-after-all");

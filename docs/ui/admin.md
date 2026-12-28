@@ -155,6 +155,8 @@ Apps → Approvals uses the existing [category controls](../../modules/approvals
 
 ## AI models
 
+Learning data (BP59, S.1) uses one existing Admin card for flow and skill usage. The heading shows the authorized reporting scope. The table aligns draft and enabled counts, first runs, reuse and outcomes across scheduled and approval flows. The two 88 × 4px bars have visible counts and accessible names. A dash preserves missing or suppressed values. A skill comparison appears below the table only when available. At 780px of card content or less, each flow type has a two-column list of labeled measurements. An employee's notification contains none of these counts.
+
 The provider dialog groups proxy choices as radio buttons following [Firefox Connection Settings](https://support.mozilla.org/en-US/kb/connection-settings-firefox). It uses the Admin 12 px legend and 14 px labels, 36 px minimum rows and a 12 px column gap. The choices wrap into one column on a phone. The 40 px select appears only when choosing a saved proxy. Model-list timings use the table's 12 px secondary text with a 2 px top margin. Google Admin has no equivalent per-provider proxy setting.
 
 The [Business Plus comparison](#account-and-generative-ai) covers Google's organization settings for Gemini. The workspace's provider dialog and usage controls have no direct equivalent there. The [Admin setup scenario](../../tests/__tests__/setup.spec.ts) starts after skipping AI. In Chrome at 1440×900 and 390×844, the Google light theme's role dialog measured 560 px and 358 px wide respectively, with 40 px selects. Both interface packs fit these viewports in light and dark themes.
@@ -628,7 +630,7 @@ Admin › Connections › Chat platforms (BRG-001): the first page of the consol
 - **A target**: its name as the 24px/32px title; a Test card with **Send test message** (filled, with the send icon) at the right of its heading and a status line, "Test message sent." or "Not sent:" and the reason (BRG-004); "What it can do" as the platform cards' grid of features with Supported or Not supported (a webhook: Send messages alone); Shown as (names, **Save names**); for a webhook, Address and secrets with one password input per value and "Set, never shown again" or "Not set" as its state line, **Replace**; Who may send with **Save**; and **Remove**, confirmed in the console's dialog. The 16px gaps between cards and the inputs' 40px height are the installation detail's.
 - At 390px the page keeps the installation detail's 16px padding; the targets table scrolls inside its section, and the section's two buttons wrap under its heading.
 
-The [targets scenario](../../tests/chat-targets.spec.ts) checks at 1440×900 and 390×844 that a webhook offers only sending, says in words that it was removed, takes a new address that is never shown, sends a test and is removed, and that no address reaches the page. Not compared with a Google screen: there is none, and no Google page was measured for this step.
+The [targets scenario](../../tests/__tests__/chat-targets.spec.ts) starts on desktop and switches to phone width before submission. It checks that a webhook offers only sending, says in words that it was removed, takes a new address that is never shown, sends a test and is removed, and that no address reaches the page. Not compared with a Google screen: there is none, and no Google page was measured for this step.
 
 ### Default member avatar
 

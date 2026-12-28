@@ -1,4 +1,21 @@
 export default {
+  "models.learning.proposal.accept": "동의",
+  "models.learning.proposal.enable": "동의하고 활성화",
+  "models.learning.proposal.decline": "거절",
+  "models.learning.proposal.weekly":
+    "매주 {weekday} 09:00({zone})을 제안합니다. 활성화 전에 시간을 바꿀 수 있습니다. 수락만 하면 비활성 초안이 저장됩니다. 거절하면 흐름이 생성되지 않습니다.",
+  "models.learning.proposal.weeklyTime": "매주 {weekday} {time}({zone})",
+  "models.learning.proposal.saveDraft": "초안 저장",
+  "models.learning.proposal.enableWeekly": "매주 실행",
+  "models.learning.proposal.varying": "작업 시간이 일정하지 않습니다. 초안을 저장하거나 활성화 전에 시간을 선택하세요.",
+  "models.learning.proposal.manual":
+    "미리보기는 저장하지 않습니다. 수동 실행마다 최대 한 건을 제출하고 승인자와 참조인에게 알립니다. 사람만 승인합니다.\n{paths}",
+  "models.learning.proposal.preview": "실행 미리보기",
+  "models.learning.proposal.saved": "저장한 플로우 열기",
+  "models.learning.proposal.inactive": "비활성 상태로 저장했습니다. 플로우에서 단계와 일정을 확인하세요.",
+  "models.learning.proposal.active": "플로우 활성화됨. 플로우에서 시작 조건과 단계를 확인하세요.",
+  "models.learning.proposal.route": "요청 {count}건에서 학습한 승인 경로 검토",
+  "models.learning.proposal.pair": "수동 스킬, 일정 또는 둘 다 선택하고 각각 확인하세요.",
   "models.connect.key": "제공업체가 키를 거부했습니다(401). 저장된 내용이 없습니다. API 키를 확인하고 다시 시도하세요.",
   "models.connect.denied":
     "제공업체가 액세스를 거부했습니다(403). 저장된 내용이 없습니다. 키에 모델 사용 권한이 있는지 확인하세요.",

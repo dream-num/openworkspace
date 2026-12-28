@@ -1,4 +1,23 @@
 export default {
+  "models.learning.proposal.accept": "Accepter",
+  "models.learning.proposal.enable": "Accepter et activer",
+  "models.learning.proposal.decline": "Refuser",
+  "models.learning.proposal.weekly":
+    "Horaire hebdomadaire proposé le {weekday} à 09:00 ({zone}). Vous pouvez modifier l’heure avant l’activation. Accepter sans activer enregistre un brouillon inactif. Refuser ne crée aucun flux.",
+  "models.learning.proposal.weeklyTime": "Chaque {weekday} à {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Enregistrer le brouillon",
+  "models.learning.proposal.enableWeekly": "Activer chaque semaine",
+  "models.learning.proposal.varying":
+    "Les horaires varient. Enregistrez un brouillon ou choisissez une heure avant d’activer.",
+  "models.learning.proposal.manual":
+    "L’aperçu ne modifie rien. Chaque exécution manuelle peut soumettre une demande et avertir les approbateurs et destinataires en copie. Les décisions restent humaines.\n{paths}",
+  "models.learning.proposal.preview": "Aperçu",
+  "models.learning.proposal.saved": "Ouvrir le flux enregistré",
+  "models.learning.proposal.inactive": "Enregistré sans activation. Vérifiez les étapes et la planification dans Flux.",
+  "models.learning.proposal.active": "Flux activé. Vérifiez le déclencheur et les étapes dans Flux.",
+  "models.learning.proposal.route": "Vérifier les circuits de validation de {count} demandes",
+  "models.learning.proposal.pair":
+    "Choisissez une compétence manuelle, une planification ou les deux. Confirmez chaque choix.",
   "models.connect.key":
     "Le fournisseur a refusé la clé (401). Rien n’a été enregistré. Vérifiez la clé API et réessayez.",
   "models.connect.denied":

@@ -1,4 +1,22 @@
 export default {
+  "models.learning.proposal.accept": "Accetta",
+  "models.learning.proposal.enable": "Accetta e attiva",
+  "models.learning.proposal.decline": "Rifiuta",
+  "models.learning.proposal.weekly":
+    "Orario proposto ogni {weekday} alle 09:00 ({zone}). Puoi modificare l’orario prima di attivare il flusso. Se accetti senza attivare, salvi una bozza inattiva. Se rifiuti, non viene creato alcun flusso.",
+  "models.learning.proposal.weeklyTime": "Ogni {weekday} alle {time} ({zone}).",
+  "models.learning.proposal.saveDraft": "Salva bozza",
+  "models.learning.proposal.enableWeekly": "Attiva ogni settimana",
+  "models.learning.proposal.varying": "Gli orari variano. Salva una bozza o scegli un orario prima di attivare.",
+  "models.learning.proposal.manual":
+    "L’anteprima non modifica nulla. Ogni esecuzione manuale può inviare una richiesta e avvisare approvatori e destinatari in copia. Le persone decidono.\n{paths}",
+  "models.learning.proposal.preview": "Anteprima",
+  "models.learning.proposal.saved": "Apri il flusso salvato",
+  "models.learning.proposal.inactive": "Salvato senza attivazione. Controlla i passaggi e la pianificazione in Flussi.",
+  "models.learning.proposal.active": "Flusso attivato. Controlla il trigger e i passaggi in Flussi.",
+  "models.learning.proposal.route": "Verifica i percorsi di approvazione di {count} richieste",
+  "models.learning.proposal.pair":
+    "Scegli una competenza manuale, una pianificazione o entrambe e conferma ogni scelta.",
   "models.connect.key":
     "Il fornitore ha rifiutato la chiave (401). Non è stato salvato nulla. Verifica la chiave API e riprova.",
   "models.connect.denied":

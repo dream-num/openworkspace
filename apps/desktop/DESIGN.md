@@ -206,6 +206,29 @@ A form is drawn by the client from its making to its answers (`apps/forms`), wit
 - **The answers** (`responses`): counts and charts, one after the other, as a table, and marks for a quiz.
 - **What opens in the browser**: a video in a form, and a form of another workspace.
 
+## Projects
+
+`apps/projects` shows a project as the page does: the same sections, views, words, icons and defaults, from the same records. A view that is saved in one of them is the same view in the other, and so are the order on a board, the pinned sections and the fields.
+
+- **The work views** are in `src/work`. `model.rs` and `grid.rs` follow `work-model.ts` and the page's grid rule for rule, with tests of their own: filters, sorts, groups, sums, formulas, ranges, what is copied and what is pasted. A card or a line that is dragged is moved at once and taken back where the server refuses.
+- **The days of a project** are Calendar's own. An app crate never depends on another, so `ows_ui::surface` holds what the two say to each other: which project, which day, who takes part and which tasks, and back what the person turned to, made or opened. A workspace without Calendar shows a month of the project's own instead.
+- **Tasks in other apps**, the cards in Chat, the widgets of the Workbench and the project button of an editor open the same task and the same project. What is new reaches an open project over the live channel.
+- **A dialog that belongs to an app beside** is that app's: a request for approval that is started here opens the form of Approvals, which offers the project's files and its earlier requests as the page does.
+
+The client differs from the page in these places, and nowhere else on purpose:
+
+| In the client | Why |
+| --- | --- |
+| The scopes of the list, My next steps, Portfolios and My policies stand in the column at the left, and there is no way "Back to projects" | Every app that opens things out of a list has [three columns](#windows-of-their-own) |
+| A project, a file or a record opens beside the list or in a window of its own, where the page opens a tab | A client has windows, no tabs |
+| The project's days have the client's Calendar look, with soft blocks | The same event looks the same in Calendar |
+| What was saved, and what went wrong, is said by the client's own message in the corner | All apps say it there |
+| The form of a new project asks before it throws away what was written | It holds more than a sentence, and Escape is pressed quickly |
+| A task that would wait for itself is refused in the form, not only by the server | The answer comes without a round trip |
+| The column of a task's days is 12 wider unless a view says otherwise | The letters of the system are wider, and a day with its hours has to fit |
+| "Wide" gives a view the whole window, not the whole screen | The window can be made as large as the screen by the system |
+| Names in Chinese are sorted by their code points | The client has no collation by language yet |
+
 ## The frame of a window
 
 The client draws the whole window, with one bar on every system (`ui/src/frame.rs`). Only the buttons that make it smaller, larger or close it stand where the system has them:

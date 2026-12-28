@@ -30,9 +30,10 @@ import { RulesDialog } from "./ProjectProgress";
 import type { Work } from "./use-work";
 import { Cell } from "./WorkCells";
 import { columnsOf } from "./WorkFields";
+import { Summary } from "./WorkOptions";
 
-export function groups(w: Work, items: ProjectItem[], board = false) {
-  const { group, model, label } = w;
+export function groups(w: Work, items: ProjectItem[], board = false, group = w.group) {
+  const { model, label } = w;
   const entries = model.options.get(group) ?? [];
   const other: WorkOption = { id: "", name: label("ungrouped"), color: "slate" };
   const columns = new Map([other, ...entries].map((entry) => [entry.id, { ...entry, items: [] as ProjectItem[] }]));
@@ -42,9 +43,14 @@ export function groups(w: Work, items: ProjectItem[], board = false) {
   }
   return [...columns.values()].filter(
     (c) =>
-      !w.view.hidden.includes(c.id) &&
+      (group !== w.group || !w.view.hidden.includes(c.id)) &&
       (c.items.length ||
-        (board && !!c.id && group !== "owner" && (group !== "state" || ["open", "done"].includes(c.id))) ||
+        (board &&
+          !!c.id &&
+          group !== "parentTask" &&
+          (!model.relative.has(group) || [...model.relative.get(group)!.values()].includes(c.id)) &&
+          group !== "owner" &&
+          (group !== "state" || ["open", "done"].includes(c.id))) ||
         (board && group === "owner" && model.people.has(c.id))),
   );
 }
@@ -64,30 +70,60 @@ export function SelectItem({ w, item }: { w: Work; item: ProjectItem }) {
 
 export function Complete({ w, item }: { w: Work; item: ProjectItem }) {
   const done = item.status === "done";
-  const icon = done && <Check size={14} />;
+  const children = w.model.progress.get(item.id);
+  const description =
+    children && w.label("children") + " · " + displayNumber(children.done) + "/" + displayNumber(children.total);
+  // Completing the last child never changes the parent's own task state.
+  const icon = done ? (
+    <Check size={14} />
+  ) : (
+    children &&
+    children.done > 0 &&
+    item.status === "open" && (
+      <svg aria-hidden="true" className="pw-subtask-arc" viewBox="0 0 12 12">
+        <circle
+          cx="6"
+          cy="6"
+          r="4.75"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          pathLength={children.total}
+          strokeDasharray={children.done + " " + children.total}
+        />
+      </svg>
+    )
+  );
   return item.editable && w.canEdit && (done || item.status === "open") ? (
     <button
       type="button"
       className="pw-ring"
       aria-label={w.label(done ? "reopen" : "complete") + " · " + item.title}
+      title={description}
       disabled={w.busy}
       onClick={() => void w.complete(item)}
     >
       {icon}
     </button>
   ) : (
-    <span className="pw-ring">{icon}</span>
+    <span className="pw-ring" title={description}>
+      {icon}
+    </span>
   );
 }
 
-function QuickTask({
+export function QuickTask({
   w,
   destination,
   before,
   adding,
   set,
+  parent,
+  lane,
 }: {
   w: Work;
+  parent?: string;
+  lane?: string;
   destination: string;
   before?: string;
   adding: boolean;
@@ -101,7 +137,7 @@ function QuickTask({
   };
   async function submit(again: boolean) {
     if (!title.trim() || w.busy) return;
-    if (!(await w.create(title.trim(), destination, before))) return;
+    if (!(await w.create(title.trim(), destination, before, parent, lane))) return;
     if (!again) return close();
     change("");
     requestAnimationFrame(() => {
@@ -260,22 +296,71 @@ export function Rename({
   );
 }
 
-export function WorkBoard({
-  w,
-  items,
-  open,
-  reload,
-}: {
+interface BoardProps {
   reload(): void;
   w: Work;
   items: ProjectItem[];
   open(item: ProjectItem): void;
+}
+
+export function WorkBoard(props: BoardProps) {
+  const { w, items } = props;
+  const [drag, setDrag] = useState<string[]>([]);
+  const [folded, fold] = useState<string[]>([]);
+  const field = w.view.swimlane;
+  const columns = groups(w, items, true);
+  if (!field || !items.length) return <BoardRow {...props} columns={columns} drag={drag} setDrag={setDrag} />;
+  const rows = groups(w, items, false, field);
+  return (
+    <div className="pw-swimlanes">
+      {rows.map((row) => {
+        const closed = folded.includes(row.id);
+        const available = new Set(row.items.map((item) => item.id));
+        const cells = columns.map((column) => ({
+          ...column,
+          items: column.items.filter((item) => available.has(item.id)),
+        }));
+        return (
+          <div key={row.id}>
+            <button
+              type="button"
+              className="pw-heading"
+              aria-expanded={!closed}
+              onClick={() => fold(closed ? folded.filter((id) => id !== row.id) : [...folded, row.id])}
+            >
+              <ChevronDown size={16} />
+              <span className="pw-dot" data-tone={row.color} />
+              {row.name}
+              <span className="pw-count">{displayNumber(row.items.length)}</span>
+              {w.view.aggregate && <Summary w={w} items={row.items} />}
+            </button>
+            {!closed && <BoardRow {...props} columns={cells} swimlane={row.id} drag={drag} setDrag={setDrag} />}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function BoardRow({
+  w,
+  items,
+  open,
+  reload,
+  swimlane,
+  columns,
+  drag,
+  setDrag,
+}: BoardProps & {
+  swimlane?: string;
+  columns: ReturnType<typeof groups>;
+  drag: string[];
+  setDrag(ids: string[]): void;
 }) {
   const t = useT(),
     locale = useLocale();
   const { group, view, model, label, selected, canEdit } = w;
   const host = useRef<HTMLDivElement>(null);
-  const [drag, setDrag] = useState<string[]>([]);
   const [target, aim] = useState<{ column: string; before: string | null }>();
   const [menu, show] = useState("");
   const [renaming, rename] = useState("");
@@ -297,7 +382,7 @@ export function WorkBoard({
     function scroll() {
       const zone = edge.current;
       if (zone && host.current) {
-        if (zone.x) host.current.scrollLeft += zone.x;
+        if (zone.x) (host.current.closest(".pw-swimlanes") ?? host.current).scrollLeft += zone.x;
         if (zone.y) zone.lane.scrollTop += zone.y;
       }
       frame = requestAnimationFrame(scroll);
@@ -308,11 +393,16 @@ export function WorkBoard({
       edge.current = undefined;
     };
   }, [drag]);
+  if (useInputsChanged(drag.length) && !drag.length) aim(undefined);
   const [limits, more] = useState(new Map<string, number>());
   const date = displayDateFormatter(locale, { month: "short", day: "numeric" });
-  const columns = groups(w, items, true);
   const visible = new Set(columnsOf(view, w.work.fields).map((c) => c.field));
   const badges = [...visible].filter((id) => id !== group && !["state", "due", "owner"].includes(id));
+  const sourceLane = view.swimlane === "owner" || view.swimlane === "state";
+  function sameLane(ids: string[]) {
+    if (!sourceLane && group !== "owner") return true;
+    return ids.every((id) => columns.some((column) => column.items.some((item) => item.id === id)));
+  }
   const movable = (item: ProjectItem) =>
     canEdit &&
     group !== "state" &&
@@ -324,12 +414,15 @@ export function WorkBoard({
     aim(undefined);
   };
   const stageEditable = canEdit && group === "stage";
-  const focus = (id: string) =>
-    requestAnimationFrame(() => {
-      const card = host.current?.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(id)}"] .pw-title`);
-      card?.focus({ preventScroll: true });
-      card?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    });
+  // Moving a card between lanes replaces its title button. Focus the one React just mounted.
+  const [focusRequest, setFocusRequest] = useState<{ id: string }>();
+  const focus = (id: string) => setFocusRequest({ id });
+  useLayoutEffect(() => {
+    if (!focusRequest) return;
+    const card = host.current?.querySelector<HTMLButtonElement>(`[data-id="${CSS.escape(focusRequest.id)}"] .pw-title`);
+    card?.focus({ preventScroll: true });
+    card?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [focusRequest]);
   async function saveStage(name: string, id?: string) {
     const stages = w.work.stages;
     if (stages.some((s) => s.id !== id && s.name.toLowerCase() === name.toLowerCase())) {
@@ -348,12 +441,15 @@ export function WorkBoard({
   function move(ids: string[], column: string, before: string | null) {
     show("");
     stop();
-    if (!ids.length || (before && ids.includes(before))) return;
+    if (!ids.length || (before && ids.includes(before)) || !sameLane(ids)) return;
     const keyboard = !!menu || !drag.length;
     const next = view.sorts.length ? undefined : before;
-    void w.change(ids, group, column ? [column] : [], next).then((ok) => {
-      if (ok && keyboard) focus(ids[0]);
-    });
+    if (group === "parentTask" && ids.some((id) => !model.canParent(id, column))) return;
+    void w
+      .change(ids, group, column ? [column] : [], next, sourceLane || group === "owner" ? undefined : swimlane)
+      .then((ok) => {
+        if (ok && keyboard) focus(ids[0]);
+      });
   }
   function navigate(e: KeyboardEvent, item: ProjectItem, lane: (typeof columns)[number], index: number) {
     if (e.key === "F2" && canEdit && item.editable && item.status === "open") {
@@ -386,9 +482,9 @@ export function WorkBoard({
       move([item.id], lane.id, lane.items[delta < 0 ? row : row + 1]?.id ?? null);
   }
   function dragOver(event: DragEvent, column: string) {
-    if (!drag.length || (group === "owner" && !model.people.has(column))) return;
+    if (!drag.length || !sameLane(drag) || (group === "owner" && !model.people.has(column))) return;
     event.preventDefault();
-    const board = event.currentTarget.parentElement!;
+    const board = event.currentTarget.closest(".pw-swimlanes") ?? event.currentTarget.parentElement!;
     const bounds = board.getBoundingClientRect();
     const lane = event.currentTarget as HTMLElement;
     const box = lane.getBoundingClientRect();
@@ -432,6 +528,7 @@ export function WorkBoard({
             ].filter(Boolean)
           : [];
         const quick =
+          !sourceLane &&
           !(gate && (gate.field || gate.approval)) &&
           canEdit &&
           w.goal.scheduleId &&
@@ -441,6 +538,7 @@ export function WorkBoard({
           <QuickTask
             w={w}
             destination={id}
+            lane={swimlane}
             adding={adding === id}
             before={top && !view.sorts.length ? lane[0]?.id : undefined}
             set={(on) => {
@@ -451,6 +549,7 @@ export function WorkBoard({
         );
         const limit = limits.get(id) ?? 50;
         const active = target?.column === id;
+        const over = !!view.columnLimit && lane.length > view.columnLimit;
         return (
           // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- This lane accepts drop events. Card controls also support keyboard moves.
           <section
@@ -489,7 +588,10 @@ export function WorkBoard({
                     {folded ? <ChevronRight size={16} /> : <ChevronDown size={16} />}
                     <span className="pw-dot" />
                     <bdi>{name}</bdi>
-                    <span className="pw-count">{displayNumber(lane.length)}</span>
+                    <span className="pw-count" data-over={over} title={over ? label("limited") : undefined}>
+                      {displayNumber(lane.length)}
+                      {view.columnLimit && " / " + displayNumber(view.columnLimit)}
+                    </span>
                   </button>
                   {quick && !folded && (
                     <button
@@ -576,6 +678,7 @@ export function WorkBoard({
             </header>
             {!folded && (
               <>
+                {view.aggregate && <Summary w={w} items={lane} />}
                 {rules === id && (
                   <RulesDialog goal={w.goal} initial={id} reload={reload} close={() => setRules(undefined)} />
                 )}
@@ -607,6 +710,7 @@ export function WorkBoard({
                     <article
                       key={item.id}
                       className="pw-card"
+                      data-tone={model.color(item, view)}
                       data-id={item.id}
                       data-state={stateOf(item)}
                       data-selected={chosen}
@@ -628,7 +732,7 @@ export function WorkBoard({
                         e.dataTransfer.effectAllowed = "move";
                         e.dataTransfer.setData("text/plain", item.id);
                         setDrag(
-                          chosen && group !== "owner"
+                          chosen && group !== "owner" && !sourceLane
                             ? items.filter((i) => selected.includes(i.id)).map((i) => i.id)
                             : [item.id],
                         );
@@ -745,6 +849,11 @@ export function WorkBoard({
                               <Cell w={w} item={item} id={key} card />
                             </span>
                           ))}
+                        {model.progress.has(item.id) && !visible.has("children") && (
+                          <span className="pw-tag" data-tone="teal" title={label("children")}>
+                            {model.values(item, "children")[0]}
+                          </span>
+                        )}
                         {model.blocked.has(item.id) && !visible.has("blocked") && (
                           <span className="pw-tag" data-tone="orange">
                             {label("blocked")}

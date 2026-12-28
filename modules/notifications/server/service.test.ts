@@ -296,6 +296,23 @@ const pixel = {
   name: "Bob's Pixel",
 };
 
+test("a Chat approval card delivers no second alert and a person's direct message still does", async (t) => {
+  const { service, close } = await setUp();
+  t.after(close);
+  const card = {
+    ...mention("bob", { module: "chat" }),
+    type: "chat.notification.created",
+    subject: "bob",
+    actorid: "approvals",
+    actorkind: "service",
+    data: { conversation: "direct", message: "approval-card:request:step:bob", reason: "direct" },
+  };
+  await handleEvent(card, service);
+  assert.equal((await service.list(as("bob"), {})).unread, 0);
+  await handleEvent({ ...card, id: randomUUID(), actorid: "ada", actorkind: "person" }, service);
+  assert.equal((await service.list(as("bob"), {})).unread, 1);
+});
+
 test("the events listened to are the mentions of any module, Chat's notifications and the invitations of calls, by declared type", () => {
   const declared = [
     "exchange.mention.created",

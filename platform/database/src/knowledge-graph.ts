@@ -221,8 +221,10 @@ export async function addFacts(
 }
 
 const UNSTATED = `NOT EXISTS (SELECT 1 FROM knowledge_provenance s WHERE s.workspace_id=knowledge_relations.workspace_id AND s.relation_id=knowledge_relations.id)`;
-const UNNAMED = `NOT EXISTS (SELECT 1 FROM knowledge_relations r WHERE r.workspace_id=knowledge_entities.workspace_id
-  AND (r.from_id=knowledge_entities.id OR r.to_id=knowledge_entities.id))`;
+// Separate endpoint probes keep both covering indexes usable while edits
+// withdraw old citations. A combined OR can scan every edge per entity.
+const UNNAMED = `NOT EXISTS (SELECT 1 FROM knowledge_relations r WHERE r.workspace_id=knowledge_entities.workspace_id AND r.from_id=knowledge_entities.id)
+  AND NOT EXISTS (SELECT 1 FROM knowledge_relations r WHERE r.workspace_id=knowledge_entities.workspace_id AND r.to_id=knowledge_entities.id)`;
 
 /** Cleans or deletes conflicts orphaned after bitemporal facts are removed by scope/extraction withdrawal (Finding #10). */
 async function cleanConflictsForRemovedFacts(tx: IndexSql, workspace: string, removedIds: ReadonlySet<string>) {
@@ -463,7 +465,15 @@ export function graphRepository(
       const values: Argument[] = [workspace];
       const ends = marks(values, [...new Set(entities)]);
       // The same positions twice: PostgreSQL reuses a numbered parameter, and the SQLite adapter binds it again.
-      const filters = [`workspace_id=$1`, `(from_id IN (${ends}) OR to_id IN (${ends}))`];
+      // ORDER BY id can make SQLite walk every edge in the workspace.
+      // Fetch endpoint ids from the two covering indexes first. Outer IN
+      // keeps edges between two requested entities and self-loops unique.
+      const incident =
+        engine === "sqlite" && entities.length > 1
+          ? `id IN (SELECT id FROM knowledge_relations WHERE workspace_id=$1 AND from_id IN (${ends})
+            UNION ALL SELECT id FROM knowledge_relations WHERE workspace_id=$1 AND to_id IN (${ends}))`
+          : `(from_id IN (${ends}) OR to_id IN (${ends}))`;
+      const filters = [`workspace_id=$1`, incident];
       if (types) filters.push(`type IN (${marks(values, [...new Set(types)])})`);
       if (after !== undefined) filters.push(`id > $${values.push(after)}`);
       // Push bitemporal provenance filtering into SQL before LIMIT so out-of-window relations never starve results (Finding #11).

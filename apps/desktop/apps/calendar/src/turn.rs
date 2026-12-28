@@ -50,14 +50,15 @@ impl Calendar {
         if moved {
             self.arrange(cx);
             self.read_days(cx);
+            self.turned(date, cx);
         }
         window.focus(&self.focus, cx);
         cx.notify();
     }
-    fn step(&mut self, by: i32, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn step(&mut self, by: i32, window: &mut Window, cx: &mut Context<Self>) {
         self.turn(self.view, step(self.view, self.date, by), window, cx);
     }
-    fn today(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    pub(crate) fn today(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.turn(self.view, cx.clock().now().date(), window, cx);
     }
 
@@ -74,7 +75,8 @@ impl Calendar {
         }
     }
 
-    pub(crate) fn draw_head(&self, cx: &mut Context<Self>) -> Div {
+    /// `whole` says that there is room for the project whose calendar this is.
+    pub(crate) fn draw_head(&self, whole: bool, cx: &mut Context<Self>) -> Div {
         let view = self.view.name();
         main_head(cx)
             .child(
@@ -113,7 +115,8 @@ impl Calendar {
                     .child(ows_ui::cut::cut(self.title(cx)))
                     .named("title"),
             )
-            .children(self.draw_only(cx))
+            .children(whole.then(|| self.draw_project(cx)).flatten())
+            .children(whole.then(|| self.draw_only(cx)).flatten())
             .child(
                 icon_button("search", "search", cx.text("calendar.search.open"))
                     .on_click(cx.listener(|this, _, window, cx| {
@@ -130,13 +133,17 @@ impl Calendar {
             }))
     }
 
-    /// Only one calendar is shown, as a link asked: which, and the way back to all.
+    /// The project in a line of its own, under a head that has no room for it.
+    pub(crate) fn draw_project_line(&self, small: bool, cx: &mut Context<Self>) -> Option<Div> {
+        let only = small.then(|| self.draw_only(cx)).flatten()?;
+        let line = row().flex_none().gap(px(6.)).px(px(16.)).pt(px(8.));
+        Some(line.child(only).children(self.draw_project(cx)))
+    }
+
+    /// Only a project's calendar is shown, as a link asked: which, and the way back to all.
     fn draw_only(&self, cx: &mut Context<Self>) -> Option<impl IntoElement + use<>> {
         let paint = cx.paint();
-        let only = self.only.as_ref()?;
-        let name = self
-            .calendar(only)
-            .map_or_else(|| only.clone(), |one| one.name.clone());
+        let name = self.scope()?.name.clone();
         Some(
             row()
                 .relative()
@@ -156,11 +163,7 @@ impl Calendar {
                 )
                 .child(
                     tiny_icon_button("all", "close", cx.text("calendar.project.all"))
-                        .on_click(cx.listener(|this, _, _, cx| {
-                            this.only = None;
-                            this.arrange(cx);
-                            cx.notify();
-                        }))
+                        .on_click(cx.listener(|this, _, _, cx| this.show_only(None, cx)))
                         .named("all"),
                 ),
         )
@@ -209,10 +212,11 @@ impl Calendar {
         )
     }
 
-    fn draw_view_menu(&self, cx: &mut Context<Self>) -> Div {
+    pub(crate) fn draw_view_menu(&self, cx: &mut Context<Self>) -> Div {
         let this = cx.entity();
         let (view, kept) = (self.view, self.kept.clone());
         let todos = Workspace::of(cx).has("todos");
+        let follows = self.within.is_none();
         let label = cx.text(&format!("calendar.view.{}", view.name()));
         div().relative().named("views").child(
             small_button("views")
@@ -263,19 +267,20 @@ impl Calendar {
                         |this| this.kept.no_weekends = !this.kept.no_weekends,
                     ));
                     if todos {
-                        menu = menu
-                            .item(switch(
-                                "done",
-                                "calendar.tasks.showCompleted",
-                                !kept.no_done,
-                                |this| this.kept.no_done = !this.kept.no_done,
-                            ))
-                            .item(switch(
-                                "followed",
-                                "calendar.tasks.showFollowed",
-                                kept.followed,
-                                |this| this.kept.followed = !this.kept.followed,
-                            ));
+                        menu = menu.item(switch(
+                            "done",
+                            "calendar.tasks.showCompleted",
+                            !kept.no_done,
+                            |this| this.kept.no_done = !this.kept.no_done,
+                        ));
+                    }
+                    if todos && follows {
+                        menu = menu.item(switch(
+                            "followed",
+                            "calendar.tasks.showFollowed",
+                            kept.followed,
+                            |this| this.kept.followed = !this.kept.followed,
+                        ));
                     }
                     menu
                 }),
@@ -300,6 +305,8 @@ impl Calendar {
         if held.control
             || held.alt
             || held.platform
+            // The project has keys of its own.
+            || self.within.is_some()
             || self.float.is_some()
             || self.full.is_some()
             || window.has_focused_input(cx)

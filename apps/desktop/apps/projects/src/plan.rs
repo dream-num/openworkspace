@@ -1,167 +1,174 @@
-//! The plan of a project: what it is for, its milestones, and which task waits for which.
+//! The plan of a project: what it is for, its milestones, and which task waits for which. The page's parts are
+//! `PlanControls` in `ProjectPlan.tsx` and `PlanningTools` in `ProjectProgress.tsx`.
 
-use std::{
-    collections::{HashMap, HashSet},
-    sync::Arc,
-};
+mod links;
+mod milestone;
+
+use std::collections::{HashMap, HashSet};
 
 use gpui::{
-    AnyElement, App, AppContext, Context, Div, Entity, FontWeight, IntoElement, Render,
-    SharedString, Subscription, Window, div, prelude::*, px,
+    AnyElement, App, AppContext, Context, Div, Entity, Hsla, IntoElement, Render, SharedString,
+    Styled, Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, WindowExt,
+    Disableable,
     button::{Button, ButtonVariants},
-    date_picker::DatePickerState,
-    input::{InputEvent, InputState},
     progress::Progress,
 };
 use jiff::civil::Date;
 use ows_api::projects::project_get::{Dependency, Milestone, Plan, Project};
 use ows_ui::{
-    Named, Paints, When, Words,
-    checkbox::Checkbox,
+    Calls, MEDIUM, Named, Paints, When, Words, Workspace,
     parts::{
-        Ask, Pressed, button, card, column, field, glyph, icon_button, input, pointed, quiet, row,
-        small_input, symbol, toast,
+        Pressed, Waits, Worded, bare, button, column, glyph, quiet, quiet_cut, row, small_button,
+        symbol,
     },
-    pick::{Day, date_field},
-    pieces::{app_color, soft_tile},
+    tip::Tip,
 };
+use serde_json::json;
 
 use crate::{
-    form::written,
-    goal::{Goal, Record, zone},
-    groups::fresh,
-    pick_task::{PickTask, Picked},
+    bits::short_day,
+    dashboard::change,
+    fold::{fold, wrong},
+    goal::{Goal, Record, Update, zone},
+    intake::Intake,
+    rules::{self, Editor},
     sources::{Item, start_of},
+    work::{Work, label},
 };
+use links::links;
+pub use milestone::{milestone, milestone_on};
 
-fn ordered(plan: &Plan) -> Vec<Milestone> {
+/// How many tasks or connections a form shows at once.
+const MANY: usize = 50;
+
+pub fn ordered(plan: &Plan) -> Vec<Milestone> {
     let mut all = plan.milestones.clone();
     all.sort_by(|a, b| a.date.cmp(&b.date));
     all
+}
+pub fn day_of(mark: &Milestone, cx: &App) -> String {
+    let day = mark.date.parse::<Date>().unwrap_or_default();
+    short_day(start_of(day, &zone(cx)), cx)
+}
+/// How much of the plan is done: of its milestones, or of its tasks where it has none.
+pub fn share(plan: &Plan, tasks: &[Item]) -> Option<f32> {
+    let (done, all) = if plan.milestones.is_empty() {
+        let done = tasks.iter().filter(|task| task.done()).count();
+        (done, tasks.len())
+    } else {
+        let done = plan.milestones.iter().filter(|mark| mark.done).count();
+        (done, plan.milestones.len())
+    };
+    (all > 0).then(|| done as f32 / all as f32 * 100.)
+}
+/// When the last task that is still open is planned to end.
+pub fn finish(tasks: &[Item]) -> Option<i64> {
+    let open = tasks.iter().filter(|task| !task.done());
+    open.filter_map(|task| task.end).max()
 }
 
 /// The objective, what comes next, and how far it is.
 pub fn summary(goal: &Project, tasks: &[Item], edit: Option<Button>, cx: &App) -> Option<Div> {
     let plan = goal.plan();
     let marks = ordered(&plan);
-    let next = marks.iter().find(|mark| !mark.done);
     let said = |text: &Option<String>| text.clone().filter(|text| !text.is_empty());
     let (objective, criteria) = (said(&plan.objective), said(&plan.criteria));
     if objective.is_none() && criteria.is_none() && marks.is_empty() && edit.is_none() {
         return None;
     }
     let paint = cx.paint();
-    let zone = zone(cx);
-    let part = |done: usize, all: usize| (all > 0).then(|| done as f32 / all as f32 * 100.);
-    let reached = marks.iter().filter(|mark| mark.done).count();
-    let finished = tasks.iter().filter(|task| task.done()).count();
-    let share = part(reached, marks.len()).or(part(finished, tasks.len()));
+    let strong = |text: String| {
+        div()
+            .text_size(px(15.))
+            .line_height(px(22.))
+            .font_weight(MEDIUM)
+            .child(SharedString::from(text))
+    };
     let title = if objective.is_some() || edit.is_some() {
         "projects.plan.objective"
     } else {
         "projects.plan.milestones"
     };
+    let edit = edit.map(|edit| {
+        let words = if objective.is_some() {
+            "projects.edit"
+        } else {
+            "projects.plan.change"
+        };
+        row().child(bare(edit, cx).worded(cx.text(words)).px_0())
+    });
     let words = column()
         .flex_1()
         .min_w(px(220.))
-        .gap(px(2.))
+        .gap(px(3.))
         .child(quiet(cx.text(title), cx))
-        .children(objective.map(|text| {
-            div()
-                .text_size(px(15.))
-                .line_height(px(22.))
-                .font_weight(FontWeight::BOLD)
-                .child(text)
-        }))
+        .children(objective.map(strong))
         .children(criteria.map(|text| {
-            quiet(
-                format!("{} \u{b7} {text}", cx.text("projects.plan.criteria")),
-                cx,
-            )
+            let of = cx.text("projects.plan.criteria");
+            quiet(format!("{of} \u{b7} {text}"), cx)
         }))
-        .children(edit.map(|edit| row().child(edit)));
-    let next = next.map(|mark| {
-        let day = mark.date.parse::<Date>().unwrap_or_default();
-        let last = tasks
-            .iter()
-            .filter(|task| !task.done())
-            .filter_map(|task| task.end)
-            .max();
-        let late = last > goal.deadline() && goal.deadline().is_some();
+        .children(edit);
+    let next = marks.iter().find(|mark| !mark.done).map(|mark| {
+        let recent = cx.text("projects.plan.recent");
+        let last = finish(tasks).map(|last| {
+            let date = short_day(last, cx);
+            let is_late = goal.deadline().is_some_and(|deadline| last > deadline);
+            let words = cx.text_with("projects.plan.estimate", &[("date", date.into())]);
+            quiet(words, cx).when(is_late, |line| line.text_color(paint.error))
+        });
         column()
-            .w(px(200.))
-            .gap(px(2.))
-            .child(quiet(
-                format!(
-                    "{} \u{b7} {}",
-                    cx.text("projects.plan.recent"),
-                    cx.clock().date(start_of(day, &zone))
-                ),
-                cx,
-            ))
-            .child(
-                div()
-                    .truncate()
-                    .text_size(px(15.))
-                    .line_height(px(22.))
-                    .font_weight(FontWeight::BOLD)
-                    .child(ows_ui::cut::cut(mark.title.clone())),
-            )
-            .children(last.map(|last| {
-                let date = cx.clock().date(last);
-                quiet(
-                    cx.text_with("projects.plan.estimate", &[("date", date.into())]),
-                    cx,
-                )
-                .when(late, |line| line.text_color(paint.error))
-            }))
+            .min_w_0()
+            .max_w(px(320.))
+            .gap(px(3.))
+            .child(quiet(format!("{recent} \u{b7} {}", day_of(mark, cx)), cx))
+            .child(strong(mark.title.clone()))
+            .children(last)
     });
-    let bar = share.map(|share| {
+    let bar = share(&plan, tasks).map(|share| {
         let what = if marks.is_empty() {
             "projects.plan.tasks"
         } else {
             "projects.plan.milestones"
         };
+        let said = format!("{} \u{b7} {}%", cx.text(what), share.round());
+        let told = cx.text("projects.plan.readable");
         column()
-            .w(px(180.))
+            .id("plan-share")
+            .w(px(140.))
             .gap(px(8.))
-            .child(quiet(
-                format!("{} \u{b7} {}%", cx.text(what), share.round()),
-                cx,
-            ))
+            .child(quiet(said, cx))
             .child(
-                Progress::new("plan-share")
+                Progress::new("plan-meter")
                     .value(share)
                     .color(paint.primary)
-                    .h(px(6.)),
+                    .h(px(8.)),
             )
+            .tip(told)
     });
     Some(
-        card(cx).p(px(16.)).child(
-            row()
-                .items_start()
-                .flex_wrap()
-                .gap(px(24.))
-                .child(
-                    row()
-                        .flex_1()
-                        .min_w(px(260.))
-                        .items_start()
-                        .gap(px(12.))
-                        .child(soft_tile("radar", app_color("projects"), 40., cx))
-                        .child(words),
-                )
-                .children(next)
-                .children(bar),
-        ),
+        row()
+            .flex_wrap()
+            .gap_x(px(32.))
+            .gap_y(px(18.))
+            .px(px(20.))
+            .py(px(16.))
+            .rounded(px(16.))
+            .bg(paint.surface.blend(paint.primary_container.opacity(0.38)))
+            .child(words)
+            .children(next)
+            .children(bar),
     )
 }
 
 /// Whether a milestone is behind: it is past its day, or a task of it is planned to end after it.
-fn behind(mark: &Milestone, tasks: &[Item], today: Date, cx: &App) -> Option<&'static str> {
+fn behind(
+    mark: &Milestone,
+    tasks: &[Item],
+    today: Date,
+    zone: &jiff::tz::TimeZone,
+) -> Option<&'static str> {
     let day = mark.date.parse::<Date>().ok()?;
     if mark.done {
         return None;
@@ -169,68 +176,91 @@ fn behind(mark: &Milestone, tasks: &[Item], today: Date, cx: &App) -> Option<&'s
     if day < today {
         return Some("projects.plan.late");
     }
-    let end = start_of(day.tomorrow().ok()?, &zone(cx));
+    let end = start_of(day.tomorrow().ok()?, zone);
     tasks
         .iter()
         .filter(|task| mark.task_ids.contains(&task.id) && !task.done())
         .any(|task| task.overdue || task.end.is_some_and(|at| at > end))
         .then_some("projects.plan.risk")
 }
+/// The mark of a milestone.
+pub fn diamond(size: f32, color: Hsla) -> impl IntoElement {
+    let side = size * std::f32::consts::SQRT_2;
+    gpui::canvas(
+        |_, _, _| {},
+        move |bounds, _, window, _| {
+            let (middle, half) = (bounds.center(), px(size / std::f32::consts::SQRT_2));
+            let mut path = gpui::PathBuilder::fill();
+            path.move_to(gpui::point(middle.x, middle.y - half));
+            path.line_to(gpui::point(middle.x + half, middle.y));
+            path.line_to(gpui::point(middle.x, middle.y + half));
+            path.line_to(gpui::point(middle.x - half, middle.y));
+            path.close();
+            if let Ok(path) = path.build() {
+                window.paint_path(path, color);
+            }
+        },
+    )
+    .flex_none()
+    .size(px(side))
+}
 
 /// The milestones in a row, each a button that opens it, and what waits for what.
-pub fn track(
-    goal: &Entity<Goal>,
-    record: &Arc<Project>,
-    tasks: &[Item],
-    cx: &mut App,
-) -> Option<Div> {
+pub fn track(goal: &Entity<Goal>, record: &Project, tasks: &[Item], cx: &mut App) -> Option<Div> {
     let plan = record.plan();
     let edits = record.editable();
     if !edits && plan.milestones.is_empty() && plan.dependencies.is_empty() {
         return None;
     }
     let paint = cx.paint();
-    let today = cx.clock().now().date();
+    let (today, zone) = (cx.clock().now().date(), zone(cx));
     let marks = ordered(&plan).into_iter().map(|mark| {
-        let known = |id: &String| tasks.iter().find(|task| task.id == *id);
-        let there = mark.task_ids.iter().filter_map(known).collect::<Vec<_>>();
+        let there = tasks.iter().filter(|task| mark.task_ids.contains(&task.id));
+        let there = there.collect::<Vec<_>>();
         let done = there.iter().filter(|task| task.done()).count();
-        let warns = behind(&mark, tasks, today, cx);
-        let day = mark.date.parse::<Date>().unwrap_or_default();
-        let mut words = cx.clock().date(start_of(day, &zone(cx)));
+        let warns = behind(&mark, tasks, today, &zone);
+        let mut words = day_of(&mark, cx);
         if !there.is_empty() {
             words.push_str(&format!(" \u{b7} {done}/{}", there.len()));
         }
         if let Some(warns) = warns {
             words.push_str(&format!(" \u{b7} {}", cx.text(warns)));
         }
-        let (icon, color) = match (mark.done, warns) {
-            (true, _) => ("check", paint.success),
-            (_, Some(_)) => ("error", paint.error),
-            _ => ("flag", paint.primary),
+        let sign = if mark.done {
+            let check = symbol("check").size(px(16.)).flex_none();
+            check.text_color(paint.success).into_any_element()
+        } else {
+            let color = if warns.is_some() {
+                paint.error
+            } else {
+                paint.primary
+            };
+            diamond(10., color).into_any_element()
         };
         let (goal, title) = (goal.clone(), mark.title.clone());
+        let words = quiet_cut(words, cx).when(warns.is_some(), |line| line.text_color(paint.error));
         row()
             .id(SharedString::from(format!("mark {}", mark.id)))
             .relative()
             .gap(px(8.))
-            .px(px(10.))
-            .py(px(6.))
-            .max_w(px(260.))
+            .px(px(14.))
+            .py(px(8.))
             .border_1()
             .border_color(paint.outline_variant)
-            .rounded(px(8.))
+            .rounded(px(12.))
+            .text_size(px(13.))
             .when(edits, |line| {
                 line.pressed(paint.focus_ring)
                     .hover(|line| line.bg(paint.surface_hover))
                     .on_click(move |_, window, cx| milestone(&goal, Some(mark.clone()), window, cx))
             })
-            .child(symbol(icon).size(px(18.)).text_color(color))
+            .child(sign)
             .child(
                 column()
                     .min_w_0()
-                    .child(div().truncate().child(ows_ui::cut::cut(title.clone())))
-                    .child(quiet(words, cx).text_size(px(12.))),
+                    .max_w(px(210.))
+                    .child(div().min_w_0().child(ows_ui::cut::cut(title.clone())))
+                    .child(words),
             )
             .named(format!("milestone {title}"))
             .into_any_element()
@@ -238,202 +268,92 @@ pub fn track(
     let marks = marks.collect::<Vec<_>>();
     let add = edits.then(|| {
         let goal = goal.clone();
-        button("new-milestone")
-            .ghost()
+        bare(small_button("new-milestone"), cx)
             .icon(glyph("add").size(px(16.)))
-            .label(cx.text("projects.plan.new"))
+            .worded(cx.text("projects.plan.new"))
             .on_click(move |_, window, cx| milestone(&goal, None, window, cx))
             .named("new-milestone")
     });
     let shown = goal.clone();
-    let links = button("dependencies")
-        .ghost()
+    let count = plan.dependencies.len();
+    let ways = bare(small_button("dependencies"), cx)
         .icon(glyph("link").size(px(16.)))
-        .label(format!(
-            "{} \u{b7} {}",
-            cx.text("projects.plan.links"),
-            plan.dependencies.len()
-        ))
-        .on_click(move |_, window, cx| dependencies(&shown, window, cx))
+        .worded(format!("{} \u{b7} {count}", cx.text("projects.plan.links")))
+        .on_click(move |_, window, cx| links(&shown, window, cx))
         .named("dependencies");
     Some(
         row()
             .flex_wrap()
-            .gap(px(8.))
+            .gap(px(6.))
             .children(marks)
             .children(add)
-            .child(links),
+            .child(ways),
     )
 }
 
-struct Mark {
-    goal: Entity<Goal>,
-    of: Milestone,
-    fresh: bool,
-    title: Entity<InputState>,
-    day: Entity<DatePickerState>,
-    find: Entity<InputState>,
-    _heard: Subscription,
-}
-/// Opens a milestone to change it, or a new one.
-pub fn milestone(goal: &Entity<Goal>, of: Option<Milestone>, window: &mut Window, cx: &mut App) {
-    let new = of.is_none();
-    let today = cx.clock().now().date();
-    let of = of.unwrap_or_else(|| Milestone {
-        id: fresh(),
-        date: today.to_string(),
-        ..Milestone::default()
+/// Saves a plan from the version a form began with: what others changed meanwhile is not written over.
+fn keep<V: 'static>(
+    goal: &Entity<Goal>,
+    version: i64,
+    plan: &Plan,
+    window: &Window,
+    cx: &mut Context<V>,
+    then: impl FnOnce(&mut V, Option<SharedString>, &mut Window, &mut Context<V>) + 'static,
+) {
+    let id = goal.read(cx).id.clone();
+    let input = json!({ "projectId": id, "expectedVersion": version, "plan": plan });
+    let goal = goal.clone();
+    cx.call_in::<Update>(window, input, move |this, answer, window, cx| {
+        let wrong = answer.err().map(|error| cx.problem(&error));
+        goal.update(cx, |goal, cx| goal.saved(cx));
+        then(this, wrong, window, cx);
     });
-    let mark = cx.new(|cx| {
-        let title = cx.new(|cx| InputState::new(window, cx).default_value(of.title.clone()));
-        let day = date_field(Some(of.date.parse().unwrap_or(today)), window, cx);
-        let hint = cx.text("projects.plan.find");
-        let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
-        title.update(cx, |title, cx| title.focus(window, cx));
-        let heard = cx.subscribe(&find, |_, _, event: &InputEvent, cx| {
-            if matches!(event, InputEvent::Change) {
-                cx.notify();
-            }
-        });
-        Mark {
-            goal: goal.clone(),
-            of,
-            fresh: new,
-            title,
-            day,
-            find,
-            _heard: heard,
-        }
-    });
-    let (shown, asked) = (mark.clone(), mark.clone());
-    let title = if new {
-        "projects.plan.new"
-    } else {
-        "projects.plan.edit"
-    };
-    Ask::new(cx.text(title), cx.text("projects.save"))
-        .ready(move |cx| {
-            let asked = asked.read(cx);
-            let named = !asked.title.read(cx).value().trim().is_empty();
-            named && asked.day.read(cx).date().start().is_some()
-        })
-        .open(
-            move |_, _| shown.clone().into_any_element(),
-            move |window, cx| mark.update(cx, |mark, cx| mark.save(window, cx)),
-            window,
-            cx,
-        );
 }
-impl Mark {
-    fn save(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let title = self.title.read(cx).value().trim().to_owned();
-        let day = self.day.read(cx).date().start();
-        let Some(day) = day.filter(|_| !title.is_empty()) else {
-            return false;
-        };
-        self.of.title = title.chars().take(240).collect();
-        self.of.date = day.to_string();
-        let mark = self.of.clone();
-        self.goal.update(cx, |goal, cx| {
-            let change = |plan: &mut Plan| {
-                plan.milestones.retain(|one| one.id != mark.id);
-                plan.milestones.push(mark);
-            };
-            goal.save_plan(change, window, cx, |_, _, _| {});
-        });
-        true
-    }
-    fn remove(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let id = self.of.id.clone();
-        window.close_dialog(cx);
-        self.goal.update(cx, |goal, cx| {
-            let change = |plan: &mut Plan| plan.milestones.retain(|one| one.id != id);
-            goal.save_plan(change, window, cx, |_, _, _| {});
-        });
-    }
+/// What did not work, and the buttons of a form that stays until it was saved.
+fn foot(
+    error: Option<SharedString>,
+    action: Option<Button>,
+    is_busy: bool,
+    leave: impl Fn(&mut Window, &mut App) + 'static,
+    cx: &App,
+) -> Div {
+    column()
+        .w_full()
+        .gap(px(8.))
+        .children(error.map(|words| wrong(words, cx)))
+        .child(
+            row()
+                .justify_end()
+                .gap(px(8.))
+                .child(
+                    bare(button("cancel"), cx)
+                        .label(label("cancel", cx))
+                        .disabled(is_busy)
+                        .on_click(move |_, window, cx| leave(window, cx))
+                        .named("cancel"),
+                )
+                .children(action.map(|button| button.named("confirm"))),
+        )
 }
-impl Render for Mark {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tasks = self.goal.read(cx).tasks(cx);
-        let wanted = self.find.read(cx).value().trim().to_lowercase();
-        let reached = Checkbox::new("reached")
-            .label(cx.text("projects.plan.reached"))
-            .checked(self.of.done)
-            .on_click(cx.listener(|this, on: &bool, _, cx| {
-                this.of.done = *on;
-                cx.notify();
-            }));
-        let lines = tasks
-            .iter()
-            .filter(|task| task.title.to_lowercase().contains(&wanted))
-            .take(100)
-            .map(|task| {
-                let id = task.id.clone();
-                let tick = Checkbox::new(SharedString::from(id.clone()))
-                    .label(task.title.clone())
-                    .checked(self.of.task_ids.contains(&id))
-                    .on_click(cx.listener(move |this, on: &bool, _, cx| {
-                        this.of.task_ids.retain(|one| *one != id);
-                        if *on {
-                            this.of.task_ids.push(id.clone());
-                        }
-                        cx.notify();
-                    }));
-                pointed(tick, format!("of the milestone {}", task.title)).into_any_element()
-            })
-            .collect::<Vec<_>>();
-        let linked = (!tasks.is_empty()).then(|| {
-            let label = format!(
-                "{} \u{b7} {}",
-                cx.text("projects.plan.tasks"),
-                self.of.task_ids.len()
-            );
-            field(
-                label,
-                column()
-                    .gap(px(8.))
-                    .child(small_input(&self.find, cx))
-                    .child(
-                        column()
-                            .id("tasks of the milestone")
-                            .max_h(px(180.))
-                            .overflow_y_scroll()
-                            .gap(px(8.))
-                            .children(lines),
-                    ),
-                cx,
-            )
-        });
-        let remove = (!self.fresh).then(|| {
-            row().child(
-                button("remove-milestone")
-                    .ghost()
-                    .icon(glyph("delete").size(px(16.)))
-                    .label(cx.text("projects.plan.remove"))
-                    .on_click(cx.listener(|this, _, window, cx| this.remove(window, cx)))
-                    .named("remove-milestone"),
-            )
-        });
-        column()
-            .gap(px(16.))
-            .child(field(
-                cx.text("projects.plan.name"),
-                written(&self.title, "milestone-name", false, cx),
-                cx,
-            ))
-            .child(field(
-                cx.text("projects.plan.date"),
-                div()
-                    .relative()
-                    .w(px(220.))
-                    .child(Day::new(&self.day))
-                    .named("milestone-day"),
-                cx,
-            ))
-            .child(pointed(reached, "milestone-reached"))
-            .children(linked)
-            .children(remove)
-    }
+/// The button of such a form.
+fn action(words: SharedString, is_ready: bool, is_busy: bool, cx: &App) -> Button {
+    button("confirm")
+        .primary()
+        .label(words)
+        .waits(is_busy || !is_ready, cx)
+}
+/// What more there is than is shown.
+fn more(all: usize, shown: usize, show: impl Fn(&mut App) + 'static, cx: &App) -> Option<Div> {
+    (all > shown).then(|| {
+        let words = cx.text("projects.plan.moreItems");
+        let words = format!("{words} \u{b7} {}", all - shown);
+        row().child(
+            bare(small_button("more-items"), cx)
+                .worded(words)
+                .on_click(move |_, _, cx| show(cx))
+                .named("more-items"),
+        )
+    })
 }
 
 /// Whether one task after the other would lead back to the first.
@@ -454,227 +374,121 @@ pub fn turns_back(links: &[Dependency], before: &str, after: &str) -> bool {
     reached.contains(before)
 }
 
-/// From how many connections on they can be searched.
-const MANY: usize = 50;
-
-struct Links {
-    goal: Entity<Goal>,
-    find: Entity<InputState>,
-    before: Entity<PickTask>,
-    after: Entity<PickTask>,
-    _heard: Vec<Subscription>,
+/// What stands under "Plan" in the open view: how far the plan is, its milestones, the rules between its stages, and
+/// the forms work comes in by.
+pub struct Planning {
+    work: Entity<Work>,
+    rules: Option<Entity<Editor>>,
+    intake: Option<Entity<Intake>>,
+    /// Whether the rules and the forms are unfolded.
+    shown: [bool; 2],
+    _heard: Subscription,
 }
-fn dependencies(goal: &Entity<Goal>, window: &mut Window, cx: &mut App) {
-    let editable = goal.read(cx).ready().is_some_and(|goal| goal.editable());
-    let links = cx.new(|cx| {
-        let tasks = goal.read(cx).tasks(cx);
-        let mut pick = |label: &str, cx: &mut Context<Links>| {
-            let (label, tasks) = (cx.text(label), tasks.clone());
-            cx.new(|cx| PickTask::new(label, tasks, window, cx))
-        };
-        let (before, after) = (
-            pick("projects.plan.before", cx),
-            pick("projects.plan.after", cx),
-        );
-        let hint = cx.text("projects.plan.findLink");
-        let find = cx.new(|cx| InputState::new(window, cx).placeholder(hint));
-        let heard = vec![
-            cx.observe(goal, |_, _, cx| cx.notify()),
-            cx.subscribe(&find, |_, _, event: &InputEvent, cx| {
-                if matches!(event, InputEvent::Change) {
-                    cx.notify();
-                }
-            }),
-            cx.subscribe(&before, |_, _, _: &Picked, cx| cx.notify()),
-            cx.subscribe(&after, |_, _, _: &Picked, cx| cx.notify()),
-        ];
-        Links {
-            goal: goal.clone(),
-            find,
-            before,
-            after,
+impl Planning {
+    pub fn new(work: Entity<Work>, _: &mut Window, cx: &mut Context<Self>) -> Self {
+        let heard = cx.observe(&work, |_, _, cx| cx.notify());
+        Self {
+            work,
+            rules: None,
+            intake: None,
+            shown: [false; 2],
             _heard: heard,
         }
-    });
-    let (shown, asked) = (links.clone(), links.clone());
-    let action = if editable {
-        "projects.plan.add"
-    } else {
-        "projects.workspace.done"
-    };
-    Ask::new(cx.text("projects.plan.links"), cx.text(action))
-        .width(620.)
-        .ready(move |cx| !editable || asked.read(cx).chosen(cx).is_some())
-        .open(
-            move |_, _| shown.clone().into_any_element(),
-            move |window, cx| !editable || links.update(cx, |links, cx| links.add(window, cx)),
-            window,
-            cx,
-        );
-}
-impl Links {
-    /// The two tasks to connect, once both are chosen.
-    fn chosen(&self, cx: &App) -> Option<(Item, Item)> {
-        let before = self.before.read(cx).chosen.clone();
-        before.zip(self.after.read(cx).chosen.clone())
     }
-    fn add(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some((before, after)) = self.chosen(cx) else {
-            return false;
-        };
-        let Some(goal) = self.goal.read(cx).ready() else {
-            return false;
-        };
-        let known = goal.plan().dependencies;
-        let there = known
-            .iter()
-            .any(|link| link.before == before.id && link.after == after.id);
-        if there || turns_back(&known, &before.id, &after.id) {
-            toast(cx.text("projects.plan.cycle"), window, cx);
-            return false;
+    fn turn(&mut self, at: usize, window: &mut Window, cx: &mut Context<Self>) {
+        self.shown[at] = !self.shown[at];
+        // What stands there is read once somebody looks at it, and keeps what is written in it.
+        let goal = self.work.read(cx).goal.clone();
+        if at == 0 && self.rules.is_none() {
+            self.rules = Some(cx.new(|cx| Editor::new(goal, None, cx)));
+        } else if at == 1 && self.intake.is_none() {
+            self.intake = Some(cx.new(|cx| Intake::new(goal, window, cx)));
         }
-        for pick in [&self.before, &self.after] {
-            pick.update(cx, |pick, cx| pick.clear(cx));
-        }
-        self.goal.update(cx, |goal, cx| {
-            let link = Dependency {
-                before: before.id,
-                after: after.id,
-            };
-            goal.save_plan(
-                |plan| plan.dependencies.push(link),
-                window,
-                cx,
-                |_, _, _| {},
-            );
-        });
-        false
+        cx.notify();
     }
-    fn draw_link(
+    fn draw_part(
         &self,
-        link: &Dependency,
-        tasks: &[Item],
-        edits: bool,
+        at: usize,
+        name: &'static str,
+        words: String,
+        body: Option<AnyElement>,
         cx: &mut Context<Self>,
-    ) -> AnyElement {
-        let title = |id: &str| {
-            let title = title_of(tasks, id).map(|title| SharedString::from(title.to_owned()));
-            title.unwrap_or_else(|| cx.text("projects.panel.unavailable"))
-        };
-        let (before, after) = (title(&link.before), title(&link.after));
-        let name = format!("unlink {before} {after}");
-        let gone = link.clone();
+    ) -> Div {
         let paint = cx.paint();
-        let remove = edits.then(|| {
-            icon_button(
-                SharedString::from(name.clone()),
-                "close",
-                cx.text("projects.plan.remove"),
-            )
-            .disabled(self.goal.read(cx).busy)
-            .on_click(cx.listener(move |this, _, window, cx| {
-                let gone = gone.clone();
-                this.goal.update(cx, |goal, cx| {
-                    let change = |plan: &mut Plan| plan.dependencies.retain(|one| *one != gone);
-                    goal.save_plan(change, window, cx, |_, _, _| {});
-                });
-            }))
-            .named(name)
-        });
-        row()
-            .flex_none()
-            .h(px(36.))
-            .gap(px(8.))
-            .border_b_1()
+        let this = cx.entity();
+        let turn = move |window: &mut Window, cx: &mut App| {
+            this.update(cx, |this, cx| this.turn(at, window, cx));
+        };
+        let line = fold(name, words, self.shown[at], turn, cx).text_size(px(16.));
+        let line = line.named(name);
+        column()
+            .p(px(16.))
+            .gap(px(10.))
+            .rounded(px(12.))
+            .border_1()
             .border_color(paint.outline_variant)
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(before)),
-            )
-            .child(symbol("chevron_right").size(px(16.)))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .truncate()
-                    .child(ows_ui::cut::cut(after)),
-            )
-            .children(remove)
-            .into_any_element()
+            .child(line)
+            .children(body.filter(|_| self.shown[at]))
     }
 }
-impl Render for Links {
+impl Render for Planning {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let Some(goal) = self.goal.read(cx).ready() else {
+        let goal = self.work.read(cx).goal.clone();
+        let Some(record) = goal.read(cx).ready() else {
             return column();
         };
-        let tasks = self.goal.read(cx).tasks(cx);
-        let (links, edits) = (goal.plan().dependencies, goal.editable());
-        let wanted = self.find.read(cx).value().trim().to_lowercase();
-        let find = (links.len() > MANY).then(|| {
-            div()
-                .relative()
-                .child(input(&self.find, cx))
-                .named("find-link")
+        let tasks = goal.read(cx).tasks(cx);
+        let edit = (record.manages() && record.active()).then(|| {
+            let goal = goal.clone();
+            small_button("edit-plan").on_click(move |_, window, cx| change(&goal, window, cx))
         });
-        let lines = links
-            .iter()
-            .filter(|link| mentions(link, &tasks, &wanted))
-            .map(|link| self.draw_link(link, &tasks, edits, cx))
-            .collect::<Vec<_>>();
-        let fields = (edits && tasks.len() > 1).then(|| {
-            row()
-                .items_start()
-                .gap(px(12.))
-                .child(
-                    div()
-                        .relative()
-                        .flex_1()
-                        .min_w_0()
-                        .child(self.before.clone())
-                        .named("before"),
-                )
-                .child(
-                    div()
-                        .relative()
-                        .flex_1()
-                        .min_w_0()
-                        .child(self.after.clone())
-                        .named("after"),
-                )
+        let track = track(&goal, &record, &tasks, cx);
+        let edits = record.editable();
+        let rules = (edits && record.manages() && rules::has_stages(&record)).then(|| {
+            let count = rules::gates(&record).len();
+            let mut words = cx.text("projects.updates.rules").to_string();
+            if count > 0 {
+                words.push_str(&format!(" \u{b7} {count}"));
+            }
+            let body = self.rules.clone().map(IntoElement::into_any_element);
+            self.draw_part(0, "plan-rules", words, body, cx)
         });
-        let needs = (tasks.len() < 2).then(|| quiet(cx.text("projects.plan.need"), cx));
+        let forms = (edits && Workspace::of(cx).has("forms")).then(|| {
+            let words = cx.text("projects.updates.forms").to_string();
+            let body = self.intake.clone().map(IntoElement::into_any_element);
+            self.draw_part(1, "plan-forms", words, body, cx)
+        });
         column()
-            .gap(px(16.))
-            .children(find)
-            .child(
-                column()
-                    .id("links")
-                    .max_h(px(260.))
-                    .overflow_y_scroll()
-                    .children(lines),
-            )
-            .children(fields)
-            .children(needs)
+            .relative()
+            .gap(px(12.))
+            .children(summary(&record, &tasks, edit, cx))
+            .children(track)
+            .children(rules)
+            .children(forms)
+            .named("planning")
     }
-}
-
-fn title_of<'a>(tasks: &'a [Item], id: &str) -> Option<&'a str> {
-    let task = tasks.iter().find(|task| task.id == id);
-    task.map(|task| task.title.as_str())
-}
-/// Whether one of the two tasks is called what is looked for.
-fn mentions(link: &Dependency, tasks: &[Item], wanted: &str) -> bool {
-    let named = |id| title_of(tasks, id).is_some_and(|it| it.to_lowercase().contains(wanted));
-    wanted.is_empty() || named(&link.before) || named(&link.after)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn task(id: &str, status: &str, end: Option<i64>) -> Item {
+        Item {
+            id: id.into(),
+            status: status.into(),
+            end,
+            ..crate::sources::task("", "", &serde_json::Value::Null, &jiff::tz::TimeZone::UTC)
+        }
+    }
+    fn mark(date: &str, done: bool, tasks: &[&str]) -> Milestone {
+        Milestone {
+            date: date.into(),
+            done,
+            task_ids: tasks.iter().map(|id| (*id).to_owned()).collect(),
+            ..Milestone::default()
+        }
+    }
 
     #[test]
     fn a_task_never_waits_for_itself() {
@@ -686,5 +500,37 @@ mod tests {
         assert!(turns_back(&links, "c", "a"));
         assert!(turns_back(&links, "a", "a"));
         assert!(!turns_back(&links, "a", "c"));
+    }
+
+    #[test]
+    fn a_plan_is_as_far_as_its_milestones_and_without_them_as_its_tasks() {
+        let tasks = [task("a", "done", Some(9)), task("b", "open", Some(5))];
+        let mut plan = Plan::default();
+        assert_eq!(share(&plan, &[]), None);
+        assert_eq!(share(&plan, &tasks), Some(50.));
+        plan.milestones = vec![mark("2027-01-01", true, &[])];
+        assert_eq!(share(&plan, &tasks), Some(100.));
+        // What is done says nothing of when the rest ends.
+        assert_eq!(finish(&tasks), Some(5));
+    }
+
+    #[test]
+    fn a_milestone_is_late_after_its_day_and_at_risk_by_a_task_that_ends_after_it() {
+        let utc = jiff::tz::TimeZone::UTC;
+        let today = jiff::civil::date(2027, 1, 4);
+        let after = start_of(jiff::civil::date(2027, 1, 6), &utc) + 1;
+        let tasks = [task("a", "open", Some(after)), task("b", "open", None)];
+        let told = |mark: &Milestone| behind(mark, &tasks, today, &utc);
+        assert_eq!(
+            told(&mark("2027-01-03", false, &[])),
+            Some("projects.plan.late")
+        );
+        assert_eq!(told(&mark("2027-01-03", true, &[])), None);
+        assert_eq!(
+            told(&mark("2027-01-05", false, &["a"])),
+            Some("projects.plan.risk")
+        );
+        assert_eq!(told(&mark("2027-01-05", false, &["b"])), None);
+        assert_eq!(told(&mark("2027-01-06", false, &["a"])), None);
     }
 }

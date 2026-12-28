@@ -3,6 +3,12 @@ projects.policy.answerForDate
 projects.policy.get
 projects.policy.markOpened
 projects.policy.mine
+projects.preferences.get
+projects.preferences.save
+projects.progress.change
+projects.progress.draft
+projects.progress.get
+projects.project.actions
 projects.project.advisor.list
 projects.project.advisor.run
 projects.project.advisor.update
@@ -28,3 +34,7 @@ projects.project.update
 projects.project.watch.create
 projects.project.watch.dismiss
 projects.project.watch.list
+projects.thread.attach
+projects.work.change
+projects.work.check
+projects.work.query

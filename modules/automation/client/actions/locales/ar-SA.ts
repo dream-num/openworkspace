@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "تحقق مما إذا كانت التبعيات الشخصية تمنع تشغيل سير العمل دون إرجاع المصادر أو محتوى الذاكرة.",
   "flows.actionDescription.projects.progress.draft": "أعدّ مسودة خاصة للمدير استنادًا إلى أعداد المهام الحالية.",
   "flows.actionDescription.projects.progress.get":
     "اقرأ التحديثات المنشورة فقط دون المهام أو الأشخاص أو المصادر أو المسودات.",

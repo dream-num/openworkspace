@@ -1,4 +1,6 @@
 export default {
+  "flows.actionDescription.copilot.assets.check":
+    "출처나 메모리 내용을 반환하지 않고 개인 종속 항목이 흐름 실행을 차단하는지 확인합니다.",
   "flows.actionDescription.projects.progress.draft": "현재 작업 통계로 관리자용 비공개 초안을 만듭니다.",
   "flows.actionDescription.projects.progress.get": "게시된 보고만 읽습니다. 작업, 사용자, 출처 및 초안은 제외됩니다.",
   "flows.actionDescription.projects.progress.change":

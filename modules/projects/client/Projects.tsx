@@ -1,6 +1,7 @@
 import { useFeatureSuite, useSession } from "@open-workspace/client-core/account";
 import { AgentEntryMark } from "@open-workspace/client-core/AgentEntryMark";
 import type { AppPageProps } from "@open-workspace/client-core/apps";
+import { callCapability } from "@open-workspace/client-core/capabilities";
 import { PageSurface } from "@open-workspace/client-core/frames/PageSurface";
 import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { displayDateTime } from "@open-workspace/client-core/model";
@@ -9,13 +10,14 @@ import { useProjectIdentity } from "@open-workspace/client-core/project-identity
 import { errorText } from "@open-workspace/client-core/shell";
 import { focusSecretaryComposer } from "@open-workspace/client-core/surface";
 import { UserText } from "@open-workspace/client-core/text";
+import { Dialog } from "@open-workspace/client-core/ui/Dialog";
 import { FolderKanban, Plus, Search } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
 import { FEATURE_SUITES } from "@open-workspace/core/feature-suites";
 import type { ProjectRecord } from "@open-workspace/core/projects";
-import { lazy, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Portfolio } from "./Portfolio";
 import { projectApi } from "./project-api";
 import type { ProjectListScope } from "./project-api";
@@ -25,7 +27,60 @@ import { FocusPage } from "./WorkReview";
 import "./records.css";
 import "./projects.css";
 
-const MyPoliciesView = lazy(() => import("./MyPoliciesView").then((module) => ({ default: module.MyPoliciesView })));
+// Keep old citations usable without a second document browser.
+interface LegacySource {
+  title: string;
+  versionNumber: number;
+  rulesText: string;
+  summary: string;
+  driveFileId?: string;
+  effectiveFrom?: string;
+}
+
+function SourceLink({ id }: { id: string | null }) {
+  const t = useT();
+  const [source, setSource] = useState<LegacySource>();
+  useEffect(() => {
+    if (!id) {
+      location.replace("#/shared-drives");
+      return;
+    }
+    let live = true;
+    callCapability<LegacySource>("projects.policy.get", { policyId: id })
+      .then((record) => {
+        if (!live) return;
+        if (record.driveFileId) location.replace("#/file/" + encodeURIComponent(record.driveFileId));
+        else setSource(record);
+      })
+      .catch(() => {
+        if (live) location.replace("#/shared-drives");
+      });
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  if (!source) return <LoadingBar />;
+  return (
+    <Dialog
+      open
+      title={<UserText>{source.title}</UserText>}
+      closeLabel={t("workspace.close")}
+      onOpenChange={(open) => {
+        if (!open) location.replace("#/shared-drives");
+      }}
+    >
+      <span>{t("projects.policies.versionBadge", { version: source.versionNumber })}</span>
+      {source.effectiveFrom && <> · {t("projects.policies.effectiveFromLabel", { date: source.effectiveFrom })}</>}
+      <p>
+        <UserText>{source.summary}</UserText>
+      </p>
+      <div className="prj-source-text">
+        <UserText>{source.rulesText}</UserText>
+      </div>
+    </Dialog>
+  );
+}
+
 const home = "#/projects";
 const href = (id: string) => home + "/p/" + encodeURIComponent(id);
 
@@ -43,7 +98,7 @@ export default function Projects(props: AppPageProps) {
     <PageSurface mode="workspace" app={app} className="ph prj-page" chrome={{ bodyClassName: "prj-layout" }}>
       <main className="prj-main">
         {view === "policies" && policies ? (
-          <MyPoliciesView locale={locale} initialPolicyId={params.get("policy") ?? undefined} />
+          <SourceLink key={workspaceId + route} id={params.get("policy")} />
         ) : view === "focus" || (view === "team" && id) ? (
           <FocusPage key={route} hub={view === "team" ? decodeURIComponent(id) : undefined} />
         ) : view === "portfolio" ? (
@@ -84,7 +139,6 @@ function ProjectList({
   const t = useT();
   const locale = useLocale();
   const identity = useProjectIdentity();
-  const policies = useFeatureSuite(FEATURE_SUITES.policies);
   const assistant = useAssistantAvailable();
   const [creating, setCreating] = useState(false);
   useEffect(() => {
@@ -145,7 +199,6 @@ function ProjectList({
         <div className="prj-actions">
           <a href="#/projects/focus">{t("projects.pulse.focus")}</a>
           <a href="#/projects/portfolio">{t("projects.updates.portfolio")}</a>
-          {policies && <a href="#/projects/policies">{t("projects.nav.myPolicies")}</a>}
           {identity.canInitiateGoal && assistant && (
             <button
               type="button"

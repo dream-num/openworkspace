@@ -51,6 +51,31 @@ test("a permission request from the same agent still reaches attention and the b
   );
 });
 
+test("request outcomes open the request without creating another decision", () => {
+  for (const state of ["approved", "declined", "cancelled", "lapsed"] as const) {
+    const notice = requestNotification({
+      ...news,
+      what: state,
+      request: { ...news.request, state, payload: undefined },
+    });
+    assert.equal(notice?.link, requestPage(news.request.id));
+    assert.equal(notice?.attention?.decision, false);
+  }
+});
+
+test("Drive keeps the file review link but retires it without a second result", () => {
+  const request = {
+    ...news.request,
+    payload: { approvalId: "review", stepId: "sign" },
+    resource: { type: "drive.file", id: "sheet" },
+    capability: "drive.approval.decide",
+  };
+  assert.equal(requestNotification({ ...news, request })?.attention?.decision, true);
+  for (const what of ["approved", "declined", "cancelled"] as const) {
+    assert.equal(requestNotification({ ...news, request, what }), undefined);
+  }
+});
+
 test("a change that publishes on approval opens the full comparison without quick actions", () => {
   const notice = requestNotification({
     ...news,

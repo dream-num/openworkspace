@@ -7,6 +7,7 @@ export default {
   "notifications.notice.delivery.author": "Autor nie może już wysyłać ogłoszeń.",
   "notifications.notice.delivery.cancelled": "Anulowano wysyłkę.",
   "notifications.notice.delivery.stopped": "Wysyłka zatrzymana. Przed ponowną próbą sprawdź uprawnienia i ogłoszenie.",
+  "notifications.request.fileReview": "{who} prosi o zatwierdzenie pliku „{name}” (wersja {version})",
   "notifications.request.review": "Prośba od {who} o sprawdzenie zmian w „{name}”",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Przekazano: {title}",

@@ -168,6 +168,8 @@ export function createProgressDraft(options: GoalAdvisorServiceOptions) {
               (context.localization?.uiLocale ?? "en-US") +
               ". Use only these counts visible to the reviewer. Completed is the all-time total. When firstShare is true never mention a previous update or finished. Otherwise mention finished since the last share. " +
               "Waiting is the subset of open tasks waiting on unfinished predecessors, not necessarily overdue. Submitted is the number of tasks awaiting a progress review. " +
+              "When positive, mention highPriorityOpen (open high-priority tasks) and parentsWithOpenChildren (open parents with unfinished subtasks). " +
+              "These counts can overlap. Never add them or infer a dependency from a parent relationship. " +
               "Mention open and overdue counts. If waiting is positive state the count and prioritize clearing prerequisites. No names, dates, commitments, inferred health or invented facts. Suggest a next step. Plain text only.",
           },
           { role: "user", content: JSON.stringify(facts) },

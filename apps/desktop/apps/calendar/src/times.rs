@@ -34,6 +34,8 @@ use ows_ui::{
 /// How a series ends.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Ending {
+    /// With the project it is made in.
+    Project,
     Never,
     On,
     After,
@@ -54,6 +56,10 @@ pub struct Times {
     pub stand: Stand,
     /// Whether it asks when the repetition ends: for a meeting that is made here.
     pub ends: bool,
+    /// Until when the project goes that it is made in, with which a repetition ends unless something else is chosen.
+    pub deadline: Option<Date>,
+    /// It ends with the project.
+    by_project: bool,
     first: Entity<DatePickerState>,
     last: Entity<DatePickerState>,
     start: Entity<TimeFieldState>,
@@ -167,6 +173,7 @@ impl Times {
                 let SelectEvent::Confirm(zone) = event;
                 if let Some(zone) = zone {
                     this.zone = zone.to_string();
+                    this.end_with_project();
                     cx.emit(TimesChanged);
                 }
             }),
@@ -204,6 +211,8 @@ impl Times {
             repeats: true,
             stand: Stand::Beside,
             ends: false,
+            deadline: None,
+            by_project: false,
             first,
             last,
             start,
@@ -236,6 +245,7 @@ impl Times {
     }
     /// The fields say what the slot is.
     fn show(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.end_with_project();
         for (field, date) in [(&self.first, self.slot.first), (&self.last, self.slot.last)] {
             let date = Picked::Single(Some(date));
             if field.read(cx).date() != date {
@@ -281,26 +291,45 @@ impl Times {
 
     fn repeat(&mut self, rule: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         self.rule = rule.as_deref().and_then(Rule::parse);
+        self.by_project = self.deadline.is_some();
+        self.end_with_project();
         self.interval
             .update(cx, |field, cx| field.set_value("1", window, cx));
         cx.emit(TimesChanged);
         cx.notify();
     }
 
+    /// The project's last day, where that is not over when it begins.
+    fn deadline(&self) -> Option<Date> {
+        self.deadline.filter(|last| self.slot.first <= *last)
+    }
+    /// A repetition goes on until the project's last day, which counts from what it begins with now.
+    fn end_with_project(&mut self) {
+        match self.deadline() {
+            Some(last) if self.by_project => self.end_on(last),
+            None if self.by_project => self.end_by_nothing(),
+            _ => {}
+        }
+    }
+    fn end_by_nothing(&mut self) {
+        if let Some(rule) = &mut self.rule {
+            (rule.count, rule.until) = (None, None);
+        }
+    }
+
     fn ending(&self) -> Ending {
         match &self.rule {
+            Some(_) if self.by_project && self.deadline().is_some() => Ending::Project,
             Some(rule) if rule.count.is_some() => Ending::After,
             Some(rule) if rule.until.is_some() => Ending::On,
             _ => Ending::Never,
         }
     }
     fn end_by(&mut self, ending: Ending, window: &mut Window, cx: &mut Context<Self>) {
+        self.by_project = ending == Ending::Project;
         match ending {
-            Ending::Never => {
-                if let Some(rule) = &mut self.rule {
-                    (rule.count, rule.until) = (None, None);
-                }
-            }
+            Ending::Project => self.end_with_project(),
+            Ending::Never => self.end_by_nothing(),
             Ending::After => {
                 let count = self.count.read(cx).value().trim().parse().unwrap_or(2);
                 if let Some(rule) = &mut self.rule {
@@ -412,7 +441,13 @@ impl Times {
             (Ending::After, "calendar.project.byCount"),
             (Ending::Never, "calendar.project.noEnd"),
         ];
-        let endings = endings.map(|(ending, id)| (ending, cx.text(id))).to_vec();
+        let by_project = self.deadline().map(|last| {
+            let given = [("date", last.to_string().into())];
+            let text = cx.text_with("calendar.project.byDeadline", &given);
+            (Ending::Project, text)
+        });
+        let endings = endings.map(|(ending, id)| (ending, cx.text(id)));
+        let endings: Vec<_> = by_project.into_iter().chain(endings).collect();
         let (this, ending) = (cx.entity(), self.ending());
         let label = cx.text("calendar.project.end");
         let until = (ending == Ending::On).then(|| {

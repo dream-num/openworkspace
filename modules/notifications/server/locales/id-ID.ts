@@ -6,6 +6,7 @@ export default {
   "notifications.notice.delivery.author": "Penulis tidak lagi dapat mengirim pengumuman.",
   "notifications.notice.delivery.cancelled": "Pengiriman dibatalkan.",
   "notifications.notice.delivery.stopped": "Pengiriman dihentikan. Periksa izin dan pengumuman sebelum mencoba lagi.",
+  "notifications.request.fileReview": "{who} meminta persetujuan Anda untuk {name} (versi {version})",
   "notifications.request.review": "{who} meminta peninjauan perubahan pada “{name}”",
   "notifications.attention.custom": "{text}",
   "notifications.attention.handover.title": "Dialihkan: {title}",

@@ -30,6 +30,7 @@ use ows_api::todos::{
 };
 use ows_ui::{
     Calls, Entry, Loaded, Named, Page, Paints, Route, When, Words, Workspace,
+    collect::ask_collects,
     lists::Lists,
     mention::Notice,
     page,
@@ -98,11 +99,13 @@ pub struct Todos {
     rules: Entity<Rules>,
     /// Says who will be told that they were named in a to-do, with Undo.
     _mentions: Entity<Notice>,
+    /// Whether the person has a project that takes tasks.
+    collects: bool,
     /// Raised by each change made here and by each question. An answer that was asked for before it is out of date, and
     /// another follows.
     turn: usize,
     _detail: Option<Subscription>,
-    _heard: [Subscription; 2],
+    _heard: [Subscription; 3],
 }
 
 impl Todos {
@@ -124,6 +127,7 @@ impl Todos {
             &["todos.", "projects.project.", "authorization.access."],
             Self::read,
         );
+        let projects = cx.follow(&["projects.project."], Self::ask_collects);
         let here = cx.weak_entity();
         let mentions = cx.new(|cx| {
             Notice::new("todos", window, cx).on_undone(move |undone, window, cx| {
@@ -146,12 +150,23 @@ impl Todos {
             room: 0.,
             rules: cx.new(Rules::new),
             _mentions: mentions,
+            collects: false,
             turn: 0,
             _detail: None,
-            _heard: [wrote, changed],
+            _heard: [wrote, changed, projects],
         };
         this.read(cx);
+        this.ask_collects(cx);
         this
+    }
+
+    fn ask_collects(&mut self, cx: &mut Context<Self>) {
+        if Workspace::of(cx).has("projects") {
+            ask_collects(cx, |this, collects, cx| {
+                this.collects = collects;
+                cx.notify();
+            });
+        }
     }
 
     fn read(&mut self, cx: &mut Context<Self>) {

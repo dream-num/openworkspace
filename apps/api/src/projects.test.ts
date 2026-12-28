@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { routes } from "@open-workspace/core/api";
 import { PROJECT_CAPABILITIES as caps } from "@open-workspace/core/projects";
-import type { GoalBinding, ProjectIdentitySnapshot, ProjectRecord } from "@open-workspace/core/projects";
+import type {
+  GoalBinding,
+  ProjectIdentitySnapshot,
+  ProjectRecord,
+  ProjectWorkResult,
+} from "@open-workspace/core/projects";
 import { accountsServerOn } from "./testing.ts";
 import type { Headers } from "./testing.ts";
 
@@ -185,6 +190,18 @@ for (const engine of ["sqlite", "postgres"] as const) {
           rows: [{ taskId: assetTask.id, values: [asset] }],
         },
       });
+      const assets = () => run<ProjectWorkResult>(caps.workQuery, { projectIds: [projectId], fields: ["asset"] });
+      const byFile = () =>
+        run<ProjectWorkResult>(caps.workQuery, {
+          projectIds: [projectId],
+          filters: [{ field: "asset", value: fileId }],
+        });
+      assert.deepEqual((await assets()).items[0].fieldValues, [asset]);
+      assert.equal((await byFile()).total, 1);
+      await http("drive.access.revoke", share, colleague);
+      assert.deepEqual((await assets()).items[0].fieldValues, [{ fieldId: "asset", values: [] }]);
+      assert.equal((await byFile()).total, 0);
+      await grant();
       assert.deepEqual(await run(caps.goalUnbind, { projectId, resource, bindingId: latest.id }), { removed: true });
       await assertDenied(caps.materialRead, { projectId, bindingId: latest.id }, owner);
       assert.deepEqual((await get()).plan?.work?.rows[0]?.values, [asset]);

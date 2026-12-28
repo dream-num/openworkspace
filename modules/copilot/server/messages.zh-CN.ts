@@ -1,4 +1,5 @@
 export default {
+  "copilot.notify.learning.assets": "有资料已变更或到期，查看受影响的工作",
   "copilot.starter.tasks": "待办",
   "copilot.starter.calendar": "日程",
   "copilot.starter.approvals": "待审批",
@@ -153,6 +154,7 @@ export default {
     "第 {row} 行第 {column} 列的合计公式包含了自身。文件尚未保存。请从第 1 行开始计数，计入表头，修正范围后重试。",
   "copilot.output.exists": "文件 {id} 已保存。请读取并直接修正该文件。仅在需要另建文件时使用不同名称。",
   "copilot.output.incompleteCall": "最后一次工具请求格式不完整，未执行。请先核对之前已完成的步骤，再继续。",
+  "copilot.output.statement": "原文",
   "copilot.output.unverified": "草稿已保存。本轮已达到调用上限，未能核实全部修改。",
   "copilot.output.editNotSaved": "未能核实修改是否已保存。请检查选中的原文后重试。",
   "copilot.output.reviewDraft": "修改已保存为草稿，原文未变。你可以在“待我确认”中对比改动，再决定是否采用。",
@@ -210,6 +212,13 @@ export default {
   "copilot.notify.conversation.due": "你有一项待办明天到期。",
   "copilot.notify.conversation.pastDueReminder": "这条待办提醒已失效。",
   "copilot.notify.conversation.projects": "有项目需要跟进",
+  "copilot.notify.welcome": "{agent} 已安排首次检查",
+  "copilot.notify.firstCheck": "查看下次检查时间、秘书的工作范围，以及如何暂停后台工作。",
+  "copilot.notify.learning.memory": "要记住你多次提到的偏好吗？",
+  "copilot.notify.learning.knowledge": "有几个反复讨论的主题，查看相关资料",
+  "copilot.notify.learning.skill": "你多次完成了同类任务，要保存为技能吗？",
+  "copilot.learning.preference":
+    "你在三个不同的日期都提到“{preference}”。如果希望以后的对话也遵循这条偏好，请告诉我记住它。",
   "copilot.notify.conversation.plan": "秘书已准备好跟进事项，请审阅。",
   "copilot.notify.conversation.highlight": "与你有关的聊天消息",
   "copilot.notify.conversation.minutes": "会议纪要与后续行动",

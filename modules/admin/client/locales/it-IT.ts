@@ -1354,11 +1354,9 @@ export default {
     "Approvazioni, Moduli, Flussi, Connessioni esterne e tracciamento tra sistemi.",
   "admin.featureSuites.suite.policies.include.0":
     "Criteri approvati e bloccati con date di decorrenza e tracciamento delle sostituzioni",
-  "admin.featureSuites.suite.policies.include.1":
-    "Vista personale «I miei criteri» e risposte dell’assistente in base alla data",
+  "admin.featureSuites.suite.policies.include.1": "Risposte per data basate su fonti autorizzate",
   "admin.featureSuites.suite.policies.name": "Criteri in vigore",
-  "admin.featureSuites.suite.policies.summary":
-    "Criteri approvati e bloccati con date di decorrenza, «I miei criteri» e risposte dell’assistente in base alla data.",
+  "admin.featureSuites.suite.policies.summary": "Consulta la versione in vigore in una data specifica.",
   "admin.featureSuites.suite.projects.core.include.0":
     "Autorizzazioni per creare progetti, dashboard condivise, ruoli dei partecipanti, richieste di approvazione e riferimenti storici",
   "admin.featureSuites.suite.projects.core.include.1": "Messaggi, riunioni e versioni dei file collegati",

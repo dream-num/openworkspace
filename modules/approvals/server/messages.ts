@@ -258,7 +258,8 @@ export default {
   "approvals.notify.assigned": "Approval needed: {title} ({step})",
   "approvals.notify.summary": "{summary}",
   "approvals.notify.copied": "Copied on approval: {title}",
-  "approvals.notify.completed": "Approval {outcome}: {title}",
+  "approvals.notify.completed":
+    "{outcome, select, approved {Request approved} declined {Request declined} expired {Request expired} other {Request updated}}: {title}",
   "approvals.notify.returned": "Changes requested on approval: {title}",
   "approvals.notify.reminder": "Reminder: approval waiting on {title} ({step})",
   "approvals.attention.question": "Approve “{title}”?",

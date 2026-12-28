@@ -12,6 +12,8 @@ mod assistant;
 mod cited;
 #[path = "tour/copies.rs"]
 mod copies;
+#[path = "tour/delivery.rs"]
+mod delivery;
 #[path = "tour/evidence.rs"]
 mod evidence;
 #[path = "tour/layouts.rs"]
@@ -159,7 +161,7 @@ fn walk(look: &str, language: Language, mark: &str) {
     };
     walk.tour.wait("message Budget, draft 3");
     type Part = fn(&mut Walk);
-    let parts: [(&str, Part); 20] = [
+    let parts: [(&str, Part); 21] = [
         ("around", Walk::around),
         ("outside", Walk::outside),
         ("adding", Walk::adding),
@@ -171,6 +173,7 @@ fn walk(look: &str, language: Language, mark: &str) {
         ("search", Walk::search),
         ("write", Walk::write),
         ("layouts", Walk::layouts),
+        ("delivery", Walk::delivery),
         ("answers", Walk::answers),
         ("warnings", Walk::warnings),
         ("cards", Walk::cards),

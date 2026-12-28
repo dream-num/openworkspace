@@ -2,6 +2,8 @@ import { callCapability as capability } from "@open-workspace/client-core/capabi
 import { useT } from "@open-workspace/client-core/i18n";
 import { displayMoney } from "@open-workspace/client-core/localization";
 import { errorText } from "@open-workspace/client-core/shell";
+import { Badge } from "@open-workspace/client-core/ui/Badge";
+import { Button } from "@open-workspace/client-core/ui/Button";
 import { DateRangeFields } from "@open-workspace/client-core/ui/DateRangeField";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
 import { SelectControl } from "@open-workspace/client-core/ui/Select";
@@ -32,7 +34,9 @@ import type {
 } from "@open-workspace/core/process-ops";
 import { useCallback, useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { AssetUsage } from "./AssetUsage";
 import { FeedbackDashboard } from "./FeedbackDashboard";
+import { LearningRow } from "./LearningRows.tsx";
 
 interface DeptSummary {
   id: string;
@@ -81,7 +85,10 @@ interface LearningStatsResponse {
   byDepartment?: DeptStatRow[];
 }
 
-export default function LearningDataTab({ canManageLearning = true }: { canManageLearning?: boolean } = {}) {
+export default function LearningDataTab({
+  canManageLearning = true,
+  canReadReports = false,
+}: { canManageLearning?: boolean; canReadReports?: boolean } = {}) {
   const t = useT();
   const [policies, setPolicies] = useState<LearningCapturePolicy[]>([]);
   const [defaultNotice, setDefaultNotice] = useState("");
@@ -572,6 +579,7 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
       )}
 
       {/* 0. Unified R.4 Learning Loop Overview (Aggregate Rates strictly gated by Part S.1 minimumGroupSize) */}
+      {(canManageLearning || canReadReports) && <AssetUsage />}
       <section className="ad-card md-learning-card" aria-label={t("models.learning.overviewTitle")}>
         <h2>{t("models.learning.overviewTitle")}</h2>
         <p className="md-hint">{t("models.learning.overviewLead")}</p>
@@ -778,46 +786,43 @@ export default function LearningDataTab({ canManageLearning = true }: { canManag
       <section className="ad-card md-learning-card" aria-label={t("models.learning.proposalsTitle")}>
         <div className="md-heading">
           <h2>{t("models.learning.proposalsTitle")}</h2>
-          <button type="button" className="ad-button" disabled={busy} onClick={() => void scanOrgProposals()}>
+          <Button disabled={busy} onClick={() => void scanOrgProposals()}>
             {t("models.learning.proposalsScan")}
-          </button>
+          </Button>
         </div>
         {proposals.length === 0 ? (
           <p className="ad-message">{t("models.learning.noProposals")}</p>
         ) : (
-          <ul className="md-sample-list">
+          <ul className="md-lines">
             {proposals.map((prop) => (
-              <li key={prop.id} className="ad-card">
-                <div className="md-heading">
-                  <div>
-                    <strong>{prop.title}</strong>
-                    <span className="md-sub">{prop.description}</span>
-                  </div>
+              <LearningRow
+                key={prop.id}
+                kind={prop.kind === "skill" ? "skill" : "flow"}
+                title={<bdi>{prop.title}</bdi>}
+                subtitle={prop.description}
+                status={
                   <div className="ad-actions">
-                    <span className="ad-status">{t(`models.state.${prop.status}`)}</span>
+                    <Badge>{t(`models.state.${prop.status}`)}</Badge>
                     {prop.status === "proposed" && (
                       <>
-                        <button
-                          type="button"
-                          className="ad-button primary"
+                        <Button size="sm" disabled={busy} onClick={() => void decideProposal(prop.id, "decline")}>
+                          {t("models.learning.proposalDecline")}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="tonal"
                           disabled={busy}
                           onClick={() => void decideProposal(prop.id, "accept")}
                         >
-                          {t("models.learning.proposalAccept")}
-                        </button>
-                        <button
-                          type="button"
-                          className="ad-button"
-                          disabled={busy}
-                          onClick={() => void decideProposal(prop.id, "decline")}
-                        >
-                          {t("models.learning.proposalDecline")}
-                        </button>
+                          {prop.draftPayload.sourceProposal
+                            ? t("models.mine.publish")
+                            : t("models.learning.proposalAccept")}
+                        </Button>
                       </>
                     )}
                   </div>
-                </div>
-              </li>
+                }
+              />
             ))}
           </ul>
         )}

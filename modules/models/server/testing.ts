@@ -79,6 +79,7 @@ export function modelsRepositoryContract(name: string, make: () => ModelsReposit
     };
     await store.putConnection(connection("c1"));
     await store.putConnection(bare);
+    assert.equal(await store.hasEnabledModel(), false);
     assert.deepEqual(await store.connections(), [connection("c1"), bare]);
     assert.deepEqual(await store.connection("c2"), bare);
     assert.equal(await store.connection("c9"), undefined);
@@ -103,6 +104,9 @@ export function modelsRepositoryContract(name: string, make: () => ModelsReposit
     await store.putModel(model("c1", "small"));
     await store.putModel(embedding);
     await store.putModel(model("c2", "local"));
+    assert.equal(await store.hasEnabledModel(), true);
+    assert.deepEqual(await store.models("c1", "embed"), [embedding]);
+    assert.deepEqual(await store.models("c1", "local"), []);
     assert.deepEqual(
       (await store.models()).map((entry) => `${entry.connection}/${entry.model}`),
       ["c1/embed", "c1/small", "c2/local"],
@@ -147,6 +151,7 @@ export function modelsRepositoryContract(name: string, make: () => ModelsReposit
       changedBy: "ada",
     });
     await store.removeConnection("c1");
+    assert.equal(await store.hasEnabledModel(), false);
     assert.deepEqual(
       (await store.connections()).map((entry) => entry.id),
       ["c2"],

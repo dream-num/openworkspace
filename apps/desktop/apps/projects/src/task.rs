@@ -1,33 +1,49 @@
-//! A new task of the project, and an open one: when it is worked on, who does it, and its place in the plan.
+//! A new task of the project: when it is worked on, who does it, and its place in the plan. The page's form is
+//! `ProjectComposer.tsx`.
 
-mod timing;
+use std::sync::Arc;
 
-use crate::{
-    extras::{Extras, Place},
-    form::written,
-    goal::{Goal, Record, bound, me, name_of, role_text, zone_name},
-    sources::{self, Kind, PROJECT},
-    span::{Moved, Span},
-};
 use gpui::{
-    App, Context, Entity, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*,
-    px,
+    App, Context, Div, Entity, FontWeight, IntoElement, Render, SharedString, Subscription, Window,
+    div, prelude::*, px,
 };
 use gpui_component::{
-    Disableable, Selectable, WindowExt, date_picker::DatePickerState, input::InputState,
+    Disableable, WindowExt,
+    button::ButtonVariants,
+    date_picker::DatePickerState,
+    input::{InputEvent, InputState},
+    menu::DropdownMenu,
 };
-use jiff::civil::{Date, DateTime};
+use jiff::civil::Date;
 use ows_api::projects::project_get::Project;
 use ows_client::{Api, CallError};
 use ows_ui::{
-    Calls, Named, Paints, When, Words,
+    Calls, Named, Paints, When, Words, Workspace,
     checkbox::Checkbox,
-    parts::{Ask, Worded, column, field, quiet, row, small_button, toast, toast_problem},
-    pick::{Day, choice_button, date_field},
+    parts::{
+        Waits, Worded, button, column, field, framed, menu_choice, pointed, quiet_cut, row, symbol,
+        tiny_icon_button, toast,
+    },
+    pick::{Day, date_field},
+    pieces::pill,
 };
 use serde_json::json;
-use std::sync::Arc;
-pub use timing::show;
+
+use crate::{
+    bits::whose,
+    details::written_time,
+    extras::Extras,
+    fold::wrong,
+    form::written,
+    goal::{Goal, bound, me, role_text, zone_name},
+    sources::{Kind, PROJECT},
+    span::{Moved, Span},
+    work::{Work, model::people},
+};
+
+const WIDE: f32 = 560.;
+/// How long a title may be.
+const LONGEST: usize = 1024;
 
 /// What is known of a task before it is written.
 #[derive(Clone, Debug, Default)]
@@ -36,21 +52,10 @@ pub struct Draft {
     pub days: Option<(Date, Date)>,
 }
 
-fn text(at: DateTime) -> String {
-    at.strftime("%Y-%m-%dT%H:%M").to_string()
-}
-/// Puts a task where it belongs in the plan. Making the task may have changed the project, so it is read again first.
-fn save_place(api: &Api, project: &str, task: &str, place: &Place) -> Result<(), CallError> {
-    let now = sources::record(api, project)?;
-    let mut plan = now.plan();
-    place.put(&mut plan, task);
-    let input = json!({ "projectId": project, "expectedVersion": now.version, "plan": plan });
-    api.call_value(&format!("{PROJECT}.update"), &input)
-        .map(|_| ())
-}
-
 struct Compose {
     goal: Entity<Goal>,
+    /// The open view, which says where the new task goes in it.
+    work: Option<Entity<Work>>,
     record: Arc<Project>,
     title: Entity<InputState>,
     span: Entity<Span>,
@@ -61,16 +66,32 @@ struct Compose {
     /// The task that was made, when only its place in the plan is missing.
     made: Option<String>,
     busy: bool,
-    _heard: [Subscription; 2],
+    error: Option<SharedString>,
+    _heard: [Subscription; 3],
 }
+/// Writes a new task where only the project is known.
 pub fn create(goal: &Entity<Goal>, draft: Draft, window: &mut Window, cx: &mut App) {
+    compose(goal, None, draft, window, cx);
+}
+/// The same out of an open view: the task gets what that view leaves no choice about.
+pub fn create_in(work: &Entity<Work>, draft: Draft, window: &mut Window, cx: &mut App) {
+    let goal = work.read(cx).goal.clone();
+    compose(&goal, Some(work.clone()), draft, window, cx);
+}
+fn compose(
+    goal: &Entity<Goal>,
+    work: Option<Entity<Work>>,
+    draft: Draft,
+    window: &mut Window,
+    cx: &mut App,
+) {
     let Some(record) = goal.read(cx).ready() else {
         return;
     };
     let tasks = goal.read(cx).tasks(cx);
-    let value = draft
-        .days
-        .map(|(first, last)| (first.at(9, 0, 0, 0), last.at(18, 0, 0, 0)));
+    let (first, last) = draft.days.unzip();
+    let start = first.map(|day: Date| day.at(9, 0, 0, 0));
+    let value = start.zip(last.map(|day: Date| day.at(18, 0, 0, 0)));
     let compose = cx.new(|cx| {
         let title = cx.new(|cx| InputState::new(window, cx).default_value(draft.title));
         title.update(cx, |title, cx| title.focus(window, cx));
@@ -79,20 +100,23 @@ pub fn create(goal: &Entity<Goal>, draft: Draft, window: &mut Window, cx: &mut A
         extras.update(cx, |extras, _| extras.days = draft.days);
         let heard = [
             cx.subscribe(&span, |this: &mut Compose, span, _: &Moved, cx| {
-                let days = span
-                    .read(cx)
-                    .value(cx)
-                    .map(|(start, end)| (start.date(), end.date()));
+                let value = span.read(cx).value(cx);
                 this.extras.update(cx, |extras, cx| {
-                    extras.days = days;
+                    extras.days = value.map(|(start, end)| (start.date(), end.date()));
                     cx.notify();
                 });
                 cx.notify();
             }),
             cx.observe(&extras, |_, _, cx| cx.notify()),
+            cx.subscribe_in(&title, window, |this, _, event, window, cx| match event {
+                InputEvent::PressEnter { .. } => this.save(window, cx),
+                InputEvent::Change => cx.notify(),
+                _ => {}
+            }),
         ];
         Compose {
             goal: goal.clone(),
+            work,
             record,
             title,
             span,
@@ -102,25 +126,30 @@ pub fn create(goal: &Entity<Goal>, draft: Draft, window: &mut Window, cx: &mut A
             occupied: false,
             made: None,
             busy: false,
+            error: None,
             _heard: heard,
         }
     });
-    let (shown, asked) = (compose.clone(), compose.clone());
-    Ask::new(
-        cx.text("projects.panel.createTask"),
-        cx.text("projects.panel.createTask"),
-    )
-    .width(560.)
-    .ready(move |cx| asked.read(cx).is_ready(cx))
-    .open(
-        move |_, _| shown.clone().into_any_element(),
-        move |window, cx| {
-            compose.update(cx, |compose, cx| compose.save(window, cx));
-            false
-        },
-        window,
-        cx,
-    );
+    window.open_dialog(cx, move |dialog, window, cx| {
+        let most = ows_ui::frame::inner(window).size.height - px(240.);
+        let foot = compose.update(cx, |compose, cx| compose.draw_foot(cx));
+        let asked = compose.clone();
+        framed(dialog, cx.text("projects.panel.createTask"), WIDE)
+            .on_cancel(move |_, _, cx| !asked.read(cx).busy)
+            .child(
+                div()
+                    .relative()
+                    .child(
+                        div()
+                            .id("new task")
+                            .max_h(most)
+                            .overflow_y_scroll()
+                            .child(compose.clone()),
+                    )
+                    .named("composer"),
+            )
+            .footer(foot)
+    });
 }
 impl Compose {
     fn is_ready(&self, cx: &App) -> bool {
@@ -132,7 +161,7 @@ impl Compose {
             return;
         }
         let title = self.title.read(cx).value();
-        let title = title.trim().chars().take(1024).collect::<String>();
+        let title = title.trim().chars().take(LONGEST).collect::<String>();
         let place = self.extras.read(cx).value().clone();
         let mut input = json!({ "title": title, "busy": self.occupied });
         if let Some(list) = &self.record.schedule_id {
@@ -145,10 +174,10 @@ impl Compose {
             input["due"] = due.to_string().into();
         }
         if let Some((start, end)) = self.span.read(cx).value(cx) {
-            input["planned"] =
-                json!({ "start": text(start), "end": text(end), "timeZone": zone_name(cx) });
+            let (start, end) = (written_time(start), written_time(end));
+            input["planned"] = json!({ "start": start, "end": end, "timeZone": zone_name(cx) });
         }
-        self.busy = true;
+        (self.busy, self.error) = (true, None);
         cx.notify();
         let project = self.record.id.clone();
         let workspace = self.record.workspace_id.clone();
@@ -169,130 +198,186 @@ impl Compose {
                     api.call_value(&format!("{PROJECT}.bind"), &input)?;
                 }
                 if !place.is_empty() {
-                    save_place(&api, &project, &id, &place)?;
+                    place.save(&api, &project, &id)?;
                 }
                 Ok(())
             };
-            finish().map_err(|error| (Some(id.clone()), error))
+            match finish() {
+                Ok(()) => Ok(id),
+                Err(error) => Err((Some(id), error)),
+            }
         };
         cx.work_in(window, make, move |this, answer, window, cx| {
             this.busy = false;
             match answer {
-                Ok(()) => {
+                Ok(id) => {
                     window.close_dialog(cx);
-                    toast(title.clone(), window, cx);
+                    match &this.work {
+                        Some(work) => {
+                            work.update(cx, |work, cx| work.created(id, title, window, cx));
+                        }
+                        None => toast(title, window, cx),
+                    }
                 }
                 Err((made, error)) => {
-                    this.made = made;
-                    toast_problem(&error, window, cx);
+                    this.made = made.or(this.made.take());
+                    this.error = Some(cx.problem(&error));
                 }
             }
-            this.goal.update(cx, |goal, cx| goal.read(cx));
+            this.goal.update(cx, |goal, cx| goal.saved(cx));
             cx.notify();
         });
     }
-    fn draw_presets(&self, cx: &mut Context<Self>) -> impl IntoElement + use<> {
+
+    fn draw_presets(&self, cx: &mut Context<Self>) -> Div {
         let today = cx.clock().now().date();
         let tomorrow = today.tomorrow().unwrap_or(today);
-        let chosen = self.span.read(cx).value(cx).map(|(start, _)| start.date());
-        let none = self.span.read(cx).is_empty(cx);
-        let preset =
-            |name: &'static str, label: &str, day: Option<Date>, cx: &mut Context<Self>| {
-                small_button(name)
-                    .selected(day.map_or(none, |day| chosen == Some(day)))
-                    .worded(cx.text(label))
-                    .disabled(self.busy || self.made.is_some())
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        let start = day.map(|day| day.at(9, 0, 0, 0));
-                        this.span
-                            .update(cx, |span, cx| span.begin(start, window, cx));
+        let span = self.span.read(cx);
+        let chosen = span.value(cx).map(|(start, _)| start.date());
+        let none = span.is_empty(cx);
+        let days = [
+            ("task-today", "projects.month.today", Some(today)),
+            ("task-tomorrow", "projects.plan.tomorrow", Some(tomorrow)),
+            ("task-untimed", "projects.plan.noBlock", None),
+        ];
+        let days = days.map(|(name, words, day)| {
+            pill(name, day.map_or(none, |day| chosen == Some(day)), cx)
+                .h(px(32.))
+                .rounded(px(16.))
+                .worded(cx.text(words))
+                .disabled(self.busy || self.made.is_some())
+                .on_click(cx.listener(move |this, _, window, cx| {
+                    let start = day.map(|day| day.at(9, 0, 0, 0));
+                    this.span
+                        .update(cx, |span, cx| span.begin(start, window, cx));
+                }))
+                .named(name)
+        });
+        row().flex_wrap().gap(px(8.)).children(days)
+    }
+    /// Who does it, with the others who take part behind it.
+    fn draw_owner(&self, is_off: bool, cx: &mut Context<Self>) -> Div {
+        let user = &Workspace::of(cx).me.user;
+        let mut all = vec![(user.id.clone(), user.name.clone())];
+        let others = people(&self.record).into_iter();
+        all.extend(others.filter(|(id, _)| *id != user.id));
+        let owner = all.iter().find(|(id, _)| *id == self.owner);
+        let (id, name) = owner.unwrap_or(&all[0]).clone();
+        let shown = whose("new owner", (&id, &name), None, 22., cx);
+        let this = cx.entity().downgrade();
+        let caret = tiny_icon_button("task-owner", "keyboard_arrow_down", role_text("owner", cx))
+            .disabled(is_off)
+            .dropdown_menu(move |menu, _, _| {
+                let menu = menu.max_h(px(320.)).scrollable(true);
+                all.iter().fold(menu, |menu, (one, name)| {
+                    let (this, chosen) = (this.clone(), one.clone());
+                    let line = menu_choice(format!("owner {name}"), name.clone(), *one == id);
+                    menu.item(line.on_click(move |_, _, cx| {
+                        let _ = this.update(cx, |this, cx| {
+                            this.owner.clone_from(&chosen);
+                            cx.notify();
+                        });
                     }))
-                    .named(name)
-            };
+                })
+            });
         row()
-            .gap(px(6.))
-            .child(preset(
-                "task-today",
-                "projects.month.today",
-                Some(today),
-                cx,
-            ))
-            .child(preset(
-                "task-tomorrow",
-                "projects.plan.tomorrow",
-                Some(tomorrow),
-                cx,
-            ))
-            .child(preset("task-untimed", "projects.plan.noBlock", None, cx))
+            .h(px(36.))
+            .gap(px(4.))
+            .child(div().min_w_0().child(shown))
+            .child(
+                div()
+                    .relative()
+                    .flex_none()
+                    .child(caret)
+                    .named("task-owner"),
+            )
+    }
+    /// What it is added to, and the button that does it.
+    fn draw_foot(&self, cx: &mut Context<Self>) -> Div {
+        let zone = zone_name(cx).unwrap_or_default();
+        let words = format!("{} \u{b7} {zone}", self.record.title);
+        let label = if self.made.is_some() {
+            "projects.save"
+        } else {
+            "projects.panel.createTask"
+        };
+        row()
+            .w_full()
+            .gap(px(12.))
+            .child(
+                row()
+                    .flex_1()
+                    .min_w_0()
+                    .gap(px(6.))
+                    .text_color(cx.paint().on_surface_variant)
+                    .child(symbol("calendar_month").size(px(16.)).flex_none())
+                    .child(quiet_cut(words, cx)),
+            )
+            .child(
+                button("confirm")
+                    .primary()
+                    .label(cx.text(label))
+                    .waits(self.busy || !self.is_ready(cx), cx)
+                    .on_click(cx.listener(|this, _, window, cx| this.save(window, cx)))
+                    .named("confirm"),
+            )
     }
 }
 impl Render for Compose {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let paint = cx.paint();
-        let busy = self.busy || self.made.is_some();
-        let mine = me(cx);
-        let mut people = vec![(mine.clone(), cx.text("projects.plan.me"))];
-        let others = self
-            .record
-            .participants
-            .iter()
-            .filter(|one| one.user_id != mine);
-        people.extend(others.map(|one| (one.user_id.clone(), SharedString::from(name_of(one)))));
-        let this = cx.entity().downgrade();
-        let owner = choice_button("task-owner", &self.owner, people, move |id, _, cx| {
-            let _ = this.update(cx, |this, cx| {
-                this.owner = id;
-                cx.notify();
-            });
-        });
+        let is_off = self.busy || self.made.is_some();
+        self.span.update(cx, |span, _| span.closed = is_off);
+        self.extras
+            .update(cx, |extras, _| extras.closed = self.busy);
+        let presets = self.draw_presets(cx);
+        let owner = self.draw_owner(is_off, cx);
         let due = div()
             .relative()
-            .w(px(200.))
-            .child(Day::new(&self.due).cleanable(true).disabled(busy))
+            .child(Day::new(&self.due).cleanable(true).disabled(is_off))
             .named("task-due");
-        let presets = self.draw_presets(cx);
         let span = self.span.read(cx);
-        let (timed, wrong) = (span.value(cx).is_some(), span.is_wrong(cx));
+        let (timed, is_wrong) = (span.value(cx).is_some(), span.is_wrong(cx));
         let occupied = timed.then(|| {
             let tick = Checkbox::new("task-occupied")
                 .label(cx.text("projects.plan.occupied"))
                 .checked(self.occupied)
-                .disabled(busy)
+                .disabled(is_off)
                 .on_click(cx.listener(|this, on: &bool, _, cx| {
                     this.occupied = *on;
                     cx.notify();
                 }));
-            ows_ui::parts::pointed(tick, "task-occupied")
+            pointed(tick, "task-occupied")
         });
-        let wrong = wrong.then(|| {
+        let made = (self.made.is_some() && !self.busy).then(|| {
             div()
-                .text_color(paint.error)
-                .child(cx.text("projects.plan.rangeError"))
+                .font_weight(FontWeight::NORMAL)
+                .child(cx.text("projects.plan.created"))
         });
-        let made = self
-            .made
-            .is_some()
-            .then(|| quiet(cx.text("projects.plan.created"), cx));
-        let zone = zone_name(cx).unwrap_or_default();
+        let half = |label: SharedString, control: Div, cx: &App| {
+            field(label, control, cx).flex_1().min_w(px(200.))
+        };
         column()
             .gap(px(16.))
+            .pr(px(4.))
             .child(field(
                 cx.text("projects.panel.taskTitle"),
-                written(&self.title, "task-title", busy, cx),
+                written(&self.title, "task-title", is_off, cx),
                 cx,
             ))
             .child(presets)
             .child(self.span.clone())
-            .children(wrong)
+            .children(is_wrong.then(|| wrong(cx.text("projects.plan.rangeError"), cx)))
             .child(
                 row()
-                    .gap(px(16.))
-                    .child(field(role_text("owner", cx), row().child(owner), cx))
-                    .child(field(cx.text("projects.panel.taskDue"), due, cx)),
+                    .flex_wrap()
+                    .items_start()
+                    .gap(px(12.))
+                    .child(half(role_text("owner", cx), owner, cx))
+                    .child(half(cx.text("projects.panel.taskDue"), due, cx)),
             )
             .children(occupied)
             .child(self.extras.clone())
             .children(made)
-            .child(quiet(format!("{} \u{b7} {zone}", self.record.title), cx))
+            .children(self.error.clone().map(|words| wrong(words, cx)))
     }
 }

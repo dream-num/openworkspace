@@ -366,7 +366,10 @@ impl Calendar {
     }
 
     fn draw_calendar(&self, one: &Shared, cx: &mut Context<Self>) -> Stateful<Div> {
-        let hidden = self.kept.hidden.contains(&one.id);
+        let hidden = match self.scope() {
+            Some(only) => only.id != one.id,
+            None => self.kept.hidden.contains(&one.id),
+        };
         let ground = color(&one.color);
         let id = one.id.clone();
         let label: SharedString = if one.access == "freeBusy" {
@@ -429,6 +432,7 @@ impl Calendar {
         )
         .children(options)
         .on_click(cx.listener(move |this, _, _, cx| {
+            this.show_only(None, cx);
             if !this.kept.hidden.remove(&id) {
                 this.kept.hidden.insert(id.clone());
             }

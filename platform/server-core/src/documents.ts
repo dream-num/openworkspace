@@ -451,6 +451,8 @@ export const DOCUMENTS = token<Documents>(
 
 /** The latest committed editor revision, including changes not yet mirrored to Drive. */
 export interface EditorSnapshots extends Pick<Documents, "read"> {
+  /** Check an authorized document's revision without opening it or creating a collaborative unit. */
+  revision?(caller: Caller, id: string): Promise<number>;
   /** The editor's own download of an authorized native file. Unavailable when its format or export is not allowed. */
   download?(caller: Caller, id: string): Promise<{ name: string; content: Uint8Array } | undefined>;
   /** Reads authoritative server-side existence and authorship for a comment thread on an authorized native file (BP90). */

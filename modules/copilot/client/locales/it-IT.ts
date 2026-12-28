@@ -1,4 +1,9 @@
 export default {
+  "copilot.work.firstCheck": "Cosa succede adesso?",
+  "copilot.work.firstCheckBody":
+    "L’agente cerca aggiornamenti in background con le tue autorizzazioni. Con l’apprendimento attivo può suggerire attività ricorrenti. Decidi tu quali flussi salvare e attivare.",
+  "copilot.work.firstCheckSettings": "Modifica gli orari o sospendi i controlli",
+  "copilot.work.gotIt": "Ho capito",
   "copilot.review.unchanged": "Nessuna modifica rilevata durante la verifica.",
   "copilot.review.changed": "È stata rilevata una modifica. Verifica il risultato in Amministrazione.",
   "copilot.handoff.waiting": "In attesa di una decisione",

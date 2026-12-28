@@ -345,7 +345,7 @@ mod tests {
         ),
         (
             "notices.detail.kindName.",
-            "approvals.request.assigned drive.approval.pending",
+            "approvals.request.assigned drive.approval.pending files.approval.decided",
         ),
         (
             "notices.detail.state.",

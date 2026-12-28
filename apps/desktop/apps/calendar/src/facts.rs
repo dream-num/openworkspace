@@ -327,6 +327,19 @@ impl Details {
             .named("add-meeting");
         Some(row().pt(px(4.)).pb(px(8.)).child(add))
     }
+    /// Gives it a row of its own on the project's timeline, or puts it back among the others.
+    fn draw_featured(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let label = match self.featured? {
+            true => "calendar.project.unpin",
+            false => "calendar.project.pin",
+        };
+        let turn = bare(button("featured"), cx)
+            .px(px(12.))
+            .child(div().text_size(px(13.)).child(cx.text(label)))
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(Left::Featured)))
+            .named("featured");
+        Some(row().py(px(4.)).child(turn))
+    }
     fn draw_meeting(&self, cx: &mut Context<Self>) -> Option<Div> {
         self.meeting()?;
         let code = match &self.code {
@@ -502,6 +515,7 @@ impl Details {
         });
         column()
             .children(self.draw_add_meeting(event, cx))
+            .children(self.draw_featured(cx))
             .children(history.map(|history| history.mt(px(12.)).mx(px(16.))))
             .children(remind)
             .children(self.draw_brief(cx))

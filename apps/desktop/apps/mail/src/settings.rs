@@ -8,23 +8,27 @@ mod imports;
 mod server;
 mod vacation;
 
-use crate::Mail;
-use crate::known::Mailbox;
+use crate::{Mail, known::Mailbox, mailboxes::ALL, side::provider, told::list_time};
 use gpui::{
     AnyElement, App, AppContext, Context, Div, Entity, IntoElement, Render, SharedString, Window,
     div, prelude::*, px,
 };
-use gpui_component::{WindowExt, input::TextareaState, menu::DropdownMenu};
+use gpui_component::{
+    Icon, WindowExt,
+    input::TextareaState,
+    menu::{DropdownMenu, PopupMenuItem},
+};
 use ows_api::mail::{
     SignatureGet, SignatureGetInput, SignatureUpdate, SignatureUpdateInput, UndoPreferenceGet,
     UndoPreferenceGetInput, UndoPreferenceGetOutput, UndoPreferenceUpdate,
     UndoPreferenceUpdateInput,
 };
 use ows_ui::{
-    Answer, CallError, Calls, Loaded, Named, Paints, Words,
-    parts::{Ask, button, column, failed, field, menu_item, side_button, waiting},
+    Answer, CallError, Calls, Loaded, MEDIUM, Named, Paints, When, Words,
+    parts::{Ask, button, column, failed, field, menu_danger, menu_item, side_button, waiting},
     pick::choice_field,
 };
+use std::rc::Rc;
 
 /// How long a mail can be taken back, in seconds.
 const SECONDS: [i64; 5] = [5, 10, 15, 20, 30];
@@ -95,18 +99,22 @@ impl Mail {
             cx.text("mail.web.settings"),
             cx,
         );
-        let Some(mailbox) = self.current().or_else(|| self.sender()).cloned() else {
+        let connects = self.status.ready().is_some_and(crate::add::offered);
+        let mailbox = self.current().cloned();
+        if mailbox.is_none() && !(self.mailbox == ALL && connects) {
             return div().into_any_element();
-        };
-        let own = mailbox.personal_settings == Some(true);
-        let native = mailbox.provider == "native";
+        }
+        let one = mailbox.is_some();
+        let known = mailbox.clone().unwrap_or_default();
+        let own = known.personal_settings == Some(true);
+        let native = one && known.provider == "native";
         type Do = fn(&Mailbox, &mut Window, &mut App);
         let entries: Vec<(&'static str, &'static str, &str, bool, Do)> = vec![
             (
                 "settings-undo",
                 "undo",
                 "mail.undo.title",
-                true,
+                one,
                 |_, window, cx| {
                     let view = cx.new(UndoTime::new);
                     show("mail.undo.title", 440., view, window, cx);
@@ -148,7 +156,7 @@ impl Mail {
                 "settings-blocked",
                 "person_remove",
                 "mail.blocked.title",
-                true,
+                one,
                 |mailbox, window, cx| {
                     let view =
                         cx.new(|cx| blocked::Blocks::new(mailbox.address.clone(), window, cx));
@@ -182,18 +190,85 @@ impl Mail {
             .filter(|entry| entry.3)
             .map(|(name, icon, text, _, act)| (name, icon, cx.text(text), act))
             .collect();
-        let menu = button.dropdown_menu(move |menu, _, _| {
-            entries.iter().fold(menu, |menu, (name, icon, label, act)| {
-                let (mailbox, act) = (mailbox.clone(), *act);
+        let outside = self.outside().map(|mailbox| self.draw_outside(mailbox, cx));
+        let (this, add) = (cx.entity(), cx.text("mail.web.addMailbox"));
+        let leave = cx.text("mail.web.disconnectMailbox");
+        let menu = button.dropdown_menu(move |menu, _, cx| {
+            let to = this.clone();
+            let add =
+                menu_item("settings-add", "add", add.clone()).on_click(move |_, window, cx| {
+                    to.update(cx, |this, cx| this.add_mailbox(None, window, cx));
+                });
+            let menu = menu.max_w(px(320.)).when(connects, |menu| menu.item(add));
+            let menu = entries.iter().fold(menu, |menu, (name, icon, label, act)| {
+                let (mailbox, act) = (known.clone(), *act);
                 let entry = menu_item(*name, icon, label.clone());
                 menu.item(entry.on_click(move |_, window, cx| act(&mailbox, window, cx)))
-            })
+            });
+            let Some(outside) = outside.clone() else {
+                return menu;
+            };
+            let to = this.clone();
+            let leave = menu_danger("disconnect", "logout", leave.clone(), cx);
+            menu.separator()
+                .item(outside())
+                .item(leave.on_click(move |_, window, cx| {
+                    to.update(cx, |this, cx| this.ask_disconnect(window, cx));
+                }))
         });
         div()
             .relative()
             .named("mail-settings")
             .child(menu)
             .into_any_element()
+    }
+}
+
+impl Mail {
+    /// What the settings say of a mailbox outside the workspace: which it is, where it is kept or why it cannot be
+    /// looked at, and when it last was.
+    fn draw_outside(&self, mailbox: &Mailbox, cx: &App) -> Rc<dyn Fn() -> PopupMenuItem> {
+        let address = SharedString::from(&mailbox.address);
+        let at = [("provider", provider(&mailbox.provider, cx).as_ref().into())];
+        let blocked = self.unsynced(mailbox, cx);
+        let stands = blocked.unwrap_or_else(|| cx.text_with("mail.web.connectedAt", &at));
+        let last = mailbox.sync.as_ref().and_then(|sync| sync.last_synced_at);
+        let last = last.map(|at| {
+            let at = [("time", list_time(at, cx.clock()).into())];
+            cx.text_with("mail.web.lastSyncedAt", &at)
+        });
+        Rc::new(move || {
+            let (address, stands, last) = (address.clone(), stands.clone(), last.clone());
+            let read = [Some(address.clone()), Some(stands.clone()), last.clone()];
+            let read = read.into_iter().flatten().collect::<Vec<_>>().join(", ");
+            PopupMenuItem::element(move |_, cx| {
+                let paint = cx.paint();
+                column()
+                    .relative()
+                    .max_w(px(288.))
+                    .whitespace_normal()
+                    .gap(px(2.))
+                    .py(px(4.))
+                    .text_size(px(12.))
+                    .line_height(px(16.))
+                    .text_color(paint.on_surface_variant)
+                    .child(
+                        div()
+                            .text_size(px(14.))
+                            .line_height(px(20.))
+                            .font_weight(MEDIUM)
+                            .text_color(paint.on_surface)
+                            .child(address.clone()),
+                    )
+                    .child(stands.clone())
+                    .children(last.clone())
+                    .named("outside")
+            })
+            .accessibility_label(read)
+            // It begins where the icons of the entries do.
+            .icon(Icon::empty().size(px(0.)))
+            .disabled(true)
+        })
     }
 }
 

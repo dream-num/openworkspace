@@ -152,7 +152,7 @@ impl Form {
         self.finder.update(cx, |finder, _| finder.leave_out(there));
     }
 
-    /// One press invites the members of the conversation the event was asked for in, all who are not yet guests.
+    /// One press invites the members of the conversation or the project the event was asked for in, all who are not yet guests.
     pub(crate) fn draw_members(&self, cx: &mut Context<Self>) -> Option<Div> {
         if self.members.is_empty() {
             return None;
@@ -161,11 +161,19 @@ impl Form {
         let left = left.filter(|one| !self.guests.iter().any(|guest| guest.id == one.id));
         let left: Vec<_> = left.cloned().collect();
         if left.is_empty() {
-            let text = quiet(cx.text("calendar.booking.membersIncluded"), cx);
+            let text = match self.project {
+                Some(_) => "calendar.project.included",
+                None => "calendar.booking.membersIncluded",
+            };
+            let text = quiet(cx.text(text), cx).relative().named("members-in");
             return Some(text.px(px(calm::IN)).py(px(4.)));
         }
         let count = left.len() as i64;
-        let label = cx.text_with("calendar.booking.addMembers", &[("count", count.into())]);
+        let label = match self.project {
+            Some(_) => "calendar.project.invite",
+            None => "calendar.booking.addMembers",
+        };
+        let label = cx.text_with(label, &[("count", count.into())]);
         let add = calm::act("add-members", label, cx)
             .on_click(cx.listener(move |this, _, window, cx| {
                 this.guests.extend(left.iter().cloned());

@@ -19,6 +19,7 @@ import type { HighlightFormat, HighlightPreferences } from "@open-workspace/copi
 import type { CapabilityDefinition, JsonSchema } from "@open-workspace/core/capability";
 import type { EventDefinition } from "@open-workspace/core/event";
 import type { Capability } from "@open-workspace/server-core/capabilities";
+import type { AssetReview } from "./assets.ts";
 import { highlightIntervals } from "./chat-highlights.ts";
 import type { CallDecision, ConfigureCalling } from "./conversation.ts";
 import type { Work } from "./work.ts";
@@ -100,6 +101,7 @@ const notice: JsonSchema = {
   type: "object",
   required: ["id", "kind", "at", "title"],
   properties: {
+    preference: { type: "string" },
     highlightRevision: { type: "string" },
     highlightOutputs: {
       type: "array",
@@ -458,6 +460,20 @@ const status: JsonSchema = {
     outputs: { type: "array", items: activity },
   },
 };
+const id = { type: "string", minLength: 1, maxLength: 100 };
+const assetRef: JsonSchema = {
+  type: "object",
+  additionalProperties: false,
+  required: ["kind", "id"],
+  properties: {
+    kind: { enum: ["knowledge", "memory", "skill", "flow"] },
+    id,
+  },
+};
+const assetAccess = {
+  channels: ["http", "mcp", "cli"],
+  leftOut: { automation: "Reading personal assets or approving changed dependencies requires their owner." },
+} as const;
 
 const agentData = (properties: Record<string, JsonSchema>, required: string[]) => ({
   type: "object" as const,
@@ -465,6 +481,13 @@ const agentData = (properties: Record<string, JsonSchema>, required: string[]) =
   properties: { agent: { type: "string", description: "The agent's account." }, ...properties },
 });
 export const workEvents: EventDefinition[] = [
+  {
+    type: "copilot.assets.changed",
+    version: 1,
+    resource: AGENT_RESOURCE,
+    description: "The owner reviewed a private asset dependency. No asset references leave the directory.",
+    data: agentData({}, []),
+  },
   {
     type: conversationChanged,
     version: 1,
@@ -544,6 +567,102 @@ export function workCapabilities(work: Work, agents: Agents): Capability[] {
         : { state: "ready" },
   };
   return [
+    define<{ reviewOnly?: boolean }>(
+      {
+        ...query,
+        ...assetAccess,
+        id: "copilot.assets.list",
+        acts: [{ act: "read", resource: AGENT_RESOURCE }],
+        description:
+          "Lists my agent's asset dependencies and transitive impact, my private notes, visible published skills and 100 recent documents, skills and flows. Rechecks access and revisions on every read. Includes private, revision-specific outcome counts and review suggestions when available.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            reviewOnly: {
+              type: "boolean",
+              description:
+                "Only affected methods, memories and their visible sources. Use reviewOnly for the corresponding review.",
+            },
+          },
+        },
+        output: {
+          type: "object",
+          required: ["version", "items"],
+          properties: {
+            version: { type: "string" },
+            editUsage: {
+              type: "object",
+              description:
+                "Skills with at least three comparable earlier tasks and two observed deliveries, grouped by change in the human edit rate.",
+            },
+            flowUsage: {
+              type: "object",
+              description:
+                "Private weekly and approval flow counts. Lifecycle separates current drafts, enabled, paused, changed and unknown revisions. Idle weekly drafts are unchanged, unactivated and have no tests in four weeks. Starts use enabled flows with complete 90-day histories. Reuse needs two days of opened reports or applied approvals. Sustained reuse needs three such days spanning four weeks, including one in the last 14 days. Only launches at least four weeks old qualify.",
+            },
+            items: { type: "array", items: { type: "object" } },
+          },
+        },
+      },
+      (input, call) => work.assets!.list(call, input.reviewOnly),
+      undefined,
+      nonGuestAvailability,
+    ),
+    define<AssetReview>(
+      {
+        ...command,
+        ...assetAccess,
+        id: "copilot.assets.review",
+        idempotent: false,
+        acts: [{ act: "edit", resource: AGENT_RESOURCE }],
+        description:
+          "Link or reconfirm an asset against the source version I inspected. A changed source blocks dependent use until review. Only an administrator in person can link published skills to business knowledge.",
+        input: {
+          type: "object",
+          additionalProperties: false,
+          required: ["target", "version"],
+          properties: {
+            target: assetRef,
+            source: assetRef,
+            reviewOnly: { type: "boolean" },
+            version: { type: "string", minLength: 64, maxLength: 64 },
+            remove: { type: "boolean" },
+            unavailableLink: {
+              type: "string",
+              minLength: 64,
+              maxLength: 64,
+              description: "Use instead of source to remove an unavailable dependency from this catalog version.",
+            },
+            action: {
+              enum: ["renew", "retire"],
+              description: "Change my method or memory lifetime without modifying its dependencies. Omit the source.",
+            },
+            validUntil: {
+              type: "integer",
+              description: "Exclusive expiry in epoch milliseconds for renew. Omit to remove a personal deadline.",
+            },
+            organization: { type: "boolean", description: "Explicitly review a published skill for all members." },
+          },
+        },
+        output: { type: "object", required: ["reviewed"], properties: { reviewed: { type: "boolean" } } },
+      },
+      (input, call) => work.reviewAssets(call, input),
+      undefined,
+      nonGuestAvailability,
+    ),
+    define<{ id: string }>(
+      {
+        ...query,
+        id: "copilot.assets.check",
+        acts: [{ act: "read", resource: AGENT_RESOURCE }],
+        description:
+          "Recheck whether the caller's personal dependencies block this flow. Reveals no sources or memory.",
+        input: { type: "object", additionalProperties: false, required: ["id"], properties: { id } },
+        output: { type: "object", required: ["blocked"], properties: { blocked: { type: "boolean" } } },
+      },
+      async ({ id }, call) => ({ blocked: (await work.assets!.blocked(call, "flow", [id])).has(id) }),
+    ),
     define<{ includeNotices?: boolean }>(
       {
         ...query,

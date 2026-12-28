@@ -1,6 +1,7 @@
 //! The tasks of a conversation, and the dialog that makes or changes one.
 
 use crate::{
+    book::Book,
     form::Form,
     marks,
     place::RoomPlace,
@@ -8,7 +9,7 @@ use crate::{
     wire::{Room, SendPost},
 };
 use gpui::{
-    AnyElement, App, Context, IntoElement, ParentElement, Render, SharedString, Styled,
+    AnyElement, App, Context, Entity, IntoElement, ParentElement, Render, SharedString, Styled,
     Subscription, Window, div, prelude::*, px,
 };
 use gpui_component::{button::ButtonVariants, scroll::ScrollableElement};
@@ -16,6 +17,7 @@ use ows_api::{chat, todos};
 use ows_ui::{
     Answer, Calls, Loaded, Named, Paints, Route, When, Words, Workspace,
     checkbox::Checkbox,
+    collect::collect_task,
     open,
     parts::{
         Pressed, Worded, column, confirm, empty, failed, glyph, icon_button, quiet, row, signed,
@@ -25,11 +27,12 @@ use ows_ui::{
 };
 
 pub struct Tasks {
+    book: Entity<Book>,
     room: Room,
     board: Loaded<chat::TodosBoardOutput>,
     members: Vec<chat::member_list::Member>,
     show_done: bool,
-    _follows: Subscription,
+    _follows: [Subscription; 2],
 }
 
 /// What a new task or a changed one says.
@@ -45,9 +48,13 @@ pub struct Wanted {
 }
 
 impl Tasks {
-    pub fn new(room: Room, cx: &mut Context<Self>) -> Self {
-        let follows = cx.follow(&["todos.", "chat.todos."], Self::read);
+    pub fn new(book: Entity<Book>, room: Room, cx: &mut Context<Self>) -> Self {
+        let follows = [
+            cx.follow(&["todos.", "chat.todos."], Self::read),
+            cx.observe(&book, |_, _, cx| cx.notify()),
+        ];
         let mut this = Self {
+            book,
             room,
             board: Loaded::Waiting,
             members: vec![],
@@ -185,6 +192,17 @@ impl Tasks {
             )
             .on_click(move |_, window, cx| open(place.route(), window, cx))
         });
+        let collect = (self.book.read(cx).collects && item.state != "pending").then(|| {
+            let (id, title) = (item.id.clone(), item.title.clone());
+            let name = format!("add-to-project {title}");
+            icon_button(
+                SharedString::from(format!("collect {id}")),
+                "folder_special",
+                cx.text("chat.tasks.addProject"),
+            )
+            .on_click(move |_, window, cx| collect_task(&id, &title, window, cx))
+            .named(name)
+        });
         let discuss = known.filter(|_| self.room.allows("post")).map(|person| {
             let workspace = Workspace::of(cx).me.workspace.as_ref();
             let workspace = workspace.map(|one| one.id.clone()).unwrap_or_default();
@@ -267,6 +285,7 @@ impl Tasks {
                     .named(format!("task {}", item.title)),
             )
             .children(source)
+            .children(collect)
             .children(discuss)
             .children(remove)
             .child(person(

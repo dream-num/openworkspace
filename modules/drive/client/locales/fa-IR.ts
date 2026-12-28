@@ -1,4 +1,6 @@
 export default {
+  "drive.teamDrives.departmentPermissions": "مجوزهای ایجادکنندگان فایل تابع بخش آن‌هاست. مجوزهای جداگانه معتبر می‌مانند.",
+  "drive.teamDrives.departmentTree": "{name} و بخش‌های زیرمجموعه",
   "drive.uploadExpired": "مهلت بارگذاری به پایان رسید یا بارگذاری لغو شد. فایل را دوباره بارگذاری کنید.",
   "drive.uploadResponse": "پاسخ سرور فضای کاری: {status}.",
   "drive.approvals.category": "دستهٔ کسب‌وکار",

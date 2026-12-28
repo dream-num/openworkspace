@@ -124,7 +124,9 @@ export function knowledgeGraph({
         readable.set(key, undefined);
         if (ref.workspace !== workspace || !source || turnedOff.has(source.module)) continue;
         if (context.delegation?.rules?.blockedSensitivityLabels?.length && (await blocked?.(context, ref))) continue;
-        groups.set(ref.type, [...(groups.get(ref.type) ?? []), ref]);
+        const group = groups.get(ref.type) ?? [];
+        group.push(ref);
+        groups.set(ref.type, group);
       }
       for (const [type, group] of groups) {
         const revisions = await sources.get(type)!.readableRevisions(context, group);
@@ -137,9 +139,9 @@ export function knowledgeGraph({
     }
     const reads = (ref: ResourceRef) => readable.get(keyOf(ref)) !== undefined;
     const readsSource = (source: GraphSource) =>
-      source.origin === "model"
+      source.origin === "model" || (source.resource.type === "chat.message" && source.evidence)
         ? modelFacts.has(source.resource.type) &&
-          readable.get(keyOf(source.resource)) === source.evidence.passage.revision
+          readable.get(keyOf(source.resource)) === source.evidence!.passage.revision
         : source.evidence
           ? readable.get(keyOf(source.resource)) === source.evidence.passage.revision
           : reads(source.resource);
@@ -215,6 +217,48 @@ export function knowledgeGraph({
       }
     }
 
+    // Most search candidates have few edges. Fetch a whole page of witnesses
+    // and authorize the sources together. A full page can truncate any one
+    // candidate, so use its original per-entity cursor on dense graphs.
+    async function searchWitnesses(batch: GraphEntity[]) {
+      const result: { entity: GraphEntity; sources: GraphSource[] }[] = [];
+      await ask(batch.flatMap(owned));
+      const candidates = batch.filter(own);
+      if (!candidates.length) return result;
+      const temporal = window?.historical ? { validAt: window.validAt, knownAt: window.knownAt } : {};
+      const page = await store.relationsOf(
+        workspace,
+        candidates.map((item) => item.id),
+        { limit: PAGE, ...temporal },
+      );
+      if (page.length === PAGE) {
+        for (const entity of candidates) {
+          const sources = await witnesses(entity);
+          if (sources.length) result.push({ entity, sources });
+        }
+        return result;
+      }
+      const byEnd = new Map<string, GraphSource[]>();
+      for (const edge of page) {
+        const sources = counted(edge);
+        for (const id of [edge.from, edge.to]) {
+          const group = byEnd.get(id) ?? [];
+          group.push(...sources);
+          byEnd.set(id, group);
+        }
+      }
+      await ask(page.flatMap((edge) => counted(edge).map((source) => source.resource)));
+      for (const entity of candidates) {
+        const visible = new Map<string, GraphSource>();
+        for (const source of byEnd.get(entity.id) ?? []) {
+          if (readsSource(source)) visible.set(keyOf(source.resource), source);
+          if (visible.size === SOURCES_SHOWN) break;
+        }
+        if (visible.size) result.push({ entity, sources: [...visible.values()] });
+      }
+      return result;
+    }
+
     /** Entities as they are answered: with a name the caller may read, and each source with the passage that is it. */
     async function shown(
       items: readonly { entity: GraphEntity; sources: readonly GraphSource[] }[],
@@ -222,16 +266,16 @@ export function knowledgeGraph({
       includeWork = false,
     ) {
       const wanted = new Map<string, ResourceRef>();
-      for (const ref of [
-        ...items.flatMap(({ entity, sources: stated }) => [
-          ...owned(entity),
-          ...stated.map((source) => source.resource),
-        ]),
-        ...relations.flat().map((source) => source.resource),
-      ])
-        wanted.set(keyOf(ref), ref);
+      // A quoted entity with a revision-checked witness already carries its
+      // name and citation. Only fetch titles for missing display fields.
+      for (const { entity } of items) {
+        if (entity.quote === undefined) for (const ref of owned(entity)) wanted.set(keyOf(ref), ref);
+      }
+      for (const source of [...items.flatMap((item) => item.sources), ...relations.flat()]) {
+        if (!source.evidence) wanted.set(keyOf(source.resource), source.resource);
+      }
       const titles = wanted.size ? await store.titles(workspace, [...wanted.values()]) : [];
-      const allowed = await visiblePassages(context, titles);
+      const allowed = titles.length ? await visiblePassages(context, titles) : new Set<string>();
       const title = new Map<string, KnowledgePassage>();
       for (const passage of titles)
         if (allowed.has(passage.id) && !title.has(keyOf(passage.resource))) title.set(keyOf(passage.resource), passage);
@@ -331,7 +375,7 @@ export function knowledgeGraph({
       if (!entity || !stated.length) throw unavailable();
       return { entity, sources: stated };
     }
-    return { workspace, entities, seen, witnesses, shown, find };
+    return { workspace, entities, seen, searchWitnesses, shown, find };
   }
 
   /** An entity's id from a reference: the id itself, or the type with the resource or the principal it is. */
@@ -369,7 +413,9 @@ export function knowledgeGraph({
     const words = indexWords(input.query, context.localization?.uiLocale ?? "und");
     if (!words.length) return { entities: [] };
     const window = resolveBitemporalWindow(input, now());
-    const view = await viewOf(context, store, window);
+    // An incremental reader can poll before the first visible hit. Avoid
+    // loading graph metadata and source policy until a witness is needed.
+    let view: Awaited<ReturnType<typeof viewOf>> | undefined;
     const limit = input.limit ?? 20;
     const found: { entity: GraphEntity; sources: GraphSource[] }[] = [];
     const tried = new Set<string>();
@@ -382,19 +428,24 @@ export function knowledgeGraph({
         after,
         limit: 100,
       });
+      if (!batch.length) break;
       const allowed = await visiblePassages(
         context,
         batch.map((candidate) => candidate.passage),
       );
       const hits = batch.filter((candidate) => allowed.has(candidate.passage.id));
       const candidates = new Map<string, GraphEntity[]>();
-      for (const entity of await store.entitiesOf(
-        context.workspace,
-        hits.map((hit) => hit.passage.resource),
-      )) {
+      const originals = new Map(hits.map(({ passage }) => [keyOf(passage.resource), passage.resource]));
+      for (const entity of originals.size ? await store.entitiesOf(context.workspace, [...originals.values()]) : []) {
         if (!entity.resource || (input.type && entity.type !== input.type)) continue;
         candidates.set(keyOf(entity.resource), [...(candidates.get(keyOf(entity.resource)) ?? []), entity]);
       }
+      // One dispatch can mention many topics. Preserve passage order for
+      // ties, but verify exact quoted names before neighbours from the
+      // same search batch consume the limit. Both need current witnesses.
+      const exact: GraphEntity[] = [];
+      const others: GraphEntity[] = [];
+      const query = input.query.trim();
       for (const hit of hits) {
         for (const entity of candidates.get(keyOf(hit.passage.resource)) ?? []) {
           if (
@@ -404,15 +455,22 @@ export function knowledgeGraph({
           )
             continue;
           tried.add(entity.id);
-          const stated = await view.witnesses(entity);
-          if (!stated.length) continue;
-          found.push({ entity, sources: stated });
-          if (found.length === limit) return { entities: (await view.shown(found)).entities };
+          if (entity.quote === query) exact.push(entity);
+          else others.push(entity);
         }
       }
-      if (batch.length < 100) return { entities: (await view.shown(found)).entities };
+      const pending = exact.length ? exact.concat(others) : others;
+      for (let offset = 0; offset < pending.length;) {
+        const size = Math.min(20, limit - found.length);
+        view ??= await viewOf(context, store, window);
+        found.push(...(await view.searchWitnesses(pending.slice(offset, offset + size))));
+        if (found.length === limit) return { entities: (await view.shown(found)).entities };
+        offset += size;
+      }
+      if (batch.length < 100) break;
       after = batch[batch.length - 1].cursor;
     }
+    return { entities: view && found.length ? (await view.shown(found)).entities : [] };
   }
 
   async function related(input: EntityRelatedInput, context: ExecutionContext): Promise<EntityNeighbourhood> {

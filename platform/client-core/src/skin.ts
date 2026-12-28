@@ -1087,6 +1087,7 @@ export const skinAttributes: readonly string[] = [
   "data-size",
   "data-starting-style",
   "data-state",
+  "data-suggestion",
   "data-surface",
   "data-template",
   "data-theme",

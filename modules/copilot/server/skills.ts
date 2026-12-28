@@ -50,6 +50,9 @@ import type {
   ResolvedRoleSkill,
   Skills as SkillsPort,
 } from "@open-workspace/server-core/skills";
+import type { Assets } from "./assets.ts";
+import { preferenceDeclaration } from "./learning-review.ts";
+import { lookupIntent } from "./lookup.ts";
 import type { CopilotRepository, StoredSkill } from "./repository.ts";
 import { copilotMessages } from "./run-messages.ts";
 import { resolveSkillTemplate, skillTemplatesFor } from "./skill-templates.ts";
@@ -108,6 +111,7 @@ function callerLocale(context: ExecutionContext): string | undefined {
 }
 
 export interface SkillsOptions {
+  assets?: Assets;
   repository: CopilotRepository;
   documents?: Documents;
   authorization?: Authorization;
@@ -123,6 +127,7 @@ export interface SkillsOptions {
 /** A skill as a run may load it. */
 interface Loaded extends AppliedSkill {
   slug: string;
+  revision?: number;
 }
 
 /** Reads the shipped SKILL.md for a hosting or managing role once, as the single source of truth (AGH-020). */
@@ -513,6 +518,8 @@ export function createSkills(options: SkillsOptions) {
 
   async function copy(context: ExecutionContext, id: string): Promise<SkillView> {
     const source = await get(context, id);
+    if ((await options.assets?.blocked(context, "skill", [id]))?.has(id))
+      throw new WorkspaceError("precondition_failed", "Review this skill's dependencies before copying it.");
     if (source.scope === "personal" && !(await documents().allowed(callerOf(context), id, "duplicate"))) {
       throw new WorkspaceError("forbidden", `The owner of ${source.name} does not let it be copied.`);
     }
@@ -540,6 +547,8 @@ export function createSkills(options: SkillsOptions) {
   ): Promise<SkillView> {
     administering(context);
     const source = await get(context, id);
+    if ((await options.assets?.blocked(context, "skill", [id]))?.has(id))
+      throw new WorkspaceError("precondition_failed", "Review this skill's dependencies before publishing it.");
     if (source.scope !== "personal")
       throw new WorkspaceError(
         "invalid_input",
@@ -753,7 +762,11 @@ export function createSkills(options: SkillsOptions) {
   }
 
   /** The skills the caller's agent may use now: their own that are on, and the organization's they did not turn off. */
-  async function active(context: ExecutionContext, ids?: readonly string[]): Promise<Loaded[]> {
+  async function active(
+    context: ExecutionContext,
+    ids?: readonly string[],
+    selection?: { prompt: string; given: readonly string[]; attachments: ReadonlySet<string>; matches: Set<string> },
+  ): Promise<Loaded[]> {
     const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);
     const found: Loaded[] = [];
     // Personal skills default to off. Only resolve IDs this person has enabled.
@@ -766,8 +779,14 @@ export function createSkills(options: SkillsOptions) {
       const skill = await repository.skill(context.workspace, id);
       if (skill) candidates.push(skill);
     }
+    const blocked = await options.assets?.blocked(
+      context,
+      "skill",
+      candidates.map((s) => s.id),
+      selection,
+    );
     for (const stored of candidates) {
-      if (stateOf(stored, chosen) !== "on") continue;
+      if (blocked?.has(stored.id) || stateOf(stored, chosen) !== "on") continue;
       if (stored.scope === "organization" && stored.text) {
         found.push({ id: stored.id, scope: "organization", slug: skillSlug(stored.text.name), ...stored.text });
         continue;
@@ -776,10 +795,51 @@ export function createSkills(options: SkillsOptions) {
         continue;
       const file = await options.documents.find(callerOf(context), stored.id);
       if (file?.kind !== SKILL_KIND) continue;
-      const { text } = await textOf(context, file);
-      if (text.instructions) found.push({ id: stored.id, scope: "personal", slug: skillSlug(text.name), ...text });
+      const { text, revision } = await textOf(context, file);
+      if (text.instructions)
+        found.push({ id: stored.id, revision, scope: "personal", slug: skillSlug(text.name), ...text });
     }
     return found;
+  }
+
+  /** A generated title can lose the vocabulary of the original operation.
+   * Match a filter value and a separate subject from the caller's catalog.
+   * A tie or a write is never a reason to load extra instructions. */
+  async function matchingQuery(context: ExecutionContext, usable: Loaded[], asked: Set<string>) {
+    const candidates = usable.flatMap((skill) => {
+      const ids = capabilitiesNamed(skill.instructions);
+      return ids.length === 1 ? [{ skill, id: ids[0] }] : [];
+    });
+    if (!candidates.length || asked.size < FIT_WORDS) return;
+    const catalog = await options.registry
+      .catalog(
+        context,
+        candidates.map((entry) => entry.id),
+      )
+      .catch(() => []);
+    const matches = candidates.filter(({ id }) => {
+      const operation = catalog.find((entry) => entry.id === id);
+      if (
+        !operation ||
+        operation.kind !== "query" ||
+        operation.effect !== "none" ||
+        operation.availability.state !== "ready"
+      )
+        return false;
+      const properties = (operation.input.properties ?? {}) as Record<string, { enum?: unknown[] }>;
+      const values = Object.values(properties).flatMap((field) => field.enum ?? []);
+      const filters = words(values.filter((value) => typeof value === "string").join(" "));
+      if (![...filters].some((word) => asked.has(word))) return false;
+      return [...words(operation.description)].some((word) => !filters.has(word) && asked.has(word));
+    });
+    if (matches.length === 1) return matches[0].skill;
+    if (matches.length > 1 && matches.every((match) => match.id === matches[0].id)) {
+      // Publishing a second example of the same query must not erase a person's
+      // explicit choice. Different operations or two explicit choices remain ambiguous.
+      const chosen = await states(context);
+      const explicit = matches.filter(({ skill }) => chosen.get(skill.id) === "on");
+      if (explicit.length === 1) return explicit[0].skill;
+    }
   }
 
   /**
@@ -790,20 +850,60 @@ export function createSkills(options: SkillsOptions) {
     context: ExecutionContext,
     prompt: string,
     given: readonly string[] = [],
-  ): Promise<{ used: UsedSkill[]; applied: RunSkill[]; directory?: Pick<RunSkill, "id" | "name" | "description">[] }> {
+    attachments: readonly string[] = [],
+  ): Promise<{
+    used: UsedSkill[];
+    applied: RunSkill[];
+    revision?: number;
+    directory?: Pick<RunSkill, "id" | "name" | "description">[];
+  }> {
     // A detail read rechecks exactly the requested skills, never all Studio documents.
-    const usable = await active(context, !prompt && given.length ? given : undefined).catch(() => []);
+    const matches = new Set<string>();
+    const selection = prompt ? { prompt, given, attachments: new Set(attachments), matches } : undefined;
+    const usable = await active(context, !prompt && given.length ? given : undefined, selection).catch(() => []);
     const named = [...usable.filter((skill) => given.includes(skill.id)), ...mentionedSkills(prompt, usable)];
+    // In a self-contained draft, "chat" is the destination and "review"
+    // may be a supplied fact. Neither is an instruction to inspect a channel.
+    const draft = !attachments.length && !!prompt && lookupIntent(prompt).chatDraft;
+    // A previously enabled method can share the department and subject of
+    // a new preference. Applying it would suppress the observation itself.
+    const declaration = !attachments.length && preferenceDeclaration(prompt);
+    const eligible = draft || declaration ? [] : usable.filter((skill) => !named.includes(skill));
+    const held = prompt && eligible.length ? await options.assets?.reconsider(context, eligible) : undefined;
+    const automatic = eligible.filter((skill) => !held?.has(skill.id));
     const asked = words(prompt);
-    const fitting = usable
-      .filter((skill) => !named.includes(skill))
-      .map((skill) => ({
-        skill,
-        shared: [...words(`${skill.name} ${skill.description}`)].filter((word) => asked.has(word)).length,
-      }))
-      .filter((entry) => entry.shared >= FIT_WORDS)
-      .sort((left, right) => right.shared - left.shared)
+    const full = words(prompt, "exact");
+    const candidates = automatic
+      .flatMap((skill) => {
+        const text = skill.name + " " + skill.description;
+        const shared = [...words(text)].filter((word) => asked.has(word));
+        if (shared.length < FIT_WORDS) return [];
+        const exact = [...words(text, "exact")].filter((word) => full.has(word));
+        return [{ skill, shared, exact }];
+      })
+      .sort((left, right) => right.shared.length - left.shared.length || right.exact.length - left.exact.length);
+    // A department and cadence can overlap across unrelated single- and
+    // multi-step methods. Only suppress a strict subset of the best match.
+    // Explicit choices, ties and methods with a distinct topic still fit.
+    const specific = new Set(candidates[0]?.shared);
+    // Stemming can collapse a team name and an operation into one word.
+    // Break equal-stem ties before the skill budget cuts off the actual job.
+    const literal = new Set(candidates[0]?.exact);
+    const fitting = candidates
+      .filter(({ shared, exact }) => {
+        if (shared.some((word) => !specific.has(word))) return true;
+        if (exact.some((word) => !literal.has(word))) return true;
+        return shared.length === specific.size && exact.length === literal.size;
+      })
       .map((entry) => entry.skill);
+    // Asset selection already checked sources and task evidence. Ambiguous
+    // matches still require a specific name or description.
+    const exact = automatic.filter((skill) => matches.has(skill.id));
+    if (exact.length === 1 && !named.length && !fitting.includes(exact[0])) fitting.unshift(exact[0]);
+    if (!given.length && !named.length && !fitting.length) {
+      const match = await matchingQuery(context, automatic, asked);
+      if (match) fitting.push(match);
+    }
     const chosen: { skill: Loaded; how: UsedSkill["how"] }[] = [
       ...[...new Set(named)].map((skill) => ({ skill, how: "named" as const })),
       ...fitting.map((skill) => ({ skill, how: "fits" as const })),
@@ -827,16 +927,29 @@ export function createSkills(options: SkillsOptions) {
         ...(includeFlows ? { flows } : {}),
       });
     }
-    return { used, applied, directory: usable.map(({ id, name, description }) => ({ id, name, description })) };
+    const revision = used.length === 1 ? chosen[0].skill.revision : undefined;
+    return {
+      used,
+      applied,
+      ...(revision !== undefined && { revision }),
+      directory: usable.map(({ id, name, description }) => ({ id, name, description })),
+    };
   }
 
   /** The port a flow's Ask step applies its owner's skills by (SKILLS, FLW-016). */
   const port: SkillsPort = {
+    contributionHolds: options.assets?.contributionHolds,
+    methodResults: options.assets?.methodResults,
     async applicable(context, ids) {
       const [chosen, personal] = await Promise.all([states(context), personalAllowed(context.workspace)]);
       const applied: AppliedSkill[] = [];
       const refused: RefusedSkill[] = [];
+      const blocked = await options.assets?.blocked(context, "skill", [...ids]);
       for (const id of new Set(ids)) {
+        if (blocked?.has(id)) {
+          refused.push({ id, reason: "Review this skill's changed dependencies first." });
+          continue;
+        }
         const stored = await repository.skill(context.workspace, id);
         if (!stored) {
           refused.push({ id, reason: "There is no such skill: it was removed or unpublished." });
@@ -1040,12 +1153,14 @@ export function serverSkillsForRun(
   const asked = words(prompt);
   const fits = (skill: ServerSkill) =>
     [...words(skill.name.replaceAll("-", " "))].some((word) => !GENERIC_NAME.has(word) && asked.has(word));
-  const chosen = [
-    ...told.filter((skill) => named.has(skill.name)),
-    ...told.filter((skill) => !named.has(skill.name) && fits(skill)),
-  ].slice(0, SERVER_SKILLS_PER_RUN);
+  const chosen = new Set(
+    [
+      ...told.filter((skill) => named.has(skill.name)),
+      ...told.filter((skill) => !named.has(skill.name) && fits(skill)),
+    ].slice(0, SERVER_SKILLS_PER_RUN),
+  );
   return told.map((skill) => {
-    const read = chosen.includes(skill);
+    const read = chosen.has(skill);
     return {
       name: skill.name,
       description: skill.description,

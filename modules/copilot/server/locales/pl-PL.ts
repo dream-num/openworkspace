@@ -1,4 +1,9 @@
 export default {
+  "copilot.notify.welcome": "{agent} planuje pierwsze sprawdzenie",
+  "copilot.notify.firstCheck":
+    "Zobacz termin kolejnego sprawdzenia, uprawnienia agenta i sposób wstrzymania pracy w tle.",
+  "copilot.output.statement": "Tekst źródłowy",
+  "copilot.notify.learning.assets": "Źródło zmieniło się lub wygasło. Sprawdź powiązane zadania.",
   "copilot.starter.tasks": "Otwarte zadanie",
   "copilot.starter.calendar": "Kalendarz",
   "copilot.starter.approvals": "Do zatwierdzenia",
@@ -237,6 +242,11 @@ export default {
   "copilot.notify.conversation.pastDueReminder": "To przypomnienie o zadaniu nie jest już aktywne.",
   "copilot.notify.conversation.plan": "Asystent przygotował dalsze działania do sprawdzenia.",
   "copilot.notify.conversation.projects": "Twoje projekty wymagają uwagi",
+  "copilot.notify.learning.memory": "Zapisać tę powtarzającą się preferencję?",
+  "copilot.notify.learning.knowledge": "Sprawdź powtarzające się tematy i ich źródła.",
+  "copilot.notify.learning.skill": "Zadanie powtarzało się. Sprawdź sugerowaną umiejętność.",
+  "copilot.learning.preference":
+    "W trzy różne dni pojawiła się w Twoich wypowiedziach preferencja „{preference}”. Jeśli mam ją uwzględniać w kolejnych rozmowach, poproś mnie o jej zapamiętanie.",
   "copilot.notify.conversation.proposal": "Twój agent ma propozycję do zatwierdzenia.",
   "copilot.notify.conversation.work": "Twój agent zakończył zleconą pracę.",
   "copilot.notify.failure.budget": "Agent {agent} wykorzystał dzisiejszy budżet i jutro wznowi samodzielną pracę.",

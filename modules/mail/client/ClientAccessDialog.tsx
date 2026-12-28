@@ -1,4 +1,4 @@
-import { useT } from "@open-workspace/client-core/i18n";
+import { useLocale, useT } from "@open-workspace/client-core/i18n";
 import { errorText } from "@open-workspace/client-core/shell";
 import { X } from "@open-workspace/client-core/ui/icons";
 import { scheduleLoad } from "@open-workspace/client-core/ui/lifecycle";
@@ -9,6 +9,7 @@ import { mailApi } from "./api";
 import "./vacation.css";
 
 export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: string; onClose(): void }) {
+  const locale = useLocale();
   const t = useT(),
     dialog = useRef<HTMLDialogElement>(null);
   const [policy, setPolicy] = useState<MailAccessPolicy>();
@@ -35,8 +36,6 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
       scheduleLoad(() => {
         let active = true;
         setError("");
-        setPasswordError("");
-        setCreatedSecret(undefined);
         void Promise.all([
           mailApi.accessPolicy({ mailbox }),
           mailApi.appPasswords().catch(() => [] as MailAppPassword[]),
@@ -54,7 +53,7 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
           active = false;
         };
       }),
-    [mailbox],
+    [mailbox, locale],
   );
 
   function handleClose() {
@@ -147,10 +146,10 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
                 </dl>
               ) : (
                 <p className="ml-why">
-                  <output>{policy.imap.reason || t("mail.access.imapDisabledNote")}</output>
+                  <output>{t("mail.access.imapDisabledNote")}</output>
                 </p>
               )}
-              <p className="ml-muted">{policy.imap.guidance}</p>
+              {policy.imap.enabled && <p className="ml-muted">{policy.imap.guidance}</p>}
             </section>
             <section className="ml-access-card" aria-label={t("mail.access.popHeading")}>
               <header>
@@ -172,10 +171,10 @@ export default function ClientAccessDialog({ mailbox, onClose }: { mailbox: stri
                 </dl>
               ) : (
                 <p className="ml-why">
-                  <output>{policy.pop.reason || t("mail.access.popDisabledNote")}</output>
+                  <output>{t("mail.access.popDisabledNote")}</output>
                 </p>
               )}
-              <p className="ml-muted">{policy.pop.guidance}</p>
+              {policy.pop.enabled && <p className="ml-muted">{policy.pop.guidance}</p>}
             </section>
             <section className="ml-access-card" aria-label={t("mail.access.smtpHeading")}>
               <header>

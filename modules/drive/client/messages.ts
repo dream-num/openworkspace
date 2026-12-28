@@ -1,6 +1,9 @@
 // Drive's messages in English, their source (ICU MessageFormat).
 // Written by the catalog generator of G3.1; kept by hand from now on.
 export default {
+  "drive.teamDrives.departmentPermissions":
+    "File creators follow their department permissions. Separate grants still apply.",
+  "drive.teamDrives.departmentTree": "{name} and subdepartments",
   "drive.uploadExpired": "The upload expired or was given up. Upload the file again.",
   "drive.uploadResponse": "The workspace server answered {status}.",
   "drive.approvals.category": "Business category",
@@ -300,7 +303,7 @@ export default {
   "drive.teamDrives.serviceAccounts": "Service accounts",
   "drive.teamDrives.serviceAccountOption": "{name} (Service account)",
   "drive.teamDrives.contentManager": "Content manager",
-  "drive.teamDrives.contributor": "Contributor",
+  "drive.teamDrives.contributor": "Contributor (add and edit files)",
   "drive.teamDrives.creatorsManage": "Let creators manage the items they create",
   "drive.teamDrives.loading": "Loading members and settings…",
   "drive.teamDrives.loadingList": "Loading shared drives…",
@@ -584,9 +587,9 @@ export default {
   "drive.teamDrives.governance.ownerDepartment": "Owning department",
   "drive.teamDrives.governance.ownerDeptNone": "None (organization-wide)",
   "drive.teamDrives.governance.defaultAudience": "Automatic access audience",
-  "drive.teamDrives.governance.audience.none": "Approval or explicit invite only",
-  "drive.teamDrives.governance.audience.members": "All organization members — new joiners inherit automatically",
-  "drive.teamDrives.governance.audience.departments": "Selected departments & sub-departments",
+  "drive.teamDrives.governance.audience.none": "Invited members only",
+  "drive.teamDrives.governance.audience.members": "All organization members",
+  "drive.teamDrives.governance.audience.departments": "Selected departments and their subdepartments",
   "drive.teamDrives.governance.selectDepartments": "Departments with automatic access",
   "drive.teamDrives.governance.noDepartments": "No active departments are configured in this organization.",
   "drive.teamDrives.governance.defaultRole": "Default role",

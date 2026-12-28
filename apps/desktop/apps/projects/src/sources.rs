@@ -138,6 +138,13 @@ pub struct Item {
     pub creator: Option<Who>,
     pub editable: bool,
     pub version: i64,
+    /// When a task was made and last changed.
+    pub created: Option<String>,
+    pub updated: Option<String>,
+    /// The list of Tasks it is in, which is the project's own for one made here.
+    pub list: Option<String>,
+    /// Where the time it is due holds.
+    pub due_zone: Option<String>,
     /// An event with a room to meet in.
     pub meets: bool,
     /// Who takes part in a chat or an event.
@@ -175,6 +182,11 @@ pub struct Row {
 
 pub fn ms(text: &str) -> Option<i64> {
     text.parse::<Timestamp>().ok().map(|at| at.as_millisecond())
+}
+/// What the clocks of a zone show at a moment.
+pub fn local(at: i64, zone: &str) -> Option<DateTime> {
+    let at = Timestamp::from_millisecond(at).ok()?;
+    Some(TimeZone::get(zone).ok()?.to_datetime(at))
 }
 pub fn start_of(date: Date, zone: &TimeZone) -> i64 {
     date.at(0, 0, 0, 0)
@@ -269,6 +281,10 @@ pub fn task(id: &str, title: &str, task: &Value, zone: &TimeZone) -> Item {
             .get("version")
             .and_then(Value::as_i64)
             .unwrap_or_default(),
+        created: maybe(task, "/createdAt"),
+        updated: maybe(task, "/updatedAt"),
+        list: maybe(task, "/projectList").or(maybe(task, "/list")),
+        due_zone: maybe(task, "/due/timeZone"),
         ..Item::default()
     }
 }
@@ -590,6 +606,33 @@ pub fn rows(
         }
     }
     rows
+}
+
+/// Whether a row stands for more than one time: a calendar, or an event that comes again.
+pub fn repeats(row: &Row) -> bool {
+    let item = row.item.as_ref();
+    item.is_some_and(|item| item.kind == Kind::Calendar || item.status == "series")
+}
+/// What the calendars and the events that come again hold in another window than the rows were read for.
+pub fn occurring(
+    api: &Api,
+    rows: &[Row],
+    zone: &TimeZone,
+    during: (i64, i64),
+) -> Answer<Vec<Item>> {
+    let id = |row: &Row| row.binding.resource.id.clone();
+    let some = rows.iter().filter(|row| repeats(row));
+    let (calendars, series): (Vec<_>, Vec<_>) = some.partition(|row| row.kind == Kind::Calendar);
+    let mut found = vec![];
+    if !series.is_empty() {
+        let series = series.into_iter().map(id).collect::<Vec<_>>();
+        found = events(api, during, zone, None)?;
+        found.retain(|one| series.contains(&one.id));
+    }
+    for calendar in calendars {
+        found.extend(events(api, during, zone, Some(&id(calendar)))?);
+    }
+    Ok(found)
 }
 
 /// Everything with a time, the earliest first. An occurrence that is linked itself and through its calendar is there

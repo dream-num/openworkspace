@@ -25,7 +25,7 @@ import { CAPABILITIES } from "@open-workspace/server-core/capabilities";
 import type { Capability } from "@open-workspace/server-core/capabilities";
 import { CONFIGURATION } from "@open-workspace/server-core/config/service";
 import { FILE_LABELS } from "@open-workspace/server-core/data-sync";
-import { recordDocumentSave, savedDocument } from "@open-workspace/server-core/document-review";
+import { recordDocumentRead, recordDocumentSave, savedDocument } from "@open-workspace/server-core/document-review";
 import {
   callerOf,
   DOCUMENTS,
@@ -1121,6 +1121,7 @@ export const office: ServerModule = {
             requireRangeRevision(range, revision);
             return selectedText(snapshot, range);
           }
+          recordDocumentRead(context, file.id, collaboration && revision === 1 ? contentRevision(file) : revision);
           // Each mention reads with its person's name now (MN2, PAT-05).
           const text = snapshot === undefined ? "" : textOf(await namedDocument(context, file.id, snapshot));
           // A file nobody has written in yet says so, whether or not an editor has opened it on the service.

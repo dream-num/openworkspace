@@ -6,6 +6,7 @@ use ows_api::todos::{ItemComplete, ItemCompleteInput, ItemReopen, ItemReopenInpu
 use ows_ui::{
     Answer, Calls, Route, Words, open,
     parts::{toast, toast_problem},
+    surface::Happened,
 };
 
 impl Calendar {
@@ -40,7 +41,10 @@ impl Calendar {
         cx: &mut Context<Self>,
     ) {
         match answer {
-            Ok(()) => toast(cx.text(said), window, cx),
+            Ok(()) => {
+                toast(cx.text(said), window, cx);
+                self.changed(None, window, cx);
+            }
             Err(error) => toast_problem(&error, window, cx),
         }
         self.read_todos(cx);
@@ -48,6 +52,9 @@ impl Calendar {
 
     /// A to-do has its place in the app To-dos.
     pub(crate) fn open_todo(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if self.within.is_some() && self.linked.tasks.contains(id) {
+            return self.tell(Happened::Item(id.to_owned()), cx);
+        }
         let route = Route::of(["tasks", "item", id]);
         window.defer(cx, move |window, cx| open(route, window, cx));
     }
