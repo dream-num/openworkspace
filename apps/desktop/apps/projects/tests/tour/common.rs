@@ -325,7 +325,7 @@ impl Drop for Own {
 /// Puts a project away and deletes it. The walk may be ending with a failure already, so this one only tells of its own.
 pub fn away(id: &str) {
     // A project with tasks stays.
-    let input = json!({ "projectIds": [id], "limit": 100, "offset": 0, "filter": "open" });
+    let input = json!({ "projectIds": [id], "limit": 100, "offset": 0, "filter": "all" });
     let all = workspace().call_value("projects.work.query", &input);
     let all = all.map_or(vec![], |all| {
         all["items"].as_array().cloned().unwrap_or_default()
