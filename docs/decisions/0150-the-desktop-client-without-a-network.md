@@ -22,7 +22,7 @@ Date: 2026-12-27. Status: accepted.
 
 **Documents without a network can be turned off** in the settings of the computer, for one that others use too. It is on at first, for everything a person opens and may keep. Turned off, the documents go at once, and what was not sent yet still goes out.
 
-**Where the client's address does not work, the page comes from the workspace**, as before: when a program on the computer keeps the web view from it, when a page shows frames of other origins, and on Windows and Linux until it was tried there.
+**Where the client's address does not work, the page comes from the workspace**, as before: when a program on the computer keeps the web view from it, when a page shows frames of other origins, and on Linux until it was tried there.
 
 **Room is limited by itself.** The limits are those of browsers, a tenth of the disk and at most 10 GB, with room left for everything else, and nothing stays that was not looked at for 60 days. The person sees the size and clears it in the settings. There is no setting for the limit.
 
