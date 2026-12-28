@@ -31,6 +31,7 @@ import { FormFieldsInput } from "./FormFieldsInput";
 import NextApproval from "./NextApproval";
 import { requestAmount, RequestFields } from "./RequestFields";
 import { StageProgress } from "./StageProgress";
+import { useApprovalRevision } from "./useApprovalRevision";
 
 interface RequestDetailProps {
   id: string;
@@ -130,10 +131,19 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
     [id],
   );
 
-  // Never replace a decision the reviewer is composing. Refresh observers on
-  // foregrounding and while they follow an open request.
+  // Keep an open confirmation bound to the step the reviewer saw. Resubscribing
+  // after editing also catches changes made while the form was open.
+  const watching =
+    (detail?.status === "pending" || detail?.status === "returned") &&
+    !busy &&
+    !confirm &&
+    !returnOpen &&
+    !resubmitOpen &&
+    !addApproverOpen;
+  const revision = useApprovalRevision(watching, id);
+  const checked = useRef(0);
   useEffect(() => {
-    if (!detail || detail.status !== "pending" || detail.canDecide || busy || resubmitOpen) return;
+    if (!watching || !detail) return;
     let stopped = false;
     let fetching = false;
     async function update() {
@@ -149,12 +159,16 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
           JSON.stringify(next.steps) !== JSON.stringify(detail?.steps)
         ) {
           setDetail(next);
+          setSummary(null);
+          setNotice("");
+          if (next.canDecide) setDecided(false);
           if (next.canResubmit) {
             setResubmitValues(next.formValues);
             setResubmitTitle(next.title);
             setCover(next.leaveCover);
+            setFiles(next.attachments);
+            setRelatedRequestIds(next.relatedRequestIds ?? []);
           }
-          onChanged();
         }
       } catch (cause) {
         if (
@@ -169,14 +183,20 @@ export function RequestDetail({ id, onBack, onChanged }: RequestDetailProps) {
         fetching = false;
       }
     }
-    const timer = window.setInterval(update, 15000);
+    if (revision !== checked.current) {
+      checked.current = revision;
+      void update();
+    }
+    const timer = detail.status === "pending" && !detail.canDecide ? window.setInterval(update, 15000) : undefined;
     window.addEventListener("focus", update);
+    document.addEventListener("visibilitychange", update);
     return () => {
       stopped = true;
       window.clearInterval(timer);
       window.removeEventListener("focus", update);
+      document.removeEventListener("visibilitychange", update);
     };
-  }, [id, detail, busy, resubmitOpen]);
+  }, [id, detail, watching, revision]);
 
   const activeStep = detail?.steps.find((step) => step.status === "active");
 

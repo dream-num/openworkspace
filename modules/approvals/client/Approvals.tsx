@@ -57,6 +57,7 @@ import { RequestDetail } from "./RequestDetail";
 import { RequestModal } from "./RequestModal";
 import { StageProgress } from "./StageProgress";
 import { TemplateDesigner } from "./TemplateDesigner";
+import { useApprovalRevision } from "./useApprovalRevision";
 import "./approvals.css";
 
 function formatTime(ts: number, locale: string) {
@@ -128,6 +129,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   const [refreshTick, setRefreshTick] = useState(0);
 
   const [selected, select] = useState<ApprovalHubItem[] | null>(null);
+  const [confirm, setConfirm] = useState<{ item: ApprovalHubItem; decision: "approved" | "declined" }>();
   async function approveSelected(rows: ApprovalHubItem[]) {
     if (busyId || !rows.length) return;
     setBusyId("batch");
@@ -205,17 +207,12 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
   useEffect(() => {
     if (embedded) return;
     let live = true;
-    void Promise.all([
-      approvalsApi.listTemplates({ includeAll: true }),
-      approvalsApi.listStarters(),
-      approvalsApi.listHub({ view: "awaiting_me", state: "pending", limit: 100 }),
-    ])
-      .then(([tplRes, starterRes, awaitingRes]) => {
+    void Promise.all([approvalsApi.listTemplates({ includeAll: true }), approvalsApi.listStarters()])
+      .then(([tplRes, starterRes]) => {
         if (!live) return;
         setTemplates(tplRes.templates);
         setCanManageFromServer(Boolean(tplRes.canManageTemplates));
         setStarters(starterRes.starters);
-        if (awaitingRes) setAwaitingCount(awaitingRes.items.length);
       })
       .catch(() => {
         /* Handled by primary hub query */
@@ -224,6 +221,22 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       live = false;
     };
   }, [baseCanManage, embedded, refreshTick]);
+
+  const loadList = (!managing || records) && !isTemplatesRoute && !(embedded && detailId);
+  // Keep the exact steps selected for review until the reviewer finishes or cancels.
+  const revision = useApprovalRevision(loadList && !selected && !confirm && !busyId);
+  const countFromList = loadList && !records && view === "awaiting_me" && !filterCount && page === 0;
+  useEffect(() => {
+    if (embedded || countFromList) return;
+    let live = true;
+    void approvalsApi.listHub({ view: "awaiting_me", state: "pending", limit: perPage }).then(
+      (result) => live && setAwaitingCount(result.items.length),
+      () => {},
+    );
+    return () => {
+      live = false;
+    };
+  }, [countFromList, embedded, refreshTick, revision]);
 
   // Keep the filtered list while navigating between requests in the reading pane.
   if (
@@ -242,15 +255,15 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     )
   ) {
     setPage(0);
+    setLoading(true);
   }
-  const loadList = (!managing || records) && !isTemplatesRoute && !(embedded && detailId);
+  if (useInputsChanged(loadList, page, detailId, refreshTick)) setLoading(true);
   useEffect(
     () =>
       scheduleLoad(() => {
         select(null);
         if (!loadList) return;
         let live = true;
-        setLoading(true);
         setError("");
         const days = activityCalendar();
         const from = days.bounds(dateFrom);
@@ -275,7 +288,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
             if (live) {
               setItems(res.items);
               setMore(!!res.hasMore);
-              if (view === "awaiting_me" && !filterCount) setAwaitingCount(res.items.length);
+              if (countFromList) setAwaitingCount(res.items.length);
               setLoading(false);
             }
           })
@@ -292,6 +305,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       }),
     [
       loadList,
+      countFromList,
       page,
       records,
       category,
@@ -306,6 +320,7 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
       dateFrom,
       dateTo,
       refreshTick,
+      revision,
     ],
   );
 
@@ -335,7 +350,6 @@ export function ApprovalInbox({ app, base, route }: EmbeddedPageProps & { app?: 
     }
   }, [detailId, items]);
 
-  const [confirm, setConfirm] = useState<{ item: ApprovalHubItem; decision: "approved" | "declined" }>();
   function requestDecision(item: ApprovalHubItem, decision: "approved" | "declined") {
     if (item.kind === "file" || item.kind === "template") setConfirm({ item, decision });
     else void quickDecide(item, decision);

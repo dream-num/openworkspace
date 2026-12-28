@@ -8,7 +8,7 @@ import { activityCalendar, displayDateFormatter } from "@open-workspace/client-c
 import { PersonChip } from "@open-workspace/client-core/people/PersonCard";
 import { ProductIcon } from "@open-workspace/client-core/shell";
 import { UserText } from "@open-workspace/client-core/text";
-import { Bell, Check, ChevronDown, Ellipsis, Mail, Undo2, X } from "@open-workspace/client-core/ui/icons";
+import { Archive, Bell, ChevronDown, Ellipsis, Mail, MailOpen, Undo2 } from "@open-workspace/client-core/ui/icons";
 import { useInputsChanged } from "@open-workspace/client-core/ui/lifecycle";
 import { LoadingBar } from "@open-workspace/client-core/ui/LoadingBar";
 import { Menu } from "@open-workspace/client-core/ui/Menu";
@@ -262,14 +262,14 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
             const unread = entry.readAt === undefined;
             groupActions.push({
               id: "read",
-              icon: unread ? Check : Mail,
+              icon: unread ? MailOpen : Mail,
               label: t(unread ? "notifications.markRead" : "notifications.markUnread"),
               onSelect: () => run(() => mark({ ids: [entry.id], read: unread })),
             });
             if (active)
               groupActions.push({
                 id: "dismiss",
-                icon: X,
+                icon: Archive,
                 label: t("notifications.dismissGroup"),
                 onSelect: () => run(() => dismissAttention(entry.id)),
               });
@@ -405,7 +405,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         title={t("notifications.markRead")}
                         onClick={(event) => act(event, () => mark({ ids: [entry.id] }))}
                       >
-                        <Check size={20} />
+                        <MailOpen size={20} />
                       </button>
                     ) : (
                       <button
@@ -424,7 +424,7 @@ function Rows({ status, kind, app, limit, variant, identity }: ListProps & { ide
                         title={t("notifications.attention.dismiss")}
                         onClick={(event) => act(event, () => dismissAttention(entry.id))}
                       >
-                        <X size={20} />
+                        <Archive size={20} />
                       </button>
                     )}
                   </span>
