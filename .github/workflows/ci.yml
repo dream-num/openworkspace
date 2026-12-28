@@ -3,7 +3,6 @@ name: Verify
 run-name: >-
   ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft &&
       (github.event.action != 'edited' || github.event.changes.base) &&
-      ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'migration') &&
       format('Verify main PR #{0} on {1}', github.event.number, github.event.pull_request.base.sha) ||
       format('Verify {0} {1}', github.event_name, github.ref_name) }}
 
@@ -13,7 +12,7 @@ on:
   push:
     branches: [main]
   pull_request:
-    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited, labeled, unlabeled]
+    types: [opened, reopened, synchronize, ready_for_review, converted_to_draft, edited]
   schedule:
     - cron: "17 18 * * *"
   workflow_dispatch:
@@ -25,9 +24,9 @@ on:
 
 # A newer push to the same pull request cancels the run it makes stale; the main line's runs all finish.
 concurrency:
-  # Ready main edits wait for the current run. Draft, stacked metadata, and non-migration labels have no required checks.
-  group: verify-${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base || (github.base_ref == 'main' && !github.event.pull_request.draft)) && ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'migration') && github.event.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base != null) && ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'migration') }}
+  # Text edits have their own group so they cannot evict a pending code run.
+  group: verify-${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base) && github.event.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && (github.event.action != 'edited' || github.event.changes.base != null) }}
 
 permissions:
   contents: read
@@ -37,15 +36,15 @@ jobs:
   # image is built when what it is built from changed.
   changes:
     name: >-
-      ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft && 'changes' || 'additional changes' }}
-    if: github.event.pull_request.state != 'closed' && (github.event.action != 'edited' || github.event.changes.base || (github.base_ref == 'main' && !github.event.pull_request.draft)) && ((github.event.action != 'labeled' && github.event.action != 'unlabeled') || github.event.label.name == 'migration')
+      ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft && (github.event.action != 'edited' || github.event.changes.base) && 'changes' || 'additional changes' }}
+    if: github.event.pull_request.state != 'closed' && (github.event.action != 'edited' || github.event.changes.base != null)
     runs-on: ubuntu-latest
     permissions:
       contents: read
       actions: read
       pull-requests: read
     outputs:
-      # Only a ready main PR can publish the five branch-protection contexts.
+      # Only a ready main PR can publish the four code contexts. PR policy owns docs.
       required: ${{ github.event_name == 'pull_request' && github.base_ref == 'main' && !github.event.pull_request.draft }}
       full: ${{ github.event_name != 'pull_request' || (github.base_ref == 'main' && !github.event.pull_request.draft) }}
       code: ${{ steps.decide.outputs.code }}
@@ -65,9 +64,6 @@ jobs:
       - id: decide
         env:
           EVENT: ${{ github.event_name }}
-          METADATA: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && !github.event.changes.base }}
-          PR_NUMBER: ${{ github.event.number }}
-          PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PRIVATE_IMAGE: ${{ inputs.private_image && github.event.repository.private }}
           BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           REF: ${{ github.ref }}
@@ -79,9 +75,10 @@ jobs:
             echo "image=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          # A PR's title/body can replace a pending synchronize. Without proof, select the normal work below.
+          if [ "$EVENT" = pull_request ] && git rev-parse --verify -q HEAD^2 >/dev/null; then
+            BASE=$(git rev-parse HEAD^1)
+          fi
           number=; head=
-          if [ "$METADATA" = true ]; then number="$PR_NUMBER"; head="$PR_HEAD"; fi
           if [ "$EVENT" = push ] && [ "$REF" = refs/heads/main ]; then
             merged=$(gh api "repos/$REPO/commits/$GITHUB_SHA/pulls" --jq ".[] | select(.base.ref == \"main\" and .merged_at != null and .merge_commit_sha == \"$GITHUB_SHA\") | [.number, .head.sha] | @tsv" 2>/dev/null || true)
             read -r number head <<< "$merged"
@@ -92,22 +89,18 @@ jobs:
             exit 0
           fi
           if [ "$EVENT" != pull_request ] && [ "$EVENT" != push ] || [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
-            echo "code=true" >> "$GITHUB_OUTPUT"; echo "image=true" >> "$GITHUB_OUTPUT"; echo "native_mail=true" >> "$GITHUB_OUTPUT"; echo "booking_mail=true" >> "$GITHUB_OUTPUT"; echo "mail_recovery=true" >> "$GITHUB_OUTPUT"; echo "native_recording=true" >> "$GITHUB_OUTPUT"; echo "interface_packs=true" >> "$GITHUB_OUTPUT"; exit 0
+            printf '%s=true\n' code image native_mail booking_mail mail_recovery native_recording interface_packs >> "$GITHUB_OUTPUT"
+            exit 0
           fi
           changed=$(git diff --no-renames --name-only "$BASE" "$GITHUB_SHA")
-          code=false; image=false
-          # Workflow files are not product code: a change to them alone runs the documentation job and the gate
-          # jobs, not the product tests or the image build. Reviewers check workflow edits by hand, since no linter
-          # does.
-          grep -qEv '(^$|\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/pull_request_template\.md$|^\.github/labels\.yml$|^\.github/workflows/)' <<< "$changed" && code=true
+          image=false
+          bash .github/scripts/change-scope.sh <<< "$changed" >> "$GITHUB_OUTPUT"
           grep -Eq '^(compose(\.chat)?\.yaml|Dockerfile|\.dockerignore|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$' <<< "$changed" && image=true
-          if [ "$code" = false ] && grep -Fxq docs/parity/business-plus.md <<< "$changed"; then echo "parity_only=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(apps/server/mail\.testing\.mjs$|services/mail-import/|modules/mail/|apps/server/(bin/mail\.mjs|mail\.test\.ts)$|apps/api/src/testing-mail-(import|inbox|shared|signature|vacation|writing)\.ts$|tests/support/(connected-imap-native|deferred-mail|mail-vacation-native)\.ts$|\.github/workflows/ci\.yml$)' <<< "$changed"; then echo "native_mail=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(apps/server/mail\.testing\.mjs$|modules/calendar/(contracts/booking|server/(index|booking-[^/]+|public-booking|visitor-booking|invitations|service))\.ts$|modules/meet/server/(index|service)\.ts$|modules/notifications/server/(outbound/|service\.ts$)|platform/intl/src/icalendar\.ts$|modules/mail/server/providers/native\.ts$|apps/(api/src/(workspace-mail-native\.test|testing-mail-inbox)\.ts|server/bin/mail\.mjs)$|platform/(server-core/src/outbound-mail|database/src/(sqlite|postgres|schema)/calendar)\.ts$|\.github/workflows/ci\.yml$)' <<< "$changed"; then echo "booking_mail=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(apps/server/mail\.testing\.mjs|apps/server/bin/mail\.mjs|apps/cli/src/operations\.ts|platform/(server-core/src/operations/(backup|restore)|database/src/operations)\.ts|tests/support/(mail-recovery-native|postgres-mail-native)\.ts|\.github/(scripts/postgres-recovery-client\.sh|workflows/ci\.yml))$' <<< "$changed"; then echo "mail_recovery=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(services/(media|recorder)/|modules/(meet|rtc|recording|transcription)/|platform/(core|server-core)/src/(call|record|transcrib|media-service)|apps/server/build-service\.mjs$|tests/meeting-organizer-transcript\.spec\.ts$|\.github/workflows/ci\.yml$)' <<< "$changed"; then echo "native_recording=true" >> "$GITHUB_OUTPUT"; fi
           if grep -Eq '^(interfaces/|platform/client-core/|apps/web/|modules/[^/]+/client/|modules/admin/server/interface|scripts/(ui-|messages\.|interface-isolation\.|tokens\.)|tests/(interface-|design-tokens\.|accessibility\.)|\.github/workflows/ci\.yml$)' <<< "$changed"; then echo "interface_packs=true" >> "$GITHUB_OUTPUT"; fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "image=$image" >> "$GITHUB_OUTPUT"
       - name: Size the hosted PR matrix
         id: shards
@@ -122,10 +115,11 @@ jobs:
             echo 'matrix=[1,2,3,4,5,6,7,8]' >> "$GITHUB_OUTPUT"
           fi
 
-  # The PR merge commit and its parents let the checker review only newly published text.
+  # PR policy checks documentation and migration approval together, even after a label change.
   docs:
-    name: ${{ needs.changes.outputs.required == 'true' && 'docs' || 'additional docs' }}
+    name: additional docs
     needs: changes
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -135,17 +129,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: |
-          if [ -n "$PR_BASE_SHA" ] && ! git cat-file -e "$PR_BASE_SHA^{commit}" 2>/dev/null; then
-            if git rev-parse --verify -q HEAD^2 >/dev/null; then
-              export PR_BASE_SHA="$(git rev-parse HEAD^1)"
-            else
-              git fetch --no-tags --depth=1 origin "$PR_BASE_SHA"
-            fi
-          fi
-          node scripts/docs.mjs
-        env:
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - run: node scripts/docs.mjs
       # A matrix-only edit still needs the runtime catalog and real test titles. Code changes run this in the static job.
       - if: needs.changes.outputs.parity_only == 'true'
         uses: pnpm/action-setup@v6
@@ -197,17 +181,7 @@ jobs:
           # The merge ref can include base commits that arrived after the PR event.
           OXC_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
           WORKSPACE_TEST_DATABASE_URL: ${{ needs.changes.outputs.full == 'true' && 'postgres://workspace:workspace@127.0.0.1:5432/postgres' || '' }}
-      - name: Schema snapshot and destructive-change migration label gate (BP45)
-        if: github.event_name == 'pull_request'
-        env:
-          WORKSPACE_TEST_DATABASE_URL: ${{ needs.changes.outputs.full == 'true' && 'postgres://workspace:workspace@127.0.0.1:5432/postgres' || '' }}
-          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-        run: >-
-          node --experimental-strip-types --no-warnings=ExperimentalWarning scripts/schema-snapshot.mjs --check
-          --base-ref "$PR_BASE_SHA"
-          --pr-labels "$PR_LABELS"
-          --require-migration-label
+      # pnpm check verifies the live schemas. PR policy separately checks migration approval.
       - name: Install media dependencies
         if: needs.changes.outputs.full == 'true'
         working-directory: services/media
