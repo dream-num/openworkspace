@@ -16,6 +16,7 @@ mod choosing;
 pub mod computer;
 mod content;
 mod convert;
+mod departments;
 mod desk;
 mod details;
 mod disk;
@@ -702,6 +703,7 @@ mod tests {
                 include_str!("beside.rs"),
                 include_str!("content.rs"),
                 include_str!("convert.rs"),
+                include_str!("departments.rs"),
                 include_str!("desk.rs"),
                 include_str!("desk/layouts.rs"),
                 include_str!("desk/page.rs"),
