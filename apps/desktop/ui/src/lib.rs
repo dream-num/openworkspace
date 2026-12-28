@@ -36,6 +36,7 @@ pub mod marks;
 pub mod mention;
 pub mod money;
 pub mod offer;
+pub mod origin;
 pub mod palette;
 pub mod pane;
 pub mod parts;
