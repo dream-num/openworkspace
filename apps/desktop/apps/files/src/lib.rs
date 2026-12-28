@@ -25,7 +25,7 @@ use ows_ui::{
     parts::{column, measured, toast},
     workspace::{News, Opened},
 };
-use ows_web::{Happened, Part, WebPage, loose, origins_of_site};
+use ows_web::{Happened, Part, WebPage, loose, origins_of_sites};
 use std::time::Duration;
 
 /// Lets the client open files. Once, when it starts.
@@ -255,7 +255,7 @@ impl File {
         if self.kind != "site" {
             return self.show(vec![], window, cx);
         }
-        let frames = origins_of_site(&self.id, cx);
+        let frames = origins_of_sites(cx);
         cx.spawn_in(window, async move |this, cx| {
             let frames = frames.await;
             let _ = this.update_in(cx, |this, window, cx| this.show(frames, window, cx));

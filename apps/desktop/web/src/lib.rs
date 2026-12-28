@@ -34,7 +34,7 @@ mod told;
 mod windows;
 
 pub use ahead::{get_editors, place as editors};
-pub use frames::origins_of_site;
+pub use frames::origins_of_sites;
 pub use leave::{leave_all, may_close};
 pub use page::{Happened, Part, WebPage, Zoom};
 pub use stand::{Stand, Stands};

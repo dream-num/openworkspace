@@ -13,7 +13,7 @@ use ows_ui::{
     page,
     parts::{button, empty, failed, waiting},
 };
-use ows_web::{WebPage, origins_of_site};
+use ows_web::{WebPage, origins_of_sites};
 
 /// The page of Admin where the start page is chosen. It is no text of this crate, as its test would take it for.
 const SETTINGS: &str = concat!("sites", ".settings");
@@ -39,7 +39,7 @@ pub fn company_entry() -> Entry {
 struct Company {
     route: Route,
     home: Loaded<HomeGetOutput>,
-    /// The page, and the site it was made for: another site is drawn from another origin.
+    /// The page, and the site it was made for.
     page: Option<(String, Entity<WebPage>)>,
     _changed: Subscription,
 }
@@ -87,7 +87,7 @@ impl Company {
             return;
         }
         self.page = None;
-        let origins = origins_of_site(&site, cx);
+        let origins = origins_of_sites(cx);
         cx.spawn_in(window, async move |this, cx| {
             let origins = origins.await;
             let _ = this.update_in(cx, |this, window, cx| {

@@ -295,7 +295,9 @@ impl Page for Sites {
             let named = seen::site_of(other.place)?;
             let known = self.sites.ready().into_iter().flatten();
             let mut known = known.filter(|site| seen::is(site, named));
-            let own = other.place.part(0) == Some("sites") || known.next().is_some();
+            // One that was made just now is not among those that were read.
+            let is_site = || Workspace::file(named, cx).is_some_and(|(_, kind)| kind == "site");
+            let own = other.place.part(0) == Some("sites") || known.next().is_some() || is_site();
             own.then(|| named.to_owned())
         });
         let other = other.filter(|_| open.is_some());

@@ -3,21 +3,19 @@
 
 use gpui::{App, Task};
 use ows_ui::{Answer, Workspace, work::aside};
-use serde_json::{Value, json};
+use serde_json::Value;
 
-/// The origins for [`crate::WebPage::framing`], as the workspace names them for this person: of the published site, or
-/// of the draft for those who may see it. Empty when there is nothing to show yet.
-pub fn origins_of_site(site: &str, cx: &App) -> Task<Vec<String>> {
+/// The origins for [`crate::WebPage::framing`]: the one that the workspace serves all its Sites from, drafts and
+/// published ones alike. Empty where it serves none.
+pub fn origins_of_sites(cx: &App) -> Task<Vec<String>> {
     let api = Workspace::of(cx).api.clone();
-    let input = json!({ "site": site });
     let asked = aside(move || {
-        let published: Answer<Value> = api.post("/workspace-api/sites/frame", &input);
-        let shown = published
-            .or_else(|_| api.call_value("sites.preview.create", &input))
-            .unwrap_or_default();
-        let origin = shown["origin"].as_str().or(shown["url"].as_str());
-        origin.map(str::to_owned).into_iter().collect()
+        let server: Answer<Value> = api.get("/workspace-api/server");
+        let origin = server.ok()?["modules"]["sites"]["origin"]
+            .as_str()?
+            .to_owned();
+        Some(origin)
     });
     cx.background_executor()
-        .spawn(async move { asked.await.unwrap_or_default() })
+        .spawn(async move { asked.await.ok().flatten().into_iter().collect() })
 }

@@ -5,7 +5,7 @@ use crate::{Sites, place};
 use gpui::{AnyElement, App, Global, IntoElement, SharedString, Task};
 use ows_api::sites::project_list::Project as Site;
 use ows_ui::{Route, Words, parts::icon_button};
-use ows_web::{Part, Stands, origins_of_site};
+use ows_web::{Part, Stands, origins_of_sites};
 
 /// The sites as they were listed last, for the name of the one that is seen and for who may edit it.
 #[derive(Default)]
@@ -56,10 +56,8 @@ impl Stands for Seen {
             ..Part::default()
         }
     }
-    fn frames(route: &Route, cx: &mut App) -> Option<Task<Vec<String>>> {
-        let site = site_of(route).unwrap_or_default().to_owned();
-        let origins = origins_of_site(&site, cx);
-        Some(origins)
+    fn frames(_: &Route, cx: &mut App) -> Option<Task<Vec<String>>> {
+        Some(origins_of_sites(cx))
     }
     fn called(route: &Route, cx: &App) -> SharedString {
         match known(route, cx) {
