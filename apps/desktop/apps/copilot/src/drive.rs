@@ -11,6 +11,7 @@ use ows_client::CallError;
 use ows_ui::{
     Calls, Loaded, Named, Paints, When, Words,
     checkbox::Checkbox,
+    kind,
     parts::{Ask, column, empty, failed, input, quiet, row, waiting_rows},
 };
 use std::{ops::Range, time::Duration};
@@ -110,7 +111,7 @@ impl Choice {
             }
             this.found.take(answer.map(|answer| {
                 let files = answer.files.into_iter();
-                let files = files.filter(|file| file.kind != "folder" && file.kind != "drive");
+                let files = files.filter(|file| !kind::is_container(&file.kind));
                 let files = files.map(|file| {
                     let (id, name, kind) = (file.id, file.name, file.kind);
                     (File { id, name, kind }, file.modified_at as i64)
